@@ -26,8 +26,8 @@ struct BallFootActionResult {
     const BallFootActionInput& input
 );
 
-// Sweeps a ball sphere from startPosition to endPosition against a stationary
-// capsule foot proxy. The action is evaluated at the earliest hit position;
+// Sweeps a ball sphere from startPosition to endPosition against a capsule foot
+// proxy with optional linear translation. The action is evaluated at earliest hit;
 // on a miss, the returned ball position is endPosition and velocity is unchanged.
 struct SweptBallFootActionInput {
     BallActionInput action{};
