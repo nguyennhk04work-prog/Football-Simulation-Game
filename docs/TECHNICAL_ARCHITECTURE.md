@@ -13,6 +13,22 @@ Giữ logic bóng đá độc lập tương đối với engine; kiểm thử si
 ## Quy tắc phụ thuộc
 Domain không phụ thuộc Presentation; Simulation không đọc UI; Presentation không quyết định kết quả; save không serialize tùy tiện object runtime; engine integration nằm ở adapter.
 
+## Unreal Engine prototype — đề xuất
+Unreal Engine 5.9 là engine được đề xuất để dựng prototype, chưa phải cam kết khóa engine vĩnh viễn.
+
+- **C++:** domain model, dữ liệu trận đấu, luật, xử lý bóng cốt lõi, điều phối AI và các subsystem cần kiểm thử.
+- **Blueprints:** lắp ráp actor, thử nghiệm tương tác, prototype UI/camera, debug và tinh chỉnh nội dung.
+- **Animation Blueprint / Motion Matching:** dùng để trình diễn locomotion và blend animation; không để animation tự quyết định kết quả mô phỏng.
+- **Chaos:** dùng làm nền vật lý/collision thử nghiệm. Mô hình bóng cần được hiệu chỉnh riêng; không giả định cấu hình vật lý mặc định sẽ tự tạo ra bóng đá chân thực.
+- **AI:** thử nghiệm bằng state/utility logic và các công cụ AI của Unreal. Team tactics là domain logic riêng; Behavior Tree không thay thế mô hình chiến thuật bóng đá.
+
+## Thiết kế mô phỏng bóng
+Prototype sẽ so sánh hai hướng:
+1. Physics-driven: bóng mô phỏng rigid body, lực, ma sát và va chạm.
+2. Hybrid: mô hình trạng thái bóng với tích phân/fixed timestep có kiểm soát, dùng collision query/physics để xử lý tương tác môi trường.
+
+Chọn hướng dựa trên khả năng tái lập, độ ổn định, cảm giác điều khiển và hiệu năng. Chưa chọn một hướng trước khi thử.
+
 ## Testability
 Tạo kịch bản với input cố định, random seed được ghi nhận, điều kiện bắt đầu xác định và log sự kiện/kết quả để tái hiện lỗi trong cùng build. Chưa cam kết deterministic lockstep đa nền tảng.
 
@@ -26,4 +42,4 @@ Cầu thủ, HLV, seasonal profile, CLB, giải, mùa, luật, tactics và asset
 Cần log trận, debug overlay cho AI/bóng, test vật lý, kịch bản chiến thuật, profiling CPU/GPU/frame time/bộ nhớ và test save/load/migration.
 
 ## Engine boundary
-Unity và Unreal chưa chốt; gameplay/domain giữ engine-agnostic cho đến khi có ADR quyết định.
+Unreal Engine 5.9 là đề xuất cho prototype. Nếu prototype không đạt tiêu chí gameplay, hiệu năng hoặc workflow, cần đánh giá lại bằng chứng trước khi khóa engine.
