@@ -49,6 +49,11 @@ class SemanticTests(unittest.TestCase):
         doc["observations"][0]["event_id"] = "DOES-NOT-EXIST"
         self.assertTrue(any(x.startswith("SEM_DANGLING_OBSERVATION_EVENT") for x in validate_semantics(doc)))
 
+    def test_whitespace_only_primary_id_is_rejected(self):
+        doc = fixture("AG-01_preplanned_valid_synthetic.json")
+        doc["events"][0]["event_id"] = "   "
+        self.assertTrue(any(x.startswith("SEM_EMPTY_ID:events") for x in validate_semantics(doc)))
+
     def test_duplicate_observation_id_is_rejected(self):
         doc = fixture("AG-01_preplanned_valid_synthetic.json")
         doc["observations"][1]["observation_id"] = doc["observations"][0]["observation_id"]
