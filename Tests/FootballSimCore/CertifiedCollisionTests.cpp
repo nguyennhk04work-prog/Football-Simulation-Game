@@ -94,7 +94,7 @@ void testCertifiedCapsuleProvesMissAndSupportsMovingTarget() {
 
 void testCertifiedCapsuleTangencyAndInvalidInput() {
     const auto tangent = footballsim::sweepAcceleratedSphereAgainstTranslatingCapsuleCertified(
-        {-2.0, 1.0, 0.0}, {4.0, 0.0, 0.0}, {}, 1.0, 0.5,
+        {-2.0, 3.0, 0.0}, {4.0, 0.0, 0.0}, {}, 1.0, 0.5,
         {{0.0, -2.0, 0.0}, {0.0, 2.0, 0.0}, 0.5}, {}, 1e-8);
     expect(tangent.status == CcdQueryStatus::Uncertain,
            "certified capsule tangency returns uncertainty");
