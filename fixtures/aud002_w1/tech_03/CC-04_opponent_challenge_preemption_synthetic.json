@@ -1,0 +1,182 @@
+{
+  "schema_id": "AUD002_W1_FIXTURE",
+  "schema_version": "0.4.0",
+  "fixture_id": "CC-04",
+  "fixture_version": "1.0.0",
+  "attribute_ids": [
+    "ATTR_TECH_03"
+  ],
+  "protocol_refs": [
+    {
+      "document_id": "DOC-061",
+      "version": "0.2.0"
+    }
+  ],
+  "source_refs": [
+    {
+      "registry_id": "AUD-002",
+      "source_version": "UNAVAILABLE",
+      "definition_version": "UNAVAILABLE",
+      "availability_state": "UNAVAILABLE",
+      "reason": "AUD-002 V2.2 workbook binary is not independently verified in this implementation increment; no source definition or threshold is changed."
+    }
+  ],
+  "scenario": {
+    "task_id": "TECH03-CLOSE-CONTROL-SYNTHETIC",
+    "episode_id": "CC04-EP-001",
+    "scenario_family": "CLOSE_CONTROL_MULTI_TOUCH",
+    "description": "Synthetic close-control sequence pre-empted by an opponent tackle before a valid close-control challenge window is established; the episode is excluded from the close-control assessment denominator.",
+    "conditions": {
+      "sampling_unit": "ONE_MULTI_TOUCH_SEQUENCE",
+      "touch_event_count": 0,
+      "thresholds": "NONE_DEFINED",
+      "sequence_end_state": "OPPONENT_CHALLENGE_PREEMPTION"
+    }
+  },
+  "environment": {
+    "simulation_build": "SYNTHETIC_FIXTURE_ONLY",
+    "physics_build": "SYNTHETIC_FIXTURE_ONLY",
+    "tracking_pipeline_version": "SYNTHETIC_FIXTURE_ONLY",
+    "coordinate_frame": "WORLD",
+    "timestamp_clock": "SIMULATION",
+    "timestamp_precision": "1ms",
+    "random_seed": 301
+  },
+  "actor": {
+    "actor_id": "SYNTH-PLAYER-01",
+    "role": "TEST_ACTOR",
+    "team_id": "SYNTH-TEAM-A"
+  },
+  "opportunities": [
+    {
+      "opportunity_id": "CC04-OP-001",
+      "episode_id": "CC04-EP-001",
+      "attribute_id": "ATTR_TECH_03",
+      "eligibility_state": "INELIGIBLE",
+      "eligibility_rule_id": "DOC062_CC04_SYNTHETIC_SEQUENCE_DECLARATION",
+      "rule_version": "0.1.0-synthetic",
+      "eligibility_reason": "Opponent tackle occurs before the protocol-defined close-control challenge window; no eligible close-control opportunity is established.",
+      "observation_state": "NOT_ASSESSED",
+      "adjudication": {
+        "state": "CONFIRMED",
+        "method": "SYNTHETIC_FIXTURE_ANNOTATION",
+        "evidence_refs": [
+          "CC04-EV-START",
+          "CC04-EV-TACKLE"
+        ]
+      },
+      "denominator_memberships": [
+        {
+          "denominator_id": "TECH03_SYNTHETIC_SEQUENCE_COHORT",
+          "denominator_scope": "ELIGIBLE_OPPORTUNITY_COHORT",
+          "included": false,
+          "reason_code": "INELIGIBLE_OPPONENT_CHALLENGE_PREEMPTION",
+          "rule_id": "DOC062_CC04_SYNTHETIC_SEQUENCE_DECLARATION",
+          "rule_version": "0.1.0-synthetic"
+        }
+      ],
+      "endpoint_assessments": [],
+      "exclusion_reason": "OPPONENT_CHALLENGE_PREEMPTS_VALID_WINDOW"
+    }
+  ],
+  "events": [
+    {
+      "event_id": "CC04-EV-START",
+      "event_type": "CONTROL_SEQUENCE_START",
+      "timestamp": "2026-12-22T00:00:00.000Z",
+      "actor_id": "SYNTH-PLAYER-01",
+      "provenance": "SYNTHETIC_FIXTURE",
+      "event_type_vocabulary_ref": "SYNTHETIC_EVENT_TYPES@0.1.0"
+    },
+    {
+      "event_id": "CC04-EV-TACKLE",
+      "event_type": "OPPONENT_TACKLE",
+      "timestamp": "2026-12-22T00:00:00.050Z",
+      "opponent_id": "SYNTH-OPPONENT-01",
+      "parent_event_refs": [
+        "CC04-EV-START"
+      ],
+      "provenance": "SYNTHETIC_FIXTURE",
+      "event_type_vocabulary_ref": "SYNTHETIC_EVENT_TYPES@0.1.0"
+    }
+  ],
+  "observations": [],
+  "annotations": [],
+  "expected_execution": {
+    "status": "VALID",
+    "assertions": [
+      {
+        "assertion_id": "CC04-X-01",
+        "target": "events",
+        "expected": "opponent tackle precedes any valid close-control challenge window",
+        "comparison_mode": "EXACT",
+        "rationale": "The event is an opponent interruption, not an assessed control failure.",
+        "assertion_rule_version": "0.1.0"
+      },
+      {
+        "assertion_id": "CC04-X-02",
+        "target": "opportunities",
+        "expected": "one INELIGIBLE opportunity with NOT_ASSESSED state and no endpoint observations",
+        "comparison_mode": "EXACT",
+        "rationale": "Do not place a pre-empted challenge in the eligible close-control denominator.",
+        "assertion_rule_version": "0.1.0"
+      }
+    ]
+  },
+  "expected_assessment": {
+    "opportunity_expectations": [
+      {
+        "opportunity_id": "CC04-OP-001",
+        "eligibility_state": "INELIGIBLE",
+        "assessment_state": "NOT_ASSESSED",
+        "reason_code": "OPPONENT_CHALLENGE_PREEMPTS_VALID_WINDOW",
+        "denominator_memberships": [
+          {
+            "denominator_id": "TECH03_SYNTHETIC_SEQUENCE_COHORT",
+            "denominator_scope": "ELIGIBLE_OPPORTUNITY_COHORT",
+            "included": false,
+            "reason_code": "INELIGIBLE_OPPONENT_CHALLENGE_PREEMPTION",
+            "rule_id": "DOC062_CC04_SYNTHETIC_PREEMPTION",
+            "rule_version": "0.1.0-synthetic"
+          }
+        ],
+        "endpoint_assessments": []
+      }
+    ],
+    "assertions": [
+      {
+        "assertion_id": "CC04-A-01",
+        "target": "opportunities[CC04-OP-001]",
+        "expected": "INELIGIBLE / NOT_ASSESSED",
+        "comparison_mode": "EXACT",
+        "rationale": "Opponent challenge pre-emption is not evidence of failed close-control execution.",
+        "assertion_rule_version": "0.1.0"
+      }
+    ]
+  },
+  "uncertainty": [],
+  "notes": [
+    "ALL VALUES ARE SYNTHETIC TEST DATA; NOT PLAYER DATA, NOT CALIBRATION, NOT PERFORMANCE NORMS, AND NOT A DOMAIN-APPROVED THRESHOLD.",
+    "CC-01 represents one multi-touch sequence-level opportunity; touches are events and observations, not separate trials.",
+    "CC-04 synthetic case: no valid close-control challenge window exists before the opponent tackle. No close-control failure, score or ability inference is emitted."
+  ],
+  "controlled_vocabulary_refs": [
+    {
+      "vocabulary_id": "SYNTHETIC_EVENT_TYPES",
+      "version": "0.1.0",
+      "status": "SYNTHETIC_FIXTURE_ONLY"
+    },
+    {
+      "vocabulary_id": "SYNTHETIC_QUALITY_STATES",
+      "version": "0.1.0",
+      "status": "SYNTHETIC_FIXTURE_ONLY"
+    }
+  ],
+  "measurement_dictionary_refs": [
+    {
+      "dictionary_id": "SYNTHETIC_TECH03_VARIABLES",
+      "version": "0.1.0",
+      "status": "SYNTHETIC_FIXTURE_ONLY"
+    }
+  ]
+}
