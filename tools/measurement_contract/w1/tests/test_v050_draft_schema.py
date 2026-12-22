@@ -10,6 +10,8 @@ from pathlib import Path
 
 from jsonschema import Draft202012Validator
 
+from tools.measurement_contract.w1.draft_v050_semantic_validator import validate_v050_extensions
+
 
 ROOT = Path(__file__).resolve().parents[4]
 DRAFT_PATH = ROOT / "schemas" / "aud002_w1" / "fixture.schema.v0.5.0.draft.json"
@@ -60,7 +62,15 @@ class DraftV050SchemaTests(unittest.TestCase):
                 "evidence_refs": [self.base["events"][0]["event_id"]],
                 "adjudication_state": "UNRESOLVED",
             }],
-            "cue_windows": [],
+            "cue_windows": [{
+                "cue_id": "SYN-CUE-01",
+                "actor_id": self.base["actor"]["actor_id"],
+                "cue_category_ref": "SYNTHETIC_CUE_0.1",
+                "onset_event_id": self.base["events"][0]["event_id"],
+                "actor_view_ref": "SYN-VIEW-01",
+                "evidence_refs": [self.base["events"][0]["event_id"]],
+                "adjudication_state": "UNRESOLVED",
+            }] if not non_cue else [],
             "detection_responses": [response],
         }
         if non_cue:
@@ -126,6 +136,57 @@ class DraftV050SchemaTests(unittest.TestCase):
         item = self.fixture()
         item["extensions"] = {"shared_first_touch": self.shared_first_touch_extension(intent_state="DECLARED")}
         self.assertTrue(list(self.validator.iter_errors(item)))
+
+
+    def test_cognition_semantic_references_resolve(self):
+        item = self.fixture()
+        item["extensions"] = {"ATTR_DEF_01": self.cognition_extension()}
+        self.assertEqual([], validate_v050_extensions(item))
+
+    def test_dangling_cue_is_rejected(self):
+        item = self.fixture()
+        ext = self.cognition_extension()
+        ext["detection_responses"][0]["cue_id"] = "MISSING-CUE"
+        item["extensions"] = {"ATTR_DEF_01": ext}
+        self.assertIn("V050_DANGLING_DETECTION_CUE:ATTR_DEF_01:SYN-RESP-01:MISSING-CUE", validate_v050_extensions(item))
+
+    def test_actor_mismatch_is_rejected(self):
+        item = self.fixture()
+        ext = self.cognition_extension()
+        ext["detection_responses"][0]["actor_id"] = "OTHER-ACTOR"
+        item["extensions"] = {"ATTR_DEF_01": ext}
+        self.assertIn("V050_DETECTION_ACTOR_MISMATCH:ATTR_DEF_01:SYN-RESP-01", validate_v050_extensions(item))
+
+    def test_hindsight_evidence_is_rejected(self):
+        item = self.fixture()
+        ext = self.cognition_extension()
+        ext["detection_responses"][0]["evidence_refs"] = [self.base["events"][2]["event_id"]]
+        item["extensions"] = {"ATTR_DEF_01": ext}
+        self.assertTrue(any(x.startswith("V050_HINDSIGHT_EVIDENCE:ATTR_DEF_01:SYN-RESP-01") for x in validate_v050_extensions(item)))
+
+    def test_non_cue_semantic_references_resolve(self):
+        item = self.fixture()
+        item["extensions"] = {"ATTR_DEF_01": self.cognition_extension(non_cue=True)}
+        self.assertEqual([], validate_v050_extensions(item))
+
+    def test_shared_first_touch_references_resolve(self):
+        item = self.fixture()
+        item["extensions"] = {"shared_first_touch": self.shared_first_touch_extension()}
+        self.assertEqual([], validate_v050_extensions(item))
+
+    def test_shared_first_touch_rejects_wrong_opportunity_observation(self):
+        item = self.fixture()
+        ext = self.shared_first_touch_extension()
+        ext["incoming_state_observation_refs"] = [self.base["observations"][1]["observation_id"]]
+        item["extensions"] = {"shared_first_touch": ext}
+        self.assertIn("V050_RECEPTION_OBSERVATION_WRONG_OPPORTUNITY:SYN-RECEPTION-01:AG01-OBS-TIME", validate_v050_extensions(item))
+
+    def test_shared_first_touch_rejects_post_contact_observation_before_contact(self):
+        item = self.fixture()
+        ext = self.shared_first_touch_extension()
+        ext["post_contact_observation_refs"] = [self.base["observations"][0]["observation_id"]]
+        item["extensions"] = {"shared_first_touch": ext}
+        self.assertIn("V050_POST_CONTACT_OBSERVATION_NOT_AFTER_CONTACT:SYN-RECEPTION-01:AG01-OBS-APPROACH", validate_v050_extensions(item))
 
 
 if __name__ == "__main__":
