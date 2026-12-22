@@ -36,6 +36,27 @@ def validate_v050_extensions(doc: dict[str, Any]) -> list[str]:
     actor_id = doc.get("actor", {}).get("actor_id")
     event_times = {key: _parse_time(value.get("timestamp")) for key, value in events.items()}
 
+    # Source event identity is namespaced: identical source_event_id values
+    # from different producers are not assumed to describe the same event.
+    seen_source_keys: set[tuple[str, str]] = set()
+    for event in event_records:
+        source_system_id = event.get("source_system_id")
+        source_event_id = event.get("source_event_id")
+        if (source_system_id is None) != (source_event_id is None):
+            errors.append(
+                f"V050_INCOMPLETE_SOURCE_EVENT_IDENTITY:{event.get('event_id')}:"
+                f"{source_system_id}:{source_event_id}"
+            )
+            continue
+        if source_system_id is not None:
+            if not isinstance(source_system_id, str) or not source_system_id or not isinstance(source_event_id, str) or not source_event_id:
+                errors.append(f"V050_INVALID_SOURCE_EVENT_IDENTITY:{event.get('event_id')}")
+                continue
+            source_key = (source_system_id, source_event_id)
+            if source_key in seen_source_keys:
+                errors.append(f"V050_DUPLICATE_SOURCE_EVENT_IDENTITY:{source_system_id}:{source_event_id}")
+            seen_source_keys.add(source_key)
+
     def event_ref(ref: Any, code: str, owner: str):
         if ref not in events:
             errors.append(f"{code}:{owner}:{ref}")
