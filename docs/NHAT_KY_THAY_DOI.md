@@ -251,3 +251,6 @@
 
 
 | 2026-12-22 | CHG-076 | AUD-002 — gói quyết định domain acceptance | Tạo DOC-050 gom sáu quyết định D-01..D-06: authority hierarchy/versioning; trạng thái 14 boundary reviews; bảo toàn special data classes; nguyên tắc ưu tiên validator; trình tự measurement/cohort; tiếp tục khóa OVR/G10 và runtime binding. Các phương án đều là khuyến nghị mặc định chờ project owner review; không tự chuyển trạng thái nghiệm thu hoặc thay đổi 88 thuộc tính. | AWAITING PROJECT OWNER REVIEW |
+
+
+| 2026-12-22 | CHG-077 | AUD-002 — khởi động validator coverage | Ghi nhận duyệt D-01..D-06; tạo inventory 88 thuộc tính `validator_backlog.csv` theo W0=6 pilot hiện hữu, W1=21 thuộc tính gameplay cốt lõi, W2=55 baseline còn lại, W3=6 thuộc tính lớp đặc biệt cần gate riêng. Bổ sung kiểm tra backlog vào registry validator, thêm test an toàn cho ID/coverage/wave/OVR/runtime và cập nhật README. Tạo DOC-051. Không tuyên bố đã triển khai validator cho 82 thuộc tính còn thiếu; không đổi data class, không mở OVR/runtime. | IMPLEMENTATION PLAN — CI VERIFICATION PENDING |
