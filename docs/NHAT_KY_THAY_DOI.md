@@ -730,3 +730,12 @@
 - Latest full CI [run 51115100747](https://github.com/nguyennhk04work-prog/Football-Simulation-Game/actions/runs/51115100747) SUCCESS trên GCC, Clang, MSVC; 11/11 CTest suites mỗi compiler.
 - DOC-099 được đánh dấu Phase A–E CI PASS và PR #5 Draft review candidate. PR #5 vẫn phụ thuộc PR #4; cả hai PR vẫn open Draft, không merge. `main` không bị sửa.
 - Out-of-scope được giữ nguyên: mixed static-plane/player manifold, capsule rotation, angular response, friction nâng cao, positional correction, gameplay tuning.
+
+
+## CHG-188 — DOC-100 proposal: scenario-based football physics validation (2026-12-22)
+
+- Sau khi DOC-099 hoàn tất Phase A–E implementation candidate và CI, tạo DOC-100 proposal để kiểm chứng bằng scenario bóng đá thay vì chỉ dựa vào unit/CTest.
+- Đề xuất SI units, fixture contract, reference oracle độc lập, scenario single/multi-player, support/separation/reimpact, timestep/robustness sweep và calibration report.
+- Ghi rõ fixture tổng hợp chưa phải gameplay calibration; không tự đặt kích thước cơ thể, vận tốc/gia tốc hay tolerance khi chưa có nguồn/decision.
+- Chỉ thay đổi tài liệu: chưa sửa runtime/World-Step, chưa thêm gameplay tuning, chưa tích hợp UE5/Unity.
+- DOC-100 chờ Project Owner duyệt sáu nguyên tắc tại Mục 6; PR #6 Draft được tạo trên nền PR #5. PR #4/#5 vẫn open Draft; `main` không bị sửa.
