@@ -1,7 +1,7 @@
 # DOC-010 — Báo cáo rà soát và hợp nhất dữ liệu dự án
 
 - **Mã tài liệu:** DOC-010
-- **Phiên bản:** 1.0.0
+- **Phiên bản:** 1.1.0
 - **Trạng thái:** ĐÃ XÁC MINH
 - **Ngày rà soát:** 2026-12-22
 - **Phạm vi:** Repository chính thức và dữ liệu hội thoại thuộc ngữ cảnh hiện có của Project.
@@ -81,3 +81,31 @@ Khi nội dung hai cuộc trò chuyện còn lại được cung cấp:
 ## 7. Kết luận
 
 Repository đã được rà soát và bổ sung cấu trúc quản lý tài liệu. Những dữ liệu hiện có đã được lập chỉ mục và trạng thái engine/prototype được giữ đúng là chưa chốt/chưa xác minh. Đây là **đợt hợp nhất dữ liệu có thể truy cập**, không phải xác nhận rằng toàn bộ lịch sử của ba cuộc trò chuyện đã được đồng bộ.
+
+
+## 8. Đợt hợp nhất lộ trình bổ sung — 2026-12-22
+
+Người dùng cung cấp bản rút gọn lộ trình toàn diện với ba trụ cột trải nghiệm, PSCIS, Player DNA, AI nhận thức, Box Draw, kinh tế cày chay và 10 giai đoạn. Đã tiếp nhận và đưa vào repository theo phân loại sau:
+
+### Đã cập nhật
+- DOC-005: thay lộ trình cũ bằng lộ trình 10 giai đoạn, giữ trạng thái ĐỀ XUẤT.
+- DOC-004: bổ sung PSCIS bốn tầng, nhóm Player DNA và Card Inventory.
+- DOC-002: bổ sung Player DNA, Contextual Advantage, perception-first AI và kinh tế thẻ.
+- DOC-003: bổ sung kiến trúc Perception/Decision/Telemetry và pipeline PSCIS.
+- QLDA-002: ghi DEC-014 đến DEC-026 ở trạng thái ĐỀ XUẤT; không phê duyệt thay người dùng.
+- DOC-011: đặc tả PSCIS và Player DNA.
+- DOC-012: đặc tả AI nhận thức và quyết định.
+- DOC-013: đặc tả kinh tế cày chay và Box Draw.
+- DOC-009: cập nhật danh mục tài liệu và phiên bản.
+
+### Phân loại và giới hạn xác minh
+- Ba trụ cột PES/FC 25/FO3 là định hướng tham chiếu, không phải quyền sao chép nội dung/tài sản của các game đó.
+- OVR 40–99, không nạp tiền, Mini Color +3, online đấu bạn bè, PSCIS, Box Draw/Pity và tài nguyên GP/Tokens/Fragments đều là đề xuất chờ duyệt.
+- Thông tin workbook 16 sheet, workbook SS 26/27 và danh sách 25 cầu thủ mục tiêu được ghi nhận là do người dùng báo cáo; chưa thấy/kiểm tra tệp trong repository ở đợt này.
+- “5 giải hàng đầu châu Âu” chưa được định nghĩa thành danh sách cụ thể; không tự suy đoán giải.
+- Không nhập/chấm dữ liệu cầu thủ mùa 2026/27 hoặc gán DNA khi chưa xác minh danh tính, mùa, CLB và nguồn dữ liệu.
+- Cơ chế online cần thiết kế để không làm lõi offline phụ thuộc mạng.
+- Quyền sử dụng tên, hình ảnh, likeness, kit, logo và dữ liệu thi đấu cần được kiểm tra trước phát hành.
+
+### Kết luận
+Đây là hợp nhất tài liệu thiết kế dựa trên nội dung người dùng vừa cung cấp. Các mục DEC-014 đến DEC-026 chưa phải quyết định đã duyệt. Không có project game, build, workbook hay bộ dữ liệu cầu thủ nào được tuyên bố là đã tạo hoặc kiểm thử trong đợt này.
