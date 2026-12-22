@@ -168,6 +168,9 @@ def validate_v050_extensions(doc: dict[str, Any]) -> list[str]:
                     detection_time = event_times.get(anchor_id)
                     if onset_time is not None and detection_time is not None and detection_time < onset_time:
                         errors.append(f"V050_DETECTION_PRECEDES_CUE:{namespace}:{rid}")
+                    closure_time = event_times.get(cue.get("closure_event_id")) if cue else None
+                    if closure_time is not None and detection_time is not None and detection_time > closure_time:
+                        errors.append(f"V050_DETECTION_AFTER_CUE_CLOSURE:{namespace}:{rid}")
             elif non_cue_id:
                 non_cue = non_cues.get(non_cue_id)
                 if non_cue is None:
