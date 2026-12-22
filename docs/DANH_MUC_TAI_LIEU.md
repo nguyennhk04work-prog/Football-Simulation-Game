@@ -1,7 +1,7 @@
 # DOC-009 — Danh mục tài liệu chuẩn của dự án
 
 - **Mã tài liệu:** DOC-009
-- **Phiên bản:** 1.0.8
+- **Phiên bản:** 1.0.9
 - **Trạng thái:** ĐÃ XÁC MINH
 - **Ngày cập nhật:** 2026-12-22
 - **Định nghĩa:** Danh mục tra cứu tài liệu chính thức trong kho dự án.
@@ -35,7 +35,7 @@
 | DOC-012 | AI_NHAN_THUC_CAU_THU.md | Bộ máy AI nhận thức và quyết định cầu thủ | 1.0.0 | ĐỀ XUẤT |
 | DOC-013 | KINH_TE_BOX_DRAW.md | Kinh tế cày chay và Box Draw | 1.0.0 | ĐỀ XUẤT |
 | DOC-014 | BAO_CAO_RA_SOAT_WORKBOOK_NEN_TANG_V1.md | Báo cáo rà soát workbook nền tảng dữ liệu V1 | 1.0.0 | ĐÃ XÁC MINH KẾT QUẢ RÀ SOÁT |
-| DOC-015 | DE_XUAT_BAN_DO_THUC_THE_DINH_DANH_V0_1.md | Bản đồ thực thể và định danh V0.1 | 0.1.3 | ĐỀ XUẤT — CHƯA DUYỆT (Q-001 đến Q-003 ĐÃ XÁC NHẬN) |
+| DOC-015 | DE_XUAT_BAN_DO_THUC_THE_DINH_DANH_V0_1.md | Bản đồ thực thể và định danh V0.1 | 0.1.4 | ĐỀ XUẤT — CHƯA DUYỆT (Q-001 đến Q-003 ĐÃ XÁC NHẬN) |
 
 ## 3. Quyết định kiến trúc
 
