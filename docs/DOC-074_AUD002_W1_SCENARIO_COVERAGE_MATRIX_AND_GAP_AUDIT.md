@@ -1,7 +1,7 @@
 # DOC-074 — AUD-002 W1 Scenario Coverage Matrix and Gap Audit
 
 - **Document ID:** DOC-074
-- **Version:** 0.2.0
+- **Version:** 0.2.1
 - **Date:** 2026-12-22
 - **Status:** ENGINEERING COVERAGE AUDIT — BASELINE INVENTORY; DOMAIN/MEASUREMENT APPROVAL REQUIRED
 - **Parents:** DOC-061 v0.2.0, DOC-062 v0.2.0, DOC-063 v0.4.0, DOC-068, DOC-069, DOC-071, DOC-072, DOC-073
@@ -132,3 +132,8 @@ The v0.5 draft rejects whitespace-only values in either member of `(source_syste
 ## 12. Shared reception phase-overlap guard
 
 A shared first-touch observation ID may not be assigned to multiple temporal phase lists (incoming-state, contact, post-contact). This structural guard catches contradictory phase membership even if event timestamps are unavailable. It does not decide when a reception track begins/ends, what counts as a rebound or opponent intervention, or how long the post-contact observation horizon should be. One synthetic negative test was added; scenario coverage remains 5/67 executable, 17/67 typed-draft partial and 45/67 design-only.
+
+
+## 13. Reception phase-reference uniqueness
+
+The v0.5 draft now rejects both cross-phase reuse and repeated observation references within a single incoming-state, contact, or post-contact list. This is an identity/representation safeguard only; it does not define reception lifecycle, event aliasing, reachability, or post-contact horizon. One additional synthetic negative test was added. GitHub Actions run #81 (51019361773) passed the complete configured workflow. Coverage remains 5/67 executable synthetic scenario rows, 17/67 typed-draft partial and 45/67 design-only; this guard does not increase scenario coverage or constitute domain approval.
