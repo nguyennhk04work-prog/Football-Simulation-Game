@@ -16,6 +16,8 @@ struct WorldPlayerBody {
     CapsuleCollider capsule{};
     CollisionBodyState body{};
     CollisionFilter filter{};
+    // Caller-supplied translational acceleration; capsule rotation is unsupported.
+    Vec3 externalAcceleration{};
 };
 
 struct WorldStepManifoldConfig {
@@ -51,8 +53,8 @@ struct WorldStepInput {
     Vec3 ballAcceleration{};
     // Required explicitly to enable accelerated multi-player contact clusters.
     std::optional<WorldStepManifoldConfig> multiContactManifold{};
-    // Optional certified persistent support for prescribed translating (inverseMass=0)
-    // player capsules. Dynamic-player and mixed plane/player support remain unsupported.
+    // Optional certified persistent support for translating player capsules.
+    // Coupled dynamic support applies equal/opposite normal acceleration to ball/players.
     std::optional<WorldStepPersistentSupportConfig> persistentPlayerSupport{};
 };
 
