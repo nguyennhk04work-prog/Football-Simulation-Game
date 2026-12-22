@@ -754,3 +754,13 @@ Trước khi thay đổi nội dung đã duyệt, kiểm tra sổ quyết địn
 - GitHub Actions [C++ Simulation Core run #2](https://github.com/nguyennhk04work-prog/Football-Simulation-Game/actions/runs/51035865602) SUCCESS: Configure, Build, CTest.
 - Đây là một slice kinematic, không phải locomotion hoàn chỉnh: chưa có braking/traction, acceleration curve, foot planting, collision, ball possession, animation hoặc Unreal integration. Chưa dùng thông số tuning cầu thủ thật.
 - Bước tiếp theo: mô hình braking/deceleration có tham số tường minh và scenario tests; sau đó mới xem xét coupled movement/turning và Unreal adapter.
+
+
+## 29. Player locomotion foundation — bounded braking CI SUCCESS (2026-12-22)
+
+- MovementInput có `brakingIntensity` chuẩn hóa [0,1]; MovementConfig có `maxBrakingDeceleration` tường minh.
+- Braking tác động ngược hướng vận tốc sau bước acceleration, giảm tốc theo deceleration × intensity × dt, không đảo chiều khi tốc độ chạm 0.
+- Tests: full braking, partial braking, stop-without-reversal, intensity ngoài [0,1], config âm.
+- GitHub Actions [C++ Simulation Core run #3](https://github.com/nguyennhk04work-prog/Football-Simulation-Game/actions/runs/51036276523) SUCCESS: Configure, Build, CTest.
+- Đây là kinematic braking rule đơn giản; chưa có ground friction/traction, gait, foot planting, đổi hướng dưới tải, fatigue hoặc calibration theo cầu thủ.
+- Bước tiếp theo: kiểm soát input acceleration/braking để có semantics rõ, xây scenario locomotion và sau đó mới mô hình tương tác bóng.

@@ -54,3 +54,12 @@ This is still a kinematic prototype component. It does not couple heading to vel
 MovementInput now includes normalized `brakingIntensity` in [0, 1], and MovementConfig includes explicit `maxBrakingDeceleration`. Braking opposes the post-acceleration velocity, reduces speed by deceleration × intensity × dt, preserves the current direction, and clamps at zero so the player cannot reverse solely because of braking. Invalid intensity and negative/non-finite braking configuration are rejected.
 
 Synthetic unit tests cover full braking, partial braking, stop-without-reversal, normalized-input validation and invalid configuration. These values are algorithm test inputs only; they are not real-player tuning or calibrated football measurements.
+
+
+## M2 braking/deceleration slice — GitHub Actions #3 SUCCESS
+
+MovementInput now carries normalized `brakingIntensity` [0, 1], and MovementConfig carries explicit `maxBrakingDeceleration`. Braking opposes post-acceleration velocity, scales the speed reduction by intensity and timestep, preserves velocity direction and clamps at zero to prevent braking-induced reversal.
+
+GitHub Actions [C++ Simulation Core run #3](https://github.com/nguyennhk04work-prog/Football-Simulation-Game/actions/runs/51036276523) completed **SUCCESS** on commit `4f20dc1d0f63ca1b7a1b919b98f77e9cd66db01f`; CMake configure, build and CTest passed, including full/partial braking, stop-without-reversal and invalid-input checks.
+
+This remains a simplified kinematic braking rule. It does not model ground friction, traction, gait, foot planting, directional change under load, fatigue or calibrated player differences.
