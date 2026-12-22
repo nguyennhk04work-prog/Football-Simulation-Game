@@ -2,7 +2,7 @@
 
 - Code: DOC-079
 - Version: 0.1.0
-- Status: IMPLEMENTED CANDIDATE — GITHUB ACTIONS VALIDATION PENDING
+- Status: ENGINEERING SLICE — GITHUB ACTIONS #27 SUCCESS
 - Scope: single-contact normal impulse and mass-weighted positional correction.
 
 ## API
@@ -56,4 +56,4 @@ Velocity changes are `+n*j*invMass1` and `-n*j*invMass2`.
 
 ## CI verification
 
-Pending GitHub Actions for CollisionResponse.cpp and the expanded collision test suite. Do not mark verified until Configure, warning-as-error Build and all CTest suites pass.
+GitHub Actions [C++ Simulation Core run #27](https://github.com/nguyennhk04work-prog/Football-Simulation-Game/actions/runs/51041042513) completed **SUCCESS** on commit `e4726a8874408c6b6ef63817c647cd00ad12c7d4`. CMake Configure, warning-as-error Build and all CTest suites passed (3/3). This verifies the implemented normal-impulse and positional-correction primitives only, not a multi-contact solver or gameplay physics.
