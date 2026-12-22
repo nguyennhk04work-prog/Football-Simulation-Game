@@ -148,5 +148,14 @@ class ContractValidatorTests(unittest.TestCase):
         self.assertIn("DUPLICATE_OBSERVATION", {e["code"] for e in errors})
 
 
+    def test_raw_direction_inversion_rejected(self):
+        row = valid_obs(raw_direction="HIGHER_IS_BETTER")
+        self.assertIn("RAW_DIRECTION_MISMATCH", self.codes(row))
+
+    def test_expected_protocol_version_mismatch_rejected(self):
+        row = valid_obs(protocol_version="0.1", expected_protocol_version="0.2")
+        self.assertIn("PROTOCOL_VERSION_MISMATCH", self.codes(row))
+
+
 if __name__ == "__main__":
     unittest.main(verbosity=2)
