@@ -140,7 +140,13 @@ class DraftV050SchemaTests(unittest.TestCase):
             if key not in {"schema_version", "extensions"}:
                 self.assertEqual(self.schema["properties"][key], value, key)
         for name, definition in self.baseline_schema["$defs"].items():
-            self.assertEqual(self.schema["$defs"][name], definition, name)
+            if name == "event":
+                draft_event = copy.deepcopy(self.schema["$defs"][name])
+                draft_event["properties"].pop("source_system_id", None)
+                draft_event["properties"].pop("source_event_id", None)
+                self.assertEqual(draft_event, definition, name)
+            else:
+                self.assertEqual(self.schema["$defs"][name], definition, name)
 
     def test_detected_response_requires_detection_event(self):
         item = self.fixture()
