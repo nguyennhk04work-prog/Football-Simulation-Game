@@ -1,7 +1,7 @@
 # QLDA-005 — Nhật ký thay đổi dự án
 
 - **Mã tài liệu:** QLDA-005
-- **Phiên bản:** 1.1.1
+- **Phiên bản:** 1.1.2
 - **Trạng thái:** ĐANG THEO DÕI
 - **Ngày cập nhật:** 2026-12-22
 
@@ -18,6 +18,7 @@
 | 2026-12-22 | CHG-011 | Xác nhận Q-003 trong AUD-001 | Người dùng chọn phương án A: tạo Stadium ID và metadata định danh/địa điểm tối thiểu trong data foundation V1; asset 3D/trình diễn để giai đoạn sau. Cập nhật DOC-015, DOC-005, DOC-009 và nhật ký; chưa sửa DOC-004/workbook. | ĐÃ GHI NHẬN |
 | 2026-12-22 | CHG-012 | AUD-001 — làm rõ Q-004 | Bổ sung phương án SaveProfile đại diện một slot tiến trình offline, CardInventory thuộc SaveProfile, kèm metadata version/revision và nguyên tắc backup/restore. Đây là đề xuất chờ người dùng xác nhận, không thay đổi DEC-003/DEC-018. Cập nhật DOC-015 v0.1.4 và DOC-009; chưa sửa DOC-004/workbook. | ĐÃ GHI NHẬN |
 | 2026-12-22 | CHG-013 | Xác nhận Q-004 trong AUD-001 | Người dùng chọn phương án A: SaveProfile là một slot tiến trình offline độc lập; hỗ trợ nhiều slot; CardInventory thuộc SaveProfile; backup/restore phải bảo toàn ID/revision và chống nhân đôi phần thưởng. Cập nhật DOC-015 v0.1.5, DOC-009, DOC-005; Q-005 đến Q-007 vẫn mở. Không thay đổi DEC-003/DEC-018; chưa sửa DOC-004/workbook. | ĐÃ GHI NHẬN |
+| 2026-12-22 | CHG-014 | Xác nhận Q-005 trong AUD-001 | Người dùng chọn phương án A: PK nội bộ opaque ID; mã hiển thị và external/source ID tách riêng; UUIDv7/ULID để bước schema quyết định. Cập nhật DOC-015 v0.1.6, DOC-009, DOC-005; Q-006 đến Q-007 vẫn mở. Không sửa DOC-004/workbook. | ĐÃ GHI NHẬN |
 
 ## Commit liên quan CHG-005
 - DOC-001: `6d97ed6255ab3150f2298cf1fceadaeb8c6ce3ee`
