@@ -260,3 +260,11 @@ Trước khi thay đổi nội dung đã duyệt, kiểm tra sổ quyết địn
 - DOC-062 đặc tả fixture scenarios cho cả 14 thuộc tính, gồm expected classification và các trạng thái NOT_ASSESSED, INVALID, CENSORED, OCCLUDED, AMBIGUOUS, duplicate event và missing denominator.
 - DOC-009 cập nhật v1.4.1, CHG-087 đã ghi nhật ký.
 - Trạng thái vẫn là candidate/test-design; chưa có formal measure IDs, production validators, CI run cho fixture suite, scientific reliability/validity, workbook V2.3 hoặc runtime binding. Workbook V2.2 binary chưa được kiểm tra độc lập.
+
+
+### Ghi nhận DOC-063 — chuẩn hóa cấu trúc fixture W1
+- Tạo DOC-063 v0.1.0 đề xuất envelope JSON có version cho 14 protocol candidate W1 trong DOC-061 và test scenarios DOC-062.
+- Schema tách riêng source/protocol provenance, scenario/environment, opportunity eligibility, event identity, raw observation, annotation, expected structural assertion và uncertainty/censoring; định nghĩa các trạng thái không được đánh đồng (NOT_ASSESSED, INVALID, PARTIAL, CENSORED, UNAVAILABLE, AMBIGUOUS).
+- Kiểm tra kiến trúc GitHub hiện có: `tools/measurement_contract/validator.py` và unit tests là validator dự thảo cho sáu W0 pilot; workflow `.github/workflows/measurement-contract-tests.yml` chạy unit tests và registry structural check. Chúng chưa triển khai 14 fixture W1. Tài liệu lịch sử ghi nhận W0 validator 43/43 unit tests PASS và bộ contract validator 20/20 PASS ở các lần chạy trước; không có test run mới cho DOC-063/W1 trong lượt này.
+- Chưa sửa code hoặc CI, chưa biến schema đề xuất thành production contract; chưa sửa workbook V2.1/V2.2, định nghĩa nguồn, taxonomy, measure IDs, scoring, OVR/G10 hay runtime binding.
+- DOC-063 và metadata đã được đăng ký; bước kế tiếp là rà soát mapping từng fixture DOC-062 vào schema và xác định những trường còn thiếu trước khi đề xuất triển khai additive lên validator W0.
