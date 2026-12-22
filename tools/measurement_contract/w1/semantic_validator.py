@@ -118,10 +118,11 @@ def validate_semantics(doc: dict[str, Any]) -> list[str]:
         if opportunity.get("attribute_id") not in doc.get("attribute_ids", []):
             errors.append(f"SEM_ATTRIBUTE_NOT_DECLARED:{opid}")
         memberships = opportunity.get("denominator_memberships", [])
-        membership_keys: set[tuple[str, str]] = set()
+        membership_keys: set[tuple[str, str, str | None]] = set()
         for membership in memberships:
             scope = membership.get("denominator_scope")
-            key = (membership.get("denominator_id"), scope)
+            endpoint_key = membership.get("endpoint_id") if scope == "ENDPOINT_ASSESSABLE" else None
+            key = (membership.get("denominator_id"), scope, endpoint_key)
             if key in membership_keys:
                 errors.append(f"SEM_DUPLICATE_DENOMINATOR_MEMBERSHIP:{opid}:{key[0]}:{scope}")
             membership_keys.add(key)
@@ -138,8 +139,12 @@ def validate_semantics(doc: dict[str, Any]) -> list[str]:
                 if opportunity.get("eligibility_state") != "ELIGIBLE" and included:
                     errors.append(f"SEM_INELIGIBLE_IN_ENDPOINT_DENOMINATOR:{opid}:{membership.get('denominator_id')}")
 
+        endpoint_ids: set[str] = set()
         for endpoint in opportunity.get("endpoint_assessments", []):
             endpoint_id = endpoint.get("endpoint_id", "<missing>")
+            if endpoint_id in endpoint_ids:
+                errors.append(f"SEM_DUPLICATE_ENDPOINT_ASSESSMENT:{opid}:{endpoint_id}")
+            endpoint_ids.add(endpoint_id)
             obs_id = endpoint.get("observation_id")
             state = endpoint.get("assessment_state")
             if obs_id is not None and obs_id not in observation_ids:
