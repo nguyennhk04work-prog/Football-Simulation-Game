@@ -45,10 +45,12 @@ using numeric::Interval;
     }
     const Interval squared = square(point(rx)) + square(point(ry)) +
                              square(point(rz));
-    if (!squared.isValid() || squared.lower() < 0.0) {
+    if (!squared.isValid() || squared.upper() < 0.0) {
         return std::numeric_limits<double>::infinity();
     }
-    const Interval bound = sqrt(squared);
+    const Interval nonnegativeSquared = squared.lower() < 0.0
+        ? Interval::bounds(0.0, squared.upper()) : squared;
+    const Interval bound = sqrt(nonnegativeSquared);
     return bound.isValid() ? bound.upper()
                            : std::numeric_limits<double>::infinity();
 }
