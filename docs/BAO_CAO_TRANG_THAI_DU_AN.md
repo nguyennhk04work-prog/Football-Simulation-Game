@@ -963,7 +963,7 @@ Trước khi thay đổi nội dung đã duyệt, kiểm tra sổ quyết địn
 - Người dùng đã duyệt DOC-087. Đã triển khai lớp điều phối C++ engine-independent cho một quả bóng sphere và N capsule cầu thủ tịnh tiến tuyến tính.
 - API: WorldStepInput, WorldPlayerBody, WorldContactEvent, WorldStepResult và stepWorld(). Có collision filtering, earliest TOI scheduling, tie-break theo player ID, normal/friction response, advance phần thời gian còn lại và sự kiện va chạm có timestamp.
 - Caller cung cấp duration, restitution, friction, inverse mass/velocity, geometry, filter và maximum contact iterations; không nhúng hệ số vật lý mặc định. Hết budget trả remainingSeconds rõ ràng.
-- GitHub Actions #73 SUCCESS: Configure, warning-as-error Build và 7/7 CTest pass, gồm world_step_tests. Run #74 và #75 SUCCESS sau khi bổ sung stable ball ID vào contact event; kiểm thử assertion riêng cho ball ID đang chạy tại #76.
+- GitHub Actions #73 SUCCESS: Configure, warning-as-error Build và 7/7 CTest pass, gồm world_step_tests. Run #74 và #75 SUCCESS sau khi bổ sung stable ball ID vào contact event; kiểm thử assertion riêng cho ball ID cũng SUCCESS tại #76. Configure, warning-as-error Build và 7/7 CTest suites đều pass.
 - Hai run #71/#72 thất bại ở assertion của fixture iteration-budget; đã sửa fixture để tạo hai impact liên tiếp. Không có compile failure. #73 xác nhận fixture sửa đã pass.
 - Chưa nghiệm thu gameplay realism. V1 không có force/gravity integration, rotation, angular response/spin, simultaneous contact manifold, pitch/goal collision, 2D-to-3D rig mapping hoặc empirical calibration.
 - Technical record: DOC-088; roadmap section 12.
