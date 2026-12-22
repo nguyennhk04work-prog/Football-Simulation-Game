@@ -343,6 +343,18 @@ class DraftV050SchemaTests(unittest.TestCase):
             f"{obs_id}:incoming_state_observation_refs:post_contact_observation_refs",
             errors,
         )
+    def test_reception_observation_reference_cannot_repeat_within_same_phase(self):
+        item = self.fixture()
+        ext = self.shared_first_touch_extension()
+        obs_id = item["observations"][0]["observation_id"]
+        ext["incoming_state_observation_refs"].append(obs_id)
+        item["extensions"] = {"shared_first_touch": ext}
+        self.assertIn(
+            f"V050_DUPLICATE_RECEPTION_PHASE_OBSERVATION_REF:SYN-RECEPTION-01:"
+            f"{obs_id}:incoming_state_observation_refs",
+            validate_v050_extensions(item),
+        )
+
     def test_source_event_identity_requires_both_namespace_and_id(self):
         item = self.fixture()
         item["events"][0]["source_event_id"] = "SRC-EVENT-01"
