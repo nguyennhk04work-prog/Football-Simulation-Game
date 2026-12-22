@@ -60,3 +60,10 @@ Workbook V2.1 source dictionary contains 88 attribute IDs. Measurement matrix co
 ## 6. Non-decisions
 
 No candidate in DOC-020 through DOC-033 is automatically approved by this index. No attribute is renamed, merged, removed or reclassified. OVR remains excluded by default; runtime binding remains not authorized; no empirical validation is claimed.
+
+
+## 7. Machine-readable ledger and CI result
+
+The machine-readable ledger is stored at `data/measurement_contract/brief_coverage.csv` with 88 data rows (89 lines including the header), one per source attribute ID. Every row is explicitly marked `DRAFTED_NOT_APPROVED`, `PENDING_DOMAIN_REVIEW`, `NOT_CREATED`, and `NOT_VALIDATED`; runtime remains `NOT_AUTHORIZED` and OVR remains `EXCLUDED_BY_DEFAULT`.
+
+GitHub Actions run #12 (50986244649), commit `cbeaaf5b79a53e0fa51f61f9231a9e7fc0a3613b`, completed successfully: 30/30 unit tests passed; the attribute registry reported 88/88 structural pass; candidate brief coverage reported 88/88 structural pass. This validates ledger structure and safety-state invariants only, not domain correctness, measurement contracts, calibration, or empirical validity.
