@@ -1,9 +1,9 @@
-<!-- DOC-016 | AUD-002 — Rà soát và chuẩn hóa từ điển thuộc tính Player DNA | Phiên bản 1.3.0 | BẢN NHÁP ĐỊNH NGHĨA/ĐO LƯỜNG/SCHEMA; CHỜ KIỂM CHỨNG | 2026-12-22 -->
+<!-- DOC-016 | AUD-002 — Rà soát và chuẩn hóa từ điển thuộc tính Player DNA | Phiên bản 1.4.0 | BẢN NHÁP ĐỊNH NGHĨA/ĐO LƯỜNG/SCHEMA; CHỜ KIỂM CHỨNG | 2026-12-22 -->
 
 # DOC-016 — AUD-002: Rà soát và chuẩn hóa từ điển thuộc tính Player DNA
 
 - Mã: DOC-016
-- Phiên bản: 1.3.0
+- Phiên bản: 1.4.0
 - Trạng thái: 88/88 BẢN NHÁP; CÓ MA TRẬN ĐO LƯỜNG, SCHEMA KHÁI NIỆM VÀ BỘ RÀNG BUỘC/TEST; CHỜ KIỂM CHỨNG
 - Ngày: 2026-12-22
 - Đầu vào: workbook V1.1 đã duyệt; DOC-011 v1.0.1; DOC-012 v1.0.1; DOC-014 v1.0.0.
@@ -743,3 +743,52 @@ AttributeGameplayBinding phải được kiểm tra với data class và accepta
 - 28 ràng buộc đang ở trạng thái ĐỀ XUẤT. Chưa có DB engine được chọn nên chưa viết SQL DDL hay khẳng định constraint đã chạy trong production.
 - G02 chỉ có thể xem xét mở sau review nghiệp vụ, review schema và kiểm thử trên implementation được chọn. G10 OVR/gameplay tiếp tục khóa.
 - Không thay đổi 88 ID, taxonomy chín nhóm hoặc quyết định AUD-001.
+
+
+## 27. AUD-002 — ánh xạ 88 thuộc tính vào mô hình lưu trữ
+
+**Trạng thái:** BẢN NHÁP ÁNH XẠ LOGIC; CHƯA PHẢI SCHEMA VẬT LÝ HAY QUYỀN GHI/GAMEPLAY.
+
+Workbook V2.1 bổ sung sheet `36_AUD002_ANH_XA_88`, đối chiếu từng ID từ sheet nguồn với lớp dữ liệu, thực thể lưu trữ logic, phép đo, nguồn ưu tiên, semantics khi thiếu dữ liệu, phạm vi override, chính sách OVR/gameplay và cổng nghiệm thu.
+
+Kết quả kiểm tra cấu trúc:
+- 88/88 ID nguồn có đúng một dòng ánh xạ; không thay đổi ID.
+- 88/88 có định nghĩa thao tác, đại lượng đo/phương pháp và nguồn ưu tiên ở mức bản nháp.
+- Phân lớp theo workbook: 80 BASELINE_ABILITY; 2 BASELINE_COMPOSITE_PENDING_ABLATION; 1 BASELINE_ABILITY_PROFILED_BY_FOOT; 1 DESCRIPTIVE; 1 BASELINE_PROFILE; 1 RISK_PROFILE; 1 STATE_VALUE; 1 STATE_RESPONSE_PARAMETER.
+- Toàn bộ 88 thuộc tính vẫn không có trọng số OVR được duyệt. Không thuộc tính nào được tự động bật gameplay.
+- Mọi giá trị thiếu phải giữ trạng thái MISSING/UNKNOWN phù hợp; không thay bằng 0.
+
+### 27.1. Quy tắc ánh xạ và override
+
+- Năng lực nền được lưu theo PlayerSeasonProfile/PlayerAttributeValue. PlayerCompetitionProfile chỉ là sparse delta khi có bằng chứng khác biệt theo giải; field không override fallback về cùng definition version ở profile mùa.
+- Thuộc tính theo chân dùng PlayerFootAbilityOverride với dimension chân × hành động; không nhân bản 88 thuộc tính thành bộ trái/phải.
+- Composite thủ môn (Đối mặt, Kiểm soát bóng bổng) giữ trạng thái chờ ablation; không cộng đồng thời điểm composite và các thành phần tạo nên nó.
+- Độ ổn định phong độ là tham số hồ sơ mùa; trạng thái sắc bén thi đấu là MatchState theo thời điểm; mức nhạy phong độ là tham số của mô hình chuyển trạng thái, không phải trạng thái phong độ hiện tại.
+- Nguy cơ chấn thương thuộc InjuryRiskProfile, phải có loại rủi ro, horizon, exposure denominator, as-of time, model version và calibration; không được đưa trực tiếp vào OVR.
+- Độ dài sải chân là mô tả hình thái/chuyển động, không tự suy ra tốc độ hay năng lực thể chất; cần xác nhận thực thể mở rộng PlayerBodyProfile/LocomotionProfile.
+
+### 27.2. Giới hạn bằng chứng
+
+88/88 là độ bao phủ ánh xạ cấu trúc, không có nghĩa 88/88 đã được đo hoặc xác minh thực nghiệm. Chưa có dataset cầu thủ, telemetry prototype, độ tin cậy test–retest, calibration cohort, kiểm định bias hoặc DB integration test. Các logical entity extension và override policy vẫn cần review trước khi chuyển thành schema vật lý.
+
+## 28. AUD-002 — truy vết tới subsystem
+
+Workbook V2.1 sheet `37_AUD002_TRACE_SUBSYSTEM` ghi đường đi từ nguồn/evidence → transform/gating → consumer subsystem → biến đầu ra, kèm access mode và rủi ro đếm trùng.
+
+Nguyên tắc:
+1. Mỗi kết quả gameplay phải có một đường nhân quả được định nghĩa; không cộng nhiều thuộc tính tương quan vào cùng biến đầu ra nếu chưa có ablation.
+2. Perception/Decision không được tính lại lợi thế đã phản ánh trong Action Execution; thuộc tính thực thi không được đại diện cho chất lượng cơ hội hoặc lựa chọn chiến thuật.
+3. State và risk là đầu vào runtime có thời gian/horizon, không được ghi ngược vào hồ sơ năng lực nền.
+4. Foot override phải có precedence rõ ràng để tránh nhân đôi generic ability và foot modifier.
+5. Mô tả hình thái chỉ phục vụ mô tả/animation/biomechanics sau kiểm chứng, không phải buff gameplay.
+6. Mọi runtime binding trong ma trận hiện ở trạng thái PROPOSED; chưa được kích hoạt.
+
+## 29. Đối chiếu và cổng nghiệm thu ánh xạ
+
+Workbook V2.1 sheet `38_AUD002_DOI_CHIEU` ghi nhận:
+- PASS: 88 thuộc tính nguồn; 88 dòng ánh xạ; 88 ID duy nhất; tập ID nguồn và ánh xạ khớp tuyệt đối.
+- PASS: 88/88 có nội dung định nghĩa, phép đo và nguồn ở mức bản nháp; storage entity có ánh xạ logic nhưng một số cần review extension.
+- PASS: không có trọng số OVR được duyệt; gameplay binding chưa bật.
+- NOT RUN: xác minh thực nghiệm (0/88 đã xác nhận bằng dataset/prototype); DB physical schema/integration test chưa triển khai.
+
+Do đó, AUD-002 đạt **cổng bao phủ ánh xạ logic**, chưa đạt cổng xác nhận đo lường, calibration, DB implementation hoặc gameplay. G02 tiếp tục chờ implementation test; G10 OVR/gameplay tiếp tục khóa.
