@@ -188,3 +188,6 @@
 
 
 | 2026-12-22 | CHG-055 | AUD-002 — candidate briefs cho 9 thuộc tính kỹ thuật chuyên biệt | Tạo DOC-028 cho kiểm soát bóng, rê bóng, chuyền ngắn/dài, tầm nhìn chuyền bóng, sút xa, lực sút, đánh đầu và chân không thuận. Làm rõ ranh giới giữa kiểm soát–rê bóng, tầm nhìn–ra quyết định, lực–độ chính xác, đánh đầu–tranh chấp trên không và năng lực chân không thuận–độ bất đối xứng. Tất cả vẫn là proposal, chưa có component IDs hoặc đơn vị được phê duyệt. | PROPOSAL — CHỜ DOMAIN REVIEW |
+
+
+| 2026-12-22 | CHG-056 | AUD-002 — hoàn tất candidate brief coverage 88/88 | Tạo DOC-029 (6 thể chất chuyên biệt), DOC-030 (1 tâm lý chuyên biệt), DOC-031 (4 tấn công/phòng ngự), DOC-032 (3 thủ môn), DOC-033 (7 bóng/chuyển động/thể trạng). Tạo DOC-034 làm coverage matrix, đối chiếu workbook: source dictionary 88 ID; measurement matrix 88 hàng/88 ID duy nhất; 53 generic + 35 specialized = 88/88, không thiếu/trùng. Đây chỉ là độ bao phủ tài liệu phân tích; chưa phải component approval/empirical validation. | CANDIDATE BRIEF COVERAGE 88/88 — DOMAIN REVIEW / CONTRACT DECOMPOSITION OPEN |
