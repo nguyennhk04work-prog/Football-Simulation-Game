@@ -809,3 +809,12 @@ Trước khi thay đổi nội dung đã duyệt, kiểm tra sổ quyết địn
 - Caller phải cung cấp impulse, mass và velocity theo cùng hệ đơn vị tương thích. Không gán sẵn khối lượng bóng hoặc lực sút.
 - Tests mới bao phủ impulse theo ba trục, tỷ lệ nghịch với khối lượng, zero impulse và invalid input.
 - Đây là generic momentum primitive, chưa phải kick/pass/trap gameplay; CI đang chờ xác minh.
+
+
+## 35. Generic ball impulse API — GitHub Actions #10 SUCCESS (2026-12-22)
+
+- GitHub Actions [C++ Simulation Core run #10](https://github.com/nguyennhk04work-prog/Football-Simulation-Game/actions/runs/51038978280) SUCCESS on commit `127ad2ca93ce863128bd8814533474d71b2f7cfb`.
+- `BallMotionSimulator::applyImpulse(state, impulse, mass)` được kiểm thử với impulse ba trục, tỷ lệ nghịch khối lượng, zero impulse, mass không hợp lệ, vector không hữu hạn và overflow velocity.
+- CMake configure/build và cả hai CTest suites (player motion, ball motion) đều PASS.
+- Kết quả chỉ xác nhận generic momentum primitive; chưa phải kick/pass/trap, chưa có contact geometry, collision filtering, CCD hoặc thông số gameplay đã hiệu chuẩn.
+- Bước kỹ thuật kế tiếp: đặc tả và kiểm thử contact geometry/collision filtering cho bóng với vật thể/cầu thủ; giữ tham số caller-supplied và chưa gán dữ liệu tuning thực tế.
