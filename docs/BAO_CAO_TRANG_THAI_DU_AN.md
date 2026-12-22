@@ -1083,3 +1083,13 @@ Trước khi thay đổi nội dung đã duyệt, kiểm tra sổ quyết địn
 - Đã review `AcceleratedCapsuleCCD.cpp`, World-Step, API và regression tests. Giới hạn chính: epsilon heuristic chưa chứng nhận NoHit; API optional không thể biểu diễn Uncertain hoặc bounded TOI; cross-platform strict floating-point contract chưa được xác lập.
 - Tạo DOC-093 đề xuất interval arithmetic outward-rounded, conservative root isolation, TOI bracket và kết quả Hit/NoHit/Uncertain/InvalidInput; World-Step phải fail-closed khi uncertainty hoặc TOI intervals chồng lấn không phân định được.
 - **Trạng thái:** PROPOSAL — CHỜ PROJECT OWNER DUYỆT; chỉ thay đổi tài liệu, chưa sửa runtime/API/behavior.
+
+
+## 12. Ghi nhận nạp lại dự án — 2026-12-23
+
+- Đã kiểm tra repository `main`, README, sổ quyết định, roadmap, kiến trúc kỹ thuật, kế hoạch prototype, đặc tả AI, trạng thái dự án và lịch sử commit gần nhất.
+- Đã mở workbook AUD-002 V2.1 trong Project: 39 sheet; 88 thuộc tính/88 mapping; đối chiếu cấu trúc 88/88; 0/88 empirical validation; chưa có DDL/DB integration và runtime binding vẫn khóa. Workbook chưa được xác nhận là binary đã commit lên GitHub.
+- Trạng thái kỹ thuật mới nhất trên `main`: DOC-092/DEC-028 đã triển khai accelerated ball–translating capsule CCD và World-Step ở mức IMPLEMENTED CANDIDATE; CI #111/#114/#115/#117/#118 được ghi nhận SUCCESS, 7/7 CTest suites.
+- Điểm dừng hiện tại là DOC-093 v0.1.0 — đề xuất numerical certification, trạng thái PROPOSAL — CHỜ PROJECT OWNER DUYỆT. Chưa thay đổi runtime/API/behavior; không được triển khai interval solver hoặc đổi hợp đồng World-Step trước khi có phê duyệt rõ.
+- Phần ngữ cảnh hội thoại dự án đang hiển thị đã được đối chiếu; không tuyên bố đã đọc toàn văn các cuộc trò chuyện cũ không được cung cấp trong ngữ cảnh.
+- Bước tiếp theo: project owner quyết định bốn điểm trong Mục 8 DOC-093. Sau khi được duyệt mới lập implementation plan chi tiết, cập nhật DOC-092/DOC-093 và triển khai theo từng lát có kiểm thử.
