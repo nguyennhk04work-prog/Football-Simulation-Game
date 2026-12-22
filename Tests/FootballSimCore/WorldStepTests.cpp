@@ -160,14 +160,17 @@ void testStaticPlaneContactIsScheduledAndResolved() {
 }
 
 void testPlaneAndPlayerContactsUseEarliestTime() {
+    auto tiedPlayer = player(7, 0.0, 0.0);
+    tiedPlayer.capsule.segmentStart.z = -0.25;
+    tiedPlayer.capsule.segmentEnd.z = -0.25;
     WorldStepInput input{1.0, {{0.0, 0.0, 5.0}, 0.5}, {{0.0, 0.0, -10.0}, 1.0},
-                         {}, {player(7, 0.0, 0.0)}, 1.0, 0.0, 4, 42};
+                         {}, {tiedPlayer}, 1.0, 0.0, 4, 42};
     input.staticPlane = PlaneCollider{{0.0, 0.0, 1.0}, 0.0};
     const auto result = stepWorld(input);
     expect(!result.events.empty(), "mixed plane/player scene emits contact");
     if (!result.events.empty()) {
         expect(result.events.front().target == WorldContactTarget::StaticPlane,
-               "earlier plane contact is selected before later player contact");
+               "exact-time tie is resolved by the documented plane-before-player rule");
     }
 }
 
