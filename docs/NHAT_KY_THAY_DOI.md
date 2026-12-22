@@ -1,7 +1,7 @@
 # QLDA-005 — Nhật ký thay đổi dự án
 
 - **Mã tài liệu:** QLDA-005
-- **Phiên bản:** 1.8.12
+- **Phiên bản:** 1.8.13
 - **Trạng thái:** ĐANG THEO DÕI
 - **Ngày cập nhật:** 2026-12-22
 
@@ -333,3 +333,4 @@
 
 | 2026-12-22 | CHG-114 | AUD-002 — bổ sung AG-02 reactive cue synthetic fixture | Tạo fixture AG-02 với cue bất ngờ, cue visibility annotation, cue/movement event timestamp riêng và latency observation độc lập; thêm semantic test, không gộp latency với preplanned execution, không thêm score/threshold. | ADDITIVE SYNTHETIC FIXTURE — CI PASS |
 | 2026-12-22 | CHG-115 | AUD-002 — xác minh AG-02 qua GitHub Actions run #58 | Run #58 (51013259235) SUCCESS: compileall, W0 tests, registry 88 thuộc tính, 46 W1 tests và CLI năm fixture PHY-03 đều pass. DOC-074/coverage matrix cập nhật 5 executable, 17 typed-draft partial, 45 design-only; visibility/occlusion domain approval vẫn pending. | TECHNICAL CI PASS — DOMAIN APPROVAL PENDING |
+| 2026-12-22 | CHG-116 | AUD-002 W1 — shared first touch | Bổ sung guard draft v0.5 cho canonical event/opportunity ID và denominator membership; thêm 3 kiểm thử âm tổng hợp; giữ nguyên production v0.4.0; GitHub Actions run #61 SUCCESS. Chưa giải quyết alias ID của cùng tiếp xúc vật lý, reachability, lifecycle hoặc post-contact horizon. | ĐÃ GHI NHẬN |
