@@ -1,7 +1,7 @@
 # QLDA-005 — Nhật ký thay đổi dự án
 
 - **Mã tài liệu:** QLDA-005
-- **Phiên bản:** 1.7.0
+- **Phiên bản:** 1.7.1
 - **Trạng thái:** ĐANG THEO DÕI
 - **Ngày cập nhật:** 2026-12-22
 
@@ -115,3 +115,7 @@
 
 
 | 2026-12-22 | CHG-030 | Nạp lại nguồn và xác lập điểm tiếp tục AUD-002 | Đối chiếu README, QLDA-001, QLDA-002, QLDA-004, DOC-009, DOC-011, DOC-016, ROADMAP và các workbook PSCIS trong Project Library. Xác nhận baseline AUD-001 đã duyệt; AUD-002 đạt bao phủ ánh xạ logic 88/88 và truy vết subsystem, 22/22 fixture logic tham chiếu đạt; 0/88 thuộc tính có xác nhận thực nghiệm, schema vật lý/DB integration chưa triển khai, workbook V2.1 chưa commit nhị phân. Ghi nhận phiên làm việc và điểm tiếp tục: review nghiệp vụ/định nghĩa, xác minh dữ liệu thực tế và chuẩn bị DB implementation test; không thay đổi quyết định đã duyệt. | ĐÃ GHI NHẬN |
+
+
+| 2026-12-22 | CHG-031 | Đồng bộ quyết định và tài liệu chuẩn | Người dùng duyệt đồng bộ. Đối chiếu QLDA-002 v1.0.2 xác nhận Q-001–Q-007, DEC-011/012 và DEC-014–026 đã duyệt; DEC-013 còn chờ prototype. Cập nhật DOC-005, DOC-010, QLDA-004 và DOC-009; ghi rõ 5 giải ưu tiên và SS 26/27. | ĐÃ GHI NHẬN |
+| 2026-12-22 | CHG-032 | Kiểm tra workbook AUD-002 V2.1 | Mở workbook trong Project: 39 sheet; 88 thuộc tính; sheet 36–38 ánh xạ/truy vết/đối chiếu; 88/88 mapping logic, 22/22 fixture logic tham chiếu theo workbook, 0/88 thực nghiệm; G10 khóa; chưa physical schema/DDL/DB integration; runtime binding chưa bật. Workbook chưa commit nhị phân GitHub trong commit này. | ĐÃ GHI NHẬN |
