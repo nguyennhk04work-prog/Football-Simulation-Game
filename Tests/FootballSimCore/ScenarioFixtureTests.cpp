@@ -91,7 +91,15 @@ void testFixtureRejectsDuplicateIdsAndMismatchedCalibration() {
     fixture.provenance = FixtureProvenance::Empirical;
     expect(validateScenarioFixture(fixture) ==
                FixtureValidationError::InvalidProvenanceCalibration,
-           "empirical provenance requires explicit empirical calibration status");
+           "empirical provenance requires explicit empirical calibration status and evidence");
+
+    fixture.calibration = CalibrationStatus::EmpiricallyCalibrated;
+    expect(validateScenarioFixture(fixture) ==
+               FixtureValidationError::InvalidProvenanceCalibration,
+           "empirical calibration without traceable evidence is rejected");
+    fixture.calibrationEvidence = "Synthetic test metadata: cited dataset and calibration protocol placeholder";
+    expect(validateScenarioFixture(fixture) == FixtureValidationError::None,
+           "empirical calibration is accepted only with explicit evidence metadata");
 }
 
 void testFixtureRejectsNonFiniteMotionAndNegativeInverseMass() {
