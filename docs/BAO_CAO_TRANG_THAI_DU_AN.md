@@ -1,7 +1,7 @@
 # QLDA-004 — Báo cáo trạng thái dự án
 
 - **Mã tài liệu:** QLDA-004
-- **Phiên bản:** 1.3.6
+- **Phiên bản:** 1.3.7
 - **Trạng thái:** ĐÃ XÁC MINH tại thời điểm 2026-12-22
 - **Ngày cập nhật:** 2026-12-22
 - **Mục đích:** Điểm bắt đầu nhanh cho mọi cuộc trò chuyện và phiên làm việc mới.
@@ -688,3 +688,13 @@ Trước khi thay đổi nội dung đã duyệt, kiểm tra sổ quyết địn
 - Coverage đã xác minh: **44/67 executable synthetic (65.7%), 17/67 typed-draft partial, 6/67 design-only**. AG, CC, DR, TB, CR, FN, SH, AP và OM đều có fixture/test/CLI evidence cho toàn bộ scenario rows.
 - Domain/measurement approval, movement utility rubric, team-space attribution/allocation và episode boundaries vẫn pending. Không tạo utility score, allocation weight, OVR/G10, DB integration hay runtime gameplay.
 - Bước tiếp theo: DEF_01 Defensive Awareness (DA-01..DA-05) hoặc GK_03 Catching (GK-01..GK-06); ưu tiên xử lý nhóm DEF_01 theo v0.5 draft hiện có để tránh tạo duplicate schema semantics.
+
+
+## 22. Xác minh tiếp nối — hoàn tất GK_03 Catching GK-01..GK-06 (2026-12-22)
+
+- Bổ sung sáu case: GK-01 independent catchability + secure catch; GK-02 eligible ball spills after contact; GK-03 punch-appropriate + safe punch không phải failed catch; GK-04 outside catchable envelope; GK-05 circular catchability ground truth; GK-06 tracking/traffic ambiguity.
+- Thêm semantic guard `SEM_CIRCULAR_CATCHABILITY_GROUND_TRUTH` để reject annotation khai báo catchability được suy ra từ eventual catch result. GK-05 được đặt trong negative-test directory và test xác nhận INVALID theo đúng kỳ vọng; không đưa fixture này vào positive CLI directory.
+- GitHub Actions [run #214](https://github.com/nguyennhk04work-prog/Football-Simulation-Game/actions/runs/51032877448) SUCCESS trên compile, W0 tests, registry 88 thuộc tính, W1 schema/semantic tests và toàn bộ positive CLI directories PHY_03, TECH_03, TECH_04, TECH_08, TECH_09, TECH_11, BALL_03, ATTACK_01, ATTACK_02, GK_03.
+- Coverage đã xác minh: **50/67 executable synthetic (74.6%), 17/67 typed-draft partial, 0/67 design-only**. Tất cả 67 DOC-062 scenarios đã có row-specific fixture/test path, nhưng 17 typed-draft rows chưa phải production v0.4 CLI coverage.
+- Domain/measurement approval, independent catchability adjudication, punch-appropriate classification và uncertainty policy vẫn pending. Không thêm catchability threshold, keeper score, OVR/G10, DB integration hay runtime gameplay.
+- Bước tiếp theo: xử lý 17 typed-draft partial rows FT/ES/DA bằng cách hoàn thiện draft schema/harness và kiểm thử per-row, nhưng giữ rõ ranh giới draft v0.5 với production v0.4.
