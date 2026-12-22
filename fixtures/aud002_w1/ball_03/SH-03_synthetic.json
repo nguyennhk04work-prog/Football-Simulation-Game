@@ -1,0 +1,178 @@
+{
+  "schema_id": "AUD002_W1_FIXTURE",
+  "schema_version": "0.4.0",
+  "fixture_id": "SH-03",
+  "fixture_version": "1.0.0",
+  "attribute_ids": [
+    "ATTR_BALL_03"
+  ],
+  "protocol_refs": [
+    {
+      "document_id": "DOC-061",
+      "version": "0.2.0"
+    }
+  ],
+  "source_refs": [
+    {
+      "registry_id": "AUD-002",
+      "source_version": "UNAVAILABLE",
+      "definition_version": "UNAVAILABLE",
+      "availability_state": "UNAVAILABLE",
+      "reason": "AUD-002 V2.2 workbook binary is not independently verified in this implementation increment; no source definition or threshold is changed."
+    }
+  ],
+  "scenario": {
+    "task_id": "BALL03-SHIELDING-SYNTHETIC",
+    "episode_id": "SH03-EP-001",
+    "scenario_family": "SHIELDING_UNDER_PRESSURE",
+    "description": "Opponent is nearby but declared unable to reach or challenge the ball; no eligible shielding pressure opportunity exists.",
+    "conditions": {
+      "thresholds": "NONE_DEFINED",
+      "opponent_pressure_state": "NEARBY_NOT_REACHABLE",
+      "ball_player_distance_m": null,
+      "opponent_access_path": "UNAVAILABLE",
+      "control_outcome": "NOT_ASSESSED",
+      "tracking_dropout": false
+    }
+  },
+  "environment": {
+    "simulation_build": "SYNTHETIC_FIXTURE_ONLY",
+    "physics_build": "SYNTHETIC_FIXTURE_ONLY",
+    "tracking_pipeline_version": "SYNTHETIC_FIXTURE_ONLY",
+    "coordinate_frame": "WORLD",
+    "timestamp_clock": "SIMULATION",
+    "timestamp_precision": "1ms",
+    "random_seed": 301
+  },
+  "actor": {
+    "actor_id": "SYNTH-PLAYER-01",
+    "role": "TEST_ACTOR",
+    "team_id": "SYNTH-TEAM-A"
+  },
+  "opportunities": [
+    {
+      "opportunity_id": "SH03-OP-001",
+      "episode_id": "SH03-EP-001",
+      "attribute_id": "ATTR_BALL_03",
+      "eligibility_state": "INELIGIBLE",
+      "eligibility_rule_id": "DOC062_SH03_SYNTHETIC_NO_CHALLENGE",
+      "rule_version": "0.1.0-synthetic",
+      "eligibility_reason": "Opponent is nearby but cannot reach or challenge the ball; no eligible pressure episode is established.",
+      "exclusion_reason": "NO_ELIGIBLE_PRESSURE_CHALLENGE",
+      "observation_state": "NOT_ASSESSED",
+      "adjudication": {
+        "state": "CONFIRMED",
+        "method": "SYNTHETIC_FIXTURE_ANNOTATION",
+        "evidence_refs": [
+          "SH03-EV-STATE"
+        ]
+      },
+      "denominator_memberships": [
+        {
+          "denominator_id": "BALL03_SYNTHETIC_SHIELDING_COHORT",
+          "denominator_scope": "ELIGIBLE_OPPORTUNITY_COHORT",
+          "included": false,
+          "reason_code": "NO_ELIGIBLE_PRESSURE_CHALLENGE",
+          "rule_id": "DOC062_SH03_SYNTHETIC_NO_CHALLENGE",
+          "rule_version": "0.1.0-synthetic"
+        }
+      ],
+      "endpoint_assessments": []
+    }
+  ],
+  "events": [
+    {
+      "event_id": "SH03-EV-START",
+      "event_type": "SHIELDING_EPISODE_START",
+      "timestamp": "2026-12-22T00:00:00.000Z",
+      "actor_id": "SYNTH-PLAYER-01",
+      "provenance": "SYNTHETIC_FIXTURE",
+      "event_type_vocabulary_ref": "SYNTHETIC_EVENT_TYPES@0.1.0"
+    },
+    {
+      "event_id": "SH03-EV-STATE",
+      "event_type": "OPPONENT_NEARBY_NOT_REACHABLE",
+      "timestamp": "2026-12-22T00:00:00.100Z",
+      "parent_event_refs": [
+        "SH03-EV-START"
+      ],
+      "provenance": "SYNTHETIC_FIXTURE",
+      "event_type_vocabulary_ref": "SYNTHETIC_EVENT_TYPES@0.1.0"
+    }
+  ],
+  "observations": [],
+  "annotations": [],
+  "expected_execution": {
+    "status": "VALID",
+    "assertions": [
+      {
+        "assertion_id": "SH03-X-01",
+        "target": "opportunities",
+        "expected": "INELIGIBLE / NOT_ASSESSED with no eligible pressure challenge",
+        "comparison_mode": "EXACT",
+        "rationale": "Opponent proximity alone is not proof of an eligible challenge; interruption/release/control states are distinct.",
+        "assertion_rule_version": "0.1.0"
+      }
+    ]
+  },
+  "expected_assessment": {
+    "opportunity_expectations": [
+      {
+        "opportunity_id": "SH03-OP-001",
+        "eligibility_state": "INELIGIBLE",
+        "assessment_state": "NOT_ASSESSED",
+        "reason_code": "NO_ELIGIBLE_PRESSURE_CHALLENGE",
+        "denominator_memberships": [
+          {
+            "denominator_id": "BALL03_SYNTHETIC_SHIELDING_COHORT",
+            "denominator_scope": "ELIGIBLE_OPPORTUNITY_COHORT",
+            "included": false,
+            "reason_code": "NO_ELIGIBLE_PRESSURE_CHALLENGE",
+            "rule_id": "DOC062_SH03_SYNTHETIC_NO_CHALLENGE",
+            "rule_version": "0.1.0-synthetic"
+          }
+        ],
+        "endpoint_assessments": []
+      }
+    ],
+    "assertions": [
+      {
+        "assertion_id": "SH03-A-01",
+        "target": "opportunities",
+        "expected": "ineligible no-challenge episode",
+        "comparison_mode": "EXACT",
+        "rationale": "Keep pressure eligibility, access path, intentional release and interruption attribution separate.",
+        "assertion_rule_version": "0.1.0"
+      }
+    ]
+  },
+  "uncertainty": [],
+  "notes": [
+    "ALL VALUES ARE SYNTHETIC TEST DATA; NOT PLAYER DATA, NOT CALIBRATION, NOT PERFORMANCE NORMS, AND NOT A DOMAIN-APPROVED THRESHOLD.",
+    "CC-01 represents one multi-touch sequence-level opportunity; touches are events and observations, not separate trials.",
+    "Synthetic DRIBBLING fixture only. No distance threshold, success score, ability rating, or production domain taxonomy is defined.",
+    "Synthetic TECH_08 case only. No corridor geometry threshold, pass-speed threshold, timing tolerance, score, OVR or player rating is defined.",
+    "Synthetic TECH_09 case only. No target geometry, trajectory, pace or receiver-contest threshold is defined; no score, OVR or player rating is emitted.",
+    "Synthetic TECH_11 case only. No target-plane threshold, accuracy score, goalkeeper rating, OVR or player rating is defined.",
+    "Synthetic BALL_03 case only. No opponent pressure radius, contact force, duration, control score or player rating is defined."
+  ],
+  "controlled_vocabulary_refs": [
+    {
+      "vocabulary_id": "SYNTHETIC_EVENT_TYPES",
+      "version": "0.1.0",
+      "status": "SYNTHETIC_FIXTURE_ONLY"
+    },
+    {
+      "vocabulary_id": "SYNTHETIC_QUALITY_STATES",
+      "version": "0.1.0",
+      "status": "SYNTHETIC_FIXTURE_ONLY"
+    }
+  ],
+  "measurement_dictionary_refs": [
+    {
+      "dictionary_id": "SYNTHETIC_BALL03_VARIABLES",
+      "version": "0.1.0",
+      "status": "SYNTHETIC_FIXTURE_ONLY"
+    }
+  ]
+}
