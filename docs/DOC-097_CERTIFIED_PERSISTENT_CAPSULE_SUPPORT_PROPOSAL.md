@@ -1,7 +1,7 @@
 # DOC-097 — Certified persistent support for translating player capsules
 
 - **Mã tài liệu:** DOC-097
-- **Phiên bản:** 0.3.0
+- **Phiên bản:** 0.4.0
 - **Ngày:** 2026-12-22
 - **Trạng thái:** PHASE 1 IMPLEMENTED CANDIDATE — CI GCC/CLANG/MSVC PASS
 - **Phụ thuộc:** DOC-093, DOC-094, DOC-095, DOC-096, DEC-030
@@ -108,8 +108,10 @@ Triển khai:
 - Chỉ commit ball state, capsule translations và elapsed/remaining time sau khi tất cả support geometry và solver gates pass. Persistent support không phát impact event.
 - Mixed static-plane/player support fail-closed.
 
-Regression bổ sung: support đơn; capsule tịnh tiến prescribed; nhiều support normals; dynamic player fail-closed; mixed plane/player fail-closed; geometry enclosure failure; solver non-convergence; contact-budget exhaustion. Các failure cases giữ nguyên world state và thời gian chưa xử lý.
+Regression bổ sung: support đơn; capsule tịnh tiến prescribed; nhiều support normals; dynamic player fail-closed; mixed plane/player fail-closed; geometry enclosure failure; solver non-convergence; contact-budget exhaustion; initial separating touch không tạo support acceleration giả và nếu CCD chưa chứng nhận được thì fail-closed, không advance. Các failure cases giữ nguyên world state và thời gian chưa xử lý.
 
-GitHub Actions [run 51100671211](https://github.com/nguyennhk04work-prog/Football-Simulation-Game/actions/runs/51100671211) SUCCESS trên commit `3f91138ee97fb05f50e62aac05abda13309fa2a6`: GCC, Clang và MSVC; 11/11 CTest suites pass.
+Guard bổ sung: nếu một manifold có bất kỳ touching target đồng thời nào nằm ngoài phạm vi persistent kinematic support, toàn bộ support interval fail-closed; mixed plane/player được phát hiện cả khi plane đang có inward velocity hoặc inward acceleration. Geometry proposed interval được kiểm tra trong capsule reference frame để bảo toàn tương quan chuyển động.
+
+GitHub Actions [run 51101664533](https://github.com/nguyennhk04work-prog/Football-Simulation-Game/actions/runs/51101664533) SUCCESS trên commit `e041110dc63e3018046724848750d3d06e6e65b4`: GCC, Clang và MSVC; 11/11 CTest suites pass. Run [51100671211](https://github.com/nguyennhk04work-prog/Football-Simulation-Game/actions/runs/51100671211) cũng pass trên implementation candidate trước khi bổ sung các guard cuối.
 
 **Giới hạn còn mở:** persistent support của dynamic player, multi-contact friction, capsule rotation/angular response, positional correction, player acceleration/reaction-force integration và gameplay calibration chưa được triển khai hoặc nghiệm thu.
