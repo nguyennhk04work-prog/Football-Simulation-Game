@@ -117,3 +117,13 @@ target_compile_options(world_step_tests PRIVATE
     $<$<CXX_COMPILER_ID:MSVC>:/W4;/WX>
 )
 add_test(NAME world_step_tests COMMAND world_step_tests)
+
+add_executable(contact_manifold_tests
+    Tests/FootballSimCore/ContactManifoldTests.cpp
+)
+target_link_libraries(contact_manifold_tests PRIVATE football_sim_core)
+target_compile_options(contact_manifold_tests PRIVATE
+    $<$<CXX_COMPILER_ID:GNU,Clang>:-Wall;-Wextra;-Wpedantic;-Werror>
+    $<$<CXX_COMPILER_ID:MSVC>:/W4;/WX>
+)
+add_test(NAME contact_manifold_tests COMMAND contact_manifold_tests)
