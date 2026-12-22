@@ -1,3 +1,5 @@
+<!-- DOC-003 | Kiến trúc kỹ thuật | Phiên bản 1.0.1 | ĐỀ XUẤT | Cập nhật 2026-12-22. Trạng thái quyết định cụ thể theo sổ QLDA-002. -->
+
 # Technical Architecture — Baseline
 
 ## Mục tiêu
