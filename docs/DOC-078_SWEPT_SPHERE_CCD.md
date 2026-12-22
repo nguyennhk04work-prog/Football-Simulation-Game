@@ -2,7 +2,7 @@
 
 - Code: DOC-078
 - Version: 0.1.0
-- Status: IMPLEMENTED CANDIDATE — GITHUB ACTIONS VALIDATION PENDING
+- Status: ENGINEERING SLICE — GITHUB ACTIONS #17 SUCCESS
 - Scope: linear swept-sphere versus stationary sphere time-of-impact query.
 
 ## Purpose
@@ -46,4 +46,6 @@ The quadratic time-of-impact calculation uses extended intermediate precision wh
 
 ## CI verification
 
-Pending GitHub Actions for the new CCD source and test suite. Do not mark this slice verified until Configure, Build and all CTest suites pass.
+GitHub Actions [C++ Simulation Core run #17](https://github.com/nguyennhk04work-prog/Football-Simulation-Game/actions/runs/51040157251) completed **SUCCESS** on commit `0574d18ba9dc8dd955a82a78d33984d6800072cd`. CMake Configure, warning-as-error Build and all CTest suites passed, including swept-sphere CCD cases.
+
+This verifies the linear swept-sphere versus stationary-sphere query and tests only. It does not validate full-world CCD coverage, collision response or empirical physics.
