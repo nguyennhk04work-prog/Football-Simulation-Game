@@ -1,7 +1,7 @@
 # QLDA-005 — Nhật ký thay đổi dự án
 
 - **Mã tài liệu:** QLDA-005
-- **Phiên bản:** 1.1.4
+- **Phiên bản:** 1.1.5
 - **Trạng thái:** ĐANG THEO DÕI
 - **Ngày cập nhật:** 2026-12-22
 
@@ -19,7 +19,7 @@
 | 2026-12-22 | CHG-012 | AUD-001 — làm rõ Q-004 | Bổ sung phương án SaveProfile đại diện một slot tiến trình offline, CardInventory thuộc SaveProfile, kèm metadata version/revision và nguyên tắc backup/restore. Đây là đề xuất chờ người dùng xác nhận, không thay đổi DEC-003/DEC-018. Cập nhật DOC-015 v0.1.4 và DOC-009; chưa sửa DOC-004/workbook. | ĐÃ GHI NHẬN |
 | 2026-12-22 | CHG-013 | Xác nhận Q-004 trong AUD-001 | Người dùng chọn phương án A: SaveProfile là một slot tiến trình offline độc lập; hỗ trợ nhiều slot; CardInventory thuộc SaveProfile; backup/restore phải bảo toàn ID/revision và chống nhân đôi phần thưởng. Cập nhật DOC-015 v0.1.5, DOC-009, DOC-005; Q-005 đến Q-007 vẫn mở. Không thay đổi DEC-003/DEC-018; chưa sửa DOC-004/workbook. | ĐÃ GHI NHẬN |
 | 2026-12-22 | CHG-014 | Xác nhận Q-005 trong AUD-001 | Người dùng chọn phương án A: PK nội bộ opaque ID; mã hiển thị và external/source ID tách riêng; UUIDv7/ULID để bước schema quyết định. | ĐÃ GHI NHẬN |
-| 2026-12-22 | CHG-015 | Duyệt gói tổng hợp và hoàn tất AUD-001 | Người dùng duyệt toàn bộ đề xuất mặc định, không ngoại lệ. Xác nhận Q-006 CardVariant chung với XOR; Q-007 MatchParticipant hỗ trợ Club/NationalTeam. Duyệt DEC-012, DEC-014–026 và nguyên tắc kiến trúc; DEC-013 cùng thông số định lượng/engine cuối/schema vật lý tiếp tục chờ prototype hoặc thiết kế kỹ thuật. Cập nhật DOC-015, DOC-004, DOC-003, DOC-011–013, QLDA-002, DOC-005 và DOC-009. | ĐÃ GHI NHẬN |\n| 2026-12-22 | CHG-016 | AUD-002 — rà soát từ điển thuộc tính Player DNA | Người dùng duyệt tiếp tục AUD-002. Kiểm tra workbook V1.1: 88 thuộc tính/9 nhóm; 88/88 dòng dùng định nghĩa và phân biệt chung; phát hiện lệch taxonomy nhóm phong độ, trộn năng lực/trạng thái/rủi ro và các cụm chồng lấn cần test. Tạo DOC-016 v0.1.0 và workbook V1.2 chỉ bổ sung sheet rà soát; chưa sửa/gộp/xóa thuộc tính hoặc chốt thang đo/OVR. | ĐÃ GHI NHẬN |
+| 2026-12-22 | CHG-015 | Duyệt gói tổng hợp và hoàn tất AUD-001 | Người dùng duyệt toàn bộ đề xuất mặc định, không ngoại lệ. Xác nhận Q-006 CardVariant chung với XOR; Q-007 MatchParticipant hỗ trợ Club/NationalTeam. Duyệt DEC-012, DEC-014–026 và nguyên tắc kiến trúc; DEC-013 cùng thông số định lượng/engine cuối/schema vật lý tiếp tục chờ prototype hoặc thiết kế kỹ thuật. Cập nhật DOC-015, DOC-004, DOC-003, DOC-011–013, QLDA-002, DOC-005 và DOC-009. | ĐÃ GHI NHẬN |\n| 2026-12-22 | CHG-016 | AUD-002 — rà soát từ điển thuộc tính Player DNA | Người dùng duyệt tiếp tục AUD-002. Kiểm tra workbook V1.1: 88 thuộc tính/9 nhóm; 88/88 dòng dùng định nghĩa và phân biệt chung; phát hiện lệch taxonomy nhóm phong độ, trộn năng lực/trạng thái/rủi ro và các cụm chồng lấn cần test. Tạo DOC-016 v0.1.0 và workbook V1.2 chỉ bổ sung sheet rà soát; chưa sửa/gộp/xóa thuộc tính hoặc chốt thang đo/OVR. | ĐÃ GHI NHẬN |\n| 2026-12-22 | CHG-017 | AUD-002 — bản nháp chuẩn hóa nhóm Kỹ thuật | Soạn định nghĩa thao tác, ranh giới thuộc tính, phân lớp, chiều giá trị, subsystem và scenario test cho 19 thuộc tính Kỹ thuật. Tạo DOC-016 v0.2.0 và workbook V1.3 sheet 18; giữ nguyên sheet 04 gốc. Mọi nội dung là đề xuất chờ duyệt/kiểm thử; chưa chốt thang 0–99, OVR hoặc công thức gameplay. | ĐÃ GHI NHẬN |
 
 ## Commit liên quan CHG-005
 - DOC-001: `6d97ed6255ab3150f2298cf1fceadaeb8c6ce3ee`
