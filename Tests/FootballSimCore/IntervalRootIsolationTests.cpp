@@ -1,0 +1,102 @@
+#include "FootballSimCore/IntervalRootIsolation.h"
+
+#include <iostream>
+#include <string_view>
+
+using namespace footballsim::detail;
+
+namespace {
+int failures = 0;
+
+void expect(bool condition, std::string_view message) {
+    if (!condition) {
+        ++failures;
+        std::cerr << "FAIL: " << message << '\n';
+    }
+}
+
+void testSimpleRootReturnsNarrowBracket() {
+    const IntervalPolynomial p{{
+        {-0.25L, -0.25L}, {1.0L, 1.0L}, {0.0L, 0.0L},
+        {0.0L, 0.0L}, {0.0L, 0.0L}
+    }};
+    const auto result = isolateEarliestPolynomialRoot(
+        p, {0.0L, 1.0L}, {4096U, 80U, 1.0e-8L});
+    expect(result.status == RootIsolationStatus::RootBracket,
+           "simple sign-changing root is isolated");
+    expect(result.lower <= 0.25L && result.upper >= 0.25L,
+           "reported bracket contains the known root");
+    expect(result.upper - result.lower <= 1.0e-8L,
+           "reported root bracket meets requested width");
+}
+
+void testPositivePolynomialProvesNoRoot() {
+    const IntervalPolynomial p{{
+        {1.0L, 1.0L}, {0.0L, 0.0L}, {1.0L, 1.0L},
+        {0.0L, 0.0L}, {0.0L, 0.0L}
+    }};
+    const auto result = isolateEarliestPolynomialRoot(p, {0.0L, 1.0L});
+    expect(result.status == RootIsolationStatus::NoRoot,
+           "strictly positive polynomial is certified root-free");
+}
+
+void testTangencyReturnsUncertainNotFalseNoRoot() {
+    const IntervalPolynomial p{{
+        {0.25L, 0.25L}, {-1.0L, -1.0L}, {1.0L, 1.0L},
+        {0.0L, 0.0L}, {0.0L, 0.0L}
+    }};
+    const auto result = isolateEarliestPolynomialRoot(
+        p, {0.0L, 1.0L}, {4096U, 40U, 1.0e-12L});
+    expect(result.status == RootIsolationStatus::Uncertain,
+           "tangent root is not guessed as NoRoot or a certified crossing");
+}
+
+void testBudgetExhaustionReturnsUncertain() {
+    const IntervalPolynomial p{{
+        {-0.25L, -0.25L}, {1.0L, 1.0L}, {0.0L, 0.0L},
+        {0.0L, 0.0L}, {0.0L, 0.0L}
+    }};
+    const auto result = isolateEarliestPolynomialRoot(
+        p, {0.0L, 1.0L}, {1U, 80U, 1.0e-12L});
+    expect(result.status == RootIsolationStatus::Uncertain,
+           "subdivision budget exhaustion is explicit uncertainty");
+}
+
+void testExactInitialEndpointRootIsReported() {
+    const IntervalPolynomial p{{
+        {0.0L, 0.0L}, {-1.0L, -1.0L}, {0.0L, 0.0L},
+        {0.0L, 0.0L}, {0.0L, 0.0L}
+    }};
+    const auto result = isolateEarliestPolynomialRoot(p, {0.0L, 1.0L});
+    expect(result.status == RootIsolationStatus::RootBracket &&
+           result.lower == 0.0L && result.upper == 0.0L,
+           "exact normalized-time-zero root is reported as a zero-width bracket");
+}
+
+void testInvalidConfigurationIsRejected() {
+    const IntervalPolynomial p{{
+        {1.0L, 1.0L}, {1.0L, 1.0L}, {0.0L, 0.0L},
+        {0.0L, 0.0L}, {0.0L, 0.0L}
+    }};
+    const auto result = isolateEarliestPolynomialRoot(
+        p, {0.0L, 1.0L}, {0U, 80U, 1.0e-12L});
+    expect(result.status == RootIsolationStatus::InvalidInput,
+           "zero subdivision budget is invalid input");
+}
+
+}  // namespace
+
+int main() {
+    testSimpleRootReturnsNarrowBracket();
+    testPositivePolynomialProvesNoRoot();
+    testTangencyReturnsUncertainNotFalseNoRoot();
+    testBudgetExhaustionReturnsUncertain();
+    testExactInitialEndpointRootIsReported();
+    testInvalidConfigurationIsRejected();
+    if (failures != 0) {
+        std::cerr << failures << " interval root isolation test(s) failed\n";
+        return 1;
+    }
+    std::cout << "All interval root isolation tests passed\n";
+    return 0;
+}
