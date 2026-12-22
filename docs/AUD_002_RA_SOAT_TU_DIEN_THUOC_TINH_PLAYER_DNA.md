@@ -3,7 +3,7 @@
 # DOC-016 — AUD-002: Rà soát và chuẩn hóa từ điển thuộc tính Player DNA
 
 - Mã: DOC-016
-- Phiên bản: 1.9.0
+- Phiên bản: 1.10.0
 - Trạng thái: 88/88 BẢN NHÁP; ĐÃ REVIEW MEASUREMENT CONTRACT; CHỜ CHUẨN HÓA TRƯỜNG/PROTOCOL VÀ KIỂM CHỨNG THỰC NGHIỆM/DB
 - Ngày: 2026-12-22
 - Đầu vào: workbook V1.1 đã duyệt; DOC-011 v1.0.1; DOC-012 v1.0.1; DOC-014 v1.0.0.
@@ -1267,3 +1267,32 @@ Lệnh chạy dự kiến từ thư mục trên: `python -m unittest -v`. Không
 5. Chỉ sau khi contract, taxonomy và registry được duyệt mới thiết kế DDL/DB integration. OVR/G10/runtime binding vẫn khóa.
 
 **Kết luận:** dự án đã có validator và 18 test case dưới dạng mã nguồn trên GitHub. Đây là bước chuyển từ quy tắc văn bản sang kiểm tra có thể chạy; chưa phải bằng chứng rằng validator đã chạy thành công hay dữ liệu đầu vào đã có giá trị khoa học. Không sửa workbook nguồn và không thay đổi các quyết định đang chờ duyệt.
+
+
+## 35. GitHub Actions CI cho Measurement Contract — 2026-12-22
+
+**Workflow:** `.github/workflows/measurement-contract-tests.yml`  
+**Tên:** AUD-002 Measurement Contract Tests  
+**Trạng thái GitHub:** workflow tồn tại và API trả về `state=active`.  
+**Trạng thái thực thi:** CHƯA CÓ WORKFLOW RUN ĐƯỢC GHI NHẬN tại thời điểm kiểm tra.
+
+### 35.1. Cấu hình
+- Trigger: push lên `main` khi thay đổi `tools/measurement_contract/**` hoặc chính workflow; pull request với cùng path filters; và `workflow_dispatch`.
+- Runner: `ubuntu-latest`; Python 3.12.
+- Permission tối thiểu: `contents: read`.
+- Các bước: checkout, setup Python, compileall, chạy `python -m unittest -v` trong thư mục `tools/measurement_contract`.
+- Có timeout 10 phút và concurrency group để hủy run cũ cùng ref.
+
+### 35.2. Kết quả kiểm tra sau khi tạo
+GitHub API xác nhận workflow ID `463415773`, tên và trạng thái active. Truy vấn workflow runs theo commit tạo workflow và danh sách runs của repository đều trả về rỗng. Vì vậy:
+- Chưa có run ID, job log hoặc test summary.
+- Không được ghi nhận 18/18 PASS.
+- Việc workflow active chỉ xác nhận cấu hình đã được GitHub nhận diện, không xác nhận workflow đã chạy.
+
+### 35.3. Việc cần làm để đóng gate CI
+1. Kích hoạt `workflow_dispatch` từ tab Actions của repository hoặc tạo một push/PR tiếp theo chạm vào thư mục test.
+2. Kiểm tra job, compile step và từng unit test; nếu fail thì sửa code/test rồi chạy lại.
+3. Ghi lại run URL, run ID, kết quả và số test pass/fail sau khi có log thật.
+4. Sau khi CI pass mới chuyển gate “validator test harness” sang VERIFIED; vẫn không đồng nghĩa với DB integration hoặc empirical validation.
+
+**Kết luận:** CI workflow đã được cài đặt và GitHub nhận diện active, nhưng lần chạy đầu tiên chưa xuất hiện. Không sửa workbook, không khóa schema/DDL, không bật OVR/G10/runtime và không thay đổi taxonomy đang chờ duyệt.
