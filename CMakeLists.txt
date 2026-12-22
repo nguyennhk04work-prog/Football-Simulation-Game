@@ -9,6 +9,7 @@ add_library(football_sim_core
     Source/FootballSimCore/src/PlayerMotion.cpp
     Source/FootballSimCore/src/BallMotion.cpp
     Source/FootballSimCore/src/Collision.cpp
+    Source/FootballSimCore/src/AcceleratedCapsuleCCD.cpp
     Source/FootballSimCore/src/CollisionResponse.cpp
     Source/FootballSimCore/src/BallPlayerContact.cpp
     Source/FootballSimCore/src/BallInteraction.cpp
