@@ -356,6 +356,33 @@ class DraftV050SchemaTests(unittest.TestCase):
         item["extensions"] = {"shared_first_touch": ext}
         self.assertIn("V050_RECEPTION_OBSERVATION_WRONG_OPPORTUNITY:SYN-RECEPTION-01:AG01-OBS-APPROACH", validate_v050_extensions(item))
 
+    def test_shared_first_touch_rejects_incoming_observation_at_contact_time(self):
+        item = self.fixture()
+        ext = self.shared_first_touch_extension()
+        item["observations"][0]["event_id"] = self.base["events"][1]["event_id"]
+        item["extensions"] = {"shared_first_touch": ext}
+        self.assertIn(
+            "V050_INCOMING_OBSERVATION_NOT_BEFORE_CONTACT:SYN-RECEPTION-01:AG01-OBS-APPROACH",
+            validate_v050_extensions(item),
+        )
+
+    def test_shared_first_touch_rejects_contact_observation_after_contact(self):
+        item = self.fixture()
+        ext = self.shared_first_touch_extension()
+        ext["contact_observation_refs"] = ["AG01-OBS-EXIT"]
+        item["extensions"] = {"shared_first_touch": ext}
+        self.assertIn(
+            "V050_CONTACT_OBSERVATION_AFTER_CONTACT:SYN-RECEPTION-01:AG01-OBS-EXIT",
+            validate_v050_extensions(item),
+        )
+
+    def test_shared_first_touch_accepts_post_contact_observation_after_contact(self):
+        item = self.fixture()
+        ext = self.shared_first_touch_extension()
+        ext["post_contact_observation_refs"] = ["AG01-OBS-EXIT"]
+        item["extensions"] = {"shared_first_touch": ext}
+        self.assertEqual([], validate_v050_extensions(item))
+
     def test_shared_first_touch_rejects_post_contact_observation_before_contact(self):
         item = self.fixture()
         ext = self.shared_first_touch_extension()
