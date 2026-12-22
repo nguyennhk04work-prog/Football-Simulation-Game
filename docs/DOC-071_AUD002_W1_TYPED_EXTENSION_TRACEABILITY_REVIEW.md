@@ -119,3 +119,29 @@ Required before implementation:
 ## 7. Non-claims
 
 This review does not approve domain visibility thresholds, partial-occlusion eligibility, tactical action-set definitions, cue taxonomies, response timeout, first-touch reachability thresholds, scientific estimands, production schema, DB/DDL, telemetry, score outputs, OVR/G10 or gameplay runtime. It does not establish construct validity, reliability or football realism.
+
+
+## 8. Cross-check against the executable v0.4.0 schema and validator
+
+A direct inspection of `schemas/aud002_w1/fixture.schema.json` (Draft 2020-12 candidate) and `tools/measurement_contract/w1/semantic_validator.py` confirms the following implementation boundary:
+
+### 8.1 Existing common-envelope reference namespaces
+
+- Actor identity is currently represented by the top-level `actor.actor_id`; events may optionally carry `actor_id`. The semantic validator checks event actor consistency against the one top-level actor. DOC-070's actor-view records must reuse this identity or a future explicitly versioned actor namespace; they must not invent an incompatible actor ID system.
+- Events are keyed by `event_id`; opportunities by `opportunity_id`; observations by `observation_id`; annotations by `annotation_id`. Existing annotation targets may resolve to event, opportunity or observation IDs.
+- Observation references use `event_id` and `opportunity_id`; annotation evidence windows use `start_event_id` and `end_event_id`. DOC-070 references should resolve to these common namespaces where they refer to existing records.
+- Versioned event vocabularies and measurement dictionaries are declared at top level as `controlled_vocabulary_refs` and `measurement_dictionary_refs`; events/observations use the string refs `event_type_vocabulary_ref` and `variable_dictionary_ref`.
+- Scoped denominator membership is represented inside each opportunity at `denominator_memberships[]`, with `denominator_id`, `denominator_scope`, `included`, rule ID/version and optional `endpoint_id`. The shared first-touch extension must link to this representation rather than creating a parallel denominator ledger.
+- Annotation adjudication currently has a common string `adjudication_state`; uncertainty is a top-level array. The schema does not yet define a typed actor-view or cue-adjudication record.
+
+### 8.2 What the executable schema currently does not constrain
+
+- Top-level `extensions` is only typed as an object. It has no declared properties or required fields for `ATTR_ATTACK_05`, `ATTR_DEF_01` or `shared_first_touch`; arbitrary extension payloads can pass this schema layer.
+- The schema's `additionalProperties: true` pattern on common records means DOC-070's candidate field names are not currently validated for type, cardinality, requiredness or controlled values.
+- There is no canonical score-output object/path in the W1 envelope. The validator therefore cannot safely reject a guessed independent-score property path.
+- There is no typed visibility-state, cue-category, response-timeout, feasible-action-set or partial-occlusion eligibility vocabulary in the current schema.
+- The semantic validator checks common IDs, references, chronology, scoped denominator consistency, endpoint/raw-observation state parity, source-unavailability reason and assertion evidence references. It does not inspect `extensions`, actor-view/cue/detection/decision semantics, shared reception identity, cross-attribute duplicate opportunities, hindsight leakage or derived ability-score outputs.
+
+### 8.3 Safe implementation conclusion
+
+The common namespace mapping above is sufficiently grounded to guide a future additive extension. It is not sufficient to implement the extension yet. The next schema revision must explicitly define extension property shapes and references while preserving the existing common IDs and denominator model. The semantic validator must then add attribute-specific checks only after the domain decision table in §§3.1 and 4.1 is resolved. Do not treat current schema acceptance of an extension object as proof that the extension is valid.
