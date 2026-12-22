@@ -13,9 +13,9 @@
 All 14 attribute IDs listed in DOC-057 were found in the V2.1 source workbook and in their respective domain sheets. The candidate protocols are directionally useful, but this cross-contract review found:
 
 - **1 critical construct-ownership issue:** ATTR_TECH_02 and ATTR_BALL_01 are both explicitly defined around controlled first contact and a favorable post-contact ball state. DOC-057 assigns BALL_01 to contact cleanliness and TECH_02 to immediate controllable outcome, then claims a clean boundary. That split is not supported by the source definitions and risks silently redefining BALL_01.
-- **5 material operational gaps** requiring clarification before formal measure IDs or validators: TECH_08, TECH_09, TECH_11, ATTACK_02, ATTACK_05, GK_03. (ATTACK_02 and ATTACK_05 also require careful individual/team attribution.)
+- **6 material operational gaps** requiring clarification before formal measure IDs or validators: TECH_08, TECH_09, TECH_11, ATTACK_02, ATTACK_05, GK_03. (ATTACK_02 and ATTACK_05 also require careful individual/team attribution.)
 - **3 protocol details needing tighter definitions:** TECH_03, PHY_03, DEF_01.
-- **4 candidates with no blocking contradiction found at this documentary stage:** TECH_04, ATTACK_01, BALL_03, with no claim of empirical validity. TECH_02 remains blocked by the TECH_02/BALL_01 ownership issue.
+- **3 candidates with no blocking contradiction found at this documentary stage:** TECH_04, ATTACK_01, BALL_03, with no claim of empirical validity. TECH_02 remains blocked by the TECH_02/BALL_01 ownership issue.
 
 These are documentary consistency findings only. No empirical validity, reliability, calibration, predictive value or gameplay effect is established.
 
