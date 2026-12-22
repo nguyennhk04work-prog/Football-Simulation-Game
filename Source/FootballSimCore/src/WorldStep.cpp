@@ -442,13 +442,8 @@ WorldStepResult stepWorld(const WorldStepInput& input) {
     Vec3 activeAcceleration = input.ballAcceleration;
     bool planeSupportActive = false;
 
-    if (acceleratedPlayers &&
+    if (acceleratedPlayers && !input.persistentPlayerSupport &&
         (input.players.size() != 1U || input.multiContactManifold.has_value())) {
-        result.status = WorldStepStatus::NumericalUncertainty;
-        return result;
-    }
-    if (acceleratedPlayers && input.persistentPlayerSupport) {
-        // Persistent support/impact state transitions are handled in Phase D.
         result.status = WorldStepStatus::NumericalUncertainty;
         return result;
     }
