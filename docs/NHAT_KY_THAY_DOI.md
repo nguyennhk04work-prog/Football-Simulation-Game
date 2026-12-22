@@ -164,3 +164,6 @@
 
 
 | 2026-12-22 | CHG-047 | AUD-002 — phân loại mức độ sẵn sàng phân rã phép đo | Rà soát 88 dòng sheet 27: 80 BASELINE_ABILITY, 2 composite pending ablation và 6 lớp đặc biệt/khác; phát hiện 53/88 (60,23%) dùng chung một mẫu raw measure chung, chưa đủ căn cứ tạo component ID/unit/denominator/protocol riêng. 35 dòng còn lại có họ phép đo cụ thể hơn nhưng vẫn là proposal, cần tách thành component và review. Tạo DOC-019, liệt kê 53 ID bị ảnh hưởng và thứ tự xử lý. Không tự sinh measure ID, không mở OVR/G10/runtime binding, không tuyên bố empirical validation. | TRIAGE COMPLETE — DECOMPOSITION WORK OPEN |
+
+
+| 2026-12-22 | CHG-048 | AUD-002 — bản nháp phân rã ứng viên 10 thuộc tính Kỹ thuật | Từ định nghĩa thao tác, ranh giới và scenario hiện có, lập DOC-020 với các chiều quan sát ứng viên cho 10 thuộc tính Kỹ thuật đang dùng mẫu đo chung. Không tạo measure ID, unit, numerator/denominator hoặc protocol chưa được xác nhận; giữ mọi chiều ở trạng thái proposal để review. Không thay đổi 88 ID, OVR, gameplay hay runtime binding. | PROPOSAL — CHỜ REVIEW/PHÂN RÃ COMPONENT |
