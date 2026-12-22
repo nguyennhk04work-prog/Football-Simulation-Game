@@ -15,7 +15,7 @@
 | QLDA-002 | SO_DANG_KY_QUYET_DINH.md | Sổ đăng ký quyết định | 1.0.2 | ĐÃ DUYỆT |
 | QLDA-003 | QUY_CHUAN_MA_VA_PHAN_LOAI.md | Quy chuẩn mã, trạng thái và phiên bản | 1.0.0 | ĐÃ DUYỆT |
 | QLDA-004 | BAO_CAO_TRANG_THAI_DU_AN.md | Báo cáo trạng thái dự án | 1.2.1 | ĐÃ XÁC MINH |
-| QLDA-005 | NHAT_KY_THAY_DOI.md | Nhật ký thay đổi dự án | 1.7.1 | ĐANG THEO DÕI |
+| QLDA-005 | NHAT_KY_THAY_DOI.md | Nhật ký thay đổi dự án | 1.8.10 | ĐANG THEO DÕI |
 
 ## 2. Tài liệu dự án
 
