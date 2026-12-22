@@ -44,9 +44,8 @@ enum class PersistentSupportAttempt { NotApplicable, Committed, Uncertain, Itera
     if (!(supportDuration > 0.0) || !std::isfinite(supportDuration))
         return PersistentSupportAttempt::Uncertain;
 
-    std::vector<ContactGeometry> supports;
+    std::vector<CoupledSupportConstraint> supports;
     std::vector<std::size_t> supportPlayerIndices;
-    bool requiresSupportAcceleration = false;
     bool unsupportedTouchingContact = false;
     supports.reserve(result.players.size());
     supportPlayerIndices.reserve(result.players.size());
@@ -57,51 +56,48 @@ enum class PersistentSupportAttempt { NotApplicable, Committed, Uncertain, Itera
         const auto contact = querySphereCapsuleContact(result.ball, player.capsule);
         if (!contact) continue;
 
+        const Vec3 relativeVelocity{
+            result.ballBody.velocity.x - player.body.velocity.x,
+            result.ballBody.velocity.y - player.body.velocity.y,
+            result.ballBody.velocity.z - player.body.velocity.z};
+        const Vec3 relativeAcceleration{
+            requestedAcceleration.x - player.externalAcceleration.x,
+            requestedAcceleration.y - player.externalAcceleration.y,
+            requestedAcceleration.z - player.externalAcceleration.z};
         const auto initialGeometry = encloseSphereCapsuleContactGeometry(
-            result.ball.center, result.ballBody.velocity, requestedAcceleration,
-            supportDuration, result.ball.radius, player.capsule, player.body.velocity,
+            result.ball.center, relativeVelocity, relativeAcceleration,
+            supportDuration, result.ball.radius, player.capsule, {},
             numeric::Interval::point(0.0), config.geometryTolerances);
         if (initialGeometry.status != CertifiedGeometryStatus::Certified ||
             !initialGeometry.signedSeparation.contains(0.0))
             return PersistentSupportAttempt::Uncertain;
 
         const double relativeNormalSpeed = dotProduct(
-            {result.ballBody.velocity.x - player.body.velocity.x,
-             result.ballBody.velocity.y - player.body.velocity.y,
-             result.ballBody.velocity.z - player.body.velocity.z},
-            initialGeometry.representativeNormal);
-        const double requestedNormalAcceleration =
-            dotProduct(requestedAcceleration, initialGeometry.representativeNormal);
+            relativeVelocity, initialGeometry.representativeNormal);
+        const double requestedNormalAcceleration = dotProduct(
+            relativeAcceleration, initialGeometry.representativeNormal);
         if (!std::isfinite(relativeNormalSpeed) ||
             !std::isfinite(requestedNormalAcceleration))
             return PersistentSupportAttempt::Uncertain;
 
-        if (player.body.inverseMass != 0.0) {
-            // Persistent support cannot silently apply a force to a dynamic player.
-            if (relativeNormalSpeed <= config.maxRelativeNormalSpeed &&
-                requestedNormalAcceleration < -config.solverResidualTolerance)
-                return PersistentSupportAttempt::Uncertain;
-            unsupportedTouchingContact = true;
-            continue;
-        }
         if (relativeNormalSpeed < -config.maxRelativeNormalSpeed)
-            return PersistentSupportAttempt::Uncertain; // Initial inward motion is an impact, not support.
+            return PersistentSupportAttempt::Uncertain; // Inward velocity is an impact, not support.
         if (relativeNormalSpeed > config.maxRelativeNormalSpeed ||
             requestedNormalAcceleration >= -config.solverResidualTolerance) {
             unsupportedTouchingContact = true;
             continue;
         }
 
-        requiresSupportAcceleration = true;
-        supports.push_back({initialGeometry.representativeNormal,
-                            initialGeometry.representativePoint, 0.0});
+        supports.push_back({ManifoldTargetKind::PlayerCapsule, player.id, 0U,
+            {initialGeometry.representativeNormal,
+             initialGeometry.representativePoint, 0.0},
+            player.body, player.externalAcceleration});
         supportPlayerIndices.push_back(i);
     }
 
-    if (supports.empty() || !requiresSupportAcceleration)
-        return PersistentSupportAttempt::NotApplicable;
-    if (unsupportedTouchingContact)
-        return PersistentSupportAttempt::Uncertain;
+    if (supports.empty()) return PersistentSupportAttempt::NotApplicable;
+    if (unsupportedTouchingContact) return PersistentSupportAttempt::Uncertain;
+
     if (input.staticPlane) {
         const double planeClearance =
             dotProduct(result.ball.center, input.staticPlane->normal) -
@@ -119,25 +115,27 @@ enum class PersistentSupportAttempt { NotApplicable, Committed, Uncertain, Itera
     if (processedContacts + supports.size() > input.maxContactIterations)
         return PersistentSupportAttempt::IterationLimit;
 
-    const auto solved = solveStaticSupportAcceleration(
-        requestedAcceleration, supports, config.maxSolverIterations,
-        config.solverResidualTolerance);
+    const auto solved = solveCoupledSupportAcceleration(
+        result.ballBody, requestedAcceleration, supports,
+        config.maxSolverIterations, config.solverResidualTolerance);
     if (solved.status != ManifoldSolveStatus::Converged ||
-        !solved.acceleration.isFinite())
+        !solved.ballAcceleration.isFinite() ||
+        solved.targetAccelerations.size() != supports.size())
         return PersistentSupportAttempt::Uncertain;
 
-    // Certify the entire proposed support interval using the projected acceleration.
-    for (const std::size_t playerIndex : supportPlayerIndices) {
-        const auto& player = result.players[playerIndex];
+    // Certify each contact over the proposed interval in its target's translating frame.
+    for (std::size_t i = 0; i < supportPlayerIndices.size(); ++i) {
+        const auto& player = result.players[supportPlayerIndices[i]];
         const Vec3 relativeVelocity{
             result.ballBody.velocity.x - player.body.velocity.x,
             result.ballBody.velocity.y - player.body.velocity.y,
             result.ballBody.velocity.z - player.body.velocity.z};
-        // Work in the capsule's translating frame. This preserves correlation
-        // between equal ball/target velocities instead of widening independent
-        // world-coordinate intervals and spuriously losing a resting contact.
+        const Vec3 relativeAcceleration{
+            solved.ballAcceleration.x - solved.targetAccelerations[i].x,
+            solved.ballAcceleration.y - solved.targetAccelerations[i].y,
+            solved.ballAcceleration.z - solved.targetAccelerations[i].z};
         const auto enclosure = encloseSphereCapsuleContactGeometry(
-            result.ball.center, relativeVelocity, solved.acceleration,
+            result.ball.center, relativeVelocity, relativeAcceleration,
             supportDuration, result.ball.radius, player.capsule, {},
             numeric::Interval::bounds(0.0, 1.0), config.geometryTolerances);
         if (enclosure.status != CertifiedGeometryStatus::Certified ||
@@ -145,29 +143,58 @@ enum class PersistentSupportAttempt { NotApplicable, Committed, Uncertain, Itera
             return PersistentSupportAttempt::Uncertain;
     }
 
-    const BallMotionState supportedBall = integrateConstantAcceleration(
-        {result.ball.center, result.ballBody.velocity}, solved.acceleration,
-        supportDuration);
-    if (!supportedBall.position.isFinite() || !supportedBall.velocity.isFinite())
-        return PersistentSupportAttempt::Uncertain;
-    std::vector<CapsuleCollider> translatedCapsules;
-    translatedCapsules.reserve(result.players.size());
-    for (const auto& player : result.players) {
-        const CapsuleCollider moved = translated(
-            player.capsule,
-            {player.body.velocity.x * supportDuration,
-             player.body.velocity.y * supportDuration,
-             player.body.velocity.z * supportDuration});
-        if (!moved.segmentStart.isFinite() || !moved.segmentEnd.isFinite())
+    // A non-support player with prescribed acceleration would require accelerated
+    // target CCD, which is deliberately outside this phase. Never ignore that motion.
+    std::vector<Vec3> playerAccelerations(result.players.size(), Vec3{});
+    for (std::size_t i = 0; i < supportPlayerIndices.size(); ++i)
+        playerAccelerations[supportPlayerIndices[i]] = solved.targetAccelerations[i];
+    for (std::size_t i = 0; i < result.players.size(); ++i) {
+        const auto& acceleration = playerAccelerations[i];
+        const auto& external = result.players[i].externalAcceleration;
+        if (acceleration.x == 0.0 && acceleration.y == 0.0 && acceleration.z == 0.0 &&
+            (external.x != 0.0 || external.y != 0.0 || external.z != 0.0))
             return PersistentSupportAttempt::Uncertain;
-        translatedCapsules.push_back(moved);
     }
 
-    // No events or body state are changed until every support and interval gate passes.
+    const BallMotionState supportedBall = integrateConstantAcceleration(
+        {result.ball.center, result.ballBody.velocity},
+        solved.ballAcceleration, supportDuration);
+    if (!supportedBall.position.isFinite() || !supportedBall.velocity.isFinite())
+        return PersistentSupportAttempt::Uncertain;
+
+    std::vector<CapsuleCollider> translatedCapsules;
+    std::vector<Vec3> translatedVelocities;
+    translatedCapsules.reserve(result.players.size());
+    translatedVelocities.reserve(result.players.size());
+    for (std::size_t i = 0; i < result.players.size(); ++i) {
+        const auto& player = result.players[i];
+        const Vec3& acceleration = playerAccelerations[i];
+        const Vec3 delta{
+            player.body.velocity.x * supportDuration +
+                0.5 * acceleration.x * supportDuration * supportDuration,
+            player.body.velocity.y * supportDuration +
+                0.5 * acceleration.y * supportDuration * supportDuration,
+            player.body.velocity.z * supportDuration +
+                0.5 * acceleration.z * supportDuration * supportDuration};
+        const CapsuleCollider moved = translated(player.capsule, delta);
+        const Vec3 velocity{
+            player.body.velocity.x + acceleration.x * supportDuration,
+            player.body.velocity.y + acceleration.y * supportDuration,
+            player.body.velocity.z + acceleration.z * supportDuration};
+        if (!moved.segmentStart.isFinite() || !moved.segmentEnd.isFinite() ||
+            !velocity.isFinite())
+            return PersistentSupportAttempt::Uncertain;
+        translatedCapsules.push_back(moved);
+        translatedVelocities.push_back(velocity);
+    }
+
+    // Atomic commit: all geometry, solver, budget and finite-state gates passed.
     result.ball.center = supportedBall.position;
     result.ballBody.velocity = supportedBall.velocity;
-    for (std::size_t i = 0; i < result.players.size(); ++i)
+    for (std::size_t i = 0; i < result.players.size(); ++i) {
         result.players[i].capsule = translatedCapsules[i];
+        result.players[i].body.velocity = translatedVelocities[i];
+    }
     result.elapsedSeconds += supportDuration;
     result.remainingSeconds -= supportDuration;
     processedContacts += supports.size();
