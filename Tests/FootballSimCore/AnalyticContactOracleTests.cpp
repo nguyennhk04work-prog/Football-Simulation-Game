@@ -69,16 +69,16 @@ void testInitialPenetrationAndTouchTransitions() {
 
 
 void testAnalyticOracleCrossChecksCertifiedCapsuleCcd() {
-    const auto oracle = solveAnalyticOneDimensionalToi(1.0, 0.0, -2.0, 2.0);
+    const auto oracle = solveAnalyticOneDimensionalToi(1.0, -1.0, -2.0, 1.0);
     const footballsim::PlaneCollider plane{{1.0, 0.0, 0.0}, 0.0};
     const auto ccd = footballsim::sweepAcceleratedSphereAgainstPlaneCertified(
-        {2.0, 0.0, 0.0}, {}, {-2.0, 0.0, 0.0}, 2.0, 1.0,
+        {2.0, 0.0, 0.0}, {-1.0, 0.0, 0.0}, {-2.0, 0.0, 0.0}, 1.0, 1.0,
         plane, 1e-8);
     expect(oracle.status == AnalyticToiStatus::Hit &&
                ccd.status == footballsim::CcdQueryStatus::Hit && ccd.hit.has_value(),
            "independent analytic oracle and certified plane CCD both find the 1D impact");
     if (oracle.status == AnalyticToiStatus::Hit && ccd.hit) {
-        near(ccd.hit->representativeTimeFraction * 2.0, oracle.timeSeconds, 1e-7,
+        near(ccd.hit->representativeTimeFraction, oracle.timeSeconds, 1e-7,
              "certified plane CCD TOI agrees with independent analytic oracle");
     }
 }
