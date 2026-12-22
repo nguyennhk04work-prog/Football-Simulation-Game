@@ -48,13 +48,9 @@ Với contact i có normal n_i từ capsule tới bóng và support multiplier �
 
 ## 5. Certified geometry cần mở rộng
 
-DOC-095 hiện chỉ mô hình capsule tịnh tiến đều. DOC-098 cần mở rộng enclosure để chấp nhận:
-- sphere initial velocity + external/support acceleration;
-- capsule initial velocity + external/support acceleration;
-- relative initial velocity và relative acceleration;
-- normalized interval [0,1] và caller-supplied point/normal/separation tolerances.
+DOC-095 primitive hiện mô hình sphere gia tốc không đổi so với capsule tịnh tiến đều. Phase đầu không cần thay đổi primitive: chuyển sang hệ quy chiếu tịnh tiến của từng capsule, dùng relative initial velocity và relative acceleration (ball acceleration trừ player acceleration), capsule velocity bằng zero và giữ nguyên hình học capsule tại đầu interval.
 
-Enclosure phải kiểm tra contact normal/point deviation và signed separation trên toàn proposed interval. Không dùng normal đầu interval như hằng số nếu deviation chưa được chứng nhận. Nếu một contact geometry không đạt, toàn manifold không commit.
+Enclosure phải kiểm tra contact normal/point deviation và signed separation trên toàn proposed interval. Không dùng normal đầu interval như hằng số nếu deviation chưa được chứng nhận. Nếu một contact geometry không đạt, toàn manifold không commit. Cách dùng relative frame này không mô hình capsule rotation hoặc angular response.
 
 ## 6. API/config candidate
 
@@ -112,3 +108,16 @@ Enclosure phải kiểm tra contact normal/point deviation và signed separation
 - Added regression coverage for coupled dynamic response, preservation of external target acceleration, multiple features sharing one target, input permutation, zero effective inverse mass and inconsistent target snapshots.
 - **Not yet integrated into World-Step.** No runtime behavior changes; DOC-097 kinematic support remains the only enabled persistent player-support path.
 - Three-toolchain CI and World-Step integration/certified relative-frame interval gates remain pending. This phase is not yet accepted as runtime functionality.
+
+## 11. Implementation phase 2 — World-Step candidate integration (2026-12-22)
+
+- Added caller-supplied `WorldPlayerBody::externalAcceleration`; existing aggregate initializers remain source-compatible because the field is appended.
+- Replaced the player persistent-support adapter with the coupled support solver for initial touching contacts. The solver now updates ball and dynamic player acceleration together, including prescribed/kinematic targets as inverse-mass-zero cases.
+- Uses DOC-095 enclosure in each capsule's translating reference frame: relative velocity and relative acceleration are certified over the complete caller-bounded support interval with no capsule rotation.
+- Precomputes ball position/velocity, all player capsule translations and velocities before the atomic World-Step commit. Persistent support emits no impact event.
+- Added World-Step regressions for one dynamic player, caller-supplied player external acceleration, two dynamic players pressing the ball from opposite sides, and unsupported accelerated-player motion.
+- Accelerated player motion outside an initial certified support set returns `NumericalUncertainty`; it is not silently integrated or ignored because accelerated-target CCD is not part of this phase.
+- Mixed static-plane/player support remains fail-closed. Friction, angular response, capsule rotation, positional correction and articulated reaction remain out of scope.
+- The earlier CI run on commit `8391fd08c3f4b50d4e0e9dd226895d53a6d3f434` failed because the pre-update regression still expected dynamic-player support to be rejected. The test was replaced with the new approved behavior in a later commit; this historical failure is not evidence about the latest branch head.
+- CI run for commit `5eaadb1b1f5de07304d24465c010beb99de822b7`: GCC and MSVC Build + Test succeeded; Clang was still running at the time of this note. The latest multi-player regression commit `b309246c9d7d4434ce742b584ac35901a8af1b69` has its own CI run pending.
+- **Status:** implementation candidate; not merged and not accepted until the latest GCC/Clang/MSVC run passes.
