@@ -1,7 +1,7 @@
 # QLDA-004 — Báo cáo trạng thái dự án
 
 - **Mã tài liệu:** QLDA-004
-- **Phiên bản:** 1.3.11
+- **Phiên bản:** 1.3.12
 - **Trạng thái:** ĐÃ XÁC MINH tại thời điểm 2026-12-22
 - **Ngày cập nhật:** 2026-12-22
 - **Mục đích:** Điểm bắt đầu nhanh cho mọi cuộc trò chuyện và phiên làm việc mới.
@@ -949,3 +949,10 @@ Trước khi thay đổi nội dung đã duyệt, kiểm tra sổ quyết địn
 - Added a nonzero-restitution test against a static player. GitHub Actions [run #60](https://github.com/nguyennhk04work-prog/Football-Simulation-Game/actions/runs/51049704538) SUCCESS on commit `6670f0684bd902f52f93c839881d0cdb6eaf945e`; Configure, warning-as-error Build and all CTest suites passed.
 - This is a single-contact primitive at earliest TOI; no positional correction or remainder-of-step integration is performed. Caller must keep body velocities consistent with displacement/time interval.
 - Multi-contact, angular/rotational response, animation integration and empirical calibration remain open. Technical record: DOC-086.
+
+ 
+## 49. World-Step Contact Scheduling — DOC-087 proposal (2026-12-22)
+
+- Added an architecture proposal for a world-step coordinator that sequences prediction, earliest time-of-impact selection, response, remaining-step integration and ordered contact events.
+- DOC-087 is **PROPOSAL — NOT APPROVED**. It does not implement a runtime coordinator or choose timestep/units, iteration limits, material coefficients, entity identity policy or 2D-to-3D player capsule mapping.
+- The existing C++ motion and collision primitives remain independent and CI-verified; world orchestration is still an open integration layer.
