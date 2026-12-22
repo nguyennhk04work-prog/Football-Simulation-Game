@@ -405,7 +405,8 @@ int main() {
     testSupportAccelerationCancelsInwardGravity();
     testSupportAccelerationHandlesMultipleNormals();
     testSeparatingAccelerationIsUnchanged();
-    testInvalidAndZeroBudgetInputsFailClosed();\n    testInvalidTargetKindIsRejectedAtSolverBoundaries();
+    testInvalidAndZeroBudgetInputsFailClosed();
+    testInvalidTargetKindIsRejectedAtSolverBoundaries();
     testSharedEventTimeSelectionIsDeterministic();
     testSharedEventTimeRejectsInvalidIntersection();
     testSharedGeometryManifoldCertifiesAllContactsAtOneTime();
