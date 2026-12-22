@@ -364,6 +364,10 @@ WorldStepInput simultaneousAcceleratedPlayersInput() {
 void testAcceleratedTwoPlayerManifoldCommitsAtomically() {
     const auto input = simultaneousAcceleratedPlayersInput();
     const auto result = stepWorld(input);
+    std::cerr << "DEBUG manifold status=" << static_cast<int>(result.status)
+              << " events=" << result.events.size()
+              << " elapsed=" << result.elapsedSeconds
+              << " remaining=" << result.remainingSeconds << '\\n';
     expect(result.status == WorldStepStatus::Completed,
            "certified two-player accelerated manifold completes");
     expect(result.events.size() == 2U,
