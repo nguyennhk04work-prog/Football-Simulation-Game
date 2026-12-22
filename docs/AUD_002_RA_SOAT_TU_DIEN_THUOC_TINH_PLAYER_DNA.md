@@ -1,10 +1,10 @@
-<!-- DOC-016 | AUD-002 — Rà soát và chuẩn hóa từ điển thuộc tính Player DNA | Phiên bản 0.5.0 | BẢN RÀ SOÁT, CHỜ DUYỆT | 2026-12-22 -->
+<!-- DOC-016 | AUD-002 — Rà soát và chuẩn hóa từ điển thuộc tính Player DNA | Phiên bản 0.6.0 | BẢN RÀ SOÁT, CHỜ DUYỆT | 2026-12-22 -->
 
 # DOC-016 — AUD-002: Rà soát và chuẩn hóa từ điển thuộc tính Player DNA
 
 - Mã: DOC-016
-- Phiên bản: 0.5.0
-- Trạng thái: AUD-002 ĐANG TRIỂN KHAI; NHÓM KỸ THUẬT, THỂ CHẤT, TƯ DUY & TÂM LÝ VÀ TẤN CÔNG CÓ BẢN NHÁP CHỜ DUYỆT
+- Phiên bản: 0.6.0
+- Trạng thái: AUD-002 ĐANG TRIỂN KHAI; NHÓM KỸ THUẬT, THỂ CHẤT, TƯ DUY & TÂM LÝ, TẤN CÔNG VÀ PHÒNG NGỰ CÓ BẢN NHÁP CHỜ DUYỆT
 - Ngày: 2026-12-22
 - Đầu vào: workbook V1.1 đã duyệt; DOC-011 v1.0.1; DOC-012 v1.0.1; DOC-014 v1.0.0.
 - Phạm vi: 88 thuộc tính trong sheet 04; đối chiếu taxonomy Player DNA chín nhóm; rà ranh giới với kỹ năng, đặc tính, archetype, hành vi AI và trạng thái phong độ.
@@ -236,3 +236,59 @@ Các ranh giới quan trọng:
 - Test chuyển trạng thái phải bao gồm cả trường hợp phản công nhanh khả thi và trường hợp cần giữ bóng/tái tổ chức.
 - Các thuộc tính có tương quan phải chứng minh giá trị phân biệt bằng scenario và telemetry; nếu không, xem xét điều chỉnh biểu diễn sau khi có bằng chứng.
 - Chưa hiệu chuẩn điểm 0–99, chưa gán trọng số OVR và chưa cộng trực tiếp điểm thuộc tính vào kết quả trận đấu.
+
+
+## 14. AUD-002 — nhóm Phòng ngự: bản chuẩn hóa đề xuất
+
+**Trạng thái:** BẢN NHÁP THIẾT KẾ; CHƯA ĐƯỢC DUYỆT/CHƯA HIỆU CHUẨN.
+
+Đã lập định nghĩa thao tác cho 9/9 thuộc tính Phòng ngự trong workbook V1.7, sheet `22_AUD002_PHONG_NGU`. Mỗi thuộc tính có ranh giới gần nghĩa, phân lớp dữ liệu, chiều giá trị, subsystem mô phỏng dự kiến, scenario test phân biệt và ghi chú đo lường. Sheet gốc `04_TU_DIEN_THUOC_TINH` được giữ nguyên.
+
+### 14.1. Định nghĩa thao tác và ranh giới
+
+| Mã | Thuộc tính | Định nghĩa thao tác đề xuất | Phân biệt với thuộc tính gần nghĩa | Chiều giá trị | Subsystem chính |
+|---|---|---|---|---|---|
+| ATTR_DEF_01 | Nhận thức phòng ngự | Khả năng phát hiện, nhận diện và cập nhật tín hiệu đe dọa phòng ngự có liên quan: người chạy, hướng bóng, khoảng trống nguy hiểm và thay đổi quyền kiểm soát. Đo bằng độ chính xác và độ trễ nhận biết trong tình huống có tín hiệu rõ/ẩn. | Là khâu thu nhận tín hiệu; không đồng nhất với dự báo đường chuyền, lựa chọn kèm người hay thực thi tắc/cắt bóng. | HIGHER_IS_BETTER | Perception / Situation Assessment |
+| ATTR_DEF_02 | Cắt đường chuyền | Khả năng chọn thời điểm, góc và quỹ đạo di chuyển để đưa cơ thể/chân vào tuyến bóng trước khi bóng tới mục tiêu. Đo bằng tỷ lệ cắt thành công có điều kiện theo chất lượng đường chuyền, vị trí xuất phát và cơ hội tiếp cận. | Đo hành động chặn tuyến bóng; khác nhận thức (biết nguy cơ), giữ vị trí (duy trì cấu trúc) và tắc bóng (tranh chấp người đang giữ bóng). | HIGHER_IS_BETTER | Defensive Action Execution |
+| ATTR_DEF_03 | Kèm người | Khả năng duy trì quan hệ kiểm soát không gian với đối thủ được giao/được ưu tiên, điều chỉnh cự ly và góc thân người để hạn chế hướng nhận bóng hoặc xoay trở. | Không đồng nhất với theo bóng bất kể nhiệm vụ; chất lượng phụ thuộc chỉ dẫn kèm người, khu vực và hỗ trợ đồng đội. | HIGHER_IS_BETTER | Marking / Team Coordination |
+| ATTR_DEF_04 | Xoạc bóng | Khả năng thực hiện động tác tranh chấp dưới thấp để chạm bóng hoặc cản đường bóng hợp lệ trong khi kiểm soát rủi ro phạm lỗi/mất thăng bằng. Đo chất lượng tiếp xúc bóng, tỷ lệ đoạt bóng và chi phí phạm lỗi trong các tình huống đủ điều kiện. | Là kỹ thuật hành động cụ thể; khác tắc bóng đứng về tư thế/động tác, khác quyết định có nên lao vào (Decision) và không được thưởng chỉ vì số lần xoạc. | HIGHER_IS_BETTER | Defensive Action Execution |
+| ATTR_DEF_05 | Tắc bóng đứng | Khả năng dùng chân/thân ở tư thế đứng để lấy bóng khỏi đối thủ đang kiểm soát hoặc làm gián đoạn quyền kiểm soát mà vẫn giữ được trạng thái thân thể có lợi. | Khác xoạc bóng ở tư thế và cơ chế tiếp xúc; khác cắt đường chuyền vì mục tiêu là người đang giữ bóng, không phải tuyến chuyền. | HIGHER_IS_BETTER | Defensive Action Execution |
+| ATTR_DEF_06 | Bọc lót | Khả năng chọn vị trí hỗ trợ phía sau/bên cạnh đồng đội đang gây áp lực hoặc bị vượt qua, nhằm bảo vệ vùng nguy hiểm và duy trì khả năng can thiệp kế tiếp. Đo bằng độ đúng vị trí hỗ trợ và mức giảm nguy cơ sau khi đồng đội bị loại khỏi pha bóng. | Là hành vi phối hợp phụ thuộc vị trí/nhiệm vụ của đồng đội; không phải năng lực giữ vị trí cá nhân tổng quát hoặc chỉ dẫn chiến thuật của HLV. | HIGHER_IS_BETTER | Team Coordination |
+| ATTR_DEF_07 | Giữ vị trí phòng ngự | Khả năng duy trì cự ly, chiều sâu, chiều rộng và quan hệ với tuyến/đồng đội theo cấu trúc phòng ngự được giao khi bóng và đối thủ di chuyển. | Đo độ ổn định cấu trúc cá nhân; khác bọc lót (dịch chuyển hỗ trợ tình huống cụ thể), kèm người (quan hệ với đối thủ cụ thể) và tư duy áp sát (quyết định gây áp lực). | HIGHER_IS_BETTER | Team Coordination / Positioning |
+| ATTR_DEF_08 | Tư duy áp sát | Khả năng nhận diện thời điểm và chọn cách tiếp cận người cầm bóng để gây áp lực có kiểm soát: hướng ép, tốc độ áp sát, che hướng chuyền và phối hợp với đồng đội. | Là chất lượng lựa chọn và định hướng hành vi áp sát; khác tốc độ chạy/khả năng tăng tốc (năng lực thể chất) và khác thực thi tranh chấp khi đã tiếp cận. | HIGHER_IS_BETTER | Decision / Team Coordination |
+| ATTR_DEF_09 | Canh thời điểm tranh chấp | Khả năng chọn đúng thời điểm can thiệp vào pha tranh chấp để tối đa hóa cơ hội chạm bóng/đoạt bóng và giảm nguy cơ bị vượt qua hoặc phạm lỗi. Đo bằng sai số thời điểm can thiệp so với cửa sổ cơ hội trong tình huống chuẩn hóa. | Là thời điểm/quyết định can thiệp; khác kỹ thuật xoạc/tắc bóng, khác phán đoán diễn biến dài hơn và không đồng nhất với số lần tranh chấp thành công thô. | HIGHER_IS_BETTER | Decision / Defensive Action Execution |
+
+### 14.2. Các ranh giới trọng yếu
+
+- **Nhận thức phòng ngự → tư duy áp sát → thực thi tranh chấp:** nhận thức phát hiện tín hiệu; tư duy áp sát chọn hướng/thời điểm gây áp lực; xoạc bóng hoặc tắc bóng đứng thực hiện động tác. Ba lớp không được cùng cộng điểm cho một kết quả nếu không tách được đóng góp.
+- **Cắt đường chuyền ≠ kèm người:** cắt đường chuyền tác động vào quỹ đạo bóng; kèm người quản lý cự ly/góc với đối thủ. Một pha cắt bóng có thể xảy ra mà không có nhiệm vụ kèm trực tiếp.
+- **Giữ vị trí ≠ bọc lót:** giữ vị trí duy trì cấu trúc nền; bọc lót là điều chỉnh hỗ trợ có điều kiện khi đồng đội gây áp lực, bị kéo khỏi vị trí hoặc bị vượt qua.
+- **Xoạc bóng ≠ tắc bóng đứng:** khác tư thế, cửa sổ tiếp xúc, mức cam kết cơ thể và chi phí nếu thất bại. Không lấy tổng số pha tắc bóng để suy ra riêng từng thuộc tính.
+- **Canh thời điểm tranh chấp ≠ phán đoán:** phán đoán dự báo diễn biến; canh thời điểm tranh chấp chọn cửa sổ can thiệp cụ thể. Phải có test mà dự báo đúng nhưng can thiệp sai thời điểm và ngược lại.
+
+### 14.3. Scenario test phân biệt tối thiểu
+
+1. **Nhận thức phòng ngự:** giữ nguyên vị trí và tốc độ cầu thủ; thay đổi tín hiệu chạy chỗ/đường chuyền có che khuất. Ghi thời điểm phát hiện, nhận diện đúng mối đe dọa và cập nhật mục tiêu.
+2. **Cắt đường chuyền:** giữ nguyên người chuyền và mục tiêu; thay đổi góc/độ mạnh/độ cong đường chuyền. Ghi cơ hội tiếp cận tuyến, thời điểm bước vào tuyến và kết quả chạm bóng.
+3. **Kèm người:** cố định nhiệm vụ man-mark; thay đổi hướng chạy, tốc độ và động tác giả của đối thủ. Ghi cự ly, góc thân người, khả năng ngăn nhận bóng/quay mặt lên phía trước.
+4. **Xoạc bóng:** tạo các tình huống có/không có cửa sổ xoạc hợp lệ; giữ tương đương tốc độ và góc tiếp cận. Ghi chất lượng chạm bóng, lỗi, mất thăng bằng và khả năng tiếp tục phòng ngự.
+5. **Tắc bóng đứng:** giữ nguyên đối thủ cầm bóng; thay đổi hướng che bóng và thời điểm chạm. Ghi tỷ lệ chạm bóng/đoạt bóng, phạm lỗi và trạng thái sau can thiệp.
+6. **Bọc lót:** cho đồng đội trung tâm lần lượt bị vượt qua, bị kéo lệch hoặc giữ được vị trí. Ghi vị trí hỗ trợ của cầu thủ và mức giảm nguy cơ ở vùng sau lưng.
+7. **Giữ vị trí phòng ngự:** cố định sơ đồ/chỉ dẫn; dịch chuyển bóng qua các hành lang và thay đổi vị trí tuyến đối phương. Ghi sai lệch vị trí/cự ly so với cấu trúc mục tiêu.
+8. **Tư duy áp sát:** thay đổi chân thuận của người cầm bóng, hướng thoát và phương án chuyền; giữ tốc độ chạy của hậu vệ tương đương. Ghi hướng ép, góc đóng tuyến chuyền và thời điểm khởi áp sát.
+9. **Canh thời điểm tranh chấp:** tạo cửa sổ can thiệp sớm/đúng/muộn với cùng kỹ thuật và điều kiện thể chất. Ghi sai số thời điểm, tỷ lệ can thiệp có lợi, phạm lỗi và bị vượt qua.
+
+### 14.4. Phân lớp, chiều giá trị và lưu ý hiệu chuẩn
+
+- Cả 9 mục được đề xuất là **năng lực nền theo mùa**; trạng thái thể lực, mệt mỏi, chấn thương, chỉ dẫn chiến thuật và nhiệm vụ phòng ngự trong trận là dữ liệu riêng.
+- Chiều giá trị đề xuất là `HIGHER_IS_BETTER` cho cả 9 thuộc tính khi điểm đo biểu diễn **chất lượng năng lực** (không phải số lần hành động hoặc tỷ lệ thô chưa hiệu chỉnh). Nếu dữ liệu nguồn là sai số, số lỗi hoặc thời gian phản ứng thì phải đảo/chuẩn hóa trước khi ánh xạ.
+- Không dùng số lần xoạc/tắc bóng, số lần cắt bóng hoặc số lần áp sát làm proxy trực tiếp: tần suất cao có thể phản ánh đội bị ép sân hoặc lựa chọn phòng ngự kém.
+- Phải hiệu chỉnh theo vị trí, vai trò, chỉ dẫn HLV, cấu trúc đội, chất lượng đồng đội, sức mạnh đối thủ, vùng sân và cơ hội thực sự có thể can thiệp.
+- Các thuộc tính phối hợp (kèm người, bọc lót, giữ vị trí, tư duy áp sát) cần tách chất lượng cá nhân khỏi hiệu quả hệ thống; test phải có đối chứng chỉ dẫn/đồng đội.
+
+### 14.5. Điều kiện chấp nhận thiết kế
+
+- Mỗi thuộc tính phải có ít nhất một scenario mà thay đổi thuộc tính đó tạo khác biệt quan sát được trong khi các yếu tố gần nghĩa được giữ ổn định.
+- Telemetry tối thiểu phải lưu: trạng thái bóng, vị trí và vận tốc các cầu thủ liên quan, vai trò/chỉ dẫn, đối thủ mục tiêu, cơ hội can thiệp, thời điểm quyết định, loại hành động, kết quả và chi phí (phạm lỗi/mất vị trí/bị vượt qua).
+- Hệ thống AI không được coi mọi hành vi phòng ngự sai là do thuộc tính thấp; phải phân biệt lỗi nhận thức, lựa chọn, thực thi, chiến thuật và trạng thái thể chất.
+- Chưa hiệu chuẩn điểm 0–99, chưa gán trọng số OVR, chưa quyết định hợp nhất/tách thuộc tính và chưa cộng trực tiếp điểm thuộc tính vào kết quả trận đấu.
