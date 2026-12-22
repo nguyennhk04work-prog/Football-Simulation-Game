@@ -284,7 +284,6 @@
         "opportunity_id": "AG01-OP-001",
         "eligibility_state": "ELIGIBLE",
         "assessment_state": "ASSESSED",
-        "denominator_membership": true,
         "reason_code": "SYNTHETIC_VALID_PREPLANNED_TRIAL",
         "denominator_memberships": [
           {
