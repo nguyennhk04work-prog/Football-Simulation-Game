@@ -1,7 +1,7 @@
 # DOC-073 — AUD-002 W1 Schema v0.5.0 Typed Extension Draft
 
 - **Document ID:** DOC-073
-- **Version:** 0.1.8
+- **Version:** 0.1.9
 - **Date:** 2026-12-22
 - **Status:** ADDITIVE SCHEMA DRAFT — STRUCTURAL + DRAFT-ONLY SEMANTIC CHECKS IN CI; NOT DOMAIN OR PRODUCTION APPROVED
 - **Artifact:** `schemas/aud002_w1/fixture.schema.v0.5.0.draft.json`
@@ -217,3 +217,12 @@ The v0.5.0 draft harness already enforces incoming observations strictly before 
 ### 8.12 First-touch observation equality boundaries — 2026-12-22
 
 After CI run #107 passed, two further synthetic tests were added to pin down the equality boundary already encoded by the draft guard: a contact-phase observation at the canonical first-contact timestamp is accepted, while a post-contact-phase observation at that same timestamp is rejected. Together with the prior three tests, this covers strict-before, at-or-before, and strict-after boundaries without introducing a new lifecycle or football judgment. GitHub Actions run [#108](https://github.com/nguyennhk04work-prog/Football-Simulation-Game/actions/runs/51023680835) completed **SUCCESS** on commit `b53b4cde407d648fd2e43c554b0bbf5b5bb6e032`; compile, W0 tests, registry validation, isolated W1 schema/semantic tests and all five PHY_03 CLI fixtures passed. Production v0.4.0, scoring, OVR/G10 and gameplay runtime remain unchanged.
+
+
+### 8.13 First-touch observation reference integrity — 2026-12-22
+
+The isolated v0.5.0 draft semantic harness now checks three additional reference-integrity failure modes for shared first-touch observations: an observation linked to a different opportunity is rejected; an observation whose event reference does not resolve is rejected; and a dangling observation reference is rejected. The wrong-opportunity test fixture was corrected to use a distinct opportunity ID, rather than accidentally reusing the canonical opportunity.
+
+GitHub Actions [run #110](https://github.com/nguyennhk04work-prog/Football-Simulation-Game/actions/runs/51024065958) completed **SUCCESS** on commit `4fa5808aad542968a0ad6a5594142f3657fdff33`. All configured steps passed: Python compile, W0 measurement-contract tests, 88-attribute registry validation, isolated W1 schema/semantic tests, and all five PHY_03 synthetic CLI fixtures.
+
+These tests improve reference-integrity coverage only. They do not establish cross-source physical-event identity, reception lifecycle, reachability, post-contact horizon, measurement validity or row-specific scenario coverage. Production v0.4.0 schema/validator/CLI, source definitions, DEC-027, scoring, OVR/G10 and gameplay runtime remain unchanged.
