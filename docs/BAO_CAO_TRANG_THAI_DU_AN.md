@@ -1,7 +1,7 @@
 # QLDA-004 — Báo cáo trạng thái dự án
 
 - **Mã tài liệu:** QLDA-004
-- **Phiên bản:** 1.0.4
+- **Phiên bản:** 1.0.5
 - **Trạng thái:** ĐÃ XÁC MINH tại thời điểm 2026-12-22
 - **Ngày cập nhật:** 2026-12-22
 - **Mục đích:** Điểm bắt đầu nhanh cho mọi cuộc trò chuyện và phiên làm việc mới.
@@ -268,3 +268,10 @@ Trước khi thay đổi nội dung đã duyệt, kiểm tra sổ quyết địn
 - Kiểm tra kiến trúc GitHub hiện có: `tools/measurement_contract/validator.py` và unit tests là validator dự thảo cho sáu W0 pilot; workflow `.github/workflows/measurement-contract-tests.yml` chạy unit tests và registry structural check. Chúng chưa triển khai 14 fixture W1. Tài liệu lịch sử ghi nhận W0 validator 43/43 unit tests PASS và bộ contract validator 20/20 PASS ở các lần chạy trước; không có test run mới cho DOC-063/W1 trong lượt này.
 - Chưa sửa code hoặc CI, chưa biến schema đề xuất thành production contract; chưa sửa workbook V2.1/V2.2, định nghĩa nguồn, taxonomy, measure IDs, scoring, OVR/G10 hay runtime binding.
 - DOC-063 và metadata đã được đăng ký; bước kế tiếp là rà soát mapping từng fixture DOC-062 vào schema và xác định những trường còn thiếu trước khi đề xuất triển khai additive lên validator W0.
+
+
+### Hiệu chỉnh coverage DOC-062 — BALL_03
+- Rà soát danh sách 14 attribute IDs trong DOC-061 với fixture matrix DOC-062 phát hiện thiếu ATTR_BALL_03 (Che chắn bóng), dù phạm vi tài liệu ghi đủ 14 thuộc tính.
+- DOC-062 được cập nhật lên v0.2.0, bổ sung năm fixture SH-01..SH-05 cho áp lực tranh chấp hợp lệ, bóng ở gần nhưng bị đối thủ tiếp cận, không có cơ hội che chắn, chủ động chuyền bóng và sự kiện gián đoạn/telemetry không đủ để quy trách nhiệm.
+- Sau hiệu chỉnh, fixture matrix có nhóm riêng cho cả 14 attribute IDs; TECH_02/BALL_01 vẫn dùng shared first-touch research track theo DEC-027.
+- Đây là kiểm tra coverage tài liệu, không phải thực thi validator hoặc xác nhận scientific validity. Không sửa workbook, source definitions, schema production, scoring, OVR/G10 hay runtime.
