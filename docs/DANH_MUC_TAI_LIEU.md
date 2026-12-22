@@ -1,7 +1,7 @@
 # DOC-009 — Danh mục tài liệu chuẩn của dự án
 
 - **Mã tài liệu:** DOC-009
-- **Phiên bản:** 1.3.9
+- **Phiên bản:** 1.4.0
 - **Trạng thái:** ĐÃ XÁC MINH
 - **Ngày cập nhật:** 2026-12-22
 - **Định nghĩa:** Danh mục tra cứu tài liệu chính thức trong kho dự án.
@@ -103,4 +103,6 @@ Các tài liệu DOC-017 đến DOC-043 là hồ sơ phân tích/kiểm thử b�
 | DOC-054 | DOC-054_AUD002_W1_MEASUREMENT_CONSISTENCY_AUDIT.md | Đối chiếu 21 hợp đồng đo W1 với ma trận đo nguồn; phát hiện 16 dòng generic/underspecified và 2 mismatch PHY_02/ATTACK_04 | AUDIT — CORRECTIONS PROPOSED, NOT APPROVED |
 | DOC-055 | DOC-055_AUD002_PHY02_ATTACK04_SOURCE_CORRECTION_PROPOSAL.md | Hiệu chỉnh hai mismatch trong ma trận đo PHY_02 và ATTACK_04 | ĐÃ DUYỆT VÀ ÁP DỤNG TRONG WORKBOOK V2.2 |\n| DOC-056 | DOC-056_AUD002_V2_2_SOURCE_MEASUREMENT_CORRECTIONS_APPLIED.md | Hồ sơ áp dụng và kiểm tra hai hiệu chỉnh đo lường PHY_02/ATTACK_04 trong AUD-002 V2.2 | APPLIED — STRUCTURAL CHECKS PASSED; CHƯA VALIDATE THỰC NGHIỆM |\n| DOC-057 | DOC-057_AUD002_W1_MEASUREMENT_GAP_RESOLUTION.md | Operational protocol ứng viên xử lý 14 khoảng trống đo lường W1 còn lại sau DOC-056 | CANDIDATE — CHỜ DOMAIN/MEASUREMENT REVIEW |
 | DOC-058 | DOC-058_AUD002_W1_CROSS_CONTRACT_CONSISTENCY_REVIEW.md | Rà soát nhất quán 14 hợp đồng W1 với định nghĩa nguồn; phát hiện overlap TECH_02/BALL_01 và các gap vận hành | AUDIT — CORRECTIONS REQUIRED |
-| DOC-059 | DOC-059_AUD002_TECH02_BALL01_OWNER_DECISION_PACK.md | Gói quyết định project owner về quyền sở hữu construct Chạm bước một và Chất lượng tiếp xúc bóng đầu tiên | CHỜ PROJECT OWNER DECISION |
+| DOC-059 | DOC-059_AUD002_TECH02_BALL01_OWNER_DECISION_PACK.md | Gói quyết định về overlap TECH_02/BALL_01; Option C đã được project owner duyệt theo DEC-027 | ĐÃ DUYỆT — QUYẾT ĐỊNH TẠM THỜI |
+
+| DOC-060 | DOC-060_AUD002_W1_CANDIDATE_PROTOCOL_REFINEMENT_PLAN.md | Checklist chỉnh lý protocol W1 theo DOC-058; giữ nguyên source baseline và các cổng kiểm chứng | ĐỀ XUẤT — CHƯA PHÊ DUYỆT MEASUREMENT CONTRACTS |
