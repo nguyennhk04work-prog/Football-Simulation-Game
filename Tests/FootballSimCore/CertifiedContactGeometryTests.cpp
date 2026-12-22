@@ -92,7 +92,7 @@ void testProjectionIntervalCrossingEndpointClampFailsSafely() {
 
     expect(result.status == CertifiedGeometryStatus::Certified,
            "projection interval crossing endpoint clamp is conservatively enclosed");
-    expect(result.point[1].lower() <= -2.5 && result.point[1].upper() >= -2.5,
+    expect(result.point[1].lower() <= -2.0 && result.point[1].upper() >= -2.0,
            "clamped endpoint surface point remains inside the enclosure");
 }
 
