@@ -599,3 +599,11 @@ Trước khi thay đổi nội dung đã duyệt, kiểm tra sổ quyết địn
 - Đã cập nhật DOC-074 lên v0.2.2 và companion coverage matrix để phản ánh CI #128. Đây chỉ là bằng chứng cấu trúc/kiểm thử tổng hợp, không phải domain approval, empirical validation hay gameplay validation.
 - Production schema/validator v0.4.0, draft v0.5.0, source attribute definitions, scoring, OVR/G10 và runtime gameplay không thay đổi.
 - **Điểm tiếp tục:** xử lý CC-02/CC-04 hoặc chuyển sang nhóm DR-01..05 theo DOC-062; ưu tiên hoàn thiện scenario-level fixture/test theo từng nhóm, không mở score/runtime binding khi chưa có domain review.
+
+
+### Xác minh CI cho coverage matrix — run #129
+
+- Việc cập nhật companion `data/measurement_contract/w1/coverage_matrix.csv` kích hoạt GitHub Actions [run #129](https://github.com/nguyennhk04work-prog/Football-Simulation-Game/actions/runs/51027631717) trên commit `28254211213bda083083a44497fbacb34ff48ea9`; run hoàn tất SUCCESS.
+- Pipeline compile, W0 unit tests, registry 88 thuộc tính, W1 schema/semantic tests, PHY_03 CLI và TECH_03 CLI đều pass.
+- Run #129 xác nhận thay đổi coverage matrix không phá pipeline hiện hữu; bản thân pipeline không kiểm thử logic tính tổng 67 hàng trong CSV.
+- DOC-074 đã được cập nhật riêng lên v0.2.2, thống nhất số liệu 8/67 executable (11.9%), 17/67 typed-draft partial và 42/67 design-only.
