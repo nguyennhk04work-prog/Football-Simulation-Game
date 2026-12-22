@@ -52,10 +52,24 @@ def validate_v050_extensions(doc: dict[str, Any]) -> list[str]:
             elif anchor is not None and evidence_time > anchor:
                 errors.append(f"V050_HINDSIGHT_EVIDENCE:{owner}:{ref}:{anchor_event_id}")
 
+    def duplicate_ids(records: Any, key: str, code: str, namespace: str):
+        seen: set[str] = set()
+        for record in records or []:
+            value = record.get(key) if isinstance(record, dict) else None
+            if isinstance(value, str) and value:
+                if value in seen:
+                    errors.append(f"{code}:{namespace}:{value}")
+                seen.add(value)
+
     for namespace in ("ATTR_ATTACK_05", "ATTR_DEF_01"):
         ext = extensions.get(namespace)
         if not isinstance(ext, dict):
             continue
+        duplicate_ids(ext.get("actor_view"), "actor_view_id", "V050_DUPLICATE_ACTOR_VIEW_ID", namespace)
+        duplicate_ids(ext.get("cue_windows"), "cue_id", "V050_DUPLICATE_CUE_ID", namespace)
+        duplicate_ids(ext.get("detection_responses"), "response_id", "V050_DUPLICATE_DETECTION_RESPONSE_ID", namespace)
+        duplicate_ids(ext.get("decision_responses"), "decision_id", "V050_DUPLICATE_DECISION_ID", namespace)
+        duplicate_ids(ext.get("non_cue_opportunities"), "non_cue_opportunity_id", "V050_DUPLICATE_NON_CUE_ID", namespace)
         views = {x.get("actor_view_id"): x for x in ext.get("actor_view", []) if x.get("actor_view_id")}
         cues = {x.get("cue_id"): x for x in ext.get("cue_windows", []) if x.get("cue_id")}
         non_cues = {x.get("non_cue_opportunity_id"): x for x in ext.get("non_cue_opportunities", []) if x.get("non_cue_opportunity_id")}
@@ -114,6 +128,10 @@ def validate_v050_extensions(doc: dict[str, Any]) -> list[str]:
                     errors.append(f"V050_DETECTION_NON_CUE_ACTOR_MISMATCH:{namespace}:{rid}")
                 if response.get("detection_event_id"):
                     event_ref(response.get("detection_event_id"), "V050_DANGLING_DETECTION_EVENT", f"{namespace}:{rid}")
+                    opportunity_time = event_times.get(non_cue.get("event_id")) if non_cue else None
+                    detection_time = event_times.get(response.get("detection_event_id"))
+                    if opportunity_time is not None and detection_time is not None and detection_time < opportunity_time:
+                        errors.append(f"V050_DETECTION_PRECEDES_NON_CUE_OPPORTUNITY:{namespace}:{rid}")
             evidence_refs(response.get("evidence_refs"), response.get("detection_event_id"), "V050_DANGLING_DETECTION_EVIDENCE", f"{namespace}:{rid}")
 
         for decision in ext.get("decision_responses", []):
