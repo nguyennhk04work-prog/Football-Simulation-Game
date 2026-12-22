@@ -182,3 +182,6 @@
 
 
 | 2026-12-22 | CHG-053 | AUD-002 — triage 35 dòng phép đo chuyên biệt còn lại | Tạo DOC-026 phân loại 35/35 dòng không dùng mẫu chung thành 6 họ đề xuất: kỹ thuật/độ chính xác (9), đầu ra thể chất/hiệu quả vận động (9), chú ý/thoát áp sát/cắt bóng/tắc bóng (4), thủ môn (4), động học không gian (6), lớp condition/profile đặc biệt (3). Ghi rõ MOVE_05 là mô tả, GK_07 composite pending ablation, COND_03 risk, COND_04 state, COND_05 response parameter; không ép các lớp này thành baseline scalar. Tạo DOC-025 cho 3 thuộc tính MOVE/COND còn dùng mẫu chung, hoàn tất candidate briefs 53/53. Không tạo component ID/unit hoặc mở runtime/OVR. | TRIAGE COMPLETE — CONTRACT DECOMPOSITION OPEN |
+
+
+| 2026-12-22 | CHG-054 | AUD-002 — thiết kế cổng riêng cho 5 lớp thuộc tính đặc biệt | Tạo DOC-027 cho COND_03 risk profile, COND_04 runtime state, COND_05 state-response parameter, MOVE_05 descriptive kinematics và GK_07 composite pending ablation. Định nghĩa lifecycle, exposure/horizon, uncertainty, coordinate/time semantics, ablation và safeguards; không tạo measure ID, risk model, state equation, composite formula hoặc runtime authorization. | DESIGN PROPOSAL — CHỜ DOMAIN/GOVERNANCE REVIEW |
