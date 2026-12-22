@@ -206,3 +206,6 @@
 
 
 | 2026-12-22 | CHG-061 | AUD-002 — phân tích sâu cụm OVL-001 | Đối chiếu trực tiếp workbook sheets 18, 24, 27; tạo DOC-036 phân biệt possession-phase control, first-contact execution, close-control sequence, first-touch direction và repeatability. Bổ sung ATTR_BALL_02 vào OVL-001 vì nguồn định nghĩa đây là hướng đỡ bóng ở lần chạm nhận bóng; cập nhật DOC-035 và overlap ledger. Không tạo measure ID hoặc phê duyệt scalar/merge. | PROPOSAL — DOMAIN REVIEW REQUIRED |
+
+
+| 2026-12-22 | CHG-062 | AUD-002 — xác nhận CI sau khi cập nhật OVL-001 | GitHub Actions run #16 (50986801021), commit 302e525e809906bd95d601cf05c8faf34bfa72bb, SUCCESS. 35/35 unit tests PASS; registry 88/88, brief coverage 88/88 và overlap review 14/14 STRUCTURAL PASS. OVL-001 đã bổ sung ATTR_BALL_02. | VERIFIED — CI SUCCESS |
