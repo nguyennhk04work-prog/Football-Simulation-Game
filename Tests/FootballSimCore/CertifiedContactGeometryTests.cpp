@@ -70,6 +70,47 @@ void testWideTimeBracketFailsTolerance() {
            "wide time bracket cannot silently pass geometric tolerance");
 }
 
+
+void testEndpointProjectionIsEnclosed() {
+    const auto result = footballsim::encloseSphereCapsuleContactGeometry(
+        {-1.0, -3.0, 0.0}, {}, {}, 1.0, 0.5,
+        {{0.0, -2.0, 0.0}, {0.0, 2.0, 0.0}, 0.5}, {},
+        Interval::bounds(0.5, 0.5), {1e-5, 1e-5, 1e-5, 1e-8});
+
+    expect(result.status == CertifiedGeometryStatus::Certified,
+           "endpoint contact produces a certified enclosure");
+    expect(result.point[0].contains(-0.3535533905932738) &&
+               result.point[1].contains(-2.353553390593274),
+           "endpoint enclosure contains capsule surface contact");
+}
+
+void testProjectionIntervalCrossingEndpointClampFailsSafely() {
+    const auto result = footballsim::encloseSphereCapsuleContactGeometry(
+        {-1.0, -2.0, 0.0}, {0.0, 1.0, 0.0}, {}, 1.0, 0.5,
+        {{0.0, -2.0, 0.0}, {0.0, 2.0, 0.0}, 0.5}, {},
+        Interval::bounds(0.0, 0.1), {10.0, 10.0, 10.0, 1e-8});
+
+    expect(result.status == CertifiedGeometryStatus::Certified,
+           "projection interval crossing endpoint clamp is conservatively enclosed");
+    expect(result.point[1].lower() <= -2.5 && result.point[1].upper() >= -2.5,
+           "clamped endpoint surface point remains inside the enclosure");
+}
+
+void testAccelerationWidensTemporalGeometryBound() {
+    const auto slow = footballsim::encloseSphereCapsuleContactGeometry(
+        {-1.0, 0.0, 0.0}, {}, {}, 1.0, 0.5,
+        {{0.0, -2.0, 0.0}, {0.0, 2.0, 0.0}, 0.5}, {},
+        Interval::bounds(0.0, 0.001), {1.0, 1.0, 1.0, 1e-8});
+    const auto accelerated = footballsim::encloseSphereCapsuleContactGeometry(
+        {-1.0, 0.0, 0.0}, {}, {1000.0, 0.0, 0.0}, 1.0, 0.5,
+        {{0.0, -2.0, 0.0}, {0.0, 2.0, 0.0}, 0.5}, {},
+        Interval::bounds(0.0, 0.001), {1.0, 1.0, 1.0, 1e-8});
+
+    expect(slow.pointDeviationUpperBound > 0.0 &&
+               accelerated.pointDeviationUpperBound > slow.pointDeviationUpperBound,
+           "larger acceleration increases conservative point enclosure width");
+}
+
 void testDegenerateCapsuleIsTreatedAsSphere() {
     const auto result = footballsim::encloseSphereCapsuleContactGeometry(
         {-1.0, 0.0, 0.0}, {}, {}, 1.0, 0.5,
@@ -146,6 +187,9 @@ int main() {
     testStaticSideContactProducesEnclosure();
     testMovingGeometryUsesOneSharedTimeInterval();
     testWideTimeBracketFailsTolerance();
+    testEndpointProjectionIsEnclosed();
+    testProjectionIntervalCrossingEndpointClampFailsSafely();
+    testAccelerationWidensTemporalGeometryBound();
     testSharedTimeResidualMustMeetItsOwnTolerance();
     testDegenerateCapsuleIsTreatedAsSphere();
     testNearAxisNormalFailsClosed();
