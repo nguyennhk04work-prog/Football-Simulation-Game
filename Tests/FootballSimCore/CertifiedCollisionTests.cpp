@@ -105,6 +105,47 @@ void testCertifiedCapsuleTangencyAndInvalidInput() {
     expect(invalid.status == CcdQueryStatus::InvalidInput,
            "certified capsule query distinguishes invalid radius");
 }
+
+void testCertifiedPlaneInitialOverlapReturnsZeroTimeHit() {
+    const auto result = footballsim::sweepAcceleratedSphereAgainstPlaneCertified(
+        {0.0, 0.0, 0.25}, {}, {}, 1.0, 0.5,
+        {{0.0, 0.0, 1.0}, 0.0});
+    expect(result.status == CcdQueryStatus::Hit && result.hit.has_value() &&
+               result.hit->timeFraction.lower() == 0.0 &&
+               result.hit->timeFraction.upper() == 0.0,
+           "definite initial plane penetration returns a zero-time hit");
+}
+
+void testCertifiedCapsuleInitialOverlapAndTouch() {
+    const CapsuleCollider capsule{{0.0, -2.0, 0.0}, {0.0, 2.0, 0.0}, 0.5};
+    const auto overlap = footballsim::sweepAcceleratedSphereAgainstTranslatingCapsuleCertified(
+        {-0.25, 0.0, 0.0}, {}, {}, 1.0, 0.5, capsule, {});
+    expect(overlap.status == CcdQueryStatus::Hit && overlap.hit.has_value() &&
+               overlap.hit->timeFraction.upper() == 0.0,
+           "definite initial capsule penetration returns a zero-time hit");
+
+    const auto touch = footballsim::sweepAcceleratedSphereAgainstTranslatingCapsuleCertified(
+        {-1.0, 0.0, 0.0}, {}, {}, 1.0, 0.5, capsule, {});
+    expect(touch.status == CcdQueryStatus::Uncertain,
+           "ambiguous initial capsule touch fails closed");
+}
+
+void testCertifiedCapsuleHandlesDegenerateSegment() {
+    const auto result = footballsim::sweepAcceleratedSphereAgainstTranslatingCapsuleCertified(
+        {-2.2, 0.0, 0.0}, {4.0, 0.0, 0.0}, {}, 1.0, 0.5,
+        {{0.0, 0.0, 0.0}, {0.0, 0.0, 0.0}, 0.5}, {}, 1e-8);
+    expect(result.status == CcdQueryStatus::Hit && result.hit.has_value(),
+           "certified capsule query supports a degenerate segment as a sphere");
+}
+
+void testCertifiedQueriesReturnUncertainOnArithmeticOverflow() {
+    const auto result = footballsim::sweepAcceleratedSphereAgainstPlaneCertified(
+        {1e308, 0.0, 0.0}, {1e308, 0.0, 0.0}, {1e308, 0.0, 0.0},
+        1e308, 0.5, {{1.0, 0.0, 0.0}, 0.0});
+    expect(result.status == CcdQueryStatus::Uncertain,
+           "arithmetic overflow is uncertainty rather than a false no-hit");
+}
+
 }  // namespace
 
 int main() {
@@ -116,6 +157,10 @@ int main() {
     testCertifiedCapsuleFindsMovingBallImpact();
     testCertifiedCapsuleProvesMissAndSupportsMovingTarget();
     testCertifiedCapsuleTangencyAndInvalidInput();
+    testCertifiedPlaneInitialOverlapReturnsZeroTimeHit();
+    testCertifiedCapsuleInitialOverlapAndTouch();
+    testCertifiedCapsuleHandlesDegenerateSegment();
+    testCertifiedQueriesReturnUncertainOnArithmeticOverflow();
     if (failures != 0) {
         std::cerr << failures << " certified CCD assertion(s) failed\n";
         return 1;
