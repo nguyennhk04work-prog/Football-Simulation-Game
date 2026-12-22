@@ -63,7 +63,8 @@
           "AG05-EV-APPROACH",
           "AG05-EV-TRACK-END"
         ]
-      }
+      },
+      "denominator_membership": true
     }
   ],
   "events": [
