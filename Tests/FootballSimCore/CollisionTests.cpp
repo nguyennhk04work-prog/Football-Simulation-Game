@@ -334,6 +334,59 @@ void testSweptSpherePlaneSupportsArbitraryOrientation() {
     }
 }
 
+void testAcceleratedSpherePlaneFindsGravityImpact() {
+    const auto hit = footballsim::sweepAcceleratedSphereAgainstPlane(
+        {0.0, 0.0, 2.0}, {0.0, 0.0, 0.0}, {0.0, 0.0, -10.0},
+        1.0, 0.5, {{0.0, 0.0, 1.0}, 0.0}
+    );
+    expect(hit.has_value(), "accelerated sphere detects gravity-driven plane impact");
+    if (hit) {
+        expectNear(hit->timeFraction, std::sqrt(0.3),
+                   "gravity-driven plane TOI follows the quadratic trajectory");
+        expectNear(hit->contact.point.z, 0.0,
+                   "accelerated sphere contact point lies on plane");
+    }
+}
+
+void testAcceleratedSpherePlaneChoosesFirstOfTwoRoots() {
+    const auto hit = footballsim::sweepAcceleratedSphereAgainstPlane(
+        {0.0, 0.0, 1.0}, {0.0, 0.0, -4.0}, {0.0, 0.0, 8.0},
+        1.0, 0.5, {{0.0, 0.0, 1.0}, 0.0}
+    );
+    expect(hit.has_value(), "accelerated sphere detects first crossing when trajectory later rises");
+    if (hit) {
+        expectNear(hit->timeFraction, (1.0 - std::sqrt(0.5)) / 2.0,
+                   "accelerated plane sweep chooses earliest quadratic root");
+    }
+}
+
+void testAcceleratedSpherePlaneHandlesMissOverlapAndInvalidInputs() {
+    expect(!footballsim::sweepAcceleratedSphereAgainstPlane(
+        {0.0, 0.0, 2.0}, {0.0, 0.0, 1.0}, {0.0, 0.0, 2.0},
+        1.0, 0.5, {{0.0, 0.0, 1.0}, 0.0}
+    ).has_value(), "accelerated sphere moving away from plane misses");
+    const auto overlap = footballsim::sweepAcceleratedSphereAgainstPlane(
+        {0.0, 0.0, 0.25}, {}, {0.0, 0.0, -9.8},
+        0.5, 0.5, {{0.0, 0.0, 1.0}, 0.0}
+    );
+    expect(overlap.has_value(), "accelerated sweep reports initial overlap");
+    if (overlap) {
+        expectNear(overlap->timeFraction, 0.0, "initial accelerated overlap occurs at time zero");
+        expectNear(overlap->contact.penetration, 0.25,
+                   "initial accelerated overlap reports penetration");
+    }
+    expectThrows([] {
+        (void)footballsim::sweepAcceleratedSphereAgainstPlane(
+            {}, {}, {}, -1.0, 0.5, {{0.0, 0.0, 1.0}, 0.0}
+        );
+    }, "negative accelerated sweep duration is rejected");
+    expectThrows([] {
+        (void)footballsim::sweepAcceleratedSphereAgainstPlane(
+            {}, {}, {}, 1.0, 0.5, {{0.0, 0.0, 2.0}, 0.0}
+        );
+    }, "accelerated sweep rejects non-unit plane normal");
+}
+
 void testSweptSpherePlaneRejectsInvalidInputs() {
     expectThrows([] {
         (void)sweepSphereAgainstPlane({}, {0.0, 0.0, -1.0}, 1.0,
@@ -456,6 +509,9 @@ int main() {
     testSweptSpherePlaneReportsDeepInitialPenetration();
     testSweptSpherePlaneSupportsArbitraryOrientation();
     testSweptSpherePlaneRejectsInvalidInputs();
+    testAcceleratedSpherePlaneFindsGravityImpact();
+    testAcceleratedSpherePlaneChoosesFirstOfTwoRoots();
+    testAcceleratedSpherePlaneHandlesMissOverlapAndInvalidInputs();
     testMutualCollisionFiltering();
     testSphereSphereOverlapGeometry();
     testSphereSphereTouchingAndSeparation();
