@@ -1065,3 +1065,9 @@ Trước khi thay đổi nội dung đã duyệt, kiểm tra sổ quyết địn
 - **Trạng thái:** IMPLEMENTED CANDIDATE. Long-double root isolation và epsilon-scaled near-zero check chưa có formal interval proof; API chưa trả uncertainty/bounded TOI; thiếu adversarial scale/overflow/regime-transition tests và resting-contact/manifold solver. Chưa có calibration hoặc gameplay/Unreal validation.
 - Không thay đổi OVR/G10, workbook Player DNA, schema dữ liệu, card economy hoặc runtime attribute binding.
 - Tài liệu chuẩn: DOC-092; quyết định phê duyệt hướng kỹ thuật: DEC-028.
+
+## 11.13 Bổ sung regression CCD gia tốc capsule — CI #117 (2026-12-22)
+
+- Bổ sung kiểm thử initial touch khi approaching, separating, separating rồi tái tiếp xúc; gia tốc rất nhỏ khác 0; tọa độ world dịch lớn (cỡ 1e9); từ chối acceleration/capsule velocity không hữu hạn.
+- CI #117 SUCCESS: Configure, warning-as-error Build và 7/7 CTest suites PASS.
+- Các kiểm thử này tăng coverage; không thay thế formal interval proof, uncertainty result, exhaustive regime-boundary tests hoặc resting-contact solver.
