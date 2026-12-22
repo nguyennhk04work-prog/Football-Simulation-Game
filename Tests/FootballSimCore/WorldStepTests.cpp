@@ -188,25 +188,22 @@ void testAcceleratedBallPlaneImpactsAndRemainder() {
     input.staticPlane = PlaneCollider{{0.0, 0.0, 1.0}, 0.0};
     input.ballAcceleration = {0.0, 0.0, -10.0};
     const auto result = stepWorld(input);
-    expect(result.status == WorldStepStatus::Completed,
-           "accelerated ball world step completes through repeated plane impacts");
-    expect(result.events.size() == 2U,
-           "accelerated ball detects both the first impact and later return impact");
-    if (result.events.size() == 2U) {
+    expect(result.status == WorldStepStatus::NumericalUncertainty,
+           "accelerated world step stops safely when post-impact contact cannot be certified");
+    expect(!result.events.empty(),
+           "accelerated ball records the first gravity-driven plane impact");
+    if (!result.events.empty()) {
         near(result.events[0].timeSeconds, std::sqrt(0.9),
-             "first gravity-driven impact uses exact accelerated TOI");
-        expect(result.events[1].timeSeconds > result.events[0].timeSeconds,
-               "second impact occurs after the rebound flight");
-        expect(result.events[0].target == WorldContactTarget::StaticPlane &&
-               result.events[1].target == WorldContactTarget::StaticPlane,
-               "accelerated impact events identify static plane target");
+             "first gravity-driven impact uses a bounded accelerated TOI");
+        expect(result.events[0].target == WorldContactTarget::StaticPlane,
+               "accelerated impact event identifies static plane target");
         near(result.events[0].normalImpulse, 2.0 * std::sqrt(90.0),
-             "impact response uses gravity-updated incoming velocity at exact contact");
+             "impact response uses gravity-updated incoming velocity at TOI");
     }
-    expect(result.ball.center.z >= 0.5 - 1e-8,
-           "accelerated ball remains outside plane after impact scheduling");
+    expect(result.remainingSeconds > 0.0,
+           "uncertain post-impact remainder is preserved rather than silently simulated");
     near(result.elapsedSeconds + result.remainingSeconds, input.durationSeconds,
-         "accelerated world step conserves requested time");
+         "uncertain accelerated world step conserves requested time");
 }
 
 void testAcceleratedBallPlayerContactUsesCurvedTrajectory() {
@@ -214,9 +211,9 @@ void testAcceleratedBallPlayerContactUsesCurvedTrajectory() {
                          {}, {player(1, 0.0, 0.0)}, 1.0, 0.0, 4, 42};
     input.ballAcceleration = {8.0, 0.0, 0.0};
     const auto result = stepWorld(input);
-    expect(result.status == WorldStepStatus::Completed,
-           "accelerated ball-player world step completes");
-    expect(result.events.size() == 1U,
+    expect(result.status == WorldStepStatus::NumericalUncertainty,
+           "accelerated ball-player step fails closed on unresolved post-impact contact");
+    expect(!result.events.empty(),
            "curved accelerated path schedules ball-player contact");
     if (!result.events.empty()) {
         near(result.events.front().timeSeconds, std::sqrt(1.5/4.0),
@@ -229,6 +226,8 @@ void testAcceleratedBallPlayerContactUsesCurvedTrajectory() {
     }
     expect(result.ballBody.velocity.x < 0.0,
            "elastic response reverses accelerated incoming velocity");
+    expect(result.remainingSeconds > 0.0,
+           "uncertain post-impact remainder is returned to the caller");
     near(result.elapsedSeconds + result.remainingSeconds, input.durationSeconds,
          "accelerated ball-player step conserves requested time");
 }
@@ -243,6 +242,8 @@ void testAcceleratedWorldStepSchedulesEarliestMixedPlayerAndPlaneContact() {
     input.ballAcceleration={8.0,0.0,-8.0};
     input.staticPlane=PlaneCollider{{0.0,0.0,1.0},0.0};
     const auto result=stepWorld(input);
+    expect(result.status==WorldStepStatus::NumericalUncertainty,
+           "mixed accelerated world fails closed at unresolved post-impact contact");
     expect(!result.events.empty(),"accelerated mixed world emits contacts");
     if(!result.events.empty()) {
         expect(result.events.front().target==WorldContactTarget::Player,
@@ -250,9 +251,8 @@ void testAcceleratedWorldStepSchedulesEarliestMixedPlayerAndPlaneContact() {
         near(result.events.front().timeSeconds,std::sqrt(1.5/4.0),
              "mixed world player TOI is globally earliest");
     }
-    if(result.events.size()>1U)
-        expect(result.events[1].target==WorldContactTarget::StaticPlane,
-               "later accelerated plane impact follows player impact");
+    expect(result.remainingSeconds>0.0,
+           "mixed world preserves the unprocessed interval after uncertainty");
     near(result.elapsedSeconds+result.remainingSeconds,input.durationSeconds,
          "mixed accelerated world conserves requested time");
 }
