@@ -1,0 +1,52 @@
+# DOC-091 — Accelerated Sphere-Plane Continuous Collision Detection
+
+- Version: 0.1.0
+- Date: 2026-12-22
+- Status: IMPLEMENTED GEOMETRY PRIMITIVE — CI #92 SUCCESS
+- Related: DOC-089, DOC-090, DOC-088
+
+## 1. Purpose
+
+Find the earliest contact between a sphere following constant-acceleration motion and an infinite static plane over a caller-supplied time interval.
+
+## 2. Trajectory and time of impact
+
+For initial center p₀, initial velocity v₀, constant acceleration a and physical time t:
+
+p(t) = p₀ + v₀·t + ½·a·t²
+
+The plane is dot(n, p) = offset, where n is unit length. The sphere first touches the plane when:
+
+dot(n, p(t)) - offset - radius = 0
+
+This is a quadratic equation in t. The query selects the earliest non-negative real root not exceeding durationSeconds. The result timeFraction is t / durationSeconds, matching the normalized time convention of existing sweep queries.
+
+## 3. Behavior and validation
+
+- Initial overlap or touching is reported at time fraction zero with non-negative penetration.
+- No valid root in the interval returns no hit.
+- A trajectory with two valid roots selects the earlier root.
+- Sphere center is evaluated on the accelerated trajectory; contact point is the sphere's plane-facing surface point.
+- Inputs must be finite; duration must be non-negative; radius must be positive; plane normal must be unit length.
+- Non-finite computed geometry is rejected.
+
+## 4. Regression coverage
+
+- Gravity-driven impact from rest.
+- A trajectory that crosses the plane twice; earliest root selected.
+- Sphere moving away from plane.
+- Initial overlap and penetration.
+- Negative duration and non-unit plane normal rejection.
+- CI #92 SUCCESS: Configure, warning-as-error Build and all 7/7 CTest suites passed.
+
+## 5. Explicit limitations
+
+- Infinite static plane only; no finite pitch, boundary, goal, posts or crossbar.
+- Constant acceleration only; no drag, lift, Magnus effect or rotational state.
+- Does not resolve impulses or update velocity after impact.
+- Not integrated into World-Step. Player capsule sweeps still use linear motion; no accelerated sphere-capsule or accelerated moving-capsule TOI is provided.
+- No gameplay or real-world calibration constants are introduced.
+
+## 6. Next gate
+
+Integrate acceleration-aware plane events into World-Step without violating elapsed/remaining time conservation, deterministic contact ordering, contact iteration limits or post-impact remainder advancement. Player-capsule interaction must either receive an exact supported curved-trajectory query or a separately specified deterministic bounded approximation with documented error behavior.
