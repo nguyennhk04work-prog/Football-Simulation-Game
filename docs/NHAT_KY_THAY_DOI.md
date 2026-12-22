@@ -1,7 +1,7 @@
 # QLDA-005 — Nhật ký thay đổi dự án
 
 - **Mã tài liệu:** QLDA-005
-- **Phiên bản:** 1.1.0
+- **Phiên bản:** 1.1.1
 - **Trạng thái:** ĐANG THEO DÕI
 - **Ngày cập nhật:** 2026-12-22
 
@@ -17,6 +17,7 @@
 | 2026-12-22 | CHG-010 | Xác nhận Q-002 trong AUD-001 | Người dùng chọn phương án A: giữ NationalTeam và các quan hệ dữ liệu nền trong V1; gameplay đội tuyển triển khai sau. Cập nhật DOC-015, DOC-005, DOC-009 và nhật ký; không sửa DOC-004/workbook, không thay đổi quyết định gameplay. | ĐÃ GHI NHẬN |
 | 2026-12-22 | CHG-011 | Xác nhận Q-003 trong AUD-001 | Người dùng chọn phương án A: tạo Stadium ID và metadata định danh/địa điểm tối thiểu trong data foundation V1; asset 3D/trình diễn để giai đoạn sau. Cập nhật DOC-015, DOC-005, DOC-009 và nhật ký; chưa sửa DOC-004/workbook. | ĐÃ GHI NHẬN |
 | 2026-12-22 | CHG-012 | AUD-001 — làm rõ Q-004 | Bổ sung phương án SaveProfile đại diện một slot tiến trình offline, CardInventory thuộc SaveProfile, kèm metadata version/revision và nguyên tắc backup/restore. Đây là đề xuất chờ người dùng xác nhận, không thay đổi DEC-003/DEC-018. Cập nhật DOC-015 v0.1.4 và DOC-009; chưa sửa DOC-004/workbook. | ĐÃ GHI NHẬN |
+| 2026-12-22 | CHG-013 | Xác nhận Q-004 trong AUD-001 | Người dùng chọn phương án A: SaveProfile là một slot tiến trình offline độc lập; hỗ trợ nhiều slot; CardInventory thuộc SaveProfile; backup/restore phải bảo toàn ID/revision và chống nhân đôi phần thưởng. Cập nhật DOC-015 v0.1.5, DOC-009, DOC-005; Q-005 đến Q-007 vẫn mở. Không thay đổi DEC-003/DEC-018; chưa sửa DOC-004/workbook. | ĐÃ GHI NHẬN |
 
 ## Commit liên quan CHG-005
 - DOC-001: `6d97ed6255ab3150f2298cf1fceadaeb8c6ce3ee`
