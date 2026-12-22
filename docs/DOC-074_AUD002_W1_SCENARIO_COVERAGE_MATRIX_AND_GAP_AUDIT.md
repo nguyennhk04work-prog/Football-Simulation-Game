@@ -1,7 +1,7 @@
 # DOC-074 — AUD-002 W1 Scenario Coverage Matrix and Gap Audit
 
 - **Document ID:** DOC-074
-- **Version:** 0.1.4
+- **Version:** 0.1.5
 - **Date:** 2026-12-22
 - **Status:** ENGINEERING COVERAGE AUDIT — BASELINE INVENTORY; DOMAIN/MEASUREMENT APPROVAL REQUIRED
 - **Parents:** DOC-061 v0.2.0, DOC-062 v0.2.0, DOC-063 v0.4.0, DOC-068, DOC-069, DOC-071, DOC-072, DOC-073
@@ -97,3 +97,7 @@ This audit does not approve DOC-061 candidate protocols, DOC-063 v0.4.0 or v0.5.
 | 0.1.1 | 2026-12-22 | Recorded CI run #53 SUCCESS triggered by the companion CSV; clarified that the existing pipeline does not execute the 67-row coverage matrix itself. |
 | 0.1.2 | 2026-12-22 | Added AG-04 synthetic fixture and independent course-time/route-deviation test; run #55 passed 45 W1 tests and four PHY_03 CLI fixtures. Updated row/group coverage to 4 executable, 17 typed-draft partial and 46 design-only. |
 | 0.1.3 | 2026-12-22 | Added AG-02 visible unexpected-cue synthetic fixture and separate cue-to-movement latency test; run #58 passed 46 W1 tests and five PHY_03 CLI fixtures. Updated inventory to 5 executable, 17 typed-draft partial and 45 design-only. Real visibility/occlusion rules remain unapproved. |
+
+## 7. CI verification for the FT guard increment
+
+GitHub Actions run [#61](https://github.com/nguyennhk04work-prog/Football-Simulation-Game/actions/runs/51014654468) completed **SUCCESS** with the three additional synthetic negative tests. The run also passed the 88-attribute registry structural validator and the five existing PHY_03 CLI fixtures. FT remains typed-draft partial coverage; the passing CI result is not domain/measurement approval.
