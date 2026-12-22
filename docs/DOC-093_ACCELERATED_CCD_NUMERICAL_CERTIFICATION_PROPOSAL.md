@@ -129,11 +129,15 @@ Không triển khai resting-contact/manifold solver, finite pitch/goals, angular
 - **CI:** GitHub Actions run #361 SUCCESS — Configure, Build và Test PASS trên ubuntu-latest.
 - **Giới hạn còn mở:** endpoint root ngoài u=0, crossing root trùng chính xác subdivision boundary và nghiệm kép/tangent vẫn có thể trả Uncertain; chưa có proof cross-platform hoặc adversarial/differential matrix. Đây là fail-closed behavior, không phải false NoRoot.
 
-### Phase 4 — geometry/World-Step integration (chưa bắt đầu)
+### Phase 4 — geometry/World-Step integration (plane slice implemented; CI pass)
 
-- Áp dụng cho projection boundary và các feature region của capsule.
-- Thêm typed query result và adapter compatibility có fail-closed behavior.
-- World-Step so sánh TOI intervals; interval overlap không phân định được phải dừng ở trạng thái uncertain, bảo toàn elapsed/remaining time.
-- Chỉ xóa guard hiện tại khi resting-contact policy có kiểm chứng riêng.
+- Đã thêm typed result `Hit / NoHit / Uncertain / InvalidInput` và API `queryCertifiedAcceleratedSphereAgainstPlane`.
+- Plane query xây dựng hệ số polynomial bằng interval arithmetic, dùng conservative root isolation và trả TOI bracket; initial overlap chắc chắn trả Hit tại t=0.
+- Tangency, initial touching/near-touching, arithmetic uncertainty và unsupported floating-point environment fail-closed thành Uncertain.
+- Đã thêm test cho accelerated plane hit, no-hit, initial overlap, tangent, initial touch, invalid normal và zero-duration.
+- **CI:** GitHub Actions run #367 SUCCESS — Configure, Build và Test PASS trên ubuntu-latest.
+- **Chưa tích hợp World-Step:** API mới chưa thay thế API optional cũ và chưa tham gia scheduler; runtime behavior hiện tại giữ nguyên.
+- Còn lại: accelerated sphere–capsule piecewise geometry, projection-boundary isolation, typed World-Step scheduling/TOI overlap handling và time conservation khi Uncertain.
+- Chỉ xóa resting-contact guard hiện tại khi resting-contact policy có kiểm chứng riêng.
 
 **Boundary hiện tại:** không thay đổi `AcceleratedCapsuleCCD.cpp`, public collision API hoặc World-Step behavior trong Phase 1.
