@@ -1,7 +1,7 @@
 # QLDA-005 — Nhật ký thay đổi dự án
 
 - **Mã tài liệu:** QLDA-005
-- **Phiên bản:** 1.8.5
+- **Phiên bản:** 1.8.6
 - **Trạng thái:** ĐANG THEO DÕI
 - **Ngày cập nhật:** 2026-12-22
 
@@ -283,5 +283,7 @@
 
 | 2026-12-22 | CHG-089 | AUD-002 — sửa thiếu coverage fixture BALL_03 trong DOC-062 | Đối chiếu danh sách 14 attribute IDs của DOC-061 với ma trận fixture DOC-062 phát hiện thiếu nhóm ATTR_BALL_03 (Che chắn bóng). Cập nhật DOC-062 v0.2.0, bổ sung SH-01..SH-05 cho pressure eligibility, exposed-ball loss, no-opportunity, intentional release và interrupted/invalid attribution; đánh số lại các nhóm phía sau. Cập nhật DOC-009 và QLDA-004. Không thay đổi DOC-061/source definitions/workbook/scoring/OVR/G10/runtime; chưa chạy validator W1. | TEST DESIGN CORRECTION — CHỜ REVIEW |
 
+| 2026-12-22 | CHG-092 | AUD-002 — DOC-063 schema v0.3.0 | Sau rà soát khả năng thực thi, bổ sung controlled_vocabulary_refs và measurement_dictionary_refs; yêu cầu từng event type và observation variable trỏ đến đúng phiên bản vocabulary/dictionary. Đây là metadata provenance bổ sung, không tạo production vocabulary hoặc validator. Cập nhật DOC-063 và các ví dụ fixture liên quan. | SCHEMA DESIGN v0.3.0 — CHỜ REVIEW |
+| 2026-12-22 | CHG-093 | AUD-002 — PHY_03 synthetic fixture vertical slice / DOC-065 | Tạo ba JSON fixture tổng hợp AG-01/AG-03/AG-05 cho PHY_03 PREPLANNED và DOC-065 ghi nhận review. Fetch lại từ GitHub, 3/3 parse JSON và qua kiểm tra cấu trúc giới hạn: unique IDs, resolved observation refs, versioned synthetic vocabulary/dictionary refs và expected namespaces. Đây không phải W1 validator/CI, không phải domain approval hoặc empirical test. Mọi số liệu/label đều synthetic; source workbook provenance explicit unavailable. Không sửa code/CI, source/workbook, scoring, OVR/G10 hoặc runtime. | MANUAL STRUCTURAL REVIEW — CHƯA PHÊ DUYỆT ĐO LƯỜNG |
 | 2026-12-22 | CHG-091 | AUD-002 — DOC-063 schema v0.2.0 | Nâng DOC-063 từ v0.1.0 lên v0.2.0 sau mapping audit DOC-064: tách expected_execution khỏi expected_assessment; phân định fixture execution status với opportunity/assessment state; hoàn thiện extension ứng viên cho đủ 14 attribute IDs (TECH_03/04, BALL_03, ATTACK_01 và các nhóm còn lại); thêm quy tắc extension versioning, evidence/adjudication và tách pre-action evidence khỏi downstream outcomes. Đồng bộ JSON envelope example và đăng ký danh mục. Đây vẫn là schema proposal; không tạo JSON fixture, validator/CI, production contract, thresholds/scoring, sửa workbook/source hoặc mở OVR/G10/runtime. | SCHEMA DESIGN v0.2.0 — CHỜ REVIEW |
 | 2026-12-22 | CHG-090 | AUD-002 — DOC-064 fixture-to-schema mapping audit | Kiểm kê trực tiếp DOC-062 v0.2.0: 67 scenario rows/13 fixture groups/14 attribute IDs (TECH_02 + BALL_01 dùng chung theo DEC-027). Đối chiếu với DOC-063 v0.1.0, phát hiện prose scenario chưa có event/opportunity/observation/provenance/expected assertion records đủ để chạy máy; lập inventory extension theo từng attribute và các rủi ro denominator, hindsight, duplicate event, attribution, censoring. Tạo DOC-064; không tạo giả 67 JSON, không sửa validator/CI/workbook/source/scoring/runtime. | MAPPING AUDIT — CHỜ REVIEW |
