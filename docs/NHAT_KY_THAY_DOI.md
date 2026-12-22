@@ -587,3 +587,10 @@
 - Added an oblique three-contact PGS regression for bitwise-identical repeated replay, input permutation invariance, stable iteration/residual and input-aligned accumulated impulses.
 - CI #219 (run 51091627888) SUCCESS: GCC, Clang and MSVC. CI #220 (run 51092435510) SUCCESS: GCC, Clang and MSVC.
 - Test evidence only; no production solver semantics, World-Step scheduling, physics constants, player attributes, calibration or gameplay behavior changed. World-Step multi-contact integration remains open.
+
+
+## CHG-174 — DOC-096 World-Step certified multi-contact adapter proposal (2026-12-22)
+
+- Added DOC-096 defining a transactional integration contract for accelerated multi-player contact clusters: gather without mutation, certify TOI cluster and shared-time geometry, solve normal PGS, then commit atomically.
+- The proposal keeps mixed static-plane/player clusters fail-closed, disables multi-contact friction, preserves existing single-contact/non-accelerated paths, and requires caller-supplied tolerances rather than inventing product tuning values.
+- Documentation only. No World-Step production code or runtime behavior changed. The proposal awaits explicit Project Owner approval before implementation.
