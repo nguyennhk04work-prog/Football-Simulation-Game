@@ -250,3 +250,9 @@ Giai đoạn nền dữ liệu đã có baseline khái niệm và bản nháp á
 - CI #95 SUCCESS sau khi bổ sung regression cho nghiệm kép tiếp tuyến và đối chiếu zero-acceleration với linear plane sweep.
 - Configure, warning-as-error Build và 7/7 CTest suites PASS.
 - Chỉ tăng độ phủ kiểm thử cho primitive độc lập; chưa thay đổi phạm vi runtime và chưa tích hợp gravity-aware World-Step.
+
+
+## Bổ sung kiểm thử biên thời gian CCD gia tốc — 2026-12-22
+- CI #96 SUCCESS sau khi bổ sung kiểm thử va chạm đúng cuối khoảng thời gian (`timeFraction = 1`) và quy tắc `duration = 0` (chỉ báo tiếp xúc ban đầu, không dự đoán va chạm tương lai).
+- Configure, warning-as-error Build và 7/7 CTest suites PASS.
+- Chỉ tăng regression coverage; accelerated CCD vẫn là primitive độc lập, chưa tích hợp World-Step.
