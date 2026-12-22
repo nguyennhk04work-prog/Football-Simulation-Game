@@ -209,3 +209,6 @@
 
 
 | 2026-12-22 | CHG-062 | AUD-002 — xác nhận CI sau khi cập nhật OVL-001 | GitHub Actions run #16 (50986801021), commit 302e525e809906bd95d601cf05c8faf34bfa72bb, SUCCESS. 35/35 unit tests PASS; registry 88/88, brief coverage 88/88 và overlap review 14/14 STRUCTURAL PASS. OVL-001 đã bổ sung ATTR_BALL_02. | VERIFIED — CI SUCCESS |
+
+
+| 2026-12-22 | CHG-063 | AUD-002 — phân tích sâu cụm OVL-002 | Đối chiếu workbook sheets 18, 21, 24, 27; tạo DOC-037 tách take-on/dribbling, body shielding, integrated ball protection và pressure escape. Đánh dấu ATTR_BALL_03 là MERGE CANDIDATE với ATTR_TECH_05 nếu không chứng minh được phạm vi rộng hơn; giữ quyết định chờ domain review, không gộp trong registry. Không tạo measure ID hoặc scalar score. | PROPOSAL — DOMAIN REVIEW REQUIRED |
