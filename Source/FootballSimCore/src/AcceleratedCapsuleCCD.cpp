@@ -134,6 +134,22 @@ std::optional<SweptSphereHit> sweepAcceleratedSphereAgainstTranslatingCapsule(
     }
     const auto initial=querySphereCapsuleContact({startCenter,movingRadius},startCapsule);
     if (initial && initial->penetration>0.0) return SweptSphereHit{0.0,*initial};
+    if (initial) {
+        const long double sx=static_cast<long double>(startCapsule.segmentEnd.x)-startCapsule.segmentStart.x;
+        const long double sy=static_cast<long double>(startCapsule.segmentEnd.y)-startCapsule.segmentStart.y;
+        const long double sz=static_cast<long double>(startCapsule.segmentEnd.z)-startCapsule.segmentStart.z;
+        const long double s2=sx*sx+sy*sy+sz*sz;
+        const long double qx0=static_cast<long double>(startCenter.x)-startCapsule.segmentStart.x;
+        const long double qy0=static_cast<long double>(startCenter.y)-startCapsule.segmentStart.y;
+        const long double qz0=static_cast<long double>(startCenter.z)-startCapsule.segmentStart.z;
+        const long double f0=s2>0.0L?clamp01(dot3(qx0,qy0,qz0,sx,sy,sz)/s2):0.0L;
+        const long double nx=qx0-sx*f0, ny=qy0-sy*f0, nz=qz0-sz*f0;
+        const long double approach=dot3(nx,ny,nz,
+            static_cast<long double>(initialVelocity.x)-capsuleVelocity.x,
+            static_cast<long double>(initialVelocity.y)-capsuleVelocity.y,
+            static_cast<long double>(initialVelocity.z)-capsuleVelocity.z);
+        if (approach<=0.0L) return SweptSphereHit{0.0,*initial};
+    }
 
     std::vector<long double> cuts{0.0L,1.0L};
     Poly projection{};
