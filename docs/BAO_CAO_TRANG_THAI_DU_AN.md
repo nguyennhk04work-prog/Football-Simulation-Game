@@ -1,7 +1,7 @@
 # QLDA-004 — Báo cáo trạng thái dự án
 
 - **Mã tài liệu:** QLDA-004
-- **Phiên bản:** 1.2.0
+- **Phiên bản:** 1.2.1
 - **Trạng thái:** ĐÃ XÁC MINH tại thời điểm 2026-12-22
 - **Ngày cập nhật:** 2026-12-22
 - **Mục đích:** Điểm bắt đầu nhanh cho mọi cuộc trò chuyện và phiên làm việc mới.
@@ -471,3 +471,9 @@ Trước khi thay đổi nội dung đã duyệt, kiểm tra sổ quyết địn
 - DEC-027 được bảo toàn: TECH_02/BALL_01 là shared research track; không independent score/OVR/G10/runtime contribution.
 - Không thay source workbook, source definitions, taxonomy, data classes, scoring, OVR/G10, production schema v0.4.0 hoặc runtime binding.
 - **Bước tiếp theo:** bổ sung AG-04 synthetic multi-endpoint fixture/test theo DOC-061/062, bảo toàn course-time và route-error độc lập; sau đó xem xét AG-02 reactive stratum chỉ khi cue/visibility evidence contract đủ rõ. Tiếp tục giữ FT/ES/DA draft-only cho đến khi các domain semantics cần thiết được review.
+
+
+### Xác minh CI sau DOC-074 — run #53
+- Thay đổi coverage CSV kích hoạt GitHub Actions run #53 (51011837145) và hoàn tất SUCCESS.
+- Đã kiểm tra job/steps: compileall, W0 unit tests, registry validator 88 thuộc tính, cài dependency W1, 44 W1 schema/semantic tests và CLI trên ba fixture PHY_03 đều SUCCESS.
+- Run #53 xác nhận pipeline hiện hữu không bị phá vỡ bởi thay đổi CSV; nó không chạy test trực tiếp trên 67 dòng coverage matrix và không làm tăng số scenario W1 có fixture/validator.
