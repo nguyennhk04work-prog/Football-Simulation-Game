@@ -1106,3 +1106,9 @@ Trước khi thay đổi nội dung đã duyệt, kiểm tra sổ quyết địn
 - Mở rộng workflow C++ core thành ma trận GCC + Clang trên Ubuntu; strict FP flags được áp dụng cho interval-enabled library và tests.
 - CI #145 SUCCESS ở cả hai job: warning-as-error Build và 9/9 CTest suites PASS.
 - MSVC/Windows chưa được xác minh; không suy rộng kết quả GCC/Clang thành bảo đảm mọi compiler/platform.
+
+## 11.19 DOC-093 — xác minh MSVC/Windows (CI #148, 2026-12-22)
+
+- Mở rộng CI sang ba cấu hình: Ubuntu/GCC, Ubuntu/Clang và Windows/MSVC; MSVC sử dụng `/fp:strict`.
+- CI #148 SUCCESS ở cả ba job: warning-as-error Build và 9/9 CTest suites PASS.
+- Đây là bằng chứng trên ba toolchain đã chạy, không phải chứng minh mọi compiler/CPU/runtime; formal numerical proof và adversarial scale tests vẫn còn mở.
