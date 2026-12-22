@@ -128,6 +128,10 @@ WorldStepResult stepWorld(const WorldStepInput& input) {
                 );
             }
             if (planeHit) {
+                if (!acceleratedBall) {
+                    planeLower = planeHit->timeFraction;
+                    planeUpper = planeHit->timeFraction;
+                }
                 found = true;
                 earliest = planeHit->timeFraction;
                 earliestLower = planeLower;
