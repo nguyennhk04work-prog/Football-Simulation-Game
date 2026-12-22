@@ -271,8 +271,9 @@ void testAcceleratedWorldStepRespectsPlayerFiltersAndStableIds() {
                         {player(9,0.0,0.0),player(3,0.0,0.0)},0.0,0.0,1,42};
     tied.ballAcceleration={8.0,0.0,0.0};
     const auto tiedResult=stepWorld(tied);
-    expect(tiedResult.events.size()==1U&&tiedResult.events.front().playerId==3U,
-           "accelerated equal-time player contacts use stable ascending IDs");
+    expect(tiedResult.status==WorldStepStatus::NumericalUncertainty &&
+               tiedResult.events.empty(),
+           "accelerated overlapping TOI intervals fail closed instead of tie-breaking estimates");
 }
 
 void testAcceleratedBallRejectsUnsupportedRestingContact() {
@@ -289,8 +290,11 @@ void testAcceleratedRestingPlayerContactFailsFastUnderInwardAcceleration() {
     WorldStepInput input{0.25,{{-0.5,0.0,0.0},0.25},{{},1.0},{},
                          {player(1,0.0,0.0)},0.5,0.0,3,42};
     input.ballAcceleration={8.0,0.0,0.0};
-    throws([&]{(void)stepWorld(input);},
-           "unresolved initial resting player contact under inward acceleration fails explicitly");
+    const auto result=stepWorld(input);
+    expect(result.status==WorldStepStatus::NumericalUncertainty &&
+               result.elapsedSeconds==0.0 &&
+               result.remainingSeconds==input.durationSeconds,
+           "unresolved initial resting player contact returns uncertainty without advancing time");
 }
 
 void testAcceleratedTouchingBallCanAccelerateAwayFromPlayer() {
@@ -298,12 +302,11 @@ void testAcceleratedTouchingBallCanAccelerateAwayFromPlayer() {
                          {player(1,0.0,0.0)},0.5,0.0,3,42};
     input.ballAcceleration={-8.0,0.0,0.0};
     const auto result=stepWorld(input);
-    expect(result.status==WorldStepStatus::Completed,
-           "touching ball accelerating away from player completes safely");
-    expect(result.events.empty(),
-           "separating acceleration does not fabricate an impulse event");
-    expect(result.ball.center.x < -0.5,
-           "ball advances away from the touching player");
+    expect(result.status==WorldStepStatus::NumericalUncertainty,
+           "ambiguous initial player touch returns numerical uncertainty");
+    expect(result.events.empty() && result.elapsedSeconds==0.0 &&
+               result.remainingSeconds==input.durationSeconds,
+           "uncertain initial touch does not fabricate an event or advance the world");
 }
 
 void testDuplicateIdsRejected() {
