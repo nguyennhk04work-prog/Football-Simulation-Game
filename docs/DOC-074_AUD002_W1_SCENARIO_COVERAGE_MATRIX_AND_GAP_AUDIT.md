@@ -137,3 +137,8 @@ A shared first-touch observation ID may not be assigned to multiple temporal pha
 ## 13. Reception phase-reference uniqueness
 
 The v0.5 draft now rejects both cross-phase reuse and repeated observation references within a single incoming-state, contact, or post-contact list. This is an identity/representation safeguard only; it does not define reception lifecycle, event aliasing, reachability, or post-contact horizon. One additional synthetic negative test was added. GitHub Actions run #81 (51019361773) passed the complete configured workflow. Coverage remains 5/67 executable synthetic scenario rows, 17/67 typed-draft partial and 45/67 design-only; this guard does not increase scenario coverage or constitute domain approval.
+
+
+## 14. Cognition cue-closure chronology guard — CI #106
+
+The isolated v0.5.0 draft harness now checks that both detection and decision responses do not occur after a cue's explicitly recorded closure event. Equality at closure is accepted by the chronology guard. Four synthetic tests cover detection/decision after closure and equality at closure. GitHub Actions run [#106](https://github.com/nguyennhk04work-prog/Football-Simulation-Game/actions/runs/51023071405) completed SUCCESS; compile, W0 tests, 88-attribute registry validation, W1 schema/semantic tests and all five PHY_03 CLI fixtures passed. Scenario coverage remains **5/67 executable, 17/67 typed-draft partial, 45/67 design-only**: these shared semantic tests do not create row-specific fixture coverage. No cue timeout/closure is inferred, no reaction-time threshold is set, and production v0.4.0, scoring, OVR/G10 and gameplay runtime remain unchanged.
