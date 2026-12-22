@@ -1,9 +1,9 @@
-<!-- DOC-005 | Lộ trình phát triển | Phiên bản 1.1.12 | ĐỀ XUẤT | Cập nhật 2026-12-22 -->
+<!-- DOC-005 | Lộ trình phát triển | Phiên bản 1.1.13 | ĐỀ XUẤT | Cập nhật 2026-12-22 -->
 
 # DOC-005 — Lộ trình phát triển Game Bóng Đá Chân Thực
 
 - Mã: DOC-005
-- Phiên bản: 1.1.12
+- Phiên bản: 1.1.13
 - Trạng thái: ĐỀ XUẤT
 - Thời gian: Chưa cam kết; phụ thuộc kết quả prototype và phê duyệt phạm vi.
 
@@ -434,3 +434,12 @@ Rà soát source xác nhận TOI interval được chứng nhận, nhưng `Certi
 - **Fail-closed:** nếu cùng identity nhưng snapshot vận tốc hoặc inverse mass ban đầu không khớp chính xác, solver trả InvalidInput.
 - **Regression tests:** hai tiếp xúc trực giao cùng tác động lên một mục tiêu động; snapshot mâu thuẫn bị từ chối.
 - **Giới hạn:** solver vẫn chỉ có xung lực pháp tuyến, không ma sát, không phản hồi góc, không persistent contact và chưa tích hợp World-Step. CI mới đang chờ.
+
+
+## 10. Handoff sau DOC-099 — DOC-100 scenario-based physics validation
+
+- DOC-099 Phases A–E đã có implementation candidate, audit và GCC/Clang/MSVC CI pass; PR #5 vẫn Draft và phụ thuộc PR #4.
+- Khoảng trống tiếp theo: CTest hiện xác nhận thuật toán và invariant trong fixtures, nhưng chưa chứng minh kích thước proxy, vận tốc/gia tốc, phản ứng va chạm hoặc cảm giác gameplay đã được hiệu chuẩn theo bóng đá thực tế.
+- DOC-100 đề xuất scenario fixtures, reference oracle độc lập, SI units, timestep/robustness matrix và calibration report trước khi mở engine integration.
+- **Trạng thái DOC-100:** PROPOSAL — CHỜ PROJECT OWNER DUYỆT; chưa thay đổi runtime/World-Step. Chỉ triển khai Phase A sau khi người dùng duyệt các nguyên tắc tại Mục 6 của DOC-100.
+- **Không suy diễn:** fixture tổng hợp và CI pass không được ghi nhận là empirical/gameplay validation.
