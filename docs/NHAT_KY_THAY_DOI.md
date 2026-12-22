@@ -1,7 +1,7 @@
 # QLDA-005 — Nhật ký thay đổi dự án
 
 - **Mã tài liệu:** QLDA-005
-- **Phiên bản:** 1.6.0
+- **Phiên bản:** 1.7.0
 - **Trạng thái:** ĐANG THEO DÕI
 - **Ngày cập nhật:** 2026-12-22
 
@@ -112,3 +112,6 @@
 
 
 | 2026-12-22 | CHG-029 | AUD-002 — ánh xạ 88 thuộc tính và truy vết subsystem | Tạo workbook V2.1 sheets 36–38: ánh xạ 88/88 ID, phân lớp lưu trữ, override/fallback, OVR/gameplay gate và truy vết subsystem; kiểm tra cấu trúc ID đạt 88/88. Cập nhật DOC-016 v1.4.0, DOC-004 v1.0.5 và DOC-009. Kết quả chỉ xác nhận bao phủ ánh xạ logic; 0/88 được xác nhận thực nghiệm, chưa có DB integration/DDL, không bật runtime binding, OVR/G10 tiếp tục khóa. Workbook nhị phân CHƯA commit lên GitHub. | ĐÃ GHI NHẬN — CHỜ REVIEW/THỰC NGHIỆM |
+
+
+| 2026-12-22 | CHG-030 | Nạp lại nguồn và xác lập điểm tiếp tục AUD-002 | Đối chiếu README, QLDA-001, QLDA-002, QLDA-004, DOC-009, DOC-011, DOC-016, ROADMAP và các workbook PSCIS trong Project Library. Xác nhận baseline AUD-001 đã duyệt; AUD-002 đạt bao phủ ánh xạ logic 88/88 và truy vết subsystem, 22/22 fixture logic tham chiếu đạt; 0/88 thuộc tính có xác nhận thực nghiệm, schema vật lý/DB integration chưa triển khai, workbook V2.1 chưa commit nhị phân. Ghi nhận phiên làm việc và điểm tiếp tục: review nghiệp vụ/định nghĩa, xác minh dữ liệu thực tế và chuẩn bị DB implementation test; không thay đổi quyết định đã duyệt. | ĐÃ GHI NHẬN |
