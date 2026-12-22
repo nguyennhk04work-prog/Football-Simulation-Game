@@ -1,7 +1,7 @@
 # DOC-074 — AUD-002 W1 Scenario Coverage Matrix and Gap Audit
 
 - **Document ID:** DOC-074
-- **Version:** 0.1.3
+- **Version:** 0.1.4
 - **Date:** 2026-12-22
 - **Status:** ENGINEERING COVERAGE AUDIT — BASELINE INVENTORY; DOMAIN/MEASUREMENT APPROVAL REQUIRED
 - **Parents:** DOC-061 v0.2.0, DOC-062 v0.2.0, DOC-063 v0.4.0, DOC-068, DOC-069, DOC-071, DOC-072, DOC-073
@@ -27,7 +27,7 @@ The audit uses the 67 fixture IDs explicitly listed in DOC-062 v0.2.0. It preser
 
 | Group | Rows | Current state | Main gap |
 |---|---:|---|---|
-| FT — shared first touch | 7 | Typed draft + representative reference/chronology tests | Reachability, lifecycle, post-contact horizon, physical-event deduplication and per-case fixtures |
+| FT — shared first touch | 7 | Typed draft + reference/chronology and duplicate canonical-ID/denominator guards; no per-row fixtures | Reachability, lifecycle, post-contact horizon, alias-level physical-event deduplication and per-case fixtures |
 | CC — close control | 5 | Design only | Sequence boundary, intentional release, interruption and control-loss attribution |
 | DR — dribbling | 5 | Design only | Active defender, viable lane, attempt selection, bypass and retained-control taxonomy |
 | TB — through ball | 5 | Design only | Declared corridor, receiver feasibility and passer/receiver/defender attribution |
@@ -40,6 +40,12 @@ The audit uses the 67 fixture IDs explicitly listed in DOC-062 v0.2.0. It preser
 | ES — exploiting space | 5 | Typed draft + representative tests | Visibility/actionability, closure boundary and feasible-action-set semantics |
 | DA — defensive awareness | 5 | Typed draft + representative tests | Cue taxonomy, false-alarm exposure, occlusion eligibility and timeout |
 | GK — catching | 6 | Design only | Catchability independent of outcome; punch-appropriate and ambiguity handling |
+
+## 3.1 FT shared-first-touch update
+
+The isolated v0.5 draft harness now rejects duplicate canonical event IDs, duplicate canonical opportunity IDs (including a non-unique referenced reception opportunity), and repeated denominator-membership signatures within that canonical opportunity. Three additional synthetic negative tests exercise these guards.
+
+This is narrower than full physical-event deduplication: two separately minted IDs that describe the same real-world contact cannot be recognized as aliases without an approved upstream identity rule. Reachability, reception lifecycle, post-contact horizon and first-contact eligibility remain unresolved. The FT group therefore remains **DRAFT_TYPED_PARTIAL**, not executable fixture coverage and not domain-approved.
 
 ## 4. Cross-cutting implementation boundary
 
