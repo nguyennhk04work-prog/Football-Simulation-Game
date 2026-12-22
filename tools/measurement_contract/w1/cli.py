@@ -17,11 +17,21 @@ def validate_file(path: Path) -> dict[str, Any]:
         return {"fixture": str(path), "status": "INVALID", "errors": [f"JSON_PARSE_ERROR:{exc}"]}
     if not isinstance(document, dict):
         return {"fixture": str(path), "status": "INVALID", "errors": ["JSON_ROOT_MUST_BE_OBJECT"]}
+    if document.get("schema_id") == "AUD002_W1_FIXTURE" and document.get("schema_version") != "0.4.0":
+        return {"fixture": str(path), "fixture_id": document.get("fixture_id"), "status": "UNSUPPORTED_VERSION", "errors": ["UNSUPPORTED_SCHEMA_VERSION:" + str(document.get("schema_version"))]}
     schema_errors = validate_schema(document)
     if schema_errors:
         return {"fixture": str(path), "fixture_id": document.get("fixture_id"), "status": "INVALID", "errors": schema_errors}
     semantic_errors = validate_semantics(document)
-    return {"fixture": str(path), "fixture_id": document.get("fixture_id"), "status": "VALID" if not semantic_errors else "INVALID", "errors": semantic_errors, "limitations": ["STRUCTURAL_AND_SEMANTIC_CHECKS_ONLY", "SYNTHETIC_FIXTURES_ARE_NOT_PLAYER_DATA_OR_EMPIRICAL_VALIDATION"]}
+    if semantic_errors:
+        status = "INVALID"
+    elif document.get("expected_execution", {}).get("status") in {"UNSUPPORTED_VERSION", "QUARANTINED"}:
+        status = document["expected_execution"]["status"]
+    elif any(x.get("assessment_state") == "UNRESOLVED" for x in document.get("expected_assessment", {}).get("opportunity_expectations", [])):
+        status = "UNRESOLVED"
+    else:
+        status = "VALID"
+    return {"fixture": str(path), "fixture_id": document.get("fixture_id"), "status": status, "errors": semantic_errors, "limitations": ["STRUCTURAL_AND_SEMANTIC_CHECKS_ONLY", "SYNTHETIC_FIXTURES_ARE_NOT_PLAYER_DATA_OR_EMPIRICAL_VALIDATION"]}
 
 
 def main() -> int:
@@ -34,7 +44,11 @@ def main() -> int:
         return 2
     results = [validate_file(path) for path in paths]
     print(json.dumps({"status": "VALID" if all(x["status"] == "VALID" for x in results) else "INVALID", "results": results}, ensure_ascii=False, indent=2))
-    return 0 if all(x["status"] == "VALID" for x in results) else 1
+    if all(x["status"] == "VALID" for x in results):
+        return 0
+    if any(x["status"] in {"UNRESOLVED", "QUARANTINED", "UNSUPPORTED_VERSION"} for x in results):
+        return 2
+    return 1
 
 if __name__ == "__main__":
     sys.exit(main())
