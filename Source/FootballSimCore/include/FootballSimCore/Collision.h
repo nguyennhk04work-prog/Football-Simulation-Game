@@ -96,6 +96,18 @@ struct SweptSphereHit {
     const Vec3& footDisplacement
 );
 
+// Exact constant-acceleration sphere CCD against a capsule translating at constant velocity.
+// durationSeconds is physical time; returned timeFraction is normalized to [0,1].
+[[nodiscard]] std::optional<SweptSphereHit> sweepAcceleratedSphereAgainstTranslatingCapsule(
+    const Vec3& startCenter,
+    const Vec3& initialVelocity,
+    const Vec3& acceleration,
+    double durationSeconds,
+    double movingRadius,
+    const CapsuleCollider& startCapsule,
+    const Vec3& capsuleVelocity
+);
+
 // Returns contact geometry for overlapping/touching spheres; otherwise nullopt.
 [[nodiscard]] std::optional<ContactGeometry> querySphereSphereContact(
     const SphereCollider& first,
