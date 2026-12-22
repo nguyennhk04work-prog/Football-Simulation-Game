@@ -425,13 +425,13 @@ void testAcceleratedTwoPlayerManifoldIsPermutationInvariant() {
 }
 
 void testAcceleratedMixedPlanePlayerManifoldFailsClosed() {
-    WorldStepInput input{1.0, {{0.0, 0.0, 5.0}, 0.5},
-                         {{0.0, 0.0, -10.0}, 1.0}, {},
-                         {player(7U, 0.0, 0.0)}, 0.5, 0.0, 8U, 42U};
-    input.players.front().capsule.segmentStart = {-2.0, 0.0, 1.25};
-    input.players.front().capsule.segmentEnd = {2.0, 0.0, 1.25};
-    input.staticPlane = PlaneCollider{{0.0, 0.0, 1.0}, 0.0};
-    input.ballAcceleration = {0.0, 0.0, -0.1};
+    WorldStepInput input{1.0, {{-5.0, 0.0, 0.0}, 0.5},
+                         {{10.0, 0.0, 0.0}, 1.0}, {},
+                         {player(7U, 0.25, 0.0)}, 0.5, 0.0, 8U, 42U};
+    input.players.front().capsule.segmentStart = {0.25, -1.0, 0.0};
+    input.players.front().capsule.segmentEnd = {0.25, 1.0, 0.0};
+    input.staticPlane = PlaneCollider{{1.0, 0.0, 0.0}, 0.0};
+    input.ballAcceleration = {0.1, 0.0, 0.0};
     input.multiContactManifold = testManifoldConfig();
 
     const auto result = stepWorld(input);
@@ -440,8 +440,8 @@ void testAcceleratedMixedPlanePlayerManifoldFailsClosed() {
     expect(result.events.empty() && result.elapsedSeconds == 0.0 &&
                result.remainingSeconds == input.durationSeconds,
            "mixed cluster rejection does not partially commit events or time");
-    expect(result.ball.center.z == input.ball.center.z &&
-               result.ballBody.velocity.z == input.ballBody.velocity.z,
+    expect(result.ball.center.x == input.ball.center.x &&
+               result.ballBody.velocity.x == input.ballBody.velocity.x,
            "mixed cluster rejection preserves ball state");
 }
 
