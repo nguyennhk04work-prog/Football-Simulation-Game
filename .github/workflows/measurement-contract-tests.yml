@@ -80,3 +80,6 @@ jobs:
 
       - name: Validate synthetic W1 ATTACK_01 fixtures
         run: python -m tools.measurement_contract.w1.cli fixtures/aud002_w1/attack_01
+
+      - name: Validate synthetic W1 ATTACK_02 fixtures
+        run: python -m tools.measurement_contract.w1.cli fixtures/aud002_w1/attack_02
