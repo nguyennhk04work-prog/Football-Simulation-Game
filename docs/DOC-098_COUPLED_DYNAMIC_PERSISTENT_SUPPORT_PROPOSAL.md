@@ -119,5 +119,5 @@ Enclosure phải kiểm tra contact normal/point deviation và signed separation
 - Accelerated player motion outside an initial certified support set returns `NumericalUncertainty`; it is not silently integrated or ignored because accelerated-target CCD is not part of this phase.
 - Mixed static-plane/player support remains fail-closed. Friction, angular response, capsule rotation, positional correction and articulated reaction remain out of scope.
 - The earlier CI run on commit `8391fd08c3f4b50d4e0e9dd226895d53a6d3f434` failed because the pre-update regression still expected dynamic-player support to be rejected. The test was replaced with the new approved behavior in a later commit; this historical failure is not evidence about the latest branch head.
-- CI run for commit `5eaadb1b1f5de07304d24465c010beb99de822b7`: GCC and MSVC Build + Test succeeded; Clang was still running at the time of this note. The latest multi-player regression commit `b309246c9d7d4434ce742b584ac35901a8af1b69` has its own CI run pending.
-- **Status:** implementation candidate; not merged and not accepted until the latest GCC/Clang/MSVC run passes.
+- GitHub Actions run [51104098923](https://github.com/nguyennhk04work-prog/Football-Simulation-Game/actions/runs/51104098923) SUCCESS on commit `b309246c9d7d4434ce742b584ac35901a8af1b69`: GCC, Clang and MSVC Build PASS; all 11/11 CTest suites PASS.
+- **Status:** implementation candidate; GCC/Clang/MSVC and 11/11 CTest PASS on run 51104098923. Not merged; gameplay calibration and the explicitly excluded physics features remain open.
