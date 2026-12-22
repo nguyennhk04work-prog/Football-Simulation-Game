@@ -24,8 +24,6 @@ def validate_v050_extensions(doc: dict[str, Any]) -> list[str]:
     """Return stable error codes for typed v0.5 draft extension integrity."""
     errors: list[str] = []
     extensions = doc.get("extensions", {})
-    if not isinstance(extensions, dict):
-        return errors
 
     def duplicate_ids(records: Any, key: str, code: str, namespace: str):
         seen: set[str] = set()
@@ -46,6 +44,11 @@ def validate_v050_extensions(doc: dict[str, Any]) -> list[str]:
     duplicate_ids(observation_records, "observation_id", "V050_DUPLICATE_OBSERVATION_ID", "observations")
     duplicate_ids(opportunity_records, "opportunity_id", "V050_DUPLICATE_OPPORTUNITY_ID", "opportunities")
     duplicate_ids(annotation_records, "annotation_id", "V050_DUPLICATE_ANNOTATION_ID", "annotations")
+
+    # Envelope identity checks are independent of whether optional draft
+    # extensions are present or structurally valid.
+    if not isinstance(extensions, dict):
+        return errors
 
     events = {x.get("event_id"): x for x in event_records if x.get("event_id")}
     observations = {x.get("observation_id"): x for x in observation_records if x.get("observation_id")}
