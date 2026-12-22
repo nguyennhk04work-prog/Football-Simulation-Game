@@ -376,3 +376,10 @@ TOI brackets with a common intersection are not proof of identical physical root
 ### DOC-094: prerequisite trước khi tích hợp manifold vào World-Step
 
 Rà soát source xác nhận TOI interval được chứng nhận, nhưng `CertifiedCcdHit::contact` hiện chỉ là hình học đại diện tại midpoint; API chưa chứng nhận bao ngoài cho contact point/normal. `querySphereCapsuleContact()` chỉ kiểm tra tiếp xúc tại một thời điểm và không cung cấp enclosure hình học, đặc biệt không đủ cho cấu hình gần suy biến. Vì vậy chưa được lấy midpoint chung rồi ghép các geometry midpoint riêng thành manifold. Bước kế tiếp bắt buộc là xây dựng certified contact-geometry enclosure, chọn một shared event time trong common intersection, tái dựng mọi pose tại cùng thời điểm và fail-closed nếu không đạt geometric tolerance. Trong lúc đó accelerated World-Step tiếp tục trả NumericalUncertainty khi TOI brackets chồng lấn.
+
+
+## DOC-095 — Certified contact geometry enclosure design (2026-12-22)
+
+- Added DOC-095 as the implementation contract for interval enclosures of contact point/normal, shared-event residual and temporal-to-spatial uncertainty for sphere versus translating capsule.
+- Tolerances remain open pending unit-aware calibration; no arbitrary production thresholds are introduced.
+- This is a design handoff, not an implementation or certification claim. Accelerated overlapping TOI candidates continue to fail closed until enclosure code, tests and three-toolchain CI pass.
