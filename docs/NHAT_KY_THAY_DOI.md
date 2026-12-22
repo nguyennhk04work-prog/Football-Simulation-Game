@@ -194,3 +194,6 @@
 
 
 | 2026-12-22 | CHG-057 | AUD-002 — machine-readable candidate brief coverage ledger và CI guard | Tạo `data/measurement_contract/brief_coverage.csv` gồm 88 ID, ánh xạ tới DOC-020..DOC-033, trạng thái DRAFTED_NOT_APPROVED / PENDING_DOMAIN_REVIEW, measure_id NOT_CREATED, NOT_VALIDATED, runtime NOT_AUTHORIZED, OVR EXCLUDED_BY_DEFAULT. Mở rộng registry_validator để kiểm tra 88 dòng, ID duy nhất, tài liệu tham chiếu không trống và khóa an toàn; bổ sung 5 test coverage. Tổng unit tests dự kiến tăng từ 25 lên 30; chờ GitHub Actions xác nhận. | IMPLEMENTED — CI PENDING |
+
+
+| 2026-12-22 | CHG-058 | AUD-002 — xác nhận CI cho coverage ledger 88 thuộc tính | GitHub Actions run #12 (50986244649), commit cbeaaf5b79a53e0fa51f61f9231a9e7fc0a3613b, hoàn tất SUCCESS. 30/30 unit tests PASS; attribute registry 88/88 STRUCTURAL PASS; candidate brief coverage CSV 88/88 STRUCTURAL PASS. Kiểm tra trực tiếp file CSV: 89 dòng gồm header + 88 ID, hàng cuối ATTR_COND_05. Đây là structural/document coverage, không phải component approval hoặc empirical validation. | VERIFIED — CI 30/30; REGISTRIES 88/88 + 88/88 |
