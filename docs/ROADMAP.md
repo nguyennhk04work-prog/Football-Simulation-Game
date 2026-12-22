@@ -1,9 +1,9 @@
-<!-- DOC-005 | Lộ trình phát triển | Phiên bản 1.1.3 | ĐỀ XUẤT | Cập nhật 2026-12-22 -->
+<!-- DOC-005 | Lộ trình phát triển | Phiên bản 1.1.4 | ĐỀ XUẤT | Cập nhật 2026-12-22 -->
 
 # DOC-005 — Lộ trình phát triển Game Bóng Đá Chân Thực
 
 - Mã: DOC-005
-- Phiên bản: 1.1.1
+- Phiên bản: 1.1.2
 - Trạng thái: ĐỀ XUẤT
 - Thời gian: Chưa cam kết; phụ thuộc kết quả prototype và phê duyệt phạm vi.
 
@@ -167,3 +167,13 @@ Dữ liệu nền → prototype vật lý/chuyển động tối thiểu → AI 
 - **Rủi ro trọng yếu:** tách nhận thức–tập trung–nhận thức không gian; phán đoán–đánh giá rủi ro–ra quyết định; sáng tạo–ra quyết định; tư duy chiến thuật–thích nghi; mô hình lãnh đạo theo tương tác nhóm.
 - **Giới hạn:** chưa hiệu chuẩn 0–99, chưa gán OVR/trọng số, chưa thay đổi taxonomy hoặc danh sách thuộc tính gốc.
 - **Bước tiếp theo:** rà soát chéo 41 thuộc tính đã có bản nháp ở ba nhóm; sau đó tiếp tục nhóm Tấn công và Phòng ngự theo thứ tự taxonomy.
+
+
+### Tiến độ AUD-002 — nhóm Tấn công
+
+- **Trạng thái:** ĐÃ SOẠN BẢN NHÁP 8/8 THUỘC TÍNH; CHỜ DUYỆT VÀ KIỂM CHỨNG.
+- **Bàn giao:** DOC-016 v0.5.0 và workbook V1.6, sheet `21_AUD002_TAN_CONG`; sheet dữ liệu gốc 04 không bị thay đổi.
+- **Phạm vi:** định nghĩa thao tác, ranh giới gần nghĩa, phân lớp, chiều giá trị, subsystem, scenario test và ghi chú đo lường cho 8 thuộc tính Tấn công.
+- **Rủi ro trọng yếu:** tách vị trí–di chuyển–khai thác khoảng trống; di chuyển trong vòng cấm–thời điểm chạy; thoát áp sát–rê bóng/kiểm soát bóng; phối hợp nhóm–lãnh đạo; chuyển trạng thái–ra quyết định/chiến thuật.
+- **Giới hạn:** chưa hiệu chuẩn 0–99, chưa gán OVR/trọng số, chưa thay đổi taxonomy hoặc danh sách thuộc tính gốc.
+- **Bước tiếp theo:** chuẩn hóa nhóm Phòng ngự (9 thuộc tính), sau đó rà soát chéo các nhóm đã có bản nháp.
