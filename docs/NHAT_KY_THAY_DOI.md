@@ -564,3 +564,10 @@
 - Bổ sung kiểm thử `duration = 0`: chỉ báo tiếp xúc đã tồn tại tại thời điểm đầu, không dự đoán một va chạm tương lai.
 - CI #96 SUCCESS: Configure, warning-as-error Build và 7/7 CTest suites PASS.
 - Không thay đổi runtime production; accelerated plane CCD vẫn chưa được tích hợp vào World-Step.
+
+
+## CHG-171 — Near-linear accelerated plane TOI regression (2026-12-22)
+
+- Bổ sung test quỹ đạo có gia tốc rất nhỏ nhưng khác 0, xác nhận bộ giải quadratic vẫn giữ được nghiệm va chạm hữu hạn sớm nhất.
+- CI #97 SUCCESS: Configure, warning-as-error Build và 7/7 CTest suites PASS.
+- Chỉ mở rộng regression coverage; không thay đổi runtime production và chưa tích hợp World-Step.
