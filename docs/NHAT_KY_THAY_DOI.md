@@ -1,7 +1,7 @@
 # QLDA-005 — Nhật ký thay đổi dự án
 
 - **Mã tài liệu:** QLDA-005
-- **Phiên bản:** 1.8.38
+- **Phiên bản:** 1.8.39
 - **Trạng thái:** ĐANG THEO DÕI
 - **Ngày cập nhật:** 2026-12-22
 
@@ -531,3 +531,11 @@
 - Static-plane normal/friction response uses inverse mass 0 and the existing caller-supplied world restitution/friction; no ground-specific calibration constants were introduced.
 - Tests cover plane bounce/remainder advancement, mixed plane/player tie ordering, and invalid plane normal. CI #84 and #85 SUCCESS; CI #86 caught an incorrect test fixture expectation (player impact occurred first); fixture corrected and CI #87 SUCCESS. Configure, warning-as-error Build and 7/7 CTest suites passed.
 - Scope remains an infinite static plane only; gravity, rolling deceleration, finite pitch bounds, goal geometry and full gameplay are not implied.
+
+
+## CHG-167 — Constant-acceleration free-flight primitive (2026-12-22)
+
+- Added `integrateConstantAcceleration(state, acceleration, dt)` using exact constant-acceleration kinematics in all three axes. Kept the existing semi-implicit Euler + single-ground-plane BallMotionSimulator behavior unchanged.
+- Tests cover analytic position/velocity, partition invariance, zero-duration identity, invalid inputs and overflow rejection.
+- CI #90 caught incorrect expected Y/Z positions in the test fixture (implementation/build succeeded); corrected expected values and CI #91 SUCCESS. Configure, warning-as-error Build and all 7/7 CTest suites passed.
+- The primitive is collision-agnostic and is not yet integrated into World-Step. Acceleration-aware TOI and contact scheduling remain a separate next milestone; do not claim gravity-aware world collisions yet.
