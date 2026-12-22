@@ -1112,3 +1112,10 @@ Trước khi thay đổi nội dung đã duyệt, kiểm tra sổ quyết địn
 - Mở rộng CI sang ba cấu hình: Ubuntu/GCC, Ubuntu/Clang và Windows/MSVC; MSVC sử dụng `/fp:strict`.
 - CI #148 SUCCESS ở cả ba job: warning-as-error Build và 9/9 CTest suites PASS.
 - Đây là bằng chứng trên ba toolchain đã chạy, không phải chứng minh mọi compiler/CPU/runtime; formal numerical proof và adversarial scale tests vẫn còn mở.
+
+## 11.20 Đề xuất DOC-094 — resting contact và contact manifold (2026-12-22)
+
+- Sau DOC-093, accelerated World-Step đã có fail-closed khi gặp post-impact/resting contact chưa thể chứng minh. Không bỏ qua collider để giả lập tiếp phần thời gian còn lại.
+- Tạo DOC-094 đề xuất tách impact response và persistent support constraints; deterministic PGS trên accumulated normal multipliers; clustering candidate TOI theo common interval/hull width; residual check và iteration cap.
+- Giai đoạn đầu chỉ giải normal support; static friction, rolling, spin và manifold mở rộng chưa nằm trong scope.
+- **Trạng thái:** PROPOSAL — CHỜ PROJECT OWNER DUYỆT; không thay đổi runtime.
