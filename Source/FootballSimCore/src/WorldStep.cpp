@@ -411,12 +411,6 @@ WorldStepResult stepWorld(const WorldStepInput& input) {
                    player.externalAcceleration.z != 0.0;
         });
     const bool acceleratedMotion = acceleratedBall || acceleratedPlayers;
-    // Phase B supports one prescribed-acceleration player at a time. Multi-target
-    // accelerated manifolds require the later shared-time target-acceleration phase.
-    if (acceleratedPlayers &&
-        (input.players.size() != 1U || input.multiContactManifold.has_value())) {
-        // Return a conservative result after state initialization below.
-    }
     if (input.staticPlane) {
         (void)sweepSphereAgainstPlane(input.ball.center, input.ball.center,
                                       input.ball.radius, *input.staticPlane);
@@ -559,6 +553,8 @@ WorldStepResult stepWorld(const WorldStepInput& input) {
             if (planeHit) {
                 found = true;
                 earliest = planeHit->timeFraction;
+                if (acceleratedMotion && !acceleratedBall)
+                    planeInterval = numeric::Interval::point(planeHit->timeFraction);
                 earliestInterval = planeInterval;
                 selectedIsPlane = true;
                 selected.hit = planeHit;
