@@ -1,7 +1,7 @@
 # QLDA-005 — Nhật ký thay đổi dự án
 
 - **Mã tài liệu:** QLDA-005
-- **Phiên bản:** 1.0.3
+- **Phiên bản:** 1.0.4
 - **Trạng thái:** ĐANG THEO DÕI
 - **Ngày cập nhật:** 2026-12-22
 
@@ -11,7 +11,8 @@
 | 2026-12-22 | CHG-002 | Đánh giá engine | Thêm so sánh Unreal/Unity và đề xuất Unreal Engine 5.9 cho prototype; chưa khóa engine | ĐÃ GHI NHẬN |
 | 2026-12-22 | CHG-003 | Prototype | Thêm kế hoạch prototype, hướng dẫn môi trường Windows, .gitignore và Git LFS | ĐÃ GHI NHẬN |
 | 2026-12-22 | CHG-004 | Quản trị | Ban hành quy chế ba lớp, sổ đăng ký quyết định, quy chuẩn mã/phiên bản và báo cáo trạng thái | ĐÃ GHI NHẬN |
-| 2026-12-22 | CHG-005 | Rà soát và hợp nhất | Bổ sung mã DOC-001 đến DOC-008; tạo danh mục DOC-009 và báo cáo rà soát DOC-010; cập nhật trạng thái và README. Không thay đổi quyết định đã duyệt. | ĐÃ GHI NHẬN |
+| 2026-12-22 | CHG-005 | Rà soát và hợp nhất đợt 1 | Bổ sung mã DOC-001 đến DOC-008; tạo danh mục DOC-009 và báo cáo rà soát DOC-010; cập nhật trạng thái và README. | ĐÃ GHI NHẬN |
+| 2026-12-22 | CHG-006 | Hợp nhất lộ trình toàn diện | Cập nhật lộ trình 10 giai đoạn; bổ sung PSCIS, Player DNA, AI nhận thức, Box Draw và kinh tế cày chay; ghi DEC-014 đến DEC-026 ở trạng thái đề xuất; tạo DOC-011 đến DOC-013. | ĐÃ GHI NHẬN |
 
 ## Commit liên quan CHG-005
 - DOC-001: `6d97ed6255ab3150f2298cf1fceadaeb8c6ce3ee`
@@ -34,3 +35,18 @@
 - Nhật ký không thay thế lịch sử commit; nó giải thích ý nghĩa thay đổi.
 - Không ghi commit SHA nếu chưa lấy được kết quả thực tế từ GitHub.
 - Bổ sung SHA sau khi commit thành công; nếu chưa có thì ghi rõ chưa đối chiếu.
+
+
+## Commit liên quan CHG-006
+- DOC-004 — mô hình dữ liệu: `6fbb825a7bc2cf096edef3be4b1d9e06dad4fc81`
+- DOC-002 — gameplay systems: `4635de1a8928faf59a93f265d750d5c1990e9895`
+- DOC-003 — technical architecture: `c1c20bc8581ad2f992230445e579aea1e3e44fd3`
+- DOC-011 — PSCIS/Player DNA: `f42b897a92dd5b8b705d0074179b48a61c7dbf42`
+- DOC-012 — AI nhận thức: `d314018190c164688ac11236e93111c006a35e73`
+- DOC-013 — kinh tế/Box Draw: `0255d77e487cc3cbd91257bf49c8cb7f68e9d689`
+- DOC-005 — lộ trình: `5a96f256b6b478d9ccdd4b6c3a1aaa4f8c98d569`
+- QLDA-002 — đăng ký đề xuất DEC-014 đến DEC-026: `e937265baa906200103c600bc0271d339ea12141`
+- DOC-009 — danh mục: `a8e291e42f1f8675ccf547afeec2c5053850e9cc`
+- DOC-010 — báo cáo hợp nhất: `ec7b32dd8e2c4bf3af6b0a03fdb9c5e438ee9008`
+- QLDA-004 — báo cáo trạng thái: `6c15e4480d783dc241632f9a2c4b758e7308bce0`
+- README — liên kết tài liệu mới: `df63166aa3384d4b6afad24ae167aaf07ca5ac49`
