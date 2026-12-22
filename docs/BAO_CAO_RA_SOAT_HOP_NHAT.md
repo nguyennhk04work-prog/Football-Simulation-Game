@@ -1,0 +1,83 @@
+# DOC-010 — Báo cáo rà soát và hợp nhất dữ liệu dự án
+
+- **Mã tài liệu:** DOC-010
+- **Phiên bản:** 1.0.0
+- **Trạng thái:** ĐÃ XÁC MINH
+- **Ngày rà soát:** 2026-12-22
+- **Phạm vi:** Repository chính thức và dữ liệu hội thoại thuộc ngữ cảnh hiện có của Project.
+- **Người phê duyệt nội dung thiết kế:** Người dùng; báo cáo này chỉ ghi nhận hiện trạng, không phê duyệt thiết kế mới.
+
+## 1. Kết luận phạm vi
+
+Đã truy cập trực tiếp repository `nguyennhk04work-prog/Football-Simulation-Game`, nhánh mặc định `main`; quyền đọc/ghi hoạt động. Đã kiểm tra danh sách tệp gốc, các tài liệu quản lý, quyết định, mô hình dữ liệu, hệ thống lối chơi, kiến trúc, lộ trình, kế hoạch prototype, thiết lập phát triển, ADR và issue #1.
+
+**Không có quyền truy cập tự động vào toàn bộ nội dung của hai cuộc trò chuyện khác chỉ vì chúng thuộc cùng Project.** Ngữ cảnh hiện tại chỉ cung cấp một phần tóm tắt dự án. Do đó, báo cáo này không tuyên bố đã đọc hoặc hợp nhất toàn bộ lịch sử hai cuộc trò chuyện kia. Những quyết định chỉ có trong hai cuộc trò chuyện nhưng chưa xuất hiện trong tài liệu có thể vẫn còn thiếu.
+
+## 2. Nội dung đã đối chiếu và giữ nguyên
+
+Các nội dung sau đã có trong sổ quyết định QLDA-002 và được giữ nguyên:
+- DEC-001: Game bóng đá 3D trên PC, ưu tiên mô phỏng chân thực và chơi ngoại tuyến.
+- DEC-002: Phần lõi phải chơi và lưu tiến trình ngoại tuyến.
+- DEC-003: Có mùa thẻ cầu thủ và huấn luyện viên.
+- DEC-004: Mỗi huấn luyện viên có Manager ID ổn định.
+- DEC-005: Manager Season Profile riêng theo mùa giải và nhiệm kỳ dẫn dắt câu lạc bộ.
+- DEC-006: Tiếng Việt là ngôn ngữ chính.
+- DEC-007 đến DEC-009: Quy chế ba lớp, bảo toàn quyết định và quy chuẩn tài liệu.
+- DEC-010: Người dùng mô tả máy phát triển ở mức cấu hình cao; thông số phần cứng cụ thể chưa có.
+
+Các đề xuất Unreal Engine 5.9, C++ cho lõi và Blueprint cho thử nghiệm vẫn là đề xuất, không được chuyển thành quyết định đã duyệt.
+
+## 3. Phát hiện trong repository
+
+### 3.1. Tài liệu và quản trị
+- Các tài liệu nền đã tồn tại: điều lệ dự án, gameplay, kiến trúc kỹ thuật, mô hình dữ liệu, lộ trình, so sánh engine, kế hoạch prototype và thiết lập phát triển.
+- Trước đợt rà soát, tám tài liệu nền này chưa có mã tài liệu, phiên bản và trạng thái ở đầu tệp theo quy chuẩn.
+- Đã bổ sung mã DOC-001 đến DOC-008 và siêu dữ liệu phiên bản 1.0.1; trạng thái tài liệu nền là ĐỀ XUẤT. Các quyết định đã duyệt bên trong vẫn do QLDA-002 điều khiển.
+- Đã tạo danh mục tài liệu DOC-009 và báo cáo rà soát DOC-010.
+- Đã cập nhật báo cáo trạng thái và nhật ký thay đổi để phản ánh đợt rà soát.
+
+### 3.2. Mô hình dữ liệu
+Đã có các thực thể nền: Player, Player Season Profile, Manager, Manager Season Profile, Club, Competition, Season, Manager Tenure và Match. Mô hình đã tách danh tính dài hạn khỏi hồ sơ mùa/nhiệm kỳ.
+
+Các mục còn mở trong tài liệu gốc vẫn chưa được tự quyết: profile cầu thủ theo mùa hay theo giải; dữ liệu hư cấu/bản quyền; độ chi tiết chỉ số; một HLV dẫn dắt nhiều đội trong cùng mùa; lịch sử chuyển nhượng/đăng ký thi đấu.
+
+### 3.3. Hệ thống lối chơi
+Đã có các nhóm mô phỏng trận đấu, bóng và tương tác vật lý, di chuyển/điều khiển cầu thủ, AI cá nhân, AI chiến thuật đội, thẻ HLV, thẻ cầu thủ, thủ môn, luật/trọng tài và trình diễn. Tài liệu hiện là thiết kế nền, chưa phải thông số cuối cùng.
+
+### 3.4. Công cụ phát triển
+Tài liệu và ADR đề xuất Unreal Engine 5.9 cho prototype; Unity là phương án thay thế. Chưa có bằng chứng trong repository về project Unreal thực tế, mã nguồn game, bản build hoặc kết quả benchmark.
+Issue #1 là công việc chuẩn bị môi trường prototype; nội dung issue cũng ghi engine recommendation vẫn provisional. Issue không phải bằng chứng người dùng đã duyệt engine.
+
+### 3.5. Ngôn ngữ
+Một số tên tệp, tiêu đề và thuật ngữ trong tài liệu hiện hữu vẫn dùng tiếng Anh. Đợt này không viết lại toàn bộ nội dung chuyên môn để tránh thay đổi ý nghĩa thiết kế khi chưa có đối chiếu đầy đủ hai cuộc trò chuyện. Các lần sửa nội dung tiếp theo phải ưu tiên tiếng Việt theo DEC-006, giữ thuật ngữ chuyên môn cần thiết và giải nghĩa khi phù hợp.
+
+## 4. Những gì đã cập nhật trong GitHub
+
+- Bổ sung mã và siêu dữ liệu quản lý cho DOC-001 đến DOC-008.
+- Tạo DOC-009 — Danh mục tài liệu chuẩn.
+- Tạo DOC-010 — Báo cáo rà soát và hợp nhất.
+- Cập nhật QLDA-004 — Báo cáo trạng thái dự án.
+- Cập nhật QLDA-005 — Nhật ký thay đổi.
+- Bổ sung liên kết tài liệu vào README.
+
+## 5. Những việc chưa thể kết luận hoặc cần dữ liệu bổ sung
+
+1. Chưa thể xác nhận đã hợp nhất toàn bộ hai cuộc trò chuyện khác; cần có nội dung xuất ra hoặc tài liệu được lưu trong Project/GitHub.
+2. Chưa xác minh cấu hình phần cứng thực tế: CPU, GPU/VRAM, RAM, SSD, màn hình và phiên bản Windows.
+3. Chưa có xác nhận cuối cùng về engine.
+4. Chưa có project Unreal, bản build, prototype hoặc kết quả benchmark được xác minh.
+5. Chưa chốt schema chi tiết cho chỉ số cầu thủ, thuộc tính mùa thẻ, thuộc tính HLV, chiến thuật, phong cách chơi, vật lý bóng và AI.
+6. Chưa xác minh quyền sử dụng dữ liệu cầu thủ, hình ảnh, câu lạc bộ, giải đấu, trang phục, sân vận động và âm thanh.
+
+## 6. Quy tắc xử lý phần dữ liệu sẽ nhập thêm
+
+Khi nội dung hai cuộc trò chuyện còn lại được cung cấp:
+- Đối chiếu từng ý với QLDA-002 và tài liệu chuyên môn.
+- Phân loại thành quyết định đã duyệt, đề xuất, câu hỏi mở, dữ kiện đã xác minh hoặc dữ liệu mẫu.
+- Nếu mâu thuẫn với quyết định đã duyệt, không tự sửa; lập mục cần người dùng xác nhận.
+- Chỉ sau khi đối chiếu mới cập nhật tài liệu, tăng phiên bản, ghi nhật ký và commit.
+- Không tạo lại mã đã cấp và không xóa lịch sử.
+
+## 7. Kết luận
+
+Repository đã được rà soát và bổ sung cấu trúc quản lý tài liệu. Những dữ liệu hiện có đã được lập chỉ mục và trạng thái engine/prototype được giữ đúng là chưa chốt/chưa xác minh. Đây là **đợt hợp nhất dữ liệu có thể truy cập**, không phải xác nhận rằng toàn bộ lịch sử của ba cuộc trò chuyện đã được đồng bộ.
