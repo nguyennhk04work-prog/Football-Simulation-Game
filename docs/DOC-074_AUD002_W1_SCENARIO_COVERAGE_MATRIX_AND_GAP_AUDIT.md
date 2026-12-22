@@ -324,3 +324,12 @@ Coverage accounting is unchanged: **50/67 production-v0.4 executable synthetic r
 ## 23. FT-05 conditional no-player-contact implementation — CI pending
 
 The v0.5.0 draft schema/harness now models `contact_state` and `reception_terminal_event_id`; `first_contact_event_id` is conditional on CONTACTED. NO_PLAYER_CONTACT and UNRESOLVED states prohibit first-contact/contact/post-contact references. FT-04 has been corrected and FT-05 now has a synthetic opponent-deflection-before-player-contact fixture. Both preserve UNKNOWN eligibility and NOT_ASSESSED measurement; no failed-touch score or denominator decision is inferred. New positive/negative schema and semantic tests cover the no-contact representation. This is draft-only pending CI; production v0.4.0 remains unchanged.
+
+
+## 24. FT-05 implementation verified — GitHub Actions #246 SUCCESS
+
+GitHub Actions [run #246](https://github.com/nguyennhk04work-prog/Football-Simulation-Game/actions/runs/51035073250) completed SUCCESS on commit `4f68692a41d3838d72d4eeffc8b42df67cfa3c0a`. The W1 schema/semantic tests and isolated v0.5 typed-draft scenario fixtures passed, along with every production v0.4 CLI directory and all other workflow checks.
+
+The v0.5 draft now represents `CONTACTED`, `NO_PLAYER_CONTACT` and `UNRESOLVED` with a separate reception terminal event. FT-04 no longer maps an opportunity-termination event to player contact; FT-05 has an opponent-deflection-before-player-contact fixture. Positive and negative tests cover the conditional field requirements and semantic actor/reference rules.
+
+Coverage is now **50/67 production-v0.4 executable synthetic rows; 17/17 typed-draft rows fixture-backed; 0 design-only rows**. Draft fixtures are not production v0.4 CLI coverage. FT-04/FT-05 remain UNKNOWN eligibility and NOT_ASSESSED until domain/estimand review; no failed-touch score or denominator exclusion is inferred. Domain/measurement approval, empirical validation and gameplay runtime validation remain open.

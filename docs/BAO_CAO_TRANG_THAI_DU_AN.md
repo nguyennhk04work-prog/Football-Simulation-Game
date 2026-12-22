@@ -725,3 +725,12 @@ Trước khi thay đổi nội dung đã duyệt, kiểm tra sổ quyết địn
 - FT-04 được sửa: terminal event không còn bị gán nhầm là player contact. FT-05 có fixture riêng cho opponent deflection trước player contact.
 - Cả hai giữ eligibility UNKNOWN và assessment NOT_ASSESSED; không tự suy ra failed touch, exclusion khỏi denominator hay điểm kỹ năng.
 - CI verification pending. Production v0.4.0 và gameplay runtime không đổi.
+
+
+## 26. FT-05 implementation verified — GitHub Actions #246 SUCCESS (2026-12-22)
+
+- GitHub Actions [run #246](https://github.com/nguyennhk04work-prog/Football-Simulation-Game/actions/runs/51035073250) SUCCESS on commit `4f68692a41d3838d72d4eeffc8b42df67cfa3c0a`.
+- W1 schema/semantic tests, all 17 isolated v0.5 typed-draft fixtures, compile, W0 unit tests, 88-attribute registry validation and all existing production v0.4 CLI fixture directories passed.
+- All FT-01..FT-07 now have dedicated v0.5 draft fixtures. FT-04 and FT-05 model no-player-contact without fabricating first contact; FT-05 terminal event is opponent deflection.
+- Coverage classification: **50/67 production-v0.4 executable synthetic; 17/17 v0.5 typed-draft fixture-backed; 0 design-only**. The 17 draft rows are not production v0.4 CLI coverage.
+- FT-04/FT-05 preserve UNKNOWN eligibility and NOT_ASSESSED outcome. Domain/estimand decisions, empirical validation and gameplay runtime validation remain pending. Production v0.4.0 remains unchanged.
