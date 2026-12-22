@@ -172,3 +172,10 @@ Trước khi thay đổi nội dung đã duyệt, kiểm tra sổ quyết địn
 - Ghi nhận các tồn đọng ưu tiên: 53/88 phép đo còn generic/underspecified; 6/88 thuộc tính có pilot validator, 82/88 chưa có; 0/88 được empirical validation; chưa có DDL/DB integration.
 - Giữ 88/88 thuộc tính OVR excluded by default; 88/88 runtime binding proposed only. Hai composite vẫn chờ ablation; các lớp risk/state/profile/descriptive/response tiếp tục tách biệt.
 - Bước kế tiếp: chuẩn bị gói domain acceptance, thống nhất authority hierarchy của định nghĩa, duyệt/hoàn trả 14 review, và ưu tiên validator coverage cho 82 thuộc tính chưa có.
+
+
+### Ghi nhận phiên tiếp tục — sau DOC-050
+- DOC-050 (AUD-002 Domain Acceptance Decision Pack) đã được tạo, đăng ký trong danh mục và ghi CHG-076 trên GitHub.
+- Gói này đưa ra sáu quyết định chờ project owner review: D-01 authority hierarchy/versioning; D-02 trạng thái 14 boundary reviews; D-03 safeguards cho data class đặc biệt; D-04 nguyên tắc ưu tiên validator; D-05 trình tự measurement/cohort; D-06 tiếp tục khóa OVR/G10 và runtime binding.
+- Các khuyến nghị mặc định không tự thay đổi thuộc tính, không đánh dấu cổng nghiệm thu và không mở gameplay binding.
+- Điểm tiếp tục kế tiếp: sau khi project owner duyệt DOC-050, lập inventory validator 88 thuộc tính và đề xuất first-wave coverage dựa trên gameplay criticality, measurement readiness, overlap risk và khả năng tạo ground truth.
