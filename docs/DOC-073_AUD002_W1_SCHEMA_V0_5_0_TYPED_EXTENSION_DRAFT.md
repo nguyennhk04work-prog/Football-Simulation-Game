@@ -207,3 +207,8 @@ The isolated AUD-002 W1 v0.5.0 draft semantic harness now rejects both detection
 ### 8.10 CI verification — cognition response cue-closure chronology
 
 GitHub Actions run [#106](https://github.com/nguyennhk04work-prog/Football-Simulation-Game/actions/runs/51023071405) completed **SUCCESS** on commit `f1789cec61d8bf442819421f1e9d1ac5630b0c8e`. All configured workflow steps passed: Python compile, W0 measurement-contract tests, 88-attribute registry structure validation, isolated W1 schema/semantic tests, and the five existing PHY_03 synthetic CLI fixtures. The new detection/decision cue-closure guards remain isolated to the v0.5.0 draft harness. This CI result is software verification only; it does not promote the draft, approve cue taxonomy/timeout semantics, or increase the row-specific executable scenario count. Production v0.4.0 and gameplay runtime remain unchanged.
+
+
+### 8.11 Shared first-touch observation phase chronology boundaries
+
+The v0.5.0 draft harness already enforces incoming observations strictly before canonical first contact, contact observations at-or-before first contact, and post-contact observations strictly after first contact. Three additional synthetic tests now exercise the boundary conditions: incoming observation exactly at contact is rejected; contact observation after contact is rejected; post-contact observation after contact is accepted. This is a test-coverage increment for existing declared ordering rules, not a new reception-lifecycle definition. Production v0.4.0, source definitions, DEC-027, scoring, OVR/G10 and gameplay runtime remain unchanged. CI pending.
