@@ -1,0 +1,105 @@
+#include "FootballSimCore/Collision.h"
+
+#include <cmath>
+#include <iostream>
+#include <string_view>
+
+using namespace footballsim;
+
+namespace {
+int failures = 0;
+
+void expect(bool condition, std::string_view message) {
+    if (!condition) {
+        ++failures;
+        std::cerr << "FAIL: " << message << '\n';
+    }
+}
+
+void testAcceleratedPlaneImpactReturnsCertifiedBracket() {
+    const auto result = queryCertifiedAcceleratedSphereAgainstPlane(
+        {0.0, 0.0, 2.0}, {}, {0.0, 0.0, -8.0},
+        1.0, 0.5, {{0.0, 0.0, 1.0}, 0.0});
+    const double expected = std::sqrt(1.5 / 4.0);
+    expect(result.status == CCDQueryStatus::Hit && result.hit.has_value(),
+           "accelerated plane impact returns typed Hit");
+    if (result.hit) {
+        expect(result.hit->timeLowerFraction <= expected &&
+               result.hit->timeUpperFraction >= expected,
+               "certified time bracket contains the analytic plane impact");
+        expect(result.hit->timeUpperFraction - result.hit->timeLowerFraction <= 1e-12,
+               "plane impact bracket meets default tolerance");
+        expect(std::abs(result.hit->contact.point.z) < 1e-8,
+               "representative contact point lies on the plane");
+    }
+}
+
+void testSeparatingTrajectoryReturnsNoHit() {
+    const auto result = queryCertifiedAcceleratedSphereAgainstPlane(
+        {0.0, 0.0, 2.0}, {0.0, 0.0, 1.0}, {},
+        1.0, 0.5, {{0.0, 0.0, 1.0}, 0.0});
+    expect(result.status == CCDQueryStatus::NoHit && !result.hit,
+           "separating plane trajectory is certified root-free");
+}
+
+void testInitialOverlapReturnsTimeZeroHit() {
+    const auto result = queryCertifiedAcceleratedSphereAgainstPlane(
+        {0.0, 0.0, 0.25}, {}, {},
+        1.0, 0.5, {{0.0, 0.0, 1.0}, 0.0});
+    expect(result.status == CCDQueryStatus::Hit && result.hit.has_value(),
+           "definite initial plane overlap returns Hit");
+    if (result.hit) {
+        expect(result.hit->timeLowerFraction == 0.0 &&
+               result.hit->timeUpperFraction == 0.0,
+               "initial overlap reports zero-time bracket");
+        expect(result.hit->contact.penetration > 0.0,
+               "initial overlap reports positive conservative penetration");
+    }
+}
+
+void testTangentialPlaneContactReturnsUncertain() {
+    const auto result = queryCertifiedAcceleratedSphereAgainstPlane(
+        {0.0, 0.0, 1.5}, {0.0, 0.0, -4.0}, {0.0, 0.0, 8.0},
+        1.0, 0.5, {{0.0, 0.0, 1.0}, 0.0});
+    expect(result.status == CCDQueryStatus::Uncertain && !result.hit,
+           "tangent plane contact is not guessed as Hit or NoHit");
+}
+
+void testInitialTouchAndInvalidPlaneFailClosed() {
+    const auto touching = queryCertifiedAcceleratedSphereAgainstPlane(
+        {0.0, 0.0, 0.5}, {}, {},
+        1.0, 0.5, {{0.0, 0.0, 1.0}, 0.0});
+    expect(touching.status == CCDQueryStatus::Uncertain,
+           "initial touching without a certified contact-state policy is Uncertain");
+
+    const auto invalid = queryCertifiedAcceleratedSphereAgainstPlane(
+        {0.0, 0.0, 2.0}, {}, {},
+        1.0, 0.5, {{0.0, 0.0, 2.0}, 0.0});
+    expect(invalid.status == CCDQueryStatus::InvalidInput,
+           "non-unit plane normal returns InvalidInput");
+}
+
+void testZeroDurationSeparatedSphereReturnsNoHit() {
+    const auto result = queryCertifiedAcceleratedSphereAgainstPlane(
+        {0.0, 0.0, 2.0}, {}, {},
+        0.0, 0.5, {{0.0, 0.0, 1.0}, 0.0});
+    expect(result.status == CCDQueryStatus::NoHit,
+           "zero-duration separated query returns NoHit");
+}
+
+}  // namespace
+
+int main() {
+    testAcceleratedPlaneImpactReturnsCertifiedBracket();
+    testSeparatingTrajectoryReturnsNoHit();
+    testInitialOverlapReturnsTimeZeroHit();
+    testTangentialPlaneContactReturnsUncertain();
+    testInitialTouchAndInvalidPlaneFailClosed();
+    testZeroDurationSeparatedSphereReturnsNoHit();
+    if (failures != 0) {
+        std::cerr << failures << " certified plane CCD test(s) failed\n";
+        return 1;
+    }
+    std::cout << "All certified plane CCD tests passed\n";
+    return 0;
+}
