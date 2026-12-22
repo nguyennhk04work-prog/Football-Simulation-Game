@@ -72,6 +72,15 @@ NormalManifoldSolveResult solveNormalImpactManifold(
         return std::tie(a.targetKind, a.targetId, a.featureId) <
                std::tie(b.targetKind, b.targetId, b.featureId);
     });
+    for (std::size_t position = 1U; position < order.size(); ++position) {
+        const auto& previous = constraints[order[position - 1U]];
+        const auto& current = constraints[order[position]];
+        if (std::tie(previous.targetKind, previous.targetId, previous.featureId) ==
+            std::tie(current.targetKind, current.targetId, current.featureId)) {
+            result.status = ManifoldSolveStatus::InvalidInput;
+            return result;
+        }
+    }
 
     result.targetVelocities.resize(constraints.size());
     result.accumulatedNormalImpulses.assign(constraints.size(), 0.0);
@@ -177,6 +186,15 @@ ContactTimeCluster clusterEarliestContactTimes(
         return std::tie(a.targetKind, a.targetId, a.featureId) <
                std::tie(b.targetKind, b.targetId, b.featureId);
     });
+    for (std::size_t position = 1U; position < order.size(); ++position) {
+        const auto& previous = candidates[order[position - 1U]];
+        const auto& current = candidates[order[position]];
+        if (std::tie(previous.targetKind, previous.targetId, previous.featureId) ==
+            std::tie(current.targetKind, current.targetId, current.featureId)) {
+            result.status = TimeClusterStatus::InvalidInput;
+            return result;
+        }
+    }
 
     const auto& first = candidates[order.front()].timeFraction;
     double commonLower = first.lower();
