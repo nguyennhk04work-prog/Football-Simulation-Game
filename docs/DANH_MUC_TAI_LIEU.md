@@ -129,7 +129,7 @@ Các tài liệu DOC-017 đến DOC-043 là hồ sơ phân tích/kiểm thử b�
 
 | DOC-072 | DOC-072_AUD002_W1_TYPED_EXTENSION_DECISION_REGISTER.md | Bảng quyết định field-level cho cognition ATTACK_05/DEF_01 và shared first-touch DEC-027; phân biệt structural rules, representation recommendations, domain decisions và architecture decisions | ENGINEERING DECISION REGISTER — DOMAIN SEMANTICS OPEN |
 
-| DOC-073 | DOC-073_AUD002_W1_SCHEMA_V0_5_0_TYPED_EXTENSION_DRAFT.md | Mô tả schema JSON v0.5.0 draft cho cognition ATTACK_05/DEF_01 và shared first-touch; có meta-schema, structural tests và draft-only semantic reference/chronology harness, chưa nối production CLI | ADDITIVE DRAFT — STRUCTURAL + SEMANTIC TESTS IN CI; NOT DOMAIN APPROVED |
+| DOC-073 | DOC-073_AUD002_W1_SCHEMA_V0_5_0_TYPED_EXTENSION_DRAFT.md | Mô tả schema JSON v0.5.0 draft cho cognition ATTACK_05/DEF_01 và shared first-touch; v0.1.2; có meta-schema, structural tests và draft-only semantic reference/chronology + first-touch identity/denominator guards, chưa nối production CLI | ADDITIVE DRAFT — STRUCTURAL + SEMANTIC TESTS IN CI; NOT DOMAIN APPROVED |
 
 
-| DOC-074 | DOC-074_AUD002_W1_SCENARIO_COVERAGE_MATRIX_AND_GAP_AUDIT.md | Ma trận coverage 67 scenario rows/13 fixture groups/14 attribute IDs; companion CSV tại data/measurement_contract/w1/coverage_matrix.csv | 0.1.3 | ENGINEERING COVERAGE AUDIT — CHƯA DOMAIN/MEASUREMENT APPROVED |
+| DOC-074 | DOC-074_AUD002_W1_SCENARIO_COVERAGE_MATRIX_AND_GAP_AUDIT.md | Ma trận coverage 67 scenario rows/13 fixture groups/14 attribute IDs; companion CSV tại data/measurement_contract/w1/coverage_matrix.csv | 0.1.5 | ENGINEERING COVERAGE AUDIT — CHƯA DOMAIN/MEASUREMENT APPROVED |
