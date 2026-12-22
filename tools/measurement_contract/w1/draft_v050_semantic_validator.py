@@ -27,9 +27,11 @@ def validate_v050_extensions(doc: dict[str, Any]) -> list[str]:
     if not isinstance(extensions, dict):
         return errors
 
-    events = {x.get("event_id"): x for x in doc.get("events", []) if x.get("event_id")}
+    event_records = [x for x in doc.get("events", []) if isinstance(x, dict)]
+    opportunity_records = [x for x in doc.get("opportunities", []) if isinstance(x, dict)]
+    events = {x.get("event_id"): x for x in event_records if x.get("event_id")}
     observations = {x.get("observation_id"): x for x in doc.get("observations", []) if x.get("observation_id")}
-    opportunities = {x.get("opportunity_id"): x for x in doc.get("opportunities", []) if x.get("opportunity_id")}
+    opportunities = {x.get("opportunity_id"): x for x in opportunity_records if x.get("opportunity_id")}
     actor_id = doc.get("actor", {}).get("actor_id")
     event_times = {key: _parse_time(value.get("timestamp")) for key, value in events.items()}
 
@@ -154,9 +156,33 @@ def validate_v050_extensions(doc: dict[str, Any]) -> list[str]:
     shared = extensions.get("shared_first_touch")
     if isinstance(shared, dict):
         track = shared.get("reception_track_id", "<missing>")
+
+        # A shared reception has one canonical opportunity and one canonical
+        # first-contact event. Duplicate envelope records with the same IDs
+        # would otherwise be silently collapsed by the lookup dictionaries.
+        duplicate_ids(event_records, "event_id", "V050_DUPLICATE_CANONICAL_EVENT_ID", "events")
+        duplicate_ids(opportunity_records, "opportunity_id", "V050_DUPLICATE_CANONICAL_OPPORTUNITY_ID", "opportunities")
+
         opid = shared.get("opportunity_id")
         if opid not in opportunities:
             errors.append(f"V050_DANGLING_RECEPTION_OPPORTUNITY:{track}:{opid}")
+        elif sum(1 for item in opportunity_records if item.get("opportunity_id") == opid) != 1:
+            errors.append(f"V050_NON_UNIQUE_RECEPTION_OPPORTUNITY:{track}:{opid}")
+        else:
+            canonical_opportunity = opportunities[opid]
+            seen_memberships: set[tuple[Any, ...]] = set()
+            for membership in canonical_opportunity.get("denominator_memberships", []):
+                if not isinstance(membership, dict):
+                    continue
+                signature = (
+                    membership.get("denominator_id"),
+                    membership.get("denominator_scope"),
+                    membership.get("endpoint_id"),
+                    membership.get("estimand_id"),
+                )
+                if signature in seen_memberships:
+                    errors.append(f"V050_DUPLICATE_RECEPTION_DENOMINATOR_MEMBERSHIP:{track}:{signature[0]}:{signature[1]}")
+                seen_memberships.add(signature)
         contact_id = shared.get("first_contact_event_id")
         contact = event_ref(contact_id, "V050_DANGLING_FIRST_CONTACT_EVENT", track)
         if contact and contact.get("actor_id") not in (None, actor_id):
