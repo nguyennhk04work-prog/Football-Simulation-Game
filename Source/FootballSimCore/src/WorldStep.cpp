@@ -284,6 +284,10 @@ WorldStepResult stepWorld(const WorldStepInput& input) {
 
         if (earliest == 0.0 && !selected.normalResponse.applied &&
             !selected.frictionResponse.applied) {
+            if (acceleratedBall) {
+                result.status = WorldStepStatus::NumericalUncertainty;
+                return result;
+            }
             if (selectedIsPlane) {
                 ignoredPlaneAtCurrentTime = true;
             } else {
@@ -336,11 +340,6 @@ WorldStepResult stepWorld(const WorldStepInput& input) {
         if (earliest > 0.0) {
             ignoredAtCurrentTime.clear();
             ignoredPlaneAtCurrentTime = false;
-        }
-        if (selectedIsPlane) {
-            ignoredPlaneAtCurrentTime = true;
-        } else {
-            ignoredAtCurrentTime.insert(result.players[selectedIndex].id);
         }
     }
 
