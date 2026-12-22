@@ -101,3 +101,4 @@ Các tài liệu DOC-017 đến DOC-043 là hồ sơ phân tích/kiểm thử b�
 | DOC-052 | DOC-052_AUD002_W1_TECHNICAL_BALL_MEASUREMENT_CONTRACTS.md | W1-A — hợp đồng đo ứng viên cho 8 thuộc tính kỹ thuật và 3 thuộc tính tương tác bóng | ĐỀ XUẤT — CHỜ REVIEW MEASUREMENT CONTRACT |
 | DOC-053 | DOC-053_AUD002_W1_PHYSICAL_ATTACK_DEFENCE_GK_CONTRACTS.md | W1-B — hợp đồng đo ứng viên cho thể chất, hành vi tấn công, phòng ngự và thủ môn | ĐỀ XUẤT — CHỜ REVIEW MEASUREMENT CONTRACT |
 | DOC-054 | DOC-054_AUD002_W1_MEASUREMENT_CONSISTENCY_AUDIT.md | Đối chiếu 21 hợp đồng đo W1 với ma trận đo nguồn; phát hiện 16 dòng generic/underspecified và 2 mismatch PHY_02/ATTACK_04 | AUDIT — CORRECTIONS PROPOSED, NOT APPROVED |
+| DOC-055 | DOC-055_AUD002_PHY02_ATTACK04_SOURCE_CORRECTION_PROPOSAL.md | Đề xuất sửa hai mismatch trong ma trận đo: tốc độ tối đa PHY_02 và thời điểm chạy chỗ ATTACK_04 | CHANGE PROPOSAL — OWNER REVIEW REQUIRED |
