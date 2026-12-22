@@ -40,7 +40,7 @@ Engine được đề xuất cho prototype; quyết định khóa engine cuối 
 - C++ simulation core độc lập engine: `Source/FootballSimCore/`.
 - Build/test nhanh bằng CMake: `cmake -S . -B build`, `cmake --build build`, `ctest --test-dir build --output-on-failure`.
 - CI build/test: [C++ Simulation Core](https://github.com/nguyennhk04work-prog/Football-Simulation-Game/actions/workflows/cpp-core-tests.yml).
-- Slice hiện tại có tích phân chuyển động, heading/turn-rate, braking và prototype ball free-flight/ground impact, rolling resistance, contact geometry and generic impulse response; chưa phải Unreal project hoặc gameplay hoàn chỉnh.
+- Slice hiện tại có tích phân chuyển động, heading/turn-rate, braking, ball free-flight/ground impact, rolling resistance, sphere/capsule contact, swept CCD với capsule tịnh tiến, kick/pass/trap contact gate và swept ball-player normal/friction response. Đây vẫn là các primitive độc lập; chưa phải world collision manager, Unreal project hoặc gameplay hoàn chỉnh. Xem DOC-075 đến DOC-086 trong danh mục tài liệu.
 
 ## Tài liệu
 - [Project Charter](docs/PROJECT_CHARTER.md)
