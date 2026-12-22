@@ -909,3 +909,11 @@ Trước khi thay đổi nội dung đã duyệt, kiểm tra sổ quyết địn
 - The foot is represented by a simple caller-positioned sphere, not an animated/anatomical foot. No strike-swing model, spin, aiming or empirical calibration is claimed.
 - GitHub Actions [run #47](https://github.com/nguyennhk04work-prog/Football-Simulation-Game/actions/runs/51043351727) SUCCESS on commit `852603d3f2ebcbce25e8d226135396a77fb35f71`; Configure, warning-as-error Build and all CTest suites passed.
 - Technical record: DOC-083.
+
+
+## 45. Capsule Foot Contact Proxy — CI verification pending (2026-12-22)
+
+- Upgraded the ball-foot gate from a spherical foot proxy to a caller-positioned capsule segment, using the existing sphere/capsule query.
+- Added a test for contact along the segment and contact-normal direction; existing kick, separated-pass and exact-touch cases retained.
+- This is still a simplified geometric proxy, not an animated foot or calibrated anatomical model. CI verification pending.
+- Technical record: DOC-083.
