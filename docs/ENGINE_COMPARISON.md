@@ -1,3 +1,5 @@
+<!-- DOC-006 | So sánh công cụ phát triển game | Phiên bản 1.0.1 | ĐỀ XUẤT | Cập nhật 2026-12-22. Trạng thái quyết định cụ thể theo sổ QLDA-002. -->
+
 # Engine Comparison — Unity vs Unreal Engine
 
 - **Đánh giá ngày:** 2026-12-22
