@@ -8,6 +8,7 @@ on:
       - "data/measurement_contract/**"
       - "schemas/aud002_w1/**"
       - "requirements-w1.txt"
+      - "fixtures/aud002_w1/**"
       - ".github/workflows/measurement-contract-tests.yml"
   pull_request:
     paths:
