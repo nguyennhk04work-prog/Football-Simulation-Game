@@ -189,15 +189,16 @@ void testSharedGeometryManifoldRejectsWholeClusterOnOneBadContact() {
 
 void testSharedGeometryManifoldRejectsMissingCommonTime() {
     const std::vector<SharedGeometryCandidate> candidates{
-        sharedGeometryCandidate(1U, 0.0, numeric::Interval::bounds(0.1, 0.2)),
-        sharedGeometryCandidate(2U, 0.0, numeric::Interval::bounds(0.3, 0.4))};
+        sharedGeometryCandidate(1U, 0.0, numeric::Interval::bounds(0.0, 0.6)),
+        sharedGeometryCandidate(2U, 0.0, numeric::Interval::bounds(0.4, 1.0)),
+        sharedGeometryCandidate(3U, 0.0, numeric::Interval::bounds(0.8, 1.0))};
     const auto result = certifySharedContactGeometryManifold(
-        {-1.0, 0.0, 0.0}, {}, {}, 1.0, 0.5, candidates, 0.5,
+        {-1.0, 0.0, 0.0}, {}, {}, 1.0, 0.5, candidates, 1.0,
         sharedGeometryTolerances());
 
     expect(result.status == SharedGeometryManifoldStatus::Uncertain &&
                result.contacts.empty(),
-           "contacts without common certified event time are rejected");
+           "pairwise-overlapping candidate intervals without a common intersection are rejected");
 }
 
 void testSharedGeometryManifoldRejectsInvalidGeometryInput() {
