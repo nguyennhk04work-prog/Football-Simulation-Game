@@ -130,8 +130,10 @@ Tại TOI:
 Mỗi phase phải có commit riêng và kết quả CI trước khi chuyển phase tiếp theo.
 
 ### Tiến độ sau phê duyệt
-- **Phase A — implementation candidate:** API `sweepAcceleratedSphereAgainstAcceleratedCapsuleCertified` đã được thêm vào `CertifiedCollision.h/.cpp`. Mô hình dùng relative velocity và relative acceleration, chứng nhận root bracket bằng interval isolation, tạo contact geometry tại representative TOI và fail-closed khi input/arithmetic/geometry không đủ chắc chắn.
-- **Phase A tests:** thêm kiểm thử target acceleration gây impact, acceleration triệt tiêu trong relative frame và trường hợp relative velocity tương đương chuyển động tuyến tính. Đang chờ CI đa compiler; chưa tuyên bố phase A hoàn tất.
+- **Phase A — CI PASS:** API `sweepAcceleratedSphereAgainstAcceleratedCapsuleCertified` đã được thêm vào `CertifiedCollision.h/.cpp`. Mô hình dùng relative velocity và relative acceleration, chứng nhận root bracket bằng interval isolation, tạo contact geometry tại representative TOI và fail-closed khi input/arithmetic/geometry không đủ chắc chắn.
+- **Phase A tests:** kiểm thử target acceleration gây impact, acceleration triệt tiêu trong relative frame và trường hợp relative velocity tương đương chuyển động tuyến tính. GitHub Actions [run 51109270614](https://github.com/nguyennhk04work-prog/Football-Simulation-Game/actions/runs/51109270614) SUCCESS trên GCC, Clang và MSVC.
+- **Phase B — implementation candidate, CI pending:** World-Step dùng accelerated-target CCD cho một player có prescribed translational acceleration; cập nhật capsule position và target velocity đến TOI; impact solver nhận vận tốc tức thời tại TOI; free-flight tích phân player theo constant acceleration. Multi-player accelerated manifold và persistent-support transition vẫn fail-closed; post-impact touching/separation transition được giữ cho Phase D.
+- **Phase B tests added:** free-flight exact kinematics và accelerated-target impact/TOI bracket/impact impulse. Commit code hiện tại `ca465a467f2a68233b08845bca80a69823df64fb`; CI run 51110920980 đang chạy trên GCC, Clang và MSVC.
 
 ## 10. Quyết định cần Project Owner
 
