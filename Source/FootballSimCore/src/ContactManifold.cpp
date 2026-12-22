@@ -143,6 +143,92 @@ NormalManifoldSolveResult solveNormalImpactManifold(
     return result;
 }
 
+ContactTimeCluster clusterEarliestContactTimes(
+    const std::vector<ContactTimeCandidate>& candidates,
+    double maxHullWidth
+) {
+    ContactTimeCluster result{};
+    if (!std::isfinite(maxHullWidth) || maxHullWidth <= 0.0) {
+        result.status = TimeClusterStatus::InvalidInput;
+        return result;
+    }
+    if (candidates.empty()) {
+        result.status = TimeClusterStatus::NoContacts;
+        return result;
+    }
+    for (const auto& candidate : candidates) {
+        if (!candidate.timeFraction.isValid() ||
+            candidate.timeFraction.lower() < 0.0 ||
+            candidate.timeFraction.upper() > 1.0) {
+            result.status = TimeClusterStatus::Uncertain;
+            return result;
+        }
+    }
+
+    std::vector<std::size_t> order(candidates.size());
+    std::iota(order.begin(), order.end(), 0U);
+    std::sort(order.begin(), order.end(), [&](std::size_t lhs, std::size_t rhs) {
+        const auto& a = candidates[lhs];
+        const auto& b = candidates[rhs];
+        if (a.timeFraction.lower() != b.timeFraction.lower())
+            return a.timeFraction.lower() < b.timeFraction.lower();
+        if (a.timeFraction.upper() != b.timeFraction.upper())
+            return a.timeFraction.upper() < b.timeFraction.upper();
+        return std::tie(a.targetKind, a.targetId, a.featureId) <
+               std::tie(b.targetKind, b.targetId, b.featureId);
+    });
+
+    const auto& first = candidates[order.front()].timeFraction;
+    double commonLower = first.lower();
+    double commonUpper = first.upper();
+    double hullLower = first.lower();
+    double hullUpper = first.upper();
+    result.candidateIndices.push_back(order.front());
+
+    for (std::size_t position = 1U; position < order.size(); ++position) {
+        const std::size_t index = order[position];
+        const auto& interval = candidates[index].timeFraction;
+        if (interval.lower() > hullUpper) break;
+
+        const double nextCommonLower = std::max(commonLower, interval.lower());
+        const double nextCommonUpper = std::min(commonUpper, interval.upper());
+        if (nextCommonLower > nextCommonUpper) {
+            result.status = TimeClusterStatus::Uncertain;
+            result.candidateIndices.clear();
+            return result;
+        }
+        const double nextHullLower = std::min(hullLower, interval.lower());
+        const double nextHullUpper = std::max(hullUpper, interval.upper());
+        if (nextHullUpper - nextHullLower > maxHullWidth) {
+            result.status = TimeClusterStatus::Uncertain;
+            result.candidateIndices.clear();
+            return result;
+        }
+        commonLower = nextCommonLower;
+        commonUpper = nextCommonUpper;
+        hullLower = nextHullLower;
+        hullUpper = nextHullUpper;
+        result.candidateIndices.push_back(index);
+    }
+
+    std::sort(result.candidateIndices.begin(), result.candidateIndices.end(),
+        [&](std::size_t lhs, std::size_t rhs) {
+            const auto& a = candidates[lhs];
+            const auto& b = candidates[rhs];
+            return std::tie(a.targetKind, a.targetId, a.featureId) <
+                   std::tie(b.targetKind, b.targetId, b.featureId);
+        });
+    result.commonIntersection = numeric::Interval::bounds(commonLower, commonUpper);
+    result.temporalHull = numeric::Interval::bounds(hullLower, hullUpper);
+    if (!result.commonIntersection.isValid() || !result.temporalHull.isValid()) {
+        result.status = TimeClusterStatus::Uncertain;
+        result.candidateIndices.clear();
+        return result;
+    }
+    result.status = TimeClusterStatus::Clustered;
+    return result;
+}
+
 SupportAccelerationResult solveStaticSupportAcceleration(
     const Vec3& requestedAcceleration,
     const std::vector<ContactGeometry>& activeContacts,
