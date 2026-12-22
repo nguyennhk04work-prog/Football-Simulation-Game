@@ -232,6 +232,15 @@ class DraftV050SchemaTests(unittest.TestCase):
             validate_v050_extensions(item),
         )
 
+    def test_whitespace_only_envelope_primary_id_is_rejected(self):
+        item = self.fixture()
+        item["extensions"] = {"shared_first_touch": self.shared_first_touch_extension()}
+        item["events"][0]["event_id"] = "   "
+        self.assertIn(
+            "V050_EMPTY_PRIMARY_ID:events.event_id",
+            validate_v050_extensions(item),
+        )
+
     def test_envelope_duplicate_ids_are_rejected_without_extensions(self):
         item = self.fixture()
         item.pop("extensions", None)
