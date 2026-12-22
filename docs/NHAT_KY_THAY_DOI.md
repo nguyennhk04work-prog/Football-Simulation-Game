@@ -272,3 +272,6 @@
 
 
 | 2026-12-22 | CHG-083 | AUD-002 — áp dụng hiệu chỉnh nguồn PHY_02/ATTACK_04 | Người dùng duyệt DOC-055. Tạo workbook AUD-002 V2.2 mới; sửa ma trận đo sheet 27 cho ATTR_PHY_02 (vận tốc chạy đỉnh) và ATTR_ATTACK_04 (độ lệch thời điểm khởi chạy), giữ nguyên ID/định nghĩa/data class/value direction và khóa OVR/G10/runtime. V2.1 được bảo toàn. Tạo DOC-056; chưa có empirical validation/DB integration. | ĐÃ GHI NHẬN |
+
+
+| 2026-12-22 | CHG-084 | AUD-002 — DOC-057 W1 measurement gap resolution | Tạo DOC-057 với candidate operational protocols cho 14 thuộc tính W1 còn generic/underspecified sau khi loại hai mismatch đã được sửa trong DOC-056: TECH_02/03/04/08/09/11, BALL_01/03, PHY_03, ATTACK_01/02/05, DEF_01 và GK_03. Bổ sung raw observables, event windows, eligible-opportunity/exclusion rules, controls, fixtures và construct boundaries. Đăng ký DOC-057 trong DOC-009. Không tạo formal measure IDs, không thay workbook, data class, taxonomy, score, OVR/G10 hoặc runtime binding; chờ domain/measurement review. | CANDIDATE — REVIEW REQUIRED |
