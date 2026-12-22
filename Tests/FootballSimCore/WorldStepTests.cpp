@@ -352,10 +352,11 @@ WorldStepManifoldConfig testManifoldConfig() {
 }
 
 WorldStepInput simultaneousAcceleratedPlayersInput() {
-    WorldStepInput input{0.6123724356957945, {{-2.0, 0.0, 0.0}, 0.25},
-                         {{}, 1.0}, {}, {player(20U, 0.0, 0.0), player(10U, 0.0, 0.0)},
+    WorldStepInput input{1.0, {{-2.0, 0.0, 0.0}, 0.25},
+                         {{2.0, 0.0, 0.0}, 1.0}, {},
+                         {player(20U, 0.0, 0.0), player(10U, 0.0, 0.0)},
                          0.5, 0.8, 8U, 42U};
-    input.ballAcceleration = {8.0, 0.0, 0.0};
+    input.ballAcceleration = {0.1, 0.0, 0.0};
     input.multiContactManifold = testManifoldConfig();
     return input;
 }
