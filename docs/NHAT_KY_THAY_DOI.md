@@ -704,3 +704,12 @@
 - Bổ sung regression hai player cùng tăng tốc trong một manifold: stable ID ordering, shared event time/brackets, impulse, external acceleration preservation và time conservation.
 - GitHub Actions [run 51112201798](https://github.com/nguyennhk04work-prog/Football-Simulation-Game/actions/runs/51112201798) SUCCESS trên commit `5600dff59f2fb016bf0baa4c0c478106f1a506fd`: GCC, Clang, MSVC; 11/11 CTest suites trên mỗi compiler.
 - Phase D (support → separation → impact transitions) và Phase E (full regression/review) chưa triển khai. PR #5 Draft; PR #4 và `main` không bị merge hoặc sửa.
+
+
+## CHG-185 — DOC-099 Phase D support/impact/separation transitions (2026-12-22)
+
+- Accelerated-target CCD phân loại initial touching bằng certified relative normal speed/acceleration: inward motion tạo zero-time impact; outward/non-inward motion với outward/non-inward acceleration trả NoHit theo supporting-plane proof; trường hợp có khả năng reimpact nhưng chưa chứng nhận được trả Uncertain.
+- Persistent-support adapter không giữ một contact đang lao vào như support; chuyển trường hợp đó sang accelerated impact CCD. Khi contact đang tách và chứng minh được không tái va chạm trong interval, World-Step tiếp tục free-flight; không tạo event lặp.
+- Bổ sung tests cho initial-touch impact, certified separation, possible reimpact fail-closed, persistent-support → impact → separation, accelerated-manifold permutation và deterministic replay 4 lần.
+- GitHub Actions [run 51113478346](https://github.com/nguyennhk04work-prog/Football-Simulation-Game/actions/runs/51113478346) SUCCESS trên commit `1d8a28c78be636720c96ad051a4f3e0e6e341215`: GCC, Clang, MSVC; 11/11 CTest suites trên mỗi compiler.
+- Phase A–D hiện có implementation candidate và CI PASS. Phase E vẫn cần tổng regression/scope audit/documentation consistency/review. PR #5 Draft; PR #4 và `main` không bị merge hoặc sửa.
