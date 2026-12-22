@@ -1,10 +1,10 @@
-<!-- DOC-016 | AUD-002 — Rà soát và chuẩn hóa từ điển thuộc tính Player DNA | Phiên bản 0.6.0 | BẢN RÀ SOÁT, CHỜ DUYỆT | 2026-12-22 -->
+<!-- DOC-016 | AUD-002 — Rà soát và chuẩn hóa từ điển thuộc tính Player DNA | Phiên bản 0.7.0 | BẢN RÀ SOÁT, CHỜ DUYỆT | 2026-12-22 -->
 
 # DOC-016 — AUD-002: Rà soát và chuẩn hóa từ điển thuộc tính Player DNA
 
 - Mã: DOC-016
-- Phiên bản: 0.6.0
-- Trạng thái: AUD-002 ĐANG TRIỂN KHAI; NHÓM KỸ THUẬT, THỂ CHẤT, TƯ DUY & TÂM LÝ, TẤN CÔNG VÀ PHÒNG NGỰ CÓ BẢN NHÁP CHỜ DUYỆT
+- Phiên bản: 0.7.0
+- Trạng thái: AUD-002 ĐANG TRIỂN KHAI; NHÓM KỸ THUẬT, THỂ CHẤT, TƯ DUY & TÂM LÝ, TẤN CÔNG, PHÒNG NGỰ VÀ THỦ MÔN CÓ BẢN NHÁP CHỜ DUYỆT
 - Ngày: 2026-12-22
 - Đầu vào: workbook V1.1 đã duyệt; DOC-011 v1.0.1; DOC-012 v1.0.1; DOC-014 v1.0.0.
 - Phạm vi: 88 thuộc tính trong sheet 04; đối chiếu taxonomy Player DNA chín nhóm; rà ranh giới với kỹ năng, đặc tính, archetype, hành vi AI và trạng thái phong độ.
@@ -292,3 +292,64 @@ Các ranh giới quan trọng:
 - Telemetry tối thiểu phải lưu: trạng thái bóng, vị trí và vận tốc các cầu thủ liên quan, vai trò/chỉ dẫn, đối thủ mục tiêu, cơ hội can thiệp, thời điểm quyết định, loại hành động, kết quả và chi phí (phạm lỗi/mất vị trí/bị vượt qua).
 - Hệ thống AI không được coi mọi hành vi phòng ngự sai là do thuộc tính thấp; phải phân biệt lỗi nhận thức, lựa chọn, thực thi, chiến thuật và trạng thái thể chất.
 - Chưa hiệu chuẩn điểm 0–99, chưa gán trọng số OVR, chưa quyết định hợp nhất/tách thuộc tính và chưa cộng trực tiếp điểm thuộc tính vào kết quả trận đấu.
+
+
+## 15. AUD-002 — nhóm Thủ môn: bản chuẩn hóa đề xuất
+
+**Trạng thái:** BẢN NHÁP THIẾT KẾ; CHƯA ĐƯỢC DUYỆT/CHƯA HIỆU CHUẨN.
+
+Đã lập định nghĩa thao tác cho 10/10 thuộc tính Thủ môn trong workbook nguồn V1.6, dự kiến sheet tiếp theo `23_AUD002_THU_MON`. Phần đặc tả dưới đây được ghi nhận trong DOC-016; workbook Excel nguồn chưa được chỉnh sửa trong lượt này. Sheet gốc `04_TU_DIEN_THUOC_TINH` tiếp tục được bảo toàn.
+
+### 15.1. Định nghĩa thao tác và ranh giới
+
+| Mã | Thuộc tính | Định nghĩa thao tác đề xuất | Ranh giới với thuộc tính gần nghĩa | Chiều giá trị | Subsystem chính |
+|---|---|---|---|---|---|
+| ATTR_GK_01 | Phản xạ thủ môn | Khả năng khởi phát phản ứng vận động và đưa bộ phận cơ thể vào đường bóng sau khi tín hiệu sút/chạm bóng đã xuất hiện. Đo độ trễ phản ứng và tỷ lệ chạm/cản được bóng trong cửa sổ phản ứng ngắn, với hướng và vận tốc bóng được kiểm soát. | Đo phản ứng sau tín hiệu; không bao gồm dự đoán trước cú sút (Phán đoán), vị trí chuẩn bị trước cú sút (Chọn vị trí) hoặc kỹ thuật bay người (Bay người). | HIGHER_IS_BETTER | Perception-to-Action / GK Reaction |
+| ATTR_GK_02 | Bay người | Khả năng thực thi động tác đổ người/nhảy ngang hoặc vươn người để tiếp cận bóng ngoài vùng với tới từ tư thế hiện tại; gồm phối hợp lực đẩy, quỹ đạo cơ thể, tầm với và kiểm soát tiếp đất. | Đo chất lượng động tác và khả năng mở rộng vùng tiếp cận; không phải tốc độ nhận biết tín hiệu (Phản xạ), khả năng bắt dính (Bắt bóng) hay vị trí xuất phát (Chọn vị trí). | HIGHER_IS_BETTER | GK Action Execution / Locomotion |
+| ATTR_GK_03 | Bắt bóng | Khả năng tiếp xúc, hấp thụ lực và giữ quyền kiểm soát bóng thay vì để bóng bật ra hoặc tuột khỏi tay trong các tình huống có thể bắt. Đo tỷ lệ bắt dính có điều kiện theo lực, độ xoáy, độ ẩm, hướng và mức bị cản trở. | Tập trung vào kết quả kiểm soát sau tiếp xúc; khác Đấm bóng (chủ động đẩy bóng ra), Kiểm soát bóng bổng (đọc/chiếm lĩnh bóng trên không) và Phản xạ (đưa tay/cơ thể tới bóng). | HIGHER_IS_BETTER | GK Ball Handling |
+| ATTR_GK_04 | Chọn vị trí thủ môn | Khả năng chọn và điều chỉnh vị trí nền tương quan với bóng, khung thành, góc sút, người tấn công và tuyến phòng ngự để tối ưu vùng cầu môn có thể bảo vệ trước hành động tiếp theo. | Là chất lượng vị trí trước hành động; không phải dự đoán loại/hướng hành động (Phán đoán), quyết định rời khung thành (Quyết định băng ra) hay phản ứng sau khi bóng rời chân. | HIGHER_IS_BETTER | GK Positioning |
+| ATTR_GK_05 | Phán đoán thủ môn | Khả năng dự báo loại hành động và hướng/điểm đến có khả năng xảy ra dựa trên tư thế, hướng nhìn, chân trụ, khoảng cách, góc tiếp cận và ngữ cảnh của người tấn công. Đo độ chính xác dự báo trước khi bóng rời chân hoặc trước khi hành động được xác định. | Đo dự báo xác suất, không đo tốc độ phản ứng sau tín hiệu (Phản xạ), vị trí tối ưu (Chọn vị trí) hay lựa chọn rời khung thành (Quyết định băng ra). | HIGHER_IS_BETTER | Perception / Situation Assessment |
+| ATTR_GK_06 | Đối mặt | Khả năng xử lý tổng thể tình huống một đối một trong phạm vi thủ môn có thể tác động: giữ tư thế, thu hẹp góc, điều chỉnh khoảng cách, trì hoãn hoặc can thiệp đúng thời điểm. Đo chất lượng quyết định-vị trí-hành động trong kịch bản đối mặt chuẩn hóa, không dùng tỷ lệ cứu thua thô. | Là năng lực tổng hợp theo tình huống chuyên biệt; không được cộng lại toàn bộ tác động của Phản xạ, Phán đoán, Chọn vị trí và Quyết định băng ra. Có nguy cơ trùng lặp cao, cần ablation test trước khi dùng làm biến độc lập trong gameplay/OVR. | HIGHER_IS_BETTER | GK 1v1 Situation Policy |
+| ATTR_GK_07 | Kiểm soát bóng bổng | Khả năng đọc quỹ đạo bóng trên không, chọn điểm rơi, di chuyển chiếm lĩnh vùng tiếp xúc và kiểm soát tình huống bóng bổng trong khu vực thủ môn có thể can thiệp. Đo sai số dự báo điểm rơi, thời điểm/điểm tiếp xúc và kết quả giữ hoặc giải nguy. | Là năng lực xử lý tình huống bóng trên không; khác Bắt bóng (giữ bóng sau tiếp xúc) và Đấm bóng (kỹ thuật giải nguy chủ động). Bao gồm định vị và ra quyết định trong bóng bổng nhưng không thay thế hai kỹ thuật kết thúc. | HIGHER_IS_BETTER | GK Aerial Claim / Positioning |
+| ATTR_GK_08 | Đấm bóng | Khả năng chủ động dùng một hoặc hai tay đẩy bóng khỏi vùng nguy hiểm khi bắt dính không an toàn hoặc không khả thi; đo chất lượng tiếp xúc, hướng/độ xa giải nguy và chi phí tạo ra bóng hai. | Là kỹ thuật đẩy bóng có chủ đích; khác Bắt bóng (giữ quyền kiểm soát) và Kiểm soát bóng bổng (đọc, chọn điểm, quyết định xử lý bóng trên không). Không đánh giá tốt chỉ bằng khoảng cách đấm xa nếu bóng tới vị trí đối thủ. | HIGHER_IS_BETTER | GK Ball Handling / Clearance |
+| ATTR_GK_09 | Phát bóng | Khả năng đưa bóng vào cuộc có chủ đích bằng ném, lăn hoặc đá từ tay/đất theo yêu cầu chiến thuật; đo độ chính xác, tốc độ triển khai, khả năng chọn đúng mục tiêu và tính ổn định theo cự ly/phương thức. | Là thực thi phân phối bóng sau khi thủ môn kiểm soát bóng; khác Chuyền dài/ngắn tổng quát ở bối cảnh, luật và tư thế phát bóng; khác Phán đoán thủ môn ở lựa chọn phương án. Nếu dữ liệu cho thấy khác biệt lớn, cần tách ném và đá phát bóng ở cấp kỹ thuật. | HIGHER_IS_BETTER | GK Distribution |
+| ATTR_GK_10 | Quyết định băng ra | Khả năng quyết định có rời vùng khung thành hay không, thời điểm khởi hành, đường tiếp cận và điểm dừng/can thiệp trong tình huống bóng sau lưng hàng thủ hoặc bóng có thể tranh chấp. Đo chất lượng quyết định theo cửa sổ cơ hội, nguy cơ bị lốp bóng và khả năng hậu vệ bọc lót. | Là quyết định hành động rời vị trí; khác Chọn vị trí thủ môn (vị trí nền), Phán đoán (dự báo) và Tốc độ/Tăng tốc (khả năng thể chất để thực thi sau quyết định). | HIGHER_IS_BETTER | Decision / GK Sweeper Policy |
+
+### 15.2. Ranh giới khái niệm và nguy cơ chồng lấn
+
+- **Phán đoán → Chọn vị trí → Phản xạ/Bay người:** dự báo điều gì có thể xảy ra; chuẩn bị vị trí trước hành động; phản ứng/thực thi sau khi tín hiệu xuất hiện. Không để một pha cứu thua được tính trọn vẹn vào cả ba thuộc tính nếu không phân tách telemetry.
+- **Bắt bóng ↔ Đấm bóng:** hai kết quả xử lý khác nhau sau tiếp xúc. Chọn bắt hay đấm còn phụ thuộc quyết định, độ khó bóng, áp lực đối phương và rủi ro; thuộc tính kỹ thuật không tự ép AI luôn chọn một cách xử lý.
+- **Kiểm soát bóng bổng ↔ Bắt bóng/Đấm bóng:** kiểm soát bóng bổng mô tả năng lực xử lý toàn bộ pha bóng trên không; bắt/đấm là phương thức kết thúc. Có nguy cơ bao hàm lẫn nhau; cần thử nghiệm loại bỏ từng biến (ablation) để xác nhận giá trị độc lập.
+- **Đối mặt ↔ Phản xạ/Phán đoán/Chọn vị trí/Quyết định băng ra:** Đối mặt là năng lực theo kịch bản 1v1, có nguy cơ trở thành biến tổng hợp lặp lại các thành phần. Đề xuất giữ ID trong danh mục để kiểm chứng, nhưng chưa cho phép dùng làm modifier gameplay/OVR độc lập cho đến khi chứng minh phần phương sai riêng.
+- **Bay người ↔ Tăng tốc/Sức bật/Thăng bằng:** Bay người là kỹ thuật chuyên biệt của thủ môn; năng lực thể chất tạo giới hạn vận động nhưng không được cộng trùng như cùng một phép đo.
+- **Phát bóng ↔ Chuyền bóng:** khác bối cảnh khởi phát, luật và phương thức. Dữ liệu cần ghi rõ ném, lăn, đá từ tay hay đá bóng chết; không gộp thành một tỷ lệ chính xác chung thiếu điều kiện.
+
+### 15.3. Scenario test phân biệt tối thiểu
+
+1. **Phản xạ:** thủ môn xuất phát cùng tư thế/vị trí; phát bóng ở các hướng và vận tốc khác nhau sau tín hiệu bất ngờ. Ghi độ trễ khởi phát, thời điểm chạm và tỷ lệ cản trong cửa sổ phản ứng.
+2. **Bay người:** cho bóng đi ngoài tầm với khi đứng yên; thay đổi khoảng cách, độ cao và góc. Giữ tương đương tín hiệu/độ trễ; ghi lực đẩy, quãng vươn, điểm chạm, kiểm soát tiếp đất.
+3. **Bắt bóng:** đưa bóng tới trong vùng có thể bắt với biến thể lực, xoáy, độ ẩm và va chạm; ghi bắt dính, bật ra, tuột bóng và tình trạng kiểm soát sau tiếp xúc.
+4. **Chọn vị trí:** cố định loại cú sút và thời điểm; thay đổi vị trí bóng, góc sút, tuyến che khuất. Ghi sai số vị trí tối ưu và tỷ lệ góc cầu môn bị mở.
+5. **Phán đoán:** trình chiếu/giả lập động tác tiền sút có biến thể chân trụ, hướng thân người và động tác giả; ghi dự báo trước khi bóng rời chân, không chấm bằng kết quả cứu thua.
+6. **Đối mặt:** thiết kế các tình huống 1v1 có lựa chọn giữ vị trí, lao ra, khép góc hoặc trì hoãn; đo hiệu quả tổng thể và chạy ablation để xác định phần đóng góp không được giải thích bởi thuộc tính thành phần.
+7. **Kiểm soát bóng bổng:** thay đổi điểm rơi, độ xoáy, quỹ đạo, mật độ cầu thủ và va chạm; ghi sai số dự báo điểm rơi, thời điểm tiếp xúc, khả năng kiểm soát vùng và kết quả pha bóng.
+8. **Đấm bóng:** chỉ tạo tình huống bắt không an toàn/không khả thi; ghi chất lượng tiếp xúc, hướng giải nguy, vị trí bóng hai và nguy cơ bóng quay lại vùng nguy hiểm.
+9. **Phát bóng:** chuẩn hóa tư thế và phương thức; thay đổi cự ly, mục tiêu, áp lực đối thủ và phương án chuyền. Ghi độ chính xác, thời gian đưa bóng vào cuộc và chất lượng lựa chọn mục tiêu.
+10. **Quyết định băng ra:** thay đổi tốc độ bóng sau lưng hàng thủ, khoảng cách tiền đạo, vị trí hậu vệ bọc lót và nguy cơ lốp bóng. Ghi quyết định đi/ở, thời điểm khởi hành, điểm can thiệp và hậu quả nếu thất bại.
+
+### 15.4. Phân lớp, chiều giá trị và lưu ý hiệu chuẩn
+
+- Cả 10 thuộc tính được đề xuất là **năng lực nền theo mùa**; trạng thái mệt mỏi, chấn thương, tự tin/phong độ, chỉ dẫn HLV và tình huống trận đấu là biến riêng theo thời gian.
+- Chiều giá trị đề xuất là `HIGHER_IS_BETTER` khi dữ liệu biểu diễn chất lượng năng lực đã chuẩn hóa. Sai số dự báo, độ trễ phản ứng hoặc tỷ lệ lỗi phải được chuyển đổi có kiểm soát; không đảo chiều dữ liệu thô một cách tùy tiện.
+- Không dùng tỷ lệ cứu thua, số lần bắt bóng, số lần đấm bóng hoặc số pha băng ra thô làm điểm thuộc tính. Phải hiệu chỉnh theo chất lượng cú sút, góc sút, cự ly, độ che khuất, áp lực, chất lượng hàng thủ, loại tình huống và cơ hội can thiệp.
+- Tách chất lượng cá nhân khỏi chất lượng hệ thống phòng ngự, vị trí xuất phát do chiến thuật, điều kiện sân/bóng và sai số mô phỏng.
+- Thuộc tính **Đối mặt** và **Kiểm soát bóng bổng** cần kiểm chứng nguy cơ bao hàm/tổng hợp trước khi đưa vào công thức gameplay hoặc OVR.
+- Chưa hiệu chuẩn điểm 0–99, chưa gán trọng số OVR, chưa quyết định hợp nhất/tách thuộc tính và chưa cộng trực tiếp điểm thuộc tính vào kết quả trận đấu.
+
+### 15.5. Điều kiện chấp nhận thiết kế
+
+- Telemetry tối thiểu phải lưu: vị trí/tư thế thủ môn; vị trí và vận tốc bóng; trạng thái cú sút/đường bóng; góc và cự ly; vật cản; cầu thủ tấn công/phòng ngự liên quan; quyết định; thời điểm khởi phát; loại kỹ thuật; điểm tiếp xúc; kết quả và chi phí (bóng bật ra, bóng hai, phạm lỗi, bị lốp).
+- Mỗi thuộc tính phải có ít nhất một scenario tạo khác biệt khi thay đổi riêng nó và giữ các biến gần nghĩa ổn định.
+- AI phải phân biệt lỗi dự báo, lỗi chọn vị trí, lỗi quyết định, lỗi phản ứng và lỗi thực thi. Không quy mọi bàn thua cho phản xạ thấp.
+- Trước khi dùng thuộc tính tổng hợp, phải chứng minh giá trị dự báo tăng thêm so với các thuộc tính thành phần bằng kiểm thử ablation và telemetry.
+- Chưa chốt điểm neo 0–99, OVR, trọng số hoặc công thức gameplay.
