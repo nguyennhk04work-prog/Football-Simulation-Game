@@ -1077,3 +1077,9 @@ Trước khi thay đổi nội dung đã duyệt, kiểm tra sổ quyết địn
 - Bổ sung test xác nhận World-Step fail-fast khi bóng đang chạm cầu thủ, không có impulse response và gia tốc hướng vào contact normal; đồng thời xác nhận bóng đang chạm nhưng gia tốc hướng ra ngoài được phép rời tiếp xúc.
 - CI #118 SUCCESS: Configure, warning-as-error Build và 7/7 CTest suites PASS.
 - Đây là guard an toàn tạm thời, không phải resting-contact solver; trạng thái DOC-092 vẫn IMPLEMENTED CANDIDATE.
+
+## 11.15 Đề xuất DOC-093 — numerical certification cho accelerated CCD (2026-12-22)
+
+- Đã review `AcceleratedCapsuleCCD.cpp`, World-Step, API và regression tests. Giới hạn chính: epsilon heuristic chưa chứng nhận NoHit; API optional không thể biểu diễn Uncertain hoặc bounded TOI; cross-platform strict floating-point contract chưa được xác lập.
+- Tạo DOC-093 đề xuất interval arithmetic outward-rounded, conservative root isolation, TOI bracket và kết quả Hit/NoHit/Uncertain/InvalidInput; World-Step phải fail-closed khi uncertainty hoặc TOI intervals chồng lấn không phân định được.
+- **Trạng thái:** PROPOSAL — CHỜ PROJECT OWNER DUYỆT; chỉ thay đổi tài liệu, chưa sửa runtime/API/behavior.
