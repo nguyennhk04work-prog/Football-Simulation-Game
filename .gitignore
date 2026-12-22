@@ -1,0 +1,39 @@
+# Unreal Engine generated folders
+Binaries/
+DerivedDataCache/
+Intermediate/
+Saved/
+.vs/
+.vscode/
+.idea/
+
+# IDE and build outputs
+*.sln
+*.suo
+*.VC.db
+*.VC.opendb
+*.opendb
+*.sdf
+*.opensdf
+*.sln.docstates
+*.user
+*.userprefs
+*.sln.DotSettings.user
+
+# Unreal generated files
+*.Build.cs.user
+*.Target.cs.user
+*.xcodeproj/
+*.xcworkspace/
+
+# OS noise
+.DS_Store
+Thumbs.db
+desktop.ini
+
+# Logs and crash dumps
+*.log
+*.dmp
+*.stackdump
+
+# Keep Config/, Content/, Source/, Plugins/, *.uproject and project docs tracked.
