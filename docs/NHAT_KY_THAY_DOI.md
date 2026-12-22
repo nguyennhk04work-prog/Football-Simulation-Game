@@ -215,3 +215,6 @@
 
 
 | 2026-12-22 | CHG-064 | AUD-002 — phân tích sâu cụm OVL-003 | Đối chiếu workbook sheets 18, 20, 27, 04; tạo DOC-038 phân biệt thực thi chuyền ngắn/dài/chọc khe/tạt bóng với phát hiện phương án chuyền (TECH_10), nhận thức tín hiệu rộng (MENTAL_05) và lựa chọn hành động (MENTAL_03). Đề xuất task battery tách detection–choice–execution, kiểm soát visibility/receiver run/opponent pressure và ngăn temporal leakage. Chưa phê duyệt gộp hay measure ID. | PROPOSAL — DOMAIN REVIEW REQUIRED |
+
+
+| 2026-12-22 | CHG-065 | AUD-002 — phân tích sâu cụm OVL-004 | Đối chiếu membership OVL-004 với ledger và định nghĩa trong workbook sheets 18, 27, 04; tạo DOC-039 tách dứt điểm, sút xa, lực sút, vô-lê, đánh đầu và độ xoáy theo event/task riêng. Làm rõ lựa chọn sút, di chuyển trong vòng cấm, bình tĩnh và bối cảnh thủ môn là biến liên quan/cross-cluster, không tự nhập vào năng lực thực thi. Không tạo measure ID, scoring, OVR hay runtime binding. | PROPOSAL — DOMAIN REVIEW REQUIRED |
