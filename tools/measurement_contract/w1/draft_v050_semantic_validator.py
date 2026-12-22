@@ -203,6 +203,22 @@ def validate_v050_extensions(doc: dict[str, Any]) -> list[str]:
                 seen_memberships.add(signature)
         contact_id = shared.get("first_contact_event_id")
         contact = event_ref(contact_id, "V050_DANGLING_FIRST_CONTACT_EVENT", track)
+        dedup_ref = shared.get("deduplication_assertion_ref")
+        dedup_assertion = annotations.get(dedup_ref)
+        if dedup_assertion is None:
+            errors.append(f"V050_DANGLING_DEDUPLICATION_ASSERTION:{track}:{dedup_ref}")
+        elif dedup_assertion.get("target_id") != contact_id:
+            errors.append(f"V050_DEDUPLICATION_ASSERTION_WRONG_EVENT:{track}:{dedup_ref}")
+        else:
+            dedup_window = dedup_assertion.get("evidence_window", {})
+            dedup_start_id = dedup_window.get("start_event_id")
+            dedup_end_id = dedup_window.get("end_event_id")
+            dedup_start = event_ref(dedup_start_id, "V050_DANGLING_DEDUPLICATION_EVIDENCE_START", track)
+            dedup_end = event_ref(dedup_end_id, "V050_DANGLING_DEDUPLICATION_EVIDENCE_END", track)
+            dedup_start_time = event_times.get(dedup_start_id)
+            dedup_end_time = event_times.get(dedup_end_id)
+            if dedup_start and dedup_end and dedup_start_time is not None and dedup_end_time is not None and dedup_end_time < dedup_start_time:
+                errors.append(f"V050_DEDUPLICATION_EVIDENCE_WINDOW_REVERSED:{track}:{dedup_ref}")
         if contact and contact.get("actor_id") not in (None, actor_id):
             errors.append(f"V050_FIRST_CONTACT_ACTOR_MISMATCH:{track}")
         for group, relation in (
