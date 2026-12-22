@@ -878,3 +878,14 @@ Trước khi thay đổi nội dung đã duyệt, kiểm tra sổ quyết địn
 - GitHub Actions [run #34](https://github.com/nguyennhk04work-prog/Football-Simulation-Game/actions/runs/51041466137) SUCCESS trên commit `4964a1cb4eb44813b441685c4921665d3be28444`: Configure, warning-as-error Build và toàn bộ CTest 3/3 pass. Run #33 fail do thiếu using declaration trong test; đã bổ sung và run #34 xác nhận pass.
 - Giới hạn: chưa angular friction, spin, rolling torque, static/dynamic friction split, iterative solver, multi-contact hoặc material calibration.
 - Hồ sơ kỹ thuật: DOC-080.
+
+
+## 42. Ball–Player Capsule Contact Response — GitHub Actions #39 SUCCESS (2026-12-22)
+
+- Added `BallPlayerContact.h/.cpp` to combine ball sphere versus player capsule geometry, normal impulse, Coulomb-limited friction using post-normal velocities, and mass-weighted positional correction.
+- The function returns updated velocities and correction offsets without mutating input states; the caller applies offsets to world positions. No-contact pairs retain original velocities.
+- Dedicated `ball_player_contact_tests` covers approaching overlap, separated pair, separating contact, static player, tangential friction, and invalid coefficients.
+- GitHub Actions [run #39](https://github.com/nguyennhk04work-prog/Football-Simulation-Game/actions/runs/51042057508) SUCCESS on commit `181cb5858c944cd15a46caceba66404138f8d634`: CMake Configure, warning-as-error Build and all CTest suites passed.
+- Run #38 failed at test compilation due to a multi-character newline literal in the new test file; fixed in the test fixture only, then #39 passed. Production response logic did not need a correction for this issue.
+- Remaining limits: no angular dynamics/spin, limb animation colliders, static/dynamic friction split, iterative multi-contact solver, moving-player CCD scheduling, world/event integration, Unreal integration, or empirical calibration. All collider sizes and response coefficients remain caller supplied.
+- Technical record: DOC-081.
