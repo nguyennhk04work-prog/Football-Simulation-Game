@@ -17,6 +17,7 @@ using numeric::Interval;
 ) noexcept {
     return std::isfinite(value.pointDeviation) && value.pointDeviation > 0.0 &&
            std::isfinite(value.normalDeviation) && value.normalDeviation > 0.0 &&
+           std::isfinite(value.maximumSignedSeparation) && value.maximumSignedSeparation > 0.0 &&
            std::isfinite(value.minimumSeparation) && value.minimumSeparation > 0.0;
 }
 
@@ -206,6 +207,8 @@ CertifiedContactGeometryEnclosure encloseSphereCapsuleContactGeometry(
                                     point(capsuleAtStart.radius);
     const Interval signedSeparation = distance - combinedRadius;
     if (!signedSeparation.isValid()) return uncertain();
+    const double signedSeparationBound = intervalRadius(signedSeparation, 0.0);
+    if (!std::isfinite(signedSeparationBound)) return uncertain();
 
     const Vec3 pointRepresentative = intervalMidpoint(contactPoint);
     Vec3 normalRepresentative = intervalMidpoint(normal);
@@ -232,12 +235,14 @@ CertifiedContactGeometryEnclosure encloseSphereCapsuleContactGeometry(
     result.point = contactPoint;
     result.normal = normal;
     result.signedSeparation = signedSeparation;
+    result.signedSeparationAbsUpperBound = signedSeparationBound;
     result.representativePoint = pointRepresentative;
     result.representativeNormal = normalRepresentative;
     result.pointDeviationUpperBound = pointBound;
     result.normalDeviationUpperBound = normalBound;
     result.status = pointBound <= tolerances.pointDeviation &&
-                    normalBound <= tolerances.normalDeviation
+                    normalBound <= tolerances.normalDeviation &&
+                    signedSeparationBound <= tolerances.maximumSignedSeparation
         ? CertifiedGeometryStatus::Certified
         : CertifiedGeometryStatus::Uncertain;
     return result;
