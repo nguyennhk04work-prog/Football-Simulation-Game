@@ -243,18 +243,19 @@ void testAcceleratedWorldStepSchedulesEarliestMixedPlayerAndPlaneContact() {
     input.ballAcceleration={8.0,0.0,-8.0};
     input.staticPlane=PlaneCollider{{0.0,0.0,1.0},0.0};
     const auto result=stepWorld(input);
-    expect(!result.events.empty(),"accelerated mixed world emits contacts");
+    expect(result.status==WorldStepStatus::UncertainCCD,
+           "mixed accelerated world stops when a later resting contact is unresolved");
+    expect(!result.events.empty(),"accelerated mixed world records its proven first contact");
     if(!result.events.empty()) {
         expect(result.events.front().target==WorldContactTarget::Player,
                "accelerated world schedules earlier player contact before plane");
         near(result.events.front().timeSeconds,std::sqrt(1.5/4.0),
              "mixed world player TOI is globally earliest");
     }
-    if(result.events.size()>1U)
-        expect(result.events[1].target==WorldContactTarget::StaticPlane,
-               "later accelerated plane impact follows player impact");
+    expect(result.remainingSeconds>0.0,
+           "uncertain mixed world returns unconsumed time instead of guessing");
     near(result.elapsedSeconds+result.remainingSeconds,input.durationSeconds,
-         "mixed accelerated world conserves requested time");
+         "mixed accelerated world conserves requested time on uncertainty");
 }
 
 void testAcceleratedWorldStepRespectsPlayerFiltersAndStableIds() {
@@ -289,8 +290,11 @@ void testAcceleratedRestingPlayerContactFailsFastUnderInwardAcceleration() {
     WorldStepInput input{0.25,{{-0.5,0.0,0.0},0.25},{{},1.0},{},
                          {player(1,0.0,0.0)},0.5,0.0,3,42};
     input.ballAcceleration={8.0,0.0,0.0};
-    throws([&]{(void)stepWorld(input);},
-           "unresolved initial resting player contact under inward acceleration fails explicitly");
+    const auto result=stepWorld(input);
+    expect(result.status==WorldStepStatus::UncertainCCD,
+           "unresolved initial resting player contact under inward acceleration is reported as uncertain");
+    near(result.elapsedSeconds+result.remainingSeconds,input.durationSeconds,
+         "initial resting player uncertainty preserves the full unconsumed interval");
 }
 
 void testAcceleratedTouchingBallCanAccelerateAwayFromPlayer() {
