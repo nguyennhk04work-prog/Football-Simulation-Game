@@ -774,3 +774,14 @@ Trước khi thay đổi nội dung đã duyệt, kiểm tra sổ quyết địn
 - Đăng ký riêng `ball_motion_tests` trong CMake/CTest; [GitHub Actions C++ Simulation Core #5](https://github.com/nguyennhk04work-prog/Football-Simulation-Game/actions/runs/51036729818) SUCCESS: Configure, Build, cả player và ball test suites.
 - Giới hạn: chưa có spin/Magnus/drag/rolling resistance/sân dốc/cột dọc-lưới/va chạm cầu thủ/kick/trap/possession. Chưa phải mô hình vật lý bóng hoàn chỉnh.
 - Bước tiếp theo: xác định mô hình lăn và ma sát tiếp xúc theo tham số có thể hiệu chỉnh; sau đó xây các interaction impulses cho kick/trap nhưng không gán giá trị thực khi chưa có nguồn đo kiểm.
+
+
+## 31. Ball rolling resistance — GitHub Actions #6 SUCCESS (2026-12-22)
+
+- Thêm `rollingDeceleration` vào BallMotionConfig.
+- Khi bóng đang resting trên mặt phẳng sân: giữ z tại groundHeight, loại bỏ vận tốc dọc âm do tiếp xúc ổn định, giảm tốc độ ngang theo rollingDeceleration × dt và clamp ở 0.
+- Khi bóng đang bay: không áp dụng rolling deceleration.
+- Tách resting contact khỏi impact để tránh trọng lực tạo bounce giả lặp lại ở mỗi fixed step.
+- Tests bao phủ giảm tốc lăn, dừng không đảo chiều, không ảnh hưởng bóng bay và config âm.
+- [GitHub Actions C++ Simulation Core #6](https://github.com/nguyennhk04work-prog/Football-Simulation-Game/actions/runs/51037578445) SUCCESS: Configure, Build, CTest.
+- Giới hạn: chưa có spin/Magnus/drag, ma sát lăn phụ thuộc mặt sân/tốc độ, contact manifold, sân không phẳng, vật liệu hoặc validation thực nghiệm.

@@ -15,7 +15,9 @@ Introduce a small, deterministic, engine-independent 3D ball-motion slice that c
 - `Vec3`, `BallMotionState`, `BallMotionConfig` and `BallMotionSimulator`.
 - Semi-implicit Euler free flight with caller-supplied gravity acceleration.
 - One horizontal ground plane at a caller-supplied height.
-- Ground response clamps penetration, applies configured normal restitution and scales tangential velocity by configured retention.
+- Ground impact response clamps penetration, applies configured normal restitution and scales tangential velocity by configured retention.
+- Resting contact is handled separately: gravity does not inject repeated artificial bounce, and horizontal rolling speed is reduced by explicit rolling deceleration × timestep, clamped at zero.
+- Rolling deceleration is applied only while resting on the ground; airborne motion is unaffected.
 - Rejects non-finite state/configuration, invalid timestep and coefficients outside their declared ranges.
 - Separate `ball_motion_tests` executable registered in CTest.
 
@@ -26,17 +28,21 @@ Introduce a small, deterministic, engine-independent 3D ball-motion slice that c
 - Tangential velocity retention.
 - Zero restitution.
 - Deterministic replay.
+- Rolling deceleration and stop-without-reversal.
+- No rolling resistance while airborne.
 - Invalid configuration and state rejection.
 
 GitHub Actions [C++ Simulation Core run #5](https://github.com/nguyennhk04work-prog/Football-Simulation-Game/actions/runs/51036729818) completed SUCCESS on commit `4a1d9b97400aa93e0cde48d8cff3a84bb146a5e4`. CMake configure/build passed and CTest ran both player and ball test executables successfully.
 
+GitHub Actions [C++ Simulation Core run #6](https://github.com/nguyennhk04work-prog/Football-Simulation-Game/actions/runs/51037578445) completed SUCCESS on commit `6541095d8aa763f859ce6788ff2c9c847e5931aa`. CMake configure/build and both CTest suites passed.
+
 ## Explicit limitations
 
-This is not a complete football ball-physics model. It does not yet model spin, Magnus effect, aerodynamic drag, rolling resistance, pitch slopes/irregularities, post/net collisions, player contact, kicks, trapping, possession or ball animation. Synthetic test coefficients are not calibrated physical measurements or gameplay tuning values.
+This is not a complete football ball-physics model. It does not yet model spin, Magnus effect, aerodynamic drag, spin-dependent rolling resistance, pitch slopes/irregularities, post/net collisions, player contact, kicks, trapping, possession or ball animation. Synthetic test coefficients are not calibrated physical measurements or gameplay tuning values.
 
 ## Next gates
 
-1. Define rolling/contact friction semantics with explicit tunable parameters.
+1. Define contact event outputs and validate collision response scenarios.
 2. Add collision/contact event outputs rather than silently inferring gameplay outcomes from motion.
 3. Add kick/trap impulses only after interaction contracts and validation scenarios are specified.
 4. Integrate with Unreal only after portable kernel interfaces and scenario tests stabilize.

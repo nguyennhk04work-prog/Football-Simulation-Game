@@ -136,4 +136,4 @@ Các tài liệu DOC-017 đến DOC-043 là hồ sơ phân tích/kiểm thử b�
 
 | DOC-075 | DOC-075_CPP_SIMULATION_CORE_M0.md | Mô tả C++ simulation core độc lập engine: tích phân 2D, heading/turn-rate, braking/deceleration có giới hạn; CMake/CTest #1–#3 SUCCESS | 0.3.0 | ENGINE-INDEPENDENT PROTOTYPE BASELINE — CHỜ TÍCH HỢP UNREAL |
 
-| DOC-076 | DOC-076_BALL_MOTION_KERNEL_M0.md | Prototype C++ mô phỏng bóng 3D: free-flight, gravity và phản hồi mặt phẳng sân; CMake/CTest #5 SUCCESS | 0.1.0 | ENGINE-INDEPENDENT PROTOTYPE BASELINE — CHỜ MỞ RỘNG VẬT LÝ BÓNG |
+| DOC-076 | DOC-076_BALL_MOTION_KERNEL_M0.md | Prototype C++ mô phỏng bóng 3D: free-flight, gravity, va chạm mặt sân, restitution và ma sát lăn; CMake/CTest #5–#6 SUCCESS | 0.2.0 | ENGINE-INDEPENDENT PROTOTYPE BASELINE — CHỜ MỞ RỘNG VẬT LÝ BÓNG |
