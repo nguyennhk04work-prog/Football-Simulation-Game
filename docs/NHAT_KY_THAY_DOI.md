@@ -1,7 +1,7 @@
 # QLDA-005 — Nhật ký thay đổi dự án
 
 - **Mã tài liệu:** QLDA-005
-- **Phiên bản:** 1.8.27
+- **Phiên bản:** 1.8.28
 - **Trạng thái:** ĐANG THEO DÕI
 - **Ngày cập nhật:** 2026-12-22
 
@@ -359,3 +359,5 @@
 | 2026-12-22 | CHG-129 | AUD-002 W1 — hoàn tất BALL_03 Shielding SH-01..SH-05 | Bổ sung năm fixture và focused tests: eligible pressure + retained possession, close proximity nhưng đối thủ có clear access và thắng bóng, opponent không thể reach nên ineligible, intentional pass release và tracking dropout làm attribution partial. Thêm BALL_03 CLI vào CI; GitHub Actions #189 SUCCESS toàn pipeline gồm BALL_03 CLI. DOC-074 v0.2.7; coverage 35/67 executable (52.2%), 17 typed-draft partial, 15 design-only. Không đổi production schema, threshold, scoring, OVR/G10 hoặc gameplay. | TECHNICAL CI PASS — DOMAIN/MEASUREMENT REVIEW PENDING |
 
 | 2026-12-22 | CHG-130 | AUD-002 W1 — hoàn tất ATTACK_01 Attacking Positioning AP-01..AP-04 | Bổ sung bốn fixture và focused tests: multiple feasible choices, same endpoint/different path, fixed set-piece no-choice, useful position/no reception. Position-quality endpoint giữ UNAVAILABLE do chưa có approved versioned rubric; không tự tạo score. Thêm ATTACK_01 CLI vào CI; GitHub Actions #196 SUCCESS toàn pipeline. DOC-074 v0.2.8; coverage 39/67 executable (58.2%), 17 typed-draft partial, 11 design-only. Không đổi production schema, scoring, OVR/G10 hoặc gameplay. | TECHNICAL CI PASS — DOMAIN/MEASUREMENT REVIEW PENDING |
+
+| 2026-12-22 | CHG-131 | AUD-002 W1 — hoàn tất ATTACK_02 Off-ball Movement OM-01..OM-05 | Bổ sung năm fixture và focused tests: short lane-opening movement, long run without additional option, decoy run/team-space creation, two-runner shared space with unresolved allocation, stationary HOLD_SUPPORT. Thêm ATTACK_02 CLI vào CI; GitHub Actions #204 SUCCESS toàn pipeline. DOC-074 v0.2.9; coverage 44/67 executable (65.7%), 17 typed-draft partial, 6 design-only. Không tạo utility score, allocation weight, OVR/G10 hay gameplay. | TECHNICAL CI PASS — DOMAIN/MEASUREMENT REVIEW PENDING |
