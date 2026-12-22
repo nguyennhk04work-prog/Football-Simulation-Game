@@ -1,7 +1,7 @@
 # QLDA-005 — Nhật ký thay đổi dự án
 
 - **Mã tài liệu:** QLDA-005
-- **Phiên bản:** 1.7.8
+- **Phiên bản:** 1.7.9
 - **Trạng thái:** ĐANG THEO DÕI
 - **Ngày cập nhật:** 2026-12-22
 
@@ -140,3 +140,6 @@
 
 
 | 2026-12-22 | CHG-039 | Sửa cấu hình GitHub Actions AUD-002 | Run #1 (50977148319) fail tại setup-python vì `cache: false` không hỗ trợ; test steps bị skipped, chưa phải lỗi unit test. Đã bỏ cấu hình gây lỗi. Run #2 (50977243872) đang QUEUED tại thời điểm ghi nhận. Cập nhật DOC-016 v1.11.0 và DOC-009 v1.3.4. | ĐÃ SỬA CẤU HÌNH — CHỜ RUN #2 |
+
+
+| 2026-12-22 | CHG-040 | Xác nhận CI AUD-002 18/18 PASS | GitHub Actions run #2 (50977243872) chạy thành công trên CPython 3.12.16; compileall SUCCESS; unittest báo `Ran 18 tests ... OK`. Run #1 lỗi setup-python trước khi chạy test, đã sửa ở commit 1844252. Cập nhật DOC-016 v1.12.0 và DOC-009 v1.3.5. PASS chỉ áp dụng 18 fixture hiện có, không đồng nghĩa scientific validation/DB integration. | VERIFIED — 18/18 UNIT TESTS PASS |
