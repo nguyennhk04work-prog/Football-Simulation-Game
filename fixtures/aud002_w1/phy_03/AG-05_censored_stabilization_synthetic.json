@@ -207,7 +207,6 @@
         "eligibility_state": "ELIGIBLE",
         "assessment_state": "PARTIAL",
         "reason_code": "TRACKING_ENDED_BEFORE_STABILIZATION_HORIZON",
-        "denominator_membership": true,
         "denominator_memberships": [
           {
             "denominator_id": "PHY03_PREPLANNED_ELIGIBLE_OPPORTUNITY_COHORT",
