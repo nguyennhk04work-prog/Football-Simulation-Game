@@ -68,7 +68,11 @@ def validate_semantics(doc: dict[str, Any]) -> list[str]:
                 errors.append(f"SEM_DANGLING_PARENT_EVENT:{eid}:{parent}")
             if parent == eid:
                 errors.append(f"SEM_SELF_PARENT_EVENT:{eid}")
-            elif parent in event_times and eid in event_times and event_times[parent] > event_times[eid]:
+
+    for event in events:
+        eid = event.get("event_id", "<missing>")
+        for parent in event.get("parent_event_refs", []):
+            if parent in event_times and eid in event_times and event_times[parent] > event_times[eid]:
                 errors.append(f"SEM_EVENT_PARENT_AFTER_CHILD:{eid}:{parent}")
 
     # Parent links must form an acyclic event graph.
