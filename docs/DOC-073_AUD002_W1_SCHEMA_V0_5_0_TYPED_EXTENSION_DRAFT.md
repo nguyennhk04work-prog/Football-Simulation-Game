@@ -202,3 +202,8 @@ The draft semantic harness now rejects a repeated observation ID within the same
 ### 8.9 Cognition response chronology bounded by known cue closure — 2026-12-22
 
 The isolated AUD-002 W1 v0.5.0 draft semantic harness now rejects both detection and decision responses that occur after a referenced cue's explicitly recorded closure event. Equality at the closure timestamp remains accepted by the order guard; no reaction-time threshold, timeout inference, or cue-closure event is synthesized. Four synthetic positive/negative tests cover detection/decision after closure and equality at closure. The production v0.4.0 schema/validator/CLI, source definitions, scoring, OVR/G10 and gameplay runtime remain unchanged. CI result is pending at the time of this note.
+
+
+### 8.10 CI verification — cognition response cue-closure chronology
+
+GitHub Actions run [#106](https://github.com/nguyennhk04work-prog/Football-Simulation-Game/actions/runs/51023071405) completed **SUCCESS** on commit `f1789cec61d8bf442819421f1e9d1ac5630b0c8e`. All configured workflow steps passed: Python compile, W0 measurement-contract tests, 88-attribute registry structure validation, isolated W1 schema/semantic tests, and the five existing PHY_03 synthetic CLI fixtures. The new detection/decision cue-closure guards remain isolated to the v0.5.0 draft harness. This CI result is software verification only; it does not promote the draft, approve cue taxonomy/timeout semantics, or increase the row-specific executable scenario count. Production v0.4.0 and gameplay runtime remain unchanged.
