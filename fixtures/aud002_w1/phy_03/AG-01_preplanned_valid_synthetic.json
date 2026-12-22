@@ -1,6 +1,6 @@
 {
   "schema_id": "AUD002_W1_FIXTURE",
-  "schema_version": "0.3.0",
+  "schema_version": "0.4.0",
   "fixture_id": "AG-01",
   "fixture_version": "1.0.0",
   "attribute_ids": [
@@ -56,14 +56,78 @@
       "rule_version": "0.2.0-candidate",
       "eligibility_reason": "Synthetic fixture declares a preplanned trial with approach-speed validity adjudicated as valid.",
       "observation_state": "ASSESSED",
-      "denominator_membership": true,
       "adjudication": {
         "state": "CONFIRMED",
         "method": "SYNTHETIC_FIXTURE_ANNOTATION",
         "evidence_refs": [
           "AG01-EV-APPROACH"
         ]
-      }
+      },
+      "denominator_memberships": [
+        {
+          "denominator_id": "PHY03_PREPLANNED_ELIGIBLE_OPPORTUNITY_COHORT",
+          "denominator_scope": "ELIGIBLE_OPPORTUNITY_COHORT",
+          "included": true,
+          "reason_code": "ELIGIBILITY_CONFIRMED",
+          "rule_id": "DOC061_PHY03_VALID_PREPLANNED_TRIAL",
+          "rule_version": "0.2.0-candidate"
+        },
+        {
+          "denominator_id": "PHY03_STABILIZATION_COMPLETE_CASE",
+          "denominator_scope": "ENDPOINT_ASSESSABLE",
+          "included": true,
+          "reason_code": "STABILIZATION_ENDPOINT_OBSERVED",
+          "rule_id": "SYNTHETIC_PHY03_COMPLETE_CASE",
+          "rule_version": "0.1.0"
+        }
+      ],
+      "endpoint_assessments": [
+        {
+          "endpoint_id": "approach_speed",
+          "observation_id": "AG01-OBS-APPROACH",
+          "assessment_state": "ASSESSED",
+          "reason_code": "OBSERVATION_PRESENT",
+          "evidence_refs": [
+            "AG01-EV-APPROACH"
+          ]
+        },
+        {
+          "endpoint_id": "course_completion_time",
+          "observation_id": "AG01-OBS-TIME",
+          "assessment_state": "ASSESSED",
+          "reason_code": "OBSERVATION_PRESENT",
+          "evidence_refs": [
+            "AG01-EV-TURN"
+          ]
+        },
+        {
+          "endpoint_id": "route_deviation",
+          "observation_id": "AG01-OBS-ROUTE",
+          "assessment_state": "ASSESSED",
+          "reason_code": "OBSERVATION_PRESENT",
+          "evidence_refs": [
+            "AG01-EV-TURN"
+          ]
+        },
+        {
+          "endpoint_id": "exit_velocity",
+          "observation_id": "AG01-OBS-EXIT",
+          "assessment_state": "ASSESSED",
+          "reason_code": "OBSERVATION_PRESENT",
+          "evidence_refs": [
+            "AG01-EV-STABILIZED"
+          ]
+        },
+        {
+          "endpoint_id": "stabilization_time",
+          "observation_id": "AG01-OBS-STABILIZATION",
+          "assessment_state": "ASSESSED",
+          "reason_code": "OBSERVATION_PRESENT",
+          "evidence_refs": [
+            "AG01-EV-STABILIZED"
+          ]
+        }
+      ]
     }
   ],
   "events": [
@@ -109,7 +173,8 @@
       "observed_at": "2026-12-22T00:00:00.000Z",
       "quality_state": "VALID",
       "provenance": "SYNTHETIC_FIXTURE",
-      "variable_dictionary_ref": "SYNTHETIC_PHY03_VARIABLES@0.1.0"
+      "variable_dictionary_ref": "SYNTHETIC_PHY03_VARIABLES@0.1.0",
+      "assessment_state": "ASSESSED"
     },
     {
       "observation_id": "AG01-OBS-TIME",
@@ -121,7 +186,8 @@
       "observed_at": "2026-12-22T00:00:01.000Z",
       "quality_state": "VALID",
       "provenance": "SYNTHETIC_FIXTURE",
-      "variable_dictionary_ref": "SYNTHETIC_PHY03_VARIABLES@0.1.0"
+      "variable_dictionary_ref": "SYNTHETIC_PHY03_VARIABLES@0.1.0",
+      "assessment_state": "ASSESSED"
     },
     {
       "observation_id": "AG01-OBS-ROUTE",
@@ -133,7 +199,8 @@
       "observed_at": "2026-12-22T00:00:01.000Z",
       "quality_state": "VALID",
       "provenance": "SYNTHETIC_FIXTURE",
-      "variable_dictionary_ref": "SYNTHETIC_PHY03_VARIABLES@0.1.0"
+      "variable_dictionary_ref": "SYNTHETIC_PHY03_VARIABLES@0.1.0",
+      "assessment_state": "ASSESSED"
     },
     {
       "observation_id": "AG01-OBS-EXIT",
@@ -145,7 +212,8 @@
       "observed_at": "2026-12-22T00:00:01.400Z",
       "quality_state": "VALID",
       "provenance": "SYNTHETIC_FIXTURE",
-      "variable_dictionary_ref": "SYNTHETIC_PHY03_VARIABLES@0.1.0"
+      "variable_dictionary_ref": "SYNTHETIC_PHY03_VARIABLES@0.1.0",
+      "assessment_state": "ASSESSED"
     },
     {
       "observation_id": "AG01-OBS-STABILIZATION",
@@ -157,7 +225,8 @@
       "observed_at": "2026-12-22T00:00:01.400Z",
       "quality_state": "VALID",
       "provenance": "SYNTHETIC_FIXTURE",
-      "variable_dictionary_ref": "SYNTHETIC_PHY03_VARIABLES@0.1.0"
+      "variable_dictionary_ref": "SYNTHETIC_PHY03_VARIABLES@0.1.0",
+      "assessment_state": "ASSESSED"
     }
   ],
   "annotations": [
@@ -216,7 +285,72 @@
         "eligibility_state": "ELIGIBLE",
         "assessment_state": "ASSESSED",
         "denominator_membership": true,
-        "reason_code": "SYNTHETIC_VALID_PREPLANNED_TRIAL"
+        "reason_code": "SYNTHETIC_VALID_PREPLANNED_TRIAL",
+        "denominator_memberships": [
+          {
+            "denominator_id": "PHY03_PREPLANNED_ELIGIBLE_OPPORTUNITY_COHORT",
+            "denominator_scope": "ELIGIBLE_OPPORTUNITY_COHORT",
+            "included": true,
+            "reason_code": "ELIGIBILITY_CONFIRMED",
+            "rule_id": "DOC061_PHY03_VALID_PREPLANNED_TRIAL",
+            "rule_version": "0.2.0-candidate"
+          },
+          {
+            "denominator_id": "PHY03_STABILIZATION_COMPLETE_CASE",
+            "denominator_scope": "ENDPOINT_ASSESSABLE",
+            "included": true,
+            "reason_code": "STABILIZATION_ENDPOINT_OBSERVED",
+            "rule_id": "SYNTHETIC_PHY03_COMPLETE_CASE",
+            "rule_version": "0.1.0"
+          }
+        ],
+        "endpoint_assessments": [
+          {
+            "endpoint_id": "approach_speed",
+            "observation_id": "AG01-OBS-APPROACH",
+            "assessment_state": "ASSESSED",
+            "reason_code": "OBSERVATION_PRESENT",
+            "evidence_refs": [
+              "AG01-EV-APPROACH"
+            ]
+          },
+          {
+            "endpoint_id": "course_completion_time",
+            "observation_id": "AG01-OBS-TIME",
+            "assessment_state": "ASSESSED",
+            "reason_code": "OBSERVATION_PRESENT",
+            "evidence_refs": [
+              "AG01-EV-TURN"
+            ]
+          },
+          {
+            "endpoint_id": "route_deviation",
+            "observation_id": "AG01-OBS-ROUTE",
+            "assessment_state": "ASSESSED",
+            "reason_code": "OBSERVATION_PRESENT",
+            "evidence_refs": [
+              "AG01-EV-TURN"
+            ]
+          },
+          {
+            "endpoint_id": "exit_velocity",
+            "observation_id": "AG01-OBS-EXIT",
+            "assessment_state": "ASSESSED",
+            "reason_code": "OBSERVATION_PRESENT",
+            "evidence_refs": [
+              "AG01-EV-STABILIZED"
+            ]
+          },
+          {
+            "endpoint_id": "stabilization_time",
+            "observation_id": "AG01-OBS-STABILIZATION",
+            "assessment_state": "ASSESSED",
+            "reason_code": "OBSERVATION_PRESENT",
+            "evidence_refs": [
+              "AG01-EV-STABILIZED"
+            ]
+          }
+        ]
       }
     ],
     "assertions": [
