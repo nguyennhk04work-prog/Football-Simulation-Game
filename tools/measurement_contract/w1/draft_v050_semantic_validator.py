@@ -305,7 +305,7 @@ def validate_v050_extensions(doc: dict[str, Any]) -> list[str]:
                 continue
             obs_time, terminal_time = event_times.get(obs_event_id), event_times.get(terminal_id)
             if obs_time is not None and terminal_time is not None and not obs_time < terminal_time:
-                errors.append(f"V050_INCOMING_OBSERVATION_NOT_BEFORE_TERMINAL:{track}:{obs_id}")
+                errors.append(f"V050_INCOMING_OBSERVATION_NOT_BEFORE_CONTACT:{track}:{obs_id}")
 
         if contact_state == "CONTACTED":
             for group, relation in (("contact_observation_refs", "AT_OR_BEFORE"),

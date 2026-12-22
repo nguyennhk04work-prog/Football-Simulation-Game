@@ -142,7 +142,6 @@ class DraftV050SchemaTests(unittest.TestCase):
         item = self.fixture()
         ext = self.shared_first_touch_extension(contact_state="NO_PLAYER_CONTACT")
         item["events"][1]["actor_id"] = "SYNTH-OPPONENT-01"
-        item["annotations"][1]["target_id"] = item["events"][1]["event_id"]
         item["extensions"] = {"shared_first_touch": ext}
         self.validator.validate(item)
         self.assertEqual([], validate_v050_extensions(item))
