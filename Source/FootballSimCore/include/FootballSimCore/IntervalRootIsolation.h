@@ -35,7 +35,6 @@ template <std::size_t N>
     double upper,
     double tolerance
 ) noexcept {
-    auto derivative = derivativeCoefficients(coefficients);
     double lo = lower;
     double hi = upper;
     auto lowValue = signOf(evaluatePolynomial(coefficients, Interval::point(lo)));
@@ -58,16 +57,19 @@ template <std::size_t N>
         }
         const auto midValue = signOf(
             evaluatePolynomial(coefficients, Interval::point(mid)));
-        if (midValue == DefiniteSign::Invalid ||
-            midValue == DefiniteSign::ContainsZero) {
+        if (midValue == DefiniteSign::Invalid) {
             return {RootIsolationStatus::Uncertain, Interval::bounds(lo, hi)};
+        }
+        if (midValue == DefiniteSign::ContainsZero) {
+            return hi - lo <= tolerance
+                ? RootIsolationResult{RootIsolationStatus::RootBracket, Interval::bounds(lo, hi)}
+                : RootIsolationResult{RootIsolationStatus::Uncertain, Interval::bounds(lo, hi)};
         }
         if (midValue == lowValue) {
             lo = mid;
             lowValue = midValue;
         } else {
             hi = mid;
-            highValue = midValue;
         }
     }
     if (hi - lo > tolerance) {
