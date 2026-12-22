@@ -1,3 +1,5 @@
+<!-- DOC-008 | Thiết lập môi trường phát triển | Phiên bản 1.0.1 | ĐỀ XUẤT | Cập nhật 2026-12-22. Trạng thái quyết định cụ thể theo sổ QLDA-002. -->
+
 # Windows Development Setup
 
 ## 1. Trước khi cài
