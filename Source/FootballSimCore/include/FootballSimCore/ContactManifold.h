@@ -114,7 +114,7 @@ struct SharedGeometryManifoldResult {
     const std::vector<SharedGeometryCandidate>& candidates,
     double maxTemporalHullWidth,
     const CertifiedContactGeometryTolerances& tolerances
-) noexcept;
+);
 
 enum class TimeClusterStatus {
     Clustered,
