@@ -95,3 +95,4 @@ Các tài liệu DOC-017 đến DOC-043 là hồ sơ phân tích/kiểm thử b�
 | DOC-046 | DOC-046_AUD002_GOALKEEPER_REACTION_DIVE_ANTICIPATION_1V1_BOUNDARIES.md | OVL-011 — ranh giới phản xạ sau tín hiệu, bay người, phán đoán trước cú sút và xử lý 1v1 | ĐỀ XUẤT — CHỜ DOMAIN REVIEW |
 | DOC-047 | DOC-047_AUD002_COGNITIVE_CONSTRUCT_BOUNDARIES.md | OVL-012 — ranh giới bảy cấu trúc nhận thức: nhận thức, không gian, phán đoán, rủi ro, quyết định, tư duy chiến thuật và thích nghi | ĐỀ XUẤT — CHỜ DOMAIN REVIEW |
 | DOC-048 | DOC-048_AUD002_ATTACKING_SPACE_MOVEMENT_BOUNDARIES.md | OVL-013 — ranh giới chọn vị trí, di chuyển không bóng, di chuyển vòng cấm, thời điểm chạy và khai thác khoảng trống | ĐỀ XUẤT — CHỜ DOMAIN REVIEW |
+| DOC-049 | DOC-049_AUD002_OVL014_CROSS_CLUSTER_FINAL_AUDIT.md | OVL-014 — rà soát nhất quán toàn bộ 88 thuộc tính, phân lớp, đo lường, lưu trữ, OVR và runtime gate | ĐỀ XUẤT — CHỜ DOMAIN ACCEPTANCE |
