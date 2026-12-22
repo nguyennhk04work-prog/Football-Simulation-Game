@@ -156,3 +156,16 @@ Không dùng fixed substep sampling để thay CCD. Contact manifold chỉ xử 
 - CI #171 SUCCESS: GCC, Clang and MSVC; validates the active-acceleration consistency fix in World-Step.
 - CI #172 SUCCESS: GCC, Clang and MSVC; validates the documentation/catalogue synchronization commit.
 - These runs confirm build/test health for their respective commits only. They do not close the outstanding World-Step TOI-cluster/PGS manifold integration gate, and do not constitute empirical or production physics certification.
+
+
+## Phase 3 integration safety gate — 2026-12-22
+
+Before connecting TOI clustering to World-Step, one additional correctness condition is made explicit:
+
+- A non-empty common intersection between certified TOI brackets does not prove that the physical roots are identical. It only proves the brackets overlap; the bounded temporal hull limits how far apart the represented events may be.
+- Therefore World-Step must not combine each candidate's independently sampled representative contact geometry as though all contacts occurred at one exact instant.
+- Phase 3 must define a single event-time policy inside the common intersection, reconstruct each target pose and ball state at that event time, and bound the resulting contact-geometry/normal error using the certified time brackets and motion bounds.
+- If a valid common-time contact manifold cannot be reconstructed within a documented geometric tolerance, return NumericalUncertainty without applying impulses or consuming the uncertain interval.
+- Only after this reconstruction gate passes may PGS solve the normal manifold. Friction remains disabled for multi-contact clusters until a coupled friction solver is available.
+
+This gate prevents a superficially successful cluster integration from applying impulses using mutually inconsistent contact snapshots. It is a prerequisite, not a claim that the integration is implemented.
