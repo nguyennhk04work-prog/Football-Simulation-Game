@@ -138,4 +138,5 @@ Không dùng fixed substep sampling để thay CCD. Contact manifold chỉ xử 
 - Pairwise overlap nhưng không có common intersection, invalid bracket hoặc hull vượt giới hạn đều trả `Uncertain`; không tie-break bằng midpoint.
 - Candidate ở thời điểm muộn hơn, tách biệt khỏi hull đầu tiên, không bị kéo vào manifold đầu tiên.
 - Bổ sung test cho common intersection, pairwise overlap không có common intersection, hull quá rộng và candidate muộn.
-- **Trạng thái:** implementation đã ghi vào branch; CI #165 đang chạy. Helper chưa được nối vào World-Step; chưa tuyên bố end-to-end manifold handling.
+- CI #165 SUCCESS: Ubuntu/GCC, Ubuntu/Clang và Windows/MSVC; mỗi cấu hình warning-as-error Build và 10/10 CTest PASS.
+- **Trạng thái:** helper và test suite đã pass ba toolchain; chưa được nối vào World-Step, chưa tuyên bố end-to-end manifold handling.
