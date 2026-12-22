@@ -3,7 +3,7 @@
 - **Mã tài liệu:** DOC-093
 - **Phiên bản:** 0.1.0
 - **Ngày:** 2026-12-22
-- **Trạng thái:** IMPLEMENTATION PHASE 1 — INTERVAL FOUNDATION; CCD/World-Step INTEGRATION OPEN
+- **Trạng thái:** IMPLEMENTATION PHASES 1–3 — CERTIFIED QUERIES + WORLD-STEP FAIL-CLOSED; CROSS-PLATFORM/POST-IMPACT POLICY OPEN
 - **Tài liệu liên quan:** DOC-089, DOC-092, DEC-028
 
 ## 1. Mục tiêu
@@ -106,6 +106,12 @@ Không triển khai resting-contact/manifold solver, finite pitch/goals, angular
 - Added `IntervalRootIsolation.h`: conservative recursive subdivision. It returns `NoRoot` only when interval range excludes zero on every visited region; simple roots with sign-definite endpoints and monotone derivative return a bounded `RootBracket`; tangencies, endpoint ambiguity, invalid arithmetic or exhausted subdivision return `Uncertain`.
 - Added dedicated CTest target `interval_tests`, covering interval operations, overflow, unsupported rounding mode, polynomial enclosure, simple root, near-miss, closely spaced roots, tangency and boundary-root uncertainty.
 - CI #119 and #120 SUCCESS: Configure, warning-as-error Build and 8/8 CTest PASS. CI #120 covers near-miss proof, closely spaced simple roots, boundary-root uncertainty and the expanded root-isolation suite.
-- **Important limitation:** this phase certifies polynomial evaluation/root isolation under the stated floating-point assumptions only. Geometry-to-polynomial coefficient construction is not yet enclosed; existing accelerated sphere-plane/capsule queries still use their legacy APIs and solver; World-Step still compares point TOI values. No production CCD guarantee is claimed until those integrations and their error bounds are complete.
-- **Implementation risk to keep visible:** outward one-ULP widening around each basic operation depends on the compiler honoring strict IEEE operations and the runtime rounding-mode check. Cross-platform GCC/Clang/MSVC evidence remains outstanding; current GitHub runner is Ubuntu/GCC only.
+- **Phase 2 — certified query API:** Added `CertifiedCollision.h/.cpp` with `CcdQueryStatus {Hit, NoHit, Uncertain, InvalidInput}`, a normalized TOI interval and representative contact geometry. Added accelerated sphere-plane and accelerated sphere/translating-capsule queries. Geometry coefficients and capsule distance/projection enclosures are constructed with interval arithmetic. Definite misses are returned only when the enclosure excludes contact; sign-changing contacts return a bounded bracket; tangencies, ambiguous initial touch and arithmetic uncertainty return `Uncertain`.
+- CI #134 and #135 SUCCESS: Configure, warning-as-error Build and 9/9 CTest PASS. Tests cover accelerated plane/capsule hit, miss, tangency, moving/degenerate capsule, initial overlap/touch, invalid input and overflow.
+- **Phase 3 — World-Step integration:** Accelerated World-Step now uses the certified query APIs, compares TOI intervals rather than point estimates, and returns `WorldStepStatus::NumericalUncertainty` when candidate intervals overlap or a query cannot classify the contact. Accelerated contact events expose an absolute `timeSecondsBracket`; non-accelerated events keep the legacy point-time path.
+- CI #143 SUCCESS: Configure, warning-as-error Build and 9/9 CTest PASS. Regression coverage includes ambiguous equal-time players, fail-closed post-impact handling, elapsed/remaining conservation and event TOI brackets.
+- **Known functional limit:** after an accelerated impact, the next step can begin at an ambiguous touching configuration. World-Step currently returns `NumericalUncertainty` and preserves the unprocessed time instead of guessing a resting/separating-contact outcome. This means repeated accelerated rebounds are not yet fully simulated. A certified post-impact/resting-contact policy and contact manifold remain open.
+- **Numerical/platform limit:** interval primitives widen with `std::nextafter` under IEC 60559 round-to-nearest and strict FP compiler flags. CI evidence is currently Ubuntu/GCC only; Clang/MSVC cross-platform behavior, formal proof of all compiler/runtime assumptions, and extreme-scale adversarial testing remain open. Contact geometry is a representative estimate at the TOI bracket midpoint; the time bracket, not the geometry coordinates, is the certified output.
+- DOC-092 legacy APIs remain available for compatibility. New certified APIs are additive; accelerated World-Step uses them. No production physics or gameplay realism certification is claimed.
+
 
