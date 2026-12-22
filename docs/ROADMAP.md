@@ -1,9 +1,9 @@
-<!-- DOC-005 | Lộ trình phát triển | Phiên bản 1.1.10 | ĐỀ XUẤT | Cập nhật 2026-12-22 -->
+<!-- DOC-005 | Lộ trình phát triển | Phiên bản 1.1.11 | ĐỀ XUẤT | Cập nhật 2026-12-22 -->
 
 # DOC-005 — Lộ trình phát triển Game Bóng Đá Chân Thực
 
 - Mã: DOC-005
-- Phiên bản: 1.1.10
+- Phiên bản: 1.1.11
 - Trạng thái: ĐỀ XUẤT
 - Thời gian: Chưa cam kết; phụ thuộc kết quả prototype và phê duyệt phạm vi.
 
@@ -231,5 +231,10 @@ Giai đoạn nền dữ liệu đã có baseline khái niệm và bản nháp á
 - CI #84–#87 SUCCESS cho mở rộng World-Step với static plane: so sánh TOI plane/capsule, phản hồi normal/friction với mặt phẳng tĩnh, typed contact event, tie-break xác định và kiểm thử remainder advancement. CI #86 bắt được fixture test có thứ tự va chạm sai; fixture đã được sửa và CI #87 PASS.
 - Phạm vi: một ball sphere và N player capsule tịnh tiến tuyến tính; lọc collision; earliest TOI; tie-break theo player ID; normal/friction response; advance phần thời gian còn lại; ordered contact events.
 - Caller bắt buộc cung cấp duration, restitution, friction và maximum contact iterations. Khi hết budget, trả về remaining time thay vì âm thầm bỏ thời gian.
-- Chưa bao gồm force/gravity integration, rotation, angular response/spin, simultaneous contact manifold, finite pitch/goal geometry, animation/rig mapping hoặc empirical calibration. Static plane chỉ là mặt phẳng vô hạn do caller cung cấp, không phải sân bóng hoàn chỉnh.
+- BallMotionKernel có gravity/rolling prototype độc lập và CI #91 bổ sung exact constant-acceleration free-flight primitive; tuy nhiên World-Step chưa tích hợp acceleration vào event scheduling. Chưa có gravity-aware contact loop, rotation, angular response/spin, simultaneous contact manifold, finite pitch/goal geometry, animation/rig mapping hoặc empirical calibration. Static plane chỉ là mặt phẳng vô hạn do caller cung cấp, không phải sân bóng hoàn chỉnh.
 - CI pass chỉ xác nhận build/test kỹ thuật, không chứng minh gameplay realism. Technical record: DOC-088.
+
+
+## Cập nhật gravity kernel — 2026-12-22
+- DOC-076 bổ sung `integrateConstantAcceleration` với công thức động học chính xác cho gia tốc không đổi; CI #91 SUCCESS, warning-as-error Build và 7/7 CTest PASS.
+- Primitive hiện độc lập, chưa được dùng trong World-Step. Việc tích hợp phải giải quyết TOI khi quỹ đạo cong do gia tốc, không được giả định chuyển động tuyến tính cả frame.
