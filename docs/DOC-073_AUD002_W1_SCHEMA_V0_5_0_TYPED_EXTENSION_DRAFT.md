@@ -1,7 +1,7 @@
 # DOC-073 — AUD-002 W1 Schema v0.5.0 Typed Extension Draft
 
 - **Document ID:** DOC-073
-- **Version:** 0.1.4
+- **Version:** 0.1.5
 - **Date:** 2026-12-22
 - **Status:** ADDITIVE SCHEMA DRAFT — STRUCTURAL + DRAFT-ONLY SEMANTIC CHECKS IN CI; NOT DOMAIN OR PRODUCTION APPROVED
 - **Artifact:** `schemas/aud002_w1/fixture.schema.v0.5.0.draft.json`
@@ -173,3 +173,12 @@ The draft semantic harness now resolves `deduplication_assertion_ref` against th
 GitHub Actions run [#69](https://github.com/nguyennhk04work-prog/Football-Simulation-Game/actions/runs/51015874211) completed SUCCESS, including W0 tests, 88-attribute registry structure validation, W1 schema/semantic tests and all five PHY_03 CLI fixtures.
 
 **Boundary:** this verifies that a deduplication assertion is present and internally points to the canonical contact event. It does not prove that two distinct event IDs are aliases of the same physical contact. That needs an approved upstream identity/evidence rule. The synthetic assertion remains UNRESOLVED/NOT_CALIBRATED; no score, OVR/G10, production v0.4.0 or gameplay runtime behavior changes.
+
+
+### 8.5 Namespaced source-event identity and import idempotency — 2026-12-22
+
+The draft event shape now permits the optional pair `source_system_id` + `source_event_id`. The semantic harness enforces pair completeness and uniqueness of the pair within the fixture. The same source_event_id may legitimately appear under distinct source-system namespaces; it is not treated as a global key. This is grounded in the uploaded AUD-002 workbook's proposed SC-018 rule (MatchState event import idempotency and `UNIQUE(source_event_id)`), refined here to avoid collisions across independent producers.
+
+Three synthetic tests cover incomplete identity pairs, duplicate keys within one source namespace, and same local ID across two namespaces. GitHub Actions [#74](https://github.com/nguyennhk04work-prog/Football-Simulation-Game/actions/runs/51017084270) completed SUCCESS.
+
+**Identity boundary:** this only makes repeated imports from the same producer idempotently identifiable. It does not infer that records from different producers are the same physical contact, and it does not merge event IDs. Cross-source aliasing remains unresolved unless an explicit, versioned reconciliation rule and evidence are supplied. The source identity fields are optional; absence is not silently imputed. Production v0.4.0 remains unchanged.
