@@ -1,9 +1,9 @@
-<!-- DOC-015 | Bản đồ thực thể và định danh V0.1 | Phiên bản 0.1.5 | ĐỀ XUẤT | 2026-12-22 -->
+<!-- DOC-015 | Bản đồ thực thể và định danh V0.1 | Phiên bản 0.1.6 | ĐỀ XUẤT | 2026-12-22 -->
 
 # DOC-015 — Bản đồ thực thể và định danh V0.1
 
 - **Mã tài liệu:** DOC-015
-- **Phiên bản:** 0.1.5
+- **Phiên bản:** 0.1.6
 - **Trạng thái:** ĐỀ XUẤT — CHƯA DUYỆT
 - **Ngày:** 2026-12-22
 - **Phạm vi:** AUD-001; chuẩn hóa thực thể, khóa định danh và quan hệ dữ liệu nền.
@@ -175,7 +175,7 @@ Không nhất thiết lặp tất cả trường trên ở mọi bảng nếu c�
 | Q-002 | Có giữ đội tuyển trong phạm vi dữ liệu lõi V1 không? | A: Giữ NationalTeam và các quan hệ dữ liệu nền trong V1; gameplay triển khai sau | ĐÃ XÁC NHẬN — 2026-12-22 |
 | Q-003 | Có cần quản lý sân vận động ngay trong data foundation V1 không? | A: Có Stadium ID và metadata định danh/địa điểm tối thiểu; asset trình diễn để sau | ĐÃ XÁC NHẬN — 2026-12-22 |
 | Q-004 | SaveProfile có đại diện một slot lưu offline hay một danh tính người chơi? | A: Một hồ sơ tiến trình/slot lưu độc lập; không đồng nhất với tài khoản/danh tính người chơi. Mỗi SaveProfile sở hữu 0:N CardInventory; backup/restore là thao tác trên toàn slot và phải có version/migration. | ĐÃ XÁC NHẬN — 2026-12-22 |
-| Q-005 | Có chấp nhận dùng ID nội bộ opaque (UUID/ULID) thay vì mã có ý nghĩa không? | Có; mã hiển thị/external ID tách riêng | PK, import, migration |
+| Q-005 | Có chấp nhận dùng ID nội bộ opaque (UUID/ULID) thay vì mã có ý nghĩa không? | A: Có; dùng ID nội bộ opaque, mã hiển thị/external ID tách riêng; chốt UUIDv7/ULID ở thiết kế vật lý | ĐÃ XÁC NHẬN — 2026-12-22 |
 | Q-006 | CardVariant dùng bảng chung hay tách thẻ cầu thủ/HLV? | Một bảng chung với XOR profile reference; nếu DB không hỗ trợ tốt thì tách hai bảng | PSCIS và DEC-003 |
 | Q-007 | Match V1 chỉ có CLB hay hỗ trợ cả đội tuyển? | Mô hình participant hỗ trợ cả hai; phạm vi gameplay có thể giới hạn theo prototype | Match, participant, registration |
 
@@ -197,7 +197,8 @@ AUD-001 chỉ được coi là hoàn tất khi:
 - Q-002: ĐÃ XÁC NHẬN — phương án A; NationalTeam thuộc nền tảng dữ liệu V1, gameplay đội tuyển để giai đoạn sau.
 - Q-003: ĐÃ XÁC NHẬN — phương án A; Stadium có định danh và metadata tối thiểu trong V1, asset trình diễn để sau.
 - Q-004: ĐÃ XÁC NHẬN — phương án A; SaveProfile là một slot tiến trình offline độc lập, không phải danh tính/tài khoản người chơi; một máy/người dùng cục bộ có thể có nhiều slot; CardInventory thuộc đúng một SaveProfile; backup/restore phải bảo toàn ID và revision, tránh nhân đôi phần thưởng.
-- Đã hoàn thành: phương án bản đồ thực thể, phân lớp, khóa, quan hệ và danh sách câu hỏi; Q-001 đến Q-004 đã được người dùng xác nhận.
+- Q-005: ĐÃ XÁC NHẬN — phương án A; PK nội bộ dùng opaque ID, tách khỏi mã hiển thị và external/source ID; định dạng vật lý UUIDv7 hay ULID để bước schema quyết định.
+- Đã hoàn thành: phương án bản đồ thực thể, phân lớp, khóa, quan hệ và danh sách câu hỏi; Q-001 đến Q-005 đã được người dùng xác nhận.
 - Chưa hoàn thành: phê duyệt thiết kế, schema vật lý, migration, validation, import và sửa workbook.
 - Không có quyết định nào trong QLDA-002 được tự động thay đổi bởi tài liệu này.
 
@@ -212,3 +213,9 @@ AUD-001 chỉ được coi là hoàn tất khi:
 - SaveProfile cần metadata tối thiểu: `save_schema_version`, `save_revision`, `created_at`, `updated_at`, `display_name` (nếu cần), `record_status`.
 - Backup/export và restore phải bảo toàn ID, revision và lịch sử giao dịch cần thiết; không được tạo bản sao phần thưởng khi restore/rollback.
 - Người dùng chọn phương án A ngày 2026-12-22. Đây là quyết định trong phạm vi AUD-001 về ý nghĩa SaveProfile; không tự động phê duyệt PSCIS hoặc DEC-018.
+
+
+### Q-005 — quyết định đã xác nhận
+
+- Người dùng chọn phương án A ngày 2026-12-22: PK nội bộ là opaque ID, không mã hóa ý nghĩa nghiệp vụ; mã hiển thị và external/source ID là trường riêng.
+- UUIDv7/ULID chưa chọn ở tầng vật lý; sẽ đánh giá theo DB, engine, offline generation, sortability và đồng bộ trước khi khóa schema.
