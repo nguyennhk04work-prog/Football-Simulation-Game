@@ -1,7 +1,7 @@
 # DOC-009 — Danh mục tài liệu chuẩn của dự án
 
 - **Mã tài liệu:** DOC-009
-- **Phiên bản:** 1.5.17
+- **Phiên bản:** 1.5.18
 - **Trạng thái:** ĐÃ XÁC MINH
 - **Ngày cập nhật:** 2026-12-22
 - **Định nghĩa:** Danh mục tra cứu tài liệu chính thức trong kho dự án.
@@ -144,4 +144,4 @@ Các tài liệu DOC-017 đến DOC-043 là hồ sơ phân tích/kiểm thử b�
 
 | DOC-079 | DOC-079_COLLISION_RESPONSE_AND_POSITIONAL_CORRECTION.md | Single-contact normal impulse theo inverse mass/restitution và positional correction có slop; không friction/angular/multi-contact solver | 0.1.0 | ENGINEERING SLICE — CI #27 SUCCESS; GAMEPLAY VALIDATION PENDING |
 
-| DOC-080 | DOC-080_COULOMB_FRICTION_IMPULSE.md | Single-contact tangential friction impulse theo Coulomb clamp; không static/dynamic split, spin hoặc multi-contact solver | 0.1.0 | ENGINEERING SLICE — CI #34 SUCCESS; MATERIAL CALIBRATION PENDING |\n| DOC-081 | DOC-081_BALL_PLAYER_CAPSULE_CONTACT_RESPONSE.md | Orchestration bóng-sphere với cầu thủ-capsule: contact query, normal impulse, friction impulse và positional correction | 0.1.0 | ENGINEERING SLICE — CI VERIFICATION PENDING; GAMEPLAY VALIDATION OPEN |
+| DOC-080 | DOC-080_COULOMB_FRICTION_IMPULSE.md | Single-contact tangential friction impulse theo Coulomb clamp; không static/dynamic split, spin hoặc multi-contact solver | 0.1.0 | ENGINEERING SLICE — CI #34 SUCCESS; MATERIAL CALIBRATION PENDING |\n| DOC-081 | DOC-081_BALL_PLAYER_CAPSULE_CONTACT_RESPONSE.md | Orchestration bóng-sphere với cầu thủ-capsule: contact query, normal impulse, friction impulse và positional correction | 0.1.0 | ENGINEERING SLICE — CI #39 SUCCESS; GAMEPLAY VALIDATION OPEN |
