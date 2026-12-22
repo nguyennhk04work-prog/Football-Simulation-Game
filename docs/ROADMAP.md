@@ -350,3 +350,12 @@ Giai đoạn nền dữ liệu đã có baseline khái niệm và bản nháp á
 - Thêm test cases cho bốn tình huống cluster.
 - CI #165 SUCCESS trên GCC/Clang/MSVC; mỗi job warning-as-error Build và 10/10 CTest PASS.
 - Helper chưa tích hợp vào World-Step.
+
+
+## DOC-094 — World-Step integration readiness review (CI #169/#170, 2026-12-22)
+
+- CI #169 SUCCESS on GCC/Clang/MSVC after adding rejection tests for duplicate stable contact identities.
+- CI #170 SUCCESS on GCC/Clang/MSVC after normalizing accelerated World-Step impact-state integration to use the active acceleration value consistently.
+- Code review confirms the TOI clustering helper and PGS manifold solver remain standalone foundations; World-Step still fails closed on overlapping accelerated TOI intervals and processes only one selected impact.
+- Next integration gate: preserve all certified candidate brackets, form the earliest cluster, reconstruct/validate contact geometry at a shared event time, then solve the normal impact manifold. Multi-contact friction must remain disabled/fail-closed until a coupled solver is implemented. Persistent capsule support and moving-normal re-query remain open.
+- PR #3 remains Draft and retains DOC-093 as its base dependency.
