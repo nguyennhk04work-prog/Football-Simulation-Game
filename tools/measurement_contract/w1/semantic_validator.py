@@ -43,7 +43,7 @@ def validate_semantics(doc: dict[str, Any]) -> list[str]:
     event_ids = _unique(events, "event_id", "events", errors)
     opportunity_ids = _unique(opportunities, "opportunity_id", "opportunities", errors)
     observation_ids = _unique(observations, "observation_id", "observations", errors)
-    _unique(annotations, "annotation_id", "annotations", errors)
+    annotation_ids = _unique(annotations, "annotation_id", "annotations", errors)
 
     vocabulary_refs = {f"{x.get('vocabulary_id')}@{x.get('version')}" for x in doc.get("controlled_vocabulary_refs", [])}
     dictionary_refs = {f"{x.get('dictionary_id')}@{x.get('version')}" for x in doc.get("measurement_dictionary_refs", [])}
@@ -202,5 +202,27 @@ def validate_semantics(doc: dict[str, Any]) -> list[str]:
             actual_endpoint = next((x for x in actual.get("endpoint_assessments", []) if x.get("endpoint_id") == ee.get("endpoint_id")), None)
             if actual_endpoint is None or any(actual_endpoint.get(field) != ee.get(field) for field in ("observation_id", "assessment_state", "reason_code")):
                 errors.append(f"SEM_EXPECTED_ENDPOINT_MISMATCH:{opid}:{ee.get('endpoint_id')}")
+
+    # Assertions have their own namespaces and may cite only records in this fixture.
+    assertion_reference_ids = event_ids | opportunity_ids | observation_ids | annotation_ids
+    for namespace in ("expected_execution", "expected_assessment"):
+        seen_assertions: set[str] = set()
+        for index, assertion in enumerate(doc.get(namespace, {}).get("assertions", [])):
+            assertion_id = assertion.get("assertion_id")
+            if not isinstance(assertion_id, str) or not assertion_id:
+                errors.append(f"SEM_EMPTY_ASSERTION_ID:{namespace}[{index}]")
+            elif assertion_id in seen_assertions:
+                errors.append(f"SEM_DUPLICATE_ASSERTION_ID:{namespace}:{assertion_id}")
+            else:
+                seen_assertions.add(assertion_id)
+            mode = assertion.get("comparison_mode")
+            if mode not in {"EXACT", "SET_MEMBERSHIP", "REFERENCE_EQUALITY", "MUST_BE_ABSENT"}:
+                errors.append(f"SEM_UNKNOWN_ASSERTION_COMPARISON_MODE:{namespace}:{assertion_id}:{mode}")
+            for evidence_ref in assertion.get("evidence_refs", []):
+                if evidence_ref not in assertion_reference_ids:
+                    errors.append(f"SEM_DANGLING_ASSERTION_EVIDENCE:{namespace}:{assertion_id}:{evidence_ref}")
+            adjudication_ref = assertion.get("adjudication_ref")
+            if adjudication_ref is not None and adjudication_ref not in assertion_reference_ids:
+                errors.append(f"SEM_DANGLING_ASSERTION_ADJUDICATION:{namespace}:{assertion_id}:{adjudication_ref}")
 
     return errors
