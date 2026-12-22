@@ -219,3 +219,10 @@ Trước khi thay đổi nội dung đã duyệt, kiểm tra sổ quyết địn
 - Hai mismatch cần project owner review: ATTR_PHY_02 có construct là tốc độ tối đa nhưng method text nghiêng về hiệu suất/chi phí vận động; ATTR_ATTACK_04 có construct là canh thời điểm chạy nhưng method text lại lặp mô tả duy trì/chi phí thể chất.
 - DOC-054 ghi nhận đề xuất làm rõ; chưa tự sửa workbook nguồn và chưa tạo formal measure IDs.
 - Điểm tiếp tục kế tiếp: lập source correction proposal có kiểm soát cho hai mismatch, đồng thời làm rõ 16 dòng generic theo từng construct; chỉ sau khi các trường measure/event/opportunity/unit/annotation được chốt mới tạo registry và validator W1.
+
+### Ghi nhận DOC-055 — đề xuất hiệu chỉnh source matrix
+- DOC-055 đề xuất wording thay thế cho ATTR_PHY_02 và ATTR_ATTACK_04 sau khi DOC-054 phát hiện construct-to-measure mismatch.
+- PHY_02 được đề xuất lấy peak running velocity (m/s) làm raw measure chính; running economy/energy cost không được dùng thay cho maximum velocity.
+- ATTACK_04 được đề xuất đo run-initiation timing offset, arrival-time/space error và onside margin; không dùng mô tả maintenance/cost thể chất.
+- Đây là đề xuất thay đổi nguồn chuẩn, chưa được áp dụng vào workbook. Cần project owner duyệt rõ trước khi chỉnh workbook canonical.
+- Trong khi chờ duyệt, các hợp đồng W1 vẫn là candidate; chưa tạo formal measure IDs hoặc validator cho các phép đo đang mơ hồ.
