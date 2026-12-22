@@ -1023,3 +1023,10 @@ Trước khi thay đổi nội dung đã duyệt, kiểm tra sổ quyết địn
 - Bổ sung test nghiệm kép tiếp tuyến và tương đương với linear sweep khi gia tốc bằng 0.
 - CI #95 SUCCESS: Configure, warning-as-error Build, 7/7 CTest suites PASS.
 - Đây là xác nhận bổ sung cho geometry primitive; gravity-aware World-Step và va chạm bóng/capsule trên quỹ đạo cong vẫn chưa được triển khai.
+
+
+## 11.8 Regression cho biên khoảng thời gian của accelerated plane CCD — 2026-12-22
+
+- Bổ sung test va chạm đúng tại thời điểm kết thúc khoảng mô phỏng và test duration bằng 0.
+- CI #96 SUCCESS: Configure, warning-as-error Build và 7/7 CTest suites PASS.
+- Không thay đổi runtime production; chưa tích hợp gravity-aware World-Step hoặc va chạm capsule theo quỹ đạo cong.
