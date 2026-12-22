@@ -988,6 +988,6 @@ Trước khi thay đổi nội dung đã duyệt, kiểm tra sổ quyết địn
 
 - Đã bổ sung `PlaneCollider` và swept sphere-plane query độc lập, hỗ trợ mặt phẳng bất kỳ với normal đơn vị và offset do caller cung cấp.
 - Test bao phủ crossing, initial overlap, trường hợp tâm cầu nằm phía sau mặt phẳng, miss, mặt phẳng nghiêng, input sai và numeric overflow.
-- CI #79–#81 SUCCESS; CI #82/#83 đang xác minh các commit hardening tiếp theo.
+- CI #79–#83 SUCCESS, bao gồm numeric-overflow hardening và deep-initial-penetration regression; Configure, warning-as-error Build và 7/7 CTest suites đều PASS.
 - Chưa nối primitive vào World-Step; chưa có gravity/force integration, ground response trong coordinator, pitch boundary hoặc tham số vật lý được hiệu chuẩn.
 - Roadmap đã sửa lệch version header/body và phân biệt rõ portable C++ prototype với playable game build/Unreal integration.
