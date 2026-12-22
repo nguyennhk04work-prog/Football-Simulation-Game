@@ -744,3 +744,13 @@ Trước khi thay đổi nội dung đã duyệt, kiểm tra sổ quyết địn
 - GitHub Actions [C++ Simulation Core run #1](https://github.com/nguyennhk04work-prog/Football-Simulation-Game/actions/runs/51035503321) SUCCESS: Configure, Build và CTest.
 - Đây chỉ là M0 portable simulation kernel. Chưa có Unreal project/editor integration, collision, animation, ball physics, possession, player attributes mapping, 22-player scale test hoặc playable match.
 - Bước tiếp theo: mở rộng locomotion kernel có hướng thân/turn-rate và braking dưới config rõ ràng; tạo scenario tests trước khi nối Unreal. Không tự gán thông số gameplay thực tế từ test fixture.
+
+
+## 28. Player locomotion foundation — heading/turn-rate slice CI SUCCESS (2026-12-22)
+
+- Mở rộng PlayerMotionState với `headingRadians`; MovementInput có `desiredHeadingRadians` optional; MovementConfig có `maxTurnRateRadiansPerSecond`.
+- Hướng quay đi theo angular path ngắn nhất qua biên ±π và bị giới hạn bởi turn rate config; không có target thì giữ heading.
+- Bổ sung tests shortest-path wrap, turn-rate cap, no-target và non-finite heading.
+- GitHub Actions [C++ Simulation Core run #2](https://github.com/nguyennhk04work-prog/Football-Simulation-Game/actions/runs/51035865602) SUCCESS: Configure, Build, CTest.
+- Đây là một slice kinematic, không phải locomotion hoàn chỉnh: chưa có braking/traction, acceleration curve, foot planting, collision, ball possession, animation hoặc Unreal integration. Chưa dùng thông số tuning cầu thủ thật.
+- Bước tiếp theo: mô hình braking/deceleration có tham số tường minh và scenario tests; sau đó mới xem xét coupled movement/turning và Unreal adapter.

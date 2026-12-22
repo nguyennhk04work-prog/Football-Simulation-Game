@@ -38,3 +38,12 @@ Thiết lập một lõi C++ độc lập engine, có thể build/test bằng CM
 GitHub Actions [C++ Simulation Core run #1](https://github.com/nguyennhk04work-prog/Football-Simulation-Game/actions/runs/51035503321) completed **SUCCESS** on commit `5dead0125fcc8b25841ee576f2fb707f2547fcf2`: CMake configure, C++20 build and CTest all passed.
 
 This closes the portable M0 kernel build/test gate only. It does not establish Unreal Editor integration, realistic football locomotion, collision, animation, ball interaction, multi-player performance or a playable match.
+
+
+## M1 locomotion foundation — heading and bounded turning
+
+The portable kernel now also stores `headingRadians` and accepts an optional desired heading. The simulator uses the shortest angular path across the wrap boundary and limits heading change by an explicit `maxTurnRateRadiansPerSecond` configuration. A missing desired heading preserves current heading. Non-finite heading input/state and negative turn-rate configuration are rejected.
+
+GitHub Actions [C++ Simulation Core run #2](https://github.com/nguyennhk04work-prog/Football-Simulation-Game/actions/runs/51035865602) completed **SUCCESS** on commit `4f63b7de34e8bcd0a7939d11edaad828a09ef11c`; CMake configure, build and CTest passed, including shortest-path, turn-rate-cap and no-target tests.
+
+This is still a kinematic prototype component. It does not couple heading to velocity/traction, and does not yet model braking, acceleration curves, foot planting, collision, ball possession, animation or Unreal integration. No real-player tuning values have been introduced.
