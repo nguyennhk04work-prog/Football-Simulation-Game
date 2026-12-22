@@ -20,13 +20,10 @@
     "events",
     "observations",
     "annotations",
-    "extensions",
     "expected_execution",
     "expected_assessment",
     "uncertainty",
-    "notes",
-    "controlled_vocabulary_refs",
-    "measurement_dictionary_refs"
+    "notes"
   ],
   "properties": {
     "schema_id": {
@@ -108,7 +105,13 @@
       ],
       "properties": {
         "status": {
-          "type": "string"
+          "type": "string",
+          "enum": [
+            "VALID",
+            "INVALID_FIXTURE",
+            "UNSUPPORTED_VERSION",
+            "QUARANTINED"
+          ]
         },
         "assertions": {
           "type": "array",
@@ -129,7 +132,55 @@
         "opportunity_expectations": {
           "type": "array",
           "items": {
-            "type": "object"
+            "type": "object",
+            "required": [
+              "opportunity_id",
+              "eligibility_state",
+              "assessment_state",
+              "reason_code"
+            ],
+            "properties": {
+              "opportunity_id": {
+                "type": "string",
+                "minLength": 1
+              },
+              "eligibility_state": {
+                "enum": [
+                  "ELIGIBLE",
+                  "INELIGIBLE",
+                  "UNKNOWN"
+                ]
+              },
+              "assessment_state": {
+                "enum": [
+                  "ASSESSED",
+                  "NOT_ASSESSED",
+                  "INVALID",
+                  "PARTIAL",
+                  "CENSORED",
+                  "UNAVAILABLE",
+                  "AMBIGUOUS",
+                  "UNRESOLVED"
+                ]
+              },
+              "reason_code": {
+                "type": "string",
+                "minLength": 1
+              },
+              "denominator_memberships": {
+                "type": "array",
+                "items": {
+                  "$ref": "#/$defs/membership"
+                }
+              },
+              "endpoint_assessments": {
+                "type": "array",
+                "items": {
+                  "$ref": "#/$defs/endpoint"
+                }
+              }
+            },
+            "additionalProperties": true
           }
         },
         "assertions": {
@@ -193,9 +244,7 @@
       "required": [
         "registry_id",
         "source_version",
-        "definition_version",
-        "availability_state",
-        "reason"
+        "definition_version"
       ],
       "properties": {
         "registry_id": {
@@ -219,7 +268,26 @@
           "minLength": 1
         }
       },
-      "additionalProperties": true
+      "additionalProperties": true,
+      "allOf": [
+        {
+          "if": {
+            "properties": {
+              "availability_state": {
+                "const": "UNAVAILABLE"
+              }
+            },
+            "required": [
+              "availability_state"
+            ]
+          },
+          "then": {
+            "required": [
+              "reason"
+            ]
+          }
+        }
+      ]
     },
     "scenario": {
       "type": "object",
@@ -323,7 +391,9 @@
         "denominator_scope": {
           "enum": [
             "ELIGIBLE_OPPORTUNITY_COHORT",
-            "ENDPOINT_ASSESSABLE"
+            "ENDPOINT_ASSESSABLE",
+            "RATE_OUTCOME",
+            "MISSINGNESS_LEDGER"
           ]
         },
         "included": {
@@ -340,9 +410,68 @@
         "rule_version": {
           "type": "string",
           "minLength": 1
+        },
+        "endpoint_id": {
+          "type": "string",
+          "minLength": 1
+        },
+        "estimand_id": {
+          "type": "string",
+          "minLength": 1
+        },
+        "estimand_version": {
+          "type": "string",
+          "minLength": 1
+        },
+        "numerator_definition_ref": {
+          "type": "string",
+          "minLength": 1
+        },
+        "outcome_taxonomy_ref": {
+          "type": "string",
+          "minLength": 1
         }
       },
-      "additionalProperties": true
+      "additionalProperties": true,
+      "allOf": [
+        {
+          "if": {
+            "properties": {
+              "denominator_scope": {
+                "const": "ENDPOINT_ASSESSABLE"
+              }
+            },
+            "required": [
+              "denominator_scope"
+            ]
+          },
+          "then": {
+            "required": [
+              "endpoint_id"
+            ]
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "denominator_scope": {
+                "const": "RATE_OUTCOME"
+              }
+            },
+            "required": [
+              "denominator_scope"
+            ]
+          },
+          "then": {
+            "required": [
+              "estimand_id",
+              "estimand_version",
+              "numerator_definition_ref",
+              "outcome_taxonomy_ref"
+            ]
+          }
+        }
+      ]
     },
     "endpoint": {
       "type": "object",
@@ -367,11 +496,13 @@
         "assessment_state": {
           "enum": [
             "ASSESSED",
-            "CENSORED",
-            "INVALID",
             "NOT_ASSESSED",
+            "INVALID",
+            "PARTIAL",
+            "CENSORED",
             "UNAVAILABLE",
-            "UNKNOWN"
+            "AMBIGUOUS",
+            "UNRESOLVED"
           ]
         },
         "reason_code": {
@@ -441,7 +572,17 @@
         },
         "observation_state": {
           "type": "string",
-          "minLength": 1
+          "minLength": 1,
+          "enum": [
+            "ASSESSED",
+            "NOT_ASSESSED",
+            "INVALID",
+            "PARTIAL",
+            "CENSORED",
+            "UNAVAILABLE",
+            "AMBIGUOUS",
+            "UNRESOLVED"
+          ]
         },
         "denominator_memberships": {
           "type": "array",
@@ -464,7 +605,6 @@
         "event_id",
         "event_type",
         "timestamp",
-        "actor_id",
         "provenance",
         "event_type_vocabulary_ref"
       ],
@@ -545,7 +685,15 @@
         },
         "quality_state": {
           "type": "string",
-          "minLength": 1
+          "minLength": 1,
+          "enum": [
+            "VALID",
+            "DEGRADED",
+            "OCCLUDED",
+            "DROPPED",
+            "DUPLICATE",
+            "UNKNOWN"
+          ]
         },
         "provenance": {
           "type": "string",
@@ -557,7 +705,17 @@
         },
         "assessment_state": {
           "type": "string",
-          "minLength": 1
+          "minLength": 1,
+          "enum": [
+            "ASSESSED",
+            "NOT_ASSESSED",
+            "INVALID",
+            "PARTIAL",
+            "CENSORED",
+            "UNAVAILABLE",
+            "AMBIGUOUS",
+            "UNRESOLVED"
+          ]
         }
       },
       "additionalProperties": true
@@ -585,7 +743,14 @@
           "minLength": 1
         },
         "annotation_type": {
-          "type": "string"
+          "type": "string",
+          "enum": [
+            "INTENT",
+            "ACTOR_VISIBLE_CUE",
+            "TACTICAL_RUBRIC",
+            "OUTCOME_LABEL",
+            "OTHER"
+          ]
         },
         "label": {
           "type": "string"
