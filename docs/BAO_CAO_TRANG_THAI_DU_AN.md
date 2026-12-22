@@ -1111,3 +1111,13 @@ Trước khi thay đổi nội dung đã duyệt, kiểm tra sổ quyết địn
 - Phase 2 thêm Horner interval evaluation cho polynomial degree ≤ 4 và derivative coefficient generation, cùng test constant/degree-reduced polynomial, derivative enclosure, overflow và unsupported rounding mode.
 - Các hàm polynomial hiện chỉ là primitive kiểm thử độc lập; chưa được gọi bởi runtime CCD và chưa chứng minh root exclusion/TOI.
 - CI cho commit Phase 2 đang chờ xác nhận. PR #7 vẫn là draft; không merge hoặc bật runtime integration trước khi CI và review hoàn tất.
+
+
+## 15. DOC-093 Phase 4 — typed accelerated plane CCD — 2026-12-23
+
+- Đã thêm `CCDQueryStatus`, `CertifiedSweptSphereHit`, `CertifiedCCDResult` và API mới `queryCertifiedAcceleratedSphereAgainstPlane`.
+- Hệ số polynomial được tạo bằng interval arithmetic; query dùng conservative root isolation để trả TOI bracket.
+- Kiểm thử bao phủ impact, no-hit, initial overlap, tangent/initial-touch uncertainty, invalid normal và zero-duration.
+- GitHub Actions run #367 SUCCESS — Configure, Build, Test PASS trên ubuntu-latest.
+- Existing accelerated plane API, accelerated capsule API và World-Step chưa thay đổi; API mới chưa được scheduler sử dụng.
+- PR #7 vẫn draft; cần tiếp tục capsule piecewise geometry, projection-boundary handling và typed World-Step uncertainty/time-conservation trước khi cân nhắc integration.
