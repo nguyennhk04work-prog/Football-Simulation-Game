@@ -1,9 +1,9 @@
-<!-- DOC-011 | Đặc tả PSCIS và Player DNA | Phiên bản 1.0.1 | ĐỀ XUẤT | 2026-12-22 -->
+<!-- DOC-011 | Đặc tả PSCIS và Player DNA | Phiên bản 1.0.1 | KHUNG ĐÃ DUYỆT | 2026-12-22 -->
 
 # DOC-011 — Đặc tả dữ liệu cầu thủ PSCIS và Player DNA
 
 - Mã: DOC-011
-- Phiên bản: 1.0.0
+- Phiên bản: 1.0.1
 - Trạng thái: KHUNG PSCIS VÀ TAXONOMY ĐÃ DUYỆT; CHI TIẾT ĐỊNH LƯỢNG CHỜ THIẾT KẾ/PROTOTYPE
 - Phạm vi: Danh tính cầu thủ, hồ sơ mùa, biến thể thẻ và kho thẻ sở hữu.
 - Quan hệ: DOC-004, DOC-012, QLDA-002.
