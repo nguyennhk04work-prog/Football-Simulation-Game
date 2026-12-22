@@ -383,3 +383,12 @@ Rà soát source xác nhận TOI interval được chứng nhận, nhưng `Certi
 - Added DOC-095 as the implementation contract for interval enclosures of contact point/normal, shared-event residual and temporal-to-spatial uncertainty for sphere versus translating capsule.
 - Tolerances remain open pending unit-aware calibration; no arbitrary production thresholds are introduced.
 - This is a design handoff, not an implementation or certification claim. Accelerated overlapping TOI candidates continue to fail closed until enclosure code, tests and three-toolchain CI pass.
+
+
+## DOC-095 — Phase 1 enclosure primitive implementation (2026-12-22)
+
+- Added a standalone certified sphere-versus-translating-capsule contact-geometry enclosure API and implementation using the existing outward-rounded interval arithmetic.
+- Enclosure includes contact point, normal, signed separation and conservative point/normal deviation bounds over one caller-supplied shared event-time interval.
+- Added dedicated tests for static and moving geometry, broad brackets, degenerate capsule, near-axis ambiguity, strict tolerance and invalid inputs.
+- GCC/Clang/MSVC CI is in progress for the new module. Do not mark Phase 1 complete until all three toolchains pass.
+- Not integrated into World-Step; no multi-contact TOI clustering or production certification is claimed.
