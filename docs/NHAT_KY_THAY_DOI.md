@@ -97,3 +97,6 @@
 
 | 2026-12-22 | CHG-024 | AUD-002 — đồng bộ workbook và kiểm tra toàn vẹn | Tạo workbook V1.7 với các sheet đặc tả 18–26 cho đủ 9 nhóm; chuẩn hóa enum phân lớp và chiều giá trị; kiểm tra 88/88 mã khớp danh mục gốc, không thiếu/thừa/trùng. DOC-016 mục 20 ghi rõ kết quả và giới hạn. File Excel đã tạo trong phiên làm việc nhưng CHƯA được commit lên repository; không ghi nhận là đã cập nhật file nhị phân trên GitHub. Chưa hiệu chuẩn 0–99/OVR/gameplay. | ĐÃ GHI NHẬN, CHỜ ĐỒNG BỘ FILE |
 
+
+
+| 2026-12-22 | CHG-025 | AUD-002 — ma trận chồng lấn và ablation | Bổ sung DOC-016 mục 21: 12 cụm/cặp ưu tiên kiểm tra chồng lấn liên nhóm, telemetry tách pipeline và quy trình ablation 7 bước. Phân biệt giữ độc lập, giữ dạng mô tả/state, khóa gameplay hoặc chỉ xem xét gộp sau bằng chứng. Không thay đổi 88 ID hay quyết định thiết kế đã duyệt. | ĐÃ GHI NHẬN |
