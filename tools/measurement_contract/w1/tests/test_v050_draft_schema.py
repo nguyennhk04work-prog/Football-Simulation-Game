@@ -331,6 +331,18 @@ class DraftV050SchemaTests(unittest.TestCase):
         item["extensions"] = {"ATTR_DEF_01": ext}
         self.assertEqual([], validate_v050_extensions(item))
 
+    def test_reception_observation_cannot_belong_to_multiple_temporal_phases(self):
+        item = self.fixture()
+        ext = self.shared_first_touch_extension()
+        obs_id = item["observations"][0]["observation_id"]
+        ext["post_contact_observation_refs"] = [obs_id]
+        item["extensions"] = {"shared_first_touch": ext}
+        errors = validate_v050_extensions(item)
+        self.assertIn(
+            "V050_RECEPTION_OBSERVATION_PHASE_OVERLAP:SYN-RECEPTION-01:"
+            f"{obs_id}:incoming_state_observation_refs:post_contact_observation_refs",
+            errors,
+        )
     def test_source_event_identity_requires_both_namespace_and_id(self):
         item = self.fixture()
         item["events"][0]["source_event_id"] = "SRC-EVENT-01"
