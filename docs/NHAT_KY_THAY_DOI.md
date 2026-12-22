@@ -594,3 +594,14 @@
 - Added DOC-096 defining a transactional integration contract for accelerated multi-player contact clusters: gather without mutation, certify TOI cluster and shared-time geometry, solve normal PGS, then commit atomically.
 - The proposal keeps mixed static-plane/player clusters fail-closed, disables multi-contact friction, preserves existing single-contact/non-accelerated paths, and requires caller-supplied tolerances rather than inventing product tuning values.
 - Documentation only. No World-Step production code or runtime behavior changed. The proposal awaits explicit Project Owner approval before implementation.
+
+
+## CHG-175 — DOC-096 Phase-1 accelerated multi-player World-Step adapter (2026-12-22)
+
+- Project Owner duyệt DOC-096; bổ sung WorldStepManifoldConfig để caller cung cấp temporal hull width, geometry tolerances, PGS iteration budget và residual tolerance. Không thêm default vật lý.
+- Nối adapter vào accelerated World-Step: gather certified player/plane TOI không mutate; earliest-cluster gate; từ chối mixed plane/player; shared-time geometry enclosure; normal-only PGS; atomic commit; phát event theo stable target identity với cùng absolute time bracket.
+- Multi-contact friction bị tắt; single-contact và non-accelerated paths giữ nguyên. Thiếu manifold config không bật adapter.
+- Bổ sung kiểm thử hai cầu thủ đồng thời, permutation invariance và geometry failure không commit. Fixture ban đầu đặt impact đúng biên cuối step dẫn đến uncertainty; chuyển sang impact nằm trong khoảng nội bộ để kiểm thử manifold thực chất hơn.
+- GitHub Actions [run 51094280389](https://github.com/nguyennhk04work-prog/Football-Simulation-Game/actions/runs/51094280389) SUCCESS: GCC, Clang, MSVC và 11/11 CTest suites.
+- CI này xác nhận commit 3d71de65c9c88f7152aec4eca579ec0c024279de; các thay đổi sau đó chỉ gồm prevalidation target index/loại bỏ diagnostic tạm thời. Chờ run trên branch head cuối để xác nhận đầy đủ.
+- Chưa phải gameplay/production acceptance; mixed plane/player, friction manifold, persistent support, world-scale tuning và calibration tiếp tục mở.
