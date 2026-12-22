@@ -693,3 +693,14 @@
 - PR #5 vẫn Draft; PR #4 và `main` không bị merge hoặc sửa.
 
 - Phase A–B đã đạt CI; bắt đầu chuẩn bị Phase C (shared-time manifold với nhiều capsule tăng tốc). Chưa bật Phase C runtime cho đến khi geometry/TOI/solver contract được mở rộng và kiểm thử độc lập.
+
+
+## CHG-184 — DOC-099 Phase C shared-time manifold cho nhiều target tăng tốc (2026-12-22)
+
+- Mở rộng `CertifiedContactGeometry` để dựng capsule target pose bằng constant translational acceleration trong cùng event-time interval.
+- Bổ sung `capsuleAcceleration` vào `SharedGeometryCandidate`; shared geometry coordinator kiểm tra finite-state và chứng nhận từng contact tại một shared TOI thuộc common intersection.
+- World-Step Phase C gather accelerated sphere/capsule TOI cho nhiều player; normal manifold dùng vận tốc từng target tại shared TOI; capsule/body states của toàn bộ player được precompute và kiểm tra finite trước atomic commit.
+- External acceleration tiếp tục được giữ nguyên sau impact; các target cùng ID giữ một body state; mixed static-plane/player manifold và uncertain temporal cluster tiếp tục fail-closed.
+- Bổ sung regression hai player cùng tăng tốc trong một manifold: stable ID ordering, shared event time/brackets, impulse, external acceleration preservation và time conservation.
+- GitHub Actions [run 51112201798](https://github.com/nguyennhk04work-prog/Football-Simulation-Game/actions/runs/51112201798) SUCCESS trên commit `5600dff59f2fb016bf0baa4c0c478106f1a506fd`: GCC, Clang, MSVC; 11/11 CTest suites trên mỗi compiler.
+- Phase D (support → separation → impact transitions) và Phase E (full regression/review) chưa triển khai. PR #5 Draft; PR #4 và `main` không bị merge hoặc sửa.
