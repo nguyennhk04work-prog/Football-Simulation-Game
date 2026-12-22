@@ -83,3 +83,10 @@ This is structural CI coverage only. It does not establish component decompositi
 ## 8. CI correction note
 
 The first workflow run after adding the registry tests failed in the negative fixture for missing columns: the CSV test writer rejected extra dictionary keys before the validator could inspect the intentionally incomplete header. This was a test-fixture construction defect, not a registry-data defect. The fixture now uses extrasaction=ignore so it writes only the selected test columns. The subsequent GitHub Actions result has not yet been confirmed; do not treat CI as passing until that run completes.
+
+
+## 9. Verified CI result
+
+GitHub Actions run #8 (50984965986), on commit 3085069bc412b99aae7897cda7ba20dc07b78c66, completed successfully. CPython 3.12 compileall passed; all 25 unit tests passed (20 existing pilot contract tests plus 5 registry structural fixtures); the registry structural command reported `AUD-002 registry structural validation: 88/88 PASS`.
+
+Interpretation: the staging CSV has structural integrity and its safety gates are enforced by CI. This does not mean that all 88 measurement contracts are decomposed, that validator rules cover all 88 attributes, or that any attribute has empirical/scientific validation.
