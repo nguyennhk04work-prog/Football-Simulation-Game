@@ -1169,4 +1169,4 @@ Trước khi thay đổi nội dung đã duyệt, kiểm tra sổ quyết địn
 - World-Step chứng nhận interval trong capsule translating frame và commit đồng thời ball/player state sau khi toàn bộ geometry/solver/budget/finite gates pass.
 - Có regression cho dynamic player đơn, player external acceleration, hai dynamic players ép bóng từ hai phía và fail-closed khi accelerated target motion nằm ngoài support scope.
 - Accelerated target CCD cho cầu thủ chưa có; gia tốc của cầu thủ ngoài initial certified support set trả NumericalUncertainty. Mixed plane/player support vẫn fail-closed.
-- PR #4 Draft, chưa merge. CI run 51104098923 cho commit b309246c9d7d4434ce742b584ac35901a8af1b69 đang chạy tại thời điểm cập nhật; chưa nghiệm thu DOC-098 runtime.
+- PR #4 Draft, chưa merge. GitHub Actions [run 51104098923](https://github.com/nguyennhk04work-prog/Football-Simulation-Game/actions/runs/51104098923) SUCCESS trên commit `b309246c9d7d4434ce742b584ac35901a8af1b69`: GCC, Clang, MSVC Build PASS và 11/11 CTest suites PASS. DOC-098 vẫn là implementation candidate; chưa có gameplay calibration hoặc nghiệm thu production.
