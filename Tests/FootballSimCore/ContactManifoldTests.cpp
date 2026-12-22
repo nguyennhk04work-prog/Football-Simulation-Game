@@ -159,6 +159,26 @@ void testSeparatedLaterTOIIsNotAddedToEarliestCluster() {
            "later disjoint TOI remains outside earliest contact manifold");
 }
 
+void testDuplicateStableContactIdentityIsRejected() {
+    const CollisionBodyState ball{{-2.0, -1.0, 0.0}, 1.0};
+    const auto duplicateA = constraint(5U, {1.0, 0.0, 0.0});
+    const auto duplicateB = constraint(5U, {0.0, 1.0, 0.0});
+    const auto solve = solveNormalImpactManifold(
+        ball, {duplicateA, duplicateB}, 0.0, 8U, 1e-10);
+    expect(solve.status == ManifoldSolveStatus::InvalidInput,
+           "duplicate stable contact identities are rejected by the PGS solver");
+
+    const std::vector<ContactTimeCandidate> duplicateCandidates{
+        {ManifoldTargetKind::PlayerCapsule, 5U, 0U,
+         numeric::Interval::bounds(0.2, 0.2000000001)},
+        {ManifoldTargetKind::PlayerCapsule, 5U, 0U,
+         numeric::Interval::bounds(0.2, 0.2000000001)}};
+    const auto cluster = clusterEarliestContactTimes(duplicateCandidates, 1e-8);
+    expect(cluster.status == TimeClusterStatus::InvalidInput &&
+               cluster.candidateIndices.empty(),
+           "duplicate stable candidate identities are rejected by TOI clustering");
+}
+
 void testInvalidAndZeroBudgetInputsFailClosed() {
     const auto invalid = solveStaticSupportAcceleration(
         {0.0, 0.0, -1.0}, {{{0.0, 0.0, 2.0}, {}, 0.0}}, 8U, 1e-10);
@@ -184,6 +204,7 @@ int main() {
     testPairwiseOverlapWithoutCommonIntersectionFailsClosed();
     testTOIHullWidthLimitFailsClosed();
     testSeparatedLaterTOIIsNotAddedToEarliestCluster();
+    testDuplicateStableContactIdentityIsRejected();
     if (failures != 0) return 1;
     std::cout << "Contact manifold: all tests passed\n";
     return 0;
