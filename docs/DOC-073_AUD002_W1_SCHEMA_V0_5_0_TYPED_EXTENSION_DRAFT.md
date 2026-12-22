@@ -130,3 +130,15 @@ Synthetic tests cover valid cognition and non-cue references, dangling cue, acto
 GitHub Actions run [#50](https://github.com/nguyennhk04work-prog/Football-Simulation-Game/actions/runs/51010896928) SUCCESS. The earlier run #49 exposed a test-fixture construction error (the alleged wrong-opportunity observation was actually linked to the same opportunity); the test was corrected to use a distinct, unresolved opportunity ID and rerun successfully. No production validator behavior was changed.
 
 **Explicit limits:** these guards do not determine actor visibility/partial occlusion, cue category, response timeout or closure boundary, false-alarm denominator, feasible action-set semantics, reachability, reception lifecycle, required post-contact horizon, score output or OVR. The shared first-touch temporal labels are structural consistency checks for supplied references, not domain approval of a measurement window. Draft harness remains opt-in and is not called by production CLI.
+
+
+## 9. Additional draft guards — decision responses and local identifier uniqueness
+
+The isolated semantic harness now also:
+- rejects duplicate actor-view, cue, detection-response, decision-response and non-cue-opportunity IDs within each cognition extension namespace;
+- rejects a detection event that predates the referenced non-cue opportunity event;
+- validates decision-response cue/event/evidence references, actor consistency and decision-at-or-after-cue-onset ordering.
+
+Synthetic positive/negative tests cover valid decision references, decision before cue onset, duplicate cue ID and detection before non-cue opportunity. GitHub Actions [run #52](https://github.com/nguyennhk04work-prog/Football-Simulation-Game/actions/runs/51011171685) SUCCESS; the W1 test stage reports 44 tests passing, and the complete pipeline including registry structure and the three existing PHY_03 fixtures passed.
+
+The harness still does not validate feasible-action-set contents or selected-action membership: those require an approved action-set namespace and semantics. It also does not infer cue closure/timeout or any performance score.
