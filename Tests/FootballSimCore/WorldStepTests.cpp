@@ -182,6 +182,48 @@ void testPlaneValidationRejectsInvalidNormal() {
            "world step rejects a non-unit static-plane normal");
 }
 
+void testAcceleratedBallPlaneImpactsAndRemainder() {
+    WorldStepInput input{3.5, {{0.0, 0.0, 5.0}, 0.5}, {{}, 1.0},
+                         {}, {}, 1.0, 0.0, 4, 42};
+    input.staticPlane = PlaneCollider{{0.0, 0.0, 1.0}, 0.0};
+    input.ballAcceleration = {0.0, 0.0, -10.0};
+    const auto result = stepWorld(input);
+    expect(result.status == WorldStepStatus::Completed,
+           "accelerated ball world step completes through repeated plane impacts");
+    expect(result.events.size() == 2U,
+           "accelerated ball detects both the first impact and later return impact");
+    if (result.events.size() == 2U) {
+        near(result.events[0].timeSeconds, std::sqrt(0.9),
+             "first gravity-driven impact uses exact accelerated TOI");
+        expect(result.events[1].timeSeconds > result.events[0].timeSeconds,
+               "second impact occurs after the rebound flight");
+        expect(result.events[0].target == WorldContactTarget::StaticPlane &&
+               result.events[1].target == WorldContactTarget::StaticPlane,
+               "accelerated impact events identify static plane target");
+    }
+    expect(result.ball.center.z >= 0.5 - 1e-8,
+           "accelerated ball remains outside plane after impact scheduling");
+    near(result.elapsedSeconds + result.remainingSeconds, input.durationSeconds,
+         "accelerated world step conserves requested time");
+}
+
+void testAcceleratedBallRejectsPlayerCapsules() {
+    WorldStepInput input{0.5, {{0.0, 0.0, 5.0}, 0.5}, {{}, 1.0},
+                         {}, {player(1, 0.0, 0.0)}, 0.5, 0.0, 2};
+    input.ballAcceleration = {0.0, 0.0, -9.8};
+    throws([&] { (void)stepWorld(input); },
+           "accelerated ball rejects player capsules until curved-path CCD exists");
+}
+
+void testAcceleratedBallRejectsUnsupportedRestingContact() {
+    WorldStepInput input{0.1, {{0.0, 0.0, 0.5}, 0.5}, {{}, 1.0},
+                         {}, {}, 0.5, 0.0, 2};
+    input.staticPlane = PlaneCollider{{0.0, 0.0, 1.0}, 0.0};
+    input.ballAcceleration = {0.0, 0.0, -9.8};
+    throws([&] { (void)stepWorld(input); },
+           "accelerated ball rejects unsupported initial resting contact");
+}
+
 void testDuplicateIdsRejected() {
     WorldStepInput input{0.1, {{}, 0.25}, {{}, 1.0}, {},
                          {player(4, 1.0, 0.0), player(4, 2.0, 0.0)}, 0.0, 0.0, 2};
@@ -201,6 +243,9 @@ int main() {
     testStaticPlaneContactIsScheduledAndResolved();
     testPlaneAndPlayerContactsUseEarliestTime();
     testPlaneValidationRejectsInvalidNormal();
+    testAcceleratedBallPlaneImpactsAndRemainder();
+    testAcceleratedBallRejectsPlayerCapsules();
+    testAcceleratedBallRejectsUnsupportedRestingContact();
     testDuplicateIdsRejected();
     if (failures != 0) { std::cerr << failures << " test assertion(s) failed\n"; return 1; }
     std::cout << "World step: all tests passed\n";
