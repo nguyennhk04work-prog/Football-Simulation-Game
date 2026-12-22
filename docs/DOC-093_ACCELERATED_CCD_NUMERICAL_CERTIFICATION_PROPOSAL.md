@@ -3,7 +3,7 @@
 - **Mã tài liệu:** DOC-093
 - **Phiên bản:** 0.1.0
 - **Ngày:** 2026-12-22
-- **Trạng thái:** PROPOSAL — CHỜ PROJECT OWNER DUYỆT; CHƯA THAY ĐỔI RUNTIME
+- **Trạng thái:** APPROVED FOR IMPLEMENTATION — PHASE 1 IN REVIEW; RUNTIME CCD CHƯA THAY ĐỔI
 - **Tài liệu liên quan:** DOC-089, DOC-092, DEC-028
 
 ## 1. Mục tiêu
@@ -96,4 +96,36 @@ Không triển khai resting-contact/manifold solver, finite pitch/goals, angular
 3. Chấp thuận root isolation bảo thủ: khi tiếp tuyến/near-degenerate không chứng minh được thì trả `Uncertain`, thay vì tự đoán hit/miss.
 4. Chấp thuận World-Step xử lý TOI intervals chồng lấn bằng trạng thái uncertain/fail-safe thay vì tie-break trên ước lượng không có chứng nhận.
 
-**Cho đến khi được duyệt:** chỉ review và thiết kế; không thay đổi runtime CCD/World-Step, không đổi API công khai và không thay đổi gameplay behavior.
+**Ghi nhận phê duyệt:** Project Owner đã duyệt cả bốn nguyên tắc tại Mục 8 trong hội thoại ngày 2026-12-23. Phê duyệt cho phép triển khai theo lát, có kiểm thử và fail-closed; không đồng nghĩa solver đã được chứng nhận hoặc cho phép bỏ qua các tiêu chí nghiệm thu.
+
+## 9. Nhật ký triển khai sau phê duyệt
+
+### Phase 1 — interval arithmetic primitives (PR #7)
+
+- Tạo `NumericInterval` và các phép cộng, trừ, nhân, chia, căn bậc hai với mở rộng bound ra ngoài bằng `std::nextafter`.
+- Phép chia từ chối mẫu số chứa 0; căn bậc hai từ chối miền âm; overflow, NaN/infinity và outward bound không hữu hạn trả `nullopt` để caller xử lý như uncertainty, không được hiểu là NoHit.
+- Guard runtime yêu cầu `long double` được platform quảng bá là IEC 60559 và rounding mode hiện tại là `FE_TONEAREST`; tất cả phép toán trả unsupported nếu môi trường không đáp ứng.
+- Thêm strict floating-point build options: GCC/Clang `-fno-fast-math -ffp-contract=off`; MSVC `/fp:strict`.
+- Thêm test cho sign combinations, signed zero, subnormal, overflow, NaN/infinity, denominator chứa zero và rounding mode không hỗ trợ.
+- **Giới hạn:** đây là primitive đầu tiên, chưa phải chứng nhận số học đa nền tảng. Cần xác nhận compiler/libm behavior, rounding guarantees và CI matrix; không dùng nó trong runtime CCD cho đến khi root isolation và API uncertainty hoàn tất.
+- PR #7 đang mở ở trạng thái draft; GitHub Actions cho nhánh này chưa có run/check result được xác nhận tại thời điểm ghi nhận.
+
+### Phase 2 — polynomial interval enclosure (chưa bắt đầu)
+
+- Xây Horner interval evaluation cho polynomial degree ≤ 4 và derivative.
+- Thêm domain subdivision, interval bounds và budget exhaustion trả Uncertain.
+- Chứng minh root exclusion; không được dùng sampling làm bằng chứng NoHit.
+
+### Phase 3 — conservative root isolation (chưa bắt đầu)
+
+- Xử lý simple roots, roots sát nhau, double/tangent roots, endpoints và degree reduction.
+- Cô lập TOI bracket và kiểm tra bracket width; trường hợp không chứng minh được trả Uncertain.
+
+### Phase 4 — geometry/World-Step integration (chưa bắt đầu)
+
+- Áp dụng cho projection boundary và các feature region của capsule.
+- Thêm typed query result và adapter compatibility có fail-closed behavior.
+- World-Step so sánh TOI intervals; interval overlap không phân định được phải dừng ở trạng thái uncertain, bảo toàn elapsed/remaining time.
+- Chỉ xóa guard hiện tại khi resting-contact policy có kiểm chứng riêng.
+
+**Boundary hiện tại:** không thay đổi `AcceleratedCapsuleCCD.cpp`, public collision API hoặc World-Step behavior trong Phase 1.
