@@ -3,7 +3,7 @@
 - **Document ID:** DOC-059
 - **Version:** 0.1.0
 - **Date:** 2026-12-22
-- **Status:** PROJECT OWNER DECISION REQUIRED
+- **Status:** OWNER DECISION RECORDED — OPTION C APPROVED
 - **Parent:** DOC-016, DOC-054, DOC-057, DOC-058
 - **Decision scope:** Construct ownership and measurement separation only. No source change is applied by this pack.
 
@@ -69,3 +69,13 @@ Select one:
 - **C** — Preserve both unchanged and disable separate scoring pending evidence (**recommended interim option**).
 
 No workbook or source changes will be made until the owner decision is recorded.
+
+
+## 6. Owner decision record
+
+- **Selected option:** C — Preserve both source definitions and IDs unchanged; defer construct separation and disable independent scoring pending evidence.
+- **Approval source:** Explicit project-owner response in the project conversation: "C. Duyệt. Tiếp tục."
+- **Approval date:** 2026-12-22.
+- **Governance effect:** This decision authorizes an interim hold only. It does not approve a permanent merge, split, deletion, reclassification, source-definition rewrite, formal measure ID, validator, normalized score, OVR/G10 contribution or runtime binding.
+- **Required future evidence:** controlled matched-reception tests, discriminant validity, incremental validity/ablation against TECH_02/BALL_02 and a reviewed construct map.
+- **Reopen condition:** only through a new documented proposal supported by evidence and explicit owner approval.
