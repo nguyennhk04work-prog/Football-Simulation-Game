@@ -137,6 +137,16 @@ enum class ManifoldAttempt { NotApplicable, Committed, Uncertain, IterationLimit
         numeric::Interval::point(result.remainingSeconds) * geometry.commonIntersection;
     if (!absoluteTime.isValid()) return ManifoldAttempt::Uncertain;
 
+    const bool hasPositiveImpulse = std::any_of(
+        solved.accumulatedNormalImpulses.begin(), solved.accumulatedNormalImpulses.end(),
+        [](double impulse) { return impulse > 0.0; });
+    if (advance == 0.0 && !hasPositiveImpulse) {
+        // A zero-time resting/separating manifold must be suppressed, not re-emitted.
+        for (const auto& contact : geometry.contacts)
+            ignoredAtCurrentTime.insert(contact.targetId);
+        return ManifoldAttempt::Committed;
+    }
+
     // Allocate event storage before mutating state so allocation failure cannot split the commit.
     result.events.reserve(result.events.size() + geometry.contacts.size());
     // Atomic commit: all gates have passed; update positions, velocities and events together.
