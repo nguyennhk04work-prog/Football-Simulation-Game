@@ -1,10 +1,10 @@
-<!-- DOC-016 | AUD-002 — Rà soát và chuẩn hóa từ điển thuộc tính Player DNA | Phiên bản 0.7.0 | BẢN RÀ SOÁT, CHỜ DUYỆT | 2026-12-22 -->
+<!-- DOC-016 | AUD-002 — Rà soát và chuẩn hóa từ điển thuộc tính Player DNA | Phiên bản 1.0.0 | BẢN RÀ SOÁT, CHỜ DUYỆT | 2026-12-22 -->
 
 # DOC-016 — AUD-002: Rà soát và chuẩn hóa từ điển thuộc tính Player DNA
 
 - Mã: DOC-016
-- Phiên bản: 0.7.0
-- Trạng thái: AUD-002 ĐANG TRIỂN KHAI; NHÓM KỸ THUẬT, THỂ CHẤT, TƯ DUY & TÂM LÝ, TẤN CÔNG, PHÒNG NGỰ VÀ THỦ MÔN CÓ BẢN NHÁP CHỜ DUYỆT
+- Phiên bản: 1.0.0
+- Trạng thái: HOÀN TẤT BẢN NHÁP ĐỊNH NGHĨA 9/9 NHÓM; CHỜ DUYỆT, HIỆU CHUẨN VÀ TÍCH HỢP WORKBOOK
 - Ngày: 2026-12-22
 - Đầu vào: workbook V1.1 đã duyệt; DOC-011 v1.0.1; DOC-012 v1.0.1; DOC-014 v1.0.0.
 - Phạm vi: 88 thuộc tính trong sheet 04; đối chiếu taxonomy Player DNA chín nhóm; rà ranh giới với kỹ năng, đặc tính, archetype, hành vi AI và trạng thái phong độ.
@@ -353,3 +353,142 @@ Các ranh giới quan trọng:
 - AI phải phân biệt lỗi dự báo, lỗi chọn vị trí, lỗi quyết định, lỗi phản ứng và lỗi thực thi. Không quy mọi bàn thua cho phản xạ thấp.
 - Trước khi dùng thuộc tính tổng hợp, phải chứng minh giá trị dự báo tăng thêm so với các thuộc tính thành phần bằng kiểm thử ablation và telemetry.
 - Chưa chốt điểm neo 0–99, OVR, trọng số hoặc công thức gameplay.
+
+
+## 16. AUD-002 — nhóm Tương tác bóng: bản chuẩn hóa đề xuất
+
+**Trạng thái:** BẢN NHÁP THIẾT KẾ; CHƯA ĐƯỢC DUYỆT/CHƯA HIỆU CHUẨN.  
+**Nguồn:** 7 mã ATTR_BALL_01–07 trong sheet 04_TU_DIEN_THUOC_TINH của workbook V1.6.
+
+Nhóm này mô tả cách cầu thủ tiếp xúc, điều khiển và duy trì quan hệ cơ thể–bóng trong các tình huống có bóng. Không thay thế thư viện kỹ năng, thuộc tính kỹ thuật chuyền/sút/rê bóng, vật lý bóng hoặc năng lực thể chất. Kết quả thực tế chịu ảnh hưởng của tốc độ/hướng/xoáy bóng, mặt sân, áp lực đối thủ, tư thế và trạng thái cơ thể.
+
+### 16.1. Định nghĩa thao tác và ranh giới
+
+| Mã | Thuộc tính | Định nghĩa thao tác đề xuất | Ranh giới với thuộc tính gần nghĩa | Phân lớp / chiều giá trị | Subsystem |
+|---|---|---|---|---|---|
+| ATTR_BALL_01 | Chất lượng tiếp xúc bóng đầu tiên | Khả năng tạo lần chạm đầu tiên có kiểm soát sau khi nhận bóng, đưa bóng tới trạng thái thuận lợi cho hành động kế tiếp. Đo sai số giữa trạng thái bóng sau chạm và trạng thái mục tiêu, đồng thời xét khả năng tiếp tục hành động. | Đánh giá chất lượng kết quả của lần chạm đầu tiên; không đồng nhất với Hướng đỡ bóng (chủ đích định hướng), Độ ổn định khi chạm bóng (độ lặp lại), Khống chế bóng bổng (miền bóng trên không) hay một kỹ năng đỡ bước một cụ thể. | Năng lực nền theo mùa; HIGHER_IS_BETTER | Ball Interaction / First Contact |
+| ATTR_BALL_02 | Hướng đỡ bóng | Khả năng chủ động lựa chọn và tạo hướng thoát bóng ngay ở lần chạm nhận bóng, đưa bóng về phía không gian/mục tiêu có lợi. Đo sai lệch hướng và mức phù hợp với lựa chọn tình huống trong các góc nhận bóng chuẩn hóa. | Đo hướng và ý đồ định hướng, không đo độ sạch của tiếp xúc (01), độ lặp lại (04) hay khả năng thoát pressing tổng thể vốn còn phụ thuộc nhận thức và quyết định. | Năng lực nền theo mùa; HIGHER_IS_BETTER | Ball Interaction / First-Touch Direction |
+| ATTR_BALL_03 | Bảo vệ bóng | Khả năng duy trì quyền kiểm soát khi đối thủ áp sát bằng cách đặt cơ thể, che bóng, điều chỉnh khoảng cách bóng và chọn thời điểm xoay/nhả bóng. Đo thời gian giữ quyền kiểm soát và tỷ lệ giữ bóng có điều kiện theo cường độ/kiểu áp lực. | Không phải Sức mạnh thuần túy, Thăng bằng, Kèm người hay Rê bóng qua đối thủ. Tách chất lượng sử dụng cơ thể khỏi thể hình, sức mạnh, trọng tài, hỗ trợ đồng đội và quyết định chuyền. | Năng lực nền theo mùa; HIGHER_IS_BETTER | Ball Interaction / Shielding |
+| ATTR_BALL_04 | Độ ổn định khi chạm bóng | Mức độ nhất quán của chất lượng tiếp xúc qua nhiều lần lặp lại trong điều kiện tương đương nhưng có biến thiên nhỏ về tốc độ, hướng, tư thế và áp lực. Đo độ phân tán kết quả sau khi kiểm soát độ khó đầu vào. | Là độ ổn định/ít biến thiên, không phải mức tốt nhất của một lần chạm (01), hướng đỡ bóng (02) hoặc độ ổn định phong độ toàn trận/toàn mùa. Phải kiểm tra không trùng ATTR_COND_01. | Năng lực nền về độ nhất quán; HIGHER_IS_BETTER trên điểm ổn định đã chuẩn hóa | Ball Interaction / Contact Consistency |
+| ATTR_BALL_05 | Tiếp xúc bóng bằng chân không thuận | Khả năng thực hiện tiếp xúc có kiểm soát bằng chân không thuận trong các hành động nhận, chạm, giữ và điều chỉnh bóng được định nghĩa. Đo chất lượng tuyệt đối của chân không thuận và chênh lệch với chân thuận trong cùng điều kiện. | Không phải thuộc tính chân thuận chung hay chỉ là độ chính xác sút/chuyền chân không thuận. Phải xác định phạm vi hành động; không suy ra năng lực từ tần suất chọn chân. Có thể cần profile theo từng chân/hành động. | Năng lực nền theo mùa, có thể profile theo chân; HIGHER_IS_BETTER | Ball Interaction / Footedness |
+| ATTR_BALL_06 | Khống chế bóng bổng | Khả năng kiểm soát bóng đến từ quỹ đạo trên không bằng bề mặt tiếp xúc phù hợp, đưa bóng về trạng thái có thể chơi tiếp. Đo sai số bóng sau chạm, tỷ lệ giữ quyền kiểm soát và chất lượng hành động kế tiếp theo loại quỹ đạo. | Khác Kiểm soát bóng bổng của thủ môn, Đánh đầu có chủ đích, tiếp xúc bóng sệt và khả năng bật nhảy. Phạm vi là khống chế bóng bổng của cầu thủ ngoài thủ môn. | Năng lực nền theo mùa; HIGHER_IS_BETTER | Ball Interaction / Aerial Ball Control |
+| ATTR_BALL_07 | Phối hợp thân người với bóng | Khả năng đồng bộ tư thế, trọng tâm, hướng hông/thân, chân trụ và khoảng cách bóng khi tiếp xúc hoặc chuyển tiếp giữa các lần chạm. Đo sai số tư thế–bóng, trạng thái sẵn sàng và tỷ lệ tiếp xúc đúng trong chuyển động có bóng. | Là phối hợp cơ thể trong quan hệ trực tiếp với bóng; khác Điều phối chuyển động (phối hợp vận động tổng quát), Thăng bằng, Hướng thân người và kỹ thuật rê bóng cụ thể. | Năng lực nền theo mùa; HIGHER_IS_BETTER | Ball Interaction / Body-Ball Coordination |
+
+### 16.2. Scenario test phân biệt tối thiểu
+
+1. **Chất lượng tiếp xúc đầu tiên:** phát bóng sệt với biến thể tốc độ, góc và xoáy; đo sai số trạng thái bóng sau chạm, khoảng cách bóng và khả năng thực hiện hành động kế tiếp.
+2. **Hướng đỡ bóng:** giữ độ khó đường bóng tương đương, thay đổi vị trí đối thủ/không gian thoát; đo hướng bóng sau chạm so với hướng có lợi, không chấm bằng kết quả chuyền sau đó.
+3. **Bảo vệ bóng:** đối thủ tiếp cận từ trước, bên và sau với áp lực định lượng; đo che bóng, khoảng cách bóng, thời gian giữ quyền kiểm soát và lỗi mất bóng; có đối chứng thể hình/sức mạnh.
+4. **Độ ổn định khi chạm bóng:** lặp lại bộ tình huống nhiều lần với nhiễu nhỏ có kiểm soát; so sánh độ phân tán, không chỉ điểm trung bình; kiểm tra riêng với ATTR_COND_01.
+5. **Chân không thuận:** thực hiện cùng bộ tiếp xúc bằng hai chân ở tư thế/độ khó tương đương; ghi chất lượng tuyệt đối từng chân và chênh lệch; không dùng tần suất chọn chân.
+6. **Khống chế bóng bổng:** thay đổi độ cao, tốc độ, xoáy, điểm rơi và tư thế; ghi sai số bóng sau chạm, khả năng giữ bóng và chất lượng pha kế tiếp; tách đánh đầu có chủ đích.
+7. **Phối hợp thân người với bóng:** nhận/chạm bóng khi đứng, xoay, chạy và chịu áp lực nhẹ; ghi đồng bộ thân–hông–chân trụ–bóng và khả năng duy trì hành động kế tiếp.
+
+### 16.3. Phân lớp, hiệu chuẩn và điều kiện chấp nhận
+
+- Cả 7 mục là đề xuất năng lực nền theo mùa; ATTR_BALL_05 có thể cần profile theo chân nếu dữ liệu chứng minh cần thiết.
+- HIGHER_IS_BETTER chỉ áp dụng cho điểm năng lực đã chuẩn hóa. Sai số khoảng cách/góc/độ phân tán là đại lượng đo gốc, phải biến đổi có kiểm soát.
+- Không dùng tỷ lệ mất bóng, số lần chạm, số lần dùng chân không thuận hoặc thời gian giữ bóng thô làm proxy trực tiếp; hiệu chỉnh theo số cơ hội, độ khó đường bóng, áp lực, vị trí sân và lựa chọn chiến thuật.
+- Telemetry tối thiểu: trạng thái bóng trước/sau chạm, vận tốc/hướng/xoáy, bộ phận tiếp xúc, chân sử dụng, tư thế/vận tốc cầu thủ, đối thủ gây áp lực, mục tiêu hành động, độ khó, kết quả chạm và hành động kế tiếp.
+- Chạy ablation giữa 01/02/04/07; giữa 03 với sức mạnh/thăng bằng; giữa 07 với điều phối chuyển động. Không để nhiều thuộc tính cùng điều khiển một biến vật lý nếu chưa chứng minh đóng góp độc lập.
+- Chưa chốt điểm neo 0–99, trọng số OVR hoặc tác động trực tiếp gameplay.
+
+## 17. AUD-002 — nhóm Chuyển động: bản chuẩn hóa đề xuất
+
+**Trạng thái:** BẢN NHÁP THIẾT KẾ; CHƯA ĐƯỢC DUYỆT/CHƯA HIỆU CHUẨN.  
+**Nguồn:** 8 mã ATTR_MOVE_01–08 trong sheet 04_TU_DIEN_THUOC_TINH của workbook V1.6.
+
+Nhóm này mô tả khả năng điều khiển và tổ chức chuyển động cơ thể trong không gian. Phải phân biệt năng lực vận động với kết quả do hoạt ảnh, bộ điều khiển locomotion, tốc độ tối đa, gia tốc, thể hình, bề mặt sân và trạng thái thể lực. Không dùng thuộc tính để thay thế Motion Matching hoặc làm thông số hoạt ảnh trực tiếp khi chưa kiểm chứng.
+
+### 17.1. Định nghĩa thao tác và ranh giới
+
+| Mã | Thuộc tính | Định nghĩa thao tác đề xuất | Ranh giới với thuộc tính gần nghĩa | Phân lớp / chiều giá trị | Subsystem |
+|---|---|---|---|---|---|
+| ATTR_MOVE_01 | Bán kính xoay người | Khả năng đổi hướng quỹ đạo khi đang di chuyển, thể hiện qua bán kính/quãng đường cần thiết để hoàn thành góc quay mục tiêu ở vận tốc đầu vào xác định. Điểm năng lực cao biểu thị khả năng quay gọn hơn trong cùng điều kiện. | Khác tốc độ đổi hướng tức thời (03), giảm tốc trước khi quay (02), độ linh hoạt khớp và tốc độ tối đa. Đại lượng bán kính vật lý nhỏ hơn có thể tốt hơn nên phải đảo/chuẩn hóa khi tạo điểm năng lực. | Năng lực nền; HIGHER_IS_BETTER trên điểm đã đảo từ bán kính | Locomotion / Turning |
+| ATTR_MOVE_02 | Giảm tốc | Khả năng hãm vận tốc và ổn định cơ thể khi chuyển từ chạy sang chậm/dừng hoặc chuẩn bị hành động kế tiếp. Đo quãng đường/thời gian hãm và sai số điểm dừng ở vận tốc đầu vào chuẩn hóa. | Khác Tăng tốc, Tốc độ tối đa, Đổi hướng (03) và Thăng bằng. Không coi giảm tốc càng mạnh vô hạn càng tốt; đánh giá hãm có kiểm soát, không mất tư thế. | Năng lực nền; HIGHER_IS_BETTER trên chất lượng hãm đã chuẩn hóa | Locomotion / Deceleration |
+| ATTR_MOVE_03 | Đổi hướng | Khả năng thay đổi vector vận tốc sang hướng mới trong thời gian xác định, xét góc đổi, vận tốc duy trì và chi phí quãng đường. Đo độ trễ, thời gian hoàn thành và sai số theo góc/vận tốc đầu vào. | Khác Bán kính xoay người (độ gọn hình học), Giảm tốc (hãm vận tốc), Tốc độ bước đầu. Phải quy định rõ tình huống có bóng/không bóng. | Năng lực nền; HIGHER_IS_BETTER trên chất lượng đổi hướng | Locomotion / Change of Direction |
+| ATTR_MOVE_04 | Tốc độ bước đầu | Khả năng tạo dịch chuyển hiệu quả trong vài bước đầu sau khi bắt đầu chạy hoặc khởi động lại từ trạng thái gần đứng yên. Đo thời gian đạt các mốc vận tốc/quãng đường ngắn trong tư thế xuất phát chuẩn hóa. | Khác Tăng tốc tổng thể trên quãng dài, Tốc độ tối đa và Sức bật. Cố định tư thế, chân xuất phát, độ trượt và lực cản. | Năng lực nền; HIGHER_IS_BETTER | Locomotion / Initial Steps |
+| ATTR_MOVE_05 | Độ dài sải chân | Đặc trưng chiều dài dịch chuyển trung bình mỗi chu kỳ bước ở dải tốc độ/điều kiện xác định, xét cùng tần số bước và tỷ lệ cơ thể. | Không đồng nghĩa tốc độ chạy: tốc độ còn phụ thuộc tần số bước và khả năng tạo lực. Sải dài không mặc định tốt; có thể làm giảm hiệu quả hoặc mất kiểm soát. | DESCRIPTIVE; lưu đặc trưng động học, chưa ánh xạ tốt/xấu trực tiếp | Locomotion / Gait Profile |
+| ATTR_MOVE_06 | Hiệu quả chạy | Mức hiệu quả chuyển nỗ lực thành dịch chuyển trong điều kiện tốc độ, quãng đường và tải chuẩn hóa; xem xét chi phí năng lượng/mức mệt trên đơn vị công việc cùng chất lượng cơ học chạy. | Khác Tốc độ tối đa, Sức bền, Chống chịu mệt mỏi. Không suy ra từ quãng đường chạy thô hoặc số lần bứt tốc; tránh tính trùng biến tiêu hao thể lực của hệ thống stamina. | Năng lực nền; HIGHER_IS_BETTER trên hiệu suất/chi phí đã chuẩn hóa | Locomotion / Running Economy |
+| ATTR_MOVE_07 | Hướng thân người | Khả năng định hướng thân/hông theo hướng di chuyển, bóng, đối thủ hoặc mục tiêu quan sát mà vẫn duy trì tư thế sẵn sàng. Đo sai số hướng thân so với mục tiêu và chi phí chuyển tư thế. | Khác Nhận thức không gian, Điều phối chuyển động, Bán kính xoay người và Phối hợp thân người với bóng. Không mặc định thân người luôn phải hướng theo vector chạy; tư thế mở/chéo có thể tối ưu. | Năng lực nền; HIGHER_IS_BETTER trên mức phù hợp với mục tiêu tình huống | Locomotion / Body Orientation |
+| ATTR_MOVE_08 | Điều phối chuyển động | Khả năng đồng bộ chuỗi vận động nhiều khớp/chi trong các hành động liên tục hoặc chuyển tiếp giữa chạy, dừng, xoay, nhảy và tiếp đất. Đo độ đồng bộ, sai số quỹ đạo và tỷ lệ thực hiện ổn định. | Khác Thăng bằng đơn lẻ, nhanh nhẹn/đổi hướng, kỹ thuật động tác có bóng và đồng bộ hoạt ảnh. Có nguy cơ bao hàm nhiều thuộc tính; chỉ giữ độc lập nếu chứng minh giá trị dự báo tăng thêm. | Năng lực nền; HIGHER_IS_BETTER trên chất lượng phối hợp đã chuẩn hóa | Locomotion / Motor Coordination |
+
+### 17.2. Scenario test phân biệt tối thiểu
+
+1. **Bán kính xoay người:** chạy ở vận tốc đầu vào cố định rồi quay theo góc mục tiêu; đo bán kính/quãng đường, vận tốc còn lại và sai số hướng cuối.
+2. **Giảm tốc:** chạy từ các mức vận tốc chuẩn hóa rồi dừng tại điểm mục tiêu; đo thời gian/quãng đường hãm, sai số điểm dừng và mức mất tư thế.
+3. **Đổi hướng:** chạy qua điểm kích hoạt với tín hiệu đổi hướng; thay đổi góc và vận tốc đầu vào; đo độ trễ, thời gian hoàn thành, sai số và vận tốc sau đổi hướng.
+4. **Tốc độ bước đầu:** xuất phát từ đứng yên và các tư thế chuẩn hóa; đo thời gian/quãng đường ở vài bước đầu, không kéo dài tới vùng tốc độ tối đa.
+5. **Độ dài sải chân:** ghi chuyển động ở nhiều dải tốc độ trên bề mặt chuẩn; đo chiều dài và tần số bước, hiệu chỉnh chiều cao/chân; kiểm tra quan hệ phi tuyến với hiệu quả chạy.
+6. **Hiệu quả chạy:** hoàn thành khối lượng chạy chuẩn hóa ở nhiều dải tốc độ; đo chi phí năng lượng/mức suy giảm và chất lượng cơ học, có đối chứng thể trạng/môi trường.
+7. **Hướng thân người:** di chuyển trong khi theo dõi bóng/đối thủ ở nhiều hướng; đo độ phù hợp hướng thân, thời gian chuyển tư thế và khả năng tiếp tục hành động.
+8. **Điều phối chuyển động:** chuỗi chạy–dừng–xoay–nhảy–tiếp đất với độ khó tăng dần; đo đồng bộ, sai số quỹ đạo và độ lặp lại; ablation với thuộc tính thể chất/kỹ thuật gần nghĩa.
+
+### 17.3. Phân lớp, hiệu chuẩn và điều kiện chấp nhận
+
+- ATTR_MOVE_01–04, 06–08 là đề xuất năng lực nền theo mùa. ATTR_MOVE_05 nên giữ như đặc trưng động học mô tả đến khi chứng minh có quan hệ tác động riêng và điểm neo hợp lệ.
+- Các mục năng lực dùng HIGHER_IS_BETTER sau chuẩn hóa; ATTR_MOVE_05 dùng DESCRIPTIVE. Không nhầm chiều của đại lượng đo gốc với chiều điểm năng lực.
+- Không để Bán kính xoay người và Đổi hướng cùng tác động hai lần lên một phép tính; không để Giảm tốc và Đổi hướng cùng tính một chi phí hãm; không để Điều phối chuyển động lặp lại tác động của cả nhóm.
+- Telemetry tối thiểu: pose/kinematic state, vị trí/vận tốc, vector hướng, góc quay, gia tốc/giảm tốc, bước chân, bề mặt, độ bám nếu mô phỏng, tải thể lực và trạng thái bóng.
+- Hiệu chuẩn theo chiều cao, tỷ lệ chi dưới, vai trò, mặt sân, giày và mệt mỏi. Không dùng chỉ số chạy trong trận chưa điều chỉnh vai trò làm năng lực thuần.
+- Motion Matching/animation controller nhận dữ liệu năng lực qua lớp điều khiển đã hiệu chuẩn; không scale hoạt ảnh trực tiếp theo điểm thuộc tính.
+- Chưa chốt điểm neo 0–99, trọng số OVR hoặc tác động trực tiếp gameplay.
+
+## 18. AUD-002 — nhóm Phong độ (tên nguồn: Thể trạng & ổn định): bản chuẩn hóa đề xuất
+
+**Trạng thái:** BẢN NHÁP THIẾT KẾ; CHƯA ĐƯỢC DUYỆT/CHƯA HIỆU CHUẨN.  
+**Nguồn:** 5 mã ATTR_COND_01–05; tên nhóm trong workbook V1.6 là “Thể trạng & ổn định”. Nhóm này được ánh xạ về “Phong độ” trong taxonomy Player DNA chín nhóm nhưng chưa đổi tên/mã ở sheet nguồn.
+
+Nhóm này không đồng nhất với kỹ năng/khả năng thực hiện một hành động. Nó chứa năng lực ổn định, khả năng chịu tải, hồ sơ rủi ro và trạng thái thi đấu. Bắt buộc tách dữ liệu nền theo mùa khỏi trạng thái cập nhật theo trận/ngày; không cộng trực tiếp mọi giá trị vào OVR.
+
+### 18.1. Định nghĩa thao tác và ranh giới
+
+| Mã | Thuộc tính | Định nghĩa thao tác đề xuất | Ranh giới với thuộc tính gần nghĩa | Phân lớp / chiều giá trị | Subsystem |
+|---|---|---|---|---|---|
+| ATTR_COND_01 | Độ ổn định phong độ | Mức duy trì chất lượng thực hiện tương đối nhất quán qua nhiều trận/tình huống sau khi kiểm soát vai trò, độ khó, cơ hội, đối thủ và thể lực. Đo độ biến thiên phần dư của hiệu suất đã điều chỉnh trong cửa sổ đủ dài. | Không phải mức phong độ trung bình, Độ sắc bén thi đấu tức thời, Tâm lý vững vàng hay độ ổn định khi chạm bóng. Loại biến thiên do chiến thuật, số phút, chấn thương và lịch thi đấu. | Đặc trưng nền theo mùa; HIGHER_IS_BETTER trên điểm ổn định đã đảo từ độ biến thiên | Player Form / Consistency |
+| ATTR_COND_02 | Chống chịu mệt mỏi | Khả năng duy trì chất lượng vận động/kỹ thuật khi tải tích lũy tăng, thể hiện qua tốc độ suy giảm hiệu suất chậm hơn ở cùng tải và điều kiện hồi phục. | Khác Thể lực/Stamina (khả năng duy trì hoạt động), Hồi phục (tốc độ trở về nền), Hiệu quả chạy và trạng thái mệt mỏi hiện tại. | Năng lực nền theo mùa; HIGHER_IS_BETTER trên khả năng chống suy giảm đã chuẩn hóa | Physiology / Fatigue Response |
+| ATTR_COND_03 | Nguy cơ chấn thương | Mức rủi ro nền hoặc xác suất chấn thương trong khoảng phơi nhiễm xác định, ước lượng từ lịch sử, hồ sơ cơ thể, tải, tuổi, loại hoạt động và yếu tố nguy cơ đã kiểm chứng. Giá trị gắn rõ cửa sổ thời gian và loại chấn thương. | Không phải chấn thương hiện tại, độ bền thể chất, mức đau hoặc số trận nghỉ thô. Rủi ro quan sát phụ thuộc thời gian phơi nhiễm, tải, y tế, mặt sân và cơ chế chấn thương. | Hồ sơ rủi ro; LOWER_IS_BETTER nếu biểu diễn rủi ro đã hiệu chỉnh; lưu xác suất/risk band riêng | Medical / Availability & Risk |
+| ATTR_COND_04 | Độ sắc bén thi đấu | Trạng thái sẵn sàng thực thi ở mức thi đấu tại một thời điểm, phản ánh nhịp thi đấu, cảm giác bóng, thời gian kể từ lần thi đấu/tập luyện phù hợp và mức duy trì cường độ thực chiến. Là biến trạng thái có thể tăng/giảm theo thời gian. | Không phải kỹ năng nền, phong độ dài hạn, thể lực, y tế hoặc độ ổn định phong độ. Tách thiếu nhịp thi đấu khỏi mệt mỏi/chấn thương. | STATE_VALUE; cần điểm trạng thái có giới hạn và quy tắc suy giảm/hồi phục | Match Readiness / Sharpness |
+| ATTR_COND_05 | Mức nhạy với phong độ | Mức độ hiệu suất ngắn hạn thay đổi khi trạng thái tâm lý/thi đấu biến động tích cực hoặc tiêu cực, sau khi kiểm soát năng lực nền, vai trò và độ khó. Đo độ dốc/độ nhạy của phản ứng hiệu suất với biến động trạng thái, không đo trạng thái hiện tại. | Khác Độ ổn định phong độ (biến thiên tổng thể), Tâm lý vững vàng, Độ sắc bén (trạng thái hiện tại) và tính khí. Nhạy cao không mặc định tốt/xấu: có thể khuếch đại cả trạng thái tích cực lẫn tiêu cực. | DESCRIPTIVE hoặc tham số phản ứng trạng thái; chưa ánh xạ tuyến tính vào 0–99/OVR | Player Form / State Sensitivity |
+
+### 18.2. Scenario test phân biệt tối thiểu
+
+1. **Độ ổn định phong độ:** dùng chuỗi trận có vai trò/độ khó đa dạng; ước lượng biến thiên hiệu suất phần dư sau điều chỉnh cơ hội, phút thi đấu, đối thủ, chiến thuật, chấn thương và mệt mỏi. So sánh với hiệu suất trung bình để chứng minh hai đại lượng độc lập.
+2. **Chống chịu mệt mỏi:** thực hiện chuỗi tải tăng dần trong cùng điều kiện; đo tốc độ suy giảm vận tốc, chất lượng hành động và cường độ. Tách mức tiêu hao ban đầu khỏi tốc độ hồi phục sau bài test.
+3. **Nguy cơ chấn thương:** mô hình xác suất theo loại chấn thương và thời gian phơi nhiễm; kiểm tra calibration, precision/recall và sai lệch nhóm. Không dùng số lần chấn thương hoặc ngày nghỉ thô khi thiếu mẫu số phơi nhiễm.
+4. **Độ sắc bén thi đấu:** so sánh cùng cầu thủ sau các khoảng không thi đấu khác nhau, kiểm soát tải tập, thể lực, chấn thương và đối thủ; theo dõi trạng thái và tốc độ trở lại ngưỡng nền.
+5. **Mức nhạy với phong độ:** tạo biến động trạng thái tích cực/tiêu cực trong môi trường kiểm thử; đo độ dốc thay đổi hiệu suất theo trạng thái, không dùng điểm trạng thái hiện tại làm điểm nhạy. Kiểm tra phản ứng thuận lợi và bất lợi riêng biệt.
+
+### 18.3. Phân lớp, hiệu chuẩn và điều kiện chấp nhận
+
+- Tách ba lớp dữ liệu: năng lực/đặc trưng nền theo mùa (01, 02), hồ sơ rủi ro (03), trạng thái theo thời gian (04) và tham số phản ứng trạng thái (05). Nếu schema chỉ cho phép một kiểu giá trị, phải sửa schema thay vì ép tất cả thành thang năng lực.
+- ATTR_COND_01: điểm cao biểu thị biến thiên hiệu suất đã điều chỉnh thấp; 02: suy giảm chậm; 03: rủi ro thấp là tốt nhưng phải giữ xác suất/cửa sổ gốc; 04 là state value có quy tắc tăng/giảm; 05 không có chiều tốt/xấu phổ quát.
+- Không cho ATTR_COND_03 trực tiếp gây chấn thương theo xác suất đơn lẻ thiếu phơi nhiễm; hệ thống y tế mô hình hóa rủi ro có điều kiện, tải và yếu tố ngẫu nhiên được kiểm soát.
+- Không để ATTR_COND_04 cộng/trừ vĩnh viễn vào profile mùa hoặc thẻ cầu thủ; trạng thái thuộc lớp SaveProfile/MatchState hoặc lớp runtime phù hợp.
+- Không để ATTR_COND_05 nhân tuyến tính mọi thuộc tính. Chỉ áp dụng cho phản ứng trạng thái có bằng chứng, có giới hạn và được kiểm tra ablation.
+- Telemetry tối thiểu: lịch thi đấu/tập luyện, phút thi đấu, tải vận động, hồi phục, y tế, loại/thời gian chấn thương, trạng thái sắc bén, biến trạng thái tâm lý/thi đấu, hiệu suất theo hành động, vai trò và độ khó.
+- Chưa chốt mô hình y tế, ngưỡng chấn thương, công thức hồi phục, điểm neo 0–99, OVR hoặc modifier gameplay.
+
+### 18.4. Quy tắc dữ liệu bắt buộc
+
+- Profile mùa chỉ lưu tham số nền/ước lượng ổn định có kỳ tham chiếu; trạng thái trận/ngày lưu ở lớp runtime/lịch sử trạng thái, không ghi đè hồ sơ mùa.
+- Mọi xác suất rủi ro lưu loại sự kiện, cửa sổ dự báo, đơn vị phơi nhiễm, phiên bản mô hình và độ tin cậy.
+- Mọi state value có timestamp, nguồn cập nhật, quy tắc decay/recovery và giới hạn hợp lệ.
+- Tham số nhạy trạng thái phải hiệu chuẩn trên dữ liệu dọc theo thời gian, không suy ra từ một mùa hoặc vài trận.
+
+## 19. Tổng kết AUD-002 sau khi hoàn tất bản nháp 9 nhóm
+
+| Nhóm | Số thuộc tính | Trạng thái bản nháp |
+|---|---:|---|
+| Kỹ thuật | 19 | Có bản nháp |
+| Thể chất | 11 | Có bản nháp |
+| Tư duy & tâm lý | 11 | Có bản nháp |
+| Tấn công | 8 | Có bản nháp |
+| Phòng ngự | 9 | Có bản nháp |
+| Thủ môn | 10 | Có bản nháp |
+| Tương tác bóng | 7 | Có bản nháp |
+| Chuyển động | 8 | Có bản nháp |
+| Phong độ (tên nguồn: Thể trạng & ổn định) | 5 | Có bản nháp |
+| **Tổng** | **88** | **88/88 có bản nháp định nghĩa** |
+
+**Kết luận trạng thái:** hoàn tất giai đoạn viết bản nháp định nghĩa cho 88/88 thuộc tính. Chưa đồng nghĩa AUD-002 đã nghiệm thu cuối: còn bước duyệt đề xuất, kiểm tra độc lập/ablation, chốt phân lớp và điểm neo đo lường, cập nhật workbook chính thức, hiệu chuẩn dữ liệu và tích hợp OVR/gameplay. Không tự động đổi tên, gộp hoặc xóa thuộc tính trong danh mục gốc.
