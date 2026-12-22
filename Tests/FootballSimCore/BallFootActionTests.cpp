@@ -3,6 +3,7 @@
 #include <cmath>
 #include <exception>
 #include <iostream>
+#include <limits>
 #include <string_view>
 
 using footballsim::BallActionInput;
@@ -155,6 +156,21 @@ void testTranslatingFootSweepCanMiss() {
     expect(!result.action.applied, "missed moving-foot sweep rejects kick");
 }
 
+
+void testNonFiniteFootDisplacementIsRejected() {
+    SweptBallFootActionInput input{
+        {BallActionType::Kick, {{}, {}}, {}, {1.0, 0.0, 0.0}, 1.0, 0.0},
+        {},
+        {1.0, 0.0, 0.0},
+        {{0.0, -1.0, 0.0}, {0.0, 1.0, 0.0}, 0.25},
+        0.25
+    };
+    input.footDisplacement.x = std::numeric_limits<double>::infinity();
+    expectThrows([&input] {
+        (void)applySweptBallFootAction(input);
+    }, "non-finite foot translation is rejected");
+}
+
 void testInvalidRadiusIsRejected() {
     expectThrows([] {
         (void)applyBallFootAction({
@@ -176,6 +192,7 @@ int main() {
     testSweptActionMissPreservesBallAtEndPosition();
     testTranslatingFootSweepDetectsContactWithStationaryBall();
     testTranslatingFootSweepCanMiss();
+    testNonFiniteFootDisplacementIsRejected();
     testInvalidRadiusIsRejected();
 
     if (failures != 0) {
