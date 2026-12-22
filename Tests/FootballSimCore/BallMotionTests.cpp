@@ -77,6 +77,37 @@ void testZeroRestitutionRemovesDownwardVelocity() {
     expectNear(next.velocity.z, 0.0, "zero restitution removes downward velocity");
 }
 
+void testGroundImpactEventIsReported() {
+    const BallMotionSimulator simulator({10.0, 0.0, 0.5, 1.0});
+    const auto result = simulator.stepWithEvents(
+        {{0.0, 0.0, 0.1}, {0.0, 0.0, -2.0}},
+        0.1
+    );
+    expect(result.groundImpact, "ground impact event is reported");
+    expect(!result.restingContact, "impact event is distinct from resting contact");
+    expectNear(result.state.position.z, 0.0, "event result contains resolved state");
+}
+
+void testRestingContactEventIsReported() {
+    const BallMotionSimulator simulator({9.8, 0.0, 0.5, 1.0, 1.0});
+    const auto result = simulator.stepWithEvents(
+        {{0.0, 0.0, 0.0}, {2.0, 0.0, 0.0}},
+        0.1
+    );
+    expect(!result.groundImpact, "resting contact is not mislabeled as impact");
+    expect(result.restingContact, "resting contact event/state is reported");
+}
+
+void testAirborneStepReportsNoGroundContact() {
+    const BallMotionSimulator simulator({0.0, 0.0, 0.5, 1.0});
+    const auto result = simulator.stepWithEvents(
+        {{0.0, 0.0, 2.0}, {1.0, 0.0, 0.0}},
+        0.1
+    );
+    expect(!result.groundImpact, "airborne step has no ground impact");
+    expect(!result.restingContact, "airborne step has no resting contact");
+}
+
 void testRollingDecelerationSlowsBallWithoutReversal() {
     const BallMotionSimulator simulator({9.8, 0.0, 0.5, 1.0, 2.0});
     const auto next = simulator.step(
@@ -151,6 +182,9 @@ int main() {
     testGroundImpactClampsPenetrationAndBounces();
     testGroundImpactAppliesTangentialRetention();
     testZeroRestitutionRemovesDownwardVelocity();
+    testGroundImpactEventIsReported();
+    testRestingContactEventIsReported();
+    testAirborneStepReportsNoGroundContact();
     testRollingDecelerationSlowsBallWithoutReversal();
     testRollingDecelerationStopsWithoutReversing();
     testRollingDecelerationDoesNotAffectAirborneBall();

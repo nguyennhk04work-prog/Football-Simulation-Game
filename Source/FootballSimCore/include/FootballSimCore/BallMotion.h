@@ -16,6 +16,12 @@ struct BallMotionState {
     Vec3 velocity{};
 };
 
+struct BallMotionStepResult {
+    BallMotionState state{};
+    bool groundImpact{false};
+    bool restingContact{false};
+};
+
 struct BallMotionConfig {
     // Explicit prototype parameters; caller supplies project/world units.
     double gravityAcceleration{};
@@ -34,6 +40,12 @@ public:
 
     // Semi-implicit Euler free-flight step followed by a single-plane ground response.
     [[nodiscard]] BallMotionState step(
+        const BallMotionState& state,
+        double dtSeconds
+    ) const;
+
+    // Same simulation result with explicit contact-event flags for gameplay layers.
+    [[nodiscard]] BallMotionStepResult stepWithEvents(
         const BallMotionState& state,
         double dtSeconds
     ) const;

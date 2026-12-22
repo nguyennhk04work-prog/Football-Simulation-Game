@@ -52,6 +52,13 @@ BallMotionState BallMotionSimulator::step(
     const BallMotionState& state,
     double dtSeconds
 ) const {
+    return stepWithEvents(state, dtSeconds).state;
+}
+
+BallMotionStepResult BallMotionSimulator::stepWithEvents(
+    const BallMotionState& state,
+    double dtSeconds
+) const {
     if (!finite(dtSeconds) || dtSeconds <= 0.0) {
         throw std::invalid_argument("dtSeconds must be finite and positive");
     }
@@ -65,6 +72,7 @@ BallMotionState BallMotionSimulator::step(
     // create a repeated artificial bounce on every fixed step.
     const bool restingOnGround =
         state.position.z <= config_.groundHeight && state.velocity.z <= 0.0;
+    bool groundImpact = false;
     if (restingOnGround) {
         nextPosition.z = config_.groundHeight;
         nextVelocity.z = 0.0;
@@ -89,6 +97,7 @@ BallMotionState BallMotionSimulator::step(
         if (nextPosition.z < config_.groundHeight) {
             nextPosition.z = config_.groundHeight;
             if (nextVelocity.z < 0.0) {
+                groundImpact = true;
                 nextVelocity.z = -nextVelocity.z * config_.restitution;
                 nextVelocity.x *= config_.groundTangentialRetention;
                 nextVelocity.y *= config_.groundTangentialRetention;
@@ -100,7 +109,7 @@ BallMotionState BallMotionSimulator::step(
     if (!next.position.isFinite() || !next.velocity.isFinite()) {
         throw std::overflow_error("ball motion step produced a non-finite state");
     }
-    return next;
+    return {next, groundImpact, restingOnGround};
 }
 
 const BallMotionConfig& BallMotionSimulator::config() const noexcept {
