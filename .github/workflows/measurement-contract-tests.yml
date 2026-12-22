@@ -5,10 +5,12 @@ on:
     branches: [main]
     paths:
       - "tools/measurement_contract/**"
+      - "data/measurement_contract/**"
       - ".github/workflows/measurement-contract-tests.yml"
   pull_request:
     paths:
       - "tools/measurement_contract/**"
+      - "data/measurement_contract/**"
       - ".github/workflows/measurement-contract-tests.yml"
   workflow_dispatch:
 
@@ -36,6 +38,9 @@ jobs:
       - name: Compile validator and tests
         run: python -m compileall -q tools/measurement_contract
 
-      - name: Run unit tests
+      - name: Run measurement contract unit tests
         working-directory: tools/measurement_contract
         run: python -m unittest -v
+
+      - name: Validate 88-attribute registry structure
+        run: python tools/measurement_contract/registry_validator.py
