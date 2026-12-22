@@ -3,7 +3,7 @@
 # DOC-016 — AUD-002: Rà soát và chuẩn hóa từ điển thuộc tính Player DNA
 
 - Mã: DOC-016
-- Phiên bản: 1.11.0
+- Phiên bản: 1.12.0
 - Trạng thái: 88/88 BẢN NHÁP; ĐÃ REVIEW MEASUREMENT CONTRACT; CHỜ CHUẨN HÓA TRƯỜNG/PROTOCOL VÀ KIỂM CHỨNG THỰC NGHIỆM/DB
 - Ngày: 2026-12-22
 - Đầu vào: workbook V1.1 đã duyệt; DOC-011 v1.0.1; DOC-012 v1.0.1; DOC-014 v1.0.0.
@@ -1305,3 +1305,20 @@ GitHub API xác nhận workflow ID `463415773`, tên và trạng thái active. T
 - Run #2: [50977243872](https://github.com/nguyennhk04work-prog/Football-Simulation-Game/actions/runs/50977243872) — trạng thái QUEUED tại thời điểm cập nhật hồ sơ; chưa có kết luận và chưa có test result.
 
 **Gate:** CI configuration defect #1 đã được sửa. Gate xác nhận test suite vẫn OPEN cho đến khi run #2 (hoặc run kế tiếp) hoàn tất với conclusion SUCCESS và logs cho thấy compile + unittest đều chạy. Không được suy diễn run #1 là unit-test failure vì test step bị skipped.
+
+
+## 37. Kết quả CI chính thức cho 18 unit tests — 2026-12-22
+
+<badge>PASS — 18/18</badge>
+
+- Workflow run: [#2 — 50977243872](https://github.com/nguyennhk04work-prog/Football-Simulation-Game/actions/runs/50977243872)
+- Commit được kiểm tra: `18442528254f21881f627b626dc0bccaee96ffaf` (workflow sau khi bỏ `cache: false`).
+- Job: `Python unit tests`; conclusion: `success`.
+- Python: CPython 3.12.16.
+- `compileall`: SUCCESS.
+- `python -m unittest -v`: Ran 18 tests; OK; 18/18 PASS.
+- Log đã được truy xuất và đối chiếu; cả hai step compile và unittest đều completed/success.
+
+**Ý nghĩa:** bộ test hiện tại chạy được trên GitHub-hosted Ubuntu runner và 18 ca đã khai báo đều pass. Run #1 thất bại ở setup-python trước khi test chạy, đã khắc phục bằng cách bỏ option cache không hợp lệ; run #1 không được tính là test failure.
+
+**Giới hạn không thay đổi:** 18/18 PASS chỉ xác nhận implementation hiện tại thỏa các fixture hiện tại. Chưa chứng minh scientific validity, calibration/reliability, coverage toàn bộ 88 thuộc tính, JSON Schema/DDL, DB integration, telemetry integration, OVR/G10 hoặc runtime binding. Cần mở rộng test coverage và review semantics trước khi dùng làm production gate.
