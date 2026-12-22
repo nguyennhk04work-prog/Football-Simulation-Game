@@ -66,6 +66,38 @@ void testDynamicTargetReceivesOppositeImpulse() {
            "equal-mass target receives equal and opposite velocity change");
 }
 
+void testMultipleFeaturesShareOneDynamicTargetState() {
+    const CollisionBodyState ball{{-2.0, -4.0, 0.0}, 1.0};
+    auto xContact = constraint(42U, {1.0, 0.0, 0.0}, {}, 1.0);
+    auto yContact = constraint(42U, {0.0, 1.0, 0.0}, {}, 1.0);
+    xContact.featureId = 1U;
+    yContact.featureId = 2U;
+    const auto result = solveNormalImpactManifold(
+        ball, {xContact, yContact}, 0.0, 16U, 1e-10);
+    expect(result.status == ManifoldSolveStatus::Converged,
+           "multiple features on one dynamic target converge");
+    expect(result.targetVelocities.size() == 2U &&
+               close(result.targetVelocities[0].x, -1.0) &&
+               close(result.targetVelocities[0].y, -2.0) &&
+               close(result.targetVelocities[1].x, -1.0) &&
+               close(result.targetVelocities[1].y, -2.0),
+           "all features expose the same accumulated target-body velocity");
+    expect(close(result.ballVelocity.x, -1.0) &&
+               close(result.ballVelocity.y, -2.0),
+           "shared target state couples impulses across its contact features");
+}
+
+void testSameTargetRejectsInconsistentInitialBodyState() {
+    auto first = constraint(77U, {1.0, 0.0, 0.0}, {}, 1.0);
+    auto second = constraint(77U, {0.0, 1.0, 0.0}, {0.0, 1.0, 0.0}, 1.0);
+    first.featureId = 1U;
+    second.featureId = 2U;
+    const auto result = solveNormalImpactManifold(
+        {{-1.0, -1.0, 0.0}, 1.0}, {first, second}, 0.0, 8U, 1e-10);
+    expect(result.status == ManifoldSolveStatus::InvalidInput,
+           "same target identity with conflicting initial states is rejected");
+}
+
 void testInputPermutationDoesNotChangeSolution() {
     const CollisionBodyState ball{{-3.0, -4.0, 0.0}, 1.0};
     const auto a = constraint(10U, {1.0, 0.0, 0.0});
@@ -305,6 +337,8 @@ int main() {
     testImpactRestitutionIsAppliedOnce();
     testDynamicTargetReceivesOppositeImpulse();
     testInputPermutationDoesNotChangeSolution();
+    testMultipleFeaturesShareOneDynamicTargetState();
+    testSameTargetRejectsInconsistentInitialBodyState();
     testSupportAccelerationCancelsInwardGravity();
     testSupportAccelerationHandlesMultipleNormals();
     testSeparatingAccelerationIsUnchanged();
