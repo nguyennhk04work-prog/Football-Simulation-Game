@@ -1,7 +1,7 @@
 # QLDA-004 — Báo cáo trạng thái dự án
 
 - **Mã tài liệu:** QLDA-004
-- **Phiên bản:** 1.3.14
+- **Phiên bản:** 1.3.15
 - **Trạng thái:** ĐÃ XÁC MINH tại thời điểm 2026-12-22
 - **Ngày cập nhật:** 2026-12-22
 - **Mục đích:** Điểm bắt đầu nhanh cho mọi cuộc trò chuyện và phiên làm việc mới.
@@ -975,3 +975,10 @@ Trước khi thay đổi nội dung đã duyệt, kiểm tra sổ quyết địn
 - GitHub Actions run #77 SUCCESS: Configure, warning-as-error Build và 7/7 CTest suites PASS.
 - Đây là tăng cường kiểm thử của World-Step V1; không thay đổi thuật toán production, hệ số vật lý, runtime binding hoặc trạng thái hiệu chuẩn.
 - Bước tiếp theo vẫn phải mở rộng mô phỏng có kiểm soát: ground/pitch interaction, force integration và scenario validation; mọi giả định vật lý mới phải được ghi rõ và kiểm chứng trước khi dùng làm mặc định gameplay.
+
+
+## 11.2 Kiểm thử bổ sung World-Step — 2026-12-22
+
+- Commit `642a55d82cb5faf9071feb040c96c7e014792e4e` bổ sung kiểm thử va chạm với player tĩnh, tính bất biến input và bảo toàn thời gian khi hoàn tất hoặc hết contact budget.
+- GitHub Actions run #78 SUCCESS: Configure, warning-as-error Build và 7/7 CTest suites PASS.
+- Không thay đổi runtime production hoặc tham số vật lý; đây là tăng cường regression coverage cho DOC-088.
