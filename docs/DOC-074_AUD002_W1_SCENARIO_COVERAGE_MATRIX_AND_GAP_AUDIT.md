@@ -1,7 +1,7 @@
 # DOC-074 — AUD-002 W1 Scenario Coverage Matrix and Gap Audit
 
 - **Document ID:** DOC-074
-- **Version:** 0.2.3
+- **Version:** 0.2.4
 - **Date:** 2026-12-22
 - **Status:** ENGINEERING COVERAGE AUDIT — BASELINE INVENTORY; DOMAIN/MEASUREMENT APPROVAL REQUIRED
 - **Parents:** DOC-061 v0.2.0, DOC-062 v0.2.0, DOC-063 v0.4.0, DOC-068, DOC-069, DOC-071, DOC-072, DOC-073
@@ -17,11 +17,11 @@ The audit uses the 67 fixture IDs explicitly listed in DOC-062 v0.2.0. It preser
 
 | Coverage class | Scenario rows | Meaning |
 |---|---:|---|
-| Executable synthetic slice | 15 | AG-01..AG-05, CC-01..CC-05 and DR-01..DR-05 have JSON fixtures and are exercised by the v0.4 W1 validator/CLI CI path |
+| Executable synthetic slice | 20 | AG-01..AG-05, CC-01..CC-05, DR-01..DR-05 and TB-01..TB-05 have JSON fixtures and are exercised by the v0.4 W1 validator/CLI CI path |
 | Typed draft, partial only | 17 | FT-01..07, ES-01..05, DA-01..05 have some typed representation in the separate v0.5 draft; representative unit tests exist, but no per-row fixture suite and no production CLI integration |
-| Design only | 35 | Scenario appears in DOC-062, but no row-specific executable fixture/validator coverage was found in the inspected HEAD |
+| Design only | 30 | Scenario appears in DOC-062, but no row-specific executable fixture/validator coverage was found in the inspected HEAD |
 
-**Total: 67/67 scenario rows inventoried.** 15/67 rows (22.4%) have confirmed fixture-plus-CLI evidence. The 17 typed-draft rows must not be counted as executable W1 coverage. The 35 design-only rows are not necessarily invalid; they are simply not implemented as scenario-specific executable tests.
+**Total: 67/67 scenario rows inventoried.** 20/67 rows (29.9%) have confirmed fixture-plus-CLI evidence. The 17 typed-draft rows must not be counted as executable W1 coverage. The 30 design-only rows are not necessarily invalid; they are simply not implemented as scenario-specific executable tests.
 
 ## 3. Group-level findings
 
@@ -30,7 +30,7 @@ The audit uses the 67 fixture IDs explicitly listed in DOC-062 v0.2.0. It preser
 | FT — shared first touch | 7 | Typed draft + reference/chronology and duplicate canonical-ID/denominator guards; no per-row fixtures | Reachability, lifecycle, post-contact horizon, alias-level physical-event deduplication and per-case fixtures |
 | CC — close control | 5 executable, 0 design only | CC-01..CC-05 now have row-specific fixtures, focused tests and production v0.4.0 CLI evidence | Domain approval remains open for playable-envelope geometry, challenge-window eligibility, tracking censoring and outcome attribution |
 | DR — dribbling | 5 executable, 0 design only | DR-01..DR-05 have row-specific fixtures, focused tests and production v0.4.0 CLI coverage; DR-05 interruption outcome is censored | Domain approval remains open for defender/lane feasibility, bypass semantics, post-bypass retention horizon and foul/contact interruption attribution |
-| TB — through ball | 5 | Design only | Declared corridor, receiver feasibility and passer/receiver/defender attribution |
+| TB — through ball | 5 executable, 0 design only | TB-01..TB-05 have row-specific fixtures, focused tests and production v0.4.0 CLI validation; passer delivery, receiver timing and defender access are separated | Domain approval remains open for corridor feasibility, receiver-run timing, release pace and defender-access attribution |
 | CR — crossing | 5 | Design only | Delivery family, target corridor and blocked-before-release handling |
 | FN — finishing | 5 | Design only | Predeclared target intent and separation of strike, block, deflection and keeper outcome |
 | SH — shielding | 5 | Design only | Eligible pressure envelope, access path, intentional release and interruption attribution |
@@ -52,7 +52,7 @@ This is narrower than full physical-event deduplication: two separately minted I
 ### 4.1 Existing executable baseline
 
 - Production W1 schema/validator remains DOC-063 v0.4.0.
-- The confirmed executable synthetic slice contains AG-01..AG-05, CC-01..CC-05 and DR-01..DR-05.
+- The confirmed executable synthetic slice contains AG-01..AG-05, CC-01..CC-05, DR-01..DR-05 and TB-01..TB-05.
 - GitHub Actions run #52 is the latest W1 pass before this audit. The coverage CSV change triggered run #53 (51011837145), which completed SUCCESS on the previous baseline. After adding AG-04, run #55 (51012504940) completed SUCCESS: compileall, W0 unit tests, 88-attribute registry validation, 45 W1 tests and four PHY_03 CLI fixtures all passed. After adding AG-02, run #58 (51013259235) completed SUCCESS: compileall, W0 unit tests, 88-attribute registry validation, 46 W1 tests and five PHY_03 CLI fixtures all passed. These runs verify fixture/test paths, not the CSV's 67 scenario classifications.
 - This is software-structure/semantic-fixture evidence only. It is not DB integration, measurement validation, reliability, calibration, fairness or football realism.
 
@@ -65,7 +65,7 @@ This is narrower than full physical-event deduplication: two separately minted I
 
 ### 4.3 Other W1 groups
 
-CC-01..CC-05 and DR-01..DR-05 now have row-specific fixtures on the existing common v0.4.0 envelope. TB, CR, FN, SH, AP, OM and GK remain without row-specific executable fixture coverage. AG-02 and AG-04 each have a synthetic fixture and focused semantic test; AG-02's real-world visibility/occlusion protocol remains open.
+CC-01..CC-05 and DR-01..DR-05 now have row-specific fixtures on the existing common v0.4.0 envelope. CR, FN, SH, AP, OM and GK remain without row-specific executable fixture coverage. AG-02 and AG-04 each have a synthetic fixture and focused semantic test; AG-02's real-world visibility/occlusion protocol remains open.
 
 ## 5. DEC-027 invariant
 
@@ -205,3 +205,18 @@ The five DOC-062 §3.3 cases now have individual synthetic fixtures, focused uni
 DR-01..DR-04 passed GitHub Actions #144 (SUCCESS). DR-05 initially exposed a fixture-name mismatch in the test helper, then a required nullable observation_id field for CENSORED endpoints. Both fixture issues were corrected without modifying the production schema or weakening semantic validation. GitHub Actions #151 (SUCCESS) confirms DR-05 and the full TECH_04 CLI directory. These fixtures use synthetic state declarations only: no distance/timing threshold, foul severity rule, composite score or player rating is introduced.
 
 The verified inventory is now 15/67 executable synthetic rows (22.4%), 17/67 typed-draft partial and 35/67 design-only. Domain/measurement review remains pending for all five DR scenarios.
+
+
+## 15. TECH_08 Through Ball fixture completion — GitHub Actions #164 SUCCESS
+
+All five DOC-062 §3.4 cases now have individual synthetic fixtures, focused unit tests and production v0.4.0 CLI evidence:
+
+- **TB-01:** declared corridor, feasible receiver run and fitting trajectory; assess delivery while keeping receiver outcome separate.
+- **TB-02:** correct corridor but unsuitable release pace; classify the synthetic delivery pace issue as passer-side evidence, not receiver error.
+- **TB-03:** accurate pass with a late receiver run; preserve passer delivery as valid and record receiver timing separately.
+- **TB-04:** technically feasible delivery intercepted by a defender with available access; preserve defender interception/access separately and do not infer automatic passer error.
+- **TB-05:** no feasible receiver corridor at release; no through-pass execution opportunity or passer execution denominator is created.
+
+The first focused-test CI attempt found a missing `status` field in the synthetic measurement-dictionary reference. The metadata was completed in all five fixtures; no production schema or validator change was required. GitHub Actions [run #164](https://github.com/nguyennhk04work-prog/Football-Simulation-Game/actions/runs/51030560713) completed SUCCESS across compile, W0 unit tests, 88-attribute registry validation, W1 schema/semantic tests, PHY_03 CLI, TECH_03 CLI, TECH_04 CLI and TECH_08 CLI.
+
+The verified inventory is now **20/67 executable synthetic rows (29.9%), 17/67 typed-draft partial and 30/67 design-only**. All five TB scenarios remain subject to domain/measurement review. No corridor geometry, pass-speed, timing threshold, score, OVR/G10 or runtime gameplay behavior was introduced.
