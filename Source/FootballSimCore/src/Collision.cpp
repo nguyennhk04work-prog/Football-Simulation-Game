@@ -309,4 +309,43 @@ std::optional<SweptSphereHit> sweepSphereAgainstCapsule(
     return earliest;
 }
 
+std::optional<SweptSphereHit> sweepSphereAgainstTranslatingCapsule(
+    const Vec3& startCenter,
+    const Vec3& endCenter,
+    double movingRadius,
+    const CapsuleCollider& startCapsule,
+    const Vec3& footDisplacement
+) {
+    if (!footDisplacement.isFinite()) {
+        throw std::invalid_argument("capsule displacement must be finite");
+    }
+
+    // Relative motion converts a linearly translating capsule into a stationary
+    // capsule and a sphere moving by ball displacement minus foot displacement.
+    const Vec3 relativeEnd = subtract(endCenter, footDisplacement);
+    if (!relativeEnd.isFinite()) {
+        throw std::overflow_error("relative swept sphere endpoint overflowed");
+    }
+
+    auto hit = sweepSphereAgainstCapsule(
+        startCenter,
+        relativeEnd,
+        movingRadius,
+        startCapsule
+    );
+    if (!hit) {
+        return std::nullopt;
+    }
+
+    hit->contact.point = addScaled(
+        hit->contact.point,
+        footDisplacement,
+        hit->timeFraction
+    );
+    if (!hit->contact.point.isFinite()) {
+        throw std::overflow_error("translating capsule contact point overflowed");
+    }
+    return hit;
+}
+
 }  // namespace footballsim
