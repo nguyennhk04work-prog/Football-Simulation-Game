@@ -563,6 +563,69 @@ void testInvalidGeometryIsRejected() {
     }, "negative capsule radius is rejected");
 }
 
+
+void testAcceleratedSphereCapsuleFindsCurvedCylinderImpact() {
+    const auto hit=footballsim::sweepAcceleratedSphereAgainstTranslatingCapsule(
+        {-2.0,0.0,0.0},{0.0,0.0,0.0},{8.0,0.0,0.0},1.0,0.5,
+        {{0.0,-2.0,0.0},{0.0,2.0,0.0},0.5},{});
+    expect(hit.has_value(),"accelerated sphere detects curved-path capsule cylinder impact");
+    if(hit) {
+        expectNear(hit->timeFraction,0.5,"accelerated cylinder TOI is earliest root");
+        expectNear(hit->contact.normal.x,-1.0,"accelerated cylinder normal points toward ball");
+        expectNear(hit->contact.point.x,-0.5,"accelerated cylinder contact lies on capsule surface");
+    }
+}
+
+void testAcceleratedSphereCapsuleDetectsTangencyAndEndpointCap() {
+    const auto tangent=footballsim::sweepAcceleratedSphereAgainstTranslatingCapsule(
+        {-2.0,1.0,0.0},{4.0,0.0,0.0},{},1.0,0.5,
+        {{0.0,-2.0,0.0},{0.0,2.0,0.0},0.5},{});
+    expect(tangent.has_value(),"accelerated sphere detects quartic tangential contact");
+    if(tangent) expectNear(tangent->timeFraction,0.5,"quartic tangent TOI is correct");
+
+    const auto cap=footballsim::sweepAcceleratedSphereAgainstTranslatingCapsule(
+        {-2.0,3.0,0.0},{0.0,0.0,0.0},{8.0,0.0,0.0},1.0,0.5,
+        {{0.0,-2.0,0.0},{0.0,2.0,0.0},0.5},{});
+    expect(cap.has_value(),"accelerated sphere detects endpoint-cap impact");
+    if(cap) expectNear(cap->timeFraction,0.5,"accelerated endpoint-cap TOI is correct");
+}
+
+void testAcceleratedSphereCapsuleMatchesLinearAndTranslatingCases() {
+    const CapsuleCollider capsule{{0.0,-2.0,0.0},{0.0,2.0,0.0},0.5};
+    const auto accelerated=footballsim::sweepAcceleratedSphereAgainstTranslatingCapsule(
+        {-2.0,0.0,0.0},{4.0,0.0,0.0},{},1.0,0.5,capsule,{});
+    const auto linear=sweepSphereAgainstCapsule(
+        {-2.0,0.0,0.0},{2.0,0.0,0.0},0.5,capsule);
+    expect(accelerated.has_value()&&linear.has_value(),
+           "zero acceleration accelerated query matches linear capsule sweep");
+    if(accelerated&&linear)
+        expectNear(accelerated->timeFraction,linear->timeFraction,
+                   "zero-acceleration capsule TOI agrees with linear sweep");
+
+    const auto moving=footballsim::sweepAcceleratedSphereAgainstTranslatingCapsule(
+        {-2.0,0.0,0.0},{4.0,0.0,0.0},{},1.0,0.5,capsule,{1.0,0.0,0.0});
+    expect(moving.has_value(),"accelerated query handles translating capsule");
+    if(moving) expectNear(moving->timeFraction,0.6,
+                          "relative-motion translating capsule TOI is correct");
+}
+
+void testAcceleratedSphereCapsuleDegenerateAndInvalidCases() {
+    const auto degenerate=footballsim::sweepAcceleratedSphereAgainstTranslatingCapsule(
+        {-2.0,0.0,0.0},{0.0,0.0,0.0},{8.0,0.0,0.0},1.0,0.5,
+        {{0.0,0.0,0.0},{0.0,0.0,0.0},0.5},{});
+    expect(degenerate.has_value(),"accelerated query supports zero-length capsule segment");
+    if(degenerate) expectNear(degenerate->timeFraction,0.5,
+                              "degenerate capsule sphere TOI is correct");
+    expectThrows([] {
+        (void)footballsim::sweepAcceleratedSphereAgainstTranslatingCapsule(
+            {},{}, {},-1.0,0.5,{{},{1.0,0.0,0.0},0.5},{});
+    },"accelerated capsule query rejects negative duration");
+    expect(!footballsim::sweepAcceleratedSphereAgainstTranslatingCapsule(
+        {-3.0,3.0,0.0},{},{},1.0,0.5,
+        {{0.0,-2.0,0.0},{0.0,2.0,0.0},0.5},{}).has_value(),
+        "accelerated capsule query reports a separated miss");
+}
+
 }  // namespace
 
 int main() {
@@ -595,6 +658,10 @@ int main() {
     testAcceleratedSpherePlaneAcceptsImpactAtIntervalBoundary();
     testAcceleratedSpherePlaneZeroDurationOnlyReportsInitialContact();
     testAcceleratedSpherePlaneHandlesMissOverlapAndInvalidInputs();
+    testAcceleratedSphereCapsuleFindsCurvedCylinderImpact();
+    testAcceleratedSphereCapsuleDetectsTangencyAndEndpointCap();
+    testAcceleratedSphereCapsuleMatchesLinearAndTranslatingCases();
+    testAcceleratedSphereCapsuleDegenerateAndInvalidCases();
     testMutualCollisionFiltering();
     testSphereSphereOverlapGeometry();
     testSphereSphereTouchingAndSeparation();
