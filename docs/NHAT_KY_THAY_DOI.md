@@ -1,7 +1,7 @@
 # QLDA-005 — Nhật ký thay đổi dự án
 
 - **Mã tài liệu:** QLDA-005
-- **Phiên bản:** 1.8.35
+- **Phiên bản:** 1.8.36
 - **Trạng thái:** ĐANG THEO DÕI
 - **Ngày cập nhật:** 2026-12-22
 
@@ -504,3 +504,12 @@
 - Added a free-flight test confirming all player capsules advance for the full remaining interval and elapsed + remaining time conserves the requested duration.
 - GitHub Actions [run #77](https://github.com/nguyennhk04work-prog/Football-Simulation-Game/actions/runs/51053534334) SUCCESS on commit `16163e28143460052506b3a02ad2158e5c8204cb`. Configure, warning-as-error Build and all seven CTest suites passed.
 - Test-only change: no production physics behavior, constants, gameplay bindings or calibration changed.
+
+
+## CHG-164 — World-Step Static-Body and Input-Ownership Regression Tests (2026-12-22)
+
+- Added a static-player collision regression: zero inverse mass preserves player velocity while an elastic ball response reflects the ball.
+- Added caller-input immutability checks for ball geometry, ball velocity, player geometry and player velocity.
+- Added elapsed + remaining time conservation assertions for both completed and contact-budget-limited steps.
+- GitHub Actions [run #78](https://github.com/nguyennhk04work-prog/Football-Simulation-Game/actions/runs/51053994416) SUCCESS on commit `642a55d82cb5faf9071feb040c96c7e014792e4e`; Configure, warning-as-error Build and 7/7 CTest suites passed.
+- Test-only change; no production physics constants, behavior, data attributes or calibration changed.
