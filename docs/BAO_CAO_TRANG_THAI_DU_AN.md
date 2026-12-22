@@ -449,3 +449,12 @@ Trước khi thay đổi nội dung đã duyệt, kiểm tra sổ quyết địn
 - GitHub Actions run #50 SUCCESS; 40 W1 tests pass cùng các bước registry 88 thuộc tính và 3 fixture PHY_03 synthetic. Run #49 từng fail vì test case wrong-opportunity không tạo sai opportunity thật; đã sửa test fixture và run #50 pass. Không che giấu lần fail này trong changelog.
 - **Ranh giới:** chưa khóa partial occlusion, cue taxonomy, response timeout/closure, false-alarm denominator, feasible action set, reachability, reception lifecycle, post-contact horizon hay score output. Các temporal checks là structural consistency trên dữ liệu được cung cấp, không phải phê duyệt domain protocol.
 - **Bước tiếp theo:** mở rộng test cho decision response và các tổ hợp reference/chronology; sau đó đối chiếu đầy đủ 67 scenario rows trước khi đề xuất promotion. Không cần project owner hỗ trợ kỹ thuật ở bước này.
+
+
+### DOC-073 bổ sung — decision-response và uniqueness guards
+
+- Bổ sung kiểm tra ID duy nhất cho actor-view/cue/detection-response/decision-response/non-cue trong từng extension namespace.
+- Bổ sung detection event không được xảy ra trước non-cue opportunity event; decision response phải resolve cue/event/evidence, cùng actor và không trước cue onset.
+- CI run #52 SUCCESS: 44 W1 tests pass; toàn bộ pipeline gồm registry 88 thuộc tính và 3 fixture PHY_03 synthetic đều pass. Run #51 bị hủy do push tiếp theo thay thế; không dùng run này làm bằng chứng pass.
+- Feasible action set vẫn chỉ là reference opaque; chưa xác nhận selected action thuộc tập khả thi vì thiếu canonical action-set namespace/contract. Không tự tạo taxonomy hoặc luật gameplay.
+- **Bước tiếp theo:** tiếp tục traceability từng trường sang DOC-061/062, rồi lập coverage matrix 67 scenario rows/13 fixture groups để xác định extension/test nào còn thiếu. Chỉ promotion sau domain/measurement review và coverage gate.
