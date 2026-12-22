@@ -1145,3 +1145,10 @@ Trước khi thay đổi nội dung đã duyệt, kiểm tra sổ quyết địn
 - Review xác nhận TOI clustering helper và PGS solver vẫn chưa được gọi từ World-Step. Khi accelerated TOI intervals chồng lấn, World-Step vẫn fail-closed; mỗi vòng vẫn chỉ resolve một contact được chọn.
 - Cổng tích hợp tiếp theo: giữ toàn bộ certified candidate brackets, tạo earliest cluster, tái dựng/kiểm tra contact geometry tại một event time chung, rồi mới giải normal impact manifold. Friction nhiều contact phải fail-closed cho tới khi có solver coupled; persistent capsule support và moving-normal re-query vẫn mở.
 - PR #3 vẫn Draft, base phụ thuộc DOC-093; không merge và không tuyên bố production-ready.
+
+
+## CI verification follow-up — 2026-12-22
+
+- CI #171 SUCCESS: GCC, Clang and MSVC; validates the active-acceleration consistency fix in World-Step.
+- CI #172 SUCCESS: GCC, Clang and MSVC; validates the documentation/catalogue synchronization commit.
+- These runs confirm build/test health for their respective commits only. They do not close the outstanding World-Step TOI-cluster/PGS manifold integration gate, and do not constitute empirical or production physics certification.
