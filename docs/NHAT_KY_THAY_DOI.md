@@ -440,4 +440,5 @@
 - Kick/pass/trap candidate response is applied only on overlap or exact touch; separated foot/ball pairs preserve the original ball state and do not apply the action.
 - Added dedicated `ball_foot_action_tests` for overlap, no-contact rejection, exact touch, contact-normal orientation and invalid radius.
 - Foot proxy geometry, impulse/mass, trap retention and all physical tuning remain caller supplied. No animated foot rig, swing mechanics or empirical calibration is claimed.
-- CI verification pending. See DOC-083.
+- GitHub Actions [C++ Simulation Core run #47](https://github.com/nguyennhk04work-prog/Football-Simulation-Game/actions/runs/51043351727) SUCCESS on commit `852603d3f2ebcbce25e8d226135396a77fb35f71`.
+- CMake Configure, warning-as-error Build and all CTest suites passed, including `ball_foot_action_tests`. See DOC-083.
