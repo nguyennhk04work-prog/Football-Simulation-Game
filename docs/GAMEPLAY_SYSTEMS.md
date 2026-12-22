@@ -1,4 +1,4 @@
-<!-- DOC-002 | Các hệ thống lối chơi | Phiên bản 1.0.1 | ĐỀ XUẤT | Cập nhật 2026-12-22. Trạng thái quyết định cụ thể theo sổ QLDA-002. -->
+<!-- DOC-002 | Các hệ thống lối chơi | Phiên bản 1.0.2 | ĐỀ XUẤT | Cập nhật 2026-12-22. Trạng thái quyết định cụ thể theo sổ QLDA-002. -->
 
 # Gameplay Systems — Baseline
 
@@ -37,3 +37,12 @@ Subsystem riêng cho bóng trong/ngoài cuộc, bàn thắng, việt vị, phạ
 
 ## Presentation
 Camera, âm thanh, bình luận, UI và animation phải phản ánh trạng thái mô phỏng, không thay đổi logic kết quả.
+
+## Player DNA và Contextual Advantage
+Tham chiếu DOC-011: chín nhóm thuộc tính là taxonomy đề xuất; sở trường/đặc tính ẩn có cấp Đồng/Bạc/Vàng và chỉ kích hoạt theo ngữ cảnh. Lợi thế phải được giải thích bằng thuộc tính, tư thế, không gian, áp lực và điều kiện pha bóng, không phải bonus cố định chỉ dựa trên vóc dáng.
+
+## Perception-first Player AI
+Tham chiếu DOC-012: AI chỉ hành động trên thông tin quan sát được/hợp lệ; có scan trước khi nhận bóng, bộ nhớ tình huống, ước lượng, quyết định và thực thi. Sai số nhận thức, dự đoán, lựa chọn và thực thi được mô hình hóa riêng; AI có thể mắc lỗi có nguyên nhân.
+
+## Card Economy và Events
+Tham chiếu DOC-013 cho Box Draw, Pity, Match GP, Event Tokens, Scout Fragments, OVR và Mini Color. Đây là thiết kế đề xuất; không đưa vào build trước khi được duyệt và cân bằng.
