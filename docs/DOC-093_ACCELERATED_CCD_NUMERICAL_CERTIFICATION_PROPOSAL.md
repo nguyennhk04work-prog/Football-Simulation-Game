@@ -107,14 +107,17 @@ Không triển khai resting-contact/manifold solver, finite pitch/goals, angular
 - Guard runtime yêu cầu `long double` được platform quảng bá là IEC 60559 và rounding mode hiện tại là `FE_TONEAREST`; tất cả phép toán trả unsupported nếu môi trường không đáp ứng.
 - Thêm strict floating-point build options: GCC/Clang `-fno-fast-math -ffp-contract=off`; MSVC `/fp:strict`.
 - Thêm test cho sign combinations, signed zero, subnormal, overflow, NaN/infinity, denominator chứa zero và rounding mode không hỗ trợ.
+- **CI:** GitHub Actions run #351 SUCCESS — Configure, Build và Test PASS trên ubuntu-latest. Các commit tài liệu liên quan cũng có workflow SUCCESS.
 - **Giới hạn:** đây là primitive đầu tiên, chưa phải chứng nhận số học đa nền tảng. Cần xác nhận compiler/libm behavior, rounding guarantees và CI matrix; không dùng nó trong runtime CCD cho đến khi root isolation và API uncertainty hoàn tất.
 - PR #7 đang mở ở trạng thái draft; GitHub Actions cho nhánh này chưa có run/check result được xác nhận tại thời điểm ghi nhận.
 
-### Phase 2 — polynomial interval enclosure (chưa bắt đầu)
+### Phase 2 — polynomial interval enclosure (đang triển khai)
 
-- Xây Horner interval evaluation cho polynomial degree ≤ 4 và derivative.
-- Thêm domain subdivision, interval bounds và budget exhaustion trả Uncertain.
-- Chứng minh root exclusion; không được dùng sampling làm bằng chứng NoHit.
+- Đã thêm Horner interval evaluation cho polynomial degree ≤ 4, với hệ số theo thứ tự lũy thừa tăng dần.
+- Đã thêm interval derivative coefficients và fail-closed propagation khi phép toán không được hỗ trợ hoặc overflow.
+- Đã thêm unit tests cho polynomial quadratic trên domain, derivative enclosure, constant/degree-reduced polynomial, overflow và unsupported rounding mode.
+- **CI cho Phase 2:** chờ workflow trên commit mới nhất; chưa ghi nhận PASS.
+- Còn lại: subdivision/domain worklist và budget exhaustion trả Uncertain; sau đó mới triển khai root exclusion và root isolation. Polynomial enclosure hiện tại có thể overestimate do interval dependency; không được dùng sampling làm bằng chứng NoHit.
 
 ### Phase 3 — conservative root isolation (chưa bắt đầu)
 
