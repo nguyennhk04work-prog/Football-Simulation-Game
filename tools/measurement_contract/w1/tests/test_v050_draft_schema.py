@@ -177,9 +177,10 @@ class DraftV050SchemaTests(unittest.TestCase):
     def test_shared_first_touch_rejects_wrong_opportunity_observation(self):
         item = self.fixture()
         ext = self.shared_first_touch_extension()
-        ext["incoming_state_observation_refs"] = [self.base["observations"][1]["observation_id"]]
+        ext["opportunity_id"] = "OTHER-OPPORTUNITY"
+        ext["incoming_state_observation_refs"] = [self.base["observations"][0]["observation_id"]]
         item["extensions"] = {"shared_first_touch": ext}
-        self.assertIn("V050_RECEPTION_OBSERVATION_WRONG_OPPORTUNITY:SYN-RECEPTION-01:AG01-OBS-TIME", validate_v050_extensions(item))
+        self.assertIn("V050_RECEPTION_OBSERVATION_WRONG_OPPORTUNITY:SYN-RECEPTION-01:AG01-OBS-APPROACH", validate_v050_extensions(item))
 
     def test_shared_first_touch_rejects_post_contact_observation_before_contact(self):
         item = self.fixture()
