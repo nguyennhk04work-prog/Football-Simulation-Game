@@ -2,7 +2,7 @@
 
 - Code: DOC-080
 - Version: 0.1.0
-- Status: IMPLEMENTED CANDIDATE — GITHUB ACTIONS VALIDATION PENDING
+- Status: ENGINEERING SLICE — GITHUB ACTIONS #34 SUCCESS
 - Scope: single-contact tangential friction impulse after a normal impulse is available.
 
 ## API
@@ -39,4 +39,4 @@ This is a single-step Coulomb friction approximation. It is not a full static/dy
 
 ## CI verification
 
-Pending GitHub Actions for the updated collision response source and test suite.
+GitHub Actions [C++ Simulation Core run #34](https://github.com/nguyennhk04work-prog/Football-Simulation-Game/actions/runs/51041466137) completed **SUCCESS** on commit `4964a1cb4eb44813b441685c4921665d3be28444`. Configure, warning-as-error Build and all CTest suites passed (3/3). This verifies the single-contact friction primitive and covered tests only.
