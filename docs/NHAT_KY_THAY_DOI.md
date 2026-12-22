@@ -571,3 +571,11 @@
 - Bổ sung test quỹ đạo có gia tốc rất nhỏ nhưng khác 0, xác nhận bộ giải quadratic vẫn giữ được nghiệm va chạm hữu hạn sớm nhất.
 - CI #97 SUCCESS: Configure, warning-as-error Build và 7/7 CTest suites PASS.
 - Chỉ mở rộng regression coverage; không thay đổi runtime production và chưa tích hợp World-Step.
+
+## CHG-172 — Guarded accelerated ball World-Step (2026-12-22)
+
+- Added WorldStepInput.ballAcceleration and integrated exact constant-acceleration advancement with accelerated static-plane TOI when there are no player capsules.
+- The plane impulse now uses the ball velocity evaluated at contact time. Remaining time is advanced after impact and later rebound contacts can be scheduled in the same step.
+- Added explicit rejection for accelerated steps containing players and for initially resting contact under inward acceleration; curved ball-player CCD and a resting-contact constraint solver are not available yet.
+- Regression covers two impacts in one step, time conservation, impact-time impulse and unsupported-input guards.
+- CI #98 caught a final-position regression; corrected contact-time response. CI #99 SUCCESS: Configure, warning-as-error Build and 7/7 CTest suites PASS.
