@@ -161,3 +161,6 @@
 
 
 | 2026-12-22 | CHG-046 | AUD-002-A — xác nhận CI registry staging | GitHub Actions run #8 (50984965986) trên commit 3085069bc412b99aae7897cda7ba20dc07b78c66 hoàn tất SUCCESS: compileall SUCCESS, 25/25 unit tests PASS (20 pilot contract + 5 registry structural fixtures), bước registry structural validation báo 88/88 PASS. Xác nhận đây là structural/fixture coverage; chưa phải 88 measurement contract đã phân rã, chưa mở rộng validator rules tới 88, chưa có empirical validation hoặc DB integration. | VERIFIED — CI 25/25 + REGISTRY 88/88 STRUCTURAL PASS |
+
+
+| 2026-12-22 | CHG-047 | AUD-002 — phân loại mức độ sẵn sàng phân rã phép đo | Rà soát 88 dòng sheet 27: 80 BASELINE_ABILITY, 2 composite pending ablation và 6 lớp đặc biệt/khác; phát hiện 53/88 (60,23%) dùng chung một mẫu raw measure chung, chưa đủ căn cứ tạo component ID/unit/denominator/protocol riêng. 35 dòng còn lại có họ phép đo cụ thể hơn nhưng vẫn là proposal, cần tách thành component và review. Tạo DOC-019, liệt kê 53 ID bị ảnh hưởng và thứ tự xử lý. Không tự sinh measure ID, không mở OVR/G10/runtime binding, không tuyên bố empirical validation. | TRIAGE COMPLETE — DECOMPOSITION WORK OPEN |
