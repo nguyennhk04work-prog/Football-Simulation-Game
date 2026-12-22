@@ -771,6 +771,42 @@ void testAcceleratedManifoldGeometryFailureDoesNotCommit() {
     }
 }
 
+
+void testCoupledSupportHandlesTwoDynamicPlayersPressingTheBall() {
+    WorldStepInput input{0.1, {{0.0, 0.0, 0.0}, 0.25}, {{}, 1.0}, {},
+        {
+            {10U, {{-0.5, -1.0, 0.0}, {-0.5, 1.0, 0.0}, 0.25},
+             {{}, 1.0}, {}, {8.0, 0.0, 0.0}},
+            {20U, {{0.5, -1.0, 0.0}, {0.5, 1.0, 0.0}, 0.25},
+             {{}, 1.0}, {}, {-8.0, 0.0, 0.0}}
+        }, 0.5, 0.0, 8U, 42U};
+    input.persistentPlayerSupport = testPersistentSupportConfig();
+    const auto result = stepWorld(input);
+    expect(result.status == WorldStepStatus::Completed,
+           "coupled support solves two dynamic players pressing from opposite sides");
+    expect(result.events.empty(),
+           "multi-player persistent support emits no impact events");
+    near(result.ballBody.velocity.x, 0.0,
+         "opposing support forces preserve the ball's zero net acceleration");
+    near(result.players[0].body.velocity.x, 0.0,
+         "left dynamic player receives its support reaction");
+    near(result.players[1].body.velocity.x, 0.0,
+         "right dynamic player receives its support reaction");
+    near(result.elapsedSeconds, input.durationSeconds,
+         "multi-player dynamic support consumes the certified interval");
+}
+
+void testAcceleratedPlayerMotionWithoutSupportConfigFailsClosed() {
+    WorldStepInput input{0.1, {{10.0, 0.0, 0.0}, 0.25}, {{}, 1.0}, {},
+                         {player(3U, 0.0, 0.0, 1.0)}, 0.5, 0.0, 8U, 42U};
+    input.players.front().externalAcceleration = {0.0, 1.0, 0.0};
+    const auto result = stepWorld(input);
+    expect(result.status == WorldStepStatus::NumericalUncertainty &&
+               result.elapsedSeconds == 0.0 &&
+               result.remainingSeconds == input.durationSeconds,
+           "unsupported accelerated target motion is never silently ignored");
+}
+
 void testDuplicateIdsRejected() {
     WorldStepInput input{0.1, {{}, 0.25}, {{}, 1.0}, {},
                          {player(4, 1.0, 0.0), player(4, 2.0, 0.0)}, 0.0, 0.0, 2};
@@ -801,6 +837,8 @@ int main() {
     testAcceleratedMultipleKinematicSupportsUseWholeNormalSet();
     testAcceleratedDynamicPlayerPersistentSupportIsCoupled();
     testDynamicSupportPreservesPlayerExternalAcceleration();
+    testCoupledSupportHandlesTwoDynamicPlayersPressingTheBall();
+    testAcceleratedPlayerMotionWithoutSupportConfigFailsClosed();
     testAcceleratedPersistentSupportRejectsMixedPlanePlayerSet();
     testAcceleratedPersistentSupportGeometryFailureDoesNotAdvance();
     testAcceleratedPersistentSupportSolverFailureDoesNotCommit();
