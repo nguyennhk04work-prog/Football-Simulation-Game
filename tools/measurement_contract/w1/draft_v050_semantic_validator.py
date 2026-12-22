@@ -27,6 +27,15 @@ def validate_v050_extensions(doc: dict[str, Any]) -> list[str]:
     if not isinstance(extensions, dict):
         return errors
 
+    def duplicate_ids(records: Any, key: str, code: str, namespace: str):
+        seen: set[str] = set()
+        for record in records or []:
+            value = record.get(key) if isinstance(record, dict) else None
+            if isinstance(value, str) and value:
+                if value in seen:
+                    errors.append(f"{code}:{namespace}:{value}")
+                seen.add(value)
+
     event_records = [x for x in doc.get("events", []) if isinstance(x, dict)]
     observation_records = [x for x in doc.get("observations", []) if isinstance(x, dict)]
     opportunity_records = [x for x in doc.get("opportunities", []) if isinstance(x, dict)]
@@ -84,15 +93,6 @@ def validate_v050_extensions(doc: dict[str, Any]) -> list[str]:
                 errors.append(f"V050_EVIDENCE_EVENT_UNRESOLVED:{owner}:{ref}:{evidence_event_id}")
             elif anchor is not None and evidence_time > anchor:
                 errors.append(f"V050_HINDSIGHT_EVIDENCE:{owner}:{ref}:{anchor_event_id}")
-
-    def duplicate_ids(records: Any, key: str, code: str, namespace: str):
-        seen: set[str] = set()
-        for record in records or []:
-            value = record.get(key) if isinstance(record, dict) else None
-            if isinstance(value, str) and value:
-                if value in seen:
-                    errors.append(f"{code}:{namespace}:{value}")
-                seen.add(value)
 
     for namespace in ("ATTR_ATTACK_05", "ATTR_DEF_01"):
         ext = extensions.get(namespace)
