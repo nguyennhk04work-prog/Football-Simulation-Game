@@ -1,4 +1,4 @@
-<!-- DOC-003 | Kiến trúc kỹ thuật | Phiên bản 1.0.2 | ĐỀ XUẤT | Cập nhật 2026-12-22. Trạng thái quyết định cụ thể theo sổ QLDA-002. -->
+<!-- DOC-003 | Kiến trúc kỹ thuật | Phiên bản 1.0.3 | ĐỀ XUẤT | Cập nhật 2026-12-22. Các nguyên tắc kiến trúc và hướng prototype được duyệt theo QLDA-002 ngày 2026-12-22; engine cuối cùng và hiệu năng chờ prototype. -->
 
 # Technical Architecture — Baseline
 
@@ -15,8 +15,8 @@ Giữ logic bóng đá độc lập tương đối với engine; kiểm thử si
 ## Quy tắc phụ thuộc
 Domain không phụ thuộc Presentation; Simulation không đọc UI; Presentation không quyết định kết quả; save không serialize tùy tiện object runtime; engine integration nằm ở adapter.
 
-## Unreal Engine prototype — đề xuất
-Unreal Engine 5.9 là engine được đề xuất để dựng prototype, chưa phải cam kết khóa engine vĩnh viễn.
+## Unreal Engine prototype — đã duyệt phạm vi thử nghiệm
+Người dùng duyệt thử nghiệm Unreal Engine 5 (C++/Blueprint/Motion Matching), Unity dự phòng (DEC-026; hợp nhất phạm vi DEC-011). Đây là quyết định chọn hướng prototype, chưa khóa engine sản phẩm cuối cùng.
 
 - **C++:** domain model, dữ liệu trận đấu, luật, xử lý bóng cốt lõi, điều phối AI và các subsystem cần kiểm thử.
 - **Blueprints:** lắp ráp actor, thử nghiệm tương tác, prototype UI/camera, debug và tinh chỉnh nội dung.
@@ -44,7 +44,7 @@ Cầu thủ, HLV, seasonal profile, CLB, giải, mùa, luật, tactics và asset
 Cần log trận, debug overlay cho AI/bóng, test vật lý, kịch bản chiến thuật, profiling CPU/GPU/frame time/bộ nhớ và test save/load/migration.
 
 ## Engine boundary
-Unreal Engine 5.9 là đề xuất cho prototype. Nếu prototype không đạt tiêu chí gameplay, hiệu năng hoặc workflow, cần đánh giá lại bằng chứng trước khi khóa engine.
+Unreal Engine 5 là nền tảng prototype đã duyệt; Unity là phương án dự phòng. Chỉ khóa engine sản phẩm sau khi có bằng chứng về gameplay, hiệu năng, workflow, build và khả năng triển khai.
 
 
 ## Perception-first AI architecture
@@ -52,3 +52,18 @@ Bổ sung các module theo DOC-012: Perception (visibility/scan/memory/belief st
 
 ## PSCIS data pipeline
 Pipeline cần kiểm tra quan hệ Player → Player Season Profile → Card Variant → Card Inventory, ID bất biến, schema version, nguồn dữ liệu và audit. Tham chiếu DOC-011. Không nhập 25 cầu thủ mục tiêu hoặc dữ liệu mùa 2026/27 thành dữ liệu chuẩn cho đến khi xác minh danh tính, mùa, câu lạc bộ và nguồn.
+
+
+## Các nguyên tắc kiến trúc đã duyệt ngày 2026-12-22
+- Simulation-first: Simulation là nguồn sự thật; animation/UI chỉ trình bày, không quyết định kết quả.
+- Engine-independent boundary: domain/simulation tách tương đối khỏi engine; engine integration qua adapter.
+- Data governance: schema/data version, validation, source/evidence và migration là yêu cầu bắt buộc.
+- Offline-first: gameplay lõi và save/load hoạt động offline; online đấu bạn bè là mở rộng, không phải điều kiện bắt buộc.
+- C++ giữ domain/simulation cốt lõi; Blueprint phục vụ lắp ráp, prototype, debug và trình diễn.
+
+## Còn chờ prototype
+- Xác nhận UE5 có đạt tiêu chí và có cần chuyển Unity hay không.
+- So sánh Physics-driven và Hybrid cho bóng; kiểm thử Chaos/collision.
+- Benchmark Motion Matching, locomotion, CPU/GPU/memory/frame time.
+- Chốt camera, điều khiển, đồ họa, FPS và cấu hình tối thiểu theo DEC-013 sau khi có prototype và cấu hình PC cụ thể.
+- Chọn SQLite/JSON/binary và UUIDv7/ULID theo benchmark/requirements; chưa khóa ở giai đoạn này.
