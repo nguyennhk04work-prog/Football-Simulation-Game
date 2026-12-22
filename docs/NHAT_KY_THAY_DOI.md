@@ -588,3 +588,6 @@
 
 
 | 2026-12-23 | CHG-096 | DOC-093 Phase 2 polynomial interval enclosure | Phase 1 interval arithmetic CI run #351 SUCCESS trên ubuntu-latest. Thêm Horner interval evaluation cho polynomial degree ≤ 4 và derivative coefficient generation; test polynomial enclosure, derivative, constant polynomial, overflow và rounding mode. Chưa tích hợp runtime CCD/World-Step; Phase 2 CI đang chờ xác nhận. | ĐANG REVIEW — CHỜ CI PHASE 2 |
+
+
+| 2026-12-23 | CHG-097 | DOC-093 Phase 4 — typed accelerated sphere-plane query | Thêm typed CCD result và interval-backed accelerated sphere-plane query; thêm regression cho hit bracket, certified no-hit, initial overlap, tangent/initial-touch uncertainty, invalid normal và zero duration. GitHub Actions run #367 SUCCESS. API cũ và World-Step chưa thay đổi; capsule piecewise CCD và scheduler integration còn mở. | PHASE 4 PLANE SLICE PASS — CAPSULE/ WORLD-STEP CÒN MỞ |
