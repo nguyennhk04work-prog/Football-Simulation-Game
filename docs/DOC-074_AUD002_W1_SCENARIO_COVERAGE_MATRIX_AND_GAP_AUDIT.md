@@ -1,7 +1,7 @@
 # DOC-074 — AUD-002 W1 Scenario Coverage Matrix and Gap Audit
 
 - **Document ID:** DOC-074
-- **Version:** 0.1.5
+- **Version:** 0.1.6
 - **Date:** 2026-12-22
 - **Status:** ENGINEERING COVERAGE AUDIT — BASELINE INVENTORY; DOMAIN/MEASUREMENT APPROVAL REQUIRED
 - **Parents:** DOC-061 v0.2.0, DOC-062 v0.2.0, DOC-063 v0.4.0, DOC-068, DOC-069, DOC-071, DOC-072, DOC-073
@@ -101,3 +101,10 @@ This audit does not approve DOC-061 candidate protocols, DOC-063 v0.4.0 or v0.5.
 ## 7. CI verification for the FT guard increment
 
 GitHub Actions run [#61](https://github.com/nguyennhk04work-prog/Football-Simulation-Game/actions/runs/51014654468) completed **SUCCESS** with the three additional synthetic negative tests. The run also passed the 88-attribute registry structural validator and the five existing PHY_03 CLI fixtures. FT remains typed-draft partial coverage; the passing CI result is not domain/measurement approval.
+
+
+## 8. FT reachability evidence-reference increment
+
+The v0.5 draft harness now resolves the reachability adjudication annotation against the common annotation namespace, verifies its target is the same reception opportunity, resolves its evidence-window event references and rejects a reversed evidence window when timestamps are present. Two new synthetic negative tests cover dangling and wrong-opportunity adjudication references.
+
+This is reference integrity, not a football reachability decision. The annotation remains UNRESOLVED/NOT_CALIBRATED in the synthetic test. The actual reachability rubric, uncertainty/confidence interpretation, collision/deflection boundary, reception lifecycle and post-contact horizon remain open. FT remains DRAFT_TYPED_PARTIAL; production v0.4.0 and the five executable PHY_03 fixture rows are unchanged.
