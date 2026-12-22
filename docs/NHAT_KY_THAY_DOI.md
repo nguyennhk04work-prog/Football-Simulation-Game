@@ -1,7 +1,7 @@
 # QLDA-005 — Nhật ký thay đổi dự án
 
 - **Mã tài liệu:** QLDA-005
-- **Phiên bản:** 1.7.2
+- **Phiên bản:** 1.7.3
 - **Trạng thái:** ĐANG THEO DÕI
 - **Ngày cập nhật:** 2026-12-22
 
@@ -122,3 +122,6 @@
 
 
 | 2026-12-22 | CHG-033 | AUD-002 — review nghiệp vụ workbook V2.1 | Kiểm tra workbook 39 sheet; xác nhận 88/88 ID khớp giữa danh mục/ma trận đo lường/ánh xạ/truy vết. Ghi nhận blocker taxonomy so với DEC-019, trộn taxonomy với data class, sheet 04 chưa đồng bộ định nghĩa, composite/foot-specific và measurement/validation. Cập nhật DOC-016 v1.5.0 và DOC-009 v1.2.8. Không đổi quyết định, không tạo DDL, không bật OVR/G10/runtime binding. | ĐÃ GHI NHẬN — REVIEW; CHỜ XỬ LÝ BLOCKER |
+
+
+| 2026-12-22 | CHG-034 | AUD-002 — taxonomy crosswalk đề xuất | Lập phương án đối chiếu 88 thuộc tính với taxonomy DEC-019: 72 giữ nhóm, 11 đổi nhãn về Tư duy, 5 trường hợp phân loại riêng; phương án đề xuất gồm 86 thuộc tính trong 9 nhóm và 2 bản ghi ngoài taxonomy DNA. Ghi DOC-016 v1.6.0; chưa được người dùng duyệt, chưa sửa workbook nguồn, không thay đổi DEC-019. | ĐỀ XUẤT — CHỜ DUYỆT |
