@@ -1,7 +1,7 @@
 # QLDA-004 — Báo cáo trạng thái dự án
 
 - **Mã tài liệu:** QLDA-004
-- **Phiên bản:** 1.3.1
+- **Phiên bản:** 1.3.2
 - **Trạng thái:** ĐÃ XÁC MINH tại thời điểm 2026-12-22
 - **Ngày cập nhật:** 2026-12-22
 - **Mục đích:** Điểm bắt đầu nhanh cho mọi cuộc trò chuyện và phiên làm việc mới.
@@ -638,3 +638,13 @@ Trước khi thay đổi nội dung đã duyệt, kiểm tra sổ quyết địn
 - Coverage đã xác minh: **20/67 executable synthetic (29.9%), 17/67 typed-draft partial, 30/67 design-only**. AG, CC, DR và TB đều có fixture/test/CLI evidence cho toàn bộ scenario rows.
 - Toàn bộ TECH_08 vẫn chờ domain/measurement approval và empirical validation. Không thêm corridor geometry, pass-speed, timing thresholds, score, OVR/G10, DB integration hay runtime gameplay.
 - Bước tiếp theo: TECH_09 Crossing (CR-01..CR-05), tách open-play/set-piece/cut-back và blocked-before-release; không trộn các delivery family hoặc gán execution khi chưa có release.
+
+
+## 17. Xác minh tiếp nối — hoàn tất TECH_09 Crossing CR-01..CR-05 (2026-12-22)
+
+- Bổ sung năm fixture tổng hợp: CR-01 open-play cross tới target corridor khai báo trước; CR-02 delivery tới target nhưng receiver không thể contest; CR-03 set-piece; CR-04 low cut-back; CR-05 bị chặn trước khi release.
+- Delivery geometry và receiver contest feasibility được lưu riêng. SET_PIECE và CUT_BACK có denominator stratum riêng; không gộp với OPEN_PLAY một cách mặc định. CR-05 không tạo release, opportunity hoặc execution denominator.
+- Năm focused tests và bước TECH_09 CLI được thêm vào GitHub Actions. [Run #172](https://github.com/nguyennhk04work-prog/Football-Simulation-Game/actions/runs/51030884830) SUCCESS trên compile, W0 tests, registry 88 thuộc tính, W1 schema/semantic tests, PHY_03 CLI, TECH_03 CLI, TECH_04 CLI, TECH_08 CLI và TECH_09 CLI.
+- Coverage đã xác minh: **25/67 executable synthetic (37.3%), 17/67 typed-draft partial, 25/67 design-only**. AG, CC, DR, TB và CR đều có fixture/test/CLI evidence cho toàn bộ scenario rows.
+- Domain/measurement approval và empirical validation vẫn pending. Không thêm target geometry, trajectory, pace, receiver-contest threshold, score, OVR/G10, DB integration hay runtime gameplay.
+- Bước tiếp theo: TECH_11 Finishing (FN-01..FN-05 theo DOC-062), tách target intent, strike execution, goalkeeper save, block/deflection và outcome attribution; không suy ra target intent khi không được khai báo trước.
