@@ -1,7 +1,7 @@
 # QLDA-005 — Nhật ký thay đổi dự án
 
 - **Mã tài liệu:** QLDA-005
-- **Phiên bản:** 1.5.0
+- **Phiên bản:** 1.6.0
 - **Trạng thái:** ĐANG THEO DÕI
 - **Ngày cập nhật:** 2026-12-22
 
@@ -109,3 +109,6 @@
 
 
 | 2026-12-22 | CHG-028 | AUD-002 — ràng buộc và kiểm thử schema | Bổ sung workbook V2.0: 28 invariant/ràng buộc đề xuất, 22 kịch bản fixture reference; validator logic tham chiếu đạt 22/22. Cập nhật DOC-016 mục 25–26, DOC-004. Kết quả không phải DB integration/concurrency/migration test; chưa khóa DB/engine, chưa viết DDL production; G02 chờ review, G10 OVR/gameplay vẫn khóa. Workbook nhị phân CHƯA commit lên GitHub. | ĐÃ GHI NHẬN — CHỜ IMPLEMENTATION TEST |
+
+
+| 2026-12-22 | CHG-029 | AUD-002 — ánh xạ 88 thuộc tính và truy vết subsystem | Tạo workbook V2.1 sheets 36–38: ánh xạ 88/88 ID, phân lớp lưu trữ, override/fallback, OVR/gameplay gate và truy vết subsystem; kiểm tra cấu trúc ID đạt 88/88. Cập nhật DOC-016 v1.4.0, DOC-004 v1.0.5 và DOC-009. Kết quả chỉ xác nhận bao phủ ánh xạ logic; 0/88 được xác nhận thực nghiệm, chưa có DB integration/DDL, không bật runtime binding, OVR/G10 tiếp tục khóa. Workbook nhị phân CHƯA commit lên GitHub. | ĐÃ GHI NHẬN — CHỜ REVIEW/THỰC NGHIỆM |
