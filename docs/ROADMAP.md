@@ -326,3 +326,10 @@ Giai đoạn nền dữ liệu đã có baseline khái niệm và bản nháp á
 - C++ core CI matrix now includes Ubuntu/GCC, Ubuntu/Clang and Windows/MSVC using strict floating-point compile flags.
 - CI #148 SUCCESS: all three compiler/platform jobs pass warning-as-error Build and 9/9 CTest suites.
 - This validates the current implementation on the tested toolchains; formal proof of all floating-point environment assumptions, other compiler versions/architectures and broader adversarial numeric ranges remain open.
+
+## DOC-094 — Đề xuất resting contact và contact manifold (2026-12-22)
+
+- DOC-093 đã chuyển accelerated World-Step sang certified TOI intervals và fail-closed. Sau impact, trạng thái touching chưa có persistent support solver nên World-Step trả NumericalUncertainty và giữ remaining time.
+- Tạo DOC-094 đề xuất tách impact response khỏi resting/support constraints; deterministic PGS với accumulated normal multipliers, residual check và iteration cap; clustering manifold chỉ khi TOI intervals thỏa điều kiện intersection/hull width.
+- Giai đoạn đầu đề xuất chỉ giải normal support constraints; friction impact giữ nguyên, static friction/rolling/spin để sau.
+- **Trạng thái:** PROPOSAL — CHỜ PROJECT OWNER DUYỆT; chưa thay đổi runtime/World-Step.
