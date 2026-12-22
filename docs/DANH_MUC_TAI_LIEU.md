@@ -135,3 +135,5 @@ Các tài liệu DOC-017 đến DOC-043 là hồ sơ phân tích/kiểm thử b�
 | DOC-074 | DOC-074_AUD002_W1_SCENARIO_COVERAGE_MATRIX_AND_GAP_AUDIT.md | Ma trận coverage 67 scenario rows/13 fixture groups/14 attribute IDs; companion CSV tại data/measurement_contract/w1/coverage_matrix.csv; CC-05 CI #128 và coverage 10/67 executable; CC-01..CC-05 fully fixture-covered | 0.2.2 | ENGINEERING COVERAGE AUDIT — CHƯA DOMAIN/MEASUREMENT APPROVED |
 
 | DOC-075 | DOC-075_CPP_SIMULATION_CORE_M0.md | Mô tả C++ simulation core độc lập engine: tích phân 2D, heading/turn-rate, braking/deceleration có giới hạn; CMake/CTest #1–#3 SUCCESS | 0.3.0 | ENGINE-INDEPENDENT PROTOTYPE BASELINE — CHỜ TÍCH HỢP UNREAL |
+
+| DOC-076 | DOC-076_BALL_MOTION_KERNEL_M0.md | Prototype C++ mô phỏng bóng 3D: free-flight, gravity và phản hồi mặt phẳng sân; CMake/CTest #5 SUCCESS | 0.1.0 | ENGINE-INDEPENDENT PROTOTYPE BASELINE — CHỜ MỞ RỘNG VẬT LÝ BÓNG |

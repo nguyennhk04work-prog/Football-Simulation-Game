@@ -63,3 +63,12 @@ MovementInput now carries normalized `brakingIntensity` [0, 1], and MovementConf
 GitHub Actions [C++ Simulation Core run #3](https://github.com/nguyennhk04work-prog/Football-Simulation-Game/actions/runs/51036276523) completed **SUCCESS** on commit `4f20dc1d0f63ca1b7a1b919b98f77e9cd66db01f`; CMake configure, build and CTest passed, including full/partial braking, stop-without-reversal and invalid-input checks.
 
 This remains a simplified kinematic braking rule. It does not model ground friction, traction, gait, foot planting, directional change under load, fatigue or calibrated player differences.
+
+
+## M3 ball motion prototype — GitHub Actions #5 SUCCESS
+
+A separate 3D ball-motion kernel now models semi-implicit free flight under an explicit gravity parameter and response against one horizontal ground plane. Ground contact clamps penetration, applies configurable normal restitution and tangential velocity retention. The model uses caller-supplied world units and parameters; synthetic test values are not calibration data.
+
+GitHub Actions [C++ Simulation Core run #5](https://github.com/nguyennhk04work-prog/Football-Simulation-Game/actions/runs/51036729818) completed **SUCCESS** on commit `4a1d9b97400aa93e0cde48d8cff3a84bb146a5e4`. CMake configure/build passed, and CTest ran both `football_sim_core_tests` and `ball_motion_tests` successfully. The ball test executable was explicitly registered in CMake/CTest in this commit.
+
+Scope limitations: no spin, Magnus effect, aerodynamic drag, rolling resistance, slope, irregular pitch, post/net collision, player contact, kicks, trapping or ball possession. This is not yet a complete football ball-physics model.

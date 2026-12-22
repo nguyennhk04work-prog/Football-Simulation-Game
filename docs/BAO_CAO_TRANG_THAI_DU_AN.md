@@ -764,3 +764,13 @@ Trước khi thay đổi nội dung đã duyệt, kiểm tra sổ quyết địn
 - GitHub Actions [C++ Simulation Core run #3](https://github.com/nguyennhk04work-prog/Football-Simulation-Game/actions/runs/51036276523) SUCCESS: Configure, Build, CTest.
 - Đây là kinematic braking rule đơn giản; chưa có ground friction/traction, gait, foot planting, đổi hướng dưới tải, fatigue hoặc calibration theo cầu thủ.
 - Bước tiếp theo: kiểm soát input acceleration/braking để có semantics rõ, xây scenario locomotion và sau đó mới mô hình tương tác bóng.
+
+
+## 30. Ball Motion Kernel M0 — GitHub Actions #5 SUCCESS (2026-12-22)
+
+- Tạo `Vec3`, `BallMotionState`, `BallMotionConfig`, `BallMotionSimulator` trong C++ core.
+- Mô phỏng free-flight semi-implicit Euler với gravity cấu hình tường minh; phản hồi một mặt phẳng sân ngang: chặn xuyên mặt phẳng, restitution cho vận tốc pháp tuyến và tangential retention cho vận tốc tiếp tuyến.
+- Thêm unit tests cho free-flight, ground impact/bounce, tangential retention, zero restitution, deterministic replay và invalid inputs.
+- Đăng ký riêng `ball_motion_tests` trong CMake/CTest; [GitHub Actions C++ Simulation Core #5](https://github.com/nguyennhk04work-prog/Football-Simulation-Game/actions/runs/51036729818) SUCCESS: Configure, Build, cả player và ball test suites.
+- Giới hạn: chưa có spin/Magnus/drag/rolling resistance/sân dốc/cột dọc-lưới/va chạm cầu thủ/kick/trap/possession. Chưa phải mô hình vật lý bóng hoàn chỉnh.
+- Bước tiếp theo: xác định mô hình lăn và ma sát tiếp xúc theo tham số có thể hiệu chỉnh; sau đó xây các interaction impulses cho kick/trap nhưng không gán giá trị thực khi chưa có nguồn đo kiểm.
