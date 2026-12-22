@@ -1,3 +1,5 @@
+<!-- DOC-005 | Lộ trình phát triển | Phiên bản 1.0.1 | ĐỀ XUẤT | Cập nhật 2026-12-22. Trạng thái quyết định cụ thể theo sổ QLDA-002. -->
+
 # Development Roadmap
 
 Lộ trình đề xuất theo thứ tự phụ thuộc kỹ thuật. Mốc thời gian chưa cam kết.
