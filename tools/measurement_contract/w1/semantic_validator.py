@@ -39,7 +39,7 @@ def validate_semantics(doc: dict[str, Any]) -> list[str]:
 
     for event in events:
         eid = event.get("event_id", "<missing>")
-        if event.get("actor_id") != actor_id:
+        if event.get("actor_id") is not None and event.get("actor_id") != actor_id:
             errors.append(f"SEM_EVENT_ACTOR_MISMATCH:{eid}")
         ref = event.get("event_type_vocabulary_ref")
         if ref not in vocabulary_refs:
@@ -90,8 +90,13 @@ def validate_semantics(doc: dict[str, Any]) -> list[str]:
                 expected = opportunity.get("eligibility_state") == "ELIGIBLE"
                 if included != expected:
                     errors.append(f"SEM_ELIGIBILITY_DENOMINATOR_CONFLICT:{opid}:{membership.get('denominator_id')}")
-            if scope == "ENDPOINT_ASSESSABLE" and opportunity.get("eligibility_state") != "ELIGIBLE" and included:
-                errors.append(f"SEM_INELIGIBLE_IN_ENDPOINT_DENOMINATOR:{opid}:{membership.get('denominator_id')}")
+            if scope == "ENDPOINT_ASSESSABLE":
+                endpoint_key = membership.get("endpoint_id")
+                endpoint_record = next((x for x in opportunity.get("endpoint_assessments", []) if x.get("endpoint_id") == endpoint_key), None)
+                if endpoint_record is None:
+                    errors.append(f"SEM_UNKNOWN_DENOMINATOR_ENDPOINT:{opid}:{endpoint_key}")
+                if opportunity.get("eligibility_state") != "ELIGIBLE" and included:
+                    errors.append(f"SEM_INELIGIBLE_IN_ENDPOINT_DENOMINATOR:{opid}:{membership.get('denominator_id')}")
 
         for endpoint in opportunity.get("endpoint_assessments", []):
             endpoint_id = endpoint.get("endpoint_id", "<missing>")
@@ -107,7 +112,9 @@ def validate_semantics(doc: dict[str, Any]) -> list[str]:
                 errors.append(f"SEM_CENSORING_MUST_DECLARE_ABSENCE:{opid}:{endpoint_id}")
             if state == "CENSORED":
                 for membership in memberships:
-                    if membership.get("denominator_scope") == "ENDPOINT_ASSESSABLE" and membership.get("included") is True:
+                    if (membership.get("denominator_scope") == "ENDPOINT_ASSESSABLE"
+                            and membership.get("endpoint_id") == endpoint_id
+                            and membership.get("included") is True):
                         errors.append(f"SEM_CENSORED_ENDPOINT_INCLUDED:{opid}:{membership.get('denominator_id')}")
             if obs_id:
                 matching = next((x for x in observations if x.get("observation_id") == obs_id), None)
@@ -130,5 +137,27 @@ def validate_semantics(doc: dict[str, Any]) -> list[str]:
     for source in doc.get("source_refs", []):
         if source.get("availability_state") == "UNAVAILABLE" and not source.get("reason", "").strip():
             errors.append(f"SEM_UNAVAILABLE_SOURCE_REQUIRES_REASON:{source.get('registry_id')}")
+
+    # Expected assessment is a separate namespace from fixture execution.
+    for expected in doc.get("expected_assessment", {}).get("opportunity_expectations", []):
+        opid = expected.get("opportunity_id")
+        actual = next((x for x in opportunities if x.get("opportunity_id") == opid), None)
+        if actual is None:
+            errors.append(f"SEM_DANGLING_EXPECTED_OPPORTUNITY:{opid}")
+            continue
+        if expected.get("eligibility_state") != actual.get("eligibility_state"):
+            errors.append(f"SEM_EXPECTED_ELIGIBILITY_MISMATCH:{opid}")
+        if expected.get("assessment_state") != actual.get("observation_state"):
+            errors.append(f"SEM_EXPECTED_ASSESSMENT_MISMATCH:{opid}")
+        for em in expected.get("denominator_memberships", []):
+            key = (em.get("denominator_id"), em.get("denominator_scope"), em.get("endpoint_id"))
+            am = next((m for m in actual.get("denominator_memberships", []) if
+                       (m.get("denominator_id"), m.get("denominator_scope"), m.get("endpoint_id")) == key), None)
+            if am is None or any(am.get(field) != em.get(field) for field in ("included", "reason_code", "rule_id", "rule_version")):
+                errors.append(f"SEM_EXPECTED_DENOMINATOR_MISMATCH:{opid}:{key[0]}:{key[1]}:{key[2]}")
+        for ee in expected.get("endpoint_assessments", []):
+            actual_endpoint = next((x for x in actual.get("endpoint_assessments", []) if x.get("endpoint_id") == ee.get("endpoint_id")), None)
+            if actual_endpoint is None or any(actual_endpoint.get(field) != ee.get(field) for field in ("observation_id", "assessment_state", "reason_code")):
+                errors.append(f"SEM_EXPECTED_ENDPOINT_MISMATCH:{opid}:{ee.get('endpoint_id')}")
 
     return errors
