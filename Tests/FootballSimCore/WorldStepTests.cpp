@@ -233,6 +233,48 @@ void testAcceleratedBallPlayerContactUsesCurvedTrajectory() {
          "accelerated ball-player step conserves requested time");
 }
 
+
+void testAcceleratedWorldStepSchedulesEarliestMixedPlayerAndPlaneContact() {
+    auto p=player(7,0.0,0.0);
+    p.capsule.segmentStart.z=0.5;
+    p.capsule.segmentEnd.z=0.5;
+    WorldStepInput input{1.0, {{-2.0,0.0,2.0},0.25}, {{},1.0},
+                         {}, {p}, 1.0, 0.0, 5, 42};
+    input.ballAcceleration={8.0,0.0,-8.0};
+    input.staticPlane=PlaneCollider{{0.0,0.0,1.0},0.0};
+    const auto result=stepWorld(input);
+    expect(!result.events.empty(),"accelerated mixed world emits contacts");
+    if(!result.events.empty()) {
+        expect(result.events.front().target==WorldContactTarget::Player,
+               "accelerated world schedules earlier player contact before plane");
+        near(result.events.front().timeSeconds,std::sqrt(1.5/4.0),
+             "mixed world player TOI is globally earliest");
+    }
+    if(result.events.size()>1U)
+        expect(result.events[1].target==WorldContactTarget::StaticPlane,
+               "later accelerated plane impact follows player impact");
+    near(result.elapsedSeconds+result.remainingSeconds,input.durationSeconds,
+         "mixed accelerated world conserves requested time");
+}
+
+void testAcceleratedWorldStepRespectsPlayerFiltersAndStableIds() {
+    auto filtered=player(1,0.0,0.0);
+    filtered.filter.categoryBits=2U;
+    WorldStepInput filteredInput{1.0,{{-2.0,0.0,0.0},0.25},{{},1.0},
+                                 {1U,1U},{filtered},0.5,0.0,3,42};
+    filteredInput.ballAcceleration={8.0,0.0,0.0};
+    const auto filteredResult=stepWorld(filteredInput);
+    expect(filteredResult.events.empty(),
+           "accelerated curved-path collision respects mutual collision filters");
+
+    WorldStepInput tied{1.0,{{-2.0,0.0,0.0},0.25},{{},1.0},{},
+                        {player(9,0.0,0.0),player(3,0.0,0.0)},0.0,0.0,1,42};
+    tied.ballAcceleration={8.0,0.0,0.0};
+    const auto tiedResult=stepWorld(tied);
+    expect(tiedResult.events.size()==1U&&tiedResult.events.front().playerId==3U,
+           "accelerated equal-time player contacts use stable ascending IDs");
+}
+
 void testAcceleratedBallRejectsUnsupportedRestingContact() {
     WorldStepInput input{0.1, {{0.0, 0.0, 0.5}, 0.5}, {{}, 1.0},
                          {}, {}, 0.5, 0.0, 2};
@@ -263,6 +305,8 @@ int main() {
     testPlaneValidationRejectsInvalidNormal();
     testAcceleratedBallPlaneImpactsAndRemainder();
     testAcceleratedBallPlayerContactUsesCurvedTrajectory();
+    testAcceleratedWorldStepSchedulesEarliestMixedPlayerAndPlaneContact();
+    testAcceleratedWorldStepRespectsPlayerFiltersAndStableIds();
     testAcceleratedBallRejectsUnsupportedRestingContact();
     testDuplicateIdsRejected();
     if (failures != 0) { std::cerr << failures << " test assertion(s) failed\n"; return 1; }
