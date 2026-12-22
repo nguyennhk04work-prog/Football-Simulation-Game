@@ -87,6 +87,33 @@ void testMultipleFeaturesShareOneDynamicTargetState() {
            "shared target state couples impulses across its contact features");
 }
 
+void testSharedTargetSolutionIsPermutationInvariant() {
+    const CollisionBodyState ball{{-2.0, -4.0, 0.0}, 1.0};
+    auto xContact = constraint(42U, {1.0, 0.0, 0.0}, {}, 1.0);
+    auto yContact = constraint(42U, {0.0, 1.0, 0.0}, {}, 1.0);
+    xContact.featureId = 1U;
+    yContact.featureId = 2U;
+
+    const auto forward = solveNormalImpactManifold(
+        ball, {xContact, yContact}, 0.0, 16U, 1e-10);
+    const auto reversed = solveNormalImpactManifold(
+        ball, {yContact, xContact}, 0.0, 16U, 1e-10);
+    expect(forward.status == ManifoldSolveStatus::Converged &&
+               reversed.status == ManifoldSolveStatus::Converged,
+           "permuted features on one shared target both converge");
+    expect(close(forward.ballVelocity.x, reversed.ballVelocity.x) &&
+               close(forward.ballVelocity.y, reversed.ballVelocity.y) &&
+               close(forward.ballVelocity.z, reversed.ballVelocity.z),
+           "shared-target solution is invariant to input feature order");
+    expect(forward.targetVelocities.size() == 2U &&
+               reversed.targetVelocities.size() == 2U &&
+               close(forward.targetVelocities[0].x, reversed.targetVelocities[1].x) &&
+               close(forward.targetVelocities[0].y, reversed.targetVelocities[1].y) &&
+               close(forward.targetVelocities[1].x, reversed.targetVelocities[0].x) &&
+               close(forward.targetVelocities[1].y, reversed.targetVelocities[0].y),
+           "target velocities remain aligned with each input feature after permutation");
+}
+
 void testSameTargetRejectsInconsistentInitialBodyState() {
     auto first = constraint(77U, {1.0, 0.0, 0.0}, {}, 1.0);
     auto second = constraint(77U, {0.0, 1.0, 0.0}, {0.0, 1.0, 0.0}, 1.0);
@@ -338,6 +365,7 @@ int main() {
     testDynamicTargetReceivesOppositeImpulse();
     testInputPermutationDoesNotChangeSolution();
     testMultipleFeaturesShareOneDynamicTargetState();
+    testSharedTargetSolutionIsPermutationInvariant();
     testSameTargetRejectsInconsistentInitialBodyState();
     testSupportAccelerationCancelsInwardGravity();
     testSupportAccelerationHandlesMultipleNormals();
