@@ -27,6 +27,37 @@ bool Vec3::isFinite() const noexcept {
     return finite(x) && finite(y) && finite(z);
 }
 
+BallMotionState integrateConstantAcceleration(
+    const BallMotionState& state,
+    const Vec3& acceleration,
+    double dtSeconds
+) {
+    validateVector(state.position, "ball position must be finite");
+    validateVector(state.velocity, "ball velocity must be finite");
+    validateVector(acceleration, "acceleration must be finite");
+    if (!finite(dtSeconds) || dtSeconds < 0.0) {
+        throw std::invalid_argument("dtSeconds must be finite and non-negative");
+    }
+
+    const double halfDtSquared = 0.5 * dtSeconds * dtSeconds;
+    const BallMotionState next{
+        {
+            state.position.x + state.velocity.x * dtSeconds + acceleration.x * halfDtSquared,
+            state.position.y + state.velocity.y * dtSeconds + acceleration.y * halfDtSquared,
+            state.position.z + state.velocity.z * dtSeconds + acceleration.z * halfDtSquared
+        },
+        {
+            state.velocity.x + acceleration.x * dtSeconds,
+            state.velocity.y + acceleration.y * dtSeconds,
+            state.velocity.z + acceleration.z * dtSeconds
+        }
+    };
+    if (!next.position.isFinite() || !next.velocity.isFinite()) {
+        throw std::overflow_error("constant-acceleration integration produced a non-finite state");
+    }
+    return next;
+}
+
 BallMotionSimulator::BallMotionSimulator(BallMotionConfig config)
     : config_(config) {
     if (!finite(config_.gravityAcceleration) || config_.gravityAcceleration < 0.0) {
