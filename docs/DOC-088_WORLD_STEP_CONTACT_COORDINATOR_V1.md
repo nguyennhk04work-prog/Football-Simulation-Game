@@ -2,7 +2,7 @@
 
 - **Version:** 0.1.0
 - **Date:** 2026-12-22
-- **Status:** IMPLEMENTATION DRAFT — CI VALIDATION PENDING
+- **Status:** IMPLEMENTED CANDIDATE — CI #73–#75 SUCCESS; STABLE BALL-ID ASSERTION #76 PENDING
 - **Related:** DOC-087
 
 ## 1. Scope
@@ -11,11 +11,12 @@ V1 implements an engine-independent deterministic coordinator for one ball spher
 
 ## 2. API and ownership
 
-- WorldStepInput carries interval duration, ball geometry/body, player records, collision filters, restitution, friction and a required maximum contact-iteration budget.
+- WorldStepInput carries interval duration, ball geometry/body and stable ball ID, player records, collision filters, restitution, friction and a required maximum contact-iteration budget.
 - WorldPlayerBody carries a stable opaque numeric ID, world-space capsule, velocity/inverse mass and collision filter.
 - stepWorld() validates the complete input before constructing and changing its local result state. It does not mutate caller input.
 - WorldStepResult returns final/partial states, elapsed and remaining time, status and contact events.
-- Equal-time candidate contacts are ordered by ascending player ID. Input player ordering therefore does not decide ties.
+- Equal-time candidate contacts are ordered by ascending player ID using exact TOI equality. Input player ordering therefore does not decide exact ties.
+- Contact events preserve the caller-supplied ball ID and selected player ID.
 - Collision filters are evaluated symmetrically through the existing shouldCollide() primitive.
 
 ## 3. Time and repeated-contact policy
@@ -34,4 +35,4 @@ If a further impact exists after the caller-supplied contact budget is consumed,
 
 ## 5. Verification
 
-Five initial scenario tests cover earliest contact and remainder advancement, stable ID tie-breaking, collision filtering, explicit iteration-budget exhaustion and duplicate-ID rejection. GitHub Actions status is recorded after the first full build/test run.
+Five initial scenario tests cover earliest contact and remainder advancement, stable player-ID tie-breaking, collision filtering, explicit iteration-budget exhaustion and duplicate-ID rejection. GitHub Actions #73 SUCCESS on the corrected two-impact budget fixture; #74 and #75 SUCCESS after adding stable ball identity to the event contract. A dedicated ball-ID assertion is being verified in #76.
