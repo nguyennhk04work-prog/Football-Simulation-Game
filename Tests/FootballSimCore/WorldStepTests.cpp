@@ -200,6 +200,8 @@ void testAcceleratedBallPlaneImpactsAndRemainder() {
         expect(result.events[0].target == WorldContactTarget::StaticPlane &&
                result.events[1].target == WorldContactTarget::StaticPlane,
                "accelerated impact events identify static plane target");
+        near(result.events[0].normalImpulse, 2.0 * std::sqrt(90.0),
+             "impact response uses gravity-updated incoming velocity at exact contact");
     }
     expect(result.ball.center.z >= 0.5 - 1e-8,
            "accelerated ball remains outside plane after impact scheduling");
