@@ -44,6 +44,56 @@ void expectThrows(Callable&& callable, std::string_view message) {
 
 
 
+
+void testFrictionImpulseClampsToCoulombLimit() {
+    const auto result = resolveFrictionImpulse(
+        {{1.0, 2.0, 0.0}, 1.0},
+        {{0.0, 0.0, 0.0}, 1.0},
+        {{0.0, 1.0, 0.0}, {}, 0.0},
+        0.5, 0.5
+    );
+    expect(result.applied, "friction impulse applies to tangential relative motion");
+    expectNear(result.normalImpulse, 0.25, "friction impulse is clamped by coefficient times normal impulse");
+    expectNear(result.firstVelocity.x, 0.75, "friction reduces first body's tangential velocity");
+    expectNear(result.firstVelocity.y, 2.0, "friction leaves normal velocity component unchanged");
+    expectNear(result.secondVelocity.x, 0.25, "friction transfers tangential momentum to second body");
+}
+
+void testFrictionImpulseUnclampedAndNoOpCases() {
+    const auto unclamped = resolveFrictionImpulse(
+        {{1.0, 0.0, 0.0}, 1.0},
+        {{0.0, 0.0, 0.0}, 1.0},
+        {{0.0, 1.0, 0.0}, {}, 0.0},
+        10.0, 1.0
+    );
+    expectNear(unclamped.normalImpulse, 0.5, "friction uses unconstrained tangential cancellation below Coulomb limit");
+    expectNear(unclamped.firstVelocity.x, 0.5, "unclamped friction reduces tangential speed");
+
+    const auto noNormalImpulse = resolveFrictionImpulse(
+        {{1.0, 0.0, 0.0}, 1.0},
+        {{0.0, 0.0, 0.0}, 1.0},
+        {{0.0, 1.0, 0.0}, {}, 0.0},
+        0.0, 1.0
+    );
+    expect(!noNormalImpulse.applied, "friction without normal impulse is skipped");
+
+    const auto staticPair = resolveFrictionImpulse(
+        {{1.0, 0.0, 0.0}, 0.0},
+        {{0.0, 0.0, 0.0}, 0.0},
+        {{0.0, 1.0, 0.0}, {}, 0.0},
+        1.0, 1.0
+    );
+    expect(!staticPair.applied, "two static bodies receive no friction impulse");
+}
+
+void testFrictionImpulseRejectsInvalidCoefficients() {
+    expectThrows([] {
+        (void)resolveFrictionImpulse(
+            {{}, 1.0}, {{}, 1.0}, {{0.0, 1.0, 0.0}, {}, 0.0}, 1.0, -0.1
+        );
+    }, "negative friction coefficient is rejected");
+}
+
 void testNormalImpulseEqualMassHeadOnAndMomentum() {
     const auto result = resolveNormalImpulse(
         {{2.0, 0.0, 0.0}, 1.0},
@@ -316,6 +366,9 @@ void testInvalidGeometryIsRejected() {
 }  // namespace
 
 int main() {
+    testFrictionImpulseClampsToCoulombLimit();
+    testFrictionImpulseUnclampedAndNoOpCases();
+    testFrictionImpulseRejectsInvalidCoefficients();
     testNormalImpulseEqualMassHeadOnAndMomentum();
     testNormalImpulseInelasticAndStaticBody();
     testNormalImpulseSkipsSeparatingAndBothStatic();
