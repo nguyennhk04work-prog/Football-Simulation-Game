@@ -203,3 +203,6 @@
 
 
 | 2026-12-22 | CHG-060 | AUD-002 — xác nhận CI cho overlap review | GitHub Actions run #15 (50986627648), commit b87ad10be7450aa0f2ed91d0ad2a0a3985ad1c7a, SUCCESS. 35/35 unit tests PASS; attribute registry 88/88 STRUCTURAL PASS; brief coverage 88/88 STRUCTURAL PASS; overlap ledger 14/14 STRUCTURAL PASS. Validator xác nhận ID tham chiếu tồn tại trong registry và không trùng trong từng cụm. Không kết luận tính phân biệt/chồng lấn thực nghiệm. | VERIFIED — CI 35/35; REGISTRIES 88/88 + 88/88 + 14/14 |
+
+
+| 2026-12-22 | CHG-061 | AUD-002 — phân tích sâu cụm OVL-001 | Đối chiếu trực tiếp workbook sheets 18, 24, 27; tạo DOC-036 phân biệt possession-phase control, first-contact execution, close-control sequence, first-touch direction và repeatability. Bổ sung ATTR_BALL_02 vào OVL-001 vì nguồn định nghĩa đây là hướng đỡ bóng ở lần chạm nhận bóng; cập nhật DOC-035 và overlap ledger. Không tạo measure ID hoặc phê duyệt scalar/merge. | PROPOSAL — DOMAIN REVIEW REQUIRED |
