@@ -211,6 +211,8 @@ def validate_v050_extensions(doc: dict[str, Any]) -> list[str]:
 
         if opid not in opportunities:
             errors.append(f"V050_DANGLING_RECEPTION_OPPORTUNITY:{track}:{opid}")
+        elif sum(1 for item in opportunity_records if item.get("opportunity_id") == opid) != 1:
+            errors.append(f"V050_NON_UNIQUE_RECEPTION_OPPORTUNITY:{track}:{opid}")
         else:
             canonical_opportunity = opportunities[opid]
             seen_memberships: set[tuple[Any, ...]] = set()
