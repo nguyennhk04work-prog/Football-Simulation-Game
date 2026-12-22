@@ -23,6 +23,7 @@ The validator checks:
 - injury-risk horizon, model version and exposure unit;
 - state validity, expiry and prohibition on baseline fallback;
 - duplicate observation identity within a batch.
+- the 88-attribute validator backlog: complete ID coverage, priority waves, pilot status, and locked OVR/runtime flags.
 
 ## Important limitations
 
@@ -34,3 +35,13 @@ The validator checks:
 - It does not replace integration tests, performance tests, property-based tests or human review.
 
 A passing test means only that the current draft rules are internally satisfied. It does not certify the underlying measure as empirically valid.
+
+## Coverage backlog
+
+`data/measurement_contract/validator_backlog.csv` is the source-controlled 88-attribute work queue:
+- W0: six existing representative pilot contracts to harden and reconcile.
+- W1: 21 high-frequency core gameplay attributes.
+- W2: 55 remaining baseline abilities, prioritized later by telemetry readiness and overlap risk.
+- W3: six special-class attributes requiring class-specific governance before ordinary ability scoring.
+
+The backlog is a prioritization plan, not a claim that W1/W2/W3 validators exist. Only the six W0 pilot contracts are currently implemented in `validator.py`. The registry validator checks backlog completeness and safety flags, not measurement validity.
