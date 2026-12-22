@@ -82,7 +82,9 @@ Verified in current regression tests:
 - Zero-acceleration agreement with the linear stationary-capsule sweep.
 - Zero capsule velocity and non-zero capsule translation.
 - Degenerate capsule segment and a separated miss.
-- Invalid negative duration rejection.
+- Invalid negative duration and non-finite acceleration/capsule-velocity rejection.
+- Initial touch while approaching, initial touch while separating with no return, and initial separating touch followed by later re-contact.
+- Very small non-zero acceleration and translated world coordinates around 1e9.
 - World-Step stable player-ID ordering, mutual collision filtering and mixed plane/player earliest-event selection.
 
 Still requiring dedicated regression coverage or stronger guarantees:
@@ -99,7 +101,7 @@ No claim of a proven no-false-negative guarantee is made. The current implementa
 
 The accelerated query is now connected to World-Step. The coordinator compares accelerated player-capsule TOIs with the accelerated static-plane TOI, resolves the selected impact using the ball velocity evaluated at the physical TOI, and advances the remainder using the post-impact velocity plus the same constant acceleration. The former blanket guard for any non-empty player list has been removed.
 
-Verified in CI #114 and #115: warning-as-error build and all 7/7 CTest suites pass. Regression coverage includes curved-path ball/player impact, mixed plane/player earliest-event ordering, collision filtering, stable player-ID tie-breaking, exact TOI response, and elapsed/remaining time conservation.
+Verified in CI #114, #115 and #117: warning-as-error build and all 7/7 CTest suites pass. CI #117 adds initial-touch/re-contact semantics, tiny-acceleration, large-coordinate and non-finite-input regression coverage. Regression coverage includes curved-path ball/player impact, mixed plane/player earliest-event ordering, collision filtering, stable player-ID tie-breaking, exact TOI response, and elapsed/remaining time conservation.
 
 A narrower safety guard remains: if an accelerated contact has no impulse response while acceleration points into the contact normal, World-Step throws instead of silently skipping an unresolved resting contact. The existing initial resting-ball/plane guard also remains.
 
