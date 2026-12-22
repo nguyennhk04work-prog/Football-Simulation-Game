@@ -889,3 +889,13 @@ Trước khi thay đổi nội dung đã duyệt, kiểm tra sổ quyết địn
 - Run #38 failed at test compilation due to a multi-character newline literal in the new test file; fixed in the test fixture only, then #39 passed. Production response logic did not need a correction for this issue.
 - Remaining limits: no angular dynamics/spin, limb animation colliders, static/dynamic friction split, iterative multi-contact solver, moving-player CCD scheduling, world/event integration, Unreal integration, or empirical calibration. All collider sizes and response coefficients remain caller supplied.
 - Technical record: DOC-081.
+
+
+## 43. Kick, Pass and Trap Action Primitives — GitHub Actions #43 SUCCESS (2026-12-22)
+
+- Added `BallInteraction.h/.cpp` and dedicated `ball_interaction_tests`.
+- Kick/pass apply caller-supplied impulse divided by ball mass; Pass remains a distinct action identity but shares the strike physics primitive. Targeting, pass assistance and tactical selection are not included.
+- Trap damps ball velocity relative to player velocity using caller-supplied retention [0,1].
+- GitHub Actions [run #43](https://github.com/nguyennhk04work-prog/Football-Simulation-Game/actions/runs/51042536070) SUCCESS on commit `6bacfe5578188b3f19179011009dac00adb3b4e7`: CMake Configure, warning-as-error Build and all CTest suites passed.
+- All tests for kick impulse/mass, pass identity, zero impulse, full/partial trap, no-op and invalid parameters passed.
+- No calibration, foot-contact geometry, animation sync, spin/curve, pass targeting/interception or player decision system is claimed. Technical record: DOC-082.
