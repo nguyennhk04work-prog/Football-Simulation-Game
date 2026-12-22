@@ -143,6 +143,71 @@ def validate_overlap_review(path: str | Path, registry_path: str | Path) -> list
     return errors
 
 
+BACKLOG_COLUMNS = {
+    "attribute_id", "group_id", "group_name", "name_vi", "priority_wave",
+    "pilot_validator_status", "validator_scope", "priority_reason",
+    "next_action", "runtime_binding", "ovr_policy",
+}
+PILOT_VALIDATOR_IDS = {
+    "ATTR_TECH_01", "ATTR_PHY_01", "ATTR_MENTAL_03",
+    "ATTR_GK_02", "ATTR_COND_03", "ATTR_COND_04",
+}
+SPECIAL_GATED_IDS = {
+    "ATTR_GK_06", "ATTR_GK_07", "ATTR_BALL_05",
+    "ATTR_MOVE_05", "ATTR_COND_01", "ATTR_COND_05",
+}
+ALLOWED_BACKLOG_WAVES = {"W0", "W1", "W2", "W3"}
+
+
+def validate_validator_backlog(path: str | Path, registry_path: str | Path) -> list[str]:
+    """Validate the 88-row prioritization ledger; not measurement science."""
+    errors: list[str] = []
+    rows, columns = _read_csv(path)
+    missing = BACKLOG_COLUMNS - columns
+    if missing:
+        return [f"BACKLOG_MISSING_COLUMNS:{','.join(sorted(missing))}"]
+    registry_rows, registry_columns = _read_csv(registry_path)
+    if "attribute_id" not in registry_columns:
+        return ["BACKLOG_REGISTRY_MISSING_ATTRIBUTE_ID"]
+    known_ids = {(row.get("attribute_id") or "").strip() for row in registry_rows}
+    if len(rows) != EXPECTED_ROW_COUNT:
+        errors.append(f"BACKLOG_ROW_COUNT:{len(rows)}:EXPECTED:{EXPECTED_ROW_COUNT}")
+    seen: set[str] = set()
+    wave_counts: dict[str, int] = {}
+    for line_number, row in enumerate(rows, start=2):
+        attribute_id = (row.get("attribute_id") or "").strip()
+        if not attribute_id:
+            errors.append(f"BACKLOG_EMPTY_ATTRIBUTE_ID:LINE:{line_number}")
+        elif attribute_id in seen:
+            errors.append(f"BACKLOG_DUPLICATE_ATTRIBUTE_ID:{attribute_id}")
+        elif attribute_id not in known_ids:
+            errors.append(f"BACKLOG_UNKNOWN_ATTRIBUTE:{attribute_id}")
+        seen.add(attribute_id)
+        wave = (row.get("priority_wave") or "").strip()
+        if wave not in ALLOWED_BACKLOG_WAVES:
+            errors.append(f"BACKLOG_INVALID_WAVE:{wave}:LINE:{line_number}")
+        wave_counts[wave] = wave_counts.get(wave, 0) + 1
+        expected_pilot = "PILOT_CONTRACT_EXISTS" if attribute_id in PILOT_VALIDATOR_IDS else "NOT_COVERED"
+        if (row.get("pilot_validator_status") or "").strip() != expected_pilot:
+            errors.append(f"BACKLOG_PILOT_STATUS_MISMATCH:{attribute_id}:LINE:{line_number}")
+        if attribute_id in PILOT_VALIDATOR_IDS and wave != "W0":
+            errors.append(f"BACKLOG_PILOT_NOT_W0:{attribute_id}")
+        if attribute_id in SPECIAL_GATED_IDS and wave != "W3":
+            errors.append(f"BACKLOG_SPECIAL_NOT_W3:{attribute_id}")
+        if (row.get("runtime_binding") or "").strip() != "NOT_AUTHORIZED":
+            errors.append(f"BACKLOG_RUNTIME_UNLOCK:{attribute_id}")
+        if (row.get("ovr_policy") or "").strip() != "EXCLUDED_BY_DEFAULT":
+            errors.append(f"BACKLOG_OVR_UNLOCK:{attribute_id}")
+        for field in ("group_id", "group_name", "name_vi", "validator_scope", "priority_reason", "next_action"):
+            if not (row.get(field) or "").strip():
+                errors.append(f"BACKLOG_EMPTY_FIELD:{field}:LINE:{line_number}")
+    if seen != known_ids:
+        errors.append(f"BACKLOG_REGISTRY_SET_MISMATCH:MISSING:{len(known_ids-seen)}:EXTRA:{len(seen-known_ids)}")
+    expected_counts = {"W0": 6, "W1": 21, "W2": 55, "W3": 6}
+    if wave_counts != expected_counts:
+        errors.append(f"BACKLOG_WAVE_COUNTS:{wave_counts}:EXPECTED:{expected_counts}")
+    return errors
+
 def main() -> int:
     repo_root = Path(__file__).resolve().parents[2]
     data_root = repo_root / "data" / "measurement_contract"
@@ -151,6 +216,7 @@ def main() -> int:
         ("attribute registry", validate_registry(registry), "88/88 STRUCTURAL PASS"),
         ("candidate brief coverage", validate_brief_coverage(data_root / "brief_coverage.csv"), "88/88 STRUCTURAL PASS"),
         ("cross-attribute overlap review", validate_overlap_review(data_root / "overlap_review.csv", registry), "14/14 STRUCTURAL PASS"),
+        ("validator priority backlog", validate_validator_backlog(data_root / "validator_backlog.csv", registry), "88/88 STRUCTURAL PASS (6 pilot; 21 W1; 55 W2; 6 gated W3)"),
     ]
     failed = False
     for label, errors, success_message in checks:
