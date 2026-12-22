@@ -209,12 +209,28 @@ void testAcceleratedBallPlaneImpactsAndRemainder() {
          "accelerated world step conserves requested time");
 }
 
-void testAcceleratedBallRejectsPlayerCapsules() {
-    WorldStepInput input{0.5, {{0.0, 0.0, 5.0}, 0.5}, {{}, 1.0},
-                         {}, {player(1, 0.0, 0.0)}, 0.5, 0.0, 2};
-    input.ballAcceleration = {0.0, 0.0, -9.8};
-    throws([&] { (void)stepWorld(input); },
-           "accelerated ball rejects player capsules until curved-path CCD exists");
+void testAcceleratedBallPlayerContactUsesCurvedTrajectory() {
+    WorldStepInput input{1.0, {{-2.0, 0.0, 0.0}, 0.25}, {{}, 1.0},
+                         {}, {player(1, 0.0, 0.0)}, 1.0, 0.0, 4, 42};
+    input.ballAcceleration = {8.0, 0.0, 0.0};
+    const auto result = stepWorld(input);
+    expect(result.status == WorldStepStatus::Completed,
+           "accelerated ball-player world step completes");
+    expect(result.events.size() == 1U,
+           "curved accelerated path schedules ball-player contact");
+    if (!result.events.empty()) {
+        near(result.events.front().timeSeconds, std::sqrt(1.5/4.0),
+             "world step uses earliest curved-path ball-player TOI");
+        expect(result.events.front().target == WorldContactTarget::Player &&
+               result.events.front().playerId == 1U,
+               "accelerated contact event preserves player target identity");
+        expect(result.events.front().normalImpulse > 0.0,
+               "accelerated contact response uses incoming velocity at TOI");
+    }
+    expect(result.ballBody.velocity.x < 0.0,
+           "elastic response reverses accelerated incoming velocity");
+    near(result.elapsedSeconds + result.remainingSeconds, input.durationSeconds,
+         "accelerated ball-player step conserves requested time");
 }
 
 void testAcceleratedBallRejectsUnsupportedRestingContact() {
@@ -246,7 +262,7 @@ int main() {
     testPlaneAndPlayerContactsUseEarliestTime();
     testPlaneValidationRejectsInvalidNormal();
     testAcceleratedBallPlaneImpactsAndRemainder();
-    testAcceleratedBallRejectsPlayerCapsules();
+    testAcceleratedBallPlayerContactUsesCurvedTrajectory();
     testAcceleratedBallRejectsUnsupportedRestingContact();
     testDuplicateIdsRejected();
     if (failures != 0) { std::cerr << failures << " test assertion(s) failed\n"; return 1; }
