@@ -785,3 +785,12 @@ Trước khi thay đổi nội dung đã duyệt, kiểm tra sổ quyết địn
 - Tests bao phủ giảm tốc lăn, dừng không đảo chiều, không ảnh hưởng bóng bay và config âm.
 - [GitHub Actions C++ Simulation Core #6](https://github.com/nguyennhk04work-prog/Football-Simulation-Game/actions/runs/51037578445) SUCCESS: Configure, Build, CTest.
 - Giới hạn: chưa có spin/Magnus/drag, ma sát lăn phụ thuộc mặt sân/tốc độ, contact manifold, sân không phẳng, vật liệu hoặc validation thực nghiệm.
+
+
+## 32. Ball contact-event output — GitHub Actions #7 SUCCESS (2026-12-22)
+
+- Thêm `BallMotionStepResult` với `state`, `groundImpact`, `restingContact`.
+- Thêm `stepWithEvents()` cho lớp gameplay nhận biết impact và trạng thái tiếp xúc ổn định; giữ nguyên `step()` trả BallMotionState để không phá API hiện tại.
+- Tests xác minh ground impact khác resting contact và bước bóng bay không phát sinh ground-contact event.
+- [GitHub Actions C++ Simulation Core #7](https://github.com/nguyennhk04work-prog/Football-Simulation-Game/actions/runs/51037861322) SUCCESS: Configure, Build, CTest.
+- Giới hạn: event mới chỉ phân loại mặt sân phẳng; chưa có surface ID, impact point/normal, impulse report, cột dọc/lưới hoặc va chạm cầu thủ.
