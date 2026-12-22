@@ -174,6 +174,39 @@ class DraftV050SchemaTests(unittest.TestCase):
         item["extensions"] = {"shared_first_touch": self.shared_first_touch_extension()}
         self.assertEqual([], validate_v050_extensions(item))
 
+    def test_shared_first_touch_rejects_duplicate_canonical_opportunity_record(self):
+        item = self.fixture()
+        item["extensions"] = {"shared_first_touch": self.shared_first_touch_extension()}
+        item["opportunities"].append(copy.deepcopy(item["opportunities"][0]))
+        errors = validate_v050_extensions(item)
+        self.assertIn(
+            f"V050_DUPLICATE_CANONICAL_OPPORTUNITY_ID:opportunities:{item['opportunities'][0]['opportunity_id']}",
+            errors,
+        )
+        self.assertTrue(any(x.startswith("V050_NON_UNIQUE_RECEPTION_OPPORTUNITY:") for x in errors))
+
+    def test_shared_first_touch_rejects_duplicate_canonical_contact_event_record(self):
+        item = self.fixture()
+        item["extensions"] = {"shared_first_touch": self.shared_first_touch_extension()}
+        contact_id = item["extensions"]["shared_first_touch"]["first_contact_event_id"]
+        contact = next(x for x in item["events"] if x["event_id"] == contact_id)
+        item["events"].append(copy.deepcopy(contact))
+        self.assertIn(
+            f"V050_DUPLICATE_CANONICAL_EVENT_ID:events:{contact_id}",
+            validate_v050_extensions(item),
+        )
+
+    def test_shared_first_touch_rejects_duplicate_denominator_membership(self):
+        item = self.fixture()
+        item["extensions"] = {"shared_first_touch": self.shared_first_touch_extension()}
+        memberships = item["opportunities"][0]["denominator_memberships"]
+        self.assertTrue(memberships)
+        memberships.append(copy.deepcopy(memberships[0]))
+        self.assertTrue(any(
+            x.startswith("V050_DUPLICATE_RECEPTION_DENOMINATOR_MEMBERSHIP:")
+            for x in validate_v050_extensions(item)
+        ))
+
     def test_shared_first_touch_rejects_wrong_opportunity_observation(self):
         item = self.fixture()
         ext = self.shared_first_touch_extension()
