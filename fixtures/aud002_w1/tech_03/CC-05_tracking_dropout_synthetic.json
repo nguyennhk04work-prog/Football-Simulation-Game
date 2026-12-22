@@ -109,7 +109,8 @@
           "reason_code": "TRACKING_DROPOUT",
           "evidence_refs": [
             "CC05-EV-TOUCH-03"
-          ]
+          ],
+          "observation_id": "CC05-OBS-DIST-03-MISSING"
         }
       ]
     }
