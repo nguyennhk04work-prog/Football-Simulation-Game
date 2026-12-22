@@ -101,6 +101,20 @@ struct CertifiedCCDResult {
     const PlaneCollider& plane
 );
 
+// Conservative interval-backed accelerated sphere query against a capsule that
+// translates linearly without rotating. Time bounds are normalized to [0,1].
+// Tangencies, unresolved projection-region boundaries and exhausted budgets
+// return Uncertain; callers must not treat that status as NoHit.
+[[nodiscard]] CertifiedCCDResult queryCertifiedAcceleratedSphereAgainstTranslatingCapsule(
+    const Vec3& startCenter,
+    const Vec3& initialVelocity,
+    const Vec3& acceleration,
+    double durationSeconds,
+    double movingRadius,
+    const CapsuleCollider& startCapsule,
+    const Vec3& capsuleVelocity
+);
+
 [[nodiscard]] std::optional<SweptSphereHit> sweepSphereAgainstSphere(
     const Vec3& startCenter,
     const Vec3& endCenter,
