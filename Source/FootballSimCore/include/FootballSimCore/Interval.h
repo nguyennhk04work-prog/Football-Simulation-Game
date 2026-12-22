@@ -59,7 +59,7 @@ public:
     }
 
     friend Interval operator-(const Interval& a, const Interval& b) noexcept {
-        if (!a.valid_ || !b.valid_) return invalid();
+        if (!a.valid_ || !b.valid_ || !environmentSupported()) return invalid();
         return outward(a.lower_ - b.upper_, a.upper_ - b.lower_);
     }
 
@@ -81,7 +81,7 @@ public:
     }
 
     friend Interval operator/(const Interval& a, const Interval& b) noexcept {
-        if (!a.valid_ || !b.valid_ || b.containsZero()) return invalid();
+        if (!a.valid_ || !b.valid_ || !environmentSupported() || b.containsZero()) return invalid();
         const double quotients[] = {
             a.lower_ / b.lower_, a.lower_ / b.upper_,
             a.upper_ / b.lower_, a.upper_ / b.upper_
@@ -105,7 +105,7 @@ private:
         : lower_(lower), upper_(upper), valid_(valid) {}
 
     [[nodiscard]] static Interval outward(double lower, double upper) noexcept {
-        if (!std::isfinite(lower) || !std::isfinite(upper) || lower > upper) {
+        if (!environmentSupported() || !std::isfinite(lower) || !std::isfinite(upper) || lower > upper) {
             return invalid();
         }
         const double down = std::nextafter(lower, -std::numeric_limits<double>::infinity());
