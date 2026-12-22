@@ -1,7 +1,7 @@
 # QLDA-004 — Báo cáo trạng thái dự án
 
 - **Mã tài liệu:** QLDA-004
-- **Phiên bản:** 1.0.9
+- **Phiên bản:** 1.1.0
 - **Trạng thái:** ĐÃ XÁC MINH tại thời điểm 2026-12-22
 - **Ngày cập nhật:** 2026-12-22
 - **Mục đích:** Điểm bắt đầu nhanh cho mọi cuộc trò chuyện và phiên làm việc mới.
@@ -311,3 +311,13 @@ Trước khi thay đổi nội dung đã duyệt, kiểm tra sổ quyết địn
 - Đây là đề xuất biểu diễn dữ liệu và quy tắc complete-case trong fixture tổng hợp, không phải quyết định estimand/phương pháp thống kê đã được domain owner duyệt. Nếu sau này chọn censoring-aware estimator, cần khai báo estimand, method, assumptions và version riêng.
 - Cập nhật DOC-065, README, DOC-009 và CHG-094. Chưa sửa validator/CI, code gameplay, workbook/source definitions, thresholds/scoring, OVR/G10 hoặc runtime.
 - Gate kế tiếp: domain/measurement review xác nhận định nghĩa eligible opportunity, endpoint completeness và cách báo cáo censoring cho PHY_03; chỉ sau đó mới đặc tả JSON Schema/validator W1.
+
+
+### DOC-066 — kế hoạch triển khai W1 JSON Schema và validator
+- Đã tạo DOC-066 v0.1.0 làm kế hoạch kỹ thuật cho bước chuyển DOC-063 v0.4.0 sang kiểm tra bằng máy.
+- Kiến trúc đề xuất có ba phần độc lập: JSON Schema kiểm tra cấu trúc; semantic validator kiểm tra tham chiếu và bất biến liên bản ghi; CLI W1 riêng. W0 validator/tests/registry validator giữ nguyên.
+- Chưa thêm thư viện ngoài, chưa tạo JSON Schema, chưa viết W1 validator, chưa thêm test hoặc sửa CI. Lý do: Python standard library không cung cấp JSON Schema engine đầy đủ; cần quyết định rõ giữa dependency được pin cho W1 và structural validator standard-library-only (không được tự nhận là JSON Schema compliant).
+- Kế hoạch test bao gồm schema/version, ID/reference, vocabulary/dictionary, assessment namespaces, scoped denominators, endpoint censoring/partial states, duplicate/shared events, DEC-027 và actor-visible evidence; bắt buộc chạy lại W0 suite nguyên trạng.
+- DOC-066 là implementation plan, không phải implementation result. DOC-061/062 vẫn chờ domain/measurement approval; complete-case/censoring-aware estimand chưa được chuyên gia phê duyệt; V2.2 workbook chưa được kiểm tra độc lập.
+- Đã đăng ký DOC-066 và CHG-095. Không sửa workbook/source definitions, gameplay, scoring, OVR/G10 hoặc runtime.
+- Gate tiếp theo: kiểm tra cấu trúc thư mục/dependency policy của repository, chốt phương án JSON Schema engine, rồi mới triển khai schema và W1 validator theo hướng additive.
