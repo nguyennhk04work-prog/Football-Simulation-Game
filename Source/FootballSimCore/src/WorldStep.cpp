@@ -1,5 +1,6 @@
 #include "FootballSimCore/WorldStep.h"
 #include "FootballSimCore/CertifiedCollision.h"
+#include "FootballSimCore/ContactManifold.h"
 
 #include <algorithm>
 #include <cmath>
@@ -40,9 +41,9 @@ WorldStepResult stepWorld(const WorldStepInput& input) {
     if (!input.ballAcceleration.isFinite()) {
         throw std::invalid_argument("world ball acceleration must be finite");
     }
-    const bool acceleratedBall = input.ballAcceleration.x != 0.0 ||
-                                 input.ballAcceleration.y != 0.0 ||
-                                 input.ballAcceleration.z != 0.0;
+    const bool acceleratedBall = activeAcceleration.x != 0.0 ||
+                                 activeAcceleration.y != 0.0 ||
+                                 activeAcceleration.z != 0.0;
     if (input.staticPlane) {
         (void)sweepSphereAgainstPlane(input.ball.center, input.ball.center,
                                       input.ball.radius, *input.staticPlane);
@@ -58,12 +59,7 @@ WorldStepResult stepWorld(const WorldStepInput& input) {
             input.staticPlane->normal.x * input.ballAcceleration.x +
             input.staticPlane->normal.y * input.ballAcceleration.y +
             input.staticPlane->normal.z * input.ballAcceleration.z;
-        if (acceleratedBall && clearance == 0.0 &&
-            normalVelocity <= 0.0 && normalAcceleration < 0.0) {
-            throw std::invalid_argument(
-                "accelerated world step does not yet support a ball initially resting against the plane under inward acceleration"
-            );
-        }
+
     }
 
     std::set<std::uint64_t> ids;
@@ -86,11 +82,43 @@ WorldStepResult stepWorld(const WorldStepInput& input) {
     std::set<std::uint64_t> ignoredAtCurrentTime;
     bool ignoredPlaneAtCurrentTime = false;
     std::size_t processedContacts = 0U;
+    Vec3 activeAcceleration = input.ballAcceleration;
+    bool planeSupportActive = false;
 
     while (result.remainingSeconds > 0.0) {
+        if (acceleratedBall && input.staticPlane && input.players.empty() &&
+            !planeSupportActive) {
+            const auto& plane = *input.staticPlane;
+            const double clearance = plane.normal.x * result.ball.center.x +
+                plane.normal.y * result.ball.center.y +
+                plane.normal.z * result.ball.center.z - plane.offset - result.ball.radius;
+            const double normalVelocity = plane.normal.x * result.ballBody.velocity.x +
+                plane.normal.y * result.ballBody.velocity.y +
+                plane.normal.z * result.ballBody.velocity.z;
+            const double normalAcceleration = plane.normal.x * activeAcceleration.x +
+                plane.normal.y * activeAcceleration.y + plane.normal.z * activeAcceleration.z;
+            if (clearance == 0.0 && normalVelocity == 0.0 &&
+                normalAcceleration < 0.0) {
+                const ContactGeometry supportContact{
+                    plane.normal,
+                    {result.ball.center.x - plane.normal.x * result.ball.radius,
+                     result.ball.center.y - plane.normal.y * result.ball.radius,
+                     result.ball.center.z - plane.normal.z * result.ball.radius},
+                    0.0};
+                const auto support = solveStaticSupportAcceleration(
+                    activeAcceleration, {supportContact},
+                    input.maxContactIterations, 1e-10);
+                if (support.status != ManifoldSolveStatus::Converged) {
+                    result.status = WorldStepStatus::NumericalUncertainty;
+                    return result;
+                }
+                activeAcceleration = support.acceleration;
+                planeSupportActive = true;
+            }
+        }
         const BallMotionState integratedBall = integrateConstantAcceleration(
             {result.ball.center, result.ballBody.velocity},
-            input.ballAcceleration, result.remainingSeconds
+            activeAcceleration, result.remainingSeconds
         );
         const Vec3 ballEnd = integratedBall.position;
         bool found = false;
@@ -100,12 +128,12 @@ WorldStepResult stepWorld(const WorldStepInput& input) {
         numeric::Interval earliestInterval = numeric::Interval::invalid();
         bool selectedIsPlane = false;
 
-        if (input.staticPlane && !ignoredPlaneAtCurrentTime) {
+        if (input.staticPlane && !ignoredPlaneAtCurrentTime && !planeSupportActive) {
             std::optional<SweptSphereHit> planeHit;
             numeric::Interval planeInterval = numeric::Interval::invalid();
             if (acceleratedBall) {
                 const auto certified = sweepAcceleratedSphereAgainstPlaneCertified(
-                    result.ball.center, result.ballBody.velocity, input.ballAcceleration,
+                    result.ball.center, result.ballBody.velocity, activeAcceleration,
                     result.remainingSeconds, result.ball.radius, *input.staticPlane);
                 if (certified.status == CcdQueryStatus::Uncertain) {
                     result.status = WorldStepStatus::NumericalUncertainty;
