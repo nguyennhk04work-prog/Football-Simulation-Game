@@ -1,7 +1,7 @@
 # QLDA-002 — Sổ đăng ký quyết định
 
 - **Mã tài liệu:** QLDA-002
-- **Phiên bản:** 1.0.0
+- **Phiên bản:** 1.0.1
 - **Trạng thái:** ĐÃ DUYỆT
 - **Ngày cập nhật:** 2026-12-22
 
