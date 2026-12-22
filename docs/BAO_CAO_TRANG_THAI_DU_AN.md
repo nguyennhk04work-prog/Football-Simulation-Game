@@ -1,7 +1,7 @@
 # QLDA-004 — Báo cáo trạng thái dự án
 
 - **Mã tài liệu:** QLDA-004
-- **Phiên bản:** 1.0.6
+- **Phiên bản:** 1.0.7
 - **Trạng thái:** ĐÃ XÁC MINH tại thời điểm 2026-12-22
 - **Ngày cập nhật:** 2026-12-22
 - **Mục đích:** Điểm bắt đầu nhanh cho mọi cuộc trò chuyện và phiên làm việc mới.
@@ -283,3 +283,12 @@ Trước khi thay đổi nội dung đã duyệt, kiểm tra sổ quyết địn
 - DOC-064 ghi nhận mapping status theo nhóm trường, extension cần thiết cho từng thuộc tính, các rủi ro hindsight/circular ground truth, denominator, duplicate event, attribution, intentional release và censoring.
 - Chưa tạo JSON fixture giả bằng placeholder; chưa triển khai validator W1/CI; không sửa workbook V2.1/V2.2, source definitions, scoring, OVR/G10 hoặc runtime.
 - Bước kế tiếp: cập nhật DOC-063 v0.2.0 theo các extension trong DOC-064, sau đó chọn một vertical slice deterministic để tạo JSON fixture mẫu và kiểm tra thủ công trước khi viết code validator.
+
+
+### Cập nhật DOC-063 v0.2.0 — sau mapping audit DOC-064
+- Nâng DOC-063 lên v0.2.0: tách rõ `expected_execution` (tính hợp lệ/khả năng nạp fixture) và `expected_assessment` (trạng thái cơ hội/đánh giá); không cho phép nhầm VALID fixture với ASSESSED hoặc INVALID assessment với INVALID_FIXTURE.
+- Bổ sung extension candidate có namespace/version cho đủ 14 attribute IDs: first-touch shared track, close control, dribbling, through ball, crossing, finishing, shielding, agility, attacking positioning, off-ball movement, exploiting space, defensive awareness và catching.
+- Thêm yêu cầu evidence/rubric provenance cho eligibility, intent, actor visibility, catchability và attribution; tách pre-action feasibility/intent khỏi downstream execution/outcome; thiếu evidence không tự động thành zero/failure.
+- Đồng bộ JSON envelope example, DOC-009 và CHG-091. DOC-063 vẫn là schema proposal chờ review; DOC-062 vẫn là 67 scenario rows dạng prose, chưa phải JSON fixtures.
+- Chưa tạo fixture giả hoặc validator W1; chưa thay đổi code/CI, workbook V2.1/V2.2, source definitions, formal measure IDs, thresholds, scoring, OVR/G10 hay runtime.
+- Bước kế tiếp: chọn vertical slice deterministic có thể tạo fixture cấu trúc mà không bịa ground truth. Ưu tiên PHY_03 PREPLANNED chỉ khi protocol/fixture DOC-061/062 cung cấp đủ controlled inputs; nếu thiếu, chọn TECH_03 boundary fixture có dữ liệu giả lập được gắn nhãn synthetic và chỉ assert cấu trúc/handling.
