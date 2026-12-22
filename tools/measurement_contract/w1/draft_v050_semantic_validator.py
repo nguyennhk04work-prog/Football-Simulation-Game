@@ -208,11 +208,11 @@ def validate_v050_extensions(doc: dict[str, Any]) -> list[str]:
     shared = extensions.get("shared_first_touch")
     if isinstance(shared, dict):
         track = shared.get("reception_track_id", "<missing>")
-
-        # A shared reception has one canonical opportunity and one canonical
-        # first-contact event. Duplicate envelope records with the same IDs
-        # would otherwise be silently collapsed by the lookup dictionaries.
         opid = shared.get("opportunity_id")
+        contact_state = shared.get("contact_state")
+        terminal_id = shared.get("reception_terminal_event_id")
+        terminal = event_ref(terminal_id, "V050_DANGLING_RECEPTION_TERMINAL_EVENT", track)
+
         reachability_ref = shared.get("reachability_adjudication_ref")
         reachability = annotations.get(reachability_ref)
         if reachability is None:
@@ -221,12 +221,10 @@ def validate_v050_extensions(doc: dict[str, Any]) -> list[str]:
             errors.append(f"V050_REACHABILITY_ADJUDICATION_WRONG_OPPORTUNITY:{track}:{reachability_ref}")
         else:
             window = reachability.get("evidence_window", {})
-            start_event_id = window.get("start_event_id")
-            end_event_id = window.get("end_event_id")
+            start_event_id, end_event_id = window.get("start_event_id"), window.get("end_event_id")
             start_event = event_ref(start_event_id, "V050_DANGLING_REACHABILITY_EVIDENCE_START", track)
             end_event = event_ref(end_event_id, "V050_DANGLING_REACHABILITY_EVIDENCE_END", track)
-            start_time = event_times.get(start_event_id)
-            end_time = event_times.get(end_event_id)
+            start_time, end_time = event_times.get(start_event_id), event_times.get(end_event_id)
             if start_event and end_event and start_time is not None and end_time is not None and end_time < start_time:
                 errors.append(f"V050_REACHABILITY_EVIDENCE_WINDOW_REVERSED:{track}:{reachability_ref}")
 
@@ -240,82 +238,94 @@ def validate_v050_extensions(doc: dict[str, Any]) -> list[str]:
             for membership in canonical_opportunity.get("denominator_memberships", []):
                 if not isinstance(membership, dict):
                     continue
-                signature = (
-                    membership.get("denominator_id"),
-                    membership.get("denominator_scope"),
-                    membership.get("endpoint_id"),
-                    membership.get("estimand_id"),
-                )
+                signature = (membership.get("denominator_id"), membership.get("denominator_scope"),
+                             membership.get("endpoint_id"), membership.get("estimand_id"))
                 if signature in seen_memberships:
                     errors.append(f"V050_DUPLICATE_RECEPTION_DENOMINATOR_MEMBERSHIP:{track}:{signature[0]}:{signature[1]}")
                 seen_memberships.add(signature)
-        contact_id = shared.get("first_contact_event_id")
-        contact = event_ref(contact_id, "V050_DANGLING_FIRST_CONTACT_EVENT", track)
+
+        first_contact_id = shared.get("first_contact_event_id")
+        first_contact = None
+        if contact_state == "CONTACTED":
+            first_contact = event_ref(first_contact_id, "V050_DANGLING_FIRST_CONTACT_EVENT", track)
+            if terminal_id != first_contact_id:
+                errors.append(f"V050_TERMINAL_EVENT_NOT_FIRST_CONTACT:{track}:{terminal_id}:{first_contact_id}")
+            if first_contact and first_contact.get("actor_id") not in (None, actor_id):
+                errors.append(f"V050_FIRST_CONTACT_ACTOR_MISMATCH:{track}")
+        elif contact_state in ("NO_PLAYER_CONTACT", "UNRESOLVED"):
+            if first_contact_id is not None:
+                errors.append(f"V050_NON_CONTACT_STATE_HAS_FIRST_CONTACT:{track}:{contact_state}")
+            if shared.get("contact_observation_refs"):
+                errors.append(f"V050_NON_CONTACT_STATE_HAS_CONTACT_OBSERVATIONS:{track}:{contact_state}")
+            if shared.get("post_contact_observation_refs"):
+                errors.append(f"V050_NON_CONTACT_STATE_HAS_POST_CONTACT_OBSERVATIONS:{track}:{contact_state}")
+            if contact_state == "NO_PLAYER_CONTACT" and terminal and terminal.get("actor_id") == actor_id:
+                errors.append(f"V050_NO_PLAYER_CONTACT_TERMINAL_ATTRIBUTED_TO_EVALUATED_ACTOR:{track}")
+        else:
+            errors.append(f"V050_INVALID_CONTACT_STATE:{track}:{contact_state}")
+
         dedup_ref = shared.get("deduplication_assertion_ref")
         dedup_assertion = annotations.get(dedup_ref)
         if dedup_assertion is None:
             errors.append(f"V050_DANGLING_DEDUPLICATION_ASSERTION:{track}:{dedup_ref}")
-        elif dedup_assertion.get("target_id") != contact_id:
+        elif dedup_assertion.get("target_id") != terminal_id:
             errors.append(f"V050_DEDUPLICATION_ASSERTION_WRONG_EVENT:{track}:{dedup_ref}")
         else:
             dedup_window = dedup_assertion.get("evidence_window", {})
-            dedup_start_id = dedup_window.get("start_event_id")
-            dedup_end_id = dedup_window.get("end_event_id")
+            dedup_start_id, dedup_end_id = dedup_window.get("start_event_id"), dedup_window.get("end_event_id")
             dedup_start = event_ref(dedup_start_id, "V050_DANGLING_DEDUPLICATION_EVIDENCE_START", track)
             dedup_end = event_ref(dedup_end_id, "V050_DANGLING_DEDUPLICATION_EVIDENCE_END", track)
-            dedup_start_time = event_times.get(dedup_start_id)
-            dedup_end_time = event_times.get(dedup_end_id)
+            dedup_start_time, dedup_end_time = event_times.get(dedup_start_id), event_times.get(dedup_end_id)
             if dedup_start and dedup_end and dedup_start_time is not None and dedup_end_time is not None and dedup_end_time < dedup_start_time:
                 errors.append(f"V050_DEDUPLICATION_EVIDENCE_WINDOW_REVERSED:{track}:{dedup_ref}")
-        if contact and contact.get("actor_id") not in (None, actor_id):
-            errors.append(f"V050_FIRST_CONTACT_ACTOR_MISMATCH:{track}")
-        # An observation cannot belong to multiple temporal phases, even when
-        # timestamps are missing and chronology checks cannot detect overlap.
-        phase_groups = (
-            "incoming_state_observation_refs",
-            "contact_observation_refs",
-            "post_contact_observation_refs",
-        )
+
+        phase_groups = ("incoming_state_observation_refs", "contact_observation_refs", "post_contact_observation_refs")
         phase_owner: dict[str, str] = {}
         for group in phase_groups:
             for obs_id in shared.get(group, []):
                 previous_group = phase_owner.get(obs_id)
                 if previous_group is not None:
                     if previous_group == group:
-                        errors.append(
-                            f"V050_DUPLICATE_RECEPTION_PHASE_OBSERVATION_REF:{track}:{obs_id}:{group}"
-                        )
+                        errors.append(f"V050_DUPLICATE_RECEPTION_PHASE_OBSERVATION_REF:{track}:{obs_id}:{group}")
                     else:
-                        errors.append(
-                            f"V050_RECEPTION_OBSERVATION_PHASE_OVERLAP:{track}:{obs_id}:"
-                            f"{previous_group}:{group}"
-                        )
+                        errors.append(f"V050_RECEPTION_OBSERVATION_PHASE_OVERLAP:{track}:{obs_id}:{previous_group}:{group}")
                 else:
                     phase_owner[obs_id] = group
 
-        for group, relation in (
-            ("incoming_state_observation_refs", "BEFORE"),
-            ("contact_observation_refs", "AT_OR_BEFORE"),
-            ("post_contact_observation_refs", "AFTER"),
-        ):
-            for obs_id in shared.get(group, []):
-                obs = observations.get(obs_id)
-                if obs is None:
-                    errors.append(f"V050_DANGLING_RECEPTION_OBSERVATION:{track}:{group}:{obs_id}")
-                    continue
-                if obs.get("opportunity_id") != opid:
-                    errors.append(f"V050_RECEPTION_OBSERVATION_WRONG_OPPORTUNITY:{track}:{obs_id}")
-                obs_event_id = obs.get("event_id")
-                if obs_event_id not in events:
-                    errors.append(f"V050_RECEPTION_OBSERVATION_EVENT_UNRESOLVED:{track}:{obs_id}:{obs_event_id}")
-                    continue
-                obs_time, contact_time = event_times.get(obs_event_id), event_times.get(contact_id)
-                if obs_time is not None and contact_time is not None:
-                    if relation == "BEFORE" and not obs_time < contact_time:
-                        errors.append(f"V050_INCOMING_OBSERVATION_NOT_BEFORE_CONTACT:{track}:{obs_id}")
-                    elif relation == "AFTER" and not obs_time > contact_time:
-                        errors.append(f"V050_POST_CONTACT_OBSERVATION_NOT_AFTER_CONTACT:{track}:{obs_id}")
-                    elif relation == "AT_OR_BEFORE" and obs_time > contact_time:
-                        errors.append(f"V050_CONTACT_OBSERVATION_AFTER_CONTACT:{track}:{obs_id}")
+        for obs_id in shared.get("incoming_state_observation_refs", []):
+            obs = observations.get(obs_id)
+            if obs is None:
+                errors.append(f"V050_DANGLING_RECEPTION_OBSERVATION:{track}:incoming_state_observation_refs:{obs_id}")
+                continue
+            if obs.get("opportunity_id") != opid:
+                errors.append(f"V050_RECEPTION_OBSERVATION_WRONG_OPPORTUNITY:{track}:{obs_id}")
+            obs_event_id = obs.get("event_id")
+            if obs_event_id not in events:
+                errors.append(f"V050_RECEPTION_OBSERVATION_EVENT_UNRESOLVED:{track}:{obs_id}:{obs_event_id}")
+                continue
+            obs_time, terminal_time = event_times.get(obs_event_id), event_times.get(terminal_id)
+            if obs_time is not None and terminal_time is not None and not obs_time < terminal_time:
+                errors.append(f"V050_INCOMING_OBSERVATION_NOT_BEFORE_TERMINAL:{track}:{obs_id}")
+
+        if contact_state == "CONTACTED":
+            for group, relation in (("contact_observation_refs", "AT_OR_BEFORE"),
+                                    ("post_contact_observation_refs", "AFTER")):
+                for obs_id in shared.get(group, []):
+                    obs = observations.get(obs_id)
+                    if obs is None:
+                        errors.append(f"V050_DANGLING_RECEPTION_OBSERVATION:{track}:{group}:{obs_id}")
+                        continue
+                    if obs.get("opportunity_id") != opid:
+                        errors.append(f"V050_RECEPTION_OBSERVATION_WRONG_OPPORTUNITY:{track}:{obs_id}")
+                    obs_event_id = obs.get("event_id")
+                    if obs_event_id not in events:
+                        errors.append(f"V050_RECEPTION_OBSERVATION_EVENT_UNRESOLVED:{track}:{obs_id}:{obs_event_id}")
+                        continue
+                    obs_time, contact_time = event_times.get(obs_event_id), event_times.get(first_contact_id)
+                    if obs_time is not None and contact_time is not None:
+                        if relation == "AFTER" and not obs_time > contact_time:
+                            errors.append(f"V050_POST_CONTACT_OBSERVATION_NOT_AFTER_CONTACT:{track}:{obs_id}")
+                        elif relation == "AT_OR_BEFORE" and obs_time > contact_time:
+                            errors.append(f"V050_CONTACT_OBSERVATION_AFTER_CONTACT:{track}:{obs_id}")
 
     return errors

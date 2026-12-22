@@ -143,3 +143,10 @@ Introduce an explicit reception-contact state and a separate terminal event refe
 7. Denominator inclusion/exclusion is not promoted to domain truth until DOC-061/062 estimand and domain review confirm the rule.
 
 This proposal is an engineering representation only. It does not define physical reachability, tackle/deflection causality, player skill, scoring or production telemetry. Implement as an additive draft revision after review; production v0.4.0 remains unchanged.
+
+
+## 11. FT-05 draft implementation — conditional contact state
+
+The isolated v0.5.0 draft schema now distinguishes `CONTACTED`, `NO_PLAYER_CONTACT`, and `UNRESOLVED`. Every shared reception references a `reception_terminal_event_id`. Only `CONTACTED` requires `first_contact_event_id` and at least one contact observation; `NO_PLAYER_CONTACT` and `UNRESOLVED` prohibit first-contact, contact-phase and post-contact references. The semantic harness verifies terminal-event resolution, terminal/contact identity for CONTACTED, evaluated-actor attribution for first contact, and absence of evaluated-actor attribution on a NO_PLAYER_CONTACT terminal event.
+
+FT-04 has been corrected to a no-player-contact/unresolved-assessment representation rather than treating an opportunity-closed event as a player contact. FT-05 now has a dedicated synthetic opponent-deflection-before-player-contact fixture. Neither fixture asserts a failed first-touch outcome or denominator exclusion. Both retain UNKNOWN eligibility and NOT_ASSESSED measurement state until domain/estimand review. The schema remains draft-only and production v0.4.0 is unchanged.

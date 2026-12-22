@@ -215,7 +215,9 @@
         "FT-02-OBS-POST"
       ],
       "intent_state": "UNRESOLVED",
-      "deduplication_assertion_ref": "FT-02-ANN-DEDUP"
+      "deduplication_assertion_ref": "FT-02-ANN-DEDUP",
+      "contact_state": "CONTACTED",
+      "reception_terminal_event_id": "FT-02-EV-CONTACT"
     }
   },
   "expected_execution": {

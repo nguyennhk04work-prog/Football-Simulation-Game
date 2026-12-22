@@ -52,10 +52,10 @@
       "opportunity_id": "FT-04-OP-001",
       "episode_id": "FT-04-EP-001",
       "attribute_id": "ATTR_TECH_02",
-      "eligibility_state": "INELIGIBLE",
+      "eligibility_state": "UNKNOWN",
       "eligibility_rule_id": "DOC061_PHY03_VALID_PREPLANNED_TRIAL",
       "rule_version": "0.2.0-candidate",
-      "eligibility_reason": "Synthetic fixture declares a preplanned trial with approach-speed validity adjudicated as valid.",
+      "eligibility_reason": "Synthetic no-player-contact sequence; reachability and cohort eligibility are unresolved.",
       "observation_state": "NOT_ASSESSED",
       "adjudication": {
         "state": "CONFIRMED",
@@ -64,25 +64,7 @@
           "FT-04-EV-INCOMING"
         ]
       },
-      "denominator_memberships": [
-        {
-          "denominator_id": "SHARED_FIRST_TOUCH_ELIGIBLE_COHORT",
-          "denominator_scope": "ELIGIBLE_OPPORTUNITY_COHORT",
-          "included": false,
-          "reason_code": "UNPLAYABLE_INPUT",
-          "rule_id": "DOC061_PHY03_VALID_PREPLANNED_TRIAL",
-          "rule_version": "0.2.0-candidate"
-        },
-        {
-          "denominator_id": "PHY03_STABILIZATION_COMPLETE_CASE",
-          "denominator_scope": "ENDPOINT_ASSESSABLE",
-          "included": true,
-          "reason_code": "STABILIZATION_ENDPOINT_OBSERVED",
-          "rule_id": "SYNTHETIC_PHY03_COMPLETE_CASE",
-          "rule_version": "0.1.0",
-          "endpoint_id": "stabilization_time"
-        }
-      ],
+      "denominator_memberships": [],
       "endpoint_assessments": []
     }
   ],
@@ -96,23 +78,11 @@
       "event_type_vocabulary_ref": "SYNTHETIC_EVENT_TYPES@0.1.0"
     },
     {
-      "event_id": "FT-04-EV-CONTACT",
-      "event_type": "RECEPTION_OPPORTUNITY_CLOSED_UNREACHABLE",
+      "event_id": "FT-04-EV-TERMINAL",
+      "event_type": "RECEPTION_TERMINATED_UNREACHABLE",
       "timestamp": "2026-12-22T00:00:01.000Z",
-      "actor_id": "SYNTH-PLAYER-01",
       "parent_event_refs": [
         "FT-04-EV-INCOMING"
-      ],
-      "provenance": "SYNTHETIC_FIXTURE",
-      "event_type_vocabulary_ref": "SYNTHETIC_EVENT_TYPES@0.1.0"
-    },
-    {
-      "event_id": "FT-04-EV-POST",
-      "event_type": "POST_CONTACT_BALL_STATE",
-      "timestamp": "2026-12-22T00:00:01.200Z",
-      "actor_id": "SYNTH-PLAYER-01",
-      "parent_event_refs": [
-        "FT-04-EV-CONTACT"
       ],
       "provenance": "SYNTHETIC_FIXTURE",
       "event_type_vocabulary_ref": "SYNTHETIC_EVENT_TYPES@0.1.0"
@@ -131,32 +101,6 @@
       "provenance": "SYNTHETIC_FIXTURE",
       "variable_dictionary_ref": "SYNTHETIC_FIRST_TOUCH@0.1.0",
       "assessment_state": "ASSESSED"
-    },
-    {
-      "observation_id": "FT-04-OBS-CONTACT",
-      "event_id": "FT-04-EV-CONTACT",
-      "opportunity_id": "FT-04-OP-001",
-      "variable_id": "contact_descriptor",
-      "value": "CLEAN_CONTACT",
-      "unit": "category",
-      "observed_at": "2026-12-22T00:00:01.000Z",
-      "quality_state": "VALID",
-      "provenance": "SYNTHETIC_FIXTURE",
-      "variable_dictionary_ref": "SYNTHETIC_FIRST_TOUCH@0.1.0",
-      "assessment_state": "ASSESSED"
-    },
-    {
-      "observation_id": "FT-04-OBS-POST",
-      "event_id": "FT-04-EV-POST",
-      "opportunity_id": "FT-04-OP-001",
-      "variable_id": "post_contact_ball_state",
-      "value": "CONTROLLED_BALL",
-      "unit": "category",
-      "observed_at": "2026-12-22T00:00:01.200Z",
-      "quality_state": "VALID",
-      "provenance": "SYNTHETIC_FIXTURE",
-      "variable_dictionary_ref": "SYNTHETIC_FIRST_TOUCH@0.1.0",
-      "assessment_state": "ASSESSED"
     }
   ],
   "annotations": [
@@ -169,21 +113,21 @@
       "annotator_tool_class": "SYNTHETIC_FIXTURE_AUTHORING",
       "evidence_window": {
         "start_event_id": "FT-04-EV-INCOMING",
-        "end_event_id": "FT-04-EV-CONTACT"
+        "end_event_id": "FT-04-EV-TERMINAL"
       },
       "confidence": "NOT_CALIBRATED",
       "adjudication_state": "UNRESOLVED"
     },
     {
       "annotation_id": "FT-04-ANN-DEDUP",
-      "target_id": "FT-04-EV-CONTACT",
+      "target_id": "FT-04-EV-TERMINAL",
       "annotation_type": "OTHER",
       "label": "SHARED_EVENT_DEDUP_ASSERTION_UNRESOLVED_SYNTHETIC",
       "label_vocabulary_version": "SYNTHETIC_DRAFT_0.1.0",
       "annotator_tool_class": "SYNTHETIC_FIXTURE_AUTHORING",
       "evidence_window": {
-        "start_event_id": "FT-04-EV-CONTACT",
-        "end_event_id": "FT-04-EV-CONTACT"
+        "start_event_id": "FT-04-EV-TERMINAL",
+        "end_event_id": "FT-04-EV-TERMINAL"
       },
       "confidence": "NOT_CALIBRATED",
       "adjudication_state": "UNRESOLVED"
@@ -203,19 +147,16 @@
         "ATTR_BALL_01"
       ],
       "opportunity_id": "FT-04-OP-001",
-      "first_contact_event_id": "FT-04-EV-CONTACT",
       "incoming_state_observation_refs": [
         "FT-04-OBS-IN"
       ],
       "reachability_adjudication_ref": "FT-04-ANN-REACH",
-      "contact_observation_refs": [
-        "FT-04-OBS-CONTACT"
-      ],
-      "post_contact_observation_refs": [
-        "FT-04-OBS-POST"
-      ],
+      "contact_observation_refs": [],
+      "post_contact_observation_refs": [],
       "intent_state": "UNRESOLVED",
-      "deduplication_assertion_ref": "FT-04-ANN-DEDUP"
+      "deduplication_assertion_ref": "FT-04-ANN-DEDUP",
+      "contact_state": "NO_PLAYER_CONTACT",
+      "reception_terminal_event_id": "FT-04-EV-TERMINAL"
     }
   },
   "expected_execution": {
@@ -235,9 +176,9 @@
     "opportunity_expectations": [
       {
         "opportunity_id": "FT-04-OP-001",
-        "eligibility_state": "INELIGIBLE",
+        "eligibility_state": "UNKNOWN",
         "assessment_state": "NOT_ASSESSED",
-        "reason_code": "UNPLAYABLE_INPUT",
+        "reason_code": "UNRESOLVED",
         "denominator_memberships": [],
         "endpoint_assessments": []
       }
@@ -257,7 +198,7 @@
   "notes": [
     "ALL VALUES ARE SYNTHETIC TEST DATA; NOT PLAYER DATA, NOT CALIBRATION, NOT PERFORMANCE NORMS, AND NOT A DOMAIN-APPROVED THRESHOLD.",
     "V0.5.0 DRAFT ONLY; synthetic structural fixture, not production v0.4 CLI, domain approval, empirical validation or score evidence.",
-    "Incoming delivery outside preregistered reachable envelope."
+    "No player contact occurs in this synthetic sequence; no first-touch outcome is inferred."
   ],
   "controlled_vocabulary_refs": [
     {

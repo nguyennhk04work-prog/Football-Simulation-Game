@@ -113,7 +113,7 @@ class DraftV050SchemaTests(unittest.TestCase):
             }]
         return ext
 
-    def shared_first_touch_extension(self, *, attribute_refs=None, intent_state="UNAVAILABLE"):
+    def shared_first_touch_extension(self, *, attribute_refs=None, intent_state="UNAVAILABLE", contact_state="CONTACTED"):
         ext = {
             "extension_id": "AUD002_W1_SHARED_FIRST_TOUCH",
             "extension_version": "0.1.0",
@@ -121,6 +121,8 @@ class DraftV050SchemaTests(unittest.TestCase):
             "reception_track_id": "SYN-RECEPTION-01",
             "attribute_refs": attribute_refs or ["ATTR_TECH_02", "ATTR_BALL_01"],
             "opportunity_id": self.base["opportunities"][0]["opportunity_id"],
+            "contact_state": contact_state,
+            "reception_terminal_event_id": self.base["events"][1]["event_id"],
             "first_contact_event_id": self.base["events"][1]["event_id"],
             "incoming_state_observation_refs": [self.base["observations"][0]["observation_id"]],
             "reachability_adjudication_ref": "SYN-REACHABILITY-ADJ-01",
@@ -129,7 +131,38 @@ class DraftV050SchemaTests(unittest.TestCase):
             "intent_state": intent_state,
             "deduplication_assertion_ref": "SYN-DEDUP-ASSERT-01",
         }
+        if contact_state != "CONTACTED":
+            ext.pop("first_contact_event_id", None)
+            ext["contact_observation_refs"] = []
+            ext["post_contact_observation_refs"] = []
         return ext
+
+
+    def test_no_player_contact_is_representable_without_fabricated_contact(self):
+        item = self.fixture()
+        ext = self.shared_first_touch_extension(contact_state="NO_PLAYER_CONTACT")
+        item["events"][1]["actor_id"] = "SYNTH-OPPONENT-01"
+        item["annotations"][1]["target_id"] = item["events"][1]["event_id"]
+        item["extensions"] = {"shared_first_touch": ext}
+        self.validator.validate(item)
+        self.assertEqual([], validate_v050_extensions(item))
+
+    def test_no_player_contact_rejects_first_contact_reference(self):
+        item = self.fixture()
+        ext = self.shared_first_touch_extension(contact_state="NO_PLAYER_CONTACT")
+        ext["first_contact_event_id"] = self.base["events"][1]["event_id"]
+        item["events"][1]["actor_id"] = "SYNTH-OPPONENT-01"
+        item["annotations"][1]["target_id"] = item["events"][1]["event_id"]
+        item["extensions"] = {"shared_first_touch": ext}
+        self.assertTrue(list(self.validator.iter_errors(item)))
+        self.assertIn("V050_NON_CONTACT_STATE_HAS_FIRST_CONTACT:SYN-RECEPTION-01:NO_PLAYER_CONTACT", validate_v050_extensions(item))
+
+    def test_contacted_requires_player_first_contact_and_contact_observation(self):
+        item = self.fixture()
+        ext = self.shared_first_touch_extension()
+        ext["contact_observation_refs"] = []
+        item["extensions"] = {"shared_first_touch": ext}
+        self.assertTrue(list(self.validator.iter_errors(item)))
 
     def test_existing_envelope_remains_structurally_compatible(self):
         self.validator.validate(self.fixture())

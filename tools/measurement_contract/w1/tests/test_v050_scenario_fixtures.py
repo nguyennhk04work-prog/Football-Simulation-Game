@@ -33,15 +33,22 @@ class V050ScenarioFixtureTests(unittest.TestCase):
         return item
 
     def test_first_touch_rows_ft01_ft02_ft03_ft04_ft06_ft07(self):
-        for n in (1, 2, 3, 4, 6, 7):
+        for n in (1, 2, 3, 4, 5, 6, 7):
             with self.subTest(fixture=f"FT-{n:02d}"):
                 item = self.validate_fixture(f"first_touch/FT-{n:02d}_draft.json")
                 ext = item["extensions"]["shared_first_touch"]
                 self.assertEqual(["ATTR_TECH_02", "ATTR_BALL_01"], ext["attribute_refs"])
                 self.assertEqual(1, len(item["opportunities"]))
                 self.assertEqual(1, len(ext["incoming_state_observation_refs"]))
-                self.assertEqual(1, len(ext["contact_observation_refs"]))
-                self.assertEqual(1, len(ext["post_contact_observation_refs"]))
+                if n in (4, 5):
+                    self.assertEqual("NO_PLAYER_CONTACT", ext["contact_state"])
+                    self.assertNotIn("first_contact_event_id", ext)
+                    self.assertEqual([], ext["contact_observation_refs"])
+                    self.assertEqual([], ext["post_contact_observation_refs"])
+                else:
+                    self.assertEqual("CONTACTED", ext["contact_state"])
+                    self.assertEqual(1, len(ext["contact_observation_refs"]))
+                    self.assertEqual(1, len(ext["post_contact_observation_refs"]))
 
     def test_exploiting_space_rows_es01_to_es05(self):
         for n in range(1, 6):

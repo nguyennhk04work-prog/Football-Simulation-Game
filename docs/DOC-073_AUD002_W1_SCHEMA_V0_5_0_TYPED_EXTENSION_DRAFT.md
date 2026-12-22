@@ -240,3 +240,10 @@ ES-01..ES-05 and DA-01..DA-05 also have row-specific draft fixtures. All 16 avai
 ### 8.15 FT-05 representation decision — additive no-player-contact draft proposal
 
 DOC-072 §10 now records the proposed representation for opponent deflection before player first contact: explicit `contact_state`, separate `reception_terminal_event_id`, conditional `first_contact_event_id`, and conditional contact-phase observations. This is a design proposal only; the current v0.5.0 draft schema and semantic harness have not yet been changed. FT-05 remains blocked and intentionally has no fixture until the conditional schema, terminal-event semantics and positive/negative tests are implemented. The proposal keeps opportunity assessment NOT_ASSESSED pending domain/estimand review and does not invent a failed first-touch score.
+
+
+### 8.16 Conditional contact state and FT-05 fixture — isolated draft CI
+
+The v0.5.0 draft now includes conditional shared-reception contact semantics: `CONTACTED` requires a player first-contact event and contact evidence; `NO_PLAYER_CONTACT`/ `UNRESOLVED` cannot carry a fabricated first-contact ID or contact/post-contact observations. A separate `reception_terminal_event_id` identifies the event closing the reception track. The semantic validator checks terminal reference resolution, CONTACTED terminal/first-contact identity, evaluated-actor attribution, no-contact actor separation and incoming-state chronology.
+
+FT-04 has been repaired to represent a no-player-contact sequence with UNKNOWN eligibility and NOT_ASSESSED outcome; FT-05 now specifically represents an opponent deflection before player contact. Both avoid asserting a failed touch or denominator decision. The isolated tests add positive NO_PLAYER_CONTACT, rejection of a contradictory first-contact reference, and CONTACTED contact-evidence requiredness. Awaiting CI verification; no production v0.4.0 changes.

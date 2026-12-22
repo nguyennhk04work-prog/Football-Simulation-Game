@@ -1213,13 +1213,14 @@
         "reception_track_id",
         "attribute_refs",
         "opportunity_id",
-        "first_contact_event_id",
         "incoming_state_observation_refs",
         "reachability_adjudication_ref",
         "contact_observation_refs",
         "post_contact_observation_refs",
         "intent_state",
-        "deduplication_assertion_ref"
+        "deduplication_assertion_ref",
+        "contact_state",
+        "reception_terminal_event_id"
       ],
       "properties": {
         "extension_id": {
@@ -1299,6 +1300,17 @@
         "deduplication_assertion_ref": {
           "type": "string",
           "minLength": 1
+        },
+        "contact_state": {
+          "enum": [
+            "CONTACTED",
+            "NO_PLAYER_CONTACT",
+            "UNRESOLVED"
+          ]
+        },
+        "reception_terminal_event_id": {
+          "type": "string",
+          "minLength": 1
         }
       },
       "allOf": [
@@ -1317,6 +1329,87 @@
             "required": [
               "intent_declaration_ref"
             ]
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "contact_state": {
+                "const": "CONTACTED"
+              }
+            },
+            "required": [
+              "contact_state"
+            ]
+          },
+          "then": {
+            "required": [
+              "first_contact_event_id"
+            ],
+            "properties": {
+              "contact_observation_refs": {
+                "type": "array",
+                "minItems": 1
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "contact_state": {
+                "const": "NO_PLAYER_CONTACT"
+              }
+            },
+            "required": [
+              "contact_state"
+            ]
+          },
+          "then": {
+            "not": {
+              "required": [
+                "first_contact_event_id"
+              ]
+            },
+            "properties": {
+              "contact_observation_refs": {
+                "type": "array",
+                "maxItems": 0
+              },
+              "post_contact_observation_refs": {
+                "type": "array",
+                "maxItems": 0
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "contact_state": {
+                "const": "UNRESOLVED"
+              }
+            },
+            "required": [
+              "contact_state"
+            ]
+          },
+          "then": {
+            "not": {
+              "required": [
+                "first_contact_event_id"
+              ]
+            },
+            "properties": {
+              "contact_observation_refs": {
+                "type": "array",
+                "maxItems": 0
+              },
+              "post_contact_observation_refs": {
+                "type": "array",
+                "maxItems": 0
+              }
+            }
           }
         }
       ],

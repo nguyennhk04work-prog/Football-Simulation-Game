@@ -716,3 +716,12 @@ Trước khi thay đổi nội dung đã duyệt, kiểm tra sổ quyết địn
 - Danh sách kiểm thử bắt buộc gồm positive no-contact, negative contradictory refs, CONTACTED thiếu evidence, chronology, actor mismatch và unresolved tracking.
 - Chưa thay schema v0.5.0 draft; đây là proposal cần thực thi và kiểm thử. FT-05 vẫn blocked, không tạo fixture giả.
 - Không thay production v0.4.0, denominator/estimand approval, scoring, OVR/G10 hoặc gameplay runtime.
+
+
+## 25. FT-05 conditional no-player-contact implementation — CI pending (2026-12-22)
+
+- Schema v0.5.0 draft phân biệt CONTACTED / NO_PLAYER_CONTACT / UNRESOLVED và yêu cầu reception_terminal_event_id. Chỉ CONTACTED có first_contact_event_id và contact observation.
+- Semantic harness kiểm tra terminal-event reference, first-contact/terminal identity, actor attribution, no-contact contradiction và incoming chronology.
+- FT-04 được sửa: terminal event không còn bị gán nhầm là player contact. FT-05 có fixture riêng cho opponent deflection trước player contact.
+- Cả hai giữ eligibility UNKNOWN và assessment NOT_ASSESSED; không tự suy ra failed touch, exclusion khỏi denominator hay điểm kỹ năng.
+- CI verification pending. Production v0.4.0 và gameplay runtime không đổi.
