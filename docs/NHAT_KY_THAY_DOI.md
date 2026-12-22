@@ -100,3 +100,6 @@
 
 
 | 2026-12-22 | CHG-025 | AUD-002 — ma trận chồng lấn và ablation | Bổ sung DOC-016 mục 21: 12 cụm/cặp ưu tiên kiểm tra chồng lấn liên nhóm, telemetry tách pipeline và quy trình ablation 7 bước. Phân biệt giữ độc lập, giữ dạng mô tả/state, khóa gameplay hoặc chỉ xem xét gộp sau bằng chứng. Không thay đổi 88 ID hay quyết định thiết kế đã duyệt. | ĐÃ GHI NHẬN |
+
+
+| 2026-12-22 | CHG-026 | AUD-002 — ma trận đo lường và hiệu chuẩn | Tạo workbook V1.8 với sheet 27 (ma trận đo lường/telemetry 88 thuộc tính), sheet 28 (quy trình hiệu chuẩn 9 giai đoạn), sheet 29 (10 cổng nghiệm thu). Kiểm tra tự động: 88 ID nguồn khớp 88 ID ma trận, 88 duy nhất, không thiếu/thừa. DOC-016 mục 22–23 cập nhật. Các đại lượng, mẫu prototype và phương pháp đều là đề xuất; chưa có dữ liệu thực nghiệm, chưa đánh giá độ tin cậy, chưa có anchor 0–99. File Excel đã tạo tại phiên làm việc, CHƯA commit file nhị phân lên repository. | ĐÃ GHI NHẬN |
