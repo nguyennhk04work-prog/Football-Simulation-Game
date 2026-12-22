@@ -11,6 +11,7 @@ using footballsim::CollisionFilter;
 using footballsim::SphereCollider;
 using footballsim::shouldCollide;
 using footballsim::sweepSphereAgainstSphere;
+using footballsim::sweepSphereAgainstPlane;
 using footballsim::sweepSphereAgainstCapsule;
 using footballsim::querySphereCapsuleContact;
 using footballsim::querySphereSphereContact;
@@ -277,6 +278,60 @@ void testSweptSphereRejectsInvalidInputs() {
     }, "non-positive moving radius is rejected");
 }
 
+void testSweptSphereDetectsPlaneCrossing() {
+    const auto hit = sweepSphereAgainstPlane(
+        {0.0, 0.0, 5.0}, {0.0, 0.0, -5.0}, 1.0,
+        {{0.0, 0.0, 1.0}, 0.0}
+    );
+    expect(hit.has_value(), "fast sphere crossing a plane is detected");
+    if (hit) {
+        expectNear(hit->timeFraction, 0.4, "plane time of impact is correct");
+        expectNear(hit->contact.normal.z, 1.0, "plane normal points toward sphere");
+        expectNear(hit->contact.point.z, 0.0, "plane contact point lies on plane");
+        expectNear(hit->contact.penetration, 0.0, "first plane impact has zero penetration");
+    }
+}
+
+void testSweptSpherePlaneInitialOverlapAndMiss() {
+    const auto overlap = sweepSphereAgainstPlane(
+        {0.0, 0.0, 0.5}, {0.0, 0.0, 5.0}, 1.0,
+        {{0.0, 0.0, 1.0}, 0.0}
+    );
+    expect(overlap.has_value(), "initial sphere-plane overlap is detected");
+    if (overlap) {
+        expectNear(overlap->timeFraction, 0.0, "initial plane overlap time is zero");
+        expectNear(overlap->contact.penetration, 0.5, "initial plane overlap reports penetration");
+    }
+    expect(!sweepSphereAgainstPlane(
+        {0.0, 0.0, 5.0}, {2.0, 0.0, 4.0}, 1.0,
+        {{0.0, 0.0, 1.0}, 0.0}
+    ).has_value(), "sweep remaining above plane misses");
+}
+
+void testSweptSpherePlaneSupportsArbitraryOrientation() {
+    const auto hit = sweepSphereAgainstPlane(
+        {5.0, 0.0, 0.0}, {-5.0, 0.0, 0.0}, 1.0,
+        {{1.0, 0.0, 0.0}, 0.0}
+    );
+    expect(hit.has_value(), "plane sweep supports non-horizontal plane");
+    if (hit) {
+        expectNear(hit->timeFraction, 0.4, "oriented plane time of impact is correct");
+        expectNear(hit->contact.normal.x, 1.0, "oriented plane normal is preserved");
+        expectNear(hit->contact.point.x, 0.0, "oriented plane contact point lies on plane");
+    }
+}
+
+void testSweptSpherePlaneRejectsInvalidInputs() {
+    expectThrows([] {
+        (void)sweepSphereAgainstPlane({}, {0.0, 0.0, -1.0}, 1.0,
+                                      {{0.0, 0.0, 2.0}, 0.0});
+    }, "non-unit plane normal is rejected");
+    expectThrows([] {
+        (void)sweepSphereAgainstPlane({}, {0.0, 0.0, -1.0}, 0.0,
+                                      {{0.0, 0.0, 1.0}, 0.0});
+    }, "non-positive swept sphere radius is rejected");
+}
+
 void testMutualCollisionFiltering() {
     expect(shouldCollide({0x1U, 0x2U}, {0x2U, 0x1U}),
            "mutual category/mask match enables collision");
@@ -383,6 +438,10 @@ int main() {
     testSweptSphereInitialOverlapAndStationaryCases();
     testSweptSphereMissAndTangency();
     testSweptSphereRejectsInvalidInputs();
+    testSweptSphereDetectsPlaneCrossing();
+    testSweptSpherePlaneInitialOverlapAndMiss();
+    testSweptSpherePlaneSupportsArbitraryOrientation();
+    testSweptSpherePlaneRejectsInvalidInputs();
     testMutualCollisionFiltering();
     testSphereSphereOverlapGeometry();
     testSphereSphereTouchingAndSeparation();
