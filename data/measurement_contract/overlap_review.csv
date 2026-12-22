@@ -1,5 +1,5 @@
 cluster_id,cluster_name,attribute_ids,overlap_risk,candidate_boundary,review_status,disposition,empirical_status
-OVL-001,First touch and close control,"ATTR_TECH_01;ATTR_TECH_02;ATTR_TECH_03;ATTR_BALL_01;ATTR_BALL_04",HIGH,"Initial contact vs post-contact stabilization vs sustained close control",PENDING_DOMAIN_REVIEW,NOT_DECIDED,NOT_TESTED
+OVL-001,First touch and close control,"ATTR_TECH_01;ATTR_TECH_02;ATTR_TECH_03;ATTR_BALL_01;ATTR_BALL_02;ATTR_BALL_04",HIGH,"Initial contact vs post-contact stabilization vs sustained close control",PENDING_DOMAIN_REVIEW,NOT_DECIDED,NOT_TESTED
 OVL-002,Dribbling shielding and pressure escape,"ATTR_TECH_04;ATTR_TECH_05;ATTR_BALL_03;ATTR_ATTACK_06",HIGH,"Opponent bypass vs body protection vs viable next-action creation",PENDING_DOMAIN_REVIEW,NOT_DECIDED,NOT_TESTED
 OVL-003,Passing execution and perception,"ATTR_TECH_06;ATTR_TECH_07;ATTR_TECH_08;ATTR_TECH_09;ATTR_TECH_10",HIGH,"Delivery execution by pass class vs option selection",PENDING_DOMAIN_REVIEW,NOT_DECIDED,NOT_TESTED
 OVL-004,Shooting outcome and mechanics,"ATTR_TECH_11;ATTR_TECH_12;ATTR_TECH_13;ATTR_TECH_14;ATTR_TECH_15;ATTR_TECH_16",HIGH,"Finishing vs distance-specific execution vs speed spin and contact technique",PENDING_DOMAIN_REVIEW,NOT_DECIDED,NOT_TESTED
