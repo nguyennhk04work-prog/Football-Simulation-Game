@@ -98,11 +98,44 @@ void testDeterministicReplay() {
     expectNear(a.velocity.y, b.velocity.y, "replay velocity y is repeatable");
 }
 
+void testHeadingUsesShortestAngularPath() {
+    constexpr double pi = 3.14159265358979323846;
+    const PlayerMotionSimulator simulator({0.0, 0.0, 10.0});
+    const auto next = simulator.step(
+        {{0.0, 0.0}, {0.0, 0.0}, pi - 0.1},
+        {{0.0, 0.0}, -pi + 0.1},
+        0.1
+    );
+    expectNear(next.headingRadians, -pi + 0.1, "heading takes short path across wrap boundary");
+}
+
+void testHeadingRespectsTurnRateLimit() {
+    const PlayerMotionSimulator simulator({0.0, 0.0, 1.0});
+    const auto next = simulator.step(
+        {},
+        {{0.0, 0.0}, 2.0},
+        0.25
+    );
+    expectNear(next.headingRadians, 0.25, "heading change is limited by configured turn rate");
+}
+
+void testHeadingRemainsWhenNoTargetIsProvided() {
+    const PlayerMotionSimulator simulator({0.0, 0.0, 5.0});
+    const auto next = simulator.step(
+        {{0.0, 0.0}, {0.0, 0.0}, 0.75},
+        {},
+        0.1
+    );
+    expectNear(next.headingRadians, 0.75, "heading remains unchanged without desired heading");
+}
+
 void testInvalidInputsAreRejected() {
     expectThrows([] { PlayerMotionSimulator invalid({-1.0, 10.0}); },
                  "negative acceleration limit is rejected");
     expectThrows([] { PlayerMotionSimulator invalid({1.0, -1.0}); },
                  "negative speed limit is rejected");
+    expectThrows([] { PlayerMotionSimulator invalid({1.0, 1.0, -1.0}); },
+                 "negative turn-rate limit is rejected");
     const PlayerMotionSimulator simulator({1.0, 1.0});
     expectThrows([&] { (void)simulator.step({}, {}, 0.0); },
                  "zero timestep is rejected");
@@ -111,6 +144,9 @@ void testInvalidInputsAreRejected() {
     expectThrows([&] {
         (void)simulator.step({}, {{NAN, 0.0}}, 1.0 / 60.0);
     }, "non-finite acceleration is rejected");
+    expectThrows([&] {
+        (void)simulator.step({}, {{0.0, 0.0}, NAN}, 1.0 / 60.0);
+    }, "non-finite desired heading is rejected");
 }
 
 }  // namespace
@@ -121,6 +157,9 @@ int main() {
     testSpeedLimit();
     testZeroInputPreservesMomentum();
     testDeterministicReplay();
+    testHeadingUsesShortestAngularPath();
+    testHeadingRespectsTurnRateLimit();
+    testHeadingRemainsWhenNoTargetIsProvided();
     testInvalidInputsAreRejected();
 
     if (failures != 0) {

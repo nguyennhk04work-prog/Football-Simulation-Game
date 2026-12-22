@@ -1,5 +1,6 @@
 #pragma once
 
+#include <optional>
 #include <stdexcept>
 
 namespace footballsim {
@@ -15,18 +16,21 @@ struct Vec2 {
 struct PlayerMotionState {
     Vec2 position{};
     Vec2 velocity{};
+    double headingRadians{0.0};
 };
 
 struct MovementInput {
     // World-space acceleration request from the control/decision layer.
     // This is not a player attribute or a directly applied velocity.
     Vec2 requestedAcceleration{};
+    std::optional<double> desiredHeadingRadians{};
 };
 
 struct MovementConfig {
     // Explicit prototype parameters. No football/player defaults are implied.
     double maxAcceleration{};
     double maxSpeed{};
+    double maxTurnRateRadiansPerSecond{};
 };
 
 class PlayerMotionSimulator {

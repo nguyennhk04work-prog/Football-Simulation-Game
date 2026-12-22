@@ -44,6 +44,9 @@ PlayerMotionSimulator::PlayerMotionSimulator(MovementConfig config)
     if (!finite(config_.maxSpeed) || config_.maxSpeed < 0.0) {
         throw std::invalid_argument("maxSpeed must be finite and non-negative");
     }
+    if (!finite(config_.maxTurnRateRadiansPerSecond) || config_.maxTurnRateRadiansPerSecond < 0.0) {
+        throw std::invalid_argument("maxTurnRateRadiansPerSecond must be finite and non-negative");
+    }
 }
 
 PlayerMotionState PlayerMotionSimulator::step(
@@ -57,6 +60,12 @@ PlayerMotionState PlayerMotionSimulator::step(
     validateVector(state.position, "position must be finite");
     validateVector(state.velocity, "velocity must be finite");
     validateVector(input.requestedAcceleration, "requested acceleration must be finite");
+    if (!finite(state.headingRadians)) {
+        throw std::invalid_argument("headingRadians must be finite");
+    }
+    if (input.desiredHeadingRadians && !finite(*input.desiredHeadingRadians)) {
+        throw std::invalid_argument("desired heading must be finite");
+    }
 
     const Vec2 acceleration = clampMagnitude(
         input.requestedAcceleration,
@@ -69,16 +78,26 @@ PlayerMotionState PlayerMotionSimulator::step(
     };
     nextVelocity = clampMagnitude(nextVelocity, config_.maxSpeed);
 
+    double nextHeading = state.headingRadians;
+    if (input.desiredHeadingRadians) {
+        constexpr double twoPi = 6.28318530717958647692;
+        const double shortestDelta = std::remainder(*input.desiredHeadingRadians - state.headingRadians, twoPi);
+        const double maximumTurn = config_.maxTurnRateRadiansPerSecond * dtSeconds;
+        const double appliedTurn = std::clamp(shortestDelta, -maximumTurn, maximumTurn);
+        nextHeading = std::remainder(state.headingRadians + appliedTurn, twoPi);
+    }
+
     // Semi-implicit Euler: update velocity first, then position.
     const PlayerMotionState next{
         {
             state.position.x + nextVelocity.x * dtSeconds,
             state.position.y + nextVelocity.y * dtSeconds
         },
-        nextVelocity
+        nextVelocity,
+        nextHeading
     };
 
-    if (!next.position.isFinite() || !next.velocity.isFinite()) {
+    if (!next.position.isFinite() || !next.velocity.isFinite() || !finite(next.headingRadians)) {
         throw std::overflow_error("motion step produced a non-finite state");
     }
     return next;
