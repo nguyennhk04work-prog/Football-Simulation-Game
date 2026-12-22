@@ -163,4 +163,4 @@ Các tài liệu DOC-017 đến DOC-043 là hồ sơ phân tích/kiểm thử b�
 
 | DOC-096 | DOC-096_WORLD_STEP_CERTIFIED_MULTI_CONTACT_ADAPTER_PROPOSAL.md | Adapter World-Step cho accelerated multi-contact: caller-configured TOI cluster, shared-time geometry, normal PGS và atomic commit; phase đầu capsule-only, friction/plane mixed fail-closed | 0.6.0 | OWNER APPROVED — PHASE 1 IMPLEMENTED CANDIDATE; CI GCC/CLANG/MSVC PASS AT COMMIT 5f78690 |
 
-| DOC-097 | DOC-097_CERTIFIED_PERSISTENT_CAPSULE_SUPPORT_PROPOSAL.md | Persistent support có chứng nhận cho bóng gia tốc với player capsules tịnh tiến prescribed; phase đầu chỉ inverseMass=0, không friction/dynamic support | 0.3.0 | PHASE 1 IMPLEMENTED CANDIDATE — CI GCC/CLANG/MSVC PASS (RUN 51100671211) |
+| DOC-097 | DOC-097_CERTIFIED_PERSISTENT_CAPSULE_SUPPORT_PROPOSAL.md | Persistent support có chứng nhận cho bóng gia tốc với player capsules tịnh tiến prescribed; phase đầu chỉ inverseMass=0, không friction/dynamic support | 0.4.0 | PHASE 1 IMPLEMENTED CANDIDATE — CI GCC/CLANG/MSVC PASS (RUN 51101664533) |
