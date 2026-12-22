@@ -116,7 +116,7 @@ Không triển khai resting-contact/manifold solver, finite pitch/goals, angular
 - Đã thêm Horner interval evaluation cho polynomial degree ≤ 4, với hệ số theo thứ tự lũy thừa tăng dần.
 - Đã thêm interval derivative coefficients và fail-closed propagation khi phép toán không được hỗ trợ hoặc overflow.
 - Đã thêm unit tests cho polynomial quadratic trên domain, derivative enclosure, constant/degree-reduced polynomial, overflow và unsupported rounding mode.
-- **CI cho Phase 2:** chờ workflow trên commit mới nhất; chưa ghi nhận PASS.
+- **CI:** GitHub Actions run #355 SUCCESS — Configure, Build và Test PASS trên ubuntu-latest.
 - Còn lại: subdivision/domain worklist và budget exhaustion trả Uncertain; sau đó mới triển khai root exclusion và root isolation. Polynomial enclosure hiện tại có thể overestimate do interval dependency; không được dùng sampling làm bằng chứng NoHit.
 
 ### Phase 3 — conservative root isolation (chưa bắt đầu)
