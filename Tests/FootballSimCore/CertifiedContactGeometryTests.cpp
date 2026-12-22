@@ -1,5 +1,6 @@
 #include "FootballSimCore/CertifiedContactGeometry.h"
 
+#include <algorithm>
 #include <cmath>
 #include <iostream>
 #include <limits>
@@ -181,6 +182,66 @@ void testNonFiniteMotionFailsAsInvalidInput() {
     expect(result.status == CertifiedGeometryStatus::InvalidInput,
            "non-finite motion is rejected as invalid input");
 }
+
+void testIndependentSamplesAreContainedByEnclosures() {
+    const Vec3 sphereStart{-1.0, 0.1, 0.0};
+    const Vec3 sphereVelocity{0.03, 0.2, 0.0};
+    const Vec3 sphereAcceleration{0.1, -0.05, 0.0};
+    const CapsuleCollider capsule{{0.0, -2.0, 0.0}, {0.0, 2.0, 0.0}, 0.5};
+    const Vec3 capsuleVelocity{0.02, -0.1, 0.0};
+    const Interval bracket = Interval::bounds(0.499, 0.501);
+    const auto result = footballsim::encloseSphereCapsuleContactGeometry(
+        sphereStart, sphereVelocity, sphereAcceleration, 1.0, 0.5,
+        capsule, capsuleVelocity, bracket, {0.01, 0.01, 0.1, 1e-8});
+
+    expect(result.status == CertifiedGeometryStatus::Certified,
+           "moving accelerated geometry produces a sample-checkable enclosure");
+    if (result.status != CertifiedGeometryStatus::Certified) return;
+
+    for (int sample = 0; sample <= 100; ++sample) {
+        const double t = bracket.lower() +
+            (bracket.upper() - bracket.lower()) * static_cast<double>(sample) / 100.0;
+        const Vec3 ball{
+            sphereStart.x + sphereVelocity.x * t + 0.5 * sphereAcceleration.x * t * t,
+            sphereStart.y + sphereVelocity.y * t + 0.5 * sphereAcceleration.y * t * t,
+            sphereStart.z + sphereVelocity.z * t + 0.5 * sphereAcceleration.z * t * t};
+        const Vec3 start{
+            capsule.segmentStart.x + capsuleVelocity.x * t,
+            capsule.segmentStart.y + capsuleVelocity.y * t,
+            capsule.segmentStart.z + capsuleVelocity.z * t};
+        const Vec3 end{
+            capsule.segmentEnd.x + capsuleVelocity.x * t,
+            capsule.segmentEnd.y + capsuleVelocity.y * t,
+            capsule.segmentEnd.z + capsuleVelocity.z * t};
+        const Vec3 axis{end.x - start.x, end.y - start.y, end.z - start.z};
+        const Vec3 offset{ball.x - start.x, ball.y - start.y, ball.z - start.z};
+        const double axisSquared = axis.x * axis.x + axis.y * axis.y + axis.z * axis.z;
+        const double projection = std::max(0.0, std::min(1.0,
+            (offset.x * axis.x + offset.y * axis.y + offset.z * axis.z) / axisSquared));
+        const Vec3 closest{
+            start.x + projection * axis.x,
+            start.y + projection * axis.y,
+            start.z + projection * axis.z};
+        const Vec3 delta{ball.x - closest.x, ball.y - closest.y, ball.z - closest.z};
+        const double distance = std::sqrt(
+            delta.x * delta.x + delta.y * delta.y + delta.z * delta.z);
+        const Vec3 normal{delta.x / distance, delta.y / distance, delta.z / distance};
+        const Vec3 surface{
+            closest.x + capsule.radius * normal.x,
+            closest.y + capsule.radius * normal.y,
+            closest.z + capsule.radius * normal.z};
+        const double points[3]{surface.x, surface.y, surface.z};
+        const double normals[3]{normal.x, normal.y, normal.z};
+        for (int axisIndex = 0; axisIndex < 3; ++axisIndex) {
+            expect(result.point[axisIndex].lower() <= points[axisIndex] - 1e-12 &&
+                       result.point[axisIndex].upper() >= points[axisIndex] + 1e-12,
+                   "independent sampled surface point is inside interval enclosure");
+            expect(result.normal[axisIndex].lower() <= normals[axisIndex] - 1e-12 &&
+                       result.normal[axisIndex].upper() >= normals[axisIndex] + 1e-12,
+                   "independent sampled normal is inside interval enclosure");
+        }
+    }
+}
 }  // namespace
 
 int main() {
@@ -196,6 +257,7 @@ int main() {
     testOverlyStrictToleranceReturnsUncertain();
     testInvalidInputsAreDistinguished();
     testNonFiniteMotionFailsAsInvalidInput();
+    testIndependentSamplesAreContainedByEnclosures();
     if (failures != 0) {
         std::cerr << failures << " certified geometry assertion(s) failed\n";
         return 1;
