@@ -591,3 +591,6 @@
 
 
 | 2026-12-23 | CHG-097 | DOC-093 Phase 4 — typed accelerated sphere-plane query | Thêm typed CCD result và interval-backed accelerated sphere-plane query; thêm regression cho hit bracket, certified no-hit, initial overlap, tangent/initial-touch uncertainty, invalid normal và zero duration. GitHub Actions run #367 SUCCESS. API cũ và World-Step chưa thay đổi; capsule piecewise CCD và scheduler integration còn mở. | PHASE 4 PLANE SLICE PASS — CAPSULE/ WORLD-STEP CÒN MỞ |
+
+
+| 2026-12-23 | CHG-098 | DOC-093 Phase 5 — capsule CCD interval audit | Thêm typed accelerated sphere–translating-capsule query song song với API cũ. Chuyển input geometry differences, relative motion, segment squared length và combined radius sang interval arithmetic; thêm regression projection boundary, near-degenerate và translated scene. CI #376 pass cho phiên bản trước audit; CI #377–#379 đang xác minh bản audit mới. World-Step chưa tích hợp; PR #7 vẫn draft. | ĐANG KIỂM CHỨNG — CHƯA ĐÁNH DẤU PASS |
