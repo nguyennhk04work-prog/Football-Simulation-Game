@@ -2,7 +2,7 @@
 
 - Version: 0.1.0
 - Date: 2026-12-22
-- Status: IMPLEMENTED PRIMITIVE — CI #79–#81 SUCCESS; hardening CI #82–#83 pending at record creation
+- Status: IMPLEMENTED PRIMITIVE — CI #79–#83 SUCCESS
 - Related: DOC-076, DOC-088
 
 ## 1. Purpose
@@ -31,8 +31,7 @@ Provide a geometry-only continuous collision query for a sphere moving linearly 
 ## 4. Verification
 
 - Regression tests cover high-speed crossing, initial overlap, deep initial penetration, miss, arbitrary plane orientation and invalid input.
-- GitHub Actions #79, #80 and #81 SUCCESS for the initial implementation and regression tests.
-- CI #82 and #83 were triggered by numeric-overflow hardening and deep-initial-penetration coverage; their final status must be checked before claiming the full CHG-165 sequence passed.
+- GitHub Actions #79, #80 and #81 SUCCESS for the initial implementation and regression tests. CI #82 SUCCESS for numeric-overflow hardening. CI #83 SUCCESS for deep-initial-penetration coverage. All five runs passed Configure, warning-as-error Build and all seven CTest suites.
 
 ## 5. Explicit limitations
 
