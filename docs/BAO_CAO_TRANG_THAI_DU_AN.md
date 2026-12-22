@@ -1,7 +1,7 @@
 # QLDA-004 — Báo cáo trạng thái dự án
 
 - **Mã tài liệu:** QLDA-004
-- **Phiên bản:** 1.0.1
+- **Phiên bản:** 1.0.2
 - **Trạng thái:** ĐÃ XÁC MINH tại thời điểm 2026-12-22
 - **Ngày cập nhật:** 2026-12-22
 - **Mục đích:** Điểm bắt đầu nhanh cho mọi cuộc trò chuyện và phiên làm việc mới.
@@ -63,3 +63,11 @@ Không được mô tả các đề xuất này là quyết định chính thứ
 6. Báo cáo rà soát và tài liệu chuyên môn của hạng mục đang làm.
 
 Trước khi thay đổi nội dung đã duyệt, kiểm tra sổ quyết định và xin phê duyệt.
+
+
+## 8. Lộ trình thiết kế vừa hợp nhất
+Đã tiếp nhận bản lộ trình 10 giai đoạn, PSCIS, Player DNA, AI nhận thức, Box Draw và kinh tế cày chay. Chi tiết nằm trong DOC-005 và DOC-011 đến DOC-013. Các DEC-014 đến DEC-026 hiện là ĐỀ XUẤT, chưa được duyệt.
+
+**Ưu tiên thiết kế kế tiếp được đề xuất:** hoàn thiện bộ máy AI nhận thức và từ điển chỉ số. Chưa tiến hành chấm chỉ số cầu thủ hoặc gán DNA trước khi xác minh danh tính, mùa, CLB và nguồn dữ liệu.
+
+**Tài sản dữ liệu người dùng báo cáo:** bộ danh mục 16 sheet, workbook SS 26/27 và danh sách 25 cầu thủ mục tiêu. Chưa xác minh tệp trong repository; cần đưa tệp vào Project hoặc GitHub để kiểm tra trước khi coi là dữ liệu chính thức.
