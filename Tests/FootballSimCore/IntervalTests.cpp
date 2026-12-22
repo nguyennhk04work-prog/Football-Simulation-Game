@@ -174,6 +174,39 @@ void testUnsupportedRoundingModeFailsClosed() {
            "test restores supported round-to-nearest environment");
 }
 
+
+void testRootIsolationProvesCloseNearMissWithoutFalseHit() {
+    const std::array<Interval, 3> coefficients{
+        Interval::point(0.25000001), Interval::point(-1.0), Interval::point(1.0)};
+    const auto result = footballsim::numeric::isolateFirstPolynomialRoot(
+        coefficients, 0.0, 1.0, 1e-8, 80U);
+    expect(result.status == footballsim::numeric::RootIsolationStatus::NoRoot,
+           "near-tangent positive polynomial is proven root-free after subdivision");
+}
+
+void testRootIsolationFindsEarliestOfCloselySpacedRoots() {
+    const std::array<Interval, 3> coefficients{
+        Interval::point(0.202545), Interval::point(-0.9001), Interval::point(1.0)};
+    const auto result = footballsim::numeric::isolateFirstPolynomialRoot(
+        coefficients, 0.0, 1.0, 1e-8, 80U);
+    expect(result.status == footballsim::numeric::RootIsolationStatus::RootBracket,
+           "closely spaced simple roots still yield a certified earliest bracket");
+    if (result.status == footballsim::numeric::RootIsolationStatus::RootBracket) {
+        expect(result.timeBracket.contains(0.45) &&
+                   result.timeBracket.upper() < 0.4501,
+               "first bracket isolates the earlier of two nearby roots");
+    }
+}
+
+void testRootIsolationTreatsBoundaryRootAsUncertain() {
+    const std::array<Interval, 2> coefficients{
+        Interval::point(0.0), Interval::point(1.0)};
+    const auto result = footballsim::numeric::isolateFirstPolynomialRoot(
+        coefficients, 0.0, 1.0, 1e-9, 80U);
+    expect(result.status == footballsim::numeric::RootIsolationStatus::Uncertain,
+           "root exactly on domain boundary is not misclassified as a miss");
+}
+
 }  // namespace
 
 int main() {
@@ -192,6 +225,9 @@ int main() {
     testRootIsolationReturnsUncertainForTangency();
     testRootIsolationReturnsUncertainForInvalidCoefficients();
     testUnsupportedRoundingModeFailsClosed();
+    testRootIsolationProvesCloseNearMissWithoutFalseHit();
+    testRootIsolationFindsEarliestOfCloselySpacedRoots();
+    testRootIsolationTreatsBoundaryRootAsUncertain();
     if (failures != 0) {
         std::cerr << failures << " interval assertion(s) failed\n";
         return 1;
