@@ -25,6 +25,8 @@ WorldPlayerBody player(std::uint64_t id, double x, double vx, double inverseMass
     return {id, {{x, -1.0, 0.0}, {x, 1.0, 0.0}, 0.25}, {{vx, 0.0, 0.0}, inverseMass}, {}};
 }
 
+WorldStepPersistentSupportConfig testPersistentSupportConfig();
+
 void testEarliestContactAndRemainderAdvance() {
     WorldStepInput input{1.0, {{-5.0, 0.0, 0.0}, 0.25}, {{10.0, 0.0, 0.0}, 1.0},
                          {}, {player(20, 2.0, 0.0), player(10, 0.0, 0.0)},
