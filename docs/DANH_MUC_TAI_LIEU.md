@@ -96,3 +96,4 @@ Các tài liệu DOC-017 đến DOC-043 là hồ sơ phân tích/kiểm thử b�
 | DOC-047 | DOC-047_AUD002_COGNITIVE_CONSTRUCT_BOUNDARIES.md | OVL-012 — ranh giới bảy cấu trúc nhận thức: nhận thức, không gian, phán đoán, rủi ro, quyết định, tư duy chiến thuật và thích nghi | ĐỀ XUẤT — CHỜ DOMAIN REVIEW |
 | DOC-048 | DOC-048_AUD002_ATTACKING_SPACE_MOVEMENT_BOUNDARIES.md | OVL-013 — ranh giới chọn vị trí, di chuyển không bóng, di chuyển vòng cấm, thời điểm chạy và khai thác khoảng trống | ĐỀ XUẤT — CHỜ DOMAIN REVIEW |
 | DOC-049 | DOC-049_AUD002_OVL014_CROSS_CLUSTER_FINAL_AUDIT.md | OVL-014 — rà soát nhất quán toàn bộ 88 thuộc tính, phân lớp, đo lường, lưu trữ, OVR và runtime gate | ĐỀ XUẤT — CHỜ DOMAIN ACCEPTANCE |
+| DOC-050 | DOC-050_AUD002_DOMAIN_ACCEPTANCE_DECISION_PACK.md | Gói quyết định duyệt domain sau 14 cụm OVL; đề xuất D-01..D-06 và các cổng bằng chứng | CHỜ PROJECT OWNER REVIEW |
