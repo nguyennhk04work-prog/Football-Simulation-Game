@@ -71,6 +71,22 @@ class SemanticTests(unittest.TestCase):
         doc["observations"][1]["observation_id"] = doc["observations"][0]["observation_id"]
         self.assertTrue(any(x.startswith("SEM_DUPLICATE_ID:observations") for x in validate_semantics(doc)))
 
+    def test_endpoint_assessable_memberships_are_unique_per_endpoint(self):
+        doc = fixture("AG-01_preplanned_valid_synthetic.json")
+        memberships = doc["opportunities"][0]["denominator_memberships"]
+        second_endpoint = copy.deepcopy(memberships[1])
+        second_endpoint["endpoint_id"] = "course_completion_time"
+        memberships.append(second_endpoint)
+        self.assertFalse(any(x.startswith("SEM_DUPLICATE_DENOMINATOR_MEMBERSHIP") for x in validate_semantics(doc)))
+        memberships.append(copy.deepcopy(second_endpoint))
+        self.assertTrue(any(x.startswith("SEM_DUPLICATE_DENOMINATOR_MEMBERSHIP") for x in validate_semantics(doc)))
+
+    def test_duplicate_endpoint_assessment_id_is_rejected(self):
+        doc = fixture("AG-01_preplanned_valid_synthetic.json")
+        duplicate = copy.deepcopy(doc["opportunities"][0]["endpoint_assessments"][0])
+        doc["opportunities"][0]["endpoint_assessments"].append(duplicate)
+        self.assertTrue(any(x.startswith("SEM_DUPLICATE_ENDPOINT_ASSESSMENT") for x in validate_semantics(doc)))
+
     def test_eligible_censored_trial_stays_in_opportunity_cohort(self):
         doc = fixture("AG-05_censored_stabilization_synthetic.json")
         membership = doc["opportunities"][0]["denominator_memberships"][0]
