@@ -1,4 +1,4 @@
-<!-- DOC-005 | Lộ trình phát triển | Phiên bản 1.0.7 | ĐỀ XUẤT | Cập nhật 2026-12-22 -->
+<!-- DOC-005 | Lộ trình phát triển | Phiên bản 1.0.8 | ĐỀ XUẤT | Cập nhật 2026-12-22 -->
 
 # DOC-005 — Lộ trình phát triển Game Bóng Đá Chân Thực
 
