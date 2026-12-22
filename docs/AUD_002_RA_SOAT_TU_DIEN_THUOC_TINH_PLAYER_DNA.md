@@ -1,10 +1,10 @@
-<!-- DOC-016 | AUD-002 — Rà soát và chuẩn hóa từ điển thuộc tính Player DNA | Phiên bản 1.6.0 | BẢN NHÁP ĐỊNH NGHĨA/ĐO LƯỜNG/SCHEMA/ÁNH XẠ; CHỜ KIỂM CHỨNG | 2026-12-22 -->
+<!-- DOC-016 | AUD-002 — Rà soát và chuẩn hóa từ điển thuộc tính Player DNA | Phiên bản 1.7.0 | BẢN NHÁP ĐỊNH NGHĨA/ĐO LƯỜNG/SCHEMA/ÁNH XẠ; CHỜ KIỂM CHỨNG | 2026-12-22 -->
 
 # DOC-016 — AUD-002: Rà soát và chuẩn hóa từ điển thuộc tính Player DNA
 
 - Mã: DOC-016
-- Phiên bản: 1.6.0
-- Trạng thái: 88/88 BẢN NHÁP; CÓ MA TRẬN ĐO LƯỜNG, SCHEMA KHÁI NIỆM, RÀNG BUỘC/TEST VÀ ÁNH XẠ LOGIC; CHỜ KIỂM CHỨNG THỰC NGHIỆM/DB
+- Phiên bản: 1.7.0
+- Trạng thái: 88/88 BẢN NHÁP; ĐÃ REVIEW MEASUREMENT CONTRACT; CHỜ CHUẨN HÓA TRƯỜNG/PROTOCOL VÀ KIỂM CHỨNG THỰC NGHIỆM/DB
 - Ngày: 2026-12-22
 - Đầu vào: workbook V1.1 đã duyệt; DOC-011 v1.0.1; DOC-012 v1.0.1; DOC-014 v1.0.0.
 - Phạm vi: 88 thuộc tính trong sheet 04; đối chiếu taxonomy Player DNA chín nhóm; rà ranh giới với kỹ năng, đặc tính, archetype, hành vi AI và trạng thái phong độ.
@@ -907,3 +907,86 @@ DEC-019 xác định taxonomy Player DNA cấp cao, không yêu cầu mọi bi�
 5. Có đồng ý xếp ATTR_COND_01 và ATTR_COND_04 vào nhóm “Phong độ” không?
 
 Không cần quyết định về DDL hoặc OVR ở vòng này. Chỉ sau khi taxonomy/data class được duyệt mới đồng bộ sheet 04 và định nghĩa registry; schema vật lý vẫn là bước sau.
+
+
+## 32. Review Measurement Contract cho 88 thuộc tính — 2026-12-22
+
+**Trạng thái:** ĐÃ KIỂM TRA CẤU TRÚC VÀ PHÁT HIỆN KHOẢNG TRỐNG; CÁC QUY TẮC BỔ SUNG LÀ ĐỀ XUẤT, CHƯA ĐƯỢC DUYỆT THÀNH THIẾT KẾ CUỐI HOẶC ÁP VÀO WORKBOOK NGUỒN.
+
+### 32.1. Phạm vi và kết quả định lượng
+
+Đối chiếu sheet 27 (88 dòng đo lường), sheet 32 (từ điển trường), sheet 33 (28 constraint), sheet 34–35 (fixture/reference checks) và sheet 36 (88 logical mappings):
+- Sheet 27 có 88 ID duy nhất, không có ô trống trong 15 cột của ma trận đo lường.
+- 84/88 dòng có `HIGHER_IS_BETTER`; 2 dòng `DESCRIPTIVE`; 1 dòng `LOWER_IS_BETTER`; 1 dòng `STATE_VALUE`. Đây là chiều giá trị đề xuất ở lớp điểm/thuộc tính, không đủ để suy ra chiều của từng raw metric.
+- 53/88 dòng (60,2%) dùng cùng mẫu đại lượng gốc “Sai số hành động (m/°/ms) và tỷ lệ thành công có điều kiện (%)” và cùng cách tính “Đo theo scenario đã chuẩn hóa; không dùng số lần thô”. Mẫu này chưa chỉ rõ thuộc tính nào dùng mét, độ, mili giây, tỷ lệ hay tổ hợp nào; không thể triển khai trực tiếp thành typed metric.
+- Cả 88 dòng dùng chung một nội dung phân tích/hiệu chỉnh; nguồn dữ liệu ưu tiên; trạng thái độ tin cậy; mẫu tối thiểu đề xuất; trạng thái điểm neo 0–99; và cổng nghiệm thu. Đây là hướng dẫn khung, chưa phải protocol riêng cho từng thuộc tính.
+- Trường “đại lượng đo gốc/đơn vị” hiện là văn bản tự do với 11 mẫu khác nhau; chưa phải unit registry hay cấu trúc typed measure. Một số dòng gộp nhiều đại lượng khác đơn vị vào cùng một ô.
+- Không có dữ liệu thực nghiệm để đánh giá reliability, validity, calibration hoặc anchor; giữ nguyên 0/88 xác minh thực nghiệm và 0/88 có anchor 0–99 được nghiệm thu.
+
+### 32.2. Phát hiện và mức độ
+
+**MC-01 — Raw measure chưa được đặc tả riêng đủ chi tiết (BLOCKER cho telemetry/DB).**  
+53 dòng dùng mẫu “sai số hành động (m/°/ms) + tỷ lệ thành công” mà không chỉ rõ metric cụ thể, đơn vị áp dụng, công thức, aggregation và tiêu chí thành công theo từng thuộc tính. Cần một hoặc nhiều measure component có mã riêng cho mỗi thuộc tính; không lưu chuỗi đơn vị gộp làm hợp đồng thực thi.
+
+**MC-02 — Direction đang trộn chiều raw và chiều score (BLOCKER cho normalization).**  
+`HIGHER_IS_BETTER` của điểm năng lực không đồng nghĩa raw metric tăng là tốt. Ví dụ sai số, thời gian, độ trễ hoặc rủi ro thường có chiều raw thấp hơn là tốt; tỷ lệ thành công thường ngược lại. Cần khai báo riêng `raw_direction` cho từng measure component và `score_direction` cho output đã chuẩn hóa. Không đảo chiều bằng suy luận từ tên thuộc tính.
+
+**MC-03 — Mẫu số/cơ hội quan sát chưa được định nghĩa thành cấu trúc (BLOCKER cho so sánh).**  
+Các ô có nhắc “cơ hội”, “độ khó”, “tình huống” nhưng chưa có định nghĩa machine-readable về eligible opportunity, inclusion/exclusion, denominator, exposure window và cách xử lý opportunity không hợp lệ. Mọi tỷ lệ phải có numerator, denominator, điều kiện lọc và quy tắc không đủ mẫu.
+
+**MC-04 — Scenario test chưa thành protocol có version và ngưỡng (BLOCKER cho nghiệm thu).**  
+88 scenario riêng biệt là nền tảng tốt, nhưng chưa có protocol_id/version, setup chính xác, số lần lặp theo điều kiện, ground-truth rule, threshold/pass band, quy tắc loại outlier và cách tái lập. Không dùng “scenario đã chuẩn hóa” như bằng chứng rằng protocol đã được chuẩn hóa.
+
+**MC-05 — Reliability/uncertainty chưa có tiêu chí áp dụng theo loại biến (BLOCKER cho xác minh).**  
+Cả 88 dòng đều ghi chưa đánh giá; mẫu ≥30 lần/cầu thủ/tình huống và ≥10 cầu thủ/nhóm là đề xuất khởi tạo chung, không thay thế power analysis hoặc thiết kế theo loại biến. Cần phân biệt test–retest, inter-rater, model calibration, confidence interval/posterior uncertainty và reliability của nguồn đo.
+
+**MC-06 — Provenance chưa gắn đến từng quan sát và phương pháp (BLOCKER cho truy nguyên).**  
+Nguồn ưu tiên được mô tả chung (telemetry, tracking, motion capture, dữ liệu trận), chưa xác định source_id/source_version, acquisition method, license/consent, processing pipeline và lineage cho từng measurement batch. Telemetry nội bộ cũng phải ghi method/version.
+
+**MC-07 — Measurement field dictionary còn thiếu/không nhất quán (BLOCKER cho schema contract).**  
+Sheet 32 có các trường hữu ích nhưng:
+- Enum `value_status` liệt kê OBSERVED/ESTIMATED/IMPUTED/MISSING/NOT_APPLICABLE/SUPPRESSED, trong khi chính sách khác nhắc UNKNOWN và NOT_ASSESSED. Cần thống nhất enum và semantics; không tự động đồng nhất các trạng thái này.
+- `confidence` được mô tả “probability or calibrated score”, dễ lẫn với năng lực hoặc reliability. Cần định nghĩa xác suất/confidence của điều gì, calibration dataset/model và semantics.
+- `uncertainty` chỉ “khi có thể”, chưa nêu khi nào bắt buộc; với estimate/risk/model output cần interval/SE/posterior hoặc lý do không có.
+- Chưa thấy trường chuẩn tách `raw_direction`, `score_direction`, `protocol_version`, `measurement_method_version`, `normalization_version`, `denominator_definition_id`, `opportunity_definition_id` và `cohort_id` (khi normalization dựa cohort).
+- `value_raw` cho phép numeric/category nhưng chưa mô tả cấu trúc vector/multi-component, trong khi nhiều raw measures có m, °, ms và % cùng lúc.
+
+**MC-08 — Gate chung không thay thế gate riêng theo data class (BLOCKER cho gameplay).**  
+RISK_PROFILE, STATE_VALUE, STATE_RESPONSE_PARAMETER, DESCRIPTIVE, foot-specific và composite pending ablation cần acceptance gate riêng. Không áp dụng chung một quy trình chuẩn hóa ability 0–99; không fallback state/risk sang baseline ability. Giữ gameplay binding mặc định false cho tới khi gate đúng lớp dữ liệu đạt.
+
+### 32.3. Đề xuất Measurement Contract tối thiểu
+
+Mỗi thuộc tính cần có một `AttributeDefinitionVersion` bất biến, liên kết tới một hoặc nhiều `MeasureDefinition`. Mỗi MeasureDefinition tối thiểu khai báo:
+1. `measure_id`, `attribute_id`, `definition_version_id`, `measure_role` (primary/supporting/outcome/control).
+2. `raw_value_type`, `unit_code`, `raw_direction`, miền hợp lệ và precision; measure vector phải có component schema riêng.
+3. `observation_unit`, `protocol_id`, `protocol_version`, `scenario_id`, điều kiện đủ tư cách quan sát và setup.
+4. `numerator_definition`, `denominator_definition_id` hoặc exposure definition; inclusion/exclusion và minimum-opportunity policy nếu là rate.
+5. `aggregation_method`, `outlier_policy`, `quality_flags`, quy tắc xử lý measurement không hợp lệ.
+6. `normalization_method_id/version`, `score_direction`, cohort/reference population và thời điểm hiệu lực nếu có normalized score.
+7. Provenance: `source_id/version`, `acquisition_method_version`, `pipeline_version`, license/consent status, `measured_at`, `valid_from/to`.
+8. Estimate quality: `value_status`, `confidence` với semantics cụ thể, `uncertainty_type/value`, model/calibration version nếu dùng mô hình.
+9. `missing_reason` và chính sách phân biệt MISSING, UNKNOWN, NOT_ASSESSED, NOT_APPLICABLE, SUPPRESSED; tuyệt đối không map ngầm sang 0.
+10. `acceptance_gate_id/version`, trạng thái duyệt và bằng chứng gắn với đúng definition/protocol version.
+
+Các trường trên là đề xuất logical contract, không phải yêu cầu phải thêm tất cả thành cột phẳng trong một bảng. Có thể tách MeasureDefinition, MeasurementObservation, Evidence/Provenance và NormalizedAttributeValue để giữ quan hệ một thuộc tính — nhiều phép đo.
+
+### 32.4. Quy tắc kiểm tra tự động đề xuất
+
+- **Schema/type:** unit_code phải tồn tại trong registry; raw value phải khớp type/range/component schema; direction phải thuộc enum; definition/protocol/method/normalization version phải tồn tại.
+- **Status/value:** OBSERVED cần raw value + measured_at + provenance; ESTIMATED/IMPUTED cần method/model version và uncertainty hoặc lý do miễn; MISSING/UNKNOWN/NOT_ASSESSED/NOT_APPLICABLE/SUPPRESSED không được có normalized score hợp lệ nếu chưa có quy tắc riêng được duyệt.
+- **Rate/denominator:** numerator không âm; denominator/exposure hợp lệ; numerator không vượt denominator khi định nghĩa là subset; mẫu số bằng 0 tạo trạng thái NOT_ASSESSED/INSUFFICIENT_OPPORTUNITY, không tạo 0%.
+- **Direction/normalization:** raw_direction và score_direction tách biệt; phép biến đổi phải có version/test; không suy ra hướng từ HIGHER_IS_BETTER.
+- **Temporal/provenance:** measured_at không thay valid time; protocol/model/source version được lưu; sửa dữ liệu tạo revision/superseding evidence, không ghi đè mất lineage.
+- **Class isolation:** state chỉ dùng timestamp/state channel; risk có horizon/exposure/model calibration; response parameter là hệ số mô hình; descriptive không vào OVR; composite/foot-specific cần ablation và acceptance riêng.
+- **Reproducibility:** cùng input + definition/protocol/method/normalization version phải tái tạo được output trong tolerance được quy định.
+
+### 32.5. Trình tự khắc phục
+
+1. Lập bảng 88 thuộc tính × raw measure component × unit × raw direction × numerator/denominator × protocol × data class; đánh dấu TBD thay vì tự suy đoán.
+2. Chọn 3–5 thuộc tính đại diện (một kỹ thuật, một tư duy/AI, một thể chất, một thủ môn, một state/risk) để thử nghiệm contract trước khi nhân rộng.
+3. Chốt enum status, confidence/uncertainty semantics, unit registry và versioning.
+4. Viết validator cho contract và negative fixtures; kiểm tra missingness, direction inversion, denominator zero, unit mismatch, stale version, invalid provenance và data-class leakage.
+5. Chỉ sau khi người dùng duyệt contract và taxonomy mới đồng bộ workbook, definition registry và tạo physical schema/DDL/DB integration.
+6. Không hiệu chuẩn 0–99, không bật OVR/G10 hoặc gameplay binding khi chưa có dataset, reliability, calibration, ablation và acceptance evidence.
+
+**Kết luận:** workbook V2.1 có 88/88 dòng đo lường được điền, nhưng chưa có 88/88 executable measurement contracts. Đây là khoảng cách giữa “đã mô tả phương pháp đề xuất” và “đã xác định đủ cấu trúc để thu thập, kiểm tra, tái lập và nghiệm thu dữ liệu”. Taxonomy crosswalk ở mục 31 vẫn CHƯA DUYỆT; mục 32 không tự thay đổi taxonomy hay các quyết định hiện hành.
