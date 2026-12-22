@@ -119,10 +119,15 @@ Không triển khai resting-contact/manifold solver, finite pitch/goals, angular
 - **CI:** GitHub Actions run #355 SUCCESS — Configure, Build và Test PASS trên ubuntu-latest.
 - Còn lại: subdivision/domain worklist và budget exhaustion trả Uncertain; sau đó mới triển khai root exclusion và root isolation. Polynomial enclosure hiện tại có thể overestimate do interval dependency; không được dùng sampling làm bằng chứng NoHit.
 
-### Phase 3 — conservative root isolation (chưa bắt đầu)
+### Phase 3 — conservative root isolation (implementation candidate; CI pass)
 
-- Xử lý simple roots, roots sát nhau, double/tangent roots, endpoints và degree reduction.
-- Cô lập TOI bracket và kiểm tra bracket width; trường hợp không chứng minh được trả Uncertain.
+- Đã thêm left-first interval subdivision cho polynomial degree ≤ 4; interval enclosure loại miền không thể chứa root.
+- Đã thêm derivative interval test: khi derivative không chứa 0 và hai endpoint cùng dấu được chứng nhận, miền được loại bỏ.
+- Đã thêm kết quả `NoRoot / RootBracket / Uncertain / InvalidInput`; subdivision budget, depth limit, arithmetic failure và unresolved tangency trả `Uncertain`.
+- RootBracket yêu cầu hai endpoint có dấu trái ngược và bracket width đạt tolerance; exact root tại normalized time 0 được xử lý riêng khi hệ số hằng là interval zero chính xác.
+- Test cover simple crossing root, strictly-positive no-root, tangent root trả Uncertain, budget exhaustion và invalid config.
+- **CI:** GitHub Actions run #361 SUCCESS — Configure, Build và Test PASS trên ubuntu-latest.
+- **Giới hạn còn mở:** endpoint root ngoài u=0, crossing root trùng chính xác subdivision boundary và nghiệm kép/tangent vẫn có thể trả Uncertain; chưa có proof cross-platform hoặc adversarial/differential matrix. Đây là fail-closed behavior, không phải false NoRoot.
 
 ### Phase 4 — geometry/World-Step integration (chưa bắt đầu)
 
