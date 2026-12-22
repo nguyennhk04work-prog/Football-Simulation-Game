@@ -1,7 +1,7 @@
 # DOC-074 — AUD-002 W1 Scenario Coverage Matrix and Gap Audit
 
 - **Document ID:** DOC-074
-- **Version:** 0.1.0
+- **Version:** 0.1.1
 - **Date:** 2026-12-22
 - **Status:** ENGINEERING COVERAGE AUDIT — BASELINE INVENTORY; DOMAIN/MEASUREMENT APPROVAL REQUIRED
 - **Parents:** DOC-061 v0.2.0, DOC-062 v0.2.0, DOC-063 v0.4.0, DOC-068, DOC-069, DOC-071, DOC-072, DOC-073
@@ -47,7 +47,7 @@ The audit uses the 67 fixture IDs explicitly listed in DOC-062 v0.2.0. It preser
 
 - Production W1 schema/validator remains DOC-063 v0.4.0.
 - The executable synthetic slice contains AG-01, AG-03 and AG-05 only.
-- GitHub Actions run #52 is the latest evidenced W1 pass in the inspected history: 44 W1 tests passed, alongside registry validation and the three PHY_03 fixtures.
+- GitHub Actions run #52 is the latest W1 pass before this audit. The coverage CSV change triggered run #53 (51011837145), which also completed SUCCESS: compileall, W0 unit tests, 88-attribute registry validation, 44 W1 tests and the three PHY_03 CLI fixtures all passed. The run does not validate the CSV's 67 scenario classifications or add scenario-specific coverage.
 - This is software-structure/semantic-fixture evidence only. It is not DB integration, measurement validation, reliability, calibration, fairness or football realism.
 
 ### 4.2 v0.5.0 typed draft
@@ -88,3 +88,4 @@ This audit does not approve DOC-061 candidate protocols, DOC-063 v0.4.0 or v0.5.
 | Version | Date | Change |
 |---|---|---|
 | 0.1.0 | 2026-12-22 | Initial row-by-row coverage inventory against inspected repository HEAD; companion CSV created. |
+| 0.1.1 | 2026-12-22 | Recorded CI run #53 SUCCESS triggered by the companion CSV; clarified that the existing pipeline does not execute the 67-row coverage matrix itself. |
