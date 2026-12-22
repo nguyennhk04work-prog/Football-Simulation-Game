@@ -73,7 +73,7 @@ Sổ này ghi các quyết định có ảnh hưởng đến dự án. Chỉ m�
 - Quyết định bị thay thế (nếu có):
 
 
-## Đề xuất mới ghi nhận từ bản lộ trình hợp nhất ngày 2026-12-22
+## Danh mục DEC-014 đến DEC-026 — nội dung đã được duyệt ngày 2026-12-22
 
 Các mục DEC-014 đến DEC-026 đã được người dùng duyệt trong gói tổng hợp ngày 2026-12-22, với ranh giới prototype/đặc tả nêu ở bảng trên.
 
