@@ -261,13 +261,15 @@ Extensions are not required when a fixture is outside the relevant scenario fami
 
 ## 10. Acceptance gates before implementation
 
-Before implementing a machine-enforced JSON Schema or validator:
+Before implementing a machine-enforced JSON Schema or W1 validator:
 1. Domain/measurement reviewers approve the semantics and controlled vocabularies.
 2. Every DOC-062 fixture is mapped to the canonical envelope and required extensions.
-3. Source definition/version provenance is resolved; the unavailable V2.2 binary must not be fabricated or assumed.
+3. Source definition/version provenance is resolved; the V2.2 binary is not available for independent inspection in this cycle and must not be fabricated or assumed.
 4. TECH_02/BALL_01 shared-event constraints are reviewed against DEC-027.
 5. A schema review confirms no accidental score/threshold/production fields.
-6. The repository's actual test and CI structure is inspected and an implementation location is approved.
+6. The existing repository test/CI structure is preserved: `tools/measurement_contract/validator.py` and its unit tests currently cover six W0 pilot contracts, while `.github/workflows/measurement-contract-tests.yml` runs the W0 unit suite and registry structural check. The 14 W1 candidate contracts in DOC-061/062 are not implemented by those tests.
+
+The repository history records W0 CI run #4 as 43/43 unit tests passing and the separate six-contract validator work as 20/20 passing. Those are historical, scoped checks—not a test run of DOC-063 or the W1 fixtures. No W1 test execution is claimed by this document.
 
 ## 11. Explicit non-decisions
 
