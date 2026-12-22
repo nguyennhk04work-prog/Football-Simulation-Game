@@ -594,3 +594,6 @@
 
 
 | 2026-12-23 | CHG-098 | DOC-093 Phase 5 — capsule CCD interval audit | Thêm typed accelerated sphere–translating-capsule query song song với API cũ. Chuyển input geometry differences, relative motion, segment squared length và combined radius sang interval arithmetic; thêm regression projection boundary, near-degenerate và translated scene. CI #376 pass cho phiên bản trước audit; CI #377–#379 đang xác minh bản audit mới. World-Step chưa tích hợp; PR #7 vẫn draft. | ĐANG KIỂM CHỨNG — CHƯA ĐÁNH DẤU PASS |
+
+
+| 2026-12-23 | CHG-099 | DOC-093 approval and resting-contact regression fix | Project Owner duyệt bốn nguyên tắc DOC-093. CI #389 cho thấy Configure/Build pass, 11/12 CTest pass; hai assertion của world_step_tests lỗi ở trường hợp bóng đang chạm capsule nhưng gia tốc hướng ra xa. Nguyên nhân: kiểm tra zero relative velocity trên interval sau outward subtraction, khiến hiệu hai point interval bằng nhau được mở rộng quanh 0 nên không còn đúng bằng [0,0]. Sửa kiểm tra zero relative velocity bằng so sánh chính xác các input double gốc; giữ nguyên interval arithmetic cho chứng minh clearance. Regression test hiện có bao phủ trường hợp này. Đã cập nhật DOC-093 approval record; chờ CI xác nhận bản sửa. | ĐANG KIỂM CHỨNG — CHƯA PASS |
