@@ -1,4 +1,5 @@
 #include "FootballSimCore/AnalyticContactOracle.h"
+#include "FootballSimCore/CertifiedCollision.h"
 
 #include <cmath>
 #include <iostream>
@@ -66,6 +67,22 @@ void testInitialPenetrationAndTouchTransitions() {
            "separating initial touch without return is not an impact");
 }
 
+
+void testAnalyticOracleCrossChecksCertifiedCapsuleCcd() {
+    const CapsuleCollider capsule{{0.0, -2.0, 0.0}, {0.0, 2.0, 0.0}, 0.5};
+    const auto oracle = solveAnalyticOneDimensionalToi(1.0, 0.0, -2.0, 2.0);
+    const auto ccd = footballsim::sweepAcceleratedSphereAgainstAcceleratedCapsuleCertified(
+        {-2.0, 0.0, 0.0}, {}, {-2.0, 0.0, 0.0}, 2.0, 0.5,
+        capsule, {}, {}, 1e-8);
+    expect(oracle.status == AnalyticToiStatus::Hit &&
+               ccd.status == footballsim::CcdQueryStatus::Hit && ccd.hit.has_value(),
+           "independent analytic oracle and certified capsule CCD both find the 1D impact");
+    if (oracle.status == AnalyticToiStatus::Hit && ccd.hit) {
+        near(ccd.hit->representativeTimeFraction * 2.0, oracle.timeSeconds, 1e-7,
+             "certified CCD TOI agrees with independent analytic oracle");
+    }
+}
+
 void testGrazingRootAndNearDegenerateUncertainty() {
     const auto grazing = solveAnalyticOneDimensionalToi(1.0, -2.0, 2.0, 2.0);
     expect(grazing.status == AnalyticToiStatus::Hit,
@@ -86,6 +103,7 @@ int main() {
     testMissAndInvalidInput();
     testInitialPenetrationAndTouchTransitions();
     testGrazingRootAndNearDegenerateUncertainty();
+    testAnalyticOracleCrossChecksCertifiedCapsuleCcd();
     if (failures != 0) {
         std::cerr << failures << " analytic oracle assertion(s) failed\n";
         return 1;
