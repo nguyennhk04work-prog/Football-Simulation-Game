@@ -3,7 +3,7 @@
 - Code: DOC-078
 - Version: 0.1.0
 - Status: ENGINEERING SLICE — GITHUB ACTIONS #17 SUCCESS
-- Scope: linear swept-sphere versus stationary sphere time-of-impact query.
+- Scope: linear swept-sphere versus stationary sphere and capsule time-of-impact queries.
 
 ## Purpose
 
@@ -27,12 +27,18 @@ Discrete overlap checks can miss a fast-moving ball when it crosses a small coll
 
 The quadratic time-of-impact calculation uses extended intermediate precision where available; the public API and result remain double precision. A deterministic +X normal is used only when the hit centers coincide.
 
+## Capsule extension
+
+A second query, `sweepSphereAgainstCapsule(startCenter, endCenter, movingRadius, target)`, sweeps the moving sphere against the capsule's cylindrical body and both spherical end caps. It first checks initial overlap, then selects the earliest candidate among the cylinder and endpoint caps. A zero-length capsule segment is handled by the endpoint-sphere queries. The target capsule remains stationary and the motion is linear.
+
 ## Tests
 
 - Fast pass-through where neither endpoint overlaps.
 - Correct earliest time fraction, normal, target-surface point and zero penetration.
 - Initial overlap and stationary separated case.
 - Miss and exact tangency.
+- Fast sweep through the capsule cylinder and through an end cap.
+- Initial sphere/capsule overlap and a separated miss.
 - Invalid/non-finite input rejection.
 
 ## Limitations
