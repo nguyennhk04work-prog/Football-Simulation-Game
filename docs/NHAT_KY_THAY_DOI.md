@@ -756,3 +756,12 @@
 - GCC, Clang và MSVC đều build thành công; 12/12 CTest suites pass trên mỗi compiler.
 - Fixture schema có SI contract, deterministic seed, stable player IDs, provenance/calibration/reference metadata; empirical calibration bắt buộc traceable evidence; synthetic fixture bị khóa ở NotGameplayCalibrated.
 - DOC-100 được cập nhật Phase A PASS; bắt đầu Phase B independent analytic 1D oracle. Phase C chưa mở.
+
+
+## CHG-191 — DOC-100 Phase B analytic oracle candidate (2026-12-22)
+
+- Thêm analytic one-dimensional TOI oracle độc lập với production interval CCD, giải clearance polynomial bậc hai bằng long-double và stable quadratic roots.
+- Xử lý initial penetration, inward touch, separating touch có later reimpact, no-hit, grazing root, invalid input và near-degenerate discriminant fail-closed.
+- Oracle cung cấp estimated floating-point error bound cho root có điều kiện tốt; tài liệu/API nói rõ đây không phải interval certificate.
+- Thêm cross-check 1D analytic TOI với accelerated sphere/capsule certified CCD.
+- CI Phase B [run 51118051666](https://github.com/nguyennhk04work-prog/Football-Simulation-Game/actions/runs/51118051666) đang chạy GCC/Clang/MSVC; chưa đánh dấu PASS.
