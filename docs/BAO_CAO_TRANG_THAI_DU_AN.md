@@ -867,3 +867,14 @@ Trước khi thay đổi nội dung đã duyệt, kiểm tra sổ quyết địn
 - GitHub Actions [run #27](https://github.com/nguyennhk04work-prog/Football-Simulation-Game/actions/runs/51041042513) SUCCESS trên commit `e4726a8874408c6b6ef63817c647cd00ad12c7d4`: Configure, warning-as-error Build và toàn bộ CTest 3/3 pass. Run #26 đã thất bại do test thiếu include CollisionResponse.h; đã bổ sung include/using và run #27 xác nhận pass.
 - Chưa có friction, angular impulse/spin, inertia, manifold/iterative solver, multi-contact, world integration, CCD scheduling hoặc calibration gameplay.
 - Hồ sơ kỹ thuật: DOC-079.
+
+
+## 41. Coulomb tangential friction impulse — GitHub Actions #28–#30 pending (2026-12-22)
+
+- Bổ sung `resolveFrictionImpulse()` cho một contact: tách tangential relative velocity bằng cách loại bỏ normal component; tính impulse giảm trượt và clamp độ lớn theo `frictionCoefficient * normalImpulseMagnitude`.
+- Dùng inverse mass để phân bổ vận tốc thay đổi; API không mutate input; zero normal impulse, zero coefficient, không có tangential speed và cặp static đều no-op.
+- Đổi tên scalar output chung thành `impulseMagnitude` để dùng đúng cho cả normal và friction impulse.
+- Tests bổ sung: Coulomb clamp, unconstrained tangential cancellation, bảo toàn normal velocity component, zero-normal/static no-op và invalid coefficient.
+- GitHub Actions #28–#30 được kích hoạt bởi commits theo từng file; cần xác nhận run mới nhất có source + tests pass.
+- Giới hạn: chưa angular friction, spin, rolling torque, static/dynamic friction split, iterative solver, multi-contact hoặc material calibration.
+- Hồ sơ kỹ thuật: DOC-080.
