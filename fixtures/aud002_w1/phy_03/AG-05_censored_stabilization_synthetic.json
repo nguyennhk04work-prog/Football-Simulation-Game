@@ -152,7 +152,8 @@
         "opportunity_id": "AG05-OP-001",
         "eligibility_state": "ELIGIBLE",
         "assessment_state": "CENSORED",
-        "reason_code": "TRACKING_ENDED_BEFORE_STABILIZATION_HORIZON"
+        "reason_code": "TRACKING_ENDED_BEFORE_STABILIZATION_HORIZON",
+        "denominator_membership": true
       }
     ],
     "assertions": [
