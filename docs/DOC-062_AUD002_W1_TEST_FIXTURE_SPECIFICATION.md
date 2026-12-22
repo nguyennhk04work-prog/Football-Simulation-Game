@@ -99,7 +99,16 @@ Both attributes must reference the same reception opportunity/event identity in 
 | FN-04 | Poor execution results in goal due to keeper error/deflection | Do not label execution accurate from goal result |
 | FN-05 | Defender blocks before shooter contact | No valid strike execution; classify BLOCKED_BEFORE_CONTACT |
 
-### 3.7 PHY_03 — Agility
+### 3.7 BALL_03 — Shielding
+| Fixture | Scenario | Expected handling |
+|---|---|---|
+| SH-01 | Player retains controllable possession under an eligible opponent challenge | Assess eligible shielding episode; retain pressure geometry and control outcome |
+| SH-02 | Ball remains close but opponent has a clear access path and wins possession | Record exposed-ball/control-loss outcome; proximity alone is not shielding success |
+| SH-03 | Opponent is nearby but cannot reach or challenge the ball | NOT_ASSESSED; no eligible pressure opportunity |
+| SH-04 | Player deliberately releases a pass before the challenge resolves | End episode as INTENTIONAL_RELEASE; do not classify as shielding failure |
+| SH-05 | Unrelated collision or tracking dropout prevents attribution of control loss | INTERRUPTED/PARTIAL/INVALID with reason; do not assign loss to shielding execution without evidence |
+
+### 3.8 PHY_03 — Agility
 | Fixture | Scenario | Expected handling |
 |---|---|---|
 | AG-01 | Valid preplanned direction-change trial at declared approach speed | Assess motor execution in PREPLANNED stratum |
@@ -108,7 +117,7 @@ Both attributes must reference the same reception opportunity/event identity in 
 | AG-04 | Fast completion but route outside tolerance | Preserve time and route error separately; no single composite conclusion |
 | AG-05 | Tracking ends before stabilization horizon | CENSORED/PARTIAL; stabilization unavailable |
 
-### 3.8 ATTACK_01 — Attacking positioning
+### 3.9 ATTACK_01 — Attacking positioning
 | Fixture | Scenario | Expected handling |
 |---|---|---|
 | AP-01 | Valid role/phase snapshot with multiple feasible position choices | Assess occupied-position quality against versioned rubric |
