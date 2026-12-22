@@ -148,4 +148,4 @@ Các tài liệu DOC-017 đến DOC-043 là hồ sơ phân tích/kiểm thử b�
 
 | DOC-082 | DOC-082_KICK_PASS_TRAP_ACTION_PRIMITIVES.md | Kick/pass impulse chung và trap theo vận tốc tương đối; tham số do caller cung cấp | 0.1.0 | ENGINEERING SLICE — CI #43 SUCCESS; GAMEPLAY VALIDATION OPEN |
 
-| DOC-083 | DOC-083_CONTACT_GATED_BALL_FOOT_ACTIONS.md | Gate kick/pass/trap bằng sphere–sphere foot proxy contact; chỉ áp dụng action khi overlap hoặc exact touch | 0.1.0 | ENGINEERING SLICE — CI VERIFICATION PENDING; FOOT GEOMETRY/CALIBRATION OPEN |
+| DOC-083 | DOC-083_CONTACT_GATED_BALL_FOOT_ACTIONS.md | Gate kick/pass/trap bằng sphere–sphere foot proxy contact; chỉ áp dụng action khi overlap hoặc exact touch | 0.1.0 | ENGINEERING SLICE — CI #47 SUCCESS; FOOT GEOMETRY/CALIBRATION OPEN |
