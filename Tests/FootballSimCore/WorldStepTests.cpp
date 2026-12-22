@@ -282,6 +282,26 @@ void testAcceleratedWorldStepRespectsPlayerFiltersAndStableIds() {
          "ambiguous accelerated contact ordering preserves the unconsumed interval");
 }
 
+void testOverlappingAcceleratedPlaneAndPlayerBracketsFailClosed() {
+    auto p = player(17, 0.0, 0.0);
+    p.capsule.segmentStart = {0.0, 0.0, 0.75};
+    p.capsule.segmentEnd = {0.0, 0.0, 0.75};
+    WorldStepInput input{1.0, {{0.0, 0.0, 2.0}, 0.25}, {{}, 1.0},
+                         {}, {p}, 0.0, 0.0, 3, 42};
+    input.ballAcceleration = {0.0, 0.0, -8.0};
+    input.staticPlane = PlaneCollider{{0.0, 0.0, 1.0}, 0.0};
+
+    const auto result = stepWorld(input);
+    expect(result.status == WorldStepStatus::UncertainCCD,
+           "overlapping accelerated plane/player TOI brackets fail closed");
+    expect(result.events.empty(),
+           "ambiguous plane/player ordering is not partially resolved");
+    near(result.elapsedSeconds, 0.0,
+         "ambiguous plane/player ordering does not advance simulated time");
+    near(result.remainingSeconds, input.durationSeconds,
+         "ambiguous plane/player ordering preserves the full interval");
+}
+
 void testAcceleratedBallRejectsUnsupportedRestingContact() {
     WorldStepInput input{0.1, {{0.0, 0.0, 0.5}, 0.5}, {{}, 1.0},
                          {}, {}, 0.5, 0.0, 2};
@@ -339,6 +359,7 @@ int main() {
     testAcceleratedBallPlayerContactUsesCurvedTrajectory();
     testAcceleratedWorldStepSchedulesEarliestMixedPlayerAndPlaneContact();
     testAcceleratedWorldStepRespectsPlayerFiltersAndStableIds();
+    testOverlappingAcceleratedPlaneAndPlayerBracketsFailClosed();
     testAcceleratedRestingPlayerContactFailsFastUnderInwardAcceleration();
     testAcceleratedTouchingBallCanAccelerateAwayFromPlayer();
     testAcceleratedBallRejectsUnsupportedRestingContact();
