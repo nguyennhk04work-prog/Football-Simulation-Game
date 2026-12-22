@@ -325,6 +325,34 @@ class DraftV050SchemaTests(unittest.TestCase):
         item["extensions"] = {"ATTR_DEF_01": ext}
         self.assertEqual([], validate_v050_extensions(item))
 
+    def test_source_event_identity_requires_both_namespace_and_id(self):
+        item = self.fixture()
+        item["events"][0]["source_event_id"] = "SRC-EVENT-01"
+        errors = validate_v050_extensions(item)
+        self.assertIn(
+            "V050_INCOMPLETE_SOURCE_EVENT_IDENTITY:AG01-EV-APPROACH:None:SRC-EVENT-01",
+            errors,
+        )
+
+    def test_source_event_identity_rejects_duplicate_key_within_namespace(self):
+        item = self.fixture()
+        item["events"][0]["source_system_id"] = "TRACKING-A"
+        item["events"][0]["source_event_id"] = "SRC-EVENT-01"
+        item["events"][1]["source_system_id"] = "TRACKING-A"
+        item["events"][1]["source_event_id"] = "SRC-EVENT-01"
+        self.assertIn(
+            "V050_DUPLICATE_SOURCE_EVENT_IDENTITY:TRACKING-A:SRC-EVENT-01",
+            validate_v050_extensions(item),
+        )
+
+    def test_source_event_id_can_repeat_across_distinct_namespaces(self):
+        item = self.fixture()
+        item["events"][0]["source_system_id"] = "TRACKING-A"
+        item["events"][0]["source_event_id"] = "SRC-EVENT-01"
+        item["events"][1]["source_system_id"] = "TRACKING-B"
+        item["events"][1]["source_event_id"] = "SRC-EVENT-01"
+        self.assertEqual([], validate_v050_extensions(item))
+
     def test_decision_cannot_precede_cue_onset(self):
         item = self.fixture()
         ext = self.cognition_extension()
