@@ -1,0 +1,302 @@
+{
+  "schema_id": "AUD002_W1_FIXTURE",
+  "schema_version": "0.4.0",
+  "fixture_id": "GK-05",
+  "fixture_version": "1.0.0",
+  "attribute_ids": [
+    "ATTR_GK_03"
+  ],
+  "protocol_refs": [
+    {
+      "document_id": "DOC-061",
+      "version": "0.2.0"
+    }
+  ],
+  "source_refs": [
+    {
+      "registry_id": "AUD-002",
+      "source_version": "UNAVAILABLE",
+      "definition_version": "UNAVAILABLE",
+      "availability_state": "UNAVAILABLE",
+      "reason": "AUD-002 V2.2 workbook binary is not independently verified in this implementation increment; no source definition or threshold is changed."
+    }
+  ],
+  "scenario": {
+    "task_id": "GK03-CATCHING-SYNTHETIC",
+    "episode_id": "GK05-EP-001",
+    "scenario_family": "GOALKEEPER_CATCHABILITY_AND_HANDLING",
+    "description": "Negative synthetic fixture intentionally derives catchability ground truth from eventual catch outcome; validator must reject circular ground truth.",
+    "conditions": {
+      "thresholds": "NONE_DEFINED",
+      "catchability_basis": "EVENTUAL_CATCH_RESULT",
+      "catchability_state": "CATCH_ELIGIBLE",
+      "keeper_action": "CATCH",
+      "handling_outcome": "SECURE_CATCH"
+    }
+  },
+  "environment": {
+    "simulation_build": "SYNTHETIC_FIXTURE_ONLY",
+    "physics_build": "SYNTHETIC_FIXTURE_ONLY",
+    "tracking_pipeline_version": "SYNTHETIC_FIXTURE_ONLY",
+    "coordinate_frame": "WORLD",
+    "timestamp_clock": "SIMULATION",
+    "timestamp_precision": "1ms",
+    "random_seed": 301
+  },
+  "actor": {
+    "actor_id": "SYNTH-PLAYER-01",
+    "role": "TEST_ACTOR",
+    "team_id": "SYNTH-TEAM-A"
+  },
+  "opportunities": [
+    {
+      "opportunity_id": "GK05-OP-001",
+      "episode_id": "GK05-EP-001",
+      "attribute_id": "ATTR_GK_03",
+      "eligibility_state": "ELIGIBLE",
+      "eligibility_rule_id": "DOC062_GK05_CATCH_ATTEMPT",
+      "rule_version": "0.1.0-synthetic",
+      "eligibility_reason": "Synthetic pre-handling adjudication independently declares catch-eligible ball; outcome follows separately.",
+      "observation_state": "ASSESSED",
+      "adjudication": {
+        "state": "CONFIRMED",
+        "method": "SYNTHETIC_FIXTURE_ANNOTATION",
+        "evidence_refs": [
+          "GK05-EV-START"
+        ]
+      },
+      "denominator_memberships": [
+        {
+          "denominator_id": "GK03_SYNTHETIC_CATCH_ATTEMPT_COHORT",
+          "denominator_scope": "ELIGIBLE_OPPORTUNITY_COHORT",
+          "included": true,
+          "reason_code": "INDEPENDENT_CATCH_ELIGIBLE",
+          "rule_id": "DOC062_GK05_CATCH_ATTEMPT",
+          "rule_version": "0.1.0-synthetic"
+        }
+      ],
+      "endpoint_assessments": [
+        {
+          "endpoint_id": "catchability_state",
+          "observation_id": "GK05-OBS-01",
+          "assessment_state": "ASSESSED",
+          "reason_code": "SYNTHETIC_OBSERVATION_PRESENT",
+          "evidence_refs": [
+            "GK05-EV-ADJUDICATION"
+          ]
+        },
+        {
+          "endpoint_id": "keeper_action",
+          "observation_id": "GK05-OBS-02",
+          "assessment_state": "ASSESSED",
+          "reason_code": "SYNTHETIC_OBSERVATION_PRESENT",
+          "evidence_refs": [
+            "GK05-EV-HANDLING"
+          ]
+        },
+        {
+          "endpoint_id": "handling_outcome",
+          "observation_id": "GK05-OBS-03",
+          "assessment_state": "ASSESSED",
+          "reason_code": "SYNTHETIC_OBSERVATION_PRESENT",
+          "evidence_refs": [
+            "GK05-EV-HANDLING"
+          ]
+        }
+      ]
+    }
+  ],
+  "events": [
+    {
+      "event_id": "GK05-EV-START",
+      "event_type": "BALL_ARRIVAL_AT_KEEPER",
+      "timestamp": "2026-12-22T00:00:00.000Z",
+      "actor_id": "SYNTH-PLAYER-01",
+      "provenance": "SYNTHETIC_FIXTURE",
+      "event_type_vocabulary_ref": "SYNTHETIC_EVENT_TYPES@0.1.0"
+    },
+    {
+      "event_id": "GK05-EV-ADJUDICATION",
+      "event_type": "INDEPENDENT_CATCHABILITY_ADJUDICATION",
+      "timestamp": "2026-12-22T00:00:00.050Z",
+      "parent_event_refs": [
+        "GK05-EV-START"
+      ],
+      "provenance": "SYNTHETIC_FIXTURE",
+      "event_type_vocabulary_ref": "SYNTHETIC_EVENT_TYPES@0.1.0"
+    },
+    {
+      "event_id": "GK05-EV-HANDLING",
+      "event_type": "GOALKEEPER_CATCH",
+      "timestamp": "2026-12-22T00:00:00.200Z",
+      "parent_event_refs": [
+        "GK05-EV-ADJUDICATION"
+      ],
+      "provenance": "SYNTHETIC_FIXTURE",
+      "event_type_vocabulary_ref": "SYNTHETIC_EVENT_TYPES@0.1.0"
+    }
+  ],
+  "observations": [
+    {
+      "observation_id": "GK05-OBS-01",
+      "event_id": "GK05-EV-ADJUDICATION",
+      "opportunity_id": "GK05-OP-001",
+      "variable_id": "catchability_state",
+      "value": "CATCH_ELIGIBLE",
+      "unit": "category",
+      "observed_at": "2026-12-22T00:00:00.050Z",
+      "quality_state": "VALID",
+      "provenance": "SYNTHETIC_FIXTURE",
+      "variable_dictionary_ref": "SYNTHETIC_GK03_VARIABLES@0.1.0",
+      "assessment_state": "ASSESSED"
+    },
+    {
+      "observation_id": "GK05-OBS-02",
+      "event_id": "GK05-EV-HANDLING",
+      "opportunity_id": "GK05-OP-001",
+      "variable_id": "keeper_action",
+      "value": "CATCH",
+      "unit": "category",
+      "observed_at": "2026-12-22T00:00:00.200Z",
+      "quality_state": "VALID",
+      "provenance": "SYNTHETIC_FIXTURE",
+      "variable_dictionary_ref": "SYNTHETIC_GK03_VARIABLES@0.1.0",
+      "assessment_state": "ASSESSED"
+    },
+    {
+      "observation_id": "GK05-OBS-03",
+      "event_id": "GK05-EV-HANDLING",
+      "opportunity_id": "GK05-OP-001",
+      "variable_id": "handling_outcome",
+      "value": "SECURE_CATCH",
+      "unit": "category",
+      "observed_at": "2026-12-22T00:00:00.200Z",
+      "quality_state": "VALID",
+      "provenance": "SYNTHETIC_FIXTURE",
+      "variable_dictionary_ref": "SYNTHETIC_GK03_VARIABLES@0.1.0",
+      "assessment_state": "ASSESSED"
+    }
+  ],
+  "annotations": [
+    {
+      "annotation_id": "GK05-ANN-CIRCULAR",
+      "target_id": "GK05-EV-HANDLING",
+      "annotation_type": "TACTICAL_RUBRIC",
+      "label": "CATCHABILITY_FROM_EVENTUAL_CATCH_RESULT",
+      "label_vocabulary_version": "GK03_SYNTHETIC_CIRCULARITY_0.1.0",
+      "annotator_tool_class": "SYNTHETIC_FIXTURE_AUTHORING",
+      "evidence_window": {
+        "start_event_id": "GK05-EV-START",
+        "end_event_id": "GK05-EV-HANDLING"
+      },
+      "confidence": "NOT_CALIBRATED",
+      "adjudication_state": "CONFIRMED",
+      "construct": "CATCHABILITY",
+      "ground_truth_basis": "EVENTUAL_CATCH_RESULT"
+    }
+  ],
+  "expected_execution": {
+    "status": "VALID",
+    "assertions": [
+      {
+        "assertion_id": "GK05-X-01",
+        "target": "opportunities",
+        "expected": "fixture rejected for circular catchability ground truth",
+        "comparison_mode": "EXACT",
+        "rationale": "Catchability must be independently classified before outcome; punch/outside/ambiguous states are not failed catches.",
+        "assertion_rule_version": "0.1.0"
+      }
+    ]
+  },
+  "expected_assessment": {
+    "opportunity_expectations": [
+      {
+        "opportunity_id": "GK05-OP-001",
+        "eligibility_state": "ELIGIBLE",
+        "assessment_state": "ASSESSED",
+        "reason_code": "INDEPENDENT_CATCH_ELIGIBLE",
+        "denominator_memberships": [
+          {
+            "denominator_id": "GK03_SYNTHETIC_CATCH_ATTEMPT_COHORT",
+            "denominator_scope": "ELIGIBLE_OPPORTUNITY_COHORT",
+            "included": true,
+            "reason_code": "INDEPENDENT_CATCH_ELIGIBLE",
+            "rule_id": "DOC062_GK05_CATCH_ATTEMPT",
+            "rule_version": "0.1.0-synthetic"
+          }
+        ],
+        "endpoint_assessments": [
+          {
+            "endpoint_id": "catchability_state",
+            "observation_id": "GK05-OBS-01",
+            "assessment_state": "ASSESSED",
+            "reason_code": "SYNTHETIC_OBSERVATION_PRESENT",
+            "evidence_refs": [
+              "GK05-EV-ADJUDICATION"
+            ]
+          },
+          {
+            "endpoint_id": "keeper_action",
+            "observation_id": "GK05-OBS-02",
+            "assessment_state": "ASSESSED",
+            "reason_code": "SYNTHETIC_OBSERVATION_PRESENT",
+            "evidence_refs": [
+              "GK05-EV-HANDLING"
+            ]
+          },
+          {
+            "endpoint_id": "handling_outcome",
+            "observation_id": "GK05-OBS-03",
+            "assessment_state": "ASSESSED",
+            "reason_code": "SYNTHETIC_OBSERVATION_PRESENT",
+            "evidence_refs": [
+              "GK05-EV-HANDLING"
+            ]
+          }
+        ]
+      }
+    ],
+    "assertions": [
+      {
+        "assertion_id": "GK05-A-01",
+        "target": "opportunities",
+        "expected": "INVALID circular ground truth",
+        "comparison_mode": "EXACT",
+        "rationale": "Do not derive catchability from eventual secure catch/spill; do not label safe punch or out-of-envelope ball as failed catch.",
+        "assertion_rule_version": "0.1.0"
+      }
+    ]
+  },
+  "uncertainty": [],
+  "notes": [
+    "ALL VALUES ARE SYNTHETIC TEST DATA; NOT PLAYER DATA, NOT CALIBRATION, NOT PERFORMANCE NORMS, AND NOT A DOMAIN-APPROVED THRESHOLD.",
+    "CC-01 represents one multi-touch sequence-level opportunity; touches are events and observations, not separate trials.",
+    "Synthetic DRIBBLING fixture only. No distance threshold, success score, ability rating, or production domain taxonomy is defined.",
+    "Synthetic TECH_08 case only. No corridor geometry threshold, pass-speed threshold, timing tolerance, score, OVR or player rating is defined.",
+    "Synthetic TECH_09 case only. No target geometry, trajectory, pace or receiver-contest threshold is defined; no score, OVR or player rating is emitted.",
+    "Synthetic TECH_11 case only. No target-plane threshold, accuracy score, goalkeeper rating, OVR or player rating is defined.",
+    "Synthetic BALL_03 case only. No opponent pressure radius, contact force, duration, control score or player rating is defined.",
+    "Synthetic ATTACK_01 case only. No position-quality rubric, role-performance score, distance threshold, OVR or player rating is defined.",
+    "Synthetic ATTACK_02 case only. No utility score, team-to-player allocation weight, movement-distance threshold, OVR or player rating is defined.",
+    "Synthetic GK_03 case only. No catchability radius, ball-speed/height threshold, keeper rating or player score is defined."
+  ],
+  "controlled_vocabulary_refs": [
+    {
+      "vocabulary_id": "SYNTHETIC_EVENT_TYPES",
+      "version": "0.1.0",
+      "status": "SYNTHETIC_FIXTURE_ONLY"
+    },
+    {
+      "vocabulary_id": "SYNTHETIC_QUALITY_STATES",
+      "version": "0.1.0",
+      "status": "SYNTHETIC_FIXTURE_ONLY"
+    }
+  ],
+  "measurement_dictionary_refs": [
+    {
+      "dictionary_id": "SYNTHETIC_GK03_VARIABLES",
+      "version": "0.1.0",
+      "status": "SYNTHETIC_FIXTURE_ONLY"
+    }
+  ]
+}
