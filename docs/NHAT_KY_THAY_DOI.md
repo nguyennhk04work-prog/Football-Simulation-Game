@@ -556,3 +556,11 @@
 - Bổ sung test gia tốc bằng 0 cho kết quả TOI và điểm tiếp xúc tương đương linear sphere-plane sweep.
 - CI #95 SUCCESS: Configure, warning-as-error Build và 7/7 CTest suites PASS.
 - Chỉ mở rộng regression coverage; không thay đổi runtime behavior hay tuyên bố tích hợp World-Step.
+
+
+## CHG-170 — Accelerated plane CCD interval-boundary regression (2026-12-22)
+
+- Bổ sung kiểm thử tiếp xúc đúng tại biên cuối khoảng thời gian (`timeFraction = 1`).
+- Bổ sung kiểm thử `duration = 0`: chỉ báo tiếp xúc đã tồn tại tại thời điểm đầu, không dự đoán một va chạm tương lai.
+- CI #96 SUCCESS: Configure, warning-as-error Build và 7/7 CTest suites PASS.
+- Không thay đổi runtime production; accelerated plane CCD vẫn chưa được tích hợp vào World-Step.
