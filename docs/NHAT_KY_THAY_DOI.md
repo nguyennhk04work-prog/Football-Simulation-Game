@@ -408,3 +408,11 @@
 - Added a dedicated CTest executable with coverage for approaching overlap, no contact, separating contact, static player, tangential friction, and invalid coefficients.
 - All collider dimensions, inverse masses and response/correction coefficients remain caller supplied; no gameplay calibration is claimed.
 - CI verification for the latest commit is pending. See DOC-081.
+
+
+## CHG-153 — Ball–Player Contact CI verification (2026-12-22)
+
+- GitHub Actions [C++ Simulation Core run #39](https://github.com/nguyennhk04work-prog/Football-Simulation-Game/actions/runs/51042057508) SUCCESS on commit `181cb5858c944cd15a46caceba66404138f8d634`.
+- CMake Configure, warning-as-error Build, and all CTest suites passed, including the dedicated `ball_player_contact_tests`.
+- Run #38 exposed a multi-character newline literal in the new test output; corrected the test literal, and run #39 verified the correction. No production collision algorithm change was needed for this test-fixture fix.
+- DOC-081 and DOC-009 registry updated. Empirical gameplay validation and collider/material calibration remain open.
