@@ -64,6 +64,41 @@ void testIterationLimitReturnsUnconsumedTime() {
     expect(result.remainingSeconds > 0.0, "unconsumed time is returned, not silently discarded");
 }
 
+void testPlayerOrderDoesNotChangeStableContactSelection() {
+    WorldStepInput first{1.0, {{-5.0, 0.0, 0.0}, 0.25}, {{10.0, 0.0, 0.0}, 1.0},
+                         {}, {player(9, 0.0, 0.0), player(3, 0.0, 0.0)},
+                         0.0, 0.0, 1, 42};
+    WorldStepInput second = first;
+    std::swap(second.players[0], second.players[1]);
+
+    const auto a = stepWorld(first);
+    const auto b = stepWorld(second);
+    expect(a.events.size() == 1U && b.events.size() == 1U,
+           "permuted player input produces one selected contact");
+    if (!a.events.empty() && !b.events.empty()) {
+        expect(a.events.front().playerId == 3U && b.events.front().playerId == 3U,
+               "stable ID tie-break is independent of player input order");
+        near(a.events.front().timeSeconds, b.events.front().timeSeconds,
+             "permuted input preserves contact time");
+        near(a.ball.center.x, b.ball.center.x,
+             "permuted input preserves resulting ball position");
+    }
+}
+
+void testFreeFlightAdvancesEveryPlayerCapsule() {
+    WorldStepInput input{0.5, {{100.0, 0.0, 0.0}, 0.25}, {{}, 1.0},
+                         {}, {player(7, 1.0, 2.0)}, 0.0, 0.0, 2, 42};
+    const auto result = stepWorld(input);
+    expect(result.status == WorldStepStatus::Completed,
+           "free-flight world step completes");
+    near(result.players.front().capsule.segmentStart.x, 2.0,
+         "free-flight advances player capsule start");
+    near(result.players.front().capsule.segmentEnd.x, 2.0,
+         "free-flight advances player capsule end");
+    near(result.elapsedSeconds + result.remainingSeconds, 0.5,
+         "elapsed and remaining time conserve requested duration");
+}
+
 void testDuplicateIdsRejected() {
     WorldStepInput input{0.1, {{}, 0.25}, {{}, 1.0}, {},
                          {player(4, 1.0, 0.0), player(4, 2.0, 0.0)}, 0.0, 0.0, 2};
@@ -76,6 +111,8 @@ int main() {
     testStableIdTieBreak();
     testCollisionFilterSuppressesPair();
     testIterationLimitReturnsUnconsumedTime();
+    testPlayerOrderDoesNotChangeStableContactSelection();
+    testFreeFlightAdvancesEveryPlayerCapsule();
     testDuplicateIdsRejected();
     if (failures != 0) { std::cerr << failures << " test assertion(s) failed\n"; return 1; }
     std::cout << "World step: all tests passed\n";
