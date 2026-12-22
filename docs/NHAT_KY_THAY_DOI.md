@@ -1,7 +1,7 @@
 # QLDA-005 — Nhật ký thay đổi dự án
 
 - **Mã tài liệu:** QLDA-005
-- **Phiên bản:** 1.8.28
+- **Phiên bản:** 1.8.29
 - **Trạng thái:** ĐANG THEO DÕI
 - **Ngày cập nhật:** 2026-12-22
 
@@ -361,3 +361,5 @@
 | 2026-12-22 | CHG-130 | AUD-002 W1 — hoàn tất ATTACK_01 Attacking Positioning AP-01..AP-04 | Bổ sung bốn fixture và focused tests: multiple feasible choices, same endpoint/different path, fixed set-piece no-choice, useful position/no reception. Position-quality endpoint giữ UNAVAILABLE do chưa có approved versioned rubric; không tự tạo score. Thêm ATTACK_01 CLI vào CI; GitHub Actions #196 SUCCESS toàn pipeline. DOC-074 v0.2.8; coverage 39/67 executable (58.2%), 17 typed-draft partial, 11 design-only. Không đổi production schema, scoring, OVR/G10 hoặc gameplay. | TECHNICAL CI PASS — DOMAIN/MEASUREMENT REVIEW PENDING |
 
 | 2026-12-22 | CHG-131 | AUD-002 W1 — hoàn tất ATTACK_02 Off-ball Movement OM-01..OM-05 | Bổ sung năm fixture và focused tests: short lane-opening movement, long run without additional option, decoy run/team-space creation, two-runner shared space with unresolved allocation, stationary HOLD_SUPPORT. Thêm ATTACK_02 CLI vào CI; GitHub Actions #204 SUCCESS toàn pipeline. DOC-074 v0.2.9; coverage 44/67 executable (65.7%), 17 typed-draft partial, 6 design-only. Không tạo utility score, allocation weight, OVR/G10 hay gameplay. | TECHNICAL CI PASS — DOMAIN/MEASUREMENT REVIEW PENDING |
+
+| 2026-12-22 | CHG-132 | AUD-002 W1 — hoàn tất GK_03 Catching GK-01..GK-06 | Bổ sung sáu scenario fixture/test; GK-05 negative fixture được semantic validator reject khi catchability ground truth phụ thuộc eventual catch result; GK-03 safe punch không bị tính là failed catch; GK-06 giữ ambiguity. Thêm semantic guard và GK_03 CLI vào CI; GitHub Actions #214 SUCCESS toàn pipeline. DOC-074 v0.3.0; coverage 50/67 executable (74.6%), 17 typed-draft partial, 0 design-only. Không thêm catch threshold, keeper score, OVR/G10 hoặc gameplay. | TECHNICAL CI PASS — DOMAIN/MEASUREMENT REVIEW PENDING |
