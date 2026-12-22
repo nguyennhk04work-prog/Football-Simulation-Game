@@ -438,10 +438,6 @@ void testAcceleratedObliqueDynamicPlayerManifold() {
     input.multiContactManifold = testManifoldConfig();
 
     const auto result = stepWorld(input);
-    std::cerr << "DEBUG oblique status=" << static_cast<int>(result.status)
-              << " events=" << result.events.size()
-              << " elapsed=" << result.elapsedSeconds
-              << " remaining=" << result.remainingSeconds << '\n';
     expect(result.status == WorldStepStatus::Completed,
            "oblique dynamic-player manifold completes");
     expect(result.events.size() == 2U,
