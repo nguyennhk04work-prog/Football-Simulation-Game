@@ -348,4 +348,5 @@ Giai đoạn nền dữ liệu đã có baseline khái niệm và bản nháp á
 - Thêm helper chọn earliest certified contact cluster theo common intersection và temporal hull width.
 - Overlap theo từng cặp nhưng không có giao chung, hoặc hull quá rộng, trả Uncertain; candidate muộn không bị gom vào cluster đầu.
 - Thêm test cases cho bốn tình huống cluster.
-- CI #165 đang chạy trên GCC/Clang/MSVC; helper chưa tích hợp vào World-Step.
+- CI #165 SUCCESS trên GCC/Clang/MSVC; mỗi job warning-as-error Build và 10/10 CTest PASS.
+- Helper chưa tích hợp vào World-Step.
