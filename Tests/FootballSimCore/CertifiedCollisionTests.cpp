@@ -172,7 +172,7 @@ void testCertifiedAcceleratedCapsuleUsesRelativeAcceleration() {
     const auto relativeVelocity =
         footballsim::sweepAcceleratedSphereAgainstAcceleratedCapsuleCertified(
             {-2.0, 0.0, 0.0}, {}, {}, 1.0, 0.5, capsule,
-            {-2.0, 0.0, 0.0}, {}, 1e-8);
+            {-2.2, 0.0, 0.0}, {}, 1e-8);
     expect(relativeVelocity.status == CcdQueryStatus::Hit &&
                relativeVelocity.hit.has_value(),
            "accelerated-target query retains linear relative-motion behavior");
