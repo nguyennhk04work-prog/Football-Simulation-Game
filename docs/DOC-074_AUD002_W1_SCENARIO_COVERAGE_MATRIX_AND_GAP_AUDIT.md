@@ -21,7 +21,7 @@ The audit uses the 67 fixture IDs explicitly listed in DOC-062 v0.2.0. It preser
 | Typed draft, partial only | 17 | FT-01..07, ES-01..05, DA-01..05 have some typed representation in the separate v0.5 draft; representative unit tests exist, but no per-row fixture suite and no production CLI integration |
 | Design only | 40 | Scenario appears in DOC-062, but no row-specific executable fixture/validator coverage was found in the inspected HEAD |
 
-**Total: 67/67 scenario rows inventoried.** 10/67 rows (14.9%) have confirmed fixture-plus-CLI evidence. The 17 typed-draft rows must not be counted as executable W1 coverage. The 42 design-only rows are not necessarily invalid; they are simply not implemented as scenario-specific executable tests.
+**Total: 67/67 scenario rows inventoried.** 10/67 rows (14.9%) have confirmed fixture-plus-CLI evidence. The 17 typed-draft rows must not be counted as executable W1 coverage. The 40 design-only rows are not necessarily invalid; they are simply not implemented as scenario-specific executable tests.
 
 ## 3. Group-level findings
 
@@ -99,7 +99,7 @@ This audit does not approve DOC-061 candidate protocols, DOC-063 v0.4.0 or v0.5.
 | 0.1.3 | 2026-12-22 | Added AG-02 visible unexpected-cue synthetic fixture and separate cue-to-movement latency test; run #58 passed 46 W1 tests and five PHY_03 CLI fixtures. Updated inventory to 5 executable, 17 typed-draft partial and 45 design-only. Real visibility/occlusion rules remain unapproved. |
 | 0.1.4 | 2026-12-22 | Added CC-01 synthetic multi-touch sequence fixture on the existing v0.4.0 common envelope, with focused tests and a separate CI CLI step. CI #114 passed; coverage becomes 6 executable, 17 typed-draft partial and 44 design-only. No close-control threshold or domain classification is approved. |
 | 0.1.5 | 2026-12-22 | Added CC-03 intentional-release fixture and two focused tests. Initially tracked pending CI. |
-| 0.2.2 | 2026-12-22 | Recorded CC-05 fixture/annotation correction and GitHub Actions #128 SUCCESS; updated scenario inventory to 8 executable, 17 typed-draft partial and 42 design-only. |
+| 0.2.2 | 2026-12-22 | Recorded CC-05 fixture/annotation correction and GitHub Actions #128 SUCCESS; updated scenario inventory to 8 executable, 17 typed-draft partial and 40 design-only. |
 
 ## 9. CC-01 executable fixture increment — CI #114 SUCCESS
 
