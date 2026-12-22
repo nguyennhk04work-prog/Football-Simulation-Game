@@ -142,6 +142,23 @@ class ContractValidatorTests(unittest.TestCase):
         row = valid_obs(value_status="ESTIMATED", uncertainty=None)
         self.assertIn("ESTIMATE_WITHOUT_UNCERTAINTY", self.codes(row))
 
+
+    def test_measure_id_must_belong_to_attribute(self):
+        row = valid_obs(measure_id="TECH01_CONTROL_RETAIN_RATE")
+        self.assertIn("MEASURE_ATTRIBUTE_MISMATCH", self.codes(row))
+
+    def test_measure_id_outside_pilot_contract_rejected(self):
+        row = valid_obs(measure_id="UNREGISTERED_MEASURE")
+        self.assertIn("MEASURE_ATTRIBUTE_MISMATCH", self.codes(row))
+
+    def test_measured_at_requires_timezone(self):
+        row = valid_obs(measured_at="2026-12-22T10:00:00")
+        self.assertIn("INVALID_MEASURED_AT", self.codes(row))
+
+    def test_non_finite_raw_value_rejected(self):
+        row = valid_obs(value_raw=float("nan"))
+        self.assertIn("RAW_VALUE_NOT_FINITE", self.codes(row))
+
     def test_batch_duplicate_rejected(self):
         row = valid_obs()
         errors = validate_batch([row, row.copy()])
