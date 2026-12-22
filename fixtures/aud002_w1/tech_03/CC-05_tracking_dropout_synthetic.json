@@ -105,9 +105,8 @@
         },
         {
           "endpoint_id": "ball_player_distance_touch_3",
-          "assessment_state": "CENSORED",
+          "assessment_state": "PARTIAL",
           "reason_code": "TRACKING_DROPOUT",
-          "expected_absent_observation": true,
           "evidence_refs": [
             "CC05-EV-TOUCH-03"
           ]
@@ -184,6 +183,19 @@
       "provenance": "SYNTHETIC_FIXTURE",
       "variable_dictionary_ref": "SYNTHETIC_TECH03_VARIABLES@0.1.0",
       "assessment_state": "ASSESSED"
+    },
+    {
+      "observation_id": "CC05-OBS-DIST-03-MISSING",
+      "event_id": "CC05-EV-TOUCH-03",
+      "opportunity_id": "CC05-OP-001",
+      "variable_id": "ball_player_distance",
+      "value": null,
+      "unit": "m",
+      "observed_at": "2026-12-22T00:00:00.500Z",
+      "quality_state": "DROPPED",
+      "provenance": "SYNTHETIC_MISSINGNESS_MARKER_NOT_MEASUREMENT",
+      "variable_dictionary_ref": "SYNTHETIC_TECH03_VARIABLES@0.1.0",
+      "assessment_state": "PARTIAL"
     }
   ],
   "annotations": [
@@ -208,9 +220,9 @@
       {
         "assertion_id": "CC05-X-01",
         "target": "observations[ball_player_distance]",
-        "expected": "two observed values retained; no fabricated third value",
+        "expected": "two numeric distance values retained plus one explicit null missingness marker; no fabricated third distance value",
         "comparison_mode": "EXACT",
-        "rationale": "Tracking dropout censors the missing endpoint and must not be represented as zero distance or a control failure.",
+        "rationale": "The null-valued record is an explicit missingness marker with DROPPED quality, not an imputed distance measurement.",
         "assertion_rule_version": "0.1.0"
       },
       {
@@ -261,12 +273,13 @@
           },
           {
             "endpoint_id": "ball_player_distance_touch_3",
-            "assessment_state": "CENSORED",
+            "assessment_state": "PARTIAL",
             "reason_code": "TRACKING_DROPOUT",
             "expected_absent_observation": true,
             "evidence_refs": [
               "CC05-EV-TOUCH-03"
-            ]
+            ],
+            "observation_id": "CC05-OBS-DIST-03-MISSING"
           }
         ]
       }
@@ -275,9 +288,9 @@
       {
         "assertion_id": "CC05-A-01",
         "target": "opportunities[CC05-OP-001]",
-        "expected": "PARTIAL overall; final distance endpoint CENSORED and absent",
+        "expected": "PARTIAL overall; final distance endpoint PARTIAL with explicit DROPPED/null missingness marker",
         "comparison_mode": "EXACT",
-        "rationale": "The sequence remains an eligible opportunity, but the affected endpoint is not assessed.",
+        "rationale": "The current v0.4 schema requires observation_id on every endpoint and the semantic validator reserves CENSORED for endpoints without observations; therefore this fixture uses the supported PARTIAL representation without changing production contract.",
         "assertion_rule_version": "0.1.0"
       },
       {
@@ -294,7 +307,8 @@
   "notes": [
     "ALL VALUES ARE SYNTHETIC TEST DATA; NOT PLAYER DATA, NOT CALIBRATION, NOT PERFORMANCE NORMS, AND NOT A DOMAIN-APPROVED THRESHOLD.",
     "CC-01 represents one multi-touch sequence-level opportunity; touches are events and observations, not separate trials.",
-    "CC-05 synthetic fixture: the final ball-player-distance endpoint is censored because both position streams are declared dropped over the bounded interval. This does not imply zero distance, uncontrolled loss, failed control, or completed sequence."
+    "CC-05 synthetic fixture: the final ball-player-distance endpoint is censored because both position streams are declared dropped over the bounded interval. This does not imply zero distance, uncontrolled loss, failed control, or completed sequence.",
+    "Schema compatibility note: v0.4.0 requires observation_id on endpoint assessments, while the semantic validator requires a CENSORED endpoint to have no observation. To preserve production v0.4.0 unchanged, this fixture represents the dropout endpoint as PARTIAL and uses a null-valued DROPPED-quality missingness marker, not a measured/imputed distance. A future schema revision may add a first-class absent-observation reference form."
   ],
   "controlled_vocabulary_refs": [
     {
