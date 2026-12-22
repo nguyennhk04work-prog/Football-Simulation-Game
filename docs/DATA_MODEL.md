@@ -1,4 +1,4 @@
-<!-- DOC-004 | Mô hình dữ liệu | Phiên bản 1.0.1 | ĐỀ XUẤT | Cập nhật 2026-12-22. Trạng thái quyết định cụ thể theo sổ QLDA-002. -->
+<!-- DOC-004 | Mô hình dữ liệu | Phiên bản 1.0.2 | ĐỀ XUẤT | Cập nhật 2026-12-22. Trạng thái quyết định cụ thể theo sổ QLDA-002. -->
 
 # Data Model — Baseline
 
@@ -38,3 +38,12 @@ Schema có version; ID không tái sử dụng; kiểm tra tham chiếu khi impo
 
 ## Câu hỏi mở
 Profile cầu thủ theo mùa hay theo giải? Xử lý dữ liệu hư cấu/bản quyền? Độ chi tiết chỉ số? HLV dẫn dắt nhiều đội trong cùng mùa? Lịch sử chuyển nhượng/đăng ký thi đấu?
+
+## PSCIS — Mô hình bốn tầng đề xuất
+Tham chiếu đặc tả DOC-011. Dữ liệu được phân tách thành Player (identity), Player Season Profile (năng lực theo mùa), Card Variant (mẫu phát hành) và Card Inventory (bản ghi thẻ người chơi sở hữu). Player Season Profile không đồng nhất với Card Variant; Card Inventory không phải nguồn dữ liệu cầu thủ gốc. Schema chi tiết, cách tổ chức theo mùa/giải và quyền dữ liệu vẫn cần duyệt.
+
+## Player DNA — nhóm thuộc tính đề xuất
+Chín nhóm: Kỹ thuật, Thể chất, Tư duy, Tấn công, Phòng ngự, Thủ môn, Tương tác bóng, Chuyển động và Phong độ. Đây là taxonomy cấp cao; cần từ điển thuộc tính con, định nghĩa, đơn vị/thang đo, nguồn, công thức và quy tắc tránh trùng lặp trước khi tạo schema sản xuất. Tham chiếu DOC-011.
+
+## Card Inventory và kinh tế
+Card Inventory cần lưu owner/save profile, card_variant_id, nguồn nhận, thời điểm nhận, trạng thái và audit metadata. Cơ chế duplicate-to-fragments và Box Draw được mô tả ở DOC-013, chưa được duyệt.
