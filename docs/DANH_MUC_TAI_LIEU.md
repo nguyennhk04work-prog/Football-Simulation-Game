@@ -118,4 +118,4 @@ Các tài liệu DOC-017 đến DOC-043 là hồ sơ phân tích/kiểm thử b�
 
 | DOC-067 | DOC-067_AUD002_W1_VALIDATOR_IMPLEMENTATION_AND_CI_RESULT.md | Hồ sơ triển khai JSON Schema Draft 2020-12, W1 semantic validator/CLI/tests và kết quả GitHub Actions run 51004438026; phạm vi ba fixture PHY_03 synthetic, không phải domain/empirical/production approval | IMPLEMENTATION CANDIDATE — TECHNICAL CI PASS; CHỜ DOMAIN/PRODUCTION REVIEW |
 
-| DOC-068 | DOC-068_AUD002_W1_IMPLEMENTATION_GAP_AUDIT.md | Audit 10 điểm chênh giữa DOC-063 v0.4.0 và W1 validator hiện tại; phân biệt phần đã sửa UTC, phần mới kiểm tra một phần và các gate còn thiếu | ENGINEERING GAP AUDIT — CHỜ REVIEW |
+| DOC-068 | DOC-068_AUD002_W1_IMPLEMENTATION_GAP_AUDIT.md | Audit 10 điểm chênh giữa DOC-063 v0.4.0 và W1 validator; ghi nhận UTC/chronology guards cùng CI pass, liệt kê các gate còn thiếu | ENGINEERING GAP AUDIT — CI PASS; CHỜ DOMAIN/MEASUREMENT REVIEW |
