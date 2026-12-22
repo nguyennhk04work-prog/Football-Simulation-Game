@@ -157,4 +157,4 @@ Các tài liệu DOC-017 đến DOC-043 là hồ sơ phân tích/kiểm thử b�
 
 | DOC-088 | DOC-088_WORLD_STEP_CONTACT_COORDINATOR_V1.md | Hợp đồng điều phối một bóng và N capsule cầu thủ: earliest TOI, response, remainder step, stable ID và iteration budget | 0.1.0 | IMPLEMENTED CANDIDATE — CI #73–#76 SUCCESS; GAMEPLAY VALIDATION OPEN |
 
-| DOC-092 | DOC-092_ACCELERATED_SPHERE_TRANSLATING_CAPSULE_CCD_PROPOSAL.md | CCD bóng gia tốc không đổi vs capsule tịnh tiến; piecewise quartic root isolation, query + World-Step integration và giới hạn numerical/resting-contact | 0.1.0 | IMPLEMENTED CANDIDATE — CI #111/#114/#115/#117 SUCCESS; NUMERICAL/RESTING-CONTACT VALIDATION OPEN |
+| DOC-092 | DOC-092_ACCELERATED_SPHERE_TRANSLATING_CAPSULE_CCD_PROPOSAL.md | CCD bóng gia tốc không đổi vs capsule tịnh tiến; piecewise quartic root isolation, query + World-Step integration và giới hạn numerical/resting-contact | 0.1.0 | IMPLEMENTED CANDIDATE — CI #111/#114/#115/#117/#118 SUCCESS; NUMERICAL/RESTING-CONTACT VALIDATION OPEN |
