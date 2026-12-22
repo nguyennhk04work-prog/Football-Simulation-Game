@@ -1,7 +1,7 @@
 # QLDA-002 — Sổ đăng ký quyết định
 
 - **Mã tài liệu:** QLDA-002
-- **Phiên bản:** 1.0.2
+- **Phiên bản:** 1.0.3
 - **Trạng thái:** ĐÃ DUYỆT
 - **Ngày cập nhật:** 2026-12-22
 
@@ -105,3 +105,19 @@ Các mục DEC-014 đến DEC-026 đã được người dùng duyệt trong gó
 ## Biên bản phê duyệt gói tổng hợp — 2026-12-22
 
 Người dùng xác nhận: “Tôi duyệt toàn bộ các đề xuất mặc định trong gói tổng hợp. Không có ngoại lệ.” Phạm vi bao gồm DEC-014 đến DEC-026, DEC-012, Q-006/Q-007 và các nguyên tắc kiến trúc nêu trong DOC-003. Không suy diễn việc phê duyệt này thành nghiệm thu prototype, công thức cân bằng, schema vật lý hoặc hiệu năng cuối cùng.
+
+
+## Quyết định bổ sung — 2026-12-22
+
+| Mã quyết định | Nội dung | Trạng thái | Ranh giới / điều kiện |
+|---|---|---|---|
+| DEC-027 | Tạm giữ nguyên định nghĩa và ID ATTR_TECH_02 / ATTR_BALL_01; ghi nhận overlap chưa giải quyết và không chấm điểm độc lập cho hai thuộc tính cho đến khi có bằng chứng phân biệt construct | ĐÃ DUYỆT — QUYẾT ĐỊNH TẠM THỜI | Không gộp/xóa/đổi data class hoặc sửa workbook; không tạo scoring/OVR/G10/runtime binding riêng; chỉ xem xét lại bằng đề xuất mới có controlled tests, discriminant validity và ablation/incremental validity. Căn cứ: DOC-058, DOC-059. Người duyệt: Project owner; ngày 2026-12-22. |
+
+### Bản ghi chi tiết DEC-027
+- **Bối cảnh:** DOC-058 xác định định nghĩa nguồn TECH_02 (Chạm bước một) và BALL_01 (Chất lượng tiếp xúc bóng đầu tiên) chồng lấn về first contact và favorable post-contact state. Phân chia metric đề xuất trong DOC-057 chưa được định nghĩa nguồn hỗ trợ.
+- **Nội dung quyết định:** Chọn Option C trong DOC-059: giữ nguyên cả hai source rows và ID; ghi nhận unresolved overlap; không tạo hai điểm năng lực độc lập trong thời gian chờ bằng chứng.
+- **Trạng thái:** ĐÃ DUYỆT — QUYẾT ĐỊNH TẠM THỜI.
+- **Người/nguồn phê duyệt:** Project owner, xác nhận trong cuộc trò chuyện dự án ngày 2026-12-22 ("C. Duyệt. Tiếp tục.").
+- **Phạm vi ảnh hưởng:** AUD-002 measurement governance, future score/consumer design. Không thay đổi taxonomy, data class, source definition, workbook, schema hay gameplay runtime.
+- **Tài liệu liên quan:** DOC-058, DOC-059.
+- **Quyết định bị thay thế:** Không có.
