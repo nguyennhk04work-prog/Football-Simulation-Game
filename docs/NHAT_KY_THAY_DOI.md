@@ -179,3 +179,6 @@
 
 
 | 2026-12-22 | CHG-052 | AUD-002 — hoàn tất candidate briefs cho toàn bộ 53 thuộc tính dùng mẫu đo chung | Tạo DOC-025 cho ATTR_MOVE_02, ATTR_MOVE_08 và ATTR_COND_01; kết hợp DOC-020 đến DOC-025, candidate briefs hiện bao phủ 53/53 ID được DOC-019 xác định. Tổng hợp theo nhóm: TECH 10, PHY 5, MENTAL 10, ATTACK/DEF 13, GK/BALL 12, MOVE/COND 3. Đây là bao phủ phân tích đề xuất, không phải component contract approval; các trường unit, protocol, measure ID và bằng chứng vẫn chờ review. | CANDIDATE TRIAGE 53/53 COMPLETE — CONTRACT DECOMPOSITION OPEN |
+
+
+| 2026-12-22 | CHG-053 | AUD-002 — triage 35 dòng phép đo chuyên biệt còn lại | Tạo DOC-026 phân loại 35/35 dòng không dùng mẫu chung thành 6 họ đề xuất: kỹ thuật/độ chính xác (9), đầu ra thể chất/hiệu quả vận động (9), chú ý/thoát áp sát/cắt bóng/tắc bóng (4), thủ môn (4), động học không gian (6), lớp condition/profile đặc biệt (3). Ghi rõ MOVE_05 là mô tả, GK_07 composite pending ablation, COND_03 risk, COND_04 state, COND_05 response parameter; không ép các lớp này thành baseline scalar. Tạo DOC-025 cho 3 thuộc tính MOVE/COND còn dùng mẫu chung, hoàn tất candidate briefs 53/53. Không tạo component ID/unit hoặc mở runtime/OVR. | TRIAGE COMPLETE — CONTRACT DECOMPOSITION OPEN |
