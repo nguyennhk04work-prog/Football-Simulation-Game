@@ -1136,3 +1136,12 @@ Trước khi thay đổi nội dung đã duyệt, kiểm tra sổ quyết địn
 - Pairwise overlap nhưng không có common intersection, hull quá rộng hoặc bracket invalid đều fail-closed; candidate sau không được gom nhầm.
 - Thêm kiểm thử common intersection, empty common intersection, hull-width limit và later separated candidate.
 - **CI #165 SUCCESS** trên GCC/Clang/MSVC; mỗi job warning-as-error Build và 10/10 CTest PASS. Helper chưa được tích hợp vào World-Step, chưa có end-to-end manifold claim.
+
+
+## 11.23 DOC-094 — World-Step integration readiness review (CI #169/#170, 2026-12-22)
+
+- CI #169 SUCCESS trên GCC/Clang/MSVC: bổ sung kiểm thử từ chối duplicate stable contact identity trong PGS và TOI clustering.
+- CI #170 SUCCESS trên GCC/Clang/MSVC: chuẩn hóa việc dùng active acceleration nhất quán khi tính trạng thái bóng tại TOI trong World-Step.
+- Review xác nhận TOI clustering helper và PGS solver vẫn chưa được gọi từ World-Step. Khi accelerated TOI intervals chồng lấn, World-Step vẫn fail-closed; mỗi vòng vẫn chỉ resolve một contact được chọn.
+- Cổng tích hợp tiếp theo: giữ toàn bộ certified candidate brackets, tạo earliest cluster, tái dựng/kiểm tra contact geometry tại một event time chung, rồi mới giải normal impact manifold. Friction nhiều contact phải fail-closed cho tới khi có solver coupled; persistent capsule support và moving-normal re-query vẫn mở.
+- PR #3 vẫn Draft, base phụ thuộc DOC-093; không merge và không tuyên bố production-ready.
