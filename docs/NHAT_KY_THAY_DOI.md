@@ -158,3 +158,6 @@
 
 
 | 2026-12-22 | CHG-045 | AUD-002-A — sửa fixture CI và kiểm tra registry staging | GitHub Actions run #7 (50984882169) phát hiện test negative fixture thiếu cột bị lỗi khi ghi CSV do fixture gửi dư key; 24 test khác trong lượt đó đạt, registry validation step bị skip vì unit-test job fail. Sửa fixture bằng extrasaction=ignore. Kiểm tra độc lập CSV staging tại phiên làm việc: 88 dòng, 88 ID duy nhất, đủ cột, không trống identity, 88/88 đúng trạng thái PENDING/TBD, runtime NOT_AUTHORIZED và OVR EXCLUDED_BY_DEFAULT. Chưa có kết quả CI sau sửa tại thời điểm ghi nhận. | FIX APPLIED — CI RE-RUN PENDING |
+
+
+| 2026-12-22 | CHG-046 | AUD-002-A — xác nhận CI registry staging | GitHub Actions run #8 (50984965986) trên commit 3085069bc412b99aae7897cda7ba20dc07b78c66 hoàn tất SUCCESS: compileall SUCCESS, 25/25 unit tests PASS (20 pilot contract + 5 registry structural fixtures), bước registry structural validation báo 88/88 PASS. Xác nhận đây là structural/fixture coverage; chưa phải 88 measurement contract đã phân rã, chưa mở rộng validator rules tới 88, chưa có empirical validation hoặc DB integration. | VERIFIED — CI 25/25 + REGISTRY 88/88 STRUCTURAL PASS |
