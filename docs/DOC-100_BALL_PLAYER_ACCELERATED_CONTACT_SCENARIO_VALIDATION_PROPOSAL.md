@@ -88,4 +88,4 @@ Mỗi phase cần test, báo cáo và CI riêng; không đánh dấu gameplay va
 - Fixture synthetic bắt buộc NotGameplayCalibrated; reference oracle không khai báo được gắn NoneExploratory; reference analytic/numerical phải nêu phương pháp và error bound.
 - Chỉ thêm fixture contract và unit tests; chưa thêm scenario physics execution, oracle solver, gameplay tuning hoặc thay đổi World-Step.
 - CI [run 51117331056](https://github.com/nguyennhk04work-prog/Football-Simulation-Game/actions/runs/51117331056) SUCCESS: GCC, Clang và MSVC đều build thành công, 12/12 CTest suites mỗi compiler.
-- Phase A PASS; Phase B bắt đầu xây dựng analytic 1D reference oracle độc lập. Phase C chưa bắt đầu.
+- Phase A PASS. **Phase B — IMPLEMENTATION CANDIDATE / CI PENDING:** thêm analytic 1D TOI reference oracle độc lập dùng long-double closed-form root solving, stable quadratic formula, phân loại initial penetration/touch/reimpact, và trả Uncertain khi discriminant gần suy biến. Error field là ước lượng floating-point, không phải interval certificate. Phase C chưa bắt đầu.
