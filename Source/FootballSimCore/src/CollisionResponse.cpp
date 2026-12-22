@@ -1,5 +1,6 @@
 #include "FootballSimCore/CollisionResponse.h"
 
+#include <algorithm>
 #include <cmath>
 #include <stdexcept>
 
