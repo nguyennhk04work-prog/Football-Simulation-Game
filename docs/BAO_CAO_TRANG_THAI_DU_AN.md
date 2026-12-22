@@ -1100,3 +1100,9 @@ Trước khi thay đổi nội dung đã duyệt, kiểm tra sổ quyết địn
 - CI #143 SUCCESS: Configure, warning-as-error Build và 9/9 CTest PASS.
 - **Giới hạn chức năng:** post-impact/initial-touch chưa có certified resting-contact policy; World-Step dừng với NumericalUncertainty và bảo toàn remaining time thay vì mô phỏng đoán. Repeated accelerated rebounds chưa hoàn tất.
 - **Giới hạn xác minh:** mới CI Ubuntu/GCC; Clang/MSVC chưa chạy. Contact geometry là ước lượng đại diện ở midpoint TOI; bracket thời gian là phần được bao. Không tuyên bố production-ready.
+
+## 11.18 DOC-093 — xác minh GCC và Clang (CI #145, 2026-12-22)
+
+- Mở rộng workflow C++ core thành ma trận GCC + Clang trên Ubuntu; strict FP flags được áp dụng cho interval-enabled library và tests.
+- CI #145 SUCCESS ở cả hai job: warning-as-error Build và 9/9 CTest suites PASS.
+- MSVC/Windows chưa được xác minh; không suy rộng kết quả GCC/Clang thành bảo đảm mọi compiler/platform.
