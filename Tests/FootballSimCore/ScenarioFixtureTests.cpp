@@ -97,7 +97,7 @@ void testFixtureRejectsDuplicateIdsAndMismatchedCalibration() {
     expect(validateScenarioFixture(fixture) ==
                FixtureValidationError::InvalidProvenanceCalibration,
            "empirical calibration without traceable evidence is rejected");
-    fixture.calibrationEvidence = "Synthetic test metadata: cited dataset and calibration protocol placeholder";
+    fixture.calibrationEvidence = "test-only source identifier and calibration protocol";
     expect(validateScenarioFixture(fixture) == FixtureValidationError::None,
            "empirical calibration is accepted only with explicit evidence metadata");
 }
