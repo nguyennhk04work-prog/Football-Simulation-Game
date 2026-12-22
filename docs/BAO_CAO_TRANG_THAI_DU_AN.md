@@ -1,7 +1,7 @@
 # QLDA-004 — Báo cáo trạng thái dự án
 
 - **Mã tài liệu:** QLDA-004
-- **Phiên bản:** 1.1.0
+- **Phiên bản:** 1.2.0
 - **Trạng thái:** ĐÃ XÁC MINH tại thời điểm 2026-12-22
 - **Ngày cập nhật:** 2026-12-22
 - **Mục đích:** Điểm bắt đầu nhanh cho mọi cuộc trò chuyện và phiên làm việc mới.
@@ -458,3 +458,16 @@ Trước khi thay đổi nội dung đã duyệt, kiểm tra sổ quyết địn
 - CI run #52 SUCCESS: 44 W1 tests pass; toàn bộ pipeline gồm registry 88 thuộc tính và 3 fixture PHY_03 synthetic đều pass. Run #51 bị hủy do push tiếp theo thay thế; không dùng run này làm bằng chứng pass.
 - Feasible action set vẫn chỉ là reference opaque; chưa xác nhận selected action thuộc tập khả thi vì thiếu canonical action-set namespace/contract. Không tự tạo taxonomy hoặc luật gameplay.
 - **Bước tiếp theo:** tiếp tục traceability từng trường sang DOC-061/062, rồi lập coverage matrix 67 scenario rows/13 fixture groups để xác định extension/test nào còn thiếu. Chỉ promotion sau domain/measurement review và coverage gate.
+
+
+## Cập nhật phiên nạp nguồn và coverage audit — 2026-12-22
+
+- Đã đối chiếu README, quy chế QLDA-001, báo cáo trạng thái, sổ quyết định, DOC-009, DOC-011, DOC-061 đến DOC-073 và lịch sử commit trên nhánh main.
+- Xác nhận repository chính thức là `nguyennhk04work-prog/Football-Simulation-Game`; HEAD tại thời điểm rà soát là `b93452500fb36a2f0f3cadd8a4c8c225ba8f6eb9`.
+- Đọc lại workbook AUD-002 V2.1 trong Project: 39 sheet; 88/88 ID mapping và traceability logic. Workbook V2.2 binary chưa được kiểm tra độc lập trong lượt này.
+- Tạo DOC-074 và `data/measurement_contract/w1/coverage_matrix.csv`, kiểm kê 67/67 scenario rows thuộc 13 fixture groups/14 source attribute IDs.
+- Coverage hiện tại: 3/67 scenario rows có fixture JSON + production W1 v0.4 validator/CLI evidence (AG-01/03/05); 17/67 có typed representation trong v0.5 draft và representative tests nhưng chưa được production CLI thực thi; 47/67 mới ở mức design/prose, chưa có row-specific executable fixture coverage.
+- GitHub Actions run #52 là bằng chứng W1 CI gần nhất được xác minh trong tài liệu: 44 W1 tests pass cùng registry và 3 fixture PHY_03. Không suy rộng thành full W1, empirical validation, DB integration hay gameplay readiness.
+- DEC-027 được bảo toàn: TECH_02/BALL_01 là shared research track; không independent score/OVR/G10/runtime contribution.
+- Không thay source workbook, source definitions, taxonomy, data classes, scoring, OVR/G10, production schema v0.4.0 hoặc runtime binding.
+- **Bước tiếp theo:** bổ sung AG-04 synthetic multi-endpoint fixture/test theo DOC-061/062, bảo toàn course-time và route-error độc lập; sau đó xem xét AG-02 reactive stratum chỉ khi cue/visibility evidence contract đủ rõ. Tiếp tục giữ FT/ES/DA draft-only cho đến khi các domain semantics cần thiết được review.
