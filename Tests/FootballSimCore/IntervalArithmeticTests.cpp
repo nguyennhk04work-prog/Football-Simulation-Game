@@ -1,5 +1,6 @@
 #include "FootballSimCore/IntervalArithmetic.h"
 
+#include <cfenv>
 #include <cmath>
 #include <iostream>
 #include <limits>
@@ -7,6 +8,7 @@
 
 using footballsim::detail::NumericInterval;
 using footballsim::detail::intervalAdd;
+using footballsim::detail::intervalEnvironmentSupported;
 using footballsim::detail::intervalDivide;
 using footballsim::detail::intervalMultiply;
 using footballsim::detail::intervalSqrt;
@@ -72,11 +74,33 @@ void testOverflowAndSubnormalAreNotSilent() {
            "addition overflow is reported as unsupported arithmetic");
     expect(!intervalMultiply({huge, huge}, {2.0L, 2.0L}),
            "multiplication overflow is reported as unsupported arithmetic");
+    expect(!intervalAdd({huge, huge}, {0.0L, 0.0L}),
+           "outward expansion that would become infinite is rejected");
     const long double tiny = std::numeric_limits<long double>::denorm_min();
     if (tiny > 0.0L) {
         const auto product = intervalMultiply({tiny, tiny}, {0.5L, 0.5L});
         expect(product && product->contains(0.0L) && product->contains(tiny * 0.5L),
                "underflowed subnormal product remains conservatively enclosed");
+    }
+}
+
+void testUnsupportedRoundingModeFailsClosed() {
+    if (!intervalEnvironmentSupported()) return;
+    const int previous = std::fegetround();
+    if (std::fesetround(FE_UPWARD) == 0) {
+        expect(!intervalAdd({1.0L, 1.0L}, {2.0L, 2.0L}),
+               "non-nearest rounding mode is rejected");
+        expect(!intervalSubtract({2.0L, 2.0L}, {1.0L, 1.0L}),
+               "subtraction also rejects non-nearest rounding mode");
+        expect(!intervalMultiply({2.0L, 2.0L}, {3.0L, 3.0L}),
+               "multiplication also rejects non-nearest rounding mode");
+        expect(!intervalDivide({2.0L, 2.0L}, {1.0L, 1.0L}),
+               "division also rejects non-nearest rounding mode");
+        expect(!intervalSqrt({4.0L, 4.0L}),
+               "square root also rejects non-nearest rounding mode");
+        (void)std::fesetround(previous);
+    } else {
+        expect(false, "test platform can switch floating-point rounding mode");
     }
 }
 
@@ -89,6 +113,7 @@ int main() {
     testDivisionRejectsZeroAndEnclosesQuotients();
     testSquareRootRejectsNegativeAndEnclosesBounds();
     testOverflowAndSubnormalAreNotSilent();
+    testUnsupportedRoundingModeFailsClosed();
     if (failures != 0) {
         std::cerr << failures << " interval arithmetic test(s) failed\n";
         return 1;
