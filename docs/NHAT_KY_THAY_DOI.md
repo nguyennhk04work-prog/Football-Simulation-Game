@@ -1,7 +1,7 @@
 # QLDA-005 — Nhật ký thay đổi dự án
 
 - **Mã tài liệu:** QLDA-005
-- **Phiên bản:** 1.8.33
+- **Phiên bản:** 1.8.34
 - **Trạng thái:** ĐANG THEO DÕI
 - **Ngày cập nhật:** 2026-12-22
 
@@ -480,3 +480,9 @@
 - Added a swept-impact friction test confirming tangential friction is applied after the normal impulse and transfers tangential velocity. GitHub Actions [run #59](https://github.com/nguyennhk04work-prog/Football-Simulation-Game/actions/runs/51049532245) SUCCESS on commit `a3872e518baa0343086088f1675107742f69681f`; Configure, warning-as-error Build and all CTest suites passed.
 - Added a static-player restitution test; GitHub Actions [run #60](https://github.com/nguyennhk04work-prog/Football-Simulation-Game/actions/runs/51049704538) SUCCESS on commit `6670f0684bd902f52f93c839881d0cdb6eaf945e`. Configure, warning-as-error Build and all CTest suites passed.
 - Multi-contact solving, angular response, rotating/deforming capsules, post-impact integration and empirical calibration remain outside scope. See DOC-086.
+
+## CHG-161 — World-Step Contact Scheduling Proposal (2026-12-22)
+
+- Added DOC-087 as an architecture proposal for sequencing motion prediction, earliest-TOI selection, contact response, remaining-step advancement and deterministic contact events.
+- The proposal explicitly leaves timestep policy/units, entity ID/tie policy, simultaneous-contact handling, iteration budget, 2D-to-3D player capsule mapping and event schema open.
+- No runtime coordinator or physical defaults were implemented. The proposal must be reviewed before the next integration layer is coded.
