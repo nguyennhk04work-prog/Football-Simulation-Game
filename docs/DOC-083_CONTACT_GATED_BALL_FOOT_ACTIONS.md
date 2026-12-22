@@ -2,14 +2,14 @@
 
 - **Version:** 0.1.0
 - **Date:** 2026-12-22
-- **Status:** Implemented; GitHub Actions #47 SUCCESS.
+- **Status:** Implemented; GitHub Actions #51 SUCCESS.
 - **Scope:** Engine-independent gate connecting existing kick/pass/trap primitives to a capsule-based foot/ankle contact query.
 
 ## 1. Geometry and action gate
 
 `applyBallFootAction()` builds a ball sphere from `action.ball.position` and caller-supplied `ballRadius`, then queries it against a caller-supplied capsule foot proxy using the existing sphere/capsule contact routine.
 
-Kick, pass or trap is applied only when the spheres overlap or exactly touch. A separated pair returns no contact, preserves the original ball state and discards the candidate action response. The existing action API is still used to validate and compute the candidate response without side effects.
+Kick, pass or trap is applied only when the ball sphere and foot capsule overlap or exactly touch. A separated pair returns no contact, preserves the original ball state and discards the candidate action response. The existing action API is still used to validate and compute the candidate response without side effects.
 
 The returned contact normal points from the foot proxy toward the ball, following the existing first-shape/second-shape convention.
 
@@ -19,11 +19,11 @@ Ball radius, foot-proxy segment endpoints/radius, ball state, player velocity, i
 
 ## 3. Tests
 
-Dedicated `ball_foot_action_tests` covers overlapping kick, separated pass rejection, exact-touch trap acceptance, contact-normal orientation and invalid ball radius and capsule segment contact.
+Dedicated `ball_foot_action_tests` covers overlapping kick, separated pass rejection, exact-touch trap acceptance, contact-normal orientation, invalid ball radius and capsule segment contact, including closest-point contact along the capsule segment.
 
 ## 4. CI verification
 
-GitHub Actions [run #47](https://github.com/nguyennhk04work-prog/Football-Simulation-Game/actions/runs/51043351727) completed SUCCESS on commit `852603d3f2ebcbce25e8d226135396a77fb35f71`. CMake Configure, warning-as-error Build and all CTest suites passed, including `ball_foot_action_tests`.
+GitHub Actions [run #51](https://github.com/nguyennhk04work-prog/Football-Simulation-Game/actions/runs/51047311802) completed SUCCESS on commit `9e24b23f35fda612d43ec1efe4999359205059b5`. CMake Configure, warning-as-error Build and all CTest suites passed, including the capsule-based `ball_foot_action_tests`. CMake Configure, warning-as-error Build and all CTest suites passed, including `ball_foot_action_tests`.
 
 ## 5. Boundaries
 
