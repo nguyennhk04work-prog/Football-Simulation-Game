@@ -41,24 +41,12 @@ WorldStepResult stepWorld(const WorldStepInput& input) {
     if (!input.ballAcceleration.isFinite()) {
         throw std::invalid_argument("world ball acceleration must be finite");
     }
-    const bool acceleratedBall = activeAcceleration.x != 0.0 ||
-                                 activeAcceleration.y != 0.0 ||
-                                 activeAcceleration.z != 0.0;
+    const bool acceleratedBall = input.ballAcceleration.x != 0.0 ||
+                                 input.ballAcceleration.y != 0.0 ||
+                                 input.ballAcceleration.z != 0.0;
     if (input.staticPlane) {
         (void)sweepSphereAgainstPlane(input.ball.center, input.ball.center,
                                       input.ball.radius, *input.staticPlane);
-        const double clearance = input.staticPlane->normal.x * input.ball.center.x +
-                                 input.staticPlane->normal.y * input.ball.center.y +
-                                 input.staticPlane->normal.z * input.ball.center.z -
-                                 input.staticPlane->offset - input.ball.radius;
-        const double normalVelocity =
-            input.staticPlane->normal.x * input.ballBody.velocity.x +
-            input.staticPlane->normal.y * input.ballBody.velocity.y +
-            input.staticPlane->normal.z * input.ballBody.velocity.z;
-        const double normalAcceleration =
-            input.staticPlane->normal.x * input.ballAcceleration.x +
-            input.staticPlane->normal.y * input.ballAcceleration.y +
-            input.staticPlane->normal.z * input.ballAcceleration.z;
 
     }
 
