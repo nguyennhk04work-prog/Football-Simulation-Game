@@ -354,3 +354,11 @@ Trước khi thay đổi nội dung đã duyệt, kiểm tra sổ quyết địn
 - Bổ sung 3 negative tests cho ba điều kiện trên. Giữ nguyên quy tắc cho phép sự kiện cùng timestamp khi độ chính xác khai báo không phân biệt được thứ tự.
 - GitHub Actions [run #37](https://github.com/nguyennhk04work-prog/Football-Simulation-Game/actions/runs/51005254533) SUCCESS, commit `21837e03b1e1f1068844e629677fee8a21bc53e4`; cả 9 bước chính đều thành công. Run bao gồm W0 unit tests, registry 88 thuộc tính, W1 schema/semantic tests và CLI ba fixture PHY_03.
 - DOC-068 cập nhật GAP-04: structural chronology đã được thực thi; actor-visible evidence và causal/domain interpretation vẫn cần review. CI pass chỉ áp dụng cho code tại commit nêu trên; các commit tiếp theo trong lượt này chỉ cập nhật tài liệu.
+
+
+## W1 — assertion contract guard (CI run #40)
+
+- JSON Schema hiện chỉ chấp nhận bốn comparison mode được DOC-063 khai báo: EXACT, SET_MEMBERSHIP, REFERENCE_EQUALITY, MUST_BE_ABSENT. Bổ sung hỗ trợ trường evidence_refs và adjudication_ref tùy chọn.
+- Semantic validator kiểm tra assertion_id không trùng trong từng namespace expected_execution/expected_assessment; mọi evidence_refs/adjudication_ref nếu được khai báo phải trỏ tới event, opportunity, observation hoặc annotation có thật trong fixture.
+- Bổ sung 3 negative tests: comparison mode ngoài danh sách, evidence ref không tồn tại, assertion ID trùng. GitHub Actions [run #40](https://github.com/nguyennhk04work-prog/Football-Simulation-Game/actions/runs/51006400931) SUCCESS trên commit `7d4b0234fd988b598689907be35e110a76880b3a`; đủ 9 bước chính.
+- Phạm vi còn mở: validator chưa tự phân loại assertion nào phụ thuộc domain adjudication để bắt buộc evidence; chưa xác thực semantic target path. Không tuyên bố full conformance DOC-063.
