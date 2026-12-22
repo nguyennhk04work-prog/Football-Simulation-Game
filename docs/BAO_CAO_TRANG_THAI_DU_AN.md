@@ -1,7 +1,7 @@
 # QLDA-004 — Báo cáo trạng thái dự án
 
 - **Mã tài liệu:** QLDA-004
-- **Phiên bản:** 1.2.6
+- **Phiên bản:** 1.2.7
 - **Trạng thái:** ĐÃ XÁC MINH tại thời điểm 2026-12-22
 - **Ngày cập nhật:** 2026-12-22
 - **Mục đích:** Điểm bắt đầu nhanh cho mọi cuộc trò chuyện và phiên làm việc mới.
@@ -61,6 +61,13 @@ Không được mô tả các đề xuất này là quyết định chính thứ
 - Đã bổ sung identity pair theo namespace `source_system_id + source_event_id` trong schema v0.5 draft và các semantic guards: đủ cặp, unique trong cùng namespace, không nhầm hai producer khác nhau khi local ID trùng.
 - CI #74 SUCCESS. Đây chỉ là kiểm soát định danh khi nhập nguồn; chưa tự nhận diện cùng một cú chạm vật lý giữa các nguồn telemetry khác nhau.
 - FT vẫn draft partial; production v0.4.0, scoring, OVR/G10 và gameplay không đổi.
+
+## 4.4 AUD-002 W1 — First-touch observation reference integrity
+
+- Đã bổ sung ba kiểm thử draft-only: observation trỏ nhầm opportunity bị từ chối; event reference của observation không resolve bị từ chối; observation reference bị dangling bị từ chối.
+- GitHub Actions [#110](https://github.com/nguyennhk04work-prog/Football-Simulation-Game/actions/runs/51024065958) SUCCESS trên commit `4fa5808aad542968a0ad6a5594142f3657fdff33`. Toàn bộ workflow pass: compile, W0 tests, registry 88 thuộc tính, W1 schema/semantic tests và năm fixture PHY_03.
+- Đây là kiểm chứng integrity của tham chiếu trong v0.5 draft, không phải xác nhận domain validity hoặc tăng row-specific executable coverage. Production v0.4.0, DEC-027, source definitions, scoring, OVR/G10 và gameplay runtime không đổi.
+- Coverage W1 giữ nguyên 5/67 executable, 17/67 typed-draft partial, 45/67 design-only.
 
 ## 5. Phạm vi rà soát nhiều cuộc trò chuyện
 Đã rà soát repository và phần ngữ cảnh hội thoại hiện có. Không thể khẳng định đã đọc toàn bộ hai cuộc trò chuyện khác chỉ dựa trên việc chúng thuộc cùng Project. Những quyết định chỉ tồn tại trong lịch sử hai cuộc trò chuyện nhưng chưa được đưa vào ngữ cảnh hoặc tài liệu vẫn có thể chưa được hợp nhất. Xem [Báo cáo rà soát và hợp nhất](BAO_CAO_RA_SOAT_HOP_NHAT.md).
