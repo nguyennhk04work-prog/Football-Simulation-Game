@@ -37,7 +37,7 @@ void testKickRequiresFootOverlap() {
     const BallFootActionInput input{
         {BallActionType::Kick, {{0.0, 0.0, 0.0}, {1.0, 0.0, 0.0}},
          {}, {4.0, 0.0, 0.0}, 2.0, 0.0},
-        {{1.0, 0.0, 0.0}, 0.5},
+        {{1.0, 0.0, 0.0}, {1.0, 0.0, 0.0}, 0.5},
         0.5
     };
     const auto result = applyBallFootAction(input);
@@ -51,7 +51,7 @@ void testSeparatedFootDoesNotApplyAction() {
     const BallFootActionInput input{
         {BallActionType::Pass, {{}, {2.0, 0.0, 0.0}}, {},
          {0.0, 6.0, 0.0}, 1.0, 0.0},
-        {{3.0, 0.0, 0.0}, 0.25},
+        {{3.0, 0.0, 0.0}, {3.0, 0.0, 0.0}, 0.25},
         0.25
     };
     const auto result = applyBallFootAction(input);
@@ -65,7 +65,7 @@ void testExactTouchCountsAsContact() {
     const BallFootActionInput input{
         {BallActionType::Trap, {{}, {4.0, 0.0, 0.0}}, {1.0, 0.0, 0.0},
          {}, 0.43, 0.0},
-        {{1.0, 0.0, 0.0}, 0.5},
+        {{1.0, 0.0, 0.0}, {1.0, 0.0, 0.0}, 0.5},
         0.5
     };
     const auto result = applyBallFootAction(input);
@@ -74,11 +74,25 @@ void testExactTouchCountsAsContact() {
     expectNear(result.action.ball.velocity.x, 1.0, "touching trap uses existing trap response");
 }
 
+void testCapsuleSegmentContactUsesClosestPoint() {
+    const BallFootActionInput input{
+        {BallActionType::Kick, {{0.0, 0.0, 0.0}, {}},
+         {}, {0.0, 2.0, 0.0}, 1.0, 0.0},
+        {{-1.0, 0.0, 0.0}, {1.0, 0.0, 0.0}, 0.25},
+        0.5
+    };
+    const auto result = applyBallFootAction(input);
+    expect(result.contact.has_value(), "ball contacts capsule along its segment");
+    expect(result.action.applied, "capsule segment contact permits kick");
+    expectNear(result.contact->normal.x, 0.0, "segment contact normal has no x component");
+    expectNear(result.contact->normal.y, -1.0, "segment contact normal points from capsule toward ball");
+}
+
 void testInvalidRadiusIsRejected() {
     expectThrows([] {
         (void)applyBallFootAction({
             {BallActionType::Kick, {}, {}, {}, 1.0, 0.0},
-            {{}, 0.5},
+            {{}, {}, 0.5},
             0.0
         });
     }, "zero ball radius is rejected");
@@ -90,6 +104,7 @@ int main() {
     testKickRequiresFootOverlap();
     testSeparatedFootDoesNotApplyAction();
     testExactTouchCountsAsContact();
+    testCapsuleSegmentContactUsesClosestPoint();
     testInvalidRadiusIsRejected();
 
     if (failures != 0) {
