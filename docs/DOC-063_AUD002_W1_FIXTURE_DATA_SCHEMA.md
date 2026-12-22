@@ -55,7 +55,7 @@ Do not embed personal identifying information in fixture actor identifiers. Use 
 
 ## 4. Canonical fixture envelope
 
-The following JSON is illustrative and normative for field meaning, but not yet a machine-enforced JSON Schema. In v0.2.0, `expected` is split into two independent namespaces: `expected_execution` concerns whether the fixture package can be parsed and executed; `expected_assessment` concerns the expected state of an opportunity/assessment. These must never be conflated.
+The following JSON is illustrative and normative for field meaning, but not yet a machine-enforced JSON Schema. In v0.2.0, `expected` was split into two independent namespaces: `expected_execution` concerns whether the fixture package can be parsed and executed; `expected_assessment` concerns the expected state of an opportunity/assessment. These must never be conflated.
 
 ```json
 {
@@ -325,4 +325,4 @@ This document does not approve:
 - independent TECH_02 and BALL_01 scoring;
 - scientific or construct-validity conclusions.
 
-DOC-063 v0.2.0 remains a design proposal until separately reviewed and approved. Version 0.4.0 retains the v0.3.0 vocabulary provenance requirements and separates opportunity-cohort denominators from endpoint-specific assessable denominators. It also supports mixed/partial assessment states at the opportunity and endpoint levels, so a censored endpoint does not erase an eligible trial or imply that every other endpoint is unavailable. It does not close the domain-adjudication or source-provenance gates.
+DOC-063 v0.4.0 remains a design proposal until separately reviewed and approved. Version 0.4.0 retains the v0.3.0 vocabulary provenance requirements and separates opportunity-cohort denominators from endpoint-specific assessable denominators. It also supports mixed/partial assessment states at the opportunity and endpoint levels, so a censored endpoint does not erase an eligible trial or imply that every other endpoint is unavailable. It does not close the domain-adjudication or source-provenance gates.
