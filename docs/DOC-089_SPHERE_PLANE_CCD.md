@@ -1,8 +1,8 @@
 # DOC-089 — Generic Sphere-Plane Continuous Collision Detection
 
-- Version: 0.1.0
+- Version: 0.2.0
 - Date: 2026-12-22
-- Status: IMPLEMENTED PRIMITIVE — CI #79–#83 SUCCESS
+- Status: IMPLEMENTED PRIMITIVES — CI #79–#83 and #92 SUCCESS
 - Related: DOC-076, DOC-088
 
 ## 1. Purpose
@@ -36,11 +36,21 @@ Provide a geometry-only continuous collision query for a sphere moving linearly 
 ## 5. Explicit limitations
 
 - Infinite static plane only; no finite pitch rectangle, boundary edge, goal frame, post, crossbar or net.
-- No acceleration/gravity trajectory, curved sweep, rotating plane or moving plane.
+- No moving or rotating plane.
+- Added a separate exact constant-acceleration sphere-plane query in v0.2.0; this remains a geometry query and is not yet integrated into World-Step.
 - No impulse/friction/positional response.
 - Not integrated into World-Step; ball-ground scheduling and remainder-of-step integration remain future work.
 - No physical calibration or gameplay tuning is implied.
 
-## 6. Next gate
+## 6. Constant-acceleration plane sweep — v0.2.0
 
-Before integrating this primitive into World-Step, define deterministic ordering between player and plane contacts, time advancement and response ownership, repeated zero-time contact policy, and the interaction between force integration and contact iteration budgets. Keep all coefficients caller-supplied until scenario evidence supports calibration.
+- Added `sweepAcceleratedSphereAgainstPlane(start, initialVelocity, acceleration, durationSeconds, radius, plane)`.
+- Solves the signed plane-clearance equation as a quadratic in physical time and returns the earliest valid root in the requested interval.
+- Uses the first non-negative root when a trajectory crosses the plane twice; reports initial penetration at time zero; returns no hit for a miss or a trajectory moving away.
+- Contact point is evaluated on the accelerated trajectory and projected to the plane surface. Returned timeFraction is normalized to [0, 1].
+- Tests cover gravity-driven impact, two-root first-impact selection, miss, initial overlap, invalid duration and invalid plane normal.
+- CI #92 SUCCESS: Configure, warning-as-error Build and 7/7 CTest suites passed.
+
+## 7. Explicit next gate
+
+The accelerated plane query is not yet integrated into World-Step. Before doing so, define how the coordinator advances player capsules while the ball follows a curved trajectory, how velocity is updated at impact, and how the remaining interval is resumed after response. Keep all coefficients caller-supplied until scenario evidence supports calibration.
