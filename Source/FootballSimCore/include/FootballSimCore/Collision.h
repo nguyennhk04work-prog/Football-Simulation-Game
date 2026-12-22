@@ -38,6 +38,20 @@ struct ContactGeometry {
     const CollisionFilter& second
 ) noexcept;
 
+// A swept sphere moves linearly from startCenter to endCenter over normalized time [0, 1].
+// The target sphere is stationary during the sweep. Initial overlap returns timeFraction 0.
+struct SweptSphereHit {
+    double timeFraction{};
+    ContactGeometry contact{};
+};
+
+[[nodiscard]] std::optional<SweptSphereHit> sweepSphereAgainstSphere(
+    const Vec3& startCenter,
+    const Vec3& endCenter,
+    double movingRadius,
+    const SphereCollider& target
+);
+
 // Returns contact geometry for overlapping/touching spheres; otherwise nullopt.
 [[nodiscard]] std::optional<ContactGeometry> querySphereSphereContact(
     const SphereCollider& first,
