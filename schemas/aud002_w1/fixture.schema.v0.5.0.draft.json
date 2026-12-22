@@ -1123,6 +1123,25 @@
             ]
           }
         }
+      ],
+      "allOf": [
+        {
+          "if": {
+            "properties": {
+              "response_state": {
+                "const": "DETECTED"
+              }
+            },
+            "required": [
+              "response_state"
+            ]
+          },
+          "then": {
+            "required": [
+              "detection_event_id"
+            ]
+          }
+        }
       ]
     },
     "decisionResponseRecord": {
