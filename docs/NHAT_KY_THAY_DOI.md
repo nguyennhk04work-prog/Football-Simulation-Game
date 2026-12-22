@@ -263,3 +263,6 @@
 
 
 | 2026-12-22 | CHG-080 | AUD-002 — W1-B measurement contract design | Tạo DOC-053 cho 10 thuộc tính còn lại của W1: PHY_02/03, ATTACK_01/02/04/05, DEF_01/02, GK_01/03. Đặc tả raw observables, event windows, eligible opportunities, controls, fixtures, actor-observation envelope và causal attribution. Ghi nhận các điểm chưa chốt về protocol, đơn vị, opportunity và phân biệt construct. Không tạo measure ID chính thức, không thay data class/OVR/runtime. | CANDIDATE — DOMAIN/MEASUREMENT REVIEW REQUIRED |
+
+
+| 2026-12-22 | CHG-081 | AUD-002 — W1 source consistency audit | Tạo DOC-054, đối chiếu 21 W1 IDs giữa backlog, DOC-052/053 và AUD-002 V2.1 sheet 27. Xác nhận 21/21 coverage, 0 duplicate; 16/21 matrix rows còn generic/underspecified và phát hiện hai mismatch rõ giữa construct và method text ở ATTR_PHY_02 (maximum velocity vs movement efficiency/cost) và ATTR_ATTACK_04 (run timing vs physical maintenance/cost). Đề xuất sửa nhưng không thay workbook/measure ID/score/OVR/runtime. | AUDIT COMPLETE — SOURCE CORRECTIONS PENDING OWNER REVIEW |
