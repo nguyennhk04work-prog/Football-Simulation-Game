@@ -1,7 +1,7 @@
 # DOC-009 — Danh mục tài liệu chuẩn của dự án
 
 - **Mã tài liệu:** DOC-009
-- **Phiên bản:** 1.1.5
+- **Phiên bản:** 1.1.6
 - **Trạng thái:** ĐÃ XÁC MINH
 - **Ngày cập nhật:** 2026-12-22
 - **Định nghĩa:** Danh mục tra cứu tài liệu chính thức trong kho dự án.
@@ -36,7 +36,7 @@
 | DOC-013 | KINH_TE_BOX_DRAW.md | Kinh tế cày chay và Box Draw | 1.0.1 | NGUYÊN TẮC ĐÃ DUYỆT; CÂN BẰNG CHỜ MÔ PHỎNG |
 | DOC-014 | BAO_CAO_RA_SOAT_WORKBOOK_NEN_TANG_V1.md | Báo cáo rà soát workbook nền tảng dữ liệu V1 | 1.0.0 | ĐÃ XÁC MINH KẾT QUẢ RÀ SOÁT |
 | DOC-015 | DE_XUAT_BAN_DO_THUC_THE_DINH_DANH_V0_1.md | Bản đồ thực thể và định danh V0.1 | 0.1.7 | ĐÃ DUYỆT BASELINE KHÁI NIỆM (Q-001 đến Q-007) |
-| DOC-016 | AUD_002_RA_SOAT_TU_DIEN_THUOC_TINH_PLAYER_DNA.md | AUD-002 — Rà soát và chuẩn hóa từ điển thuộc tính Player DNA | 0.3.0 | ĐANG TRIỂN KHAI; NHÓM KỸ THUẬT VÀ THỂ CHẤT CHỜ DUYỆT |
+| DOC-016 | AUD_002_RA_SOAT_TU_DIEN_THUOC_TINH_PLAYER_DNA.md | AUD-002 — Rà soát và chuẩn hóa từ điển thuộc tính Player DNA | 0.4.0 | ĐANG TRIỂN KHAI; NHÓM KỸ THUẬT, THỂ CHẤT VÀ TƯ DUY & TÂM LÝ CHỜ DUYỆT |
 
 ## 3. Quyết định kiến trúc
 
