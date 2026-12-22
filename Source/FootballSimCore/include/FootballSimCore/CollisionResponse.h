@@ -33,6 +33,16 @@ struct PositionalCorrectionResult {
     double restitution
 );
 
+// Applies a Coulomb-limited tangential impulse after the normal impulse is known.
+// Friction coefficient and normal impulse magnitude are caller-supplied and non-negative.
+[[nodiscard]] CollisionImpulseResult resolveFrictionImpulse(
+    const CollisionBodyState& first,
+    const CollisionBodyState& second,
+    const ContactGeometry& contact,
+    double normalImpulseMagnitude,
+    double frictionCoefficient
+);
+
 // Computes mass-weighted separation offsets. The caller applies these to positions.
 // Slop and correction percentage are caller-supplied; no game tuning is embedded.
 [[nodiscard]] PositionalCorrectionResult computePositionalCorrection(
