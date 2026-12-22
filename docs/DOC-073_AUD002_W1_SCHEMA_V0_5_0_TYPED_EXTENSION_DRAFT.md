@@ -197,3 +197,8 @@ The draft semantic harness now rejects reuse of the same observation ID across m
 ### 8.8 Reception phase-reference uniqueness — 2026-12-22
 
 The draft semantic harness now rejects a repeated observation ID within the same temporal phase list, in addition to rejecting one ID assigned across different phases. This prevents a duplicated reference from being counted twice inside incoming-state, contact, or post-contact evidence. A synthetic negative test covers a repeated incoming-state reference. The cross-phase overlap guard remains in place. GitHub Actions run #81 (51019361773) completed SUCCESS, including W0 unit tests, 88-attribute registry validation, W1 schema/semantic tests, and five synthetic PHY_03 CLI fixtures. Production v0.4.0 and gameplay runtime remain unchanged.
+
+
+### 8.9 Cognition response chronology bounded by known cue closure — 2026-12-22
+
+The isolated AUD-002 W1 v0.5.0 draft semantic harness now rejects both detection and decision responses that occur after a referenced cue's explicitly recorded closure event. Equality at the closure timestamp remains accepted by the order guard; no reaction-time threshold, timeout inference, or cue-closure event is synthesized. Four synthetic positive/negative tests cover detection/decision after closure and equality at closure. The production v0.4.0 schema/validator/CLI, source definitions, scoring, OVR/G10 and gameplay runtime remain unchanged. CI result is pending at the time of this note.
