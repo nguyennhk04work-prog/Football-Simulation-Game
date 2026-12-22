@@ -92,6 +92,15 @@
           "evidence_refs": [
             "AG03-EV-APPROACH"
           ]
+        },
+        {
+          "endpoint_id": "stabilization_time",
+          "observation_id": null,
+          "assessment_state": "INVALID",
+          "reason_code": "INELIGIBLE_TRIAL",
+          "evidence_refs": [
+            "AG03-EV-APPROACH"
+          ]
         }
       ]
     }
@@ -192,6 +201,15 @@
             "observation_id": "AG03-OBS-APPROACH",
             "assessment_state": "INVALID",
             "reason_code": "INVALID_APPROACH_SPEED",
+            "evidence_refs": [
+              "AG03-EV-APPROACH"
+            ]
+          },
+          {
+            "endpoint_id": "stabilization_time",
+            "observation_id": null,
+            "assessment_state": "INVALID",
+            "reason_code": "INELIGIBLE_TRIAL",
             "evidence_refs": [
               "AG03-EV-APPROACH"
             ]
