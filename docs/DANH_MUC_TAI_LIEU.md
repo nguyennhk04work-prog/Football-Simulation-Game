@@ -1,7 +1,7 @@
 # DOC-009 — Danh mục tài liệu chuẩn của dự án
 
 - **Mã tài liệu:** DOC-009
-- **Phiên bản:** 1.3.3
+- **Phiên bản:** 1.3.4
 - **Trạng thái:** ĐÃ XÁC MINH
 - **Ngày cập nhật:** 2026-12-22
 - **Định nghĩa:** Danh mục tra cứu tài liệu chính thức trong kho dự án.
@@ -74,3 +74,6 @@
 
 
 - GitHub Actions workflow `.github/workflows/measurement-contract-tests.yml` đã được tạo, trạng thái active; chưa có workflow run nên chưa xác nhận unit tests PASS.
+
+
+- CI AUD-002: run #1 thất bại ở setup-python do `cache: false` không được hỗ trợ; đã bỏ cấu hình này. Run #2 đang QUEUED khi cập nhật catalog; chưa xác nhận unit tests PASS.
