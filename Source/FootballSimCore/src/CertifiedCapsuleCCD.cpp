@@ -180,7 +180,39 @@ CertifiedCCDResult queryCertifiedAcceleratedSphereAgainstTranslatingCapsule(
         return {CCDQueryStatus::Hit,
             CertifiedSweptSphereHit{0.0, 0.0, *contact}};
     }
-    if (initial->containsZero()) return uncertainResult();
+    if (initial->containsZero()) {
+        // At exact point-capsule touch, certify immediate separation from the
+        // interval derivative. General segment-endpoint touches remain uncertain.
+        if (exactPointCapsule) {
+            const auto xv = detail::intervalMultiply(relativeStart[0], relativeVelocity[0]);
+            const auto yv = detail::intervalMultiply(relativeStart[1], relativeVelocity[1]);
+            const auto zv = detail::intervalMultiply(relativeStart[2], relativeVelocity[2]);
+            if (!xv || !yv || !zv) return uncertainResult();
+            const auto firstDerivative = sum3(*xv, *yv, *zv);
+            if (!firstDerivative) return uncertainResult();
+            if (firstDerivative->lower > 0.0L) {
+                return {CCDQueryStatus::NoHit, std::nullopt};
+            }
+            if (firstDerivative->containsZero()) {
+                const auto xx = square(relativeVelocity[0]);
+                const auto yy = square(relativeVelocity[1]);
+                const auto zz = square(relativeVelocity[2]);
+                const auto xa = detail::intervalMultiply(relativeStart[0], accelerationI[0]);
+                const auto ya = detail::intervalMultiply(relativeStart[1], accelerationI[1]);
+                const auto za = detail::intervalMultiply(relativeStart[2], accelerationI[2]);
+                if (!xx || !yy || !zz || !xa || !ya || !za) return uncertainResult();
+                const auto speedSquared = sum3(*xx, *yy, *zz);
+                const auto positionAcceleration = sum3(*xa, *ya, *za);
+                if (!speedSquared || !positionAcceleration) return uncertainResult();
+                const auto secondDerivative = detail::intervalAdd(*speedSquared, *positionAcceleration);
+                if (!secondDerivative) return uncertainResult();
+                if (secondDerivative->lower > 0.0L) {
+                    return {CCDQueryStatus::NoHit, std::nullopt};
+                }
+            }
+        }
+        return uncertainResult();
+    }
     if (durationSeconds == 0.0) return {CCDQueryStatus::NoHit, std::nullopt};
 
     struct WorkItem { NumericInterval interval; std::size_t depth; };
