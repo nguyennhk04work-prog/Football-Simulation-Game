@@ -3,15 +3,16 @@
 #include "FootballSimCore/IntervalArithmetic.h"
 
 #include <algorithm>
+#include <array>
 #include <cmath>
 #include <cstddef>
-#include <limits>
 #include <vector>
 
 namespace footballsim {
 namespace {
 using detail::NumericInterval;
 using OptionalInterval = std::optional<NumericInterval>;
+using IntervalVector = std::array<NumericInterval, 3>;
 
 [[nodiscard]] OptionalInterval point(long double value) noexcept {
     return detail::makeInterval(value, value);
@@ -26,7 +27,7 @@ using OptionalInterval = std::optional<NumericInterval>;
     return detail::makeInterval(detail::roundDown(lo), detail::roundUp(hi));
 }
 
-[[nodiscard]] OptionalInterval add3(
+[[nodiscard]] OptionalInterval sum3(
     const NumericInterval& a, const NumericInterval& b,
     const NumericInterval& c) noexcept {
     const auto ab = detail::intervalAdd(a, b);
@@ -34,65 +35,50 @@ using OptionalInterval = std::optional<NumericInterval>;
 }
 
 [[nodiscard]] OptionalInterval evaluateClearance(
-    const Vec3& relativeStart, const Vec3& relativeVelocity,
-    const Vec3& acceleration, long double duration,
-    const Vec3& segment, long double segmentSquared,
-    long double combinedRadius, const NumericInterval& time) noexcept {
+    const IntervalVector& relativeStart, const IntervalVector& relativeVelocity,
+    const IntervalVector& acceleration, const IntervalVector& segment,
+    const NumericInterval& segmentSquared, const NumericInterval& combinedRadius,
+    long double duration, const NumericInterval& time) noexcept {
     const auto t2 = square(time);
     const auto half = point(0.5L);
     const auto durationI = point(duration);
-    const auto duration2 = point(duration * duration);
-    const auto radius = point(combinedRadius);
-    if (!t2 || !half || !durationI || !duration2 || !radius) return std::nullopt;
+    const auto duration2 = detail::intervalMultiply(*durationI, *durationI);
+    if (!t2 || !half || !durationI || !duration2) return std::nullopt;
     const auto linearScale = detail::intervalMultiply(*durationI, time);
     const auto quadraticScale0 = detail::intervalMultiply(*half, *duration2);
     if (!linearScale || !quadraticScale0) return std::nullopt;
     const auto quadraticScale = detail::intervalMultiply(*quadraticScale0, *t2);
     if (!quadraticScale) return std::nullopt;
 
-    const long double q0[3] = {relativeStart.x, relativeStart.y, relativeStart.z};
-    const long double qv[3] = {relativeVelocity.x, relativeVelocity.y, relativeVelocity.z};
-    const long double qa[3] = {acceleration.x, acceleration.y, acceleration.z};
-    const long double d[3] = {segment.x, segment.y, segment.z};
-    NumericInterval q[3]{};
+    IntervalVector q{};
     for (std::size_t i = 0; i < 3; ++i) {
-        const auto base = point(q0[i]);
-        const auto velocity = point(qv[i]);
-        const auto accel = point(qa[i]);
-        if (!base || !velocity || !accel) return std::nullopt;
-        const auto linear = detail::intervalMultiply(*velocity, *linearScale);
-        const auto quadratic = detail::intervalMultiply(*accel, *quadraticScale);
+        const auto linear = detail::intervalMultiply(relativeVelocity[i], *linearScale);
+        const auto quadratic = detail::intervalMultiply(acceleration[i], *quadraticScale);
         if (!linear || !quadratic) return std::nullopt;
-        const auto sum = add3(*base, *linear, *quadratic);
-        if (!sum) return std::nullopt;
-        q[i] = *sum;
+        const auto value = sum3(relativeStart[i], *linear, *quadratic);
+        if (!value) return std::nullopt;
+        q[i] = *value;
     }
 
     NumericInterval projection{0.0L, 0.0L};
-    if (segmentSquared > 0.0L) {
-        const auto dx = point(d[0]);
-        const auto dy = point(d[1]);
-        const auto dz = point(d[2]);
-        if (!dx || !dy || !dz) return std::nullopt;
-        const auto x = detail::intervalMultiply(q[0], *dx);
-        const auto y = detail::intervalMultiply(q[1], *dy);
-        const auto z = detail::intervalMultiply(q[2], *dz);
+    if (segmentSquared.upper > 0.0L) {
+        if (segmentSquared.lower <= 0.0L) return std::nullopt;
+        const auto x = detail::intervalMultiply(q[0], segment[0]);
+        const auto y = detail::intervalMultiply(q[1], segment[1]);
+        const auto z = detail::intervalMultiply(q[2], segment[2]);
         if (!x || !y || !z) return std::nullopt;
-        const auto numerator = add3(*x, *y, *z);
-        const auto denominator = point(segmentSquared);
-        if (!numerator || !denominator) return std::nullopt;
-        const auto raw = detail::intervalDivide(*numerator, *denominator);
+        const auto numerator = sum3(*x, *y, *z);
+        if (!numerator) return std::nullopt;
+        const auto raw = detail::intervalDivide(*numerator, segmentSquared);
         if (!raw) return std::nullopt;
         if (raw->upper <= 0.0L) projection = {0.0L, 0.0L};
         else if (raw->lower >= 1.0L) projection = {1.0L, 1.0L};
         else projection = {std::max(0.0L, raw->lower), std::min(1.0L, raw->upper)};
     }
 
-    NumericInterval residual[3]{};
+    IntervalVector residual{};
     for (std::size_t i = 0; i < 3; ++i) {
-        const auto component = point(d[i]);
-        if (!component) return std::nullopt;
-        const auto along = detail::intervalMultiply(*component, projection);
+        const auto along = detail::intervalMultiply(segment[i], projection);
         if (!along) return std::nullopt;
         const auto value = detail::intervalSubtract(q[i], *along);
         if (!value) return std::nullopt;
@@ -101,9 +87,9 @@ using OptionalInterval = std::optional<NumericInterval>;
     const auto xx = square(residual[0]);
     const auto yy = square(residual[1]);
     const auto zz = square(residual[2]);
-    const auto rr = detail::intervalMultiply(*radius, *radius);
+    const auto rr = detail::intervalMultiply(combinedRadius, combinedRadius);
     if (!xx || !yy || !zz || !rr) return std::nullopt;
-    const auto distance2 = add3(*xx, *yy, *zz);
+    const auto distance2 = sum3(*xx, *yy, *zz);
     return distance2 ? detail::intervalSubtract(*distance2, *rr) : std::nullopt;
 }
 
@@ -133,33 +119,58 @@ CertifiedCCDResult queryCertifiedAcceleratedSphereAgainstTranslatingCapsule(
     }
     if (!detail::intervalEnvironmentSupported()) return uncertainResult();
 
-    const Vec3 segment{
-        startCapsule.segmentEnd.x - startCapsule.segmentStart.x,
-        startCapsule.segmentEnd.y - startCapsule.segmentStart.y,
-        startCapsule.segmentEnd.z - startCapsule.segmentStart.z};
-    const long double dx = segment.x, dy = segment.y, dz = segment.z;
-    const long double segmentSquared = dx * dx + dy * dy + dz * dz;
-    const long double combinedRadius =
-        static_cast<long double>(movingRadius) + startCapsule.radius;
-    if (!std::isfinite(segmentSquared) || !std::isfinite(combinedRadius)) {
-        return uncertainResult();
+    const double first[3] = {startCenter.x, startCenter.y, startCenter.z};
+    const double capFirst[3] = {startCapsule.segmentStart.x,
+        startCapsule.segmentStart.y, startCapsule.segmentStart.z};
+    const double capLast[3] = {startCapsule.segmentEnd.x,
+        startCapsule.segmentEnd.y, startCapsule.segmentEnd.z};
+    const double velocity[3] = {initialVelocity.x, initialVelocity.y, initialVelocity.z};
+    const double capVelocity[3] = {capsuleVelocity.x, capsuleVelocity.y, capsuleVelocity.z};
+    const double accel[3] = {acceleration.x, acceleration.y, acceleration.z};
+
+    IntervalVector relativeStart{}, relativeVelocity{}, segment{}, accelerationI{};
+    NumericInterval segmentSquared{0.0L, 0.0L};
+    for (std::size_t i = 0; i < 3; ++i) {
+        const auto p = point(first[i]);
+        const auto cp = point(capFirst[i]);
+        const auto ce = point(capLast[i]);
+        const auto v = point(velocity[i]);
+        const auto cv = point(capVelocity[i]);
+        const auto a = point(accel[i]);
+        if (!p || !cp || !ce || !v || !cv || !a) return uncertainResult();
+        const auto r0 = detail::intervalSubtract(*p, *cp);
+        const auto rv = detail::intervalSubtract(*v, *cv);
+        const auto d = detail::intervalSubtract(*ce, *cp);
+        if (!r0 || !rv || !d) return uncertainResult();
+        relativeStart[i] = *r0;
+        relativeVelocity[i] = *rv;
+        segment[i] = *d;
+        accelerationI[i] = *a;
+        const auto componentSquared = square(*d);
+        if (!componentSquared) return uncertainResult();
+        const auto accumulated = detail::intervalAdd(segmentSquared, *componentSquared);
+        if (!accumulated) return uncertainResult();
+        segmentSquared = *accumulated;
     }
 
-    const Vec3 relativeStart{
-        startCenter.x - startCapsule.segmentStart.x,
-        startCenter.y - startCapsule.segmentStart.y,
-        startCenter.z - startCapsule.segmentStart.z};
-    const Vec3 relativeVelocity{
-        initialVelocity.x - capsuleVelocity.x,
-        initialVelocity.y - capsuleVelocity.y,
-        initialVelocity.z - capsuleVelocity.z};
-    if (!relativeStart.isFinite() || !relativeVelocity.isFinite()) {
-        return uncertainResult();
-    }
+    const auto movingR = point(movingRadius);
+    const auto capsuleR = point(startCapsule.radius);
+    if (!movingR || !capsuleR) return uncertainResult();
+    const auto combinedRadius = detail::intervalAdd(*movingR, *capsuleR);
+    if (!combinedRadius) return uncertainResult();
+
+    // Exactly coincident represented endpoints define a point capsule. If the
+    // computed segment interval straddles zero for a nonzero segment, fail closed.
+    const bool exactPointCapsule =
+        startCapsule.segmentStart.x == startCapsule.segmentEnd.x &&
+        startCapsule.segmentStart.y == startCapsule.segmentEnd.y &&
+        startCapsule.segmentStart.z == startCapsule.segmentEnd.z;
+    if (exactPointCapsule) segmentSquared = {0.0L, 0.0L};
+    else if (segmentSquared.lower <= 0.0L) return uncertainResult();
 
     const auto initial = evaluateClearance(relativeStart, relativeVelocity,
-        acceleration, static_cast<long double>(durationSeconds), segment,
-        segmentSquared, combinedRadius, {0.0L, 0.0L});
+        accelerationI, segment, segmentSquared, *combinedRadius,
+        static_cast<long double>(durationSeconds), {0.0L, 0.0L});
     if (!initial) return uncertainResult();
     if (initial->upper < 0.0L) {
         const auto contact = querySphereCapsuleContact(
@@ -182,18 +193,18 @@ CertifiedCCDResult queryCertifiedAcceleratedSphereAgainstTranslatingCapsule(
         const WorkItem item = work.back();
         work.pop_back();
         const auto enclosure = evaluateClearance(relativeStart, relativeVelocity,
-            acceleration, static_cast<long double>(durationSeconds), segment,
-            segmentSquared, combinedRadius, item.interval);
+            accelerationI, segment, segmentSquared, *combinedRadius,
+            static_cast<long double>(durationSeconds), item.interval);
         if (!enclosure) return uncertainResult();
         if (enclosure->lower > 0.0L) continue;
 
         const auto left = evaluateClearance(relativeStart, relativeVelocity,
-            acceleration, static_cast<long double>(durationSeconds), segment,
-            segmentSquared, combinedRadius,
+            accelerationI, segment, segmentSquared, *combinedRadius,
+            static_cast<long double>(durationSeconds),
             {item.interval.lower, item.interval.lower});
         const auto right = evaluateClearance(relativeStart, relativeVelocity,
-            acceleration, static_cast<long double>(durationSeconds), segment,
-            segmentSquared, combinedRadius,
+            accelerationI, segment, segmentSquared, *combinedRadius,
+            static_cast<long double>(durationSeconds),
             {item.interval.upper, item.interval.upper});
         if (!left || !right) return uncertainResult();
         const int leftSign = strictSign(*left);
@@ -217,12 +228,19 @@ CertifiedCCDResult queryCertifiedAcceleratedSphereAgainstTranslatingCapsule(
                 static_cast<long double>(capsuleVelocity.y) * physicalTime;
             const long double cz = static_cast<long double>(startCapsule.segmentStart.z) +
                 static_cast<long double>(capsuleVelocity.z) * physicalTime;
-            const long double projection = segmentSquared > 0.0L
-                ? std::clamp(((bx-cx)*dx + (by-cy)*dy + (bz-cz)*dz) /
-                    segmentSquared, 0.0L, 1.0L) : 0.0L;
-            const long double px = cx + projection * dx;
-            const long double py = cy + projection * dy;
-            const long double pz = cz + projection * dz;
+            const long double sx = static_cast<long double>(startCapsule.segmentEnd.x) -
+                static_cast<long double>(startCapsule.segmentStart.x);
+            const long double sy = static_cast<long double>(startCapsule.segmentEnd.y) -
+                static_cast<long double>(startCapsule.segmentStart.y);
+            const long double sz = static_cast<long double>(startCapsule.segmentEnd.z) -
+                static_cast<long double>(startCapsule.segmentStart.z);
+            const long double lengthSquared = sx*sx + sy*sy + sz*sz;
+            const long double projection = lengthSquared > 0.0L
+                ? std::clamp(((bx-cx)*sx + (by-cy)*sy + (bz-cz)*sz) /
+                    lengthSquared, 0.0L, 1.0L) : 0.0L;
+            const long double px = cx + projection * sx;
+            const long double py = cy + projection * sy;
+            const long double pz = cz + projection * sz;
             const long double nx = bx - px, ny = by - py, nz = bz - pz;
             const long double length = std::sqrt(nx*nx + ny*ny + nz*nz);
             if (!(length > 0.0L) || !std::isfinite(length)) return uncertainResult();
