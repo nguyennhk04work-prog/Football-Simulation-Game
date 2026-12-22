@@ -1,7 +1,7 @@
 # QLDA-005 — Nhật ký thay đổi dự án
 
 - **Mã tài liệu:** QLDA-005
-- **Phiên bản:** 1.8.19
+- **Phiên bản:** 1.8.20
 - **Trạng thái:** ĐANG THEO DÕI
 - **Ngày cập nhật:** 2026-12-22
 
@@ -343,3 +343,5 @@
 | 2026-12-22 | CHG-121 | AUD-002 W1 — shared reception phase integrity | Draft semantic validator từ chối cùng observation ID xuất hiện ở nhiều phase incoming/contact/post-contact, kể cả khi thiếu timestamp; thêm 1 negative test tổng hợp. Không định nghĩa reception lifecycle/horizon; production v0.4.0, scoring, OVR/G10 và runtime không đổi. | DRAFT-ONLY STRUCTURAL GUARD — CI PENDING |
 
 | 2026-12-22 | CHG-122 | AUD-002 W1 — reception phase-reference uniqueness | Draft semantic validator từ chối observation ID bị lặp trong cùng phase list incoming/contact/post-contact, đồng thời giữ guard chống trùng chéo phase; thêm negative test tổng hợp. GitHub Actions run #81 (51019361773) SUCCESS trên W0, registry 88 thuộc tính, W1 schema/semantic tests và năm fixture PHY_03 CLI. Không đổi production v0.4.0, domain approval, coverage, scoring, OVR/G10 hoặc runtime. | DRAFT-ONLY STRUCTURAL GUARD — CI VERIFIED |
+
+| 2026-12-22 | CHG-123 | AUD-002 W1 — CC-05 tracking dropout và coverage matrix | Sửa annotation reference của fixture CC-05; xác minh TECH_03 CLI qua GitHub Actions #128; cập nhật DOC-074 v0.2.2 và coverage CSV lên 8/67 executable, 17 typed-draft partial, 42 design-only; GitHub Actions #129 xác nhận pipeline pass sau cập nhật CSV. Không thay production v0.4.0, scoring, OVR/G10 hoặc runtime. | TECHNICAL CI PASS — DOMAIN/MEASUREMENT REVIEW PENDING |
