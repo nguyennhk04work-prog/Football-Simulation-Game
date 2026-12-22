@@ -179,7 +179,7 @@ SharedGeometryManifoldResult certifySharedContactGeometryManifold(
     const std::vector<SharedGeometryCandidate>& candidates,
     double maxTemporalHullWidth,
     const CertifiedContactGeometryTolerances& tolerances
-) noexcept {
+) {
     SharedGeometryManifoldResult result{};
     if (!sphereStartCenter.isFinite() || !sphereInitialVelocity.isFinite() ||
         !sphereAcceleration.isFinite() || !std::isfinite(durationSeconds) ||
