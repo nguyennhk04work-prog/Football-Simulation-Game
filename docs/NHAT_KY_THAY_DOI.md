@@ -260,3 +260,6 @@
 
 
 | 2026-12-22 | CHG-079 | AUD-002 — W1-A measurement contract design | Tạo DOC-052 cho 11 thuộc tính W1 thuộc nhóm kỹ thuật/tương tác bóng: TECH_02/03/04/06/07/08/09/11 và BALL_01/02/03. Đặc tả candidate event windows, eligible opportunities, raw observables, controls, fixtures và causal attribution; ghi rõ unresolved units/thresholds và overlap TECH_02–BALL_01/BALL_02. Không tạo measure ID chính thức, không đặt score/anchor, không bật OVR/runtime. | CANDIDATE — DOMAIN/MEASUREMENT REVIEW REQUIRED |
+
+
+| 2026-12-22 | CHG-080 | AUD-002 — W1-B measurement contract design | Tạo DOC-053 cho 10 thuộc tính còn lại của W1: PHY_02/03, ATTACK_01/02/04/05, DEF_01/02, GK_01/03. Đặc tả raw observables, event windows, eligible opportunities, controls, fixtures, actor-observation envelope và causal attribution. Ghi nhận các điểm chưa chốt về protocol, đơn vị, opportunity và phân biệt construct. Không tạo measure ID chính thức, không thay data class/OVR/runtime. | CANDIDATE — DOMAIN/MEASUREMENT REVIEW REQUIRED |
