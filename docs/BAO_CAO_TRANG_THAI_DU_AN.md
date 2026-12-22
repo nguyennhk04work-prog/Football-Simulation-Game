@@ -1,7 +1,7 @@
 # QLDA-004 — Báo cáo trạng thái dự án
 
 - **Mã tài liệu:** QLDA-004
-- **Phiên bản:** 1.0.5
+- **Phiên bản:** 1.0.6
 - **Trạng thái:** ĐÃ XÁC MINH tại thời điểm 2026-12-22
 - **Ngày cập nhật:** 2026-12-22
 - **Mục đích:** Điểm bắt đầu nhanh cho mọi cuộc trò chuyện và phiên làm việc mới.
@@ -275,3 +275,11 @@ Trước khi thay đổi nội dung đã duyệt, kiểm tra sổ quyết địn
 - DOC-062 được cập nhật lên v0.2.0, bổ sung năm fixture SH-01..SH-05 cho áp lực tranh chấp hợp lệ, bóng ở gần nhưng bị đối thủ tiếp cận, không có cơ hội che chắn, chủ động chuyền bóng và sự kiện gián đoạn/telemetry không đủ để quy trách nhiệm.
 - Sau hiệu chỉnh, fixture matrix có nhóm riêng cho cả 14 attribute IDs; TECH_02/BALL_01 vẫn dùng shared first-touch research track theo DEC-027.
 - Đây là kiểm tra coverage tài liệu, không phải thực thi validator hoặc xác nhận scientific validity. Không sửa workbook, source definitions, schema production, scoring, OVR/G10 hay runtime.
+
+
+### DOC-064 — kiểm toán mapping fixture W1 sang schema
+- Kiểm kê DOC-062 v0.2.0: 67 dòng kịch bản trên 13 nhóm fixture, bao phủ 14 attribute IDs; TECH_02/BALL_01 là một shared first-touch research track theo DEC-027.
+- DOC-062 hiện là mô tả tình huống và expected handling bằng văn bản, chưa phải 67 JSON fixture và chưa có dữ liệu thực thi đầy đủ. DOC-063 v0.1.0 còn thiếu extension chi tiết cho nhiều thuộc tính và chưa chuyển các mô tả thành event/opportunity/observation/expected assertion có định danh.
+- DOC-064 ghi nhận mapping status theo nhóm trường, extension cần thiết cho từng thuộc tính, các rủi ro hindsight/circular ground truth, denominator, duplicate event, attribution, intentional release và censoring.
+- Chưa tạo JSON fixture giả bằng placeholder; chưa triển khai validator W1/CI; không sửa workbook V2.1/V2.2, source definitions, scoring, OVR/G10 hoặc runtime.
+- Bước kế tiếp: cập nhật DOC-063 v0.2.0 theo các extension trong DOC-064, sau đó chọn một vertical slice deterministic để tạo JSON fixture mẫu và kiểm tra thủ công trước khi viết code validator.
