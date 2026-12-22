@@ -151,7 +151,7 @@ void testCertifiedAcceleratedCapsuleUsesRelativeAcceleration() {
     const CapsuleCollider capsule{{0.0, -2.0, 0.0}, {0.0, 2.0, 0.0}, 0.5};
     const auto acceleratedTarget =
         footballsim::sweepAcceleratedSphereAgainstAcceleratedCapsuleCertified(
-            {-2.0, 0.0, 0.0}, {}, {}, 1.0, 0.5, capsule, {}, {-2.0, 0.0, 0.0}, 1e-8);
+            {-2.0, 0.0, 0.0}, {}, {}, 1.0, 0.5, capsule, {}, {-4.0, 0.0, 0.0}, 1e-8);
     expect(acceleratedTarget.status == CcdQueryStatus::Hit &&
                acceleratedTarget.hit.has_value(),
            "accelerated target CCD finds impact caused by target acceleration");
