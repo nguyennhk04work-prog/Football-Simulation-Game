@@ -26,6 +26,11 @@ class SchemaTests(unittest.TestCase):
             with self.subTest(name=name):
                 self.assertEqual(validate_schema(fixture(name)), [])
 
+    def test_unknown_assertion_comparison_mode_fails_schema(self):
+        doc = fixture("AG-01_preplanned_valid_synthetic.json")
+        doc["expected_execution"]["assertions"][0]["comparison_mode"] = "FUZZY_GUESS"
+        self.assertTrue(any("comparison_mode" in error for error in validate_schema(doc)))
+
     def test_missing_envelope_field_fails(self):
         doc = fixture("AG-01_preplanned_valid_synthetic.json")
         del doc["source_refs"]
@@ -123,6 +128,16 @@ class SemanticTests(unittest.TestCase):
         doc["annotations"][0]["evidence_window"]["start_event_id"] = "AG01-EV-STABILIZED"
         doc["annotations"][0]["evidence_window"]["end_event_id"] = "AG01-EV-APPROACH"
         self.assertTrue(any(x.startswith("SEM_ANNOTATION_EVIDENCE_WINDOW_REVERSED") for x in validate_semantics(doc)))
+
+    def test_assertion_evidence_reference_must_resolve(self):
+        doc = fixture("AG-01_preplanned_valid_synthetic.json")
+        doc["expected_assessment"]["assertions"][0]["evidence_refs"] = ["MISSING-EVIDENCE"]
+        self.assertTrue(any(x.startswith("SEM_DANGLING_ASSERTION_EVIDENCE") for x in validate_semantics(doc)))
+
+    def test_duplicate_assertion_id_is_rejected_within_namespace(self):
+        doc = fixture("AG-01_preplanned_valid_synthetic.json")
+        doc["expected_execution"]["assertions"][1]["assertion_id"] = doc["expected_execution"]["assertions"][0]["assertion_id"]
+        self.assertTrue(any(x.startswith("SEM_DUPLICATE_ASSERTION_ID") for x in validate_semantics(doc)))
 
     def test_cli_accepts_valid_fixture(self):
         result = validate_file(FIXTURES / "AG-01_preplanned_valid_synthetic.json")
