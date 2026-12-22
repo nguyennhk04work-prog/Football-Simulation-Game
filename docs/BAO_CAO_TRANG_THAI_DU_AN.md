@@ -850,3 +850,10 @@ Trước khi thay đổi nội dung đã duyệt, kiểm tra sổ quyết địn
 - GitHub Actions #18–#20 đang chạy; #17 trước đó xác nhận sphere/sphere CCD SUCCESS, không bao gồm extension capsule mới.
 - Chưa có capsule target chuyển động, acceleration/rotation, collision response, broad phase, world integration hay hiệu chuẩn collider cầu thủ.
 - Hồ sơ mở rộng tại DOC-078.
+
+
+## 39. Capsule CCD test-fixture correction — GitHub Actions #20 failure / #21 pending (2026-12-22)
+
+- Run #20: CMake Configure and C++ Build passed; CTest failed only `collision_tests` assertion "sweep outside capsule radius misses".
+- Investigation of geometry: test path y=3.0 was exactly tangent to the capsule endpoint (capsule radius 0.5 + moving sphere radius 0.5, endpoint center y=2.0), so the CCD hit was correct under the documented exact-tangency rule. This was a fixture expectation error, not evidence of a production algorithm defect.
+- Corrected miss fixture to y=3.1, strictly outside combined radius; new run #21 is pending. Do not mark capsule CCD CI-verified until #21 completes successfully.
