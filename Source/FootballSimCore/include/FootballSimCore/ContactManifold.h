@@ -1,6 +1,7 @@
 #pragma once
 
 #include "FootballSimCore/CollisionResponse.h"
+#include "FootballSimCore/CertifiedContactGeometry.h"
 #include "FootballSimCore/Interval.h"
 
 #include <cstddef>
@@ -67,6 +68,52 @@ struct SharedEventTimeSelection {
 // still pass the shared-time geometry and signed-residual enclosure gate.
 [[nodiscard]] SharedEventTimeSelection selectSharedContactEventTime(
     const numeric::Interval& commonIntersection
+) noexcept;
+
+
+enum class SharedGeometryManifoldStatus {
+    Certified,
+    NoContacts,
+    Uncertain,
+    InvalidInput
+};
+
+struct SharedGeometryCandidate {
+    ManifoldTargetKind targetKind{ManifoldTargetKind::PlayerCapsule};
+    std::uint64_t targetId{};
+    std::uint32_t featureId{};
+    CapsuleCollider capsuleAtStart{};
+    Vec3 capsuleVelocity{};
+    numeric::Interval timeFraction{};
+};
+
+struct SharedGeometryContact {
+    ManifoldTargetKind targetKind{ManifoldTargetKind::PlayerCapsule};
+    std::uint64_t targetId{};
+    std::uint32_t featureId{};
+    CertifiedContactGeometryEnclosure geometry{};
+};
+
+struct SharedGeometryManifoldResult {
+    SharedGeometryManifoldStatus status{SharedGeometryManifoldStatus::Uncertain};
+    double sharedTimeFraction{};
+    numeric::Interval commonIntersection{numeric::Interval::invalid()};
+    numeric::Interval temporalHull{numeric::Interval::invalid()};
+    std::vector<SharedGeometryContact> contacts{};
+};
+
+// Certifies every candidate in the earliest TOI cluster at one selected time.
+// The result is all-or-nothing: one uncertain contact rejects the entire cluster.
+// This function does not apply impulses or mutate World-Step state.
+[[nodiscard]] SharedGeometryManifoldResult certifySharedContactGeometryManifold(
+    const Vec3& sphereStartCenter,
+    const Vec3& sphereInitialVelocity,
+    const Vec3& sphereAcceleration,
+    double durationSeconds,
+    double sphereRadius,
+    const std::vector<SharedGeometryCandidate>& candidates,
+    double maxTemporalHullWidth,
+    const CertifiedContactGeometryTolerances& tolerances
 ) noexcept;
 
 enum class TimeClusterStatus {
