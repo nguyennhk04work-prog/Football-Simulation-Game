@@ -399,3 +399,13 @@ Trước khi thay đổi nội dung đã duyệt, kiểm tra sổ quyết địn
 - Tạo DOC-071, đăng ký trong catalog và ghi CHG-103. Không sửa schema v0.4.0, validator, fixture, code hoặc CI. Không có CI run mới trong lượt này vì không có thay đổi executable.
 - **Bước tiếp theo:** hoàn thiện field decision table cho các gap của cognition và DEC-027, kiểm tra exact reference namespaces/timestamp semantics trong schema và validator hiện hành; chỉ sau khi contract được khóa mới triển khai schema version mới và test additive.
 - Không cần project owner hỗ trợ kỹ thuật. Nếu một quy tắc visibility/actionability cần phán đoán bóng đá, t sẽ đưa ví dụ cụ thể kèm phương án mặc định để duyệt.
+
+
+### DOC-071 bổ sung — đối chiếu schema/validator thực thi hiện tại
+
+- Kiểm tra trực tiếp `fixture.schema.json` Draft 2020-12 và `semantic_validator.py` thay vì chỉ dựa trên mô tả tài liệu.
+- Xác nhận các namespace dùng chung đã có: actor.actor_id; event_id; opportunity_id; observation_id; annotation_id; vocabulary/dictionary refs; và denominator_memberships[] có scope/rule/version. Đây là các namespace phải được extension mới tái sử dụng.
+- Phát hiện `extensions` hiện chỉ là object mở; schema không định nghĩa typed properties cho cognition/shared-first-touch. Semantic validator chưa kiểm tra extension, actor visibility, cue/detection/decision, reception deduplication, hindsight leakage hoặc independent score outputs.
+- W1 envelope hiện chưa có canonical score-output namespace. Vì vậy chưa thể viết guard chống independent score bằng một field path tự đoán.
+- Đã bổ sung DOC-071 §8 và CHG-104. Không thay schema, validator, fixtures hoặc CI; không có CI run mới.
+- **Kết luận kỹ thuật:** đã xác định được các namespace nền để triển khai additive, nhưng vẫn phải giải quyết field decision table ở cognition và DEC-027 trước khi viết schema/validator chuyên biệt.
