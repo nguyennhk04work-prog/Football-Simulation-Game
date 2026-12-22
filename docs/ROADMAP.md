@@ -340,4 +340,5 @@ Giai đoạn nền dữ liệu đã có baseline khái niệm và bản nháp á
 - Phase 1 thêm PGS normal-impact manifold solver và static-support acceleration projection với residual/iteration cap/fail-closed.
 - Bổ sung test độc lập cho multi-contact, restitution-once, dynamic target, deterministic ordering và multi-normal support.
 - World-Step có hỗ trợ thử nghiệm narrow-scope cho bóng resting trên static infinite plane, không có player bodies.
-- **Giới hạn:** chưa tích hợp impact manifold vào World-Step; chưa TOI bracket clustering; chưa hỗ trợ persistent capsule support/dynamic support acceleration. Chờ CI GCC/Clang/MSVC.
+- CI #162 SUCCESS: Ubuntu/GCC, Ubuntu/Clang và Windows/MSVC; mỗi job warning-as-error Build + 10/10 CTest PASS.
+- **Giới hạn:** chưa tích hợp impact manifold vào World-Step; chưa TOI bracket clustering; chưa hỗ trợ persistent capsule support/dynamic support acceleration.
