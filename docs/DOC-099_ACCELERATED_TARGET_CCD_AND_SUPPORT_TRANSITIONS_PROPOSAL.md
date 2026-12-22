@@ -2,7 +2,7 @@
 
 - **Mã tài liệu:** DOC-099
 - **Phiên bản:** 0.1.0
-- **Trạng thái:** ĐỀ XUẤT — CHỜ PROJECT OWNER DUYỆT PHẠM VI
+- **Trạng thái:** OWNER ĐÃ DUYỆT — PHASE A ĐÃ CÓ IMPLEMENTATION CANDIDATE; CHỜ CI
 - **Ngày:** 2026-12-22
 - **Phụ thuộc:** DOC-095 (certified contact geometry), DOC-096 (accelerated CCD/impact), DOC-097 (persistent support), DOC-098 (coupled dynamic persistent support)
 - **Nhánh hồ sơ:** `proposal/doc099-accelerated-target-ccd`
@@ -129,6 +129,10 @@ Tại TOI:
 
 Mỗi phase phải có commit riêng và kết quả CI trước khi chuyển phase tiếp theo.
 
+### Tiến độ sau phê duyệt
+- **Phase A — implementation candidate:** API `sweepAcceleratedSphereAgainstAcceleratedCapsuleCertified` đã được thêm vào `CertifiedCollision.h/.cpp`. Mô hình dùng relative velocity và relative acceleration, chứng nhận root bracket bằng interval isolation, tạo contact geometry tại representative TOI và fail-closed khi input/arithmetic/geometry không đủ chắc chắn.
+- **Phase A tests:** thêm kiểm thử target acceleration gây impact, acceleration triệt tiêu trong relative frame và trường hợp relative velocity tương đương chuyển động tuyến tính. Đang chờ CI đa compiler; chưa tuyên bố phase A hoàn tất.
+
 ## 10. Quyết định cần Project Owner
 
 Đề nghị Project Owner duyệt:
@@ -139,4 +143,4 @@ Mỗi phase phải có commit riêng và kết quả CI trước khi chuyển ph
 5. Bổ sung state transition rõ ràng giữa support, separation và impact; mọi uncertainty vẫn fail-closed.
 6. Giữ các hạng mục ngoài phạm vi tại Mục 7.
 
-**Trạng thái quyết định:** Chưa được duyệt. Việc tạo DOC-099 chỉ ghi nhận phương án kỹ thuật để review; không thay đổi runtime, không bật tính năng và không sửa DOC-098 đã được duyệt.
+**Trạng thái quyết định:** Project Owner đã duyệt toàn bộ 6 nguyên tắc trong cuộc trao đổi ngày 2026-12-22. Phase A đã bổ sung API CCD sphere-capsule với gia tốc tịnh tiến của cả hai phía và kiểm thử tương đối; chưa tích hợp World-Step. Các phase B–E vẫn chưa triển khai và phụ thuộc kết quả CI/review.
