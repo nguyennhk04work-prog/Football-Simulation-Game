@@ -1,7 +1,7 @@
 # QLDA-004 — Báo cáo trạng thái dự án
 
 - **Mã tài liệu:** QLDA-004
-- **Phiên bản:** 1.0.7
+- **Phiên bản:** 1.0.8
 - **Trạng thái:** ĐÃ XÁC MINH tại thời điểm 2026-12-22
 - **Ngày cập nhật:** 2026-12-22
 - **Mục đích:** Điểm bắt đầu nhanh cho mọi cuộc trò chuyện và phiên làm việc mới.
@@ -292,3 +292,12 @@ Trước khi thay đổi nội dung đã duyệt, kiểm tra sổ quyết địn
 - Đồng bộ JSON envelope example, DOC-009 và CHG-091. DOC-063 vẫn là schema proposal chờ review; DOC-062 vẫn là 67 scenario rows dạng prose, chưa phải JSON fixtures.
 - Chưa tạo fixture giả hoặc validator W1; chưa thay đổi code/CI, workbook V2.1/V2.2, source definitions, formal measure IDs, thresholds, scoring, OVR/G10 hay runtime.
 - Bước kế tiếp: chọn vertical slice deterministic có thể tạo fixture cấu trúc mà không bịa ground truth. Ưu tiên PHY_03 PREPLANNED chỉ khi protocol/fixture DOC-061/062 cung cấp đủ controlled inputs; nếu thiếu, chọn TECH_03 boundary fixture có dữ liệu giả lập được gắn nhãn synthetic và chỉ assert cấu trúc/handling.
+
+
+### DOC-063 v0.3.0 và vertical slice PHY_03 — 2026-12-22
+- Nâng DOC-063 lên v0.3.0: bổ sung provenance có phiên bản cho event-type vocabulary và observation-variable measurement dictionary; mỗi event/observation trong fixture thực thi phải tham chiếu đúng registry đã khai báo.
+- Tạo ba JSON fixture tổng hợp trong `fixtures/aud002_w1/phy_03/`: AG-01 (ELIGIBLE/ASSESSED), AG-03 (INELIGIBLE/INVALID, không vào denominator) và AG-05 (ELIGIBLE/CENSORED, không tạo dữ liệu stabilization giả).
+- Tạo DOC-065 ghi nhận kết quả rà soát thủ công: 3/3 file parse JSON và 3/3 vượt qua kiểm tra cấu trúc giới hạn gồm unique IDs, liên kết event/opportunity, vocabulary/dictionary refs và expected namespaces.
+- Đây không phải W1 validator, JSON Schema execution, CI run, domain approval hoặc empirical validation. Toàn bộ actor, số liệu, event, label và vocabulary đều synthetic; không phải benchmark hay ngưỡng đo. Source/workbook provenance explicit unavailable.
+- Đã đăng ký DOC-065, DOC-063 v0.3.0 trong DOC-009 và ghi CHG-092/093. Không sửa code/CI, workbook V2.1/V2.2, source definitions, formal measure IDs, thresholds, scoring, OVR/G10 hoặc runtime.
+- Bước tiếp theo: rà soát DOC-065 và chuẩn hóa quy tắc denominator/censoring cho PHY_03 với domain owner; sau đó mới xem xét JSON Schema và validator W1 additive, bảo toàn toàn bộ W0 tests/behavior.
