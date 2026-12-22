@@ -176,9 +176,9 @@ std::optional<SweptSphereHit> sweepAcceleratedSphereAgainstTranslatingCapsule(
             const long double nl=std::sqrt(nx*nx+ny*ny+nz*nz);
             if (!(nl>0.0L)) continue;
             const long double radialVelocity=dot3(nx,ny,nz,
-                (vx+2.0L*ax*u)-(capsuleVelocity.x*T),
-                (vy+2.0L*ay*u)-(capsuleVelocity.y*T),
-                (vz+2.0L*az*u)-(capsuleVelocity.z*T));
+                vx+2.0L*ax*u,
+                vy+2.0L*ay*u,
+                vz+2.0L*az*u);
             if (u==0.0L && initial && initial->penetration==0.0 && radialVelocity>=0.0L) continue;
             earliest=u;
             break;
