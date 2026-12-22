@@ -2,7 +2,7 @@
 
 - **Version:** 0.1.0
 - **Date:** 2026-12-22
-- **Status:** Engineering slice; CI verification pending.
+- **Status:** Engineering slice; GitHub Actions #43 SUCCESS.
 - **Scope:** Engine-independent action primitives for a ball strike (kick/pass) and velocity-relative trap.
 
 ## 1. Kick and pass
@@ -25,6 +25,10 @@ The caller supplies retention in [0, 1]. Zero makes ball velocity match player v
 
 Inputs are checked for finite vectors and positive ball mass. Trap retention must be in [0, 1]. Dedicated `ball_interaction_tests` covers kick impulse/mass, pass action identity, zero impulse, trap full damping, partial retention, no-op retention, and invalid inputs.
 
-## 4. Boundaries
+## 4. CI verification
+
+GitHub Actions [run #43](https://github.com/nguyennhk04work-prog/Football-Simulation-Game/actions/runs/51042536070) completed SUCCESS on commit `6bacfe5578188b3f19179011009dac00adb3b4e7`. CMake configure, warning-as-error build, and all CTest suites including `ball_interaction_tests` passed.
+
+## 5. Boundaries
 
 No aiming/target selection, pass interception, player decision logic, foot/limb collision geometry, animation synchronization, spin/curve, ball deformation, goalkeeper actions, contact timing, or empirical calibration is included. Kick and pass are intentionally not assigned different physical coefficients without evidence.
