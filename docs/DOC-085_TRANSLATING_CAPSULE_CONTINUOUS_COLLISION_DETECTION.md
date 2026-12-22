@@ -19,7 +19,9 @@ Added integration tests for:
 - A translating foot capsule reaching a stationary ball, with earliest impact time, normal and world-space contact point checked.
 - A foot capsule moving away from a stationary ball, which must not create a false contact or permit a kick.
 
-GitHub Actions [run #54](https://github.com/nguyennhk04work-prog/Football-Simulation-Game/actions/runs/51048487893) SUCCESS on commit `3dde28f10e610da508408e502e76402afe00ce66` and [run #55](https://github.com/nguyennhk04work-prog/Football-Simulation-Game/actions/runs/51048518569) SUCCESS on commit `21f7c8cd6f6fa3e1302c46369c222601d2a1108f`. CMake Configure, warning-as-error Build and all CTest suites passed.
+- Added a validation test confirming non-finite foot translation is rejected.
+
+GitHub Actions [run #54](https://github.com/nguyennhk04work-prog/Football-Simulation-Game/actions/runs/51048487893) SUCCESS on commit `3dde28f10e610da508408e502e76402afe00ce66`, [run #55](https://github.com/nguyennhk04work-prog/Football-Simulation-Game/actions/runs/51048518569) SUCCESS on commit `21f7c8cd6f6fa3e1302c46369c222601d2a1108f`, and [run #56](https://github.com/nguyennhk04work-prog/Football-Simulation-Game/actions/runs/51048752156) SUCCESS on commit `f0c83c207d882216c85af2972fdcbc021ae24954`. CMake Configure, warning-as-error Build and all CTest suites passed.
 
 ## 3. Boundaries
 
