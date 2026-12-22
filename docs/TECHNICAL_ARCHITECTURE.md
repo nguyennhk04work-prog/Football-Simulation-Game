@@ -1,4 +1,4 @@
-<!-- DOC-003 | Kiến trúc kỹ thuật | Phiên bản 1.0.1 | ĐỀ XUẤT | Cập nhật 2026-12-22. Trạng thái quyết định cụ thể theo sổ QLDA-002. -->
+<!-- DOC-003 | Kiến trúc kỹ thuật | Phiên bản 1.0.2 | ĐỀ XUẤT | Cập nhật 2026-12-22. Trạng thái quyết định cụ thể theo sổ QLDA-002. -->
 
 # Technical Architecture — Baseline
 
@@ -45,3 +45,10 @@ Cần log trận, debug overlay cho AI/bóng, test vật lý, kịch bản chi�
 
 ## Engine boundary
 Unreal Engine 5.9 là đề xuất cho prototype. Nếu prototype không đạt tiêu chí gameplay, hiệu năng hoặc workflow, cần đánh giá lại bằng chứng trước khi khóa engine.
+
+
+## Perception-first AI architecture
+Bổ sung các module theo DOC-012: Perception (visibility/scan/memory/belief state), Situation Assessment, Decision, Action Execution, Team Coordination và Debug/Telemetry. AI không được truy cập trực tiếp ground-truth của toàn sân nếu cầu thủ không có cơ chế quan sát/truyền tin hợp lệ. Tách sai số nhận thức, dự đoán, lựa chọn, thực thi và độ trễ. Cần fixed timestep/log seed/scenario tests để tái hiện lỗi.
+
+## PSCIS data pipeline
+Pipeline cần kiểm tra quan hệ Player → Player Season Profile → Card Variant → Card Inventory, ID bất biến, schema version, nguồn dữ liệu và audit. Tham chiếu DOC-011. Không nhập 25 cầu thủ mục tiêu hoặc dữ liệu mùa 2026/27 thành dữ liệu chuẩn cho đến khi xác minh danh tính, mùa, câu lạc bộ và nguồn.
