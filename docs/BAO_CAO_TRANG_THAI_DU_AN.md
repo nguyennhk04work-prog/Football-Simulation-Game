@@ -234,3 +234,13 @@ Trước khi thay đổi nội dung đã duyệt, kiểm tra sổ quyết địn
 - DOC-057 và DOC-009 đã được cập nhật trên GitHub; CHG-084 được ghi vào nhật ký thay đổi.
 - Trạng thái vẫn là candidate chờ domain/measurement review. Chưa tạo formal measure IDs, chưa sửa workbook V2.1/V2.2, chưa thay data class/taxonomy, chưa mở scoring/OVR/G10/runtime binding.
 - Việc tiếp theo: kiểm tra consistency từng candidate với định nghĩa gốc và overlap dossiers DOC-036..049; sau review mới lập change proposal cho workbook và triển khai validator W1 theo batch.
+
+
+### Ghi nhận DOC-058/DOC-059 — W1 cross-contract review
+- Đã đối chiếu 14 candidate protocols DOC-057 với workbook AUD-002 V2.1 (39 sheet), gồm source definitions và measurement matrix.
+- Blocker chính: ATTR_TECH_02 và ATTR_BALL_01 có định nghĩa nguồn chồng lấn đáng kể về first contact và favorable post-contact state. Phân chia "contact cleanliness" vs "controllable outcome" trong DOC-057 chưa được source hỗ trợ và không được coi là approved distinction.
+- Các gap cần làm rõ tiếp: TECH_08/09/11, PHY_03, ATTACK_02/05, DEF_01, GK_03 và chi tiết protocol TECH_03. DOC-058 ghi nhận findings; DOC-059 trình bày ba lựa chọn xử lý overlap, khuyến nghị tạm thời Option C (giữ nguyên cả hai, chưa scoring riêng cho đến khi có bằng chứng).
+- DOC-009 đã đăng ký DOC-058 và DOC-059; CHG-085 đã ghi vào nhật ký.
+- Giới hạn kiểm tra: workbook V2.2 được DOC-056 mô tả nhưng binary V2.2 chưa hiện diện trong Project; lần review này kiểm tra trực tiếp V2.1 và ghi nhận V2.2 theo DOC-056, không tuyên bố tái kiểm chứng V2.2.
+- Không sửa workbook hoặc source definitions; chưa tạo formal measure IDs/validators cho các hợp đồng còn mơ hồ; OVR/G10/runtime vẫn khóa.
+- Chờ project owner chọn Option A/B/C trong DOC-059 trước khi lập change proposal liên quan TECH_02/BALL_01. Các gap còn lại có thể tiếp tục được làm rõ trong DOC-060 mà không sửa source baseline.
