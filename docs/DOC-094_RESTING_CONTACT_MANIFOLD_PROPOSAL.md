@@ -204,3 +204,12 @@ This review does not assert a physics defect in already accepted paths. It ident
 - Added tests for repeatability, singleton intersections, invalid intervals and out-of-range intervals.
 - The selected scalar time is only a coordination policy. It does not prove that candidate physical roots are identical and does not authorize impulse application by itself.
 - Every candidate must still pass DOC-095 contact-point, normal and signed-separation enclosure tolerances at the same selected event time. World-Step remains unchanged and fails closed for overlapping accelerated TOI candidates.
+
+
+## DOC-095 Phase 2 — atomic shared-time geometry coordinator (2026-12-22)
+
+- Added `certifySharedContactGeometryManifold()`: forms the earliest certified TOI cluster, selects one shared event-time fraction, and evaluates every capsule candidate at that exact time.
+- Certification is atomic: if any candidate geometry is uncertain or invalid, the result contains no contacts and no impulse is applied. Returned contacts use stable target/feature identity order.
+- The coordinator is explicitly sphere-versus-translating-capsule only. Static-plane candidates are rejected as InvalidInput because this API does not carry plane geometry or a plane enclosure query.
+- CI run #51085216729 passed GCC, Clang and MSVC with 11/11 CTest tests per toolchain for commit `5db58e8cb7c7ba9c093b5ee18721febc3468512e`. This is the pre-guard baseline; the unsupported-target guard and its regression test require a new CI run.
+- World-Step remains unchanged; no manifold impulse integration, persistent capsule support, or multi-contact friction is claimed.
