@@ -193,6 +193,20 @@ class DraftV050SchemaTests(unittest.TestCase):
         item["extensions"] = {"ATTR_DEF_01": ext}
         self.assertIn("V050_DETECTION_ACTOR_MISMATCH:ATTR_DEF_01:SYN-RESP-01", validate_v050_extensions(item))
 
+    def test_naive_event_timestamp_is_rejected_by_semantic_validator(self):
+        item = self.fixture()
+        item["events"][0]["timestamp"] = "2026-01-01T10:00:00"
+        self.assertIn(
+            "V050_INVALID_EVENT_TIMESTAMP:AG01-EV-APPROACH",
+            validate_v050_extensions(item),
+        )
+
+    def test_mixed_timezone_offsets_are_compared_without_crashing(self):
+        item = self.fixture()
+        item["events"][0]["timestamp"] = "2026-01-01T10:00:00+07:00"
+        item["events"][1]["timestamp"] = "2026-01-01T03:00:01Z"
+        self.assertEqual([], validate_v050_extensions(item))
+
     def test_hindsight_evidence_is_rejected(self):
         item = self.fixture()
         ext = self.cognition_extension()
