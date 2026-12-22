@@ -364,6 +364,23 @@ void testDuplicateStableContactIdentityIsRejected() {
            "duplicate stable candidate identities are rejected by TOI clustering");
 }
 
+void testInvalidTargetKindIsRejectedAtSolverBoundaries() {
+    auto invalidConstraint = constraint(12U, {1.0, 0.0, 0.0});
+    invalidConstraint.targetKind = static_cast<ManifoldTargetKind>(255U);
+    const auto solve = solveNormalImpactManifold(
+        {{-1.0, 0.0, 0.0}, 1.0}, {invalidConstraint}, 0.0, 8U, 1e-10);
+    expect(solve.status == ManifoldSolveStatus::InvalidInput,
+           "PGS rejects target kinds outside the declared enum");
+
+    const std::vector<ContactTimeCandidate> invalidCandidates{
+        {static_cast<ManifoldTargetKind>(255U), 12U, 0U,
+         numeric::Interval::bounds(0.2, 0.2000000001)}};
+    const auto cluster = clusterEarliestContactTimes(invalidCandidates, 1e-8);
+    expect(cluster.status == TimeClusterStatus::InvalidInput &&
+               cluster.candidateIndices.empty(),
+           "TOI clustering rejects target kinds outside the declared enum");
+}
+
 void testInvalidAndZeroBudgetInputsFailClosed() {
     const auto invalid = solveStaticSupportAcceleration(
         {0.0, 0.0, -1.0}, {{{0.0, 0.0, 2.0}, {}, 0.0}}, 8U, 1e-10);
@@ -388,7 +405,7 @@ int main() {
     testSupportAccelerationCancelsInwardGravity();
     testSupportAccelerationHandlesMultipleNormals();
     testSeparatingAccelerationIsUnchanged();
-    testInvalidAndZeroBudgetInputsFailClosed();
+    testInvalidAndZeroBudgetInputsFailClosed();\n    testInvalidTargetKindIsRejectedAtSolverBoundaries();
     testSharedEventTimeSelectionIsDeterministic();
     testSharedEventTimeRejectsInvalidIntersection();
     testSharedGeometryManifoldCertifiesAllContactsAtOneTime();
