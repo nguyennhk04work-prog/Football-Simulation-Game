@@ -278,3 +278,9 @@ Giai đoạn nền dữ liệu đã có baseline khái niệm và bản nháp á
 - CI #111 SUCCESS cho query; CI #114 SUCCESS cho tích hợp World-Step; CI #115 SUCCESS cho mixed plane/player earliest-event, collision-filter và stable-ID regression. Mỗi run: warning-as-error Build và 7/7 CTest PASS.
 - **Giới hạn chưa đóng:** long-double + epsilon-scaled root isolation chưa phải formal interval arithmetic; chưa có bounded TOI/uncertainty status; còn thiếu adversarial scale/overflow/regime-transition tests và resting-contact/manifold solver. Chưa hiệu chuẩn tham số, chưa có finite pitch/goal geometry, angular response/spin, animation/rig hoặc Unreal gameplay validation.
 - Vì vậy trạng thái là IMPLEMENTED CANDIDATE, không phải physics production-ready. Tham chiếu DOC-092.
+
+## Regression mở rộng DOC-092 — CI #117 (2026-12-22)
+
+- Kiểm thử thêm initial-touch semantics (approaching/separating/later re-contact), tiny acceleration, translated large coordinates và non-finite input rejection.
+- CI #117 SUCCESS: warning-as-error Build và 7/7 CTest PASS.
+- Trạng thái vẫn IMPLEMENTED CANDIDATE; numerical proof/uncertainty reporting và resting-contact policy còn mở.
