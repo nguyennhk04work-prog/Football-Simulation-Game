@@ -1,0 +1,2 @@
+# Isolated W1-only dependency. W0 remains standard-library-only.
+jsonschema==4.23.0

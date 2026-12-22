@@ -1,0 +1,79 @@
+from __future__ import annotations
+import copy
+import json
+from pathlib import Path
+import unittest
+from tools.measurement_contract.w1.schema_validator import load_schema, validate_schema
+from tools.measurement_contract.w1.semantic_validator import validate_semantics
+from tools.measurement_contract.w1.cli import validate_file
+
+ROOT = Path(__file__).resolve().parents[5]
+FIXTURES = ROOT / "fixtures" / "aud002_w1" / "phy_03"
+
+
+def fixture(name: str) -> dict:
+    with (FIXTURES / name).open("r", encoding="utf-8") as handle:
+        return json.load(handle)
+
+
+class SchemaTests(unittest.TestCase):
+    def test_schema_is_valid_draft_2020_12(self):
+        schema = load_schema()
+        self.assertEqual(schema["$schema"], "https://json-schema.org/draft/2020-12/schema")
+
+    def test_all_three_synthetic_fixtures_pass_schema(self):
+        for name in ("AG-01_preplanned_valid_synthetic.json", "AG-03_invalid_approach_synthetic.json", "AG-05_censored_stabilization_synthetic.json"):
+            with self.subTest(name=name):
+                self.assertEqual(validate_schema(fixture(name)), [])
+
+    def test_missing_envelope_field_fails(self):
+        doc = fixture("AG-01_preplanned_valid_synthetic.json")
+        del doc["source_refs"]
+        self.assertTrue(any("source_refs" in error for error in validate_schema(doc)))
+
+
+class SemanticTests(unittest.TestCase):
+    def test_all_three_synthetic_fixtures_pass_semantics(self):
+        for name in ("AG-01_preplanned_valid_synthetic.json", "AG-03_invalid_approach_synthetic.json", "AG-05_censored_stabilization_synthetic.json"):
+            with self.subTest(name=name):
+                doc = fixture(name)
+                self.assertEqual(validate_semantics(doc), [])
+
+    def test_dangling_event_reference_is_rejected(self):
+        doc = fixture("AG-01_preplanned_valid_synthetic.json")
+        doc["observations"][0]["event_id"] = "DOES-NOT-EXIST"
+        self.assertTrue(any(x.startswith("SEM_DANGLING_OBSERVATION_EVENT") for x in validate_semantics(doc)))
+
+    def test_duplicate_observation_id_is_rejected(self):
+        doc = fixture("AG-01_preplanned_valid_synthetic.json")
+        doc["observations"][1]["observation_id"] = doc["observations"][0]["observation_id"]
+        self.assertTrue(any(x.startswith("SEM_DUPLICATE_ID:observations") for x in validate_semantics(doc)))
+
+    def test_eligible_censored_trial_stays_in_opportunity_cohort(self):
+        doc = fixture("AG-05_censored_stabilization_synthetic.json")
+        membership = doc["opportunities"][0]["denominator_memberships"][0]
+        self.assertEqual(membership["denominator_scope"], "ELIGIBLE_OPPORTUNITY_COHORT")
+        self.assertTrue(membership["included"])
+        self.assertEqual(validate_semantics(doc), [])
+
+    def test_censored_endpoint_cannot_be_in_complete_case_denominator(self):
+        doc = fixture("AG-05_censored_stabilization_synthetic.json")
+        doc["opportunities"][0]["denominator_memberships"][1]["included"] = True
+        self.assertTrue(any(x.startswith("SEM_CENSORED_ENDPOINT_INCLUDED") for x in validate_semantics(doc)))
+
+    def test_ineligible_opportunity_cannot_join_eligible_cohort(self):
+        doc = fixture("AG-03_invalid_approach_synthetic.json")
+        doc["opportunities"][0]["denominator_memberships"][0]["included"] = True
+        self.assertTrue(any(x.startswith("SEM_ELIGIBILITY_DENOMINATOR_CONFLICT") for x in validate_semantics(doc)))
+
+    def test_missing_observation_for_assessed_endpoint_is_rejected(self):
+        doc = fixture("AG-01_preplanned_valid_synthetic.json")
+        doc["opportunities"][0]["endpoint_assessments"][0]["observation_id"] = None
+        self.assertTrue(any(x.startswith("SEM_ASSESSED_WITHOUT_OBSERVATION") for x in validate_semantics(doc)))
+
+    def test_cli_accepts_valid_fixture(self):
+        result = validate_file(FIXTURES / "AG-01_preplanned_valid_synthetic.json")
+        self.assertEqual(result["status"], "VALID")
+
+if __name__ == "__main__":
+    unittest.main()

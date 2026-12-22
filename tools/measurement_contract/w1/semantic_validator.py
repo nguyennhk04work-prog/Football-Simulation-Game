@@ -1,0 +1,134 @@
+"""Cross-record invariants for AUD-002 W1 fixture packages.
+
+These checks enforce declared structure and state separation only. They do not
+adjudicate domain truth, measurement validity, or statistical estimands.
+"""
+from __future__ import annotations
+from datetime import datetime
+from typing import Any
+
+
+def _unique(items: list[dict[str, Any]], key: str, namespace: str, errors: list[str]) -> set[str]:
+    seen: set[str] = set()
+    for index, item in enumerate(items):
+        value = item.get(key)
+        if not isinstance(value, str) or not value:
+            errors.append(f"SEM_EMPTY_ID:{namespace}[{index}].{key}")
+        elif value in seen:
+            errors.append(f"SEM_DUPLICATE_ID:{namespace}:{value}")
+        else:
+            seen.add(value)
+    return seen
+
+
+def validate_semantics(doc: dict[str, Any]) -> list[str]:
+    errors: list[str] = []
+    opportunities = doc.get("opportunities", [])
+    events = doc.get("events", [])
+    observations = doc.get("observations", [])
+    annotations = doc.get("annotations", [])
+    event_ids = _unique(events, "event_id", "events", errors)
+    opportunity_ids = _unique(opportunities, "opportunity_id", "opportunities", errors)
+    observation_ids = _unique(observations, "observation_id", "observations", errors)
+    _unique(annotations, "annotation_id", "annotations", errors)
+
+    vocabulary_refs = {f"{x.get('vocabulary_id')}@{x.get('version')}" for x in doc.get("controlled_vocabulary_refs", [])}
+    dictionary_refs = {f"{x.get('dictionary_id')}@{x.get('version')}" for x in doc.get("measurement_dictionary_refs", [])}
+    actor_id = doc.get("actor", {}).get("actor_id")
+    episode_id = doc.get("scenario", {}).get("episode_id")
+
+    for event in events:
+        eid = event.get("event_id", "<missing>")
+        if event.get("actor_id") != actor_id:
+            errors.append(f"SEM_EVENT_ACTOR_MISMATCH:{eid}")
+        ref = event.get("event_type_vocabulary_ref")
+        if ref not in vocabulary_refs:
+            errors.append(f"SEM_UNKNOWN_EVENT_VOCABULARY_REF:{eid}:{ref}")
+        try:
+            datetime.fromisoformat(event.get("timestamp", "").replace("Z", "+00:00"))
+        except (TypeError, ValueError):
+            errors.append(f"SEM_INVALID_EVENT_TIMESTAMP:{eid}")
+        for parent in event.get("parent_event_refs", []):
+            if parent not in event_ids:
+                errors.append(f"SEM_DANGLING_PARENT_EVENT:{eid}:{parent}")
+            if parent == eid:
+                errors.append(f"SEM_SELF_PARENT_EVENT:{eid}")
+
+    for obs in observations:
+        oid = obs.get("observation_id", "<missing>")
+        if obs.get("event_id") not in event_ids:
+            errors.append(f"SEM_DANGLING_OBSERVATION_EVENT:{oid}:{obs.get('event_id')}")
+        if obs.get("opportunity_id") not in opportunity_ids:
+            errors.append(f"SEM_DANGLING_OBSERVATION_OPPORTUNITY:{oid}:{obs.get('opportunity_id')}")
+        ref = obs.get("variable_dictionary_ref")
+        if ref not in dictionary_refs:
+            errors.append(f"SEM_UNKNOWN_DICTIONARY_REF:{oid}:{ref}")
+        try:
+            datetime.fromisoformat(obs.get("observed_at", "").replace("Z", "+00:00"))
+        except (TypeError, ValueError):
+            errors.append(f"SEM_INVALID_OBSERVATION_TIMESTAMP:{oid}")
+        value = obs.get("value")
+        if isinstance(value, float) and (value != value or value in (float("inf"), float("-inf"))):
+            errors.append(f"SEM_NONFINITE_OBSERVATION:{oid}")
+
+    for opportunity in opportunities:
+        opid = opportunity.get("opportunity_id", "<missing>")
+        if opportunity.get("episode_id") != episode_id:
+            errors.append(f"SEM_EPISODE_MISMATCH:{opid}")
+        if opportunity.get("attribute_id") not in doc.get("attribute_ids", []):
+            errors.append(f"SEM_ATTRIBUTE_NOT_DECLARED:{opid}")
+        memberships = opportunity.get("denominator_memberships", [])
+        membership_keys: set[tuple[str, str]] = set()
+        for membership in memberships:
+            scope = membership.get("denominator_scope")
+            key = (membership.get("denominator_id"), scope)
+            if key in membership_keys:
+                errors.append(f"SEM_DUPLICATE_DENOMINATOR_MEMBERSHIP:{opid}:{key[0]}:{scope}")
+            membership_keys.add(key)
+            included = membership.get("included")
+            if scope == "ELIGIBLE_OPPORTUNITY_COHORT":
+                expected = opportunity.get("eligibility_state") == "ELIGIBLE"
+                if included != expected:
+                    errors.append(f"SEM_ELIGIBILITY_DENOMINATOR_CONFLICT:{opid}:{membership.get('denominator_id')}")
+            if scope == "ENDPOINT_ASSESSABLE" and opportunity.get("eligibility_state") != "ELIGIBLE" and included:
+                errors.append(f"SEM_INELIGIBLE_IN_ENDPOINT_DENOMINATOR:{opid}:{membership.get('denominator_id')}")
+
+        for endpoint in opportunity.get("endpoint_assessments", []):
+            endpoint_id = endpoint.get("endpoint_id", "<missing>")
+            obs_id = endpoint.get("observation_id")
+            state = endpoint.get("assessment_state")
+            if obs_id is not None and obs_id not in observation_ids:
+                errors.append(f"SEM_DANGLING_ENDPOINT_OBSERVATION:{opid}:{endpoint_id}:{obs_id}")
+            if state == "ASSESSED" and obs_id is None:
+                errors.append(f"SEM_ASSESSED_WITHOUT_OBSERVATION:{opid}:{endpoint_id}")
+            if state == "CENSORED" and obs_id is not None:
+                errors.append(f"SEM_CENSORED_WITH_OBSERVATION:{opid}:{endpoint_id}")
+            if state == "CENSORED" and endpoint.get("expected_absent_observation") is not True:
+                errors.append(f"SEM_CENSORING_MUST_DECLARE_ABSENCE:{opid}:{endpoint_id}")
+            if state == "CENSORED":
+                for membership in memberships:
+                    if membership.get("denominator_scope") == "ENDPOINT_ASSESSABLE" and membership.get("included") is True:
+                        errors.append(f"SEM_CENSORED_ENDPOINT_INCLUDED:{opid}:{membership.get('denominator_id')}")
+            if obs_id:
+                matching = next((x for x in observations if x.get("observation_id") == obs_id), None)
+                if matching and matching.get("opportunity_id") != opid:
+                    errors.append(f"SEM_ENDPOINT_OBSERVATION_WRONG_OPPORTUNITY:{opid}:{endpoint_id}:{obs_id}")
+            for evidence in endpoint.get("evidence_refs", []):
+                if evidence not in event_ids:
+                    errors.append(f"SEM_DANGLING_ENDPOINT_EVIDENCE:{opid}:{endpoint_id}:{evidence}")
+
+    for annotation in annotations:
+        aid = annotation.get("annotation_id", "<missing>")
+        target = annotation.get("target_id")
+        if target not in opportunity_ids and target not in event_ids and target not in observation_ids:
+            errors.append(f"SEM_DANGLING_ANNOTATION_TARGET:{aid}:{target}")
+        window = annotation.get("evidence_window", {})
+        for key in ("start_event_id", "end_event_id"):
+            if window.get(key) not in event_ids:
+                errors.append(f"SEM_DANGLING_ANNOTATION_EVIDENCE:{aid}:{window.get(key)}")
+
+    for source in doc.get("source_refs", []):
+        if source.get("availability_state") == "UNAVAILABLE" and not source.get("reason", "").strip():
+            errors.append(f"SEM_UNAVAILABLE_SOURCE_REQUIRES_REASON:{source.get('registry_id')}")
+
+    return errors
