@@ -1,0 +1,3 @@
+attribute_id,group_id,attribute_name_vi,source_data_class,source_measurement_proposal,candidate_brief_document,brief_coverage_status,component_decomposition_status,measure_id,unit_code,protocol_version,empirical_validation_status,runtime_binding,ovr_policy
+ATTR_TECH_01,ATTR_TECH,Kiểm soát bóng,BASELINE_ABILITY,"Tỷ lệ thành công có điều kiện (%), sai số vị trí/khoảng cách",DOC-028,DRAFTED_NOT_APPROVED,PENDING_DOMAIN_REVIEW,NOT_CREATED,TBD,TBD,NOT_VALIDATED,NOT_AUTHORIZED,EXCLUDED_BY_DEFAULT
+ATTR_TECH_04,ATTR_TECH,Rê bóng,BASELINE_ABILITY,"Tỷ lệ thành công có điều kiện (%), sai số vị trí/khoảng cách",DOC-028,DRAFTED_NOT_APPROVED,PENDING_DOMAIN_REVIEW,NOT_CREATED,TBD,TBD,NOT_VALIDATED,NOT_AUTHORIZED,EXCLUDED_BY_DEFAULT
