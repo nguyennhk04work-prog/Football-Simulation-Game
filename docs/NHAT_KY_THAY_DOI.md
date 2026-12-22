@@ -1,7 +1,7 @@
 # QLDA-005 — Nhật ký thay đổi dự án
 
 - **Mã tài liệu:** QLDA-005
-- **Phiên bản:** 1.1.5
+- **Phiên bản:** 1.1.6
 - **Trạng thái:** ĐANG THEO DÕI
 - **Ngày cập nhật:** 2026-12-22
 
@@ -74,3 +74,5 @@
 
 ## Commit liên quan CHG-015
 - Sẽ bổ sung SHA sau khi toàn bộ cập nhật tài liệu hoàn tất và xác minh.
+
+| 2026-12-22 | CHG-018 | AUD-002 — bản nháp chuẩn hóa nhóm Thể chất | Soạn định nghĩa thao tác, ranh giới, phân lớp, chiều giá trị, subsystem và scenario test cho 11 thuộc tính Thể chất. Tạo DOC-016 v0.3.0 và workbook V1.4 sheet 19; giữ nguyên sheet 04 gốc. Nội dung chờ duyệt/kiểm thử; chưa hiệu chuẩn 0–99, chưa chốt OVR hoặc công thức gameplay. | ĐÃ GHI NHẬN |
