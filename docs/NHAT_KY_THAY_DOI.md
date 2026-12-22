@@ -1,7 +1,7 @@
 # QLDA-005 — Nhật ký thay đổi dự án
 
 - **Mã tài liệu:** QLDA-005
-- **Phiên bản:** 1.8.30
+- **Phiên bản:** 1.8.31
 - **Trạng thái:** ĐANG THEO DÕI
 - **Ngày cập nhật:** 2026-12-22
 
@@ -453,3 +453,11 @@
 - CMake Configure, warning-as-error Build and all CTest suites passed, including the capsule-based `ball_foot_action_tests`.
 - Runs #48–#50 exposed an incorrect normal-direction expectation in the new test's centerline-degenerate geometry; the fixture was moved off the capsule axis and corrected to expect the resulting +Y normal. Run #51 confirms the corrected test. No production collision algorithm change was required for this test correction.
 - The proxy remains geometric only; no limb animation, foot orientation solver or empirical calibration is claimed. DOC-083 and the document registry record the verified result.
+
+## CHG-158 — Swept Ball–Foot Contact-Gated Actions (2026-12-22)
+
+- Added `applySweptBallFootAction()`: sweep a ball sphere from caller-supplied start to end position against a stationary capsule foot proxy using the existing sphere/capsule CCD query.
+- On hit, the earliest normalized time-of-impact is returned and kick/pass/trap is evaluated at the interpolated ball impact position. On miss, the candidate action is rejected, velocity is preserved and ball position advances to the supplied end position.
+- Added fast pass-through and clear-miss tests to `ball_foot_action_tests`.
+- GitHub Actions [run #52](https://github.com/nguyennhk04work-prog/Football-Simulation-Game/actions/runs/51048068611) SUCCESS on implementation commit `f2503fb03d8563e1346a317a6e74a1ba6ea6cb85`; [run #53](https://github.com/nguyennhk04work-prog/Football-Simulation-Game/actions/runs/51048098387) SUCCESS on test commit `7facf5b273f25690ea94e48a13a3f68615f736e7`.
+- CMake Configure, warning-as-error Build and all CTest suites passed. Moving/rotating foot, accelerated ball paths and empirical calibration remain outside scope. See DOC-084.
