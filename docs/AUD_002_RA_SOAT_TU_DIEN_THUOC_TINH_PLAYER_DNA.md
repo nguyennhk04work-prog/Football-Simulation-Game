@@ -3,7 +3,7 @@
 # DOC-016 — AUD-002: Rà soát và chuẩn hóa từ điển thuộc tính Player DNA
 
 - Mã: DOC-016
-- Phiên bản: 1.8.0
+- Phiên bản: 1.9.0
 - Trạng thái: 88/88 BẢN NHÁP; ĐÃ REVIEW MEASUREMENT CONTRACT; CHỜ CHUẨN HÓA TRƯỜNG/PROTOCOL VÀ KIỂM CHỨNG THỰC NGHIỆM/DB
 - Ngày: 2026-12-22
 - Đầu vào: workbook V1.1 đã duyệt; DOC-011 v1.0.1; DOC-012 v1.0.1; DOC-014 v1.0.0.
@@ -1197,3 +1197,73 @@ Tạo bộ test dự thảo `MC-VAL-6-DRAFT-0.1`, tối thiểu gồm:
 | ATTR_COND_04 | Có — evidence + latent state | Timestamp + input window | Temporal validation + freshness | Runtime khóa |
 
 **Kết luận:** sáu hợp đồng đã có cấu trúc raw measure, direction, denominator/temporal semantics, protocol controls và acceptance gate ở mức bản nháp. Đây chưa phải bằng chứng rằng phép đo đã hợp lệ hoặc đủ dữ liệu. Cần review thiết kế, thống nhất enum/unit/version registry, triển khai validator/fixture và thu thập telemetry thử nghiệm trước khi phát hành definition version. Taxonomy crosswalk mục 31 vẫn CHƯA DUYỆT; các mục 32–33 không tự thay đổi taxonomy, OVR, G10 hoặc gameplay binding.
+
+
+## 34. Validator và Negative Test Fixtures cho sáu hợp đồng — 2026-12-22
+
+**Trạng thái:** ĐÃ TẠO MÃ NGUỒN VÀ UNIT TEST DỰ THẢO TRÊN GITHUB; CHƯA CÓ KẾT QUẢ CHẠY TEST ĐƯỢC XÁC NHẬN TRONG MÔI TRƯỜNG CI/LOCAL; CHƯA PHẢI PRODUCTION VALIDATOR.
+
+### 34.1. Artefact đã tạo
+
+Thư mục `tools/measurement_contract/`:
+- `validator.py`: validator logic dùng Python standard library; hàm `validate_observation` kiểm tra một observation và `validate_batch` kiểm tra batch/duplicate identity.
+- `test_validator.py`: 18 unit tests gồm một ca hợp lệ và 17 ca lỗi/biên.
+- `README.md`: hướng dẫn chạy và nêu giới hạn.
+
+Lệnh chạy dự kiến từ thư mục trên: `python -m unittest -v`. Không cần package bên ngoài.
+
+### 34.2. Các nhóm kiểm tra được mã hóa
+
+1. Attribute ID và data class: baseline ability, risk profile, state value không được tráo lớp.
+2. Status/missingness: không cho phép trạng thái MISSING/UNKNOWN/NOT_ASSESSED/NOT_APPLICABLE/SUPPRESSED/STALE mang raw/normalized value.
+3. Version/provenance: yêu cầu definition, protocol, method, source version; observation assessed cần source_id, measured_at, pipeline_version.
+4. Unit/type/range: unit theo measure ID, numeric scalar, percentage và probability range.
+5. Direction: yêu cầu raw_direction tường minh, không tự suy từ score direction.
+6. Rate: yêu cầu numerator/denominator dương/hợp lệ; numerator không vượt denominator cho success-rate.
+7. Ra quyết định: từ chối label dùng future outcome/hindsight.
+8. Thủ môn: từ chối protocol execution nếu perception bị trộn không kiểm soát.
+9. Risk: yêu cầu horizon/model cho probability; injury rate phải dùng player-hours.
+10. State: yêu cầu validity interval; từ chối baseline fallback và expired state.
+11. Estimate: yêu cầu uncertainty; batch không chấp nhận duplicate attribute/measure/timestamp.
+
+### 34.3. Negative fixtures đã khai báo trong unit test
+
+| Test | Kỳ vọng |
+|---|---|
+| Valid acceleration trial | PASS |
+| Unit mismatch | REJECT — UNIT_MISMATCH |
+| Missing raw direction | REJECT — INVALID_RAW_DIRECTION |
+| Missing provenance | REJECT — MISSING_PROVENANCE |
+| Data-class leakage | REJECT — DATA_CLASS_MISMATCH |
+| Missing status zero-fill | REJECT — MISSINGNESS_HAS_VALUE |
+| Rate denominator = 0 | REJECT — INVALID_DENOMINATOR |
+| Numerator > denominator | REJECT — NUMERATOR_EXCEEDS_DENOMINATOR |
+| Decision hindsight | REJECT — DECISION_HINDSIGHT_LEAKAGE |
+| GK perception/execution mixing | REJECT — GK_PERCEPTION_EXECUTION_LEAKAGE |
+| Risk probability lacks horizon/model | REJECT — MISSING_RISK_HORIZON / MISSING_RISK_MODEL |
+| Probability outside [0,1] | REJECT — PROBABILITY_OUT_OF_RANGE |
+| Injury-rate exposure unit mismatch | REJECT — EXPOSURE_UNIT_MISMATCH |
+| State validity interval missing | REJECT — STATE_VALIDITY_MISSING |
+| State baseline fallback | REJECT — STATE_BASELINE_FALLBACK |
+| Expired state | REJECT — STATE_EXPIRED |
+| Estimate without uncertainty | REJECT — ESTIMATE_WITHOUT_UNCERTAINTY |
+| Duplicate batch observation | REJECT — DUPLICATE_OBSERVATION |
+
+### 34.4. Giới hạn hiện tại và việc chưa thể tuyên bố
+
+- Unit test được viết nhưng chưa chạy trong GitHub Actions hoặc môi trường local đã xác nhận; do đó chưa tuyên bố PASS.
+- Validator hiện là scalar pilot; các measure vector/trajectory cần component schema và validator chuyên biệt.
+- Enum status, unit registry, measure IDs và version registry chưa được phê duyệt chính thức.
+- Chưa kiểm tra đầy đủ confidence semantics, cohort normalization, temporal leakage tổng quát, statistical reliability, calibration, source licensing/consent hoặc scientific validity.
+- Chưa có JSON Schema/physical DDL/DB integration; validator không phải security boundary và không tạo normalized score.
+- Các rule hiện là bản thực thi thử của đề xuất ở mục 32–33; mọi thay đổi quy tắc phải được version hóa và review.
+
+### 34.5. Gate tiếp theo
+
+1. Chạy unit tests thực tế và sửa mọi test/code mismatch; sau đó đưa vào CI.
+2. Chuẩn hóa registry cho attribute/measure/unit/status/direction/version.
+3. Mở rộng test theo property/fuzz và integration test khi schema vật lý được duyệt.
+4. Review riêng các ngưỡng/range và logic aggregation; không lấy test pass làm bằng chứng đo lường có validity.
+5. Chỉ sau khi contract, taxonomy và registry được duyệt mới thiết kế DDL/DB integration. OVR/G10/runtime binding vẫn khóa.
+
+**Kết luận:** dự án đã có validator và 18 test case dưới dạng mã nguồn trên GitHub. Đây là bước chuyển từ quy tắc văn bản sang kiểm tra có thể chạy; chưa phải bằng chứng rằng validator đã chạy thành công hay dữ liệu đầu vào đã có giá trị khoa học. Không sửa workbook nguồn và không thay đổi các quyết định đang chờ duyệt.
