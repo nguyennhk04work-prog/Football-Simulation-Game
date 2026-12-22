@@ -296,3 +296,11 @@ Giai đoạn nền dữ liệu đã có baseline khái niệm và bản nháp á
 - Review implementation DOC-092 xác nhận solver hiện dựa trên `long double`, derivative-root partition, epsilon-scaled near-zero và bisection; API chưa có TOI interval hoặc trạng thái Uncertain.
 - Đã tạo DOC-093 đề xuất interval arithmetic outward-rounded, root isolation bảo thủ, Hit/NoHit/Uncertain/InvalidInput và quy tắc World-Step fail-closed khi TOI intervals không phân định được.
 - **Trạng thái:** PROPOSAL — CHỜ PROJECT OWNER DUYỆT. Chưa thay đổi runtime, API hoặc gameplay behavior.
+
+## DOC-093 — Phase 1 interval foundation (2026-12-22)
+
+- Project owner approved DOC-093; approval recorded as DEC-029. Implementation is isolated on branch `feat/doc093-interval-certified-ccd`, with draft PR #2; main branch has not been merged or modified by this code branch.
+- Added `Interval.h` with outward nextafter widening, finite/overflow guards, division-by-zero rejection, IEEE-754 round-to-nearest environment guard and strict floating-point compiler flags.
+- Added interval-coefficient Horner polynomial evaluation and conservative root isolation returning `NoRoot`, `RootBracket` or `Uncertain`. Tangencies, ambiguous boundaries and exhausted search are fail-closed.
+- Dedicated `interval_tests` suite added. CI #119 SUCCESS: Configure, warning-as-error Build, 8/8 CTest PASS. CI #120 is running after additional near-miss/close-root/boundary tests; record only after confirmed.
+- **Not integrated yet:** geometry coefficient construction, accelerated sphere-plane/capsule public result types, bounded TOI propagation and World-Step interval ordering. DOC-092 legacy behavior remains unchanged. Do not claim production numerical certification.
