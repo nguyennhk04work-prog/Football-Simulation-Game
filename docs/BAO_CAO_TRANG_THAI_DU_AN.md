@@ -1127,4 +1127,5 @@ Trước khi thay đổi nội dung đã duyệt, kiểm tra sổ quyết địn
 - Thêm static-support acceleration projection cho nhiều normal cố định/constant-velocity; tách riêng khỏi impact impulse.
 - Thêm test suite cho simultaneous orthogonal impacts, restitution, dynamic target, permutation determinism, multi-normal support và invalid inputs.
 - World-Step hỗ trợ thử nghiệm narrow-scope cho ball resting trên static infinite plane khi không có player bodies.
+- CI #162 SUCCESS trên Ubuntu/GCC, Ubuntu/Clang và Windows/MSVC; cả ba warning-as-error Build và 10/10 CTest PASS.
 - **Giới hạn:** impact manifold chưa tích hợp World-Step; chưa TOI interval clustering; chưa persistent capsule support hoặc dynamic support acceleration. Không coi là hoàn tất DOC-094 hay production-ready.
