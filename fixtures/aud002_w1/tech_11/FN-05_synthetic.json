@@ -1,0 +1,187 @@
+{
+  "schema_id": "AUD002_W1_FIXTURE",
+  "schema_version": "0.4.0",
+  "fixture_id": "FN-05",
+  "fixture_version": "1.0.0",
+  "attribute_ids": [
+    "ATTR_TECH_11"
+  ],
+  "protocol_refs": [
+    {
+      "document_id": "DOC-061",
+      "version": "0.2.0"
+    }
+  ],
+  "source_refs": [
+    {
+      "registry_id": "AUD-002",
+      "source_version": "UNAVAILABLE",
+      "definition_version": "UNAVAILABLE",
+      "availability_state": "UNAVAILABLE",
+      "reason": "AUD-002 V2.2 workbook binary is not independently verified in this implementation increment; no source definition or threshold is changed."
+    }
+  ],
+  "scenario": {
+    "task_id": "TECH11-FINISHING-SYNTHETIC",
+    "episode_id": "FN05-EP-001",
+    "scenario_family": "SHOT_EXECUTION",
+    "description": "Synthetic defender blocks the attempted shot before shooter contact; classify BLOCKED_BEFORE_CONTACT with no valid strike execution observation.",
+    "conditions": {
+      "thresholds": "NONE_DEFINED",
+      "target_intent_state": "NOT_REACHED_SHOOTER_CONTACT",
+      "shot_release_recorded": false,
+      "shooter_contact_recorded": false,
+      "goalkeeper_outcome": "NOT_APPLICABLE",
+      "target_plane_error_available": false
+    }
+  },
+  "environment": {
+    "simulation_build": "SYNTHETIC_FIXTURE_ONLY",
+    "physics_build": "SYNTHETIC_FIXTURE_ONLY",
+    "tracking_pipeline_version": "SYNTHETIC_FIXTURE_ONLY",
+    "coordinate_frame": "WORLD",
+    "timestamp_clock": "SIMULATION",
+    "timestamp_precision": "1ms",
+    "random_seed": 301
+  },
+  "actor": {
+    "actor_id": "SYNTH-PLAYER-01",
+    "role": "TEST_ACTOR",
+    "team_id": "SYNTH-TEAM-A"
+  },
+  "opportunities": [
+    {
+      "opportunity_id": "FN05-OP-001",
+      "episode_id": "FN05-EP-001",
+      "attribute_id": "ATTR_TECH_11",
+      "eligibility_state": "INELIGIBLE",
+      "eligibility_rule_id": "DOC062_FN05_SYNTHETIC_BLOCKED_BEFORE_CONTACT",
+      "rule_version": "0.1.0-synthetic",
+      "eligibility_reason": "Defender blocks the ball before shooter contact; no valid strike execution opportunity is established.",
+      "exclusion_reason": "BLOCKED_BEFORE_CONTACT",
+      "observation_state": "NOT_ASSESSED",
+      "adjudication": {
+        "state": "CONFIRMED",
+        "method": "SYNTHETIC_FIXTURE_ANNOTATION",
+        "evidence_refs": [
+          "FN05-EV-BLOCK"
+        ]
+      },
+      "denominator_memberships": [
+        {
+          "denominator_id": "TECH11_SYNTHETIC_SHOT_COHORT",
+          "denominator_scope": "ELIGIBLE_OPPORTUNITY_COHORT",
+          "included": false,
+          "reason_code": "BLOCKED_BEFORE_CONTACT",
+          "rule_id": "DOC062_FN05_SYNTHETIC_BLOCKED_BEFORE_CONTACT",
+          "rule_version": "0.1.0-synthetic"
+        }
+      ],
+      "endpoint_assessments": []
+    }
+  ],
+  "events": [
+    {
+      "event_id": "FN05-EV-START",
+      "event_type": "SHOT_SCENE_START",
+      "timestamp": "2026-12-22T00:00:00.000Z",
+      "actor_id": "SYNTH-PLAYER-01",
+      "provenance": "SYNTHETIC_FIXTURE",
+      "event_type_vocabulary_ref": "SYNTHETIC_EVENT_TYPES@0.1.0"
+    },
+    {
+      "event_id": "FN05-EV-ATTEMPT",
+      "event_type": "SHOT_ATTEMPT_DECLARED",
+      "timestamp": "2026-12-22T00:00:00.050Z",
+      "parent_event_refs": [
+        "FN05-EV-START"
+      ],
+      "provenance": "SYNTHETIC_FIXTURE",
+      "event_type_vocabulary_ref": "SYNTHETIC_EVENT_TYPES@0.1.0"
+    },
+    {
+      "event_id": "FN05-EV-BLOCK",
+      "event_type": "DEFENDER_BLOCK_BEFORE_SHOOTER_CONTACT",
+      "timestamp": "2026-12-22T00:00:00.080Z",
+      "parent_event_refs": [
+        "FN05-EV-ATTEMPT"
+      ],
+      "provenance": "SYNTHETIC_FIXTURE",
+      "event_type_vocabulary_ref": "SYNTHETIC_EVENT_TYPES@0.1.0"
+    }
+  ],
+  "observations": [],
+  "annotations": [],
+  "expected_execution": {
+    "status": "VALID",
+    "assertions": [
+      {
+        "assertion_id": "FN05-X-01",
+        "target": "opportunities",
+        "expected": "BLOCKED_BEFORE_CONTACT / no valid strike execution",
+        "comparison_mode": "EXACT",
+        "rationale": "Shot execution requires shooter contact; intent-dependent target metric requires declared target intent.",
+        "assertion_rule_version": "0.1.0"
+      }
+    ]
+  },
+  "expected_assessment": {
+    "opportunity_expectations": [
+      {
+        "opportunity_id": "FN05-OP-001",
+        "eligibility_state": "INELIGIBLE",
+        "assessment_state": "NOT_ASSESSED",
+        "reason_code": "BLOCKED_BEFORE_CONTACT",
+        "denominator_memberships": [
+          {
+            "denominator_id": "TECH11_SYNTHETIC_SHOT_COHORT",
+            "denominator_scope": "ELIGIBLE_OPPORTUNITY_COHORT",
+            "included": false,
+            "reason_code": "BLOCKED_BEFORE_CONTACT",
+            "rule_id": "DOC062_FN05_SYNTHETIC_SHOT_DECLARATION",
+            "rule_version": "0.1.0-synthetic"
+          }
+        ],
+        "endpoint_assessments": []
+      }
+    ],
+    "assertions": [
+      {
+        "assertion_id": "FN05-A-01",
+        "target": "opportunities",
+        "expected": "ineligible blocked-before-contact",
+        "comparison_mode": "EXACT",
+        "rationale": "Separate strike execution, declared target intent and goalkeeper outcome; no inference from goal/save alone.",
+        "assertion_rule_version": "0.1.0"
+      }
+    ]
+  },
+  "uncertainty": [],
+  "notes": [
+    "ALL VALUES ARE SYNTHETIC TEST DATA; NOT PLAYER DATA, NOT CALIBRATION, NOT PERFORMANCE NORMS, AND NOT A DOMAIN-APPROVED THRESHOLD.",
+    "CC-01 represents one multi-touch sequence-level opportunity; touches are events and observations, not separate trials.",
+    "Synthetic DRIBBLING fixture only. No distance threshold, success score, ability rating, or production domain taxonomy is defined.",
+    "Synthetic TECH_08 case only. No corridor geometry threshold, pass-speed threshold, timing tolerance, score, OVR or player rating is defined.",
+    "Synthetic TECH_09 case only. No target geometry, trajectory, pace or receiver-contest threshold is defined; no score, OVR or player rating is emitted.",
+    "Synthetic TECH_11 case only. No target-plane threshold, accuracy score, goalkeeper rating, OVR or player rating is defined."
+  ],
+  "controlled_vocabulary_refs": [
+    {
+      "vocabulary_id": "SYNTHETIC_EVENT_TYPES",
+      "version": "0.1.0",
+      "status": "SYNTHETIC_FIXTURE_ONLY"
+    },
+    {
+      "vocabulary_id": "SYNTHETIC_QUALITY_STATES",
+      "version": "0.1.0",
+      "status": "SYNTHETIC_FIXTURE_ONLY"
+    }
+  ],
+  "measurement_dictionary_refs": [
+    {
+      "dictionary_id": "SYNTHETIC_TECH11_VARIABLES",
+      "version": "0.1.0",
+      "status": "SYNTHETIC_FIXTURE_ONLY"
+    }
+  ]
+}
