@@ -83,3 +83,12 @@
 
 
 - Validator AUD-002 đã được siết thêm raw-direction mapping theo measure và kiểm tra expected protocol version; bổ sung 2 test. GitHub Actions run #4 `50977414131` đã completed/success: compileall SUCCESS, unittest 20/20 PASS trên CPython 3.12.16. Đây là xác nhận unit-test fixtures, không phải scientific validation/DB integration; bước tiếp theo là Coverage Review cho 88 thuộc tính.
+
+
+## 5. Tài liệu AUD-002 bổ sung — review ranh giới thuộc tính
+
+Các tài liệu DOC-017 đến DOC-043 là hồ sơ phân tích/kiểm thử bổ sung cho AUD-002. Chúng không tự thay đổi định nghĩa nguồn, taxonomy, trạng thái phê duyệt, OVR hoặc runtime binding.
+
+| Mã | Tệp | Nội dung | Trạng thái |
+|---|---|---|---|
+| DOC-043 | DOC-043_AUD002_DEFENSIVE_ANTICIPATION_PERCEPTION_ACTION_BOUNDARIES.md | OVL-008 — ranh giới nhận thức phòng ngự, nhận thức, không gian, phán đoán và hành động phòng ngự | ĐỀ XUẤT — CHỜ DOMAIN REVIEW |
