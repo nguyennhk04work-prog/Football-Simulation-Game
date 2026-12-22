@@ -335,3 +335,14 @@ Trước khi thay đổi nội dung đã duyệt, kiểm tra sổ quyết địn
 - OVR/G10, scoring, thresholds, measure IDs và runtime binding tiếp tục khóa; DEC-027 vẫn cấm independent scoring cho TECH_02/BALL_01 shared track.
 
 **Ưu tiên tiếp theo:** (1) review domain/measurement cho PHY_03 eligibility, endpoint completeness và denominator/estimand; (2) mở rộng validator tests theo DOC-063 cross-record rules và các negative fixtures; (3) chọn fixture group tiếp theo sau khi protocol cung cấp đủ evidence, không tự tạo ground truth; (4) sau đó mới thiết kế DB integration/migration.
+
+
+## Cập nhật mới nhất — DOC-068 W1 implementation gap audit
+
+- Rà soát lại implementation hiện tại so với DOC-063 v0.4.0 cho thấy W1 validator chưa bao phủ toàn bộ normative contract. Tạo DOC-068 để ghi rõ 10 khoảng trống, tránh hiểu nhầm 3 fixture PHY_03 PASS đồng nghĩa toàn bộ schema đã được triển khai.
+- Đã siết semantic validator: event timestamp và observation timestamp phải xác định UTC tường minh; timestamp không timezone hoặc offset khác UTC bị từ chối. Bổ sung 4 negative tests tương ứng.
+- GitHub Actions run #33 được kích hoạt cho commit validator; sau đó test bổ sung và tài liệu audit tiếp tục được push, nên cần xác nhận run mới nhất theo HEAD thay vì suy diễn từ run cũ.
+- Các gap còn đáng chú ý: assertion/evidence references; actor-visible evidence cho nhận thức; chronology/cycle của event; tính nhất quán đầy đủ giữa endpoint state và denominator; lineage của derived observations; kiểm chứng estimand refs; DEC-027 cho shared TECH_02/BALL_01; xác minh source/vocabulary/dictionary provenance.
+- DOC-068 đã được đăng ký trong danh mục tài liệu và CHG-097 trong nhật ký thay đổi. DOC-063 vẫn là candidate; DOC-067 là implementation candidate, không phải production approval.
+- **Vai trò project owner:** chỉ cần hỗ trợ các quyết định bóng đá khi có ví dụ rõ ràng (ví dụ tình huống có thực sự là cơ hội tranh chấp, thủ môn có thể bắt bóng, cầu thủ có quyền lựa chọn vị trí hay không). Không yêu cầu project owner đọc code, tự kiểm tra CI hoặc thực hiện thao tác kỹ thuật.
+- Gate kế tiếp: xác nhận CI cho HEAD; sau đó ưu tiên các kiểm tra assertion/evidence và chronology có thể suy ra trực tiếp từ DOC-063. Các quy tắc cần phán đoán bóng đá sẽ được chuyển thành câu hỏi ngắn, có tình huống minh họa và đề xuất mặc định để project owner duyệt.
