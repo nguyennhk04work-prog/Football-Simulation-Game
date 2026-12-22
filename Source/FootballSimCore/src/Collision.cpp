@@ -111,6 +111,46 @@ std::optional<ContactGeometry> querySphereCapsuleContact(
     };
 }
 
+std::optional<SweptSphereHit> sweepSphereAgainstPlane(
+    const Vec3& startCenter,
+    const Vec3& endCenter,
+    double movingRadius,
+    const PlaneCollider& plane
+) {
+    if (!startCenter.isFinite() || !endCenter.isFinite() ||
+        !std::isfinite(movingRadius) || movingRadius <= 0.0 ||
+        !plane.normal.isFinite() || !std::isfinite(plane.offset)) {
+        throw std::invalid_argument("swept sphere and plane inputs must be finite with positive sphere radius");
+    }
+    const double normalLength = plane.normal.length();
+    if (!std::isfinite(normalLength) || std::abs(normalLength - 1.0) > 1e-6) {
+        throw std::invalid_argument("plane normal must be unit length");
+    }
+
+    const double startDistance = dot(startCenter, plane.normal) - plane.offset;
+    const double endDistance = dot(endCenter, plane.normal) - plane.offset;
+    const double startClearance = startDistance - movingRadius;
+    const double endClearance = endDistance - movingRadius;
+
+    double time = 0.0;
+    if (startClearance > 0.0) {
+        if (endClearance > 0.0 || endClearance >= startClearance) {
+            return std::nullopt;
+        }
+        time = startClearance / (startClearance - endClearance);
+    }
+
+    const Vec3 center = addScaled(startCenter, subtract(endCenter, startCenter), time);
+    const Vec3 point = addScaled(center, plane.normal, -movingRadius);
+    const double penetration = std::max(0.0, movingRadius -
+        (startClearance <= 0.0 ? startDistance : movingRadius));
+    if (!center.isFinite() || !point.isFinite() || !std::isfinite(time) ||
+        !std::isfinite(penetration)) {
+        throw std::overflow_error("swept sphere-plane contact geometry overflowed");
+    }
+    return SweptSphereHit{time, ContactGeometry{plane.normal, point, penetration}};
+}
+
 std::optional<SweptSphereHit> sweepSphereAgainstSphere(
     const Vec3& startCenter,
     const Vec3& endCenter,
