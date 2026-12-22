@@ -36,9 +36,38 @@ WorldStepResult stepWorld(const WorldStepInput& input) {
         throw std::invalid_argument("world ball geometry is invalid");
     }
     validateBody(input.ballBody);
+    if (!input.ballAcceleration.isFinite()) {
+        throw std::invalid_argument("world ball acceleration must be finite");
+    }
+    const bool acceleratedBall = input.ballAcceleration.x != 0.0 ||
+                                 input.ballAcceleration.y != 0.0 ||
+                                 input.ballAcceleration.z != 0.0;
+    if (acceleratedBall && !input.players.empty()) {
+        throw std::invalid_argument(
+            "accelerated ball motion currently requires an empty player list; curved ball-player CCD is not supported"
+        );
+    }
     if (input.staticPlane) {
         (void)sweepSphereAgainstPlane(input.ball.center, input.ball.center,
                                       input.ball.radius, *input.staticPlane);
+        const double clearance = input.staticPlane->normal.x * input.ball.center.x +
+                                 input.staticPlane->normal.y * input.ball.center.y +
+                                 input.staticPlane->normal.z * input.ball.center.z -
+                                 input.staticPlane->offset - input.ball.radius;
+        const double normalVelocity =
+            input.staticPlane->normal.x * input.ballBody.velocity.x +
+            input.staticPlane->normal.y * input.ballBody.velocity.y +
+            input.staticPlane->normal.z * input.ballBody.velocity.z;
+        const double normalAcceleration =
+            input.staticPlane->normal.x * input.ballAcceleration.x +
+            input.staticPlane->normal.y * input.ballAcceleration.y +
+            input.staticPlane->normal.z * input.ballAcceleration.z;
+        if (acceleratedBall && clearance == 0.0 &&
+            normalVelocity <= 0.0 && normalAcceleration < 0.0) {
+            throw std::invalid_argument(
+                "accelerated world step does not yet support a ball initially resting against the plane under inward acceleration"
+            );
+        }
     }
 
     std::set<std::uint64_t> ids;
@@ -63,8 +92,11 @@ WorldStepResult stepWorld(const WorldStepInput& input) {
     std::size_t processedContacts = 0U;
 
     while (result.remainingSeconds > 0.0) {
-        const Vec3 ballEnd = addScaled(result.ball.center, result.ballBody.velocity,
-                                      result.remainingSeconds);
+        const BallMotionState integratedBall = integrateConstantAcceleration(
+            {result.ball.center, result.ballBody.velocity},
+            input.ballAcceleration, result.remainingSeconds
+        );
+        const Vec3 ballEnd = integratedBall.position;
         bool found = false;
         std::size_t selectedIndex = 0U;
         SweptBallPlayerContactResult selected{};
@@ -72,9 +104,14 @@ WorldStepResult stepWorld(const WorldStepInput& input) {
         bool selectedIsPlane = false;
 
         if (input.staticPlane && !ignoredPlaneAtCurrentTime) {
-            const auto planeHit = sweepSphereAgainstPlane(
-                result.ball.center, ballEnd, result.ball.radius, *input.staticPlane
-            );
+            const auto planeHit = acceleratedBall
+                ? sweepAcceleratedSphereAgainstPlane(
+                    result.ball.center, result.ballBody.velocity, input.ballAcceleration,
+                    result.remainingSeconds, result.ball.radius, *input.staticPlane
+                )
+                : sweepSphereAgainstPlane(
+                    result.ball.center, ballEnd, result.ball.radius, *input.staticPlane
+                );
             if (planeHit) {
                 found = true;
                 earliest = planeHit->timeFraction;
@@ -131,6 +168,7 @@ WorldStepResult stepWorld(const WorldStepInput& input) {
 
         if (!found) {
             result.ball.center = ballEnd;
+            result.ballBody.velocity = integratedBall.velocity;
             for (auto& player : result.players) {
                 const Vec3 delta{player.body.velocity.x * result.remainingSeconds,
                                  player.body.velocity.y * result.remainingSeconds,
@@ -157,7 +195,12 @@ WorldStepResult stepWorld(const WorldStepInput& input) {
         }
 
         const double advance = result.remainingSeconds * earliest;
-        result.ball.center = addScaled(result.ball.center, result.ballBody.velocity, advance);
+        const BallMotionState ballAtContact = integrateConstantAcceleration(
+            {result.ball.center, result.ballBody.velocity},
+            input.ballAcceleration, advance
+        );
+        result.ball.center = ballAtContact.position;
+        result.ballBody.velocity = ballAtContact.velocity;
         for (auto& player : result.players) {
             const Vec3 delta{player.body.velocity.x * advance,
                              player.body.velocity.y * advance,
