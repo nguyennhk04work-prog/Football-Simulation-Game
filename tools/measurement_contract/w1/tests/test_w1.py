@@ -44,6 +44,15 @@ class SemanticTests(unittest.TestCase):
                 doc = fixture(name)
                 self.assertEqual(validate_semantics(doc), [])
 
+    def test_opportunity_adjudication_event_evidence_must_resolve(self):
+        doc = fixture("AG-01_preplanned_valid_synthetic.json")
+        doc["opportunities"][0]["adjudication"]["evidence_refs"] = ["MISSING-EVIDENCE"]
+        self.assertTrue(any(x.startswith("SEM_DANGLING_OPPORTUNITY_ADJUDICATION_EVIDENCE") for x in validate_semantics(doc)))
+
+    def test_opportunity_adjudication_annotation_evidence_is_valid(self):
+        doc = fixture("AG-02_visible_unexpected_cue_synthetic.json")
+        self.assertFalse(any(x.startswith("SEM_DANGLING_OPPORTUNITY_ADJUDICATION_EVIDENCE") for x in validate_semantics(doc)))
+
     def test_dangling_event_reference_is_rejected(self):
         doc = fixture("AG-01_preplanned_valid_synthetic.json")
         doc["observations"][0]["event_id"] = "DOES-NOT-EXIST"
