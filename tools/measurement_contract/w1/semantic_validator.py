@@ -160,6 +160,8 @@ def validate_semantics(doc: dict[str, Any]) -> list[str]:
                 matching = next((x for x in observations if x.get("observation_id") == obs_id), None)
                 if matching and matching.get("opportunity_id") != opid:
                     errors.append(f"SEM_ENDPOINT_OBSERVATION_WRONG_OPPORTUNITY:{opid}:{endpoint_id}:{obs_id}")
+                if matching and matching.get("assessment_state") != state:
+                    errors.append(f"SEM_ENDPOINT_OBSERVATION_STATE_MISMATCH:{opid}:{endpoint_id}:{obs_id}:{state}:{matching.get('assessment_state')}")
             for evidence in endpoint.get("evidence_refs", []):
                 if evidence not in event_ids:
                     errors.append(f"SEM_DANGLING_ENDPOINT_EVIDENCE:{opid}:{endpoint_id}:{evidence}")
