@@ -1,9 +1,9 @@
-<!-- DOC-016 | AUD-002 — Rà soát và chuẩn hóa từ điển thuộc tính Player DNA | Phiên bản 1.5.0 | BẢN NHÁP ĐỊNH NGHĨA/ĐO LƯỜNG/SCHEMA/ÁNH XẠ; CHỜ KIỂM CHỨNG | 2026-12-22 -->
+<!-- DOC-016 | AUD-002 — Rà soát và chuẩn hóa từ điển thuộc tính Player DNA | Phiên bản 1.6.0 | BẢN NHÁP ĐỊNH NGHĨA/ĐO LƯỜNG/SCHEMA/ÁNH XẠ; CHỜ KIỂM CHỨNG | 2026-12-22 -->
 
 # DOC-016 — AUD-002: Rà soát và chuẩn hóa từ điển thuộc tính Player DNA
 
 - Mã: DOC-016
-- Phiên bản: 1.5.0
+- Phiên bản: 1.6.0
 - Trạng thái: 88/88 BẢN NHÁP; CÓ MA TRẬN ĐO LƯỜNG, SCHEMA KHÁI NIỆM, RÀNG BUỘC/TEST VÀ ÁNH XẠ LOGIC; CHỜ KIỂM CHỨNG THỰC NGHIỆM/DB
 - Ngày: 2026-12-22
 - Đầu vào: workbook V1.1 đã duyệt; DOC-011 v1.0.1; DOC-012 v1.0.1; DOC-014 v1.0.0.
@@ -859,3 +859,51 @@ Trước DB V1, mỗi thuộc tính phải khai báo rõ raw measure/unit, norma
 6. OVR/G10 và runtime binding tiếp tục khóa cho tới khi có bằng chứng và phê duyệt tương ứng.
 
 **Yêu cầu hỗ trợ từ người dùng:** Chưa cần quyết định ngay ở bước kiểm kê. Khi có taxonomy crosswalk và phương án xử lý cụ thể cho các thuộc tính xung đột, sẽ trình đúng các điểm cần duyệt; không yêu cầu người dùng tự sửa workbook.
+
+
+## 31. Bản ánh xạ taxonomy đề xuất theo DEC-019 — CHƯA DUYỆT
+
+Mục này chỉ là phương án để chuẩn bị review; không thay đổi taxonomy DEC-019, không xóa thuộc tính và không sửa workbook nguồn.
+
+### 31.1. Quy tắc ánh xạ
+
+- 72 thuộc tính thuộc các nhóm Kỹ thuật, Thể chất, Tấn công, Phòng ngự, Thủ môn, Tương tác bóng và Chuyển động: giữ nguyên nhóm hiện tại vì nhãn đã khớp taxonomy DEC-019.
+- 11 thuộc tính thuộc nhóm workbook “Tư duy & tâm lý”: đề xuất đổi nhãn nhóm về “Tư duy” theo DEC-019; giữ nguyên ID và tên thuộc tính. Việc đổi nhãn chỉ là đồng bộ taxonomy, không có nghĩa mọi thuộc tính đã được kiểm chứng.
+- 5 thuộc tính thuộc nhóm workbook “Thể trạng & ổn định” được xem xét riêng:
+  - ATTR_COND_01 — Độ ổn định phong độ: đề xuất thuộc nhóm “Phong độ”, data class BASELINE_PROFILE.
+  - ATTR_COND_02 — Chống chịu mệt mỏi: đề xuất thuộc nhóm “Thể chất”, data class BASELINE_ABILITY.
+  - ATTR_COND_03 — Nguy cơ chấn thương: đề xuất giữ như Risk Profile ngoài 9 nhóm DNA; không xóa khỏi hệ thống dữ liệu, không đưa vào OVR.
+  - ATTR_COND_04 — Độ sắc bén thi đấu: đề xuất thuộc nhóm “Phong độ”, data class STATE_VALUE.
+  - ATTR_COND_05 — Mức nhạy với phong độ: đề xuất chuyển thành tham số mô hình/response parameter ngoài danh mục năng lực DNA; vẫn giữ ID và lịch sử để chờ quyết định.
+
+### 31.2. Kết quả đếm nếu áp dụng phương án đề xuất
+
+| Nhóm DEC-019 | Số thuộc tính đề xuất |
+|---|---:|
+| Kỹ thuật | 19 |
+| Thể chất | 12 |
+| Tư duy | 11 |
+| Tấn công | 8 |
+| Phòng ngự | 9 |
+| Thủ môn | 10 |
+| Tương tác bóng | 7 |
+| Chuyển động | 8 |
+| Phong độ | 2 |
+| **Tổng thuộc tính đề xuất nằm trong 9 nhóm** | **86** |
+| Risk Profile ngoài taxonomy DNA | 1 |
+| Response parameter ngoài taxonomy DNA | 1 |
+| **Tổng bản ghi được bảo toàn** | **88** |
+
+### 31.3. Vì sao không ép đủ 88 vào 9 nhóm
+
+DEC-019 xác định taxonomy Player DNA cấp cao, không yêu cầu mọi biến phục vụ gameplay hoặc y tế đều phải là năng lực DNA. Ép Risk Profile hoặc response parameter vào một nhóm năng lực sẽ làm sai ngữ nghĩa và có thể dẫn đến lưu trữ, hiệu chuẩn hoặc sử dụng OVR không phù hợp. Phương án 86 + 2 bản ghi ngoài taxonomy bảo toàn toàn bộ ID, đồng thời tách đúng bản chất dữ liệu; đây vẫn là kiến nghị cần người dùng duyệt.
+
+### 31.4. Điểm cần người dùng quyết định ở vòng duyệt
+
+1. Có đồng ý đổi nhãn “Tư duy & tâm lý” thành “Tư duy” để khớp DEC-019, giữ nguyên 11 thuộc tính con không?
+2. Có đồng ý phân ATTR_COND_02 — Chống chịu mệt mỏi sang “Thể chất” không?
+3. Có đồng ý giữ ATTR_COND_03 — Nguy cơ chấn thương như Risk Profile ngoài taxonomy DNA không?
+4. Có đồng ý giữ ATTR_COND_05 — Mức nhạy với phong độ như tham số mô hình ngoài taxonomy DNA không?
+5. Có đồng ý xếp ATTR_COND_01 và ATTR_COND_04 vào nhóm “Phong độ” không?
+
+Không cần quyết định về DDL hoặc OVR ở vòng này. Chỉ sau khi taxonomy/data class được duyệt mới đồng bộ sheet 04 và định nghĩa registry; schema vật lý vẫn là bước sau.
