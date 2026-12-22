@@ -36,6 +36,10 @@ WorldStepResult stepWorld(const WorldStepInput& input) {
         throw std::invalid_argument("world ball geometry is invalid");
     }
     validateBody(input.ballBody);
+    if (input.staticPlane) {
+        (void)sweepSphereAgainstPlane(input.ball.center, input.ball.center,
+                                      input.ball.radius, *input.staticPlane);
+    }
 
     std::set<std::uint64_t> ids;
     for (const auto& player : input.players) {
@@ -55,6 +59,7 @@ WorldStepResult stepWorld(const WorldStepInput& input) {
     result.players = input.players;
     result.remainingSeconds = input.durationSeconds;
     std::set<std::uint64_t> ignoredAtCurrentTime;
+    bool ignoredPlaneAtCurrentTime = false;
     std::size_t processedContacts = 0U;
 
     while (result.remainingSeconds > 0.0) {
@@ -64,6 +69,34 @@ WorldStepResult stepWorld(const WorldStepInput& input) {
         std::size_t selectedIndex = 0U;
         SweptBallPlayerContactResult selected{};
         double earliest = 2.0;
+        bool selectedIsPlane = false;
+
+        if (input.staticPlane && !ignoredPlaneAtCurrentTime) {
+            const auto planeHit = sweepSphereAgainstPlane(
+                result.ball.center, ballEnd, result.ball.radius, *input.staticPlane
+            );
+            if (planeHit) {
+                found = true;
+                earliest = planeHit->timeFraction;
+                selectedIsPlane = true;
+                selected.hit = planeHit;
+                const CollisionBodyState staticPlaneBody{{}, 0.0};
+                selected.normalResponse = resolveNormalImpulse(
+                    result.ballBody, staticPlaneBody, planeHit->contact, input.restitution
+                );
+                const CollisionBodyState postNormalBall{
+                    selected.normalResponse.firstVelocity, result.ballBody.inverseMass
+                };
+                selected.frictionResponse = resolveFrictionImpulse(
+                    postNormalBall, staticPlaneBody, planeHit->contact,
+                    selected.normalResponse.impulseMagnitude, input.frictionCoefficient
+                );
+                selected.ballVelocity = selected.frictionResponse.applied
+                    ? selected.frictionResponse.firstVelocity
+                    : selected.normalResponse.firstVelocity;
+                selected.playerVelocity = {};
+            }
+        }
 
         for (std::size_t i = 0; i < result.players.size(); ++i) {
             const auto& player = result.players[i];
@@ -86,11 +119,13 @@ WorldStepResult stepWorld(const WorldStepInput& input) {
             }
             const double time = candidate.hit->timeFraction;
             if (!found || time < earliest ||
-                (time == earliest && player.id < result.players[selectedIndex].id)) {
+                (time == earliest && !selectedIsPlane &&
+                 player.id < result.players[selectedIndex].id)) {
                 found = true;
                 earliest = time;
                 selectedIndex = i;
                 selected = candidate;
+                selectedIsPlane = false;
             }
         }
 
@@ -109,7 +144,11 @@ WorldStepResult stepWorld(const WorldStepInput& input) {
 
         if (earliest == 0.0 && !selected.normalResponse.applied &&
             !selected.frictionResponse.applied) {
-            ignoredAtCurrentTime.insert(result.players[selectedIndex].id);
+            if (selectedIsPlane) {
+                ignoredPlaneAtCurrentTime = true;
+            } else {
+                ignoredAtCurrentTime.insert(result.players[selectedIndex].id);
+            }
             continue;
         }
         if (processedContacts >= input.maxContactIterations) {
@@ -128,19 +167,30 @@ WorldStepResult stepWorld(const WorldStepInput& input) {
         result.elapsedSeconds += advance;
         result.remainingSeconds -= advance;
 
-        auto& player = result.players[selectedIndex];
         const auto& hit = *selected.hit;
-        result.events.push_back({
-            result.elapsedSeconds, input.ballId, player.id, hit.contact,
-            selected.normalResponse.impulseMagnitude,
-            selected.frictionResponse.impulseMagnitude
-        });
+        if (selectedIsPlane) {
+            result.events.push_back({
+                result.elapsedSeconds, input.ballId, 0U, hit.contact,
+                selected.normalResponse.impulseMagnitude,
+                selected.frictionResponse.impulseMagnitude,
+                WorldContactTarget::StaticPlane
+            });
+        } else {
+            auto& player = result.players[selectedIndex];
+            result.events.push_back({
+                result.elapsedSeconds, input.ballId, player.id, hit.contact,
+                selected.normalResponse.impulseMagnitude,
+                selected.frictionResponse.impulseMagnitude,
+                WorldContactTarget::Player
+            });
+            player.body.velocity = selected.playerVelocity;
+        }
         result.ballBody.velocity = selected.ballVelocity;
-        player.body.velocity = selected.playerVelocity;
         ++processedContacts;
 
         if (earliest > 0.0) {
             ignoredAtCurrentTime.clear();
+            ignoredPlaneAtCurrentTime = false;
         }
     }
 
