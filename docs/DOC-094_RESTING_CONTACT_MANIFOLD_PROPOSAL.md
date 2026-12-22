@@ -188,3 +188,11 @@ A source review of `CertifiedCollision.h/.cpp`, `WorldStep.cpp` and `Collision.h
 - Until this prerequisite exists, keep current World-Step behavior: disjoint certified brackets may be ordered; overlapping/ambiguous accelerated candidates fail closed. The PGS and clustering helpers remain foundations, not an integrated solver.
 
 This review does not assert a physics defect in already accepted paths. It identifies missing evidence required for the next integration step and prevents a false claim of certified manifold behavior.
+
+
+## Phase 3 geometry-enclosure design handoff — DOC-095 (2026-12-22)
+
+- DOC-095 v0.1.0 defines the proposed interval-enclosure contract for sphere-versus-translating-capsule contact point, normal, shared-event residual and temporal-to-spatial error.
+- It explicitly keeps the API additive and leaves point/normal/conditioning tolerances open for unit-aware calibration; no product threshold is invented.
+- Degenerate/ill-conditioned geometry, invalid interval arithmetic, or excessive enclosure width must return Uncertain. World-Step must continue to fail closed for overlapping accelerated TOI candidates.
+- DOC-095 is an implementation design only. No certified geometry API or World-Step PGS integration is claimed complete.
