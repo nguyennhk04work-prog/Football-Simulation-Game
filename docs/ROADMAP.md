@@ -262,3 +262,9 @@ Giai đoạn nền dữ liệu đã có baseline khái niệm và bản nháp á
 - CI #97 SUCCESS sau khi thêm regression với gia tốc khác 0 nhưng rất nhỏ, xác nhận bộ giải vẫn tìm được nghiệm va chạm hữu hạn sớm nhất.
 - Configure, warning-as-error Build và 7/7 CTest suites PASS.
 - Chỉ tăng kiểm thử số học; chưa tích hợp accelerated CCD vào World-Step.
+
+## Tích hợp bước đầu gia tốc bóng vào World-Step — 2026-12-22
+- WorldStepInput.ballAcceleration cho phép mô phỏng bóng chịu gia tốc không đổi; khi không có cầu thủ, World-Step dùng accelerated sphere-plane TOI, phản hồi tại vận tốc đúng thời điểm tiếp xúc và tiếp tục phần thời gian còn lại, kể cả phát hiện lần nảy tiếp theo.
+- Để tránh bỏ sót va chạm trên quỹ đạo cong, bước mô phỏng có gia tốc bị từ chối nếu danh sách cầu thủ không rỗng. Trạng thái bóng đang tì trên mặt phẳng với gia tốc hướng vào mặt phẳng cũng chưa được hỗ trợ.
+- CI #98 phát hiện lỗi trong kiểm thử vị trí cuối sau tích hợp; đã sửa cách tính phản hồi theo vận tốc tại TOI. CI #99 SUCCESS: Configure, warning-as-error Build, 7/7 CTest suites PASS.
+- Đây là vertical slice có giới hạn, chưa phải mô phỏng trận đấu có trọng lực đầy đủ.
