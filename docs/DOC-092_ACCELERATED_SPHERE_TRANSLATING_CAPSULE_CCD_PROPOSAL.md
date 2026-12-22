@@ -2,7 +2,7 @@
 
 - **Version:** 0.1.0
 - **Date:** 2026-12-22
-- **Status:** PROPOSAL — NOT APPROVED; NO RUNTIME CHANGE
+- **Status:** IMPLEMENTED CANDIDATE — QUERY AND WORLD-STEP CI PASS; NUMERICAL/RESTING-CONTACT VALIDATION OPEN
 - **Related:** DOC-085, DOC-086, DOC-088, DOC-089, DOC-090, DOC-091
 
 ## 1. Purpose
@@ -77,7 +77,7 @@ The existing normal/friction response primitives may be reused only after tests 
 
 ## 6. Numerical and behavioral requirements
 
-Required behavior before integration:
+Implemented candidate coverage:
 
 - Earliest valid TOI only; no hit outside [0,T].
 - Initial overlap, initial touch while approaching, and initial touch while separating have distinct, tested semantics.
@@ -93,17 +93,15 @@ Required behavior before integration:
 
 The implementation must define scale-aware tolerances and document their effect on time and distance error. A fixed arbitrary substep count is not an acceptable substitute for the root-isolation contract.
 
-## 7. World-Step integration gate
+## 7. World-Step integration status
 
-Do not remove the existing guard that rejects accelerated ball motion when player capsules are present until all of the following are true:
+The accelerated query is now connected to World-Step. The coordinator compares accelerated player-capsule TOIs with the accelerated static-plane TOI, resolves the selected impact using the ball velocity evaluated at the physical TOI, and advances the remainder using the post-impact velocity plus the same constant acceleration. The former blanket guard for any non-empty player list has been removed.
 
-1. The accelerated sphere/translating-capsule query is implemented and independently tested.
-2. TOI response uses the exact accelerated incoming ball velocity.
-3. Mixed accelerated plane/player contacts select the globally earliest event.
-4. Remaining-time advancement preserves elapsed + remaining = requested duration within the established numeric tolerance.
-5. Repeated impacts obey the existing contact-iteration budget and deterministic tie-break policy.
-6. Regression tests cover input immutability, collision filters, stable IDs, contact ordering and zero-time contact suppression.
-7. Configure, warning-as-error build and all CTest suites pass in GitHub Actions.
+Verified in CI #114 and #115: warning-as-error build and all 7/7 CTest suites pass. Regression coverage includes curved-path ball/player impact, mixed plane/player earliest-event ordering, collision filtering, stable player-ID tie-breaking, exact TOI response, and elapsed/remaining time conservation.
+
+A narrower safety guard remains: if an accelerated contact has no impulse response while acceleration points into the contact normal, World-Step throws instead of silently skipping an unresolved resting contact. The existing initial resting-ball/plane guard also remains.
+
+This is an implementation candidate, not a production-ready contact solver. Before expanding gameplay use, add certified/interval-aware numerical error bounds, broader regime-boundary and adversarial scale tests, explicit uncertainty reporting, and a resting-contact policy.
 
 ## 8. Explicit non-goals
 
@@ -118,13 +116,19 @@ This proposal does not implement or approve:
 - Physical parameter calibration or claims of football realism.
 - Unreal Engine integration or runtime gameplay binding.
 
-## 9. Decision required before implementation
+## 9. Approval record
 
-Review and approve or reject:
+The project owner approved the DOC-092 technical direction on 2026-12-22. The approved scope is constant-acceleration ball motion against a capsule translating at constant velocity, using piecewise closest-point regions and quartic root isolation. This approval authorizes implementation and testing; it does not certify numerical robustness, approve physical calibration, or declare gameplay realism.
 
-- The exact piecewise-quartic root-isolation approach.
-- The supported motion assumptions and initial-contact semantics.
-- Numerical uncertainty behavior and tolerances.
-- Whether the first implementation should expose a query result with a bounded TOI interval in addition to a best-estimate time.
 
-Until explicit approval is recorded, DOC-092 remains a technical proposal and the accelerated-ball/player guard in World-Step must remain unchanged.
+## 10. Implementation record — 2026-12-22
+
+- Added `sweepAcceleratedSphereAgainstTranslatingCapsule()` in `AcceleratedCapsuleCCD.cpp`, declared through `Collision.h` and compiled by the root CMake target.
+- Relative motion uses the ball's quadratic trajectory against a stationary segment in the capsule frame. Projection-boundary roots split the interval into start-cap, cylinder and end-cap regimes. Each regime uses a degree-at-most-four squared-distance polynomial.
+- Real roots are isolated by recursively finding derivative roots, partitioning into monotonic intervals, detecting near-zero critical values (including tangencies), and refining sign-changing intervals by bisection. Coefficients/evaluation use `long double`; near-zero tests use 128 machine epsilons scaled by the polynomial evaluation magnitude; refinement is capped at 160 iterations.
+- Initial penetration returns TOI 0. Initial touch while approaching or with zero radial approach returns TOI 0; initial touch while separating is skipped so a later re-contact may still be found. Duration 0 reports only initial contact.
+- World-Step now compares accelerated player-capsule and plane TOIs and resolves player response using the accelerated ball velocity at TOI. It preserves remainder advancement and the existing contact iteration budget.
+- CI #111 SUCCESS: independent CCD query tests, 7/7 CTest suites.
+- CI #114 SUCCESS: first World-Step accelerated player-contact integration, 7/7 CTest suites.
+- CI #115 SUCCESS: additional mixed plane/player ordering, collision-filter and stable-ID regression tests, 7/7 CTest suites.
+- Known gap: long-double root isolation with scaled epsilon is not a formal interval-arithmetic proof. The current API cannot return an explicit uncertain-TOI status or a bounded TOI interval. Numerical robustness across extreme scales and platform differences remains open. Resting-contact/manifold response under inward acceleration is not implemented; World-Step fails explicitly for unresolved inward-acceleration contacts rather than silently dropping them.
