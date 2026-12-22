@@ -197,6 +197,12 @@ SharedGeometryManifoldResult certifySharedContactGeometryManifold(
     std::vector<ContactTimeCandidate> timeCandidates;
     timeCandidates.reserve(candidates.size());
     for (const auto& candidate : candidates) {
+        // This coordinator certifies sphere-versus-capsule geometry only.
+        // Static-plane candidates require a distinct geometry query and must fail closed.
+        if (candidate.targetKind != ManifoldTargetKind::PlayerCapsule) {
+            result.status = SharedGeometryManifoldStatus::InvalidInput;
+            return result;
+        }
         if (!candidate.capsuleAtStart.segmentStart.isFinite() ||
             !candidate.capsuleAtStart.segmentEnd.isFinite() ||
             !std::isfinite(candidate.capsuleAtStart.radius) ||
