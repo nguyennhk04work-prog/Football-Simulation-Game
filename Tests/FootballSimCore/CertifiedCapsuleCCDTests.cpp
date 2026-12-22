@@ -86,6 +86,44 @@ void testTangencyAndInitialTouchFailClosed() {
         "initial touch without contact-state proof is Uncertain");
 }
 
+void testStartCapProjectionBoundary() {
+    const CapsuleCollider capsule{{0.0, 0.0, 0.0}, {0.0, 0.0, 1.0}, 0.25};
+    const auto result = queryCertifiedAcceleratedSphereAgainstTranslatingCapsule(
+        {2.0, 0.0, -1.0}, {-3.7, 0.0, 0.0}, {}, 1.0, 0.25,
+        capsule, {});
+    expect(result.status == CCDQueryStatus::Hit && result.hit.has_value(),
+        "start-cap projection boundary impact is isolated");
+    if (result.hit) {
+        expect(result.hit->timeLowerFraction <= (1.5 / 3.7) &&
+               result.hit->timeUpperFraction >= (1.5 / 3.7),
+            "start-cap boundary bracket encloses analytic time");
+    }
+}
+
+void testNearDegenerateSegmentFailsClosed() {
+    const CapsuleCollider almostPoint{{0.0, 0.0, 0.0}, {0.0, 0.0, 1.0e-300}, 0.25};
+    const auto result = queryCertifiedAcceleratedSphereAgainstTranslatingCapsule(
+        {2.0, 0.0, 0.0}, {-3.7, 0.0, 0.0}, {}, 1.0, 0.25,
+        almostPoint, {});
+    expect(result.status == CCDQueryStatus::Uncertain && !result.hit,
+        "numerically unresolved near-degenerate segment fails closed");
+}
+
+void testTranslatedSceneKeepsClassification() {
+    const CapsuleCollider capsule{{1000000.0, -2000000.0, -1.0},
+        {1000000.0, -2000000.0, 1.0}, 0.25};
+    const auto result = queryCertifiedAcceleratedSphereAgainstTranslatingCapsule(
+        {1000002.0, -2000000.0, 0.0}, {-3.7, 0.0, 0.0}, {}, 1.0, 0.25,
+        capsule, {});
+    expect(result.status == CCDQueryStatus::Hit && result.hit.has_value(),
+        "translated scene preserves capsule impact classification");
+    if (result.hit) {
+        expect(result.hit->timeLowerFraction <= (1.5 / 3.7) &&
+               result.hit->timeUpperFraction >= (1.5 / 3.7),
+            "translated scene TOI bracket remains enclosing");
+    }
+}
+
 void testDegenerateCapsuleAndInvalidInput() {
     const CapsuleCollider pointCapsule{{0.0, 0.0, 0.0}, {0.0, 0.0, 0.0}, 0.25};
     const auto hit = queryCertifiedAcceleratedSphereAgainstTranslatingCapsule(
@@ -108,6 +146,9 @@ int main() {
     testCapsuleTranslationIsIncluded();
     testSeparatedTrajectoryReturnsNoHit();
     testTangencyAndInitialTouchFailClosed();
+    testStartCapProjectionBoundary();
+    testNearDegenerateSegmentFailsClosed();
+    testTranslatedSceneKeepsClassification();
     testDegenerateCapsuleAndInvalidInput();
     if (failures != 0) {
         std::cerr << failures << " certified capsule CCD test(s) failed\n";
