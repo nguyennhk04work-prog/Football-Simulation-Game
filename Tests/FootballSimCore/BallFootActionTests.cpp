@@ -76,7 +76,7 @@ void testExactTouchCountsAsContact() {
 
 void testCapsuleSegmentContactUsesClosestPoint() {
     const BallFootActionInput input{
-        {BallActionType::Kick, {{0.0, 0.0, 0.0}, {}},
+        {BallActionType::Kick, {{0.0, 0.6, 0.0}, {}},
          {}, {0.0, 2.0, 0.0}, 1.0, 0.0},
         {{-1.0, 0.0, 0.0}, {1.0, 0.0, 0.0}, 0.25},
         0.5
@@ -85,7 +85,7 @@ void testCapsuleSegmentContactUsesClosestPoint() {
     expect(result.contact.has_value(), "ball contacts capsule along its segment");
     expect(result.action.applied, "capsule segment contact permits kick");
     expectNear(result.contact->normal.x, 0.0, "segment contact normal has no x component");
-    expectNear(result.contact->normal.y, -1.0, "segment contact normal points from capsule toward ball");
+    expectNear(result.contact->normal.y, 1.0, "segment contact normal points from capsule toward ball");
 }
 
 void testInvalidRadiusIsRejected() {
