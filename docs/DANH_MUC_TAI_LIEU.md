@@ -1,7 +1,7 @@
 # DOC-009 — Danh mục tài liệu chuẩn của dự án
 
 - **Mã tài liệu:** DOC-009
-- **Phiên bản:** 1.2.8
+- **Phiên bản:** 1.2.9
 - **Trạng thái:** ĐÃ XÁC MINH
 - **Ngày cập nhật:** 2026-12-22
 - **Định nghĩa:** Danh mục tra cứu tài liệu chính thức trong kho dự án.
@@ -36,7 +36,7 @@
 | DOC-013 | KINH_TE_BOX_DRAW.md | Kinh tế cày chay và Box Draw | 1.0.1 | NGUYÊN TẮC ĐÃ DUYỆT; CÂN BẰNG CHỜ MÔ PHỎNG |
 | DOC-014 | BAO_CAO_RA_SOAT_WORKBOOK_NEN_TANG_V1.md | Báo cáo rà soát workbook nền tảng dữ liệu V1 | 1.0.0 | ĐÃ XÁC MINH KẾT QUẢ RÀ SOÁT |
 | DOC-015 | DE_XUAT_BAN_DO_THUC_THE_DINH_DANH_V0_1.md | Bản đồ thực thể và định danh V0.1 | 0.1.7 | ĐÃ DUYỆT BASELINE KHÁI NIỆM (Q-001 đến Q-007) |
-| DOC-016 | AUD_002_RA_SOAT_TU_DIEN_THUOC_TINH_PLAYER_DNA.md | AUD-002 — Rà soát và chuẩn hóa từ điển thuộc tính Player DNA | 1.5.0 | 88/88 BẢN NHÁP; CÓ ÁNH XẠ LOGIC VÀ TRUY VẾT SUBSYSTEM; CHỜ KIỂM CHỨNG THỰC NGHIỆM/DB IMPLEMENTATION |
+| DOC-016 | AUD_002_RA_SOAT_TU_DIEN_THUOC_TINH_PLAYER_DNA.md | AUD-002 — Rà soát và chuẩn hóa từ điển thuộc tính Player DNA | 1.6.0 | 88/88 BẢN NHÁP; CÓ ÁNH XẠ LOGIC VÀ TRUY VẾT SUBSYSTEM; CHỜ KIỂM CHỨNG THỰC NGHIỆM/DB IMPLEMENTATION |
 
 ## 3. Quyết định kiến trúc
 
@@ -59,3 +59,6 @@
 
 
 - DOC-016 v1.5.0 ghi nhận review workbook V2.1: phát hiện blocker taxonomy DEC-019, phân lớp data class, nguồn chuẩn definition registry, composite/foot-specific và measurement contract. Đây là kết quả review/kiến nghị, chưa thay đổi quyết định hoặc bật runtime binding.
+
+
+- DOC-016 v1.6.0 bổ sung bản ánh xạ taxonomy đề xuất theo DEC-019: 86 thuộc tính nằm trong 9 nhóm và 2 bản ghi đề xuất tách lớp ngoài taxonomy DNA. Đây là kiến nghị chưa duyệt; không sửa taxonomy chính thức hoặc workbook nguồn.
