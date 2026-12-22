@@ -1,0 +1,187 @@
+{
+  "schema_id": "AUD002_W1_FIXTURE",
+  "schema_version": "0.2.0",
+  "fixture_id": "AG-05",
+  "fixture_version": "1.0.0",
+  "attribute_ids": [
+    "ATTR_PHY_03"
+  ],
+  "protocol_refs": [
+    {
+      "document_id": "DOC-061",
+      "version": "0.2.0"
+    }
+  ],
+  "source_refs": [
+    {
+      "registry_id": "AUD-002",
+      "source_version": "UNAVAILABLE",
+      "definition_version": "UNAVAILABLE",
+      "availability_state": "UNAVAILABLE",
+      "reason": "V2.2 workbook binary unavailable; structural fixture only."
+    }
+  ],
+  "scenario": {
+    "task_id": "PHY03-PREPLANNED-SYNTHETIC",
+    "episode_id": "AG05-EP-001",
+    "scenario_family": "AGILITY_PREPLANNED",
+    "description": "Synthetic valid trial whose tracking ends before the stabilization horizon.",
+    "conditions": {
+      "task_stratum": "PREPLANNED",
+      "turn_angle_deg": 180,
+      "side": "LEFT"
+    }
+  },
+  "environment": {
+    "simulation_build": "SYNTHETIC_FIXTURE_ONLY",
+    "physics_build": "SYNTHETIC_FIXTURE_ONLY",
+    "tracking_pipeline_version": "SYNTHETIC_TRACKING_CUTOFF",
+    "coordinate_frame": "WORLD",
+    "timestamp_clock": "SIMULATION",
+    "timestamp_precision": "1ms",
+    "random_seed": 105
+  },
+  "actor": {
+    "actor_id": "SYNTH-PLAYER-03",
+    "role": "TEST_ACTOR",
+    "team_id": "SYNTH-TEAM-A"
+  },
+  "opportunities": [
+    {
+      "opportunity_id": "AG05-OP-001",
+      "episode_id": "AG05-EP-001",
+      "attribute_id": "ATTR_PHY_03",
+      "eligibility_state": "ELIGIBLE",
+      "eligibility_rule_id": "DOC061_PHY03_VALID_PREPLANNED_TRIAL",
+      "rule_version": "0.2.0-candidate",
+      "eligibility_reason": "Synthetic preplanned trial begins with valid approach conditions.",
+      "observation_state": "CENSORED",
+      "adjudication": {
+        "state": "CONFIRMED",
+        "method": "SYNTHETIC_FIXTURE_ANNOTATION",
+        "evidence_refs": [
+          "AG05-EV-APPROACH",
+          "AG05-EV-TRACK-END"
+        ]
+      }
+    }
+  ],
+  "events": [
+    {
+      "event_id": "AG05-EV-APPROACH",
+      "event_type": "TRIAL_APPROACH",
+      "timestamp": "2026-12-22T00:00:00.000Z",
+      "actor_id": "SYNTH-PLAYER-03",
+      "provenance": "SYNTHETIC_FIXTURE"
+    },
+    {
+      "event_id": "AG05-EV-TURN",
+      "event_type": "DIRECTION_CHANGE",
+      "timestamp": "2026-12-22T00:00:01.000Z",
+      "actor_id": "SYNTH-PLAYER-03",
+      "parent_event_refs": [
+        "AG05-EV-APPROACH"
+      ],
+      "provenance": "SYNTHETIC_FIXTURE"
+    },
+    {
+      "event_id": "AG05-EV-TRACK-END",
+      "event_type": "TRACKING_TERMINATED",
+      "timestamp": "2026-12-22T00:00:01.200Z",
+      "actor_id": "SYNTH-PLAYER-03",
+      "parent_event_refs": [
+        "AG05-EV-TURN"
+      ],
+      "provenance": "SYNTHETIC_TRACKING_CUTOFF"
+    }
+  ],
+  "observations": [
+    {
+      "observation_id": "AG05-OBS-APPROACH",
+      "event_id": "AG05-EV-APPROACH",
+      "opportunity_id": "AG05-OP-001",
+      "variable_id": "approach_speed",
+      "value": 4,
+      "unit": "m/s",
+      "observed_at": "2026-12-22T00:00:00.000Z",
+      "quality_state": "VALID",
+      "provenance": "SYNTHETIC_FIXTURE"
+    },
+    {
+      "observation_id": "AG05-OBS-TURN",
+      "event_id": "AG05-EV-TURN",
+      "opportunity_id": "AG05-OP-001",
+      "variable_id": "turn_event_observed",
+      "value": "YES",
+      "unit": "CATEGORICAL",
+      "observed_at": "2026-12-22T00:00:01.000Z",
+      "quality_state": "VALID",
+      "provenance": "SYNTHETIC_FIXTURE"
+    }
+  ],
+  "annotations": [],
+  "extensions": {
+    "ATTR_PHY_03": {
+      "extension_id": "PHY03_AGILITY_TRIAL",
+      "extension_version": "0.1.0",
+      "task_stratum": "PREPLANNED",
+      "approach_speed_band_id": "SYNTHETIC_BAND_A_NOT_A_REAL_PROTOCOL_THRESHOLD",
+      "approach_speed_validity": "VALID",
+      "cue_state": "NOT_APPLICABLE",
+      "turn_completion_event_id": "AG05-EV-TURN",
+      "stabilization_event_id": "UNAVAILABLE"
+    }
+  },
+  "expected_execution": {
+    "status": "VALID",
+    "assertions": [
+      {
+        "assertion_id": "AG05-X-01",
+        "target": "events",
+        "expected": "tracking termination event exists and is ordered after turn event",
+        "comparison_mode": "EXACT",
+        "rationale": "Censoring is represented by the last valid event/time, not a fabricated stabilization event.",
+        "assertion_rule_version": "0.2.0"
+      }
+    ]
+  },
+  "expected_assessment": {
+    "opportunity_expectations": [
+      {
+        "opportunity_id": "AG05-OP-001",
+        "eligibility_state": "ELIGIBLE",
+        "assessment_state": "CENSORED",
+        "reason_code": "TRACKING_ENDED_BEFORE_STABILIZATION_HORIZON"
+      }
+    ],
+    "assertions": [
+      {
+        "assertion_id": "AG05-A-01",
+        "target": "observations[stabilization_time]",
+        "expected": "absent",
+        "comparison_mode": "MUST_BE_ABSENT",
+        "rationale": "No stabilization metric may be fabricated after tracking ends.",
+        "assertion_rule_version": "0.2.0"
+      }
+    ]
+  },
+  "uncertainty": [
+    {
+      "uncertainty_id": "AG05-UNC-01",
+      "target_type": "OPPORTUNITY",
+      "target_id": "AG05-OP-001",
+      "uncertainty_type": "CENSORING",
+      "reason": "Tracking terminated before the stabilization horizon.",
+      "censoring": {
+        "censoring_type": "RIGHT_CENSORED",
+        "last_valid_event_id": "AG05-EV-TURN",
+        "last_valid_timestamp": "2026-12-22T00:00:01.000Z",
+        "reason": "SYNTHETIC_TRACKING_CUTOFF"
+      },
+      "provenance": "SYNTHETIC_FIXTURE"
+    }
+  ],
+  "notes": [
+    "ALL VALUES ARE SYNTHETIC TEST DATA; this case tests censored-state preservation only, not a performance label."
+  ]
+}
