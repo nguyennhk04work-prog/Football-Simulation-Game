@@ -213,6 +213,18 @@ void testSharedGeometryManifoldRejectsInvalidGeometryInput() {
            "invalid candidate geometry fails closed");
 }
 
+void testSharedGeometryManifoldRejectsUnsupportedTargetKind() {
+    auto unsupported = sharedGeometryCandidate(
+        1U, 0.0, numeric::Interval::bounds(0.2, 0.4));
+    unsupported.targetKind = ManifoldTargetKind::StaticPlane;
+    const auto result = certifySharedContactGeometryManifold(
+        {-1.0, 0.0, 0.0}, {}, {}, 1.0, 0.5, {unsupported}, 0.5,
+        sharedGeometryTolerances());
+    expect(result.status == SharedGeometryManifoldStatus::InvalidInput &&
+               result.contacts.empty(),
+           "capsule-only geometry coordinator rejects unsupported target kinds");
+}
+
 void testEarliestTOIClusterRequiresCommonIntersection() {
     const std::vector<ContactTimeCandidate> candidates{
         {ManifoldTargetKind::PlayerCapsule, 2U, 0U, numeric::Interval::bounds(0.2, 0.2000000002)},
@@ -303,6 +315,7 @@ int main() {
     testSharedGeometryManifoldRejectsWholeClusterOnOneBadContact();
     testSharedGeometryManifoldRejectsMissingCommonTime();
     testSharedGeometryManifoldRejectsInvalidGeometryInput();
+    testSharedGeometryManifoldRejectsUnsupportedTargetKind();
     testEarliestTOIClusterRequiresCommonIntersection();
     testPairwiseOverlapWithoutCommonIntersectionFailsClosed();
     testTOIHullWidthLimitFailsClosed();
