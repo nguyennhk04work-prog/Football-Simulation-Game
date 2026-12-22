@@ -393,6 +393,37 @@ void testAcceleratedSpherePlaneZeroAccelerationMatchesLinearSweep() {
     }
 }
 
+void testAcceleratedSpherePlaneAcceptsImpactAtIntervalBoundary() {
+    const auto hit = footballsim::sweepAcceleratedSphereAgainstPlane(
+        {0.0, 0.0, 2.0}, {0.0, 0.0, -1.0}, {},
+        1.0, 1.0, {{0.0, 0.0, 1.0}, 0.0}
+    );
+    expect(hit.has_value(), "accelerated sphere accepts contact exactly at interval end");
+    if (hit) {
+        expectNear(hit->timeFraction, 1.0,
+                   "interval-boundary contact reports time fraction one");
+        expectNear(hit->contact.point.z, 0.0,
+                   "interval-boundary contact point lies on plane");
+    }
+}
+
+void testAcceleratedSpherePlaneZeroDurationOnlyReportsInitialContact() {
+    const auto touching = footballsim::sweepAcceleratedSphereAgainstPlane(
+        {0.0, 0.0, 1.0}, {}, {0.0, 0.0, -10.0},
+        0.0, 1.0, {{0.0, 0.0, 1.0}, 0.0}
+    );
+    expect(touching.has_value(),
+           "zero-duration accelerated query reports initial touching contact");
+    if (touching) {
+        expectNear(touching->timeFraction, 0.0,
+                   "zero-duration initial contact reports time zero");
+    }
+    expect(!footballsim::sweepAcceleratedSphereAgainstPlane(
+        {0.0, 0.0, 2.0}, {0.0, 0.0, -10.0}, {},
+        0.0, 1.0, {{0.0, 0.0, 1.0}, 0.0}
+    ).has_value(), "zero-duration query does not predict future contact");
+}
+
 void testAcceleratedSpherePlaneHandlesMissOverlapAndInvalidInputs() {
     expect(!footballsim::sweepAcceleratedSphereAgainstPlane(
         {0.0, 0.0, 2.0}, {0.0, 0.0, 1.0}, {0.0, 0.0, 2.0},
@@ -546,6 +577,8 @@ int main() {
     testAcceleratedSpherePlaneChoosesFirstOfTwoRoots();
     testAcceleratedSpherePlaneDetectsTangentialDoubleRoot();
     testAcceleratedSpherePlaneZeroAccelerationMatchesLinearSweep();
+    testAcceleratedSpherePlaneAcceptsImpactAtIntervalBoundary();
+    testAcceleratedSpherePlaneZeroDurationOnlyReportsInitialContact();
     testAcceleratedSpherePlaneHandlesMissOverlapAndInvalidInputs();
     testMutualCollisionFiltering();
     testSphereSphereOverlapGeometry();
