@@ -1,0 +1,134 @@
+# DOC-095 — Certified Contact Geometry Enclosure
+
+- **Mã tài liệu:** DOC-095
+- **Phiên bản:** 0.1.0
+- **Ngày:** 2026-12-22
+- **Trạng thái:** IMPLEMENTATION DESIGN — CHƯA NGHIỆM THU
+- **Phụ thuộc:** DOC-093, DOC-094, DEC-030
+- **Phạm vi:** một sphere chuyển động gia tốc không đổi và capsule chỉ tịnh tiến đều, trục capsule không xoay.
+
+## 1. Mục đích và ranh giới an toàn
+
+CertifiedCcdHit::timeFraction là khoảng TOI được chứng nhận. CertifiedCcdHit::contact hiện chỉ là hình học đại diện tại midpoint; không được diễn giải thành enclosure của contact point hoặc normal.
+
+Tài liệu này xác định hợp đồng cho lớp enclosure cần có trước khi tích hợp PGS manifold vào World-Step. Đây là thiết kế triển khai, không phải tuyên bố API đã tồn tại hoặc đã được chứng minh.
+
+Trong mọi trường hợp enclosure không hợp lệ, không hữu hạn, không đủ chặt hoặc không phân loại được, World-Step phải trả NumericalUncertainty, không áp dụng impulse và không tiêu thụ phần thời gian chưa giải.
+
+## 2. Quy ước hình học
+
+Với thời gian vật lý t thuộc khoảng được xét:
+
+- Tâm bóng: B(t)=B0+v0*t+0.5*a*t^2.
+- Đầu capsule: A(t)=A0+vc*t.
+- Trục capsule cố định: D=E0-A0.
+- Tham số điểm gần nhất trên đoạn: u(t)=clamp(((B(t)-A(t))·D)/(D·D),0,1).
+- Điểm trên centerline: C(t)=A(t)+u(t)D.
+- Vector từ centerline tới tâm bóng: Q(t)=B(t)-C(t).
+- Khoảng cách: r(t)=||Q(t)||.
+- Pháp tuyến từ capsule về bóng: n(t)=Q(t)/r(t).
+- Điểm trên bề mặt capsule: P(t)=C(t)+Rc*n(t).
+
+Nếu capsule suy biến thành đoạn có độ dài 0, xử lý như sphere tại A(t), không chia cho D·D=0.
+
+Nếu r(t) có lower bound bằng 0 hoặc nhỏ hơn ngưỡng conditioning đã công bố, normal không được chứng nhận; trả uncertainty thay vì tự chọn một normal.
+
+## 3. Interval enclosure
+
+Mọi phép tính enclosure phải dùng numeric::Interval và outward rounding hiện có; không thay interval bằng midpoint trước bước kiểm định.
+
+Với khoảng thời gian T:
+
+1. Dựng interval cho B(T), A(T) từ mô hình chuyển động.
+2. Tính interval cho tử số phép chiếu và mẫu số D·D.
+3. Chia interval chỉ khi mẫu số được chứng minh không chứa 0.
+4. Áp dụng clamp bảo thủ cho u(T), giữ đủ các trường hợp endpoint/interior nếu interval cắt qua 0 hoặc 1.
+5. Tính interval cho C(T), Q(T), r²(T)=Qx²+Qy²+Qz², rồi r(T)=sqrt(r²(T)).
+6. Chỉ chuẩn hóa khi lower bound của r(T) dương và đạt điều kiện conditioning.
+7. Tính enclosure cho từng thành phần n(T) và P(T).
+
+Interval dependency có thể làm enclosure rộng. Không được thu hẹp kết quả bằng cách bỏ qua dependency hoặc dùng mẫu số midpoint. Enclosure quá rộng là uncertainty hợp lệ.
+
+## 4. Shared event time và sai lệch sự kiện
+
+Common intersection của TOI brackets không chứng minh các physical roots giống hệt nhau.
+
+Với cluster DOC-094:
+
+1. Chọn một shared event time nằm trong common intersection; lựa chọn phải deterministic.
+2. Dựng lại pose của bóng và mọi target tại đúng shared event time.
+3. Đánh giá signed separation/contact residual bằng interval arithmetic tại shared event time.
+4. Chứng minh sai lệch vị trí tiếp xúc do root-time uncertainty nằm trong spatial tolerance. Bound phải xét relative speed và acceleration trên toàn temporal hull, không chỉ vận tốc midpoint.
+5. Chỉ chấp nhận cluster nếu mọi contact cùng thỏa giới hạn geometric residual, point enclosure và normal enclosure đã cấu hình.
+
+Nếu bất kỳ contact nào không đạt, trả uncertainty cho toàn event cluster. Không giải một phần cluster rồi bỏ candidate còn lại.
+
+## 5. Hợp đồng API đề xuất
+
+Thiết kế API additive; giữ nguyên API CCD hiện có cho đến khi test tương thích hoàn tất.
+
+Kết quả enclosure tối thiểu cần mang:
+
+- status tách bạch Certified, Uncertain, InvalidInput;
+- interval shared event time;
+- interval cho contact point từng thành phần;
+- interval cho normal từng thành phần;
+- enclosure hoặc bound cho signed separation/contact residual;
+- bound sai lệch hình học do thời gian;
+- bound point radius và normal deviation;
+- representative geometry chỉ để trình bày/debug, không thay thế enclosure.
+
+Đầu vào phải nêu rõ geometric point tolerance, normal tolerance và conditioning threshold. Không hard-code tolerance sản phẩm khi chưa có quyết định hiệu chuẩn. Tất cả tolerance phải hữu hạn, dương và có đơn vị được ghi rõ.
+
+## 6. Tiêu chí pass/fail
+
+Một contact chỉ được chứng nhận khi đồng thời:
+
+- tất cả interval hợp lệ và hữu hạn;
+- không có phép chia qua interval chứa 0;
+- normal được chứng minh không suy biến;
+- point enclosure nằm trong geometric point tolerance;
+- normal enclosure nằm trong normal tolerance;
+- shared-time contact residual nằm trong giới hạn cho phép;
+- temporal uncertainty đã được chuyển thành spatial bound bảo thủ;
+- stable identity và deterministic ordering được bảo toàn.
+
+Không đạt bất kỳ điều kiện nào: Uncertain. Input sai cấu trúc hoặc tolerance sai: InvalidInput.
+
+## 7. Kiểm thử bắt buộc
+
+1. Capsule trục không suy biến; bóng tiếp xúc gần endpoint A, endpoint B và phần interior.
+2. Capsule suy biến thành point; kết quả tương thích sphere-contact và không chia cho 0.
+3. Normal enclosure chứa normal tham chiếu độ chính xác cao trên mọi sample kiểm chứng độc lập trong bracket.
+4. Point enclosure chứa điểm bề mặt tham chiếu trên mọi sample kiểm chứng độc lập trong bracket.
+5. Bracket thu hẹp phải không làm enclosure mất tính bao chứa; ghi nhận xu hướng độ rộng.
+6. Relative speed cao và acceleration lớn: temporal error bound phải tăng bảo thủ.
+7. Normal gần suy biến, tâm bóng nằm trên centerline: fail closed.
+8. Interval projection cắt qua clamp boundary 0 hoặc 1.
+9. Shared event time thuộc common intersection nhưng không trùng các root midpoint: residual vẫn phải được kiểm định.
+10. Hai hoặc nhiều contact có common intersection nhưng khác physical roots: chỉ cluster nếu shared-time residual và toàn bộ enclosure đạt tolerance.
+11. Input permutation không đổi kết quả theo stable IDs.
+12. Non-finite, invalid interval, tolerance không hợp lệ và overflow: fail closed.
+13. GCC, Clang, MSVC; warning-as-error, CTest và deterministic replay.
+
+Sample tham chiếu trong test chỉ là oracle kiểm thử bổ sung; không thay thế chứng minh interval enclosure.
+
+## 8. Cổng tích hợp World-Step
+
+Không bật PGS impact manifold vào World-Step cho capsule chỉ vì DOC-095 API được thêm.
+
+Chỉ được tích hợp khi:
+- enclosure implementation có test độc lập;
+- mọi test enclosure và test DOC-093/DOC-094 hiện hành pass;
+- shared-time residual và temporal-to-spatial bound có bằng chứng;
+- permutation/replay determinism pass;
+- CI GCC/Clang/MSVC pass;
+- DOC-094 được cập nhật trạng thái và PR không còn Draft chỉ sau khi toàn bộ tiêu chí nghiệm thu được đáp ứng.
+
+Cho tới khi đó, accelerated overlapping TOI candidates tiếp tục trả NumericalUncertainty.
+
+## 9. Quyết định còn mở
+
+Các giá trị cụ thể cho point tolerance, normal tolerance, conditioning threshold và temporal clustering tolerance chưa được tự đặt trong tài liệu này. Chúng phải được xác định bằng đơn vị world-space, quy mô sân/cầu thủ và phân tích sai số số học trước khi tuyên bố chứng nhận production.
+
+**Kết luận:** DOC-095 là hợp đồng kỹ thuật để triển khai certified contact geometry; không mở rộng phạm vi sang capsule rotation, player acceleration, friction manifold, rolling hoặc spin.
