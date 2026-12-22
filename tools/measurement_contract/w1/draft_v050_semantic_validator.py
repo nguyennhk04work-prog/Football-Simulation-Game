@@ -242,6 +242,25 @@ def validate_v050_extensions(doc: dict[str, Any]) -> list[str]:
                 errors.append(f"V050_DEDUPLICATION_EVIDENCE_WINDOW_REVERSED:{track}:{dedup_ref}")
         if contact and contact.get("actor_id") not in (None, actor_id):
             errors.append(f"V050_FIRST_CONTACT_ACTOR_MISMATCH:{track}")
+        # An observation cannot belong to multiple temporal phases, even when
+        # timestamps are missing and chronology checks cannot detect overlap.
+        phase_groups = (
+            "incoming_state_observation_refs",
+            "contact_observation_refs",
+            "post_contact_observation_refs",
+        )
+        phase_owner: dict[str, str] = {}
+        for group in phase_groups:
+            for obs_id in shared.get(group, []):
+                previous_group = phase_owner.get(obs_id)
+                if previous_group is not None and previous_group != group:
+                    errors.append(
+                        f"V050_RECEPTION_OBSERVATION_PHASE_OVERLAP:{track}:{obs_id}:"
+                        f"{previous_group}:{group}"
+                    )
+                else:
+                    phase_owner[obs_id] = group
+
         for group, relation in (
             ("incoming_state_observation_refs", "BEFORE"),
             ("contact_observation_refs", "AT_OR_BEFORE"),
