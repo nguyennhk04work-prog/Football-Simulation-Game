@@ -226,3 +226,11 @@ Trước khi thay đổi nội dung đã duyệt, kiểm tra sổ quyết địn
 - ATTACK_04 được đề xuất đo run-initiation timing offset, arrival-time/space error và onside margin; không dùng mô tả maintenance/cost thể chất.
 - Đây là đề xuất thay đổi nguồn chuẩn, chưa được áp dụng vào workbook. Cần project owner duyệt rõ trước khi chỉnh workbook canonical.
 - Trong khi chờ duyệt, các hợp đồng W1 vẫn là candidate; chưa tạo formal measure IDs hoặc validator cho các phép đo đang mơ hồ.
+
+
+### Ghi nhận DOC-057 — W1 measurement gap resolution
+- Tạo DOC-057 với operational protocols ứng viên cho 14 thuộc tính W1 còn generic/underspecified sau DOC-056: TECH_02, TECH_03, TECH_04, TECH_08, TECH_09, TECH_11, BALL_01, BALL_03, PHY_03, ATTACK_01, ATTACK_02, ATTACK_05, DEF_01 và GK_03.
+- Mỗi contract candidate làm rõ raw observations, event window, eligible opportunity, exclusions, controls, fixtures và ranh giới với construct lân cận.
+- DOC-057 và DOC-009 đã được cập nhật trên GitHub; CHG-084 được ghi vào nhật ký thay đổi.
+- Trạng thái vẫn là candidate chờ domain/measurement review. Chưa tạo formal measure IDs, chưa sửa workbook V2.1/V2.2, chưa thay data class/taxonomy, chưa mở scoring/OVR/G10/runtime binding.
+- Việc tiếp theo: kiểm tra consistency từng candidate với định nghĩa gốc và overlap dossiers DOC-036..049; sau review mới lập change proposal cho workbook và triển khai validator W1 theo batch.
