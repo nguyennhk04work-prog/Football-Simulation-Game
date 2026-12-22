@@ -424,3 +424,11 @@
 - Kick/pass share the same impulse-to-velocity primitive; their direction and magnitude are caller supplied. Pass targeting/assistance is not part of this layer.
 - Trap retention is caller supplied in [0,1]; no physical calibration is claimed.
 - Added dedicated `ball_interaction_tests`; CI verification pending. See DOC-082.
+
+
+## CHG-155 — Kick, Pass and Trap CI verification (2026-12-22)
+
+- GitHub Actions [C++ Simulation Core run #43](https://github.com/nguyennhk04work-prog/Football-Simulation-Game/actions/runs/51042536070) SUCCESS on commit `6bacfe5578188b3f19179011009dac00adb3b4e7`.
+- CMake Configure, warning-as-error Build and all CTest suites passed, including `ball_interaction_tests`.
+- Kick/pass use the same impulse primitive with caller-supplied impulse and ball mass. Trap uses caller-supplied relative-velocity retention. No empirical calibration or gameplay targeting is claimed.
+- DOC-082 and document registry updated.
