@@ -155,3 +155,6 @@
 
 
 | 2026-12-22 | CHG-044 | AUD-002-A — registry staging 88 thuộc tính và structural CI guard | Tạo `data/measurement_contract/attribute_registry.csv` với 88/88 ID duy nhất, tên/nhóm và trạng thái PENDING_DECOMPOSITION; tạo DOC-018 quy định cách phân rã component và nguyên tắc không suy đoán. Bổ sung `registry_validator.py` và 5 fixture tests kiểm tra row count, duplicate ID, required columns và khóa OVR/runtime; mở rộng GitHub Actions để chạy structural guard khi registry thay đổi. Kiểm tra dữ liệu nguồn tại phiên làm việc: 88 dòng, 88 ID duy nhất, 88/88 giữ trạng thái staging; chưa có measurement component được duyệt hoặc dữ liệu thực nghiệm. CI mới được cấu hình, chờ GitHub Actions chạy xác nhận. | IMPLEMENTED — CHỜ CI RUN |
+
+
+| 2026-12-22 | CHG-045 | AUD-002-A — sửa fixture CI và kiểm tra registry staging | GitHub Actions run #7 (50984882169) phát hiện test negative fixture thiếu cột bị lỗi khi ghi CSV do fixture gửi dư key; 24 test khác trong lượt đó đạt, registry validation step bị skip vì unit-test job fail. Sửa fixture bằng extrasaction=ignore. Kiểm tra độc lập CSV staging tại phiên làm việc: 88 dòng, 88 ID duy nhất, đủ cột, không trống identity, 88/88 đúng trạng thái PENDING/TBD, runtime NOT_AUTHORIZED và OVR EXCLUDED_BY_DEFAULT. Chưa có kết quả CI sau sửa tại thời điểm ghi nhận. | FIX APPLIED — CI RE-RUN PENDING |
