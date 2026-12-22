@@ -1,7 +1,7 @@
 # QLDA-005 — Nhật ký thay đổi dự án
 
 - **Mã tài liệu:** QLDA-005
-- **Phiên bản:** 1.8.36
+- **Phiên bản:** 1.8.37
 - **Trạng thái:** ĐANG THEO DÕI
 - **Ngày cập nhật:** 2026-12-22
 
@@ -513,3 +513,12 @@
 - Added elapsed + remaining time conservation assertions for both completed and contact-budget-limited steps.
 - GitHub Actions [run #78](https://github.com/nguyennhk04work-prog/Football-Simulation-Game/actions/runs/51053994416) SUCCESS on commit `642a55d82cb5faf9071feb040c96c7e014792e4e`; Configure, warning-as-error Build and 7/7 CTest suites passed.
 - Test-only change; no production physics constants, behavior, data attributes or calibration changed.
+
+
+## CHG-165 — Generic Sphere-Plane Continuous Collision Detection (2026-12-22)
+
+- Added caller-defined `PlaneCollider` using the unit-normal equation dot(normal, point) = offset.
+- Added a continuous sphere-plane sweep query returning normalized time of impact, plane contact point, plane normal and initial-overlap penetration. Supports arbitrary plane orientation.
+- Added validation for non-unit normals, invalid radii and numeric overflow; regression tests cover crossing, initial overlap (including sphere center behind the plane), miss, orientation and invalid inputs.
+- GitHub Actions #79, #80 and #81 SUCCESS for implementation and test commits. CI #82/#83 were triggered by overflow and deep-penetration regression hardening and are tracked separately.
+- This is a collision geometry primitive only. It is not yet scheduled by World-Step, and does not add gravity integration, ground response, pitch bounds or gameplay calibration.
