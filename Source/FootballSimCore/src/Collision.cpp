@@ -2,6 +2,7 @@
 
 #include <algorithm>
 #include <cmath>
+#include <limits>
 #include <stdexcept>
 
 namespace footballsim {
@@ -156,6 +157,104 @@ std::optional<SweptSphereHit> sweepSphereAgainstPlane(
         throw std::overflow_error("swept sphere-plane contact geometry overflowed");
     }
     return SweptSphereHit{time, ContactGeometry{plane.normal, point, penetration}};
+}
+
+std::optional<SweptSphereHit> sweepAcceleratedSphereAgainstPlane(
+    const Vec3& startCenter,
+    const Vec3& initialVelocity,
+    const Vec3& acceleration,
+    double durationSeconds,
+    double movingRadius,
+    const PlaneCollider& plane
+) {
+    if (!startCenter.isFinite() || !initialVelocity.isFinite() ||
+        !acceleration.isFinite() || !std::isfinite(durationSeconds) ||
+        durationSeconds < 0.0 || !std::isfinite(movingRadius) ||
+        movingRadius <= 0.0 || !plane.normal.isFinite() ||
+        !std::isfinite(plane.offset)) {
+        throw std::invalid_argument("accelerated sphere-plane inputs must be finite with non-negative duration and positive radius");
+    }
+    const double normalLength = plane.normal.length();
+    if (!std::isfinite(normalLength) || std::abs(normalLength - 1.0) > 1e-6) {
+        throw std::invalid_argument("plane normal must be unit length");
+    }
+
+    const long double nx = plane.normal.x;
+    const long double ny = plane.normal.y;
+    const long double nz = plane.normal.z;
+    const long double signedDistance =
+        nx * startCenter.x + ny * startCenter.y + nz * startCenter.z - plane.offset;
+    const long double clearance = signedDistance - movingRadius;
+    if (!std::isfinite(clearance)) {
+        throw std::overflow_error("accelerated sphere-plane initial clearance overflowed");
+    }
+    if (clearance <= 0.0L) {
+        const double penetration = static_cast<double>(-clearance);
+        return SweptSphereHit{0.0, ContactGeometry{
+            plane.normal,
+            addScaled(startCenter, plane.normal, -movingRadius),
+            penetration
+        }};
+    }
+    if (durationSeconds == 0.0) {
+        return std::nullopt;
+    }
+
+    const long double b = nx * initialVelocity.x +
+                          ny * initialVelocity.y +
+                          nz * initialVelocity.z;
+    const long double a = 0.5L * (nx * acceleration.x +
+                                  ny * acceleration.y +
+                                  nz * acceleration.z);
+    const long double c = clearance;
+    long double hitTime = std::numeric_limits<long double>::infinity();
+
+    if (a == 0.0L) {
+        if (b < 0.0L) {
+            hitTime = -c / b;
+        }
+    } else {
+        const long double discriminant = b * b - 4.0L * a * c;
+        if (discriminant >= 0.0L) {
+            const long double root = std::sqrt(discriminant);
+            const long double q = -0.5L * (b + std::copysign(root, b));
+            long double first = std::numeric_limits<long double>::infinity();
+            long double second = std::numeric_limits<long double>::infinity();
+            if (q != 0.0L) {
+                first = q / a;
+                second = c / q;
+            } else {
+                first = -b / (2.0L * a);
+            }
+            if (first >= 0.0L) hitTime = first;
+            if (second >= 0.0L && second < hitTime) hitTime = second;
+        }
+    }
+
+    if (!std::isfinite(hitTime) ||
+        hitTime > static_cast<long double>(durationSeconds)) {
+        return std::nullopt;
+    }
+
+    const long double t = hitTime;
+    const long double halfT2 = 0.5L * t * t;
+    const Vec3 center{
+        static_cast<double>(static_cast<long double>(startCenter.x) +
+            static_cast<long double>(initialVelocity.x) * t +
+            static_cast<long double>(acceleration.x) * halfT2),
+        static_cast<double>(static_cast<long double>(startCenter.y) +
+            static_cast<long double>(initialVelocity.y) * t +
+            static_cast<long double>(acceleration.y) * halfT2),
+        static_cast<double>(static_cast<long double>(startCenter.z) +
+            static_cast<long double>(initialVelocity.z) * t +
+            static_cast<long double>(acceleration.z) * halfT2)
+    };
+    const Vec3 point = addScaled(center, plane.normal, -movingRadius);
+    const double fraction = static_cast<double>(t / durationSeconds);
+    if (!center.isFinite() || !point.isFinite() || !std::isfinite(fraction)) {
+        throw std::overflow_error("accelerated sphere-plane contact geometry overflowed");
+    }
+    return SweptSphereHit{fraction, ContactGeometry{plane.normal, point, 0.0}};
 }
 
 std::optional<SweptSphereHit> sweepSphereAgainstSphere(
