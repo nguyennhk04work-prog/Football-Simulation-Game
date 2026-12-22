@@ -224,3 +224,6 @@
 
 
 | 2026-12-22 | CHG-067 | AUD-002 — phân tích sâu cụm OVL-006 | Đối chiếu workbook sheets 04, 19, 27 và ledger; tạo DOC-041 phân biệt sức mạnh (force capacity), sức bật (jump outcome) và sức bùng nổ (rapid force development). Đề xuất task contrasts và controls cho body size, leverage, posture, opponent load, jump approach, force-onset và sampling. Ghi rõ không dùng cân nặng/contest win/jump height đơn lẻ làm đại diện cho toàn bộ constructs; không tạo runtime event mapping. | PROPOSAL — DOMAIN REVIEW REQUIRED |
+
+
+| 2026-12-22 | CHG-068 | AUD-002 — phân tích sâu cụm OVL-007 | Đối chiếu workbook sheets 04, 19, 25, 27 và ledger; tạo DOC-042 phân biệt thể lực/sustained work capacity (PHY_07), chống chịu mệt mỏi (COND_02), hồi phục (PHY_11) và hiệu quả chạy/running economy (MOVE_06). Xác định PHY_07/COND_02 là cặp merge/child-profile candidate; tách trong-bout decline, between-bout recovery và cost-per-work; phân biệt baseline trait với fatigue/readiness state. Không tạo measure ID, scoring, state lifecycle hay runtime binding. | PROPOSAL — DOMAIN REVIEW REQUIRED |
