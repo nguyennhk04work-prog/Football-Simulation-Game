@@ -114,6 +114,54 @@ template <std::size_t N>
     if (left.status != RootIsolationStatus::NoRoot) return left;
     return isolateRecursive(coefficients, mid, upper, tolerance, depth + 1U, maxDepth);
 }
+template <typename EnclosureFunction>
+[[nodiscard]] RootIsolationResult isolateFirstZeroRecursive(
+    EnclosureFunction& enclosure,
+    double lower,
+    double upper,
+    double tolerance,
+    unsigned depth,
+    unsigned maxDepth
+) noexcept {
+    const Interval domain = Interval::bounds(lower, upper);
+    const Interval range = enclosure(domain);
+    if (!range.isValid()) return {RootIsolationStatus::Uncertain, Interval::invalid()};
+    if (range.lower() > 0.0) {
+        return {RootIsolationStatus::NoRoot, Interval::invalid()};
+    }
+    if (range.upper() < 0.0) {
+        return {RootIsolationStatus::Uncertain, domain};
+    }
+
+    const auto lowSign = signOf(enclosure(Interval::point(lower)));
+    const auto highSign = signOf(enclosure(Interval::point(upper)));
+    if (lowSign == DefiniteSign::Invalid || highSign == DefiniteSign::Invalid ||
+        lowSign == DefiniteSign::ContainsZero) {
+        return {RootIsolationStatus::Uncertain, domain};
+    }
+
+    if (lowSign == DefiniteSign::Positive && highSign == DefiniteSign::Negative) {
+        if (upper - lower <= tolerance) {
+            return {RootIsolationStatus::RootBracket, domain};
+        }
+    } else if (lowSign == DefiniteSign::Negative) {
+        return {RootIsolationStatus::Uncertain, domain};
+    }
+
+    if (depth >= maxDepth || upper - lower <= tolerance) {
+        return {RootIsolationStatus::Uncertain, domain};
+    }
+    const double mid = lower * 0.5 + upper * 0.5;
+    if (!(mid > lower && mid < upper)) {
+        return {RootIsolationStatus::Uncertain, domain};
+    }
+    const auto left = isolateFirstZeroRecursive(
+        enclosure, lower, mid, tolerance, depth + 1U, maxDepth);
+    if (left.status != RootIsolationStatus::NoRoot) return left;
+    return isolateFirstZeroRecursive(
+        enclosure, mid, upper, tolerance, depth + 1U, maxDepth);
+}
+
 }  // namespace detail
 
 // Returns NoRoot only when interval evaluation excludes zero over every
@@ -150,6 +198,32 @@ template <std::size_t N>
     }
     return detail::isolateRecursive(
         coefficients, lower, upper, timeTolerance, 0U, maxDepth);
+}
+
+
+template <typename EnclosureFunction>
+[[nodiscard]] RootIsolationResult isolateFirstZero(
+    EnclosureFunction enclosure,
+    double lower,
+    double upper,
+    double timeTolerance = 1e-12,
+    unsigned maxDepth = 80U
+) noexcept {
+    if (!Interval::environmentSupported() || !std::isfinite(lower) ||
+        !std::isfinite(upper) || lower > upper || !std::isfinite(timeTolerance) ||
+        timeTolerance <= 0.0 || maxDepth == 0U) {
+        return {RootIsolationStatus::Uncertain, Interval::invalid()};
+    }
+    if (lower == upper) {
+        const auto value = detail::signOf(enclosure(Interval::point(lower)));
+        return {value == detail::DefiniteSign::Negative ||
+                        value == detail::DefiniteSign::Positive
+                    ? RootIsolationStatus::NoRoot
+                    : RootIsolationStatus::Uncertain,
+                Interval::bounds(lower, upper)};
+    }
+    return detail::isolateFirstZeroRecursive(
+        enclosure, lower, upper, timeTolerance, 0U, maxDepth);
 }
 
 }  // namespace footballsim::numeric
