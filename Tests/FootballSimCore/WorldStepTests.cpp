@@ -137,7 +137,7 @@ void testWorldStepDoesNotMutateCallerInput() {
 void testStaticPlaneContactIsScheduledAndResolved() {
     WorldStepInput input{1.0, {{0.0, 0.0, 5.0}, 0.5}, {{0.0, 0.0, -10.0}, 1.0},
                          {}, {}, 1.0, 0.0, 4, 42};
-    input.staticPlane = PlaneCollider{{0.0, 0.0, 1.0}, 0.0};
+    input.staticPlane = PlaneCollider{{0.0, 0.0, 1.0}, 0.25};
     const auto result = stepWorld(input);
     expect(result.status == WorldStepStatus::Completed,
            "world step completes after plane impact");
@@ -284,8 +284,8 @@ void testAcceleratedWorldStepRespectsPlayerFiltersAndStableIds() {
 
 void testOverlappingAcceleratedPlaneAndPlayerBracketsFailClosed() {
     auto p = player(17, 0.0, 0.0);
-    p.capsule.segmentStart = {0.0, 0.0, 0.75};
-    p.capsule.segmentEnd = {0.0, 0.0, 0.75};
+    p.capsule.segmentStart = {0.0, 0.0, 0.0};
+    p.capsule.segmentEnd = {0.0, 0.0, 0.0};
     WorldStepInput input{1.0, {{0.0, 0.0, 2.0}, 0.25}, {{}, 1.0},
                          {}, {p}, 0.0, 0.0, 3, 42};
     input.ballAcceleration = {0.0, 0.0, -8.0};
