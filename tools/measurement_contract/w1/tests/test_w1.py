@@ -108,6 +108,22 @@ class SemanticTests(unittest.TestCase):
         doc["observations"][0]["observed_at"] = "2026-01-01T13:00:00+01:00"
         self.assertTrue(any(x.startswith("SEM_OBSERVATION_TIMESTAMP_MUST_BE_EXPLICIT_UTC") for x in validate_semantics(doc)))
 
+    def test_event_parent_must_not_occur_after_child(self):
+        doc = fixture("AG-01_preplanned_valid_synthetic.json")
+        doc["events"][0]["parent_event_refs"] = ["AG01-EV-STABILIZED"]
+        self.assertTrue(any(x.startswith("SEM_EVENT_PARENT_AFTER_CHILD") for x in validate_semantics(doc)))
+
+    def test_event_parent_graph_must_be_acyclic(self):
+        doc = fixture("AG-01_preplanned_valid_synthetic.json")
+        doc["events"][0]["parent_event_refs"] = ["AG01-EV-STABILIZED"]
+        self.assertTrue(any(x.startswith("SEM_EVENT_PARENT_CYCLE") for x in validate_semantics(doc)))
+
+    def test_annotation_evidence_window_must_be_chronological(self):
+        doc = fixture("AG-01_preplanned_valid_synthetic.json")
+        doc["annotations"][0]["evidence_window"]["start_event_id"] = "AG01-EV-STABILIZED"
+        doc["annotations"][0]["evidence_window"]["end_event_id"] = "AG01-EV-APPROACH"
+        self.assertTrue(any(x.startswith("SEM_ANNOTATION_EVIDENCE_WINDOW_REVERSED") for x in validate_semantics(doc)))
+
     def test_cli_accepts_valid_fixture(self):
         result = validate_file(FIXTURES / "AG-01_preplanned_valid_synthetic.json")
         self.assertEqual(result["status"], "VALID")
