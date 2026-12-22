@@ -85,7 +85,7 @@
 - Validator AUD-002 đã được siết thêm raw-direction mapping theo measure và kiểm tra expected protocol version; bổ sung 2 test. GitHub Actions run #4 `50977414131` đã completed/success: compileall SUCCESS, unittest 20/20 PASS trên CPython 3.12.16. Đây là xác nhận unit-test fixtures, không phải scientific validation/DB integration; bước tiếp theo là Coverage Review cho 88 thuộc tính.
 
 
-## 5. Tài liệu AUD-002 bổ sung — review ranh giới thuộc tính
+- AUD-002 V2.2 bổ sung hiệu chỉnh ma trận đo cho ATTR_PHY_02 và ATTR_ATTACK_04 theo phê duyệt của project owner; workbook V2.1 được giữ nguyên. DOC-056 ghi nhận phạm vi, bất biến và kiểm tra cấu trúc. Chưa có empirical validation, DB integration hoặc runtime binding.\n\n## 5. Tài liệu AUD-002 bổ sung — review ranh giới thuộc tính
 
 Các tài liệu DOC-017 đến DOC-043 là hồ sơ phân tích/kiểm thử bổ sung cho AUD-002. Chúng không tự thay đổi định nghĩa nguồn, taxonomy, trạng thái phê duyệt, OVR hoặc runtime binding.
 
@@ -101,4 +101,4 @@ Các tài liệu DOC-017 đến DOC-043 là hồ sơ phân tích/kiểm thử b�
 | DOC-052 | DOC-052_AUD002_W1_TECHNICAL_BALL_MEASUREMENT_CONTRACTS.md | W1-A — hợp đồng đo ứng viên cho 8 thuộc tính kỹ thuật và 3 thuộc tính tương tác bóng | ĐỀ XUẤT — CHỜ REVIEW MEASUREMENT CONTRACT |
 | DOC-053 | DOC-053_AUD002_W1_PHYSICAL_ATTACK_DEFENCE_GK_CONTRACTS.md | W1-B — hợp đồng đo ứng viên cho thể chất, hành vi tấn công, phòng ngự và thủ môn | ĐỀ XUẤT — CHỜ REVIEW MEASUREMENT CONTRACT |
 | DOC-054 | DOC-054_AUD002_W1_MEASUREMENT_CONSISTENCY_AUDIT.md | Đối chiếu 21 hợp đồng đo W1 với ma trận đo nguồn; phát hiện 16 dòng generic/underspecified và 2 mismatch PHY_02/ATTACK_04 | AUDIT — CORRECTIONS PROPOSED, NOT APPROVED |
-| DOC-055 | DOC-055_AUD002_PHY02_ATTACK04_SOURCE_CORRECTION_PROPOSAL.md | Đề xuất sửa hai mismatch trong ma trận đo: tốc độ tối đa PHY_02 và thời điểm chạy chỗ ATTACK_04 | CHANGE PROPOSAL — OWNER REVIEW REQUIRED |
+| DOC-055 | DOC-055_AUD002_PHY02_ATTACK04_SOURCE_CORRECTION_PROPOSAL.md | Hiệu chỉnh hai mismatch trong ma trận đo PHY_02 và ATTACK_04 | ĐÃ DUYỆT VÀ ÁP DỤNG TRONG WORKBOOK V2.2 |\n| DOC-056 | DOC-056_AUD002_V2_2_SOURCE_MEASUREMENT_CORRECTIONS_APPLIED.md | Hồ sơ áp dụng và kiểm tra hai hiệu chỉnh đo lường PHY_02/ATTACK_04 trong AUD-002 V2.2 | APPLIED — STRUCTURAL CHECKS PASSED; CHƯA VALIDATE THỰC NGHIỆM |
