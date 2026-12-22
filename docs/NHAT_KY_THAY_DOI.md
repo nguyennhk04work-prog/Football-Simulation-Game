@@ -257,3 +257,6 @@
 
 
 | 2026-12-22 | CHG-078 | AUD-002 — harden W0 pilot validator | Ràng buộc measure_id thuộc đúng attribute_id cho sáu pilot; kiểm tra measured_at ISO-8601 có timezone; từ chối raw value NaN/Infinity và numerator/denominator không hữu hạn hoặc boolean. Bổ sung bốn unit tests. GitHub Actions xác nhận 43/43 unit tests PASS; structural validator xác nhận registry 88/88, brief coverage 88/88, overlap 14/14 và backlog 88/88 (W0=6, W1=21, W2=55, W3=6). Không có xác nhận empirical validity. | CI PASS — LOGICAL/STRUCTURAL ONLY |
+
+
+| 2026-12-22 | CHG-079 | AUD-002 — W1-A measurement contract design | Tạo DOC-052 cho 11 thuộc tính W1 thuộc nhóm kỹ thuật/tương tác bóng: TECH_02/03/04/06/07/08/09/11 và BALL_01/02/03. Đặc tả candidate event windows, eligible opportunities, raw observables, controls, fixtures và causal attribution; ghi rõ unresolved units/thresholds và overlap TECH_02–BALL_01/BALL_02. Không tạo measure ID chính thức, không đặt score/anchor, không bật OVR/runtime. | CANDIDATE — DOMAIN/MEASUREMENT REVIEW REQUIRED |
