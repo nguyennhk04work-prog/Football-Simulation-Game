@@ -1103,3 +1103,11 @@ Trước khi thay đổi nội dung đã duyệt, kiểm tra sổ quyết địn
 - Phase 1 không thay đổi runtime CCD, public collision API hoặc World-Step.
 - GitHub Actions chưa có run/check result cho PR #7 được xác nhận tại thời điểm cập nhật; không ghi nhận test PASS khi chưa có CI evidence.
 - DOC-093 được cập nhật với approval record và các phase 1–4. Phase tiếp theo chỉ bắt đầu sau khi Phase 1 được build/test xác nhận.
+
+
+## 14. DOC-093 Phase 2 — polynomial enclosure — 2026-12-23
+
+- Phase 1 interval arithmetic primitives đã có GitHub Actions run #351 SUCCESS trên ubuntu-latest (Configure, Build, Test).
+- Phase 2 thêm Horner interval evaluation cho polynomial degree ≤ 4 và derivative coefficient generation, cùng test constant/degree-reduced polynomial, derivative enclosure, overflow và unsupported rounding mode.
+- Các hàm polynomial hiện chỉ là primitive kiểm thử độc lập; chưa được gọi bởi runtime CCD và chưa chứng minh root exclusion/TOI.
+- CI cho commit Phase 2 đang chờ xác nhận. PR #7 vẫn là draft; không merge hoặc bật runtime integration trước khi CI và review hoàn tất.
