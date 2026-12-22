@@ -1,7 +1,7 @@
 # QLDA-004 — Báo cáo trạng thái dự án
 
 - **Mã tài liệu:** QLDA-004
-- **Phiên bản:** 1.2.4
+- **Phiên bản:** 1.2.5
 - **Trạng thái:** ĐÃ XÁC MINH tại thời điểm 2026-12-22
 - **Ngày cập nhật:** 2026-12-22
 - **Mục đích:** Điểm bắt đầu nhanh cho mọi cuộc trò chuyện và phiên làm việc mới.
@@ -54,6 +54,13 @@ Không được mô tả các đề xuất này là quyết định chính thứ
 - Hai kiểm thử âm mới và toàn bộ CI #69 đã thành công.
 - Đây chưa phải cơ chế nhận diện hai event ID khác nhau nhưng cùng mô tả một lần chạm vật lý. Quy tắc identity/dedup ở tầng nguồn vẫn cần được phê duyệt.
 - Production v0.4.0 không thay đổi; FT vẫn là typed draft partial, không có thay đổi điểm, OVR/G10 hoặc gameplay runtime.
+
+## 4.3 AUD-002 W1 — source event identity
+
+- Workbook AUD-002 đã được đọc trực tiếp. SC-018 nêu yêu cầu event import idempotency và UNIQUE(source_event_id) trong MatchState.
+- Đã bổ sung identity pair theo namespace `source_system_id + source_event_id` trong schema v0.5 draft và các semantic guards: đủ cặp, unique trong cùng namespace, không nhầm hai producer khác nhau khi local ID trùng.
+- CI #74 SUCCESS. Đây chỉ là kiểm soát định danh khi nhập nguồn; chưa tự nhận diện cùng một cú chạm vật lý giữa các nguồn telemetry khác nhau.
+- FT vẫn draft partial; production v0.4.0, scoring, OVR/G10 và gameplay không đổi.
 
 ## 5. Phạm vi rà soát nhiều cuộc trò chuyện
 Đã rà soát repository và phần ngữ cảnh hội thoại hiện có. Không thể khẳng định đã đọc toàn bộ hai cuộc trò chuyện khác chỉ dựa trên việc chúng thuộc cùng Project. Những quyết định chỉ tồn tại trong lịch sử hai cuộc trò chuyện nhưng chưa được đưa vào ngữ cảnh hoặc tài liệu vẫn có thể chưa được hợp nhất. Xem [Báo cáo rà soát và hợp nhất](BAO_CAO_RA_SOAT_HOP_NHAT.md).
