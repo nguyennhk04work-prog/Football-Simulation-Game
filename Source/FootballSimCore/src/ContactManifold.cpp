@@ -127,7 +127,7 @@ NormalManifoldSolveResult solveNormalImpactManifold(
         for (const std::size_t index : order) {
             const auto& constraint = constraints[index];
             const double normalSpeed =
-                dot(result.ballVelocity - result.targetVelocities[index],
+                dot(subtract(result.ballVelocity, result.targetVelocities[index]),
                     constraint.contact.normal);
             result.maxConstraintResidual = std::max(
                 result.maxConstraintResidual,
