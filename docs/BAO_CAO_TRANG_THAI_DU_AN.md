@@ -1045,3 +1045,12 @@ Trước khi thay đổi nội dung đã duyệt, kiểm tra sổ quyết địn
 - Có guardrail: từ chối gia tốc khi có cầu thủ trong world step (vì chưa có curved ball-player CCD) và từ chối trạng thái tiếp xúc nghỉ ban đầu khi gia tốc hướng vào mặt phẳng.
 - CI #98 phát hiện lỗi kiểm thử vị trí cuối; đã sửa. CI #99 SUCCESS: Configure, warning-as-error Build và 7/7 CTest suites PASS.
 - Chưa có gravity-aware ball-player collision, resting-contact solver, rolling resistance, sân hữu hạn/khung thành, spin hoặc hiệu chuẩn gameplay.
+
+
+## 11.11 Đề xuất CCD bóng gia tốc – capsule cầu thủ — DOC-092 (2026-12-22)
+
+- Đã tạo DOC-092 v0.1.0 để đặc tả hướng xử lý CCD cho bóng chuyển động với gia tốc không đổi va chạm capsule cầu thủ tịnh tiến tuyến tính.
+- Đề xuất phân miền closest-point (start cap / cylinder / end cap), lập đa thức bậc bốn theo từng miền và cô lập nghiệm sớm nhất có xét nghiệm tiếp xúc tiếp tuyến; chưa chốt solver, tolerance hoặc semantics số học.
+- DOC-092 có trạng thái PROPOSAL — NOT APPROVED. Đây là tài liệu thiết kế, không có thay đổi runtime/code vật lý.
+- Guard trong World-Step từ chối accelerated ball step khi danh sách cầu thủ không rỗng phải được giữ nguyên cho tới khi query, kiểm thử độc lập và integration gate đạt yêu cầu.
+- Không có thay đổi OVR/G10, dữ liệu cầu thủ, tham số hiệu chuẩn hoặc gameplay binding.
