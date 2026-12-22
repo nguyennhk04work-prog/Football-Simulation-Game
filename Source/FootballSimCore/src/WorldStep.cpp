@@ -146,6 +146,11 @@ enum class ManifoldAttempt { NotApplicable, Committed, Uncertain, IterationLimit
             ignoredAtCurrentTime.insert(contact.targetId);
         return ManifoldAttempt::Committed;
     }
+    if (advance == 0.0) {
+        // Prepare zero-time suppression before the world-state commit.
+        for (const auto& contact : geometry.contacts)
+            ignoredAtCurrentTime.insert(contact.targetId);
+    }
 
     // Allocate event storage before mutating state so allocation failure cannot split the commit.
     result.events.reserve(result.events.size() + geometry.contacts.size());
@@ -173,9 +178,6 @@ enum class ManifoldAttempt { NotApplicable, Committed, Uncertain, IterationLimit
     if (advance > 0.0) {
         ignoredAtCurrentTime.clear();
         ignoredPlaneAtCurrentTime = false;
-    } else {
-        for (const auto& contact : geometry.contacts)
-            ignoredAtCurrentTime.insert(contact.targetId);
     }
     return ManifoldAttempt::Committed;
 }
