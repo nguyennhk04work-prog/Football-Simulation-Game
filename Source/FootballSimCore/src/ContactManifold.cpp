@@ -152,6 +152,23 @@ NormalManifoldSolveResult solveNormalImpactManifold(
     return result;
 }
 
+
+SharedEventTimeSelection selectSharedContactEventTime(
+    const numeric::Interval& commonIntersection
+) noexcept {
+    if (!commonIntersection.isValid() ||
+        commonIntersection.lower() < 0.0 ||
+        commonIntersection.upper() > 1.0) {
+        return {SharedEventTimeStatus::InvalidInput, 0.0};
+    }
+    const double selected = commonIntersection.midpoint();
+    if (!std::isfinite(selected) ||
+        !commonIntersection.contains(selected)) {
+        return {SharedEventTimeStatus::Uncertain, 0.0};
+    }
+    return {SharedEventTimeStatus::Selected, selected};
+}
+
 ContactTimeCluster clusterEarliestContactTimes(
     const std::vector<ContactTimeCandidate>& candidates,
     double maxHullWidth
