@@ -1,6 +1,7 @@
 #pragma once
 
 #include <algorithm>
+#include <cfenv>
 #include <cmath>
 #include <limits>
 #include <optional>
@@ -11,6 +12,14 @@ namespace footballsim::detail {
 // Every arithmetic operation expands its rounded endpoint by one representable
 // value. Unsupported/non-finite arithmetic is reported as nullopt, never as a
 // finite interval that could be mistaken for a proof.
+// This first implementation slice is a guarded engineering primitive, not yet
+// a cross-platform proof. Callers fail closed unless the platform advertises
+// IEC 60559 long double and the active rounding mode is round-to-nearest.
+[[nodiscard]] inline bool intervalEnvironmentSupported() noexcept {
+    return std::numeric_limits<long double>::is_iec559 &&
+           std::fegetround() == FE_TONEAREST;
+}
+
 struct NumericInterval {
     long double lower{};
     long double upper{};
@@ -46,6 +55,7 @@ struct NumericInterval {
 
 [[nodiscard]] inline std::optional<NumericInterval> intervalAdd(
     const NumericInterval& a, const NumericInterval& b) noexcept {
+    if (!intervalEnvironmentSupported()) return std::nullopt;
     const long double lo = a.lower + b.lower;
     const long double hi = a.upper + b.upper;
     if (!std::isfinite(lo) || !std::isfinite(hi)) return std::nullopt;
@@ -78,6 +88,7 @@ struct NumericInterval {
 
 [[nodiscard]] inline std::optional<NumericInterval> intervalDivide(
     const NumericInterval& numerator, const NumericInterval& denominator) noexcept {
+    if (!intervalEnvironmentSupported()) return std::nullopt;
     if (denominator.containsZero()) return std::nullopt;
     const long double quotients[] = {
         numerator.lower / denominator.lower,
@@ -97,6 +108,7 @@ struct NumericInterval {
 
 [[nodiscard]] inline std::optional<NumericInterval> intervalSqrt(
     const NumericInterval& value) noexcept {
+    if (!intervalEnvironmentSupported()) return std::nullopt;
     if (value.lower < 0.0L) return std::nullopt;
     const long double lo = std::sqrt(value.lower);
     const long double hi = std::sqrt(value.upper);
