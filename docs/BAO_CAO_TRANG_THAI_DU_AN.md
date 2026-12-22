@@ -362,3 +362,11 @@ Trước khi thay đổi nội dung đã duyệt, kiểm tra sổ quyết địn
 - Semantic validator kiểm tra assertion_id không trùng trong từng namespace expected_execution/expected_assessment; mọi evidence_refs/adjudication_ref nếu được khai báo phải trỏ tới event, opportunity, observation hoặc annotation có thật trong fixture.
 - Bổ sung 3 negative tests: comparison mode ngoài danh sách, evidence ref không tồn tại, assertion ID trùng. GitHub Actions [run #40](https://github.com/nguyennhk04work-prog/Football-Simulation-Game/actions/runs/51006400931) SUCCESS trên commit `7d4b0234fd988b598689907be35e110a76880b3a`; đủ 9 bước chính.
 - Phạm vi còn mở: validator chưa tự phân loại assertion nào phụ thuộc domain adjudication để bắt buộc evidence; chưa xác thực semantic target path. Không tuyên bố full conformance DOC-063.
+
+
+## W1 — endpoint/raw observation state consistency (CI run #42)
+
+- Validator đối chiếu trạng thái đánh giá của endpoint với trạng thái của raw observation mà endpoint tham chiếu; ví dụ endpoint ASSESSED không được trỏ tới observation PARTIAL.
+- Thêm negative test cho trường hợp hai trạng thái lệch nhau.
+- GitHub Actions [run #42](https://github.com/nguyennhk04work-prog/Football-Simulation-Game/actions/runs/51006545488) SUCCESS trên commit `219fa3f5a07cb483888a43a3c35f2302df913e0e`; cả 9 bước chính hoàn thành.
+- DOC-068 cập nhật GAP-05; các quy tắc denominator còn lại chỉ được bổ sung khi DOC-063 định nghĩa rõ, không tự suy diễn.
