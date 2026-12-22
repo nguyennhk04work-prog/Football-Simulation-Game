@@ -85,6 +85,54 @@ CollisionImpulseResult resolveNormalImpulse(
     return result;
 }
 
+
+CollisionImpulseResult resolveFrictionImpulse(
+    const CollisionBodyState& first,
+    const CollisionBodyState& second,
+    const ContactGeometry& contact,
+    double normalImpulseMagnitude,
+    double frictionCoefficient
+) {
+    validateInverseMass(first.inverseMass);
+    validateInverseMass(second.inverseMass);
+    validateContact(contact);
+    if (!first.velocity.isFinite() || !second.velocity.isFinite() ||
+        !std::isfinite(normalImpulseMagnitude) || normalImpulseMagnitude < 0.0 ||
+        !std::isfinite(frictionCoefficient) || frictionCoefficient < 0.0) {
+        throw std::invalid_argument("velocities, normal impulse and friction coefficient must be finite and non-negative where applicable");
+    }
+
+    CollisionImpulseResult result{first.velocity, second.velocity, 0.0, false};
+    const double inverseMassSum = first.inverseMass + second.inverseMass;
+    if (inverseMassSum <= 0.0 || normalImpulseMagnitude <= 0.0 || frictionCoefficient <= 0.0) {
+        return result;
+    }
+
+    const Vec3 relativeVelocity = subtract(first.velocity, second.velocity);
+    const double normalSpeed = dot(relativeVelocity, contact.normal);
+    const Vec3 tangentVelocity = subtract(relativeVelocity, multiply(contact.normal, normalSpeed));
+    const double tangentSpeed = tangentVelocity.length();
+    if (!std::isfinite(tangentSpeed) || tangentSpeed <= 1e-12) {
+        return result;
+    }
+
+    const Vec3 tangent = multiply(tangentVelocity, 1.0 / tangentSpeed);
+    const double unconstrainedMagnitude = tangentSpeed / inverseMassSum;
+    const double maximumMagnitude = frictionCoefficient * normalImpulseMagnitude;
+    const double impulseMagnitude = std::min(unconstrainedMagnitude, maximumMagnitude);
+    const Vec3 impulse = multiply(tangent, -impulseMagnitude);
+
+    result.firstVelocity = add(first.velocity, multiply(impulse, first.inverseMass));
+    result.secondVelocity = subtract(second.velocity, multiply(impulse, second.inverseMass));
+    if (!result.firstVelocity.isFinite() || !result.secondVelocity.isFinite() ||
+        !std::isfinite(impulseMagnitude)) {
+        throw std::overflow_error("friction response overflowed");
+    }
+    result.normalImpulse = impulseMagnitude;
+    result.applied = impulseMagnitude > 0.0;
+    return result;
+}
+
 PositionalCorrectionResult computePositionalCorrection(
     double firstInverseMass,
     double secondInverseMass,
