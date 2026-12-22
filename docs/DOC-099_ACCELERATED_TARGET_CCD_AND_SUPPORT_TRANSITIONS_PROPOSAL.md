@@ -139,9 +139,9 @@ Mỗi phase phải có commit riêng và kết quả CI trước khi chuyển ph
 - **Phase D — CI PASS:** phân loại initial touching trong accelerated-target CCD theo relative normal velocity/acceleration: inward normal velocity tạo zero-time impact; outward/non-inward velocity cùng non-inward normal acceleration chứng nhận separation; trường hợp outward nhưng gia tốc có thể kéo trở lại contact trả Uncertain. Persistent-support adapter chuyển inward touch sang impact CCD thay vì coi là support; separation được phép tiếp tục free-flight khi supporting-plane proof hợp lệ.
 - **Phase D tests:** initial-touch impact, certified separation, possible reimpact fail-closed; persistent-support → zero-time impact → separation; accelerated-manifold input permutation và deterministic replay (4 lần). GitHub Actions [run 51113478346](https://github.com/nguyennhk04work-prog/Football-Simulation-Game/actions/runs/51113478346) SUCCESS trên GCC, Clang và MSVC; 11/11 CTest suites trên mỗi compiler. Sau khi giữ nguyên DOC-098 persistent-support path và loại bỏ nhánh so sánh TOI dư thừa, commit code hiện tại là `6851dd86bbb260232610d60a0225823c026f7c16`; GitHub Actions [run 51111260492](https://github.com/nguyennhk04work-prog/Football-Simulation-Game/actions/runs/51111260492) SUCCESS trên GCC, Clang và MSVC; 11/11 CTest suites pass trên mỗi compiler.
 
-## 10. Quyết định cần Project Owner
+## 10. Quyết định Project Owner
 
-Đề nghị Project Owner duyệt:
+**Decision record:** Project Owner đã duyệt toàn bộ 6 nguyên tắc dưới đây ngày 2026-12-22. Không còn approval gate nào trong phạm vi DOC-099:
 1. Dùng hệ quy chiếu tương đối (relative velocity và relative acceleration) để chứng nhận CCD sphere-capsule khi cả hai body cùng tăng tốc tịnh tiến.
 2. Tích phân player capsule theo constant acceleration và cập nhật target velocity tại TOI trước khi giải impact.
 3. Giữ external acceleration liên tục qua impact; impulse chỉ thay đổi vận tốc tức thời.
