@@ -169,3 +169,22 @@ Before connecting TOI clustering to World-Step, one additional correctness condi
 - Only after this reconstruction gate passes may PGS solve the normal manifold. Friction remains disabled for multi-contact clusters until a coupled friction solver is available.
 
 This gate prevents a superficially successful cluster integration from applying impulses using mutually inconsistent contact snapshots. It is a prerequisite, not a claim that the integration is implemented.
+
+
+## Phase 3 implementation review — geometry certification prerequisite (2026-12-22)
+
+A source review of `CertifiedCollision.h/.cpp`, `WorldStep.cpp` and `Collision.h` confirms a concrete blocker to safe TOI-cluster integration:
+
+1. `CertifiedCcdHit::timeFraction` is a certified time bracket, but `CertifiedCcdHit::contact` is only representative geometry evaluated at the bracket midpoint. The API explicitly does not certify the contact point or normal.
+2. `querySphereCapsuleContact()` can re-query strict overlap/touching geometry at one instant, but it does not return an enclosure for the normal/point across a time interval. Near a capsule axis, degenerate segment, or near-zero separation, a small time uncertainty can produce a poorly conditioned or non-unique normal.
+3. Consequently, a common intersection of multiple TOI brackets is insufficient to establish a physically consistent multi-contact manifold. Choosing its midpoint and reusing each candidate's midpoint geometry would not close this gap.
+
+### Required sequence before World-Step PGS integration
+
+- Add a certified contact-geometry query/enclosure for each supported primitive pair. It must either bound contact point and normal over the selected common event-time interval (or a documented smaller interval), or return `Uncertain` for ill-conditioned/ambiguous geometry.
+- Define a shared event-time selection policy wholly inside the common intersection. Reconstruct ball and target poses at that same time; do not reuse per-candidate midpoint geometry.
+- Validate that each reconstructed contact is compatible with its certified TOI bracket and that all normal/point enclosures satisfy a documented geometric tolerance.
+- Only then construct stable-identity PGS constraints. If geometry cannot be certified, propagate `NumericalUncertainty` without applying impulses or consuming the uncertain interval.
+- Until this prerequisite exists, keep current World-Step behavior: disjoint certified brackets may be ordered; overlapping/ambiguous accelerated candidates fail closed. The PGS and clustering helpers remain foundations, not an integrated solver.
+
+This review does not assert a physics defect in already accepted paths. It identifies missing evidence required for the next integration step and prevents a false claim of certified manifold behavior.
