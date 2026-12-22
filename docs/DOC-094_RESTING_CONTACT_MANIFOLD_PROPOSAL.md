@@ -196,3 +196,11 @@ This review does not assert a physics defect in already accepted paths. It ident
 - It explicitly keeps the API additive and leaves point/normal/conditioning tolerances open for unit-aware calibration; no product threshold is invented.
 - Degenerate/ill-conditioned geometry, invalid interval arithmetic, or excessive enclosure width must return Uncertain. World-Step must continue to fail closed for overlapping accelerated TOI candidates.
 - DOC-095 is an implementation design only. No certified geometry API or World-Step PGS integration is claimed complete.
+
+
+## Shared event-time policy implementation handoff — DOC-095 Phase 2 (2026-12-22)
+
+- Added `selectSharedContactEventTime()` as a deterministic policy: select the midpoint of the certified common TOI intersection, with range/validity checks.
+- Added tests for repeatability, singleton intersections, invalid intervals and out-of-range intervals.
+- The selected scalar time is only a coordination policy. It does not prove that candidate physical roots are identical and does not authorize impulse application by itself.
+- Every candidate must still pass DOC-095 contact-point, normal and signed-separation enclosure tolerances at the same selected event time. World-Step remains unchanged and fails closed for overlapping accelerated TOI candidates.
