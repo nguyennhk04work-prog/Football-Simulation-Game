@@ -1,7 +1,7 @@
 # DOC-009 — Danh mục tài liệu chuẩn của dự án
 
 - **Mã tài liệu:** DOC-009
-- **Phiên bản:** 1.5.21
+- **Phiên bản:** 1.5.22
 - **Trạng thái:** ĐÃ XÁC MINH
 - **Ngày cập nhật:** 2026-12-22
 - **Định nghĩa:** Danh mục tra cứu tài liệu chính thức trong kho dự án.
@@ -150,4 +150,4 @@ Các tài liệu DOC-017 đến DOC-043 là hồ sơ phân tích/kiểm thử b�
 | DOC-082 | DOC-082_KICK_PASS_TRAP_ACTION_PRIMITIVES.md | Kick/pass impulse chung và trap theo vận tốc tương đối; tham số do caller cung cấp | 0.1.0 | ENGINEERING SLICE — CI #43 SUCCESS; GAMEPLAY VALIDATION OPEN |
 
 | DOC-083 | DOC-083_CONTACT_GATED_BALL_FOOT_ACTIONS.md | Gate kick/pass/trap bằng ball-sphere/capsule foot proxy contact; chỉ áp dụng action khi overlap hoặc exact touch | 0.1.0 | ENGINEERING SLICE — CI #51 SUCCESS; FOOT GEOMETRY/CALIBRATION OPEN |
-| DOC-084 | DOC-084_SWEPT_BALL_FOOT_CONTACT_ACTIONS.md | CCD quét bóng sphere theo đường tuyến tính qua capsule chân đứng yên; gate action tại time-of-impact sớm nhất | 0.1.0 | ENGINEERING SLICE — CI #52/#53 SUCCESS; MOVING FOOT/PHYSICS VALIDATION OPEN |
+| DOC-084 | DOC-084_SWEPT_BALL_FOOT_CONTACT_ACTIONS.md | CCD quét bóng sphere theo đường tuyến tính qua capsule chân; gate action tại time-of-impact sớm nhất | 0.1.0 | ENGINEERING SLICE — CI #52/#53 SUCCESS; MOVING FOOT/PHYSICS VALIDATION OPEN |\n| DOC-085 | DOC-085_TRANSLATING_CAPSULE_CONTINUOUS_COLLISION_DETECTION.md | CCD sphere so với capsule tịnh tiến tuyến tính; chuyển động tương đối và contact point world-space tại TOI | 0.1.0 | ENGINEERING SLICE — CI #54/#55 SUCCESS; ROTATION/CALIBRATION OPEN |
