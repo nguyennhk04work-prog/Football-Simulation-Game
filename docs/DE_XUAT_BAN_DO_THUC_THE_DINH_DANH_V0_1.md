@@ -1,4 +1,4 @@
-<!-- DOC-015 | Bản đồ thực thể và định danh V0.1 | Phiên bản 0.1.7 | ĐỀ XUẤT | 2026-12-22 -->
+<!-- DOC-015 | Bản đồ thực thể và định danh V0.1 | Phiên bản 0.1.7 | ĐÃ DUYỆT BASELINE KHÁI NIỆM | 2026-12-22 -->
 
 # DOC-015 — Bản đồ thực thể và định danh V0.1
 
