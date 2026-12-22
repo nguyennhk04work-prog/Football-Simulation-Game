@@ -536,3 +536,10 @@ Trước khi thay đổi nội dung đã duyệt, kiểm tra sổ quyết địn
 - Thêm negative test tổng hợp. GitHub Actions run #81 (51019361773) SUCCESS: W0 unit tests, registry 88 thuộc tính, W1 schema/semantic tests và CLI năm fixture PHY_03 đều PASS.
 - Thay đổi chỉ củng cố identity/representation; không định nghĩa reception lifecycle, cross-source physical alias, reachability hoặc post-contact horizon. Production v0.4.0, coverage 5/67, OVR/G10 và gameplay runtime không đổi.
 - Commit code: f4a68cefef5bfe69489c2a4baf932aaed9539c01; commit test: 0b0862fadfe81a6eb52090a7498d611dd0c5cb1d.
+
+
+### AUD-002 W1 — cognition response cue-closure chronology
+- CI run #104 xác nhận SUCCESS cho guard decision không xảy ra sau cue closure đã biết.
+- Bổ sung draft-only guard tương tự cho detection response: detection không được xảy ra sau closure event đã được ghi nhận; thời điểm bằng closure vẫn được chấp nhận bởi order guard.
+- Thêm bốn test tổng hợp cho detection/decision sau closure và equality tại closure.
+- Không suy diễn cue timeout/closure, không đặt reaction-time threshold; production v0.4.0, source definitions, scoring, OVR/G10 và gameplay runtime không đổi. Chờ CI xác minh thay đổi mới.
