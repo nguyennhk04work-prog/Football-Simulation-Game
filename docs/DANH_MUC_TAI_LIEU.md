@@ -128,3 +128,5 @@ Các tài liệu DOC-017 đến DOC-043 là hồ sơ phân tích/kiểm thử b�
 | DOC-071 | DOC-071_AUD002_W1_TYPED_EXTENSION_TRACEABILITY_REVIEW.md | Đối chiếu field DOC-070 với DOC-061/062/063; xác nhận 67 scenario rows/13 fixture groups/14 attribute IDs, mapping cognition và DEC-027, ghi rõ field gaps và phạm vi chưa bao phủ | ENGINEERING TRACEABILITY REVIEW — CONTRACT NOT FROZEN |
 
 | DOC-072 | DOC-072_AUD002_W1_TYPED_EXTENSION_DECISION_REGISTER.md | Bảng quyết định field-level cho cognition ATTACK_05/DEF_01 và shared first-touch DEC-027; phân biệt structural rules, representation recommendations, domain decisions và architecture decisions | ENGINEERING DECISION REGISTER — DOMAIN SEMANTICS OPEN |
+
+| DOC-073 | DOC-073_AUD002_W1_SCHEMA_V0_5_0_TYPED_EXTENSION_DRAFT.md | Mô tả schema JSON v0.5.0 draft cho extension cognition ATTACK_05/DEF_01 và shared first-touch; phân biệt structural validation với semantic/domain checks chưa triển khai | ADDITIVE SCHEMA DRAFT — NOT APPROVED / NOT IN CI |
