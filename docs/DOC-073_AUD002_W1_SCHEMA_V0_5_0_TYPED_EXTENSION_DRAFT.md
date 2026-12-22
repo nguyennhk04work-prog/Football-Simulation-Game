@@ -212,3 +212,8 @@ GitHub Actions run [#106](https://github.com/nguyennhk04work-prog/Football-Simul
 ### 8.11 Shared first-touch observation phase chronology boundaries
 
 The v0.5.0 draft harness already enforces incoming observations strictly before canonical first contact, contact observations at-or-before first contact, and post-contact observations strictly after first contact. Three additional synthetic tests now exercise the boundary conditions: incoming observation exactly at contact is rejected; contact observation after contact is rejected; post-contact observation after contact is accepted. This is a test-coverage increment for existing declared ordering rules, not a new reception-lifecycle definition. Production v0.4.0, source definitions, DEC-027, scoring, OVR/G10 and gameplay runtime remain unchanged. CI pending.
+
+
+### 8.12 First-touch observation equality boundaries — 2026-12-22
+
+After CI run #107 passed, two further synthetic tests were added to pin down the equality boundary already encoded by the draft guard: a contact-phase observation at the canonical first-contact timestamp is accepted, while a post-contact-phase observation at that same timestamp is rejected. Together with the prior three tests, this covers strict-before, at-or-before, and strict-after boundaries without introducing a new lifecycle or football judgment. CI for this increment is pending. Production v0.4.0, scoring, OVR/G10 and gameplay runtime remain unchanged.
