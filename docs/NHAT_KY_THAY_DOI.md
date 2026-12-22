@@ -197,3 +197,6 @@
 
 
 | 2026-12-22 | CHG-058 | AUD-002 — xác nhận CI cho coverage ledger 88 thuộc tính | GitHub Actions run #12 (50986244649), commit cbeaaf5b79a53e0fa51f61f9231a9e7fc0a3613b, hoàn tất SUCCESS. 30/30 unit tests PASS; attribute registry 88/88 STRUCTURAL PASS; candidate brief coverage CSV 88/88 STRUCTURAL PASS. Kiểm tra trực tiếp file CSV: 89 dòng gồm header + 88 ID, hàng cuối ATTR_COND_05. Đây là structural/document coverage, không phải component approval hoặc empirical validation. | VERIFIED — CI 30/30; REGISTRIES 88/88 + 88/88 |
+
+
+| 2026-12-22 | CHG-059 | AUD-002 — rà soát chồng lấn 14 cụm thuộc tính | Tạo DOC-035 xác định 14 cụm rủi ro chồng lấn (first touch/close control; dribble/shield/pressure escape; passing; shooting; acceleration/agility; strength/power/jump; endurance/fatigue/recovery/economy; defensive cognition/action; tackle; goalkeeper high-ball; goalkeeper response; cognitive constructs; attacking space; weak foot). Tạo `data/measurement_contract/overlap_review.csv` và mở rộng validator để kiểm tra 14 cụm, ID thuộc tính tham chiếu tồn tại, không trùng ID trong cụm và chưa tự ý quyết định merge/validation. Bổ sung 5 test; chờ CI xác nhận. Đây là risk review, không phải kết luận thống kê hay quyết định gộp thuộc tính. | IMPLEMENTED — CI PENDING |
