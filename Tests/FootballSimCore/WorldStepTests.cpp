@@ -284,6 +284,28 @@ void testAcceleratedBallRejectsUnsupportedRestingContact() {
            "accelerated ball rejects unsupported initial resting contact");
 }
 
+
+void testAcceleratedRestingPlayerContactFailsFastUnderInwardAcceleration() {
+    WorldStepInput input{0.25,{{-0.5,0.0,0.0},0.25},{{},1.0},{},
+                         {player(1,0.0,0.0)},0.5,0.0,3,42};
+    input.ballAcceleration={8.0,0.0,0.0};
+    throws([&]{(void)stepWorld(input);},
+           "unresolved initial resting player contact under inward acceleration fails explicitly");
+}
+
+void testAcceleratedTouchingBallCanAccelerateAwayFromPlayer() {
+    WorldStepInput input{0.25,{{-0.5,0.0,0.0},0.25},{{},1.0},{},
+                         {player(1,0.0,0.0)},0.5,0.0,3,42};
+    input.ballAcceleration={-8.0,0.0,0.0};
+    const auto result=stepWorld(input);
+    expect(result.status==WorldStepStatus::Completed,
+           "touching ball accelerating away from player completes safely");
+    expect(result.events.empty(),
+           "separating acceleration does not fabricate an impulse event");
+    expect(result.ball.center.x < -0.5,
+           "ball advances away from the touching player");
+}
+
 void testDuplicateIdsRejected() {
     WorldStepInput input{0.1, {{}, 0.25}, {{}, 1.0}, {},
                          {player(4, 1.0, 0.0), player(4, 2.0, 0.0)}, 0.0, 0.0, 2};
@@ -307,6 +329,8 @@ int main() {
     testAcceleratedBallPlayerContactUsesCurvedTrajectory();
     testAcceleratedWorldStepSchedulesEarliestMixedPlayerAndPlaneContact();
     testAcceleratedWorldStepRespectsPlayerFiltersAndStableIds();
+    testAcceleratedRestingPlayerContactFailsFastUnderInwardAcceleration();
+    testAcceleratedTouchingBallCanAccelerateAwayFromPlayer();
     testAcceleratedBallRejectsUnsupportedRestingContact();
     testDuplicateIdsRejected();
     if (failures != 0) { std::cerr << failures << " test assertion(s) failed\n"; return 1; }
