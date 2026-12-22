@@ -175,3 +175,10 @@ Phạm vi duyệt cho phép tiếp tục implementation, regression và sửa l�
 - Đã sửa điều kiện zero-relative-velocity dựa trên equality của các input double gốc ở commit `db3b70c`; DOC-093 approval và changelog đã ghi nhận ở commit `591375c` / `7c8e485`.
 - CI run #391 cho head `7c8e485096678f148ffabcb752f18afd43e877a3` đang chạy; chưa được ghi PASS cho đến khi toàn bộ CTest hoàn tất.
 - Phạm vi chưa đạt: chứng nhận interval trên các compiler/CPU được hỗ trợ, adversarial/projection-boundary/property tests rộng hơn, tie/overlap TOI ordering ở scheduler, contact geometry enclosure, và resting-contact policy. Không merge PR và không tuyên bố production-certified ở giai đoạn này.
+
+
+### CI confirmation — run #391 (2026-12-23)
+
+- Head `7c8e485096678f148ffabcb752f18afd43e877a3`: Configure PASS, warning-as-error Build PASS, CTest 12/12 PASS.
+- Regression `world_step_tests` now passes, including the ball-touching-player / acceleration-away case that failed in run #389.
+- This confirms the targeted regression fix on Ubuntu/GCC only. It does not close cross-platform, adversarial numeric, TOI interval ordering or resting-contact acceptance gates.
