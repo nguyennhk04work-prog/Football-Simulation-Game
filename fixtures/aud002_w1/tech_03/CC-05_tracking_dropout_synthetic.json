@@ -201,15 +201,15 @@
   ],
   "annotations": [
     {
-      "annotation_id": "CC01-ANN-SEQUENCE",
-      "target_id": "CC01-OP-001",
+      "annotation_id": "CC05-ANN-SEQUENCE",
+      "target_id": "CC05-OP-001",
       "annotation_type": "OTHER",
       "label": "SYNTHETIC_MULTI_TOUCH_SEQUENCE_BOUNDARY",
       "label_vocabulary_version": "TECH03_SYNTHETIC_LABELS_0.1.0",
       "annotator_tool_class": "SYNTHETIC_FIXTURE_AUTHORING",
       "evidence_window": {
-        "start_event_id": "CC01-EV-START",
-        "end_event_id": "CC01-EV-TOUCH-03"
+        "start_event_id": "CC05-EV-START",
+        "end_event_id": "CC05-EV-TOUCH-03"
       },
       "confidence": "NOT_CALIBRATED",
       "adjudication_state": "CONFIRMED"
