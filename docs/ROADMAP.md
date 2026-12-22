@@ -224,7 +224,7 @@ Giai đoạn nền dữ liệu đã có baseline khái niệm và bản nháp á
 
 ## 12. World-step coordinator V1 — DOC-088 (2026-12-22)
 
-- **Trạng thái:** ĐÃ CÓ RUNTIME IMPLEMENTATION; CI #73 SUCCESS cho V1 scheduling và test fixture; cập nhật stable ball ID đang được CI #74/#75 xác minh.
+- **Trạng thái:** ĐÃ CÓ RUNTIME IMPLEMENTATION; CI #73–#76 SUCCESS; Configure, warning-as-error Build và 7/7 CTest suites pass, gồm assertion stable ball ID.
 - Phạm vi: một ball sphere và N player capsule tịnh tiến tuyến tính; lọc collision; earliest TOI; tie-break theo player ID; normal/friction response; advance phần thời gian còn lại; ordered contact events.
 - Caller bắt buộc cung cấp duration, restitution, friction và maximum contact iterations. Khi hết budget, trả về remaining time thay vì âm thầm bỏ thời gian.
 - Chưa bao gồm force/gravity integration, rotation, angular response/spin, simultaneous contact manifold, pitch/goal geometry, animation/rig mapping hoặc empirical calibration.
