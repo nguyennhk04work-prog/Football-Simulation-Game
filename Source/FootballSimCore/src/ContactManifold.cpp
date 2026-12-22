@@ -24,6 +24,11 @@ namespace {
             value.z + direction.z * scale};
 }
 
+[[nodiscard]] bool validTargetKind(ManifoldTargetKind kind) noexcept {
+    return kind == ManifoldTargetKind::StaticPlane ||
+           kind == ManifoldTargetKind::PlayerCapsule;
+}
+
 [[nodiscard]] bool validContact(const ContactGeometry& contact) noexcept {
     if (!contact.normal.isFinite() || !contact.point.isFinite() ||
         !std::isfinite(contact.penetration) || contact.penetration < 0.0) return false;
@@ -61,7 +66,7 @@ NormalManifoldSolveResult solveNormalImpactManifold(
     std::vector<std::size_t> order(constraints.size());
     std::iota(order.begin(), order.end(), 0U);
     for (const auto& constraint : constraints) {
-        if (!validContact(constraint.contact) || !validBody(constraint.targetBody)) {
+        if (!validTargetKind(constraint.targetKind) ||\n            !validContact(constraint.contact) || !validBody(constraint.targetBody)) {
             result.status = ManifoldSolveStatus::InvalidInput;
             return result;
         }
@@ -326,7 +331,7 @@ ContactTimeCluster clusterEarliestContactTimes(
         return result;
     }
     for (const auto& candidate : candidates) {
-        if (!candidate.timeFraction.isValid() ||
+        if (!validTargetKind(candidate.targetKind) ||\n            !candidate.timeFraction.isValid() ||
             candidate.timeFraction.lower() < 0.0 ||
             candidate.timeFraction.upper() > 1.0) {
             result.status = TimeClusterStatus::Uncertain;
