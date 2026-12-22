@@ -22,8 +22,9 @@ Added tests for:
 - A translating player capsule reaching a stationary ball, checking the response from relative motion.
 - A swept miss, confirming both body velocities remain unchanged.
 - Tangential motion during swept impact, confirming Coulomb friction runs after the normal impulse and transfers tangential velocity.
+- A dynamic ball impacting a static player with nonzero restitution, checking the expected rebound velocity.
 
-GitHub Actions [run #59](https://github.com/nguyennhk04work-prog/Football-Simulation-Game/actions/runs/51049532245) SUCCESS on test commit `a3872e518baa0343086088f1675107742f69681f`. CMake Configure, warning-as-error Build and all CTest suites passed.
+GitHub Actions [run #59](https://github.com/nguyennhk04work-prog/Football-Simulation-Game/actions/runs/51049532245) SUCCESS on test commit `a3872e518baa0343086088f1675107742f69681f`. CMake Configure, warning-as-error Build and all CTest suites passed. GitHub Actions [run #60](https://github.com/nguyennhk04work-prog/Football-Simulation-Game/actions/runs/51049704538) SUCCESS on commit `6670f0684bd902f52f93c839881d0cdb6eaf945e`.
 
 GitHub Actions [run #57](https://github.com/nguyennhk04work-prog/Football-Simulation-Game/actions/runs/51049189116) SUCCESS on implementation commit `523bc0642d8f45fedbc9005fa422df10189b8941`; [run #58](https://github.com/nguyennhk04work-prog/Football-Simulation-Game/actions/runs/51049231462) SUCCESS on test commit `2a6ce8e7ff701caf3a22e048758a45ba007491b2`. CMake Configure, warning-as-error Build and all CTest suites passed.
 
