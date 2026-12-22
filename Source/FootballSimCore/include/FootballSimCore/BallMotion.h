@@ -16,6 +16,13 @@ struct BallMotionState {
     Vec3 velocity{};
 };
 
+// Exact constant-acceleration free-flight integration, without collision response.
+[[nodiscard]] BallMotionState integrateConstantAcceleration(
+    const BallMotionState& state,
+    const Vec3& acceleration,
+    double dtSeconds
+);
+
 struct GroundImpactEvent {
     Vec3 contactPoint{};
     Vec3 contactNormal{0.0, 0.0, 1.0};
