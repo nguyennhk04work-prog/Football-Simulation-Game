@@ -1,7 +1,7 @@
 # DOC-009 — Danh mục tài liệu chuẩn của dự án
 
 - **Mã tài liệu:** DOC-009
-- **Phiên bản:** 1.4.5
+- **Phiên bản:** 1.4.6
 - **Trạng thái:** ĐÃ XÁC MINH
 - **Ngày cập nhật:** 2026-12-22
 - **Định nghĩa:** Danh mục tra cứu tài liệu chính thức trong kho dự án.
@@ -108,7 +108,7 @@ Các tài liệu DOC-017 đến DOC-043 là hồ sơ phân tích/kiểm thử b�
 | DOC-060 | DOC-060_AUD002_W1_CANDIDATE_PROTOCOL_REFINEMENT_PLAN.md | Checklist chỉnh lý protocol W1 theo DOC-058; giữ nguyên source baseline và các cổng kiểm chứng | ĐỀ XUẤT — CHƯA PHÊ DUYỆT MEASUREMENT CONTRACTS |
 | DOC-061 | DOC-061_AUD002_W1_CONSOLIDATED_CANDIDATE_PROTOCOLS.md | Hợp nhất 14 protocol W1 sau DOC-058/060 và DEC-027; thay DOC-057 ở phần candidate wording | CANDIDATE — CHỜ DOMAIN/MEASUREMENT APPROVAL |
 | DOC-062 | DOC-062_AUD002_W1_TEST_FIXTURE_SPECIFICATION.md | Đặc tả fixture kiểm thử cấu trúc cho 14 thuộc tính W1, gồm expected classification và xử lý missingness/denominator; v0.2.0 bổ sung BALL_03 | TEST DESIGN — CHƯA PHẢI VALIDATOR/SCIENTIFIC TEST |
-| DOC-063 | DOC-063_AUD002_W1_FIXTURE_DATA_SCHEMA.md | Schema fixture W1 v0.3.0: tách expected execution/assessment, đủ extension ứng viên 14 attribute IDs, thêm version provenance cho event vocabulary và measurement dictionary; chưa phải production schema/validator | SCHEMA DESIGN v0.3.0 — CHỜ REVIEW |
+| DOC-063 | DOC-063_AUD002_W1_FIXTURE_DATA_SCHEMA.md | Schema fixture W1 v0.4.0: tách expected execution/assessment, cohort denominator và endpoint assessability; bổ sung endpoint-level partial/censoring semantics; chưa phải production schema/validator | SCHEMA DESIGN v0.4.0 — CHỜ REVIEW |
 
 | DOC-064 | DOC-064_AUD002_W1_FIXTURE_SCHEMA_MAPPING_AUDIT.md | Đối chiếu 67 kịch bản thuộc 14 attribute IDs với schema DOC-063; ghi nhận thiếu dữ liệu cấu trúc và extension theo thuộc tính; không phải bộ JSON/test chạy được | MAPPING AUDIT — CHỜ REVIEW |
-| DOC-065 | DOC-065_AUD002_W1_PHY03_SYNTHETIC_FIXTURE_SLICE_REVIEW.md | Rà soát thủ công 3 fixture JSON tổng hợp cho PHY_03 PREPLANNED; 3/3 parse và qua kiểm tra cấu trúc giới hạn; không phải W1 validator/CI hoặc domain approval | MANUAL STRUCTURAL REVIEW — CHƯA PHÊ DUYỆT ĐO LƯỜNG |
+| DOC-065 | DOC-065_AUD002_W1_PHY03_SYNTHETIC_FIXTURE_SLICE_REVIEW.md | Rà soát thủ công 3 fixture JSON tổng hợp PHY_03 PREPLANNED theo schema v0.4.0; 3/3 parse và qua kiểm tra cấu trúc + scoped denominator consistency; không phải W1 validator/CI hoặc domain approval | MANUAL STRUCTURAL REVIEW — CHƯA PHÊ DUYỆT ĐO LƯỜNG |
