@@ -1,0 +1,42 @@
+name: AUD-002 Measurement Contract Tests
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - "tools/measurement_contract/**"
+      - ".github/workflows/measurement-contract-tests.yml"
+  pull_request:
+    paths:
+      - "tools/measurement_contract/**"
+      - ".github/workflows/measurement-contract-tests.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: measurement-contract-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  unit-tests:
+    name: Python unit tests
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: false
+
+      - name: Compile validator and tests
+        run: python -m compileall -q tools/measurement_contract
+
+      - name: Run unit tests
+        working-directory: tools/measurement_contract
+        run: python -m unittest -v
