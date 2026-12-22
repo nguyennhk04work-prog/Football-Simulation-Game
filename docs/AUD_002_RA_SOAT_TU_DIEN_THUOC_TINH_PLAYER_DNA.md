@@ -242,7 +242,7 @@ Các ranh giới quan trọng:
 
 **Trạng thái:** BẢN NHÁP THIẾT KẾ; CHƯA ĐƯỢC DUYỆT/CHƯA HIỆU CHUẨN.
 
-Đã lập định nghĩa thao tác cho 9/9 thuộc tính Phòng ngự trong workbook V1.7, sheet `22_AUD002_PHONG_NGU`. Mỗi thuộc tính có ranh giới gần nghĩa, phân lớp dữ liệu, chiều giá trị, subsystem mô phỏng dự kiến, scenario test phân biệt và ghi chú đo lường. Sheet gốc `04_TU_DIEN_THUOC_TINH` được giữ nguyên.
+Đã lập định nghĩa thao tác cho 9/9 thuộc tính Phòng ngự trong DOC-016, mục 14; workbook nguồn chưa được chỉnh sửa trong lượt này. Mỗi thuộc tính có ranh giới gần nghĩa, phân lớp dữ liệu, chiều giá trị, subsystem mô phỏng dự kiến, scenario test phân biệt và ghi chú đo lường. Sheet gốc `04_TU_DIEN_THUOC_TINH` được giữ nguyên.
 
 ### 14.1. Định nghĩa thao tác và ranh giới
 
