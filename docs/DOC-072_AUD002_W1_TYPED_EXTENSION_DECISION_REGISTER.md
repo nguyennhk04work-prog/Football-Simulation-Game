@@ -106,3 +106,10 @@ The next schema proposal should apply these representation rules:
 ## 8. Non-claims
 
 This register does not approve visibility thresholds, cue/action taxonomies, response timeout, reachability envelopes, track lifecycle, observation horizon, scientific estimands, production schema, DB/DDL, score outputs, OVR/G10 or gameplay runtime. It does not establish construct validity, reliability or football realism.
+
+
+## 9. Follow-through — v0.5.0 structural schema draft
+
+A separate artifact, `schemas/aud002_w1/fixture.schema.v0.5.0.draft.json`, has been created from the safe structural decisions in this register. It leaves `fixture.schema.json` v0.4.0 unchanged and is documented in DOC-073. The draft types the extension metadata, canonical references, cognition record arrays, shared first-touch identity and intent declaration dependency. It also permits an explicit non-cue opportunity shape for DA-03 without deciding its exposure/denominator semantics.
+
+The draft remains outside CLI/tests/CI. It does not validate reference resolution, chronology, hindsight leakage, domain visibility/actionability, reception lifecycle or score-output prohibitions. No promotion claim is made.
