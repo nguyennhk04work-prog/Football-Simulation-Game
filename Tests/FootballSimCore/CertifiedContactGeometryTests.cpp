@@ -73,7 +73,7 @@ void testWideTimeBracketFailsTolerance() {
 
 void testEndpointProjectionIsEnclosed() {
     const auto result = footballsim::encloseSphereCapsuleContactGeometry(
-        {-1.0, -3.0, 0.0}, {}, {}, 1.0, 0.5,
+        {-0.7071067811865476, -2.7071067811865475, 0.0}, {}, {}, 1.0, 0.5,
         {{0.0, -2.0, 0.0}, {0.0, 2.0, 0.0}, 0.5}, {},
         Interval::bounds(0.5, 0.5), {1e-5, 1e-5, 1e-5, 1e-8});
 
