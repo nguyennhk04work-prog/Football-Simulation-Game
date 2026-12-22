@@ -1,9 +1,9 @@
-<!-- DOC-005 | Lộ trình phát triển | Phiên bản 1.1.1 | ĐỀ XUẤT | Cập nhật 2026-12-22 -->
+<!-- DOC-005 | Lộ trình phát triển | Phiên bản 1.1.2 | ĐỀ XUẤT | Cập nhật 2026-12-22 -->
 
 # DOC-005 — Lộ trình phát triển Game Bóng Đá Chân Thực
 
 - Mã: DOC-005
-- Phiên bản: 1.0.9
+- Phiên bản: 1.1.0
 - Trạng thái: ĐỀ XUẤT
 - Thời gian: Chưa cam kết; phụ thuộc kết quả prototype và phê duyệt phạm vi.
 
@@ -148,3 +148,12 @@ Dữ liệu nền → prototype vật lý/chuyển động tối thiểu → AI 
 - Chờ thiết kế kỹ thuật: UUIDv7/ULID; lựa chọn SQLite/JSON/binary; physical schema, migration, validation và pipeline import.
 - Không đánh dấu hoàn thành giai đoạn nếu chưa có build/test/bằng chứng thực tế.
 \n\n## 9. Tiến độ AUD-002 — chuẩn hóa từ điển thuộc tính và Player DNA\n\n- **Trạng thái:** ĐANG TRIỂN KHAI; NHÓM KỸ THUẬT CÓ BẢN NHÁP CHỜ DUYỆT.\n- **Đầu vào:** workbook V1.1 đã duyệt; DOC-011, DOC-012 và DOC-014.\n- **Kết quả:** xác nhận 88 thuộc tính thuộc 9 nhóm hiện tại; 88/88 dòng đang dùng định nghĩa và phân biệt chung; nhóm “Thể trạng & ổn định” chưa khớp taxonomy “Phong độ” đã duyệt; một số cụm có nguy cơ chồng lấn; chiều đo rủi ro chấn thương cần tách.\n- **Bàn giao:** DOC-016 v0.2.0 và workbook V1.3 có sheet 18 đề xuất chuẩn hóa 19 thuộc tính Kỹ thuật; sheet gốc 04 được giữ nguyên.\n- **Ranh giới:** chưa thay đổi sheet 04, chưa xóa/gộp/đổi tên thuộc tính; chưa chốt điểm neo 0–99, OVR, trọng số hay tác động mô phỏng.\n- **Bước tiếp theo:** hoàn thiện nhóm Thể chất và Tư duy; sau đó rà các nhóm còn lại, kiểm thử tính phân biệt và ánh xạ subsystem.\n
+
+### Tiến độ AUD-002 — nhóm Thể chất
+
+- **Trạng thái:** ĐÃ SOẠN BẢN NHÁP 11/11 THUỘC TÍNH; CHỜ DUYỆT VÀ KIỂM CHỨNG.
+- **Bàn giao:** DOC-016 v0.3.0 và workbook V1.4, sheet `19_AUD002_THE_CHAT`; sheet dữ liệu gốc 04 không bị thay đổi.
+- **Phạm vi:** định nghĩa thao tác, ranh giới gần nghĩa, phân lớp, chiều giá trị, subsystem mô phỏng, scenario test và đơn vị/ghi chú đo lường cho 11 thuộc tính Thể chất.
+- **Rủi ro trọng yếu:** tương quan Tăng tốc–Sức bùng nổ–Sức mạnh; phân biệt Nhanh nhẹn–Phối hợp cơ thể–Thăng bằng; phân biệt Thể lực–Khả năng hồi phục; cách đo Độ linh hoạt.
+- **Giới hạn:** chưa hiệu chuẩn điểm 0–99, chưa gán OVR/trọng số, chưa thay đổi taxonomy hoặc danh sách thuộc tính gốc.
+- **Bước kế tiếp:** rà soát nhóm Tư duy & tâm lý (11 thuộc tính), sau đó kiểm tra chéo các ranh giới và phân lớp giữa các nhóm.
