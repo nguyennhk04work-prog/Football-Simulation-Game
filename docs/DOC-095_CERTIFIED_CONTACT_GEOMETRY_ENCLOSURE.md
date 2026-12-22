@@ -143,3 +143,11 @@ Các giá trị cụ thể cho point tolerance, normal tolerance, conditioning t
 - This primitive does not prove a CCD root, does not cluster multiple contacts, and is not connected to World-Step. No production tolerance values are selected by this implementation.
 - CI run 51079419632 SUCCESS trên Ubuntu/GCC, Ubuntu/Clang và Windows/MSVC; cả ba đều Build PASS và 11/11 CTest PASS, bao gồm `certified_contact_geometry_tests`.
 - Bổ sung kiểm thử endpoint projection, interval projection đi qua clamp boundary và xu hướng tăng độ rộng enclosure khi acceleration tăng. Đây là kiểm thử hồi quy, không thay thế chứng minh hình thức hoặc oracle độc lập.
+
+
+## 11. Shared event-time selector handoff
+
+- `selectSharedContactEventTime()` selects the midpoint of a valid normalized common-intersection interval deterministically.
+- The helper rejects invalid or out-of-range intervals. A singleton interval selects its only representable time.
+- Selection is not geometric certification: every candidate still requires its own DOC-095 enclosure at this same selected time, including the signed-separation residual tolerance.
+- The helper is not yet called from World-Step; no TOI cluster is currently promoted into an impact manifold by this change.
