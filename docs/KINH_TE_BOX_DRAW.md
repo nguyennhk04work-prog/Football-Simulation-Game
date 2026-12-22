@@ -1,9 +1,9 @@
-<!-- DOC-013 | Kinh tế cày chay và Box Draw | Phiên bản 1.0.1 | ĐỀ XUẤT | 2026-12-22 -->
+<!-- DOC-013 | Kinh tế cày chay và Box Draw | Phiên bản 1.0.1 | NGUYÊN TẮC ĐÃ DUYỆT | 2026-12-22 -->
 
 # DOC-013 — Kinh tế cày chay, mùa thẻ và Box Draw
 
 - Mã: DOC-013
-- Phiên bản: 1.0.0
+- Phiên bản: 1.0.1
 - Trạng thái: NGUYÊN TẮC KINH TẾ ĐÃ DUYỆT; THÔNG SỐ CÂN BẰNG CHỜ MÔ PHỎNG
 - Liên quan: DOC-011, DOC-004, DOC-005.
 
