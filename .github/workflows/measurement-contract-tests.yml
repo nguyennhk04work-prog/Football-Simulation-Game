@@ -6,6 +6,8 @@ on:
     paths:
       - "tools/measurement_contract/**"
       - "data/measurement_contract/**"
+      - "schemas/aud002_w1/**"
+      - "requirements-w1.txt"
       - ".github/workflows/measurement-contract-tests.yml"
   pull_request:
     paths:
