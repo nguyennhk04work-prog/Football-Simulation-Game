@@ -39,7 +39,7 @@ WorldStepResult stepWorld(const WorldStepInput& input) {
 
     std::set<std::uint64_t> ids;
     for (const auto& player : input.players) {
-        if (!ids.insert(player.id).second) {
+        if (player.id == input.ballId || !ids.insert(player.id).second) {
             throw std::invalid_argument("world player identifiers must be unique");
         }
         if (!player.capsule.segmentStart.isFinite() || !player.capsule.segmentEnd.isFinite() ||
@@ -131,7 +131,7 @@ WorldStepResult stepWorld(const WorldStepInput& input) {
         auto& player = result.players[selectedIndex];
         const auto& hit = *selected.hit;
         result.events.push_back({
-            result.elapsedSeconds, 0U, player.id, hit.contact,
+            result.elapsedSeconds, input.ballId, player.id, hit.contact,
             selected.normalResponse.impulseMagnitude,
             selected.frictionResponse.impulseMagnitude
         });
