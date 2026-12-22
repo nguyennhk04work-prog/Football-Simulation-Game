@@ -1,7 +1,7 @@
 # DOC-074 — AUD-002 W1 Scenario Coverage Matrix and Gap Audit
 
 - **Document ID:** DOC-074
-- **Version:** 0.1.7
+- **Version:** 0.1.8
 - **Date:** 2026-12-22
 - **Status:** ENGINEERING COVERAGE AUDIT — BASELINE INVENTORY; DOMAIN/MEASUREMENT APPROVAL REQUIRED
 - **Parents:** DOC-061 v0.2.0, DOC-062 v0.2.0, DOC-063 v0.4.0, DOC-068, DOC-069, DOC-071, DOC-072, DOC-073
@@ -115,3 +115,10 @@ This is reference integrity, not a football reachability decision. The annotatio
 The v0.5 draft harness now resolves the shared track's `deduplication_assertion_ref` against common annotations, checks that its target is the canonical first-contact event, resolves the evidence-window event references and rejects reversed evidence chronology. Two additional synthetic negative tests cover dangling and wrong-event assertions. GitHub Actions run [#69](https://github.com/nguyennhk04work-prog/Football-Simulation-Game/actions/runs/51015874211) completed SUCCESS.
 
 This remains an integrity check, not physical-event alias detection. Separate event IDs that describe the same physical contact still require an approved upstream identity/deduplication rule. The synthetic assertion is UNRESOLVED/NOT_CALIBRATED. FT remains DRAFT_TYPED_PARTIAL and awaits domain/measurement review; production v0.4.0 and executable PHY_03 coverage are unchanged.
+
+
+## 10. Source-event identity increment for FT — 2026-12-22
+
+The uploaded AUD-002 workbook's SC-018 proposes event-import idempotency and uniqueness of source_event_id for match-state events. The v0.5 draft now models source identity as an optional pair `(source_system_id, source_event_id)`; the pair must be complete and unique within the fixture, while equal local IDs from different source systems are allowed. CI [#74](https://github.com/nguyennhk04work-prog/Football-Simulation-Game/actions/runs/51017084270) passed all steps, including the W1 draft tests and PHY_03 CLI fixtures.
+
+This is a source-ingestion identity guard, not proof that two records from different producers describe one physical contact. Cross-source alias resolution, contact lifecycle, reachability rubric and post-contact horizon remain open. FT remains DRAFT_TYPED_PARTIAL; no per-row FT fixtures or production v0.4.0 changes are claimed.
