@@ -130,7 +130,8 @@ Dữ liệu nền → prototype vật lý/chuyển động tối thiểu → AI 
 - **Chưa thực hiện:** chưa sửa DOC-004, workbook hoặc QLDA-002; chưa tạo schema vật lý, migration, import hay validation.
 - **Cập nhật Q-001 (2026-12-22):** Người dùng xác nhận phương án C — profile mùa làm nền, profile theo giải chỉ tạo khi cần; chi tiết tại DOC-015 phiên bản 0.1.1.\n- **Cập nhật Q-002 (2026-12-22):** Người dùng chọn phương án A — giữ NationalTeam và các quan hệ dữ liệu nền trong V1; gameplay đội tuyển triển khai sau.
 - **Cập nhật Q-003 (2026-12-22):** Người dùng chọn phương án A — có Stadium ID và metadata định danh/địa điểm tối thiểu trong V1; asset 3D/trình diễn sân để giai đoạn sau.
-- **Còn mở:** Q-004 đến Q-007; chưa cập nhật DOC-004 hoặc workbook.
+- **Cập nhật Q-004 (2026-12-22):** Người dùng chọn phương án A — SaveProfile đại diện một slot tiến trình offline độc lập; hỗ trợ nhiều slot; CardInventory thuộc SaveProfile; backup/restore bảo toàn ID/revision và chống nhân đôi phần thưởng.
+- **Còn mở:** Q-005 đến Q-007; chưa cập nhật DOC-004 hoặc workbook.
 - **Điều kiện hoàn tất:** người dùng duyệt danh sách thực thể và xử lý các câu hỏi còn mở tại DOC-015; sau đó mới cập nhật mô hình chuẩn và workbook.
 
 **Lưu ý:** Việc duyệt phạm vi rà soát không đồng nghĩa duyệt các kiến nghị trong DOC-014 hoặc các DEC-014 đến DEC-026.
