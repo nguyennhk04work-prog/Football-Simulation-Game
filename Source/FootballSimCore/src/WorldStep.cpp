@@ -324,11 +324,9 @@ enum class PersistentSupportAttempt { NotApplicable, Committed, Uncertain, Itera
             ignoredAtCurrentTime.insert(contact.targetId);
         return ManifoldAttempt::Committed;
     }
-    if (advance == 0.0) {
-        // Prepare zero-time suppression before the world-state commit.
-        for (const auto& contact : geometry.contacts)
-            ignoredAtCurrentTime.insert(contact.targetId);
-    }
+    // A positive zero-time impact is reclassified by accelerated CCD on the
+    // next loop: separating contacts become NoHit, while possible reimpact
+    // remains Uncertain. Do not suppress those targets for the whole interval.
 
     if (!ballAtContact.position.isFinite() || !solved.ballVelocity.isFinite())
         return ManifoldAttempt::Uncertain;
