@@ -49,7 +49,7 @@ def validate_v050_extensions(doc: dict[str, Any]) -> list[str]:
             )
             continue
         if source_system_id is not None:
-            if not isinstance(source_system_id, str) or not source_system_id or not isinstance(source_event_id, str) or not source_event_id:
+            if not isinstance(source_system_id, str) or not source_system_id.strip() or not isinstance(source_event_id, str) or not source_event_id.strip():
                 errors.append(f"V050_INVALID_SOURCE_EVENT_IDENTITY:{event.get('event_id')}")
                 continue
             source_key = (source_system_id, source_event_id)
