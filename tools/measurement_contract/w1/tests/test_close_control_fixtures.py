@@ -59,18 +59,25 @@ class CloseControlFixtureTests(unittest.TestCase):
         opportunity = item["opportunities"][0]
         self.assertEqual("PARTIAL", opportunity["observation_state"])
         censored = next(x for x in opportunity["endpoint_assessments"] if x["endpoint_id"] == "ball_player_distance_touch_3")
-        self.assertEqual("CENSORED", censored["assessment_state"])
-        self.assertIsNone(censored.get("observation_id"))
-        self.assertIs(censored["expected_absent_observation"], True)
+        self.assertEqual("PARTIAL", censored["assessment_state"])
+        marker = next(x for x in item["observations"] if x["observation_id"] == censored["observation_id"])
+        self.assertIsNone(marker["value"])
+        self.assertEqual("DROPPED", marker["quality_state"])
+        self.assertEqual("PARTIAL", marker["assessment_state"])
 
     def test_cc05_preserves_observed_values_without_imputing_dropout(self):
         item = json.loads(CC05_FIXTURE.read_text(encoding="utf-8"))
         distances = [x for x in item["observations"] if x["variable_id"] == "ball_player_distance"]
-        self.assertEqual(2, len(distances))
-        self.assertEqual({"VALID"}, {x["quality_state"] for x in distances})
-        self.assertEqual({"ASSESSED"}, {x["assessment_state"] for x in distances})
+        measured = [x for x in distances if isinstance(x["value"], (int, float))]
+        missing = [x for x in distances if x["value"] is None]
+        self.assertEqual(2, len(measured))
+        self.assertEqual(1, len(missing))
+        self.assertEqual({"VALID"}, {x["quality_state"] for x in measured})
+        self.assertEqual({"ASSESSED"}, {x["assessment_state"] for x in measured})
+        self.assertEqual("DROPPED", missing[0]["quality_state"])
+        self.assertEqual("PARTIAL", missing[0]["assessment_state"])
         self.assertEqual(2, len([x for x in item["opportunities"][0]["endpoint_assessments"] if x["assessment_state"] == "ASSESSED"]))
-        self.assertFalse(any(x.get("value") == 0 for x in distances))
+        self.assertFalse(any(x.get("value") == 0 for x in measured))
 
     def test_cc05_dropout_is_separate_from_control_loss(self):
         item = json.loads(CC05_FIXTURE.read_text(encoding="utf-8"))
@@ -78,6 +85,7 @@ class CloseControlFixtureTests(unittest.TestCase):
         self.assertEqual("DROPPED", gap["state"])
         self.assertEqual({"BALL_POSITION", "PLAYER_POSITION"}, set(gap["affected_streams"]))
         self.assertEqual("TRACKING_DROPOUT", item["opportunities"][0]["endpoint_assessments"][-1]["reason_code"])
+        self.assertTrue(any(x["value"] is None and x["quality_state"] == "DROPPED" for x in item["observations"]))
         self.assertEqual("PARTIAL", item["opportunities"][0]["observation_state"])
 
 if __name__ == "__main__":
