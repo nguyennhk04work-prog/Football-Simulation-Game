@@ -1,0 +1,72 @@
+# DOC-018 — AUD-002 Machine-readable Registry Staging
+
+- **Document ID:** DOC-018
+- **Version:** 0.1.0
+- **Date:** 2026-12-22
+- **Status:** STAGING — NOT A VALIDATED MEASUREMENT CONTRACT
+- **Scope:** Establish a stable machine-readable index for all 88 AUD-002 attributes before decomposing individual measurement components.
+
+## 1. Registry artifact
+
+Canonical staging index: `data/measurement_contract/attribute_registry.csv`.
+
+The CSV has 88 data rows and stable existing attribute IDs. It records group/name identity and explicit staging states. It is deliberately not a complete measurement contract.
+
+## 2. Meaning of fields
+
+| Field | Meaning |
+|---|---|
+| attribute_id | Existing stable attribute identifier; do not rename in this stage |
+| group_id / group_name / name_vi | Identity metadata copied from the source dictionary |
+| contract_status | `PENDING_DECOMPOSITION` until all components and rules are reviewed |
+| data_shape | `TBD`; scalar/rate/vector/event/temporal/categorical/risk must be evidenced per component |
+| unit_code | `TBD`; never infer a unit from a display scale |
+| runtime_binding | `NOT_AUTHORIZED`; trace proposals do not enable runtime consumers |
+| ovr_policy | `EXCLUDED_BY_DEFAULT`; no weighting approved |
+
+## 3. Source-of-truth and preservation
+
+Source workbook: `Bo_danh_muc_nen_tang_game_bong_da_v2_1_AUD002_anh_xa_88_thuoc_tinh.xlsx`.
+
+Reference sheets:
+- `04_TU_DIEN_THUOC_TINH`: attribute identity and source definition.
+- `27_AUD002_DO_LUONG`: proposed raw measures, scenarios, controls and acceptance gates.
+- `36_AUD002_ANH_XA_88`: logical storage, fallback, override and gameplay gates.
+- `37_AUD002_TRACE_SUBSYSTEM`: proposed subsystem consumers and binding state.
+
+The CSV is an index, not a replacement for those source texts. The next registry revision must preserve source wording and attach every normalized component to its source row/field. No unit, numerator, denominator, protocol, method, uncertainty or validation rule is invented here.
+
+## 4. Required decomposition for each attribute
+
+Each attribute may have one or more component records. Every component must receive a stable `measure_id` and explicitly define:
+1. data shape and raw value type;
+2. unit and dimension;
+3. numerator/denominator or event eligibility when applicable;
+4. raw direction, distinct from normalized score direction;
+5. scenario and controlled protocol;
+6. method, protocol and normalization versions;
+7. source/provenance and timestamp semantics;
+8. uncertainty/confidence and missingness behavior;
+9. validation rules and acceptance evidence.
+
+Use `TBD` or `PENDING` when source evidence is insufficient. Do not create placeholder measure IDs that imply a decomposition has been approved.
+
+## 5. Gate and constraints
+
+- Registry row coverage: 88/88 identities.
+- Measurement component coverage: not yet established.
+- Validator coverage: remains the existing six-attribute pilot until separately expanded and tested.
+- Empirical validation: 0/88 at the last audit baseline.
+- OVR, G10 and gameplay use remain locked.
+- No runtime binding is authorized.
+- No physical DDL or production migration is in scope for this staging step.
+
+## 6. Acceptance checks for this staging revision
+
+- Exactly 88 data rows.
+- All attribute IDs unique and non-empty.
+- All IDs retain the source dictionary's identity.
+- All rows explicitly remain pending decomposition.
+- No inferred units, measure IDs, empirical values or gameplay permissions.
+
+This staging artifact is a traceable index only. It must not be consumed as a validated measurement registry.
