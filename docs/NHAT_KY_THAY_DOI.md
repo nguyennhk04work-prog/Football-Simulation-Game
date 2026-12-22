@@ -1,7 +1,7 @@
 # QLDA-005 — Nhật ký thay đổi dự án
 
 - **Mã tài liệu:** QLDA-005
-- **Phiên bản:** 1.8.2
+- **Phiên bản:** 1.8.3
 - **Trạng thái:** ĐANG THEO DÕI
 - **Ngày cập nhật:** 2026-12-22
 
@@ -280,3 +280,5 @@
 | 2026-12-22 | CHG-086 | DEC-027 và DOC-060 — quyết định tạm thời TECH_02/BALL_01, chỉnh lý W1 | Project owner chọn Option C: giữ nguyên định nghĩa/ID TECH_02 và BALL_01, ghi nhận overlap chưa giải quyết, không scoring độc lập cho đến khi có bằng chứng. Ghi DEC-027 vào QLDA-002; cập nhật DOC-059 trạng thái đã ghi nhận quyết định; tạo DOC-060 checklist chỉnh lý các protocol W1 còn gap; cập nhật DOC-009. Không sửa workbook/source definitions/schema/measure IDs/validators/OVR/G10/runtime. | ĐÃ GHI NHẬN — QUYẾT ĐỊNH TẠM THỜI |
 | 2026-12-22 | CHG-087 | DOC-061/DOC-062 — hợp nhất protocol ứng viên W1 và đặc tả fixture | DOC-061 hợp nhất 14 protocol theo DOC-057/058/060, áp dụng DEC-027 cho TECH_02/BALL_01; DOC-062 thiết kế fixture positive/negative/boundary/confound và expected classification cho 14 thuộc tính. Đăng ký DOC-061/062 trong DOC-009. Không tạo formal measure IDs/validator, không sửa workbook/source definitions/schema/scoring/OVR/G10/runtime. | CANDIDATE + TEST DESIGN ONLY |
 | 2026-12-22 | CHG-088 | AUD-002 — DOC-063 W1 fixture data schema | Tạo DOC-063 v0.1.0, đề xuất cấu trúc JSON có phiên bản cho fixture W1: provenance, opportunity/event identity, raw observations, annotations, expected structural assertions, uncertainty, controlled states và cross-record integrity. Đối chiếu kiến trúc hiện hữu: validator Python/CI đang bao phủ sáu W0 pilot và registry/backlog 88 thuộc tính, chưa triển khai 14 fixture W1. Ghi rõ không tái sử dụng nhầm W0 validator như bằng chứng W1; không sửa code, workflow, workbook, source definitions, score/OVR/G10 hoặc runtime. Đăng ký DOC-063 trong DOC-009. | SCHEMA DESIGN PROPOSAL — CHỜ REVIEW |
+
+| 2026-12-22 | CHG-089 | AUD-002 — sửa thiếu coverage fixture BALL_03 trong DOC-062 | Đối chiếu danh sách 14 attribute IDs của DOC-061 với ma trận fixture DOC-062 phát hiện thiếu nhóm ATTR_BALL_03 (Che chắn bóng). Cập nhật DOC-062 v0.2.0, bổ sung SH-01..SH-05 cho pressure eligibility, exposed-ball loss, no-opportunity, intentional release và interrupted/invalid attribution; đánh số lại các nhóm phía sau. Cập nhật DOC-009 và QLDA-004. Không thay đổi DOC-061/source definitions/workbook/scoring/OVR/G10/runtime; chưa chạy validator W1. | TEST DESIGN CORRECTION — CHỜ REVIEW |
