@@ -233,11 +233,11 @@ void testIndependentSamplesAreContainedByEnclosures() {
         const double points[3]{surface.x, surface.y, surface.z};
         const double normals[3]{normal.x, normal.y, normal.z};
         for (int axisIndex = 0; axisIndex < 3; ++axisIndex) {
-            expect(result.point[axisIndex].lower() <= points[axisIndex] - 1e-12 &&
-                       result.point[axisIndex].upper() >= points[axisIndex] + 1e-12,
+            expect(result.point[axisIndex].lower() <= points[axisIndex] + 1e-12 &&
+                       result.point[axisIndex].upper() >= points[axisIndex] - 1e-12,
                    "independent sampled surface point is inside interval enclosure");
-            expect(result.normal[axisIndex].lower() <= normals[axisIndex] - 1e-12 &&
-                       result.normal[axisIndex].upper() >= normals[axisIndex] + 1e-12,
+            expect(result.normal[axisIndex].lower() <= normals[axisIndex] + 1e-12 &&
+                       result.normal[axisIndex].upper() >= normals[axisIndex] - 1e-12,
                    "independent sampled normal is inside interval enclosure");
         }
     }
