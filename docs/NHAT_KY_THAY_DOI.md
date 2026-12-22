@@ -688,6 +688,8 @@
 - Bắt đầu nối Phase B vào World-Step: cho phép một player có prescribed translational acceleration; dùng accelerated-target CCD trong hệ quy chiếu tương đối; tích phân capsule và vận tốc target tới TOI; giải impulse bằng target velocity tại TOI.
 - Free-flight player được tích phân constant acceleration chính xác; external acceleration vẫn được giữ trong state để tiếp tục tác động sau impulse.
 - Bổ sung test cho accelerated player free-flight và target acceleration tự gây impact. Run 51110920980 phát hiện regression do gate Phase B chặn nhầm DOC-098 dynamic persistent support; đã điều chỉnh gate để nhánh support cũ tiếp tục hoạt động. Đồng thời loại bỏ một nhánh so sánh TOI dư thừa.
-- CI mới nhất [run 51111260492](https://github.com/nguyennhk04work-prog/Football-Simulation-Game/actions/runs/51111260492) trên commit `6851dd86bbb260232610d60a0225823c026f7c16` đang chạy GCC, Clang và MSVC; Phase B chưa được đánh dấu hoàn tất.
+- GitHub Actions [run 51111260492](https://github.com/nguyennhk04work-prog/Football-Simulation-Game/actions/runs/51111260492) SUCCESS trên commit `6851dd86bbb260232610d60a0225823c026f7c16`: GCC, Clang, MSVC và 11/11 CTest suites trên mỗi compiler. Phase B được đánh dấu hoàn tất ở mức implementation candidate.
 - Multi-player accelerated manifold, mixed-target acceleration cluster và support/separation transition sau impact vẫn fail-closed/ngoài phase này. Không thêm friction/angular/rotation hoặc tuning.
 - PR #5 vẫn Draft; PR #4 và `main` không bị merge hoặc sửa.
+
+- Phase A–B đã đạt CI; bắt đầu chuẩn bị Phase C (shared-time manifold với nhiều capsule tăng tốc). Chưa bật Phase C runtime cho đến khi geometry/TOI/solver contract được mở rộng và kiểm thử độc lập.
