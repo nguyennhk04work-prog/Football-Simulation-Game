@@ -110,11 +110,15 @@ enum class ManifoldAttempt { NotApplicable, Committed, Uncertain, IterationLimit
         {result.ball.center, result.ballBody.velocity}, activeAcceleration, advance);
     const CollisionBodyState impactBallBody{ballAtContact.velocity, result.ballBody.inverseMass};
     std::vector<NormalManifoldConstraint> constraints;
+    std::vector<std::size_t> targetPlayerIndices;
     constraints.reserve(geometry.contacts.size());
+    targetPlayerIndices.reserve(geometry.contacts.size());
     for (const auto& contact : geometry.contacts) {
         const auto player = std::find_if(result.players.begin(), result.players.end(),
             [&](const WorldPlayerBody& value) { return value.id == contact.targetId; });
         if (player == result.players.end()) return ManifoldAttempt::Uncertain;
+        targetPlayerIndices.push_back(
+            static_cast<std::size_t>(player - result.players.begin()));
         constraints.push_back({ManifoldTargetKind::PlayerCapsule, contact.targetId,
             contact.featureId,
             {contact.geometry.representativeNormal, contact.geometry.representativePoint, 0.0},
@@ -146,11 +150,9 @@ enum class ManifoldAttempt { NotApplicable, Committed, Uncertain, IterationLimit
     result.remainingSeconds -= advance;
     for (std::size_t i = 0; i < geometry.contacts.size(); ++i) {
         const auto& contact = geometry.contacts[i];
-        auto player = std::find_if(result.players.begin(), result.players.end(),
-            [&](const WorldPlayerBody& value) { return value.id == contact.targetId; });
-        if (player == result.players.end()) return ManifoldAttempt::Uncertain;
-        player->body.velocity = solved.targetVelocities[i];
-        result.events.push_back({result.elapsedSeconds, input.ballId, player->id,
+        auto& player = result.players[targetPlayerIndices[i]];
+        player.body.velocity = solved.targetVelocities[i];
+        result.events.push_back({result.elapsedSeconds, input.ballId, player.id,
             {contact.geometry.representativeNormal, contact.geometry.representativePoint, 0.0},
             solved.accumulatedNormalImpulses[i], 0.0,
             WorldContactTarget::Player, absoluteTime});
