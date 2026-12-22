@@ -1,7 +1,7 @@
 # QLDA-005 — Nhật ký thay đổi dự án
 
 - **Mã tài liệu:** QLDA-005
-- **Phiên bản:** 1.8.39
+- **Phiên bản:** 1.8.40
 - **Trạng thái:** ĐANG THEO DÕI
 - **Ngày cập nhật:** 2026-12-22
 
@@ -539,3 +539,12 @@
 - Tests cover analytic position/velocity, partition invariance, zero-duration identity, invalid inputs and overflow rejection.
 - CI #90 caught incorrect expected Y/Z positions in the test fixture (implementation/build succeeded); corrected expected values and CI #91 SUCCESS. Configure, warning-as-error Build and all 7/7 CTest suites passed.
 - The primitive is collision-agnostic and is not yet integrated into World-Step. Acceleration-aware TOI and contact scheduling remain a separate next milestone; do not claim gravity-aware world collisions yet.
+
+
+## CHG-168 — Accelerated sphere-plane continuous collision query (2026-12-22)
+
+- Added `sweepAcceleratedSphereAgainstPlane`, solving the quadratic signed-clearance equation for a sphere under constant acceleration against a static plane.
+- The query selects the earliest non-negative root within the requested duration, reports initial overlap at time zero, and returns contact geometry on the plane.
+- Tests cover gravity-driven impact, two-root trajectory, moving-away miss, initial overlap, invalid duration and invalid plane normal.
+- CI #92 SUCCESS: Configure, warning-as-error Build and all 7/7 CTest suites passed.
+- This remains a standalone geometry primitive. World-Step still uses linear segment sweeps; no accelerated player-capsule TOI or gravity-aware event loop is claimed.
