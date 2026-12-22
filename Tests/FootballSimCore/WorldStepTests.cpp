@@ -289,7 +289,7 @@ void testOverlappingAcceleratedPlaneAndPlayerBracketsFailClosed() {
     WorldStepInput input{1.0, {{0.0, 0.0, 2.0}, 0.25}, {{}, 1.0},
                          {}, {p}, 0.0, 0.0, 3, 42};
     input.ballAcceleration = {0.0, 0.0, -8.0};
-    input.staticPlane = PlaneCollider{{0.0, 0.0, 1.0}, 0.0};
+    input.staticPlane = PlaneCollider{{0.0, 0.0, 1.0}, 0.25};
 
     const auto result = stepWorld(input);
     expect(result.status == WorldStepStatus::UncertainCCD,
