@@ -547,10 +547,15 @@ CoupledSupportAccelerationResult solveCoupledSupportAcceleration(
             targets.back().id == constraint.targetId;
         if (sameTarget) {
             const auto& existing = targets.back();
+            const auto& existingInitialVelocity =
+                constraints[order[static_cast<std::size_t>(&constraint - constraints.data())]].targetBody.velocity;
             if (existing.inverseMass != constraint.targetBody.inverseMass ||
                 existing.externalAcceleration.x != constraint.targetExternalAcceleration.x ||
                 existing.externalAcceleration.y != constraint.targetExternalAcceleration.y ||
-                existing.externalAcceleration.z != constraint.targetExternalAcceleration.z) {
+                existing.externalAcceleration.z != constraint.targetExternalAcceleration.z ||
+                existingInitialVelocity.x != constraint.targetBody.velocity.x ||
+                existingInitialVelocity.y != constraint.targetBody.velocity.y ||
+                existingInitialVelocity.z != constraint.targetBody.velocity.z) {
                 result.status = ManifoldSolveStatus::InvalidInput;
                 return result;
             }
@@ -586,6 +591,11 @@ CoupledSupportAccelerationResult solveCoupledSupportAcceleration(
                 result.ballAcceleration.y - target.acceleration.y,
                 result.ballAcceleration.z - target.acceleration.z};
             const double residual = dot(relativeAcceleration, constraint.contact.normal);
+            if (!std::isfinite(residual)) {
+                syncTargetAccelerations();
+                result.status = ManifoldSolveStatus::NumericalFailure;
+                return result;
+            }
             const double oldMultiplier = result.accumulatedSupportMultipliers[index];
             const double nextMultiplier = std::max(
                 0.0, oldMultiplier - residual / effectiveInverseMass[index]);
@@ -615,6 +625,11 @@ CoupledSupportAccelerationResult solveCoupledSupportAcceleration(
                  result.ballAcceleration.z - target.acceleration.z},
                 constraint.contact.normal);
             const double multiplier = result.accumulatedSupportMultipliers[index];
+            if (!std::isfinite(relativeNormalAcceleration)) {
+                syncTargetAccelerations();
+                result.status = ManifoldSolveStatus::NumericalFailure;
+                return result;
+            }
             const double complementarityResidual = multiplier > 0.0
                 ? std::abs(relativeNormalAcceleration)
                 : std::max(0.0, -relativeNormalAcceleration);
