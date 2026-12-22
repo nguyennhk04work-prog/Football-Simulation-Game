@@ -17,18 +17,18 @@ The audit uses the 67 fixture IDs explicitly listed in DOC-062 v0.2.0. It preser
 
 | Coverage class | Scenario rows | Meaning |
 |---|---:|---|
-| Executable synthetic slice | 8 | AG-01..AG-05, CC-01, CC-03 and CC-05 have JSON fixtures and are exercised by the v0.4 W1 validator/CLI CI path |
+| Executable synthetic slice | 10 | AG-01..AG-05 and CC-01..CC-05 have JSON fixtures and are exercised by the v0.4 W1 validator/CLI CI path |
 | Typed draft, partial only | 17 | FT-01..07, ES-01..05, DA-01..05 have some typed representation in the separate v0.5 draft; representative unit tests exist, but no per-row fixture suite and no production CLI integration |
-| Design only | 42 | Scenario appears in DOC-062, but no row-specific executable fixture/validator coverage was found in the inspected HEAD |
+| Design only | 40 | Scenario appears in DOC-062, but no row-specific executable fixture/validator coverage was found in the inspected HEAD |
 
-**Total: 67/67 scenario rows inventoried.** 8/67 rows (11.9%) have confirmed fixture-plus-CLI evidence. The 17 typed-draft rows must not be counted as executable W1 coverage. The 42 design-only rows are not necessarily invalid; they are simply not implemented as scenario-specific executable tests.
+**Total: 67/67 scenario rows inventoried.** 10/67 rows (14.9%) have confirmed fixture-plus-CLI evidence. The 17 typed-draft rows must not be counted as executable W1 coverage. The 42 design-only rows are not necessarily invalid; they are simply not implemented as scenario-specific executable tests.
 
 ## 3. Group-level findings
 
 | Group | Rows | Current state | Main gap |
 |---|---:|---|---|
 | FT — shared first touch | 7 | Typed draft + reference/chronology and duplicate canonical-ID/denominator guards; no per-row fixtures | Reachability, lifecycle, post-contact horizon, alias-level physical-event deduplication and per-case fixtures |
-| CC — close control | 3 executable, 2 design only | CC-01, CC-03 and CC-05 are executable; CC-02 and CC-04 remain design only | Sequence closure, playable-envelope/loss attribution, opponent challenge/interruption and domain review of tracking censoring |
+| CC — close control | 5 executable, 0 design only | CC-01..CC-05 now have row-specific fixtures, focused tests and production v0.4.0 CLI evidence | Domain approval remains open for playable-envelope geometry, challenge-window eligibility, tracking censoring and outcome attribution |
 | DR — dribbling | 5 | Design only | Active defender, viable lane, attempt selection, bypass and retained-control taxonomy |
 | TB — through ball | 5 | Design only | Declared corridor, receiver feasibility and passer/receiver/defender attribution |
 | CR — crossing | 5 | Design only | Delivery family, target corridor and blocked-before-release handling |
@@ -52,7 +52,7 @@ This is narrower than full physical-event deduplication: two separately minted I
 ### 4.1 Existing executable baseline
 
 - Production W1 schema/validator remains DOC-063 v0.4.0.
-- The confirmed executable synthetic slice contains AG-01, AG-02, AG-03, AG-04, AG-05, CC-01, CC-03 and CC-05.
+- The confirmed executable synthetic slice contains AG-01, AG-02, AG-03, AG-04, AG-05, CC-01, CC-02, CC-03, CC-04 and CC-05.
 - GitHub Actions run #52 is the latest W1 pass before this audit. The coverage CSV change triggered run #53 (51011837145), which completed SUCCESS on the previous baseline. After adding AG-04, run #55 (51012504940) completed SUCCESS: compileall, W0 unit tests, 88-attribute registry validation, 45 W1 tests and four PHY_03 CLI fixtures all passed. After adding AG-02, run #58 (51013259235) completed SUCCESS: compileall, W0 unit tests, 88-attribute registry validation, 46 W1 tests and five PHY_03 CLI fixtures all passed. These runs verify fixture/test paths, not the CSV's 67 scenario classifications.
 - This is software-structure/semantic-fixture evidence only. It is not DB integration, measurement validation, reliability, calibration, fairness or football realism.
 
@@ -178,3 +178,15 @@ The corrected `CC-05_tracking_dropout_synthetic.json` fixture passed the product
 The fixture retains two valid distance observations and represents the bounded tracking dropout as a PARTIAL endpoint with a null-valued DROPPED missingness marker. No numeric value is imputed and no control loss or failed execution is inferred. The commit also corrected cloned annotation identifiers/targets so they resolve to the CC-05 opportunity rather than the CC-01 opportunity.
 
 Coverage is updated to **8/67 executable synthetic rows, 17/67 typed-draft partial and 42/67 design-only**. CC-02 and CC-04 remain uncovered. This is structural synthetic evidence only; the tracking-censoring estimand and domain interpretation remain open. Production schema/validator v0.4.0, scoring, OVR/G10 and runtime gameplay remain unchanged.
+
+
+## 13. CC-02 and CC-04 completion — GitHub Actions #133 SUCCESS
+
+Two additional TECH_03 synthetic fixtures were added and validated through the existing production v0.4.0 schema/semantic validator and CLI:
+
+- **CC-02 — playable-envelope exit and control loss:** retains three raw ball-player distance observations, then records a separate BALL_EXIT_PLAYABLE_ENVELOPE event and CONTROL_LOST event. The fixture demonstrates that close proximity is not sufficient evidence of retained control. No distance threshold, geometry rule, score or player rating is defined.
+- **CC-04 — opponent challenge pre-emption:** records an opponent tackle before a valid close-control challenge window is established. The opportunity is INELIGIBLE / NOT_ASSESSED, excluded from the eligible opportunity cohort, and has no endpoint observations. It is not labelled as a close-control failure.
+
+The first CI attempt identified one expected-denominator rule-reference mismatch in CC-04. The fixture's expected record was corrected to match its actual opportunity rule ID; the validator was not weakened. GitHub Actions run [#133](https://github.com/nguyennhk04work-prog/Football-Simulation-Game/actions/runs/51028825130) completed SUCCESS on commit `f935911a73eea6355768acd3b8acb8d4ab1413e2`. All workflow steps passed: compile, W0 unit tests, 88-attribute registry validation, W1 schema/semantic tests, PHY_03 CLI and TECH_03 CLI.
+
+Coverage is now **10/67 executable synthetic rows (14.9%), 17/67 typed-draft partial and 40/67 design-only**. All five CC scenarios now have executable synthetic fixture coverage. This is software-structure/semantic-fixture evidence only; domain/measurement approval, empirical validation and gameplay validation remain open. No production schema version, source definition, scoring, OVR/G10 or runtime gameplay was changed.
