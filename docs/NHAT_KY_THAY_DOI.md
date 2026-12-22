@@ -239,3 +239,6 @@
 
 
 | 2026-12-22 | CHG-072 | AUD-002 — phân tích sâu cụm OVL-011 | Đối chiếu workbook V2.1 sheets 04, 23, 27, 36, 37 và DOC-035; tạo DOC-046 phân biệt GK_05 phán đoán trước cú sút, GK_01 phản xạ sau tín hiệu, GK_02 thực thi bay người và GK_06 xử lý 1v1 dạng composite. Xác định mốc thông tin trước/sau khi bóng rời chân, kiểm soát temporal leakage, opportunity/censoring và ablation GK_06 với GK_01/GK_02/GK_05/GK_04/GK_10. Đăng ký DOC-046 trong danh mục. Không đổi data class, không merge thuộc tính, không tạo measure ID/scoring, không mở OVR/runtime binding. | PROPOSAL — DOMAIN REVIEW REQUIRED |
+
+
+| 2026-12-22 | CHG-073 | AUD-002 — phân tích sâu cụm OVL-012 | Đối chiếu workbook V2.1 sheets 04, 20, 27, 36, 37 và DOC-035; tạo DOC-047 phân biệt bảy cấu trúc: nhận thức/cue detection, biểu diễn không gian, dự báo, ước lượng rủi ro, lựa chọn hành động, vận dụng chiến thuật theo pha và thích nghi qua nhiều lần phơi nhiễm. Bổ sung chuỗi kiểm thử, kiểm soát information envelope/occlusion, reference-action ownership, uncertainty, opportunity denominator, temporal leakage và ablation với thuộc tính miền. Đăng ký DOC-047 trong danh mục. Không đổi data class, không merge thuộc tính, không tạo measure ID/scoring, không mở OVR/runtime binding. | PROPOSAL — DOMAIN REVIEW REQUIRED |
