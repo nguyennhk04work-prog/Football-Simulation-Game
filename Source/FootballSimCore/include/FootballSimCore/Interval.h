@@ -1,6 +1,7 @@
 #pragma once
 
 #include <algorithm>
+#include <cfenv>
 #include <cmath>
 #include <limits>
 
@@ -29,6 +30,11 @@ public:
         return Interval(0.0, 0.0, false);
     }
 
+    [[nodiscard]] static bool environmentSupported() noexcept {
+        return std::numeric_limits<double>::is_iec559 &&
+               std::fegetround() == FE_TONEAREST;
+    }
+
     [[nodiscard]] constexpr bool isValid() const noexcept { return valid_; }
     [[nodiscard]] constexpr double lower() const noexcept { return lower_; }
     [[nodiscard]] constexpr double upper() const noexcept { return upper_; }
@@ -48,7 +54,7 @@ public:
     }
 
     friend Interval operator+(const Interval& a, const Interval& b) noexcept {
-        if (!a.valid_ || !b.valid_) return invalid();
+        if (!a.valid_ || !b.valid_ || !environmentSupported()) return invalid();
         return outward(a.lower_ + b.lower_, a.upper_ + b.upper_);
     }
 
@@ -58,7 +64,7 @@ public:
     }
 
     friend Interval operator-(const Interval& value) noexcept {
-        if (!value.valid_) return invalid();
+        if (!value.valid_ || !environmentSupported()) return invalid();
         return bounds(-value.upper_, -value.lower_);
     }
 
@@ -87,7 +93,7 @@ public:
     }
 
     [[nodiscard]] friend Interval sqrt(const Interval& value) noexcept {
-        if (!value.valid_ || value.lower_ < 0.0) return invalid();
+        if (!value.valid_ || !environmentSupported() || value.lower_ < 0.0) return invalid();
         const double lower = std::sqrt(value.lower_);
         const double upper = std::sqrt(value.upper_);
         if (!std::isfinite(lower) || !std::isfinite(upper)) return invalid();
