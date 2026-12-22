@@ -55,3 +55,13 @@ Five initial scenario tests cover earliest contact and remainder advancement, st
 - Contact events now carry a target kind. Static-plane events use playerId 0 as a sentinel; consumers must inspect target before interpreting playerId.
 - Regression scenarios cover plane bounce and remainder advancement, mixed plane/player exact-time ordering, and invalid plane normal rejection. CI #84 and #85 SUCCESS; #86 exposed a test fixture whose player contact was earlier than the plane (test expectation corrected); #87 SUCCESS after correction. Configure, warning-as-error Build and all seven CTest suites passed.
 - This extension still models an infinite static plane only. It does not add gravity, rolling friction over time, finite pitch boundaries or a playable ground-contact loop.
+
+## 8. Guarded constant-acceleration ball stepping — CI #98–#99
+
+- WorldStepInput now accepts ballAcceleration, interpreted as constant world-space acceleration in caller-consistent units.
+- When acceleration is non-zero, the coordinator advances the ball with exact constant-acceleration kinematics and schedules static-plane TOI with sweepAcceleratedSphereAgainstPlane. Plane response uses the ball velocity evaluated at the exact contact time, not the start-of-step velocity.
+- After rebound, the coordinator recomputes the next accelerated TOI over the remaining interval. The accelerated plane query distinguishes an initially touching sphere moving away from a later return impact, allowing repeated bounce detection in one world step.
+- Safety guard: non-zero acceleration with any player capsules is rejected because curved ball/player CCD is not implemented. An initially resting/touching ball under acceleration directed into the plane is also rejected; a sustained unilateral resting-contact solver is not part of this slice.
+- Regression tests cover two gravity-driven plane impacts in one step, remainder/time conservation, correct contact-time velocity response, and both unsupported-input guards.
+- CI #98 exposed a final-position regression in the initial test pass; the contact-velocity handling was corrected. CI #99 SUCCESS on the corrected test suite: Configure, warning-as-error Build and all 7/7 CTest suites passed.
+- This is a guarded vertical slice, not full gravity-aware match simulation. No curved ball-player collision, rolling resistance, finite pitch or goal geometry, rotation/spin, or calibrated gravity value is introduced.
