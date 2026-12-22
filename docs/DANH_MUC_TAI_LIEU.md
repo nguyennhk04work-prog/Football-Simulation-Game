@@ -1,0 +1,47 @@
+# DOC-009 — Danh mục tài liệu chuẩn của dự án
+
+- **Mã tài liệu:** DOC-009
+- **Phiên bản:** 1.0.0
+- **Trạng thái:** ĐÃ XÁC MINH
+- **Ngày cập nhật:** 2026-12-22
+- **Định nghĩa:** Danh mục tra cứu tài liệu chính thức trong kho dự án.
+- **Phạm vi:** Tài liệu quản lý, thiết kế, kỹ thuật và quyết định.
+
+## 1. Tài liệu quản lý
+
+| Mã | Tệp | Tên | Phiên bản | Trạng thái |
+|---|---|---|---|---|
+| QLDA-001 | QUY_CHE_QUAN_LY_DU_AN.md | Quy chế quản lý dự án | 1.0.0 | ĐÃ DUYỆT |
+| QLDA-002 | SO_DANG_KY_QUYET_DINH.md | Sổ đăng ký quyết định | 1.0.0 | ĐÃ DUYỆT |
+| QLDA-003 | QUY_CHUAN_MA_VA_PHAN_LOAI.md | Quy chuẩn mã, trạng thái và phiên bản | 1.0.0 | ĐÃ DUYỆT |
+| QLDA-004 | BAO_CAO_TRANG_THAI_DU_AN.md | Báo cáo trạng thái dự án | 1.0.1 | ĐÃ XÁC MINH |
+| QLDA-005 | NHAT_KY_THAY_DOI.md | Nhật ký thay đổi dự án | 1.0.1 | ĐANG THEO DÕI |
+
+## 2. Tài liệu dự án
+
+| Mã | Tệp | Tên | Phiên bản | Trạng thái |
+|---|---|---|---|---|
+| DOC-001 | PROJECT_CHARTER.md | Điều lệ dự án | 1.0.1 | ĐỀ XUẤT |
+| DOC-002 | GAMEPLAY_SYSTEMS.md | Các hệ thống lối chơi | 1.0.1 | ĐỀ XUẤT |
+| DOC-003 | TECHNICAL_ARCHITECTURE.md | Kiến trúc kỹ thuật | 1.0.1 | ĐỀ XUẤT |
+| DOC-004 | DATA_MODEL.md | Mô hình dữ liệu | 1.0.1 | ĐỀ XUẤT |
+| DOC-005 | ROADMAP.md | Lộ trình phát triển | 1.0.1 | ĐỀ XUẤT |
+| DOC-006 | ENGINE_COMPARISON.md | So sánh công cụ phát triển game | 1.0.1 | ĐỀ XUẤT |
+| DOC-007 | PROTOTYPE_PLAN.md | Kế hoạch bản thử nghiệm kỹ thuật | 1.0.1 | ĐỀ XUẤT |
+| DOC-008 | DEVELOPMENT_SETUP.md | Thiết lập môi trường phát triển | 1.0.1 | ĐỀ XUẤT |
+| DOC-009 | DANH_MUC_TAI_LIEU.md | Danh mục tài liệu chuẩn của dự án | 1.0.0 | ĐÃ XÁC MINH |
+| DOC-010 | BAO_CAO_RA_SOAT_HOP_NHAT.md | Báo cáo rà soát và hợp nhất | 1.0.0 | ĐÃ XÁC MINH |
+
+## 3. Quyết định kiến trúc
+
+| Mã | Tệp | Nội dung | Trạng thái |
+|---|---|---|---|
+| ADR-0001 | decisions/ADR-0001-game-engine.md | Lựa chọn công cụ phát triển game | ĐỀ XUẤT; chưa khóa công cụ |
+
+## 4. Nguyên tắc tra cứu
+
+- Sổ QLDA-002 là nguồn quyết định duy nhất có thẩm quyền; tài liệu chuyên môn không tự nâng trạng thái đề xuất thành đã duyệt.
+- Phiên bản trong bảng phải được cập nhật cùng tệp tương ứng.
+- Tài liệu mới phải được cấp mã trước khi trở thành tài liệu chuẩn.
+- Tài liệu bị thay thế vẫn phải giữ lịch sử và liên kết tới tài liệu thay thế.
+- Tên tệp có thể giữ thuật ngữ tiếng Anh để tương thích lịch sử/kỹ thuật; nội dung mới ưu tiên tiếng Việt.
