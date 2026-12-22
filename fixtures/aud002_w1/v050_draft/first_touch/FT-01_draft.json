@@ -61,7 +61,7 @@
         "state": "CONFIRMED",
         "method": "SYNTHETIC_FIXTURE_ANNOTATION",
         "evidence_refs": [
-          "AG01-EV-APPROACH"
+          "FT-01-EV-INCOMING"
         ]
       },
       "denominator_memberships": [
@@ -83,53 +83,7 @@
           "endpoint_id": "stabilization_time"
         }
       ],
-      "endpoint_assessments": [
-        {
-          "endpoint_id": "approach_speed",
-          "observation_id": "AG01-OBS-APPROACH",
-          "assessment_state": "ASSESSED",
-          "reason_code": "OBSERVATION_PRESENT",
-          "evidence_refs": [
-            "AG01-EV-APPROACH"
-          ]
-        },
-        {
-          "endpoint_id": "course_completion_time",
-          "observation_id": "AG01-OBS-TIME",
-          "assessment_state": "ASSESSED",
-          "reason_code": "OBSERVATION_PRESENT",
-          "evidence_refs": [
-            "AG01-EV-TURN"
-          ]
-        },
-        {
-          "endpoint_id": "route_deviation",
-          "observation_id": "AG01-OBS-ROUTE",
-          "assessment_state": "ASSESSED",
-          "reason_code": "OBSERVATION_PRESENT",
-          "evidence_refs": [
-            "AG01-EV-TURN"
-          ]
-        },
-        {
-          "endpoint_id": "exit_velocity",
-          "observation_id": "AG01-OBS-EXIT",
-          "assessment_state": "ASSESSED",
-          "reason_code": "OBSERVATION_PRESENT",
-          "evidence_refs": [
-            "AG01-EV-STABILIZED"
-          ]
-        },
-        {
-          "endpoint_id": "stabilization_time",
-          "observation_id": "AG01-OBS-STABILIZATION",
-          "assessment_state": "ASSESSED",
-          "reason_code": "OBSERVATION_PRESENT",
-          "evidence_refs": [
-            "AG01-EV-STABILIZED"
-          ]
-        }
-      ]
+      "endpoint_assessments": []
     }
   ],
   "events": [
