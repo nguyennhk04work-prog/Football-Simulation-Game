@@ -1,7 +1,7 @@
 # DOC-074 — AUD-002 W1 Scenario Coverage Matrix and Gap Audit
 
 - **Document ID:** DOC-074
-- **Version:** 0.1.6
+- **Version:** 0.1.7
 - **Date:** 2026-12-22
 - **Status:** ENGINEERING COVERAGE AUDIT — BASELINE INVENTORY; DOMAIN/MEASUREMENT APPROVAL REQUIRED
 - **Parents:** DOC-061 v0.2.0, DOC-062 v0.2.0, DOC-063 v0.4.0, DOC-068, DOC-069, DOC-071, DOC-072, DOC-073
@@ -108,3 +108,10 @@ GitHub Actions run [#61](https://github.com/nguyennhk04work-prog/Football-Simula
 The v0.5 draft harness now resolves the reachability adjudication annotation against the common annotation namespace, verifies its target is the same reception opportunity, resolves its evidence-window event references and rejects a reversed evidence window when timestamps are present. Two new synthetic negative tests cover dangling and wrong-opportunity adjudication references.
 
 This is reference integrity, not a football reachability decision. The annotation remains UNRESOLVED/NOT_CALIBRATED in the synthetic test. The actual reachability rubric, uncertainty/confidence interpretation, collision/deflection boundary, reception lifecycle and post-contact horizon remain open. FT remains DRAFT_TYPED_PARTIAL; production v0.4.0 and the five executable PHY_03 fixture rows are unchanged.
+
+
+## 9. FT deduplication assertion reference increment
+
+The v0.5 draft harness now resolves the shared track's `deduplication_assertion_ref` against common annotations, checks that its target is the canonical first-contact event, resolves the evidence-window event references and rejects reversed evidence chronology. Two additional synthetic negative tests cover dangling and wrong-event assertions. GitHub Actions run [#69](https://github.com/nguyennhk04work-prog/Football-Simulation-Game/actions/runs/51015874211) completed SUCCESS.
+
+This remains an integrity check, not physical-event alias detection. Separate event IDs that describe the same physical contact still require an approved upstream identity/deduplication rule. The synthetic assertion is UNRESOLVED/NOT_CALIBRATED. FT remains DRAFT_TYPED_PARTIAL and awaits domain/measurement review; production v0.4.0 and executable PHY_03 coverage are unchanged.
