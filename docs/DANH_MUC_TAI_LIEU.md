@@ -1,7 +1,7 @@
 # DOC-009 — Danh mục tài liệu chuẩn của dự án
 
 - **Mã tài liệu:** DOC-009
-- **Phiên bản:** 1.4.6
+- **Phiên bản:** 1.4.7
 - **Trạng thái:** ĐÃ XÁC MINH
 - **Ngày cập nhật:** 2026-12-22
 - **Định nghĩa:** Danh mục tra cứu tài liệu chính thức trong kho dự án.
@@ -112,3 +112,5 @@ Các tài liệu DOC-017 đến DOC-043 là hồ sơ phân tích/kiểm thử b�
 
 | DOC-064 | DOC-064_AUD002_W1_FIXTURE_SCHEMA_MAPPING_AUDIT.md | Đối chiếu 67 kịch bản thuộc 14 attribute IDs với schema DOC-063; ghi nhận thiếu dữ liệu cấu trúc và extension theo thuộc tính; không phải bộ JSON/test chạy được | MAPPING AUDIT — CHỜ REVIEW |
 | DOC-065 | DOC-065_AUD002_W1_PHY03_SYNTHETIC_FIXTURE_SLICE_REVIEW.md | Rà soát thủ công 3 fixture JSON tổng hợp PHY_03 PREPLANNED theo schema v0.4.0; 3/3 parse và qua kiểm tra cấu trúc + scoped denominator consistency; không phải W1 validator/CI hoặc domain approval | MANUAL STRUCTURAL REVIEW — CHƯA PHÊ DUYỆT ĐO LƯỜNG |
+
+| DOC-066 | DOC-066_AUD002_W1_JSON_SCHEMA_VALIDATOR_IMPLEMENTATION_PLAN.md | Kế hoạch triển khai JSON Schema và validator W1 theo DOC-063 v0.4.0; kiến trúc additive tách schema/semantic checks, bảo toàn W0 và đặt cổng dependency/domain approval | IMPLEMENTATION PLAN — CHỜ REVIEW; CHƯA CÓ W1 VALIDATOR |
