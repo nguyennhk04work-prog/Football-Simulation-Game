@@ -108,7 +108,7 @@ Trước khi thay đổi nội dung đã duyệt, kiểm tra sổ quyết địn
 
 ### Tiến độ AUD-002
 - 88/88 thuộc tính có candidate brief coverage; 14 cụm overlap được ghi nhận.
-- Đã có review ranh giới chi tiết cho OVL-001 đến OVL-013 (DOC-036 đến DOC-048).
+- Đã có review ranh giới chi tiết cho OVL-001 đến OVL-014 (DOC-036 đến DOC-049); trạng thái toàn bộ là hồ sơ dự thảo chờ domain acceptance.
 - Các tài liệu review vẫn là đề xuất domain-review; chưa phê duyệt merge/keep-distinct cuối cùng hoặc measurement contract.
 - Không có tuyên bố kiểm chứng thực nghiệm, calibration 0–99, DB integration hay runtime/gameplay binding từ các tài liệu này.
 
@@ -154,7 +154,7 @@ Trước khi thay đổi nội dung đã duyệt, kiểm tra sổ quyết địn
 - Đối chiếu trực tiếp workbook sheets 04, 20, 27, 36 và 37: phân biệt bảy cấu trúc nhận thức từ thu nhận tín hiệu đến biểu diễn không gian, dự báo, đánh giá rủi ro, lựa chọn, vận dụng chiến thuật và thích nghi.
 - Không suy diễn trạng thái nội tâm từ tỷ lệ thành công hoặc kết quả trận; yêu cầu information envelope hợp lệ, ground truth/feasible-action set, uncertainty và opportunity denominator.
 - Giữ nguyên bảy thuộc tính BASELINE_ABILITY theo nguồn; không merge, không tạo scoring, không OVR/runtime binding.
-- Điểm tiếp tục kế tiếp: OVL-014 — final cross-cluster consistency and boundary review.
+- Điểm tiếp tục kế tiếp: tổng hợp gói quyết định domain acceptance và lập thứ tự ưu tiên hoàn thiện 82 validator còn thiếu.
 
 
 ### Ghi nhận phiên tiếp tục — sau DOC-048
@@ -163,3 +163,12 @@ Trước khi thay đổi nội dung đã duyệt, kiểm tra sổ quyết địn
 - Bổ sung kiểm soát phối hợp để tránh nhiều cầu thủ cùng lao vào một khoảng trống; tính đến decoy/pinning, vai trò, chỉ dẫn chiến thuật, offside timestamp, teammate attribution và khả năng thể chất.
 - Giữ nguyên năm thuộc tính BASELINE_ABILITY; không merge, không tạo scoring, không OVR/runtime binding.
 - Điểm tiếp tục kế tiếp: OVL-014 — final cross-cluster consistency and boundary review.
+
+
+### Ghi nhận phiên tiếp tục — sau DOC-049
+- DOC-049 (OVL-014) đã được tạo, đăng ký trong danh mục và ghi CHG-075 trên GitHub.
+- Hoàn tất lượt rà soát tài liệu 14/14 cụm OVL ở mức dự thảo; không đồng nghĩa 14/14 đã được domain phê duyệt.
+- Crosswalk kiểm tra: 88/88 ID khớp giữa sheet 04, 36 và 37; 88/88 lớp lưu trữ khớp data layer trace; 88/88 chiều giá trị khớp ma trận đo lường.
+- Ghi nhận các tồn đọng ưu tiên: 53/88 phép đo còn generic/underspecified; 6/88 thuộc tính có pilot validator, 82/88 chưa có; 0/88 được empirical validation; chưa có DDL/DB integration.
+- Giữ 88/88 thuộc tính OVR excluded by default; 88/88 runtime binding proposed only. Hai composite vẫn chờ ablation; các lớp risk/state/profile/descriptive/response tiếp tục tách biệt.
+- Bước kế tiếp: chuẩn bị gói domain acceptance, thống nhất authority hierarchy của định nghĩa, duyệt/hoàn trả 14 review, và ưu tiên validator coverage cho 82 thuộc tính chưa có.
