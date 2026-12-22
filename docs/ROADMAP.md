@@ -1,29 +1,38 @@
 # Development Roadmap
 
-Lộ trình đề xuất, chưa cam kết mốc thời gian.
+Lộ trình đề xuất theo thứ tự phụ thuộc kỹ thuật. Mốc thời gian chưa cam kết.
 
 ## Phase 0 — Pre-production
 - [x] Repository riêng tư và tài liệu nền.
 - [x] Ghi nhận game PC offline, mùa thẻ cầu thủ/HLV, Manager ID và Manager Season Profile.
-- [ ] Chốt engine qua prototype.
-- [ ] Chốt cấu hình PC, performance budget, camera/điều khiển và vertical slice.
+- [x] So sánh Unity và Unreal.
+- [x] Đề xuất Unreal Engine 5.9 làm engine prototype.
+- [ ] Xác nhận cấu hình PC chính xác.
+- [ ] Cài engine/toolchain và tạo project C++ đầu tiên.
+- [ ] Hoàn thành prototype đo chuyển động, bóng, animation, AI và hiệu năng.
+- [ ] Khóa engine bằng ADR sau khi xem kết quả prototype.
 
-**Exit:** ADR engine được quyết định và có kế hoạch prototype.
+**Exit:** project mở và build được trên PC; prototype có kết quả đo; engine được chấp nhận hoặc có lý do rõ ràng để đổi.
 
 ## Phase 1 — Technical Prototype
-Sân và camera; vận động cầu thủ; bóng lăn/bay/nảy; chuyền/nhận/sút; AI tối thiểu; profiling với số nhân vật mục tiêu.
+- Sân thử nghiệm và camera.
+- Cầu thủ di chuyển, tăng tốc, giảm tốc và đổi hướng.
+- Bóng lăn, bay, nảy và tương tác với cầu thủ.
+- Chuyền, nhận bóng và sút cơ bản.
+- AI tối thiểu cho di chuyển/hỗ trợ/áp sát.
+- Đo hiệu năng với số lượng nhân vật tăng dần: 1, 2, 5, 11 và 22 cầu thủ.
 
 **Exit:** vòng lặp gameplay ngắn chơi và kiểm thử lặp lại được.
 
 ## Phase 2 — Playable Match
-Hai đội; điều khiển trực tiếp và AI; vai trò có/không bóng; phòng ngự, tranh chấp, thủ môn; luật cơ bản; tỷ số/đồng hồ; debug overlay.
+Hai đội; điều khiển trực tiếp và AI; vai trò khi có/không bóng; phòng ngự, tranh chấp, thủ môn; luật cơ bản; tỷ số/đồng hồ; debug overlay.
 
 **Exit:** hoàn thành trận offline ổn định.
 
 ## Phase 3 — Tactical Simulation
 Sơ đồ, vai trò, build-up, pressing, defensive block, chuyển trạng thái, cự ly tuyến; Manager Season Profile tác động hành vi đội.
 
-**Exit:** test chứng minh thay đổi chiến thuật làm thay đổi hành vi.
+**Exit:** test chứng minh thay đổi chiến thuật làm thay đổi hành vi quan sát được.
 
 ## Phase 4 — Seasonal Data
 Player ID/Profile; Manager ID/Profile; Manager Tenure; versioning; import/validation.
