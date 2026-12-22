@@ -99,14 +99,28 @@ WorldStepResult stepWorld(const WorldStepInput& input) {
         bool selectedIsPlane = false;
 
         if (input.staticPlane && !ignoredPlaneAtCurrentTime) {
-            const auto planeHit = acceleratedBall
-                ? sweepAcceleratedSphereAgainstPlane(
+            std::optional<SweptSphereHit> planeHit;
+            if (acceleratedBall) {
+                const auto certified = queryCertifiedAcceleratedSphereAgainstPlane(
                     result.ball.center, result.ballBody.velocity, input.ballAcceleration,
                     result.remainingSeconds, result.ball.radius, *input.staticPlane
-                )
-                : sweepSphereAgainstPlane(
+                );
+                if (certified.status == CCDQueryStatus::Uncertain ||
+                    certified.status == CCDQueryStatus::InvalidInput) {
+                    result.status = WorldStepStatus::UncertainCCD;
+                    return result;
+                }
+                if (certified.status == CCDQueryStatus::Hit && certified.hit) {
+                    const double fraction = certified.hit->timeLowerFraction +
+                        (certified.hit->timeUpperFraction -
+                         certified.hit->timeLowerFraction) * 0.5;
+                    planeHit = SweptSphereHit{fraction, certified.hit->contact};
+                }
+            } else {
+                planeHit = sweepSphereAgainstPlane(
                     result.ball.center, ballEnd, result.ball.radius, *input.staticPlane
                 );
+            }
             if (planeHit) {
                 found = true;
                 earliest = planeHit->timeFraction;
@@ -152,11 +166,22 @@ WorldStepResult stepWorld(const WorldStepInput& input) {
             };
             SweptBallPlayerContactResult candidate{};
             if (acceleratedBall) {
-                candidate.hit = sweepAcceleratedSphereAgainstTranslatingCapsule(
+                const auto certified = queryCertifiedAcceleratedSphereAgainstTranslatingCapsule(
                     result.ball.center, result.ballBody.velocity, input.ballAcceleration,
                     result.remainingSeconds, result.ball.radius, player.capsule,
                     player.body.velocity
                 );
+                if (certified.status == CCDQueryStatus::Uncertain ||
+                    certified.status == CCDQueryStatus::InvalidInput) {
+                    result.status = WorldStepStatus::UncertainCCD;
+                    return result;
+                }
+                if (certified.status == CCDQueryStatus::Hit && certified.hit) {
+                    const double fraction = certified.hit->timeLowerFraction +
+                        (certified.hit->timeUpperFraction -
+                         certified.hit->timeLowerFraction) * 0.5;
+                    candidate.hit = SweptSphereHit{fraction, certified.hit->contact};
+                }
                 if (candidate.hit) {
                     const double contactAdvance =
                         result.remainingSeconds * candidate.hit->timeFraction;
