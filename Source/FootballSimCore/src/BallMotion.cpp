@@ -73,6 +73,7 @@ BallMotionStepResult BallMotionSimulator::stepWithEvents(
     const bool restingOnGround =
         state.position.z <= config_.groundHeight && state.velocity.z <= 0.0;
     bool groundImpact = false;
+    GroundImpactEvent impactEvent{};
     if (restingOnGround) {
         nextPosition.z = config_.groundHeight;
         nextVelocity.z = 0.0;
@@ -98,9 +99,14 @@ BallMotionStepResult BallMotionSimulator::stepWithEvents(
             nextPosition.z = config_.groundHeight;
             if (nextVelocity.z < 0.0) {
                 groundImpact = true;
+                impactEvent.contactPoint = nextPosition;
+                impactEvent.incomingVelocity = nextVelocity;
                 nextVelocity.z = -nextVelocity.z * config_.restitution;
                 nextVelocity.x *= config_.groundTangentialRetention;
                 nextVelocity.y *= config_.groundTangentialRetention;
+                impactEvent.outgoingVelocity = nextVelocity;
+                impactEvent.normalVelocityChange =
+                    nextVelocity.z - impactEvent.incomingVelocity.z;
             }
         }
     }
@@ -109,7 +115,7 @@ BallMotionStepResult BallMotionSimulator::stepWithEvents(
     if (!next.position.isFinite() || !next.velocity.isFinite()) {
         throw std::overflow_error("ball motion step produced a non-finite state");
     }
-    return {next, groundImpact, restingOnGround};
+    return {next, groundImpact, restingOnGround, impactEvent};
 }
 
 const BallMotionConfig& BallMotionSimulator::config() const noexcept {

@@ -86,6 +86,15 @@ void testGroundImpactEventIsReported() {
     expect(result.groundImpact, "ground impact event is reported");
     expect(!result.restingContact, "impact event is distinct from resting contact");
     expectNear(result.state.position.z, 0.0, "event result contains resolved state");
+    expectNear(result.impactEvent.contactPoint.z, 0.0, "impact event reports contact point");
+    expectNear(result.impactEvent.contactNormal.x, 0.0, "ground normal x component");
+    expectNear(result.impactEvent.contactNormal.z, 1.0, "ground normal points upward");
+    expectNear(result.impactEvent.incomingVelocity.z, -3.0,
+               "event records incoming velocity after gravity integration");
+    expectNear(result.impactEvent.outgoingVelocity.z, 1.5,
+               "event records resolved outgoing velocity");
+    expectNear(result.impactEvent.normalVelocityChange, 4.5,
+               "event reports normal velocity change, not physical impulse");
 }
 
 void testRestingContactEventIsReported() {

@@ -16,10 +16,20 @@ struct BallMotionState {
     Vec3 velocity{};
 };
 
+struct GroundImpactEvent {
+    Vec3 contactPoint{};
+    Vec3 contactNormal{0.0, 0.0, 1.0};
+    Vec3 incomingVelocity{};
+    Vec3 outgoingVelocity{};
+    // Change in velocity along the contact normal; not a physical impulse.
+    double normalVelocityChange{};
+};
+
 struct BallMotionStepResult {
     BallMotionState state{};
     bool groundImpact{false};
     bool restingContact{false};
+    GroundImpactEvent impactEvent{};
 };
 
 struct BallMotionConfig {
