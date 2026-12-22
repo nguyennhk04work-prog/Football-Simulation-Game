@@ -214,10 +214,12 @@ void testAcceleratedBallPlayerContactUsesCurvedTrajectory() {
                          {}, {player(1, 0.0, 0.0)}, 1.0, 0.0, 4, 42};
     input.ballAcceleration = {8.0, 0.0, 0.0};
     const auto result = stepWorld(input);
-    expect(result.status == WorldStepStatus::Completed,
-           "accelerated ball-player world step completes");
+    expect(result.status == WorldStepStatus::UncertainCCD,
+           "accelerated ball-player world step preserves time after unresolved post-impact resting contact");
     expect(result.events.size() == 1U,
            "curved accelerated path schedules ball-player contact");
+    expect(result.remainingSeconds > 0.0,
+           "unresolved post-impact contact returns unconsumed time");
     if (!result.events.empty()) {
         near(result.events.front().timeSeconds, std::sqrt(1.5/4.0),
              "world step uses earliest curved-path ball-player TOI");
