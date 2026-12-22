@@ -30,4 +30,29 @@ struct BallPlayerContactResult {
     double correctionPercentage
 );
 
+struct SweptBallPlayerContactResult {
+    std::optional<SweptSphereHit> hit{};
+    CollisionImpulseResult normalResponse{};
+    CollisionImpulseResult frictionResponse{};
+    Vec3 ballVelocity{};
+    Vec3 playerVelocity{};
+};
+
+// Resolves one swept sphere-versus-translating-capsule impact.
+// The ball is the first body; the capsule/player is the second body.
+// Body velocities must correspond to the same simulation interval as the
+// supplied capsule displacement. Contact is resolved at earliest time of impact;
+// no positional correction is performed because the sweep reports zero-depth impact.
+[[nodiscard]] SweptBallPlayerContactResult resolveSweptBallPlayerContact(
+    const Vec3& ballStart,
+    const Vec3& ballEnd,
+    double ballRadius,
+    const CapsuleCollider& playerStart,
+    const Vec3& playerDisplacement,
+    const CollisionBodyState& ballBody,
+    const CollisionBodyState& playerBody,
+    double restitution,
+    double frictionCoefficient
+);
+
 }  // namespace footballsim
