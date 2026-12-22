@@ -78,7 +78,7 @@ Kết quả enclosure tối thiểu cần mang:
 - bound point radius và normal deviation;
 - representative geometry chỉ để trình bày/debug, không thay thế enclosure.
 
-Đầu vào phải nêu rõ geometric point tolerance, normal tolerance và conditioning threshold. Không hard-code tolerance sản phẩm khi chưa có quyết định hiệu chuẩn. Tất cả tolerance phải hữu hạn, dương và có đơn vị được ghi rõ.
+Đầu vào phải nêu rõ geometric point tolerance, normal tolerance, shared-time signed-separation residual tolerance và conditioning threshold. Không hard-code tolerance sản phẩm khi chưa có quyết định hiệu chuẩn. Tất cả tolerance phải hữu hạn, dương và có đơn vị được ghi rõ.
 
 ## 6. Tiêu chí pass/fail
 
@@ -137,8 +137,8 @@ Các giá trị cụ thể cho point tolerance, normal tolerance, conditioning t
 
 - Added additive API `CertifiedContactGeometry.h` and implementation `CertifiedContactGeometry.cpp` for sphere versus translating, non-rotating capsule over a caller-supplied normalized event-time interval.
 - The implementation encloses ball/capsule motion, segment projection with conservative endpoint/interior clamping, centerline separation, distance, normal, capsule surface point and signed separation using `numeric::Interval` operations.
-- The result reports point and normal deviation upper bounds and returns `Certified` only when both caller-supplied tolerances are met. Invalid parameters return `InvalidInput`; broad/ill-conditioned or invalid arithmetic returns `Uncertain`.
+- The result reports point, normal and absolute signed-separation residual upper bounds and returns `Certified` only when all three caller-supplied tolerances are met. Invalid parameters return `InvalidInput`; broad/ill-conditioned or invalid arithmetic returns `Uncertain`.
 - Degenerate capsule segments are treated as sphere centers. Near-zero centerline separation fails closed because the normal is not uniquely conditioned.
-- Added a dedicated `certified_contact_geometry_tests` target covering static contact, a shared-time moving case, wide brackets, degenerate segments, near-axis ambiguity, strict tolerances and invalid inputs.
+- Added a dedicated `certified_contact_geometry_tests` target covering static contact, a shared-time moving case, wide brackets, residual outside its own tolerance, degenerate segments, near-axis ambiguity, strict tolerances and invalid inputs.
 - This primitive does not prove a CCD root, does not cluster multiple contacts, and is not connected to World-Step. No production tolerance values are selected by this implementation.
 - CI is running independently on GCC, Clang and MSVC for the new target. This section must be updated with the actual result after all three jobs complete.
