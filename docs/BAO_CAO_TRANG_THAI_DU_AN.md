@@ -517,3 +517,9 @@ Trước khi thay đổi nội dung đã duyệt, kiểm tra sổ quyết địn
 - DOC-074 coverage: 5/67 executable synthetic rows (7.5%); 17/67 typed draft partial; 45/67 design-only. Nhóm AG: 5/5 fixture rows có kiểm thử chạy được.
 - Giới hạn: annotation nhìn thấy trong fixture chỉ là dữ liệu giả lập. Chưa có mô hình/chuẩn thực nghiệm về hướng nhìn, che khuất một phần, độ nổi bật tín hiệu, thời điểm cảm nhận hoặc missed cue.
 - Production schema/CLI v0.4.0, source definitions, measurement approval, calibration, scoring, OVR/G10, DB integration và gameplay runtime không thay đổi.
+
+
+### AUD-002 W1 — source identity input hardening
+- Siết semantic draft guard: `source_system_id` và `source_event_id` không được rỗng hoặc chỉ gồm khoảng trắng; không tự trim/normalize giá trị nguồn.
+- Thêm một negative test tổng hợp cho khóa nguồn chỉ có whitespace.
+- Chỉ tác động schema v0.5.0 draft và harness kiểm thử riêng; production v0.4.0, CLI, OVR/G10 và gameplay runtime không đổi. Coverage giữ nguyên 5/67 executable, 17 typed-draft partial, 45 design-only.
