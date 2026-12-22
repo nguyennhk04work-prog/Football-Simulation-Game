@@ -1,7 +1,7 @@
 # QLDA-004 — Báo cáo trạng thái dự án
 
 - **Mã tài liệu:** QLDA-004
-- **Phiên bản:** 1.3.3
+- **Phiên bản:** 1.3.4
 - **Trạng thái:** ĐÃ XÁC MINH tại thời điểm 2026-12-22
 - **Ngày cập nhật:** 2026-12-22
 - **Mục đích:** Điểm bắt đầu nhanh cho mọi cuộc trò chuyện và phiên làm việc mới.
@@ -658,3 +658,13 @@ Trước khi thay đổi nội dung đã duyệt, kiểm tra sổ quyết địn
 - Coverage đã xác minh: **30/67 executable synthetic (44.8%), 17/67 typed-draft partial, 20/67 design-only**. AG, CC, DR, TB, CR và FN đều có fixture/test/CLI evidence cho toàn bộ scenario rows.
 - Domain/measurement approval và empirical validation vẫn pending. Không thêm target-intent inference, target-plane threshold, accuracy score, goalkeeper rating, OVR/G10, DB integration hay runtime gameplay.
 - Bước tiếp theo: BALL_03 Shielding (SH-01..SH-05), tách pressure eligibility, exposed-ball/access path, intentional release và interruption/censoring; không suy diễn mất bóng do shielding khi nguyên nhân không quy được.
+
+
+## 19. Xác minh tiếp nối — hoàn tất BALL_03 Shielding SH-01..SH-05 (2026-12-22)
+
+- Bổ sung năm fixture: SH-01 eligible challenge và giữ bóng; SH-02 bóng gần nhưng đối thủ có clear access path và giành bóng; SH-03 đối thủ gần nhưng không thể reach/challenge; SH-04 intentional pass release; SH-05 tracking dropout khiến control-loss attribution PARTIAL.
+- Các test giữ pressure eligibility, ball-player proximity, opponent access, control outcome, intentional release và tracking missingness tách biệt. Không dùng proximity đơn độc để kết luận shielding thành công và không quy mất bóng khi thiếu bằng chứng attribution.
+- GitHub Actions [run #189](https://github.com/nguyennhk04work-prog/Football-Simulation-Game/actions/runs/51031675285) SUCCESS trên compile, W0 tests, registry 88 thuộc tính, W1 schema/semantic tests, PHY_03 CLI, TECH_03 CLI, TECH_04 CLI, TECH_08 CLI, TECH_09 CLI, TECH_11 CLI và BALL_03 CLI.
+- Coverage đã xác minh: **35/67 executable synthetic (52.2%), 17/67 typed-draft partial, 15/67 design-only**. AG, CC, DR, TB, CR, FN và SH đều có fixture/test/CLI evidence cho toàn bộ scenario rows.
+- Domain/measurement approval và empirical validation vẫn pending. Không thêm pressure radius/force/duration threshold, control score, OVR/G10, DB integration hay runtime gameplay.
+- Bước tiếp theo: ATTACK_01 Attacking Positioning (AP-01..AP-04), tập trung snapshot unit, role/instruction provenance, feasible position choices và no-choice state; không suy ra lựa chọn cầu thủ khi không có cơ hội hành động.
