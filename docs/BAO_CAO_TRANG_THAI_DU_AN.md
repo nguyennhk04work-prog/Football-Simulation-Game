@@ -388,3 +388,14 @@ Trước khi thay đổi nội dung đã duyệt, kiểm tra sổ quyết địn
 - Đã đăng ký DOC-070 trong danh mục và CHG-102. Chưa sửa schema v0.4.0, code, fixture hay CI: các visibility state và field contract vẫn là candidate, cần domain review trước khi đóng thành machine contract.
 - **Gate kế tiếp:** đối chiếu DOC-070 với DOC-061/062 từng trường và hoàn thiện bản contract review; sau khi contract được khóa mới nâng schema version và triển khai validator. Không ảnh hưởng các fixture PHY_03 hiện có.
 - DEC-027 tiếp tục khóa independent scoring cho TECH_02/BALL_01; scoring, OVR/G10 và runtime vẫn ngoài phạm vi.
+
+
+## Cập nhật tiếp theo — DOC-071 typed extension traceability review
+
+- Đã đối chiếu DOC-070 với DOC-061 v0.2.0, DOC-062 v0.2.0 và DOC-063 v0.4.0 theo từng nhóm fixture và từng field.
+- Xác nhận DOC-062 có **67 scenario rows / 13 fixture groups / 14 attribute IDs**. TECH_02 và BALL_01 chủ ý dùng chung nhóm FT-01..FT-07 theo DEC-027, không phải thiếu fixture group.
+- Mapping field-level đã được ghi cho actor cognition ATTACK_05/DEF_01 và shared first-touch. Các gap cần khóa trước khi code gồm partial occlusion eligibility, view evidence basis, cue/response timeout, false-alarm opportunity, feasible action set, timestamp authority, shared denominator representation và canonical score-output namespace.
+- 11 fixture groups còn lại không thuộc phạm vi DOC-070; không suy rộng traceability này thành full W1 coverage. Executable CI slice hiện tại vẫn chỉ có 3 fixture PHY_03 synthetic.
+- Tạo DOC-071, đăng ký trong catalog và ghi CHG-103. Không sửa schema v0.4.0, validator, fixture, code hoặc CI. Không có CI run mới trong lượt này vì không có thay đổi executable.
+- **Bước tiếp theo:** hoàn thiện field decision table cho các gap của cognition và DEC-027, kiểm tra exact reference namespaces/timestamp semantics trong schema và validator hiện hành; chỉ sau khi contract được khóa mới triển khai schema version mới và test additive.
+- Không cần project owner hỗ trợ kỹ thuật. Nếu một quy tắc visibility/actionability cần phán đoán bóng đá, t sẽ đưa ví dụ cụ thể kèm phương án mặc định để duyệt.
