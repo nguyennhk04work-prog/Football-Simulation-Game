@@ -137,7 +137,7 @@ void testWorldStepDoesNotMutateCallerInput() {
 void testStaticPlaneContactIsScheduledAndResolved() {
     WorldStepInput input{1.0, {{0.0, 0.0, 5.0}, 0.5}, {{0.0, 0.0, -10.0}, 1.0},
                          {}, {}, 1.0, 0.0, 4, 42};
-    input.staticPlane = PlaneCollider{{0.0, 0.0, 1.0}, 0.25};
+    input.staticPlane = PlaneCollider{{0.0, 0.0, 1.0}, 0.0};
     const auto result = stepWorld(input);
     expect(result.status == WorldStepStatus::Completed,
            "world step completes after plane impact");
