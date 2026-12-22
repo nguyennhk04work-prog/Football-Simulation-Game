@@ -191,3 +191,6 @@
 
 
 | 2026-12-22 | CHG-056 | AUD-002 — hoàn tất candidate brief coverage 88/88 | Tạo DOC-029 (6 thể chất chuyên biệt), DOC-030 (1 tâm lý chuyên biệt), DOC-031 (4 tấn công/phòng ngự), DOC-032 (3 thủ môn), DOC-033 (7 bóng/chuyển động/thể trạng). Tạo DOC-034 làm coverage matrix, đối chiếu workbook: source dictionary 88 ID; measurement matrix 88 hàng/88 ID duy nhất; 53 generic + 35 specialized = 88/88, không thiếu/trùng. Đây chỉ là độ bao phủ tài liệu phân tích; chưa phải component approval/empirical validation. | CANDIDATE BRIEF COVERAGE 88/88 — DOMAIN REVIEW / CONTRACT DECOMPOSITION OPEN |
+
+
+| 2026-12-22 | CHG-057 | AUD-002 — machine-readable candidate brief coverage ledger và CI guard | Tạo `data/measurement_contract/brief_coverage.csv` gồm 88 ID, ánh xạ tới DOC-020..DOC-033, trạng thái DRAFTED_NOT_APPROVED / PENDING_DOMAIN_REVIEW, measure_id NOT_CREATED, NOT_VALIDATED, runtime NOT_AUTHORIZED, OVR EXCLUDED_BY_DEFAULT. Mở rộng registry_validator để kiểm tra 88 dòng, ID duy nhất, tài liệu tham chiếu không trống và khóa an toàn; bổ sung 5 test coverage. Tổng unit tests dự kiến tăng từ 25 lên 30; chờ GitHub Actions xác nhận. | IMPLEMENTED — CI PENDING |
