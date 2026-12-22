@@ -1,7 +1,7 @@
 # QLDA-005 — Nhật ký thay đổi dự án
 
 - **Mã tài liệu:** QLDA-005
-- **Phiên bản:** 1.1.9
+- **Phiên bản:** 1.2.0
 - **Trạng thái:** ĐANG THEO DÕI
 - **Ngày cập nhật:** 2026-12-22
 
@@ -83,3 +83,5 @@
 | 2026-12-22 | CHG-020 | AUD-002 — bản nháp chuẩn hóa nhóm Tấn công | Soạn định nghĩa thao tác, ranh giới, phân lớp, chiều giá trị, subsystem và scenario test cho 8 thuộc tính Tấn công. Tạo DOC-016 v0.5.0 và workbook V1.6 sheet 21; giữ nguyên sheet 04 gốc. Nội dung chờ duyệt/kiểm thử; chưa hiệu chuẩn 0–99, chưa chốt OVR hoặc công thức gameplay. | ĐÃ GHI NHẬN |
 
 | 2026-12-22 | CHG-021 | AUD-002 — bản nháp chuẩn hóa nhóm Phòng ngự | Soạn định nghĩa thao tác, ranh giới, phân lớp, chiều giá trị, subsystem và scenario test cho 9 thuộc tính Phòng ngự. Cập nhật DOC-016 v0.6.0 và DOC-009; workbook nguồn chưa được chỉnh sửa trong lượt này. Nội dung chờ duyệt/kiểm thử; chưa hiệu chuẩn 0–99, chưa chốt OVR hoặc công thức gameplay. | ĐÃ GHI NHẬN |
+
+| 2026-12-22 | CHG-022 | AUD-002 — bản nháp chuẩn hóa nhóm Thủ môn | Soạn định nghĩa thao tác, ranh giới, phân lớp, chiều giá trị, subsystem và scenario test cho 10 thuộc tính Thủ môn. Cập nhật DOC-016 v0.7.0 và DOC-009; workbook Excel nguồn chưa được chỉnh sửa trong lượt này. Nội dung chờ duyệt/kiểm thử; chưa hiệu chuẩn 0–99, chưa chốt OVR hoặc công thức gameplay. | ĐÃ GHI NHẬN |
