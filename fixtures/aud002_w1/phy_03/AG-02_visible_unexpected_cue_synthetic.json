@@ -1,0 +1,253 @@
+{
+  "schema_id": "AUD002_W1_FIXTURE",
+  "schema_version": "0.4.0",
+  "fixture_id": "AG-02",
+  "fixture_version": "1.0.0",
+  "attribute_ids": [
+    "ATTR_PHY_03"
+  ],
+  "protocol_refs": [
+    {
+      "document_id": "DOC-061",
+      "version": "0.2.0"
+    }
+  ],
+  "source_refs": [
+    {
+      "registry_id": "AUD-002",
+      "source_version": "UNAVAILABLE",
+      "definition_version": "UNAVAILABLE",
+      "availability_state": "UNAVAILABLE",
+      "reason": "V2.2 workbook binary was not available for independent inspection; this structural fixture uses no source-derived threshold or definition change."
+    }
+  ],
+  "scenario": {
+    "task_id": "PHY03-REACTIVE-SYNTHETIC",
+    "episode_id": "AG02-EP-001",
+    "scenario_family": "AGILITY_REACTIVE",
+    "description": "Synthetic unexpected cue trial; actor-visible cue and cue-to-movement latency are represented separately from preplanned motor execution.",
+    "conditions": {
+      "task_stratum": "REACTIVE",
+      "cue_type": "SIMPLE_DIRECTION_CUE",
+      "cue_visibility_state": "VISIBLE_TO_ACTOR",
+      "occlusion_state": "NONE",
+      "cue_presentation_mode": "UNEXPECTED"
+    }
+  },
+  "environment": {
+    "simulation_build": "SYNTHETIC_FIXTURE_ONLY",
+    "physics_build": "SYNTHETIC_FIXTURE_ONLY",
+    "tracking_pipeline_version": "SYNTHETIC_FIXTURE_ONLY",
+    "coordinate_frame": "WORLD",
+    "timestamp_clock": "SIMULATION",
+    "timestamp_precision": "1ms",
+    "random_seed": 102
+  },
+  "actor": {
+    "actor_id": "SYNTH-PLAYER-01",
+    "role": "TEST_ACTOR",
+    "team_id": "SYNTH-TEAM-A"
+  },
+  "opportunities": [
+    {
+      "opportunity_id": "AG02-OP-001",
+      "episode_id": "AG02-EP-001",
+      "attribute_id": "ATTR_PHY_03",
+      "eligibility_state": "ELIGIBLE",
+      "eligibility_rule_id": "DOC061_PHY03_REACTIVE_VISIBLE_CUE",
+      "rule_version": "0.2.0-candidate",
+      "eligibility_reason": "Synthetic fixture explicitly declares a visible unexpected cue with confirmed annotation; this does not establish a real-world visibility rule.",
+      "observation_state": "ASSESSED",
+      "adjudication": {
+        "state": "CONFIRMED",
+        "method": "SYNTHETIC_FIXTURE_ANNOTATION",
+        "evidence_refs": [
+          "AG02-EV-CUE",
+          "AG02-ANN-CUE-VISIBILITY"
+        ]
+      },
+      "denominator_memberships": [
+        {
+          "denominator_id": "PHY03_REACTIVE_VISIBLE_CUE_OPPORTUNITY_COHORT",
+          "denominator_scope": "ELIGIBLE_OPPORTUNITY_COHORT",
+          "included": true,
+          "reason_code": "VISIBLE_CUE_CONFIRMED",
+          "rule_id": "DOC061_PHY03_REACTIVE_VISIBLE_CUE",
+          "rule_version": "0.2.0-candidate"
+        }
+      ],
+      "endpoint_assessments": [
+        {
+          "endpoint_id": "cue_to_movement_latency",
+          "observation_id": "AG02-OBS-LATENCY",
+          "assessment_state": "ASSESSED",
+          "reason_code": "OBSERVATION_PRESENT",
+          "evidence_refs": [
+            "AG02-EV-CUE",
+            "AG02-EV-MOVEMENT"
+          ]
+        }
+      ]
+    }
+  ],
+  "events": [
+    {
+      "event_id": "AG02-EV-CUE",
+      "event_type": "UNEXPECTED_CUE_PRESENTED",
+      "timestamp": "2026-12-22T00:00:00.000Z",
+      "actor_id": "SYNTH-PLAYER-01",
+      "provenance": "SYNTHETIC_FIXTURE",
+      "event_type_vocabulary_ref": "SYNTHETIC_EVENT_TYPES@0.1.0"
+    },
+    {
+      "event_id": "AG02-EV-MOVEMENT",
+      "event_type": "MOVEMENT_INITIATED",
+      "timestamp": "2026-12-22T00:00:00.280Z",
+      "actor_id": "SYNTH-PLAYER-01",
+      "parent_event_refs": [
+        "AG02-EV-CUE"
+      ],
+      "provenance": "SYNTHETIC_FIXTURE",
+      "event_type_vocabulary_ref": "SYNTHETIC_EVENT_TYPES@0.1.0"
+    }
+  ],
+  "observations": [
+    {
+      "observation_id": "AG02-OBS-LATENCY",
+      "event_id": "AG02-EV-MOVEMENT",
+      "opportunity_id": "AG02-OP-001",
+      "variable_id": "cue_to_movement_latency",
+      "value": 0.28,
+      "unit": "s",
+      "observed_at": "2026-12-22T00:00:00.280Z",
+      "quality_state": "VALID",
+      "provenance": "SYNTHETIC_FIXTURE",
+      "variable_dictionary_ref": "SYNTHETIC_PHY03_VARIABLES@0.1.0",
+      "assessment_state": "ASSESSED"
+    }
+  ],
+  "annotations": [
+    {
+      "annotation_id": "AG02-ANN-CUE-VISIBILITY",
+      "target_id": "AG02-OP-001",
+      "annotation_type": "OTHER",
+      "label": "CUE_VISIBLE_TO_ACTOR_NO_OCCLUSION_SYNTHETIC",
+      "label_vocabulary_version": "PHY03_FIXTURE_LABELS_0.1.0",
+      "annotator_tool_class": "SYNTHETIC_FIXTURE_AUTHORING",
+      "evidence_window": {
+        "start_event_id": "AG02-EV-CUE",
+        "end_event_id": "AG02-EV-CUE"
+      },
+      "confidence": "NOT_CALIBRATED",
+      "adjudication_state": "CONFIRMED"
+    }
+  ],
+  "extensions": {
+    "ATTR_PHY_03": {
+      "extension_id": "PHY03_AGILITY_TRIAL",
+      "extension_version": "0.1.0",
+      "task_stratum": "REACTIVE",
+      "cue_state": "VISIBLE_TO_ACTOR",
+      "cue_onset_event_id": "AG02-EV-CUE",
+      "movement_onset_event_id": "AG02-EV-MOVEMENT",
+      "cue_visibility_annotation_id": "AG02-ANN-CUE-VISIBILITY",
+      "preplanned_motor_execution_pooling": "PROHIBITED"
+    }
+  },
+  "expected_execution": {
+    "status": "VALID",
+    "assertions": [
+      {
+        "assertion_id": "AG02-X-01",
+        "target": "extensions.ATTR_PHY_03.task_stratum",
+        "expected": "REACTIVE",
+        "comparison_mode": "EXACT",
+        "rationale": "Unexpected cue task remains in the reactive stratum.",
+        "assertion_rule_version": "0.2.0"
+      },
+      {
+        "assertion_id": "AG02-X-02",
+        "target": "observations[cue_to_movement_latency]",
+        "expected": "one latency observation in seconds",
+        "comparison_mode": "EXACT",
+        "rationale": "Cue-to-movement latency is a distinct endpoint and is not pooled into preplanned motor execution.",
+        "assertion_rule_version": "0.2.0"
+      }
+    ]
+  },
+  "expected_assessment": {
+    "opportunity_expectations": [
+      {
+        "opportunity_id": "AG02-OP-001",
+        "eligibility_state": "ELIGIBLE",
+        "assessment_state": "ASSESSED",
+        "reason_code": "SYNTHETIC_VISIBLE_UNEXPECTED_CUE",
+        "denominator_memberships": [
+          {
+            "denominator_id": "PHY03_REACTIVE_VISIBLE_CUE_OPPORTUNITY_COHORT",
+            "denominator_scope": "ELIGIBLE_OPPORTUNITY_COHORT",
+            "included": true,
+            "reason_code": "VISIBLE_CUE_CONFIRMED",
+            "rule_id": "DOC061_PHY03_REACTIVE_VISIBLE_CUE",
+            "rule_version": "0.2.0-candidate"
+          }
+        ],
+        "endpoint_assessments": [
+          {
+            "endpoint_id": "cue_to_movement_latency",
+            "observation_id": "AG02-OBS-LATENCY",
+            "assessment_state": "ASSESSED",
+            "reason_code": "OBSERVATION_PRESENT",
+            "evidence_refs": [
+              "AG02-EV-CUE",
+              "AG02-EV-MOVEMENT"
+            ]
+          }
+        ]
+      }
+    ],
+    "assertions": [
+      {
+        "assertion_id": "AG02-A-01",
+        "target": "extensions.ATTR_PHY_03.cue_visibility_annotation_id",
+        "expected": "AG02-ANN-CUE-VISIBILITY",
+        "comparison_mode": "EXACT",
+        "rationale": "Actor-visible status is explicit and traceable to a synthetic annotation, not inferred from omniscient scene state.",
+        "assertion_rule_version": "0.2.0"
+      },
+      {
+        "assertion_id": "AG02-A-02",
+        "target": "observations[cue_to_movement_latency]",
+        "expected": "0.28 s",
+        "comparison_mode": "EXACT",
+        "rationale": "Synthetic latency is retained as a separate endpoint; no ability score or threshold is generated.",
+        "assertion_rule_version": "0.2.0"
+      }
+    ]
+  },
+  "uncertainty": [],
+  "notes": [
+    "ALL VALUES ARE SYNTHETIC TEST DATA; NOT PLAYER DATA, NOT CALIBRATION, NOT PERFORMANCE NORMS, AND NOT A DOMAIN-APPROVED REACTION THRESHOLD.",
+    "Cue visibility is an explicit synthetic annotation. Real-world actor visibility requires a separately approved visibility/occlusion protocol and evidence model.",
+    "Cue-to-movement latency is kept separate from preplanned course time, route deviation, exit velocity and stabilization. No composite score is produced."
+  ],
+  "controlled_vocabulary_refs": [
+    {
+      "vocabulary_id": "SYNTHETIC_EVENT_TYPES",
+      "version": "0.1.0",
+      "status": "SYNTHETIC_FIXTURE_ONLY"
+    },
+    {
+      "vocabulary_id": "SYNTHETIC_QUALITY_STATES",
+      "version": "0.1.0",
+      "status": "SYNTHETIC_FIXTURE_ONLY"
+    }
+  ],
+  "measurement_dictionary_refs": [
+    {
+      "dictionary_id": "SYNTHETIC_PHY03_VARIABLES",
+      "version": "0.1.0",
+      "status": "SYNTHETIC_FIXTURE_ONLY"
+    }
+  ]
+}
