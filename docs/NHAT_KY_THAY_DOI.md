@@ -167,3 +167,6 @@
 
 
 | 2026-12-22 | CHG-048 | AUD-002 — bản nháp phân rã ứng viên 10 thuộc tính Kỹ thuật | Từ định nghĩa thao tác, ranh giới và scenario hiện có, lập DOC-020 với các chiều quan sát ứng viên cho 10 thuộc tính Kỹ thuật đang dùng mẫu đo chung. Không tạo measure ID, unit, numerator/denominator hoặc protocol chưa được xác nhận; giữ mọi chiều ở trạng thái proposal để review. Không thay đổi 88 ID, OVR, gameplay hay runtime binding. | PROPOSAL — CHỜ REVIEW/PHÂN RÃ COMPONENT |
+
+
+| 2026-12-22 | CHG-049 | AUD-002 — bản nháp phân rã ứng viên nhóm Thể chất và Tư duy/Tâm lý | Tạo DOC-021 cho 5 thuộc tính Thể chất dùng mẫu đo chung (tăng tốc, nhanh nhẹn, thăng bằng, phối hợp cơ thể, linh hoạt); tạo DOC-022 cho 10 thuộc tính Tư duy/Tâm lý (bình tĩnh, phán đoán, ra quyết định, nhận thức, nhận thức không gian, tư duy chiến thuật, đánh giá rủi ro, sáng tạo, thích nghi, lãnh đạo). Tài liệu xác định chiều quan sát, ranh giới chống trùng lặp và câu hỏi mở; không tạo measure ID/unit/protocol chưa được duyệt, không tuyên bố kiểm định. | PROPOSAL — CHỜ DOMAIN REVIEW |
