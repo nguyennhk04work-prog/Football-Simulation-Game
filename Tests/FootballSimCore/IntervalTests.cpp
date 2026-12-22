@@ -1,0 +1,114 @@
+#include "FootballSimCore/Interval.h"
+
+#include <cmath>
+#include <iostream>
+#include <limits>
+
+using footballsim::numeric::Interval;
+
+namespace {
+int failures = 0;
+
+void expect(bool condition, const char* message) {
+    if (!condition) {
+        ++failures;
+        std::cerr << "FAIL: " << message << '\n';
+    }
+}
+
+void testPointAndBounds() {
+    const auto point = Interval::point(2.0);
+    expect(point.isValid() && point.isPoint() && point.contains(2.0),
+           "finite point interval preserves exact input");
+    expect(!Interval::point(std::numeric_limits<double>::infinity()).isValid(),
+           "non-finite point is invalid");
+    expect(!Interval::bounds(2.0, 1.0).isValid(),
+           "reversed interval bounds are invalid");
+}
+
+void testAdditionAndSubtractionEncloseExactValues() {
+    const auto a = Interval::bounds(0.1, 0.2);
+    const auto b = Interval::bounds(0.3, 0.4);
+    const auto sum = a + b;
+    const auto difference = a - b;
+    expect(sum.isValid() && sum.lower() <= 0.4 && sum.upper() >= 0.6,
+           "addition encloses endpoint sums");
+    expect(difference.isValid() && difference.lower() <= -0.3 &&
+               difference.upper() >= -0.1,
+           "subtraction encloses endpoint differences");
+}
+
+void testMultiplicationAcrossSigns() {
+    const auto product = Interval::bounds(-2.0, 3.0) * Interval::bounds(-4.0, 5.0);
+    expect(product.isValid() && product.lower() <= -12.0 &&
+               product.upper() >= 15.0,
+           "multiplication encloses all sign combinations");
+    const auto zeroProduct = Interval::point(0.0) * Interval::bounds(-9.0, 7.0);
+    expect(zeroProduct.isValid() && zeroProduct.contains(0.0),
+           "zero multiplication remains a valid enclosure");
+}
+
+void testDivisionAndZeroDenominator() {
+    const auto quotient = Interval::bounds(2.0, 4.0) / Interval::bounds(2.0, 4.0);
+    expect(quotient.isValid() && quotient.lower() <= 0.5 &&
+               quotient.upper() >= 2.0,
+           "division encloses quotient extrema");
+    expect(!(Interval::point(1.0) / Interval::bounds(-1.0, 1.0)).isValid(),
+           "division by an interval containing zero is invalid");
+}
+
+void testSquareRootDomainAndEnclosure() {
+    const auto root = sqrt(Interval::bounds(2.0, 9.0));
+    expect(root.isValid() && root.lower() <= std::sqrt(2.0) &&
+               root.upper() >= 3.0,
+           "square root encloses endpoint roots");
+    expect(!sqrt(Interval::bounds(-1.0, 4.0)).isValid(),
+           "square root rejects an interval extending below zero");
+}
+
+void testInvalidityPropagates() {
+    const auto invalid = Interval::invalid();
+    expect(!(invalid + Interval::point(1.0)).isValid(),
+           "invalid addition propagates invalidity");
+    expect(!(invalid * Interval::point(1.0)).isValid(),
+           "invalid multiplication propagates invalidity");
+    expect(!(invalid - Interval::point(1.0)).isValid(),
+           "invalid subtraction propagates invalidity");
+}
+
+void testOverflowFailsClosed() {
+    const double maximum = std::numeric_limits<double>::max();
+    expect(!(Interval::point(maximum) + Interval::point(maximum)).isValid(),
+           "addition overflow is invalid, not an unbounded finite result");
+    expect(!(Interval::point(maximum) * Interval::point(maximum)).isValid(),
+           "multiplication overflow is invalid");
+    expect(!(Interval::point(1.0) / Interval::point(
+               std::numeric_limits<double>::denorm_min())).isValid(),
+           "division overflow is invalid");
+}
+
+void testMidpointAndZeroContainment() {
+    const auto interval = Interval::bounds(-2.0, 4.0);
+    expect(interval.containsZero(), "zero containment is detected");
+    expect(interval.midpoint() == 1.0, "midpoint is computed without endpoint addition overflow");
+    expect(!Interval::bounds(1.0, 2.0).containsZero(),
+           "strictly positive interval excludes zero");
+}
+}  // namespace
+
+int main() {
+    testPointAndBounds();
+    testAdditionAndSubtractionEncloseExactValues();
+    testMultiplicationAcrossSigns();
+    testDivisionAndZeroDenominator();
+    testSquareRootDomainAndEnclosure();
+    testInvalidityPropagates();
+    testOverflowFailsClosed();
+    testMidpointAndZeroContainment();
+    if (failures != 0) {
+        std::cerr << failures << " interval assertion(s) failed\n";
+        return 1;
+    }
+    std::cout << "Interval arithmetic: all tests passed\n";
+    return 0;
+}
