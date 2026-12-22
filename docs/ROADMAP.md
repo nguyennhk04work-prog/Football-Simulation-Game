@@ -426,3 +426,11 @@ Rà soát source xác nhận TOI interval được chứng nhận, nhưng `Certi
 - **Hardening bổ sung:** coordinator chỉ hỗ trợ PlayerCapsule; StaticPlane bị từ chối cho tới khi có mô hình hình học và enclosure riêng.
 - **Kiểm thử:** baseline commit `5db58e8cb7c7ba9c093b5ee18721febc3468512e` đã qua GCC/Clang/MSVC, 11/11 CTest mỗi toolchain. Guard loại mục tiêu không hỗ trợ là thay đổi mới, đang chờ CI.
 - **Chưa hoàn thành:** chưa nối coordinator hoặc PGS vào World-Step; chưa có persistent capsule support hay coupled multi-contact friction.
+
+
+## DOC-094 PGS shared target-state hardening (2026-12-22)
+
+- **Đã triển khai:** các feature contact cùng `(targetKind, targetId)` dùng chung một vận tốc mục tiêu tích lũy trong mọi vòng lặp PGS; impulse vẫn được lưu riêng theo feature.
+- **Fail-closed:** nếu cùng identity nhưng snapshot vận tốc hoặc inverse mass ban đầu không khớp chính xác, solver trả InvalidInput.
+- **Regression tests:** hai tiếp xúc trực giao cùng tác động lên một mục tiêu động; snapshot mâu thuẫn bị từ chối.
+- **Giới hạn:** solver vẫn chỉ có xung lực pháp tuyến, không ma sát, không phản hồi góc, không persistent contact và chưa tích hợp World-Step. CI mới đang chờ.
