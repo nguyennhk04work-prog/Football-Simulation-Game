@@ -52,8 +52,8 @@ void testConstantAccelerationUsesKinematicEquation() {
         {2.0, -4.0, -10.0}, 0.5
     );
     expectNear(next.position.x, 2.75, "constant acceleration position x uses v*t + half*a*t^2");
-    expectNear(next.position.y, -2.5, "constant acceleration position y is integrated");
-    expectNear(next.position.z, 3.75, "constant acceleration position z is integrated");
+    expectNear(next.position.y, -0.5, "constant acceleration position y is integrated");
+    expectNear(next.position.z, 4.75, "constant acceleration position z is integrated");
     expectNear(next.velocity.x, 4.0, "constant acceleration updates velocity x");
     expectNear(next.velocity.y, 2.0, "constant acceleration updates velocity y");
     expectNear(next.velocity.z, -3.0, "constant acceleration updates velocity z");
