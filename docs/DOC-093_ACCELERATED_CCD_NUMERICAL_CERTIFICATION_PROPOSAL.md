@@ -3,7 +3,7 @@
 - **Mã tài liệu:** DOC-093
 - **Phiên bản:** 0.1.0
 - **Ngày:** 2026-12-22
-- **Trạng thái:** PROPOSAL — CHỜ PROJECT OWNER DUYỆT; CHƯA THAY ĐỔI RUNTIME
+- **Trạng thái:** IMPLEMENTATION PHASE 1 — INTERVAL FOUNDATION; CCD/World-Step INTEGRATION OPEN
 - **Tài liệu liên quan:** DOC-089, DOC-092, DEC-028
 
 ## 1. Mục tiêu
@@ -89,11 +89,23 @@ Giữ compatibility bằng wrapper cũ chỉ khi wrapper ánh xạ `Uncertain` t
 
 Không triển khai resting-contact/manifold solver, finite pitch/goals, angular response/spin/Magnus, player acceleration, gameplay calibration, Unreal integration, OVR/G10, Player DNA hoặc runtime data binding.
 
-## 8. Quyết định cần Project Owner duyệt
+## 8. Quyết định đã được Project Owner duyệt (2026-12-22)
 
 1. Chấp thuận hợp đồng kết quả `Hit / NoHit / Uncertain / InvalidInput` và nguyên tắc fail-closed.
 2. Chấp thuận interval arithmetic với outward bounds làm hướng chính; không dùng heuristic epsilon làm bằng chứng `NoHit`.
 3. Chấp thuận root isolation bảo thủ: khi tiếp tuyến/near-degenerate không chứng minh được thì trả `Uncertain`, thay vì tự đoán hit/miss.
 4. Chấp thuận World-Step xử lý TOI intervals chồng lấn bằng trạng thái uncertain/fail-safe thay vì tie-break trên ước lượng không có chứng nhận.
 
-**Cho đến khi được duyệt:** chỉ review và thiết kế; không thay đổi runtime CCD/World-Step, không đổi API công khai và không thay đổi gameplay behavior.
+**Phê duyệt:** Project owner đã xác nhận “Duyệt. Tiếp tục.” ngày 2026-12-22. Quyết định được ghi tại DEC-029. Phê duyệt cho phép triển khai theo các nguyên tắc trên, nhưng không đồng nghĩa nghiệm thu sản phẩm.
+
+## 9. Implementation record — Phase 1
+
+- Added `Interval.h`: closed interval primitives for finite double bounds; addition, subtraction, multiplication, division, unary negation and square root widen results outward by one representable value using `std::nextafter`.
+- Every arithmetic result fails closed when it overflows, becomes non-finite, divides by an interval containing zero, or executes outside IEC 60559 / round-to-nearest environment. The interval-enabled C++ targets compile with fast-math disabled and floating-point contraction disabled; MSVC uses `/fp:strict`.
+- Added `IntervalPolynomial.h`: Horner interval evaluation with interval-valued coefficients and derivative coefficient construction.
+- Added `IntervalRootIsolation.h`: conservative recursive subdivision. It returns `NoRoot` only when interval range excludes zero on every visited region; simple roots with sign-definite endpoints and monotone derivative return a bounded `RootBracket`; tangencies, endpoint ambiguity, invalid arithmetic or exhausted subdivision return `Uncertain`.
+- Added dedicated CTest target `interval_tests`, covering interval operations, overflow, unsupported rounding mode, polynomial enclosure, simple root, near-miss, closely spaced roots, tangency and boundary-root uncertainty.
+- CI #119 SUCCESS on initial foundation: Configure, warning-as-error Build and 8/8 CTest PASS. CI #120 is the follow-up run for the expanded adversarial root tests; result must be recorded after completion.
+- **Important limitation:** this phase certifies polynomial evaluation/root isolation under the stated floating-point assumptions only. Geometry-to-polynomial coefficient construction is not yet enclosed; existing accelerated sphere-plane/capsule queries still use their legacy APIs and solver; World-Step still compares point TOI values. No production CCD guarantee is claimed until those integrations and their error bounds are complete.
+- **Implementation risk to keep visible:** outward one-ULP widening around each basic operation depends on the compiler honoring strict IEEE operations and the runtime rounding-mode check. Cross-platform GCC/Clang/MSVC evidence remains outstanding; current GitHub runner is Ubuntu/GCC only.
+
