@@ -25,7 +25,7 @@ def _unique(items: list[dict[str, Any]], key: str, namespace: str, errors: list[
     seen: set[str] = set()
     for index, item in enumerate(items):
         value = item.get(key)
-        if not isinstance(value, str) or not value:
+        if not isinstance(value, str) or not value.strip():
             errors.append(f"SEM_EMPTY_ID:{namespace}[{index}].{key}")
         elif value in seen:
             errors.append(f"SEM_DUPLICATE_ID:{namespace}:{value}")
