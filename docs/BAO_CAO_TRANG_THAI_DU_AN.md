@@ -1135,4 +1135,4 @@ Trước khi thay đổi nội dung đã duyệt, kiểm tra sổ quyết địn
 - Thêm `clusterEarliestContactTimes()` để tạo earliest manifold cluster từ certified TOI brackets; giữ common intersection và temporal hull.
 - Pairwise overlap nhưng không có common intersection, hull quá rộng hoặc bracket invalid đều fail-closed; candidate sau không được gom nhầm.
 - Thêm kiểm thử common intersection, empty common intersection, hull-width limit và later separated candidate.
-- **CI #165 đang chạy** trên GCC/Clang/MSVC; helper chưa được tích hợp vào World-Step, chưa có end-to-end manifold claim.
+- **CI #165 SUCCESS** trên GCC/Clang/MSVC; mỗi job warning-as-error Build và 10/10 CTest PASS. Helper chưa được tích hợp vào World-Step, chưa có end-to-end manifold claim.
