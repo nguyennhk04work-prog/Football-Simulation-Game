@@ -103,7 +103,7 @@ enum class PersistentSupportAttempt { NotApplicable, Committed, Uncertain, Itera
             dotProduct(result.ballBody.velocity, input.staticPlane->normal);
         const double planeNormalAcceleration =
             dotProduct(requestedAcceleration, input.staticPlane->normal);
-        if (std::abs(planeClearance) <= config.geometryTolerances.maximumSignedSeparation &&
+        if (planeClearance <= config.geometryTolerances.maximumSignedSeparation &&
             std::abs(planeNormalSpeed) <= config.maxRelativeNormalSpeed &&
             planeNormalAcceleration < -config.solverResidualTolerance)
             return PersistentSupportAttempt::Uncertain; // Mixed plane/player support is out of scope.
