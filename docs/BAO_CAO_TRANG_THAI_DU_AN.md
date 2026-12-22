@@ -561,5 +561,5 @@ Trước khi thay đổi nội dung đã duyệt, kiểm tra sổ quyết địn
 
 - GitHub Actions #107 completed SUCCESS on 2026-12-22 (commit `a7a739d9f9448456541866cd853700e87120e003`), verifying three synthetic chronology boundary tests.
 - A further two synthetic tests now cover equality at canonical first contact: contact-phase observation at the same timestamp is accepted; post-contact-phase observation at the same timestamp is rejected.
-- The new increment is committed to GitHub; its CI run is pending. No production v0.4.0, source definition, scoring, OVR/G10 or gameplay runtime changes.
+- The new increment is committed to GitHub; CI #108 completed SUCCESS on commit `b53b4cde407d648fd2e43c554b0bbf5b5bb6e032`. No production v0.4.0, source definition, scoring, OVR/G10 or gameplay runtime changes.
 - This remains draft-only software verification. It does not increase row-specific W1 fixture coverage or approve reception lifecycle/domain semantics.
