@@ -1,0 +1,307 @@
+{
+  "schema_id": "AUD002_W1_FIXTURE",
+  "schema_version": "0.5.0",
+  "fixture_id": "ES-04",
+  "fixture_version": "0.1.0-draft",
+  "attribute_ids": [
+    "ATTR_ATTACK_05"
+  ],
+  "protocol_refs": [
+    {
+      "document_id": "DOC-061",
+      "version": "0.2.0"
+    }
+  ],
+  "source_refs": [
+    {
+      "registry_id": "AUD-002",
+      "source_version": "UNAVAILABLE",
+      "definition_version": "UNAVAILABLE",
+      "availability_state": "UNAVAILABLE",
+      "reason": "V2.2 workbook binary was not available for independent inspection; this structural fixture uses no source-derived threshold or definition change."
+    }
+  ],
+  "scenario": {
+    "task_id": "PHY03-PREPLANNED-SYNTHETIC",
+    "episode_id": "AG01-EP-001",
+    "scenario_family": "AGILITY_PREPLANNED",
+    "description": "Synthetic valid preplanned direction-change trial; structural handling only.",
+    "conditions": {
+      "task_stratum": "PREPLANNED",
+      "turn_angle_deg": 90,
+      "side": "LEFT"
+    }
+  },
+  "environment": {
+    "simulation_build": "SYNTHETIC_FIXTURE_ONLY",
+    "physics_build": "SYNTHETIC_FIXTURE_ONLY",
+    "tracking_pipeline_version": "SYNTHETIC_FIXTURE_ONLY",
+    "coordinate_frame": "WORLD",
+    "timestamp_clock": "SIMULATION",
+    "timestamp_precision": "1ms",
+    "random_seed": 101
+  },
+  "actor": {
+    "actor_id": "SYNTH-PLAYER-01",
+    "role": "TEST_ACTOR",
+    "team_id": "SYNTH-TEAM-A"
+  },
+  "opportunities": [
+    {
+      "opportunity_id": "ES-04-OP-001",
+      "episode_id": "AG01-EP-001",
+      "attribute_id": "ATTR_ATTACK_05",
+      "eligibility_state": "ELIGIBLE",
+      "eligibility_rule_id": "DOC061_PHY03_VALID_PREPLANNED_TRIAL",
+      "rule_version": "0.2.0-candidate",
+      "eligibility_reason": "Synthetic fixture declares a preplanned trial with approach-speed validity adjudicated as valid.",
+      "observation_state": "ASSESSED",
+      "adjudication": {
+        "state": "CONFIRMED",
+        "method": "SYNTHETIC_FIXTURE_ANNOTATION",
+        "evidence_refs": [
+          "AG01-EV-APPROACH"
+        ]
+      },
+      "denominator_memberships": [
+        {
+          "denominator_id": "ATTR_ATTACK_05_CUE_OPPORTUNITY",
+          "denominator_scope": "ELIGIBLE_OPPORTUNITY_COHORT",
+          "included": true,
+          "reason_code": "SYNTHETIC_CUE_VISIBLE",
+          "rule_id": "DOC061_PHY03_VALID_PREPLANNED_TRIAL",
+          "rule_version": "0.2.0-candidate"
+        },
+        {
+          "denominator_id": "PHY03_STABILIZATION_COMPLETE_CASE",
+          "denominator_scope": "ENDPOINT_ASSESSABLE",
+          "included": true,
+          "reason_code": "STABILIZATION_ENDPOINT_OBSERVED",
+          "rule_id": "SYNTHETIC_PHY03_COMPLETE_CASE",
+          "rule_version": "0.1.0",
+          "endpoint_id": "stabilization_time"
+        }
+      ],
+      "endpoint_assessments": [
+        {
+          "endpoint_id": "approach_speed",
+          "observation_id": "AG01-OBS-APPROACH",
+          "assessment_state": "ASSESSED",
+          "reason_code": "OBSERVATION_PRESENT",
+          "evidence_refs": [
+            "AG01-EV-APPROACH"
+          ]
+        },
+        {
+          "endpoint_id": "course_completion_time",
+          "observation_id": "AG01-OBS-TIME",
+          "assessment_state": "ASSESSED",
+          "reason_code": "OBSERVATION_PRESENT",
+          "evidence_refs": [
+            "AG01-EV-TURN"
+          ]
+        },
+        {
+          "endpoint_id": "route_deviation",
+          "observation_id": "AG01-OBS-ROUTE",
+          "assessment_state": "ASSESSED",
+          "reason_code": "OBSERVATION_PRESENT",
+          "evidence_refs": [
+            "AG01-EV-TURN"
+          ]
+        },
+        {
+          "endpoint_id": "exit_velocity",
+          "observation_id": "AG01-OBS-EXIT",
+          "assessment_state": "ASSESSED",
+          "reason_code": "OBSERVATION_PRESENT",
+          "evidence_refs": [
+            "AG01-EV-STABILIZED"
+          ]
+        },
+        {
+          "endpoint_id": "stabilization_time",
+          "observation_id": "AG01-OBS-STABILIZATION",
+          "assessment_state": "ASSESSED",
+          "reason_code": "OBSERVATION_PRESENT",
+          "evidence_refs": [
+            "AG01-EV-STABILIZED"
+          ]
+        }
+      ]
+    }
+  ],
+  "events": [
+    {
+      "event_id": "ES-04-EV-CUE",
+      "event_type": "ACTIONABLE_SPACE_CUE",
+      "timestamp": "2026-12-22T00:00:00.000Z",
+      "actor_id": "SYNTH-PLAYER-01",
+      "provenance": "SYNTHETIC_FIXTURE",
+      "event_type_vocabulary_ref": "SYNTHETIC_EVENT_TYPES@0.1.0"
+    },
+    {
+      "event_id": "ES-04-EV-RESPONSE",
+      "event_type": "ACTOR_RESPONSE",
+      "timestamp": "2026-12-22T00:00:00.300Z",
+      "actor_id": "SYNTH-PLAYER-01",
+      "parent_event_refs": [
+        "ES-04-EV-CUE"
+      ],
+      "provenance": "SYNTHETIC_FIXTURE",
+      "event_type_vocabulary_ref": "SYNTHETIC_EVENT_TYPES@0.1.0"
+    },
+    {
+      "event_id": "ES-04-EV-OUTCOME",
+      "event_type": "MOVEMENT_OR_ARRIVAL_OUTCOME",
+      "timestamp": "2026-12-22T00:00:01.000Z",
+      "actor_id": "SYNTH-PLAYER-01",
+      "parent_event_refs": [
+        "ES-04-EV-RESPONSE"
+      ],
+      "provenance": "SYNTHETIC_FIXTURE",
+      "event_type_vocabulary_ref": "SYNTHETIC_EVENT_TYPES@0.1.0"
+    }
+  ],
+  "observations": [],
+  "annotations": [
+    {
+      "annotation_id": "ES-04-ANN-VIS",
+      "target_id": "ES-04-OP-001",
+      "annotation_type": "OTHER",
+      "label": "VISIBILITY_ADJUDICATION_UNRESOLVED_SYNTHETIC",
+      "label_vocabulary_version": "SYNTHETIC_DRAFT_0.1.0",
+      "annotator_tool_class": "SYNTHETIC_FIXTURE_AUTHORING",
+      "evidence_window": {
+        "start_event_id": "ES-04-EV-CUE",
+        "end_event_id": "ES-04-EV-CUE"
+      },
+      "confidence": "NOT_CALIBRATED",
+      "adjudication_state": "UNRESOLVED"
+    }
+  ],
+  "extensions": {
+    "ATTR_ATTACK_05": {
+      "extension_id": "AUD002_W1_ACTOR_COGNITION",
+      "extension_version": "0.1.0",
+      "protocol_ref": {
+        "document_id": "DOC-061",
+        "version": "0.2.0"
+      },
+      "actor_view": [
+        {
+          "actor_view_id": "ES-04-VIEW-01",
+          "actor_id": "SYNTH-PLAYER-01",
+          "event_id": "ES-04-EV-CUE",
+          "view_basis": "SYNTHETIC_ONLY",
+          "visibility_state": "VISIBLE",
+          "visibility_rule_ref": "SYNTHETIC_VISIBILITY_RULE_0.1",
+          "evidence_refs": [
+            "ES-04-EV-CUE"
+          ],
+          "adjudication_state": "UNRESOLVED"
+        }
+      ],
+      "cue_windows": [
+        {
+          "cue_id": "ES-04-CUE-01",
+          "actor_id": "SYNTH-PLAYER-01",
+          "cue_category_ref": "SYNTHETIC_ACTIONABLE_SPACE_CUE",
+          "onset_event_id": "ES-04-EV-CUE",
+          "actor_view_ref": "ES-04-VIEW-01",
+          "evidence_refs": [
+            "ES-04-EV-CUE"
+          ],
+          "adjudication_state": "UNRESOLVED"
+        }
+      ],
+      "detection_responses": [
+        {
+          "response_id": "ES-04-RESP-01",
+          "actor_id": "SYNTH-PLAYER-01",
+          "response_state": "DETECTED",
+          "evidence_refs": [
+            "ES-04-EV-RESPONSE"
+          ],
+          "adjudication_state": "UNRESOLVED",
+          "cue_id": "ES-04-CUE-01",
+          "detection_event_id": "ES-04-EV-RESPONSE"
+        }
+      ],
+      "decision_responses": [
+        {
+          "decision_id": "ES-04-DEC-01",
+          "actor_id": "SYNTH-PLAYER-01",
+          "cue_id": "ES-04-CUE-01",
+          "selected_action_ref": "ENTER_SPACE",
+          "decision_event_id": "ES-04-EV-RESPONSE",
+          "feasible_action_set_ref": "SYNTHETIC_FEASIBLE_ACTION_SET_0.1",
+          "evidence_refs": [
+            "ES-04-EV-RESPONSE"
+          ],
+          "adjudication_state": "UNRESOLVED"
+        }
+      ]
+    }
+  },
+  "expected_execution": {
+    "status": "VALID",
+    "assertions": [
+      {
+        "assertion_id": "ES-04-EXEC-01",
+        "target": "extensions",
+        "expected": "actor-visible cue, detection/decision and later execution/outcome are distinct records",
+        "comparison_mode": "EXACT",
+        "rationale": "Synthetic draft structural fixture; no visibility/decision domain classification approved.",
+        "assertion_rule_version": "0.1.0"
+      }
+    ]
+  },
+  "expected_assessment": {
+    "opportunity_expectations": [
+      {
+        "opportunity_id": "ES-04-OP-001",
+        "eligibility_state": "ELIGIBLE",
+        "assessment_state": "ASSESSED",
+        "reason_code": "SYNTHETIC_VISIBLE_CUE",
+        "denominator_memberships": [],
+        "endpoint_assessments": []
+      }
+    ],
+    "assertions": [
+      {
+        "assertion_id": "AG01-A-01",
+        "target": "extensions.ATTR_PHY_03.task_stratum",
+        "expected": "PREPLANNED",
+        "comparison_mode": "EXACT",
+        "rationale": "Preplanned motor execution is kept separate from reactive cue latency.",
+        "assertion_rule_version": "0.2.0"
+      }
+    ]
+  },
+  "uncertainty": [],
+  "notes": [
+    "ALL VALUES ARE SYNTHETIC TEST DATA; NOT PLAYER DATA, NOT CALIBRATION, NOT PERFORMANCE NORMS, AND NOT A DOMAIN-APPROVED THRESHOLD.",
+    "V0.5.0 DRAFT ONLY; synthetic structural fixture, not production v0.4 CLI, domain approval, empirical validation or score evidence.",
+    "Correct choice is represented separately from slower locomotor arrival."
+  ],
+  "controlled_vocabulary_refs": [
+    {
+      "vocabulary_id": "SYNTHETIC_EVENT_TYPES",
+      "version": "0.1.0",
+      "status": "SYNTHETIC_FIXTURE_ONLY"
+    },
+    {
+      "vocabulary_id": "SYNTHETIC_QUALITY_STATES",
+      "version": "0.1.0",
+      "status": "SYNTHETIC_FIXTURE_ONLY"
+    }
+  ],
+  "measurement_dictionary_refs": [
+    {
+      "dictionary_id": "SYNTHETIC_PHY03_VARIABLES",
+      "version": "0.1.0",
+      "status": "SYNTHETIC_FIXTURE_ONLY"
+    }
+  ]
+}
