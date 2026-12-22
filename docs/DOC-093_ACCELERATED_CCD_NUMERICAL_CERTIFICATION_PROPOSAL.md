@@ -153,3 +153,14 @@ Không triển khai resting-contact/manifold solver, finite pitch/goals, angular
 - After that pass, an arithmetic audit identified that input geometry differences and segment squared length had initially been computed outside interval arithmetic. These intermediate operations have now been moved into interval enclosures and additional projection-boundary/scale regressions have been added. The latest CI runs for these audit changes are pending; do not record Phase 5 as passed until they complete.
 - Remaining limitations: projection-boundary intervals can be broad and cause Uncertain; tangent and exact subdivision-boundary roots remain fail-closed; contact geometry is evaluated at the bracket midpoint and is not itself an interval enclosure. No World-Step scheduling, uncertainty propagation, TOI interval ordering or time conservation integration has been done yet.
 - PR #7 remains draft. Do not merge or describe this query as production-certified until adversarial validation and the remaining DOC-093 acceptance gates pass.
+
+
+## 9. Approval record — 2026-12-23
+
+Project Owner đã duyệt cả bốn nguyên tắc tại mục 8:
+1. Chấp thuận hợp đồng kết quả `Hit / NoHit / Uncertain / InvalidInput` và fail-closed.
+2. Chấp thuận interval arithmetic với outward bounds; heuristic epsilon không được dùng làm bằng chứng `NoHit`.
+3. Chấp thuận root isolation bảo thủ; trường hợp tiếp tuyến/near-degenerate không chứng minh được phải trả `Uncertain`.
+4. Chấp thuận World-Step không tự tie-break khi TOI intervals chồng lấn và không thể xác định thứ tự.
+
+Phạm vi duyệt cho phép tiếp tục implementation, regression và sửa lỗi trên nhánh DOC-093; không đồng nghĩa chấp thuận merge PR, thay đổi gameplay ngoài scope hoặc tuyên bố production-certified.
