@@ -288,6 +288,26 @@ void testAcceleratedWorldStepRespectsPlayerFiltersAndStableIds() {
            "accelerated overlapping TOI intervals fail closed instead of tie-breaking estimates");
 }
 
+void testAcceleratedStaticPlaneRestingSupportCancelsGravity() {
+    WorldStepInput input{1.0, {{0.0, 0.0, 0.5}, 0.5}, {{}, 1.0},
+                         {}, {}, 0.5, 0.0, 8, 42};
+    input.staticPlane = PlaneCollider{{0.0, 0.0, 1.0}, 0.0};
+    input.ballAcceleration = {0.0, 0.0, -9.81};
+    const auto result = stepWorld(input);
+    expect(result.status == WorldStepStatus::Completed,
+           "static-plane resting support completes under inward acceleration");
+    near(result.ball.center.z, 0.5,
+         "resting support prevents gravity from moving ball through the plane");
+    near(result.ballBody.velocity.z, 0.0,
+         "resting support does not create a spurious rebound velocity");
+    expect(result.events.empty(),
+           "persistent resting support does not fabricate repeated impact events");
+    near(result.elapsedSeconds, input.durationSeconds,
+         "resting support consumes the full requested duration");
+    near(result.remainingSeconds, 0.0,
+         "resting support leaves no unprocessed time after convergence");
+}
+
 void testAcceleratedBallRejectsUnsupportedRestingContact() {
     WorldStepInput input{0.1, {{0.0, 0.0, 0.5}, 0.5}, {{}, 1.0},
                          {}, {}, 0.5, 0.0, 2};
@@ -347,6 +367,7 @@ int main() {
     testAcceleratedRestingPlayerContactFailsFastUnderInwardAcceleration();
     testAcceleratedTouchingBallCanAccelerateAwayFromPlayer();
     testAcceleratedBallRejectsUnsupportedRestingContact();
+    testAcceleratedStaticPlaneRestingSupportCancelsGravity();
     testDuplicateIdsRejected();
     if (failures != 0) { std::cerr << failures << " test assertion(s) failed\n"; return 1; }
     std::cout << "World step: all tests passed\n";
