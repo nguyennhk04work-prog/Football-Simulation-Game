@@ -3,7 +3,7 @@
 # DOC-005 — Lộ trình phát triển Game Bóng Đá Chân Thực
 
 - Mã: DOC-005
-- Phiên bản: 1.1.8
+- Phiên bản: 1.1.9
 - Trạng thái: ĐỀ XUẤT
 - Thời gian: Chưa cam kết; phụ thuộc kết quả prototype và phê duyệt phạm vi.
 
@@ -98,7 +98,7 @@ Các quyết định DEC-014 đến DEC-026, DEC-012 và nguyên tắc kiến tr
 - **Các kiến nghị chuẩn hóa:** ĐỀ XUẤT; chưa được duyệt thành thiết kế hoặc quyết định.
 
 ### Căn cứ và kết quả
-- Repository đang ở giai đoạn tiền sản xuất; chưa có game build hoặc prototype được xác minh.
+- Repository đang ở giai đoạn tiền sản xuất; chưa có bản game playable được xác minh. Portable C++ simulation-core prototype đã có runtime slices và CI build/test; điều này chưa đồng nghĩa với playable match hoặc Unreal Engine integration.
 - DOC-004 là baseline mô hình dữ liệu; PSCIS và taxonomy Player DNA trong DOC-011 vẫn là đề xuất.
 - Workbook `Bo_danh_muc_nen_tang_game_bong_da_v1.xlsx` đã được kiểm tra toàn bộ 16 sheet, 314 dòng dữ liệu. Kết quả: workbook có cấu trúc danh mục tốt nhưng chưa đủ điều kiện làm schema sản xuất hoặc nguồn nhập dữ liệu thật.
 - Các vấn đề chặn chính: mô hình thực thể/khóa PSCIS chưa đầy đủ; định nghĩa thuộc tính chưa đo lường được; khóa chính ở một số sheet chưa rõ; dữ liệu thực tế chưa có bằng chứng gắn theo từng giá trị.
@@ -227,6 +227,7 @@ Giai đoạn nền dữ liệu đã có baseline khái niệm và bản nháp á
 - **Trạng thái:** ĐÃ CÓ RUNTIME IMPLEMENTATION; CI #73–#76 SUCCESS; Configure, warning-as-error Build và 7/7 CTest suites pass, gồm assertion stable ball ID.
 - CI #77 SUCCESS sau khi bổ sung kiểm thử tính ổn định theo hoán vị thứ tự cầu thủ và advance capsule trong free-flight; không thay đổi runtime production.
 - CI #78 SUCCESS sau khi bổ sung kiểm thử player tĩnh, input immutability và bảo toàn thời gian cả khi hoàn tất lẫn hết contact budget; không thay đổi runtime production.
+- CI #79–#81 SUCCESS cho generic sphere-plane CCD primitive và regression tests; chưa tích hợp plane vào World-Step V1.
 - Phạm vi: một ball sphere và N player capsule tịnh tiến tuyến tính; lọc collision; earliest TOI; tie-break theo player ID; normal/friction response; advance phần thời gian còn lại; ordered contact events.
 - Caller bắt buộc cung cấp duration, restitution, friction và maximum contact iterations. Khi hết budget, trả về remaining time thay vì âm thầm bỏ thời gian.
 - Chưa bao gồm force/gravity integration, rotation, angular response/spin, simultaneous contact manifold, pitch/goal geometry, animation/rig mapping hoặc empirical calibration.
