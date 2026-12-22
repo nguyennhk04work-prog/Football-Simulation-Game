@@ -1,4 +1,4 @@
-<!-- DOC-003 | Kiến trúc kỹ thuật | Phiên bản 1.0.3 | ĐỀ XUẤT | Cập nhật 2026-12-22. Các nguyên tắc kiến trúc và hướng prototype được duyệt theo QLDA-002 ngày 2026-12-22; engine cuối cùng và hiệu năng chờ prototype. -->
+<!-- DOC-003 | Kiến trúc kỹ thuật | Phiên bản 1.0.3 | NGUYÊN TẮC ĐÃ DUYỆT; PROTOTYPE CHỜ KIỂM CHỨNG | Cập nhật 2026-12-22. Các nguyên tắc kiến trúc và hướng prototype được duyệt theo QLDA-002 ngày 2026-12-22; engine cuối cùng và hiệu năng chờ prototype. -->
 
 # Technical Architecture — Baseline
 
