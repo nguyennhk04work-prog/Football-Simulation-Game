@@ -1,4 +1,4 @@
-<!-- DOC-004 | Mô hình dữ liệu | Phiên bản 1.0.4 | BASELINE KHÁI NIỆM ĐÃ DUYỆT | Cập nhật 2026-12-22. Trạng thái quyết định cụ thể theo sổ QLDA-002. -->
+<!-- DOC-004 | Mô hình dữ liệu | Phiên bản 1.0.5 | BASELINE KHÁI NIỆM ĐÃ DUYỆT | Cập nhật 2026-12-22. Trạng thái quyết định cụ thể theo sổ QLDA-002. -->
 
 # Data Model — Baseline
 
@@ -77,3 +77,15 @@ DOC-016 mục 24 và workbook AUD-002 V1.9 bổ sung mô hình lưu trữ theo v
 Workbook V2.0 bổ sung 28 invariant đề xuất: uniqueness cho player-season/profile-competition/value/override; FK và kiểm tra cùng player/season ở quan hệ cha–con; immutable definition version; consistency giữa value_status và value; provenance có điều kiện; foot override chỉ LEFT/RIGHT; monotonic match clock và idempotent event; risk bounds/horizon/exposure; temporal validity; append-only evidence; gameplay gate và revision monotonicity.
 
 22 fixture test logic tham chiếu đạt 22/22 kết quả mong đợi. Đây không phải DB integration/concurrency/migration test. Chưa khóa engine, chưa sinh SQL DDL. G02 chờ review và kiểm thử trên implementation; G10 tiếp tục khóa.
+
+
+## AUD-002 — ánh xạ logic Player DNA (bản nháp)
+
+Workbook V2.1 bổ sung ma trận ánh xạ 88 thuộc tính tới thực thể logic và subsystem. Quy tắc lưu trữ:
+- PlayerSeasonProfile/PlayerAttributeValue là nguồn baseline theo mùa; PlayerCompetitionProfile chỉ lưu sparse delta, fallback về profile mùa cùng definition version.
+- MatchState chứa giá trị ngắn hạn có timestamp; InjuryRiskProfile lưu xác suất rủi ro theo loại/horizon/exposure/model version; không trộn hai lớp này vào baseline.
+- PlayerFootAbilityOverride là sparse theo chân × hành động; PlayerBodyProfile/LocomotionProfile là đề xuất mở rộng cho dữ liệu mô tả.
+- Composite chờ ablation không được xuất hoặc cộng vào gameplay; mọi binding mặc định tắt.
+- MISSING/UNKNOWN không đồng nghĩa 0; mọi value phải giữ definition version và provenance.
+
+Đây là logical mapping, chưa phải DDL/schema vật lý, chưa xác nhận bằng DB integration/concurrency/migration test và không tự cấp quyền gameplay/OVR. Chi tiết 88 dòng và truy vết nằm trong workbook V2.1, sheets 36–38.
