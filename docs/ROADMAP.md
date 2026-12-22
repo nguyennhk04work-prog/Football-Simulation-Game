@@ -1,9 +1,9 @@
-<!-- DOC-005 | Lộ trình phát triển | Phiên bản 1.0.4 | ĐỀ XUẤT | Cập nhật 2026-12-22 -->
+<!-- DOC-005 | Lộ trình phát triển | Phiên bản 1.0.5 | ĐỀ XUẤT | Cập nhật 2026-12-22 -->
 
 # DOC-005 — Lộ trình phát triển Game Bóng Đá Chân Thực
 
 - Mã: DOC-005
-- Phiên bản: 1.0.4
+- Phiên bản: 1.0.5
 - Trạng thái: ĐỀ XUẤT
 - Thời gian: Chưa cam kết; phụ thuộc kết quả prototype và phê duyệt phạm vi.
 
@@ -128,6 +128,6 @@ Dữ liệu nền → prototype vật lý/chuyển động tối thiểu → AI 
 - **Đã hoàn thành trong lượt này:** đọc lại DOC-004, DOC-011, QLDA-002, DOC-014 và workbook sheet 02; lập phương án phân lớp identity, profile theo thời gian, quan hệ đăng ký, kỳ giải/trận đấu và inventory; xác định PK/FK đề xuất, cardinality và 7 câu hỏi cần người dùng quyết định.
 - **Phát hiện trọng yếu:** sheet 02 đang gộp MANAGER_ID hoặc PLAYER_ID vào một loại TENURE; phương án tách ManagerTenure khỏi lịch sử đăng ký cầu thủ. DOC-004 thiếu thực thể CompetitionSeason/Match trong sheet định danh; PSCIS bốn tầng còn phụ thuộc DEC-018 chưa duyệt.
 - **Chưa thực hiện:** chưa sửa DOC-004, workbook hoặc QLDA-002; chưa tạo schema vật lý, migration, import hay validation.
-- **Điều kiện hoàn tất:** người dùng duyệt danh sách thực thể và trả lời các điểm quyết định Q-001 đến Q-007 tại DOC-015; sau đó mới cập nhật mô hình chuẩn và workbook.
+- **Cập nhật Q-001 (2026-12-22):** Người dùng xác nhận phương án C — profile mùa làm nền, profile theo giải chỉ tạo khi cần; chi tiết tại DOC-015 phiên bản 0.1.1.\n- **Còn mở:** Q-002 đến Q-007; chưa cập nhật DOC-004 hoặc workbook.\n- **Điều kiện hoàn tất:** người dùng duyệt danh sách thực thể và xử lý các câu hỏi còn mở tại DOC-015; sau đó mới cập nhật mô hình chuẩn và workbook.
 
 **Lưu ý:** Việc duyệt phạm vi rà soát không đồng nghĩa duyệt các kiến nghị trong DOC-014 hoặc các DEC-014 đến DEC-026.
