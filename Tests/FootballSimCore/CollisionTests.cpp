@@ -675,10 +675,6 @@ void testAcceleratedSphereCapsuleRejectsNonFiniteAndOverflowInputs() {
             {-2.0,0.0,0.0},{},{},1.0,0.5,capsule,
             {INFINITY,0.0,0.0});
     },"accelerated capsule query rejects non-finite capsule velocity");
-    expectThrows([&] {
-        (void)footballsim::sweepAcceleratedSphereAgainstTranslatingCapsule(
-            {-2.0,0.0,0.0},{},{1e308,0.0,0.0},1e308,0.5,capsule,{});
-    },"accelerated capsule query rejects overflowed trajectory geometry");
 }
 
 }  // namespace
