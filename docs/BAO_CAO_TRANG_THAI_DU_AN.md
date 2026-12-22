@@ -1,7 +1,7 @@
 # QLDA-004 — Báo cáo trạng thái dự án
 
 - **Mã tài liệu:** QLDA-004
-- **Phiên bản:** 1.2.8
+- **Phiên bản:** 1.2.9
 - **Trạng thái:** ĐÃ XÁC MINH tại thời điểm 2026-12-22
 - **Ngày cập nhật:** 2026-12-22
 - **Mục đích:** Điểm bắt đầu nhanh cho mọi cuộc trò chuyện và phiên làm việc mới.
@@ -607,3 +607,14 @@ Trước khi thay đổi nội dung đã duyệt, kiểm tra sổ quyết địn
 - Pipeline compile, W0 unit tests, registry 88 thuộc tính, W1 schema/semantic tests, PHY_03 CLI và TECH_03 CLI đều pass.
 - Run #129 xác nhận thay đổi coverage matrix không phá pipeline hiện hữu; bản thân pipeline không kiểm thử logic tính tổng 67 hàng trong CSV.
 - DOC-074 đã được cập nhật riêng lên v0.2.2, thống nhất số liệu 8/67 executable (11.9%), 17/67 typed-draft partial và 42/67 design-only.
+
+
+## 14. Xác minh tiếp nối — hoàn tất fixture CC-01..CC-05 (2026-12-22)
+
+- Bổ sung `CC-02_playable_envelope_loss_synthetic.json`: giữ các quan sát ball-player distance làm dữ liệu hình học thô, sau đó ghi riêng event BALL_EXIT_PLAYABLE_ENVELOPE và CONTROL_LOST; không có ngưỡng khoảng cách hoặc điểm số.
+- Bổ sung `CC-04_opponent_challenge_preemption_synthetic.json`: tackle xảy ra trước challenge window; opportunity INELIGIBLE / NOT_ASSESSED, excluded khỏi eligible cohort, không gán lỗi Close Control.
+- Bổ sung hai focused tests trong `test_close_control_fixtures.py`. Lần CI đầu phát hiện mismatch rule_id trong expected denominator của CC-04; đã sửa fixture để expected/actual nhất quán, không nới validator.
+- GitHub Actions [run #133](https://github.com/nguyennhk04work-prog/Football-Simulation-Game/actions/runs/51028825130) SUCCESS trên commit `f935911a73eea6355768acd3b8acb8d4ab1413e2`; compile, W0 tests, registry 88 thuộc tính, W1 schema/semantic tests, PHY_03 CLI và TECH_03 CLI đều pass.
+- CC-01..CC-05 hiện có fixture/test/CLI evidence. Scenario coverage tổng: **10/67 executable synthetic (14.9%), 17/67 typed-draft partial, 40/67 design-only**.
+- Đây chỉ là technical synthetic evidence; domain/measurement approval, empirical validation, football realism, database integration và runtime gameplay chưa được xác nhận. Production v0.4.0, source definitions, scoring, OVR/G10 và gameplay không đổi.
+- Bước tiếp theo: nhóm TECH_04 Dribbling (DR-01..DR-05), bắt đầu bằng eligibility/attempt taxonomy và opponent/lane feasibility; chỉ triển khai fixture theo common envelope hiện có nếu không cần invent domain threshold.
