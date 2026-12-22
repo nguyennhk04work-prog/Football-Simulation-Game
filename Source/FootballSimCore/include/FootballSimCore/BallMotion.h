@@ -24,6 +24,8 @@ struct BallMotionConfig {
     double restitution{};
     // Tangential velocity retention after impact: 0 = stop, 1 = no loss.
     double groundTangentialRetention{};
+    // Constant horizontal speed loss per second while resting on the ground.
+    double rollingDeceleration{};
 };
 
 class BallMotionSimulator {

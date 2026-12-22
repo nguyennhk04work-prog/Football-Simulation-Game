@@ -77,6 +77,40 @@ void testZeroRestitutionRemovesDownwardVelocity() {
     expectNear(next.velocity.z, 0.0, "zero restitution removes downward velocity");
 }
 
+void testRollingDecelerationSlowsBallWithoutReversal() {
+    const BallMotionSimulator simulator({9.8, 0.0, 0.5, 1.0, 2.0});
+    const auto next = simulator.step(
+        {{0.0, 0.0, 0.0}, {1.2, 1.6, 0.0}},
+        0.5
+    );
+    expectNear(std::hypot(next.velocity.x, next.velocity.y), 1.0,
+               "rolling deceleration reduces horizontal speed by deceleration times dt");
+    expectNear(next.velocity.x, 0.6, "rolling deceleration preserves x direction");
+    expectNear(next.velocity.y, 0.8, "rolling deceleration preserves y direction");
+    expectNear(next.velocity.z, 0.0, "resting ball does not receive artificial gravity bounce");
+    expectNear(next.position.z, 0.0, "resting ball remains on ground plane");
+}
+
+void testRollingDecelerationStopsWithoutReversing() {
+    const BallMotionSimulator simulator({9.8, 0.0, 0.5, 1.0, 10.0});
+    const auto next = simulator.step(
+        {{0.0, 0.0, 0.0}, {1.0, 0.0, 0.0}},
+        1.0
+    );
+    expectNear(std::hypot(next.velocity.x, next.velocity.y), 0.0,
+               "rolling deceleration clamps horizontal speed at zero");
+}
+
+void testRollingDecelerationDoesNotAffectAirborneBall() {
+    const BallMotionSimulator simulator({0.0, 0.0, 0.5, 1.0, 100.0});
+    const auto next = simulator.step(
+        {{0.0, 0.0, 2.0}, {3.0, 4.0, 0.0}},
+        0.1
+    );
+    expectNear(next.velocity.x, 3.0, "rolling deceleration does not affect airborne x velocity");
+    expectNear(next.velocity.y, 4.0, "rolling deceleration does not affect airborne y velocity");
+}
+
 void testDeterministicReplay() {
     const BallMotionSimulator simulator({9.8, 0.0, 0.55, 0.92});
     BallMotionState a{{0.0, 0.0, 2.0}, {3.0, 1.0, 4.0}};
@@ -99,6 +133,8 @@ void testInvalidInputsAreRejected() {
                  "restitution above one is rejected");
     expectThrows([] { BallMotionSimulator invalid({9.8, 0.0, 0.5, -0.1}); },
                  "negative tangential retention is rejected");
+    expectThrows([] { BallMotionSimulator invalid({9.8, 0.0, 0.5, 0.8, -0.1}); },
+                 "negative rolling deceleration is rejected");
 
     const BallMotionSimulator simulator({9.8, 0.0, 0.5, 0.8});
     expectThrows([&] { (void)simulator.step({}, 0.0); },
@@ -115,6 +151,9 @@ int main() {
     testGroundImpactClampsPenetrationAndBounces();
     testGroundImpactAppliesTangentialRetention();
     testZeroRestitutionRemovesDownwardVelocity();
+    testRollingDecelerationSlowsBallWithoutReversal();
+    testRollingDecelerationStopsWithoutReversing();
+    testRollingDecelerationDoesNotAffectAirborneBall();
     testDeterministicReplay();
     testInvalidInputsAreRejected();
 

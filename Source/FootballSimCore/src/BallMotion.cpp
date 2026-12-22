@@ -43,6 +43,9 @@ BallMotionSimulator::BallMotionSimulator(BallMotionConfig config)
         config_.groundTangentialRetention > 1.0) {
         throw std::invalid_argument("groundTangentialRetention must be finite and within [0, 1]");
     }
+    if (!finite(config_.rollingDeceleration) || config_.rollingDeceleration < 0.0) {
+        throw std::invalid_argument("rollingDeceleration must be finite and non-negative");
+    }
 }
 
 BallMotionState BallMotionSimulator::step(
@@ -56,21 +59,40 @@ BallMotionState BallMotionSimulator::step(
     validateVector(state.velocity, "ball velocity must be finite");
 
     Vec3 nextVelocity = state.velocity;
-    nextVelocity.z -= config_.gravityAcceleration * dtSeconds;
+    Vec3 nextPosition{};
 
-    Vec3 nextPosition{
-        state.position.x + nextVelocity.x * dtSeconds,
-        state.position.y + nextVelocity.y * dtSeconds,
-        state.position.z + nextVelocity.z * dtSeconds
-    };
-
-    // A single horizontal ground plane is the only contact modeled in this slice.
-    if (nextPosition.z < config_.groundHeight) {
+    // Resting contact is handled separately from impact so gravity does not
+    // create a repeated artificial bounce on every fixed step.
+    const bool restingOnGround =
+        state.position.z <= config_.groundHeight && state.velocity.z <= 0.0;
+    if (restingOnGround) {
         nextPosition.z = config_.groundHeight;
-        if (nextVelocity.z < 0.0) {
-            nextVelocity.z = -nextVelocity.z * config_.restitution;
-            nextVelocity.x *= config_.groundTangentialRetention;
-            nextVelocity.y *= config_.groundTangentialRetention;
+        nextVelocity.z = 0.0;
+
+        const double horizontalSpeed = std::hypot(nextVelocity.x, nextVelocity.y);
+        const double speedAfterRolling =
+            std::max(0.0, horizontalSpeed - config_.rollingDeceleration * dtSeconds);
+        if (horizontalSpeed > 0.0) {
+            const double scale = speedAfterRolling / horizontalSpeed;
+            nextVelocity.x *= scale;
+            nextVelocity.y *= scale;
+        }
+    } else {
+        nextVelocity.z -= config_.gravityAcceleration * dtSeconds;
+        nextPosition = {
+            state.position.x + nextVelocity.x * dtSeconds,
+            state.position.y + nextVelocity.y * dtSeconds,
+            state.position.z + nextVelocity.z * dtSeconds
+        };
+
+        // A single horizontal ground plane is the only impact surface modeled.
+        if (nextPosition.z < config_.groundHeight) {
+            nextPosition.z = config_.groundHeight;
+            if (nextVelocity.z < 0.0) {
+                nextVelocity.z = -nextVelocity.z * config_.restitution;
+                nextVelocity.x *= config_.groundTangentialRetention;
+                nextVelocity.y *= config_.groundTangentialRetention;
+            }
         }
     }
 
