@@ -51,7 +51,8 @@ struct CertifiedContactGeometryEnclosure {
     const CapsuleCollider& capsuleAtStart,
     const Vec3& capsuleVelocity,
     const numeric::Interval& eventTimeFraction,
-    const CertifiedContactGeometryTolerances& tolerances
+    const CertifiedContactGeometryTolerances& tolerances,
+    const Vec3& capsuleAcceleration = {}
 ) noexcept;
 
 }  // namespace footballsim

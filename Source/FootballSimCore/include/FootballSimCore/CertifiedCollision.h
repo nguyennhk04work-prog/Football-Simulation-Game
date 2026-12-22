@@ -52,4 +52,20 @@ struct CertifiedCcdResult {
     unsigned maxDepth = 80U
 ) noexcept;
 
+// Certified CCD for a sphere and a capsule that both have constant translational
+// acceleration over the queried interval. Geometry is evaluated in the capsule's
+// translating reference frame using relative velocity and relative acceleration.
+[[nodiscard]] CertifiedCcdResult sweepAcceleratedSphereAgainstAcceleratedCapsuleCertified(
+    const Vec3& startCenter,
+    const Vec3& initialVelocity,
+    const Vec3& acceleration,
+    double durationSeconds,
+    double movingRadius,
+    const CapsuleCollider& startCapsule,
+    const Vec3& capsuleInitialVelocity,
+    const Vec3& capsuleAcceleration,
+    double timeTolerance = 1e-9,
+    unsigned maxDepth = 80U
+) noexcept;
+
 }  // namespace footballsim

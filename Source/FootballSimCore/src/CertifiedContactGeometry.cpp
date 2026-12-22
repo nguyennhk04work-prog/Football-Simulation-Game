@@ -88,11 +88,13 @@ CertifiedContactGeometryEnclosure encloseSphereCapsuleContactGeometry(
     const CapsuleCollider& capsuleAtStart,
     const Vec3& capsuleVelocity,
     const Interval& eventTimeFraction,
-    const CertifiedContactGeometryTolerances& tolerances
+    const CertifiedContactGeometryTolerances& tolerances,
+    const Vec3& capsuleAcceleration
 ) noexcept {
     if (!sphereStartCenter.isFinite() || !sphereInitialVelocity.isFinite() ||
         !sphereAcceleration.isFinite() || !capsuleAtStart.segmentStart.isFinite() ||
         !capsuleAtStart.segmentEnd.isFinite() || !capsuleVelocity.isFinite() ||
+        !capsuleAcceleration.isFinite() ||
         !std::isfinite(durationSeconds) || durationSeconds < 0.0 ||
         !std::isfinite(sphereRadius) || sphereRadius <= 0.0 ||
         !std::isfinite(capsuleAtStart.radius) || capsuleAtStart.radius <= 0.0 ||
@@ -111,8 +113,10 @@ CertifiedContactGeometryEnclosure encloseSphereCapsuleContactGeometry(
         return point(position) + point(velocity) * time +
                point(0.5) * point(acceleration) * t2;
     };
-    const auto targetCoordinate = [&](double position, double velocity) noexcept {
-        return point(position) + point(velocity) * time;
+    const auto targetCoordinate = [&](double position, double velocity,
+                                       double acceleration) noexcept {
+        return point(position) + point(velocity) * time +
+               point(0.5) * point(acceleration) * time * time;
     };
 
     const std::array<Interval, 3> ball{
@@ -120,9 +124,12 @@ CertifiedContactGeometryEnclosure encloseSphereCapsuleContactGeometry(
         movingCoordinate(sphereStartCenter.y, sphereInitialVelocity.y, sphereAcceleration.y),
         movingCoordinate(sphereStartCenter.z, sphereInitialVelocity.z, sphereAcceleration.z)};
     const std::array<Interval, 3> target{
-        targetCoordinate(capsuleAtStart.segmentStart.x, capsuleVelocity.x),
-        targetCoordinate(capsuleAtStart.segmentStart.y, capsuleVelocity.y),
-        targetCoordinate(capsuleAtStart.segmentStart.z, capsuleVelocity.z)};
+        targetCoordinate(capsuleAtStart.segmentStart.x, capsuleVelocity.x,
+                         capsuleAcceleration.x),
+        targetCoordinate(capsuleAtStart.segmentStart.y, capsuleVelocity.y,
+                         capsuleAcceleration.y),
+        targetCoordinate(capsuleAtStart.segmentStart.z, capsuleVelocity.z,
+                         capsuleAcceleration.z)};
     if (!validVectorIntervals(ball) || !validVectorIntervals(target)) return uncertain();
 
     const std::array<Interval, 3> relative{

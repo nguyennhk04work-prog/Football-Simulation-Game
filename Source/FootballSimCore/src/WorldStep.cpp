@@ -81,7 +81,7 @@ enum class PersistentSupportAttempt { NotApplicable, Committed, Uncertain, Itera
             return PersistentSupportAttempt::Uncertain;
 
         if (relativeNormalSpeed < -config.maxRelativeNormalSpeed)
-            return PersistentSupportAttempt::Uncertain; // Inward velocity is an impact, not support.
+            return PersistentSupportAttempt::NotApplicable; // Route inward motion to the impact CCD path.
         if (relativeNormalSpeed > config.maxRelativeNormalSpeed ||
             requestedNormalAcceleration >= -config.solverResidualTolerance) {
             unsupportedTouchingContact = true;
@@ -219,9 +219,10 @@ enum class PersistentSupportAttempt { NotApplicable, Committed, Uncertain, Itera
         const auto& player = result.players[i];
         if (ignoredAtCurrentTime.contains(player.id) ||
             !shouldCollide(input.ballFilter, player.filter)) continue;
-        const auto query = sweepAcceleratedSphereAgainstTranslatingCapsuleCertified(
+        const auto query = sweepAcceleratedSphereAgainstAcceleratedCapsuleCertified(
             result.ball.center, result.ballBody.velocity, activeAcceleration,
-            result.remainingSeconds, result.ball.radius, player.capsule, player.body.velocity);
+            result.remainingSeconds, result.ball.radius, player.capsule,
+            player.body.velocity, player.externalAcceleration);
         if (query.status == CcdQueryStatus::Uncertain) return ManifoldAttempt::Uncertain;
         if (query.status == CcdQueryStatus::InvalidInput)
             throw std::invalid_argument("certified capsule CCD rejected world-step input");
@@ -267,7 +268,7 @@ enum class PersistentSupportAttempt { NotApplicable, Committed, Uncertain, Itera
         const auto& player = result.players[found->playerIndex];
         geometryCandidates.push_back({ManifoldTargetKind::PlayerCapsule, player.id, 0U,
                                       player.capsule, player.body.velocity,
-                                      found->hit.timeFraction});
+                                      found->hit.timeFraction, player.externalAcceleration});
     }
 
     const auto geometry = certifySharedContactGeometryManifold(
@@ -292,10 +293,14 @@ enum class PersistentSupportAttempt { NotApplicable, Committed, Uncertain, Itera
         if (player == result.players.end()) return ManifoldAttempt::Uncertain;
         targetPlayerIndices.push_back(
             static_cast<std::size_t>(player - result.players.begin()));
+        const Vec3 targetVelocityAtImpact{
+            player->body.velocity.x + player->externalAcceleration.x * advance,
+            player->body.velocity.y + player->externalAcceleration.y * advance,
+            player->body.velocity.z + player->externalAcceleration.z * advance};
         constraints.push_back({ManifoldTargetKind::PlayerCapsule, contact.targetId,
             contact.featureId,
             {contact.geometry.representativeNormal, contact.geometry.representativePoint, 0.0},
-            player->body});
+            {targetVelocityAtImpact, player->body.inverseMass}});
     }
     const auto solved = solveNormalImpactManifold(
         impactBallBody, constraints, input.restitution,
@@ -319,22 +324,45 @@ enum class PersistentSupportAttempt { NotApplicable, Committed, Uncertain, Itera
             ignoredAtCurrentTime.insert(contact.targetId);
         return ManifoldAttempt::Committed;
     }
-    if (advance == 0.0) {
-        // Prepare zero-time suppression before the world-state commit.
-        for (const auto& contact : geometry.contacts)
-            ignoredAtCurrentTime.insert(contact.targetId);
+    // A positive zero-time impact is reclassified by accelerated CCD on the
+    // next loop: separating contacts become NoHit, while possible reimpact
+    // remains Uncertain. Do not suppress those targets for the whole interval.
+
+    if (!ballAtContact.position.isFinite() || !solved.ballVelocity.isFinite())
+        return ManifoldAttempt::Uncertain;
+    std::vector<CapsuleCollider> capsulesAtContact;
+    std::vector<Vec3> playerVelocitiesAtContact;
+    capsulesAtContact.reserve(result.players.size());
+    playerVelocitiesAtContact.reserve(result.players.size());
+    for (const auto& player : result.players) {
+        const Vec3 delta{
+            player.body.velocity.x * advance +
+                0.5 * player.externalAcceleration.x * advance * advance,
+            player.body.velocity.y * advance +
+                0.5 * player.externalAcceleration.y * advance * advance,
+            player.body.velocity.z * advance +
+                0.5 * player.externalAcceleration.z * advance * advance};
+        const CapsuleCollider moved = translated(player.capsule, delta);
+        const Vec3 velocity = addScaled(
+            player.body.velocity, player.externalAcceleration, advance);
+        if (!moved.segmentStart.isFinite() || !moved.segmentEnd.isFinite() ||
+            !velocity.isFinite())
+            return ManifoldAttempt::Uncertain;
+        capsulesAtContact.push_back(moved);
+        playerVelocitiesAtContact.push_back(velocity);
     }
+    if (std::any_of(solved.targetVelocities.begin(), solved.targetVelocities.end(),
+                    [](const Vec3& velocity) { return !velocity.isFinite(); }))
+        return ManifoldAttempt::Uncertain;
 
     // Allocate event storage before mutating state so allocation failure cannot split the commit.
     result.events.reserve(result.events.size() + geometry.contacts.size());
-    // Atomic commit: all gates have passed; update positions, velocities and events together.
+    // Atomic commit: all geometry, target states, solver and storage gates have passed.
     result.ball.center = ballAtContact.position;
     result.ballBody.velocity = solved.ballVelocity;
-    for (auto& player : result.players) {
-        const Vec3 delta{player.body.velocity.x * advance,
-                         player.body.velocity.y * advance,
-                         player.body.velocity.z * advance};
-        player.capsule = translated(player.capsule, delta);
+    for (std::size_t i = 0; i < result.players.size(); ++i) {
+        result.players[i].capsule = capsulesAtContact[i];
+        result.players[i].body.velocity = playerVelocitiesAtContact[i];
     }
     result.elapsedSeconds += advance;
     result.remainingSeconds -= advance;
@@ -410,10 +438,10 @@ WorldStepResult stepWorld(const WorldStepInput& input) {
                    player.externalAcceleration.y != 0.0 ||
                    player.externalAcceleration.z != 0.0;
         });
+    const bool acceleratedMotion = acceleratedBall || acceleratedPlayers;
     if (input.staticPlane) {
         (void)sweepSphereAgainstPlane(input.ball.center, input.ball.center,
                                       input.ball.radius, *input.staticPlane);
-
     }
 
     std::set<std::uint64_t> ids;
@@ -442,7 +470,8 @@ WorldStepResult stepWorld(const WorldStepInput& input) {
     Vec3 activeAcceleration = input.ballAcceleration;
     bool planeSupportActive = false;
 
-    if (acceleratedPlayers && !input.persistentPlayerSupport) {
+    if (acceleratedPlayers && !input.persistentPlayerSupport &&
+        !input.multiContactManifold && input.players.size() != 1U) {
         result.status = WorldStepStatus::NumericalUncertainty;
         return result;
     }
@@ -460,10 +489,6 @@ WorldStepResult stepWorld(const WorldStepInput& input) {
                 return result;
             }
             if (supportAttempt == PersistentSupportAttempt::Committed) continue;
-            if (acceleratedPlayers) {
-                result.status = WorldStepStatus::NumericalUncertainty;
-                return result;
-            }
         }
         if (acceleratedBall && input.staticPlane && input.players.empty() &&
             !planeSupportActive) {
@@ -495,7 +520,7 @@ WorldStepResult stepWorld(const WorldStepInput& input) {
                 planeSupportActive = true;
             }
         }
-        if (acceleratedBall && input.multiContactManifold) {
+        if (acceleratedMotion && input.multiContactManifold) {
             const auto attempt = tryAcceleratedPlayerManifold(
                 input, result, activeAcceleration, planeSupportActive,
                 ignoredAtCurrentTime, ignoredPlaneAtCurrentTime, processedContacts);
@@ -547,6 +572,8 @@ WorldStepResult stepWorld(const WorldStepInput& input) {
             if (planeHit) {
                 found = true;
                 earliest = planeHit->timeFraction;
+                if (acceleratedMotion && !acceleratedBall)
+                    planeInterval = numeric::Interval::point(planeHit->timeFraction);
                 earliestInterval = planeInterval;
                 selectedIsPlane = true;
                 selected.hit = planeHit;
@@ -584,17 +611,20 @@ WorldStepResult stepWorld(const WorldStepInput& input) {
                 continue;
             }
             const Vec3 playerDisplacement{
-                player.body.velocity.x * result.remainingSeconds,
-                player.body.velocity.y * result.remainingSeconds,
-                player.body.velocity.z * result.remainingSeconds
+                player.body.velocity.x * result.remainingSeconds +
+                    0.5 * player.externalAcceleration.x * result.remainingSeconds * result.remainingSeconds,
+                player.body.velocity.y * result.remainingSeconds +
+                    0.5 * player.externalAcceleration.y * result.remainingSeconds * result.remainingSeconds,
+                player.body.velocity.z * result.remainingSeconds +
+                    0.5 * player.externalAcceleration.z * result.remainingSeconds * result.remainingSeconds
             };
             SweptBallPlayerContactResult candidate{};
             numeric::Interval candidateInterval = numeric::Interval::invalid();
-            if (acceleratedBall) {
-                const auto certified = sweepAcceleratedSphereAgainstTranslatingCapsuleCertified(
+            if (acceleratedMotion) {
+                const auto certified = sweepAcceleratedSphereAgainstAcceleratedCapsuleCertified(
                     result.ball.center, result.ballBody.velocity, activeAcceleration,
                     result.remainingSeconds, result.ball.radius, player.capsule,
-                    player.body.velocity);
+                    player.body.velocity, player.externalAcceleration);
                 if (certified.status == CcdQueryStatus::Uncertain) {
                     result.status = WorldStepStatus::NumericalUncertainty;
                     return result;
@@ -614,17 +644,25 @@ WorldStepResult stepWorld(const WorldStepInput& input) {
                         {result.ball.center, result.ballBody.velocity},
                         activeAcceleration, contactAdvance
                     );
+                    const Vec3 targetVelocityAtImpact{
+                        player.body.velocity.x + player.externalAcceleration.x * contactAdvance,
+                        player.body.velocity.y + player.externalAcceleration.y * contactAdvance,
+                        player.body.velocity.z + player.externalAcceleration.z * contactAdvance
+                    };
                     const CollisionBodyState impactBallBody{
                         impactState.velocity, result.ballBody.inverseMass
                     };
+                    const CollisionBodyState impactPlayerBody{
+                        targetVelocityAtImpact, player.body.inverseMass
+                    };
                     candidate.normalResponse = resolveNormalImpulse(
-                        impactBallBody, player.body, candidate.hit->contact, input.restitution
+                        impactBallBody, impactPlayerBody, candidate.hit->contact, input.restitution
                     );
                     const CollisionBodyState postNormalBall{
                         candidate.normalResponse.firstVelocity, impactBallBody.inverseMass
                     };
                     const CollisionBodyState postNormalPlayer{
-                        candidate.normalResponse.secondVelocity, player.body.inverseMass
+                        candidate.normalResponse.secondVelocity, impactPlayerBody.inverseMass
                     };
                     candidate.frictionResponse = resolveFrictionImpulse(
                         postNormalBall, postNormalPlayer, candidate.hit->contact,
@@ -638,10 +676,15 @@ WorldStepResult stepWorld(const WorldStepInput& input) {
                         : candidate.normalResponse.secondVelocity;
                     if (!candidate.normalResponse.applied &&
                         !candidate.frictionResponse.applied) {
+                        const Vec3 relativeAcceleration{
+                            activeAcceleration.x - player.externalAcceleration.x,
+                            activeAcceleration.y - player.externalAcceleration.y,
+                            activeAcceleration.z - player.externalAcceleration.z
+                        };
                         const double inwardAcceleration =
-                            activeAcceleration.x * candidate.hit->contact.normal.x +
-                            activeAcceleration.y * candidate.hit->contact.normal.y +
-                            activeAcceleration.z * candidate.hit->contact.normal.z;
+                            relativeAcceleration.x * candidate.hit->contact.normal.x +
+                            relativeAcceleration.y * candidate.hit->contact.normal.y +
+                            relativeAcceleration.z * candidate.hit->contact.normal.z;
                         if (inwardAcceleration < 0.0) {
                             result.status = WorldStepStatus::NumericalUncertainty;
                             return result;
@@ -660,7 +703,7 @@ WorldStepResult stepWorld(const WorldStepInput& input) {
             }
             const double time = candidate.hit->timeFraction;
             bool candidateIsEarlier = !found;
-            if (found && acceleratedBall) {
+            if (found && acceleratedMotion) {
                 if (!candidateInterval.isValid() || !earliestInterval.isValid()) {
                     result.status = WorldStepStatus::NumericalUncertainty;
                     return result;
@@ -681,7 +724,7 @@ WorldStepResult stepWorld(const WorldStepInput& input) {
             if (candidateIsEarlier) {
                 found = true;
                 earliest = time;
-                if (acceleratedBall) earliestInterval = candidateInterval;
+                if (acceleratedMotion) earliestInterval = candidateInterval;
                 selectedIndex = i;
                 selected = candidate;
                 selectedIsPlane = false;
@@ -689,13 +732,37 @@ WorldStepResult stepWorld(const WorldStepInput& input) {
         }
 
         if (!found) {
+            if (!ballEnd.isFinite() || !integratedBall.velocity.isFinite()) {
+                result.status = WorldStepStatus::NumericalUncertainty;
+                return result;
+            }
+            std::vector<CapsuleCollider> capsulesAtEnd;
+            std::vector<Vec3> playerVelocitiesAtEnd;
+            capsulesAtEnd.reserve(result.players.size());
+            playerVelocitiesAtEnd.reserve(result.players.size());
+            for (const auto& player : result.players) {
+                const double dt = result.remainingSeconds;
+                const Vec3 delta{
+                    player.body.velocity.x * dt + 0.5 * player.externalAcceleration.x * dt * dt,
+                    player.body.velocity.y * dt + 0.5 * player.externalAcceleration.y * dt * dt,
+                    player.body.velocity.z * dt + 0.5 * player.externalAcceleration.z * dt * dt};
+                const CapsuleCollider moved = translated(player.capsule, delta);
+                const Vec3 velocity = addScaled(
+                    player.body.velocity, player.externalAcceleration, dt);
+                if (!moved.segmentStart.isFinite() || !moved.segmentEnd.isFinite() ||
+                    !velocity.isFinite()) {
+                    result.status = WorldStepStatus::NumericalUncertainty;
+                    return result;
+                }
+                capsulesAtEnd.push_back(moved);
+                playerVelocitiesAtEnd.push_back(velocity);
+            }
+            // Commit free flight only after every body's end state is finite.
             result.ball.center = ballEnd;
             result.ballBody.velocity = integratedBall.velocity;
-            for (auto& player : result.players) {
-                const Vec3 delta{player.body.velocity.x * result.remainingSeconds,
-                                 player.body.velocity.y * result.remainingSeconds,
-                                 player.body.velocity.z * result.remainingSeconds};
-                player.capsule = translated(player.capsule, delta);
+            for (std::size_t i = 0; i < result.players.size(); ++i) {
+                result.players[i].capsule = capsulesAtEnd[i];
+                result.players[i].body.velocity = playerVelocitiesAtEnd[i];
             }
             result.elapsedSeconds += result.remainingSeconds;
             result.remainingSeconds = 0.0;
@@ -721,7 +788,7 @@ WorldStepResult stepWorld(const WorldStepInput& input) {
         }
 
         std::optional<numeric::Interval> eventTimeBracket;
-        if (acceleratedBall) {
+        if (acceleratedMotion) {
             const auto absoluteTime = numeric::Interval::point(result.elapsedSeconds) +
                 numeric::Interval::point(result.remainingSeconds) * earliestInterval;
             if (!absoluteTime.isValid()) {
@@ -735,36 +802,71 @@ WorldStepResult stepWorld(const WorldStepInput& input) {
             {result.ball.center, result.ballBody.velocity},
             activeAcceleration, advance
         );
-        result.ball.center = ballAtContact.position;
-        result.ballBody.velocity = ballAtContact.velocity;
-        for (auto& player : result.players) {
-            const Vec3 delta{player.body.velocity.x * advance,
-                             player.body.velocity.y * advance,
-                             player.body.velocity.z * advance};
-            player.capsule = translated(player.capsule, delta);
+        if (!ballAtContact.position.isFinite() || !ballAtContact.velocity.isFinite() ||
+            !selected.ballVelocity.isFinite() ||
+            !std::isfinite(selected.normalResponse.impulseMagnitude) ||
+            !std::isfinite(selected.frictionResponse.impulseMagnitude)) {
+            result.status = WorldStepStatus::NumericalUncertainty;
+            return result;
         }
-        result.elapsedSeconds += advance;
-        result.remainingSeconds -= advance;
+        const double contactTime = result.elapsedSeconds + advance;
+        if (!std::isfinite(contactTime) || !selected.hit->contact.normal.isFinite() ||
+            !selected.hit->contact.point.isFinite()) {
+            result.status = WorldStepStatus::NumericalUncertainty;
+            return result;
+        }
+
+        std::vector<CapsuleCollider> capsulesAtContact;
+        std::vector<Vec3> playerVelocitiesAtContact;
+        capsulesAtContact.reserve(result.players.size());
+        playerVelocitiesAtContact.reserve(result.players.size());
+        for (const auto& player : result.players) {
+            const Vec3 delta{
+                player.body.velocity.x * advance +
+                    0.5 * player.externalAcceleration.x * advance * advance,
+                player.body.velocity.y * advance +
+                    0.5 * player.externalAcceleration.y * advance * advance,
+                player.body.velocity.z * advance +
+                    0.5 * player.externalAcceleration.z * advance * advance};
+            const CapsuleCollider moved = translated(player.capsule, delta);
+            const Vec3 velocity = addScaled(
+                player.body.velocity, player.externalAcceleration, advance);
+            if (!moved.segmentStart.isFinite() || !moved.segmentEnd.isFinite() ||
+                !velocity.isFinite()) {
+                result.status = WorldStepStatus::NumericalUncertainty;
+                return result;
+            }
+            capsulesAtContact.push_back(moved);
+            playerVelocitiesAtContact.push_back(velocity);
+        }
+        if (!selectedIsPlane && !selected.playerVelocity.isFinite()) {
+            result.status = WorldStepStatus::NumericalUncertainty;
+            return result;
+        }
 
         const auto& hit = *selected.hit;
-        if (selectedIsPlane) {
-            result.events.push_back({
-                result.elapsedSeconds, input.ballId, 0U, hit.contact,
-                selected.normalResponse.impulseMagnitude,
-                selected.frictionResponse.impulseMagnitude,
-                WorldContactTarget::StaticPlane, eventTimeBracket
-            });
-        } else {
-            auto& player = result.players[selectedIndex];
-            result.events.push_back({
-                result.elapsedSeconds, input.ballId, player.id, hit.contact,
-                selected.normalResponse.impulseMagnitude,
-                selected.frictionResponse.impulseMagnitude,
-                WorldContactTarget::Player, eventTimeBracket
-            });
-            player.body.velocity = selected.playerVelocity;
-        }
+        const WorldContactEvent event{
+            contactTime, input.ballId,
+            selectedIsPlane ? 0U : result.players[selectedIndex].id,
+            hit.contact, selected.normalResponse.impulseMagnitude,
+            selected.frictionResponse.impulseMagnitude,
+            selectedIsPlane ? WorldContactTarget::StaticPlane : WorldContactTarget::Player,
+            eventTimeBracket};
+        // Reserve event storage before mutating any world state.
+        result.events.reserve(result.events.size() + 1U);
+
+        // Atomic commit: every body's contact-time pose/velocity and event are ready.
+        result.ball.center = ballAtContact.position;
         result.ballBody.velocity = selected.ballVelocity;
+        for (std::size_t i = 0; i < result.players.size(); ++i) {
+            result.players[i].capsule = capsulesAtContact[i];
+            result.players[i].body.velocity = playerVelocitiesAtContact[i];
+        }
+        if (!selectedIsPlane)
+            result.players[selectedIndex].body.velocity = selected.playerVelocity;
+        result.elapsedSeconds += advance;
+        result.remainingSeconds -= advance;
+        result.events.push_back(event);
         ++processedContacts;
 
         if (earliest > 0.0) {

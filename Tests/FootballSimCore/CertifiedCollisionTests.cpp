@@ -146,6 +146,62 @@ void testCertifiedQueriesReturnUncertainOnArithmeticOverflow() {
            "arithmetic overflow is uncertainty rather than a false no-hit");
 }
 
+
+void testCertifiedAcceleratedCapsuleUsesRelativeAcceleration() {
+    const CapsuleCollider capsule{{0.0, -2.0, 0.0}, {0.0, 2.0, 0.0}, 0.5};
+    const auto acceleratedTarget =
+        footballsim::sweepAcceleratedSphereAgainstAcceleratedCapsuleCertified(
+            {-2.0, 0.0, 0.0}, {}, {}, 1.0, 0.5, capsule, {}, {-4.0, 0.0, 0.0}, 1e-8);
+    expect(acceleratedTarget.status == CcdQueryStatus::Hit &&
+               acceleratedTarget.hit.has_value(),
+           "accelerated target CCD finds impact caused by target acceleration");
+    if (acceleratedTarget.hit) {
+        expect(acceleratedTarget.hit->timeFraction.contains(std::sqrt(0.5)) &&
+                   acceleratedTarget.hit->timeFraction.upper() -
+                       acceleratedTarget.hit->timeFraction.lower() <= 1e-8,
+               "accelerated target TOI bracket encloses analytic root");
+    }
+
+    const auto sharedAcceleration =
+        footballsim::sweepAcceleratedSphereAgainstAcceleratedCapsuleCertified(
+            {-2.0, 0.0, 0.0}, {}, {3.0, 0.0, 0.0}, 1.0, 0.5, capsule,
+            {}, {3.0, 0.0, 0.0}, 1e-8);
+    expect(sharedAcceleration.status == CcdQueryStatus::NoHit,
+           "equal ball and capsule acceleration cancels in relative frame");
+
+    const auto relativeVelocity =
+        footballsim::sweepAcceleratedSphereAgainstAcceleratedCapsuleCertified(
+            {-2.0, 0.0, 0.0}, {}, {}, 1.0, 0.5, capsule,
+            {-2.2, 0.0, 0.0}, {}, 1e-8);
+    expect(relativeVelocity.status == CcdQueryStatus::Hit &&
+               relativeVelocity.hit.has_value(),
+           "accelerated-target query retains linear relative-motion behavior");
+
+    const auto touchingImpact =
+        footballsim::sweepAcceleratedSphereAgainstAcceleratedCapsuleCertified(
+            {-1.0, 0.0, 0.0}, {1.0, 0.0, 0.0}, {}, 1.0, 0.5,
+            capsule, {}, {}, 1e-8);
+    expect(touchingImpact.status == CcdQueryStatus::Hit &&
+               touchingImpact.hit.has_value() &&
+               touchingImpact.hit->timeFraction.lower() == 0.0 &&
+               touchingImpact.hit->timeFraction.upper() == 0.0,
+           "initial touching with inward normal velocity is an impact at time zero");
+
+    const auto separatingTouch =
+        footballsim::sweepAcceleratedSphereAgainstAcceleratedCapsuleCertified(
+            {-1.0, 0.0, 0.0}, {-1.0, 0.0, 0.0}, {-1.0, 0.0, 0.0},
+            1.0, 0.5, capsule, {}, {}, 1e-8);
+    expect(separatingTouch.status == CcdQueryStatus::NoHit,
+           "initial touching with outward normal velocity and acceleration certifies separation");
+
+    const auto possibleReimpact =
+        footballsim::sweepAcceleratedSphereAgainstAcceleratedCapsuleCertified(
+            {-1.0, 0.0, 0.0}, {-1.0, 0.0, 0.0}, {4.0, 0.0, 0.0},
+            1.0, 0.5, capsule, {}, {}, 1e-8);
+    expect(possibleReimpact.status == CcdQueryStatus::Uncertain,
+           "outward touch with inward acceleration fails closed when later reimpact is possible");
+}
+
 }  // namespace
 
 int main() {
@@ -160,6 +216,7 @@ int main() {
     testCertifiedPlaneInitialOverlapReturnsZeroTimeHit();
     testCertifiedCapsuleInitialOverlapAndTouch();
     testCertifiedCapsuleHandlesDegenerateSegment();
+    testCertifiedAcceleratedCapsuleUsesRelativeAcceleration();
     testCertifiedQueriesReturnUncertainOnArithmeticOverflow();
     if (failures != 0) {
         std::cerr << failures << " certified CCD assertion(s) failed\n";
