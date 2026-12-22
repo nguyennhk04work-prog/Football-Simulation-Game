@@ -146,3 +146,6 @@
 
 
 | 2026-12-22 | CHG-041 | Siết validator raw direction/protocol version | Bổ sung EXPECTED_RAW_DIRECTION theo measure, lỗi RAW_DIRECTION_MISMATCH, kiểm tra expected_protocol_version và 2 unit tests. Run #4 (`50977414131`) completed/success trên commit `55becf4a00a12a2ef106761b9bfa4973c43577f5`; CPython 3.12.16, compileall SUCCESS, `Ran 20 tests ... OK` (20/20 PASS). Cập nhật DOC-016 v1.14.0, DOC-009 v1.3.7 và QLDA-005 v1.8.1. PASS chỉ xác nhận 20 unit-test fixtures; không đồng nghĩa scientific validation, coverage đủ 88 thuộc tính hoặc DB integration. | VERIFIED — CI 20/20 UNIT TESTS PASS |
+
+
+| 2026-12-22 | CHG-042 | Nạp nguồn và rà soát trạng thái phiên làm việc | Đối chiếu README, QLDA-001, QLDA-002, QLDA-004, QLDA-005, DOC-011 và các commit mới nhất; xác nhận AUD-002 validator hiện có 20/20 unit tests PASS trên GitHub Actions. Đối chiếu workbook Project V2.1: 39 sheet, 88/88 mapping logic; G01 đạt cấu trúc, G02–G09 còn chờ bằng chứng, G10 khóa; 0/88 thực nghiệm, chưa có DDL/DB integration/migration production. Đây là bản ghi nạp nguồn, không thay đổi quyết định hoặc trạng thái nghiệm thu. Hướng công việc kế tiếp được đề xuất: audit coverage measurement contract cho đủ 88 thuộc tính, rồi mới chốt physical schema và DB integration plan. | ĐÃ GHI NHẬN — NEXT STEP CHỜ TRIỂN KHAI |
