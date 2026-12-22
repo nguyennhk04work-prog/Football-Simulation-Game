@@ -1,7 +1,7 @@
 # DOC-073 — AUD-002 W1 Schema v0.5.0 Typed Extension Draft
 
 - **Document ID:** DOC-073
-- **Version:** 0.1.0
+- **Version:** 0.1.1
 - **Date:** 2026-12-22
 - **Status:** ADDITIVE SCHEMA DRAFT — STRUCTURAL SHAPES ONLY; NOT APPROVED OR WIRED INTO CI
 - **Artifact:** `schemas/aud002_w1/fixture.schema.v0.5.0.draft.json`
@@ -128,6 +128,17 @@ The draft harness currently checks:
 Synthetic tests cover valid cognition and non-cue references, dangling cue, actor mismatch, hindsight evidence, valid shared first-touch references, wrong opportunity observation and post-contact chronology violation.
 
 GitHub Actions run [#50](https://github.com/nguyennhk04work-prog/Football-Simulation-Game/actions/runs/51010896928) SUCCESS. The earlier run #49 exposed a test-fixture construction error (the alleged wrong-opportunity observation was actually linked to the same opportunity); the test was corrected to use a distinct, unresolved opportunity ID and rerun successfully. No production validator behavior was changed.
+
+### 8.1 Shared first-touch canonical identity guards — 2026-12-22
+
+The isolated v0.5 draft semantic harness now additionally rejects:
+- repeated canonical event IDs in the common event list when a shared first-touch extension is present;
+- repeated canonical opportunity IDs, including a non-unique record for the opportunity referenced by the reception track;
+- repeated denominator-membership signatures inside that one canonical opportunity, using denominator ID, scope, endpoint ID and estimand ID.
+
+Three synthetic negative tests cover these cases. The existing v0.4.0 production schema, validator and CLI remain unchanged.
+
+**Important boundary:** these guards detect duplicate representations that reuse the same canonical IDs or duplicate the same denominator membership. They do not identify two different IDs that happen to describe the same physical contact in raw telemetry. That requires an approved upstream event-identity/deduplication rule and reception lifecycle. They also do not inspect a future derived-score namespace, infer reachability, set the post-contact horizon, or establish that a contact was the player's first eligible contact. No score, OVR/G10 or runtime behavior is introduced.
 
 **Explicit limits:** these guards do not determine actor visibility/partial occlusion, cue category, response timeout or closure boundary, false-alarm denominator, feasible action-set semantics, reachability, reception lifecycle, required post-contact horizon, score output or OVR. The shared first-touch temporal labels are structural consistency checks for supplied references, not domain approval of a measurement window. Draft harness remains opt-in and is not called by production CLI.
 
