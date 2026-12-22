@@ -109,3 +109,8 @@ No merge is recommended solely because the six attributes share shot/ball teleme
 ## 8. Explicit non-decisions
 
 No measure IDs, units, numerator/denominator, thresholds, scoring formula, 0–99 anchors, OVR weights, runtime bindings, merge decisions or empirical validation are approved. No production telemetry schema or gameplay subsystem binding is created by this proposal.
+
+
+## 9. Source coverage limitation
+
+Workbook sheet `24_AUD002_TUONG_TAC_BONG` currently contains no dedicated interaction rows for the six OVL-004 shooting attributes. Therefore this proposal uses the attribute definitions and candidate measurement scenarios from sheets 18 and 27, cross-checked against dictionary sheet 04. The event windows in this document are conceptual test proposals only; they are not mapped to approved interaction/event IDs, runtime subsystem contracts or production telemetry. A later interaction-design pass must define and review those events before implementation.
