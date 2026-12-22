@@ -165,7 +165,6 @@
         "opportunity_id": "AG03-OP-001",
         "eligibility_state": "INELIGIBLE",
         "assessment_state": "INVALID",
-        "denominator_membership": false,
         "reason_code": "INVALID_APPROACH_SPEED",
         "denominator_memberships": [
           {
