@@ -227,3 +227,6 @@
 
 
 | 2026-12-22 | CHG-068 | AUD-002 — phân tích sâu cụm OVL-007 | Đối chiếu workbook sheets 04, 19, 25, 27 và ledger; tạo DOC-042 phân biệt thể lực/sustained work capacity (PHY_07), chống chịu mệt mỏi (COND_02), hồi phục (PHY_11) và hiệu quả chạy/running economy (MOVE_06). Xác định PHY_07/COND_02 là cặp merge/child-profile candidate; tách trong-bout decline, between-bout recovery và cost-per-work; phân biệt baseline trait với fatigue/readiness state. Không tạo measure ID, scoring, state lifecycle hay runtime binding. | PROPOSAL — DOMAIN REVIEW REQUIRED |
+
+
+| 2026-12-22 | CHG-069 | AUD-002 — phân tích sâu cụm OVL-008 | Đối chiếu workbook V2.1 sheets 04, 20, 22, 27, 36, 37 và DOC-035; tạo DOC-043 tách cue acquisition, defensive threat perception, spatial representation, prediction, marking, team-shape maintenance, pressing choice, challenge timing và interception execution. Bổ sung pairwise scenario tests, opportunity/context controls và temporal-leakage safeguards. Đăng ký DOC-043 trong danh mục tài liệu. Không merge thuộc tính, không tạo measure ID/scoring, không mở OVR hoặc runtime binding. | PROPOSAL — DOMAIN REVIEW REQUIRED |
