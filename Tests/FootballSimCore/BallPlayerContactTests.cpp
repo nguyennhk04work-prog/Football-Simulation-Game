@@ -138,6 +138,24 @@ void testSweptMovingPlayerCanStrikeStationaryBall() {
     expectNear(result.playerVelocity.x, -5.0, "player receives equal-mass impact response");
 }
 
+
+void testSweptImpactFrictionUsesPostNormalRelativeVelocity() {
+    const auto result = resolveSweptBallPlayerContact(
+        {-5.0, 0.0, 0.0}, {5.0, 0.0, 0.0}, 0.25,
+        {{0.0, -1.0, 0.0}, {0.0, 1.0, 0.0}, 0.25},
+        {},
+        {{10.0, 2.0, 0.0}, 1.0},
+        {{}, 1.0},
+        0.0, 0.5
+    );
+    expect(result.hit.has_value(), "swept impact with tangential motion is detected");
+    expect(result.normalResponse.applied, "swept impact applies normal response before friction");
+    expect(result.frictionResponse.applied, "swept impact applies Coulomb tangential friction");
+    expectNear(result.ballVelocity.x, 5.0, "swept friction preserves post-normal ball x velocity");
+    expectNear(result.ballVelocity.y, 1.0, "swept friction reduces ball tangential velocity");
+    expectNear(result.playerVelocity.y, 1.0, "swept friction transfers tangential velocity to player");
+}
+
 void testSweptMissLeavesBodyVelocitiesUnchanged() {
     const auto result = resolveSweptBallPlayerContact(
         {-5.0, 2.0, 0.0}, {5.0, 2.0, 0.0}, 0.25,
@@ -175,6 +193,7 @@ int main() {
     testSweptFastBallReceivesPlayerCapsuleImpactResponse();
     testSweptMovingPlayerCanStrikeStationaryBall();
     testSweptMissLeavesBodyVelocitiesUnchanged();
+    testSweptImpactFrictionUsesPostNormalRelativeVelocity();
 
     if (failures != 0) {
         std::cerr << failures << " test assertion(s) failed\\n";
