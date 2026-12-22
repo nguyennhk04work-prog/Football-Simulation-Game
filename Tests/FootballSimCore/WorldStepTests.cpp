@@ -424,6 +424,27 @@ void testAcceleratedTwoPlayerManifoldIsPermutationInvariant() {
     }
 }
 
+void testAcceleratedMixedPlanePlayerManifoldFailsClosed() {
+    WorldStepInput input{1.0, {{0.0, 0.0, 5.0}, 0.5},
+                         {{0.0, 0.0, -10.0}, 1.0}, {},
+                         {player(7U, 0.0, 0.0)}, 0.5, 0.0, 8U, 42U};
+    input.players.front().capsule.segmentStart = {-2.0, 0.0, 1.25};
+    input.players.front().capsule.segmentEnd = {2.0, 0.0, 1.25};
+    input.staticPlane = PlaneCollider{{0.0, 0.0, 1.0}, 0.0};
+    input.ballAcceleration = {0.0, 0.0, -0.1};
+    input.multiContactManifold = testManifoldConfig();
+
+    const auto result = stepWorld(input);
+    expect(result.status == WorldStepStatus::NumericalUncertainty,
+           "mixed static-plane/player accelerated cluster remains unsupported");
+    expect(result.events.empty() && result.elapsedSeconds == 0.0 &&
+               result.remainingSeconds == input.durationSeconds,
+           "mixed cluster rejection does not partially commit events or time");
+    expect(result.ball.center.z == input.ball.center.z &&
+               result.ballBody.velocity.z == input.ballBody.velocity.z,
+           "mixed cluster rejection preserves ball state");
+}
+
 void testAcceleratedManifoldGeometryFailureDoesNotCommit() {
     auto input = simultaneousAcceleratedPlayersInput();
     input.multiContactManifold->geometryTolerances.pointDeviation = 1e-30;
@@ -473,6 +494,7 @@ int main() {
     testAcceleratedStaticPlaneRestingSupportCancelsGravity();
     testAcceleratedTwoPlayerManifoldCommitsAtomically();
     testAcceleratedTwoPlayerManifoldIsPermutationInvariant();
+    testAcceleratedMixedPlanePlayerManifoldFailsClosed();
     testAcceleratedManifoldGeometryFailureDoesNotCommit();
     testDuplicateIdsRejected();
     if (failures != 0) { std::cerr << failures << " test assertion(s) failed\n"; return 1; }
