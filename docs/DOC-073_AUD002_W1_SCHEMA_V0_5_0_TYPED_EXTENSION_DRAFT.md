@@ -1,7 +1,7 @@
 # DOC-073 — AUD-002 W1 Schema v0.5.0 Typed Extension Draft
 
 - **Document ID:** DOC-073
-- **Version:** 0.1.6
+- **Version:** 0.1.7
 - **Date:** 2026-12-22
 - **Status:** ADDITIVE SCHEMA DRAFT — STRUCTURAL + DRAFT-ONLY SEMANTIC CHECKS IN CI; NOT DOMAIN OR PRODUCTION APPROVED
 - **Artifact:** `schemas/aud002_w1/fixture.schema.v0.5.0.draft.json`
@@ -187,3 +187,8 @@ Three synthetic tests cover incomplete identity pairs, duplicate keys within one
 ### 8.6 Source identity whitespace guard — 2026-12-22
 
 The draft semantic harness now rejects `source_system_id` or `source_event_id` values that are empty or consist only of whitespace. Values are not silently trimmed or rewritten; this prevents visually blank producer identifiers from entering the namespaced idempotency key. One synthetic negative test covers the whitespace-only case. This remains a source-ingestion integrity check and does not resolve cross-source physical-event aliases or define reception lifecycle. Production v0.4.0 remains unchanged.
+
+
+### 8.7 Reception observation phase exclusivity — 2026-12-22
+
+The draft semantic harness now rejects reuse of the same observation ID across more than one of the three shared reception phases: incoming state, contact, and post-contact. This is an identity/representation invariant, not a definition of the reception lifecycle or post-contact horizon. The guard applies even when timestamps are absent, because chronology comparisons alone cannot detect a duplicated phase assignment in that case. One synthetic negative test covers an observation assigned to both incoming and post-contact. Production v0.4.0 remains unchanged.
