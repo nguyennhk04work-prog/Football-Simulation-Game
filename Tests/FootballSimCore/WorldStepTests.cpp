@@ -632,6 +632,24 @@ void testAcceleratedTargetsShareOneCertifiedManifoldTime() {
          "accelerated target manifold preserves unprocessed remainder");
 }
 
+void testZeroTimeManifoldImpactDoesNotHidePossibleReimpact() {
+    WorldStepInput input{0.25, {{-0.5, 0.0, 0.0}, 0.25},
+                         {{1.0, 0.0, 0.0}, 1.0}, {},
+                         {player(20U, 0.0, 0.0, 1.0), player(10U, 0.0, 0.0, 1.0)},
+                         1.0, 0.0, 8U, 42U};
+    input.players[0].externalAcceleration = {-0.2, 0.0, 0.0};
+    input.players[1].externalAcceleration = {-0.2, 0.0, 0.0};
+    input.multiContactManifold = testManifoldConfig();
+    const auto result = stepWorld(input);
+    expect(result.status == WorldStepStatus::NumericalUncertainty,
+           "possible post-impact recontact remains fail-closed at zero time");
+    expect(result.events.size() == 2U,
+           "zero-time manifold impact is committed before reimpact classification");
+    expect(result.elapsedSeconds == 0.0 &&
+               result.remainingSeconds == input.durationSeconds,
+           "uncertain zero-time reimpact preserves the unadvanced interval");
+}
+
 void testAcceleratedTargetManifoldIsPermutationInvariantAndRepeatable() {
     auto firstInput = simultaneousAcceleratedPlayersInput();
     firstInput.ballAcceleration = {};
@@ -985,6 +1003,7 @@ int main() {
     testAcceleratedTwoPlayerManifoldCommitsAtomically();
     testAcceleratedTargetsShareOneCertifiedManifoldTime();
     testAcceleratedTargetManifoldIsPermutationInvariantAndRepeatable();
+    testZeroTimeManifoldImpactDoesNotHidePossibleReimpact();
     testAcceleratedTwoPlayerManifoldIsPermutationInvariant();
     testAcceleratedObliqueDynamicPlayerManifold();
     testAcceleratedThreePlayerManifold();
