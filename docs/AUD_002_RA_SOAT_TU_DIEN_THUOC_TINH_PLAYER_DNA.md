@@ -538,3 +538,42 @@ Trong bản V1.7, phân bố lớp là: 80 `BASELINE_ABILITY`, 2 `BASELINE_COMPO
 - Một số thuộc tính nền vẫn có thể chồng lấn về mặt nhân quả; cần ablation, kiểm tra độ tin cậy và giá trị dự báo tăng thêm.
 - Chưa có điểm neo định lượng 0–99; chưa hiệu chuẩn theo dữ liệu cầu thủ; chưa phê duyệt OVR, modifier gameplay hay import production.
 - Bản Excel V1.7 hiện được tạo trong phiên làm việc; cần đưa file nhị phân vào thư mục repository sau khi có đường đồng bộ tệp phù hợp. Không ghi nhận rằng file đã được commit.
+
+
+## 21. Ma trận chồng lấn liên nhóm và kế hoạch ablation
+
+**Trạng thái:** RÀ SOÁT RỦI RO KHÁI NIỆM; CHƯA KẾT LUẬN GỘP/XÓA.  
+Mục tiêu là chỉ ra các cặp/nhóm có nguy cơ cùng giải thích một kết quả gameplay. Có quan hệ tương quan hoặc cùng xuất hiện trong một pha bóng không đủ chứng minh trùng lặp. Mỗi cặp phải được kiểm tra bằng scenario giữ biến gần nghĩa ổn định, đo giá trị dự báo tăng thêm và thử tắt từng biến.
+
+| Ưu tiên | Cặp/nhóm cần kiểm tra | Nguy cơ tính trùng | Cách tách bằng test/telemetry | Điều kiện quyết định |
+|---|---|---|---|---|
+| P0 | ATTR_TECH_01 Kiểm soát bóng / TECH_02 Chạm bước một / TECH_03 Khống chế bóng gần / BALL_01 Tiếp xúc đầu tiên / BALL_04 Ổn định chạm bóng | Cùng ảnh hưởng khoảng cách bóng, lỗi chạm và giữ quyền kiểm soát; có thể lặp kết quả một lần chạm thành nhiều modifier. | Gắn sự kiện theo từng touch: first-touch vs touch sequence; tách chất lượng lần chạm, khoảng cách thao tác liên tục, quyền kiểm soát qua chuỗi và độ phân tán qua nhiều lần lặp. | Mỗi thuộc tính phải dự báo một chỉ tiêu khác nhau hoặc chứng minh phần phương sai riêng; nếu không thì không cho cùng tác động một biến vật lý. |
+| P0 | PHY_01 Tăng tốc / PHY_08 Sức bùng nổ / MOVE_04 Tốc độ bước đầu | Cùng ảnh hưởng gia tốc ngắn và thời gian vài mét đầu. | Test xuất phát chạy thẳng, test phát lực nhanh không chạy, test vài bước đầu; ghi lực/đường cong vận tốc và thời gian mốc. | Sức bùng nổ chỉ giữ độc lập nếu dự báo được nhiều hành động phát lực ngoài chạy; MOVE_04 phải có giá trị riêng ngoài PHY_01. |
+| P0 | PHY_03 Nhanh nhẹn / MOVE_01 Bán kính xoay / MOVE_02 Giảm tốc / MOVE_03 Đổi hướng | Một thao tác đổi hướng có thể bị tính bốn lần. | Tách quỹ đạo hình học, năng lực hãm, thay đổi vector vận tốc và bài tổng hợp phản ứng tín hiệu; ghi vận tốc đầu/cuối, góc, quãng hãm, bán kính. | Thuộc tính tổng hợp Nhanh nhẹn không được cộng lại toàn bộ thành phần nếu chưa chứng minh giá trị dự báo độc lập. |
+| P0 | PHY_07 Thể lực / PHY_11 Khả năng hồi phục / COND_02 Chống chịu mệt mỏi / MOVE_06 Hiệu quả chạy | Cùng tác động suy giảm hiệu suất, chi phí vận động và khả năng trở lại trạng thái nền. | Đo tải ban đầu, độ dốc suy giảm theo tải, chi phí trên đơn vị công việc và đường cong hồi phục sau tải ở các phiên riêng. | Tách nguồn dự trữ/duy trì hoạt động, khả năng chống suy giảm, hiệu quả kinh tế vận động và tốc độ hồi phục; không dùng một biến stamina runtime cho cả bốn. |
+| P0 | MENTAL_05 Nhận thức / MENTAL_06 Nhận thức không gian / MENTAL_02 Phán đoán / MENTAL_03 Ra quyết định / MENTAL_07 Tư duy chiến thuật | Chuỗi nhận tín hiệu–biểu diễn không gian–dự báo–chọn hành động có thể bị nhập vào một điểm quyết định tổng hợp. | Dùng bài test theo từng mốc thời gian: phát hiện tín hiệu, tái tạo vị trí, dự báo sự kiện, chọn phương án; lưu cả độ chính xác và thời điểm. | Mỗi biến chỉ tác động đúng giai đoạn pipeline; không dùng kết quả cuối pha làm proxy cho tất cả giai đoạn. |
+| P0 | ATTACK_01 Chọn vị trí / ATTACK_02 Di chuyển không bóng / ATTACK_03 Di chuyển trong vòng cấm / ATTACK_04 Canh thời điểm chạy / ATTACK_05 Khai thác khoảng trống | Kết quả tạo cơ hội hoặc nhận bóng có thể bị tính cho vị trí, quỹ đạo, thời điểm và nhận diện khoảng trống cùng lúc. | Lưu trajectory, vị trí tại từng thời điểm, thời điểm khởi chạy, vùng trống có sẵn, tuyến chuyền khả thi và vai trò/chỉ dẫn. | Tách trạng thái vị trí, chất lượng quỹ đạo, đồng bộ thời gian và nhận diện/chiếm lĩnh khoảng trống; kiểm tra theo vai trò. |
+| P0 | DEF_01 Nhận thức phòng ngự / DEF_02 Cắt đường chuyền / DEF_07 Giữ vị trí / DEF_08 Tư duy áp sát / DEF_09 Canh thời điểm tranh chấp | Cùng có thể giải thích việc phòng ngự thành công hoặc chặn pha bóng. | Ghi nhận biết tín hiệu, vị trí trước hành động, quyết định hướng ép, thời điểm can thiệp và kỹ thuật thực thi thành các event riêng. | Không dùng tỷ lệ cắt bóng/tắc bóng cuối cùng làm điểm cho cả nhận thức, định vị, quyết định và timing. |
+| P0 | GK_01 Phản xạ / GK_02 Bay người / GK_04 Chọn vị trí / GK_05 Phán đoán / GK_06 Đối mặt | Cùng ảnh hưởng xác suất cứu thua; Đối mặt có thể là composite bao hàm toàn bộ thành phần. | Ghi dự báo trước sút, vị trí trước sút, độ trễ phản ứng, khả năng vươn tới và quyết định 1v1; chạy ablation bỏ GK_06 trước. | GK_06 chỉ được dùng độc lập nếu tăng giá trị dự báo ngoài bốn thành phần và không nhân đôi tác động gameplay. |
+| P0 | GK_07 Kiểm soát bóng bổng / GK_03 Bắt bóng / GK_08 Đấm bóng / BALL_06 Khống chế bóng bổng | Cùng xuất hiện trong bóng bổng nhưng khác vai trò, bối cảnh và cách kết thúc pha bóng. | Phân biệt thủ môn/cầu thủ sân; tách đọc điểm rơi, chiếm lĩnh vùng, bắt dính và đấm giải nguy theo sự kiện. | Không dùng chung một chỉ số “aerial control” cho thủ môn và cầu thủ sân; tách kỹ thuật kết thúc khỏi năng lực xử lý tình huống. |
+| P1 | BALL_02 Hướng đỡ bóng / MOVE_07 Hướng thân người / BALL_07 Phối hợp thân người với bóng / MOVE_08 Điều phối chuyển động | Cùng chịu ảnh hưởng tư thế và đồng bộ cơ thể trong tình huống nhận bóng/chuyển động. | Ghi hướng bóng sau chạm, hướng thân/hông, sai số tư thế–bóng và đồng bộ toàn thân trong bài test có/không bóng. | BALL_07 chỉ giữ phần phối hợp đặc thù cơ thể–bóng; MOVE_08 chỉ giữ phối hợp vận động tổng quát. |
+| P1 | COND_01 Độ ổn định phong độ / BALL_04 Độ ổn định khi chạm bóng / MENTAL_01 Bình tĩnh | Các dạng “ổn định” khác cấp độ: nhiều trận, nhiều lần chạm và phản ứng dưới áp lực. | Dùng ba cửa sổ đo độc lập: chuỗi trận đã điều chỉnh, lặp touch trong điều kiện tương đương, chênh lệch hiệu suất áp lực/đối chứng. | Không tái sử dụng cùng variance score; phải nêu rõ đơn vị phân tích và khoảng thời gian. |
+| P1 | COND_04 Độ sắc bén / COND_05 Mức nhạy với phong độ / COND_01 Độ ổn định phong độ | Có thể nhầm trạng thái hiện tại, độ dốc phản ứng với trạng thái và biến thiên hiệu suất dài hạn. | Dữ liệu dọc theo thời gian: state value tại từng mốc, phản ứng hiệu suất với thay đổi state, variance dài hạn sau điều chỉnh. | COND_04 là state; COND_05 là tham số phản ứng; COND_01 là độ ổn định phần dư. Không nhập chung. |
+| P1 | BALL_03 Bảo vệ bóng / PHY_05 Sức mạnh / PHY_04 Thăng bằng / TECH_05 Che chắn bóng | Cùng có thể giải thích khả năng giữ bóng khi tranh chấp. | Tách lực/khối lượng, ổn định trọng tâm, kỹ năng che bóng và kết quả giữ quyền kiểm soát trong điều kiện áp lực tương đương. | Bảo vệ bóng không được trở thành modifier cộng dồn toàn bộ sức mạnh, thăng bằng và kỹ năng che chắn. |
+
+### 21.1. Quy trình ablation bắt buộc
+
+1. Xây dựng baseline chỉ dùng bối cảnh, vai trò, trạng thái và biến vật lý không thuộc tính.
+2. Thêm từng thuộc tính đơn lẻ; đo mức cải thiện dự báo/điều khiển trên tập tình huống giữ riêng.
+3. Thêm theo cặp/nhóm; đo tương tác và phần phương sai tăng thêm.
+4. Tắt từng thuộc tính trong nhóm; so sánh thay đổi chất lượng quyết định, hành động và kết quả có điều kiện.
+5. Kiểm tra theo vị trí, vai trò, mức năng lực, độ khó và nhóm dữ liệu để phát hiện thiên lệch.
+6. Chỉ cho phép hai thuộc tính cùng tác động một đầu ra nếu có cơ chế tách biệt, telemetry phân giải được và kết quả ablation chứng minh đóng góp độc lập.
+7. Lưu phiên bản dữ liệu, seed, cấu hình mô phỏng, metric, confidence interval và kết quả kiểm thử để tái lập.
+
+### 21.2. Cổng quyết định
+
+- **Giữ độc lập:** có định nghĩa khác nhau, phép đo riêng, độ tin cậy đủ và giá trị dự báo tăng thêm.
+- **Giữ nhưng chỉ dùng mô tả/state:** dữ liệu chưa chứng minh chiều tốt/xấu hoặc quan hệ nhân quả với gameplay.
+- **Tạm khóa tác động gameplay:** thuộc tính tổng hợp/bao hàm hoặc chưa có ablation.
+- **Đề xuất gộp/loại:** chỉ sau khi kiểm thử chứng minh không có giá trị riêng; phải lập quyết định mới, không tự động sửa 88 mã.
