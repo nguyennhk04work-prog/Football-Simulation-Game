@@ -1,7 +1,7 @@
 # DOC-009 — Danh mục tài liệu chuẩn của dự án
 
 - **Mã tài liệu:** DOC-009
-- **Phiên bản:** 1.3.5
+- **Phiên bản:** 1.3.6
 - **Trạng thái:** ĐÃ XÁC MINH
 - **Ngày cập nhật:** 2026-12-22
 - **Định nghĩa:** Danh mục tra cứu tài liệu chính thức trong kho dự án.
@@ -80,3 +80,6 @@
 
 
 - CI AUD-002 run #2 `50977243872`: compileall SUCCESS, unittest 18/18 PASS trên CPython 3.12.16; run #1 chỉ lỗi setup-python trước test và đã được sửa.
+
+
+- Validator AUD-002 đã được siết thêm raw-direction mapping theo measure và kiểm tra expected protocol version; bổ sung 2 test. Run #2 trước đó pass 18/18; run #4 cho 20 test đang QUEUED, chưa có kết quả mới.
