@@ -42,11 +42,6 @@ WorldStepResult stepWorld(const WorldStepInput& input) {
     const bool acceleratedBall = input.ballAcceleration.x != 0.0 ||
                                  input.ballAcceleration.y != 0.0 ||
                                  input.ballAcceleration.z != 0.0;
-    if (acceleratedBall && !input.players.empty()) {
-        throw std::invalid_argument(
-            "accelerated ball motion currently requires an empty player list; curved ball-player CCD is not supported"
-        );
-    }
     if (input.staticPlane) {
         (void)sweepSphereAgainstPlane(input.ball.center, input.ball.center,
                                       input.ball.radius, *input.staticPlane);
@@ -155,11 +150,62 @@ WorldStepResult stepWorld(const WorldStepInput& input) {
                 player.body.velocity.y * result.remainingSeconds,
                 player.body.velocity.z * result.remainingSeconds
             };
-            const auto candidate = resolveSweptBallPlayerContact(
-                result.ball.center, ballEnd, result.ball.radius, player.capsule,
-                playerDisplacement, result.ballBody, player.body,
-                input.restitution, input.frictionCoefficient
-            );
+            SweptBallPlayerContactResult candidate{};
+            if (acceleratedBall) {
+                candidate.hit = sweepAcceleratedSphereAgainstTranslatingCapsule(
+                    result.ball.center, result.ballBody.velocity, input.ballAcceleration,
+                    result.remainingSeconds, result.ball.radius, player.capsule,
+                    player.body.velocity
+                );
+                if (candidate.hit) {
+                    const double contactAdvance =
+                        result.remainingSeconds * candidate.hit->timeFraction;
+                    const BallMotionState impactState = integrateConstantAcceleration(
+                        {result.ball.center, result.ballBody.velocity},
+                        input.ballAcceleration, contactAdvance
+                    );
+                    const CollisionBodyState impactBallBody{
+                        impactState.velocity, result.ballBody.inverseMass
+                    };
+                    candidate.normalResponse = resolveNormalImpulse(
+                        impactBallBody, player.body, candidate.hit->contact, input.restitution
+                    );
+                    const CollisionBodyState postNormalBall{
+                        candidate.normalResponse.firstVelocity, impactBallBody.inverseMass
+                    };
+                    const CollisionBodyState postNormalPlayer{
+                        candidate.normalResponse.secondVelocity, player.body.inverseMass
+                    };
+                    candidate.frictionResponse = resolveFrictionImpulse(
+                        postNormalBall, postNormalPlayer, candidate.hit->contact,
+                        candidate.normalResponse.impulseMagnitude, input.frictionCoefficient
+                    );
+                    candidate.ballVelocity = candidate.frictionResponse.applied
+                        ? candidate.frictionResponse.firstVelocity
+                        : candidate.normalResponse.firstVelocity;
+                    candidate.playerVelocity = candidate.frictionResponse.applied
+                        ? candidate.frictionResponse.secondVelocity
+                        : candidate.normalResponse.secondVelocity;
+                    if (!candidate.normalResponse.applied &&
+                        !candidate.frictionResponse.applied) {
+                        const double inwardAcceleration =
+                            input.ballAcceleration.x * candidate.hit->contact.normal.x +
+                            input.ballAcceleration.y * candidate.hit->contact.normal.y +
+                            input.ballAcceleration.z * candidate.hit->contact.normal.z;
+                        if (inwardAcceleration < 0.0) {
+                            throw std::invalid_argument(
+                                "accelerated world step does not yet support an unresolved resting ball-player contact under inward acceleration"
+                            );
+                        }
+                    }
+                }
+            } else {
+                candidate = resolveSweptBallPlayerContact(
+                    result.ball.center, ballEnd, result.ball.radius, player.capsule,
+                    playerDisplacement, result.ballBody, player.body,
+                    input.restitution, input.frictionCoefficient
+                );
+            }
             if (!candidate.hit) {
                 continue;
             }
