@@ -575,7 +575,7 @@ void testAcceleratedTargetsShareOneCertifiedManifoldTime() {
     auto input = simultaneousAcceleratedPlayersInput();
     input.ballAcceleration = {};
     for (auto& target : input.players) {
-        target.externalAcceleration = {-0.2, 0.0, 0.0};
+        target.externalAcceleration = {0.2, 0.0, 0.0};
         target.body.inverseMass = 1.0;
     }
     const auto result = stepWorld(input);
@@ -598,7 +598,7 @@ void testAcceleratedTargetsShareOneCertifiedManifoldTime() {
                "accelerated target manifold solves a nonzero coupled impact");
     }
     for (const auto& target : result.players) {
-        expect(target.externalAcceleration.x == -0.2,
+        expect(target.externalAcceleration.x == 0.2,
                "manifold commit preserves each target's external acceleration");
         expect(target.body.velocity.isFinite(),
                "manifold commit leaves finite target velocity");
