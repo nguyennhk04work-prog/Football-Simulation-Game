@@ -62,6 +62,8 @@ void testIterationLimitReturnsUnconsumedTime() {
     expect(result.status == WorldStepStatus::ContactIterationLimitReached,
            "contact budget exhaustion is explicit");
     expect(result.remainingSeconds > 0.0, "unconsumed time is returned, not silently discarded");
+    near(result.elapsedSeconds + result.remainingSeconds, input.durationSeconds,
+         "iteration-limited world step conserves requested time");
 }
 
 void testPlayerOrderDoesNotChangeStableContactSelection() {
@@ -99,6 +101,39 @@ void testFreeFlightAdvancesEveryPlayerCapsule() {
          "elapsed and remaining time conserve requested duration");
 }
 
+void testStaticPlayerDoesNotGainVelocity() {
+    WorldStepInput input{1.0, {{-5.0, 0.0, 0.0}, 0.25}, {{10.0, 0.0, 0.0}, 1.0},
+                         {}, {player(5, 0.0, 0.0, 0.0)}, 1.0, 0.0, 2, 42};
+    const auto result = stepWorld(input);
+    expect(!result.events.empty(), "static player collision is recorded");
+    near(result.players.front().body.velocity.x, 0.0,
+         "zero-inverse-mass player remains static after collision");
+    near(result.ballBody.velocity.x, -10.0,
+         "elastic collision reflects ball from static player");
+}
+
+void testWorldStepDoesNotMutateCallerInput() {
+    WorldStepInput input{0.5, {{-5.0, 0.0, 0.0}, 0.25}, {{10.0, 0.0, 0.0}, 1.0},
+                         {}, {player(8, 0.0, 0.0)}, 0.0, 0.0, 2, 42};
+    const auto originalBall = input.ball;
+    const auto originalBallBody = input.ballBody;
+    const auto originalPlayer = input.players.front();
+    const auto result = stepWorld(input);
+    expect(result.status == WorldStepStatus::Completed,
+           "input-ownership scenario completes");
+    near(input.ball.center.x, originalBall.center.x,
+         "world step does not mutate caller ball geometry");
+    near(input.ballBody.velocity.x, originalBallBody.velocity.x,
+         "world step does not mutate caller ball velocity");
+    near(input.players.front().capsule.segmentStart.x,
+         originalPlayer.capsule.segmentStart.x,
+         "world step does not mutate caller player geometry");
+    near(input.players.front().body.velocity.x, originalPlayer.body.velocity.x,
+         "world step does not mutate caller player velocity");
+    near(result.elapsedSeconds + result.remainingSeconds, input.durationSeconds,
+         "completed world step conserves requested time");
+}
+
 void testDuplicateIdsRejected() {
     WorldStepInput input{0.1, {{}, 0.25}, {{}, 1.0}, {},
                          {player(4, 1.0, 0.0), player(4, 2.0, 0.0)}, 0.0, 0.0, 2};
@@ -113,6 +148,8 @@ int main() {
     testIterationLimitReturnsUnconsumedTime();
     testPlayerOrderDoesNotChangeStableContactSelection();
     testFreeFlightAdvancesEveryPlayerCapsule();
+    testStaticPlayerDoesNotGainVelocity();
+    testWorldStepDoesNotMutateCallerInput();
     testDuplicateIdsRejected();
     if (failures != 0) { std::cerr << failures << " test assertion(s) failed\n"; return 1; }
     std::cout << "World step: all tests passed\n";
