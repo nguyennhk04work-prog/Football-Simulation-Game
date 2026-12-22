@@ -29,6 +29,8 @@ Engine được đề xuất cho prototype; quyết định khóa engine cuối 
 - [Sổ đăng ký quyết định](docs/SO_DANG_KY_QUYET_DINH.md)
 - [Quy chuẩn mã định danh, trạng thái và phiên bản](docs/QUY_CHUAN_MA_VA_PHAN_LOAI.md)
 - [Nhật ký thay đổi](docs/NHAT_KY_THAY_DOI.md)
+- [Danh mục tài liệu chuẩn](docs/DANH_MUC_TAI_LIEU.md)
+- [Báo cáo rà soát và hợp nhất dữ liệu](docs/BAO_CAO_RA_SOAT_HOP_NHAT.md)
 
 ## Tài liệu
 - [Project Charter](docs/PROJECT_CHARTER.md)
