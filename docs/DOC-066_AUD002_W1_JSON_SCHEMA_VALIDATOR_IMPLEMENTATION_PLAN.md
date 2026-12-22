@@ -3,7 +3,7 @@
 - **Mã tài liệu:** DOC-066
 - **Phiên bản:** 0.1.0
 - **Ngày:** 2026-12-22
-- **Trạng thái:** IMPLEMENTATION PLAN — CHỜ REVIEW; CHƯA CÓ W1 VALIDATOR/JSON SCHEMA ĐƯỢC TRIỂN KHAI
+- **Trạng thái:** IMPLEMENTATION CANDIDATE ĐÃ TRIỂN KHAI VÀ CI PASS; CHỜ DOMAIN/PRODUCTION REVIEW
 - **Phụ thuộc:** DOC-061, DOC-062, DOC-063 v0.4.0, DOC-064, DOC-065, DEC-027
 - **Phạm vi:** Định nghĩa cách triển khai kiểm tra fixture W1 theo hướng bổ sung, tương thích ngược với W0.
 
@@ -101,7 +101,7 @@ Validator chỉ kiểm tra sự hiện diện và tính nhất quán của khai 
 4. Nếu dự án yêu cầu không dependency, chỉ được xây structural validator giới hạn bằng standard library và phải gọi đúng tên là “W1 structural validator”, không tuyên bố JSON Schema compliance.
 5. W0 test suite phải chạy nguyên trạng trong cùng workflow sau mọi thay đổi; W1 dependency không được import từ module W0.
 
-**Khuyến nghị:** Chưa thêm dependency hoặc viết mã trong bước DOC-066. Trước tiên xác nhận chính sách dependency, sau đó chọn một trong hai phương án trên bằng thay đổi có ghi nhận.
+**Kết quả triển khai:** Đã chọn phương án dependency riêng cho W1: `jsonschema==4.23.0`, pin trong `requirements-w1.txt`; W0 vẫn standard-library-only. JSON Schema Draft 2020-12, W1 semantic validator, CLI và test đã được triển khai theo DOC-067. Đây là lựa chọn kỹ thuật cho implementation candidate, không phải phê duyệt production dependency policy.
 
 ## 5. Ma trận kiểm thử bắt buộc
 
@@ -169,3 +169,16 @@ DOC-066 hoàn thành vai trò kế hoạch khi:
 - có các gate độc lập cho kỹ thuật, tương thích và domain approval.
 
 **Kết luận:** Đây là kế hoạch triển khai, không phải bằng chứng validator đã tồn tại hoặc chạy thành công. Bước tiếp theo là hoàn tất Gate 0 và quyết định dependency policy; chỉ sau đó mới tạo schema/mã W1.
+
+
+## 9. Kết quả thực thi sau DOC-066 — DOC-067
+
+- Đã triển khai W1 package độc lập, JSON Schema Draft 2020-12, semantic validator, CLI và W1 unit tests; xem DOC-067.
+- GitHub Actions run 51004438026 hoàn tất SUCCESS, gồm W0 unit tests, registry validator, W1 schema/semantic tests và CLI trên ba fixture PHY_03 synthetic.
+- W0 module/test không bị sửa; dependency JSON Schema được cô lập ở W1.
+- Workflow đã bổ sung trigger khi schema, dependency, W1 package hoặc fixture W1 thay đổi.
+- Kết quả chỉ chứng minh kiểm tra cấu trúc/logic dữ liệu trong phạm vi hiện tại; không phải domain approval, empirical validation hoặc production readiness.
+- DOC-063 vẫn là candidate; schema implementation cần review đầy đủ với DOC-063 và mở rộng test coverage trước khi dùng cho các fixture/attribute khác.
+- Các gate chưa hoàn thành: domain/measurement approval; production vocabulary/dictionary; estimand/censoring policy; xác minh V2.2; DB integration/migration; không mở OVR/G10/runtime.
+
+**Kết luận cập nhật:** DOC-066 đã chuyển từ implementation plan sang implementation candidate có CI pass trong phạm vi PHY_03 synthetic slice. DOC-067 là hồ sơ kết quả kỹ thuật; mọi giới hạn và non-decisions tại DOC-063/064/065 vẫn có hiệu lực.
