@@ -49,7 +49,7 @@ Không được mô tả các đề xuất này là quyết định chính thứ
 - Nhóm FT có thêm kiểm tra cấu trúc draft chống trùng canonical event ID, canonical opportunity ID và denominator membership; 3 kiểm thử âm mới đã chạy qua GitHub Actions run #61.
 - Production validator/schema v0.4.0 không thay đổi; typed draft v0.5.0 chưa được đưa vào CLI/CI như contract sản xuất.
 - Coverage CI đã xác minh: 7/67 scenario rows có fixture + production CLI; 17/67 ở mức typed draft partial; 43/67 design-only. CC-01 qua CI #114; CC-03 intentional release qua CI #119. FT vẫn chờ domain/measurement review.
-- CC-05 tracking dropout đã có fixture và 3 kiểm thử riêng; GitHub Actions #122 đang chờ runner. Fixture giữ hai quan sát hợp lệ, endpoint cuối CENSORED và opportunity PARTIAL; chưa tính vào coverage executable cho đến khi CI thành công.
+- CC-05 tracking dropout đã có fixture và 3 kiểm thử riêng; GitHub Actions #122 đang chờ runner. Fixture giữ hai quan sát hợp lệ, endpoint cuối PARTIAL với missingness marker null/DROPPED và opportunity PARTIAL; chưa tính vào coverage executable cho đến khi CI thành công. Lần kiểm thử đầu phát hiện xung đột schema/validator đối với CENSORED; đã tránh thay đổi contract sản xuất.
 - Không có thay đổi điểm thuộc tính, OVR/G10 hoặc runtime gameplay.
 
 ## 4.2 Cập nhật AUD-002 W1 — FT dedup assertion
