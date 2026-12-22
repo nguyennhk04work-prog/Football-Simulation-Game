@@ -335,6 +335,108 @@ void testAcceleratedRestingPlayerContactFailsFastUnderInwardAcceleration() {
            "unresolved initial resting player contact returns uncertainty without advancing time");
 }
 
+void testAcceleratedKinematicPlayerPersistentSupportCancelsInwardAcceleration() {
+    WorldStepInput input{0.25, {{-0.5, 0.0, 0.0}, 0.25}, {{}, 1.0},
+                         {}, {player(1U, 0.0, 0.0, 0.0)}, 0.5, 0.0, 8U, 42U};
+    input.ballAcceleration = {8.0, 0.0, 0.0};
+    input.persistentPlayerSupport = testPersistentSupportConfig();
+    const auto result = stepWorld(input);
+    expect(result.status == WorldStepStatus::Completed,
+           "certified kinematic player support completes");
+    near(result.ball.center.x, -0.5,
+         "persistent support prevents inward acceleration from penetrating capsule");
+    near(result.ballBody.velocity.x, 0.0,
+         "support projection cancels inward normal velocity growth");
+    expect(result.events.empty(),
+           "persistent support does not fabricate an impact event");
+    near(result.elapsedSeconds, input.durationSeconds,
+         "persistent support consumes the full requested interval");
+    near(result.remainingSeconds, 0.0,
+         "persistent support leaves no unprocessed time");
+    near(result.players.front().body.velocity.x, 0.0,
+         "kinematic support target velocity remains prescribed");
+}
+
+void testAcceleratedKinematicSupportTracksPrescribedCapsuleTranslation() {
+    auto target = player(1U, 0.0, 1.0, 0.0);
+    WorldStepInput input{0.2, {{-0.5, 0.0, 0.0}, 0.25}, {{1.0, 0.0, 0.0}, 1.0},
+                         {}, {target}, 0.5, 0.0, 8U, 42U};
+    input.ballAcceleration = {8.0, 0.0, 0.0};
+    input.persistentPlayerSupport = testPersistentSupportConfig();
+    const auto result = stepWorld(input);
+    expect(result.status == WorldStepStatus::Completed,
+           "persistent support follows a prescribed translating capsule");
+    near(result.ball.center.x, -0.3,
+         "supported ball preserves its relative position while translating");
+    near(result.players.front().capsule.segmentStart.x, 0.2,
+         "kinematic capsule advances by its prescribed velocity");
+    near(result.ballBody.velocity.x, 1.0,
+         "support projection preserves common tangential/normal translation speed");
+    expect(result.events.empty(),
+           "translated persistent support emits no impact event");
+}
+
+void testAcceleratedMultipleKinematicSupportsUseWholeNormalSet() {
+    WorldStepInput input{0.2, {{-0.5, 0.0, 0.0}, 0.25}, {{}, 1.0},
+                         {}, {player(20U, 0.0, 0.0, 0.0),
+                              player(10U, 0.0, 0.0, 0.0)},
+                         0.5, 0.0, 8U, 42U};
+    input.ballAcceleration = {8.0, 0.0, 0.0};
+    input.persistentPlayerSupport = testPersistentSupportConfig();
+    const auto result = stepWorld(input);
+    expect(result.status == WorldStepStatus::Completed,
+           "multiple kinematic contacts share one persistent support solve");
+    near(result.ball.center.x, -0.5,
+         "multi-support solve prevents penetration at every active normal");
+    expect(result.events.empty(),
+           "multi-support resting manifold emits no impact events");
+    near(result.elapsedSeconds + result.remainingSeconds, input.durationSeconds,
+         "multi-support commit conserves requested time");
+}
+
+void testAcceleratedPersistentSupportRejectsDynamicPlayer() {
+    WorldStepInput input{0.1, {{-0.5, 0.0, 0.0}, 0.25}, {{}, 1.0},
+                         {}, {player(1U, 0.0, 0.0, 1.0)}, 0.5, 0.0, 8U, 42U};
+    input.ballAcceleration = {8.0, 0.0, 0.0};
+    input.persistentPlayerSupport = testPersistentSupportConfig();
+    const auto result = stepWorld(input);
+    expect(result.status == WorldStepStatus::NumericalUncertainty &&
+               result.elapsedSeconds == 0.0 &&
+               result.remainingSeconds == input.durationSeconds,
+           "dynamic-player persistent support fails closed without partial advancement");
+}
+
+void testAcceleratedPersistentSupportRejectsMixedPlanePlayerSet() {
+    WorldStepInput input{0.1, {{-0.5, 0.0, 0.0}, 0.25}, {{}, 1.0},
+                         {}, {player(1U, 0.0, 0.0, 0.0)}, 0.5, 0.0, 8U, 42U};
+    input.ballAcceleration = {8.0, 0.0, -8.0};
+    input.staticPlane = PlaneCollider{{0.0, 0.0, 1.0}, -0.25};
+    input.persistentPlayerSupport = testPersistentSupportConfig();
+    const auto result = stepWorld(input);
+    expect(result.status == WorldStepStatus::NumericalUncertainty &&
+               result.elapsedSeconds == 0.0 &&
+               result.remainingSeconds == input.durationSeconds,
+           "mixed plane/player persistent support fails closed atomically");
+}
+
+void testAcceleratedPersistentSupportGeometryFailureDoesNotAdvance() {
+    auto target = player(1U, 0.0, 0.0, 0.0);
+    target.body.velocity.z = 1.0;
+    WorldStepInput input{0.1, {{-0.5, 0.0, 0.0}, 0.25}, {{}, 1.0},
+                         {}, {target}, 0.5, 0.0, 8U, 42U};
+    input.ballAcceleration = {8.0, 0.0, 0.0};
+    auto config = testPersistentSupportConfig();
+    config.geometryTolerances.pointDeviation = 1e-12;
+    config.geometryTolerances.normalDeviation = 1e-12;
+    config.geometryTolerances.maximumSignedSeparation = 1e-12;
+    input.persistentPlayerSupport = config;
+    const auto result = stepWorld(input);
+    expect(result.status == WorldStepStatus::NumericalUncertainty &&
+               result.elapsedSeconds == 0.0 &&
+               result.remainingSeconds == input.durationSeconds,
+           "uncertified proposed support interval leaves world state and time unchanged");
+}
+
 void testAcceleratedTouchingBallCanAccelerateAwayFromPlayer() {
     WorldStepInput input{0.25,{{-0.5,0.0,0.0},0.25},{{},1.0},{},
                          {player(1,0.0,0.0)},0.5,0.0,3,42};
@@ -345,6 +447,10 @@ void testAcceleratedTouchingBallCanAccelerateAwayFromPlayer() {
     expect(result.events.empty() && result.elapsedSeconds==0.0 &&
                result.remainingSeconds==input.durationSeconds,
            "uncertain initial touch does not fabricate an event or advance the world");
+}
+
+WorldStepPersistentSupportConfig testPersistentSupportConfig() {
+    return {0.1, 1e-6, {1e-6, 1e-6, 1e-6, 1e-8}, 128U, 1e-9};
 }
 
 WorldStepManifoldConfig testManifoldConfig() {
@@ -612,6 +718,12 @@ int main() {
     testAcceleratedWorldStepSchedulesEarliestMixedPlayerAndPlaneContact();
     testAcceleratedWorldStepRespectsPlayerFiltersAndStableIds();
     testAcceleratedRestingPlayerContactFailsFastUnderInwardAcceleration();
+    testAcceleratedKinematicPlayerPersistentSupportCancelsInwardAcceleration();
+    testAcceleratedKinematicSupportTracksPrescribedCapsuleTranslation();
+    testAcceleratedMultipleKinematicSupportsUseWholeNormalSet();
+    testAcceleratedPersistentSupportRejectsDynamicPlayer();
+    testAcceleratedPersistentSupportRejectsMixedPlanePlayerSet();
+    testAcceleratedPersistentSupportGeometryFailureDoesNotAdvance();
     testAcceleratedTouchingBallCanAccelerateAwayFromPlayer();
     testAcceleratedBallRejectsUnsupportedRestingContact();
     testAcceleratedStaticPlaneRestingSupportCancelsGravity();
