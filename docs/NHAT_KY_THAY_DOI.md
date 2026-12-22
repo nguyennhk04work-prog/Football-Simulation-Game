@@ -1,7 +1,7 @@
 # QLDA-005 — Nhật ký thay đổi dự án
 
 - **Mã tài liệu:** QLDA-005
-- **Phiên bản:** 1.8.31
+- **Phiên bản:** 1.8.32
 - **Trạng thái:** ĐANG THEO DÕI
 - **Ngày cập nhật:** 2026-12-22
 
@@ -461,3 +461,11 @@
 - Added fast pass-through and clear-miss tests to `ball_foot_action_tests`.
 - GitHub Actions [run #52](https://github.com/nguyennhk04work-prog/Football-Simulation-Game/actions/runs/51048068611) SUCCESS on implementation commit `f2503fb03d8563e1346a317a6e74a1ba6ea6cb85`; [run #53](https://github.com/nguyennhk04work-prog/Football-Simulation-Game/actions/runs/51048098387) SUCCESS on test commit `7facf5b273f25690ea94e48a13a3f68615f736e7`.
 - CMake Configure, warning-as-error Build and all CTest suites passed. Moving/rotating foot, accelerated ball paths and empirical calibration remain outside scope. See DOC-084.
+
+## CHG-159 — Translating Capsule Continuous Collision Detection (2026-12-22)
+
+- Added `sweepSphereAgainstTranslatingCapsule()` using relative motion: the sphere path is transformed by subtracting the capsule's linear displacement, then queried against the capsule's start pose. The contact point is transformed back to world space at time of impact.
+- Extended `SweptBallFootActionInput` with caller-supplied `footDisplacement`, supporting a translating foot capsule and moving ball over the same normalized step.
+- Added tests for a translating foot reaching a stationary ball and a translating foot moving away without false contact.
+- GitHub Actions [run #54](https://github.com/nguyennhk04work-prog/Football-Simulation-Game/actions/runs/51048487893) SUCCESS on commit `3dde28f10e610da508408e502e76402afe00ce66`; [run #55](https://github.com/nguyennhk04work-prog/Football-Simulation-Game/actions/runs/51048518569) SUCCESS on commit `21f7c8cd6f6fa3e1302c46369c222601d2a1108f`. Configure, warning-as-error Build and all CTest suites passed.
+- Capsule rotation/deformation and empirical calibration remain outside scope. See DOC-085.
