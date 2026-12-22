@@ -78,3 +78,8 @@ Added `tools/measurement_contract/registry_validator.py` as a standard-library-o
 Five fixture tests cover valid registry, wrong row count, duplicate IDs, attempted runtime/OVR unlock, and missing columns. GitHub Actions now also triggers when `data/measurement_contract/**` changes and runs the registry structural guard after the existing measurement-contract unit tests.
 
 This is structural CI coverage only. It does not establish component decomposition, measurement validity, scientific calibration, or validator coverage for 88 attributes. CI execution remains pending until GitHub reports a completed run.
+
+
+## 8. CI correction note
+
+The first workflow run after adding the registry tests failed in the negative fixture for missing columns: the CSV test writer rejected extra dictionary keys before the validator could inspect the intentionally incomplete header. This was a test-fixture construction defect, not a registry-data defect. The fixture now uses extrasaction=ignore so it writes only the selected test columns. The subsequent GitHub Actions result has not yet been confirmed; do not treat CI as passing until that run completes.
