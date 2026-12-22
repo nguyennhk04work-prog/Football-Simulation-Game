@@ -20,7 +20,7 @@ This audit separates:
 
 | ID | DOC-063 requirement | Current implementation | Status | Priority |
 |---|---|---|---|---|
-| GAP-01 | Event and observation timestamps are ISO-8601 UTC | Earlier semantic checks accepted naive/local-offset timestamps. Updated to require explicit UTC; four negative tests added. | FIX APPLIED; CI PENDING | P1 |
+| GAP-01 | Event and observation timestamps are ISO-8601 UTC | Earlier semantic checks accepted naive/local-offset timestamps. Updated to require explicit UTC; four negative tests added. | FIX APPLIED; CI PASS — RUN 51004992650 | P1 |
 | GAP-02 | Assertions declare evidence/adjudication references when domain labels depend on adjudication | Schema assertion definition does not require an evidence/adjudication reference; semantic validator does not validate assertion targets, comparison modes, or evidence links. | PARTIAL / GAP | P1 |
 | GAP-03 | Actor-visible cognitive/perceptual annotations carry visibility evidence and exclude future/omniscient information | Annotation schema requires a generic evidence window, but not a visibility basis, actor-view/occlusion evidence, or adjudication provenance; semantic validator checks references only. | GAP | P1 |
 | GAP-04 | Event and annotation evidence windows preserve valid temporal order and causal meaning | Parent-event existence/self-reference is checked, but event cycles and parent-before-child chronology are not checked; annotation start/end chronology is not checked. | PARTIAL | P1 |
