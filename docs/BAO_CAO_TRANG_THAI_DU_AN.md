@@ -1129,3 +1129,10 @@ Trước khi thay đổi nội dung đã duyệt, kiểm tra sổ quyết địn
 - World-Step hỗ trợ thử nghiệm narrow-scope cho ball resting trên static infinite plane khi không có player bodies.
 - CI #162 SUCCESS trên Ubuntu/GCC, Ubuntu/Clang và Windows/MSVC; cả ba warning-as-error Build và 10/10 CTest PASS.
 - **Giới hạn:** impact manifold chưa tích hợp World-Step; chưa TOI interval clustering; chưa persistent capsule support hoặc dynamic support acceleration. Không coi là hoàn tất DOC-094 hay production-ready.
+
+## 11.22 DOC-094 — Phase 2 TOI clustering foundation (2026-12-22)
+
+- Thêm `clusterEarliestContactTimes()` để tạo earliest manifold cluster từ certified TOI brackets; giữ common intersection và temporal hull.
+- Pairwise overlap nhưng không có common intersection, hull quá rộng hoặc bracket invalid đều fail-closed; candidate sau không được gom nhầm.
+- Thêm kiểm thử common intersection, empty common intersection, hull-width limit và later separated candidate.
+- **CI #165 đang chạy** trên GCC/Clang/MSVC; helper chưa được tích hợp vào World-Step, chưa có end-to-end manifold claim.
