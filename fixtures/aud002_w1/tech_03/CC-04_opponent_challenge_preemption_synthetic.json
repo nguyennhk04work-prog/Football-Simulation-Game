@@ -136,7 +136,7 @@
             "denominator_scope": "ELIGIBLE_OPPORTUNITY_COHORT",
             "included": false,
             "reason_code": "INELIGIBLE_OPPONENT_CHALLENGE_PREEMPTION",
-            "rule_id": "DOC062_CC04_SYNTHETIC_PREEMPTION",
+            "rule_id": "DOC062_CC04_SYNTHETIC_SEQUENCE_DECLARATION",
             "rule_version": "0.1.0-synthetic"
           }
         ],
