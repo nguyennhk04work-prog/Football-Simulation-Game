@@ -129,4 +129,4 @@ Các tài liệu DOC-017 đến DOC-043 là hồ sơ phân tích/kiểm thử b�
 
 | DOC-072 | DOC-072_AUD002_W1_TYPED_EXTENSION_DECISION_REGISTER.md | Bảng quyết định field-level cho cognition ATTACK_05/DEF_01 và shared first-touch DEC-027; phân biệt structural rules, representation recommendations, domain decisions và architecture decisions | ENGINEERING DECISION REGISTER — DOMAIN SEMANTICS OPEN |
 
-| DOC-073 | DOC-073_AUD002_W1_SCHEMA_V0_5_0_TYPED_EXTENSION_DRAFT.md | Mô tả schema JSON v0.5.0 draft cho extension cognition ATTACK_05/DEF_01 và shared first-touch; đã có kiểm tra meta-schema và test cấu trúc độc lập, chưa nối production CLI/semantic validator | ADDITIVE SCHEMA DRAFT — STRUCTURAL TESTS IN CI; NOT APPROVED |
+| DOC-073 | DOC-073_AUD002_W1_SCHEMA_V0_5_0_TYPED_EXTENSION_DRAFT.md | Mô tả schema JSON v0.5.0 draft cho cognition ATTACK_05/DEF_01 và shared first-touch; có meta-schema, structural tests và draft-only semantic reference/chronology harness, chưa nối production CLI | ADDITIVE DRAFT — STRUCTURAL + SEMANTIC TESTS IN CI; NOT DOMAIN APPROVED |
