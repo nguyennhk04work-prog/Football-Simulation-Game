@@ -432,3 +432,12 @@
 - CMake Configure, warning-as-error Build and all CTest suites passed, including `ball_interaction_tests`.
 - Kick/pass use the same impulse primitive with caller-supplied impulse and ball mass. Trap uses caller-supplied relative-velocity retention. No empirical calibration or gameplay targeting is claimed.
 - DOC-082 and document registry updated.
+
+
+## CHG-156 — Contact-Gated Ball–Foot Actions (2026-12-22)
+
+- Added `BallFootAction.h/.cpp`: builds the ball sphere from its current position and caller-supplied radius, then queries contact against a caller-supplied spherical foot proxy.
+- Kick/pass/trap candidate response is applied only on overlap or exact touch; separated foot/ball pairs preserve the original ball state and do not apply the action.
+- Added dedicated `ball_foot_action_tests` for overlap, no-contact rejection, exact touch, contact-normal orientation and invalid radius.
+- Foot proxy geometry, impulse/mass, trap retention and all physical tuning remain caller supplied. No animated foot rig, swing mechanics or empirical calibration is claimed.
+- CI verification pending. See DOC-083.
