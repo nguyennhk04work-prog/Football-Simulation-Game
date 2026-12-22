@@ -149,3 +149,10 @@ Không dùng fixed substep sampling để thay CCD. Contact manifold chỉ xử 
 - CI #170 SUCCESS: GCC, Clang and MSVC; World-Step acceleration handling was made consistent by using the active acceleration value when evaluating impact state for player contacts.
 - The current World-Step still resolves one selected contact at a time. It does not yet solve a multi-contact impact manifold, nor persistent capsule support. Frictional multi-contact coupling and re-query of representative contact geometry at a shared certified time remain unresolved design/implementation gates.
 - PR #3 remains Draft and based on feat/doc093-interval-certified-ccd; no merge or production certification is implied.
+
+
+## CI verification follow-up — 2026-12-22
+
+- CI #171 SUCCESS: GCC, Clang and MSVC; validates the active-acceleration consistency fix in World-Step.
+- CI #172 SUCCESS: GCC, Clang and MSVC; validates the documentation/catalogue synchronization commit.
+- These runs confirm build/test health for their respective commits only. They do not close the outstanding World-Step TOI-cluster/PGS manifold integration gate, and do not constitute empirical or production physics certification.
