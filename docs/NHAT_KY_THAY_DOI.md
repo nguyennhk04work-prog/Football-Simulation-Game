@@ -582,3 +582,6 @@
 
 
 | 2026-12-23 | CHG-094 | Nạp lại trạng thái dự án và xác định cổng DOC-093 | Đối chiếu README, trạng thái dự án, roadmap, quyết định, kiến trúc, kế hoạch prototype, đặc tả AI, commit gần nhất và workbook AUD-002 V2.1 trong Project. Xác nhận điểm dừng kỹ thuật là DOC-093 v0.1.0 đang chờ project owner duyệt; chưa thay đổi runtime/API/behavior. Ghi rõ giới hạn: chỉ đối chiếu phần lịch sử hội thoại hiện có trong ngữ cảnh, không tuyên bố đã đọc toàn văn các chat cũ không được cung cấp. | ĐÃ GHI NHẬN — CHỜ DUYỆT DOC-093 |
+
+
+| 2026-12-23 | CHG-095 | DOC-093 được duyệt; triển khai Phase 1 interval primitives | Project Owner duyệt bốn nguyên tắc DOC-093. Tạo nhánh feature/doc093-interval-primitives và draft PR #7. Thêm NumericInterval, outward arithmetic add/subtract/multiply/divide/sqrt, fail-closed khi môi trường floating-point không hỗ trợ, overflow hoặc miền phép toán không hợp lệ; thêm tests và strict FP flags. Runtime CCD/World-Step/API chưa thay đổi. CI chưa được xác nhận, không tuyên bố PASS. | ĐANG REVIEW — CHỜ CI |
