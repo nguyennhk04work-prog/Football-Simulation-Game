@@ -610,3 +610,11 @@
 - GitHub Actions [run 51097324439](https://github.com/nguyennhk04work-prog/Football-Simulation-Game/actions/runs/51097324439) SUCCESS trên commit 7554a020783fd624a44747bcdba56bfd859195d0: GCC, Clang, MSVC và 11/11 CTest suites; bổ sung regression ba cầu thủ cùng tác động bóng.
 - GitHub Actions [run 51097724705](https://github.com/nguyennhk04work-prog/Football-Simulation-Game/actions/runs/51097724705) SUCCESS trên commit 5f78690bf32dda3825830cbc19468b0407eac27a: GCC, Clang, MSVC và 11/11 CTest suites; hoàn thiện pre-commit zero-time suppression để cả thao tác cập nhật tập ignored-contact cũng diễn ra trước world-state commit.
 - Chưa phải gameplay/production acceptance; mixed plane/player vẫn fail-closed, friction manifold, persistent support, world-scale tuning và calibration tiếp tục mở.
+
+
+## CHG-176 — DOC-097 Certified persistent capsule support proposal (2026-12-22)
+
+- Cập nhật DOC-094: DOC-096 phase 1 đã tích hợp accelerated impact manifold vào World-Step; các khoảng trống còn lại là persistent capsule support, multi-contact friction và gameplay calibration.
+- Tạo DOC-097 đề xuất persistent support cho bóng gia tốc với prescribed translating player capsules. Phase đầu giới hạn inverseMass = 0, không xoay, không multi-contact friction; dynamic player support và mixed plane/player support tiếp tục fail-closed.
+- Quy trình đề xuất: gather support snapshot → certified geometry enclosure → support acceleration projection → certify proposed interval → atomic commit → re-query. Mọi geometry/solver/time tolerance phải do caller cung cấp; không tự thêm default tuning.
+- DOC-097 đang chờ Project Owner duyệt; chưa có runtime code hoặc behavior change cho persistent capsule support.
