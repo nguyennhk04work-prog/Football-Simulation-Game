@@ -132,9 +132,9 @@ CertifiedContactGeometryEnclosure encloseSphereCapsuleContactGeometry(
                         point(capsuleAtStart.segmentStart.y);
     const Interval dz = point(capsuleAtStart.segmentEnd.z) -
                         point(capsuleAtStart.segmentStart.z);
-    const Interval segmentSquared = numeric::square(dx) +
-                                    numeric::square(dy) +
-                                    numeric::square(dz);
+    const Interval segmentSquared = square(dx) +
+                                    square(dy) +
+                                    square(dz);
     if (!segmentSquared.isValid()) return uncertain();
 
     const bool degenerate =
@@ -174,11 +174,11 @@ CertifiedContactGeometryEnclosure encloseSphereCapsuleContactGeometry(
         return uncertain();
     }
 
-    const Interval distanceSquared = numeric::square(separation[0]) +
-                                     numeric::square(separation[1]) +
-                                     numeric::square(separation[2]);
+    const Interval distanceSquared = square(separation[0]) +
+                                     square(separation[1]) +
+                                     square(separation[2]);
     if (!distanceSquared.isValid() || distanceSquared.lower() < 0.0) return uncertain();
-    const Interval distance = numeric::sqrt(distanceSquared);
+    const Interval distance = sqrt(distanceSquared);
     if (!distance.isValid() || distance.lower() <= tolerances.minimumSeparation) {
         return uncertain();
     }
