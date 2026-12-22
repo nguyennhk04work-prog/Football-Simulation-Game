@@ -1,7 +1,7 @@
 # QLDA-004 — Báo cáo trạng thái dự án
 
 - **Mã tài liệu:** QLDA-004
-- **Phiên bản:** 1.3.5
+- **Phiên bản:** 1.3.6
 - **Trạng thái:** ĐÃ XÁC MINH tại thời điểm 2026-12-22
 - **Ngày cập nhật:** 2026-12-22
 - **Mục đích:** Điểm bắt đầu nhanh cho mọi cuộc trò chuyện và phiên làm việc mới.
@@ -678,3 +678,13 @@ Trước khi thay đổi nội dung đã duyệt, kiểm tra sổ quyết địn
 - Coverage đã xác minh: **39/67 executable synthetic (58.2%), 17/67 typed-draft partial, 11/67 design-only**. AG, CC, DR, TB, CR, FN, SH và AP đều có fixture/test/CLI evidence cho toàn bộ scenario rows.
 - Domain/measurement approval, role/phase provenance, feasible choice-set construction và position-quality rubric vẫn pending. Không đổi production schema, scoring, OVR/G10, DB integration hoặc runtime gameplay.
 - Bước tiếp theo: ATTACK_02 Off-ball Movement (OM-01..OM-05), giữ team-space effect và individual credit riêng; xử lý multiple runners và stationary support mà không double-credit.
+
+
+## 21. Xác minh tiếp nối — hoàn tất ATTACK_02 Off-ball Movement OM-01..OM-05 (2026-12-22)
+
+- Bổ sung năm fixture: OM-01 short movement mở passing lane; OM-02 long run không tạo option mới; OM-03 decoy run pin defender và mở teammate space; OM-04 hai runner cùng tạo một space opening nhưng individual allocation unresolved; OM-05 stationary support HOLD_SUPPORT.
+- Team-space effect và individual credit được tách riêng. OM-02 không suy ra utility từ distance; OM-04 không double-credit toàn bộ team outcome cho hai runner; OM-05 không yêu cầu movement distance.
+- GitHub Actions [run #204](https://github.com/nguyennhk04work-prog/Football-Simulation-Game/actions/runs/51032379397) SUCCESS trên compile, W0 tests, registry 88 thuộc tính, W1 schema/semantic tests, PHY_03 CLI, TECH_03 CLI, TECH_04 CLI, TECH_08 CLI, TECH_09 CLI, TECH_11 CLI, BALL_03 CLI, ATTACK_01 CLI và ATTACK_02 CLI.
+- Coverage đã xác minh: **44/67 executable synthetic (65.7%), 17/67 typed-draft partial, 6/67 design-only**. AG, CC, DR, TB, CR, FN, SH, AP và OM đều có fixture/test/CLI evidence cho toàn bộ scenario rows.
+- Domain/measurement approval, movement utility rubric, team-space attribution/allocation và episode boundaries vẫn pending. Không tạo utility score, allocation weight, OVR/G10, DB integration hay runtime gameplay.
+- Bước tiếp theo: DEF_01 Defensive Awareness (DA-01..DA-05) hoặc GK_03 Catching (GK-01..GK-06); ưu tiên xử lý nhóm DEF_01 theo v0.5 draft hiện có để tránh tạo duplicate schema semantics.
