@@ -670,3 +670,13 @@
 - Đề xuất mở rộng multi-contact shared-time geometry và state transition support → separation → impact, kèm atomic commit và fail-closed invariants.
 - Chỉ là hồ sơ chờ duyệt; không thay đổi mã runtime, không bật tính năng, không sửa/merge PR #4.
 - DOC-099 commit: `22c37ad8b74734a04080d08b41a2f768d54170ff`.
+
+
+## CHG-182 — Owner duyệt DOC-099 và triển khai Phase A CCD mục tiêu tăng tốc (2026-12-22)
+
+- Project Owner duyệt toàn bộ 6 nguyên tắc DOC-099; phạm vi triển khai được giới hạn theo phase.
+- Thêm API `sweepAcceleratedSphereAgainstAcceleratedCapsuleCertified` cho sphere và capsule cùng có constant translational acceleration.
+- CCD sử dụng relative velocity/acceleration, interval polynomial enclosure và certified first-root isolation; contact geometry được dựng tại capsule pose tương ứng representative TOI.
+- Bổ sung test cho target acceleration gây impact, triệt tiêu gia tốc chung và tương đương chuyển động tương đối tuyến tính. Sửa expected analytic TOI theo phương trình tương đối: capsule acceleration -4 m/s² cho TOI sqrt(0.5) s trong fixture.
+- Chưa tích hợp World-Step, chưa tuyên bố phase A hoàn tất trước khi CI GCC/Clang/MSVC chạy xong. Phase B–E chưa bắt đầu.
+- PR #5 cập nhật từ hồ sơ proposal-only thành implementation candidate; PR #4 và `main` không bị sửa/merge.
