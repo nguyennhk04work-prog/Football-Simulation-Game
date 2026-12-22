@@ -1,0 +1,126 @@
+#include "FootballSimCore/CollisionResponse.h"
+
+#include <cmath>
+#include <stdexcept>
+
+namespace footballsim {
+namespace {
+
+[[nodiscard]] Vec3 add(const Vec3& a, const Vec3& b) noexcept {
+    return {a.x + b.x, a.y + b.y, a.z + b.z};
+}
+
+[[nodiscard]] Vec3 subtract(const Vec3& a, const Vec3& b) noexcept {
+    return {a.x - b.x, a.y - b.y, a.z - b.z};
+}
+
+[[nodiscard]] Vec3 multiply(const Vec3& value, double scalar) noexcept {
+    return {value.x * scalar, value.y * scalar, value.z * scalar};
+}
+
+[[nodiscard]] double dot(const Vec3& a, const Vec3& b) noexcept {
+    return a.x * b.x + a.y * b.y + a.z * b.z;
+}
+
+void validateInverseMass(double inverseMass) {
+    if (!std::isfinite(inverseMass) || inverseMass < 0.0) {
+        throw std::invalid_argument("inverse mass must be finite and non-negative");
+    }
+}
+
+void validateContact(const ContactGeometry& contact) {
+    if (!contact.normal.isFinite() || !contact.point.isFinite() ||
+        !std::isfinite(contact.penetration) || contact.penetration < 0.0) {
+        throw std::invalid_argument("contact geometry must be finite with non-negative penetration");
+    }
+    const double normalLength = contact.normal.length();
+    if (!std::isfinite(normalLength) || std::abs(normalLength - 1.0) > 1e-6) {
+        throw std::invalid_argument("contact normal must be unit length");
+    }
+}
+
+}  // namespace
+
+CollisionImpulseResult resolveNormalImpulse(
+    const CollisionBodyState& first,
+    const CollisionBodyState& second,
+    const ContactGeometry& contact,
+    double restitution
+) {
+    validateInverseMass(first.inverseMass);
+    validateInverseMass(second.inverseMass);
+    validateContact(contact);
+    if (!first.velocity.isFinite() || !second.velocity.isFinite() ||
+        !std::isfinite(restitution) || restitution < 0.0 || restitution > 1.0) {
+        throw std::invalid_argument("velocities must be finite and restitution must be in [0, 1]");
+    }
+
+    CollisionImpulseResult result{first.velocity, second.velocity, 0.0, false};
+    const double inverseMassSum = first.inverseMass + second.inverseMass;
+    if (inverseMassSum <= 0.0) {
+        return result;
+    }
+
+    const Vec3 relativeVelocity = subtract(first.velocity, second.velocity);
+    const double normalSpeed = dot(relativeVelocity, contact.normal);
+    // A non-negative value means the pair is stationary along or separating on the normal.
+    if (normalSpeed >= 0.0) {
+        return result;
+    }
+
+    const double impulseMagnitude = -(1.0 + restitution) * normalSpeed / inverseMassSum;
+    if (!std::isfinite(impulseMagnitude)) {
+        throw std::overflow_error("normal impulse magnitude overflowed");
+    }
+
+    const Vec3 impulse = multiply(contact.normal, impulseMagnitude);
+    result.firstVelocity = add(first.velocity, multiply(impulse, first.inverseMass));
+    result.secondVelocity = subtract(second.velocity, multiply(impulse, second.inverseMass));
+    if (!result.firstVelocity.isFinite() || !result.secondVelocity.isFinite()) {
+        throw std::overflow_error("collision response velocity overflowed");
+    }
+    result.normalImpulse = impulseMagnitude;
+    result.applied = true;
+    return result;
+}
+
+PositionalCorrectionResult computePositionalCorrection(
+    double firstInverseMass,
+    double secondInverseMass,
+    const ContactGeometry& contact,
+    double penetrationSlop,
+    double correctionPercentage
+) {
+    validateInverseMass(firstInverseMass);
+    validateInverseMass(secondInverseMass);
+    validateContact(contact);
+    if (!std::isfinite(penetrationSlop) || penetrationSlop < 0.0 ||
+        !std::isfinite(correctionPercentage) ||
+        correctionPercentage < 0.0 || correctionPercentage > 1.0) {
+        throw std::invalid_argument("slop must be non-negative and correction percentage must be in [0, 1]");
+    }
+
+    PositionalCorrectionResult result{};
+    const double inverseMassSum = firstInverseMass + secondInverseMass;
+    if (inverseMassSum <= 0.0) {
+        return result;
+    }
+
+    const double excessPenetration = std::max(0.0, contact.penetration - penetrationSlop);
+    if (excessPenetration <= 0.0 || correctionPercentage <= 0.0) {
+        return result;
+    }
+
+    const double correctionMagnitude = correctionPercentage * excessPenetration / inverseMassSum;
+    result.firstOffset = multiply(contact.normal, correctionMagnitude * firstInverseMass);
+    result.secondOffset = multiply(contact.normal, -correctionMagnitude * secondInverseMass);
+    if (!result.firstOffset.isFinite() || !result.secondOffset.isFinite() ||
+        !std::isfinite(correctionMagnitude)) {
+        throw std::overflow_error("positional correction overflowed");
+    }
+    result.correctedPenetration = excessPenetration * correctionPercentage;
+    result.applied = true;
+    return result;
+}
+
+}  // namespace footballsim
