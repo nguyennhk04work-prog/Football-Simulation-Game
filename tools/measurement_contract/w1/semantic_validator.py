@@ -211,7 +211,7 @@ def validate_semantics(doc: dict[str, Any]) -> list[str]:
         seen_assertions: set[str] = set()
         for index, assertion in enumerate(doc.get(namespace, {}).get("assertions", [])):
             assertion_id = assertion.get("assertion_id")
-            if not isinstance(assertion_id, str) or not assertion_id:
+            if not isinstance(assertion_id, str) or not assertion_id.strip():
                 errors.append(f"SEM_EMPTY_ASSERTION_ID:{namespace}[{index}]")
             elif assertion_id in seen_assertions:
                 errors.append(f"SEM_DUPLICATE_ASSERTION_ID:{namespace}:{assertion_id}")
