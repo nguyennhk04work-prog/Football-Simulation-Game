@@ -181,46 +181,22 @@ CertifiedCCDResult queryCertifiedAcceleratedSphereAgainstTranslatingCapsule(
             CertifiedSweptSphereHit{0.0, 0.0, *contact}};
     }
     if (initial->containsZero()) {
-        // At an initial touch, only certify separation when the contact-normal
-        // motion is provably outward. This also covers an interior point of a
-        // non-degenerate capsule, not just a point capsule.
-        const auto contact = querySphereCapsuleContact(
-            {startCenter, movingRadius}, startCapsule);
-        if (!contact) return uncertainResult();
-        const double relativeV[3] = {
-            initialVelocity.x - capsuleVelocity.x,
-            initialVelocity.y - capsuleVelocity.y,
-            initialVelocity.z - capsuleVelocity.z
-        };
-        const double relativeA[3] = {
-            acceleration.x, acceleration.y, acceleration.z
-        };
-        const double normal[3] = {
-            contact->normal.x, contact->normal.y, contact->normal.z
-        };
-        auto firstDerivative = point(0.0L);
-        auto normalAcceleration = point(0.0L);
-        if (!firstDerivative || !normalAcceleration) return uncertainResult();
-        for (std::size_t i = 0; i < 3; ++i) {
-            const auto n = point(normal[i]);
-            const auto v = point(relativeV[i]);
-            const auto a = point(relativeA[i]);
-            if (!n || !v || !a) return uncertainResult();
-            const auto nv = detail::intervalMultiply(*n, *v);
-            const auto na = detail::intervalMultiply(*n, *a);
-            if (!nv || !na) return uncertainResult();
-            firstDerivative = detail::intervalAdd(*firstDerivative, *nv);
-            normalAcceleration = detail::intervalAdd(*normalAcceleration, *na);
-            if (!firstDerivative || !normalAcceleration) return uncertainResult();
-        }
-        if (firstDerivative->lower > 0.0L) {
-            return {CCDQueryStatus::NoHit, std::nullopt};
-        }
-        const bool zeroRelativeVelocity =
-            relativeV[0] == 0.0 && relativeV[1] == 0.0 && relativeV[2] == 0.0;
-        if (zeroRelativeVelocity && firstDerivative->containsZero() &&
-            normalAcceleration->lower > 0.0L) {
-            return {CCDQueryStatus::NoHit, std::nullopt};
+        // A local outward velocity alone cannot rule out a later return under
+        // acceleration. Certify only the narrow point-capsule case with zero
+        // relative velocity and strictly outward radial acceleration.
+        if (exactPointCapsule &&
+            relativeVelocity[0].lower == 0.0L && relativeVelocity[0].upper == 0.0L &&
+            relativeVelocity[1].lower == 0.0L && relativeVelocity[1].upper == 0.0L &&
+            relativeVelocity[2].lower == 0.0L && relativeVelocity[2].upper == 0.0L) {
+            const auto xa = detail::intervalMultiply(relativeStart[0], accelerationI[0]);
+            const auto ya = detail::intervalMultiply(relativeStart[1], accelerationI[1]);
+            const auto za = detail::intervalMultiply(relativeStart[2], accelerationI[2]);
+            if (!xa || !ya || !za) return uncertainResult();
+            const auto radialAcceleration = sum3(*xa, *ya, *za);
+            if (!radialAcceleration) return uncertainResult();
+            if (radialAcceleration->lower > 0.0L) {
+                return {CCDQueryStatus::NoHit, std::nullopt};
+            }
         }
         return uncertainResult();
     }
