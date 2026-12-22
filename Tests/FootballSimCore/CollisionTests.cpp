@@ -10,6 +10,7 @@ using footballsim::CollisionFilter;
 using footballsim::SphereCollider;
 using footballsim::shouldCollide;
 using footballsim::sweepSphereAgainstSphere;
+using footballsim::sweepSphereAgainstCapsule;
 using footballsim::querySphereCapsuleContact;
 using footballsim::querySphereSphereContact;
 
@@ -36,6 +37,48 @@ void expectThrows(Callable&& callable, std::string_view message) {
     }
 }
 
+
+
+void testSweptSphereDetectsCapsuleCylinderCrossing() {
+    const auto hit = sweepSphereAgainstCapsule(
+        {-5.0, 0.0, 0.0}, {5.0, 0.0, 0.0}, 0.5,
+        {{0.0, -2.0, 0.0}, {0.0, 2.0, 0.0}, 0.5}
+    );
+    expect(hit.has_value(), "fast sweep through capsule cylinder is detected");
+    if (hit) {
+        expectNear(hit->timeFraction, 0.4, "capsule cylinder TOI is correct");
+        expectNear(hit->contact.normal.x, -1.0, "capsule cylinder normal points toward moving sphere");
+        expectNear(hit->contact.point.x, -0.5, "capsule cylinder contact lies on capsule surface");
+    }
+}
+
+void testSweptSphereDetectsCapsuleEndCap() {
+    const auto hit = sweepSphereAgainstCapsule(
+        {0.0, 5.0, 0.0}, {0.0, -5.0, 0.0}, 0.5,
+        {{0.0, 0.0, 0.0}, {0.0, 2.0, 0.0}, 0.5}
+    );
+    expect(hit.has_value(), "sweep through capsule end cap is detected");
+    if (hit) {
+        expectNear(hit->timeFraction, 0.2, "capsule end-cap TOI is correct");
+        expectNear(hit->contact.normal.y, 1.0, "end-cap normal points toward moving sphere");
+    }
+}
+
+void testSweptSphereCapsuleInitialOverlapAndMiss() {
+    const auto overlap = sweepSphereAgainstCapsule(
+        {0.0, 0.0, 0.0}, {5.0, 0.0, 0.0}, 0.5,
+        {{0.0, -2.0, 0.0}, {0.0, 2.0, 0.0}, 0.5}
+    );
+    expect(overlap.has_value(), "initial sphere-capsule overlap is detected");
+    if (overlap) {
+        expectNear(overlap->timeFraction, 0.0, "initial sphere-capsule overlap time is zero");
+    }
+
+    expect(!sweepSphereAgainstCapsule(
+        {-5.0, 3.0, 0.0}, {5.0, 3.0, 0.0}, 0.5,
+        {{0.0, -2.0, 0.0}, {0.0, 2.0, 0.0}, 0.5}
+    ).has_value(), "sweep outside capsule radius misses");
+}
 
 void testSweptSphereDetectsFastCrossing() {
     const auto hit = sweepSphereAgainstSphere(
@@ -183,6 +226,9 @@ void testInvalidGeometryIsRejected() {
 }  // namespace
 
 int main() {
+    testSweptSphereDetectsCapsuleCylinderCrossing();
+    testSweptSphereDetectsCapsuleEndCap();
+    testSweptSphereCapsuleInitialOverlapAndMiss();
     testSweptSphereDetectsFastCrossing();
     testSweptSphereInitialOverlapAndStationaryCases();
     testSweptSphereMissAndTangency();
