@@ -31,6 +31,7 @@ Engine được đề xuất cho prototype; quyết định khóa engine cuối 
 - [Roadmap](docs/ROADMAP.md)
 - [Engine Comparison](docs/ENGINE_COMPARISON.md)
 - [Prototype Plan](docs/PROTOTYPE_PLAN.md)
+- [Development Setup](docs/DEVELOPMENT_SETUP.md)
 - [ADR-0001: Game Engine](docs/decisions/ADR-0001-game-engine.md)
 
 ## Quy tắc
