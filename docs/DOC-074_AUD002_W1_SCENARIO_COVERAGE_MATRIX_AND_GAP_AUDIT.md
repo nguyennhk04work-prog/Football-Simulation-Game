@@ -1,7 +1,7 @@
 # DOC-074 — AUD-002 W1 Scenario Coverage Matrix and Gap Audit
 
 - **Document ID:** DOC-074
-- **Version:** 0.2.2
+- **Version:** 0.2.3
 - **Date:** 2026-12-22
 - **Status:** ENGINEERING COVERAGE AUDIT — BASELINE INVENTORY; DOMAIN/MEASUREMENT APPROVAL REQUIRED
 - **Parents:** DOC-061 v0.2.0, DOC-062 v0.2.0, DOC-063 v0.4.0, DOC-068, DOC-069, DOC-071, DOC-072, DOC-073
@@ -21,7 +21,7 @@ The audit uses the 67 fixture IDs explicitly listed in DOC-062 v0.2.0. It preser
 | Typed draft, partial only | 17 | FT-01..07, ES-01..05, DA-01..05 have some typed representation in the separate v0.5 draft; representative unit tests exist, but no per-row fixture suite and no production CLI integration |
 | Design only | 35 | Scenario appears in DOC-062, but no row-specific executable fixture/validator coverage was found in the inspected HEAD |
 
-**Total: 67/67 scenario rows inventoried.** 15/67 rows (22.4%) have confirmed fixture-plus-CLI evidence. The 17 typed-draft rows must not be counted as executable W1 coverage. The 40 design-only rows are not necessarily invalid; they are simply not implemented as scenario-specific executable tests.
+**Total: 67/67 scenario rows inventoried.** 15/67 rows (22.4%) have confirmed fixture-plus-CLI evidence. The 17 typed-draft rows must not be counted as executable W1 coverage. The 35 design-only rows are not necessarily invalid; they are simply not implemented as scenario-specific executable tests.
 
 ## 3. Group-level findings
 
@@ -202,6 +202,6 @@ The five DOC-062 §3.3 cases now have individual synthetic fixtures, focused uni
 - **DR-04:** pass selected instead of take-on; no take-on attempt enters the attempt denominator.
 - **DR-05:** eligible take-on attempt followed by foul/contact interruption before outcome; attempt remains in the eligible attempt cohort while the outcome endpoint is CENSORED with no fabricated observation or success/failure label.
 
-DR-01..DR-04 passed GitHub Actions #144 (SUCCESS). DR-05 was added with a focused test and included in the TECH_04 CLI workflow; its post-addition CI run must pass before this fifth case is considered fully verified. These fixtures use synthetic state declarations only: no distance/timing threshold, foul severity rule, composite score or player rating is introduced.
+DR-01..DR-04 passed GitHub Actions #144 (SUCCESS). DR-05 initially exposed a fixture-name mismatch in the test helper, then a required nullable observation_id field for CENSORED endpoints. Both fixture issues were corrected without modifying the production schema or weakening semantic validation. GitHub Actions #151 (SUCCESS) confirms DR-05 and the full TECH_04 CLI directory. These fixtures use synthetic state declarations only: no distance/timing threshold, foul severity rule, composite score or player rating is introduced.
 
-After all five DR rows are verified, the inventory will be 15/67 executable synthetic rows (22.4%), 17/67 typed-draft partial and 35/67 design-only. Domain/measurement review remains pending for all five.
+The verified inventory is now 15/67 executable synthetic rows (22.4%), 17/67 typed-draft partial and 35/67 design-only. Domain/measurement review remains pending for all five DR scenarios.
