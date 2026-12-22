@@ -244,3 +244,11 @@ Trước khi thay đổi nội dung đã duyệt, kiểm tra sổ quyết địn
 - Giới hạn kiểm tra: workbook V2.2 được DOC-056 mô tả nhưng binary V2.2 chưa hiện diện trong Project; lần review này kiểm tra trực tiếp V2.1 và ghi nhận V2.2 theo DOC-056, không tuyên bố tái kiểm chứng V2.2.
 - Không sửa workbook hoặc source definitions; chưa tạo formal measure IDs/validators cho các hợp đồng còn mơ hồ; OVR/G10/runtime vẫn khóa.
 - Chờ project owner chọn Option A/B/C trong DOC-059 trước khi lập change proposal liên quan TECH_02/BALL_01. Các gap còn lại có thể tiếp tục được làm rõ trong DOC-060 mà không sửa source baseline.
+
+
+### Cập nhật DEC-027 / DOC-060 — 2026-12-22
+- Project owner đã chọn Option C trong DOC-059: giữ nguyên source definitions và IDs ATTR_TECH_02 / ATTR_BALL_01; ghi nhận overlap chưa giải quyết; không chấm điểm độc lập cho hai thuộc tính cho đến khi có bằng chứng phân biệt construct.
+- Quyết định đã được ghi chính thức thành DEC-027 trong QLDA-002; DOC-059 chuyển trạng thái OWNER DECISION RECORDED — OPTION C APPROVED.
+- DOC-060 đã được tạo để cụ thể hóa yêu cầu chỉnh lý các protocol còn gap: TECH_08/09/11, ATTACK_02/05, GK_03; đồng thời làm chặt TECH_03, PHY_03 và DEF_01.
+- DOC-009 cập nhật lên v1.4.0, đăng ký DOC-060 và phản ánh trạng thái DEC-027/DOC-059; CHG-086 ghi nhật ký.
+- Chưa sửa workbook, source definitions, data class, schema, formal measure IDs, validators, scoring, OVR/G10 hoặc runtime. Các hợp đồng W1 vẫn là ứng viên; cần controlled fixtures, reliability, discriminant/incremental validity và domain approval trước khi promotion.
