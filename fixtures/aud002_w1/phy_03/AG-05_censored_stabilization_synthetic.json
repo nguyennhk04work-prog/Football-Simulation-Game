@@ -1,6 +1,6 @@
 {
   "schema_id": "AUD002_W1_FIXTURE",
-  "schema_version": "0.3.0",
+  "schema_version": "0.4.0",
   "fixture_id": "AG-05",
   "fixture_version": "1.0.0",
   "attribute_ids": [
@@ -55,7 +55,7 @@
       "eligibility_rule_id": "DOC061_PHY03_VALID_PREPLANNED_TRIAL",
       "rule_version": "0.2.0-candidate",
       "eligibility_reason": "Synthetic preplanned trial begins with valid approach conditions.",
-      "observation_state": "CENSORED",
+      "observation_state": "PARTIAL",
       "adjudication": {
         "state": "CONFIRMED",
         "method": "SYNTHETIC_FIXTURE_ANNOTATION",
@@ -64,7 +64,54 @@
           "AG05-EV-TRACK-END"
         ]
       },
-      "denominator_membership": true
+      "denominator_memberships": [
+        {
+          "denominator_id": "PHY03_PREPLANNED_ELIGIBLE_OPPORTUNITY_COHORT",
+          "denominator_scope": "ELIGIBLE_OPPORTUNITY_COHORT",
+          "included": true,
+          "reason_code": "ELIGIBILITY_CONFIRMED_TRACKING_PARTIAL",
+          "rule_id": "DOC061_PHY03_VALID_PREPLANNED_TRIAL",
+          "rule_version": "0.2.0-candidate"
+        },
+        {
+          "denominator_id": "PHY03_STABILIZATION_COMPLETE_CASE",
+          "denominator_scope": "ENDPOINT_ASSESSABLE",
+          "included": false,
+          "reason_code": "STABILIZATION_ENDPOINT_CENSORED",
+          "rule_id": "SYNTHETIC_PHY03_COMPLETE_CASE",
+          "rule_version": "0.1.0"
+        }
+      ],
+      "endpoint_assessments": [
+        {
+          "endpoint_id": "approach_speed",
+          "observation_id": "AG05-OBS-APPROACH",
+          "assessment_state": "ASSESSED",
+          "reason_code": "OBSERVATION_PRESENT",
+          "evidence_refs": [
+            "AG05-EV-APPROACH"
+          ]
+        },
+        {
+          "endpoint_id": "turn_event_observed",
+          "observation_id": "AG05-OBS-TURN",
+          "assessment_state": "ASSESSED",
+          "reason_code": "OBSERVATION_PRESENT",
+          "evidence_refs": [
+            "AG05-EV-TURN"
+          ]
+        },
+        {
+          "endpoint_id": "stabilization_time",
+          "observation_id": null,
+          "assessment_state": "CENSORED",
+          "reason_code": "TRACKING_ENDED_BEFORE_STABILIZATION_HORIZON",
+          "evidence_refs": [
+            "AG05-EV-TRACK-END"
+          ],
+          "expected_absent_observation": true
+        }
+      ]
     }
   ],
   "events": [
@@ -110,7 +157,8 @@
       "observed_at": "2026-12-22T00:00:00.000Z",
       "quality_state": "VALID",
       "provenance": "SYNTHETIC_FIXTURE",
-      "variable_dictionary_ref": "SYNTHETIC_PHY03_VARIABLES@0.1.0"
+      "variable_dictionary_ref": "SYNTHETIC_PHY03_VARIABLES@0.1.0",
+      "assessment_state": "ASSESSED"
     },
     {
       "observation_id": "AG05-OBS-TURN",
@@ -122,7 +170,8 @@
       "observed_at": "2026-12-22T00:00:01.000Z",
       "quality_state": "VALID",
       "provenance": "SYNTHETIC_FIXTURE",
-      "variable_dictionary_ref": "SYNTHETIC_PHY03_VARIABLES@0.1.0"
+      "variable_dictionary_ref": "SYNTHETIC_PHY03_VARIABLES@0.1.0",
+      "assessment_state": "ASSESSED"
     }
   ],
   "annotations": [],
@@ -156,9 +205,57 @@
       {
         "opportunity_id": "AG05-OP-001",
         "eligibility_state": "ELIGIBLE",
-        "assessment_state": "CENSORED",
+        "assessment_state": "PARTIAL",
         "reason_code": "TRACKING_ENDED_BEFORE_STABILIZATION_HORIZON",
-        "denominator_membership": true
+        "denominator_membership": true,
+        "denominator_memberships": [
+          {
+            "denominator_id": "PHY03_PREPLANNED_ELIGIBLE_OPPORTUNITY_COHORT",
+            "denominator_scope": "ELIGIBLE_OPPORTUNITY_COHORT",
+            "included": true,
+            "reason_code": "ELIGIBILITY_CONFIRMED_TRACKING_PARTIAL",
+            "rule_id": "DOC061_PHY03_VALID_PREPLANNED_TRIAL",
+            "rule_version": "0.2.0-candidate"
+          },
+          {
+            "denominator_id": "PHY03_STABILIZATION_COMPLETE_CASE",
+            "denominator_scope": "ENDPOINT_ASSESSABLE",
+            "included": false,
+            "reason_code": "STABILIZATION_ENDPOINT_CENSORED",
+            "rule_id": "SYNTHETIC_PHY03_COMPLETE_CASE",
+            "rule_version": "0.1.0"
+          }
+        ],
+        "endpoint_assessments": [
+          {
+            "endpoint_id": "approach_speed",
+            "observation_id": "AG05-OBS-APPROACH",
+            "assessment_state": "ASSESSED",
+            "reason_code": "OBSERVATION_PRESENT",
+            "evidence_refs": [
+              "AG05-EV-APPROACH"
+            ]
+          },
+          {
+            "endpoint_id": "turn_event_observed",
+            "observation_id": "AG05-OBS-TURN",
+            "assessment_state": "ASSESSED",
+            "reason_code": "OBSERVATION_PRESENT",
+            "evidence_refs": [
+              "AG05-EV-TURN"
+            ]
+          },
+          {
+            "endpoint_id": "stabilization_time",
+            "observation_id": null,
+            "assessment_state": "CENSORED",
+            "reason_code": "TRACKING_ENDED_BEFORE_STABILIZATION_HORIZON",
+            "evidence_refs": [
+              "AG05-EV-TRACK-END"
+            ],
+            "expected_absent_observation": true
+          }
+        ]
       }
     ],
     "assertions": [
@@ -169,6 +266,22 @@
         "comparison_mode": "MUST_BE_ABSENT",
         "rationale": "No stabilization metric may be fabricated after tracking ends.",
         "assertion_rule_version": "0.2.0"
+      },
+      {
+        "assertion_id": "AG05-A-02",
+        "target": "opportunities[AG05-OP-001].denominator_memberships[ELIGIBLE_OPPORTUNITY_COHORT]",
+        "expected": "included",
+        "comparison_mode": "EXACT",
+        "rationale": "Tracking censoring does not erase an independently eligible trial from the opportunity cohort.",
+        "assertion_rule_version": "0.4.0"
+      },
+      {
+        "assertion_id": "AG05-A-03",
+        "target": "opportunities[AG05-OP-001].denominator_memberships[ENDPOINT_ASSESSABLE]",
+        "expected": "excluded",
+        "comparison_mode": "EXACT",
+        "rationale": "The stabilization endpoint is unobserved and excluded from its complete-case assessable denominator; report censoring separately.",
+        "assertion_rule_version": "0.4.0"
       }
     ]
   },
