@@ -629,3 +629,12 @@
 - Bổ sung regression cho support đơn, prescribed capsule translation, multi-support, dynamic/mixed rejection, geometry failure, solver failure và contact budget.
 - GitHub Actions [run 51100671211](https://github.com/nguyennhk04work-prog/Football-Simulation-Game/actions/runs/51100671211) SUCCESS trên commit `3f91138ee97fb05f50e62aac05abda13309fa2a6`: GCC, Clang, MSVC; 11/11 CTest suites pass.
 - Phần chưa làm: dynamic player acceleration/reaction, multi-contact friction, capsule rotation/angular response, positional correction và gameplay calibration.
+
+
+## CHG-178 — Persistent support fail-closed refinements (2026-12-22)
+
+- Làm chặt gate cho manifold có nhiều target đang touching: nếu bất kỳ target đồng thời nào không thuộc kinematic resting-support scope thì không commit support interval.
+- Mixed static-plane/player support được fail-closed cả khi plane đang có inward normal velocity hoặc inward acceleration; không chỉ xét trường hợp resting velocity.
+- Initial separating touch không được gán support acceleration. Nếu accelerated CCD chưa chứng nhận được chuyển động tách ra, World-Step giữ nguyên trạng thái/thời gian và trả NumericalUncertainty.
+- Giữ chứng nhận proposed interval trong capsule reference frame để tránh interval dependency widening với ball/target cùng vận tốc.
+- GitHub Actions [run 51101664533](https://github.com/nguyennhk04work-prog/Football-Simulation-Game/actions/runs/51101664533) SUCCESS trên commit `e041110dc63e3018046724848750d3d06e6e65b4`: GCC, Clang, MSVC; 11/11 CTest suites pass.
