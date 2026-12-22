@@ -400,3 +400,11 @@
 | 2026-12-22 | CHG-150 | Coulomb tangential friction impulse | Bổ sung resolveFrictionImpulse(): tách vận tốc tiếp tuyến khỏi normal component, tính impulse theo inverse mass và clamp theo frictionCoefficient × normalImpulseMagnitude; caller cung cấp hệ số, không hardcode vật liệu. Tests cover Coulomb clamp, unconstrained case, normal velocity preservation, zero impulse/static pair và invalid coefficient. GitHub Actions #34 SUCCESS: Configure/Build/CTest 3/3 pass. | ENGINEERING SLICE CI PASS — MATERIAL CALIBRATION PENDING |
 
 | 2026-12-22 | CHG-151 | Friction test declaration import fix | Run #33 exposed a missing using declaration for resolveFrictionImpulse in CollisionTests.cpp. Added the declaration; GitHub Actions #34 SUCCESS. No production algorithm change. | TEST INTEGRATION FIX — CI PASS |
+
+
+## CHG-152 — Ball–Player Capsule Contact Response (2026-12-22)
+
+- Added `BallPlayerContact.h/.cpp` to orchestrate sphere–capsule contact query, normal impulse, Coulomb-limited friction using post-normal velocities, and mass-weighted positional correction.
+- Added a dedicated CTest executable with coverage for approaching overlap, no contact, separating contact, static player, tangential friction, and invalid coefficients.
+- All collider dimensions, inverse masses and response/correction coefficients remain caller supplied; no gameplay calibration is claimed.
+- CI verification for the latest commit is pending. See DOC-081.
