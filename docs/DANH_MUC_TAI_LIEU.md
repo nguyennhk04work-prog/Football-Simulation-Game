@@ -114,3 +114,6 @@ Các tài liệu DOC-017 đến DOC-043 là hồ sơ phân tích/kiểm thử b�
 | DOC-065 | DOC-065_AUD002_W1_PHY03_SYNTHETIC_FIXTURE_SLICE_REVIEW.md | Rà soát thủ công 3 fixture JSON tổng hợp PHY_03 PREPLANNED theo schema v0.4.0; 3/3 parse và qua kiểm tra cấu trúc + scoped denominator consistency; không phải W1 validator/CI hoặc domain approval | MANUAL STRUCTURAL REVIEW — CHƯA PHÊ DUYỆT ĐO LƯỜNG |
 
 | DOC-066 | DOC-066_AUD002_W1_JSON_SCHEMA_VALIDATOR_IMPLEMENTATION_PLAN.md | Kế hoạch triển khai JSON Schema và validator W1 theo DOC-063 v0.4.0; kiến trúc additive tách schema/semantic checks, bảo toàn W0 và đặt cổng dependency/domain approval | IMPLEMENTATION PLAN — CHỜ REVIEW; CHƯA CÓ W1 VALIDATOR |
+
+
+| DOC-067 | DOC-067_AUD002_W1_VALIDATOR_IMPLEMENTATION_AND_CI_RESULT.md | Hồ sơ triển khai JSON Schema Draft 2020-12, W1 semantic validator/CLI/tests và kết quả GitHub Actions run 51004438026; phạm vi ba fixture PHY_03 synthetic, không phải domain/empirical/production approval | IMPLEMENTATION CANDIDATE — TECHNICAL CI PASS; CHỜ DOMAIN/PRODUCTION REVIEW |
