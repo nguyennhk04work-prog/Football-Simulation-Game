@@ -172,3 +172,12 @@ Các giá trị cụ thể cho point tolerance, normal tolerance, conditioning t
 - The shared event-time point interval is a coordination policy, not proof of exact physical root identity. Signed-separation and point/normal enclosure checks remain mandatory.
 - The previous implementation passed CI #51085216729 on GCC/Clang/MSVC (11/11 tests each). The explicit unsupported-target rejection is a new hardening change and is not yet CI-verified.
 - Status remains IMPLEMENTATION DESIGN — CHƯA NGHIỆM THU; World-Step integration remains gated.
+
+
+## 13. PGS target-body state coupling — implementation follow-up (2026-12-22)
+
+- PGS now groups contact features by stable target identity `(targetKind, targetId)` and updates one shared target velocity state across all features of that body.
+- Each contact feature retains its own accumulated normal impulse and restitution target. Output target velocities remain input-aligned, with identical final values for features on the same target.
+- Multiple records for one target are accepted only when their initial velocity and inverse mass match exactly; inconsistent snapshots fail closed as InvalidInput.
+- Regression tests cover orthogonal contact features on one dynamic target and conflicting snapshots. Awaiting three-toolchain CI.
+- Limitations remain: normal-only translational solve; no frictional coupling, angular mass/inertia, persistent contact cache, or World-Step integration.
