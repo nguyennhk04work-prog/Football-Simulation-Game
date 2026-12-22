@@ -304,3 +304,13 @@ Giai đoạn nền dữ liệu đã có baseline khái niệm và bản nháp á
 - Added interval-coefficient Horner polynomial evaluation and conservative root isolation returning `NoRoot`, `RootBracket` or `Uncertain`. Tangencies, ambiguous boundaries and exhausted search are fail-closed.
 - Dedicated `interval_tests` suite added. CI #119 and #120 SUCCESS: Configure, warning-as-error Build, 8/8 CTest PASS. CI #120 includes near-miss, closely spaced roots and boundary-root uncertainty.
 - **Not integrated yet:** geometry coefficient construction, accelerated sphere-plane/capsule public result types, bounded TOI propagation and World-Step interval ordering. DOC-092 legacy behavior remains unchanged. Do not claim production numerical certification.
+
+## DOC-093 — Phase 2/3: certified CCD queries và World-Step fail-closed (2026-12-22)
+
+- Thêm `CertifiedCollision.h/.cpp`: API mới trả `Hit / NoHit / Uncertain / InvalidInput`, kèm TOI interval và contact geometry đại diện; triển khai query gia tốc bóng–mặt phẳng và bóng–capsule tịnh tiến.
+- Coefficient và khoảng cách/projection capsule được bao bằng interval arithmetic. Near-tangent, initial touch mơ hồ, overflow hoặc hết khả năng phân loại không bị biến thành NoHit.
+- CI #134/#135 SUCCESS: warning-as-error Build, 9/9 CTest PASS.
+- World-Step accelerated path đã chuyển sang query certified; so sánh TOI intervals. Nếu khoảng chồng lấn hoặc query uncertain, trả `NumericalUncertainty`; event lưu absolute `timeSecondsBracket`.
+- CI #143 SUCCESS: warning-as-error Build, 9/9 CTest PASS.
+- **Giới hạn chức năng:** post-impact touching/resting contact hiện trả NumericalUncertainty và giữ remaining time; repeated accelerated rebounds chưa chạy trọn vẹn. Cần thiết kế certified post-impact/resting-contact policy và manifold.
+- **Giới hạn số học:** CI hiện chỉ Ubuntu/GCC; Clang/MSVC và formal platform contract chưa được xác nhận. Contact geometry là đại diện tại midpoint; TOI interval mới là phần có bound.
