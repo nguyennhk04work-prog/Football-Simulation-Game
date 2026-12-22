@@ -70,3 +70,10 @@ DOC-016 mục 24 và workbook AUD-002 V1.9 bổ sung mô hình lưu trữ theo v
 - AttributeGameplayBinding là cấu hình versioned, mặc định khóa cho composite/chưa qua ablation.
 
 Đây là baseline schema khái niệm đề xuất, chưa phải schema vật lý. Chưa khóa UUIDv7/ULID, SQL type, index, serialization, migration hay gameplay mapping. G02 chưa được đánh dấu đạt cho đến khi review và kiểm thử constraint; G10 OVR/gameplay tiếp tục khóa. Tham chiếu DOC-016 mục 24; workbook V1.9 sheet 30–32.
+
+
+## AUD-002 — Ràng buộc schema và kiểm thử tham chiếu
+
+Workbook V2.0 bổ sung 28 invariant đề xuất: uniqueness cho player-season/profile-competition/value/override; FK và kiểm tra cùng player/season ở quan hệ cha–con; immutable definition version; consistency giữa value_status và value; provenance có điều kiện; foot override chỉ LEFT/RIGHT; monotonic match clock và idempotent event; risk bounds/horizon/exposure; temporal validity; append-only evidence; gameplay gate và revision monotonicity.
+
+22 fixture test logic tham chiếu đạt 22/22 kết quả mong đợi. Đây không phải DB integration/concurrency/migration test. Chưa khóa engine, chưa sinh SQL DDL. G02 chờ review và kiểm thử trên implementation; G10 tiếp tục khóa.
