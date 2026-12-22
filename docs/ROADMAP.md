@@ -94,7 +94,7 @@ Các quyết định DEC-014 đến DEC-026, DEC-012 và nguyên tắc kiến tr
 ### Trạng thái công việc
 - **Phạm vi rà soát:** ĐÃ DUYỆT bởi người dùng ngày 2026-12-22.
 - **Rà soát workbook 16 sheet:** ĐÃ HOÀN THÀNH; kết quả tại DOC-014.
-- **Nghiệm thu schema/dữ liệu nền V1:** CHƯA THỰC HIỆN.
+- **Nghiệm thu schema/dữ liệu nền V1:** CHƯA THỰC HIỆN; AUD-001 đã hoàn tất quyết định khái niệm, schema vật lý và workbook normalization còn chờ.
 - **Các kiến nghị chuẩn hóa:** ĐỀ XUẤT; chưa được duyệt thành thiết kế hoặc quyết định.
 
 ### Căn cứ và kết quả
