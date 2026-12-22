@@ -17,14 +17,14 @@ void expect(bool condition, std::string_view message) {
 
 void testSimpleRootReturnsNarrowBracket() {
     const IntervalPolynomial p{{
-        {-0.25L, -0.25L}, {1.0L, 1.0L}, {0.0L, 0.0L},
+        {-0.3L, -0.3L}, {1.0L, 1.0L}, {0.0L, 0.0L},
         {0.0L, 0.0L}, {0.0L, 0.0L}
     }};
     const auto result = isolateEarliestPolynomialRoot(
         p, {0.0L, 1.0L}, {4096U, 80U, 1.0e-8L});
     expect(result.status == RootIsolationStatus::RootBracket,
            "simple sign-changing root is isolated");
-    expect(result.lower <= 0.25L && result.upper >= 0.25L,
+    expect(result.lower <= 0.3L && result.upper >= 0.3L,
            "reported bracket contains the known root");
     expect(result.upper - result.lower <= 1.0e-8L,
            "reported root bracket meets requested width");
