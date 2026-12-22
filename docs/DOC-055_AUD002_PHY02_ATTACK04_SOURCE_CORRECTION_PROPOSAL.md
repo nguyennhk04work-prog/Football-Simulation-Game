@@ -1,9 +1,9 @@
 # DOC-055 — AUD-002 Proposed Source-Matrix Corrections: PHY_02 and ATTACK_04
 
 - **Document ID:** DOC-055
-- **Version:** 0.1.0
+- **Version:** 1.0.0
 - **Date:** 2026-12-22
-- **Status:** CHANGE PROPOSAL — OWNER REVIEW REQUIRED BEFORE SOURCE WORKBOOK EDIT
+- **Status:** APPROVED BY PROJECT OWNER; APPLIED TO WORKBOOK V2.2
 - **Parent audit:** DOC-054
 - **Source:** AUD-002 V2.1, sheet 27 (measurement matrix), cross-checked against sheets 04, 19, 21 and 36.
 
@@ -11,7 +11,7 @@
 
 Correct two construct-to-measure wording mismatches in the W1 measurement matrix. The proposed replacement text is deliberately limited to measurement fields; it does not change attribute identity, definition, data class, value direction, storage layer, score policy or gameplay use.
 
-No change is made to the source workbook by this proposal.
+The project owner approved both corrections on 2026-12-22. The corrections were applied to a new AUD-002 V2.2 workbook copy; V2.1 was preserved unchanged. DOC-056 records the application and validation checks. This is a source wording correction, not empirical validation.
 
 ## 2. ATTR_PHY_02 — Tốc độ tối đa
 
@@ -90,6 +90,14 @@ However, the raw-measure and calculation fields currently repeat physical speed/
 5. Backlog and docs record the correction as a source-definition clarification, not as empirical validation.
 6. Any formal measure IDs are added only after unit/event/opportunity/provenance fields are finalized.
 
-## 6. Explicit non-decisions
+## 6. Application record
+
+- Applied in `27_AUD002_DO_LUONG`, rows for `ATTR_PHY_02` and `ATTR_ATTACK_04`, columns E–G and I.
+- New workbook: `Bo_danh_muc_nen_tang_game_bong_da_v2_2_AUD002_sua_PHY02_ATTACK04.xlsx`.
+- No change to attribute IDs/names, definitions, data classes, value directions, taxonomy, scoring, OVR/G10 or runtime binding.
+- No formal measure IDs created; no empirical validation claimed.
+- See DOC-056 for exact change summary and verification.
+
+## 7. Explicit non-decisions
 
 This proposal does not edit or replace the source workbook, does not create formal measure IDs, does not approve a scoring formula, does not change the data classes, and does not authorize runtime/OVR usage. The project owner must explicitly approve the wording before it is applied to the canonical source.
