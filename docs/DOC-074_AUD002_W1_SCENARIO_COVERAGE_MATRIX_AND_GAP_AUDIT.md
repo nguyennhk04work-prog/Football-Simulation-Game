@@ -1,7 +1,7 @@
 # DOC-074 — AUD-002 W1 Scenario Coverage Matrix and Gap Audit
 
 - **Document ID:** DOC-074
-- **Version:** 0.1.1
+- **Version:** 0.1.2
 - **Date:** 2026-12-22
 - **Status:** ENGINEERING COVERAGE AUDIT — BASELINE INVENTORY; DOMAIN/MEASUREMENT APPROVAL REQUIRED
 - **Parents:** DOC-061 v0.2.0, DOC-062 v0.2.0, DOC-063 v0.4.0, DOC-068, DOC-069, DOC-071, DOC-072, DOC-073
@@ -17,11 +17,11 @@ The audit uses the 67 fixture IDs explicitly listed in DOC-062 v0.2.0. It preser
 
 | Coverage class | Scenario rows | Meaning |
 |---|---:|---|
-| Executable synthetic slice | 3 | AG-01, AG-03, AG-05 have JSON fixtures and are exercised by the v0.4 W1 validator/CLI CI path |
+| Executable synthetic slice | 4 | AG-01, AG-03, AG-04, AG-05 have JSON fixtures and are exercised by the v0.4 W1 validator/CLI CI path |
 | Typed draft, partial only | 17 | FT-01..07, ES-01..05, DA-01..05 have some typed representation in the separate v0.5 draft; representative unit tests exist, but no per-row fixture suite and no production CLI integration |
-| Design only | 47 | Scenario appears in DOC-062, but no row-specific executable fixture/validator coverage was found in the inspected HEAD |
+| Design only | 46 | Scenario appears in DOC-062, but no row-specific executable fixture/validator coverage was found in the inspected HEAD |
 
-**Total: 67/67 scenario rows inventoried.** Only 3/67 rows (4.5%) have direct fixture-plus-CLI evidence. The 17 typed-draft rows must not be counted as executable W1 coverage. The 47 design-only rows are not necessarily invalid; they are simply not implemented as scenario-specific executable tests.
+**Total: 67/67 scenario rows inventoried.** Only 4/67 rows (6.0%) have direct fixture-plus-CLI evidence. The 17 typed-draft rows must not be counted as executable W1 coverage. The 47 design-only rows are not necessarily invalid; they are simply not implemented as scenario-specific executable tests.
 
 ## 3. Group-level findings
 
@@ -34,7 +34,7 @@ The audit uses the 67 fixture IDs explicitly listed in DOC-062 v0.2.0. It preser
 | CR — crossing | 5 | Design only | Delivery family, target corridor and blocked-before-release handling |
 | FN — finishing | 5 | Design only | Predeclared target intent and separation of strike, block, deflection and keeper outcome |
 | SH — shielding | 5 | Design only | Eligible pressure envelope, access path, intentional release and interruption attribution |
-| AG — agility | 5 | 3 executable, 2 design only | Reactive cue stratum and multi-endpoint time/route-error coverage |
+| AG — agility | 5 | 4 executable, 1 design only | Reactive cue stratum (AG-02) remains uncovered; AG-04 now preserves time and route error as separate endpoints |
 | AP — attacking positioning | 4 | Design only | Snapshot unit, role/instruction and no-choice state |
 | OM — off-ball movement | 5 | Design only | Team-space attribution, multi-runner allocation and stationary support |
 | ES — exploiting space | 5 | Typed draft + representative tests | Visibility/actionability, closure boundary and feasible-action-set semantics |
@@ -46,8 +46,8 @@ The audit uses the 67 fixture IDs explicitly listed in DOC-062 v0.2.0. It preser
 ### 4.1 Existing executable baseline
 
 - Production W1 schema/validator remains DOC-063 v0.4.0.
-- The executable synthetic slice contains AG-01, AG-03 and AG-05 only.
-- GitHub Actions run #52 is the latest W1 pass before this audit. The coverage CSV change triggered run #53 (51011837145), which also completed SUCCESS: compileall, W0 unit tests, 88-attribute registry validation, 44 W1 tests and the three PHY_03 CLI fixtures all passed. The run does not validate the CSV's 67 scenario classifications or add scenario-specific coverage.
+- The executable synthetic slice contains AG-01, AG-03, AG-04 and AG-05.
+- GitHub Actions run #52 is the latest W1 pass before this audit. The coverage CSV change triggered run #53 (51011837145), which completed SUCCESS on the previous baseline. After adding AG-04, run #55 (51012504940) completed SUCCESS: compileall, W0 unit tests, 88-attribute registry validation, 45 W1 tests and four PHY_03 CLI fixtures all passed. This verifies the AG-04 fixture/test path, not the CSV's 67 scenario classifications.
 - This is software-structure/semantic-fixture evidence only. It is not DB integration, measurement validation, reliability, calibration, fairness or football realism.
 
 ### 4.2 v0.5.0 typed draft
@@ -59,7 +59,7 @@ The audit uses the 67 fixture IDs explicitly listed in DOC-062 v0.2.0. It preser
 
 ### 4.3 Other W1 groups
 
-CC, DR, TB, CR, FN, SH, AP, OM and GK currently have candidate prose protocols and scenario rows but no row-specific typed extension/fixture suite in the inspected artifact set. AG-02 and AG-04 are also not executable.
+CC, DR, TB, CR, FN, SH, AP, OM and GK currently have candidate prose protocols and scenario rows but no row-specific typed extension/fixture suite in the inspected artifact set. AG-02 remains not executable; AG-04 is now covered by one synthetic fixture and a focused semantic test.
 
 ## 5. DEC-027 invariant
 
@@ -72,9 +72,9 @@ For FT-01..FT-07:
 
 ## 6. Recommended next engineering sequence
 
-1. Keep v0.4.0 production schema/CLI unchanged; preserve W0 and the three PHY_03 fixtures.
+1. Keep v0.4.0 production schema/CLI unchanged; preserve W0 and the four PHY_03 fixtures.
 2. Keep v0.5.0 as a separate draft until its structural and semantic tests are clearly traceable to DOC-061/062 rows.
-3. Close the lowest-risk executable gaps first: add AG-04 as a synthetic multi-endpoint fixture with independent course-time and route-error assertions; then add AG-02 only after the reactive cue/visibility evidence contract is explicit.
+3. AG-04 is implemented as a synthetic multi-endpoint fixture with independent course-time and route-error assertions. Next, consider AG-02 only after the reactive cue/visibility evidence contract is explicit.
 4. For FT/ES/DA, do not encode open domain semantics as hard validator pass/fail rules. First resolve the specific field/rule decisions in DOC-072 and create positive/negative fixtures labelled SYNTHETIC.
 5. Add new groups one at a time with a coverage delta, preserving scenario IDs, source definitions and denominator semantics.
 6. Promote a new schema/validator version only after per-row fixture coverage, baseline compatibility, explicit domain review and CI evidence are recorded.
@@ -89,3 +89,4 @@ This audit does not approve DOC-061 candidate protocols, DOC-063 v0.4.0 or v0.5.
 |---|---|---|
 | 0.1.0 | 2026-12-22 | Initial row-by-row coverage inventory against inspected repository HEAD; companion CSV created. |
 | 0.1.1 | 2026-12-22 | Recorded CI run #53 SUCCESS triggered by the companion CSV; clarified that the existing pipeline does not execute the 67-row coverage matrix itself. |
+| 0.1.2 | 2026-12-22 | Added AG-04 synthetic fixture and independent course-time/route-deviation test; run #55 passed 45 W1 tests and four PHY_03 CLI fixtures. Updated row/group coverage to 4 executable, 17 typed-draft partial and 46 design-only. |
