@@ -54,7 +54,7 @@
     {
       "opportunity_id": "DR04-OP-001",
       "episode_id": "DR04-EP-001",
-      "attribute_id": "ATTR_TECH_03",
+      "attribute_id": "ATTR_TECH_04",
       "eligibility_state": "INELIGIBLE",
       "eligibility_rule_id": "DOC062_DR04_SYNTHETIC_SEQUENCE_DECLARATION",
       "rule_version": "0.1.0-synthetic",
@@ -69,7 +69,7 @@
       },
       "denominator_memberships": [
         {
-          "denominator_id": "TECH03_SYNTHETIC_SEQUENCE_COHORT",
+          "denominator_id": "TECH04_SYNTHETIC_TAKE_ON_COHORT",
           "denominator_scope": "ELIGIBLE_OPPORTUNITY_COHORT",
           "included": false,
           "reason_code": "NO_TAKE_ON_ATTEMPT",
