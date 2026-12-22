@@ -1,10 +1,10 @@
-<!-- DOC-016 | AUD-002 — Rà soát và chuẩn hóa từ điển thuộc tính Player DNA | Phiên bản 1.2.0 | BẢN NHÁP ĐỊNH NGHĨA/ĐO LƯỜNG/SCHEMA; CHỜ KIỂM CHỨNG | 2026-12-22 -->
+<!-- DOC-016 | AUD-002 — Rà soát và chuẩn hóa từ điển thuộc tính Player DNA | Phiên bản 1.3.0 | BẢN NHÁP ĐỊNH NGHĨA/ĐO LƯỜNG/SCHEMA; CHỜ KIỂM CHỨNG | 2026-12-22 -->
 
 # DOC-016 — AUD-002: Rà soát và chuẩn hóa từ điển thuộc tính Player DNA
 
 - Mã: DOC-016
-- Phiên bản: 1.1.0
-- Trạng thái: HOÀN TẤT BẢN NHÁP ĐỊNH NGHĨA 9/9 NHÓM; CHỜ DUYỆT, HIỆU CHUẨN VÀ TÍCH HỢP WORKBOOK
+- Phiên bản: 1.3.0
+- Trạng thái: 88/88 BẢN NHÁP; CÓ MA TRẬN ĐO LƯỜNG, SCHEMA KHÁI NIỆM VÀ BỘ RÀNG BUỘC/TEST; CHỜ KIỂM CHỨNG
 - Ngày: 2026-12-22
 - Đầu vào: workbook V1.1 đã duyệt; DOC-011 v1.0.1; DOC-012 v1.0.1; DOC-014 v1.0.0.
 - Phạm vi: 88 thuộc tính trong sheet 04; đối chiếu taxonomy Player DNA chín nhóm; rà ranh giới với kỹ năng, đặc tính, archetype, hành vi AI và trạng thái phong độ.
@@ -694,3 +694,52 @@ PK vẫn là opaque ID; UUIDv7/ULID và cách triển khai vật lý chưa đư�
 Bản nháp này làm rõ owner, scope, vòng đời, persistence, fallback và metadata ở mức khái niệm; chưa chứng minh hiệu năng, độ tin cậy, tính đúng của migration hoặc khả năng replay. G02 trong checklist vẫn chưa được đánh dấu đạt cho tới khi schema được review, các constraint được thử nghiệm và bằng chứng được lưu. G10 (OVR/gameplay integration) tiếp tục khóa. Không thay đổi 88 ID, taxonomy chín nhóm hoặc các quyết định AUD-001 đã duyệt.
 
 Workbook V1.9 có sheet 30_AUD002_SCHEMA, 31_AUD002_VONG_DOI, 32_AUD002_TU_DIEN_TRUONG. File nhị phân được tạo và kiểm tra cấu trúc trong phiên làm việc; chưa được commit lên GitHub.
+
+
+## 25. Ràng buộc toàn vẹn và invariant schema
+
+**Workbook:** V2.0, sheet 33_AUD002_RANG_BUOC.  
+**Trạng thái:** 28 ràng buộc khái niệm đã đặc tả; chưa triển khai thành constraint của DB cụ thể.
+
+### 25.1. Khóa và quan hệ
+
+- Player: opaque PK ổn định; không dùng tên/số áo làm khóa.
+- PlayerSeasonProfile: UNIQUE(player_id, season_id); FK player/season hợp lệ.
+- PlayerCompetitionProfile: UNIQUE(parent_profile_id, competition_season_id); parent phải cùng player và season với kỳ giải.
+- Sparse override: UNIQUE theo owner profile + attribute + definition version; absence nghĩa là fallback, không phải 0.
+- AttributeDefinitionVersion: UNIQUE(attribute_id, version); version đã được tham chiếu không được sửa nội dung tại chỗ.
+- PlayerAttributeValue: UNIQUE(profile_id, attribute_id, definition_version_id); FK definition/version hợp lệ.
+- Foot override: UNIQUE(profile, foot, action_type, attribute, definition_version); foot target chỉ LEFT/RIGHT.
+
+### 25.2. Giá trị và provenance
+
+- Mọi value phải tương thích data class, unit, direction và definition version.
+- MISSING, NOT_APPLICABLE, SUPPRESSED không được diễn giải thành số 0; status/value phải nhất quán.
+- OBSERVED yêu cầu source/evidence và measured_at; ESTIMATED/IMPUTED phải có method/provenance.
+- Raw value giữ đơn vị gốc; normalized value yêu cầu mapping version rõ ràng.
+- Evidence append-only; đính chính bằng superseding record/revision, không hard-delete dấu vết.
+
+### 25.3. State, risk, temporal và save
+
+- MatchState source profile phải thuộc cùng player; match clock không giảm; event import idempotent.
+- MatchState không được ghi vào PlayerSeasonProfile; runtime state không thuộc OVR baseline.
+- Injury risk probability nằm trong [0,1], forecast horizon > 0, as_of_time và exposure denominator/unit/window bắt buộc; model version/calibration phải truy được.
+- Temporal interval phải hợp lệ; chính sách overlap và biên inclusive/exclusive phải thống nhất ở bước physical schema.
+- Snapshot mang schema/state version, match clock và checksum.
+- Save restore bảo toàn identity/revision; reward event có idempotency key để tránh nhân đôi.
+- Revision tăng đơn điệu; sửa lịch sử tạo revision/audit mới.
+
+### 25.4. Cổng gameplay
+
+AttributeGameplayBinding phải được kiểm tra với data class và acceptance status. Composite pending ablation, state, risk và descriptive không được bật vào baseline OVR. Mặc định gameplay_enabled=false cho binding chưa được nghiệm thu.
+
+## 26. Kiểm thử schema và phạm vi xác minh
+
+**Workbook:** V2.0, sheet 34_AUD002_TEST_SCHEMA và 35_AUD002_KET_QUA.
+
+- Đã lập 22 kịch bản kiểm thử tổng hợp: uniqueness/FK, parent-child consistency, fallback, missingness, provenance, foot override, state clock/idempotency, risk bounds, temporal validity, gameplay gate, restore/reward deduplication, version mismatch và revision monotonicity.
+- Reference validator chạy trên fixture tổng hợp: **22/22 kịch bản logic đạt kết quả mong đợi**.
+- Đây chỉ là kiểm tra logic tham chiếu ở cấp mô hình; không phải DB integration test, concurrency test, migration test trên engine thật hoặc performance test.
+- 28 ràng buộc đang ở trạng thái ĐỀ XUẤT. Chưa có DB engine được chọn nên chưa viết SQL DDL hay khẳng định constraint đã chạy trong production.
+- G02 chỉ có thể xem xét mở sau review nghiệp vụ, review schema và kiểm thử trên implementation được chọn. G10 OVR/gameplay tiếp tục khóa.
+- Không thay đổi 88 ID, taxonomy chín nhóm hoặc quyết định AUD-001.
