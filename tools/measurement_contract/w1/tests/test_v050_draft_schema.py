@@ -484,5 +484,46 @@ class DraftV050SchemaTests(unittest.TestCase):
         self.assertIn("V050_DECISION_PRECEDES_CUE:ATTR_DEF_01:SYN-DECISION-01", validate_v050_extensions(item))
 
 
+    def test_decision_after_known_cue_closure_is_rejected(self):
+        item = self.fixture()
+        ext = self.cognition_extension()
+        ext["cue_windows"][0]["closure_event_id"] = self.base["events"][1]["event_id"]
+        ext["decision_responses"] = [{
+            "decision_id": "SYN-DECISION-02",
+            "actor_id": self.base["actor"]["actor_id"],
+            "cue_id": "SYN-CUE-01",
+            "selected_action_ref": "SYN-ACTION-01",
+            "decision_event_id": self.base["events"][2]["event_id"],
+            "feasible_action_set_ref": "SYN-ACTION-SET-01",
+            "evidence_refs": [self.base["events"][2]["event_id"]],
+            "adjudication_state": "UNRESOLVED",
+        }]
+        item["extensions"] = {"ATTR_DEF_01": ext}
+        self.assertIn(
+            "V050_DECISION_AFTER_CUE_CLOSURE:ATTR_DEF_01:SYN-DECISION-02",
+            validate_v050_extensions(item),
+        )
+
+    def test_decision_at_known_cue_closure_is_not_rejected_by_order_guard(self):
+        item = self.fixture()
+        ext = self.cognition_extension()
+        ext["cue_windows"][0]["closure_event_id"] = self.base["events"][1]["event_id"]
+        ext["decision_responses"] = [{
+            "decision_id": "SYN-DECISION-03",
+            "actor_id": self.base["actor"]["actor_id"],
+            "cue_id": "SYN-CUE-01",
+            "selected_action_ref": "SYN-ACTION-01",
+            "decision_event_id": self.base["events"][1]["event_id"],
+            "feasible_action_set_ref": "SYN-ACTION-SET-01",
+            "evidence_refs": [self.base["events"][1]["event_id"]],
+            "adjudication_state": "UNRESOLVED",
+        }]
+        item["extensions"] = {"ATTR_DEF_01": ext}
+        self.assertNotIn(
+            "V050_DECISION_AFTER_CUE_CLOSURE:ATTR_DEF_01:SYN-DECISION-03",
+            validate_v050_extensions(item),
+        )
+
+
 if __name__ == "__main__":
     unittest.main()
