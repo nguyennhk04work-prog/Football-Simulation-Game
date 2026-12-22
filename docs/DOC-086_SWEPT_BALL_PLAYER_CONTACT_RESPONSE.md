@@ -21,6 +21,9 @@ Added tests for:
 - A fast-moving ball crossing a stationary player capsule, checking time of impact and equal-mass inelastic velocity response.
 - A translating player capsule reaching a stationary ball, checking the response from relative motion.
 - A swept miss, confirming both body velocities remain unchanged.
+- Tangential motion during swept impact, confirming Coulomb friction runs after the normal impulse and transfers tangential velocity.
+
+GitHub Actions [run #59](https://github.com/nguyennhk04work-prog/Football-Simulation-Game/actions/runs/51049532245) SUCCESS on test commit `a3872e518baa0343086088f1675107742f69681f`. CMake Configure, warning-as-error Build and all CTest suites passed.
 
 GitHub Actions [run #57](https://github.com/nguyennhk04work-prog/Football-Simulation-Game/actions/runs/51049189116) SUCCESS on implementation commit `523bc0642d8f45fedbc9005fa422df10189b8941`; [run #58](https://github.com/nguyennhk04work-prog/Football-Simulation-Game/actions/runs/51049231462) SUCCESS on test commit `2a6ce8e7ff701caf3a22e048758a45ba007491b2`. CMake Configure, warning-as-error Build and all CTest suites passed.
 
