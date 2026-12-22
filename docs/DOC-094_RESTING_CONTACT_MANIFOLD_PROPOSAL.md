@@ -222,3 +222,11 @@ This review does not assert a physics defect in already accepted paths. It ident
 - Added regression tests for two orthogonal features on one dynamic target and for inconsistent duplicate body snapshots.
 - Solver output remains aligned to input constraints; each feature belonging to one target reports the same final target velocity.
 - This is still a standalone normal-only solver. No friction, angular response, persistent contact, or World-Step integration is included. New CI is required before treating this hardening as verified.
+
+
+### PGS complementarity residual hardening
+
+- The normal-impact PGS convergence residual now checks both sides of the unilateral contact complementarity condition: inactive constraints may not remain below their restitution target, while constraints carrying positive accumulated impulse must match that target (within tolerance).
+- This prevents false convergence when a later contact feature changes shared-body velocity and leaves an earlier active feature overspeeding its target.
+- A regression test covers this multi-feature/shared-target case with a deliberately limited one-sweep budget. The solver must report IterationLimit, not Converged.
+- This is a solver correctness hardening only; it does not authorize World-Step manifold integration or expand supported contact geometry.
