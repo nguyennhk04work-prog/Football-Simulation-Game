@@ -1,5 +1,7 @@
 #include "FootballSimCore/WorldStep.h"
 
+#include <algorithm>
+
 #include <cmath>
 #include <exception>
 #include <iostream>
@@ -22,6 +24,8 @@ template <typename F> void throws(F&& f, std::string_view message) {
 WorldPlayerBody player(std::uint64_t id, double x, double vx, double inverseMass = 0.0) {
     return {id, {{x, -1.0, 0.0}, {x, 1.0, 0.0}, 0.25}, {{vx, 0.0, 0.0}, inverseMass}, {}};
 }
+
+WorldStepPersistentSupportConfig testPersistentSupportConfig();
 
 void testEarliestContactAndRemainderAdvance() {
     WorldStepInput input{1.0, {{-5.0, 0.0, 0.0}, 0.25}, {{10.0, 0.0, 0.0}, 1.0},
@@ -288,13 +292,37 @@ void testAcceleratedWorldStepRespectsPlayerFiltersAndStableIds() {
            "accelerated overlapping TOI intervals fail closed instead of tie-breaking estimates");
 }
 
+void testAcceleratedStaticPlaneRestingSupportCancelsGravity() {
+    WorldStepInput input{1.0, {{0.0, 0.0, 0.5}, 0.5}, {{}, 1.0},
+                         {}, {}, 0.5, 0.0, 8, 42};
+    input.staticPlane = PlaneCollider{{0.0, 0.0, 1.0}, 0.0};
+    input.ballAcceleration = {0.0, 0.0, -9.81};
+    const auto result = stepWorld(input);
+    expect(result.status == WorldStepStatus::Completed,
+           "static-plane resting support completes under inward acceleration");
+    near(result.ball.center.z, 0.5,
+         "resting support prevents gravity from moving ball through the plane");
+    near(result.ballBody.velocity.z, 0.0,
+         "resting support does not create a spurious rebound velocity");
+    expect(result.events.empty(),
+           "persistent resting support does not fabricate repeated impact events");
+    near(result.elapsedSeconds, input.durationSeconds,
+         "resting support consumes the full requested duration");
+    near(result.remainingSeconds, 0.0,
+         "resting support leaves no unprocessed time after convergence");
+}
+
 void testAcceleratedBallRejectsUnsupportedRestingContact() {
     WorldStepInput input{0.1, {{0.0, 0.0, 0.5}, 0.5}, {{}, 1.0},
                          {}, {}, 0.5, 0.0, 2};
     input.staticPlane = PlaneCollider{{0.0, 0.0, 1.0}, 0.0};
     input.ballAcceleration = {0.0, 0.0, -9.8};
-    throws([&] { (void)stepWorld(input); },
-           "accelerated ball rejects unsupported initial resting contact");
+    const auto result = stepWorld(input);
+    expect(result.status == WorldStepStatus::Completed &&
+               result.events.empty(),
+           "static plane resting contact is handled by support acceleration");
+    near(result.ball.center.z, 0.5,
+         "supported ball remains outside the static plane");
 }
 
 
@@ -309,6 +337,158 @@ void testAcceleratedRestingPlayerContactFailsFastUnderInwardAcceleration() {
            "unresolved initial resting player contact returns uncertainty without advancing time");
 }
 
+void testAcceleratedKinematicPlayerPersistentSupportCancelsInwardAcceleration() {
+    WorldStepInput input{0.25, {{-0.5, 0.0, 0.0}, 0.25}, {{}, 1.0},
+                         {}, {player(1U, 0.0, 0.0, 0.0)}, 0.5, 0.0, 8U, 42U};
+    input.ballAcceleration = {8.0, 0.0, 0.0};
+    input.persistentPlayerSupport = testPersistentSupportConfig();
+    const auto result = stepWorld(input);
+    expect(result.status == WorldStepStatus::Completed,
+           "certified kinematic player support completes");
+    near(result.ball.center.x, -0.5,
+         "persistent support prevents inward acceleration from penetrating capsule");
+    near(result.ballBody.velocity.x, 0.0,
+         "support projection cancels inward normal velocity growth");
+    expect(result.events.empty(),
+           "persistent support does not fabricate an impact event");
+    near(result.elapsedSeconds, input.durationSeconds,
+         "persistent support consumes the full requested interval");
+    near(result.remainingSeconds, 0.0,
+         "persistent support leaves no unprocessed time");
+    near(result.players.front().body.velocity.x, 0.0,
+         "kinematic support target velocity remains prescribed");
+}
+
+void testAcceleratedKinematicSupportFailsClosedOnUnresolvedSeparatingTouch() {
+    WorldStepInput input{0.25, {{-0.5, 0.0, 0.0}, 0.25}, {{}, 1.0},
+                         {}, {player(1U, 0.0, 0.0, 0.0)}, 0.5, 0.0, 8U, 42U};
+    input.ballAcceleration = {-8.0, 0.0, 0.0};
+    input.persistentPlayerSupport = testPersistentSupportConfig();
+    const auto result = stepWorld(input);
+    expect(result.status == WorldStepStatus::NumericalUncertainty &&
+               result.elapsedSeconds == 0.0 &&
+               result.remainingSeconds == input.durationSeconds,
+           "unresolved separating touch fails closed rather than inventing support");
+    near(result.ball.center.x, -0.5,
+         "unresolved separating touch does not partially advance ball position");
+    near(result.ballBody.velocity.x, 0.0,
+         "unresolved separating touch does not apply a fabricated support acceleration");
+    expect(result.events.empty(),
+           "unresolved separating touch emits no fabricated impact event");
+}
+
+void testAcceleratedKinematicSupportTracksPrescribedCapsuleTranslation() {
+    auto target = player(1U, 0.0, 1.0, 0.0);
+    WorldStepInput input{0.2, {{-0.5, 0.0, 0.0}, 0.25}, {{1.0, 0.0, 0.0}, 1.0},
+                         {}, {target}, 0.5, 0.0, 8U, 42U};
+    input.ballAcceleration = {8.0, 0.0, 0.0};
+    input.persistentPlayerSupport = testPersistentSupportConfig();
+    const auto result = stepWorld(input);
+    expect(result.status == WorldStepStatus::Completed,
+           "persistent support follows a prescribed translating capsule");
+    near(result.ball.center.x, -0.3,
+         "supported ball preserves its relative position while translating");
+    near(result.players.front().capsule.segmentStart.x, 0.2,
+         "kinematic capsule advances by its prescribed velocity");
+    near(result.ballBody.velocity.x, 1.0,
+         "support projection preserves common tangential/normal translation speed");
+    expect(result.events.empty(),
+           "translated persistent support emits no impact event");
+}
+
+void testAcceleratedMultipleKinematicSupportsUseWholeNormalSet() {
+    WorldStepInput input{0.2, {{-0.5, 0.0, 0.0}, 0.25}, {{}, 1.0},
+                         {}, {player(20U, 0.0, 0.0, 0.0),
+                              player(10U, 0.0, 0.0, 0.0)},
+                         0.5, 0.0, 8U, 42U};
+    input.ballAcceleration = {8.0, 0.0, 0.0};
+    input.persistentPlayerSupport = testPersistentSupportConfig();
+    const auto result = stepWorld(input);
+    expect(result.status == WorldStepStatus::Completed,
+           "multiple kinematic contacts share one persistent support solve");
+    near(result.ball.center.x, -0.5,
+         "multi-support solve prevents penetration at every active normal");
+    expect(result.events.empty(),
+           "multi-support resting manifold emits no impact events");
+    near(result.elapsedSeconds + result.remainingSeconds, input.durationSeconds,
+         "multi-support commit conserves requested time");
+}
+
+void testAcceleratedPersistentSupportRejectsDynamicPlayer() {
+    WorldStepInput input{0.1, {{-0.5, 0.0, 0.0}, 0.25}, {{}, 1.0},
+                         {}, {player(1U, 0.0, 0.0, 1.0)}, 0.5, 0.0, 8U, 42U};
+    input.ballAcceleration = {8.0, 0.0, 0.0};
+    input.persistentPlayerSupport = testPersistentSupportConfig();
+    const auto result = stepWorld(input);
+    expect(result.status == WorldStepStatus::NumericalUncertainty &&
+               result.elapsedSeconds == 0.0 &&
+               result.remainingSeconds == input.durationSeconds,
+           "dynamic-player persistent support fails closed without partial advancement");
+}
+
+void testAcceleratedPersistentSupportRejectsMixedPlanePlayerSet() {
+    WorldStepInput input{0.1, {{-0.5, 0.0, 0.0}, 0.25}, {{}, 1.0},
+                         {}, {player(1U, 0.0, 0.0, 0.0)}, 0.5, 0.0, 8U, 42U};
+    input.ballAcceleration = {8.0, 0.0, -8.0};
+    input.staticPlane = PlaneCollider{{0.0, 0.0, 1.0}, -0.25};
+    input.persistentPlayerSupport = testPersistentSupportConfig();
+    const auto result = stepWorld(input);
+    expect(result.status == WorldStepStatus::NumericalUncertainty &&
+               result.elapsedSeconds == 0.0 &&
+               result.remainingSeconds == input.durationSeconds,
+           "mixed plane/player persistent support fails closed atomically");
+}
+
+void testAcceleratedPersistentSupportSolverFailureDoesNotCommit() {
+    WorldStepInput input{0.1, {{0.0, 0.0, 0.0}, 0.25}, {{}, 1.0},
+                         {}, {
+                             {1U, {{-0.5, -1.0, 0.0}, {-0.5, 1.0, 0.0}, 0.25}, {{}, 0.0}, {}},
+                             {2U, {{0.25, -1.0, -0.4330127018922193},
+                                   {0.25, 1.0, -0.4330127018922193}, 0.25}, {{}, 0.0}, {}}
+                         }, 0.5, 0.0, 8U, 42U};
+    input.ballAcceleration = {-1.0, 0.0, -1.0};
+    auto config = testPersistentSupportConfig();
+    config.maxSolverIterations = 1U;
+    input.persistentPlayerSupport = config;
+    const auto result = stepWorld(input);
+    expect(result.status == WorldStepStatus::NumericalUncertainty &&
+               result.elapsedSeconds == 0.0 &&
+               result.remainingSeconds == input.durationSeconds,
+           "non-converged support solver does not commit partial acceleration or time");
+}
+
+void testAcceleratedPersistentSupportContactBudgetFailsWithoutCommit() {
+    WorldStepInput input{0.1, {{-0.5, 0.0, 0.0}, 0.25}, {{}, 1.0},
+                         {}, {player(2U, 0.0, 0.0, 0.0),
+                              player(1U, 0.0, 0.0, 0.0)},
+                         0.5, 0.0, 1U, 42U};
+    input.ballAcceleration = {8.0, 0.0, 0.0};
+    input.persistentPlayerSupport = testPersistentSupportConfig();
+    const auto result = stepWorld(input);
+    expect(result.status == WorldStepStatus::ContactIterationLimitReached &&
+               result.elapsedSeconds == 0.0 &&
+               result.remainingSeconds == input.durationSeconds,
+           "persistent support contact-budget exhaustion leaves the interval unconsumed");
+}
+
+void testAcceleratedPersistentSupportGeometryFailureDoesNotAdvance() {
+    auto target = player(1U, 0.0, 0.0, 0.0);
+    target.body.velocity.z = 1.0;
+    WorldStepInput input{0.1, {{-0.5, 0.0, 0.0}, 0.25}, {{}, 1.0},
+                         {}, {target}, 0.5, 0.0, 8U, 42U};
+    input.ballAcceleration = {8.0, 0.0, 0.0};
+    auto config = testPersistentSupportConfig();
+    config.geometryTolerances.pointDeviation = 1e-12;
+    config.geometryTolerances.normalDeviation = 1e-12;
+    config.geometryTolerances.maximumSignedSeparation = 1e-12;
+    input.persistentPlayerSupport = config;
+    const auto result = stepWorld(input);
+    expect(result.status == WorldStepStatus::NumericalUncertainty &&
+               result.elapsedSeconds == 0.0 &&
+               result.remainingSeconds == input.durationSeconds,
+           "uncertified proposed support interval leaves world state and time unchanged");
+}
+
 void testAcceleratedTouchingBallCanAccelerateAwayFromPlayer() {
     WorldStepInput input{0.25,{{-0.5,0.0,0.0},0.25},{{},1.0},{},
                          {player(1,0.0,0.0)},0.5,0.0,3,42};
@@ -319,6 +499,251 @@ void testAcceleratedTouchingBallCanAccelerateAwayFromPlayer() {
     expect(result.events.empty() && result.elapsedSeconds==0.0 &&
                result.remainingSeconds==input.durationSeconds,
            "uncertain initial touch does not fabricate an event or advance the world");
+}
+
+WorldStepPersistentSupportConfig testPersistentSupportConfig() {
+    return {0.1, 1e-6, {1e-6, 1e-6, 1e-6, 1e-8}, 128U, 1e-9};
+}
+
+WorldStepManifoldConfig testManifoldConfig() {
+    return {1e-5, {1e-5, 1e-5, 1e-5, 1e-8}, 128U, 1e-9};
+}
+
+WorldStepInput simultaneousAcceleratedPlayersInput() {
+    WorldStepInput input{1.0, {{-2.0, 0.0, 0.0}, 0.25},
+                         {{2.0, 0.0, 0.0}, 1.0}, {},
+                         {player(20U, 0.0, 0.0), player(10U, 0.0, 0.0)},
+                         0.5, 0.8, 8U, 42U};
+    input.ballAcceleration = {0.1, 0.0, 0.0};
+    input.multiContactManifold = testManifoldConfig();
+    return input;
+}
+
+void testAcceleratedTwoPlayerManifoldCommitsAtomically() {
+    const auto input = simultaneousAcceleratedPlayersInput();
+    const auto result = stepWorld(input);
+    expect(result.status == WorldStepStatus::Completed,
+           "certified two-player accelerated manifold completes");
+    expect(result.events.size() == 2U,
+           "multi-contact manifold emits one event for each clustered player");
+    if (result.events.size() == 2U) {
+        expect(result.events[0].playerId == 10U && result.events[1].playerId == 20U,
+               "manifold events use stable player identity ordering");
+        expect(result.events[0].timeSeconds == result.events[1].timeSeconds,
+               "all manifold events share one event time");
+        expect(result.events[0].timeSecondsBracket.has_value() &&
+                   result.events[1].timeSecondsBracket.has_value() &&
+                   result.events[0].timeSecondsBracket->contains(result.events[0].timeSeconds) &&
+                   result.events[1].timeSecondsBracket->contains(result.events[1].timeSeconds),
+               "all manifold events retain an absolute certified time bracket");
+        expect(result.events[0].normalImpulse + result.events[1].normalImpulse > 0.0,
+               "normal PGS applies a nonzero manifold impulse");
+        expect(result.events[0].frictionImpulse == 0.0 &&
+                   result.events[1].frictionImpulse == 0.0,
+               "multi-contact friction remains disabled");
+    }
+    expect(result.elapsedSeconds + result.remainingSeconds == input.durationSeconds,
+           "multi-contact commit conserves requested simulation time");
+}
+
+void testAcceleratedTwoPlayerManifoldIsPermutationInvariant() {
+    auto firstInput = simultaneousAcceleratedPlayersInput();
+    auto secondInput = firstInput;
+    std::swap(secondInput.players[0], secondInput.players[1]);
+    const auto first = stepWorld(firstInput);
+    const auto second = stepWorld(secondInput);
+    expect(first.status == WorldStepStatus::Completed &&
+               second.status == WorldStepStatus::Completed,
+           "permuted accelerated manifolds both complete");
+    expect(first.events.size() == second.events.size() && first.events.size() == 2U,
+           "permuted manifold emits the same number of events");
+    if (first.events.size() == 2U && second.events.size() == 2U) {
+        expect(first.events[0].playerId == second.events[0].playerId &&
+                   first.events[1].playerId == second.events[1].playerId,
+               "permuted manifold preserves stable event ordering");
+        expect(first.events[0].normalImpulse == second.events[0].normalImpulse &&
+                   first.events[1].normalImpulse == second.events[1].normalImpulse,
+               "permuted manifold preserves per-player normal impulses");
+    }
+    expect(first.ballBody.velocity.x == second.ballBody.velocity.x &&
+               first.ballBody.velocity.y == second.ballBody.velocity.y &&
+               first.ballBody.velocity.z == second.ballBody.velocity.z,
+           "permuted manifold produces identical final ball velocity");
+    for (const auto id : {10U, 20U}) {
+        const auto a = std::find_if(first.players.begin(), first.players.end(),
+            [&](const WorldPlayerBody& value) { return value.id == id; });
+        const auto b = std::find_if(second.players.begin(), second.players.end(),
+            [&](const WorldPlayerBody& value) { return value.id == id; });
+        expect(a != first.players.end() && b != second.players.end() &&
+                   a->body.velocity.x == b->body.velocity.x &&
+                   a->body.velocity.y == b->body.velocity.y &&
+                   a->body.velocity.z == b->body.velocity.z,
+               "permuted manifold preserves each target velocity by stable identity");
+    }
+}
+
+void testAcceleratedObliqueDynamicPlayerManifold() {
+    WorldStepInput input{1.05, {{-2.0, 0.0, 0.0}, 0.25},
+                         {{2.0, 0.0, 0.0}, 1.0}, {},
+                         {
+                             {20U, {{0.3, 0.4, -1.0}, {0.3, 0.4, 1.0}, 0.25},
+                              {{}, 1.0}, {}},
+                             {10U, {{0.3, -0.4, -1.0}, {0.3, -0.4, 1.0}, 0.25},
+                              {{}, 1.0}, {}}
+                         },
+                         0.2, 0.8, 8U, 42U};
+    input.ballAcceleration = {0.1, 0.0, 0.0};
+    input.multiContactManifold = testManifoldConfig();
+
+    const auto result = stepWorld(input);
+    expect(result.status == WorldStepStatus::Completed,
+           "oblique dynamic-player manifold completes");
+    expect(result.events.size() == 2U,
+           "oblique manifold emits both player contact events");
+    if (result.events.size() == 2U) {
+        expect(result.events[0].playerId == 10U && result.events[1].playerId == 20U,
+               "oblique manifold event order follows stable player IDs");
+        expect(result.events[0].normalImpulse > 0.0 &&
+                   result.events[1].normalImpulse > 0.0,
+               "both oblique contacts receive positive normal impulses");
+        expect(result.events[0].contact.normal.x < 0.0 &&
+                   result.events[1].contact.normal.x < 0.0 &&
+                   result.events[0].contact.normal.y *
+                       result.events[1].contact.normal.y < 0.0,
+               "oblique contact normals preserve their distinct lateral directions");
+    }
+    const auto first = std::find_if(result.players.begin(), result.players.end(),
+        [](const WorldPlayerBody& value) { return value.id == 10U; });
+    const auto second = std::find_if(result.players.begin(), result.players.end(),
+        [](const WorldPlayerBody& value) { return value.id == 20U; });
+    expect(first != result.players.end() && second != result.players.end() &&
+               first->body.velocity.length() > 0.0 &&
+               second->body.velocity.length() > 0.0,
+           "dynamic players receive their coupled manifold velocity changes");
+    expect(result.elapsedSeconds + result.remainingSeconds == input.durationSeconds,
+           "oblique dynamic manifold conserves requested simulation time");
+}
+
+WorldStepInput obliqueDynamicManifoldInput() {
+    WorldStepInput input{1.05, {{-2.0, 0.0, 0.0}, 0.25},
+                         {{2.0, 0.0, 0.0}, 1.0}, {},
+                         {
+                             {20U, {{0.3, 0.4, -1.0}, {0.3, 0.4, 1.0}, 0.25},
+                              {{}, 1.0}, {}},
+                             {10U, {{0.3, -0.4, -1.0}, {0.3, -0.4, 1.0}, 0.25},
+                              {{}, 1.0}, {}}
+                         },
+                         0.2, 0.8, 8U, 42U};
+    input.ballAcceleration = {0.1, 0.0, 0.0};
+    input.multiContactManifold = testManifoldConfig();
+    return input;
+}
+
+void testAcceleratedThreePlayerManifold() {
+    WorldStepInput input{1.05, {{-2.0, 0.0, 0.0}, 0.25},
+                         {{2.0, 0.0, 0.0}, 1.0}, {},
+                         {
+                             {30U, {{0.5, 0.0, -1.0}, {0.5, 0.0, 1.0}, 0.25},
+                              {{}, 1.0}, {}},
+                             {20U, {{0.3, 0.4, -1.0}, {0.3, 0.4, 1.0}, 0.25},
+                              {{}, 1.0}, {}},
+                             {10U, {{0.3, -0.4, -1.0}, {0.3, -0.4, 1.0}, 0.25},
+                              {{}, 1.0}, {}}
+                         },
+                         0.2, 0.8, 8U, 42U};
+    input.ballAcceleration = {0.1, 0.0, 0.0};
+    input.multiContactManifold = testManifoldConfig();
+    input.multiContactManifold->maxSolverIterations = 512U;
+    input.multiContactManifold->solverResidualTolerance = 1e-8;
+
+    const auto result = stepWorld(input);
+    expect(result.status == WorldStepStatus::Completed,
+           "three-player accelerated manifold completes");
+    expect(result.events.size() == 3U,
+           "three-player manifold emits one event per clustered player");
+    if (result.events.size() == 3U) {
+        expect(result.events[0].playerId == 10U &&
+                   result.events[1].playerId == 20U &&
+                   result.events[2].playerId == 30U,
+               "three-player manifold events are sorted by stable player ID");
+        expect(std::all_of(result.events.begin(), result.events.end(),
+                   [](const WorldContactEvent& event) { return event.normalImpulse > 0.0; }),
+               "all three simultaneous contacts receive normal impulses");
+    }
+    expect(result.elapsedSeconds + result.remainingSeconds == input.durationSeconds,
+           "three-player manifold conserves requested simulation time");
+}
+
+void testAcceleratedManifoldSolverFailureDoesNotCommit() {
+    auto input = obliqueDynamicManifoldInput();
+    input.multiContactManifold->maxSolverIterations = 1U;
+    input.multiContactManifold->solverResidualTolerance = 1e-12;
+    const auto result = stepWorld(input);
+    expect(result.status == WorldStepStatus::NumericalUncertainty,
+           "non-converged normal PGS rejects the complete manifold");
+    expect(result.events.empty() && result.elapsedSeconds == 0.0 &&
+               result.remainingSeconds == input.durationSeconds,
+           "solver failure does not partially commit events or simulation time");
+    expect(result.ball.center.x == input.ball.center.x &&
+               result.ballBody.velocity.x == input.ballBody.velocity.x,
+           "solver failure preserves ball state");
+    for (std::size_t i = 0; i < result.players.size(); ++i) {
+        expect(result.players[i].body.velocity.x == input.players[i].body.velocity.x &&
+                   result.players[i].body.velocity.y == input.players[i].body.velocity.y,
+               "solver failure preserves dynamic player velocities");
+    }
+}
+
+void testAcceleratedManifoldContactBudgetFailsWithoutCommit() {
+    auto input = simultaneousAcceleratedPlayersInput();
+    input.maxContactIterations = 1U;
+    const auto result = stepWorld(input);
+    expect(result.status == WorldStepStatus::ContactIterationLimitReached,
+           "manifold larger than remaining contact budget is rejected");
+    expect(result.events.empty() && result.elapsedSeconds == 0.0 &&
+               result.remainingSeconds == input.durationSeconds,
+           "contact budget exhaustion does not partially commit a manifold");
+}
+
+void testAcceleratedMixedPlanePlayerManifoldFailsClosed() {
+    WorldStepInput input{1.0, {{0.0, 0.0, 5.0}, 0.5},
+                         {{0.0, 0.0, -10.0}, 1.0}, {},
+                         {player(7U, 0.0, 0.0)}, 0.5, 0.0, 8U, 42U};
+    input.players.front().capsule.segmentStart = {-2.0, 0.0, -0.25};
+    input.players.front().capsule.segmentEnd = {2.0, 0.0, -0.25};
+    input.staticPlane = PlaneCollider{{0.0, 0.0, 1.0}, 0.0};
+    input.ballAcceleration = {0.0, 0.0, -0.1};
+    input.multiContactManifold = testManifoldConfig();
+
+    const auto result = stepWorld(input);
+    expect(result.status == WorldStepStatus::NumericalUncertainty,
+           "mixed static-plane/player accelerated cluster remains unsupported");
+    expect(result.events.empty() && result.elapsedSeconds == 0.0 &&
+               result.remainingSeconds == input.durationSeconds,
+           "mixed cluster rejection does not partially commit events or time");
+    expect(result.ball.center.z == input.ball.center.z &&
+               result.ballBody.velocity.z == input.ballBody.velocity.z,
+           "mixed cluster rejection preserves ball state");
+}
+
+void testAcceleratedManifoldGeometryFailureDoesNotCommit() {
+    auto input = simultaneousAcceleratedPlayersInput();
+    input.multiContactManifold->geometryTolerances.pointDeviation = 1e-30;
+    const auto result = stepWorld(input);
+    expect(result.status == WorldStepStatus::NumericalUncertainty,
+           "failed shared geometry enclosure rejects the complete manifold");
+    expect(result.events.empty() && result.elapsedSeconds == 0.0 &&
+               result.remainingSeconds == input.durationSeconds,
+           "geometry rejection leaves events and simulation time uncommitted");
+    expect(result.ballBody.velocity.x == input.ballBody.velocity.x &&
+               result.ball.center.x == input.ball.center.x,
+           "geometry rejection leaves ball state unchanged");
+    for (std::size_t i = 0; i < result.players.size(); ++i) {
+        expect(result.players[i].body.velocity.x == input.players[i].body.velocity.x &&
+                   result.players[i].capsule.segmentStart.x ==
+                       input.players[i].capsule.segmentStart.x,
+               "geometry rejection leaves every player state unchanged");
+    }
 }
 
 void testDuplicateIdsRejected() {
@@ -345,8 +770,26 @@ int main() {
     testAcceleratedWorldStepSchedulesEarliestMixedPlayerAndPlaneContact();
     testAcceleratedWorldStepRespectsPlayerFiltersAndStableIds();
     testAcceleratedRestingPlayerContactFailsFastUnderInwardAcceleration();
+    testAcceleratedKinematicPlayerPersistentSupportCancelsInwardAcceleration();
+    testAcceleratedKinematicSupportTracksPrescribedCapsuleTranslation();
+    testAcceleratedKinematicSupportFailsClosedOnUnresolvedSeparatingTouch();
+    testAcceleratedMultipleKinematicSupportsUseWholeNormalSet();
+    testAcceleratedPersistentSupportRejectsDynamicPlayer();
+    testAcceleratedPersistentSupportRejectsMixedPlanePlayerSet();
+    testAcceleratedPersistentSupportGeometryFailureDoesNotAdvance();
+    testAcceleratedPersistentSupportSolverFailureDoesNotCommit();
+    testAcceleratedPersistentSupportContactBudgetFailsWithoutCommit();
     testAcceleratedTouchingBallCanAccelerateAwayFromPlayer();
     testAcceleratedBallRejectsUnsupportedRestingContact();
+    testAcceleratedStaticPlaneRestingSupportCancelsGravity();
+    testAcceleratedTwoPlayerManifoldCommitsAtomically();
+    testAcceleratedTwoPlayerManifoldIsPermutationInvariant();
+    testAcceleratedObliqueDynamicPlayerManifold();
+    testAcceleratedThreePlayerManifold();
+    testAcceleratedManifoldSolverFailureDoesNotCommit();
+    testAcceleratedManifoldContactBudgetFailsWithoutCommit();
+    testAcceleratedMixedPlanePlayerManifoldFailsClosed();
+    testAcceleratedManifoldGeometryFailureDoesNotCommit();
     testDuplicateIdsRejected();
     if (failures != 0) { std::cerr << failures << " test assertion(s) failed\n"; return 1; }
     std::cout << "World step: all tests passed\n";
