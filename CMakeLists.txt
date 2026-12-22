@@ -20,8 +20,8 @@ target_include_directories(football_sim_core PUBLIC
     Source/FootballSimCore/include
 )
 target_compile_options(football_sim_core PRIVATE
-    $<$<CXX_COMPILER_ID:GNU,Clang>:-Wall;-Wextra;-Wpedantic;-Werror>
-    $<$<CXX_COMPILER_ID:MSVC>:/W4;/WX>
+    $<$<CXX_COMPILER_ID:GNU,Clang>:-Wall;-Wextra;-Wpedantic;-Werror;-fno-fast-math;-ffp-contract=off>
+    $<$<CXX_COMPILER_ID:MSVC>:/W4;/WX;/fp:strict>
 )
 
 enable_testing()
@@ -84,6 +84,17 @@ target_compile_options(ball_foot_action_tests PRIVATE
     $<$<CXX_COMPILER_ID:MSVC>:/W4;/WX>
 )
 add_test(NAME ball_foot_action_tests COMMAND ball_foot_action_tests)
+
+
+add_executable(interval_tests
+    Tests/FootballSimCore/IntervalTests.cpp
+)
+target_link_libraries(interval_tests PRIVATE football_sim_core)
+target_compile_options(interval_tests PRIVATE
+    $<$<CXX_COMPILER_ID:GNU,Clang>:-Wall;-Wextra;-Wpedantic;-Werror;-fno-fast-math;-ffp-contract=off>
+    $<$<CXX_COMPILER_ID:MSVC>:/W4;/WX;/fp:strict>
+)
+add_test(NAME interval_tests COMMAND interval_tests)
 
 add_executable(world_step_tests
     Tests/FootballSimCore/WorldStepTests.cpp
