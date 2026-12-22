@@ -1,3 +1,5 @@
+<!-- DOC-002 | Các hệ thống lối chơi | Phiên bản 1.0.1 | ĐỀ XUẤT | Cập nhật 2026-12-22. Trạng thái quyết định cụ thể theo sổ QLDA-002. -->
+
 # Gameplay Systems — Baseline
 
 Đây là thiết kế nền, chưa phải thông số cuối cùng.
