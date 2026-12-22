@@ -1,4 +1,4 @@
-<!-- DOC-005 | Lộ trình phát triển | Phiên bản 1.0.8 | ĐỀ XUẤT | Cập nhật 2026-12-22 -->
+<!-- DOC-005 | Lộ trình phát triển | Phiên bản 1.0.9 | ĐỀ XUẤT | Cập nhật 2026-12-22 -->
 
 # DOC-005 — Lộ trình phát triển Game Bóng Đá Chân Thực
 
@@ -16,7 +16,7 @@ Ba trụ cột tham chiếu do người dùng đề xuất:
 
 Đây là định hướng tham chiếu, không sao chép tài sản, giao diện, mã nguồn hay nội dung độc quyền của sản phẩm khác.
 
-## 2. Nguyên tắc thiết kế đang đề xuất
+## 2. Nguyên tắc thiết kế đã được duyệt ngày 2026-12-22
 
 - Offline-first; phần lõi trận đấu và lưu tiến trình phải hoạt động offline.
 - Online đấu bạn bè là khả năng mở rộng được đề xuất, không được làm điều kiện bắt buộc cho trải nghiệm lõi.
@@ -24,7 +24,7 @@ Ba trụ cột tham chiếu do người dùng đề xuất:
 - Không Team Color; Mini Color +3 là đề xuất cần định nghĩa.
 - Ngôn ngữ sản phẩm 100% tiếng Việt, trừ tên riêng và thuật ngữ chuyên môn cần thiết.
 - Simulation là nguồn sự thật; hoạt ảnh/UI chỉ trình bày trạng thái do mô phỏng tạo ra.
-- Công nghệ dự kiến: thử nghiệm Unreal Engine 5 (C++/Blueprint/Motion Matching), Unity là phương án dự phòng. Engine vẫn chờ phê duyệt và kết quả prototype.
+- Công nghệ prototype đã duyệt: thử nghiệm Unreal Engine 5 (C++/Blueprint/Motion Matching), Unity là phương án dự phòng. Chưa khóa engine sản phẩm cuối cùng; quyết định cuối phụ thuộc prototype.
 
 ## 3. Lộ trình 10 giai đoạn đề xuất
 
@@ -85,9 +85,9 @@ Tối ưu PC, cân bằng AI/vật lý, kiểm thử lưu trữ, bảo mật, t�
 
 Mỗi giai đoạn phải có sản phẩm bàn giao kiểm chứng được, test cases, tiêu chí chấp nhận, rủi ro và quyết định phụ thuộc. Không đánh dấu hoàn thành chỉ vì tài liệu đã viết; cần build, dữ liệu hoặc kết quả test tương ứng.
 
-## 6. Các quyết định cần phê duyệt
+## 6. Trạng thái phê duyệt
 
-Các nguyên tắc mới trong bản lộ trình này được ghi nhận là đề xuất trong QLDA-002: online đấu bạn bè; OVR 40–99; không nạp tiền; không Team Color/Mini Color +3; PSCIS bốn tầng; nhóm chỉ số DNA; phân cấp sở trường; Box Draw không hoàn lại; Pity; Match GP/Event Tokens/Scout Fragments; phạm vi mùa SS 26/27 và 5 giải mục tiêu. Không tự coi nội dung roadmap là phê duyệt quyết định.
+Các quyết định DEC-014 đến DEC-026, DEC-012 và nguyên tắc kiến trúc đã được người dùng duyệt ngày 2026-12-22; nguồn thẩm quyền là QLDA-002. Phạm vi và điều kiện prototype được ghi rõ trong sổ quyết định. Không dùng roadmap thay thế sổ quyết định.
 
 ## 7. Nền móng dữ liệu — rà soát và nghiệm thu
 
@@ -124,7 +124,7 @@ Dữ liệu nền → prototype vật lý/chuyển động tối thiểu → AI 
 
 ### Tiến độ AUD-001 — bản đồ thực thể và định danh
 
-- **Trạng thái:** ĐANG THỰC HIỆN; phương án thiết kế đã được lập tại DOC-015.
+- **Trạng thái:** HOÀN TẤT PHẦN QUYẾT ĐỊNH KHÁI NIỆM; Q-001 đến Q-007 đã được người dùng duyệt ngày 2026-12-22. DOC-015 v0.1.7 là baseline khái niệm.
 - **Đã hoàn thành trong lượt này:** đọc lại DOC-004, DOC-011, QLDA-002, DOC-014 và workbook sheet 02; lập phương án phân lớp identity, profile theo thời gian, quan hệ đăng ký, kỳ giải/trận đấu và inventory; xác định PK/FK đề xuất, cardinality và 7 câu hỏi cần người dùng quyết định.
 - **Phát hiện trọng yếu:** sheet 02 đang gộp MANAGER_ID hoặc PLAYER_ID vào một loại TENURE; phương án tách ManagerTenure khỏi lịch sử đăng ký cầu thủ. DOC-004 thiếu thực thể CompetitionSeason/Match trong sheet định danh; PSCIS bốn tầng còn phụ thuộc DEC-018 chưa duyệt.
 - **Chưa thực hiện:** chưa sửa DOC-004, workbook hoặc QLDA-002; chưa tạo schema vật lý, migration, import hay validation.
@@ -136,3 +136,12 @@ Dữ liệu nền → prototype vật lý/chuyển động tối thiểu → AI 
 - **Điều kiện hoàn tất:** người dùng duyệt danh sách thực thể và xử lý các câu hỏi còn mở tại DOC-015; sau đó mới cập nhật mô hình chuẩn và workbook.
 
 **Lưu ý:** Việc duyệt phạm vi rà soát không đồng nghĩa duyệt các kiến nghị trong DOC-014 hoặc các DEC-014 đến DEC-026.
+
+
+## 8. Gói phê duyệt tổng hợp — 2026-12-22
+
+- Đã duyệt: DEC-014 đến DEC-026 (với DEC-011 hợp nhất phạm vi vào DEC-026), DEC-012, Q-006/Q-007 và các nguyên tắc Simulation-first, engine-independent boundary, versioned data/validation/migration, offline-first.
+- Đã chốt 5 giải ưu tiên: Premier League, La Liga, Bundesliga, Serie A, Ligue 1; mùa dữ liệu mục tiêu 2026/27.
+- Chờ prototype: DEC-013; vật lý bóng Physics-driven/Hybrid; hiệu năng UE5/Unity; camera/điều khiển/đồ họa; thuật toán AI và tham số scan; cân bằng OVR/Mini Color/Box Draw/Pity/tài nguyên.
+- Chờ thiết kế kỹ thuật: UUIDv7/ULID; lựa chọn SQLite/JSON/binary; physical schema, migration, validation và pipeline import.
+- Không đánh dấu hoàn thành giai đoạn nếu chưa có build/test/bằng chứng thực tế.
