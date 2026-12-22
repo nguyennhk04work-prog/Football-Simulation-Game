@@ -1,0 +1,418 @@
+{
+  "schema_id": "AUD002_W1_FIXTURE",
+  "schema_version": "0.4.0",
+  "fixture_id": "AG-04",
+  "fixture_version": "1.0.0",
+  "attribute_ids": [
+    "ATTR_PHY_03"
+  ],
+  "protocol_refs": [
+    {
+      "document_id": "DOC-061",
+      "version": "0.2.0"
+    }
+  ],
+  "source_refs": [
+    {
+      "registry_id": "AUD-002",
+      "source_version": "UNAVAILABLE",
+      "definition_version": "UNAVAILABLE",
+      "availability_state": "UNAVAILABLE",
+      "reason": "V2.2 workbook binary was not available for independent inspection; this structural fixture uses no source-derived threshold or definition change."
+    }
+  ],
+  "scenario": {
+    "task_id": "PHY03-PREPLANNED-SYNTHETIC",
+    "episode_id": "AG04-EP-001",
+    "scenario_family": "AGILITY_PREPLANNED",
+    "description": "Synthetic fast course completion with route deviation beyond a declared synthetic tolerance; endpoint handling only.",
+    "conditions": {
+      "task_stratum": "PREPLANNED",
+      "turn_angle_deg": 90,
+      "side": "LEFT",
+      "synthetic_route_tolerance_m": 0.2,
+      "synthetic_case_intent": "FAST_TIME_ROUTE_OUTSIDE_TOLERANCE"
+    }
+  },
+  "environment": {
+    "simulation_build": "SYNTHETIC_FIXTURE_ONLY",
+    "physics_build": "SYNTHETIC_FIXTURE_ONLY",
+    "tracking_pipeline_version": "SYNTHETIC_FIXTURE_ONLY",
+    "coordinate_frame": "WORLD",
+    "timestamp_clock": "SIMULATION",
+    "timestamp_precision": "1ms",
+    "random_seed": 104
+  },
+  "actor": {
+    "actor_id": "SYNTH-PLAYER-01",
+    "role": "TEST_ACTOR",
+    "team_id": "SYNTH-TEAM-A"
+  },
+  "opportunities": [
+    {
+      "opportunity_id": "AG04-OP-001",
+      "episode_id": "AG04-EP-001",
+      "attribute_id": "ATTR_PHY_03",
+      "eligibility_state": "ELIGIBLE",
+      "eligibility_rule_id": "DOC061_PHY03_VALID_PREPLANNED_TRIAL",
+      "rule_version": "0.2.0-candidate",
+      "eligibility_reason": "Synthetic fixture declares a preplanned trial with approach-speed validity adjudicated as valid.",
+      "observation_state": "ASSESSED",
+      "adjudication": {
+        "state": "CONFIRMED",
+        "method": "SYNTHETIC_FIXTURE_ANNOTATION",
+        "evidence_refs": [
+          "AG04-EV-APPROACH"
+        ]
+      },
+      "denominator_memberships": [
+        {
+          "denominator_id": "PHY03_PREPLANNED_ELIGIBLE_OPPORTUNITY_COHORT",
+          "denominator_scope": "ELIGIBLE_OPPORTUNITY_COHORT",
+          "included": true,
+          "reason_code": "ELIGIBILITY_CONFIRMED",
+          "rule_id": "DOC061_PHY03_VALID_PREPLANNED_TRIAL",
+          "rule_version": "0.2.0-candidate"
+        },
+        {
+          "denominator_id": "PHY03_STABILIZATION_COMPLETE_CASE",
+          "denominator_scope": "ENDPOINT_ASSESSABLE",
+          "included": true,
+          "reason_code": "STABILIZATION_ENDPOINT_OBSERVED",
+          "rule_id": "SYNTHETIC_PHY03_COMPLETE_CASE",
+          "rule_version": "0.1.0",
+          "endpoint_id": "stabilization_time"
+        }
+      ],
+      "endpoint_assessments": [
+        {
+          "endpoint_id": "approach_speed",
+          "observation_id": "AG04-OBS-APPROACH",
+          "assessment_state": "ASSESSED",
+          "reason_code": "OBSERVATION_PRESENT",
+          "evidence_refs": [
+            "AG04-EV-APPROACH"
+          ]
+        },
+        {
+          "endpoint_id": "course_completion_time",
+          "observation_id": "AG04-OBS-TIME",
+          "assessment_state": "ASSESSED",
+          "reason_code": "OBSERVATION_PRESENT",
+          "evidence_refs": [
+            "AG04-EV-TURN"
+          ]
+        },
+        {
+          "endpoint_id": "route_deviation",
+          "observation_id": "AG04-OBS-ROUTE",
+          "assessment_state": "ASSESSED",
+          "reason_code": "OBSERVATION_PRESENT",
+          "evidence_refs": [
+            "AG04-EV-TURN"
+          ]
+        },
+        {
+          "endpoint_id": "exit_velocity",
+          "observation_id": "AG04-OBS-EXIT",
+          "assessment_state": "ASSESSED",
+          "reason_code": "OBSERVATION_PRESENT",
+          "evidence_refs": [
+            "AG04-EV-STABILIZED"
+          ]
+        },
+        {
+          "endpoint_id": "stabilization_time",
+          "observation_id": "AG04-OBS-STABILIZATION",
+          "assessment_state": "ASSESSED",
+          "reason_code": "OBSERVATION_PRESENT",
+          "evidence_refs": [
+            "AG04-EV-STABILIZED"
+          ]
+        }
+      ]
+    }
+  ],
+  "events": [
+    {
+      "event_id": "AG04-EV-APPROACH",
+      "event_type": "TRIAL_APPROACH",
+      "timestamp": "2026-12-22T00:00:00.000Z",
+      "actor_id": "SYNTH-PLAYER-01",
+      "provenance": "SYNTHETIC_FIXTURE",
+      "event_type_vocabulary_ref": "SYNTHETIC_EVENT_TYPES@0.1.0"
+    },
+    {
+      "event_id": "AG04-EV-TURN",
+      "event_type": "DIRECTION_CHANGE",
+      "timestamp": "2026-12-22T00:00:01.000Z",
+      "actor_id": "SYNTH-PLAYER-01",
+      "parent_event_refs": [
+        "AG04-EV-APPROACH"
+      ],
+      "provenance": "SYNTHETIC_FIXTURE",
+      "event_type_vocabulary_ref": "SYNTHETIC_EVENT_TYPES@0.1.0"
+    },
+    {
+      "event_id": "AG04-EV-STABILIZED",
+      "event_type": "STABILIZATION_REACHED",
+      "timestamp": "2026-12-22T00:00:01.400Z",
+      "actor_id": "SYNTH-PLAYER-01",
+      "parent_event_refs": [
+        "AG04-EV-TURN"
+      ],
+      "provenance": "SYNTHETIC_FIXTURE",
+      "event_type_vocabulary_ref": "SYNTHETIC_EVENT_TYPES@0.1.0"
+    }
+  ],
+  "observations": [
+    {
+      "observation_id": "AG04-OBS-APPROACH",
+      "event_id": "AG04-EV-APPROACH",
+      "opportunity_id": "AG04-OP-001",
+      "variable_id": "approach_speed",
+      "value": 4.2,
+      "unit": "m/s",
+      "observed_at": "2026-12-22T00:00:00.000Z",
+      "quality_state": "VALID",
+      "provenance": "SYNTHETIC_FIXTURE",
+      "variable_dictionary_ref": "SYNTHETIC_PHY03_VARIABLES@0.1.0",
+      "assessment_state": "ASSESSED"
+    },
+    {
+      "observation_id": "AG04-OBS-TIME",
+      "event_id": "AG04-EV-TURN",
+      "opportunity_id": "AG04-OP-001",
+      "variable_id": "course_completion_time",
+      "value": 1.1,
+      "unit": "s",
+      "observed_at": "2026-12-22T00:00:01.000Z",
+      "quality_state": "VALID",
+      "provenance": "SYNTHETIC_FIXTURE",
+      "variable_dictionary_ref": "SYNTHETIC_PHY03_VARIABLES@0.1.0",
+      "assessment_state": "ASSESSED"
+    },
+    {
+      "observation_id": "AG04-OBS-ROUTE",
+      "event_id": "AG04-EV-TURN",
+      "opportunity_id": "AG04-OP-001",
+      "variable_id": "route_deviation",
+      "value": 0.65,
+      "unit": "m",
+      "observed_at": "2026-12-22T00:00:01.000Z",
+      "quality_state": "VALID",
+      "provenance": "SYNTHETIC_FIXTURE",
+      "variable_dictionary_ref": "SYNTHETIC_PHY03_VARIABLES@0.1.0",
+      "assessment_state": "ASSESSED"
+    },
+    {
+      "observation_id": "AG04-OBS-EXIT",
+      "event_id": "AG04-EV-STABILIZED",
+      "opportunity_id": "AG04-OP-001",
+      "variable_id": "exit_velocity",
+      "value": 3.1,
+      "unit": "m/s",
+      "observed_at": "2026-12-22T00:00:01.400Z",
+      "quality_state": "VALID",
+      "provenance": "SYNTHETIC_FIXTURE",
+      "variable_dictionary_ref": "SYNTHETIC_PHY03_VARIABLES@0.1.0",
+      "assessment_state": "ASSESSED"
+    },
+    {
+      "observation_id": "AG04-OBS-STABILIZATION",
+      "event_id": "AG04-EV-STABILIZED",
+      "opportunity_id": "AG04-OP-001",
+      "variable_id": "stabilization_time",
+      "value": 0.4,
+      "unit": "s",
+      "observed_at": "2026-12-22T00:00:01.400Z",
+      "quality_state": "VALID",
+      "provenance": "SYNTHETIC_FIXTURE",
+      "variable_dictionary_ref": "SYNTHETIC_PHY03_VARIABLES@0.1.0",
+      "assessment_state": "ASSESSED"
+    }
+  ],
+  "annotations": [
+    {
+      "annotation_id": "AG04-ANN-APPROACH",
+      "target_id": "AG04-OP-001",
+      "annotation_type": "OTHER",
+      "label": "APPROACH_SPEED_VALID_FOR_SYNTHETIC_CASE",
+      "label_vocabulary_version": "PHY03_FIXTURE_LABELS_0.1.0",
+      "annotator_tool_class": "SYNTHETIC_FIXTURE_AUTHORING",
+      "evidence_window": {
+        "start_event_id": "AG04-EV-APPROACH",
+        "end_event_id": "AG04-EV-APPROACH"
+      },
+      "confidence": "NOT_CALIBRATED",
+      "adjudication_state": "CONFIRMED"
+    }
+  ],
+  "extensions": {
+    "ATTR_PHY_03": {
+      "extension_id": "PHY03_AGILITY_TRIAL",
+      "extension_version": "0.1.0",
+      "task_stratum": "PREPLANNED",
+      "approach_speed_band_id": "SYNTHETIC_BAND_A_NOT_A_REAL_PROTOCOL_THRESHOLD",
+      "approach_speed_validity": "VALID",
+      "cue_state": "NOT_APPLICABLE",
+      "turn_completion_event_id": "AG04-EV-TURN",
+      "stabilization_event_id": "AG04-EV-STABILIZED"
+    }
+  },
+  "expected_execution": {
+    "status": "VALID",
+    "assertions": [
+      {
+        "assertion_id": "AG04-X-01",
+        "target": "opportunities[AG04-OP-001]",
+        "expected": "one eligible sequence-level opportunity",
+        "comparison_mode": "EXACT",
+        "rationale": "The trial is one sampling unit; individual frames are not independent opportunities.",
+        "assertion_rule_version": "0.2.0"
+      },
+      {
+        "assertion_id": "AG04-X-02",
+        "target": "observations",
+        "expected": "native observations retain separate units and variable identities",
+        "comparison_mode": "EXACT",
+        "rationale": "Do not combine time, distance and velocity into a composite.",
+        "assertion_rule_version": "0.2.0"
+      },
+      {
+        "assertion_id": "AG04-X-03",
+        "target": "observations[course_completion_time,route_deviation]",
+        "expected": "two independent endpoint observations with native units",
+        "comparison_mode": "EXACT",
+        "rationale": "Fast completion does not erase or compensate for route deviation; no composite conclusion is generated.",
+        "assertion_rule_version": "0.2.0"
+      }
+    ]
+  },
+  "expected_assessment": {
+    "opportunity_expectations": [
+      {
+        "opportunity_id": "AG04-OP-001",
+        "eligibility_state": "ELIGIBLE",
+        "assessment_state": "ASSESSED",
+        "reason_code": "SYNTHETIC_VALID_PREPLANNED_TRIAL",
+        "denominator_memberships": [
+          {
+            "denominator_id": "PHY03_PREPLANNED_ELIGIBLE_OPPORTUNITY_COHORT",
+            "denominator_scope": "ELIGIBLE_OPPORTUNITY_COHORT",
+            "included": true,
+            "reason_code": "ELIGIBILITY_CONFIRMED",
+            "rule_id": "DOC061_PHY03_VALID_PREPLANNED_TRIAL",
+            "rule_version": "0.2.0-candidate"
+          },
+          {
+            "denominator_id": "PHY03_STABILIZATION_COMPLETE_CASE",
+            "denominator_scope": "ENDPOINT_ASSESSABLE",
+            "included": true,
+            "reason_code": "STABILIZATION_ENDPOINT_OBSERVED",
+            "rule_id": "SYNTHETIC_PHY03_COMPLETE_CASE",
+            "rule_version": "0.1.0",
+            "endpoint_id": "stabilization_time"
+          }
+        ],
+        "endpoint_assessments": [
+          {
+            "endpoint_id": "approach_speed",
+            "observation_id": "AG04-OBS-APPROACH",
+            "assessment_state": "ASSESSED",
+            "reason_code": "OBSERVATION_PRESENT",
+            "evidence_refs": [
+              "AG04-EV-APPROACH"
+            ]
+          },
+          {
+            "endpoint_id": "course_completion_time",
+            "observation_id": "AG04-OBS-TIME",
+            "assessment_state": "ASSESSED",
+            "reason_code": "OBSERVATION_PRESENT",
+            "evidence_refs": [
+              "AG04-EV-TURN"
+            ]
+          },
+          {
+            "endpoint_id": "route_deviation",
+            "observation_id": "AG04-OBS-ROUTE",
+            "assessment_state": "ASSESSED",
+            "reason_code": "OBSERVATION_PRESENT",
+            "evidence_refs": [
+              "AG04-EV-TURN"
+            ]
+          },
+          {
+            "endpoint_id": "exit_velocity",
+            "observation_id": "AG04-OBS-EXIT",
+            "assessment_state": "ASSESSED",
+            "reason_code": "OBSERVATION_PRESENT",
+            "evidence_refs": [
+              "AG04-EV-STABILIZED"
+            ]
+          },
+          {
+            "endpoint_id": "stabilization_time",
+            "observation_id": "AG04-OBS-STABILIZATION",
+            "assessment_state": "ASSESSED",
+            "reason_code": "OBSERVATION_PRESENT",
+            "evidence_refs": [
+              "AG04-EV-STABILIZED"
+            ]
+          }
+        ]
+      }
+    ],
+    "assertions": [
+      {
+        "assertion_id": "AG04-A-01",
+        "target": "observations[course_completion_time]",
+        "expected": "1.1 s",
+        "comparison_mode": "EXACT",
+        "rationale": "Synthetic time endpoint is retained independently.",
+        "assertion_rule_version": "0.2.0"
+      },
+      {
+        "assertion_id": "AG04-A-02",
+        "target": "observations[route_deviation]",
+        "expected": "0.65 m",
+        "comparison_mode": "EXACT",
+        "rationale": "Synthetic route-error endpoint is retained independently; fixture-only tolerance is not a player rating threshold.",
+        "assertion_rule_version": "0.2.0"
+      },
+      {
+        "assertion_id": "AG04-A-03",
+        "target": "derived_composite_agility_score",
+        "expected": "absent",
+        "comparison_mode": "MUST_BE_ABSENT",
+        "rationale": "No composite ability score is defined by this structural fixture.",
+        "assertion_rule_version": "0.2.0"
+      }
+    ]
+  },
+  "uncertainty": [],
+  "notes": [
+    "ALL VALUES ARE SYNTHETIC TEST DATA; NOT PLAYER DATA, NOT CALIBRATION, NOT PERFORMANCE NORMS, AND NOT AN APPROVED ROUTE TOLERANCE.",
+    "AG-04 intentionally represents a short course completion time alongside route deviation above a fixture-only tolerance. The two endpoints remain separate; no composite score or overall pass/fail is inferred."
+  ],
+  "controlled_vocabulary_refs": [
+    {
+      "vocabulary_id": "SYNTHETIC_EVENT_TYPES",
+      "version": "0.1.0",
+      "status": "SYNTHETIC_FIXTURE_ONLY"
+    },
+    {
+      "vocabulary_id": "SYNTHETIC_QUALITY_STATES",
+      "version": "0.1.0",
+      "status": "SYNTHETIC_FIXTURE_ONLY"
+    }
+  ],
+  "measurement_dictionary_refs": [
+    {
+      "dictionary_id": "SYNTHETIC_PHY03_VARIABLES",
+      "version": "0.1.0",
+      "status": "SYNTHETIC_FIXTURE_ONLY"
+    }
+  ]
+}
