@@ -162,3 +162,13 @@ Các giá trị cụ thể cho point tolerance, normal tolerance, conditioning t
 - Added regression coverage for a two-contact certified cluster, exact shared time, stable ordering, one-contact residual failure, missing common time and invalid geometry.
 - This coordinator is not called by World-Step and does not apply impulses. Multi-contact friction and body-state mutation remain outside its scope.
 - The three-toolchain CI run for this coordinator and its tests is pending; earlier successful runs do not certify this new code.
+
+
+## 12. Atomic shared-time geometry coordinator — implementation follow-up (2026-12-22)
+
+- The standalone coordinator now applies TOI clustering and deterministic shared-time selection before invoking the sphere-capsule geometry enclosure for each member.
+- It returns a certified manifold only when every member passes at the same normalized event time; a single failure clears the entire contact list.
+- The coordinator's supported target kind is PlayerCapsule only. StaticPlane is rejected until a dedicated plane geometry representation and enclosure query exist; accepting it through capsule-shaped placeholder data would be unsafe.
+- The shared event-time point interval is a coordination policy, not proof of exact physical root identity. Signed-separation and point/normal enclosure checks remain mandatory.
+- The previous implementation passed CI #51085216729 on GCC/Clang/MSVC (11/11 tests each). The explicit unsupported-target rejection is a new hardening change and is not yet CI-verified.
+- Status remains IMPLEMENTATION DESIGN — CHƯA NGHIỆM THU; World-Step integration remains gated.
