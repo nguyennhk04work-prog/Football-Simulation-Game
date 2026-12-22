@@ -409,3 +409,14 @@ Trước khi thay đổi nội dung đã duyệt, kiểm tra sổ quyết địn
 - W1 envelope hiện chưa có canonical score-output namespace. Vì vậy chưa thể viết guard chống independent score bằng một field path tự đoán.
 - Đã bổ sung DOC-071 §8 và CHG-104. Không thay schema, validator, fixtures hoặc CI; không có CI run mới.
 - **Kết luận kỹ thuật:** đã xác định được các namespace nền để triển khai additive, nhưng vẫn phải giải quyết field decision table ở cognition và DEC-027 trước khi viết schema/validator chuyên biệt.
+
+
+### DOC-072 — typed extension decision register
+
+- Tạo DOC-072, phân loại 27 quyết định/field cho hai vùng mở rộng: actor-visible cognition (ATTACK_05/DEF_01) và shared first touch (TECH_02/BALL_01 theo DEC-027).
+- Đã tách rõ quy tắc cấu trúc có thể kiểm định an toàn khỏi quy tắc cần domain/measurement approval và các quyết định kiến trúc cần namespace chuẩn.
+- Quy tắc cấu trúc đã đủ căn cứ: dùng chung actor/event/opportunity/observation/annotation IDs; event là nguồn thời gian chuẩn; denominator_memberships chỉ lưu tại opportunity chung; extension bắt buộc extension_id/version/protocol_ref; shared first-contact event và opportunity chỉ có một định danh; intent chỉ có declaration ref khi DECLARED; không dùng hindsight.
+- Các điểm chưa được tự ý quyết định: partial-occlusion eligibility, cue taxonomy, timeout/closure boundary, false-alarm exposure, feasible action set, first-touch reachability, track lifecycle, post-contact horizon và canonical score-output namespace.
+- Bổ sung DOC-070 §9 để sửa cách biểu diễn candidate: loại bỏ canonical_opportunity_id song song, tránh timestamp trùng với event và bổ sung metadata extension còn thiếu.
+- DOC-063 v0.4.0, schema thực thi, validator, fixtures và CI giữ nguyên. Không có CI run mới trong lượt này.
+- **Bước tiếp theo:** xây dựng schema draft mới theo các structural rules đã chốt, không hard-code domain vocabularies còn mở; tạo fixture synthetic chỉ kiểm tra reference integrity, chronology, hindsight leakage, shared identity và intent availability. Chưa đưa score guard vào code khi chưa có output namespace chuẩn.
