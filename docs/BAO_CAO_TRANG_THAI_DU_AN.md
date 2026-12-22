@@ -1121,3 +1121,14 @@ Trước khi thay đổi nội dung đã duyệt, kiểm tra sổ quyết địn
 - GitHub Actions run #367 SUCCESS — Configure, Build, Test PASS trên ubuntu-latest.
 - Existing accelerated plane API, accelerated capsule API và World-Step chưa thay đổi; API mới chưa được scheduler sử dụng.
 - PR #7 vẫn draft; cần tiếp tục capsule piecewise geometry, projection-boundary handling và typed World-Step uncertainty/time-conservation trước khi cân nhắc integration.
+
+
+## 16. DOC-093 Phase 5 — accelerated sphere–translating-capsule query (2026-12-23)
+
+- Đã thêm API typed mới queryCertifiedAcceleratedSphereAgainstTranslatingCapsule; API capsule cũ và World-Step chưa bị thay thế.
+- Đã chuyển phép trừ tọa độ hai đầu capsule, vị trí tương đối, vận tốc tương đối, độ dài bình phương segment và bán kính tổng sang interval arithmetic để bao sai số của các phép toán trung gian.
+- Clearance dùng interval evaluation với closest-point projection được chặn trong [0,1]; segment gần suy biến mà không chứng minh được độ dài dương sẽ trả Uncertain.
+- Thêm test cho thân capsule, hai vùng đầu mút, capsule tịnh tiến, no-hit, tangent/initial touch, capsule suy biến chính xác, capsule gần suy biến và scene dịch lớn.
+- CI #376 SUCCESS cho phiên bản trước audit arithmetic; các run #377–#379 chứa thay đổi audit và test biên đang được xác minh. Chưa ghi Phase 5 PASS cho đến khi run mới nhất hoàn tất.
+- Giới hạn còn lại: tangent/đúng biên chia khoảng có thể trả Uncertain; contact geometry tại midpoint chưa phải interval enclosure; chưa tích hợp World-Step hoặc time-conservation handling.
+- PR #7 vẫn draft, chưa merge. Không tuyên bố certified production-ready.
