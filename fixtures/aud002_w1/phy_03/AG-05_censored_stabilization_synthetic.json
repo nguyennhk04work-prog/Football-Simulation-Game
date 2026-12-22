@@ -79,7 +79,8 @@
           "included": false,
           "reason_code": "STABILIZATION_ENDPOINT_CENSORED",
           "rule_id": "SYNTHETIC_PHY03_COMPLETE_CASE",
-          "rule_version": "0.1.0"
+          "rule_version": "0.1.0",
+          "endpoint_id": "stabilization_time"
         }
       ],
       "endpoint_assessments": [
@@ -222,7 +223,8 @@
             "included": false,
             "reason_code": "STABILIZATION_ENDPOINT_CENSORED",
             "rule_id": "SYNTHETIC_PHY03_COMPLETE_CASE",
-            "rule_version": "0.1.0"
+            "rule_version": "0.1.0",
+            "endpoint_id": "stabilization_time"
           }
         ],
         "endpoint_assessments": [
