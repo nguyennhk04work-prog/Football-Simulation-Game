@@ -842,18 +842,18 @@ Trước khi thay đổi nội dung đã duyệt, kiểm tra sổ quyết địn
 - Hồ sơ kỹ thuật: DOC-078.
 
 
-## 38. Swept sphere versus capsule CCD — GitHub Actions #18–#20 pending (2026-12-22)
+## 38. Swept sphere versus capsule CCD — GitHub Actions #21 SUCCESS (2026-12-22)
 
 - Mở rộng `sweepSphereAgainstCapsule()` cho bóng dạng sphere di chuyển tuyến tính va chạm capsule đứng yên, gồm cylinder body và hai spherical end caps; chọn time-of-impact sớm nhất.
 - Xử lý initial overlap trước khi sweep; zero-length capsule segment được hỗ trợ thông qua endpoint sphere query.
 - Tests bổ sung: fast crossing cylinder, end-cap hit, initial overlap và miss ngoài capsule.
-- GitHub Actions #18–#20 đang chạy; #17 trước đó xác nhận sphere/sphere CCD SUCCESS, không bao gồm extension capsule mới.
+- GitHub Actions [run #21](https://github.com/nguyennhk04work-prog/Football-Simulation-Game/actions/runs/51040537581) SUCCESS trên commit `f484dd0eeed1086429c7153cc7aa70f6702ebeb3`: Configure, warning-as-error Build và toàn bộ CTest pass. Run #17 trước đó đã xác nhận sphere/sphere CCD.
 - Chưa có capsule target chuyển động, acceleration/rotation, collision response, broad phase, world integration hay hiệu chuẩn collider cầu thủ.
 - Hồ sơ mở rộng tại DOC-078.
 
 
-## 39. Capsule CCD test-fixture correction — GitHub Actions #20 failure / #21 pending (2026-12-22)
+## 39. Capsule CCD test-fixture correction — GitHub Actions #20 failure / #21 SUCCESS (2026-12-22)
 
 - Run #20: CMake Configure and C++ Build passed; CTest failed only `collision_tests` assertion "sweep outside capsule radius misses".
 - Investigation of geometry: test path y=3.0 was exactly tangent to the capsule endpoint (capsule radius 0.5 + moving sphere radius 0.5, endpoint center y=2.0), so the CCD hit was correct under the documented exact-tangency rule. This was a fixture expectation error, not evidence of a production algorithm defect.
-- Corrected miss fixture to y=3.1, strictly outside combined radius; new run #21 is pending. Do not mark capsule CCD CI-verified until #21 completes successfully.
+- Corrected miss fixture to y=3.1, strictly outside combined radius; GitHub Actions [run #21](https://github.com/nguyennhk04work-prog/Football-Simulation-Game/actions/runs/51040537581) SUCCESS, including Configure, Build and all CTest suites. Capsule CCD query is CI-verified as a geometry query; world-level integration and physics validation remain open.
