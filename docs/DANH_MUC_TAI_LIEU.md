@@ -1,7 +1,7 @@
 # DOC-009 — Danh mục tài liệu chuẩn của dự án
 
 - **Mã tài liệu:** DOC-009
-- **Phiên bản:** 1.5.24
+- **Phiên bản:** 1.5.25
 - **Trạng thái:** ĐÃ XÁC MINH
 - **Ngày cập nhật:** 2026-12-22
 - **Định nghĩa:** Danh mục tra cứu tài liệu chính thức trong kho dự án.
@@ -152,4 +152,4 @@ Các tài liệu DOC-017 đến DOC-043 là hồ sơ phân tích/kiểm thử b�
 | DOC-083 | DOC-083_CONTACT_GATED_BALL_FOOT_ACTIONS.md | Gate kick/pass/trap bằng ball-sphere/capsule foot proxy contact; chỉ áp dụng action khi overlap hoặc exact touch | 0.1.0 | ENGINEERING SLICE — CI #51 SUCCESS; FOOT GEOMETRY/CALIBRATION OPEN |
 | DOC-084 | DOC-084_SWEPT_BALL_FOOT_CONTACT_ACTIONS.md | CCD quét bóng sphere theo đường tuyến tính qua capsule chân; gate action tại time-of-impact sớm nhất | 0.1.0 | ENGINEERING SLICE — CI #52/#53 SUCCESS; MOVING FOOT/PHYSICS VALIDATION OPEN |
 | DOC-085 | DOC-085_TRANSLATING_CAPSULE_CONTINUOUS_COLLISION_DETECTION.md | CCD sphere so với capsule tịnh tiến tuyến tính; chuyển động tương đối và contact point world-space tại TOI | 0.1.0 | ENGINEERING SLICE — CI #54/#55/#56 SUCCESS; ROTATION/CALIBRATION OPEN |
-| DOC-086 | DOC-086_SWEPT_BALL_PLAYER_CONTACT_RESPONSE.md | Kết hợp swept sphere–capsule TOI với normal impulse và Coulomb friction; xử lý va chạm bóng/cầu thủ chuyển động tuyến tính | 0.1.0 | ENGINEERING SLICE — CI #57–#60 SUCCESS; MULTI-CONTACT/ROTATION/CALIBRATION OPEN |
+| DOC-086 | DOC-086_SWEPT_BALL_PLAYER_CONTACT_RESPONSE.md | Kết hợp swept sphere–capsule TOI với normal impulse và Coulomb friction; xử lý va chạm bóng/cầu thủ chuyển động tuyến tính | 0.1.0 | ENGINEERING SLICE — CI #57–#60 SUCCESS; MULTI-CONTACT/ROTATION/CALIBRATION OPEN |\n| DOC-087 | DOC-087_WORLD_STEP_CONTACT_SCHEDULING_PROPOSAL.md | Đề xuất ranh giới world-step coordinator: earliest TOI, sequencing, response, remainder integration và contact event ordering | 0.1.0 | PROPOSAL — CHƯA PHÊ DUYỆT; CHƯA CÓ RUNTIME IMPLEMENTATION |
