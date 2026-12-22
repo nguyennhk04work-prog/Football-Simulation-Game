@@ -713,3 +713,12 @@
 - Bổ sung tests cho initial-touch impact, certified separation, possible reimpact fail-closed, persistent-support → impact → separation, accelerated-manifold permutation và deterministic replay 4 lần.
 - GitHub Actions [run 51113478346](https://github.com/nguyennhk04work-prog/Football-Simulation-Game/actions/runs/51113478346) SUCCESS trên commit `1d8a28c78be636720c96ad051a4f3e0e6e341215`: GCC, Clang, MSVC; 11/11 CTest suites trên mỗi compiler.
 - Phase A–D hiện có implementation candidate và CI PASS. Phase E vẫn cần tổng regression/scope audit/documentation consistency/review. PR #5 Draft; PR #4 và `main` không bị merge hoặc sửa.
+
+
+## CHG-186 — DOC-099 Phase E audit hardening (2026-12-22)
+
+- Loại bỏ suppression của positive zero-time manifold impact: sau impact, accelerated CCD phải phân loại lại từng target; certified separation tiếp tục free-flight, possible reimpact trả Uncertain thay vì bị bỏ qua trong toàn bộ remaining interval.
+- World-Step free-flight và single-contact commit precompute/validate finite ball/player poses và velocities trước khi mutate state; reserve event storage trước commit để tránh partial state update.
+- Thêm regression cho zero-time manifold impact có acceleration hướng reimpact: hai impact event được commit, nhưng phần thời gian còn lại được giữ nguyên khi reimpact chưa chứng nhận.
+- Phase D baseline [run 51113478346](https://github.com/nguyennhk04work-prog/Football-Simulation-Game/actions/runs/51113478346) SUCCESS; audit hardening [run 51114683562](https://github.com/nguyennhk04work-prog/Football-Simulation-Game/actions/runs/51114683562) SUCCESS trên GCC, Clang, MSVC; 11/11 CTest suites mỗi compiler.
+- Đã rà soát 12 file thay đổi trong PR #5; phạm vi không mở rộng sang friction/angular/rotation/mixed plane-player manifold/gameplay tuning. DOC-099 owner approval đã ghi nhận; PR #5 vẫn Draft do phụ thuộc PR #4. Không merge PR #4/#5 và không sửa `main`.
