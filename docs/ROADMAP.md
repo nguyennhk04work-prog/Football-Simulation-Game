@@ -333,3 +333,11 @@ Giai đoạn nền dữ liệu đã có baseline khái niệm và bản nháp á
 - Tạo DOC-094 đề xuất tách impact response khỏi resting/support constraints; deterministic PGS với accumulated normal multipliers, residual check và iteration cap; clustering manifold chỉ khi TOI intervals thỏa điều kiện intersection/hull width.
 - Giai đoạn đầu đề xuất chỉ giải normal support constraints; friction impact giữ nguyên, static friction/rolling/spin để sau.
 - **Trạng thái:** PROPOSAL — CHỜ PROJECT OWNER DUYỆT; chưa thay đổi runtime/World-Step.
+
+## DOC-094 — Project owner duyệt hướng và Phase 1 implementation (2026-12-22)
+
+- DEC-030 ghi nhận năm nguyên tắc DOC-094 được duyệt: tách impact/resting support; deterministic PGS; clustering theo TOI brackets; normal support trước; không warm-start qua World-Step.
+- Phase 1 thêm PGS normal-impact manifold solver và static-support acceleration projection với residual/iteration cap/fail-closed.
+- Bổ sung test độc lập cho multi-contact, restitution-once, dynamic target, deterministic ordering và multi-normal support.
+- World-Step có hỗ trợ thử nghiệm narrow-scope cho bóng resting trên static infinite plane, không có player bodies.
+- **Giới hạn:** chưa tích hợp impact manifold vào World-Step; chưa TOI bracket clustering; chưa hỗ trợ persistent capsule support/dynamic support acceleration. Chờ CI GCC/Clang/MSVC.
