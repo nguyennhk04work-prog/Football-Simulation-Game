@@ -122,3 +122,5 @@ Các tài liệu DOC-017 đến DOC-043 là hồ sơ phân tích/kiểm thử b�
 
 
 | DOC-069 | DOC-069_AUD002_W1_COGNITION_VISIBILITY_AND_SHARED_FIRST_TOUCH_CONTRACT_AUDIT.md | Audit khả năng thực thi hai bất biến actor-visible cognition và DEC-027 shared first-touch; xác định các field/enum/extension shape còn thiếu trước khi viết validator chuyên biệt | ENGINEERING CONTRACT AUDIT — IMPLEMENTATION MAPPING REQUIRED |
+
+| DOC-070 | DOC-070_AUD002_W1_TYPED_EXTENSION_CONTRACT_PROPOSAL.md | Đề xuất hợp đồng extension có kiểu cho actor visibility/cognition và shared first-touch DEC-027; field/state đều là candidate, cần domain review trước khi triển khai schema/validator | ENGINEERING CONTRACT PROPOSAL — DOMAIN REVIEW REQUIRED |
