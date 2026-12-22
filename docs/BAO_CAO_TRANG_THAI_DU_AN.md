@@ -1,7 +1,7 @@
 # QLDA-004 — Báo cáo trạng thái dự án
 
 - **Mã tài liệu:** QLDA-004
-- **Phiên bản:** 1.2.9
+- **Phiên bản:** 1.3.0
 - **Trạng thái:** ĐÃ XÁC MINH tại thời điểm 2026-12-22
 - **Ngày cập nhật:** 2026-12-22
 - **Mục đích:** Điểm bắt đầu nhanh cho mọi cuộc trò chuyện và phiên làm việc mới.
@@ -618,3 +618,13 @@ Trước khi thay đổi nội dung đã duyệt, kiểm tra sổ quyết địn
 - CC-01..CC-05 hiện có fixture/test/CLI evidence. Scenario coverage tổng: **10/67 executable synthetic (14.9%), 17/67 typed-draft partial, 40/67 design-only**.
 - Đây chỉ là technical synthetic evidence; domain/measurement approval, empirical validation, football realism, database integration và runtime gameplay chưa được xác nhận. Production v0.4.0, source definitions, scoring, OVR/G10 và gameplay không đổi.
 - Bước tiếp theo: nhóm TECH_04 Dribbling (DR-01..DR-05), bắt đầu bằng eligibility/attempt taxonomy và opponent/lane feasibility; chỉ triển khai fixture theo common envelope hiện có nếu không cần invent domain threshold.
+
+
+## 15. Xác minh tiếp nối — hoàn tất TECH_04 Dribbling DR-01..DR-05 (2026-12-22)
+
+- Bổ sung năm fixture tổng hợp theo DOC-062 §3.3: DR-01 vượt đối thủ và giữ bóng; DR-02 vượt đối thủ nhưng mất bóng; DR-03 defender inactive/out-of-reach nên không đủ điều kiện; DR-04 chọn chuyền nên không có take-on attempt; DR-05 attempt bị foul/contact interruption trước outcome.
+- DR-05 giữ opportunity trong eligible attempt cohort nhưng endpoint take_on_outcome ở trạng thái CENSORED, không tạo observation giả và không gán nhãn thành công/thất bại. Contract v0.4.0 yêu cầu observation_id có mặt trong endpoint object nhưng chấp nhận null; semantic validator yêu cầu null cho CENSORED. Fixture đáp ứng cả hai mà không sửa schema/validator.
+- CI #144 SUCCESS xác nhận DR-01..DR-04. Lần CI tiếp theo phát hiện tên file DR-05 không khớp test helper và sau đó phát hiện observation_id chưa được khai báo null; cả hai lỗi fixture được sửa. GitHub Actions [run #151](https://github.com/nguyennhk04work-prog/Football-Simulation-Game/actions/runs/51029977662) SUCCESS xác nhận compile, W0 unit tests, registry 88 thuộc tính, W1 schema/semantic tests, PHY_03 CLI, TECH_03 CLI và TECH_04 CLI.
+- Coverage đã xác minh: **15/67 executable synthetic (22.4%), 17/67 typed-draft partial, 35/67 design-only**. AG-01..05, CC-01..05 và DR-01..05 đều có fixture/test/CLI evidence. Toàn bộ vẫn chờ domain/measurement approval và empirical validation.
+- Không thay production schema/validator v0.4.0, nguồn định nghĩa thuộc tính, threshold, scoring, OVR/G10, DB integration hoặc runtime gameplay.
+- Bước tiếp theo: TECH_08 Through Ball (TB-01..TB-05), bắt đầu bằng tách corridor feasibility, receiver run feasibility, passer delivery và defender access; giữ outcome receiver/team riêng, không tạo ngưỡng mới nếu chưa được duyệt.
