@@ -70,3 +70,11 @@ Use `TBD` or `PENDING` when source evidence is insufficient. Do not create place
 - No inferred units, measure IDs, empirical values or gameplay permissions.
 
 This staging artifact is a traceable index only. It must not be consumed as a validated measurement registry.
+
+## 7. Structural validator and CI
+
+Added `tools/measurement_contract/registry_validator.py` as a standard-library-only structural guard. It checks the 88-row count, required columns, unique/non-empty IDs, identity fields, pending decomposition state, TBD shape/unit, and the non-authorized runtime / excluded-by-default OVR gates.
+
+Five fixture tests cover valid registry, wrong row count, duplicate IDs, attempted runtime/OVR unlock, and missing columns. GitHub Actions now also triggers when `data/measurement_contract/**` changes and runs the registry structural guard after the existing measurement-contract unit tests.
+
+This is structural CI coverage only. It does not establish component decomposition, measurement validity, scientific calibration, or validator coverage for 88 attributes. CI execution remains pending until GitHub reports a completed run.
