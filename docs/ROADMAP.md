@@ -290,3 +290,9 @@ Giai đoạn nền dữ liệu đã có baseline khái niệm và bản nháp á
 - Regression xác nhận inward acceleration ở unresolved touching contact bị từ chối rõ ràng; outward acceleration cho phép bóng tách khỏi cầu thủ.
 - CI #118 SUCCESS: warning-as-error Build và 7/7 CTest PASS.
 - Resting-contact/manifold solver vẫn là hạng mục chưa triển khai.
+
+## DOC-093 — Numerical certification cho accelerated CCD (2026-12-22)
+
+- Review implementation DOC-092 xác nhận solver hiện dựa trên `long double`, derivative-root partition, epsilon-scaled near-zero và bisection; API chưa có TOI interval hoặc trạng thái Uncertain.
+- Đã tạo DOC-093 đề xuất interval arithmetic outward-rounded, root isolation bảo thủ, Hit/NoHit/Uncertain/InvalidInput và quy tắc World-Step fail-closed khi TOI intervals không phân định được.
+- **Trạng thái:** PROPOSAL — CHỜ PROJECT OWNER DUYỆT. Chưa thay đổi runtime, API hoặc gameplay behavior.
