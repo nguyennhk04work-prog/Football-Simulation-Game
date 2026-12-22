@@ -50,6 +50,25 @@ struct NormalManifoldSolveResult {
     double residualTolerance
 );
 
+
+enum class SharedEventTimeStatus {
+    Selected,
+    Uncertain,
+    InvalidInput
+};
+
+struct SharedEventTimeSelection {
+    SharedEventTimeStatus status{SharedEventTimeStatus::Uncertain};
+    double timeFraction{};
+};
+
+// Deterministically selects the midpoint of a certified common TOI intersection.
+// This policy does not prove the physical roots are identical; each contact must
+// still pass the shared-time geometry and signed-residual enclosure gate.
+[[nodiscard]] SharedEventTimeSelection selectSharedContactEventTime(
+    const numeric::Interval& commonIntersection
+) noexcept;
+
 enum class TimeClusterStatus {
     Clustered,
     NoContacts,
