@@ -26,10 +26,11 @@ WorldPlayerBody player(std::uint64_t id, double x, double vx, double inverseMass
 void testEarliestContactAndRemainderAdvance() {
     WorldStepInput input{1.0, {{-5.0, 0.0, 0.0}, 0.25}, {{10.0, 0.0, 0.0}, 1.0},
                          {}, {player(20, 2.0, 0.0), player(10, 0.0, 0.0)},
-                         0.0, 0.0, 4};
+                         0.0, 0.0, 4, 42};
     const auto result = stepWorld(input);
     expect(result.status == WorldStepStatus::Completed, "world step completes");
     expect(!result.events.empty(), "world step emits contact event");
+    expect(result.events.front().ballId == 42, "contact event preserves caller-supplied ball ID");
     expect(result.events.front().playerId == 10, "earliest player contact is selected");
     near(result.elapsedSeconds, 1.0, "remaining interval is advanced after response");
     near(result.ball.center.x, -0.5, "ball advances with post-impact velocity for remainder");
