@@ -42,7 +42,7 @@ void testCertifiedPlaneProvesMiss() {
 
 void testCertifiedPlaneTangencyIsUncertain() {
     const auto result = footballsim::sweepAcceleratedSphereAgainstPlaneCertified(
-        {0.0, 0.0, 1.5}, {0.0, 0.0, -2.0}, {0.0, 0.0, 4.0},
+        {0.0, 0.0, 1.5}, {0.0, 0.0, -4.0}, {0.0, 0.0, 8.0},
         1.0, 0.5, {{0.0, 0.0, 1.0}, 0.0}, 1e-8);
     expect(result.status == CcdQueryStatus::Uncertain && !result.hit,
            "certified plane tangency is not mislabeled as a miss or definite hit");
