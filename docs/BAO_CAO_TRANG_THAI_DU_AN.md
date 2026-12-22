@@ -1119,3 +1119,12 @@ Trước khi thay đổi nội dung đã duyệt, kiểm tra sổ quyết địn
 - Tạo DOC-094 đề xuất tách impact response và persistent support constraints; deterministic PGS trên accumulated normal multipliers; clustering candidate TOI theo common interval/hull width; residual check và iteration cap.
 - Giai đoạn đầu chỉ giải normal support; static friction, rolling, spin và manifold mở rộng chưa nằm trong scope.
 - **Trạng thái:** PROPOSAL — CHỜ PROJECT OWNER DUYỆT; không thay đổi runtime.
+
+## 11.21 DOC-094 — phê duyệt và triển khai Phase 1 (2026-12-22)
+
+- Project owner duyệt hướng DOC-094; DEC-030 đã được ghi sổ.
+- Thêm deterministic PGS normal-impact manifold solver: stable ordering theo target kind/ID/feature, accumulated impulse, restitution target từ pre-solve velocity, residual và iteration cap.
+- Thêm static-support acceleration projection cho nhiều normal cố định/constant-velocity; tách riêng khỏi impact impulse.
+- Thêm test suite cho simultaneous orthogonal impacts, restitution, dynamic target, permutation determinism, multi-normal support và invalid inputs.
+- World-Step hỗ trợ thử nghiệm narrow-scope cho ball resting trên static infinite plane khi không có player bodies.
+- **Giới hạn:** impact manifold chưa tích hợp World-Step; chưa TOI interval clustering; chưa persistent capsule support hoặc dynamic support acceleration. Không coi là hoàn tất DOC-094 hay production-ready.
