@@ -1,7 +1,7 @@
 # DOC-009 — Danh mục tài liệu chuẩn của dự án
 
 - **Mã tài liệu:** DOC-009
-- **Phiên bản:** 1.5.19
+- **Phiên bản:** 1.5.20
 - **Trạng thái:** ĐÃ XÁC MINH
 - **Ngày cập nhật:** 2026-12-22
 - **Định nghĩa:** Danh mục tra cứu tài liệu chính thức trong kho dự án.
@@ -146,4 +146,4 @@ Các tài liệu DOC-017 đến DOC-043 là hồ sơ phân tích/kiểm thử b�
 
 | DOC-080 | DOC-080_COULOMB_FRICTION_IMPULSE.md | Single-contact tangential friction impulse theo Coulomb clamp; không static/dynamic split, spin hoặc multi-contact solver | 0.1.0 | ENGINEERING SLICE — CI #34 SUCCESS; MATERIAL CALIBRATION PENDING |\n| DOC-081 | DOC-081_BALL_PLAYER_CAPSULE_CONTACT_RESPONSE.md | Orchestration bóng-sphere với cầu thủ-capsule: contact query, normal impulse, friction impulse và positional correction | 0.1.0 | ENGINEERING SLICE — CI #39 SUCCESS; GAMEPLAY VALIDATION OPEN |
 
-| DOC-082 | DOC-082_KICK_PASS_TRAP_ACTION_PRIMITIVES.md | Kick/pass impulse chung và trap theo vận tốc tương đối; tham số do caller cung cấp | 0.1.0 | ENGINEERING SLICE — CI VERIFICATION PENDING; GAMEPLAY VALIDATION OPEN |
+| DOC-082 | DOC-082_KICK_PASS_TRAP_ACTION_PRIMITIVES.md | Kick/pass impulse chung và trap theo vận tốc tương đối; tham số do caller cung cấp | 0.1.0 | ENGINEERING SLICE — CI #43 SUCCESS; GAMEPLAY VALIDATION OPEN |
