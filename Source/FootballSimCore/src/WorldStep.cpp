@@ -81,7 +81,7 @@ enum class PersistentSupportAttempt { NotApplicable, Committed, Uncertain, Itera
             return PersistentSupportAttempt::Uncertain;
 
         if (relativeNormalSpeed < -config.maxRelativeNormalSpeed)
-            return PersistentSupportAttempt::Uncertain; // Inward velocity is an impact, not support.
+            return PersistentSupportAttempt::NotApplicable; // Route inward motion to the impact CCD path.
         if (relativeNormalSpeed > config.maxRelativeNormalSpeed ||
             requestedNormalAcceleration >= -config.solverResidualTolerance) {
             unsupportedTouchingContact = true;
@@ -491,10 +491,6 @@ WorldStepResult stepWorld(const WorldStepInput& input) {
                 return result;
             }
             if (supportAttempt == PersistentSupportAttempt::Committed) continue;
-            if (acceleratedPlayers) {
-                result.status = WorldStepStatus::NumericalUncertainty;
-                return result;
-            }
         }
         if (acceleratedBall && input.staticPlane && input.players.empty() &&
             !planeSupportActive) {
