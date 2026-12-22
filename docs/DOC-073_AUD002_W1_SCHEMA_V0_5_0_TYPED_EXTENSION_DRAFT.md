@@ -1,9 +1,9 @@
 # DOC-073 — AUD-002 W1 Schema v0.5.0 Typed Extension Draft
 
 - **Document ID:** DOC-073
-- **Version:** 0.1.2
+- **Version:** 0.1.3
 - **Date:** 2026-12-22
-- **Status:** ADDITIVE SCHEMA DRAFT — STRUCTURAL SHAPES ONLY; NOT APPROVED OR WIRED INTO CI
+- **Status:** ADDITIVE SCHEMA DRAFT — STRUCTURAL + DRAFT-ONLY SEMANTIC CHECKS IN CI; NOT DOMAIN OR PRODUCTION APPROVED
 - **Artifact:** `schemas/aud002_w1/fixture.schema.v0.5.0.draft.json`
 - **Baseline preserved:** `schemas/aud002_w1/fixture.schema.json` (v0.4.0)
 - **Parents:** DOC-063 v0.4.0, DOC-070, DOC-071, DOC-072
@@ -157,3 +157,10 @@ The harness still does not validate feasible-action-set contents or selected-act
 ### 8.2 CI verification — 2026-12-22
 
 GitHub Actions run [#61](https://github.com/nguyennhk04work-prog/Football-Simulation-Game/actions/runs/51014654468) completed **SUCCESS** after the three new shared-first-touch negative tests were added. The complete workflow passed compile checks, core measurement-contract tests, 88-attribute registry structure validation, W1 schema/semantic tests and the existing five PHY_03 CLI fixtures. This is engineering verification only; it does not promote the v0.5 draft into production.
+
+
+### 8.3 Shared first-touch reachability adjudication reference checks — 2026-12-22
+
+The draft semantic harness now resolves `reachability_adjudication_ref` against the common envelope `annotations[].annotation_id`, verifies that the annotation targets the same canonical reception opportunity, resolves both evidence-window event references, and rejects a reversed evidence window when timestamps are available. Two synthetic negative tests cover a dangling adjudication reference and an annotation targeting a different opportunity.
+
+The synthetic annotation is explicitly UNRESOLVED and NOT_CALIBRATED; it does not encode a reachable/unreachable football judgment. These checks establish reference integrity only. They do not define the reachable envelope, collision/deflection eligibility, uncertainty model, confidence semantics, or adjudication rubric. The production v0.4.0 schema/validator/CLI remain unchanged.
