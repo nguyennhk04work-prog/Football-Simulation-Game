@@ -182,3 +182,12 @@ Phạm vi duyệt cho phép tiếp tục implementation, regression và sửa l�
 - Head `7c8e485096678f148ffabcb752f18afd43e877a3`: Configure PASS, warning-as-error Build PASS, CTest 12/12 PASS.
 - Regression `world_step_tests` now passes, including the ball-touching-player / acceleration-away case that failed in run #389.
 - This confirms the targeted regression fix on Ubuntu/GCC only. It does not close cross-platform, adversarial numeric, TOI interval ordering or resting-contact acceptance gates.
+
+
+### Phase 5 validation update — near-tangent regression blocked (2026-12-23)
+
+- GitHub Actions run #51142722539 for PR #7 head `79b47e0a55d31f8599eee53c34b84e69911861bf`: Configure PASS; warning-as-error Build PASS; CTest 11/12 PASS.
+- The only failing suite is `certified_capsule_ccd_tests`, with two failed assertions: (1) near-tangent positive-clearance miss expected `NoHit`; (2) near-tangent secant expected `Hit` with an enclosing earliest-root bracket. All other 11 suites, including World-Step regressions, pass.
+- The source currently evaluates capsule clearance using a natural interval extension of the moving point, clamped segment projection, residual and squared distance, with a fixed 16,384-subdivision budget. Near a shallow minimum this enclosure can be too wide to establish a small positive clearance or isolate a narrow sign change within the budget. This is the leading numerical-conditioning hypothesis; the current tests do not print the returned status or processed subdivision count, so budget exhaustion versus a projection-boundary uncertainty has not yet been distinguished.
+- Do not weaken either assertion to accept `Uncertain`, increase the budget blindly, loosen the TOI tolerance, or map uncertainty to `NoHit`. First add diagnostics/test observability for returned status and processed interval count, then implement a tighter conservative enclosure or projection-region-specific root isolation. Preserve earliest-root ordering and the fail-closed contract.
+- Phase 5 remains validation-pending. No claim of certified near-tangent Hit/NoHit is permitted until both regressions and all 12 CTest suites pass on the new head.
