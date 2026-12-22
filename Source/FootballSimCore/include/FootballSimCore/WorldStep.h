@@ -4,6 +4,7 @@
 
 #include <cstddef>
 #include <cstdint>
+#include <optional>
 #include <vector>
 
 namespace footballsim {
@@ -25,6 +26,13 @@ struct WorldStepInput {
     double frictionCoefficient{};
     std::size_t maxContactIterations{};
     std::uint64_t ballId{};
+    // Optional static infinite plane; coefficients reuse the world restitution/friction.
+    std::optional<PlaneCollider> staticPlane{};
+};
+
+enum class WorldContactTarget {
+    Player,
+    StaticPlane
 };
 
 struct WorldContactEvent {
@@ -34,6 +42,7 @@ struct WorldContactEvent {
     ContactGeometry contact{};
     double normalImpulse{};
     double frictionImpulse{};
+    WorldContactTarget target{WorldContactTarget::Player};
 };
 
 enum class WorldStepStatus {
@@ -51,9 +60,10 @@ struct WorldStepResult {
     std::vector<WorldContactEvent> events{};
 };
 
-// Deterministic V1 coordinator for one ball sphere and translating player capsules.
-// All bodies move linearly at their current velocity between impacts; no forces,
-// rotation, positional correction, or 2D-player-to-3D-rig mapping is implied.
+// Deterministic coordinator for one ball sphere, translating player capsules,
+// and an optional static infinite plane. All bodies move linearly at their current
+// velocity between impacts; no forces, rotation, positional correction, finite pitch
+// bounds, or 2D-player-to-3D-rig mapping is implied.
 [[nodiscard]] WorldStepResult stepWorld(const WorldStepInput& input);
 
 }  // namespace footballsim
