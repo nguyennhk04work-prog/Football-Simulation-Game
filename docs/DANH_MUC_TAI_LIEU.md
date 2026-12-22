@@ -29,7 +29,7 @@
 | DOC-006 | ENGINE_COMPARISON.md | So sánh công cụ phát triển game | 1.0.1 | ĐỀ XUẤT |
 | DOC-007 | PROTOTYPE_PLAN.md | Kế hoạch bản thử nghiệm kỹ thuật | 1.0.1 | ĐỀ XUẤT |
 | DOC-008 | DEVELOPMENT_SETUP.md | Thiết lập môi trường phát triển | 1.0.1 | ĐỀ XUẤT |
-| DOC-009 | DANH_MUC_TAI_LIEU.md | Danh mục tài liệu chuẩn của dự án | 1.0.2 | ĐÃ XÁC MINH |
+| DOC-009 | DANH_MUC_TAI_LIEU.md | Danh mục tài liệu chuẩn của dự án | 1.0.3 | ĐÃ XÁC MINH |
 | DOC-010 | BAO_CAO_RA_SOAT_HOP_NHAT.md | Báo cáo rà soát và hợp nhất | 1.1.0 | ĐÃ XÁC MINH |
 | DOC-011 | PSCIS_PLAYER_DNA.md | Đặc tả PSCIS và Player DNA | 1.0.0 | ĐỀ XUẤT |
 | DOC-012 | AI_NHAN_THUC_CAU_THU.md | Bộ máy AI nhận thức và quyết định cầu thủ | 1.0.0 | ĐỀ XUẤT |
