@@ -1,7 +1,7 @@
 # QLDA-004 — Báo cáo trạng thái dự án
 
 - **Mã tài liệu:** QLDA-004
-- **Phiên bản:** 1.3.17
+- **Phiên bản:** 1.3.18
 - **Trạng thái:** ĐÃ XÁC MINH tại thời điểm 2026-12-22
 - **Ngày cập nhật:** 2026-12-22
 - **Mục đích:** Điểm bắt đầu nhanh cho mọi cuộc trò chuyện và phiên làm việc mới.
@@ -1000,3 +1000,11 @@ Trước khi thay đổi nội dung đã duyệt, kiểm tra sổ quyết địn
 - Test cover plane bounce, advance phần thời gian còn lại, mixed plane/player tie và plane normal không hợp lệ.
 - CI #84/#85 SUCCESS; #86 phát hiện test fixture dự đoán sai thứ tự va chạm (player thực tế va chạm trước); đã sửa fixture và CI #87 SUCCESS. Build cảnh báo như lỗi và 7/7 CTest suites PASS.
 - Chưa có gravity integration, rolling deceleration, sân hữu hạn, khung thành hoặc gameplay hoàn chỉnh. DOC-088 ghi rõ hợp đồng và giới hạn.
+
+
+## 11.5 Constant-acceleration integration primitive — 2026-12-22
+
+- Thêm hàm độc lập `integrateConstantAcceleration` cho chuyển động tự do dưới gia tốc không đổi, tính vị trí theo p + v·dt + ½a·dt² và vận tốc theo v + a·dt.
+- Test kiểm tra công thức ba trục, tính nhất quán khi chia timestep, dt=0, input không hợp lệ và overflow.
+- CI #90 phát hiện hai expected value trong test fixture sai; đã sửa và CI #91 SUCCESS. Configure, warning-as-error Build, 7/7 CTest suites PASS.
+- Chưa tích hợp primitive vào World-Step; chưa thể tuyên bố va chạm trong thế giới có trọng lực đã hoàn chỉnh. DOC-076 ghi rõ phạm vi và giới hạn.
