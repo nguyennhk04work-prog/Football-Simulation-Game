@@ -1,8 +1,8 @@
 # DOC-091 — Accelerated Sphere-Plane Continuous Collision Detection
 
-- Version: 0.3.0
+- Version: 0.4.0
 - Date: 2026-12-22
-- Status: IMPLEMENTED GEOMETRY PRIMITIVE — CI #92 and #95–#97 SUCCESS
+- Status: IMPLEMENTED GEOMETRY PRIMITIVE — CI #92 and #95–#99 SUCCESS
 - Related: DOC-089, DOC-090, DOC-088
 
 ## 1. Purpose
@@ -58,3 +58,11 @@ Integrate acceleration-aware plane events into World-Step without violating elap
 
 - Near-linear quadratic regression: a very small non-zero acceleration must retain the finite earliest impact root instead of behaving like a missed/unstable root.
 - CI #97 SUCCESS: Configure, warning-as-error Build and all 7/7 CTest suites passed.
+
+## 7. World-Step integration boundary — CI #98–#99
+
+- The primitive is now used by World-Step when ballAcceleration is non-zero and the player list is empty.
+- Impact response is evaluated using the exact incoming velocity at TOI; the remainder is then advanced under the same constant acceleration. A later return impact can be scheduled in the same world step.
+- Initial touching while separating is not treated as a new zero-time collision; the later positive root remains eligible.
+- Guardrails explicitly reject accelerated ball steps with player capsules and unsupported initial resting contact under inward acceleration.
+- CI #98 exposed a regression in the first integration test; corrected by resolving the impulse from the contact-time velocity. CI #99 SUCCESS: warning-as-error Build and 7/7 CTest suites PASS.
