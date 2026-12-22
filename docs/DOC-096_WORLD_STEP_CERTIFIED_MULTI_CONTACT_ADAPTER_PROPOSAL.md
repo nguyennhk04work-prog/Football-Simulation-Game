@@ -1,7 +1,7 @@
 # DOC-096 — World-Step adapter cho certified multi-contact manifold
 
 - **Mã tài liệu:** DOC-096
-- **Phiên bản:** 0.4.0
+- **Phiên bản:** 0.5.0
 - **Ngày:** 2026-12-22
 - **Trạng thái:** ĐÃ ĐƯỢC PROJECT OWNER DUYỆT — PHASE 1 IMPLEMENTATION IN PROGRESS; CI ĐA TRÌNH BIÊN DỊCH ĐÃ PASS TẠI COMMIT 3d71de6
 - **Phụ thuộc:** DOC-088, DOC-093, DOC-094, DOC-095, DEC-030
@@ -98,8 +98,8 @@ Project Owner đã duyệt toàn bộ năm nguyên tắc tại mục 9. Phase 1 
 - Với accelerated ball, adapter thu thập certified TOI của các player đủ collision filter và plane (nếu có), sau đó chỉ xử lý earliest cluster có ít nhất hai candidate. Mixed StaticPlane/PlayerCapsule cluster vẫn trả NumericalUncertainty.
 - Cluster capsule-only phải vượt common-intersection/hull gate, shared-time geometry enclosure và deterministic normal PGS trước khi commit.
 - Adapter lưu target index trước commit; chỉ sau khi mọi gate thành công mới advance ball/capsules, cập nhật target velocity và phát toàn bộ event tại cùng shared time. Event giữ absolute time bracket. Multi-contact friction impulse bằng 0; single-contact path hiện hành không đổi.
-- Regression mới bao phủ hai player cùng contact, hai dynamic player với normal xiên khác nhau, stable event ordering, input permutation invariance, geometry-gate failure không advance time/không phát event, mixed plane/player cluster bị từ chối nguyên tử, zero-time manifold không impulse không phát event lặp, PGS không hội tụ và contact budget không đủ đều không commit.
-- GitHub Actions [run 51096903181](https://github.com/nguyennhk04work-prog/Football-Simulation-Game/actions/runs/51096903181) SUCCESS trên commit 46206b4d2296d07ccefe730055144bd7f12ce4e4: GCC, Clang và MSVC; 11/11 CTest suites pass, gồm solver-failure và contact-budget atomic rejection. Run [51096408548](https://github.com/nguyennhk04work-prog/Football-Simulation-Game/actions/runs/51096408548) cũng SUCCESS cho oblique dynamic manifold.
+- Regression mới bao phủ hai player cùng contact, hai dynamic player với normal xiên khác nhau, ba player cùng contact, stable event ordering, input permutation invariance, geometry-gate failure không advance time/không phát event, mixed plane/player cluster bị từ chối nguyên tử, zero-time manifold không impulse không phát event lặp, PGS không hội tụ và contact budget không đủ đều không commit.
+- GitHub Actions [run 51097324439](https://github.com/nguyennhk04work-prog/Football-Simulation-Game/actions/runs/51097324439) SUCCESS trên commit 7554a020783fd624a44747bcdba56bfd859195d0: GCC, Clang và MSVC; 11/11 CTest suites pass, gồm ba player đồng thời, solver-failure và contact-budget atomic rejection. Run [51096903181](https://github.com/nguyennhk04work-prog/Football-Simulation-Game/actions/runs/51096903181) cũng SUCCESS trên commit trước đó. Run [51096408548](https://github.com/nguyennhk04work-prog/Football-Simulation-Game/actions/runs/51096408548) cũng SUCCESS cho oblique dynamic manifold.
 - Giới hạn chưa đóng: runtime tuning/world-scale calibration; mixed plane/player manifold; multi-contact friction; persistent capsule support/resting contact; broader non-identical oblique multi-player geometry scenarios; production gameplay validation. CI pass là regression evidence, không phải formal proof hoặc gameplay acceptance.
 
-**Trạng thái nghiệm thu:** phase-one implementation candidate đã có CI GCC/Clang/MSVC pass trên commit 46206b4. Đây là nghiệm thu kỹ thuật cho phạm vi test hiện có, chưa phải gameplay/production acceptance; PR #3 vẫn Draft, chưa merge.
+**Trạng thái nghiệm thu:** phase-one implementation candidate đã có CI GCC/Clang/MSVC pass trên commit 7554a02. Đây là nghiệm thu kỹ thuật cho phạm vi test hiện có, chưa phải gameplay/production acceptance; PR #3 vẫn Draft, chưa merge.
