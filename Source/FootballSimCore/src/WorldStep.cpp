@@ -320,6 +320,23 @@ WorldStepResult stepWorld(const WorldStepInput& input) {
         input.maxContactIterations == 0U) {
         throw std::invalid_argument("world-step duration, coefficients and contact budget are invalid");
     }
+    if (input.persistentPlayerSupport) {
+        const auto& config = *input.persistentPlayerSupport;
+        const auto& tolerance = config.geometryTolerances;
+        if (!std::isfinite(config.maxSupportIntervalSeconds) ||
+            config.maxSupportIntervalSeconds <= 0.0 ||
+            !std::isfinite(config.maxRelativeNormalSpeed) ||
+            config.maxRelativeNormalSpeed < 0.0 ||
+            config.maxSolverIterations == 0U ||
+            !std::isfinite(config.solverResidualTolerance) ||
+            config.solverResidualTolerance <= 0.0 ||
+            !std::isfinite(tolerance.pointDeviation) || tolerance.pointDeviation <= 0.0 ||
+            !std::isfinite(tolerance.normalDeviation) || tolerance.normalDeviation <= 0.0 ||
+            !std::isfinite(tolerance.maximumSignedSeparation) ||
+                tolerance.maximumSignedSeparation <= 0.0 ||
+            !std::isfinite(tolerance.minimumSeparation) || tolerance.minimumSeparation <= 0.0)
+            throw std::invalid_argument("persistent player support configuration is invalid");
+    }
     if (input.multiContactManifold) {
         const auto& config = *input.multiContactManifold;
         const auto& tolerance = config.geometryTolerances;
