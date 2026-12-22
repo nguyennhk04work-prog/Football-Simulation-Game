@@ -170,3 +170,6 @@
 
 
 | 2026-12-22 | CHG-049 | AUD-002 — bản nháp phân rã ứng viên nhóm Thể chất và Tư duy/Tâm lý | Tạo DOC-021 cho 5 thuộc tính Thể chất dùng mẫu đo chung (tăng tốc, nhanh nhẹn, thăng bằng, phối hợp cơ thể, linh hoạt); tạo DOC-022 cho 10 thuộc tính Tư duy/Tâm lý (bình tĩnh, phán đoán, ra quyết định, nhận thức, nhận thức không gian, tư duy chiến thuật, đánh giá rủi ro, sáng tạo, thích nghi, lãnh đạo). Tài liệu xác định chiều quan sát, ranh giới chống trùng lặp và câu hỏi mở; không tạo measure ID/unit/protocol chưa được duyệt, không tuyên bố kiểm định. | PROPOSAL — CHỜ DOMAIN REVIEW |
+
+
+| 2026-12-22 | CHG-050 | AUD-002 — bản nháp phân rã nhóm Tấn công và Phòng ngự | Tạo DOC-023 cho 13 thuộc tính tấn công/phòng ngự dùng mẫu đo chung. Tài liệu làm rõ quan sát ứng viên, phase/role controls, attribution và ranh giới giữa nhận thức–hành vi, vị trí–di chuyển, lựa chọn–thực thi, cá nhân–tập thể. Tất cả vẫn là proposal; không tạo component ID, unit hay ngưỡng chưa được xác nhận. | PROPOSAL — CHỜ DOMAIN REVIEW |
