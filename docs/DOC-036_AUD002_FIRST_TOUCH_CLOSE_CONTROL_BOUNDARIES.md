@@ -121,3 +121,8 @@ These are provisional review postures only. They do not change registry status o
 ## 7. Explicit non-decisions
 
 No measure IDs, units, numerator/denominator, thresholds, scoring formula, 0–99 anchors, OVR weights, runtime bindings, merge decisions or empirical validation are approved by this document.
+
+
+## 8. Structural check
+
+The updated OVL-001 membership is included in `data/measurement_contract/overlap_review.csv`. GitHub Actions run #16 (50986801021), commit `302e525e809906bd95d601cf05c8faf34bfa72bb`, completed successfully: 35/35 unit tests passed; the attribute registry passed 88/88 structural checks; candidate brief coverage passed 88/88; overlap review passed 14/14. This confirms ledger integrity only, not the construct hypotheses in this document.
