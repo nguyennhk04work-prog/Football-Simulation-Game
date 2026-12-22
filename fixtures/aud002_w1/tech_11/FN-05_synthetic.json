@@ -138,7 +138,7 @@
             "denominator_scope": "ELIGIBLE_OPPORTUNITY_COHORT",
             "included": false,
             "reason_code": "BLOCKED_BEFORE_CONTACT",
-            "rule_id": "DOC062_FN05_SYNTHETIC_SHOT_DECLARATION",
+            "rule_id": "DOC062_FN05_SYNTHETIC_BLOCKED_BEFORE_CONTACT",
             "rule_version": "0.1.0-synthetic"
           }
         ],
