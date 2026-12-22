@@ -60,6 +60,16 @@ struct SweptSphereHit {
     const CapsuleCollider& target
 );
 
+// Sweeps a sphere against a capsule that translates linearly without rotating.
+// footDisplacement is the capsule's world-space translation over normalized time [0, 1].
+[[nodiscard]] std::optional<SweptSphereHit> sweepSphereAgainstTranslatingCapsule(
+    const Vec3& startCenter,
+    const Vec3& endCenter,
+    double movingRadius,
+    const CapsuleCollider& startCapsule,
+    const Vec3& footDisplacement
+);
+
 // Returns contact geometry for overlapping/touching spheres; otherwise nullopt.
 [[nodiscard]] std::optional<ContactGeometry> querySphereSphereContact(
     const SphereCollider& first,
