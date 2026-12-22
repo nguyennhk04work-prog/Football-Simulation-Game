@@ -45,7 +45,7 @@ Không được mô tả các đề xuất này là quyết định chính thứ
 
 - Nhóm FT có thêm kiểm tra cấu trúc draft chống trùng canonical event ID, canonical opportunity ID và denominator membership; 3 kiểm thử âm mới đã chạy qua GitHub Actions run #61.
 - Production validator/schema v0.4.0 không thay đổi; typed draft v0.5.0 chưa được đưa vào CLI/CI như contract sản xuất.
-- Coverage CI đã xác minh: 5/67 scenario rows có fixture + production CLI; 17/67 ở mức typed draft partial; 45/67 design-only. CC-01 vừa được bổ sung fixture và test nhưng đang chờ CI nên chưa cộng vào số executable. FT vẫn chờ domain/measurement review.
+- Coverage CI đã xác minh: 6/67 scenario rows có fixture + production CLI; 17/67 ở mức typed draft partial; 44/67 design-only. CC-01 là fixture mới đã qua CI #114. FT vẫn chờ domain/measurement review.
 - Không có thay đổi điểm thuộc tính, OVR/G10 hoặc runtime gameplay.
 
 ## 4.2 Cập nhật AUD-002 W1 — FT dedup assertion
@@ -572,8 +572,8 @@ Trước khi thay đổi nội dung đã duyệt, kiểm tra sổ quyết địn
 - This remains draft-only software verification. It does not increase row-specific W1 fixture coverage or approve reception lifecycle/domain semantics.
 
 
-### AUD-002 W1 — Close Control CC-01 fixture increment (pending CI)
+### AUD-002 W1 — Close Control CC-01 fixture increment — CI #114 SUCCESS
 - Thêm fixture tổng hợp CC-01 cho ATTR_TECH_03: ba sự kiện chạm bóng và ba quan sát khoảng cách bóng-người chơi được gắn vào đúng một opportunity cấp chuỗi.
 - Thêm ba kiểm thử tập trung: fixture hợp lệ với validator v0.4.0; ba lần chạm không bị đếm thành ba opportunity; giữ đơn vị mét và không mã hóa ngưỡng close-control hay composite score.
-- Bổ sung CI step riêng để chạy thư mục TECH_03; coverage dự kiến 6/67 executable, 17/67 typed-draft partial, 44/67 design-only nếu CI pass.
+- Bổ sung CI step riêng để chạy thư mục TECH_03. GitHub Actions [#114](https://github.com/nguyennhk04work-prog/Football-Simulation-Game/actions/runs/51025340781) SUCCESS trên commit `0dfda8f3511fe4d3b517fc7e65539c8965933c97`; tất cả bước compile, W0, registry, W1, năm fixture PHY_03 và fixture TECH_03 đều pass. Coverage xác minh là 6/67 executable, 17/67 typed-draft partial, 44/67 design-only.
 - CC-02..05 vẫn chưa được triển khai. Chưa chốt sequence closure, deliberate release, opponent challenge/interruption, playable-envelope/loss attribution hay tracking censoring. Không thay production schema/validator, source definitions, scoring, OVR/G10 hoặc gameplay runtime.
