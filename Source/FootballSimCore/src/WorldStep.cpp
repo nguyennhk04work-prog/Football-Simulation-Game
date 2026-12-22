@@ -27,6 +27,135 @@ void validateBody(const CollisionBodyState& body) {
 }
 
 enum class ManifoldAttempt { NotApplicable, Committed, Uncertain, IterationLimit };
+enum class PersistentSupportAttempt { NotApplicable, Committed, Uncertain, IterationLimit };
+
+[[nodiscard]] double dotProduct(const Vec3& a, const Vec3& b) noexcept {
+    return a.x * b.x + a.y * b.y + a.z * b.z;
+}
+
+[[nodiscard]] PersistentSupportAttempt tryAcceleratedPersistentPlayerSupport(
+    const WorldStepInput& input, WorldStepResult& result,
+    const Vec3& requestedAcceleration, std::size_t& processedContacts
+) {
+    if (!input.persistentPlayerSupport) return PersistentSupportAttempt::NotApplicable;
+    const auto& config = *input.persistentPlayerSupport;
+    const double supportDuration = std::min(
+        result.remainingSeconds, config.maxSupportIntervalSeconds);
+    if (!(supportDuration > 0.0) || !std::isfinite(supportDuration))
+        return PersistentSupportAttempt::Uncertain;
+
+    std::vector<ContactGeometry> supports;
+    std::vector<std::size_t> supportPlayerIndices;
+    supports.reserve(result.players.size());
+    supportPlayerIndices.reserve(result.players.size());
+
+    for (std::size_t i = 0; i < result.players.size(); ++i) {
+        const auto& player = result.players[i];
+        if (!shouldCollide(input.ballFilter, player.filter)) continue;
+        const auto contact = querySphereCapsuleContact(result.ball, player.capsule);
+        if (!contact) continue;
+
+        const auto initialGeometry = encloseSphereCapsuleContactGeometry(
+            result.ball.center, result.ballBody.velocity, requestedAcceleration,
+            supportDuration, result.ball.radius, player.capsule, player.body.velocity,
+            numeric::Interval::point(0.0), config.geometryTolerances);
+        if (initialGeometry.status != CertifiedGeometryStatus::Certified ||
+            !initialGeometry.signedSeparation.contains(0.0))
+            return PersistentSupportAttempt::Uncertain;
+
+        const double relativeNormalSpeed = dotProduct(
+            {result.ballBody.velocity.x - player.body.velocity.x,
+             result.ballBody.velocity.y - player.body.velocity.y,
+             result.ballBody.velocity.z - player.body.velocity.z},
+            initialGeometry.representativeNormal);
+        const double requestedNormalAcceleration =
+            dotProduct(requestedAcceleration, initialGeometry.representativeNormal);
+        if (!std::isfinite(relativeNormalSpeed) ||
+            !std::isfinite(requestedNormalAcceleration))
+            return PersistentSupportAttempt::Uncertain;
+
+        if (player.body.inverseMass != 0.0) {
+            // Persistent support cannot silently apply a force to a dynamic player.
+            if (relativeNormalSpeed <= config.maxRelativeNormalSpeed &&
+                requestedNormalAcceleration < -config.solverResidualTolerance)
+                return PersistentSupportAttempt::Uncertain;
+            continue;
+        }
+        if (relativeNormalSpeed < -config.maxRelativeNormalSpeed)
+            return PersistentSupportAttempt::Uncertain; // Initial inward motion is an impact, not support.
+        if (relativeNormalSpeed > config.maxRelativeNormalSpeed ||
+            requestedNormalAcceleration >= -config.solverResidualTolerance)
+            continue;
+
+        supports.push_back({initialGeometry.representativeNormal,
+                            initialGeometry.representativePoint, 0.0});
+        supportPlayerIndices.push_back(i);
+    }
+
+    if (supports.empty()) return PersistentSupportAttempt::NotApplicable;
+    if (input.staticPlane) {
+        const double planeClearance =
+            dotProduct(result.ball.center, input.staticPlane->normal) -
+            input.staticPlane->offset - result.ball.radius;
+        const double planeNormalSpeed =
+            dotProduct(result.ballBody.velocity, input.staticPlane->normal);
+        const double planeNormalAcceleration =
+            dotProduct(requestedAcceleration, input.staticPlane->normal);
+        if (std::abs(planeClearance) <= config.geometryTolerances.maximumSignedSeparation &&
+            std::abs(planeNormalSpeed) <= config.maxRelativeNormalSpeed &&
+            planeNormalAcceleration < -config.solverResidualTolerance)
+            return PersistentSupportAttempt::Uncertain; // Mixed plane/player support is out of scope.
+    }
+    if (processedContacts + supports.size() > input.maxContactIterations)
+        return PersistentSupportAttempt::IterationLimit;
+
+    const auto solved = solveStaticSupportAcceleration(
+        requestedAcceleration, supports, config.maxSolverIterations,
+        config.solverResidualTolerance);
+    if (solved.status != ManifoldSolveStatus::Converged ||
+        !solved.acceleration.isFinite())
+        return PersistentSupportAttempt::Uncertain;
+
+    // Certify the entire proposed support interval using the projected acceleration.
+    for (const std::size_t playerIndex : supportPlayerIndices) {
+        const auto& player = result.players[playerIndex];
+        const auto enclosure = encloseSphereCapsuleContactGeometry(
+            result.ball.center, result.ballBody.velocity, solved.acceleration,
+            supportDuration, result.ball.radius, player.capsule, player.body.velocity,
+            numeric::Interval::bounds(0.0, 1.0), config.geometryTolerances);
+        if (enclosure.status != CertifiedGeometryStatus::Certified ||
+            !enclosure.signedSeparation.contains(0.0))
+            return PersistentSupportAttempt::Uncertain;
+    }
+
+    const BallMotionState supportedBall = integrateConstantAcceleration(
+        {result.ball.center, result.ballBody.velocity}, solved.acceleration,
+        supportDuration);
+    if (!supportedBall.position.isFinite() || !supportedBall.velocity.isFinite())
+        return PersistentSupportAttempt::Uncertain;
+    std::vector<CapsuleCollider> translatedCapsules;
+    translatedCapsules.reserve(result.players.size());
+    for (const auto& player : result.players) {
+        const CapsuleCollider moved = translated(
+            player.capsule,
+            {player.body.velocity.x * supportDuration,
+             player.body.velocity.y * supportDuration,
+             player.body.velocity.z * supportDuration});
+        if (!moved.segmentStart.isFinite() || !moved.segmentEnd.isFinite())
+            return PersistentSupportAttempt::Uncertain;
+        translatedCapsules.push_back(moved);
+    }
+
+    // No events or body state are changed until every support and interval gate passes.
+    result.ball.center = supportedBall.position;
+    result.ballBody.velocity = supportedBall.velocity;
+    for (std::size_t i = 0; i < result.players.size(); ++i)
+        result.players[i].capsule = translatedCapsules[i];
+    result.elapsedSeconds += supportDuration;
+    result.remainingSeconds -= supportDuration;
+    processedContacts += supports.size();
+    return PersistentSupportAttempt::Committed;
+}
 
 [[nodiscard]] ManifoldAttempt tryAcceleratedPlayerManifold(
     const WorldStepInput& input, WorldStepResult& result,
@@ -244,6 +373,19 @@ WorldStepResult stepWorld(const WorldStepInput& input) {
     bool planeSupportActive = false;
 
     while (result.remainingSeconds > 0.0) {
+        if (acceleratedBall && input.persistentPlayerSupport) {
+            const auto supportAttempt = tryAcceleratedPersistentPlayerSupport(
+                input, result, input.ballAcceleration, processedContacts);
+            if (supportAttempt == PersistentSupportAttempt::Uncertain) {
+                result.status = WorldStepStatus::NumericalUncertainty;
+                return result;
+            }
+            if (supportAttempt == PersistentSupportAttempt::IterationLimit) {
+                result.status = WorldStepStatus::ContactIterationLimitReached;
+                return result;
+            }
+            if (supportAttempt == PersistentSupportAttempt::Committed) continue;
+        }
         if (acceleratedBall && input.staticPlane && input.players.empty() &&
             !planeSupportActive) {
             const auto& plane = *input.staticPlane;
