@@ -56,6 +56,8 @@ struct ScenarioFixture {
     ScenarioKind scenario{ScenarioKind::AcceleratingPlayerApproachesStationaryBall};
     FixtureProvenance provenance{FixtureProvenance::Synthetic};
     CalibrationStatus calibration{CalibrationStatus::NotGameplayCalibrated};
+    // Required provenance note for empirical calibration; empty for synthetic fixtures.
+    std::string calibrationEvidence{};
     std::uint64_t deterministicSeed{};
     double durationSeconds{};
     SphereCollider ball{};
