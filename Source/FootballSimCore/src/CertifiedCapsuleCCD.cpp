@@ -184,9 +184,12 @@ CertifiedCCDResult queryCertifiedAcceleratedSphereAgainstTranslatingCapsule(
         // A local outward velocity alone cannot rule out a later return under
         // acceleration. With zero relative velocity, strictly outward normal
         // acceleration gives a separating supporting plane for the capsule.
-        if (relativeVelocity[0].lower == 0.0L && relativeVelocity[0].upper == 0.0L &&
-            relativeVelocity[1].lower == 0.0L && relativeVelocity[1].upper == 0.0L &&
-            relativeVelocity[2].lower == 0.0L && relativeVelocity[2].upper == 0.0L) {
+        // Detect exact zero relative velocity from the original represented
+        // inputs, not from the outward-rounded interval difference: subtracting
+        // equal point intervals intentionally expands around zero by one ULP.
+        if (initialVelocity.x == capsuleVelocity.x &&
+            initialVelocity.y == capsuleVelocity.y &&
+            initialVelocity.z == capsuleVelocity.z) {
             const auto xa = detail::intervalMultiply(relativeStart[0], accelerationI[0]);
             const auto ya = detail::intervalMultiply(relativeStart[1], accelerationI[1]);
             const auto za = detail::intervalMultiply(relativeStart[2], accelerationI[2]);
