@@ -149,3 +149,6 @@
 
 
 | 2026-12-22 | CHG-042 | Nạp nguồn và rà soát trạng thái phiên làm việc | Đối chiếu README, QLDA-001, QLDA-002, QLDA-004, QLDA-005, DOC-011 và các commit mới nhất; xác nhận AUD-002 validator hiện có 20/20 unit tests PASS trên GitHub Actions. Đối chiếu workbook Project V2.1: 39 sheet, 88/88 mapping logic; G01 đạt cấu trúc, G02–G09 còn chờ bằng chứng, G10 khóa; 0/88 thực nghiệm, chưa có DDL/DB integration/migration production. Đây là bản ghi nạp nguồn, không thay đổi quyết định hoặc trạng thái nghiệm thu. Hướng công việc kế tiếp được đề xuất: audit coverage measurement contract cho đủ 88 thuộc tính, rồi mới chốt physical schema và DB integration plan. | ĐÃ GHI NHẬN — NEXT STEP CHỜ TRIỂN KHAI |
+
+
+| 2026-12-22 | CHG-043 | AUD-002 coverage audit 88 thuộc tính | Đối chiếu workbook V2.1: 88/88 ID hiện diện và duy nhất trong measurement, logical mapping, subsystem trace; không có ID thiếu/thừa, tên lệch hoặc ô trống ở các bảng đã kiểm tra. Phát hiện validator hiện chỉ hỗ trợ 6/88 attribute ID (6,82%); 82 ID còn lại chưa có contract rule machine-readable. Tạo DOC-017, đề xuất chuẩn hóa registry trước khi mở rộng validator và trước DDL/DB integration. Không thay đổi OVR, G10, runtime binding hay quyết định đã duyệt. | AUDIT CẤU TRÚC HOÀN TẤT — COVERAGE CONTRACT CÒN THIẾU |
