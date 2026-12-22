@@ -412,6 +412,42 @@ class DraftV050SchemaTests(unittest.TestCase):
         item["extensions"] = {"shared_first_touch": ext}
         self.assertEqual([], validate_v050_extensions(item))
 
+    def test_shared_first_touch_rejects_observation_for_wrong_opportunity(self):
+        item = self.fixture()
+        item["opportunities"].append(copy.deepcopy(item["opportunities"][0]))
+        item["opportunities"][-1]["opportunity_id"] = "SYN-OTHER-OPPORTUNITY"
+        ext = self.shared_first_touch_extension()
+        ext["incoming_state_observation_refs"] = ["AG01-OBS-EXIT"]
+        item["extensions"] = {"shared_first_touch": ext}
+        self.assertIn(
+            "V050_RECEPTION_OBSERVATION_WRONG_OPPORTUNITY:SYN-RECEPTION-01:AG01-OBS-EXIT",
+            validate_v050_extensions(item),
+        )
+
+    def test_shared_first_touch_rejects_unresolved_observation_event(self):
+        item = self.fixture()
+        observation = copy.deepcopy(item["observations"][0])
+        observation["observation_id"] = "SYN-OBS-UNRESOLVED-EVENT"
+        observation["event_id"] = "MISSING-EVENT"
+        item["observations"].append(observation)
+        ext = self.shared_first_touch_extension()
+        ext["incoming_state_observation_refs"] = ["SYN-OBS-UNRESOLVED-EVENT"]
+        item["extensions"] = {"shared_first_touch": ext}
+        self.assertIn(
+            "V050_RECEPTION_OBSERVATION_EVENT_UNRESOLVED:SYN-RECEPTION-01:SYN-OBS-UNRESOLVED-EVENT:MISSING-EVENT",
+            validate_v050_extensions(item),
+        )
+
+    def test_shared_first_touch_rejects_dangling_observation_reference(self):
+        item = self.fixture()
+        ext = self.shared_first_touch_extension()
+        ext["incoming_state_observation_refs"] = ["MISSING-OBSERVATION"]
+        item["extensions"] = {"shared_first_touch": ext}
+        self.assertIn(
+            "V050_DANGLING_RECEPTION_OBSERVATION:SYN-RECEPTION-01:incoming_state_observation_refs:MISSING-OBSERVATION",
+            validate_v050_extensions(item),
+        )
+
     def test_shared_first_touch_rejects_post_contact_observation_before_contact(self):
         item = self.fixture()
         ext = self.shared_first_touch_extension()
