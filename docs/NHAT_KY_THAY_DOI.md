@@ -618,3 +618,14 @@
 - Tạo DOC-097 đề xuất persistent support cho bóng gia tốc với prescribed translating player capsules. Phase đầu giới hạn inverseMass = 0, không xoay, không multi-contact friction; dynamic player support và mixed plane/player support tiếp tục fail-closed.
 - Quy trình đề xuất: gather support snapshot → certified geometry enclosure → support acceleration projection → certify proposed interval → atomic commit → re-query. Mọi geometry/solver/time tolerance phải do caller cung cấp; không tự thêm default tuning.
 - DOC-097 đang chờ Project Owner duyệt; chưa có runtime code hoặc behavior change cho persistent capsule support.
+
+
+## CHG-177 — DOC-097 persistent player support phase 1 (2026-12-22)
+
+- Project Owner duyệt phạm vi DOC-097: chỉ prescribed translating player capsules có `inverseMass == 0`; không dynamic support, multi-contact friction, positional correction hoặc angular response.
+- Thêm `WorldStepPersistentSupportConfig` với max support interval, relative normal-speed tolerance, certified geometry tolerances, solver residual tolerance và iteration budget do caller cung cấp.
+- Nối persistent support vào `stepWorld`: gather initial contacts → certify initial geometry/normal speed → solve support acceleration trên toàn normal set → certify toàn proposed interval trong capsule reference frame → atomic commit ball/capsule/time. Không phát impact event cho resting support.
+- Fail-closed cho dynamic player support khi cần lực đỡ, mixed plane/player support, geometry enclosure failure, solver non-convergence và contact-budget exhaustion; các trường hợp này không commit trạng thái/thời gian của interval đang xét.
+- Bổ sung regression cho support đơn, prescribed capsule translation, multi-support, dynamic/mixed rejection, geometry failure, solver failure và contact budget.
+- GitHub Actions [run 51100671211](https://github.com/nguyennhk04work-prog/Football-Simulation-Game/actions/runs/51100671211) SUCCESS trên commit `3f91138ee97fb05f50e62aac05abda13309fa2a6`: GCC, Clang, MSVC; 11/11 CTest suites pass.
+- Phần chưa làm: dynamic player acceleration/reaction, multi-contact friction, capsule rotation/angular response, positional correction và gameplay calibration.
