@@ -1,7 +1,7 @@
 # DOC-010 — Báo cáo rà soát và hợp nhất dữ liệu dự án
 
 - **Mã tài liệu:** DOC-010
-- **Phiên bản:** 1.1.0
+- **Phiên bản:** 1.1.1
 - **Trạng thái:** ĐÃ XÁC MINH
 - **Ngày rà soát:** 2026-12-22
 - **Phạm vi:** Repository chính thức và dữ liệu hội thoại thuộc ngữ cảnh hiện có của Project.
@@ -109,3 +109,31 @@ Người dùng cung cấp bản rút gọn lộ trình toàn diện với ba tr�
 
 ### Kết luận
 Đây là hợp nhất tài liệu thiết kế dựa trên nội dung người dùng vừa cung cấp. Các mục DEC-014 đến DEC-026 chưa phải quyết định đã duyệt. Không có project game, build, workbook hay bộ dữ liệu cầu thủ nào được tuyên bố là đã tạo hoặc kiểm thử trong đợt này.
+
+
+## 9. Đính chính và đối chiếu quyết định — 2026-12-22
+
+Mục này cập nhật báo cáo theo QLDA-002 v1.0.2 và DOC-016 v1.4.0; nếu nội dung ở các mục trước mâu thuẫn, áp dụng trạng thái trong mục này và sổ quyết định.
+
+### 9.1. Quyết định
+- DEC-011: Unreal Engine 5.9 đã duyệt trong phạm vi prototype; không khóa engine sản phẩm cuối.
+- DEC-012 và DEC-014–DEC-026: ĐÃ DUYỆT với ranh giới/điều kiện trong QLDA-002. DEC-013 vẫn CHỜ PROTOTYPE.
+- Q-001–Q-007: ĐÃ DUYỆT trong AUD-001. Các quyết định bao gồm profile mùa + profile giải dạng delta khi cần, NationalTeam, Stadium metadata, SaveProfile, opaque ID, CardVariant XOR và MatchParticipant Club/NationalTeam.
+- Danh sách 5 giải ưu tiên mùa 2026/27 đã chốt: Premier League, La Liga, Bundesliga, Serie A và Ligue 1.
+- SS 26/27 là mùa khởi tạo hệ thống mùa thẻ.
+
+### 9.2. Workbook AUD-002 V2.1
+Tệp nguồn đã được cung cấp trong Project và được mở kiểm tra cấu trúc ở phiên làm việc này:
+- 39 sheet; sheet 04 có 88 thuộc tính; các sheet 36–38 chứa ánh xạ 88 ID, truy vết subsystem và đối chiếu.
+- Sheet 38 ghi C01–C09 và C12 PASS/PASS_WITH_CAVEAT; C10 (thực nghiệm) và C11 (DB/DDL) NOT_RUN.
+- Bộ nghiệm thu trong sheet 29 ghi G01 đạt ở mức kiểm tra cấu trúc; G02–G09 còn chờ review/kiểm tra/thực nghiệm; G10 OVR/gameplay integration bị KHÓA.
+- Kết quả logic fixture 22/22 được ghi nhận trong workbook là kiểm tra tham chiếu logic, không phải kiểm thử database hoặc thực nghiệm.
+- Kết luận ranh giới: 88/88 mapping logic; 22/22 fixture logic tham chiếu; 0/88 thực nghiệm; chưa physical schema/DDL/DB integration; runtime binding chưa bật.
+
+Tại thời điểm cập nhật, workbook được xác nhận có trong Project và đọc được tại phiên làm việc, nhưng **chưa được commit nhị phân lên GitHub**. Không tuyên bố GitHub đã chứa workbook.
+
+### 9.3. Phân loại trạng thái hiện hành
+- ĐÃ DUYỆT: yêu cầu/định hướng và các quyết định liệt kê trong QLDA-002; không đồng nghĩa dữ liệu cầu thủ bên ngoài đã xác minh.
+- BẢN NHÁP LOGIC: từ điển, đo lường, schema khái niệm và subsystem mapping trong AUD-002.
+- CHƯA XÁC MINH THỰC NGHIỆM: dữ liệu 88 thuộc tính, độ tin cậy đo, calibration, fairness/drift và hiệu quả gameplay.
+- CHƯA TRIỂN KHAI: physical schema, DDL, migration, import pipeline và DB integration.
