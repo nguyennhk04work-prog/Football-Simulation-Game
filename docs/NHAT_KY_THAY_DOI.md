@@ -1,7 +1,7 @@
 # QLDA-005 — Nhật ký thay đổi dự án
 
 - **Mã tài liệu:** QLDA-005
-- **Phiên bản:** 1.8.37
+- **Phiên bản:** 1.8.38
 - **Trạng thái:** ĐANG THEO DÕI
 - **Ngày cập nhật:** 2026-12-22
 
@@ -522,3 +522,12 @@
 - Added validation for non-unit normals, invalid radii and numeric overflow; regression tests cover crossing, initial overlap (including sphere center behind the plane), miss, orientation and invalid inputs.
 - GitHub Actions #79, #80 and #81 SUCCESS for implementation and test commits. CI #82 SUCCESS after numeric-overflow hardening; CI #83 SUCCESS after adding deep-initial-penetration coverage. Both passed Configure, warning-as-error Build and all 7 CTest suites.
 - This is a collision geometry primitive only. It is not yet scheduled by World-Step, and does not add gravity integration, ground response, pitch bounds or gameplay calibration.
+
+
+## CHG-166 — World-Step static-plane scheduling extension (2026-12-22)
+
+- Extended `WorldStepInput` with an optional static infinite `PlaneCollider`.
+- World-Step compares plane and player-capsule TOIs, resolves the earliest contact, advances the remainder, and records typed target events. Exact plane/player TOI ties choose the plane; exact player/player ties continue to use ascending player ID.
+- Static-plane normal/friction response uses inverse mass 0 and the existing caller-supplied world restitution/friction; no ground-specific calibration constants were introduced.
+- Tests cover plane bounce/remainder advancement, mixed plane/player tie ordering, and invalid plane normal. CI #84 and #85 SUCCESS; CI #86 caught an incorrect test fixture expectation (player impact occurred first); fixture corrected and CI #87 SUCCESS. Configure, warning-as-error Build and 7/7 CTest suites passed.
+- Scope remains an infinite static plane only; gravity, rolling deceleration, finite pitch bounds, goal geometry and full gameplay are not implied.
