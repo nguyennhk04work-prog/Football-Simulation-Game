@@ -60,6 +60,17 @@ struct SweptSphereHit {
     const PlaneCollider& plane
 );
 
+// Exact time-of-impact for a sphere following constant-acceleration motion
+// against a static plane during [0, durationSeconds].
+[[nodiscard]] std::optional<SweptSphereHit> sweepAcceleratedSphereAgainstPlane(
+    const Vec3& startCenter,
+    const Vec3& initialVelocity,
+    const Vec3& acceleration,
+    double durationSeconds,
+    double movingRadius,
+    const PlaneCollider& plane
+);
+
 [[nodiscard]] std::optional<SweptSphereHit> sweepSphereAgainstSphere(
     const Vec3& startCenter,
     const Vec3& endCenter,
