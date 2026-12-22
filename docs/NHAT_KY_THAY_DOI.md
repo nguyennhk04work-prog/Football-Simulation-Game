@@ -1,7 +1,7 @@
 # QLDA-005 — Nhật ký thay đổi dự án
 
 - **Mã tài liệu:** QLDA-005
-- **Phiên bản:** 1.8.21
+- **Phiên bản:** 1.8.22
 - **Trạng thái:** ĐANG THEO DÕI
 - **Ngày cập nhật:** 2026-12-22
 
@@ -347,3 +347,5 @@
 | 2026-12-22 | CHG-123 | AUD-002 W1 — CC-05 tracking dropout và coverage matrix | Sửa annotation reference của fixture CC-05; xác minh TECH_03 CLI qua GitHub Actions #128; cập nhật DOC-074 v0.2.2 và coverage CSV lên 8/67 executable, 17 typed-draft partial, 42 design-only; GitHub Actions #129 xác nhận pipeline pass sau cập nhật CSV. Không thay production v0.4.0, scoring, OVR/G10 hoặc runtime. | TECHNICAL CI PASS — DOMAIN/MEASUREMENT REVIEW PENDING |
 
 | 2026-12-22 | CHG-124 | AUD-002 W1 — hoàn tất fixture Close Control CC-02 và CC-04 | Bổ sung CC-02 tách ball-player proximity khỏi playable-envelope exit/control loss; bổ sung CC-04 opponent challenge pre-emption dưới dạng INELIGIBLE/NOT_ASSESSED, loại khỏi eligible cohort. Thêm hai focused tests; CI #133 SUCCESS; coverage CSV/DOC-074 cập nhật 10/67 executable, 17 typed-draft partial, 40 design-only. Không thêm threshold, score, OVR/G10 hay gameplay binding; domain approval vẫn pending. | TECHNICAL CI PASS — DOMAIN/MEASUREMENT REVIEW PENDING |
+
+| 2026-12-22 | CHG-125 | AUD-002 W1 — hoàn tất TECH_04 Dribbling DR-01..DR-05 | Bổ sung năm fixture take-on: bypass+retain, bypass+loss, defender ineligible, pass/no-attempt và foul/contact interruption. DR-05 outcome được biểu diễn CENSORED với observation_id=null theo contract v0.4.0; sửa tên fixture để test helper resolve đúng. CI #144 xác nhận DR-01..04; CI #151 SUCCESS xác nhận DR-05 và toàn bộ TECH_04 CLI. DOC-074 lên v0.2.3; coverage CSV 15/67 executable (22.4%), 17 typed-draft partial, 35 design-only. Không sửa production schema, threshold, scoring, OVR/G10 hoặc gameplay. | TECHNICAL CI PASS — DOMAIN/MEASUREMENT REVIEW PENDING |
