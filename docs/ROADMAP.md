@@ -1,9 +1,9 @@
-<!-- DOC-005 | Lộ trình phát triển | Phiên bản 1.1.6 | ĐỀ XUẤT | Cập nhật 2026-12-22 -->
+<!-- DOC-005 | Lộ trình phát triển | Phiên bản 1.1.7 | ĐỀ XUẤT | Cập nhật 2026-12-22 -->
 
 # DOC-005 — Lộ trình phát triển Game Bóng Đá Chân Thực
 
 - Mã: DOC-005
-- Phiên bản: 1.1.6
+- Phiên bản: 1.1.7
 - Trạng thái: ĐỀ XUẤT
 - Thời gian: Chưa cam kết; phụ thuộc kết quả prototype và phê duyệt phạm vi.
 
@@ -214,3 +214,12 @@ Giai đoạn nền dữ liệu đã có baseline khái niệm và bản nháp á
 - **Giới hạn còn lại:** single-contact; chưa có multi-contact/world collision manager, angular impulse/spin, capsule rotation/deformation, post-impact remainder-of-step integration, animation/rig, Unreal integration hoặc empirical calibration. Các hệ số và inverse mass vẫn do caller cung cấp.
 - **Bước kỹ thuật tiếp theo:** thiết kế ranh giới world-step/contact scheduling để gom các primitive thành một luồng mô phỏng có thứ tự thời gian; không vội triển khai multi-contact solver khi chưa chốt ownership của state, timestep, substep và xử lý sự kiện.
 - **Cổng nghiệm thu:** build/test CI không đồng nghĩa mô phỏng đã chân thực; cần scenario test có provenance, dữ liệu đo/telemetry, đối chiếu chuyển động bóng/cầu thủ và kiểm tra gameplay trong prototype trước khi khóa tham số.
+
+
+## 11. Ranh giới điều phối world-step — DOC-087 (2026-12-22)
+
+- **Trạng thái:** ĐỀ XUẤT; CHƯA PHÊ DUYỆT; CHƯA CÓ RUNTIME IMPLEMENTATION.
+- Lý do: các primitive chuyển động/va chạm đã có nhưng caller vẫn phải tự quản lý thứ tự tích phân, time-of-impact, tái dự đoán sau va chạm và phần thời gian còn lại.
+- DOC-087 đề xuất world-step coordinator sở hữu sequencing, tìm earliest TOI, advance đến contact, resolve, ghi event và tiếp tục phần thời gian còn lại; các motion provider và solver tiếp tục độc lập.
+- Các điểm chưa khóa: fixed-step policy/units, stable entity ID/tie policy, simultaneous contact policy, iteration budget/fallback, mapping player 2D/root sang 3D capsule và event schema.
+- Không triển khai runtime coordinator trước khi các hợp đồng này được duyệt; không tự đặt timestep, iteration count hoặc hệ số vật lý.
