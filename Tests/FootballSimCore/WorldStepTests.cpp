@@ -796,15 +796,42 @@ void testCoupledSupportHandlesTwoDynamicPlayersPressingTheBall() {
          "multi-player dynamic support consumes the certified interval");
 }
 
-void testAcceleratedPlayerMotionWithoutSupportConfigFailsClosed() {
-    WorldStepInput input{0.1, {{10.0, 0.0, 0.0}, 0.25}, {{}, 1.0}, {},
-                         {player(3U, 0.0, 0.0, 1.0)}, 0.5, 0.0, 8U, 42U};
-    input.players.front().externalAcceleration = {0.0, 1.0, 0.0};
+void testAcceleratedPlayerFreeFlightUsesExactKinematics() {
+    WorldStepInput input{0.5, {{100.0, 0.0, 0.0}, 0.25}, {{}, 1.0}, {},
+                         {player(3U, 0.0, 2.0, 1.0)}, 0.5, 0.0, 8U, 42U};
+    input.players.front().externalAcceleration = {2.0, 0.0, 0.0};
     const auto result = stepWorld(input);
-    expect(result.status == WorldStepStatus::NumericalUncertainty &&
-               result.elapsedSeconds == 0.0 &&
-               result.remainingSeconds == input.durationSeconds,
-           "unsupported accelerated target motion is never silently ignored");
+    expect(result.status == WorldStepStatus::Completed,
+           "single accelerated player free flight completes");
+    near(result.players.front().capsule.segmentStart.x, 1.25,
+         "accelerated player capsule advances with exact constant-acceleration position");
+    near(result.players.front().body.velocity.x, 3.0,
+         "accelerated player velocity advances over the free-flight interval");
+    near(result.elapsedSeconds, input.durationSeconds,
+         "accelerated player free flight consumes the requested interval");
+}
+
+void testAcceleratedTargetImpactUsesVelocityAtToi() {
+    WorldStepInput input{1.0, {{-2.0, 0.0, 0.0}, 0.25}, {{}, 1.0}, {},
+                         {player(3U, 0.0, 0.0, 1.0)}, 1.0, 0.0, 8U, 42U};
+    input.players.front().externalAcceleration = {-8.0, 0.0, 0.0};
+    const auto result = stepWorld(input);
+    expect(result.status == WorldStepStatus::NumericalUncertainty,
+           "post-impact touching transition remains fail-closed until Phase D");
+    expect(result.events.size() == 1U,
+           "accelerated target CCD schedules and commits the first player impact");
+    if (!result.events.empty()) {
+        near(result.events.front().timeSeconds, std::sqrt(0.375),
+             "accelerated target impact uses relative-acceleration TOI");
+        expect(result.events.front().timeSecondsBracket.has_value() &&
+                   result.events.front().timeSecondsBracket->contains(
+                       result.events.front().timeSeconds),
+               "accelerated target event exposes a certified absolute time bracket");
+        expect(result.events.front().normalImpulse > 0.0,
+               "impact impulse uses target's instantaneous incoming velocity");
+    }
+    near(result.elapsedSeconds + result.remainingSeconds, input.durationSeconds,
+         "uncertain post-impact remainder is preserved");
 }
 
 void testDuplicateIdsRejected() {
@@ -838,7 +865,8 @@ int main() {
     testAcceleratedDynamicPlayerPersistentSupportIsCoupled();
     testDynamicSupportPreservesPlayerExternalAcceleration();
     testCoupledSupportHandlesTwoDynamicPlayersPressingTheBall();
-    testAcceleratedPlayerMotionWithoutSupportConfigFailsClosed();
+    testAcceleratedPlayerFreeFlightUsesExactKinematics();
+    testAcceleratedTargetImpactUsesVelocityAtToi();
     testAcceleratedPersistentSupportRejectsMixedPlanePlayerSet();
     testAcceleratedPersistentSupportGeometryFailureDoesNotAdvance();
     testAcceleratedPersistentSupportSolverFailureDoesNotCommit();
