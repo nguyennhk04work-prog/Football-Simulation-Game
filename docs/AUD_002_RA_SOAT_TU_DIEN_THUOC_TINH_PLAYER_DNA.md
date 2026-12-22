@@ -492,3 +492,49 @@ Nhóm này không đồng nhất với kỹ năng/khả năng thực hiện mộ
 | **Tổng** | **88** | **88/88 có bản nháp định nghĩa** |
 
 **Kết luận trạng thái:** hoàn tất giai đoạn viết bản nháp định nghĩa cho 88/88 thuộc tính. Chưa đồng nghĩa AUD-002 đã nghiệm thu cuối: còn bước duyệt đề xuất, kiểm tra độc lập/ablation, chốt phân lớp và điểm neo đo lường, cập nhật workbook chính thức, hiệu chuẩn dữ liệu và tích hợp OVR/gameplay. Không tự động đổi tên, gộp hoặc xóa thuộc tính trong danh mục gốc.
+
+
+## 20. Đồng bộ workbook và kiểm tra toàn vẹn — bản V1.7
+
+**Trạng thái:** ĐÃ TẠO BẢN WORKBOOK V1.7 VÀ KIỂM TRA CẤU TRÚC; FILE EXCEL CHƯA ĐƯỢC ĐỒNG BỘ LÊN REPOSITORY.  
+**Tên bản xuất:** `Bo_danh_muc_nen_tang_game_bong_da_v1_7_AUD002_day_du_9_nhom.xlsx`.
+
+### 20.1. Phạm vi đồng bộ
+
+- Giữ nguyên sheet gốc `04_TU_DIEN_THUOC_TINH` và toàn bộ 88 mã thuộc tính.
+- Giữ các sheet đặc tả đã có cho Kỹ thuật, Thể chất, Tư duy & tâm lý, Tấn công.
+- Bổ sung sheet đặc tả cho Phòng ngự (9), Thủ môn (10), Tương tác bóng (7), Chuyển động (8) và Phong độ/Thể trạng & ổn định (5).
+- Sheet 17 được cập nhật trạng thái, enum phân lớp/chiều giá trị và các cổng nghiệm thu tiếp theo.
+- Không thay đổi ID, không xóa/gộp thuộc tính, không sửa công thức OVR hoặc thông số gameplay.
+
+### 20.2. Kết quả kiểm tra tự động
+
+| Kiểm tra | Kết quả |
+|---|---:|
+| Số mã ở từ điển gốc | 88 |
+| Số mã ở các sheet đặc tả 18–26 | 88 |
+| Mã duy nhất ở sheet đặc tả | 88 |
+| Mã thiếu hoặc thừa so với sheet gốc | 0 |
+| Mã trùng | 0 |
+
+Phân bố chiều giá trị trong 88 bản ghi: 84 `HIGHER_IS_BETTER`, 1 `LOWER_IS_BETTER`, 1 `STATE_VALUE`, 2 `DESCRIPTIVE`. Đây là phân loại đề xuất trong bản nháp, chưa phải quyết định hiệu chuẩn cuối.
+
+### 20.3. Enum phân lớp chuẩn hóa
+
+- `BASELINE_ABILITY`: năng lực nền theo mùa.
+- `BASELINE_PROFILE`: đặc trưng hồ sơ nền, không mặc định tốt/xấu.
+- `BASELINE_COMPOSITE_PENDING_ABLATION`: thuộc tính tổng hợp phải qua ablation trước khi dùng độc lập.
+- `BASELINE_ABILITY_PROFILED_BY_FOOT`: năng lực nền có khả năng cần profile theo chân.
+- `RISK_PROFILE`: hồ sơ rủi ro, không phải năng lực.
+- `STATE_VALUE`: trạng thái có timestamp và quy tắc cập nhật/decay/recovery.
+- `STATE_RESPONSE_PARAMETER`: tham số mô tả độ nhạy/phản ứng với trạng thái.
+- `DESCRIPTIVE`: đặc trưng mô tả, không ánh xạ mặc định thành điểm tốt/xấu.
+
+Trong bản V1.7, phân bố lớp là: 80 `BASELINE_ABILITY`, 2 `BASELINE_COMPOSITE_PENDING_ABLATION`, 1 `BASELINE_ABILITY_PROFILED_BY_FOOT`, 1 `BASELINE_PROFILE`, 1 `RISK_PROFILE`, 1 `STATE_VALUE`, 1 `STATE_RESPONSE_PARAMETER`, 1 `DESCRIPTIVE`.
+
+### 20.4. Giới hạn và cổng tiếp theo
+
+- Kiểm tra toàn vẹn ID không thay thế rà soát chất lượng định nghĩa, nguồn dữ liệu, độ tin cậy hoặc hiệu lực đo lường.
+- Một số thuộc tính nền vẫn có thể chồng lấn về mặt nhân quả; cần ablation, kiểm tra độ tin cậy và giá trị dự báo tăng thêm.
+- Chưa có điểm neo định lượng 0–99; chưa hiệu chuẩn theo dữ liệu cầu thủ; chưa phê duyệt OVR, modifier gameplay hay import production.
+- Bản Excel V1.7 hiện được tạo trong phiên làm việc; cần đưa file nhị phân vào thư mục repository sau khi có đường đồng bộ tệp phù hợp. Không ghi nhận rằng file đã được commit.
