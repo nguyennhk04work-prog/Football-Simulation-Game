@@ -1,0 +1,90 @@
+# DOC-074 — AUD-002 W1 Scenario Coverage Matrix and Gap Audit
+
+- **Document ID:** DOC-074
+- **Version:** 0.1.0
+- **Date:** 2026-12-22
+- **Status:** ENGINEERING COVERAGE AUDIT — BASELINE INVENTORY; DOMAIN/MEASUREMENT APPROVAL REQUIRED
+- **Parents:** DOC-061 v0.2.0, DOC-062 v0.2.0, DOC-063 v0.4.0, DOC-068, DOC-069, DOC-071, DOC-072, DOC-073
+- **Machine-readable companion:** `data/measurement_contract/w1/coverage_matrix.csv`
+
+## 1. Purpose and scope
+
+This document maps every scenario row in DOC-062 to the currently inspected schema, fixture, validator and test artifacts. It is an inventory of implementation coverage, not approval of candidate protocols or proof of football construct validity.
+
+The audit uses the 67 fixture IDs explicitly listed in DOC-062 v0.2.0. It preserves the 13 fixture groups and 14 source attribute IDs; FT-01..FT-07 is one shared research group for ATTR_TECH_02 and ATTR_BALL_01 under DEC-027.
+
+## 2. Coverage result
+
+| Coverage class | Scenario rows | Meaning |
+|---|---:|---|
+| Executable synthetic slice | 3 | AG-01, AG-03, AG-05 have JSON fixtures and are exercised by the v0.4 W1 validator/CLI CI path |
+| Typed draft, partial only | 17 | FT-01..07, ES-01..05, DA-01..05 have some typed representation in the separate v0.5 draft; representative unit tests exist, but no per-row fixture suite and no production CLI integration |
+| Design only | 47 | Scenario appears in DOC-062, but no row-specific executable fixture/validator coverage was found in the inspected HEAD |
+
+**Total: 67/67 scenario rows inventoried.** Only 3/67 rows (4.5%) have direct fixture-plus-CLI evidence. The 17 typed-draft rows must not be counted as executable W1 coverage. The 47 design-only rows are not necessarily invalid; they are simply not implemented as scenario-specific executable tests.
+
+## 3. Group-level findings
+
+| Group | Rows | Current state | Main gap |
+|---|---:|---|---|
+| FT — shared first touch | 7 | Typed draft + representative reference/chronology tests | Reachability, lifecycle, post-contact horizon, physical-event deduplication and per-case fixtures |
+| CC — close control | 5 | Design only | Sequence boundary, intentional release, interruption and control-loss attribution |
+| DR — dribbling | 5 | Design only | Active defender, viable lane, attempt selection, bypass and retained-control taxonomy |
+| TB — through ball | 5 | Design only | Declared corridor, receiver feasibility and passer/receiver/defender attribution |
+| CR — crossing | 5 | Design only | Delivery family, target corridor and blocked-before-release handling |
+| FN — finishing | 5 | Design only | Predeclared target intent and separation of strike, block, deflection and keeper outcome |
+| SH — shielding | 5 | Design only | Eligible pressure envelope, access path, intentional release and interruption attribution |
+| AG — agility | 5 | 3 executable, 2 design only | Reactive cue stratum and multi-endpoint time/route-error coverage |
+| AP — attacking positioning | 4 | Design only | Snapshot unit, role/instruction and no-choice state |
+| OM — off-ball movement | 5 | Design only | Team-space attribution, multi-runner allocation and stationary support |
+| ES — exploiting space | 5 | Typed draft + representative tests | Visibility/actionability, closure boundary and feasible-action-set semantics |
+| DA — defensive awareness | 5 | Typed draft + representative tests | Cue taxonomy, false-alarm exposure, occlusion eligibility and timeout |
+| GK — catching | 6 | Design only | Catchability independent of outcome; punch-appropriate and ambiguity handling |
+
+## 4. Cross-cutting implementation boundary
+
+### 4.1 Existing executable baseline
+
+- Production W1 schema/validator remains DOC-063 v0.4.0.
+- The executable synthetic slice contains AG-01, AG-03 and AG-05 only.
+- GitHub Actions run #52 is the latest evidenced W1 pass in the inspected history: 44 W1 tests passed, alongside registry validation and the three PHY_03 fixtures.
+- This is software-structure/semantic-fixture evidence only. It is not DB integration, measurement validation, reliability, calibration, fairness or football realism.
+
+### 4.2 v0.5.0 typed draft
+
+- The separate v0.5.0 draft defines typed structures for ATTR_ATTACK_05, ATTR_DEF_01 and the shared_first_touch track.
+- The draft-only harness checks selected actor identity, references, event chronology, evidence timing, observation ordering and local ID uniqueness.
+- It does not decide visibility, partial occlusion, cue taxonomy, timeout/closure, false-alarm exposure, feasible-action-set contents, reachability, reception lifecycle, post-contact horizon or score output.
+- The v0.5 draft and its tests are not loaded by the production CLI. They must not be reported as production validator coverage.
+
+### 4.3 Other W1 groups
+
+CC, DR, TB, CR, FN, SH, AP, OM and GK currently have candidate prose protocols and scenario rows but no row-specific typed extension/fixture suite in the inspected artifact set. AG-02 and AG-04 are also not executable.
+
+## 5. DEC-027 invariant
+
+For FT-01..FT-07:
+- Preserve ATTR_TECH_02 and ATTR_BALL_01 as separate source IDs.
+- Use one shared reception/opportunity and one canonical first-contact event for the research track.
+- Keep denominator membership on the canonical opportunity only.
+- Do not emit independent TECH_02/BALL_01 scores, OVR/G10 contributions or runtime modifiers.
+- Do not infer that the two constructs are discriminant or merge them; the owner-approved interim decision remains a shared research track with independent scoring held.
+
+## 6. Recommended next engineering sequence
+
+1. Keep v0.4.0 production schema/CLI unchanged; preserve W0 and the three PHY_03 fixtures.
+2. Keep v0.5.0 as a separate draft until its structural and semantic tests are clearly traceable to DOC-061/062 rows.
+3. Close the lowest-risk executable gaps first: add AG-04 as a synthetic multi-endpoint fixture with independent course-time and route-error assertions; then add AG-02 only after the reactive cue/visibility evidence contract is explicit.
+4. For FT/ES/DA, do not encode open domain semantics as hard validator pass/fail rules. First resolve the specific field/rule decisions in DOC-072 and create positive/negative fixtures labelled SYNTHETIC.
+5. Add new groups one at a time with a coverage delta, preserving scenario IDs, source definitions and denominator semantics.
+6. Promote a new schema/validator version only after per-row fixture coverage, baseline compatibility, explicit domain review and CI evidence are recorded.
+
+## 7. Explicit non-claims
+
+This audit does not approve DOC-061 candidate protocols, DOC-063 v0.4.0 or v0.5.0 as production contracts. It does not claim 67 executable fixtures, W1 full coverage, empirical validation, calibration, 0–99 anchors, scoring, OVR/G10, DB/DDL, migration/import or gameplay runtime integration. No source workbook or source attribute definition is changed.
+
+## 8. History
+
+| Version | Date | Change |
+|---|---|---|
+| 0.1.0 | 2026-12-22 | Initial row-by-row coverage inventory against inspected repository HEAD; companion CSV created. |
