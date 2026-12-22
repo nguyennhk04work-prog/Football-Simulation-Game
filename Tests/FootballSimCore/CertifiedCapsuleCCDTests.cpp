@@ -89,7 +89,7 @@ void testTangencyAndInitialTouchFailClosed() {
 void testStartCapProjectionBoundary() {
     const CapsuleCollider capsule{{0.0, 0.0, 0.0}, {0.0, 0.0, 1.0}, 0.25};
     const auto result = queryCertifiedAcceleratedSphereAgainstTranslatingCapsule(
-        {2.0, 0.0, -1.0}, {-3.7, 0.0, 0.0}, {}, 1.0, 0.25,
+        {2.0, 0.0, 0.0}, {-3.7, 0.0, 0.0}, {}, 1.0, 0.25,
         capsule, {});
     expect(result.status != CCDQueryStatus::NoHit &&
            result.status != CCDQueryStatus::InvalidInput,
