@@ -1,0 +1,156 @@
+{
+  "schema_id": "AUD002_W1_FIXTURE",
+  "schema_version": "0.2.0",
+  "fixture_id": "AG-03",
+  "fixture_version": "1.0.0",
+  "attribute_ids": [
+    "ATTR_PHY_03"
+  ],
+  "protocol_refs": [
+    {
+      "document_id": "DOC-061",
+      "version": "0.2.0"
+    }
+  ],
+  "source_refs": [
+    {
+      "registry_id": "AUD-002",
+      "source_version": "UNAVAILABLE",
+      "definition_version": "UNAVAILABLE",
+      "availability_state": "UNAVAILABLE",
+      "reason": "V2.2 workbook binary unavailable; no source threshold is asserted by this structural fixture."
+    }
+  ],
+  "scenario": {
+    "task_id": "PHY03-PREPLANNED-SYNTHETIC",
+    "episode_id": "AG03-EP-001",
+    "scenario_family": "AGILITY_PREPLANNED",
+    "description": "Synthetic trial with approach speed adjudicated outside the declared test band; no ability conclusion.",
+    "conditions": {
+      "task_stratum": "PREPLANNED",
+      "turn_angle_deg": 90,
+      "side": "RIGHT"
+    }
+  },
+  "environment": {
+    "simulation_build": "SYNTHETIC_FIXTURE_ONLY",
+    "physics_build": "SYNTHETIC_FIXTURE_ONLY",
+    "tracking_pipeline_version": "SYNTHETIC_FIXTURE_ONLY",
+    "coordinate_frame": "WORLD",
+    "timestamp_clock": "SIMULATION",
+    "timestamp_precision": "1ms",
+    "random_seed": 103
+  },
+  "actor": {
+    "actor_id": "SYNTH-PLAYER-02",
+    "role": "TEST_ACTOR",
+    "team_id": "SYNTH-TEAM-A"
+  },
+  "opportunities": [
+    {
+      "opportunity_id": "AG03-OP-001",
+      "episode_id": "AG03-EP-001",
+      "attribute_id": "ATTR_PHY_03",
+      "eligibility_state": "INELIGIBLE",
+      "eligibility_rule_id": "DOC061_PHY03_VALID_PREPLANNED_TRIAL",
+      "rule_version": "0.2.0-candidate",
+      "eligibility_reason": "Synthetic case explicitly adjudicates approach-speed precondition as outside the test band.",
+      "exclusion_reason": "INVALID_APPROACH_SPEED",
+      "observation_state": "INVALID",
+      "denominator_membership": false,
+      "adjudication": {
+        "state": "CONFIRMED",
+        "method": "SYNTHETIC_FIXTURE_ANNOTATION",
+        "evidence_refs": [
+          "AG03-EV-APPROACH"
+        ]
+      }
+    }
+  ],
+  "events": [
+    {
+      "event_id": "AG03-EV-APPROACH",
+      "event_type": "TRIAL_APPROACH",
+      "timestamp": "2026-12-22T00:00:00.000Z",
+      "actor_id": "SYNTH-PLAYER-02",
+      "provenance": "SYNTHETIC_FIXTURE"
+    }
+  ],
+  "observations": [
+    {
+      "observation_id": "AG03-OBS-APPROACH",
+      "event_id": "AG03-EV-APPROACH",
+      "opportunity_id": "AG03-OP-001",
+      "variable_id": "approach_speed",
+      "value": 9.9,
+      "unit": "m/s",
+      "observed_at": "2026-12-22T00:00:00.000Z",
+      "quality_state": "VALID",
+      "provenance": "SYNTHETIC_FIXTURE"
+    }
+  ],
+  "annotations": [
+    {
+      "annotation_id": "AG03-ANN-VALIDITY",
+      "target_id": "AG03-OP-001",
+      "annotation_type": "OTHER",
+      "label": "APPROACH_SPEED_OUTSIDE_SYNTHETIC_TEST_BAND",
+      "label_vocabulary_version": "PHY03_FIXTURE_LABELS_0.1.0",
+      "annotator_tool_class": "SYNTHETIC_FIXTURE_AUTHORING",
+      "evidence_window": {
+        "start_event_id": "AG03-EV-APPROACH",
+        "end_event_id": "AG03-EV-APPROACH"
+      },
+      "confidence": "NOT_CALIBRATED",
+      "adjudication_state": "CONFIRMED"
+    }
+  ],
+  "extensions": {
+    "ATTR_PHY_03": {
+      "extension_id": "PHY03_AGILITY_TRIAL",
+      "extension_version": "0.1.0",
+      "task_stratum": "PREPLANNED",
+      "approach_speed_band_id": "SYNTHETIC_BAND_A_NOT_A_REAL_PROTOCOL_THRESHOLD",
+      "approach_speed_validity": "INVALID",
+      "cue_state": "NOT_APPLICABLE"
+    }
+  },
+  "expected_execution": {
+    "status": "VALID",
+    "assertions": [
+      {
+        "assertion_id": "AG03-X-01",
+        "target": "source_refs",
+        "expected": "source version explicitly unavailable with reason",
+        "comparison_mode": "EXACT",
+        "rationale": "Do not invent or infer an unverified workbook version.",
+        "assertion_rule_version": "0.2.0"
+      }
+    ]
+  },
+  "expected_assessment": {
+    "opportunity_expectations": [
+      {
+        "opportunity_id": "AG03-OP-001",
+        "eligibility_state": "INELIGIBLE",
+        "assessment_state": "INVALID",
+        "denominator_membership": false,
+        "reason_code": "INVALID_APPROACH_SPEED"
+      }
+    ],
+    "assertions": [
+      {
+        "assertion_id": "AG03-A-01",
+        "target": "normalized_ability_score",
+        "expected": "absent",
+        "comparison_mode": "MUST_BE_ABSENT",
+        "rationale": "Invalid trial data must not be converted into zero, failure or an ability score.",
+        "assertion_rule_version": "0.2.0"
+      }
+    ]
+  },
+  "uncertainty": [],
+  "notes": [
+    "ALL VALUES AND ADJUDICATIONS ARE SYNTHETIC TEST DATA; the synthetic band is not a real threshold and this fixture does not establish an empirical validity rule."
+  ]
+}
