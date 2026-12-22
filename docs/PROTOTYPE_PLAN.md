@@ -1,3 +1,5 @@
+<!-- DOC-007 | Kế hoạch bản thử nghiệm kỹ thuật | Phiên bản 1.0.1 | ĐỀ XUẤT | Cập nhật 2026-12-22. Trạng thái quyết định cụ thể theo sổ QLDA-002. -->
+
 # First Unreal Prototype Plan
 
 ## 1. Mục tiêu
