@@ -1,7 +1,7 @@
 # DOC-009 — Danh mục tài liệu chuẩn của dự án
 
 - **Mã tài liệu:** DOC-009
-- **Phiên bản:** 1.5.15
+- **Phiên bản:** 1.5.16
 - **Trạng thái:** ĐÃ XÁC MINH
 - **Ngày cập nhật:** 2026-12-22
 - **Định nghĩa:** Danh mục tra cứu tài liệu chính thức trong kho dự án.
@@ -136,4 +136,4 @@ Các tài liệu DOC-017 đến DOC-043 là hồ sơ phân tích/kiểm thử b�
 
 | DOC-075 | DOC-075_CPP_SIMULATION_CORE_M0.md | Mô tả C++ simulation core độc lập engine: tích phân 2D, heading/turn-rate, braking/deceleration có giới hạn; CMake/CTest #1–#3 SUCCESS | 0.3.0 | ENGINE-INDEPENDENT PROTOTYPE BASELINE — CHỜ TÍCH HỢP UNREAL |
 
-| DOC-076 | DOC-076_BALL_MOTION_KERNEL_M0.md | Prototype C++ mô phỏng bóng 3D: free-flight, gravity, va chạm mặt sân, restitution, ma sát lăn và contact-event output; CMake/CTest #5–#7 SUCCESS | 0.3.0 | ENGINE-INDEPENDENT PROTOTYPE BASELINE — CHỜ MỞ RỘNG VẬT LÝ BÓNG |
+| DOC-076 | DOC-076_BALL_MOTION_KERNEL_M0.md | Prototype C++ mô phỏng bóng 3D: free-flight, gravity, va chạm mặt sân, restitution, ma sát lăn và contact-event output; CMake/CTest #5–#7 SUCCESS | 0.4.0 | ENGINE-INDEPENDENT PROTOTYPE BASELINE — CÓ CONTACT GEOMETRY VÀ GENERIC IMPULSE API; CHỜ VALIDATION |

@@ -1,7 +1,7 @@
 # QLDA-004 — Báo cáo trạng thái dự án
 
 - **Mã tài liệu:** QLDA-004
-- **Phiên bản:** 1.3.7
+- **Phiên bản:** 1.3.8
 - **Trạng thái:** ĐÃ XÁC MINH tại thời điểm 2026-12-22
 - **Ngày cập nhật:** 2026-12-22
 - **Mục đích:** Điểm bắt đầu nhanh cho mọi cuộc trò chuyện và phiên làm việc mới.
@@ -794,3 +794,18 @@ Trước khi thay đổi nội dung đã duyệt, kiểm tra sổ quyết địn
 - Tests xác minh ground impact khác resting contact và bước bóng bay không phát sinh ground-contact event.
 - [GitHub Actions C++ Simulation Core #7](https://github.com/nguyennhk04work-prog/Football-Simulation-Game/actions/runs/51037861322) SUCCESS: Configure, Build, CTest.
 - Giới hạn: event mới chỉ phân loại mặt sân phẳng; chưa có surface ID, impact point/normal, impulse report, cột dọc/lưới hoặc va chạm cầu thủ.
+
+
+## 33. Ground impact geometry — GitHub Actions #9 SUCCESS (2026-12-22)
+
+- `GroundImpactEvent` báo contact point trên ground plane, normal (0,0,1), incoming/outgoing velocity và normal velocity change; không gọi đại lượng này là physical impulse.
+- Sửa edge case bóng đến đúng mặt phẳng sân: contact được ghi nhận và restitution được áp dụng.
+- GitHub Actions [C++ Simulation Core #9](https://github.com/nguyennhk04work-prog/Football-Simulation-Game/actions/runs/51038445435) SUCCESS: Configure, Build, CTest.
+- Phạm vi vẫn là một mặt phẳng sân ngang; chưa có collision surface khác, player contact hoặc continuous collision detection.
+
+## 34. Generic ball impulse API — CI pending (2026-12-22)
+
+- Thêm `applyImpulse(state, impulse, mass)`: vận tốc mới bằng vận tốc cũ cộng impulse/mass; vị trí không đổi.
+- Caller phải cung cấp impulse, mass và velocity theo cùng hệ đơn vị tương thích. Không gán sẵn khối lượng bóng hoặc lực sút.
+- Tests mới bao phủ impulse theo ba trục, tỷ lệ nghịch với khối lượng, zero impulse và invalid input.
+- Đây là generic momentum primitive, chưa phải kick/pass/trap gameplay; CI đang chờ xác minh.

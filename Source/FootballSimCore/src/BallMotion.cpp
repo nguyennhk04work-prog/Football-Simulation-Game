@@ -55,6 +55,29 @@ BallMotionState BallMotionSimulator::step(
     return stepWithEvents(state, dtSeconds).state;
 }
 
+BallMotionState BallMotionSimulator::applyImpulse(
+    const BallMotionState& state,
+    const Vec3& impulse,
+    double mass
+) const {
+    validateVector(state.position, "ball position must be finite");
+    validateVector(state.velocity, "ball velocity must be finite");
+    validateVector(impulse, "impulse must be finite");
+    if (!finite(mass) || mass <= 0.0) {
+        throw std::invalid_argument("mass must be finite and positive");
+    }
+
+    const Vec3 nextVelocity{
+        state.velocity.x + impulse.x / mass,
+        state.velocity.y + impulse.y / mass,
+        state.velocity.z + impulse.z / mass
+    };
+    if (!nextVelocity.isFinite()) {
+        throw std::overflow_error("impulse application produced a non-finite velocity");
+    }
+    return {state.position, nextVelocity};
+}
+
 BallMotionStepResult BallMotionSimulator::stepWithEvents(
     const BallMotionState& state,
     double dtSeconds

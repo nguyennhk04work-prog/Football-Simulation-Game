@@ -54,6 +54,14 @@ public:
         double dtSeconds
     ) const;
 
+    // Apply a physical impulse to velocity using caller-consistent units.
+    // The caller must use compatible impulse, mass and velocity units.
+    [[nodiscard]] BallMotionState applyImpulse(
+        const BallMotionState& state,
+        const Vec3& impulse,
+        double mass
+    ) const;
+
     // Same simulation result with explicit contact-event flags for gameplay layers.
     [[nodiscard]] BallMotionStepResult stepWithEvents(
         const BallMotionState& state,

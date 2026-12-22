@@ -1,7 +1,7 @@
 # QLDA-005 — Nhật ký thay đổi dự án
 
 - **Mã tài liệu:** QLDA-005
-- **Phiên bản:** 1.8.29
+- **Phiên bản:** 1.8.30
 - **Trạng thái:** ĐANG THEO DÕI
 - **Ngày cập nhật:** 2026-12-22
 
@@ -381,3 +381,6 @@
 | 2026-12-22 | CHG-140 | Ball Motion Kernel — bổ sung rolling deceleration | Thêm rollingDeceleration tường minh; tách resting contact khỏi impact để tránh gravity gây bounce giả lặp lại, giảm tốc ngang theo deceleration × dt và clamp tại 0. Không áp dụng ma sát lăn khi bóng đang bay. GitHub Actions C++ Simulation Core #6 SUCCESS; Configure/Build/CTest đều pass. | BALL ROLLING SLICE CI PASS — PHYSICS VALIDATION PENDING |
 
 | 2026-12-22 | CHG-141 | Ball Motion Kernel — xuất contact event | Thêm BallMotionStepResult và stepWithEvents() để báo groundImpact/restingContact tách biệt; giữ nguyên step() trả BallMotionState để tương thích API hiện tại. Tests phân loại impact, resting contact và airborne/no-contact. GitHub Actions C++ Simulation Core #7 SUCCESS; Configure/Build/CTest đều pass. | CONTACT EVENT SLICE CI PASS — GAMEPLAY INTEGRATION PENDING |
+
+| 2026-12-22 | CHG-142 | Ball Motion Kernel — bổ sung contact geometry và ground-plane edge case | GroundImpactEvent ghi nhận contact point/normal, incoming/outgoing velocity và normal velocity change; phân loại va chạm khi bóng đến đúng mặt phẳng sân. GitHub Actions C++ Simulation Core #9 SUCCESS. Đây là dữ liệu vận tốc, không phải physical impulse. | CONTACT GEOMETRY CI PASS — PHYSICS VALIDATION PENDING |
+| 2026-12-22 | CHG-143 | Ball Motion Kernel — generic impulse response | Thêm applyImpulse(state, impulse, mass), cập nhật velocity theo impulse/mass, giữ nguyên position; validate mass/state/impulse và overflow. Unit tests kiểm tra mass scaling, zero impulse và invalid inputs. Generic interface chưa phải kick/trap model, chưa có tuning hoặc calibration. | IMPLEMENTED — CI PENDING |

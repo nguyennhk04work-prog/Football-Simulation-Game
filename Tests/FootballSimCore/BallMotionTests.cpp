@@ -162,6 +162,47 @@ void testRollingDecelerationDoesNotAffectAirborneBall() {
     expectNear(next.velocity.y, 4.0, "rolling deceleration does not affect airborne y velocity");
 }
 
+void testImpulseChangesVelocityAccordingToMass() {
+    const BallMotionSimulator simulator({0.0, 0.0, 0.5, 1.0});
+    const BallMotionState initial{{3.0, 4.0, 1.0}, {1.0, 2.0, -1.0}};
+    const auto result = simulator.applyImpulse(initial, {4.0, -2.0, 6.0}, 2.0);
+    expectNear(result.position.x, 3.0, "impulse does not change position x");
+    expectNear(result.position.z, 1.0, "impulse does not change position z");
+    expectNear(result.velocity.x, 3.0, "impulse adds x impulse divided by mass");
+    expectNear(result.velocity.y, 1.0, "impulse adds y impulse divided by mass");
+    expectNear(result.velocity.z, 2.0, "impulse adds z impulse divided by mass");
+}
+
+void testImpulseScalesInverselyWithMass() {
+    const BallMotionSimulator simulator({0.0, 0.0, 0.5, 1.0});
+    const BallMotionState initial{};
+    const auto light = simulator.applyImpulse(initial, {10.0, 0.0, 0.0}, 1.0);
+    const auto heavy = simulator.applyImpulse(initial, {10.0, 0.0, 0.0}, 2.0);
+    expectNear(light.velocity.x, 10.0, "unit mass receives full impulse-to-velocity change");
+    expectNear(heavy.velocity.x, 5.0, "doubling mass halves velocity change");
+}
+
+void testZeroImpulseLeavesStateUnchanged() {
+    const BallMotionSimulator simulator({0.0, 0.0, 0.5, 1.0});
+    const BallMotionState initial{{1.0, 2.0, 3.0}, {4.0, 5.0, 6.0}};
+    const auto result = simulator.applyImpulse(initial, {}, 2.0);
+    expectNear(result.position.y, initial.position.y, "zero impulse preserves position");
+    expectNear(result.velocity.z, initial.velocity.z, "zero impulse preserves velocity");
+}
+
+void testImpulseRejectsInvalidInputs() {
+    const BallMotionSimulator simulator({0.0, 0.0, 0.5, 1.0});
+    expectThrows([&] { (void)simulator.applyImpulse({}, {}, 0.0); },
+                 "zero mass is rejected");
+    expectThrows([&] { (void)simulator.applyImpulse({}, {}, -1.0); },
+                 "negative mass is rejected");
+    expectThrows([&] { (void)simulator.applyImpulse({}, {NAN, 0.0, 0.0}, 1.0); },
+                 "non-finite impulse is rejected");
+    expectThrows([&] {
+        (void)simulator.applyImpulse({{0.0, 0.0, 0.0}, {NAN, 0.0, 0.0}}, {}, 1.0);
+    }, "non-finite incoming velocity is rejected");
+}
+
 void testDeterministicReplay() {
     const BallMotionSimulator simulator({9.8, 0.0, 0.55, 0.92});
     BallMotionState a{{0.0, 0.0, 2.0}, {3.0, 1.0, 4.0}};
@@ -209,6 +250,10 @@ int main() {
     testRollingDecelerationSlowsBallWithoutReversal();
     testRollingDecelerationStopsWithoutReversing();
     testRollingDecelerationDoesNotAffectAirborneBall();
+    testImpulseChangesVelocityAccordingToMass();
+    testImpulseScalesInverselyWithMass();
+    testZeroImpulseLeavesStateUnchanged();
+    testImpulseRejectsInvalidInputs();
     testDeterministicReplay();
     testInvalidInputsAreRejected();
 
