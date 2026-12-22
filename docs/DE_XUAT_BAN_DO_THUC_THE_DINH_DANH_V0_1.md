@@ -1,14 +1,14 @@
-<!-- DOC-015 | Bản đồ thực thể và định danh V0.1 | Phiên bản 0.1.6 | ĐỀ XUẤT | 2026-12-22 -->
+<!-- DOC-015 | Bản đồ thực thể và định danh V0.1 | Phiên bản 0.1.7 | ĐỀ XUẤT | 2026-12-22 -->
 
 # DOC-015 — Bản đồ thực thể và định danh V0.1
 
 - **Mã tài liệu:** DOC-015
-- **Phiên bản:** 0.1.6
-- **Trạng thái:** ĐỀ XUẤT — CHƯA DUYỆT
+- **Phiên bản:** 0.1.7
+- **Trạng thái:** ĐÃ DUYỆT — BASELINE KHÁI NIỆM AUD-001; SCHEMA VẬT LÝ CHỜ THIẾT KẾ/PROTOTYPE
 - **Ngày:** 2026-12-22
 - **Phạm vi:** AUD-001; chuẩn hóa thực thể, khóa định danh và quan hệ dữ liệu nền.
 - **Căn cứ:** DOC-004, DOC-011, DOC-014, QLDA-002; workbook sheet 02_DINH_DANH.
-- **Nguyên tắc:** Đây là phương án thiết kế để xin duyệt, không tự thay thế DOC-004, không tự nâng DEC-018 thành quyết định đã duyệt.
+- **Nguyên tắc:** Các lựa chọn Q-001 đến Q-007 đã được người dùng duyệt ngày 2026-12-22. Tài liệu là baseline khái niệm; không tự xác nhận schema vật lý, migration, import hoặc dữ liệu sản xuất đã nghiệm thu.
 
 ## 1. Mục tiêu thiết kế
 
@@ -176,8 +176,8 @@ Không nhất thiết lặp tất cả trường trên ở mọi bảng nếu c�
 | Q-003 | Có cần quản lý sân vận động ngay trong data foundation V1 không? | A: Có Stadium ID và metadata định danh/địa điểm tối thiểu; asset trình diễn để sau | ĐÃ XÁC NHẬN — 2026-12-22 |
 | Q-004 | SaveProfile có đại diện một slot lưu offline hay một danh tính người chơi? | A: Một hồ sơ tiến trình/slot lưu độc lập; không đồng nhất với tài khoản/danh tính người chơi. Mỗi SaveProfile sở hữu 0:N CardInventory; backup/restore là thao tác trên toàn slot và phải có version/migration. | ĐÃ XÁC NHẬN — 2026-12-22 |
 | Q-005 | Có chấp nhận dùng ID nội bộ opaque (UUID/ULID) thay vì mã có ý nghĩa không? | A: Có; dùng ID nội bộ opaque, mã hiển thị/external ID tách riêng; chốt UUIDv7/ULID ở thiết kế vật lý | ĐÃ XÁC NHẬN — 2026-12-22 |
-| Q-006 | CardVariant dùng bảng chung hay tách thẻ cầu thủ/HLV? | Một bảng chung với XOR profile reference; nếu DB không hỗ trợ tốt thì tách hai bảng | PSCIS và DEC-003 |
-| Q-007 | Match V1 chỉ có CLB hay hỗ trợ cả đội tuyển? | Mô hình participant hỗ trợ cả hai; phạm vi gameplay có thể giới hạn theo prototype | Match, participant, registration |
+| Q-006 | CardVariant dùng bảng chung hay tách thẻ cầu thủ/HLV? | A: Một bảng chung với XOR profile reference; chỉ tách bảng nếu DB/prototype chứng minh CHECK constraint không khả thi hoặc gây rủi ro | ĐÃ XÁC NHẬN — 2026-12-22 |
+| Q-007 | Match V1 chỉ có CLB hay hỗ trợ cả đội tuyển? | A: Data model hỗ trợ Club và NationalTeam qua MatchParticipant; gameplay prototype ban đầu tập trung CLB | ĐÃ XÁC NHẬN — 2026-12-22 |
 
 ## 8. Đề xuất phạm vi nghiệm thu AUD-001
 
@@ -197,10 +197,12 @@ AUD-001 chỉ được coi là hoàn tất khi:
 - Q-002: ĐÃ XÁC NHẬN — phương án A; NationalTeam thuộc nền tảng dữ liệu V1, gameplay đội tuyển để giai đoạn sau.
 - Q-003: ĐÃ XÁC NHẬN — phương án A; Stadium có định danh và metadata tối thiểu trong V1, asset trình diễn để sau.
 - Q-004: ĐÃ XÁC NHẬN — phương án A; SaveProfile là một slot tiến trình offline độc lập, không phải danh tính/tài khoản người chơi; một máy/người dùng cục bộ có thể có nhiều slot; CardInventory thuộc đúng một SaveProfile; backup/restore phải bảo toàn ID và revision, tránh nhân đôi phần thưởng.
-- Q-005: ĐÃ XÁC NHẬN — phương án A; PK nội bộ dùng opaque ID, tách khỏi mã hiển thị và external/source ID; định dạng vật lý UUIDv7 hay ULID để bước schema quyết định.
-- Đã hoàn thành: phương án bản đồ thực thể, phân lớp, khóa, quan hệ và danh sách câu hỏi; Q-001 đến Q-005 đã được người dùng xác nhận.
-- Chưa hoàn thành: phê duyệt thiết kế, schema vật lý, migration, validation, import và sửa workbook.
-- Không có quyết định nào trong QLDA-002 được tự động thay đổi bởi tài liệu này.
+- Q-005: ĐÃ XÁC NHẬN — phương án A; PK nội bộ opaque ID; mã hiển thị và external/source ID tách riêng; UUIDv7/ULID để thiết kế vật lý quyết định.
+- Q-006: ĐÃ XÁC NHẬN — phương án A; CardVariant dùng bảng chung, tham chiếu XOR đúng một trong PlayerSeasonProfile hoặc ManagerSeasonProfile.
+- Q-007: ĐÃ XÁC NHẬN — phương án A; MatchParticipant hỗ trợ Club hoặc NationalTeam; gameplay prototype ban đầu tập trung CLB.
+- AUD-001: HOÀN TẤT PHẦN QUYẾT ĐỊNH KHÁI NIỆM — Q-001 đến Q-007 được người dùng duyệt ngày 2026-12-22.
+- Còn chờ: schema vật lý, lựa chọn UUIDv7/ULID, migration, validation, import, kiểm thử ràng buộc và cập nhật workbook; đây là công việc kỹ thuật, không phải câu hỏi phê duyệt còn mở.
+- Không tự động thay đổi các quyết định ngoài phạm vi người dùng đã duyệt.
 
 **Kết luận:** Phương án khuyến nghị là tách identity, profile theo thời gian, quan hệ đăng ký, kỳ giải/trận đấu và inventory. Không dùng một bảng “Nhiệm kỳ” đa nghĩa; không trộn hồ sơ chuyên môn với mẫu thẻ hoặc bản thẻ sở hữu.
 
@@ -219,3 +221,20 @@ AUD-001 chỉ được coi là hoàn tất khi:
 
 - Người dùng chọn phương án A ngày 2026-12-22: PK nội bộ là opaque ID, không mã hóa ý nghĩa nghiệp vụ; mã hiển thị và external/source ID là trường riêng.
 - UUIDv7/ULID chưa chọn ở tầng vật lý; sẽ đánh giá theo DB, engine, offline generation, sortability và đồng bộ trước khi khóa schema.
+
+
+### Q-006 — quyết định đã duyệt
+
+- Người dùng chọn A ngày 2026-12-22: dùng một bảng `CardVariant` chung cho thẻ cầu thủ và HLV.
+- Bản ghi phải tham chiếu đúng một trong hai profile nguồn: `player_season_profile_id XOR manager_season_profile_id`; cấm cả hai cùng NULL hoặc cùng có giá trị.
+- Chỉ chuyển sang hai bảng chuyên biệt nếu DB/prototype chứng minh ràng buộc XOR không thể bảo đảm đáng tin cậy hoặc tạo chi phí/rủi ro vượt lợi ích; mọi thay đổi phải được ghi nhận.
+
+### Q-007 — quyết định đã duyệt
+
+- Người dùng chọn A ngày 2026-12-22: mô hình Match/MatchParticipant hỗ trợ cả Club và NationalTeam.
+- Prototype gameplay đầu tiên tập trung trận CLB; dữ liệu đội tuyển vẫn thuộc data foundation V1, gameplay đội tuyển triển khai sau.
+
+### Gói duyệt tổng hợp ngày 2026-12-22
+
+- Người dùng duyệt toàn bộ đề xuất mặc định trong gói tổng hợp, không có ngoại lệ.
+- Trạng thái và ranh giới nghiệm thu được quản lý tại QLDA-002: quyết định sản phẩm/kiến trúc được duyệt; thông số định lượng, lựa chọn vật lý và hiệu năng cần prototype không được xem là đã nghiệm thu.
