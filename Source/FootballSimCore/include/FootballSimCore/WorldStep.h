@@ -25,6 +25,16 @@ struct WorldStepManifoldConfig {
     double solverResidualTolerance{};
 };
 
+struct WorldStepPersistentSupportConfig {
+    // Maximum physical duration certified and committed per support segment.
+    double maxSupportIntervalSeconds{};
+    // Absolute relative normal speed permitted for an initial resting contact.
+    double maxRelativeNormalSpeed{};
+    CertifiedContactGeometryTolerances geometryTolerances{};
+    std::size_t maxSolverIterations{};
+    double solverResidualTolerance{};
+};
+
 struct WorldStepInput {
     double durationSeconds{};
     SphereCollider ball{};
@@ -41,6 +51,9 @@ struct WorldStepInput {
     Vec3 ballAcceleration{};
     // Required explicitly to enable accelerated multi-player contact clusters.
     std::optional<WorldStepManifoldConfig> multiContactManifold{};
+    // Optional certified persistent support for prescribed translating (inverseMass=0)
+    // player capsules. Dynamic-player and mixed plane/player support remain unsupported.
+    std::optional<WorldStepPersistentSupportConfig> persistentPlayerSupport{};
 };
 
 enum class WorldContactTarget {
