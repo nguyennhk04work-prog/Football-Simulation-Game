@@ -1,7 +1,7 @@
 # DOC-009 — Danh mục tài liệu chuẩn của dự án
 
 - **Mã tài liệu:** DOC-009
-- **Phiên bản:** 1.3.0
+- **Phiên bản:** 1.3.1
 - **Trạng thái:** ĐÃ XÁC MINH
 - **Ngày cập nhật:** 2026-12-22
 - **Định nghĩa:** Danh mục tra cứu tài liệu chính thức trong kho dự án.
@@ -65,3 +65,6 @@
 
 
 - DOC-016 v1.7.0 bổ sung review Measurement Contract cho 88 thuộc tính: xác định khoảng trống raw measure/unit/direction, denominator/opportunity, protocol version, reliability/uncertainty, provenance, status enum và data-class gates. Đây là kết quả rà soát và đề xuất; chưa sửa workbook nguồn, chưa chốt schema vật lý, chưa bật OVR/G10/runtime binding.
+
+
+- DOC-016 v1.8.0 bổ sung sáu Measurement Contract mẫu cho Kiểm soát bóng, Tăng tốc, Ra quyết định, Bay người, Nguy cơ chấn thương và Độ sắc bén thi đấu; gồm raw measures, direction, denominator/temporal semantics, protocol controls và acceptance gates. Các contract là bản nháp, chưa được kiểm chứng thực nghiệm; workbook nguồn chưa sửa, OVR/G10/runtime vẫn khóa.
