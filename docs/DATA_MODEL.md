@@ -1,4 +1,4 @@
-<!-- DOC-004 | Mô hình dữ liệu | Phiên bản 1.0.3 | ĐỀ XUẤT | Cập nhật 2026-12-22. Trạng thái quyết định cụ thể theo sổ QLDA-002. -->
+<!-- DOC-004 | Mô hình dữ liệu | Phiên bản 1.0.3 | BASELINE KHÁI NIỆM ĐÃ DUYỆT | Cập nhật 2026-12-22. Trạng thái quyết định cụ thể theo sổ QLDA-002. -->
 
 # Data Model — Baseline
 
@@ -39,8 +39,8 @@ Manager 1:N ManagerTenure; Manager 1:N ManagerSeasonProfile; Club 1:N ManagerTen
 ## Versioning/integrity
 Schema có version; ID không tái sử dụng; kiểm tra tham chiếu khi import; giữ profile mùa cũ; migration khi đổi cấu trúc; trường chiến thuật dùng schema validation.
 
-## Câu hỏi mở
-Profile cầu thủ theo mùa hay theo giải? Xử lý dữ liệu hư cấu/bản quyền? Độ chi tiết chỉ số? HLV dẫn dắt nhiều đội trong cùng mùa? Lịch sử chuyển nhượng/đăng ký thi đấu?
+## Các vấn đề kỹ thuật còn mở
+Profile mùa/giải đã được chốt ở mức khái niệm theo Q-001; còn mở cách triển khai vật lý và kế thừa. Các vấn đề còn lại: dữ liệu hư cấu/bản quyền; độ chi tiết chỉ số; HLV dẫn dắt nhiều đội trong cùng mùa; lịch sử chuyển nhượng/đăng ký; UUIDv7/ULID; DB và migration.
 
 ## PSCIS — Mô hình bốn tầng đã duyệt
 Tham chiếu đặc tả DOC-011. Dữ liệu được phân tách thành Player (identity), Player Season Profile (năng lực theo mùa), Card Variant (mẫu phát hành) và Card Inventory (bản ghi thẻ người chơi sở hữu). Player Season Profile không đồng nhất với Card Variant; Card Inventory không phải nguồn dữ liệu cầu thủ gốc. Mô hình bốn tầng đã được duyệt theo DEC-018. Schema chi tiết, cách tổ chức vật lý theo mùa/giải, validation và quyền dữ liệu vẫn cần thiết kế/kiểm thử.
