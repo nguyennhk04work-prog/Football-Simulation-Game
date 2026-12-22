@@ -1,7 +1,7 @@
 # QLDA-004 — Báo cáo trạng thái dự án
 
 - **Mã tài liệu:** QLDA-004
-- **Phiên bản:** 1.3.16
+- **Phiên bản:** 1.3.17
 - **Trạng thái:** ĐÃ XÁC MINH tại thời điểm 2026-12-22
 - **Ngày cập nhật:** 2026-12-22
 - **Mục đích:** Điểm bắt đầu nhanh cho mọi cuộc trò chuyện và phiên làm việc mới.
@@ -991,3 +991,12 @@ Trước khi thay đổi nội dung đã duyệt, kiểm tra sổ quyết địn
 - CI #79–#83 SUCCESS, bao gồm numeric-overflow hardening và deep-initial-penetration regression; Configure, warning-as-error Build và 7/7 CTest suites đều PASS.
 - Chưa nối primitive vào World-Step; chưa có gravity/force integration, ground response trong coordinator, pitch boundary hoặc tham số vật lý được hiệu chuẩn.
 - Roadmap đã sửa lệch version header/body và phân biệt rõ portable C++ prototype với playable game build/Unreal integration.
+
+
+## 11.4 World-Step static-plane scheduling — 2026-12-22
+
+- World-Step hiện nhận optional static infinite plane, so sánh thời điểm tiếp xúc sớm nhất với player capsule và xử lý normal/friction response bằng plane có inverse mass 0.
+- Contact event phân biệt target Player/StaticPlane; quy tắc tie-break xác định: plane thắng khi TOI bằng chính xác với player; giữa player dùng ascending stable ID.
+- Test cover plane bounce, advance phần thời gian còn lại, mixed plane/player tie và plane normal không hợp lệ.
+- CI #84/#85 SUCCESS; #86 phát hiện test fixture dự đoán sai thứ tự va chạm (player thực tế va chạm trước); đã sửa fixture và CI #87 SUCCESS. Build cảnh báo như lỗi và 7/7 CTest suites PASS.
+- Chưa có gravity integration, rolling deceleration, sân hữu hạn, khung thành hoặc gameplay hoàn chỉnh. DOC-088 ghi rõ hợp đồng và giới hạn.
