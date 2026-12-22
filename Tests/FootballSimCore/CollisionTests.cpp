@@ -17,6 +17,7 @@ using footballsim::querySphereSphereContact;
 using footballsim::CollisionBodyState;
 using footballsim::resolveNormalImpulse;
 using footballsim::computePositionalCorrection;
+using footballsim::resolveFrictionImpulse;
 
 namespace {
 int failures = 0;
