@@ -116,6 +116,31 @@ void testSeparatingAccelerationIsUnchanged() {
            "outward acceleration is not damped by support solver");
 }
 
+
+void testSharedEventTimeSelectionIsDeterministic() {
+    const auto first = selectSharedContactEventTime(numeric::Interval::bounds(0.2, 0.4));
+    const auto second = selectSharedContactEventTime(numeric::Interval::bounds(0.2, 0.4));
+    expect(first.status == SharedEventTimeStatus::Selected &&
+               close(first.timeFraction, 0.3) &&
+               first.timeFraction == second.timeFraction,
+           "shared event time selects a deterministic common-intersection midpoint");
+
+    const auto singleton = selectSharedContactEventTime(
+        numeric::Interval::bounds(0.25, 0.25));
+    expect(singleton.status == SharedEventTimeStatus::Selected &&
+               close(singleton.timeFraction, 0.25),
+           "singleton common intersection selects its only time");
+}
+
+void testSharedEventTimeRejectsInvalidIntersection() {
+    const auto outside = selectSharedContactEventTime(
+        numeric::Interval::bounds(-0.1, 0.2));
+    const auto invalid = selectSharedContactEventTime(numeric::Interval::invalid());
+    expect(outside.status == SharedEventTimeStatus::InvalidInput &&
+               invalid.status == SharedEventTimeStatus::InvalidInput,
+           "invalid or out-of-range common intersection is rejected");
+}
+
 void testEarliestTOIClusterRequiresCommonIntersection() {
     const std::vector<ContactTimeCandidate> candidates{
         {ManifoldTargetKind::PlayerCapsule, 2U, 0U, numeric::Interval::bounds(0.2, 0.2000000002)},
@@ -200,6 +225,8 @@ int main() {
     testSupportAccelerationHandlesMultipleNormals();
     testSeparatingAccelerationIsUnchanged();
     testInvalidAndZeroBudgetInputsFailClosed();
+    testSharedEventTimeSelectionIsDeterministic();
+    testSharedEventTimeRejectsInvalidIntersection();
     testEarliestTOIClusterRequiresCommonIntersection();
     testPairwiseOverlapWithoutCommonIntersectionFailsClosed();
     testTOIHullWidthLimitFailsClosed();
