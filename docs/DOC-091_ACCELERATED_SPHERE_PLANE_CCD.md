@@ -52,3 +52,6 @@ This is a quadratic equation in t. The query selects the earliest non-negative r
 ## 6. Next gate
 
 Integrate acceleration-aware plane events into World-Step without violating elapsed/remaining time conservation, deterministic contact ordering, contact iteration limits or post-impact remainder advancement. Player-capsule interaction must either receive an exact supported curved-trajectory query or a separately specified deterministic bounded approximation with documented error behavior.
+
+- Interval-end impact (`timeFraction = 1`) and zero-duration semantics are covered: a zero-duration query reports only initial contact and never predicts a future hit.
+- CI #96 SUCCESS: Configure, warning-as-error Build and all 7/7 CTest suites passed.
