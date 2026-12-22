@@ -748,3 +748,11 @@
 - Validation từ chối duration/geometry/motion/inverse mass không hợp lệ, duplicate player IDs, synthetic fixture tự nhận empirical calibration và reference metadata thiếu method/error bound.
 - Thêm ScenarioFixtureTests và đăng ký CTest target riêng.
 - Phase A chưa được coi là PASS cho đến khi CI GCC/Clang/MSVC hoàn tất. Chưa có runtime/World-Step change, chưa triển khai oracle hay gameplay scenario.
+
+
+## CHG-190 — DOC-100 Phase A CI pass (2026-12-22)
+
+- Phase A fixture contract passed [CI run 51117331056](https://github.com/nguyennhk04work-prog/Football-Simulation-Game/actions/runs/51117331056).
+- GCC, Clang và MSVC đều build thành công; 12/12 CTest suites pass trên mỗi compiler.
+- Fixture schema có SI contract, deterministic seed, stable player IDs, provenance/calibration/reference metadata; empirical calibration bắt buộc traceable evidence; synthetic fixture bị khóa ở NotGameplayCalibrated.
+- DOC-100 được cập nhật Phase A PASS; bắt đầu Phase B independent analytic 1D oracle. Phase C chưa mở.
