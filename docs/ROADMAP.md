@@ -443,3 +443,12 @@ Rà soát source xác nhận TOI interval được chứng nhận, nhưng `Certi
 - DOC-100 đề xuất scenario fixtures, reference oracle độc lập, SI units, timestep/robustness matrix và calibration report trước khi mở engine integration.
 - **Trạng thái DOC-100:** PROPOSAL — CHỜ PROJECT OWNER DUYỆT; chưa thay đổi runtime/World-Step. Chỉ triển khai Phase A sau khi người dùng duyệt các nguyên tắc tại Mục 6 của DOC-100.
 - **Không suy diễn:** fixture tổng hợp và CI pass không được ghi nhận là empirical/gameplay validation.
+
+
+## 11. DOC-100 — Scenario-based physics validation
+
+- Project Owner đã duyệt sáu nguyên tắc DOC-100 ngày 2026-12-22.
+- Phase A đang triển khai fixture contract cố định SI, provenance/calibration metadata, deterministic seed, stable IDs và schema validation. CI GCC/Clang/MSVC đang chạy.
+- Các fixture tổng hợp được đánh dấu chưa hiệu chuẩn gameplay. Reference oracle phải độc lập; chưa có oracle thì chỉ được xếp exploratory.
+- Phase B (independent oracle), Phase C (football scenarios), Phase D (robustness matrix), Phase E (calibration report) chưa bắt đầu và chỉ mở sau khi phase trước đạt kiểm thử.
+- DOC-100 không thay đổi World-Step hoặc production physics; chưa tích hợp UE5/Unity.
