@@ -1,9 +1,9 @@
-<!-- DOC-015 | Bản đồ thực thể và định danh V0.1 | Phiên bản 0.1.0 | ĐỀ XUẤT | 2026-12-22 -->
+<!-- DOC-015 | Bản đồ thực thể và định danh V0.1 | Phiên bản 0.1.1 | ĐỀ XUẤT | 2026-12-22 -->
 
 # DOC-015 — Bản đồ thực thể và định danh V0.1
 
 - **Mã tài liệu:** DOC-015
-- **Phiên bản:** 0.1.0
+- **Phiên bản:** 0.1.1
 - **Trạng thái:** ĐỀ XUẤT — CHƯA DUYỆT
 - **Ngày:** 2026-12-22
 - **Phạm vi:** AUD-001; chuẩn hóa thực thể, khóa định danh và quan hệ dữ liệu nền.
@@ -41,7 +41,17 @@
 | ManagerTenure | manager_tenure_id | manager_id, club_id | Một giai đoạn HLV dẫn dắt một CLB; mỗi lần quay lại tạo bản ghi mới |
 | ManagerSeasonProfile | manager_season_profile_id | manager_id, season_id, manager_tenure_id | Hồ sơ HLV trong mùa và nhiệm kỳ cụ thể |
 
-**Lưu ý PlayerSeasonProfile:** DOC-011 để mở khả năng profile theo mùa hoặc mùa + giải. Phương án tạm thời là có profile_scope (SEASON hoặc COMPETITION) và competition_season_id nullable theo quy tắc phụ thuộc scope. Phải có ràng buộc duy nhất tương ứng để không tạo hai profile cùng phạm vi. Chưa chốt lựa chọn này trước khi người dùng duyệt.
+**Lựa chọn Q-001 — ĐÃ XÁC NHẬN BỞI NGƯỜI DÙNG:** Chọn phương án C, kết hợp profile mùa và profile theo giải khi cần. Profile mùa (scope SEASON) là hồ sơ nền. Profile theo giải (scope COMPETITION) chỉ được tạo khi có nhu cầu lưu khác biệt chuyên môn/dữ liệu riêng đã được xác định; không tự động tạo chỉ vì cầu thủ tham dự giải.
+
+**Quy tắc dữ liệu đề xuất để triển khai lựa chọn C:**
+- Một Player có tối đa một PlayerSeasonProfile nền cho mỗi Season.
+- PlayerSeasonProfile theo giải phải tham chiếu profile mùa nền và một CompetitionSeason cụ thể.
+- Profile theo giải chỉ lưu các giá trị khác biệt/ghi đè có chủ đích hoặc dữ liệu đặc thù giải; không sao chép toàn bộ profile mùa.
+- Khi không có profile theo giải, hệ thống dùng profile mùa nền.
+- Ràng buộc duy nhất: một profile mùa cho (player_id, season_id); một profile giải cho (player_season_profile_id, competition_season_id).
+- Cần phân biệt dữ liệu gốc mùa, dữ liệu riêng giải và giá trị kế thừa trong API/query; không được coi giá trị vắng mặt là 0.
+
+**Ghi chú mô hình:** Có thể biểu diễn profile mùa và profile giải trong một bảng có parent_profile_id/scope hoặc hai bảng chuyên biệt. Phương án vật lý chưa chốt; phải bảo đảm profile giải thuộc đúng Player và Season của profile mùa cha.
 
 **Lưu ý ManagerSeasonProfile:** DEC-005 đã duyệt rằng mỗi mùa và mỗi nhiệm kỳ dẫn dắt CLB có profile riêng. Vì vậy, khóa nghiệp vụ đề xuất là manager_id + season_id + manager_tenure_id (với ràng buộc manager_id phải khớp manager trong tenure). club_id có thể truy ra từ tenure; không nên lưu trùng nếu không có yêu cầu snapshot.
 
@@ -157,7 +167,7 @@ Không nhất thiết lặp tất cả trường trên ở mọi bảng nếu c�
 
 | Mã | Câu hỏi | Phương án khuyến nghị | Tác động |
 |---|---|---|---|
-| Q-001 | PlayerSeasonProfile theo mùa hay mùa + giải? | Cho phép cả hai scope nhưng chỉ tạo profile theo giải khi có khác biệt dữ liệu được chứng minh; cần ràng buộc unique theo scope | Cấu trúc PSCIS và CardVariant |
+| Q-001 | PlayerSeasonProfile theo mùa hay mùa + giải? | Phương án C: profile mùa làm nền; profile giải chỉ tạo khi cần, tham chiếu profile mùa và lưu phần khác biệt | ĐÃ XÁC NHẬN — 2026-12-22 |
 | Q-002 | Có giữ đội tuyển trong phạm vi dữ liệu lõi V1 không? | Có trong mô hình identity, nhưng có thể trì hoãn đăng ký/thi đấu đội tuyển nếu prototype chỉ dùng CLB | NationalTeam, MatchParticipant |
 | Q-003 | Có cần quản lý sân vận động ngay trong data foundation V1 không? | Có entity Stadium tối thiểu vì SYS_ID đã đưa vào phạm vi; asset sân để giai đoạn sau | Match, Stadium |
 | Q-004 | SaveProfile có đại diện một slot lưu offline hay một danh tính người chơi? | Tạm định nghĩa là một hồ sơ tiến trình/slot; cần chốt quan hệ với nhiều slot và backup | CardInventory, offline save |
@@ -171,7 +181,7 @@ AUD-001 chỉ được coi là hoàn tất khi:
 - Người dùng duyệt hoặc điều chỉnh danh sách thực thể lõi.
 - PK/FK, cardinality và unique business keys được mô tả.
 - ManagerTenure không còn bị dùng chung cho lịch sử cầu thủ.
-- PlayerSeasonProfile scope được quyết định.
+- PlayerSeasonProfile scope được quyết định: phương án C đã được người dùng xác nhận; cần hoàn thiện thiết kế kế thừa và khóa duy nhất.
 - Quan hệ Competition–Season–Match được xác định.
 - Phạm vi SaveProfile/CardInventory và thẻ HLV được làm rõ theo trạng thái DEC.
 - Có sơ đồ quan hệ và ma trận truy vết với sheet workbook/DOC-004/DOC-011.
@@ -179,7 +189,7 @@ AUD-001 chỉ được coi là hoàn tất khi:
 
 ## 9. Trạng thái
 
-- Đã hoàn thành: phương án bản đồ thực thể, phân lớp, khóa, quan hệ và danh sách câu hỏi.
+- Đã hoàn thành: phương án bản đồ thực thể, phân lớp, khóa, quan hệ và danh sách câu hỏi; Q-001 đã được người dùng xác nhận phương án C.
 - Chưa hoàn thành: phê duyệt thiết kế, schema vật lý, migration, validation, import và sửa workbook.
 - Không có quyết định nào trong QLDA-002 được tự động thay đổi bởi tài liệu này.
 
