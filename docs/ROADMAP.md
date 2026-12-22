@@ -342,3 +342,10 @@ Giai đoạn nền dữ liệu đã có baseline khái niệm và bản nháp á
 - World-Step có hỗ trợ thử nghiệm narrow-scope cho bóng resting trên static infinite plane, không có player bodies.
 - CI #162 SUCCESS: Ubuntu/GCC, Ubuntu/Clang và Windows/MSVC; mỗi job warning-as-error Build + 10/10 CTest PASS.
 - **Giới hạn:** chưa tích hợp impact manifold vào World-Step; chưa TOI bracket clustering; chưa hỗ trợ persistent capsule support/dynamic support acceleration.
+
+## DOC-094 — Phase 2: TOI interval clustering foundation (2026-12-22)
+
+- Thêm helper chọn earliest certified contact cluster theo common intersection và temporal hull width.
+- Overlap theo từng cặp nhưng không có giao chung, hoặc hull quá rộng, trả Uncertain; candidate muộn không bị gom vào cluster đầu.
+- Thêm test cases cho bốn tình huống cluster.
+- CI #165 đang chạy trên GCC/Clang/MSVC; helper chưa tích hợp vào World-Step.
