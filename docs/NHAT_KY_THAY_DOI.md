@@ -1,7 +1,7 @@
 # QLDA-005 — Nhật ký thay đổi dự án
 
 - **Mã tài liệu:** QLDA-005
-- **Phiên bản:** 1.7.5
+- **Phiên bản:** 1.7.6
 - **Trạng thái:** ĐANG THEO DÕI
 - **Ngày cập nhật:** 2026-12-22
 
@@ -131,3 +131,6 @@
 
 
 | 2026-12-22 | CHG-036 | AUD-002 — sáu Measurement Contract mẫu | Đối chiếu ID/data class và soạn contract draft v0.1 cho ATTR_TECH_01 Kiểm soát bóng, ATTR_PHY_01 Tăng tốc, ATTR_MENTAL_03 Ra quyết định, ATTR_GK_02 Bay người, ATTR_COND_03 Nguy cơ chấn thương và ATTR_COND_04 Độ sắc bén thi đấu. Mỗi contract tách raw measures/direction, denominator hoặc temporal semantics, protocol controls, provenance/uncertainty và acceptance gate; bổ sung negative fixtures liên hợp. Cập nhật DOC-016 v1.8.0 và DOC-009 v1.3.1. Không sửa workbook nguồn, chưa có telemetry/hiệu chuẩn, không tạo DDL, không mở OVR/G10/runtime binding. | ĐÃ GHI NHẬN — BẢN NHÁP CHỜ REVIEW/VALIDATION |
+
+
+| 2026-12-22 | CHG-037 | AUD-002 — Validator và Negative Test Fixtures | Tạo tools/measurement_contract/validator.py, test_validator.py (18 unit tests dự thảo) và README; validator kiểm tra data class, status/missingness, version/provenance, unit/type/range/direction, denominator, hindsight leakage, GK perception/execution, risk horizon/exposure, state expiry/fallback và duplicate batch observations. Bổ sung DOC-016 v1.9.0 và DOC-009 v1.3.2. Chưa xác nhận test run/CI, chưa có JSON Schema/DDL/DB integration, không sửa workbook và không mở OVR/G10/runtime binding. | ĐÃ GHI NHẬN — CHỜ CHẠY TEST VÀ REVIEW |
