@@ -3,7 +3,7 @@
 # DOC-016 — AUD-002: Rà soát và chuẩn hóa từ điển thuộc tính Player DNA
 
 - Mã: DOC-016
-- Phiên bản: 1.0.0
+- Phiên bản: 1.1.0
 - Trạng thái: HOÀN TẤT BẢN NHÁP ĐỊNH NGHĨA 9/9 NHÓM; CHỜ DUYỆT, HIỆU CHUẨN VÀ TÍCH HỢP WORKBOOK
 - Ngày: 2026-12-22
 - Đầu vào: workbook V1.1 đã duyệt; DOC-011 v1.0.1; DOC-012 v1.0.1; DOC-014 v1.0.0.
@@ -577,3 +577,41 @@ Mục tiêu là chỉ ra các cặp/nhóm có nguy cơ cùng giải thích một
 - **Giữ nhưng chỉ dùng mô tả/state:** dữ liệu chưa chứng minh chiều tốt/xấu hoặc quan hệ nhân quả với gameplay.
 - **Tạm khóa tác động gameplay:** thuộc tính tổng hợp/bao hàm hoặc chưa có ablation.
 - **Đề xuất gộp/loại:** chỉ sau khi kiểm thử chứng minh không có giá trị riêng; phải lập quyết định mới, không tự động sửa 88 mã.
+
+
+## 22. Ma trận đo lường và telemetry cho 88 thuộc tính
+
+**Workbook đích:** `Bo_danh_muc_nen_tang_game_bong_da_v1_8_AUD002_do_luong_hieu_chuan.xlsx`.  
+**Trạng thái:** ĐÃ TẠO MA TRẬN ĐỀ XUẤT 88/88; CHƯA THỬ NGHIỆM THỰC TẾ, CHƯA CÓ DATASET/ANCHOR ĐÃ XÁC MINH.
+
+Sheet `27_AUD002_DO_LUONG` ánh xạ từng ID sang: đại lượng đo gốc/đơn vị đề xuất, chỉ số quan sát, chiều đại lượng gốc, scenario, biến kiểm soát, phân tích/hiệu chỉnh, nguồn dữ liệu ưu tiên, trạng thái độ tin cậy, mẫu khởi tạo prototype, tình trạng điểm neo và cổng nghiệm thu.
+
+### 22.1. Nguyên tắc phép đo
+
+- Tách đại lượng đo gốc khỏi điểm năng lực game. Ví dụ: thời gian, sai số góc, sai số vị trí, tỷ lệ thành công có điều kiện, độ dốc suy giảm, xác suất rủi ro và state value là các loại biến khác nhau.
+- Chiều của đại lượng gốc có thể ngược chiều với điểm năng lực. Chỉ chuyển thành HIGHER_IS_BETTER sau bước biến đổi/hiệu chỉnh có định nghĩa.
+- Tỷ lệ hành động phải có mẫu số cơ hội và độ khó; không dùng số lần thô làm điểm thuộc tính.
+- Điều chỉnh theo vai trò, vị trí, độ khó, đối thủ, số cơ hội, chân sử dụng, tư thế, trạng thái thể lực, bề mặt và điều kiện môi trường khi có liên quan.
+- Nguồn ưu tiên: telemetry/event có ground truth và provenance; tracking/pose/motion capture; dữ liệu trận có nguồn, quyền sử dụng và metadata. Không coi rating cộng đồng hay tổng thống kê thô là ground truth.
+- Độ tin cậy hiện tại của cả 88 thuộc tính ghi là CHƯA ĐÁNH GIÁ vì chưa có dataset/protocol thực nghiệm và kiểm định độc lập. Mẫu prototype ghi trong workbook chỉ là gợi ý khởi tạo, không phải cỡ mẫu nghiên cứu cuối.
+
+### 22.2. Điểm neo 0–99
+
+Chưa gán điểm neo số cho bất kỳ thuộc tính nào. Khi có cohort hợp lệ, quy trình đề xuất là: hiệu chỉnh độ khó/cơ hội bằng mô hình phù hợp; kiểm tra test–retest và sai số đo; tạo phân bố tham chiếu theo vai trò/bối cảnh; ánh xạ đơn điệu theo chiều đã định nghĩa; mô tả anchor hành vi cho từng vùng điểm; giữ confidence/uncertainty và version mapping. Không mặc định 50 là trung bình, 99 là cực đại thực tế hoặc dùng cùng mapping cho mọi thuộc tính.
+
+## 23. Quy trình hiệu chuẩn và cổng nghiệm thu
+
+Workbook V1.8 bổ sung:
+- `28_AUD002_HIEU_CHUAN`: 9 giai đoạn từ đặc tả cấu trúc, xây test, thu cohort, hiệu chỉnh bối cảnh, reliability, calibration 0–99, fairness/drift, ablation/gameplay đến phê duyệt vận hành.
+- `29_AUD002_NGHIEM_THU`: 10 cổng G01–G10. G01 đạt ở mức kiểm tra cấu trúc; G02–G09 chưa có đủ bằng chứng; G10 (OVR/gameplay integration) đang khóa.
+
+### 23.1. Điều kiện mở cổng
+
+- G01: 88/88 ID khớp giữa từ điển gốc và ma trận đo lường, không thiếu/thừa/trùng — đã kiểm tra tự động.
+- G02–G03: cần review định nghĩa, ranh giới và schema/persistence để tách baseline, profile, risk, state, response và descriptive.
+- G04–G05: cần test protocol chạy được, telemetry, nguồn, license, provenance và lineage.
+- G06–G08: cần reliability, calibration, uncertainty, fairness và holdout/drift reports; ngưỡng phải được duyệt trước khi xem kết quả.
+- G09: cần ablation chứng minh đóng góp tăng thêm và không double counting.
+- G10: chỉ mở sau các cổng trước và phê duyệt liên ngành; chưa tính OVR hay modifier gameplay.
+
+**Giới hạn:** Workbook V1.8 là artifact đã tạo và kiểm tra cấu trúc trong phiên làm việc. File nhị phân chưa được commit lên repository; không coi việc cập nhật tài liệu Markdown là đã đồng bộ workbook lên GitHub.
