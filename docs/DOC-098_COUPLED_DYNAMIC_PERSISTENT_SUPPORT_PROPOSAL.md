@@ -102,3 +102,13 @@ Enclosure phải kiểm tra contact normal/point deviation và signed separation
 **Quyết định:** Project Owner đã duyệt cả 6 nguyên tắc của DOC-098 ngày 2026-12-22. Cho phép triển khai phase đầu theo đúng giới hạn trên.
 
 **Ranh giới nghiệm thu:** Việc duyệt phạm vi không đồng nghĩa dynamic player support đã được triển khai, kiểm thử hoặc nghiệm thu. Runtime chỉ được bật sau khi coupled solver, relative-frame geometry certification, atomic World-Step commit, regression và CI GCC/Clang/MSVC đều đạt.
+
+## 10. Implementation phase 1 — standalone coupled support solver (2026-12-22)
+
+- Added `CoupledSupportConstraint`, `CoupledSupportAccelerationResult` and `solveCoupledSupportAcceleration()` to the C++ contact-manifold layer.
+- Implemented deterministic projected Gauss-Seidel over unilateral relative-normal-acceleration constraints. Each support multiplier is non-negative; the ball and target receive equal/opposite internal support-force contributions scaled by their inverse masses.
+- Contact features sharing `(targetKind, targetId)` share one target acceleration state. Conflicting inverse-mass or external-acceleration snapshots are rejected.
+- Caller-supplied external acceleration is retained for both ball and target; the solver does not mutate input bodies and does not integrate positions or velocities.
+- Added regression coverage for coupled dynamic response, preservation of external target acceleration, multiple features sharing one target, input permutation, zero effective inverse mass and inconsistent target snapshots.
+- **Not yet integrated into World-Step.** No runtime behavior changes; DOC-097 kinematic support remains the only enabled persistent player-support path.
+- Three-toolchain CI and World-Step integration/certified relative-frame interval gates remain pending. This phase is not yet accepted as runtime functionality.
