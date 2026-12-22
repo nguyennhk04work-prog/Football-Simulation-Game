@@ -1037,3 +1037,11 @@ Trước khi thay đổi nội dung đã duyệt, kiểm tra sổ quyết địn
 - Bổ sung trường hợp gia tốc rất nhỏ nhưng khác 0 để kiểm tra bộ giải TOI không mất nghiệm do hệ số bậc hai gần bằng 0.
 - CI #97 SUCCESS: Configure, warning-as-error Build và 7/7 CTest suites PASS.
 - Đây là kiểm thử độ ổn định số học; gravity-aware World-Step vẫn chưa được triển khai.
+
+## 11.10 Tích hợp gia tốc bóng có kiểm soát vào World-Step — 2026-12-22
+
+- World-Step đã nhận gia tốc không đổi cho bóng. Trong trường hợp không có cầu thủ, bóng được tích phân theo công thức chính xác và va chạm mặt phẳng được dò bằng accelerated TOI; phản hồi sử dụng vận tốc ngay tại thời điểm va chạm.
+- Hỗ trợ phát hiện va chạm lại sau khi bóng nảy trong cùng một bước mô phỏng và bảo toàn tổng thời gian đã xử lý/còn lại.
+- Có guardrail: từ chối gia tốc khi có cầu thủ trong world step (vì chưa có curved ball-player CCD) và từ chối trạng thái tiếp xúc nghỉ ban đầu khi gia tốc hướng vào mặt phẳng.
+- CI #98 phát hiện lỗi kiểm thử vị trí cuối; đã sửa. CI #99 SUCCESS: Configure, warning-as-error Build và 7/7 CTest suites PASS.
+- Chưa có gravity-aware ball-player collision, resting-contact solver, rolling resistance, sân hữu hạn/khung thành, spin hoặc hiệu chuẩn gameplay.
