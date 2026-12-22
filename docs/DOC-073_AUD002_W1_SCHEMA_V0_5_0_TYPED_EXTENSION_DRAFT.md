@@ -102,3 +102,12 @@ Those checks require semantic validator work after contract review. The v0.5.0 d
 ## 6. Non-claims
 
 This artifact is not an approved schema, production data contract, database design, telemetry interface or gameplay implementation. It does not authorize scoring, independent TECH_02/BALL_01 ability outputs, OVR/G10 changes or runtime modifiers. It does not establish construct validity, reliability or football realism. Source workbook V2.1 is the inspected baseline; no V2.2 binary provenance is claimed.
+
+
+## 7. Structural validation update — 2026-12-22
+
+- Added an explicit conditional schema rule: a detection response with `response_state = DETECTED` must provide `detection_event_id`. This implements DOC-072 COG-06 at the structural layer; resolution to an actual event, actor/episode consistency and chronology remain semantic-validator responsibilities.
+- Added isolated tests at `tools/measurement_contract/w1/tests/test_v050_draft_schema.py`. The tests use the existing AG-01 fixture as a synthetic envelope base and do not change the v0.4.0 production validator or CLI.
+- GitHub Actions run [#46](https://github.com/nguyennhk04work-prog/Football-Simulation-Game/actions/runs/51010067117) passed the existing pipeline plus six draft-specific tests: Draft 2020-12 meta-schema check, v0.5 envelope compatibility, positive/negative detection-event shape, non-cue opportunity shape, shared attribute-pair cardinality, and conditional declared-intent reference.
+- A further baseline-diff guard was added after run #46 to assert that the common required fields and existing v0.4.0 definitions remain unchanged. Its CI run is pending at the time of this document update.
+- Scope remains deliberately limited: the draft is still not loaded by the production CLI or semantic validator; cross-record reference integrity, chronology, hindsight prevention, domain eligibility and the full DOC-062 scenario matrix are not yet validated.
