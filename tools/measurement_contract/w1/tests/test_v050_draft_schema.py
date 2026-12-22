@@ -232,6 +232,26 @@ class DraftV050SchemaTests(unittest.TestCase):
             validate_v050_extensions(item),
         )
 
+    def test_envelope_duplicate_ids_are_rejected_without_extensions(self):
+        item = self.fixture()
+        item.pop("extensions", None)
+        item["observations"].append(copy.deepcopy(item["observations"][0]))
+        obs_id = item["observations"][0]["observation_id"]
+        self.assertIn(
+            f"V050_DUPLICATE_OBSERVATION_ID:observations:{obs_id}",
+            validate_v050_extensions(item),
+        )
+
+    def test_envelope_duplicate_ids_are_rejected_when_extensions_are_malformed(self):
+        item = self.fixture()
+        item["extensions"] = []
+        item["events"].append(copy.deepcopy(item["events"][0]))
+        event_id = item["events"][0]["event_id"]
+        self.assertIn(
+            f"V050_DUPLICATE_EVENT_ID:events:{event_id}",
+            validate_v050_extensions(item),
+        )
+
     def test_duplicate_observation_primary_ids_are_rejected(self):
         item = self.fixture()
         item["extensions"] = {"shared_first_touch": self.shared_first_touch_extension()}
