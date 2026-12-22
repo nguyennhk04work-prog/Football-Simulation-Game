@@ -698,3 +698,13 @@ Trước khi thay đổi nội dung đã duyệt, kiểm tra sổ quyết địn
 - Coverage đã xác minh: **50/67 executable synthetic (74.6%), 17/67 typed-draft partial, 0/67 design-only**. Tất cả 67 DOC-062 scenarios đã có row-specific fixture/test path, nhưng 17 typed-draft rows chưa phải production v0.4 CLI coverage.
 - Domain/measurement approval, independent catchability adjudication, punch-appropriate classification và uncertainty policy vẫn pending. Không thêm catchability threshold, keeper score, OVR/G10, DB integration hay runtime gameplay.
 - Bước tiếp theo: xử lý 17 typed-draft partial rows FT/ES/DA bằng cách hoàn thiện draft schema/harness và kiểm thử per-row, nhưng giữ rõ ranh giới draft v0.5 với production v0.4.
+
+
+## 23. Xác minh typed-draft scenario fixtures — GitHub Actions #243 (2026-12-22)
+
+- GitHub Actions [run #243](https://github.com/nguyennhk04work-prog/Football-Simulation-Game/actions/runs/51033660878) SUCCESS. Step `Validate isolated v0.5 typed-draft scenario fixtures` PASS cùng compile, W0 tests, registry 88 thuộc tính, W1 schema/semantic tests và toàn bộ production v0.4.0 CLI fixture directories.
+- 16 fixture draft được xác minh: FT-01..04, FT-06..07; ES-01..05; DA-01..05. Các fixture chạy bằng schema v0.5 draft và semantic harness tách biệt, không phải production v0.4 CLI coverage.
+- FT-05 được ghi nhận DRAFT_TYPED_BLOCKED. Scenario opponent deflection trước first contact không thể dùng field bắt buộc `first_contact_event_id` mà không gán nhầm event của đối thủ thành player contact hoặc bịa event. Cần thiết kế state NO_PLAYER_CONTACT và reception termination event riêng trong draft revision; chưa thay production schema.
+- Coverage phân loại rõ: 50/67 production-v0.4 executable; 16/17 typed-draft fixture-backed; 1/17 typed-draft blocked; 0 design-only. Tổng 67 rows, không tăng coverage production.
+- Domain/measurement approval, empirical validation, reachability and visibility adjudication, reception lifecycle, response timeout and gameplay runtime validation remain pending.
+- Tiếp theo: thiết kế additive v0.5 no-player-contact state cho FT-05; sau đó tăng negative semantic tests cho hindsight leakage và actor/cue consistency mà không thêm football judgment.
