@@ -1,5 +1,7 @@
 #include "FootballSimCore/WorldStep.h"
 
+#include <algorithm>
+
 #include <cmath>
 #include <exception>
 #include <iostream>
