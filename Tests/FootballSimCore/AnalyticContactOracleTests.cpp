@@ -69,7 +69,7 @@ void testInitialPenetrationAndTouchTransitions() {
 
 
 void testAnalyticOracleCrossChecksCertifiedCapsuleCcd() {
-    const CapsuleCollider capsule{{0.0, -2.0, 0.0}, {0.0, 2.0, 0.0}, 0.5};
+    const footballsim::CapsuleCollider capsule{{0.0, -2.0, 0.0}, {0.0, 2.0, 0.0}, 0.5};
     const auto oracle = solveAnalyticOneDimensionalToi(1.0, 0.0, -2.0, 2.0);
     const auto ccd = footballsim::sweepAcceleratedSphereAgainstAcceleratedCapsuleCertified(
         {-2.0, 0.0, 0.0}, {}, {-2.0, 0.0, 0.0}, 2.0, 0.5,
