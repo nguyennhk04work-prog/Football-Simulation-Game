@@ -555,3 +555,11 @@ Trước khi thay đổi nội dung đã duyệt, kiểm tra sổ quyết địn
 ### AUD-002 W1 — shared first-touch phase chronology boundary tests
 - Thêm ba test tổng hợp cho các biên đã được semantic validator triển khai: incoming observation đúng thời điểm first contact bị từ chối; contact observation sau first contact bị từ chối; post-contact observation sau first contact được chấp nhận.
 - Đây là kiểm thử boundary cho quy tắc ordering hiện hữu, không phải định nghĩa mới về reception lifecycle/post-contact horizon. CI đang chờ; production v0.4.0, DEC-027, source definitions, scoring, OVR/G10 và gameplay runtime không đổi.
+
+
+## 10. AUD-002 W1 — first-touch observation boundary verification
+
+- GitHub Actions #107 completed SUCCESS on 2026-12-22 (commit `a7a739d9f9448456541866cd853700e87120e003`), verifying three synthetic chronology boundary tests.
+- A further two synthetic tests now cover equality at canonical first contact: contact-phase observation at the same timestamp is accepted; post-contact-phase observation at the same timestamp is rejected.
+- The new increment is committed to GitHub; its CI run is pending. No production v0.4.0, source definition, scoring, OVR/G10 or gameplay runtime changes.
+- This remains draft-only software verification. It does not increase row-specific W1 fixture coverage or approve reception lifecycle/domain semantics.
