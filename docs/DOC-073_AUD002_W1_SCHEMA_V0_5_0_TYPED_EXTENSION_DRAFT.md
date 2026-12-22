@@ -1,7 +1,7 @@
 # DOC-073 — AUD-002 W1 Schema v0.5.0 Typed Extension Draft
 
 - **Document ID:** DOC-073
-- **Version:** 0.1.7
+- **Version:** 0.1.8
 - **Date:** 2026-12-22
 - **Status:** ADDITIVE SCHEMA DRAFT — STRUCTURAL + DRAFT-ONLY SEMANTIC CHECKS IN CI; NOT DOMAIN OR PRODUCTION APPROVED
 - **Artifact:** `schemas/aud002_w1/fixture.schema.v0.5.0.draft.json`
@@ -192,3 +192,8 @@ The draft semantic harness now rejects `source_system_id` or `source_event_id` v
 ### 8.7 Reception observation phase exclusivity — 2026-12-22
 
 The draft semantic harness now rejects reuse of the same observation ID across more than one of the three shared reception phases: incoming state, contact, and post-contact. This is an identity/representation invariant, not a definition of the reception lifecycle or post-contact horizon. The guard applies even when timestamps are absent, because chronology comparisons alone cannot detect a duplicated phase assignment in that case. One synthetic negative test covers an observation assigned to both incoming and post-contact. Production v0.4.0 remains unchanged.
+
+
+### 8.8 Reception phase-reference uniqueness — 2026-12-22
+
+The draft semantic harness now rejects a repeated observation ID within the same temporal phase list, in addition to rejecting one ID assigned across different phases. This prevents a duplicated reference from being counted twice inside incoming-state, contact, or post-contact evidence. A synthetic negative test covers a repeated incoming-state reference. The cross-phase overlap guard remains in place. GitHub Actions run #81 (51019361773) completed SUCCESS, including W0 unit tests, 88-attribute registry validation, W1 schema/semantic tests, and five synthetic PHY_03 CLI fixtures. Production v0.4.0 and gameplay runtime remain unchanged.
