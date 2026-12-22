@@ -231,7 +231,29 @@ CertifiedCcdResult sweepAcceleratedSphereAgainstTranslatingCapsuleCertified(
         return {CcdQueryStatus::Hit, CertifiedCcdHit{
             Interval::bounds(0.0, 0.0), 0.0, *contact}};
     }
-    if (initial.lower() <= 0.0) return uncertain();
+    if (initial.lower() <= 0.0) {
+        const auto contact = querySphereCapsuleContact(
+            SphereCollider{startCenter, movingRadius}, startCapsule);
+        if (!contact || contact->penetration > 0.0) return uncertain();
+
+        // Explicit initial-contact state classification in the capsule frame:
+        // inward normal velocity is an impact at t=0; outward/non-inward
+        // normal velocity plus non-inward normal acceleration certifies separation.
+        const Vec3 relativeVelocity{
+            initialVelocity.x - capsuleInitialVelocity.x,
+            initialVelocity.y - capsuleInitialVelocity.y,
+            initialVelocity.z - capsuleInitialVelocity.z};
+        const Interval normalSpeed = dotInterval(relativeVelocity, contact->normal);
+        const Interval normalAcceleration = dotInterval(relativeAcceleration, contact->normal);
+        if (!normalSpeed.isValid() || !normalAcceleration.isValid()) return uncertain();
+        if (normalSpeed.upper() < 0.0) {
+            return {CcdQueryStatus::Hit, CertifiedCcdHit{
+                Interval::bounds(0.0, 0.0), 0.0, *contact}};
+        }
+        if (normalSpeed.lower() >= 0.0 && normalAcceleration.lower() >= 0.0)
+            return noHit();
+        return uncertain();
+    }
     if (durationSeconds == 0.0) return noHit();
 
     const auto root = numeric::isolateFirstZero(
