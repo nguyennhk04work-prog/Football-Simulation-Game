@@ -632,6 +632,52 @@ void testAcceleratedTargetsShareOneCertifiedManifoldTime() {
          "accelerated target manifold preserves unprocessed remainder");
 }
 
+void testAcceleratedTargetManifoldIsPermutationInvariantAndRepeatable() {
+    auto firstInput = simultaneousAcceleratedPlayersInput();
+    firstInput.ballAcceleration = {};
+    for (auto& target : firstInput.players) {
+        target.externalAcceleration = {0.2, 0.0, 0.0};
+        target.body.inverseMass = 1.0;
+    }
+    auto permutedInput = firstInput;
+    std::swap(permutedInput.players[0], permutedInput.players[1]);
+
+    const auto first = stepWorld(firstInput);
+    const auto permuted = stepWorld(permutedInput);
+    expect(first.status == WorldStepStatus::Completed &&
+               permuted.status == WorldStepStatus::Completed,
+           "accelerated target manifold completes under input permutation");
+    expect(first.events.size() == 2U && permuted.events.size() == 2U,
+           "permuted accelerated target manifold emits the same event count");
+    if (first.events.size() == 2U && permuted.events.size() == 2U) {
+        for (std::size_t i = 0; i < 2U; ++i) {
+            expect(first.events[i].playerId == permuted.events[i].playerId,
+                   "accelerated manifold event ordering is independent of input order");
+            near(first.events[i].timeSeconds, permuted.events[i].timeSeconds,
+                 "accelerated manifold TOI is permutation invariant");
+            near(first.events[i].normalImpulse, permuted.events[i].normalImpulse,
+                 "accelerated manifold impulse is permutation invariant");
+        }
+    }
+    near(first.ball.center.x, permuted.ball.center.x,
+         "accelerated manifold ball position is permutation invariant");
+    near(first.ballBody.velocity.x, permuted.ballBody.velocity.x,
+         "accelerated manifold ball velocity is permutation invariant");
+
+    for (int replay = 0; replay < 4; ++replay) {
+        const auto repeated = stepWorld(firstInput);
+        expect(repeated.status == first.status &&
+                   repeated.events.size() == first.events.size(),
+               "repeated accelerated manifold replay preserves status and event count");
+        if (!repeated.events.empty() && !first.events.empty()) {
+            expect(repeated.events[0].timeSeconds == first.events[0].timeSeconds &&
+                       repeated.events[0].normalImpulse == first.events[0].normalImpulse &&
+                       repeated.events[1].normalImpulse == first.events[1].normalImpulse,
+                   "repeated accelerated manifold replay is deterministic");
+        }
+    }
+}
+
 void testAcceleratedTwoPlayerManifoldIsPermutationInvariant() {
     auto firstInput = simultaneousAcceleratedPlayersInput();
     auto secondInput = firstInput;
@@ -938,6 +984,7 @@ int main() {
     testAcceleratedStaticPlaneRestingSupportCancelsGravity();
     testAcceleratedTwoPlayerManifoldCommitsAtomically();
     testAcceleratedTargetsShareOneCertifiedManifoldTime();
+    testAcceleratedTargetManifoldIsPermutationInvariantAndRepeatable();
     testAcceleratedTwoPlayerManifoldIsPermutationInvariant();
     testAcceleratedObliqueDynamicPlayerManifold();
     testAcceleratedThreePlayerManifold();
