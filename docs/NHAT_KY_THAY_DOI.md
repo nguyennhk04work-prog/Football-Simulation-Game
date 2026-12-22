@@ -1,7 +1,7 @@
 # QLDA-005 — Nhật ký thay đổi dự án
 
 - **Mã tài liệu:** QLDA-005
-- **Phiên bản:** 1.8.23
+- **Phiên bản:** 1.8.24
 - **Trạng thái:** ĐANG THEO DÕI
 - **Ngày cập nhật:** 2026-12-22
 
@@ -351,3 +351,5 @@
 | 2026-12-22 | CHG-125 | AUD-002 W1 — hoàn tất TECH_04 Dribbling DR-01..DR-05 | Bổ sung năm fixture take-on: bypass+retain, bypass+loss, defender ineligible, pass/no-attempt và foul/contact interruption. DR-05 outcome được biểu diễn CENSORED với observation_id=null theo contract v0.4.0; sửa tên fixture để test helper resolve đúng. CI #144 xác nhận DR-01..04; CI #151 SUCCESS xác nhận DR-05 và toàn bộ TECH_04 CLI. DOC-074 lên v0.2.3; coverage CSV 15/67 executable (22.4%), 17 typed-draft partial, 35 design-only. Không sửa production schema, threshold, scoring, OVR/G10 hoặc gameplay. | TECHNICAL CI PASS — DOMAIN/MEASUREMENT REVIEW PENDING |
 
 | 2026-12-22 | CHG-126 | AUD-002 W1 — hoàn tất TECH_08 Through Ball TB-01..TB-05 | Bổ sung năm fixture và năm focused tests: corridor/run/trajectory hợp lệ, release pace không phù hợp, receiver chạy muộn, defender interception/access và không có corridor khả thi. Thêm TECH_08 CLI vào GitHub Actions; sửa dictionary-reference metadata sau CI phát hiện thiếu status. CI #164 SUCCESS trên toàn pipeline, gồm TECH_08 CLI. DOC-074 v0.2.4; coverage 20/67 executable (29.9%), 17 typed-draft partial, 30 design-only. Không đổi production schema, threshold, scoring, OVR/G10 hoặc gameplay. | TECHNICAL CI PASS — DOMAIN/MEASUREMENT REVIEW PENDING |
+
+| 2026-12-22 | CHG-127 | AUD-002 W1 — hoàn tất TECH_09 Crossing CR-01..CR-05 | Bổ sung năm fixture và năm focused tests: open-play cross, receiver không thể contest, set-piece stratum, cut-back stratum và blocked-before-release. Thêm TECH_09 CLI vào CI; GitHub Actions #172 SUCCESS toàn pipeline, bao gồm TECH_09 CLI. DOC-074 v0.2.5; coverage 25/67 executable (37.3%), 17 typed-draft partial, 25 design-only. Không đổi production schema, threshold, scoring, OVR/G10 hoặc gameplay. | TECHNICAL CI PASS — DOMAIN/MEASUREMENT REVIEW PENDING |
