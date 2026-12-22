@@ -108,7 +108,7 @@ Trước khi thay đổi nội dung đã duyệt, kiểm tra sổ quyết địn
 
 ### Tiến độ AUD-002
 - 88/88 thuộc tính có candidate brief coverage; 14 cụm overlap được ghi nhận.
-- Đã có review ranh giới chi tiết cho OVL-001 đến OVL-008 (DOC-036 đến DOC-043).
+- Đã có review ranh giới chi tiết cho OVL-001 đến OVL-009 (DOC-036 đến DOC-044).
 - Các tài liệu review vẫn là đề xuất domain-review; chưa phê duyệt merge/keep-distinct cuối cùng hoặc measurement contract.
 - Không có tuyên bố kiểm chứng thực nghiệm, calibration 0–99, DB integration hay runtime/gameplay binding từ các tài liệu này.
 
@@ -119,8 +119,15 @@ Trước khi thay đổi nội dung đã duyệt, kiểm tra sổ quyết địn
 - OVR/G10 và runtime binding vẫn khóa theo các cổng bằng chứng đã quy định.
 
 ### Ưu tiên tiếp theo
-1. Tiếp tục review các cụm OVL-009 đến OVL-014, bắt đầu OVL-009 (tackling và ball-winning).
+1. Tiếp tục review các cụm OVL-010 đến OVL-014, bắt đầu OVL-010 (goalkeeper high-ball control).
 2. Sau khi hoàn tất 14 cụm, tổng hợp quyết định domain-review theo từng thuộc tính và cặp overlap để người dùng duyệt.
 3. Chuyển các construct được duyệt thành measurement contract; mở rộng validator và fixtures.
 4. Thiết kế/kiểm thử physical schema và DB integration bằng dữ liệu SAMPLE; chưa nhập dữ liệu cầu thủ chưa xác minh.
 5. Tiếp tục chuẩn bị prototype theo DEC-026, nhưng không báo cáo build/test cho tới khi thực sự chạy và có bằng chứng.
+
+
+### Ghi nhận phiên tiếp tục — sau DOC-044
+- DOC-043 (OVL-008) và DOC-044 (OVL-009) đã được tạo, đăng ký trong danh mục và ghi nhật ký thay đổi trên GitHub.
+- OVL-008 tách cue acquisition, spatial representation, prediction, pressing/marking/shape và execution; OVL-009 tách challenge timing, sliding technique và standing technique.
+- Cả hai tài liệu đều ở trạng thái đề xuất chờ domain review; không có thuộc tính nào được gộp/xóa và không có measure ID/scoring/runtime binding nào được cấp.
+- Điểm tiếp tục kế tiếp: OVL-010 — goalkeeper high-ball control (GK_03, GK_07, GK_08, GK_10).
