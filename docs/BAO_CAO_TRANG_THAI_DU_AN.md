@@ -436,6 +436,6 @@ Trước khi thay đổi nội dung đã duyệt, kiểm tra sổ quyết địn
 
 - Đã bổ sung schema condition: một detection response có `response_state=DETECTED` bắt buộc tham chiếu `detection_event_id`, theo structural rule COG-06 trong DOC-072.
 - Tạo test file độc lập `tools/measurement_contract/w1/tests/test_v050_draft_schema.py`. GitHub Actions run #46 SUCCESS, bao gồm Draft 2020-12 meta-schema validation và 6 kiểm tra cấu trúc dương/âm; các kiểm tra gồm envelope compatibility, detection event, non-cue opportunity, cặp ATTR_TECH_02/ATTR_BALL_01 và intent declaration.
-- Đã bổ sung baseline-diff guard để xác nhận common required fields và các $defs hiện hữu của schema v0.4.0 không bị thay đổi. CI run #47 đang chạy/chờ xác nhận tại thời điểm ghi nhận.
+- Đã bổ sung baseline-diff guard để xác nhận common required fields và các $defs hiện hữu của schema v0.4.0 không bị thay đổi. GitHub Actions run #47 SUCCESS; baseline-diff guard xác nhận common required fields và toàn bộ $defs đã tồn tại trong v0.4.0 không bị thay đổi.
 - **Ranh giới quan trọng:** schema v0.4.0 và production CLI/semantic validator không đổi. Schema v0.5.0 vẫn là draft riêng; CI hiện chỉ kiểm tra structural draft tests cùng pipeline cũ, chưa có semantic checks cho cross-record IDs, chronology, hindsight leakage, reachability hoặc full 67 scenario rows.
 - **Bước tiếp theo:** xác nhận run #47; sau đó hoàn thiện semantic reference/chronology test harness ở chế độ draft-only, tiếp tục giữ domain vocabulary và ngưỡng đo ở trạng thái mở cho tới khi được duyệt.
