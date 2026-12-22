@@ -254,3 +254,6 @@
 
 
 | 2026-12-22 | CHG-077 | AUD-002 — khởi động validator coverage | Ghi nhận duyệt D-01..D-06; tạo inventory 88 thuộc tính `validator_backlog.csv` theo W0=6 pilot hiện hữu, W1=21 thuộc tính gameplay cốt lõi, W2=55 baseline còn lại, W3=6 thuộc tính lớp đặc biệt cần gate riêng. Bổ sung kiểm tra backlog vào registry validator, thêm test an toàn cho ID/coverage/wave/OVR/runtime và cập nhật README. Tạo DOC-051. Không tuyên bố đã triển khai validator cho 82 thuộc tính còn thiếu; không đổi data class, không mở OVR/runtime. | IMPLEMENTATION PLAN — CI VERIFICATION PENDING |
+
+
+| 2026-12-22 | CHG-078 | AUD-002 — harden W0 pilot validator | Ràng buộc measure_id thuộc đúng attribute_id cho sáu pilot; kiểm tra measured_at ISO-8601 có timezone; từ chối raw value NaN/Infinity và numerator/denominator không hữu hạn hoặc boolean. Bổ sung bốn unit tests. GitHub Actions xác nhận 43/43 unit tests PASS; structural validator xác nhận registry 88/88, brief coverage 88/88, overlap 14/14 và backlog 88/88 (W0=6, W1=21, W2=55, W3=6). Không có xác nhận empirical validity. | CI PASS — LOGICAL/STRUCTURAL ONLY |
