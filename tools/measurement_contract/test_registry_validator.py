@@ -3,30 +3,21 @@ import tempfile
 import unittest
 from pathlib import Path
 
-from registry_validator import validate_registry
+from registry_validator import validate_brief_coverage, validate_registry
 
-FIELDS = [
+REGISTRY_FIELDS = [
     "attribute_id", "group_id", "group_name", "name_vi",
     "contract_status", "data_shape", "unit_code",
     "runtime_binding", "ovr_policy",
 ]
+BRIEF_FIELDS = [
+    "attribute_id", "candidate_brief_document", "brief_coverage_status",
+    "component_decomposition_status", "measure_id",
+    "empirical_validation_status", "runtime_binding", "ovr_policy",
+]
 
 
-def make_rows(count=88):
-    return [{
-        "attribute_id": f"ATTR_TEST_{i:02d}",
-        "group_id": "ATTR_TEST",
-        "group_name": "Test",
-        "name_vi": f"Thuộc tính {i}",
-        "contract_status": "PENDING_DECOMPOSITION",
-        "data_shape": "TBD",
-        "unit_code": "TBD",
-        "runtime_binding": "NOT_AUTHORIZED",
-        "ovr_policy": "EXCLUDED_BY_DEFAULT",
-    } for i in range(count)]
-
-
-def write_csv(rows, fields=FIELDS):
+def write_csv(rows, fields):
     handle = tempfile.NamedTemporaryFile("w", encoding="utf-8", newline="", delete=False)
     with handle:
         writer = csv.DictWriter(handle, fieldnames=fields, extrasaction="ignore")
@@ -35,46 +26,108 @@ def write_csv(rows, fields=FIELDS):
     return Path(handle.name)
 
 
+def make_registry_rows(count=88):
+    return [{
+        "attribute_id": f"ATTR_TEST_{i:02d}", "group_id": "ATTR_TEST",
+        "group_name": "Test", "name_vi": f"Thuộc tính {i}",
+        "contract_status": "PENDING_DECOMPOSITION", "data_shape": "TBD",
+        "unit_code": "TBD", "runtime_binding": "NOT_AUTHORIZED",
+        "ovr_policy": "EXCLUDED_BY_DEFAULT",
+    } for i in range(count)]
+
+
+def make_brief_rows(count=88):
+    return [{
+        "attribute_id": f"ATTR_TEST_{i:02d}", "candidate_brief_document": "DOC-020",
+        "brief_coverage_status": "DRAFTED_NOT_APPROVED",
+        "component_decomposition_status": "PENDING_DOMAIN_REVIEW",
+        "measure_id": "NOT_CREATED", "empirical_validation_status": "NOT_VALIDATED",
+        "runtime_binding": "NOT_AUTHORIZED", "ovr_policy": "EXCLUDED_BY_DEFAULT",
+    } for i in range(count)]
+
+
 class RegistryValidatorTests(unittest.TestCase):
-    def test_accepts_88_well_formed_staging_rows(self):
-        path = write_csv(make_rows())
+    def test_accepts_88_registry_rows(self):
+        path = write_csv(make_registry_rows(), REGISTRY_FIELDS)
         try:
             self.assertEqual(validate_registry(path), [])
         finally:
             path.unlink()
 
-    def test_rejects_wrong_row_count(self):
-        path = write_csv(make_rows(87))
+    def test_rejects_wrong_registry_row_count(self):
+        path = write_csv(make_registry_rows(87), REGISTRY_FIELDS)
         try:
-            self.assertTrue(any(error.startswith("ROW_COUNT:") for error in validate_registry(path)))
+            self.assertTrue(any(x.startswith("ROW_COUNT:") for x in validate_registry(path)))
         finally:
             path.unlink()
 
-    def test_rejects_duplicate_ids(self):
-        rows = make_rows()
+    def test_rejects_duplicate_registry_ids(self):
+        rows = make_registry_rows()
         rows[1]["attribute_id"] = rows[0]["attribute_id"]
-        path = write_csv(rows)
+        path = write_csv(rows, REGISTRY_FIELDS)
         try:
-            self.assertTrue(any(error.startswith("DUPLICATE_ATTRIBUTE_ID:") for error in validate_registry(path)))
+            self.assertTrue(any(x.startswith("DUPLICATE_ATTRIBUTE_ID:") for x in validate_registry(path)))
         finally:
             path.unlink()
 
-    def test_rejects_runtime_or_ovr_unlock(self):
-        rows = make_rows()
+    def test_rejects_registry_runtime_or_ovr_unlock(self):
+        rows = make_registry_rows()
         rows[0]["runtime_binding"] = "AUTHORIZED"
         rows[1]["ovr_policy"] = "INCLUDED"
-        path = write_csv(rows)
+        path = write_csv(rows, REGISTRY_FIELDS)
         try:
             errors = validate_registry(path)
-            self.assertTrue(any("runtime_binding" in error for error in errors))
-            self.assertTrue(any("ovr_policy" in error for error in errors))
+            self.assertTrue(any("runtime_binding" in x for x in errors))
+            self.assertTrue(any("ovr_policy" in x for x in errors))
         finally:
             path.unlink()
 
-    def test_rejects_missing_columns(self):
-        path = write_csv(make_rows(), fields=["attribute_id"])
+    def test_rejects_registry_missing_columns(self):
+        path = write_csv(make_registry_rows(), ["attribute_id"])
         try:
-            self.assertTrue(any(error.startswith("MISSING_COLUMNS:") for error in validate_registry(path)))
+            self.assertTrue(any(x.startswith("MISSING_COLUMNS:") for x in validate_registry(path)))
+        finally:
+            path.unlink()
+
+    def test_accepts_88_brief_coverage_rows(self):
+        path = write_csv(make_brief_rows(), BRIEF_FIELDS)
+        try:
+            self.assertEqual(validate_brief_coverage(path), [])
+        finally:
+            path.unlink()
+
+    def test_rejects_wrong_brief_coverage_count(self):
+        path = write_csv(make_brief_rows(87), BRIEF_FIELDS)
+        try:
+            self.assertTrue(any(x.startswith("BRIEF_ROW_COUNT:") for x in validate_brief_coverage(path)))
+        finally:
+            path.unlink()
+
+    def test_rejects_duplicate_brief_ids(self):
+        rows = make_brief_rows()
+        rows[1]["attribute_id"] = rows[0]["attribute_id"]
+        path = write_csv(rows, BRIEF_FIELDS)
+        try:
+            self.assertTrue(any(x.startswith("BRIEF_DUPLICATE_ATTRIBUTE_ID:") for x in validate_brief_coverage(path)))
+        finally:
+            path.unlink()
+
+    def test_rejects_brief_unlock_or_false_validation(self):
+        rows = make_brief_rows()
+        rows[0]["runtime_binding"] = "AUTHORIZED"
+        rows[1]["empirical_validation_status"] = "VALIDATED"
+        path = write_csv(rows, BRIEF_FIELDS)
+        try:
+            errors = validate_brief_coverage(path)
+            self.assertTrue(any("runtime_binding" in x for x in errors))
+            self.assertTrue(any("empirical_validation_status" in x for x in errors))
+        finally:
+            path.unlink()
+
+    def test_rejects_brief_missing_columns(self):
+        path = write_csv(make_brief_rows(), ["attribute_id"])
+        try:
+            self.assertTrue(any(x.startswith("BRIEF_MISSING_COLUMNS:") for x in validate_brief_coverage(path)))
         finally:
             path.unlink()
 
