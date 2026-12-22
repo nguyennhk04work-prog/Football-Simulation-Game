@@ -481,6 +481,41 @@ WorldStepInput obliqueDynamicManifoldInput() {
     return input;
 }
 
+void testAcceleratedThreePlayerManifold() {
+    WorldStepInput input{1.05, {{-2.0, 0.0, 0.0}, 0.25},
+                         {{2.0, 0.0, 0.0}, 1.0}, {},
+                         {
+                             {30U, {{0.5, 0.0, -1.0}, {0.5, 0.0, 1.0}, 0.25},
+                              {{}, 1.0}, {}},
+                             {20U, {{0.3, 0.4, -1.0}, {0.3, 0.4, 1.0}, 0.25},
+                              {{}, 1.0}, {}},
+                             {10U, {{0.3, -0.4, -1.0}, {0.3, -0.4, 1.0}, 0.25},
+                              {{}, 1.0}, {}}
+                         },
+                         0.2, 0.8, 8U, 42U};
+    input.ballAcceleration = {0.1, 0.0, 0.0};
+    input.multiContactManifold = testManifoldConfig();
+    input.multiContactManifold->maxSolverIterations = 512U;
+    input.multiContactManifold->solverResidualTolerance = 1e-8;
+
+    const auto result = stepWorld(input);
+    expect(result.status == WorldStepStatus::Completed,
+           "three-player accelerated manifold completes");
+    expect(result.events.size() == 3U,
+           "three-player manifold emits one event per clustered player");
+    if (result.events.size() == 3U) {
+        expect(result.events[0].playerId == 10U &&
+                   result.events[1].playerId == 20U &&
+                   result.events[2].playerId == 30U,
+               "three-player manifold events are sorted by stable player ID");
+        expect(std::all_of(result.events.begin(), result.events.end(),
+                   [](const WorldContactEvent& event) { return event.normalImpulse > 0.0; }),
+               "all three simultaneous contacts receive normal impulses");
+    }
+    expect(result.elapsedSeconds + result.remainingSeconds == input.durationSeconds,
+           "three-player manifold conserves requested simulation time");
+}
+
 void testAcceleratedManifoldSolverFailureDoesNotCommit() {
     auto input = obliqueDynamicManifoldInput();
     input.multiContactManifold->maxSolverIterations = 1U;
@@ -583,6 +618,7 @@ int main() {
     testAcceleratedTwoPlayerManifoldCommitsAtomically();
     testAcceleratedTwoPlayerManifoldIsPermutationInvariant();
     testAcceleratedObliqueDynamicPlayerManifold();
+    testAcceleratedThreePlayerManifold();
     testAcceleratedManifoldSolverFailureDoesNotCommit();
     testAcceleratedManifoldContactBudgetFailsWithoutCommit();
     testAcceleratedMixedPlanePlayerManifoldFailsClosed();
