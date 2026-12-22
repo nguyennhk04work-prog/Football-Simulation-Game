@@ -360,6 +360,39 @@ void testAcceleratedSpherePlaneChoosesFirstOfTwoRoots() {
     }
 }
 
+void testAcceleratedSpherePlaneDetectsTangentialDoubleRoot() {
+    const auto hit = footballsim::sweepAcceleratedSphereAgainstPlane(
+        {0.0, 0.0, 2.0}, {0.0, 0.0, -2.0}, {0.0, 0.0, 2.0},
+        1.5, 1.0, {{0.0, 0.0, 1.0}, 0.0}
+    );
+    expect(hit.has_value(), "accelerated sphere detects a tangential double-root contact");
+    if (hit) {
+        expectNear(hit->timeFraction, 2.0 / 3.0,
+                   "tangential double-root contact reports normalized time");
+        expectNear(hit->contact.point.z, 0.0,
+                   "tangential double-root contact lies on the plane");
+    }
+}
+
+void testAcceleratedSpherePlaneZeroAccelerationMatchesLinearSweep() {
+    const auto accelerated = footballsim::sweepAcceleratedSphereAgainstPlane(
+        {0.0, 0.0, 5.0}, {0.0, 0.0, -4.0}, {},
+        1.0, 1.0, {{0.0, 0.0, 1.0}, 0.0}
+    );
+    const auto linear = footballsim::sweepSphereAgainstPlane(
+        {0.0, 0.0, 5.0}, {0.0, 0.0, 1.0}, 1.0,
+        {{0.0, 0.0, 1.0}, 0.0}
+    );
+    expect(accelerated.has_value() && linear.has_value(),
+           "zero-acceleration query and equivalent linear sweep both hit");
+    if (accelerated && linear) {
+        expectNear(accelerated->timeFraction, linear->timeFraction,
+                   "zero-acceleration query matches linear normalized TOI");
+        expectNear(accelerated->contact.point.z, linear->contact.point.z,
+                   "zero-acceleration query matches linear contact point");
+    }
+}
+
 void testAcceleratedSpherePlaneHandlesMissOverlapAndInvalidInputs() {
     expect(!footballsim::sweepAcceleratedSphereAgainstPlane(
         {0.0, 0.0, 2.0}, {0.0, 0.0, 1.0}, {0.0, 0.0, 2.0},
@@ -511,6 +544,8 @@ int main() {
     testSweptSpherePlaneRejectsInvalidInputs();
     testAcceleratedSpherePlaneFindsGravityImpact();
     testAcceleratedSpherePlaneChoosesFirstOfTwoRoots();
+    testAcceleratedSpherePlaneDetectsTangentialDoubleRoot();
+    testAcceleratedSpherePlaneZeroAccelerationMatchesLinearSweep();
     testAcceleratedSpherePlaneHandlesMissOverlapAndInvalidInputs();
     testMutualCollisionFiltering();
     testSphereSphereOverlapGeometry();
