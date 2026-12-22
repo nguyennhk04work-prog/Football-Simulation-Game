@@ -43,6 +43,28 @@ EXPECTED_UNITS = {
     "COND04_INTENSITY_MAINTENANCE": "events",
     "COND04_STATE_ESTIMATE": "internal_state_unit",
 }
+EXPECTED_RAW_DIRECTION = {
+    "TECH01_CONTROL_RETAIN_RATE": "HIGHER_IS_BETTER",
+    "TECH01_UNFORCED_LOSS_RATE": "LOWER_IS_BETTER",
+    "TECH01_BALL_DEVIATION": "LOWER_IS_BETTER",
+    "PHY01_SPLIT_TIME_0_5M": "LOWER_IS_BETTER",
+    "PHY01_SPLIT_TIME_0_10M": "LOWER_IS_BETTER",
+    "PHY01_VELOCITY_CURVE": "DESCRIPTIVE",
+    "MENTAL03_DECISION_REGRET": "LOWER_IS_BETTER",
+    "MENTAL03_FEASIBLE_ACTION_RATE": "HIGHER_IS_BETTER",
+    "MENTAL03_DECISION_LATENCY": "LOWER_IS_BETTER",
+    "GK02_REACH_MARGIN": "HIGHER_IS_BETTER",
+    "GK02_CONTACT_SUCCESS_RATE": "HIGHER_IS_BETTER",
+    "GK02_LANDING_CONTROL": "LOWER_IS_BETTER",
+    "COND03_INJURY_EVENT_COUNT": "LOWER_IS_BETTER",
+    "COND03_EXPOSURE_HOURS": "DESCRIPTIVE",
+    "COND03_INJURY_RATE": "LOWER_IS_BETTER",
+    "COND03_RISK_PROBABILITY": "LOWER_IS_BETTER",
+    "COND04_MATCH_RHYTHM_EVIDENCE": "DESCRIPTIVE",
+    "COND04_EXECUTION_DEVIATION": "LOWER_IS_BETTER",
+    "COND04_INTENSITY_MAINTENANCE": "HIGHER_IS_BETTER",
+    "COND04_STATE_ESTIMATE": "DESCRIPTIVE",
+}
 EXPECTED_CLASS = {
     **{key: "BASELINE_ABILITY" for key in BASELINE},
     "ATTR_COND_03": "RISK_PROFILE",
@@ -129,6 +151,12 @@ def validate_observation(obs: dict[str, Any], *, now: datetime | None = None) ->
     raw_direction = obs.get("raw_direction")
     if raw_direction not in {"HIGHER_IS_BETTER", "LOWER_IS_BETTER", "NON_MONOTONIC", "DESCRIPTIVE"}:
         errors.append(_error("INVALID_RAW_DIRECTION", "raw_direction must be explicit and measure-specific."))
+    expected_direction = EXPECTED_RAW_DIRECTION.get(measure)
+    if expected_direction and raw_direction != expected_direction:
+        errors.append(_error("RAW_DIRECTION_MISMATCH", f"{measure} expects raw_direction {expected_direction}; do not substitute score direction."))
+    expected_protocol = obs.get("expected_protocol_version")
+    if expected_protocol and obs.get("protocol_version") != expected_protocol:
+        errors.append(_error("PROTOCOL_VERSION_MISMATCH", "Observation protocol_version does not match expected_protocol_version."))
 
     if attr == "ATTR_MENTAL_03" and obs.get("uses_future_outcome_for_label") is True:
         errors.append(_error("DECISION_HINDSIGHT_LEAKAGE", "Decision quality cannot be labeled using future outcome hindsight."))
