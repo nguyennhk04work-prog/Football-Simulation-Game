@@ -18,6 +18,8 @@ struct CertifiedContactGeometryTolerances {
     double pointDeviation{};
     // Euclidean chord distance between unit normals (dimensionless).
     double normalDeviation{};
+    // Maximum absolute signed surface-separation residual in world-space units.
+    double maximumSignedSeparation{};
     // Minimum permitted lower bound for centerline-to-sphere-center distance.
     double minimumSeparation{};
 };
@@ -28,6 +30,7 @@ struct CertifiedContactGeometryEnclosure {
     std::array<numeric::Interval, 3> point{};
     std::array<numeric::Interval, 3> normal{};
     numeric::Interval signedSeparation{};
+    double signedSeparationAbsUpperBound{};
     Vec3 representativePoint{};
     Vec3 representativeNormal{};
     double pointDeviationUpperBound{};
