@@ -820,12 +820,12 @@ Trước khi thay đổi nội dung đã duyệt, kiểm tra sổ quyết địn
 - Bước kỹ thuật kế tiếp: đặc tả và kiểm thử contact geometry/collision filtering cho bóng với vật thể/cầu thủ; giữ tham số caller-supplied và chưa gán dữ liệu tuning thực tế.
 
 
-## 36. Portable collision query primitives — GitHub Actions #14 pending (2026-12-22)
+## 36. Portable collision query primitives — GitHub Actions #14 SUCCESS (2026-12-22)
 
 - Thêm `Collision.h/.cpp`: mutual category/mask filtering, sphere/sphere và sphere/capsule contact queries.
 - Contact output có normal (hướng từ shape thứ hai tới shape thứ nhất), điểm tiếp xúc trên shape thứ hai và penetration không âm; exact touch được tính là contact.
 - Degenerate center/axis cases dùng fallback normal +X xác định; hình học không hữu hạn hoặc radius không dương bị từ chối.
 - Thêm `CollisionTests.cpp` và đăng ký `collision_tests` vào CMake/CTest.
-- GitHub Actions [C++ Simulation Core run #14](https://github.com/nguyennhk04work-prog/Football-Simulation-Game/actions/runs/51039789236) đang queued; chưa tuyên bố build/test pass.
+- GitHub Actions [C++ Simulation Core run #14](https://github.com/nguyennhk04work-prog/Football-Simulation-Game/actions/runs/51039789236) SUCCESS trên commit `7729d494efe503afa0fa9d2d01907852d688e9cb`: CMake Configure, warning-as-error Build và toàn bộ CTest (player, ball, collision) đều pass.
 - Giới hạn: chưa có collision response/impulse, CCD/swept query, broad phase, world manager, capsule-capsule/mesh/post/net, player limb colliders hoặc Unreal integration. Không có kích thước collider gameplay được hiệu chuẩn.
 - Hồ sơ kỹ thuật: DOC-077.
