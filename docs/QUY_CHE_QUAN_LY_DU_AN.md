@@ -1,7 +1,7 @@
 # QLDA-001 — Quy chế quản lý dự án
 
 - **Mã tài liệu:** QLDA-001
-- **Phiên bản:** 1.0.0
+- **Phiên bản:** 1.1.0
 - **Trạng thái:** ĐÃ DUYỆT
 - **Ngày ban hành:** 2026-12-22
 - **Phạm vi:** Toàn bộ dự án Football Simulation Game và mọi cuộc trò chuyện thuộc Project ChatGPT liên quan.
@@ -104,7 +104,23 @@ Trước khi tiếp tục công việc quan trọng:
 ## 11. Phân vai và giới hạn
 Người dùng là người phê duyệt cuối cùng đối với yêu cầu, định hướng và thay đổi thiết kế. Trợ lý có thể nghiên cứu, đề xuất, soạn thảo, kiểm tra và thực hiện cập nhật được cho phép; không tự cấp quyền phê duyệt cho đề xuất của mình.
 
-## 12. Lịch sử phiên bản
+## 12. Quy trình đồng bộ GitHub sau mỗi lượt phản hồi
+Để hạn chế thất thoát ngữ cảnh do giới hạn hội thoại, mọi lượt phản hồi có nội dung liên quan đến dự án trong Project này phải đi kèm một lượt cập nhật dữ liệu lên GitHub.
+
+Quy trình bắt buộc:
+1. Đọc trạng thái repository và phiên bản mới nhất của tài liệu liên quan trước khi sửa.
+2. Chuyển nội dung mới của lượt trao đổi thành bản ghi phù hợp: yêu cầu, quyết định đã duyệt, đề xuất, giả định, kết quả nghiên cứu, tiến độ hoặc việc cần làm.
+3. Ghi vào đúng tài liệu hiện có; chỉ tạo tài liệu mới khi thực sự cần và phải cấp mã định danh.
+4. Không biến đề xuất thành quyết định đã duyệt. Nếu chưa rõ trạng thái, ghi là ĐỀ XUẤT hoặc CHƯA QUYẾT ĐỊNH.
+5. Thực hiện một lượt ghi/commit GitHub cho lượt phản hồi đó và kiểm tra kết quả.
+6. Trong phản hồi, báo rõ tệp đã cập nhật, nội dung được lưu và mã commit/đường dẫn kiểm chứng.
+
+Nếu lượt trao đổi không tạo ra nội dung dự án mới, vẫn cập nhật một bản ghi ngắn trong nhật ký làm việc để duy trì dấu vết lượt trao đổi; không tạo thay đổi giả hoặc sửa nội dung chuyên môn vô nghĩa. Nếu GitHub không truy cập được hoặc thao tác ghi thất bại, phải nói rõ chưa đồng bộ và không được tuyên bố đã lưu.
+
+Quy tắc này áp dụng cho các lượt làm việc liên quan đến dự án, không yêu cầu cập nhật repository cho trao đổi cá nhân hoặc chủ đề không liên quan.
+
+## 13. Lịch sử phiên bản
 | Phiên bản | Ngày | Nội dung | Trạng thái |
 |---|---|---|---|
 | 1.0.0 | 2026-12-22 | Ban hành cơ chế Project ChatGPT – Tài liệu chuẩn – GitHub và quy tắc bảo toàn quyết định | ĐÃ DUYỆT |
+| 1.1.0 | 2026-12-22 | Bổ sung quy trình đồng bộ GitHub sau mỗi lượt phản hồi liên quan đến dự án | ĐÃ DUYỆT |
