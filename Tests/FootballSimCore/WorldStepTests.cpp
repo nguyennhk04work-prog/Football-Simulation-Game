@@ -134,6 +134,51 @@ void testWorldStepDoesNotMutateCallerInput() {
          "completed world step conserves requested time");
 }
 
+void testStaticPlaneContactIsScheduledAndResolved() {
+    WorldStepInput input{1.0, {{0.0, 0.0, 5.0}, 0.5}, {{0.0, 0.0, -10.0}, 1.0},
+                         {}, {}, 1.0, 0.0, 4, 42};
+    input.staticPlane = PlaneCollider{{0.0, 0.0, 1.0}, 0.0};
+    const auto result = stepWorld(input);
+    expect(result.status == WorldStepStatus::Completed,
+           "world step completes after plane impact");
+    expect(result.events.size() == 1U,
+           "world step emits one static-plane contact event");
+    if (!result.events.empty()) {
+        expect(result.events.front().target == WorldContactTarget::StaticPlane,
+               "plane contact event identifies its target kind");
+        expect(result.events.front().playerId == 0U,
+               "static-plane event does not invent a player ID");
+        near(result.events.front().timeSeconds, 0.45,
+             "plane contact is scheduled at earliest time of impact");
+    }
+    near(result.ballBody.velocity.z, 10.0,
+         "elastic static-plane response reverses incoming normal velocity");
+    near(result.ball.center.z, 6.0,
+         "ball advances through the remainder after plane response");
+    near(result.elapsedSeconds, 1.0,
+         "plane impact and remainder consume the requested duration");
+}
+
+void testPlaneAndPlayerContactsUseEarliestTime() {
+    WorldStepInput input{1.0, {{0.0, 0.0, 5.0}, 0.5}, {{0.0, 0.0, -10.0}, 1.0},
+                         {}, {player(7, 0.0, 0.0)}, 1.0, 0.0, 4, 42};
+    input.staticPlane = PlaneCollider{{0.0, 0.0, 1.0}, 0.0};
+    const auto result = stepWorld(input);
+    expect(!result.events.empty(), "mixed plane/player scene emits contact");
+    if (!result.events.empty()) {
+        expect(result.events.front().target == WorldContactTarget::StaticPlane,
+               "earlier plane contact is selected before later player contact");
+    }
+}
+
+void testPlaneValidationRejectsInvalidNormal() {
+    WorldStepInput input{0.1, {{0.0, 0.0, 2.0}, 0.5}, {{}, 1.0},
+                         {}, {}, 0.5, 0.0, 2, 42};
+    input.staticPlane = PlaneCollider{{0.0, 0.0, 2.0}, 0.0};
+    throws([&] { (void)stepWorld(input); },
+           "world step rejects a non-unit static-plane normal");
+}
+
 void testDuplicateIdsRejected() {
     WorldStepInput input{0.1, {{}, 0.25}, {{}, 1.0}, {},
                          {player(4, 1.0, 0.0), player(4, 2.0, 0.0)}, 0.0, 0.0, 2};
@@ -150,6 +195,9 @@ int main() {
     testFreeFlightAdvancesEveryPlayerCapsule();
     testStaticPlayerDoesNotGainVelocity();
     testWorldStepDoesNotMutateCallerInput();
+    testStaticPlaneContactIsScheduledAndResolved();
+    testPlaneAndPlayerContactsUseEarliestTime();
+    testPlaneValidationRejectsInvalidNormal();
     testDuplicateIdsRejected();
     if (failures != 0) { std::cerr << failures << " test assertion(s) failed\n"; return 1; }
     std::cout << "World step: all tests passed\n";
