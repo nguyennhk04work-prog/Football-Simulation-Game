@@ -62,6 +62,19 @@ void testBudgetExhaustionReturnsUncertain() {
            "subdivision budget exhaustion is explicit uncertainty");
 }
 
+void testCloseRootsSelectEarliestCertifiedBracket() {
+    const IntervalPolynomial p{{
+        {0.16004L, 0.16004L}, {-0.8001L, -0.8001L}, {1.0L, 1.0L},
+        {0.0L, 0.0L}, {0.0L, 0.0L}
+    }};
+    const auto result = isolateEarliestPolynomialRoot(
+        p, {0.0L, 1.0L}, {10000U, 80U, 1.0e-6L});
+    expect(result.status == RootIsolationStatus::RootBracket,
+           "two close roots still produce an earliest certified crossing bracket");
+    expect(result.lower <= 0.4L && result.upper >= 0.4L,
+           "left-first search selects the earlier of two close roots");
+}
+
 void testExactInitialEndpointRootIsReported() {
     const IntervalPolynomial p{{
         {0.0L, 0.0L}, {-1.0L, -1.0L}, {0.0L, 0.0L},
@@ -91,6 +104,7 @@ int main() {
     testPositivePolynomialProvesNoRoot();
     testTangencyReturnsUncertainNotFalseNoRoot();
     testBudgetExhaustionReturnsUncertain();
+    testCloseRootsSelectEarliestCertifiedBracket();
     testExactInitialEndpointRootIsReported();
     testInvalidConfigurationIsRejected();
     if (failures != 0) {
