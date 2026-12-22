@@ -722,3 +722,11 @@
 - Thêm regression cho zero-time manifold impact có acceleration hướng reimpact: hai impact event được commit, nhưng phần thời gian còn lại được giữ nguyên khi reimpact chưa chứng nhận.
 - Phase D baseline [run 51113478346](https://github.com/nguyennhk04work-prog/Football-Simulation-Game/actions/runs/51113478346) SUCCESS; audit hardening [run 51114683562](https://github.com/nguyennhk04work-prog/Football-Simulation-Game/actions/runs/51114683562) SUCCESS trên GCC, Clang, MSVC; 11/11 CTest suites mỗi compiler.
 - Đã rà soát 12 file thay đổi trong PR #5; phạm vi không mở rộng sang friction/angular/rotation/mixed plane-player manifold/gameplay tuning. DOC-099 owner approval đã ghi nhận; PR #5 vẫn Draft do phụ thuộc PR #4. Không merge PR #4/#5 và không sửa `main`.
+
+
+## CHG-187 — DOC-099 Phase E final validation and review candidate (2026-12-22)
+
+- Hoàn tất scope audit cho 12 tệp PR #5; xác nhận Phase A–D implementation candidate, Phase E atomic/zero-time/replay checks, docs catalogue/change log và PR body nhất quán.
+- Latest full CI [run 51115100747](https://github.com/nguyennhk04work-prog/Football-Simulation-Game/actions/runs/51115100747) SUCCESS trên GCC, Clang, MSVC; 11/11 CTest suites mỗi compiler.
+- DOC-099 được đánh dấu Phase A–E CI PASS và PR #5 Draft review candidate. PR #5 vẫn phụ thuộc PR #4; cả hai PR vẫn open Draft, không merge. `main` không bị sửa.
+- Out-of-scope được giữ nguyên: mixed static-plane/player manifold, capsule rotation, angular response, friction nâng cao, positional correction, gameplay tuning.
