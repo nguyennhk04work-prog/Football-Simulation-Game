@@ -3,7 +3,7 @@
 - **Mã tài liệu:** DOC-094
 - **Phiên bản:** 0.1.0
 - **Ngày:** 2026-12-22
-- **Trạng thái:** PROPOSAL — CHỜ PROJECT OWNER DUYỆT; CHƯA THAY ĐỔI RUNTIME
+- **Trạng thái:** APPROVED DIRECTION — IMPLEMENTATION PHASE 1; WORLD-STEP MANIFOLD CLUSTERING AND FULL RESTING LIFECYCLE OPEN
 - **Tài liệu liên quan:** DOC-088, DOC-092, DOC-093, DEC-028, DEC-029
 
 ## 1. Bối cảnh
@@ -112,7 +112,7 @@ Không dùng fixed substep sampling để thay CCD. Contact manifold chỉ xử 
 - CI warning-as-error + toàn bộ CTest pass trên GCC/Clang/MSVC.
 - DOC-093 certified TOI behavior vẫn được bảo toàn; không hạ cấp `Uncertain` thành `NoHit`.
 
-## 9. Quyết định cần Project Owner duyệt
+## 9. Quyết định đã được Project Owner duyệt
 
 1. Chấp thuận tách impact response và resting/support constraint như Section 4.
 2. Chấp thuận PGS deterministic với accumulated normal multipliers, residual check và iteration cap làm solver manifold giai đoạn đầu.
@@ -120,4 +120,13 @@ Không dùng fixed substep sampling để thay CCD. Contact manifold chỉ xử 
 4. Chấp thuận giai đoạn đầu chỉ giải normal support constraints; static friction/rolling/spin để giai đoạn sau.
 5. Chấp thuận không warm-start qua World-Step ở bản đầu, ưu tiên determinism và khả năng replay.
 
-**Cho đến khi được duyệt:** chỉ review và thiết kế; không thay đổi runtime, World-Step behavior hoặc collision response.
+**Phê duyệt:** Project owner xác nhận “Duyệt. Tiếp tục.” ngày 2026-12-22. DEC-030 ghi nhận năm nguyên tắc ở trên là hướng kỹ thuật được duyệt; không đồng nghĩa nghiệm thu triển khai.
+
+## 10. Tiến độ triển khai — Phase 1
+
+- Thêm `ContactManifold.h/.cpp` với deterministic PGS normal-impact solver cho một bóng và N target; accumulated normal impulses, restitution target lấy từ pre-solve velocity, residual check, iteration cap và trạng thái fail-closed.
+- Thêm static-support acceleration projection riêng biệt cho nhiều normal cố định/constant-velocity support; solver không tái áp dụng restitution trong resting phase.
+- Thêm test độc lập cho orthogonal simultaneous impacts, restitution, dynamic target, input permutation, multi-normal support, outward acceleration và invalid inputs.
+- World-Step có nhánh thử nghiệm cho bóng resting chính xác trên static infinite plane, không có player bodies: gravity hướng vào được triệt tiêu bởi support acceleration; không tạo impact event lặp.
+- **Giới hạn phase 1:** chưa tích hợp PGS impact manifold vào World-Step; chưa gom TOI intervals, chưa hỗ trợ persistent capsule support hoặc dynamic-body support acceleration; không áp dụng solver plane-support này khi có player bodies. Moving capsule normals, friction manifold, rolling, spin và positional correction vẫn ngoài phạm vi.
+- Chỉ coi phase 1 hoàn thành khi CI GCC/Clang/MSVC pass. Không có tuyên bố production-ready.
