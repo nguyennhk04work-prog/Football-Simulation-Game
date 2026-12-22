@@ -97,3 +97,4 @@ Các tài liệu DOC-017 đến DOC-043 là hồ sơ phân tích/kiểm thử b�
 | DOC-048 | DOC-048_AUD002_ATTACKING_SPACE_MOVEMENT_BOUNDARIES.md | OVL-013 — ranh giới chọn vị trí, di chuyển không bóng, di chuyển vòng cấm, thời điểm chạy và khai thác khoảng trống | ĐỀ XUẤT — CHỜ DOMAIN REVIEW |
 | DOC-049 | DOC-049_AUD002_OVL014_CROSS_CLUSTER_FINAL_AUDIT.md | OVL-014 — rà soát nhất quán toàn bộ 88 thuộc tính, phân lớp, đo lường, lưu trữ, OVR và runtime gate | ĐỀ XUẤT — CHỜ DOMAIN ACCEPTANCE |
 | DOC-050 | DOC-050_AUD002_DOMAIN_ACCEPTANCE_DECISION_PACK.md | Gói quyết định duyệt domain sau 14 cụm OVL; đề xuất D-01..D-06 và các cổng bằng chứng | CHỜ PROJECT OWNER REVIEW |
+| DOC-051 | DOC-051_AUD002_VALIDATOR_COVERAGE_PRIORITIZATION.md | Kiểm kê 88 thuộc tính, phân bổ validator W0–W3 và tiêu chí hoàn thành từng hợp đồng đo | KẾ HOẠCH TRIỂN KHAI — ĐANG THỰC HIỆN |
