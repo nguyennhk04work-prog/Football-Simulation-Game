@@ -1,7 +1,7 @@
 # DOC-009 — Danh mục tài liệu chuẩn của dự án
 
 - **Mã tài liệu:** DOC-009
-- **Phiên bản:** 1.5.10
+- **Phiên bản:** 1.5.11
 - **Trạng thái:** ĐÃ XÁC MINH
 - **Ngày cập nhật:** 2026-12-22
 - **Định nghĩa:** Danh mục tra cứu tài liệu chính thức trong kho dự án.
@@ -14,8 +14,8 @@
 | QLDA-001 | QUY_CHE_QUAN_LY_DU_AN.md | Quy chế quản lý dự án | 1.1.0 | ĐÃ DUYỆT |
 | QLDA-002 | SO_DANG_KY_QUYET_DINH.md | Sổ đăng ký quyết định | 1.0.2 | ĐÃ DUYỆT |
 | QLDA-003 | QUY_CHUAN_MA_VA_PHAN_LOAI.md | Quy chuẩn mã, trạng thái và phiên bản | 1.0.0 | ĐÃ DUYỆT |
-| QLDA-004 | BAO_CAO_TRANG_THAI_DU_AN.md | Báo cáo trạng thái dự án | 1.3.2 | ĐÃ XÁC MINH |
-| QLDA-005 | NHAT_KY_THAY_DOI.md | Nhật ký thay đổi dự án | 1.8.24 | ĐANG THEO DÕI |
+| QLDA-004 | BAO_CAO_TRANG_THAI_DU_AN.md | Báo cáo trạng thái dự án | 1.3.3 | ĐÃ XÁC MINH |
+| QLDA-005 | NHAT_KY_THAY_DOI.md | Nhật ký thay đổi dự án | 1.8.25 | ĐANG THEO DÕI |
 
 ## 2. Tài liệu dự án
 
