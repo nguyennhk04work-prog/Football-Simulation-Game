@@ -1,7 +1,7 @@
 # QLDA-005 — Nhật ký thay đổi dự án
 
 - **Mã tài liệu:** QLDA-005
-- **Phiên bản:** 1.7.7
+- **Phiên bản:** 1.7.8
 - **Trạng thái:** ĐANG THEO DÕI
 - **Ngày cập nhật:** 2026-12-22
 
@@ -137,3 +137,6 @@
 
 
 | 2026-12-22 | CHG-038 | CI cho AUD-002 Measurement Contract | Tạo `.github/workflows/measurement-contract-tests.yml`: push/PR path filters + workflow_dispatch, Python 3.12, compileall và unittest; GitHub xác nhận workflow active (ID 463415773) nhưng danh sách workflow runs rỗng, chưa có test result. Bổ sung DOC-016 v1.10.0 và DOC-009 v1.3.3. | WORKFLOW ACTIVE — CHỜ LẦN CHẠY ĐẦU TIÊN |
+
+
+| 2026-12-22 | CHG-039 | Sửa cấu hình GitHub Actions AUD-002 | Run #1 (50977148319) fail tại setup-python vì `cache: false` không hỗ trợ; test steps bị skipped, chưa phải lỗi unit test. Đã bỏ cấu hình gây lỗi. Run #2 (50977243872) đang QUEUED tại thời điểm ghi nhận. Cập nhật DOC-016 v1.11.0 và DOC-009 v1.3.4. | ĐÃ SỬA CẤU HÌNH — CHỜ RUN #2 |
