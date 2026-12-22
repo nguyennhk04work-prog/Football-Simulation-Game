@@ -100,3 +100,4 @@ Các tài liệu DOC-017 đến DOC-043 là hồ sơ phân tích/kiểm thử b�
 | DOC-051 | DOC-051_AUD002_VALIDATOR_COVERAGE_PRIORITIZATION.md | Kiểm kê 88 thuộc tính, phân bổ validator W0–W3 và tiêu chí hoàn thành từng hợp đồng đo | KẾ HOẠCH TRIỂN KHAI — ĐANG THỰC HIỆN |
 | DOC-052 | DOC-052_AUD002_W1_TECHNICAL_BALL_MEASUREMENT_CONTRACTS.md | W1-A — hợp đồng đo ứng viên cho 8 thuộc tính kỹ thuật và 3 thuộc tính tương tác bóng | ĐỀ XUẤT — CHỜ REVIEW MEASUREMENT CONTRACT |
 | DOC-053 | DOC-053_AUD002_W1_PHYSICAL_ATTACK_DEFENCE_GK_CONTRACTS.md | W1-B — hợp đồng đo ứng viên cho thể chất, hành vi tấn công, phòng ngự và thủ môn | ĐỀ XUẤT — CHỜ REVIEW MEASUREMENT CONTRACT |
+| DOC-054 | DOC-054_AUD002_W1_MEASUREMENT_CONSISTENCY_AUDIT.md | Đối chiếu 21 hợp đồng đo W1 với ma trận đo nguồn; phát hiện 16 dòng generic/underspecified và 2 mismatch PHY_02/ATTACK_04 | AUDIT — CORRECTIONS PROPOSED, NOT APPROVED |
