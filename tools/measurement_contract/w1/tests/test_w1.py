@@ -22,7 +22,7 @@ class SchemaTests(unittest.TestCase):
         self.assertEqual(schema["$schema"], "https://json-schema.org/draft/2020-12/schema")
 
     def test_all_three_synthetic_fixtures_pass_schema(self):
-        for name in ("AG-01_preplanned_valid_synthetic.json", "AG-03_invalid_approach_synthetic.json", "AG-05_censored_stabilization_synthetic.json"):
+        for name in ("AG-01_preplanned_valid_synthetic.json", "AG-03_invalid_approach_synthetic.json", "AG-04_fast_time_route_deviation_synthetic.json", "AG-05_censored_stabilization_synthetic.json"):
             with self.subTest(name=name):
                 self.assertEqual(validate_schema(fixture(name)), [])
 
@@ -143,6 +143,20 @@ class SemanticTests(unittest.TestCase):
         doc = fixture("AG-01_preplanned_valid_synthetic.json")
         doc["expected_execution"]["assertions"][1]["assertion_id"] = doc["expected_execution"]["assertions"][0]["assertion_id"]
         self.assertTrue(any(x.startswith("SEM_DUPLICATE_ASSERTION_ID") for x in validate_semantics(doc)))
+
+    def test_ag04_preserves_course_time_and_route_deviation_as_separate_endpoints(self):
+        doc = fixture("AG-04_fast_time_route_deviation_synthetic.json")
+        opportunity = doc["opportunities"][0]
+        endpoints = {x["endpoint_id"]: x for x in opportunity["endpoint_assessments"]}
+        self.assertEqual(endpoints["course_completion_time"]["observation_id"], "AG04-OBS-TIME")
+        self.assertEqual(endpoints["route_deviation"]["observation_id"], "AG04-OBS-ROUTE")
+        observations = {x["observation_id"]: x for x in doc["observations"]}
+        self.assertEqual(observations["AG04-OBS-TIME"]["value"], 1.1)
+        self.assertEqual(observations["AG04-OBS-TIME"]["unit"], "s")
+        self.assertEqual(observations["AG04-OBS-ROUTE"]["value"], 0.65)
+        self.assertEqual(observations["AG04-OBS-ROUTE"]["unit"], "m")
+        self.assertFalse(any("composite" in x.get("variable_id", "").lower() for x in doc["observations"]))
+        self.assertEqual(validate_semantics(doc), [])
 
     def test_cli_accepts_valid_fixture(self):
         result = validate_file(FIXTURES / "AG-01_preplanned_valid_synthetic.json")
