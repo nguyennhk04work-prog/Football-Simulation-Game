@@ -10,6 +10,7 @@ add_library(football_sim_core
     Source/FootballSimCore/src/BallMotion.cpp
     Source/FootballSimCore/src/Collision.cpp
     Source/FootballSimCore/src/AcceleratedCapsuleCCD.cpp
+    Source/FootballSimCore/src/CertifiedCollision.cpp
     Source/FootballSimCore/src/CollisionResponse.cpp
     Source/FootballSimCore/src/BallPlayerContact.cpp
     Source/FootballSimCore/src/BallInteraction.cpp
@@ -95,6 +96,17 @@ target_compile_options(interval_tests PRIVATE
     $<$<CXX_COMPILER_ID:MSVC>:/W4;/WX;/fp:strict>
 )
 add_test(NAME interval_tests COMMAND interval_tests)
+
+
+add_executable(certified_collision_tests
+    Tests/FootballSimCore/CertifiedCollisionTests.cpp
+)
+target_link_libraries(certified_collision_tests PRIVATE football_sim_core)
+target_compile_options(certified_collision_tests PRIVATE
+    $<$<CXX_COMPILER_ID:GNU,Clang>:-Wall;-Wextra;-Wpedantic;-Werror;-fno-fast-math;-ffp-contract=off>
+    $<$<CXX_COMPILER_ID:MSVC>:/W4;/WX;/fp:strict>
+)
+add_test(NAME certified_collision_tests COMMAND certified_collision_tests)
 
 add_executable(world_step_tests
     Tests/FootballSimCore/WorldStepTests.cpp
