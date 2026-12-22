@@ -108,7 +108,7 @@ Trước khi thay đổi nội dung đã duyệt, kiểm tra sổ quyết địn
 
 ### Tiến độ AUD-002
 - 88/88 thuộc tính có candidate brief coverage; 14 cụm overlap được ghi nhận.
-- Đã có review ranh giới chi tiết cho OVL-001 đến OVL-010 (DOC-036 đến DOC-045).
+- Đã có review ranh giới chi tiết cho OVL-001 đến OVL-011 (DOC-036 đến DOC-046).
 - Các tài liệu review vẫn là đề xuất domain-review; chưa phê duyệt merge/keep-distinct cuối cùng hoặc measurement contract.
 - Không có tuyên bố kiểm chứng thực nghiệm, calibration 0–99, DB integration hay runtime/gameplay binding từ các tài liệu này.
 
@@ -119,7 +119,7 @@ Trước khi thay đổi nội dung đã duyệt, kiểm tra sổ quyết địn
 - OVR/G10 và runtime binding vẫn khóa theo các cổng bằng chứng đã quy định.
 
 ### Ưu tiên tiếp theo
-1. Tiếp tục review các cụm OVL-011 đến OVL-014, bắt đầu OVL-011 (goalkeeper response and shot stopping).
+1. Tiếp tục review các cụm OVL-012 đến OVL-014; điểm tiếp theo là OVL-012 (cognitive constructs).
 2. Sau khi hoàn tất 14 cụm, tổng hợp quyết định domain-review theo từng thuộc tính và cặp overlap để người dùng duyệt.
 3. Chuyển các construct được duyệt thành measurement contract; mở rộng validator và fixtures.
 4. Thiết kế/kiểm thử physical schema và DB integration bằng dữ liệu SAMPLE; chưa nhập dữ liệu cầu thủ chưa xác minh.
@@ -138,4 +138,12 @@ Trước khi thay đổi nội dung đã duyệt, kiểm tra sổ quyết địn
 - Đối chiếu trực tiếp workbook sheets 04, 23, 27, 36 và 37: GK_03 bắt bóng; GK_07 kiểm soát bóng bổng; GK_08 đấm bóng; GK_10 quyết định băng ra.
 - Bảo toàn phân lớp nguồn: GK_07 vẫn BASELINE_COMPOSITE_PENDING_ABLATION; không được tự chuyển thành scalar ability hoặc bật OVR/runtime.
 - Tách cơ hội catchable, punch-appropriate, claim/command, stay/hold, sweeper-go, sweeper-stay và no-valid-intervention; tách quyết định, di chuyển, tiếp xúc và outcome.
-- Điểm tiếp tục kế tiếp: OVL-011 — goalkeeper response and shot stopping (GK_01, GK_02, GK_05, GK_06), cần bảo toàn ranh giới giữa phản xạ sau tín hiệu, bay người, phán đoán trước cú sút và xử lý 1v1 composite.
+- Điểm tiếp tục kế tiếp: OVL-012 — cognitive constructs; cần đối chiếu các thuộc tính nhận thức, phán đoán, nhận biết, tư duy chiến thuật, đánh giá rủi ro và thích nghi, không suy diễn trạng thái nội tâm chỉ từ tỷ lệ thành công.
+
+
+### Ghi nhận phiên tiếp tục — sau DOC-046
+- DOC-046 (OVL-011) đã được tạo, đăng ký trong danh mục và ghi CHG-072 trên GitHub.
+- Đối chiếu trực tiếp workbook sheets 04, 23, 27, 36 và 37: GK_05 phán đoán trước cú sút; GK_01 phản xạ sau tín hiệu; GK_02 thực thi bay người; GK_06 xử lý 1v1 dạng composite.
+- Bảo toàn phân lớp nguồn: GK_06 vẫn BASELINE_COMPOSITE_PENDING_ABLATION và disabled; không cộng trùng với GK_01/GK_02/GK_05/GK_04/GK_10.
+- Thiết lập ranh giới thời gian trước/sau khi bóng rời chân, chống temporal leakage, phân loại cơ hội cứu bóng và xử lý dữ liệu phản ứng bị kiểm duyệt/censored.
+- Điểm tiếp tục kế tiếp: OVL-012 — cognitive constructs (ATTR_MENTAL_02, _03, _05, _06, _07, _08, _10).
