@@ -330,12 +330,13 @@ enum class PersistentSupportAttempt { NotApplicable, Committed, Uncertain, Itera
             ignoredAtCurrentTime.insert(contact.targetId);
     }
 
-    // Allocate event storage before mutating state so allocation failure cannot split the commit.
-    result.events.reserve(result.events.size() + geometry.contacts.size());
-    // Atomic commit: all gates have passed; update positions, velocities and events together.
-    result.ball.center = ballAtContact.position;
-    result.ballBody.velocity = solved.ballVelocity;
-    for (auto& player : result.players) {
+    if (!ballAtContact.position.isFinite() || !solved.ballVelocity.isFinite())
+        return ManifoldAttempt::Uncertain;
+    std::vector<CapsuleCollider> capsulesAtContact;
+    std::vector<Vec3> playerVelocitiesAtContact;
+    capsulesAtContact.reserve(result.players.size());
+    playerVelocitiesAtContact.reserve(result.players.size());
+    for (const auto& player : result.players) {
         const Vec3 delta{
             player.body.velocity.x * advance +
                 0.5 * player.externalAcceleration.x * advance * advance,
@@ -343,9 +344,27 @@ enum class PersistentSupportAttempt { NotApplicable, Committed, Uncertain, Itera
                 0.5 * player.externalAcceleration.y * advance * advance,
             player.body.velocity.z * advance +
                 0.5 * player.externalAcceleration.z * advance * advance};
-        player.capsule = translated(player.capsule, delta);
-        player.body.velocity = addScaled(player.body.velocity,
-                                          player.externalAcceleration, advance);
+        const CapsuleCollider moved = translated(player.capsule, delta);
+        const Vec3 velocity = addScaled(
+            player.body.velocity, player.externalAcceleration, advance);
+        if (!moved.segmentStart.isFinite() || !moved.segmentEnd.isFinite() ||
+            !velocity.isFinite())
+            return ManifoldAttempt::Uncertain;
+        capsulesAtContact.push_back(moved);
+        playerVelocitiesAtContact.push_back(velocity);
+    }
+    if (std::any_of(solved.targetVelocities.begin(), solved.targetVelocities.end(),
+                    [](const Vec3& velocity) { return !velocity.isFinite(); }))
+        return ManifoldAttempt::Uncertain;
+
+    // Allocate event storage before mutating state so allocation failure cannot split the commit.
+    result.events.reserve(result.events.size() + geometry.contacts.size());
+    // Atomic commit: all geometry, target states, solver and storage gates have passed.
+    result.ball.center = ballAtContact.position;
+    result.ballBody.velocity = solved.ballVelocity;
+    for (std::size_t i = 0; i < result.players.size(); ++i) {
+        result.players[i].capsule = capsulesAtContact[i];
+        result.players[i].body.velocity = playerVelocitiesAtContact[i];
     }
     result.elapsedSeconds += advance;
     result.remainingSeconds -= advance;
