@@ -29,7 +29,7 @@ def make_rows(count=88):
 def write_csv(rows, fields=FIELDS):
     handle = tempfile.NamedTemporaryFile("w", encoding="utf-8", newline="", delete=False)
     with handle:
-        writer = csv.DictWriter(handle, fieldnames=fields)
+        writer = csv.DictWriter(handle, fieldnames=fields, extrasaction="ignore")
         writer.writeheader()
         writer.writerows(rows)
     return Path(handle.name)
