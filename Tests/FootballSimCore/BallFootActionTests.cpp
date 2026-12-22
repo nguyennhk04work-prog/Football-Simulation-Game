@@ -1,0 +1,101 @@
+#include "FootballSimCore/BallFootAction.h"
+
+#include <cmath>
+#include <exception>
+#include <iostream>
+#include <string_view>
+
+using footballsim::BallActionInput;
+using footballsim::BallActionType;
+using footballsim::BallFootActionInput;
+using footballsim::applyBallFootAction;
+
+namespace {
+int failures = 0;
+
+void expect(bool condition, std::string_view message) {
+    if (!condition) {
+        ++failures;
+        std::cerr << "FAIL: " << message << '\n';
+    }
+}
+
+void expectNear(double actual, double expected, std::string_view message) {
+    expect(std::abs(actual - expected) < 1e-9, message);
+}
+
+template <typename Callable>
+void expectThrows(Callable&& callable, std::string_view message) {
+    try {
+        callable();
+        expect(false, message);
+    } catch (const std::exception&) {
+    }
+}
+
+void testKickRequiresFootOverlap() {
+    const BallFootActionInput input{
+        {BallActionType::Kick, {{0.0, 0.0, 0.0}, {1.0, 0.0, 0.0}},
+         {}, {4.0, 0.0, 0.0}, 2.0, 0.0},
+        {{1.0, 0.0, 0.0}, 0.5},
+        0.5
+    };
+    const auto result = applyBallFootAction(input);
+    expect(result.contact.has_value(), "overlapping ball and foot proxy report contact");
+    expect(result.action.applied, "kick is applied when contact exists");
+    expectNear(result.action.ball.velocity.x, 3.0, "contact kick applies supplied impulse");
+    expectNear(result.contact->normal.x, -1.0, "normal points from foot toward ball");
+}
+
+void testSeparatedFootDoesNotApplyAction() {
+    const BallFootActionInput input{
+        {BallActionType::Pass, {{}, {2.0, 0.0, 0.0}}, {},
+         {0.0, 6.0, 0.0}, 1.0, 0.0},
+        {{3.0, 0.0, 0.0}, 0.25},
+        0.25
+    };
+    const auto result = applyBallFootAction(input);
+    expect(!result.contact.has_value(), "separated foot proxy has no contact");
+    expect(!result.action.applied, "pass is not applied without foot contact");
+    expectNear(result.action.ball.velocity.x, 2.0, "no-contact action preserves velocity");
+    expectNear(result.action.ball.velocity.y, 0.0, "no-contact action discards strike impulse");
+}
+
+void testExactTouchCountsAsContact() {
+    const BallFootActionInput input{
+        {BallActionType::Trap, {{}, {4.0, 0.0, 0.0}}, {1.0, 0.0, 0.0},
+         {}, 0.43, 0.0},
+        {{1.0, 0.0, 0.0}, 0.5},
+        0.5
+    };
+    const auto result = applyBallFootAction(input);
+    expect(result.contact.has_value(), "exactly touching ball and foot count as contact");
+    expect(result.action.applied, "trap runs on exact touch");
+    expectNear(result.action.ball.velocity.x, 1.0, "touching trap uses existing trap response");
+}
+
+void testInvalidRadiusIsRejected() {
+    expectThrows([] {
+        (void)applyBallFootAction({
+            {BallActionType::Kick, {}, {}, {}, 1.0, 0.0},
+            {{}, 0.5},
+            0.0
+        });
+    }, "zero ball radius is rejected");
+}
+
+}  // namespace
+
+int main() {
+    testKickRequiresFootOverlap();
+    testSeparatedFootDoesNotApplyAction();
+    testExactTouchCountsAsContact();
+    testInvalidRadiusIsRejected();
+
+    if (failures != 0) {
+        std::cerr << failures << " test assertion(s) failed\n";
+        return 1;
+    }
+    std::cout << "BallFootAction: all tests passed\n";
+    return 0;
+}
