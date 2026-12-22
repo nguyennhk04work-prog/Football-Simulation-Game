@@ -765,3 +765,11 @@
 - Oracle cung cấp estimated floating-point error bound cho root có điều kiện tốt; tài liệu/API nói rõ đây không phải interval certificate.
 - Thêm cross-check 1D analytic TOI với accelerated sphere/capsule certified CCD.
 - CI Phase B [run 51118051666](https://github.com/nguyennhk04work-prog/Football-Simulation-Game/actions/runs/51118051666) đang chạy GCC/Clang/MSVC; chưa đánh dấu PASS.
+
+
+## CHG-192 — DOC-100 Phase B independent analytic oracle CI pass (2026-12-22)
+
+- Phase B analytic 1D TOI oracle đã vượt CI [run 51121053533](https://github.com/nguyennhk04work-prog/Football-Simulation-Game/actions/runs/51121053533): GCC, Clang và MSVC đều build thành công; 13/13 CTest suites pass trên mỗi compiler.
+- Oracle dùng nghiệm giải tích long-double và stable quadratic roots; kiểm thử initial penetration/touch, reimpact, no-hit, grazing, invalid input và near-degenerate fail-closed. Error bound được ghi rõ là ước lượng floating-point, không phải interval certificate.
+- Cross-check với accelerated sphere/plane CCD dùng quỹ đạo có vận tốc ban đầu và gia tốc; đây là đối chiếu implementation, không biến production CCD thành oracle độc lập.
+- DOC-100 được cập nhật Phase A–B PASS; bắt đầu Phase C scenario fixtures đại diện bóng đá. Fixture synthetic tiếp tục gắn nhãn NotGameplayCalibrated; không thay đổi runtime/World-Step hoặc gameplay tuning.
