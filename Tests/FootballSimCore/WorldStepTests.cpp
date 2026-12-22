@@ -56,7 +56,7 @@ void testCollisionFilterSuppressesPair() {
 
 void testIterationLimitReturnsUnconsumedTime() {
     WorldStepInput input{1.0, {{-5.0, 0.0, 0.0}, 0.25}, {{10.0, 0.0, 0.0}, 1.0},
-                         {}, {player(1, 0.0, 4.0, 1.0), player(2, 2.0, 0.0)}, 0.0, 0.0, 1};
+                         {}, {player(1, -2.0, 4.0, 1.0), player(2, 2.0, 0.0)}, 0.0, 0.0, 1};
     const auto result = stepWorld(input);
     expect(result.status == WorldStepStatus::ContactIterationLimitReached,
            "contact budget exhaustion is explicit");
