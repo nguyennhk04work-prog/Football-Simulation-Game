@@ -268,3 +268,13 @@ Giai đoạn nền dữ liệu đã có baseline khái niệm và bản nháp á
 - Để tránh bỏ sót va chạm trên quỹ đạo cong, bước mô phỏng có gia tốc bị từ chối nếu danh sách cầu thủ không rỗng. Trạng thái bóng đang tì trên mặt phẳng với gia tốc hướng vào mặt phẳng cũng chưa được hỗ trợ.
 - CI #98 phát hiện lỗi trong kiểm thử vị trí cuối sau tích hợp; đã sửa cách tính phản hồi theo vận tốc tại TOI. CI #99 SUCCESS: Configure, warning-as-error Build, 7/7 CTest suites PASS.
 - Đây là vertical slice có giới hạn, chưa phải mô phỏng trận đấu có trọng lực đầy đủ.
+
+## Cập nhật CCD bóng gia tốc – capsule và World-Step — DOC-092 / DEC-028 (2026-12-22)
+
+- Người dùng đã duyệt hướng kỹ thuật DOC-092; DEC-028 ghi nhận phạm vi phê duyệt là hướng triển khai/test, không phải chứng nhận độ bền số học hoặc gameplay realism.
+- Đã thêm `sweepAcceleratedSphereAgainstTranslatingCapsule()`: relative-motion reduction, chia miền start-cap/cylinder/end-cap theo projection boundary, giải đa thức bậc bốn bằng derivative-root partition + critical-point check + bisection.
+- World-Step đã tích hợp accelerated ball/player CCD, tính vận tốc bóng tại TOI, so sánh với accelerated static-plane TOI, áp dụng response và advance phần thời gian còn lại.
+- Bỏ blanket guard từ chối accelerated ball khi có player list. Giữ fail-fast cho unresolved contact khi gia tốc hướng vào contact normal; giữ guard resting ball/plane ban đầu.
+- CI #111 SUCCESS cho query; CI #114 SUCCESS cho tích hợp World-Step; CI #115 SUCCESS cho mixed plane/player earliest-event, collision-filter và stable-ID regression. Mỗi run: warning-as-error Build và 7/7 CTest PASS.
+- **Giới hạn chưa đóng:** long-double + epsilon-scaled root isolation chưa phải formal interval arithmetic; chưa có bounded TOI/uncertainty status; còn thiếu adversarial scale/overflow/regime-transition tests và resting-contact/manifold solver. Chưa hiệu chuẩn tham số, chưa có finite pitch/goal geometry, angular response/spin, animation/rig hoặc Unreal gameplay validation.
+- Vì vậy trạng thái là IMPLEMENTED CANDIDATE, không phải physics production-ready. Tham chiếu DOC-092.
