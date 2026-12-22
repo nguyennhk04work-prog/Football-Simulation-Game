@@ -1,0 +1,98 @@
+#include "FootballSimCore/IntervalArithmetic.h"
+
+#include <cmath>
+#include <iostream>
+#include <limits>
+#include <string_view>
+
+using footballsim::detail::NumericInterval;
+using footballsim::detail::intervalAdd;
+using footballsim::detail::intervalDivide;
+using footballsim::detail::intervalMultiply;
+using footballsim::detail::intervalSqrt;
+using footballsim::detail::intervalSubtract;
+using footballsim::detail::makeInterval;
+
+namespace {
+int failures = 0;
+
+void expect(bool condition, std::string_view message) {
+    if (!condition) {
+        ++failures;
+        std::cerr << "FAIL: " << message << '\n';
+    }
+}
+
+void testConstructionRejectsInvalidBounds() {
+    expect(makeInterval(-1.0L, 1.0L).has_value(), "finite ordered interval is accepted");
+    expect(!makeInterval(1.0L, -1.0L), "reversed interval is rejected");
+    expect(!makeInterval(0.0L, std::numeric_limits<long double>::infinity()),
+           "infinite interval endpoint is rejected");
+    expect(!makeInterval(std::numeric_limits<long double>::quiet_NaN(), 1.0L),
+           "NaN interval endpoint is rejected");
+}
+
+void testAdditionAndSubtractionEncloseExactValues() {
+    const NumericInterval a{0.1L, 0.2L};
+    const NumericInterval b{0.3L, 0.4L};
+    const auto sum = intervalAdd(a, b);
+    const auto difference = intervalSubtract(b, a);
+    expect(sum && sum->contains(0.4L) && sum->contains(0.6L),
+           "addition encloses endpoint sums");
+    expect(difference && difference->contains(0.1L) && difference->contains(0.3L),
+           "subtraction encloses endpoint differences");
+}
+
+void testMultiplicationHandlesSignsAndZero() {
+    const auto mixed = intervalMultiply({-2.0L, 3.0L}, {-4.0L, 5.0L});
+    expect(mixed && mixed->contains(-12.0L) && mixed->contains(15.0L),
+           "multiplication encloses extrema across mixed signs");
+    const auto zero = intervalMultiply({0.0L, 0.0L}, {-1.0L, 1.0L});
+    expect(zero && zero->containsZero(), "signed-zero multiplication remains enclosed");
+}
+
+void testDivisionRejectsZeroAndEnclosesQuotients() {
+    expect(!intervalDivide({1.0L, 2.0L}, {-1.0L, 1.0L}),
+           "division by interval containing zero is uncertain");
+    const auto quotient = intervalDivide({2.0L, 4.0L}, {2.0L, 4.0L});
+    expect(quotient && quotient->contains(0.5L) && quotient->contains(2.0L),
+           "division encloses all endpoint quotient extrema");
+}
+
+void testSquareRootRejectsNegativeAndEnclosesBounds() {
+    expect(!intervalSqrt({-1.0L, 4.0L}), "sqrt rejects interval with negative values");
+    const auto root = intervalSqrt({0.0L, 9.0L});
+    expect(root && root->contains(0.0L) && root->contains(3.0L),
+           "sqrt encloses non-negative endpoint roots");
+}
+
+void testOverflowAndSubnormalAreNotSilent() {
+    const long double huge = std::numeric_limits<long double>::max();
+    expect(!intervalAdd({huge, huge}, {huge, huge}),
+           "addition overflow is reported as unsupported arithmetic");
+    expect(!intervalMultiply({huge, huge}, {2.0L, 2.0L}),
+           "multiplication overflow is reported as unsupported arithmetic");
+    const long double tiny = std::numeric_limits<long double>::denorm_min();
+    if (tiny > 0.0L) {
+        const auto product = intervalMultiply({tiny, tiny}, {0.5L, 0.5L});
+        expect(product && product->contains(0.0L) && product->contains(tiny * 0.5L),
+               "underflowed subnormal product remains conservatively enclosed");
+    }
+}
+
+}  // namespace
+
+int main() {
+    testConstructionRejectsInvalidBounds();
+    testAdditionAndSubtractionEncloseExactValues();
+    testMultiplicationHandlesSignsAndZero();
+    testDivisionRejectsZeroAndEnclosesQuotients();
+    testSquareRootRejectsNegativeAndEnclosesBounds();
+    testOverflowAndSubnormalAreNotSilent();
+    if (failures != 0) {
+        std::cerr << failures << " interval arithmetic test(s) failed\n";
+        return 1;
+    }
+    std::cout << "All interval arithmetic tests passed\n";
+    return 0;
+}
