@@ -22,7 +22,7 @@ class SchemaTests(unittest.TestCase):
         self.assertEqual(schema["$schema"], "https://json-schema.org/draft/2020-12/schema")
 
     def test_all_three_synthetic_fixtures_pass_schema(self):
-        for name in ("AG-01_preplanned_valid_synthetic.json", "AG-03_invalid_approach_synthetic.json", "AG-04_fast_time_route_deviation_synthetic.json", "AG-05_censored_stabilization_synthetic.json"):
+        for name in ("AG-01_preplanned_valid_synthetic.json", "AG-02_visible_unexpected_cue_synthetic.json", "AG-03_invalid_approach_synthetic.json", "AG-04_fast_time_route_deviation_synthetic.json", "AG-05_censored_stabilization_synthetic.json"):
             with self.subTest(name=name):
                 self.assertEqual(validate_schema(fixture(name)), [])
 
@@ -143,6 +143,22 @@ class SemanticTests(unittest.TestCase):
         doc = fixture("AG-01_preplanned_valid_synthetic.json")
         doc["expected_execution"]["assertions"][1]["assertion_id"] = doc["expected_execution"]["assertions"][0]["assertion_id"]
         self.assertTrue(any(x.startswith("SEM_DUPLICATE_ASSERTION_ID") for x in validate_semantics(doc)))
+
+    def test_ag02_requires_explicit_visible_cue_and_keeps_latency_separate(self):
+        doc = fixture("AG-02_visible_unexpected_cue_synthetic.json")
+        extension = doc["extensions"]["ATTR_PHY_03"]
+        self.assertEqual(extension["task_stratum"], "REACTIVE")
+        self.assertEqual(extension["cue_state"], "VISIBLE_TO_ACTOR")
+        self.assertEqual(extension["cue_visibility_annotation_id"], "AG02-ANN-CUE-VISIBILITY")
+        events = {x["event_id"]: x for x in doc["events"]}
+        self.assertEqual(events["AG02-EV-CUE"]["timestamp"], "2026-12-22T00:00:00.000Z")
+        self.assertEqual(events["AG02-EV-MOVEMENT"]["timestamp"], "2026-12-22T00:00:00.280Z")
+        observations = {x["observation_id"]: x for x in doc["observations"]}
+        self.assertEqual(observations["AG02-OBS-LATENCY"]["variable_id"], "cue_to_movement_latency")
+        self.assertEqual(observations["AG02-OBS-LATENCY"]["value"], 0.28)
+        self.assertEqual(observations["AG02-OBS-LATENCY"]["unit"], "s")
+        self.assertFalse(any(x["variable_id"] in ("course_completion_time", "stabilization_time") for x in doc["observations"]))
+        self.assertEqual(validate_semantics(doc), [])
 
     def test_ag04_preserves_course_time_and_route_deviation_as_separate_endpoints(self):
         doc = fixture("AG-04_fast_time_route_deviation_synthetic.json")
