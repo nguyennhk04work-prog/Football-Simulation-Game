@@ -1,9 +1,9 @@
-<!-- DOC-005 | Lộ trình phát triển | Phiên bản 1.0.9 | ĐỀ XUẤT | Cập nhật 2026-12-22 -->
+<!-- DOC-005 | Lộ trình phát triển | Phiên bản 1.1.0 | ĐỀ XUẤT | Cập nhật 2026-12-22 -->
 
 # DOC-005 — Lộ trình phát triển Game Bóng Đá Chân Thực
 
 - Mã: DOC-005
-- Phiên bản: 1.0.7
+- Phiên bản: 1.0.8
 - Trạng thái: ĐỀ XUẤT
 - Thời gian: Chưa cam kết; phụ thuộc kết quả prototype và phê duyệt phạm vi.
 
@@ -147,3 +147,4 @@ Dữ liệu nền → prototype vật lý/chuyển động tối thiểu → AI 
 - Chờ prototype: DEC-013; vật lý bóng Physics-driven/Hybrid; hiệu năng UE5/Unity; camera/điều khiển/đồ họa; thuật toán AI và tham số scan; cân bằng OVR/Mini Color/Box Draw/Pity/tài nguyên.
 - Chờ thiết kế kỹ thuật: UUIDv7/ULID; lựa chọn SQLite/JSON/binary; physical schema, migration, validation và pipeline import.
 - Không đánh dấu hoàn thành giai đoạn nếu chưa có build/test/bằng chứng thực tế.
+\n\n## 9. Tiến độ AUD-002 — chuẩn hóa từ điển thuộc tính và Player DNA\n\n- **Trạng thái:** ĐÃ RÀ SOÁT CẤU TRÚC; KIẾN NGHỊ CHUẨN HÓA CHỜ DUYỆT.\n- **Đầu vào:** workbook V1.1 đã duyệt; DOC-011, DOC-012 và DOC-014.\n- **Kết quả:** xác nhận 88 thuộc tính thuộc 9 nhóm hiện tại; 88/88 dòng đang dùng định nghĩa và phân biệt chung; nhóm “Thể trạng & ổn định” chưa khớp taxonomy “Phong độ” đã duyệt; một số cụm có nguy cơ chồng lấn; chiều đo rủi ro chấn thương cần tách.\n- **Bàn giao:** DOC-016 v0.1.0 và workbook V1.2 có sheet 17 ghi nhận rà soát AUD-002.\n- **Ranh giới:** chưa thay đổi sheet 04, chưa xóa/gộp/đổi tên thuộc tính; chưa chốt điểm neo 0–99, OVR, trọng số hay tác động mô phỏng.\n- **Bước tiếp theo:** phân loại 88 thuộc tính thành năng lực nền/trạng thái/rủi ro; viết định nghĩa thao tác theo từng nhóm; xây test phân biệt và ánh xạ subsystem.\n
