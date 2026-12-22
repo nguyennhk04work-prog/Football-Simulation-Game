@@ -414,16 +414,41 @@ void testAcceleratedMultipleKinematicSupportsUseWholeNormalSet() {
          "multi-support commit conserves requested time");
 }
 
-void testAcceleratedPersistentSupportRejectsDynamicPlayer() {
+void testAcceleratedDynamicPlayerPersistentSupportIsCoupled() {
     WorldStepInput input{0.1, {{-0.5, 0.0, 0.0}, 0.25}, {{}, 1.0},
                          {}, {player(1U, 0.0, 0.0, 1.0)}, 0.5, 0.0, 8U, 42U};
     input.ballAcceleration = {8.0, 0.0, 0.0};
     input.persistentPlayerSupport = testPersistentSupportConfig();
     const auto result = stepWorld(input);
-    expect(result.status == WorldStepStatus::NumericalUncertainty &&
-               result.elapsedSeconds == 0.0 &&
-               result.remainingSeconds == input.durationSeconds,
-           "dynamic-player persistent support fails closed without partial advancement");
+    expect(result.status == WorldStepStatus::Completed,
+           "certified dynamic-player support completes");
+    expect(result.events.empty(),
+           "persistent dynamic support does not emit a fabricated impact event");
+    near(result.ballBody.velocity.x, 0.4,
+         "dynamic support integrates the ball's coupled acceleration");
+    near(result.players.front().body.velocity.x, 0.4,
+         "dynamic support applies equal/opposite reaction acceleration to player");
+    near(result.ball.center.x - result.players.front().capsule.segmentStart.x,
+         -0.5, "coupled support preserves relative contact geometry");
+    near(result.elapsedSeconds, input.durationSeconds,
+         "coupled dynamic support consumes the certified interval");
+    near(result.remainingSeconds, 0.0,
+         "coupled dynamic support leaves no unprocessed time");
+}
+
+void testDynamicSupportPreservesPlayerExternalAcceleration() {
+    WorldStepInput input{0.1, {{-0.5, 0.0, 0.0}, 0.25}, {{}, 1.0},
+                         {}, {player(2U, 0.0, 0.0, 1.0)}, 0.5, 0.0, 8U, 42U};
+    input.ballAcceleration = {8.0, 0.0, 0.0};
+    input.players.front().externalAcceleration = {1.0, 0.0, 0.0};
+    input.persistentPlayerSupport = testPersistentSupportConfig();
+    const auto result = stepWorld(input);
+    expect(result.status == WorldStepStatus::Completed,
+           "dynamic support with player external acceleration completes");
+    near(result.ballBody.velocity.x, 0.45,
+         "ball acceleration includes its coupled support response");
+    near(result.players.front().body.velocity.x, 0.45,
+         "player external acceleration is retained alongside support reaction");
 }
 
 void testAcceleratedPersistentSupportRejectsMixedPlanePlayerSet() {
@@ -746,6 +771,42 @@ void testAcceleratedManifoldGeometryFailureDoesNotCommit() {
     }
 }
 
+
+void testCoupledSupportHandlesTwoDynamicPlayersPressingTheBall() {
+    WorldStepInput input{0.1, {{0.0, 0.0, 0.0}, 0.25}, {{}, 1.0}, {},
+        {
+            {10U, {{-0.5, -1.0, 0.0}, {-0.5, 1.0, 0.0}, 0.25},
+             {{}, 1.0}, {}, {8.0, 0.0, 0.0}},
+            {20U, {{0.5, -1.0, 0.0}, {0.5, 1.0, 0.0}, 0.25},
+             {{}, 1.0}, {}, {-8.0, 0.0, 0.0}}
+        }, 0.5, 0.0, 8U, 42U};
+    input.persistentPlayerSupport = testPersistentSupportConfig();
+    const auto result = stepWorld(input);
+    expect(result.status == WorldStepStatus::Completed,
+           "coupled support solves two dynamic players pressing from opposite sides");
+    expect(result.events.empty(),
+           "multi-player persistent support emits no impact events");
+    near(result.ballBody.velocity.x, 0.0,
+         "opposing support forces preserve the ball's zero net acceleration");
+    near(result.players[0].body.velocity.x, 0.0,
+         "left dynamic player receives its support reaction");
+    near(result.players[1].body.velocity.x, 0.0,
+         "right dynamic player receives its support reaction");
+    near(result.elapsedSeconds, input.durationSeconds,
+         "multi-player dynamic support consumes the certified interval");
+}
+
+void testAcceleratedPlayerMotionWithoutSupportConfigFailsClosed() {
+    WorldStepInput input{0.1, {{10.0, 0.0, 0.0}, 0.25}, {{}, 1.0}, {},
+                         {player(3U, 0.0, 0.0, 1.0)}, 0.5, 0.0, 8U, 42U};
+    input.players.front().externalAcceleration = {0.0, 1.0, 0.0};
+    const auto result = stepWorld(input);
+    expect(result.status == WorldStepStatus::NumericalUncertainty &&
+               result.elapsedSeconds == 0.0 &&
+               result.remainingSeconds == input.durationSeconds,
+           "unsupported accelerated target motion is never silently ignored");
+}
+
 void testDuplicateIdsRejected() {
     WorldStepInput input{0.1, {{}, 0.25}, {{}, 1.0}, {},
                          {player(4, 1.0, 0.0), player(4, 2.0, 0.0)}, 0.0, 0.0, 2};
@@ -774,7 +835,10 @@ int main() {
     testAcceleratedKinematicSupportTracksPrescribedCapsuleTranslation();
     testAcceleratedKinematicSupportFailsClosedOnUnresolvedSeparatingTouch();
     testAcceleratedMultipleKinematicSupportsUseWholeNormalSet();
-    testAcceleratedPersistentSupportRejectsDynamicPlayer();
+    testAcceleratedDynamicPlayerPersistentSupportIsCoupled();
+    testDynamicSupportPreservesPlayerExternalAcceleration();
+    testCoupledSupportHandlesTwoDynamicPlayersPressingTheBall();
+    testAcceleratedPlayerMotionWithoutSupportConfigFailsClosed();
     testAcceleratedPersistentSupportRejectsMixedPlanePlayerSet();
     testAcceleratedPersistentSupportGeometryFailureDoesNotAdvance();
     testAcceleratedPersistentSupportSolverFailureDoesNotCommit();
