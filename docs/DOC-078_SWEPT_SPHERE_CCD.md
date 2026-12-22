@@ -1,0 +1,49 @@
+# DOC-078 — Swept Sphere Continuous Collision Detection
+
+- Code: DOC-078
+- Version: 0.1.0
+- Status: IMPLEMENTED CANDIDATE — GITHUB ACTIONS VALIDATION PENDING
+- Scope: linear swept-sphere versus stationary sphere time-of-impact query.
+
+## Purpose
+
+Discrete overlap checks can miss a fast-moving ball when it crosses a small collider between two simulation samples. This slice adds a continuous query for a sphere moving linearly over one normalized interval against a stationary sphere.
+
+## API
+
+`sweepSphereAgainstSphere(startCenter, endCenter, movingRadius, target)`
+
+- The moving sphere center follows a straight segment from startCenter to endCenter.
+- The target sphere remains stationary during the query.
+- Both radii must be finite and strictly positive; all centers must be finite.
+- A hit returns `timeFraction` in [0, 1] and `ContactGeometry`.
+- The time fraction is the earliest contact in the interval.
+- Contact normal points from the target sphere toward the moving sphere.
+- Contact point lies on the target sphere surface.
+- First contact has zero penetration.
+- If the moving sphere starts overlapped, the query returns time zero and current penetration.
+- Exact tangency counts as a hit.
+- A stationary, separated sphere and a sweep that misses or only reaches the target after the interval return no hit.
+
+The quadratic time-of-impact calculation uses extended intermediate precision where available; the public API and result remain double precision. A deterministic +X normal is used only when the hit centers coincide.
+
+## Tests
+
+- Fast pass-through where neither endpoint overlaps.
+- Correct earliest time fraction, normal, target-surface point and zero penetration.
+- Initial overlap and stationary separated case.
+- Miss and exact tangency.
+- Invalid/non-finite input rejection.
+
+## Limitations
+
+- This is a query only; it does not rewind or advance a simulation state, resolve contact, apply impulse, or update a world.
+- The target is stationary. Relative-motion sphere/sphere can be represented by moving one sphere in the other sphere's frame, but no multi-body orchestration is provided.
+- No swept sphere versus capsule/cylinder/box/mesh yet.
+- No rotational sweep, acceleration-aware curved trajectory, adaptive substeps, broad phase, pair cache, collision event lifecycle or CCD fallback policy.
+- It is not a guarantee against all tunneling in the game; caller integration and collider coverage remain necessary.
+- No ball/player collider dimensions or physical parameters are calibrated here.
+
+## CI verification
+
+Pending GitHub Actions for the new CCD source and test suite. Do not mark this slice verified until Configure, Build and all CTest suites pass.
