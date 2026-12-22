@@ -1,7 +1,7 @@
 # QLDA-005 — Nhật ký thay đổi dự án
 
 - **Mã tài liệu:** QLDA-005
-- **Phiên bản:** 1.8.34
+- **Phiên bản:** 1.8.35
 - **Trạng thái:** ĐANG THEO DÕI
 - **Ngày cập nhật:** 2026-12-22
 
@@ -486,3 +486,13 @@
 - Added DOC-087 as an architecture proposal for sequencing motion prediction, earliest-TOI selection, contact response, remaining-step advancement and deterministic contact events.
 - The proposal explicitly leaves timestep policy/units, entity ID/tie policy, simultaneous-contact handling, iteration budget, 2D-to-3D player capsule mapping and event schema open.
 - No runtime coordinator or physical defaults were implemented. The proposal must be reviewed before the next integration layer is coded.
+
+
+## CHG-162 — Phê duyệt và triển khai World-Step Coordinator V1 (2026-12-22)
+
+- Người dùng duyệt DOC-087; phạm vi runtime V1 được ghi tại DOC-088.
+- Thêm WorldStepInput/WorldPlayerBody/WorldStepResult và stepWorld(): một ball sphere với N capsule cầu thủ, collision filtering, earliest TOI, tie-break theo stable player ID, normal/friction response, advance phần thời gian còn lại và contact event output.
+- Bắt buộc caller cung cấp duration, restitution, friction và max contact iterations. Khi budget cạn, trả trạng thái cùng remaining time; zero-time contact không có response được suppress để tránh lặp.
+- CMake đăng ký WorldStep.cpp và world_step_tests. GitHub Actions #73 SUCCESS trên commit `4a53d7007b76ab947ce7f6e5e2a31190eb43b40e`; các kiểm thử bao phủ earliest contact/remainder, tie-break, filter, budget và duplicate ID.
+- Bổ sung stable ball ID vào event contract; CI #74/#75 đang xác minh phần cập nhật này. Không đánh dấu toàn bộ integration là CI green cho đến khi các run này hoàn tất.
+- Giới hạn: linear translation, không force integration, rotation/angular response, simultaneous manifold, pitch/goal, rig mapping hoặc empirical calibration. Xem DOC-088.
