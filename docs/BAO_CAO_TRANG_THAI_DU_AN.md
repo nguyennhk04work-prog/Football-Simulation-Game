@@ -108,7 +108,7 @@ Trước khi thay đổi nội dung đã duyệt, kiểm tra sổ quyết địn
 
 ### Tiến độ AUD-002
 - 88/88 thuộc tính có candidate brief coverage; 14 cụm overlap được ghi nhận.
-- Đã có review ranh giới chi tiết cho OVL-001 đến OVL-012 (DOC-036 đến DOC-047).
+- Đã có review ranh giới chi tiết cho OVL-001 đến OVL-013 (DOC-036 đến DOC-048).
 - Các tài liệu review vẫn là đề xuất domain-review; chưa phê duyệt merge/keep-distinct cuối cùng hoặc measurement contract.
 - Không có tuyên bố kiểm chứng thực nghiệm, calibration 0–99, DB integration hay runtime/gameplay binding từ các tài liệu này.
 
@@ -119,7 +119,7 @@ Trước khi thay đổi nội dung đã duyệt, kiểm tra sổ quyết địn
 - OVR/G10 và runtime binding vẫn khóa theo các cổng bằng chứng đã quy định.
 
 ### Ưu tiên tiếp theo
-1. Tiếp tục review các cụm OVL-013 đến OVL-014; điểm tiếp theo là OVL-013 (attacking space and movement).
+1. Tiếp tục review cụm cuối OVL-014; sau đó tổng hợp toàn bộ quyết định domain cần người dùng duyệt.
 2. Sau khi hoàn tất 14 cụm, tổng hợp quyết định domain-review theo từng thuộc tính và cặp overlap để người dùng duyệt.
 3. Chuyển các construct được duyệt thành measurement contract; mở rộng validator và fixtures.
 4. Thiết kế/kiểm thử physical schema và DB integration bằng dữ liệu SAMPLE; chưa nhập dữ liệu cầu thủ chưa xác minh.
@@ -138,7 +138,7 @@ Trước khi thay đổi nội dung đã duyệt, kiểm tra sổ quyết địn
 - Đối chiếu trực tiếp workbook sheets 04, 23, 27, 36 và 37: GK_03 bắt bóng; GK_07 kiểm soát bóng bổng; GK_08 đấm bóng; GK_10 quyết định băng ra.
 - Bảo toàn phân lớp nguồn: GK_07 vẫn BASELINE_COMPOSITE_PENDING_ABLATION; không được tự chuyển thành scalar ability hoặc bật OVR/runtime.
 - Tách cơ hội catchable, punch-appropriate, claim/command, stay/hold, sweeper-go, sweeper-stay và no-valid-intervention; tách quyết định, di chuyển, tiếp xúc và outcome.
-- Điểm tiếp tục kế tiếp: OVL-013 — attacking space and movement; cần phân định vị trí theo pha, di chuyển không bóng, di chuyển trong vòng cấm, thời điểm chạy chỗ và khai thác khoảng trống.
+- Điểm tiếp tục kế tiếp: OVL-014 — final cross-cluster consistency and boundary review; sau đó tổng hợp các điểm cần domain approval.
 
 
 ### Ghi nhận phiên tiếp tục — sau DOC-046
@@ -154,4 +154,12 @@ Trước khi thay đổi nội dung đã duyệt, kiểm tra sổ quyết địn
 - Đối chiếu trực tiếp workbook sheets 04, 20, 27, 36 và 37: phân biệt bảy cấu trúc nhận thức từ thu nhận tín hiệu đến biểu diễn không gian, dự báo, đánh giá rủi ro, lựa chọn, vận dụng chiến thuật và thích nghi.
 - Không suy diễn trạng thái nội tâm từ tỷ lệ thành công hoặc kết quả trận; yêu cầu information envelope hợp lệ, ground truth/feasible-action set, uncertainty và opportunity denominator.
 - Giữ nguyên bảy thuộc tính BASELINE_ABILITY theo nguồn; không merge, không tạo scoring, không OVR/runtime binding.
-- Điểm tiếp tục kế tiếp: OVL-013 — attacking space and movement (ATTR_ATTACK_01..05).
+- Điểm tiếp tục kế tiếp: OVL-014 — final cross-cluster consistency and boundary review.
+
+
+### Ghi nhận phiên tiếp tục — sau DOC-048
+- DOC-048 (OVL-013) đã được tạo, đăng ký trong danh mục và ghi CHG-074 trên GitHub.
+- Đối chiếu trực tiếp workbook sheets 04, 21, 27, 36 và 37: tách chất lượng vị trí, quỹ đạo di chuyển không bóng, di chuyển trong vòng cấm, thời điểm chạy chỗ và nhận diện/khai thác khoảng trống.
+- Bổ sung kiểm soát phối hợp để tránh nhiều cầu thủ cùng lao vào một khoảng trống; tính đến decoy/pinning, vai trò, chỉ dẫn chiến thuật, offside timestamp, teammate attribution và khả năng thể chất.
+- Giữ nguyên năm thuộc tính BASELINE_ABILITY; không merge, không tạo scoring, không OVR/runtime binding.
+- Điểm tiếp tục kế tiếp: OVL-014 — final cross-cluster consistency and boundary review.
