@@ -1,9 +1,9 @@
-<!-- DOC-015 | Bản đồ thực thể và định danh V0.1 | Phiên bản 0.1.2 | ĐỀ XUẤT | 2026-12-22 -->
+<!-- DOC-015 | Bản đồ thực thể và định danh V0.1 | Phiên bản 0.1.3 | ĐỀ XUẤT | 2026-12-22 -->
 
 # DOC-015 — Bản đồ thực thể và định danh V0.1
 
 - **Mã tài liệu:** DOC-015
-- **Phiên bản:** 0.1.2
+- **Phiên bản:** 0.1.3
 - **Trạng thái:** ĐỀ XUẤT — CHƯA DUYỆT
 - **Ngày:** 2026-12-22
 - **Phạm vi:** AUD-001; chuẩn hóa thực thể, khóa định danh và quan hệ dữ liệu nền.
@@ -44,6 +44,8 @@
 **Lựa chọn Q-001 — ĐÃ XÁC NHẬN BỞI NGƯỜI DÙNG:** Chọn phương án C, kết hợp profile mùa và profile theo giải khi cần. Profile mùa (scope SEASON) là hồ sơ nền. Profile theo giải (scope COMPETITION) chỉ được tạo khi có nhu cầu lưu khác biệt chuyên môn/dữ liệu riêng đã được xác định; không tự động tạo chỉ vì cầu thủ tham dự giải.
 
 **Lựa chọn Q-002 — ĐÃ XÁC NHẬN BỞI NGƯỜI DÙNG:** Chọn phương án A. Giữ NationalTeam trong nền tảng dữ liệu V1 với danh tính đội tuyển và các quan hệ dữ liệu nền cần thiết. Gameplay đội tuyển được triển khai ở giai đoạn sau; xác nhận này không đồng nghĩa duyệt hoặc cam kết triển khai gameplay đội tuyển trong V1.
+
+**Lựa chọn Q-003 — ĐÃ XÁC NHẬN BỞI NGƯỜI DÙNG:** Chọn phương án A. Có thực thể Stadium tối thiểu trong data foundation V1, có stadium_id ổn định và thông tin định danh/địa điểm cơ bản để Match tham chiếu. Asset 3D, khán đài, mặt cỏ, ánh sáng và chi tiết trình diễn sân được để ở giai đoạn presentation sau.
 
 **Quy tắc dữ liệu đề xuất để triển khai lựa chọn C:**
 - Một Player có tối đa một PlayerSeasonProfile nền cho mỗi Season.
@@ -171,7 +173,7 @@ Không nhất thiết lặp tất cả trường trên ở mọi bảng nếu c�
 |---|---|---|---|
 | Q-001 | PlayerSeasonProfile theo mùa hay mùa + giải? | Phương án C: profile mùa làm nền; profile giải chỉ tạo khi cần, tham chiếu profile mùa và lưu phần khác biệt | ĐÃ XÁC NHẬN — 2026-12-22 |
 | Q-002 | Có giữ đội tuyển trong phạm vi dữ liệu lõi V1 không? | A: Giữ NationalTeam và các quan hệ dữ liệu nền trong V1; gameplay triển khai sau | ĐÃ XÁC NHẬN — 2026-12-22 |
-| Q-003 | Có cần quản lý sân vận động ngay trong data foundation V1 không? | A: Có entity Stadium tối thiểu; asset 3D/đồ họa sân để giai đoạn sau | Match, Stadium |
+| Q-003 | Có cần quản lý sân vận động ngay trong data foundation V1 không? | A: Có Stadium ID và metadata định danh/địa điểm tối thiểu; asset trình diễn để sau | ĐÃ XÁC NHẬN — 2026-12-22 |
 | Q-004 | SaveProfile có đại diện một slot lưu offline hay một danh tính người chơi? | Tạm định nghĩa là một hồ sơ tiến trình/slot; cần chốt quan hệ với nhiều slot và backup | CardInventory, offline save |
 | Q-005 | Có chấp nhận dùng ID nội bộ opaque (UUID/ULID) thay vì mã có ý nghĩa không? | Có; mã hiển thị/external ID tách riêng | PK, import, migration |
 | Q-006 | CardVariant dùng bảng chung hay tách thẻ cầu thủ/HLV? | Một bảng chung với XOR profile reference; nếu DB không hỗ trợ tốt thì tách hai bảng | PSCIS và DEC-003 |
@@ -193,7 +195,8 @@ AUD-001 chỉ được coi là hoàn tất khi:
 
 - Q-001: ĐÃ XÁC NHẬN — phương án C.
 - Q-002: ĐÃ XÁC NHẬN — phương án A; NationalTeam thuộc nền tảng dữ liệu V1, gameplay đội tuyển để giai đoạn sau.
-- Đã hoàn thành: phương án bản đồ thực thể, phân lớp, khóa, quan hệ và danh sách câu hỏi; Q-001 đã được người dùng xác nhận phương án C.
+- Q-003: ĐÃ XÁC NHẬN — phương án A; Stadium có định danh và metadata tối thiểu trong V1, asset trình diễn để sau.
+- Đã hoàn thành: phương án bản đồ thực thể, phân lớp, khóa, quan hệ và danh sách câu hỏi; Q-001 đến Q-003 đã được người dùng xác nhận.
 - Chưa hoàn thành: phê duyệt thiết kế, schema vật lý, migration, validation, import và sửa workbook.
 - Không có quyết định nào trong QLDA-002 được tự động thay đổi bởi tài liệu này.
 
