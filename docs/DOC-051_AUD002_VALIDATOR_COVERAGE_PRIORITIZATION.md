@@ -157,4 +157,4 @@ DOC-050 D-01..D-06 approval authorizes this planning and validator work. It does
 - Added timezone-aware ISO-8601 validation for assessed observation timestamps.
 - Rejected non-finite raw values and non-finite/boolean rate numerators or denominators.
 - Added four unit tests for measure ownership, unknown measures, timestamp timezone and NaN values.
-- CI for this increment is recorded separately after the workflow completes; no measurement validity claim is implied.
+- GitHub Actions passed 43/43 unit tests after this increment; backlog validation reports 88/88 structural pass. No measurement validity claim is implied.
