@@ -230,3 +230,6 @@
 
 
 | 2026-12-22 | CHG-069 | AUD-002 — phân tích sâu cụm OVL-008 | Đối chiếu workbook V2.1 sheets 04, 20, 22, 27, 36, 37 và DOC-035; tạo DOC-043 tách cue acquisition, defensive threat perception, spatial representation, prediction, marking, team-shape maintenance, pressing choice, challenge timing và interception execution. Bổ sung pairwise scenario tests, opportunity/context controls và temporal-leakage safeguards. Đăng ký DOC-043 trong danh mục tài liệu. Không merge thuộc tính, không tạo measure ID/scoring, không mở OVR hoặc runtime binding. | PROPOSAL — DOMAIN REVIEW REQUIRED |
+
+
+| 2026-12-22 | CHG-070 | AUD-002 — phân tích sâu cụm OVL-009 | Đối chiếu workbook V2.1 sheets 04, 22, 27, 36, 37 và DOC-035/DOC-043; tạo DOC-044 phân biệt quyết định/thời điểm can thiệp (DEF_09), kỹ thuật xoạc bóng (DEF_04) và kỹ thuật tắc bóng đứng (DEF_05). Bổ sung pairwise task contrasts, legal-contact/opportunity controls và attribution giữa decision–execution–outcome. Đăng ký DOC-044 trong danh mục tài liệu. Không merge thuộc tính, không tạo measure ID/scoring, không mở OVR hoặc runtime binding. | PROPOSAL — DOMAIN REVIEW REQUIRED |
