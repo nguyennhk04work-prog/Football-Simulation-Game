@@ -157,6 +157,41 @@ void testInputPermutationDoesNotChangeSolution() {
            "stable target ordering makes solution independent of input order");
 }
 
+void testObliqueManifoldReplayIsBitwiseDeterministic() {
+    const CollisionBodyState ball{{-3.0, -4.0, -2.0}, 1.0};
+    const auto a = constraint(11U, {1.0, 0.0, 0.0});
+    const auto b = constraint(22U, {0.5, 0.8660254037844386, 0.0});
+    const auto c = constraint(33U, {0.0, 0.0, 1.0});
+
+    const auto first = solveNormalImpactManifold(ball, {a, b, c}, 0.0, 128U, 1e-10);
+    const auto replay = solveNormalImpactManifold(ball, {a, b, c}, 0.0, 128U, 1e-10);
+    const auto permuted = solveNormalImpactManifold(ball, {c, a, b}, 0.0, 128U, 1e-10);
+
+    expect(first.status == ManifoldSolveStatus::Converged &&
+               replay.status == ManifoldSolveStatus::Converged &&
+               permuted.status == ManifoldSolveStatus::Converged,
+           "oblique manifold converges on repeated and permuted runs");
+    expect(first.iterations == replay.iterations &&
+               first.maxConstraintResidual == replay.maxConstraintResidual &&
+               first.ballVelocity.x == replay.ballVelocity.x &&
+               first.ballVelocity.y == replay.ballVelocity.y &&
+               first.ballVelocity.z == replay.ballVelocity.z &&
+               first.accumulatedNormalImpulses == replay.accumulatedNormalImpulses,
+           "identical manifold replay is bitwise deterministic");
+    expect(first.iterations == permuted.iterations &&
+               first.maxConstraintResidual == permuted.maxConstraintResidual &&
+               first.ballVelocity.x == permuted.ballVelocity.x &&
+               first.ballVelocity.y == permuted.ballVelocity.y &&
+               first.ballVelocity.z == permuted.ballVelocity.z,
+           "stable contact identity ordering makes oblique solve permutation deterministic");
+    expect(first.accumulatedNormalImpulses.size() == 3U &&
+               permuted.accumulatedNormalImpulses.size() == 3U &&
+               first.accumulatedNormalImpulses[0] == permuted.accumulatedNormalImpulses[1] &&
+               first.accumulatedNormalImpulses[1] == permuted.accumulatedNormalImpulses[2] &&
+               first.accumulatedNormalImpulses[2] == permuted.accumulatedNormalImpulses[0],
+           "permuted replay keeps impulses aligned with original contact identities");
+}
+
 void testSupportAccelerationCancelsInwardGravity() {
     const std::vector<ContactGeometry> contacts{
         {{0.0, 0.0, 1.0}, {}, 0.0}};
@@ -402,6 +437,7 @@ int main() {
     testSharedTargetSolutionIsPermutationInvariant();
     testSolverDoesNotConvergeWithActiveConstraintOverspeed();
     testSameTargetRejectsInconsistentInitialBodyState();
+    testObliqueManifoldReplayIsBitwiseDeterministic();
     testSupportAccelerationCancelsInwardGravity();
     testSupportAccelerationHandlesMultipleNormals();
     testSeparatingAccelerationIsUnchanged();
