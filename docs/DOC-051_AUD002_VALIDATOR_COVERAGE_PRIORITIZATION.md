@@ -113,6 +113,7 @@ Do not use a generic success percentage as the primary measure where the constru
 
 Existing:
 - six representative pilot observation contracts in `validator.py`;
+- W0 hardening guards: each pilot measure ID must belong to its attribute; assessed timestamps must be timezone-aware ISO-8601; raw values and rate numerator/denominator must be finite;
 - structural checks for the 88-row attribute registry, 88-row brief coverage and 14 overlap clusters;
 - CI workflow for Python unit tests and structural registry validation;
 - new 88-row `validator_backlog.csv` and its structural safety check.
@@ -150,3 +151,10 @@ A passing CI run demonstrates structural backlog integrity and unit-test success
 ## 8. Governance statement
 
 DOC-050 D-01..D-06 approval authorizes this planning and validator work. It does not approve attribute merges/splits, new score anchors, empirical validity, production persistence or gameplay use. The 88-row backlog is a work queue; the six existing pilot contracts remain the only attribute-level validator implementations at this checkpoint.
+
+### W0 hardening increment — 2026-12-22
+- Added explicit attribute-to-measure ownership for all scalar measure IDs in the six pilot contracts.
+- Added timezone-aware ISO-8601 validation for assessed observation timestamps.
+- Rejected non-finite raw values and non-finite/boolean rate numerators or denominators.
+- Added four unit tests for measure ownership, unknown measures, timestamp timezone and NaN values.
+- CI for this increment is recorded separately after the workflow completes; no measurement validity claim is implied.
