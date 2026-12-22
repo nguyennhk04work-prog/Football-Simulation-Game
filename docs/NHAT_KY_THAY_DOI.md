@@ -1,7 +1,7 @@
 # QLDA-005 — Nhật ký thay đổi dự án
 
 - **Mã tài liệu:** QLDA-005
-- **Phiên bản:** 1.8.15
+- **Phiên bản:** 1.8.16
 - **Trạng thái:** ĐANG THEO DÕI
 - **Ngày cập nhật:** 2026-12-22
 
@@ -336,3 +336,4 @@
 | 2026-12-22 | CHG-116 | AUD-002 W1 — shared first touch | Bổ sung guard draft v0.5 cho canonical event/opportunity ID và denominator membership; thêm 3 kiểm thử âm tổng hợp; giữ nguyên production v0.4.0; GitHub Actions run #61 SUCCESS. Chưa giải quyết alias ID của cùng tiếp xúc vật lý, reachability, lifecycle hoặc post-contact horizon. | ĐÃ GHI NHẬN |
 | 2026-12-22 | CHG-117 | AUD-002 W1 — FT reachability evidence | Bổ sung semantic guard cho annotation adjudication: tham chiếu phải tồn tại, target trùng opportunity, evidence-window event hợp lệ và không đảo thứ tự; thêm 2 kiểm thử âm tổng hợp. Không phán quyết reachability thực tế; production v0.4.0 không đổi. | ĐÃ GHI NHẬN |
 | 2026-12-22 | CHG-118 | AUD-002 W1 — FT dedup assertion | Bổ sung kiểm tra tham chiếu annotation khử trùng lặp: phải tồn tại, target đúng first-contact event, evidence-window resolve và không đảo thời gian; thêm 2 kiểm thử âm tổng hợp. CI #69 SUCCESS. Chưa phát hiện alias vật lý giữa các ID khác nhau; production v0.4.0 không đổi. | ĐÃ GHI NHẬN |
+| 2026-12-22 | CHG-119 | AUD-002 W1 — source event identity | Bổ sung cặp source_system_id + source_event_id trong schema draft; kiểm tra đủ cặp và chống trùng trong cùng namespace, cho phép trùng ID cục bộ giữa các nguồn khác nhau. 3 test tổng hợp; CI #74 SUCCESS. Chưa giải quyết alias tiếp xúc vật lý xuyên nguồn. | ĐÃ GHI NHẬN |
