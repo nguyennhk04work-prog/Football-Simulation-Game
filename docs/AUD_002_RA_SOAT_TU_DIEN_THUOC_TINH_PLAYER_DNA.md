@@ -1,10 +1,10 @@
-<!-- DOC-016 | AUD-002 — Rà soát và chuẩn hóa từ điển thuộc tính Player DNA | Phiên bản 0.2.0 | BẢN RÀ SOÁT, CHỜ DUYỆT | 2026-12-22 -->
+<!-- DOC-016 | AUD-002 — Rà soát và chuẩn hóa từ điển thuộc tính Player DNA | Phiên bản 0.3.0 | BẢN RÀ SOÁT, CHỜ DUYỆT | 2026-12-22 -->
 
 # DOC-016 — AUD-002: Rà soát và chuẩn hóa từ điển thuộc tính Player DNA
 
 - Mã: DOC-016
-- Phiên bản: 0.1.0
-- Trạng thái: AUD-002 ĐANG TRIỂN KHAI; NHÓM KỸ THUẬT CÓ BẢN NHÁP CHỜ DUYỆT
+- Phiên bản: 0.3.0
+- Trạng thái: AUD-002 ĐANG TRIỂN KHAI; NHÓM KỸ THUẬT VÀ THỂ CHẤT CÓ BẢN NHÁP CHỜ DUYỆT
 - Ngày: 2026-12-22
 - Đầu vào: workbook V1.1 đã duyệt; DOC-011 v1.0.1; DOC-012 v1.0.1; DOC-014 v1.0.0.
 - Phạm vi: 88 thuộc tính trong sheet 04; đối chiếu taxonomy Player DNA chín nhóm; rà ranh giới với kỹ năng, đặc tính, archetype, hành vi AI và trạng thái phong độ.
@@ -133,3 +133,36 @@ Các ranh giới quan trọng:
 - Mỗi thuộc tính phải có tác động xác định lên biến mô phỏng, có giới hạn và không nhân đôi tác động của thuộc tính khác.
 - Chất lượng thực thi phải được tách khỏi nhận thức, quyết định, vị trí, chất lượng cơ hội và năng lực đồng đội.
 - Kết quả phải kiểm tra được bằng telemetry; không dùng cảm nhận chủ quan làm tiêu chí duy nhất.
+
+
+## 11. AUD-002 — nhóm Thể chất: bản chuẩn hóa đề xuất
+
+**Trạng thái:** BẢN NHÁP THIẾT KẾ; CHƯA ĐƯỢC DUYỆT/CHƯA HIỆU CHUẨN.
+
+Đã lập định nghĩa thao tác riêng cho 11/11 thuộc tính Thể chất trong workbook V1.4, sheet `19_AUD002_THE_CHAT`. Mỗi thuộc tính có ranh giới gần nghĩa, phân lớp dữ liệu, chiều giá trị, subsystem mô phỏng dự kiến, scenario test phân biệt và ghi chú đo lường. Sheet gốc `04_TU_DIEN_THUOC_TINH` được giữ nguyên.
+
+### 11.1. Ranh giới khái niệm trọng yếu
+
+- **Tăng tốc** đo khả năng tăng vận tốc ở đoạn đầu; **Tốc độ tối đa** đo vận tốc đỉnh sau khi có đủ quãng chạy.
+- **Sức mạnh** đo khả năng tạo/chống lực; **Sức bùng nổ** đo tốc độ phát triển lực trong thời gian ngắn; **Tăng tốc** là kết quả vận động chạy, không phải phép đo thay thế cho hai năng lực trên.
+- **Nhanh nhẹn** tập trung giảm tốc/đổi hướng/tái tăng tốc; **Phối hợp cơ thể** tập trung điều phối thời điểm và quan hệ giữa các phân đoạn cơ thể; **Thăng bằng** tập trung duy trì/khôi phục ổn định tư thế.
+- **Sức bật** là năng lực bật và tiếp đất; không đồng nhất với kỹ năng **Đánh đầu**.
+- **Thể lực** là khả năng chịu tải và duy trì hiệu suất trong giai đoạn dài; **Khả năng hồi phục** là tốc độ phục hồi sau tải hoặc giữa các đợt gắng sức.
+- **Độ linh hoạt** phải đo biên độ vận động chức năng; biên độ lớn hơn không mặc nhiên tốt hơn và có thể cần lưu theo từng khớp/vùng cơ thể.
+
+### 11.2. Các điểm chưa chốt và rủi ro cần kiểm chứng
+
+1. **Tăng tốc – Sức bùng nổ – Sức mạnh** có quan hệ sinh cơ học và tương quan cao; phải chứng minh giá trị phân biệt qua test, tránh nhân đôi tác động trong mô phỏng.
+2. **Nhanh nhẹn – Phối hợp cơ thể – Thăng bằng** cần scenario riêng để xác định biến đầu ra khác nhau; không dùng một điểm tổng quát cho mọi hành vi vận động.
+3. **Thể lực – Khả năng hồi phục** phải được kiểm tra bằng bài test tải lặp và khoảng nghỉ chuẩn hóa; không dùng tổng quãng đường chạy làm đại diện duy nhất.
+4. **Độ linh hoạt** không nên thưởng tuyến tính theo biên độ cực đại; cần xác định vùng chức năng và ngưỡng phù hợp nhiệm vụ.
+5. Các đại lượng vật lý nên giữ đơn vị đo thực (m/s, s, m/s², N, cm, độ...) trước khi cân nhắc ánh xạ sang điểm game. Không giả định mọi thuộc tính có cùng thang đo 0–99.
+6. Phân lớp “Năng lực nền theo mùa” là đề xuất cho cả 11 mục; trạng thái mệt mỏi/hồi phục thực tế vẫn phải được mô hình hóa riêng theo thời gian, lịch thi đấu và tải vận động.
+
+### 11.3. Điều kiện chấp nhận thiết kế
+
+- Scenario phải kiểm soát mặt sân, giày, khối lượng cơ thể, tư thế xuất phát, hướng lực, thời gian nghỉ và các yếu tố gây nhiễu liên quan.
+- Mỗi thuộc tính phải có phép đo hoặc proxy có thể lặp lại; ghi rõ sai số và điều kiện áp dụng.
+- Các cặp thuộc tính có tương quan phải chứng minh được khả năng phân biệt; nếu không, xem xét hợp nhất hoặc đổi cấu trúc biểu diễn sau khi có bằng chứng.
+- Trait thể chất chỉ cung cấp năng lực nền; fatigue, recovery state và injury state trong trận là biến trạng thái riêng, không được ghi đè vào hồ sơ mùa.
+- Chưa gán trọng số OVR và chưa cộng trực tiếp điểm thuộc tính vào kết quả trận đấu.
