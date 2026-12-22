@@ -149,7 +149,7 @@ WorldStepResult stepWorld(const WorldStepInput& input) {
                     result.remainingSeconds * planeHit->timeFraction;
                 const BallMotionState impactState = integrateConstantAcceleration(
                     {result.ball.center, result.ballBody.velocity},
-                    input.ballAcceleration, contactAdvance
+                    activeAcceleration, contactAdvance
                 );
                 const CollisionBodyState impactBallBody{
                     impactState.velocity, result.ballBody.inverseMass
@@ -187,7 +187,7 @@ WorldStepResult stepWorld(const WorldStepInput& input) {
             numeric::Interval candidateInterval = numeric::Interval::invalid();
             if (acceleratedBall) {
                 const auto certified = sweepAcceleratedSphereAgainstTranslatingCapsuleCertified(
-                    result.ball.center, result.ballBody.velocity, input.ballAcceleration,
+                    result.ball.center, result.ballBody.velocity, activeAcceleration,
                     result.remainingSeconds, result.ball.radius, player.capsule,
                     player.body.velocity);
                 if (certified.status == CcdQueryStatus::Uncertain) {
@@ -234,9 +234,9 @@ WorldStepResult stepWorld(const WorldStepInput& input) {
                     if (!candidate.normalResponse.applied &&
                         !candidate.frictionResponse.applied) {
                         const double inwardAcceleration =
-                            input.ballAcceleration.x * candidate.hit->contact.normal.x +
-                            input.ballAcceleration.y * candidate.hit->contact.normal.y +
-                            input.ballAcceleration.z * candidate.hit->contact.normal.z;
+                            activeAcceleration.x * candidate.hit->contact.normal.x +
+                            activeAcceleration.y * candidate.hit->contact.normal.y +
+                            activeAcceleration.z * candidate.hit->contact.normal.z;
                         if (inwardAcceleration < 0.0) {
                             result.status = WorldStepStatus::NumericalUncertainty;
                             return result;
@@ -328,7 +328,7 @@ WorldStepResult stepWorld(const WorldStepInput& input) {
         const double advance = result.remainingSeconds * earliest;
         const BallMotionState ballAtContact = integrateConstantAcceleration(
             {result.ball.center, result.ballBody.velocity},
-            input.ballAcceleration, advance
+            activeAcceleration, advance
         );
         result.ball.center = ballAtContact.position;
         result.ballBody.velocity = ballAtContact.velocity;
