@@ -218,3 +218,6 @@
 
 
 | 2026-12-22 | CHG-065 | AUD-002 — phân tích sâu cụm OVL-004 | Đối chiếu membership OVL-004 với ledger và định nghĩa trong workbook sheets 18, 27, 04; tạo DOC-039 tách dứt điểm, sút xa, lực sút, vô-lê, đánh đầu và độ xoáy theo event/task riêng. Làm rõ lựa chọn sút, di chuyển trong vòng cấm, bình tĩnh và bối cảnh thủ môn là biến liên quan/cross-cluster, không tự nhập vào năng lực thực thi. Không tạo measure ID, scoring, OVR hay runtime binding. | PROPOSAL — DOMAIN REVIEW REQUIRED |
+
+
+| 2026-12-22 | CHG-066 | AUD-002 — phân tích sâu cụm OVL-005 | Đối chiếu trực tiếp workbook sheets 04, 19, 25, 27 và ledger OVL-005; tạo DOC-040 phân biệt tăng tốc, nhanh nhẹn, bán kính xoay người, đổi hướng và tốc độ bước đầu. Xác định PHY_03/MOVE_03 là cặp có nguy cơ trùng lặp cao nhất; MOVE_03 là merge/child-profile candidate chờ kiểm chứng. Tách planned/reactive agility và cue latency; kiểm soát entry speed, with-ball/without-ball, traction và animation/input latency. Ghi rõ giới hạn nguồn: chưa có interaction rows chuyên biệt cho cụm này. Không tạo measure ID, scoring, OVR hoặc runtime binding. | PROPOSAL — DOMAIN REVIEW REQUIRED |
