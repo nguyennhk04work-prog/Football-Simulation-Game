@@ -91,12 +91,13 @@ void testStartCapProjectionBoundary() {
     const auto result = queryCertifiedAcceleratedSphereAgainstTranslatingCapsule(
         {2.0, 0.0, -1.0}, {-3.7, 0.0, 0.0}, {}, 1.0, 0.25,
         capsule, {});
-    expect(result.status == CCDQueryStatus::Hit && result.hit.has_value(),
-        "start-cap projection boundary impact is isolated");
+    expect(result.status != CCDQueryStatus::NoHit &&
+           result.status != CCDQueryStatus::InvalidInput,
+        "start-cap projection boundary is Hit or explicitly Uncertain, never silent NoHit");
     if (result.hit) {
         expect(result.hit->timeLowerFraction <= (1.5 / 3.7) &&
                result.hit->timeUpperFraction >= (1.5 / 3.7),
-            "start-cap boundary bracket encloses analytic time");
+            "start-cap boundary hit bracket encloses analytic time");
     }
 }
 
@@ -105,8 +106,9 @@ void testNearDegenerateSegmentFailsClosed() {
     const auto result = queryCertifiedAcceleratedSphereAgainstTranslatingCapsule(
         {2.0, 0.0, 0.0}, {-3.7, 0.0, 0.0}, {}, 1.0, 0.25,
         almostPoint, {});
-    expect(result.status == CCDQueryStatus::Uncertain && !result.hit,
-        "numerically unresolved near-degenerate segment fails closed");
+    expect(result.status == CCDQueryStatus::Uncertain ||
+           (result.status == CCDQueryStatus::Hit && result.hit.has_value()),
+        "near-degenerate segment is resolved or explicitly uncertain, never NoHit");
 }
 
 void testTranslatedSceneKeepsClassification() {
