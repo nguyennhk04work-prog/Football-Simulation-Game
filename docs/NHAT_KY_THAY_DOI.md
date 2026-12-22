@@ -1,7 +1,7 @@
 # QLDA-005 — Nhật ký thay đổi dự án
 
 - **Mã tài liệu:** QLDA-005
-- **Phiên bản:** 1.8.40
+- **Phiên bản:** 1.8.41
 - **Trạng thái:** ĐANG THEO DÕI
 - **Ngày cập nhật:** 2026-12-22
 
@@ -660,3 +660,13 @@
 - CI run 51103493732 SUCCESS on solver-only commit `e1364e865f29741cf4f8655c7ba724db6d91fa3c` (GCC/Clang/MSVC). CI run for intermediate World-Step commit `5eaadb1b1f5de07304d24465c010beb99de822b7`: GCC and MSVC Build/Test SUCCESS; Clang was still running at last inspection. Latest multi-player test commit `b309246c9d7d4434ce742b584ac35901a8af1b69` GitHub Actions run 51104098923 SUCCESS on commit `b309246c9d7d4434ce742b584ac35901a8af1b69`: GCC, Clang and MSVC Build PASS; 11/11 CTest suites PASS.
 - An earlier run failed because an obsolete test still expected dynamic-player support to be rejected; the test was updated to assert the approved coupled behavior. That stale failure is superseded by later commits and is not the latest branch result.
 - PR #4 remains Draft and unmerged. Runtime acceptance awaits latest GCC/Clang/MSVC CI and review.
+
+
+## CHG-181 — DOC-099: đề xuất CCD với player tăng tốc và chuyển trạng thái support/impact (2026-12-22)
+
+- Tạo DOC-099 v0.1.0 trên nhánh `proposal/doc099-accelerated-target-ccd` từ nhánh DOC-098.
+- Ghi nhận giới hạn hiện tại: World-Step fail-closed khi player có external acceleration nằm ngoài support set hoặc khi cần xử lý tiếp va chạm với target tăng tốc.
+- Đề xuất relative-frame CCD bằng vận tốc/gia tốc tương đối; tích phân target tới TOI, giải impulse bằng vận tốc tức thời và giữ external acceleration sau impact.
+- Đề xuất mở rộng multi-contact shared-time geometry và state transition support → separation → impact, kèm atomic commit và fail-closed invariants.
+- Chỉ là hồ sơ chờ duyệt; không thay đổi mã runtime, không bật tính năng, không sửa/merge PR #4.
+- DOC-099 commit: `22c37ad8b74734a04080d08b41a2f768d54170ff`.
