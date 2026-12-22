@@ -400,3 +400,11 @@ Rà soát source xác nhận TOI interval được chứng nhận, nhưng `Certi
 - Added endpoint/clamp-transition and acceleration-width regression cases.
 - CI #51079419632 SUCCESS on GCC, Clang and MSVC; all three Build PASS and 11/11 CTest PASS.
 - Phase 1 is verified as a standalone primitive only. The World-Step integration gate, multi-contact cluster coordinator and production tolerance calibration remain open.
+
+
+## DOC-094 Phase 3 — shared event-time selector foundation (2026-12-22)
+
+- Added deterministic `selectSharedContactEventTime()`: midpoint of the common TOI intersection, with invalid/range checks and singleton support.
+- Added regression tests for deterministic repeatability and invalid intervals.
+- This helper does not certify contact geometry and is not wired into World-Step. Each candidate must still pass DOC-095 point/normal/residual enclosure at the same selected time before a manifold may be solved.
+- Three-toolchain verification for this latest helper/test change is pending; do not treat the earlier DOC-095 Phase 1 CI result as covering this new helper.
