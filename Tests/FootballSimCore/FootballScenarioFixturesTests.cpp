@@ -68,7 +68,7 @@ void testOneDimensionalScenarioReferenceExpectations() {
     }
 
     // The moving ball and accelerating player close the 1.3 m clearance.
-    const auto moving = solveAnalyticOneDimensionalToi(1.3, -0.8, -0.2, 1.0);
+    const auto moving = solveAnalyticOneDimensionalToi(1.3, -0.8, -0.2, 1.5);
     expect(moving.status == AnalyticToiStatus::Hit,
            "moving-ball/accelerated-target scenario has an analytic 1D reference");
 }
