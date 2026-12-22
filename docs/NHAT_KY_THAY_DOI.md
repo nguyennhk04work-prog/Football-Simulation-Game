@@ -416,3 +416,11 @@
 - CMake Configure, warning-as-error Build, and all CTest suites passed, including the dedicated `ball_player_contact_tests`.
 - Run #38 exposed a multi-character newline literal in the new test output; corrected the test literal, and run #39 verified the correction. No production collision algorithm change was needed for this test-fixture fix.
 - DOC-081 and DOC-009 registry updated. Empirical gameplay validation and collider/material calibration remain open.
+
+
+## CHG-154 — Kick, Pass and Trap Action Primitives (2026-12-22)
+
+- Added `BallInteraction.h/.cpp` with kick/pass impulse actions and a velocity-relative trap response.
+- Kick/pass share the same impulse-to-velocity primitive; their direction and magnitude are caller supplied. Pass targeting/assistance is not part of this layer.
+- Trap retention is caller supplied in [0,1]; no physical calibration is claimed.
+- Added dedicated `ball_interaction_tests`; CI verification pending. See DOC-082.
