@@ -136,8 +136,6 @@ def validate_v050_extensions(doc: dict[str, Any]) -> list[str]:
                 closure_time = event_times.get(cue.get("closure_event_id"))
                 if onset_time is not None and closure_time is not None and closure_time < onset_time:
                     errors.append(f"V050_CUE_CLOSURE_PRECEDES_ONSET:{namespace}:{cid}")
-                if onset_time is not None and closure_time is not None and closure_time < onset_time:
-                    errors.append(f"V050_CUE_CLOSURE_PRECEDES_ONSET:{namespace}:{cid}")
             view = views.get(cue.get("actor_view_ref"))
             if view is None:
                 errors.append(f"V050_DANGLING_CUE_ACTOR_VIEW:{namespace}:{cid}:{cue.get('actor_view_ref')}")
