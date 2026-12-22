@@ -308,6 +308,19 @@ void testSweptSpherePlaneInitialOverlapAndMiss() {
     ).has_value(), "sweep remaining above plane misses");
 }
 
+void testSweptSpherePlaneReportsDeepInitialPenetration() {
+    const auto overlap = sweepSphereAgainstPlane(
+        {0.0, 0.0, -0.5}, {0.0, 0.0, 2.0}, 1.0,
+        {{0.0, 0.0, 1.0}, 0.0}
+    );
+    expect(overlap.has_value(), "sphere starting behind plane reports initial overlap");
+    if (overlap) {
+        expectNear(overlap->timeFraction, 0.0, "deep initial overlap is reported at time zero");
+        expectNear(overlap->contact.penetration, 1.5,
+                   "deep initial overlap reports signed-distance penetration");
+    }
+}
+
 void testSweptSpherePlaneSupportsArbitraryOrientation() {
     const auto hit = sweepSphereAgainstPlane(
         {5.0, 0.0, 0.0}, {-5.0, 0.0, 0.0}, 1.0,
@@ -440,6 +453,7 @@ int main() {
     testSweptSphereRejectsInvalidInputs();
     testSweptSphereDetectsPlaneCrossing();
     testSweptSpherePlaneInitialOverlapAndMiss();
+    testSweptSpherePlaneReportsDeepInitialPenetration();
     testSweptSpherePlaneSupportsArbitraryOrientation();
     testSweptSpherePlaneRejectsInvalidInputs();
     testMutualCollisionFiltering();
