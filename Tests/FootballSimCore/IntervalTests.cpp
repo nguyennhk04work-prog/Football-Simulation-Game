@@ -2,6 +2,7 @@
 #include "FootballSimCore/IntervalPolynomial.h"
 #include "FootballSimCore/IntervalRootIsolation.h"
 
+#include <cfenv>
 #include <cmath>
 #include <iostream>
 #include <limits>
@@ -158,6 +159,21 @@ void testRootIsolationReturnsUncertainForInvalidCoefficients() {
            "invalid polynomial coefficients fail closed");
 }
 
+
+void testUnsupportedRoundingModeFailsClosed() {
+    const int original = std::fegetround();
+    if (std::fesetround(FE_DOWNWARD) == 0) {
+        const auto sum = Interval::point(1.0) + Interval::point(2.0);
+        expect(!sum.isValid(),
+               "non-nearest floating-point rounding mode fails closed");
+        (void)std::fesetround(original);
+    } else {
+        expect(false, "test environment supports changing floating-point rounding mode");
+    }
+    expect(Interval::environmentSupported(),
+           "test restores supported round-to-nearest environment");
+}
+
 }  // namespace
 
 int main() {
@@ -175,6 +191,7 @@ int main() {
     testRootIsolationProvesPolynomialMiss();
     testRootIsolationReturnsUncertainForTangency();
     testRootIsolationReturnsUncertainForInvalidCoefficients();
+    testUnsupportedRoundingModeFailsClosed();
     if (failures != 0) {
         std::cerr << failures << " interval assertion(s) failed\n";
         return 1;
