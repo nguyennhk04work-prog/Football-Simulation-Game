@@ -96,10 +96,14 @@ WorldStepResult stepWorld(const WorldStepInput& input) {
         std::size_t selectedIndex = 0U;
         SweptBallPlayerContactResult selected{};
         double earliest = 2.0;
+        double earliestLower = 2.0;
+        double earliestUpper = 2.0;
         bool selectedIsPlane = false;
 
         if (input.staticPlane && !ignoredPlaneAtCurrentTime) {
             std::optional<SweptSphereHit> planeHit;
+            double planeLower = 0.0;
+            double planeUpper = 0.0;
             if (acceleratedBall) {
                 const auto certified = queryCertifiedAcceleratedSphereAgainstPlane(
                     result.ball.center, result.ballBody.velocity, input.ballAcceleration,
@@ -111,6 +115,8 @@ WorldStepResult stepWorld(const WorldStepInput& input) {
                     return result;
                 }
                 if (certified.status == CCDQueryStatus::Hit && certified.hit) {
+                    planeLower = certified.hit->timeLowerFraction;
+                    planeUpper = certified.hit->timeUpperFraction;
                     const double fraction = certified.hit->timeLowerFraction +
                         (certified.hit->timeUpperFraction -
                          certified.hit->timeLowerFraction) * 0.5;
@@ -124,6 +130,8 @@ WorldStepResult stepWorld(const WorldStepInput& input) {
             if (planeHit) {
                 found = true;
                 earliest = planeHit->timeFraction;
+                earliestLower = planeLower;
+                earliestUpper = planeUpper;
                 selectedIsPlane = true;
                 selected.hit = planeHit;
                 const double contactAdvance =
@@ -165,6 +173,8 @@ WorldStepResult stepWorld(const WorldStepInput& input) {
                 player.body.velocity.z * result.remainingSeconds
             };
             SweptBallPlayerContactResult candidate{};
+            double candidateLower = 0.0;
+            double candidateUpper = 0.0;
             if (acceleratedBall) {
                 const auto certified = queryCertifiedAcceleratedSphereAgainstTranslatingCapsule(
                     result.ball.center, result.ballBody.velocity, input.ballAcceleration,
@@ -177,6 +187,8 @@ WorldStepResult stepWorld(const WorldStepInput& input) {
                     return result;
                 }
                 if (certified.status == CCDQueryStatus::Hit && certified.hit) {
+                    candidateLower = certified.hit->timeLowerFraction;
+                    candidateUpper = certified.hit->timeUpperFraction;
                     const double fraction = certified.hit->timeLowerFraction +
                         (certified.hit->timeUpperFraction -
                          certified.hit->timeLowerFraction) * 0.5;
@@ -229,16 +241,41 @@ WorldStepResult stepWorld(const WorldStepInput& input) {
                     playerDisplacement, result.ballBody, player.body,
                     input.restitution, input.frictionCoefficient
                 );
+                if (candidate.hit) {
+                    candidateLower = candidate.hit->timeFraction;
+                    candidateUpper = candidate.hit->timeFraction;
+                }
             }
             if (!candidate.hit) {
                 continue;
             }
             const double time = candidate.hit->timeFraction;
-            if (!found || time < earliest ||
-                (time == earliest && !selectedIsPlane &&
-                 player.id < result.players[selectedIndex].id)) {
+            bool candidateIsEarlier = !found;
+            if (found) {
+                if (candidateUpper < earliestLower) {
+                    candidateIsEarlier = true;
+                } else if (candidateLower > earliestUpper) {
+                    candidateIsEarlier = false;
+                } else {
+                    const bool exactSameTime =
+                        candidateLower == candidateUpper &&
+                        earliestLower == earliestUpper &&
+                        candidateLower == earliestLower;
+                    if (!exactSameTime) {
+                        // Certified TOI brackets overlap: their event order is
+                        // not proven. Never sort them by midpoint.
+                        result.status = WorldStepStatus::UncertainCCD;
+                        return result;
+                    }
+                    candidateIsEarlier = !selectedIsPlane &&
+                        player.id < result.players[selectedIndex].id;
+                }
+            }
+            if (candidateIsEarlier) {
                 found = true;
                 earliest = time;
+                earliestLower = candidateLower;
+                earliestUpper = candidateUpper;
                 selectedIndex = i;
                 selected = candidate;
                 selectedIsPlane = false;
