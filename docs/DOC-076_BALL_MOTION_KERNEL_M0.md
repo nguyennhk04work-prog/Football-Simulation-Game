@@ -59,3 +59,11 @@ This is not a complete football ball-physics model. It does not yet model spin, 
 2. Add kick/trap action contracts that produce impulses from contact geometry, limb motion and player intent; do not invent gameplay tuning values.
 3. Add continuous collision detection or bounded substeps for fast ball motion before trusting high-speed contacts.
 4. Integrate with Unreal only after portable kernel interfaces and scenario tests stabilize.
+
+
+## Generic impulse response — GitHub Actions #10 SUCCESS
+
+- Added `BallMotionSimulator::applyImpulse(state, impulse, mass)`, applying Δv = impulse / mass while preserving position.
+- Tests cover three-axis response, inverse-mass scaling, zero impulse, invalid/non-positive mass, non-finite inputs and overflow rejection.
+- GitHub Actions [C++ Simulation Core run #10](https://github.com/nguyennhk04work-prog/Football-Simulation-Game/actions/runs/51038978280) completed **SUCCESS** on commit `127ad2ca93ce863128bd8814533474d71b2f7cfb`; CMake configure/build and both CTest suites passed.
+- This remains a generic momentum primitive, not a kick/pass/trap model. No ball-player contact geometry, collision filtering, continuous collision detection, real-world mass/impulse tuning or Unreal integration is claimed.
