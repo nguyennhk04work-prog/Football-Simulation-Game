@@ -1071,3 +1071,9 @@ Trước khi thay đổi nội dung đã duyệt, kiểm tra sổ quyết địn
 - Bổ sung kiểm thử initial touch khi approaching, separating, separating rồi tái tiếp xúc; gia tốc rất nhỏ khác 0; tọa độ world dịch lớn (cỡ 1e9); từ chối acceleration/capsule velocity không hữu hạn.
 - CI #117 SUCCESS: Configure, warning-as-error Build và 7/7 CTest suites PASS.
 - Các kiểm thử này tăng coverage; không thay thế formal interval proof, uncertainty result, exhaustive regime-boundary tests hoặc resting-contact solver.
+
+## 11.14 Kiểm thử guard resting-contact dưới gia tốc — CI #118 (2026-12-22)
+
+- Bổ sung test xác nhận World-Step fail-fast khi bóng đang chạm cầu thủ, không có impulse response và gia tốc hướng vào contact normal; đồng thời xác nhận bóng đang chạm nhưng gia tốc hướng ra ngoài được phép rời tiếp xúc.
+- CI #118 SUCCESS: Configure, warning-as-error Build và 7/7 CTest suites PASS.
+- Đây là guard an toàn tạm thời, không phải resting-contact solver; trạng thái DOC-092 vẫn IMPLEMENTED CANDIDATE.
