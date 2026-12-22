@@ -33,7 +33,8 @@ Chơi được trận thử từ đầu đến cuối; di chuyển, nhận/chuy�
 Multiplayer online, live-service bắt buộc, cloud save, cửa hàng online, esports server và bản quyền chính thức chưa phải cam kết.
 
 ## Quản trị yêu cầu
-- **Confirmed:** người dùng xác nhận.
-- **Proposed:** phương án đề xuất.
-- **Open decision:** cần thử nghiệm/quyết định sau.
-Khi có mâu thuẫn, ưu tiên yêu cầu xác nhận mới nhất và cập nhật tài liệu liên quan.
+Áp dụng quy chế QLDA-001 tại [Quy chế quản lý dự án](QUY_CHE_QUAN_LY_DU_AN.md). Người dùng là người phê duyệt cuối cùng. Đề xuất không tự trở thành quyết định. Mọi thay đổi đối với nội dung đã duyệt phải có đề xuất sửa đổi và được xác nhận trước khi cập nhật.
+
+Trạng thái quản lý chuẩn: ĐỀ XUẤT, ĐÃ DUYỆT, ĐANG THỰC HIỆN, ĐÃ XÁC MINH, TẠM HOÃN, ĐÃ THAY THẾ, ĐÃ HỦY, CHƯA QUYẾT ĐỊNH.
+
+Mọi tài liệu, danh mục, đặc tả, quy chuẩn và bản ghi chính thức phải có mã định danh, định nghĩa, phiên bản và trạng thái. Tiếng Việt là ngôn ngữ chính. GitHub là kho lưu trữ chính thức; báo cáo trạng thái và sổ đăng ký quyết định là điểm tra cứu khi mở phiên làm việc mới.
