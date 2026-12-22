@@ -95,7 +95,7 @@ BallMotionStepResult BallMotionSimulator::stepWithEvents(
         };
 
         // A single horizontal ground plane is the only impact surface modeled.
-        if (nextPosition.z < config_.groundHeight) {
+        if (nextPosition.z <= config_.groundHeight) {
             nextPosition.z = config_.groundHeight;
             if (nextVelocity.z < 0.0) {
                 groundImpact = true;

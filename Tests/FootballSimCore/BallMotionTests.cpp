@@ -56,6 +56,17 @@ void testGroundImpactClampsPenetrationAndBounces() {
     expectNear(next.velocity.z, 1.5, "impact reflects incoming velocity by restitution");
 }
 
+void testExactGroundPlaneArrivalReportsImpact() {
+    const BallMotionSimulator simulator({0.0, 0.0, 0.5, 1.0});
+    const auto result = simulator.stepWithEvents(
+        {{0.0, 0.0, 0.1}, {0.0, 0.0, -1.0}},
+        0.1
+    );
+    expect(result.groundImpact, "arrival exactly on ground plane reports impact");
+    expectNear(result.state.position.z, 0.0, "exact ground-plane arrival is resolved");
+    expectNear(result.state.velocity.z, 0.5, "exact arrival applies restitution");
+}
+
 void testGroundImpactAppliesTangentialRetention() {
     const BallMotionSimulator simulator({0.0, 0.0, 0.5, 0.25});
     const auto next = simulator.step(
@@ -189,6 +200,7 @@ void testInvalidInputsAreRejected() {
 int main() {
     testFreeFlightUsesSemiImplicitEuler();
     testGroundImpactClampsPenetrationAndBounces();
+    testExactGroundPlaneArrivalReportsImpact();
     testGroundImpactAppliesTangentialRetention();
     testZeroRestitutionRemovesDownwardVelocity();
     testGroundImpactEventIsReported();
