@@ -804,13 +804,31 @@
         },
         "expected": {},
         "comparison_mode": {
-          "type": "string"
+          "type": "string",
+          "enum": [
+            "EXACT",
+            "SET_MEMBERSHIP",
+            "REFERENCE_EQUALITY",
+            "MUST_BE_ABSENT"
+          ]
         },
         "rationale": {
           "type": "string"
         },
         "assertion_rule_version": {
           "type": "string"
+        },
+        "evidence_refs": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "minLength": 1
+          },
+          "uniqueItems": true
+        },
+        "adjudication_ref": {
+          "type": "string",
+          "minLength": 1
         }
       },
       "additionalProperties": true
