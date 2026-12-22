@@ -92,3 +92,4 @@ Các tài liệu DOC-017 đến DOC-043 là hồ sơ phân tích/kiểm thử b�
 | Mã | Tệp | Nội dung | Trạng thái |
 |---|---|---|---|
 | DOC-043 | DOC-043_AUD002_DEFENSIVE_ANTICIPATION_PERCEPTION_ACTION_BOUNDARIES.md | OVL-008 — ranh giới nhận thức phòng ngự, nhận thức, không gian, phán đoán và hành động phòng ngự | ĐỀ XUẤT — CHỜ DOMAIN REVIEW |\n| DOC-044 | DOC-044_AUD002_TACKLING_AND_BALL_WINNING_BOUNDARIES.md | OVL-009 — ranh giới kỹ thuật xoạc bóng, tắc bóng đứng và thời điểm tranh chấp | ĐỀ XUẤT — CHỜ DOMAIN REVIEW |\n| DOC-045 | DOC-045_AUD002_GOALKEEPER_HIGH_BALL_CONTROL_BOUNDARIES.md | OVL-010 — ranh giới bắt bóng, kiểm soát bóng bổng, đấm bóng và quyết định băng ra | ĐỀ XUẤT — CHỜ DOMAIN REVIEW |
+| DOC-046 | DOC-046_AUD002_GOALKEEPER_REACTION_DIVE_ANTICIPATION_1V1_BOUNDARIES.md | OVL-011 — ranh giới phản xạ sau tín hiệu, bay người, phán đoán trước cú sút và xử lý 1v1 | ĐỀ XUẤT — CHỜ DOMAIN REVIEW |
