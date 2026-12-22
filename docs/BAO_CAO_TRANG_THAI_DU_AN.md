@@ -1054,3 +1054,14 @@ Trước khi thay đổi nội dung đã duyệt, kiểm tra sổ quyết địn
 - DOC-092 có trạng thái PROPOSAL — NOT APPROVED. Đây là tài liệu thiết kế, không có thay đổi runtime/code vật lý.
 - Guard trong World-Step từ chối accelerated ball step khi danh sách cầu thủ không rỗng phải được giữ nguyên cho tới khi query, kiểm thử độc lập và integration gate đạt yêu cầu.
 - Không có thay đổi OVR/G10, dữ liệu cầu thủ, tham số hiệu chuẩn hoặc gameplay binding.
+
+## 11.12 CCD bóng gia tốc – capsule và tích hợp World-Step — DOC-092 / DEC-028 (2026-12-22)
+
+- Project owner đã duyệt hướng kỹ thuật DOC-092; DEC-028 ghi rõ đây là phê duyệt hướng triển khai, không phải nghiệm thu độ bền số học hay gameplay realism.
+- Đã triển khai query `sweepAcceleratedSphereAgainstTranslatingCapsule()` trong `AcceleratedCapsuleCCD.cpp`. Mô hình hỗ trợ bóng gia tốc không đổi và capsule tịnh tiến tuyến tính; xử lý ba vùng closest-point (start cap/cylinder/end cap) bằng đa thức bậc bốn.
+- Đã tích hợp vào World-Step: so sánh earliest TOI giữa player capsule và static plane, phản hồi bằng vận tốc bóng tại TOI, tiếp tục phần thời gian còn lại với gia tốc không đổi.
+- Đã bỏ guard tổng quát từ chối accelerated ball khi có player list. Vẫn fail-fast nếu contact không tạo impulse nhưng gia tốc hướng vào contact normal; vẫn giữ guard resting ball/plane ở đầu bước.
+- CI #111 SUCCESS cho CCD query; CI #114 SUCCESS cho World-Step integration; CI #115 SUCCESS sau khi bổ sung test mixed plane/player earliest-event, collision filter và stable ID. Các run đều Configure, warning-as-error Build và 7/7 CTest PASS.
+- **Trạng thái:** IMPLEMENTED CANDIDATE. Long-double root isolation và epsilon-scaled near-zero check chưa có formal interval proof; API chưa trả uncertainty/bounded TOI; thiếu adversarial scale/overflow/regime-transition tests và resting-contact/manifold solver. Chưa có calibration hoặc gameplay/Unreal validation.
+- Không thay đổi OVR/G10, workbook Player DNA, schema dữ liệu, card economy hoặc runtime attribute binding.
+- Tài liệu chuẩn: DOC-092; quyết định phê duyệt hướng kỹ thuật: DEC-028.
