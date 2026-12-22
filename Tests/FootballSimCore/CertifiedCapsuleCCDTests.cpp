@@ -131,6 +131,11 @@ void testNearTangentMissReturnsCertifiedNoHit() {
     const auto result = queryCertifiedAcceleratedSphereAgainstTranslatingCapsule(
         {1.500001, 0.0, 0.0}, {-4.0, 0.0, 0.0}, {8.0, 0.0, 0.0},
         1.0, 0.25, capsule, {});
+    if (result.status != CCDQueryStatus::NoHit || result.hit) {
+        std::cerr << "near-tangent miss diagnostic: status="
+                  << static_cast<int>(result.status)
+                  << ", hasHit=" << (result.hit.has_value() ? "true" : "false") << '\\n';
+    }
     expect(result.status == CCDQueryStatus::NoHit && !result.hit,
         "near-tangent capsule miss with positive clearance is certified NoHit");
 }
@@ -141,6 +146,11 @@ void testNearTangentSecantReturnsEarliestBracket() {
         {1.499999, 0.0, 0.0}, {-4.0, 0.0, 0.0}, {8.0, 0.0, 0.0},
         1.0, 0.25, capsule, {});
     const double expected = 0.5 - std::sqrt(1.0e-6 / 4.0);
+    if (result.status != CCDQueryStatus::Hit || !result.hit) {
+        std::cerr << "near-tangent secant diagnostic: status="
+                  << static_cast<int>(result.status)
+                  << ", hasHit=" << (result.hit.has_value() ? "true" : "false") << '\\n';
+    }
     expect(result.status == CCDQueryStatus::Hit && result.hit.has_value(),
         "near-tangent capsule secant returns a certified Hit");
     if (result.hit) {
