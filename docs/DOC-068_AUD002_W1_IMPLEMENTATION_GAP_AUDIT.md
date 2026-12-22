@@ -21,7 +21,7 @@ This audit separates:
 | ID | DOC-063 requirement | Current implementation | Status | Priority |
 |---|---|---|---|---|
 | GAP-01 | Event and observation timestamps are ISO-8601 UTC | Earlier semantic checks accepted naive/local-offset timestamps. Updated to require explicit UTC; four negative tests added. | UTC FIX + CHRONOLOGY GUARDS APPLIED; CI PASS — RUNS 51004992650 AND 51005254533 | P1 |
-| GAP-02 | Assertions declare evidence/adjudication references when domain labels depend on adjudication | Schema assertion definition does not require an evidence/adjudication reference; semantic validator does not validate assertion targets, comparison modes, or evidence links. | PARTIAL / GAP | P1 |
+| GAP-02 | Assertions declare evidence/adjudication references when domain labels depend on adjudication | Schema now restricts comparison modes and supports evidence/adjudication refs; semantic validator checks assertion IDs and resolves supplied refs. It does not yet infer which domain-dependent assertions must carry evidence, nor validate semantic target paths. | PARTIAL / GAP | P1 |
 | GAP-03 | Actor-visible cognitive/perceptual annotations carry visibility evidence and exclude future/omniscient information | Annotation schema requires a generic evidence window, but not a visibility basis, actor-view/occlusion evidence, or adjudication provenance; semantic validator checks references only. | GAP | P1 |
 | GAP-04 | Event and annotation evidence windows preserve valid temporal order and causal meaning | Parent-event chronology, parent-graph acyclicity, and annotation evidence-window chronology are now enforced; equal timestamps remain allowed for declared precision/tie cases. | IMPLEMENTED FOR STRUCTURAL ORDER; DOMAIN CAUSALITY STILL REQUIRES REVIEW | P1 |
 | GAP-05 | Endpoint-specific states and denominator membership remain consistent | Censored endpoints are excluded from endpoint-assessable denominators and ineligible opportunities are blocked from specified denominators. Other endpoint-state/membership combinations are not comprehensively checked. | PARTIAL | P1 |
@@ -31,7 +31,7 @@ This audit separates:
 | GAP-09 | Source registry and definition versions are exact and traceable | Source fields are structurally required; unavailable sources require a reason. No independent source registry/workbook lookup or provenance verification is performed. | PARTIAL | P1 |
 | GAP-10 | Controlled vocabulary and measurement dictionary versions are exact | Fixture-declared references are matched against declared reference lists. The validator does not independently resolve the referenced external definitions or verify their approval status. | PARTIAL | P2 |
 
-## 3. Safe correction completed
+## 3. Safe corrections completed
 
 The semantic validator now rejects event and observation timestamps that:
 - omit timezone information; or
@@ -39,12 +39,12 @@ The semantic validator now rejects event and observation timestamps that:
 
 The implementation accepts explicit UTC timestamps (for example, a trailing `Z` or a zero UTC offset). Four negative tests cover naive and non-UTC-offset timestamps for both event and observation records.
 
-This correction enforces the UTC requirement without introducing any football-domain assumption or changing measurement thresholds. A subsequent additive correction also checks that parent events do not occur after their children, parent-event graphs are acyclic, and annotation evidence windows are chronological. Three additional negative tests cover those cases. GitHub Actions run #37 (51005254533) passed all nine main steps, including the expanded W1 tests and all three synthetic PHY_03 CLI fixtures.
+This correction enforces the UTC requirement without introducing any football-domain assumption or changing measurement thresholds. A subsequent additive correction also checks that parent events do not occur after their children, parent-event graphs are acyclic, and annotation evidence windows are chronological. Three additional negative tests cover those cases. A further assertion-contract change restricts comparison modes to DOC-063's four declared values, supports optional evidence/adjudication references, checks assertion-ID uniqueness, and resolves supplied evidence references. Four additional negative tests cover invalid modes, dangling evidence, and duplicate assertion IDs. GitHub Actions run #37 (51005254533) passed the chronology/UTC stage. The new assertion-contract stage is being checked by run #40; its result must be recorded separately.
 
 ## 4. Recommended next implementation sequence
 
 1. **Maintain CI regression coverage.** Run #37 confirms UTC and chronology guards; preserve these tests as W1 changes continue.
-2. **Strengthen generic assertion contracts.** Validate assertion comparison-mode vocabulary, target shape, evidence/adjudication references when required, and expected-execution assertions separately from expected-assessment assertions.
+2. **Complete generic assertion contracts.** Define evidence-required assertion classes and validate semantic target paths; current changes cover allowed modes, unique IDs, and resolution of supplied evidence/adjudication refs.
 3. **Strengthen temporal integrity.** Check annotation evidence-window ordering, event parent chronology, and cycles. Do not invent ordering for simultaneous events; use declared timestamp precision and an explicit tie policy.
 4. **Strengthen endpoint/denominator consistency.** Add only state-to-membership rules that DOC-063 explicitly defines; keep endpoint-specific assessment independent from the opportunity-level summary state.
 5. **Add attribute-specific validators.** Implement DEC-027 checks for the shared first-touch track and evidence/visibility checks for cognition only after mapping exact DOC-061/062 fields.
