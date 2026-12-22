@@ -185,3 +185,6 @@
 
 
 | 2026-12-22 | CHG-054 | AUD-002 — thiết kế cổng riêng cho 5 lớp thuộc tính đặc biệt | Tạo DOC-027 cho COND_03 risk profile, COND_04 runtime state, COND_05 state-response parameter, MOVE_05 descriptive kinematics và GK_07 composite pending ablation. Định nghĩa lifecycle, exposure/horizon, uncertainty, coordinate/time semantics, ablation và safeguards; không tạo measure ID, risk model, state equation, composite formula hoặc runtime authorization. | DESIGN PROPOSAL — CHỜ DOMAIN/GOVERNANCE REVIEW |
+
+
+| 2026-12-22 | CHG-055 | AUD-002 — candidate briefs cho 9 thuộc tính kỹ thuật chuyên biệt | Tạo DOC-028 cho kiểm soát bóng, rê bóng, chuyền ngắn/dài, tầm nhìn chuyền bóng, sút xa, lực sút, đánh đầu và chân không thuận. Làm rõ ranh giới giữa kiểm soát–rê bóng, tầm nhìn–ra quyết định, lực–độ chính xác, đánh đầu–tranh chấp trên không và năng lực chân không thuận–độ bất đối xứng. Tất cả vẫn là proposal, chưa có component IDs hoặc đơn vị được phê duyệt. | PROPOSAL — CHỜ DOMAIN REVIEW |
