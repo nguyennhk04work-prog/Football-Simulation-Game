@@ -137,6 +137,8 @@ enum class ManifoldAttempt { NotApplicable, Committed, Uncertain, IterationLimit
         numeric::Interval::point(result.remainingSeconds) * geometry.commonIntersection;
     if (!absoluteTime.isValid()) return ManifoldAttempt::Uncertain;
 
+    // Allocate event storage before mutating state so allocation failure cannot split the commit.
+    result.events.reserve(result.events.size() + geometry.contacts.size());
     // Atomic commit: all gates have passed; update positions, velocities and events together.
     result.ball.center = ballAtContact.position;
     result.ballBody.velocity = solved.ballVelocity;
