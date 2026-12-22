@@ -2,7 +2,7 @@
 
 - **Version:** 0.1.0
 - **Date:** 2026-12-22
-- **Status:** Engineering slice; CI verification pending at publication.
+- **Status:** Engineering slice; GitHub Actions #39 SUCCESS.
 - **Scope:** Engine-independent orchestration of a spherical ball collider against a capsule player collider.
 
 ## 1. Purpose
@@ -24,7 +24,11 @@ The function does not mutate collider/body inputs. It returns updated velocities
 
 Dedicated `ball_player_contact_tests` covers approaching overlap, no contact, separating contact, static player, tangential friction after normal response, and invalid coefficients even when no geometric contact exists.
 
-## 4. Boundaries
+## 4. CI verification
+
+GitHub Actions [run #39](https://github.com/nguyennhk04work-prog/Football-Simulation-Game/actions/runs/51042057508) completed SUCCESS on commit `181cb5858c944cd15a46caceba66404138f8d634`. CMake configure, warning-as-error build, and all CTest suites including `ball_player_contact_tests` passed.
+
+## 5. Boundaries
 
 This is a single sphere-versus-capsule pair response, not a complete player collision system. It does not model angular velocity, limb-specific animation colliders, spin, rolling torque, static/dynamic friction regimes, contact manifolds, iterative constraints, player-vs-player collision, broad phase, moving-target CCD scheduling, gameplay event lifecycle, or Unreal integration.
 
