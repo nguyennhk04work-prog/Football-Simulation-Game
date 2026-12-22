@@ -213,3 +213,12 @@ This review does not assert a physics defect in already accepted paths. It ident
 - The coordinator is explicitly sphere-versus-translating-capsule only. Static-plane candidates are rejected as InvalidInput because this API does not carry plane geometry or a plane enclosure query.
 - CI run #51085216729 passed GCC, Clang and MSVC with 11/11 CTest tests per toolchain for commit `5db58e8cb7c7ba9c093b5ee18721febc3468512e`. This is the pre-guard baseline; the unsupported-target guard and its regression test require a new CI run.
 - World-Step remains unchanged; no manifold impulse integration, persistent capsule support, or multi-contact friction is claimed.
+
+
+## PGS shared target-body state hardening (2026-12-22)
+
+- Multiple contact features with the same stable `(targetKind, targetId)` now share one accumulated target velocity during projected Gauss-Seidel iterations. Per-feature impulses remain separately accumulated.
+- Repeated feature records for one target must provide exactly consistent initial velocity and inverse mass; conflicting body snapshots fail as InvalidInput rather than silently treating one player as multiple bodies.
+- Added regression tests for two orthogonal features on one dynamic target and for inconsistent duplicate body snapshots.
+- Solver output remains aligned to input constraints; each feature belonging to one target reports the same final target velocity.
+- This is still a standalone normal-only solver. No friction, angular response, persistent contact, or World-Step integration is included. New CI is required before treating this hardening as verified.
