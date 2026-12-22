@@ -80,7 +80,7 @@ CollisionImpulseResult resolveNormalImpulse(
     if (!result.firstVelocity.isFinite() || !result.secondVelocity.isFinite()) {
         throw std::overflow_error("collision response velocity overflowed");
     }
-    result.normalImpulse = impulseMagnitude;
+    result.impulseMagnitude = impulseMagnitude;
     result.applied = true;
     return result;
 }
@@ -128,7 +128,7 @@ CollisionImpulseResult resolveFrictionImpulse(
         !std::isfinite(impulseMagnitude)) {
         throw std::overflow_error("friction response overflowed");
     }
-    result.normalImpulse = impulseMagnitude;
+    result.impulseMagnitude = impulseMagnitude;
     result.applied = impulseMagnitude > 0.0;
     return result;
 }
