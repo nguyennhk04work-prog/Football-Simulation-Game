@@ -253,11 +253,16 @@ def validate_v050_extensions(doc: dict[str, Any]) -> list[str]:
         for group in phase_groups:
             for obs_id in shared.get(group, []):
                 previous_group = phase_owner.get(obs_id)
-                if previous_group is not None and previous_group != group:
-                    errors.append(
-                        f"V050_RECEPTION_OBSERVATION_PHASE_OVERLAP:{track}:{obs_id}:"
-                        f"{previous_group}:{group}"
-                    )
+                if previous_group is not None:
+                    if previous_group == group:
+                        errors.append(
+                            f"V050_DUPLICATE_RECEPTION_PHASE_OBSERVATION_REF:{track}:{obs_id}:{group}"
+                        )
+                    else:
+                        errors.append(
+                            f"V050_RECEPTION_OBSERVATION_PHASE_OVERLAP:{track}:{obs_id}:"
+                            f"{previous_group}:{group}"
+                        )
                 else:
                     phase_owner[obs_id] = group
 
