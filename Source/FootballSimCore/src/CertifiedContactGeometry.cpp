@@ -24,14 +24,13 @@ using numeric::Interval;
     if (!value.isValid() || !std::isfinite(center)) {
         return std::numeric_limits<double>::infinity();
     }
-    const long double lower = std::abs(
-        static_cast<long double>(center) - static_cast<long double>(value.lower()));
-    const long double upper = std::abs(
-        static_cast<long double>(value.upper()) - static_cast<long double>(center));
-    const long double radius = std::max(lower, upper);
-    const double rounded = static_cast<double>(radius);
-    if (!std::isfinite(rounded)) return std::numeric_limits<double>::infinity();
-    return std::nextafter(rounded, std::numeric_limits<double>::infinity());
+    const Interval delta = value - point(center);
+    if (!delta.isValid()) return std::numeric_limits<double>::infinity();
+    const double radius = std::max(std::abs(delta.lower()), std::abs(delta.upper()));
+    if (!std::isfinite(radius)) return std::numeric_limits<double>::infinity();
+    const double upper = std::nextafter(
+        radius, std::numeric_limits<double>::infinity());
+    return std::isfinite(upper) ? upper : std::numeric_limits<double>::infinity();
 }
 
 [[nodiscard]] double vectorDeviationUpperBound(
@@ -44,13 +43,14 @@ using numeric::Interval;
     if (!std::isfinite(rx) || !std::isfinite(ry) || !std::isfinite(rz)) {
         return std::numeric_limits<double>::infinity();
     }
-    const long double squared = static_cast<long double>(rx) * rx +
-                                static_cast<long double>(ry) * ry +
-                                static_cast<long double>(rz) * rz;
-    const long double bound = std::sqrt(squared);
-    const double rounded = static_cast<double>(bound);
-    if (!std::isfinite(rounded)) return std::numeric_limits<double>::infinity();
-    return std::nextafter(rounded, std::numeric_limits<double>::infinity());
+    const Interval squared = square(point(rx)) + square(point(ry)) +
+                             square(point(rz));
+    if (!squared.isValid() || squared.lower() < 0.0) {
+        return std::numeric_limits<double>::infinity();
+    }
+    const Interval bound = sqrt(squared);
+    return bound.isValid() ? bound.upper()
+                           : std::numeric_limits<double>::infinity();
 }
 
 [[nodiscard]] Vec3 intervalMidpoint(
@@ -174,10 +174,15 @@ CertifiedContactGeometryEnclosure encloseSphereCapsuleContactGeometry(
         return uncertain();
     }
 
-    const Interval distanceSquared = square(separation[0]) +
-                                     square(separation[1]) +
-                                     square(separation[2]);
-    if (!distanceSquared.isValid() || distanceSquared.lower() < 0.0) return uncertain();
+    Interval distanceSquared = square(separation[0]) +
+                               square(separation[1]) +
+                               square(separation[2]);
+    if (!distanceSquared.isValid() || distanceSquared.upper() < 0.0) return uncertain();
+    // The exact sum of squares is non-negative; outward rounding can make
+    // the computed lower endpoint a tiny negative subnormal.
+    if (distanceSquared.lower() < 0.0) {
+        distanceSquared = Interval::bounds(0.0, distanceSquared.upper());
+    }
     const Interval distance = sqrt(distanceSquared);
     if (!distance.isValid() || distance.lower() <= tolerances.minimumSeparation) {
         return uncertain();
