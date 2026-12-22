@@ -36,11 +36,12 @@ SweptBallFootActionResult applySweptBallFootAction(
         throw std::invalid_argument("ballRadius must be finite and positive");
     }
 
-    const auto hit = sweepSphereAgainstCapsule(
+    const auto hit = sweepSphereAgainstTranslatingCapsule(
         input.startPosition,
         input.endPosition,
         input.ballRadius,
-        input.foot
+        input.foot,
+        input.footDisplacement
     );
 
     SweptBallFootActionResult result{};
