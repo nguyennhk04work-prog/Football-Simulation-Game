@@ -701,7 +701,7 @@ Workbook V1.9 có sheet 30_AUD002_SCHEMA, 31_AUD002_VONG_DOI, 32_AUD002_TU_DIEN_
 **Workbook:** V2.0, sheet 33_AUD002_RANG_BUOC.  
 **Trạng thái:** 28 ràng buộc khái niệm đã đặc tả; chưa triển khai thành constraint của DB cụ thể.
 
-### 25.1. Khóa và quan hệ
+### 30.1. Khóa và quan hệ
 
 - Player: opaque PK ổn định; không dùng tên/số áo làm khóa.
 - PlayerSeasonProfile: UNIQUE(player_id, season_id); FK player/season hợp lệ.
@@ -711,7 +711,7 @@ Workbook V1.9 có sheet 30_AUD002_SCHEMA, 31_AUD002_VONG_DOI, 32_AUD002_TU_DIEN_
 - PlayerAttributeValue: UNIQUE(profile_id, attribute_id, definition_version_id); FK definition/version hợp lệ.
 - Foot override: UNIQUE(profile, foot, action_type, attribute, definition_version); foot target chỉ LEFT/RIGHT.
 
-### 25.2. Giá trị và provenance
+### 30.2. Giá trị và provenance
 
 - Mọi value phải tương thích data class, unit, direction và definition version.
 - MISSING, NOT_APPLICABLE, SUPPRESSED không được diễn giải thành số 0; status/value phải nhất quán.
@@ -719,7 +719,7 @@ Workbook V1.9 có sheet 30_AUD002_SCHEMA, 31_AUD002_VONG_DOI, 32_AUD002_TU_DIEN_
 - Raw value giữ đơn vị gốc; normalized value yêu cầu mapping version rõ ràng.
 - Evidence append-only; đính chính bằng superseding record/revision, không hard-delete dấu vết.
 
-### 25.3. State, risk, temporal và save
+### 30.3. State, risk, temporal và save
 
 - MatchState source profile phải thuộc cùng player; match clock không giảm; event import idempotent.
 - MatchState không được ghi vào PlayerSeasonProfile; runtime state không thuộc OVR baseline.
@@ -729,7 +729,7 @@ Workbook V1.9 có sheet 30_AUD002_SCHEMA, 31_AUD002_VONG_DOI, 32_AUD002_TU_DIEN_
 - Save restore bảo toàn identity/revision; reward event có idempotency key để tránh nhân đôi.
 - Revision tăng đơn điệu; sửa lịch sử tạo revision/audit mới.
 
-### 25.4. Cổng gameplay
+### 30.4. Cổng gameplay
 
 AttributeGameplayBinding phải được kiểm tra với data class và acceptance status. Composite pending ablation, state, risk và descriptive không được bật vào baseline OVR. Mặc định gameplay_enabled=false cho binding chưa được nghiệm thu.
 
@@ -794,11 +794,11 @@ Workbook V2.1 sheet `38_AUD002_DOI_CHIEU` ghi nhận:
 Do đó, AUD-002 đạt **cổng bao phủ ánh xạ logic**, chưa đạt cổng xác nhận đo lường, calibration, DB implementation hoặc gameplay. G02 tiếp tục chờ implementation test; G10 OVR/gameplay tiếp tục khóa.
 
 
-## 25. Kết quả review nghiệp vụ workbook V2.1 — 2026-12-22
+## 30. Kết quả review nghiệp vụ workbook V2.1 — 2026-12-22
 
 **Trạng thái:** ĐÃ RÀ SOÁT CẤU TRÚC VÀ NHẬN DIỆN VẤN ĐỀ; CÁC KIẾN NGHỊ DƯỚI ĐÂY CHƯA ĐƯỢC DUYỆT THÀNH THAY ĐỔI TAXONOMY/THIẾT KẾ.
 
-### 25.1. Phạm vi kiểm tra và kết quả cấu trúc
+### 30.1. Phạm vi kiểm tra và kết quả cấu trúc
 
 Đã mở workbook V2.1 trong Project và kiểm tra các sheet 04, 17–38:
 - Workbook có 39 sheet.
@@ -809,7 +809,7 @@ Do đó, AUD-002 đạt **cổng bao phủ ánh xạ logic**, chưa đạt cổn
 - Phân lớp ở sheet 36: 80 BASELINE_ABILITY; 2 BASELINE_COMPOSITE_PENDING_ABLATION; 1 BASELINE_ABILITY_PROFILED_BY_FOOT; 1 DESCRIPTIVE; 1 BASELINE_PROFILE; 1 RISK_PROFILE; 1 STATE_VALUE; 1 STATE_RESPONSE_PARAMETER.
 - Sheet 38 tự ghi 22/22 fixture logic tham chiếu PASS; đây không phải DB integration test. Không có dữ liệu thực nghiệm được cung cấp trong workbook; 0/88 được xác minh thực nghiệm.
 
-### 25.2. Vấn đề nghiệp vụ cần xử lý trước khi khóa từ điển
+### 30.2. Vấn đề nghiệp vụ cần xử lý trước khi khóa từ điển
 
 **R1 — Taxonomy nhóm chưa khớp DEC-019 (BLOCKER).**
 DEC-019/DOC-011 đã duyệt nhóm cấp cao là: Kỹ thuật, Thể chất, Tư duy, Tấn công, Phòng ngự, Thủ môn, Tương tác bóng, Chuyển động, Phong độ. Workbook hiện dùng “Tư duy & tâm lý” và “Thể trạng & ổn định”. Không được coi hai nhãn này là thay đổi đã duyệt. Cần lập bảng ánh xạ 88 thuộc tính về taxonomy đã duyệt và xin duyệt riêng mọi thay đổi tên/ranh giới nhóm.
@@ -835,7 +835,7 @@ Các phép đo vẫn là đề xuất; độ tin cậy hiện tại chưa đánh
 **R6 — Định nghĩa, đơn vị và missingness cần hợp đồng dữ liệu nhất quán.**
 Trước DB V1, mỗi thuộc tính phải khai báo rõ raw measure/unit, normalized measure (nếu có), direction của từng đại lượng, điều kiện quan sát, mẫu số/cơ hội, confidence/uncertainty, timestamp/validity, definition_version, provenance và missingness. MISSING/UNKNOWN/NOT_ASSESSED không được đổi thành 0; state không được fallback sang baseline; risk không được fallback thành năng lực.
 
-### 25.3. Những gì đã đạt và chưa đạt
+### 30.3. Những gì đã đạt và chưa đạt
 
 | Hạng mục | Kết quả |
 |---|---|
@@ -849,7 +849,7 @@ Trước DB V1, mỗi thuộc tính phải khai báo rõ raw measure/unit, norma
 | Physical schema/DDL/DB integration | CHƯA THỰC HIỆN |
 | OVR/G10/runtime binding | TIẾP TỤC KHÓA |
 
-### 25.4. Trình tự xử lý tiếp theo
+### 30.4. Trình tự xử lý tiếp theo
 
 1. Lập taxonomy crosswalk: nhóm hiện tại → nhóm DEC-019 → lý do → trạng thái đề xuất/duyệt cho từng thuộc tính.
 2. Tách data class và storage lifecycle khỏi taxonomy; rà lại 5 thuộc tính ATTR_COND và 3 trường hợp composite/foot-specific.
