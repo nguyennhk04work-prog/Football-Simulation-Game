@@ -77,3 +77,6 @@ jobs:
 
       - name: Validate synthetic W1 BALL_03 fixtures
         run: python -m tools.measurement_contract.w1.cli fixtures/aud002_w1/ball_03
+
+      - name: Validate synthetic W1 ATTACK_01 fixtures
+        run: python -m tools.measurement_contract.w1.cli fixtures/aud002_w1/attack_01
