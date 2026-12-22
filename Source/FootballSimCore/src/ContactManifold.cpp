@@ -82,17 +82,44 @@ NormalManifoldSolveResult solveNormalImpactManifold(
         }
     }
 
-    result.targetVelocities.resize(constraints.size());
+    struct TargetState {
+        ManifoldTargetKind kind{};
+        std::uint64_t id{};
+        Vec3 initialVelocity{};
+        Vec3 velocity{};
+        double inverseMass{};
+    };
+    std::vector<TargetState> targetStates;
+    std::vector<std::size_t> targetGroupByConstraint(constraints.size(), 0U);
     result.accumulatedNormalImpulses.assign(constraints.size(), 0.0);
     std::vector<double> restitutionTargets(constraints.size(), 0.0);
     std::vector<double> effectiveMasses(constraints.size(), 0.0);
     bool hasEffectiveMass = false;
-    for (std::size_t i = 0; i < constraints.size(); ++i) {
-        result.targetVelocities[i] = constraints[i].targetBody.velocity;
-    }
+
     for (const std::size_t index : order) {
         const auto& constraint = constraints[index];
-        const double inverseMassSum = ball.inverseMass + constraint.targetBody.inverseMass;
+        const bool sameTargetAsPrevious = !targetStates.empty() &&
+            targetStates.back().kind == constraint.targetKind &&
+            targetStates.back().id == constraint.targetId;
+        if (sameTargetAsPrevious) {
+            const auto& existing = targetStates.back();
+            if (existing.inverseMass != constraint.targetBody.inverseMass ||
+                existing.initialVelocity.x != constraint.targetBody.velocity.x ||
+                existing.initialVelocity.y != constraint.targetBody.velocity.y ||
+                existing.initialVelocity.z != constraint.targetBody.velocity.z) {
+                result.status = ManifoldSolveStatus::InvalidInput;
+                return result;
+            }
+            targetGroupByConstraint[index] = targetStates.size() - 1U;
+        } else {
+            targetGroupByConstraint[index] = targetStates.size();
+            targetStates.push_back({constraint.targetKind, constraint.targetId,
+                                    constraint.targetBody.velocity,
+                                    constraint.targetBody.velocity,
+                                    constraint.targetBody.inverseMass});
+        }
+        const double inverseMassSum =
+            ball.inverseMass + targetStates[targetGroupByConstraint[index]].inverseMass;
         effectiveMasses[index] = inverseMassSum;
         if (inverseMassSum > 0.0) hasEffectiveMass = true;
         const double initialNormalSpeed =
@@ -100,6 +127,13 @@ NormalManifoldSolveResult solveNormalImpactManifold(
         restitutionTargets[index] = initialNormalSpeed < 0.0
             ? -restitution * initialNormalSpeed : 0.0;
     }
+    const auto syncTargetVelocities = [&]() {
+        result.targetVelocities.resize(constraints.size());
+        for (std::size_t i = 0; i < constraints.size(); ++i) {
+            result.targetVelocities[i] = targetStates[targetGroupByConstraint[i]].velocity;
+        }
+    };
+    syncTargetVelocities();
     if (!hasEffectiveMass) {
         result.status = ManifoldSolveStatus::NoEffectiveMass;
         return result;
@@ -108,10 +142,12 @@ NormalManifoldSolveResult solveNormalImpactManifold(
     for (std::size_t iteration = 0; iteration < maxIterations; ++iteration) {
         for (const std::size_t index : order) {
             const auto& constraint = constraints[index];
+            const std::size_t targetGroup = targetGroupByConstraint[index];
+            auto& targetState = targetStates[targetGroup];
             const double effectiveMass = effectiveMasses[index];
             if (effectiveMass <= 0.0) continue;
             const double normalSpeed =
-                dot(subtract(result.ballVelocity, result.targetVelocities[index]),
+                dot(subtract(result.ballVelocity, targetState.velocity),
                     constraint.contact.normal);
             const double delta = (restitutionTargets[index] - normalSpeed) / effectiveMass;
             const double oldImpulse = result.accumulatedNormalImpulses[index];
@@ -121,12 +157,13 @@ NormalManifoldSolveResult solveNormalImpactManifold(
             result.ballVelocity = addScaled(
                 result.ballVelocity, constraint.contact.normal,
                 appliedDelta * ball.inverseMass);
-            result.targetVelocities[index] = addScaled(
-                result.targetVelocities[index], constraint.contact.normal,
-                -appliedDelta * constraint.targetBody.inverseMass);
+            targetState.velocity = addScaled(
+                targetState.velocity, constraint.contact.normal,
+                -appliedDelta * targetState.inverseMass);
             if (!result.ballVelocity.isFinite() ||
-                !result.targetVelocities[index].isFinite() ||
+                !targetState.velocity.isFinite() ||
                 !std::isfinite(newImpulse)) {
+                syncTargetVelocities();
                 result.status = ManifoldSolveStatus::NumericalFailure;
                 return result;
             }
@@ -135,13 +172,14 @@ NormalManifoldSolveResult solveNormalImpactManifold(
         result.maxConstraintResidual = 0.0;
         for (const std::size_t index : order) {
             const auto& constraint = constraints[index];
+            const Vec3& targetVelocity = targetStates[targetGroupByConstraint[index]].velocity;
             const double normalSpeed =
-                dot(subtract(result.ballVelocity, result.targetVelocities[index]),
-                    constraint.contact.normal);
+                dot(subtract(result.ballVelocity, targetVelocity), constraint.contact.normal);
             result.maxConstraintResidual = std::max(
                 result.maxConstraintResidual,
                 std::max(0.0, restitutionTargets[index] - normalSpeed));
         }
+        syncTargetVelocities();
         result.iterations = iteration + 1U;
         if (result.maxConstraintResidual <= residualTolerance) {
             result.status = ManifoldSolveStatus::Converged;
