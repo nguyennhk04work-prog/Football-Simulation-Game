@@ -585,3 +585,6 @@
 
 
 | 2026-12-23 | CHG-095 | DOC-093 được duyệt; triển khai Phase 1 interval primitives | Project Owner duyệt bốn nguyên tắc DOC-093. Tạo nhánh feature/doc093-interval-primitives và draft PR #7. Thêm NumericInterval, outward arithmetic add/subtract/multiply/divide/sqrt, fail-closed khi môi trường floating-point không hỗ trợ, overflow hoặc miền phép toán không hợp lệ; thêm tests và strict FP flags. Runtime CCD/World-Step/API chưa thay đổi. CI chưa được xác nhận, không tuyên bố PASS. | ĐANG REVIEW — CHỜ CI |
+
+
+| 2026-12-23 | CHG-096 | DOC-093 Phase 2 polynomial interval enclosure | Phase 1 interval arithmetic CI run #351 SUCCESS trên ubuntu-latest. Thêm Horner interval evaluation cho polynomial degree ≤ 4 và derivative coefficient generation; test polynomial enclosure, derivative, constant polynomial, overflow và rounding mode. Chưa tích hợp runtime CCD/World-Step; Phase 2 CI đang chờ xác nhận. | ĐANG REVIEW — CHỜ CI PHASE 2 |
