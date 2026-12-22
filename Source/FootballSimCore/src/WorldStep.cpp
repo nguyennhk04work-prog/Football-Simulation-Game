@@ -4,6 +4,7 @@
 
 #include <algorithm>
 #include <cmath>
+#include <limits>
 #include <set>
 #include <stdexcept>
 
@@ -25,6 +26,146 @@ void validateBody(const CollisionBodyState& body) {
     }
 }
 
+enum class ManifoldAttempt { NotApplicable, Committed, Uncertain, IterationLimit };
+
+[[nodiscard]] ManifoldAttempt tryAcceleratedPlayerManifold(
+    const WorldStepInput& input, WorldStepResult& result,
+    const Vec3& activeAcceleration, bool planeSupportActive,
+    std::set<std::uint64_t>& ignoredAtCurrentTime,
+    bool& ignoredPlaneAtCurrentTime, std::size_t& processedContacts
+) {
+    if (!input.multiContactManifold) return ManifoldAttempt::NotApplicable;
+    const auto& config = *input.multiContactManifold;
+    struct Candidate { std::size_t playerIndex{}; CertifiedCcdHit hit{}; };
+    std::vector<Candidate> candidates;
+    std::vector<ContactTimeCandidate> timeCandidates;
+    candidates.reserve(result.players.size() + 1U);
+    timeCandidates.reserve(result.players.size() + 1U);
+
+    for (std::size_t i = 0; i < result.players.size(); ++i) {
+        const auto& player = result.players[i];
+        if (ignoredAtCurrentTime.contains(player.id) ||
+            !shouldCollide(input.ballFilter, player.filter)) continue;
+        const auto query = sweepAcceleratedSphereAgainstTranslatingCapsuleCertified(
+            result.ball.center, result.ballBody.velocity, activeAcceleration,
+            result.remainingSeconds, result.ball.radius, player.capsule, player.body.velocity);
+        if (query.status == CcdQueryStatus::Uncertain) return ManifoldAttempt::Uncertain;
+        if (query.status == CcdQueryStatus::InvalidInput)
+            throw std::invalid_argument("certified capsule CCD rejected world-step input");
+        if (query.status != CcdQueryStatus::Hit || !query.hit) continue;
+        candidates.push_back({i, *query.hit});
+        timeCandidates.push_back({ManifoldTargetKind::PlayerCapsule, player.id, 0U,
+                                  query.hit->timeFraction});
+    }
+
+    if (input.staticPlane && !ignoredPlaneAtCurrentTime && !planeSupportActive) {
+        const auto query = sweepAcceleratedSphereAgainstPlaneCertified(
+            result.ball.center, result.ballBody.velocity, activeAcceleration,
+            result.remainingSeconds, result.ball.radius, *input.staticPlane);
+        if (query.status == CcdQueryStatus::Uncertain) return ManifoldAttempt::Uncertain;
+        if (query.status == CcdQueryStatus::InvalidInput)
+            throw std::invalid_argument("certified plane CCD rejected world-step input");
+        if (query.status == CcdQueryStatus::Hit && query.hit)
+            timeCandidates.push_back({ManifoldTargetKind::StaticPlane, 0U, 0U,
+                                      query.hit->timeFraction});
+    }
+
+    if (timeCandidates.size() < 2U) return ManifoldAttempt::NotApplicable;
+    const auto cluster = clusterEarliestContactTimes(timeCandidates, config.maxTemporalHullWidth);
+    if (cluster.status == TimeClusterStatus::Uncertain ||
+        cluster.status == TimeClusterStatus::InvalidInput) return ManifoldAttempt::Uncertain;
+    if (cluster.status != TimeClusterStatus::Clustered ||
+        cluster.candidateIndices.size() < 2U) return ManifoldAttempt::NotApplicable;
+    if (processedContacts + cluster.candidateIndices.size() > input.maxContactIterations)
+        return ManifoldAttempt::IterationLimit;
+
+    std::vector<SharedGeometryCandidate> geometryCandidates;
+    geometryCandidates.reserve(cluster.candidateIndices.size());
+    for (const std::size_t candidateIndex : cluster.candidateIndices) {
+        if (candidateIndex >= timeCandidates.size()) return ManifoldAttempt::Uncertain;
+        const auto& timeCandidate = timeCandidates[candidateIndex];
+        if (timeCandidate.targetKind != ManifoldTargetKind::PlayerCapsule)
+            return ManifoldAttempt::Uncertain; // Mixed plane/player is out of phase-one scope.
+        const auto found = std::find_if(candidates.begin(), candidates.end(),
+            [&](const Candidate& value) {
+                return result.players[value.playerIndex].id == timeCandidate.targetId;
+            });
+        if (found == candidates.end()) return ManifoldAttempt::Uncertain;
+        const auto& player = result.players[found->playerIndex];
+        geometryCandidates.push_back({ManifoldTargetKind::PlayerCapsule, player.id, 0U,
+                                      player.capsule, player.body.velocity,
+                                      found->hit.timeFraction});
+    }
+
+    const auto geometry = certifySharedContactGeometryManifold(
+        result.ball.center, result.ballBody.velocity, activeAcceleration,
+        result.remainingSeconds, result.ball.radius, geometryCandidates,
+        config.maxTemporalHullWidth, config.geometryTolerances);
+    if (geometry.status != SharedGeometryManifoldStatus::Certified ||
+        geometry.contacts.size() != cluster.candidateIndices.size())
+        return ManifoldAttempt::Uncertain;
+
+    const double advance = result.remainingSeconds * geometry.sharedTimeFraction;
+    const BallMotionState ballAtContact = integrateConstantAcceleration(
+        {result.ball.center, result.ballBody.velocity}, activeAcceleration, advance);
+    const CollisionBodyState impactBallBody{ballAtContact.velocity, result.ballBody.inverseMass};
+    std::vector<NormalManifoldConstraint> constraints;
+    constraints.reserve(geometry.contacts.size());
+    for (const auto& contact : geometry.contacts) {
+        const auto player = std::find_if(result.players.begin(), result.players.end(),
+            [&](const WorldPlayerBody& value) { return value.id == contact.targetId; });
+        if (player == result.players.end()) return ManifoldAttempt::Uncertain;
+        constraints.push_back({ManifoldTargetKind::PlayerCapsule, contact.targetId,
+            contact.featureId,
+            {contact.geometry.representativeNormal, contact.geometry.representativePoint, 0.0},
+            player->body});
+    }
+    const auto solved = solveNormalImpactManifold(
+        impactBallBody, constraints, input.restitution,
+        config.maxSolverIterations, config.solverResidualTolerance);
+    if (solved.status != ManifoldSolveStatus::Converged ||
+        solved.targetVelocities.size() != constraints.size() ||
+        solved.accumulatedNormalImpulses.size() != constraints.size())
+        return ManifoldAttempt::Uncertain;
+
+    const numeric::Interval absoluteTime =
+        numeric::Interval::point(result.elapsedSeconds) +
+        numeric::Interval::point(result.remainingSeconds) * geometry.commonIntersection;
+    if (!absoluteTime.isValid()) return ManifoldAttempt::Uncertain;
+
+    // Atomic commit: all gates have passed; update positions, velocities and events together.
+    result.ball.center = ballAtContact.position;
+    result.ballBody.velocity = solved.ballVelocity;
+    for (auto& player : result.players) {
+        const Vec3 delta{player.body.velocity.x * advance,
+                         player.body.velocity.y * advance,
+                         player.body.velocity.z * advance};
+        player.capsule = translated(player.capsule, delta);
+    }
+    result.elapsedSeconds += advance;
+    result.remainingSeconds -= advance;
+    for (std::size_t i = 0; i < geometry.contacts.size(); ++i) {
+        const auto& contact = geometry.contacts[i];
+        auto player = std::find_if(result.players.begin(), result.players.end(),
+            [&](const WorldPlayerBody& value) { return value.id == contact.targetId; });
+        if (player == result.players.end()) return ManifoldAttempt::Uncertain;
+        player->body.velocity = solved.targetVelocities[i];
+        result.events.push_back({result.elapsedSeconds, input.ballId, player->id,
+            {contact.geometry.representativeNormal, contact.geometry.representativePoint, 0.0},
+            solved.accumulatedNormalImpulses[i], 0.0,
+            WorldContactTarget::Player, absoluteTime});
+    }
+    processedContacts += geometry.contacts.size();
+    if (advance > 0.0) {
+        ignoredAtCurrentTime.clear();
+        ignoredPlaneAtCurrentTime = false;
+    } else {
+        for (const auto& contact : geometry.contacts)
+            ignoredAtCurrentTime.insert(contact.targetId);
+    }
+    return ManifoldAttempt::Committed;
+}
+
 }  // namespace
 
 WorldStepResult stepWorld(const WorldStepInput& input) {
@@ -33,6 +174,19 @@ WorldStepResult stepWorld(const WorldStepInput& input) {
         !std::isfinite(input.frictionCoefficient) || input.frictionCoefficient < 0.0 ||
         input.maxContactIterations == 0U) {
         throw std::invalid_argument("world-step duration, coefficients and contact budget are invalid");
+    }
+    if (input.multiContactManifold) {
+        const auto& config = *input.multiContactManifold;
+        const auto& tolerance = config.geometryTolerances;
+        if (!std::isfinite(config.maxTemporalHullWidth) || config.maxTemporalHullWidth <= 0.0 ||
+            config.maxSolverIterations == 0U ||
+            !std::isfinite(config.solverResidualTolerance) || config.solverResidualTolerance <= 0.0 ||
+            !std::isfinite(tolerance.pointDeviation) || tolerance.pointDeviation <= 0.0 ||
+            !std::isfinite(tolerance.normalDeviation) || tolerance.normalDeviation <= 0.0 ||
+            !std::isfinite(tolerance.maximumSignedSeparation) ||
+                tolerance.maximumSignedSeparation <= 0.0 ||
+            !std::isfinite(tolerance.minimumSeparation) || tolerance.minimumSeparation <= 0.0)
+            throw std::invalid_argument("multi-contact manifold configuration is invalid");
     }
     if (!input.ball.center.isFinite() || !std::isfinite(input.ball.radius) || input.ball.radius <= 0.0) {
         throw std::invalid_argument("world ball geometry is invalid");
@@ -103,6 +257,20 @@ WorldStepResult stepWorld(const WorldStepInput& input) {
                 activeAcceleration = support.acceleration;
                 planeSupportActive = true;
             }
+        }
+        if (acceleratedBall && input.multiContactManifold) {
+            const auto attempt = tryAcceleratedPlayerManifold(
+                input, result, activeAcceleration, planeSupportActive,
+                ignoredAtCurrentTime, ignoredPlaneAtCurrentTime, processedContacts);
+            if (attempt == ManifoldAttempt::Uncertain) {
+                result.status = WorldStepStatus::NumericalUncertainty;
+                return result;
+            }
+            if (attempt == ManifoldAttempt::IterationLimit) {
+                result.status = WorldStepStatus::ContactIterationLimitReached;
+                return result;
+            }
+            if (attempt == ManifoldAttempt::Committed) continue;
         }
         const BallMotionState integratedBall = integrateConstantAcceleration(
             {result.ball.center, result.ballBody.velocity},
