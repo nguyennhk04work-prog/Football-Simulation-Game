@@ -496,3 +496,11 @@
 - CMake đăng ký WorldStep.cpp và world_step_tests. GitHub Actions #73 SUCCESS trên commit `4a53d7007b76ab947ce7f6e5e2a31190eb43b40e`; các kiểm thử bao phủ earliest contact/remainder, tie-break, filter, budget và duplicate ID.
 - Bổ sung stable ball ID vào event contract; CI #74 và #75 SUCCESS sau khi bổ sung stable ball ID vào event contract; kiểm thử assertion riêng cho ball ID cũng SUCCESS tại #76. Configure, warning-as-error Build và 7/7 CTest suites đều pass. Không đánh dấu toàn bộ integration là CI green cho đến khi các run này hoàn tất.
 - Giới hạn: linear translation, không force integration, rotation/angular response, simultaneous manifold, pitch/goal, rig mapping hoặc empirical calibration. Xem DOC-088.
+
+
+## CHG-163 — World-Step Determinism and Free-Flight Test Coverage (2026-12-22)
+
+- Added an input-order permutation test confirming equal-time player contacts are resolved by stable ascending player ID, with identical contact time and resulting ball position.
+- Added a free-flight test confirming all player capsules advance for the full remaining interval and elapsed + remaining time conserves the requested duration.
+- GitHub Actions [run #77](https://github.com/nguyennhk04work-prog/Football-Simulation-Game/actions/runs/51053534334) SUCCESS on commit `16163e28143460052506b3a02ad2158e5c8204cb`. Configure, warning-as-error Build and all seven CTest suites passed.
+- Test-only change: no production physics behavior, constants, gameplay bindings or calibration changed.
