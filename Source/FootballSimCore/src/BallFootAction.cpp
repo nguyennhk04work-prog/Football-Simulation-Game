@@ -11,7 +11,7 @@ BallFootActionResult applyBallFootAction(const BallFootActionInput& input) {
     }
 
     const SphereCollider ballCollider{input.action.ball.position, input.ballRadius};
-    const auto contact = querySphereSphereContact(ballCollider, input.foot);
+    const auto contact = querySphereCapsuleContact(ballCollider, input.foot);
 
     BallFootActionResult result{};
     result.contact = contact;
