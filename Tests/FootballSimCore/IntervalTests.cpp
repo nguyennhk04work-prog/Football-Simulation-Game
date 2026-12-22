@@ -1,5 +1,6 @@
 #include "FootballSimCore/Interval.h"
 #include "FootballSimCore/IntervalPolynomial.h"
+#include "FootballSimCore/IntervalRootIsolation.h"
 
 #include <cmath>
 #include <iostream>
@@ -115,6 +116,48 @@ void testPolynomialEvaluationPropagatesInvalidIntervals() {
     expect(!range.isValid(), "polynomial evaluation propagates invalid domain");
 }
 
+
+void testRootIsolationFindsSimpleFirstRootBracket() {
+    const std::array<Interval, 3> coefficients{
+        Interval::point(0.1875), Interval::point(-1.0), Interval::point(1.0)};
+    const auto result = footballsim::numeric::isolateFirstPolynomialRoot(
+        coefficients, 0.0, 1.0, 1e-9);
+    expect(result.status == footballsim::numeric::RootIsolationStatus::RootBracket,
+           "simple polynomial root is isolated as a bracket");
+    if (result.status == footballsim::numeric::RootIsolationStatus::RootBracket) {
+        expect(result.timeBracket.contains(0.25) &&
+                   result.timeBracket.upper() - result.timeBracket.lower() <= 1e-9,
+               "first root bracket contains the earliest root within tolerance");
+    }
+}
+
+void testRootIsolationProvesPolynomialMiss() {
+    const std::array<Interval, 3> coefficients{
+        Interval::point(2.0), Interval::point(0.0), Interval::point(1.0)};
+    const auto result = footballsim::numeric::isolateFirstPolynomialRoot(
+        coefficients, 0.0, 1.0, 1e-9);
+    expect(result.status == footballsim::numeric::RootIsolationStatus::NoRoot,
+           "strictly positive polynomial is proven root-free");
+}
+
+void testRootIsolationReturnsUncertainForTangency() {
+    const std::array<Interval, 3> coefficients{
+        Interval::point(0.25), Interval::point(-1.0), Interval::point(1.0)};
+    const auto result = footballsim::numeric::isolateFirstPolynomialRoot(
+        coefficients, 0.0, 1.0, 1e-8, 64U);
+    expect(result.status == footballsim::numeric::RootIsolationStatus::Uncertain,
+           "tangential double root is never silently reported as a miss");
+}
+
+void testRootIsolationReturnsUncertainForInvalidCoefficients() {
+    const std::array<Interval, 2> coefficients{
+        Interval::invalid(), Interval::point(1.0)};
+    const auto result = footballsim::numeric::isolateFirstPolynomialRoot(
+        coefficients, 0.0, 1.0);
+    expect(result.status == footballsim::numeric::RootIsolationStatus::Uncertain,
+           "invalid polynomial coefficients fail closed");
+}
+
 }  // namespace
 
 int main() {
@@ -128,6 +171,10 @@ int main() {
     testMidpointAndZeroContainment();
     testPolynomialIntervalEvaluationEnclosesSamples();
     testPolynomialEvaluationPropagatesInvalidIntervals();
+    testRootIsolationFindsSimpleFirstRootBracket();
+    testRootIsolationProvesPolynomialMiss();
+    testRootIsolationReturnsUncertainForTangency();
+    testRootIsolationReturnsUncertainForInvalidCoefficients();
     if (failures != 0) {
         std::cerr << failures << " interval assertion(s) failed\n";
         return 1;
