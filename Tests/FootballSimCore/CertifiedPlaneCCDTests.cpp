@@ -57,6 +57,28 @@ void testInitialOverlapReturnsTimeZeroHit() {
     }
 }
 
+void testNearTangentMissReturnsCertifiedNoHit() {
+    const auto result = queryCertifiedAcceleratedSphereAgainstPlane(
+        {0.0, 0.0, 1.500001}, {0.0, 0.0, -4.0}, {0.0, 0.0, 8.0},
+        1.0, 0.5, {{0.0, 0.0, 1.0}, 0.0});
+    expect(result.status == CCDQueryStatus::NoHit && !result.hit,
+           "near-tangent trajectory with positive minimum clearance is certified NoHit");
+}
+
+void testNearTangentSecantReturnsEarliestBracket() {
+    const auto result = queryCertifiedAcceleratedSphereAgainstPlane(
+        {0.0, 0.0, 1.499999}, {0.0, 0.0, -4.0}, {0.0, 0.0, 8.0},
+        1.0, 0.5, {{0.0, 0.0, 1.0}, 0.0});
+    const double expected = 0.5 - std::sqrt(1.0e-6 / 4.0);
+    expect(result.status == CCDQueryStatus::Hit && result.hit.has_value(),
+           "near-tangent secant trajectory returns a certified Hit");
+    if (result.hit) {
+        expect(result.hit->timeLowerFraction <= expected &&
+               result.hit->timeUpperFraction >= expected,
+               "near-tangent secant bracket encloses the earlier analytic root");
+    }
+}
+
 void testTangentialPlaneContactReturnsUncertain() {
     const auto result = queryCertifiedAcceleratedSphereAgainstPlane(
         {0.0, 0.0, 1.5}, {0.0, 0.0, -4.0}, {0.0, 0.0, 8.0},
@@ -93,6 +115,8 @@ int main() {
     testAcceleratedPlaneImpactReturnsCertifiedBracket();
     testSeparatingTrajectoryReturnsNoHit();
     testInitialOverlapReturnsTimeZeroHit();
+    testNearTangentMissReturnsCertifiedNoHit();
+    testNearTangentSecantReturnsEarliestBracket();
     testTangentialPlaneContactReturnsUncertain();
     testInitialTouchAndInvalidPlaneFailClosed();
     testZeroDurationSeparatedSphereReturnsNoHit();
