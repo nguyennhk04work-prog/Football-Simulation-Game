@@ -1,0 +1,186 @@
+<!-- DOC-015 | Bản đồ thực thể và định danh V0.1 | Phiên bản 0.1.0 | ĐỀ XUẤT | 2026-12-22 -->
+
+# DOC-015 — Bản đồ thực thể và định danh V0.1
+
+- **Mã tài liệu:** DOC-015
+- **Phiên bản:** 0.1.0
+- **Trạng thái:** ĐỀ XUẤT — CHƯA DUYỆT
+- **Ngày:** 2026-12-22
+- **Phạm vi:** AUD-001; chuẩn hóa thực thể, khóa định danh và quan hệ dữ liệu nền.
+- **Căn cứ:** DOC-004, DOC-011, DOC-014, QLDA-002; workbook sheet 02_DINH_DANH.
+- **Nguyên tắc:** Đây là phương án thiết kế để xin duyệt, không tự thay thế DOC-004, không tự nâng DEC-018 thành quyết định đã duyệt.
+
+## 1. Mục tiêu thiết kế
+
+1. Mỗi đối tượng dài hạn có một ID ổn định, không phụ thuộc tên hiển thị, số áo, CLB, OVR hoặc mùa.
+2. Dữ liệu thay đổi theo mùa/nhiệm kỳ được lưu ở profile hoặc bản ghi quan hệ có thời gian hiệu lực; không ghi đè lịch sử.
+3. Mẫu thẻ được tách khỏi hồ sơ chuyên môn; thẻ người chơi sở hữu được tách khỏi mẫu thẻ.
+4. Quan hệ nhiều-nhiều và lịch sử đăng ký phải có thực thể liên kết, không nhét danh sách ID vào một ô.
+5. Có thể xác minh nguồn, lưu phiên bản, import và kiểm tra khóa ngoại.
+6. Không thiết kế quá sâu các hệ thống chưa đến giai đoạn triển khai; phần ngoài lõi được đánh dấu mở rộng.
+
+## 2. Phân lớp thực thể
+
+### 2.1. Danh tính gốc (master identity)
+
+| Thực thể | PK đề xuất | Ý nghĩa | Ghi chú |
+|---|---|---|---|
+| Player | player_id | Danh tính dài hạn cầu thủ | Không đổi khi chuyển CLB, đổi số áo hoặc sang mùa mới |
+| Manager | manager_id | Danh tính dài hạn HLV | DEC-004 đã duyệt |
+| Club | club_id | Danh tính CLB | Không gộp hai CLB khác thực thể dù trùng tên |
+| NationalTeam | national_team_id | Danh tính đội tuyển | Tách biệt với CLB |
+| Competition | competition_id | Danh tính giải đấu | Không đồng nhất với một mùa tổ chức cụ thể |
+| Season | season_id | Danh tính mùa dữ liệu/mùa bóng | Quy tắc mùa cần chuẩn hóa |
+| Stadium | stadium_id | Danh tính sân vận động | Có trong phạm vi SYS_ID của workbook nhưng thiếu sheet 02 |
+
+### 2.2. Hồ sơ theo thời gian (season/tenure profiles)
+
+| Thực thể | PK đề xuất | FK bắt buộc | Ý nghĩa |
+|---|---|---|---|
+| PlayerSeasonProfile | player_season_profile_id | player_id, season_id | Dữ liệu chuyên môn của cầu thủ ở phạm vi mùa được xác định |
+| ManagerTenure | manager_tenure_id | manager_id, club_id | Một giai đoạn HLV dẫn dắt một CLB; mỗi lần quay lại tạo bản ghi mới |
+| ManagerSeasonProfile | manager_season_profile_id | manager_id, season_id, manager_tenure_id | Hồ sơ HLV trong mùa và nhiệm kỳ cụ thể |
+
+**Lưu ý PlayerSeasonProfile:** DOC-011 để mở khả năng profile theo mùa hoặc mùa + giải. Phương án tạm thời là có profile_scope (SEASON hoặc COMPETITION) và competition_season_id nullable theo quy tắc phụ thuộc scope. Phải có ràng buộc duy nhất tương ứng để không tạo hai profile cùng phạm vi. Chưa chốt lựa chọn này trước khi người dùng duyệt.
+
+**Lưu ý ManagerSeasonProfile:** DEC-005 đã duyệt rằng mỗi mùa và mỗi nhiệm kỳ dẫn dắt CLB có profile riêng. Vì vậy, khóa nghiệp vụ đề xuất là manager_id + season_id + manager_tenure_id (với ràng buộc manager_id phải khớp manager trong tenure). club_id có thể truy ra từ tenure; không nên lưu trùng nếu không có yêu cầu snapshot.
+
+### 2.3. Quan hệ có thời gian hiệu lực
+
+| Thực thể | PK đề xuất | FK | Mục đích |
+|---|---|---|---|
+| PlayerClubRegistration | player_club_registration_id | player_id, club_id, start_date, end_date | Lịch sử đăng ký/gắn bó cầu thủ với CLB |
+| PlayerNationalTeamCallup | national_team_callup_id | player_id, national_team_id, start_date, end_date | Lịch sử được triệu tập/gắn bó đội tuyển |
+| CompetitionSeason | competition_season_id | competition_id, season_id | Một lần tổ chức cụ thể của một giải trong một mùa |
+| CompetitionClubEntry | competition_club_entry_id | competition_season_id, club_id | CLB tham gia một kỳ giải |
+| CompetitionNationalTeamEntry | competition_national_team_entry_id | competition_season_id, national_team_id | Đội tuyển tham gia một kỳ giải |
+
+Các bảng quan hệ trên là đề xuất mô hình hóa để giữ lịch sử. Chưa phải yêu cầu phải triển khai tất cả ngay ở prototype đầu tiên.
+
+### 2.4. Thẻ và quyền sở hữu (phụ thuộc DEC-018)
+
+| Thực thể | PK đề xuất | FK | Ý nghĩa |
+|---|---|---|---|
+| CardVariant | card_variant_id | PlayerSeasonProfile hoặc ManagerSeasonProfile; card_type_id | Mẫu phát hành thẻ gắn với profile nguồn |
+| CardInventory | card_inventory_id | card_variant_id, save_profile_id | Một bản ghi của một thẻ cụ thể được sở hữu trong một save |
+| SaveProfile | save_profile_id | — | Hồ sơ lưu cục bộ/tiến trình người chơi |
+| CardType | card_type_id | — | Taxonomy loại thẻ; không phải một lần phát hành |
+
+**Ràng buộc đề xuất cho CardVariant:** Nếu dùng một bảng chung cho thẻ cầu thủ và HLV, bản ghi phải tham chiếu đúng một trong hai loại profile: player_season_profile_id XOR manager_season_profile_id. Không được để cả hai cùng có giá trị hoặc cùng rỗng. Nếu DB không thuận tiện cho ràng buộc XOR, dùng hai bảng biến thể riêng với interface chung ở tầng ứng dụng.
+
+**Ràng buộc CardInventory:** Mỗi lần sở hữu là một inventory ID riêng; không unique theo save_profile_id + card_variant_id, vì người chơi có thể sở hữu bản trùng nếu luật game cho phép. Không thêm giao dịch, trao đổi, phân rã hoặc fragment vào schema lõi trước khi các quy tắc kinh tế được duyệt.
+
+**Trạng thái:** Toàn bộ phân lớp PSCIS và các tên thực thể liên quan CardVariant/CardInventory vẫn phụ thuộc DEC-018 chưa được duyệt. DEC-003 đã duyệt việc có mùa thẻ cho cầu thủ và HLV; mô hình cụ thể vẫn cần được duyệt.
+
+### 2.5. Trận đấu
+
+| Thực thể | PK đề xuất | FK/quan hệ | Ý nghĩa |
+|---|---|---|---|
+| Match | match_id | competition_season_id, stadium_id (nullable) | Một trận đấu cụ thể |
+| MatchParticipant | match_participant_id | match_id; club_id hoặc national_team_id | Đội tham dự trận; phân biệt sân nhà/sân khách |
+
+Đề xuất dùng MatchParticipant để hỗ trợ cả CLB và đội tuyển, với ràng buộc mỗi participant tham chiếu đúng một loại tổ chức. Một trận có đúng hai participant ở phiên bản mô hình tối thiểu; có đúng một bên HOME và một bên AWAY. Không dùng cột home_club_id/away_club_id cố định nếu ngay từ đầu cần hỗ trợ cả trận đội tuyển.
+
+Lineup, cầu thủ tham gia, sự kiện trận, thống kê, kết quả và replay là các thực thể con có thể bổ sung ở giai đoạn hệ thống trận đấu; không gộp tất cả vào một bản ghi Match.
+
+## 3. Sơ đồ quan hệ khái niệm
+
+- Player 1:N PlayerSeasonProfile.
+- Season 1:N PlayerSeasonProfile.
+- Manager 1:N ManagerTenure; Club 1:N ManagerTenure.
+- Manager 1:N ManagerSeasonProfile; Season 1:N ManagerSeasonProfile; ManagerTenure 1:N ManagerSeasonProfile.
+- Player 1:N PlayerClubRegistration; Club 1:N PlayerClubRegistration.
+- Competition 1:N CompetitionSeason; Season 1:N CompetitionSeason.
+- CompetitionSeason 1:N Match.
+- Match 1:N MatchParticipant; mỗi MatchParticipant tham chiếu đúng một Club hoặc NationalTeam.
+- PlayerSeasonProfile 1:N CardVariant hoặc ManagerSeasonProfile 1:N CardVariant (theo đúng loại profile nguồn).
+- CardVariant 1:N CardInventory; SaveProfile 1:N CardInventory.
+
+Sơ đồ này là quan hệ khái niệm; chưa phải schema vật lý.
+
+## 4. Quy tắc khóa và định danh
+
+### 4.1. Khóa chính
+- Mỗi thực thể/bảng có một PK riêng, bất biến, không tái sử dụng.
+- PK không chứa thông tin dễ thay đổi như tên, CLB, mùa, vị trí, số áo, OVR hoặc loại thẻ.
+- Định dạng vật lý (UUID/ULID/sequence có namespace) chưa khóa; cần chọn sau khi xác định engine, DB, offline save và chiến lược đồng bộ.
+- ID hiển thị cho người dùng, nếu có, phải tách khỏi PK nội bộ.
+
+### 4.2. Khóa nghiệp vụ và chống trùng
+- Player: không thể dùng tên + ngày sinh làm PK; có thể dùng các trường này để phát hiện ứng viên trùng, cần quy trình hợp nhất có audit.
+- Manager: tương tự Player; không gộp chỉ dựa trên tên.
+- Club/NationalTeam/Competition: cần alias, tên lịch sử và external source ID để đối chiếu.
+- Profile: unique key phụ thuộc phạm vi mùa/giải đã chọn.
+- ManagerSeasonProfile: unique theo Manager + Season + Tenure.
+- CompetitionSeason: unique theo Competition + Season.
+- Match: PK riêng; không dùng ngày/đội làm PK vì có thể đổi lịch hoặc tái đấu.
+
+### 4.3. Quan hệ và lịch sử
+- Mọi FK phải tham chiếu bản ghi tồn tại; không xóa cascade identity/profile lịch sử.
+- Bản ghi lịch sử nên dùng trạng thái hoặc ngày hiệu lực; sửa sai dữ liệu nguồn phải có revision/audit.
+- Quan hệ có thời gian cần quy tắc khoảng ngày, timezone, ngày chưa rõ và khoảng thời gian chồng lấn.
+- Không dùng một bảng TENURE chung cho Manager và Player. ManagerTenure có nghĩa riêng theo DEC-005; lịch sử cầu thủ dùng PlayerClubRegistration hoặc quan hệ đăng ký tương ứng.
+
+### 4.4. Metadata dữ liệu
+Mọi bảng dữ liệu quan trọng cần xem xét các trường chung:
+- schema_version
+- data_version hoặc record_revision
+- created_at, updated_at (UTC)
+- record_status
+- source/evidence reference đối với dữ liệu thực tế
+- valid_from, valid_to đối với dữ liệu có hiệu lực theo thời gian
+
+Không nhất thiết lặp tất cả trường trên ở mọi bảng nếu có audit/versioning tập trung; phương án vật lý cần được thiết kế ở bước schema.
+
+## 5. Phân loại mức độ cần thiết
+
+| Mức | Thực thể | Lý do |
+|---|---|---|
+| Core identity | Player, Manager, Club, Competition, Season | Các đối tượng gốc |
+| Core profile | PlayerSeasonProfile, ManagerTenure, ManagerSeasonProfile | Lưu dữ liệu theo thời gian và thực thi DEC-005 |
+| Competition/match foundation | CompetitionSeason, Match, MatchParticipant | Định nghĩa kỳ giải và trận |
+| History/registration | PlayerClubRegistration, PlayerNationalTeamCallup, Competition entries | Giữ lịch sử quan hệ |
+| Card/collection | CardType, CardVariant, CardInventory, SaveProfile | Phụ thuộc DEC-018 và thiết kế save |
+| Reference | NationalTeam, Stadium | Cần nếu phạm vi đội tuyển/sân được giữ trong sản phẩm |
+
+## 6. Các điểm không nhất quán được xử lý trong phương án
+
+1. Sheet 02 đang dùng một loại “Nhiệm kỳ” có thể tham chiếu MANAGER_ID hoặc PLAYER_ID. Phương án tách ManagerTenure và PlayerClubRegistration/PlayerNationalTeamCallup.
+2. DOC-004 có Manager Season Profile và Manager Tenure nhưng sheet 02 chưa liệt kê.
+3. PSCIS mô tả bốn tầng nhưng sheet 02 chưa có PlayerSeasonProfile, CardVariant và CardInventory.
+4. SYS_ID nhắc sân vận động nhưng sheet 02 chưa có Stadium.
+5. SYS_MATCH được liệt kê nhưng sheet 02 chưa có Match.
+6. Competition và Season đang được liệt kê độc lập; cần thực thể CompetitionSeason để định danh một kỳ giải cụ thể.
+7. Cầu thủ và đội tuyển cần quan hệ lịch sử riêng, không tái sử dụng TENURE_ID của HLV.
+
+## 7. Các câu hỏi cần người dùng quyết định
+
+| Mã | Câu hỏi | Phương án khuyến nghị | Tác động |
+|---|---|---|---|
+| Q-001 | PlayerSeasonProfile theo mùa hay mùa + giải? | Cho phép cả hai scope nhưng chỉ tạo profile theo giải khi có khác biệt dữ liệu được chứng minh; cần ràng buộc unique theo scope | Cấu trúc PSCIS và CardVariant |
+| Q-002 | Có giữ đội tuyển trong phạm vi dữ liệu lõi V1 không? | Có trong mô hình identity, nhưng có thể trì hoãn đăng ký/thi đấu đội tuyển nếu prototype chỉ dùng CLB | NationalTeam, MatchParticipant |
+| Q-003 | Có cần quản lý sân vận động ngay trong data foundation V1 không? | Có entity Stadium tối thiểu vì SYS_ID đã đưa vào phạm vi; asset sân để giai đoạn sau | Match, Stadium |
+| Q-004 | SaveProfile có đại diện một slot lưu offline hay một danh tính người chơi? | Tạm định nghĩa là một hồ sơ tiến trình/slot; cần chốt quan hệ với nhiều slot và backup | CardInventory, offline save |
+| Q-005 | Có chấp nhận dùng ID nội bộ opaque (UUID/ULID) thay vì mã có ý nghĩa không? | Có; mã hiển thị/external ID tách riêng | PK, import, migration |
+| Q-006 | CardVariant dùng bảng chung hay tách thẻ cầu thủ/HLV? | Một bảng chung với XOR profile reference; nếu DB không hỗ trợ tốt thì tách hai bảng | PSCIS và DEC-003 |
+| Q-007 | Match V1 chỉ có CLB hay hỗ trợ cả đội tuyển? | Mô hình participant hỗ trợ cả hai; phạm vi gameplay có thể giới hạn theo prototype | Match, participant, registration |
+
+## 8. Đề xuất phạm vi nghiệm thu AUD-001
+
+AUD-001 chỉ được coi là hoàn tất khi:
+- Người dùng duyệt hoặc điều chỉnh danh sách thực thể lõi.
+- PK/FK, cardinality và unique business keys được mô tả.
+- ManagerTenure không còn bị dùng chung cho lịch sử cầu thủ.
+- PlayerSeasonProfile scope được quyết định.
+- Quan hệ Competition–Season–Match được xác định.
+- Phạm vi SaveProfile/CardInventory và thẻ HLV được làm rõ theo trạng thái DEC.
+- Có sơ đồ quan hệ và ma trận truy vết với sheet workbook/DOC-004/DOC-011.
+- DOC-004 và workbook chỉ được cập nhật sau khi các điểm ảnh hưởng quyết định được duyệt.
+
+## 9. Trạng thái
+
+- Đã hoàn thành: phương án bản đồ thực thể, phân lớp, khóa, quan hệ và danh sách câu hỏi.
+- Chưa hoàn thành: phê duyệt thiết kế, schema vật lý, migration, validation, import và sửa workbook.
+- Không có quyết định nào trong QLDA-002 được tự động thay đổi bởi tài liệu này.
+
+**Kết luận:** Phương án khuyến nghị là tách identity, profile theo thời gian, quan hệ đăng ký, kỳ giải/trận đấu và inventory. Không dùng một bảng “Nhiệm kỳ” đa nghĩa; không trộn hồ sơ chuyên môn với mẫu thẻ hoặc bản thẻ sở hữu.
