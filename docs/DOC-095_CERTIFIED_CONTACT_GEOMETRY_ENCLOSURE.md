@@ -141,4 +141,5 @@ Các giá trị cụ thể cho point tolerance, normal tolerance, conditioning t
 - Degenerate capsule segments are treated as sphere centers. Near-zero centerline separation fails closed because the normal is not uniquely conditioned.
 - Added a dedicated `certified_contact_geometry_tests` target covering static contact, a shared-time moving case, wide brackets, residual outside its own tolerance, degenerate segments, near-axis ambiguity, strict tolerances and invalid inputs.
 - This primitive does not prove a CCD root, does not cluster multiple contacts, and is not connected to World-Step. No production tolerance values are selected by this implementation.
-- CI is running independently on GCC, Clang and MSVC for the new target. This section must be updated with the actual result after all three jobs complete.
+- CI run 51079419632 SUCCESS trên Ubuntu/GCC, Ubuntu/Clang và Windows/MSVC; cả ba đều Build PASS và 11/11 CTest PASS, bao gồm `certified_contact_geometry_tests`.
+- Bổ sung kiểm thử endpoint projection, interval projection đi qua clamp boundary và xu hướng tăng độ rộng enclosure khi acceleration tăng. Đây là kiểm thử hồi quy, không thay thế chứng minh hình thức hoặc oracle độc lập.
