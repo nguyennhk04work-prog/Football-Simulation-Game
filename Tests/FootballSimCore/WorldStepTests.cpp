@@ -313,8 +313,12 @@ void testAcceleratedBallRejectsUnsupportedRestingContact() {
                          {}, {}, 0.5, 0.0, 2};
     input.staticPlane = PlaneCollider{{0.0, 0.0, 1.0}, 0.0};
     input.ballAcceleration = {0.0, 0.0, -9.8};
-    throws([&] { (void)stepWorld(input); },
-           "accelerated ball rejects unsupported initial resting contact");
+    const auto result = stepWorld(input);
+    expect(result.status == WorldStepStatus::Completed &&
+               result.events.empty(),
+           "static plane resting contact is handled by support acceleration");
+    near(result.ball.center.z, 0.5,
+         "supported ball remains outside the static plane");
 }
 
 
