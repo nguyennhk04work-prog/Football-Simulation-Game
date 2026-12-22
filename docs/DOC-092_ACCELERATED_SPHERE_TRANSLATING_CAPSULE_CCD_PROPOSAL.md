@@ -45,7 +45,7 @@ The actual closest-point parameter is clamp(s(t), 0, 1). Therefore the distance 
 
 The segment-degenerate case L2 = 0 reduces to accelerated sphere-versus-sphere CCD.
 
-## 4. Candidate exact time-of-impact method
+## 4. Piecewise-quartic time-of-impact method
 
 Because q(t) is quadratic and d is constant:
 
@@ -57,9 +57,7 @@ Because q(t) is quadratic and d is constant:
 
 Find the earliest t in [0,T] at which the applicable polynomial is zero, while validating that t belongs to its regime. Initial overlap/touching is handled at t=0 under an explicitly documented approach/separation policy.
 
-A robust implementation should isolate all real roots in each bounded interval rather than relying on an unguarded closed-form quartic formula. A proposed strategy is to isolate the real roots of the cubic derivative, partition the quartic into monotonic intervals, and use bracketed root refinement; evaluate derivative critical points explicitly to detect tangential/double-root contact that has no sign change. Use extended precision for coefficient construction and interval decisions where supported, with finite/overflow checks before returning double-valued geometry.
-
-No root solver, tolerance, or fallback policy is approved by this proposal.
+A numerical implementation isolates derivative roots recursively, partitions each quartic into monotonic intervals, evaluates critical points for tangencies, and refines sign-changing intervals by bisection. This is a floating-point root estimate, not a formal interval-arithmetic proof; its limits and current tolerance are recorded in Section 10.
 
 ## 5. Contact geometry and response contract
 
@@ -77,21 +75,25 @@ The existing normal/friction response primitives may be reused only after tests 
 
 ## 6. Numerical and behavioral requirements
 
-Implemented candidate coverage:
+Verified in current regression tests:
 
-- Earliest valid TOI only; no hit outside [0,T].
-- Initial overlap, initial touch while approaching, and initial touch while separating have distinct, tested semantics.
-- Endpoint-cap, cylinder-body and regime-transition contacts.
+- Curved-path cylinder-body impact and endpoint-cap impact.
 - Tangential/double-root contact.
-- Zero-acceleration equivalence with the existing translating-capsule linear sweep within a declared tolerance.
-- Zero player displacement equivalence with stationary-capsule query.
-- Degenerate capsule segment.
-- Very small non-zero acceleration and large-but-valid coordinates.
-- Non-finite inputs, invalid radii, invalid duration and overflow rejection.
-- Deterministic result independent of player input ordering.
-- No false negative in the declared supported model; numerical uncertainty must fail explicitly rather than silently return no hit.
+- Zero-acceleration agreement with the linear stationary-capsule sweep.
+- Zero capsule velocity and non-zero capsule translation.
+- Degenerate capsule segment and a separated miss.
+- Invalid negative duration rejection.
+- World-Step stable player-ID ordering, mutual collision filtering and mixed plane/player earliest-event selection.
 
-The implementation must define scale-aware tolerances and document their effect on time and distance error. A fixed arbitrary substep count is not an acceptable substitute for the root-isolation contract.
+Still requiring dedicated regression coverage or stronger guarantees:
+
+- Initial touch while separating followed by a later re-contact; initial overlap/separating semantics across all feature regions.
+- All projection-regime transition boundaries and near-degenerate segment lengths.
+- Very small non-zero acceleration, extreme-but-valid coordinates, non-finite components and arithmetic overflow.
+- Formal scale-aware time/distance error bounds and cross-platform reproducibility.
+- Explicit numerical-uncertainty result rather than treating a near-zero critical value as a hit estimate.
+
+No claim of a proven no-false-negative guarantee is made. The current implementation is an engineering candidate and must not be treated as a validated production physics solver.
 
 ## 7. World-Step integration status
 
