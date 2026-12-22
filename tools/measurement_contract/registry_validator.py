@@ -1,7 +1,7 @@
-"""Structural guards for AUD-002 attribute and candidate-brief registries.
+"""Structural guards for AUD-002 registries and overlap-review ledger.
 
-These checks validate coverage and safety-state integrity only. They do not
-validate measurement science, candidate constructs, player ratings, gameplay,
+These checks validate structure and safety-state integrity only. They do not
+validate measurement science, construct distinctness, player ratings, gameplay,
 or production persistence.
 """
 from __future__ import annotations
@@ -19,7 +19,12 @@ BRIEF_COLUMNS = {
     "component_decomposition_status", "measure_id",
     "empirical_validation_status", "runtime_binding", "ovr_policy",
 }
+OVERLAP_COLUMNS = {
+    "cluster_id", "cluster_name", "attribute_ids", "overlap_risk",
+    "candidate_boundary", "review_status", "disposition", "empirical_status",
+}
 EXPECTED_ROW_COUNT = 88
+EXPECTED_OVERLAP_COUNT = 14
 
 
 def _read_csv(path: str | Path) -> tuple[list[dict[str, str]], set[str]]:
@@ -36,7 +41,6 @@ def validate_registry(path: str | Path) -> list[str]:
         return [f"MISSING_COLUMNS:{','.join(sorted(missing))}"]
     if len(rows) != EXPECTED_ROW_COUNT:
         errors.append(f"ROW_COUNT:{len(rows)}:EXPECTED:{EXPECTED_ROW_COUNT}")
-
     seen: set[str] = set()
     for line_number, row in enumerate(rows, start=2):
         attribute_id = (row.get("attribute_id") or "").strip()
@@ -45,11 +49,9 @@ def validate_registry(path: str | Path) -> list[str]:
         elif attribute_id in seen:
             errors.append(f"DUPLICATE_ATTRIBUTE_ID:{attribute_id}")
         seen.add(attribute_id)
-
         for field in ("group_id", "group_name", "name_vi"):
             if not (row.get(field) or "").strip():
                 errors.append(f"EMPTY_FIELD:{field}:LINE:{line_number}")
-
         expected = {
             "contract_status": "PENDING_DECOMPOSITION",
             "data_shape": "TBD",
@@ -71,7 +73,6 @@ def validate_brief_coverage(path: str | Path) -> list[str]:
         return [f"BRIEF_MISSING_COLUMNS:{','.join(sorted(missing))}"]
     if len(rows) != EXPECTED_ROW_COUNT:
         errors.append(f"BRIEF_ROW_COUNT:{len(rows)}:EXPECTED:{EXPECTED_ROW_COUNT}")
-
     seen: set[str] = set()
     for line_number, row in enumerate(rows, start=2):
         attribute_id = (row.get("attribute_id") or "").strip()
@@ -80,7 +81,6 @@ def validate_brief_coverage(path: str | Path) -> list[str]:
         elif attribute_id in seen:
             errors.append(f"BRIEF_DUPLICATE_ATTRIBUTE_ID:{attribute_id}")
         seen.add(attribute_id)
-
         expected = {
             "brief_coverage_status": "DRAFTED_NOT_APPROVED",
             "component_decomposition_status": "PENDING_DOMAIN_REVIEW",
@@ -97,22 +97,70 @@ def validate_brief_coverage(path: str | Path) -> list[str]:
     return errors
 
 
+def validate_overlap_review(path: str | Path, registry_path: str | Path) -> list[str]:
+    errors: list[str] = []
+    rows, columns = _read_csv(path)
+    missing = OVERLAP_COLUMNS - columns
+    if missing:
+        return [f"OVERLAP_MISSING_COLUMNS:{','.join(sorted(missing))}"]
+    if len(rows) != EXPECTED_OVERLAP_COUNT:
+        errors.append(f"OVERLAP_ROW_COUNT:{len(rows)}:EXPECTED:{EXPECTED_OVERLAP_COUNT}")
+
+    registry_rows, registry_columns = _read_csv(registry_path)
+    if "attribute_id" not in registry_columns:
+        return errors + ["OVERLAP_REGISTRY_MISSING_ATTRIBUTE_ID"]
+    known_ids = {(row.get("attribute_id") or "").strip() for row in registry_rows}
+    seen: set[str] = set()
+    for line_number, row in enumerate(rows, start=2):
+        cluster_id = (row.get("cluster_id") or "").strip()
+        if not cluster_id:
+            errors.append(f"OVERLAP_EMPTY_CLUSTER_ID:LINE:{line_number}")
+        elif cluster_id in seen:
+            errors.append(f"OVERLAP_DUPLICATE_CLUSTER_ID:{cluster_id}")
+        seen.add(cluster_id)
+
+        ids = [value.strip() for value in (row.get("attribute_ids") or "").split(";") if value.strip()]
+        if len(ids) < 2:
+            errors.append(f"OVERLAP_TOO_FEW_ATTRIBUTES:LINE:{line_number}")
+        if len(ids) != len(set(ids)):
+            errors.append(f"OVERLAP_DUPLICATE_ATTRIBUTE_REFERENCE:LINE:{line_number}")
+        for attribute_id in ids:
+            if attribute_id not in known_ids:
+                errors.append(f"OVERLAP_UNKNOWN_ATTRIBUTE:{attribute_id}:LINE:{line_number}")
+
+        if not (row.get("cluster_name") or "").strip() or not (row.get("candidate_boundary") or "").strip():
+            errors.append(f"OVERLAP_MISSING_DESCRIPTION:LINE:{line_number}")
+        expected = {
+            "review_status": "PENDING_DOMAIN_REVIEW",
+            "disposition": "NOT_DECIDED",
+            "empirical_status": "NOT_TESTED",
+        }
+        for field, value in expected.items():
+            if (row.get(field) or "").strip() != value:
+                errors.append(f"OVERLAP_UNSAFE_OR_INVALID:{field}:LINE:{line_number}")
+        if (row.get("overlap_risk") or "").strip() not in {"HIGH", "MEDIUM_HIGH", "MEDIUM", "LOW"}:
+            errors.append(f"OVERLAP_INVALID_RISK:LINE:{line_number}")
+    return errors
+
+
 def main() -> int:
     repo_root = Path(__file__).resolve().parents[2]
     data_root = repo_root / "data" / "measurement_contract"
+    registry = data_root / "attribute_registry.csv"
     checks = [
-        ("attribute registry", validate_registry(data_root / "attribute_registry.csv")),
-        ("candidate brief coverage", validate_brief_coverage(data_root / "brief_coverage.csv")),
+        ("attribute registry", validate_registry(registry), "88/88 STRUCTURAL PASS"),
+        ("candidate brief coverage", validate_brief_coverage(data_root / "brief_coverage.csv"), "88/88 STRUCTURAL PASS"),
+        ("cross-attribute overlap review", validate_overlap_review(data_root / "overlap_review.csv", registry), "14/14 STRUCTURAL PASS"),
     ]
     failed = False
-    for label, errors in checks:
+    for label, errors, success_message in checks:
         if errors:
             failed = True
             for error in errors:
                 print(f"{label}: {error}")
         else:
-            print(f"AUD-002 {label}: 88/88 STRUCTURAL PASS")
-    print("Measurement decomposition and empirical validation: NOT COVERED")
+            print(f"AUD-002 {label}: {success_message}")
+    print("Measurement decomposition, construct distinctness and empirical validation: NOT COVERED")
     return 1 if failed else 0
 
 
