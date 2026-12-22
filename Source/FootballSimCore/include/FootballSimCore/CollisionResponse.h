@@ -12,7 +12,7 @@ struct CollisionBodyState {
 struct CollisionImpulseResult {
     Vec3 firstVelocity{};
     Vec3 secondVelocity{};
-    double normalImpulse{};
+    double impulseMagnitude{};
     bool applied{false};
 };
 
