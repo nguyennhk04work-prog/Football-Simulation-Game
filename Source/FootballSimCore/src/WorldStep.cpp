@@ -404,6 +404,12 @@ WorldStepResult stepWorld(const WorldStepInput& input) {
     const bool acceleratedBall = input.ballAcceleration.x != 0.0 ||
                                  input.ballAcceleration.y != 0.0 ||
                                  input.ballAcceleration.z != 0.0;
+    const bool acceleratedPlayers = std::any_of(
+        input.players.begin(), input.players.end(), [](const WorldPlayerBody& player) {
+            return player.externalAcceleration.x != 0.0 ||
+                   player.externalAcceleration.y != 0.0 ||
+                   player.externalAcceleration.z != 0.0;
+        });
     if (input.staticPlane) {
         (void)sweepSphereAgainstPlane(input.ball.center, input.ball.center,
                                       input.ball.radius, *input.staticPlane);
@@ -420,6 +426,9 @@ WorldStepResult stepWorld(const WorldStepInput& input) {
             throw std::invalid_argument("world player capsule geometry is invalid");
         }
         validateBody(player.body);
+        if (!player.externalAcceleration.isFinite()) {
+            throw std::invalid_argument("world player external acceleration must be finite");
+        }
     }
 
     WorldStepResult result{};
@@ -433,8 +442,13 @@ WorldStepResult stepWorld(const WorldStepInput& input) {
     Vec3 activeAcceleration = input.ballAcceleration;
     bool planeSupportActive = false;
 
+    if (acceleratedPlayers && !input.persistentPlayerSupport) {
+        result.status = WorldStepStatus::NumericalUncertainty;
+        return result;
+    }
+
     while (result.remainingSeconds > 0.0) {
-        if (acceleratedBall && input.persistentPlayerSupport) {
+        if ((acceleratedBall || acceleratedPlayers) && input.persistentPlayerSupport) {
             const auto supportAttempt = tryAcceleratedPersistentPlayerSupport(
                 input, result, input.ballAcceleration, processedContacts);
             if (supportAttempt == PersistentSupportAttempt::Uncertain) {
@@ -446,6 +460,10 @@ WorldStepResult stepWorld(const WorldStepInput& input) {
                 return result;
             }
             if (supportAttempt == PersistentSupportAttempt::Committed) continue;
+            if (acceleratedPlayers) {
+                result.status = WorldStepStatus::NumericalUncertainty;
+                return result;
+            }
         }
         if (acceleratedBall && input.staticPlane && input.players.empty() &&
             !planeSupportActive) {
