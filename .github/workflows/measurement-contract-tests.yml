@@ -68,3 +68,6 @@ jobs:
 
       - name: Validate synthetic W1 TECH_08 fixtures
         run: python -m tools.measurement_contract.w1.cli fixtures/aud002_w1/tech_08
+
+      - name: Validate synthetic W1 TECH_09 fixtures
+        run: python -m tools.measurement_contract.w1.cli fixtures/aud002_w1/tech_09
