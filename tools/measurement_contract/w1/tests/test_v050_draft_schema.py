@@ -190,5 +190,53 @@ class DraftV050SchemaTests(unittest.TestCase):
         self.assertIn("V050_POST_CONTACT_OBSERVATION_NOT_AFTER_CONTACT:SYN-RECEPTION-01:AG01-OBS-APPROACH", validate_v050_extensions(item))
 
 
+    def test_duplicate_cue_ids_are_rejected(self):
+        item = self.fixture()
+        ext = self.cognition_extension()
+        ext["cue_windows"].append(copy.deepcopy(ext["cue_windows"][0]))
+        item["extensions"] = {"ATTR_DEF_01": ext}
+        self.assertIn("V050_DUPLICATE_CUE_ID:ATTR_DEF_01:SYN-CUE-01", validate_v050_extensions(item))
+
+    def test_detection_cannot_precede_non_cue_opportunity(self):
+        item = self.fixture()
+        ext = self.cognition_extension(non_cue=True)
+        ext["detection_responses"][0]["detection_event_id"] = self.base["events"][0]["event_id"]
+        item["extensions"] = {"ATTR_DEF_01": ext}
+        self.assertIn("V050_DETECTION_PRECEDES_NON_CUE_OPPORTUNITY:ATTR_DEF_01:SYN-RESP-01", validate_v050_extensions(item))
+
+    def test_decision_response_references_resolve(self):
+        item = self.fixture()
+        ext = self.cognition_extension()
+        ext["decision_responses"] = [{
+            "decision_id": "SYN-DECISION-01",
+            "actor_id": self.base["actor"]["actor_id"],
+            "cue_id": "SYN-CUE-01",
+            "selected_action_ref": "SYN-ACTION-01",
+            "decision_event_id": self.base["events"][1]["event_id"],
+            "feasible_action_set_ref": "SYN-ACTION-SET-01",
+            "evidence_refs": [self.base["events"][1]["event_id"]],
+            "adjudication_state": "UNRESOLVED",
+        }]
+        item["extensions"] = {"ATTR_DEF_01": ext}
+        self.assertEqual([], validate_v050_extensions(item))
+
+    def test_decision_cannot_precede_cue_onset(self):
+        item = self.fixture()
+        ext = self.cognition_extension()
+        ext["cue_windows"][0]["onset_event_id"] = self.base["events"][1]["event_id"]
+        ext["decision_responses"] = [{
+            "decision_id": "SYN-DECISION-01",
+            "actor_id": self.base["actor"]["actor_id"],
+            "cue_id": "SYN-CUE-01",
+            "selected_action_ref": "SYN-ACTION-01",
+            "decision_event_id": self.base["events"][0]["event_id"],
+            "feasible_action_set_ref": "SYN-ACTION-SET-01",
+            "evidence_refs": [self.base["events"][0]["event_id"]],
+            "adjudication_state": "UNRESOLVED",
+        }]
+        item["extensions"] = {"ATTR_DEF_01": ext}
+        self.assertIn("V050_DECISION_PRECEDES_CUE:ATTR_DEF_01:SYN-DECISION-01", validate_v050_extensions(item))
+
+
 if __name__ == "__main__":
     unittest.main()
