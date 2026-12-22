@@ -116,9 +116,9 @@ void testSharedTargetSolutionIsPermutationInvariant() {
 
 void testSolverDoesNotConvergeWithActiveConstraintOverspeed() {
     const CollisionBodyState ball{{4.99899712, 0.02972545, 0.0}, 1.0};
-    auto first = constraint(91U, {-0.3170, -0.9484, 0.0}, {}, 1.0);
-    auto second = constraint(91U, {-0.0891, -0.9960, 0.0}, {}, 1.0);
-    auto third = constraint(91U, {-0.7073, -0.7069, 0.0}, {}, 1.0);
+    auto first = constraint(91U, {-0.3170370370725296, -0.9484131573972766, 0.0}, {}, 1.0);
+    auto second = constraint(91U, {-0.0893436977420391, -0.9960008552575541, 0.0}, {}, 1.0);
+    auto third = constraint(91U, {-0.7057771366192552, -0.7084339301766432, 0.0}, {}, 1.0);
     first.featureId = 1U;
     second.featureId = 2U;
     third.featureId = 3U;
