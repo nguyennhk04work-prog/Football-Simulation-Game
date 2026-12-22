@@ -1,7 +1,7 @@
 # QLDA-005 — Nhật ký thay đổi dự án
 
 - **Mã tài liệu:** QLDA-005
-- **Phiên bản:** 1.7.4
+- **Phiên bản:** 1.7.5
 - **Trạng thái:** ĐANG THEO DÕI
 - **Ngày cập nhật:** 2026-12-22
 
@@ -128,3 +128,6 @@
 
 
 | 2026-12-22 | CHG-035 | AUD-002 — review Measurement Contract 88 thuộc tính | Kiểm tra sheet 27, 32–36 của workbook V2.1. Xác nhận 88/88 dòng có nội dung nhưng 53/88 còn dùng mẫu raw measure chung; 88/88 dùng nội dung khung chung cho phân tích/nguồn/reliability/sample/anchor/gate; phát hiện thiếu cấu trúc raw-vs-score direction, denominator/opportunity, protocol/method/normalization version, provenance chi tiết và semantics status/confidence/uncertainty. Bổ sung DOC-016 v1.7.0 mục 32 và DOC-009 v1.3.0. Đây là review/đề xuất, chưa sửa workbook nguồn, chưa tạo DDL, không bật OVR/G10/runtime binding. | ĐÃ GHI NHẬN — CHỜ CHUẨN HÓA VÀ DUYỆT |
+
+
+| 2026-12-22 | CHG-036 | AUD-002 — sáu Measurement Contract mẫu | Đối chiếu ID/data class và soạn contract draft v0.1 cho ATTR_TECH_01 Kiểm soát bóng, ATTR_PHY_01 Tăng tốc, ATTR_MENTAL_03 Ra quyết định, ATTR_GK_02 Bay người, ATTR_COND_03 Nguy cơ chấn thương và ATTR_COND_04 Độ sắc bén thi đấu. Mỗi contract tách raw measures/direction, denominator hoặc temporal semantics, protocol controls, provenance/uncertainty và acceptance gate; bổ sung negative fixtures liên hợp. Cập nhật DOC-016 v1.8.0 và DOC-009 v1.3.1. Không sửa workbook nguồn, chưa có telemetry/hiệu chuẩn, không tạo DDL, không mở OVR/G10/runtime binding. | ĐÃ GHI NHẬN — BẢN NHÁP CHỜ REVIEW/VALIDATION |
