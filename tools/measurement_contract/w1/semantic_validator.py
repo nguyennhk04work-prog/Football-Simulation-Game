@@ -50,6 +50,7 @@ def validate_semantics(doc: dict[str, Any]) -> list[str]:
     actor_id = doc.get("actor", {}).get("actor_id")
     episode_id = doc.get("scenario", {}).get("episode_id")
 
+    event_times: dict[str, datetime] = {}
     for event in events:
         eid = event.get("event_id", "<missing>")
         if event.get("actor_id") is not None and event.get("actor_id") != actor_id:
@@ -57,13 +58,39 @@ def validate_semantics(doc: dict[str, Any]) -> list[str]:
         ref = event.get("event_type_vocabulary_ref")
         if ref not in vocabulary_refs:
             errors.append(f"SEM_UNKNOWN_EVENT_VOCABULARY_REF:{eid}:{ref}")
-        if _parse_utc_timestamp(event.get("timestamp")) is None:
+        parsed_event_time = _parse_utc_timestamp(event.get("timestamp"))
+        if parsed_event_time is None:
             errors.append(f"SEM_EVENT_TIMESTAMP_MUST_BE_EXPLICIT_UTC:{eid}")
+        else:
+            event_times[eid] = parsed_event_time
         for parent in event.get("parent_event_refs", []):
             if parent not in event_ids:
                 errors.append(f"SEM_DANGLING_PARENT_EVENT:{eid}:{parent}")
             if parent == eid:
                 errors.append(f"SEM_SELF_PARENT_EVENT:{eid}")
+            elif parent in event_times and eid in event_times and event_times[parent] > event_times[eid]:
+                errors.append(f"SEM_EVENT_PARENT_AFTER_CHILD:{eid}:{parent}")
+
+    # Parent links must form an acyclic event graph.
+    parent_graph = {event.get("event_id"): event.get("parent_event_refs", []) for event in events}
+    visiting: set[str] = set()
+    visited: set[str] = set()
+
+    def visit_event(event_id: str) -> None:
+        if event_id in visiting:
+            errors.append(f"SEM_EVENT_PARENT_CYCLE:{event_id}")
+            return
+        if event_id in visited:
+            return
+        visiting.add(event_id)
+        for parent_id in parent_graph.get(event_id, []):
+            if parent_id in parent_graph:
+                visit_event(parent_id)
+        visiting.remove(event_id)
+        visited.add(event_id)
+
+    for event_id in parent_graph:
+        visit_event(event_id)
 
     for obs in observations:
         oid = obs.get("observation_id", "<missing>")
@@ -142,6 +169,9 @@ def validate_semantics(doc: dict[str, Any]) -> list[str]:
         for key in ("start_event_id", "end_event_id"):
             if window.get(key) not in event_ids:
                 errors.append(f"SEM_DANGLING_ANNOTATION_EVIDENCE:{aid}:{window.get(key)}")
+        start_id, end_id = window.get("start_event_id"), window.get("end_event_id")
+        if start_id in event_times and end_id in event_times and event_times[start_id] > event_times[end_id]:
+            errors.append(f"SEM_ANNOTATION_EVIDENCE_WINDOW_REVERSED:{aid}")
 
     for source in doc.get("source_refs", []):
         if source.get("availability_state") == "UNAVAILABLE" and not source.get("reason", "").strip():
