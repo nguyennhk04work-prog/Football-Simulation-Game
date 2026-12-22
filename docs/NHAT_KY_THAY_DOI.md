@@ -494,5 +494,5 @@
 - Thêm WorldStepInput/WorldPlayerBody/WorldStepResult và stepWorld(): một ball sphere với N capsule cầu thủ, collision filtering, earliest TOI, tie-break theo stable player ID, normal/friction response, advance phần thời gian còn lại và contact event output.
 - Bắt buộc caller cung cấp duration, restitution, friction và max contact iterations. Khi budget cạn, trả trạng thái cùng remaining time; zero-time contact không có response được suppress để tránh lặp.
 - CMake đăng ký WorldStep.cpp và world_step_tests. GitHub Actions #73 SUCCESS trên commit `4a53d7007b76ab947ce7f6e5e2a31190eb43b40e`; các kiểm thử bao phủ earliest contact/remainder, tie-break, filter, budget và duplicate ID.
-- Bổ sung stable ball ID vào event contract; CI #74/#75 đang xác minh phần cập nhật này. Không đánh dấu toàn bộ integration là CI green cho đến khi các run này hoàn tất.
+- Bổ sung stable ball ID vào event contract; CI #74 và #75 SUCCESS sau khi bổ sung stable ball ID vào event contract; kiểm thử assertion riêng cho ball ID đang chạy tại #76. Không đánh dấu toàn bộ integration là CI green cho đến khi các run này hoàn tất.
 - Giới hạn: linear translation, không force integration, rotation/angular response, simultaneous manifold, pitch/goal, rig mapping hoặc empirical calibration. Xem DOC-088.
