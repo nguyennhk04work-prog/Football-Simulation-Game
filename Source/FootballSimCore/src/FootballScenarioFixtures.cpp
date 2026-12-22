@@ -53,7 +53,7 @@ std::vector<ScenarioFixture> makeCoreFootballScenarioFixtures() {
     auto movingBall = base(
         "synthetic.ball-player.moving-ball.001",
         "Moving ball meets a player whose target capsule accelerates",
-        ScenarioKind::MovingBallMeetsAcceleratingPlayer, 102U, 1.0);
+        ScenarioKind::MovingBallMeetsAcceleratingPlayer, 102U, 1.5);
     movingBall.ball.center = {-0.8, 0.0, 0.0};
     movingBall.ballVelocity = {0.7, 0.0, 0.0};
     movingBall.players.push_back(player(
