@@ -1,0 +1,184 @@
+{
+  "schema_id": "AUD002_W1_FIXTURE",
+  "schema_version": "0.4.0",
+  "fixture_id": "AP-03",
+  "fixture_version": "1.0.0",
+  "attribute_ids": [
+    "ATTR_ATTACK_01"
+  ],
+  "protocol_refs": [
+    {
+      "document_id": "DOC-061",
+      "version": "0.2.0"
+    }
+  ],
+  "source_refs": [
+    {
+      "registry_id": "AUD-002",
+      "source_version": "UNAVAILABLE",
+      "definition_version": "UNAVAILABLE",
+      "availability_state": "UNAVAILABLE",
+      "reason": "AUD-002 V2.2 workbook binary is not independently verified in this implementation increment; no source definition or threshold is changed."
+    }
+  ],
+  "scenario": {
+    "task_id": "ATTACK01-POSITIONING-SYNTHETIC",
+    "episode_id": "AP03-EP-001",
+    "scenario_family": "ATTACKING_POSITION_SNAPSHOT",
+    "description": "Synthetic fixed set-piece assignment leaves no position choice; choice-quality opportunity is NOT_ASSESSED.",
+    "conditions": {
+      "thresholds": "NONE_DEFINED",
+      "role": "ATTACKING_MIDFIELDER",
+      "phase": "SETTLED_ATTACK",
+      "instruction_version": "SYNTHETIC_ROLE_INSTRUCTION_V1",
+      "snapshot_unit": "ONE_ROLE_PHASE_SNAPSHOT",
+      "feasible_position_choices": [],
+      "selected_endpoint_position": "FIXED_SET_PIECE_MARK",
+      "movement_path_id": "NOT_ASSESSED",
+      "position_quality_rubric_ref": "UNAVAILABLE",
+      "reception_state": "NOT_APPLICABLE",
+      "position_usefulness": "NOT_ASSESSED"
+    }
+  },
+  "environment": {
+    "simulation_build": "SYNTHETIC_FIXTURE_ONLY",
+    "physics_build": "SYNTHETIC_FIXTURE_ONLY",
+    "tracking_pipeline_version": "SYNTHETIC_FIXTURE_ONLY",
+    "coordinate_frame": "WORLD",
+    "timestamp_clock": "SIMULATION",
+    "timestamp_precision": "1ms",
+    "random_seed": 301
+  },
+  "actor": {
+    "actor_id": "SYNTH-PLAYER-01",
+    "role": "TEST_ACTOR",
+    "team_id": "SYNTH-TEAM-A"
+  },
+  "opportunities": [
+    {
+      "opportunity_id": "AP03-OP-001",
+      "episode_id": "AP03-EP-001",
+      "attribute_id": "ATTR_ATTACK_01",
+      "eligibility_state": "INELIGIBLE",
+      "eligibility_rule_id": "DOC062_AP03_FIXED_SET_PIECE_NO_CHOICE",
+      "rule_version": "0.1.0-synthetic",
+      "eligibility_reason": "Fixed set-piece assignment provides no position choice; no choice-quality opportunity exists.",
+      "exclusion_reason": "NO_POSITION_CHOICE_FIXED_ASSIGNMENT",
+      "observation_state": "NOT_ASSESSED",
+      "adjudication": {
+        "state": "CONFIRMED",
+        "method": "SYNTHETIC_FIXTURE_ANNOTATION",
+        "evidence_refs": [
+          "AP03-EV-SNAPSHOT"
+        ]
+      },
+      "denominator_memberships": [
+        {
+          "denominator_id": "ATTACK01_SYNTHETIC_POSITION_CHOICE_COHORT",
+          "denominator_scope": "ELIGIBLE_OPPORTUNITY_COHORT",
+          "included": false,
+          "reason_code": "NO_POSITION_CHOICE_FIXED_ASSIGNMENT",
+          "rule_id": "DOC062_AP03_FIXED_SET_PIECE_NO_CHOICE",
+          "rule_version": "0.1.0-synthetic"
+        }
+      ],
+      "endpoint_assessments": []
+    }
+  ],
+  "events": [
+    {
+      "event_id": "AP03-EV-SNAPSHOT",
+      "event_type": "ROLE_PHASE_POSITION_SNAPSHOT",
+      "timestamp": "2026-12-22T00:00:00.000Z",
+      "actor_id": "SYNTH-PLAYER-01",
+      "provenance": "SYNTHETIC_FIXTURE",
+      "event_type_vocabulary_ref": "SYNTHETIC_EVENT_TYPES@0.1.0"
+    },
+    {
+      "event_id": "AP03-EV-ASSIGNMENT",
+      "event_type": "FIXED_SET_PIECE_POSITION_ASSIGNMENT",
+      "timestamp": "2026-12-22T00:00:00.100Z",
+      "parent_event_refs": [
+        "AP03-EV-SNAPSHOT"
+      ],
+      "provenance": "SYNTHETIC_FIXTURE",
+      "event_type_vocabulary_ref": "SYNTHETIC_EVENT_TYPES@0.1.0"
+    }
+  ],
+  "observations": [],
+  "annotations": [],
+  "expected_execution": {
+    "status": "VALID",
+    "assertions": [
+      {
+        "assertion_id": "AP03-X-01",
+        "target": "scenario.conditions",
+        "expected": "fixed assignment with empty feasible choice set",
+        "comparison_mode": "EXACT",
+        "rationale": "Position-choice opportunity is determined by role/instruction context; no unapproved quality rubric or score is created.",
+        "assertion_rule_version": "0.1.0"
+      }
+    ]
+  },
+  "expected_assessment": {
+    "opportunity_expectations": [
+      {
+        "opportunity_id": "AP03-OP-001",
+        "eligibility_state": "INELIGIBLE",
+        "assessment_state": "NOT_ASSESSED",
+        "reason_code": "NO_POSITION_CHOICE_FIXED_ASSIGNMENT",
+        "denominator_memberships": [
+          {
+            "denominator_id": "ATTACK01_SYNTHETIC_POSITION_CHOICE_COHORT",
+            "denominator_scope": "ELIGIBLE_OPPORTUNITY_COHORT",
+            "included": false,
+            "reason_code": "NO_POSITION_CHOICE_FIXED_ASSIGNMENT",
+            "rule_id": "DOC062_AP03_FIXED_SET_PIECE_NO_CHOICE",
+            "rule_version": "0.1.0-synthetic"
+          }
+        ],
+        "endpoint_assessments": []
+      }
+    ],
+    "assertions": [
+      {
+        "assertion_id": "AP03-A-01",
+        "target": "opportunities",
+        "expected": "INELIGIBLE / NOT_ASSESSED",
+        "comparison_mode": "EXACT",
+        "rationale": "Do not infer choice quality without a versioned rubric or treat no reception as positioning failure.",
+        "assertion_rule_version": "0.1.0"
+      }
+    ]
+  },
+  "uncertainty": [],
+  "notes": [
+    "ALL VALUES ARE SYNTHETIC TEST DATA; NOT PLAYER DATA, NOT CALIBRATION, NOT PERFORMANCE NORMS, AND NOT A DOMAIN-APPROVED THRESHOLD.",
+    "CC-01 represents one multi-touch sequence-level opportunity; touches are events and observations, not separate trials.",
+    "Synthetic DRIBBLING fixture only. No distance threshold, success score, ability rating, or production domain taxonomy is defined.",
+    "Synthetic TECH_08 case only. No corridor geometry threshold, pass-speed threshold, timing tolerance, score, OVR or player rating is defined.",
+    "Synthetic TECH_09 case only. No target geometry, trajectory, pace or receiver-contest threshold is defined; no score, OVR or player rating is emitted.",
+    "Synthetic TECH_11 case only. No target-plane threshold, accuracy score, goalkeeper rating, OVR or player rating is defined.",
+    "Synthetic BALL_03 case only. No opponent pressure radius, contact force, duration, control score or player rating is defined.",
+    "Synthetic ATTACK_01 case only. No position-quality rubric, role-performance score, distance threshold, OVR or player rating is defined."
+  ],
+  "controlled_vocabulary_refs": [
+    {
+      "vocabulary_id": "SYNTHETIC_EVENT_TYPES",
+      "version": "0.1.0",
+      "status": "SYNTHETIC_FIXTURE_ONLY"
+    },
+    {
+      "vocabulary_id": "SYNTHETIC_QUALITY_STATES",
+      "version": "0.1.0",
+      "status": "SYNTHETIC_FIXTURE_ONLY"
+    }
+  ],
+  "measurement_dictionary_refs": [
+    {
+      "dictionary_id": "SYNTHETIC_ATTACK01_VARIABLES",
+      "version": "0.1.0",
+      "status": "SYNTHETIC_FIXTURE_ONLY"
+    }
+  ]
+}
