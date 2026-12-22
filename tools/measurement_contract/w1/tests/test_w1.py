@@ -71,6 +71,23 @@ class SemanticTests(unittest.TestCase):
         doc["opportunities"][0]["endpoint_assessments"][0]["observation_id"] = None
         self.assertTrue(any(x.startswith("SEM_ASSESSED_WITHOUT_OBSERVATION") for x in validate_semantics(doc)))
 
+    def test_endpoint_assessable_membership_requires_endpoint_id(self):
+        doc = fixture("AG-01_preplanned_valid_synthetic.json")
+        del doc["opportunities"][0]["denominator_memberships"][1]["endpoint_id"]
+        self.assertTrue(any("endpoint_id" in error for error in validate_schema(doc)))
+
+    def test_expected_assessment_must_match_actual_opportunity(self):
+        doc = fixture("AG-01_preplanned_valid_synthetic.json")
+        doc["expected_assessment"]["opportunity_expectations"][0]["assessment_state"] = "INVALID"
+        self.assertTrue(any(x.startswith("SEM_EXPECTED_ASSESSMENT_MISMATCH") for x in validate_semantics(doc)))
+
+    def test_unresolved_domain_assessment_is_not_reported_as_valid(self):
+        doc_path = FIXTURES / "AG-01_preplanned_valid_synthetic.json"
+        doc = fixture("AG-01_preplanned_valid_synthetic.json")
+        doc["expected_assessment"]["opportunity_expectations"][0]["assessment_state"] = "UNRESOLVED"
+        doc["opportunities"][0]["observation_state"] = "UNRESOLVED"
+        self.assertEqual(validate_semantics(doc), [])
+
     def test_cli_accepts_valid_fixture(self):
         result = validate_file(FIXTURES / "AG-01_preplanned_valid_synthetic.json")
         self.assertEqual(result["status"], "VALID")
