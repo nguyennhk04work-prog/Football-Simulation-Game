@@ -18,9 +18,9 @@ void expect(bool condition, std::string_view message) {
 void testCylinderBodyImpactReturnsBracket() {
     const CapsuleCollider capsule{{0.0, 0.0, -1.0}, {0.0, 0.0, 1.0}, 0.25};
     const auto result = queryCertifiedAcceleratedSphereAgainstTranslatingCapsule(
-        {2.0, 0.0, 0.0}, {-4.0, 0.0, 0.0}, {}, 1.0, 0.25,
+        {2.0, 0.0, 0.0}, {-3.7, 0.0, 0.0}, {}, 1.0, 0.25,
         capsule, {});
-    constexpr double expected = 0.375;
+    constexpr double expected = 1.5 / 3.7;
     expect(result.status == CCDQueryStatus::Hit && result.hit.has_value(),
         "cylinder-body impact returns typed Hit");
     if (result.hit) {
@@ -37,13 +37,13 @@ void testCylinderBodyImpactReturnsBracket() {
 void testEndCapImpactReturnsBracket() {
     const CapsuleCollider capsule{{0.0, 0.0, 0.0}, {0.0, 0.0, 1.0}, 0.25};
     const auto result = queryCertifiedAcceleratedSphereAgainstTranslatingCapsule(
-        {2.0, 0.0, 1.0}, {-4.0, 0.0, 0.0}, {}, 1.0, 0.25,
+        {2.0, 0.0, 1.0}, {-3.7, 0.0, 0.0}, {}, 1.0, 0.25,
         capsule, {});
     expect(result.status == CCDQueryStatus::Hit && result.hit.has_value(),
         "end-cap impact returns typed Hit");
     if (result.hit) {
-        expect(result.hit->timeLowerFraction <= 0.375 &&
-               result.hit->timeUpperFraction >= 0.375,
+        expect(result.hit->timeLowerFraction <= (1.5 / 3.7) &&
+               result.hit->timeUpperFraction >= (1.5 / 3.7),
             "end-cap impact bracket encloses analytic time");
     }
 }
@@ -52,12 +52,12 @@ void testCapsuleTranslationIsIncluded() {
     const CapsuleCollider capsule{{0.0, 0.0, -1.0}, {0.0, 0.0, 1.0}, 0.25};
     const auto result = queryCertifiedAcceleratedSphereAgainstTranslatingCapsule(
         {2.0, 0.0, 0.0}, {}, {}, 1.0, 0.25,
-        capsule, {2.0, 0.0, 0.0});
+        capsule, {1.7, 0.0, 0.0});
     expect(result.status == CCDQueryStatus::Hit && result.hit.has_value(),
         "linearly translating capsule is evaluated in relative motion");
     if (result.hit) {
-        expect(result.hit->timeLowerFraction <= 0.75 &&
-               result.hit->timeUpperFraction >= 0.75,
+        expect(result.hit->timeLowerFraction <= (1.5 / 1.7) &&
+               result.hit->timeUpperFraction >= (1.5 / 1.7),
             "translating capsule TOI bracket encloses expected time");
     }
 }
@@ -89,7 +89,7 @@ void testTangencyAndInitialTouchFailClosed() {
 void testDegenerateCapsuleAndInvalidInput() {
     const CapsuleCollider pointCapsule{{0.0, 0.0, 0.0}, {0.0, 0.0, 0.0}, 0.25};
     const auto hit = queryCertifiedAcceleratedSphereAgainstTranslatingCapsule(
-        {2.0, 0.0, 0.0}, {-4.0, 0.0, 0.0}, {}, 1.0, 0.25,
+        {2.0, 0.0, 0.0}, {-3.7, 0.0, 0.0}, {}, 1.0, 0.25,
         pointCapsule, {});
     expect(hit.status == CCDQueryStatus::Hit && hit.hit.has_value(),
         "zero-length capsule reduces to point-like sphere contact");
