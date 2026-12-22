@@ -176,6 +176,30 @@ void testCertifiedAcceleratedCapsuleUsesRelativeAcceleration() {
     expect(relativeVelocity.status == CcdQueryStatus::Hit &&
                relativeVelocity.hit.has_value(),
            "accelerated-target query retains linear relative-motion behavior");
+
+    const auto touchingImpact =
+        footballsim::sweepAcceleratedSphereAgainstAcceleratedCapsuleCertified(
+            {-1.0, 0.0, 0.0}, {1.0, 0.0, 0.0}, {}, 1.0, 0.5,
+            capsule, {}, {}, 1e-8);
+    expect(touchingImpact.status == CcdQueryStatus::Hit &&
+               touchingImpact.hit.has_value() &&
+               touchingImpact.hit->timeFraction.lower() == 0.0 &&
+               touchingImpact.hit->timeFraction.upper() == 0.0,
+           "initial touching with inward normal velocity is an impact at time zero");
+
+    const auto separatingTouch =
+        footballsim::sweepAcceleratedSphereAgainstAcceleratedCapsuleCertified(
+            {-1.0, 0.0, 0.0}, {-1.0, 0.0, 0.0}, {-1.0, 0.0, 0.0},
+            1.0, 0.5, capsule, {}, {}, 1e-8);
+    expect(separatingTouch.status == CcdQueryStatus::NoHit,
+           "initial touching with outward normal velocity and acceleration certifies separation");
+
+    const auto possibleReimpact =
+        footballsim::sweepAcceleratedSphereAgainstAcceleratedCapsuleCertified(
+            {-1.0, 0.0, 0.0}, {-1.0, 0.0, 0.0}, {4.0, 0.0, 0.0},
+            1.0, 0.5, capsule, {}, {}, 1e-8);
+    expect(possibleReimpact.status == CcdQueryStatus::Uncertain,
+           "outward touch with inward acceleration fails closed when later reimpact is possible");
 }
 
 }  // namespace
