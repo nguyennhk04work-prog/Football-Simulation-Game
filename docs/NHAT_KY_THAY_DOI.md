@@ -269,3 +269,6 @@
 
 
 | 2026-12-22 | CHG-082 | AUD-002 — đề xuất sửa source matrix PHY_02/ATTACK_04 | Tạo DOC-055 với wording thay thế đề xuất cho raw measures, method, event/opportunity và controls của ATTR_PHY_02 và ATTR_ATTACK_04. Giữ nguyên ID/data class/direction; không chỉnh workbook canonical trước khi project owner duyệt rõ ràng. | CHANGE PROPOSAL — OWNER REVIEW REQUIRED |
+
+
+| 2026-12-22 | CHG-083 | AUD-002 — áp dụng hiệu chỉnh nguồn PHY_02/ATTACK_04 | Người dùng duyệt DOC-055. Tạo workbook AUD-002 V2.2 mới; sửa ma trận đo sheet 27 cho ATTR_PHY_02 (vận tốc chạy đỉnh) và ATTR_ATTACK_04 (độ lệch thời điểm khởi chạy), giữ nguyên ID/định nghĩa/data class/value direction và khóa OVR/G10/runtime. V2.1 được bảo toàn. Tạo DOC-056; chưa có empirical validation/DB integration. | ĐÃ GHI NHẬN |
