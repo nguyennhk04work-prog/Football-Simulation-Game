@@ -1,7 +1,7 @@
 # QLDA-004 — Báo cáo trạng thái dự án
 
 - **Mã tài liệu:** QLDA-004
-- **Phiên bản:** 1.3.0
+- **Phiên bản:** 1.3.1
 - **Trạng thái:** ĐÃ XÁC MINH tại thời điểm 2026-12-22
 - **Ngày cập nhật:** 2026-12-22
 - **Mục đích:** Điểm bắt đầu nhanh cho mọi cuộc trò chuyện và phiên làm việc mới.
@@ -628,3 +628,13 @@ Trước khi thay đổi nội dung đã duyệt, kiểm tra sổ quyết địn
 - Coverage đã xác minh: **15/67 executable synthetic (22.4%), 17/67 typed-draft partial, 35/67 design-only**. AG-01..05, CC-01..05 và DR-01..05 đều có fixture/test/CLI evidence. Toàn bộ vẫn chờ domain/measurement approval và empirical validation.
 - Không thay production schema/validator v0.4.0, nguồn định nghĩa thuộc tính, threshold, scoring, OVR/G10, DB integration hoặc runtime gameplay.
 - Bước tiếp theo: TECH_08 Through Ball (TB-01..TB-05), bắt đầu bằng tách corridor feasibility, receiver run feasibility, passer delivery và defender access; giữ outcome receiver/team riêng, không tạo ngưỡng mới nếu chưa được duyệt.
+
+
+## 16. Xác minh tiếp nối — hoàn tất TECH_08 Through Ball TB-01..TB-05 (2026-12-22)
+
+- Bổ sung năm fixture tổng hợp: TB-01 corridor/run/trajectory phù hợp; TB-02 release pace không phù hợp; TB-03 passer delivery chính xác nhưng receiver chạy muộn; TB-04 hậu vệ có access cắt bóng dù delivery khả thi; TB-05 không có receiver corridor khả thi tại release nên không có execution opportunity.
+- Năm focused tests kiểm tra phân tách passer delivery, receiver timing, defender access và eligibility. Không quy lỗi người chuyền cho người nhận; không tự động coi interception là lỗi chuyền.
+- CI đầu tiên phát hiện thiếu trường `status` trong measurement dictionary reference; đã bổ sung metadata ở cả năm fixture. Không sửa production schema/validator. GitHub Actions [run #164](https://github.com/nguyennhk04work-prog/Football-Simulation-Game/actions/runs/51030560713) SUCCESS trên compile, W0 tests, registry 88 thuộc tính, W1 schema/semantic tests, PHY_03 CLI, TECH_03 CLI, TECH_04 CLI và TECH_08 CLI.
+- Coverage đã xác minh: **20/67 executable synthetic (29.9%), 17/67 typed-draft partial, 30/67 design-only**. AG, CC, DR và TB đều có fixture/test/CLI evidence cho toàn bộ scenario rows.
+- Toàn bộ TECH_08 vẫn chờ domain/measurement approval và empirical validation. Không thêm corridor geometry, pass-speed, timing thresholds, score, OVR/G10, DB integration hay runtime gameplay.
+- Bước tiếp theo: TECH_09 Crossing (CR-01..CR-05), tách open-play/set-piece/cut-back và blocked-before-release; không trộn các delivery family hoặc gán execution khi chưa có release.
