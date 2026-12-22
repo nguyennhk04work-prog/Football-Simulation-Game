@@ -1,7 +1,7 @@
 # DOC-009 — Danh mục tài liệu chuẩn của dự án
 
 - **Mã tài liệu:** DOC-009
-- **Phiên bản:** 1.4.0
+- **Phiên bản:** 1.4.1
 - **Trạng thái:** ĐÃ XÁC MINH
 - **Ngày cập nhật:** 2026-12-22
 - **Định nghĩa:** Danh mục tra cứu tài liệu chính thức trong kho dự án.
@@ -106,3 +106,5 @@ Các tài liệu DOC-017 đến DOC-043 là hồ sơ phân tích/kiểm thử b�
 | DOC-059 | DOC-059_AUD002_TECH02_BALL01_OWNER_DECISION_PACK.md | Gói quyết định về overlap TECH_02/BALL_01; Option C đã được project owner duyệt theo DEC-027 | ĐÃ DUYỆT — QUYẾT ĐỊNH TẠM THỜI |
 
 | DOC-060 | DOC-060_AUD002_W1_CANDIDATE_PROTOCOL_REFINEMENT_PLAN.md | Checklist chỉnh lý protocol W1 theo DOC-058; giữ nguyên source baseline và các cổng kiểm chứng | ĐỀ XUẤT — CHƯA PHÊ DUYỆT MEASUREMENT CONTRACTS |
+| DOC-061 | DOC-061_AUD002_W1_CONSOLIDATED_CANDIDATE_PROTOCOLS.md | Hợp nhất 14 protocol W1 sau DOC-058/060 và DEC-027; thay DOC-057 ở phần candidate wording | CANDIDATE — CHỜ DOMAIN/MEASUREMENT APPROVAL |
+| DOC-062 | DOC-062_AUD002_W1_TEST_FIXTURE_SPECIFICATION.md | Đặc tả fixture kiểm thử cấu trúc cho 14 thuộc tính W1, gồm expected classification và xử lý missingness/denominator | TEST DESIGN — CHƯA PHẢI VALIDATOR/SCIENTIFIC TEST |
