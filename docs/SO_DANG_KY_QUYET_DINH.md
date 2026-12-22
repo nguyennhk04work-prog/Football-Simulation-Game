@@ -1,7 +1,7 @@
 # QLDA-002 — Sổ đăng ký quyết định
 
 - **Mã tài liệu:** QLDA-002
-- **Phiên bản:** 1.0.1
+- **Phiên bản:** 1.0.2
 - **Trạng thái:** ĐÃ DUYỆT
 - **Ngày cập nhật:** 2026-12-22
 
@@ -22,13 +22,36 @@ Sổ này ghi các quyết định có ảnh hưởng đến dự án. Chỉ m�
 | DEC-009 | Mọi tài liệu, danh mục và bản ghi chính thức có mã định danh, định nghĩa, phiên bản và trạng thái | ĐÃ DUYỆT | QLDA-001 |
 | DEC-010 | Cấu hình máy phát triển được người dùng mô tả ở mức cao | ĐÃ DUYỆT | Cần xác minh cấu hình phần cứng cụ thể |
 
-## Đề xuất đang mở
+## Quyết định đã duyệt trong gói ngày 2026-12-22
 
-| Mã quyết định | Nội dung | Trạng thái | Điều kiện để quyết định |
+| Mã quyết định | Nội dung | Trạng thái | Ranh giới / điều kiện |
 |---|---|---|---|
-| DEC-011 | Dùng Unreal Engine 5.9 làm engine prototype | ĐỀ XUẤT | Người dùng xác nhận lựa chọn; sau đó vẫn phải kiểm chứng bằng prototype |
-| DEC-012 | Dùng C++ cho lõi mô phỏng và Blueprint cho lắp ráp/thử nghiệm/trình diễn | ĐỀ XUẤT | Duyệt kiến trúc kỹ thuật |
-| DEC-013 | Chốt camera, điều khiển, cấu hình đồ họa và mục tiêu hiệu năng | CHƯA QUYẾT ĐỊNH | Có prototype và thông tin PC cụ thể |
+| DEC-011 | Unreal Engine 5.9 cho prototype | ĐÃ DUYỆT — PHẠM VI PROTOTYPE; HỢP NHẤT VÀO DEC-026 | Không khóa engine cuối cùng; thực hiện theo phạm vi DEC-026 |
+| DEC-012 | C++ cho lõi mô phỏng; Blueprint cho lắp ráp/thử nghiệm/trình diễn | ĐÃ DUYỆT | Chi tiết module và hiệu năng kiểm chứng trong prototype |
+| DEC-014 | Ba trụ cột tham chiếu PES + FC 25 + FO3; không sao chép nội dung độc quyền | ĐÃ DUYỆT | Định hướng sản phẩm, không phải yêu cầu sao chép |
+| DEC-015 | Online đấu bạn bè bên cạnh lõi offline-first | ĐÃ DUYỆT | Online là mở rộng; offline không phụ thuộc server |
+| DEC-016 | OVR 40–99, 99 cực hiếm; độ hiếm không đồng nghĩa sức mạnh | ĐÃ DUYỆT | Công thức, trọng số và phân phối chờ mô phỏng |
+| DEC-017 | Cày chay/không nạp tiền; không Team Color; Mini Color +3 | ĐÃ DUYỆT | Hiệu ứng, stacking và cân bằng Mini Color chờ mô phỏng |
+| DEC-018 | PSCIS bốn tầng | ĐÃ DUYỆT | Schema vật lý và pipeline chờ thiết kế/kiểm thử |
+| DEC-019 | Player DNA chín nhóm | ĐÃ DUYỆT | Thuộc tính con, định nghĩa, đơn vị, nguồn và công thức chờ chuẩn hóa |
+| DEC-020 | Sở trường/đặc tính ẩn Đồng/Bạc/Vàng, kích hoạt theo ngữ cảnh | ĐÃ DUYỆT | Trigger, cường độ và giới hạn chờ prototype |
+| DEC-021 | AI nhận thức giới hạn, scan sân, quyết định từ HLV + DNA + tình huống; sai số có nguyên nhân | ĐÃ DUYỆT | Thuật toán và tham số chờ prototype |
+| DEC-022 | Box Draw không hoàn lại, minh bạch, chống trùng trong box; Pity tùy chọn | ĐÃ DUYỆT | Xác suất, pool, pity threshold/reset và kiểm thử kinh tế chờ mô phỏng |
+| DEC-023 | Match GP, Event Tokens, Scout Fragments | ĐÃ DUYỆT | Nguồn/sink, pacing và giới hạn chờ mô phỏng |
+| DEC-024 | Xác minh dữ liệu 5 giải: Premier League, La Liga, Bundesliga, Serie A, Ligue 1 cho mùa 2026/27 | ĐÃ DUYỆT | Phạm vi ưu tiên dữ liệu; nguồn, ngày chốt, quyền và trạng thái từng giá trị phải được xác minh |
+| DEC-025 | SS 26/27 là mùa khởi tạo hệ thống mùa thẻ | ĐÃ DUYỆT | Lịch phát hành và taxonomy từng series vẫn cần xác minh |
+| DEC-026 | Thử nghiệm Unreal Engine 5 (C++/Blueprint/Motion Matching), Unity dự phòng | ĐÃ DUYỆT — PHẠM VI PROTOTYPE | Chưa khóa engine sản phẩm cuối; phải qua benchmark và tiêu chí prototype |
+
+## Hạng mục chưa được khóa — chờ prototype hoặc bằng chứng
+
+| Mã | Hạng mục | Trạng thái | Điều kiện |
+|---|---|---|---|
+| DEC-013 | Camera, điều khiển, cấu hình đồ họa và mục tiêu hiệu năng | CHỜ PROTOTYPE | Có prototype chơi được, benchmark và cấu hình PC cụ thể |
+| TECH-001 | Physics-driven hay Hybrid cho bóng | CHỜ PROTOTYPE | Scenario tests, độ ổn định, cảm giác điều khiển, khả năng tái lập và hiệu năng |
+| DATA-001 | UUIDv7 hay ULID; SQLite/JSON/binary | CHỜ THIẾT KẾ/PROTOTYPE | Đánh giá offline generation, sortability, migration, backup, performance |
+| ECON-001 | OVR formula, Mini Color stacking, Box Draw/Pity values, resource pacing | CHỜ MÔ PHỎNG | Simulation kinh tế, phân phối phần thưởng và kiểm thử lạm phát |
+| AI-001 | Scan frequency, perception ranges, decision scoring và error parameters | CHỜ PROTOTYPE | Scenario tests, telemetry và benchmark |
+
 
 ## Quy tắc ghi sổ
 - Mỗi quyết định có một mã DEC duy nhất.
@@ -52,23 +75,23 @@ Sổ này ghi các quyết định có ảnh hưởng đến dự án. Chỉ m�
 
 ## Đề xuất mới ghi nhận từ bản lộ trình hợp nhất ngày 2026-12-22
 
-Các mục dưới đây **chưa được duyệt**. Việc ghi vào sổ chỉ xác nhận đã tiếp nhận đề xuất, không tạo hiệu lực quyết định.
+Các mục DEC-014 đến DEC-026 đã được người dùng duyệt trong gói tổng hợp ngày 2026-12-22, với ranh giới prototype/đặc tả nêu ở bảng trên.
 
-| Mã quyết định | Nội dung đề xuất | Trạng thái | Tài liệu |
+| Mã quyết định | Nội dung đã duyệt | Trạng thái | Tài liệu |
 |---|---|---|---|
-| DEC-014 | Mở rộng trải nghiệm theo ba trụ cột tham chiếu: mô phỏng kiểu PES, sự kiện/thử thách kiểu FC 25, mùa thẻ phân tầng kiểu FO3; không sao chép tài sản/nội dung độc quyền | ĐỀ XUẤT | DOC-005 |
-| DEC-015 | Hỗ trợ online đấu bạn bè bên cạnh lõi offline-first | ĐỀ XUẤT | DOC-005 |
-| DEC-016 | OVR trong khoảng 40–99, 99 là trần cực hiếm; độ hiếm không đồng nghĩa sức mạnh | ĐỀ XUẤT | DOC-013 |
-| DEC-017 | Không nạp tiền; kinh tế cày chay; không Team Color, chỉ Mini Color +3 | ĐỀ XUẤT | DOC-013 |
-| DEC-018 | PSCIS bốn tầng: Player → Player Season Profile → Card Variant → Card Inventory | ĐỀ XUẤT | DOC-011 |
-| DEC-019 | Player DNA gồm chín nhóm thuộc tính: Kỹ thuật, Thể chất, Tư duy, Tấn công, Phòng ngự, Thủ môn, Tương tác bóng, Chuyển động, Phong độ | ĐỀ XUẤT | DOC-011 |
-| DEC-020 | Sở trường/đặc tính ẩn phân cấp Đồng/Bạc/Vàng và kích hoạt theo ngữ cảnh | ĐỀ XUẤT | DOC-011 |
-| DEC-021 | AI nhận thức giới hạn, scan sân trước khi nhận bóng, quyết định từ chiến thuật HLV + DNA + tình huống, có sai số có nguyên nhân | ĐỀ XUẤT | DOC-012 |
-| DEC-022 | Box Draw rút không hoàn lại, chống trùng trong box, lịch sử minh bạch và Pity tùy chọn | ĐỀ XUẤT | DOC-013 |
-| DEC-023 | Ba loại tài nguyên cày chay: Match GP, Event Tokens, Scout Fragments | ĐỀ XUẤT | DOC-013 |
-| DEC-024 | Ưu tiên xác minh dữ liệu cầu thủ 5 giải VĐQG hàng đầu châu Âu mùa 2026/27 trước khi chấm chỉ số/gán DNA | ĐỀ XUẤT | DOC-005 |
-| DEC-025 | Dùng SS 26/27 làm mùa khởi tạo cho hệ thống mùa thẻ | ĐỀ XUẤT | DOC-005 |
-| DEC-026 | Thử nghiệm Unreal Engine 5 (C++/Blueprint/Motion Matching), Unity dự phòng | ĐỀ XUẤT; thay thế phạm vi DEC-011 nếu được duyệt | DOC-005, DOC-003 |
+| DEC-014 | Ba trụ cột tham chiếu PES + FC 25 + FO3; không sao chép nội dung độc quyền | ĐÃ DUYỆT | DOC-005 |
+| DEC-015 | Hỗ trợ online đấu bạn bè bên cạnh lõi offline-first | ĐÃ DUYỆT | DOC-005 |
+| DEC-016 | OVR trong khoảng 40–99, 99 là trần cực hiếm; độ hiếm không đồng nghĩa sức mạnh | ĐÃ DUYỆT | DOC-013 |
+| DEC-017 | Không nạp tiền; kinh tế cày chay; không Team Color, chỉ Mini Color +3 | ĐÃ DUYỆT | DOC-013 |
+| DEC-018 | PSCIS bốn tầng: Player → Player Season Profile → Card Variant → Card Inventory | ĐÃ DUYỆT | DOC-011 |
+| DEC-019 | Player DNA gồm chín nhóm thuộc tính: Kỹ thuật, Thể chất, Tư duy, Tấn công, Phòng ngự, Thủ môn, Tương tác bóng, Chuyển động, Phong độ | ĐÃ DUYỆT | DOC-011 |
+| DEC-020 | Sở trường/đặc tính ẩn phân cấp Đồng/Bạc/Vàng và kích hoạt theo ngữ cảnh | ĐÃ DUYỆT | DOC-011 |
+| DEC-021 | AI nhận thức giới hạn, scan sân trước khi nhận bóng, quyết định từ chiến thuật HLV + DNA + tình huống, có sai số có nguyên nhân | ĐÃ DUYỆT | DOC-012 |
+| DEC-022 | Box Draw rút không hoàn lại, chống trùng trong box, lịch sử minh bạch và Pity tùy chọn | ĐÃ DUYỆT | DOC-013 |
+| DEC-023 | Ba loại tài nguyên cày chay: Match GP, Event Tokens, Scout Fragments | ĐÃ DUYỆT | DOC-013 |
+| DEC-024 | Ưu tiên xác minh dữ liệu cầu thủ 5 giải VĐQG hàng đầu châu Âu mùa 2026/27 trước khi chấm chỉ số/gán DNA | ĐÃ DUYỆT | DOC-005 |
+| DEC-025 | Dùng SS 26/27 làm mùa khởi tạo cho hệ thống mùa thẻ | ĐÃ DUYỆT | DOC-005 |
+| DEC-026 | Thử nghiệm Unreal Engine 5 (C++/Blueprint/Motion Matching), Unity dự phòng | ĐÃ DUYỆT | DOC-005, DOC-003 |
 
 ### Ghi chú cần làm rõ
 - PSCIS là tên viết tắt làm việc; cần xác nhận tên đầy đủ và ý nghĩa.
@@ -77,3 +100,8 @@ Các mục dưới đây **chưa được duyệt**. Việc ghi vào sổ chỉ 
 - Pity, chống trùng, Mini Color và quy tắc Box Draw cần đặc tả toán học và kiểm thử kinh tế.
 - Việc dùng tên/hình ảnh cầu thủ thật cần xác minh nguồn và quyền sử dụng.
 - Chưa xác minh workbook 16 sheet, workbook SS 26/27 hoặc danh sách 25 cầu thủ từ repository; các nội dung đó hiện chỉ là thông tin người dùng báo cáo.
+
+
+## Biên bản phê duyệt gói tổng hợp — 2026-12-22
+
+Người dùng xác nhận: “Tôi duyệt toàn bộ các đề xuất mặc định trong gói tổng hợp. Không có ngoại lệ.” Phạm vi bao gồm DEC-014 đến DEC-026, DEC-012, Q-006/Q-007 và các nguyên tắc kiến trúc nêu trong DOC-003. Không suy diễn việc phê duyệt này thành nghiệm thu prototype, công thức cân bằng, schema vật lý hoặc hiệu năng cuối cùng.
