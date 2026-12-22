@@ -66,12 +66,12 @@ void testCertifiedPlaneRejectsInvalidInput() {
 
 void testCertifiedCapsuleFindsMovingBallImpact() {
     const auto result = footballsim::sweepAcceleratedSphereAgainstTranslatingCapsuleCertified(
-        {-2.0, 0.0, 0.0}, {4.0, 0.0, 0.0}, {}, 1.0, 0.5,
+        {-2.2, 0.0, 0.0}, {4.0, 0.0, 0.0}, {}, 1.0, 0.5,
         {{0.0, -2.0, 0.0}, {0.0, 2.0, 0.0}, 0.5}, {}, 1e-8);
     expect(result.status == CcdQueryStatus::Hit && result.hit.has_value(),
            "certified capsule query finds sphere-cylinder impact");
     if (result.hit) {
-        expect(result.hit->timeFraction.contains(0.25) &&
+        expect(result.hit->timeFraction.contains(0.3) &&
                    result.hit->timeFraction.upper() - result.hit->timeFraction.lower() <= 1e-8,
                "certified capsule TOI bracket encloses first impact");
     }
@@ -87,7 +87,7 @@ void testCertifiedCapsuleProvesMissAndSupportsMovingTarget() {
     const auto moving = footballsim::sweepAcceleratedSphereAgainstTranslatingCapsuleCertified(
         {-2.0, 0.0, 0.0}, {}, {}, 1.0, 0.5,
         {{0.0, -2.0, 0.0}, {0.0, 2.0, 0.0}, 0.5},
-        {-2.0, 0.0, 0.0}, 1e-8);
+        {-2.2, 0.0, 0.0}, 1e-8);
     expect(moving.status == CcdQueryStatus::Hit && moving.hit.has_value(),
            "certified capsule query handles linearly translating target");
 }
