@@ -859,11 +859,11 @@ Trước khi thay đổi nội dung đã duyệt, kiểm tra sổ quyết địn
 - Corrected miss fixture to y=3.1, strictly outside combined radius; GitHub Actions [run #21](https://github.com/nguyennhk04work-prog/Football-Simulation-Game/actions/runs/51040537581) SUCCESS, including Configure, Build and all CTest suites. Capsule CCD query is CI-verified as a geometry query; world-level integration and physics validation remain open.
 
 
-## 40. Normal collision response and positional correction — GitHub Actions #22–#26 pending (2026-12-22)
+## 40. Normal collision response and positional correction — GitHub Actions #27 SUCCESS (2026-12-22)
 
 - Thêm `CollisionBodyState` (velocity, inverseMass), `CollisionImpulseResult` và `resolveNormalImpulse()`: normal impulse cho một contact, restitution [0,1] do caller cung cấp; inverse mass 0 là static; không tác động pair đang tách nhau; không mutate input.
 - Thêm `computePositionalCorrection()`: trả offset tách hai body theo inverse mass, có penetration slop và correction percentage do caller cung cấp; caller tự áp dụng vào position.
 - Tests bổ sung: elastic head-on equal mass, momentum component conservation, inelastic/static, separating/static pair no-op, mass-weighted correction, slop và invalid input.
-- GitHub Actions #22–#26 được kích hoạt bởi các commit theo từng file; run #26 bao gồm cả CMake source registration và test update, đang chờ kết quả.
+- GitHub Actions [run #27](https://github.com/nguyennhk04work-prog/Football-Simulation-Game/actions/runs/51041042513) SUCCESS trên commit `e4726a8874408c6b6ef63817c647cd00ad12c7d4`: Configure, warning-as-error Build và toàn bộ CTest 3/3 pass. Run #26 đã thất bại do test thiếu include CollisionResponse.h; đã bổ sung include/using và run #27 xác nhận pass.
 - Chưa có friction, angular impulse/spin, inertia, manifold/iterative solver, multi-contact, world integration, CCD scheduling hoặc calibration gameplay.
 - Hồ sơ kỹ thuật: DOC-079.
