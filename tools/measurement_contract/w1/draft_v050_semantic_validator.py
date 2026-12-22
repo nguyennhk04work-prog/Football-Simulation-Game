@@ -15,9 +15,12 @@ def _parse_time(value: Any):
     if not isinstance(value, str):
         return None
     try:
-        return datetime.fromisoformat(value.replace("Z", "+00:00"))
+        parsed = datetime.fromisoformat(value.replace("Z", "+00:00"))
     except ValueError:
         return None
+    # RFC 3339 timestamps must identify an offset. Treating a naive timestamp
+    # as local time would make cross-source chronology dependent on machine locale.
+    return parsed if parsed.tzinfo is not None and parsed.utcoffset() is not None else None
 
 
 def validate_v050_extensions(doc: dict[str, Any]) -> list[str]:
@@ -58,6 +61,9 @@ def validate_v050_extensions(doc: dict[str, Any]) -> list[str]:
     annotations = {x.get("annotation_id"): x for x in annotation_records if x.get("annotation_id")}
     actor_id = doc.get("actor", {}).get("actor_id")
     event_times = {key: _parse_time(value.get("timestamp")) for key, value in events.items()}
+    for event_id, event in events.items():
+        if event.get("timestamp") is not None and event_times[event_id] is None:
+            errors.append(f"V050_INVALID_EVENT_TIMESTAMP:{event_id}")
 
     # Source event identity is namespaced: identical source_event_id values
     # from different producers are not assumed to describe the same event.
