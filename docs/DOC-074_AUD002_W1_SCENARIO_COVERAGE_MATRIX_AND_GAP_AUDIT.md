@@ -17,18 +17,18 @@ The audit uses the 67 fixture IDs explicitly listed in DOC-062 v0.2.0. It preser
 
 | Coverage class | Scenario rows | Meaning |
 |---|---:|---|
-| Executable synthetic slice | 6 | AG-01..AG-05 have JSON fixtures and are exercised by the v0.4 W1 validator/CLI CI path |
+| Executable synthetic slice | 7 | AG-01..AG-05, CC-01 and CC-03 have JSON fixtures and are exercised by the v0.4 W1 validator/CLI CI path |
 | Typed draft, partial only | 17 | FT-01..07, ES-01..05, DA-01..05 have some typed representation in the separate v0.5 draft; representative unit tests exist, but no per-row fixture suite and no production CLI integration |
 | Design only | 43 | Scenario appears in DOC-062, but no row-specific executable fixture/validator coverage was found in the inspected HEAD |
 
-**Total: 67/67 scenario rows inventoried.** 6/67 rows (9.0%) have confirmed fixture-plus-CLI evidence; CC-03 is an additional fixture awaiting its first CI result. The 17 typed-draft rows must not be counted as executable W1 coverage. The 45 design-only rows are not necessarily invalid; they are simply not implemented as scenario-specific executable tests.
+**Total: 67/67 scenario rows inventoried.** 7/67 rows (10.4%) have confirmed fixture-plus-CLI evidence. The 17 typed-draft rows must not be counted as executable W1 coverage. The 43 design-only rows are not necessarily invalid; they are simply not implemented as scenario-specific executable tests.
 
 ## 3. Group-level findings
 
 | Group | Rows | Current state | Main gap |
 |---|---:|---|---|
 | FT — shared first touch | 7 | Typed draft + reference/chronology and duplicate canonical-ID/denominator guards; no per-row fixtures | Reachability, lifecycle, post-contact horizon, alias-level physical-event deduplication and per-case fixtures |
-| CC — close control | 1 executable, 1 pending CI, 3 design only | CC-01 is executable; CC-03 has a fixture and focused tests pending CI; CC-02, CC-04 and CC-05 remain design only | Sequence closure, intentional release, opponent challenge/interruption and control-loss attribution |
+| CC — close control | 2 executable, 3 design only | CC-01 multi-touch sequence and CC-03 intentional release are executable synthetic slices; CC-02, CC-04 and CC-05 remain design only | Sequence closure, playable-envelope/loss attribution, opponent challenge/interruption and tracking censoring |
 | DR — dribbling | 5 | Design only | Active defender, viable lane, attempt selection, bypass and retained-control taxonomy |
 | TB — through ball | 5 | Design only | Declared corridor, receiver feasibility and passer/receiver/defender attribution |
 | CR — crossing | 5 | Design only | Delivery family, target corridor and blocked-before-release handling |
@@ -52,7 +52,7 @@ This is narrower than full physical-event deduplication: two separately minted I
 ### 4.1 Existing executable baseline
 
 - Production W1 schema/validator remains DOC-063 v0.4.0.
-- The confirmed executable synthetic slice contains AG-01, AG-02, AG-03, AG-04, AG-05 and CC-01.
+- The confirmed executable synthetic slice contains AG-01, AG-02, AG-03, AG-04, AG-05, CC-01 and CC-03.
 - GitHub Actions run #52 is the latest W1 pass before this audit. The coverage CSV change triggered run #53 (51011837145), which completed SUCCESS on the previous baseline. After adding AG-04, run #55 (51012504940) completed SUCCESS: compileall, W0 unit tests, 88-attribute registry validation, 45 W1 tests and four PHY_03 CLI fixtures all passed. After adding AG-02, run #58 (51013259235) completed SUCCESS: compileall, W0 unit tests, 88-attribute registry validation, 46 W1 tests and five PHY_03 CLI fixtures all passed. These runs verify fixture/test paths, not the CSV's 67 scenario classifications.
 - This is software-structure/semantic-fixture evidence only. It is not DB integration, measurement validation, reliability, calibration, fairness or football realism.
 
@@ -65,7 +65,7 @@ This is narrower than full physical-event deduplication: two separately minted I
 
 ### 4.3 Other W1 groups
 
-CC-01 now has one row-specific fixture on the existing common v0.4.0 envelope; CC-02, CC-04, CC-05, DR, TB, CR, FN, SH, AP, OM and GK still have candidate prose protocols and scenario rows without row-specific executable fixture coverage; CC-03 is pending CI. AG-02 and AG-04 each have a synthetic fixture and focused semantic test; AG-02's real-world visibility/occlusion protocol remains open.
+CC-01 and CC-03 now have row-specific fixtures on the existing common v0.4.0 envelope; CC-02, CC-04, CC-05, DR, TB, CR, FN, SH, AP, OM and GK still have candidate prose protocols and scenario rows without row-specific executable fixture coverage. AG-02 and AG-04 each have a synthetic fixture and focused semantic test; AG-02's real-world visibility/occlusion protocol remains open.
 
 ## 5. DEC-027 invariant
 
@@ -98,7 +98,7 @@ This audit does not approve DOC-061 candidate protocols, DOC-063 v0.4.0 or v0.5.
 | 0.1.2 | 2026-12-22 | Added AG-04 synthetic fixture and independent course-time/route-deviation test; run #55 passed 45 W1 tests and four PHY_03 CLI fixtures. Updated row/group coverage to 4 executable, 17 typed-draft partial and 46 design-only. |
 | 0.1.3 | 2026-12-22 | Added AG-02 visible unexpected-cue synthetic fixture and separate cue-to-movement latency test; run #58 passed 46 W1 tests and five PHY_03 CLI fixtures. Updated inventory to 5 executable, 17 typed-draft partial and 45 design-only. Real visibility/occlusion rules remain unapproved. |
 | 0.1.4 | 2026-12-22 | Added CC-01 synthetic multi-touch sequence fixture on the existing v0.4.0 common envelope, with focused tests and a separate CI CLI step. CI #114 passed; coverage becomes 6 executable, 17 typed-draft partial and 44 design-only. No close-control threshold or domain classification is approved. |
-| 0.1.5 | 2026-12-22 | Added CC-03 intentional-release fixture and two focused tests. The fixture and tests are pending CI; CC-03 is tracked separately from the 6 confirmed executable, 17 typed-draft partial and 43 design-only rows. |
+| 0.1.5 | 2026-12-22 | Added CC-03 intentional-release fixture and two focused tests. Initially tracked pending CI. |
 
 ## 9. CC-01 executable fixture increment — CI #114 SUCCESS
 
@@ -153,3 +153,8 @@ The isolated v0.5.0 draft harness now checks that both detection and decision re
 ## 10. CC-03 intentional-release fixture increment — pending CI
 
 CC-03 adds a synthetic close-control sequence with one sequence-level opportunity, an explicit pass-release event, and an INTENT annotation targeting that release event. A sequence-end observation records INTENTIONAL_RELEASE rather than uncontrolled loss. Two focused tests verify the fixture is accepted by the v0.4.0 CLI and that intent is explicitly annotated, not inferred from ball trajectory. CI is pending. This does not define a close-control threshold, prove intent-adjudication reliability, or alter production schema/validator logic.
+
+
+## 10. CC-03 intentional-release fixture increment — CI #119 SUCCESS
+
+CC-03 represents one sequence-level opportunity with an explicit pass-release event and an INTENT annotation targeting that release event. The synthetic annotation remains NOT_CALIBRATED; the validator does not infer intent from ball trajectory and does not convert a declared intentional release into uncontrolled loss. Two focused tests and the separate TECH_03 CLI validation step passed GitHub Actions [run #119](https://github.com/nguyennhk04work-prog/Football-Simulation-Game/actions/runs/51025654578). All workflow steps completed SUCCESS, including compile, W0 tests, 88-attribute registry validation, W1 schema/semantic tests, PHY_03 CLI fixtures and TECH_03 CLI fixtures. Coverage is now **7/67 executable, 17/67 typed-draft partial and 43/67 design-only**. This is synthetic structural evidence only; no close-control threshold, score, loss attribution or domain approval is established. Production schema/validator v0.4.0 was not modified.
