@@ -584,7 +584,7 @@ void testAcceleratedSphereCapsuleDetectsTangencyAndEndpointCap() {
     if(tangent) expectNear(tangent->timeFraction,0.5,"quartic tangent TOI is correct");
 
     const auto cap=footballsim::sweepAcceleratedSphereAgainstTranslatingCapsule(
-        {-2.0,3.0,0.0},{0.0,0.0,0.0},{8.0,0.0,0.0},1.0,0.5,
+        {-2.0,2.0,0.0},{0.0,0.0,0.0},{8.0,0.0,0.0},1.0,0.5,
         {{0.0,-2.0,0.0},{0.0,2.0,0.0},0.5},{});
     expect(cap.has_value(),"accelerated sphere detects endpoint-cap impact");
     if(cap) expectNear(cap->timeFraction,0.5,"accelerated endpoint-cap TOI is correct");
@@ -605,7 +605,7 @@ void testAcceleratedSphereCapsuleMatchesLinearAndTranslatingCases() {
     const auto moving=footballsim::sweepAcceleratedSphereAgainstTranslatingCapsule(
         {-2.0,0.0,0.0},{4.0,0.0,0.0},{},1.0,0.5,capsule,{1.0,0.0,0.0});
     expect(moving.has_value(),"accelerated query handles translating capsule");
-    if(moving) expectNear(moving->timeFraction,0.6,
+    if(moving) expectNear(moving->timeFraction,1.0/3.0,
                           "relative-motion translating capsule TOI is correct");
 }
 
