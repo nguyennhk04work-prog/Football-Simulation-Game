@@ -244,3 +244,9 @@ Giai đoạn nền dữ liệu đã có baseline khái niệm và bản nháp á
 - DOC-089 v0.2.0 bổ sung giải TOI chính xác cho sphere chuyển động với gia tốc không đổi khi va chạm mặt phẳng tĩnh; chọn nghiệm không âm sớm nhất và kiểm tra quỹ đạo hai nghiệm.
 - CI #92 SUCCESS: Configure, warning-as-error Build, 7/7 CTest PASS.
 - Đây là primitive hình học độc lập; chưa tích hợp vào World-Step và chưa giải quyết va chạm với capsule cầu thủ trên quỹ đạo cong.
+
+
+## Bổ sung kiểm thử CCD gia tốc — 2026-12-22
+- CI #95 SUCCESS sau khi bổ sung regression cho nghiệm kép tiếp tuyến và đối chiếu zero-acceleration với linear plane sweep.
+- Configure, warning-as-error Build và 7/7 CTest suites PASS.
+- Chỉ tăng độ phủ kiểm thử cho primitive độc lập; chưa thay đổi phạm vi runtime và chưa tích hợp gravity-aware World-Step.
