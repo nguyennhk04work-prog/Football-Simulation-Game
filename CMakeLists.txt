@@ -26,6 +26,7 @@ target_compile_options(football_sim_core PRIVATE
 
 enable_testing()
 
+# DOC-093 Phase 3: conservative root isolation and adversarial regression coverage.
 add_executable(interval_root_isolation_tests
     Tests/FootballSimCore/IntervalRootIsolationTests.cpp
 )
