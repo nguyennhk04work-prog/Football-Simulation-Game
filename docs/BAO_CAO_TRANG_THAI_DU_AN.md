@@ -1,7 +1,7 @@
 # QLDA-004 — Báo cáo trạng thái dự án
 
 - **Mã tài liệu:** QLDA-004
-- **Phiên bản:** 1.0.2
+- **Phiên bản:** 1.0.3
 - **Trạng thái:** ĐÃ XÁC MINH tại thời điểm 2026-12-22
 - **Ngày cập nhật:** 2026-12-22
 - **Mục đích:** Điểm bắt đầu nhanh cho mọi cuộc trò chuyện và phiên làm việc mới.
@@ -71,3 +71,29 @@ Trước khi thay đổi nội dung đã duyệt, kiểm tra sổ quyết địn
 **Ưu tiên thiết kế kế tiếp được đề xuất:** hoàn thiện bộ máy AI nhận thức và từ điển chỉ số. Chưa tiến hành chấm chỉ số cầu thủ hoặc gán DNA trước khi xác minh danh tính, mùa, CLB và nguồn dữ liệu.
 
 **Tài sản dữ liệu người dùng báo cáo:** bộ danh mục 16 sheet, workbook SS 26/27 và danh sách 25 cầu thủ mục tiêu. Chưa xác minh tệp trong repository; cần đưa tệp vào Project hoặc GitHub để kiểm tra trước khi coi là dữ liệu chính thức.
+
+
+## 9. Trạng thái hiện hành sau khi đối chiếu nguồn — 2026-12-22
+
+### Quyết định và phạm vi
+- Q-001 đến Q-007 trong AUD-001 đã được người dùng duyệt; DOC-015 v0.1.7 là baseline khái niệm.
+- DEC-011, DEC-012 và DEC-014 đến DEC-026 đã được duyệt theo QLDA-002 v1.0.2; DEC-013 vẫn chờ prototype.
+- 5 giải ưu tiên SS 26/27: Premier League, La Liga, Bundesliga, Serie A, Ligue 1.
+- Unreal Engine 5.9/C++/Blueprint/Motion Matching được duyệt cho thử nghiệm prototype; Unity dự phòng. Engine sản phẩm cuối chưa khóa.
+
+### AUD-002 và workbook
+- Workbook AUD-002 V2.1 trong Project có 39 sheet; 88 thuộc tính nguồn, 88 ID mapping, ma trận truy vết subsystem và sheet đối chiếu.
+- 88/88 mapping logic; 22/22 fixture logic tham chiếu theo workbook; 0/88 thực nghiệm.
+- Chưa có physical schema/DDL, DB integration, migration/import production; runtime binding chưa bật; OVR/G10 khóa.
+- Workbook chưa được commit nhị phân lên GitHub tại thời điểm báo cáo này.
+
+### Sản phẩm và kiểm chứng
+- Repository vẫn ở giai đoạn tiền sản xuất. Chưa xác minh project game/build/prototype hoặc benchmark chạy được.
+- Baseline khái niệm dữ liệu đã được duyệt không đồng nghĩa schema vật lý đã nghiệm thu.
+- Dữ liệu cầu thủ mùa 2026/27 và quyền sử dụng nguồn/likeness vẫn cần xác minh theo từng giá trị.
+
+### Ưu tiên tiếp theo
+1. Review nghiệp vụ DOC-016 và workbook V2.1: định nghĩa thao tác, phân lớp, ranh giới thuộc tính và phép đo.
+2. Thiết kế physical schema DB V1 từ DOC-004/DOC-016, giữ versioning, provenance, constraint và migration.
+3. Xây validator/import test và DB integration test bằng dữ liệu mẫu có nhãn SAMPLE.
+4. Sau khi nền dữ liệu qua cổng kiểm thử, triển khai prototype vật lý/chuyển động theo DEC-026; chưa mở OVR/G10.
