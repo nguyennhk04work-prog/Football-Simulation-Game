@@ -241,6 +241,18 @@ void testGenericIntervalIsolationKeepsTangencyUncertain() {
            "generic tangential contact is uncertain rather than a miss");
 }
 
+
+void testSquarePreservesNonNegativeLowerBound() {
+    const auto crossing = square(Interval::bounds(-2.0, 3.0));
+    expect(crossing.isValid() && crossing.lower() == 0.0 &&
+               crossing.upper() >= 9.0,
+           "square of a zero-crossing interval has a non-negative lower bound");
+    const auto positive = square(Interval::bounds(2.0, 3.0));
+    expect(positive.isValid() && positive.lower() <= 4.0 &&
+               positive.upper() >= 9.0,
+           "square encloses positive interval endpoint squares");
+}
+
 }  // namespace
 
 int main() {
@@ -265,6 +277,7 @@ int main() {
     testGenericIntervalIsolationFindsContactBracket();
     testGenericIntervalIsolationProvesSeparatedMiss();
     testGenericIntervalIsolationKeepsTangencyUncertain();
+    testSquarePreservesNonNegativeLowerBound();
     if (failures != 0) {
         std::cerr << failures << " interval assertion(s) failed\n";
         return 1;
