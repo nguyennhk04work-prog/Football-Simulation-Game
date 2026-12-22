@@ -1,7 +1,7 @@
 # QLDA-005 — Nhật ký thay đổi dự án
 
 - **Mã tài liệu:** QLDA-005
-- **Phiên bản:** 1.8.10
+- **Phiên bản:** 1.8.11
 - **Trạng thái:** ĐANG THEO DÕI
 - **Ngày cập nhật:** 2026-12-22
 
@@ -325,3 +325,7 @@
 
 
 | 2026-12-22 | CHG-111 | AUD-002 — xác minh CI sau coverage matrix DOC-074 | Kiểm tra workflow run #53 (51011837145) được kích hoạt bởi thay đổi coverage CSV. Job SUCCESS ở compileall, W0 unit tests, registry 88 thuộc tính, W1 schema/semantic tests (44 tests) và CLI ba fixture PHY_03. Làm rõ run này chỉ xác nhận pipeline hiện hữu không bị phá vỡ; không kiểm thử trực tiếp 67 dòng matrix, không tăng scenario fixture coverage. Cập nhật DOC-074 v0.1.1 và QLDA-004. | CI PASS — COVERAGE INVENTORY ONLY |
+
+
+| 2026-12-22 | CHG-112 | AUD-002 — bổ sung AG-04 synthetic multi-endpoint fixture | Tạo fixture tổng hợp AG-04 cho trường hợp thời gian hoàn thành nhanh nhưng độ lệch đường chạy vượt mức dung sai fixture-only; thêm test xác nhận course_completion_time và route_deviation có observation ID/đơn vị độc lập, không có composite score. Giữ schema/CLI production v0.4.0 và toàn bộ ngưỡng/domain semantics chưa duyệt. | ADDITIVE SYNTHETIC FIXTURE — CI PASS |
+| 2026-12-22 | CHG-113 | AUD-002 — xác minh AG-04 qua GitHub Actions run #55 | Run #55 (51012504940) SUCCESS: compileall, W0 tests, registry 88 thuộc tính, 45 W1 tests và CLI bốn fixture PHY-03 đều pass. DOC-074/coverage matrix cập nhật 4 executable, 17 typed-draft partial, 46 design-only; không coi đây là domain/empirical validation. | TECHNICAL CI PASS — DOMAIN APPROVAL PENDING |
