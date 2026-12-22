@@ -266,3 +266,6 @@
 
 
 | 2026-12-22 | CHG-081 | AUD-002 — W1 source consistency audit | Tạo DOC-054, đối chiếu 21 W1 IDs giữa backlog, DOC-052/053 và AUD-002 V2.1 sheet 27. Xác nhận 21/21 coverage, 0 duplicate; 16/21 matrix rows còn generic/underspecified và phát hiện hai mismatch rõ giữa construct và method text ở ATTR_PHY_02 (maximum velocity vs movement efficiency/cost) và ATTR_ATTACK_04 (run timing vs physical maintenance/cost). Đề xuất sửa nhưng không thay workbook/measure ID/score/OVR/runtime. | AUDIT COMPLETE — SOURCE CORRECTIONS PENDING OWNER REVIEW |
+
+
+| 2026-12-22 | CHG-082 | AUD-002 — đề xuất sửa source matrix PHY_02/ATTACK_04 | Tạo DOC-055 với wording thay thế đề xuất cho raw measures, method, event/opportunity và controls của ATTR_PHY_02 và ATTR_ATTACK_04. Giữ nguyên ID/data class/direction; không chỉnh workbook canonical trước khi project owner duyệt rõ ràng. | CHANGE PROPOSAL — OWNER REVIEW REQUIRED |
