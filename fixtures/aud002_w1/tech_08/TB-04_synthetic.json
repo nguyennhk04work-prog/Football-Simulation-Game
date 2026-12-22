@@ -416,7 +416,8 @@
   "measurement_dictionary_refs": [
     {
       "dictionary_id": "SYNTHETIC_TECH08_VARIABLES",
-      "version": "0.1.0"
+      "version": "0.1.0",
+      "status": "SYNTHETIC_FIXTURE_ONLY"
     }
   ]
 }
