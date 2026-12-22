@@ -1,7 +1,7 @@
 # QLDA-005 — Nhật ký thay đổi dự án
 
 - **Mã tài liệu:** QLDA-005
-- **Phiên bản:** 1.8.20
+- **Phiên bản:** 1.8.21
 - **Trạng thái:** ĐANG THEO DÕI
 - **Ngày cập nhật:** 2026-12-22
 
@@ -345,3 +345,5 @@
 | 2026-12-22 | CHG-122 | AUD-002 W1 — reception phase-reference uniqueness | Draft semantic validator từ chối observation ID bị lặp trong cùng phase list incoming/contact/post-contact, đồng thời giữ guard chống trùng chéo phase; thêm negative test tổng hợp. GitHub Actions run #81 (51019361773) SUCCESS trên W0, registry 88 thuộc tính, W1 schema/semantic tests và năm fixture PHY_03 CLI. Không đổi production v0.4.0, domain approval, coverage, scoring, OVR/G10 hoặc runtime. | DRAFT-ONLY STRUCTURAL GUARD — CI VERIFIED |
 
 | 2026-12-22 | CHG-123 | AUD-002 W1 — CC-05 tracking dropout và coverage matrix | Sửa annotation reference của fixture CC-05; xác minh TECH_03 CLI qua GitHub Actions #128; cập nhật DOC-074 v0.2.2 và coverage CSV lên 8/67 executable, 17 typed-draft partial, 42 design-only; GitHub Actions #129 xác nhận pipeline pass sau cập nhật CSV. Không thay production v0.4.0, scoring, OVR/G10 hoặc runtime. | TECHNICAL CI PASS — DOMAIN/MEASUREMENT REVIEW PENDING |
+
+| 2026-12-22 | CHG-124 | AUD-002 W1 — hoàn tất fixture Close Control CC-02 và CC-04 | Bổ sung CC-02 tách ball-player proximity khỏi playable-envelope exit/control loss; bổ sung CC-04 opponent challenge pre-emption dưới dạng INELIGIBLE/NOT_ASSESSED, loại khỏi eligible cohort. Thêm hai focused tests; CI #133 SUCCESS; coverage CSV/DOC-074 cập nhật 10/67 executable, 17 typed-draft partial, 40 design-only. Không thêm threshold, score, OVR/G10 hay gameplay binding; domain approval vẫn pending. | TECHNICAL CI PASS — DOMAIN/MEASUREMENT REVIEW PENDING |
