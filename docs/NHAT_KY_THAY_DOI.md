@@ -339,3 +339,5 @@
 | 2026-12-22 | CHG-119 | AUD-002 W1 — source event identity | Bổ sung cặp source_system_id + source_event_id trong schema draft; kiểm tra đủ cặp và chống trùng trong cùng namespace, cho phép trùng ID cục bộ giữa các nguồn khác nhau. 3 test tổng hợp; CI #74 SUCCESS. Chưa giải quyết alias tiếp xúc vật lý xuyên nguồn. | ĐÃ GHI NHẬN |
 
 | 2026-12-22 | CHG-120 | AUD-002 W1 — hardening source-event identity | Draft semantic validator từ chối `source_system_id`/`source_event_id` rỗng hoặc chỉ có whitespace; thêm 1 negative test tổng hợp. Không trim/normalize ID nguồn, không thay production v0.4.0, không giải quyết cross-source physical alias, không tăng scenario coverage. | DRAFT-ONLY STRUCTURAL GUARD — CI PENDING |
+
+| 2026-12-22 | CHG-121 | AUD-002 W1 — shared reception phase integrity | Draft semantic validator từ chối cùng observation ID xuất hiện ở nhiều phase incoming/contact/post-contact, kể cả khi thiếu timestamp; thêm 1 negative test tổng hợp. Không định nghĩa reception lifecycle/horizon; production v0.4.0, scoring, OVR/G10 và runtime không đổi. | DRAFT-ONLY STRUCTURAL GUARD — CI PENDING |
