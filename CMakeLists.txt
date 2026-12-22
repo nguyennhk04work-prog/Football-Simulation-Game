@@ -19,6 +19,7 @@ add_library(football_sim_core
     Source/FootballSimCore/src/BallFootAction.cpp
     Source/FootballSimCore/src/WorldStep.cpp
     Source/FootballSimCore/src/ScenarioFixture.cpp
+    Source/FootballSimCore/src/AnalyticContactOracle.cpp
 )
 target_include_directories(football_sim_core PUBLIC
     Source/FootballSimCore/include
@@ -152,3 +153,14 @@ target_compile_options(scenario_fixture_tests PRIVATE
     $<$<CXX_COMPILER_ID:MSVC>:/W4;/WX>
 )
 add_test(NAME scenario_fixture_tests COMMAND scenario_fixture_tests)
+
+
+add_executable(analytic_contact_oracle_tests
+    Tests/FootballSimCore/AnalyticContactOracleTests.cpp
+)
+target_link_libraries(analytic_contact_oracle_tests PRIVATE football_sim_core)
+target_compile_options(analytic_contact_oracle_tests PRIVATE
+    $<$<CXX_COMPILER_ID:GNU,Clang>:-Wall;-Wextra;-Wpedantic;-Werror>
+    $<$<CXX_COMPILER_ID:MSVC>:/W4;/WX>
+)
+add_test(NAME analytic_contact_oracle_tests COMMAND analytic_contact_oracle_tests)
