@@ -207,6 +207,40 @@ void testRootIsolationTreatsBoundaryRootAsUncertain() {
            "root exactly on domain boundary is not misclassified as a miss");
 }
 
+
+void testGenericIntervalIsolationFindsContactBracket() {
+    const auto result = footballsim::numeric::isolateFirstZero(
+        [](const Interval& time) {
+            return time - Interval::point(0.3);
+        }, 0.0, 1.0, 1e-8, 80U);
+    expect(result.status == footballsim::numeric::RootIsolationStatus::RootBracket,
+           "generic continuous contact function returns a bounded sign-change bracket");
+    if (result.status == footballsim::numeric::RootIsolationStatus::RootBracket) {
+        expect(result.timeBracket.contains(0.3) &&
+                   result.timeBracket.upper() - result.timeBracket.lower() <= 1e-8,
+               "generic contact bracket encloses the crossing time");
+    }
+}
+
+void testGenericIntervalIsolationProvesSeparatedMiss() {
+    const auto result = footballsim::numeric::isolateFirstZero(
+        [](const Interval& time) {
+            return time * time + Interval::point(1.0);
+        }, 0.0, 1.0, 1e-8, 80U);
+    expect(result.status == footballsim::numeric::RootIsolationStatus::NoRoot,
+           "generic interval enclosure proves a separated miss");
+}
+
+void testGenericIntervalIsolationKeepsTangencyUncertain() {
+    const auto result = footballsim::numeric::isolateFirstZero(
+        [](const Interval& time) {
+            const auto delta = time - Interval::point(0.5);
+            return delta * delta;
+        }, 0.0, 1.0, 1e-8, 80U);
+    expect(result.status == footballsim::numeric::RootIsolationStatus::Uncertain,
+           "generic tangential contact is uncertain rather than a miss");
+}
+
 }  // namespace
 
 int main() {
@@ -228,6 +262,9 @@ int main() {
     testRootIsolationProvesCloseNearMissWithoutFalseHit();
     testRootIsolationFindsEarliestOfCloselySpacedRoots();
     testRootIsolationTreatsBoundaryRootAsUncertain();
+    testGenericIntervalIsolationFindsContactBracket();
+    testGenericIntervalIsolationProvesSeparatedMiss();
+    testGenericIntervalIsolationKeepsTangencyUncertain();
     if (failures != 0) {
         std::cerr << failures << " interval assertion(s) failed\n";
         return 1;
