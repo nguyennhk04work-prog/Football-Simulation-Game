@@ -2,7 +2,7 @@
 
 - **Version:** 0.1.0
 - **Date:** 2026-12-22
-- **Status:** IMPLEMENTED CANDIDATE — CI #73–#75 SUCCESS; STABLE BALL-ID ASSERTION #76 PENDING
+- **Status:** IMPLEMENTED CANDIDATE — CI #73–#76 SUCCESS
 - **Related:** DOC-087
 
 ## 1. Scope
@@ -35,4 +35,4 @@ If a further impact exists after the caller-supplied contact budget is consumed,
 
 ## 5. Verification
 
-Five initial scenario tests cover earliest contact and remainder advancement, stable player-ID tie-breaking, collision filtering, explicit iteration-budget exhaustion and duplicate-ID rejection. GitHub Actions #73 SUCCESS on the corrected two-impact budget fixture; #74 and #75 SUCCESS after adding stable ball identity to the event contract. A dedicated ball-ID assertion is being verified in #76.
+Five initial scenario tests cover earliest contact and remainder advancement, stable player-ID tie-breaking, collision filtering, explicit iteration-budget exhaustion and duplicate-ID rejection. GitHub Actions #73 SUCCESS on the corrected two-impact budget fixture; #74 and #75 SUCCESS after adding stable ball identity to the event contract. A dedicated ball-ID assertion also passes in #76. Configure, warning-as-error Build and all 7 CTest suites passed.
