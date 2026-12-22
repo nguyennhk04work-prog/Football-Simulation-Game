@@ -28,7 +28,7 @@ struct WorldStepInput {
     std::uint64_t ballId{};
     // Optional static infinite plane; coefficients reuse the world restitution/friction.
     std::optional<PlaneCollider> staticPlane{};
-    // Constant ball acceleration; non-zero values currently require an empty player list.
+    // Constant ball acceleration; sphere/player CCD supports translating capsules.
     Vec3 ballAcceleration{};
 };
 
@@ -63,9 +63,9 @@ struct WorldStepResult {
 };
 
 // Deterministic coordinator for one ball sphere, translating player capsules,
-// and an optional static infinite plane. All bodies move linearly at their current
-// velocity between impacts; no forces, rotation, positional correction, finite pitch
-// bounds, or 2D-player-to-3D-rig mapping is implied.
+// and an optional static infinite plane. Ball acceleration is constant over the step;
+// player capsules translate linearly without rotation. No angular response, positional
+// correction, finite pitch bounds, or 2D-player-to-3D-rig mapping is implied.
 [[nodiscard]] WorldStepResult stepWorld(const WorldStepInput& input);
 
 }  // namespace footballsim
