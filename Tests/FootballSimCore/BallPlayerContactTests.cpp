@@ -9,6 +9,7 @@ using footballsim::CapsuleCollider;
 using footballsim::CollisionBodyState;
 using footballsim::SphereCollider;
 using footballsim::resolveBallPlayerContact;
+using footballsim::resolveSweptBallPlayerContact;
 
 namespace {
 int failures = 0;
@@ -105,6 +106,53 @@ void testTangentialFrictionUsesPostNormalVelocity() {
     expectNear(result.playerVelocity.y, 0.5, "friction transfers tangential velocity to player");
 }
 
+
+void testSweptFastBallReceivesPlayerCapsuleImpactResponse() {
+    const auto result = resolveSweptBallPlayerContact(
+        {-5.0, 0.0, 0.0}, {5.0, 0.0, 0.0}, 0.25,
+        {{0.0, -1.0, 0.0}, {0.0, 1.0, 0.0}, 0.25},
+        {},
+        {{10.0, 0.0, 0.0}, 1.0},
+        {{0.0, 0.0, 0.0}, 1.0},
+        0.0, 0.0
+    );
+    expect(result.hit.has_value(), "swept fast ball detects player capsule impact");
+    expectNear(result.hit->timeFraction, 0.45, "swept ball impact time is reported");
+    expect(result.normalResponse.applied, "approaching swept impact resolves normal impulse");
+    expectNear(result.ballVelocity.x, 5.0, "ball receives equal-mass inelastic impact response");
+    expectNear(result.playerVelocity.x, 5.0, "player receives equal-mass inelastic impact response");
+}
+
+void testSweptMovingPlayerCanStrikeStationaryBall() {
+    const auto result = resolveSweptBallPlayerContact(
+        {}, {}, 0.25,
+        {{5.0, -1.0, 0.0}, {5.0, 1.0, 0.0}, 0.25},
+        {-10.0, 0.0, 0.0},
+        {{}, 1.0},
+        {{-10.0, 0.0, 0.0}, 1.0},
+        0.0, 0.0
+    );
+    expect(result.hit.has_value(), "moving player capsule detects stationary ball");
+    expect(result.normalResponse.applied, "moving player impact resolves impulse");
+    expectNear(result.ballVelocity.x, -5.0, "stationary ball receives moving player impact velocity");
+    expectNear(result.playerVelocity.x, -5.0, "player receives equal-mass impact response");
+}
+
+void testSweptMissLeavesBodyVelocitiesUnchanged() {
+    const auto result = resolveSweptBallPlayerContact(
+        {-5.0, 2.0, 0.0}, {5.0, 2.0, 0.0}, 0.25,
+        {{0.0, -1.0, 0.0}, {0.0, 1.0, 0.0}, 0.25},
+        {},
+        {{10.0, 1.0, 0.0}, 1.0},
+        {{}, 1.0},
+        0.0, 0.0
+    );
+    expect(!result.hit.has_value(), "swept path outside combined radii has no contact");
+    expect(!result.normalResponse.applied, "swept miss applies no impulse");
+    expectNear(result.ballVelocity.x, 10.0, "swept miss preserves ball velocity");
+    expectNear(result.playerVelocity.x, 0.0, "swept miss preserves player velocity");
+}
+
 void testInvalidParametersAreRejectedWithoutContact() {
     expectThrows([] {
         (void)resolveBallPlayerContact(
@@ -124,6 +172,9 @@ int main() {
     testStaticPlayerReceivesNoVelocityChange();
     testTangentialFrictionUsesPostNormalVelocity();
     testInvalidParametersAreRejectedWithoutContact();
+    testSweptFastBallReceivesPlayerCapsuleImpactResponse();
+    testSweptMovingPlayerCanStrikeStationaryBall();
+    testSweptMissLeavesBodyVelocitiesUnchanged();
 
     if (failures != 0) {
         std::cerr << failures << " test assertion(s) failed\\n";
