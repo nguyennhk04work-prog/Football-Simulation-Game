@@ -99,3 +99,4 @@ Các tài liệu DOC-017 đến DOC-043 là hồ sơ phân tích/kiểm thử b�
 | DOC-050 | DOC-050_AUD002_DOMAIN_ACCEPTANCE_DECISION_PACK.md | Gói quyết định duyệt domain sau 14 cụm OVL; đề xuất D-01..D-06 và các cổng bằng chứng | CHỜ PROJECT OWNER REVIEW |
 | DOC-051 | DOC-051_AUD002_VALIDATOR_COVERAGE_PRIORITIZATION.md | Kiểm kê 88 thuộc tính, phân bổ validator W0–W3 và tiêu chí hoàn thành từng hợp đồng đo | KẾ HOẠCH TRIỂN KHAI — ĐANG THỰC HIỆN |
 | DOC-052 | DOC-052_AUD002_W1_TECHNICAL_BALL_MEASUREMENT_CONTRACTS.md | W1-A — hợp đồng đo ứng viên cho 8 thuộc tính kỹ thuật và 3 thuộc tính tương tác bóng | ĐỀ XUẤT — CHỜ REVIEW MEASUREMENT CONTRACT |
+| DOC-053 | DOC-053_AUD002_W1_PHYSICAL_ATTACK_DEFENCE_GK_CONTRACTS.md | W1-B — hợp đồng đo ứng viên cho thể chất, hành vi tấn công, phòng ngự và thủ môn | ĐỀ XUẤT — CHỜ REVIEW MEASUREMENT CONTRACT |
