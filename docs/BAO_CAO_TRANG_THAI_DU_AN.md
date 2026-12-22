@@ -708,3 +708,11 @@ Trước khi thay đổi nội dung đã duyệt, kiểm tra sổ quyết địn
 - Coverage phân loại rõ: 50/67 production-v0.4 executable; 16/17 typed-draft fixture-backed; 1/17 typed-draft blocked; 0 design-only. Tổng 67 rows, không tăng coverage production.
 - Domain/measurement approval, empirical validation, reachability and visibility adjudication, reception lifecycle, response timeout and gameplay runtime validation remain pending.
 - Tiếp theo: thiết kế additive v0.5 no-player-contact state cho FT-05; sau đó tăng negative semantic tests cho hindsight leakage và actor/cue consistency mà không thêm football judgment.
+
+
+## 24. Thiết kế có kiểm soát cho FT-05 — 2026-12-22
+
+- DOC-072 §10 ghi nhận đề xuất additive cho trường hợp opponent deflection trước player first contact: `contact_state`, `reception_terminal_event_id`, `first_contact_event_id` có điều kiện và contact observation refs có điều kiện.
+- Danh sách kiểm thử bắt buộc gồm positive no-contact, negative contradictory refs, CONTACTED thiếu evidence, chronology, actor mismatch và unresolved tracking.
+- Chưa thay schema v0.5.0 draft; đây là proposal cần thực thi và kiểm thử. FT-05 vẫn blocked, không tạo fixture giả.
+- Không thay production v0.4.0, denominator/estimand approval, scoring, OVR/G10 hoặc gameplay runtime.
