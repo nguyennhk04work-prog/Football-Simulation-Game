@@ -46,6 +46,7 @@ enum class PersistentSupportAttempt { NotApplicable, Committed, Uncertain, Itera
 
     std::vector<ContactGeometry> supports;
     std::vector<std::size_t> supportPlayerIndices;
+    bool requiresSupportAcceleration = false;
     supports.reserve(result.players.size());
     supportPlayerIndices.reserve(result.players.size());
 
@@ -83,16 +84,17 @@ enum class PersistentSupportAttempt { NotApplicable, Committed, Uncertain, Itera
         }
         if (relativeNormalSpeed < -config.maxRelativeNormalSpeed)
             return PersistentSupportAttempt::Uncertain; // Initial inward motion is an impact, not support.
-        if (relativeNormalSpeed > config.maxRelativeNormalSpeed ||
-            requestedNormalAcceleration >= -config.solverResidualTolerance)
-            continue;
+        if (relativeNormalSpeed > config.maxRelativeNormalSpeed) continue;
 
+        requiresSupportAcceleration = requiresSupportAcceleration ||
+            requestedNormalAcceleration < -config.solverResidualTolerance;
         supports.push_back({initialGeometry.representativeNormal,
                             initialGeometry.representativePoint, 0.0});
         supportPlayerIndices.push_back(i);
     }
 
-    if (supports.empty()) return PersistentSupportAttempt::NotApplicable;
+    if (supports.empty() || !requiresSupportAcceleration)
+        return PersistentSupportAttempt::NotApplicable;
     if (input.staticPlane) {
         const double planeClearance =
             dotProduct(result.ball.center, input.staticPlane->normal) -
