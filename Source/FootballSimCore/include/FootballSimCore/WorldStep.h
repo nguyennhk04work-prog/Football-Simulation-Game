@@ -1,6 +1,7 @@
 #pragma once
 
 #include "FootballSimCore/BallPlayerContact.h"
+#include "FootballSimCore/CertifiedContactGeometry.h"
 #include "FootballSimCore/Interval.h"
 
 #include <cstddef>
@@ -17,6 +18,13 @@ struct WorldPlayerBody {
     CollisionFilter filter{};
 };
 
+struct WorldStepManifoldConfig {
+    double maxTemporalHullWidth{};
+    CertifiedContactGeometryTolerances geometryTolerances{};
+    std::size_t maxSolverIterations{};
+    double solverResidualTolerance{};
+};
+
 struct WorldStepInput {
     double durationSeconds{};
     SphereCollider ball{};
@@ -31,6 +39,8 @@ struct WorldStepInput {
     std::optional<PlaneCollider> staticPlane{};
     // Constant ball acceleration; sphere/player CCD supports translating capsules.
     Vec3 ballAcceleration{};
+    // Required explicitly to enable accelerated multi-player contact clusters.
+    std::optional<WorldStepManifoldConfig> multiContactManifold{};
 };
 
 enum class WorldContactTarget {
