@@ -2,7 +2,7 @@
 
 - Code: DOC-077
 - Version: 0.1.0
-- Status: IMPLEMENTED CANDIDATE — GITHUB ACTIONS VALIDATION PENDING
+- Status: ENGINEERING SLICE — GITHUB ACTIONS #14 SUCCESS
 - Scope: engine-independent narrow-phase geometry queries for the simulation core.
 
 ## Goal
@@ -45,9 +45,9 @@ Add deterministic, testable contact geometry primitives needed before ball/playe
 - No player skeletal/limb collider mapping, hit zones, kick/trap/contact action model or Unreal integration.
 - This geometry slice is not empirical validation and contains no calibrated body dimensions or tuning values.
 
-## Acceptance gate
+## CI verification
 
-- C++20 warning-as-error build passes.
-- CTest runs the existing player and ball suites plus the collision query suite.
-- GitHub Actions result must be recorded before marking this document CI-verified.
+GitHub Actions [C++ Simulation Core run #14](https://github.com/nguyennhk04work-prog/Football-Simulation-Game/actions/runs/51039789236) completed **SUCCESS** on commit `7729d494efe503afa0fa9d2d01907852d688e9cb`. CMake Configure, C++20 warning-as-error Build and CTest all passed, including the existing player/ball suites and the new `collision_tests` executable.
+
+This closes the portable collision-query compile/test gate only; it is not physics calibration or gameplay integration.
 - Next engineering gate: add swept sphere queries / CCD design and explicit collision-pair lifecycle before integrating contact response or gameplay actions.
