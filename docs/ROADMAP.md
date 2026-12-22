@@ -1,9 +1,9 @@
-<!-- DOC-005 | Lộ trình phát triển | Phiên bản 1.1.4 | ĐỀ XUẤT | Cập nhật 2026-12-22 -->
+<!-- DOC-005 | Lộ trình phát triển | Phiên bản 1.1.5 | ĐỀ XUẤT | Cập nhật 2026-12-22 -->
 
 # DOC-005 — Lộ trình phát triển Game Bóng Đá Chân Thực
 
 - Mã: DOC-005
-- Phiên bản: 1.1.2
+- Phiên bản: 1.1.5
 - Trạng thái: ĐỀ XUẤT
 - Thời gian: Chưa cam kết; phụ thuộc kết quả prototype và phê duyệt phạm vi.
 
@@ -177,3 +177,29 @@ Dữ liệu nền → prototype vật lý/chuyển động tối thiểu → AI 
 - **Rủi ro trọng yếu:** tách vị trí–di chuyển–khai thác khoảng trống; di chuyển trong vòng cấm–thời điểm chạy; thoát áp sát–rê bóng/kiểm soát bóng; phối hợp nhóm–lãnh đạo; chuyển trạng thái–ra quyết định/chiến thuật.
 - **Giới hạn:** chưa hiệu chuẩn 0–99, chưa gán OVR/trọng số, chưa thay đổi taxonomy hoặc danh sách thuộc tính gốc.
 - **Bước tiếp theo:** chuẩn hóa nhóm Phòng ngự (9 thuộc tính), sau đó rà soát chéo các nhóm đã có bản nháp.
+
+
+## 8. Cập nhật trạng thái sau AUD-001 và AUD-002 — 2026-12-22
+
+Phần dưới đây là trạng thái hiện hành, thay thế mọi ghi chú tiến độ cũ trong tài liệu nếu có mâu thuẫn. QLDA-002 là nguồn thẩm quyền cho quyết định.
+
+### AUD-001 — bản đồ thực thể và định danh
+- Q-001 đến Q-007: ĐÃ ĐƯỢC NGƯỜI DÙNG DUYỆT; DOC-015 v0.1.7 là baseline khái niệm.
+- Q-001: PlayerSeasonProfile làm nền; PlayerCompetitionProfile chỉ tạo khi cần và lưu delta/override sparse.
+- Q-002: NationalTeam cùng quan hệ dữ liệu nền được giữ trong V1; gameplay đội tuyển triển khai sau.
+- Q-003: có Stadium ID và metadata định danh/địa điểm tối thiểu trong V1; asset trình diễn để sau.
+- Q-004: SaveProfile là slot tiến trình offline độc lập, hỗ trợ nhiều slot; CardInventory thuộc SaveProfile; backup/restore bảo toàn ID/revision và chống nhân đôi phần thưởng.
+- Q-005: PK nội bộ opaque ID; display ID và external/source ID tách riêng; UUIDv7/ULID chờ quyết định kỹ thuật.
+- Q-006: CardVariant dùng mô hình chung, XOR giữa profile cầu thủ và HLV.
+- Q-007: MatchParticipant hỗ trợ Club và NationalTeam.
+- Chưa hoàn thành: physical schema, DDL, migration, import, validation và DB integration test.
+
+### AUD-002 — từ điển thuộc tính Player DNA
+- Workbook V2.1 có 39 sheet; sheet 04 có 88 thuộc tính; sheet 36 ánh xạ 88 ID; sheet 37 truy vết subsystem; sheet 38 đối chiếu toàn vẹn.
+- Workbook ghi nhận 88/88 ID mapping và 22/22 fixture logic tham chiếu đạt theo phạm vi validator trong workbook. Đây là kiểm tra cấu trúc/logic tham chiếu, không phải xác nhận thực nghiệm.
+- 0/88 thuộc tính được xác minh thực nghiệm; chưa có dataset/telemetry/prototype làm bằng chứng.
+- Chưa có physical schema/DDL hoặc DB integration; runtime binding chưa bật.
+- OVR/G10 tiếp tục khóa. Không gán điểm cầu thủ thật, không bật gameplay binding và không dùng workbook như schema sản xuất.
+
+### Trạng thái giai đoạn
+Giai đoạn nền dữ liệu đã có baseline khái niệm và bản nháp ánh xạ logic. Chưa được nghiệm thu như schema sản xuất. Công việc kế tiếp là review định nghĩa/đo lường và ranh giới nghiệp vụ, chuẩn bị thiết kế DB V1 có migration/validation, sau đó kiểm chứng bằng dữ liệu thử có provenance và test tích hợp. Prototype vật lý/chuyển động vẫn là cổng riêng; không đánh dấu hoàn thành giai đoạn nếu chưa có build/test thực tế.
