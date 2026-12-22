@@ -39,6 +39,92 @@ void expectThrows(Callable&& callable, std::string_view message) {
 
 
 
+
+void testNormalImpulseEqualMassHeadOnAndMomentum() {
+    const auto result = resolveNormalImpulse(
+        {{2.0, 0.0, 0.0}, 1.0},
+        {{0.0, 0.0, 0.0}, 1.0},
+        {{-1.0, 0.0, 0.0}, {}, 0.0},
+        1.0
+    );
+    expect(result.applied, "approaching equal-mass bodies receive normal impulse");
+    expectNear(result.normalImpulse, 2.0, "elastic equal-mass impulse magnitude");
+    expectNear(result.firstVelocity.x, 0.0, "first body stops after equal-mass elastic impact");
+    expectNear(result.secondVelocity.x, 2.0, "second body receives first body's speed");
+    expectNear(result.firstVelocity.x + result.secondVelocity.x, 2.0,
+               "equal-mass total momentum component is conserved");
+}
+
+void testNormalImpulseInelasticAndStaticBody() {
+    const auto result = resolveNormalImpulse(
+        {{3.0, 0.0, 0.0}, 1.0},
+        {{0.0, 0.0, 0.0}, 0.0},
+        {{-1.0, 0.0, 0.0}, {}, 0.0},
+        0.0
+    );
+    expect(result.applied, "moving body collides with static body");
+    expectNear(result.firstVelocity.x, 0.0, "zero restitution removes incoming normal speed");
+    expectNear(result.secondVelocity.x, 0.0, "static body velocity remains unchanged");
+}
+
+void testNormalImpulseSkipsSeparatingAndBothStatic() {
+    const auto separating = resolveNormalImpulse(
+        {{-1.0, 0.0, 0.0}, 1.0},
+        {{0.0, 0.0, 0.0}, 1.0},
+        {{-1.0, 0.0, 0.0}, {}, 0.0},
+        0.5
+    );
+    expect(!separating.applied, "separating pair receives no impulse");
+
+    const auto staticPair = resolveNormalImpulse(
+        {{1.0, 0.0, 0.0}, 0.0},
+        {{0.0, 0.0, 0.0}, 0.0},
+        {{-1.0, 0.0, 0.0}, {}, 0.0},
+        0.5
+    );
+    expect(!staticPair.applied, "two static bodies receive no impulse");
+}
+
+void testPositionalCorrectionIsMassWeighted() {
+    const auto result = computePositionalCorrection(
+        1.0, 0.5, {{1.0, 0.0, 0.0}, {}, 2.0}, 0.0, 0.8
+    );
+    expect(result.applied, "penetrating dynamic pair receives positional correction");
+    expectNear(result.correctedPenetration, 1.6, "correction percentage determines corrected depth");
+    expectNear(result.firstOffset.x, 1.0666666666666667, "first offset follows inverse mass");
+    expectNear(result.secondOffset.x, -0.5333333333333333, "second offset follows inverse mass");
+}
+
+void testPositionalCorrectionSlopAndStaticCases() {
+    const auto withinSlop = computePositionalCorrection(
+        1.0, 1.0, {{1.0, 0.0, 0.0}, {}, 0.05}, 0.1, 0.8
+    );
+    expect(!withinSlop.applied, "penetration below slop is not corrected");
+
+    const auto staticPair = computePositionalCorrection(
+        0.0, 0.0, {{1.0, 0.0, 0.0}, {}, 1.0}, 0.0, 0.8
+    );
+    expect(!staticPair.applied, "two static bodies are not positionally corrected");
+}
+
+void testCollisionResponseRejectsInvalidInputs() {
+    expectThrows([] {
+        (void)resolveNormalImpulse(
+            {{}, 1.0}, {{}, 1.0}, {{2.0, 0.0, 0.0}, {}, 0.0}, 0.5
+        );
+    }, "non-unit contact normal is rejected");
+    expectThrows([] {
+        (void)resolveNormalImpulse(
+            {{}, 1.0}, {{}, 1.0}, {{1.0, 0.0, 0.0}, {}, 0.0}, 1.1
+        );
+    }, "out-of-range restitution is rejected");
+    expectThrows([] {
+        (void)computePositionalCorrection(
+            -1.0, 1.0, {{1.0, 0.0, 0.0}, {}, 1.0}, 0.0, 0.8
+        );
+    }, "negative inverse mass is rejected");
+}
+
 void testSweptSphereDetectsCapsuleCylinderCrossing() {
     const auto hit = sweepSphereAgainstCapsule(
         {-5.0, 0.0, 0.0}, {5.0, 0.0, 0.0}, 0.5,
@@ -226,6 +312,12 @@ void testInvalidGeometryIsRejected() {
 }  // namespace
 
 int main() {
+    testNormalImpulseEqualMassHeadOnAndMomentum();
+    testNormalImpulseInelasticAndStaticBody();
+    testNormalImpulseSkipsSeparatingAndBothStatic();
+    testPositionalCorrectionIsMassWeighted();
+    testPositionalCorrectionSlopAndStaticCases();
+    testCollisionResponseRejectsInvalidInputs();
     testSweptSphereDetectsCapsuleCylinderCrossing();
     testSweptSphereDetectsCapsuleEndCap();
     testSweptSphereCapsuleInitialOverlapAndMiss();
