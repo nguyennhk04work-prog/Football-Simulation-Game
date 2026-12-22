@@ -197,6 +197,14 @@ void testAcceleratedBallPlaneImpactsAndRemainder() {
              "first gravity-driven impact uses a bounded accelerated TOI");
         expect(result.events[0].target == WorldContactTarget::StaticPlane,
                "accelerated impact event identifies static plane target");
+        expect(result.events[0].timeSecondsBracket.has_value(),
+               "accelerated plane event exposes a bounded absolute TOI");
+        if (result.events[0].timeSecondsBracket) {
+            expect(result.events[0].timeSecondsBracket->contains(result.events[0].timeSeconds) &&
+                       result.events[0].timeSecondsBracket->upper() -
+                           result.events[0].timeSecondsBracket->lower() <= 1e-8,
+                   "plane event time lies inside its certified bracket");
+        }
         near(result.events[0].normalImpulse, 2.0 * std::sqrt(90.0),
              "impact response uses gravity-updated incoming velocity at TOI");
     }
@@ -221,6 +229,10 @@ void testAcceleratedBallPlayerContactUsesCurvedTrajectory() {
         expect(result.events.front().target == WorldContactTarget::Player &&
                result.events.front().playerId == 1U,
                "accelerated contact event preserves player target identity");
+        expect(result.events.front().timeSecondsBracket.has_value() &&
+                   result.events.front().timeSecondsBracket->contains(
+                       result.events.front().timeSeconds),
+               "accelerated player event exposes a bracket containing its event time");
         expect(result.events.front().normalImpulse > 0.0,
                "accelerated contact response uses incoming velocity at TOI");
     }
