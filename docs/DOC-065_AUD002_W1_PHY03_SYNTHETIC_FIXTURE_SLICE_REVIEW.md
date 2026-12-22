@@ -34,7 +34,7 @@ The three JSON files were fetched back from GitHub and parsed as JSON. A bounded
 - expected execution and expected assessment namespaces are present;
 - expected assessment opportunity references resolve.
 
-**Result: 3/3 JSON files parsed; 3/3 passed the original bounded structural checks. A subsequent scoped-denominator consistency review is documented in the current v0.4.0 revision.** This was a one-off manual consistency check, not a committed validator, JSON Schema execution, W1 CI run or scientific test.
+**Result after DOC-063 v0.4.0 revision: 3/3 JSON files parsed; 3/3 passed the updated bounded manual consistency checks.** The updated checks additionally verified that (a) the deprecated single denominator boolean is absent, (b) opportunity and expected-assessment scoped denominator memberships match, (c) opportunity and expected endpoint assessments match, and (d) AG-05 remains in the eligible-opportunity cohort while only its stabilization endpoint is censored and excluded from the complete-case assessable denominator. This was a one-off manual consistency check, not a committed validator, JSON Schema execution, W1 CI run or scientific test.
 
 ## 4. Important limitations
 
@@ -47,7 +47,7 @@ The three JSON files were fetched back from GitHub and parsed as JSON. A bounded
 
 ## 5. Review findings and next gates
 
-- The slice demonstrates the separation between fixture execution status and opportunity assessment state.
+- The slice demonstrates the separation between fixture execution status and opportunity assessment state, and between eligible-opportunity cohort membership and endpoint-specific assessability.
 - AG-03 keeps invalid trial conditions out of the denominator rather than translating them into a zero/failure.
 - AG-05 retains the eligible opportunity in the opportunity cohort, marks observed approach/turn endpoints ASSESSED, marks only stabilization CENSORED, and excludes that endpoint from its complete-case assessable denominator while retaining the censoring ledger.
 - DOC-063 v0.4.0 replaces the ambiguous single denominator boolean with scoped, versioned denominator memberships; cohort eligibility and endpoint assessability are not interchangeable.
