@@ -1,21 +1,22 @@
 # QLDA-004 — Báo cáo trạng thái dự án
 
 - **Mã tài liệu:** QLDA-004
-- **Phiên bản:** 1.0.0
-- **Trạng thái:** ĐÃ XÁC MINH tại thời điểm ghi nhận
+- **Phiên bản:** 1.0.1
+- **Trạng thái:** ĐÃ XÁC MINH tại thời điểm 2026-12-22
 - **Ngày cập nhật:** 2026-12-22
 - **Mục đích:** Điểm bắt đầu nhanh cho mọi cuộc trò chuyện và phiên làm việc mới.
 
 ## 1. Danh tính dự án
 - Tên: Football Simulation Game
 - Kho mã nguồn chính thức: https://github.com/nguyennhk04work-prog/Football-Simulation-Game
+- Nhánh mặc định đã kiểm tra: main
 - Giai đoạn: Tiền sản xuất
 - Nền tảng định hướng: PC
 - Kiểu chơi đã duyệt: ngoại tuyến là nền tảng
 - Ngôn ngữ chính: tiếng Việt
 
 ## 2. Quyết định đã duyệt
-Xem đầy đủ tại [Sổ đăng ký quyết định](SO_DANG_KY_QUYET_DINH.md). Các điểm chính:
+Xem đầy đủ tại [Sổ đăng ký quyết định](SO_DANG_KY_QUYET_DINH.md):
 - Game bóng đá 3D mô phỏng chân thực trên PC.
 - Phần lõi chơi và lưu cục bộ, không bắt buộc Internet.
 - Có mùa thẻ cầu thủ và huấn luyện viên.
@@ -29,30 +30,36 @@ Xem đầy đủ tại [Sổ đăng ký quyết định](SO_DANG_KY_QUYET_DINH.m
 - C++ cho lõi mô phỏng; Blueprint cho lắp ráp, thử nghiệm và trình diễn.
 - Các mục tiêu camera, điều khiển, đồ họa và hiệu năng cụ thể.
 
-Không được mô tả các đề xuất này là quyết định chính thức.
+Không được mô tả các đề xuất này là quyết định chính thức. Issue #1 chuẩn bị môi trường prototype cũng không thay thế việc người dùng phê duyệt engine.
 
-## 4. Tình trạng sản phẩm
-- Tài liệu nền và quy chế quản lý đã được lưu trong GitHub.
-- Có tài liệu so sánh engine và kế hoạch prototype.
-- Chưa xác minh project Unreal thực tế đã được tạo trên máy phát triển.
+## 4. Tình trạng sản phẩm đã kiểm tra
+- Repository có README, cấu hình Git/Git LFS và các tài liệu nền trong docs/.
+- Đã có danh mục tài liệu DOC-009 và báo cáo rà soát DOC-010.
+- Đã bổ sung mã và siêu dữ liệu cho tám tài liệu nền DOC-001 đến DOC-008.
+- Chưa tìm thấy trong danh sách tệp gốc project Unreal (.uproject), thư mục Source/ hoặc Content/ của game.
 - Chưa có bản build game được xác minh.
-- Chưa có prototype bóng/cầu thủ/AI được xác minh.
+- Chưa có prototype bóng/cầu thủ/AI hoặc kết quả benchmark được xác minh.
 - Cấu hình PC mới được mô tả chung là cấu hình cao; model CPU/GPU/RAM/SSD chưa được ghi nhận.
 
-## 5. Việc tiếp theo
-1. Người dùng xác nhận có dùng Unreal Engine 5.9 làm engine prototype hay không.
-2. Ghi nhận cấu hình PC cụ thể.
-3. Cài toolchain phù hợp và tạo project C++.
-4. Mở, biên dịch và chạy bản đồ trống.
-5. Kiểm tra Git LFS, quy tắc bỏ qua file sinh tự động và clone sạch.
-6. Bắt đầu prototype sân, camera và một cầu thủ.
+## 5. Phạm vi rà soát nhiều cuộc trò chuyện
+Đã rà soát repository và phần ngữ cảnh hội thoại hiện có. Không thể khẳng định đã đọc toàn bộ hai cuộc trò chuyện khác chỉ dựa trên việc chúng thuộc cùng Project. Những quyết định chỉ tồn tại trong lịch sử hai cuộc trò chuyện nhưng chưa được đưa vào ngữ cảnh hoặc tài liệu vẫn có thể chưa được hợp nhất. Xem [Báo cáo rà soát và hợp nhất](BAO_CAO_RA_SOAT_HOP_NHAT.md).
 
-## 6. Cách tiếp tục ở cuộc trò chuyện mới
+## 6. Việc tiếp theo
+1. Đưa nội dung hoặc bản xuất của hai cuộc trò chuyện còn lại vào phạm vi có thể truy cập để đối chiếu.
+2. Người dùng xác nhận có dùng Unreal Engine 5.9 làm engine prototype hay không.
+3. Ghi nhận cấu hình PC cụ thể.
+4. Cài toolchain phù hợp và tạo project C++ nếu engine được duyệt.
+5. Mở, biên dịch và chạy bản đồ trống.
+6. Kiểm tra Git LFS, quy tắc bỏ qua file sinh tự động và clone sạch.
+7. Bắt đầu prototype sân, camera và một cầu thủ.
+
+## 7. Cách tiếp tục ở cuộc trò chuyện mới
 Đọc theo thứ tự:
 1. README.md
 2. docs/QUY_CHE_QUAN_LY_DU_AN.md
 3. docs/BAO_CAO_TRANG_THAI_DU_AN.md
 4. docs/SO_DANG_KY_QUYET_DINH.md
-5. Tài liệu chuyên môn của hạng mục đang làm.
+5. docs/DANH_MUC_TAI_LIEU.md
+6. Báo cáo rà soát và tài liệu chuyên môn của hạng mục đang làm.
 
 Trước khi thay đổi nội dung đã duyệt, kiểm tra sổ quyết định và xin phê duyệt.
