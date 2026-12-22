@@ -351,6 +351,15 @@ class DraftV050SchemaTests(unittest.TestCase):
             validate_v050_extensions(item),
         )
 
+    def test_source_event_identity_rejects_whitespace_only_values(self):
+        item = self.fixture()
+        item["events"][0]["source_system_id"] = "   "
+        item["events"][0]["source_event_id"] = "SRC-EVENT-01"
+        self.assertIn(
+            "V050_INVALID_SOURCE_EVENT_IDENTITY:AG01-EV-APPROACH",
+            validate_v050_extensions(item),
+        )
+
     def test_source_event_id_can_repeat_across_distinct_namespaces(self):
         item = self.fixture()
         item["events"][0]["source_system_id"] = "TRACKING-A"
