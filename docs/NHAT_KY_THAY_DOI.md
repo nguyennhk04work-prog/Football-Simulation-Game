@@ -1,7 +1,7 @@
 # QLDA-005 — Nhật ký thay đổi dự án
 
 - **Mã tài liệu:** QLDA-005
-- **Phiên bản:** 1.8.32
+- **Phiên bản:** 1.8.33
 - **Trạng thái:** ĐANG THEO DÕI
 - **Ngày cập nhật:** 2026-12-22
 
@@ -470,3 +470,11 @@
 - GitHub Actions [run #54](https://github.com/nguyennhk04work-prog/Football-Simulation-Game/actions/runs/51048487893) SUCCESS on commit `3dde28f10e610da508408e502e76402afe00ce66`; [run #55](https://github.com/nguyennhk04work-prog/Football-Simulation-Game/actions/runs/51048518569) SUCCESS on commit `21f7c8cd6f6fa3e1302c46369c222601d2a1108f`. Configure, warning-as-error Build and all CTest suites passed.
 - Added a guard test rejecting non-finite foot displacement. GitHub Actions [run #56](https://github.com/nguyennhk04work-prog/Football-Simulation-Game/actions/runs/51048752156) SUCCESS on commit `f0c83c207d882216c85af2972fdcbc021ae24954`; Configure, warning-as-error Build and all CTest suites passed.
 - Capsule rotation/deformation and empirical calibration remain outside scope. See DOC-085.
+
+## CHG-160 — Swept Ball–Player Contact Response (2026-12-22)
+
+- Added `resolveSweptBallPlayerContact()`, combining sphere-versus-translating-capsule CCD with the existing normal impulse and Coulomb friction primitives.
+- Supports a fast-moving ball crossing a stationary player capsule and a translating player capsule reaching a stationary ball. Body velocities are caller supplied and must correspond to the same simulation interval as capsule displacement.
+- Returns earliest hit, normal/friction responses and resulting velocities. A miss preserves both body velocities. No positional correction is performed at the zero-depth TOI; caller owns post-impact remainder integration.
+- GitHub Actions [run #57](https://github.com/nguyennhk04work-prog/Football-Simulation-Game/actions/runs/51049189116) SUCCESS on implementation commit `523bc0642d8f45fedbc9005fa422df10189b8941`; [run #58](https://github.com/nguyennhk04work-prog/Football-Simulation-Game/actions/runs/51049231462) SUCCESS on test commit `2a6ce8e7ff701caf3a22e048758a45ba007491b2`. CMake Configure, warning-as-error Build and all CTest suites passed.
+- Multi-contact solving, angular response, rotating/deforming capsules, post-impact integration and empirical calibration remain outside scope. See DOC-086.
