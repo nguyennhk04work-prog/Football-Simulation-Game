@@ -739,3 +739,12 @@
 - Ghi rõ fixture tổng hợp chưa phải gameplay calibration; không tự đặt kích thước cơ thể, vận tốc/gia tốc hay tolerance khi chưa có nguồn/decision.
 - Chỉ thay đổi tài liệu: chưa sửa runtime/World-Step, chưa thêm gameplay tuning, chưa tích hợp UE5/Unity.
 - DOC-100 chờ Project Owner duyệt sáu nguyên tắc tại Mục 6; PR #6 Draft được tạo trên nền PR #5. PR #4/#5 vẫn open Draft; `main` không bị sửa.
+
+
+## CHG-189 — DOC-100 Phase A fixture contract (2026-12-22)
+
+- Project Owner duyệt sáu nguyên tắc DOC-100; ghi nhận decision record tại Mục 6.
+- Thêm ScenarioFixture contract dùng SI cố định: ball/player initial state, duration, stable IDs, deterministic seed, provenance, calibration status và reference metadata.
+- Validation từ chối duration/geometry/motion/inverse mass không hợp lệ, duplicate player IDs, synthetic fixture tự nhận empirical calibration và reference metadata thiếu method/error bound.
+- Thêm ScenarioFixtureTests và đăng ký CTest target riêng.
+- Phase A chưa được coi là PASS cho đến khi CI GCC/Clang/MSVC hoàn tất. Chưa có runtime/World-Step change, chưa triển khai oracle hay gameplay scenario.
