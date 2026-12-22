@@ -1,9 +1,9 @@
-<!-- DOC-015 | Bản đồ thực thể và định danh V0.1 | Phiên bản 0.1.3 | ĐỀ XUẤT | 2026-12-22 -->
+<!-- DOC-015 | Bản đồ thực thể và định danh V0.1 | Phiên bản 0.1.4 | ĐỀ XUẤT | 2026-12-22 -->
 
 # DOC-015 — Bản đồ thực thể và định danh V0.1
 
 - **Mã tài liệu:** DOC-015
-- **Phiên bản:** 0.1.3
+- **Phiên bản:** 0.1.4
 - **Trạng thái:** ĐỀ XUẤT — CHƯA DUYỆT
 - **Ngày:** 2026-12-22
 - **Phạm vi:** AUD-001; chuẩn hóa thực thể, khóa định danh và quan hệ dữ liệu nền.
@@ -174,7 +174,7 @@ Không nhất thiết lặp tất cả trường trên ở mọi bảng nếu c�
 | Q-001 | PlayerSeasonProfile theo mùa hay mùa + giải? | Phương án C: profile mùa làm nền; profile giải chỉ tạo khi cần, tham chiếu profile mùa và lưu phần khác biệt | ĐÃ XÁC NHẬN — 2026-12-22 |
 | Q-002 | Có giữ đội tuyển trong phạm vi dữ liệu lõi V1 không? | A: Giữ NationalTeam và các quan hệ dữ liệu nền trong V1; gameplay triển khai sau | ĐÃ XÁC NHẬN — 2026-12-22 |
 | Q-003 | Có cần quản lý sân vận động ngay trong data foundation V1 không? | A: Có Stadium ID và metadata định danh/địa điểm tối thiểu; asset trình diễn để sau | ĐÃ XÁC NHẬN — 2026-12-22 |
-| Q-004 | SaveProfile có đại diện một slot lưu offline hay một danh tính người chơi? | Tạm định nghĩa là một hồ sơ tiến trình/slot; cần chốt quan hệ với nhiều slot và backup | CardInventory, offline save |
+| Q-004 | SaveProfile có đại diện một slot lưu offline hay một danh tính người chơi? | **Đề xuất:** một hồ sơ tiến trình/slot lưu độc lập; không đồng nhất với tài khoản/danh tính người chơi. Mỗi SaveProfile sở hữu 0:N CardInventory; backup/restore là thao tác trên toàn slot và phải có version/migration. | Cần người dùng xác nhận |
 | Q-005 | Có chấp nhận dùng ID nội bộ opaque (UUID/ULID) thay vì mã có ý nghĩa không? | Có; mã hiển thị/external ID tách riêng | PK, import, migration |
 | Q-006 | CardVariant dùng bảng chung hay tách thẻ cầu thủ/HLV? | Một bảng chung với XOR profile reference; nếu DB không hỗ trợ tốt thì tách hai bảng | PSCIS và DEC-003 |
 | Q-007 | Match V1 chỉ có CLB hay hỗ trợ cả đội tuyển? | Mô hình participant hỗ trợ cả hai; phạm vi gameplay có thể giới hạn theo prototype | Match, participant, registration |
@@ -201,3 +201,13 @@ AUD-001 chỉ được coi là hoàn tất khi:
 - Không có quyết định nào trong QLDA-002 được tự động thay đổi bởi tài liệu này.
 
 **Kết luận:** Phương án khuyến nghị là tách identity, profile theo thời gian, quan hệ đăng ký, kỳ giải/trận đấu và inventory. Không dùng một bảng “Nhiệm kỳ” đa nghĩa; không trộn hồ sơ chuyên môn với mẫu thẻ hoặc bản thẻ sở hữu.
+
+
+### Bổ sung làm rõ Q-004 — đề xuất chưa duyệt
+
+- `SaveProfile` đại diện một slot tiến trình offline độc lập, có `save_profile_id` ổn định trong phạm vi save container.
+- Một người dùng cục bộ có thể có nhiều SaveProfile; chưa cần tài khoản trực tuyến để tạo hoặc sử dụng slot.
+- `CardInventory` thuộc về đúng một SaveProfile; không đặt CardInventory trực tiếp dưới Player hay CardVariant.
+- SaveProfile cần metadata tối thiểu: `save_schema_version`, `save_revision`, `created_at`, `updated_at`, `display_name` (nếu cần), `record_status`.
+- Backup/export và restore phải bảo toàn ID, revision và lịch sử giao dịch cần thiết; không được tạo bản sao phần thưởng khi restore/rollback.
+- Đề xuất này chỉ làm rõ phương án để xin duyệt; chưa thay đổi DEC-003 hoặc phê duyệt PSCIS/DEC-018.
