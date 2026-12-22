@@ -52,7 +52,7 @@ void testCapsuleTranslationIsIncluded() {
     const CapsuleCollider capsule{{0.0, 0.0, -1.0}, {0.0, 0.0, 1.0}, 0.25};
     const auto result = queryCertifiedAcceleratedSphereAgainstTranslatingCapsule(
         {2.0, 0.0, 0.0}, {}, {}, 1.0, 0.25,
-        capsule, {-2.0, 0.0, 0.0});
+        capsule, {2.0, 0.0, 0.0});
     expect(result.status == CCDQueryStatus::Hit && result.hit.has_value(),
         "linearly translating capsule is evaluated in relative motion");
     if (result.hit) {
