@@ -332,8 +332,11 @@ ContactTimeCluster clusterEarliestContactTimes(
         return result;
     }
     for (const auto& candidate : candidates) {
-        if (!validTargetKind(candidate.targetKind) ||
-            !candidate.timeFraction.isValid() ||
+        if (!validTargetKind(candidate.targetKind)) {
+            result.status = TimeClusterStatus::InvalidInput;
+            return result;
+        }
+        if (!candidate.timeFraction.isValid() ||
             candidate.timeFraction.lower() < 0.0 ||
             candidate.timeFraction.upper() > 1.0) {
             result.status = TimeClusterStatus::Uncertain;
