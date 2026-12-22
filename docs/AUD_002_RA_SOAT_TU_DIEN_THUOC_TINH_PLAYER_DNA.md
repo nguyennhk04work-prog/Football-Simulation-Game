@@ -1,10 +1,10 @@
-<!-- DOC-016 | AUD-002 — Rà soát và chuẩn hóa từ điển thuộc tính Player DNA | Phiên bản 0.1.0 | BẢN RÀ SOÁT, CHỜ DUYỆT | 2026-12-22 -->
+<!-- DOC-016 | AUD-002 — Rà soát và chuẩn hóa từ điển thuộc tính Player DNA | Phiên bản 0.2.0 | BẢN RÀ SOÁT, CHỜ DUYỆT | 2026-12-22 -->
 
 # DOC-016 — AUD-002: Rà soát và chuẩn hóa từ điển thuộc tính Player DNA
 
 - Mã: DOC-016
 - Phiên bản: 0.1.0
-- Trạng thái: ĐÃ RÀ SOÁT CẤU TRÚC; KIẾN NGHỊ CHUẨN HÓA CHỜ DUYỆT
+- Trạng thái: AUD-002 ĐANG TRIỂN KHAI; NHÓM KỸ THUẬT CÓ BẢN NHÁP CHỜ DUYỆT
 - Ngày: 2026-12-22
 - Đầu vào: workbook V1.1 đã duyệt; DOC-011 v1.0.1; DOC-012 v1.0.1; DOC-014 v1.0.0.
 - Phạm vi: 88 thuộc tính trong sheet 04; đối chiếu taxonomy Player DNA chín nhóm; rà ranh giới với kỹ năng, đặc tính, archetype, hành vi AI và trạng thái phong độ.
@@ -107,3 +107,29 @@ Mỗi liên kết phải nêu được thuộc tính ảnh hưởng biến nào,
 3. Viết định nghĩa thao tác và ranh giới cho các cụm chồng lấn.
 4. Thiết kế thang đo/điểm neo và ánh xạ nguồn.
 5. Liên kết với subsystem và scenario test; chỉ sau đó mới đề xuất OVR.
+
+## 10. AUD-002 — nhóm Kỹ thuật: bản chuẩn hóa đề xuất
+
+**Trạng thái:** BẢN NHÁP THIẾT KẾ; CHƯA ĐƯỢC DUYỆT/CHƯA HIỆU CHUẨN.
+
+Đã lập định nghĩa thao tác riêng cho 19/19 thuộc tính Kỹ thuật trong workbook, kèm ranh giới gần nghĩa, phân lớp, chiều giá trị, subsystem mô phỏng dự kiến và scenario test. Bản đầy đủ nằm trong workbook V1.3, sheet `18_AUD002_KY_THUAT`.
+
+Các ranh giới quan trọng:
+- **Kiểm soát bóng** = duy trì quyền sở hữu qua pha dẫn bóng/áp lực; **Chạm bước một** = chất lượng lần chạm đầu sau khi nhận; **Khống chế bóng gần** = duy trì bóng trong vùng thao tác sát cơ thể; **Rê bóng** = thực thi vượt/loại bỏ đối thủ.
+- **Tầm nhìn chuyền bóng** = nhận biết/đánh giá phương án; **Chuyền ngắn/dài, Chọc khe, Tạt bóng** = chất lượng thực thi từng dạng đường bóng.
+- **Dứt điểm** = thực thi cú sút thông thường; **Sút xa** = nhiệm vụ sút ngoài vòng cấm; **Lực sút** = vận tốc bóng đầu ra; **Vô-lê/Đánh đầu** = dạng tiếp xúc đặc thù.
+- **Đá phạt** và **Phạt đền** là tình huống cố định riêng; không suy diễn kết quả từ tỷ lệ ghi bàn thô nếu không hiệu chỉnh bối cảnh.
+- **Khả năng dùng chân không thuận** được cảnh báo có thể không phù hợp biểu diễn bằng một scalar; cần đánh giá theo từng nhóm hành động (chuyền/sút/rê).
+
+### 10.1. Các điểm chưa chốt
+1. Điểm game 0–99 chỉ là lớp chuẩn hóa dự kiến; chưa có điểm neo hoặc mapping từ dữ liệu thực.
+2. Một số thuộc tính cần kiểm tra tương quan và tính phân biệt bằng scenario/telemetry, đặc biệt kiểm soát bóng–khống chế gần–chạm bước một; chuyền–tầm nhìn; dứt điểm–sút xa–lực sút.
+3. Đá phạt có thể cần tách đá phạt trực tiếp sút cầu môn và đá phạt treo bóng nếu test cho thấy hai năng lực khác biệt đáng kể.
+4. Khả năng dùng chân không thuận có thể cần mô hình hai chân hoặc modifier theo hành động thay vì một điểm duy nhất.
+5. Chưa gán trọng số OVR; chưa tạo hiệu ứng cộng điểm trực tiếp vào kết quả trận.
+
+### 10.2. Điều kiện chấp nhận thiết kế
+- Hai thuộc tính liền kề phải tạo ra kết quả khác nhau trong ít nhất một scenario được kiểm soát.
+- Mỗi thuộc tính phải có tác động xác định lên biến mô phỏng, có giới hạn và không nhân đôi tác động của thuộc tính khác.
+- Chất lượng thực thi phải được tách khỏi nhận thức, quyết định, vị trí, chất lượng cơ hội và năng lực đồng đội.
+- Kết quả phải kiểm tra được bằng telemetry; không dùng cảm nhận chủ quan làm tiêu chí duy nhất.
