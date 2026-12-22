@@ -88,6 +88,26 @@ class SemanticTests(unittest.TestCase):
         doc["opportunities"][0]["observation_state"] = "UNRESOLVED"
         self.assertEqual(validate_semantics(doc), [])
 
+    def test_event_timestamp_must_explicitly_identify_utc(self):
+        doc = fixture("AG-01_preplanned_valid_synthetic.json")
+        doc["events"][0]["timestamp"] = "2026-01-01T12:00:00"
+        self.assertTrue(any(x.startswith("SEM_EVENT_TIMESTAMP_MUST_BE_EXPLICIT_UTC") for x in validate_semantics(doc)))
+
+    def test_non_utc_event_offset_is_rejected(self):
+        doc = fixture("AG-01_preplanned_valid_synthetic.json")
+        doc["events"][0]["timestamp"] = "2026-01-01T13:00:00+01:00"
+        self.assertTrue(any(x.startswith("SEM_EVENT_TIMESTAMP_MUST_BE_EXPLICIT_UTC") for x in validate_semantics(doc)))
+
+    def test_observation_timestamp_must_explicitly_identify_utc(self):
+        doc = fixture("AG-01_preplanned_valid_synthetic.json")
+        doc["observations"][0]["observed_at"] = "2026-01-01T12:00:00"
+        self.assertTrue(any(x.startswith("SEM_OBSERVATION_TIMESTAMP_MUST_BE_EXPLICIT_UTC") for x in validate_semantics(doc)))
+
+    def test_non_utc_observation_offset_is_rejected(self):
+        doc = fixture("AG-01_preplanned_valid_synthetic.json")
+        doc["observations"][0]["observed_at"] = "2026-01-01T13:00:00+01:00"
+        self.assertTrue(any(x.startswith("SEM_OBSERVATION_TIMESTAMP_MUST_BE_EXPLICIT_UTC") for x in validate_semantics(doc)))
+
     def test_cli_accepts_valid_fixture(self):
         result = validate_file(FIXTURES / "AG-01_preplanned_valid_synthetic.json")
         self.assertEqual(result["status"], "VALID")
