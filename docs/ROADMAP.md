@@ -1,9 +1,9 @@
-<!-- DOC-005 | Lộ trình phát triển | Phiên bản 1.1.5 | ĐỀ XUẤT | Cập nhật 2026-12-22 -->
+<!-- DOC-005 | Lộ trình phát triển | Phiên bản 1.1.6 | ĐỀ XUẤT | Cập nhật 2026-12-22 -->
 
 # DOC-005 — Lộ trình phát triển Game Bóng Đá Chân Thực
 
 - Mã: DOC-005
-- Phiên bản: 1.1.5
+- Phiên bản: 1.1.6
 - Trạng thái: ĐỀ XUẤT
 - Thời gian: Chưa cam kết; phụ thuộc kết quả prototype và phê duyệt phạm vi.
 
@@ -203,3 +203,14 @@ Phần dưới đây là trạng thái hiện hành, thay thế mọi ghi chú t
 
 ### Trạng thái giai đoạn
 Giai đoạn nền dữ liệu đã có baseline khái niệm và bản nháp ánh xạ logic. Chưa được nghiệm thu như schema sản xuất. Công việc kế tiếp là review định nghĩa/đo lường và ranh giới nghiệp vụ, chuẩn bị thiết kế DB V1 có migration/validation, sau đó kiểm chứng bằng dữ liệu thử có provenance và test tích hợp. Prototype vật lý/chuyển động vẫn là cổng riêng; không đánh dấu hoàn thành giai đoạn nếu chưa có build/test thực tế.
+
+
+## 10. Cập nhật prototype C++ — va chạm bóng/cầu thủ (2026-12-22)
+
+- **Trạng thái:** CÁC ENGINEERING SLICE ĐỘC LẬP ĐÃ BUILD/TEST PASS; CHƯA NGHIỆM THU GAMEPLAY.
+- Đã có collision geometry sphere/sphere và sphere/capsule; swept sphere CCD; capsule tịnh tiến tuyến tính qua relative motion; normal impulse, Coulomb friction và positional correction primitive.
+- Đã nối ball-foot kick/pass/trap contact gate với swept contact. Đã bổ sung `resolveSweptBallPlayerContact()` để giải quyết normal impulse và friction tại time-of-impact sớm nhất của bóng/capsule.
+- CI mới nhất cho swept ball-player response: #57, #58, #59 và #60 đều SUCCESS. Các test bao phủ bóng nhanh va vào cầu thủ đứng yên, chân/capsule di chuyển va vào bóng đứng yên, miss, friction tiếp tuyến và restitution.
+- **Giới hạn còn lại:** single-contact; chưa có multi-contact/world collision manager, angular impulse/spin, capsule rotation/deformation, post-impact remainder-of-step integration, animation/rig, Unreal integration hoặc empirical calibration. Các hệ số và inverse mass vẫn do caller cung cấp.
+- **Bước kỹ thuật tiếp theo:** thiết kế ranh giới world-step/contact scheduling để gom các primitive thành một luồng mô phỏng có thứ tự thời gian; không vội triển khai multi-contact solver khi chưa chốt ownership của state, timestep, substep và xử lý sự kiện.
+- **Cổng nghiệm thu:** build/test CI không đồng nghĩa mô phỏng đã chân thực; cần scenario test có provenance, dữ liệu đo/telemetry, đối chiếu chuyển động bóng/cầu thủ và kiểm tra gameplay trong prototype trước khi khóa tham số.
