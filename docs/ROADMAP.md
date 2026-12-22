@@ -314,3 +314,9 @@ Giai đoạn nền dữ liệu đã có baseline khái niệm và bản nháp á
 - CI #143 SUCCESS: warning-as-error Build, 9/9 CTest PASS.
 - **Giới hạn chức năng:** post-impact touching/resting contact hiện trả NumericalUncertainty và giữ remaining time; repeated accelerated rebounds chưa chạy trọn vẹn. Cần thiết kế certified post-impact/resting-contact policy và manifold.
 - **Giới hạn số học:** CI hiện chỉ Ubuntu/GCC; Clang/MSVC và formal platform contract chưa được xác nhận. Contact geometry là đại diện tại midpoint; TOI interval mới là phần có bound.
+
+## DOC-093 — strict floating-point compiler matrix (CI #145, 2026-12-22)
+
+- C++ core CI now builds with both GCC and Clang on Ubuntu.
+- CI #145 SUCCESS: both compiler jobs pass warning-as-error Build and 9/9 CTest suites.
+- MSVC/Windows remains an open verification target; no cross-platform certification claim beyond the tested compilers.
