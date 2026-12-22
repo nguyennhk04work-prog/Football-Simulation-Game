@@ -3,7 +3,7 @@
 # DOC-016 — AUD-002: Rà soát và chuẩn hóa từ điển thuộc tính Player DNA
 
 - Mã: DOC-016
-- Phiên bản: 1.10.0
+- Phiên bản: 1.11.0
 - Trạng thái: 88/88 BẢN NHÁP; ĐÃ REVIEW MEASUREMENT CONTRACT; CHỜ CHUẨN HÓA TRƯỜNG/PROTOCOL VÀ KIỂM CHỨNG THỰC NGHIỆM/DB
 - Ngày: 2026-12-22
 - Đầu vào: workbook V1.1 đã duyệt; DOC-011 v1.0.1; DOC-012 v1.0.1; DOC-014 v1.0.0.
@@ -1296,3 +1296,12 @@ GitHub API xác nhận workflow ID `463415773`, tên và trạng thái active. T
 4. Sau khi CI pass mới chuyển gate “validator test harness” sang VERIFIED; vẫn không đồng nghĩa với DB integration hoặc empirical validation.
 
 **Kết luận:** CI workflow đã được cài đặt và GitHub nhận diện active, nhưng lần chạy đầu tiên chưa xuất hiện. Không sửa workbook, không khóa schema/DDL, không bật OVR/G10/runtime và không thay đổi taxonomy đang chờ duyệt.
+
+
+## 36. CI run đầu tiên và sửa cấu hình — 2026-12-22
+
+- Run #1: [50977148319](https://github.com/nguyennhk04work-prog/Football-Simulation-Game/actions/runs/50977148319) — FAILED tại bước `Set up Python`, trước khi compile hoặc chạy unit tests. Log cho thấy `actions/setup-python@v5` không hỗ trợ `cache: false`; không có test nào được thực thi.
+- Đã sửa workflow bằng cách bỏ thuộc tính `cache: false`. Không đổi mã validator hay test trong lần sửa này.
+- Run #2: [50977243872](https://github.com/nguyennhk04work-prog/Football-Simulation-Game/actions/runs/50977243872) — trạng thái QUEUED tại thời điểm cập nhật hồ sơ; chưa có kết luận và chưa có test result.
+
+**Gate:** CI configuration defect #1 đã được sửa. Gate xác nhận test suite vẫn OPEN cho đến khi run #2 (hoặc run kế tiếp) hoàn tất với conclusion SUCCESS và logs cho thấy compile + unittest đều chạy. Không được suy diễn run #1 là unit-test failure vì test step bị skipped.
