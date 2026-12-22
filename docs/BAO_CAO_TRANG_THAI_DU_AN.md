@@ -1,7 +1,7 @@
 # QLDA-004 — Báo cáo trạng thái dự án
 
 - **Mã tài liệu:** QLDA-004
-- **Phiên bản:** 1.2.5
+- **Phiên bản:** 1.2.6
 - **Trạng thái:** ĐÃ XÁC MINH tại thời điểm 2026-12-22
 - **Ngày cập nhật:** 2026-12-22
 - **Mục đích:** Điểm bắt đầu nhanh cho mọi cuộc trò chuyện và phiên làm việc mới.
@@ -529,3 +529,10 @@ Trước khi thay đổi nội dung đã duyệt, kiểm tra sổ quyết địn
 - Bổ sung guard draft-only: một observation ID không được đồng thời nằm trong nhiều nhóm incoming-state/contact/post-contact.
 - Guard vẫn hoạt động khi thiếu timestamp; thêm 1 negative test tổng hợp.
 - Đây chỉ là tính nhất quán phân loại observation, không tự chốt vòng đời reception hay post-contact horizon. Production v0.4.0 và gameplay runtime không đổi.
+
+
+### Ghi nhận AUD-002 W1 — reception phase-reference uniqueness
+- Bổ sung guard draft-only từ chối một observation ID bị lặp trong cùng danh sách phase incoming-state/contact/post-contact; guard chặn trùng giữa các phase vẫn được giữ.
+- Thêm negative test tổng hợp. GitHub Actions run #81 (51019361773) SUCCESS: W0 unit tests, registry 88 thuộc tính, W1 schema/semantic tests và CLI năm fixture PHY_03 đều PASS.
+- Thay đổi chỉ củng cố identity/representation; không định nghĩa reception lifecycle, cross-source physical alias, reachability hoặc post-contact horizon. Production v0.4.0, coverage 5/67, OVR/G10 và gameplay runtime không đổi.
+- Commit code: f4a68cefef5bfe69489c2a4baf932aaed9539c01; commit test: 0b0862fadfe81a6eb52090a7498d611dd0c5cb1d.
