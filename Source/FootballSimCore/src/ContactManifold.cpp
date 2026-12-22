@@ -13,6 +13,10 @@ namespace {
     return a.x * b.x + a.y * b.y + a.z * b.z;
 }
 
+[[nodiscard]] Vec3 subtract(const Vec3& a, const Vec3& b) noexcept {
+    return {a.x - b.x, a.y - b.y, a.z - b.z};
+}
+
 [[nodiscard]] Vec3 addScaled(const Vec3& value, const Vec3& direction,
                              double scale) noexcept {
     return {value.x + direction.x * scale,
@@ -83,7 +87,7 @@ NormalManifoldSolveResult solveNormalImpactManifold(
         effectiveMasses[index] = inverseMassSum;
         if (inverseMassSum > 0.0) hasEffectiveMass = true;
         const double initialNormalSpeed =
-            dot(ball.velocity - constraint.targetBody.velocity, constraint.contact.normal);
+            dot(subtract(ball.velocity, constraint.targetBody.velocity), constraint.contact.normal);
         restitutionTargets[index] = initialNormalSpeed < 0.0
             ? -restitution * initialNormalSpeed : 0.0;
     }
@@ -98,7 +102,7 @@ NormalManifoldSolveResult solveNormalImpactManifold(
             const double effectiveMass = effectiveMasses[index];
             if (effectiveMass <= 0.0) continue;
             const double normalSpeed =
-                dot(result.ballVelocity - result.targetVelocities[index],
+                dot(subtract(result.ballVelocity, result.targetVelocities[index]),
                     constraint.contact.normal);
             const double delta = (restitutionTargets[index] - normalSpeed) / effectiveMass;
             const double oldImpulse = result.accumulatedNormalImpulses[index];
