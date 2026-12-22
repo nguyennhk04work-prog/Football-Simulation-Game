@@ -1,7 +1,7 @@
 # DOC-063 — AUD-002 W1 Fixture Data Schema (Candidate)
 
 - **Document ID:** DOC-063
-- **Version:** 0.2.0
+- **Version:** 0.3.0
 - **Date:** 2026-12-22
 - **Status:** REVISED SCHEMA DESIGN PROPOSAL — REVIEW REQUIRED; NOT AN IMPLEMENTED VALIDATOR OR APPROVED PRODUCTION CONTRACT
 - **Parent:** DOC-058, DOC-060, DOC-061, DOC-062
@@ -60,7 +60,7 @@ The following JSON is illustrative and normative for field meaning, but not yet 
 ```json
 {
   "schema_id": "AUD002_W1_FIXTURE",
-  "schema_version": "0.2.0",
+  "schema_version": "0.3.0",
   "fixture_id": "FT-01",
   "fixture_version": "1.0.0",
   "attribute_ids": ["ATTR_TECH_02", "ATTR_BALL_01"],
@@ -129,6 +129,8 @@ Placeholder strings such as UNVERIFIED_OR_SOURCE_DECLARED must be replaced by an
 A fixture ID must not be reused for a materially different scenario. A changed expected classification or scenario input requires a fixture version increment and changelog entry.
 
 ### 5.2 Scenario and environment
+
+The envelope may declare `controlled_vocabulary_refs` and `measurement_dictionary_refs` as versioned registries. Any executable fixture MUST include the exact vocabulary reference for each event type and the exact measurement-dictionary reference for each observation variable. A display label or an unversioned string is insufficient. Synthetic fixture vocabularies are permitted for structural tests only and must be unmistakably marked synthetic; they do not define production domain vocabularies.
 
 Scenario fields describe task intent and controlled conditions. Environment fields identify the simulation, physics, tracking, coordinate and clock context. If an environment component is not applicable, encode an explicit NOT_APPLICABLE state with a reason; do not omit a required provenance field.
 
@@ -315,4 +317,4 @@ This document does not approve:
 - independent TECH_02 and BALL_01 scoring;
 - scientific or construct-validity conclusions.
 
-DOC-063 v0.2.0 remains a design proposal until separately reviewed and approved. Version 0.2.0 clarifies execution-vs-assessment expectation namespaces and completes the candidate extension inventory identified by DOC-064; it does not close the domain-adjudication or source-provenance gates.
+DOC-063 v0.2.0 remains a design proposal until separately reviewed and approved. Version 0.3.0 retains the v0.2.0 separation of execution-vs-assessment expectations and completes the candidate extension inventory identified by DOC-064. It additionally makes event-type and observation-variable vocabulary provenance explicit for executable fixtures; it does not close the domain-adjudication or source-provenance gates.
