@@ -1,9 +1,9 @@
-<!-- DOC-012 | Đặc tả AI nhận thức và quyết định cầu thủ | Phiên bản 1.0.1 | ĐỀ XUẤT | 2026-12-22 -->
+<!-- DOC-012 | Đặc tả AI nhận thức và quyết định cầu thủ | Phiên bản 1.0.1 | NGUYÊN TẮC ĐÃ DUYỆT | 2026-12-22 -->
 
 # DOC-012 — Bộ máy AI nhận thức và quyết định cầu thủ
 
 - Mã: DOC-012
-- Phiên bản: 1.0.0
+- Phiên bản: 1.0.1
 - Trạng thái: NGUYÊN TẮC AI ĐÃ DUYỆT; THUẬT TOÁN VÀ THAM SỐ CHỜ PROTOTYPE
 - Ưu tiên thiết kế: Cao
 - Liên quan: DOC-002, DOC-003, DOC-011.
