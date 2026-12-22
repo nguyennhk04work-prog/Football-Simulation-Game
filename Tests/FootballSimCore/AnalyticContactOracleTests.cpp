@@ -72,7 +72,7 @@ void testAnalyticOracleCrossChecksCertifiedCapsuleCcd() {
     const footballsim::CapsuleCollider capsule{{0.0, -2.0, 0.0}, {0.0, 2.0, 0.0}, 0.5};
     const auto oracle = solveAnalyticOneDimensionalToi(1.0, 0.0, -2.0, 2.0);
     const auto ccd = footballsim::sweepAcceleratedSphereAgainstAcceleratedCapsuleCertified(
-        {-2.0, 0.0, 0.0}, {}, {-2.0, 0.0, 0.0}, 2.0, 0.5,
+        {2.0, 0.0, 0.0}, {}, {-2.0, 0.0, 0.0}, 2.0, 0.5,
         capsule, {}, {}, 1e-8);
     expect(oracle.status == AnalyticToiStatus::Hit &&
                ccd.status == footballsim::CcdQueryStatus::Hit && ccd.hit.has_value(),
