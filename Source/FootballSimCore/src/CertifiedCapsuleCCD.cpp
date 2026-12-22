@@ -182,10 +182,9 @@ CertifiedCCDResult queryCertifiedAcceleratedSphereAgainstTranslatingCapsule(
     }
     if (initial->containsZero()) {
         // A local outward velocity alone cannot rule out a later return under
-        // acceleration. Certify only the narrow point-capsule case with zero
-        // relative velocity and strictly outward radial acceleration.
-        if (exactPointCapsule &&
-            relativeVelocity[0].lower == 0.0L && relativeVelocity[0].upper == 0.0L &&
+        // acceleration. With zero relative velocity, strictly outward normal
+        // acceleration gives a separating supporting plane for the capsule.
+        if (relativeVelocity[0].lower == 0.0L && relativeVelocity[0].upper == 0.0L &&
             relativeVelocity[1].lower == 0.0L && relativeVelocity[1].upper == 0.0L &&
             relativeVelocity[2].lower == 0.0L && relativeVelocity[2].upper == 0.0L) {
             const auto xa = detail::intervalMultiply(relativeStart[0], accelerationI[0]);
