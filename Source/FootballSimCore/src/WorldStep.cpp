@@ -300,6 +300,16 @@ WorldStepResult stepWorld(const WorldStepInput& input) {
             break;
         }
 
+        std::optional<numeric::Interval> eventTimeBracket;
+        if (acceleratedBall) {
+            const auto absoluteTime = numeric::Interval::point(result.elapsedSeconds) +
+                numeric::Interval::point(result.remainingSeconds) * earliestInterval;
+            if (!absoluteTime.isValid()) {
+                result.status = WorldStepStatus::NumericalUncertainty;
+                return result;
+            }
+            eventTimeBracket = absoluteTime;
+        }
         const double advance = result.remainingSeconds * earliest;
         const BallMotionState ballAtContact = integrateConstantAcceleration(
             {result.ball.center, result.ballBody.velocity},
@@ -322,7 +332,7 @@ WorldStepResult stepWorld(const WorldStepInput& input) {
                 result.elapsedSeconds, input.ballId, 0U, hit.contact,
                 selected.normalResponse.impulseMagnitude,
                 selected.frictionResponse.impulseMagnitude,
-                WorldContactTarget::StaticPlane
+                WorldContactTarget::StaticPlane, eventTimeBracket
             });
         } else {
             auto& player = result.players[selectedIndex];
@@ -330,7 +340,7 @@ WorldStepResult stepWorld(const WorldStepInput& input) {
                 result.elapsedSeconds, input.ballId, player.id, hit.contact,
                 selected.normalResponse.impulseMagnitude,
                 selected.frictionResponse.impulseMagnitude,
-                WorldContactTarget::Player
+                WorldContactTarget::Player, eventTimeBracket
             });
             player.body.velocity = selected.playerVelocity;
         }
