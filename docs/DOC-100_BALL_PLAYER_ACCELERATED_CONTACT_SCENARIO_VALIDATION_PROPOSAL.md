@@ -1,10 +1,10 @@
-<!-- DOC-100 | Scenario-based validation cho ball/player accelerated contact | v0.1.0 | PROPOSAL — CHỜ PROJECT OWNER DUYỆT -->
+<!-- DOC-100 | Scenario-based validation cho ball/player accelerated contact | v0.1.1 | OWNER APPROVED — PHASE A IMPLEMENTATION CANDIDATE -->
 
 # DOC-100 — Scenario-Based Validation cho Ball/Player Accelerated Contact
 
 - Mã: DOC-100
-- Phiên bản: 0.1.0
-- Trạng thái: **PROPOSAL — CHỜ PROJECT OWNER DUYỆT**
+- Phiên bản: 0.1.1
+- Trạng thái: **OWNER APPROVED — PHASE A IMPLEMENTATION CANDIDATE; CI ĐANG CHẠY**
 - Phụ thuộc kỹ thuật: DOC-098, DOC-099
 - Ngày: 2026-12-22
 
@@ -70,9 +70,9 @@ Mỗi phase cần test, báo cáo và CI riêng; không đánh dấu gameplay va
 - Không cân bằng gameplay, OVR, thuộc tính cầu thủ hoặc economy.
 - Không merge PR #4/#5 hoặc thay đổi `main`.
 
-## 6. Quyết định cần Project Owner
+## 6. Quyết định Project Owner
 
-Đề nghị Project Owner xem xét và duyệt các nguyên tắc sau:
+**Decision record:** Project Owner đã duyệt toàn bộ sáu nguyên tắc dưới đây ngày 2026-12-22. Phạm vi DOC-100 được phép triển khai theo từng phase; mỗi phase phải qua kiểm thử trước khi mở phase kế tiếp:
 
 1. Dùng SI làm hệ đơn vị chuẩn cho fixture và báo cáo.
 2. Chấp nhận fixture tổng hợp ở giai đoạn đầu nhưng luôn gắn nhãn chưa hiệu chuẩn gameplay.
@@ -81,4 +81,12 @@ Mỗi phase cần test, báo cáo và CI riêng; không đánh dấu gameplay va
 5. Giữ fail-closed khi reference hoặc geometry chưa đủ chắc chắn; báo cáo Uncertain thay vì che giấu.
 6. Giữ DOC-100 độc lập với UE5/Unity integration; chỉ mở engine integration sau khi có kết quả scenario validation.
 
-**Trạng thái:** chưa có implementation hoặc runtime change. Chờ Project Owner duyệt trước khi triển khai Phase A.
+## 7. Nhật ký triển khai
+
+- **Approval:** Project Owner duyệt sáu nguyên tắc tại Mục 6 ngày 2026-12-22.
+- **Phase A — IMPLEMENTATION CANDIDATE / CI PENDING:** thêm ScenarioFixture schema cố định SI; metadata provenance/calibration/reference; deterministic seed; stable player IDs; validation cho duration, geometry, motion, inverse mass, duplicate IDs và tính nhất quán giữa synthetic/empirical provenance với calibration status.
+- Fixture synthetic bắt buộc NotGameplayCalibrated; reference oracle không khai báo được gắn NoneExploratory; reference analytic/numerical phải nêu phương pháp và error bound.
+- Chỉ thêm fixture contract và unit tests; chưa thêm scenario physics execution, oracle solver, gameplay tuning hoặc thay đổi World-Step.
+- CI đang kiểm tra GCC, Clang và MSVC; Phase A chỉ được đánh dấu PASS sau khi cả ba hoàn tất.
+
+**Current status:** Phase A implementation candidate; chờ CI. Phase B chưa bắt đầu.
