@@ -252,3 +252,11 @@ Trước khi thay đổi nội dung đã duyệt, kiểm tra sổ quyết địn
 - DOC-060 đã được tạo để cụ thể hóa yêu cầu chỉnh lý các protocol còn gap: TECH_08/09/11, ATTACK_02/05, GK_03; đồng thời làm chặt TECH_03, PHY_03 và DEF_01.
 - DOC-009 cập nhật lên v1.4.0, đăng ký DOC-060 và phản ánh trạng thái DEC-027/DOC-059; CHG-086 ghi nhật ký.
 - Chưa sửa workbook, source definitions, data class, schema, formal measure IDs, validators, scoring, OVR/G10 hoặc runtime. Các hợp đồng W1 vẫn là ứng viên; cần controlled fixtures, reliability, discriminant/incremental validity và domain approval trước khi promotion.
+
+
+### Cập nhật DOC-061/DOC-062 — 2026-12-22
+- DOC-061 hợp nhất 14 candidate protocols W1 sau cross-contract review; DOC-057 được thay thế ở phần candidate wording, không thay đổi source definitions/IDs/taxonomy/data class.
+- DEC-027 được áp dụng: TECH_02 và BALL_01 cùng shared first-touch research track; không independent score/duplicate ability credit trong khi overlap chưa được chứng minh phân biệt.
+- DOC-062 đặc tả fixture scenarios cho cả 14 thuộc tính, gồm expected classification và các trạng thái NOT_ASSESSED, INVALID, CENSORED, OCCLUDED, AMBIGUOUS, duplicate event và missing denominator.
+- DOC-009 cập nhật v1.4.1, CHG-087 đã ghi nhật ký.
+- Trạng thái vẫn là candidate/test-design; chưa có formal measure IDs, production validators, CI run cho fixture suite, scientific reliability/validity, workbook V2.3 hoặc runtime binding. Workbook V2.2 binary chưa được kiểm tra độc lập.
