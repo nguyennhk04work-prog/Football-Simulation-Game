@@ -1,7 +1,7 @@
 # DOC-009 — Danh mục tài liệu chuẩn của dự án
 
 - **Mã tài liệu:** DOC-009
-- **Phiên bản:** 1.5.23
+- **Phiên bản:** 1.5.24
 - **Trạng thái:** ĐÃ XÁC MINH
 - **Ngày cập nhật:** 2026-12-22
 - **Định nghĩa:** Danh mục tra cứu tài liệu chính thức trong kho dự án.
@@ -25,7 +25,7 @@
 | DOC-002 | GAMEPLAY_SYSTEMS.md | Các hệ thống lối chơi | 1.0.2 | ĐỀ XUẤT |
 | DOC-003 | TECHNICAL_ARCHITECTURE.md | Kiến trúc kỹ thuật | 1.0.3 | NGUYÊN TẮC ĐÃ DUYỆT; PROTOTYPE CHỜ KIỂM CHỨNG |
 | DOC-004 | DATA_MODEL.md | Mô hình dữ liệu | 1.0.5 | BASELINE KHÁI NIỆM ĐÃ DUYỆT; PLAYER DNA CONSTRAINTS ĐỀ XUẤT; SCHEMA VẬT LÝ CHỜ THIẾT KẾ |
-| DOC-005 | ROADMAP.md | Lộ trình phát triển | 1.1.5 | ĐỀ XUẤT |
+| DOC-005 | ROADMAP.md | Lộ trình phát triển | 1.1.6 | ĐỀ XUẤT — C++ BALL/PLAYER CCD + RESPONSE CI PASS; GAMEPLAY VALIDATION OPEN |
 | DOC-006 | ENGINE_COMPARISON.md | So sánh công cụ phát triển game | 1.0.1 | ĐỀ XUẤT |
 | DOC-007 | PROTOTYPE_PLAN.md | Kế hoạch bản thử nghiệm kỹ thuật | 1.0.1 | ĐỀ XUẤT |
 | DOC-008 | DEVELOPMENT_SETUP.md | Thiết lập môi trường phát triển | 1.0.1 | ĐỀ XUẤT |
