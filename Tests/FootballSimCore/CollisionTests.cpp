@@ -393,6 +393,20 @@ void testAcceleratedSpherePlaneZeroAccelerationMatchesLinearSweep() {
     }
 }
 
+void testAcceleratedSpherePlaneHandlesNearLinearQuadratic() {
+    const auto hit = footballsim::sweepAcceleratedSphereAgainstPlane(
+        {0.0, 0.0, 2.0}, {0.0, 0.0, -2.0}, {0.0, 0.0, 2e-18},
+        1.0, 1.0, {{0.0, 0.0, 1.0}, 0.0}
+    );
+    expect(hit.has_value(), "near-linear accelerated trajectory still detects impact");
+    if (hit) {
+        expectNear(hit->timeFraction, 0.5,
+                   "near-linear quadratic solver retains the finite earliest root");
+        expectNear(hit->contact.point.z, 0.0,
+                   "near-linear accelerated contact lies on plane");
+    }
+}
+
 void testAcceleratedSpherePlaneAcceptsImpactAtIntervalBoundary() {
     const auto hit = footballsim::sweepAcceleratedSphereAgainstPlane(
         {0.0, 0.0, 2.0}, {0.0, 0.0, -1.0}, {},
@@ -577,6 +591,7 @@ int main() {
     testAcceleratedSpherePlaneChoosesFirstOfTwoRoots();
     testAcceleratedSpherePlaneDetectsTangentialDoubleRoot();
     testAcceleratedSpherePlaneZeroAccelerationMatchesLinearSweep();
+    testAcceleratedSpherePlaneHandlesNearLinearQuadratic();
     testAcceleratedSpherePlaneAcceptsImpactAtIntervalBoundary();
     testAcceleratedSpherePlaneZeroDurationOnlyReportsInitialContact();
     testAcceleratedSpherePlaneHandlesMissOverlapAndInvalidInputs();
