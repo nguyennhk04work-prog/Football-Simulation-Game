@@ -1,0 +1,207 @@
+{
+  "schema_id": "AUD002_W1_FIXTURE",
+  "schema_version": "0.4.0",
+  "fixture_id": "GK-06",
+  "fixture_version": "1.0.0",
+  "attribute_ids": [
+    "ATTR_GK_03"
+  ],
+  "protocol_refs": [
+    {
+      "document_id": "DOC-061",
+      "version": "0.2.0"
+    }
+  ],
+  "source_refs": [
+    {
+      "registry_id": "AUD-002",
+      "source_version": "UNAVAILABLE",
+      "definition_version": "UNAVAILABLE",
+      "availability_state": "UNAVAILABLE",
+      "reason": "AUD-002 V2.2 workbook binary is not independently verified in this implementation increment; no source definition or threshold is changed."
+    }
+  ],
+  "scenario": {
+    "task_id": "GK03-CATCHING-SYNTHETIC",
+    "episode_id": "GK06-EP-001",
+    "scenario_family": "GOALKEEPER_CATCHABILITY_AND_HANDLING",
+    "description": "Synthetic catchability is ambiguous due to tracking/traffic uncertainty; retain uncertainty and do not assess catchability.",
+    "conditions": {
+      "thresholds": "NONE_DEFINED",
+      "catchability_basis": "AMBIGUOUS_TRACKING_TRAFFIC",
+      "catchability_state": "AMBIGUOUS",
+      "keeper_action": "UNRESOLVED",
+      "handling_outcome": "NOT_ASSESSED"
+    }
+  },
+  "environment": {
+    "simulation_build": "SYNTHETIC_FIXTURE_ONLY",
+    "physics_build": "SYNTHETIC_FIXTURE_ONLY",
+    "tracking_pipeline_version": "SYNTHETIC_FIXTURE_ONLY",
+    "coordinate_frame": "WORLD",
+    "timestamp_clock": "SIMULATION",
+    "timestamp_precision": "1ms",
+    "random_seed": 301
+  },
+  "actor": {
+    "actor_id": "SYNTH-PLAYER-01",
+    "role": "TEST_ACTOR",
+    "team_id": "SYNTH-TEAM-A"
+  },
+  "opportunities": [
+    {
+      "opportunity_id": "GK06-OP-001",
+      "episode_id": "GK06-EP-001",
+      "attribute_id": "ATTR_GK_03",
+      "eligibility_state": "UNKNOWN",
+      "eligibility_rule_id": "DOC062_GK06_AMBIGUOUS_CATCHABILITY",
+      "rule_version": "0.1.0-synthetic",
+      "eligibility_reason": "Tracking/traffic uncertainty prevents independent catchability adjudication.",
+      "observation_state": "AMBIGUOUS",
+      "adjudication": {
+        "state": "UNRESOLVED",
+        "method": "SYNTHETIC_FIXTURE_ANNOTATION",
+        "evidence_refs": [
+          "GK06-EV-START"
+        ]
+      },
+      "denominator_memberships": [
+        {
+          "denominator_id": "GK03_SYNTHETIC_CATCH_ATTEMPT_COHORT",
+          "denominator_scope": "ELIGIBLE_OPPORTUNITY_COHORT",
+          "included": false,
+          "reason_code": "CATCHABILITY_AMBIGUOUS",
+          "rule_id": "DOC062_GK06_AMBIGUOUS_CATCHABILITY",
+          "rule_version": "0.1.0-synthetic"
+        }
+      ],
+      "endpoint_assessments": [
+        {
+          "endpoint_id": "catchability_state",
+          "observation_id": null,
+          "assessment_state": "AMBIGUOUS",
+          "reason_code": "TRACKING_TRAFFIC_UNCERTAINTY",
+          "evidence_refs": [
+            "GK06-EV-UNCERTAINTY"
+          ]
+        }
+      ]
+    }
+  ],
+  "events": [
+    {
+      "event_id": "GK06-EV-START",
+      "event_type": "BALL_ARRIVAL_AT_KEEPER",
+      "timestamp": "2026-12-22T00:00:00.000Z",
+      "actor_id": "SYNTH-PLAYER-01",
+      "provenance": "SYNTHETIC_FIXTURE",
+      "event_type_vocabulary_ref": "SYNTHETIC_EVENT_TYPES@0.1.0"
+    },
+    {
+      "event_id": "GK06-EV-UNCERTAINTY",
+      "event_type": "CATCHABILITY_OBSCURED_BY_TRACKING_TRAFFIC",
+      "timestamp": "2026-12-22T00:00:00.100Z",
+      "parent_event_refs": [
+        "GK06-EV-START"
+      ],
+      "provenance": "SYNTHETIC_FIXTURE",
+      "event_type_vocabulary_ref": "SYNTHETIC_EVENT_TYPES@0.1.0"
+    }
+  ],
+  "observations": [],
+  "annotations": [],
+  "expected_execution": {
+    "status": "VALID",
+    "assertions": [
+      {
+        "assertion_id": "GK06-X-01",
+        "target": "opportunities",
+        "expected": "AMBIGUOUS / NOT_ASSESSED",
+        "comparison_mode": "EXACT",
+        "rationale": "Catchability must be independently classified before outcome; punch/outside/ambiguous states are not failed catches.",
+        "assertion_rule_version": "0.1.0"
+      }
+    ]
+  },
+  "expected_assessment": {
+    "opportunity_expectations": [
+      {
+        "opportunity_id": "GK06-OP-001",
+        "eligibility_state": "UNKNOWN",
+        "assessment_state": "AMBIGUOUS",
+        "reason_code": "CATCHABILITY_AMBIGUOUS",
+        "denominator_memberships": [
+          {
+            "denominator_id": "GK03_SYNTHETIC_CATCH_ATTEMPT_COHORT",
+            "denominator_scope": "ELIGIBLE_OPPORTUNITY_COHORT",
+            "included": false,
+            "reason_code": "CATCHABILITY_AMBIGUOUS",
+            "rule_id": "DOC062_GK06_AMBIGUOUS_CATCHABILITY",
+            "rule_version": "0.1.0-synthetic"
+          }
+        ],
+        "endpoint_assessments": [
+          {
+            "endpoint_id": "catchability_state",
+            "observation_id": null,
+            "assessment_state": "AMBIGUOUS",
+            "reason_code": "TRACKING_TRAFFIC_UNCERTAINTY",
+            "evidence_refs": [
+              "GK06-EV-UNCERTAINTY"
+            ]
+          }
+        ]
+      }
+    ],
+    "assertions": [
+      {
+        "assertion_id": "GK06-A-01",
+        "target": "opportunities",
+        "expected": "AMBIGUOUS",
+        "comparison_mode": "EXACT",
+        "rationale": "Do not derive catchability from eventual secure catch/spill; do not label safe punch or out-of-envelope ball as failed catch.",
+        "assertion_rule_version": "0.1.0"
+      }
+    ]
+  },
+  "uncertainty": [
+    {
+      "uncertainty_id": "GK06-UNC-01",
+      "target_id": "GK06-OP-001",
+      "uncertainty_type": "TRACKING_OR_OCCLUSION",
+      "state": "AMBIGUOUS",
+      "reason": "Synthetic tracking/traffic ambiguity prevents independent catchability adjudication."
+    }
+  ],
+  "notes": [
+    "ALL VALUES ARE SYNTHETIC TEST DATA; NOT PLAYER DATA, NOT CALIBRATION, NOT PERFORMANCE NORMS, AND NOT A DOMAIN-APPROVED THRESHOLD.",
+    "CC-01 represents one multi-touch sequence-level opportunity; touches are events and observations, not separate trials.",
+    "Synthetic DRIBBLING fixture only. No distance threshold, success score, ability rating, or production domain taxonomy is defined.",
+    "Synthetic TECH_08 case only. No corridor geometry threshold, pass-speed threshold, timing tolerance, score, OVR or player rating is defined.",
+    "Synthetic TECH_09 case only. No target geometry, trajectory, pace or receiver-contest threshold is defined; no score, OVR or player rating is emitted.",
+    "Synthetic TECH_11 case only. No target-plane threshold, accuracy score, goalkeeper rating, OVR or player rating is defined.",
+    "Synthetic BALL_03 case only. No opponent pressure radius, contact force, duration, control score or player rating is defined.",
+    "Synthetic ATTACK_01 case only. No position-quality rubric, role-performance score, distance threshold, OVR or player rating is defined.",
+    "Synthetic ATTACK_02 case only. No utility score, team-to-player allocation weight, movement-distance threshold, OVR or player rating is defined.",
+    "Synthetic GK_03 case only. No catchability radius, ball-speed/height threshold, keeper rating or player score is defined."
+  ],
+  "controlled_vocabulary_refs": [
+    {
+      "vocabulary_id": "SYNTHETIC_EVENT_TYPES",
+      "version": "0.1.0",
+      "status": "SYNTHETIC_FIXTURE_ONLY"
+    },
+    {
+      "vocabulary_id": "SYNTHETIC_QUALITY_STATES",
+      "version": "0.1.0",
+      "status": "SYNTHETIC_FIXTURE_ONLY"
+    }
+  ],
+  "measurement_dictionary_refs": [
+    {
+      "dictionary_id": "SYNTHETIC_GK03_VARIABLES",
+      "version": "0.1.0",
+      "status": "SYNTHETIC_FIXTURE_ONLY"
+    }
+  ]
+}
