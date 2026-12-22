@@ -236,7 +236,8 @@ class DraftV050SchemaTests(unittest.TestCase):
     def test_shared_first_touch_rejects_reachability_adjudication_for_other_opportunity(self):
         item = self.fixture()
         ext = self.shared_first_touch_extension()
-        item["annotations"][0]["target_id"] = "OTHER-OPPORTUNITY"
+        reachability = next(x for x in item["annotations"] if x["annotation_id"] == "SYN-REACHABILITY-ADJ-01")
+        reachability["target_id"] = "OTHER-OPPORTUNITY"
         item["extensions"] = {"shared_first_touch": ext}
         self.assertIn(
             "V050_REACHABILITY_ADJUDICATION_WRONG_OPPORTUNITY:SYN-RECEPTION-01:SYN-REACHABILITY-ADJ-01",
