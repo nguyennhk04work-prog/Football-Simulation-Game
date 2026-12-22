@@ -8,6 +8,19 @@ from datetime import datetime
 from typing import Any
 
 
+def _parse_utc_timestamp(value: Any) -> datetime | None:
+    """Parse an ISO-8601 timestamp only when it explicitly identifies UTC."""
+    if not isinstance(value, str):
+        return None
+    try:
+        parsed = datetime.fromisoformat(value.replace("Z", "+00:00"))
+    except ValueError:
+        return None
+    if parsed.tzinfo is None or parsed.utcoffset() is None or parsed.utcoffset().total_seconds() != 0:
+        return None
+    return parsed
+
+
 def _unique(items: list[dict[str, Any]], key: str, namespace: str, errors: list[str]) -> set[str]:
     seen: set[str] = set()
     for index, item in enumerate(items):
@@ -44,10 +57,8 @@ def validate_semantics(doc: dict[str, Any]) -> list[str]:
         ref = event.get("event_type_vocabulary_ref")
         if ref not in vocabulary_refs:
             errors.append(f"SEM_UNKNOWN_EVENT_VOCABULARY_REF:{eid}:{ref}")
-        try:
-            datetime.fromisoformat(event.get("timestamp", "").replace("Z", "+00:00"))
-        except (TypeError, ValueError):
-            errors.append(f"SEM_INVALID_EVENT_TIMESTAMP:{eid}")
+        if _parse_utc_timestamp(event.get("timestamp")) is None:
+            errors.append(f"SEM_EVENT_TIMESTAMP_MUST_BE_EXPLICIT_UTC:{eid}")
         for parent in event.get("parent_event_refs", []):
             if parent not in event_ids:
                 errors.append(f"SEM_DANGLING_PARENT_EVENT:{eid}:{parent}")
@@ -63,10 +74,8 @@ def validate_semantics(doc: dict[str, Any]) -> list[str]:
         ref = obs.get("variable_dictionary_ref")
         if ref not in dictionary_refs:
             errors.append(f"SEM_UNKNOWN_DICTIONARY_REF:{oid}:{ref}")
-        try:
-            datetime.fromisoformat(obs.get("observed_at", "").replace("Z", "+00:00"))
-        except (TypeError, ValueError):
-            errors.append(f"SEM_INVALID_OBSERVATION_TIMESTAMP:{oid}")
+        if _parse_utc_timestamp(obs.get("observed_at")) is None:
+            errors.append(f"SEM_OBSERVATION_TIMESTAMP_MUST_BE_EXPLICIT_UTC:{oid}")
         value = obs.get("value")
         if isinstance(value, float) and (value != value or value in (float("inf"), float("-inf"))):
             errors.append(f"SEM_NONFINITE_OBSERVATION:{oid}")
