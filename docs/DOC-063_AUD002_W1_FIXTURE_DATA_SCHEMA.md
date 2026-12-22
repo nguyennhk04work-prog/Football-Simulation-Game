@@ -1,7 +1,7 @@
 # DOC-063 — AUD-002 W1 Fixture Data Schema (Candidate)
 
 - **Document ID:** DOC-063
-- **Version:** 0.3.0
+- **Version:** 0.4.0
 - **Date:** 2026-12-22
 - **Status:** REVISED SCHEMA DESIGN PROPOSAL — REVIEW REQUIRED; NOT AN IMPLEMENTED VALIDATOR OR APPROVED PRODUCTION CONTRACT
 - **Parent:** DOC-058, DOC-060, DOC-061, DOC-062
@@ -60,7 +60,7 @@ The following JSON is illustrative and normative for field meaning, but not yet 
 ```json
 {
   "schema_id": "AUD002_W1_FIXTURE",
-  "schema_version": "0.3.0",
+  "schema_version": "0.4.0",
   "fixture_id": "FT-01",
   "fixture_version": "1.0.0",
   "attribute_ids": ["ATTR_TECH_02", "ATTR_BALL_01"],
@@ -145,9 +145,14 @@ Each opportunity should include:
 - eligibility_rule_id and rule_version;
 - eligibility_reason;
 - exclusion_reason when INELIGIBLE;
-- observation_state: ASSESSED, NOT_ASSESSED, INVALID, PARTIAL, CENSORED, UNAVAILABLE, AMBIGUOUS;
-- denominator_membership as an explicit boolean only when eligibility has been adjudicated;
+- opportunity-level `observation_state`: ASSESSED, NOT_ASSESSED, INVALID, PARTIAL, CENSORED, UNAVAILABLE, AMBIGUOUS;
+- `denominator_memberships`: zero or more explicit memberships, each with `denominator_id`, `denominator_scope`, `included`, `reason_code`, `rule_id` and `rule_version`;
+- optional `endpoint_assessments`: one record per endpoint/variable, linking `endpoint_id` and (where present) `observation_id` to an assessment state, availability reason and evidence/adjudication reference;
 - adjudication provenance.
+
+The former single boolean `denominator_membership` is deprecated in v0.4.0 because it conflates distinct denominators. At minimum, keep separate denominator scopes for (a) eligible opportunity cohort and (b) endpoint-specific assessable observations. A rate/outcome denominator is a further, separately identified scope and must declare its estimand and numerator/outcome taxonomy. Do not infer any denominator from a global opportunity state alone.
+
+An eligible opportunity with partial tracking remains in the eligible-opportunity cohort when eligibility was independently confirmed. For a specific endpoint that was not observed, it is excluded from that endpoint's complete-case assessable denominator and counted in the relevant missingness/censoring ledger. It may enter a time-to-event or other censoring-aware estimand only if that estimand, method, assumptions and version are explicitly preregistered and approved; this schema does not choose such a method. Other endpoints from the same opportunity may remain ASSESSED.
 
 No opportunity must not be represented as a zero-valued performance observation. An unknown eligibility state cannot enter a rate denominator.
 
@@ -201,7 +206,7 @@ The schema MUST keep two independent expectation domains:
 - An execution status says nothing about player performance, opportunity eligibility or whether an attribute can be assessed.
 
 **B. `expected_assessment` — opportunity/measurement handling**
-- `opportunity_expectations`: each references an `opportunity_id` and declares the expected eligibility/assessment state, denominator membership expectation (only where adjudicated), and reason code.
+- `opportunity_expectations`: each references an `opportunity_id` and declares the expected eligibility/assessment state, scoped denominator membership expectations (only where adjudicated), endpoint-specific assessment states, and reason codes.
 - `assertions`: semantic structural assertions about whether observations remain ASSESSED, NOT_ASSESSED, INVALID, PARTIAL, CENSORED, UNAVAILABLE or AMBIGUOUS, and whether prohibited inferences/duplicate outputs are absent.
 - An expected assessment state may be UNRESOLVED when domain ground truth has not been independently adjudicated. UNRESOLVED is not an execution status and must not be treated as a successful/failed performance label.
 
@@ -220,7 +225,7 @@ Assertions test data handling and declared evidence only. They must not prescrib
 
 Represent uncertainty as typed records linked to the affected event, observation, opportunity or annotation. Include uncertainty_type, reason, bounds/distribution only when justified, and provenance.
 
-Censoring must include censoring type, last_valid_timestamp/event and reason. An unavailable measurement is not equivalent to a measured zero.
+Censoring must include censoring type, last_valid_timestamp/event and reason. It is endpoint-specific where the censoring affects only some variables. A censored endpoint is not an observed value and is not equivalent to a measured zero. Keep the eligible opportunity count, endpoint-assessable count and censored/missing count separately; do not silently discard censored opportunities from cohort accounting.
 
 ## 6. Controlled states
 
@@ -244,9 +249,10 @@ A future structural validator should check at minimum:
 2. Every event, observation, annotation and expected assertion reference resolves.
 3. Every observation links to an event and, where relevant, an opportunity.
 4. Every assessed observation has valid provenance, unit/value-set and quality state.
-5. Every rate assertion has an explicit numerator definition and eligible denominator definition.
-6. Ineligible/unknown opportunities do not enter assessed denominators.
-7. NOT_ASSESSED, INVALID, CENSORED, UNAVAILABLE and AMBIGUOUS remain distinguishable.
+5. Every rate assertion has an explicit numerator definition, denominator_id/scope, eligible denominator definition and estimand/version.
+6. Ineligible/unknown opportunities do not enter eligible or assessed denominators; eligibility and endpoint assessability are independently represented.
+7. Censored eligible opportunities remain in the eligible-opportunity cohort but do not enter an endpoint's complete-case assessable denominator when that endpoint is unavailable; report the censoring count separately unless an approved censoring-aware estimand specifies otherwise.
+8. NOT_ASSESSED, INVALID, PARTIAL, CENSORED, UNAVAILABLE and AMBIGUOUS remain distinguishable at the relevant endpoint/opportunity level.
 8. Duplicate event IDs are rejected or quarantined; they are never double counted.
 9. Unknown schema, protocol, source-definition or vocabulary versions are rejected or quarantined.
 10. A derived value references its complete inputs and transformation version.
@@ -254,6 +260,8 @@ A future structural validator should check at minimum:
 12. Actor-visible annotations include visibility evidence and do not use future outcomes as ground truth.
 13. Shared TECH_02/BALL_01 fixtures reference one reception opportunity and event stream; independent ability-score outputs are prohibited.
 14. No fixture-level expected assertion may be interpreted as construct validity or football realism.
+15. A single opportunity may have different endpoint assessment states; opportunity-level PARTIAL must not erase valid endpoint observations.
+16. Denominator membership is scoped and versioned; the deprecated single boolean field is rejected in v0.4.0.
 
 ## 8. Attribute-specific extensions
 
@@ -317,4 +325,4 @@ This document does not approve:
 - independent TECH_02 and BALL_01 scoring;
 - scientific or construct-validity conclusions.
 
-DOC-063 v0.2.0 remains a design proposal until separately reviewed and approved. Version 0.3.0 retains the v0.2.0 separation of execution-vs-assessment expectations and completes the candidate extension inventory identified by DOC-064. It additionally makes event-type and observation-variable vocabulary provenance explicit for executable fixtures; it does not close the domain-adjudication or source-provenance gates.
+DOC-063 v0.2.0 remains a design proposal until separately reviewed and approved. Version 0.4.0 retains the v0.3.0 vocabulary provenance requirements and separates opportunity-cohort denominators from endpoint-specific assessable denominators. It also supports mixed/partial assessment states at the opportunity and endpoint levels, so a censored endpoint does not erase an eligible trial or imply that every other endpoint is unavailable. It does not close the domain-adjudication or source-provenance gates.
