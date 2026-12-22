@@ -1,7 +1,7 @@
 # QLDA-004 — Báo cáo trạng thái dự án
 
 - **Mã tài liệu:** QLDA-004
-- **Phiên bản:** 1.3.4
+- **Phiên bản:** 1.3.5
 - **Trạng thái:** ĐÃ XÁC MINH tại thời điểm 2026-12-22
 - **Ngày cập nhật:** 2026-12-22
 - **Mục đích:** Điểm bắt đầu nhanh cho mọi cuộc trò chuyện và phiên làm việc mới.
@@ -668,3 +668,13 @@ Trước khi thay đổi nội dung đã duyệt, kiểm tra sổ quyết địn
 - Coverage đã xác minh: **35/67 executable synthetic (52.2%), 17/67 typed-draft partial, 15/67 design-only**. AG, CC, DR, TB, CR, FN và SH đều có fixture/test/CLI evidence cho toàn bộ scenario rows.
 - Domain/measurement approval và empirical validation vẫn pending. Không thêm pressure radius/force/duration threshold, control score, OVR/G10, DB integration hay runtime gameplay.
 - Bước tiếp theo: ATTACK_01 Attacking Positioning (AP-01..AP-04), tập trung snapshot unit, role/instruction provenance, feasible position choices và no-choice state; không suy ra lựa chọn cầu thủ khi không có cơ hội hành động.
+
+
+## 20. Xác minh tiếp nối — hoàn tất ATTACK_01 Attacking Positioning AP-01..AP-04 (2026-12-22)
+
+- Bổ sung bốn fixture: AP-01 snapshot role/phase có nhiều feasible position choices; AP-02 cùng endpoint position với AP-01 nhưng khác movement path; AP-03 fixed set-piece assignment không có quyền chọn vị trí; AP-04 vị trí hữu ích nhưng không nhận được pass.
+- Position quality được giữ UNAVAILABLE do chưa có versioned rubric được duyệt; không tạo điểm chất lượng giả. Endpoint position không bị trộn với movement path; NO_RECEPTION không tự động làm positioning thành kém.
+- GitHub Actions [run #196](https://github.com/nguyennhk04work-prog/Football-Simulation-Game/actions/runs/51032018580) SUCCESS trên compile, W0 tests, registry 88 thuộc tính, W1 schema/semantic tests, PHY_03 CLI, TECH_03 CLI, TECH_04 CLI, TECH_08 CLI, TECH_09 CLI, TECH_11 CLI, BALL_03 CLI và ATTACK_01 CLI.
+- Coverage đã xác minh: **39/67 executable synthetic (58.2%), 17/67 typed-draft partial, 11/67 design-only**. AG, CC, DR, TB, CR, FN, SH và AP đều có fixture/test/CLI evidence cho toàn bộ scenario rows.
+- Domain/measurement approval, role/phase provenance, feasible choice-set construction và position-quality rubric vẫn pending. Không đổi production schema, scoring, OVR/G10, DB integration hoặc runtime gameplay.
+- Bước tiếp theo: ATTACK_02 Off-ball Movement (OM-01..OM-05), giữ team-space effect và individual credit riêng; xử lý multiple runners và stationary support mà không double-credit.
