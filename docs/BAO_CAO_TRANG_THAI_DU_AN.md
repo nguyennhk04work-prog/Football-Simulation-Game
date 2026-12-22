@@ -188,3 +188,11 @@ Trước khi thay đổi nội dung đã duyệt, kiểm tra sổ quyết địn
 - Đã mở rộng `registry_validator.py` để kiểm tra 88 dòng backlog, pilot coverage, phân bổ wave và cấm mở OVR/runtime; thêm `test_validator_backlog.py`.
 - Hiện chỉ 6 thuộc tính W0 có validator logic pilot. 82 thuộc tính còn lại chưa có validator đo lường riêng; CI xác minh thay đổi đang chờ chạy.
 - Điểm tiếp tục kế tiếp: xác minh CI, sau đó harden W0 và bắt đầu W1 theo nhóm kỹ thuật/tương tác bóng.
+
+
+### Ghi nhận xác minh CI — W0 pilot validator
+- GitHub Actions run #22 (commit `59314258`) hoàn tất SUCCESS: 43/43 unit tests PASS.
+- Structural validator xác nhận: attribute registry 88/88; candidate brief coverage 88/88; overlap review 14/14; validator backlog 88/88 với W0=6, W1=21, W2=55, W3=6.
+- W0 đã được gia cố bằng measure-to-attribute ownership, timestamp ISO-8601 có timezone và kiểm tra số hữu hạn cho raw values/rate denominators.
+- Đây là bằng chứng kiểm thử logic phần mềm, không phải empirical validation, calibration, fairness, ablation hoặc DB integration.
+- Điểm tiếp tục kế tiếp: đặc tả hợp đồng đo W1 theo nhóm kỹ thuật và tương tác bóng; chưa tạo 0–99 anchors hay runtime bindings.
