@@ -579,3 +579,6 @@
 - Added explicit rejection for accelerated steps containing players and for initially resting contact under inward acceleration; curved ball-player CCD and a resting-contact constraint solver are not available yet.
 - Regression covers two impacts in one step, time conservation, impact-time impulse and unsupported-input guards.
 - CI #98 caught a final-position regression; corrected contact-time response. CI #99 SUCCESS: Configure, warning-as-error Build and 7/7 CTest suites PASS.
+
+
+| 2026-12-23 | CHG-094 | Nạp lại trạng thái dự án và xác định cổng DOC-093 | Đối chiếu README, trạng thái dự án, roadmap, quyết định, kiến trúc, kế hoạch prototype, đặc tả AI, commit gần nhất và workbook AUD-002 V2.1 trong Project. Xác nhận điểm dừng kỹ thuật là DOC-093 v0.1.0 đang chờ project owner duyệt; chưa thay đổi runtime/API/behavior. Ghi rõ giới hạn: chỉ đối chiếu phần lịch sử hội thoại hiện có trong ngữ cảnh, không tuyên bố đã đọc toàn văn các chat cũ không được cung cấp. | ĐÃ GHI NHẬN — CHỜ DUYỆT DOC-093 |
