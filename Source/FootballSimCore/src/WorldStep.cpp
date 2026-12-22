@@ -107,6 +107,11 @@ WorldStepResult stepWorld(const WorldStepInput& input) {
             break;
         }
 
+        if (earliest == 0.0 && !selected.normalResponse.applied &&
+            !selected.frictionResponse.applied) {
+            ignoredAtCurrentTime.insert(result.players[selectedIndex].id);
+            continue;
+        }
         if (processedContacts >= input.maxContactIterations) {
             result.status = WorldStepStatus::ContactIterationLimitReached;
             break;
@@ -134,10 +139,7 @@ WorldStepResult stepWorld(const WorldStepInput& input) {
         player.body.velocity = selected.playerVelocity;
         ++processedContacts;
 
-        if (earliest == 0.0 && !selected.normalResponse.applied &&
-            !selected.frictionResponse.applied) {
-            ignoredAtCurrentTime.insert(player.id);
-        } else if (earliest > 0.0) {
+        if (earliest > 0.0) {
             ignoredAtCurrentTime.clear();
         }
     }
