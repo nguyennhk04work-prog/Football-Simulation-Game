@@ -911,9 +911,11 @@ Trước khi thay đổi nội dung đã duyệt, kiểm tra sổ quyết địn
 - Technical record: DOC-083.
 
 
-## 45. Capsule Foot Contact Proxy — CI verification pending (2026-12-22)
+## 45. Capsule Foot Contact Proxy — GitHub Actions #51 SUCCESS (2026-12-22)
 
 - Upgraded the ball-foot gate from a spherical foot proxy to a caller-positioned capsule segment, using the existing sphere/capsule query.
 - Added a test for contact along the segment and contact-normal direction; existing kick, separated-pass and exact-touch cases retained.
-- This is still a simplified geometric proxy, not an animated foot or calibrated anatomical model. CI verification pending.
+- Runs #48–#50 failed only on the newly added test's expected contact-normal direction for a centerline-degenerate setup; the test fixture was moved off the capsule axis and its expected +Y normal corrected. No production collision algorithm change was required for this test correction.
+- GitHub Actions [run #51](https://github.com/nguyennhk04work-prog/Football-Simulation-Game/actions/runs/51047311802) SUCCESS on commit `9e24b23f35fda612d43ec1efe4999359205059b5`: CMake Configure, warning-as-error Build and all CTest suites passed, including `ball_foot_action_tests`.
+- This is still a simplified geometric proxy, not an animated foot or calibrated anatomical model.
 - Technical record: DOC-083.
