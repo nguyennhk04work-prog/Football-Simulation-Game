@@ -1,7 +1,7 @@
 # DOC-009 — Danh mục tài liệu chuẩn của dự án
 
 - **Mã tài liệu:** DOC-009
-- **Phiên bản:** 1.0.1
+- **Phiên bản:** 1.0.2
 - **Trạng thái:** ĐÃ XÁC MINH
 - **Ngày cập nhật:** 2026-12-22
 - **Định nghĩa:** Danh mục tra cứu tài liệu chính thức trong kho dự án.
@@ -29,7 +29,7 @@
 | DOC-006 | ENGINE_COMPARISON.md | So sánh công cụ phát triển game | 1.0.1 | ĐỀ XUẤT |
 | DOC-007 | PROTOTYPE_PLAN.md | Kế hoạch bản thử nghiệm kỹ thuật | 1.0.1 | ĐỀ XUẤT |
 | DOC-008 | DEVELOPMENT_SETUP.md | Thiết lập môi trường phát triển | 1.0.1 | ĐỀ XUẤT |
-| DOC-009 | DANH_MUC_TAI_LIEU.md | Danh mục tài liệu chuẩn của dự án | 1.0.0 | ĐÃ XÁC MINH |
+| DOC-009 | DANH_MUC_TAI_LIEU.md | Danh mục tài liệu chuẩn của dự án | 1.0.2 | ĐÃ XÁC MINH |
 | DOC-010 | BAO_CAO_RA_SOAT_HOP_NHAT.md | Báo cáo rà soát và hợp nhất | 1.0.0 | ĐÃ XÁC MINH |
 
 ## 3. Quyết định kiến trúc
