@@ -113,3 +113,33 @@ This register does not approve visibility thresholds, cue/action taxonomies, res
 A separate artifact, `schemas/aud002_w1/fixture.schema.v0.5.0.draft.json`, has been created from the safe structural decisions in this register. It leaves `fixture.schema.json` v0.4.0 unchanged and is documented in DOC-073. The draft types the extension metadata, canonical references, cognition record arrays, shared first-touch identity and intent declaration dependency. It also permits an explicit non-cue opportunity shape for DA-03 without deciding its exposure/denominator semantics.
 
 The draft remains outside CLI/tests/CI. It does not validate reference resolution, chronology, hindsight leakage, domain visibility/actionability, reception lifecycle or score-output prohibitions. No promotion claim is made.
+
+
+## 10. FT-05 — no-player-contact / pre-contact opponent deflection representation decision
+
+### 10.1 Problem statement
+
+FT-05 describes an incoming reception sequence terminated by an opponent deflection before the evaluated player's first contact. The existing `shared_first_touch` draft extension requires `first_contact_event_id` and contact-phase observation references. Reusing the opponent's deflection event as the player's first contact would corrupt actor semantics; fabricating a player-contact event would falsify the scenario.
+
+### 10.2 Additive v0.5 draft proposal (not yet implemented)
+
+Introduce an explicit reception-contact state and a separate terminal event reference:
+
+- `contact_state`: `CONTACTED`, `NO_PLAYER_CONTACT`, or `UNRESOLVED`.
+- `reception_terminal_event_id`: required common event reference that closes the evaluated reception opportunity (player contact for a contacted reception, or an opponent deflection/interception event for a no-player-contact sequence).
+- `first_contact_event_id`: conditionally required only when `contact_state=CONTACTED`; must resolve to an event attributed to the evaluated actor when actor identity is present.
+- `contact_observation_refs`: required/non-empty only for `CONTACTED`; empty for `NO_PLAYER_CONTACT`; unresolved contact may not be silently mapped to either state.
+- `deduplication_assertion_ref`: target and evidence window must bind to the canonical reception terminal/contact identity according to a clarified versioned rule; do not simply retarget the current first-contact assertion without revising its contract.
+- For `NO_PLAYER_CONTACT`, no post-contact phase is asserted. The opportunity/denominator assessment remains `NOT_ASSESSED` pending an approved estimand and exclusion policy; no failed first-touch outcome is inferred.
+
+### 10.3 Required tests before FT-05 fixture promotion
+
+1. Positive: opponent deflection event resolves as terminal event; no first-contact event or contact observation is fabricated.
+2. Negative: `NO_PLAYER_CONTACT` with a non-empty first-contact reference is rejected.
+3. Negative: `CONTACTED` without first-contact event/contact evidence is rejected.
+4. Negative: terminal event precedes incoming state or has invalid chronology.
+5. Negative: terminal event actor mismatch is rejected when actor identity is declared.
+6. Positive: `UNRESOLVED` preserves uncertainty and does not infer no-contact from missing tracking.
+7. Denominator inclusion/exclusion is not promoted to domain truth until DOC-061/062 estimand and domain review confirm the rule.
+
+This proposal is an engineering representation only. It does not define physical reachability, tackle/deflection causality, player skill, scoring or production telemetry. Implement as an additive draft revision after review; production v0.4.0 remains unchanged.
