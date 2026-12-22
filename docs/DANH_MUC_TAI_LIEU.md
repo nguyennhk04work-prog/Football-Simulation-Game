@@ -126,3 +126,5 @@ Các tài liệu DOC-017 đến DOC-043 là hồ sơ phân tích/kiểm thử b�
 | DOC-070 | DOC-070_AUD002_W1_TYPED_EXTENSION_CONTRACT_PROPOSAL.md | Đề xuất hợp đồng extension có kiểu cho actor visibility/cognition và shared first-touch DEC-027; field/state đều là candidate, cần domain review trước khi triển khai schema/validator | ENGINEERING CONTRACT PROPOSAL — DOMAIN REVIEW REQUIRED |
 
 | DOC-071 | DOC-071_AUD002_W1_TYPED_EXTENSION_TRACEABILITY_REVIEW.md | Đối chiếu field DOC-070 với DOC-061/062/063; xác nhận 67 scenario rows/13 fixture groups/14 attribute IDs, mapping cognition và DEC-027, ghi rõ field gaps và phạm vi chưa bao phủ | ENGINEERING TRACEABILITY REVIEW — CONTRACT NOT FROZEN |
+
+| DOC-072 | DOC-072_AUD002_W1_TYPED_EXTENSION_DECISION_REGISTER.md | Bảng quyết định field-level cho cognition ATTACK_05/DEF_01 và shared first-touch DEC-027; phân biệt structural rules, representation recommendations, domain decisions và architecture decisions | ENGINEERING DECISION REGISTER — DOMAIN SEMANTICS OPEN |
