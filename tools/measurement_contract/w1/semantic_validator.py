@@ -117,6 +117,12 @@ def validate_semantics(doc: dict[str, Any]) -> list[str]:
             errors.append(f"SEM_EPISODE_MISMATCH:{opid}")
         if opportunity.get("attribute_id") not in doc.get("attribute_ids", []):
             errors.append(f"SEM_ATTRIBUTE_NOT_DECLARED:{opid}")
+        adjudication = opportunity.get("adjudication", {})
+        if isinstance(adjudication, dict):
+            evidence_ids = event_ids | observation_ids | annotation_ids
+            for evidence_ref in adjudication.get("evidence_refs", []):
+                if evidence_ref not in evidence_ids:
+                    errors.append(f"SEM_DANGLING_OPPORTUNITY_ADJUDICATION_EVIDENCE:{opid}:{evidence_ref}")
         memberships = opportunity.get("denominator_memberships", [])
         membership_keys: set[tuple[str, str, str | None]] = set()
         for membership in memberships:
