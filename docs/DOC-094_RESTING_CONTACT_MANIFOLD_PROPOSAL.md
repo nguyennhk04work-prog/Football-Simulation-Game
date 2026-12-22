@@ -131,3 +131,11 @@ Không dùng fixed substep sampling để thay CCD. Contact manifold chỉ xử 
 - **Giới hạn phase 1:** chưa tích hợp PGS impact manifold vào World-Step; chưa gom TOI intervals, chưa hỗ trợ persistent capsule support hoặc dynamic-body support acceleration; không áp dụng solver plane-support này khi có player bodies. Moving capsule normals, friction manifold, rolling, spin và positional correction vẫn ngoài phạm vi.
 - CI #162 SUCCESS: Ubuntu/GCC, Ubuntu/Clang và Windows/MSVC; mỗi cấu hình warning-as-error Build và 10/10 CTest PASS.
 - Phase 1 solver foundation đã qua regression CI trên ba toolchain; các giới hạn tích hợp ở trên vẫn còn. Không có tuyên bố production-ready.
+
+## 11. Tiến độ triển khai — Phase 2 (TOI clustering foundation)
+
+- Thêm `clusterEarliestContactTimes()`: sắp xếp candidate theo TOI interval rồi stable identity; chỉ tạo cluster nếu toàn bộ brackets có common intersection và temporal hull không vượt giới hạn caller cung cấp.
+- Pairwise overlap nhưng không có common intersection, invalid bracket hoặc hull vượt giới hạn đều trả `Uncertain`; không tie-break bằng midpoint.
+- Candidate ở thời điểm muộn hơn, tách biệt khỏi hull đầu tiên, không bị kéo vào manifold đầu tiên.
+- Bổ sung test cho common intersection, pairwise overlap không có common intersection, hull quá rộng và candidate muộn.
+- **Trạng thái:** implementation đã ghi vào branch; CI #165 đang chạy. Helper chưa được nối vào World-Step; chưa tuyên bố end-to-end manifold handling.
