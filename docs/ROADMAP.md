@@ -359,3 +359,10 @@ Giai đoạn nền dữ liệu đã có baseline khái niệm và bản nháp á
 - Code review confirms the TOI clustering helper and PGS manifold solver remain standalone foundations; World-Step still fails closed on overlapping accelerated TOI intervals and processes only one selected impact.
 - Next integration gate: preserve all certified candidate brackets, form the earliest cluster, reconstruct/validate contact geometry at a shared event time, then solve the normal impact manifold. Multi-contact friction must remain disabled/fail-closed until a coupled solver is implemented. Persistent capsule support and moving-normal re-query remain open.
 - PR #3 remains Draft and retains DOC-093 as its base dependency.
+
+
+## CI verification follow-up — 2026-12-22
+
+- CI #171 SUCCESS: GCC, Clang and MSVC; validates the active-acceleration consistency fix in World-Step.
+- CI #172 SUCCESS: GCC, Clang and MSVC; validates the documentation/catalogue synchronization commit.
+- These runs confirm build/test health for their respective commits only. They do not close the outstanding World-Step TOI-cluster/PGS manifold integration gate, and do not constitute empirical or production physics certification.
