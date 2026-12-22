@@ -46,6 +46,55 @@ void testFreeFlightUsesSemiImplicitEuler() {
     expectNear(next.position.x, 0.2, "horizontal free flight is constant without contact");
 }
 
+void testConstantAccelerationUsesKinematicEquation() {
+    const auto next = footballsim::integrateConstantAcceleration(
+        {{1.0, -2.0, 5.0}, {3.0, 4.0, 2.0}},
+        {2.0, -4.0, -10.0}, 0.5
+    );
+    expectNear(next.position.x, 2.75, "constant acceleration position x uses v*t + half*a*t^2");
+    expectNear(next.position.y, -2.5, "constant acceleration position y is integrated");
+    expectNear(next.position.z, 3.75, "constant acceleration position z is integrated");
+    expectNear(next.velocity.x, 4.0, "constant acceleration updates velocity x");
+    expectNear(next.velocity.y, 2.0, "constant acceleration updates velocity y");
+    expectNear(next.velocity.z, -3.0, "constant acceleration updates velocity z");
+}
+
+void testConstantAccelerationIsPartitionInvariant() {
+    const BallMotionState initial{{-3.0, 2.0, 8.0}, {5.0, -1.0, 3.0}};
+    const Vec3 acceleration{0.5, 2.0, -9.8};
+    const auto whole = footballsim::integrateConstantAcceleration(initial, acceleration, 1.0);
+    auto split = initial;
+    for (int i = 0; i < 10; ++i) {
+        split = footballsim::integrateConstantAcceleration(split, acceleration, 0.1);
+    }
+    expectNear(split.position.x, whole.position.x,
+               "constant acceleration position x is invariant under equal-time partition");
+    expectNear(split.position.y, whole.position.y,
+               "constant acceleration position y is invariant under equal-time partition");
+    expectNear(split.position.z, whole.position.z,
+               "constant acceleration position z is invariant under equal-time partition");
+    expectNear(split.velocity.z, whole.velocity.z,
+               "constant acceleration velocity is invariant under equal-time partition");
+}
+
+void testConstantAccelerationZeroDurationAndInvalidInputs() {
+    const BallMotionState initial{{1.0, 2.0, 3.0}, {4.0, 5.0, 6.0}};
+    const auto unchanged = footballsim::integrateConstantAcceleration(initial, {9.0, 8.0, 7.0}, 0.0);
+    expectNear(unchanged.position.x, initial.position.x, "zero duration preserves position");
+    expectNear(unchanged.velocity.z, initial.velocity.z, "zero duration preserves velocity");
+    expectThrows([&] {
+        (void)footballsim::integrateConstantAcceleration(initial, {}, -0.1);
+    }, "negative integration duration is rejected");
+    expectThrows([&] {
+        (void)footballsim::integrateConstantAcceleration(initial, {NAN, 0.0, 0.0}, 0.1);
+    }, "non-finite acceleration is rejected");
+    expectThrows([&] {
+        (void)footballsim::integrateConstantAcceleration(
+            {{0.0, 0.0, 0.0}, {1e308, 0.0, 0.0}}, {}, 1e308
+        );
+    }, "integration overflow is rejected");
+}
+
 void testGroundImpactClampsPenetrationAndBounces() {
     const BallMotionSimulator simulator({10.0, 0.0, 0.5, 1.0});
     const auto next = simulator.step(
@@ -240,6 +289,9 @@ void testInvalidInputsAreRejected() {
 
 int main() {
     testFreeFlightUsesSemiImplicitEuler();
+    testConstantAccelerationUsesKinematicEquation();
+    testConstantAccelerationIsPartitionInvariant();
+    testConstantAccelerationZeroDurationAndInvalidInputs();
     testGroundImpactClampsPenetrationAndBounces();
     testExactGroundPlaneArrivalReportsImpact();
     testGroundImpactAppliesTangentialRetention();
