@@ -346,3 +346,11 @@ Trước khi thay đổi nội dung đã duyệt, kiểm tra sổ quyết địn
 - DOC-068 đã được đăng ký trong danh mục tài liệu và CHG-097 trong nhật ký thay đổi. DOC-063 vẫn là candidate; DOC-067 là implementation candidate, không phải production approval.
 - **Vai trò project owner:** chỉ cần hỗ trợ các quyết định bóng đá khi có ví dụ rõ ràng (ví dụ tình huống có thực sự là cơ hội tranh chấp, thủ môn có thể bắt bóng, cầu thủ có quyền lựa chọn vị trí hay không). Không yêu cầu project owner đọc code, tự kiểm tra CI hoặc thực hiện thao tác kỹ thuật.
 - Gate kế tiếp: xác nhận CI cho HEAD; sau đó ưu tiên các kiểm tra assertion/evidence và chronology có thể suy ra trực tiếp từ DOC-063. Các quy tắc cần phán đoán bóng đá sẽ được chuyển thành câu hỏi ngắn, có tình huống minh họa và đề xuất mặc định để project owner duyệt.
+
+
+## Bổ sung W1 — kiểm tra thứ tự sự kiện và CI run #37
+
+- Thêm kiểm tra parent event không được xảy ra sau child event; event parent graph không được có chu trình; annotation evidence window không được đảo thời gian.
+- Bổ sung 3 negative tests cho ba điều kiện trên. Giữ nguyên quy tắc cho phép sự kiện cùng timestamp khi độ chính xác khai báo không phân biệt được thứ tự.
+- GitHub Actions [run #37](https://github.com/nguyennhk04work-prog/Football-Simulation-Game/actions/runs/51005254533) SUCCESS, commit `21837e03b1e1f1068844e629677fee8a21bc53e4`; cả 9 bước chính đều thành công. Run bao gồm W0 unit tests, registry 88 thuộc tính, W1 schema/semantic tests và CLI ba fixture PHY_03.
+- DOC-068 cập nhật GAP-04: structural chronology đã được thực thi; actor-visible evidence và causal/domain interpretation vẫn cần review. CI pass chỉ áp dụng cho code tại commit nêu trên; các commit tiếp theo trong lượt này chỉ cập nhật tài liệu.
