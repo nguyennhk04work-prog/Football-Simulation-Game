@@ -1,12 +1,15 @@
-<!-- DOC-012 | Đặc tả AI nhận thức và quyết định cầu thủ | Phiên bản 1.0.0 | ĐỀ XUẤT | 2026-12-22 -->
+<!-- DOC-012 | Đặc tả AI nhận thức và quyết định cầu thủ | Phiên bản 1.0.1 | ĐỀ XUẤT | 2026-12-22 -->
 
 # DOC-012 — Bộ máy AI nhận thức và quyết định cầu thủ
 
 - Mã: DOC-012
 - Phiên bản: 1.0.0
-- Trạng thái: ĐỀ XUẤT
+- Trạng thái: NGUYÊN TẮC AI ĐÃ DUYỆT; THUẬT TOÁN VÀ THAM SỐ CHỜ PROTOTYPE
 - Ưu tiên thiết kế: Cao
 - Liên quan: DOC-002, DOC-003, DOC-011.
+
+## Trạng thái quyết định
+Người dùng đã duyệt nguyên tắc AI nhận thức giới hạn, scan sân, quyết định từ chiến thuật HLV + Player DNA + tình huống và sai số có nguyên nhân (DEC-021) ngày 2026-12-22. Các ngưỡng, công thức, tần suất scan, kích thước vùng quan sát, thuật toán và benchmark vẫn chờ prototype.
 
 ## 1. Nguyên tắc
 
@@ -69,4 +72,4 @@ Các archetype/tên cầu thủ Messi, Modrić, Haaland, De Bruyne và Van Dijk 
 
 ## 9. Trạng thái
 
-Đề xuất thiết kế ưu tiên cao, chưa được duyệt thành đặc tả cuối. Các ngưỡng, công thức, tần suất scan, kích thước vùng quan sát và thuật toán cần prototype/benchmark.
+Nguyên tắc thiết kế đã được duyệt theo DEC-021. Đặc tả thuật toán, ngưỡng, tần suất scan, kích thước vùng quan sát và tiêu chí benchmark vẫn CHỜ PROTOTYPE; chưa được coi là implementation hoàn tất.
