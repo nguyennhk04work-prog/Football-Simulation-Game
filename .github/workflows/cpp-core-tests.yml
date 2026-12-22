@@ -1,0 +1,29 @@
+name: C++ Simulation Core
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - "CMakeLists.txt"
+      - "Source/FootballSimCore/**"
+      - "Tests/FootballSimCore/**"
+      - ".github/workflows/cpp-core-tests.yml"
+  pull_request:
+    paths:
+      - "CMakeLists.txt"
+      - "Source/FootballSimCore/**"
+      - "Tests/FootballSimCore/**"
+      - ".github/workflows/cpp-core-tests.yml"
+  workflow_dispatch:
+
+jobs:
+  build-and-test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Configure
+        run: cmake -S . -B build -DCMAKE_BUILD_TYPE=Release
+      - name: Build
+        run: cmake --build build --parallel 2
+      - name: Test
+        run: ctest --test-dir build --output-on-failure

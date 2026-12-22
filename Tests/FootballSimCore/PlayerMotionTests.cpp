@@ -1,0 +1,132 @@
+#include "FootballSimCore/PlayerMotion.h"
+
+#include <cmath>
+#include <exception>
+#include <iostream>
+#include <string_view>
+
+using footballsim::MovementConfig;
+using footballsim::MovementInput;
+using footballsim::PlayerMotionSimulator;
+using footballsim::PlayerMotionState;
+using footballsim::Vec2;
+
+namespace {
+
+int failures = 0;
+
+void expect(bool condition, std::string_view message) {
+    if (!condition) {
+        ++failures;
+        std::cerr << "FAIL: " << message << '\n';
+    }
+}
+
+void expectNear(double actual, double expected, std::string_view message) {
+    expect(std::abs(actual - expected) < 1e-9, message);
+}
+
+template <typename Callable>
+void expectThrows(Callable&& callable, std::string_view message) {
+    try {
+        callable();
+        expect(false, message);
+    } catch (const std::exception&) {
+        // Expected invalid-input rejection.
+    }
+}
+
+void testSemiImplicitIntegration() {
+    const PlayerMotionSimulator simulator({10.0, 20.0});
+    const auto next = simulator.step(
+        {{0.0, 0.0}, {0.0, 0.0}},
+        {{10.0, 0.0}},
+        0.1
+    );
+    expectNear(next.velocity.x, 1.0, "acceleration updates velocity");
+    expectNear(next.position.x, 0.1, "position uses updated velocity");
+}
+
+void testAccelerationLimit() {
+    const PlayerMotionSimulator simulator({2.0, 100.0});
+    const auto next = simulator.step(
+        {},
+        {{100.0, 0.0}},
+        0.5
+    );
+    expectNear(next.velocity.x, 1.0, "requested acceleration is magnitude-clamped");
+}
+
+void testSpeedLimit() {
+    const PlayerMotionSimulator simulator({100.0, 3.0});
+    const auto next = simulator.step(
+        {{0.0, 0.0}, {2.0, 0.0}},
+        {{10.0, 0.0}},
+        1.0
+    );
+    expectNear(next.velocity.length(), 3.0, "velocity magnitude respects configured cap");
+    expectNear(next.position.x, 3.0, "position advances at capped speed");
+}
+
+void testZeroInputPreservesMomentum() {
+    const PlayerMotionSimulator simulator({10.0, 20.0});
+    const auto next = simulator.step(
+        {{4.0, -2.0}, {3.0, 1.0}},
+        {},
+        0.25
+    );
+    expectNear(next.velocity.x, 3.0, "zero input preserves x velocity");
+    expectNear(next.velocity.y, 1.0, "zero input preserves y velocity");
+    expectNear(next.position.x, 4.75, "zero input still advances x position");
+    expectNear(next.position.y, -1.75, "zero input still advances y position");
+}
+
+void testDeterministicReplay() {
+    const PlayerMotionSimulator simulator({7.5, 9.0});
+    PlayerMotionState a{};
+    PlayerMotionState b{};
+    const MovementInput inputs[] = {
+        {{3.0, 1.0}}, {{0.0, 5.0}}, {{-2.0, 0.0}}, {{0.0, 0.0}}
+    };
+    for (const auto& input : inputs) {
+        a = simulator.step(a, input, 1.0 / 60.0);
+        b = simulator.step(b, input, 1.0 / 60.0);
+    }
+    expectNear(a.position.x, b.position.x, "replay position x is repeatable");
+    expectNear(a.position.y, b.position.y, "replay position y is repeatable");
+    expectNear(a.velocity.x, b.velocity.x, "replay velocity x is repeatable");
+    expectNear(a.velocity.y, b.velocity.y, "replay velocity y is repeatable");
+}
+
+void testInvalidInputsAreRejected() {
+    expectThrows([] { PlayerMotionSimulator invalid({-1.0, 10.0}); },
+                 "negative acceleration limit is rejected");
+    expectThrows([] { PlayerMotionSimulator invalid({1.0, -1.0}); },
+                 "negative speed limit is rejected");
+    const PlayerMotionSimulator simulator({1.0, 1.0});
+    expectThrows([&] { (void)simulator.step({}, {}, 0.0); },
+                 "zero timestep is rejected");
+    expectThrows([&] { (void)simulator.step({}, {}, -0.01); },
+                 "negative timestep is rejected");
+    expectThrows([&] {
+        (void)simulator.step({}, {{NAN, 0.0}}, 1.0 / 60.0);
+    }, "non-finite acceleration is rejected");
+}
+
+}  // namespace
+
+int main() {
+    testSemiImplicitIntegration();
+    testAccelerationLimit();
+    testSpeedLimit();
+    testZeroInputPreservesMomentum();
+    testDeterministicReplay();
+    testInvalidInputsAreRejected();
+
+    if (failures != 0) {
+        std::cerr << failures << " test assertion(s) failed\n";
+        return 1;
+    }
+    std::cout << "FootballSimCore: all tests passed\n";
+    return 0;
+}

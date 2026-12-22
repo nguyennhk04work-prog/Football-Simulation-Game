@@ -1,0 +1,28 @@
+cmake_minimum_required(VERSION 3.20)
+project(FootballSimulationCore LANGUAGES CXX)
+
+set(CMAKE_CXX_STANDARD 20)
+set(CMAKE_CXX_STANDARD_REQUIRED ON)
+set(CMAKE_CXX_EXTENSIONS OFF)
+
+add_library(football_sim_core
+    Source/FootballSimCore/src/PlayerMotion.cpp
+)
+target_include_directories(football_sim_core PUBLIC
+    Source/FootballSimCore/include
+)
+target_compile_options(football_sim_core PRIVATE
+    $<$<CXX_COMPILER_ID:GNU,Clang>:-Wall;-Wextra;-Wpedantic;-Werror>
+    $<$<CXX_COMPILER_ID:MSVC>:/W4;/WX>
+)
+
+enable_testing()
+add_executable(football_sim_core_tests
+    Tests/FootballSimCore/PlayerMotionTests.cpp
+)
+target_link_libraries(football_sim_core_tests PRIVATE football_sim_core)
+target_compile_options(football_sim_core_tests PRIVATE
+    $<$<CXX_COMPILER_ID:GNU,Clang>:-Wall;-Wextra;-Wpedantic;-Werror>
+    $<$<CXX_COMPILER_ID:MSVC>:/W4;/WX>
+)
+add_test(NAME football_sim_core_tests COMMAND football_sim_core_tests)

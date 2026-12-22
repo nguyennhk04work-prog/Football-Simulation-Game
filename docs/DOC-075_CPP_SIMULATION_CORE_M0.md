@@ -1,0 +1,33 @@
+<!-- DOC-075 | C++ Simulation Core M0 | Phiên bản 0.1.0 | ENGINE-INDEPENDENT PROTOTYPE BASELINE -->
+
+# DOC-075 — C++ Simulation Core: Player Motion Kernel
+
+- Mã: DOC-075
+- Phiên bản: 0.1.0
+- Trạng thái: ENGINE-INDEPENDENT PROTOTYPE BASELINE; CHỜ TÍCH HỢP UNREAL
+
+## Mục tiêu
+
+Thiết lập một lõi C++ độc lập engine, có thể build/test bằng CMake trước khi có Unreal project. Slice đầu tiên là bộ tích phân chuyển động 2D tối giản: nhận acceleration request từ lớp điều khiển, giới hạn acceleration/speed theo config tường minh, cập nhật velocity rồi position bằng semi-implicit Euler.
+
+## Phạm vi đã viết
+
+- Vec2, PlayerMotionState, MovementInput, MovementConfig.
+- PlayerMotionSimulator với tham số maxAcceleration/maxSpeed bắt buộc do caller cung cấp.
+- Fixed-step schedule do caller quản lý; test replay sử dụng dt 1/60 giây.
+- Kiểm tra input hữu hạn, dt dương và overflow state.
+- CMake target và test executable độc lập engine.
+
+## Giới hạn / không tuyên bố
+
+- Đây chưa phải mô hình chuyển động cầu thủ chân thực, không có ma sát/phanh, hướng thân, góc quay, bước chạy, animation, va chạm, possession hoặc tương tác bóng.
+- Chưa gắn thông số theo cầu thủ, thuộc tính PSCIS, OVR hoặc profile mùa.
+- Các giới hạn acceleration/speed trong test chỉ là số tổng hợp để kiểm tra thuật toán, không phải chỉ tiêu bóng đá hoặc calibration.
+- Chưa có Unreal Engine project/build; chưa kiểm chứng adapter, frame pacing, 22 cầu thủ hoặc hiệu năng game.
+- Kernel này không thay thế game physics/locomotion cuối cùng; là một slice kiểm thử được để mở rộng từng bước.
+
+## Tiêu chí M0
+
+- CMake configure/build thành công trên CI Linux.
+- Unit tests xác minh tích phân, clamp, momentum khi không có input, replay repeatability và invalid-input rejection.
+- Giữ simulation kernel độc lập Presentation/Unreal.
