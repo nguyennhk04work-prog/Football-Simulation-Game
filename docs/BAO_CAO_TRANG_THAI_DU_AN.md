@@ -108,7 +108,7 @@ Trước khi thay đổi nội dung đã duyệt, kiểm tra sổ quyết địn
 
 ### Tiến độ AUD-002
 - 88/88 thuộc tính có candidate brief coverage; 14 cụm overlap được ghi nhận.
-- Đã có review ranh giới chi tiết cho OVL-001 đến OVL-011 (DOC-036 đến DOC-046).
+- Đã có review ranh giới chi tiết cho OVL-001 đến OVL-012 (DOC-036 đến DOC-047).
 - Các tài liệu review vẫn là đề xuất domain-review; chưa phê duyệt merge/keep-distinct cuối cùng hoặc measurement contract.
 - Không có tuyên bố kiểm chứng thực nghiệm, calibration 0–99, DB integration hay runtime/gameplay binding từ các tài liệu này.
 
@@ -119,7 +119,7 @@ Trước khi thay đổi nội dung đã duyệt, kiểm tra sổ quyết địn
 - OVR/G10 và runtime binding vẫn khóa theo các cổng bằng chứng đã quy định.
 
 ### Ưu tiên tiếp theo
-1. Tiếp tục review các cụm OVL-012 đến OVL-014; điểm tiếp theo là OVL-012 (cognitive constructs).
+1. Tiếp tục review các cụm OVL-013 đến OVL-014; điểm tiếp theo là OVL-013 (attacking space and movement).
 2. Sau khi hoàn tất 14 cụm, tổng hợp quyết định domain-review theo từng thuộc tính và cặp overlap để người dùng duyệt.
 3. Chuyển các construct được duyệt thành measurement contract; mở rộng validator và fixtures.
 4. Thiết kế/kiểm thử physical schema và DB integration bằng dữ liệu SAMPLE; chưa nhập dữ liệu cầu thủ chưa xác minh.
@@ -138,7 +138,7 @@ Trước khi thay đổi nội dung đã duyệt, kiểm tra sổ quyết địn
 - Đối chiếu trực tiếp workbook sheets 04, 23, 27, 36 và 37: GK_03 bắt bóng; GK_07 kiểm soát bóng bổng; GK_08 đấm bóng; GK_10 quyết định băng ra.
 - Bảo toàn phân lớp nguồn: GK_07 vẫn BASELINE_COMPOSITE_PENDING_ABLATION; không được tự chuyển thành scalar ability hoặc bật OVR/runtime.
 - Tách cơ hội catchable, punch-appropriate, claim/command, stay/hold, sweeper-go, sweeper-stay và no-valid-intervention; tách quyết định, di chuyển, tiếp xúc và outcome.
-- Điểm tiếp tục kế tiếp: OVL-012 — cognitive constructs; cần đối chiếu các thuộc tính nhận thức, phán đoán, nhận biết, tư duy chiến thuật, đánh giá rủi ro và thích nghi, không suy diễn trạng thái nội tâm chỉ từ tỷ lệ thành công.
+- Điểm tiếp tục kế tiếp: OVL-013 — attacking space and movement; cần phân định vị trí theo pha, di chuyển không bóng, di chuyển trong vòng cấm, thời điểm chạy chỗ và khai thác khoảng trống.
 
 
 ### Ghi nhận phiên tiếp tục — sau DOC-046
@@ -147,3 +147,11 @@ Trước khi thay đổi nội dung đã duyệt, kiểm tra sổ quyết địn
 - Bảo toàn phân lớp nguồn: GK_06 vẫn BASELINE_COMPOSITE_PENDING_ABLATION và disabled; không cộng trùng với GK_01/GK_02/GK_05/GK_04/GK_10.
 - Thiết lập ranh giới thời gian trước/sau khi bóng rời chân, chống temporal leakage, phân loại cơ hội cứu bóng và xử lý dữ liệu phản ứng bị kiểm duyệt/censored.
 - Điểm tiếp tục kế tiếp: OVL-012 — cognitive constructs (ATTR_MENTAL_02, _03, _05, _06, _07, _08, _10).
+
+
+### Ghi nhận phiên tiếp tục — sau DOC-047
+- DOC-047 (OVL-012) đã được tạo, đăng ký trong danh mục và ghi CHG-073 trên GitHub.
+- Đối chiếu trực tiếp workbook sheets 04, 20, 27, 36 và 37: phân biệt bảy cấu trúc nhận thức từ thu nhận tín hiệu đến biểu diễn không gian, dự báo, đánh giá rủi ro, lựa chọn, vận dụng chiến thuật và thích nghi.
+- Không suy diễn trạng thái nội tâm từ tỷ lệ thành công hoặc kết quả trận; yêu cầu information envelope hợp lệ, ground truth/feasible-action set, uncertainty và opportunity denominator.
+- Giữ nguyên bảy thuộc tính BASELINE_ABILITY theo nguồn; không merge, không tạo scoring, không OVR/runtime binding.
+- Điểm tiếp tục kế tiếp: OVL-013 — attacking space and movement (ATTR_ATTACK_01..05).
