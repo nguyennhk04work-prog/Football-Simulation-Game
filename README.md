@@ -35,6 +35,13 @@ Engine được đề xuất cho prototype; quyết định khóa engine cuối 
 - [Bộ máy AI nhận thức cầu thủ](docs/AI_NHAN_THUC_CAU_THU.md)
 - [Kinh tế cày chay và Box Draw](docs/KINH_TE_BOX_DRAW.md)
 
+## Prototype kỹ thuật
+
+- C++ simulation core độc lập engine: `Source/FootballSimCore/`.
+- Build/test nhanh bằng CMake: `cmake -S . -B build`, `cmake --build build`, `ctest --test-dir build --output-on-failure`.
+- CI build/test: [C++ Simulation Core](https://github.com/nguyennhk04work-prog/Football-Simulation-Game/actions/workflows/cpp-core-tests.yml).
+- Slice hiện tại chỉ là kernel chuyển động 2D tối giản, chưa phải Unreal project hoặc gameplay hoàn chỉnh.
+
 ## Tài liệu
 - [Project Charter](docs/PROJECT_CHARTER.md)
 - [Gameplay Systems](docs/GAMEPLAY_SYSTEMS.md)

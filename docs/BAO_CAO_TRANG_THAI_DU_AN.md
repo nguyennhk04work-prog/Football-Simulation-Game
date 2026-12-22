@@ -734,3 +734,13 @@ Trước khi thay đổi nội dung đã duyệt, kiểm tra sổ quyết địn
 - All FT-01..FT-07 now have dedicated v0.5 draft fixtures. FT-04 and FT-05 model no-player-contact without fabricating first contact; FT-05 terminal event is opponent deflection.
 - Coverage classification: **50/67 production-v0.4 executable synthetic; 17/17 v0.5 typed-draft fixture-backed; 0 design-only**. The 17 draft rows are not production v0.4 CLI coverage.
 - FT-04/FT-05 preserve UNKNOWN eligibility and NOT_ASSESSED outcome. Domain/estimand decisions, empirical validation and gameplay runtime validation remain pending. Production v0.4.0 remains unchanged.
+
+
+## 27. C++ Simulation Core M0 — GitHub Actions SUCCESS (2026-12-22)
+
+- Tạo C++20 library độc lập engine tại `Source/FootballSimCore/`, CMake root và test executable tại `Tests/FootballSimCore/`.
+- PlayerMotionSimulator dùng semi-implicit Euler, giới hạn acceleration/speed theo cấu hình tường minh; kiểm tra input/timestep và phát hiện state không hữu hạn.
+- Unit tests: integration order, acceleration clamp, speed cap, momentum khi không có input, deterministic replay và invalid-input rejection.
+- GitHub Actions [C++ Simulation Core run #1](https://github.com/nguyennhk04work-prog/Football-Simulation-Game/actions/runs/51035503321) SUCCESS: Configure, Build và CTest.
+- Đây chỉ là M0 portable simulation kernel. Chưa có Unreal project/editor integration, collision, animation, ball physics, possession, player attributes mapping, 22-player scale test hoặc playable match.
+- Bước tiếp theo: mở rộng locomotion kernel có hướng thân/turn-rate và braking dưới config rõ ràng; tạo scenario tests trước khi nối Unreal. Không tự gán thông số gameplay thực tế từ test fixture.

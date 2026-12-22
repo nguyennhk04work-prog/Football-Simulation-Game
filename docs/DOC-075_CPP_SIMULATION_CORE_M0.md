@@ -31,3 +31,10 @@ Thiết lập một lõi C++ độc lập engine, có thể build/test bằng CM
 - CMake configure/build thành công trên CI Linux.
 - Unit tests xác minh tích phân, clamp, momentum khi không có input, replay repeatability và invalid-input rejection.
 - Giữ simulation kernel độc lập Presentation/Unreal.
+
+
+## CI verification — C++ Simulation Core #1
+
+GitHub Actions [C++ Simulation Core run #1](https://github.com/nguyennhk04work-prog/Football-Simulation-Game/actions/runs/51035503321) completed **SUCCESS** on commit `5dead0125fcc8b25841ee576f2fb707f2547fcf2`: CMake configure, C++20 build and CTest all passed.
+
+This closes the portable M0 kernel build/test gate only. It does not establish Unreal Editor integration, realistic football locomotion, collision, animation, ball interaction, multi-player performance or a playable match.
