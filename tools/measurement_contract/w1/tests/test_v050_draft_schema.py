@@ -455,6 +455,17 @@ class DraftV050SchemaTests(unittest.TestCase):
         item["events"][1]["source_event_id"] = "SRC-EVENT-01"
         self.assertEqual([], validate_v050_extensions(item))
 
+    def test_cue_closure_cannot_precede_cue_onset(self):
+        item = self.fixture()
+        ext = self.cognition_extension()
+        ext["cue_windows"][0]["onset_event_id"] = self.base["events"][1]["event_id"]
+        ext["cue_windows"][0]["closure_event_id"] = self.base["events"][0]["event_id"]
+        item["extensions"] = {"ATTR_DEF_01": ext}
+        self.assertIn(
+            "V050_CUE_CLOSURE_PRECEDES_ONSET:ATTR_DEF_01:SYN-CUE-01",
+            validate_v050_extensions(item),
+        )
+
     def test_decision_cannot_precede_cue_onset(self):
         item = self.fixture()
         ext = self.cognition_extension()
