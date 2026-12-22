@@ -1,7 +1,7 @@
 # QLDA-005 — Nhật ký thay đổi dự án
 
 - **Mã tài liệu:** QLDA-005
-- **Phiên bản:** 1.8.24
+- **Phiên bản:** 1.8.25
 - **Trạng thái:** ĐANG THEO DÕI
 - **Ngày cập nhật:** 2026-12-22
 
@@ -353,3 +353,5 @@
 | 2026-12-22 | CHG-126 | AUD-002 W1 — hoàn tất TECH_08 Through Ball TB-01..TB-05 | Bổ sung năm fixture và năm focused tests: corridor/run/trajectory hợp lệ, release pace không phù hợp, receiver chạy muộn, defender interception/access và không có corridor khả thi. Thêm TECH_08 CLI vào GitHub Actions; sửa dictionary-reference metadata sau CI phát hiện thiếu status. CI #164 SUCCESS trên toàn pipeline, gồm TECH_08 CLI. DOC-074 v0.2.4; coverage 20/67 executable (29.9%), 17 typed-draft partial, 30 design-only. Không đổi production schema, threshold, scoring, OVR/G10 hoặc gameplay. | TECHNICAL CI PASS — DOMAIN/MEASUREMENT REVIEW PENDING |
 
 | 2026-12-22 | CHG-127 | AUD-002 W1 — hoàn tất TECH_09 Crossing CR-01..CR-05 | Bổ sung năm fixture và năm focused tests: open-play cross, receiver không thể contest, set-piece stratum, cut-back stratum và blocked-before-release. Thêm TECH_09 CLI vào CI; GitHub Actions #172 SUCCESS toàn pipeline, bao gồm TECH_09 CLI. DOC-074 v0.2.5; coverage 25/67 executable (37.3%), 17 typed-draft partial, 25 design-only. Không đổi production schema, threshold, scoring, OVR/G10 hoặc gameplay. | TECHNICAL CI PASS — DOMAIN/MEASUREMENT REVIEW PENDING |
+
+| 2026-12-22 | CHG-128 | AUD-002 W1 — hoàn tất TECH_11 Finishing FN-01..FN-05 | Bổ sung năm fixture và focused tests: target intent khai báo trước strike, target intent unavailable, keeper save tách khỏi execution, goal sau keeper error/deflection không đổi execution descriptor, defender block trước shooter contact. Thêm TECH_11 CLI vào CI; GitHub Actions #181 SUCCESS toàn pipeline gồm TECH_11 CLI. DOC-074 v0.2.6; coverage 30/67 executable (44.8%), 17 typed-draft partial, 20 design-only. Không thay production schema, threshold, scoring, OVR/G10 hoặc gameplay. | TECHNICAL CI PASS — DOMAIN/MEASUREMENT REVIEW PENDING |
