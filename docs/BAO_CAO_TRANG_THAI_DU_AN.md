@@ -1,7 +1,7 @@
 # QLDA-004 — Báo cáo trạng thái dự án
 
 - **Mã tài liệu:** QLDA-004
-- **Phiên bản:** 1.2.2
+- **Phiên bản:** 1.2.3
 - **Trạng thái:** ĐÃ XÁC MINH tại thời điểm 2026-12-22
 - **Ngày cập nhật:** 2026-12-22
 - **Mục đích:** Điểm bắt đầu nhanh cho mọi cuộc trò chuyện và phiên làm việc mới.
@@ -485,4 +485,14 @@ Trước khi thay đổi nội dung đã duyệt, kiểm tra sổ quyết địn
 - Thêm test kiểm tra course_completion_time (giây) và route_deviation (mét) được lưu/đánh giá độc lập; không tạo composite score hoặc kết luận năng lực tổng hợp.
 - GitHub Actions run #55 (`51012504940`) SUCCESS: compileall, W0 tests, registry 88 thuộc tính, W1 tests và CLI bốn fixture PHY-03 đều SUCCESS. W1 unit tests tăng từ 44 lên 45.
 - Coverage DOC-074: 4/67 executable synthetic rows (6.0%); 17/67 typed draft partial; 46/67 design-only. AG group: 4/5 executable, AG-02 còn thiếu.
+- Production schema/CLI v0.4.0, source definitions, measurement approval, calibration, scoring, OVR/G10, DB integration và gameplay runtime không thay đổi.
+
+
+## 12. Cập nhật AUD-002 — AG-02 reactive cue fixture và CI #58
+
+- Đã thêm `fixtures/aud002_w1/phy_03/AG-02_visible_unexpected_cue_synthetic.json`: tín hiệu bất ngờ, trạng thái nhìn thấy được ghi bằng annotation riêng, sự kiện cue và bắt đầu chuyển động có timestamp riêng.
+- Thêm test xác nhận stratum REACTIVE, tham chiếu annotation visibility và observation `cue_to_movement_latency` (giây); không trộn với course time/stabilization của bài preplanned và không tạo điểm năng lực.
+- GitHub Actions run #58 (`51013259235`) SUCCESS: compileall, W0 tests, registry 88 thuộc tính, 46 W1 tests và CLI năm fixture PHY-03 đều SUCCESS. Run #57 bị hủy do hai lần push liên tiếp; run #58 trên commit đầy đủ đã pass.
+- DOC-074 coverage: 5/67 executable synthetic rows (7.5%); 17/67 typed draft partial; 45/67 design-only. Nhóm AG: 5/5 fixture rows có kiểm thử chạy được.
+- Giới hạn: annotation nhìn thấy trong fixture chỉ là dữ liệu giả lập. Chưa có mô hình/chuẩn thực nghiệm về hướng nhìn, che khuất một phần, độ nổi bật tín hiệu, thời điểm cảm nhận hoặc missed cue.
 - Production schema/CLI v0.4.0, source definitions, measurement approval, calibration, scoring, OVR/G10, DB integration và gameplay runtime không thay đổi.
