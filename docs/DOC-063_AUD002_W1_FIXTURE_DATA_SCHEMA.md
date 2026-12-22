@@ -1,9 +1,9 @@
 # DOC-063 — AUD-002 W1 Fixture Data Schema (Candidate)
 
 - **Document ID:** DOC-063
-- **Version:** 0.1.0
+- **Version:** 0.2.0
 - **Date:** 2026-12-22
-- **Status:** SCHEMA DESIGN PROPOSAL — NOT AN IMPLEMENTED VALIDATOR OR APPROVED PRODUCTION CONTRACT
+- **Status:** REVISED SCHEMA DESIGN PROPOSAL — REVIEW REQUIRED; NOT AN IMPLEMENTED VALIDATOR OR APPROVED PRODUCTION CONTRACT
 - **Parent:** DOC-058, DOC-060, DOC-061, DOC-062
 - **Scope:** Machine-readable representation for deterministic W1 test fixtures covering the 14 candidate protocols.
 
@@ -55,7 +55,7 @@ Do not embed personal identifying information in fixture actor identifiers. Use 
 
 ## 4. Canonical fixture envelope
 
-The following JSON is illustrative and normative for field meaning, but not yet a machine-enforced JSON Schema:
+The following JSON is illustrative and normative for field meaning, but not yet a machine-enforced JSON Schema. In v0.2.0, `expected` is split into two independent namespaces: `expected_execution` concerns whether the fixture package can be parsed and executed; `expected_assessment` concerns the expected state of an opportunity/assessment. These must never be conflated.
 
 ```json
 {
@@ -186,17 +186,30 @@ Human or model annotations must identify:
 
 For cognition/perception labels, only information available to the evaluated actor at the time may be used. Future events and omniscient state must not be substituted for actor-visible evidence.
 
-### 5.7 Expected result
+### 5.7 Expected execution and expected assessment (separate namespaces)
 
-Expected results are executable assertions about data handling, not ability ratings. Each assertion should declare:
-- assertion_id;
+The schema MUST keep two independent expectation domains:
+
+**A. `expected_execution` — fixture/package handling**
+- `status`: one of VALID, INVALID_FIXTURE, UNSUPPORTED_VERSION, QUARANTINED.
+- `assertions`: structural assertions about parsing, schema conformance, references, uniqueness, controlled vocabularies and deterministic fixture loading.
+- An execution status says nothing about player performance, opportunity eligibility or whether an attribute can be assessed.
+
+**B. `expected_assessment` — opportunity/measurement handling**
+- `opportunity_expectations`: each references an `opportunity_id` and declares the expected eligibility/assessment state, denominator membership expectation (only where adjudicated), and reason code.
+- `assertions`: semantic structural assertions about whether observations remain ASSESSED, NOT_ASSESSED, INVALID, PARTIAL, CENSORED, UNAVAILABLE or AMBIGUOUS, and whether prohibited inferences/duplicate outputs are absent.
+- An expected assessment state may be UNRESOLVED when domain ground truth has not been independently adjudicated. UNRESOLVED is not an execution status and must not be treated as a successful/failed performance label.
+
+Every assertion declares:
+- `assertion_id`;
 - target path or semantic target;
 - expected classification/value;
 - comparison mode (EXACT, SET_MEMBERSHIP, REFERENCE_EQUALITY, MUST_BE_ABSENT);
 - rationale;
-- assertion rule version.
+- assertion rule version;
+- evidence/adjudication reference when the assertion depends on a domain label.
 
-Expected results must not prescribe 0–99 ratings, performance cutoffs or scientific pass marks.
+Assertions test data handling and declared evidence only. They must not prescribe 0–99 ratings, performance cutoffs, scientific pass marks or an inferred outcome ground truth.
 
 ### 5.8 Uncertainty and censoring
 
@@ -206,15 +219,17 @@ Censoring must include censoring type, last_valid_timestamp/event and reason. An
 
 ## 6. Controlled states
 
-Initial candidate vocabulary:
+Initial candidate vocabulary (each value belongs to its own namespace):
 
-- Eligibility: ELIGIBLE, INELIGIBLE, UNKNOWN.
-- Observation: ASSESSED, NOT_ASSESSED, INVALID, PARTIAL, CENSORED, UNAVAILABLE, AMBIGUOUS.
-- Fixture execution: VALID, INVALID_FIXTURE, UNSUPPORTED_VERSION, QUARANTINED.
-- Quality: VALID, DEGRADED, OCCLUDED, DROPPED, DUPLICATE, UNKNOWN.
+- Opportunity eligibility: ELIGIBLE, INELIGIBLE, UNKNOWN.
+- Assessment/observation state: ASSESSED, NOT_ASSESSED, INVALID, PARTIAL, CENSORED, UNAVAILABLE, AMBIGUOUS, UNRESOLVED.
+- Fixture/package execution status: VALID, INVALID_FIXTURE, UNSUPPORTED_VERSION, QUARANTINED.
+- Measurement/tracking quality: VALID, DEGRADED, OCCLUDED, DROPPED, DUPLICATE, UNKNOWN.
 - Annotation adjudication: CONFIRMED, DISAGREED, UNRESOLVED, NOT_REVIEWED.
+- Intent/action declaration: DECLARED, UNAVAILABLE, NOT_APPLICABLE, UNRESOLVED (only where an attribute extension requires it).
+- Catchability adjudication: CATCHABLE, NOT_CATCHABLE, ACTION_DEPENDENT, UNRESOLVED, NOT_APPLICABLE; this is a domain annotation, not an outcome inferred from the keeper's action.
 
-Vocabulary changes require a schema version change or a compatible vocabulary release explicitly referenced by the fixture. Implementations must fail closed on unknown critical states.
+A value from one namespace must never be copied into another merely because the words appear similar. In particular, `VALID` fixture execution is not `ASSESSED`; `INVALID` assessment is not `INVALID_FIXTURE`; and `UNRESOLVED` domain truth is not a validator pass. Vocabulary changes require a schema version change or a compatible vocabulary release explicitly referenced by the fixture. Implementations must fail closed on unknown critical states.
 
 ## 7. Cross-record integrity rules
 
@@ -237,18 +252,33 @@ A future structural validator should check at minimum:
 
 ## 8. Attribute-specific extensions
 
-The canonical envelope is extended only when the attribute protocol requires additional structured fields. Extensions must be namespaced and versioned; they must not redefine common fields.
+The canonical envelope is extended only when the attribute protocol requires additional structured fields. Extension objects use the namespace `extensions.<attribute_id>` and declare their own `extension_version`; they must not redefine common fields. The field lists below are candidate minimums for representing DOC-061/062. They do not create new measures or authorize scoring.
 
-- TECH_02/BALL_01: shared reception_track_id, one opportunity_id and shared event references; separate raw descriptor families may coexist, but no independent score fields.
-- TECH_08: predeclared corridor reference and receiver-feasibility snapshot at release.
-- TECH_09: delivery_family stratum (OPEN_PLAY, SET_PIECE, CUT_BACK or versioned extension).
-- TECH_11: target_intent_state (DECLARED, UNAVAILABLE) and declaration timestamp where declared.
-- PHY_03: task_stratum (PREPLANNED, REACTIVE), approach-speed validity and cue timing where applicable.
-- ATTACK_02: attribution rubric reference and allocation/uncertainty for shared team-space outcomes.
-- ATTACK_05 / DEF_01: actor-visibility and occlusion evidence for cognition labels.
-- GK_03: catchability adjudication reference independent of eventual catch result.
+- **ATTR_TECH_02 + ATTR_BALL_01 — shared first-touch track:** `reception_track_id`; one shared `opportunity_id` and first-contact event identity; incoming ball state and pre-contact reachability adjudication; contact event/surface and post-contact ball state as separate raw observation families; intent-dependent variable availability; explicit duplicate-event/deduplication assertion for FT-06. Both attribute IDs may reference the same reception, but independent ability-score fields and duplicate denominator entries are prohibited under DEC-027.
+- **ATTR_TECH_03 — close control:** sequence start/end and termination reason; versioned playable-envelope reference; ball-player relationship observations; corrective-touch sequence and control-excursion events; explicit intentional-release vs uncontrolled-loss termination.
+- **ATTR_TECH_04 — dribbling:** attempt declaration and denominator eligibility; defender activity/reachability and viable-lane adjudication at attempt start; bypass event; retained-control horizon; outcome taxonomy separating pass choice, inactive defender, interruption, bypass and execution.
+- **ATTR_TECH_08 — through ball:** corridor declared before release and corridor version; receiver-feasibility snapshot at release independent of eventual run outcome; release, corridor-crossing/arrival and receiver-opportunity events; defender access/interception separate from pass-execution classification.
+- **ATTR_TECH_09 — crossing:** versioned delivery-family value set (OPEN_PLAY, SET_PIECE, CUT_BACK and explicitly approved extensions); predeclared target/contest corridor and release location; landing/arrival and contest events; receiver feasibility separate from defender/keeper outcomes.
+- **ATTR_TECH_11 — finishing:** strike/contact event; target-intent state (DECLARED or UNAVAILABLE) and declaration timestamp/provenance when declared; keeper save, defender block and deflection as downstream events; goal/save outcome must not be used to infer target-intent ground truth.
+- **ATTR_BALL_03 — shielding:** pressure opportunity start based on opponent challenge envelope plus feasible access path; ball/body/opponent geometry and pressure-sector observations; control retention, opponent access, intentional release and interruption states; proximity without feasible challenge is not denominator-eligible.
+- **ATTR_PHY_03 — agility:** PREPLANNED vs REACTIVE task stratum; approach-speed band and validity adjudication; cue onset/visibility and cue-to-movement latency for reactive trials; turn completion, route deviation, exit velocity and stabilization events. The schema records trial inputs and observations but does not set numeric pass bands.
+- **ATTR_ATTACK_01 — attacking positioning:** snapshot timestamp, phase, role and instruction versions; feasible position-choice state and target-region/tactical-rubric reference; distinguish fixed assignment/no-choice from an assessable positioning decision; endpoint assessment must not inherit path or reception outcomes.
+- **ATTR_ATTACK_02 — off-ball movement:** off-ball episode boundary and movement/hold-support state; lane/support-option changes and teammate/opponent context; team-space creation event with attribution rubric and allocation/uncertainty; prevent duplicate full credit for shared space outcomes.
+- **ATTR_ATTACK_05 — exploiting space:** actor-visible space window onset/closure timestamps; occlusion/view evidence and actor observation envelope; feasible action set, selected action and decision timestamp; separate recognition/selection from movement execution and arrival.
+- **ATTR_DEF_01 — defensive awareness:** actor-visible cue onset, view/occlusion evidence and cue category; detection/identification response and timestamp; independently adjudicated non-cue opportunity for false-alarm cases; annotation disagreement/adjudication state; future outcomes excluded from prior cue truth.
+- **ATTR_GK_03 — catching:** catchability adjudication independent of catch outcome, with rule/version and uncertainty; keeper action taxonomy distinguishing catch, spill/drop, parry and punch; contact/rebound/retention events; traffic, line-of-sight and interference evidence.
 
-Extensions are not required when a fixture is outside the relevant scenario family. Missing required extension data makes that fixture invalid or not assessable according to its declared reason; it must not be silently defaulted.
+### 8.1 Cross-cutting extension rules
+
+1. Every extension object declares `extension_id`, `extension_version` and the protocol reference that requires it.
+2. Extension fields are required only for applicable scenario families; non-applicability must be explicit and reasoned, not silently defaulted.
+3. Any adjudication that affects eligibility, intent, actor visibility, catchability or attribution carries a rule/rubric version, evidence references, uncertainty and adjudication state.
+4. Separate pre-action feasibility/intent evidence from downstream execution/outcome evidence. Never derive the former from the latter.
+5. Shared events use one canonical event ID. Attribute-specific references point to that event rather than cloning it.
+6. Missing extension evidence yields the explicitly declared assessment state (e.g. NOT_ASSESSED, PARTIAL, UNAVAILABLE or UNRESOLVED); it does not automatically become zero, failure or fixture invalidity.
+7. Extensions do not authorize new source attribute IDs, formal measure IDs, thresholds, score anchors or runtime bindings.
+
+Extensions are not required when a fixture is outside the relevant scenario family. Missing required extension data makes the fixture invalid only when the fixture itself violates its declared schema; when the fixture is structurally sound but evidence is insufficient, the assessment state must express that insufficiency.
 
 ## 9. Versioning and migration policy
 
@@ -282,4 +312,4 @@ This document does not approve:
 - independent TECH_02 and BALL_01 scoring;
 - scientific or construct-validity conclusions.
 
-DOC-063 remains a design proposal until separately reviewed and approved.
+DOC-063 v0.2.0 remains a design proposal until separately reviewed and approved. Version 0.2.0 clarifies execution-vs-assessment expectation namespaces and completes the candidate extension inventory identified by DOC-064; it does not close the domain-adjudication or source-provenance gates.
