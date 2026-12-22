@@ -371,3 +371,8 @@ Giai đoạn nền dữ liệu đã có baseline khái niệm và bản nháp á
 ### DOC-094 Phase 3 safety gate — shared-time contact geometry
 
 TOI brackets with a common intersection are not proof of identical physical roots. Before PGS can be wired into World-Step, the coordinator must choose one event-time policy, reconstruct every contact at that same time, and bound geometry/normal error from the certified brackets and motion bounds. If this cannot be established within a documented geometric tolerance, World-Step must return NumericalUncertainty without applying impulses or consuming the uncertain interval. Multi-contact friction remains fail-closed until a coupled friction solver exists.
+
+
+### DOC-094: prerequisite trước khi tích hợp manifold vào World-Step
+
+Rà soát source xác nhận TOI interval được chứng nhận, nhưng `CertifiedCcdHit::contact` hiện chỉ là hình học đại diện tại midpoint; API chưa chứng nhận bao ngoài cho contact point/normal. `querySphereCapsuleContact()` chỉ kiểm tra tiếp xúc tại một thời điểm và không cung cấp enclosure hình học, đặc biệt không đủ cho cấu hình gần suy biến. Vì vậy chưa được lấy midpoint chung rồi ghép các geometry midpoint riêng thành manifold. Bước kế tiếp bắt buộc là xây dựng certified contact-geometry enclosure, chọn một shared event time trong common intersection, tái dựng mọi pose tại cùng thời điểm và fail-closed nếu không đạt geometric tolerance. Trong lúc đó accelerated World-Step tiếp tục trả NumericalUncertainty khi TOI brackets chồng lấn.
