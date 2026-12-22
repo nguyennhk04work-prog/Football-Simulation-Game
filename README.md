@@ -14,16 +14,24 @@ Xây dựng game bóng đá có chiều sâu mô phỏng: diễn biến trận �
 - Mỗi mùa giải và mỗi nhiệm kỳ dẫn dắt CLB có Manager Season Profile riêng.
 - Profile HLV phản ánh triết lý chiến thuật và cách tổ chức đội bóng ở giai đoạn đó; tác động đến sơ đồ, build-up, pressing, khối phòng ngự và hành vi liên quan.
 
+## Công nghệ đề xuất
+- **Prototype engine:** Unreal Engine 5.9.
+- **Ngôn ngữ gameplay cốt lõi:** C++.
+- **Visual scripting / trình diễn:** Unreal Blueprints.
+- **Version control:** GitHub.
+- **Thiết kế UI và sơ đồ:** Figma.
+
+Engine được đề xuất cho prototype; quyết định khóa engine cuối cùng phụ thuộc kết quả kiểm thử chuyển động, bóng, AI và hiệu năng. Xem [Engine Comparison](docs/ENGINE_COMPARISON.md) và [ADR-0001](docs/decisions/ADR-0001-game-engine.md).
+
 ## Tài liệu
 - [Project Charter](docs/PROJECT_CHARTER.md)
 - [Gameplay Systems](docs/GAMEPLAY_SYSTEMS.md)
 - [Technical Architecture](docs/TECHNICAL_ARCHITECTURE.md)
 - [Data Model](docs/DATA_MODEL.md)
 - [Roadmap](docs/ROADMAP.md)
+- [Engine Comparison](docs/ENGINE_COMPARISON.md)
+- [Prototype Plan](docs/PROTOTYPE_PLAN.md)
 - [ADR-0001: Game Engine](docs/decisions/ADR-0001-game-engine.md)
-
-## Trạng thái công nghệ
-Unity và Unreal Engine vẫn là ứng viên; chưa chốt. Sẽ đánh giá bằng prototype trước khi đưa mã engine-specific vào nhánh chính.
 
 ## Quy tắc
 1. Mọi tính năng phải phục vụ mô phỏng bóng đá.
