@@ -10,6 +10,8 @@ ROOT = Path(__file__).resolve().parents[4]
 FIXTURE = ROOT / "fixtures" / "aud002_w1" / "tech_03" / "CC-01_multi_touch_sequence_synthetic.json"
 CC03_FIXTURE = ROOT / "fixtures" / "aud002_w1" / "tech_03" / "CC-03_intentional_release_synthetic.json"
 CC05_FIXTURE = ROOT / "fixtures" / "aud002_w1" / "tech_03" / "CC-05_tracking_dropout_synthetic.json"
+CC02_FIXTURE = ROOT / "fixtures" / "aud002_w1" / "tech_03" / "CC-02_playable_envelope_loss_synthetic.json"
+CC04_FIXTURE = ROOT / "fixtures" / "aud002_w1" / "tech_03" / "CC-04_opponent_challenge_preemption_synthetic.json"
 
 
 class CloseControlFixtureTests(unittest.TestCase):
@@ -87,6 +89,34 @@ class CloseControlFixtureTests(unittest.TestCase):
         self.assertEqual("TRACKING_DROPOUT", item["opportunities"][0]["endpoint_assessments"][-1]["reason_code"])
         self.assertTrue(any(x["value"] is None and x["quality_state"] == "DROPPED" for x in item["observations"]))
         self.assertEqual("PARTIAL", item["opportunities"][0]["observation_state"])
+
+
+    def test_cc02_playable_envelope_exit_is_not_hidden_by_close_proximity(self):
+        result = validate_file(CC02_FIXTURE)
+        self.assertEqual("VALID", result["status"], result.get("errors"))
+        item = json.loads(CC02_FIXTURE.read_text(encoding="utf-8"))
+        distances = [x for x in item["observations"] if x["variable_id"] == "ball_player_distance"]
+        self.assertEqual(3, len(distances))
+        self.assertTrue(all(isinstance(x["value"], (int, float)) for x in distances))
+        envelope = next(x for x in item["observations"] if x["variable_id"] == "playable_envelope_state")
+        end_state = next(x for x in item["observations"] if x["variable_id"] == "sequence_end_state")
+        self.assertEqual("OUTSIDE", envelope["value"])
+        self.assertEqual("UNCONTROLLED_LOSS", end_state["value"])
+        self.assertFalse(any("score" in str(k).lower() for k in item.keys()))
+
+    def test_cc04_opponent_preemption_is_excluded_not_scored_as_control_failure(self):
+        result = validate_file(CC04_FIXTURE)
+        self.assertEqual("VALID", result["status"], result.get("errors"))
+        item = json.loads(CC04_FIXTURE.read_text(encoding="utf-8"))
+        opportunity = item["opportunities"][0]
+        self.assertEqual("INELIGIBLE", opportunity["eligibility_state"])
+        self.assertEqual("NOT_ASSESSED", opportunity["observation_state"])
+        self.assertEqual("OPPONENT_CHALLENGE_PREEMPTS_VALID_WINDOW", opportunity["exclusion_reason"])
+        self.assertFalse(opportunity["denominator_memberships"][0]["included"])
+        self.assertEqual([], opportunity["endpoint_assessments"])
+        self.assertEqual([], item["observations"])
+        tackle = next(x for x in item["events"] if x["event_type"] == "OPPONENT_TACKLE")
+        self.assertLess(tackle["timestamp"], "2026-12-22T00:00:00.100Z")
 
 if __name__ == "__main__":
     unittest.main()
