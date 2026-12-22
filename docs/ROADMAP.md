@@ -284,3 +284,9 @@ Giai đoạn nền dữ liệu đã có baseline khái niệm và bản nháp á
 - Kiểm thử thêm initial-touch semantics (approaching/separating/later re-contact), tiny acceleration, translated large coordinates và non-finite input rejection.
 - CI #117 SUCCESS: warning-as-error Build và 7/7 CTest PASS.
 - Trạng thái vẫn IMPLEMENTED CANDIDATE; numerical proof/uncertainty reporting và resting-contact policy còn mở.
+
+## Guard resting-contact accelerated ball/player — CI #118 (2026-12-22)
+
+- Regression xác nhận inward acceleration ở unresolved touching contact bị từ chối rõ ràng; outward acceleration cho phép bóng tách khỏi cầu thủ.
+- CI #118 SUCCESS: warning-as-error Build và 7/7 CTest PASS.
+- Resting-contact/manifold solver vẫn là hạng mục chưa triển khai.
