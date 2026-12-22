@@ -1,10 +1,10 @@
-<!-- DOC-016 | AUD-002 — Rà soát và chuẩn hóa từ điển thuộc tính Player DNA | Phiên bản 1.4.0 | BẢN NHÁP ĐỊNH NGHĨA/ĐO LƯỜNG/SCHEMA; CHỜ KIỂM CHỨNG | 2026-12-22 -->
+<!-- DOC-016 | AUD-002 — Rà soát và chuẩn hóa từ điển thuộc tính Player DNA | Phiên bản 1.4.0 | BẢN NHÁP ĐỊNH NGHĨA/ĐO LƯỜNG/SCHEMA/ÁNH XẠ; CHỜ KIỂM CHỨNG | 2026-12-22 -->
 
 # DOC-016 — AUD-002: Rà soát và chuẩn hóa từ điển thuộc tính Player DNA
 
 - Mã: DOC-016
 - Phiên bản: 1.4.0
-- Trạng thái: 88/88 BẢN NHÁP; CÓ MA TRẬN ĐO LƯỜNG, SCHEMA KHÁI NIỆM VÀ BỘ RÀNG BUỘC/TEST; CHỜ KIỂM CHỨNG
+- Trạng thái: 88/88 BẢN NHÁP; CÓ MA TRẬN ĐO LƯỜNG, SCHEMA KHÁI NIỆM, RÀNG BUỘC/TEST VÀ ÁNH XẠ LOGIC; CHỜ KIỂM CHỨNG THỰC NGHIỆM/DB
 - Ngày: 2026-12-22
 - Đầu vào: workbook V1.1 đã duyệt; DOC-011 v1.0.1; DOC-012 v1.0.1; DOC-014 v1.0.0.
 - Phạm vi: 88 thuộc tính trong sheet 04; đối chiếu taxonomy Player DNA chín nhóm; rà ranh giới với kỹ năng, đặc tính, archetype, hành vi AI và trạng thái phong độ.
