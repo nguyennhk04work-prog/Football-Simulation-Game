@@ -248,3 +248,6 @@
 
 
 | 2026-12-22 | CHG-075 | AUD-002 — rà soát nhất quán toàn cục OVL-014 | Đối chiếu workbook V2.1 sheets 04, 17, 27–38 và hồ sơ DOC-036..048; xác nhận 88/88 ID khớp giữa từ điển/ánh xạ/trace, 88/88 lớp lưu trữ khớp trace và chiều giá trị khớp ma trận đo. Ghi nhận 53/88 hàng đo còn dùng mẫu generic/underspecified, 6/88 có pilot validator, 0/88 empirical validation, 28 ràng buộc schema khái niệm và 22 fixture tham chiếu không phải DB integration. Xác nhận 88/88 OVR excluded by default và 88/88 runtime binding proposed only. Tạo DOC-049, hoàn tất lượt rà soát tài liệu 14/14 ở mức dự thảo; không phê duyệt domain, không đổi lớp dữ liệu/ID, không mở OVR/runtime. | FINAL AUDIT CANDIDATE — DOMAIN ACCEPTANCE PENDING |
+
+
+| 2026-12-22 | CHG-076 | AUD-002 — gói quyết định domain acceptance | Tạo DOC-050 gom sáu quyết định D-01..D-06: authority hierarchy/versioning; trạng thái 14 boundary reviews; bảo toàn special data classes; nguyên tắc ưu tiên validator; trình tự measurement/cohort; tiếp tục khóa OVR/G10 và runtime binding. Các phương án đều là khuyến nghị mặc định chờ project owner review; không tự chuyển trạng thái nghiệm thu hoặc thay đổi 88 thuộc tính. | AWAITING PROJECT OWNER REVIEW |
