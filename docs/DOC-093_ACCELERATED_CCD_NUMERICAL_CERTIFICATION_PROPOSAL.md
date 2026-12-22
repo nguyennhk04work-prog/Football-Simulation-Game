@@ -164,3 +164,14 @@ Project Owner đã duyệt cả bốn nguyên tắc tại mục 8:
 4. Chấp thuận World-Step không tự tie-break khi TOI intervals chồng lấn và không thể xác định thứ tự.
 
 Phạm vi duyệt cho phép tiếp tục implementation, regression và sửa lỗi trên nhánh DOC-093; không đồng nghĩa chấp thuận merge PR, thay đổi gameplay ngoài scope hoặc tuyên bố production-certified.
+
+
+## 10. Cập nhật triển khai sau phê duyệt — 2026-12-23
+
+- Project Owner đã duyệt bốn nguyên tắc ở mục 8; xem Approval record tại mục 9.
+- PR #7 hiện có interval arithmetic, polynomial enclosure, root isolation candidate, typed accelerated sphere-plane và sphere-translating-capsule query.
+- Kiểm tra mã nguồn xác nhận World-Step đã gọi typed accelerated sphere-capsule query khi bóng có gia tốc; do đó mô tả cũ ở mục implementation về scheduler chưa tích hợp cần được hiểu là trạng thái trước lần tích hợp này. World-Step chuyển `Uncertain`/`InvalidInput` thành `UncertainCCD` và giữ phần thời gian chưa tiêu thụ.
+- CI run #389: Configure/Build PASS, 11/12 CTest PASS; hai assertion ở world_step_tests do nhận diện vận tốc tương đối bằng 0 sau phép trừ interval outward.
+- Đã sửa điều kiện zero-relative-velocity dựa trên equality của các input double gốc ở commit `db3b70c`; DOC-093 approval và changelog đã ghi nhận ở commit `591375c` / `7c8e485`.
+- CI run #391 cho head `7c8e485096678f148ffabcb752f18afd43e877a3` đang chạy; chưa được ghi PASS cho đến khi toàn bộ CTest hoàn tất.
+- Phạm vi chưa đạt: chứng nhận interval trên các compiler/CPU được hỗ trợ, adversarial/projection-boundary/property tests rộng hơn, tie/overlap TOI ordering ở scheduler, contact geometry enclosure, và resting-contact policy. Không merge PR và không tuyên bố production-certified ở giai đoạn này.
