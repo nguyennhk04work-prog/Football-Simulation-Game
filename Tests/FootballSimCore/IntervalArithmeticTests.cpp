@@ -84,6 +84,14 @@ void testOverflowAndSubnormalAreNotSilent() {
     }
 }
 
+void testMalformedOperandsFailClosed() {
+    expect(!intervalAdd({1.0L, -1.0L}, {0.0L, 0.0L}),
+           "reversed interval operand is rejected");
+    expect(!intervalMultiply({0.0L, std::numeric_limits<long double>::infinity()},
+                             {1.0L, 1.0L}),
+           "non-finite interval operand is rejected");
+}
+
 void testUnsupportedRoundingModeFailsClosed() {
     if (!intervalEnvironmentSupported()) return;
     const int previous = std::fegetround();
@@ -113,6 +121,7 @@ int main() {
     testDivisionRejectsZeroAndEnclosesQuotients();
     testSquareRootRejectsNegativeAndEnclosesBounds();
     testOverflowAndSubnormalAreNotSilent();
+    testMalformedOperandsFailClosed();
     testUnsupportedRoundingModeFailsClosed();
     if (failures != 0) {
         std::cerr << failures << " interval arithmetic test(s) failed\n";
