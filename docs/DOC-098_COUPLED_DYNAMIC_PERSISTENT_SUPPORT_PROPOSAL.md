@@ -3,7 +3,7 @@
 - **Mã tài liệu:** DOC-098
 - **Phiên bản:** 0.1.0
 - **Ngày:** 2026-12-22
-- **Trạng thái:** ENGINEERING PROPOSAL — CHỜ PROJECT OWNER DUYỆT
+- **Trạng thái:** ĐÃ DUYỆT PHẠM VI — CHỜ IMPLEMENTATION VÀ VERIFICATION
 - **Phụ thuộc:** DOC-093, DOC-095, DOC-097, DEC-030
 
 ## 1. Mục tiêu
@@ -90,7 +90,7 @@ Enclosure phải kiểm tra contact normal/point deviation và signed separation
 - **Gameplay semantics:** capsule translational acceleration chưa tương đương articulated body/foot contact; không được tuyên bố mô phỏng lực chân hoặc animation thực.
 - Không bao gồm friction, rolling, spin, Magnus, angular response, capsule rotation, positional correction, foot/leg rig mapping hoặc gameplay calibration.
 
-## 9. Nội dung cần Project Owner duyệt
+## 9. Quyết định Project Owner — 2026-12-22
 
 1. Chấp thuận mô hình coupled support acceleration với unilateral normal constraints và support multipliers không âm, cập nhật đồng thời ball + dynamic player.
 2. Chấp thuận bổ sung external acceleration do caller cung cấp cho player bodies; support acceleration không ghi đè external acceleration.
@@ -99,4 +99,6 @@ Enclosure phải kiểm tra contact normal/point deviation và signed separation
 5. Chấp thuận fail-closed cho effective inverse mass bằng 0, mixed plane/player support, geometry/solver uncertainty; không partial body/time commit.
 6. Chấp thuận dùng caller-supplied support interval, normal-speed threshold, geometry tolerances, residual tolerance và solver budget; không tự đặt defaults.
 
-**Lưu ý:** Duyệt DOC-098 chỉ cho phép triển khai proposal phase đầu; không đồng nghĩa dynamic player support đã được triển khai, kiểm thử hoặc nghiệm thu.
+**Quyết định:** Project Owner đã duyệt cả 6 nguyên tắc của DOC-098 ngày 2026-12-22. Cho phép triển khai phase đầu theo đúng giới hạn trên.
+
+**Ranh giới nghiệm thu:** Việc duyệt phạm vi không đồng nghĩa dynamic player support đã được triển khai, kiểm thử hoặc nghiệm thu. Runtime chỉ được bật sau khi coupled solver, relative-frame geometry certification, atomic World-Step commit, regression và CI GCC/Clang/MSVC đều đạt.
