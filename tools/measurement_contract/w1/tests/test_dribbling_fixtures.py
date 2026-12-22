@@ -53,5 +53,22 @@ class DribblingFixtureTests(unittest.TestCase):
         self.assertFalse(any(x["event_type"] == "TAKE_ON_ATTEMPT" for x in item["events"]))
 
 
+
+    def test_dr05_foul_contact_interrupts_and_censors_outcome(self):
+        result = validate_file(self.fixture("DR-05"))
+        self.assertEqual("VALID", result["status"], result.get("errors"))
+        item = self.load("DR-05")
+        opportunity = item["opportunities"][0]
+        self.assertEqual("ELIGIBLE", opportunity["eligibility_state"])
+        self.assertEqual("CENSORED", opportunity["observation_state"])
+        self.assertTrue(opportunity["denominator_memberships"][0]["included"])
+        endpoint = opportunity["endpoint_assessments"][0]
+        self.assertEqual("CENSORED", endpoint["assessment_state"])
+        self.assertTrue(endpoint["expected_absent_observation"])
+        self.assertEqual([], item["observations"])
+        event_types = [event["event_type"] for event in item["events"]]
+        self.assertEqual(["DRIBBLING_SCENE_START", "TAKE_ON_ATTEMPT", "FOUL_CONTACT_INTERRUPTION"], event_types)
+        self.assertFalse(any(x["event_type"] in {"DEFENDER_BYPASSED", "CONTROL_RETAINED", "CONTROL_LOST"} for x in item["events"]))
+
 if __name__ == "__main__":
     unittest.main()
