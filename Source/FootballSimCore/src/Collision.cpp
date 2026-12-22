@@ -129,6 +129,9 @@ std::optional<SweptSphereHit> sweepSphereAgainstPlane(
 
     const double startDistance = dot(startCenter, plane.normal) - plane.offset;
     const double endDistance = dot(endCenter, plane.normal) - plane.offset;
+    if (!std::isfinite(startDistance) || !std::isfinite(endDistance)) {
+        throw std::overflow_error("sphere-plane signed distance overflowed");
+    }
     const double startClearance = startDistance - movingRadius;
     const double endClearance = endDistance - movingRadius;
 
@@ -137,7 +140,11 @@ std::optional<SweptSphereHit> sweepSphereAgainstPlane(
         if (endClearance > 0.0 || endClearance >= startClearance) {
             return std::nullopt;
         }
-        time = startClearance / (startClearance - endClearance);
+        const double clearanceDelta = startClearance - endClearance;
+        if (!std::isfinite(clearanceDelta) || clearanceDelta <= 0.0) {
+            throw std::overflow_error("sphere-plane sweep interval overflowed");
+        }
+        time = startClearance / clearanceDelta;
     }
 
     const Vec3 center = addScaled(startCenter, subtract(endCenter, startCenter), time);
