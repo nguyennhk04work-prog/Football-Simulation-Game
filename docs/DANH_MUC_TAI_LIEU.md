@@ -1,7 +1,7 @@
 # DOC-009 — Danh mục tài liệu chuẩn của dự án
 
 - **Mã tài liệu:** DOC-009
-- **Phiên bản:** 1.1.1
+- **Phiên bản:** 1.1.2
 - **Trạng thái:** ĐÃ XÁC MINH
 - **Ngày cập nhật:** 2026-12-22
 - **Định nghĩa:** Danh mục tra cứu tài liệu chính thức trong kho dự án.
@@ -12,7 +12,7 @@
 | Mã | Tệp | Tên | Phiên bản | Trạng thái |
 |---|---|---|---|---|
 | QLDA-001 | QUY_CHE_QUAN_LY_DU_AN.md | Quy chế quản lý dự án | 1.1.0 | ĐÃ DUYỆT |
-| QLDA-002 | SO_DANG_KY_QUYET_DINH.md | Sổ đăng ký quyết định | 1.0.1 | ĐÃ DUYỆT |
+| QLDA-002 | SO_DANG_KY_QUYET_DINH.md | Sổ đăng ký quyết định | 1.0.2 | ĐÃ DUYỆT |
 | QLDA-003 | QUY_CHUAN_MA_VA_PHAN_LOAI.md | Quy chuẩn mã, trạng thái và phiên bản | 1.0.0 | ĐÃ DUYỆT |
 | QLDA-004 | BAO_CAO_TRANG_THAI_DU_AN.md | Báo cáo trạng thái dự án | 1.0.2 | ĐÃ XÁC MINH |
 | QLDA-005 | NHAT_KY_THAY_DOI.md | Nhật ký thay đổi dự án | 1.0.9 | ĐANG THEO DÕI |
@@ -23,19 +23,19 @@
 |---|---|---|---|---|
 | DOC-001 | PROJECT_CHARTER.md | Điều lệ dự án | 1.0.1 | ĐỀ XUẤT |
 | DOC-002 | GAMEPLAY_SYSTEMS.md | Các hệ thống lối chơi | 1.0.2 | ĐỀ XUẤT |
-| DOC-003 | TECHNICAL_ARCHITECTURE.md | Kiến trúc kỹ thuật | 1.0.2 | ĐỀ XUẤT |
-| DOC-004 | DATA_MODEL.md | Mô hình dữ liệu | 1.0.2 | ĐỀ XUẤT |
+| DOC-003 | TECHNICAL_ARCHITECTURE.md | Kiến trúc kỹ thuật | 1.0.3 | NGUYÊN TẮC ĐÃ DUYỆT; PROTOTYPE CHỜ KIỂM CHỨNG |
+| DOC-004 | DATA_MODEL.md | Mô hình dữ liệu | 1.0.3 | BASELINE KHÁI NIỆM ĐÃ DUYỆT; SCHEMA VẬT LÝ CHỜ THIẾT KẾ |
 | DOC-005 | ROADMAP.md | Lộ trình phát triển | 1.0.7 | ĐỀ XUẤT |
 | DOC-006 | ENGINE_COMPARISON.md | So sánh công cụ phát triển game | 1.0.1 | ĐỀ XUẤT |
 | DOC-007 | PROTOTYPE_PLAN.md | Kế hoạch bản thử nghiệm kỹ thuật | 1.0.1 | ĐỀ XUẤT |
 | DOC-008 | DEVELOPMENT_SETUP.md | Thiết lập môi trường phát triển | 1.0.1 | ĐỀ XUẤT |
 | DOC-009 | DANH_MUC_TAI_LIEU.md | Danh mục tài liệu chuẩn của dự án | 1.0.8 | ĐÃ XÁC MINH |
 | DOC-010 | BAO_CAO_RA_SOAT_HOP_NHAT.md | Báo cáo rà soát và hợp nhất | 1.1.0 | ĐÃ XÁC MINH |
-| DOC-011 | PSCIS_PLAYER_DNA.md | Đặc tả PSCIS và Player DNA | 1.0.0 | ĐỀ XUẤT |
-| DOC-012 | AI_NHAN_THUC_CAU_THU.md | Bộ máy AI nhận thức và quyết định cầu thủ | 1.0.0 | ĐỀ XUẤT |
-| DOC-013 | KINH_TE_BOX_DRAW.md | Kinh tế cày chay và Box Draw | 1.0.0 | ĐỀ XUẤT |
+| DOC-011 | PSCIS_PLAYER_DNA.md | Đặc tả PSCIS và Player DNA | 1.0.1 | KHUNG ĐÃ DUYỆT; CHI TIẾT CHỜ ĐẶC TẢ |
+| DOC-012 | AI_NHAN_THUC_CAU_THU.md | Bộ máy AI nhận thức và quyết định cầu thủ | 1.0.1 | NGUYÊN TẮC ĐÃ DUYỆT; THUẬT TOÁN CHỜ PROTOTYPE |
+| DOC-013 | KINH_TE_BOX_DRAW.md | Kinh tế cày chay và Box Draw | 1.0.1 | NGUYÊN TẮC ĐÃ DUYỆT; CÂN BẰNG CHỜ MÔ PHỎNG |
 | DOC-014 | BAO_CAO_RA_SOAT_WORKBOOK_NEN_TANG_V1.md | Báo cáo rà soát workbook nền tảng dữ liệu V1 | 1.0.0 | ĐÃ XÁC MINH KẾT QUẢ RÀ SOÁT |
-| DOC-015 | DE_XUAT_BAN_DO_THUC_THE_DINH_DANH_V0_1.md | Bản đồ thực thể và định danh V0.1 | 0.1.6 | ĐỀ XUẤT — CHƯA DUYỆT (Q-001 đến Q-005 ĐÃ XÁC NHẬN) |
+| DOC-015 | DE_XUAT_BAN_DO_THUC_THE_DINH_DANH_V0_1.md | Bản đồ thực thể và định danh V0.1 | 0.1.7 | ĐÃ DUYỆT BASELINE KHÁI NIỆM (Q-001 đến Q-007) |
 
 ## 3. Quyết định kiến trúc
 
@@ -51,4 +51,4 @@
 - Tài liệu bị thay thế vẫn phải giữ lịch sử và liên kết tới tài liệu thay thế.
 - Tên tệp có thể giữ thuật ngữ tiếng Anh để tương thích lịch sử/kỹ thuật; nội dung mới ưu tiên tiếng Việt.
 - DOC-014 xác nhận kết quả rà soát workbook; các kiến nghị trong báo cáo chưa phải quyết định thiết kế đã duyệt.
-- DOC-015 là phương án thiết kế AUD-001; chưa được dùng làm schema chuẩn cho đến khi được duyệt.
+- DOC-015 v0.1.7 là baseline khái niệm AUD-001 đã được duyệt; không đồng nghĩa schema vật lý/migration/import đã nghiệm thu.
