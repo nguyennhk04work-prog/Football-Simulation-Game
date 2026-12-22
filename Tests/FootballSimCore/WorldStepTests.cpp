@@ -466,6 +466,52 @@ void testAcceleratedObliqueDynamicPlayerManifold() {
            "oblique dynamic manifold conserves requested simulation time");
 }
 
+WorldStepInput obliqueDynamicManifoldInput() {
+    WorldStepInput input{1.05, {{-2.0, 0.0, 0.0}, 0.25},
+                         {{2.0, 0.0, 0.0}, 1.0}, {},
+                         {
+                             {20U, {{0.3, 0.4, -1.0}, {0.3, 0.4, 1.0}, 0.25},
+                              {{}, 1.0}, {}},
+                             {10U, {{0.3, -0.4, -1.0}, {0.3, -0.4, 1.0}, 0.25},
+                              {{}, 1.0}, {}}
+                         },
+                         0.2, 0.8, 8U, 42U};
+    input.ballAcceleration = {0.1, 0.0, 0.0};
+    input.multiContactManifold = testManifoldConfig();
+    return input;
+}
+
+void testAcceleratedManifoldSolverFailureDoesNotCommit() {
+    auto input = obliqueDynamicManifoldInput();
+    input.multiContactManifold->maxSolverIterations = 1U;
+    input.multiContactManifold->solverResidualTolerance = 1e-12;
+    const auto result = stepWorld(input);
+    expect(result.status == WorldStepStatus::NumericalUncertainty,
+           "non-converged normal PGS rejects the complete manifold");
+    expect(result.events.empty() && result.elapsedSeconds == 0.0 &&
+               result.remainingSeconds == input.durationSeconds,
+           "solver failure does not partially commit events or simulation time");
+    expect(result.ball.center.x == input.ball.center.x &&
+               result.ballBody.velocity.x == input.ballBody.velocity.x,
+           "solver failure preserves ball state");
+    for (std::size_t i = 0; i < result.players.size(); ++i) {
+        expect(result.players[i].body.velocity.x == input.players[i].body.velocity.x &&
+                   result.players[i].body.velocity.y == input.players[i].body.velocity.y,
+               "solver failure preserves dynamic player velocities");
+    }
+}
+
+void testAcceleratedManifoldContactBudgetFailsWithoutCommit() {
+    auto input = simultaneousAcceleratedPlayersInput();
+    input.maxContactIterations = 1U;
+    const auto result = stepWorld(input);
+    expect(result.status == WorldStepStatus::ContactIterationLimitReached,
+           "manifold larger than remaining contact budget is rejected");
+    expect(result.events.empty() && result.elapsedSeconds == 0.0 &&
+               result.remainingSeconds == input.durationSeconds,
+           "contact budget exhaustion does not partially commit a manifold");
+}
+
 void testAcceleratedMixedPlanePlayerManifoldFailsClosed() {
     WorldStepInput input{1.0, {{0.0, 0.0, 5.0}, 0.5},
                          {{0.0, 0.0, -10.0}, 1.0}, {},
@@ -537,6 +583,8 @@ int main() {
     testAcceleratedTwoPlayerManifoldCommitsAtomically();
     testAcceleratedTwoPlayerManifoldIsPermutationInvariant();
     testAcceleratedObliqueDynamicPlayerManifold();
+    testAcceleratedManifoldSolverFailureDoesNotCommit();
+    testAcceleratedManifoldContactBudgetFailsWithoutCommit();
     testAcceleratedMixedPlanePlayerManifoldFailsClosed();
     testAcceleratedManifoldGeometryFailureDoesNotCommit();
     testDuplicateIdsRejected();
