@@ -1,7 +1,7 @@
 # QLDA-004 — Báo cáo trạng thái dự án
 
 - **Mã tài liệu:** QLDA-004
-- **Phiên bản:** 1.3.2
+- **Phiên bản:** 1.3.3
 - **Trạng thái:** ĐÃ XÁC MINH tại thời điểm 2026-12-22
 - **Ngày cập nhật:** 2026-12-22
 - **Mục đích:** Điểm bắt đầu nhanh cho mọi cuộc trò chuyện và phiên làm việc mới.
@@ -648,3 +648,13 @@ Trước khi thay đổi nội dung đã duyệt, kiểm tra sổ quyết địn
 - Coverage đã xác minh: **25/67 executable synthetic (37.3%), 17/67 typed-draft partial, 25/67 design-only**. AG, CC, DR, TB và CR đều có fixture/test/CLI evidence cho toàn bộ scenario rows.
 - Domain/measurement approval và empirical validation vẫn pending. Không thêm target geometry, trajectory, pace, receiver-contest threshold, score, OVR/G10, DB integration hay runtime gameplay.
 - Bước tiếp theo: TECH_11 Finishing (FN-01..FN-05 theo DOC-062), tách target intent, strike execution, goalkeeper save, block/deflection và outcome attribution; không suy ra target intent khi không được khai báo trước.
+
+
+## 18. Xác minh tiếp nối — hoàn tất TECH_11 Finishing FN-01..FN-05 (2026-12-22)
+
+- Bổ sung năm fixture: FN-01 controlled shot có target khai báo trước strike; FN-02 không có target intent nên target-plane metric UNAVAILABLE; FN-03 execution descriptor tách khỏi goalkeeper save; FN-04 poor target-plane descriptor không được đổi thành accurate chỉ vì có goal sau keeper error/deflection; FN-05 defender block trước shooter contact nên BLOCKED_BEFORE_CONTACT.
+- Năm focused tests và bước TECH_11 CLI được thêm vào workflow. FN-05 expected denominator rule ID được căn chỉnh với actual exclusion rule trước khi xác minh cuối; không nới validator.
+- GitHub Actions [run #181](https://github.com/nguyennhk04work-prog/Football-Simulation-Game/actions/runs/51031296510) SUCCESS trên compile, W0 tests, registry 88 thuộc tính, W1 schema/semantic tests, PHY_03 CLI, TECH_03 CLI, TECH_04 CLI, TECH_08 CLI, TECH_09 CLI và TECH_11 CLI.
+- Coverage đã xác minh: **30/67 executable synthetic (44.8%), 17/67 typed-draft partial, 20/67 design-only**. AG, CC, DR, TB, CR và FN đều có fixture/test/CLI evidence cho toàn bộ scenario rows.
+- Domain/measurement approval và empirical validation vẫn pending. Không thêm target-intent inference, target-plane threshold, accuracy score, goalkeeper rating, OVR/G10, DB integration hay runtime gameplay.
+- Bước tiếp theo: BALL_03 Shielding (SH-01..SH-05), tách pressure eligibility, exposed-ball/access path, intentional release và interruption/censoring; không suy diễn mất bóng do shielding khi nguyên nhân không quy được.
