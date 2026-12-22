@@ -151,3 +151,18 @@ Người dùng xác nhận: “Tôi duyệt toàn bộ các đề xuất mặc �
 - **Phạm vi ảnh hưởng:** numerical layer cho accelerated CCD; không thay đổi OVR/G10, Player DNA, workbook AUD-002, schema dữ liệu, card economy hoặc gameplay binding.
 - **Tài liệu liên quan:** DOC-093, DOC-092.
 - **Quyết định bị thay thế:** Không có.
+
+## Quyết định bổ sung — DEC-030 — 2026-12-22
+
+| Mã quyết định | Nội dung | Trạng thái | Ranh giới / điều kiện |
+|---|---|---|---|
+| DEC-030 | Chấp thuận DOC-094: tách impact restitution khỏi persistent support; deterministic PGS với accumulated normal multipliers, residual/iteration cap; chỉ gom contact khi TOI brackets thỏa intersection/hull-width; giai đoạn đầu chỉ normal support, không warm-start qua World-Step | ĐÃ DUYỆT — HƯỚNG KỸ THUẬT | Cho phép triển khai theo DOC-094. Không đồng nghĩa nghiệm thu solver hoặc production physics. Mọi trạng thái không hội tụ/không chắc chắn phải fail-closed; static-support helper phase 1 chỉ dùng cho fixed/constant-velocity support normals đã giới hạn trong DOC-094. Người duyệt: Project owner; ngày 2026-12-22. |
+
+### Bản ghi chi tiết DEC-030
+- **Bối cảnh:** DOC-093 fail-closed khi World-Step gặp post-impact/resting contact chưa có support solver; repeated accelerated rebounds chưa hoàn thiện.
+- **Nội dung quyết định:** Chấp thuận tách impact và resting support; PGS deterministic trên accumulated normal multipliers; manifold clustering dựa trên TOI interval; fail-closed khi không hội tụ; normal support trước, static friction/rolling/spin sau; không warm-start qua World-Step ở phiên bản đầu.
+- **Trạng thái:** ĐÃ DUYỆT — HƯỚNG KỸ THUẬT; implementation và verification theo từng phase.
+- **Người/nguồn phê duyệt:** Project owner, xác nhận “Duyệt. Tiếp tục.” ngày 2026-12-22.
+- **Phạm vi ảnh hưởng:** C++ Simulation Core / World-Step; không thay đổi Player DNA, AUD-002, OVR/G10, PSCIS, economy hoặc engine decision.
+- **Tài liệu liên quan:** DOC-094, DOC-093, DOC-088.
+- **Quyết định bị thay thế:** Không có.
