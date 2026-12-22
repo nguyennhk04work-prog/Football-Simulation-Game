@@ -935,5 +935,6 @@ Trước khi thay đổi nội dung đã duyệt, kiểm tra sổ quyết địn
 - Extended the swept ball-foot gate to support linear foot-capsule translation via relative-motion CCD; the ball and capsule may both move linearly during the normalized step.
 - Contact point is transformed back to world space at time of impact. Added tests for a translating foot reaching a stationary ball and for a foot moving away without false contact.
 - GitHub Actions [run #54](https://github.com/nguyennhk04work-prog/Football-Simulation-Game/actions/runs/51048487893) SUCCESS on commit `3dde28f10e610da508408e502e76402afe00ce66`; [run #55](https://github.com/nguyennhk04work-prog/Football-Simulation-Game/actions/runs/51048518569) SUCCESS on commit `21f7c8cd6f6fa3e1302c46369c222601d2a1108f`. Configure, warning-as-error Build and all CTest suites passed.
+- Added validation test rejecting non-finite foot translation. GitHub Actions [run #56](https://github.com/nguyennhk04work-prog/Football-Simulation-Game/actions/runs/51048752156) SUCCESS on commit `f0c83c207d882216c85af2972fdcbc021ae24954`; Configure, warning-as-error Build and all CTest suites passed.
 - Scope remains constant linear translation; rotation, deformation, accelerated motion and empirical calibration are not included.
 - Technical record: DOC-085.
