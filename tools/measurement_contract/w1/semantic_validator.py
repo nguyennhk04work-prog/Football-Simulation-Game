@@ -179,6 +179,9 @@ def validate_semantics(doc: dict[str, Any]) -> list[str]:
 
     for annotation in annotations:
         aid = annotation.get("annotation_id", "<missing>")
+        if (annotation.get("construct") == "CATCHABILITY"
+                and annotation.get("ground_truth_basis") == "EVENTUAL_CATCH_RESULT"):
+            errors.append(f"SEM_CIRCULAR_CATCHABILITY_GROUND_TRUTH:{aid}")
         target = annotation.get("target_id")
         if target not in opportunity_ids and target not in event_ids and target not in observation_ids:
             errors.append(f"SEM_DANGLING_ANNOTATION_TARGET:{aid}:{target}")
