@@ -1,7 +1,7 @@
 # DOC-073 — AUD-002 W1 Schema v0.5.0 Typed Extension Draft
 
 - **Document ID:** DOC-073
-- **Version:** 0.1.3
+- **Version:** 0.1.4
 - **Date:** 2026-12-22
 - **Status:** ADDITIVE SCHEMA DRAFT — STRUCTURAL + DRAFT-ONLY SEMANTIC CHECKS IN CI; NOT DOMAIN OR PRODUCTION APPROVED
 - **Artifact:** `schemas/aud002_w1/fixture.schema.v0.5.0.draft.json`
@@ -164,3 +164,12 @@ GitHub Actions run [#61](https://github.com/nguyennhk04work-prog/Football-Simula
 The draft semantic harness now resolves `reachability_adjudication_ref` against the common envelope `annotations[].annotation_id`, verifies that the annotation targets the same canonical reception opportunity, resolves both evidence-window event references, and rejects a reversed evidence window when timestamps are available. Two synthetic negative tests cover a dangling adjudication reference and an annotation targeting a different opportunity.
 
 The synthetic annotation is explicitly UNRESOLVED and NOT_CALIBRATED; it does not encode a reachable/unreachable football judgment. These checks establish reference integrity only. They do not define the reachable envelope, collision/deflection eligibility, uncertainty model, confidence semantics, or adjudication rubric. The production v0.4.0 schema/validator/CLI remain unchanged.
+
+
+### 8.4 Shared first-touch deduplication assertion reference checks — 2026-12-22
+
+The draft semantic harness now resolves `deduplication_assertion_ref` against the common annotation namespace, requires the annotation target to equal the canonical `first_contact_event_id`, resolves both evidence-window event references, and rejects a reversed evidence window when timestamps are available. Two new synthetic negative tests cover a dangling assertion reference and an assertion targeting a different event. The existing duplicate canonical event/opportunity/denominator guards remain in place.
+
+GitHub Actions run [#69](https://github.com/nguyennhk04work-prog/Football-Simulation-Game/actions/runs/51015874211) completed SUCCESS, including W0 tests, 88-attribute registry structure validation, W1 schema/semantic tests and all five PHY_03 CLI fixtures.
+
+**Boundary:** this verifies that a deduplication assertion is present and internally points to the canonical contact event. It does not prove that two distinct event IDs are aliases of the same physical contact. That needs an approved upstream identity/evidence rule. The synthetic assertion remains UNRESOLVED/NOT_CALIBRATED; no score, OVR/G10, production v0.4.0 or gameplay runtime behavior changes.
