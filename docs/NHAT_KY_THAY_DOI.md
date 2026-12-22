@@ -242,3 +242,6 @@
 
 
 | 2026-12-22 | CHG-073 | AUD-002 — phân tích sâu cụm OVL-012 | Đối chiếu workbook V2.1 sheets 04, 20, 27, 36, 37 và DOC-035; tạo DOC-047 phân biệt bảy cấu trúc: nhận thức/cue detection, biểu diễn không gian, dự báo, ước lượng rủi ro, lựa chọn hành động, vận dụng chiến thuật theo pha và thích nghi qua nhiều lần phơi nhiễm. Bổ sung chuỗi kiểm thử, kiểm soát information envelope/occlusion, reference-action ownership, uncertainty, opportunity denominator, temporal leakage và ablation với thuộc tính miền. Đăng ký DOC-047 trong danh mục. Không đổi data class, không merge thuộc tính, không tạo measure ID/scoring, không mở OVR/runtime binding. | PROPOSAL — DOMAIN REVIEW REQUIRED |
+
+
+| 2026-12-22 | CHG-074 | AUD-002 — phân tích sâu cụm OVL-013 | Đối chiếu workbook V2.1 sheets 04, 21, 27, 36, 37 và DOC-035; tạo DOC-048 phân biệt chất lượng vị trí (ATTACK_01), quỹ đạo di chuyển không bóng (ATTACK_02), di chuyển chuyên biệt trong vòng cấm (ATTACK_03), đồng bộ thời điểm chạy (ATTACK_04) và nhận diện/chuyển hóa khoảng trống (ATTACK_05). Bổ sung kiểm soát role/instruction, opportunity, offside timestamp, decoy/pinning, teammate attribution, multiple-valid-space và physical confounds. Đăng ký DOC-048 trong danh mục. Không đổi data class, không merge thuộc tính, không tạo measure ID/scoring, không mở OVR/runtime binding. | PROPOSAL — DOMAIN REVIEW REQUIRED |
