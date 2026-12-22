@@ -321,3 +321,17 @@ Trước khi thay đổi nội dung đã duyệt, kiểm tra sổ quyết địn
 - DOC-066 là implementation plan, không phải implementation result. DOC-061/062 vẫn chờ domain/measurement approval; complete-case/censoring-aware estimand chưa được chuyên gia phê duyệt; V2.2 workbook chưa được kiểm tra độc lập.
 - Đã đăng ký DOC-066 và CHG-095. Không sửa workbook/source definitions, gameplay, scoring, OVR/G10 hoặc runtime.
 - Gate tiếp theo: kiểm tra cấu trúc thư mục/dependency policy của repository, chốt phương án JSON Schema engine, rồi mới triển khai schema và W1 validator theo hướng additive.
+
+
+## Cập nhật trạng thái AUD-002 — W1 validator implementation candidate
+
+- Đã triển khai JSON Schema Draft 2020-12 candidate tại `schemas/aud002_w1/fixture.schema.json`, W1 package độc lập tại `tools/measurement_contract/w1/`, CLI và bộ test.
+- Dependency `jsonschema==4.23.0` được pin riêng trong `requirements-w1.txt`; W0 tiếp tục standard-library-only, không sửa module/test W0.
+- GitHub Actions run [51004438026](https://github.com/nguyennhk04work-prog/Football-Simulation-Game/actions/runs/51004438026) SUCCESS: compileall, W0 unit tests, 88-attribute registry validator, W1 schema/semantic tests và CLI trên 3 fixture PHY_03 synthetic.
+- Workflow được cập nhật để chạy lại W1 khi W1 package, schema, dependency hoặc fixture W1 thay đổi.
+- DOC-067 ghi nhận implementation và giới hạn. DOC-063 vẫn là schema candidate; DOC-061/062 và denominator/estimand policy vẫn cần domain/measurement approval.
+- Chỉ có 3/67 scenario rows và 1/14 fixture groups được kiểm tra bằng máy. Không suy rộng kết quả này sang 88 thuộc tính hoặc toàn bộ W1.
+- Source workbook V2.2/provenance chưa được xác minh độc lập trong lượt này; production vocabulary/dictionary, DB/DDL, migration, import/telemetry integration chưa có.
+- OVR/G10, scoring, thresholds, measure IDs và runtime binding tiếp tục khóa; DEC-027 vẫn cấm independent scoring cho TECH_02/BALL_01 shared track.
+
+**Ưu tiên tiếp theo:** (1) review domain/measurement cho PHY_03 eligibility, endpoint completeness và denominator/estimand; (2) mở rộng validator tests theo DOC-063 cross-record rules và các negative fixtures; (3) chọn fixture group tiếp theo sau khi protocol cung cấp đủ evidence, không tự tạo ground truth; (4) sau đó mới thiết kế DB integration/migration.
