@@ -48,3 +48,32 @@ Sổ này ghi các quyết định có ảnh hưởng đến dự án. Chỉ m�
 - Phạm vi ảnh hưởng:
 - Tài liệu liên quan:
 - Quyết định bị thay thế (nếu có):
+
+
+## Đề xuất mới ghi nhận từ bản lộ trình hợp nhất ngày 2026-12-22
+
+Các mục dưới đây **chưa được duyệt**. Việc ghi vào sổ chỉ xác nhận đã tiếp nhận đề xuất, không tạo hiệu lực quyết định.
+
+| Mã quyết định | Nội dung đề xuất | Trạng thái | Tài liệu |
+|---|---|---|---|
+| DEC-014 | Mở rộng trải nghiệm theo ba trụ cột tham chiếu: mô phỏng kiểu PES, sự kiện/thử thách kiểu FC 25, mùa thẻ phân tầng kiểu FO3; không sao chép tài sản/nội dung độc quyền | ĐỀ XUẤT | DOC-005 |
+| DEC-015 | Hỗ trợ online đấu bạn bè bên cạnh lõi offline-first | ĐỀ XUẤT | DOC-005 |
+| DEC-016 | OVR trong khoảng 40–99, 99 là trần cực hiếm; độ hiếm không đồng nghĩa sức mạnh | ĐỀ XUẤT | DOC-013 |
+| DEC-017 | Không nạp tiền; kinh tế cày chay; không Team Color, chỉ Mini Color +3 | ĐỀ XUẤT | DOC-013 |
+| DEC-018 | PSCIS bốn tầng: Player → Player Season Profile → Card Variant → Card Inventory | ĐỀ XUẤT | DOC-011 |
+| DEC-019 | Player DNA gồm chín nhóm thuộc tính: Kỹ thuật, Thể chất, Tư duy, Tấn công, Phòng ngự, Thủ môn, Tương tác bóng, Chuyển động, Phong độ | ĐỀ XUẤT | DOC-011 |
+| DEC-020 | Sở trường/đặc tính ẩn phân cấp Đồng/Bạc/Vàng và kích hoạt theo ngữ cảnh | ĐỀ XUẤT | DOC-011 |
+| DEC-021 | AI nhận thức giới hạn, scan sân trước khi nhận bóng, quyết định từ chiến thuật HLV + DNA + tình huống, có sai số có nguyên nhân | ĐỀ XUẤT | DOC-012 |
+| DEC-022 | Box Draw rút không hoàn lại, chống trùng trong box, lịch sử minh bạch và Pity tùy chọn | ĐỀ XUẤT | DOC-013 |
+| DEC-023 | Ba loại tài nguyên cày chay: Match GP, Event Tokens, Scout Fragments | ĐỀ XUẤT | DOC-013 |
+| DEC-024 | Ưu tiên xác minh dữ liệu cầu thủ 5 giải VĐQG hàng đầu châu Âu mùa 2026/27 trước khi chấm chỉ số/gán DNA | ĐỀ XUẤT | DOC-005 |
+| DEC-025 | Dùng SS 26/27 làm mùa khởi tạo cho hệ thống mùa thẻ | ĐỀ XUẤT | DOC-005 |
+| DEC-026 | Thử nghiệm Unreal Engine 5 (C++/Blueprint/Motion Matching), Unity dự phòng | ĐỀ XUẤT; thay thế phạm vi DEC-011 nếu được duyệt | DOC-005, DOC-003 |
+
+### Ghi chú cần làm rõ
+- PSCIS là tên viết tắt làm việc; cần xác nhận tên đầy đủ và ý nghĩa.
+- “5 giải hàng đầu” cần xác định chính xác danh sách giải, mùa và quy tắc chuyển nhượng/đăng ký.
+- Online đấu bạn bè cần kiến trúc mạng, đồng bộ, lưu trữ và xử lý cheat/rollback; không làm suy yếu offline.
+- Pity, chống trùng, Mini Color và quy tắc Box Draw cần đặc tả toán học và kiểm thử kinh tế.
+- Việc dùng tên/hình ảnh cầu thủ thật cần xác minh nguồn và quyền sử dụng.
+- Chưa xác minh workbook 16 sheet, workbook SS 26/27 hoặc danh sách 25 cầu thủ từ repository; các nội dung đó hiện chỉ là thông tin người dùng báo cáo.
