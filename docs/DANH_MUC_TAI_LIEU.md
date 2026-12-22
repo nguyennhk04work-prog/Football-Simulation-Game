@@ -1,7 +1,7 @@
 # DOC-009 — Danh mục tài liệu chuẩn của dự án
 
 - **Mã tài liệu:** DOC-009
-- **Phiên bản:** 1.5.4
+- **Phiên bản:** 1.5.5
 - **Trạng thái:** ĐÃ XÁC MINH
 - **Ngày cập nhật:** 2026-12-22
 - **Định nghĩa:** Danh mục tra cứu tài liệu chính thức trong kho dự án.
@@ -14,8 +14,8 @@
 | QLDA-001 | QUY_CHE_QUAN_LY_DU_AN.md | Quy chế quản lý dự án | 1.1.0 | ĐÃ DUYỆT |
 | QLDA-002 | SO_DANG_KY_QUYET_DINH.md | Sổ đăng ký quyết định | 1.0.2 | ĐÃ DUYỆT |
 | QLDA-003 | QUY_CHUAN_MA_VA_PHAN_LOAI.md | Quy chuẩn mã, trạng thái và phiên bản | 1.0.0 | ĐÃ DUYỆT |
-| QLDA-004 | BAO_CAO_TRANG_THAI_DU_AN.md | Báo cáo trạng thái dự án | 1.2.3 | ĐÃ XÁC MINH |
-| QLDA-005 | NHAT_KY_THAY_DOI.md | Nhật ký thay đổi dự án | 1.8.18 | ĐANG THEO DÕI |
+| QLDA-004 | BAO_CAO_TRANG_THAI_DU_AN.md | Báo cáo trạng thái dự án | 1.2.6 | ĐÃ XÁC MINH |
+| QLDA-005 | NHAT_KY_THAY_DOI.md | Nhật ký thay đổi dự án | 1.8.19 | ĐANG THEO DÕI |
 
 ## 2. Tài liệu dự án
 
@@ -129,7 +129,7 @@ Các tài liệu DOC-017 đến DOC-043 là hồ sơ phân tích/kiểm thử b�
 
 | DOC-072 | DOC-072_AUD002_W1_TYPED_EXTENSION_DECISION_REGISTER.md | Bảng quyết định field-level cho cognition ATTACK_05/DEF_01 và shared first-touch DEC-027; phân biệt structural rules, representation recommendations, domain decisions và architecture decisions | ENGINEERING DECISION REGISTER — DOMAIN SEMANTICS OPEN |
 
-| DOC-073 | DOC-073_AUD002_W1_SCHEMA_V0_5_0_TYPED_EXTENSION_DRAFT.md | Mô tả schema JSON v0.5.0 draft cho cognition ATTACK_05/DEF_01 và shared first-touch; v0.1.7; có meta-schema, structural tests và draft-only semantic reference/chronology + first-touch identity/denominator/reachability/dedup-assertion + namespaced source-event idempotency guards, chưa nối production CLI | ADDITIVE DRAFT — STRUCTURAL + SEMANTIC TESTS IN CI; NOT DOMAIN APPROVED |
+| DOC-073 | DOC-073_AUD002_W1_SCHEMA_V0_5_0_TYPED_EXTENSION_DRAFT.md | Mô tả schema JSON v0.5.0 draft cho cognition ATTACK_05/DEF_01 và shared first-touch; v0.1.8; có meta-schema, structural tests và draft-only semantic reference/chronology + first-touch identity/denominator/reachability/dedup-assertion + namespaced source-event idempotency guards, chưa nối production CLI | ADDITIVE DRAFT — STRUCTURAL + SEMANTIC TESTS IN CI; NOT DOMAIN APPROVED |
 
 
-| DOC-074 | DOC-074_AUD002_W1_SCENARIO_COVERAGE_MATRIX_AND_GAP_AUDIT.md | Ma trận coverage 67 scenario rows/13 fixture groups/14 attribute IDs; companion CSV tại data/measurement_contract/w1/coverage_matrix.csv | 0.2.0 | ENGINEERING COVERAGE AUDIT — CHƯA DOMAIN/MEASUREMENT APPROVED |
+| DOC-074 | DOC-074_AUD002_W1_SCENARIO_COVERAGE_MATRIX_AND_GAP_AUDIT.md | Ma trận coverage 67 scenario rows/13 fixture groups/14 attribute IDs; companion CSV tại data/measurement_contract/w1/coverage_matrix.csv | 0.2.1 | ENGINEERING COVERAGE AUDIT — CHƯA DOMAIN/MEASUREMENT APPROVED |
