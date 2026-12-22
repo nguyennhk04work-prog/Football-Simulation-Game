@@ -829,3 +829,14 @@ Trước khi thay đổi nội dung đã duyệt, kiểm tra sổ quyết địn
 - GitHub Actions [C++ Simulation Core run #14](https://github.com/nguyennhk04work-prog/Football-Simulation-Game/actions/runs/51039789236) SUCCESS trên commit `7729d494efe503afa0fa9d2d01907852d688e9cb`: CMake Configure, warning-as-error Build và toàn bộ CTest (player, ball, collision) đều pass.
 - Giới hạn: chưa có collision response/impulse, CCD/swept query, broad phase, world manager, capsule-capsule/mesh/post/net, player limb colliders hoặc Unreal integration. Không có kích thước collider gameplay được hiệu chuẩn.
 - Hồ sơ kỹ thuật: DOC-077.
+
+
+## 37. Swept sphere CCD query — GitHub Actions #15–#17 pending (2026-12-22)
+
+- Bổ sung `sweepSphereAgainstSphere(startCenter, endCenter, movingRadius, target)`: truy vấn earliest time-of-impact trên khoảng thời gian chuẩn hóa [0,1] cho sphere chuyển động tuyến tính và target sphere đứng yên.
+- Kết quả gồm timeFraction, normal hướng từ target tới moving sphere, contact point trên bề mặt target và penetration; initial overlap trả time=0; exact tangency được tính là hit.
+- Dùng extended intermediate precision cho phương trình bậc hai; public API vẫn double.
+- Tests bao phủ fast pass-through, TOI, initial overlap, stationary miss, miss, tangency và invalid inputs.
+- CI #15–#17 được kích hoạt bởi ba commit tách biệt; cần xác nhận run mới nhất bao gồm cả source và tests trước khi đánh dấu pass.
+- Giới hạn: target sphere đứng yên, tuyến tính, query-only; chưa swept sphere-capsule, accelerated/rotational sweep, response, broad phase, pair cache, event lifecycle hay world integration. Không tuyên bố loại bỏ toàn bộ tunneling.
+- Hồ sơ kỹ thuật: DOC-078.
