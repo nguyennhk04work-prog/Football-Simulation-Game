@@ -1,0 +1,171 @@
+"""Draft-only semantic guards for AUD-002 W1 schema v0.5.0.
+
+Intentionally not imported by the production v0.4.0 CLI/validator.
+Checks only unambiguous identity, reference, actor-consistency and event-time rules.
+Does not decide visibility eligibility, cue taxonomy, response timeout, reachability,
+reception lifecycle, outcome scoring or denominator semantics.
+"""
+from __future__ import annotations
+
+from datetime import datetime
+from typing import Any
+
+
+def _parse_time(value: Any):
+    if not isinstance(value, str):
+        return None
+    try:
+        return datetime.fromisoformat(value.replace("Z", "+00:00"))
+    except ValueError:
+        return None
+
+
+def validate_v050_extensions(doc: dict[str, Any]) -> list[str]:
+    """Return stable error codes for typed v0.5 draft extension integrity."""
+    errors: list[str] = []
+    extensions = doc.get("extensions", {})
+    if not isinstance(extensions, dict):
+        return errors
+
+    events = {x.get("event_id"): x for x in doc.get("events", []) if x.get("event_id")}
+    observations = {x.get("observation_id"): x for x in doc.get("observations", []) if x.get("observation_id")}
+    opportunities = {x.get("opportunity_id"): x for x in doc.get("opportunities", []) if x.get("opportunity_id")}
+    actor_id = doc.get("actor", {}).get("actor_id")
+    event_times = {key: _parse_time(value.get("timestamp")) for key, value in events.items()}
+
+    def event_ref(ref: Any, code: str, owner: str):
+        if ref not in events:
+            errors.append(f"{code}:{owner}:{ref}")
+            return None
+        return events[ref]
+
+    def evidence_refs(refs: Any, anchor_event_id: Any, code: str, owner: str):
+        anchor = event_times.get(anchor_event_id)
+        for ref in refs or []:
+            if ref not in events and ref not in observations:
+                errors.append(f"{code}:{owner}:{ref}")
+                continue
+            evidence_event_id = ref if ref in events else observations[ref].get("event_id")
+            evidence_time = event_times.get(evidence_event_id)
+            if evidence_time is None:
+                errors.append(f"V050_EVIDENCE_EVENT_UNRESOLVED:{owner}:{ref}:{evidence_event_id}")
+            elif anchor is not None and evidence_time > anchor:
+                errors.append(f"V050_HINDSIGHT_EVIDENCE:{owner}:{ref}:{anchor_event_id}")
+
+    for namespace in ("ATTR_ATTACK_05", "ATTR_DEF_01"):
+        ext = extensions.get(namespace)
+        if not isinstance(ext, dict):
+            continue
+        views = {x.get("actor_view_id"): x for x in ext.get("actor_view", []) if x.get("actor_view_id")}
+        cues = {x.get("cue_id"): x for x in ext.get("cue_windows", []) if x.get("cue_id")}
+        non_cues = {x.get("non_cue_opportunity_id"): x for x in ext.get("non_cue_opportunities", []) if x.get("non_cue_opportunity_id")}
+
+        for view in ext.get("actor_view", []):
+            vid = view.get("actor_view_id", "<missing>")
+            if view.get("actor_id") != actor_id:
+                errors.append(f"V050_ACTOR_VIEW_ACTOR_MISMATCH:{namespace}:{vid}")
+            event_ref(view.get("event_id"), "V050_DANGLING_ACTOR_VIEW_EVENT", f"{namespace}:{vid}")
+            evidence_refs(view.get("evidence_refs"), view.get("event_id"), "V050_DANGLING_ACTOR_VIEW_EVIDENCE", f"{namespace}:{vid}")
+
+        for cue in ext.get("cue_windows", []):
+            cid = cue.get("cue_id", "<missing>")
+            if cue.get("actor_id") != actor_id:
+                errors.append(f"V050_CUE_ACTOR_MISMATCH:{namespace}:{cid}")
+            event_ref(cue.get("onset_event_id"), "V050_DANGLING_CUE_ONSET", f"{namespace}:{cid}")
+            if cue.get("closure_event_id"):
+                event_ref(cue.get("closure_event_id"), "V050_DANGLING_CUE_CLOSURE", f"{namespace}:{cid}")
+            view = views.get(cue.get("actor_view_ref"))
+            if view is None:
+                errors.append(f"V050_DANGLING_CUE_ACTOR_VIEW:{namespace}:{cid}:{cue.get('actor_view_ref')}")
+            elif view.get("actor_id") != cue.get("actor_id"):
+                errors.append(f"V050_CUE_VIEW_ACTOR_MISMATCH:{namespace}:{cid}")
+            evidence_refs(cue.get("evidence_refs"), cue.get("onset_event_id"), "V050_DANGLING_CUE_EVIDENCE", f"{namespace}:{cid}")
+
+        for item in ext.get("non_cue_opportunities", []):
+            nid = item.get("non_cue_opportunity_id", "<missing>")
+            if item.get("actor_id") != actor_id:
+                errors.append(f"V050_NON_CUE_ACTOR_MISMATCH:{namespace}:{nid}")
+            event_ref(item.get("event_id"), "V050_DANGLING_NON_CUE_EVENT", f"{namespace}:{nid}")
+            evidence_refs(item.get("evidence_refs"), item.get("event_id"), "V050_DANGLING_NON_CUE_EVIDENCE", f"{namespace}:{nid}")
+
+        for response in ext.get("detection_responses", []):
+            rid = response.get("response_id", "<missing>")
+            if response.get("actor_id") != actor_id:
+                errors.append(f"V050_DETECTION_ACTOR_MISMATCH:{namespace}:{rid}")
+            cue_id, non_cue_id = response.get("cue_id"), response.get("non_cue_opportunity_id")
+            if cue_id:
+                cue = cues.get(cue_id)
+                if cue is None:
+                    errors.append(f"V050_DANGLING_DETECTION_CUE:{namespace}:{rid}:{cue_id}")
+                elif cue.get("actor_id") != response.get("actor_id"):
+                    errors.append(f"V050_DETECTION_CUE_ACTOR_MISMATCH:{namespace}:{rid}")
+                anchor_id = response.get("detection_event_id")
+                if anchor_id:
+                    event_ref(anchor_id, "V050_DANGLING_DETECTION_EVENT", f"{namespace}:{rid}")
+                    onset_time = event_times.get(cue.get("onset_event_id")) if cue else None
+                    detection_time = event_times.get(anchor_id)
+                    if onset_time is not None and detection_time is not None and detection_time < onset_time:
+                        errors.append(f"V050_DETECTION_PRECEDES_CUE:{namespace}:{rid}")
+            elif non_cue_id:
+                non_cue = non_cues.get(non_cue_id)
+                if non_cue is None:
+                    errors.append(f"V050_DANGLING_DETECTION_NON_CUE:{namespace}:{rid}:{non_cue_id}")
+                elif non_cue.get("actor_id") != response.get("actor_id"):
+                    errors.append(f"V050_DETECTION_NON_CUE_ACTOR_MISMATCH:{namespace}:{rid}")
+                if response.get("detection_event_id"):
+                    event_ref(response.get("detection_event_id"), "V050_DANGLING_DETECTION_EVENT", f"{namespace}:{rid}")
+            evidence_refs(response.get("evidence_refs"), response.get("detection_event_id"), "V050_DANGLING_DETECTION_EVIDENCE", f"{namespace}:{rid}")
+
+        for decision in ext.get("decision_responses", []):
+            did = decision.get("decision_id", "<missing>")
+            if decision.get("actor_id") != actor_id:
+                errors.append(f"V050_DECISION_ACTOR_MISMATCH:{namespace}:{did}")
+            cue = cues.get(decision.get("cue_id"))
+            if cue is None:
+                errors.append(f"V050_DANGLING_DECISION_CUE:{namespace}:{did}:{decision.get('cue_id')}")
+            elif cue.get("actor_id") != decision.get("actor_id"):
+                errors.append(f"V050_DECISION_CUE_ACTOR_MISMATCH:{namespace}:{did}")
+            event_ref(decision.get("decision_event_id"), "V050_DANGLING_DECISION_EVENT", f"{namespace}:{did}")
+            if cue and decision.get("decision_event_id"):
+                onset_time = event_times.get(cue.get("onset_event_id"))
+                decision_time = event_times.get(decision.get("decision_event_id"))
+                if onset_time is not None and decision_time is not None and decision_time < onset_time:
+                    errors.append(f"V050_DECISION_PRECEDES_CUE:{namespace}:{did}")
+            evidence_refs(decision.get("evidence_refs"), decision.get("decision_event_id"), "V050_DANGLING_DECISION_EVIDENCE", f"{namespace}:{did}")
+
+    shared = extensions.get("shared_first_touch")
+    if isinstance(shared, dict):
+        track = shared.get("reception_track_id", "<missing>")
+        opid = shared.get("opportunity_id")
+        if opid not in opportunities:
+            errors.append(f"V050_DANGLING_RECEPTION_OPPORTUNITY:{track}:{opid}")
+        contact_id = shared.get("first_contact_event_id")
+        contact = event_ref(contact_id, "V050_DANGLING_FIRST_CONTACT_EVENT", track)
+        if contact and contact.get("actor_id") not in (None, actor_id):
+            errors.append(f"V050_FIRST_CONTACT_ACTOR_MISMATCH:{track}")
+        for group, relation in (
+            ("incoming_state_observation_refs", "BEFORE"),
+            ("contact_observation_refs", "AT_OR_BEFORE"),
+            ("post_contact_observation_refs", "AFTER"),
+        ):
+            for obs_id in shared.get(group, []):
+                obs = observations.get(obs_id)
+                if obs is None:
+                    errors.append(f"V050_DANGLING_RECEPTION_OBSERVATION:{track}:{group}:{obs_id}")
+                    continue
+                if obs.get("opportunity_id") != opid:
+                    errors.append(f"V050_RECEPTION_OBSERVATION_WRONG_OPPORTUNITY:{track}:{obs_id}")
+                obs_event_id = obs.get("event_id")
+                if obs_event_id not in events:
+                    errors.append(f"V050_RECEPTION_OBSERVATION_EVENT_UNRESOLVED:{track}:{obs_id}:{obs_event_id}")
+                    continue
+                obs_time, contact_time = event_times.get(obs_event_id), event_times.get(contact_id)
+                if obs_time is not None and contact_time is not None:
+                    if relation == "BEFORE" and not obs_time < contact_time:
+                        errors.append(f"V050_INCOMING_OBSERVATION_NOT_BEFORE_CONTACT:{track}:{obs_id}")
+                    elif relation == "AFTER" and not obs_time > contact_time:
+                        errors.append(f"V050_POST_CONTACT_OBSERVATION_NOT_AFTER_CONTACT:{track}:{obs_id}")
+                    elif relation == "AT_OR_BEFORE" and obs_time > contact_time:
+                        errors.append(f"V050_CONTACT_OBSERVATION_AFTER_CONTACT:{track}:{obs_id}")
+
+    return errors
