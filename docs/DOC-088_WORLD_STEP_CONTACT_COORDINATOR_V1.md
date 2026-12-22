@@ -2,7 +2,7 @@
 
 - **Version:** 0.1.0
 - **Date:** 2026-12-22
-- **Status:** IMPLEMENTED CANDIDATE — CI #73–#76 SUCCESS
+- **Status:** IMPLEMENTED CANDIDATE — CI #73–#78 SUCCESS
 - **Related:** DOC-087
 
 ## 1. Scope
@@ -36,3 +36,11 @@ If a further impact exists after the caller-supplied contact budget is consumed,
 ## 5. Verification
 
 Five initial scenario tests cover earliest contact and remainder advancement, stable player-ID tie-breaking, collision filtering, explicit iteration-budget exhaustion and duplicate-ID rejection. GitHub Actions #73 SUCCESS on the corrected two-impact budget fixture; #74 and #75 SUCCESS after adding stable ball identity to the event contract. A dedicated ball-ID assertion also passes in #76. Configure, warning-as-error Build and all 7 CTest suites passed.
+
+
+## 6. Extended regression verification — CI #77 and #78
+
+- CI #77 added player-order permutation and free-flight capsule advancement/time-conservation checks.
+- CI #78 added static-player response, caller-input immutability and elapsed/remaining time conservation checks for completed and iteration-limited steps.
+- [GitHub Actions run #78](https://github.com/nguyennhk04work-prog/Football-Simulation-Game/actions/runs/51053994416) completed SUCCESS on commit `642a55d82cb5faf9071feb040c96c7e014792e4e`. Configure, warning-as-error Build and all seven CTest suites passed.
+- These tests increase confidence in the existing V1 contract; they do not add gravity, pitch geometry, angular response, multi-contact manifolds or empirical calibration.
