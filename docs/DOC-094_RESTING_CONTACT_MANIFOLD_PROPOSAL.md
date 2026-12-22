@@ -129,4 +129,5 @@ Không dùng fixed substep sampling để thay CCD. Contact manifold chỉ xử 
 - Thêm test độc lập cho orthogonal simultaneous impacts, restitution, dynamic target, input permutation, multi-normal support, outward acceleration và invalid inputs.
 - World-Step có nhánh thử nghiệm cho bóng resting chính xác trên static infinite plane, không có player bodies: gravity hướng vào được triệt tiêu bởi support acceleration; không tạo impact event lặp.
 - **Giới hạn phase 1:** chưa tích hợp PGS impact manifold vào World-Step; chưa gom TOI intervals, chưa hỗ trợ persistent capsule support hoặc dynamic-body support acceleration; không áp dụng solver plane-support này khi có player bodies. Moving capsule normals, friction manifold, rolling, spin và positional correction vẫn ngoài phạm vi.
-- Chỉ coi phase 1 hoàn thành khi CI GCC/Clang/MSVC pass. Không có tuyên bố production-ready.
+- CI #162 SUCCESS: Ubuntu/GCC, Ubuntu/Clang và Windows/MSVC; mỗi cấu hình warning-as-error Build và 10/10 CTest PASS.
+- Phase 1 solver foundation đã qua regression CI trên ba toolchain; các giới hạn tích hợp ở trên vẫn còn. Không có tuyên bố production-ready.
