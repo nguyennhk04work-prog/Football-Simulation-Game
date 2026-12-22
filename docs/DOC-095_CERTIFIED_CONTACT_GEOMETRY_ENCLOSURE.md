@@ -181,3 +181,14 @@ Các giá trị cụ thể cho point tolerance, normal tolerance, conditioning t
 - Multiple records for one target are accepted only when their initial velocity and inverse mass match exactly; inconsistent snapshots fail closed as InvalidInput.
 - Regression tests cover orthogonal contact features on one dynamic target and conflicting snapshots. Awaiting three-toolchain CI.
 - Limitations remain: normal-only translational solve; no frictional coupling, angular mass/inertia, persistent contact cache, or World-Step integration.
+
+
+## 14. Independent enclosure sample regression and cross-toolchain verification (2026-12-22)
+
+- Added an independent test-side geometric reconstruction for 101 sample times across the certified interval [0.499, 0.501]. The test independently computes the moving sphere center, translating capsule segment, closest segment point, surface point and unit normal.
+- Each sampled surface-point and normal component is checked against the returned interval enclosure with an explicit 1e-12 comparison allowance. This is a finite regression sample, not a formal proof of enclosure soundness; the production certification still relies on outward-rounded interval operations and conservative bounds.
+- CI #219 initially exposed an over-strict test assertion that required the enclosure to extend beyond exact zero components by the tolerance. The test assertion was corrected to check overlap with the sample's numerical tolerance; no production algorithm or product tolerance was changed.
+- The independent sample test passed on GCC, Clang and MSVC in CI run [51091627888](https://github.com/nguyennhk04work-prog/Football-Simulation-Game/actions/runs/51091627888).
+- The PGS replay regression added in commit `ee3c2e9c89dd5e30c13cd8d6b41ba36c7e77078e` checks bitwise equality for repeated identical solves and exact equality of the solved ball velocity, iteration count and residual after contact permutation; accumulated impulses remain aligned to stable contact identity.
+- CI run [51092435510](https://github.com/nguyennhk04work-prog/Football-Simulation-Game/actions/runs/51092435510) passed GCC, Clang and MSVC, including the replay regression.
+- These checks strengthen regression evidence but do not constitute formal verification, broad randomized/property testing, gameplay calibration or World-Step integration. The document remains unaccepted, and all production tolerance choices remain caller-supplied.
