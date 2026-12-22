@@ -1,9 +1,9 @@
-<!-- DOC-016 | AUD-002 — Rà soát và chuẩn hóa từ điển thuộc tính Player DNA | Phiên bản 1.4.0 | BẢN NHÁP ĐỊNH NGHĨA/ĐO LƯỜNG/SCHEMA/ÁNH XẠ; CHỜ KIỂM CHỨNG | 2026-12-22 -->
+<!-- DOC-016 | AUD-002 — Rà soát và chuẩn hóa từ điển thuộc tính Player DNA | Phiên bản 1.5.0 | BẢN NHÁP ĐỊNH NGHĨA/ĐO LƯỜNG/SCHEMA/ÁNH XẠ; CHỜ KIỂM CHỨNG | 2026-12-22 -->
 
 # DOC-016 — AUD-002: Rà soát và chuẩn hóa từ điển thuộc tính Player DNA
 
 - Mã: DOC-016
-- Phiên bản: 1.4.0
+- Phiên bản: 1.5.0
 - Trạng thái: 88/88 BẢN NHÁP; CÓ MA TRẬN ĐO LƯỜNG, SCHEMA KHÁI NIỆM, RÀNG BUỘC/TEST VÀ ÁNH XẠ LOGIC; CHỜ KIỂM CHỨNG THỰC NGHIỆM/DB
 - Ngày: 2026-12-22
 - Đầu vào: workbook V1.1 đã duyệt; DOC-011 v1.0.1; DOC-012 v1.0.1; DOC-014 v1.0.0.
@@ -792,3 +792,70 @@ Workbook V2.1 sheet `38_AUD002_DOI_CHIEU` ghi nhận:
 - NOT RUN: xác minh thực nghiệm (0/88 đã xác nhận bằng dataset/prototype); DB physical schema/integration test chưa triển khai.
 
 Do đó, AUD-002 đạt **cổng bao phủ ánh xạ logic**, chưa đạt cổng xác nhận đo lường, calibration, DB implementation hoặc gameplay. G02 tiếp tục chờ implementation test; G10 OVR/gameplay tiếp tục khóa.
+
+
+## 25. Kết quả review nghiệp vụ workbook V2.1 — 2026-12-22
+
+**Trạng thái:** ĐÃ RÀ SOÁT CẤU TRÚC VÀ NHẬN DIỆN VẤN ĐỀ; CÁC KIẾN NGHỊ DƯỚI ĐÂY CHƯA ĐƯỢC DUYỆT THÀNH THAY ĐỔI TAXONOMY/THIẾT KẾ.
+
+### 25.1. Phạm vi kiểm tra và kết quả cấu trúc
+
+Đã mở workbook V2.1 trong Project và kiểm tra các sheet 04, 17–38:
+- Workbook có 39 sheet.
+- Sheet 04 có 88 thuộc tính, 88 ID duy nhất.
+- Sheet 27 có 88 dòng ma trận đo lường; sheet 36 có 88 dòng ánh xạ; sheet 37 có 88 dòng truy vết subsystem.
+- Tập ID giữa sheet 04, 27, 36 và 37 khớp hoàn toàn: không thiếu, không thừa, không trùng.
+- Tên thuộc tính và nhãn nhóm ở sheet 04 khớp với sheet 36 trên cả 88 dòng.
+- Phân lớp ở sheet 36: 80 BASELINE_ABILITY; 2 BASELINE_COMPOSITE_PENDING_ABLATION; 1 BASELINE_ABILITY_PROFILED_BY_FOOT; 1 DESCRIPTIVE; 1 BASELINE_PROFILE; 1 RISK_PROFILE; 1 STATE_VALUE; 1 STATE_RESPONSE_PARAMETER.
+- Sheet 38 tự ghi 22/22 fixture logic tham chiếu PASS; đây không phải DB integration test. Không có dữ liệu thực nghiệm được cung cấp trong workbook; 0/88 được xác minh thực nghiệm.
+
+### 25.2. Vấn đề nghiệp vụ cần xử lý trước khi khóa từ điển
+
+**R1 — Taxonomy nhóm chưa khớp DEC-019 (BLOCKER).**
+DEC-019/DOC-011 đã duyệt nhóm cấp cao là: Kỹ thuật, Thể chất, Tư duy, Tấn công, Phòng ngự, Thủ môn, Tương tác bóng, Chuyển động, Phong độ. Workbook hiện dùng “Tư duy & tâm lý” và “Thể trạng & ổn định”. Không được coi hai nhãn này là thay đổi đã duyệt. Cần lập bảng ánh xạ 88 thuộc tính về taxonomy đã duyệt và xin duyệt riêng mọi thay đổi tên/ranh giới nhóm.
+
+**R2 — Trộn taxonomy với data class (BLOCKER).**
+Nhóm “Thể trạng & ổn định” có 5 thuộc tính nhưng đang chứa nhiều bản chất dữ liệu:
+- ATTR_COND_01 — Độ ổn định phong độ: BASELINE_PROFILE.
+- ATTR_COND_02 — Chống chịu mệt mỏi: BASELINE_ABILITY.
+- ATTR_COND_03 — Nguy cơ chấn thương: RISK_PROFILE, LOWER_IS_BETTER.
+- ATTR_COND_04 — Độ sắc bén thi đấu: STATE_VALUE.
+- ATTR_COND_05 — Mức nhạy với phong độ: STATE_RESPONSE_PARAMETER.
+Không thể lưu cả năm như cùng một loại “chỉ số cầu thủ” hoặc áp chung một thang 0–99. Cần tách rõ nhóm phân loại nghiệp vụ (taxonomy) khỏi lớp lưu trữ/chu kỳ sống (baseline, profile, risk, state, response, descriptive). Việc gán lại nhóm từng thuộc tính vẫn là đề xuất.
+
+**R3 — Sheet danh mục gốc 04 chưa phản ánh định nghĩa chuẩn hóa (BLOCKER).**
+Sheet 04 vẫn giữ câu định nghĩa đo lường chung cho cả 88 thuộc tính; định nghĩa thao tác chi tiết nằm ở các sheet AUD-002 và mapping sheet 36. Do đó workbook hiện có hai tầng nội dung: danh mục nguồn cũ và định nghĩa AUD-002 mới. Trước khi xuất dữ liệu hoặc sinh schema, phải xác định sheet/registry nào là nguồn chuẩn có hiệu lực, đồng bộ định nghĩa và version; không được chỉ dựa vào việc ID khớp để kết luận từ điển đã hoàn tất.
+
+**R4 — Composite và thuộc tính theo chân cần cổng riêng (BLOCKER cho gameplay binding).**
+ATTR_GK_06 (Đối mặt) và ATTR_GK_07 (Kiểm soát bóng bổng) được phân lớp composite pending ablation; ATTR_BALL_05 (Tiếp xúc bóng bằng chân không thuận) cần mô hình theo chân/hành động. Phải có thành phần cấu thành, quy tắc tổng hợp, dữ liệu bằng chứng và test phân biệt; không được đưa composite vào gameplay/OVR hoặc fallback sai khi chưa qua cổng. Hiện workbook đã khóa mặc định, cần giữ nguyên.
+
+**R5 — Rủi ro đo lường và hiệu chuẩn (BLOCKER cho dữ liệu thật/OVR).**
+Các phép đo vẫn là đề xuất; độ tin cậy hiện tại chưa đánh giá, điểm neo 0–99 chưa có, chưa có cohort/dataset và chưa có kiểm định độc lập. Những đại lượng gốc như thời gian, sai số, bán kính hoặc xác suất phải được chuyển đổi có định nghĩa, chiều và hiệu chuẩn; không được hiểu HIGHER_IS_BETTER của điểm năng lực là chiều của đại lượng vật lý thô.
+
+**R6 — Định nghĩa, đơn vị và missingness cần hợp đồng dữ liệu nhất quán.**
+Trước DB V1, mỗi thuộc tính phải khai báo rõ raw measure/unit, normalized measure (nếu có), direction của từng đại lượng, điều kiện quan sát, mẫu số/cơ hội, confidence/uncertainty, timestamp/validity, definition_version, provenance và missingness. MISSING/UNKNOWN/NOT_ASSESSED không được đổi thành 0; state không được fallback sang baseline; risk không được fallback thành năng lực.
+
+### 25.3. Những gì đã đạt và chưa đạt
+
+| Hạng mục | Kết quả |
+|---|---|
+| Bao phủ ID 88/88 giữa các sheet | ĐẠT — kiểm tra cấu trúc |
+| Tên thuộc tính/nhóm giữa sheet 04 và 36 | ĐẠT — khớp 88/88 |
+| Ma trận đo lường và truy vết | ĐỦ 88/88 dòng nháp |
+| Taxonomy so với DEC-019 | CHƯA ĐẠT — cần ánh xạ/duyệt |
+| Nguồn chuẩn định nghĩa trong workbook | CHƯA ĐẠT — sheet 04 chưa đồng bộ |
+| Composite/foot-specific acceptance | CHƯA ĐẠT — giữ binding khóa |
+| Xác minh thực nghiệm | CHƯA THỰC HIỆN — 0/88 |
+| Physical schema/DDL/DB integration | CHƯA THỰC HIỆN |
+| OVR/G10/runtime binding | TIẾP TỤC KHÓA |
+
+### 25.4. Trình tự xử lý tiếp theo
+
+1. Lập taxonomy crosswalk: nhóm hiện tại → nhóm DEC-019 → lý do → trạng thái đề xuất/duyệt cho từng thuộc tính.
+2. Tách data class và storage lifecycle khỏi taxonomy; rà lại 5 thuộc tính ATTR_COND và 3 trường hợp composite/foot-specific.
+3. Chốt nguồn chuẩn của definition registry; đồng bộ sheet 04 với định nghĩa đã review nhưng chỉ sau khi các thay đổi được duyệt.
+4. Chuẩn hóa measurement contract và missingness/provenance cho 88 thuộc tính.
+5. Sau khi các blocker nghiệp vụ được xử lý, mới tạo physical schema/DDL/migration và DB integration tests.
+6. OVR/G10 và runtime binding tiếp tục khóa cho tới khi có bằng chứng và phê duyệt tương ứng.
+
+**Yêu cầu hỗ trợ từ người dùng:** Chưa cần quyết định ngay ở bước kiểm kê. Khi có taxonomy crosswalk và phương án xử lý cụ thể cho các thuộc tính xung đột, sẽ trình đúng các điểm cần duyệt; không yêu cầu người dùng tự sửa workbook.
