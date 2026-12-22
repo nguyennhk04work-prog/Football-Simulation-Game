@@ -152,3 +152,6 @@
 
 
 | 2026-12-22 | CHG-043 | AUD-002 coverage audit 88 thuộc tính | Đối chiếu workbook V2.1: 88/88 ID hiện diện và duy nhất trong measurement, logical mapping, subsystem trace; không có ID thiếu/thừa, tên lệch hoặc ô trống ở các bảng đã kiểm tra. Phát hiện validator hiện chỉ hỗ trợ 6/88 attribute ID (6,82%); 82 ID còn lại chưa có contract rule machine-readable. Tạo DOC-017, đề xuất chuẩn hóa registry trước khi mở rộng validator và trước DDL/DB integration. Không thay đổi OVR, G10, runtime binding hay quyết định đã duyệt. | AUDIT CẤU TRÚC HOÀN TẤT — COVERAGE CONTRACT CÒN THIẾU |
+
+
+| 2026-12-22 | CHG-044 | AUD-002-A — registry staging 88 thuộc tính và structural CI guard | Tạo `data/measurement_contract/attribute_registry.csv` với 88/88 ID duy nhất, tên/nhóm và trạng thái PENDING_DECOMPOSITION; tạo DOC-018 quy định cách phân rã component và nguyên tắc không suy đoán. Bổ sung `registry_validator.py` và 5 fixture tests kiểm tra row count, duplicate ID, required columns và khóa OVR/runtime; mở rộng GitHub Actions để chạy structural guard khi registry thay đổi. Kiểm tra dữ liệu nguồn tại phiên làm việc: 88 dòng, 88 ID duy nhất, 88/88 giữ trạng thái staging; chưa có measurement component được duyệt hoặc dữ liệu thực nghiệm. CI mới được cấu hình, chờ GitHub Actions chạy xác nhận. | IMPLEMENTED — CHỜ CI RUN |
