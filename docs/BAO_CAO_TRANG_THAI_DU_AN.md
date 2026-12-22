@@ -420,3 +420,13 @@ Trước khi thay đổi nội dung đã duyệt, kiểm tra sổ quyết địn
 - Bổ sung DOC-070 §9 để sửa cách biểu diễn candidate: loại bỏ canonical_opportunity_id song song, tránh timestamp trùng với event và bổ sung metadata extension còn thiếu.
 - DOC-063 v0.4.0, schema thực thi, validator, fixtures và CI giữ nguyên. Không có CI run mới trong lượt này.
 - **Bước tiếp theo:** xây dựng schema draft mới theo các structural rules đã chốt, không hard-code domain vocabularies còn mở; tạo fixture synthetic chỉ kiểm tra reference integrity, chronology, hindsight leakage, shared identity và intent availability. Chưa đưa score guard vào code khi chưa có output namespace chuẩn.
+
+
+### DOC-073 — schema v0.5.0 typed extension draft
+
+- Tạo schema draft riêng `schemas/aud002_w1/fixture.schema.v0.5.0.draft.json`; schema v0.4.0 đang chạy và các fixture hiện tại không bị sửa.
+- Draft thêm typed shapes cho ATTACK_05, DEF_01 và `shared_first_touch`, yêu cầu metadata extension theo DOC-063, tái sử dụng actor/event/opportunity/observation IDs và denominator store hiện có.
+- Đã bổ sung cấu trúc non-cue opportunity để có thể biểu diễn tình huống false alarm DA-03 mà không tự định nghĩa false-alarm denominator; intent declaration ref được yêu cầu khi intent_state là DECLARED.
+- Các vocabularies và ranh giới chuyên môn còn mở được để dạng string/versioned reference, không hard-code ngưỡng hay kết luận bóng đá.
+- Tạo DOC-073 và ghi CHG-106. Draft chưa được nối vào CLI, semantic validator, tests hoặc CI; chưa có CI run mới. Chưa tuyên bố schema meta-validation đã hoàn tất.
+- **Bước tiếp theo:** rà soát meta-conformance và thiết kế fixture structural synthetic; sau đó mới thêm semantic checks cho reference resolution, chronology, hindsight và shared identity. Trước khi đưa vào CI cần hoàn tất review domain và kiểm tra toàn bộ 67 scenario rows.
