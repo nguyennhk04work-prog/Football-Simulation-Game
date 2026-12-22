@@ -196,3 +196,11 @@ Trước khi thay đổi nội dung đã duyệt, kiểm tra sổ quyết địn
 - W0 đã được gia cố bằng measure-to-attribute ownership, timestamp ISO-8601 có timezone và kiểm tra số hữu hạn cho raw values/rate denominators.
 - Đây là bằng chứng kiểm thử logic phần mềm, không phải empirical validation, calibration, fairness, ablation hoặc DB integration.
 - Điểm tiếp tục kế tiếp: đặc tả hợp đồng đo W1 theo nhóm kỹ thuật và tương tác bóng; chưa tạo 0–99 anchors hay runtime bindings.
+
+
+### Ghi nhận phiên tiếp tục — W1-A
+- DOC-052 đã được tạo và đăng ký: hợp đồng đo ứng viên cho 11 thuộc tính kỹ thuật/tương tác bóng.
+- Phân tách event window và ownership cho first touch, close control, dribbling, short/long pass, through ball, crossing, finishing, contact quality, first-touch direction và shielding.
+- Đặc biệt giữ cờ review cho overlap TECH_02 với BALL_01/BALL_02; không tự tạo measure ID hoặc gộp/đổi thuộc tính.
+- W1-A mới là thiết kế hợp đồng ứng viên; chưa phải 11 validator đã được code hoặc phép đo đã được kiểm chứng.
+- Điểm tiếp tục kế tiếp: W1-B — đặc tả hợp đồng đo cho 10 thuộc tính còn lại của W1 (physical movement, attacking movement, defence and goalkeeper), rồi chuyển các contract đã review thành validator fixtures.
