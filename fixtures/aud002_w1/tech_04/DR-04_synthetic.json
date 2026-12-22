@@ -1,0 +1,167 @@
+{
+  "schema_id": "AUD002_W1_FIXTURE",
+  "schema_version": "0.4.0",
+  "fixture_id": "DR-04",
+  "fixture_version": "1.0.0",
+  "attribute_ids": [
+    "ATTR_TECH_04"
+  ],
+  "protocol_refs": [
+    {
+      "document_id": "DOC-061",
+      "version": "0.2.0"
+    }
+  ],
+  "source_refs": [
+    {
+      "registry_id": "AUD-002",
+      "source_version": "UNAVAILABLE",
+      "definition_version": "UNAVAILABLE",
+      "availability_state": "UNAVAILABLE",
+      "reason": "AUD-002 V2.2 workbook binary is not independently verified in this implementation increment; no source definition or threshold is changed."
+    }
+  ],
+  "scenario": {
+    "task_id": "TECH04-DRIBBLING-SYNTHETIC",
+    "episode_id": "DR04-EP-001",
+    "scenario_family": "DRIBBLING_TAKE_ON",
+    "description": "Synthetic player selects a pass instead of attempting a take-on; no take-on attempt is recorded.",
+    "conditions": {
+      "thresholds": "NONE_DEFINED",
+      "defender_state": "INACTIVE_OR_OUT_OF_REACH",
+      "lane_state": "NOT_APPLICABLE",
+      "take_on_attempted": false,
+      "defender_bypassed": false,
+      "control_retained": false,
+      "selected_action": "PASS"
+    }
+  },
+  "environment": {
+    "simulation_build": "SYNTHETIC_FIXTURE_ONLY",
+    "physics_build": "SYNTHETIC_FIXTURE_ONLY",
+    "tracking_pipeline_version": "SYNTHETIC_FIXTURE_ONLY",
+    "coordinate_frame": "WORLD",
+    "timestamp_clock": "SIMULATION",
+    "timestamp_precision": "1ms",
+    "random_seed": 301
+  },
+  "actor": {
+    "actor_id": "SYNTH-PLAYER-01",
+    "role": "TEST_ACTOR",
+    "team_id": "SYNTH-TEAM-A"
+  },
+  "opportunities": [
+    {
+      "opportunity_id": "DR04-OP-001",
+      "episode_id": "DR04-EP-001",
+      "attribute_id": "ATTR_TECH_03",
+      "eligibility_state": "INELIGIBLE",
+      "eligibility_rule_id": "DOC062_DR04_SYNTHETIC_SEQUENCE_DECLARATION",
+      "rule_version": "0.1.0-synthetic",
+      "eligibility_reason": "Player selects a pass and does not attempt a take-on; no take-on attempt enters the attempt denominator.",
+      "observation_state": "NOT_ASSESSED",
+      "adjudication": {
+        "state": "CONFIRMED",
+        "method": "SYNTHETIC_FIXTURE_ANNOTATION",
+        "evidence_refs": [
+          "DR04-EV-START"
+        ]
+      },
+      "denominator_memberships": [
+        {
+          "denominator_id": "TECH03_SYNTHETIC_SEQUENCE_COHORT",
+          "denominator_scope": "ELIGIBLE_OPPORTUNITY_COHORT",
+          "included": false,
+          "reason_code": "NO_TAKE_ON_ATTEMPT",
+          "rule_id": "DOC062_DR04_SYNTHETIC_TAKE_ON_DECLARATION",
+          "rule_version": "0.1.0-synthetic"
+        }
+      ],
+      "endpoint_assessments": [],
+      "exclusion_reason": "NO_TAKE_ON_ATTEMPT"
+    }
+  ],
+  "events": [
+    {
+      "event_id": "DR04-EV-START",
+      "event_type": "DRIBBLING_SCENE_START",
+      "timestamp": "2026-12-22T00:00:00.000Z",
+      "actor_id": "SYNTH-PLAYER-01",
+      "provenance": "SYNTHETIC_FIXTURE",
+      "event_type_vocabulary_ref": "SYNTHETIC_EVENT_TYPES@0.1.0"
+    },
+    {
+      "event_id": "DR04-EV-STATE",
+      "event_type": "PASS_SELECTED_NO_TAKE_ON",
+      "timestamp": "2026-12-22T00:00:00.100Z",
+      "actor_id": "SYNTH-PLAYER-01",
+      "parent_event_refs": [
+        "DR04-EV-START"
+      ],
+      "provenance": "SYNTHETIC_FIXTURE",
+      "event_type_vocabulary_ref": "SYNTHETIC_EVENT_TYPES@0.1.0"
+    }
+  ],
+  "observations": [],
+  "annotations": [],
+  "expected_execution": {
+    "status": "VALID",
+    "assertions": [
+      {
+        "assertion_id": "DR04-X-01",
+        "target": "opportunities",
+        "expected": "INELIGIBLE / NOT_ASSESSED and excluded from eligible take-on cohort",
+        "comparison_mode": "EXACT",
+        "rationale": "No active defender challenge or no take-on attempt means no eligible take-on execution observation.",
+        "assertion_rule_version": "0.1.0"
+      }
+    ]
+  },
+  "expected_assessment": {
+    "opportunity_expectations": [
+      {
+        "opportunity_id": "DR04-OP-001",
+        "eligibility_state": "INELIGIBLE",
+        "assessment_state": "NOT_ASSESSED",
+        "reason_code": "NO_TAKE_ON_ATTEMPT",
+        "denominator_memberships": [
+          {
+            "denominator_id": "TECH04_SYNTHETIC_TAKE_ON_COHORT",
+            "denominator_scope": "ELIGIBLE_OPPORTUNITY_COHORT",
+            "included": false,
+            "reason_code": "NO_TAKE_ON_ATTEMPT",
+            "rule_id": "DOC062_DR04_SYNTHETIC_TAKE_ON_DECLARATION",
+            "rule_version": "0.1.0-synthetic"
+          }
+        ],
+        "endpoint_assessments": []
+      }
+    ],
+    "assertions": []
+  },
+  "uncertainty": [],
+  "notes": [
+    "ALL VALUES ARE SYNTHETIC TEST DATA; NOT PLAYER DATA, NOT CALIBRATION, NOT PERFORMANCE NORMS, AND NOT A DOMAIN-APPROVED THRESHOLD.",
+    "CC-01 represents one multi-touch sequence-level opportunity; touches are events and observations, not separate trials.",
+    "Synthetic DRIBBLING fixture only. No distance threshold, success score, ability rating, or production domain taxonomy is defined."
+  ],
+  "controlled_vocabulary_refs": [
+    {
+      "vocabulary_id": "SYNTHETIC_EVENT_TYPES",
+      "version": "0.1.0",
+      "status": "SYNTHETIC_FIXTURE_ONLY"
+    },
+    {
+      "vocabulary_id": "SYNTHETIC_QUALITY_STATES",
+      "version": "0.1.0",
+      "status": "SYNTHETIC_FIXTURE_ONLY"
+    }
+  ],
+  "measurement_dictionary_refs": [
+    {
+      "dictionary_id": "SYNTHETIC_TECH03_VARIABLES",
+      "version": "0.1.0",
+      "status": "SYNTHETIC_FIXTURE_ONLY"
+    }
+  ]
+}
