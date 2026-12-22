@@ -188,7 +188,10 @@ std::optional<SweptSphereHit> sweepAcceleratedSphereAgainstPlane(
     if (!std::isfinite(clearance)) {
         throw std::overflow_error("accelerated sphere-plane initial clearance overflowed");
     }
-    if (clearance <= 0.0L) {
+    const long double initialNormalVelocity =
+        nx * initialVelocity.x + ny * initialVelocity.y + nz * initialVelocity.z;
+    if (clearance < 0.0L ||
+        (clearance == 0.0L && initialNormalVelocity <= 0.0L)) {
         const double penetration = static_cast<double>(-clearance);
         return SweptSphereHit{0.0, ContactGeometry{
             plane.normal,
@@ -226,8 +229,15 @@ std::optional<SweptSphereHit> sweepAcceleratedSphereAgainstPlane(
             } else {
                 first = -b / (2.0L * a);
             }
-            if (first >= 0.0L) hitTime = first;
-            if (second >= 0.0L && second < hitTime) hitTime = second;
+            const bool separatingFromInitialTouch = clearance == 0.0L &&
+                                                     initialNormalVelocity > 0.0L;
+            if ((separatingFromInitialTouch ? first > 0.0L : first >= 0.0L)) {
+                hitTime = first;
+            }
+            if ((separatingFromInitialTouch ? second > 0.0L : second >= 0.0L) &&
+                second < hitTime) {
+                hitTime = second;
+            }
         }
     }
 
