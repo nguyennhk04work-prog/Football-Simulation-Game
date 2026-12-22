@@ -370,3 +370,12 @@ Trước khi thay đổi nội dung đã duyệt, kiểm tra sổ quyết địn
 - Thêm negative test cho trường hợp hai trạng thái lệch nhau.
 - GitHub Actions [run #42](https://github.com/nguyennhk04work-prog/Football-Simulation-Game/actions/runs/51006545488) SUCCESS trên commit `219fa3f5a07cb483888a43a3c35f2302df913e0e`; cả 9 bước chính hoàn thành.
 - DOC-068 cập nhật GAP-05; các quy tắc denominator còn lại chỉ được bổ sung khi DOC-063 định nghĩa rõ, không tự suy diễn.
+
+
+## Cập nhật mới nhất — DOC-069 cognition visibility và DEC-027 shared first-touch
+
+- Đã đối chiếu DOC-061/062/063 với schema và semantic validator hiện tại cho hai invariant ưu tiên: actor-visible cognition (ATTACK_05/DEF_01) và shared first-touch (TECH_02/BALL_01).
+- Tạo DOC-069: nguyên tắc nghiệp vụ đã rõ nhưng schema extension chưa định nghĩa đủ cấu trúc JSON có kiểu, requiredness theo scenario, enum, reference path và vị trí score output bị cấm. Nếu tự đoán field path lúc này sẽ tạo validator có vẻ đúng nhưng không thực sự chứng minh được invariant.
+- DOC-069 đã được đăng ký trong DOC-009 và CHG-101. Không thay đổi code hoặc CI trong lượt này; đây là audit contract để tránh triển khai sai. DOC-063 v0.4.0 vẫn là candidate.
+- **Bước kỹ thuật kế tiếp:** chuẩn hóa extension schema có version cho cognition visibility và shared first-touch; sau đó mới thêm semantic guards cùng negative fixtures cho cue bị che khuất, hindsight leakage, duplicate reception/event/opportunity và independent score output.
+- DEC-027 vẫn giữ nguyên: TECH_02/BALL_01 dùng chung research track, không có independent score, OVR/G10 contribution hay runtime modifier.
