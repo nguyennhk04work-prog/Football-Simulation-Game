@@ -22,7 +22,8 @@ The validator checks:
 - goalkeeper perception/execution separation;
 - injury-risk horizon, model version and exposure unit;
 - state validity, expiry and prohibition on baseline fallback;
-- duplicate observation identity within a batch.
+- duplicate observation identity within a batch;
+- pilot measure-to-attribute ownership, timezone-aware ISO-8601 timestamps, and finite numeric values.
 - the 88-attribute validator backlog: complete ID coverage, priority waves, pilot status, and locked OVR/runtime flags.
 
 ## Important limitations
