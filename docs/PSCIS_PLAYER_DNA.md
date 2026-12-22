@@ -1,10 +1,10 @@
-<!-- DOC-011 | Đặc tả PSCIS và Player DNA | Phiên bản 1.0.0 | ĐỀ XUẤT | 2026-12-22 -->
+<!-- DOC-011 | Đặc tả PSCIS và Player DNA | Phiên bản 1.0.1 | ĐỀ XUẤT | 2026-12-22 -->
 
 # DOC-011 — Đặc tả dữ liệu cầu thủ PSCIS và Player DNA
 
 - Mã: DOC-011
 - Phiên bản: 1.0.0
-- Trạng thái: ĐỀ XUẤT
+- Trạng thái: KHUNG PSCIS VÀ TAXONOMY ĐÃ DUYỆT; CHI TIẾT ĐỊNH LƯỢNG CHỜ THIẾT KẾ/PROTOTYPE
 - Phạm vi: Danh tính cầu thủ, hồ sơ mùa, biến thể thẻ và kho thẻ sở hữu.
 - Quan hệ: DOC-004, DOC-012, QLDA-002.
 
@@ -19,7 +19,7 @@ Tách biệt danh tính thật/chuẩn của cầu thủ, năng lực theo mùa,
 3. **Card Variant** — mẫu/phiên bản thẻ được phát hành từ profile, ví dụ SS, TOTS, UCL, WC, LEG, EVT. Mã loại thẻ chỉ là taxonomy; không hàm ý mọi loại đều được phát hành.
 4. **Card Inventory** — bản ghi mỗi thẻ người chơi sở hữu, có owner/save profile, trạng thái khóa/giao dịch, ngày nhận và nguồn nhận. Inventory không phải dữ liệu gốc cầu thủ.
 
-Tên PSCIS cần được xác nhận cách viết đầy đủ và ý nghĩa chính thức trước khi khóa thuật ngữ.
+Mô hình bốn tầng PSCIS đã được người dùng duyệt ngày 2026-12-22 (DEC-018). Tên đầy đủ của chữ viết tắt vẫn là thuật ngữ làm việc, không tự suy diễn expansion.
 
 ## 3. Quan hệ và khóa
 
@@ -30,7 +30,7 @@ Tên PSCIS cần được xác nhận cách viết đầy đủ và ý nghĩa ch
 - Mọi phiên bản phải có data_version/schema_version và nguồn dữ liệu.
 - Giữ lịch sử mùa; cập nhật dữ liệu đã xác minh không được ghi đè dữ liệu lịch sử mà không có versioning.
 
-## 4. Player DNA — chín nhóm chỉ số đề xuất
+## 4. Player DNA — taxonomy chín nhóm đã duyệt
 
 | Nhóm | Phạm vi dự kiến |
 |---|---|
@@ -44,11 +44,11 @@ Tên PSCIS cần được xác nhận cách viết đầy đủ và ý nghĩa ch
 | Chuyển động | Gia tốc, giảm tốc, đổi hướng, xoay thân, nhịp chạy |
 | Phong độ | Trạng thái ngắn hạn theo trận/giai đoạn; không đồng nhất với năng lực nền |
 
-Danh sách trên là nhóm phân loại, không phải danh sách thuộc tính cuối cùng. Cần rà soát trùng lặp, định nghĩa, thang đo, đơn vị, nguồn dữ liệu và công thức trước khi chốt.
+Người dùng đã duyệt chín nhóm này làm taxonomy cấp cao ngày 2026-12-22 (DEC-019). Danh sách thuộc tính con, định nghĩa, thang đo, đơn vị, nguồn dữ liệu và công thức vẫn chờ chuẩn hóa và kiểm thử.
 
-## 5. Sở trường và đặc tính ẩn
+## 5. Sở trường và đặc tính ẩn — nguyên tắc đã duyệt
 
-Đề xuất cấp Đồng / Bạc / Vàng. Cấp độ biểu thị độ chuyên biệt/độ thành thục của đặc tính, không tự động là cộng OVR. Cần định nghĩa điều kiện kích hoạt, phạm vi ảnh hưởng, giới hạn và cách kiểm thử.
+Đã duyệt phân cấp Đồng / Bạc / Vàng (DEC-020). Cấp độ biểu thị độ chuyên biệt/độ thành thục của đặc tính, không tự động là cộng OVR. Cần định nghĩa điều kiện kích hoạt, phạm vi ảnh hưởng, giới hạn và cách kiểm thử.
 
 ## 6. Contextual Advantage
 
@@ -75,4 +75,9 @@ Dữ liệu hình ảnh có thể tham chiếu dáng chạy, tư thế rê/sút,
 
 ## 9. Trạng thái
 
-Đây là khung đề xuất được ghi nhận từ bản lộ trình người dùng cung cấp ngày 2026-12-22. Chưa được coi là schema sản xuất hoặc quyết định đã duyệt.
+Khung PSCIS bốn tầng, taxonomy Player DNA chín nhóm và phân cấp sở trường Đồng/Bạc/Vàng đã được duyệt ngày 2026-12-22. Công thức, chỉ số con, trọng số, điều kiện kích hoạt và schema sản xuất vẫn chờ đặc tả/kiểm thử.
+
+
+## 10. Phân định nghiệm thu
+- ĐÃ DUYỆT: bốn tầng PSCIS; chín nhóm DNA; sở trường Đồng/Bạc/Vàng; phân tách identity/profile/variant/inventory.
+- CHỜ ĐẶC TẢ: định nghĩa từng thuộc tính con, đơn vị/thang đo, nguồn, trọng số OVR, điều kiện sở trường, hiệu ứng lên mô phỏng, schema vật lý và validation.
