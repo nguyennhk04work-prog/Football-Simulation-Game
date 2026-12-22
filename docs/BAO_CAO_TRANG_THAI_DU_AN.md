@@ -587,3 +587,15 @@ Trước khi thay đổi nội dung đã duyệt, kiểm tra sổ quyết địn
 - Bổ sung fixture CC-03: chuỗi close-control kết thúc bằng sự kiện chuyền bóng có chủ đích, được khai báo rõ bằng annotation INTENT gắn trực tiếp với event chuyền.
 - Thêm hai kiểm thử: fixture qua CLI v0.4.0 và kiểm tra intentional release không bị gán nhầm thành uncontrolled loss; ý định không được suy ra từ quỹ đạo bóng.
 - CC-03 đang chờ CI xác minh. Coverage đã xác minh vẫn là 6/67 executable, 17/67 typed-draft partial, 43/67 design-only; một row pending CI được theo dõi riêng. Không thay production schema/validator, scoring, OVR/G10 hoặc gameplay runtime.
+
+
+## 13. Xác minh tiếp nối — CC-05 và GitHub Actions #128 (2026-12-22)
+
+- Đã đối chiếu HEAD trực tiếp trên nhánh main: `33a6a58f1c867f397113519f5464b72d0f108204` — commit “Resolve CC-05 cloned annotation references”.
+- GitHub Actions run [#128](https://github.com/nguyennhk04work-prog/Football-Simulation-Game/actions/runs/51026856360) hoàn tất SUCCESS. Job Python unit tests và tất cả bước: compile, W0 tests, registry 88 thuộc tính, W1 schema/semantic tests, PHY_03 CLI và TECH_03 CLI đều SUCCESS.
+- CC-05 tracking-dropout fixture đã qua TECH_03 CLI. Fixture giữ hai quan sát khoảng cách hợp lệ; endpoint cuối là PARTIAL với null/DROPPED marker, không impute số đo và không suy diễn mất kiểm soát.
+- Đã xác nhận commit #128 sửa annotation ID/target bị sao chép từ CC-01 sang CC-05; target hiện thuộc đúng opportunity CC-05.
+- Coverage scenario sau xác minh: **8/67 executable synthetic, 17/67 typed-draft partial, 42/67 design-only**. CC-02 và CC-04 vẫn chưa có fixture/validator riêng.
+- Đã cập nhật DOC-074 lên v0.2.2 và companion coverage matrix để phản ánh CI #128. Đây chỉ là bằng chứng cấu trúc/kiểm thử tổng hợp, không phải domain approval, empirical validation hay gameplay validation.
+- Production schema/validator v0.4.0, draft v0.5.0, source attribute definitions, scoring, OVR/G10 và runtime gameplay không thay đổi.
+- **Điểm tiếp tục:** xử lý CC-02/CC-04 hoặc chuyển sang nhóm DR-01..05 theo DOC-062; ưu tiên hoàn thiện scenario-level fixture/test theo từng nhóm, không mở score/runtime binding khi chưa có domain review.
