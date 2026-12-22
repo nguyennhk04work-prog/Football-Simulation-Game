@@ -93,6 +93,22 @@ public:
         return outward(*minimum, *maximum);
     }
 
+
+    [[nodiscard]] friend Interval square(const Interval& value) noexcept {
+        if (!value.valid_ || !environmentSupported()) return invalid();
+        const double a = value.lower_ * value.lower_;
+        const double b = value.upper_ * value.upper_;
+        if (!std::isfinite(a) || !std::isfinite(b)) return invalid();
+        const double upper = std::nextafter(
+            std::max(a, b), std::numeric_limits<double>::infinity());
+        if (!std::isfinite(upper)) return invalid();
+        const double lower = value.containsZero()
+            ? 0.0
+            : std::nextafter(std::min(a, b), -std::numeric_limits<double>::infinity());
+        if (!std::isfinite(lower)) return invalid();
+        return bounds(lower, upper);
+    }
+
     [[nodiscard]] friend Interval sqrt(const Interval& value) noexcept {
         if (!value.valid_ || !environmentSupported() || value.lower_ < 0.0) return invalid();
         const double lower = std::sqrt(value.lower_);
