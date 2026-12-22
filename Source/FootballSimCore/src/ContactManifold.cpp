@@ -480,4 +480,158 @@ SupportAccelerationResult solveStaticSupportAcceleration(
     return result;
 }
 
+
+CoupledSupportAccelerationResult solveCoupledSupportAcceleration(
+    const CollisionBodyState& ball,
+    const Vec3& ballExternalAcceleration,
+    const std::vector<CoupledSupportConstraint>& constraints,
+    std::size_t maxIterations,
+    double residualTolerance
+) {
+    CoupledSupportAccelerationResult result{};
+    result.ballAcceleration = ballExternalAcceleration;
+    if (!validBody(ball) || !ballExternalAcceleration.isFinite() ||
+        maxIterations == 0U || !std::isfinite(residualTolerance) ||
+        residualTolerance <= 0.0) {
+        result.status = ManifoldSolveStatus::InvalidInput;
+        return result;
+    }
+    if (constraints.empty()) {
+        result.status = ManifoldSolveStatus::Converged;
+        return result;
+    }
+
+    struct TargetState {
+        ManifoldTargetKind kind{};
+        std::uint64_t id{};
+        double inverseMass{};
+        Vec3 externalAcceleration{};
+        Vec3 acceleration{};
+    };
+    std::vector<std::size_t> order(constraints.size());
+    std::iota(order.begin(), order.end(), 0U);
+    for (std::size_t i = 0; i < constraints.size(); ++i) {
+        const auto& constraint = constraints[i];
+        if (!validTargetKind(constraint.targetKind) ||
+            !validContact(constraint.contact) || !validBody(constraint.targetBody) ||
+            !constraint.targetExternalAcceleration.isFinite()) {
+            result.status = ManifoldSolveStatus::InvalidInput;
+            return result;
+        }
+        order[i] = i;
+    }
+    std::sort(order.begin(), order.end(), [&](std::size_t lhs, std::size_t rhs) {
+        const auto& a = constraints[lhs];
+        const auto& b = constraints[rhs];
+        return std::tie(a.targetKind, a.targetId, a.featureId) <
+               std::tie(b.targetKind, b.targetId, b.featureId);
+    });
+    for (std::size_t position = 1U; position < order.size(); ++position) {
+        const auto& previous = constraints[order[position - 1U]];
+        const auto& current = constraints[order[position]];
+        if (std::tie(previous.targetKind, previous.targetId, previous.featureId) ==
+            std::tie(current.targetKind, current.targetId, current.featureId)) {
+            result.status = ManifoldSolveStatus::InvalidInput;
+            return result;
+        }
+    }
+
+    std::vector<TargetState> targets;
+    std::vector<std::size_t> targetGroup(constraints.size(), 0U);
+    std::vector<double> effectiveInverseMass(constraints.size(), 0.0);
+    result.accumulatedSupportMultipliers.assign(constraints.size(), 0.0);
+    for (const std::size_t index : order) {
+        const auto& constraint = constraints[index];
+        const bool sameTarget = !targets.empty() &&
+            targets.back().kind == constraint.targetKind &&
+            targets.back().id == constraint.targetId;
+        if (sameTarget) {
+            const auto& existing = targets.back();
+            if (existing.inverseMass != constraint.targetBody.inverseMass ||
+                existing.externalAcceleration.x != constraint.targetExternalAcceleration.x ||
+                existing.externalAcceleration.y != constraint.targetExternalAcceleration.y ||
+                existing.externalAcceleration.z != constraint.targetExternalAcceleration.z) {
+                result.status = ManifoldSolveStatus::InvalidInput;
+                return result;
+            }
+            targetGroup[index] = targets.size() - 1U;
+        } else {
+            targetGroup[index] = targets.size();
+            targets.push_back({constraint.targetKind, constraint.targetId,
+                constraint.targetBody.inverseMass,
+                constraint.targetExternalAcceleration,
+                constraint.targetExternalAcceleration});
+        }
+        effectiveInverseMass[index] =
+            ball.inverseMass + targets[targetGroup[index]].inverseMass;
+        if (!std::isfinite(effectiveInverseMass[index]) ||
+            effectiveInverseMass[index] <= 0.0) {
+            result.status = ManifoldSolveStatus::NoEffectiveMass;
+            return result;
+        }
+    }
+
+    const auto syncTargetAccelerations = [&]() {
+        result.targetAccelerations.resize(constraints.size());
+        for (std::size_t i = 0; i < constraints.size(); ++i)
+            result.targetAccelerations[i] = targets[targetGroup[i]].acceleration;
+    };
+
+    for (std::size_t iteration = 0; iteration < maxIterations; ++iteration) {
+        for (const std::size_t index : order) {
+            const auto& constraint = constraints[index];
+            auto& target = targets[targetGroup[index]];
+            const Vec3 relativeAcceleration{
+                result.ballAcceleration.x - target.acceleration.x,
+                result.ballAcceleration.y - target.acceleration.y,
+                result.ballAcceleration.z - target.acceleration.z};
+            const double residual = dot(relativeAcceleration, constraint.contact.normal);
+            const double oldMultiplier = result.accumulatedSupportMultipliers[index];
+            const double nextMultiplier = std::max(
+                0.0, oldMultiplier - residual / effectiveInverseMass[index]);
+            const double appliedDelta = nextMultiplier - oldMultiplier;
+            result.accumulatedSupportMultipliers[index] = nextMultiplier;
+            result.ballAcceleration = addScaled(
+                result.ballAcceleration, constraint.contact.normal,
+                appliedDelta * ball.inverseMass);
+            target.acceleration = addScaled(
+                target.acceleration, constraint.contact.normal,
+                -appliedDelta * target.inverseMass);
+            if (!result.ballAcceleration.isFinite() || !target.acceleration.isFinite() ||
+                !std::isfinite(nextMultiplier)) {
+                syncTargetAccelerations();
+                result.status = ManifoldSolveStatus::NumericalFailure;
+                return result;
+            }
+        }
+
+        result.maxConstraintResidual = 0.0;
+        for (const std::size_t index : order) {
+            const auto& constraint = constraints[index];
+            const auto& target = targets[targetGroup[index]];
+            const double relativeNormalAcceleration = dot(
+                {result.ballAcceleration.x - target.acceleration.x,
+                 result.ballAcceleration.y - target.acceleration.y,
+                 result.ballAcceleration.z - target.acceleration.z},
+                constraint.contact.normal);
+            const double multiplier = result.accumulatedSupportMultipliers[index];
+            const double complementarityResidual = multiplier > 0.0
+                ? std::abs(relativeNormalAcceleration)
+                : std::max(0.0, -relativeNormalAcceleration);
+            result.maxConstraintResidual = std::max(
+                result.maxConstraintResidual, complementarityResidual);
+        }
+        syncTargetAccelerations();
+        result.iterations = iteration + 1U;
+        if (result.maxConstraintResidual <= residualTolerance) {
+            result.status = ManifoldSolveStatus::Converged;
+            return result;
+        }
+    }
+    syncTargetAccelerations();
+    result.status = ManifoldSolveStatus::IterationLimit;
+    return result;
+}
+
+
 }  // namespace footballsim
