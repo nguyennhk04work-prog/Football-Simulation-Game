@@ -1016,3 +1016,10 @@ Trước khi thay đổi nội dung đã duyệt, kiểm tra sổ quyết địn
 - Test gồm va chạm do trọng lực, quỹ đạo có hai nghiệm, trường hợp bay ra xa, xuyên lấn ban đầu, thời gian âm và pháp tuyến không chuẩn hóa.
 - CI #92 SUCCESS; Configure, warning-as-error Build và 7/7 CTest suites PASS.
 - Chưa nối query vào World-Step; va chạm capsule cầu thủ dưới quỹ đạo cong vẫn là phần việc tiếp theo. DOC-089 ghi rõ giới hạn.
+
+
+## 11.7 Regression coverage cho accelerated sphere-plane CCD — 2026-12-22
+
+- Bổ sung test nghiệm kép tiếp tuyến và tương đương với linear sweep khi gia tốc bằng 0.
+- CI #95 SUCCESS: Configure, warning-as-error Build, 7/7 CTest suites PASS.
+- Đây là xác nhận bổ sung cho geometry primitive; gravity-aware World-Step và va chạm bóng/capsule trên quỹ đạo cong vẫn chưa được triển khai.
