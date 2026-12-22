@@ -42,8 +42,6 @@ using numeric::Interval;
     double timeSeconds, double& penetration
 ) noexcept {
     const long double t = timeSeconds;
-    const long double bx = static_cast<long double>(ballCenter.x);
-    (void)bx;
     const long double px = static_cast<long double>(capsule.segmentStart.x) +
                            static_cast<long double>(capsuleVelocity.x) * t;
     const long double py = static_cast<long double>(capsule.segmentStart.y) +
@@ -192,9 +190,9 @@ CertifiedCcdResult sweepAcceleratedSphereAgainstTranslatingCapsuleCertified(
     const Interval dx = point(startCapsule.segmentEnd.x) - point(startCapsule.segmentStart.x);
     const Interval dy = point(startCapsule.segmentEnd.y) - point(startCapsule.segmentStart.y);
     const Interval dz = point(startCapsule.segmentEnd.z) - point(startCapsule.segmentStart.z);
-    const Interval segment2 = dx * dx + dy * dy + dz * dz;
+    const Interval segment2 = square(dx) + square(dy) + square(dz);
     const Interval combinedRadius = point(movingRadius) + point(startCapsule.radius);
-    const Interval radius2 = combinedRadius * combinedRadius;
+    const Interval radius2 = square(combinedRadius);
     if (!segment2.isValid() || !combinedRadius.isValid() || !radius2.isValid()) return uncertain();
     const bool degenerate = startCapsule.segmentStart.x == startCapsule.segmentEnd.x &&
                             startCapsule.segmentStart.y == startCapsule.segmentEnd.y &&
@@ -220,7 +218,7 @@ CertifiedCcdResult sweepAcceleratedSphereAgainstTranslatingCapsuleCertified(
         const Interval rx = x - dx * s;
         const Interval ry = y - dy * s;
         const Interval rz = z - dz * s;
-        return rx * rx + ry * ry + rz * rz - radius2;
+        return square(rx) + square(ry) + square(rz) - radius2;
     };
 
     const Interval initial = enclosure(Interval::point(0.0));
