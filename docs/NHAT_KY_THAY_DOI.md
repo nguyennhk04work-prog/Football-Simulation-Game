@@ -1,7 +1,7 @@
 # QLDA-005 — Nhật ký thay đổi dự án
 
 - **Mã tài liệu:** QLDA-005
-- **Phiên bản:** 1.7.3
+- **Phiên bản:** 1.7.4
 - **Trạng thái:** ĐANG THEO DÕI
 - **Ngày cập nhật:** 2026-12-22
 
@@ -125,3 +125,6 @@
 
 
 | 2026-12-22 | CHG-034 | AUD-002 — taxonomy crosswalk đề xuất | Lập phương án đối chiếu 88 thuộc tính với taxonomy DEC-019: 72 giữ nhóm, 11 đổi nhãn về Tư duy, 5 trường hợp phân loại riêng; phương án đề xuất gồm 86 thuộc tính trong 9 nhóm và 2 bản ghi ngoài taxonomy DNA. Ghi DOC-016 v1.6.0; chưa được người dùng duyệt, chưa sửa workbook nguồn, không thay đổi DEC-019. | ĐỀ XUẤT — CHỜ DUYỆT |
+
+
+| 2026-12-22 | CHG-035 | AUD-002 — review Measurement Contract 88 thuộc tính | Kiểm tra sheet 27, 32–36 của workbook V2.1. Xác nhận 88/88 dòng có nội dung nhưng 53/88 còn dùng mẫu raw measure chung; 88/88 dùng nội dung khung chung cho phân tích/nguồn/reliability/sample/anchor/gate; phát hiện thiếu cấu trúc raw-vs-score direction, denominator/opportunity, protocol/method/normalization version, provenance chi tiết và semantics status/confidence/uncertainty. Bổ sung DOC-016 v1.7.0 mục 32 và DOC-009 v1.3.0. Đây là review/đề xuất, chưa sửa workbook nguồn, chưa tạo DDL, không bật OVR/G10/runtime binding. | ĐÃ GHI NHẬN — CHỜ CHUẨN HÓA VÀ DUYỆT |
