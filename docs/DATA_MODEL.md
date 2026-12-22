@@ -1,4 +1,4 @@
-<!-- DOC-004 | Mô hình dữ liệu | Phiên bản 1.0.3 | BASELINE KHÁI NIỆM ĐÃ DUYỆT | Cập nhật 2026-12-22. Trạng thái quyết định cụ thể theo sổ QLDA-002. -->
+<!-- DOC-004 | Mô hình dữ liệu | Phiên bản 1.0.4 | BASELINE KHÁI NIỆM ĐÃ DUYỆT | Cập nhật 2026-12-22. Trạng thái quyết định cụ thể theo sổ QLDA-002. -->
 
 # Data Model — Baseline
 
@@ -56,3 +56,17 @@ CardVariant dùng một bảng chung cho player/manager variant, bắt buộc XO
 - Đã duyệt khái niệm: Q-001 đến Q-007; opaque internal ID; PSCIS bốn tầng; CardVariant chung với XOR; MatchParticipant hỗ trợ Club/NationalTeam; NationalTeam và Stadium metadata tối thiểu trong data foundation V1.
 - Chờ thiết kế/kiểm thử: UUIDv7 hay ULID; SQL/asset serialization; physical PK/FK; index; check/unique constraints; migration; import pipeline; schema validation; workbook normalization.
 - Không coi tài liệu khái niệm hoặc workbook hiện tại là schema sản xuất đã nghiệm thu.
+
+
+## AUD-002 — Lưu trữ Player DNA (bản nháp khái niệm)
+
+DOC-016 mục 24 và workbook AUD-002 V1.9 bổ sung mô hình lưu trữ theo vòng đời:
+- PlayerSeasonProfile giữ baseline theo mùa; PlayerCompetitionProfile chỉ lưu delta/override sparse khi cần và tham chiếu profile mùa theo Q-001.
+- PlayerAttributeValue lưu giá trị theo attribute definition version, phân biệt raw/normalized, missingness, confidence/uncertainty và provenance.
+- MatchState giữ state runtime theo trận/thời điểm; không ghi ngược vào profile mùa.
+- InjuryRiskProfile giữ dự báo xác suất có horizon, exposure denominator và model version; tách khỏi injury state thực tế.
+- PlayerFootAbilityOverride chỉ lưu khác biệt theo chân/hành động khi có bằng chứng; dùng fallback về giá trị chung, không nhân đôi 88 thuộc tính.
+- PlayerBodyProfile và AttributeEvidence tách riêng dữ liệu mô tả và nguồn chứng cứ.
+- AttributeGameplayBinding là cấu hình versioned, mặc định khóa cho composite/chưa qua ablation.
+
+Đây là baseline schema khái niệm đề xuất, chưa phải schema vật lý. Chưa khóa UUIDv7/ULID, SQL type, index, serialization, migration hay gameplay mapping. G02 chưa được đánh dấu đạt cho đến khi review và kiểm thử constraint; G10 OVR/gameplay tiếp tục khóa. Tham chiếu DOC-016 mục 24; workbook V1.9 sheet 30–32.
