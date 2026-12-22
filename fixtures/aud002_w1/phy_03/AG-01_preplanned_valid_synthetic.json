@@ -1,6 +1,6 @@
 {
   "schema_id": "AUD002_W1_FIXTURE",
-  "schema_version": "0.2.0",
+  "schema_version": "0.3.0",
   "fixture_id": "AG-01",
   "fixture_version": "1.0.0",
   "attribute_ids": [
@@ -72,7 +72,8 @@
       "event_type": "TRIAL_APPROACH",
       "timestamp": "2026-12-22T00:00:00.000Z",
       "actor_id": "SYNTH-PLAYER-01",
-      "provenance": "SYNTHETIC_FIXTURE"
+      "provenance": "SYNTHETIC_FIXTURE",
+      "event_type_vocabulary_ref": "SYNTHETIC_EVENT_TYPES@0.1.0"
     },
     {
       "event_id": "AG01-EV-TURN",
@@ -82,7 +83,8 @@
       "parent_event_refs": [
         "AG01-EV-APPROACH"
       ],
-      "provenance": "SYNTHETIC_FIXTURE"
+      "provenance": "SYNTHETIC_FIXTURE",
+      "event_type_vocabulary_ref": "SYNTHETIC_EVENT_TYPES@0.1.0"
     },
     {
       "event_id": "AG01-EV-STABILIZED",
@@ -92,7 +94,8 @@
       "parent_event_refs": [
         "AG01-EV-TURN"
       ],
-      "provenance": "SYNTHETIC_FIXTURE"
+      "provenance": "SYNTHETIC_FIXTURE",
+      "event_type_vocabulary_ref": "SYNTHETIC_EVENT_TYPES@0.1.0"
     }
   ],
   "observations": [
@@ -105,7 +108,8 @@
       "unit": "m/s",
       "observed_at": "2026-12-22T00:00:00.000Z",
       "quality_state": "VALID",
-      "provenance": "SYNTHETIC_FIXTURE"
+      "provenance": "SYNTHETIC_FIXTURE",
+      "variable_dictionary_ref": "SYNTHETIC_PHY03_VARIABLES@0.1.0"
     },
     {
       "observation_id": "AG01-OBS-TIME",
@@ -116,7 +120,8 @@
       "unit": "s",
       "observed_at": "2026-12-22T00:00:01.000Z",
       "quality_state": "VALID",
-      "provenance": "SYNTHETIC_FIXTURE"
+      "provenance": "SYNTHETIC_FIXTURE",
+      "variable_dictionary_ref": "SYNTHETIC_PHY03_VARIABLES@0.1.0"
     },
     {
       "observation_id": "AG01-OBS-ROUTE",
@@ -127,7 +132,8 @@
       "unit": "m",
       "observed_at": "2026-12-22T00:00:01.000Z",
       "quality_state": "VALID",
-      "provenance": "SYNTHETIC_FIXTURE"
+      "provenance": "SYNTHETIC_FIXTURE",
+      "variable_dictionary_ref": "SYNTHETIC_PHY03_VARIABLES@0.1.0"
     },
     {
       "observation_id": "AG01-OBS-EXIT",
@@ -138,7 +144,8 @@
       "unit": "m/s",
       "observed_at": "2026-12-22T00:00:01.400Z",
       "quality_state": "VALID",
-      "provenance": "SYNTHETIC_FIXTURE"
+      "provenance": "SYNTHETIC_FIXTURE",
+      "variable_dictionary_ref": "SYNTHETIC_PHY03_VARIABLES@0.1.0"
     },
     {
       "observation_id": "AG01-OBS-STABILIZATION",
@@ -149,7 +156,8 @@
       "unit": "s",
       "observed_at": "2026-12-22T00:00:01.400Z",
       "quality_state": "VALID",
-      "provenance": "SYNTHETIC_FIXTURE"
+      "provenance": "SYNTHETIC_FIXTURE",
+      "variable_dictionary_ref": "SYNTHETIC_PHY03_VARIABLES@0.1.0"
     }
   ],
   "annotations": [
@@ -225,5 +233,24 @@
   "uncertainty": [],
   "notes": [
     "ALL VALUES ARE SYNTHETIC TEST DATA; NOT PLAYER DATA, NOT CALIBRATION, NOT PERFORMANCE NORMS, AND NOT A DOMAIN-APPROVED THRESHOLD."
+  ],
+  "controlled_vocabulary_refs": [
+    {
+      "vocabulary_id": "SYNTHETIC_EVENT_TYPES",
+      "version": "0.1.0",
+      "status": "SYNTHETIC_FIXTURE_ONLY"
+    },
+    {
+      "vocabulary_id": "SYNTHETIC_QUALITY_STATES",
+      "version": "0.1.0",
+      "status": "SYNTHETIC_FIXTURE_ONLY"
+    }
+  ],
+  "measurement_dictionary_refs": [
+    {
+      "dictionary_id": "SYNTHETIC_PHY03_VARIABLES",
+      "version": "0.1.0",
+      "status": "SYNTHETIC_FIXTURE_ONLY"
+    }
   ]
 }
