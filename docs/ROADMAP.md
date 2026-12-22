@@ -1,9 +1,9 @@
-<!-- DOC-005 | Lộ trình phát triển | Phiên bản 1.1.7 | ĐỀ XUẤT | Cập nhật 2026-12-22 -->
+<!-- DOC-005 | Lộ trình phát triển | Phiên bản 1.1.8 | ĐỀ XUẤT | Cập nhật 2026-12-22 -->
 
 # DOC-005 — Lộ trình phát triển Game Bóng Đá Chân Thực
 
 - Mã: DOC-005
-- Phiên bản: 1.1.7
+- Phiên bản: 1.1.8
 - Trạng thái: ĐỀ XUẤT
 - Thời gian: Chưa cam kết; phụ thuộc kết quả prototype và phê duyệt phạm vi.
 
@@ -218,8 +218,14 @@ Giai đoạn nền dữ liệu đã có baseline khái niệm và bản nháp á
 
 ## 11. Ranh giới điều phối world-step — DOC-087 (2026-12-22)
 
-- **Trạng thái:** ĐỀ XUẤT; CHƯA PHÊ DUYỆT; CHƯA CÓ RUNTIME IMPLEMENTATION.
-- Lý do: các primitive chuyển động/va chạm đã có nhưng caller vẫn phải tự quản lý thứ tự tích phân, time-of-impact, tái dự đoán sau va chạm và phần thời gian còn lại.
-- DOC-087 đề xuất world-step coordinator sở hữu sequencing, tìm earliest TOI, advance đến contact, resolve, ghi event và tiếp tục phần thời gian còn lại; các motion provider và solver tiếp tục độc lập.
-- Các điểm chưa khóa: fixed-step policy/units, stable entity ID/tie policy, simultaneous contact policy, iteration budget/fallback, mapping player 2D/root sang 3D capsule và event schema.
-- Không triển khai runtime coordinator trước khi các hợp đồng này được duyệt; không tự đặt timestep, iteration count hoặc hệ số vật lý.
+- **Trạng thái:** ĐƯỢC NGƯỜI DÙNG DUYỆT; phạm vi triển khai V1 được cụ thể hóa trong DOC-088.
+- DOC-087 xác lập world-step coordinator sở hữu sequencing, earliest TOI, advance đến contact, response, event và phần thời gian còn lại; motion model/solver tiếp tục độc lập.
+- Không tự ánh xạ player 2D sang 3D capsule; V1 nhận world-space capsule và vận tốc do caller cung cấp.
+
+## 12. World-step coordinator V1 — DOC-088 (2026-12-22)
+
+- **Trạng thái:** ĐÃ CÓ RUNTIME IMPLEMENTATION; CI #73 SUCCESS cho V1 scheduling và test fixture; cập nhật stable ball ID đang được CI #74/#75 xác minh.
+- Phạm vi: một ball sphere và N player capsule tịnh tiến tuyến tính; lọc collision; earliest TOI; tie-break theo player ID; normal/friction response; advance phần thời gian còn lại; ordered contact events.
+- Caller bắt buộc cung cấp duration, restitution, friction và maximum contact iterations. Khi hết budget, trả về remaining time thay vì âm thầm bỏ thời gian.
+- Chưa bao gồm force/gravity integration, rotation, angular response/spin, simultaneous contact manifold, pitch/goal geometry, animation/rig mapping hoặc empirical calibration.
+- CI pass chỉ xác nhận build/test kỹ thuật, không chứng minh gameplay realism. Technical record: DOC-088.
