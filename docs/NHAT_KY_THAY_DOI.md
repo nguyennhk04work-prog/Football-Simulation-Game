@@ -1,7 +1,7 @@
 # QLDA-005 — Nhật ký thay đổi dự án
 
 - **Mã tài liệu:** QLDA-005
-- **Phiên bản:** 1.0.4
+- **Phiên bản:** 1.0.5
 - **Trạng thái:** ĐANG THEO DÕI
 - **Ngày cập nhật:** 2026-12-22
 
@@ -13,6 +13,7 @@
 | 2026-12-22 | CHG-004 | Quản trị | Ban hành quy chế ba lớp, sổ đăng ký quyết định, quy chuẩn mã/phiên bản và báo cáo trạng thái | ĐÃ GHI NHẬN |
 | 2026-12-22 | CHG-005 | Rà soát và hợp nhất đợt 1 | Bổ sung mã DOC-001 đến DOC-008; tạo danh mục DOC-009 và báo cáo rà soát DOC-010; cập nhật trạng thái và README. | ĐÃ GHI NHẬN |
 | 2026-12-22 | CHG-006 | Hợp nhất lộ trình toàn diện | Cập nhật lộ trình 10 giai đoạn; bổ sung PSCIS, Player DNA, AI nhận thức, Box Draw và kinh tế cày chay; ghi DEC-014 đến DEC-026 ở trạng thái đề xuất; tạo DOC-011 đến DOC-013. | ĐÃ GHI NHẬN |
+| 2026-12-22 | CHG-007 | Rà soát workbook nền tảng dữ liệu V1 | Người dùng duyệt phạm vi rà soát toàn bộ 16 sheet. Đã kiểm tra cấu trúc/nội dung, đối chiếu DOC-004/011/012 và lập DOC-014. Không sửa workbook, không chốt schema và không thay đổi trạng thái DEC. | ĐÃ GHI NHẬN |
 
 ## Commit liên quan CHG-005
 - DOC-001: `6d97ed6255ab3150f2298cf1fceadaeb8c6ce3ee`
@@ -30,13 +31,6 @@
 - README — liên kết danh mục và báo cáo rà soát: `fb5149f144aeec5aa5b1a79152bf17bb459f6ab4`
 - QLDA-005 — commit của lần cập nhật nhật ký hiện tại được lưu trong lịch sử Git; không tự tham chiếu SHA của chính commit này.
 
-## Quy tắc
-- Mỗi thay đổi có mã CHG duy nhất, ngày, phạm vi, mô tả, trạng thái và commit GitHub tương ứng khi có.
-- Nhật ký không thay thế lịch sử commit; nó giải thích ý nghĩa thay đổi.
-- Không ghi commit SHA nếu chưa lấy được kết quả thực tế từ GitHub.
-- Bổ sung SHA sau khi commit thành công; nếu chưa có thì ghi rõ chưa đối chiếu.
-
-
 ## Commit liên quan CHG-006
 - DOC-004 — mô hình dữ liệu: `6fbb825a7bc2cf096edef3be4b1d9e06dad4fc81`
 - DOC-002 — gameplay systems: `4635de1a8928faf59a93f265d750d5c1990e9895`
@@ -50,3 +44,15 @@
 - DOC-010 — báo cáo hợp nhất: `ec7b32dd8e2c4bf3af6b0a03fdb9c5e438ee9008`
 - QLDA-004 — báo cáo trạng thái: `6c15e4480d783dc241632f9a2c4b758e7308bce0`
 - README — liên kết tài liệu mới: `df63166aa3384d4b6afad24ae167aaf07ca5ac49`
+
+## Commit liên quan CHG-007
+- DOC-014 — Báo cáo rà soát workbook nền tảng dữ liệu V1: `40589b9fa3e72fc2b6c01ecfd378892869573d73`
+- DOC-009 — Danh mục tài liệu: `80ab7c66d008437ffb48fb4606f3ee433b030838`
+- DOC-005 — Lộ trình: SHA sẽ bổ sung sau khi commit.
+- QLDA-005 — commit hiện tại được lưu trong lịch sử Git; không tự tham chiếu SHA của chính commit này.
+
+## Quy tắc
+- Mỗi thay đổi có mã CHG duy nhất, ngày, phạm vi, mô tả, trạng thái và commit GitHub tương ứng khi có.
+- Nhật ký không thay thế lịch sử commit; nó giải thích ý nghĩa thay đổi.
+- Không ghi commit SHA nếu chưa lấy được kết quả thực tế từ GitHub.
+- Bổ sung SHA sau khi commit thành công; nếu chưa có thì ghi rõ chưa đối chiếu.
