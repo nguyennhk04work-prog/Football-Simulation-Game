@@ -601,7 +601,7 @@
 - Project Owner duyệt DOC-096; bổ sung WorldStepManifoldConfig để caller cung cấp temporal hull width, geometry tolerances, PGS iteration budget và residual tolerance. Không thêm default vật lý.
 - Nối adapter vào accelerated World-Step: gather certified player/plane TOI không mutate; earliest-cluster gate; từ chối mixed plane/player; shared-time geometry enclosure; normal-only PGS; atomic commit; phát event theo stable target identity với cùng absolute time bracket.
 - Multi-contact friction bị tắt; single-contact và non-accelerated paths giữ nguyên. Thiếu manifold config không bật adapter.
-- Bổ sung kiểm thử hai cầu thủ đồng thời, permutation invariance và geometry failure không commit. Fixture ban đầu đặt impact đúng biên cuối step dẫn đến uncertainty; chuyển sang impact nằm trong khoảng nội bộ để kiểm thử manifold thực chất hơn.
+- Bổ sung kiểm thử hai cầu thủ đồng thời, permutation invariance, geometry failure không commit và mixed static-plane/player cluster fail-closed. Fixture simultaneous cluster được đặt tại một shared TOI thực sự; fixture đầu tiên của mixed cluster được chỉnh lại để hai bề mặt tiếp xúc cùng thời điểm.
 - GitHub Actions [run 51094280389](https://github.com/nguyennhk04work-prog/Football-Simulation-Game/actions/runs/51094280389) SUCCESS: GCC, Clang, MSVC và 11/11 CTest suites.
-- CI này xác nhận commit 3d71de65c9c88f7152aec4eca579ec0c024279de; các thay đổi sau đó chỉ gồm prevalidation target index/loại bỏ diagnostic tạm thời. Chờ run trên branch head cuối để xác nhận đầy đủ.
-- Chưa phải gameplay/production acceptance; mixed plane/player, friction manifold, persistent support, world-scale tuning và calibration tiếp tục mở.
+- GitHub Actions [run 51095178623](https://github.com/nguyennhk04work-prog/Football-Simulation-Game/actions/runs/51095178623) SUCCESS trên commit 6ac22db1fea9c202ec1d86065d3cbf2c2ac05978: GCC, Clang, MSVC và 11/11 CTest suites. Run #51094280389 cũng SUCCESS trên commit 3d71de6.
+- Chưa phải gameplay/production acceptance; mixed plane/player vẫn fail-closed, friction manifold, persistent support, world-scale tuning và calibration tiếp tục mở.
