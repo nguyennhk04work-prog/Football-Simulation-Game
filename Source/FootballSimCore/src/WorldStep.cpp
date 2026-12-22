@@ -207,7 +207,7 @@ WorldStepResult stepWorld(const WorldStepInput& input) {
                         result.remainingSeconds * candidate.hit->timeFraction;
                     const BallMotionState impactState = integrateConstantAcceleration(
                         {result.ball.center, result.ballBody.velocity},
-                        input.ballAcceleration, contactAdvance
+                        activeAcceleration, contactAdvance
                     );
                     const CollisionBodyState impactBallBody{
                         impactState.velocity, result.ballBody.inverseMass
