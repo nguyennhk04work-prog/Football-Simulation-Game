@@ -2,7 +2,7 @@
 
 - **Version:** 0.1.0
 - **Date:** 2026-12-22
-- **Status:** Implemented; GitHub Actions verification pending.
+- **Status:** Implemented; GitHub Actions #47 SUCCESS.
 - **Scope:** Engine-independent gate connecting existing kick/pass/trap primitives to a simple foot-contact query.
 
 ## 1. Geometry and action gate
@@ -21,6 +21,10 @@ Ball radius, foot-proxy center/radius, ball state, player velocity, impulse/mass
 
 Dedicated `ball_foot_action_tests` covers overlapping kick, separated pass rejection, exact-touch trap acceptance, contact-normal orientation and invalid ball radius.
 
-## 4. Boundaries
+## 4. CI verification
+
+GitHub Actions [run #47](https://github.com/nguyennhk04work-prog/Football-Simulation-Game/actions/runs/51043351727) completed SUCCESS on commit `852603d3f2ebcbce25e8d226135396a77fb35f71`. CMake Configure, warning-as-error Build and all CTest suites passed, including `ball_foot_action_tests`.
+
+## 5. Boundaries
 
 This slice does not calculate foot motion, limb animation, contact timing, strike direction from foot orientation, impulse from player swing speed, spin/curve, pass aiming, tactical choice or empirical collider/physics calibration. It is a narrow geometric gate, not a complete kicking system.
