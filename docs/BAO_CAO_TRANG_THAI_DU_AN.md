@@ -1,7 +1,7 @@
 # QLDA-004 — Báo cáo trạng thái dự án
 
 - **Mã tài liệu:** QLDA-004
-- **Phiên bản:** 1.3.18
+- **Phiên bản:** 1.3.19
 - **Trạng thái:** ĐÃ XÁC MINH tại thời điểm 2026-12-22
 - **Ngày cập nhật:** 2026-12-22
 - **Mục đích:** Điểm bắt đầu nhanh cho mọi cuộc trò chuyện và phiên làm việc mới.
@@ -1008,3 +1008,11 @@ Trước khi thay đổi nội dung đã duyệt, kiểm tra sổ quyết địn
 - Test kiểm tra công thức ba trục, tính nhất quán khi chia timestep, dt=0, input không hợp lệ và overflow.
 - CI #90 phát hiện hai expected value trong test fixture sai; đã sửa và CI #91 SUCCESS. Configure, warning-as-error Build, 7/7 CTest suites PASS.
 - Chưa tích hợp primitive vào World-Step; chưa thể tuyên bố va chạm trong thế giới có trọng lực đã hoàn chỉnh. DOC-076 ghi rõ phạm vi và giới hạn.
+
+
+## 11.6 Accelerated sphere-plane TOI query — 2026-12-22
+
+- Bổ sung `sweepAcceleratedSphereAgainstPlane`: giải phương trình bậc hai theo thời gian để tìm va chạm đầu tiên của quả cầu chịu gia tốc không đổi với mặt phẳng tĩnh.
+- Test gồm va chạm do trọng lực, quỹ đạo có hai nghiệm, trường hợp bay ra xa, xuyên lấn ban đầu, thời gian âm và pháp tuyến không chuẩn hóa.
+- CI #92 SUCCESS; Configure, warning-as-error Build và 7/7 CTest suites PASS.
+- Chưa nối query vào World-Step; va chạm capsule cầu thủ dưới quỹ đạo cong vẫn là phần việc tiếp theo. DOC-089 ghi rõ giới hạn.
