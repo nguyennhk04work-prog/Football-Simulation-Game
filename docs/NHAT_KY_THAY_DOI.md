@@ -579,3 +579,11 @@
 - Added explicit rejection for accelerated steps containing players and for initially resting contact under inward acceleration; curved ball-player CCD and a resting-contact constraint solver are not available yet.
 - Regression covers two impacts in one step, time conservation, impact-time impulse and unsupported-input guards.
 - CI #98 caught a final-position regression; corrected contact-time response. CI #99 SUCCESS: Configure, warning-as-error Build and 7/7 CTest suites PASS.
+
+
+## CHG-173 — Contact manifold replay and certified geometry regression hardening (2026-12-22)
+
+- Added a 101-sample independent reconstruction regression for sphere-versus-translating-capsule contact surface points and normals across the certified time interval. Corrected the test's floating comparison condition after CI #218; production enclosure code and caller tolerances were not changed.
+- Added an oblique three-contact PGS regression for bitwise-identical repeated replay, input permutation invariance, stable iteration/residual and input-aligned accumulated impulses.
+- CI #219 (run 51091627888) SUCCESS: GCC, Clang and MSVC. CI #220 (run 51092435510) SUCCESS: GCC, Clang and MSVC.
+- Test evidence only; no production solver semantics, World-Step scheduling, physics constants, player attributes, calibration or gameplay behavior changed. World-Step multi-contact integration remains open.
