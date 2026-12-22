@@ -1,7 +1,7 @@
 # DOC-009 — Danh mục tài liệu chuẩn của dự án
 
 - **Mã tài liệu:** DOC-009
-- **Phiên bản:** 1.3.1
+- **Phiên bản:** 1.3.2
 - **Trạng thái:** ĐÃ XÁC MINH
 - **Ngày cập nhật:** 2026-12-22
 - **Định nghĩa:** Danh mục tra cứu tài liệu chính thức trong kho dự án.
@@ -68,3 +68,6 @@
 
 
 - DOC-016 v1.8.0 bổ sung sáu Measurement Contract mẫu cho Kiểm soát bóng, Tăng tốc, Ra quyết định, Bay người, Nguy cơ chấn thương và Độ sắc bén thi đấu; gồm raw measures, direction, denominator/temporal semantics, protocol controls và acceptance gates. Các contract là bản nháp, chưa được kiểm chứng thực nghiệm; workbook nguồn chưa sửa, OVR/G10/runtime vẫn khóa.
+
+
+- Bộ mã kiểm tra AUD-002 tại `tools/measurement_contract/`: validator Python standard-library, 18 unit tests dự thảo và README. Chưa xác nhận chạy test thành công; không thay thế CI/DB integration.
