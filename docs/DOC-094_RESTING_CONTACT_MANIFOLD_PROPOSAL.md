@@ -140,3 +140,12 @@ Không dùng fixed substep sampling để thay CCD. Contact manifold chỉ xử 
 - Bổ sung test cho common intersection, pairwise overlap không có common intersection, hull quá rộng và candidate muộn.
 - CI #165 SUCCESS: Ubuntu/GCC, Ubuntu/Clang và Windows/MSVC; mỗi cấu hình warning-as-error Build và 10/10 CTest PASS.
 - **Trạng thái:** helper và test suite đã pass ba toolchain; chưa được nối vào World-Step, chưa tuyên bố end-to-end manifold handling.
+
+
+## 12. World-Step integration readiness review — CI #169/#170 (2026-12-22)
+
+- CI #169 SUCCESS: GCC, Clang and MSVC; duplicate stable contact identities are rejected by both PGS and TOI clustering.
+- Review of the accelerated World-Step path confirmed that TOI interval overlap is still rejected immediately; the TOI clustering helper and PGS manifold solver are not yet invoked by World-Step. This remains an explicit integration gap, not a completed feature.
+- CI #170 SUCCESS: GCC, Clang and MSVC; World-Step acceleration handling was made consistent by using the active acceleration value when evaluating impact state for player contacts.
+- The current World-Step still resolves one selected contact at a time. It does not yet solve a multi-contact impact manifold, nor persistent capsule support. Frictional multi-contact coupling and re-query of representative contact geometry at a shared certified time remain unresolved design/implementation gates.
+- PR #3 remains Draft and based on feat/doc093-interval-certified-ccd; no merge or production certification is implied.
