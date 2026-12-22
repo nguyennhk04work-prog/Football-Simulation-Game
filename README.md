@@ -23,6 +23,13 @@ Xây dựng game bóng đá có chiều sâu mô phỏng: diễn biến trận �
 
 Engine được đề xuất cho prototype; quyết định khóa engine cuối cùng phụ thuộc kết quả kiểm thử chuyển động, bóng, AI và hiệu năng. Xem [Engine Comparison](docs/ENGINE_COMPARISON.md) và [ADR-0001](docs/decisions/ADR-0001-game-engine.md).
 
+## Quản lý và nguồn thông tin chính thức
+- [Quy chế quản lý dự án](docs/QUY_CHE_QUAN_LY_DU_AN.md)
+- [Báo cáo trạng thái dự án — điểm bắt đầu phiên làm việc](docs/BAO_CAO_TRANG_THAI_DU_AN.md)
+- [Sổ đăng ký quyết định](docs/SO_DANG_KY_QUYET_DINH.md)
+- [Quy chuẩn mã định danh, trạng thái và phiên bản](docs/QUY_CHUAN_MA_VA_PHAN_LOAI.md)
+- [Nhật ký thay đổi](docs/NHAT_KY_THAY_DOI.md)
+
 ## Tài liệu
 - [Project Charter](docs/PROJECT_CHARTER.md)
 - [Gameplay Systems](docs/GAMEPLAY_SYSTEMS.md)
@@ -40,3 +47,8 @@ Engine được đề xuất cho prototype; quyết định khóa engine cuối 
 3. Không dùng dữ liệu mùa để thay thế ID ổn định.
 4. Save schema phải có version và migration.
 5. Yêu cầu chưa xác nhận phải ghi rõ là đề xuất hoặc quyết định còn mở.
+6. Không tự ý thay đổi quyết định đã duyệt.
+7. Đề xuất không phải quyết định cho đến khi người dùng xác nhận.
+8. Mọi tài liệu/danh mục/bản ghi chính thức phải có mã, định nghĩa, phiên bản và trạng thái.
+9. Không báo cáo cập nhật hoặc kiểm thử nếu chưa thực hiện và kiểm tra.
+10. Tiếng Việt là ngôn ngữ chính của dự án.
