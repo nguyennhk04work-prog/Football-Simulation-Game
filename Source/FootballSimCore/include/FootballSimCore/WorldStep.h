@@ -28,6 +28,8 @@ struct WorldStepInput {
     std::uint64_t ballId{};
     // Optional static infinite plane; coefficients reuse the world restitution/friction.
     std::optional<PlaneCollider> staticPlane{};
+    // Constant ball acceleration; non-zero values currently require an empty player list.
+    Vec3 ballAcceleration{};
 };
 
 enum class WorldContactTarget {
