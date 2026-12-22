@@ -45,9 +45,11 @@ FixtureValidationError validateScenarioFixture(const ScenarioFixture& fixture) n
     }
 
     if ((fixture.provenance == FixtureProvenance::Synthetic &&
-         fixture.calibration != CalibrationStatus::NotGameplayCalibrated) ||
+         (fixture.calibration != CalibrationStatus::NotGameplayCalibrated ||
+          !fixture.calibrationEvidence.empty())) ||
         (fixture.provenance == FixtureProvenance::Empirical &&
-         fixture.calibration != CalibrationStatus::EmpiricallyCalibrated)) {
+         (fixture.calibration != CalibrationStatus::EmpiricallyCalibrated ||
+          fixture.calibrationEvidence.empty()))) {
         return FixtureValidationError::InvalidProvenanceCalibration;
     }
 
