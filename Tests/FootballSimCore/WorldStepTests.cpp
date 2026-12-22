@@ -451,6 +451,31 @@ void testDynamicSupportPreservesPlayerExternalAcceleration() {
          "player external acceleration is retained alongside support reaction");
 }
 
+void testPersistentSupportTransitionsToImpactThenSeparation() {
+    WorldStepInput input{0.25, {{-0.5, 0.0, 0.0}, 0.25},
+                         {{1.0, 0.0, 0.0}, 1.0}, {},
+                         {player(5U, 0.0, 0.0, 1.0)}, 1.0, 0.0, 8U, 42U};
+    input.ballAcceleration = {-0.1, 0.0, 0.0};
+    input.persistentPlayerSupport = testPersistentSupportConfig();
+    const auto result = stepWorld(input);
+    expect(result.status == WorldStepStatus::Completed,
+           "inward touching state routes from support classification to impact then separation");
+    expect(result.events.size() == 1U,
+           "support-to-impact transition emits exactly one contact event");
+    if (!result.events.empty()) {
+        expect(result.events.front().timeSeconds == 0.0 &&
+                   result.events.front().normalImpulse > 0.0,
+               "initial inward contact is resolved as a zero-time impact");
+        expect(result.events.front().timeSecondsBracket.has_value() &&
+                   result.events.front().timeSecondsBracket->contains(0.0),
+               "zero-time impact retains a certified event bracket");
+    }
+    near(result.elapsedSeconds, input.durationSeconds,
+         "certified post-impact separation advances the remaining interval");
+    expect(result.events.size() == 1U,
+           "separation does not emit a duplicate impact event");
+}
+
 void testAcceleratedPersistentSupportRejectsMixedPlanePlayerSet() {
     WorldStepInput input{0.1, {{-0.5, 0.0, 0.0}, 0.25}, {{}, 1.0},
                          {}, {player(1U, 0.0, 0.0, 0.0)}, 0.5, 0.0, 8U, 42U};
@@ -903,6 +928,7 @@ int main() {
     testCoupledSupportHandlesTwoDynamicPlayersPressingTheBall();
     testAcceleratedPlayerFreeFlightUsesExactKinematics();
     testAcceleratedTargetImpactUsesVelocityAtToi();
+    testPersistentSupportTransitionsToImpactThenSeparation();
     testAcceleratedPersistentSupportRejectsMixedPlanePlayerSet();
     testAcceleratedPersistentSupportGeometryFailureDoesNotAdvance();
     testAcceleratedPersistentSupportSolverFailureDoesNotCommit();
