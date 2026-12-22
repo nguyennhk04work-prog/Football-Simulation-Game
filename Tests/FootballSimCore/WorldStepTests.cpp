@@ -359,6 +359,22 @@ void testAcceleratedKinematicPlayerPersistentSupportCancelsInwardAcceleration() 
          "kinematic support target velocity remains prescribed");
 }
 
+void testAcceleratedKinematicSupportDoesNotResistSeparatingAcceleration() {
+    WorldStepInput input{0.25, {{-0.5, 0.0, 0.0}, 0.25}, {{}, 1.0},
+                         {}, {player(1U, 0.0, 0.0, 0.0)}, 0.5, 0.0, 8U, 42U};
+    input.ballAcceleration = {-8.0, 0.0, 0.0};
+    input.persistentPlayerSupport = testPersistentSupportConfig();
+    const auto result = stepWorld(input);
+    expect(result.status == WorldStepStatus::Completed,
+           "separating acceleration does not activate persistent support");
+    near(result.ball.center.x, -0.75,
+         "ball accelerates away without a fabricated support constraint");
+    near(result.ballBody.velocity.x, -2.0,
+         "separating acceleration remains unmodified");
+    expect(result.events.empty(),
+           "separating support candidate emits no impact event");
+}
+
 void testAcceleratedKinematicSupportTracksPrescribedCapsuleTranslation() {
     auto target = player(1U, 0.0, 1.0, 0.0);
     WorldStepInput input{0.2, {{-0.5, 0.0, 0.0}, 0.25}, {{1.0, 0.0, 0.0}, 1.0},
@@ -754,6 +770,7 @@ int main() {
     testAcceleratedRestingPlayerContactFailsFastUnderInwardAcceleration();
     testAcceleratedKinematicPlayerPersistentSupportCancelsInwardAcceleration();
     testAcceleratedKinematicSupportTracksPrescribedCapsuleTranslation();
+    testAcceleratedKinematicSupportDoesNotResistSeparatingAcceleration();
     testAcceleratedMultipleKinematicSupportsUseWholeNormalSet();
     testAcceleratedPersistentSupportRejectsDynamicPlayer();
     testAcceleratedPersistentSupportRejectsMixedPlanePlayerSet();
