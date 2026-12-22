@@ -1,0 +1,118 @@
+#include "FootballSimCore/Collision.h"
+
+#include <cmath>
+#include <iostream>
+#include <string_view>
+
+using namespace footballsim;
+
+namespace {
+int failures = 0;
+void expect(bool condition, std::string_view message) {
+    if (!condition) {
+        ++failures;
+        std::cerr << "FAIL: " << message << '\n';
+    }
+}
+
+void testCylinderBodyImpactReturnsBracket() {
+    const CapsuleCollider capsule{{0.0, 0.0, -1.0}, {0.0, 0.0, 1.0}, 0.25};
+    const auto result = queryCertifiedAcceleratedSphereAgainstTranslatingCapsule(
+        {2.0, 0.0, 0.0}, {-4.0, 0.0, 0.0}, {}, 1.0, 0.25,
+        capsule, {});
+    constexpr double expected = 0.375;
+    expect(result.status == CCDQueryStatus::Hit && result.hit.has_value(),
+        "cylinder-body impact returns typed Hit");
+    if (result.hit) {
+        expect(result.hit->timeLowerFraction <= expected &&
+               result.hit->timeUpperFraction >= expected,
+            "body impact bracket encloses analytic time");
+        expect(result.hit->timeUpperFraction - result.hit->timeLowerFraction <= 1e-12,
+            "body impact bracket meets requested width");
+        expect(std::abs(result.hit->contact.point.x - 0.25) < 1e-8,
+            "body contact point lies on capsule surface");
+    }
+}
+
+void testEndCapImpactReturnsBracket() {
+    const CapsuleCollider capsule{{0.0, 0.0, 0.0}, {0.0, 0.0, 1.0}, 0.25};
+    const auto result = queryCertifiedAcceleratedSphereAgainstTranslatingCapsule(
+        {2.0, 0.0, 1.0}, {-4.0, 0.0, 0.0}, {}, 1.0, 0.25,
+        capsule, {});
+    expect(result.status == CCDQueryStatus::Hit && result.hit.has_value(),
+        "end-cap impact returns typed Hit");
+    if (result.hit) {
+        expect(result.hit->timeLowerFraction <= 0.375 &&
+               result.hit->timeUpperFraction >= 0.375,
+            "end-cap impact bracket encloses analytic time");
+    }
+}
+
+void testCapsuleTranslationIsIncluded() {
+    const CapsuleCollider capsule{{0.0, 0.0, -1.0}, {0.0, 0.0, 1.0}, 0.25};
+    const auto result = queryCertifiedAcceleratedSphereAgainstTranslatingCapsule(
+        {2.0, 0.0, 0.0}, {}, {}, 1.0, 0.25,
+        capsule, {-2.0, 0.0, 0.0});
+    expect(result.status == CCDQueryStatus::Hit && result.hit.has_value(),
+        "linearly translating capsule is evaluated in relative motion");
+    if (result.hit) {
+        expect(result.hit->timeLowerFraction <= 0.75 &&
+               result.hit->timeUpperFraction >= 0.75,
+            "translating capsule TOI bracket encloses expected time");
+    }
+}
+
+void testSeparatedTrajectoryReturnsNoHit() {
+    const CapsuleCollider capsule{{0.0, 0.0, -1.0}, {0.0, 0.0, 1.0}, 0.25};
+    const auto result = queryCertifiedAcceleratedSphereAgainstTranslatingCapsule(
+        {2.0, 0.0, 2.0}, {-4.0, 0.0, 0.0}, {}, 1.0, 0.25,
+        capsule, {});
+    expect(result.status == CCDQueryStatus::NoHit && !result.hit,
+        "separated trajectory is certified root-free");
+}
+
+void testTangencyAndInitialTouchFailClosed() {
+    const CapsuleCollider capsule{{0.0, 0.0, -1.0}, {0.0, 0.0, 1.0}, 0.25};
+    const auto tangent = queryCertifiedAcceleratedSphereAgainstTranslatingCapsule(
+        {2.0, 0.5, 0.0}, {-4.0, 0.0, 0.0}, {}, 1.0, 0.25,
+        capsule, {});
+    expect(tangent.status == CCDQueryStatus::Uncertain && !tangent.hit,
+        "tangent capsule contact is not guessed as Hit or NoHit");
+
+    const auto touching = queryCertifiedAcceleratedSphereAgainstTranslatingCapsule(
+        {0.5, 0.0, 0.0}, {}, {}, 1.0, 0.25,
+        capsule, {});
+    expect(touching.status == CCDQueryStatus::Uncertain,
+        "initial touch without contact-state proof is Uncertain");
+}
+
+void testDegenerateCapsuleAndInvalidInput() {
+    const CapsuleCollider pointCapsule{{0.0, 0.0, 0.0}, {0.0, 0.0, 0.0}, 0.25};
+    const auto hit = queryCertifiedAcceleratedSphereAgainstTranslatingCapsule(
+        {2.0, 0.0, 0.0}, {-4.0, 0.0, 0.0}, {}, 1.0, 0.25,
+        pointCapsule, {});
+    expect(hit.status == CCDQueryStatus::Hit && hit.hit.has_value(),
+        "zero-length capsule reduces to point-like sphere contact");
+
+    const auto invalid = queryCertifiedAcceleratedSphereAgainstTranslatingCapsule(
+        {0.0, 0.0, 0.0}, {}, {}, -1.0, 0.25, pointCapsule, {});
+    expect(invalid.status == CCDQueryStatus::InvalidInput,
+        "negative duration returns InvalidInput");
+}
+
+} // namespace
+
+int main() {
+    testCylinderBodyImpactReturnsBracket();
+    testEndCapImpactReturnsBracket();
+    testCapsuleTranslationIsIncluded();
+    testSeparatedTrajectoryReturnsNoHit();
+    testTangencyAndInitialTouchFailClosed();
+    testDegenerateCapsuleAndInvalidInput();
+    if (failures != 0) {
+        std::cerr << failures << " certified capsule CCD test(s) failed\n";
+        return 1;
+    }
+    std::cout << "All certified capsule CCD tests passed\n";
+    return 0;
+}
