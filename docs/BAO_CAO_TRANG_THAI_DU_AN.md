@@ -379,3 +379,12 @@ Trước khi thay đổi nội dung đã duyệt, kiểm tra sổ quyết địn
 - DOC-069 đã được đăng ký trong DOC-009 và CHG-101. Không thay đổi code hoặc CI trong lượt này; đây là audit contract để tránh triển khai sai. DOC-063 v0.4.0 vẫn là candidate.
 - **Bước kỹ thuật kế tiếp:** chuẩn hóa extension schema có version cho cognition visibility và shared first-touch; sau đó mới thêm semantic guards cùng negative fixtures cho cue bị che khuất, hindsight leakage, duplicate reception/event/opportunity và independent score output.
 - DEC-027 vẫn giữ nguyên: TECH_02/BALL_01 dùng chung research track, không có independent score, OVR/G10 contribution hay runtime modifier.
+
+
+## Cập nhật tiếp theo — DOC-070 typed extension contract proposal
+
+- Đã kiểm tra workbook AUD-002 V2.1 được gắn trong phiên làm việc để đối chiếu đúng định nghĩa nguồn của ATTR_TECH_02, ATTR_BALL_01, ATTR_ATTACK_05 và ATTR_DEF_01. Không dùng workbook V2.1 để tuyên bố đã xác minh V2.2.
+- Tạo DOC-070 đề xuất cấu trúc typed extension: actor_view, cue_window, detection_response, decision_response và shared_first_touch track. Tách bằng chứng nhận thức khỏi hành động/kết quả; đề xuất kiểm tra chronology, hindsight leakage, cue eligibility, canonical reception/event/opportunity, duplicate denominator và cấm independent score theo DEC-027.
+- Đã đăng ký DOC-070 trong danh mục và CHG-102. Chưa sửa schema v0.4.0, code, fixture hay CI: các visibility state và field contract vẫn là candidate, cần domain review trước khi đóng thành machine contract.
+- **Gate kế tiếp:** đối chiếu DOC-070 với DOC-061/062 từng trường và hoàn thiện bản contract review; sau khi contract được khóa mới nâng schema version và triển khai validator. Không ảnh hưởng các fixture PHY_03 hiện có.
+- DEC-027 tiếp tục khóa independent scoring cho TECH_02/BALL_01; scoring, OVR/G10 và runtime vẫn ngoài phạm vi.
