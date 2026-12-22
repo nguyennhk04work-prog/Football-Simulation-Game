@@ -1,0 +1,127 @@
+{
+  "schema_id": "AUD002_W1_FIXTURE",
+  "schema_version": "0.4.0",
+  "fixture_id": "TB-05",
+  "fixture_version": "1.0.0",
+  "attribute_ids": [
+    "ATTR_TECH_08"
+  ],
+  "protocol_refs": [
+    {
+      "document_id": "DOC-061",
+      "version": "0.2.0"
+    }
+  ],
+  "source_refs": [
+    {
+      "registry_id": "AUD-002",
+      "source_version": "UNAVAILABLE",
+      "definition_version": "UNAVAILABLE",
+      "availability_state": "UNAVAILABLE",
+      "reason": "AUD-002 V2.2 workbook binary is not independently verified in this implementation increment; no source definition or threshold is changed."
+    }
+  ],
+  "scenario": {
+    "task_id": "TECH08-THROUGH-BALL-SYNTHETIC",
+    "episode_id": "TB05-EP-001",
+    "scenario_family": "THROUGH_BALL_DELIVERY",
+    "description": "Synthetic release-time scene has no feasible receiver corridor; no through-pass execution opportunity is established and passer execution is NOT_ASSESSED.",
+    "conditions": {
+      "thresholds": "NONE_DEFINED",
+      "pass_attempted": false,
+      "corridor_state": "NO_FEASIBLE_CORRIDOR",
+      "receiver_run_feasibility": "NO_FEASIBLE_CORRIDOR",
+      "trajectory_corridor_fit": "NOT_ASSESSED",
+      "release_pace_state": "NOT_ASSESSED",
+      "defender_access_state": "NOT_DECISIVE"
+    }
+  },
+  "environment": {
+    "simulation_build": "SYNTHETIC_FIXTURE_ONLY",
+    "physics_build": "SYNTHETIC_FIXTURE_ONLY",
+    "tracking_pipeline_version": "SYNTHETIC_FIXTURE_ONLY",
+    "coordinate_frame": "WORLD",
+    "timestamp_clock": "SIMULATION",
+    "timestamp_precision": "1ms",
+    "random_seed": 301
+  },
+  "actor": {
+    "actor_id": "SYNTH-PLAYER-01",
+    "role": "TEST_ACTOR",
+    "team_id": "SYNTH-TEAM-A"
+  },
+  "opportunities": [],
+  "events": [
+    {
+      "event_id": "TB05-EV-START",
+      "event_type": "PASS_SCENE_START",
+      "timestamp": "2026-12-22T00:00:00.000Z",
+      "actor_id": "SYNTH-PLAYER-01",
+      "provenance": "SYNTHETIC_FIXTURE",
+      "event_type_vocabulary_ref": "SYNTHETIC_EVENT_TYPES@0.1.0"
+    },
+    {
+      "event_id": "TB05-EV-CORRIDOR",
+      "event_type": "NO_FEASIBLE_RECEIVER_CORRIDOR_AT_RELEASE",
+      "timestamp": "2026-12-22T00:00:00.100Z",
+      "parent_event_refs": [
+        "TB05-EV-START"
+      ],
+      "provenance": "SYNTHETIC_FIXTURE",
+      "event_type_vocabulary_ref": "SYNTHETIC_EVENT_TYPES@0.1.0"
+    }
+  ],
+  "observations": [],
+  "annotations": [],
+  "expected_execution": {
+    "status": "VALID",
+    "assertions": [
+      {
+        "assertion_id": "TB05-X-01",
+        "target": "opportunities",
+        "expected": "no eligible through-pass opportunity",
+        "comparison_mode": "EXACT",
+        "rationale": "Passer execution eligibility is separated from receiver run timing and defender access.",
+        "assertion_rule_version": "0.1.0"
+      }
+    ]
+  },
+  "expected_assessment": {
+    "opportunity_expectations": [],
+    "assertions": [
+      {
+        "assertion_id": "TB05-A-01",
+        "target": "opportunities",
+        "expected": "no opportunity / NOT_ASSESSED",
+        "comparison_mode": "EXACT",
+        "rationale": "No receiver corridor means no passer execution denominator; otherwise receiver and defender outcomes remain distinct from delivery.",
+        "assertion_rule_version": "0.1.0"
+      }
+    ]
+  },
+  "uncertainty": [],
+  "notes": [
+    "ALL VALUES ARE SYNTHETIC TEST DATA; NOT PLAYER DATA, NOT CALIBRATION, NOT PERFORMANCE NORMS, AND NOT A DOMAIN-APPROVED THRESHOLD.",
+    "CC-01 represents one multi-touch sequence-level opportunity; touches are events and observations, not separate trials.",
+    "Synthetic DRIBBLING fixture only. No distance threshold, success score, ability rating, or production domain taxonomy is defined.",
+    "Synthetic TECH_08 case only. No corridor geometry threshold, pass-speed threshold, timing tolerance, score, OVR or player rating is defined."
+  ],
+  "controlled_vocabulary_refs": [
+    {
+      "vocabulary_id": "SYNTHETIC_EVENT_TYPES",
+      "version": "0.1.0",
+      "status": "SYNTHETIC_FIXTURE_ONLY"
+    },
+    {
+      "vocabulary_id": "SYNTHETIC_QUALITY_STATES",
+      "version": "0.1.0",
+      "status": "SYNTHETIC_FIXTURE_ONLY"
+    }
+  ],
+  "measurement_dictionary_refs": [
+    {
+      "dictionary_id": "SYNTHETIC_TECH08_VARIABLES",
+      "version": "0.1.0"
+    }
+  ]
+}
