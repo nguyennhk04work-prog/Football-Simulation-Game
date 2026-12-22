@@ -6,6 +6,7 @@ database validator or a clinically valid injury-risk model.
 from __future__ import annotations
 
 from datetime import datetime, timezone
+import math
 from typing import Any
 
 ALLOWED_STATUS = {
@@ -21,6 +22,15 @@ RISK = {"ATTR_COND_03"}
 STATE = {"ATTR_COND_04"}
 
 # Unit is checked per scalar component. Compound/vector measures must be split.
+ALLOWED_MEASURES_BY_ATTRIBUTE = {
+    "ATTR_TECH_01": {"TECH01_CONTROL_RETAIN_RATE", "TECH01_UNFORCED_LOSS_RATE", "TECH01_BALL_DEVIATION"},
+    "ATTR_PHY_01": {"PHY01_SPLIT_TIME_0_5M", "PHY01_SPLIT_TIME_0_10M", "PHY01_VELOCITY_CURVE"},
+    "ATTR_MENTAL_03": {"MENTAL03_DECISION_REGRET", "MENTAL03_FEASIBLE_ACTION_RATE", "MENTAL03_DECISION_LATENCY"},
+    "ATTR_GK_02": {"GK02_REACH_MARGIN", "GK02_CONTACT_SUCCESS_RATE", "GK02_LANDING_CONTROL"},
+    "ATTR_COND_03": {"COND03_INJURY_EVENT_COUNT", "COND03_EXPOSURE_HOURS", "COND03_INJURY_RATE", "COND03_RISK_PROBABILITY"},
+    "ATTR_COND_04": {"COND04_MATCH_RHYTHM_EVIDENCE", "COND04_EXECUTION_DEVIATION", "COND04_INTENSITY_MAINTENANCE", "COND04_STATE_ESTIMATE"},
+}
+
 EXPECTED_UNITS = {
     "TECH01_CONTROL_RETAIN_RATE": "%",
     "TECH01_UNFORCED_LOSS_RATE": "events/100_opportunities",
@@ -92,6 +102,8 @@ def validate_observation(obs: dict[str, Any], *, now: datetime | None = None) ->
         return [_error("UNKNOWN_ATTRIBUTE", "attribute_id is outside the six-contract pilot.")]
     if obs.get("data_class") != EXPECTED_CLASS[attr]:
         errors.append(_error("DATA_CLASS_MISMATCH", "data_class does not match the attribute registry."))
+    if measure not in ALLOWED_MEASURES_BY_ATTRIBUTE[attr]:
+        errors.append(_error("MEASURE_ATTRIBUTE_MISMATCH", "measure_id is not registered for this attribute."))
 
     if status not in ALLOWED_STATUS:
         errors.append(_error("INVALID_STATUS", "value_status is not in the draft status vocabulary."))
@@ -109,6 +121,15 @@ def validate_observation(obs: dict[str, Any], *, now: datetime | None = None) ->
         if not obs.get(field):
             errors.append(_error("MISSING_PROVENANCE", f"{field} is required for an assessed observation."))
 
+    measured_at = obs.get("measured_at")
+    if measured_at:
+        try:
+            parsed_time = datetime.fromisoformat(str(measured_at).replace("Z", "+00:00"))
+            if parsed_time.tzinfo is None or parsed_time.utcoffset() is None:
+                raise ValueError("timezone required")
+        except (TypeError, ValueError):
+            errors.append(_error("INVALID_MEASURED_AT", "measured_at must be an ISO-8601 timestamp with timezone."))
+
     if status in {"ESTIMATED", "IMPUTED"}:
         if not obs.get("model_version") and not obs.get("method_version"):
             errors.append(_error("ESTIMATE_WITHOUT_METHOD", "Estimated/imputed value needs a method or model version."))
@@ -124,6 +145,8 @@ def validate_observation(obs: dict[str, Any], *, now: datetime | None = None) ->
         errors.append(_error("OBSERVED_WITHOUT_RAW", "Assessed observation requires value_raw."))
     elif not isinstance(value, (int, float)) or isinstance(value, bool):
         errors.append(_error("RAW_TYPE_INVALID", "This pilot scalar measure requires a numeric raw value."))
+    elif not math.isfinite(value):
+        errors.append(_error("RAW_VALUE_NOT_FINITE", "Raw value must be finite; NaN and infinity are not valid observations."))
     elif attr == "ATTR_COND_03" and measure == "COND03_RISK_PROBABILITY" and not 0 <= value <= 1:
         errors.append(_error("PROBABILITY_OUT_OF_RANGE", "Risk probability must be in [0, 1]."))
     elif measure in {"TECH01_CONTROL_RETAIN_RATE", "MENTAL03_FEASIBLE_ACTION_RATE", "GK02_CONTACT_SUCCESS_RATE"} and not 0 <= value <= 100:
@@ -139,10 +162,10 @@ def validate_observation(obs: dict[str, Any], *, now: datetime | None = None) ->
     }:
         denominator = obs.get("denominator")
         numerator = obs.get("numerator")
-        if not isinstance(denominator, (int, float)) or denominator <= 0:
-            errors.append(_error("INVALID_DENOMINATOR", "Rate requires a positive eligible-opportunity/exposure denominator."))
-        if not isinstance(numerator, (int, float)) or numerator < 0:
-            errors.append(_error("INVALID_NUMERATOR", "Rate requires a non-negative numerator."))
+        if not isinstance(denominator, (int, float)) or isinstance(denominator, bool) or not math.isfinite(denominator) or denominator <= 0:
+            errors.append(_error("INVALID_DENOMINATOR", "Rate requires a finite positive eligible-opportunity/exposure denominator."))
+        if not isinstance(numerator, (int, float)) or isinstance(numerator, bool) or not math.isfinite(numerator) or numerator < 0:
+            errors.append(_error("INVALID_NUMERATOR", "Rate requires a finite non-negative numerator."))
         if isinstance(denominator, (int, float)) and isinstance(numerator, (int, float)) and denominator > 0:
             if measure in {"TECH01_CONTROL_RETAIN_RATE", "MENTAL03_FEASIBLE_ACTION_RATE", "GK02_CONTACT_SUCCESS_RATE"} and numerator > denominator:
                 errors.append(_error("NUMERATOR_EXCEEDS_DENOMINATOR", "Success numerator cannot exceed eligible denominator."))
