@@ -211,7 +211,7 @@ void testRootIsolationTreatsBoundaryRootAsUncertain() {
 void testGenericIntervalIsolationFindsContactBracket() {
     const auto result = footballsim::numeric::isolateFirstZero(
         [](const Interval& time) {
-            return time - Interval::point(0.3);
+            return Interval::point(0.3) - time;
         }, 0.0, 1.0, 1e-8, 80U);
     expect(result.status == footballsim::numeric::RootIsolationStatus::RootBracket,
            "generic continuous contact function returns a bounded sign-change bracket");
