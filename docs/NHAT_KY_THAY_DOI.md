@@ -176,3 +176,6 @@
 
 
 | 2026-12-22 | CHG-051 | AUD-002 — bản nháp phân rã nhóm Thủ môn và Tương tác bóng | Tạo DOC-024 cho 12 thuộc tính Thủ môn/Tương tác bóng dùng mẫu đo chung. Đã nêu ranh giới giữa phán đoán–phản xạ, chọn vị trí–quyết định băng ra, bảo vệ bóng–che chắn bóng, chạm đầu tiên–khống chế bóng bổng, năng lực chân không thuận–độ bất đối xứng. Các chiều đo vẫn ở trạng thái proposal; không tạo measure ID/unit hoặc cho phép runtime. | PROPOSAL — CHỜ DOMAIN REVIEW |
+
+
+| 2026-12-22 | CHG-052 | AUD-002 — hoàn tất candidate briefs cho toàn bộ 53 thuộc tính dùng mẫu đo chung | Tạo DOC-025 cho ATTR_MOVE_02, ATTR_MOVE_08 và ATTR_COND_01; kết hợp DOC-020 đến DOC-025, candidate briefs hiện bao phủ 53/53 ID được DOC-019 xác định. Tổng hợp theo nhóm: TECH 10, PHY 5, MENTAL 10, ATTACK/DEF 13, GK/BALL 12, MOVE/COND 3. Đây là bao phủ phân tích đề xuất, không phải component contract approval; các trường unit, protocol, measure ID và bằng chứng vẫn chờ review. | CANDIDATE TRIAGE 53/53 COMPLETE — CONTRACT DECOMPOSITION OPEN |
