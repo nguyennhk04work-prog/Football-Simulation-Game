@@ -1,13 +1,13 @@
-<!-- DOC-013 | Kinh tế cày chay và Box Draw | Phiên bản 1.0.0 | ĐỀ XUẤT | 2026-12-22 -->
+<!-- DOC-013 | Kinh tế cày chay và Box Draw | Phiên bản 1.0.1 | ĐỀ XUẤT | 2026-12-22 -->
 
 # DOC-013 — Kinh tế cày chay, mùa thẻ và Box Draw
 
 - Mã: DOC-013
 - Phiên bản: 1.0.0
-- Trạng thái: ĐỀ XUẤT
+- Trạng thái: NGUYÊN TẮC KINH TẾ ĐÃ DUYỆT; THÔNG SỐ CÂN BẰNG CHỜ MÔ PHỎNG
 - Liên quan: DOC-011, DOC-004, DOC-005.
 
-## 1. Nguyên tắc thiết kế được đề xuất
+## 1. Nguyên tắc kinh tế đã duyệt
 
 - Không bán sức mạnh bằng tiền thật; mô hình dự kiến không có nạp tiền.
 - Độ hiếm không đồng nghĩa với sức mạnh.
@@ -17,13 +17,13 @@
 
 ## 2. OVR và phân tầng thẻ
 
-Đề xuất thang OVR 40–99, trong đó 99 là trần tuyệt đối và cực hiếm. Cần xác định công thức OVR theo vị trí, vai trò, profile mùa và cách làm tròn; OVR không thay thế Player DNA.
+Đã duyệt thang OVR 40–99, trong đó 99 là trần tuyệt đối và cực hiếm (DEC-016). Cần xác định công thức OVR theo vị trí, vai trò, profile mùa và cách làm tròn; OVR không thay thế Player DNA.
 
-Đề xuất không dùng Team Color; chỉ có Mini Color +3. Phải định nghĩa Mini Color là hiệu ứng gì, điều kiện kích hoạt, stacking, giới hạn và cách tránh biến thành power creep.
+Đã duyệt không dùng Team Color; chỉ có Mini Color +3 (DEC-017). Phải định nghĩa Mini Color là hiệu ứng gì, điều kiện kích hoạt, stacking, giới hạn và cách tránh biến thành power creep.
 
 ## 3. Box Draw
 
-Cơ chế rút không hoàn lại trong một box có số lượng hữu hạn. Ví dụ minh họa: 150 thẻ gồm 3 Spotlight, 8 Featured và 139 Standard. Đây chỉ là ví dụ cấu hình, không phải tỷ lệ hay cấu hình mặc định đã duyệt.
+Đã duyệt nguyên tắc Box Draw rút không hoàn lại trong một box có số lượng hữu hạn (DEC-022). Ví dụ minh họa: 150 thẻ gồm 3 Spotlight, 8 Featured và 139 Standard. Đây chỉ là ví dụ cấu hình, không phải tỷ lệ hay cấu hình mặc định đã duyệt.
 
 Cần quy định:
 - Tính ngẫu nhiên và thuật toán rút.
@@ -36,7 +36,7 @@ Cần quy định:
 
 ## 4. Pity / bảo hiểm
 
-Đề xuất Pity là cơ chế tùy chọn theo từng box. Cần chốt ngưỡng, phần thưởng bảo đảm, cách reset, có được chuyển giữa box không và xử lý khi người chơi đóng box. Không dùng từ “bảo hiểm” nếu điều kiện không minh bạch.
+Đã duyệt Pity là cơ chế tùy chọn theo từng box; ngưỡng, reset và điều kiện áp dụng vẫn chưa chốt. Cần chốt ngưỡng, phần thưởng bảo đảm, cách reset, có được chuyển giữa box không và xử lý khi người chơi đóng box. Không dùng từ “bảo hiểm” nếu điều kiện không minh bạch.
 
 ## 5. Tài nguyên
 
@@ -63,4 +63,9 @@ SS 26/27 là mùa khởi tạo được người dùng đề cập. Các nhãn S
 
 ## 8. Trạng thái
 
-Đề xuất khung kinh tế/Gacha được ghi nhận từ bản lộ trình người dùng cung cấp ngày 2026-12-22. Chưa là quyết định chính thức hoặc cân bằng game cuối cùng.
+Nguyên tắc cày chay/không nạp tiền, không Team Color, Mini Color +3, OVR 40–99, Box Draw không hoàn lại, Pity tùy chọn và ba loại tài nguyên đã được duyệt ngày 2026-12-22 (DEC-016, DEC-017, DEC-022, DEC-023). Công thức OVR, hiệu ứng Mini Color, xác suất/cấu hình box, ngưỡng Pity, nguồn/sink tài nguyên, pacing và kiểm thử kinh tế vẫn CHỜ MÔ PHỎNG; điều kiện pháp lý/quyền dữ liệu phải được rà soát trước phát hành.
+
+
+## 9. Phân định nghiệm thu
+- ĐÃ DUYỆT: không nạp tiền; cày chay; không bán sức mạnh; OVR 40–99; không Team Color; Mini Color +3; Box Draw không hoàn lại; minh bạch pool/lịch sử; Pity tùy chọn; Match GP, Event Tokens, Scout Fragments.
+- CHỜ MÔ PHỎNG: OVR formula, weights, rounding, Mini Color target/stat/stacking, box pool sizes and probability presentation, Pity threshold/reset, resource earn/sink, offline rollback/restore and anti-duplication.
