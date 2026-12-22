@@ -1,7 +1,7 @@
 # QLDA-005 — Nhật ký thay đổi dự án
 
 - **Mã tài liệu:** QLDA-005
-- **Phiên bản:** 1.8.3
+- **Phiên bản:** 1.8.4
 - **Trạng thái:** ĐANG THEO DÕI
 - **Ngày cập nhật:** 2026-12-22
 
@@ -282,3 +282,5 @@
 | 2026-12-22 | CHG-088 | AUD-002 — DOC-063 W1 fixture data schema | Tạo DOC-063 v0.1.0, đề xuất cấu trúc JSON có phiên bản cho fixture W1: provenance, opportunity/event identity, raw observations, annotations, expected structural assertions, uncertainty, controlled states và cross-record integrity. Đối chiếu kiến trúc hiện hữu: validator Python/CI đang bao phủ sáu W0 pilot và registry/backlog 88 thuộc tính, chưa triển khai 14 fixture W1. Ghi rõ không tái sử dụng nhầm W0 validator như bằng chứng W1; không sửa code, workflow, workbook, source definitions, score/OVR/G10 hoặc runtime. Đăng ký DOC-063 trong DOC-009. | SCHEMA DESIGN PROPOSAL — CHỜ REVIEW |
 
 | 2026-12-22 | CHG-089 | AUD-002 — sửa thiếu coverage fixture BALL_03 trong DOC-062 | Đối chiếu danh sách 14 attribute IDs của DOC-061 với ma trận fixture DOC-062 phát hiện thiếu nhóm ATTR_BALL_03 (Che chắn bóng). Cập nhật DOC-062 v0.2.0, bổ sung SH-01..SH-05 cho pressure eligibility, exposed-ball loss, no-opportunity, intentional release và interrupted/invalid attribution; đánh số lại các nhóm phía sau. Cập nhật DOC-009 và QLDA-004. Không thay đổi DOC-061/source definitions/workbook/scoring/OVR/G10/runtime; chưa chạy validator W1. | TEST DESIGN CORRECTION — CHỜ REVIEW |
+
+| 2026-12-22 | CHG-090 | AUD-002 — DOC-064 fixture-to-schema mapping audit | Kiểm kê trực tiếp DOC-062 v0.2.0: 67 scenario rows/13 fixture groups/14 attribute IDs (TECH_02 + BALL_01 dùng chung theo DEC-027). Đối chiếu với DOC-063 v0.1.0, phát hiện prose scenario chưa có event/opportunity/observation/provenance/expected assertion records đủ để chạy máy; lập inventory extension theo từng attribute và các rủi ro denominator, hindsight, duplicate event, attribution, censoring. Tạo DOC-064; không tạo giả 67 JSON, không sửa validator/CI/workbook/source/scoring/runtime. | MAPPING AUDIT — CHỜ REVIEW |
