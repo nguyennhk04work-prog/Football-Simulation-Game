@@ -151,3 +151,14 @@ Các giá trị cụ thể cho point tolerance, normal tolerance, conditioning t
 - The helper rejects invalid or out-of-range intervals. A singleton interval selects its only representable time.
 - Selection is not geometric certification: every candidate still requires its own DOC-095 enclosure at this same selected time, including the signed-separation residual tolerance.
 - The helper is not yet called from World-Step; no TOI cluster is currently promoted into an impact manifold by this change.
+
+
+## 12. Atomic shared-time manifold geometry coordinator — implementation draft (2026-12-22)
+
+- Added `certifySharedContactGeometryManifold()` as a standalone coordinator above TOI clustering, common-time selection and DOC-095 geometry enclosure.
+- It takes the earliest TOI cluster, selects one deterministic time from the common intersection, and evaluates every sphere/capsule geometry enclosure at that exact singleton time.
+- Acceptance is atomic: every candidate must meet point-deviation, normal-deviation and signed-separation residual tolerances. If one candidate is uncertain or invalid, the returned contact list is empty; no partial manifold escapes.
+- Returned contacts are ordered by stable target kind/id/feature identity. The result carries the common TOI intersection and temporal hull for audit.
+- Added regression coverage for a two-contact certified cluster, exact shared time, stable ordering, one-contact residual failure, missing common time and invalid geometry.
+- This coordinator is not called by World-Step and does not apply impulses. Multi-contact friction and body-state mutation remain outside its scope.
+- The three-toolchain CI run for this coordinator and its tests is pending; earlier successful runs do not certify this new code.
