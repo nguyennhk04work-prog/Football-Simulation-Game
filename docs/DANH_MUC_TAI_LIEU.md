@@ -156,3 +156,5 @@ Các tài liệu DOC-017 đến DOC-043 là hồ sơ phân tích/kiểm thử b�
 | DOC-087 | DOC-087_WORLD_STEP_CONTACT_SCHEDULING_PROPOSAL.md | Ranh giới kiến trúc world-step coordinator: earliest TOI, sequencing, response, remainder integration và contact event ordering | 0.1.0 | ĐƯỢC NGƯỜI DÙNG DUYỆT — IMPLEMENTATION THEO DOC-088 |
 
 | DOC-088 | DOC-088_WORLD_STEP_CONTACT_COORDINATOR_V1.md | Hợp đồng điều phối một bóng và N capsule cầu thủ: earliest TOI, response, remainder step, stable ID và iteration budget | 0.1.0 | IMPLEMENTED CANDIDATE — CI #73–#76 SUCCESS; GAMEPLAY VALIDATION OPEN |
+
+| DOC-092 | DOC-092_ACCELERATED_SPHERE_TRANSLATING_CAPSULE_CCD_PROPOSAL.md | Đề xuất CCD cho bóng chịu gia tốc không đổi tương tác capsule cầu thủ tịnh tiến tuyến tính; phân rã theo ba miền closest-point và quartic root isolation, kèm yêu cầu số học/kiểm thử và cổng tích hợp World-Step | 0.1.0 | PROPOSAL — NOT APPROVED; NO RUNTIME CHANGE |
