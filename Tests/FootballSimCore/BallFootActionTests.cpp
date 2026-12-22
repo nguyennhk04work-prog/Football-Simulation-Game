@@ -8,6 +8,8 @@
 using footballsim::BallActionInput;
 using footballsim::BallActionType;
 using footballsim::BallFootActionInput;
+using footballsim::SweptBallFootActionInput;
+using footballsim::applySweptBallFootAction;
 using footballsim::applyBallFootAction;
 
 namespace {
@@ -88,6 +90,39 @@ void testCapsuleSegmentContactUsesClosestPoint() {
     expectNear(result.contact->normal.y, 1.0, "segment contact normal points from capsule toward ball");
 }
 
+
+void testSweptActionDetectsFastPassThrough() {
+    const SweptBallFootActionInput input{
+        {BallActionType::Kick, {{}, {}}, {}, {2.0, 0.0, 0.0}, 1.0, 0.0},
+        {-5.0, 0.0, 0.0},
+        {5.0, 0.0, 0.0},
+        {{0.0, -1.0, 0.0}, {0.0, 1.0, 0.0}, 0.25},
+        0.25
+    };
+    const auto result = applySweptBallFootAction(input);
+    expect(result.hit.has_value(), "sweep detects ball crossing a stationary capsule");
+    expect(result.action.applied, "swept contact permits kick");
+    expectNear(result.hit->timeFraction, 0.45, "sweep reports earliest capsule impact time");
+    expectNear(result.action.ball.position.x, -0.5, "action is evaluated at ball impact position");
+    expectNear(result.action.ball.velocity.x, 2.0, "swept contact applies supplied kick impulse");
+}
+
+void testSweptActionMissPreservesBallAtEndPosition() {
+    const SweptBallFootActionInput input{
+        {BallActionType::Pass, {{}, {1.0, 0.0, 0.0}}, {}, {0.0, 4.0, 0.0}, 1.0, 0.0},
+        {-5.0, 2.0, 0.0},
+        {5.0, 2.0, 0.0},
+        {{0.0, -1.0, 0.0}, {0.0, 1.0, 0.0}, 0.25},
+        0.25
+    };
+    const auto result = applySweptBallFootAction(input);
+    expect(!result.hit.has_value(), "sweep misses capsule when path stays outside combined radius");
+    expect(!result.action.applied, "missed swept contact rejects pass");
+    expectNear(result.action.ball.position.x, 5.0, "miss preserves end-of-step ball position");
+    expectNear(result.action.ball.velocity.x, 1.0, "miss preserves original ball velocity");
+    expectNear(result.action.ball.velocity.y, 0.0, "miss discards candidate pass impulse");
+}
+
 void testInvalidRadiusIsRejected() {
     expectThrows([] {
         (void)applyBallFootAction({
@@ -105,6 +140,8 @@ int main() {
     testSeparatedFootDoesNotApplyAction();
     testExactTouchCountsAsContact();
     testCapsuleSegmentContactUsesClosestPoint();
+    testSweptActionDetectsFastPassThrough();
+    testSweptActionMissPreservesBallAtEndPosition();
     testInvalidRadiusIsRejected();
 
     if (failures != 0) {
