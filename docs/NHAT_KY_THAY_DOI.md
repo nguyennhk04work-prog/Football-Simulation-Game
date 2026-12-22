@@ -597,3 +597,6 @@
 
 
 | 2026-12-23 | CHG-099 | DOC-093 approval and resting-contact regression fix | Project Owner duyệt bốn nguyên tắc DOC-093. CI #389 cho thấy Configure/Build pass, 11/12 CTest pass; hai assertion của world_step_tests lỗi ở trường hợp bóng đang chạm capsule nhưng gia tốc hướng ra xa. Nguyên nhân: kiểm tra zero relative velocity trên interval sau outward subtraction, khiến hiệu hai point interval bằng nhau được mở rộng quanh 0 nên không còn đúng bằng [0,0]. Sửa kiểm tra zero relative velocity bằng so sánh chính xác các input double gốc; giữ nguyên interval arithmetic cho chứng minh clearance. Regression test hiện có bao phủ trường hợp này. Đã cập nhật DOC-093 approval record; chờ CI xác nhận bản sửa. | ĐANG KIỂM CHỨNG — CHƯA PASS |
+
+
+| 2026-12-23 | CHG-100 | DOC-093 CI #391 green after zero-relative-velocity fix | GitHub Actions run #391 trên head `7c8e485096678f148ffabcb752f18afd43e877a3`: Configure PASS, warning-as-error Build PASS, CTest 12/12 PASS; bao gồm world_step_tests và regression bóng đang chạm player nhưng gia tốc ra xa. Đây là xác nhận Ubuntu/GCC cho bản code sửa lỗi, không đóng các gate cross-platform/adversarial/TOI-ordering/resting-contact và không phải production certification. | REGRESSION FIX VERIFIED — DOC-093 CÒN GATE |
