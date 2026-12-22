@@ -175,9 +175,12 @@ NormalManifoldSolveResult solveNormalImpactManifold(
             const Vec3& targetVelocity = targetStates[targetGroupByConstraint[index]].velocity;
             const double normalSpeed =
                 dot(subtract(result.ballVelocity, targetVelocity), constraint.contact.normal);
+            const double impulse = result.accumulatedNormalImpulses[index];
+            const double complementarityResidual = impulse > 0.0
+                ? std::abs(normalSpeed - restitutionTargets[index])
+                : std::max(0.0, restitutionTargets[index] - normalSpeed);
             result.maxConstraintResidual = std::max(
-                result.maxConstraintResidual,
-                std::max(0.0, restitutionTargets[index] - normalSpeed));
+                result.maxConstraintResidual, complementarityResidual);
         }
         syncTargetVelocities();
         result.iterations = iteration + 1U;
