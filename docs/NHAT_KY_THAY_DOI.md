@@ -1,7 +1,7 @@
 # QLDA-005 — Nhật ký thay đổi dự án
 
 - **Mã tài liệu:** QLDA-005
-- **Phiên bản:** 1.7.9
+- **Phiên bản:** 1.8.0
 - **Trạng thái:** ĐANG THEO DÕI
 - **Ngày cập nhật:** 2026-12-22
 
@@ -143,3 +143,6 @@
 
 
 | 2026-12-22 | CHG-040 | Xác nhận CI AUD-002 18/18 PASS | GitHub Actions run #2 (50977243872) chạy thành công trên CPython 3.12.16; compileall SUCCESS; unittest báo `Ran 18 tests ... OK`. Run #1 lỗi setup-python trước khi chạy test, đã sửa ở commit 1844252. Cập nhật DOC-016 v1.12.0 và DOC-009 v1.3.5. PASS chỉ áp dụng 18 fixture hiện có, không đồng nghĩa scientific validation/DB integration. | VERIFIED — 18/18 UNIT TESTS PASS |
+
+
+| 2026-12-22 | CHG-041 | Siết validator raw direction/protocol version | Bổ sung EXPECTED_RAW_DIRECTION theo measure, lỗi RAW_DIRECTION_MISMATCH, kiểm tra expected_protocol_version và 2 unit tests. Run #2 trước đó xác nhận 18/18 PASS; run #4 (50977414131) cho commit chứa 20 test đang QUEUED, chưa ghi nhận kết quả. Cập nhật DOC-016 v1.13.0 và DOC-009 v1.3.6. | CODE ĐÃ CẬP NHẬT — CHỜ CI 20 TEST |
