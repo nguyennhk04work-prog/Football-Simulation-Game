@@ -543,3 +543,10 @@ Trước khi thay đổi nội dung đã duyệt, kiểm tra sổ quyết địn
 - Bổ sung draft-only guard tương tự cho detection response: detection không được xảy ra sau closure event đã được ghi nhận; thời điểm bằng closure vẫn được chấp nhận bởi order guard.
 - Thêm bốn test tổng hợp cho detection/decision sau closure và equality tại closure.
 - Không suy diễn cue timeout/closure, không đặt reaction-time threshold; production v0.4.0, source definitions, scoring, OVR/G10 và gameplay runtime không đổi. Chờ CI xác minh thay đổi mới.
+
+
+### AUD-002 W1 — CI verification of cognition cue-closure chronology
+- GitHub Actions run #106 (51023071405) completed SUCCESS on test commit f1789cec61d8bf442819421f1e9d1ac5630b0c8e.
+- All configured steps passed: Python compile, W0 unit tests, 88-attribute registry structure validation, isolated W1 schema/semantic tests and five PHY_03 synthetic CLI fixtures.
+- Draft-only guard now rejects detection and decision after an explicitly recorded cue closure; equality at closure is accepted. Four synthetic tests cover these boundaries.
+- Coverage remains 5/67 executable, 17/67 typed-draft partial, 45/67 design-only. The shared semantic tests do not increase row-specific fixture coverage. No cue timeout/closure is inferred; production v0.4.0, source definitions, scoring, OVR/G10 and gameplay runtime remain unchanged.
