@@ -1,7 +1,7 @@
 # QLDA-004 — Báo cáo trạng thái dự án
 
 - **Mã tài liệu:** QLDA-004
-- **Phiên bản:** 1.3.13
+- **Phiên bản:** 1.3.14
 - **Trạng thái:** ĐÃ XÁC MINH tại thời điểm 2026-12-22
 - **Ngày cập nhật:** 2026-12-22
 - **Mục đích:** Điểm bắt đầu nhanh cho mọi cuộc trò chuyện và phiên làm việc mới.
@@ -967,3 +967,11 @@ Trước khi thay đổi nội dung đã duyệt, kiểm tra sổ quyết địn
 - Hai run #71/#72 thất bại ở assertion của fixture iteration-budget; đã sửa fixture để tạo hai impact liên tiếp. Không có compile failure. #73 xác nhận fixture sửa đã pass.
 - Chưa nghiệm thu gameplay realism. V1 không có force/gravity integration, rotation, angular response/spin, simultaneous contact manifold, pitch/goal collision, 2D-to-3D rig mapping hoặc empirical calibration.
 - Technical record: DOC-088; roadmap section 12.
+
+
+## 11.1 Cập nhật kiểm thử World-Step — 2026-12-22
+
+- Commit `16163e28143460052506b3a02ad2158e5c8204cb` bổ sung kiểm thử độc lập cho tính ổn định khi hoán vị thứ tự cầu thủ và việc advance capsule trong free-flight.
+- GitHub Actions run #77 SUCCESS: Configure, warning-as-error Build và 7/7 CTest suites PASS.
+- Đây là tăng cường kiểm thử của World-Step V1; không thay đổi thuật toán production, hệ số vật lý, runtime binding hoặc trạng thái hiệu chuẩn.
+- Bước tiếp theo vẫn phải mở rộng mô phỏng có kiểm soát: ground/pitch interaction, force integration và scenario validation; mọi giả định vật lý mới phải được ghi rõ và kiểm chứng trước khi dùng làm mặc định gameplay.
