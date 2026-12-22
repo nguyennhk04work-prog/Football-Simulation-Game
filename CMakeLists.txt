@@ -10,6 +10,7 @@ add_library(football_sim_core
     Source/FootballSimCore/src/BallMotion.cpp
     Source/FootballSimCore/src/Collision.cpp
     Source/FootballSimCore/src/AcceleratedCapsuleCCD.cpp
+    Source/FootballSimCore/src/CertifiedPlaneCCD.cpp
     Source/FootballSimCore/src/CollisionResponse.cpp
     Source/FootballSimCore/src/BallPlayerContact.cpp
     Source/FootballSimCore/src/BallInteraction.cpp
@@ -27,6 +28,16 @@ target_compile_options(football_sim_core PRIVATE
 enable_testing()
 
 # DOC-093 Phase 3: conservative root isolation and adversarial regression coverage.
+add_executable(certified_plane_ccd_tests
+    Tests/FootballSimCore/CertifiedPlaneCCDTests.cpp
+)
+target_link_libraries(certified_plane_ccd_tests PRIVATE football_sim_core)
+target_compile_options(certified_plane_ccd_tests PRIVATE
+    $<$<CXX_COMPILER_ID:GNU,Clang>:-Wall;-Wextra;-Wpedantic;-Werror;-fno-fast-math;-ffp-contract=off>
+    $<$<CXX_COMPILER_ID:MSVC>:/W4;/WX;/fp:strict>
+)
+add_test(NAME certified_plane_ccd_tests COMMAND certified_plane_ccd_tests)
+
 add_executable(interval_root_isolation_tests
     Tests/FootballSimCore/IntervalRootIsolationTests.cpp
 )
