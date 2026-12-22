@@ -408,3 +408,12 @@ Rà soát source xác nhận TOI interval được chứng nhận, nhưng `Certi
 - Added regression tests for deterministic repeatability and invalid intervals.
 - This helper does not certify contact geometry and is not wired into World-Step. Each candidate must still pass DOC-095 point/normal/residual enclosure at the same selected time before a manifold may be solved.
 - Three-toolchain verification for this latest helper/test change is pending; do not treat the earlier DOC-095 Phase 1 CI result as covering this new helper.
+
+
+## DOC-095 Phase 2 — atomic shared-time geometry coordinator (2026-12-22)
+
+- Added standalone coordinator that clusters earliest TOI candidates, chooses one common event time and certifies every sphere/capsule contact enclosure at that same time.
+- All-or-nothing result: any uncertain/invalid contact clears the contact list and rejects the whole candidate manifold.
+- Added tests for shared-time identity, stable ordering, all-contact success, one-contact residual failure, no common intersection and invalid geometry.
+- Not integrated into World-Step; no impulse application, friction coupling or runtime multi-contact activation.
+- Three-toolchain CI for the newest coordinator/tests is pending.
