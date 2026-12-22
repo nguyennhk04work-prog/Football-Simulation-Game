@@ -523,3 +523,9 @@ Trước khi thay đổi nội dung đã duyệt, kiểm tra sổ quyết địn
 - Siết semantic draft guard: `source_system_id` và `source_event_id` không được rỗng hoặc chỉ gồm khoảng trắng; không tự trim/normalize giá trị nguồn.
 - Thêm một negative test tổng hợp cho khóa nguồn chỉ có whitespace.
 - Chỉ tác động schema v0.5.0 draft và harness kiểm thử riêng; production v0.4.0, CLI, OVR/G10 và gameplay runtime không đổi. Coverage giữ nguyên 5/67 executable, 17 typed-draft partial, 45 design-only.
+
+
+### AUD-002 W1 — shared reception phase integrity
+- Bổ sung guard draft-only: một observation ID không được đồng thời nằm trong nhiều nhóm incoming-state/contact/post-contact.
+- Guard vẫn hoạt động khi thiếu timestamp; thêm 1 negative test tổng hợp.
+- Đây chỉ là tính nhất quán phân loại observation, không tự chốt vòng đời reception hay post-contact horizon. Production v0.4.0 và gameplay runtime không đổi.
