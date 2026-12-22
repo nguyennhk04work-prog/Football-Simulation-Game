@@ -439,3 +439,13 @@ Trước khi thay đổi nội dung đã duyệt, kiểm tra sổ quyết địn
 - Đã bổ sung baseline-diff guard để xác nhận common required fields và các $defs hiện hữu của schema v0.4.0 không bị thay đổi. GitHub Actions run #47 SUCCESS; baseline-diff guard xác nhận common required fields và toàn bộ $defs đã tồn tại trong v0.4.0 không bị thay đổi.
 - **Ranh giới quan trọng:** schema v0.4.0 và production CLI/semantic validator không đổi. Schema v0.5.0 vẫn là draft riêng; CI hiện chỉ kiểm tra structural draft tests cùng pipeline cũ, chưa có semantic checks cho cross-record IDs, chronology, hindsight leakage, reachability hoặc full 67 scenario rows.
 - **Bước tiếp theo:** xác nhận run #47; sau đó hoàn thiện semantic reference/chronology test harness ở chế độ draft-only, tiếp tục giữ domain vocabulary và ngưỡng đo ở trạng thái mở cho tới khi được duyệt.
+
+
+### DOC-073 bổ sung — draft-only semantic reference/chronology harness
+
+- Tạo `tools/measurement_contract/w1/draft_v050_semantic_validator.py`, không import vào production CLI và không thay đổi semantic validator v0.4.0.
+- Guard hiện có: actor identity nhất quán; event/cue/non-cue/actor-view/detection/decision references phải resolve; detection/decision không xảy ra trước cue onset; evidence không được nằm sau event mốc để tránh hindsight; shared first-touch phải trỏ đúng opportunity, first-contact event và observation cùng opportunity với thứ tự incoming trước contact, contact không sau contact, post-contact sau contact.
+- Test synthetic gồm positive cognition/non-cue/shared reception và negative dangling cue, actor mismatch, hindsight, wrong opportunity observation, post-contact chronology.
+- GitHub Actions run #50 SUCCESS; 40 W1 tests pass cùng các bước registry 88 thuộc tính và 3 fixture PHY_03 synthetic. Run #49 từng fail vì test case wrong-opportunity không tạo sai opportunity thật; đã sửa test fixture và run #50 pass. Không che giấu lần fail này trong changelog.
+- **Ranh giới:** chưa khóa partial occlusion, cue taxonomy, response timeout/closure, false-alarm denominator, feasible action set, reachability, reception lifecycle, post-contact horizon hay score output. Các temporal checks là structural consistency trên dữ liệu được cung cấp, không phải phê duyệt domain protocol.
+- **Bước tiếp theo:** mở rộng test cho decision response và các tổ hợp reference/chronology; sau đó đối chiếu đầy đủ 67 scenario rows trước khi đề xuất promotion. Không cần project owner hỗ trợ kỹ thuật ở bước này.
