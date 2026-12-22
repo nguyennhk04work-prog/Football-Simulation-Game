@@ -692,19 +692,6 @@ WorldStepResult stepWorld(const WorldStepInput& input) {
                     result.status = WorldStepStatus::NumericalUncertainty;
                     return result;
                 }
-            } else if (found && acceleratedMotion) {
-                if (!candidateInterval.isValid() || !earliestInterval.isValid()) {
-                    result.status = WorldStepStatus::NumericalUncertainty;
-                    return result;
-                }
-                if (candidateInterval.upper() < earliestInterval.lower()) {
-                    candidateIsEarlier = true;
-                } else if (earliestInterval.upper() < candidateInterval.lower()) {
-                    candidateIsEarlier = false;
-                } else {
-                    result.status = WorldStepStatus::NumericalUncertainty;
-                    return result;
-                }
             } else if (found) {
                 candidateIsEarlier = time < earliest ||
                     (time == earliest && !selectedIsPlane &&
