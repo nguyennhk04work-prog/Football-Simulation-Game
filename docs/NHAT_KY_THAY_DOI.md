@@ -1,7 +1,7 @@
 # QLDA-005 — Nhật ký thay đổi dự án
 
 - **Mã tài liệu:** QLDA-005
-- **Phiên bản:** 1.2.0
+- **Phiên bản:** 1.3.0
 - **Trạng thái:** ĐANG THEO DÕI
 - **Ngày cập nhật:** 2026-12-22
 
@@ -85,3 +85,11 @@
 | 2026-12-22 | CHG-021 | AUD-002 — bản nháp chuẩn hóa nhóm Phòng ngự | Soạn định nghĩa thao tác, ranh giới, phân lớp, chiều giá trị, subsystem và scenario test cho 9 thuộc tính Phòng ngự. Cập nhật DOC-016 v0.6.0 và DOC-009; workbook nguồn chưa được chỉnh sửa trong lượt này. Nội dung chờ duyệt/kiểm thử; chưa hiệu chuẩn 0–99, chưa chốt OVR hoặc công thức gameplay. | ĐÃ GHI NHẬN |
 
 | 2026-12-22 | CHG-022 | AUD-002 — bản nháp chuẩn hóa nhóm Thủ môn | Soạn định nghĩa thao tác, ranh giới, phân lớp, chiều giá trị, subsystem và scenario test cho 10 thuộc tính Thủ môn. Cập nhật DOC-016 v0.7.0 và DOC-009; workbook Excel nguồn chưa được chỉnh sửa trong lượt này. Nội dung chờ duyệt/kiểm thử; chưa hiệu chuẩn 0–99, chưa chốt OVR hoặc công thức gameplay. | ĐÃ GHI NHẬN |
+
+
+| 2026-12-22 | CHG-023 | AUD-002 — hoàn tất bản nháp 3 nhóm cuối | Soạn định nghĩa thao tác, ranh giới, phân lớp, chiều giá trị, subsystem và scenario test cho 7 thuộc tính Tương tác bóng, 8 thuộc tính Chuyển động và 5 thuộc tính nhóm nguồn Thể trạng & ổn định (ánh xạ taxonomy Phong độ). DOC-016 được nâng lên v1.0.0: đủ 9/9 nhóm, 88/88 thuộc tính có bản nháp; DOC-009 đồng bộ trạng thái. Workbook Excel nguồn V1.6 chưa được sửa trong lượt này. Các định nghĩa vẫn chờ duyệt/hiệu chuẩn; chưa chốt 0–99, OVR hoặc công thức gameplay. | ĐÃ GHI NHẬN |
+
+## Commit liên quan CHG-023
+- DOC-016 — `9c816155c405e76a839a18590b859ee5247b3462`
+- DOC-009 — `197319def4d099e28a02f5be34f668d1b949d140`
+- QLDA-005 — commit nhật ký hiện tại được lưu trong lịch sử Git; không tự tham chiếu SHA của chính commit này.
