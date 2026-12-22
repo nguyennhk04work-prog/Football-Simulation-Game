@@ -170,7 +170,7 @@ WorldStepResult stepWorld(const WorldStepInput& input) {
             SweptBallPlayerContactResult candidate{};
             numeric::Interval candidateInterval = numeric::Interval::invalid();
             if (acceleratedBall) {
-                const certified = sweepAcceleratedSphereAgainstTranslatingCapsuleCertified(
+                const auto certified = sweepAcceleratedSphereAgainstTranslatingCapsuleCertified(
                     result.ball.center, result.ballBody.velocity, input.ballAcceleration,
                     result.remainingSeconds, result.ball.radius, player.capsule,
                     player.body.velocity);
