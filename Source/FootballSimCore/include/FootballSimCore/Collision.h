@@ -52,6 +52,14 @@ struct SweptSphereHit {
     const SphereCollider& target
 );
 
+// Sweeps a sphere along a linear segment against a stationary capsule.
+[[nodiscard]] std::optional<SweptSphereHit> sweepSphereAgainstCapsule(
+    const Vec3& startCenter,
+    const Vec3& endCenter,
+    double movingRadius,
+    const CapsuleCollider& target
+);
+
 // Returns contact geometry for overlapping/touching spheres; otherwise nullopt.
 [[nodiscard]] std::optional<ContactGeometry> querySphereSphereContact(
     const SphereCollider& first,
