@@ -141,6 +141,77 @@ void testSharedEventTimeRejectsInvalidIntersection() {
            "invalid or out-of-range common intersection is rejected");
 }
 
+
+CertifiedContactGeometryTolerances sharedGeometryTolerances() {
+    return {1e-5, 1e-5, 1e-5, 1e-8};
+}
+
+SharedGeometryCandidate sharedGeometryCandidate(
+    std::uint64_t id, double x, numeric::Interval time) {
+    return {ManifoldTargetKind::PlayerCapsule, id, 0U,
+            CapsuleCollider{{x, -2.0, 0.0}, {x, 2.0, 0.0}, 0.5},
+            {}, time};
+}
+
+void testSharedGeometryManifoldCertifiesAllContactsAtOneTime() {
+    const std::vector<SharedGeometryCandidate> candidates{
+        sharedGeometryCandidate(2U, 0.0, numeric::Interval::bounds(0.2, 0.4)),
+        sharedGeometryCandidate(1U, 0.0, numeric::Interval::bounds(0.3, 0.5))};
+    const auto result = certifySharedContactGeometryManifold(
+        {-1.0, 0.0, 0.0}, {}, {}, 1.0, 0.5, candidates, 0.5,
+        sharedGeometryTolerances());
+
+    expect(result.status == SharedGeometryManifoldStatus::Certified &&
+               result.contacts.size() == 2U,
+           "all contacts in common TOI cluster certify atomically");
+    expect(close(result.sharedTimeFraction, 0.35) &&
+               result.contacts[0].geometry.eventTimeFraction.lower() == 0.35 &&
+               result.contacts[0].geometry.eventTimeFraction.upper() == 0.35 &&
+               result.contacts[1].geometry.eventTimeFraction.lower() == 0.35 &&
+               result.contacts[1].geometry.eventTimeFraction.upper() == 0.35,
+           "every geometry enclosure uses the exact same selected event time");
+    expect(result.contacts[0].targetId == 1U && result.contacts[1].targetId == 2U,
+           "certified contacts are returned in stable identity order");
+}
+
+void testSharedGeometryManifoldRejectsWholeClusterOnOneBadContact() {
+    const std::vector<SharedGeometryCandidate> candidates{
+        sharedGeometryCandidate(1U, 0.0, numeric::Interval::bounds(0.2, 0.4)),
+        sharedGeometryCandidate(2U, 0.01, numeric::Interval::bounds(0.3, 0.5))};
+    const auto result = certifySharedContactGeometryManifold(
+        {-1.0, 0.0, 0.0}, {}, {}, 1.0, 0.5, candidates, 0.5,
+        sharedGeometryTolerances());
+
+    expect(result.status == SharedGeometryManifoldStatus::Uncertain &&
+               result.contacts.empty(),
+           "one residual failure rejects the entire manifold without partial contacts");
+}
+
+void testSharedGeometryManifoldRejectsMissingCommonTime() {
+    const std::vector<SharedGeometryCandidate> candidates{
+        sharedGeometryCandidate(1U, 0.0, numeric::Interval::bounds(0.1, 0.2)),
+        sharedGeometryCandidate(2U, 0.0, numeric::Interval::bounds(0.3, 0.4))};
+    const auto result = certifySharedContactGeometryManifold(
+        {-1.0, 0.0, 0.0}, {}, {}, 1.0, 0.5, candidates, 0.5,
+        sharedGeometryTolerances());
+
+    expect(result.status == SharedGeometryManifoldStatus::Uncertain &&
+               result.contacts.empty(),
+           "contacts without common certified event time are rejected");
+}
+
+void testSharedGeometryManifoldRejectsInvalidGeometryInput() {
+    auto bad = sharedGeometryCandidate(
+        1U, 0.0, numeric::Interval::bounds(0.2, 0.4));
+    bad.capsuleAtStart.radius = -1.0;
+    const auto result = certifySharedContactGeometryManifold(
+        {-1.0, 0.0, 0.0}, {}, {}, 1.0, 0.5, {bad}, 0.5,
+        sharedGeometryTolerances());
+    expect(result.status == SharedGeometryManifoldStatus::InvalidInput &&
+               result.contacts.empty(),
+           "invalid candidate geometry fails closed");
+}
+
 void testEarliestTOIClusterRequiresCommonIntersection() {
     const std::vector<ContactTimeCandidate> candidates{
         {ManifoldTargetKind::PlayerCapsule, 2U, 0U, numeric::Interval::bounds(0.2, 0.2000000002)},
@@ -227,6 +298,10 @@ int main() {
     testInvalidAndZeroBudgetInputsFailClosed();
     testSharedEventTimeSelectionIsDeterministic();
     testSharedEventTimeRejectsInvalidIntersection();
+    testSharedGeometryManifoldCertifiesAllContactsAtOneTime();
+    testSharedGeometryManifoldRejectsWholeClusterOnOneBadContact();
+    testSharedGeometryManifoldRejectsMissingCommonTime();
+    testSharedGeometryManifoldRejectsInvalidGeometryInput();
     testEarliestTOIClusterRequiresCommonIntersection();
     testPairwiseOverlapWithoutCommonIntersectionFailsClosed();
     testTOIHullWidthLimitFailsClosed();
