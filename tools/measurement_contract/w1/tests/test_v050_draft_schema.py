@@ -414,13 +414,15 @@ class DraftV050SchemaTests(unittest.TestCase):
 
     def test_shared_first_touch_rejects_observation_for_wrong_opportunity(self):
         item = self.fixture()
-        item["opportunities"].append(copy.deepcopy(item["opportunities"][0]))
-        item["opportunities"][-1]["opportunity_id"] = "SYN-OTHER-OPPORTUNITY"
+        observation = copy.deepcopy(item["observations"][-1])
+        observation["observation_id"] = "SYN-OBS-WRONG-OPPORTUNITY"
+        observation["opportunity_id"] = "SYN-OTHER-OPPORTUNITY"
+        item["observations"].append(observation)
         ext = self.shared_first_touch_extension()
-        ext["incoming_state_observation_refs"] = ["AG01-OBS-EXIT"]
+        ext["incoming_state_observation_refs"] = ["SYN-OBS-WRONG-OPPORTUNITY"]
         item["extensions"] = {"shared_first_touch": ext}
         self.assertIn(
-            "V050_RECEPTION_OBSERVATION_WRONG_OPPORTUNITY:SYN-RECEPTION-01:AG01-OBS-EXIT",
+            "V050_RECEPTION_OBSERVATION_WRONG_OPPORTUNITY:SYN-RECEPTION-01:SYN-OBS-WRONG-OPPORTUNITY",
             validate_v050_extensions(item),
         )
 
