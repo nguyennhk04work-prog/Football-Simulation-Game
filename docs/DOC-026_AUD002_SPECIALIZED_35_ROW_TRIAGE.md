@@ -20,7 +20,7 @@
 
 **Triage:** split opportunity success, spatial error and task-specific trajectory/impact only where operational definitions require them. Do not interpret “power” as accuracy or use goal outcomes as a direct proxy.
 
-### B. Physical output / locomotor efficiency (8)
+### B. Physical output / locomotor efficiency (9)
 - ATTR_PHY_02, ATTR_PHY_07, ATTR_PHY_11, ATTR_ATTACK_04, ATTR_MOVE_06, ATTR_COND_02: speed/endurance/fatigue/recovery-related proposal family.
 - ATTR_PHY_05, ATTR_PHY_06, ATTR_PHY_08: force, power, body-mass normalization and displacement proposal family.
 
@@ -34,12 +34,12 @@
 
 **Triage:** define attention lapse/event taxonomy; separate escape choice from dribble/physical execution; define interception opportunity and line geometry; separate standing-tackle timing, contact quality and foul/missed-tackle cost.
 
-### D. Goalkeeper response, handling and distribution (5)
-- ATTR_GK_01, ATTR_GK_03, ATTR_GK_07, ATTR_GK_09 plus the handling/goalkeeper class as described in the source workbook.
+### D. Goalkeeper response, handling and distribution (4)
+- ATTR_GK_01, ATTR_GK_03, ATTR_GK_07, ATTR_GK_09.
 
 **Triage:** reaction latency must specify stimulus and response onset; catching needs catchable-ball eligibility and secure-control definition; aerial command (ATTR_GK_07) is explicitly COMPOSITE_PENDING_ABLATION; distribution requires target/trajectory and decision-vs-execution separation.
 
-### E. Spatial kinematics / movement descriptors (7)
+### E. Spatial kinematics / movement descriptors (6)
 - ATTR_BALL_02
 - ATTR_MOVE_01, ATTR_MOVE_03, ATTR_MOVE_04, ATTR_MOVE_05, ATTR_MOVE_07
 
