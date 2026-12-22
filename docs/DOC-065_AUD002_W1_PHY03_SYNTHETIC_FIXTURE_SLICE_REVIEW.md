@@ -4,7 +4,7 @@
 - **Version:** 0.1.0
 - **Date:** 2026-12-22
 - **Status:** MANUAL STRUCTURAL REVIEW — NOT DOMAIN APPROVAL, NOT A W1 VALIDATOR RUN
-- **Parents:** DOC-061 v0.2.0, DOC-062 v0.2.0, DOC-063 v0.3.0, DOC-064 v0.1.0
+- **Parents:** DOC-061 v0.2.0, DOC-062 v0.2.0, DOC-063 v0.4.0, DOC-064 v0.1.0
 - **Scope:** A narrow vertical slice for ATTR_PHY_03 (agility), PREPLANNED stratum only.
 
 ## 1. Why this slice
@@ -19,7 +19,7 @@ All files are under `fixtures/aud002_w1/phy_03/`:
 |---|---|---|
 | `AG-01_preplanned_valid_synthetic.json` | AG-01 | ELIGIBLE / ASSESSED; one sequence-level opportunity |
 | `AG-03_invalid_approach_synthetic.json` | AG-03 | INELIGIBLE / INVALID; denominator false |
-| `AG-05_censored_stabilization_synthetic.json` | AG-05 | ELIGIBLE / CENSORED; opportunity retained, stabilization value absent |
+| `AG-05_censored_stabilization_synthetic.json` | AG-05 | ELIGIBLE / PARTIAL; retained in eligible-opportunity cohort; stabilization endpoint CENSORED and excluded from its complete-case assessable denominator |
 
 The README in the same folder records package scope and limitations.
 
@@ -34,7 +34,7 @@ The three JSON files were fetched back from GitHub and parsed as JSON. A bounded
 - expected execution and expected assessment namespaces are present;
 - expected assessment opportunity references resolve.
 
-**Result: 3/3 JSON files parsed; 3/3 passed these bounded structural checks.** This was a one-off manual consistency check, not a committed validator, JSON Schema execution, W1 CI run or scientific test.
+**Result: 3/3 JSON files parsed; 3/3 passed the original bounded structural checks. A subsequent scoped-denominator consistency review is documented in the current v0.4.0 revision.** This was a one-off manual consistency check, not a committed validator, JSON Schema execution, W1 CI run or scientific test.
 
 ## 4. Important limitations
 
@@ -49,9 +49,10 @@ The three JSON files were fetched back from GitHub and parsed as JSON. A bounded
 
 - The slice demonstrates the separation between fixture execution status and opportunity assessment state.
 - AG-03 keeps invalid trial conditions out of the denominator rather than translating them into a zero/failure.
-- AG-05 retains an eligible opportunity while preserving censoring and omitting an unobserved stabilization value.
-- The schema was advanced to v0.3.0 to make event-type vocabulary and observation-variable dictionary provenance explicit. This is additive metadata; fixtures now point to explicitly synthetic versioned registries.
-- Remaining gates: domain/measurement review of PHY_03 eligibility and denominator policy; approval of production event/variable vocabularies; source-version verification when V2.2 becomes available; machine-enforced schema and W1 validator design; tests preserving W0 behavior.
+- AG-05 retains the eligible opportunity in the opportunity cohort, marks observed approach/turn endpoints ASSESSED, marks only stabilization CENSORED, and excludes that endpoint from its complete-case assessable denominator while retaining the censoring ledger.
+- DOC-063 v0.4.0 replaces the ambiguous single denominator boolean with scoped, versioned denominator memberships; cohort eligibility and endpoint assessability are not interchangeable.
+- The schema was advanced to v0.3.0 to make event-type vocabulary and observation-variable dictionary provenance explicit, then v0.4.0 to separate eligible-opportunity cohorts from endpoint-specific assessable denominators and allow mixed endpoint states. Fixtures point to explicitly synthetic versioned registries.
+- Remaining gates: domain/measurement review of PHY_03 eligibility and denominator policy, including whether complete-case endpoint denominators are suitable for each intended estimand; approval of production event/variable vocabularies; source-version verification when V2.2 becomes available; machine-enforced schema and W1 validator design; tests preserving W0 behavior.
 
 ## 6. Explicit non-decisions
 
