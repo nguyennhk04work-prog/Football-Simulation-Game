@@ -1,7 +1,7 @@
 # QLDA-005 — Nhật ký thay đổi dự án
 
 - **Mã tài liệu:** QLDA-005
-- **Phiên bản:** 1.8.9
+- **Phiên bản:** 1.8.10
 - **Trạng thái:** ĐANG THEO DÕI
 - **Ngày cập nhật:** 2026-12-22
 
@@ -322,3 +322,6 @@
 
 
 | 2026-12-22 | CHG-110 | AUD-002 — DOC-074 W1 scenario coverage matrix and gap audit | Đối chiếu toàn bộ 67 scenario rows thuộc 13 fixture groups/14 attribute IDs trong DOC-062 với schema v0.4.0, v0.5.0 draft, fixture JSON, validator, tests và CI evidence. Tạo DOC-074 cùng coverage_matrix.csv. Phân loại 3 row executable (AG-01/03/05), 17 row typed draft partial (FT/ES/DA) và 47 row design-only/no row-specific executable coverage. Giữ nguyên production v0.4.0, DEC-027, source definitions, scoring, OVR/G10 và runtime. | ENGINEERING COVERAGE AUDIT — NOT DOMAIN APPROVAL |
+
+
+| 2026-12-22 | CHG-111 | AUD-002 — xác minh CI sau coverage matrix DOC-074 | Kiểm tra workflow run #53 (51011837145) được kích hoạt bởi thay đổi coverage CSV. Job SUCCESS ở compileall, W0 unit tests, registry 88 thuộc tính, W1 schema/semantic tests (44 tests) và CLI ba fixture PHY_03. Làm rõ run này chỉ xác nhận pipeline hiện hữu không bị phá vỡ; không kiểm thử trực tiếp 67 dòng matrix, không tăng scenario fixture coverage. Cập nhật DOC-074 v0.1.1 và QLDA-004. | CI PASS — COVERAGE INVENTORY ONLY |
