@@ -55,3 +55,6 @@ Integrate acceleration-aware plane events into World-Step without violating elap
 
 - Interval-end impact (`timeFraction = 1`) and zero-duration semantics are covered: a zero-duration query reports only initial contact and never predicts a future hit.
 - CI #96 SUCCESS: Configure, warning-as-error Build and all 7/7 CTest suites passed.
+
+- Near-linear quadratic regression: a very small non-zero acceleration must retain the finite earliest impact root instead of behaving like a missed/unstable root.
+- CI #97 SUCCESS: Configure, warning-as-error Build and all 7/7 CTest suites passed.
