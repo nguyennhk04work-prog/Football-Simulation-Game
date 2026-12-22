@@ -1,7 +1,7 @@
 #include "FootballSimCore/ScenarioFixture.h"
 
 #include <cmath>
-#include <unordered_set>
+#include <cstddef>
 
 namespace footballsim::validation {
 namespace {
@@ -31,15 +31,17 @@ FixtureValidationError validateScenarioFixture(const ScenarioFixture& fixture) n
         return FixtureValidationError::InvalidBallState;
     }
 
-    std::unordered_set<std::uint64_t> ids;
-    for (const auto& player : fixture.players) {
+    for (std::size_t i = 0; i < fixture.players.size(); ++i) {
+        const auto& player = fixture.players[i];
         if (player.stableId == 0U || !validCapsule(player.capsule) ||
             !player.velocity.isFinite() || !player.acceleration.isFinite() ||
             !finiteNonNegative(player.inverseMass)) {
             return FixtureValidationError::InvalidPlayerState;
         }
-        if (!ids.insert(player.stableId).second)
-            return FixtureValidationError::DuplicatePlayerId;
+        for (std::size_t j = 0; j < i; ++j) {
+            if (fixture.players[j].stableId == player.stableId)
+                return FixtureValidationError::DuplicatePlayerId;
+        }
     }
 
     if ((fixture.provenance == FixtureProvenance::Synthetic &&
