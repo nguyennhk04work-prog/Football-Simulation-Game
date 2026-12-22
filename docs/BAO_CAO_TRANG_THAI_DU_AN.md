@@ -48,6 +48,13 @@ Không được mô tả các đề xuất này là quyết định chính thứ
 - Coverage toàn W1 vẫn là 5/67 scenario rows có fixture + production CLI; 17/67 ở mức typed draft partial; 45/67 design-only. FT vẫn chờ domain/measurement review.
 - Không có thay đổi điểm thuộc tính, OVR/G10 hoặc runtime gameplay.
 
+## 4.2 Cập nhật AUD-002 W1 — FT dedup assertion
+
+- Draft v0.5 bổ sung kiểm tra tham chiếu annotation khử trùng lặp cho nhóm First Touch: tham chiếu phải tồn tại, target đúng first-contact event, các sự kiện bằng chứng hợp lệ và đúng thứ tự.
+- Hai kiểm thử âm mới và toàn bộ CI #69 đã thành công.
+- Đây chưa phải cơ chế nhận diện hai event ID khác nhau nhưng cùng mô tả một lần chạm vật lý. Quy tắc identity/dedup ở tầng nguồn vẫn cần được phê duyệt.
+- Production v0.4.0 không thay đổi; FT vẫn là typed draft partial, không có thay đổi điểm, OVR/G10 hoặc gameplay runtime.
+
 ## 5. Phạm vi rà soát nhiều cuộc trò chuyện
 Đã rà soát repository và phần ngữ cảnh hội thoại hiện có. Không thể khẳng định đã đọc toàn bộ hai cuộc trò chuyện khác chỉ dựa trên việc chúng thuộc cùng Project. Những quyết định chỉ tồn tại trong lịch sử hai cuộc trò chuyện nhưng chưa được đưa vào ngữ cảnh hoặc tài liệu vẫn có thể chưa được hợp nhất. Xem [Báo cáo rà soát và hợp nhất](BAO_CAO_RA_SOAT_HOP_NHAT.md).
 
