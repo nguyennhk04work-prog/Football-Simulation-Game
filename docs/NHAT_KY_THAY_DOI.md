@@ -520,5 +520,5 @@
 - Added caller-defined `PlaneCollider` using the unit-normal equation dot(normal, point) = offset.
 - Added a continuous sphere-plane sweep query returning normalized time of impact, plane contact point, plane normal and initial-overlap penetration. Supports arbitrary plane orientation.
 - Added validation for non-unit normals, invalid radii and numeric overflow; regression tests cover crossing, initial overlap (including sphere center behind the plane), miss, orientation and invalid inputs.
-- GitHub Actions #79, #80 and #81 SUCCESS for implementation and test commits. CI #82/#83 were triggered by overflow and deep-penetration regression hardening and are tracked separately.
+- GitHub Actions #79, #80 and #81 SUCCESS for implementation and test commits. CI #82 SUCCESS after numeric-overflow hardening; CI #83 SUCCESS after adding deep-initial-penetration coverage. Both passed Configure, warning-as-error Build and all 7 CTest suites.
 - This is a collision geometry primitive only. It is not yet scheduled by World-Step, and does not add gravity integration, ground response, pitch bounds or gameplay calibration.
