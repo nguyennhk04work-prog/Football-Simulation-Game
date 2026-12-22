@@ -190,4 +190,123 @@ std::optional<SweptSphereHit> sweepSphereAgainstSphere(
     };
 }
 
+
+std::optional<SweptSphereHit> sweepSphereAgainstCapsule(
+    const Vec3& startCenter,
+    const Vec3& endCenter,
+    double movingRadius,
+    const CapsuleCollider& target
+) {
+    if (!startCenter.isFinite() || !endCenter.isFinite() ||
+        !std::isfinite(movingRadius) || movingRadius <= 0.0) {
+        throw std::invalid_argument("swept sphere centers must be finite and radius must be finite and positive");
+    }
+    validateCapsule(target);
+
+    const SphereCollider initialSphere{startCenter, movingRadius};
+    if (const auto initial = querySphereCapsuleContact(initialSphere, target)) {
+        return SweptSphereHit{0.0, *initial};
+    }
+
+    std::optional<SweptSphereHit> earliest;
+    const auto consider = [&earliest](const std::optional<SweptSphereHit>& candidate) {
+        if (candidate && (!earliest || candidate->timeFraction < earliest->timeFraction)) {
+            earliest = candidate;
+        }
+    };
+
+    // The two endpoint spheres provide the capsule's hemispherical end caps.
+    consider(sweepSphereAgainstSphere(
+        startCenter, endCenter, movingRadius,
+        SphereCollider{target.segmentStart, target.radius}
+    ));
+    consider(sweepSphereAgainstSphere(
+        startCenter, endCenter, movingRadius,
+        SphereCollider{target.segmentEnd, target.radius}
+    ));
+
+    const long double ax = target.segmentStart.x;
+    const long double ay = target.segmentStart.y;
+    const long double az = target.segmentStart.z;
+    const long double sx = static_cast<long double>(target.segmentEnd.x) - ax;
+    const long double sy = static_cast<long double>(target.segmentEnd.y) - ay;
+    const long double sz = static_cast<long double>(target.segmentEnd.z) - az;
+    const long double segmentLength = std::sqrt(sx * sx + sy * sy + sz * sz);
+
+    if (segmentLength > 0.0L) {
+        const long double ux = sx / segmentLength;
+        const long double uy = sy / segmentLength;
+        const long double uz = sz / segmentLength;
+        const long double wx = static_cast<long double>(startCenter.x) - ax;
+        const long double wy = static_cast<long double>(startCenter.y) - ay;
+        const long double wz = static_cast<long double>(startCenter.z) - az;
+        const long double dx = static_cast<long double>(endCenter.x) - startCenter.x;
+        const long double dy = static_cast<long double>(endCenter.y) - startCenter.y;
+        const long double dz = static_cast<long double>(endCenter.z) - startCenter.z;
+
+        const long double wAxis = wx * ux + wy * uy + wz * uz;
+        const long double dAxis = dx * ux + dy * uy + dz * uz;
+        const long double wpx = wx - wAxis * ux;
+        const long double wpy = wy - wAxis * uy;
+        const long double wpz = wz - wAxis * uz;
+        const long double dpx = dx - dAxis * ux;
+        const long double dpy = dy - dAxis * uy;
+        const long double dpz = dz - dAxis * uz;
+        const long double radius = static_cast<long double>(movingRadius) + target.radius;
+        const long double qa = dpx * dpx + dpy * dpy + dpz * dpz;
+        const long double qb = 2.0L * (wpx * dpx + wpy * dpy + wpz * dpz);
+        const long double qc = wpx * wpx + wpy * wpy + wpz * wpz - radius * radius;
+
+        if (qa > 0.0L) {
+            const long double discriminant = qb * qb - 4.0L * qa * qc;
+            if (discriminant >= 0.0L) {
+                const long double root = std::sqrt(std::max(0.0L, discriminant));
+                const long double roots[2] = {
+                    (-qb - root) / (2.0L * qa),
+                    (-qb + root) / (2.0L * qa)
+                };
+                for (const long double time : roots) {
+                    if (time < 0.0L || time > 1.0L ||
+                        (earliest && time >= earliest->timeFraction)) {
+                        continue;
+                    }
+                    const long double axisPosition = wAxis + dAxis * time;
+                    if (axisPosition < 0.0L || axisPosition > segmentLength) {
+                        continue;
+                    }
+
+                    const long double rx = wpx + dpx * time;
+                    const long double ry = wpy + dpy * time;
+                    const long double rz = wpz + dpz * time;
+                    const long double radialLength = std::sqrt(rx * rx + ry * ry + rz * rz);
+                    if (radialLength == 0.0L) {
+                        continue;
+                    }
+                    const Vec3 normal{
+                        static_cast<double>(rx / radialLength),
+                        static_cast<double>(ry / radialLength),
+                        static_cast<double>(rz / radialLength)
+                    };
+                    const Vec3 axisPoint{
+                        static_cast<double>(ax + ux * axisPosition),
+                        static_cast<double>(ay + uy * axisPosition),
+                        static_cast<double>(az + uz * axisPosition)
+                    };
+                    const Vec3 point = addScaled(axisPoint, normal, target.radius);
+                    if (!normal.isFinite() || !axisPoint.isFinite() || !point.isFinite()) {
+                        throw std::overflow_error("swept sphere-capsule contact geometry overflowed");
+                    }
+                    earliest = SweptSphereHit{
+                        static_cast<double>(time),
+                        ContactGeometry{normal, point, 0.0}
+                    };
+                    break;
+                }
+            }
+        }
+    }
+
+    return earliest;
+}
+
 }  // namespace footballsim
