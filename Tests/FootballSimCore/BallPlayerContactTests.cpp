@@ -139,6 +139,22 @@ void testSweptMovingPlayerCanStrikeStationaryBall() {
 }
 
 
+
+void testSweptImpactRestitutionAgainstStaticPlayer() {
+    const auto result = resolveSweptBallPlayerContact(
+        {-5.0, 0.0, 0.0}, {5.0, 0.0, 0.0}, 0.25,
+        {{0.0, -1.0, 0.0}, {0.0, 1.0, 0.0}, 0.25},
+        {},
+        {{10.0, 0.0, 0.0}, 1.0},
+        {{}, 0.0},
+        0.5, 0.0
+    );
+    expect(result.hit.has_value(), "swept ball detects static player impact");
+    expect(result.normalResponse.applied, "static player impact applies normal impulse");
+    expectNear(result.ballVelocity.x, -5.0, "restitution produces expected rebound velocity");
+    expectNear(result.playerVelocity.x, 0.0, "static player velocity remains unchanged");
+}
+
 void testSweptImpactFrictionUsesPostNormalRelativeVelocity() {
     const auto result = resolveSweptBallPlayerContact(
         {-5.0, 0.0, 0.0}, {5.0, 0.0, 0.0}, 0.25,
@@ -194,6 +210,7 @@ int main() {
     testSweptMovingPlayerCanStrikeStationaryBall();
     testSweptMissLeavesBodyVelocitiesUnchanged();
     testSweptImpactFrictionUsesPostNormalRelativeVelocity();
+    testSweptImpactRestitutionAgainstStaticPlayer();
 
     if (failures != 0) {
         std::cerr << failures << " test assertion(s) failed\\n";
