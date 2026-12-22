@@ -31,6 +31,22 @@ class DraftV050SchemaTests(unittest.TestCase):
     def fixture(self):
         item = copy.deepcopy(self.base)
         item["schema_version"] = "0.5.0"
+        # Synthetic structural adjudication only: no reachable/unreachable
+        # football judgment is encoded by this annotation.
+        item["annotations"].append({
+            "annotation_id": "SYN-REACHABILITY-ADJ-01",
+            "target_id": item["opportunities"][0]["opportunity_id"],
+            "annotation_type": "OTHER",
+            "label": "REACHABILITY_ADJUDICATION_UNRESOLVED_SYNTHETIC",
+            "label_vocabulary_version": "SYNTHETIC_REACHABILITY_RULE_0.1",
+            "annotator_tool_class": "SYNTHETIC_FIXTURE_AUTHORING",
+            "evidence_window": {
+                "start_event_id": item["events"][0]["event_id"],
+                "end_event_id": item["events"][0]["event_id"],
+            },
+            "confidence": "NOT_CALIBRATED",
+            "adjudication_state": "UNRESOLVED",
+        })
         return item
 
     def cognition_extension(self, *, non_cue=False, detection_event=True):
@@ -206,6 +222,26 @@ class DraftV050SchemaTests(unittest.TestCase):
             x.startswith("V050_DUPLICATE_RECEPTION_DENOMINATOR_MEMBERSHIP:")
             for x in validate_v050_extensions(item)
         ))
+
+    def test_shared_first_touch_rejects_dangling_reachability_adjudication(self):
+        item = self.fixture()
+        ext = self.shared_first_touch_extension()
+        ext["reachability_adjudication_ref"] = "MISSING-REACHABILITY-ADJ"
+        item["extensions"] = {"shared_first_touch": ext}
+        self.assertIn(
+            "V050_DANGLING_REACHABILITY_ADJUDICATION:SYN-RECEPTION-01:MISSING-REACHABILITY-ADJ",
+            validate_v050_extensions(item),
+        )
+
+    def test_shared_first_touch_rejects_reachability_adjudication_for_other_opportunity(self):
+        item = self.fixture()
+        ext = self.shared_first_touch_extension()
+        item["annotations"][0]["target_id"] = "OTHER-OPPORTUNITY"
+        item["extensions"] = {"shared_first_touch": ext}
+        self.assertIn(
+            "V050_REACHABILITY_ADJUDICATION_WRONG_OPPORTUNITY:SYN-RECEPTION-01:SYN-REACHABILITY-ADJ-01",
+            validate_v050_extensions(item),
+        )
 
     def test_shared_first_touch_rejects_wrong_opportunity_observation(self):
         item = self.fixture()
