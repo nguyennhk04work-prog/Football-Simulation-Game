@@ -49,7 +49,8 @@ struct WorldContactEvent {
 
 enum class WorldStepStatus {
     Completed,
-    ContactIterationLimitReached
+    ContactIterationLimitReached,
+    NumericalUncertainty
 };
 
 struct WorldStepResult {
