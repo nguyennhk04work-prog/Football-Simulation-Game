@@ -1,7 +1,7 @@
 # DOC-074 — AUD-002 W1 Scenario Coverage Matrix and Gap Audit
 
 - **Document ID:** DOC-074
-- **Version:** 0.2.9
+- **Version:** 0.3.0
 - **Date:** 2026-12-22
 - **Status:** ENGINEERING COVERAGE AUDIT — BASELINE INVENTORY; DOMAIN/MEASUREMENT APPROVAL REQUIRED
 - **Parents:** DOC-061 v0.2.0, DOC-062 v0.2.0, DOC-063 v0.4.0, DOC-068, DOC-069, DOC-071, DOC-072, DOC-073
@@ -17,11 +17,11 @@ The audit uses the 67 fixture IDs explicitly listed in DOC-062 v0.2.0. It preser
 
 | Coverage class | Scenario rows | Meaning |
 |---|---:|---|
-| Executable synthetic slice | 44 | AG-01..AG-05, CC-01..CC-05, DR-01..DR-05, TB-01..TB-05, CR-01..CR-05, FN-01..FN-05, SH-01..SH-05, AP-01..AP-04 and OM-01..OM-05 have JSON fixtures and are exercised by the v0.4 W1 validator/CLI CI path |
+| Executable synthetic slice | 50 | AG-01..AG-05, CC-01..CC-05, DR-01..DR-05, TB-01..TB-05, CR-01..CR-05, FN-01..FN-05, SH-01..SH-05, AP-01..AP-04, OM-01..OM-05 and GK-01..GK-06 have fixture/test evidence; positive fixtures use the v0.4 W1 CLI CI path and GK-05 is an expected-rejection negative test |
 | Typed draft, partial only | 17 | FT-01..07, ES-01..05, DA-01..05 have some typed representation in the separate v0.5 draft; representative unit tests exist, but no per-row fixture suite and no production CLI integration |
-| Design only | 6 | Scenario appears in DOC-062, but no row-specific executable fixture/validator coverage was found in the inspected HEAD |
+| Design only | 0 | All DOC-062 scenario rows now have at least a row-specific fixture/test path; 17 typed-draft rows remain separate and are not production CLI coverage |
 
-**Total: 67/67 scenario rows inventoried.** 44/67 rows (65.7%) have confirmed fixture-plus-CLI evidence. The 17 typed-draft rows must not be counted as executable W1 coverage. The 6 design-only rows are not necessarily invalid; they are simply not implemented as scenario-specific executable tests.
+**Total: 67/67 scenario rows inventoried.** 50/67 rows (74.6%) have confirmed fixture-plus-CLI evidence. The 17 typed-draft rows must not be counted as executable W1 coverage. No DOC-062 scenario remains design-only. The 17 typed-draft rows remain separate from production v0.4 CLI coverage and must not be counted as fully executable production fixtures.
 
 ## 3. Group-level findings
 
@@ -39,7 +39,7 @@ The audit uses the 67 fixture IDs explicitly listed in DOC-062 v0.2.0. It preser
 | OM — off-ball movement | 5 executable, 0 design only | OM-01..OM-05 have row-specific fixtures, focused tests and production v0.4.0 CLI validation; lane creation, movement volume, decoy/team-space effect, multi-runner allocation and HOLD_SUPPORT are separated | Domain approval remains open for utility rubric, team-space attribution/allocation and movement episode boundaries |
 | ES — exploiting space | 5 | Typed draft + representative tests | Visibility/actionability, closure boundary and feasible-action-set semantics |
 | DA — defensive awareness | 5 | Typed draft + representative tests | Cue taxonomy, false-alarm exposure, occlusion eligibility and timeout |
-| GK — catching | 6 | Design only | Catchability independent of outcome; punch-appropriate and ambiguity handling |
+| GK — catching | 6 executable, 0 design only | GK-01..GK-06 have row-specific fixtures/tests; GK-05 is a negative expected-rejection case for circular catchability ground truth | Domain approval remains open for independent catchability adjudication, punch-appropriate classification and uncertainty policy |
 
 ## 3.1 FT shared-first-touch update
 
@@ -52,7 +52,7 @@ This is narrower than full physical-event deduplication: two separately minted I
 ### 4.1 Existing executable baseline
 
 - Production W1 schema/validator remains DOC-063 v0.4.0.
-- The confirmed executable synthetic slice contains AG-01..AG-05, CC-01..CC-05, DR-01..DR-05, TB-01..TB-05, CR-01..CR-05, FN-01..FN-05, SH-01..SH-05, AP-01..AP-04 and OM-01..OM-05.
+- The confirmed executable synthetic slice contains AG-01..AG-05, CC-01..CC-05, DR-01..DR-05, TB-01..TB-05, CR-01..CR-05, FN-01..FN-05, SH-01..SH-05, AP-01..AP-04, OM-01..OM-05 and GK-01..GK-06.
 - GitHub Actions run #52 is the latest W1 pass before this audit. The coverage CSV change triggered run #53 (51011837145), which completed SUCCESS on the previous baseline. After adding AG-04, run #55 (51012504940) completed SUCCESS: compileall, W0 unit tests, 88-attribute registry validation, 45 W1 tests and four PHY_03 CLI fixtures all passed. After adding AG-02, run #58 (51013259235) completed SUCCESS: compileall, W0 unit tests, 88-attribute registry validation, 46 W1 tests and five PHY_03 CLI fixtures all passed. These runs verify fixture/test paths, not the CSV's 67 scenario classifications.
 - This is software-structure/semantic-fixture evidence only. It is not DB integration, measurement validation, reliability, calibration, fairness or football realism.
 
@@ -294,3 +294,19 @@ All five DOC-062 §3.10 cases now have individual synthetic fixtures, focused te
 The fixtures do not create an individual utility score or allocation weight. GitHub Actions [run #204](https://github.com/nguyennhk04work-prog/Football-Simulation-Game/actions/runs/51032379397) completed SUCCESS across compile, W0 unit tests, 88-attribute registry validation, W1 schema/semantic tests, PHY_03 CLI, TECH_03 CLI, TECH_04 CLI, TECH_08 CLI, TECH_09 CLI, TECH_11 CLI, BALL_03 CLI, ATTACK_01 CLI and ATTACK_02 CLI.
 
 The verified inventory is now **44/67 executable synthetic rows (65.7%), 17/67 typed-draft partial and 6/67 design-only**. All five OM scenarios remain subject to domain/measurement review. No movement utility score, team-to-player allocation weight, OVR/G10 or runtime gameplay behavior was introduced.
+
+
+## 21. GK_03 Catching fixture completion — GitHub Actions #214 SUCCESS
+
+All six DOC-062 §3.13 cases now have row-specific fixture/test evidence:
+
+- **GK-01:** independently pre-adjudicated catch-eligible ball, followed by secure catch.
+- **GK-02:** independently catch-eligible ball spills after goalkeeper contact.
+- **GK-03:** independently punch-appropriate ball is safely punched; it is not counted as a failed catch attempt.
+- **GK-04:** ball outside the independently declared catchable envelope is excluded from the catch-success denominator.
+- **GK-05:** negative fixture deliberately derives catchability from eventual catch result. The semantic validator now rejects it with `SEM_CIRCULAR_CATCHABILITY_GROUND_TRUTH`; this is an expected-rejection negative test and is intentionally stored outside the positive CLI fixture directory.
+- **GK-06:** tracking/traffic ambiguity yields UNKNOWN / AMBIGUOUS / NOT_ASSESSED and preserves uncertainty.
+
+The only production validator addition is a semantic guard rejecting catchability annotations whose declared ground-truth basis is the eventual catch result. It does not set catchability thresholds or scoring. GitHub Actions [run #214](https://github.com/nguyennhk04work-prog/Football-Simulation-Game/actions/runs/51032877448) completed SUCCESS across compile, W0 unit tests, registry validation, W1 schema/semantic tests and CLI fixture directories PHY_03, TECH_03, TECH_04, TECH_08, TECH_09, TECH_11, BALL_03, ATTACK_01, ATTACK_02 and GK_03.
+
+The verified inventory is now **50/67 executable synthetic rows (74.6%), 17/67 typed-draft partial and 0/67 design-only**. The 17 typed-draft partial rows (FT-01..07, ES-01..05, DA-01..05) remain explicitly separate from production v0.4 CLI fixture coverage. Domain/measurement approval and empirical validation remain open.
