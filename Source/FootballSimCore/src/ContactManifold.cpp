@@ -505,6 +505,7 @@ CoupledSupportAccelerationResult solveCoupledSupportAcceleration(
         ManifoldTargetKind kind{};
         std::uint64_t id{};
         double inverseMass{};
+        Vec3 initialVelocity{};
         Vec3 externalAcceleration{};
         Vec3 acceleration{};
     };
@@ -547,15 +548,13 @@ CoupledSupportAccelerationResult solveCoupledSupportAcceleration(
             targets.back().id == constraint.targetId;
         if (sameTarget) {
             const auto& existing = targets.back();
-            const auto& existingInitialVelocity =
-                constraints[order[static_cast<std::size_t>(&constraint - constraints.data())]].targetBody.velocity;
             if (existing.inverseMass != constraint.targetBody.inverseMass ||
                 existing.externalAcceleration.x != constraint.targetExternalAcceleration.x ||
                 existing.externalAcceleration.y != constraint.targetExternalAcceleration.y ||
                 existing.externalAcceleration.z != constraint.targetExternalAcceleration.z ||
-                existingInitialVelocity.x != constraint.targetBody.velocity.x ||
-                existingInitialVelocity.y != constraint.targetBody.velocity.y ||
-                existingInitialVelocity.z != constraint.targetBody.velocity.z) {
+                existing.initialVelocity.x != constraint.targetBody.velocity.x ||
+                existing.initialVelocity.y != constraint.targetBody.velocity.y ||
+                existing.initialVelocity.z != constraint.targetBody.velocity.z) {
                 result.status = ManifoldSolveStatus::InvalidInput;
                 return result;
             }
@@ -564,6 +563,7 @@ CoupledSupportAccelerationResult solveCoupledSupportAcceleration(
             targetGroup[index] = targets.size();
             targets.push_back({constraint.targetKind, constraint.targetId,
                 constraint.targetBody.inverseMass,
+                constraint.targetBody.velocity,
                 constraint.targetExternalAcceleration,
                 constraint.targetExternalAcceleration});
         }
