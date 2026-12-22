@@ -111,4 +111,83 @@ std::optional<ContactGeometry> querySphereCapsuleContact(
     };
 }
 
+std::optional<SweptSphereHit> sweepSphereAgainstSphere(
+    const Vec3& startCenter,
+    const Vec3& endCenter,
+    double movingRadius,
+    const SphereCollider& target
+) {
+    if (!startCenter.isFinite() || !endCenter.isFinite() ||
+        !std::isfinite(movingRadius) || movingRadius <= 0.0) {
+        throw std::invalid_argument("swept sphere centers must be finite and radius must be finite and positive");
+    }
+    validateSphere(target);
+
+    // Use extended precision for the quadratic to reduce overflow and cancellation
+    // in common world-coordinate ranges. Inputs and returned geometry remain doubles.
+    const long double mx = static_cast<long double>(startCenter.x) - target.center.x;
+    const long double my = static_cast<long double>(startCenter.y) - target.center.y;
+    const long double mz = static_cast<long double>(startCenter.z) - target.center.z;
+    const long double dx = static_cast<long double>(endCenter.x) - startCenter.x;
+    const long double dy = static_cast<long double>(endCenter.y) - startCenter.y;
+    const long double dz = static_cast<long double>(endCenter.z) - startCenter.z;
+    const long double radius = static_cast<long double>(movingRadius) + target.radius;
+
+    const long double c = mx * mx + my * my + mz * mz - radius * radius;
+    long double time = 0.0L;
+
+    if (c > 0.0L) {
+        const long double a = dx * dx + dy * dy + dz * dz;
+        if (a == 0.0L) {
+            return std::nullopt;
+        }
+
+        const long double b = 2.0L * (mx * dx + my * dy + mz * dz);
+        const long double discriminant = b * b - 4.0L * a * c;
+        if (discriminant < 0.0L) {
+            return std::nullopt;
+        }
+
+        const long double root = std::sqrt(std::max(0.0L, discriminant));
+        const long double firstTime = (-b - root) / (2.0L * a);
+        if (firstTime < 0.0L || firstTime > 1.0L) {
+            return std::nullopt;
+        }
+        time = firstTime;
+    }
+
+    const long double hitX = static_cast<long double>(startCenter.x) + dx * time;
+    const long double hitY = static_cast<long double>(startCenter.y) + dy * time;
+    const long double hitZ = static_cast<long double>(startCenter.z) + dz * time;
+    const long double nx = hitX - target.center.x;
+    const long double ny = hitY - target.center.y;
+    const long double nz = hitZ - target.center.z;
+    const long double distance = std::sqrt(nx * nx + ny * ny + nz * nz);
+
+    Vec3 normal{};
+    if (distance > 0.0L) {
+        normal = {
+            static_cast<double>(nx / distance),
+            static_cast<double>(ny / distance),
+            static_cast<double>(nz / distance)
+        };
+    } else {
+        normal = {1.0, 0.0, 0.0};
+    }
+
+    const Vec3 point = addScaled(target.center, normal, target.radius);
+    if (!normal.isFinite() || !point.isFinite() ||
+        !std::isfinite(static_cast<double>(time))) {
+        throw std::overflow_error("swept sphere contact geometry overflowed");
+    }
+
+    const double penetration = c <= 0.0L
+        ? static_cast<double>(std::max(0.0L, radius - distance))
+        : 0.0;
+    return SweptSphereHit{
+        static_cast<double>(time),
+        ContactGeometry{normal, point, penetration}
+    };
+}
+
 }  // namespace footballsim
