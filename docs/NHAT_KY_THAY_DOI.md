@@ -548,3 +548,11 @@
 - Tests cover gravity-driven impact, two-root trajectory, moving-away miss, initial overlap, invalid duration and invalid plane normal.
 - CI #92 SUCCESS: Configure, warning-as-error Build and all 7/7 CTest suites passed.
 - This remains a standalone geometry primitive. World-Step still uses linear segment sweeps; no accelerated player-capsule TOI or gravity-aware event loop is claimed.
+
+
+## CHG-169 — Accelerated plane CCD edge-case regression (2026-12-22)
+
+- Bổ sung test nghiệm kép tiếp tuyến (discriminant bằng 0), bảo đảm truy vấn không bỏ sót tiếp xúc lướt.
+- Bổ sung test gia tốc bằng 0 cho kết quả TOI và điểm tiếp xúc tương đương linear sphere-plane sweep.
+- CI #95 SUCCESS: Configure, warning-as-error Build và 7/7 CTest suites PASS.
+- Chỉ mở rộng regression coverage; không thay đổi runtime behavior hay tuyên bố tích hợp World-Step.
