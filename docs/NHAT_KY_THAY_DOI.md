@@ -1,7 +1,7 @@
 # QLDA-005 — Nhật ký thay đổi dự án
 
 - **Mã tài liệu:** QLDA-005
-- **Phiên bản:** 1.7.1
+- **Phiên bản:** 1.7.2
 - **Trạng thái:** ĐANG THEO DÕI
 - **Ngày cập nhật:** 2026-12-22
 
@@ -119,3 +119,6 @@
 
 | 2026-12-22 | CHG-031 | Đồng bộ quyết định và tài liệu chuẩn | Người dùng duyệt đồng bộ. Đối chiếu QLDA-002 v1.0.2 xác nhận Q-001–Q-007, DEC-011/012 và DEC-014–026 đã duyệt; DEC-013 còn chờ prototype. Cập nhật DOC-005, DOC-010, QLDA-004 và DOC-009; ghi rõ 5 giải ưu tiên và SS 26/27. | ĐÃ GHI NHẬN |
 | 2026-12-22 | CHG-032 | Kiểm tra workbook AUD-002 V2.1 | Mở workbook trong Project: 39 sheet; 88 thuộc tính; sheet 36–38 ánh xạ/truy vết/đối chiếu; 88/88 mapping logic, 22/22 fixture logic tham chiếu theo workbook, 0/88 thực nghiệm; G10 khóa; chưa physical schema/DDL/DB integration; runtime binding chưa bật. Workbook chưa commit nhị phân GitHub trong commit này. | ĐÃ GHI NHẬN |
+
+
+| 2026-12-22 | CHG-033 | AUD-002 — review nghiệp vụ workbook V2.1 | Kiểm tra workbook 39 sheet; xác nhận 88/88 ID khớp giữa danh mục/ma trận đo lường/ánh xạ/truy vết. Ghi nhận blocker taxonomy so với DEC-019, trộn taxonomy với data class, sheet 04 chưa đồng bộ định nghĩa, composite/foot-specific và measurement/validation. Cập nhật DOC-016 v1.5.0 và DOC-009 v1.2.8. Không đổi quyết định, không tạo DDL, không bật OVR/G10/runtime binding. | ĐÃ GHI NHẬN — REVIEW; CHỜ XỬ LÝ BLOCKER |
