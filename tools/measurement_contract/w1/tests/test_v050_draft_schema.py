@@ -484,6 +484,28 @@ class DraftV050SchemaTests(unittest.TestCase):
         self.assertIn("V050_DECISION_PRECEDES_CUE:ATTR_DEF_01:SYN-DECISION-01", validate_v050_extensions(item))
 
 
+    def test_detection_after_known_cue_closure_is_rejected(self):
+        item = self.fixture()
+        ext = self.cognition_extension()
+        ext["cue_windows"][0]["closure_event_id"] = self.base["events"][1]["event_id"]
+        ext["detection_responses"][0]["detection_event_id"] = self.base["events"][2]["event_id"]
+        item["extensions"] = {"ATTR_DEF_01": ext}
+        self.assertIn(
+            "V050_DETECTION_AFTER_CUE_CLOSURE:ATTR_DEF_01:SYN-RESP-01",
+            validate_v050_extensions(item),
+        )
+
+    def test_detection_at_known_cue_closure_is_not_rejected_by_order_guard(self):
+        item = self.fixture()
+        ext = self.cognition_extension()
+        ext["cue_windows"][0]["closure_event_id"] = self.base["events"][1]["event_id"]
+        ext["detection_responses"][0]["detection_event_id"] = self.base["events"][1]["event_id"]
+        item["extensions"] = {"ATTR_DEF_01": ext}
+        self.assertNotIn(
+            "V050_DETECTION_AFTER_CUE_CLOSURE:ATTR_DEF_01:SYN-RESP-01",
+            validate_v050_extensions(item),
+        )
+
     def test_decision_after_known_cue_closure_is_rejected(self):
         item = self.fixture()
         ext = self.cognition_extension()
