@@ -1,7 +1,7 @@
 # QLDA-004 — Báo cáo trạng thái dự án
 
 - **Mã tài liệu:** QLDA-004
-- **Phiên bản:** 1.2.1
+- **Phiên bản:** 1.2.2
 - **Trạng thái:** ĐÃ XÁC MINH tại thời điểm 2026-12-22
 - **Ngày cập nhật:** 2026-12-22
 - **Mục đích:** Điểm bắt đầu nhanh cho mọi cuộc trò chuyện và phiên làm việc mới.
@@ -477,3 +477,12 @@ Trước khi thay đổi nội dung đã duyệt, kiểm tra sổ quyết địn
 - Thay đổi coverage CSV kích hoạt GitHub Actions run #53 (51011837145) và hoàn tất SUCCESS.
 - Đã kiểm tra job/steps: compileall, W0 unit tests, registry validator 88 thuộc tính, cài dependency W1, 44 W1 schema/semantic tests và CLI trên ba fixture PHY_03 đều SUCCESS.
 - Run #53 xác nhận pipeline hiện hữu không bị phá vỡ bởi thay đổi CSV; nó không chạy test trực tiếp trên 67 dòng coverage matrix và không làm tăng số scenario W1 có fixture/validator.
+
+
+## 11. Cập nhật AUD-002 — AG-04 multi-endpoint fixture và CI #55
+
+- Đã thêm fixture tổng hợp `fixtures/aud002_w1/phy_03/AG-04_fast_time_route_deviation_synthetic.json` cho tình huống hoàn thành đường chạy nhanh nhưng độ lệch đường chạy vượt mức dung sai chỉ dùng trong fixture.
+- Thêm test kiểm tra course_completion_time (giây) và route_deviation (mét) được lưu/đánh giá độc lập; không tạo composite score hoặc kết luận năng lực tổng hợp.
+- GitHub Actions run #55 (`51012504940`) SUCCESS: compileall, W0 tests, registry 88 thuộc tính, W1 tests và CLI bốn fixture PHY-03 đều SUCCESS. W1 unit tests tăng từ 44 lên 45.
+- Coverage DOC-074: 4/67 executable synthetic rows (6.0%); 17/67 typed draft partial; 46/67 design-only. AG group: 4/5 executable, AG-02 còn thiếu.
+- Production schema/CLI v0.4.0, source definitions, measurement approval, calibration, scoring, OVR/G10, DB integration và gameplay runtime không thay đổi.
