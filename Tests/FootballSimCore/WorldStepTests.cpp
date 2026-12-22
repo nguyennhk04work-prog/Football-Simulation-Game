@@ -274,8 +274,12 @@ void testAcceleratedWorldStepRespectsPlayerFiltersAndStableIds() {
                         {player(9,0.0,0.0),player(3,0.0,0.0)},0.0,0.0,1,42};
     tied.ballAcceleration={8.0,0.0,0.0};
     const auto tiedResult=stepWorld(tied);
-    expect(tiedResult.events.size()==1U&&tiedResult.events.front().playerId==3U,
-           "accelerated equal-time player contacts use stable ascending IDs");
+    expect(tiedResult.status==WorldStepStatus::UncertainCCD,
+           "overlapping certified accelerated TOI brackets are not ordered by player ID");
+    expect(tiedResult.events.empty(),
+           "ambiguous simultaneous accelerated contacts are not guessed or partially resolved");
+    near(tiedResult.elapsedSeconds+tiedResult.remainingSeconds,tied.durationSeconds,
+         "ambiguous accelerated contact ordering preserves the unconsumed interval");
 }
 
 void testAcceleratedBallRejectsUnsupportedRestingContact() {
