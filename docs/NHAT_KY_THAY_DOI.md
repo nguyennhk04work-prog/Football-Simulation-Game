@@ -638,3 +638,12 @@
 - Initial separating touch không được gán support acceleration. Nếu accelerated CCD chưa chứng nhận được chuyển động tách ra, World-Step giữ nguyên trạng thái/thời gian và trả NumericalUncertainty.
 - Giữ chứng nhận proposed interval trong capsule reference frame để tránh interval dependency widening với ball/target cùng vận tốc.
 - GitHub Actions [run 51101664533](https://github.com/nguyennhk04work-prog/Football-Simulation-Game/actions/runs/51101664533) SUCCESS trên commit `e041110dc63e3018046724848750d3d06e6e65b4`: GCC, Clang, MSVC; 11/11 CTest suites pass.
+
+
+## CHG-179 — DOC-098 coupled dynamic support proposal (2026-12-22)
+
+- Tạo DOC-098 để thiết kế persistent support cho dynamic player mà không coi cầu thủ như vật cản bất động.
+- Đề xuất coupled unilateral normal acceleration solver: support force tác động đồng thời lên ball và player theo inverse mass, giữ external player acceleration do caller cung cấp và kiểm tra momentum change của internal support force.
+- Đề xuất mở rộng certified geometry sang capsule translational acceleration và relative acceleration frame; atomic commit toàn bộ body state/time.
+- Friction, positional correction, angular response và articulated/animation reaction tiếp tục ngoài phạm vi.
+- DOC-098 đang chờ Project Owner duyệt; chưa có runtime implementation hoặc behavior change cho dynamic player support.
