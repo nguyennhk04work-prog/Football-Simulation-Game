@@ -29,9 +29,11 @@ def validate_v050_extensions(doc: dict[str, Any]) -> list[str]:
         seen: set[str] = set()
         for record in records or []:
             value = record.get(key) if isinstance(record, dict) else None
-            if isinstance(value, str) and value:
-                if value in seen:
-                    errors.append(f"{code}:{namespace}:{value}")
+            if not isinstance(value, str) or not value.strip():
+                errors.append(f"V050_EMPTY_PRIMARY_ID:{namespace}.{key}")
+            elif value in seen:
+                errors.append(f"{code}:{namespace}:{value}")
+            else:
                 seen.add(value)
 
     event_records = [x for x in doc.get("events", []) if isinstance(x, dict)]
