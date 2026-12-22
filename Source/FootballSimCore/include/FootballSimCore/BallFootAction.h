@@ -35,6 +35,8 @@ struct SweptBallFootActionInput {
     Vec3 endPosition{};
     CapsuleCollider foot{};
     double ballRadius{};
+    // Linear world-space foot translation over the same normalized step; no rotation.
+    Vec3 footDisplacement{};
 };
 
 struct SweptBallFootActionResult {
