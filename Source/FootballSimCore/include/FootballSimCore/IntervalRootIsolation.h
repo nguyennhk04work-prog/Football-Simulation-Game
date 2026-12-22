@@ -50,7 +50,7 @@ struct WorkItem {
 [[nodiscard]] inline RootIsolationResult isolateEarliestPolynomialRoot(
     const IntervalPolynomial& polynomial,
     const NumericInterval& domain,
-    const RootIsolationConfig& config = {}) noexcept {
+    const RootIsolationConfig& config = {}) {
     using root_isolation_detail::WorkItem;
     if (!domain.isValid() || config.maxSubdivisions == 0U ||
         config.maxDepth == 0U || !std::isfinite(config.maximumBracketWidth) ||
