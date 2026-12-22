@@ -2,7 +2,7 @@
 
 - Code: DOC-078
 - Version: 0.1.0
-- Status: ENGINEERING SLICE — GITHUB ACTIONS #17 SUCCESS
+- Status: ENGINEERING SLICE — GITHUB ACTIONS #17 SPHERE / #21 CAPSULE SUCCESS
 - Scope: linear swept-sphere versus stationary sphere and capsule time-of-impact queries.
 
 ## Purpose
@@ -45,7 +45,7 @@ A second query, `sweepSphereAgainstCapsule(startCenter, endCenter, movingRadius,
 
 - This is a query only; it does not rewind or advance a simulation state, resolve contact, apply impulse, or update a world.
 - The target is stationary. Relative-motion sphere/sphere can be represented by moving one sphere in the other sphere's frame, but no multi-body orchestration is provided.
-- No swept sphere versus capsule/cylinder/box/mesh yet.
+- Swept sphere versus stationary capsule is implemented and covered by CI #21. No swept sphere versus box/mesh, moving target orchestration or rotational sweep yet.
 - No rotational sweep, acceleration-aware curved trajectory, adaptive substeps, broad phase, pair cache, collision event lifecycle or CCD fallback policy.
 - It is not a guarantee against all tunneling in the game; caller integration and collider coverage remain necessary.
 - No ball/player collider dimensions or physical parameters are calibrated here.
