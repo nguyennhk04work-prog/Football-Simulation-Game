@@ -108,7 +108,7 @@ Trước khi thay đổi nội dung đã duyệt, kiểm tra sổ quyết địn
 
 ### Tiến độ AUD-002
 - 88/88 thuộc tính có candidate brief coverage; 14 cụm overlap được ghi nhận.
-- Đã có review ranh giới chi tiết cho OVL-001 đến OVL-009 (DOC-036 đến DOC-044).
+- Đã có review ranh giới chi tiết cho OVL-001 đến OVL-010 (DOC-036 đến DOC-045).
 - Các tài liệu review vẫn là đề xuất domain-review; chưa phê duyệt merge/keep-distinct cuối cùng hoặc measurement contract.
 - Không có tuyên bố kiểm chứng thực nghiệm, calibration 0–99, DB integration hay runtime/gameplay binding từ các tài liệu này.
 
@@ -119,7 +119,7 @@ Trước khi thay đổi nội dung đã duyệt, kiểm tra sổ quyết địn
 - OVR/G10 và runtime binding vẫn khóa theo các cổng bằng chứng đã quy định.
 
 ### Ưu tiên tiếp theo
-1. Tiếp tục review các cụm OVL-010 đến OVL-014, bắt đầu OVL-010 (goalkeeper high-ball control).
+1. Tiếp tục review các cụm OVL-011 đến OVL-014, bắt đầu OVL-011 (goalkeeper response and shot stopping).
 2. Sau khi hoàn tất 14 cụm, tổng hợp quyết định domain-review theo từng thuộc tính và cặp overlap để người dùng duyệt.
 3. Chuyển các construct được duyệt thành measurement contract; mở rộng validator và fixtures.
 4. Thiết kế/kiểm thử physical schema và DB integration bằng dữ liệu SAMPLE; chưa nhập dữ liệu cầu thủ chưa xác minh.
@@ -131,3 +131,11 @@ Trước khi thay đổi nội dung đã duyệt, kiểm tra sổ quyết địn
 - OVL-008 tách cue acquisition, spatial representation, prediction, pressing/marking/shape và execution; OVL-009 tách challenge timing, sliding technique và standing technique.
 - Cả hai tài liệu đều ở trạng thái đề xuất chờ domain review; không có thuộc tính nào được gộp/xóa và không có measure ID/scoring/runtime binding nào được cấp.
 - Điểm tiếp tục kế tiếp: OVL-010 — goalkeeper high-ball control (GK_03, GK_07, GK_08, GK_10).
+
+
+### Ghi nhận phiên tiếp tục — sau DOC-045
+- DOC-045 (OVL-010) đã được tạo, đăng ký trong danh mục và ghi nhật ký thay đổi trên GitHub.
+- Đối chiếu trực tiếp workbook sheets 04, 23, 27, 36 và 37: GK_03 bắt bóng; GK_07 kiểm soát bóng bổng; GK_08 đấm bóng; GK_10 quyết định băng ra.
+- Bảo toàn phân lớp nguồn: GK_07 vẫn BASELINE_COMPOSITE_PENDING_ABLATION; không được tự chuyển thành scalar ability hoặc bật OVR/runtime.
+- Tách cơ hội catchable, punch-appropriate, claim/command, stay/hold, sweeper-go, sweeper-stay và no-valid-intervention; tách quyết định, di chuyển, tiếp xúc và outcome.
+- Điểm tiếp tục kế tiếp: OVL-011 — goalkeeper response and shot stopping (GK_01, GK_02, GK_05, GK_06), cần bảo toàn ranh giới giữa phản xạ sau tín hiệu, bay người, phán đoán trước cú sút và xử lý 1v1 composite.
