@@ -204,3 +204,11 @@ Trước khi thay đổi nội dung đã duyệt, kiểm tra sổ quyết địn
 - Đặc biệt giữ cờ review cho overlap TECH_02 với BALL_01/BALL_02; không tự tạo measure ID hoặc gộp/đổi thuộc tính.
 - W1-A mới là thiết kế hợp đồng ứng viên; chưa phải 11 validator đã được code hoặc phép đo đã được kiểm chứng.
 - Điểm tiếp tục kế tiếp: W1-B — đặc tả hợp đồng đo cho 10 thuộc tính còn lại của W1 (physical movement, attacking movement, defence and goalkeeper), rồi chuyển các contract đã review thành validator fixtures.
+
+### Ghi nhận phiên tiếp tục — hoàn tất thiết kế ứng viên W1
+- DOC-053 đã được tạo và đăng ký cho 10 thuộc tính W1-B: PHY_02/03, ATTACK_01/02/04/05, DEF_01/02, GK_01/03.
+- W1-A (DOC-052: 11 thuộc tính) và W1-B (DOC-053: 10 thuộc tính) hiện bao phủ đủ 21/21 thuộc tính W1 ở mức candidate measurement contract.
+- DOC-053 giữ rõ ranh giới giữa vận tốc tối đa và tăng tốc; vị trí tấn công và di chuyển không bóng; nhận diện khoảng trống và chạy chỗ; nhận thức phòng ngự và thực thi cắt bóng; phản xạ và bay người; bắt bóng và quyết định/kiểm soát bóng bổng.
+- Có yêu cầu actor-observation envelope cho các phép đo nhận thức/khai thác khoảng trống; không chấm theo thông tin toàn tri mà tác nhân không thể quan sát.
+- Cả DOC-052 và DOC-053 đều chưa tạo formal measure IDs, chưa xác lập thresholds/0–99, chưa thay đổi data class, OVR hay runtime binding.
+- Bước tiếp theo: rà soát tính nhất quán giữa 21 candidate contracts với workbook (đặc biệt đơn vị, cửa sổ sự kiện, opportunity denominator và các cặp overlap); sau đó chuyển từng nhóm đã đủ định nghĩa thành measure registry và validator fixtures. Chỉ code những hợp đồng đã có căn cứ, không tự điền giả định vào các trường TBD.
