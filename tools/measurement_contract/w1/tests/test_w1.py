@@ -7,7 +7,7 @@ from tools.measurement_contract.w1.schema_validator import load_schema, validate
 from tools.measurement_contract.w1.semantic_validator import validate_semantics
 from tools.measurement_contract.w1.cli import validate_file
 
-ROOT = Path(__file__).resolve().parents[5]
+ROOT = Path(__file__).resolve().parents[4]
 FIXTURES = ROOT / "fixtures" / "aud002_w1" / "phy_03"
 
 
