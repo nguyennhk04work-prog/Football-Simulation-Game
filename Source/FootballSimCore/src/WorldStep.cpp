@@ -1,4 +1,5 @@
 #include "FootballSimCore/WorldStep.h"
+#include "FootballSimCore/CertifiedCollision.h"
 
 #include <algorithm>
 #include <cmath>
@@ -96,20 +97,36 @@ WorldStepResult stepWorld(const WorldStepInput& input) {
         std::size_t selectedIndex = 0U;
         SweptBallPlayerContactResult selected{};
         double earliest = 2.0;
+        numeric::Interval earliestInterval = numeric::Interval::invalid();
         bool selectedIsPlane = false;
 
         if (input.staticPlane && !ignoredPlaneAtCurrentTime) {
-            const auto planeHit = acceleratedBall
-                ? sweepAcceleratedSphereAgainstPlane(
+            std::optional<SweptSphereHit> planeHit;
+            numeric::Interval planeInterval = numeric::Interval::invalid();
+            if (acceleratedBall) {
+                const auto certified = sweepAcceleratedSphereAgainstPlaneCertified(
                     result.ball.center, result.ballBody.velocity, input.ballAcceleration,
-                    result.remainingSeconds, result.ball.radius, *input.staticPlane
-                )
-                : sweepSphereAgainstPlane(
-                    result.ball.center, ballEnd, result.ball.radius, *input.staticPlane
-                );
+                    result.remainingSeconds, result.ball.radius, *input.staticPlane);
+                if (certified.status == CcdQueryStatus::Uncertain) {
+                    result.status = WorldStepStatus::NumericalUncertainty;
+                    return result;
+                }
+                if (certified.status == CcdQueryStatus::InvalidInput) {
+                    throw std::invalid_argument("certified plane CCD rejected world-step input");
+                }
+                if (certified.status == CcdQueryStatus::Hit && certified.hit) {
+                    planeInterval = certified.hit->timeFraction;
+                    planeHit = SweptSphereHit{
+                        certified.hit->representativeTimeFraction, certified.hit->contact};
+                }
+            } else {
+                planeHit = sweepSphereAgainstPlane(
+                    result.ball.center, ballEnd, result.ball.radius, *input.staticPlane);
+            }
             if (planeHit) {
                 found = true;
                 earliest = planeHit->timeFraction;
+                earliestInterval = planeInterval;
                 selectedIsPlane = true;
                 selected.hit = planeHit;
                 const double contactAdvance =
@@ -151,12 +168,24 @@ WorldStepResult stepWorld(const WorldStepInput& input) {
                 player.body.velocity.z * result.remainingSeconds
             };
             SweptBallPlayerContactResult candidate{};
+            numeric::Interval candidateInterval = numeric::Interval::invalid();
             if (acceleratedBall) {
-                candidate.hit = sweepAcceleratedSphereAgainstTranslatingCapsule(
+                const certified = sweepAcceleratedSphereAgainstTranslatingCapsuleCertified(
                     result.ball.center, result.ballBody.velocity, input.ballAcceleration,
                     result.remainingSeconds, result.ball.radius, player.capsule,
-                    player.body.velocity
-                );
+                    player.body.velocity);
+                if (certified.status == CcdQueryStatus::Uncertain) {
+                    result.status = WorldStepStatus::NumericalUncertainty;
+                    return result;
+                }
+                if (certified.status == CcdQueryStatus::InvalidInput) {
+                    throw std::invalid_argument("certified capsule CCD rejected world-step input");
+                }
+                if (certified.status == CcdQueryStatus::Hit && certified.hit) {
+                    candidateInterval = certified.hit->timeFraction;
+                    candidate.hit = SweptSphereHit{
+                        certified.hit->representativeTimeFraction, certified.hit->contact};
+                }
                 if (candidate.hit) {
                     const double contactAdvance =
                         result.remainingSeconds * candidate.hit->timeFraction;
@@ -210,11 +239,29 @@ WorldStepResult stepWorld(const WorldStepInput& input) {
                 continue;
             }
             const double time = candidate.hit->timeFraction;
-            if (!found || time < earliest ||
-                (time == earliest && !selectedIsPlane &&
-                 player.id < result.players[selectedIndex].id)) {
+            bool candidateIsEarlier = !found;
+            if (found && acceleratedBall) {
+                if (!candidateInterval.isValid() || !earliestInterval.isValid()) {
+                    result.status = WorldStepStatus::NumericalUncertainty;
+                    return result;
+                }
+                if (candidateInterval.upper() < earliestInterval.lower()) {
+                    candidateIsEarlier = true;
+                } else if (earliestInterval.upper() < candidateInterval.lower()) {
+                    candidateIsEarlier = false;
+                } else {
+                    result.status = WorldStepStatus::NumericalUncertainty;
+                    return result;
+                }
+            } else if (found) {
+                candidateIsEarlier = time < earliest ||
+                    (time == earliest && !selectedIsPlane &&
+                     player.id < result.players[selectedIndex].id);
+            }
+            if (candidateIsEarlier) {
                 found = true;
                 earliest = time;
+                if (acceleratedBall) earliestInterval = candidateInterval;
                 selectedIndex = i;
                 selected = candidate;
                 selectedIsPlane = false;
@@ -289,6 +336,11 @@ WorldStepResult stepWorld(const WorldStepInput& input) {
         if (earliest > 0.0) {
             ignoredAtCurrentTime.clear();
             ignoredPlaneAtCurrentTime = false;
+        }
+        if (selectedIsPlane) {
+            ignoredPlaneAtCurrentTime = true;
+        } else {
+            ignoredAtCurrentTime.insert(result.players[selectedIndex].id);
         }
     }
 
