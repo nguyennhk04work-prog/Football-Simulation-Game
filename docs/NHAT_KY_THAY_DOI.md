@@ -48,7 +48,7 @@
 ## Commit liên quan CHG-007
 - DOC-014 — Báo cáo rà soát workbook nền tảng dữ liệu V1: `40589b9fa3e72fc2b6c01ecfd378892869573d73`
 - DOC-009 — Danh mục tài liệu: `80ab7c66d008437ffb48fb4606f3ee433b030838`
-- DOC-005 — Lộ trình: SHA sẽ bổ sung sau khi commit.
+- DOC-005 — Lộ trình: `a706837971d4f238e04606adc6eb9bbdc7202334`.
 - QLDA-005 — commit hiện tại được lưu trong lịch sử Git; không tự tham chiếu SHA của chính commit này.
 
 ## Quy tắc
