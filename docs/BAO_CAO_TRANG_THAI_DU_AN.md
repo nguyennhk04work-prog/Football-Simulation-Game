@@ -1152,3 +1152,11 @@ Trước khi thay đổi nội dung đã duyệt, kiểm tra sổ quyết địn
 - CI #171 SUCCESS: GCC, Clang and MSVC; validates the active-acceleration consistency fix in World-Step.
 - CI #172 SUCCESS: GCC, Clang and MSVC; validates the documentation/catalogue synchronization commit.
 - These runs confirm build/test health for their respective commits only. They do not close the outstanding World-Step TOI-cluster/PGS manifold integration gate, and do not constitute empirical or production physics certification.
+
+
+## Cập nhật DOC-094 — 2026-12-22
+
+- CI #173 và #174: SUCCESS trên GCC, Clang, MSVC.
+- CI #175: GCC và Clang SUCCESS; MSVC đang build tại thời điểm cập nhật.
+- Rà soát tích hợp xác định blocker: certified TOI interval hiện chưa đi kèm certified enclosure cho contact point/normal; geometry trong `CertifiedCcdHit` chỉ là mẫu đại diện tại midpoint. API query contact hiện tại cũng không chứng nhận sai số hình học trên khoảng thời gian.
+- Do đó chưa tích hợp PGS manifold vào accelerated World-Step. Yêu cầu tiếp theo: certified geometry enclosure, tái dựng tất cả contact tại một shared event time, kiểm tra tolerance và fail-closed nếu không chứng minh được. PR #3 tiếp tục Draft, chưa merge; DOC-094 chưa hoàn tất và chưa có chứng nhận vật lý production.
