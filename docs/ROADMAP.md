@@ -390,5 +390,13 @@ Rà soát source xác nhận TOI interval được chứng nhận, nhưng `Certi
 - Added a standalone certified sphere-versus-translating-capsule contact-geometry enclosure API and implementation using the existing outward-rounded interval arithmetic.
 - Enclosure includes contact point, normal, signed separation and conservative point/normal deviation bounds over one caller-supplied shared event-time interval.
 - Added dedicated tests for static and moving geometry, broad brackets, degenerate capsule, near-axis ambiguity, strict tolerance and invalid inputs.
-- GCC/Clang/MSVC CI is in progress for the new module. Do not mark Phase 1 complete until all three toolchains pass.
+- CI run 51079419632 SUCCESS: GCC, Clang and MSVC all Build PASS and 11/11 CTest PASS, including the dedicated geometry-enclosure target.
 - Not integrated into World-Step; no multi-contact TOI clustering or production certification is claimed.
+
+
+### DOC-095 Phase 1 verification update (2026-12-22)
+
+- Added an independent signed-separation residual tolerance; a common-time geometry enclosure is not certified merely because its point and normal widths are small.
+- Added endpoint/clamp-transition and acceleration-width regression cases.
+- CI #51079419632 SUCCESS on GCC, Clang and MSVC; all three Build PASS and 11/11 CTest PASS.
+- Phase 1 is verified as a standalone primitive only. The World-Step integration gate, multi-contact cluster coordinator and production tolerance calibration remain open.
