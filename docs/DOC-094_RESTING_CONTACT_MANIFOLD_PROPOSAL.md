@@ -1,0 +1,123 @@
+# DOC-094 — Đề xuất resting contact và contact manifold cho World-Step
+
+- **Mã tài liệu:** DOC-094
+- **Phiên bản:** 0.1.0
+- **Ngày:** 2026-12-22
+- **Trạng thái:** PROPOSAL — CHỜ PROJECT OWNER DUYỆT; CHƯA THAY ĐỔI RUNTIME
+- **Tài liệu liên quan:** DOC-088, DOC-092, DOC-093, DEC-028, DEC-029
+
+## 1. Bối cảnh
+
+DOC-093 đã đưa certified CCD query và TOI interval vào accelerated World-Step. World-Step hiện chủ động trả `NumericalUncertainty` khi:
+- TOI intervals của nhiều candidate chồng lấn và chưa thể xác định thứ tự.
+- Bóng bắt đầu tại một trạng thái touching chưa đủ bằng chứng để phân biệt touch/near-miss/penetration.
+- Sau một impact, bước kế tiếp bắt đầu từ trạng thái tiếp xúc và chưa có solver duy trì non-penetration.
+- Contact constraint không thể phân loại chắc chắn bằng interval query.
+
+Đây là hành vi fail-closed có chủ ý. Không được khôi phục cách cũ bằng việc bỏ qua collider trong toàn bộ phần thời gian còn lại, vì có thể làm mất rebound hoặc xuyên vật thể.
+
+## 2. Mục tiêu
+
+Thiết kế một lớp contact constraint để:
+1. Duy trì non-penetration sau impact khi bóng chịu gia tốc hướng vào contact normal.
+2. Giải nhiều contact gần đồng thời thành một manifold, thay vì tùy tiện chọn một candidate theo thứ tự ID hoặc số TOI ước lượng.
+3. Tách impact response (restitution) khỏi persistent/resting contact (support constraint).
+4. Có giới hạn iteration, tiêu chí residual và trạng thái fail-closed khi solver không hội tụ.
+5. Bảo toàn elapsed/remaining time và determinism.
+
+## 3. Phạm vi đề xuất
+
+Trong giai đoạn đầu:
+- Một bóng sphere và N capsule cầu thủ.
+- Một static infinite plane tùy chọn.
+- Bóng có constant acceleration trong mỗi World-Step.
+- Capsule cầu thủ chỉ tịnh tiến tuyến tính, không xoay hoặc biến dạng.
+- Giữ nguyên collision filters, stable IDs, contact iteration budget và TOI intervals từ DOC-093.
+- Chỉ giải normal constraints cho resting/support contact; friction impulse hiện có vẫn dùng cho impact. Static friction, rolling resistance và spin không thuộc giai đoạn đầu.
+
+Ngoài phạm vi:
+- Finite pitch, goal posts/crossbar/net.
+- Angular impulse, spin, Magnus effect.
+- Player acceleration, capsule rotation/deformation.
+- Unreal gameplay binding, calibration bằng dữ liệu trận đấu.
+- Contact solver cho nhiều bóng.
+
+## 4. Mô hình constraint
+
+Với contact i:
+- Gap `g_i >= 0`: không xuyên hình học.
+- Normal relative velocity `v_n,i >= 0` sau khi xử lý impact.
+- Normal support multiplier `lambda_i >= 0`.
+- Complementarity: `g_i * lambda_i = 0`.
+
+Hai chế độ được tách biệt:
+
+### 4.1 Impact contact
+- Chỉ áp dụng restitution khi relative normal velocity trước impact hướng vào nhau và vượt ngưỡng impact đã định.
+- Giải impulse tích lũy theo manifold; không áp dụng restitution lặp lại cho resting contact ở các vòng lặp sau.
+- Friction impulse hiện tại được áp dụng sau normal response, nhưng không tuyên bố đã có static-friction manifold.
+
+### 4.2 Resting/support contact
+- Khi gap nằm trong contact tolerance, normal velocity gần 0 và acceleration tương đối hướng vào contact, solver phải tạo support constraint để loại bỏ thành phần acceleration gây xuyên.
+- Không được chỉ sửa velocity một lần rồi tiếp tục tích phân nguyên acceleration hướng vào contact; cách đó sẽ tái tạo xuyên vật thể.
+- Nếu contact normal thay đổi đáng kể trong phần thời gian còn lại hoặc constraint geometry không còn đủ tin cậy, phải re-query hoặc trả `NumericalUncertainty`.
+
+## 5. Chiến lược manifold được đề xuất
+
+**Khuyến nghị:** deterministic projected Gauss-Seidel (PGS) trên accumulated normal impulses/support multipliers, với kiểm tra residual và iteration budget hữu hạn.
+
+Quy trình:
+1. Lấy các candidate có TOI intervals sớm nhất từ DOC-093.
+2. Chỉ gom thành một manifold nếu các bracket có common intersection và tổng hull width không vượt temporal clustering tolerance đã công bố.
+3. Nếu intervals overlap nhưng không đủ điều kiện clustering, trả `NumericalUncertainty`; không giả định chúng đồng thời.
+4. Sắp xếp contact theo target type, stable player ID và feature ID; thứ tự không phụ thuộc input vector order.
+5. Tính effective mass và normal constraint cho từng contact.
+6. Chạy PGS theo thứ tự ổn định, project multiplier về miền không âm.
+7. Kiểm tra residual non-penetration/normal-velocity/acceleration constraint sau mỗi sweep.
+8. Nếu hội tụ trong budget, áp dụng kết quả và tiếp tục phần thời gian còn lại; nếu không, trả `NumericalUncertainty` và giữ nguyên phần thời gian chưa xử lý.
+
+Không dùng fixed substep sampling để thay CCD. Contact manifold chỉ xử lý constraint tại event/active-contact state đã được xác định.
+
+## 6. Điều kiện an toàn và tính xác định
+
+- TOI intervals phải được giữ lại đến bước clustering; không thu gọn thành double trước khi quyết định manifold.
+- Nếu common intersection rỗng hoặc temporal hull vượt tolerance, không gom contact.
+- Nếu normal gần song song/đối hướng, effective-mass matrix suy biến hoặc interval residual không phân loại được, trả uncertainty.
+- PGS có iteration cap cố định và deterministic contact ordering.
+- Không warm-start qua nhiều World-Step ở phiên bản đầu; tránh phụ thuộc lịch sử ẩn. Warm-start chỉ xem xét sau khi có replay determinism tests.
+- Restitution chỉ chạy một lần ở impact transition; support multiplier không được tạo rebound giả.
+- Không dùng positional correction lớn để che lỗi constraint; penetration correction phải có giới hạn riêng và được test.
+
+## 7. Kiểm thử bắt buộc
+
+1. Một bóng resting trên plane với gravity hướng xuống: không xuyên, không bật nảy giả.
+2. Bóng chạm capsule đứng yên, acceleration hướng vào/ra contact normal.
+3. Bóng trượt dọc capsule với normal thay đổi; solver phải re-query hoặc trả uncertainty.
+4. Hai contact đồng thời với hai capsule; manifold kết quả độc lập với thứ tự input.
+5. Hai TOI intervals overlap nhưng không có common intersection: trả uncertainty.
+6. Hai contact có common intersection nhưng hull width vượt tolerance: trả uncertainty.
+7. Nhiều contact normals gần song song, contact geometry suy biến và effective mass gần zero.
+8. Impact restitution chỉ áp dụng một lần; resting phase không tái phát impulse.
+9. Support constraint dưới constant acceleration bảo toàn elapsed + remaining và không tạo energy tăng giả.
+10. Solver hết iteration budget hoặc residual không giảm: trả uncertainty, không tiến thời gian chưa giải.
+11. Differential/reference tests cho 1-contact plane/capsule và deterministic replay trên GCC/Clang/MSVC.
+
+## 8. Tiêu chí chấp nhận
+
+- Không có false-negative contact do tie-break point TOI.
+- Không xuyên vật thể trong các trường hợp đã khai báo hỗ trợ.
+- Resting contact không tạo rebound giả.
+- Manifold deterministic theo stable IDs, độc lập thứ tự input.
+- Non-convergence và geometric uncertainty trả trạng thái rõ ràng.
+- CI warning-as-error + toàn bộ CTest pass trên GCC/Clang/MSVC.
+- DOC-093 certified TOI behavior vẫn được bảo toàn; không hạ cấp `Uncertain` thành `NoHit`.
+
+## 9. Quyết định cần Project Owner duyệt
+
+1. Chấp thuận tách impact response và resting/support constraint như Section 4.
+2. Chấp thuận PGS deterministic với accumulated normal multipliers, residual check và iteration cap làm solver manifold giai đoạn đầu.
+3. Chấp thuận chỉ gom candidate TOI thành manifold khi bracket intersection/hull-width thỏa điều kiện; nếu không, fail-closed.
+4. Chấp thuận giai đoạn đầu chỉ giải normal support constraints; static friction/rolling/spin để giai đoạn sau.
+5. Chấp thuận không warm-start qua World-Step ở bản đầu, ưu tiên determinism và khả năng replay.
+
+**Cho đến khi được duyệt:** chỉ review và thiết kế; không thay đổi runtime, World-Step behavior hoặc collision response.

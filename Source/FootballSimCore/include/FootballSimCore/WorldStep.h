@@ -1,6 +1,7 @@
 #pragma once
 
 #include "FootballSimCore/BallPlayerContact.h"
+#include "FootballSimCore/Interval.h"
 
 #include <cstddef>
 #include <cstdint>
@@ -45,11 +46,14 @@ struct WorldContactEvent {
     double normalImpulse{};
     double frictionImpulse{};
     WorldContactTarget target{WorldContactTarget::Player};
+    // Present for accelerated CCD events; bounds the absolute event time.
+    std::optional<numeric::Interval> timeSecondsBracket{};
 };
 
 enum class WorldStepStatus {
     Completed,
-    ContactIterationLimitReached
+    ContactIterationLimitReached,
+    NumericalUncertainty
 };
 
 struct WorldStepResult {

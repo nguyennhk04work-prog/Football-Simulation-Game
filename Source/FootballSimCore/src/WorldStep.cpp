@@ -1,4 +1,5 @@
 #include "FootballSimCore/WorldStep.h"
+#include "FootballSimCore/CertifiedCollision.h"
 
 #include <algorithm>
 #include <cmath>
@@ -96,20 +97,36 @@ WorldStepResult stepWorld(const WorldStepInput& input) {
         std::size_t selectedIndex = 0U;
         SweptBallPlayerContactResult selected{};
         double earliest = 2.0;
+        numeric::Interval earliestInterval = numeric::Interval::invalid();
         bool selectedIsPlane = false;
 
         if (input.staticPlane && !ignoredPlaneAtCurrentTime) {
-            const auto planeHit = acceleratedBall
-                ? sweepAcceleratedSphereAgainstPlane(
+            std::optional<SweptSphereHit> planeHit;
+            numeric::Interval planeInterval = numeric::Interval::invalid();
+            if (acceleratedBall) {
+                const auto certified = sweepAcceleratedSphereAgainstPlaneCertified(
                     result.ball.center, result.ballBody.velocity, input.ballAcceleration,
-                    result.remainingSeconds, result.ball.radius, *input.staticPlane
-                )
-                : sweepSphereAgainstPlane(
-                    result.ball.center, ballEnd, result.ball.radius, *input.staticPlane
-                );
+                    result.remainingSeconds, result.ball.radius, *input.staticPlane);
+                if (certified.status == CcdQueryStatus::Uncertain) {
+                    result.status = WorldStepStatus::NumericalUncertainty;
+                    return result;
+                }
+                if (certified.status == CcdQueryStatus::InvalidInput) {
+                    throw std::invalid_argument("certified plane CCD rejected world-step input");
+                }
+                if (certified.status == CcdQueryStatus::Hit && certified.hit) {
+                    planeInterval = certified.hit->timeFraction;
+                    planeHit = SweptSphereHit{
+                        certified.hit->representativeTimeFraction, certified.hit->contact};
+                }
+            } else {
+                planeHit = sweepSphereAgainstPlane(
+                    result.ball.center, ballEnd, result.ball.radius, *input.staticPlane);
+            }
             if (planeHit) {
                 found = true;
                 earliest = planeHit->timeFraction;
+                earliestInterval = planeInterval;
                 selectedIsPlane = true;
                 selected.hit = planeHit;
                 const double contactAdvance =
@@ -151,12 +168,24 @@ WorldStepResult stepWorld(const WorldStepInput& input) {
                 player.body.velocity.z * result.remainingSeconds
             };
             SweptBallPlayerContactResult candidate{};
+            numeric::Interval candidateInterval = numeric::Interval::invalid();
             if (acceleratedBall) {
-                candidate.hit = sweepAcceleratedSphereAgainstTranslatingCapsule(
+                const auto certified = sweepAcceleratedSphereAgainstTranslatingCapsuleCertified(
                     result.ball.center, result.ballBody.velocity, input.ballAcceleration,
                     result.remainingSeconds, result.ball.radius, player.capsule,
-                    player.body.velocity
-                );
+                    player.body.velocity);
+                if (certified.status == CcdQueryStatus::Uncertain) {
+                    result.status = WorldStepStatus::NumericalUncertainty;
+                    return result;
+                }
+                if (certified.status == CcdQueryStatus::InvalidInput) {
+                    throw std::invalid_argument("certified capsule CCD rejected world-step input");
+                }
+                if (certified.status == CcdQueryStatus::Hit && certified.hit) {
+                    candidateInterval = certified.hit->timeFraction;
+                    candidate.hit = SweptSphereHit{
+                        certified.hit->representativeTimeFraction, certified.hit->contact};
+                }
                 if (candidate.hit) {
                     const double contactAdvance =
                         result.remainingSeconds * candidate.hit->timeFraction;
@@ -193,9 +222,8 @@ WorldStepResult stepWorld(const WorldStepInput& input) {
                             input.ballAcceleration.y * candidate.hit->contact.normal.y +
                             input.ballAcceleration.z * candidate.hit->contact.normal.z;
                         if (inwardAcceleration < 0.0) {
-                            throw std::invalid_argument(
-                                "accelerated world step does not yet support an unresolved resting ball-player contact under inward acceleration"
-                            );
+                            result.status = WorldStepStatus::NumericalUncertainty;
+                            return result;
                         }
                     }
                 }
@@ -210,11 +238,29 @@ WorldStepResult stepWorld(const WorldStepInput& input) {
                 continue;
             }
             const double time = candidate.hit->timeFraction;
-            if (!found || time < earliest ||
-                (time == earliest && !selectedIsPlane &&
-                 player.id < result.players[selectedIndex].id)) {
+            bool candidateIsEarlier = !found;
+            if (found && acceleratedBall) {
+                if (!candidateInterval.isValid() || !earliestInterval.isValid()) {
+                    result.status = WorldStepStatus::NumericalUncertainty;
+                    return result;
+                }
+                if (candidateInterval.upper() < earliestInterval.lower()) {
+                    candidateIsEarlier = true;
+                } else if (earliestInterval.upper() < candidateInterval.lower()) {
+                    candidateIsEarlier = false;
+                } else {
+                    result.status = WorldStepStatus::NumericalUncertainty;
+                    return result;
+                }
+            } else if (found) {
+                candidateIsEarlier = time < earliest ||
+                    (time == earliest && !selectedIsPlane &&
+                     player.id < result.players[selectedIndex].id);
+            }
+            if (candidateIsEarlier) {
                 found = true;
                 earliest = time;
+                if (acceleratedBall) earliestInterval = candidateInterval;
                 selectedIndex = i;
                 selected = candidate;
                 selectedIsPlane = false;
@@ -237,6 +283,10 @@ WorldStepResult stepWorld(const WorldStepInput& input) {
 
         if (earliest == 0.0 && !selected.normalResponse.applied &&
             !selected.frictionResponse.applied) {
+            if (acceleratedBall) {
+                result.status = WorldStepStatus::NumericalUncertainty;
+                return result;
+            }
             if (selectedIsPlane) {
                 ignoredPlaneAtCurrentTime = true;
             } else {
@@ -249,6 +299,16 @@ WorldStepResult stepWorld(const WorldStepInput& input) {
             break;
         }
 
+        std::optional<numeric::Interval> eventTimeBracket;
+        if (acceleratedBall) {
+            const auto absoluteTime = numeric::Interval::point(result.elapsedSeconds) +
+                numeric::Interval::point(result.remainingSeconds) * earliestInterval;
+            if (!absoluteTime.isValid()) {
+                result.status = WorldStepStatus::NumericalUncertainty;
+                return result;
+            }
+            eventTimeBracket = absoluteTime;
+        }
         const double advance = result.remainingSeconds * earliest;
         const BallMotionState ballAtContact = integrateConstantAcceleration(
             {result.ball.center, result.ballBody.velocity},
@@ -271,7 +331,7 @@ WorldStepResult stepWorld(const WorldStepInput& input) {
                 result.elapsedSeconds, input.ballId, 0U, hit.contact,
                 selected.normalResponse.impulseMagnitude,
                 selected.frictionResponse.impulseMagnitude,
-                WorldContactTarget::StaticPlane
+                WorldContactTarget::StaticPlane, eventTimeBracket
             });
         } else {
             auto& player = result.players[selectedIndex];
@@ -279,7 +339,7 @@ WorldStepResult stepWorld(const WorldStepInput& input) {
                 result.elapsedSeconds, input.ballId, player.id, hit.contact,
                 selected.normalResponse.impulseMagnitude,
                 selected.frictionResponse.impulseMagnitude,
-                WorldContactTarget::Player
+                WorldContactTarget::Player, eventTimeBracket
             });
             player.body.velocity = selected.playerVelocity;
         }

@@ -136,3 +136,18 @@ Người dùng xác nhận: “Tôi duyệt toàn bộ các đề xuất mặc �
 - **Phạm vi ảnh hưởng:** Collision query và World-Step C++; không thay đổi mô hình cầu thủ, thuộc tính Player DNA, OVR/G10, schema dữ liệu hoặc gameplay binding.
 - **Tài liệu liên quan:** DOC-092.
 - **Quyết định bị thay thế:** Không có.
+
+## Quyết định bổ sung — DEC-029 — 2026-12-22
+
+| Mã quyết định | Nội dung | Trạng thái | Ranh giới / điều kiện |
+|---|---|---|---|
+| DEC-029 | Chấp thuận DOC-093: interval arithmetic outward-rounded, conservative root isolation, kết quả fail-closed và xử lý uncertainty/TOI interval overlap | ĐÃ DUYỆT — HƯỚNG KỸ THUẬT | Cho phép triển khai theo DOC-093; chưa nghiệm thu formal numerical certification, chưa thay thế API CCD/World-Step cho đến khi geometry enclosure và end-to-end integration được kiểm thử. Người duyệt: Project owner; ngày 2026-12-22. |
+
+### Bản ghi chi tiết DEC-029
+- **Bối cảnh:** DOC-092 đang dùng floating-point root isolation và epsilon heuristic; API không thể biểu diễn uncertainty hoặc bounded TOI.
+- **Nội dung quyết định:** Chọn interval arithmetic với outward bounds, root isolation bảo thủ, trạng thái Hit/NoHit/Uncertain/InvalidInput và fail-closed khi thứ tự TOI không thể chứng minh.
+- **Trạng thái:** ĐÃ DUYỆT — HƯỚNG KỸ THUẬT; từng giai đoạn implementation/verification vẫn phải qua CI và cập nhật hồ sơ.
+- **Người/nguồn phê duyệt:** Project owner, xác nhận “Duyệt. Tiếp tục.” trong hội thoại dự án ngày 2026-12-22.
+- **Phạm vi ảnh hưởng:** numerical layer cho accelerated CCD; không thay đổi OVR/G10, Player DNA, workbook AUD-002, schema dữ liệu, card economy hoặc gameplay binding.
+- **Tài liệu liên quan:** DOC-093, DOC-092.
+- **Quyết định bị thay thế:** Không có.

@@ -296,3 +296,40 @@ Giai đoạn nền dữ liệu đã có baseline khái niệm và bản nháp á
 - Review implementation DOC-092 xác nhận solver hiện dựa trên `long double`, derivative-root partition, epsilon-scaled near-zero và bisection; API chưa có TOI interval hoặc trạng thái Uncertain.
 - Đã tạo DOC-093 đề xuất interval arithmetic outward-rounded, root isolation bảo thủ, Hit/NoHit/Uncertain/InvalidInput và quy tắc World-Step fail-closed khi TOI intervals không phân định được.
 - **Trạng thái:** PROPOSAL — CHỜ PROJECT OWNER DUYỆT. Chưa thay đổi runtime, API hoặc gameplay behavior.
+
+## DOC-093 — Phase 1 interval foundation (2026-12-22)
+
+- Project owner approved DOC-093; approval recorded as DEC-029. Implementation is isolated on branch `feat/doc093-interval-certified-ccd`, with draft PR #2; main branch has not been merged or modified by this code branch.
+- Added `Interval.h` with outward nextafter widening, finite/overflow guards, division-by-zero rejection, IEEE-754 round-to-nearest environment guard and strict floating-point compiler flags.
+- Added interval-coefficient Horner polynomial evaluation and conservative root isolation returning `NoRoot`, `RootBracket` or `Uncertain`. Tangencies, ambiguous boundaries and exhausted search are fail-closed.
+- Dedicated `interval_tests` suite added. CI #119 and #120 SUCCESS: Configure, warning-as-error Build, 8/8 CTest PASS. CI #120 includes near-miss, closely spaced roots and boundary-root uncertainty.
+- **Not integrated yet:** geometry coefficient construction, accelerated sphere-plane/capsule public result types, bounded TOI propagation and World-Step interval ordering. DOC-092 legacy behavior remains unchanged. Do not claim production numerical certification.
+
+## DOC-093 — Phase 2/3: certified CCD queries và World-Step fail-closed (2026-12-22)
+
+- Thêm `CertifiedCollision.h/.cpp`: API mới trả `Hit / NoHit / Uncertain / InvalidInput`, kèm TOI interval và contact geometry đại diện; triển khai query gia tốc bóng–mặt phẳng và bóng–capsule tịnh tiến.
+- Coefficient và khoảng cách/projection capsule được bao bằng interval arithmetic. Near-tangent, initial touch mơ hồ, overflow hoặc hết khả năng phân loại không bị biến thành NoHit.
+- CI #134/#135 SUCCESS: warning-as-error Build, 9/9 CTest PASS.
+- World-Step accelerated path đã chuyển sang query certified; so sánh TOI intervals. Nếu khoảng chồng lấn hoặc query uncertain, trả `NumericalUncertainty`; event lưu absolute `timeSecondsBracket`.
+- CI #143 SUCCESS: warning-as-error Build, 9/9 CTest PASS.
+- **Giới hạn chức năng:** post-impact touching/resting contact hiện trả NumericalUncertainty và giữ remaining time; repeated accelerated rebounds chưa chạy trọn vẹn. Cần thiết kế certified post-impact/resting-contact policy và manifold.
+- **Giới hạn số học:** CI hiện chỉ Ubuntu/GCC; Clang/MSVC và formal platform contract chưa được xác nhận. Contact geometry là đại diện tại midpoint; TOI interval mới là phần có bound.
+
+## DOC-093 — strict floating-point compiler matrix (CI #145, 2026-12-22)
+
+- C++ core CI now builds with both GCC and Clang on Ubuntu.
+- CI #145 SUCCESS: both compiler jobs pass warning-as-error Build and 9/9 CTest suites.
+- MSVC/Windows remains an open verification target; no cross-platform certification claim beyond the tested compilers.
+
+## DOC-093 — MSVC/Windows strict floating-point verification (CI #148, 2026-12-22)
+
+- C++ core CI matrix now includes Ubuntu/GCC, Ubuntu/Clang and Windows/MSVC using strict floating-point compile flags.
+- CI #148 SUCCESS: all three compiler/platform jobs pass warning-as-error Build and 9/9 CTest suites.
+- This validates the current implementation on the tested toolchains; formal proof of all floating-point environment assumptions, other compiler versions/architectures and broader adversarial numeric ranges remain open.
+
+## DOC-094 — Đề xuất resting contact và contact manifold (2026-12-22)
+
+- DOC-093 đã chuyển accelerated World-Step sang certified TOI intervals và fail-closed. Sau impact, trạng thái touching chưa có persistent support solver nên World-Step trả NumericalUncertainty và giữ remaining time.
+- Tạo DOC-094 đề xuất tách impact response khỏi resting/support constraints; deterministic PGS với accumulated normal multipliers, residual check và iteration cap; clustering manifold chỉ khi TOI intervals thỏa điều kiện intersection/hull width.
+- Giai đoạn đầu đề xuất chỉ giải normal support constraints; friction impact giữ nguyên, static friction/rolling/spin để sau.
+- **Trạng thái:** PROPOSAL — CHỜ PROJECT OWNER DUYỆT; chưa thay đổi runtime/World-Step.

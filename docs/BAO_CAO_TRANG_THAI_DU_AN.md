@@ -1083,3 +1083,39 @@ Trước khi thay đổi nội dung đã duyệt, kiểm tra sổ quyết địn
 - Đã review `AcceleratedCapsuleCCD.cpp`, World-Step, API và regression tests. Giới hạn chính: epsilon heuristic chưa chứng nhận NoHit; API optional không thể biểu diễn Uncertain hoặc bounded TOI; cross-platform strict floating-point contract chưa được xác lập.
 - Tạo DOC-093 đề xuất interval arithmetic outward-rounded, conservative root isolation, TOI bracket và kết quả Hit/NoHit/Uncertain/InvalidInput; World-Step phải fail-closed khi uncertainty hoặc TOI intervals chồng lấn không phân định được.
 - **Trạng thái:** PROPOSAL — CHỜ PROJECT OWNER DUYỆT; chỉ thay đổi tài liệu, chưa sửa runtime/API/behavior.
+
+## 11.16 DOC-093 — triển khai nền tảng interval arithmetic (2026-12-22)
+
+- Project owner đã duyệt DOC-093; DEC-029 ghi nhận phạm vi triển khai.
+- Tạo nhánh `feat/doc093-interval-certified-ccd` và draft PR #2 để cách ly thay đổi, chưa merge vào main.
+- Đã thêm interval arithmetic outward-rounded, interval polynomial evaluation, derivative coefficient construction và conservative root isolation với kết quả `NoRoot / RootBracket / Uncertain`; trường hợp tiếp tuyến, biên mơ hồ hoặc hết ngân sách trả Uncertain.
+- Thêm CTest target `interval_tests`. CI #119 và #120 SUCCESS: Configure, warning-as-error Build và 8/8 CTest PASS. CI #120 bổ sung near-miss, close roots và boundary-root uncertainty.
+- **Giới hạn:** chưa bao sai số khi tạo hệ số từ hình học; chưa tích hợp vào accelerated sphere-plane/capsule API; chưa có InvalidInput/Hit/NoHit/Uncertain end-to-end hoặc World-Step TOI interval ordering. Mã DOC-092 hiện vẫn giữ nguyên.
+
+## 11.17 DOC-093 — certified query và World-Step fail-closed (2026-12-22)
+
+- **Phase 2:** thêm API `CcdQueryStatus` gồm Hit/NoHit/Uncertain/InvalidInput; TOI interval và representative contact geometry. Hai truy vấn certified mới cho accelerated sphere-plane và sphere/translating-capsule; interval enclosure bao coefficient, projection và squared-distance.
+- CI #134/#135 SUCCESS: Configure, warning-as-error Build, 9/9 CTest PASS; gồm hit/miss/tangent, moving/degenerate capsule, initial overlap/touch, invalid input và overflow.
+- **Phase 3:** accelerated World-Step sử dụng query certified; so sánh TOI intervals, không chọn theo ước lượng điểm. Khoảng chồng lấn/uncertainty trả `WorldStepStatus::NumericalUncertainty`; contact event có `timeSecondsBracket`.
+- CI #143 SUCCESS: Configure, warning-as-error Build và 9/9 CTest PASS.
+- **Giới hạn chức năng:** post-impact/initial-touch chưa có certified resting-contact policy; World-Step dừng với NumericalUncertainty và bảo toàn remaining time thay vì mô phỏng đoán. Repeated accelerated rebounds chưa hoàn tất.
+- **Giới hạn xác minh:** mới CI Ubuntu/GCC; Clang/MSVC chưa chạy. Contact geometry là ước lượng đại diện ở midpoint TOI; bracket thời gian là phần được bao. Không tuyên bố production-ready.
+
+## 11.18 DOC-093 — xác minh GCC và Clang (CI #145, 2026-12-22)
+
+- Mở rộng workflow C++ core thành ma trận GCC + Clang trên Ubuntu; strict FP flags được áp dụng cho interval-enabled library và tests.
+- CI #145 SUCCESS ở cả hai job: warning-as-error Build và 9/9 CTest suites PASS.
+- MSVC/Windows chưa được xác minh; không suy rộng kết quả GCC/Clang thành bảo đảm mọi compiler/platform.
+
+## 11.19 DOC-093 — xác minh MSVC/Windows (CI #148, 2026-12-22)
+
+- Mở rộng CI sang ba cấu hình: Ubuntu/GCC, Ubuntu/Clang và Windows/MSVC; MSVC sử dụng `/fp:strict`.
+- CI #148 SUCCESS ở cả ba job: warning-as-error Build và 9/9 CTest suites PASS.
+- Đây là bằng chứng trên ba toolchain đã chạy, không phải chứng minh mọi compiler/CPU/runtime; formal numerical proof và adversarial scale tests vẫn còn mở.
+
+## 11.20 Đề xuất DOC-094 — resting contact và contact manifold (2026-12-22)
+
+- Sau DOC-093, accelerated World-Step đã có fail-closed khi gặp post-impact/resting contact chưa thể chứng minh. Không bỏ qua collider để giả lập tiếp phần thời gian còn lại.
+- Tạo DOC-094 đề xuất tách impact response và persistent support constraints; deterministic PGS trên accumulated normal multipliers; clustering candidate TOI theo common interval/hull width; residual check và iteration cap.
+- Giai đoạn đầu chỉ giải normal support; static friction, rolling, spin và manifold mở rộng chưa nằm trong scope.
+- **Trạng thái:** PROPOSAL — CHỜ PROJECT OWNER DUYỆT; không thay đổi runtime.
