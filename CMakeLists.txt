@@ -8,6 +8,7 @@ set(CMAKE_CXX_EXTENSIONS OFF)
 add_library(football_sim_core
     Source/FootballSimCore/src/PlayerMotion.cpp
     Source/FootballSimCore/src/BallMotion.cpp
+    Source/FootballSimCore/src/Collision.cpp
 )
 target_include_directories(football_sim_core PUBLIC
     Source/FootballSimCore/include
@@ -37,3 +38,13 @@ target_compile_options(ball_motion_tests PRIVATE
     $<$<CXX_COMPILER_ID:MSVC>:/W4;/WX>
 )
 add_test(NAME ball_motion_tests COMMAND ball_motion_tests)
+
+add_executable(collision_tests
+    Tests/FootballSimCore/CollisionTests.cpp
+)
+target_link_libraries(collision_tests PRIVATE football_sim_core)
+target_compile_options(collision_tests PRIVATE
+    $<$<CXX_COMPILER_ID:GNU,Clang>:-Wall;-Wextra;-Wpedantic;-Werror>
+    $<$<CXX_COMPILER_ID:MSVC>:/W4;/WX>
+)
+add_test(NAME collision_tests COMMAND collision_tests)
