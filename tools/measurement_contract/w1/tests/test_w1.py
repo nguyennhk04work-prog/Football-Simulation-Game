@@ -129,6 +129,11 @@ class SemanticTests(unittest.TestCase):
         doc["annotations"][0]["evidence_window"]["end_event_id"] = "AG01-EV-APPROACH"
         self.assertTrue(any(x.startswith("SEM_ANNOTATION_EVIDENCE_WINDOW_REVERSED") for x in validate_semantics(doc)))
 
+    def test_endpoint_and_raw_observation_assessment_states_must_match(self):
+        doc = fixture("AG-01_preplanned_valid_synthetic.json")
+        doc["observations"][0]["assessment_state"] = "PARTIAL"
+        self.assertTrue(any(x.startswith("SEM_ENDPOINT_OBSERVATION_STATE_MISMATCH") for x in validate_semantics(doc)))
+
     def test_assertion_evidence_reference_must_resolve(self):
         doc = fixture("AG-01_preplanned_valid_synthetic.json")
         doc["expected_assessment"]["assertions"][0]["evidence_refs"] = ["MISSING-EVIDENCE"]
