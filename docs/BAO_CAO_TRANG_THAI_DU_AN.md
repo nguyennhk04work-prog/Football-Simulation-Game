@@ -570,3 +570,10 @@ Trước khi thay đổi nội dung đã duyệt, kiểm tra sổ quyết địn
 - A further two synthetic tests now cover equality at canonical first contact: contact-phase observation at the same timestamp is accepted; post-contact-phase observation at the same timestamp is rejected.
 - The new increment is committed to GitHub; CI #108 completed SUCCESS on commit `b53b4cde407d648fd2e43c554b0bbf5b5bb6e032`. No production v0.4.0, source definition, scoring, OVR/G10 or gameplay runtime changes.
 - This remains draft-only software verification. It does not increase row-specific W1 fixture coverage or approve reception lifecycle/domain semantics.
+
+
+### AUD-002 W1 — Close Control CC-01 fixture increment (pending CI)
+- Thêm fixture tổng hợp CC-01 cho ATTR_TECH_03: ba sự kiện chạm bóng và ba quan sát khoảng cách bóng-người chơi được gắn vào đúng một opportunity cấp chuỗi.
+- Thêm ba kiểm thử tập trung: fixture hợp lệ với validator v0.4.0; ba lần chạm không bị đếm thành ba opportunity; giữ đơn vị mét và không mã hóa ngưỡng close-control hay composite score.
+- Bổ sung CI step riêng để chạy thư mục TECH_03; coverage dự kiến 6/67 executable, 17/67 typed-draft partial, 44/67 design-only nếu CI pass.
+- CC-02..05 vẫn chưa được triển khai. Chưa chốt sequence closure, deliberate release, opponent challenge/interruption, playable-envelope/loss attribution hay tracking censoring. Không thay production schema/validator, source definitions, scoring, OVR/G10 hoặc gameplay runtime.
