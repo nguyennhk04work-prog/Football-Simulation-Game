@@ -424,6 +424,48 @@ void testAcceleratedTwoPlayerManifoldIsPermutationInvariant() {
     }
 }
 
+void testAcceleratedObliqueDynamicPlayerManifold() {
+    WorldStepInput input{1.05, {{-2.0, 0.0, 0.0}, 0.25},
+                         {{2.0, 0.0, 0.0}, 1.0}, {},
+                         {
+                             {20U, {{0.3, 0.4, -1.0}, {0.3, 0.4, 1.0}, 0.25},
+                              {{}, 1.0}, {}},
+                             {10U, {{0.3, -0.4, -1.0}, {0.3, -0.4, 1.0}, 0.25},
+                              {{}, 1.0}, {}}
+                         },
+                         0.2, 0.8, 8U, 42U};
+    input.ballAcceleration = {0.1, 0.0, 0.0};
+    input.multiContactManifold = testManifoldConfig();
+
+    const auto result = stepWorld(input);
+    expect(result.status == WorldStepStatus::Completed,
+           "oblique dynamic-player manifold completes");
+    expect(result.events.size() == 2U,
+           "oblique manifold emits both player contact events");
+    if (result.events.size() == 2U) {
+        expect(result.events[0].playerId == 10U && result.events[1].playerId == 20U,
+               "oblique manifold event order follows stable player IDs");
+        expect(result.events[0].normalImpulse > 0.0 &&
+                   result.events[1].normalImpulse > 0.0,
+               "both oblique contacts receive positive normal impulses");
+        expect(result.events[0].contact.normal.x < 0.0 &&
+                   result.events[1].contact.normal.x < 0.0 &&
+                   result.events[0].contact.normal.y *
+                       result.events[1].contact.normal.y < 0.0,
+               "oblique contact normals preserve their distinct lateral directions");
+    }
+    const auto first = std::find_if(result.players.begin(), result.players.end(),
+        [](const WorldPlayerBody& value) { return value.id == 10U; });
+    const auto second = std::find_if(result.players.begin(), result.players.end(),
+        [](const WorldPlayerBody& value) { return value.id == 20U; });
+    expect(first != result.players.end() && second != result.players.end() &&
+               first->body.velocity.length() > 0.0 &&
+               second->body.velocity.length() > 0.0,
+           "dynamic players receive their coupled manifold velocity changes");
+    expect(result.elapsedSeconds + result.remainingSeconds == input.durationSeconds,
+           "oblique dynamic manifold conserves requested simulation time");
+}
+
 void testAcceleratedMixedPlanePlayerManifoldFailsClosed() {
     WorldStepInput input{1.0, {{0.0, 0.0, 5.0}, 0.5},
                          {{0.0, 0.0, -10.0}, 1.0}, {},
@@ -494,6 +536,7 @@ int main() {
     testAcceleratedStaticPlaneRestingSupportCancelsGravity();
     testAcceleratedTwoPlayerManifoldCommitsAtomically();
     testAcceleratedTwoPlayerManifoldIsPermutationInvariant();
+    testAcceleratedObliqueDynamicPlayerManifold();
     testAcceleratedMixedPlanePlayerManifoldFailsClosed();
     testAcceleratedManifoldGeometryFailureDoesNotCommit();
     testDuplicateIdsRejected();
