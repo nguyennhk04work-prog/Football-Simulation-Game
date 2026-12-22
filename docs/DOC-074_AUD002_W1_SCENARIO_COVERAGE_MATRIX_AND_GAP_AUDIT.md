@@ -1,7 +1,7 @@
 # DOC-074 — AUD-002 W1 Scenario Coverage Matrix and Gap Audit
 
 - **Document ID:** DOC-074
-- **Version:** 0.1.9
+- **Version:** 0.2.0
 - **Date:** 2026-12-22
 - **Status:** ENGINEERING COVERAGE AUDIT — BASELINE INVENTORY; DOMAIN/MEASUREMENT APPROVAL REQUIRED
 - **Parents:** DOC-061 v0.2.0, DOC-062 v0.2.0, DOC-063 v0.4.0, DOC-068, DOC-069, DOC-071, DOC-072, DOC-073
@@ -127,3 +127,8 @@ This is a source-ingestion identity guard, not proof that two records from diffe
 ## 11. Source identity whitespace guard
 
 The v0.5 draft rejects whitespace-only values in either member of `(source_system_id, source_event_id)` rather than silently trimming or normalizing them. This closes a malformed-key edge case in the namespaced idempotency guard. One synthetic negative test was added. It does not increase the 5/67 executable scenario count: FT remains typed-draft partial, and no per-row FT fixture or domain approval is claimed.
+
+
+## 12. Shared reception phase-overlap guard
+
+A shared first-touch observation ID may not be assigned to multiple temporal phase lists (incoming-state, contact, post-contact). This structural guard catches contradictory phase membership even if event timestamps are unavailable. It does not decide when a reception track begins/ends, what counts as a rebound or opponent intervention, or how long the post-contact observation horizon should be. One synthetic negative test was added; scenario coverage remains 5/67 executable, 17/67 typed-draft partial and 45/67 design-only.
