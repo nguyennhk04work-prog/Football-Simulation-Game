@@ -132,3 +132,13 @@ Cho tới khi đó, accelerated overlapping TOI candidates tiếp tục trả Nu
 Các giá trị cụ thể cho point tolerance, normal tolerance, conditioning threshold và temporal clustering tolerance chưa được tự đặt trong tài liệu này. Chúng phải được xác định bằng đơn vị world-space, quy mô sân/cầu thủ và phân tích sai số số học trước khi tuyên bố chứng nhận production.
 
 **Kết luận:** DOC-095 là hợp đồng kỹ thuật để triển khai certified contact geometry; không mở rộng phạm vi sang capsule rotation, player acceleration, friction manifold, rolling hoặc spin.
+
+## 10. Phase 1 implementation status — enclosure primitive (2026-12-22)
+
+- Added additive API `CertifiedContactGeometry.h` and implementation `CertifiedContactGeometry.cpp` for sphere versus translating, non-rotating capsule over a caller-supplied normalized event-time interval.
+- The implementation encloses ball/capsule motion, segment projection with conservative endpoint/interior clamping, centerline separation, distance, normal, capsule surface point and signed separation using `numeric::Interval` operations.
+- The result reports point and normal deviation upper bounds and returns `Certified` only when both caller-supplied tolerances are met. Invalid parameters return `InvalidInput`; broad/ill-conditioned or invalid arithmetic returns `Uncertain`.
+- Degenerate capsule segments are treated as sphere centers. Near-zero centerline separation fails closed because the normal is not uniquely conditioned.
+- Added a dedicated `certified_contact_geometry_tests` target covering static contact, a shared-time moving case, wide brackets, degenerate segments, near-axis ambiguity, strict tolerances and invalid inputs.
+- This primitive does not prove a CCD root, does not cluster multiple contacts, and is not connected to World-Step. No production tolerance values are selected by this implementation.
+- CI is running independently on GCC, Clang and MSVC for the new target. This section must be updated with the actual result after all three jobs complete.
