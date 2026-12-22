@@ -119,13 +119,13 @@ void testPolynomialEvaluationPropagatesInvalidIntervals() {
 
 void testRootIsolationFindsSimpleFirstRootBracket() {
     const std::array<Interval, 3> coefficients{
-        Interval::point(0.1875), Interval::point(-1.0), Interval::point(1.0)};
+        Interval::point(0.14), Interval::point(-0.9), Interval::point(1.0)};
     const auto result = footballsim::numeric::isolateFirstPolynomialRoot(
         coefficients, 0.0, 1.0, 1e-9);
     expect(result.status == footballsim::numeric::RootIsolationStatus::RootBracket,
            "simple polynomial root is isolated as a bracket");
     if (result.status == footballsim::numeric::RootIsolationStatus::RootBracket) {
-        expect(result.timeBracket.contains(0.25) &&
+        expect(result.timeBracket.contains(0.2) &&
                    result.timeBracket.upper() - result.timeBracket.lower() <= 1e-9,
                "first root bracket contains the earliest root within tolerance");
     }
