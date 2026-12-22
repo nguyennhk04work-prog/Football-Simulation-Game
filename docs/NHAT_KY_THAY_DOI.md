@@ -1,7 +1,7 @@
 # QLDA-005 — Nhật ký thay đổi dự án
 
 - **Mã tài liệu:** QLDA-005
-- **Phiên bản:** 1.8.16
+- **Phiên bản:** 1.8.19
 - **Trạng thái:** ĐANG THEO DÕI
 - **Ngày cập nhật:** 2026-12-22
 
@@ -338,6 +338,8 @@
 | 2026-12-22 | CHG-118 | AUD-002 W1 — FT dedup assertion | Bổ sung kiểm tra tham chiếu annotation khử trùng lặp: phải tồn tại, target đúng first-contact event, evidence-window resolve và không đảo thời gian; thêm 2 kiểm thử âm tổng hợp. CI #69 SUCCESS. Chưa phát hiện alias vật lý giữa các ID khác nhau; production v0.4.0 không đổi. | ĐÃ GHI NHẬN |
 | 2026-12-22 | CHG-119 | AUD-002 W1 — source event identity | Bổ sung cặp source_system_id + source_event_id trong schema draft; kiểm tra đủ cặp và chống trùng trong cùng namespace, cho phép trùng ID cục bộ giữa các nguồn khác nhau. 3 test tổng hợp; CI #74 SUCCESS. Chưa giải quyết alias tiếp xúc vật lý xuyên nguồn. | ĐÃ GHI NHẬN |
 
-| 2026-12-22 | CHG-120 | AUD-002 W1 — hardening source-event identity | Draft semantic validator từ chối `source_system_id`/`source_event_id` rỗng hoặc chỉ có whitespace; thêm 1 negative test tổng hợp. Không trim/normalize ID nguồn, không thay production v0.4.0, không giải quyết cross-source physical alias, không tăng scenario coverage. | DRAFT-ONLY STRUCTURAL GUARD — CI PENDING |
+| 2026-12-22 | CHG-120 | AUD-002 W1 — hardening source-event identity | Draft semantic validator từ chối `source_system_id`/`source_event_id` rỗng hoặc chỉ có whitespace; thêm 1 negative test tổng hợp. Không trim/normalize ID nguồn, không thay production v0.4.0, không giải quyết cross-source physical alias, không tăng scenario coverage. | DRAFT-ONLY STRUCTURAL GUARD — CI VERIFIED #81 |
 
 | 2026-12-22 | CHG-121 | AUD-002 W1 — shared reception phase integrity | Draft semantic validator từ chối cùng observation ID xuất hiện ở nhiều phase incoming/contact/post-contact, kể cả khi thiếu timestamp; thêm 1 negative test tổng hợp. Không định nghĩa reception lifecycle/horizon; production v0.4.0, scoring, OVR/G10 và runtime không đổi. | DRAFT-ONLY STRUCTURAL GUARD — CI PENDING |
+
+| 2026-12-22 | CHG-122 | AUD-002 W1 — reception phase-reference uniqueness | Draft semantic validator từ chối observation ID bị lặp trong cùng phase list incoming/contact/post-contact, đồng thời giữ guard chống trùng chéo phase; thêm negative test tổng hợp. GitHub Actions run #81 (51019361773) SUCCESS trên W0, registry 88 thuộc tính, W1 schema/semantic tests và năm fixture PHY_03 CLI. Không đổi production v0.4.0, domain approval, coverage, scoring, OVR/G10 hoặc runtime. | DRAFT-ONLY STRUCTURAL GUARD — CI VERIFIED |
