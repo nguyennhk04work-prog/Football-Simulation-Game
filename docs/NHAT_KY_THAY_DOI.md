@@ -221,3 +221,6 @@
 
 
 | 2026-12-22 | CHG-066 | AUD-002 — phân tích sâu cụm OVL-005 | Đối chiếu trực tiếp workbook sheets 04, 19, 25, 27 và ledger OVL-005; tạo DOC-040 phân biệt tăng tốc, nhanh nhẹn, bán kính xoay người, đổi hướng và tốc độ bước đầu. Xác định PHY_03/MOVE_03 là cặp có nguy cơ trùng lặp cao nhất; MOVE_03 là merge/child-profile candidate chờ kiểm chứng. Tách planned/reactive agility và cue latency; kiểm soát entry speed, with-ball/without-ball, traction và animation/input latency. Ghi rõ giới hạn nguồn: chưa có interaction rows chuyên biệt cho cụm này. Không tạo measure ID, scoring, OVR hoặc runtime binding. | PROPOSAL — DOMAIN REVIEW REQUIRED |
+
+
+| 2026-12-22 | CHG-067 | AUD-002 — phân tích sâu cụm OVL-006 | Đối chiếu workbook sheets 04, 19, 27 và ledger; tạo DOC-041 phân biệt sức mạnh (force capacity), sức bật (jump outcome) và sức bùng nổ (rapid force development). Đề xuất task contrasts và controls cho body size, leverage, posture, opponent load, jump approach, force-onset và sampling. Ghi rõ không dùng cân nặng/contest win/jump height đơn lẻ làm đại diện cho toàn bộ constructs; không tạo runtime event mapping. | PROPOSAL — DOMAIN REVIEW REQUIRED |
