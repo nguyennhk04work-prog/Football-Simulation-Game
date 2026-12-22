@@ -345,6 +345,102 @@ void testAcceleratedTouchingBallCanAccelerateAwayFromPlayer() {
            "uncertain initial touch does not fabricate an event or advance the world");
 }
 
+WorldStepManifoldConfig testManifoldConfig() {
+    return {1e-5, {1e-5, 1e-5, 1e-5, 1e-8}, 128U, 1e-9};
+}
+
+WorldStepInput simultaneousAcceleratedPlayersInput() {
+    WorldStepInput input{0.6123724356957945, {{-2.0, 0.0, 0.0}, 0.25},
+                         {{}, 1.0}, {}, {player(20U, 0.0, 0.0), player(10U, 0.0, 0.0)},
+                         0.5, 0.8, 8U, 42U};
+    input.ballAcceleration = {8.0, 0.0, 0.0};
+    input.multiContactManifold = testManifoldConfig();
+    return input;
+}
+
+void testAcceleratedTwoPlayerManifoldCommitsAtomically() {
+    const auto input = simultaneousAcceleratedPlayersInput();
+    const auto result = stepWorld(input);
+    expect(result.status == WorldStepStatus::Completed,
+           "certified two-player accelerated manifold completes");
+    expect(result.events.size() == 2U,
+           "multi-contact manifold emits one event for each clustered player");
+    if (result.events.size() == 2U) {
+        expect(result.events[0].playerId == 10U && result.events[1].playerId == 20U,
+               "manifold events use stable player identity ordering");
+        expect(result.events[0].timeSeconds == result.events[1].timeSeconds,
+               "all manifold events share one event time");
+        expect(result.events[0].timeSecondsBracket.has_value() &&
+                   result.events[1].timeSecondsBracket.has_value() &&
+                   result.events[0].timeSecondsBracket->contains(result.events[0].timeSeconds) &&
+                   result.events[1].timeSecondsBracket->contains(result.events[1].timeSeconds),
+               "all manifold events retain an absolute certified time bracket");
+        expect(result.events[0].normalImpulse + result.events[1].normalImpulse > 0.0,
+               "normal PGS applies a nonzero manifold impulse");
+        expect(result.events[0].frictionImpulse == 0.0 &&
+                   result.events[1].frictionImpulse == 0.0,
+               "multi-contact friction remains disabled");
+    }
+    expect(result.elapsedSeconds + result.remainingSeconds == input.durationSeconds,
+           "multi-contact commit conserves requested simulation time");
+}
+
+void testAcceleratedTwoPlayerManifoldIsPermutationInvariant() {
+    auto firstInput = simultaneousAcceleratedPlayersInput();
+    auto secondInput = firstInput;
+    std::swap(secondInput.players[0], secondInput.players[1]);
+    const auto first = stepWorld(firstInput);
+    const auto second = stepWorld(secondInput);
+    expect(first.status == WorldStepStatus::Completed &&
+               second.status == WorldStepStatus::Completed,
+           "permuted accelerated manifolds both complete");
+    expect(first.events.size() == second.events.size() && first.events.size() == 2U,
+           "permuted manifold emits the same number of events");
+    if (first.events.size() == 2U && second.events.size() == 2U) {
+        expect(first.events[0].playerId == second.events[0].playerId &&
+                   first.events[1].playerId == second.events[1].playerId,
+               "permuted manifold preserves stable event ordering");
+        expect(first.events[0].normalImpulse == second.events[0].normalImpulse &&
+                   first.events[1].normalImpulse == second.events[1].normalImpulse,
+               "permuted manifold preserves per-player normal impulses");
+    }
+    expect(first.ballBody.velocity.x == second.ballBody.velocity.x &&
+               first.ballBody.velocity.y == second.ballBody.velocity.y &&
+               first.ballBody.velocity.z == second.ballBody.velocity.z,
+           "permuted manifold produces identical final ball velocity");
+    for (const auto id : {10U, 20U}) {
+        const auto a = std::find_if(first.players.begin(), first.players.end(),
+            [&](const WorldPlayerBody& value) { return value.id == id; });
+        const auto b = std::find_if(second.players.begin(), second.players.end(),
+            [&](const WorldPlayerBody& value) { return value.id == id; });
+        expect(a != first.players.end() && b != second.players.end() &&
+                   a->body.velocity.x == b->body.velocity.x &&
+                   a->body.velocity.y == b->body.velocity.y &&
+                   a->body.velocity.z == b->body.velocity.z,
+               "permuted manifold preserves each target velocity by stable identity");
+    }
+}
+
+void testAcceleratedManifoldGeometryFailureDoesNotCommit() {
+    auto input = simultaneousAcceleratedPlayersInput();
+    input.multiContactManifold->geometryTolerances.pointDeviation = 1e-30;
+    const auto result = stepWorld(input);
+    expect(result.status == WorldStepStatus::NumericalUncertainty,
+           "failed shared geometry enclosure rejects the complete manifold");
+    expect(result.events.empty() && result.elapsedSeconds == 0.0 &&
+               result.remainingSeconds == input.durationSeconds,
+           "geometry rejection leaves events and simulation time uncommitted");
+    expect(result.ballBody.velocity.x == input.ballBody.velocity.x &&
+               result.ball.center.x == input.ball.center.x,
+           "geometry rejection leaves ball state unchanged");
+    for (std::size_t i = 0; i < result.players.size(); ++i) {
+        expect(result.players[i].body.velocity.x == input.players[i].body.velocity.x &&
+                   result.players[i].capsule.segmentStart.x ==
+                       input.players[i].capsule.segmentStart.x,
+               "geometry rejection leaves every player state unchanged");
+    }
+}
+
 void testDuplicateIdsRejected() {
     WorldStepInput input{0.1, {{}, 0.25}, {{}, 1.0}, {},
                          {player(4, 1.0, 0.0), player(4, 2.0, 0.0)}, 0.0, 0.0, 2};
@@ -372,6 +468,9 @@ int main() {
     testAcceleratedTouchingBallCanAccelerateAwayFromPlayer();
     testAcceleratedBallRejectsUnsupportedRestingContact();
     testAcceleratedStaticPlaneRestingSupportCancelsGravity();
+    testAcceleratedTwoPlayerManifoldCommitsAtomically();
+    testAcceleratedTwoPlayerManifoldIsPermutationInvariant();
+    testAcceleratedManifoldGeometryFailureDoesNotCommit();
     testDuplicateIdsRejected();
     if (failures != 0) { std::cerr << failures << " test assertion(s) failed\n"; return 1; }
     std::cout << "World step: all tests passed\n";
