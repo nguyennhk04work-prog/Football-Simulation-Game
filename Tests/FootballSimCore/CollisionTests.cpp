@@ -53,7 +53,7 @@ void testFrictionImpulseClampsToCoulombLimit() {
         0.5, 0.5
     );
     expect(result.applied, "friction impulse applies to tangential relative motion");
-    expectNear(result.normalImpulse, 0.25, "friction impulse is clamped by coefficient times normal impulse");
+    expectNear(result.impulseMagnitude, 0.25, "friction impulse is clamped by coefficient times normal impulse");
     expectNear(result.firstVelocity.x, 0.75, "friction reduces first body's tangential velocity");
     expectNear(result.firstVelocity.y, 2.0, "friction leaves normal velocity component unchanged");
     expectNear(result.secondVelocity.x, 0.25, "friction transfers tangential momentum to second body");
@@ -66,7 +66,7 @@ void testFrictionImpulseUnclampedAndNoOpCases() {
         {{0.0, 1.0, 0.0}, {}, 0.0},
         10.0, 1.0
     );
-    expectNear(unclamped.normalImpulse, 0.5, "friction uses unconstrained tangential cancellation below Coulomb limit");
+    expectNear(unclamped.impulseMagnitude, 0.5, "friction uses unconstrained tangential cancellation below Coulomb limit");
     expectNear(unclamped.firstVelocity.x, 0.5, "unclamped friction reduces tangential speed");
 
     const auto noNormalImpulse = resolveFrictionImpulse(
@@ -102,7 +102,7 @@ void testNormalImpulseEqualMassHeadOnAndMomentum() {
         1.0
     );
     expect(result.applied, "approaching equal-mass bodies receive normal impulse");
-    expectNear(result.normalImpulse, 2.0, "elastic equal-mass impulse magnitude");
+    expectNear(result.impulseMagnitude, 2.0, "elastic equal-mass impulse magnitude");
     expectNear(result.firstVelocity.x, 0.0, "first body stops after equal-mass elastic impact");
     expectNear(result.secondVelocity.x, 2.0, "second body receives first body's speed");
     expectNear(result.firstVelocity.x + result.secondVelocity.x, 2.0,
