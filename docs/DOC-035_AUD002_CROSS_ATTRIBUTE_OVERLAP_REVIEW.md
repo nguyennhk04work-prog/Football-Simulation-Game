@@ -73,3 +73,8 @@ No merge or removal is authorized by this document.
 ## 6. Explicit non-decisions
 
 This review does not change the 88-attribute dictionary, mint measure IDs, assign units, create scoring equations, set thresholds, authorize OVR, authorize runtime bindings, or claim empirical validation. All overlap flags remain hypotheses to be tested.
+
+
+## 7. Structural automation result
+
+The 14-cluster ledger is stored at `data/measurement_contract/overlap_review.csv`. GitHub Actions run #15 (50986627648), commit `b87ad10be7450aa0f2ed91d0ad2a0a3985ad1c7a`, completed successfully: 35/35 unit tests passed; the attribute registry passed 88/88 structural checks; candidate brief coverage passed 88/88; overlap review passed 14/14. The overlap validator also checks that every referenced attribute ID exists in the 88-row registry and that a cluster does not repeat an ID. These are structural checks only; they do not establish that constructs are distinct or overlapping in empirical data.
