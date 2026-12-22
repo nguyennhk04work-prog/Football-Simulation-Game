@@ -222,9 +222,8 @@ WorldStepResult stepWorld(const WorldStepInput& input) {
                             input.ballAcceleration.y * candidate.hit->contact.normal.y +
                             input.ballAcceleration.z * candidate.hit->contact.normal.z;
                         if (inwardAcceleration < 0.0) {
-                            throw std::invalid_argument(
-                                "accelerated world step does not yet support an unresolved resting ball-player contact under inward acceleration"
-                            );
+                            result.status = WorldStepStatus::NumericalUncertainty;
+                            return result;
                         }
                     }
                 }
