@@ -179,3 +179,12 @@ Trước khi thay đổi nội dung đã duyệt, kiểm tra sổ quyết địn
 - Gói này đưa ra sáu quyết định chờ project owner review: D-01 authority hierarchy/versioning; D-02 trạng thái 14 boundary reviews; D-03 safeguards cho data class đặc biệt; D-04 nguyên tắc ưu tiên validator; D-05 trình tự measurement/cohort; D-06 tiếp tục khóa OVR/G10 và runtime binding.
 - Các khuyến nghị mặc định không tự thay đổi thuộc tính, không đánh dấu cổng nghiệm thu và không mở gameplay binding.
 - Điểm tiếp tục kế tiếp: sau khi project owner duyệt DOC-050, lập inventory validator 88 thuộc tính và đề xuất first-wave coverage dựa trên gameplay criticality, measurement readiness, overlap risk và khả năng tạo ground truth.
+
+
+### Ghi nhận phiên tiếp tục — sau DOC-051
+- Project owner đã duyệt toàn bộ D-01..D-06 trong DOC-050.
+- DOC-051 xác lập thứ tự validator: W0 gồm 6 pilot hiện hữu; W1 gồm 21 thuộc tính gameplay cốt lõi; W2 gồm 55 baseline còn lại; W3 gồm 6 thuộc tính lớp đặc biệt cần kiểm soát riêng.
+- Đã thêm `data/measurement_contract/validator_backlog.csv` với 88/88 ID và trạng thái ưu tiên; đây là backlog, không phải bằng chứng 88 validator đã được triển khai.
+- Đã mở rộng `registry_validator.py` để kiểm tra 88 dòng backlog, pilot coverage, phân bổ wave và cấm mở OVR/runtime; thêm `test_validator_backlog.py`.
+- Hiện chỉ 6 thuộc tính W0 có validator logic pilot. 82 thuộc tính còn lại chưa có validator đo lường riêng; CI xác minh thay đổi đang chờ chạy.
+- Điểm tiếp tục kế tiếp: xác minh CI, sau đó harden W0 và bắt đầu W1 theo nhóm kỹ thuật/tương tác bóng.
