@@ -121,9 +121,16 @@ enum class PersistentSupportAttempt { NotApplicable, Committed, Uncertain, Itera
     // Certify the entire proposed support interval using the projected acceleration.
     for (const std::size_t playerIndex : supportPlayerIndices) {
         const auto& player = result.players[playerIndex];
+        const Vec3 relativeVelocity{
+            result.ballBody.velocity.x - player.body.velocity.x,
+            result.ballBody.velocity.y - player.body.velocity.y,
+            result.ballBody.velocity.z - player.body.velocity.z};
+        // Work in the capsule's translating frame. This preserves correlation
+        // between equal ball/target velocities instead of widening independent
+        // world-coordinate intervals and spuriously losing a resting contact.
         const auto enclosure = encloseSphereCapsuleContactGeometry(
-            result.ball.center, result.ballBody.velocity, solved.acceleration,
-            supportDuration, result.ball.radius, player.capsule, player.body.velocity,
+            result.ball.center, relativeVelocity, solved.acceleration,
+            supportDuration, result.ball.radius, player.capsule, {},
             numeric::Interval::bounds(0.0, 1.0), config.geometryTolerances);
         if (enclosure.status != CertifiedGeometryStatus::Certified ||
             !enclosure.signedSeparation.contains(0.0))
