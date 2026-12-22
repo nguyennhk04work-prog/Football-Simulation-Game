@@ -132,10 +132,12 @@ Dữ liệu nền → prototype vật lý/chuyển động tối thiểu → AI 
 - **Cập nhật Q-003 (2026-12-22):** Người dùng chọn phương án A — có Stadium ID và metadata định danh/địa điểm tối thiểu trong V1; asset 3D/trình diễn sân để giai đoạn sau.
 - **Cập nhật Q-004 (2026-12-22):** Người dùng chọn phương án A — SaveProfile đại diện một slot tiến trình offline độc lập; hỗ trợ nhiều slot; CardInventory thuộc SaveProfile; backup/restore bảo toàn ID/revision và chống nhân đôi phần thưởng.
 - **Cập nhật Q-005 (2026-12-22):** Người dùng chọn phương án A — PK nội bộ opaque ID; mã hiển thị và external/source ID tách riêng; UUIDv7/ULID để bước schema quyết định.
-- **Còn mở:** Q-006 đến Q-007; chưa cập nhật DOC-004 hoặc workbook.
-- **Điều kiện hoàn tất:** người dùng duyệt danh sách thực thể và xử lý các câu hỏi còn mở tại DOC-015; sau đó mới cập nhật mô hình chuẩn và workbook.
+- **Q-001 đến Q-007:** ĐÃ ĐƯỢC NGƯỜI DÙNG DUYỆT; AUD-001 hoàn tất phần quyết định khái niệm.
+- **DOC-004:** Đã cập nhật baseline khái niệm theo các quyết định được duyệt.
+- **Workbook:** Đã có bản cập nhật V1.1, bổ sung thực thể và sheet trạng thái duyệt; vẫn là danh mục thiết kế, chưa phải schema sản xuất.
+- **Còn lại:** physical schema, migration, import, validation và kiểm thử constraint là công việc kỹ thuật tiếp theo; không còn là câu hỏi AUD-001 chờ người dùng trả lời.
 
-**Lưu ý:** Việc duyệt phạm vi rà soát không đồng nghĩa duyệt các kiến nghị trong DOC-014 hoặc các DEC-014 đến DEC-026.
+**Lưu ý:** DOC-014 vẫn là báo cáo rà soát snapshot của workbook gốc tại thời điểm kiểm tra; các phát hiện trong báo cáo không bị ghi đè bởi bản cập nhật workbook.
 
 
 ## 8. Gói phê duyệt tổng hợp — 2026-12-22
