@@ -1,10 +1,10 @@
-<!-- DOC-100 | Scenario-based validation cho ball/player accelerated contact | v0.1.1 | OWNER APPROVED — PHASE A IMPLEMENTATION CANDIDATE -->
+<!-- DOC-100 | Scenario-based validation cho ball/player accelerated contact | v0.1.2 | OWNER APPROVED — PHASE A–B PASS; PHASE C IMPLEMENTATION CANDIDATE -->
 
 # DOC-100 — Scenario-Based Validation cho Ball/Player Accelerated Contact
 
 - Mã: DOC-100
-- Phiên bản: 0.1.1
-- Trạng thái: **OWNER APPROVED — PHASE A PASS; PHASE B IMPLEMENTATION CANDIDATE**
+- Phiên bản: 0.1.2
+- Trạng thái: **OWNER APPROVED — PHASE A–B PASS; PHASE C IMPLEMENTATION CANDIDATE**
 - Phụ thuộc kỹ thuật: DOC-098, DOC-099
 - Ngày: 2026-12-22
 
@@ -88,4 +88,4 @@ Mỗi phase cần test, báo cáo và CI riêng; không đánh dấu gameplay va
 - Fixture synthetic bắt buộc NotGameplayCalibrated; reference oracle không khai báo được gắn NoneExploratory; reference analytic/numerical phải nêu phương pháp và error bound.
 - Chỉ thêm fixture contract và unit tests; chưa thêm scenario physics execution, oracle solver, gameplay tuning hoặc thay đổi World-Step.
 - CI [run 51117331056](https://github.com/nguyennhk04work-prog/Football-Simulation-Game/actions/runs/51117331056) SUCCESS: GCC, Clang và MSVC đều build thành công, 12/12 CTest suites mỗi compiler.
-- Phase A PASS. **Phase B — IMPLEMENTATION CANDIDATE / CI PENDING:** thêm analytic 1D TOI reference oracle độc lập dùng long-double closed-form root solving, stable quadratic formula, phân loại initial penetration/touch/reimpact, và trả Uncertain khi discriminant gần suy biến. Error field là ước lượng floating-point, không phải interval certificate. Phase C chưa bắt đầu.
+- Phase A PASS. **Phase B PASS:** thêm analytic 1D TOI reference oracle độc lập dùng long-double closed-form root solving, stable quadratic formula, phân loại initial penetration/touch/reimpact, và trả Uncertain khi discriminant gần suy biến. Error field là ước lượng floating-point, không phải interval certificate. Phase B CI [run 51121053533](https://github.com/nguyennhk04work-prog/Football-Simulation-Game/actions/runs/51121053533) SUCCESS trên GCC, Clang và MSVC; 13/13 CTest suites mỗi compiler. Cross-check oracle 1D được đối chiếu với accelerated sphere/plane CCD ở một tình huống có vận tốc ban đầu và gia tốc; không dùng production solver làm oracle độc lập, chỉ dùng làm đối chiếu triển khai. **Phase C — IMPLEMENTATION CANDIDATE:** bắt đầu xây dựng scenario fixtures đại diện bóng đá; fixture synthetic vẫn chưa hiệu chuẩn gameplay.
