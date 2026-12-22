@@ -916,7 +916,7 @@
         },
         "cue_windows": {
           "type": "array",
-          "minItems": 1,
+          "minItems": 0,
           "items": {
             "$ref": "#/$defs/cueWindowRecord"
           }
@@ -932,6 +932,12 @@
           "type": "array",
           "items": {
             "$ref": "#/$defs/decisionResponseRecord"
+          }
+        },
+        "non_cue_opportunities": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/nonCueOpportunityRecord"
           }
         }
       },
@@ -1053,7 +1059,6 @@
       "required": [
         "response_id",
         "actor_id",
-        "cue_id",
         "response_state",
         "evidence_refs",
         "adjudication_state"
@@ -1090,9 +1095,35 @@
         "adjudication_state": {
           "type": "string",
           "minLength": 1
+        },
+        "non_cue_opportunity_id": {
+          "type": "string",
+          "minLength": 1
         }
       },
-      "additionalProperties": true
+      "additionalProperties": true,
+      "oneOf": [
+        {
+          "required": [
+            "cue_id"
+          ],
+          "not": {
+            "required": [
+              "non_cue_opportunity_id"
+            ]
+          }
+        },
+        {
+          "required": [
+            "non_cue_opportunity_id"
+          ],
+          "not": {
+            "required": [
+              "cue_id"
+            ]
+          }
+        }
+      ]
     },
     "decisionResponseRecord": {
       "type": "object",
@@ -1262,6 +1293,42 @@
           }
         }
       ],
+      "additionalProperties": true
+    },
+    "nonCueOpportunityRecord": {
+      "type": "object",
+      "required": [
+        "non_cue_opportunity_id",
+        "actor_id",
+        "event_id",
+        "evidence_refs",
+        "adjudication_state"
+      ],
+      "properties": {
+        "non_cue_opportunity_id": {
+          "type": "string",
+          "minLength": 1
+        },
+        "actor_id": {
+          "type": "string",
+          "minLength": 1
+        },
+        "event_id": {
+          "type": "string",
+          "minLength": 1
+        },
+        "evidence_refs": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "minLength": 1
+          },
+          "uniqueItems": true
+        },
+        "adjudication_state": {
+          "type": "string"
+        }
+      },
       "additionalProperties": true
     }
   },
