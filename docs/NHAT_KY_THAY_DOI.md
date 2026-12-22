@@ -1,7 +1,7 @@
 # QLDA-005 — Nhật ký thay đổi dự án
 
 - **Mã tài liệu:** QLDA-005
-- **Phiên bản:** 1.4.0
+- **Phiên bản:** 1.5.0
 - **Trạng thái:** ĐANG THEO DÕI
 - **Ngày cập nhật:** 2026-12-22
 
@@ -106,3 +106,6 @@
 
 
 | 2026-12-22 | CHG-027 | AUD-002 — mô hình lưu trữ Player DNA | Thiết kế bản nháp schema khái niệm cho PlayerSeasonProfile, profile giải dạng sparse delta, PlayerAttributeValue, MatchState, InjuryRiskProfile, foot-specific sparse override, PlayerBodyProfile, provenance và gameplay binding. Tạo workbook V1.9 sheet 30–32; cập nhật DOC-016 mục 24 và DOC-004. Không khóa schema vật lý/SQL, UUIDv7/ULID, migration, OVR hoặc gameplay; G02/G10 vẫn chờ review/bằng chứng. Workbook nhị phân được tạo trong phiên làm việc, CHƯA commit lên GitHub. | ĐÃ GHI NHẬN — CHỜ REVIEW/THỬ NGHIỆM |
+
+
+| 2026-12-22 | CHG-028 | AUD-002 — ràng buộc và kiểm thử schema | Bổ sung workbook V2.0: 28 invariant/ràng buộc đề xuất, 22 kịch bản fixture reference; validator logic tham chiếu đạt 22/22. Cập nhật DOC-016 mục 25–26, DOC-004. Kết quả không phải DB integration/concurrency/migration test; chưa khóa DB/engine, chưa viết DDL production; G02 chờ review, G10 OVR/gameplay vẫn khóa. Workbook nhị phân CHƯA commit lên GitHub. | ĐÃ GHI NHẬN — CHỜ IMPLEMENTATION TEST |
