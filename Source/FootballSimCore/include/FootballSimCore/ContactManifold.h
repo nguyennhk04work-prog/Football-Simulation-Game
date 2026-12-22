@@ -1,6 +1,7 @@
 #pragma once
 
 #include "FootballSimCore/CollisionResponse.h"
+#include "FootballSimCore/Interval.h"
 
 #include <cstddef>
 #include <cstdint>
@@ -47,6 +48,36 @@ struct NormalManifoldSolveResult {
     double restitution,
     std::size_t maxIterations,
     double residualTolerance
+);
+
+enum class TimeClusterStatus {
+    Clustered,
+    NoContacts,
+    Uncertain,
+    InvalidInput
+};
+
+struct ContactTimeCandidate {
+    ManifoldTargetKind targetKind{ManifoldTargetKind::PlayerCapsule};
+    std::uint64_t targetId{};
+    std::uint32_t featureId{};
+    numeric::Interval timeFraction{};
+};
+
+struct ContactTimeCluster {
+    TimeClusterStatus status{TimeClusterStatus::InvalidInput};
+    // Indices into the original candidate vector, ordered by stable target identity.
+    std::vector<std::size_t> candidateIndices{};
+    numeric::Interval commonIntersection{numeric::Interval::invalid()};
+    numeric::Interval temporalHull{numeric::Interval::invalid()};
+};
+
+// Forms the earliest certified manifold only when all included brackets share
+// a common intersection and their full temporal hull fits within maxHullWidth.
+// Overlapping hulls without a common intersection are ambiguous and fail closed.
+[[nodiscard]] ContactTimeCluster clusterEarliestContactTimes(
+    const std::vector<ContactTimeCandidate>& candidates,
+    double maxHullWidth
 );
 
 // Projects a ball's constant acceleration onto the feasible half-spaces
