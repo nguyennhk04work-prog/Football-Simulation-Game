@@ -410,10 +410,16 @@ WorldStepResult stepWorld(const WorldStepInput& input) {
                    player.externalAcceleration.y != 0.0 ||
                    player.externalAcceleration.z != 0.0;
         });
+    const bool acceleratedMotion = acceleratedBall || acceleratedPlayers;
+    // Phase B supports one prescribed-acceleration player at a time. Multi-target
+    // accelerated manifolds require the later shared-time target-acceleration phase.
+    if (acceleratedPlayers &&
+        (input.players.size() != 1U || input.multiContactManifold.has_value())) {
+        // Return a conservative result after state initialization below.
+    }
     if (input.staticPlane) {
         (void)sweepSphereAgainstPlane(input.ball.center, input.ball.center,
                                       input.ball.radius, *input.staticPlane);
-
     }
 
     std::set<std::uint64_t> ids;
@@ -442,7 +448,13 @@ WorldStepResult stepWorld(const WorldStepInput& input) {
     Vec3 activeAcceleration = input.ballAcceleration;
     bool planeSupportActive = false;
 
-    if (acceleratedPlayers && !input.persistentPlayerSupport) {
+    if (acceleratedPlayers &&
+        (input.players.size() != 1U || input.multiContactManifold.has_value())) {
+        result.status = WorldStepStatus::NumericalUncertainty;
+        return result;
+    }
+    if (acceleratedPlayers && input.persistentPlayerSupport) {
+        // Persistent support/impact state transitions are handled in Phase D.
         result.status = WorldStepStatus::NumericalUncertainty;
         return result;
     }
@@ -584,17 +596,20 @@ WorldStepResult stepWorld(const WorldStepInput& input) {
                 continue;
             }
             const Vec3 playerDisplacement{
-                player.body.velocity.x * result.remainingSeconds,
-                player.body.velocity.y * result.remainingSeconds,
-                player.body.velocity.z * result.remainingSeconds
+                player.body.velocity.x * result.remainingSeconds +
+                    0.5 * player.externalAcceleration.x * result.remainingSeconds * result.remainingSeconds,
+                player.body.velocity.y * result.remainingSeconds +
+                    0.5 * player.externalAcceleration.y * result.remainingSeconds * result.remainingSeconds,
+                player.body.velocity.z * result.remainingSeconds +
+                    0.5 * player.externalAcceleration.z * result.remainingSeconds * result.remainingSeconds
             };
             SweptBallPlayerContactResult candidate{};
             numeric::Interval candidateInterval = numeric::Interval::invalid();
-            if (acceleratedBall) {
-                const auto certified = sweepAcceleratedSphereAgainstTranslatingCapsuleCertified(
+            if (acceleratedMotion) {
+                const auto certified = sweepAcceleratedSphereAgainstAcceleratedCapsuleCertified(
                     result.ball.center, result.ballBody.velocity, activeAcceleration,
                     result.remainingSeconds, result.ball.radius, player.capsule,
-                    player.body.velocity);
+                    player.body.velocity, player.externalAcceleration);
                 if (certified.status == CcdQueryStatus::Uncertain) {
                     result.status = WorldStepStatus::NumericalUncertainty;
                     return result;
@@ -614,17 +629,25 @@ WorldStepResult stepWorld(const WorldStepInput& input) {
                         {result.ball.center, result.ballBody.velocity},
                         activeAcceleration, contactAdvance
                     );
+                    const Vec3 targetVelocityAtImpact{
+                        player.body.velocity.x + player.externalAcceleration.x * contactAdvance,
+                        player.body.velocity.y + player.externalAcceleration.y * contactAdvance,
+                        player.body.velocity.z + player.externalAcceleration.z * contactAdvance
+                    };
                     const CollisionBodyState impactBallBody{
                         impactState.velocity, result.ballBody.inverseMass
                     };
+                    const CollisionBodyState impactPlayerBody{
+                        targetVelocityAtImpact, player.body.inverseMass
+                    };
                     candidate.normalResponse = resolveNormalImpulse(
-                        impactBallBody, player.body, candidate.hit->contact, input.restitution
+                        impactBallBody, impactPlayerBody, candidate.hit->contact, input.restitution
                     );
                     const CollisionBodyState postNormalBall{
                         candidate.normalResponse.firstVelocity, impactBallBody.inverseMass
                     };
                     const CollisionBodyState postNormalPlayer{
-                        candidate.normalResponse.secondVelocity, player.body.inverseMass
+                        candidate.normalResponse.secondVelocity, impactPlayerBody.inverseMass
                     };
                     candidate.frictionResponse = resolveFrictionImpulse(
                         postNormalBall, postNormalPlayer, candidate.hit->contact,
@@ -638,10 +661,15 @@ WorldStepResult stepWorld(const WorldStepInput& input) {
                         : candidate.normalResponse.secondVelocity;
                     if (!candidate.normalResponse.applied &&
                         !candidate.frictionResponse.applied) {
+                        const Vec3 relativeAcceleration{
+                            activeAcceleration.x - player.externalAcceleration.x,
+                            activeAcceleration.y - player.externalAcceleration.y,
+                            activeAcceleration.z - player.externalAcceleration.z
+                        };
                         const double inwardAcceleration =
-                            activeAcceleration.x * candidate.hit->contact.normal.x +
-                            activeAcceleration.y * candidate.hit->contact.normal.y +
-                            activeAcceleration.z * candidate.hit->contact.normal.z;
+                            relativeAcceleration.x * candidate.hit->contact.normal.x +
+                            relativeAcceleration.y * candidate.hit->contact.normal.y +
+                            relativeAcceleration.z * candidate.hit->contact.normal.z;
                         if (inwardAcceleration < 0.0) {
                             result.status = WorldStepStatus::NumericalUncertainty;
                             return result;
@@ -660,7 +688,20 @@ WorldStepResult stepWorld(const WorldStepInput& input) {
             }
             const double time = candidate.hit->timeFraction;
             bool candidateIsEarlier = !found;
-            if (found && acceleratedBall) {
+            if (found && acceleratedMotion) {
+                if (!candidateInterval.isValid() || !earliestInterval.isValid()) {
+                    result.status = WorldStepStatus::NumericalUncertainty;
+                    return result;
+                }
+                if (candidateInterval.upper() < earliestInterval.lower()) {
+                    candidateIsEarlier = true;
+                } else if (earliestInterval.upper() < candidateInterval.lower()) {
+                    candidateIsEarlier = false;
+                } else {
+                    result.status = WorldStepStatus::NumericalUncertainty;
+                    return result;
+                }
+            } else if (found && acceleratedMotion) {
                 if (!candidateInterval.isValid() || !earliestInterval.isValid()) {
                     result.status = WorldStepStatus::NumericalUncertainty;
                     return result;
@@ -681,7 +722,7 @@ WorldStepResult stepWorld(const WorldStepInput& input) {
             if (candidateIsEarlier) {
                 found = true;
                 earliest = time;
-                if (acceleratedBall) earliestInterval = candidateInterval;
+                if (acceleratedMotion) earliestInterval = candidateInterval;
                 selectedIndex = i;
                 selected = candidate;
                 selectedIsPlane = false;
@@ -692,10 +733,14 @@ WorldStepResult stepWorld(const WorldStepInput& input) {
             result.ball.center = ballEnd;
             result.ballBody.velocity = integratedBall.velocity;
             for (auto& player : result.players) {
-                const Vec3 delta{player.body.velocity.x * result.remainingSeconds,
-                                 player.body.velocity.y * result.remainingSeconds,
-                                 player.body.velocity.z * result.remainingSeconds};
+                const double dt = result.remainingSeconds;
+                const Vec3 delta{
+                    player.body.velocity.x * dt + 0.5 * player.externalAcceleration.x * dt * dt,
+                    player.body.velocity.y * dt + 0.5 * player.externalAcceleration.y * dt * dt,
+                    player.body.velocity.z * dt + 0.5 * player.externalAcceleration.z * dt * dt};
                 player.capsule = translated(player.capsule, delta);
+                player.body.velocity = addScaled(player.body.velocity,
+                                                  player.externalAcceleration, dt);
             }
             result.elapsedSeconds += result.remainingSeconds;
             result.remainingSeconds = 0.0;
@@ -721,7 +766,7 @@ WorldStepResult stepWorld(const WorldStepInput& input) {
         }
 
         std::optional<numeric::Interval> eventTimeBracket;
-        if (acceleratedBall) {
+        if (acceleratedMotion) {
             const auto absoluteTime = numeric::Interval::point(result.elapsedSeconds) +
                 numeric::Interval::point(result.remainingSeconds) * earliestInterval;
             if (!absoluteTime.isValid()) {
@@ -738,10 +783,16 @@ WorldStepResult stepWorld(const WorldStepInput& input) {
         result.ball.center = ballAtContact.position;
         result.ballBody.velocity = ballAtContact.velocity;
         for (auto& player : result.players) {
-            const Vec3 delta{player.body.velocity.x * advance,
-                             player.body.velocity.y * advance,
-                             player.body.velocity.z * advance};
+            const Vec3 delta{
+                player.body.velocity.x * advance +
+                    0.5 * player.externalAcceleration.x * advance * advance,
+                player.body.velocity.y * advance +
+                    0.5 * player.externalAcceleration.y * advance * advance,
+                player.body.velocity.z * advance +
+                    0.5 * player.externalAcceleration.z * advance * advance};
             player.capsule = translated(player.capsule, delta);
+            player.body.velocity = addScaled(player.body.velocity,
+                                              player.externalAcceleration, advance);
         }
         result.elapsedSeconds += advance;
         result.remainingSeconds -= advance;
