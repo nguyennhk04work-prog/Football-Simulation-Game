@@ -1,10 +1,10 @@
-<!-- DOC-016 | AUD-002 — Rà soát và chuẩn hóa từ điển thuộc tính Player DNA | Phiên bản 1.7.0 | BẢN NHÁP ĐỊNH NGHĨA/ĐO LƯỜNG/SCHEMA/ÁNH XẠ; CHỜ KIỂM CHỨNG | 2026-12-22 -->
+<!-- DOC-016 | AUD-002 — Rà soát và chuẩn hóa từ điển thuộc tính Player DNA | Phiên bản 1.14.0 | BẢN NHÁP ĐỊNH NGHĨA/ĐO LƯỜNG/SCHEMA/ÁNH XẠ; CHỜ KIỂM CHỨNG | 2026-12-22 -->
 
 # DOC-016 — AUD-002: Rà soát và chuẩn hóa từ điển thuộc tính Player DNA
 
 - Mã: DOC-016
 - Phiên bản: 1.13.0
-- Trạng thái: 88/88 BẢN NHÁP; ĐÃ REVIEW MEASUREMENT CONTRACT; CHỜ CHUẨN HÓA TRƯỜNG/PROTOCOL VÀ KIỂM CHỨNG THỰC NGHIỆM/DB
+- Trạng thái: 88/88 BẢN NHÁP; ĐÃ REVIEW MEASUREMENT CONTRACT; ĐÃ CÓ VALIDATOR/CI 20 TEST PASS; CHỜ COVERAGE REVIEW 88 THUỘC TÍNH VÀ KIỂM CHỨNG THỰC NGHIỆM/DB
 - Ngày: 2026-12-22
 - Đầu vào: workbook V1.1 đã duyệt; DOC-011 v1.0.1; DOC-012 v1.0.1; DOC-014 v1.0.0.
 - Phạm vi: 88 thuộc tính trong sheet 04; đối chiếu taxonomy Player DNA chín nhóm; rà ranh giới với kỹ năng, đặc tính, archetype, hành vi AI và trạng thái phong độ.
@@ -1326,12 +1326,23 @@ GitHub API xác nhận workflow ID `463415773`, tên và trạng thái active. T
 
 ## 38. Siết kiểm tra raw direction và protocol version — 2026-12-22
 
+**Kết quả CI đã xác minh:** GitHub Actions run #4 `50977414131` — job `Python unit tests` completed/success; CPython 3.12.16; compileall SUCCESS; `Ran 20 tests ... OK`. Log đã được truy xuất, xác nhận cả hai test mới đều PASS. [Workflow run](https://github.com/nguyennhk04work-prog/Football-Simulation-Game/actions/runs/50977414131).
+
 Sau khi CI run #2 xác nhận 18/18 test PASS, rà soát sâu phát hiện validator trước đó chỉ kiểm tra raw_direction thuộc enum hợp lệ, chưa đối chiếu chiều mong đợi theo từng measure. Đã bổ sung:
 - Registry dự thảo `EXPECTED_RAW_DIRECTION` cho các measure scalar trong pilot; ví dụ split time và decision latency là LOWER_IS_BETTER, success rate là HIGHER_IS_BETTER, các profile evidence/state descriptive được đánh dấu DESCRIPTIVE.
 - Lỗi `RAW_DIRECTION_MISMATCH` khi raw direction đảo chiều hoặc bị thay bằng score direction.
 - So sánh `protocol_version` với `expected_protocol_version` khi payload cung cấp giá trị kỳ vọng; mismatch trả `PROTOCOL_VERSION_MISMATCH`.
 - Bổ sung 2 unit tests: raw direction inversion và protocol version mismatch.
 
-**CI:** run #2 vẫn xác nhận 18/18 PASS cho commit trước. Hai test mới được thêm ở commit `55becf4`; run #4 `50977414131` đang QUEUED khi ghi nhận, do đó chưa tuyên bố 20/20 PASS. Run #3 chạy cho commit code giữa chừng cũng đang chờ; run #4 là commit có cả validator và test mới.
+**CI:** run #2 vẫn xác nhận 18/18 PASS cho commit trước. Hai test mới được thêm ở commit `55becf4`; run #4 `50977414131` đã completed/success trên commit `55becf4a00a12a2ef106761b9bfa4973c43577f5`. Log xác nhận compileall SUCCESS và `Ran 20 tests ... OK` (20/20 PASS).
 
 **Giới hạn:** registry chiều raw là đề xuất kỹ thuật trong pilot, cần review đối chiếu Measurement Contract trước khi coi là canonical. Các measure descriptive có thể cần phân biệt “direction of raw measure” với “desirability”; không biến nhãn này thành score direction. Không có thay đổi taxonomy, workbook, DDL, DB, OVR/G10 hay runtime.
+
+
+## 39. Xác nhận CI 20/20 và chuyển sang coverage review — 2026-12-22
+
+- GitHub Actions run #4 `50977414131` đã hoàn tất thành công trên commit `55becf4a00a12a2ef106761b9bfa4973c43577f5`.
+- Log xác nhận CPython 3.12.16, `compileall` SUCCESS và `python -m unittest -v`: `Ran 20 tests ... OK`.
+- Hai ca mới kiểm tra đảo chiều raw direction và mismatch protocol version đều PASS.
+- Phạm vi xác nhận chỉ là 20 unit-test fixtures của validator. Chưa xác nhận scientific validity, calibration/reliability, coverage toàn bộ 88 thuộc tính, JSON Schema/DDL, DB integration, telemetry, OVR/G10 hoặc runtime binding.
+- Bước tiếp theo: lập Coverage Review cho 88 thuộc tính, truy vết từ định nghĩa → raw measure → unit/direction → denominator → protocol → provenance → status/uncertainty → acceptance gate. Không sửa workbook, taxonomy, OVR/G10 hoặc runtime binding trong bước review.
