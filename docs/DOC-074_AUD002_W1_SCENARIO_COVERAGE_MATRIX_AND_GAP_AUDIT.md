@@ -28,7 +28,7 @@ The audit uses the 67 fixture IDs explicitly listed in DOC-062 v0.2.0. It preser
 | Group | Rows | Current state | Main gap |
 |---|---:|---|---|
 | FT — shared first touch | 7 | Typed draft + reference/chronology and duplicate canonical-ID/denominator guards; no per-row fixtures | Reachability, lifecycle, post-contact horizon, alias-level physical-event deduplication and per-case fixtures |
-| CC — close control | 2 executable, 3 design only | CC-01 multi-touch sequence and CC-03 intentional release are executable synthetic slices; CC-02, CC-04 and CC-05 remain design only | Sequence closure, playable-envelope/loss attribution, opponent challenge/interruption and tracking censoring |
+| CC — close control | 2 executable, 1 pending CI, 2 design only | CC-01 and CC-03 are executable; CC-05 tracking-dropout fixture/tests are pending CI; CC-02 and CC-04 remain design only | Sequence closure, playable-envelope/loss attribution, opponent challenge/interruption and domain review of tracking censoring |
 | DR — dribbling | 5 | Design only | Active defender, viable lane, attempt selection, bypass and retained-control taxonomy |
 | TB — through ball | 5 | Design only | Declared corridor, receiver feasibility and passer/receiver/defender attribution |
 | CR — crossing | 5 | Design only | Delivery family, target corridor and blocked-before-release handling |
@@ -65,7 +65,7 @@ This is narrower than full physical-event deduplication: two separately minted I
 
 ### 4.3 Other W1 groups
 
-CC-01 and CC-03 now have row-specific fixtures on the existing common v0.4.0 envelope; CC-02, CC-04, CC-05, DR, TB, CR, FN, SH, AP, OM and GK still have candidate prose protocols and scenario rows without row-specific executable fixture coverage. AG-02 and AG-04 each have a synthetic fixture and focused semantic test; AG-02's real-world visibility/occlusion protocol remains open.
+CC-01 and CC-03 have row-specific fixtures on the existing common v0.4.0 envelope; CC-05 has a fixture and focused tests pending CI. CC-02, CC-04, DR, TB, CR, FN, SH, AP, OM and GK remain without row-specific executable fixture coverage. AG-02 and AG-04 each have a synthetic fixture and focused semantic test; AG-02's real-world visibility/occlusion protocol remains open.
 
 ## 5. DEC-027 invariant
 
@@ -158,3 +158,8 @@ CC-03 adds a synthetic close-control sequence with one sequence-level opportunit
 ## 10. CC-03 intentional-release fixture increment — CI #119 SUCCESS
 
 CC-03 represents one sequence-level opportunity with an explicit pass-release event and an INTENT annotation targeting that release event. The synthetic annotation remains NOT_CALIBRATED; the validator does not infer intent from ball trajectory and does not convert a declared intentional release into uncontrolled loss. Two focused tests and the separate TECH_03 CLI validation step passed GitHub Actions [run #119](https://github.com/nguyennhk04work-prog/Football-Simulation-Game/actions/runs/51025654578). All workflow steps completed SUCCESS, including compile, W0 tests, 88-attribute registry validation, W1 schema/semantic tests, PHY_03 CLI fixtures and TECH_03 CLI fixtures. Coverage is now **7/67 executable, 17/67 typed-draft partial and 43/67 design-only**. This is synthetic structural evidence only; no close-control threshold, score, loss attribution or domain approval is established. Production schema/validator v0.4.0 was not modified.
+
+
+## 11. CC-05 tracking-dropout fixture increment — CI pending
+
+CC-05 adds a synthetic sequence with a declared bounded dropout affecting ball-position and player-position streams. Two earlier raw ball-player-distance observations remain intact. The final endpoint is represented as CENSORED with `expected_absent_observation=true` and no observation reference; the opportunity is PARTIAL. Three focused tests assert CLI validity, endpoint censoring, retention of observed values and absence of imputation. GitHub Actions run #122 is pending at the time of this update. The fixture does not infer distance, loss of possession, failed control or sequence completion from the tracking gap. This is structural handling only; the precise domain estimand/censoring policy still requires review. Production v0.4.0 remains unchanged.
