@@ -1,7 +1,7 @@
 # DOC-009 — Danh mục tài liệu chuẩn của dự án
 
 - **Mã tài liệu:** DOC-009
-- **Phiên bản:** 1.3.6
+- **Phiên bản:** 1.3.7
 - **Trạng thái:** ĐÃ XÁC MINH
 - **Ngày cập nhật:** 2026-12-22
 - **Định nghĩa:** Danh mục tra cứu tài liệu chính thức trong kho dự án.
@@ -36,7 +36,7 @@
 | DOC-013 | KINH_TE_BOX_DRAW.md | Kinh tế cày chay và Box Draw | 1.0.1 | NGUYÊN TẮC ĐÃ DUYỆT; CÂN BẰNG CHỜ MÔ PHỎNG |
 | DOC-014 | BAO_CAO_RA_SOAT_WORKBOOK_NEN_TANG_V1.md | Báo cáo rà soát workbook nền tảng dữ liệu V1 | 1.0.0 | ĐÃ XÁC MINH KẾT QUẢ RÀ SOÁT |
 | DOC-015 | DE_XUAT_BAN_DO_THUC_THE_DINH_DANH_V0_1.md | Bản đồ thực thể và định danh V0.1 | 0.1.7 | ĐÃ DUYỆT BASELINE KHÁI NIỆM (Q-001 đến Q-007) |
-| DOC-016 | AUD_002_RA_SOAT_TU_DIEN_THUOC_TINH_PLAYER_DNA.md | AUD-002 — Rà soát và chuẩn hóa từ điển thuộc tính Player DNA | 1.6.0 | 88/88 BẢN NHÁP; CÓ ÁNH XẠ LOGIC VÀ TRUY VẾT SUBSYSTEM; CHỜ KIỂM CHỨNG THỰC NGHIỆM/DB IMPLEMENTATION |
+| DOC-016 | AUD_002_RA_SOAT_TU_DIEN_THUOC_TINH_PLAYER_DNA.md | AUD-002 — Rà soát và chuẩn hóa từ điển thuộc tính Player DNA | 1.14.0 | 88/88 BẢN NHÁP; VALIDATOR CI 20/20 PASS; CHỜ COVERAGE REVIEW VÀ KIỂM CHỨNG THỰC NGHIỆM/DB |
 
 ## 3. Quyết định kiến trúc
 
@@ -82,4 +82,4 @@
 - CI AUD-002 run #2 `50977243872`: compileall SUCCESS, unittest 18/18 PASS trên CPython 3.12.16; run #1 chỉ lỗi setup-python trước test và đã được sửa.
 
 
-- Validator AUD-002 đã được siết thêm raw-direction mapping theo measure và kiểm tra expected protocol version; bổ sung 2 test. Run #2 trước đó pass 18/18; run #4 cho 20 test đang QUEUED, chưa có kết quả mới.
+- Validator AUD-002 đã được siết thêm raw-direction mapping theo measure và kiểm tra expected protocol version; bổ sung 2 test. GitHub Actions run #4 `50977414131` đã completed/success: compileall SUCCESS, unittest 20/20 PASS trên CPython 3.12.16. Đây là xác nhận unit-test fixtures, không phải scientific validation/DB integration; bước tiếp theo là Coverage Review cho 88 thuộc tính.
