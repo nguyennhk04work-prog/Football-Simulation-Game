@@ -121,3 +121,18 @@ Người dùng xác nhận: “Tôi duyệt toàn bộ các đề xuất mặc �
 - **Phạm vi ảnh hưởng:** AUD-002 measurement governance, future score/consumer design. Không thay đổi taxonomy, data class, source definition, workbook, schema hay gameplay runtime.
 - **Tài liệu liên quan:** DOC-058, DOC-059.
 - **Quyết định bị thay thế:** Không có.
+
+## Quyết định bổ sung — DEC-028 — 2026-12-22
+
+| Mã quyết định | Nội dung | Trạng thái | Ranh giới / điều kiện |
+|---|---|---|---|
+| DEC-028 | Chấp thuận hướng CCD bóng chịu gia tốc không đổi va chạm capsule cầu thủ tịnh tiến tuyến tính, phân miền closest-point và cô lập nghiệm đa thức bậc bốn | ĐÃ DUYỆT — HƯỚNG KỸ THUẬT | Cho phép triển khai và kiểm thử query/World-Step; không chứng nhận sai số số học, không phê duyệt resting-contact solver, hiệu chuẩn vật lý, gameplay realism hoặc production binding. Căn cứ DOC-092. Người duyệt: Project owner; ngày 2026-12-22. |
+
+### Bản ghi chi tiết DEC-028
+- **Bối cảnh:** World-Step V1 có accelerated sphere-plane TOI nhưng chưa phát hiện va chạm cầu thủ khi bóng đi theo quỹ đạo cong do gia tốc.
+- **Nội dung quyết định:** Chọn hướng relative-motion reduction, chia start-cap/cylinder/end-cap theo closest-point parameter, lập đa thức bậc bốn theo từng miền và tìm nghiệm tiếp xúc sớm nhất.
+- **Trạng thái:** ĐÃ DUYỆT — HƯỚNG KỸ THUẬT; nghiệm thu kỹ thuật và độ bền số học vẫn là các cổng riêng.
+- **Người/nguồn phê duyệt:** Project owner, xác nhận “Duyệt. Tiếp tục.” trong hội thoại dự án ngày 2026-12-22.
+- **Phạm vi ảnh hưởng:** Collision query và World-Step C++; không thay đổi mô hình cầu thủ, thuộc tính Player DNA, OVR/G10, schema dữ liệu hoặc gameplay binding.
+- **Tài liệu liên quan:** DOC-092.
+- **Quyết định bị thay thế:** Không có.
