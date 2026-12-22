@@ -1,0 +1,321 @@
+{
+  "schema_id": "AUD002_W1_FIXTURE",
+  "schema_version": "0.4.0",
+  "fixture_id": "CR-03",
+  "fixture_version": "1.0.0",
+  "attribute_ids": [
+    "ATTR_TECH_09"
+  ],
+  "protocol_refs": [
+    {
+      "document_id": "DOC-061",
+      "version": "0.2.0"
+    }
+  ],
+  "source_refs": [
+    {
+      "registry_id": "AUD-002",
+      "source_version": "UNAVAILABLE",
+      "definition_version": "UNAVAILABLE",
+      "availability_state": "UNAVAILABLE",
+      "reason": "AUD-002 V2.2 workbook binary is not independently verified in this implementation increment; no source definition or threshold is changed."
+    }
+  ],
+  "scenario": {
+    "task_id": "TECH09-CROSSING-SYNTHETIC",
+    "episode_id": "CR03-EP-001",
+    "scenario_family": "CROSS_DELIVERY",
+    "description": "Synthetic set-piece cross with a declared target corridor and valid trajectory; preserve SET_PIECE stratum rather than pooling with open play.",
+    "conditions": {
+      "thresholds": "NONE_DEFINED",
+      "delivery_family": "SET_PIECE",
+      "target_corridor_state": "PREDECLARED",
+      "trajectory_target_fit": "FITS",
+      "receiver_contest_feasibility": "NOT_ASSESSED",
+      "cross_attempted": true,
+      "blocked_before_release": false
+    }
+  },
+  "environment": {
+    "simulation_build": "SYNTHETIC_FIXTURE_ONLY",
+    "physics_build": "SYNTHETIC_FIXTURE_ONLY",
+    "tracking_pipeline_version": "SYNTHETIC_FIXTURE_ONLY",
+    "coordinate_frame": "WORLD",
+    "timestamp_clock": "SIMULATION",
+    "timestamp_precision": "1ms",
+    "random_seed": 301
+  },
+  "actor": {
+    "actor_id": "SYNTH-PLAYER-01",
+    "role": "TEST_ACTOR",
+    "team_id": "SYNTH-TEAM-A"
+  },
+  "opportunities": [
+    {
+      "opportunity_id": "CR03-OP-001",
+      "episode_id": "CR03-EP-001",
+      "attribute_id": "ATTR_TECH_09",
+      "eligibility_state": "ELIGIBLE",
+      "eligibility_rule_id": "DOC062_CR03_SYNTHETIC_CROSS_DECLARATION",
+      "rule_version": "0.1.0-synthetic",
+      "eligibility_reason": "Synthetic cross release is explicitly recorded with a declared target corridor; delivery family and receiver contest feasibility are retained as separate context.",
+      "observation_state": "ASSESSED",
+      "adjudication": {
+        "state": "CONFIRMED",
+        "method": "SYNTHETIC_FIXTURE_ANNOTATION",
+        "evidence_refs": [
+          "CR03-EV-RELEASE"
+        ]
+      },
+      "denominator_memberships": [
+        {
+          "denominator_id": "TECH09_CROSS_SET_PIECE_COHORT",
+          "denominator_scope": "ELIGIBLE_OPPORTUNITY_COHORT",
+          "included": true,
+          "reason_code": "SYNTHETIC_ELIGIBLE_CROSS",
+          "rule_id": "DOC062_CR03_SYNTHETIC_CROSS_DECLARATION",
+          "rule_version": "0.1.0-synthetic"
+        }
+      ],
+      "endpoint_assessments": [
+        {
+          "endpoint_id": "delivery_family",
+          "observation_id": "CR03-OBS-01",
+          "assessment_state": "ASSESSED",
+          "reason_code": "SYNTHETIC_OBSERVATION_PRESENT",
+          "evidence_refs": [
+            "CR03-EV-RELEASE"
+          ]
+        },
+        {
+          "endpoint_id": "target_corridor_state",
+          "observation_id": "CR03-OBS-02",
+          "assessment_state": "ASSESSED",
+          "reason_code": "SYNTHETIC_OBSERVATION_PRESENT",
+          "evidence_refs": [
+            "CR03-EV-RELEASE"
+          ]
+        },
+        {
+          "endpoint_id": "trajectory_target_fit",
+          "observation_id": "CR03-OBS-03",
+          "assessment_state": "ASSESSED",
+          "reason_code": "SYNTHETIC_OBSERVATION_PRESENT",
+          "evidence_refs": [
+            "CR03-EV-TRAJECTORY"
+          ]
+        },
+        {
+          "endpoint_id": "delivery_target_state",
+          "observation_id": "CR03-OBS-04",
+          "assessment_state": "ASSESSED",
+          "reason_code": "SYNTHETIC_OBSERVATION_PRESENT",
+          "evidence_refs": [
+            "CR03-EV-TRAJECTORY"
+          ]
+        }
+      ]
+    }
+  ],
+  "events": [
+    {
+      "event_id": "CR03-EV-START",
+      "event_type": "CROSS_SCENE_START",
+      "timestamp": "2026-12-22T00:00:00.000Z",
+      "actor_id": "SYNTH-PLAYER-01",
+      "provenance": "SYNTHETIC_FIXTURE",
+      "event_type_vocabulary_ref": "SYNTHETIC_EVENT_TYPES@0.1.0"
+    },
+    {
+      "event_id": "CR03-EV-RELEASE",
+      "event_type": "CROSS_RELEASE",
+      "timestamp": "2026-12-22T00:00:00.100Z",
+      "parent_event_refs": [
+        "CR03-EV-START"
+      ],
+      "provenance": "SYNTHETIC_FIXTURE",
+      "event_type_vocabulary_ref": "SYNTHETIC_EVENT_TYPES@0.1.0"
+    },
+    {
+      "event_id": "CR03-EV-TRAJECTORY",
+      "event_type": "CROSS_TRAJECTORY_RECORDED",
+      "timestamp": "2026-12-22T00:00:00.300Z",
+      "parent_event_refs": [
+        "CR03-EV-RELEASE"
+      ],
+      "provenance": "SYNTHETIC_FIXTURE",
+      "event_type_vocabulary_ref": "SYNTHETIC_EVENT_TYPES@0.1.0"
+    }
+  ],
+  "observations": [
+    {
+      "observation_id": "CR03-OBS-01",
+      "event_id": "CR03-EV-RELEASE",
+      "opportunity_id": "CR03-OP-001",
+      "variable_id": "delivery_family",
+      "value": "SET_PIECE",
+      "unit": "category",
+      "observed_at": "2026-12-22T00:00:00.100Z",
+      "quality_state": "VALID",
+      "provenance": "SYNTHETIC_FIXTURE",
+      "variable_dictionary_ref": "SYNTHETIC_TECH09_VARIABLES@0.1.0",
+      "assessment_state": "ASSESSED"
+    },
+    {
+      "observation_id": "CR03-OBS-02",
+      "event_id": "CR03-EV-RELEASE",
+      "opportunity_id": "CR03-OP-001",
+      "variable_id": "target_corridor_state",
+      "value": "PREDECLARED",
+      "unit": "category",
+      "observed_at": "2026-12-22T00:00:00.100Z",
+      "quality_state": "VALID",
+      "provenance": "SYNTHETIC_FIXTURE",
+      "variable_dictionary_ref": "SYNTHETIC_TECH09_VARIABLES@0.1.0",
+      "assessment_state": "ASSESSED"
+    },
+    {
+      "observation_id": "CR03-OBS-03",
+      "event_id": "CR03-EV-TRAJECTORY",
+      "opportunity_id": "CR03-OP-001",
+      "variable_id": "trajectory_target_fit",
+      "value": "FITS",
+      "unit": "category",
+      "observed_at": "2026-12-22T00:00:00.300Z",
+      "quality_state": "VALID",
+      "provenance": "SYNTHETIC_FIXTURE",
+      "variable_dictionary_ref": "SYNTHETIC_TECH09_VARIABLES@0.1.0",
+      "assessment_state": "ASSESSED"
+    },
+    {
+      "observation_id": "CR03-OBS-04",
+      "event_id": "CR03-EV-TRAJECTORY",
+      "opportunity_id": "CR03-OP-001",
+      "variable_id": "delivery_target_state",
+      "value": "REACHED",
+      "unit": "category",
+      "observed_at": "2026-12-22T00:00:00.300Z",
+      "quality_state": "VALID",
+      "provenance": "SYNTHETIC_FIXTURE",
+      "variable_dictionary_ref": "SYNTHETIC_TECH09_VARIABLES@0.1.0",
+      "assessment_state": "ASSESSED"
+    }
+  ],
+  "annotations": [],
+  "expected_execution": {
+    "status": "VALID",
+    "assertions": [
+      {
+        "assertion_id": "CR03-X-01",
+        "target": "opportunities",
+        "expected": "one eligible cross release",
+        "comparison_mode": "EXACT",
+        "rationale": "A delivery attempt requires a release; blocked-before-release is excluded from execution.",
+        "assertion_rule_version": "0.1.0"
+      },
+      {
+        "assertion_id": "CR03-X-02",
+        "target": "opportunities[denominator_memberships]",
+        "expected": "TECH09_CROSS_SET_PIECE_COHORT",
+        "comparison_mode": "EXACT",
+        "rationale": "Delivery families are kept in separate strata and not pooled blindly.",
+        "assertion_rule_version": "0.1.0"
+      }
+    ]
+  },
+  "expected_assessment": {
+    "opportunity_expectations": [
+      {
+        "opportunity_id": "CR03-OP-001",
+        "eligibility_state": "ELIGIBLE",
+        "assessment_state": "ASSESSED",
+        "reason_code": "SYNTHETIC_ELIGIBLE_CROSS",
+        "denominator_memberships": [
+          {
+            "denominator_id": "TECH09_CROSS_SET_PIECE_COHORT",
+            "denominator_scope": "ELIGIBLE_OPPORTUNITY_COHORT",
+            "included": true,
+            "reason_code": "SYNTHETIC_ELIGIBLE_CROSS",
+            "rule_id": "DOC062_CR03_SYNTHETIC_CROSS_DECLARATION",
+            "rule_version": "0.1.0-synthetic"
+          }
+        ],
+        "endpoint_assessments": [
+          {
+            "endpoint_id": "delivery_family",
+            "observation_id": "CR03-OBS-01",
+            "assessment_state": "ASSESSED",
+            "reason_code": "SYNTHETIC_OBSERVATION_PRESENT",
+            "evidence_refs": [
+              "CR03-EV-RELEASE"
+            ]
+          },
+          {
+            "endpoint_id": "target_corridor_state",
+            "observation_id": "CR03-OBS-02",
+            "assessment_state": "ASSESSED",
+            "reason_code": "SYNTHETIC_OBSERVATION_PRESENT",
+            "evidence_refs": [
+              "CR03-EV-RELEASE"
+            ]
+          },
+          {
+            "endpoint_id": "trajectory_target_fit",
+            "observation_id": "CR03-OBS-03",
+            "assessment_state": "ASSESSED",
+            "reason_code": "SYNTHETIC_OBSERVATION_PRESENT",
+            "evidence_refs": [
+              "CR03-EV-TRAJECTORY"
+            ]
+          },
+          {
+            "endpoint_id": "delivery_target_state",
+            "observation_id": "CR03-OBS-04",
+            "assessment_state": "ASSESSED",
+            "reason_code": "SYNTHETIC_OBSERVATION_PRESENT",
+            "evidence_refs": [
+              "CR03-EV-TRAJECTORY"
+            ]
+          }
+        ]
+      }
+    ],
+    "assertions": [
+      {
+        "assertion_id": "CR03-A-01",
+        "target": "opportunities",
+        "expected": "ELIGIBLE",
+        "comparison_mode": "EXACT",
+        "rationale": "No release means no crossing execution observation; open-play, set-piece and cut-back strata remain distinct.",
+        "assertion_rule_version": "0.1.0"
+      }
+    ]
+  },
+  "uncertainty": [],
+  "notes": [
+    "ALL VALUES ARE SYNTHETIC TEST DATA; NOT PLAYER DATA, NOT CALIBRATION, NOT PERFORMANCE NORMS, AND NOT A DOMAIN-APPROVED THRESHOLD.",
+    "CC-01 represents one multi-touch sequence-level opportunity; touches are events and observations, not separate trials.",
+    "Synthetic DRIBBLING fixture only. No distance threshold, success score, ability rating, or production domain taxonomy is defined.",
+    "Synthetic TECH_08 case only. No corridor geometry threshold, pass-speed threshold, timing tolerance, score, OVR or player rating is defined.",
+    "Synthetic TECH_09 case only. No target geometry, trajectory, pace or receiver-contest threshold is defined; no score, OVR or player rating is emitted."
+  ],
+  "controlled_vocabulary_refs": [
+    {
+      "vocabulary_id": "SYNTHETIC_EVENT_TYPES",
+      "version": "0.1.0",
+      "status": "SYNTHETIC_FIXTURE_ONLY"
+    },
+    {
+      "vocabulary_id": "SYNTHETIC_QUALITY_STATES",
+      "version": "0.1.0",
+      "status": "SYNTHETIC_FIXTURE_ONLY"
+    }
+  ],
+  "measurement_dictionary_refs": [
+    {
+      "dictionary_id": "SYNTHETIC_TECH09_VARIABLES",
+      "version": "0.1.0",
+      "status": "SYNTHETIC_FIXTURE_ONLY"
+    }
+  ]
+}
