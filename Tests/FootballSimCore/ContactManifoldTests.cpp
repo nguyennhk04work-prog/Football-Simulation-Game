@@ -116,6 +116,49 @@ void testSeparatingAccelerationIsUnchanged() {
            "outward acceleration is not damped by support solver");
 }
 
+void testEarliestTOIClusterRequiresCommonIntersection() {
+    const std::vector<ContactTimeCandidate> candidates{
+        {ManifoldTargetKind::PlayerCapsule, 2U, 0U, numeric::Interval::bounds(0.2, 0.2000000002)},
+        {ManifoldTargetKind::StaticPlane, 0U, 0U, numeric::Interval::bounds(0.2000000001, 0.2000000003)}};
+    const auto result = clusterEarliestContactTimes(candidates, 1e-9);
+    expect(result.status == TimeClusterStatus::Clustered &&
+               result.candidateIndices.size() == 2U,
+           "overlapping TOI brackets with common intersection form one manifold");
+    expect(result.commonIntersection.contains(0.20000000015),
+           "cluster preserves common TOI intersection");
+}
+
+void testPairwiseOverlapWithoutCommonIntersectionFailsClosed() {
+    const std::vector<ContactTimeCandidate> candidates{
+        {ManifoldTargetKind::PlayerCapsule, 1U, 0U, numeric::Interval::bounds(0.0, 0.6)},
+        {ManifoldTargetKind::PlayerCapsule, 2U, 0U, numeric::Interval::bounds(0.4, 1.0)},
+        {ManifoldTargetKind::PlayerCapsule, 3U, 0U, numeric::Interval::bounds(0.8, 1.0)}};
+    const auto result = clusterEarliestContactTimes(candidates, 1.0);
+    expect(result.status == TimeClusterStatus::Uncertain &&
+               result.candidateIndices.empty(),
+           "pairwise-overlapping brackets without a common intersection are uncertain");
+}
+
+void testTOIHullWidthLimitFailsClosed() {
+    const std::vector<ContactTimeCandidate> candidates{
+        {ManifoldTargetKind::PlayerCapsule, 1U, 0U, numeric::Interval::bounds(0.1, 0.5)},
+        {ManifoldTargetKind::PlayerCapsule, 2U, 0U, numeric::Interval::bounds(0.4, 0.8)}};
+    const auto result = clusterEarliestContactTimes(candidates, 0.5);
+    expect(result.status == TimeClusterStatus::Uncertain,
+           "common intersection does not override excessive temporal hull width");
+}
+
+void testSeparatedLaterTOIIsNotAddedToEarliestCluster() {
+    const std::vector<ContactTimeCandidate> candidates{
+        {ManifoldTargetKind::PlayerCapsule, 9U, 0U, numeric::Interval::bounds(0.1, 0.1000000002)},
+        {ManifoldTargetKind::PlayerCapsule, 2U, 0U, numeric::Interval::bounds(0.3, 0.3000000002)}};
+    const auto result = clusterEarliestContactTimes(candidates, 1e-9);
+    expect(result.status == TimeClusterStatus::Clustered &&
+               result.candidateIndices.size() == 1U &&
+               candidates[result.candidateIndices.front()].targetId == 9U,
+           "later disjoint TOI remains outside earliest contact manifold");
+}
+
 void testInvalidAndZeroBudgetInputsFailClosed() {
     const auto invalid = solveStaticSupportAcceleration(
         {0.0, 0.0, -1.0}, {{{0.0, 0.0, 2.0}, {}, 0.0}}, 8U, 1e-10);
@@ -137,6 +180,10 @@ int main() {
     testSupportAccelerationHandlesMultipleNormals();
     testSeparatingAccelerationIsUnchanged();
     testInvalidAndZeroBudgetInputsFailClosed();
+    testEarliestTOIClusterRequiresCommonIntersection();
+    testPairwiseOverlapWithoutCommonIntersectionFailsClosed();
+    testTOIHullWidthLimitFailsClosed();
+    testSeparatedLaterTOIIsNotAddedToEarliestCluster();
     if (failures != 0) return 1;
     std::cout << "Contact manifold: all tests passed\n";
     return 0;
