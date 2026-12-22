@@ -25,7 +25,8 @@ using numeric::Interval;
                                         double tolerance, unsigned maxDepth) noexcept {
     return std::isfinite(duration) && duration >= 0.0 &&
            std::isfinite(radius) && radius > 0.0 &&
-           std::isfinite(tolerance) && tolerance > 0.0 && maxDepth > 0U;
+           std::isfinite(tolerance) && tolerance > 0.0 && tolerance <= 1.0 &&
+           maxDepth > 0U;
 }
 [[nodiscard]] Interval point(double value) noexcept {
     return Interval::point(value);
@@ -224,13 +225,11 @@ CertifiedCcdResult sweepAcceleratedSphereAgainstTranslatingCapsuleCertified(
     const Interval initial = enclosure(Interval::point(0.0));
     if (!initial.isValid()) return uncertain();
     if (initial.upper() < 0.0) {
-        double penetration = 0.0;
-        const auto contact = capsuleContactAt(startCenter, movingRadius, startCapsule,
-                                              capsuleVelocity, 0.0, penetration);
+        const auto contact = querySphereCapsuleContact(
+            SphereCollider{startCenter, movingRadius}, startCapsule);
         if (!contact) return uncertain();
         return {CcdQueryStatus::Hit, CertifiedCcdHit{
-            Interval::bounds(0.0, 0.0), 0.0,
-            ContactGeometry{contact->normal, contact->point, penetration}}};
+            Interval::bounds(0.0, 0.0), 0.0, *contact}};
     }
     if (initial.lower() <= 0.0) return uncertain();
     if (durationSeconds == 0.0) return noHit();
