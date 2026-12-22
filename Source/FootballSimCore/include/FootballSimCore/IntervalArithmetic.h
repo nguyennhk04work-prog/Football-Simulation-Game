@@ -53,13 +53,18 @@ struct NumericInterval {
     return NumericInterval{lower, upper};
 }
 
+[[nodiscard]] inline std::optional<NumericInterval> outwardInterval(
+    long double lower, long double upper) noexcept {
+    return makeInterval(roundDown(lower), roundUp(upper));
+}
+
 [[nodiscard]] inline std::optional<NumericInterval> intervalAdd(
     const NumericInterval& a, const NumericInterval& b) noexcept {
     if (!intervalEnvironmentSupported()) return std::nullopt;
     const long double lo = a.lower + b.lower;
     const long double hi = a.upper + b.upper;
     if (!std::isfinite(lo) || !std::isfinite(hi)) return std::nullopt;
-    return NumericInterval{roundDown(lo), roundUp(hi)};
+    return outwardInterval(lo, hi);
 }
 
 [[nodiscard]] inline std::optional<NumericInterval> intervalSubtract(
@@ -115,7 +120,7 @@ struct NumericInterval {
     const long double lo = std::sqrt(value.lower);
     const long double hi = std::sqrt(value.upper);
     if (!std::isfinite(lo) || !std::isfinite(hi)) return std::nullopt;
-    return NumericInterval{std::max(0.0L, roundDown(lo)), roundUp(hi)};
+    return makeInterval(std::max(0.0L, roundDown(lo)), roundUp(hi));
 }
 
 }  // namespace footballsim::detail
