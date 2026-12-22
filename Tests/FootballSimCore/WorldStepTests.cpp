@@ -193,8 +193,8 @@ void testAcceleratedBallPlaneImpactsAndRemainder() {
     expect(!result.events.empty(),
            "accelerated ball records the first gravity-driven plane impact");
     if (!result.events.empty()) {
-        near(result.events[0].timeSeconds, std::sqrt(0.9),
-             "first gravity-driven impact uses a bounded accelerated TOI");
+        expect(std::abs(result.events[0].timeSeconds - std::sqrt(0.9)) < 1e-7,
+               "first gravity-driven impact uses a bounded accelerated TOI");
         expect(result.events[0].target == WorldContactTarget::StaticPlane,
                "accelerated impact event identifies static plane target");
         expect(result.events[0].timeSecondsBracket.has_value(),
@@ -205,8 +205,8 @@ void testAcceleratedBallPlaneImpactsAndRemainder() {
                            result.events[0].timeSecondsBracket->lower() <= 1e-8,
                    "plane event time lies inside its certified bracket");
         }
-        near(result.events[0].normalImpulse, 2.0 * std::sqrt(90.0),
-             "impact response uses gravity-updated incoming velocity at TOI");
+        expect(std::abs(result.events[0].normalImpulse - 2.0 * std::sqrt(90.0)) < 1e-7,
+               "impact response uses gravity-updated incoming velocity at TOI");
     }
     expect(result.remainingSeconds > 0.0,
            "uncertain post-impact remainder is preserved rather than silently simulated");
