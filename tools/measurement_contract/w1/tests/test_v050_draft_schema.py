@@ -46,6 +46,20 @@ class DraftV050SchemaTests(unittest.TestCase):
             },
             "confidence": "NOT_CALIBRATED",
             "adjudication_state": "UNRESOLVED",
+        }) 
+        item["annotations"].append({
+            "annotation_id": "SYN-DEDUP-ASSERT-01",
+            "target_id": item["events"][1]["event_id"],
+            "annotation_type": "OTHER",
+            "label": "SHARED_EVENT_ID_DEDUP_ASSERTION_UNRESOLVED_SYNTHETIC",
+            "label_vocabulary_version": "SYNTHETIC_DEDUP_ASSERTION_0.1",
+            "annotator_tool_class": "SYNTHETIC_FIXTURE_AUTHORING",
+            "evidence_window": {
+                "start_event_id": item["events"][1]["event_id"],
+                "end_event_id": item["events"][1]["event_id"],
+            },
+            "confidence": "NOT_CALIBRATED",
+            "adjudication_state": "UNRESOLVED",
         })
         return item
 
@@ -241,6 +255,27 @@ class DraftV050SchemaTests(unittest.TestCase):
         item["extensions"] = {"shared_first_touch": ext}
         self.assertIn(
             "V050_REACHABILITY_ADJUDICATION_WRONG_OPPORTUNITY:SYN-RECEPTION-01:SYN-REACHABILITY-ADJ-01",
+            validate_v050_extensions(item),
+        )
+
+    def test_shared_first_touch_rejects_dangling_deduplication_assertion(self):
+        item = self.fixture()
+        ext = self.shared_first_touch_extension()
+        ext["deduplication_assertion_ref"] = "MISSING-DEDUP-ASSERTION"
+        item["extensions"] = {"shared_first_touch": ext}
+        self.assertIn(
+            "V050_DANGLING_DEDUPLICATION_ASSERTION:SYN-RECEPTION-01:MISSING-DEDUP-ASSERTION",
+            validate_v050_extensions(item),
+        )
+
+    def test_shared_first_touch_rejects_deduplication_assertion_for_other_event(self):
+        item = self.fixture()
+        ext = self.shared_first_touch_extension()
+        assertion = next(x for x in item["annotations"] if x["annotation_id"] == "SYN-DEDUP-ASSERT-01")
+        assertion["target_id"] = "OTHER-EVENT"
+        item["extensions"] = {"shared_first_touch": ext}
+        self.assertIn(
+            "V050_DEDUPLICATION_ASSERTION_WRONG_EVENT:SYN-RECEPTION-01:SYN-DEDUP-ASSERT-01",
             validate_v050_extensions(item),
         )
 
