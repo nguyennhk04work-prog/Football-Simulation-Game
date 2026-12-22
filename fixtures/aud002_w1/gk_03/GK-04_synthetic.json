@@ -1,0 +1,180 @@
+{
+  "schema_id": "AUD002_W1_FIXTURE",
+  "schema_version": "0.4.0",
+  "fixture_id": "GK-04",
+  "fixture_version": "1.0.0",
+  "attribute_ids": [
+    "ATTR_GK_03"
+  ],
+  "protocol_refs": [
+    {
+      "document_id": "DOC-061",
+      "version": "0.2.0"
+    }
+  ],
+  "source_refs": [
+    {
+      "registry_id": "AUD-002",
+      "source_version": "UNAVAILABLE",
+      "definition_version": "UNAVAILABLE",
+      "availability_state": "UNAVAILABLE",
+      "reason": "AUD-002 V2.2 workbook binary is not independently verified in this implementation increment; no source definition or threshold is changed."
+    }
+  ],
+  "scenario": {
+    "task_id": "GK03-CATCHING-SYNTHETIC",
+    "episode_id": "GK04-EP-001",
+    "scenario_family": "GOALKEEPER_CATCHABILITY_AND_HANDLING",
+    "description": "Synthetic ball is outside the independently declared catchable envelope; exclude from catch-success denominator.",
+    "conditions": {
+      "thresholds": "NONE_DEFINED",
+      "catchability_basis": "INDEPENDENT_PRE_HANDLING_ADJUDICATION",
+      "catchability_state": "OUTSIDE_CATCHABLE_ENVELOPE",
+      "keeper_action": "NOT_APPLICABLE",
+      "handling_outcome": "NOT_ASSESSED"
+    }
+  },
+  "environment": {
+    "simulation_build": "SYNTHETIC_FIXTURE_ONLY",
+    "physics_build": "SYNTHETIC_FIXTURE_ONLY",
+    "tracking_pipeline_version": "SYNTHETIC_FIXTURE_ONLY",
+    "coordinate_frame": "WORLD",
+    "timestamp_clock": "SIMULATION",
+    "timestamp_precision": "1ms",
+    "random_seed": 301
+  },
+  "actor": {
+    "actor_id": "SYNTH-PLAYER-01",
+    "role": "TEST_ACTOR",
+    "team_id": "SYNTH-TEAM-A"
+  },
+  "opportunities": [
+    {
+      "opportunity_id": "GK04-OP-001",
+      "episode_id": "GK04-EP-001",
+      "attribute_id": "ATTR_GK_03",
+      "eligibility_state": "INELIGIBLE",
+      "eligibility_rule_id": "DOC062_GK04_OUTSIDE_CATCHABLE_ENVELOPE",
+      "rule_version": "0.1.0-synthetic",
+      "eligibility_reason": "Ball is outside catchable envelope; no eligible catch-success opportunity exists.",
+      "exclusion_reason": "OUTSIDE_CATCHABLE_ENVELOPE",
+      "observation_state": "NOT_ASSESSED",
+      "adjudication": {
+        "state": "CONFIRMED",
+        "method": "SYNTHETIC_FIXTURE_ANNOTATION",
+        "evidence_refs": [
+          "GK04-EV-START"
+        ]
+      },
+      "denominator_memberships": [
+        {
+          "denominator_id": "GK03_SYNTHETIC_CATCH_ATTEMPT_COHORT",
+          "denominator_scope": "ELIGIBLE_OPPORTUNITY_COHORT",
+          "included": false,
+          "reason_code": "OUTSIDE_CATCHABLE_ENVELOPE",
+          "rule_id": "DOC062_GK04_OUTSIDE_CATCHABLE_ENVELOPE",
+          "rule_version": "0.1.0-synthetic"
+        }
+      ],
+      "endpoint_assessments": []
+    }
+  ],
+  "events": [
+    {
+      "event_id": "GK04-EV-START",
+      "event_type": "BALL_ARRIVAL_AT_KEEPER",
+      "timestamp": "2026-12-22T00:00:00.000Z",
+      "actor_id": "SYNTH-PLAYER-01",
+      "provenance": "SYNTHETIC_FIXTURE",
+      "event_type_vocabulary_ref": "SYNTHETIC_EVENT_TYPES@0.1.0"
+    },
+    {
+      "event_id": "GK04-EV-CLASS",
+      "event_type": "BALL_OUTSIDE_CATCHABLE_ENVELOPE",
+      "timestamp": "2026-12-22T00:00:00.100Z",
+      "parent_event_refs": [
+        "GK04-EV-START"
+      ],
+      "provenance": "SYNTHETIC_FIXTURE",
+      "event_type_vocabulary_ref": "SYNTHETIC_EVENT_TYPES@0.1.0"
+    }
+  ],
+  "observations": [],
+  "annotations": [],
+  "expected_execution": {
+    "status": "VALID",
+    "assertions": [
+      {
+        "assertion_id": "GK04-X-01",
+        "target": "opportunities",
+        "expected": "catchability eligibility and keeper handling outcome remain separate",
+        "comparison_mode": "EXACT",
+        "rationale": "Catchability must be independently classified before outcome; punch/outside/ambiguous states are not failed catches.",
+        "assertion_rule_version": "0.1.0"
+      }
+    ]
+  },
+  "expected_assessment": {
+    "opportunity_expectations": [
+      {
+        "opportunity_id": "GK04-OP-001",
+        "eligibility_state": "INELIGIBLE",
+        "assessment_state": "NOT_ASSESSED",
+        "reason_code": "OUTSIDE_CATCHABLE_ENVELOPE",
+        "denominator_memberships": [
+          {
+            "denominator_id": "GK03_SYNTHETIC_CATCH_ATTEMPT_COHORT",
+            "denominator_scope": "ELIGIBLE_OPPORTUNITY_COHORT",
+            "included": false,
+            "reason_code": "OUTSIDE_CATCHABLE_ENVELOPE",
+            "rule_id": "DOC062_GK04_OUTSIDE_CATCHABLE_ENVELOPE",
+            "rule_version": "0.1.0-synthetic"
+          }
+        ],
+        "endpoint_assessments": []
+      }
+    ],
+    "assertions": [
+      {
+        "assertion_id": "GK04-A-01",
+        "target": "opportunities",
+        "expected": "catch attempt eligibility kept separate from handling outcome",
+        "comparison_mode": "EXACT",
+        "rationale": "Do not derive catchability from eventual secure catch/spill; do not label safe punch or out-of-envelope ball as failed catch.",
+        "assertion_rule_version": "0.1.0"
+      }
+    ]
+  },
+  "uncertainty": [],
+  "notes": [
+    "ALL VALUES ARE SYNTHETIC TEST DATA; NOT PLAYER DATA, NOT CALIBRATION, NOT PERFORMANCE NORMS, AND NOT A DOMAIN-APPROVED THRESHOLD.",
+    "CC-01 represents one multi-touch sequence-level opportunity; touches are events and observations, not separate trials.",
+    "Synthetic DRIBBLING fixture only. No distance threshold, success score, ability rating, or production domain taxonomy is defined.",
+    "Synthetic TECH_08 case only. No corridor geometry threshold, pass-speed threshold, timing tolerance, score, OVR or player rating is defined.",
+    "Synthetic TECH_09 case only. No target geometry, trajectory, pace or receiver-contest threshold is defined; no score, OVR or player rating is emitted.",
+    "Synthetic TECH_11 case only. No target-plane threshold, accuracy score, goalkeeper rating, OVR or player rating is defined.",
+    "Synthetic BALL_03 case only. No opponent pressure radius, contact force, duration, control score or player rating is defined.",
+    "Synthetic ATTACK_01 case only. No position-quality rubric, role-performance score, distance threshold, OVR or player rating is defined.",
+    "Synthetic ATTACK_02 case only. No utility score, team-to-player allocation weight, movement-distance threshold, OVR or player rating is defined.",
+    "Synthetic GK_03 case only. No catchability radius, ball-speed/height threshold, keeper rating or player score is defined."
+  ],
+  "controlled_vocabulary_refs": [
+    {
+      "vocabulary_id": "SYNTHETIC_EVENT_TYPES",
+      "version": "0.1.0",
+      "status": "SYNTHETIC_FIXTURE_ONLY"
+    },
+    {
+      "vocabulary_id": "SYNTHETIC_QUALITY_STATES",
+      "version": "0.1.0",
+      "status": "SYNTHETIC_FIXTURE_ONLY"
+    }
+  ],
+  "measurement_dictionary_refs": [
+    {
+      "dictionary_id": "SYNTHETIC_GK03_VARIABLES",
+      "version": "0.1.0",
+      "status": "SYNTHETIC_FIXTURE_ONLY"
+    }
+  ]
+}
