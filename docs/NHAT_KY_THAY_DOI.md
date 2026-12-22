@@ -212,3 +212,6 @@
 
 
 | 2026-12-22 | CHG-063 | AUD-002 — phân tích sâu cụm OVL-002 | Đối chiếu workbook sheets 18, 21, 24, 27; tạo DOC-037 tách take-on/dribbling, body shielding, integrated ball protection và pressure escape. Đánh dấu ATTR_BALL_03 là MERGE CANDIDATE với ATTR_TECH_05 nếu không chứng minh được phạm vi rộng hơn; giữ quyết định chờ domain review, không gộp trong registry. Không tạo measure ID hoặc scalar score. | PROPOSAL — DOMAIN REVIEW REQUIRED |
+
+
+| 2026-12-22 | CHG-064 | AUD-002 — phân tích sâu cụm OVL-003 | Đối chiếu workbook sheets 18, 20, 27, 04; tạo DOC-038 phân biệt thực thi chuyền ngắn/dài/chọc khe/tạt bóng với phát hiện phương án chuyền (TECH_10), nhận thức tín hiệu rộng (MENTAL_05) và lựa chọn hành động (MENTAL_03). Đề xuất task battery tách detection–choice–execution, kiểm soát visibility/receiver run/opponent pressure và ngăn temporal leakage. Chưa phê duyệt gộp hay measure ID. | PROPOSAL — DOMAIN REVIEW REQUIRED |
