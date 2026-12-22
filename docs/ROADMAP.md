@@ -1,4 +1,4 @@
-<!-- DOC-005 | Lộ trình phát triển | Phiên bản 1.1.8 | ĐỀ XUẤT | Cập nhật 2026-12-22 -->
+<!-- DOC-005 | Lộ trình phát triển | Phiên bản 1.1.9 | ĐỀ XUẤT | Cập nhật 2026-12-22 -->
 
 # DOC-005 — Lộ trình phát triển Game Bóng Đá Chân Thực
 
@@ -226,6 +226,7 @@ Giai đoạn nền dữ liệu đã có baseline khái niệm và bản nháp á
 
 - **Trạng thái:** ĐÃ CÓ RUNTIME IMPLEMENTATION; CI #73–#76 SUCCESS; Configure, warning-as-error Build và 7/7 CTest suites pass, gồm assertion stable ball ID.
 - CI #77 SUCCESS sau khi bổ sung kiểm thử tính ổn định theo hoán vị thứ tự cầu thủ và advance capsule trong free-flight; không thay đổi runtime production.
+- CI #78 SUCCESS sau khi bổ sung kiểm thử player tĩnh, input immutability và bảo toàn thời gian cả khi hoàn tất lẫn hết contact budget; không thay đổi runtime production.
 - Phạm vi: một ball sphere và N player capsule tịnh tiến tuyến tính; lọc collision; earliest TOI; tie-break theo player ID; normal/friction response; advance phần thời gian còn lại; ordered contact events.
 - Caller bắt buộc cung cấp duration, restitution, friction và maximum contact iterations. Khi hết budget, trả về remaining time thay vì âm thầm bỏ thời gian.
 - Chưa bao gồm force/gravity integration, rotation, angular response/spin, simultaneous contact manifold, pitch/goal geometry, animation/rig mapping hoặc empirical calibration.
