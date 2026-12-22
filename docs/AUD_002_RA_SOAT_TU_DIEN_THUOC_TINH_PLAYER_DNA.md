@@ -3,7 +3,7 @@
 # DOC-016 — AUD-002: Rà soát và chuẩn hóa từ điển thuộc tính Player DNA
 
 - Mã: DOC-016
-- Phiên bản: 1.12.0
+- Phiên bản: 1.13.0
 - Trạng thái: 88/88 BẢN NHÁP; ĐÃ REVIEW MEASUREMENT CONTRACT; CHỜ CHUẨN HÓA TRƯỜNG/PROTOCOL VÀ KIỂM CHỨNG THỰC NGHIỆM/DB
 - Ngày: 2026-12-22
 - Đầu vào: workbook V1.1 đã duyệt; DOC-011 v1.0.1; DOC-012 v1.0.1; DOC-014 v1.0.0.
@@ -1322,3 +1322,16 @@ GitHub API xác nhận workflow ID `463415773`, tên và trạng thái active. T
 **Ý nghĩa:** bộ test hiện tại chạy được trên GitHub-hosted Ubuntu runner và 18 ca đã khai báo đều pass. Run #1 thất bại ở setup-python trước khi test chạy, đã khắc phục bằng cách bỏ option cache không hợp lệ; run #1 không được tính là test failure.
 
 **Giới hạn không thay đổi:** 18/18 PASS chỉ xác nhận implementation hiện tại thỏa các fixture hiện tại. Chưa chứng minh scientific validity, calibration/reliability, coverage toàn bộ 88 thuộc tính, JSON Schema/DDL, DB integration, telemetry integration, OVR/G10 hoặc runtime binding. Cần mở rộng test coverage và review semantics trước khi dùng làm production gate.
+
+
+## 38. Siết kiểm tra raw direction và protocol version — 2026-12-22
+
+Sau khi CI run #2 xác nhận 18/18 test PASS, rà soát sâu phát hiện validator trước đó chỉ kiểm tra raw_direction thuộc enum hợp lệ, chưa đối chiếu chiều mong đợi theo từng measure. Đã bổ sung:
+- Registry dự thảo `EXPECTED_RAW_DIRECTION` cho các measure scalar trong pilot; ví dụ split time và decision latency là LOWER_IS_BETTER, success rate là HIGHER_IS_BETTER, các profile evidence/state descriptive được đánh dấu DESCRIPTIVE.
+- Lỗi `RAW_DIRECTION_MISMATCH` khi raw direction đảo chiều hoặc bị thay bằng score direction.
+- So sánh `protocol_version` với `expected_protocol_version` khi payload cung cấp giá trị kỳ vọng; mismatch trả `PROTOCOL_VERSION_MISMATCH`.
+- Bổ sung 2 unit tests: raw direction inversion và protocol version mismatch.
+
+**CI:** run #2 vẫn xác nhận 18/18 PASS cho commit trước. Hai test mới được thêm ở commit `55becf4`; run #4 `50977414131` đang QUEUED khi ghi nhận, do đó chưa tuyên bố 20/20 PASS. Run #3 chạy cho commit code giữa chừng cũng đang chờ; run #4 là commit có cả validator và test mới.
+
+**Giới hạn:** registry chiều raw là đề xuất kỹ thuật trong pilot, cần review đối chiếu Measurement Contract trước khi coi là canonical. Các measure descriptive có thể cần phân biệt “direction of raw measure” với “desirability”; không biến nhãn này thành score direction. Không có thay đổi taxonomy, workbook, DDL, DB, OVR/G10 hay runtime.
