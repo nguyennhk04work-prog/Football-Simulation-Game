@@ -136,3 +136,12 @@ The project owner approved the DOC-092 technical direction on 2026-12-22. The ap
 - CI #114 SUCCESS: first World-Step accelerated player-contact integration, 7/7 CTest suites.
 - CI #115 SUCCESS: additional mixed plane/player ordering, collision-filter and stable-ID regression tests, 7/7 CTest suites.
 - Known gap: long-double root isolation with scaled epsilon is not a formal interval-arithmetic proof. The current API cannot return an explicit uncertain-TOI status or a bounded TOI interval. Numerical robustness across extreme scales and platform differences remains open. Resting-contact/manifold response under inward acceleration is not implemented; World-Step fails explicitly for unresolved inward-acceleration contacts rather than silently dropping them.
+
+
+## 11. DOC-093 typed interval query foundation — 2026-12-23
+
+- Added shared typed result declarations `CCDQueryStatus`, `CertifiedSweptSphereHit` and `CertifiedCCDResult` in `Collision.h`.
+- Added a separate `queryCertifiedAcceleratedSphereAgainstPlane` implementation using interval coefficient construction and conservative polynomial root isolation.
+- Plane-query tests cover a curved-path impact with a bounded normalized TOI, certified separating miss, definite initial overlap, tangent uncertainty, initial-touch uncertainty, invalid plane normal and zero-duration separation.
+- GitHub Actions run #367 SUCCESS: Configure, Build and Test PASS on ubuntu-latest.
+- This is a parallel typed API; existing `sweepAcceleratedSphereAgainstPlane`, accelerated capsule CCD and World-Step are unchanged. It is not yet a production integration and does not close the capsule/World-Step numerical certification gap.
