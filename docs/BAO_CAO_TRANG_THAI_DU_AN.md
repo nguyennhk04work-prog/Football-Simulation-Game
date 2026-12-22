@@ -1,7 +1,7 @@
 # QLDA-004 — Báo cáo trạng thái dự án
 
 - **Mã tài liệu:** QLDA-004
-- **Phiên bản:** 1.3.12
+- **Phiên bản:** 1.3.13
 - **Trạng thái:** ĐÃ XÁC MINH tại thời điểm 2026-12-22
 - **Ngày cập nhật:** 2026-12-22
 - **Mục đích:** Điểm bắt đầu nhanh cho mọi cuộc trò chuyện và phiên làm việc mới.
@@ -956,3 +956,14 @@ Trước khi thay đổi nội dung đã duyệt, kiểm tra sổ quyết địn
 - Added an architecture proposal for a world-step coordinator that sequences prediction, earliest time-of-impact selection, response, remaining-step integration and ordered contact events.
 - DOC-087 is **PROPOSAL — NOT APPROVED**. It does not implement a runtime coordinator or choose timestep/units, iteration limits, material coefficients, entity identity policy or 2D-to-3D player capsule mapping.
 - The existing C++ motion and collision primitives remain independent and CI-verified; world orchestration is still an open integration layer.
+
+
+## 50. World-Step Coordinator V1 — DOC-088 (2026-12-22)
+
+- Người dùng đã duyệt DOC-087. Đã triển khai lớp điều phối C++ engine-independent cho một quả bóng sphere và N capsule cầu thủ tịnh tiến tuyến tính.
+- API: WorldStepInput, WorldPlayerBody, WorldContactEvent, WorldStepResult và stepWorld(). Có collision filtering, earliest TOI scheduling, tie-break theo player ID, normal/friction response, advance phần thời gian còn lại và sự kiện va chạm có timestamp.
+- Caller cung cấp duration, restitution, friction, inverse mass/velocity, geometry, filter và maximum contact iterations; không nhúng hệ số vật lý mặc định. Hết budget trả remainingSeconds rõ ràng.
+- GitHub Actions #73 SUCCESS: Configure, warning-as-error Build và 7/7 CTest pass, gồm world_step_tests. Run #74/#75 đang kiểm tra cập nhật stable ball ID.
+- Hai run #71/#72 thất bại ở assertion của fixture iteration-budget; đã sửa fixture để tạo hai impact liên tiếp. Không có compile failure. #73 xác nhận fixture sửa đã pass.
+- Chưa nghiệm thu gameplay realism. V1 không có force/gravity integration, rotation, angular response/spin, simultaneous contact manifold, pitch/goal collision, 2D-to-3D rig mapping hoặc empirical calibration.
+- Technical record: DOC-088; roadmap section 12.
