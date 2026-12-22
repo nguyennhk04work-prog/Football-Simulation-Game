@@ -1,7 +1,7 @@
 # QLDA-005 — Nhật ký thay đổi dự án
 
 - **Mã tài liệu:** QLDA-005
-- **Phiên bản:** 1.8.8
+- **Phiên bản:** 1.8.9
 - **Trạng thái:** ĐANG THEO DÕI
 - **Ngày cập nhật:** 2026-12-22
 
@@ -319,3 +319,6 @@
 | 2026-12-22 | CHG-108 | AUD-002 — v0.5.0 draft semantic reference/chronology harness | Tạo `draft_v050_semantic_validator.py` tách biệt production v0.4.0. Bổ sung guard về actor identity, dangling refs cho actor-view/cue/non-cue/detection/decision, detection/decision không trước cue onset, chống hindsight evidence, shared opportunity/first-contact identity và thứ tự observation incoming/contact/post-contact. 8 kiểm tra semantic draft mới cùng pipeline cũ đã PASS tại GitHub Actions [run #50](https://github.com/nguyennhk04work-prog/Football-Simulation-Game/actions/runs/51010896928). Run #49 từng FAIL do test fixture khai báo sai tình huống wrong-opportunity; đã sửa fixture và run #50 PASS. Không thay production CLI/validator/schema v0.4.0. | DRAFT-ONLY SEMANTIC GUARDS — CI PASS; DOMAIN RULES OPEN |
 
 | 2026-12-22 | CHG-109 | AUD-002 — v0.5.0 draft decision/uniqueness guards | Mở rộng draft-only semantic harness: kiểm tra ID duy nhất cho actor-view/cue/detection/decision/non-cue trong từng namespace; detection không trước non-cue opportunity; decision cue/event/evidence refs, actor identity và decision không trước cue onset. Bổ sung test positive/negative. GitHub Actions [run #52](https://github.com/nguyennhk04work-prog/Football-Simulation-Game/actions/runs/51011171685) SUCCESS; 44 W1 tests pass, registry 88 thuộc tính và 3 fixture PHY_03 đều pass. Không thay production v0.4.0 CLI/validator. Feasible-action-set semantics vẫn mở vì chưa có namespace chuẩn. | DRAFT-ONLY SEMANTIC GUARDS — CI PASS; DOMAIN/ARCHITECTURE GATES OPEN |
+
+
+| 2026-12-22 | CHG-110 | AUD-002 — DOC-074 W1 scenario coverage matrix and gap audit | Đối chiếu toàn bộ 67 scenario rows thuộc 13 fixture groups/14 attribute IDs trong DOC-062 với schema v0.4.0, v0.5.0 draft, fixture JSON, validator, tests và CI evidence. Tạo DOC-074 cùng coverage_matrix.csv. Phân loại 3 row executable (AG-01/03/05), 17 row typed draft partial (FT/ES/DA) và 47 row design-only/no row-specific executable coverage. Giữ nguyên production v0.4.0, DEC-027, source definitions, scoring, OVR/G10 và runtime. | ENGINEERING COVERAGE AUDIT — NOT DOMAIN APPROVAL |
