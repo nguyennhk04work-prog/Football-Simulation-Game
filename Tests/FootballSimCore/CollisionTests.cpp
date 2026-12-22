@@ -626,6 +626,61 @@ void testAcceleratedSphereCapsuleDegenerateAndInvalidCases() {
         "accelerated capsule query reports a separated miss");
 }
 
+
+void testAcceleratedSphereCapsuleInitialTouchAndLaterRecontact() {
+    const CapsuleCollider capsule{{0.0,-2.0,0.0},{0.0,2.0,0.0},0.5};
+    const auto approaching=footballsim::sweepAcceleratedSphereAgainstTranslatingCapsule(
+        {-1.0,0.0,0.0},{2.0,0.0,0.0},{},1.0,0.5,capsule,{});
+    expect(approaching.has_value(),"initial touching while approaching reports time zero");
+    if(approaching) expectNear(approaching->timeFraction,0.0,
+                               "initial approaching touch is reported at zero");
+
+    const auto separating=footballsim::sweepAcceleratedSphereAgainstTranslatingCapsule(
+        {-1.0,0.0,0.0},{-2.0,0.0,0.0},{},1.0,0.5,capsule,{});
+    expect(!separating.has_value(),"initial touch while separating is skipped without later return");
+
+    const auto returnHit=footballsim::sweepAcceleratedSphereAgainstTranslatingCapsule(
+        {-1.0,0.0,0.0},{-4.0,0.0,0.0},{8.0,0.0,0.0},1.0,0.5,capsule,{});
+    expect(returnHit.has_value(),"initial separating touch can detect a later re-contact");
+    if(returnHit) expectNear(returnHit->timeFraction,1.0,
+                             "later re-contact at interval boundary is selected");
+}
+
+void testAcceleratedSphereCapsuleSmallAccelerationAndLargeCoordinates() {
+    const CapsuleCollider capsule{{0.0,-2.0,0.0},{0.0,2.0,0.0},0.5};
+    const auto nearLinear=footballsim::sweepAcceleratedSphereAgainstTranslatingCapsule(
+        {-2.0,0.0,0.0},{4.0,0.0,0.0},{1e-18,0.0,0.0},
+        1.0,0.5,capsule,{});
+    expect(nearLinear.has_value(),"tiny non-zero acceleration retains a finite capsule TOI");
+    if(nearLinear) expectNear(nearLinear->timeFraction,0.25,
+                              "tiny-acceleration capsule TOI remains near linear result");
+
+    const auto large=footballsim::sweepAcceleratedSphereAgainstTranslatingCapsule(
+        {1e9-2.0,0.0,0.0},{4.0,0.0,0.0},{},1.0,0.5,
+        {{1e9,-2.0,0.0},{1e9,2.0,0.0},0.5},{});
+    expect(large.has_value(),"large translated world coordinates preserve capsule collision");
+    if(large) expectNear(large->timeFraction,0.25,
+                         "large-coordinate capsule TOI remains correct");
+}
+
+void testAcceleratedSphereCapsuleRejectsNonFiniteAndOverflowInputs() {
+    const CapsuleCollider capsule{{0.0,-2.0,0.0},{0.0,2.0,0.0},0.5};
+    expectThrows([] {
+        (void)footballsim::sweepAcceleratedSphereAgainstTranslatingCapsule(
+            {},{}, {NAN,0.0,0.0},1.0,0.5,
+            {{0.0,-1.0,0.0},{0.0,1.0,0.0},0.5},{});
+    },"accelerated capsule query rejects non-finite acceleration");
+    expectThrows([&] {
+        (void)footballsim::sweepAcceleratedSphereAgainstTranslatingCapsule(
+            {-2.0,0.0,0.0},{},{},1.0,0.5,capsule,
+            {INFINITY,0.0,0.0});
+    },"accelerated capsule query rejects non-finite capsule velocity");
+    expectThrows([&] {
+        (void)footballsim::sweepAcceleratedSphereAgainstTranslatingCapsule(
+            {-2.0,0.0,0.0},{},{1e308,0.0,0.0},1e308,0.5,capsule,{});
+    },"accelerated capsule query rejects overflowed trajectory geometry");
+}
+
 }  // namespace
 
 int main() {
@@ -662,6 +717,9 @@ int main() {
     testAcceleratedSphereCapsuleDetectsTangencyAndEndpointCap();
     testAcceleratedSphereCapsuleMatchesLinearAndTranslatingCases();
     testAcceleratedSphereCapsuleDegenerateAndInvalidCases();
+    testAcceleratedSphereCapsuleInitialTouchAndLaterRecontact();
+    testAcceleratedSphereCapsuleSmallAccelerationAndLargeCoordinates();
+    testAcceleratedSphereCapsuleRejectsNonFiniteAndOverflowInputs();
     testMutualCollisionFiltering();
     testSphereSphereOverlapGeometry();
     testSphereSphereTouchingAndSeparation();
