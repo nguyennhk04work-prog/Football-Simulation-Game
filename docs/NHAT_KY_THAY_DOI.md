@@ -236,3 +236,6 @@
 
 
 | 2026-12-22 | CHG-071 | AUD-002 — phân tích sâu cụm OVL-010 | Đối chiếu trực tiếp workbook V2.1 sheets 04, 23, 27, 36, 37 và DOC-035; tạo DOC-045 phân biệt bắt bóng có điều kiện, kiểm soát/chiếm lĩnh bóng bổng (composite pending ablation), đấm bóng và quyết định băng ra. Xây taxonomy cơ hội CATCHABLE/PUNCH-APPROPRIATE/CLAIM/HOLD/SWEEPER-GO/SWEEPER-STAY/NO-VALID-INTERVENTION; tách decision–movement–contact–outcome và yêu cầu ablation GK_07. Đăng ký DOC-045 trong danh mục. Không đổi data class, không merge thuộc tính, không tạo measure ID/scoring, không mở OVR/runtime binding. | PROPOSAL — DOMAIN REVIEW REQUIRED |
+
+
+| 2026-12-22 | CHG-072 | AUD-002 — phân tích sâu cụm OVL-011 | Đối chiếu workbook V2.1 sheets 04, 23, 27, 36, 37 và DOC-035; tạo DOC-046 phân biệt GK_05 phán đoán trước cú sút, GK_01 phản xạ sau tín hiệu, GK_02 thực thi bay người và GK_06 xử lý 1v1 dạng composite. Xác định mốc thông tin trước/sau khi bóng rời chân, kiểm soát temporal leakage, opportunity/censoring và ablation GK_06 với GK_01/GK_02/GK_05/GK_04/GK_10. Đăng ký DOC-046 trong danh mục. Không đổi data class, không merge thuộc tính, không tạo measure ID/scoring, không mở OVR/runtime binding. | PROPOSAL — DOMAIN REVIEW REQUIRED |
