@@ -840,3 +840,13 @@ Trước khi thay đổi nội dung đã duyệt, kiểm tra sổ quyết địn
 - GitHub Actions [C++ Simulation Core run #17](https://github.com/nguyennhk04work-prog/Football-Simulation-Game/actions/runs/51040157251) SUCCESS trên commit `0574d18ba9dc8dd955a82a78d33984d6800072cd`: Configure, warning-as-error Build và toàn bộ CTest pass; #15 và #16 cũng SUCCESS.
 - Giới hạn: target sphere đứng yên, tuyến tính, query-only; chưa swept sphere-capsule, accelerated/rotational sweep, response, broad phase, pair cache, event lifecycle hay world integration. Không tuyên bố loại bỏ toàn bộ tunneling.
 - Hồ sơ kỹ thuật: DOC-078.
+
+
+## 38. Swept sphere versus capsule CCD — GitHub Actions #18–#20 pending (2026-12-22)
+
+- Mở rộng `sweepSphereAgainstCapsule()` cho bóng dạng sphere di chuyển tuyến tính va chạm capsule đứng yên, gồm cylinder body và hai spherical end caps; chọn time-of-impact sớm nhất.
+- Xử lý initial overlap trước khi sweep; zero-length capsule segment được hỗ trợ thông qua endpoint sphere query.
+- Tests bổ sung: fast crossing cylinder, end-cap hit, initial overlap và miss ngoài capsule.
+- GitHub Actions #18–#20 đang chạy; #17 trước đó xác nhận sphere/sphere CCD SUCCESS, không bao gồm extension capsule mới.
+- Chưa có capsule target chuyển động, acceleration/rotation, collision response, broad phase, world integration hay hiệu chuẩn collider cầu thủ.
+- Hồ sơ mở rộng tại DOC-078.
