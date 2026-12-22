@@ -153,3 +153,19 @@ No technical work is requested from the project owner. A football-domain questio
 ## 8. Non-claims
 
 This is a candidate engineering contract, not a domain-approved protocol, implemented JSON Schema, validator, production data model, empirical validation or gameplay feature. The source workbook V2.1 is not evidence of V2.2 provenance. No scoring, OVR/G10 contribution, runtime modifier or independent TECH_02/BALL_01 score is authorized.
+
+
+## 9. Addendum — common-envelope alignment (DOC-072)
+
+This addendum records engineering corrections to the candidate representation. It does not approve the domain semantics or change DOC-063 v0.4.0.
+
+1. **Extension metadata:** each extension must include `extension_id`, `extension_version` and the exact protocol reference, as required by DOC-063 §8.1. The original field tables omitted two of these common metadata fields.
+2. **Actor identity:** actor-view, cue and response records reuse the envelope's `actor.actor_id`; no parallel actor namespace is introduced.
+3. **Event-backed time:** where cue onset, detection, decision or window closure is represented by an event, use the common event ID and its timestamp/declared precision as the time authority. Avoid a second scalar timestamp that can contradict the event. A separate timestamp is permitted only for a genuinely non-event sample and must follow the envelope's UTC/precision contract.
+4. **Shared opportunity:** replace the candidate `canonical_opportunity_id` with a reference to the common `opportunity_id`. Store denominator memberships once on the common opportunity.
+5. **Shared first-contact event:** `first_contact_event_id` resolves to one common event record; both source attributes reuse it.
+6. **Raw evidence:** incoming-state, contact-mechanics and post-contact-state references resolve to common observations/events. Extension records do not duplicate raw values or create a second denominator ledger.
+7. **State namespaces:** reuse common eligibility, assessment, adjudication and intent namespaces where semantics match. Visibility and response state vocabularies remain candidate domain vocabularies until approved.
+8. **Score-output prohibition:** W1 fixtures contain no ability-score outputs. Automated detection of prohibited independent score outputs remains blocked until the repository defines a canonical derived-output namespace/type registry; no guessed `derived_observations` path is authorized.
+
+DOC-072 is the detailed decision register. Any future typed schema must distinguish structural invariants from domain decisions and preserve unresolved visibility, cue taxonomy, response timeout, action-set, reachability and post-contact-horizon semantics as explicit unresolved/versioned inputs.
