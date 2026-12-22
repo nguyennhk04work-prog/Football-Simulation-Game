@@ -1,7 +1,7 @@
 # QLDA-004 — Báo cáo trạng thái dự án
 
 - **Mã tài liệu:** QLDA-004
-- **Phiên bản:** 1.0.8
+- **Phiên bản:** 1.0.9
 - **Trạng thái:** ĐÃ XÁC MINH tại thời điểm 2026-12-22
 - **Ngày cập nhật:** 2026-12-22
 - **Mục đích:** Điểm bắt đầu nhanh cho mọi cuộc trò chuyện và phiên làm việc mới.
@@ -301,3 +301,13 @@ Trước khi thay đổi nội dung đã duyệt, kiểm tra sổ quyết địn
 - Đây không phải W1 validator, JSON Schema execution, CI run, domain approval hoặc empirical validation. Toàn bộ actor, số liệu, event, label và vocabulary đều synthetic; không phải benchmark hay ngưỡng đo. Source/workbook provenance explicit unavailable.
 - Đã đăng ký DOC-065, DOC-063 v0.3.0 trong DOC-009 và ghi CHG-092/093. Không sửa code/CI, workbook V2.1/V2.2, source definitions, formal measure IDs, thresholds, scoring, OVR/G10 hoặc runtime.
 - Bước tiếp theo: rà soát DOC-065 và chuẩn hóa quy tắc denominator/censoring cho PHY_03 với domain owner; sau đó mới xem xét JSON Schema và validator W1 additive, bảo toàn toàn bộ W0 tests/behavior.
+
+
+### DOC-063 v0.4.0 — tách mẫu số cơ hội và mẫu số endpoint
+- Rà soát DOC-061/062 phát hiện một boolean `denominator_membership` duy nhất chưa đủ: nó trộn lẫn số cơ hội đủ điều kiện với số quan sát endpoint thực sự assessable.
+- DOC-063 v0.4.0 thay boolean đó bằng `denominator_memberships` có `denominator_id`, `denominator_scope`, inclusion, reason và rule version; thêm `endpoint_assessments` để một trial có thể vừa có endpoint ASSESSED vừa có endpoint CENSORED.
+- Điều chỉnh AG-05: cơ hội vẫn ELIGIBLE và được giữ trong eligible-opportunity cohort; các quan sát approach/turn đã có vẫn ASSESSED; riêng stabilization_time là CENSORED và không vào complete-case assessable denominator. Không bịa thời gian ổn định.
+- AG-01 và AG-03 cũng được chuyển sang scoped denominator representation. Ba fixture được fetch lại và kiểm tra thủ công: 3/3 parse JSON, 3/3 đạt consistency checks gồm absence of deprecated boolean, parity của expected-vs-actual scoped denominators/endpoints, reference checks và censoring semantics.
+- Đây là đề xuất biểu diễn dữ liệu và quy tắc complete-case trong fixture tổng hợp, không phải quyết định estimand/phương pháp thống kê đã được domain owner duyệt. Nếu sau này chọn censoring-aware estimator, cần khai báo estimand, method, assumptions và version riêng.
+- Cập nhật DOC-065, README, DOC-009 và CHG-094. Chưa sửa validator/CI, code gameplay, workbook/source definitions, thresholds/scoring, OVR/G10 hoặc runtime.
+- Gate kế tiếp: domain/measurement review xác nhận định nghĩa eligible opportunity, endpoint completeness và cách báo cáo censoring cho PHY_03; chỉ sau đó mới đặc tả JSON Schema/validator W1.
