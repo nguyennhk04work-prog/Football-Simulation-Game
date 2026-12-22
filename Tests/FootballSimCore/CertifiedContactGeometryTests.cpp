@@ -21,7 +21,7 @@ void expect(bool condition, const char* message) {
 }
 
 CertifiedContactGeometryTolerances ordinaryTolerances() {
-    return {1e-5, 1e-5, 1e-8};
+    return {1e-5, 1e-5, 1e-5, 1e-8};
 }
 
 void testStaticSideContactProducesEnclosure() {
@@ -49,7 +49,7 @@ void testMovingGeometryUsesOneSharedTimeInterval() {
         {-1.0, 0.0, 0.0}, {0.0, 0.25, 0.0}, {}, 2.0, 0.5,
         {{0.0, -2.0, 0.0}, {0.0, 2.0, 0.0}, 0.5},
         {0.0, 0.25, 0.0}, Interval::bounds(0.499999, 0.500001),
-        {1e-4, 1e-4, 1e-8});
+        {1e-4, 1e-4, 1e-4, 1e-8});
 
     expect(result.status == CertifiedGeometryStatus::Certified,
            "small shared-time bracket certifies moving contact geometry");
@@ -82,6 +82,19 @@ void testDegenerateCapsuleIsTreatedAsSphere() {
            "degenerate capsule enclosure contains sphere contact geometry");
 }
 
+
+void testSharedTimeResidualMustMeetItsOwnTolerance() {
+    const auto result = footballsim::encloseSphereCapsuleContactGeometry(
+        {-1.01, 0.0, 0.0}, {}, {}, 1.0, 0.5,
+        {{0.0, -2.0, 0.0}, {0.0, 2.0, 0.0}, 0.5}, {},
+        Interval::bounds(0.5, 0.5), {1e-4, 1e-4, 1e-5, 1e-8});
+
+    expect(result.status == CertifiedGeometryStatus::Uncertain,
+           "shared-time contact residual outside its own tolerance is rejected");
+    expect(result.signedSeparationAbsUpperBound > 1e-5,
+           "result exposes conservative absolute shared-time residual bound");
+}
+
 void testNearAxisNormalFailsClosed() {
     const auto result = footballsim::encloseSphereCapsuleContactGeometry(
         {0.0, 0.0, 0.0}, {}, {}, 1.0, 0.5,
@@ -96,7 +109,7 @@ void testOverlyStrictToleranceReturnsUncertain() {
     const auto result = footballsim::encloseSphereCapsuleContactGeometry(
         {-1.0, 0.0, 0.0}, {}, {}, 1.0, 0.5,
         {{0.0, -2.0, 0.0}, {0.0, 2.0, 0.0}, 0.5}, {},
-        Interval::bounds(0.0, 1e-3), {1e-15, 1e-15, 1e-8});
+        Interval::bounds(0.0, 1e-3), {1e-15, 1e-15, 1e-15, 1e-8});
 
     expect(result.status == CertifiedGeometryStatus::Uncertain,
            "enclosure wider than caller tolerance is not certified");
@@ -110,7 +123,7 @@ void testInvalidInputsAreDistinguished() {
     const auto badTolerance = footballsim::encloseSphereCapsuleContactGeometry(
         {-1.0, 0.0, 0.0}, {}, {}, 1.0, 0.5,
         {{0.0, -2.0, 0.0}, {0.0, 2.0, 0.0}, 0.5}, {},
-        Interval::bounds(0.0, 0.0), {0.0, 1e-5, 1e-8});
+        Interval::bounds(0.0, 0.0), {0.0, 1e-5, 1e-5, 1e-8});
 
     expect(badBracket.status == CertifiedGeometryStatus::InvalidInput,
            "event-time interval outside normalized range is invalid input");
@@ -133,6 +146,7 @@ int main() {
     testStaticSideContactProducesEnclosure();
     testMovingGeometryUsesOneSharedTimeInterval();
     testWideTimeBracketFailsTolerance();
+    testSharedTimeResidualMustMeetItsOwnTolerance();
     testDegenerateCapsuleIsTreatedAsSphere();
     testNearAxisNormalFailsClosed();
     testOverlyStrictToleranceReturnsUncertain();
