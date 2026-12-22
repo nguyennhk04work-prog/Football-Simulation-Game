@@ -1,7 +1,7 @@
 # QLDA-004 — Báo cáo trạng thái dự án
 
 - **Mã tài liệu:** QLDA-004
-- **Phiên bản:** 1.2.3
+- **Phiên bản:** 1.2.4
 - **Trạng thái:** ĐÃ XÁC MINH tại thời điểm 2026-12-22
 - **Ngày cập nhật:** 2026-12-22
 - **Mục đích:** Điểm bắt đầu nhanh cho mọi cuộc trò chuyện và phiên làm việc mới.
@@ -40,6 +40,13 @@ Không được mô tả các đề xuất này là quyết định chính thứ
 - Chưa có bản build game được xác minh.
 - Chưa có prototype bóng/cầu thủ/AI hoặc kết quả benchmark được xác minh.
 - Cấu hình PC mới được mô tả chung là cấu hình cao; model CPU/GPU/RAM/SSD chưa được ghi nhận.
+
+## 4.1 Cập nhật AUD-002 W1 gần nhất
+
+- Nhóm FT có thêm kiểm tra cấu trúc draft chống trùng canonical event ID, canonical opportunity ID và denominator membership; 3 kiểm thử âm mới đã chạy qua GitHub Actions run #61.
+- Production validator/schema v0.4.0 không thay đổi; typed draft v0.5.0 chưa được đưa vào CLI/CI như contract sản xuất.
+- Coverage toàn W1 vẫn là 5/67 scenario rows có fixture + production CLI; 17/67 ở mức typed draft partial; 45/67 design-only. FT vẫn chờ domain/measurement review.
+- Không có thay đổi điểm thuộc tính, OVR/G10 hoặc runtime gameplay.
 
 ## 5. Phạm vi rà soát nhiều cuộc trò chuyện
 Đã rà soát repository và phần ngữ cảnh hội thoại hiện có. Không thể khẳng định đã đọc toàn bộ hai cuộc trò chuyện khác chỉ dựa trên việc chúng thuộc cùng Project. Những quyết định chỉ tồn tại trong lịch sử hai cuộc trò chuyện nhưng chưa được đưa vào ngữ cảnh hoặc tài liệu vẫn có thể chưa được hợp nhất. Xem [Báo cáo rà soát và hợp nhất](BAO_CAO_RA_SOAT_HOP_NHAT.md).
