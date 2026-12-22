@@ -571,6 +571,41 @@ void testAcceleratedTwoPlayerManifoldCommitsAtomically() {
            "multi-contact commit conserves requested simulation time");
 }
 
+void testAcceleratedTargetsShareOneCertifiedManifoldTime() {
+    auto input = simultaneousAcceleratedPlayersInput();
+    input.ballAcceleration = {};
+    for (auto& target : input.players) {
+        target.externalAcceleration = {-0.2, 0.0, 0.0};
+        target.body.inverseMass = 1.0;
+    }
+    const auto result = stepWorld(input);
+    expect(result.status == WorldStepStatus::NumericalUncertainty,
+           "post-manifold touching transition remains fail-closed until Phase D");
+    expect(result.events.size() == 2U,
+           "two accelerated targets are committed in one shared-time manifold");
+    if (result.events.size() == 2U) {
+        expect(result.events[0].playerId == 10U && result.events[1].playerId == 20U,
+               "accelerated target manifold preserves stable ID ordering");
+        near(result.events[0].timeSeconds, result.events[1].timeSeconds,
+             "accelerated targets share one representative event time");
+        expect(result.events[0].timeSecondsBracket.has_value() &&
+                   result.events[1].timeSecondsBracket.has_value() &&
+                   result.events[0].timeSecondsBracket->contains(result.events[0].timeSeconds) &&
+                   result.events[1].timeSecondsBracket->contains(result.events[1].timeSeconds),
+               "accelerated target manifold retains certified absolute time brackets");
+        expect(result.events[0].normalImpulse + result.events[1].normalImpulse > 0.0,
+               "accelerated target manifold solves a nonzero coupled impact");
+    }
+    for (const auto& target : result.players) {
+        expect(target.externalAcceleration.x == -0.2,
+               "manifold commit preserves each target's external acceleration");
+        expect(target.body.velocity.isFinite(),
+               "manifold commit leaves finite target velocity");
+    }
+    near(result.elapsedSeconds + result.remainingSeconds, input.durationSeconds,
+         "accelerated target manifold preserves unprocessed remainder");
+}
+
 void testAcceleratedTwoPlayerManifoldIsPermutationInvariant() {
     auto firstInput = simultaneousAcceleratedPlayersInput();
     auto secondInput = firstInput;
@@ -875,6 +910,7 @@ int main() {
     testAcceleratedBallRejectsUnsupportedRestingContact();
     testAcceleratedStaticPlaneRestingSupportCancelsGravity();
     testAcceleratedTwoPlayerManifoldCommitsAtomically();
+    testAcceleratedTargetsShareOneCertifiedManifoldTime();
     testAcceleratedTwoPlayerManifoldIsPermutationInvariant();
     testAcceleratedObliqueDynamicPlayerManifold();
     testAcceleratedThreePlayerManifold();
