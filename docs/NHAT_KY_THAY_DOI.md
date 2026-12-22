@@ -442,3 +442,11 @@
 - Foot proxy geometry, impulse/mass, trap retention and all physical tuning remain caller supplied. No animated foot rig, swing mechanics or empirical calibration is claimed.
 - GitHub Actions [C++ Simulation Core run #47](https://github.com/nguyennhk04work-prog/Football-Simulation-Game/actions/runs/51043351727) SUCCESS on commit `852603d3f2ebcbce25e8d226135396a77fb35f71`.
 - CMake Configure, warning-as-error Build and all CTest suites passed, including `ball_foot_action_tests`. See DOC-083.
+
+
+## CHG-157 — Capsule Foot Contact Proxy (2026-12-22)
+
+- Replaced the spherical foot proxy in `BallFootActionInput` with a caller-positioned `CapsuleCollider` and switched the gate to the existing sphere/capsule contact query.
+- The capsule segment can represent an elongated foot/ankle contact region while keeping dimensions and world-space endpoints caller supplied.
+- Extended tests with contact along the capsule segment and normal orientation. Existing overlap, separation and exact-touch cases now run through the capsule query.
+- GitHub Actions verification pending. The proxy remains geometric only; no limb animation, foot orientation solver or empirical calibration is claimed.
