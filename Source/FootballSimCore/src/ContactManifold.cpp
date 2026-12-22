@@ -169,6 +169,102 @@ SharedEventTimeSelection selectSharedContactEventTime(
     return {SharedEventTimeStatus::Selected, selected};
 }
 
+
+SharedGeometryManifoldResult certifySharedContactGeometryManifold(
+    const Vec3& sphereStartCenter,
+    const Vec3& sphereInitialVelocity,
+    const Vec3& sphereAcceleration,
+    double durationSeconds,
+    double sphereRadius,
+    const std::vector<SharedGeometryCandidate>& candidates,
+    double maxTemporalHullWidth,
+    const CertifiedContactGeometryTolerances& tolerances
+) noexcept {
+    SharedGeometryManifoldResult result{};
+    if (!sphereStartCenter.isFinite() || !sphereInitialVelocity.isFinite() ||
+        !sphereAcceleration.isFinite() || !std::isfinite(durationSeconds) ||
+        durationSeconds < 0.0 || !std::isfinite(sphereRadius) ||
+        sphereRadius <= 0.0 || !std::isfinite(maxTemporalHullWidth) ||
+        maxTemporalHullWidth <= 0.0) {
+        result.status = SharedGeometryManifoldStatus::InvalidInput;
+        return result;
+    }
+    if (candidates.empty()) {
+        result.status = SharedGeometryManifoldStatus::NoContacts;
+        return result;
+    }
+
+    std::vector<ContactTimeCandidate> timeCandidates;
+    timeCandidates.reserve(candidates.size());
+    for (const auto& candidate : candidates) {
+        if (!candidate.capsuleAtStart.segmentStart.isFinite() ||
+            !candidate.capsuleAtStart.segmentEnd.isFinite() ||
+            !std::isfinite(candidate.capsuleAtStart.radius) ||
+            candidate.capsuleAtStart.radius <= 0.0 ||
+            !candidate.capsuleVelocity.isFinite()) {
+            result.status = SharedGeometryManifoldStatus::InvalidInput;
+            return result;
+        }
+        timeCandidates.push_back({candidate.targetKind, candidate.targetId,
+                                  candidate.featureId, candidate.timeFraction});
+    }
+
+    const ContactTimeCluster cluster =
+        clusterEarliestContactTimes(timeCandidates, maxTemporalHullWidth);
+    if (cluster.status == TimeClusterStatus::NoContacts) {
+        result.status = SharedGeometryManifoldStatus::NoContacts;
+        return result;
+    }
+    if (cluster.status == TimeClusterStatus::InvalidInput) {
+        result.status = SharedGeometryManifoldStatus::InvalidInput;
+        return result;
+    }
+    if (cluster.status != TimeClusterStatus::Clustered) {
+        result.status = SharedGeometryManifoldStatus::Uncertain;
+        return result;
+    }
+
+    const SharedEventTimeSelection selection =
+        selectSharedContactEventTime(cluster.commonIntersection);
+    if (selection.status != SharedEventTimeStatus::Selected) {
+        result.status = selection.status == SharedEventTimeStatus::InvalidInput
+            ? SharedGeometryManifoldStatus::InvalidInput
+            : SharedGeometryManifoldStatus::Uncertain;
+        return result;
+    }
+
+    const numeric::Interval sharedTime = numeric::Interval::point(selection.timeFraction);
+    if (!sharedTime.isValid() ||
+        !cluster.commonIntersection.contains(selection.timeFraction)) {
+        result.status = SharedGeometryManifoldStatus::Uncertain;
+        return result;
+    }
+
+    result.contacts.reserve(cluster.candidateIndices.size());
+    for (const std::size_t index : cluster.candidateIndices) {
+        const auto& candidate = candidates[index];
+        const auto geometry = encloseSphereCapsuleContactGeometry(
+            sphereStartCenter, sphereInitialVelocity, sphereAcceleration,
+            durationSeconds, sphereRadius, candidate.capsuleAtStart,
+            candidate.capsuleVelocity, sharedTime, tolerances);
+        if (geometry.status != CertifiedGeometryStatus::Certified) {
+            result.contacts.clear();
+            result.status = geometry.status == CertifiedGeometryStatus::InvalidInput
+                ? SharedGeometryManifoldStatus::InvalidInput
+                : SharedGeometryManifoldStatus::Uncertain;
+            return result;
+        }
+        result.contacts.push_back({candidate.targetKind, candidate.targetId,
+                                   candidate.featureId, geometry});
+    }
+
+    result.sharedTimeFraction = selection.timeFraction;
+    result.commonIntersection = cluster.commonIntersection;
+    result.temporalHull = cluster.temporalHull;
+    result.status = SharedGeometryManifoldStatus::Certified;
+    return result;
+}
+
 ContactTimeCluster clusterEarliestContactTimes(
     const std::vector<ContactTimeCandidate>& candidates,
     double maxHullWidth
