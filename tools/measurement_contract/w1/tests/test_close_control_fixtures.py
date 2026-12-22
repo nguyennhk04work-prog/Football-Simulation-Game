@@ -9,6 +9,7 @@ from tools.measurement_contract.w1.cli import validate_file
 ROOT = Path(__file__).resolve().parents[4]
 FIXTURE = ROOT / "fixtures" / "aud002_w1" / "tech_03" / "CC-01_multi_touch_sequence_synthetic.json"
 CC03_FIXTURE = ROOT / "fixtures" / "aud002_w1" / "tech_03" / "CC-03_intentional_release_synthetic.json"
+CC05_FIXTURE = ROOT / "fixtures" / "aud002_w1" / "tech_03" / "CC-05_tracking_dropout_synthetic.json"
 
 
 class CloseControlFixtureTests(unittest.TestCase):
@@ -50,6 +51,34 @@ class CloseControlFixtureTests(unittest.TestCase):
         self.assertEqual("NOT_CALIBRATED", intent["confidence"])
         self.assertEqual("CC03-EV-RELEASE", intent["target_id"])
 
+
+    def test_cc05_tracking_dropout_is_valid_and_partial(self):
+        result = validate_file(CC05_FIXTURE)
+        self.assertEqual("VALID", result["status"], result.get("errors"))
+        item = json.loads(CC05_FIXTURE.read_text(encoding="utf-8"))
+        opportunity = item["opportunities"][0]
+        self.assertEqual("PARTIAL", opportunity["observation_state"])
+        censored = next(x for x in opportunity["endpoint_assessments"] if x["endpoint_id"] == "ball_player_distance_touch_3")
+        self.assertEqual("CENSORED", censored["assessment_state"])
+        self.assertIsNone(censored.get("observation_id"))
+        self.assertIs(censored["expected_absent_observation"], True)
+
+    def test_cc05_preserves_observed_values_without_imputing_dropout(self):
+        item = json.loads(CC05_FIXTURE.read_text(encoding="utf-8"))
+        distances = [x for x in item["observations"] if x["variable_id"] == "ball_player_distance"]
+        self.assertEqual(2, len(distances))
+        self.assertEqual({"VALID"}, {x["quality_state"] for x in distances})
+        self.assertEqual({"ASSESSED"}, {x["assessment_state"] for x in distances})
+        self.assertEqual(2, len([x for x in item["opportunities"][0]["endpoint_assessments"] if x["assessment_state"] == "ASSESSED"]))
+        self.assertFalse(any(x.get("value") == 0 for x in distances))
+
+    def test_cc05_dropout_is_separate_from_control_loss(self):
+        item = json.loads(CC05_FIXTURE.read_text(encoding="utf-8"))
+        gap = item["scenario"]["conditions"]["tracking_dropout"]
+        self.assertEqual("DROPPED", gap["state"])
+        self.assertEqual({"BALL_POSITION", "PLAYER_POSITION"}, set(gap["affected_streams"]))
+        self.assertEqual("TRACKING_DROPOUT", item["opportunities"][0]["endpoint_assessments"][-1]["reason_code"])
+        self.assertEqual("PARTIAL", item["opportunities"][0]["observation_state"])
 
 if __name__ == "__main__":
     unittest.main()
