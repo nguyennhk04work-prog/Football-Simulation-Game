@@ -27,3 +27,13 @@ target_compile_options(football_sim_core_tests PRIVATE
     $<$<CXX_COMPILER_ID:MSVC>:/W4;/WX>
 )
 add_test(NAME football_sim_core_tests COMMAND football_sim_core_tests)
+
+add_executable(ball_motion_tests
+    Tests/FootballSimCore/BallMotionTests.cpp
+)
+target_link_libraries(ball_motion_tests PRIVATE football_sim_core)
+target_compile_options(ball_motion_tests PRIVATE
+    $<$<CXX_COMPILER_ID:GNU,Clang>:-Wall;-Wextra;-Wpedantic;-Werror>
+    $<$<CXX_COMPILER_ID:MSVC>:/W4;/WX>
+)
+add_test(NAME ball_motion_tests COMMAND ball_motion_tests)
