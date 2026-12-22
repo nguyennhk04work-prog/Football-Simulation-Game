@@ -212,3 +212,10 @@ Trước khi thay đổi nội dung đã duyệt, kiểm tra sổ quyết địn
 - Có yêu cầu actor-observation envelope cho các phép đo nhận thức/khai thác khoảng trống; không chấm theo thông tin toàn tri mà tác nhân không thể quan sát.
 - Cả DOC-052 và DOC-053 đều chưa tạo formal measure IDs, chưa xác lập thresholds/0–99, chưa thay đổi data class, OVR hay runtime binding.
 - Bước tiếp theo: rà soát tính nhất quán giữa 21 candidate contracts với workbook (đặc biệt đơn vị, cửa sổ sự kiện, opportunity denominator và các cặp overlap); sau đó chuyển từng nhóm đã đủ định nghĩa thành measure registry và validator fixtures. Chỉ code những hợp đồng đã có căn cứ, không tự điền giả định vào các trường TBD.
+
+### Ghi nhận audit nhất quán W1 — DOC-054
+- Đối chiếu backlog, DOC-052, DOC-053 và workbook AUD-002 V2.1 sheet 27: 21/21 ID W1 được bao phủ đúng một lần, không trùng.
+- Phát hiện 16/21 dòng ma trận đo W1 còn generic/underspecified; năm dòng có wording cụ thể hơn nhưng vẫn chưa phải measurement contract được duyệt.
+- Hai mismatch cần project owner review: ATTR_PHY_02 có construct là tốc độ tối đa nhưng method text nghiêng về hiệu suất/chi phí vận động; ATTR_ATTACK_04 có construct là canh thời điểm chạy nhưng method text lại lặp mô tả duy trì/chi phí thể chất.
+- DOC-054 ghi nhận đề xuất làm rõ; chưa tự sửa workbook nguồn và chưa tạo formal measure IDs.
+- Điểm tiếp tục kế tiếp: lập source correction proposal có kiểm soát cho hai mismatch, đồng thời làm rõ 16 dòng generic theo từng construct; chỉ sau khi các trường measure/event/opportunity/unit/annotation được chốt mới tạo registry và validator W1.
