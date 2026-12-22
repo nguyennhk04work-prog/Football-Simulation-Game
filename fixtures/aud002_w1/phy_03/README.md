@@ -1,7 +1,7 @@
 # AUD-002 W1 — PHY_03 vertical-slice fixtures
 
 - Package: `AUD002_W1_PHY03_SYNTHETIC_SLICE`
-- Schema candidate: DOC-063 v0.3.0
+- Schema candidate: DOC-063 v0.4.0
 - Protocol reference: DOC-061 v0.2.0
 - Scenario matrix reference: DOC-062 v0.2.0
 - Scope: three synthetic fixtures for ATTR_PHY_03 / agility, PREPLANNED stratum only.
@@ -32,7 +32,8 @@
 - [x] Native units are retained and raw observations are not collapsed into a composite.
 - [x] Event-type and observation-variable references resolve to explicitly synthetic, versioned vocabularies.
 - [x] The invalid trial is not converted to zero/failure or included in the denominator.
-- [x] The censored trial preserves its eligible opportunity and does not fabricate stabilization.
+- [x] The censored trial preserves its eligible opportunity cohort membership, excludes only the unobserved stabilization endpoint from its complete-case denominator, and does not fabricate stabilization.
+- [x] Opportunity-cohort and endpoint-assessable denominator memberships are separate and versioned.
 - [x] All actors and observations are synthetic.
 - [ ] Domain/measurement reviewer approval.
 - [ ] Machine-enforced JSON Schema and W1 validator implementation.
