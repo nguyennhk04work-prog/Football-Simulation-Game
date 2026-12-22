@@ -1,0 +1,102 @@
+# DOC-098 — Coupled dynamic persistent support for ball-player contacts
+
+- **Mã tài liệu:** DOC-098
+- **Phiên bản:** 0.1.0
+- **Ngày:** 2026-12-22
+- **Trạng thái:** ENGINEERING PROPOSAL — CHỜ PROJECT OWNER DUYỆT
+- **Phụ thuộc:** DOC-093, DOC-095, DOC-097, DEC-030
+
+## 1. Mục tiêu
+
+Mở rộng persistent support từ capsule prescribed/kinematic (`inverseMass == 0`) sang cầu thủ động có `inverseMass > 0`, để bóng và cầu thủ cùng nhận gia tốc hỗ trợ theo định luật phản lực, không coi cầu thủ động như vật cản bất động.
+
+DOC-098 là đề xuất cho support force/acceleration liên tục. Không thay đổi DOC-096 impact impulse path và không thêm friction.
+
+## 2. Trạng thái hiện tại
+
+- DOC-097 phase 1 đã xử lý persistent support của prescribed translating capsules (`inverseMass == 0`) bằng support acceleration projection, certified geometry enclosure và atomic commit.
+- `WorldPlayerBody` hiện có velocity và inverse mass nhưng chưa có external acceleration state.
+- World-Step chỉ tích phân gia tốc cho bóng; player capsules hiện tịnh tiến tuyến tính theo velocity.
+- Nếu một dynamic player cần phản lực để đỡ bóng, DOC-097 chủ động fail-closed vì nếu chỉ sửa vận tốc bóng thì sẽ vi phạm động lượng; nếu coi player đứng yên thì sai động lực học.
+- Certified sphere/capsule geometry hiện hỗ trợ sphere acceleration và capsule constant velocity; chưa có capsule translational acceleration.
+
+## 3. Phạm vi phase đầu đề xuất
+
+- Một ball sphere và một hoặc nhiều player capsules không xoay.
+- Dynamic support chỉ hoạt động khi ball và mọi target có effective inverse mass hợp lệ; nếu một constraint có tổng inverse mass bằng 0 thì fail-closed.
+- Player có external acceleration do caller cung cấp; support acceleration được giải riêng, không ghi đè external acceleration.
+- Mỗi support constraint dùng unilateral normal condition:
+  `dot(aBall - aPlayer, normal) >= 0`, với support multiplier không âm.
+- Solver giải coupled acceleration cho ball và toàn bộ dynamic player targets. Cùng một ball velocity/acceleration snapshot được dùng xuyên suốt manifold.
+- Hình học được chứng nhận trong relative frame với relative velocity và relative acceleration của ball so với capsule.
+- Support interval caller-supplied; mọi body position, velocity, capsule translation và elapsed/remaining time chỉ commit sau khi geometry + solver + time gates đều pass.
+- Kinematic supports của DOC-097 vẫn hoạt động như trường hợp inverse mass bằng 0 trong cùng solver nếu được Project Owner chấp thuận; nếu không, giữ hai adapter riêng.
+- Không friction, không positional correction, không angular response và không animation/rig reaction.
+
+## 4. Mô hình solver đề xuất
+
+Với contact i có normal n_i từ capsule tới bóng và support multiplier λ_i >= 0:
+
+- Ball acceleration: `aBall = aBallExternal + inverseMassBall * Σ(λ_i * n_i)`.
+- Player j acceleration: `aPlayer_j = aPlayerExternal_j - inverseMassPlayer_j * Σ(λ_i * n_i)` cho các contacts thuộc cùng player.
+- Constraint: relative normal acceleration không âm; complementarity giữa λ_i và residual phải được kiểm tra.
+- Effective inverse mass mỗi contact là `inverseMassBall + inverseMassPlayer_j`.
+- PGS chạy theo thứ tự stable player ID/feature ID, caller-supplied iteration budget và residual tolerance.
+- Nếu solver không hội tụ, không có body velocity/position nào được cập nhật.
+
+Đây là mô hình force/acceleration cho interval, không phải impact impulse. Không phát WorldContactEvent cho persistent support.
+
+## 5. Certified geometry cần mở rộng
+
+DOC-095 hiện chỉ mô hình capsule tịnh tiến đều. DOC-098 cần mở rộng enclosure để chấp nhận:
+- sphere initial velocity + external/support acceleration;
+- capsule initial velocity + external/support acceleration;
+- relative initial velocity và relative acceleration;
+- normalized interval [0,1] và caller-supplied point/normal/separation tolerances.
+
+Enclosure phải kiểm tra contact normal/point deviation và signed separation trên toàn proposed interval. Không dùng normal đầu interval như hằng số nếu deviation chưa được chứng nhận. Nếu một contact geometry không đạt, toàn manifold không commit.
+
+## 6. API/config candidate
+
+- Mở rộng `WorldPlayerBody` bằng external acceleration do caller cung cấp, hoặc một input acceleration map tách biệt nếu giữ data model hiện tại ổn định hơn.
+- Mở rộng persistent support config với maximum support interval, relative normal-speed tolerance, geometry tolerances, solver residual tolerance và iteration budget.
+- Không tạo default world-space tolerance, support duration hay solver tuning.
+- Tất cả vector, inverse mass, thời gian và tolerance phải finite; inverse mass không âm; effective inverse mass mỗi dynamic constraint phải dương.
+- Giữ source compatibility của aggregate initialization nếu có thể; nếu không thể, ghi rõ migration và cập nhật toàn bộ call sites/tests.
+
+## 7. Kiểm thử bắt buộc
+
+1. Một dynamic player đỡ bóng dưới trọng lực: cả ball và player nhận gia tốc hỗ trợ đúng chiều, không xuyên.
+2. Hai dynamic players cùng đỡ bóng: coupled solver thỏa mọi unilateral normal constraints.
+3. External player acceleration được cộng đúng, không bị support force ghi đè.
+4. Với external acceleration bằng 0, tổng momentum change do internal support force bảo toàn trong sai số số học đã quy định.
+5. Kinematic player (`inverseMass == 0`) tái hiện DOC-097 behavior.
+6. Ball hoặc player inverse mass bằng 0 xử lý đúng; effective inverse mass bằng 0 fail-closed.
+7. Separating contact không nhận support force giả.
+8. Mixed plane/player support tiếp tục fail-closed.
+9. Geometry enclosure không đạt: không body/time partial commit.
+10. Solver non-convergence và contact budget exhaustion: không body/time partial commit.
+11. Input permutation không đổi acceleration/velocity cuối và stable support ordering.
+12. Regression DOC-096 impacts, DOC-097 kinematic supports, non-accelerated path và time conservation không đổi.
+13. GCC, Clang, MSVC warning-as-error và toàn bộ CTest suites pass.
+
+## 8. Rủi ro và giới hạn
+
+- **Thiếu player acceleration state:** không được giả định player chỉ có velocity nếu caller có external acceleration.
+- **Coupled constraints:** một support force tác động lên ball và player, có thể ảnh hưởng các contact khác cùng manifold; solver phải giải coupled, không giải độc lập từng cặp.
+- **Momentum:** không được cập nhật ball mà bỏ qua phản lực player.
+- **Geometry interval dependency:** relative-frame enclosure cần tránh interval widening giả khi bodies có acceleration tương quan.
+- **Dynamic support transition:** khi contact tách ra hoặc impact mới xuất hiện, chuyển đúng về CCD/impact path; nếu không chứng nhận được thì fail-closed.
+- **Gameplay semantics:** capsule translational acceleration chưa tương đương articulated body/foot contact; không được tuyên bố mô phỏng lực chân hoặc animation thực.
+- Không bao gồm friction, rolling, spin, Magnus, angular response, capsule rotation, positional correction, foot/leg rig mapping hoặc gameplay calibration.
+
+## 9. Nội dung cần Project Owner duyệt
+
+1. Chấp thuận mô hình coupled support acceleration với unilateral normal constraints và support multipliers không âm, cập nhật đồng thời ball + dynamic player.
+2. Chấp thuận bổ sung external acceleration do caller cung cấp cho player bodies; support acceleration không ghi đè external acceleration.
+3. Chấp thuận mở rộng DOC-095 geometry enclosure sang capsule translational acceleration và relative-frame certification trên toàn support interval.
+4. Chấp thuận giữ friction, positional correction, angular response và articulated/animation reaction ngoài phạm vi phase đầu.
+5. Chấp thuận fail-closed cho effective inverse mass bằng 0, mixed plane/player support, geometry/solver uncertainty; không partial body/time commit.
+6. Chấp thuận dùng caller-supplied support interval, normal-speed threshold, geometry tolerances, residual tolerance và solver budget; không tự đặt defaults.
+
+**Lưu ý:** Duyệt DOC-098 chỉ cho phép triển khai proposal phase đầu; không đồng nghĩa dynamic player support đã được triển khai, kiểm thử hoặc nghiệm thu.
