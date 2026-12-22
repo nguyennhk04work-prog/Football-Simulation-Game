@@ -66,7 +66,7 @@ Trước khi thay đổi nội dung đã duyệt, kiểm tra sổ quyết địn
 
 
 ## 8. Lộ trình thiết kế vừa hợp nhất
-Đã tiếp nhận bản lộ trình 10 giai đoạn, PSCIS, Player DNA, AI nhận thức, Box Draw và kinh tế cày chay. Chi tiết nằm trong DOC-005 và DOC-011 đến DOC-013. Các DEC-014 đến DEC-026 hiện là ĐỀ XUẤT, chưa được duyệt.
+Đã tiếp nhận bản lộ trình 10 giai đoạn, PSCIS, Player DNA, AI nhận thức, Box Draw và kinh tế cày chay. Chi tiết nằm trong DOC-005 và DOC-011 đến DOC-013. DEC-014 đến DEC-026 đã được người dùng duyệt theo biên bản trong QLDA-002; phạm vi và các điều kiện chờ prototype vẫn áp dụng.
 
 **Ưu tiên thiết kế kế tiếp được đề xuất:** hoàn thiện bộ máy AI nhận thức và từ điển chỉ số. Chưa tiến hành chấm chỉ số cầu thủ hoặc gán DNA trước khi xác minh danh tính, mùa, CLB và nguồn dữ liệu.
 
@@ -97,3 +97,30 @@ Trước khi thay đổi nội dung đã duyệt, kiểm tra sổ quyết địn
 2. Thiết kế physical schema DB V1 từ DOC-004/DOC-016, giữ versioning, provenance, constraint và migration.
 3. Xây validator/import test và DB integration test bằng dữ liệu mẫu có nhãn SAMPLE.
 4. Sau khi nền dữ liệu qua cổng kiểm thử, triển khai prototype vật lý/chuyển động theo DEC-026; chưa mở OVR/G10.
+
+
+## 10. Cập nhật sau phiên nạp nguồn và tiếp tục AUD-002 — 2026-12-22
+
+### Nguồn đã đối chiếu
+- README, QLDA-002 sổ quyết định, QLDA-005 nhật ký thay đổi, danh mục tài liệu và workbook AUD-002 V2.1 trong Project.
+- Workbook được kiểm tra trực tiếp: 39 sheet; các sheet 33–35 mô tả 28 ràng buộc khái niệm, 22 fixture/kịch bản tham chiếu và giới hạn kiểm thử; sheet 36–38 ánh xạ 88 thuộc tính, truy vết subsystem và đối chiếu cấu trúc.
+- GitHub hiện có DOC-035 đến DOC-043 cho overlap review; DOC-043 là phân tích OVL-008.
+
+### Tiến độ AUD-002
+- 88/88 thuộc tính có candidate brief coverage; 14 cụm overlap được ghi nhận.
+- Đã có review ranh giới chi tiết cho OVL-001 đến OVL-008 (DOC-036 đến DOC-043).
+- Các tài liệu review vẫn là đề xuất domain-review; chưa phê duyệt merge/keep-distinct cuối cùng hoặc measurement contract.
+- Không có tuyên bố kiểm chứng thực nghiệm, calibration 0–99, DB integration hay runtime/gameplay binding từ các tài liệu này.
+
+### Trạng thái sản phẩm và quyết định
+- DEC-011/DEC-026: Unreal Engine 5.9, C++/Blueprint/Motion Matching được duyệt cho thử nghiệm prototype; Unity dự phòng; engine sản phẩm cuối chưa khóa.
+- Repository vẫn ở tiền sản xuất; chưa xác minh project Unreal, build hoặc prototype chạy được.
+- Workbook AUD-002 V2.1 là nguồn Project; chưa được commit nhị phân lên GitHub.
+- OVR/G10 và runtime binding vẫn khóa theo các cổng bằng chứng đã quy định.
+
+### Ưu tiên tiếp theo
+1. Tiếp tục review các cụm OVL-009 đến OVL-014, bắt đầu OVL-009 (tackling và ball-winning).
+2. Sau khi hoàn tất 14 cụm, tổng hợp quyết định domain-review theo từng thuộc tính và cặp overlap để người dùng duyệt.
+3. Chuyển các construct được duyệt thành measurement contract; mở rộng validator và fixtures.
+4. Thiết kế/kiểm thử physical schema và DB integration bằng dữ liệu SAMPLE; chưa nhập dữ liệu cầu thủ chưa xác minh.
+5. Tiếp tục chuẩn bị prototype theo DEC-026, nhưng không báo cáo build/test cho tới khi thực sự chạy và có bằng chứng.
