@@ -579,8 +579,9 @@ void testAcceleratedTargetsShareOneCertifiedManifoldTime() {
         target.body.inverseMass = 1.0;
     }
     const auto result = stepWorld(input);
-    expect(result.status == WorldStepStatus::NumericalUncertainty,
-           "post-manifold touching transition remains fail-closed until Phase D");
+    expect(result.status == WorldStepStatus::Completed &&
+               result.remainingSeconds == 0.0,
+           "certified post-impact separation completes the remaining interval");
     expect(result.events.size() == 2U,
            "two accelerated targets are committed in one shared-time manifold");
     if (result.events.size() == 2U) {
