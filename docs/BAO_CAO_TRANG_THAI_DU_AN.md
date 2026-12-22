@@ -550,3 +550,8 @@ Trước khi thay đổi nội dung đã duyệt, kiểm tra sổ quyết địn
 - All configured steps passed: Python compile, W0 unit tests, 88-attribute registry structure validation, isolated W1 schema/semantic tests and five PHY_03 synthetic CLI fixtures.
 - Draft-only guard now rejects detection and decision after an explicitly recorded cue closure; equality at closure is accepted. Four synthetic tests cover these boundaries.
 - Coverage remains 5/67 executable, 17/67 typed-draft partial, 45/67 design-only. The shared semantic tests do not increase row-specific fixture coverage. No cue timeout/closure is inferred; production v0.4.0, source definitions, scoring, OVR/G10 and gameplay runtime remain unchanged.
+
+
+### AUD-002 W1 — shared first-touch phase chronology boundary tests
+- Thêm ba test tổng hợp cho các biên đã được semantic validator triển khai: incoming observation đúng thời điểm first contact bị từ chối; contact observation sau first contact bị từ chối; post-contact observation sau first contact được chấp nhận.
+- Đây là kiểm thử boundary cho quy tắc ordering hiện hữu, không phải định nghĩa mới về reception lifecycle/post-contact horizon. CI đang chờ; production v0.4.0, DEC-027, source definitions, scoring, OVR/G10 và gameplay runtime không đổi.
