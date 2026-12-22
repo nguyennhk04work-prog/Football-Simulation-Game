@@ -1,7 +1,7 @@
 # QLDA-004 — Báo cáo trạng thái dự án
 
 - **Mã tài liệu:** QLDA-004
-- **Phiên bản:** 1.3.10
+- **Phiên bản:** 1.3.11
 - **Trạng thái:** ĐÃ XÁC MINH tại thời điểm 2026-12-22
 - **Ngày cập nhật:** 2026-12-22
 - **Mục đích:** Điểm bắt đầu nhanh cho mọi cuộc trò chuyện và phiên làm việc mới.
@@ -938,3 +938,12 @@ Trước khi thay đổi nội dung đã duyệt, kiểm tra sổ quyết địn
 - Added validation test rejecting non-finite foot translation. GitHub Actions [run #56](https://github.com/nguyennhk04work-prog/Football-Simulation-Game/actions/runs/51048752156) SUCCESS on commit `f0c83c207d882216c85af2972fdcbc021ae24954`; Configure, warning-as-error Build and all CTest suites passed.
 - Scope remains constant linear translation; rotation, deformation, accelerated motion and empirical calibration are not included.
 - Technical record: DOC-085.
+
+ 
+## 48. Swept Ball–Player Contact Response — GitHub Actions #57/#58 SUCCESS (2026-12-22)
+
+- Added `resolveSweptBallPlayerContact()`: continuous sphere/capsule time-of-impact detection followed by normal impulse and Coulomb friction response.
+- Handles both fast ball motion into a stationary player capsule and linear player-capsule translation into a stationary ball. A clear miss leaves body velocities unchanged.
+- GitHub Actions [run #57](https://github.com/nguyennhk04work-prog/Football-Simulation-Game/actions/runs/51049189116) SUCCESS on commit `523bc0642d8f45fedbc9005fa422df10189b8941`; [run #58](https://github.com/nguyennhk04work-prog/Football-Simulation-Game/actions/runs/51049231462) SUCCESS on commit `2a6ce8e7ff701caf3a22e048758a45ba007491b2`. Configure, warning-as-error Build and all CTest suites passed.
+- This is a single-contact primitive at earliest TOI; no positional correction or remainder-of-step integration is performed. Caller must keep body velocities consistent with displacement/time interval.
+- Multi-contact, angular/rotational response, animation integration and empirical calibration remain open. Technical record: DOC-086.
