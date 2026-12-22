@@ -1,7 +1,7 @@
 # DOC-073 — AUD-002 W1 Schema v0.5.0 Typed Extension Draft
 
 - **Document ID:** DOC-073
-- **Version:** 0.1.1
+- **Version:** 0.1.2
 - **Date:** 2026-12-22
 - **Status:** ADDITIVE SCHEMA DRAFT — STRUCTURAL SHAPES ONLY; NOT APPROVED OR WIRED INTO CI
 - **Artifact:** `schemas/aud002_w1/fixture.schema.v0.5.0.draft.json`
@@ -153,3 +153,7 @@ The isolated semantic harness now also:
 Synthetic positive/negative tests cover valid decision references, decision before cue onset, duplicate cue ID and detection before non-cue opportunity. GitHub Actions [run #52](https://github.com/nguyennhk04work-prog/Football-Simulation-Game/actions/runs/51011171685) SUCCESS; the W1 test stage reports 44 tests passing, and the complete pipeline including registry structure and the three existing PHY_03 fixtures passed.
 
 The harness still does not validate feasible-action-set contents or selected-action membership: those require an approved action-set namespace and semantics. It also does not infer cue closure/timeout or any performance score.
+
+### 8.2 CI verification — 2026-12-22
+
+GitHub Actions run [#61](https://github.com/nguyennhk04work-prog/Football-Simulation-Game/actions/runs/51014654468) completed **SUCCESS** after the three new shared-first-touch negative tests were added. The complete workflow passed compile checks, core measurement-contract tests, 88-attribute registry structure validation, W1 schema/semantic tests and the existing five PHY_03 CLI fixtures. This is engineering verification only; it does not promote the v0.5 draft into production.
