@@ -651,6 +651,14 @@
         "event_type_vocabulary_ref": {
           "type": "string",
           "minLength": 1
+        },
+        "source_system_id": {
+          "type": "string",
+          "minLength": 1
+        },
+        "source_event_id": {
+          "type": "string",
+          "minLength": 1
         }
       },
       "additionalProperties": true
