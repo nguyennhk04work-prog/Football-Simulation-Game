@@ -1,9 +1,9 @@
 # DOC-097 — Certified persistent support for translating player capsules
 
 - **Mã tài liệu:** DOC-097
-- **Phiên bản:** 0.1.0
+- **Phiên bản:** 0.2.0
 - **Ngày:** 2026-12-22
-- **Trạng thái:** ENGINEERING PROPOSAL — CHỜ PROJECT OWNER DUYỆT
+- **Trạng thái:** PROJECT OWNER APPROVED — PHASE 1 IMPLEMENTATION IN PROGRESS
 - **Phụ thuộc:** DOC-093, DOC-094, DOC-095, DOC-096, DEC-030
 
 ## 1. Mục tiêu
@@ -86,7 +86,7 @@ Thiếu, không hữu hạn hoặc không hợp lệ phải fail closed hoặc i
 - **Partial support application:** gather/certify/solve trước, commit một lần.
 - **Tuning chưa hiệu chuẩn:** không thêm defaults cho world units hoặc support interval.
 
-## 9. Nội dung cần Project Owner duyệt
+## 9. Nội dung Project Owner đã duyệt (2026-12-22)
 
 1. Chấp thuận phase đầu chỉ persistent support với player capsules inverseMass = 0, tịnh tiến đều, không xoay; dynamic player support tiếp tục fail-closed.
 2. Chấp thuận dùng certified geometry enclosure trên proposed support interval cùng caller-supplied tolerances.
@@ -94,4 +94,4 @@ Thiếu, không hữu hạn hoặc không hợp lệ phải fail closed hoặc i
 4. Chấp thuận transaction model gather → certify → solve → certify interval → atomic commit; khi một gate fail thì không advance thời gian.
 5. Chấp thuận không có default support duration, relative-speed threshold, geometry tolerance hoặc solver tuning trước world-scale calibration.
 
-**Lưu ý:** Duyệt DOC-097 chỉ cho phép triển khai proposal phase đầu; không đồng nghĩa persistent support đã được triển khai, kiểm thử hoặc nghiệm thu.
+**Lưu ý:** Project Owner đã duyệt phạm vi phase đầu. Việc triển khai hiện đang được kiểm thử; chưa tuyên bố nghiệm thu cho đến khi CI GCC/Clang/MSVC và các regression bắt buộc hoàn tất.
