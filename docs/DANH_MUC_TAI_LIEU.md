@@ -1,7 +1,7 @@
 # DOC-009 — Danh mục tài liệu chuẩn của dự án
 
 - **Mã tài liệu:** DOC-009
-- **Phiên bản:** 1.2.5
+- **Phiên bản:** 1.2.6
 - **Trạng thái:** ĐÃ XÁC MINH
 - **Ngày cập nhật:** 2026-12-22
 - **Định nghĩa:** Danh mục tra cứu tài liệu chính thức trong kho dự án.
@@ -53,3 +53,6 @@
 - Tên tệp có thể giữ thuật ngữ tiếng Anh để tương thích lịch sử/kỹ thuật; nội dung mới ưu tiên tiếng Việt.
 - DOC-014 xác nhận kết quả rà soát workbook; các kiến nghị trong báo cáo chưa phải quyết định thiết kế đã duyệt.
 - DOC-015 v0.1.7 là baseline khái niệm AUD-001 đã được duyệt; không đồng nghĩa schema vật lý/migration/import đã nghiệm thu.
+
+
+- DOC-016 v1.4.0 bổ sung ánh xạ logic 88 thuộc tính và truy vết subsystem (workbook V2.1); chưa phải schema vật lý hoặc xác nhận thực nghiệm. File workbook V2.1 chưa commit nhị phân lên GitHub.
