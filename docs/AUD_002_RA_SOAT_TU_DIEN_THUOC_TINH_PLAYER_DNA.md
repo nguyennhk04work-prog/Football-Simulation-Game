@@ -1,10 +1,10 @@
-<!-- DOC-016 | AUD-002 — Rà soát và chuẩn hóa từ điển thuộc tính Player DNA | Phiên bản 0.3.0 | BẢN RÀ SOÁT, CHỜ DUYỆT | 2026-12-22 -->
+<!-- DOC-016 | AUD-002 — Rà soát và chuẩn hóa từ điển thuộc tính Player DNA | Phiên bản 0.4.0 | BẢN RÀ SOÁT, CHỜ DUYỆT | 2026-12-22 -->
 
 # DOC-016 — AUD-002: Rà soát và chuẩn hóa từ điển thuộc tính Player DNA
 
 - Mã: DOC-016
-- Phiên bản: 0.3.0
-- Trạng thái: AUD-002 ĐANG TRIỂN KHAI; NHÓM KỸ THUẬT VÀ THỂ CHẤT CÓ BẢN NHÁP CHỜ DUYỆT
+- Phiên bản: 0.4.0
+- Trạng thái: AUD-002 ĐANG TRIỂN KHAI; NHÓM KỸ THUẬT, THỂ CHẤT VÀ TƯ DUY & TÂM LÝ CÓ BẢN NHÁP CHỜ DUYỆT
 - Ngày: 2026-12-22
 - Đầu vào: workbook V1.1 đã duyệt; DOC-011 v1.0.1; DOC-012 v1.0.1; DOC-014 v1.0.0.
 - Phạm vi: 88 thuộc tính trong sheet 04; đối chiếu taxonomy Player DNA chín nhóm; rà ranh giới với kỹ năng, đặc tính, archetype, hành vi AI và trạng thái phong độ.
@@ -166,3 +166,39 @@ Các ranh giới quan trọng:
 - Các cặp thuộc tính có tương quan phải chứng minh được khả năng phân biệt; nếu không, xem xét hợp nhất hoặc đổi cấu trúc biểu diễn sau khi có bằng chứng.
 - Trait thể chất chỉ cung cấp năng lực nền; fatigue, recovery state và injury state trong trận là biến trạng thái riêng, không được ghi đè vào hồ sơ mùa.
 - Chưa gán trọng số OVR và chưa cộng trực tiếp điểm thuộc tính vào kết quả trận đấu.
+
+
+## 12. AUD-002 — nhóm Tư duy & tâm lý: bản chuẩn hóa đề xuất
+
+**Trạng thái:** BẢN NHÁP THIẾT KẾ; CHƯA ĐƯỢC DUYỆT/CHƯA HIỆU CHUẨN.
+
+Đã lập định nghĩa thao tác cho 11/11 thuộc tính Tư duy & tâm lý trong workbook V1.5, sheet `20_AUD002_TU_DUY_TAM_LY`. Mỗi thuộc tính có ranh giới gần nghĩa, phân lớp dữ liệu, chiều giá trị, subsystem mô phỏng dự kiến, scenario test phân biệt và ghi chú đo lường. Sheet gốc `04_TU_DIEN_THUOC_TINH` được giữ nguyên.
+
+### 12.1. Phân lớp chức năng nhận thức đề xuất
+
+- **Thu nhận tín hiệu:** Nhận thức — phát hiện/nhận diện tín hiệu; Tập trung — duy trì chú ý và lọc nhiễu.
+- **Biểu diễn và dự báo:** Nhận thức không gian — biểu diễn vị trí/quan hệ; Phán đoán — ước lượng diễn biến có thể xảy ra.
+- **Đánh giá và lựa chọn:** Đánh giá rủi ro — ước lượng xác suất/hậu quả; Ra quyết định — chọn phương án hành động khả thi.
+- **Vận dụng chiến thuật và tạo phương án:** Tư duy chiến thuật — hiểu/vận dụng cấu trúc và chỉ dẫn; Sáng tạo — tạo phương án mới nhưng có giá trị.
+- **Điều chỉnh và điều tiết:** Thích nghi — cập nhật hành vi khi môi trường thay đổi; Bình tĩnh — duy trì chất lượng dưới áp lực.
+- **Ảnh hưởng tập thể:** Lãnh đạo — tác động đến phối hợp đồng đội qua giao tiếp và điều phối; cần mô hình quan hệ, không phải buff toàn đội cố định.
+
+### 12.2. Các điểm chồng lấn/rủi ro cần kiểm chứng
+
+1. **Nhận thức – Tập trung – Nhận thức không gian:** cần tách phát hiện tín hiệu, duy trì chú ý và biểu diễn quan hệ vị trí. Không dùng một biến perception tổng hợp để nhân nhiều lần cùng một lợi thế.
+2. **Phán đoán – Đánh giá rủi ro – Ra quyết định:** lần lượt là dự báo diễn biến, ước lượng xác suất/hậu quả và lựa chọn hành động. Phải dùng scenario có thể thay đổi riêng từng khâu.
+3. **Bình tĩnh – Tập trung:** áp lực có thể làm phân tán chú ý nhưng hai thuộc tính không đồng nhất; test phải có điều kiện gây áp lực và điều kiện gây nhiễu riêng.
+4. **Tư duy chiến thuật – Thích nghi:** một bên là hiểu/vận dụng cấu trúc, bên kia là cập nhật chính sách hành vi khi điều kiện thay đổi.
+5. **Sáng tạo – Ra quyết định:** sáng tạo mở rộng tập phương án; quyết định chọn phương án. Cần giữ riêng khâu sinh phương án và khâu chọn.
+6. **Lãnh đạo:** là năng lực tương tác xã hội/ảnh hưởng nhóm, phụ thuộc đồng đội và khả năng giao tiếp; không nên biểu diễn bằng bonus thuộc tính cá nhân áp lên toàn đội.
+7. **Chiều giá trị:** HIGHER_IS_BETTER chỉ áp dụng cho năng lực được định nghĩa đúng; không có nghĩa mọi hành động mạo hiểm, khác lạ hoặc quyết đoán đều tốt hơn.
+
+### 12.3. Điều kiện chấp nhận thiết kế
+
+- Mỗi thuộc tính phải tác động vào một khâu hoặc biến mô phỏng xác định; không chồng hiệu ứng trên cùng một tín hiệu/đầu ra.
+- Test nhận thức phải kiểm soát field of view, che khuất, khoảng cách, tốc độ sự kiện và nguồn thông tin hợp lệ.
+- Test dự báo phải chấm độ chính xác và calibration; test quyết định phải đánh giá lựa chọn theo ngữ cảnh, không theo kết quả may rủi cuối pha.
+- Test chiến thuật phải giữ riêng chất lượng chỉ dẫn HLV, năng lực đồng đội và khả năng thực thi cá nhân.
+- Test thích nghi phải có thay đổi môi trường rõ ràng; test bình tĩnh/tập trung phải phân lập áp lực cảm xúc và nhiễu chú ý.
+- Lãnh đạo phải đo cải thiện phối hợp có thể quan sát được so với đối chứng, đồng thời xét mức tín nhiệm và khả năng tiếp nhận tín hiệu của đồng đội.
+- Chưa gán trọng số OVR, chưa cộng trực tiếp điểm thuộc tính vào kết quả trận và chưa chốt mô hình tính điểm 0–99.
