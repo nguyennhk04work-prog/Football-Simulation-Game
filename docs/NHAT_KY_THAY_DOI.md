@@ -200,3 +200,6 @@
 
 
 | 2026-12-22 | CHG-059 | AUD-002 — rà soát chồng lấn 14 cụm thuộc tính | Tạo DOC-035 xác định 14 cụm rủi ro chồng lấn (first touch/close control; dribble/shield/pressure escape; passing; shooting; acceleration/agility; strength/power/jump; endurance/fatigue/recovery/economy; defensive cognition/action; tackle; goalkeeper high-ball; goalkeeper response; cognitive constructs; attacking space; weak foot). Tạo `data/measurement_contract/overlap_review.csv` và mở rộng validator để kiểm tra 14 cụm, ID thuộc tính tham chiếu tồn tại, không trùng ID trong cụm và chưa tự ý quyết định merge/validation. Bổ sung 5 test; chờ CI xác nhận. Đây là risk review, không phải kết luận thống kê hay quyết định gộp thuộc tính. | IMPLEMENTED — CI PENDING |
+
+
+| 2026-12-22 | CHG-060 | AUD-002 — xác nhận CI cho overlap review | GitHub Actions run #15 (50986627648), commit b87ad10be7450aa0f2ed91d0ad2a0a3985ad1c7a, SUCCESS. 35/35 unit tests PASS; attribute registry 88/88 STRUCTURAL PASS; brief coverage 88/88 STRUCTURAL PASS; overlap ledger 14/14 STRUCTURAL PASS. Validator xác nhận ID tham chiếu tồn tại trong registry và không trùng trong từng cụm. Không kết luận tính phân biệt/chồng lấn thực nghiệm. | VERIFIED — CI 35/35; REGISTRIES 88/88 + 88/88 + 14/14 |
