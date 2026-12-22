@@ -1,4 +1,5 @@
 #include "FootballSimCore/Collision.h"
+#include "FootballSimCore/CollisionResponse.h"
 
 #include <cmath>
 #include <exception>
@@ -13,6 +14,9 @@ using footballsim::sweepSphereAgainstSphere;
 using footballsim::sweepSphereAgainstCapsule;
 using footballsim::querySphereCapsuleContact;
 using footballsim::querySphereSphereContact;
+using footballsim::CollisionBodyState;
+using footballsim::resolveNormalImpulse;
+using footballsim::computePositionalCorrection;
 
 namespace {
 int failures = 0;
