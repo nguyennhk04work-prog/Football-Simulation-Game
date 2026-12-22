@@ -93,3 +93,7 @@
 - DOC-016 — `9c816155c405e76a839a18590b859ee5247b3462`
 - DOC-009 — `197319def4d099e28a02f5be34f668d1b949d140`
 - QLDA-005 — commit nhật ký hiện tại được lưu trong lịch sử Git; không tự tham chiếu SHA của chính commit này.
+
+
+| 2026-12-22 | CHG-024 | AUD-002 — đồng bộ workbook và kiểm tra toàn vẹn | Tạo workbook V1.7 với các sheet đặc tả 18–26 cho đủ 9 nhóm; chuẩn hóa enum phân lớp và chiều giá trị; kiểm tra 88/88 mã khớp danh mục gốc, không thiếu/thừa/trùng. DOC-016 mục 20 ghi rõ kết quả và giới hạn. File Excel đã tạo trong phiên làm việc nhưng CHƯA được commit lên repository; không ghi nhận là đã cập nhật file nhị phân trên GitHub. Chưa hiệu chuẩn 0–99/OVR/gameplay. | ĐÃ GHI NHẬN, CHỜ ĐỒNG BỘ FILE |
+
