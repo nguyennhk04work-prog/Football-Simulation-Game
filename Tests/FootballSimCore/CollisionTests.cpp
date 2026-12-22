@@ -578,7 +578,7 @@ void testAcceleratedSphereCapsuleFindsCurvedCylinderImpact() {
 
 void testAcceleratedSphereCapsuleDetectsTangencyAndEndpointCap() {
     const auto tangent=footballsim::sweepAcceleratedSphereAgainstTranslatingCapsule(
-        {-2.0,1.0,0.0},{4.0,0.0,0.0},{},1.0,0.5,
+        {-2.0,0.0,1.0},{4.0,0.0,0.0},{},1.0,0.5,
         {{0.0,-2.0,0.0},{0.0,2.0,0.0},0.5},{});
     expect(tangent.has_value(),"accelerated sphere detects quartic tangential contact");
     if(tangent) expectNear(tangent->timeFraction,0.5,"quartic tangent TOI is correct");
