@@ -1,0 +1,327 @@
+{
+  "schema_id": "AUD002_W1_FIXTURE",
+  "schema_version": "0.5.0",
+  "fixture_id": "FT-04",
+  "fixture_version": "0.1.0-draft",
+  "attribute_ids": [
+    "ATTR_TECH_02",
+    "ATTR_BALL_01"
+  ],
+  "protocol_refs": [
+    {
+      "document_id": "DOC-061",
+      "version": "0.2.0"
+    }
+  ],
+  "source_refs": [
+    {
+      "registry_id": "AUD-002",
+      "source_version": "UNAVAILABLE",
+      "definition_version": "UNAVAILABLE",
+      "availability_state": "UNAVAILABLE",
+      "reason": "V2.2 workbook binary was not available for independent inspection; this structural fixture uses no source-derived threshold or definition change."
+    }
+  ],
+  "scenario": {
+    "task_id": "PHY03-PREPLANNED-SYNTHETIC",
+    "episode_id": "AG01-EP-001",
+    "scenario_family": "AGILITY_PREPLANNED",
+    "description": "Synthetic valid preplanned direction-change trial; structural handling only.",
+    "conditions": {
+      "task_stratum": "PREPLANNED",
+      "turn_angle_deg": 90,
+      "side": "LEFT"
+    }
+  },
+  "environment": {
+    "simulation_build": "SYNTHETIC_FIXTURE_ONLY",
+    "physics_build": "SYNTHETIC_FIXTURE_ONLY",
+    "tracking_pipeline_version": "SYNTHETIC_FIXTURE_ONLY",
+    "coordinate_frame": "WORLD",
+    "timestamp_clock": "SIMULATION",
+    "timestamp_precision": "1ms",
+    "random_seed": 101
+  },
+  "actor": {
+    "actor_id": "SYNTH-PLAYER-01",
+    "role": "RECEIVER",
+    "team_id": "SYNTH-TEAM-A"
+  },
+  "opportunities": [
+    {
+      "opportunity_id": "FT-04-OP-001",
+      "episode_id": "FT-04-EP-001",
+      "attribute_id": "ATTR_TECH_02",
+      "eligibility_state": "INELIGIBLE",
+      "eligibility_rule_id": "DOC061_PHY03_VALID_PREPLANNED_TRIAL",
+      "rule_version": "0.2.0-candidate",
+      "eligibility_reason": "Synthetic fixture declares a preplanned trial with approach-speed validity adjudicated as valid.",
+      "observation_state": "NOT_ASSESSED",
+      "adjudication": {
+        "state": "CONFIRMED",
+        "method": "SYNTHETIC_FIXTURE_ANNOTATION",
+        "evidence_refs": [
+          "AG01-EV-APPROACH"
+        ]
+      },
+      "denominator_memberships": [
+        {
+          "denominator_id": "SHARED_FIRST_TOUCH_ELIGIBLE_COHORT",
+          "denominator_scope": "ELIGIBLE_OPPORTUNITY_COHORT",
+          "included": false,
+          "reason_code": "UNPLAYABLE_INPUT",
+          "rule_id": "DOC061_PHY03_VALID_PREPLANNED_TRIAL",
+          "rule_version": "0.2.0-candidate"
+        },
+        {
+          "denominator_id": "PHY03_STABILIZATION_COMPLETE_CASE",
+          "denominator_scope": "ENDPOINT_ASSESSABLE",
+          "included": true,
+          "reason_code": "STABILIZATION_ENDPOINT_OBSERVED",
+          "rule_id": "SYNTHETIC_PHY03_COMPLETE_CASE",
+          "rule_version": "0.1.0",
+          "endpoint_id": "stabilization_time"
+        }
+      ],
+      "endpoint_assessments": [
+        {
+          "endpoint_id": "approach_speed",
+          "observation_id": "AG01-OBS-APPROACH",
+          "assessment_state": "ASSESSED",
+          "reason_code": "OBSERVATION_PRESENT",
+          "evidence_refs": [
+            "AG01-EV-APPROACH"
+          ]
+        },
+        {
+          "endpoint_id": "course_completion_time",
+          "observation_id": "AG01-OBS-TIME",
+          "assessment_state": "ASSESSED",
+          "reason_code": "OBSERVATION_PRESENT",
+          "evidence_refs": [
+            "AG01-EV-TURN"
+          ]
+        },
+        {
+          "endpoint_id": "route_deviation",
+          "observation_id": "AG01-OBS-ROUTE",
+          "assessment_state": "ASSESSED",
+          "reason_code": "OBSERVATION_PRESENT",
+          "evidence_refs": [
+            "AG01-EV-TURN"
+          ]
+        },
+        {
+          "endpoint_id": "exit_velocity",
+          "observation_id": "AG01-OBS-EXIT",
+          "assessment_state": "ASSESSED",
+          "reason_code": "OBSERVATION_PRESENT",
+          "evidence_refs": [
+            "AG01-EV-STABILIZED"
+          ]
+        },
+        {
+          "endpoint_id": "stabilization_time",
+          "observation_id": "AG01-OBS-STABILIZATION",
+          "assessment_state": "ASSESSED",
+          "reason_code": "OBSERVATION_PRESENT",
+          "evidence_refs": [
+            "AG01-EV-STABILIZED"
+          ]
+        }
+      ]
+    }
+  ],
+  "events": [
+    {
+      "event_id": "FT-04-EV-INCOMING",
+      "event_type": "BALL_INCOMING_STATE",
+      "timestamp": "2026-12-22T00:00:00.000Z",
+      "actor_id": "SYNTH-PLAYER-01",
+      "provenance": "SYNTHETIC_FIXTURE",
+      "event_type_vocabulary_ref": "SYNTHETIC_EVENT_TYPES@0.1.0"
+    },
+    {
+      "event_id": "FT-04-EV-CONTACT",
+      "event_type": "PLAYER_FIRST_CONTACT",
+      "timestamp": "2026-12-22T00:00:01.000Z",
+      "actor_id": "SYNTH-PLAYER-01",
+      "parent_event_refs": [
+        "FT-04-EV-INCOMING"
+      ],
+      "provenance": "SYNTHETIC_FIXTURE",
+      "event_type_vocabulary_ref": "SYNTHETIC_EVENT_TYPES@0.1.0"
+    },
+    {
+      "event_id": "FT-04-EV-POST",
+      "event_type": "POST_CONTACT_BALL_STATE",
+      "timestamp": "2026-12-22T00:00:01.200Z",
+      "actor_id": "SYNTH-PLAYER-01",
+      "parent_event_refs": [
+        "FT-04-EV-CONTACT"
+      ],
+      "provenance": "SYNTHETIC_FIXTURE",
+      "event_type_vocabulary_ref": "SYNTHETIC_EVENT_TYPES@0.1.0"
+    }
+  ],
+  "observations": [
+    {
+      "observation_id": "FT-04-OBS-IN",
+      "event_id": "FT-04-EV-INCOMING",
+      "opportunity_id": "FT-04-OP-001",
+      "variable_id": "incoming_ball_state",
+      "value": "SYNTHETIC_INCOMING",
+      "unit": "category",
+      "observed_at": "2026-12-22T00:00:00.000Z",
+      "quality_state": "VALID",
+      "provenance": "SYNTHETIC_FIXTURE",
+      "variable_dictionary_ref": "SYNTHETIC_FIRST_TOUCH@0.1.0",
+      "assessment_state": "ASSESSED"
+    },
+    {
+      "observation_id": "FT-04-OBS-CONTACT",
+      "event_id": "FT-04-EV-CONTACT",
+      "opportunity_id": "FT-04-OP-001",
+      "variable_id": "contact_descriptor",
+      "value": "CLEAN_CONTACT",
+      "unit": "category",
+      "observed_at": "2026-12-22T00:00:01.000Z",
+      "quality_state": "VALID",
+      "provenance": "SYNTHETIC_FIXTURE",
+      "variable_dictionary_ref": "SYNTHETIC_FIRST_TOUCH@0.1.0",
+      "assessment_state": "ASSESSED"
+    },
+    {
+      "observation_id": "FT-04-OBS-POST",
+      "event_id": "FT-04-EV-POST",
+      "opportunity_id": "FT-04-OP-001",
+      "variable_id": "post_contact_ball_state",
+      "value": "CONTROLLED_BALL",
+      "unit": "category",
+      "observed_at": "2026-12-22T00:00:01.200Z",
+      "quality_state": "VALID",
+      "provenance": "SYNTHETIC_FIXTURE",
+      "variable_dictionary_ref": "SYNTHETIC_FIRST_TOUCH@0.1.0",
+      "assessment_state": "ASSESSED"
+    }
+  ],
+  "annotations": [
+    {
+      "annotation_id": "FT-04-ANN-REACH",
+      "target_id": "FT-04-OP-001",
+      "annotation_type": "OTHER",
+      "label": "REACHABILITY_UNRESOLVED_SYNTHETIC",
+      "label_vocabulary_version": "SYNTHETIC_DRAFT_0.1.0",
+      "annotator_tool_class": "SYNTHETIC_FIXTURE_AUTHORING",
+      "evidence_window": {
+        "start_event_id": "FT-04-EV-INCOMING",
+        "end_event_id": "FT-04-EV-CONTACT"
+      },
+      "confidence": "NOT_CALIBRATED",
+      "adjudication_state": "UNRESOLVED"
+    },
+    {
+      "annotation_id": "FT-04-ANN-DEDUP",
+      "target_id": "FT-04-EV-CONTACT",
+      "annotation_type": "OTHER",
+      "label": "SHARED_EVENT_DEDUP_ASSERTION_UNRESOLVED_SYNTHETIC",
+      "label_vocabulary_version": "SYNTHETIC_DRAFT_0.1.0",
+      "annotator_tool_class": "SYNTHETIC_FIXTURE_AUTHORING",
+      "evidence_window": {
+        "start_event_id": "FT-04-EV-CONTACT",
+        "end_event_id": "FT-04-EV-CONTACT"
+      },
+      "confidence": "NOT_CALIBRATED",
+      "adjudication_state": "UNRESOLVED"
+    }
+  ],
+  "extensions": {
+    "shared_first_touch": {
+      "extension_id": "AUD002_W1_SHARED_FIRST_TOUCH",
+      "extension_version": "0.1.0",
+      "protocol_ref": {
+        "document_id": "DOC-061",
+        "version": "0.2.0"
+      },
+      "reception_track_id": "FT-04-TRACK-01",
+      "attribute_refs": [
+        "ATTR_TECH_02",
+        "ATTR_BALL_01"
+      ],
+      "opportunity_id": "FT-04-OP-001",
+      "first_contact_event_id": "FT-04-EV-CONTACT",
+      "incoming_state_observation_refs": [
+        "FT-04-OBS-IN"
+      ],
+      "reachability_adjudication_ref": "FT-04-ANN-REACH",
+      "contact_observation_refs": [
+        "FT-04-OBS-CONTACT"
+      ],
+      "post_contact_observation_refs": [
+        "FT-04-OBS-POST"
+      ],
+      "intent_state": "UNRESOLVED",
+      "deduplication_assertion_ref": "FT-04-ANN-DEDUP"
+    }
+  },
+  "expected_execution": {
+    "status": "VALID",
+    "assertions": [
+      {
+        "assertion_id": "FT-04-EXEC-01",
+        "target": "extensions.shared_first_touch",
+        "expected": "shared track keeps one reception opportunity across TECH_02 and BALL_01",
+        "comparison_mode": "EXACT",
+        "rationale": "Synthetic structural test only; no independent ability scores.",
+        "assertion_rule_version": "0.1.0"
+      }
+    ]
+  },
+  "expected_assessment": {
+    "opportunity_expectations": [
+      {
+        "opportunity_id": "FT-04-OP-001",
+        "eligibility_state": "INELIGIBLE",
+        "assessment_state": "NOT_ASSESSED",
+        "reason_code": "UNPLAYABLE_INPUT",
+        "denominator_memberships": [],
+        "endpoint_assessments": []
+      }
+    ],
+    "assertions": [
+      {
+        "assertion_id": "AG01-A-01",
+        "target": "extensions.ATTR_PHY_03.task_stratum",
+        "expected": "PREPLANNED",
+        "comparison_mode": "EXACT",
+        "rationale": "Preplanned motor execution is kept separate from reactive cue latency.",
+        "assertion_rule_version": "0.2.0"
+      }
+    ]
+  },
+  "uncertainty": [],
+  "notes": [
+    "ALL VALUES ARE SYNTHETIC TEST DATA; NOT PLAYER DATA, NOT CALIBRATION, NOT PERFORMANCE NORMS, AND NOT A DOMAIN-APPROVED THRESHOLD.",
+    "V0.5.0 DRAFT ONLY; synthetic structural fixture, not production v0.4 CLI, domain approval, empirical validation or score evidence.",
+    "Incoming delivery outside preregistered reachable envelope."
+  ],
+  "controlled_vocabulary_refs": [
+    {
+      "vocabulary_id": "SYNTHETIC_EVENT_TYPES",
+      "version": "0.1.0",
+      "status": "SYNTHETIC_FIXTURE_ONLY"
+    },
+    {
+      "vocabulary_id": "SYNTHETIC_QUALITY_STATES",
+      "version": "0.1.0",
+      "status": "SYNTHETIC_FIXTURE_ONLY"
+    }
+  ],
+  "measurement_dictionary_refs": [
+    {
+      "dictionary_id": "SYNTHETIC_PHY03_VARIABLES",
+      "version": "0.1.0",
+      "status": "SYNTHETIC_FIXTURE_ONLY"
+    }
+  ]
+}
