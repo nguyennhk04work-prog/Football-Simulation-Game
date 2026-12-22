@@ -577,3 +577,9 @@ Trước khi thay đổi nội dung đã duyệt, kiểm tra sổ quyết địn
 - Thêm ba kiểm thử tập trung: fixture hợp lệ với validator v0.4.0; ba lần chạm không bị đếm thành ba opportunity; giữ đơn vị mét và không mã hóa ngưỡng close-control hay composite score.
 - Bổ sung CI step riêng để chạy thư mục TECH_03. GitHub Actions [#114](https://github.com/nguyennhk04work-prog/Football-Simulation-Game/actions/runs/51025340781) SUCCESS trên commit `0dfda8f3511fe4d3b517fc7e65539c8965933c97`; tất cả bước compile, W0, registry, W1, năm fixture PHY_03 và fixture TECH_03 đều pass. Coverage xác minh là 6/67 executable, 17/67 typed-draft partial, 44/67 design-only.
 - CC-02..05 vẫn chưa được triển khai. Chưa chốt sequence closure, deliberate release, opponent challenge/interruption, playable-envelope/loss attribution hay tracking censoring. Không thay production schema/validator, source definitions, scoring, OVR/G10 hoặc gameplay runtime.
+
+
+### AUD-002 W1 — Close Control CC-03 intentional release (pending CI)
+- Bổ sung fixture CC-03: chuỗi close-control kết thúc bằng sự kiện chuyền bóng có chủ đích, được khai báo rõ bằng annotation INTENT gắn trực tiếp với event chuyền.
+- Thêm hai kiểm thử: fixture qua CLI v0.4.0 và kiểm tra intentional release không bị gán nhầm thành uncontrolled loss; ý định không được suy ra từ quỹ đạo bóng.
+- CC-03 đang chờ CI xác minh. Coverage đã xác minh vẫn là 6/67 executable, 17/67 typed-draft partial, 43/67 design-only; một row pending CI được theo dõi riêng. Không thay production schema/validator, scoring, OVR/G10 hoặc gameplay runtime.
