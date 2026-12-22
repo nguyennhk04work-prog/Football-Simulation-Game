@@ -60,7 +60,7 @@ The following JSON is illustrative and normative for field meaning, but not yet 
 ```json
 {
   "schema_id": "AUD002_W1_FIXTURE",
-  "schema_version": "0.1.0",
+  "schema_version": "0.2.0",
   "fixture_id": "FT-01",
   "fixture_version": "1.0.0",
   "attribute_ids": ["ATTR_TECH_02", "ATTR_BALL_01"],
@@ -99,9 +99,12 @@ The following JSON is illustrative and normative for field meaning, but not yet 
   "events": [],
   "observations": [],
   "annotations": [],
-  "expected": {
-    "fixture_status": "VALID",
-    "classifications": [],
+  "expected_execution": {
+    "status": "VALID",
+    "assertions": []
+  },
+  "expected_assessment": {
+    "opportunity_expectations": [],
     "assertions": []
   },
   "uncertainty": [],
