@@ -144,4 +144,4 @@ Các tài liệu DOC-017 đến DOC-043 là hồ sơ phân tích/kiểm thử b�
 
 | DOC-079 | DOC-079_COLLISION_RESPONSE_AND_POSITIONAL_CORRECTION.md | Single-contact normal impulse theo inverse mass/restitution và positional correction có slop; không friction/angular/multi-contact solver | 0.1.0 | ENGINEERING SLICE — CI #27 SUCCESS; GAMEPLAY VALIDATION PENDING |
 
-| DOC-080 | DOC-080_COULOMB_FRICTION_IMPULSE.md | Single-contact tangential friction impulse theo Coulomb clamp; không static/dynamic split, spin hoặc multi-contact solver | 0.1.0 | IMPLEMENTED CANDIDATE — CI VALIDATION PENDING |
+| DOC-080 | DOC-080_COULOMB_FRICTION_IMPULSE.md | Single-contact tangential friction impulse theo Coulomb clamp; không static/dynamic split, spin hoặc multi-contact solver | 0.1.0 | ENGINEERING SLICE — CI #34 SUCCESS; MATERIAL CALIBRATION PENDING |
