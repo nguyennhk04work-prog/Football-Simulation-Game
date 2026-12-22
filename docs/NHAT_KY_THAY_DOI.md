@@ -173,3 +173,6 @@
 
 
 | 2026-12-22 | CHG-050 | AUD-002 — bản nháp phân rã nhóm Tấn công và Phòng ngự | Tạo DOC-023 cho 13 thuộc tính tấn công/phòng ngự dùng mẫu đo chung. Tài liệu làm rõ quan sát ứng viên, phase/role controls, attribution và ranh giới giữa nhận thức–hành vi, vị trí–di chuyển, lựa chọn–thực thi, cá nhân–tập thể. Tất cả vẫn là proposal; không tạo component ID, unit hay ngưỡng chưa được xác nhận. | PROPOSAL — CHỜ DOMAIN REVIEW |
+
+
+| 2026-12-22 | CHG-051 | AUD-002 — bản nháp phân rã nhóm Thủ môn và Tương tác bóng | Tạo DOC-024 cho 12 thuộc tính Thủ môn/Tương tác bóng dùng mẫu đo chung. Đã nêu ranh giới giữa phán đoán–phản xạ, chọn vị trí–quyết định băng ra, bảo vệ bóng–che chắn bóng, chạm đầu tiên–khống chế bóng bổng, năng lực chân không thuận–độ bất đối xứng. Các chiều đo vẫn ở trạng thái proposal; không tạo measure ID/unit hoặc cho phép runtime. | PROPOSAL — CHỜ DOMAIN REVIEW |
