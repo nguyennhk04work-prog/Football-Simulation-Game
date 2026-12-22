@@ -1089,5 +1089,5 @@ Trước khi thay đổi nội dung đã duyệt, kiểm tra sổ quyết địn
 - Project owner đã duyệt DOC-093; DEC-029 ghi nhận phạm vi triển khai.
 - Tạo nhánh `feat/doc093-interval-certified-ccd` và draft PR #2 để cách ly thay đổi, chưa merge vào main.
 - Đã thêm interval arithmetic outward-rounded, interval polynomial evaluation, derivative coefficient construction và conservative root isolation với kết quả `NoRoot / RootBracket / Uncertain`; trường hợp tiếp tuyến, biên mơ hồ hoặc hết ngân sách trả Uncertain.
-- Thêm CTest target `interval_tests`. CI #119 SUCCESS: Configure, warning-as-error Build và 8/8 CTest PASS. CI #120 đang kiểm thử bổ sung near-miss, close roots và boundary-root; chờ xác nhận.
+- Thêm CTest target `interval_tests`. CI #119 và #120 SUCCESS: Configure, warning-as-error Build và 8/8 CTest PASS. CI #120 bổ sung near-miss, close roots và boundary-root uncertainty.
 - **Giới hạn:** chưa bao sai số khi tạo hệ số từ hình học; chưa tích hợp vào accelerated sphere-plane/capsule API; chưa có InvalidInput/Hit/NoHit/Uncertain end-to-end hoặc World-Step TOI interval ordering. Mã DOC-092 hiện vẫn giữ nguyên.
