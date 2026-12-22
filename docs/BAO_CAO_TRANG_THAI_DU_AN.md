@@ -1160,3 +1160,13 @@ Trước khi thay đổi nội dung đã duyệt, kiểm tra sổ quyết địn
 - CI #175: GCC và Clang SUCCESS; MSVC đang build tại thời điểm cập nhật.
 - Rà soát tích hợp xác định blocker: certified TOI interval hiện chưa đi kèm certified enclosure cho contact point/normal; geometry trong `CertifiedCcdHit` chỉ là mẫu đại diện tại midpoint. API query contact hiện tại cũng không chứng nhận sai số hình học trên khoảng thời gian.
 - Do đó chưa tích hợp PGS manifold vào accelerated World-Step. Yêu cầu tiếp theo: certified geometry enclosure, tái dựng tất cả contact tại một shared event time, kiểm tra tolerance và fail-closed nếu không chứng minh được. PR #3 tiếp tục Draft, chưa merge; DOC-094 chưa hoàn tất và chưa có chứng nhận vật lý production.
+
+
+## 11.25 DOC-098 — coupled dynamic persistent support (2026-12-22)
+
+- Project Owner đã duyệt sáu nguyên tắc DOC-098.
+- Có implementation candidate cho coupled support-acceleration PGS và tích hợp vào World-Step với caller-supplied player external acceleration.
+- World-Step chứng nhận interval trong capsule translating frame và commit đồng thời ball/player state sau khi toàn bộ geometry/solver/budget/finite gates pass.
+- Có regression cho dynamic player đơn, player external acceleration, hai dynamic players ép bóng từ hai phía và fail-closed khi accelerated target motion nằm ngoài support scope.
+- Accelerated target CCD cho cầu thủ chưa có; gia tốc của cầu thủ ngoài initial certified support set trả NumericalUncertainty. Mixed plane/player support vẫn fail-closed.
+- PR #4 Draft, chưa merge. CI run 51104098923 cho commit b309246c9d7d4434ce742b584ac35901a8af1b69 đang chạy tại thời điểm cập nhật; chưa nghiệm thu DOC-098 runtime.
