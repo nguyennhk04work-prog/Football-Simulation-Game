@@ -1,7 +1,7 @@
 # DOC-062 — AUD-002 W1 Test Fixture Specification (Candidate)
 
 - **Document ID:** DOC-062
-- **Version:** 0.1.0
+- **Version:** 0.2.0
 - **Date:** 2026-12-22
 - **Status:** TEST-DESIGN PROPOSAL — NOT AN APPROVED VALIDATOR OR SCIENTIFIC TEST
 - **Parent:** DOC-051, DOC-054, DOC-058, DOC-060, DOC-061
@@ -116,7 +116,7 @@ Both attributes must reference the same reception opportunity/event identity in 
 | AP-03 | Fixed set-piece assignment with no position choice | NOT_ASSESSED for choice-quality opportunity |
 | AP-04 | Position is useful but player never receives pass | Do not downgrade solely due to no reception |
 
-### 3.9 ATTACK_02 — Off-ball movement
+### 3.10 ATTACK_02 — Off-ball movement
 | Fixture | Scenario | Expected handling |
 |---|---|---|
 | OM-01 | Short movement opens a feasible passing lane | Record movement and lane change; individual attribution requires rubric |
@@ -125,7 +125,7 @@ Both attributes must reference the same reception opportunity/event identity in 
 | OM-04 | Two runners contribute to same space opening | Do not double-credit full team outcome to both; require allocation/uncertainty |
 | OM-05 | Stationary position is valid support | Permit HOLD_SUPPORT classification; movement distance is not required |
 
-### 3.10 ATTACK_05 — Exploiting space
+### 3.11 ATTACK_05 — Exploiting space
 | Fixture | Scenario | Expected handling |
 |---|---|---|
 | ES-01 | Visible actionable gap; feasible entry selected before closure | Assess recognition/selection; record movement execution separately |
@@ -134,7 +134,7 @@ Both attributes must reference the same reception opportunity/event identity in 
 | ES-04 | Correct choice but player lacks speed to arrive | Recognition/choice and locomotor execution remain separate |
 | ES-05 | Fast arrival after gap has closed | Do not label as successful exploitation based on arrival alone |
 
-### 3.11 DEF_01 — Defensive awareness
+### 3.12 DEF_01 — Defensive awareness
 | Fixture | Scenario | Expected handling |
 |---|---|---|
 | DA-01 | Visible runner cue is detected | Eligible cue and detection latency recorded |
@@ -143,7 +143,7 @@ Both attributes must reference the same reception opportunity/event identity in 
 | DA-04 | Threat label is ambiguous or annotation disagreement unresolved | UNRESOLVED_LABEL; do not score |
 | DA-05 | Cue later leads to goal but was not actor-visible initially | Do not use future goal as prior detection label |
 
-### 3.12 GK_03 — Catching
+### 3.13 GK_03 — Catching
 | Fixture | Scenario | Expected handling |
 |---|---|---|
 | GK-01 | Ball is independently classified catch-eligible and securely caught | Eligible catch attempt; secure-catch category |
