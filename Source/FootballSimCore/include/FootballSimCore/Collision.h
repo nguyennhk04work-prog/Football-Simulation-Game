@@ -24,6 +24,12 @@ struct CapsuleCollider {
     double radius{};
 };
 
+// Plane equation dot(normal, point) = offset; normal must be unit length.
+struct PlaneCollider {
+    Vec3 normal{0.0, 0.0, 1.0};
+    double offset{};
+};
+
 struct ContactGeometry {
     // Unit normal points from the second shape toward the first shape.
     Vec3 normal{};
@@ -44,6 +50,15 @@ struct SweptSphereHit {
     double timeFraction{};
     ContactGeometry contact{};
 };
+
+// Sweeps a sphere against a static plane over normalized time [0, 1].
+// The returned normal points from the plane toward the sphere.
+[[nodiscard]] std::optional<SweptSphereHit> sweepSphereAgainstPlane(
+    const Vec3& startCenter,
+    const Vec3& endCenter,
+    double movingRadius,
+    const PlaneCollider& plane
+);
 
 [[nodiscard]] std::optional<SweptSphereHit> sweepSphereAgainstSphere(
     const Vec3& startCenter,
