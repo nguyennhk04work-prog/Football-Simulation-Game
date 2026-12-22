@@ -1,7 +1,7 @@
 # QLDA-005 — Nhật ký thay đổi dự án
 
 - **Mã tài liệu:** QLDA-005
-- **Phiên bản:** 1.3.0
+- **Phiên bản:** 1.4.0
 - **Trạng thái:** ĐANG THEO DÕI
 - **Ngày cập nhật:** 2026-12-22
 
@@ -103,3 +103,6 @@
 
 
 | 2026-12-22 | CHG-026 | AUD-002 — ma trận đo lường và hiệu chuẩn | Tạo workbook V1.8 với sheet 27 (ma trận đo lường/telemetry 88 thuộc tính), sheet 28 (quy trình hiệu chuẩn 9 giai đoạn), sheet 29 (10 cổng nghiệm thu). Kiểm tra tự động: 88 ID nguồn khớp 88 ID ma trận, 88 duy nhất, không thiếu/thừa. DOC-016 mục 22–23 cập nhật. Các đại lượng, mẫu prototype và phương pháp đều là đề xuất; chưa có dữ liệu thực nghiệm, chưa đánh giá độ tin cậy, chưa có anchor 0–99. File Excel đã tạo tại phiên làm việc, CHƯA commit file nhị phân lên repository. | ĐÃ GHI NHẬN |
+
+
+| 2026-12-22 | CHG-027 | AUD-002 — mô hình lưu trữ Player DNA | Thiết kế bản nháp schema khái niệm cho PlayerSeasonProfile, profile giải dạng sparse delta, PlayerAttributeValue, MatchState, InjuryRiskProfile, foot-specific sparse override, PlayerBodyProfile, provenance và gameplay binding. Tạo workbook V1.9 sheet 30–32; cập nhật DOC-016 mục 24 và DOC-004. Không khóa schema vật lý/SQL, UUIDv7/ULID, migration, OVR hoặc gameplay; G02/G10 vẫn chờ review/bằng chứng. Workbook nhị phân được tạo trong phiên làm việc, CHƯA commit lên GitHub. | ĐÃ GHI NHẬN — CHỜ REVIEW/THỬ NGHIỆM |
