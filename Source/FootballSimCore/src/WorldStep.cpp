@@ -117,9 +117,18 @@ WorldStepResult stepWorld(const WorldStepInput& input) {
                 earliest = planeHit->timeFraction;
                 selectedIsPlane = true;
                 selected.hit = planeHit;
+                const double contactAdvance =
+                    result.remainingSeconds * planeHit->timeFraction;
+                const BallMotionState impactState = integrateConstantAcceleration(
+                    {result.ball.center, result.ballBody.velocity},
+                    input.ballAcceleration, contactAdvance
+                );
+                const CollisionBodyState impactBallBody{
+                    impactState.velocity, result.ballBody.inverseMass
+                };
                 const CollisionBodyState staticPlaneBody{{}, 0.0};
                 selected.normalResponse = resolveNormalImpulse(
-                    result.ballBody, staticPlaneBody, planeHit->contact, input.restitution
+                    impactBallBody, staticPlaneBody, planeHit->contact, input.restitution
                 );
                 const CollisionBodyState postNormalBall{
                     selected.normalResponse.firstVelocity, result.ballBody.inverseMass
