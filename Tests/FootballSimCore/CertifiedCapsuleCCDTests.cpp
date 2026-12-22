@@ -126,6 +126,30 @@ void testTranslatedSceneKeepsClassification() {
     }
 }
 
+void testNearTangentMissReturnsCertifiedNoHit() {
+    const CapsuleCollider capsule{{0.0, 0.0, -1.0}, {0.0, 0.0, 1.0}, 0.25};
+    const auto result = queryCertifiedAcceleratedSphereAgainstTranslatingCapsule(
+        {1.500001, 0.0, 0.0}, {-4.0, 0.0, 0.0}, {8.0, 0.0, 0.0},
+        1.0, 0.25, capsule, {});
+    expect(result.status == CCDQueryStatus::NoHit && !result.hit,
+        "near-tangent capsule miss with positive clearance is certified NoHit");
+}
+
+void testNearTangentSecantReturnsEarliestBracket() {
+    const CapsuleCollider capsule{{0.0, 0.0, -1.0}, {0.0, 0.0, 1.0}, 0.25};
+    const auto result = queryCertifiedAcceleratedSphereAgainstTranslatingCapsule(
+        {1.499999, 0.0, 0.0}, {-4.0, 0.0, 0.0}, {8.0, 0.0, 0.0},
+        1.0, 0.25, capsule, {});
+    const double expected = 0.5 - std::sqrt(1.0e-6 / 4.0);
+    expect(result.status == CCDQueryStatus::Hit && result.hit.has_value(),
+        "near-tangent capsule secant returns a certified Hit");
+    if (result.hit) {
+        expect(result.hit->timeLowerFraction <= expected &&
+               result.hit->timeUpperFraction >= expected,
+            "near-tangent capsule bracket encloses the earlier analytic root");
+    }
+}
+
 void testDegenerateCapsuleAndInvalidInput() {
     const CapsuleCollider pointCapsule{{0.0, 0.0, 0.0}, {0.0, 0.0, 0.0}, 0.25};
     const auto hit = queryCertifiedAcceleratedSphereAgainstTranslatingCapsule(
@@ -151,6 +175,8 @@ int main() {
     testStartCapProjectionBoundary();
     testNearDegenerateSegmentFailsClosed();
     testTranslatedSceneKeepsClassification();
+    testNearTangentMissReturnsCertifiedNoHit();
+    testNearTangentSecantReturnsEarliestBracket();
     testDegenerateCapsuleAndInvalidInput();
     if (failures != 0) {
         std::cerr << failures << " certified capsule CCD test(s) failed\n";
