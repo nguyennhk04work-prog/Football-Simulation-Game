@@ -1,4 +1,4 @@
-<!-- DOC-016 | AUD-002 — Rà soát và chuẩn hóa từ điển thuộc tính Player DNA | Phiên bản 1.0.0 | BẢN RÀ SOÁT, CHỜ DUYỆT | 2026-12-22 -->
+<!-- DOC-016 | AUD-002 — Rà soát và chuẩn hóa từ điển thuộc tính Player DNA | Phiên bản 1.2.0 | BẢN NHÁP ĐỊNH NGHĨA/ĐO LƯỜNG/SCHEMA; CHỜ KIỂM CHỨNG | 2026-12-22 -->
 
 # DOC-016 — AUD-002: Rà soát và chuẩn hóa từ điển thuộc tính Player DNA
 
@@ -615,3 +615,82 @@ Workbook V1.8 bổ sung:
 - G10: chỉ mở sau các cổng trước và phê duyệt liên ngành; chưa tính OVR hay modifier gameplay.
 
 **Giới hạn:** Workbook V1.8 là artifact đã tạo và kiểm tra cấu trúc trong phiên làm việc. File nhị phân chưa được commit lên repository; không coi việc cập nhật tài liệu Markdown là đã đồng bộ workbook lên GitHub.
+
+## 24. Mô hình lưu trữ và vòng đời dữ liệu Player DNA
+
+**Phiên bản thiết kế:** 0.1 — đề xuất khái niệm, chưa phải schema vật lý.  
+**Workbook:** V1.9, sheet 30–32.  
+**Trạng thái:** ĐÃ LẬP BẢN NHÁP; CHỜ REVIEW/NGHIỆM THU SCHEMA VÀ KIỂM THỬ PROTOTYPE.
+
+### 24.1. Phân lớp lưu trữ
+
+Không lưu 88 thuộc tính thành một khối phẳng duy nhất trên Player. Phân tách theo owner, scope và vòng đời:
+
+1. **Player identity:** chỉ giữ định danh dài hạn; không chứa năng lực mùa hoặc trạng thái trận.
+2. **PlayerSeasonProfile:** hồ sơ nền cho một Player trong một Season. Đây là nguồn chuẩn cho năng lực theo mùa, theo Q-001.
+3. **PlayerCompetitionProfile:** chỉ tạo khi có khác biệt thực sự theo kỳ giải; tham chiếu PlayerSeasonProfile và lưu sparse delta/override. Khi không có override, đọc giá trị từ profile mùa; không sao chép toàn bộ profile.
+4. **PlayerAttributeValue:** lưu từng giá trị thuộc tính cùng definition version, raw/normalized value, trạng thái dữ liệu, đơn vị, độ tin cậy/độ bất định và provenance. Giá trị thiếu không được hiểu là 0.
+5. **MatchState:** lưu trạng thái biến đổi trong trận như fatigue, sharpness/form runtime hoặc state khác đã được định nghĩa. Có timestamp, match clock và version; không ghi ngược trạng thái ngắn hạn vào PlayerSeasonProfile.
+6. **InjuryRiskProfile:** lưu dự báo rủi ro theo loại rủi ro và forecast horizon, có as-of time, exposure denominator, model version, confidence/calibration. Phân biệt xác suất chấn thương tương lai với tình trạng chấn thương hiện tại.
+7. **PlayerFootAbilityOverride:** chỉ lưu khác biệt theo chân/hành động khi có bằng chứng; sparse override với fallback về giá trị chung. Không nhân đôi toàn bộ 88 thuộc tính cho chân trái và phải.
+8. **PlayerBodyProfile:** lưu dữ liệu mô tả/hình thể có nguồn, đơn vị và thời gian hiệu lực; không suy diễn archetype/kỹ năng và không vào OVR mặc định.
+9. **AttributeEvidence/SourceRecord:** giữ nguồn, phương pháp, license, thời điểm thu thập và lineage để truy nguyên giá trị.
+10. **AttributeGameplayBinding:** cấu hình versioned nối thuộc tính với subsystem/đầu ra mô phỏng. Thuộc tính composite hoặc chưa qua ablation mặc định gameplay_enabled=false.
+
+### 24.2. Ranh giới thời gian và persistence
+
+| Dữ liệu | Phạm vi | Persistence | Quy tắc cập nhật |
+|---|---|---|---|
+| Player identity | Dài hạn | Bền vững | Sửa bằng audit; không đổi ID |
+| PlayerSeasonProfile | Một Player × một Season | Giữ lịch sử mùa | Revision có kiểm soát; không ghi đè mùa cũ |
+| PlayerCompetitionProfile | Một Player × CompetitionSeason | Chỉ tồn tại khi cần | Sparse delta; fallback về profile mùa |
+| PlayerAttributeValue | Một thuộc tính × profile/version | Bền vững theo revision | Raw value tách normalized value; lưu trạng thái missing/estimated |
+| MatchState | Một Player × Match × thời điểm | Runtime; snapshot/event tùy replay policy | Tick/event có timestamp; decay/recovery trong simulation |
+| InjuryRiskProfile | Một risk type × forecast horizon | Lưu snapshot dự báo để audit | Tính lại theo exposure/context/model version |
+| PlayerFootAbilityOverride | Một chân × action type × attribute | Bền vững theo mùa khi có bằng chứng | Chỉ ghi override khác default |
+| PlayerBodyProfile | Một phiên bản mô tả theo thời gian | Bền vững theo revision | Cập nhật theo nguồn mới/đính chính |
+| AttributeEvidence | Một nguồn/bằng chứng | Append-only theo audit/license | Bổ sung bằng chứng, không xóa lịch sử nguồn |
+
+### 24.3. Quy tắc kế thừa và snapshot
+
+- Profile mùa là baseline; profile giải chỉ ghi phần khác biệt đã xác minh.
+- Giá trị vắng mặt trong profile giải kích hoạt fallback; không đồng nghĩa giá trị 0. Cần phân biệt MISSING, NOT_APPLICABLE, SUPPRESSED và explicit override-null nếu schema vật lý cần hỗ trợ.
+- MatchState được khởi tạo từ baseline và trạng thái hợp lệ trước trận, sau đó được simulation cập nhật. Không persist từng tick vào hồ sơ mùa.
+- Snapshot chỉ được tạo tại checkpoint/event cần replay, audit hoặc khôi phục; snapshot phải mang schema/state version và match clock.
+- SaveProfile là slot tiến trình offline theo Q-004; metadata save/revision không sở hữu dữ liệu master Player theo nghĩa nguồn chuẩn và không làm thay đổi profile mùa.
+
+### 24.4. Footedness và tránh nhân đôi năng lực
+
+Chân thuận/chân không thuận không mặc định là một scalar đủ cho mọi hành động. Đề xuất lưu giá trị chung và chỉ tạo override theo foot × action_type × attribute_id khi dữ liệu cho thấy khác biệt có ý nghĩa (ví dụ chuyền, sút, rê, chạm bước một). Quy tắc đọc: giá trị chung → override đúng chân/hành động. Không tự tạo hai bộ 88 thuộc tính trái/phải; không cộng cả baseline lẫn override như hai modifier độc lập.
+
+### 24.5. Risk, state và mô tả không được nhập vào OVR nền
+
+- Rủi ro chấn thương là xác suất có điều kiện theo horizon/exposure, không phải năng lực thấp. Không đảo chiều rồi nhét vào OVR.
+- Trạng thái phong độ, fatigue, sharpness là giá trị theo thời gian; không ghi đè năng lực mùa.
+- Hình thể và dữ liệu mô tả không tự động đại diện cho kỹ năng, archetype hoặc hiệu quả gameplay.
+- Thuộc tính composite đang chờ ablation phải giữ trạng thái khóa gameplay; không cộng trùng với các thành phần.
+
+### 24.6. Metadata tối thiểu và versioning
+
+Các trường khái niệm cần được hỗ trợ tùy entity: schema_version, record_revision, definition_version_id, value_status, unit_code, direction, value_raw, value_normalized, confidence, uncertainty, source_id, measured_at, valid_from, valid_to, created_at, updated_at. MatchState cần thêm observed_at, match_clock, state_version; risk cần as_of_time, forecast_horizon, model_version, exposure_denominator.
+
+PK vẫn là opaque ID; UUIDv7/ULID và cách triển khai vật lý chưa được quyết định. Không khóa SQL type, index hoặc serialization trước khi chọn DB/engine và thử nghiệm migration.
+
+### 24.7. Quan hệ khái niệm
+
+- Player 1:N PlayerSeasonProfile.
+- PlayerSeasonProfile 1:N PlayerAttributeValue.
+- PlayerSeasonProfile 0:N PlayerCompetitionProfile; mỗi profile giải thuộc đúng một profile mùa cha và một CompetitionSeason.
+- PlayerSeasonProfile 0:N PlayerFootAbilityOverride.
+- PlayerSeasonProfile 0:N InjuryRiskProfile.
+- Player 1:N PlayerBodyProfile.
+- Match 1:N MatchState; Player 1:N MatchState theo các trận.
+- PlayerAttributeValue/RiskProfile 1:N AttributeEvidence theo lineage.
+- AttributeDefinitionVersion được tham chiếu bởi mọi giá trị có sử dụng định nghĩa đó.
+- AttributeGameplayBinding tham chiếu AttributeDefinitionVersion và subsystem/config version.
+
+### 24.8. Cổng review và giới hạn
+
+Bản nháp này làm rõ owner, scope, vòng đời, persistence, fallback và metadata ở mức khái niệm; chưa chứng minh hiệu năng, độ tin cậy, tính đúng của migration hoặc khả năng replay. G02 trong checklist vẫn chưa được đánh dấu đạt cho tới khi schema được review, các constraint được thử nghiệm và bằng chứng được lưu. G10 (OVR/gameplay integration) tiếp tục khóa. Không thay đổi 88 ID, taxonomy chín nhóm hoặc các quyết định AUD-001 đã duyệt.
+
+Workbook V1.9 có sheet 30_AUD002_SCHEMA, 31_AUD002_VONG_DOI, 32_AUD002_TU_DIEN_TRUONG. File nhị phân được tạo và kiểm tra cấu trúc trong phiên làm việc; chưa được commit lên GitHub.
