@@ -1,7 +1,7 @@
 # DOC-009 — Danh mục tài liệu chuẩn của dự án
 
 - **Mã tài liệu:** DOC-009
-- **Phiên bản:** 1.2.9
+- **Phiên bản:** 1.3.0
 - **Trạng thái:** ĐÃ XÁC MINH
 - **Ngày cập nhật:** 2026-12-22
 - **Định nghĩa:** Danh mục tra cứu tài liệu chính thức trong kho dự án.
@@ -62,3 +62,6 @@
 
 
 - DOC-016 v1.6.0 bổ sung bản ánh xạ taxonomy đề xuất theo DEC-019: 86 thuộc tính nằm trong 9 nhóm và 2 bản ghi đề xuất tách lớp ngoài taxonomy DNA. Đây là kiến nghị chưa duyệt; không sửa taxonomy chính thức hoặc workbook nguồn.
+
+
+- DOC-016 v1.7.0 bổ sung review Measurement Contract cho 88 thuộc tính: xác định khoảng trống raw measure/unit/direction, denominator/opportunity, protocol version, reliability/uncertainty, provenance, status enum và data-class gates. Đây là kết quả rà soát và đề xuất; chưa sửa workbook nguồn, chưa chốt schema vật lý, chưa bật OVR/G10/runtime binding.
