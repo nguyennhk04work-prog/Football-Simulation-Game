@@ -1,0 +1,82 @@
+#include "FootballSimCore/WorldStep.h"
+
+#include <cmath>
+#include <exception>
+#include <iostream>
+#include <string_view>
+
+using namespace footballsim;
+
+namespace {
+int failures = 0;
+void expect(bool value, std::string_view message) {
+    if (!value) { ++failures; std::cerr << "FAIL: " << message << '\n'; }
+}
+void near(double actual, double expected, std::string_view message) {
+    expect(std::abs(actual - expected) < 1e-9, message);
+}
+template <typename F> void throws(F&& f, std::string_view message) {
+    try { f(); expect(false, message); } catch (const std::exception&) {}
+}
+
+WorldPlayerBody player(std::uint64_t id, double x, double vx, double inverseMass = 0.0) {
+    return {id, {{x, -1.0, 0.0}, {x, 1.0, 0.0}, 0.25}, {{vx, 0.0, 0.0}, inverseMass}, {}};
+}
+
+void testEarliestContactAndRemainderAdvance() {
+    WorldStepInput input{1.0, {{-5.0, 0.0, 0.0}, 0.25}, {{10.0, 0.0, 0.0}, 1.0},
+                         {}, {player(20, 2.0, 0.0), player(10, 0.0, 0.0)},
+                         0.0, 0.0, 4};
+    const auto result = stepWorld(input);
+    expect(result.status == WorldStepStatus::Completed, "world step completes");
+    expect(!result.events.empty(), "world step emits contact event");
+    expect(result.events.front().playerId == 10, "earliest player contact is selected");
+    near(result.elapsedSeconds, 1.0, "remaining interval is advanced after response");
+    near(result.ball.center.x, -0.5, "ball advances with post-impact velocity for remainder");
+}
+
+void testStableIdTieBreak() {
+    WorldStepInput input{1.0, {{-5.0, 0.0, 0.0}, 0.25}, {{10.0, 0.0, 0.0}, 1.0},
+                         {}, {player(9, 0.0, 0.0), player(3, 0.0, 0.0)},
+                         0.0, 0.0, 1};
+    const auto result = stepWorld(input);
+    expect(result.events.size() == 1U && result.events.front().playerId == 3,
+           "equal-time contacts use stable ascending player ID");
+}
+
+void testCollisionFilterSuppressesPair() {
+    auto p = player(1, 0.0, 0.0);
+    p.filter.categoryBits = 2U;
+    WorldStepInput input{1.0, {{-5.0, 0.0, 0.0}, 0.25}, {{10.0, 0.0, 0.0}, 1.0},
+                         {1U, 1U}, {p}, 0.0, 0.0, 2};
+    const auto result = stepWorld(input);
+    expect(result.events.empty(), "collision filters suppress incompatible pair");
+    near(result.ball.center.x, 5.0, "filtered ball completes free-flight step");
+}
+
+void testIterationLimitReturnsUnconsumedTime() {
+    WorldStepInput input{1.0, {{-5.0, 0.0, 0.0}, 0.25}, {{10.0, 0.0, 0.0}, 1.0},
+                         {}, {player(1, 0.0, 0.0)}, 0.0, 0.0, 1};
+    const auto result = stepWorld(input);
+    expect(result.status == WorldStepStatus::ContactIterationLimitReached,
+           "contact budget exhaustion is explicit");
+    expect(result.remainingSeconds > 0.0, "unconsumed time is returned, not silently discarded");
+}
+
+void testDuplicateIdsRejected() {
+    WorldStepInput input{0.1, {{}, 0.25}, {{}, 1.0}, {},
+                         {player(4, 1.0, 0.0), player(4, 2.0, 0.0)}, 0.0, 0.0, 2};
+    throws([&] { (void)stepWorld(input); }, "duplicate player IDs are rejected");
+}
+}
+
+int main() {
+    testEarliestContactAndRemainderAdvance();
+    testStableIdTieBreak();
+    testCollisionFilterSuppressesPair();
+    testIterationLimitReturnsUnconsumedTime();
+    testDuplicateIdsRejected();
+    if (failures != 0) { std::cerr << failures << " test assertion(s) failed\n"; return 1; }
+    std::cout << "World step: all tests passed\n";
+    return 0;
+}
