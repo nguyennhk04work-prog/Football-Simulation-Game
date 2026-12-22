@@ -1,10 +1,10 @@
-<!-- DOC-016 | AUD-002 — Rà soát và chuẩn hóa từ điển thuộc tính Player DNA | Phiên bản 0.4.0 | BẢN RÀ SOÁT, CHỜ DUYỆT | 2026-12-22 -->
+<!-- DOC-016 | AUD-002 — Rà soát và chuẩn hóa từ điển thuộc tính Player DNA | Phiên bản 0.5.0 | BẢN RÀ SOÁT, CHỜ DUYỆT | 2026-12-22 -->
 
 # DOC-016 — AUD-002: Rà soát và chuẩn hóa từ điển thuộc tính Player DNA
 
 - Mã: DOC-016
-- Phiên bản: 0.4.0
-- Trạng thái: AUD-002 ĐANG TRIỂN KHAI; NHÓM KỸ THUẬT, THỂ CHẤT VÀ TƯ DUY & TÂM LÝ CÓ BẢN NHÁP CHỜ DUYỆT
+- Phiên bản: 0.5.0
+- Trạng thái: AUD-002 ĐANG TRIỂN KHAI; NHÓM KỸ THUẬT, THỂ CHẤT, TƯ DUY & TÂM LÝ VÀ TẤN CÔNG CÓ BẢN NHÁP CHỜ DUYỆT
 - Ngày: 2026-12-22
 - Đầu vào: workbook V1.1 đã duyệt; DOC-011 v1.0.1; DOC-012 v1.0.1; DOC-014 v1.0.0.
 - Phạm vi: 88 thuộc tính trong sheet 04; đối chiếu taxonomy Player DNA chín nhóm; rà ranh giới với kỹ năng, đặc tính, archetype, hành vi AI và trạng thái phong độ.
@@ -202,3 +202,37 @@ Các ranh giới quan trọng:
 - Test thích nghi phải có thay đổi môi trường rõ ràng; test bình tĩnh/tập trung phải phân lập áp lực cảm xúc và nhiễu chú ý.
 - Lãnh đạo phải đo cải thiện phối hợp có thể quan sát được so với đối chứng, đồng thời xét mức tín nhiệm và khả năng tiếp nhận tín hiệu của đồng đội.
 - Chưa gán trọng số OVR, chưa cộng trực tiếp điểm thuộc tính vào kết quả trận và chưa chốt mô hình tính điểm 0–99.
+
+
+## 13. AUD-002 — nhóm Tấn công: bản chuẩn hóa đề xuất
+
+**Trạng thái:** BẢN NHÁP THIẾT KẾ; CHƯA ĐƯỢC DUYỆT/CHƯA HIỆU CHUẨN.
+
+Đã lập định nghĩa thao tác cho 8/8 thuộc tính Tấn công trong workbook V1.6, sheet `21_AUD002_TAN_CONG`. Mỗi thuộc tính có ranh giới gần nghĩa, phân lớp dữ liệu, chiều giá trị, subsystem mô phỏng dự kiến, scenario test phân biệt và ghi chú đo lường. Sheet gốc `04_TU_DIEN_THUOC_TINH` được giữ nguyên.
+
+### 13.1. Ranh giới khái niệm trọng yếu
+
+- **Chọn vị trí tấn công** mô tả chất lượng vị trí được lựa chọn/duy trì; **Di chuyển không bóng** mô tả hành vi di chuyển khi không có quyền kiểm soát bóng.
+- **Di chuyển trong vòng cấm** là năng lực chuyên biệt theo không gian và kiểu cơ hội trong khu vực 16m50; không phải bản sao thu nhỏ của di chuyển không bóng toàn sân.
+- **Canh thời điểm chạy chỗ** tập trung vào thời điểm khởi chạy và đồng bộ với người chuyền/tuyến việt vị; **Khai thác khoảng trống** tập trung vào nhận diện và sử dụng vùng không gian có lợi.
+- **Thoát áp sát** đo khả năng tạo lại khoảng cách/góc nhận bóng khi bị gây áp lực; cần tách trường hợp có bóng và không bóng, không gộp với rê bóng hay tốc độ chạy.
+- **Phối hợp nhóm** là chất lượng đồng bộ giữa các cầu thủ; kết quả phụ thuộc tương tác và khả năng tiếp nhận của đồng đội, không phải buff cá nhân độc lập.
+- **Chuyển trạng thái tấn công** là phản ứng sau khi giành lại quyền kiểm soát; lựa chọn giữ bóng/tái tổ chức có thể tốt hơn phản công nhanh tùy trạng thái.
+
+### 13.2. Các điểm chồng lấn/rủi ro cần kiểm chứng
+
+1. **Chọn vị trí – Di chuyển không bóng – Khai thác khoảng trống:** phân biệt trạng thái vị trí, quỹ đạo hành vi và nhận diện/chiếm lĩnh vùng trống; telemetry cần ghi được cả ba khâu.
+2. **Di chuyển trong vòng cấm – Canh thời điểm chạy chỗ:** cùng có thể biểu hiện trong một pha chạy, nhưng một bên chuyên biệt theo vùng/nhiệm vụ, bên kia đo thời điểm đồng bộ; test phải thay đổi riêng vị trí vùng và thời điểm.
+3. **Khai thác khoảng trống – Nhận thức không gian – Phán đoán:** tránh tính lặp cùng tín hiệu; cần phân biệt biểu diễn không gian tổng quát, dự báo diễn biến và chuyển nhận diện thành hành động khai thác.
+4. **Thoát áp sát – Rê bóng – Kiểm soát bóng:** phải tách tạo khoảng cách/góc nhận bóng khỏi kỹ thuật xử lý bóng khi đã bị áp sát.
+5. **Phối hợp nhóm – Lãnh đạo – Tư duy chiến thuật:** phối hợp nhóm là chất lượng đồng bộ thực tế; lãnh đạo là ảnh hưởng xã hội; tư duy chiến thuật là hiểu/vận dụng cấu trúc.
+6. **Chuyển trạng thái tấn công – Ra quyết định – Tư duy chiến thuật:** cần giữ riêng ngữ cảnh chuyển trạng thái, năng lực lựa chọn chung và chất lượng chỉ dẫn/chiến thuật đội.
+
+### 13.3. Điều kiện chấp nhận thiết kế
+
+- Scenario phải kiểm soát vai trò, sơ đồ, chỉ dẫn HLV, vị trí đồng đội/đối thủ, trạng thái bóng và cửa sổ thời gian; không chấm cầu thủ bằng kết quả bàn thắng đơn lẻ.
+- Chất lượng vị trí, hành vi di chuyển, thời điểm chạy, nhận diện khoảng trống và thực thi kỹ thuật phải được ghi nhận thành biến riêng khi có thể.
+- Test phối hợp nhóm phải có đối chứng đồng đội/độ quen thuộc; không quy mọi thành công hoặc thất bại của chuỗi phối hợp cho một cầu thủ.
+- Test chuyển trạng thái phải bao gồm cả trường hợp phản công nhanh khả thi và trường hợp cần giữ bóng/tái tổ chức.
+- Các thuộc tính có tương quan phải chứng minh giá trị phân biệt bằng scenario và telemetry; nếu không, xem xét điều chỉnh biểu diễn sau khi có bằng chứng.
+- Chưa hiệu chuẩn điểm 0–99, chưa gán trọng số OVR và chưa cộng trực tiếp điểm thuộc tính vào kết quả trận đấu.
