@@ -449,4 +449,7 @@
 - Replaced the spherical foot proxy in `BallFootActionInput` with a caller-positioned `CapsuleCollider` and switched the gate to the existing sphere/capsule contact query.
 - The capsule segment can represent an elongated foot/ankle contact region while keeping dimensions and world-space endpoints caller supplied.
 - Extended tests with contact along the capsule segment and normal orientation. Existing overlap, separation and exact-touch cases now run through the capsule query.
-- GitHub Actions verification pending. The proxy remains geometric only; no limb animation, foot orientation solver or empirical calibration is claimed.
+- GitHub Actions [run #51](https://github.com/nguyennhk04work-prog/Football-Simulation-Game/actions/runs/51047311802) SUCCESS on commit `9e24b23f35fda612d43ec1efe4999359205059b5`.
+- CMake Configure, warning-as-error Build and all CTest suites passed, including the capsule-based `ball_foot_action_tests`.
+- Runs #48–#50 exposed an incorrect normal-direction expectation in the new test's centerline-degenerate geometry; the fixture was moved off the capsule axis and corrected to expect the resulting +Y normal. Run #51 confirms the corrected test. No production collision algorithm change was required for this test correction.
+- The proxy remains geometric only; no limb animation, foot orientation solver or empirical calibration is claimed. DOC-083 and the document registry record the verified result.
