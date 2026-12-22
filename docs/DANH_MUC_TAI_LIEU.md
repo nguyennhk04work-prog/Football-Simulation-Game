@@ -1,7 +1,7 @@
 # DOC-009 — Danh mục tài liệu chuẩn của dự án
 
 - **Mã tài liệu:** DOC-009
-- **Phiên bản:** 1.2.4
+- **Phiên bản:** 1.2.5
 - **Trạng thái:** ĐÃ XÁC MINH
 - **Ngày cập nhật:** 2026-12-22
 - **Định nghĩa:** Danh mục tra cứu tài liệu chính thức trong kho dự án.
@@ -15,7 +15,7 @@
 | QLDA-002 | SO_DANG_KY_QUYET_DINH.md | Sổ đăng ký quyết định | 1.0.2 | ĐÃ DUYỆT |
 | QLDA-003 | QUY_CHUAN_MA_VA_PHAN_LOAI.md | Quy chuẩn mã, trạng thái và phiên bản | 1.0.0 | ĐÃ DUYỆT |
 | QLDA-004 | BAO_CAO_TRANG_THAI_DU_AN.md | Báo cáo trạng thái dự án | 1.0.2 | ĐÃ XÁC MINH |
-| QLDA-005 | NHAT_KY_THAY_DOI.md | Nhật ký thay đổi dự án | 1.3.0 | ĐANG THEO DÕI |
+| QLDA-005 | NHAT_KY_THAY_DOI.md | Nhật ký thay đổi dự án | 1.5.0 | ĐANG THEO DÕI |
 
 ## 2. Tài liệu dự án
 
@@ -24,7 +24,7 @@
 | DOC-001 | PROJECT_CHARTER.md | Điều lệ dự án | 1.0.1 | ĐỀ XUẤT |
 | DOC-002 | GAMEPLAY_SYSTEMS.md | Các hệ thống lối chơi | 1.0.2 | ĐỀ XUẤT |
 | DOC-003 | TECHNICAL_ARCHITECTURE.md | Kiến trúc kỹ thuật | 1.0.3 | NGUYÊN TẮC ĐÃ DUYỆT; PROTOTYPE CHỜ KIỂM CHỨNG |
-| DOC-004 | DATA_MODEL.md | Mô hình dữ liệu | 1.0.4 | BASELINE KHÁI NIỆM ĐÃ DUYỆT; BỔ SUNG BẢN NHÁP LƯU TRỮ PLAYER DNA; SCHEMA VẬT LÝ CHỜ THIẾT KẾ |
+| DOC-004 | DATA_MODEL.md | Mô hình dữ liệu | 1.0.5 | BASELINE KHÁI NIỆM ĐÃ DUYỆT; PLAYER DNA CONSTRAINTS ĐỀ XUẤT; SCHEMA VẬT LÝ CHỜ THIẾT KẾ |
 | DOC-005 | ROADMAP.md | Lộ trình phát triển | 1.1.2 | ĐỀ XUẤT |
 | DOC-006 | ENGINE_COMPARISON.md | So sánh công cụ phát triển game | 1.0.1 | ĐỀ XUẤT |
 | DOC-007 | PROTOTYPE_PLAN.md | Kế hoạch bản thử nghiệm kỹ thuật | 1.0.1 | ĐỀ XUẤT |
@@ -36,7 +36,7 @@
 | DOC-013 | KINH_TE_BOX_DRAW.md | Kinh tế cày chay và Box Draw | 1.0.1 | NGUYÊN TẮC ĐÃ DUYỆT; CÂN BẰNG CHỜ MÔ PHỎNG |
 | DOC-014 | BAO_CAO_RA_SOAT_WORKBOOK_NEN_TANG_V1.md | Báo cáo rà soát workbook nền tảng dữ liệu V1 | 1.0.0 | ĐÃ XÁC MINH KẾT QUẢ RÀ SOÁT |
 | DOC-015 | DE_XUAT_BAN_DO_THUC_THE_DINH_DANH_V0_1.md | Bản đồ thực thể và định danh V0.1 | 0.1.7 | ĐÃ DUYỆT BASELINE KHÁI NIỆM (Q-001 đến Q-007) |
-| DOC-016 | AUD_002_RA_SOAT_TU_DIEN_THUOC_TINH_PLAYER_DNA.md | AUD-002 — Rà soát và chuẩn hóa từ điển thuộc tính Player DNA | 1.2.0 | 88/88 BẢN NHÁP; CÓ MA TRẬN ĐO LƯỜNG V1.8 VÀ MÔ HÌNH LƯU TRỮ KHÁI NIỆM V1.9; CHỜ THỬ NGHIỆM/NGHIỆM THU VÀ ĐỒNG BỘ FILE NHỊ PHÂN |
+| DOC-016 | AUD_002_RA_SOAT_TU_DIEN_THUOC_TINH_PLAYER_DNA.md | AUD-002 — Rà soát và chuẩn hóa từ điển thuộc tính Player DNA | 1.3.0 | 88/88 BẢN NHÁP; CÓ MA TRẬN ĐO LƯỜNG, MÔ HÌNH LƯU TRỮ, 28 RÀNG BUỘC VÀ 22 TEST LOGIC; CHỜ DB IMPLEMENTATION TEST VÀ ĐỒNG BỘ FILE NHỊ PHÂN |
 
 ## 3. Quyết định kiến trúc
 
