@@ -10,6 +10,7 @@ add_library(football_sim_core
     Source/FootballSimCore/src/BallMotion.cpp
     Source/FootballSimCore/src/Collision.cpp
     Source/FootballSimCore/src/CollisionResponse.cpp
+    Source/FootballSimCore/src/BallPlayerContact.cpp
 )
 target_include_directories(football_sim_core PUBLIC
     Source/FootballSimCore/include
@@ -49,3 +50,13 @@ target_compile_options(collision_tests PRIVATE
     $<$<CXX_COMPILER_ID:MSVC>:/W4;/WX>
 )
 add_test(NAME collision_tests COMMAND collision_tests)
+
+add_executable(ball_player_contact_tests
+    Tests/FootballSimCore/BallPlayerContactTests.cpp
+)
+target_link_libraries(ball_player_contact_tests PRIVATE football_sim_core)
+target_compile_options(ball_player_contact_tests PRIVATE
+    $<$<CXX_COMPILER_ID:GNU,Clang>:-Wall;-Wextra;-Wpedantic;-Werror>
+    $<$<CXX_COMPILER_ID:MSVC>:/W4;/WX>
+)
+add_test(NAME ball_player_contact_tests COMMAND ball_player_contact_tests)
