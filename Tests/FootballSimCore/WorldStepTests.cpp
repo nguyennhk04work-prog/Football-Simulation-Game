@@ -421,6 +421,38 @@ void testAcceleratedPersistentSupportRejectsMixedPlanePlayerSet() {
            "mixed plane/player persistent support fails closed atomically");
 }
 
+void testAcceleratedPersistentSupportSolverFailureDoesNotCommit() {
+    WorldStepInput input{0.1, {{0.0, 0.0, 0.0}, 0.25}, {{}, 1.0},
+                         {}, {
+                             {1U, {{-0.5, -1.0, 0.0}, {-0.5, 1.0, 0.0}, 0.25}, {{}, 0.0}, {}},
+                             {2U, {{0.25, -1.0, -0.4330127018922193},
+                                   {0.25, 1.0, -0.4330127018922193}, 0.25}, {{}, 0.0}, {}}
+                         }, 0.5, 0.0, 8U, 42U};
+    input.ballAcceleration = {-1.0, 0.0, -1.0};
+    auto config = testPersistentSupportConfig();
+    config.maxSolverIterations = 1U;
+    input.persistentPlayerSupport = config;
+    const auto result = stepWorld(input);
+    expect(result.status == WorldStepStatus::NumericalUncertainty &&
+               result.elapsedSeconds == 0.0 &&
+               result.remainingSeconds == input.durationSeconds,
+           "non-converged support solver does not commit partial acceleration or time");
+}
+
+void testAcceleratedPersistentSupportContactBudgetFailsWithoutCommit() {
+    WorldStepInput input{0.1, {{-0.5, 0.0, 0.0}, 0.25}, {{}, 1.0},
+                         {}, {player(2U, 0.0, 0.0, 0.0),
+                              player(1U, 0.0, 0.0, 0.0)},
+                         0.5, 0.0, 1U, 42U};
+    input.ballAcceleration = {8.0, 0.0, 0.0};
+    input.persistentPlayerSupport = testPersistentSupportConfig();
+    const auto result = stepWorld(input);
+    expect(result.status == WorldStepStatus::ContactIterationLimitReached &&
+               result.elapsedSeconds == 0.0 &&
+               result.remainingSeconds == input.durationSeconds,
+           "persistent support contact-budget exhaustion leaves the interval unconsumed");
+}
+
 void testAcceleratedPersistentSupportGeometryFailureDoesNotAdvance() {
     auto target = player(1U, 0.0, 0.0, 0.0);
     target.body.velocity.z = 1.0;
@@ -726,6 +758,8 @@ int main() {
     testAcceleratedPersistentSupportRejectsDynamicPlayer();
     testAcceleratedPersistentSupportRejectsMixedPlanePlayerSet();
     testAcceleratedPersistentSupportGeometryFailureDoesNotAdvance();
+    testAcceleratedPersistentSupportSolverFailureDoesNotCommit();
+    testAcceleratedPersistentSupportContactBudgetFailsWithoutCommit();
     testAcceleratedTouchingBallCanAccelerateAwayFromPlayer();
     testAcceleratedBallRejectsUnsupportedRestingContact();
     testAcceleratedStaticPlaneRestingSupportCancelsGravity();
