@@ -3,7 +3,7 @@
 # DOC-016 — AUD-002: Rà soát và chuẩn hóa từ điển thuộc tính Player DNA
 
 - Mã: DOC-016
-- Phiên bản: 1.7.0
+- Phiên bản: 1.8.0
 - Trạng thái: 88/88 BẢN NHÁP; ĐÃ REVIEW MEASUREMENT CONTRACT; CHỜ CHUẨN HÓA TRƯỜNG/PROTOCOL VÀ KIỂM CHỨNG THỰC NGHIỆM/DB
 - Ngày: 2026-12-22
 - Đầu vào: workbook V1.1 đã duyệt; DOC-011 v1.0.1; DOC-012 v1.0.1; DOC-014 v1.0.0.
@@ -990,3 +990,210 @@ Các trường trên là đề xuất logical contract, không phải yêu cầu
 6. Không hiệu chuẩn 0–99, không bật OVR/G10 hoặc gameplay binding khi chưa có dataset, reliability, calibration, ablation và acceptance evidence.
 
 **Kết luận:** workbook V2.1 có 88/88 dòng đo lường được điền, nhưng chưa có 88/88 executable measurement contracts. Đây là khoảng cách giữa “đã mô tả phương pháp đề xuất” và “đã xác định đủ cấu trúc để thu thập, kiểm tra, tái lập và nghiệm thu dữ liệu”. Taxonomy crosswalk ở mục 31 vẫn CHƯA DUYỆT; mục 32 không tự thay đổi taxonomy hay các quyết định hiện hành.
+
+
+## 33. Sáu Measurement Contract mẫu — bản thiết kế thử nghiệm v0.1 — 2026-12-22
+
+**Trạng thái:** BẢN NHÁP KỸ THUẬT ĐÃ SOẠN; CHƯA ĐƯỢC DUYỆT LÀ ĐỊNH NGHĨA CUỐI, CHƯA CÓ DỮ LIỆU THỰC NGHIỆM, CHƯA CÓ HIỆU CHUẨN VÀ CHƯA BẬT GAMEPLAY/OVR.  
+**Phạm vi:** ATTR_TECH_01, ATTR_PHY_01, ATTR_MENTAL_03, ATTR_GK_02, ATTR_COND_03, ATTR_COND_04. ID và data class được đối chiếu với sheet 04, các sheet định nghĩa nhóm, sheet 27 và sheet 36 của workbook V2.1.  
+**Quy ước:** protocol ID hậu tố DRAFT là mã dự thảo để quản lý tài liệu, không phải ID registry đã phát hành. Các phép đo dưới đây là thiết kế có thể triển khai prototype sau khi duyệt; không phải dữ liệu hoặc kết quả đã quan sát.
+
+### 33.1. Nguyên tắc chung áp dụng cho sáu hợp đồng
+
+- Mỗi hợp đồng tách rõ Attribute Definition, Measure Definition, Protocol Definition, Observation/Evidence và Normalization. Không gộp nhiều raw measure khác đơn vị vào một trường số.
+- Raw direction thuộc từng measure component; score direction thuộc output chuẩn hóa. Không suy ra raw direction từ HIGHER_IS_BETTER của attribute.
+- Observation phải ghi đủ player/entity, protocol/version, scenario, điều kiện kiểm soát, thời điểm, source/method/pipeline version và quality flags.
+- Mỗi tỷ lệ phải định nghĩa tử số, mẫu số, eligible opportunity và exclusion. Denominator bằng 0 hoặc không đủ điều kiện tạo INSUFFICIENT_OPPORTUNITY/NOT_ASSESSED, không tạo 0%.
+- Mỗi estimate phải ghi value_status, semantics của confidence, uncertainty type/value và model/calibration version khi áp dụng. OBSERVED, ESTIMATED, IMPUTED, MISSING, UNKNOWN, NOT_ASSESSED, NOT_APPLICABLE và SUPPRESSED phải được phân biệt; enum cuối cùng vẫn cần thống nhất trong registry.
+- Không có giá trị hợp lệ thì giữ trạng thái thiếu tương ứng; không fallback state/risk sang baseline ability.
+- Các mức lặp và số cầu thủ trong workbook là gợi ý prototype, không được hiểu là cỡ mẫu nghiên cứu đã chứng minh đủ lực thống kê.
+
+### 33.2. MC-S01 — ATTR_TECH_01: Kiểm soát bóng
+
+**Identity / lifecycle**
+- Data class: BASELINE_ABILITY; logical target: PlayerSeasonProfile → PlayerAttributeValue.
+- Definition version: đề xuất `ATTR_TECH_01_DEF_DRAFT_0.1`.
+- Protocol: `MC-PROT-TECH01-DRAFT-0.1`.
+- Ý nghĩa đo: khả năng duy trì quyền kiểm soát bóng khi đang dẫn bóng/chịu áp lực; không đo chất lượng cú chạm đầu, giữ bóng sát chân trong không gian hẹp hoặc kỹ năng rê vượt người như các thuộc tính lân cận.
+
+**Measure components**
+1. `TECH01_CONTROL_RETAIN_RATE`: tỷ lệ eligible possession challenge mà cầu thủ giữ được quyền kiểm soát qua cửa sổ quan sát đã định nghĩa. Raw type: integer numerator + integer denominator; unit: ratio/%; raw direction HIGHER_IS_BETTER.
+2. `TECH01_UNFORCED_LOSS_RATE`: số lần mất bóng ngoài ý muốn trên 100 eligible challenges; unit: events/100 opportunities; raw direction LOWER_IS_BETTER.
+3. `TECH01_BALL_DEVIATION`: sai lệch vị trí bóng so với vùng kiểm soát cho phép trong cửa sổ quan sát; unit: m, có thể lưu median và percentile đã định trước; raw direction LOWER_IS_BETTER.
+
+Không cộng ba measure thô trực tiếp. Measure 1 là outcome chính; measure 2 là outcome đối chiếu; measure 3 là telemetry cơ chế. Chỉ tạo normalized attribute sau khi kiểm tra độ tin cậy, tính phân biệt và đóng góp tăng thêm.
+
+**Opportunity / denominator**
+- Eligible opportunity bắt đầu khi cầu thủ có quyền kiểm soát bóng chủ động và chịu một mức áp lực đối kháng được protocol định nghĩa; kết thúc theo sự kiện giữ bóng ổn định, chuyền/sút có chủ đích, mất bóng, bóng chết hoặc hết cửa sổ.
+- Loại trừ đường chuyền lỗi khiến cầu thủ không thể kiểm soát, bóng ngoài vùng chơi, va chạm/vi phạm làm dừng tình huống và tracking bị mất vượt ngưỡng chất lượng.
+- Lưu riêng số eligible, excluded và exclusion_reason; không chỉ lưu tỷ lệ cuối.
+
+**Protocol / controls**
+- Scenario dự thảo: dẫn bóng qua hành lang, đối thủ gây áp lực từ nhiều góc/khoảng cách; phân tầng mức áp lực và tốc độ/hướng bóng.
+- Khóa/ghi: vị trí và vai trò, chân sử dụng, tốc độ/hướng bóng, khoảng cách/góc đối thủ, số đối thủ, không gian trống, trạng thái thân người, loại mặt sân và phiên bản physics.
+- Ground truth quyền kiểm soát phải dựa trên event/ball-player tracking có tiêu chí rõ; không lấy kết quả thắng/thua pha bóng làm nhãn duy nhất.
+- Báo cáo tỷ lệ theo strata độ khó; mô hình phân cấp hoặc điều chỉnh theo cơ hội để tránh so sánh thô giữa cầu thủ có phân bố cơ hội khác nhau.
+
+**Acceptance**
+- Event labeling và denominator agreement đạt ngưỡng được duyệt; kiểm tra inter-rater nếu có gán nhãn thủ công.
+- Test–retest ổn định trong điều kiện tương đương; CI được báo cáo; kiểm tra fairness theo chân, vai trò, tốc độ và mức áp lực.
+- Ablation chứng minh measure này không chỉ lặp lại ATTR_TECH_03 (Khống chế bóng gần) hoặc ATTR_TECH_04 (Rê bóng).
+- Chưa có dữ liệu để đặt ngưỡng pass/fail hoặc anchor 0–99.
+
+### 33.3. MC-S02 — ATTR_PHY_01: Tăng tốc
+
+**Identity / lifecycle**
+- Data class: BASELINE_ABILITY; logical target: PlayerSeasonProfile → PlayerAttributeValue.
+- Definition version: `ATTR_PHY_01_DEF_DRAFT_0.1`.
+- Protocol: `MC-PROT-PHY01-DRAFT-0.1`.
+- Ý nghĩa đo: khả năng tăng vận tốc trong pha xuất phát và đoạn chạy ngắn; phân biệt với tốc độ tối đa khi chạy ổn định và sức bùng nổ trong các hành động không phải chạy.
+
+**Measure components**
+1. `PHY01_SPLIT_TIME_0_5M`: thời gian từ trigger xuất phát hợp lệ đến khi trọng tâm cơ thể qua mốc 5 m; unit s; raw direction LOWER_IS_BETTER.
+2. `PHY01_SPLIT_TIME_0_10M`: thời gian đến mốc 10 m; unit s; raw direction LOWER_IS_BETTER.
+3. `PHY01_VELOCITY_CURVE`: chuỗi vận tốc theo thời gian/vị trí, unit m/s; derived acceleration m/s² chỉ tính từ phương pháp lọc và đạo hàm đã version hóa. Không dùng một giá trị gia tốc nhiễu đơn lẻ làm ground truth.
+4. `PHY01_START_REACTION_TIME` chỉ được ghi như control/covariate nếu protocol có tín hiệu xuất phát; không nhập vào acceleration score vì thời gian phản ứng không đồng nhất với khả năng tăng tốc cơ học.
+
+**Protocol / controls**
+- Scenario: xuất phát từ trạng thái đứng yên, chạy thẳng 5 m và 10 m; ghi đồng thời timing gates và tracking vận tốc.
+- Chuẩn hóa mặt sân, giày/traction condition nếu mô phỏng vật lý, hướng chạy, tư thế xuất phát, trigger, tải trước test, nghỉ giữa lần chạy và phiên bản locomotion/animation/physics.
+- Thực hiện các lần lặp hợp lệ theo protocol; đánh dấu false start, trượt chân, va chạm, tracking drop và fatigue carry-over.
+- Lưu cả từng trial; không chỉ lưu best time. Tóm tắt chính dùng median/mean đã chọn trước cùng dispersion và CI; không đổi phương pháp sau khi xem kết quả.
+
+**Acceptance**
+- Sai số đồng bộ timestamp và tracking được đo/giới hạn; split-time tái lập trong tolerance được phê duyệt.
+- Kiểm tra test–retest và sensitivity theo tư thế xuất phát/mặt sân; đánh giá ảnh hưởng hình thể như covariate chứ không âm thầm “trừ” khỏi raw data.
+- Ablation phân biệt với ATTR_PHY_02 (Tốc độ tối đa) và thuộc tính sức bùng nổ.
+- Chỉ sau calibration theo cohort và kiểm định độc lập mới xem xét map thành score năng lực; raw seconds luôn được giữ.
+
+### 33.4. MC-S03 — ATTR_MENTAL_03: Ra quyết định
+
+**Identity / lifecycle**
+- Data class: BASELINE_ABILITY; logical target: PlayerSeasonProfile → PlayerAttributeValue.
+- Definition version: `ATTR_MENTAL_03_DEF_DRAFT_0.1`.
+- Protocol: `MC-PROT-MENTAL03-DRAFT-0.1`.
+- Ý nghĩa đo: chất lượng lựa chọn trong tập phương án khả thi dựa trên thông tin, mục tiêu, chiến thuật, rủi ro và thời gian tại thời điểm quyết định. Không đo nhận thức tín hiệu, dự báo diễn biến hoặc kỹ năng thực hiện sau lựa chọn.
+
+**Measure components**
+1. `MENTAL03_DECISION_REGRET`: chênh lệch giữa giá trị chiến thuật của phương án tốt nhất khả thi và phương án được chọn tại thời điểm quyết định; unit: expected utility point theo phiên bản value model; raw direction LOWER_IS_BETTER.
+2. `MENTAL03_FEASIBLE_ACTION_RATE`: tỷ lệ lựa chọn nằm trong tập phương án khả thi theo ràng buộc không gian/thời gian/kỹ thuật; unit %; raw direction HIGHER_IS_BETTER.
+3. `MENTAL03_DECISION_LATENCY`: thời gian từ thời điểm thông tin đủ điều kiện đến thời điểm khóa lựa chọn; unit ms; không mặc định thấp hơn luôn tốt hơn. Phân tích theo deadline/pressure band và dùng làm measure phụ hoặc control, không tự đưa vào score.
+
+**Ground truth / protocol**
+- Scenario có 2–4 phương án khả thi, giá trị chiến thuật khác nhau; giữ cố định thông tin mà cầu thủ/AI được phép nhận, vai trò, mục tiêu chiến thuật và khả năng thực thi.
+- Tập phương án khả thi và utility phải do evaluator/version cụ thể xác định trước khi chạy; không dùng hindsight (kết quả cuối cùng của pha bóng) để chấm ngược quyết định.
+- Khi nhiều phương án có utility tương đương trong tolerance, tất cả được coi là lựa chọn tốt; tránh ép một đáp án duy nhất.
+- Ghi perception snapshot, information available, feasible action set, policy/utility version, selected action, decision timestamp và execution result riêng biệt. Execution failure không được tự động gán thành decision error.
+
+**Acceptance**
+- Inter-rater/annotator agreement hoặc consistency của evaluator đạt tiêu chí được duyệt; utility model có audit và version.
+- Kiểm tra độ ổn định khi đổi cách diễn đạt scenario, thứ tự phương án, thời gian và đối thủ; kiểm soát bias do thiếu thông tin hoặc phương án không thực thi được.
+- Ablation chứng minh đóng góp độc lập so với ATTR_MENTAL_01 (Nhận thức), ATTR_MENTAL_02 (Phán đoán) và thuộc tính kỹ thuật thực thi.
+- Không hiệu chuẩn 0–99 trước khi chứng minh construct validity và predictive validity; latency không được dùng làm proxy đơn giản cho chất lượng quyết định.
+
+### 33.5. MC-S04 — ATTR_GK_02: Bay người
+
+**Identity / lifecycle**
+- Data class: BASELINE_ABILITY; logical target: PlayerSeasonProfile → PlayerAttributeValue.
+- Definition version: `ATTR_GK_02_DEF_DRAFT_0.1`.
+- Protocol: `MC-PROT-GK02-DRAFT-0.1`.
+- Ý nghĩa đo: năng lực thực thi động tác đổ/nhảy ngang/vươn người để mở rộng vùng tiếp cận bóng; tách khỏi nhận biết hướng sút, vị trí xuất phát, bắt dính và kiểm soát bóng sau tiếp xúc.
+
+**Measure components**
+1. `GK02_REACH_MARGIN`: khoảng cách có dấu giữa điểm chạm xa nhất hợp lệ của thủ môn và quỹ đạo bóng tại mặt phẳng/không gian đánh giá; unit m; quy ước dương khi vùng với tới bao phủ điểm bóng, âm khi không tới; không diễn giải nếu tracking confidence dưới ngưỡng.
+2. `GK02_CONTACT_SUCCESS_RATE`: tỷ lệ eligible dive trials có tiếp xúc bóng đúng vùng cơ thể/tay theo mục tiêu protocol; unit %; raw direction HIGHER_IS_BETTER.
+3. `GK02_LANDING_CONTROL`: chỉ số sự kiện tiếp đất mất kiểm soát/sai tư thế hoặc thời gian ổn định sau tiếp đất; unit event/trial hoặc ms theo định nghĩa riêng; raw direction LOWER_IS_BETTER. Đây là measure an toàn/cơ chế, không cộng thẳng với reach margin.
+
+**Protocol / controls**
+- Scenario: thủ môn xuất phát ở tư thế và vị trí chuẩn; bóng được đưa tới nhiều tọa độ ngoài vùng với tới ban đầu, thay đổi khoảng cách, độ cao, góc và tốc độ.
+- Tách hai nhánh: (a) phản ứng theo tín hiệu đã biết/được cung cấp để đo execution; (b) phản ứng với tín hiệu thị giác để nghiên cứu tổng thể, nhưng nhánh (b) không được trộn vào thuộc tính Bay người nếu không kiểm soát nhận thức.
+- Khóa vị trí xuất phát, stance, thời điểm trigger, quỹ đạo/tốc độ bóng, chiều bay, bề mặt, kích thước cơ thể và phiên bản animation/physics.
+- Ghi đầy đủ điểm chạm, body trajectory, time-to-contact, landing pose và quality/confidence của tracking.
+
+**Acceptance**
+- Có kiểm tra phân biệt reach capability với positioning, anticipation/reaction và catching.
+- Đo độ tin cậy tracking ở các pose cực trị; loại trial nếu điểm chạm hoặc quỹ đạo không xác định đủ chắc chắn.
+- Ablation cho thấy Bay người không chỉ tái đo ATTR_GK_01 (Phản xạ) hoặc ATTR_GK_03 (Bắt bóng).
+- Không đưa composite tổng hợp vào OVR/gameplay trước khi ablation và acceptance riêng đạt; giữ raw component.
+
+### 33.6. MC-S05 — ATTR_COND_03: Nguy cơ chấn thương
+
+**Identity / lifecycle**
+- Data class: RISK_PROFILE; logical target: InjuryRiskProfile; không phải PlayerAttributeValue baseline và không thuộc OVR.
+- Definition version: `ATTR_COND_03_DEF_DRAFT_0.1`.
+- Protocol/model: `MC-MODEL-COND03-DRAFT-0.1`.
+- Ý nghĩa đo: nguy cơ sự kiện chấn thương được định nghĩa theo loại sự kiện, population, horizon và exposure; không phải chấn thương hiện tại, mức đau, số trận nghỉ hoặc năng lực thể chất.
+
+**Measure components**
+1. `COND03_INJURY_EVENT_COUNT`: số sự kiện chấn thương mới đáp ứng case definition, phân theo loại/chẩn đoán và mức độ; unit events.
+2. `COND03_EXPOSURE_HOURS`: tổng thời gian phơi nhiễm có nguy cơ theo định nghĩa hoạt động; unit player-hours. Phải phân biệt training exposure và match exposure nếu risk model yêu cầu.
+3. `COND03_INJURY_RATE`: số sự kiện / 1.000 player-hours trong cohort/time window; unit events per 1,000 player-hours; raw direction LOWER_IS_BETTER. Đây là thống kê mô tả cohort, không phải xác suất cá nhân.
+4. `COND03_RISK_PROBABILITY`: xác suất cá nhân có ít nhất một sự kiện thuộc case definition trong horizon cố định (horizon phải được khai báo trong model version); unit probability 0–1; lower probability = lower estimated risk. Không đổi thành thang 0–99 năng lực.
+5. `COND03_UNCERTAINTY`: confidence/credible interval hoặc uncertainty representation đã chọn; luôn kèm model version và calibration cohort.
+
+**Denominator / label / model**
+- Exposure phải dương, có unit, activity scope, time window và inclusion/exclusion. Người không có exposure không được tính là “0 risk”.
+- Case definition phải nêu loại chấn thương, tiêu chí xác nhận, recurrence/new event, severity và cách xử lý censored follow-up.
+- Tách rate theo exposure khỏi probability theo horizon; không chuyển đổi giữa hai đại lượng nếu chưa có survival/hazard model và giả định được kiểm định.
+- Predictors chỉ dùng dữ liệu có provenance, thời điểm và quyền sử dụng phù hợp; không suy luận chẩn đoán y tế từ telemetry gameplay không được xác thực.
+- Model output phải có model_version, training cohort, calibration version, horizon, feature window, last_updated_at và reason/status. Không có model đủ điều kiện => UNKNOWN/NOT_ASSESSED, không fallback về baseline hoặc zero.
+
+**Acceptance / safety**
+- Kiểm định temporal split và external validation; báo cáo calibration curve, Brier/log loss, discrimination và uncertainty; đánh giá subgroup bias, drift và missing-not-at-random.
+- Đánh giá utility của cảnh báo và false positive/false negative theo chi phí gameplay/availability; không dùng accuracy đơn độc.
+- Model phải có quy trình monitor, expiry/staleness và withdraw; estimate hết hạn chuyển thành STALE/NOT_ASSESSED theo chính sách, không tiếp tục dùng âm thầm.
+- Không sử dụng cho chẩn đoán, tư vấn y tế hoặc quyết định ngoài phạm vi mô phỏng game; risk estimate không phải nhãn năng lực và không tham gia OVR.
+
+### 33.7. MC-S06 — ATTR_COND_04: Độ sắc bén thi đấu
+
+**Identity / lifecycle**
+- Data class: STATE_VALUE; logical target: MatchState; không lưu như baseline ability và không fallback từ PlayerSeasonProfile.
+- Definition version: `ATTR_COND_04_DEF_DRAFT_0.1`.
+- State model: `MC-STATE-COND04-DRAFT-0.1`.
+- Ý nghĩa đo: trạng thái sẵn sàng thực thi ở mức thi đấu tại một thời điểm, phản ánh nhịp thi đấu/cảm giác bóng/khả năng duy trì cường độ thực chiến; biến thiên theo thời gian. Không đồng nhất với kỹ năng nền, phong độ dài hạn, mệt mỏi hay chấn thương.
+
+**Measure components / evidence**
+1. `COND04_MATCH_RHYTHM_EVIDENCE`: bằng chứng nhịp thi đấu như số phút/chuỗi tình huống thực chiến trong cửa sổ gần nhất; unit minutes/events, không tự coi exposure nhiều là sharpness cao.
+2. `COND04_EXECUTION_DEVIATION`: sai lệch thực thi trong một tập hành động chuẩn hóa so với baseline cá nhân và context tương đương; lưu từng component với unit riêng (m, ms, angle, success/failure).
+3. `COND04_INTENSITY_MAINTENANCE`: khả năng duy trì chất lượng thực thi qua các đoạn lặp/cường độ; lưu trajectory theo block và recovery interval, không gộp với fatigue profile nếu chưa phân biệt construct.
+4. `COND04_STATE_ESTIMATE`: latent state estimate tại timestamp; unit là internal state scale chỉ sau khi scale/anchor được định nghĩa và kiểm định. Phải lưu model/state version, observed_at, input window, uncertainty và update reason.
+
+**Temporal protocol**
+- So sánh cùng cầu thủ ở các thời điểm sau khoảng không thi đấu khác nhau, có control cho training load, fatigue, injury/rehab, role, opponent, match minutes, surface và action difficulty.
+- State update phải là time-indexed estimate; ghi observed_at, valid_from/to, input window, decay/recovery model version và freshness.
+- Tách state estimate khỏi các input evidence. Không lấy số phút thi đấu làm state trực tiếp; không dùng kết quả trận thắng/thua làm nhãn sharpness.
+- Decay/recovery function chỉ được áp dụng sau khi có dữ liệu dọc; không đặt hệ số suy giảm theo ngày bằng cảm tính.
+- Nếu không đủ quan sát hoặc state estimate hết hạn, trả UNKNOWN/NOT_ASSESSED/STALE theo enum được chốt; không mượn baseline ability để lấp.
+
+**Acceptance**
+- Có longitudinal evidence và kiểm tra khả năng dự báo thực thi trong giai đoạn tiếp theo, sau khi điều chỉnh ability, fatigue, injury và context.
+- Kiểm tra temporal leakage, calibration theo thời điểm, sensitivity với khoảng nghỉ và thay đổi lịch thi đấu; uncertainty phải tăng khi evidence giảm.
+- Ablation chứng minh state bổ sung thông tin ngoài baseline ability và fatigue; tránh double-count trong gameplay.
+- Chỉ có thể tác động runtime sau khi state model, bounded effect, update cadence và expiry policy được duyệt; hiện vẫn LOCKED.
+
+### 33.8. Cross-contract validation và negative fixtures
+
+Tạo bộ test dự thảo `MC-VAL-6-DRAFT-0.1`, tối thiểu gồm:
+- Raw unit mismatch: từ chối gán giây vào trường m/s hoặc trộn m, °, ms trong một scalar.
+- Direction inversion: kiểm tra thời gian tăng tốc giảm là cải thiện raw outcome, trong khi score direction vẫn HIGHER_IS_BETTER sau normalization được duyệt.
+- Zero denominator: không trả 0% khi không có eligible opportunities/exposure.
+- Opportunity leakage: loại trial không đủ điều kiện khỏi cả numerator và denominator, đồng thời lưu exclusion reason.
+- Decision hindsight leakage: không cho phép dùng outcome tương lai để chấm lựa chọn tại thời điểm quyết định.
+- GK perception/execution leakage: từ chối protocol Bay người nếu không kiểm soát được tín hiệu nhận biết khi mục tiêu là execution.
+- Injury horizon/exposure mismatch: không so sánh probability khác horizon hoặc rate khác exposure unit; không có exposure thì không phát risk=0.
+- State fallback violation: không lấy baseline ability, risk hoặc last-known state hết hạn để giả lập state hiện tại.
+- Missingness/status violation: MISSING/UNKNOWN/NOT_ASSESSED/NOT_APPLICABLE/SUPPRESSED không được tự có normalized score hợp lệ.
+- Version/provenance violation: từ chối observation không truy được definition/protocol/method/source/model version tương ứng.
+
+### 33.9. Ma trận readiness sau khi soạn contract
+
+| Thuộc tính | Raw measures đã định nghĩa ở mức draft | Denominator / temporal contract | Gate riêng | 0–99 / runtime |
+|---|---|---|---|---|
+| ATTR_TECH_01 | Có — 3 components | Opportunity-based | Reliability + ablation | Khóa |
+| ATTR_PHY_01 | Có — split time/velocity curve | Trial-based | Repeatability + construct separation | Khóa |
+| ATTR_MENTAL_03 | Có — regret/feasible rate/latency | Decision opportunity | Evaluator validity + leakage | Khóa |
+| ATTR_GK_02 | Có — reach/contact/landing | Dive trial | Tracking validity + ablation | Khóa |
+| ATTR_COND_03 | Có — event/exposure/rate/probability | Exposure + horizon | Risk calibration + external validation | Không OVR |
+| ATTR_COND_04 | Có — evidence + latent state | Timestamp + input window | Temporal validation + freshness | Runtime khóa |
+
+**Kết luận:** sáu hợp đồng đã có cấu trúc raw measure, direction, denominator/temporal semantics, protocol controls và acceptance gate ở mức bản nháp. Đây chưa phải bằng chứng rằng phép đo đã hợp lệ hoặc đủ dữ liệu. Cần review thiết kế, thống nhất enum/unit/version registry, triển khai validator/fixture và thu thập telemetry thử nghiệm trước khi phát hành definition version. Taxonomy crosswalk mục 31 vẫn CHƯA DUYỆT; các mục 32–33 không tự thay đổi taxonomy, OVR, G10 hoặc gameplay binding.
