@@ -1,7 +1,7 @@
 # QLDA-005 — Nhật ký thay đổi dự án
 
 - **Mã tài liệu:** QLDA-005
-- **Phiên bản:** 1.7.6
+- **Phiên bản:** 1.7.7
 - **Trạng thái:** ĐANG THEO DÕI
 - **Ngày cập nhật:** 2026-12-22
 
@@ -134,3 +134,6 @@
 
 
 | 2026-12-22 | CHG-037 | AUD-002 — Validator và Negative Test Fixtures | Tạo tools/measurement_contract/validator.py, test_validator.py (18 unit tests dự thảo) và README; validator kiểm tra data class, status/missingness, version/provenance, unit/type/range/direction, denominator, hindsight leakage, GK perception/execution, risk horizon/exposure, state expiry/fallback và duplicate batch observations. Bổ sung DOC-016 v1.9.0 và DOC-009 v1.3.2. Chưa xác nhận test run/CI, chưa có JSON Schema/DDL/DB integration, không sửa workbook và không mở OVR/G10/runtime binding. | ĐÃ GHI NHẬN — CHỜ CHẠY TEST VÀ REVIEW |
+
+
+| 2026-12-22 | CHG-038 | CI cho AUD-002 Measurement Contract | Tạo `.github/workflows/measurement-contract-tests.yml`: push/PR path filters + workflow_dispatch, Python 3.12, compileall và unittest; GitHub xác nhận workflow active (ID 463415773) nhưng danh sách workflow runs rỗng, chưa có test result. Bổ sung DOC-016 v1.10.0 và DOC-009 v1.3.3. | WORKFLOW ACTIVE — CHỜ LẦN CHẠY ĐẦU TIÊN |
