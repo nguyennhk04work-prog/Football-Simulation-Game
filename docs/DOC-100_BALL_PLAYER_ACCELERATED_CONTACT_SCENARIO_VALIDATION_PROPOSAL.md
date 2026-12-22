@@ -84,7 +84,7 @@ Mỗi phase cần test, báo cáo và CI riêng; không đánh dấu gameplay va
 ## 7. Nhật ký triển khai
 
 - **Approval:** Project Owner duyệt sáu nguyên tắc tại Mục 6 ngày 2026-12-22.
-- **Phase A — IMPLEMENTATION CANDIDATE / CI PENDING:** thêm ScenarioFixture schema cố định SI; metadata provenance/calibration/reference; deterministic seed; stable player IDs; validation cho duration, geometry, motion, inverse mass, duplicate IDs và tính nhất quán giữa synthetic/empirical provenance với calibration status.
+- **Phase A — IMPLEMENTATION CANDIDATE / CI PENDING:** thêm ScenarioFixture schema cố định SI; metadata provenance/calibration/reference; deterministic seed; stable player IDs; validation cho duration, geometry, motion, inverse mass, duplicate IDs và tính nhất quán giữa synthetic/empirical provenance với calibration status; empirical calibration bắt buộc có metadata truy xuất nguồn/chứng cứ, synthetic fixture không được mang trường chứng cứ empirical.
 - Fixture synthetic bắt buộc NotGameplayCalibrated; reference oracle không khai báo được gắn NoneExploratory; reference analytic/numerical phải nêu phương pháp và error bound.
 - Chỉ thêm fixture contract và unit tests; chưa thêm scenario physics execution, oracle solver, gameplay tuning hoặc thay đổi World-Step.
 - CI đang kiểm tra GCC, Clang và MSVC; Phase A chỉ được đánh dấu PASS sau khi cả ba hoàn tất.
