@@ -141,3 +141,15 @@ Không triển khai resting-contact/manifold solver, finite pitch/goals, angular
 - Chỉ xóa resting-contact guard hiện tại khi resting-contact policy có kiểm chứng riêng.
 
 **Boundary hiện tại:** không thay đổi `AcceleratedCapsuleCCD.cpp`, public collision API hoặc World-Step behavior trong Phase 1.
+
+
+### Phase 5 — accelerated sphere–translating-capsule query (implementation candidate; validation pending)
+
+- Added queryCertifiedAcceleratedSphereAgainstTranslatingCapsule as a parallel typed API; the legacy capsule query and World-Step scheduler remain unchanged.
+- The capsule segment vector, relative starting position, relative velocity, segment squared length, and combined radius are now constructed through interval operations. This avoids treating rounded intermediate double subtraction/addition as exact geometric inputs.
+- Clearance is enclosed across the full normalized time interval, including a conservative interval for closest-point projection clamped to the capsule segment. A non-degenerate segment whose squared-length enclosure cannot be proven positive returns Uncertain.
+- Added regression coverage for cylinder body, both end-cap boundaries, capsule translation, no-hit, tangency/initial touch, exact point capsule, near-degenerate segment and translated-scene invariance.
+- An earlier CI run exposed four failing capsule tests; the fixtures were adjusted to avoid roots exactly on subdivision boundaries, which intentionally produce Uncertain under the current root isolator. Run #376 then passed all 12 CTest suites.
+- After that pass, an arithmetic audit identified that input geometry differences and segment squared length had initially been computed outside interval arithmetic. These intermediate operations have now been moved into interval enclosures and additional projection-boundary/scale regressions have been added. The latest CI runs for these audit changes are pending; do not record Phase 5 as passed until they complete.
+- Remaining limitations: projection-boundary intervals can be broad and cause Uncertain; tangent and exact subdivision-boundary roots remain fail-closed; contact geometry is evaluated at the bracket midpoint and is not itself an interval enclosure. No World-Step scheduling, uncertainty propagation, TOI interval ordering or time conservation integration has been done yet.
+- PR #7 remains draft. Do not merge or describe this query as production-certified until adversarial validation and the remaining DOC-093 acceptance gates pass.
