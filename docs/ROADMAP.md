@@ -256,3 +256,9 @@ Giai đoạn nền dữ liệu đã có baseline khái niệm và bản nháp á
 - CI #96 SUCCESS sau khi bổ sung kiểm thử va chạm đúng cuối khoảng thời gian (`timeFraction = 1`) và quy tắc `duration = 0` (chỉ báo tiếp xúc ban đầu, không dự đoán va chạm tương lai).
 - Configure, warning-as-error Build và 7/7 CTest suites PASS.
 - Chỉ tăng regression coverage; accelerated CCD vẫn là primitive độc lập, chưa tích hợp World-Step.
+
+
+## Bổ sung kiểm thử nghiệm gần tuyến tính cho CCD gia tốc — 2026-12-22
+- CI #97 SUCCESS sau khi thêm regression với gia tốc khác 0 nhưng rất nhỏ, xác nhận bộ giải vẫn tìm được nghiệm va chạm hữu hạn sớm nhất.
+- Configure, warning-as-error Build và 7/7 CTest suites PASS.
+- Chỉ tăng kiểm thử số học; chưa tích hợp accelerated CCD vào World-Step.
