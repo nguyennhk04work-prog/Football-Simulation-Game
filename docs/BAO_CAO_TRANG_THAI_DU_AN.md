@@ -1,7 +1,7 @@
 # QLDA-004 — Báo cáo trạng thái dự án
 
 - **Mã tài liệu:** QLDA-004
-- **Phiên bản:** 1.3.8
+- **Phiên bản:** 1.3.9
 - **Trạng thái:** ĐÃ XÁC MINH tại thời điểm 2026-12-22
 - **Ngày cập nhật:** 2026-12-22
 - **Mục đích:** Điểm bắt đầu nhanh cho mọi cuộc trò chuyện và phiên làm việc mới.
@@ -919,3 +919,12 @@ Trước khi thay đổi nội dung đã duyệt, kiểm tra sổ quyết địn
 - GitHub Actions [run #51](https://github.com/nguyennhk04work-prog/Football-Simulation-Game/actions/runs/51047311802) SUCCESS on commit `9e24b23f35fda612d43ec1efe4999359205059b5`: CMake Configure, warning-as-error Build and all CTest suites passed, including `ball_foot_action_tests`.
 - This is still a simplified geometric proxy, not an animated foot or calibrated anatomical model.
 - Technical record: DOC-083.
+
+ 
+## 46. Swept Ball–Foot Contact Gate — GitHub Actions #52/#53 SUCCESS (2026-12-22)
+
+- Added `applySweptBallFootAction()` to sweep a ball sphere along a linear start-to-end path against a stationary capsule foot proxy.
+- Earliest contact time is reported; kick/pass/trap is evaluated at the interpolated impact position. A miss rejects the action, preserves velocity and returns the end-of-step position.
+- Added fast pass-through and clear-miss tests. GitHub Actions [run #52](https://github.com/nguyennhk04work-prog/Football-Simulation-Game/actions/runs/51048068611) SUCCESS on implementation commit `f2503fb03d8563e1346a317a6e74a1ba6ea6cb85`; [run #53](https://github.com/nguyennhk04work-prog/Football-Simulation-Game/actions/runs/51048098387) SUCCESS on test commit `7facf5b273f25690ea94e48a13a3f68615f736e7`. Configure, warning-as-error Build and all CTest suites passed.
+- Scope remains linear ball sweep versus stationary capsule; moving/rotating foot, accelerated trajectories, full contact solver and empirical calibration are not included.
+- Technical record: DOC-084.
