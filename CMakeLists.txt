@@ -9,6 +9,7 @@ add_library(football_sim_core
     Source/FootballSimCore/src/PlayerMotion.cpp
     Source/FootballSimCore/src/BallMotion.cpp
     Source/FootballSimCore/src/Collision.cpp
+    Source/FootballSimCore/src/CollisionResponse.cpp
 )
 target_include_directories(football_sim_core PUBLIC
     Source/FootballSimCore/include
