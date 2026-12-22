@@ -366,3 +366,8 @@ Giai đoạn nền dữ liệu đã có baseline khái niệm và bản nháp á
 - CI #171 SUCCESS: GCC, Clang and MSVC; validates the active-acceleration consistency fix in World-Step.
 - CI #172 SUCCESS: GCC, Clang and MSVC; validates the documentation/catalogue synchronization commit.
 - These runs confirm build/test health for their respective commits only. They do not close the outstanding World-Step TOI-cluster/PGS manifold integration gate, and do not constitute empirical or production physics certification.
+
+
+### DOC-094 Phase 3 safety gate — shared-time contact geometry
+
+TOI brackets with a common intersection are not proof of identical physical roots. Before PGS can be wired into World-Step, the coordinator must choose one event-time policy, reconstruct every contact at that same time, and bound geometry/normal error from the certified brackets and motion bounds. If this cannot be established within a documented geometric tolerance, World-Step must return NumericalUncertainty without applying impulses or consuming the uncertain interval. Multi-contact friction remains fail-closed until a coupled friction solver exists.
