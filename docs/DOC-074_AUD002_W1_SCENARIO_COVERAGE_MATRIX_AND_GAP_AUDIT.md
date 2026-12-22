@@ -310,3 +310,12 @@ All six DOC-062 §3.13 cases now have row-specific fixture/test evidence:
 The only production validator addition is a semantic guard rejecting catchability annotations whose declared ground-truth basis is the eventual catch result. It does not set catchability thresholds or scoring. GitHub Actions [run #214](https://github.com/nguyennhk04work-prog/Football-Simulation-Game/actions/runs/51032877448) completed SUCCESS across compile, W0 unit tests, registry validation, W1 schema/semantic tests and CLI fixture directories PHY_03, TECH_03, TECH_04, TECH_08, TECH_09, TECH_11, BALL_03, ATTACK_01, ATTACK_02 and GK_03.
 
 The verified inventory is now **50/67 executable synthetic rows (74.6%), 17/67 typed-draft partial and 0/67 design-only**. The 17 typed-draft partial rows (FT-01..07, ES-01..05, DA-01..05) remain explicitly separate from production v0.4 CLI fixture coverage. Domain/measurement approval and empirical validation remain open.
+
+
+## 22. v0.5 typed-draft row fixture verification — GitHub Actions #243 SUCCESS
+
+Sixteen of the 17 typed-draft rows now have dedicated v0.5.0 draft fixtures and row-specific schema/semantic tests: FT-01..04, FT-06..07; ES-01..05; DA-01..05. GitHub Actions [run #243](https://github.com/nguyennhk04work-prog/Football-Simulation-Game/actions/runs/51033660878) passed the isolated typed-draft test step and all existing production v0.4.0 test/CLI steps.
+
+**FT-05 is the single blocked draft row.** It represents opponent deflection before the evaluated player's first contact. The current shared-first-touch extension requires a canonical player first-contact event, so no honest fixture can be authored without either mislabeling the opponent's deflection or fabricating a player contact. The coverage CSV marks FT-05 as `DRAFT_TYPED_BLOCKED`. Required next engineering action: additive v0.5 draft representation for NO_PLAYER_CONTACT plus a distinct reception-termination event, then schema conditionality, semantic tests and a row fixture. Production v0.4.0 remains unchanged.
+
+Coverage accounting is unchanged: **50/67 production-v0.4 executable synthetic rows; 16/17 typed-draft rows fixture-backed (draft-only); 1/17 typed-draft row blocked; 0 design-only rows**. These categories are mutually exclusive and total 67. CI success is software verification only; domain/measurement approval, empirical validation and runtime gameplay validation remain open.
