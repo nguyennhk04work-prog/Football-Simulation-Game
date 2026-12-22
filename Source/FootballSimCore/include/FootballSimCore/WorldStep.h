@@ -24,6 +24,7 @@ struct WorldStepInput {
     double restitution{};
     double frictionCoefficient{};
     std::size_t maxContactIterations{};
+    std::uint64_t ballId{};
 };
 
 struct WorldContactEvent {
