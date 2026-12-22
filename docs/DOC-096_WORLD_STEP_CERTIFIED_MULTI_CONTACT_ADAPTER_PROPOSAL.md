@@ -1,9 +1,9 @@
 # DOC-096 — World-Step adapter cho certified multi-contact manifold
 
 - **Mã tài liệu:** DOC-096
-- **Phiên bản:** 0.1.0
+- **Phiên bản:** 0.2.0
 - **Ngày:** 2026-12-22
-- **Trạng thái:** ENGINEERING PROPOSAL — CHỜ PROJECT OWNER DUYỆT TRƯỚC KHI TÍCH HỢP
+- **Trạng thái:** ĐÃ ĐƯỢC PROJECT OWNER DUYỆT — PHASE 1 IMPLEMENTATION IN PROGRESS; CI ĐA TRÌNH BIÊN DỊCH ĐÃ PASS TẠI COMMIT 3d71de6
 - **Phụ thuộc:** DOC-088, DOC-093, DOC-094, DOC-095, DEC-030
 
 ## 1. Mục tiêu
@@ -88,3 +88,18 @@ DOC-096 không tuyên bố integration đã tồn tại. Đây là hợp đồng
 5. Chấp thuận chưa đặt default tolerance/tuning cho tới khi world scale được xác nhận và hiệu chuẩn.
 
 **Lưu ý:** Phê duyệt DOC-096 chỉ cho phép triển khai adapter theo phạm vi trên; không đồng nghĩa nghiệm thu World-Step integration hoặc chứng nhận vật lý production.
+
+
+## 10. Hồ sơ triển khai phase 1 (2026-12-22)
+
+Project Owner đã duyệt toàn bộ năm nguyên tắc tại mục 9. Phase 1 đã được nối vào World-Step bằng cấu hình caller-supplied tùy chọn:
+
+- WorldStepManifoldConfig cung cấp maxTemporalHullWidth, CertifiedContactGeometryTolerances, maxSolverIterations và solverResidualTolerance. Thiếu config thì adapter không tự kích hoạt; đường xử lý hiện hữu vẫn giữ fail-closed khi gặp TOI overlap.
+- Với accelerated ball, adapter thu thập certified TOI của các player đủ collision filter và plane (nếu có), sau đó chỉ xử lý earliest cluster có ít nhất hai candidate. Mixed StaticPlane/PlayerCapsule cluster vẫn trả NumericalUncertainty.
+- Cluster capsule-only phải vượt common-intersection/hull gate, shared-time geometry enclosure và deterministic normal PGS trước khi commit.
+- Adapter lưu target index trước commit; chỉ sau khi mọi gate thành công mới advance ball/capsules, cập nhật target velocity và phát toàn bộ event tại cùng shared time. Event giữ absolute time bracket. Multi-contact friction impulse bằng 0; single-contact path hiện hành không đổi.
+- Regression mới bao phủ hai player cùng contact, stable event ordering, input permutation invariance và geometry-gate failure không advance time/không phát event.
+- GitHub Actions [run 51094280389](https://github.com/nguyennhk04work-prog/Football-Simulation-Game/actions/runs/51094280389) SUCCESS trên commit 3d71de65c9c88f7152aec4eca579ec0c024279de: GCC, Clang và MSVC; 11/11 CTest suites pass.
+- Giới hạn chưa đóng: runtime tuning/world-scale calibration; mixed plane/player manifold; multi-contact friction; persistent capsule support/resting contact; broader non-identical oblique multi-player geometry scenarios; production gameplay validation. CI pass là regression evidence, không phải formal proof hoặc gameplay acceptance.
+
+**Trạng thái nghiệm thu:** implementation candidate đã có và CI pass cho commit nêu trên. Cần CI xác nhận lại trên branch head sau các thay đổi kiểm thử cuối cùng; PR #3 vẫn Draft, chưa merge.
