@@ -9,6 +9,7 @@ using footballsim::CapsuleCollider;
 using footballsim::CollisionFilter;
 using footballsim::SphereCollider;
 using footballsim::shouldCollide;
+using footballsim::sweepSphereAgainstSphere;
 using footballsim::querySphereCapsuleContact;
 using footballsim::querySphereSphereContact;
 
@@ -33,6 +34,63 @@ void expectThrows(Callable&& callable, std::string_view message) {
         expect(false, message);
     } catch (const std::exception&) {
     }
+}
+
+
+void testSweptSphereDetectsFastCrossing() {
+    const auto hit = sweepSphereAgainstSphere(
+        {-10.0, 0.0, 0.0}, {10.0, 0.0, 0.0}, 1.0,
+        {{0.0, 0.0, 0.0}, 1.0}
+    );
+    expect(hit.has_value(), "fast sphere crossing is detected despite no endpoint overlap");
+    if (hit) {
+        expectNear(hit->timeFraction, 0.4, "time of impact is the first contact fraction");
+        expectNear(hit->contact.normal.x, -1.0, "sweep normal points from target toward moving sphere");
+        expectNear(hit->contact.point.x, -1.0, "sweep contact point lies on target surface");
+        expectNear(hit->contact.penetration, 0.0, "first impact has zero penetration");
+    }
+}
+
+void testSweptSphereInitialOverlapAndStationaryCases() {
+    const auto overlap = sweepSphereAgainstSphere(
+        {0.5, 0.0, 0.0}, {5.0, 0.0, 0.0}, 1.0,
+        {{0.0, 0.0, 0.0}, 1.0}
+    );
+    expect(overlap.has_value(), "initial overlap returns a hit");
+    if (overlap) {
+        expectNear(overlap->timeFraction, 0.0, "initial overlap time is zero");
+        expectNear(overlap->contact.penetration, 1.5, "initial overlap reports penetration");
+    }
+
+    expect(!sweepSphereAgainstSphere({3.0, 0.0, 0.0}, {3.0, 0.0, 0.0}, 1.0,
+                                     {{0.0, 0.0, 0.0}, 1.0}).has_value(),
+           "stationary separated sphere has no hit");
+}
+
+void testSweptSphereMissAndTangency() {
+    expect(!sweepSphereAgainstSphere(
+        {-10.0, 3.0, 0.0}, {10.0, 3.0, 0.0}, 1.0,
+        {{0.0, 0.0, 0.0}, 1.0}
+    ).has_value(), "sweep passing outside combined radius misses");
+
+    const auto tangent = sweepSphereAgainstSphere(
+        {-10.0, 2.0, 0.0}, {10.0, 2.0, 0.0}, 1.0,
+        {{0.0, 0.0, 0.0}, 1.0}
+    );
+    expect(tangent.has_value(), "exact tangential sweep is detected");
+    if (tangent) {
+        expectNear(tangent->timeFraction, 0.5, "tangent time of impact is centered");
+        expectNear(tangent->contact.penetration, 0.0, "tangency has zero penetration");
+    }
+}
+
+void testSweptSphereRejectsInvalidInputs() {
+    expectThrows([] {
+        (void)sweepSphereAgainstSphere({NAN, 0.0, 0.0}, {}, 1.0, {{}, 1.0});
+    }, "non-finite sweep start is rejected");
+    expectThrows([] {
+        (void)sweepSphereAgainstSphere({}, {1.0, 0.0, 0.0}, 0.0, {{}, 1.0});
+    }, "non-positive moving radius is rejected");
 }
 
 void testMutualCollisionFiltering() {
@@ -125,6 +183,10 @@ void testInvalidGeometryIsRejected() {
 }  // namespace
 
 int main() {
+    testSweptSphereDetectsFastCrossing();
+    testSweptSphereInitialOverlapAndStationaryCases();
+    testSweptSphereMissAndTangency();
+    testSweptSphereRejectsInvalidInputs();
     testMutualCollisionFiltering();
     testSphereSphereOverlapGeometry();
     testSphereSphereTouchingAndSeparation();
