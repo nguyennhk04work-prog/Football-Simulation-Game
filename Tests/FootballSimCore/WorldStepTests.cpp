@@ -359,20 +359,22 @@ void testAcceleratedKinematicPlayerPersistentSupportCancelsInwardAcceleration() 
          "kinematic support target velocity remains prescribed");
 }
 
-void testAcceleratedKinematicSupportDoesNotResistSeparatingAcceleration() {
+void testAcceleratedKinematicSupportFailsClosedOnUnresolvedSeparatingTouch() {
     WorldStepInput input{0.25, {{-0.5, 0.0, 0.0}, 0.25}, {{}, 1.0},
                          {}, {player(1U, 0.0, 0.0, 0.0)}, 0.5, 0.0, 8U, 42U};
     input.ballAcceleration = {-8.0, 0.0, 0.0};
     input.persistentPlayerSupport = testPersistentSupportConfig();
     const auto result = stepWorld(input);
-    expect(result.status == WorldStepStatus::Completed,
-           "separating acceleration does not activate persistent support");
-    near(result.ball.center.x, -0.75,
-         "ball accelerates away without a fabricated support constraint");
-    near(result.ballBody.velocity.x, -2.0,
-         "separating acceleration remains unmodified");
+    expect(result.status == WorldStepStatus::NumericalUncertainty &&
+               result.elapsedSeconds == 0.0 &&
+               result.remainingSeconds == input.durationSeconds,
+           "unresolved separating touch fails closed rather than inventing support");
+    near(result.ball.center.x, -0.5,
+         "unresolved separating touch does not partially advance ball position");
+    near(result.ballBody.velocity.x, 0.0,
+         "unresolved separating touch does not apply a fabricated support acceleration");
     expect(result.events.empty(),
-           "separating support candidate emits no impact event");
+           "unresolved separating touch emits no fabricated impact event");
 }
 
 void testAcceleratedKinematicSupportTracksPrescribedCapsuleTranslation() {
@@ -770,7 +772,7 @@ int main() {
     testAcceleratedRestingPlayerContactFailsFastUnderInwardAcceleration();
     testAcceleratedKinematicPlayerPersistentSupportCancelsInwardAcceleration();
     testAcceleratedKinematicSupportTracksPrescribedCapsuleTranslation();
-    testAcceleratedKinematicSupportDoesNotResistSeparatingAcceleration();
+    testAcceleratedKinematicSupportFailsClosedOnUnresolvedSeparatingTouch();
     testAcceleratedMultipleKinematicSupportsUseWholeNormalSet();
     testAcceleratedPersistentSupportRejectsDynamicPlayer();
     testAcceleratedPersistentSupportRejectsMixedPlanePlayerSet();
