@@ -111,3 +111,22 @@ This artifact is not an approved schema, production data contract, database desi
 - GitHub Actions run [#46](https://github.com/nguyennhk04work-prog/Football-Simulation-Game/actions/runs/51010067117) passed the existing pipeline plus six draft-specific tests: Draft 2020-12 meta-schema check, v0.5 envelope compatibility, positive/negative detection-event shape, non-cue opportunity shape, shared attribute-pair cardinality, and conditional declared-intent reference.
 - A further baseline-diff guard was added after run #46 to assert that the common required fields and existing v0.4.0 definitions remain unchanged. Its CI run is pending at the time of this document update.
 - Scope remains deliberately limited: the draft is still not loaded by the production CLI or semantic validator; cross-record reference integrity, chronology, hindsight prevention, domain eligibility and the full DOC-062 scenario matrix are not yet validated.
+
+
+## 8. Draft-only semantic reference and chronology harness — 2026-12-22
+
+Added `tools/measurement_contract/w1/draft_v050_semantic_validator.py`, deliberately separate from the production v0.4.0 semantic validator and CLI.
+
+The draft harness currently checks:
+- actor identity consistency across actor-view, cue, non-cue, detection and decision records against the fixture actor;
+- resolution of actor-view event/evidence, cue onset/closure/view/evidence, detection cue/non-cue/event/evidence, and decision cue/event/evidence references;
+- detection and decision events do not precede the referenced cue onset;
+- evidence used for actor-view, cue, detection and decision records is not later than its anchor event (hindsight guard);
+- shared first-touch opportunity and first-contact event references resolve; first-contact actor is consistent when the event supplies an actor;
+- incoming/contact/post-contact observations resolve, belong to the shared opportunity, and respect the structural ordering BEFORE / AT_OR_BEFORE / AFTER relative to first contact.
+
+Synthetic tests cover valid cognition and non-cue references, dangling cue, actor mismatch, hindsight evidence, valid shared first-touch references, wrong opportunity observation and post-contact chronology violation.
+
+GitHub Actions run [#50](https://github.com/nguyennhk04work-prog/Football-Simulation-Game/actions/runs/51010896928) SUCCESS. The earlier run #49 exposed a test-fixture construction error (the alleged wrong-opportunity observation was actually linked to the same opportunity); the test was corrected to use a distinct, unresolved opportunity ID and rerun successfully. No production validator behavior was changed.
+
+**Explicit limits:** these guards do not determine actor visibility/partial occlusion, cue category, response timeout or closure boundary, false-alarm denominator, feasible action-set semantics, reachability, reception lifecycle, required post-contact horizon, score output or OVR. The shared first-touch temporal labels are structural consistency checks for supplied references, not domain approval of a measurement window. Draft harness remains opt-in and is not called by production CLI.
