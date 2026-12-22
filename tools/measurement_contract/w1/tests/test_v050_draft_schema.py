@@ -14,6 +14,7 @@ from jsonschema import Draft202012Validator
 ROOT = Path(__file__).resolve().parents[4]
 DRAFT_PATH = ROOT / "schemas" / "aud002_w1" / "fixture.schema.v0.5.0.draft.json"
 BASE_FIXTURE_PATH = ROOT / "fixtures" / "aud002_w1" / "phy_03" / "AG-01_preplanned_valid_synthetic.json"
+BASE_SCHEMA_PATH = ROOT / "schemas" / "aud002_w1" / "fixture.schema.json"
 
 
 class DraftV050SchemaTests(unittest.TestCase):
@@ -21,6 +22,7 @@ class DraftV050SchemaTests(unittest.TestCase):
     def setUpClass(cls):
         cls.schema = json.loads(DRAFT_PATH.read_text(encoding="utf-8"))
         cls.base = json.loads(BASE_FIXTURE_PATH.read_text(encoding="utf-8"))
+        cls.baseline_schema = json.loads(BASE_SCHEMA_PATH.read_text(encoding="utf-8"))
         Draft202012Validator.check_schema(cls.schema)
         cls.validator = Draft202012Validator(cls.schema)
 
@@ -91,6 +93,14 @@ class DraftV050SchemaTests(unittest.TestCase):
 
     def test_existing_envelope_remains_structurally_compatible(self):
         self.validator.validate(self.fixture())
+
+    def test_common_envelope_and_existing_definitions_are_unchanged(self):
+        self.assertEqual(self.schema["required"], self.baseline_schema["required"])
+        for key, value in self.baseline_schema["properties"].items():
+            if key not in {"schema_version", "extensions"}:
+                self.assertEqual(self.schema["properties"][key], value, key)
+        for name, definition in self.baseline_schema["$defs"].items():
+            self.assertEqual(self.schema["$defs"][name], definition, name)
 
     def test_detected_response_requires_detection_event(self):
         item = self.fixture()
