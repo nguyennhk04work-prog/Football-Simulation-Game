@@ -216,7 +216,7 @@ class DraftV050SchemaTests(unittest.TestCase):
         item["opportunities"].append(copy.deepcopy(item["opportunities"][0]))
         errors = validate_v050_extensions(item)
         self.assertIn(
-            f"V050_DUPLICATE_CANONICAL_OPPORTUNITY_ID:opportunities:{item['opportunities'][0]['opportunity_id']}",
+            f"V050_DUPLICATE_OPPORTUNITY_ID:opportunities:{item['opportunities'][0]['opportunity_id']}",
             errors,
         )
         self.assertTrue(any(x.startswith("V050_NON_UNIQUE_RECEPTION_OPPORTUNITY:") for x in errors))
@@ -228,7 +228,27 @@ class DraftV050SchemaTests(unittest.TestCase):
         contact = next(x for x in item["events"] if x["event_id"] == contact_id)
         item["events"].append(copy.deepcopy(contact))
         self.assertIn(
-            f"V050_DUPLICATE_CANONICAL_EVENT_ID:events:{contact_id}",
+            f"V050_DUPLICATE_EVENT_ID:events:{contact_id}",
+            validate_v050_extensions(item),
+        )
+
+    def test_duplicate_observation_primary_ids_are_rejected(self):
+        item = self.fixture()
+        item["extensions"] = {"shared_first_touch": self.shared_first_touch_extension()}
+        item["observations"].append(copy.deepcopy(item["observations"][0]))
+        obs_id = item["observations"][0]["observation_id"]
+        self.assertIn(
+            f"V050_DUPLICATE_OBSERVATION_ID:observations:{obs_id}",
+            validate_v050_extensions(item),
+        )
+
+    def test_duplicate_annotation_primary_ids_are_rejected(self):
+        item = self.fixture()
+        item["extensions"] = {"shared_first_touch": self.shared_first_touch_extension()}
+        item["annotations"].append(copy.deepcopy(item["annotations"][0]))
+        annotation_id = item["annotations"][0]["annotation_id"]
+        self.assertIn(
+            f"V050_DUPLICATE_ANNOTATION_ID:annotations:{annotation_id}",
             validate_v050_extensions(item),
         )
 
