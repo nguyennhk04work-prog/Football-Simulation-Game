@@ -88,3 +88,32 @@ Mỗi giai đoạn phải có sản phẩm bàn giao kiểm chứng được, te
 ## 6. Các quyết định cần phê duyệt
 
 Các nguyên tắc mới trong bản lộ trình này được ghi nhận là đề xuất trong QLDA-002: online đấu bạn bè; OVR 40–99; không nạp tiền; không Team Color/Mini Color +3; PSCIS bốn tầng; nhóm chỉ số DNA; phân cấp sở trường; Box Draw không hoàn lại; Pity; Match GP/Event Tokens/Scout Fragments; phạm vi mùa SS 26/27 và 5 giải mục tiêu. Không tự coi nội dung roadmap là phê duyệt quyết định.
+
+
+## 7. Đề xuất bước tiếp theo — nghiệm thu nền móng dữ liệu (CHƯA DUYỆT)
+
+### Căn cứ hiện trạng
+- Repository đang ở giai đoạn tiền sản xuất; chưa có game build hoặc prototype được xác minh.
+- DOC-004 mới là baseline mô hình dữ liệu; PSCIS và taxonomy Player DNA vẫn là đề xuất, một số câu hỏi về cấu trúc hồ sơ mùa/giải còn mở.
+- Đã kiểm tra tệp workbook người dùng cung cấp `Bo_danh_muc_nen_tang_game_bong_da_v1.xlsx` trong phiên làm việc: có 16 sheet, từ hướng dẫn, hệ thống, định danh, mùa thẻ, từ điển thuộc tính, bản sắc cầu thủ, kỹ năng/đặc tính, AI, hành vi AI, HLV/chiến thuật, vật lý bóng, hoạt ảnh, kiểm thử, kinh tế/sự kiện đến xác minh nguồn. Việc đọc được cấu trúc workbook không đồng nghĩa mọi định nghĩa và dữ liệu trong đó đã được nghiệm thu hoặc đưa vào GitHub.
+
+### Công việc đề xuất
+Thực hiện một đợt **rà soát và chuẩn hóa dữ liệu nền V1** trước khi chấm chỉ số cầu thủ, gán DNA hoặc triển khai hệ thống AI:
+1. Đối chiếu 16 sheet với DOC-004, DOC-011, DOC-012 và các quyết định DEC hiện có.
+2. Chốt mô hình định danh và quan hệ thực thể: Player, Player Season Profile, Card Variant, Card Inventory; đồng thời kiểm tra Manager, Club, Competition, Season, Manager Tenure và Match.
+3. Rà soát từng thuộc tính: mã duy nhất, định nghĩa đo lường, phạm vi áp dụng, thang đo/đơn vị, yếu tố tác động, thuộc tính dễ trùng, cách kiểm thử và nguồn bằng chứng.
+4. Phân loại rõ dữ liệu thực tế, dữ liệu game-design, giả định và dữ liệu mẫu; thiết kế trường nguồn, ngày kiểm tra, độ tin cậy và lịch sử thay đổi.
+5. Định nghĩa quy tắc import/validation: ID trùng, tham chiếu thiếu, giá trị ngoài miền, enum không hợp lệ, profile mùa không nhất quán và dữ liệu không có nguồn.
+6. Tạo bộ dữ liệu mẫu nhỏ, không dùng để khẳng định chỉ số cầu thủ thật; chạy kiểm tra schema và các ca lỗi trước khi nhập dữ liệu diện rộng.
+
+### Tiêu chí nghiệm thu
+- Mỗi thực thể có ID ổn định, khóa ngoại và quy tắc vòng đời rõ ràng.
+- Mỗi thuộc tính có định nghĩa đủ để hai người độc lập hiểu và áp dụng nhất quán; không còn thuộc tính trùng nghĩa chưa xử lý.
+- Mỗi giá trị dữ liệu thực tế có nguồn, ngày kiểm tra và trạng thái xác minh; không biến giả định thành sự thật.
+- Có schema/version và bộ kiểm tra tự động hoặc checklist có thể lặp lại.
+- Các câu hỏi ảnh hưởng quyết định được ghi trong QLDA-002 và chỉ chuyển thành ĐÃ DUYỆT sau khi người dùng xác nhận.
+
+### Thứ tự sau khi nghiệm thu
+Dữ liệu nền → prototype vật lý/chuyển động tối thiểu → AI nhận thức trong tình huống hẹp → mở rộng lên đội hình và trận đấu. Không xây gacha, mùa thẻ đầy đủ hoặc nội dung quy mô lớn trước khi các lớp nền tương ứng đạt tiêu chí.
+
+**Trạng thái:** ĐỀ XUẤT; chưa phải quyết định triển khai và chưa thay đổi các DEC đã duyệt.
