@@ -1030,3 +1030,10 @@ Trước khi thay đổi nội dung đã duyệt, kiểm tra sổ quyết địn
 - Bổ sung test va chạm đúng tại thời điểm kết thúc khoảng mô phỏng và test duration bằng 0.
 - CI #96 SUCCESS: Configure, warning-as-error Build và 7/7 CTest suites PASS.
 - Không thay đổi runtime production; chưa tích hợp gravity-aware World-Step hoặc va chạm capsule theo quỹ đạo cong.
+
+
+## 11.9 Kiểm thử ổn định nghiệm gần tuyến tính — 2026-12-22
+
+- Bổ sung trường hợp gia tốc rất nhỏ nhưng khác 0 để kiểm tra bộ giải TOI không mất nghiệm do hệ số bậc hai gần bằng 0.
+- CI #97 SUCCESS: Configure, warning-as-error Build và 7/7 CTest suites PASS.
+- Đây là kiểm thử độ ổn định số học; gravity-aware World-Step vẫn chưa được triển khai.
