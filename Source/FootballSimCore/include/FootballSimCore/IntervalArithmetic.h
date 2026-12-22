@@ -24,6 +24,10 @@ struct NumericInterval {
     long double lower{};
     long double upper{};
 
+    [[nodiscard]] bool isValid() const noexcept {
+        return std::isfinite(lower) && std::isfinite(upper) && lower <= upper;
+    }
+
     [[nodiscard]] bool contains(long double value) const noexcept {
         return lower <= value && value <= upper;
     }
@@ -60,7 +64,7 @@ struct NumericInterval {
 
 [[nodiscard]] inline std::optional<NumericInterval> intervalAdd(
     const NumericInterval& a, const NumericInterval& b) noexcept {
-    if (!intervalEnvironmentSupported()) return std::nullopt;
+    if (!intervalEnvironmentSupported() || !a.isValid() || !b.isValid()) return std::nullopt;
     const long double lo = a.lower + b.lower;
     const long double hi = a.upper + b.upper;
     if (!std::isfinite(lo) || !std::isfinite(hi)) return std::nullopt;
@@ -69,7 +73,7 @@ struct NumericInterval {
 
 [[nodiscard]] inline std::optional<NumericInterval> intervalSubtract(
     const NumericInterval& a, const NumericInterval& b) noexcept {
-    if (!intervalEnvironmentSupported()) return std::nullopt;
+    if (!intervalEnvironmentSupported() || !a.isValid() || !b.isValid()) return std::nullopt;
     const long double lo = a.lower - b.upper;
     const long double hi = a.upper - b.lower;
     if (!std::isfinite(lo) || !std::isfinite(hi)) return std::nullopt;
@@ -78,7 +82,7 @@ struct NumericInterval {
 
 [[nodiscard]] inline std::optional<NumericInterval> intervalMultiply(
     const NumericInterval& a, const NumericInterval& b) noexcept {
-    if (!intervalEnvironmentSupported()) return std::nullopt;
+    if (!intervalEnvironmentSupported() || !a.isValid() || !b.isValid()) return std::nullopt;
     const long double products[] = {
         a.lower * b.lower, a.lower * b.upper,
         a.upper * b.lower, a.upper * b.upper
@@ -95,7 +99,7 @@ struct NumericInterval {
 
 [[nodiscard]] inline std::optional<NumericInterval> intervalDivide(
     const NumericInterval& numerator, const NumericInterval& denominator) noexcept {
-    if (!intervalEnvironmentSupported()) return std::nullopt;
+    if (!intervalEnvironmentSupported() || !numerator.isValid() || !denominator.isValid()) return std::nullopt;
     if (denominator.containsZero()) return std::nullopt;
     const long double quotients[] = {
         numerator.lower / denominator.lower,
@@ -115,7 +119,7 @@ struct NumericInterval {
 
 [[nodiscard]] inline std::optional<NumericInterval> intervalSqrt(
     const NumericInterval& value) noexcept {
-    if (!intervalEnvironmentSupported()) return std::nullopt;
+    if (!intervalEnvironmentSupported() || !value.isValid()) return std::nullopt;
     if (value.lower < 0.0L) return std::nullopt;
     const long double lo = std::sqrt(value.lower);
     const long double hi = std::sqrt(value.upper);
