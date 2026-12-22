@@ -59,3 +59,10 @@ The three JSON files were fetched back from GitHub and parsed as JSON. A bounded
 This review does not approve DOC-061/062 protocols, production schema, source definitions, measurement thresholds, validator implementation, CI integration, empirical claims, scoring, OVR/G10 or runtime use. It does not generalize from three synthetic fixtures to the other 64 DOC-062 scenarios or 13 fixture groups.
 
 DOC-065 records a bounded implementation-readiness experiment only.
+
+
+## 7. Machine-enforced structural/semantic regression — DOC-067
+
+After the manual review above, an isolated W1 JSON Schema/semantic validator and CI steps were added. GitHub Actions run [51004438026](https://github.com/nguyennhk04work-prog/Football-Simulation-Game/actions/runs/51004438026) completed SUCCESS and explicitly executed the W1 schema/semantic tests and CLI against this three-file PHY_03 slice, in addition to the existing W0 tests and 88-attribute registry structural validator.
+
+This later CI result supersedes the earlier statement that no W1 validator/CI run existed, but it does not supersede the limitations above: the three fixtures remain synthetic, only PREPLANNED PHY_03 is covered, source provenance is unavailable, and domain/measurement approval and empirical validation remain outstanding. See DOC-067 for implementation details and the exact boundary of the result.
