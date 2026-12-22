@@ -1091,3 +1091,12 @@ Trước khi thay đổi nội dung đã duyệt, kiểm tra sổ quyết địn
 - Đã thêm interval arithmetic outward-rounded, interval polynomial evaluation, derivative coefficient construction và conservative root isolation với kết quả `NoRoot / RootBracket / Uncertain`; trường hợp tiếp tuyến, biên mơ hồ hoặc hết ngân sách trả Uncertain.
 - Thêm CTest target `interval_tests`. CI #119 và #120 SUCCESS: Configure, warning-as-error Build và 8/8 CTest PASS. CI #120 bổ sung near-miss, close roots và boundary-root uncertainty.
 - **Giới hạn:** chưa bao sai số khi tạo hệ số từ hình học; chưa tích hợp vào accelerated sphere-plane/capsule API; chưa có InvalidInput/Hit/NoHit/Uncertain end-to-end hoặc World-Step TOI interval ordering. Mã DOC-092 hiện vẫn giữ nguyên.
+
+## 11.17 DOC-093 — certified query và World-Step fail-closed (2026-12-22)
+
+- **Phase 2:** thêm API `CcdQueryStatus` gồm Hit/NoHit/Uncertain/InvalidInput; TOI interval và representative contact geometry. Hai truy vấn certified mới cho accelerated sphere-plane và sphere/translating-capsule; interval enclosure bao coefficient, projection và squared-distance.
+- CI #134/#135 SUCCESS: Configure, warning-as-error Build, 9/9 CTest PASS; gồm hit/miss/tangent, moving/degenerate capsule, initial overlap/touch, invalid input và overflow.
+- **Phase 3:** accelerated World-Step sử dụng query certified; so sánh TOI intervals, không chọn theo ước lượng điểm. Khoảng chồng lấn/uncertainty trả `WorldStepStatus::NumericalUncertainty`; contact event có `timeSecondsBracket`.
+- CI #143 SUCCESS: Configure, warning-as-error Build và 9/9 CTest PASS.
+- **Giới hạn chức năng:** post-impact/initial-touch chưa có certified resting-contact policy; World-Step dừng với NumericalUncertainty và bảo toàn remaining time thay vì mô phỏng đoán. Repeated accelerated rebounds chưa hoàn tất.
+- **Giới hạn xác minh:** mới CI Ubuntu/GCC; Clang/MSVC chưa chạy. Contact geometry là ước lượng đại diện ở midpoint TOI; bracket thời gian là phần được bao. Không tuyên bố production-ready.
