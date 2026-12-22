@@ -1,9 +1,9 @@
-<!-- DOC-005 | Lộ trình phát triển | Phiên bản 1.1.2 | ĐỀ XUẤT | Cập nhật 2026-12-22 -->
+<!-- DOC-005 | Lộ trình phát triển | Phiên bản 1.1.3 | ĐỀ XUẤT | Cập nhật 2026-12-22 -->
 
 # DOC-005 — Lộ trình phát triển Game Bóng Đá Chân Thực
 
 - Mã: DOC-005
-- Phiên bản: 1.1.0
+- Phiên bản: 1.1.1
 - Trạng thái: ĐỀ XUẤT
 - Thời gian: Chưa cam kết; phụ thuộc kết quả prototype và phê duyệt phạm vi.
 
@@ -157,3 +157,13 @@ Dữ liệu nền → prototype vật lý/chuyển động tối thiểu → AI 
 - **Rủi ro trọng yếu:** tương quan Tăng tốc–Sức bùng nổ–Sức mạnh; phân biệt Nhanh nhẹn–Phối hợp cơ thể–Thăng bằng; phân biệt Thể lực–Khả năng hồi phục; cách đo Độ linh hoạt.
 - **Giới hạn:** chưa hiệu chuẩn điểm 0–99, chưa gán OVR/trọng số, chưa thay đổi taxonomy hoặc danh sách thuộc tính gốc.
 - **Bước kế tiếp:** rà soát nhóm Tư duy & tâm lý (11 thuộc tính), sau đó kiểm tra chéo các ranh giới và phân lớp giữa các nhóm.
+
+
+### Tiến độ AUD-002 — nhóm Tư duy & tâm lý
+
+- **Trạng thái:** ĐÃ SOẠN BẢN NHÁP 11/11 THUỘC TÍNH; CHỜ DUYỆT VÀ KIỂM CHỨNG.
+- **Bàn giao:** DOC-016 v0.4.0 và workbook V1.5, sheet `20_AUD002_TU_DUY_TAM_LY`; sheet dữ liệu gốc 04 không bị thay đổi.
+- **Phạm vi:** định nghĩa thao tác, ranh giới gần nghĩa, phân lớp, chiều giá trị, subsystem AI/mô phỏng và scenario test cho 11 thuộc tính.
+- **Rủi ro trọng yếu:** tách nhận thức–tập trung–nhận thức không gian; phán đoán–đánh giá rủi ro–ra quyết định; sáng tạo–ra quyết định; tư duy chiến thuật–thích nghi; mô hình lãnh đạo theo tương tác nhóm.
+- **Giới hạn:** chưa hiệu chuẩn 0–99, chưa gán OVR/trọng số, chưa thay đổi taxonomy hoặc danh sách thuộc tính gốc.
+- **Bước tiếp theo:** rà soát chéo 41 thuộc tính đã có bản nháp ở ba nhóm; sau đó tiếp tục nhóm Tấn công và Phòng ngự theo thứ tự taxonomy.
