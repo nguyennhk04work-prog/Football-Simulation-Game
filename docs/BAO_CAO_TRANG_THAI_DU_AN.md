@@ -1083,3 +1083,11 @@ Trước khi thay đổi nội dung đã duyệt, kiểm tra sổ quyết địn
 - Đã review `AcceleratedCapsuleCCD.cpp`, World-Step, API và regression tests. Giới hạn chính: epsilon heuristic chưa chứng nhận NoHit; API optional không thể biểu diễn Uncertain hoặc bounded TOI; cross-platform strict floating-point contract chưa được xác lập.
 - Tạo DOC-093 đề xuất interval arithmetic outward-rounded, conservative root isolation, TOI bracket và kết quả Hit/NoHit/Uncertain/InvalidInput; World-Step phải fail-closed khi uncertainty hoặc TOI intervals chồng lấn không phân định được.
 - **Trạng thái:** PROPOSAL — CHỜ PROJECT OWNER DUYỆT; chỉ thay đổi tài liệu, chưa sửa runtime/API/behavior.
+
+## 11.16 DOC-093 — triển khai nền tảng interval arithmetic (2026-12-22)
+
+- Project owner đã duyệt DOC-093; DEC-029 ghi nhận phạm vi triển khai.
+- Tạo nhánh `feat/doc093-interval-certified-ccd` và draft PR #2 để cách ly thay đổi, chưa merge vào main.
+- Đã thêm interval arithmetic outward-rounded, interval polynomial evaluation, derivative coefficient construction và conservative root isolation với kết quả `NoRoot / RootBracket / Uncertain`; trường hợp tiếp tuyến, biên mơ hồ hoặc hết ngân sách trả Uncertain.
+- Thêm CTest target `interval_tests`. CI #119 SUCCESS: Configure, warning-as-error Build và 8/8 CTest PASS. CI #120 đang kiểm thử bổ sung near-miss, close roots và boundary-root; chờ xác nhận.
+- **Giới hạn:** chưa bao sai số khi tạo hệ số từ hình học; chưa tích hợp vào accelerated sphere-plane/capsule API; chưa có InvalidInput/Hit/NoHit/Uncertain end-to-end hoặc World-Step TOI interval ordering. Mã DOC-092 hiện vẫn giữ nguyên.
