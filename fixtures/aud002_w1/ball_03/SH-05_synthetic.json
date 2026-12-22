@@ -1,0 +1,229 @@
+{
+  "schema_id": "AUD002_W1_FIXTURE",
+  "schema_version": "0.4.0",
+  "fixture_id": "SH-05",
+  "fixture_version": "1.0.0",
+  "attribute_ids": [
+    "ATTR_BALL_03"
+  ],
+  "protocol_refs": [
+    {
+      "document_id": "DOC-061",
+      "version": "0.2.0"
+    }
+  ],
+  "source_refs": [
+    {
+      "registry_id": "AUD-002",
+      "source_version": "UNAVAILABLE",
+      "definition_version": "UNAVAILABLE",
+      "availability_state": "UNAVAILABLE",
+      "reason": "AUD-002 V2.2 workbook binary is not independently verified in this implementation increment; no source definition or threshold is changed."
+    }
+  ],
+  "scenario": {
+    "task_id": "BALL03-SHIELDING-SYNTHETIC",
+    "episode_id": "SH05-EP-001",
+    "scenario_family": "SHIELDING_UNDER_PRESSURE",
+    "description": "Tracking dropout interrupts an eligible shielding episode before control-loss attribution can be established; preserve partial state and do not assign loss to shielding execution.",
+    "conditions": {
+      "thresholds": "NONE_DEFINED",
+      "opponent_pressure_state": "ELIGIBLE_CHALLENGE",
+      "ball_player_distance_m": null,
+      "opponent_access_path": "NOT_ESTABLISHED",
+      "control_outcome": "UNATTRIBUTABLE",
+      "tracking_dropout": true
+    }
+  },
+  "environment": {
+    "simulation_build": "SYNTHETIC_FIXTURE_ONLY",
+    "physics_build": "SYNTHETIC_FIXTURE_ONLY",
+    "tracking_pipeline_version": "SYNTHETIC_FIXTURE_ONLY",
+    "coordinate_frame": "WORLD",
+    "timestamp_clock": "SIMULATION",
+    "timestamp_precision": "1ms",
+    "random_seed": 301
+  },
+  "actor": {
+    "actor_id": "SYNTH-PLAYER-01",
+    "role": "TEST_ACTOR",
+    "team_id": "SYNTH-TEAM-A"
+  },
+  "opportunities": [
+    {
+      "opportunity_id": "SH05-OP-001",
+      "episode_id": "SH05-EP-001",
+      "attribute_id": "ATTR_BALL_03",
+      "eligibility_state": "ELIGIBLE",
+      "eligibility_rule_id": "DOC062_SH05_SYNTHETIC_SHIELDING_DECLARATION",
+      "rule_version": "0.1.0-synthetic",
+      "eligibility_reason": "Synthetic opponent challenge is declared; pressure, access path and control/episode end state are stored separately without a pressure-distance threshold.",
+      "observation_state": "PARTIAL",
+      "adjudication": {
+        "state": "CONFIRMED",
+        "method": "SYNTHETIC_FIXTURE_ANNOTATION",
+        "evidence_refs": [
+          "SH05-EV-START"
+        ]
+      },
+      "denominator_memberships": [
+        {
+          "denominator_id": "BALL03_SYNTHETIC_SHIELDING_COHORT",
+          "denominator_scope": "ELIGIBLE_OPPORTUNITY_COHORT",
+          "included": true,
+          "reason_code": "SYNTHETIC_ELIGIBLE_SHIELDING_EPISODE",
+          "rule_id": "DOC062_SH05_SYNTHETIC_SHIELDING_DECLARATION",
+          "rule_version": "0.1.0-synthetic"
+        }
+      ],
+      "endpoint_assessments": [
+        {
+          "endpoint_id": "control_loss_attribution",
+          "observation_id": "SH05-OBS-ATTRIBUTION-MISSING",
+          "assessment_state": "PARTIAL",
+          "reason_code": "TRACKING_DROPOUT_PREVENTS_ATTRIBUTION",
+          "evidence_refs": [
+            "SH05-EV-DROPOUT"
+          ]
+        }
+      ]
+    }
+  ],
+  "events": [
+    {
+      "event_id": "SH05-EV-START",
+      "event_type": "SHIELDING_EPISODE_START",
+      "timestamp": "2026-12-22T00:00:00.000Z",
+      "actor_id": "SYNTH-PLAYER-01",
+      "provenance": "SYNTHETIC_FIXTURE",
+      "event_type_vocabulary_ref": "SYNTHETIC_EVENT_TYPES@0.1.0"
+    },
+    {
+      "event_id": "SH05-EV-CHALLENGE",
+      "event_type": "OPPONENT_CHALLENGE",
+      "timestamp": "2026-12-22T00:00:00.100Z",
+      "parent_event_refs": [
+        "SH05-EV-START"
+      ],
+      "provenance": "SYNTHETIC_FIXTURE",
+      "event_type_vocabulary_ref": "SYNTHETIC_EVENT_TYPES@0.1.0"
+    },
+    {
+      "event_id": "SH05-EV-DROPOUT",
+      "event_type": "TRACKING_DROPOUT",
+      "timestamp": "2026-12-22T00:00:00.300Z",
+      "parent_event_refs": [
+        "SH05-EV-CHALLENGE"
+      ],
+      "provenance": "SYNTHETIC_FIXTURE",
+      "event_type_vocabulary_ref": "SYNTHETIC_EVENT_TYPES@0.1.0"
+    }
+  ],
+  "observations": [
+    {
+      "observation_id": "SH05-OBS-ATTRIBUTION-MISSING",
+      "event_id": "SH05-EV-DROPOUT",
+      "opportunity_id": "SH05-OP-001",
+      "variable_id": "control_loss_attribution",
+      "value": null,
+      "unit": "category",
+      "observed_at": "2026-12-22T00:00:00.300Z",
+      "quality_state": "DROPPED",
+      "provenance": "SYNTHETIC_MISSINGNESS_MARKER_NOT_MEASUREMENT",
+      "variable_dictionary_ref": "SYNTHETIC_BALL03_VARIABLES@0.1.0",
+      "assessment_state": "PARTIAL"
+    }
+  ],
+  "annotations": [],
+  "expected_execution": {
+    "status": "VALID",
+    "assertions": [
+      {
+        "assertion_id": "SH05-X-01",
+        "target": "opportunities",
+        "expected": "eligible shielding episode",
+        "comparison_mode": "EXACT",
+        "rationale": "Opponent proximity alone is not proof of an eligible challenge; interruption/release/control states are distinct.",
+        "assertion_rule_version": "0.1.0"
+      },
+      {
+        "assertion_id": "SH05-X-02",
+        "target": "observations[control_loss_attribution]",
+        "expected": "PARTIAL with DROPPED marker",
+        "comparison_mode": "EXACT",
+        "rationale": "Tracking dropout prevents attribution; no shielding failure or control-loss attribution is inferred.",
+        "assertion_rule_version": "0.1.0"
+      }
+    ]
+  },
+  "expected_assessment": {
+    "opportunity_expectations": [
+      {
+        "opportunity_id": "SH05-OP-001",
+        "eligibility_state": "ELIGIBLE",
+        "assessment_state": "PARTIAL",
+        "reason_code": "SYNTHETIC_ELIGIBLE_SHIELDING_EPISODE",
+        "denominator_memberships": [
+          {
+            "denominator_id": "BALL03_SYNTHETIC_SHIELDING_COHORT",
+            "denominator_scope": "ELIGIBLE_OPPORTUNITY_COHORT",
+            "included": true,
+            "reason_code": "SYNTHETIC_ELIGIBLE_SHIELDING_EPISODE",
+            "rule_id": "DOC062_SH05_SYNTHETIC_SHIELDING_DECLARATION",
+            "rule_version": "0.1.0-synthetic"
+          }
+        ],
+        "endpoint_assessments": [
+          {
+            "endpoint_id": "control_loss_attribution",
+            "observation_id": "SH05-OBS-ATTRIBUTION-MISSING",
+            "assessment_state": "PARTIAL",
+            "reason_code": "TRACKING_DROPOUT_PREVENTS_ATTRIBUTION",
+            "evidence_refs": [
+              "SH05-EV-DROPOUT"
+            ]
+          }
+        ]
+      }
+    ],
+    "assertions": [
+      {
+        "assertion_id": "SH05-A-01",
+        "target": "opportunities",
+        "expected": "eligible shielding episode",
+        "comparison_mode": "EXACT",
+        "rationale": "Keep pressure eligibility, access path, intentional release and interruption attribution separate.",
+        "assertion_rule_version": "0.1.0"
+      }
+    ]
+  },
+  "uncertainty": [],
+  "notes": [
+    "ALL VALUES ARE SYNTHETIC TEST DATA; NOT PLAYER DATA, NOT CALIBRATION, NOT PERFORMANCE NORMS, AND NOT A DOMAIN-APPROVED THRESHOLD.",
+    "CC-01 represents one multi-touch sequence-level opportunity; touches are events and observations, not separate trials.",
+    "Synthetic DRIBBLING fixture only. No distance threshold, success score, ability rating, or production domain taxonomy is defined.",
+    "Synthetic TECH_08 case only. No corridor geometry threshold, pass-speed threshold, timing tolerance, score, OVR or player rating is defined.",
+    "Synthetic TECH_09 case only. No target geometry, trajectory, pace or receiver-contest threshold is defined; no score, OVR or player rating is emitted.",
+    "Synthetic TECH_11 case only. No target-plane threshold, accuracy score, goalkeeper rating, OVR or player rating is defined.",
+    "Synthetic BALL_03 case only. No opponent pressure radius, contact force, duration, control score or player rating is defined."
+  ],
+  "controlled_vocabulary_refs": [
+    {
+      "vocabulary_id": "SYNTHETIC_EVENT_TYPES",
+      "version": "0.1.0",
+      "status": "SYNTHETIC_FIXTURE_ONLY"
+    },
+    {
+      "vocabulary_id": "SYNTHETIC_QUALITY_STATES",
+      "version": "0.1.0",
+      "status": "SYNTHETIC_FIXTURE_ONLY"
+    }
+  ],
+  "measurement_dictionary_refs": [
+    {
+      "dictionary_id": "SYNTHETIC_BALL03_VARIABLES",
+      "version": "0.1.0",
+      "status": "SYNTHETIC_FIXTURE_ONLY"
+    }
+  ]
+}
