@@ -17,18 +17,18 @@ The audit uses the 67 fixture IDs explicitly listed in DOC-062 v0.2.0. It preser
 
 | Coverage class | Scenario rows | Meaning |
 |---|---:|---|
-| Executable synthetic slice | 5 | AG-01..AG-05 have JSON fixtures and are exercised by the v0.4 W1 validator/CLI CI path |
+| Executable synthetic slice | 6 | AG-01..AG-05 have JSON fixtures and are exercised by the v0.4 W1 validator/CLI CI path |
 | Typed draft, partial only | 17 | FT-01..07, ES-01..05, DA-01..05 have some typed representation in the separate v0.5 draft; representative unit tests exist, but no per-row fixture suite and no production CLI integration |
-| Design only | 45 | Scenario appears in DOC-062, but no row-specific executable fixture/validator coverage was found in the inspected HEAD |
+| Design only | 44 | Scenario appears in DOC-062, but no row-specific executable fixture/validator coverage was found in the inspected HEAD |
 
-**Total: 67/67 scenario rows inventoried.** Only 5/67 rows (7.5%) have direct fixture-plus-CLI evidence. The 17 typed-draft rows must not be counted as executable W1 coverage. The 45 design-only rows are not necessarily invalid; they are simply not implemented as scenario-specific executable tests.
+**Total: 67/67 scenario rows inventoried.** Only 6/67 rows (9.0%) have direct fixture-plus-CLI evidence. The 17 typed-draft rows must not be counted as executable W1 coverage. The 45 design-only rows are not necessarily invalid; they are simply not implemented as scenario-specific executable tests.
 
 ## 3. Group-level findings
 
 | Group | Rows | Current state | Main gap |
 |---|---:|---|---|
 | FT — shared first touch | 7 | Typed draft + reference/chronology and duplicate canonical-ID/denominator guards; no per-row fixtures | Reachability, lifecycle, post-contact horizon, alias-level physical-event deduplication and per-case fixtures |
-| CC — close control | 5 | Design only | Sequence boundary, intentional release, interruption and control-loss attribution |
+| CC — close control | 1 executable, 4 design only | CC-01 has one sequence-level synthetic fixture and focused CI tests; CC-02..05 remain design only | Sequence closure, intentional release, opponent challenge/interruption and control-loss attribution |
 | DR — dribbling | 5 | Design only | Active defender, viable lane, attempt selection, bypass and retained-control taxonomy |
 | TB — through ball | 5 | Design only | Declared corridor, receiver feasibility and passer/receiver/defender attribution |
 | CR — crossing | 5 | Design only | Delivery family, target corridor and blocked-before-release handling |
@@ -52,7 +52,7 @@ This is narrower than full physical-event deduplication: two separately minted I
 ### 4.1 Existing executable baseline
 
 - Production W1 schema/validator remains DOC-063 v0.4.0.
-- The executable synthetic slice contains AG-01, AG-02, AG-03, AG-04 and AG-05.
+- The executable synthetic slice contains AG-01, AG-02, AG-03, AG-04, AG-05 and CC-01.
 - GitHub Actions run #52 is the latest W1 pass before this audit. The coverage CSV change triggered run #53 (51011837145), which completed SUCCESS on the previous baseline. After adding AG-04, run #55 (51012504940) completed SUCCESS: compileall, W0 unit tests, 88-attribute registry validation, 45 W1 tests and four PHY_03 CLI fixtures all passed. After adding AG-02, run #58 (51013259235) completed SUCCESS: compileall, W0 unit tests, 88-attribute registry validation, 46 W1 tests and five PHY_03 CLI fixtures all passed. These runs verify fixture/test paths, not the CSV's 67 scenario classifications.
 - This is software-structure/semantic-fixture evidence only. It is not DB integration, measurement validation, reliability, calibration, fairness or football realism.
 
@@ -65,7 +65,7 @@ This is narrower than full physical-event deduplication: two separately minted I
 
 ### 4.3 Other W1 groups
 
-CC, DR, TB, CR, FN, SH, AP, OM and GK currently have candidate prose protocols and scenario rows but no row-specific typed extension/fixture suite in the inspected artifact set. AG-02 and AG-04 each have a synthetic fixture and focused semantic test; AG-02's real-world visibility/occlusion protocol remains open.
+CC-01 now has one row-specific fixture on the existing common v0.4.0 envelope; CC-02..05, DR, TB, CR, FN, SH, AP, OM and GK still have candidate prose protocols and scenario rows without row-specific executable fixture coverage. AG-02 and AG-04 each have a synthetic fixture and focused semantic test; AG-02's real-world visibility/occlusion protocol remains open.
 
 ## 5. DEC-027 invariant
 
@@ -97,6 +97,11 @@ This audit does not approve DOC-061 candidate protocols, DOC-063 v0.4.0 or v0.5.
 | 0.1.1 | 2026-12-22 | Recorded CI run #53 SUCCESS triggered by the companion CSV; clarified that the existing pipeline does not execute the 67-row coverage matrix itself. |
 | 0.1.2 | 2026-12-22 | Added AG-04 synthetic fixture and independent course-time/route-deviation test; run #55 passed 45 W1 tests and four PHY_03 CLI fixtures. Updated row/group coverage to 4 executable, 17 typed-draft partial and 46 design-only. |
 | 0.1.3 | 2026-12-22 | Added AG-02 visible unexpected-cue synthetic fixture and separate cue-to-movement latency test; run #58 passed 46 W1 tests and five PHY_03 CLI fixtures. Updated inventory to 5 executable, 17 typed-draft partial and 45 design-only. Real visibility/occlusion rules remain unapproved. |
+| 0.1.4 | 2026-12-22 | Added CC-01 synthetic multi-touch sequence fixture on the existing v0.4.0 common envelope, with focused tests and a separate CI CLI step. Coverage becomes 6 executable, 17 typed-draft partial and 44 design-only; no close-control threshold or domain classification is approved. |
+
+## 9. CC-01 executable fixture increment — pending CI
+
+CC-01 now has a synthetic fixture representing three touch events and three raw ball-player-distance observations under exactly one sequence-level opportunity. Focused tests verify the one-sequence sampling unit, shared opportunity references and native metre units. The fixture intentionally defines no playable-envelope threshold, composite score or success classification. It runs through the existing v0.4.0 common schema/semantic CLI; no production schema or validator logic was changed. CI evidence is pending.
 
 ## 7. CI verification for the FT guard increment
 
