@@ -230,3 +230,12 @@ This review does not assert a physics defect in already accepted paths. It ident
 - This prevents false convergence when a later contact feature changes shared-body velocity and leaves an earlier active feature overspeeding its target.
 - A regression test covers this multi-feature/shared-target case with a deliberately limited one-sweep budget. The solver must report IterationLimit, not Converged.
 - This is a solver correctness hardening only; it does not authorize World-Step manifold integration or expand supported contact geometry.
+
+
+## Regression hardening follow-up — shared geometry and deterministic replay (2026-12-22)
+
+- CI #219 SUCCESS: the independent 101-time sample regression checks that reconstructed moving sphere/capsule surface points and normals lie within the returned interval enclosures (with explicit floating comparison allowance). This is a finite sample check, not a formal enclosure proof.
+- CI #220 SUCCESS: GCC, Clang and MSVC pass a non-orthogonal three-contact PGS replay test. Repeating an identical solve yields bitwise-identical outputs; permuting the contact input preserves the solved ball velocity, iteration count and residual, while impulses remain mapped to stable contact identities.
+- The standalone normal PGS, TOI cluster and atomic shared-time geometry coordinator now have cross-toolchain regression evidence for the above cases. They remain helper foundations only.
+- **Still open:** World-Step does not yet invoke TOI clustering, shared-time geometry certification or multi-contact PGS. Persistent capsule support, multi-contact friction, and end-to-end elapsed/remaining-time conservation under a multi-contact event are not implemented or claimed.
+- Next safe engineering gate: design and test a World-Step adapter that can consume the atomic certified manifold without mutating state until all geometry, solver and time-accounting checks pass. Preserve the current fail-closed behavior until that adapter is independently verified.
