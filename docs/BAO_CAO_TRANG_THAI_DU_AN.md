@@ -901,11 +901,11 @@ Trước khi thay đổi nội dung đã duyệt, kiểm tra sổ quyết địn
 - No calibration, foot-contact geometry, animation sync, spin/curve, pass targeting/interception or player decision system is claimed. Technical record: DOC-082.
 
 
-## 44. Contact-Gated Ball–Foot Actions — CI verification pending (2026-12-22)
+## 44. Contact-Gated Ball–Foot Actions — GitHub Actions #47 SUCCESS (2026-12-22)
 
 - Added `BallFootAction.h/.cpp` to connect the existing kick/pass/trap action API to a geometric ball-sphere versus foot-sphere contact query.
 - A kick/pass/trap only changes ball velocity when the ball and foot proxy overlap or exactly touch. Without contact, the ball state remains unchanged.
 - Added `ball_foot_action_tests`: overlap kick, separated pass rejection, exact-touch trap, contact-normal direction and invalid radius.
 - The foot is represented by a simple caller-positioned sphere, not an animated/anatomical foot. No strike-swing model, spin, aiming or empirical calibration is claimed.
-- GitHub Actions runs #45/#46 were queued at the time of this status entry; final CI result will be recorded after completion.
+- GitHub Actions [run #47](https://github.com/nguyennhk04work-prog/Football-Simulation-Game/actions/runs/51043351727) SUCCESS on commit `852603d3f2ebcbce25e8d226135396a77fb35f71`; Configure, warning-as-error Build and all CTest suites passed.
 - Technical record: DOC-083.
