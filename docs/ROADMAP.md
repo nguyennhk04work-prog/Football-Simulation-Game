@@ -320,3 +320,9 @@ Giai đoạn nền dữ liệu đã có baseline khái niệm và bản nháp á
 - C++ core CI now builds with both GCC and Clang on Ubuntu.
 - CI #145 SUCCESS: both compiler jobs pass warning-as-error Build and 9/9 CTest suites.
 - MSVC/Windows remains an open verification target; no cross-platform certification claim beyond the tested compilers.
+
+## DOC-093 — MSVC/Windows strict floating-point verification (CI #148, 2026-12-22)
+
+- C++ core CI matrix now includes Ubuntu/GCC, Ubuntu/Clang and Windows/MSVC using strict floating-point compile flags.
+- CI #148 SUCCESS: all three compiler/platform jobs pass warning-as-error Build and 9/9 CTest suites.
+- This validates the current implementation on the tested toolchains; formal proof of all floating-point environment assumptions, other compiler versions/architectures and broader adversarial numeric ranges remain open.
