@@ -1,7 +1,7 @@
 # QLDA-004 — Báo cáo trạng thái dự án
 
 - **Mã tài liệu:** QLDA-004
-- **Phiên bản:** 1.3.15
+- **Phiên bản:** 1.3.16
 - **Trạng thái:** ĐÃ XÁC MINH tại thời điểm 2026-12-22
 - **Ngày cập nhật:** 2026-12-22
 - **Mục đích:** Điểm bắt đầu nhanh cho mọi cuộc trò chuyện và phiên làm việc mới.
@@ -982,3 +982,12 @@ Trước khi thay đổi nội dung đã duyệt, kiểm tra sổ quyết địn
 - Commit `642a55d82cb5faf9071feb040c96c7e014792e4e` bổ sung kiểm thử va chạm với player tĩnh, tính bất biến input và bảo toàn thời gian khi hoàn tất hoặc hết contact budget.
 - GitHub Actions run #78 SUCCESS: Configure, warning-as-error Build và 7/7 CTest suites PASS.
 - Không thay đổi runtime production hoặc tham số vật lý; đây là tăng cường regression coverage cho DOC-088.
+
+
+## 11.3 Primitive va chạm sphere-plane — 2026-12-22
+
+- Đã bổ sung `PlaneCollider` và swept sphere-plane query độc lập, hỗ trợ mặt phẳng bất kỳ với normal đơn vị và offset do caller cung cấp.
+- Test bao phủ crossing, initial overlap, trường hợp tâm cầu nằm phía sau mặt phẳng, miss, mặt phẳng nghiêng, input sai và numeric overflow.
+- CI #79–#81 SUCCESS; CI #82/#83 đang xác minh các commit hardening tiếp theo.
+- Chưa nối primitive vào World-Step; chưa có gravity/force integration, ground response trong coordinator, pitch boundary hoặc tham số vật lý được hiệu chuẩn.
+- Roadmap đã sửa lệch version header/body và phân biệt rõ portable C++ prototype với playable game build/Unreal integration.
