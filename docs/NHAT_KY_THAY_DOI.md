@@ -1,7 +1,7 @@
 # QLDA-005 — Nhật ký thay đổi dự án
 
 - **Mã tài liệu:** QLDA-005
-- **Phiên bản:** 1.0.8
+- **Phiên bản:** 1.0.9
 - **Trạng thái:** ĐANG THEO DÕI
 - **Ngày cập nhật:** 2026-12-22
 
@@ -15,6 +15,7 @@
 | 2026-12-22 | CHG-006 | Hợp nhất lộ trình toàn diện | Cập nhật lộ trình 10 giai đoạn; bổ sung PSCIS, Player DNA, AI nhận thức, Box Draw và kinh tế cày chay; ghi DEC-014 đến DEC-026 ở trạng thái đề xuất; tạo DOC-011 đến DOC-013. | ĐÃ GHI NHẬN |
 | 2026-12-22 | CHG-007 | Rà soát workbook nền tảng dữ liệu V1 | Người dùng duyệt phạm vi rà soát toàn bộ 16 sheet. Đã kiểm tra cấu trúc/nội dung, đối chiếu DOC-004/011/012 và lập DOC-014. Không sửa workbook, không chốt schema và không thay đổi trạng thái DEC. | ĐÃ GHI NHẬN |\n| 2026-12-22 | CHG-008 | AUD-001 — bản đồ thực thể và định danh | Đọc lại tài liệu chuẩn và workbook sheet 02; lập DOC-015 với phương án identity/profile/registration/competition/match/card, quy tắc PK/FK và 7 câu hỏi chờ người dùng duyệt. Chưa sửa DOC-004 hoặc workbook, chưa thay đổi quyết định. | ĐÃ GHI NHẬN |\n| 2026-12-22 | CHG-009 | Xác nhận Q-001 trong AUD-001 | Người dùng chọn phương án C: profile mùa làm nền; profile theo giải chỉ tạo khi cần, tham chiếu profile mùa và lưu phần khác biệt. Cập nhật DOC-015 v0.1.1 và DOC-005; Q-002 đến Q-007 vẫn mở. | ĐÃ GHI NHẬN |
 | 2026-12-22 | CHG-010 | Xác nhận Q-002 trong AUD-001 | Người dùng chọn phương án A: giữ NationalTeam và các quan hệ dữ liệu nền trong V1; gameplay đội tuyển triển khai sau. Cập nhật DOC-015, DOC-005, DOC-009 và nhật ký; không sửa DOC-004/workbook, không thay đổi quyết định gameplay. | ĐÃ GHI NHẬN |
+| 2026-12-22 | CHG-011 | Xác nhận Q-003 trong AUD-001 | Người dùng chọn phương án A: tạo Stadium ID và metadata định danh/địa điểm tối thiểu trong data foundation V1; asset 3D/trình diễn để giai đoạn sau. Cập nhật DOC-015, DOC-005, DOC-009 và nhật ký; chưa sửa DOC-004/workbook. | ĐÃ GHI NHẬN |
 
 ## Commit liên quan CHG-005
 - DOC-001: `6d97ed6255ab3150f2298cf1fceadaeb8c6ce3ee`
@@ -60,4 +61,8 @@
 \n\n## Commit liên quan CHG-009\n- DOC-015 — SHA sẽ bổ sung sau khi cập nhật thành công.\n- DOC-005 — SHA sẽ bổ sung sau khi cập nhật thành công.\n\n## Commit liên quan CHG-008\n- DOC-015 — Bản đồ thực thể và định danh V0.1: `fbeafc2b53ec4d467b64f065b2b0f25a0baeb675`\n- DOC-009 — Danh mục tài liệu: `61ce56d0a78d222b037928b63e59fd72fa8a9207`\n- DOC-005 — Lộ trình: `3aadb5db4aa7b782707dde6f85dc6e26ee5e009a`\n- QLDA-005 — commit nhật ký hiện tại được lưu trong lịch sử Git; không tự tham chiếu SHA của chính commit này.\n
 
 ## Commit liên quan CHG-010
+- DOC-015, DOC-005, DOC-009 và QLDA-005: SHA sẽ bổ sung sau khi cập nhật thành công và xác minh.
+
+
+## Commit liên quan CHG-011
 - DOC-015, DOC-005, DOC-009 và QLDA-005: SHA sẽ bổ sung sau khi cập nhật thành công và xác minh.
