@@ -730,3 +730,46 @@
 - Latest full CI [run 51115100747](https://github.com/nguyennhk04work-prog/Football-Simulation-Game/actions/runs/51115100747) SUCCESS trên GCC, Clang, MSVC; 11/11 CTest suites mỗi compiler.
 - DOC-099 được đánh dấu Phase A–E CI PASS và PR #5 Draft review candidate. PR #5 vẫn phụ thuộc PR #4; cả hai PR vẫn open Draft, không merge. `main` không bị sửa.
 - Out-of-scope được giữ nguyên: mixed static-plane/player manifold, capsule rotation, angular response, friction nâng cao, positional correction, gameplay tuning.
+
+
+## CHG-188 — DOC-100 proposal: scenario-based football physics validation (2026-12-22)
+
+- Sau khi DOC-099 hoàn tất Phase A–E implementation candidate và CI, tạo DOC-100 proposal để kiểm chứng bằng scenario bóng đá thay vì chỉ dựa vào unit/CTest.
+- Đề xuất SI units, fixture contract, reference oracle độc lập, scenario single/multi-player, support/separation/reimpact, timestep/robustness sweep và calibration report.
+- Ghi rõ fixture tổng hợp chưa phải gameplay calibration; không tự đặt kích thước cơ thể, vận tốc/gia tốc hay tolerance khi chưa có nguồn/decision.
+- Chỉ thay đổi tài liệu: chưa sửa runtime/World-Step, chưa thêm gameplay tuning, chưa tích hợp UE5/Unity.
+- DOC-100 chờ Project Owner duyệt sáu nguyên tắc tại Mục 6; PR #6 Draft được tạo trên nền PR #5. PR #4/#5 vẫn open Draft; `main` không bị sửa.
+
+
+## CHG-189 — DOC-100 Phase A fixture contract (2026-12-22)
+
+- Project Owner duyệt sáu nguyên tắc DOC-100; ghi nhận decision record tại Mục 6.
+- Thêm ScenarioFixture contract dùng SI cố định: ball/player initial state, duration, stable IDs, deterministic seed, provenance, calibration status và reference metadata.
+- Validation từ chối duration/geometry/motion/inverse mass không hợp lệ, duplicate player IDs, synthetic fixture tự nhận empirical calibration và reference metadata thiếu method/error bound.
+- Thêm ScenarioFixtureTests và đăng ký CTest target riêng.
+- Phase A chưa được coi là PASS cho đến khi CI GCC/Clang/MSVC hoàn tất. Chưa có runtime/World-Step change, chưa triển khai oracle hay gameplay scenario.
+
+
+## CHG-190 — DOC-100 Phase A CI pass (2026-12-22)
+
+- Phase A fixture contract passed [CI run 51117331056](https://github.com/nguyennhk04work-prog/Football-Simulation-Game/actions/runs/51117331056).
+- GCC, Clang và MSVC đều build thành công; 12/12 CTest suites pass trên mỗi compiler.
+- Fixture schema có SI contract, deterministic seed, stable player IDs, provenance/calibration/reference metadata; empirical calibration bắt buộc traceable evidence; synthetic fixture bị khóa ở NotGameplayCalibrated.
+- DOC-100 được cập nhật Phase A PASS; bắt đầu Phase B independent analytic 1D oracle. Phase C chưa mở.
+
+
+## CHG-191 — DOC-100 Phase B analytic oracle candidate (2026-12-22)
+
+- Thêm analytic one-dimensional TOI oracle độc lập với production interval CCD, giải clearance polynomial bậc hai bằng long-double và stable quadratic roots.
+- Xử lý initial penetration, inward touch, separating touch có later reimpact, no-hit, grazing root, invalid input và near-degenerate discriminant fail-closed.
+- Oracle cung cấp estimated floating-point error bound cho root có điều kiện tốt; tài liệu/API nói rõ đây không phải interval certificate.
+- Thêm cross-check 1D analytic TOI với accelerated sphere/capsule certified CCD.
+- CI Phase B [run 51118051666](https://github.com/nguyennhk04work-prog/Football-Simulation-Game/actions/runs/51118051666) đang chạy GCC/Clang/MSVC; chưa đánh dấu PASS.
+
+
+## CHG-192 — DOC-100 Phase B independent analytic oracle CI pass (2026-12-22)
+
+- Phase B analytic 1D TOI oracle đã vượt CI [run 51121053533](https://github.com/nguyennhk04work-prog/Football-Simulation-Game/actions/runs/51121053533): GCC, Clang và MSVC đều build thành công; 13/13 CTest suites pass trên mỗi compiler.
+- Oracle dùng nghiệm giải tích long-double và stable quadratic roots; kiểm thử initial penetration/touch, reimpact, no-hit, grazing, invalid input và near-degenerate fail-closed. Error bound được ghi rõ là ước lượng floating-point, không phải interval certificate.
+- Cross-check với accelerated sphere/plane CCD dùng quỹ đạo có vận tốc ban đầu và gia tốc; đây là đối chiếu implementation, không biến production CCD thành oracle độc lập.
+- DOC-100 được cập nhật Phase A–B PASS; bắt đầu Phase C scenario fixtures đại diện bóng đá. Fixture synthetic tiếp tục gắn nhãn NotGameplayCalibrated; không thay đổi runtime/World-Step hoặc gameplay tuning.
