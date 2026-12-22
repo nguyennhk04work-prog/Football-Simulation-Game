@@ -47,6 +47,9 @@ PlayerMotionSimulator::PlayerMotionSimulator(MovementConfig config)
     if (!finite(config_.maxTurnRateRadiansPerSecond) || config_.maxTurnRateRadiansPerSecond < 0.0) {
         throw std::invalid_argument("maxTurnRateRadiansPerSecond must be finite and non-negative");
     }
+    if (!finite(config_.maxBrakingDeceleration) || config_.maxBrakingDeceleration < 0.0) {
+        throw std::invalid_argument("maxBrakingDeceleration must be finite and non-negative");
+    }
 }
 
 PlayerMotionState PlayerMotionSimulator::step(
@@ -66,6 +69,9 @@ PlayerMotionState PlayerMotionSimulator::step(
     if (input.desiredHeadingRadians && !finite(*input.desiredHeadingRadians)) {
         throw std::invalid_argument("desired heading must be finite");
     }
+    if (!finite(input.brakingIntensity) || input.brakingIntensity < 0.0 || input.brakingIntensity > 1.0) {
+        throw std::invalid_argument("brakingIntensity must be finite and within [0, 1]");
+    }
 
     const Vec2 acceleration = clampMagnitude(
         input.requestedAcceleration,
@@ -77,6 +83,19 @@ PlayerMotionState PlayerMotionSimulator::step(
         state.velocity.y + acceleration.y * dtSeconds
     };
     nextVelocity = clampMagnitude(nextVelocity, config_.maxSpeed);
+
+    // Braking opposes the post-acceleration velocity and cannot reverse it.
+    // This keeps the prototype's braking semantics explicit and deterministic.
+    if (input.brakingIntensity > 0.0) {
+        const double speedBeforeBraking = nextVelocity.length();
+        const double speedReduction =
+            config_.maxBrakingDeceleration * input.brakingIntensity * dtSeconds;
+        const double speedAfterBraking = std::max(0.0, speedBeforeBraking - speedReduction);
+        if (speedBeforeBraking > 0.0) {
+            const double scale = speedAfterBraking / speedBeforeBraking;
+            nextVelocity = {nextVelocity.x * scale, nextVelocity.y * scale};
+        }
+    }
 
     double nextHeading = state.headingRadians;
     if (input.desiredHeadingRadians) {

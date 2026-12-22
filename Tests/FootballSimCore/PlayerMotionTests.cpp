@@ -98,6 +98,49 @@ void testDeterministicReplay() {
     expectNear(a.velocity.y, b.velocity.y, "replay velocity y is repeatable");
 }
 
+void testBrakingReducesSpeedWithoutReversing() {
+    const PlayerMotionSimulator simulator({0.0, 20.0, 0.0, 4.0});
+    const auto next = simulator.step(
+        {{0.0, 0.0}, {3.0, 4.0}},
+        {{0.0, 0.0}, {}, 1.0},
+        0.5
+    );
+    expectNear(next.velocity.length(), 3.0, "braking reduces speed by deceleration times dt");
+    expectNear(next.velocity.x, 1.8, "braking preserves velocity direction x");
+    expectNear(next.velocity.y, 2.4, "braking preserves velocity direction y");
+}
+
+void testBrakingStopsAtZeroWithoutReversing() {
+    const PlayerMotionSimulator simulator({0.0, 20.0, 0.0, 10.0});
+    const auto next = simulator.step(
+        {{0.0, 0.0}, {1.0, 0.0}},
+        {{0.0, 0.0}, {}, 1.0},
+        1.0
+    );
+    expectNear(next.velocity.length(), 0.0, "braking clamps speed at zero");
+    expectNear(next.velocity.x, 0.0, "braking does not reverse direction");
+}
+
+void testPartialBrakingIntensityScalesDeceleration() {
+    const PlayerMotionSimulator simulator({0.0, 20.0, 0.0, 8.0});
+    const auto next = simulator.step(
+        {{0.0, 0.0}, {5.0, 0.0}},
+        {{0.0, 0.0}, {}, 0.25},
+        0.5
+    );
+    expectNear(next.velocity.x, 4.0, "partial braking scales configured deceleration");
+}
+
+void testBrakingIntensityMustBeNormalized() {
+    const PlayerMotionSimulator simulator({0.0, 20.0, 0.0, 4.0});
+    expectThrows([&] {
+        (void)simulator.step({}, {{0.0, 0.0}, {}, 1.01}, 0.1);
+    }, "braking intensity above one is rejected");
+    expectThrows([&] {
+        (void)simulator.step({}, {{0.0, 0.0}, {}, -0.01}, 0.1);
+    }, "negative braking intensity is rejected");
+}
+
 void testHeadingUsesShortestAngularPath() {
     constexpr double pi = 3.14159265358979323846;
     const PlayerMotionSimulator simulator({0.0, 0.0, 10.0});
@@ -136,6 +179,8 @@ void testInvalidInputsAreRejected() {
                  "negative speed limit is rejected");
     expectThrows([] { PlayerMotionSimulator invalid({1.0, 1.0, -1.0}); },
                  "negative turn-rate limit is rejected");
+    expectThrows([] { PlayerMotionSimulator invalid({1.0, 1.0, 1.0, -1.0}); },
+                 "negative braking deceleration is rejected");
     const PlayerMotionSimulator simulator({1.0, 1.0});
     expectThrows([&] { (void)simulator.step({}, {}, 0.0); },
                  "zero timestep is rejected");
@@ -157,6 +202,10 @@ int main() {
     testSpeedLimit();
     testZeroInputPreservesMomentum();
     testDeterministicReplay();
+    testBrakingReducesSpeedWithoutReversing();
+    testBrakingStopsAtZeroWithoutReversing();
+    testPartialBrakingIntensityScalesDeceleration();
+    testBrakingIntensityMustBeNormalized();
     testHeadingUsesShortestAngularPath();
     testHeadingRespectsTurnRateLimit();
     testHeadingRemainsWhenNoTargetIsProvided();

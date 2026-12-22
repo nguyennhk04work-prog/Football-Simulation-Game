@@ -24,6 +24,8 @@ struct MovementInput {
     // This is not a player attribute or a directly applied velocity.
     Vec2 requestedAcceleration{};
     std::optional<double> desiredHeadingRadians{};
+    // Normalized braking request in [0, 1]. Zero means no active braking.
+    double brakingIntensity{0.0};
 };
 
 struct MovementConfig {
@@ -31,6 +33,7 @@ struct MovementConfig {
     double maxAcceleration{};
     double maxSpeed{};
     double maxTurnRateRadiansPerSecond{};
+    double maxBrakingDeceleration{};
 };
 
 class PlayerMotionSimulator {

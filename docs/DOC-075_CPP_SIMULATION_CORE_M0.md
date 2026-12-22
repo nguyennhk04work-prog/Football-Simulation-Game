@@ -47,3 +47,10 @@ The portable kernel now also stores `headingRadians` and accepts an optional des
 GitHub Actions [C++ Simulation Core run #2](https://github.com/nguyennhk04work-prog/Football-Simulation-Game/actions/runs/51035865602) completed **SUCCESS** on commit `4f63b7de34e8bcd0a7939d11edaad828a09ef11c`; CMake configure, build and CTest passed, including shortest-path, turn-rate-cap and no-target tests.
 
 This is still a kinematic prototype component. It does not couple heading to velocity/traction, and does not yet model braking, acceleration curves, foot planting, collision, ball possession, animation or Unreal integration. No real-player tuning values have been introduced.
+
+
+## M2 locomotion foundation — bounded braking/deceleration
+
+MovementInput now includes normalized `brakingIntensity` in [0, 1], and MovementConfig includes explicit `maxBrakingDeceleration`. Braking opposes the post-acceleration velocity, reduces speed by deceleration × intensity × dt, preserves the current direction, and clamps at zero so the player cannot reverse solely because of braking. Invalid intensity and negative/non-finite braking configuration are rejected.
+
+Synthetic unit tests cover full braking, partial braking, stop-without-reversal, normalized-input validation and invalid configuration. These values are algorithm test inputs only; they are not real-player tuning or calibrated football measurements.
