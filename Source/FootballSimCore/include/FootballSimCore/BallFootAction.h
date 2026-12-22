@@ -26,4 +26,24 @@ struct BallFootActionResult {
     const BallFootActionInput& input
 );
 
+// Sweeps a ball sphere from startPosition to endPosition against a stationary
+// capsule foot proxy. The action is evaluated at the earliest hit position;
+// on a miss, the returned ball position is endPosition and velocity is unchanged.
+struct SweptBallFootActionInput {
+    BallActionInput action{};
+    Vec3 startPosition{};
+    Vec3 endPosition{};
+    CapsuleCollider foot{};
+    double ballRadius{};
+};
+
+struct SweptBallFootActionResult {
+    std::optional<SweptSphereHit> hit{};
+    BallActionResult action{};
+};
+
+[[nodiscard]] SweptBallFootActionResult applySweptBallFootAction(
+    const SweptBallFootActionInput& input
+);
+
 }  // namespace footballsim
