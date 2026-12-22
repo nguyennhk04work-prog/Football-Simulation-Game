@@ -1,8 +1,8 @@
 # DOC-091 — Accelerated Sphere-Plane Continuous Collision Detection
 
-- Version: 0.1.0
+- Version: 0.2.0
 - Date: 2026-12-22
-- Status: IMPLEMENTED GEOMETRY PRIMITIVE — CI #92 SUCCESS
+- Status: IMPLEMENTED GEOMETRY PRIMITIVE — CI #92 and #95 SUCCESS
 - Related: DOC-089, DOC-090, DOC-088
 
 ## 1. Purpose
@@ -34,10 +34,12 @@ This is a quadratic equation in t. The query selects the earliest non-negative r
 
 - Gravity-driven impact from rest.
 - A trajectory that crosses the plane twice; earliest root selected.
+- Tangential double-root contact.
+- Zero-acceleration equivalence with the linear plane sweep.
 - Sphere moving away from plane.
 - Initial overlap and penetration.
 - Negative duration and non-unit plane normal rejection.
-- CI #92 SUCCESS: Configure, warning-as-error Build and all 7/7 CTest suites passed.
+- CI #92 SUCCESS: Configure, warning-as-error Build and all 7/7 CTest suites passed in both runs (#92 and #95).
 
 ## 5. Explicit limitations
 
