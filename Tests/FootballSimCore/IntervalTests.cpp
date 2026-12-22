@@ -1,4 +1,5 @@
 #include "FootballSimCore/Interval.h"
+#include "FootballSimCore/IntervalPolynomial.h"
 
 #include <cmath>
 #include <iostream>
@@ -94,6 +95,26 @@ void testMidpointAndZeroContainment() {
     expect(!Interval::bounds(1.0, 2.0).containsZero(),
            "strictly positive interval excludes zero");
 }
+
+void testPolynomialIntervalEvaluationEnclosesSamples() {
+    const std::array<double, 3> coefficients{-2.0, 0.0, 1.0};
+    const auto range = footballsim::numeric::evaluatePolynomial(
+        coefficients, Interval::bounds(1.0, 2.0));
+    expect(range.isValid() && range.contains(-1.0) && range.contains(2.0),
+           "Horner interval evaluation encloses polynomial values over the domain");
+
+    const auto derivative = footballsim::numeric::derivativeCoefficients(coefficients);
+    expect(derivative[0] == 0.0 && derivative[1] == 2.0,
+           "polynomial derivative coefficients preserve ascending power order");
+}
+
+void testPolynomialEvaluationPropagatesInvalidIntervals() {
+    const std::array<double, 2> coefficients{1.0, 2.0};
+    const auto range = footballsim::numeric::evaluatePolynomial(
+        coefficients, Interval::invalid());
+    expect(!range.isValid(), "polynomial evaluation propagates invalid domain");
+}
+
 }  // namespace
 
 int main() {
@@ -105,6 +126,8 @@ int main() {
     testInvalidityPropagates();
     testOverflowFailsClosed();
     testMidpointAndZeroContainment();
+    testPolynomialIntervalEvaluationEnclosesSamples();
+    testPolynomialEvaluationPropagatesInvalidIntervals();
     if (failures != 0) {
         std::cerr << failures << " interval assertion(s) failed\n";
         return 1;
