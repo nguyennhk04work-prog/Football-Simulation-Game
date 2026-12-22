@@ -123,6 +123,38 @@ void testSweptActionMissPreservesBallAtEndPosition() {
     expectNear(result.action.ball.velocity.y, 0.0, "miss discards candidate pass impulse");
 }
 
+
+void testTranslatingFootSweepDetectsContactWithStationaryBall() {
+    const SweptBallFootActionInput input{
+        {BallActionType::Trap, {{}, {3.0, 0.0, 0.0}}, {}, {}, 1.0, 0.0},
+        {0.0, 0.0, 0.0},
+        {0.0, 0.0, 0.0},
+        {{-5.0, -1.0, 0.0}, {-5.0, 1.0, 0.0}, 0.25},
+        0.25,
+        {10.0, 0.0, 0.0}
+    };
+    const auto result = applySweptBallFootAction(input);
+    expect(result.hit.has_value(), "translating foot sweep detects contact with stationary ball");
+    expect(result.action.applied, "moving-foot contact permits trap");
+    expectNear(result.hit->timeFraction, 0.45, "moving-foot sweep reports earliest impact time");
+    expectNear(result.hit->contact.normal.x, 1.0, "moving-foot contact normal points toward ball");
+    expectNear(result.hit->contact.point.x, -0.25, "moving-foot contact point is transformed to world space");
+}
+
+void testTranslatingFootSweepCanMiss() {
+    const SweptBallFootActionInput input{
+        {BallActionType::Kick, {{}, {}}, {}, {2.0, 0.0, 0.0}, 1.0, 0.0},
+        {0.0, 0.0, 0.0},
+        {0.0, 0.0, 0.0},
+        {{5.0, -1.0, 0.0}, {5.0, 1.0, 0.0}, 0.25},
+        0.25,
+        {1.0, 0.0, 0.0}
+    };
+    const auto result = applySweptBallFootAction(input);
+    expect(!result.hit.has_value(), "translating foot moving away does not create false contact");
+    expect(!result.action.applied, "missed moving-foot sweep rejects kick");
+}
+
 void testInvalidRadiusIsRejected() {
     expectThrows([] {
         (void)applyBallFootAction({
@@ -142,6 +174,8 @@ int main() {
     testCapsuleSegmentContactUsesClosestPoint();
     testSweptActionDetectsFastPassThrough();
     testSweptActionMissPreservesBallAtEndPosition();
+    testTranslatingFootSweepDetectsContactWithStationaryBall();
+    testTranslatingFootSweepCanMiss();
     testInvalidRadiusIsRejected();
 
     if (failures != 0) {
