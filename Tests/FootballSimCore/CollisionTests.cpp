@@ -237,6 +237,37 @@ void testSweptSphereDetectsFastCrossing() {
     }
 }
 
+void testSweptSphereAgainstSphereHandlesExtremeFiniteGeometry() {
+    const auto large = sweepSphereAgainstSphere(
+        {3.0e200, 0.0, 0.0}, {0.0, 0.0, 0.0}, 5.0e199,
+        {{0.0, 0.0, 0.0}, 5.0e199}
+    );
+    expect(large.has_value(),
+           "large finite sphere sweep avoids quadratic coefficient overflow");
+    if (large) {
+        expect(std::abs(large->timeFraction - (2.0 / 3.0)) < 1.0e-12,
+               "large sphere sweep retains the expected time of impact");
+        expectNear(large->contact.normal.x, 1.0,
+                   "large sphere sweep retains its outward contact normal");
+        expectNear(large->contact.point.x, 5.0e199,
+                   "large sphere sweep contact point remains on the target surface");
+    }
+
+    const auto overflowingDisplacement = sweepSphereAgainstSphere(
+        {1.7e308, 0.0, 0.0}, {-1.7e308, 0.0, 0.0}, 5.0e307,
+        {{0.0, 0.0, 0.0}, 5.0e307}
+    );
+    expect(overflowingDisplacement.has_value(),
+           "finite opposite-sign endpoints remain sweepable when their subtraction overflows double");
+    if (overflowingDisplacement) {
+        expect(std::abs(overflowingDisplacement->timeFraction - (0.7 / 3.4)) < 1.0e-12,
+               "opposite-sign extreme endpoint sweep retains its expected time of impact");
+        expect(overflowingDisplacement->contact.normal.isFinite() &&
+               overflowingDisplacement->contact.point.isFinite(),
+               "opposite-sign extreme endpoint contact geometry remains finite");
+    }
+}
+
 void testSweptSphereInitialOverlapAndStationaryCases() {
     const auto overlap = sweepSphereAgainstSphere(
         {0.5, 0.0, 0.0}, {5.0, 0.0, 0.0}, 1.0,
@@ -862,6 +893,7 @@ int main() {
     testSweptSphereDetectsCapsuleEndCap();
     testSweptSphereCapsuleInitialOverlapAndMiss();
     testSweptSphereDetectsFastCrossing();
+    testSweptSphereAgainstSphereHandlesExtremeFiniteGeometry();
     testSweptSphereInitialOverlapAndStationaryCases();
     testSweptSphereMissAndTangency();
     testSweptSphereRejectsInvalidInputs();
