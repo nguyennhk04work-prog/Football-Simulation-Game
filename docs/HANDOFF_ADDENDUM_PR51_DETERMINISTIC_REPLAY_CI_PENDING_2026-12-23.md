@@ -1160,3 +1160,19 @@ This regression demonstrates that failed-attempt contact events are not committe
 - PR #51 remains OPEN / DRAFT, head confirmed as `e07d7c7331c512667661a4d36961072276ff60dd`.
 - This is a confirmed green CI baseline for the current PR head. Do not merge without explicit user approval. Before any subsequent code change, rerun CI and require green on the new exact HEAD.
 - PR #52 remains blocked until the user explicitly directs the next phase / PR #51 review disposition is resolved.
+
+
+## PR #51 post-green structural review snapshot
+
+- PR title: `Add contact-gated controlled first touch`.
+- PR state: OPEN / DRAFT; GitHub reports mergeable=true. No merge performed.
+- Base: `2c6ce78cc094e1a0ed87c34255476d16d67d2d09`.
+- Head: `e07d7c7331c512667661a4d36961072276ff60dd`.
+- Diff summary: 3 files, 618 additions, 7 deletions.
+  - `MatchSimulation.h`: optional `BallReceptionConfig` and configuration member.
+  - `MatchSimulation.cpp`: contact-gated controlled first touch, calibration validation, integration in both simulation paths, tick-scoped retention publication policy.
+  - `MatchSimulationTests.cpp`: first-touch, contact gating, deterministic replay, selection/permutation, PlayerMotion, retention/competing contact, transfer, separated re-contact, and adaptive-retry rollback coverage.
+- No PR review submissions or inline review comments were present at inspection time.
+- Source-level review checked both no-player-motion and PlayerMotion integration paths; first touch is applied only to completed/committed world results, before possession state is recomputed. In PlayerMotion retry flow, event and possession vectors are staged before persistent state commit.
+- Existing test suite passes all 17/17 targets on exact HEAD as documented above.
+- Review disposition: green CI is necessary but not equivalent to merge approval. Keep PR draft/open; do not merge. A final API/physics semantics review remains prudent before marking ready for review.
