@@ -611,3 +611,12 @@
 - Cập nhật QLDA-004 với dependency graph, bằng chứng CI và cổng tích hợp/test còn mở.
 
 - Cập nhật mô tả PR #18 để phân biệt rõ CI #441 của head cũ với commit test-hardening mới đang chờ CI; tránh dùng nhầm bằng chứng kiểm thử.
+
+
+## CHG-098 — Verify PR #18 restitution regression CI (2026-12-23)
+
+- Theo dõi CI sau test-hardening commit `aaf93b5a5391dd939e7e96ebfb774212fe09ef60`.
+- GitHub Actions run #471 (`51226198449`) COMPLETED / SUCCESS trên đúng head SHA; cả Ubuntu/GCC, Ubuntu/Clang và Windows/MSVC đều Configure, Build, Test SUCCESS.
+- Review lại patch: assertion kiểm tra từng contact đạt final relative normal speed = `-0.35 × initial incoming normal speed`; các invariant permutation, shared target, momentum, non-negative impulse và energy không tăng vẫn được giữ.
+- Cập nhật QLDA-004 từ CI PENDING sang CI PASS cho PR #18; PR vẫn OPEN/DRAFT, chưa merge và không được xem là gameplay/formal validation.
+- PR #7 DOC-093 vẫn chưa có CI trên head hiện tại; strict FP flags chưa được xác minh, giữ nguyên integration blocker.
