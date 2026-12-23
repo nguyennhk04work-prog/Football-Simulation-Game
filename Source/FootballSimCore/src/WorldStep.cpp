@@ -45,10 +45,12 @@ WorldStepResult stepWorld(const WorldStepInput& input) {
     if (input.staticPlane) {
         (void)sweepSphereAgainstPlane(input.ball.center, input.ball.center,
                                       input.ball.radius, *input.staticPlane);
-        const double clearance = input.staticPlane->normal.x * input.ball.center.x +
-                                 input.staticPlane->normal.y * input.ball.center.y +
-                                 input.staticPlane->normal.z * input.ball.center.z -
-                                 input.staticPlane->offset - input.ball.radius;
+        const double normalLength = input.staticPlane->normal.length();
+        const double clearance =
+            (input.staticPlane->normal.x * input.ball.center.x +
+             input.staticPlane->normal.y * input.ball.center.y +
+             input.staticPlane->normal.z * input.ball.center.z -
+             input.staticPlane->offset) / normalLength - input.ball.radius;
         const double normalVelocity =
             input.staticPlane->normal.x * input.ballBody.velocity.x +
             input.staticPlane->normal.y * input.ballBody.velocity.y +
