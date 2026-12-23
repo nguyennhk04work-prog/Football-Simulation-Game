@@ -136,6 +136,21 @@ WorldStepResult stepWorld(const WorldStepInput& input) {
                     ? selected.frictionResponse.firstVelocity
                     : selected.normalResponse.firstVelocity;
                 selected.playerVelocity = {};
+                if (!selected.normalResponse.applied &&
+                    !selected.frictionResponse.applied) {
+                    const double separatingSpeed =
+                        impactState.velocity.x * planeHit->contact.normal.x +
+                        impactState.velocity.y * planeHit->contact.normal.y +
+                        impactState.velocity.z * planeHit->contact.normal.z;
+                    const double inwardAcceleration =
+                        input.ballAcceleration.x * planeHit->contact.normal.x +
+                        input.ballAcceleration.y * planeHit->contact.normal.y +
+                        input.ballAcceleration.z * planeHit->contact.normal.z;
+                    if (separatingSpeed <= 0.0 || inwardAcceleration < 0.0) {
+                        result.status = WorldStepStatus::UncertainCCD;
+                        return result;
+                    }
+                }
             }
         }
 
@@ -208,6 +223,21 @@ WorldStepResult stepWorld(const WorldStepInput& input) {
             }
             if (!candidate.hit) {
                 continue;
+            }
+            if (!acceleratedBall && candidate.hit->timeFraction == 0.0 &&
+                !candidate.normalResponse.applied &&
+                !candidate.frictionResponse.applied) {
+                const double relativeNormalSpeed =
+                    (result.ballBody.velocity.x - player.body.velocity.x) *
+                        candidate.hit->contact.normal.x +
+                    (result.ballBody.velocity.y - player.body.velocity.y) *
+                        candidate.hit->contact.normal.y +
+                    (result.ballBody.velocity.z - player.body.velocity.z) *
+                        candidate.hit->contact.normal.z;
+                if (relativeNormalSpeed <= 0.0) {
+                    result.status = WorldStepStatus::UncertainCCD;
+                    return result;
+                }
             }
             const double time = candidate.hit->timeFraction;
             if (!found || time < earliest ||
