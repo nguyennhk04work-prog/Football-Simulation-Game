@@ -662,12 +662,25 @@ void testCommittedReceiverContactAppliesControlledFirstTouchBeforePossession() {
          {{}, 0.0}, {}, 7U}
     };
 
+    MatchSimulationConfig baselineConfig = config;
+    baselineConfig.ballReception.reset();
+    MatchSimulation baseline(baselineConfig, initial);
     MatchSimulation simulation(config, initial);
+    baseline.kickOff();
     simulation.kickOff();
+    const auto baselineTick = baseline.tick(0.26);
     const auto tick = simulation.tick(0.26);
 
     expect(!tick.events.empty(),
            "first touch is driven by committed physical contact events");
+    expect(!baselineTick.events.empty(),
+           "baseline fixture includes the same physical contact");
+    near(simulation.ball().center.x, baseline.ball().center.x,
+         "controlled first touch does not teleport or otherwise move the ball");
+    near(simulation.ball().center.y, baseline.ball().center.y,
+         "controlled first touch preserves baseline ball Y position");
+    near(simulation.ball().center.z, baseline.ball().center.z,
+         "controlled first touch preserves baseline ball Z position");
     expect(simulation.ballPossessionState().ownerPlayerId &&
            *simulation.ballPossessionState().ownerPlayerId == 10U,
            "controlled first touch brings the receiver within acquisition speed threshold");
@@ -695,6 +708,42 @@ void testReceptionCalibrationRequiresPossessionAndValidMassAndRetention() {
     config.ballReception = BallReceptionConfig{1.0, 1.5};
     throws([&] { MatchSimulation invalid(config, initial); },
            "first touch rejects retention outside [0,1]");
+}
+
+void testReceptionModeDoesNotChangeBallWithoutCommittedContact() {
+    MatchSimulationConfig baselineConfig{};
+    baselineConfig.match.halfDurationSeconds = 2.0;
+    baselineConfig.restitution = 0.0;
+    baselineConfig.frictionCoefficient = 0.0;
+    baselineConfig.maxContactIterations = 8U;
+    baselineConfig.ballPossession = BallPossessionConfig{0.5, 2.0, 0.8, 3.0, 0.0};
+
+    MatchSimulationConfig receptionConfig = baselineConfig;
+    receptionConfig.ballReception = BallReceptionConfig{1.0, 0.0};
+
+    MatchSimulationInitialState initial{};
+    initial.ball = {{-0.7, 0.0, 0.0}, 0.2};
+    initial.ballBody = {{0.5, 0.0, 0.0}, 1.0};
+    initial.players = {
+        {10U, {{0.0, -0.5, 0.0}, {0.0, 0.5, 0.0}, 0.2},
+         {{}, 0.0}, {}, 7U}
+    };
+
+    MatchSimulation baseline(baselineConfig, initial);
+    MatchSimulation reception(receptionConfig, initial);
+    baseline.kickOff();
+    reception.kickOff();
+    const auto baselineTick = baseline.tick(0.1);
+    const auto receptionTick = reception.tick(0.1);
+
+    expect(baselineTick.events.empty() && receptionTick.events.empty(),
+           "fixture has no committed ball/player contact");
+    near(reception.ball().center.x, baseline.ball().center.x,
+         "reception mode without contact preserves ordinary ball integration");
+    near(reception.ballBody().velocity.x, baseline.ballBody().velocity.x,
+         "reception mode without contact does not alter ball velocity");
+    expect(!reception.ballPossessionState().ownerPlayerId,
+           "reception mode without contact cannot acquire possession");
 }
 
 void testMatchSimulationDoesNotAcquireFromProximityWithoutContact() {
@@ -997,6 +1046,7 @@ int main() {
     testMatchSimulationAcquiresAndRetainsPossessionFromCommittedContact();
     testCommittedReceiverContactAppliesControlledFirstTouchBeforePossession();
     testReceptionCalibrationRequiresPossessionAndValidMassAndRetention();
+    testReceptionModeDoesNotChangeBallWithoutCommittedContact();
     testMatchSimulationDoesNotAcquireFromProximityWithoutContact();
     testMatchSimulationDecisionQueryMovesTowardBallWithoutPossession();
     testMatchSimulationDecisionQueryUsesAuthoritativePossessionAndTeamIdentity();
