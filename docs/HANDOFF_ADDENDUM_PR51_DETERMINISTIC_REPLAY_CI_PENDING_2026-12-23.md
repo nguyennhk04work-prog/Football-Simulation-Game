@@ -1061,3 +1061,11 @@ This regression demonstrates that failed-attempt contact events are not committe
 - Locate the new PR workflow run triggered by commit `914e631bdbd53d2c1ee58b9a508f44d79df37d58` and poll to terminal status.
 - If Build passes, inspect the diagnostic output only if the possession event count assertion fails. Record the exact sequence before deciding whether the implementation or fixture expectation is wrong.
 - CI must pass against the exact new PR HEAD before PR #51 can be considered complete. Do not merge without approval.
+
+
+### CI #646 started after diagnostic fix
+- Run ID: `51307033972`; job ID: `158496221224`.
+- Exact PR HEAD: `914e631bdbd53d2c1ee58b9a508f44d79df37d58`.
+- Configure PASS; Build IN PROGRESS; Test PENDING at latest poll.
+- Latest poll confirms job remains in progress; no terminal conclusion yet.
+- Next: poll run `51307033972`; on completion fetch job logs. If tests execute and the target assertion fails, capture all `DIAG possession event` lines and determine exact event sequence before changing logic or expectations.
