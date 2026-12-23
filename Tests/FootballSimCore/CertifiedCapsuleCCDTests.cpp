@@ -87,6 +87,22 @@ void testTangencyAndInitialTouchFailClosed() {
         "initial touch without contact-state proof is Uncertain");
 }
 
+void testDefiniteInitialOverlapReturnsTimeZeroHit() {
+    const CapsuleCollider capsule{{0.0, 0.0, -1.0}, {0.0, 0.0, 1.0}, 0.25};
+    const auto result = queryCertifiedAcceleratedSphereAgainstTranslatingCapsule(
+        {0.4, 0.0, 0.0}, {1.0, 0.0, 0.0}, {1.0, 0.0, 0.0},
+        1.0, 0.25, capsule, {});
+    expect(result.status == CCDQueryStatus::Hit && result.hit.has_value(),
+        "definite initial capsule penetration is a certified Hit even while separating");
+    if (result.hit) {
+        expect(result.hit->timeLowerFraction == 0.0 &&
+               result.hit->timeUpperFraction == 0.0,
+            "definite initial capsule penetration is reported at time zero");
+        expect(result.hit->contact.penetration > 0.0,
+            "definite initial capsule Hit carries positive penetration");
+    }
+}
+
 void testUnresolvedInitialOverlapCannotBecomeNoHit() {
     // The exact represented geometry is initially penetrating by 2^-65:
     // 0.5 < 0.5 + capsule.radius. That increment is below half an ULP at
@@ -314,6 +330,7 @@ int main() {
     testCapsuleTranslationIsIncluded();
     testSeparatedTrajectoryReturnsNoHit();
     testTangencyAndInitialTouchFailClosed();
+    testDefiniteInitialOverlapReturnsTimeZeroHit();
     testUnresolvedInitialOverlapCannotBecomeNoHit();
     testStartCapProjectionBoundary();
     testNearDegenerateSegmentFailsClosed();
