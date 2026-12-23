@@ -26,20 +26,20 @@ WorldPlayerBody player(std::uint64_t id, double x, double vx, double inverseMass
 void testEarliestContactAndRemainderAdvance() {
     WorldStepInput input{1.0, {{-5.0, 0.0, 0.0}, 0.25}, {{10.0, 0.0, 0.0}, 1.0},
                          {}, {player(20, 2.0, 0.0), player(10, 0.0, 0.0)},
-                         0.0, 0.0, 4, 42};
+                         1.0, 0.0, 4, 42};
     const auto result = stepWorld(input);
     expect(result.status == WorldStepStatus::Completed, "world step completes");
     expect(!result.events.empty(), "world step emits contact event");
     expect(result.events.front().ballId == 42, "contact event preserves caller-supplied ball ID");
     expect(result.events.front().playerId == 10, "earliest player contact is selected");
     near(result.elapsedSeconds, 1.0, "remaining interval is advanced after response");
-    near(result.ball.center.x, -0.5, "ball advances with post-impact velocity for remainder");
+    near(result.ball.center.x, -6.0, "elastic response advances ball away during the remainder");
 }
 
 void testStableIdTieBreak() {
     WorldStepInput input{1.0, {{-5.0, 0.0, 0.0}, 0.25}, {{10.0, 0.0, 0.0}, 1.0},
                          {}, {player(9, 0.0, 0.0), player(3, 0.0, 0.0)},
-                         0.0, 0.0, 1};
+                         1.0, 0.0, 1};
     const auto result = stepWorld(input);
     expect(result.events.size() == 1U && result.events.front().playerId == 3,
            "equal-time contacts use stable ascending player ID");
@@ -57,7 +57,7 @@ void testCollisionFilterSuppressesPair() {
 
 void testIterationLimitReturnsUnconsumedTime() {
     WorldStepInput input{1.0, {{-5.0, 0.0, 0.0}, 0.25}, {{10.0, 0.0, 0.0}, 1.0},
-                         {}, {player(1, -2.0, 4.0, 1.0), player(2, 2.0, 0.0)}, 0.0, 0.0, 1};
+                         {}, {player(1, -2.0, 4.0, 1.0), player(2, -0.3, 0.0)}, 1.0, 0.0, 1};
     const auto result = stepWorld(input);
     expect(result.status == WorldStepStatus::ContactIterationLimitReached,
            "contact budget exhaustion is explicit");
@@ -69,7 +69,7 @@ void testIterationLimitReturnsUnconsumedTime() {
 void testPlayerOrderDoesNotChangeStableContactSelection() {
     WorldStepInput first{1.0, {{-5.0, 0.0, 0.0}, 0.25}, {{10.0, 0.0, 0.0}, 1.0},
                          {}, {player(9, 0.0, 0.0), player(3, 0.0, 0.0)},
-                         0.0, 0.0, 1, 42};
+                         1.0, 0.0, 1, 42};
     WorldStepInput second = first;
     std::swap(second.players[0], second.players[1]);
 
@@ -114,7 +114,7 @@ void testStaticPlayerDoesNotGainVelocity() {
 
 void testWorldStepDoesNotMutateCallerInput() {
     WorldStepInput input{0.5, {{-5.0, 0.0, 0.0}, 0.25}, {{10.0, 0.0, 0.0}, 1.0},
-                         {}, {player(8, 0.0, 0.0)}, 0.0, 0.0, 2, 42};
+                         {}, {player(8, 0.0, 0.0)}, 1.0, 0.0, 2, 42};
     const auto originalBall = input.ball;
     const auto originalBallBody = input.ballBody;
     const auto originalPlayer = input.players.front();
