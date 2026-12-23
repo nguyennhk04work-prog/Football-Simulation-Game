@@ -680,3 +680,9 @@
 
 
 | 2026-12-23 | CHG-117 | Fail-closed khi môi trường bật FTZ/DAZ | Bổ sung kiểm tra MXCSR trên x86 để từ chối FTZ (bit 15), DAZ (bit 6) và rounding mode khác round-to-nearest; bổ sung đọc FPCR trên AArch64 với GCC/Clang để từ chối FZ, FIZ và rounding mode không hỗ trợ. Kiến trúc/compiler chưa có bộ đọc thanh ghi đã xác minh sẽ fail-closed. Thêm kiểm thử bit-policy và kiểm thử runtime bật FTZ rồi khôi phục MXCSR. Đây là bảo vệ giả định môi trường; không có bằng chứng CI trước đó đã bật FTZ/DAZ hoặc phát sinh lỗi runtime. CI #540 PASS trên đúng HEAD `5d9ea8237d8644fca886f7e9b18c50df477b4821`; GCC, Clang và Windows/MSVC đều Configure/Build/Test PASS. AArch64 register access chưa có runner CI xác minh. | ĐÃ XÁC MINH X86 — AARCH64 CHƯA CÓ CI PHẦN CỨNG |
+
+## CHG-118 — Physical TOI uncertainty-bound primitive (2026-12-23)
+
+- Added outward-rounded interval enclosures for physical position and velocity variation across a TOI bracket half-width, plus analytic/sign-handling and invalid-time regressions.
+- CI #565 SUCCESS on exact HEAD `3eba560e0acbdc35a8eafaebf82a6b6df5c0710e`: GCC, Clang and Windows/MSVC Configure/Build/Test all PASS.
+- The helper is not yet integrated into WorldStep or CollisionResponse; midpoint-based runtime impact evaluation remains an open issue. This change does not claim end-to-end uncertainty propagation or production certification.
