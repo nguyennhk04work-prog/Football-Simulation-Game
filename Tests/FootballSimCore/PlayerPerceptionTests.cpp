@@ -5,6 +5,7 @@
 #include <cmath>
 #include <exception>
 #include <iostream>
+#include <limits>
 #include <string_view>
 
 using namespace footballsim;
@@ -160,6 +161,15 @@ void testPerceptionIsDeterministicUnderInputPermutation() {
     }
 }
 
+
+void testNonFiniteRelativeVelocityFromFiniteInputsIsRejected() {
+    auto input = makeInput();
+    input.ballVelocity.x = std::numeric_limits<double>::max();
+    input.motion.velocity.x = -std::numeric_limits<double>::max();
+    throws([&] { (void)perceivePlayer(makeConfig(), input); },
+           "overflowing ball relative velocity is rejected");
+}
+
 }  // namespace
 
 int main() {
@@ -170,6 +180,7 @@ int main() {
     testDuplicateObservedPlayerIdsAreRejected();
     testInvalidConfigurationAndNonFiniteObservationsAreRejected();
     testPerceptionIsDeterministicUnderInputPermutation();
+    testNonFiniteRelativeVelocityFromFiniteInputsIsRejected();
     if (failures != 0) {
         std::cerr << failures << " test assertion(s) failed\n";
         return 1;
