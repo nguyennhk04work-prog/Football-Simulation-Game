@@ -631,3 +631,11 @@
 - All three cases must return certified `NoHit`, not `Uncertain` or `Hit`.
 - GitHub Actions run #415 SUCCESS on test commit `98c6fec620957ce4ff7db326d3c2d8dc73679bfe`: Configure PASS, warning-as-error Build PASS and CTest 12/12 PASS on Ubuntu/GCC.
 - Combined with CHG-101, both positive-hit and positive-clearance near-tangent miss scenarios now have wide-scale regression coverage. This is not cross-platform proof; remaining DOC-093 gates stay open and PR #7 remains Draft.
+
+
+## CHG-105 — DOC-093 near-tangent secant scale-invariance regression (2026-12-23)
+
+- Added a metamorphic regression for a near-tangent but genuine capsule impact (two close roots), uniformly scaled by `1e-150`, `1` and `1e150`.
+- Each scale must return `Hit`, and its normalized TOI bracket must enclose the earlier analytic root and remain within the configured width bound.
+- Test commit: `3d08f2f165bce84439f38c4ef3974e37bc7c0ca4`. CI validation is pending; do not mark this regression as passed until Configure, warning-as-error Build and all CTest suites pass.
+- This complements the near-tangent positive-clearance miss regression (CHG-104), checking both sides of the narrow collision threshold. It does not close the endpoint/tangency, cross-platform, differential/property, contact-geometry or resting-contact gates. PR #7 remains Draft.
