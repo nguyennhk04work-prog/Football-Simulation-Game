@@ -464,6 +464,26 @@ void testSweptSpherePlaneSupportsArbitraryOrientation() {
     }
 }
 
+void testAcceleratedSpherePlaneNormalizesExtremeFiniteQuadraticCoefficients() {
+    const double large = std::ldexp(1.0, 600);
+    const auto hit = footballsim::sweepAcceleratedSphereAgainstPlane(
+        {0.0, 0.0, large},
+        {0.0, 0.0, -large / 2.0},
+        {0.0, 0.0, large / 4.0},
+        2.0,
+        large / 2.0,
+        {{0.0, 0.0, 1.0}, 0.0}
+    );
+    expect(hit.has_value(),
+           "finite accelerated plane trajectory survives discriminant-square overflow");
+    if (hit) {
+        expectNear(hit->timeFraction, 1.0,
+                   "extreme finite quadratic coefficients retain the tangent interval-end TOI");
+        expectNear(hit->contact.point.z, 0.0,
+                   "extreme finite accelerated plane contact remains on the plane");
+    }
+}
+
 void testAcceleratedSpherePlaneFindsGravityImpact() {
     const auto hit = footballsim::sweepAcceleratedSphereAgainstPlane(
         {0.0, 0.0, 2.0}, {0.0, 0.0, 0.0}, {0.0, 0.0, -10.0},
@@ -1039,6 +1059,7 @@ int main() {
     testSweptSpherePlaneReportsDeepInitialPenetration();
     testSweptSpherePlaneSupportsArbitraryOrientation();
     testSweptSpherePlaneRejectsInvalidInputs();
+    testAcceleratedSpherePlaneNormalizesExtremeFiniteQuadraticCoefficients();
     testAcceleratedSpherePlaneFindsGravityImpact();
     testAcceleratedSpherePlaneChoosesFirstOfTwoRoots();
     testAcceleratedSpherePlaneDetectsTangentialDoubleRoot();
