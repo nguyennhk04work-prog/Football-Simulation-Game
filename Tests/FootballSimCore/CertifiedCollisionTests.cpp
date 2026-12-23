@@ -202,6 +202,64 @@ void testCertifiedAcceleratedCapsuleUsesRelativeAcceleration() {
            "outward touch with inward acceleration fails closed when later reimpact is possible");
 }
 
+
+void testAcceleratedCapsuleToiIsInvariantToQueryWindowPartition() {
+    const CapsuleCollider capsule{{0.0, -2.0, 0.0}, {0.0, 2.0, 0.0}, 0.5};
+    const Vec3 start{-2.0, 0.0, 0.0};
+    const Vec3 velocity{};
+    const Vec3 acceleration{4.0, 0.0, 0.0};
+    constexpr double fullDuration = 1.0;
+    constexpr double splitDuration = 0.3;
+    constexpr double expectedAbsoluteTime = 0.7071067811865475244;
+
+    const auto full = footballsim::sweepAcceleratedSphereAgainstAcceleratedCapsuleCertified(
+        start, velocity, acceleration, fullDuration, 0.5, capsule, {}, {}, 1e-9);
+    expect(full.status == CcdQueryStatus::Hit && full.hit.has_value(),
+           "full-window accelerated capsule query finds the impact");
+
+    const auto first = footballsim::sweepAcceleratedSphereAgainstAcceleratedCapsuleCertified(
+        start, velocity, acceleration, splitDuration, 0.5, capsule, {}, {}, 1e-9);
+    expect(first.status == CcdQueryStatus::NoHit,
+           "first partition proves the accelerated bodies remain separated");
+
+    const Vec3 splitStart{
+        start.x + velocity.x * splitDuration +
+            0.5 * acceleration.x * splitDuration * splitDuration,
+        start.y + velocity.y * splitDuration +
+            0.5 * acceleration.y * splitDuration * splitDuration,
+        start.z + velocity.z * splitDuration +
+            0.5 * acceleration.z * splitDuration * splitDuration};
+    const Vec3 splitVelocity{
+        velocity.x + acceleration.x * splitDuration,
+        velocity.y + acceleration.y * splitDuration,
+        velocity.z + acceleration.z * splitDuration};
+    const auto second = footballsim::sweepAcceleratedSphereAgainstAcceleratedCapsuleCertified(
+        splitStart, splitVelocity, acceleration, fullDuration - splitDuration,
+        0.5, capsule, {}, {}, 1e-9);
+    expect(second.status == CcdQueryStatus::Hit && second.hit.has_value(),
+           "second partition finds the same accelerated impact");
+    if (full.hit && second.hit) {
+        const double fullAbsolute = full.hit->representativeTimeFraction * fullDuration;
+        const double splitAbsolute = splitDuration +
+            second.hit->representativeTimeFraction * (fullDuration - splitDuration);
+        expect(std::abs(fullAbsolute - expectedAbsoluteTime) <= 1e-7,
+               "full-window TOI agrees with the analytic accelerated reference");
+        expect(std::abs(splitAbsolute - expectedAbsoluteTime) <= 1e-7,
+               "partitioned-window TOI agrees with the analytic accelerated reference");
+        expect(std::abs(fullAbsolute - splitAbsolute) <= 1e-7,
+               "accelerated CCD absolute TOI is invariant to query-window partition");
+        const double fullLower = full.hit->timeFraction.lower() * fullDuration;
+        const double fullUpper = full.hit->timeFraction.upper() * fullDuration;
+        const double splitLower = splitDuration +
+            second.hit->timeFraction.lower() * (fullDuration - splitDuration);
+        const double splitUpper = splitDuration +
+            second.hit->timeFraction.upper() * (fullDuration - splitDuration);
+        expect(fullLower <= expectedAbsoluteTime && fullUpper >= expectedAbsoluteTime &&
+                   splitLower <= expectedAbsoluteTime && splitUpper >= expectedAbsoluteTime,
+               "both certified absolute-time brackets enclose the analytic impact time");
+    }
+}
+
 }  // namespace
 
 int main() {
@@ -217,6 +275,7 @@ int main() {
     testCertifiedCapsuleInitialOverlapAndTouch();
     testCertifiedCapsuleHandlesDegenerateSegment();
     testCertifiedAcceleratedCapsuleUsesRelativeAcceleration();
+    testAcceleratedCapsuleToiIsInvariantToQueryWindowPartition();
     testCertifiedQueriesReturnUncertainOnArithmeticOverflow();
     if (failures != 0) {
         std::cerr << failures << " certified CCD assertion(s) failed\n";
