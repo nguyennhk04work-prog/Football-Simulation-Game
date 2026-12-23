@@ -96,20 +96,46 @@ WorldStepResult stepWorld(const WorldStepInput& input) {
         std::size_t selectedIndex = 0U;
         SweptBallPlayerContactResult selected{};
         double earliest = 2.0;
+        double earliestLower = 2.0;
+        double earliestUpper = 2.0;
         bool selectedIsPlane = false;
 
         if (input.staticPlane && !ignoredPlaneAtCurrentTime) {
-            const auto planeHit = acceleratedBall
-                ? sweepAcceleratedSphereAgainstPlane(
+            std::optional<SweptSphereHit> planeHit;
+            double planeLower = 0.0;
+            double planeUpper = 0.0;
+            if (acceleratedBall) {
+                const auto certified = queryCertifiedAcceleratedSphereAgainstPlane(
                     result.ball.center, result.ballBody.velocity, input.ballAcceleration,
                     result.remainingSeconds, result.ball.radius, *input.staticPlane
-                )
-                : sweepSphereAgainstPlane(
+                );
+                if (certified.status == CCDQueryStatus::Uncertain ||
+                    certified.status == CCDQueryStatus::InvalidInput) {
+                    result.status = WorldStepStatus::UncertainCCD;
+                    return result;
+                }
+                if (certified.status == CCDQueryStatus::Hit && certified.hit) {
+                    planeLower = certified.hit->timeLowerFraction;
+                    planeUpper = certified.hit->timeUpperFraction;
+                    const double fraction = certified.hit->timeLowerFraction +
+                        (certified.hit->timeUpperFraction -
+                         certified.hit->timeLowerFraction) * 0.5;
+                    planeHit = SweptSphereHit{fraction, certified.hit->contact};
+                }
+            } else {
+                planeHit = sweepSphereAgainstPlane(
                     result.ball.center, ballEnd, result.ball.radius, *input.staticPlane
                 );
+            }
             if (planeHit) {
+                if (!acceleratedBall) {
+                    planeLower = planeHit->timeFraction;
+                    planeUpper = planeHit->timeFraction;
+                }
                 found = true;
                 earliest = planeHit->timeFraction;
+                earliestLower = planeLower;
+                earliestUpper = planeUpper;
                 selectedIsPlane = true;
                 selected.hit = planeHit;
                 const double contactAdvance =
@@ -151,12 +177,27 @@ WorldStepResult stepWorld(const WorldStepInput& input) {
                 player.body.velocity.z * result.remainingSeconds
             };
             SweptBallPlayerContactResult candidate{};
+            double candidateLower = 0.0;
+            double candidateUpper = 0.0;
             if (acceleratedBall) {
-                candidate.hit = sweepAcceleratedSphereAgainstTranslatingCapsule(
+                const auto certified = queryCertifiedAcceleratedSphereAgainstTranslatingCapsule(
                     result.ball.center, result.ballBody.velocity, input.ballAcceleration,
                     result.remainingSeconds, result.ball.radius, player.capsule,
                     player.body.velocity
                 );
+                if (certified.status == CCDQueryStatus::Uncertain ||
+                    certified.status == CCDQueryStatus::InvalidInput) {
+                    result.status = WorldStepStatus::UncertainCCD;
+                    return result;
+                }
+                if (certified.status == CCDQueryStatus::Hit && certified.hit) {
+                    candidateLower = certified.hit->timeLowerFraction;
+                    candidateUpper = certified.hit->timeUpperFraction;
+                    const double fraction = certified.hit->timeLowerFraction +
+                        (certified.hit->timeUpperFraction -
+                         certified.hit->timeLowerFraction) * 0.5;
+                    candidate.hit = SweptSphereHit{fraction, certified.hit->contact};
+                }
                 if (candidate.hit) {
                     const double contactAdvance =
                         result.remainingSeconds * candidate.hit->timeFraction;
@@ -193,9 +234,8 @@ WorldStepResult stepWorld(const WorldStepInput& input) {
                             input.ballAcceleration.y * candidate.hit->contact.normal.y +
                             input.ballAcceleration.z * candidate.hit->contact.normal.z;
                         if (inwardAcceleration < 0.0) {
-                            throw std::invalid_argument(
-                                "accelerated world step does not yet support an unresolved resting ball-player contact under inward acceleration"
-                            );
+                            result.status = WorldStepStatus::UncertainCCD;
+                            return result;
                         }
                     }
                 }
@@ -205,16 +245,41 @@ WorldStepResult stepWorld(const WorldStepInput& input) {
                     playerDisplacement, result.ballBody, player.body,
                     input.restitution, input.frictionCoefficient
                 );
+                if (candidate.hit) {
+                    candidateLower = candidate.hit->timeFraction;
+                    candidateUpper = candidate.hit->timeFraction;
+                }
             }
             if (!candidate.hit) {
                 continue;
             }
             const double time = candidate.hit->timeFraction;
-            if (!found || time < earliest ||
-                (time == earliest && !selectedIsPlane &&
-                 player.id < result.players[selectedIndex].id)) {
+            bool candidateIsEarlier = !found;
+            if (found) {
+                if (candidateUpper < earliestLower) {
+                    candidateIsEarlier = true;
+                } else if (candidateLower > earliestUpper) {
+                    candidateIsEarlier = false;
+                } else {
+                    const bool exactSameTime =
+                        candidateLower == candidateUpper &&
+                        earliestLower == earliestUpper &&
+                        candidateLower == earliestLower;
+                    if (!exactSameTime) {
+                        // Certified TOI brackets overlap: their event order is
+                        // not proven. Never sort them by midpoint.
+                        result.status = WorldStepStatus::UncertainCCD;
+                        return result;
+                    }
+                    candidateIsEarlier = !selectedIsPlane &&
+                        player.id < result.players[selectedIndex].id;
+                }
+            }
+            if (candidateIsEarlier) {
                 found = true;
                 earliest = time;
+                earliestLower = candidateLower;
+                earliestUpper = candidateUpper;
                 selectedIndex = i;
                 selected = candidate;
                 selectedIsPlane = false;

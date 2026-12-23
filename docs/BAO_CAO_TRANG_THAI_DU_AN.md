@@ -1093,3 +1093,42 @@ Trước khi thay đổi nội dung đã duyệt, kiểm tra sổ quyết địn
 - Điểm dừng hiện tại là DOC-093 v0.1.0 — đề xuất numerical certification, trạng thái PROPOSAL — CHỜ PROJECT OWNER DUYỆT. Chưa thay đổi runtime/API/behavior; không được triển khai interval solver hoặc đổi hợp đồng World-Step trước khi có phê duyệt rõ.
 - Phần ngữ cảnh hội thoại dự án đang hiển thị đã được đối chiếu; không tuyên bố đã đọc toàn văn các cuộc trò chuyện cũ không được cung cấp trong ngữ cảnh.
 - Bước tiếp theo: project owner quyết định bốn điểm trong Mục 8 DOC-093. Sau khi được duyệt mới lập implementation plan chi tiết, cập nhật DOC-092/DOC-093 và triển khai theo từng lát có kiểm thử.
+
+
+## 13. DOC-093 được duyệt và Phase 1 đang review — 2026-12-23
+
+- Project Owner đã duyệt bốn nguyên tắc DOC-093 trong hội thoại ngày 2026-12-23.
+- Đã mở nhánh `feature/doc093-interval-primitives` và draft PR #7: https://github.com/nguyennhk04work-prog/Football-Simulation-Game/pull/7
+- Phase 1 thêm interval arithmetic primitives, outward bounds, fail-closed khi overflow/domain invalid/denominator chứa 0/rounding mode không hỗ trợ; bổ sung test và strict floating-point compiler flags.
+- Phase 1 không thay đổi runtime CCD, public collision API hoặc World-Step.
+- GitHub Actions chưa có run/check result cho PR #7 được xác nhận tại thời điểm cập nhật; không ghi nhận test PASS khi chưa có CI evidence.
+- DOC-093 được cập nhật với approval record và các phase 1–4. Phase tiếp theo chỉ bắt đầu sau khi Phase 1 được build/test xác nhận.
+
+
+## 14. DOC-093 Phase 2 — polynomial enclosure — 2026-12-23
+
+- Phase 1 interval arithmetic primitives đã có GitHub Actions run #351 SUCCESS trên ubuntu-latest (Configure, Build, Test).
+- Phase 2 thêm Horner interval evaluation cho polynomial degree ≤ 4 và derivative coefficient generation, cùng test constant/degree-reduced polynomial, derivative enclosure, overflow và unsupported rounding mode.
+- Các hàm polynomial hiện chỉ là primitive kiểm thử độc lập; chưa được gọi bởi runtime CCD và chưa chứng minh root exclusion/TOI.
+- CI cho commit Phase 2 đang chờ xác nhận. PR #7 vẫn là draft; không merge hoặc bật runtime integration trước khi CI và review hoàn tất.
+
+
+## 15. DOC-093 Phase 4 — typed accelerated plane CCD — 2026-12-23
+
+- Đã thêm `CCDQueryStatus`, `CertifiedSweptSphereHit`, `CertifiedCCDResult` và API mới `queryCertifiedAcceleratedSphereAgainstPlane`.
+- Hệ số polynomial được tạo bằng interval arithmetic; query dùng conservative root isolation để trả TOI bracket.
+- Kiểm thử bao phủ impact, no-hit, initial overlap, tangent/initial-touch uncertainty, invalid normal và zero-duration.
+- GitHub Actions run #367 SUCCESS — Configure, Build, Test PASS trên ubuntu-latest.
+- Existing accelerated plane API, accelerated capsule API và World-Step chưa thay đổi; API mới chưa được scheduler sử dụng.
+- PR #7 vẫn draft; cần tiếp tục capsule piecewise geometry, projection-boundary handling và typed World-Step uncertainty/time-conservation trước khi cân nhắc integration.
+
+
+## 16. DOC-093 Phase 5 — accelerated sphere–translating-capsule query (2026-12-23)
+
+- Đã thêm API typed mới queryCertifiedAcceleratedSphereAgainstTranslatingCapsule; API capsule cũ và World-Step chưa bị thay thế.
+- Đã chuyển phép trừ tọa độ hai đầu capsule, vị trí tương đối, vận tốc tương đối, độ dài bình phương segment và bán kính tổng sang interval arithmetic để bao sai số của các phép toán trung gian.
+- Clearance dùng interval evaluation với closest-point projection được chặn trong [0,1]; segment gần suy biến mà không chứng minh được độ dài dương sẽ trả Uncertain.
+- Thêm test cho thân capsule, hai vùng đầu mút, capsule tịnh tiến, no-hit, tangent/initial touch, capsule suy biến chính xác, capsule gần suy biến và scene dịch lớn.
+- CI #376 SUCCESS cho phiên bản trước audit arithmetic; các run #377–#379 chứa thay đổi audit và test biên đang được xác minh. Chưa ghi Phase 5 PASS cho đến khi run mới nhất hoàn tất.
+- Giới hạn còn lại: tangent/đúng biên chia khoảng có thể trả Uncertain; contact geometry tại midpoint chưa phải interval enclosure; chưa tích hợp World-Step hoặc time-conservation handling.
+- PR #7 vẫn draft, chưa merge. Không tuyên bố certified production-ready.

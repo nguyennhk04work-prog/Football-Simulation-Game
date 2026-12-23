@@ -214,10 +214,12 @@ void testAcceleratedBallPlayerContactUsesCurvedTrajectory() {
                          {}, {player(1, 0.0, 0.0)}, 1.0, 0.0, 4, 42};
     input.ballAcceleration = {8.0, 0.0, 0.0};
     const auto result = stepWorld(input);
-    expect(result.status == WorldStepStatus::Completed,
-           "accelerated ball-player world step completes");
+    expect(result.status == WorldStepStatus::UncertainCCD,
+           "accelerated ball-player world step preserves time after unresolved post-impact resting contact");
     expect(result.events.size() == 1U,
            "curved accelerated path schedules ball-player contact");
+    expect(result.remainingSeconds > 0.0,
+           "unresolved post-impact contact returns unconsumed time");
     if (!result.events.empty()) {
         near(result.events.front().timeSeconds, std::sqrt(1.5/4.0),
              "world step uses earliest curved-path ball-player TOI");
@@ -243,18 +245,19 @@ void testAcceleratedWorldStepSchedulesEarliestMixedPlayerAndPlaneContact() {
     input.ballAcceleration={8.0,0.0,-8.0};
     input.staticPlane=PlaneCollider{{0.0,0.0,1.0},0.0};
     const auto result=stepWorld(input);
-    expect(!result.events.empty(),"accelerated mixed world emits contacts");
+    expect(result.status==WorldStepStatus::UncertainCCD,
+           "mixed accelerated world stops when a later resting contact is unresolved");
+    expect(!result.events.empty(),"accelerated mixed world records its proven first contact");
     if(!result.events.empty()) {
         expect(result.events.front().target==WorldContactTarget::Player,
                "accelerated world schedules earlier player contact before plane");
         near(result.events.front().timeSeconds,std::sqrt(1.5/4.0),
              "mixed world player TOI is globally earliest");
     }
-    if(result.events.size()>1U)
-        expect(result.events[1].target==WorldContactTarget::StaticPlane,
-               "later accelerated plane impact follows player impact");
+    expect(result.remainingSeconds>0.0,
+           "uncertain mixed world returns unconsumed time instead of guessing");
     near(result.elapsedSeconds+result.remainingSeconds,input.durationSeconds,
-         "mixed accelerated world conserves requested time");
+         "mixed accelerated world conserves requested time on uncertainty");
 }
 
 void testAcceleratedWorldStepRespectsPlayerFiltersAndStableIds() {
@@ -271,8 +274,32 @@ void testAcceleratedWorldStepRespectsPlayerFiltersAndStableIds() {
                         {player(9,0.0,0.0),player(3,0.0,0.0)},0.0,0.0,1,42};
     tied.ballAcceleration={8.0,0.0,0.0};
     const auto tiedResult=stepWorld(tied);
-    expect(tiedResult.events.size()==1U&&tiedResult.events.front().playerId==3U,
-           "accelerated equal-time player contacts use stable ascending IDs");
+    expect(tiedResult.status==WorldStepStatus::UncertainCCD,
+           "overlapping certified accelerated TOI brackets are not ordered by player ID");
+    expect(tiedResult.events.empty(),
+           "ambiguous simultaneous accelerated contacts are not guessed or partially resolved");
+    near(tiedResult.elapsedSeconds+tiedResult.remainingSeconds,tied.durationSeconds,
+         "ambiguous accelerated contact ordering preserves the unconsumed interval");
+}
+
+void testOverlappingAcceleratedPlaneAndPlayerBracketsFailClosed() {
+    auto p = player(17, 0.0, 0.0);
+    p.capsule.segmentStart = {0.0, 0.0, 0.0};
+    p.capsule.segmentEnd = {0.0, 0.0, 0.0};
+    WorldStepInput input{1.0, {{0.0, 0.0, 2.0}, 0.25}, {{}, 1.0},
+                         {}, {p}, 0.0, 0.0, 3, 42};
+    input.ballAcceleration = {0.0, 0.0, -8.0};
+    input.staticPlane = PlaneCollider{{0.0, 0.0, 1.0}, 0.25};
+
+    const auto result = stepWorld(input);
+    expect(result.status == WorldStepStatus::UncertainCCD,
+           "overlapping accelerated plane/player TOI brackets fail closed");
+    expect(result.events.empty(),
+           "ambiguous plane/player ordering is not partially resolved");
+    near(result.elapsedSeconds, 0.0,
+         "ambiguous plane/player ordering does not advance simulated time");
+    near(result.remainingSeconds, input.durationSeconds,
+         "ambiguous plane/player ordering preserves the full interval");
 }
 
 void testAcceleratedBallRejectsUnsupportedRestingContact() {
@@ -289,8 +316,11 @@ void testAcceleratedRestingPlayerContactFailsFastUnderInwardAcceleration() {
     WorldStepInput input{0.25,{{-0.5,0.0,0.0},0.25},{{},1.0},{},
                          {player(1,0.0,0.0)},0.5,0.0,3,42};
     input.ballAcceleration={8.0,0.0,0.0};
-    throws([&]{(void)stepWorld(input);},
-           "unresolved initial resting player contact under inward acceleration fails explicitly");
+    const auto result=stepWorld(input);
+    expect(result.status==WorldStepStatus::UncertainCCD,
+           "unresolved initial resting player contact under inward acceleration is reported as uncertain");
+    near(result.elapsedSeconds+result.remainingSeconds,input.durationSeconds,
+         "initial resting player uncertainty preserves the full unconsumed interval");
 }
 
 void testAcceleratedTouchingBallCanAccelerateAwayFromPlayer() {
@@ -329,6 +359,7 @@ int main() {
     testAcceleratedBallPlayerContactUsesCurvedTrajectory();
     testAcceleratedWorldStepSchedulesEarliestMixedPlayerAndPlaneContact();
     testAcceleratedWorldStepRespectsPlayerFiltersAndStableIds();
+    testOverlappingAcceleratedPlaneAndPlayerBracketsFailClosed();
     testAcceleratedRestingPlayerContactFailsFastUnderInwardAcceleration();
     testAcceleratedTouchingBallCanAccelerateAwayFromPlayer();
     testAcceleratedBallRejectsUnsupportedRestingContact();

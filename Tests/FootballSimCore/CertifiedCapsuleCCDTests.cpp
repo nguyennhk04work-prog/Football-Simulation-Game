@@ -1,0 +1,299 @@
+#include "FootballSimCore/Collision.h"
+
+#include <cmath>
+#include <iostream>
+#include <string_view>
+
+using namespace footballsim;
+
+namespace {
+int failures = 0;
+void expect(bool condition, std::string_view message) {
+    if (!condition) {
+        ++failures;
+        std::cerr << "FAIL: " << message << '\n';
+    }
+}
+
+void testCylinderBodyImpactReturnsBracket() {
+    const CapsuleCollider capsule{{0.0, 0.0, -1.0}, {0.0, 0.0, 1.0}, 0.25};
+    const auto result = queryCertifiedAcceleratedSphereAgainstTranslatingCapsule(
+        {2.0, 0.0, 0.0}, {-3.7, 0.0, 0.0}, {}, 1.0, 0.25,
+        capsule, {});
+    constexpr double expected = 1.5 / 3.7;
+    expect(result.status == CCDQueryStatus::Hit && result.hit.has_value(),
+        "cylinder-body impact returns typed Hit");
+    if (result.hit) {
+        expect(result.hit->timeLowerFraction <= expected &&
+               result.hit->timeUpperFraction >= expected,
+            "body impact bracket encloses analytic time");
+        expect(result.hit->timeUpperFraction - result.hit->timeLowerFraction <= 1e-12,
+            "body impact bracket meets requested width");
+        expect(std::abs(result.hit->contact.point.x - 0.25) < 1e-8,
+            "body contact point lies on capsule surface");
+    }
+}
+
+void testEndCapImpactReturnsBracket() {
+    const CapsuleCollider capsule{{0.0, 0.0, 0.0}, {0.0, 0.0, 1.0}, 0.25};
+    const auto result = queryCertifiedAcceleratedSphereAgainstTranslatingCapsule(
+        {2.0, 0.0, 1.0}, {-3.7, 0.0, 0.0}, {}, 1.0, 0.25,
+        capsule, {});
+    expect(result.status == CCDQueryStatus::Hit && result.hit.has_value(),
+        "end-cap impact returns typed Hit");
+    if (result.hit) {
+        expect(result.hit->timeLowerFraction <= (1.5 / 3.7) &&
+               result.hit->timeUpperFraction >= (1.5 / 3.7),
+            "end-cap impact bracket encloses analytic time");
+    }
+}
+
+void testCapsuleTranslationIsIncluded() {
+    const CapsuleCollider capsule{{0.0, 0.0, -1.0}, {0.0, 0.0, 1.0}, 0.25};
+    const auto result = queryCertifiedAcceleratedSphereAgainstTranslatingCapsule(
+        {2.0, 0.0, 0.0}, {}, {}, 1.0, 0.25,
+        capsule, {1.7, 0.0, 0.0});
+    expect(result.status == CCDQueryStatus::Hit && result.hit.has_value(),
+        "linearly translating capsule is evaluated in relative motion");
+    if (result.hit) {
+        expect(result.hit->timeLowerFraction <= (1.5 / 1.7) &&
+               result.hit->timeUpperFraction >= (1.5 / 1.7),
+            "translating capsule TOI bracket encloses expected time");
+    }
+}
+
+void testSeparatedTrajectoryReturnsNoHit() {
+    const CapsuleCollider capsule{{0.0, 0.0, -1.0}, {0.0, 0.0, 1.0}, 0.25};
+    const auto result = queryCertifiedAcceleratedSphereAgainstTranslatingCapsule(
+        {2.0, 0.0, 2.0}, {-4.0, 0.0, 0.0}, {}, 1.0, 0.25,
+        capsule, {});
+    expect(result.status == CCDQueryStatus::NoHit && !result.hit,
+        "separated trajectory is certified root-free");
+}
+
+void testTangencyAndInitialTouchFailClosed() {
+    const CapsuleCollider capsule{{0.0, 0.0, -1.0}, {0.0, 0.0, 1.0}, 0.25};
+    const auto tangent = queryCertifiedAcceleratedSphereAgainstTranslatingCapsule(
+        {2.0, 0.5, 0.0}, {-4.0, 0.0, 0.0}, {}, 1.0, 0.25,
+        capsule, {});
+    expect(tangent.status == CCDQueryStatus::Uncertain && !tangent.hit,
+        "tangent capsule contact is not guessed as Hit or NoHit");
+
+    const auto touching = queryCertifiedAcceleratedSphereAgainstTranslatingCapsule(
+        {0.5, 0.0, 0.0}, {}, {}, 1.0, 0.25,
+        capsule, {});
+    expect(touching.status == CCDQueryStatus::Uncertain,
+        "initial touch without contact-state proof is Uncertain");
+}
+
+void testStartCapProjectionBoundary() {
+    const CapsuleCollider capsule{{0.0, 0.0, 0.0}, {0.0, 0.0, 1.0}, 0.25};
+    const auto result = queryCertifiedAcceleratedSphereAgainstTranslatingCapsule(
+        {2.0, 0.0, 0.0}, {-3.7, 0.0, 0.0}, {}, 1.0, 0.25,
+        capsule, {});
+    expect(result.status != CCDQueryStatus::NoHit &&
+           result.status != CCDQueryStatus::InvalidInput,
+        "start-cap projection boundary is Hit or explicitly Uncertain, never silent NoHit");
+    if (result.hit) {
+        expect(result.hit->timeLowerFraction <= (1.5 / 3.7) &&
+               result.hit->timeUpperFraction >= (1.5 / 3.7),
+            "start-cap boundary hit bracket encloses analytic time");
+    }
+}
+
+void testNearDegenerateSegmentFailsClosed() {
+    const CapsuleCollider almostPoint{{0.0, 0.0, 0.0}, {0.0, 0.0, 1.0e-300}, 0.25};
+    const auto result = queryCertifiedAcceleratedSphereAgainstTranslatingCapsule(
+        {2.0, 0.0, 0.0}, {-3.7, 0.0, 0.0}, {}, 1.0, 0.25,
+        almostPoint, {});
+    expect(result.status == CCDQueryStatus::Uncertain ||
+           (result.status == CCDQueryStatus::Hit && result.hit.has_value()),
+        "near-degenerate segment is resolved or explicitly uncertain, never NoHit");
+}
+
+void testTranslatedSceneKeepsClassification() {
+    const CapsuleCollider capsule{{1000000.0, -2000000.0, -1.0},
+        {1000000.0, -2000000.0, 1.0}, 0.25};
+    const auto result = queryCertifiedAcceleratedSphereAgainstTranslatingCapsule(
+        {1000002.0, -2000000.0, 0.0}, {-3.7, 0.0, 0.0}, {}, 1.0, 0.25,
+        capsule, {});
+    expect(result.status == CCDQueryStatus::Hit && result.hit.has_value(),
+        "translated scene preserves capsule impact classification");
+    if (result.hit) {
+        expect(result.hit->timeLowerFraction <= (1.5 / 3.7) &&
+               result.hit->timeUpperFraction >= (1.5 / 3.7),
+            "translated scene TOI bracket remains enclosing");
+    }
+}
+
+void testNearTangentMissReturnsCertifiedNoHit() {
+    const CapsuleCollider capsule{{0.0, 0.0, -1.0}, {0.0, 0.0, 1.0}, 0.25};
+    const auto result = queryCertifiedAcceleratedSphereAgainstTranslatingCapsule(
+        {1.500001, 0.0, 0.0}, {-4.0, 0.0, 0.0}, {8.0, 0.0, 0.0},
+        1.0, 0.25, capsule, {});
+    if (result.status != CCDQueryStatus::NoHit || result.hit) {
+        std::cerr << "near-tangent miss diagnostic: status="
+                  << static_cast<int>(result.status)
+                  << ", hasHit=" << (result.hit.has_value() ? "true" : "false") << '\n';
+    }
+    expect(result.status == CCDQueryStatus::NoHit && !result.hit,
+        "near-tangent capsule miss with positive clearance is certified NoHit");
+}
+
+void testNearTangentSecantReturnsEarliestBracket() {
+    const CapsuleCollider capsule{{0.0, 0.0, -1.0}, {0.0, 0.0, 1.0}, 0.25};
+    const auto result = queryCertifiedAcceleratedSphereAgainstTranslatingCapsule(
+        {1.499999, 0.0, 0.0}, {-4.0, 0.0, 0.0}, {8.0, 0.0, 0.0},
+        1.0, 0.25, capsule, {});
+    const double expected = 0.5 - std::sqrt(1.0e-6 / 4.0);
+    if (result.status != CCDQueryStatus::Hit || !result.hit) {
+        std::cerr << "near-tangent secant diagnostic: status="
+                  << static_cast<int>(result.status)
+                  << ", hasHit=" << (result.hit.has_value() ? "true" : "false") << '\n';
+    }
+    expect(result.status == CCDQueryStatus::Hit && result.hit.has_value(),
+        "near-tangent capsule secant returns a certified Hit");
+    if (result.hit) {
+        expect(result.hit->timeLowerFraction <= expected &&
+               result.hit->timeUpperFraction >= expected,
+            "near-tangent capsule bracket encloses the earlier analytic root");
+    }
+}
+
+void testNearTangentSecantScaleInvariance() {
+    const double expected = 0.5 - std::sqrt(1.0e-6 / 4.0);
+    for (const double scale : {1.0e-150, 1.0, 1.0e150}) {
+        const CapsuleCollider capsule{{0.0, 0.0, -scale},
+            {0.0, 0.0, scale}, 0.25 * scale};
+        const auto result = queryCertifiedAcceleratedSphereAgainstTranslatingCapsule(
+            {1.499999 * scale, 0.0, 0.0}, {-4.0 * scale, 0.0, 0.0},
+            {8.0 * scale, 0.0, 0.0}, 1.0, 0.25 * scale, capsule, {});
+        expect(result.status == CCDQueryStatus::Hit && result.hit.has_value(),
+            "near-tangent secant remains a certified Hit across scales");
+        if (result.hit) {
+            expect(result.hit->timeLowerFraction <= expected &&
+                   result.hit->timeUpperFraction >= expected,
+                "scaled near-tangent secant bracket encloses the earliest analytic root");
+            expect(result.hit->timeUpperFraction - result.hit->timeLowerFraction <= 1.0e-12,
+                "scaled near-tangent secant bracket respects the width bound");
+        }
+    }
+}
+
+void testScaleInvarianceAcrossWideFiniteRange() {
+    constexpr double expected = 1.5 / 3.7;
+    for (const double scale : {1.0e-150, 1.0, 1.0e150}) {
+        const CapsuleCollider capsule{
+            {0.0, 0.0, -scale}, {0.0, 0.0, scale}, 0.25 * scale};
+        const auto result = queryCertifiedAcceleratedSphereAgainstTranslatingCapsule(
+            {2.0 * scale, 0.0, 0.0}, {-3.7 * scale, 0.0, 0.0}, {},
+            1.0, 0.25 * scale, capsule, {});
+        expect(result.status == CCDQueryStatus::Hit && result.hit.has_value(),
+            "uniformly scaled finite scene preserves certified capsule Hit");
+        if (result.hit) {
+            expect(result.hit->timeLowerFraction <= expected &&
+                   result.hit->timeUpperFraction >= expected,
+                "uniformly scaled scene preserves enclosing TOI bracket");
+        }
+    }
+}
+
+void testAxisPermutationAndEndpointReversalPreserveTOI() {
+    constexpr double expected = 1.5 / 3.7;
+    const CapsuleCollider yAxisCapsule{
+        {0.0, -1.0, 0.0}, {0.0, 1.0, 0.0}, 0.25};
+    const auto yAxis = queryCertifiedAcceleratedSphereAgainstTranslatingCapsule(
+        {2.0, 0.0, 0.0}, {-3.7, 0.0, 0.0}, {}, 1.0, 0.25,
+        yAxisCapsule, {});
+    expect(yAxis.status == CCDQueryStatus::Hit && yAxis.hit.has_value(),
+        "axis-permuted capsule preserves certified Hit");
+    if (yAxis.hit) {
+        expect(yAxis.hit->timeLowerFraction <= expected &&
+               yAxis.hit->timeUpperFraction >= expected,
+            "axis-permuted capsule preserves enclosing TOI");
+    }
+
+    const CapsuleCollider reversedCapsule{
+        {0.0, 1.0, 0.0}, {0.0, -1.0, 0.0}, 0.25};
+    const auto reversed = queryCertifiedAcceleratedSphereAgainstTranslatingCapsule(
+        {2.0, 0.0, 0.0}, {-3.7, 0.0, 0.0}, {}, 1.0, 0.25,
+        reversedCapsule, {});
+    expect(reversed.status == CCDQueryStatus::Hit && reversed.hit.has_value(),
+        "reversing capsule endpoints preserves certified Hit");
+    if (reversed.hit) {
+        expect(reversed.hit->timeLowerFraction <= expected &&
+               reversed.hit->timeUpperFraction >= expected,
+            "reversing capsule endpoints preserves enclosing TOI");
+    }
+}
+
+void testExactEndpointAndSubdivisionBoundaryContactsFailClosed() {
+    const CapsuleCollider capsule{{0.0, 0.0, -1.0}, {0.0, 0.0, 1.0}, 0.25};
+    const auto atEnd = queryCertifiedAcceleratedSphereAgainstTranslatingCapsule(
+        {2.0, 0.0, 0.0}, {-1.5, 0.0, 0.0}, {}, 1.0, 0.25,
+        capsule, {});
+    expect(atEnd.status == CCDQueryStatus::Uncertain && !atEnd.hit,
+        "exact contact at normalized time one remains explicitly Uncertain");
+
+    const auto atMidpoint = queryCertifiedAcceleratedSphereAgainstTranslatingCapsule(
+        {2.0, 0.0, 0.0}, {-3.0, 0.0, 0.0}, {}, 1.0, 0.25,
+        capsule, {});
+    expect(atMidpoint.status == CCDQueryStatus::Uncertain && !atMidpoint.hit,
+        "exact contact on a subdivision boundary remains explicitly Uncertain");
+}
+
+void testNearTangentMissScaleInvariance() {
+    const CapsuleCollider unitCapsule{{0.0, 0.0, -1.0},
+        {0.0, 0.0, 1.0}, 0.25};
+    for (const double scale : {1.0e-150, 1.0, 1.0e150}) {
+        const CapsuleCollider capsule{
+            {0.0, 0.0, -scale}, {0.0, 0.0, scale}, 0.25 * scale};
+        const auto result = queryCertifiedAcceleratedSphereAgainstTranslatingCapsule(
+            {1.500001 * scale, 0.0, 0.0}, {-4.0 * scale, 0.0, 0.0},
+            {8.0 * scale, 0.0, 0.0}, 1.0, 0.25 * scale, capsule, {});
+        expect(result.status == CCDQueryStatus::NoHit && !result.hit,
+            "near-tangent positive-clearance miss remains certified across scales");
+    }
+    (void)unitCapsule;
+}
+
+void testDegenerateCapsuleAndInvalidInput() {
+    const CapsuleCollider pointCapsule{{0.0, 0.0, 0.0}, {0.0, 0.0, 0.0}, 0.25};
+    const auto hit = queryCertifiedAcceleratedSphereAgainstTranslatingCapsule(
+        {2.0, 0.0, 0.0}, {-3.7, 0.0, 0.0}, {}, 1.0, 0.25,
+        pointCapsule, {});
+    expect(hit.status == CCDQueryStatus::Hit && hit.hit.has_value(),
+        "zero-length capsule reduces to point-like sphere contact");
+
+    const auto invalid = queryCertifiedAcceleratedSphereAgainstTranslatingCapsule(
+        {0.0, 0.0, 0.0}, {}, {}, -1.0, 0.25, pointCapsule, {});
+    expect(invalid.status == CCDQueryStatus::InvalidInput,
+        "negative duration returns InvalidInput");
+}
+
+} // namespace
+
+int main() {
+    testCylinderBodyImpactReturnsBracket();
+    testEndCapImpactReturnsBracket();
+    testCapsuleTranslationIsIncluded();
+    testSeparatedTrajectoryReturnsNoHit();
+    testTangencyAndInitialTouchFailClosed();
+    testStartCapProjectionBoundary();
+    testNearDegenerateSegmentFailsClosed();
+    testTranslatedSceneKeepsClassification();
+    testNearTangentMissReturnsCertifiedNoHit();
+    testNearTangentSecantReturnsEarliestBracket();
+    testNearTangentSecantScaleInvariance();
+    testScaleInvarianceAcrossWideFiniteRange();
+    testAxisPermutationAndEndpointReversalPreserveTOI();
+    testExactEndpointAndSubdivisionBoundaryContactsFailClosed();
+    testNearTangentMissScaleInvariance();
+    testDegenerateCapsuleAndInvalidInput();
+    if (failures != 0) {
+        std::cerr << failures << " certified capsule CCD test(s) failed\n";
+        return 1;
+    }
+    std::cout << "All certified capsule CCD tests passed\n";
+    return 0;
+}

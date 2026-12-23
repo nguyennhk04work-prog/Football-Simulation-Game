@@ -3,7 +3,7 @@
 - **Mã tài liệu:** DOC-093
 - **Phiên bản:** 0.1.0
 - **Ngày:** 2026-12-22
-- **Trạng thái:** PROPOSAL — CHỜ PROJECT OWNER DUYỆT; CHƯA THAY ĐỔI RUNTIME
+- **Trạng thái:** APPROVED FOR IMPLEMENTATION — PHASE 1 IN REVIEW; RUNTIME CCD CHƯA THAY ĐỔI
 - **Tài liệu liên quan:** DOC-089, DOC-092, DEC-028
 
 ## 1. Mục tiêu
@@ -96,4 +96,188 @@ Không triển khai resting-contact/manifold solver, finite pitch/goals, angular
 3. Chấp thuận root isolation bảo thủ: khi tiếp tuyến/near-degenerate không chứng minh được thì trả `Uncertain`, thay vì tự đoán hit/miss.
 4. Chấp thuận World-Step xử lý TOI intervals chồng lấn bằng trạng thái uncertain/fail-safe thay vì tie-break trên ước lượng không có chứng nhận.
 
-**Cho đến khi được duyệt:** chỉ review và thiết kế; không thay đổi runtime CCD/World-Step, không đổi API công khai và không thay đổi gameplay behavior.
+**Ghi nhận phê duyệt:** Project Owner đã duyệt cả bốn nguyên tắc tại Mục 8 trong hội thoại ngày 2026-12-23. Phê duyệt cho phép triển khai theo lát, có kiểm thử và fail-closed; không đồng nghĩa solver đã được chứng nhận hoặc cho phép bỏ qua các tiêu chí nghiệm thu.
+
+## 9. Nhật ký triển khai sau phê duyệt
+
+### Phase 1 — interval arithmetic primitives (PR #7)
+
+- Tạo `NumericInterval` và các phép cộng, trừ, nhân, chia, căn bậc hai với mở rộng bound ra ngoài bằng `std::nextafter`.
+- Phép chia từ chối mẫu số chứa 0; căn bậc hai từ chối miền âm; overflow, NaN/infinity và outward bound không hữu hạn trả `nullopt` để caller xử lý như uncertainty, không được hiểu là NoHit.
+- Guard runtime yêu cầu `long double` được platform quảng bá là IEC 60559 và rounding mode hiện tại là `FE_TONEAREST`; tất cả phép toán trả unsupported nếu môi trường không đáp ứng.
+- Thêm strict floating-point build options: GCC/Clang `-fno-fast-math -ffp-contract=off`; MSVC `/fp:strict`.
+- Thêm test cho sign combinations, signed zero, subnormal, overflow, NaN/infinity, denominator chứa zero và rounding mode không hỗ trợ.
+- **CI:** GitHub Actions run #351 SUCCESS — Configure, Build và Test PASS trên ubuntu-latest. Các commit tài liệu liên quan cũng có workflow SUCCESS.
+- **Giới hạn:** đây là primitive đầu tiên, chưa phải chứng nhận số học đa nền tảng. Cần xác nhận compiler/libm behavior, rounding guarantees và CI matrix; không dùng nó trong runtime CCD cho đến khi root isolation và API uncertainty hoàn tất.
+- PR #7 đang mở ở trạng thái draft; GitHub Actions cho nhánh này chưa có run/check result được xác nhận tại thời điểm ghi nhận.
+
+### Phase 2 — polynomial interval enclosure (đang triển khai)
+
+- Đã thêm Horner interval evaluation cho polynomial degree ≤ 4, với hệ số theo thứ tự lũy thừa tăng dần.
+- Đã thêm interval derivative coefficients và fail-closed propagation khi phép toán không được hỗ trợ hoặc overflow.
+- Đã thêm unit tests cho polynomial quadratic trên domain, derivative enclosure, constant/degree-reduced polynomial, overflow và unsupported rounding mode.
+- **CI:** GitHub Actions run #355 SUCCESS — Configure, Build và Test PASS trên ubuntu-latest.
+- Còn lại: subdivision/domain worklist và budget exhaustion trả Uncertain; sau đó mới triển khai root exclusion và root isolation. Polynomial enclosure hiện tại có thể overestimate do interval dependency; không được dùng sampling làm bằng chứng NoHit.
+
+### Phase 3 — conservative root isolation (implementation candidate; CI pass)
+
+- Đã thêm left-first interval subdivision cho polynomial degree ≤ 4; interval enclosure loại miền không thể chứa root.
+- Đã thêm derivative interval test: khi derivative không chứa 0 và hai endpoint cùng dấu được chứng nhận, miền được loại bỏ.
+- Đã thêm kết quả `NoRoot / RootBracket / Uncertain / InvalidInput`; subdivision budget, depth limit, arithmetic failure và unresolved tangency trả `Uncertain`.
+- RootBracket yêu cầu hai endpoint có dấu trái ngược và bracket width đạt tolerance; exact root tại normalized time 0 được xử lý riêng khi hệ số hằng là interval zero chính xác.
+- Test cover simple crossing root, strictly-positive no-root, tangent root trả Uncertain, budget exhaustion và invalid config.
+- **CI:** GitHub Actions run #361 SUCCESS — Configure, Build và Test PASS trên ubuntu-latest.
+- **Giới hạn còn mở:** endpoint root ngoài u=0, crossing root trùng chính xác subdivision boundary và nghiệm kép/tangent vẫn có thể trả Uncertain; chưa có proof cross-platform hoặc adversarial/differential matrix. Đây là fail-closed behavior, không phải false NoRoot.
+
+### Phase 4 — geometry/World-Step integration (plane slice implemented; CI pass)
+
+- Đã thêm typed result `Hit / NoHit / Uncertain / InvalidInput` và API `queryCertifiedAcceleratedSphereAgainstPlane`.
+- Plane query xây dựng hệ số polynomial bằng interval arithmetic, dùng conservative root isolation và trả TOI bracket; initial overlap chắc chắn trả Hit tại t=0.
+- Tangency, initial touching/near-touching, arithmetic uncertainty và unsupported floating-point environment fail-closed thành Uncertain.
+- Đã thêm test cho accelerated plane hit, no-hit, initial overlap, tangent, initial touch, invalid normal và zero-duration.
+- **CI:** GitHub Actions run #367 SUCCESS — Configure, Build và Test PASS trên ubuntu-latest.
+- **Chưa tích hợp World-Step:** API mới chưa thay thế API optional cũ và chưa tham gia scheduler; runtime behavior hiện tại giữ nguyên.
+- Còn lại: accelerated sphere–capsule piecewise geometry, projection-boundary isolation, typed World-Step scheduling/TOI overlap handling và time conservation khi Uncertain.
+- Chỉ xóa resting-contact guard hiện tại khi resting-contact policy có kiểm chứng riêng.
+
+**Boundary hiện tại:** không thay đổi `AcceleratedCapsuleCCD.cpp`, public collision API hoặc World-Step behavior trong Phase 1.
+
+
+### Phase 5 — accelerated sphere–translating-capsule query (implementation candidate; validation pending)
+
+- Added queryCertifiedAcceleratedSphereAgainstTranslatingCapsule as a parallel typed API; the legacy capsule query and World-Step scheduler remain unchanged.
+- The capsule segment vector, relative starting position, relative velocity, segment squared length, and combined radius are now constructed through interval operations. This avoids treating rounded intermediate double subtraction/addition as exact geometric inputs.
+- Clearance is enclosed across the full normalized time interval, including a conservative interval for closest-point projection clamped to the capsule segment. A non-degenerate segment whose squared-length enclosure cannot be proven positive returns Uncertain.
+- Added regression coverage for cylinder body, both end-cap boundaries, capsule translation, no-hit, tangency/initial touch, exact point capsule, near-degenerate segment and translated-scene invariance.
+- An earlier CI run exposed four failing capsule tests; the fixtures were adjusted to avoid roots exactly on subdivision boundaries, which intentionally produce Uncertain under the current root isolator. Run #376 then passed all 12 CTest suites.
+- After that pass, an arithmetic audit identified that input geometry differences and segment squared length had initially been computed outside interval arithmetic. These intermediate operations have now been moved into interval enclosures and additional projection-boundary/scale regressions have been added. The latest CI runs for these audit changes are pending; do not record Phase 5 as passed until they complete.
+- Remaining limitations: projection-boundary intervals can be broad and cause Uncertain; tangent and exact subdivision-boundary roots remain fail-closed; contact geometry is evaluated at the bracket midpoint and is not itself an interval enclosure. No World-Step scheduling, uncertainty propagation, TOI interval ordering or time conservation integration has been done yet.
+- PR #7 remains draft. Do not merge or describe this query as production-certified until adversarial validation and the remaining DOC-093 acceptance gates pass.
+
+
+## 9. Approval record — 2026-12-23
+
+Project Owner đã duyệt cả bốn nguyên tắc tại mục 8:
+1. Chấp thuận hợp đồng kết quả `Hit / NoHit / Uncertain / InvalidInput` và fail-closed.
+2. Chấp thuận interval arithmetic với outward bounds; heuristic epsilon không được dùng làm bằng chứng `NoHit`.
+3. Chấp thuận root isolation bảo thủ; trường hợp tiếp tuyến/near-degenerate không chứng minh được phải trả `Uncertain`.
+4. Chấp thuận World-Step không tự tie-break khi TOI intervals chồng lấn và không thể xác định thứ tự.
+
+Phạm vi duyệt cho phép tiếp tục implementation, regression và sửa lỗi trên nhánh DOC-093; không đồng nghĩa chấp thuận merge PR, thay đổi gameplay ngoài scope hoặc tuyên bố production-certified.
+
+
+## 10. Cập nhật triển khai sau phê duyệt — 2026-12-23
+
+- Project Owner đã duyệt bốn nguyên tắc ở mục 8; xem Approval record tại mục 9.
+- PR #7 hiện có interval arithmetic, polynomial enclosure, root isolation candidate, typed accelerated sphere-plane và sphere-translating-capsule query.
+- Kiểm tra mã nguồn xác nhận World-Step đã gọi typed accelerated sphere-capsule query khi bóng có gia tốc; do đó mô tả cũ ở mục implementation về scheduler chưa tích hợp cần được hiểu là trạng thái trước lần tích hợp này. World-Step chuyển `Uncertain`/`InvalidInput` thành `UncertainCCD` và giữ phần thời gian chưa tiêu thụ.
+- CI run #389: Configure/Build PASS, 11/12 CTest PASS; hai assertion ở world_step_tests do nhận diện vận tốc tương đối bằng 0 sau phép trừ interval outward.
+- Đã sửa điều kiện zero-relative-velocity dựa trên equality của các input double gốc ở commit `db3b70c`; DOC-093 approval và changelog đã ghi nhận ở commit `591375c` / `7c8e485`.
+- CI run #391 cho head `7c8e485096678f148ffabcb752f18afd43e877a3` đang chạy; chưa được ghi PASS cho đến khi toàn bộ CTest hoàn tất.
+- Phạm vi chưa đạt: chứng nhận interval trên các compiler/CPU được hỗ trợ, adversarial/projection-boundary/property tests rộng hơn, tie/overlap TOI ordering ở scheduler, contact geometry enclosure, và resting-contact policy. Không merge PR và không tuyên bố production-certified ở giai đoạn này.
+
+
+### CI confirmation — run #391 (2026-12-23)
+
+- Head `7c8e485096678f148ffabcb752f18afd43e877a3`: Configure PASS, warning-as-error Build PASS, CTest 12/12 PASS.
+- Regression `world_step_tests` now passes, including the ball-touching-player / acceleration-away case that failed in run #389.
+- This confirms the targeted regression fix on Ubuntu/GCC only. It does not close cross-platform, adversarial numeric, TOI interval ordering or resting-contact acceptance gates.
+
+
+### Phase 5 validation update — near-tangent regression blocked (2026-12-23)
+
+### Diagnostic confirmation — CI run #51205579909 (2026-12-23)
+
+- Head `b0c6d00b15aba9e4e30ce2d3b29ed300e34b1347`: Configure PASS and warning-as-error Build PASS. CTest remains 11/12 PASS; only `certified_capsule_ccd_tests` fails the same two near-tangent assertions.
+- The diagnostic output confirms both calls return enum value `2` (`CCDQueryStatus::Uncertain`) with no hit payload. Therefore neither case is being misclassified as `NoHit` or `Hit`; the query is failing closed as designed, but it cannot yet prove the required result.
+- The compiler issue in the temporary diagnostic print (`'\\\\n'` interpreted as a multi-character literal) was corrected in commit `b0c6d00`. The subsequent CI completed compilation successfully and reached all 12 tests.
+- The diagnostic does not expose the internal reason for `Uncertain` (subdivision-budget exhaustion versus interval/projection-boundary uncertainty), so that distinction remains unproven. Do not state that budget exhaustion is the confirmed root cause.
+- Next implementation work must improve the capsule-specific enclosure, preferably by isolating endpoint and cylinder-body projection regions and using polynomial interval bounds with explicit region-validity proofs. Any returned root must preserve earliest-TOI ordering. Keep the current fail-closed result until that stronger proof is implemented and adversarially tested.
+- Phase 5 remains blocked; PR #7 remains Draft and must not be merged.
+
+
+- GitHub Actions run #51142722539 for PR #7 head `79b47e0a55d31f8599eee53c34b84e69911861bf`: Configure PASS; warning-as-error Build PASS; CTest 11/12 PASS.
+- The only failing suite is `certified_capsule_ccd_tests`, with two failed assertions: (1) near-tangent positive-clearance miss expected `NoHit`; (2) near-tangent secant expected `Hit` with an enclosing earliest-root bracket. All other 11 suites, including World-Step regressions, pass.
+- The source currently evaluates capsule clearance using a natural interval extension of the moving point, clamped segment projection, residual and squared distance, with a fixed 16,384-subdivision budget. Near a shallow minimum this enclosure can be too wide to establish a small positive clearance or isolate a narrow sign change within the budget. This is the leading numerical-conditioning hypothesis; the current tests do not print the returned status or processed subdivision count, so budget exhaustion versus a projection-boundary uncertainty has not yet been distinguished.
+- Do not weaken either assertion to accept `Uncertain`, increase the budget blindly, loosen the TOI tolerance, or map uncertainty to `NoHit`. First add diagnostics/test observability for returned status and processed interval count, then implement a tighter conservative enclosure or projection-region-specific root isolation. Preserve earliest-root ordering and the fail-closed contract.
+- Phase 5 remains validation-pending. No claim of certified near-tangent Hit/NoHit is permitted until both regressions and all 12 CTest suites pass on the new head.
+
+
+### Phase 5 scale-invariance regression — CI run #409 (2026-12-23)
+
+- Added a metamorphic scale test for the certified sphere–translating-capsule query. The same analytic impact scenario is evaluated at uniform spatial scales `1e-150`, `1` and `1e150`, scaling position, velocity and radii consistently.
+- Each case must return typed `Hit` and a TOI bracket enclosing the same analytic normalized impact time. This probes finite-range underflow/overflow sensitivity without changing the expected dimensionless event time.
+- GitHub Actions run #409 (run ID `51207158736`) on head `0e899b042c33a7ab092448930a8e0d00ba57bc36`: Configure PASS, warning-as-error Build PASS, CTest 12/12 PASS.
+- This is a successful regression on Ubuntu/GCC only. It does not establish a general proof for all representable magnitudes, compilers or floating-point libraries. Differential/property testing, endpoint/tangency handling, projection-region proof, contact-geometry enclosure and resting-contact policy remain open.
+- PR #7 remains Draft; do not merge or claim production certification from this single CI environment.
+
+
+### Phase 5 axis-permutation and endpoint-reversal regression — CI run #411 (2026-12-23)
+
+- Added metamorphic tests that rotate the capsule segment axis from Z to Y while preserving the same relative impact geometry, and reverse the capsule endpoint order.
+- Both transformations must preserve the certified `Hit` classification and return a TOI bracket enclosing the same analytic normalized impact time.
+- GitHub Actions run #411 (run ID `51207372605`) on head `a969b989c5d99606c14190eacbbb1db8ab22d28f`: Configure PASS, warning-as-error Build PASS, CTest 12/12 PASS.
+- Together with run #409, scale invariance is now covered at `1e-150`, `1`, and `1e150`; axis permutation and endpoint reversal also pass on Ubuntu/GCC.
+- These are targeted metamorphic regressions, not proof across all floating-point implementations. Differential/property tests, exact endpoint/tangency treatment, projection-region proof, interval enclosure of contact geometry and resting-contact policy remain open.
+- PR #7 remains Draft and is not production-certified.
+
+
+### Exact endpoint and subdivision-boundary fail-closed regression — CI run #413 (2026-12-23)
+
+- Added two explicit capsule CCD regressions for contact exactly at normalized time `u=1` and at the current root-isolation midpoint/subdivision boundary `u=0.5`.
+- Both cases are required to return `Uncertain` with no hit payload, rather than silently guessing `Hit` or `NoHit`. This records the current conservative limitation and protects the fail-closed contract.
+- GitHub Actions run #413 (run ID `51207543524`) on head `79cc23fce52a3cd46e58e5794182dbbb3c5ebb00`: Configure PASS, warning-as-error Build PASS, CTest 12/12 PASS.
+- The tests do not resolve endpoint roots; they explicitly document that exact endpoint/subdivision-boundary contacts remain unresolved. A future root-isolation enhancement must prove those cases before changing their expected result.
+- PR #7 remains Draft. Cross-platform floating-point certification, differential/property tests, projection-region proof, contact-geometry enclosure and resting-contact policy remain open.
+
+
+### Near-tangent miss scale-invariance regression — CI run #415 (2026-12-23)
+
+- Added a positive-clearance near-tangent miss fixture at the same three uniform spatial scales: `1e-150`, `1` and `1e150`. Position, velocity, acceleration and radii are scaled consistently so the dimensionless trajectory is unchanged.
+- Every scale must return certified `NoHit` with no hit payload; returning `Uncertain` is not accepted for this fixture because the clearance is strictly positive and the current solver is expected to prove separation.
+- GitHub Actions run #415 (run ID `51207706103`) on head `98c6fec620957ce4ff7db326d3c2d8dc73679bfe`: Configure PASS, warning-as-error Build PASS, CTest 12/12 PASS.
+- This complements the scaled positive-hit test and probes both sides of the classification boundary. It remains a finite, targeted test set on Ubuntu/GCC, not a proof for every magnitude or floating-point platform.
+- Endpoint/subdivision-boundary contacts remain explicitly Uncertain; differential/property testing, projection-region proof, contact-geometry enclosure, cross-platform validation and resting-contact policy remain open.
+
+
+### Near-tangent secant impact scale-invariance regression — CI run #417 (2026-12-23)
+
+- Added a genuine near-tangent capsule impact fixture with two close roots, uniformly scaled by `1e-150`, `1` and `1e150`.
+- Each scale must return `Hit`, enclose the earlier analytic root in its normalized TOI bracket, and keep the bracket width at or below `1e-12`.
+- GitHub Actions run #417 (run ID `51208071839`) on test commit `3d08f2f165bce84439f38c4ef3974e37bc7c0ca4`: Configure PASS, warning-as-error Build PASS, CTest 12/12 PASS.
+- This complements the near-tangent positive-clearance miss regression in run #415. Both sides of a narrow collision threshold now have targeted scale-invariance coverage on Ubuntu/GCC.
+- Exact endpoint/subdivision-boundary roots and tangencies remain unresolved and deliberately fail closed; projection-region proof, interval-enclosed contact geometry, resting-contact policy, broader differential/property testing and cross-platform validation remain open. PR #7 remains Draft and is not production-certified.
+
+
+### Capsule CCD region-wise proof plan — audit update (2026-12-23)
+
+A source audit confirmed that `IntervalRootIsolation.h` is currently tested as a standalone utility but is not yet used by `CertifiedCapsuleCCD.cpp`. The capsule query still uses one interval enclosure for the clamped segment projection and squared clearance. This is conservative, but projection intervals that straddle a region boundary can be wider than necessary. The existing near-tangent tests passing does not remove the endpoint/tangency limitation.
+
+For a translating, non-rotating capsule, define the relative center trajectory from the first segment endpoint as
+
+`q(u) = r0 + (vBall - vCapsule) T u + 0.5 a T^2 u^2`, `d = segmentEnd - segmentStart`, `L2 = dot(d,d)`, and combined radius `R = rBall + rCapsule`.
+
+The exact closest-point regions and their clearance polynomials are:
+
+- First endpoint: `F_A(u) = dot(q,q) - R^2`, valid only where `s(u)=dot(q,d) <= 0`.
+- Cylinder body: `F_C(u) = dot(q,q) - s(u)^2/L2 - R^2`, valid only where `0 <= s(u) <= L2`.
+- Second endpoint: `F_B(u) = dot(q-d,q-d) - R^2`, valid only where `s(u) >= L2`.
+
+Because q is quadratic, each clearance expression is a polynomial of degree at most four; s(u) is degree at most two. A safe implementation must not simply isolate the first root of all three unrestricted polynomials: roots outside a region's validity domain are not capsule contacts and can hide a later valid root.
+
+Proposed proof sequence:
+1. Isolate all relevant projection-boundary roots of `s(u)=0` and `s(u)-L2=0`, including even-multiplicity/tangent boundary roots, and partition [0,1] into cells where the closest-point region is proven constant.
+2. On each cell, select exactly one of `F_A`, `F_C`, or `F_B` using an interval proof of the region inequalities.
+3. Prove strictly positive clearance over earlier cells before accepting any later contact. Isolate the earliest valid clearance root in the first cell where zero cannot be excluded.
+4. Treat cell boundaries, exact endpoint roots, tangencies and unresolved multiple roots as `Uncertain` until a sound root-count/existence proof is available. Preserve the existing fail-closed behavior.
+5. Return contact geometry only with an explicit policy for its relation to the certified TOI bracket; a midpoint-derived normal is not itself an interval-certified contact normal.
+
+Acceptance tests before replacing the current solver:
+- Each of the three closest-point regions has independent hit, miss, and region-boundary fixtures.
+- The same geometric impact is tested under endpoint reversal, axis permutation, translation, and wide uniform scaling.
+- A root outside a region's validity domain must never be reported as a capsule hit.
+- Two roots in one region must return the earliest valid root, including a near-tangent secant.
+- Exact endpoint, tangency and projection-boundary cases must either be proved correctly or remain explicitly `Uncertain`.
+- Differential/property tests compare against a high-precision reference; disagreement is never silently converted to `NoHit`.
+
+This is a design/audit update, not an implementation claim. The existing solver remains active; no root-isolation integration or certification gate is claimed complete.

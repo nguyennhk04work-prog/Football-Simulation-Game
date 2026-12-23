@@ -1,0 +1,150 @@
+#pragma once
+
+#include "FootballSimCore/IntervalPolynomial.h"
+
+#include <cmath>
+#include <cstddef>
+#include <vector>
+
+namespace footballsim::detail {
+
+enum class RootIsolationStatus {
+    NoRoot,
+    RootBracket,
+    Uncertain,
+    InvalidInput
+};
+
+struct RootIsolationConfig {
+    std::size_t maxSubdivisions{4096};
+    std::size_t maxDepth{80};
+    long double maximumBracketWidth{1.0e-12L};
+};
+
+struct RootIsolationResult {
+    RootIsolationStatus status{RootIsolationStatus::Uncertain};
+    long double lower{};
+    long double upper{};
+    std::size_t processedIntervals{};
+};
+
+namespace root_isolation_detail {
+
+[[nodiscard]] inline int certifiedSign(const NumericInterval& value) noexcept {
+    if (value.upper < 0.0L) return -1;
+    if (value.lower > 0.0L) return 1;
+    return 0;
+}
+
+struct WorkItem {
+    NumericInterval domain;
+    std::size_t depth{};
+};
+
+}  // namespace root_isolation_detail
+
+// Finds the earliest certifiable sign-changing root bracket on a closed domain.
+// Intervals whose polynomial enclosure excludes zero are safely discarded.
+// Tangencies, endpoint roots, arithmetic uncertainty and exhausted budgets are
+// deliberately reported as Uncertain rather than guessed as Hit or NoRoot.
+[[nodiscard]] inline RootIsolationResult isolateEarliestPolynomialRoot(
+    const IntervalPolynomial& polynomial,
+    const NumericInterval& domain,
+    const RootIsolationConfig& config = {}) {
+    using root_isolation_detail::WorkItem;
+    if (!domain.isValid() || config.maxSubdivisions == 0U ||
+        config.maxDepth == 0U || !std::isfinite(config.maximumBracketWidth) ||
+        config.maximumBracketWidth <= 0.0L) {
+        return {RootIsolationStatus::InvalidInput, 0.0L, 0.0L, 0U};
+    }
+    for (const auto& coefficient : polynomial) {
+        if (!coefficient.isValid()) {
+            return {RootIsolationStatus::InvalidInput, 0.0L, 0.0L, 0U};
+        }
+    }
+    if (!intervalEnvironmentSupported()) {
+        return {RootIsolationStatus::Uncertain, domain.lower, domain.upper, 0U};
+    }
+
+    // An exact zero constant coefficient proves a root at normalized time zero.
+    if (domain.lower == 0.0L && polynomial[0].lower == 0.0L &&
+        polynomial[0].upper == 0.0L) {
+        return {RootIsolationStatus::RootBracket, 0.0L, 0.0L, 0U};
+    }
+
+    std::vector<WorkItem> work;
+    work.push_back({domain, 0U});
+    std::size_t processed = 0U;
+
+    while (!work.empty()) {
+        if (processed >= config.maxSubdivisions) {
+            return {RootIsolationStatus::Uncertain, work.back().domain.lower,
+                    work.back().domain.upper, processed};
+        }
+
+        const WorkItem item = work.back();
+        work.pop_back();
+        ++processed;
+
+        const auto enclosure = evaluatePolynomialInterval(polynomial, item.domain);
+        if (!enclosure) {
+            return {RootIsolationStatus::Uncertain, item.domain.lower,
+                    item.domain.upper, processed};
+        }
+        if (!enclosure->containsZero()) continue;
+
+        const auto leftValue = evaluatePolynomialInterval(
+            polynomial, {item.domain.lower, item.domain.lower});
+        const auto rightValue = evaluatePolynomialInterval(
+            polynomial, {item.domain.upper, item.domain.upper});
+        if (!leftValue || !rightValue) {
+            return {RootIsolationStatus::Uncertain, item.domain.lower,
+                    item.domain.upper, processed};
+        }
+
+        const int leftSign = root_isolation_detail::certifiedSign(*leftValue);
+        const int rightSign = root_isolation_detail::certifiedSign(*rightValue);
+        const long double width = item.domain.upper - item.domain.lower;
+
+        if (leftSign != 0 && rightSign != 0 && leftSign != rightSign &&
+            width <= config.maximumBracketWidth) {
+            return {RootIsolationStatus::RootBracket, item.domain.lower,
+                    item.domain.upper, processed};
+        }
+
+        const auto derivative = derivativePolynomialInterval(polynomial);
+        if (!derivative) {
+            return {RootIsolationStatus::Uncertain, item.domain.lower,
+                    item.domain.upper, processed};
+        }
+        const auto derivativeEnclosure = evaluatePolynomialInterval(*derivative, item.domain);
+        if (!derivativeEnclosure) {
+            return {RootIsolationStatus::Uncertain, item.domain.lower,
+                    item.domain.upper, processed};
+        }
+        if (!derivativeEnclosure->containsZero() && leftSign != 0 &&
+            leftSign == rightSign) {
+            continue;
+        }
+
+        if (item.depth >= config.maxDepth || width <= config.maximumBracketWidth) {
+            return {RootIsolationStatus::Uncertain, item.domain.lower,
+                    item.domain.upper, processed};
+        }
+
+        const long double midpoint =
+            item.domain.lower + (item.domain.upper - item.domain.lower) * 0.5L;
+        if (!(midpoint > item.domain.lower && midpoint < item.domain.upper)) {
+            return {RootIsolationStatus::Uncertain, item.domain.lower,
+                    item.domain.upper, processed};
+        }
+
+        // LIFO: push right first so the left/earlier time interval is processed first.
+        work.push_back({{midpoint, item.domain.upper}, item.depth + 1U});
+        work.push_back({{item.domain.lower, midpoint}, item.depth + 1U});
+    }
+
+    return {RootIsolationStatus::NoRoot, domain.lower, domain.upper, processed};
+}
+
+}  // namespace footballsim::detail

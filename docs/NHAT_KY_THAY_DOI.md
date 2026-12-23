@@ -582,3 +582,68 @@
 
 
 | 2026-12-23 | CHG-094 | Nạp lại trạng thái dự án và xác định cổng DOC-093 | Đối chiếu README, trạng thái dự án, roadmap, quyết định, kiến trúc, kế hoạch prototype, đặc tả AI, commit gần nhất và workbook AUD-002 V2.1 trong Project. Xác nhận điểm dừng kỹ thuật là DOC-093 v0.1.0 đang chờ project owner duyệt; chưa thay đổi runtime/API/behavior. Ghi rõ giới hạn: chỉ đối chiếu phần lịch sử hội thoại hiện có trong ngữ cảnh, không tuyên bố đã đọc toàn văn các chat cũ không được cung cấp. | ĐÃ GHI NHẬN — CHỜ DUYỆT DOC-093 |
+
+
+| 2026-12-23 | CHG-095 | DOC-093 được duyệt; triển khai Phase 1 interval primitives | Project Owner duyệt bốn nguyên tắc DOC-093. Tạo nhánh feature/doc093-interval-primitives và draft PR #7. Thêm NumericInterval, outward arithmetic add/subtract/multiply/divide/sqrt, fail-closed khi môi trường floating-point không hỗ trợ, overflow hoặc miền phép toán không hợp lệ; thêm tests và strict FP flags. Runtime CCD/World-Step/API chưa thay đổi. CI chưa được xác nhận, không tuyên bố PASS. | ĐANG REVIEW — CHỜ CI |
+
+
+| 2026-12-23 | CHG-096 | DOC-093 Phase 2 polynomial interval enclosure | Phase 1 interval arithmetic CI run #351 SUCCESS trên ubuntu-latest. Thêm Horner interval evaluation cho polynomial degree ≤ 4 và derivative coefficient generation; test polynomial enclosure, derivative, constant polynomial, overflow và rounding mode. Chưa tích hợp runtime CCD/World-Step; Phase 2 CI đang chờ xác nhận. | ĐANG REVIEW — CHỜ CI PHASE 2 |
+
+
+| 2026-12-23 | CHG-097 | DOC-093 Phase 4 — typed accelerated sphere-plane query | Thêm typed CCD result và interval-backed accelerated sphere-plane query; thêm regression cho hit bracket, certified no-hit, initial overlap, tangent/initial-touch uncertainty, invalid normal và zero duration. GitHub Actions run #367 SUCCESS. API cũ và World-Step chưa thay đổi; capsule piecewise CCD và scheduler integration còn mở. | PHASE 4 PLANE SLICE PASS — CAPSULE/ WORLD-STEP CÒN MỞ |
+
+
+| 2026-12-23 | CHG-098 | DOC-093 Phase 5 — capsule CCD interval audit | Thêm typed accelerated sphere–translating-capsule query song song với API cũ. Chuyển input geometry differences, relative motion, segment squared length và combined radius sang interval arithmetic; thêm regression projection boundary, near-degenerate và translated scene. CI #376 pass cho phiên bản trước audit; CI #377–#379 đang xác minh bản audit mới. World-Step chưa tích hợp; PR #7 vẫn draft. | ĐANG KIỂM CHỨNG — CHƯA ĐÁNH DẤU PASS |
+
+
+| 2026-12-23 | CHG-099 | DOC-093 approval and resting-contact regression fix | Project Owner duyệt bốn nguyên tắc DOC-093. CI #389 cho thấy Configure/Build pass, 11/12 CTest pass; hai assertion của world_step_tests lỗi ở trường hợp bóng đang chạm capsule nhưng gia tốc hướng ra xa. Nguyên nhân: kiểm tra zero relative velocity trên interval sau outward subtraction, khiến hiệu hai point interval bằng nhau được mở rộng quanh 0 nên không còn đúng bằng [0,0]. Sửa kiểm tra zero relative velocity bằng so sánh chính xác các input double gốc; giữ nguyên interval arithmetic cho chứng minh clearance. Regression test hiện có bao phủ trường hợp này. Đã cập nhật DOC-093 approval record; chờ CI xác nhận bản sửa. | ĐANG KIỂM CHỨNG — CHƯA PASS |
+
+
+| 2026-12-23 | CHG-100 | DOC-093 CI #391 green after zero-relative-velocity fix | GitHub Actions run #391 trên head `7c8e485096678f148ffabcb752f18afd43e877a3`: Configure PASS, warning-as-error Build PASS, CTest 12/12 PASS; bao gồm world_step_tests và regression bóng đang chạm player nhưng gia tốc ra xa. Đây là xác nhận Ubuntu/GCC cho bản code sửa lỗi, không đóng các gate cross-platform/adversarial/TOI-ordering/resting-contact và không phải production certification. | REGRESSION FIX VERIFIED — DOC-093 CÒN GATE |
+
+
+## CHG-101 — DOC-093 capsule CCD scale-invariance regression (2026-12-23)
+
+- Added a metamorphic regression that scales the same accelerated sphere-versus-translating-capsule impact scene by `1e-150`, `1` and `1e150`, scaling position, velocity and radii consistently.
+- The test requires the same Hit classification and an enclosing normalized TOI bracket at all three scales.
+- GitHub Actions run #409 SUCCESS on test commit `0e899b042c33a7ab092448930a8e0d00ba57bc36`: Configure PASS, warning-as-error Build PASS and CTest 12/12 PASS on Ubuntu/GCC.
+- This adds one targeted metamorphic regression; it is not a cross-platform numerical certification. DOC-093's remaining acceptance gates stay open and PR #7 remains Draft.
+
+
+## CHG-102 — DOC-093 capsule axis and endpoint invariance regression (2026-12-23)
+
+- Added metamorphic tests for a capsule segment axis permutation (Z to Y) and reversal of the segment endpoint order. Both require the same certified Hit classification and an enclosing normalized TOI bracket.
+- GitHub Actions run #411 SUCCESS on test commit `a969b989c5d99606c14190eacbbb1db8ab22d28f`: Configure PASS, warning-as-error Build PASS and CTest 12/12 PASS on Ubuntu/GCC.
+- These targeted tests complement CHG-101's scale-invariance coverage; cross-platform certification, differential/property testing, exact endpoint/tangency handling, contact-geometry enclosure and resting-contact policy remain open. PR #7 remains Draft.
+
+
+## CHG-103 — DOC-093 exact endpoint fail-closed regressions (2026-12-23)
+
+- Added capsule CCD tests for exact contact at normalized time `u=1` and at subdivision boundary `u=0.5`.
+- Both currently return `Uncertain` without a hit payload, explicitly protecting the fail-closed contract; these tests document a known limitation rather than claiming endpoint-root support.
+- GitHub Actions run #413 SUCCESS on test commit `79cc23fce52a3cd46e58e5794182dbbb3c5ebb00`: Configure PASS, warning-as-error Build PASS and CTest 12/12 PASS on Ubuntu/GCC.
+- Exact endpoint/subdivision root isolation remains open; cross-platform numerical proof, differential/property tests, projection-region proof, contact-geometry enclosure and resting-contact policy remain open. PR #7 remains Draft.
+
+
+## CHG-104 — DOC-093 near-tangent miss scale-invariance regression (2026-12-23)
+
+- Added a near-tangent but strictly positive-clearance capsule miss fixture, scaled uniformly by `1e-150`, `1` and `1e150`. Position, velocity, acceleration and radii are scaled consistently.
+- All three cases must return certified `NoHit`, not `Uncertain` or `Hit`.
+- GitHub Actions run #415 SUCCESS on test commit `98c6fec620957ce4ff7db326d3c2d8dc73679bfe`: Configure PASS, warning-as-error Build PASS and CTest 12/12 PASS on Ubuntu/GCC.
+- Combined with CHG-101, both positive-hit and positive-clearance near-tangent miss scenarios now have wide-scale regression coverage. This is not cross-platform proof; remaining DOC-093 gates stay open and PR #7 remains Draft.
+
+
+## CHG-105 — DOC-093 near-tangent secant scale-invariance regression (2026-12-23)
+
+- Added a metamorphic regression for a near-tangent but genuine capsule impact (two close roots), uniformly scaled by `1e-150`, `1` and `1e150`.
+- Each scale must return `Hit`, and its normalized TOI bracket must enclose the earlier analytic root and remain within the configured width bound.
+- Test commit: `3d08f2f165bce84439f38c4ef3974e37bc7c0ca4`. GitHub Actions run #417 (run ID `51208071839`) SUCCESS: Configure PASS, warning-as-error Build PASS and CTest 12/12 PASS on Ubuntu/GCC.
+- This complements the near-tangent positive-clearance miss regression (CHG-104), checking both sides of the narrow collision threshold. It does not close the endpoint/tangency, cross-platform, differential/property, contact-geometry or resting-contact gates. PR #7 remains Draft.
+
+
+## CHG-106 — Capsule CCD region-wise proof audit (2026-12-23)
+
+- Audited the current capsule query and confirmed its clamped-projection interval clearance evaluator is not yet connected to the standalone interval-polynomial root isolator.
+- Documented the endpoint-A, cylinder-body and endpoint-B clearance polynomials, their projection validity conditions, and why unrestricted root isolation can report roots outside a region's valid domain.
+- Specified a conservative partition-and-prove sequence and acceptance tests for earliest-root ordering, boundary/tangency behavior, metamorphic invariance and differential validation.
+- Documentation-only change. No algorithm behavior changed; no certification gate closed. PR #7 remains Draft.
