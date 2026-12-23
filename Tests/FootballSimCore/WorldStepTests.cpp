@@ -244,6 +244,9 @@ void testAcceleratedOverlappingPlaneWithTangentialMotionFailsClosed() {
 void testAcceleratedOverlappingCapsuleWithTangentialMotionFailsClosed() {
     WorldStepInput input{1.0, {{-0.49, 0.0, 0.0}, 0.25}, {{0.0, 1.0, 0.0}, 1.0},
                          {}, {player(1, 0.0, 0.0)}, 1.0, 0.0, 4, 42};
+    // Non-zero tangential acceleration ensures this regression exercises the
+    // certified accelerated-CCD path rather than the legacy linear sweep.
+    input.ballAcceleration = {0.0, 0.0, 1.0};
     const auto result = stepWorld(input);
     expect(result.status == WorldStepStatus::UncertainCCD,
            "persistent capsule overlap with tangential motion fails closed");
@@ -367,17 +370,21 @@ void testAcceleratedRestingPlayerContactFailsFastUnderInwardAcceleration() {
          "initial resting player uncertainty preserves the full unconsumed interval");
 }
 
-void testAcceleratedTouchingBallCanAccelerateAwayFromPlayer() {
+void testAmbiguousInitialTouchWithSeparatingAccelerationFailsClosed() {
     WorldStepInput input{0.25,{{-0.5,0.0,0.0},0.25},{{},1.0},{},
                          {player(1,0.0,0.0)},0.5,0.0,3,42};
     input.ballAcceleration={-8.0,0.0,0.0};
     const auto result=stepWorld(input);
-    expect(result.status==WorldStepStatus::Completed,
-           "touching ball accelerating away from player completes safely");
+    expect(result.status==WorldStepStatus::UncertainCCD,
+           "ambiguous initial touch with separating acceleration fails closed");
     expect(result.events.empty(),
-           "separating acceleration does not fabricate an impulse event");
-    expect(result.ball.center.x < -0.5,
-           "ball advances away from the touching player");
+           "unresolved initial touch does not fabricate an impulse event");
+    near(result.elapsedSeconds, 0.0,
+         "unresolved initial touch does not advance simulated time");
+    near(result.remainingSeconds, input.durationSeconds,
+         "unresolved initial touch preserves the full interval");
+    near(result.ball.center.x, input.ball.center.x,
+         "unresolved initial touch preserves the initial ball position");
 }
 
 void testDuplicateIdsRejected() {
@@ -408,7 +415,7 @@ int main() {
     testAcceleratedWorldStepRespectsPlayerFiltersAndStableIds();
     testOverlappingAcceleratedPlaneAndPlayerBracketsFailClosed();
     testAcceleratedRestingPlayerContactFailsFastUnderInwardAcceleration();
-    testAcceleratedTouchingBallCanAccelerateAwayFromPlayer();
+    testAmbiguousInitialTouchWithSeparatingAccelerationFailsClosed();
     testAcceleratedBallRejectsUnsupportedRestingContact();
     testDuplicateIdsRejected();
     if (failures != 0) { std::cerr << failures << " test assertion(s) failed\n"; return 1; }
