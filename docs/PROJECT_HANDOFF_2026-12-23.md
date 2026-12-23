@@ -925,3 +925,24 @@ Next:
 - If tests fail, inspect logs and correct the test or implementation.
 - Continue numerical/transactional review; in particular examine tiny positive remaining durations and behavior when the retry-count budget is exhausted.
 - Do not merge PR #37.
+
+
+### Section 20 CI follow-up — fixture correction and rerun
+
+Run #596 / ID `51283133352` completed FAILURE:
+- Configure: PASS.
+- Build: PASS.
+- Test: FAIL only in the newly added minimum-substep exhaustion scenario; the initial fixture did not actually trigger contact iteration exhaustion, so its expected rollback assertions were invalid.
+
+Corrective test-only commit:
+- HEAD: `96295d7b141e9c832051ca0c928ff4b6a2b64911`.
+- Reused the established two-contact adaptive-retry geometry.
+- Set minimum substep to 0.75 seconds, above the known required 0.5-second retry, to deterministically force the configured minimum threshold to reject retry before any commit.
+- Kept assertions for no ball/player/motion/clock mutation.
+
+Exact-head validation:
+- Run #597, ID `51283270830`.
+- Queued then started; latest poll showed checkout in progress, Configure/Build/Test pending.
+- Do not claim pass until run #597 completes.
+
+PR #37 remains OPEN, DRAFT, unmerged. No merge.
