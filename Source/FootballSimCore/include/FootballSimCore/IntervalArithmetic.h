@@ -191,7 +191,7 @@ struct NumericInterval {
         if (value < lo) lo = value;
         if (value > hi) hi = value;
     }
-    return makeInterval(roundDown(lo), roundUp(hi));
+    return outwardInterval(lo, hi);
 }
 
 [[nodiscard]] inline std::optional<NumericInterval> intervalDivide(
