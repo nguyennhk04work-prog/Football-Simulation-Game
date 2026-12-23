@@ -67,6 +67,59 @@ void testPropagationEnclosesBothTimeEndpoints() {
     }
 }
 
+void testDenseTimeSamplingAndIntervalInputs() {
+    const IntervalVector3 position{{0.9L, 1.1L}, {-2.1L, -1.9L}, {2.9L, 3.1L}};
+    const IntervalVector3 velocity{{3.9L, 4.1L}, {-2.1L, -1.9L}, {0.4L, 0.6L}};
+    const IntervalVector3 acceleration{{1.9L, 2.1L}, {3.9L, 4.1L}, {-8.1L, -7.9L}};
+    const auto result = propagateConstantAcceleration(
+        position, velocity, acceleration, {0.1L, 0.9L});
+    expect(result.has_value(), "non-singleton state intervals propagate");
+    if (!result) return;
+    for (int i = 0; i <= 100; ++i) {
+        const long double t = 0.1L + 0.008L * static_cast<long double>(i);
+        for (int p = 0; p <= 4; ++p) {
+            const long double alpha = 0.25L * static_cast<long double>(p);
+            const long double x0 = 0.9L + 0.2L * alpha;
+            const long double vx = 3.9L + 0.2L * alpha;
+            const long double ax = 1.9L + 0.2L * alpha;
+            const long double x = x0 + vx*t + 0.5L*ax*t*t;
+            const long double y0 = -2.1L + 0.2L * alpha;
+            const long double vy = -2.1L + 0.2L * alpha;
+            const long double ay = 3.9L + 0.2L * alpha;
+            const long double y = y0 + vy*t + 0.5L*ay*t*t;
+            expect(result->position.x.contains(x),
+                   "dense x trajectory samples remain enclosed");
+            expect(result->position.y.contains(y),
+                   "dense y trajectory samples remain enclosed");
+        }
+    }
+}
+
+void testTranslatingCapsuleEndpointEnclosures() {
+    const IntervalVector3 endpointA{{1.0L, 1.0L}, {2.0L, 2.0L}, {3.0L, 3.0L}};
+    const IntervalVector3 endpointB{{-1.0L, -1.0L}, {4.0L, 4.0L}, {0.0L, 0.0L}};
+    const IntervalVector3 velocity{{2.0L, 2.0L}, {-3.0L, -3.0L}, {0.5L, 0.5L}};
+    const NumericInterval time{0.2L, 0.7L};
+    const auto a = propagateLinearPosition(endpointA, velocity, time);
+    const auto b = propagateLinearPosition(endpointB, velocity, time);
+    expect(a.has_value() && b.has_value(),
+           "both translating capsule endpoints obtain enclosures");
+    if (a) {
+        expect(a->x.contains(1.4L) && a->x.contains(2.4L),
+               "capsule endpoint A x encloses both time bounds");
+        expect(a->y.contains(-0.1L) && a->y.contains(1.4L),
+               "capsule endpoint A y encloses both time bounds");
+    }
+    if (b) {
+        expect(b->x.contains(-0.6L) && b->x.contains(0.4L),
+               "capsule endpoint B x encloses both time bounds");
+        expect(b->z.contains(0.1L) && b->z.contains(0.35L),
+               "capsule endpoint B z encloses both time bounds");
+    }
+    expect(!propagateLinearPosition(endpointA, velocity, {-0.1L, 0.2L}),
+           "negative time is rejected for translating endpoints");
+}
+
 void testZeroDurationPreservesState() {
     const IntervalVector3 position{{1.0L, 1.0L}, {-2.0L, -2.0L}, {3.0L, 3.0L}};
     const IntervalVector3 velocity{{4.0L, 4.0L}, {5.0L, 5.0L}, {-6.0L, -6.0L}};
@@ -113,6 +166,8 @@ int main() {
     }
     testPointConversionPreservesRepresentedInputs();
     testPropagationEnclosesBothTimeEndpoints();
+    testDenseTimeSamplingAndIntervalInputs();
+    testTranslatingCapsuleEndpointEnclosures();
     testZeroDurationPreservesState();
     testInvalidAndNegativeTimeFailClosed();
     testOverflowFailsClosed();
