@@ -101,6 +101,11 @@ struct MatchShotExecutionResult {
     BallActionExecutionResult execution{};
 };
 
+struct TrapExecutionConfig {
+    double ballMass{};
+    double trapVelocityRetention{};
+};
+
 struct BallPossessionEvent {
     // Commit-boundary time from the beginning of the current tick; not exact impact time.
     double timeSeconds{};
@@ -159,6 +164,10 @@ public:
     [[nodiscard]] MatchShotExecutionResult executeShot(
         std::uint64_t playerId,
         const ShotExecutionConfig& executionConfig
+    );
+    [[nodiscard]] BallActionExecutionResult executeTrap(
+        std::uint64_t playerId,
+        const TrapExecutionConfig& executionConfig
     );
     [[nodiscard]] BallActionExecutionResult executeBallAction(
         std::uint64_t playerId,
