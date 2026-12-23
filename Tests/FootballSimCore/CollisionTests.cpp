@@ -702,6 +702,24 @@ void testAcceleratedSphereCapsuleSmallAccelerationAndLargeCoordinates() {
     expect(large.has_value(),"large translated world coordinates preserve capsule collision");
     if(large) expectNear(large->timeFraction,0.25,
                          "large-coordinate capsule TOI remains correct");
+
+    // Repeat the same perpendicular impact against a non-axis-aligned capsule
+    // translated in all world axes. This exercises the interior closest-point
+    // projection rather than only an axis-aligned segment.
+    const CapsuleCollider translatedOblique{
+        {1.0e9 - 1.6, 2.0e9 - 1.2, -3.0e9},
+        {1.0e9 + 1.6, 2.0e9 + 1.2, -3.0e9},
+        0.5
+    };
+    const auto translatedObliqueHit =
+        footballsim::sweepAcceleratedSphereAgainstTranslatingCapsule(
+            {1.0e9 - 2.0, 2.0e9, -3.0e9},
+            {4.0, 0.0, 0.0}, {}, 1.0, 0.5, translatedOblique, {});
+    expect(translatedObliqueHit.has_value(),
+           "large translated oblique capsule preserves interior closest-point impact");
+    if(translatedObliqueHit)
+        expectNear(translatedObliqueHit->timeFraction,0.25,
+                   "large translated oblique capsule retains the expected TOI");
 }
 
 void testAcceleratedSphereCapsuleRejectsNonFiniteAndOverflowInputs() {
