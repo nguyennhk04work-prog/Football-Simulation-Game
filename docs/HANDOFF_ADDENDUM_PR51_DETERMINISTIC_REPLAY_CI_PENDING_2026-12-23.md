@@ -342,3 +342,39 @@ Add targeted regressions for:
 4. explicit possession event granularity contract.
 
 Keep changes on the PR branch, verify exact-head CI, and update this handoff after each meaningful work unit.
+
+
+---
+
+## Session update — PR #51 substep semantics audit
+
+Date: 2026-12-23
+
+### Re-verification
+- PR #51 fetched directly from GitHub: OPEN / DRAFT / NOT MERGED.
+- Branch: `feature/pass-reception-first-touch`.
+- Exact HEAD remains `a9150a28584b3e58a9f4291dccee8122f847cd6e`.
+- CI run #634 (ID `51300839552`) is still the workflow run associated with this exact SHA; conclusion `success`.
+- Combined commit status endpoint returned no status entries; the successful workflow run is the authoritative validation evidence currently available.
+- No source or test files changed in this audit.
+
+### Clarified possession event granularity
+The public API comment in `MatchSimulation.h` states that `BallPossessionEvent::timeSeconds` is a commit-boundary time from the beginning of the current tick, not exact impact time. It does not explicitly promise one event per public tick.
+
+The controlled PlayerMotion implementation appends a possession event after each successfully committed substep whenever `updateBallPossession` returns a non-None transition. The timestamp is `simulated + worldResult.elapsedSeconds`, i.e. that substep's commit boundary. Therefore the observable behavior is currently a **committed-substep transition stream**, and multiple `Retained` events in one public tick are consistent with the implementation and timestamp comment. Whether consumers want per-tick coalescing remains a product/API contract question; do not silently deduplicate.
+
+### Persistent-contact finding
+The controlled PlayerMotion path invokes `applyControlledFirstTouch` once for every successful committed substep, passing only that substep's `worldResult.events`. There is no contact-episode identity or latch in the public state/configuration. If the physics solver emits a ball/player contact event on successive substeps while contact persists, the current implementation is eligible to apply the trap response repeatedly. Existing tests do not yet prove whether the solver emits repeated contact events for a sustained contact episode.
+
+This is now a targeted behavioral risk, not a confirmed defect. Before changing source:
+1. Build a deterministic fixture that holds a player and ball in sustained contact over multiple committed substeps.
+2. Record contact-event counts and ball velocity after each tick/substep as observable through current API.
+3. Determine whether repeated first-touch response is physically undesirable or whether each solver contact is intentionally a new committed touch.
+4. Add a separated re-contact fixture to ensure a genuine later reception remains eligible.
+5. Only then introduce the smallest episode boundary mechanism, if evidence supports it.
+
+### Retry rollback evidence and remaining gap
+The retry loop shown in current source reaches first-touch and possession processing only inside the successful completed-substep branch. Failed attempts fall through to retry-size reduction and do not append their world events or update possession. This structurally supports rollback for discarded attempts. However, the dedicated regression with possession and reception enabled is still missing; add it if a deterministic fixture can make a failed large attempt contain a reception candidate while a smaller retry commits a valid result.
+
+### Next action
+Continue PR #51 with a narrowly scoped sustained-contact/re-contact test design. Preserve the existing exact-head CI record until a new commit is made; any code/test change requires a fresh exact-HEAD CI pass. Keep the PR OPEN / DRAFT / NOT MERGED and do not merge without explicit user approval.
