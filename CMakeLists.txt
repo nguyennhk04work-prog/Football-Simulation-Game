@@ -116,3 +116,12 @@ target_compile_options(match_simulation_tests PRIVATE
     $<$<CXX_COMPILER_ID:MSVC>:/W4;/WX>
 )
 add_test(NAME match_simulation_tests COMMAND match_simulation_tests)
+add_executable(player_perception_tests
+    Tests/FootballSimCore/PlayerPerceptionTests.cpp
+)
+target_link_libraries(player_perception_tests PRIVATE football_sim_core)
+target_compile_options(player_perception_tests PRIVATE
+    $<$<CXX_COMPILER_ID:GNU,Clang>:-Wall;-Wextra;-Wpedantic;-Werror>
+    $<$<CXX_COMPILER_ID:MSVC>:/W4;/WX>
+)
+add_test(NAME player_perception_tests COMMAND player_perception_tests)
