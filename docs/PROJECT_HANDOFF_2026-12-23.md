@@ -946,3 +946,25 @@ Exact-head validation:
 - Do not claim pass until run #597 completes.
 
 PR #37 remains OPEN, DRAFT, unmerged. No merge.
+
+
+### Section 20 final CI result and exception-safety hardening
+
+Run #597 / ID `51283270830` completed SUCCESS for exact HEAD `96295d7b141e9c832051ca0c928ff4b6a2b64911`:
+- Configure: PASS.
+- Build: PASS.
+- Test: PASS.
+- This validates the controlled-player half-time/second-half test and deterministic minimum-substep threshold rollback test.
+
+A subsequent implementation hardening commit was added:
+- Current HEAD: `a98139d79089889648f3bfc290f33c7eef830a74`.
+- Before mutating MatchCore/world/motion state, the substep now stages the player vector and builds the next committed event vector, including timestamp offsets and required allocations.
+- Only after staging succeeds does it advance MatchCore and move the prepared vectors into persistent state.
+- Purpose: prevent allocation failures during vector copy/event append from splitting a substep transaction after the clock or world state has already mutated.
+
+Exact-head CI for `a98139d...`:
+- Run #598 / ID `51283390622`.
+- Queued at latest poll; no final result yet.
+- Do not claim this newest HEAD has passed CI until run #598 completes.
+
+PR #37 remains OPEN, DRAFT, unmerged. Latest mergeability true. No merge.
