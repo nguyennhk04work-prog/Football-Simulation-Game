@@ -1711,7 +1711,7 @@ Run #618 / ID `51289921020` completed SUCCESS for exact HEAD `f3f97ae41a0a63aaba
 - HEAD at initial PR creation: `89a53b3e5ce24ac345452186ba948fdce8aa633c`
 - Base: `feature/shooting-target-selection` at exact PR #48 HEAD `ee6fb6c0b32476759e35d4affe991cd7680ad4c2`.
 - PR metadata re-fetched after creation: OPEN, DRAFT, mergeable, not merged.
-- Exact-head CI query at initial handoff returned no workflow run yet. Do not claim PR #49 CI PASS until a run for exact HEAD `89a53b3e5ce24ac345452186ba948fdce8aa633c` completes Configure, Build and Test.
+- Exact-head CI Run #622 (ID `51293287275`) completed SUCCESS on exact HEAD `89a53b3e5ce24ac345452186ba948fdce8aa633c`. Configure, Build and Test all completed successfully. This is verified exact-head CI evidence.
 
 ### Implementation
 
@@ -1746,10 +1746,9 @@ Run #618 / ID `51289921020` completed SUCCESS for exact HEAD `f3f97ae41a0a63aaba
 
 ### Next actions
 
-1. Poll workflow runs for exact PR #49 HEAD `89a53b3e5ce24ac345452186ba948fdce8aa633c`.
-2. Require Configure, Build and Test PASS. If failing, inspect exact job/log and fix only on `feature/match-shooting-execution`; validate the corrected SHA with a fresh run.
-3. Re-fetch PR #49 metadata, compare against PR #48 base and exact-head CI.
-4. Update this handoff with final validated SHA/run ID and fetch it back.
-5. PR #50 planned: ball control / trapping integration, then pass reception and off-ball movement.
+1. PR #49 exact-head CI verified: Run #622 / ID `51293287275`, SHA `89a53b3e5ce24ac345452186ba948fdce8aa633c`; Configure, Build and Test all PASS.
+2. Re-fetch PR #49 metadata and confirm OPEN/DRAFT/NOT MERGED; compare against PR #48 base.
+3. Handoff update and fetch-back verification completed after CI confirmation.
+4. Next planned work unit: PR #50 Ball Control / Trapping Integration, then pass reception and off-ball movement.
 
 PR #49 remains OPEN/DRAFT/unmerged. No PR was merged and no direct change was made to `main`.
