@@ -647,3 +647,6 @@
 - Documented the endpoint-A, cylinder-body and endpoint-B clearance polynomials, their projection validity conditions, and why unrestricted root isolation can report roots outside a region's valid domain.
 - Specified a conservative partition-and-prove sequence and acceptance tests for earliest-root ordering, boundary/tangency behavior, metamorphic invariance and differential validation.
 - Documentation-only change. No algorithm behavior changed; no certification gate closed. PR #7 remains Draft.
+
+
+| 2026-12-23 | CHG-107 | Prevent unresolved initial capsule overlap from becoming NoHit | Kiểm toán nhánh initial-touch của CertifiedCapsuleCCD phát hiện supporting-plane shortcut có thể trả NoHit khi clearance interval chứa zero nhưng chưa chứng minh cận dưới không âm. Giới hạn shortcut bằng điều kiện initial.lower >= 0; thêm regression point-capsule có penetration 2^-65 để cấm phân loại NoHit khi trạng thái ban đầu chưa được chứng minh. Đưa thay đổi lên nhánh fix riêng dựa trên DOC-093; chưa chạy build/CTest trong môi trường hiện tại, chờ CI xác nhận. | CHỜ CI — CHƯA XÁC MINH |
