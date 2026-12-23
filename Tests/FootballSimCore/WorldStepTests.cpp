@@ -321,6 +321,18 @@ void testLinearOverlappingPlaneWithTangentialMotionFailsClosed() {
            "unresolved tangential plane overlap does not fabricate an impact event");
 }
 
+void testTinyScaleLinearPlaneOverlapFailsClosed() {
+    WorldStepInput input{1.0, {{0.0, 0.0, 0.49e-16}, 1.0e-16},
+                         {{1.0e-16, 0.0, 0.0}, 1.0},
+                         {}, {}, 1.0, 0.0, 4, 42};
+    input.staticPlane = PlaneCollider{{0.0, 0.0, 1.0}, 0.0};
+    const auto result = stepWorld(input);
+    expect(result.status == WorldStepStatus::UncertainCCD,
+           "scale-relative roundoff guard detects real overlap in a tiny world");
+    near(result.elapsedSeconds, 0.0,
+         "tiny-scale unresolved overlap does not advance simulated time");
+}
+
 void testLinearOverlappingCapsuleWithTangentialMotionFailsClosed() {
     WorldStepInput input{1.0, {{-0.49, 0.0, 0.0}, 0.25}, {{0.0, 1.0, 0.0}, 1.0},
                          {}, {player(1, 0.0, 0.0)}, 1.0, 0.0, 4, 42};
@@ -362,6 +374,7 @@ int main() {
     testAcceleratedTouchingBallCanAccelerateAwayFromPlayer();
     testAcceleratedBallRejectsUnsupportedRestingContact();
     testLinearOverlappingPlaneWithTangentialMotionFailsClosed();
+    testTinyScaleLinearPlaneOverlapFailsClosed();
     testLinearOverlappingCapsuleWithTangentialMotionFailsClosed();
     testDuplicateIdsRejected();
     if (failures != 0) { std::cerr << failures << " test assertion(s) failed\n"; return 1; }
