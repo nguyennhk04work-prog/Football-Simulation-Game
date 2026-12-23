@@ -1369,3 +1369,39 @@ The known invalid speed-gate attempt has been fully reverted and CI is green on 
 - Integration returned HTTP 403 `Resource not accessible by integration`.
 - Therefore required status checks / branch protection rules could not be independently verified through the connected GitHub integration. Do not claim branch protection is absent or satisfied. Repository owner can verify in GitHub Settings → Branches.
 - PR #51 remains OPEN / DRAFT / NOT MERGED. No review, ready-for-review transition, or merge action was submitted.
+
+
+## Follow-up session — API calibration documentation clarification
+
+Date: 2026-12-23
+
+A small API-documentation ambiguity was found during comparison with the existing `BallInteraction.h` and `BallPossession.h` contracts. The new `BallReceptionConfig` did not explain the unit convention or the already identified fact that Trap validates mass but does not use it in the current damping formula.
+
+Updated only comments in:
+`Source/FootballSimCore/include/FootballSimCore/MatchSimulation.h`
+
+New comments explicitly state:
+- `ballMass` must be positive and use the caller's consistent world-unit system.
+- The shared BallAction API validates mass.
+- Current Trap damping does not use mass to calculate resulting velocity.
+- `velocityRetention` is dimensionless and in [0, 1].
+
+No executable code, public data layout, field name, type, or runtime behavior changed.
+
+Commit:
+`a46cec29d2ebfbddffbafc3986d8c11ed457acab`
+
+Header blob:
+`6ad45536a19e2ffd4cd2332940c903d78a65685b`
+
+Fetch-back verified. This is a documentation-only source change and still requires exact-head CI before it can be considered validated.
+
+### CI #653 — pending
+- Run ID: `51309618010`
+- Job ID: `158505114081`
+- Exact head: `a46cec29d2ebfbddffbafc3986d8c11ed457acab`
+- Workflow: C++ Simulation Core
+- Status at last poll: QUEUED.
+- No result claimed yet. Poll until terminal and verify Configure/Build/Test plus 17/17 CTest.
+
+PR #51 remains OPEN / DRAFT / NOT MERGED. PR #52 remains blocked.
