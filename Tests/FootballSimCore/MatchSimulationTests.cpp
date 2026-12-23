@@ -708,6 +708,44 @@ void testCommittedReceiverContactAppliesControlledFirstTouchBeforePossession() {
            "controlled first touch and possession acquisition commit in the same tick");
 }
 
+void testFirstTouchRejectsContactAbovePossessionAcquisitionSpeed() {
+    MatchSimulationConfig config{};
+    config.match.halfDurationSeconds = 2.0;
+    config.restitution = 1.0;
+    config.frictionCoefficient = 0.0;
+    config.maxContactIterations = 8U;
+    // The committed collision remains too fast for either possession acquisition
+    // or a controlled first touch, even though distance and impulse qualify.
+    config.ballPossession = BallPossessionConfig{0.2, 0.1, 0.5, 2.0, 0.0};
+    config.ballReception = BallReceptionConfig{1.0, 0.25};
+
+    MatchSimulationInitialState initial{};
+    initial.ball = {{-1.0, 0.0, 0.0}, 0.25};
+    initial.ballBody = {{2.0, 0.0, 0.0}, 1.0};
+    initial.players = {
+        {10U, {{0.0, -0.5, 0.0}, {0.0, 0.5, 0.0}, 0.25},
+         {{}, 0.0}, {}, 7U}
+    };
+
+    MatchSimulationConfig baselineConfig = config;
+    baselineConfig.ballReception.reset();
+    MatchSimulation baseline(baselineConfig, initial);
+    MatchSimulation simulation(config, initial);
+    baseline.kickOff();
+    simulation.kickOff();
+    const auto baselineTick = baseline.tick(0.26);
+    const auto tick = simulation.tick(0.26);
+
+    expect(!tick.events.empty() && !baselineTick.events.empty(),
+           "over-speed fixture still commits the physical player contact");
+    expect(!simulation.ballPossessionState().ownerPlayerId,
+           "over-speed contact does not acquire possession");
+    near(simulation.ballBody().velocity.x, baseline.ballBody().velocity.x,
+         "over-speed contact does not apply controlled first-touch damping");
+    near(simulation.ballBody().velocity.y, baseline.ballBody().velocity.y,
+         "over-speed contact preserves baseline lateral velocity");
+}
+
 void testControlledPlayerMotionPathAppliesFirstTouchOnCommittedContact() {
     MatchSimulationConfig config{};
     config.match.halfDurationSeconds = 2.0;
@@ -1435,6 +1473,7 @@ int main() {
     testMatchSimulationBuildsPerceptionFromCommittedWorldAndTeamState();
     testMatchSimulationAcquiresAndRetainsPossessionFromCommittedContact();
     testCommittedReceiverContactAppliesControlledFirstTouchBeforePossession();
+    testFirstTouchRejectsContactAbovePossessionAcquisitionSpeed();
     testControlledPlayerMotionPathAppliesFirstTouchOnCommittedContact();
     testSustainedContactAppliesFirstTouchOnlyOnceAcrossCommittedSubsteps();
     testSeparatedRecontactTriggersASecondControlledFirstTouch();
