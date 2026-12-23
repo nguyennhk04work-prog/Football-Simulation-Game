@@ -297,3 +297,12 @@ This is a design/audit update, not an implementation claim. The existing solver 
 - Preserve the safety contract rather than weakening interval bounds: the double-width platform must return `Uncertain`, never `NoHit`, for these cases. Regression tests now assert `Hit` only when `long double` has more precision than `double`, and assert fail-closed `Uncertain` otherwise. Scale-invariance tests retain the same platform-specific status contract.
 - The MSVC behavior is a supported conservative limitation, not equivalent feature coverage. Improving narrow near-tangent certification on double-width `long double` remains an optimization/research gate; do not silently promote `Uncertain` to `Hit` or `NoHit`.
 - GitHub Actions run #477 passed GCC, Clang and MSVC Build plus 12/12 CTest suites per toolchain on code/test head `2504d23a9748fb7b86b2ca59d5aee76ed264d0cb`.
+
+
+## CHG-111 — World-Step fails closed on linear zero-time tangential capsule overlap
+
+- Source audit of the linear (zero-acceleration) World-Step path found that an initial capsule overlap with no normal/friction impulse was added to the ignore set without proving separation. A tangential or stationary pair could therefore be ignored and the simulation advanced through an unresolved persistent overlap.
+- Added a zero-time linear capsule guard: when no impulse is applied, relative normal speed must be strictly positive before the contact can be ignored. Otherwise World-Step returns `UncertainCCD` without consuming time. The accelerated capsule path retains its stricter velocity/acceleration guard; the static-plane path already had the corresponding zero-time guard.
+- Added explicit World-Step regressions for linear capsule and linear plane tangential overlap, alongside accelerated capsule/plane cases. Updated unrelated impact/remainder/iteration fixtures to use elastic separation so those tests do not depend on unsupported resting-contact behavior.
+- GitHub Actions run #482 (run ID `51232136218`) completed SUCCESS on GCC, Clang and Windows/MSVC; Build and all 12/12 CTest suites passed per toolchain for source/test head `f4d5fcf260849d448c337db07821d31adf843ed2`.
+- This closes the identified zero-time linear capsule ignore path, not general resting-contact support. Persistent resting contact/manifold solving remains a separate open DOC-094 gate.
