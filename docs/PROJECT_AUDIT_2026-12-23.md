@@ -17,7 +17,7 @@
 
 ### High — competing DOC-093 implementation branches
 
-- PR #2 (`feat/doc093-interval-certified-ccd`) and PR #7 (`feature/doc093-interval-primitives`) are independent implementations based on different mainline snapshots and have overlapping CCD/interval/World-Step scope.
+- PR #2 (`feat/doc093-interval-certified-ccd`) and PR #7 (`feature/doc093-interval-primitives`) are independent implementations based on different mainline snapshots and have overlapping CCD/interval/World-Step scope. Rechecked against current `main` SHA `394cff47f5f0b8750df019d7fa02a8a1e9142f22`: PR #2 is 68 commits ahead / 7 behind; PR #7 is 101 ahead / 5 behind. Comparing PR #2 to PR #7 gives 103 ahead / 68 behind from their merge base. Both report non-mergeable; do not update/merge either blindly.
 - PR #2 reports a three-compiler CI run, but its base is an older main SHA and its branch is behind the current main snapshot.
 - PR #7 is based on the newer main snapshot and reports substantial GCC-only regression coverage; its own description lists cross-platform floating-point behavior, interval-enclosure proof, projection-region proof and resting-contact policy as open.
 - The branches must not be merged one after the other without a deliberate comparison/reconciliation. A single implementation path must be selected after API, proof obligations, test coverage and portability are reviewed.
