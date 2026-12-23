@@ -50,6 +50,10 @@ namespace footballsim::detail {
 #endif
 }
 
+#ifdef FOOTBALLSIM_DETAIL_HAS_MXCSR
+#undef FOOTBALLSIM_DETAIL_HAS_MXCSR
+#endif
+
 // Conservative finite interval for strict IEEE-754 arithmetic.
 // Every arithmetic operation expands its rounded endpoint by one representable
 // value. FTZ/DAZ (or the AArch64 FZ/FIZ modes) can invalidate that enclosure for
