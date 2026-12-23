@@ -79,7 +79,10 @@ using Poly = std::array<long double, 5>;
         long double fa=evaluate(p,a), fb=evaluate(p,b);
         if (!std::isfinite(fa)||!std::isfinite(fb)) throw std::overflow_error("quartic evaluation overflow");
         if ((fa<0.0L && fb<0.0L)||(fa>0.0L && fb>0.0L)||fa==0.0L||fb==0.0L) continue;
-        for (int iteration=0;iteration<160;++iteration) {
+        // A valid root can be far below 1e-160 when finite double
+        // velocities and durations are multiplied. Refine until adjacent
+        // representable values (or the conservative input-range bound).
+        for (int iteration=0;iteration<4096;++iteration) {
             const long double m=(a+b)*0.5L;
             if (m==a||m==b) break;
             const long double fm=evaluate(p,m);
