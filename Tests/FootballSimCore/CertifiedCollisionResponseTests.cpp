@@ -125,6 +125,34 @@ void testInvalidFrictionParametersAreRejected() {
            "negative friction coefficient is rejected");
 }
 
+
+void testCertifiedFrictionAmbiguousClampFailsClosed() {
+    const auto result = resolveCertifiedFrictionImpulse(
+        point(0.0, 2.0, 0.0), point(0.0, 0.0, 0.0), point(-1.0, 0.0, 0.0),
+        1.0, 0.0, 0.5, NumericInterval{3.0L, 5.0L});
+    expect(result.status == CertifiedResponseStatus::Uncertain,
+           "overlapping tangent and Coulomb-limit enclosures do not guess a clamp branch");
+}
+
+void testCertifiedFrictionAcceptsNonUnitNormal() {
+    const auto result = resolveCertifiedFrictionImpulse(
+        point(0.0, 2.0, 0.0), point(0.0, 0.0, 0.0), point(-2.0, 0.0, 0.0),
+        1.0, 0.0, 2.0, NumericInterval{4.0L, 4.0L});
+    expect(result.status == CertifiedResponseStatus::Applied,
+           "friction projection supports non-unit contact normals");
+    expect(result.impulseMagnitude.lower <= 2.0L &&
+               result.impulseMagnitude.upper >= 2.0L,
+           "non-unit normal friction encloses analytic impulse magnitude");
+}
+
+void testCertifiedFrictionRejectsNegativeNormalImpulse() {
+    const auto result = resolveCertifiedFrictionImpulse(
+        point(0.0, 2.0, 0.0), point(0.0, 0.0, 0.0), point(-1.0, 0.0, 0.0),
+        1.0, 0.0, 0.5, NumericInterval{-1.0L, 4.0L});
+    expect(result.status == CertifiedResponseStatus::InvalidInput,
+           "normal impulse enclosure with negative lower bound is rejected");
+}
+
 }  // namespace
 
 int main() {
@@ -138,6 +166,9 @@ int main() {
     testCertifiedFrictionClampedBranch();
     testZeroFrictionCoefficientProducesNoImpulse();
     testInvalidFrictionParametersAreRejected();
+    testCertifiedFrictionAmbiguousClampFailsClosed();
+    testCertifiedFrictionAcceptsNonUnitNormal();
+    testCertifiedFrictionRejectsNegativeNormalImpulse();
     if (failures != 0) {
         std::cerr << failures << " certified collision response test(s) failed\n";
         return 1;
