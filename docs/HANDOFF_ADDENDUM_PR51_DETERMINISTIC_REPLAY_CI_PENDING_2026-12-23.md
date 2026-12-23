@@ -938,3 +938,36 @@ This regression demonstrates that failed-attempt contact events are not committe
 ### CI after timestamp-only correction
 - Exact feature HEAD: `7e6240a4e5ba48e887b2061c27e362796cfc9636`.
 - No PR workflow run was visible immediately after push. Re-query and poll.
+
+
+---
+
+## CI #642 failure and corrected possession-retention fixture
+
+### CI #642
+- Run #642 / ID `51305492571`.
+- Exact HEAD: `7e6240a4e5ba48e887b2061c27e362796cfc9636`.
+- Configure PASS; Build PASS; Test FAIL.
+- 15/17 CTest targets passed.
+- The corrected second contact timestamp assertion now PASS.
+- Two failures remain: possession event count and final possession owner.
+
+### Root cause from source + geometry audit
+- Adaptive retry commits the first 0.5s substep containing the player contact.
+- Controlled first touch reduces ball velocity from +4 to -2.
+- At the end of this first substep, ball center is x=1.0; receiver capsule is centered around x=2.0. Surface gap is 0.5, within acquisition distance 0.6, and relative speed 2 is within acquisition speed 5. Acquisition is committed.
+- The second 0.5s substep hits the plane and rebounds the ball.
+- With plane contact center x=0.15, the ball travels to x=0.30 by tick end. The receiver surface gap then exceeds retention distance 1.0. The possession system correctly emits a loss and clears the owner.
+- Therefore expecting exactly one possession event and retaining the owner at tick end was inconsistent with the fixture's post-rebound geometry. This is not evidence of a possession production bug.
+
+### Fixture correction commit
+- Commit: `f8e6d0ff8e3ababe064c7c59093986651c71259d`.
+- Test blob: `b7fdf144cc17511d53a545dc71a30a5ebf010e29`.
+- Changed only this test's static plane offset from `-0.1` to `-0.65`, moving plane contact center from x=0.15 to x=0.90.
+- Expected second contact time changed from 0.925s to 0.55s.
+- After rebound, ball ends near the receiver (x≈1.8), within retention hysteresis, so exactly one acquisition event and final owner 5 are physically consistent.
+- No production source changes; no assertions weakened.
+
+### Next action
+- Poll CI for exact HEAD `f8e6d0ff8e3ababe064c7c59093986651c71259d`.
+- If the test still fails, inspect full log before changing anything.
