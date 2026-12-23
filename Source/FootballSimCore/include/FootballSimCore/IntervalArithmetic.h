@@ -54,6 +54,35 @@ namespace footballsim::detail {
 #undef FOOTBALLSIM_DETAIL_HAS_MXCSR
 #endif
 
+// x87 precision-control bits: 00 = 24-bit, 10 = 53-bit,
+// 11 = 64-bit extended precision. Interval operations use long double and
+// therefore require the full significand precision when this format is active.
+[[nodiscard]] constexpr bool intervalX87PrecisionControlSupported(
+    std::uint16_t controlWord) noexcept {
+    constexpr std::uint16_t precisionControl = 3U << 8U;
+    return (controlWord & precisionControl) == precisionControl;
+}
+
+[[nodiscard]] inline bool intervalX87EnvironmentSupported() noexcept {
+#if (defined(__i386__) || defined(__x86_64__)) && \
+    (defined(__GNUC__) || defined(__clang__))
+    if constexpr (std::numeric_limits<long double>::digits == 64) {
+        std::uint16_t controlWord = 0U;
+        __asm__ volatile("fnstcw %0" : "=m"(controlWord));
+        return intervalX87PrecisionControlSupported(controlWord);
+    }
+    return true;
+#elif defined(__i386__) || defined(__x86_64__) || \
+      defined(_M_IX86) || defined(_M_X64)
+    // An x86 target with extended long double but no verified control-word
+    // reader cannot establish the required precision and must fail closed.
+    return std::numeric_limits<long double>::digits != 64;
+#else
+    // x87 precision control does not govern arithmetic on non-x86 targets.
+    return true;
+#endif
+}
+
 // Conservative finite interval for strict IEEE-754 arithmetic.
 // Every arithmetic operation expands its rounded endpoint by one representable
 // value. FTZ/DAZ (or the AArch64 FZ/FIZ modes) can invalidate that enclosure for
@@ -62,7 +91,8 @@ namespace footballsim::detail {
 [[nodiscard]] inline bool intervalEnvironmentSupported() noexcept {
     return std::numeric_limits<long double>::is_iec559 &&
            std::fegetround() == FE_TONEAREST &&
-           intervalSubnormalEnvironmentSupported();
+           intervalSubnormalEnvironmentSupported() &&
+           intervalX87EnvironmentSupported();
 }
 
 struct NumericInterval {
