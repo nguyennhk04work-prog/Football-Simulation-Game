@@ -1111,3 +1111,28 @@ This regression demonstrates that failed-attempt contact events are not committe
 - Latest poll: Configure PASS; Build IN PROGRESS; Test PENDING.
 - Note: `fetch_commit_workflow_runs` returned no runs, but the PR's check-runs endpoint revealed the active Actions run. For future discovery, inspect PR head commit check-runs if commit workflow listing is empty.
 - Next: poll run `51307323035` to terminal; fetch logs and require 17/17 CTest PASS.
+
+
+---
+
+## CI #647: retention event regression and refined correction
+
+- Run `51307323035`, job `158497222925`, exact HEAD `4b093705caf5ac1b3f8b6f0d5790c76506f177a6`.
+- Configure PASS; Build PASS; Test FAIL; 16/17 CTest targets passed.
+- Two existing assertions failed after the first filter:
+  - `tick exposes possession retention event`
+  - `competing contact emits retention rather than a duplicate transfer event`
+- This establishes that `Retained` is an intentional public tick event and must not be globally removed.
+
+### Refined event publication policy
+- Commit: `e07d7c7331c512667661a4d36961072276ff60dd`.
+- Production file: `Source/FootballSimCore/src/MatchSimulation.cpp`.
+- Preserve `Retained` events, but publish at most one retention status event per tick and do not append a retention status after an earlier possession event in the same tick. Ownership-changing transitions remain publishable.
+- Rationale against current regression coverage:
+  - A standalone retention tick still exposes Retained.
+  - A competing-contact tick still exposes Retained.
+  - In the adaptive-retry first-touch test, the tick already publishes Acquired; the later substep's Retained status must not appear as a second event in the same tick.
+- Production blob fetch-back verified: `b0f6fed8a8506e35b3caed52e981f0194c9731d1`.
+- PR head confirmed as `e07d7c7331c512667661a4d36961072276ff60dd`.
+- At handoff update time, no new check-run had yet appeared for this HEAD. Inspect PR #51 check-runs and poll once created; require all 17/17 tests PASS.
+- No assertion changes, no merge.
