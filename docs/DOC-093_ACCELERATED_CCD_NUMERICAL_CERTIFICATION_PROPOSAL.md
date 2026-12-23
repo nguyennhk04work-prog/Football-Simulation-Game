@@ -288,4 +288,12 @@ This is a design/audit update, not an implementation claim. The existing solver 
 - Source audit found that the initial-touch branch could return NoHit when the initial clearance interval contained zero, without first proving its lower bound was non-negative. A slightly penetrating initial configuration could therefore be confused with a rounded touching state when outward acceleration pointed away from the capsule.
 - Tightened the supporting-plane shortcut: it is now eligible only when initial.lower >= 0, in addition to exact zero relative velocity and a strictly positive lower bound for radial acceleration. An interval that may include penetration remains Uncertain unless the existing strict-overlap test proves Hit.
 - Added a regression using a point capsule whose radius is 2^-65; the represented geometry is initially penetrating, while the clearance enclosure can straddle zero on common IEEE-754 implementations. The test forbids NoHit and requires Hit at time zero or fail-closed Uncertain.
-- Validation status: code and regression committed to a dedicated branch; build and CTest have not yet run in this environment. Do not mark this fix CI-verified until GitHub Actions completes.
+- Validation: GitHub Actions run #477 (run ID `51231387930`) completed SUCCESS on GCC, Clang and Windows/MSVC; Build and all 12/12 CTest suites passed on each toolchain for code/test head `2504d23a9748fb7b86b2ca59d5aee76ed264d0cb`. Later documentation-only updates do not change the tested source or tests. This is CI evidence, not a proof of full numerical certification.
+
+
+## CHG-110 — Cross-platform precision-aware near-tangent outcomes
+
+- Cross-platform CI exposed that MSVC implements `long double` with the same precision as `double`, while the tested GCC/Clang runners provide wider `long double`. The interval root brackets for selected shallow near-tangent secants can therefore be certified as narrow `Hit` on wider-precision targets but remain unresolved on MSVC.
+- Preserve the safety contract rather than weakening interval bounds: the double-width platform must return `Uncertain`, never `NoHit`, for these cases. Regression tests now assert `Hit` only when `long double` has more precision than `double`, and assert fail-closed `Uncertain` otherwise. Scale-invariance tests retain the same platform-specific status contract.
+- The MSVC behavior is a supported conservative limitation, not equivalent feature coverage. Improving narrow near-tangent certification on double-width `long double` remains an optimization/research gate; do not silently promote `Uncertain` to `Hit` or `NoHit`.
+- GitHub Actions run #477 passed GCC, Clang and MSVC Build plus 12/12 CTest suites per toolchain on code/test head `2504d23a9748fb7b86b2ca59d5aee76ed264d0cb`.
