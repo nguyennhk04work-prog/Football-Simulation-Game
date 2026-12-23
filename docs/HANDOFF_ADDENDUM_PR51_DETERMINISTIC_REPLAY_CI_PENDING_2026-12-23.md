@@ -602,3 +602,57 @@ If a deterministic fixture cannot be built without changing semantics solely for
 - For retry rollback, reason about trajectory subdivision differences and exact contact-time ordering before writing a test.
 - Any test/code change requires fetch-back verification and exact-HEAD Configure / Build / Test PASS.
 - Keep PR #51 OPEN / DRAFT / NOT MERGED; do not merge without explicit user approval.
+
+
+---
+
+## Session update — separated re-contact regression authored; exact-head CI pending
+
+Date: 2026-12-23
+
+### PR #51 update
+- PR: OPEN / DRAFT / NOT MERGED.
+- Feature branch: `feature/pass-reception-first-touch`.
+- New HEAD: `ee4864790cf2e215ea3a9f498adf6a2b9ea6fe1c`.
+- Commit: `test: cover separated re-contact first touch`.
+- Changed file: `Tests/FootballSimCore/MatchSimulationTests.cpp`.
+- No production source changed.
+
+### New regression
+Added and registered:
+`testSeparatedRecontactTriggersASecondControlledFirstTouch`
+
+The public-API fixture uses:
+- One stationary controlled player (ID 10).
+- Ball initially approaching from negative X.
+- A static plane on the negative-X side.
+- Restitution 1.0.
+- Reception velocity retention 0.5.
+- Controlled motion substeps of 0.1 seconds.
+
+The test separates the trajectory into three public ticks:
+1. Initial approach and first player contact; expects one player contact and ball X velocity -1.0 after first touch.
+2. A 0.5-second separation interval; expects no contact events and ball position below -0.9, demonstrating measurable separation from the player.
+3. Return trajectory; expects one static-plane contact, a distinct second player contact with the same player, final ball X velocity -0.5 after the second first-touch response, and possession reacquisition.
+
+This is intended to prove two independent physical reception episodes separated by a committed no-contact interval. The test source and main() registration were fetched back from GitHub. Blob SHA:
+`029c547d9b9f7e80d769bca421d2511aab6716ea`.
+
+### CI status — NOT YET VERIFIED
+- Exact new HEAD: `ee4864790cf2e215ea3a9f498adf6a2b9ea6fe1c`.
+- Queried workflow runs for both `pull_request` and `push` events; neither query returned a run at the time of this update.
+- Previous CI #635 validates only `3ede1fc2ce1a263631f6a6ac095bae89e940eb44`, not this new test commit.
+- Do not claim this regression passes until Configure, Build and Test complete successfully on the exact new HEAD.
+- Next session must poll Actions for this SHA. If a run appears, inspect job steps and full logs. If no run appears, investigate repository workflow trigger behavior; do not fabricate validation.
+
+### Remaining PR #51 coverage gap
+The separated re-contact regression is now authored, but its assertions remain unverified until CI runs. The separate reception-enabled adaptive retry rollback behavioral test is still missing.
+
+The retry fixture must make a reception candidate exist only in a discarded attempt and must ensure committed retries do not recreate that candidate. Simply enabling reception in the existing plane/player fixture is insufficient.
+
+### Next actions
+1. Poll exact-head CI for `ee4864790cf2e215ea3a9f498adf6a2b9ea6fe1c`.
+2. If CI fails, inspect exact assertion/log and correct fixture assumptions without weakening assertions.
+3. If CI passes, record the second-recontact regression as covered.
+4. Continue the adaptive retry rollback fixture design.
+5. Keep PR #51 OPEN / DRAFT / NOT MERGED; no merge without explicit user approval.
