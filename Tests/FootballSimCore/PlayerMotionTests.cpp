@@ -218,6 +218,27 @@ void testAccelerationIntegrationRejectsOverflowBeforeProducingInvalidVelocity() 
     }, "finite acceleration and timestep whose product overflows are rejected");
 }
 
+void testVelocityAndPositionAdditionOverflowAreRejected() {
+    const double maximum = std::numeric_limits<double>::max();
+    const PlayerMotionSimulator velocitySimulator({1.0, maximum});
+    expectThrows([&] {
+        (void)velocitySimulator.step(
+            {{}, {maximum, 0.0}},
+            {{1.0, 0.0}},
+            1.0
+        );
+    }, "velocity addition overflow is rejected before clamping");
+
+    const PlayerMotionSimulator positionSimulator({0.0, 1.0});
+    expectThrows([&] {
+        (void)positionSimulator.step(
+            {{maximum, 0.0}, {1.0, 0.0}},
+            {},
+            1.0
+        );
+    }, "position addition overflow is rejected after finite displacement integration");
+}
+
 void testPositionIntegrationRejectsOverflow() {
     const double maximum = std::numeric_limits<double>::max();
     const PlayerMotionSimulator simulator({0.0, maximum});
@@ -288,6 +309,7 @@ int main() {
     testInvalidInputsAreRejected();
     testMagnitudeClampHandlesFiniteComponentsWhoseNormOverflows();
     testAccelerationIntegrationRejectsOverflowBeforeProducingInvalidVelocity();
+    testVelocityAndPositionAdditionOverflowAreRejected();
     testPositionIntegrationRejectsOverflow();
     testBrakingWithExtremeFiniteTimestepStopsWithoutOverflow();
     testHeadingReachesTargetWithExtremeFiniteTurnBudget();
