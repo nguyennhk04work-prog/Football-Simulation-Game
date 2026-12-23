@@ -209,6 +209,25 @@ void testAcceleratedBallPlaneImpactsAndRemainder() {
          "accelerated world step conserves requested time");
 }
 
+void testAcceleratedOverlappingPlaneSeparatingThenReturningFailsClosed() {
+    WorldStepInput input{1.0, {{0.0, 0.0, 0.49}, 0.5}, {{0.0, 0.0, 1.0}, 1.0},
+                         {}, {}, 1.0, 0.0, 4, 42};
+    input.staticPlane = PlaneCollider{{0.0, 0.0, 1.0}, 0.0};
+    input.ballAcceleration = {0.0, 0.0, -8.0};
+
+    const auto result = stepWorld(input);
+    expect(result.status == WorldStepStatus::UncertainCCD,
+           "separating initial plane overlap under inward acceleration fails closed");
+    expect(result.events.empty(),
+           "unresolved initial overlap does not fabricate a contact impulse");
+    near(result.elapsedSeconds, 0.0,
+         "unresolved separating-overlap scenario does not advance time");
+    near(result.remainingSeconds, input.durationSeconds,
+         "unresolved separating-overlap scenario preserves the full interval");
+    near(result.ball.center.z, input.ball.center.z,
+         "unresolved separating-overlap scenario preserves ball state");
+}
+
 void testAcceleratedBallPlayerContactUsesCurvedTrajectory() {
     WorldStepInput input{1.0, {{-2.0, 0.0, 0.0}, 0.25}, {{}, 1.0},
                          {}, {player(1, 0.0, 0.0)}, 1.0, 0.0, 4, 42};
@@ -356,6 +375,7 @@ int main() {
     testPlaneAndPlayerContactsUseEarliestTime();
     testPlaneValidationRejectsInvalidNormal();
     testAcceleratedBallPlaneImpactsAndRemainder();
+    testAcceleratedOverlappingPlaneSeparatingThenReturningFailsClosed();
     testAcceleratedBallPlayerContactUsesCurvedTrajectory();
     testAcceleratedWorldStepSchedulesEarliestMixedPlayerAndPlaneContact();
     testAcceleratedWorldStepRespectsPlayerFiltersAndStableIds();
