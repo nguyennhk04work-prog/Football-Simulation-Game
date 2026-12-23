@@ -361,6 +361,18 @@ void testLinearOverlappingCapsuleWithTangentialMotionFailsClosed() {
          "unresolved tangential capsule overlap preserves initial position");
 }
 
+void testOverlappingCapsuleWithInwardMotionAndZeroInverseMassFailsClosed() {
+    WorldStepInput input{1.0, {{-0.49, 0.0, 0.0}, 0.25}, {{1.0, 0.0, 0.0}, 0.0},
+                         {}, {player(1, 0.0, 0.0, 0.0)}, 1.0, 0.0, 4, 42};
+    const auto result = stepWorld(input);
+    expect(result.status == WorldStepStatus::UncertainCCD,
+           "overlapping capsule with inward motion and zero inverse mass fails closed");
+    near(result.elapsedSeconds, 0.0,
+         "unresolvable inward capsule overlap does not advance simulated time");
+    near(result.remainingSeconds, input.durationSeconds,
+         "unresolvable inward capsule overlap preserves the full interval");
+}
+
 void testDuplicateIdsRejected() {
     WorldStepInput input{0.1, {{}, 0.25}, {{}, 1.0}, {},
                          {player(4, 1.0, 0.0), player(4, 2.0, 0.0)}, 0.0, 0.0, 2};
@@ -391,6 +403,7 @@ int main() {
     testTinyScaleLinearPlaneOverlapFailsClosed();
     testPlaneOverlapIgnoresLargeCoordinatesTangentToPlane();
     testLinearOverlappingCapsuleWithTangentialMotionFailsClosed();
+    testOverlappingCapsuleWithInwardMotionAndZeroInverseMassFailsClosed();
     testDuplicateIdsRejected();
     if (failures != 0) { std::cerr << failures << " test assertion(s) failed\n"; return 1; }
     std::cout << "World step: all tests passed\n";
