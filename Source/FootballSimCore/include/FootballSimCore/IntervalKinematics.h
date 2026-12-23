@@ -243,6 +243,14 @@ enclosePhysicalToiErrorBounds(
 }
 
 
+// Forward declaration: impact-state enclosure uses the propagation primitive below.
+[[nodiscard]] inline std::optional<IntervalKinematicState>
+propagateConstantAcceleration(
+    const IntervalVector3& initialPosition,
+    const IntervalVector3& initialVelocity,
+    const IntervalVector3& acceleration,
+    const NumericInterval& time) noexcept;
+
 // Converts a certified normalized TOI bracket into physical time and encloses
 // the complete impact position/velocity state. Fractions are relative to the
 // current step duration. This helper does not choose a representative TOI.
