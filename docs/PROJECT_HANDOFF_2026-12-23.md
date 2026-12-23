@@ -1147,3 +1147,20 @@ Correction:
 - Commit `674e89e6b26f976e63fb9f3bab924d087aee087b` sets the observer ID to 1 in the equal-distance tie-break fixture, leaving observed IDs 10, 20 and 30 unique and distinct from the observer.
 - Current PR #38 remains OPEN, DRAFT, mergeable, unmerged; base remains PR #37 branch at `4bf20ecd9f48ea4df038dab2c70e8fd4f313790e`.
 - Re-fetch exact-head workflow for corrected commit and require all 10 CTest targets to pass before proceeding.
+
+
+### Section 24 final corrected CI confirmation
+
+Run #608 / ID `51286209205` completed SUCCESS for exact PR #38 HEAD `674e89e6b26f976e63fb9f3bab924d087aee087b`:
+- Configure: SUCCESS.
+- Build: SUCCESS.
+- Test: SUCCESS.
+- All 10 CTest targets passed, including the new `player_perception_tests`.
+- PR #38 final metadata re-query: OPEN, DRAFT, mergeable, unmerged.
+- PR #38 remains 9 commits ahead of its PR #37 base and zero behind.
+- PR #37 remains OPEN, DRAFT, mergeable, unmerged; exact bounded-tick HEAD `4bf20ecd9f48ea4df038dab2c70e8fd4f313790e` was validated by CI run #604.
+- No merge and no direct main update.
+
+### Next engineering action
+
+Proceed with the next gameplay integration slice: add team identity to world/player controller state in a backward-compatible way and expose a MatchSimulation perception query that builds PlayerPerceptionInput from the authoritative committed world/motion state. Then add deterministic PlayerDecision action selection using those observations. Keep each slice in a PR stacked on the previous validated branch. Do not merge without explicit approval.
