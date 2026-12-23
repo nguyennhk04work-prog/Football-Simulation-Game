@@ -1069,3 +1069,35 @@ This regression demonstrates that failed-attempt contact events are not committe
 - Configure PASS; Build IN PROGRESS; Test PENDING at latest poll.
 - Latest poll confirms job remains in progress; no terminal conclusion yet.
 - Next: poll run `51307033972`; on completion fetch job logs. If tests execute and the target assertion fails, capture all `DIAG possession event` lines and determine exact event sequence before changing logic or expectations.
+
+
+---
+
+## CI #646 diagnostic result: Retained was incorrectly published
+
+- Run ID: `51307033972`; job ID: `158496221224`.
+- Exact HEAD: `914e631bdbd53d2c1ee58b9a508f44d79df37d58`.
+- Configure PASS; Build PASS; Test FAIL; 16/17 CTest targets passed.
+- Sole failing target: `match_simulation_tests`.
+- Exact diagnostic sequence:
+  - `time=0.5 transition=1 previous=0 next=5` — Acquired by player 5.
+  - `time=1 transition=2 previous=5 next=5` — Retained by player 5.
+- `BallPossessionTransition` enum confirms value 1 = `Acquired`, value 2 = `Retained`.
+- Conclusion: no duplicate acquisition and no evidence of a discarded-attempt event leak. The production event publisher was publishing `Retained` state updates as if they were possession transition events. The test expectation of exactly one ownership transition event is correct.
+
+### Production correction
+- Commit: `6a89e2da0b27c82eee19dd796a725e929548826c`.
+- Production file: `Source/FootballSimCore/src/MatchSimulation.cpp`.
+- Both possession event publication paths now exclude `BallPossessionTransition::Retained`, while still committing the updated possession state and duration. Actual ownership changes (`Acquired`, `Transferred`, `Lost`) remain publishable.
+- Production blob fetch-back verified: `796b01ac06741c6a183dcc6a38183da3fb4df65d`.
+
+### Diagnostic cleanup
+- Commit: `4b093705caf5ac1b3f8b6f0d5790c76506f177a6`.
+- Removed the temporary conditional stderr diagnostics; all regression assertions remain unchanged.
+- Test blob fetch-back verified: `a49c16b9d09da6e6b9adcd460433f80f2ea53c4b`.
+
+### CI follow-up
+- PR workflow lookup for commits `6a89e2da0b27c82eee19dd796a725e929548826c` and `4b093705caf5ac1b3f8b6f0d5790c76506f177a6` returned no run at the time of lookup.
+- Re-check PR checks / commit workflow runs; do not assume CI has started or passed.
+- Once a run appears, verify exact HEAD (expected final branch HEAD `4b093705caf5ac1b3f8b6f0d5790c76506f177a6`), then poll to terminal status and require all 17/17 CTest targets PASS.
+- No merge. PR #51 must pass on exact HEAD before moving to PR #52.
