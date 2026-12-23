@@ -1,8 +1,8 @@
 # QLDA-004 — Báo cáo trạng thái dự án
 
 - **Mã tài liệu:** QLDA-004
-- **Phiên bản:** 1.3.20
-- **Trạng thái:** ĐÃ XÁC MINH tại thời điểm 2026-12-22
+- **Phiên bản:** 1.3.21
+- **Trạng thái:** ĐÃ XÁC MINH snapshot GitHub tại thời điểm 2026-12-23
 - **Ngày cập nhật:** 2026-12-23
 - **Mục đích:** Điểm bắt đầu nhanh cho mọi cuộc trò chuyện và phiên làm việc mới.
 
@@ -1170,3 +1170,35 @@ Bộ tài liệu đề xuất DOC-095 đến DOC-098 đã được tạo trên b
 **GitHub snapshot đã xác minh:** default branch `main`, HEAD `49773f7f51d3a85d21612cf36a34d1d087d45bf5` tại thời điểm tạo tài liệu. `main` có CMake C++ simulation core và các test suites; chưa thấy Unreal `.uproject`, packaged game hoặc bằng chứng trận đấu hoàn chỉnh có thể chơi. Các PR physics đang mở là branch/PR riêng, không được tính là đã tích hợp vào main.
 
 **Trạng thái thay đổi tài liệu:** branch DOC-095–098 đã có commit GitHub; README, danh mục và nhật ký thay đổi được cập nhật trên branch. Chưa merge vào `main`; chưa chạy CI cho thay đổi chỉ gồm Markdown. Việc tiếp theo là review tính nhất quán, tạo PR, kiểm tra CI/checks và chỉ merge theo quy chế phê duyệt hiện hành.
+
+
+## 18. Snapshot GitHub và xác nhận bộ tài liệu điều phối — 2026-12-23
+
+### 18.1 Repository và nhánh mặc định
+- Repository: [Football-Simulation-Game](https://github.com/nguyennhk04work-prog/Football-Simulation-Game), private; default branch: `main`.
+- Main HEAD đã truy vấn trực tiếp: `49773f7f51d3a85d21612cf36a34d1d087d45bf5`. Đây là snapshot tại thời điểm cập nhật; phiên sau phải truy vấn lại, không mặc định SHA này vẫn là HEAD.
+- Combined commit status của main tại SHA trên trả về `state=pending`, `total_count=0`, không có status context. Điều này có nghĩa chưa có status/check được báo cáo qua endpoint đó; không được diễn giải thành PASS hoặc FAIL.
+
+### 18.2 Pull request đang mở
+- Có **31 PR đang mở**, từ #2 đến #32. Phần lớn workstream kỹ thuật đang ở trạng thái Draft và một số PR phụ thuộc theo chuỗi base branch; phải kiểm tra lại base/head/SHA và dependency trước khi tích hợp.
+- PR #32 — [docs: establish project source of truth and cross-session continuity](https://github.com/nguyennhk04work-prog/Football-Simulation-Game/pull/32): OPEN, không phải Draft, base `main`, head branch `docs/project-source-of-truth-and-continuity`, head SHA `d2019dfdb5a3778c172f8629df2f59baeb3c074e`, GitHub báo mergeable=true tại lần truy vấn. Check-runs trên head SHA trả về danh sách rỗng; không tuyên bố CI PASS. PR chưa merge.
+- PR #20 — [fix(physics): fail closed on unresolved initial capsule overlap](https://github.com/nguyennhk04work-prog/Football-Simulation-Game/pull/20): OPEN/DRAFT, base `feature/doc093-interval-primitives`, head `4d9dac797668c67f0fff272d11bc6dae4528ff20`.
+- PR #7 DOC-093, PR #2–#6 và chuỗi PR #8–#18 cùng các PR physics #21–#31 vẫn phải được xem là nhánh/PR độc lập hoặc stacked theo base branch; không được tính là đã tích hợp vào main chỉ vì đang mở hoặc có CI.
+
+### 18.3 CI và giới hạn bằng chứng
+- GitHub Actions run **#580** (`51273653876`) COMPLETED/SUCCESS trên đúng head SHA `4d9dac797668c67f0fff272d11bc6dae4528ff20`, thuộc **PR #20**. Đây không phải run của main hoặc PR #32.
+- PR #32 hiện không có check-run trên head SHA `d2019dfdb5a3778c172f8629df2f59baeb3c074e`; đây là thay đổi tài liệu, nhưng việc không có check-run không đồng nghĩa kiểm thử đã PASS.
+- Chưa có bằng chứng từ snapshot này rằng main đã tích hợp toàn bộ các PR physics, có Unreal project/package, hoặc có trận đấu hoàn chỉnh có thể chơi. C++ simulation core và test/CI không đồng nghĩa sản phẩm playable.
+
+### 18.4 Bộ tài liệu điều phối DOC-095 đến DOC-098
+- DOC-095 — `docs/PROJECT_SOURCE_OF_TRUTH.md`: nguồn sự thật và baseline dự án.
+- DOC-096 — `docs/SESSION_CONTINUITY_PROTOCOL.md`: quy trình khởi động, xác minh GitHub, thực thi và bàn giao.
+- DOC-097 — `docs/PRODUCT_EXECUTION_ROADMAP.md`: lộ trình sản phẩm theo vertical slice và acceptance gates.
+- DOC-098 — `docs/PROJECT_HANDOFF_TEMPLATE.md`: mẫu bàn giao phiên.
+- README đã có liên kết tới cả bốn tài liệu; DOC-009 đã đăng ký đủ bốn mã. Chúng vẫn nằm trên branch PR #32, chưa được merge vào main và không thay thế QLDA-001 hoặc sổ đăng ký quyết định.
+
+### 18.5 Quy tắc tiếp tục
+1. Mỗi phiên phải fetch lại main HEAD, open PRs, base/head SHA, mergeability và checks trước khi sửa.
+2. Không dùng CI của một PR để chứng minh trạng thái main hoặc PR khác.
+3. Không merge/đóng PR hoặc push trực tiếp main nếu chưa có phê duyệt theo quy chế.
+4. Tiếp tục theo DOC-096; khi PR #32 được review/merge, cập nhật lại snapshot và trạng thái tài liệu theo SHA thực tế.
