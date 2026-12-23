@@ -149,7 +149,17 @@ std::optional<SweptSphereHit> sweepAcceleratedSphereAgainstTranslatingCapsule(
         return c ? std::optional<SweptSphereHit>{SweptSphereHit{0.0,*c}} : std::nullopt;
     }
     const auto initial=querySphereCapsuleContact({startCenter,movingRadius},startCapsule);
-    if (initial && initial->penetration>0.0) return SweptSphereHit{0.0,*initial};
+    const double geometryScale = std::max({
+        std::abs(startCenter.x), std::abs(startCenter.y), std::abs(startCenter.z),
+        std::abs(startCapsule.segmentStart.x), std::abs(startCapsule.segmentStart.y),
+        std::abs(startCapsule.segmentStart.z), std::abs(startCapsule.segmentEnd.x),
+        std::abs(startCapsule.segmentEnd.y), std::abs(startCapsule.segmentEnd.z),
+        movingRadius, startCapsule.radius
+    });
+    const double overlapTolerance =
+        64.0 * std::numeric_limits<double>::epsilon() * geometryScale;
+    if (initial && initial->penetration > overlapTolerance)
+        return SweptSphereHit{0.0,*initial};
     if (initial) {
         const long double sx=static_cast<long double>(startCapsule.segmentEnd.x)-startCapsule.segmentStart.x;
         const long double sy=static_cast<long double>(startCapsule.segmentEnd.y)-startCapsule.segmentStart.y;
@@ -209,6 +219,10 @@ std::optional<SweptSphereHit> sweepAcceleratedSphereAgainstTranslatingCapsule(
                 vx+2.0L*ax*u,
                 vy+2.0L*ay*u,
                 vz+2.0L*az*u);
+            // Ignore roots that leave an initial (possibly round-off-sized)
+            // overlap. A later root with inward radial velocity is a genuine
+            // re-contact and must remain eligible.
+            if (radialVelocity > 0.0L) continue;
             if (u==0.0L && initial && initial->penetration==0.0 && radialVelocity>=0.0L) continue;
             earliest=u;
             break;
