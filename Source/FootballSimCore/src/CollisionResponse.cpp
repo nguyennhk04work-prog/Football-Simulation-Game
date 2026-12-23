@@ -15,18 +15,6 @@ namespace {
     return {value.x * scalar, value.y * scalar, value.z * scalar};
 }
 
-[[nodiscard]] Vec3 addScaled(
-    const Vec3& base,
-    const Vec3& direction,
-    double scalar
-) noexcept {
-    return {
-        std::fma(direction.x, scalar, base.x),
-        std::fma(direction.y, scalar, base.y),
-        std::fma(direction.z, scalar, base.z)
-    };
-}
-
 [[nodiscard]] double addScaledMassImpulseComponent(
     double base,
     double direction,
