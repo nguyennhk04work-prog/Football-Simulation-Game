@@ -1353,3 +1353,19 @@ At latest metadata fetch:
 
 ### Engineering disposition
 The known invalid speed-gate attempt has been fully reverted and CI is green on the restored head. The reviewed first-touch semantics are internally consistent with current possession and Trap contracts. Keep the ballMass redundancy as a documented follow-up, not an unscoped change in PR #51. Next step is a final diff/compatibility review and check branch protection / required checks before asking for explicit authorization to mark PR ready or merge. PR #52 remains blocked until PR #51 is dispositioned.
+
+
+### Final diff / compatibility review checkpoint
+- PR diff currently contains exactly 3 files:
+  - `MatchSimulation.h`: adds optional `BallReceptionConfig` and config field.
+  - `MatchSimulation.cpp`: adds first-touch helper, constructor validation, and integration in both tick paths; also contains the tick-scoped Retained publication policy from the earlier possession-event correction.
+  - `MatchSimulationTests.cpp`: adds reception/retry/determinism/selection/re-contact coverage and adjusts the existing adaptive-retry fixture to exercise discarded-attempt reception.
+- Existing public structs are extended by an optional config field at the end of `MatchSimulationConfig`; existing aggregate initializers that omit trailing members retain default initialization. No existing public function signature changed.
+- The new behavior is opt-in: `ballReception` defaults disengaged. Constructor rejects reception without possession tracking and validates calibration before simulation begins.
+- No source change is currently justified by the final diff review. Keep the documented `ballMass`/Trap redundancy as a separate follow-up.
+
+### Branch protection visibility limitation
+- Attempted GitHub REST branch-protection reads for both PR base and head branches.
+- Integration returned HTTP 403 `Resource not accessible by integration`.
+- Therefore required status checks / branch protection rules could not be independently verified through the connected GitHub integration. Do not claim branch protection is absent or satisfied. Repository owner can verify in GitHub Settings → Branches.
+- PR #51 remains OPEN / DRAFT / NOT MERGED. No review, ready-for-review transition, or merge action was submitted.
