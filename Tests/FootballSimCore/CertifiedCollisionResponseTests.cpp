@@ -80,6 +80,51 @@ void testInvalidParametersAreRejected() {
     expect(result.status == CertifiedResponseStatus::InvalidInput,
            "negative inverse mass is rejected");
 }
+
+void testCertifiedFrictionUnclampedBranch() {
+    const auto result = resolveCertifiedFrictionImpulse(
+        point(0.0, 2.0, 0.0), point(0.0, 0.0, 0.0), point(-1.0, 0.0, 0.0),
+        1.0, 0.0, 2.0, NumericInterval{4.0L, 4.0L});
+    expect(result.status == CertifiedResponseStatus::Applied,
+           "friction below Coulomb cap applies a certified impulse");
+    expect(result.impulseMagnitude.lower <= 2.0L &&
+               result.impulseMagnitude.upper >= 2.0L,
+           "unclamped friction magnitude encloses analytic value");
+    expect(result.firstVelocity.y.lower <= 0.0L &&
+               result.firstVelocity.y.upper >= 0.0L,
+           "unclamped friction response encloses zero post-impact tangent speed");
+}
+
+void testCertifiedFrictionClampedBranch() {
+    const auto result = resolveCertifiedFrictionImpulse(
+        point(0.0, 2.0, 0.0), point(0.0, 0.0, 0.0), point(-1.0, 0.0, 0.0),
+        1.0, 0.0, 0.25, NumericInterval{4.0L, 4.0L});
+    expect(result.status == CertifiedResponseStatus::Applied,
+           "friction above Coulomb cap applies a certified capped impulse");
+    expect(result.impulseMagnitude.lower <= 1.0L &&
+               result.impulseMagnitude.upper >= 1.0L,
+           "clamped friction magnitude encloses Coulomb limit");
+    expect(result.firstVelocity.y.lower <= 1.0L &&
+               result.firstVelocity.y.upper >= 1.0L,
+           "clamped friction response encloses analytic post-impact tangent speed");
+}
+
+void testZeroFrictionCoefficientProducesNoImpulse() {
+    const auto result = resolveCertifiedFrictionImpulse(
+        point(0.0, 2.0, 0.0), point(0.0, 0.0, 0.0), point(-1.0, 0.0, 0.0),
+        1.0, 0.0, 0.0, NumericInterval{4.0L, 4.0L});
+    expect(result.status == CertifiedResponseStatus::NoImpulse,
+           "zero friction coefficient produces no friction impulse");
+}
+
+void testInvalidFrictionParametersAreRejected() {
+    const auto result = resolveCertifiedFrictionImpulse(
+        point(0.0, 2.0, 0.0), point(0.0, 0.0, 0.0), point(-1.0, 0.0, 0.0),
+        1.0, 0.0, -0.1, NumericInterval{4.0L, 4.0L});
+    expect(result.status == CertifiedResponseStatus::InvalidInput,
+           "negative friction coefficient is rejected");
+}
+
 }  // namespace
 
 int main() {
@@ -89,6 +134,10 @@ int main() {
     testAmbiguousNormalSpeedFailsClosed();
     testZeroNormalFailsClosed();
     testInvalidParametersAreRejected();
+    testCertifiedFrictionUnclampedBranch();
+    testCertifiedFrictionClampedBranch();
+    testZeroFrictionCoefficientProducesNoImpulse();
+    testInvalidFrictionParametersAreRejected();
     if (failures != 0) {
         std::cerr << failures << " certified collision response test(s) failed\n";
         return 1;
