@@ -1307,3 +1307,49 @@ This CI result disproves the attempted semantics correction. The previous statem
 - CTest summary: `100% tests passed, 0 tests failed out of 17`.
 - Job conclusion: SUCCESS.
 - This is the new green validation baseline for the restored PR head. Do not attribute this pass to the discarded speed-gate commit; it validates the reverted implementation.
+
+
+## Session update — post-CI #650 final semantics audit
+
+Date: 2026-12-23
+
+### Exact-head CI confirmation
+CI #650 (`51309014352`, job `158503011530`) completed SUCCESS on exact PR head `1e3bfef5714c70343a2190b41eab25ea63a24926`.
+- Configure PASS.
+- Build PASS.
+- Test PASS.
+- CTest: `100% tests passed, 0 tests failed out of 17`.
+- CI checked out merge ref `41d3a39fe0a20f044c6d9a36254b3c26de1a3e3e`, which merges that exact head into the current base.
+This is the green baseline after reverting the invalid pre-touch acquisition speed gate.
+
+### Final semantics audit findings
+Reviewed current PR-head versions of:
+- `MatchSimulation.h/.cpp`
+- `BallInteraction.h/.cpp`
+- `BallPossession.h/.cpp`
+- `MatchSimulationTests.cpp`
+
+Confirmed:
+1. `BallReceptionConfig` is optional and requires possession tracking. With reception absent, the first-touch branch is not called; existing possession-only and no-possession behavior remains unchanged.
+2. Reception calibration validates finite positive `ballMass` and `velocityRetention` in [0,1].
+3. First-touch candidate selection requires committed physical contact, acquisition distance, minimum contact impulse, excludes the current owner, and uses deterministic tie-break: lower relative speed, then lower distance, then lower player ID.
+4. Current owner retention is evaluated before another candidate can alter the ball, preserving hysteresis against competing contact.
+5. Trap response is relative-velocity damping: `vNext = vPlayer + retention * (vBall - vPlayer)`. Retention 0 synchronizes velocity; retention 1 is a no-op. Position is unchanged.
+6. Both simulation paths apply first touch only to a successfully committed WorldStep result. Adaptive failed attempts do not publish their contact events or persist their first-touch mutation.
+7. Separated re-contact is supported: the test establishes that a second physically distinct contact can trigger a second controlled first touch.
+8. Existing tests cover sustained contact, owner retention/transfer, deterministic player-vector order, replay, no-contact behavior, PlayerMotion integration and calibration validation.
+
+### Explicit API caveat — ballMass in Trap
+`applyBallAction` validates `ballMass` as finite and positive for all action types, but the Trap branch does not use mass in its velocity-relative damping formula. This is a shared BallInteraction API design redundancy, not a demonstrated correctness defect in PR #51: the reception config supplies a valid mass and the primitive contract currently requires it. Do not change the shared API within this PR without a separate compatibility review of kick/pass/trap callers and tests. Record as follow-up architecture cleanup.
+
+### Review state
+At latest metadata fetch:
+- PR #51 OPEN / DRAFT / NOT MERGED.
+- Latest head `1e3bfef5714c70343a2190b41eab25ea63a24926`.
+- Base `2c6ce78cc094e1a0ed87c34255476d16d67d2d09`.
+- GitHub mergeable=true.
+- Reviews endpoint returned an empty list; inline comments endpoint returned an empty list.
+- No merge or ready-for-review action performed.
+
+### Engineering disposition
+The known invalid speed-gate attempt has been fully reverted and CI is green on the restored head. The reviewed first-touch semantics are internally consistent with current possession and Trap contracts. Keep the ballMass redundancy as a documented follow-up, not an unscoped change in PR #51. Next step is a final diff/compatibility review and check branch protection / required checks before asking for explicit authorization to mark PR ready or merge. PR #52 remains blocked until PR #51 is dispositioned.
