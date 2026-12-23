@@ -1,5 +1,6 @@
 #include "FootballSimCore/ShootingSelection.h"
 
+#include <algorithm>
 #include <cmath>
 #include <limits>
 #include <stdexcept>
