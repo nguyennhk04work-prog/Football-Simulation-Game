@@ -51,7 +51,7 @@ using IntervalVector = std::array<NumericInterval, 3>;
     const long double halfWidth = (time.upper - time.lower) * 0.5L;
     if (!std::isfinite(midpoint) || !std::isfinite(halfWidth)) return std::nullopt;
     const auto midpointI = point(midpoint);
-    const auto delta = detail::makeInterval(-halfWidth, halfWidth);
+    const auto delta = midpointI ? detail::intervalSubtract(time, *midpointI) : std::nullopt;
     const auto durationI = point(duration);
     const auto half = point(0.5L);
     if (!midpointI || !delta || !durationI || !half) return std::nullopt;
