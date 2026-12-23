@@ -1138,4 +1138,13 @@ Trước khi thay đổi nội dung đã duyệt, kiểm tra sổ quyết địn
 ### Test gap được phát hiện và xử lý
 - Test D11 trước đó kiểm tra convergence, permutation invariance, shared target state, momentum, non-negative impulses và không tăng kinetic energy, nhưng không khẳng định mỗi contact đạt restitution target; test có thể vẫn pass nếu hệ số restitution không được áp dụng đúng.
 - Đã bổ sung assertion theo từng contact trên PR #18 để so sánh vận tốc tương đối theo pháp tuyến sau solve với `-0.35` lần vận tốc ban đầu. Thay đổi nằm trên PR branch, không thay đổi runtime solver.
-- Trạng thái: TEST FIX COMMITTED; CI PENDING. Không merge PR và không đánh dấu D11 hoàn tất cho tới khi head mới có CI pass.
+- Trạng thái: TEST FIX COMMITTED; CI #471 PASS trên đúng head SHA. PR vẫn OPEN/DRAFT, chưa merge; chỉ xác nhận regression test/build matrix, không phải nghiệm thu gameplay.
+
+
+## 16. Xác minh CI cho assertion restitution từng contact — 2026-12-23
+
+- GitHub Actions run #471 (`51226198449`) chạy đúng PR #18 head `aaf93b5a5391dd939e7e96ebfb774212fe09ef60` và COMPLETED / SUCCESS.
+- Ba job đều PASS: Ubuntu/GCC, Ubuntu/Clang và Windows/MSVC; mỗi job Configure, Build và Test đều SUCCESS.
+- Đọc lại PR patch: test mới xác nhận từng contact có incoming normal speed âm và final relative normal speed bằng `-0.35` lần initial speed; giữ permutation invariance, shared-target aggregation, identity-stable impulses, momentum conservation và không tăng kinetic energy.
+- PR #18 vẫn OPEN/DRAFT, chưa merge. Không thay đổi runtime solver; chưa có bằng chứng gameplay calibration hoặc formal proof.
+- PR #7 DOC-093 interval primitives vẫn không có workflow run trên head `6da9e97bb5348f050132c052506b016d08da5a02`; strict floating-point flags correction chưa được CI xác minh. Đây là blocker riêng cần giải quyết trước tích hợp.
