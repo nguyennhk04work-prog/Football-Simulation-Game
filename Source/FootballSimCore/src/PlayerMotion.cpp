@@ -12,12 +12,46 @@ namespace {
 }
 
 [[nodiscard]] Vec2 clampMagnitude(Vec2 value, double maximum) noexcept {
-    const double magnitude = value.length();
-    if (magnitude <= maximum || magnitude == 0.0) {
+    const double componentScale = std::max(std::abs(value.x), std::abs(value.y));
+    if (componentScale == 0.0 || maximum == 0.0) {
+        return {};
+    }
+
+    // Normalize before computing the norm. hypot(DBL_MAX, DBL_MAX) is
+    // mathematically larger than DBL_MAX and would otherwise become infinity,
+    // making the usual maximum / magnitude scaling collapse to zero or NaN.
+    const Vec2 normalized{value.x / componentScale, value.y / componentScale};
+    const double normalizedMagnitude = std::hypot(normalized.x, normalized.y);
+    if (componentScale <= maximum / normalizedMagnitude) {
         return value;
     }
-    const double scale = maximum / magnitude;
-    return {value.x * scale, value.y * scale};
+    const double scale = maximum / normalizedMagnitude;
+    return {normalized.x * scale, normalized.y * scale};
+}
+
+[[nodiscard]] double multiplyFiniteOrThrow(double lhs, double rhs, const char* label) {
+    if (lhs != 0.0 && rhs != 0.0 &&
+        std::abs(lhs) > std::numeric_limits<double>::max() / std::abs(rhs)) {
+        throw std::overflow_error(label);
+    }
+    const double result = lhs * rhs;
+    if (!finite(result)) {
+        throw std::overflow_error(label);
+    }
+    return result;
+}
+
+[[nodiscard]] double addFiniteOrThrow(double lhs, double rhs, const char* label) {
+    const double maximum = std::numeric_limits<double>::max();
+    if ((rhs > 0.0 && lhs > maximum - rhs) ||
+        (rhs < 0.0 && lhs < -maximum - rhs)) {
+        throw std::overflow_error(label);
+    }
+    const double result = lhs + rhs;
+    if (!finite(result)) {
+        throw std::overflow_error(label);
+    }
+    return result;
 }
 
 void validateVector(const Vec2& value, const char* label) {
@@ -78,9 +112,15 @@ PlayerMotionState PlayerMotionSimulator::step(
         config_.maxAcceleration
     );
 
+    const double accelerationDeltaX = multiplyFiniteOrThrow(
+        acceleration.x, dtSeconds, "acceleration integration overflowed");
+    const double accelerationDeltaY = multiplyFiniteOrThrow(
+        acceleration.y, dtSeconds, "acceleration integration overflowed");
     Vec2 nextVelocity{
-        state.velocity.x + acceleration.x * dtSeconds,
-        state.velocity.y + acceleration.y * dtSeconds
+        addFiniteOrThrow(state.velocity.x, accelerationDeltaX,
+                         "velocity integration overflowed"),
+        addFiniteOrThrow(state.velocity.y, accelerationDeltaY,
+                         "velocity integration overflowed")
     };
     nextVelocity = clampMagnitude(nextVelocity, config_.maxSpeed);
 
@@ -88,9 +128,17 @@ PlayerMotionState PlayerMotionSimulator::step(
     // This keeps the prototype's braking semantics explicit and deterministic.
     if (input.brakingIntensity > 0.0) {
         const double speedBeforeBraking = nextVelocity.length();
-        const double speedReduction =
-            config_.maxBrakingDeceleration * input.brakingIntensity * dtSeconds;
-        const double speedAfterBraking = std::max(0.0, speedBeforeBraking - speedReduction);
+        const double effectiveDeceleration =
+            config_.maxBrakingDeceleration * input.brakingIntensity;
+        // Compare against stopping time before multiplying by dt. This avoids
+        // overflow for very large finite timesteps while preserving the
+        // no-reversal braking contract.
+        const double stoppingTime = effectiveDeceleration > 0.0
+            ? speedBeforeBraking / effectiveDeceleration
+            : std::numeric_limits<double>::infinity();
+        const double speedAfterBraking = dtSeconds >= stoppingTime
+            ? 0.0
+            : speedBeforeBraking - effectiveDeceleration * dtSeconds;
         if (speedBeforeBraking > 0.0) {
             const double scale = speedAfterBraking / speedBeforeBraking;
             nextVelocity = {nextVelocity.x * scale, nextVelocity.y * scale};
@@ -100,17 +148,35 @@ PlayerMotionState PlayerMotionSimulator::step(
     double nextHeading = state.headingRadians;
     if (input.desiredHeadingRadians) {
         constexpr double twoPi = 6.28318530717958647692;
-        const double shortestDelta = std::remainder(*input.desiredHeadingRadians - state.headingRadians, twoPi);
-        const double maximumTurn = config_.maxTurnRateRadiansPerSecond * dtSeconds;
-        const double appliedTurn = std::clamp(shortestDelta, -maximumTurn, maximumTurn);
-        nextHeading = std::remainder(state.headingRadians + appliedTurn, twoPi);
+        // Reduce each finite angle before subtraction so opposite-sign,
+        // near-DBL_MAX inputs cannot overflow the angular difference.
+        const double desired = std::remainder(*input.desiredHeadingRadians, twoPi);
+        const double current = std::remainder(state.headingRadians, twoPi);
+        const double shortestDelta = std::remainder(desired - current, twoPi);
+        const double turnRate = config_.maxTurnRateRadiansPerSecond;
+        const double absoluteDelta = std::abs(shortestDelta);
+        // Compare time-to-target before multiplying. The product turnRate * dt
+        // may overflow even though the correct bounded angular result is finite.
+        const double timeToTarget = turnRate > 0.0
+            ? absoluteDelta / turnRate
+            : std::numeric_limits<double>::infinity();
+        const double appliedTurn = dtSeconds >= timeToTarget
+            ? shortestDelta
+            : std::copysign(turnRate * dtSeconds, shortestDelta);
+        nextHeading = std::remainder(current + appliedTurn, twoPi);
     }
 
     // Semi-implicit Euler: update velocity first, then position.
+    const double displacementX = multiplyFiniteOrThrow(
+        nextVelocity.x, dtSeconds, "position integration overflowed");
+    const double displacementY = multiplyFiniteOrThrow(
+        nextVelocity.y, dtSeconds, "position integration overflowed");
     const PlayerMotionState next{
         {
-            state.position.x + nextVelocity.x * dtSeconds,
-            state.position.y + nextVelocity.y * dtSeconds
+            addFiniteOrThrow(state.position.x, displacementX,
+                             "position integration overflowed"),
+            addFiniteOrThrow(state.position.y, displacementY,
+                             "position integration overflowed")
         },
         nextVelocity,
         nextHeading

@@ -3,6 +3,7 @@
 #include <cmath>
 #include <exception>
 #include <iostream>
+#include <limits>
 #include <string_view>
 
 using footballsim::MovementConfig;
@@ -33,6 +34,18 @@ void expectThrows(Callable&& callable, std::string_view message) {
         expect(false, message);
     } catch (const std::exception&) {
         // Expected invalid-input rejection.
+    }
+}
+
+template <typename Callable>
+void expectOverflow(Callable&& callable, std::string_view message) {
+    try {
+        callable();
+        expect(false, message);
+    } catch (const std::overflow_error&) {
+        // The numerical contract specifically requires overflow rejection.
+    } catch (const std::exception&) {
+        expect(false, message);
     }
 }
 
@@ -194,6 +207,102 @@ void testInvalidInputsAreRejected() {
     }, "non-finite desired heading is rejected");
 }
 
+
+void testMagnitudeClampHandlesFiniteComponentsWhoseNormOverflows() {
+    const double maximum = std::numeric_limits<double>::max();
+    const PlayerMotionSimulator simulator({0.0, 10.0});
+    const auto next = simulator.step(
+        {{0.0, 0.0}, {maximum, maximum}},
+        {},
+        0.01
+    );
+    expect(std::isfinite(next.velocity.x) && std::isfinite(next.velocity.y),
+           "finite extreme velocity is clamped without intermediate norm overflow");
+    expectNear(next.velocity.length(), 10.0,
+               "extreme velocity magnitude is clamped to configured maximum");
+}
+
+void testAccelerationIntegrationRejectsOverflowBeforeProducingInvalidVelocity() {
+    const double maximum = std::numeric_limits<double>::max();
+    const PlayerMotionSimulator simulator({maximum, maximum});
+    expectOverflow([&] {
+        (void)simulator.step({}, {{maximum, 0.0}}, maximum);
+    }, "finite acceleration and timestep whose product overflows are rejected");
+}
+
+void testVelocityAndPositionAdditionOverflowAreRejected() {
+    const double maximum = std::numeric_limits<double>::max();
+    const PlayerMotionSimulator velocitySimulator({maximum, maximum});
+    expectOverflow([&] {
+        (void)velocitySimulator.step(
+            {{}, {maximum, 0.0}},
+            {{maximum, 0.0}},
+            1.0
+        );
+    }, "velocity addition overflow is rejected before clamping");
+
+    const PlayerMotionSimulator positionSimulator({0.0, maximum});
+    expectOverflow([&] {
+        (void)positionSimulator.step(
+            {{maximum, 0.0}, {maximum / 2.0, 0.0}},
+            {},
+            2.0
+        );
+    }, "position addition overflow is rejected after finite displacement integration");
+}
+
+void testPositionIntegrationRejectsOverflow() {
+    const double maximum = std::numeric_limits<double>::max();
+    const PlayerMotionSimulator simulator({0.0, maximum});
+    expectOverflow([&] {
+        (void)simulator.step(
+            {{maximum, 0.0}, {maximum, 0.0}},
+            {},
+            2.0
+        );
+    }, "position integration rejects a finite velocity and timestep whose displacement overflows");
+}
+
+void testBrakingWithExtremeFiniteTimestepStopsWithoutOverflow() {
+    const double maximum = std::numeric_limits<double>::max();
+    const PlayerMotionSimulator simulator({0.0, 20.0, 0.0, maximum});
+    const auto next = simulator.step(
+        {{}, {3.0, 4.0}},
+        {{}, {}, 1.0},
+        maximum
+    );
+    expect(next.velocity.isFinite(),
+           "extreme finite braking timestep keeps velocity finite");
+    expectNear(next.velocity.length(), 0.0,
+               "extreme finite braking timestep stops without reversing");
+}
+
+void testHeadingReachesTargetWithExtremeFiniteTurnBudget() {
+    const double maximum = std::numeric_limits<double>::max();
+    const PlayerMotionSimulator simulator({0.0, 0.0, maximum});
+    const auto next = simulator.step(
+        {},
+        {{}, 1.25},
+        maximum
+    );
+    expectNear(next.headingRadians, 1.25,
+               "extreme finite turn budget reaches the normalized target without non-finite heading");
+}
+
+void testHeadingDifferenceHandlesExtremeFiniteAngles() {
+    const double maximum = std::numeric_limits<double>::max();
+    const PlayerMotionSimulator simulator({0.0, 0.0, 1.0});
+    const auto next = simulator.step(
+        {{}, {}, -maximum},
+        {{}, maximum},
+        0.25
+    );
+    expect(std::isfinite(next.headingRadians),
+           "opposite-sign extreme finite headings produce finite normalized heading");
+    expect(std::abs(next.headingRadians) <= 3.14159265358979323846,
+           "extreme heading remains in the normalized angular range");
+}
+
 }  // namespace
 
 int main() {
@@ -210,6 +319,13 @@ int main() {
     testHeadingRespectsTurnRateLimit();
     testHeadingRemainsWhenNoTargetIsProvided();
     testInvalidInputsAreRejected();
+    testMagnitudeClampHandlesFiniteComponentsWhoseNormOverflows();
+    testAccelerationIntegrationRejectsOverflowBeforeProducingInvalidVelocity();
+    testVelocityAndPositionAdditionOverflowAreRejected();
+    testPositionIntegrationRejectsOverflow();
+    testBrakingWithExtremeFiniteTimestepStopsWithoutOverflow();
+    testHeadingReachesTargetWithExtremeFiniteTurnBudget();
+    testHeadingDifferenceHandlesExtremeFiniteAngles();
 
     if (failures != 0) {
         std::cerr << failures << " test assertion(s) failed\n";
