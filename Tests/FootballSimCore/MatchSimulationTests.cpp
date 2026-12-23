@@ -744,7 +744,7 @@ void testControlledPlayerMotionPathAppliesFirstTouchOnCommittedContact() {
 
 void testOpponentContactDoesNotFirstTouchWhileCurrentOwnerRetainsPossession() {
     MatchSimulationConfig baselineConfig{};
-    baselineConfig.match.halfDurationSeconds = 3.0;
+    baselineConfig.match.halfDurationSeconds = 4.0;
     baselineConfig.restitution = 1.0;
     baselineConfig.frictionCoefficient = 0.0;
     baselineConfig.maxContactIterations = 8U;
@@ -759,7 +759,7 @@ void testOpponentContactDoesNotFirstTouchWhileCurrentOwnerRetainsPossession() {
     initial.players = {
         {10U, {{0.0, -0.5, 0.0}, {0.0, 0.5, 0.0}, 0.25},
          {{}, 0.0}, {}, 7U},
-        {20U, {{-1.5, -0.5, 0.0}, {-1.5, 0.5, 0.0}, 0.25},
+        {20U, {{-2.0, -0.5, 0.0}, {-2.0, 0.5, 0.0}, 0.25},
          {{}, 0.0}, {}, 8U}
     };
 
@@ -776,8 +776,8 @@ void testOpponentContactDoesNotFirstTouchWhileCurrentOwnerRetainsPossession() {
            reception.ballPossessionState().ownerPlayerId == 10U,
            "initial physical contact establishes player 10 as owner");
 
-    const auto competingBaseline = baseline.tick(0.5);
-    const auto competingReception = reception.tick(0.5);
+    const auto competingBaseline = baseline.tick(3.5);
+    const auto competingReception = reception.tick(3.5);
     expect(!competingReception.events.empty(),
            "opponent fixture commits a subsequent competing ball contact");
     expect(baseline.ballPossessionState().ownerPlayerId == 10U &&
