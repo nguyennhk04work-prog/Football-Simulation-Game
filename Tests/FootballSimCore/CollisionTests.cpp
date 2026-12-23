@@ -1045,6 +1045,31 @@ void testAcceleratedSphereCapsuleProjectsVeryLongSegmentsWithoutSquaredOverflow(
 
 void testAcceleratedSphereCapsuleRejectsNonFiniteAndOverflowInputs() {
     const CapsuleCollider capsule{{0.0,-2.0,0.0},{0.0,2.0,0.0},0.5};
+    // MSVC's long double has the same exponent range as double. Verify that
+    // finite inputs whose derived relative geometry cannot be represented
+    // are rejected explicitly instead of contaminating the CCD polynomial.
+    if (std::numeric_limits<long double>::max_exponent ==
+        std::numeric_limits<double>::max_exponent) {
+        const double largest = std::numeric_limits<double>::max();
+        expectThrows([&] {
+            (void)footballsim::sweepAcceleratedSphereAgainstTranslatingCapsule(
+                {}, {}, {}, 1.0, 0.5,
+                {{-largest,0.0,0.0},{largest,0.0,0.0},0.5}, {});
+        }, "accelerated capsule query rejects unrepresentable endpoint subtraction");
+
+        expectThrows([&] {
+            (void)footballsim::sweepAcceleratedSphereAgainstTranslatingCapsule(
+                {largest,0.0,0.0}, {}, {}, 1.0, 0.5,
+                {{-largest,0.0,0.0},{-largest,0.0,0.0},0.5}, {});
+        }, "accelerated capsule query rejects unrepresentable relative position");
+
+        const double largeComponent = largest * 0.75;
+        expectThrows([&] {
+            (void)footballsim::sweepAcceleratedSphereAgainstTranslatingCapsule(
+                {}, {}, {}, 1.0, 0.5,
+                {{0.0,0.0,0.0},{largeComponent,largeComponent,0.0},0.5}, {});
+        }, "accelerated capsule query rejects unrepresentable segment length");
+    }
     expectThrows([] {
         (void)footballsim::sweepAcceleratedSphereAgainstTranslatingCapsule(
             {},{}, {NAN,0.0,0.0},1.0,0.5,
