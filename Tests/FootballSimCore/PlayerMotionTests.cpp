@@ -210,6 +210,28 @@ void testMagnitudeClampHandlesFiniteComponentsWhoseNormOverflows() {
                "extreme velocity magnitude is clamped to configured maximum");
 }
 
+void testAccelerationIntegrationRejectsOverflowBeforeProducingInvalidVelocity() {
+    const double maximum = std::numeric_limits<double>::max();
+    const PlayerMotionSimulator simulator({maximum, maximum});
+    expectThrows([&] {
+        (void)simulator.step({}, {{maximum, 0.0}}, maximum);
+    }, "finite acceleration and timestep whose product overflows are rejected");
+}
+
+void testBrakingWithExtremeFiniteTimestepStopsWithoutOverflow() {
+    const double maximum = std::numeric_limits<double>::max();
+    const PlayerMotionSimulator simulator({0.0, 20.0, 0.0, maximum});
+    const auto next = simulator.step(
+        {{}, {3.0, 4.0}},
+        {{}, {}, 1.0},
+        maximum
+    );
+    expect(next.velocity.isFinite(),
+           "extreme finite braking timestep keeps velocity finite");
+    expectNear(next.velocity.length(), 0.0,
+               "extreme finite braking timestep stops without reversing");
+}
+
 void testHeadingDifferenceHandlesExtremeFiniteAngles() {
     const double maximum = std::numeric_limits<double>::max();
     const PlayerMotionSimulator simulator({0.0, 0.0, 1.0});
@@ -241,6 +263,8 @@ int main() {
     testHeadingRemainsWhenNoTargetIsProvided();
     testInvalidInputsAreRejected();
     testMagnitudeClampHandlesFiniteComponentsWhoseNormOverflows();
+    testAccelerationIntegrationRejectsOverflowBeforeProducingInvalidVelocity();
+    testBrakingWithExtremeFiniteTimestepStopsWithoutOverflow();
     testHeadingDifferenceHandlesExtremeFiniteAngles();
 
     if (failures != 0) {
