@@ -4,6 +4,7 @@
 #include <cmath>
 #include <exception>
 #include <iostream>
+#include <limits>
 #include <string_view>
 
 using footballsim::CapsuleCollider;
@@ -553,6 +554,53 @@ void testDegenerateCapsuleActsAsSphere() {
     }
 }
 
+void testSphereCapsuleProjectionHandlesLargeAndTinySegments() {
+    const auto largeSegment = querySphereCapsuleContact(
+        {{0.0, 1.5, 0.0}, 1.0},
+        {{-1.0e200, 0.0, 0.0}, {1.0e200, 0.0, 0.0}, 1.0}
+    );
+    expect(largeSegment.has_value(),
+           "large finite capsule segment avoids squared-length overflow");
+    if (largeSegment) {
+        expectNear(largeSegment->normal.y, 1.0,
+                   "large segment projection retains the perpendicular contact normal");
+        expectNear(largeSegment->point.y, 1.0,
+                   "large segment contact point remains on capsule surface");
+        expectNear(largeSegment->penetration, 0.5,
+                   "large segment penetration is computed without overflow");
+    }
+
+    const auto tinySegment = querySphereCapsuleContact(
+        {{5.0e-201, 1.5e-200, 0.0}, 1.0e-200},
+        {{0.0, 0.0, 0.0}, {1.0e-200, 0.0, 0.0}, 1.0e-200}
+    );
+    expect(tinySegment.has_value(),
+           "tiny non-degenerate capsule segment retains its interior projection");
+    if (tinySegment) {
+        expect(std::abs(tinySegment->normal.y - 1.0) < 1.0e-12,
+               "tiny segment contact normal remains normalized");
+        expect(std::abs(tinySegment->penetration - 5.0e-201) < 1.0e-212,
+               "tiny segment penetration retains subnormal-scale geometry");
+    }
+}
+
+void testSphereCapsuleRejectsUnrepresentableRelativeGeometry() {
+    const double largest = std::numeric_limits<double>::max();
+    expectThrows([&] {
+        (void)querySphereCapsuleContact(
+            {{0.0, 0.0, 0.0}, 1.0},
+            {{-largest, 0.0, 0.0}, {largest, 0.0, 0.0}, 1.0}
+        );
+    }, "capsule segment difference overflow is reported");
+
+    expectThrows([&] {
+        (void)querySphereCapsuleContact(
+            {{largest, 0.0, 0.0}, 1.0},
+            {{-largest, 0.0, 0.0}, {-largest, 0.0, 0.0}, 1.0}
+        );
+    }, "sphere-to-capsule relative difference overflow is reported");
+}
+
 void testInvalidGeometryIsRejected() {
     expectThrows([] { (void)querySphereSphereContact({{}, 0.0}, {{}, 1.0}); },
                  "zero sphere radius is rejected");
@@ -784,6 +832,8 @@ int main() {
     testCoincidentSphereCentersUseDeterministicNormal();
     testSphereCapsuleUsesClosestSegmentPoint();
     testSphereCapsuleClampsToSegmentEndpoint();
+    testSphereCapsuleProjectionHandlesLargeAndTinySegments();
+    testSphereCapsuleRejectsUnrepresentableRelativeGeometry();
     testDegenerateCapsuleActsAsSphere();
     testInvalidGeometryIsRejected();
 
