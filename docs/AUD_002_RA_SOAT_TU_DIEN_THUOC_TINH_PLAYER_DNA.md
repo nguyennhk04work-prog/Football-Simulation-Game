@@ -3,7 +3,7 @@
 # DOC-016 — AUD-002: Rà soát và chuẩn hóa từ điển thuộc tính Player DNA
 
 - Mã: DOC-016
-- Phiên bản: 1.13.0
+- Phiên bản: 1.14.0
 - Trạng thái: 88/88 BẢN NHÁP; ĐÃ REVIEW MEASUREMENT CONTRACT; ĐÃ CÓ VALIDATOR/CI 20 TEST PASS; CHỜ COVERAGE REVIEW 88 THUỘC TÍNH VÀ KIỂM CHỨNG THỰC NGHIỆM/DB
 - Ngày: 2026-12-22
 - Đầu vào: workbook V1.1 đã duyệt; DOC-011 v1.0.1; DOC-012 v1.0.1; DOC-014 v1.0.0.
