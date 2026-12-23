@@ -130,6 +130,15 @@ void testCollisionResponseRejectsDerivedOverflow() {
     }, "normal response rejects overflow in inverse-mass sum");
 
     expectThrows([&] {
+        (void)resolveNormalImpulse(
+            {{maximum, 0.0, 0.0}, 1.0},
+            {{-maximum, 0.0, 0.0}, 1.0},
+            {{-1.0, 0.0, 0.0}, {}, 0.0},
+            0.5
+        );
+    }, "normal response rejects overflow while deriving relative velocity");
+
+    expectThrows([&] {
         (void)resolveFrictionImpulse(
             {{1.0, 0.0, 0.0}, maximum},
             {{0.0, 0.0, 0.0}, maximum},
