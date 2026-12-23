@@ -457,3 +457,53 @@ Do not add a global per-tick latch. The current API exposes committed contact ev
 3. If no reliable fixture is possible, document the limitation and retain source-audit evidence.
 4. Update this handoff after each meaningful work unit.
 5. Keep PR #51 OPEN / DRAFT / NOT MERGED. No merge without explicit user approval.
+
+
+---
+
+## Session update — re-contact and adaptive retry transaction source audit
+
+Date: 2026-12-23
+
+### Re-verification
+- PR #51 fetched directly: OPEN / DRAFT / NOT MERGED.
+- Branch: `feature/pass-reception-first-touch`.
+- Exact HEAD remains `3ede1fc2ce1a263631f6a6ac095bae89e940eb44`.
+- PR is reported mergeable=true.
+- CI #635 / run ID `51302290593` remains completed / success for this exact SHA.
+- No code or test files changed in this audit.
+
+### WorldStep contact suppression semantics
+Inspected `Source/FootballSimCore/src/WorldStep.cpp`.
+
+- When a selected contact occurs at zero time and neither normal nor friction response applies, the solver adds that player ID to `ignoredAtCurrentTime` and retries contact search at the same simulation time.
+- When a contact advances by positive time, `ignoredAtCurrentTime` is cleared and `ignoredPlaneAtCurrentTime` is reset.
+- Contact events are appended only for selected, processed contacts after the solver advances to the contact.
+- This is a same-time zero-impulse suppression mechanism, not a global per-tick player-contact latch.
+
+Finding: current solver structure does not justify adding a global first-touch latch. A distinct later contact can be considered after positive-time advancement. However, a separated-recontact test must still demonstrate a genuine no-contact interval and a later new physical contact through public APIs before claiming behavioral coverage.
+
+### Adaptive retry transaction source audit
+Inspected controlled PlayerMotion retry loop in `Source/FootballSimCore/src/MatchSimulation.cpp`.
+
+- Every retry builds fresh `candidateStates` and `candidatePlayers` from persistent state.
+- `stepWorld` output remains local to the attempt.
+- First-touch processing, possession update, and committed event staging occur only after status is Completed and elapsed time matches the attempted duration, and after representable-progress checks.
+- An incomplete attempt reaches retry-size reduction / retry termination without mutating persistent ball, player, motion, possession, match clock, or committed event streams.
+- Successful attempts stage reconciled players and event vectors before committing persistent state.
+
+Finding: source structure supports rollback of first-touch and possession side effects from discarded attempts. The remaining gap is a dedicated behavior regression with possession/reception enabled that forces a failed large attempt containing a reception candidate and then observes a successful smaller retry. Do not claim this specific behavior is test-covered yet.
+
+### Engineering decision
+No production code change was justified by this audit. No synthetic test-only hooks or broad latches were introduced. The next useful work is to construct deterministic public-API fixtures for:
+1. separated re-contact followed by a second first touch;
+2. reception/possession-enabled adaptive retry rollback.
+
+If those fixtures cannot be made deterministic with existing public APIs, record the coverage gap and preserve the source-audit evidence rather than weakening tests.
+
+### Next actions
+- Continue PR #51 only.
+- Prototype separated re-contact geometry and verify a real no-contact interval before the later committed event.
+- Prototype retry rollback by adapting the existing contact-iteration-budget fixture only if a failed-attempt receiver candidate can be deterministically established.
+- Any code/test change requires fetch-back verification and a fresh exact-HEAD Configure / Build / Test PASS.
+- Keep PR OPEN / DRAFT / NOT MERGED; no merge without explicit user approval.
