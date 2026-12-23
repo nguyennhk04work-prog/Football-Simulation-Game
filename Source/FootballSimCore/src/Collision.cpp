@@ -41,14 +41,6 @@ void validateCapsule(const CapsuleCollider& capsule) {
     }
 }
 
-[[nodiscard]] Vec3 normalizedOrFallback(const Vec3& value, double length) noexcept {
-    if (length > 0.0) {
-        return scale(value, 1.0 / length);
-    }
-    // Deterministic fallback for coincident centers / center-on-segment cases.
-    return {1.0, 0.0, 0.0};
-}
-
 }  // namespace
 
 bool shouldCollide(
