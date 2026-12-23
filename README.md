@@ -24,6 +24,8 @@ Xây dựng game bóng đá có chiều sâu mô phỏng: diễn biến trận �
 Engine được đề xuất cho prototype; quyết định khóa engine cuối cùng phụ thuộc kết quả kiểm thử chuyển động, bóng, AI và hiệu năng. Xem [Engine Comparison](docs/ENGINE_COMPARISON.md) và [ADR-0001](docs/decisions/ADR-0001-game-engine.md).
 
 ## Quản lý và nguồn thông tin chính thức
+
+Điểm vào bắt buộc khi tiếp quản phiên mới: đọc DOC-095 để xác định nguồn sự thật, sau đó thực hiện DOC-096 và dùng DOC-098 khi bàn giao. DOC-097 là lộ trình thực thi sản phẩm; các tài liệu này không thay thế quy chế và sổ quyết định đã duyệt.
 - [DOC-095 — Project Source of Truth: nguồn sự thật và trạng thái nền](docs/PROJECT_SOURCE_OF_TRUTH.md)
 - [DOC-096 — Quy trình liên tục giữa các phiên](docs/SESSION_CONTINUITY_PROTOCOL.md)
 - [DOC-097 — Lộ trình thực thi sản phẩm và tiêu chí nghiệm thu](docs/PRODUCT_EXECUTION_ROADMAP.md)
