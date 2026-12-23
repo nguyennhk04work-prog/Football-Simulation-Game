@@ -86,6 +86,28 @@ void testTangencyAndInitialTouchFailClosed() {
         "initial touch without contact-state proof is Uncertain");
 }
 
+void testUnresolvedInitialOverlapCannotBecomeNoHit() {
+    // The exact represented geometry is initially penetrating by 2^-65:
+    // 0.5 < 0.5 + capsule.radius. That increment is below half an ULP at
+    // 0.5 for common long-double/double implementations, so outward interval
+    // arithmetic can legitimately produce a clearance enclosure containing 0.
+    // Outward acceleration must not convert that unresolved overlap into NoHit.
+    const CapsuleCollider pointCapsule{
+        {0.0, 0.0, 0.0}, {0.0, 0.0, 0.0}, std::ldexp(1.0, -65)};
+    const auto result = queryCertifiedAcceleratedSphereAgainstTranslatingCapsule(
+        {0.5, 0.0, 0.0}, {}, {1.0, 0.0, 0.0}, 1.0, 0.5,
+        pointCapsule, {});
+    expect(result.status == CCDQueryStatus::Hit ||
+           result.status == CCDQueryStatus::Uncertain,
+        "unresolved initial penetration is never certified NoHit");
+    if (result.status == CCDQueryStatus::Hit) {
+        expect(result.hit.has_value() &&
+               result.hit->timeLowerFraction == 0.0 &&
+               result.hit->timeUpperFraction == 0.0,
+            "proven initial penetration is reported at time zero");
+    }
+}
+
 void testStartCapProjectionBoundary() {
     const CapsuleCollider capsule{{0.0, 0.0, 0.0}, {0.0, 0.0, 1.0}, 0.25};
     const auto result = queryCertifiedAcceleratedSphereAgainstTranslatingCapsule(
@@ -279,6 +301,7 @@ int main() {
     testCapsuleTranslationIsIncluded();
     testSeparatedTrajectoryReturnsNoHit();
     testTangencyAndInitialTouchFailClosed();
+    testUnresolvedInitialOverlapCannotBecomeNoHit();
     testStartCapProjectionBoundary();
     testNearDegenerateSegmentFailsClosed();
     testTranslatedSceneKeepsClassification();
