@@ -25,6 +25,25 @@ namespace {
     return penetration > tolerance;
 }
 
+[[nodiscard]] double planeProjectionScale(
+    const Vec3& center,
+    const PlaneCollider& plane,
+    double radius
+) noexcept {
+    // Bound roundoff using only terms participating in dot(center, normal) - offset.
+    // Large coordinates tangent to the plane must not mask a real penetration.
+    const long double projectedMagnitude =
+        std::abs(static_cast<long double>(plane.normal.x) * center.x) +
+        std::abs(static_cast<long double>(plane.normal.y) * center.y) +
+        std::abs(static_cast<long double>(plane.normal.z) * center.z) +
+        std::abs(static_cast<long double>(plane.offset)) +
+        static_cast<long double>(radius);
+    return static_cast<double>(std::min(
+        projectedMagnitude,
+        static_cast<long double>(std::numeric_limits<double>::max())
+    ));
+}
+
 void validateBody(const CollisionBodyState& body) {
     if (!body.velocity.isFinite() || !std::isfinite(body.inverseMass) || body.inverseMass < 0.0) {
         throw std::invalid_argument("world body velocity must be finite and inverse mass non-negative");
@@ -154,11 +173,9 @@ WorldStepResult stepWorld(const WorldStepInput& input) {
                         input.ballAcceleration.x * planeHit->contact.normal.x +
                         input.ballAcceleration.y * planeHit->contact.normal.y +
                         input.ballAcceleration.z * planeHit->contact.normal.z;
-                    const double planeScale = std::max({
-                        std::abs(result.ball.center.x), std::abs(result.ball.center.y),
-                        std::abs(result.ball.center.z), std::abs(input.staticPlane->offset),
-                        result.ball.radius
-                    });
+                    const double planeScale = planeProjectionScale(
+                        result.ball.center, *input.staticPlane, result.ball.radius
+                    );
                     if ((exceedsPenetrationRoundoff(planeHit->contact.penetration, planeScale) &&
                          separatingSpeed <= 0.0) || inwardAcceleration < 0.0) {
                         result.status = WorldStepStatus::UncertainCCD;
