@@ -3,6 +3,7 @@
 #include <cmath>
 #include <exception>
 #include <iostream>
+#include <limits>
 #include <string_view>
 
 using namespace footballsim;
@@ -50,6 +51,27 @@ void testAbandonment() {
     throws([&] { (void)playing.advance(1.0); }, "abandoned clock cannot advance");
     throws([&] { playing.abandon(); }, "abandonment cannot repeat");
 }
+
+void testTwoPeriodClockRejectsOverflowingConfigurationAndAcceptsBoundary() {
+    const double maximum = std::numeric_limits<double>::max();
+    throws([&] { (void)MatchCore({maximum}); },
+           "half duration whose two-period total overflows is rejected");
+
+    MatchCore match({maximum / 2.0});
+    match.kickOff();
+    const auto first = match.advance(maximum);
+    expect(first.phaseAfter == MatchPhase::HalfTime,
+           "maximum safe half duration reaches half-time");
+    match.startSecondHalf();
+    const auto second = match.advance(maximum);
+    expect(second.phaseAfter == MatchPhase::FullTime,
+           "maximum safe second half reaches full-time");
+    expect(std::isfinite(match.state().matchClockSeconds),
+           "two maximum-safe halves retain a finite cumulative match clock");
+    expect(match.state().matchClockSeconds == maximum,
+           "two maximum-safe halves accumulate to the finite double maximum");
+}
+
 void testValidationAndDeterministicPartitioning() {
     throws([] { (void)MatchCore(MatchCoreConfig{0.0}); }, "zero half duration rejected");
     throws([] { (void)MatchCore(MatchCoreConfig{-1.0}); }, "negative half duration rejected");
@@ -70,6 +92,7 @@ int main() {
     testLifecycleAndClockBoundaries();
     testAbandonment();
     testValidationAndDeterministicPartitioning();
+    testTwoPeriodClockRejectsOverflowingConfigurationAndAcceptsBoundary();
     if (failures != 0) { std::cerr << failures << " test assertion(s) failed\n"; return 1; }
     std::cout << "Match core: all tests passed\n";
     return 0;
