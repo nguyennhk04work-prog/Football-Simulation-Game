@@ -149,6 +149,16 @@ void testStartCapProjectionBoundary() {
     }
 }
 
+void testProjectionRegionSwitchAtImpactFailsClosed() {
+    const CapsuleCollider capsule{{0.0, 0.0, 0.0}, {0.0, 0.0, 1.0}, 0.25};
+    constexpr double impactTime = 1.5 / 3.7;
+    const auto result = queryCertifiedAcceleratedSphereAgainstTranslatingCapsule(
+        {2.0, 0.0, -impactTime}, {-3.7, 0.0, 1.0}, {}, 1.0, 0.25,
+        capsule, {});
+    expect(result.status == CCDQueryStatus::Uncertain && !result.hit,
+        "impact whose TOI bracket crosses cap/body projection boundary fails closed");
+}
+
 void testNearDegenerateSegmentFailsClosed() {
     const CapsuleCollider almostPoint{{0.0, 0.0, 0.0}, {0.0, 0.0, 1.0e-300}, 0.25};
     const auto result = queryCertifiedAcceleratedSphereAgainstTranslatingCapsule(
@@ -343,6 +353,7 @@ int main() {
     testDefiniteInitialOverlapReturnsTimeZeroHit();
     testUnresolvedInitialOverlapCannotBecomeNoHit();
     testStartCapProjectionBoundary();
+    testProjectionRegionSwitchAtImpactFailsClosed();
     testNearDegenerateSegmentFailsClosed();
     testTranslatedSceneKeepsClassification();
     testNearTangentMissReturnsCertifiedNoHit();
