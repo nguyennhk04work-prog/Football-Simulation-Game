@@ -353,6 +353,15 @@ void testAcceleratedCcdDoesNotRejectRepresentablePostContactMotion() {
     expect(!std::isfinite(playerSpeed * input.durationSeconds),
            "regression setup has an overflowing full-interval player displacement");
 
+    const auto directHit = sweepAcceleratedSphereAgainstTranslatingCapsule(
+        input.ball.center, input.ballBody.velocity, input.ballAcceleration,
+        input.durationSeconds, input.ball.radius, input.players.front().capsule,
+        input.players.front().body.velocity
+    );
+    expect(directHit.has_value(),
+           "accelerated capsule CCD isolates the subnormal-time contact root");
+    if (!directHit) return;
+
     const auto result = stepWorld(input);
     expect(result.status == WorldStepStatus::Completed,
            "accelerated CCD completes when only the unused full displacement overflows");
