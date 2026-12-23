@@ -1416,3 +1416,14 @@ Run #613 / ID `51288080820` completed SUCCESS for exact HEAD `fb07b7f8d6728f4f4d
 - PR #42 exact HEAD `fb07b7f8d6728f4f4d776c734220c1314085ab62` passed Run #613.
 - PR #41 exact HEAD `4fa1c3e3737b684653ce5214305a96f4387ba344` passed Run #612.
 - PR #40 exact HEAD `00931a865f15e895710c705c0af49fef83696204` passed Run #611.
+
+
+### PR #43 exact-head CI confirmation
+
+Run #614 / ID `51288385447` completed SUCCESS for exact HEAD `7876b54a4ebf3c629aaf2697fca215687e857be2`:
+- Configure PASS.
+- Build PASS.
+- Test PASS.
+- PR #43 remains OPEN, DRAFT, mergeable, unmerged; 3 commits ahead of PR #42 base, zero behind.
+- PR #42 exact HEAD `fb07b7f8d6728f4f4d776c734220c1314085ab62` passed Run #613.
+- No merge and no main update.
