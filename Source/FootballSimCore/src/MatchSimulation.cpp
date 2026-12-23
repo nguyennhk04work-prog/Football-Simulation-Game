@@ -128,6 +128,16 @@ namespace {
 ) {
     const auto candidates = makePossessionCandidates(
         ball, ballBody, players, events, ballId);
+    // A competing contact must not perturb the ball while the authoritative
+    // owner still satisfies possession hysteresis. Possession retention is
+    // evaluated against the committed pre-touch world state.
+    if (currentPossession.ownerPlayerId) {
+        const auto possessionUpdate = updateBallPossession(
+            possession, {currentPossession, 0.0, candidates});
+        if (possessionUpdate.transition == BallPossessionTransition::Retained) {
+            return false;
+        }
+    }
     const BallPossessionCandidate* selected = nullptr;
     for (const auto& candidate : candidates) {
         if (!candidate.hadPhysicalContact ||
