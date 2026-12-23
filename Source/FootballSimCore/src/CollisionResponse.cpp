@@ -20,7 +20,37 @@ namespace {
 }
 
 [[nodiscard]] double dot(const Vec3& a, const Vec3& b) noexcept {
-    return a.x * b.x + a.y * b.y + a.z * b.z;
+    // Normalize both vectors before summation so same-sign products cannot
+    // overflow before opposite-sign terms cancel. Restore the combined scale
+    // with exponent arithmetic to avoid overflowing the scale product itself.
+    const double aScale = std::max({std::abs(a.x), std::abs(a.y), std::abs(a.z)});
+    const double bScale = std::max({std::abs(b.x), std::abs(b.y), std::abs(b.z)});
+    if (aScale == 0.0 || bScale == 0.0) {
+        return 0.0;
+    }
+
+    const double normalizedDot =
+        (a.x / aScale) * (b.x / bScale) +
+        (a.y / aScale) * (b.y / bScale) +
+        (a.z / aScale) * (b.z / bScale);
+    if (normalizedDot == 0.0) {
+        return normalizedDot;
+    }
+
+    int aExponent = 0;
+    int bExponent = 0;
+    int dotExponent = 0;
+    int productExponent = 0;
+    const double aMantissa = std::frexp(aScale, &aExponent);
+    const double bMantissa = std::frexp(bScale, &bExponent);
+    const double dotMantissa = std::frexp(normalizedDot, &dotExponent);
+    const double productMantissa = std::frexp(
+        aMantissa * bMantissa * dotMantissa, &productExponent
+    );
+    return std::scalbn(
+        productMantissa,
+        aExponent + bExponent + dotExponent + productExponent
+    );
 }
 
 [[nodiscard]] double positiveProductQuotient(double a, double b, double c) noexcept {
