@@ -794,3 +794,15 @@ The fixture forces the original full-duration WorldStep attempt to process playe
 - Next: poll exact SHA, inspect any failure log, and correct fixture/expectations based on evidence only.
 
 No production source changed. PR #51 remains OPEN / DRAFT / NOT MERGED.
+
+
+### CI #639 — reception-enabled adaptive retry
+- Run #639 / ID `51304623639`
+- Exact feature HEAD: `bc76215e0975341a35db51e5fdcd7d418e0ffeee`
+- Job ID: `158488046896`
+- Setup: PASS
+- Checkout: PASS
+- Configure: IN PROGRESS at last poll
+- Build: PENDING
+- Test: PENDING
+- Overall: PENDING
