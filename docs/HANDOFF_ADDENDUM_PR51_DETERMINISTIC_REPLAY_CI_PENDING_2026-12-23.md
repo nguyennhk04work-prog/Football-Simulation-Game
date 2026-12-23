@@ -980,3 +980,29 @@ This regression demonstrates that failed-attempt contact events are not committe
 - Build IN PROGRESS at latest poll.
 - Test PENDING.
 - No terminal conclusion yet; do not mark CI successful.
+
+
+---
+
+## CI #643 failure and isolated retention-threshold fixture
+
+### CI #643
+- Run ID: `51305966823`.
+- Exact HEAD: `f8e6d0ff8e3ababe064c7c59093986651c71259d`.
+- Configure PASS; Build PASS; Test FAIL.
+- 16/17 CTest targets passed.
+- Adaptive retry regression failed contact event count, possession event count, final possession owner, and final ball velocity.
+- This establishes that moving the plane to offset `-0.65` caused the second plane contact to interfere with the first retry substep; it invalidated the intended two-substep test scenario.
+
+### New fixture correction
+- Commit: `0c22150304037b6864a69af38d35522786c834c6`.
+- Test blob: `a49c16b9d09da6e6b9adcd460433f80f2ea53c4b`.
+- Restored plane offset to `-0.1`, the geometry under which CI #642 had passed the contact event count and final velocity assertions.
+- Kept second contact expected time at `0.925s`.
+- Changed only retention distance from `1.0` to `2.0`, isolating possession hysteresis so the rebound can remain owned at tick end.
+- Acquisition distance, relative speed thresholds, contact impulse threshold, reception retention, and assertions remain unchanged.
+- No production source changes; no assertions weakened.
+
+### Next
+- Discover/poll PR workflow for exact HEAD `0c22150304037b6864a69af38d35522786c834c6`.
+- Confirm 17/17 CTest targets before marking pass.
