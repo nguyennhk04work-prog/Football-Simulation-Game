@@ -443,28 +443,51 @@ void testDuplicateIdsRejected() {
 }
 
 int main() {
+    std::cerr << "RUN testEarliestContactAndRemainderAdvance\n";
     testEarliestContactAndRemainderAdvance();
+    std::cerr << "RUN testStableIdTieBreak\n";
     testStableIdTieBreak();
+    std::cerr << "RUN testCollisionFilterSuppressesPair\n";
     testCollisionFilterSuppressesPair();
+    std::cerr << "RUN testIterationLimitReturnsUnconsumedTime\n";
     testIterationLimitReturnsUnconsumedTime();
+    std::cerr << "RUN testPlayerOrderDoesNotChangeStableContactSelection\n";
     testPlayerOrderDoesNotChangeStableContactSelection();
+    std::cerr << "RUN testFreeFlightAdvancesEveryPlayerCapsule\n";
     testFreeFlightAdvancesEveryPlayerCapsule();
+    std::cerr << "RUN testStaticPlayerDoesNotGainVelocity\n";
     testStaticPlayerDoesNotGainVelocity();
+    std::cerr << "RUN testWorldStepDoesNotMutateCallerInput\n";
     testWorldStepDoesNotMutateCallerInput();
+    std::cerr << "RUN testStaticPlaneContactIsScheduledAndResolved\n";
     testStaticPlaneContactIsScheduledAndResolved();
+    std::cerr << "RUN testPlaneAndPlayerContactsUseEarliestTime\n";
     testPlaneAndPlayerContactsUseEarliestTime();
+    std::cerr << "RUN testPlaneValidationRejectsInvalidNormal\n";
     testPlaneValidationRejectsInvalidNormal();
+    std::cerr << "RUN testAcceleratedBallPlaneImpactsAndRemainder\n";
     testAcceleratedBallPlaneImpactsAndRemainder();
+    std::cerr << "RUN testAcceleratedBallPlayerContactUsesCurvedTrajectory\n";
     testAcceleratedBallPlayerContactUsesCurvedTrajectory();
+    std::cerr << "RUN testAcceleratedWorldStepSchedulesEarliestMixedPlayerAndPlaneContact\n";
     testAcceleratedWorldStepSchedulesEarliestMixedPlayerAndPlaneContact();
+    std::cerr << "RUN testAcceleratedWorldStepRespectsPlayerFiltersAndStableIds\n";
     testAcceleratedWorldStepRespectsPlayerFiltersAndStableIds();
+    std::cerr << "RUN testAcceleratedRestingPlayerContactFailsFastUnderInwardAcceleration\n";
     testAcceleratedRestingPlayerContactFailsFastUnderInwardAcceleration();
+    std::cerr << "RUN testAcceleratedTouchingBallCanAccelerateAwayFromPlayer\n";
     testAcceleratedTouchingBallCanAccelerateAwayFromPlayer();
+    std::cerr << "RUN testAcceleratedBallRejectsUnsupportedRestingContact\n";
     testAcceleratedBallRejectsUnsupportedRestingContact();
+    std::cerr << "RUN testPlayerTranslationRejectsNonFiniteDisplacementAndPosition\n";
     testPlayerTranslationRejectsNonFiniteDisplacementAndPosition();
+    std::cerr << "RUN testAcceleratedCcdDoesNotRejectRepresentablePostContactMotion\n";
     testAcceleratedCcdDoesNotRejectRepresentablePostContactMotion();
+    std::cerr << "RUN testAcceleratedCapsuleCcdDetectsTangencyAndEndpointRoots\n";
     testAcceleratedCapsuleCcdDetectsTangencyAndEndpointRoots();
+    std::cerr << "RUN testAcceleratedCapsuleCcdFindsTinyNormalizedTimeOnDoubleRange\n";
     testAcceleratedCapsuleCcdFindsTinyNormalizedTimeOnDoubleRange();
+    std::cerr << "RUN testDuplicateIdsRejected\n";
     testDuplicateIdsRejected();
     if (failures != 0) { std::cerr << failures << " test assertion(s) failed\n"; return 1; }
     std::cout << "World step: all tests passed\n";
