@@ -15,6 +15,7 @@ add_library(football_sim_core
     Source/FootballSimCore/src/BallInteraction.cpp
     Source/FootballSimCore/src/BallFootAction.cpp
     Source/FootballSimCore/src/WorldStep.cpp
+    Source/FootballSimCore/src/MatchCore.cpp
 )
 target_include_directories(football_sim_core PUBLIC
     Source/FootballSimCore/include
@@ -94,3 +95,13 @@ target_compile_options(world_step_tests PRIVATE
     $<$<CXX_COMPILER_ID:MSVC>:/W4;/WX>
 )
 add_test(NAME world_step_tests COMMAND world_step_tests)
+
+add_executable(match_core_tests
+    Tests/FootballSimCore/MatchCoreTests.cpp
+)
+target_link_libraries(match_core_tests PRIVATE football_sim_core)
+target_compile_options(match_core_tests PRIVATE
+    $<$<CXX_COMPILER_ID:GNU,Clang>:-Wall;-Wextra;-Wpedantic;-Werror>
+    $<$<CXX_COMPILER_ID:MSVC>:/W4;/WX>
+)
+add_test(NAME match_core_tests COMMAND match_core_tests)
