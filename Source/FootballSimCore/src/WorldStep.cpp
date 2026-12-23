@@ -146,7 +146,8 @@ WorldStepResult stepWorld(const WorldStepInput& input) {
                         input.ballAcceleration.x * planeHit->contact.normal.x +
                         input.ballAcceleration.y * planeHit->contact.normal.y +
                         input.ballAcceleration.z * planeHit->contact.normal.z;
-                    if (separatingSpeed <= 0.0 || inwardAcceleration < 0.0) {
+                    if ((planeHit->contact.penetration > 0.0 && separatingSpeed <= 0.0) ||
+                        inwardAcceleration < 0.0) {
                         result.status = WorldStepStatus::UncertainCCD;
                         return result;
                     }
@@ -234,7 +235,8 @@ WorldStepResult stepWorld(const WorldStepInput& input) {
                         candidate.hit->contact.normal.y +
                     (result.ballBody.velocity.z - player.body.velocity.z) *
                         candidate.hit->contact.normal.z;
-                if (relativeNormalSpeed == 0.0) {
+                if (candidate.hit->contact.penetration > 0.0 &&
+                    relativeNormalSpeed == 0.0) {
                     result.status = WorldStepStatus::UncertainCCD;
                     return result;
                 }
