@@ -971,3 +971,12 @@ This regression demonstrates that failed-attempt contact events are not committe
 ### Next action
 - Poll CI for exact HEAD `f8e6d0ff8e3ababe064c7c59093986651c71259d`.
 - If the test still fails, inspect full log before changing anything.
+
+
+### CI #643 live status update
+- Run ID: `51305966823`; job ID: `158492606658`.
+- Exact HEAD: `f8e6d0ff8e3ababe064c7c59093986651c71259d`.
+- Configure PASS.
+- Build IN PROGRESS at latest poll.
+- Test PENDING.
+- No terminal conclusion yet; do not mark CI successful.
