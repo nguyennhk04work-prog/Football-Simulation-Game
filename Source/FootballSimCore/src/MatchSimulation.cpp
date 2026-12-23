@@ -21,7 +21,11 @@ namespace {
 }
 
 [[nodiscard]] bool near(double a, double b) noexcept {
-    return std::abs(a - b) <= 1e-9 * std::max({1.0, std::abs(a), std::abs(b)});
+    if (a == b) {
+        return true;
+    }
+    const double scale = std::max(std::abs(a), std::abs(b));
+    return scale > 0.0 && std::abs(a - b) <= 1e-9 * scale;
 }
 
 [[nodiscard]] WorldStepInput makeWorldInput(
