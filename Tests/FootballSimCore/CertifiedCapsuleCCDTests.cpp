@@ -178,6 +178,35 @@ void testScaleInvarianceAcrossWideFiniteRange() {
     }
 }
 
+void testAxisPermutationAndEndpointReversalPreserveTOI() {
+    constexpr double expected = 1.5 / 3.7;
+    const CapsuleCollider yAxisCapsule{
+        {0.0, -1.0, 0.0}, {0.0, 1.0, 0.0}, 0.25};
+    const auto yAxis = queryCertifiedAcceleratedSphereAgainstTranslatingCapsule(
+        {2.0, 0.0, 0.0}, {-3.7, 0.0, 0.0}, {}, 1.0, 0.25,
+        yAxisCapsule, {});
+    expect(yAxis.status == CCDQueryStatus::Hit && yAxis.hit.has_value(),
+        "axis-permuted capsule preserves certified Hit");
+    if (yAxis.hit) {
+        expect(yAxis.hit->timeLowerFraction <= expected &&
+               yAxis.hit->timeUpperFraction >= expected,
+            "axis-permuted capsule preserves enclosing TOI");
+    }
+
+    const CapsuleCollider reversedCapsule{
+        {0.0, 1.0, 0.0}, {0.0, -1.0, 0.0}, 0.25};
+    const auto reversed = queryCertifiedAcceleratedSphereAgainstTranslatingCapsule(
+        {2.0, 0.0, 0.0}, {-3.7, 0.0, 0.0}, {}, 1.0, 0.25,
+        reversedCapsule, {});
+    expect(reversed.status == CCDQueryStatus::Hit && reversed.hit.has_value(),
+        "reversing capsule endpoints preserves certified Hit");
+    if (reversed.hit) {
+        expect(reversed.hit->timeLowerFraction <= expected &&
+               reversed.hit->timeUpperFraction >= expected,
+            "reversing capsule endpoints preserves enclosing TOI");
+    }
+}
+
 void testDegenerateCapsuleAndInvalidInput() {
     const CapsuleCollider pointCapsule{{0.0, 0.0, 0.0}, {0.0, 0.0, 0.0}, 0.25};
     const auto hit = queryCertifiedAcceleratedSphereAgainstTranslatingCapsule(
@@ -206,6 +235,7 @@ int main() {
     testNearTangentMissReturnsCertifiedNoHit();
     testNearTangentSecantReturnsEarliestBracket();
     testScaleInvarianceAcrossWideFiniteRange();
+    testAxisPermutationAndEndpointReversalPreserveTOI();
     testDegenerateCapsuleAndInvalidInput();
     if (failures != 0) {
         std::cerr << failures << " certified capsule CCD test(s) failed\n";
