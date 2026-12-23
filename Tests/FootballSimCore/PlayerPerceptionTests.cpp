@@ -99,6 +99,7 @@ void testFieldOfViewAndRangeFilterObjects() {
 
 void testEqualDistanceOrderingUsesStablePlayerId() {
     auto input = makeInput();
+    input.playerId = 1U;
     input.players = {
         {30U, 2U, {0.0, 2.0}, {}},
         {20U, 1U, {2.0, 0.0}, {}},
