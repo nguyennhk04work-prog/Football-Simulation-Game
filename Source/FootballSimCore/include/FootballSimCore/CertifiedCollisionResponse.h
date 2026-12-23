@@ -119,8 +119,15 @@ struct CertifiedImpulseResult {
         result.status = CertifiedResponseStatus::InvalidInput;
         return result;
     }
-    if (inverseMassSum->lower == 0.0L) {
+    // A zero lower bound does not prove the exact inverse-mass sum is
+    // zero: outward rounding can include zero for a positive subnormal input.
+    // Only the exact [0, 0] enclosure proves that both bodies are immovable.
+    if (inverseMassSum->upper == 0.0L) {
         result.status = CertifiedResponseStatus::NoImpulse;
+        return result;
+    }
+    if (inverseMassSum->lower <= 0.0L) {
+        result.status = CertifiedResponseStatus::Uncertain;
         return result;
     }
 
