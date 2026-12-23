@@ -32,7 +32,9 @@
 
 - The first matrix run #442 passed GCC/Clang but failed MSVC in `world_step_tests` with exit code `0xc0000409`; the failure was narrowed to `testAcceleratedBallPlayerContactUsesCurvedTrajectory`.
 - Temporary test tracing on run #444 confirmed the crash occurs during that case. Source inspection found an order-of-checks defect: a tiny positive initial penetration caused by rounded TOI placement was returned as an impact before the code checked that the ball was already separating after the previous response.
-- The audit branch now has a candidate fix and regression tests for tiny initial overlap while separating, including a later re-contact case. Run #445 passes GCC and Clang; the MSVC job is still building and has not yet verified the fix. Keep this PR unmerged until that job passes.
+- The audit branch now has a candidate fix and regression tests for tiny initial overlap while separating, including a later re-contact case. This removed the original failure in the single-player accelerated-contact case.
+- The next MSVC failure was traced to the tie-break test using restitution 0 with inward acceleration. That creates a post-impact resting contact, which World-Step explicitly does not support and correctly rejects. The test had unintentionally combined stable tie-breaking with an unsupported resting-contact scenario.
+- The tie-break test now uses restitution 1 so it tests only stable ID selection. A separate regression explicitly asserts fail-fast behavior for an inelastic impact followed by inward acceleration. Run #450 passes GCC and Clang; Windows/MSVC is still building. Keep this PR unmerged until MSVC completes successfully.
 
 ### Medium — mainline CI coverage was narrower than the active D11 branch
 
