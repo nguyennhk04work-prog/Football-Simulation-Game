@@ -30,7 +30,7 @@ void testApproachingUnitNormalAppliesCertifiedImpulse() {
            "certified impulse interval encloses analytic elastic impulse");
     expect(result.firstVelocity.x.lower <= -2.0L &&
                result.firstVelocity.x.upper >= -2.0L,
-           "updated velocity interval encloses zero after elastic impact");
+           "updated velocity interval encloses the analytic post-impact velocity");
 }
 
 void testNonUnitNormalUsesItsSquaredNorm() {
@@ -42,8 +42,8 @@ void testNonUnitNormalUsesItsSquaredNorm() {
     expect(result.impulseCoefficient.lower <= 2.0L &&
                result.impulseCoefficient.upper >= 2.0L,
            "general n dot n denominator gives scale-invariant impulse magnitude");
-    expect(result.firstVelocity.x.lower <= 0.0L &&
-               result.firstVelocity.x.upper >= 0.0L,
+    expect(result.firstVelocity.x.lower <= -2.0L &&
+               result.firstVelocity.x.upper >= -2.0L,
            "non-unit normal response encloses the analytic post-impact velocity");
 }
 
