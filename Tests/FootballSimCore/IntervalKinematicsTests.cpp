@@ -120,6 +120,37 @@ void testTranslatingCapsuleEndpointEnclosures() {
            "negative time is rejected for translating endpoints");
 }
 
+void testStableCapsuleContactGeometryIsEnclosed() {
+    const IntervalVector3 center{{0.999L, 1.001L}, {-0.001L, 0.001L},
+                                 {-0.001L, 0.001L}};
+    const IntervalVector3 start{{0.0L, 0.0L}, {0.0L, 0.0L}, {-1.0L, -1.0L}};
+    const IntervalVector3 end{{0.0L, 0.0L}, {0.0L, 0.0L}, {1.0L, 1.0L}};
+    const auto contact = encloseSphereCapsuleContactGeometry(
+        center, start, end, {0.249L, 0.251L});
+    expect(contact.has_value(),
+           "stable cylinder feature produces interval contact geometry");
+    if (contact) {
+        expect(contact->normal.x.contains(1.0L) &&
+               contact->normal.y.contains(0.0L) &&
+               contact->normal.z.contains(0.0L),
+               "normal enclosure contains exact radial normal");
+        expect(contact->capsuleSurfacePoint.x.contains(0.25L) &&
+               contact->capsuleSurfacePoint.y.contains(0.0L) &&
+               contact->capsuleSurfacePoint.z.contains(0.0L),
+               "capsule surface-point enclosure contains exact contact");
+    }
+}
+
+void testCapsuleFeatureTransitionFailsClosed() {
+    const IntervalVector3 center{{-0.1L, 0.1L}, {-0.001L, 0.001L},
+                                 {0.999L, 1.001L}};
+    const IntervalVector3 start{{0.0L, 0.0L}, {0.0L, 0.0L}, {0.0L, 0.0L}};
+    const IntervalVector3 end{{0.0L, 0.0L}, {0.0L, 0.0L}, {1.0L, 1.0L}};
+    expect(!encloseSphereCapsuleContactGeometry(
+               center, start, end, {0.25L, 0.25L}),
+           "projection interval crossing a feature boundary fails closed");
+}
+
 void testZeroDurationPreservesState() {
     const IntervalVector3 position{{1.0L, 1.0L}, {-2.0L, -2.0L}, {3.0L, 3.0L}};
     const IntervalVector3 velocity{{4.0L, 4.0L}, {5.0L, 5.0L}, {-6.0L, -6.0L}};
@@ -166,6 +197,8 @@ int main() {
     }
     testPointConversionPreservesRepresentedInputs();
     testPropagationEnclosesBothTimeEndpoints();
+    testStableCapsuleContactGeometryIsEnclosed();
+    testCapsuleFeatureTransitionFailsClosed();
     testDenseTimeSamplingAndIntervalInputs();
     testTranslatingCapsuleEndpointEnclosures();
     testZeroDurationPreservesState();
