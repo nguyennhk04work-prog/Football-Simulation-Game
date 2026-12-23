@@ -968,3 +968,33 @@ Exact-head CI for `a98139d...`:
 - Do not claim this newest HEAD has passed CI until run #598 completes.
 
 PR #37 remains OPEN, DRAFT, unmerged. Latest mergeability true. No merge.
+
+
+---
+
+## 21. Adaptive retry-count semantics correction — 2026-12-23
+
+CI #598 / run ID `51283390622` completed SUCCESS on exact HEAD `a98139d79089889648f3bfc290f33c7eef830a74`:
+- Configure PASS.
+- Build PASS.
+- Test PASS.
+
+Further review found an off-by-one interpretation:
+- `maximumPlayerMotionRetries` was used as the total number of attempts, including the initial attempt.
+- The field name and API contract mean retries *after* the initial attempt.
+
+Correction:
+- Commit `f351b75bdd137ca5d191fe7c69722ecdfa5c2b2c` changes the loop to permit the initial attempt plus up to the configured number of retries.
+- Regression test commit `20d98549311e9419e7d7e8cc5b4eff39650830f5` sets the known adaptive-retry scenario to exactly one retry. It must complete after one failed full-size attempt and one successful half-size retry.
+
+Current PR #37:
+- HEAD `20d98549311e9419e7d7e8cc5b4eff39650830f5`.
+- OPEN, DRAFT, mergeable, unmerged.
+- Exact-head CI had not appeared yet at latest poll (no check run / workflow run returned).
+- Do not claim this HEAD passed CI until exact-head workflow completes.
+
+Next:
+1. Poll exact-head CI for `20d98549311e9419e7d7e8cc5b4eff39650830f5`.
+2. Verify the one-retry regression test passes.
+3. Continue numerical review, especially tiny positive substeps and bounded total tick work.
+4. Keep PR #37 open/draft; do not merge.
