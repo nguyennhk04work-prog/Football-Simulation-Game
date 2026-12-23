@@ -31,7 +31,7 @@ Không kết luận implementation hiện tại chắc chắn sai ở mọi trư
 
 - PR #7 là nhánh implementation DOC-093 nền; PR #20 là stacked fix dựa trên head của PR #7. Cả hai vẫn Draft/chưa merge; `main` không bị thay đổi.
 - Runtime candidate hiện có interval arithmetic, root isolation primitives, typed accelerated plane/capsule CCD và World-Step xử lý TOI bracket. Đây là implementation candidate, không còn đúng khi nói runtime CCD "chưa thay đổi".
-- CI #477 đã xác minh GCC/Clang/MSVC với 12/12 CTest suites mỗi môi trường; CI #482 cũng xác minh World-Step linear zero-time overlap guard; CI #484 xác minh regression definite initial capsule overlap. CI #485 đang kiểm tra thay đổi mới nhất cho test fixture accelerated plane.
+- CI #477 đã xác minh GCC/Clang/MSVC với 12/12 CTest suites mỗi môi trường; CI #482 xác minh World-Step linear zero-time overlap guard; CI #484 xác minh regression definite initial capsule overlap; CI #485 xác minh fixture accelerated-plane tangential overlap mới nhất. Cả ba toolchain đều pass 12/12 CTest suites trong các run tương ứng.
 - Các cổng chưa đóng: region-wise capsule proof chưa tích hợp đầy đủ; contact geometry/normal của capsule chưa có interval enclosure; tangency/near-degenerate có thể trả Uncertain; resting-contact/manifold chưa hoàn thành; differential oracle độ chính xác cao và empirical gameplay validation còn mở.
 - CI pass không thay thế chứng minh số học, đánh giá độc lập hoặc nghiệm thu gameplay. Không coi DOC-093/PR #7/#20 là production-ready.
 
@@ -314,3 +314,10 @@ This is a design/audit update, not an implementation claim. The existing solver 
 - Added explicit World-Step regressions for linear capsule and linear plane tangential overlap, alongside accelerated capsule/plane cases. Updated unrelated impact/remainder/iteration fixtures to use elastic separation so those tests do not depend on unsupported resting-contact behavior.
 - GitHub Actions run #482 (run ID `51232136218`) completed SUCCESS on GCC, Clang and Windows/MSVC; Build and all 12/12 CTest suites passed per toolchain for source/test head `f4d5fcf260849d448c337db07821d31adf843ed2`.
 - This closes the identified zero-time linear capsule ignore path, not general resting-contact support. Persistent resting contact/manifold solving remains a separate open DOC-094 gate.
+
+
+## CHG-112 — Xác nhận definite initial capsule penetration và accelerated plane test path
+
+- Added a direct capsule CCD regression proving that definite initial penetration returns `Hit` at time zero with positive penetration, even when velocity and acceleration point outward. This complements the unresolved sub-ULP penetration regression, which must never become `NoHit`.
+- Corrected the accelerated plane tangential-overlap test fixture to use non-zero tangential acceleration; the linear plane test remains separate. This ensures both paths are actually exercised rather than relying on a test name.
+- GitHub Actions run #485 (run ID `51232473264`) completed SUCCESS on GCC, Clang and Windows/MSVC; all 12/12 CTest suites passed on each toolchain for source/test head `da14fd05ae7e918ac029e8ddf90833a011e56e5d`.
