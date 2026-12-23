@@ -2,6 +2,7 @@
 
 #include <cmath>
 #include <iostream>
+#include <limits>
 #include <string_view>
 
 using namespace footballsim;
@@ -173,12 +174,18 @@ void testNearTangentSecantReturnsEarliestBracket() {
                   << static_cast<int>(result.status)
                   << ", hasHit=" << (result.hit.has_value() ? "true" : "false") << '\n';
     }
-    expect(result.status == CCDQueryStatus::Hit && result.hit.has_value(),
-        "near-tangent capsule secant returns a certified Hit");
-    if (result.hit) {
-        expect(result.hit->timeLowerFraction <= expected &&
-               result.hit->timeUpperFraction >= expected,
-            "near-tangent capsule bracket encloses the earlier analytic root");
+    if constexpr (std::numeric_limits<long double>::digits >
+                  std::numeric_limits<double>::digits) {
+        expect(result.status == CCDQueryStatus::Hit && result.hit.has_value(),
+            "extended precision certifies the near-tangent capsule secant as Hit");
+        if (result.hit) {
+            expect(result.hit->timeLowerFraction <= expected &&
+                   result.hit->timeUpperFraction >= expected,
+                "near-tangent capsule bracket encloses the earlier analytic root");
+        }
+    } else {
+        expect(result.status == CCDQueryStatus::Uncertain && !result.hit,
+            "double-width long double fails closed for an unresolved near-tangent capsule secant");
     }
 }
 
@@ -190,14 +197,20 @@ void testNearTangentSecantScaleInvariance() {
         const auto result = queryCertifiedAcceleratedSphereAgainstTranslatingCapsule(
             {1.499999 * scale, 0.0, 0.0}, {-4.0 * scale, 0.0, 0.0},
             {8.0 * scale, 0.0, 0.0}, 1.0, 0.25 * scale, capsule, {});
-        expect(result.status == CCDQueryStatus::Hit && result.hit.has_value(),
-            "near-tangent secant remains a certified Hit across scales");
-        if (result.hit) {
-            expect(result.hit->timeLowerFraction <= expected &&
-                   result.hit->timeUpperFraction >= expected,
-                "scaled near-tangent secant bracket encloses the earliest analytic root");
-            expect(result.hit->timeUpperFraction - result.hit->timeLowerFraction <= 1.0e-12,
-                "scaled near-tangent secant bracket respects the width bound");
+        if constexpr (std::numeric_limits<long double>::digits >
+                      std::numeric_limits<double>::digits) {
+            expect(result.status == CCDQueryStatus::Hit && result.hit.has_value(),
+                "extended precision certifies near-tangent secants across scales");
+            if (result.hit) {
+                expect(result.hit->timeLowerFraction <= expected &&
+                       result.hit->timeUpperFraction >= expected,
+                    "scaled near-tangent secant bracket encloses the earliest analytic root");
+                expect(result.hit->timeUpperFraction - result.hit->timeLowerFraction <= 1.0e-12,
+                    "scaled near-tangent secant bracket respects the width bound");
+            }
+        } else {
+            expect(result.status == CCDQueryStatus::Uncertain && !result.hit,
+                "double-width long double fails closed for unresolved near-tangent secants across scales");
         }
     }
 }
