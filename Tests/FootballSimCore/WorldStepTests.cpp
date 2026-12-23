@@ -241,6 +241,19 @@ void testAcceleratedOverlappingPlaneWithTangentialMotionFailsClosed() {
          "tangential plane overlap preserves the full interval");
 }
 
+void testLinearOverlappingPlaneWithTangentialMotionFailsClosed() {
+    WorldStepInput input{1.0, {{0.0, 0.0, 0.49}, 0.5}, {{1.0, 0.0, 0.0}, 1.0},
+                         {}, {}, 1.0, 0.0, 4, 42};
+    input.staticPlane = PlaneCollider{{0.0, 0.0, 1.0}, 0.0};
+    const auto result = stepWorld(input);
+    expect(result.status == WorldStepStatus::UncertainCCD,
+           "linear persistent plane overlap with tangential motion fails closed");
+    near(result.elapsedSeconds, 0.0,
+         "linear tangential plane overlap does not advance simulated time");
+    near(result.remainingSeconds, input.durationSeconds,
+         "linear tangential plane overlap preserves the full interval");
+}
+
 void testAcceleratedOverlappingCapsuleWithTangentialMotionFailsClosed() {
     WorldStepInput input{1.0, {{-0.49, 0.0, 0.0}, 0.25}, {{0.0, 1.0, 0.0}, 1.0},
                          {}, {player(1, 0.0, 0.0)}, 1.0, 0.0, 4, 42};
@@ -423,6 +436,7 @@ int main() {
     testAcceleratedBallPlaneImpactsAndRemainder();
     testAcceleratedOverlappingPlaneSeparatingThenReturningFailsClosed();
     testAcceleratedOverlappingPlaneWithTangentialMotionFailsClosed();
+    testLinearOverlappingPlaneWithTangentialMotionFailsClosed();
     testAcceleratedOverlappingCapsuleWithTangentialMotionFailsClosed();
     testLinearOverlappingCapsuleWithTangentialMotionFailsClosed();
     testAcceleratedBallPlayerContactUsesCurvedTrajectory();
