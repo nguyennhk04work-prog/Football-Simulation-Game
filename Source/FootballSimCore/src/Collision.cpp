@@ -90,24 +90,77 @@ std::optional<ContactGeometry> querySphereCapsuleContact(
 
     const Vec3 segment = subtract(capsule.segmentEnd, capsule.segmentStart);
     const Vec3 fromStart = subtract(sphere.center, capsule.segmentStart);
-    const double segmentLengthSquared = dot(segment, segment);
-    double fraction = 0.0;
-    if (segmentLengthSquared > 0.0) {
-        fraction = std::clamp(dot(fromStart, segment) / segmentLengthSquared, 0.0, 1.0);
+    if (!segment.isFinite() || !fromStart.isFinite()) {
+        throw std::overflow_error("sphere-capsule relative geometry overflowed");
     }
 
-    const Vec3 closestPoint = addScaled(capsule.segmentStart, segment, fraction);
+    // Normalize before the projection so neither the segment length squared nor
+    // the projection dot product can overflow for otherwise finite geometry.
+    const double segmentScale = std::max({
+        std::abs(segment.x), std::abs(segment.y), std::abs(segment.z)
+    });
+    double fraction = 0.0;
+    if (segmentScale > 0.0) {
+        const Vec3 scaledSegment = scale(segment, 1.0 / segmentScale);
+        const double denominator = dot(scaledSegment, scaledSegment);
+        const double fromStartScale = std::max({
+            std::abs(fromStart.x), std::abs(fromStart.y), std::abs(fromStart.z)
+        });
+        if (fromStartScale > 0.0) {
+            const Vec3 scaledFromStart = scale(fromStart, 1.0 / fromStartScale);
+            const double numerator = dot(scaledFromStart, scaledSegment);
+            if (fromStartScale < segmentScale) {
+                fraction = std::clamp(
+                    (fromStartScale / segmentScale) * (numerator / denominator),
+                    0.0, 1.0
+                );
+            } else {
+                const double clampThreshold =
+                    (segmentScale / fromStartScale) * denominator;
+                if (numerator >= clampThreshold) {
+                    fraction = 1.0;
+                } else if (numerator <= -clampThreshold) {
+                    fraction = 0.0;
+                } else {
+                    fraction = std::clamp(
+                        (fromStartScale / segmentScale) * (numerator / denominator),
+                        0.0, 1.0
+                    );
+                }
+            }
+        }
+    }
+
+    // std::lerp computes a stable convex interpolation without forming an
+    // unnecessarily large segment * fraction intermediate.
+    const Vec3 closestPoint{
+        std::lerp(capsule.segmentStart.x, capsule.segmentEnd.x, fraction),
+        std::lerp(capsule.segmentStart.y, capsule.segmentEnd.y, fraction),
+        std::lerp(capsule.segmentStart.z, capsule.segmentEnd.z, fraction)
+    };
     const Vec3 delta = subtract(sphere.center, closestPoint);
-    const double distance = delta.length();
+    if (!delta.isFinite()) {
+        throw std::overflow_error("sphere-capsule separation overflowed");
+    }
+    const double distance = std::hypot(delta.x, delta.y, delta.z);
     const double combinedRadius = sphere.radius + capsule.radius;
+    if (!std::isfinite(distance) || !std::isfinite(combinedRadius)) {
+        throw std::overflow_error("sphere-capsule distance or radius sum overflowed");
+    }
     if (distance > combinedRadius) {
         return std::nullopt;
     }
 
-    const Vec3 normal = normalizedOrFallback(delta, distance);
+    const Vec3 normal = distance > 0.0
+        ? Vec3{delta.x / distance, delta.y / distance, delta.z / distance}
+        : Vec3{1.0, 0.0, 0.0};
+    const Vec3 point = addScaled(closestPoint, normal, capsule.radius);
+    if (!normal.isFinite() || !point.isFinite()) {
+        throw std::overflow_error("sphere-capsule contact geometry overflowed");
+    }
     return ContactGeometry{
         normal,
-        addScaled(closestPoint, normal, capsule.radius),
+        point,
         std::max(0.0, combinedRadius - distance)
     };
 }
