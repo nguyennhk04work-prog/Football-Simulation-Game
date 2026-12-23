@@ -61,7 +61,7 @@ using Poly = std::array<long double, 5>;
     std::vector<long double> roots;
     if (n==0) return roots;
     if (n==1) {
-        const long double x=-p[0]/p[1];
+        const long double x=-normalized[0]/normalized[1];
         if (std::isfinite(x) && x>=lo && x<=hi) roots.push_back(x);
         return roots;
     }
