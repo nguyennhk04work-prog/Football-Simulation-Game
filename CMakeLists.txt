@@ -29,6 +29,17 @@ target_compile_options(football_sim_core PRIVATE
 
 enable_testing()
 
+# DOC-093 Phase 6: interval-certified collision response primitives.
+add_executable(certified_collision_response_tests
+    Tests/FootballSimCore/CertifiedCollisionResponseTests.cpp
+)
+target_link_libraries(certified_collision_response_tests PRIVATE football_sim_core)
+target_compile_options(certified_collision_response_tests PRIVATE
+    $<$<CXX_COMPILER_ID:GNU,Clang>:-Wall;-Wextra;-Wpedantic;-Werror;-fno-fast-math;-ffp-contract=off>
+    $<$<CXX_COMPILER_ID:MSVC>:/W4;/WX;/fp:strict>
+)
+add_test(NAME certified_collision_response_tests COMMAND certified_collision_response_tests)
+
 # DOC-093 Phase 3: conservative root isolation and adversarial regression coverage.
 add_executable(certified_plane_ccd_tests
     Tests/FootballSimCore/CertifiedPlaneCCDTests.cpp
