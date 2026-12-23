@@ -144,7 +144,7 @@ struct NumericInterval {
     const long double lo = a.lower - b.upper;
     const long double hi = a.upper - b.lower;
     if (!std::isfinite(lo) || !std::isfinite(hi)) return std::nullopt;
-    return NumericInterval{roundDown(lo), roundUp(hi)};
+    return makeInterval(roundDown(lo), roundUp(hi));
 }
 
 [[nodiscard]] inline std::optional<NumericInterval> intervalMultiply(
@@ -161,7 +161,7 @@ struct NumericInterval {
         if (value < lo) lo = value;
         if (value > hi) hi = value;
     }
-    return NumericInterval{roundDown(lo), roundUp(hi)};
+    return makeInterval(roundDown(lo), roundUp(hi));
 }
 
 [[nodiscard]] inline std::optional<NumericInterval> intervalDivide(
@@ -181,7 +181,7 @@ struct NumericInterval {
         if (value < lo) lo = value;
         if (value > hi) hi = value;
     }
-    return NumericInterval{roundDown(lo), roundUp(hi)};
+    return makeInterval(roundDown(lo), roundUp(hi));
 }
 
 [[nodiscard]] inline std::optional<NumericInterval> intervalSqrt(
