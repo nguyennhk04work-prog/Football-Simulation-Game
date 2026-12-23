@@ -529,9 +529,16 @@ std::optional<SweptSphereHit> sweepSphereAgainstCapsule(
     const long double rawSx = static_cast<long double>(target.segmentEnd.x) - target.segmentStart.x;
     const long double rawSy = static_cast<long double>(target.segmentEnd.y) - target.segmentStart.y;
     const long double rawSz = static_cast<long double>(target.segmentEnd.z) - target.segmentStart.z;
-    const long double rawWx = static_cast<long double>(startCenter.x) - target.segmentStart.x;
-    const long double rawWy = static_cast<long double>(startCenter.y) - target.segmentStart.y;
-    const long double rawWz = static_cast<long double>(startCenter.z) - target.segmentStart.z;
+    // Use the segment midpoint as the axial origin. Subtracting an extreme
+    // endpoint from a nearby moving center can erase small radial offsets.
+    const Vec3 segmentMidpoint{
+        std::lerp(target.segmentStart.x, target.segmentEnd.x, 0.5),
+        std::lerp(target.segmentStart.y, target.segmentEnd.y, 0.5),
+        std::lerp(target.segmentStart.z, target.segmentEnd.z, 0.5)
+    };
+    const long double rawWx = static_cast<long double>(startCenter.x) - segmentMidpoint.x;
+    const long double rawWy = static_cast<long double>(startCenter.y) - segmentMidpoint.y;
+    const long double rawWz = static_cast<long double>(startCenter.z) - segmentMidpoint.z;
     const long double rawDx = static_cast<long double>(endCenter.x) - startCenter.x;
     const long double rawDy = static_cast<long double>(endCenter.y) - startCenter.y;
     const long double rawDz = static_cast<long double>(endCenter.z) - startCenter.z;
@@ -584,9 +591,9 @@ std::optional<SweptSphereHit> sweepSphereAgainstCapsule(
             static_cast<long double>(movingRadius),
             static_cast<long double>(target.radius)
         });
-        const long double asx = static_cast<long double>(target.segmentStart.x) / geometryScale;
-        const long double asy = static_cast<long double>(target.segmentStart.y) / geometryScale;
-        const long double asz = static_cast<long double>(target.segmentStart.z) / geometryScale;
+        const long double msx = static_cast<long double>(segmentMidpoint.x) / geometryScale;
+        const long double msy = static_cast<long double>(segmentMidpoint.y) / geometryScale;
+        const long double msz = static_cast<long double>(segmentMidpoint.z) / geometryScale;
         const long double bsx = static_cast<long double>(target.segmentEnd.x) / geometryScale;
         const long double bsy = static_cast<long double>(target.segmentEnd.y) / geometryScale;
         const long double bsz = static_cast<long double>(target.segmentEnd.z) / geometryScale;
@@ -599,9 +606,9 @@ std::optional<SweptSphereHit> sweepSphereAgainstCapsule(
         sx = std::isfinite(rawSx) ? rawSx / geometryScale : bsx - asx;
         sy = std::isfinite(rawSy) ? rawSy / geometryScale : bsy - asy;
         sz = std::isfinite(rawSz) ? rawSz / geometryScale : bsz - asz;
-        wx = std::isfinite(rawWx) ? rawWx / geometryScale : psx - asx;
-        wy = std::isfinite(rawWy) ? rawWy / geometryScale : psy - asy;
-        wz = std::isfinite(rawWz) ? rawWz / geometryScale : psz - asz;
+        wx = std::isfinite(rawWx) ? rawWx / geometryScale : psx - msx;
+        wy = std::isfinite(rawWy) ? rawWy / geometryScale : psy - msy;
+        wz = std::isfinite(rawWz) ? rawWz / geometryScale : psz - msz;
         dx = std::isfinite(rawDx) ? rawDx / geometryScale : pex - psx;
         dy = std::isfinite(rawDy) ? rawDy / geometryScale : pey - psy;
         dz = std::isfinite(rawDz) ? rawDz / geometryScale : pez - psz;
@@ -680,7 +687,8 @@ std::optional<SweptSphereHit> sweepSphereAgainstCapsule(
                         continue;
                     }
                     const long double axisPosition = wAxis + dAxis * time;
-                    if (axisPosition < 0.0L || axisPosition > segmentLength) {
+                    if (axisPosition < -segmentLength * 0.5L ||
+                        axisPosition > segmentLength * 0.5L) {
                         continue;
                     }
 
@@ -696,7 +704,7 @@ std::optional<SweptSphereHit> sweepSphereAgainstCapsule(
                         static_cast<double>(ry / radialLength),
                         static_cast<double>(rz / radialLength)
                     };
-                    const long double axisFraction = axisPosition / segmentLength;
+                    const long double axisFraction = axisPosition / segmentLength + 0.5L;
                     const Vec3 axisPoint{
                         std::lerp(target.segmentStart.x, target.segmentEnd.x,
                                   static_cast<double>(axisFraction)),
