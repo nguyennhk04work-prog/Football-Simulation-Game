@@ -590,3 +590,12 @@
 - Cập nhật README và danh mục tài liệu để tra cứu DOC-094.
 - DOC-094 là hướng dẫn vận hành; không thay thế hoặc tự sửa các quyết định đã duyệt trong QLDA-001/sổ quyết định.
 - GitHub ghi nhận tài liệu và các cập nhật liên quan qua các commit riêng; trạng thái PR #18 vẫn phải được kiểm tra lại ở mỗi phiên mới.
+
+
+## CHG-096 — AUD-002 workbook audit and PR #18 CI re-verification (2026-12-23)
+
+- Đọc trực tiếp workbook AUD-002 V2.1 trong Project: 39 sheet; đối chiếu ID 88/88 giữa sheet 04, 27, 36 và 37; không có ID trùng trong các tập, không có công thức hoặc ô lỗi Excel.
+- Xác nhận giới hạn: 28 constraint còn ở trạng thái đề xuất; 22/22 reference tests là kiểm tra logic/fixture; 0 DB-specific tests; 0/88 empirical validation; chưa có DDL/DB integration; runtime binding vẫn khóa.
+- Kiểm tra lại PR #18 và workflow run #441 (`51218857354`): GCC, Clang và MSVC đều SUCCESS. PR vẫn OPEN/DRAFT, chưa merge; không thực hiện merge.
+- Cập nhật QLDA-004 để thay nhận định CI pending đã lỗi thời bằng trạng thái kiểm chứng mới và ghi nhận phạm vi audit/giới hạn bằng chứng.
+- Commit trạng thái: `fd38aaf486094de9935d8f41d0e209687f4e3e28`.
