@@ -1413,3 +1413,38 @@ CI #653 progress update (run `51309618010`, job `158505114081`, head `a46cec29d2
 - Test: PENDING.
 - The job-log download endpoint returned BlobNotFound while the job was still running; workflow step status was independently fetched and confirms the state above.
 - Continue polling. Do not treat the documentation-only commit as validated until Test completes successfully and CTest reports 17/17.
+
+
+---
+
+## CI #653 — FINAL PASS ON EXACT PR SOURCE HEAD
+
+
+Date: 2026-12-23
+
+- Workflow run: [#653](https://github.com/nguyennhk04work-prog/Football-Simulation-Game/actions/runs/51309618010)
+- Run ID: `51309618010`; job ID: `158505114081` (`build-and-test`).
+- Exact PR source HEAD: `a46cec29d2ebfbddffbafc3986d8c11ed457acab`.
+- GitHub Actions checked out merge ref: `8e3264d4ed8d2b37abd7aa1c469d7a619221c540`, merging that exact source HEAD into base `2c6ce78cc094e1a0ed87c34255476d16d67d2d09`.
+- Configure: PASS.
+- Build: PASS.
+- Test: PASS.
+- CTest: `100% tests passed, 0 tests failed out of 17`.
+- All 17 named test targets passed, including `match_simulation_tests` and `match_ball_control_trapping_tests`.
+- Check-run `158505114081`: completed / success; exact `head_sha` verified as `a46cec29d2ebfbddffbafc3986d8c11ed457acab`.
+
+This validates the documentation-only calibration clarification commit on the latest PR source HEAD. The invalid pre-touch acquisition-speed filter remains reverted; no runtime code change was introduced by this final documentation commit.
+
+### PR disposition at this checkpoint
+- PR #51: OPEN / DRAFT / NOT MERGED; latest source HEAD `a46cec29d2ebfbddffbafc3986d8c11ed457acab`.
+- GitHub metadata: `mergeable=true`, `mergeable_state=clean`; this is not equivalent to review approval or permission to merge.
+- CI #653 is green on the exact PR source HEAD and its merge ref.
+- No review submission, ready-for-review transition, or merge action was performed.
+- Branch-protection / required-check policy remains unverified because the integration's branch-protection API request previously returned HTTP 403.
+- PR #52 remains blocked pending explicit disposition of PR #51.
+
+### Next actions
+1. Perform final PR review/disposition; keep PR #51 draft/open unless the user explicitly authorizes changing that state.
+2. Do not merge without explicit user approval.
+3. Keep PR #52 blocked until PR #51 is dispositioned.
+4. Treat the shared Trap API's validated-but-unused `ballMass` as a separate follow-up, not an unscoped change to this PR.
