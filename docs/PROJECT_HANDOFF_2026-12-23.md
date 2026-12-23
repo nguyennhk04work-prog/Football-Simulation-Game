@@ -1256,3 +1256,17 @@ Proceed with the next gameplay integration slice: add team identity to world/pla
 - Next slice: deterministic possession state/claim model, separating authoritative possession from perception; then integrate decision output into MatchSimulation as read-only decision query before action execution.
 - After that implement controlled action execution through PlayerMotion, then passing/shooting primitives.
 - Keep PRs #37–#40 open/draft; do not merge without explicit user approval.
+
+
+### PR #40 CI correction status
+
+Run #610 / ID `51287048676` on initial HEAD `3fa81869a2040f01100b3c53693aa71522ba174a`:
+- Configure PASS.
+- Build FAIL because two new regression test calls were in main() but the function definitions were missing.
+- Test SKIPPED.
+- The production library compiled and linked successfully; failure was in PlayerDecisionTests.cpp.
+
+Correction:
+- Added definitions for `testDecisionRejectsInconsistentTeamClassification` and `testDecisionRejectsOverflowedWorldTarget`.
+- Corrected exact branch HEAD: `00931a865f15e895710c705c0af49fef83696204`.
+- CI for the corrected SHA must complete Configure, Build and Test before PR #40 can be reported green.
