@@ -1369,3 +1369,14 @@ Run #612 / ID `51287558701` completed SUCCESS for exact HEAD `4fa1c3e3737b684653
 - Then implement action execution: MoveToBall/PressOpponent/Support via PlayerMotion inputs; HoldPosition by zeroing/holding input. Add bounded target-following and ensure decision does not bypass PlayerMotion constraints.
 - After movement execution, implement ball action selection and pass/shot targeting through BallInteraction with explicit caller parameters.
 - Keep PRs #37–#42 open/draft; no merge without explicit approval.
+
+
+### PR #42 exact-head CI confirmation
+
+Run #613 / ID `51288080820` completed SUCCESS for exact HEAD `fb07b7f8d6728f4f4d776c734220c1314085ab62`:
+- Configure PASS.
+- Build PASS.
+- Test PASS.
+- PR #42 remains OPEN, DRAFT, mergeable, unmerged; 6 commits ahead of PR #41 base, zero behind.
+- PR #41 exact HEAD `4fa1c3e3737b684653ce5214305a96f4387ba344` remains validated by run #612.
+- No merge and no main update.
