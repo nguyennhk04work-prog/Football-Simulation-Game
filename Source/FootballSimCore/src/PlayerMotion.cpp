@@ -29,6 +29,31 @@ namespace {
     return {normalized.x * scale, normalized.y * scale};
 }
 
+[[nodiscard]] double multiplyFiniteOrThrow(double lhs, double rhs, const char* label) {
+    if (lhs != 0.0 && rhs != 0.0 &&
+        std::abs(lhs) > std::numeric_limits<double>::max() / std::abs(rhs)) {
+        throw std::overflow_error(label);
+    }
+    const double result = lhs * rhs;
+    if (!finite(result)) {
+        throw std::overflow_error(label);
+    }
+    return result;
+}
+
+[[nodiscard]] double addFiniteOrThrow(double lhs, double rhs, const char* label) {
+    const double maximum = std::numeric_limits<double>::max();
+    if ((rhs > 0.0 && lhs > maximum - rhs) ||
+        (rhs < 0.0 && lhs < -maximum - rhs)) {
+        throw std::overflow_error(label);
+    }
+    const double result = lhs + rhs;
+    if (!finite(result)) {
+        throw std::overflow_error(label);
+    }
+    return result;
+}
+
 void validateVector(const Vec2& value, const char* label) {
     if (!value.isFinite()) {
         throw std::invalid_argument(label);
@@ -87,9 +112,15 @@ PlayerMotionState PlayerMotionSimulator::step(
         config_.maxAcceleration
     );
 
+    const double accelerationDeltaX = multiplyFiniteOrThrow(
+        acceleration.x, dtSeconds, "acceleration integration overflowed");
+    const double accelerationDeltaY = multiplyFiniteOrThrow(
+        acceleration.y, dtSeconds, "acceleration integration overflowed");
     Vec2 nextVelocity{
-        state.velocity.x + acceleration.x * dtSeconds,
-        state.velocity.y + acceleration.y * dtSeconds
+        addFiniteOrThrow(state.velocity.x, accelerationDeltaX,
+                         "velocity integration overflowed"),
+        addFiniteOrThrow(state.velocity.y, accelerationDeltaY,
+                         "velocity integration overflowed")
     };
     nextVelocity = clampMagnitude(nextVelocity, config_.maxSpeed);
 
@@ -97,9 +128,17 @@ PlayerMotionState PlayerMotionSimulator::step(
     // This keeps the prototype's braking semantics explicit and deterministic.
     if (input.brakingIntensity > 0.0) {
         const double speedBeforeBraking = nextVelocity.length();
-        const double speedReduction =
-            config_.maxBrakingDeceleration * input.brakingIntensity * dtSeconds;
-        const double speedAfterBraking = std::max(0.0, speedBeforeBraking - speedReduction);
+        const double effectiveDeceleration =
+            config_.maxBrakingDeceleration * input.brakingIntensity;
+        // Compare against stopping time before multiplying by dt. This avoids
+        // overflow for very large finite timesteps while preserving the
+        // no-reversal braking contract.
+        const double stoppingTime = effectiveDeceleration > 0.0
+            ? speedBeforeBraking / effectiveDeceleration
+            : std::numeric_limits<double>::infinity();
+        const double speedAfterBraking = dtSeconds >= stoppingTime
+            ? 0.0
+            : speedBeforeBraking - effectiveDeceleration * dtSeconds;
         if (speedBeforeBraking > 0.0) {
             const double scale = speedAfterBraking / speedBeforeBraking;
             nextVelocity = {nextVelocity.x * scale, nextVelocity.y * scale};
