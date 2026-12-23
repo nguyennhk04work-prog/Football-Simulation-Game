@@ -573,11 +573,78 @@ void testMultiBodyImpactConservesClosedSystemMomentumAndDissipatesEnergy() {
            "unilateral manifold impulses remain non-negative");
 }
 
+
+void testObliqueDynamicMultiTargetManifoldConservesMomentumAndIsPermutationInvariant() {
+    const CollisionBodyState ball{{-3.0, -4.0, 1.0}, 1.0};
+    const auto firstContact = constraint(301U, {1.0, 0.0, 0.0}, {}, 1.0);
+    const auto secondContact = constraint(
+        302U, {0.6, 0.8, 0.0}, {}, 0.5);
+    const auto forward = solveNormalImpactManifold(
+        ball, {firstContact, secondContact}, 0.0, 256U, 1e-10);
+    const auto reversed = solveNormalImpactManifold(
+        ball, {secondContact, firstContact}, 0.0, 256U, 1e-10);
+
+    expect(forward.status == ManifoldSolveStatus::Converged &&
+               reversed.status == ManifoldSolveStatus::Converged,
+           "oblique two-target dynamic manifold converges under either input order");
+    expect(forward.targetVelocities.size() == 2U &&
+               reversed.targetVelocities.size() == 2U,
+           "oblique manifold returns both dynamic target velocities");
+    if (forward.targetVelocities.size() != 2U ||
+        reversed.targetVelocities.size() != 2U) return;
+
+    expect(close(forward.ballVelocity.x, reversed.ballVelocity.x) &&
+               close(forward.ballVelocity.y, reversed.ballVelocity.y) &&
+               close(forward.ballVelocity.z, reversed.ballVelocity.z),
+           "oblique coupled solution is invariant to contact input permutation");
+    expect(close(forward.targetVelocities[0].x, reversed.targetVelocities[1].x) &&
+               close(forward.targetVelocities[0].y, reversed.targetVelocities[1].y) &&
+               close(forward.targetVelocities[1].x, reversed.targetVelocities[0].x) &&
+               close(forward.targetVelocities[1].y, reversed.targetVelocities[0].y),
+           "oblique target velocities remain associated with stable target identities");
+
+    const double momentumBeforeX = ball.velocity.x + 1.0 * 0.0 + 2.0 * 0.0;
+    const double momentumBeforeY = ball.velocity.y + 1.0 * 0.0 + 2.0 * 0.0;
+    const double momentumBeforeZ = ball.velocity.z;
+    const double momentumAfterX = forward.ballVelocity.x +
+        forward.targetVelocities[0].x + 2.0 * forward.targetVelocities[1].x;
+    const double momentumAfterY = forward.ballVelocity.y +
+        forward.targetVelocities[0].y + 2.0 * forward.targetVelocities[1].y;
+    const double momentumAfterZ = forward.ballVelocity.z +
+        forward.targetVelocities[0].z + 2.0 * forward.targetVelocities[1].z;
+    expect(close(momentumAfterX, momentumBeforeX) &&
+               close(momentumAfterY, momentumBeforeY) &&
+               close(momentumAfterZ, momentumBeforeZ),
+           "oblique closed three-body manifold conserves total momentum");
+
+    const double energyBefore = 0.5 *
+        (ball.velocity.x * ball.velocity.x +
+         ball.velocity.y * ball.velocity.y +
+         ball.velocity.z * ball.velocity.z);
+    const double energyAfter = 0.5 *
+        (forward.ballVelocity.x * forward.ballVelocity.x +
+         forward.ballVelocity.y * forward.ballVelocity.y +
+         forward.ballVelocity.z * forward.ballVelocity.z) +
+        0.5 * (forward.targetVelocities[0].x * forward.targetVelocities[0].x +
+               forward.targetVelocities[0].y * forward.targetVelocities[0].y +
+               forward.targetVelocities[0].z * forward.targetVelocities[0].z) +
+        (forward.targetVelocities[1].x * forward.targetVelocities[1].x +
+         forward.targetVelocities[1].y * forward.targetVelocities[1].y +
+         forward.targetVelocities[1].z * forward.targetVelocities[1].z);
+    expect(energyAfter <= energyBefore + 1e-9,
+           "zero-restitution oblique manifold does not create kinetic energy");
+    expect(forward.accumulatedNormalImpulses.size() == 2U &&
+               forward.accumulatedNormalImpulses[0] >= 0.0 &&
+               forward.accumulatedNormalImpulses[1] >= 0.0,
+           "oblique unilateral contact impulses remain non-negative");
+}
+
 }  // namespace
 
 int main() {
     testOrthogonalImpactContactsConverge();
     testMultiBodyImpactConservesClosedSystemMomentumAndDissipatesEnergy();
+    testObliqueDynamicMultiTargetManifoldConservesMomentumAndIsPermutationInvariant();
     testImpactRestitutionIsAppliedOnce();
     testDynamicTargetReceivesOppositeImpulse();
     testInputPermutationDoesNotChangeSolution();
