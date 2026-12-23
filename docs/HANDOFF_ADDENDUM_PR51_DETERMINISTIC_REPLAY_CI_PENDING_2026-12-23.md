@@ -1240,3 +1240,51 @@ It did **not** check `acquisitionMaxRelativeSpeed`, even though the subsequent p
 - Build: IN PROGRESS at latest poll.
 - Test: PENDING.
 - This is the correct exact-head workflow for both corrective commits. Poll to terminal and inspect the test summary before making any success claim.
+
+
+---
+
+## Session update — CI #649 failure and reversal of invalid speed gate
+
+Date: 2026-12-23
+
+### CI #649 — FAILED on tested PR merge ref
+- Run ID: `51308685242`; job ID: `158501883895`.
+- PR head under test: `80182b253019574f1df676cf5126203f609c8a2f`.
+- Actions checked out merge ref `8df733c1461e50b552b937e060f83e208ee26e59` (PR head merged into base).
+- Configure: PASS.
+- Build: PASS.
+- Test: FAIL.
+- CTest: 16/17 targets passed; `match_simulation_tests` failed with 20 assertions.
+- Failures affected existing first-touch acquisition/retention, PlayerMotion reception, separated re-contact, competing contact, transfer, and deterministic selection tests.
+
+### Root cause
+The added pre-touch filter compared incoming `candidate.relativeSpeed` against `acquisitionMaxRelativeSpeed`. This was conceptually wrong: controlled first touch is itself the mechanism that reduces relative velocity so the subsequent possession update can satisfy its acquisition speed threshold. Applying the post-touch acquisition threshold before the trap rejects legitimate receptions and breaks existing scenarios.
+
+This CI result disproves the attempted semantics correction. The previous statement that first-touch eligibility must be gated by the pre-touch acquisition speed threshold is withdrawn.
+
+### Reversal commits
+1. Test removal commit: `62429b7cb39f35ad514e070274a4b8c26bdef24a`
+   - Removed the invalid `testFirstTouchRejectsContactAbovePossessionAcquisitionSpeed` and its registration.
+   - Existing tests and assertions remain unchanged.
+   - Test file blob fetch-back: `a49c16b9d09da6e6b9adcd460433f80f2ea53c4b`.
+
+2. Production reversal commit: `1e3bfef5714c70343a2190b41eab25ea63a24926`
+   - Removed the pre-touch `acquisitionMaxRelativeSpeed` rejection.
+   - Restores the previously green first-touch eligibility behavior.
+   - Production file blob fetch-back: `b0f6fed8a8506e35b3caed52e981f0194c9731d1`.
+
+### Current PR state
+- PR #51 remains OPEN / DRAFT / NOT MERGED.
+- Latest HEAD: `1e3bfef5714c70343a2190b41eab25ea63a24926`.
+- Base: `2c6ce78cc094e1a0ed87c34255476d16d67d2d09`.
+- No merge performed.
+- Exact-head check-runs query immediately after the reversal returned zero checks. CI for the restored HEAD is NOT YET VERIFIED.
+- CI #648 remains the last known green run, but validates only its earlier HEAD `e07d7c7331c512667661a4d36961072276ff60dd`.
+
+### Next actions
+1. Poll PR #51 check-runs for exact HEAD `1e3bfef5714c70343a2190b41eab25ea63a24926`.
+2. Require Configure, Build and Test PASS and 17/17 CTest targets.
+3. Do not add another speed gate without a distinct reception calibration field or an explicit physics contract.
+4. If a high-speed contact should be excluded from controlled reception, introduce a separate `BallReceptionConfig` threshold (with units, validation, documentation, and tests) rather than reusing post-touch possession acquisition speed. First establish product/physics semantics and test both sides of the threshold.
+5. Continue the remaining API/physics audit only after exact-head CI is green.
