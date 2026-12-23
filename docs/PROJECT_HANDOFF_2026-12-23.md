@@ -1208,3 +1208,51 @@ Proceed with the next gameplay integration slice: add team identity to world/pla
 - Begin with a small action vocabulary (hold, move-to-ball, support, press) and deterministic priority/tie-break rules; passing/shooting should follow only after possession/action primitives are ready.
 - Add regression tests for each decision branch and input-order determinism.
 - Keep all PRs open/draft until explicit merge approval.
+
+
+---
+
+## 26. Deterministic PlayerDecision AI baseline — PR #40 (2026-12-23)
+
+### PR and dependency
+- PR #40: https://github.com/nguyennhk04work-prog/Football-Simulation-Game/pull/40
+- Title: Add deterministic player decision and action selection
+- Branch: `feature/player-decision-ai`
+- HEAD: `3fa81869a2040f01100b3c53693aa71522ba174a`
+- Base: `feature/match-player-perception` at `c32c60e8c0113e7e42a279209fdd25ae88a9c112`
+- Compare: 6 commits ahead, zero behind; 4 files changed.
+- PR OPEN, DRAFT, mergeable, unmerged.
+- PR #39 remains OPEN/DRAFT/unmerged; dependency chain is preserved.
+
+### Files
+- `Source/FootballSimCore/include/FootballSimCore/PlayerDecision.h`
+- `Source/FootballSimCore/src/PlayerDecision.cpp`
+- `Tests/FootballSimCore/PlayerDecisionTests.cpp`
+- `CMakeLists.txt`
+
+### API
+- `PlayerDecisionAction`: HoldPosition, MoveToBall, Support, PressOpponent.
+- `PlayerDecisionContext`: team ID, optional possession team ID, current world position, caller-supplied support destination.
+- `PlayerDecision`: selected action, world-space target position, optional stable target player ID.
+- Pure function: `decidePlayerAction(context, perception)`.
+- No simulation mutation and no movement/physics execution.
+
+### Initial deterministic policy
+1. Own team possession -> Support at explicit caller-supplied tactical destination.
+2. Opponent possession -> Press nearest perceived opponent; if none visible -> HoldPosition.
+3. Possession unknown/contested -> MoveToBall if ball visible; otherwise HoldPosition.
+- Possession is explicit context, not inferred by this PR.
+- No passing/shooting, role selection, tactical formation or player ratings yet.
+
+### Validation and regression
+- Nine tests cover all four action outcomes, target reconstruction, stable target ID, input-order independence, invalid/non-finite data, team-classification consistency and target overflow.
+- CMake registers source in football_sim_core and executable player_decision_tests in CTest.
+- Exact HEAD: `3fa81869a2040f01100b3c53693aa71522ba174a`.
+- CI state at handoff preparation: query exact-head pull_request workflow; previous lookup returned no run yet. Do not claim CI pass until exact HEAD run is completed and Configure/Build/Test are all PASS.
+
+### Next actions
+- Poll exact-head CI for PR #40. Fix any compiler/test failures and re-run on corrected HEAD.
+- Review action semantics and tests after CI.
+- Next slice: deterministic possession state/claim model, separating authoritative possession from perception; then integrate decision output into MatchSimulation as read-only decision query before action execution.
+- After that implement controlled action execution through PlayerMotion, then passing/shooting primitives.
+- Keep PRs #37–#40 open/draft; do not merge without explicit user approval.
