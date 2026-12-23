@@ -1687,3 +1687,16 @@ Run #618 / ID `51289921020` completed SUCCESS for exact HEAD `f3f97ae41a0a63aaba
 3. Re-fetch PR #48 metadata and exact-head workflow.
 4. Update this handoff with final SHA/run ID and fetch it back.
 5. Next feature: PR #49 Shooting Execution, stacked on validated PR #48.
+
+
+### PR #48 exact-head CI validation
+
+- Exact HEAD validated: `ee6fb6c0b32476759e35d4affe991cd7680ad4c2`.
+- CI Run #621 / ID `51292053906`: completed SUCCESS on that exact SHA.
+- Configure: PASS.
+- Build: PASS.
+- Test: PASS.
+- PR #48 re-fetch at validation: OPEN, DRAFT, MERGEABLE, not merged.
+- Base branch: `feature/match-pass-execution`; base SHA: `33f2d3ed10e93bee76de7df21e3095727dbfc9f2`.
+- PR #47 remains the validated dependency; no PR merged and main unchanged.
+- PR #49 (shooting execution) is the next planned work item.
