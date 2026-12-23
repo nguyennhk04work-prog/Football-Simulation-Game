@@ -120,12 +120,7 @@ CertifiedCCDResult queryCertifiedAcceleratedSphereAgainstPlane(
     const auto radius = pointInterval(movingRadius);
     const auto radiusTimesNormalLength = radius
         ? detail::intervalMultiply(*radius, *normalLengthBounds) : std::nullopt;
-    const double normalLength = std::sqrt(
-        plane.normal.x * plane.normal.x +
-        plane.normal.y * plane.normal.y +
-        plane.normal.z * plane.normal.z);
-    if (!radiusTimesNormalLength || !std::isfinite(normalLength) ||
-        normalLength <= 0.0) return uncertain();
+    if (!radiusTimesNormalLength) return uncertain();
     const auto normalVelocity = dotInterval(plane.normal, initialVelocity);
     const auto normalAcceleration = dotInterval(plane.normal, acceleration);
     const auto duration = pointInterval(durationSeconds);
