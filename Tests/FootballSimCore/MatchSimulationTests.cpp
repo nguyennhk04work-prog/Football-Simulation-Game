@@ -668,6 +668,77 @@ void testMatchSimulationDoesNotAcquireFromProximityWithoutContact() {
            "nearby player without committed physical contact does not acquire possession");
 }
 
+
+void testMatchSimulationDecisionQueryMovesTowardBallWithoutPossession() {
+    MatchSimulationConfig config{};
+    config.match.halfDurationSeconds = 2.0;
+    config.restitution = 0.0;
+    config.frictionCoefficient = 0.0;
+    config.maxContactIterations = 8U;
+
+    MatchSimulationInitialState initial{};
+    initial.ball = {{3.0, 0.0, 0.0}, 0.2};
+    initial.ballBody = {{}, 1.0};
+    initial.players = {
+        {100U, {{0.0, -0.5, 0.0}, {0.0, 0.5, 0.0}, 0.2},
+         {{}, 1.0}, {}, 1U}
+    };
+
+    MatchSimulation simulation(config, initial);
+    const auto decision = simulation.decisionForPlayer(
+        100U, {10.0, 6.28318530717958647692}, {5.0, 5.0});
+    expect(decision.action == PlayerDecisionAction::MoveToBall,
+           "match decision query moves toward visible ball when possession is unknown");
+    near(decision.targetPosition.x, 3.0,
+         "match decision query reconstructs authoritative ball world X");
+    near(decision.targetPosition.y, 0.0,
+         "match decision query reconstructs authoritative ball world Y");
+    throws([&] {
+        (void)simulation.decisionForPlayer(
+            999U, {10.0, 6.28318530717958647692}, {0.0, 0.0});
+    }, "decision query rejects unknown player ID");
+}
+
+void testMatchSimulationDecisionQueryUsesAuthoritativePossessionAndTeamIdentity() {
+    MatchSimulationConfig config{};
+    config.match.halfDurationSeconds = 2.0;
+    config.restitution = 0.0;
+    config.frictionCoefficient = 0.0;
+    config.maxContactIterations = 8U;
+    config.ballPossession = BallPossessionConfig{0.2, 1.0, 0.5, 2.0, 0.0};
+
+    MatchSimulationInitialState initial{};
+    initial.ball = {{-1.0, 0.0, 0.0}, 0.25};
+    initial.ballBody = {{2.0, 0.0, 0.0}, 1.0};
+    initial.players = {
+        {100U, {{-2.0, -0.5, 0.0}, {-2.0, 0.5, 0.0}, 0.25},
+         {{}, 0.0}, {}, 1U},
+        {200U, {{0.0, -0.5, 0.0}, {0.0, 0.5, 0.0}, 0.25},
+         {{}, 0.0}, {}, 2U}
+    };
+
+    MatchSimulation simulation(config, initial);
+    simulation.kickOff();
+    (void)simulation.tick(0.5);
+    expect(simulation.ballPossessionState().ownerTeamId &&
+           *simulation.ballPossessionState().ownerTeamId == 2U,
+           "opponent team owns the ball after committed contact");
+
+    const auto defenderDecision = simulation.decisionForPlayer(
+        100U, {10.0, 6.28318530717958647692}, {-3.0, 0.0});
+    expect(defenderDecision.action == PlayerDecisionAction::PressOpponent,
+           "decision query selects press against authoritative opponent possession");
+    expect(defenderDecision.targetPlayerId && *defenderDecision.targetPlayerId == 200U,
+           "press target comes from perceived stable opponent ID");
+
+    const auto ownerDecision = simulation.decisionForPlayer(
+        200U, {10.0, 6.28318530717958647692}, {3.0, 0.0});
+    expect(ownerDecision.action == PlayerDecisionAction::Support,
+           "decision query selects support for the possessing team");
+    near(ownerDecision.targetPosition.x, 3.0,
+         "support uses explicit caller-provided world-space destination");
+}
+
 int main() {
     testTickIntegratesWorldAndMatchClockTogether();
     testSecondHalfContinuesWorldAndMatchClock();
@@ -688,6 +759,8 @@ int main() {
     testMatchSimulationBuildsPerceptionFromCommittedWorldAndTeamState();
     testMatchSimulationAcquiresAndRetainsPossessionFromCommittedContact();
     testMatchSimulationDoesNotAcquireFromProximityWithoutContact();
+    testMatchSimulationDecisionQueryMovesTowardBallWithoutPossession();
+    testMatchSimulationDecisionQueryUsesAuthoritativePossessionAndTeamIdentity();
     if (failures != 0) {
         std::cerr << failures << " test assertion(s) failed\n";
         return 1;
