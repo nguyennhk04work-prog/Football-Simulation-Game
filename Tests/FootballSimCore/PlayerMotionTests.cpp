@@ -244,6 +244,18 @@ void testBrakingWithExtremeFiniteTimestepStopsWithoutOverflow() {
                "extreme finite braking timestep stops without reversing");
 }
 
+void testHeadingReachesTargetWithExtremeFiniteTurnBudget() {
+    const double maximum = std::numeric_limits<double>::max();
+    const PlayerMotionSimulator simulator({0.0, 0.0, maximum});
+    const auto next = simulator.step(
+        {},
+        {{}, 1.25},
+        maximum
+    );
+    expectNear(next.headingRadians, 1.25,
+               "extreme finite turn budget reaches the normalized target without non-finite heading");
+}
+
 void testHeadingDifferenceHandlesExtremeFiniteAngles() {
     const double maximum = std::numeric_limits<double>::max();
     const PlayerMotionSimulator simulator({0.0, 0.0, 1.0});
@@ -278,6 +290,7 @@ int main() {
     testAccelerationIntegrationRejectsOverflowBeforeProducingInvalidVelocity();
     testPositionIntegrationRejectsOverflow();
     testBrakingWithExtremeFiniteTimestepStopsWithoutOverflow();
+    testHeadingReachesTargetWithExtremeFiniteTurnBudget();
     testHeadingDifferenceHandlesExtremeFiniteAngles();
 
     if (failures != 0) {
