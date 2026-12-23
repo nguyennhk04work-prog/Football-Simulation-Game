@@ -319,3 +319,7 @@ The first PR workflow run `51241197447` checked out the PR merge commit `ddda87a
 - Correction commit: `cafa554b3e857dd3acb893f371ba3ad9fcb9ace3`.
 - The failed run did **not** execute CTest; no regression result is available.
 - A fresh PR workflow for the corrected head must complete Build and Test before the candidate can be considered verified.
+
+
+### Corrected-head CI status (2026-12-23)
+After correction commit `cafa554b3e857dd3acb893f371ba3ad9fcb9ace3`, a fresh pull-request run `51241301014` (run number 504) was created for PR #21. It has entered `in_progress`; at the latest poll, the job was still in setup and had not yet reported Build or Test results. Treat this as pending, not passing.
