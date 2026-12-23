@@ -731,7 +731,8 @@ int main() {
     testAcceleratedSphereCapsuleMatchesLinearAndTranslatingCases();
     testAcceleratedSphereCapsuleDegenerateAndInvalidCases();
     testAcceleratedSphereCapsuleInitialTouchAndLaterRecontact();
-    testAcceleratedSphereCapsuleSmallAccelerationAndLargeCoordinates();\n    testAcceleratedSphereCapsuleSmallScaleSeparatedCaseIsNotAHit();
+    testAcceleratedSphereCapsuleSmallAccelerationAndLargeCoordinates();
+    testAcceleratedSphereCapsuleSmallScaleSeparatedCaseIsNotAHit();
     testAcceleratedSphereCapsuleRejectsNonFiniteAndOverflowInputs();
     testMutualCollisionFiltering();
     testSphereSphereOverlapGeometry();
