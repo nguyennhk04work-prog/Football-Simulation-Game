@@ -34,7 +34,7 @@ using IntervalVector = std::array<NumericInterval, 3>;
     return ab ? detail::intervalAdd(*ab, c) : std::nullopt;
 }
 
-[[nodiscard]] OptionalInterval clampedSegmentProjection(
+[[nodiscard]] OptionalInterval rawSegmentProjection(
     const IntervalVector& relativePosition, const IntervalVector& segment,
     const NumericInterval& segmentSquared) noexcept {
     if (segmentSquared.upper <= 0.0L) return NumericInterval{0.0L, 0.0L};
@@ -45,12 +45,23 @@ using IntervalVector = std::array<NumericInterval, 3>;
     if (!x || !y || !z) return std::nullopt;
     const auto numerator = sum3(*x, *y, *z);
     if (!numerator) return std::nullopt;
-    const auto raw = detail::intervalDivide(*numerator, segmentSquared);
-    if (!raw) return std::nullopt;
-    if (raw->upper <= 0.0L) return NumericInterval{0.0L, 0.0L};
-    if (raw->lower >= 1.0L) return NumericInterval{1.0L, 1.0L};
-    return NumericInterval{std::max(0.0L, raw->lower),
-                           std::min(1.0L, raw->upper)};
+    return detail::intervalDivide(*numerator, segmentSquared);
+}
+
+[[nodiscard]] OptionalInterval clampSegmentProjection(
+    const NumericInterval& raw) noexcept {
+    if (!raw.isValid()) return std::nullopt;
+    if (raw.upper <= 0.0L) return NumericInterval{0.0L, 0.0L};
+    if (raw.lower >= 1.0L) return NumericInterval{1.0L, 1.0L};
+    return NumericInterval{std::max(0.0L, raw.lower),
+                           std::min(1.0L, raw.upper)};
+}
+
+[[nodiscard]] OptionalInterval clampedSegmentProjection(
+    const IntervalVector& relativePosition, const IntervalVector& segment,
+    const NumericInterval& segmentSquared) noexcept {
+    const auto raw = rawSegmentProjection(relativePosition, segment, segmentSquared);
+    return raw ? clampSegmentProjection(*raw) : std::nullopt;
 }
 
 [[nodiscard]] std::optional<IntervalVector> residualFromSegment(
@@ -74,7 +85,8 @@ using IntervalVector = std::array<NumericInterval, 3>;
     const IntervalVector& relativeStart, const IntervalVector& relativeVelocity,
     const IntervalVector& acceleration, const IntervalVector& segment,
     const NumericInterval& segmentSquared, const NumericInterval& combinedRadius,
-    long double duration, const NumericInterval& time) noexcept {
+    long double duration, const NumericInterval& time,
+    NumericInterval* rawProjectionBounds = nullptr) noexcept {
     if (!time.isValid() || !std::isfinite(duration) || duration < 0.0L) {
         return std::nullopt;
     }
@@ -123,6 +135,10 @@ using IntervalVector = std::array<NumericInterval, 3>;
         if (!enclosure) return std::nullopt;
         q[i] = *enclosure;
     }
+
+    const auto rawProjection = rawSegmentProjection(q, segment, segmentSquared);
+    if (!rawProjection) return std::nullopt;
+    if (rawProjectionBounds) *rawProjectionBounds = *rawProjection;
 
     const auto residual = residualFromSegment(q, segment, segmentSquared);
     if (!residual) return std::nullopt;
@@ -278,6 +294,24 @@ CertifiedCCDResult queryCertifiedAcceleratedSphereAgainstTranslatingCapsule(
         const int rightSign = strictSign(*right);
         const long double width = item.interval.upper - item.interval.lower;
         if (leftSign > 0 && rightSign < 0 && width <= maxWidth) {
+            // The root bracket must remain inside one capsule feature region.
+            // A bracket spanning cap-A/body or body/cap-B cannot use a midpoint
+            // projection as if it described the whole contact interval.
+            NumericInterval projectionBounds{};
+            if (!evaluateClearance(relativeStart, relativeVelocity,
+                    accelerationI, segment, segmentSquared, *combinedRadius,
+                    static_cast<long double>(durationSeconds), item.interval,
+                    &projectionBounds)) {
+                return uncertainResult();
+            }
+            const bool capAStable = projectionBounds.upper <= 0.0L;
+            const bool cylinderStable =
+                projectionBounds.lower >= 0.0L && projectionBounds.upper <= 1.0L;
+            const bool capBStable = projectionBounds.lower >= 1.0L;
+            if (!capAStable && !cylinderStable && !capBStable) {
+                return uncertainResult();
+            }
+
             const long double middle = item.interval.lower + width * 0.5L;
             const long double physicalTime = middle * durationSeconds;
             const long double bx = static_cast<long double>(startCenter.x) +
