@@ -321,11 +321,11 @@ void testAdaptiveRetryDiscardsPartialAttemptAndConservesTickTime() {
     config.restitution = 1.0;
     config.frictionCoefficient = 0.0;
     config.maxContactIterations = 1U;
-    config.staticPlane = PlaneCollider{{1.0, 0.0, 0.0}, -0.65};
+    config.staticPlane = PlaneCollider{{1.0, 0.0, 0.0}, -0.1};
     config.maximumPlayerMotionSubstepSeconds = 1.0;
     config.minimumPlayerMotionSubstepSeconds = 0.125;
     config.maximumPlayerMotionRetries = 1U;
-    config.ballPossession = BallPossessionConfig{0.6, 5.0, 1.0, 5.0, 0.0};
+    config.ballPossession = BallPossessionConfig{0.6, 5.0, 2.0, 5.0, 0.0};
     config.ballReception = BallReceptionConfig{1.0, 0.5};
     config.playerMotionControllers = {
         {5U, {0.0, 0.0, 0.0, 0.0}, 0.0, {{}, std::nullopt, 0.0}}
@@ -358,7 +358,7 @@ void testAdaptiveRetryDiscardsPartialAttemptAndConservesTickTime() {
                "second committed substep retains the plane contact");
         near(result.events[0].timeSeconds, 0.375,
              "first contact time is relative to the full tick");
-        near(result.events[1].timeSeconds, 0.55,
+        near(result.events[1].timeSeconds, 0.925,
              "retried substep event time is offset by committed time");
     }
     expect(result.possessionEvents.size() == 1U,
