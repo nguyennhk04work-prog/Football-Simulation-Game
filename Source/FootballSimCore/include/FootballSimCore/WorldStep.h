@@ -14,6 +14,8 @@ struct WorldPlayerBody {
     CapsuleCollider capsule{};
     CollisionBodyState body{};
     CollisionFilter filter{};
+    // Stable team identity used by gameplay/perception layers; zero is an explicit default.
+    std::uint32_t teamId{};
 };
 
 struct WorldStepInput {

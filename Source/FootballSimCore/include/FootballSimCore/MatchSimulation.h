@@ -2,6 +2,7 @@
 
 #include "FootballSimCore/MatchCore.h"
 #include "FootballSimCore/PlayerMotion.h"
+#include "FootballSimCore/PlayerPerception.h"
 #include "FootballSimCore/WorldStep.h"
 
 #include <cstddef>
@@ -76,6 +77,10 @@ public:
     [[nodiscard]] const CollisionBodyState& ballBody() const noexcept;
     [[nodiscard]] const std::vector<WorldPlayerBody>& players() const noexcept;
     [[nodiscard]] const PlayerMotionState* playerMotionState(std::uint64_t playerId) const noexcept;
+    [[nodiscard]] PlayerPerceptionSnapshot perceptionForPlayer(
+        std::uint64_t playerId,
+        const PlayerPerceptionConfig& perceptionConfig
+    ) const;
 
 private:
     struct PlayerMotionRuntime {
