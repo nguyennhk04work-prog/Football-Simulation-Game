@@ -303,3 +303,7 @@ README và recursive tree nhất quán rằng C++ simulation core đã tồn t�
 - This is a remediation candidate, **not a verified fix**. The new regression has not yet been executed; no claims are made about passing tests, tangency preservation, or numerical certification.
 - PR #21 remains Draft/Open and is not merged. Main remains unchanged.
 - Further required review: tangencies, exact interval endpoints, repeated roots, coefficient underflow during polynomial construction, extreme dynamic range, and complete CTest on the exact PR head.
+
+
+### Follow-up refinement to the CCD candidate (2026-12-23)
+After reviewing the first patch, the candidate was tightened further: `evalScale()` now returns the local sum of absolute polynomial terms at the queried x **without a floor of 1**, and `nearZero()` explicitly handles a zero evaluation scale. This matters because coefficient normalization alone does not prevent an endpoint residual from being small relative to the local value scale when higher-order terms vanish at that endpoint. The branch now combines coefficient normalization with a local, floor-free evaluation scale. This remains unverified until the exact latest PR head is built and its full tests are executed.
