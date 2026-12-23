@@ -328,6 +328,51 @@ void testPlayerTranslationRejectsNonFiniteDisplacementAndPosition() {
            "finite capsule endpoint and displacement cannot overflow translated position");
 }
 
+void testAcceleratedCcdDoesNotRejectRepresentablePostContactMotion() {
+    // This regression requires an extended-range long double implementation.
+    // On platforms where long double has double's exponent range (notably MSVC),
+    // the current CCD polynomial representation cannot represent the full
+    // relative displacement either, so this scenario is not portable there.
+    if (std::numeric_limits<long double>::max_exponent <=
+        std::numeric_limits<double>::max_exponent) {
+        return;
+    }
+
+    constexpr double playerSpeed = 1.3e308;
+    WorldStepInput input{
+        2.0, {{0.0, 0.0, 0.0}, 0.25}, {{}, 1.0},
+        {}, {player(1U, -1.0, playerSpeed, 1.0)},
+        0.0, 0.0, 4U, 42U
+    };
+    input.ballAcceleration = {0.0, 0.0, 1.0e-300};
+
+    // The full pre-impact player displacement overflows double, but the
+    // accelerated CCD finds an early impact. With zero restitution and equal
+    // inverse masses, both post-impact velocities are approximately half speed;
+    // their remaining-interval displacements are representable.
+    expect(!std::isfinite(playerSpeed * input.durationSeconds),
+           "regression setup has an overflowing full-interval player displacement");
+
+    const auto result = stepWorld(input);
+    expect(result.status == WorldStepStatus::Completed,
+           "accelerated CCD completes when only the unused full displacement overflows");
+    expect(result.events.size() == 1U,
+           "accelerated CCD records the early player impact exactly once");
+    expect(result.elapsedSeconds == input.durationSeconds &&
+           result.remainingSeconds == 0.0,
+           "accelerated CCD conserves the complete requested duration");
+    expect(result.ballBody.velocity.isFinite() &&
+           result.players.front().body.velocity.isFinite(),
+           "post-impact ball and player velocities remain finite");
+    expect(std::abs(result.players.front().body.velocity.x) < playerSpeed &&
+           std::abs(result.ballBody.velocity.x) < playerSpeed,
+           "collision response reduces both velocities enough for safe remainder motion");
+    expect(result.ball.center.isFinite() &&
+           result.players.front().capsule.segmentStart.isFinite() &&
+           result.players.front().capsule.segmentEnd.isFinite(),
+           "post-impact remainder advances finite ball and capsule positions");
+}
+
 void testDuplicateIdsRejected() {
     WorldStepInput input{0.1, {{}, 0.25}, {{}, 1.0}, {},
                          {player(4, 1.0, 0.0), player(4, 2.0, 0.0)}, 0.0, 0.0, 2};
@@ -355,6 +400,7 @@ int main() {
     testAcceleratedTouchingBallCanAccelerateAwayFromPlayer();
     testAcceleratedBallRejectsUnsupportedRestingContact();
     testPlayerTranslationRejectsNonFiniteDisplacementAndPosition();
+    testAcceleratedCcdDoesNotRejectRepresentablePostContactMotion();
     testDuplicateIdsRejected();
     if (failures != 0) { std::cerr << failures << " test assertion(s) failed\n"; return 1; }
     std::cout << "World step: all tests passed\n";
