@@ -107,6 +107,9 @@
 - These changes are on PR #7 only; `main` is unchanged. Latest PR #7 head is `4034719fb46173277d6c6d19a13d0c08334cdef5`.
 - **Validation pending:** GitHub Actions currently has no run associated with this latest head. The new fixes/tests are not CI-verified and must not be marked PASS.
 
+
+- Comparative source check of PR #2 found the same two plane-specific risks in its separate implementation: initial-overlap contact geometry uses the sphere-bottom point rather than projection onto the plane, and World-Step has no matching fail-closed guard before suppressing a zero-time plane contact with no impulse. These corrections have **not** been applied to PR #2. If PR #2 is selected, port the behavioral fix and regression coverage against its API; do not copy PR #7 implementation files wholesale.
+
 ### Updated disposition
 - Keep PR #2, PR #7, and PR #19 Draft and unmerged.
 - Do not start integrating the DOC-100 stacked chain into a selected DOC-093 implementation until the owner-approved reconciliation decision is documented and the latest code/tests have passed CI.
