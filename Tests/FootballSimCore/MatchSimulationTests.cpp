@@ -769,6 +769,7 @@ void testExecutePlayerDecisionConvertsFarTargetToBoundedAcceleration() {
          "far target does not request braking");
     expect(execution.movementInput.desiredHeadingRadians.has_value(),
            "far target supplies desired heading");
+    simulation.kickOff();
     (void)simulation.tick(0.1);
     expect(simulation.playerMotionState(100U)->velocity.x > 0.0,
            "executed decision changes player velocity through PlayerMotion");
@@ -799,6 +800,7 @@ void testExecutePlayerDecisionAppliesCalibratedBrakingNearTarget() {
          "near target coasts rather than accelerating into the target");
     near(execution.movementInput.brakingIntensity, 2.0 / 3.0,
          "braking ramps linearly between braking distance and arrival radius");
+    simulation.kickOff();
     (void)simulation.tick(0.1);
     expect(simulation.playerMotionState(100U)->velocity.x < 1.0,
            "PlayerMotion applies the generated braking request");
