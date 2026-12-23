@@ -152,17 +152,16 @@ std::optional<SweptSphereHit> sweepAcceleratedSphereAgainstTranslatingCapsule(
     // Scale the overlap tolerance from local geometry, not absolute world
     // coordinates. Translating an otherwise identical collision must not turn
     // a real penetration into a round-off-sized overlap.
-    const double geometryScale = std::max({
-        std::abs(startCenter.x - startCapsule.segmentStart.x),
-        std::abs(startCenter.y - startCapsule.segmentStart.y),
-        std::abs(startCenter.z - startCapsule.segmentStart.z),
-        std::abs(startCapsule.segmentEnd.x - startCapsule.segmentStart.x),
-        std::abs(startCapsule.segmentEnd.y - startCapsule.segmentStart.y),
-        std::abs(startCapsule.segmentEnd.z - startCapsule.segmentStart.z),
-        movingRadius, startCapsule.radius
-    });
+    // Initial-contact round-off is governed by the local contact scale.
+    // Including the capsule's full segment length here would let a very long
+    // capsule hide a small but representable radial penetration.
+    const double combinedRadius = movingRadius + startCapsule.radius;
+    const double initialSeparation = std::max(
+        0.0, combinedRadius - (initial ? initial->penetration : 0.0)
+    );
+    const double overlapScale = std::max(combinedRadius, initialSeparation);
     const double overlapTolerance =
-        64.0 * std::numeric_limits<double>::epsilon() * geometryScale;
+        64.0 * std::numeric_limits<double>::epsilon() * overlapScale;
     if (initial && initial->penetration > overlapTolerance)
         return SweptSphereHit{0.0,*initial};
     if (initial) {
