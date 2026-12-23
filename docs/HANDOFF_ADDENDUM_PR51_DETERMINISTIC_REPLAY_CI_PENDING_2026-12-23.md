@@ -721,3 +721,18 @@ No production source changed. Existing assertions were not weakened or removed.
 3. Only after pass, close the separated-recontact coverage gap.
 4. Continue the independent reception-enabled adaptive retry rollback fixture.
 5. Keep PR #51 open/draft; no merge absent explicit user approval.
+
+
+### CI #637 — corrected geometry commit
+- Run number: #637
+- Run ID: `51304318771`
+- Triggered for corrected feature HEAD `733e2c34fcad3c92f1e0e6f8cc83ddbd9d4087f7`.
+- Setup: PASS
+- Checkout: PASS
+- Configure: PASS
+- Build: IN PROGRESS at last poll
+- Test: PENDING
+- Overall conclusion: PENDING
+- Job ID: `158487005252`
+
+Poll this run before further fixture changes. The earlier CI #636 failure applies only to the previous geometry commit and must remain in the audit trail.
