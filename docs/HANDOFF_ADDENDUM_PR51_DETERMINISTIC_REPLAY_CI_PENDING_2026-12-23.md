@@ -1176,3 +1176,58 @@ This regression demonstrates that failed-attempt contact events are not committe
 - Source-level review checked both no-player-motion and PlayerMotion integration paths; first touch is applied only to completed/committed world results, before possession state is recomputed. In PlayerMotion retry flow, event and possession vectors are staged before persistent state commit.
 - Existing test suite passes all 17/17 targets on exact HEAD as documented above.
 - Review disposition: green CI is necessary but not equivalent to merge approval. Keep PR draft/open; do not merge. A final API/physics semantics review remains prudent before marking ready for review.
+
+
+---
+
+## Session update — first-touch acquisition-speed semantics correction
+
+Date: 2026-12-23
+
+### Confirmed API/physics finding
+During final semantics audit of PR #51, the controlled first-touch receiver filter in `MatchSimulation.cpp` was found to check:
+- committed physical ball/player contact;
+- `acquisitionMaxDistance`;
+- `minimumContactImpulse`;
+- current-owner exclusion.
+
+It did **not** check `acquisitionMaxRelativeSpeed`, even though the subsequent possession acquisition update uses that threshold. This allowed a contact that was too fast to acquire possession to nevertheless receive controlled-trap damping. That was inconsistent with the PR's stated contract that first touch is a controlled reception gated by possession acquisition eligibility.
+
+### Corrective commits
+1. Production commit: `1c1514ed2a543020d1ef4b12f745459c3fa061eb`
+   - File: `Source/FootballSimCore/src/MatchSimulation.cpp`
+   - Added `candidate.relativeSpeed > possession.acquisitionMaxRelativeSpeed` to the first-touch candidate rejection conditions.
+   - No other selection ordering or possession behavior changed.
+
+2. Regression test commit: `80182b253019574f1df676cf5126203f609c8a2f`
+   - File: `Tests/FootballSimCore/MatchSimulationTests.cpp`
+   - Added and registered `testFirstTouchRejectsContactAbovePossessionAcquisitionSpeed`.
+   - Fixture requires committed physical contact but sets acquisition relative-speed threshold below the committed collision's relative speed.
+   - Asserts no possession acquisition and no first-touch velocity damping by comparing against the same baseline simulation with reception disabled.
+   - No existing assertions removed or weakened.
+
+### Current exact PR state
+- PR #51 URL: https://github.com/nguyennhk04work-prog/Football-Simulation-Game/pull/51
+- Branch: `feature/pass-reception-first-touch`
+- Latest HEAD: `80182b253019574f1df676cf5126203f609c8a2f`
+- PR remains OPEN / DRAFT / NOT MERGED.
+- Base SHA: `2c6ce78cc094e1a0ed87c34255476d16d67d2d09`.
+- GitHub reports mergeable=true in latest PR metadata fetch.
+- No merge performed.
+
+### CI status — NOT YET VERIFIED
+- Immediate check-runs query for exact HEAD `80182b253019574f1df676cf5126203f609c8a2f` returned zero check runs.
+- Workflow-runs lookup for exact SHA with push event returned no runs.
+- Therefore CI #648 PASS on prior HEAD `e07d7c7331c512667661a4d36961072276ff60dd` does **not** validate these new commits.
+- Do not claim build or test success for current HEAD.
+- Next: inspect PR head check-runs again; if no workflow starts, inspect available workflow/permissions and use an authorized workflow trigger if available. Then require Configure, Build and Test PASS on the exact current HEAD.
+
+### Remaining semantics audit
+- `BallActionType::Trap` damps ball velocity relative to committed player velocity: `vNext = vPlayer + retention * (vBall - vPlayer)`. Retention 0 synchronizes velocity; retention 1 is a no-op. This is consistent with a calibrated relative-velocity trap primitive.
+- `ballMass` is validated by the shared ball-action API but is not used in the Trap velocity formula. This is currently harmless but is an API/calibration redundancy worth deciding deliberately; do not silently change the shared primitive in this PR without checking compatibility with `executeTrap`.
+- First-touch application occurs only after a successful committed WorldStep result in both simulation paths. In the controlled PlayerMotion path it is after world/motion reconciliation and before possession recomputation; failed adaptive attempts do not reach the handler.
+- Receiver tie-break remains deterministic: lower relative speed, then shorter surface distance, then lower stable player ID.
+- Current-owner retention is checked before selecting another receiver, so competing contact does not perturb the ball while the current owner remains within retention hysteresis.
+- The tick-level Retained event policy is still the refined policy validated by CI #648; do not alter it without a separate event-contract rationale.
+- PR #52 remains blocked until PR #51 is reviewed/dispositioned and its exact-head CI is green.
+
