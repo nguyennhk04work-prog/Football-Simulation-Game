@@ -307,3 +307,7 @@ README và recursive tree nhất quán rằng C++ simulation core đã tồn t�
 
 ### Follow-up refinement to the CCD candidate (2026-12-23)
 After reviewing the first patch, the candidate was tightened further: `evalScale()` now returns the local sum of absolute polynomial terms at the queried x **without a floor of 1**, and `nearZero()` explicitly handles a zero evaluation scale. This matters because coefficient normalization alone does not prevent an endpoint residual from being small relative to the local value scale when higher-order terms vanish at that endpoint. The branch now combines coefficient normalization with a local, floor-free evaluation scale. This remains unverified until the exact latest PR head is built and its full tests are executed.
+
+
+### CI state refresh — PR #21 (2026-12-23)
+A pull-request workflow was subsequently discovered for the latest fix head `d9dae4a37af174f7f76e386c13dc48038964cebe`: run `51241197447`, workflow **C++ Simulation Core**, job `build-and-test`. At the time of this update, setup/checkout/configure had completed successfully, the **Build** step was still in progress, and **Test** had not started. This supersedes the earlier observation that no run was returned; no pass/fail conclusion is available yet.
