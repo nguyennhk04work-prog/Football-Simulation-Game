@@ -1,7 +1,7 @@
 # DOC-009 — Danh mục tài liệu chuẩn của dự án
 
 - **Mã tài liệu:** DOC-009
-- **Phiên bản:** 1.5.27
+- **Phiên bản:** 1.5.28
 - **Trạng thái:** ĐÃ XÁC MINH
 - **Ngày cập nhật:** 2026-12-23
 - **Định nghĩa:** Danh mục tra cứu tài liệu chính thức trong kho dự án.
@@ -14,7 +14,7 @@
 | QLDA-001 | QUY_CHE_QUAN_LY_DU_AN.md | Quy chế quản lý dự án | 1.1.0 | ĐÃ DUYỆT |
 | QLDA-002 | SO_DANG_KY_QUYET_DINH.md | Sổ đăng ký quyết định | 1.0.2 | ĐÃ DUYỆT |
 | QLDA-003 | QUY_CHUAN_MA_VA_PHAN_LOAI.md | Quy chuẩn mã, trạng thái và phiên bản | 1.0.0 | ĐÃ DUYỆT |
-| QLDA-004 | BAO_CAO_TRANG_THAI_DU_AN.md | Báo cáo trạng thái dự án | 1.3.7 | ĐÃ XÁC MINH |
+| QLDA-004 | BAO_CAO_TRANG_THAI_DU_AN.md | Báo cáo trạng thái dự án | 1.3.22 | ĐÃ ĐỐI CHIẾU — PR #19 AUDIT BRANCH; CHỜ MERGE |
 | QLDA-005 | NHAT_KY_THAY_DOI.md | Nhật ký thay đổi dự án | 1.8.29 | ĐANG THEO DÕI |
 
 ## 2. Tài liệu dự án
@@ -132,7 +132,7 @@ Các tài liệu DOC-017 đến DOC-043 là hồ sơ phân tích/kiểm thử b�
 | DOC-073 | DOC-073_AUD002_W1_SCHEMA_V0_5_0_TYPED_EXTENSION_DRAFT.md | Mô tả schema JSON v0.5.0 draft cho cognition ATTACK_05/DEF_01 và shared first-touch; v0.1.8; có meta-schema, structural tests và draft-only semantic reference/chronology + first-touch identity/denominator/reachability/dedup-assertion + namespaced source-event idempotency guards, chưa nối production CLI | ADDITIVE DRAFT — STRUCTURAL + SEMANTIC TESTS IN CI; NOT DOMAIN APPROVED |
 
 
-| DOC-074 | DOC-074_AUD002_W1_SCENARIO_COVERAGE_MATRIX_AND_GAP_AUDIT.md | Ma trận coverage 67 scenario rows/13 fixture groups/14 attribute IDs; companion CSV tại data/measurement_contract/w1/coverage_matrix.csv; CC-05 CI #128 và coverage 10/67 executable; CC-01..CC-05 fully fixture-covered | 0.2.2 | ENGINEERING COVERAGE AUDIT — CHƯA DOMAIN/MEASUREMENT APPROVED |
+| DOC-074 | DOC-074_AUD002_W1_SCENARIO_COVERAGE_MATRIX_AND_GAP_AUDIT.md | Ma trận 67 scenario rows/13 fixture groups/14 attribute IDs; 50/67 production-v0.4 executable synthetic, 17/17 typed-draft fixture-backed (không tính production coverage), 0 design-only; domain/measurement và empirical validation còn mở | 0.3.0 | ENGINEERING COVERAGE AUDIT — CHƯA DOMAIN/MEASUREMENT APPROVED |
 
 | DOC-075 | DOC-075_CPP_SIMULATION_CORE_M0.md | Mô tả C++ simulation core độc lập engine: tích phân 2D, heading/turn-rate, braking/deceleration có giới hạn; CMake/CTest #1–#3 SUCCESS | 0.3.0 | ENGINE-INDEPENDENT PROTOTYPE BASELINE — CHỜ TÍCH HỢP UNREAL |
 
@@ -158,5 +158,5 @@ Các tài liệu DOC-017 đến DOC-043 là hồ sơ phân tích/kiểm thử b�
 | DOC-088 | DOC-088_WORLD_STEP_CONTACT_COORDINATOR_V1.md | Hợp đồng điều phối một bóng và N capsule cầu thủ: earliest TOI, response, remainder step, stable ID và iteration budget | 0.1.0 | IMPLEMENTED CANDIDATE — CI #73–#76 SUCCESS; GAMEPLAY VALIDATION OPEN |
 
 | DOC-092 | DOC-092_ACCELERATED_SPHERE_TRANSLATING_CAPSULE_CCD_PROPOSAL.md | CCD bóng gia tốc không đổi vs capsule tịnh tiến; piecewise quartic root isolation, query + World-Step integration và giới hạn numerical/resting-contact | 0.1.0 | IMPLEMENTED CANDIDATE — CI #111/#114/#115/#117/#118 SUCCESS; NUMERICAL/RESTING-CONTACT VALIDATION OPEN |
-| DOC-093 | DOC-093_ACCELERATED_CCD_NUMERICAL_CERTIFICATION_PROPOSAL.md | Đề xuất interval arithmetic outward-rounded, TOI bracket và trạng thái Hit/NoHit/Uncertain/InvalidInput cho accelerated CCD; chưa thay đổi runtime | 0.1.0 | PROPOSAL — CHỜ PROJECT OWNER DUYỆT |
+| DOC-093 | DOC-093_ACCELERATED_CCD_NUMERICAL_CERTIFICATION_PROPOSAL.md | Numerical certification cho accelerated CCD: interval arithmetic, conservative root isolation, typed outcome/TOI bracket và fail-closed World-Step; PR #2/#7 là implementation candidates cần reconcile | 0.1.0 | APPROVED FOR IMPLEMENTATION — NUMERICAL ACCEPTANCE / BRANCH RECONCILIATION OPEN |
 | DOC-094 | DOC-094_QUY_TRINH_KHOI_DONG_PHIEN_MOI_VA_PROMPT_TIEP_QUAN.md | Quy trình khởi động phiên mới, xác minh điểm tiếp tục, rà soát có truy vết và câu lệnh tiếp quản | 1.0.0 | ĐỀ XUẤT QUY TRÌNH SỬ DỤNG |

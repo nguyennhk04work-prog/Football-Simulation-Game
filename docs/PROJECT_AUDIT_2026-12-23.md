@@ -1,0 +1,91 @@
+# Project-wide audit — 2026-12-23
+
+- **Repository:** `nguyennhk04work-prog/Football-Simulation-Game`
+- **Audit baseline:** `main` at the snapshot inspected on 2026-12-23
+- **Workstream checkpoint:** DOC-100 Phase D11 / PR #18 (kept separate from `main`)
+- **Status:** First audit pass with targeted documentation/CI corrections; not a claim of exhaustive proof or production readiness.
+
+## 1. Corrections applied in this audit branch
+
+1. **Project status report (QLDA-004):** reconciled the approved UE 5.9 prototype decision, the existing portable C++ simulation core, its actual integration limits, and the current AUD-002 coverage counts. Explicitly distinguishes synthetic fixture coverage from empirical validation.
+2. **Roadmap:** corrected the stale statement that constant-acceleration and accelerated sphere-plane support had not been integrated into World-Step. DOC-092/DEC-028 accelerated sphere–translating-capsule integration is now described as an implementation candidate with open numerical/gameplay gates.
+3. **C++ CI:** changed the default core workflow from one Ubuntu runner to a GCC/Clang/MSVC matrix, using the same three compiler families already exercised successfully on the D11 PR branch.
+4. **PR #18 metadata:** updated its validation section to reflect GitHub Actions run #441, which completed successfully on GCC, Clang and MSVC. PR #18 remains Draft and unmerged.
+5. **Accelerated capsule CCD fix:** MSVC diagnostics isolated a false t=0 hit when a tiny rounded initial overlap occurred while the bodies were separating. The audit branch now checks relative approach before returning an initial contact and rejects exit roots while preserving later entering roots. Regression coverage includes tiny rounded overlap, later re-contact and the separate unsupported inelastic resting-contact guard. Run #452 passed GCC, Clang and MSVC (7/7 CTest suites on each compiler). The fix is verified by CI on this branch, but remains unmerged pending review.
+
+## 2. Confirmed findings and risks
+
+### High — competing DOC-093 implementation branches
+
+- PR #2 (`feat/doc093-interval-certified-ccd`) and PR #7 (`feature/doc093-interval-primitives`) are independent implementations based on different mainline snapshots and have overlapping CCD/interval/World-Step scope. Rechecked against current `main` SHA `394cff47f5f0b8750df019d7fa02a8a1e9142f22`: PR #2 is 68 commits ahead / 7 behind; PR #7 is 101 ahead / 5 behind. Comparing PR #2 to PR #7 gives 103 ahead / 68 behind from their merge base. Both report non-mergeable; do not update/merge either blindly.
+- PR #2 reports a three-compiler CI run, but its base is an older main SHA and its branch is behind the current main snapshot.
+- PR #7 is based on the newer main snapshot and reports substantial GCC-only regression coverage; its own description lists cross-platform floating-point behavior, interval-enclosure proof, projection-region proof and resting-contact policy as open.
+- The branches must not be merged one after the other without a deliberate comparison/reconciliation. A single implementation path must be selected after API, proof obligations, test coverage and portability are reviewed.
+
+### High — numerical and gameplay acceptance remain open
+
+- The existing accelerated CCD / World-Step code is an implementation candidate, not a formal numerical certification or gameplay-validated solver.
+- The current World-Step contract still excludes or leaves open general resting-contact/manifold handling, angular response/spin, rotating/deforming player capsules, finite pitch/goal geometry, animation/rig mapping and empirical calibration.
+- A green CI result only verifies the test suite that ran; it cannot establish physical realism or completeness.
+
+### High — MSVC exposed an accelerated-contact regression (resolved on audit branch; review pending)
+
+- Matrix run #442 passed GCC/Clang but failed MSVC in `world_step_tests` with exit code `0xc0000409`; tracing narrowed the first failure to `testAcceleratedBallPlayerContactUsesCurvedTrajectory`.
+- Source inspection found an order-of-checks defect: a tiny positive initial penetration caused by rounded TOI placement was returned as an impact before checking whether the ball was already separating after the previous response.
+- The fix checks relative approach before returning initial contact, rejects exit roots, and retains later entering roots. New regression cases cover tiny rounded overlap while separating and a later re-contact.
+- A second failure was a test-fixture issue: the stable-ID tie-break test used restitution 0 with inward acceleration, intentionally triggering the existing fail-fast guard for unsupported resting contact. The fixture now uses restitution 1, and a separate test explicitly verifies the inelastic resting-contact fail-fast behavior.
+- Run #452 completed SUCCESS on GCC, Clang and Windows/MSVC. All 7/7 CTest suites passed on each toolchain. This verifies the current branch against its configured tests; it does not prove general resting-contact support or numerical certification. PR #19 remains Draft/unmerged pending review.
+
+### Medium — mainline CI coverage was narrower than the audit branch
+
+- At the audit baseline, `.github/workflows/cpp-core-tests.yml` on `main` used only `ubuntu-latest`.
+- PR #19 changes the workflow to GCC, Clang and MSVC. Run #452 passed all three jobs with all 7/7 CTest suites on each compiler. This matrix is verified on the PR branch but is not yet active on `main` until the PR is reviewed and merged.
+
+### Medium — project status and roadmap drift
+
+- QLDA-004 described the engine as not yet approved and implied no motion/collision prototype existed, contradicting DEC-026 and later code/CI records.
+- QLDA-004 contained obsolete AUD-002 coverage figures. DOC-074's current inventory records 50/67 production-v0.4 executable synthetic rows, 17/67 typed-draft rows and 0/67 design-only rows; 17/17 typed-draft rows have draft fixtures. These are not empirical validation counts.
+- ROADMAP previously stated accelerated integration had not reached World-Step despite later DOC-092/DEC-028 implementation records.
+
+### Low — D11 PR description was stale
+
+- PR #18's body said GCC/Clang/MSVC CI was pending. Run #441 is completed successfully on all three compiler jobs; the PR body is now corrected.
+- PR #18 adds a focused synthetic regression for restitution 0.35. It does not validate friction, positional correction, external forces, arbitrary contact graphs or gameplay calibration.
+
+## 3. Additional documentation and workbook consistency findings
+
+- **DOC-016 version mismatch:** the HTML metadata/header identified version 1.14.0, while the body metadata said 1.13.0. Corrected the body metadata to 1.14.0 on the audit branch; the document content remains a draft and its empirical/DB gates remain open.
+- **DOC-074 catalogue drift:** the catalogue listed version 0.2.2 and old 10/67 coverage, while the document itself is version 0.3.0 and records 50/67 production-v0.4 executable synthetic rows plus 17/17 typed-draft fixture-backed rows (not production coverage). Corrected the catalogue row on the audit branch.
+- **DOC-093/decision/roadmap drift:** `main` still carried a stale `PROPOSAL — awaiting owner approval` status, although the project owner had approved the direction and DEC-029 was recorded on PR #2's branch. Updated DOC-093, ROADMAP, DOC-009 and QLDA-004 on this audit branch to show approval for implementation while explicitly keeping PR #2/#7 reconciliation and numerical acceptance open. DEC-029 is not claimed to be present on PR #7 or on `main`.
+- **PR #7 strict-FP build-contract defect:** the interval/CCD test executables had strict floating-point flags, but the `football_sim_core` library containing the interval arithmetic and CCD implementation did not. This could invalidate the outward-rounding assumptions under compiler contraction/reassociation. Added `-fno-fast-math -ffp-contract=off` / `/fp:strict` to the library target on PR #7 branch (`1e4442b`), then documented the requirement and copied the GCC/Clang/MSVC matrix workflow from the audit branch (`6da9e97`). No new CI run has appeared for the updated PR #7 head yet; the strict-library-flags correction and three-compiler matrix remain pending verification. PR #7 stays Draft.
+- **Build-artifact ignore gap:** the README's documented CMake command generates a root `build/` directory, but `.gitignore` did not exclude CMake build output. Added root `/build/`, `cmake-build-*`, `/out/`, CMake cache/files, `Testing/`, `compile_commands.json` and `*.o` exclusions on PR #19 branch. Kept global `*.obj` unignored because `.gitattributes` intentionally tracks 3D `.obj` assets through LFS; root build directories are the safe boundary. This prevents routine build output from polluting commits without hiding source assets.
+- **AUD-002 workbook revision traceability:** the uploaded filename says V2.1, but the internal guide/review sheets still identify AUD-002 as V1.8 and the guide only records additions through V2.0; there is no explicit V2.1 change entry. This is a release/version-traceability gap, not evidence that the 88 mappings are wrong. Do not silently relabel the workbook or treat filename as authoritative until its change history is reconciled.
+- **AUD-002 source-vs-draft semantics:** source sheet 04 contains generic template definitions; sheet 36 contains 88 attribute-specific operational definitions, all marked draft/proposed. This is consistent with the documented draft status, but must not be described as 88 fully approved operational definitions.
+- **AUD-002 acceptance gates:** workbook sheet 38 records G01 structural ID coverage as PASS; G02–G09 remain pending or unrun, G10 is locked. Sheet 38 reports 0/88 empirically validated, no physical DDL/DB integration, and runtime binding off. The 88/88 mapping/trace count is a structural check only.
+- **AUD-002 repeated-template risk:** all 88 rows in sheet 27 are populated, and the 88 scenario descriptions are distinct, but several measurement fields have only 11 distinct templates across 88 attributes; source/evidence, reliability, sample-size guidance, calibration approach and acceptance wording are each repeated identically across all 88 rows. This is an intentional draft scaffold only if later specialized; it is not 88 independently validated measurement protocols. Sheet 36 has 88 distinct operational-definition drafts, but source/reliability/OVR policy/status fields are mostly common policy text. Keep all 88 in draft until attribute-specific protocol/provenance and domain review are completed.
+- **AUD-002 workbook version history:** the filename identifies V2.1, but the workbook's own guide/review metadata contains V1.1/V1.8 and additions through V2.0 only; it does not identify V2.1 or describe the addition of sheets 36–38. The uploaded file was not altered in this audit tranche because this needs a controlled version-history update, not a cosmetic rename.
+
+## 4. Verified positive checks
+
+- The AUD-002 workbook previously inspected in this project has 88 unique source IDs, 88 unique logical mappings and 88 unique subsystem trace rows, with exact set correspondence. All mappings remain draft/proposed; no empirical validation or runtime binding is authorized by that workbook.
+- PR #18 head SHA: `8a535bf5f1d389db1e9e5b985b9a671bcdaae2c6`; run #441 succeeded on GCC, Clang and MSVC.
+- PR #18 is still OPEN / DRAFT / UNMERGED.
+- PR #17 is the D10 base of PR #18; the D11 branch remains a separate stacked workstream, not a change already present on `main`.
+- CMake defines separate CTest executables for PlayerMotion, BallMotion, Collision, BallPlayerContact, BallInteraction, BallFootAction and WorldStep. The core test inventory is therefore not limited to the first executable listed in CMake.
+
+## 5. Not yet verified / next audit gates
+
+1. Review PR #19's exact diff and CI run #452; it passed GCC/Clang/MSVC, but remains Draft/unmerged.
+2. Perform a line-by-line comparison of PR #2 and PR #7, including interval arithmetic assumptions, root isolation, capsule projection regions, API semantics, TOI ordering, and tests. Do not merge either automatically.
+3. Expand adversarial/property/differential tests for CCD and World-Step, especially tangencies, endpoint/projection transitions, scale/conditioning, overflow, initial overlap/touch, repeated contact, simultaneous contacts, and energy/momentum invariants.
+4. Audit all 88 AUD-002 rows against source definitions, measurement contracts, validators and domain decisions; workbook structural correspondence is not proof that every definition is correct.
+5. Continue reconciling DOC-016/DOC-074 catalogue metadata, AUD-002 workbook revision history, DOC-100 branch records, decision register, roadmap and QLDA-004; the two version/catalogue corrections are now on the audit branch.
+6. Establish a clean clone/build reproducibility check and later an Unreal 5.9 prototype integration/build gate.
+7. Only after numerical and gameplay gates pass, proceed to empirical calibration. Do not unlock OVR/G10 or runtime binding as part of this audit.
+
+## 6. Safety of changes
+
+- The audit branch changes accelerated sphere/capsule CCD contact selection and adds regression tests; CI run #452 passes all three compiler jobs, but the runtime fix is still unmerged and awaiting review.
+- No player ratings, OVR/G10, AUD-002 scoring, production schema, database DDL, runtime attribute binding or engine lock decision was changed.
+- `main` was not modified, no PR was merged and no branch was force-updated.
+- All edits are isolated on this audit branch for review.

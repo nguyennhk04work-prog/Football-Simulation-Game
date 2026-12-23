@@ -1,9 +1,9 @@
-<!-- DOC-005 | Lộ trình phát triển | Phiên bản 1.1.12 | ĐỀ XUẤT | Cập nhật 2026-12-22 -->
+<!-- DOC-005 | Lộ trình phát triển | Phiên bản 1.1.13 | ĐỀ XUẤT | Cập nhật 2026-12-22 -->
 
 # DOC-005 — Lộ trình phát triển Game Bóng Đá Chân Thực
 
 - Mã: DOC-005
-- Phiên bản: 1.1.12
+- Phiên bản: 1.1.13
 - Trạng thái: ĐỀ XUẤT
 - Thời gian: Chưa cam kết; phụ thuộc kết quả prototype và phê duyệt phạm vi.
 
@@ -231,7 +231,7 @@ Giai đoạn nền dữ liệu đã có baseline khái niệm và bản nháp á
 - CI #84–#87 SUCCESS cho mở rộng World-Step với static plane: so sánh TOI plane/capsule, phản hồi normal/friction với mặt phẳng tĩnh, typed contact event, tie-break xác định và kiểm thử remainder advancement. CI #86 bắt được fixture test có thứ tự va chạm sai; fixture đã được sửa và CI #87 PASS.
 - Phạm vi: một ball sphere và N player capsule tịnh tiến tuyến tính; lọc collision; earliest TOI; tie-break theo player ID; normal/friction response; advance phần thời gian còn lại; ordered contact events.
 - Caller bắt buộc cung cấp duration, restitution, friction và maximum contact iterations. Khi hết budget, trả về remaining time thay vì âm thầm bỏ thời gian.
-- BallMotionKernel có gravity/rolling prototype độc lập; CI #91 bổ sung exact constant-acceleration free-flight primitive; CI #92 bổ sung exact accelerated sphere-plane TOI query. Cả hai primitive gia tốc vẫn chưa tích hợp vào World-Step event scheduling. Chưa có gravity-aware contact loop, rotation, angular response/spin, simultaneous contact manifold, finite pitch/goal geometry, animation/rig mapping hoặc empirical calibration. Static plane chỉ là mặt phẳng vô hạn do caller cung cấp, không phải sân bóng hoàn chỉnh.
+- BallMotionKernel có gravity/rolling prototype; `integrateConstantAcceleration` và accelerated sphere-plane TOI đã được nối vào World-Step. DOC-092/DEC-028 tiếp tục mở rộng sang accelerated sphere–translating-capsule CCD và tích hợp earliest-TOI scheduling cho plane/capsule; trạng thái IMPLEMENTED CANDIDATE, chưa phải numerical/gameplay certification. Giới hạn còn mở: resting-contact/manifold solver tổng quát, rotation/angular response/spin, finite pitch/goal geometry, animation/rig mapping, empirical calibration và Unreal integration. Static plane vẫn là mặt phẳng vô hạn do caller cung cấp, không phải sân bóng hoàn chỉnh.
 - CI pass chỉ xác nhận build/test kỹ thuật, không chứng minh gameplay realism. Technical record: DOC-088.
 
 
@@ -291,8 +291,10 @@ Giai đoạn nền dữ liệu đã có baseline khái niệm và bản nháp á
 - CI #118 SUCCESS: warning-as-error Build và 7/7 CTest PASS.
 - Resting-contact/manifold solver vẫn là hạng mục chưa triển khai.
 
-## DOC-093 — Numerical certification cho accelerated CCD (2026-12-22)
+## DOC-093 — Numerical certification cho accelerated CCD (2026-12-22; cập nhật audit 2026-12-23)
 
-- Review implementation DOC-092 xác nhận solver hiện dựa trên `long double`, derivative-root partition, epsilon-scaled near-zero và bisection; API chưa có TOI interval hoặc trạng thái Uncertain.
-- Đã tạo DOC-093 đề xuất interval arithmetic outward-rounded, root isolation bảo thủ, Hit/NoHit/Uncertain/InvalidInput và quy tắc World-Step fail-closed khi TOI intervals không phân định được.
-- **Trạng thái:** PROPOSAL — CHỜ PROJECT OWNER DUYỆT. Chưa thay đổi runtime, API hoặc gameplay behavior.
+- Project Owner đã duyệt bốn nguyên tắc DOC-093; DEC-029 được ghi nhận trên nhánh PR #2 nhưng chưa đồng bộ vào `main` tại snapshot kiểm toán.
+- Có hai implementation candidate độc lập: PR #2 (`feat/doc093-interval-certified-ccd`) và PR #7 (`feature/doc093-interval-primitives`). Hai nhánh chồng lấn interval arithmetic, root isolation, capsule CCD và World-Step API; không merge lần lượt trước khi review/reconcile.
+- PR #2 sử dụng interval double, typed CCD result/TOI interval và cập nhật World-Step; CI được cấu hình GCC/Clang/MSVC. Nhánh có base cũ hơn main và hiện mergeability cần xử lý.
+- PR #7 dùng interval long double, thêm nhiều test suite chuyên biệt và mean-value enclosure cho capsule trajectory; CI lịch sử chủ yếu xác nhận GCC/Linux. Tài liệu nhánh tự ghi nhận projection-region proof, endpoint/tangency và cross-platform validation vẫn mở.
+- **Trạng thái:** APPROVED FOR IMPLEMENTATION — CANDIDATE REVIEW/RECONCILIATION PENDING. Chưa có implementation nào được merge hoặc được coi là formal numerical certification/production-ready.

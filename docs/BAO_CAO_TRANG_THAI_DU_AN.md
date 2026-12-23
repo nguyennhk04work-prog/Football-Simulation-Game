@@ -1,8 +1,8 @@
 # QLDA-004 — Báo cáo trạng thái dự án
 
 - **Mã tài liệu:** QLDA-004
-- **Phiên bản:** 1.3.20
-- **Trạng thái:** ĐÃ XÁC MINH tại thời điểm 2026-12-22
+- **Phiên bản:** 1.3.22
+- **Trạng thái:** ĐÃ ĐỐI CHIẾU LẠI VỚI MAIN, CÁC PR VÀ CI TẠI THỜI ĐIỂM 2026-12-23
 - **Ngày cập nhật:** 2026-12-23
 - **Mục đích:** Điểm bắt đầu nhanh cho mọi cuộc trò chuyện và phiên làm việc mới.
 
@@ -25,32 +25,29 @@ Xem đầy đủ tại [Sổ đăng ký quyết định](SO_DANG_KY_QUYET_DINH.m
 - Không tự ý sửa quyết định đã duyệt.
 - Tài liệu/danh mục/bản ghi chính thức phải có mã, định nghĩa, phiên bản và trạng thái.
 
-## 3. Đề xuất chưa được duyệt
-- Unreal Engine 5.9 cho prototype.
-- C++ cho lõi mô phỏng; Blueprint cho lắp ráp, thử nghiệm và trình diễn.
-- Các mục tiêu camera, điều khiển, đồ họa và hiệu năng cụ thể.
+## 3. Trạng thái engine và quyết định prototype
 
-Không được mô tả các đề xuất này là quyết định chính thức. Issue #1 chuẩn bị môi trường prototype cũng không thay thế việc người dùng phê duyệt engine.
+- **Unreal Engine 5.9 đã được duyệt cho prototype** theo DEC-026; đây là quyết định cho giai đoạn prototype, không đồng nghĩa khóa engine cuối cùng cho sản phẩm.
+- C++ là ngôn ngữ lõi mô phỏng; Blueprint phục vụ lắp ráp/thử nghiệm trong Unreal theo phạm vi prototype đã duyệt.
+- Unity chỉ là phương án dự phòng nếu Unreal không đáp ứng các cổng kỹ thuật đã xác định.
+- Các thông số PC, benchmark mục tiêu và tiêu chí nghiệm thu gameplay vẫn phải được xác minh riêng; không tự suy ra từ quyết định chọn engine prototype.
 
 ## 4. Tình trạng sản phẩm đã kiểm tra
-- Repository có README, cấu hình Git/Git LFS và các tài liệu nền trong docs/.
-- Đã có danh mục tài liệu DOC-009 và báo cáo rà soát DOC-010.
-- Đã bổ sung mã và siêu dữ liệu cho tám tài liệu nền DOC-001 đến DOC-008.
-- Chưa tìm thấy trong danh sách tệp gốc project Unreal (.uproject), thư mục Source/ hoặc Content/ của game.
-- Chưa có bản build game được xác minh.
-- Chưa có prototype bóng/cầu thủ/AI hoặc kết quả benchmark được xác minh.
-- Cấu hình PC mới được mô tả chung là cấu hình cao; model CPU/GPU/RAM/SSD chưa được ghi nhận.
+
+- Repository có lõi mô phỏng C++ độc lập engine trong `Source/FootballSimCore/`, tài liệu dự án, bộ kiểm thử C++ và workflow CI.
+- Lõi hiện có các lát chuyển động cầu thủ/bóng, va chạm sphere/capsule, CCD, phản hồi normal/friction, tương tác chân-bóng và World-Step; đây là **prototype kỹ thuật dạng thư viện**, không phải game hoàn chỉnh.
+- Đã có World-Step xử lý một bóng sphere, nhiều capsule cầu thủ tịnh tiến tuyến tính và optional static infinite plane; gia tốc bóng được hỗ trợ qua CCD gia tốc cho plane/capsule theo các giới hạn được ghi trong DOC-092.
+- **Chưa có Unreal `.uproject`, nội dung/scene Unreal, tích hợp rig/animation, bản build game chơi được hoặc kiểm chứng gameplay trong engine.**
+- Chưa có bằng chứng hiệu chuẩn vật lý bằng telemetry/tracking thực tế; các hệ số vật lý vẫn do caller cung cấp và nhiều giới hạn solver/resting-contact/manifold còn mở.
+- AUD-002 có workbook mapping logic 88 thuộc tính; cấu trúc 88/88 được đối chiếu, nhưng **0/88 thuộc tính đã empirical-validate** theo workbook đang làm việc. DDL/DB production và runtime binding chưa được phê duyệt; OVR/G10 vẫn khóa.
+- Cần phân biệt rõ: CI xanh xác nhận build/test phần mềm trong phạm vi test, không chứng minh gameplay realism hoặc nghiệm thu sản phẩm.
 
 ## 4.1 Cập nhật AUD-002 W1 gần nhất
 
-- CC-03 (intentional release) có fixture và hai kiểm thử riêng; GitHub Actions #119 SUCCESS, bao gồm TECH_03 CLI validation. Coverage được cập nhật lên 7 executable, 17 typed-draft partial, 43 design-only. Fixture giữ INTENTIONAL_RELEASE tách khỏi uncontrolled loss; annotation NOT_CALIBRATED.
-- Production v0.4.0 không thay đổi; không có threshold, scoring, OVR/G10 hoặc runtime gameplay mới.
-
-- Nhóm FT có thêm kiểm tra cấu trúc draft chống trùng canonical event ID, canonical opportunity ID và denominator membership; 3 kiểm thử âm mới đã chạy qua GitHub Actions run #61.
-- Production validator/schema v0.4.0 không thay đổi; typed draft v0.5.0 chưa được đưa vào CLI/CI như contract sản xuất.
-- Coverage CI đã xác minh: 7/67 scenario rows có fixture + production CLI; 17/67 ở mức typed draft partial; 43/67 design-only. CC-01 qua CI #114; CC-03 intentional release qua CI #119. FT vẫn chờ domain/measurement review.
-- CC-05 tracking dropout đã có fixture và 3 kiểm thử riêng; GitHub Actions #122 đang chờ runner. Fixture giữ hai quan sát hợp lệ, endpoint cuối PARTIAL với missingness marker null/DROPPED và opportunity PARTIAL; chưa tính vào coverage executable cho đến khi CI thành công. Lần kiểm thử đầu phát hiện xung đột schema/validator đối với CENSORED; đã tránh thay đổi contract sản xuất.
-- Không có thay đổi điểm thuộc tính, OVR/G10 hoặc runtime gameplay.
+- Coverage production v0.4.0 được DOC-074 và coverage matrix xác nhận: **50/67 scenario rows executable bằng fixture + production CLI (74,6%); 17/67 typed-draft partial (v0.5 draft); 0/67 design-only**. Ba nhóm là mutually exclusive và tổng bằng 67.
+- 17/17 typed-draft rows đã có fixture/schema/semantic test theo ghi nhận CI #246; các fixture draft không được cộng vào 50/67 production-v0.4 executable.
+- Coverage này là synthetic software-test coverage, không phải tỷ lệ thuộc tính đã đo ngoài đời. Domain/measurement approval và empirical validation vẫn mở; không suy ra điểm số, OVR/G10 hay gameplay runtime.
+- Production v0.4.0 và typed-draft v0.5.0 phải được phân biệt; không coi draft contract là production contract.
 
 ## 4.2 Cập nhật AUD-002 W1 — FT dedup assertion
 
@@ -77,13 +74,14 @@ Không được mô tả các đề xuất này là quyết định chính thứ
 Đã rà soát repository và phần ngữ cảnh hội thoại hiện có. Không thể khẳng định đã đọc toàn bộ hai cuộc trò chuyện khác chỉ dựa trên việc chúng thuộc cùng Project. Những quyết định chỉ tồn tại trong lịch sử hai cuộc trò chuyện nhưng chưa được đưa vào ngữ cảnh hoặc tài liệu vẫn có thể chưa được hợp nhất. Xem [Báo cáo rà soát và hợp nhất](BAO_CAO_RA_SOAT_HOP_NHAT.md).
 
 ## 6. Việc tiếp theo
-1. Đưa nội dung hoặc bản xuất của hai cuộc trò chuyện còn lại vào phạm vi có thể truy cập để đối chiếu.
-2. Người dùng xác nhận có dùng Unreal Engine 5.9 làm engine prototype hay không.
-3. Ghi nhận cấu hình PC cụ thể.
-4. Cài toolchain phù hợp và tạo project C++ nếu engine được duyệt.
-5. Mở, biên dịch và chạy bản đồ trống.
-6. Kiểm tra Git LFS, quy tắc bỏ qua file sinh tự động và clone sạch.
-7. Bắt đầu prototype sân, camera và một cầu thủ.
+
+1. Hoàn tất và rà soát kết quả CI GCC/Clang/MSVC của PR #19; sửa mọi lỗi build/test phát sinh trước khi nhập thay đổi CI.
+2. So sánh kỹ PR #2 và PR #7 về interval arithmetic, root isolation, capsule projection, TOI ordering, API và portability; chọn một hướng hoặc thiết kế phương án hợp nhất có kiểm thử. Không merge hai nhánh chồng lấn một cách tuần tự.
+3. Tiếp tục workstream DOC-100 Phase D11 tại PR #18; giữ Draft cho tới khi hoàn tất review solver/test và cập nhật DOC-100 ghi nhận D11. Không coi PR #18 là đã có trên main.
+4. Chuẩn bị Unreal Engine 5.9 prototype theo DEC-026: xác minh toolchain/cấu hình PC, tạo project sạch, build bản đồ trống và kiểm tra tích hợp C++ core. Chưa tuyên bố có playable prototype cho tới khi có build chạy được.
+5. Tiếp tục audit AUD-002 theo từng thuộc tính/measurement contract và nguồn bằng chứng; giữ DDL/DB production, OVR/G10 và runtime binding ở trạng thái khóa cho tới khi các cổng tương ứng được duyệt.
+6. Kiểm tra clean clone, Git LFS, generated-file ignore rules và khả năng tái lập build/test.
+7. Tiếp tục hợp nhất các cuộc trò chuyện/dữ liệu nguồn chưa có trong phạm vi truy cập; không giả định đã đọc toàn bộ lịch sử cũ.
 
 ## 7. Cách tiếp tục ở cuộc trò chuyện mới
 Đọc theo thứ tự:
@@ -1090,9 +1088,11 @@ Trước khi thay đổi nội dung đã duyệt, kiểm tra sổ quyết địn
 - Đã kiểm tra repository `main`, README, sổ quyết định, roadmap, kiến trúc kỹ thuật, kế hoạch prototype, đặc tả AI, trạng thái dự án và lịch sử commit gần nhất.
 - Đã mở workbook AUD-002 V2.1 trong Project: 39 sheet; 88 thuộc tính/88 mapping; đối chiếu cấu trúc 88/88; 0/88 empirical validation; chưa có DDL/DB integration và runtime binding vẫn khóa. Workbook chưa được xác nhận là binary đã commit lên GitHub.
 - Trạng thái kỹ thuật mới nhất trên `main`: DOC-092/DEC-028 đã triển khai accelerated ball–translating capsule CCD và World-Step ở mức IMPLEMENTED CANDIDATE; CI #111/#114/#115/#117/#118 được ghi nhận SUCCESS, 7/7 CTest suites.
-- Điểm dừng hiện tại là DOC-093 v0.1.0 — đề xuất numerical certification, trạng thái PROPOSAL — CHỜ PROJECT OWNER DUYỆT. Chưa thay đổi runtime/API/behavior; không được triển khai interval solver hoặc đổi hợp đồng World-Step trước khi có phê duyệt rõ.
+- DOC-093 đã được Project Owner duyệt bốn nguyên tắc triển khai (DEC-029 được ghi nhận trên nhánh PR #2). Tuy nhiên, `main` tại snapshot kiểm toán vẫn chưa đồng bộ DOC-093/DEC-029; hai nhánh PR #2 và PR #7 là hai triển khai độc lập, chưa merge và chưa được chứng nhận production. Không coi trạng thái PROPOSAL cũ trên `main` là quyết định mới nhất; cũng không coi implementation candidate là đã nghiệm thu.
+- PR #19 trên nhánh `audit/project-wide-review-2026-12-23` đã nâng CI C++ lên GCC/Clang/MSVC và sửa lỗi CCD accelerated initial-overlap/separating-contact. Run #452 SUCCESS; 7/7 CTest suites pass trên cả ba toolchain. PR #19 vẫn OPEN/DRAFT/UNMERGED; code đã test ở commit `fd78bcfab323b426332ae978746e5e843a5cee2e`, các commit tiếp theo chỉ sửa tài liệu.
+- Kiểm toán tìm thấy DOC-016 metadata mismatch (đã sửa trên PR #19 branch) và DOC-074 catalogue stale version/coverage (đã sửa trên PR #19 branch). AUD-002 workbook V2.1 còn thiếu revision record nội bộ V2.1 và nhiều trường đo lường/provenance đang dùng template chung; cần hoàn thiện có kiểm soát.
 - Phần ngữ cảnh hội thoại dự án đang hiển thị đã được đối chiếu; không tuyên bố đã đọc toàn văn các cuộc trò chuyện cũ không được cung cấp trong ngữ cảnh.
-- Bước tiếp theo: project owner quyết định bốn điểm trong Mục 8 DOC-093. Sau khi được duyệt mới lập implementation plan chi tiết, cập nhật DOC-092/DOC-093 và triển khai theo từng lát có kiểm thử.
+- Bước tiếp theo: line-by-line reconcile PR #2/#7; hoàn thiện version history workbook AUD-002 và review từng measurement contract; sau đó review/merge PR #19 và tiếp tục Phase D11 theo PR #18. Không tự merge.
 
 ## 13. Snapshot nhánh công việc Phase D11 — PR #18 (2026-12-23)
 
@@ -1104,9 +1104,25 @@ Trước khi thay đổi nội dung đã duyệt, kiểm tra sổ quyết địn
 - **Head branch:** `feat/doc100-phase-d11-restitution-mixed-network`.
 - **Head SHA đã xác minh:** `8a535bf5f1d389db1e9e5b985b9a671bcdaae2c6`.
 - **Phạm vi thay đổi:** một file test; bổ sung regression restitution 0.35 cho mạng contact oblique mixed shared/distinct target, kiểm tra permutation invariance, shared-target velocity aggregation, identity-stable outputs, momentum conservation, non-negative impulses và không tăng kinetic energy.
-- **CI:** PR body ghi GCC, Clang và MSVC CI pending tại thời điểm kiểm tra. Chưa được tuyên bố PASS.
+- **CI:** GitHub Actions run #441 (run ID `51218857354`) đã hoàn tất SUCCESS trên GCC, Clang và MSVC; cả ba job đều PASS. PR body đã được đồng bộ với kết quả CI.
 - **Giới hạn:** bounded deterministic synthetic solver regression; không chứng minh friction, positional correction, external forces, arbitrary contact graphs hoặc empirical gameplay calibration.
 
 Đây là trạng thái của workstream Phase D11 trên branch/PR riêng. Không được nhầm với snapshot DOC-093 ở mục 12 trên `main`, cũng không được suy ra PR #18 đã được merge vào `main`. Phiên mới phải truy vấn lại PR, branch, head SHA và CI trước khi tiếp tục.
 
 **Bước tiếp theo đã xác định:** kiểm tra CI/checks mới nhất của PR #18; nếu còn pending thì chờ kết quả. Khi CI hoàn tất, đọc lại diff và các kết quả kiểm thử, xử lý lỗi nếu có, rồi báo cáo để project owner quyết định bước review/merge. Không tự merge PR.
+
+
+## 14. Kết quả đối chiếu kiểm toán toàn dự án — 2026-12-23
+
+- PR #19 đã đạt CI run #452: GCC/Clang/MSVC, mỗi toolchain 7/7 CTest PASS. PR vẫn Draft/unmerged; commit `fd78bcf` là code snapshot đã được test, các commit docs sau đó không thay đổi source/test/workflow.
+- Đã đồng bộ trên nhánh kiểm toán: DOC-016 phiên bản body/header 1.14.0; DOC-074 trong DOC-009 từ 0.2.2/10-of-67 stale thành 0.3.0/50-of-67 production executable plus 17 draft fixture-backed. Chưa merge vào main.
+- AUD-002 workbook V2.1 được kiểm tra cấu trúc: 88/88 mapping và 88/88 trace IDs khớp; 0/88 empirical validation, G01 structural pass, G02–G09 pending/unrun, G10 locked. Workbook vẫn có internal revision metadata chỉ tới V2.0; 88 measurement rows còn dùng 11 templates cho nhiều trường chung và cần review domain/provenance.
+- Rà soát PR #7 phát hiện strict floating-point flags mới được áp dụng cho test targets, chưa áp dụng cho `football_sim_core`; đã sửa CMake trên branch PR #7 (`3cd1eaa`) để strict flags áp dụng cho library. CI cho head mới chưa xuất hiện, nên chưa đánh dấu xác minh.
+- `.gitignore` trước đó thiếu thư mục `/build/` dù README hướng dẫn build vào thư mục này; đã bổ sung ignore cho CMake/native build outputs trên PR #19 branch. Giữ nguyên quy tắc LFS cho `.obj` asset; không ignore toàn cục đuôi `.obj` vì có thể là model 3D.
+
+- Đã đối chiếu lại snapshot `main`, README, CMake, World-Step source/tests, CI workflow, DOC-074, roadmap, danh mục tài liệu, PR #2, #7, #17 và #18.
+- PR #18 vẫn OPEN/DRAFT/UNMERGED; head SHA `8a535bf5f1d389db1e9e5b985b9a671bcdaae2c6`. CI #441 đã PASS trên GCC/Clang/MSVC. Phạm vi PR chỉ thêm một regression test cho restitution 0.35 trên synthetic mixed shared/distinct target network.
+- DOC-093 có hai nhánh triển khai độc lập cần review/reconcile: PR #2 (`feat/doc093-interval-certified-ccd`) và PR #7 (`feature/doc093-interval-primitives`). So với `main` SHA `394cff47f5f0b8750df019d7fa02a8a1e9142f22`, PR #2 đang 68 ahead/7 behind; PR #7 101 ahead/5 behind; so sánh PR #2→PR #7 là 103 ahead/68 behind. Cả hai đang non-mergeable. Không merge chồng hoặc update branch tự động trước khi chọn và hợp nhất có kiểm thử; cả hai vẫn là candidate, không phải production-certified physics.
+- Workflow `.github/workflows/cpp-core-tests.yml` trên `main` chỉ định một runner `ubuntu-latest`; tuy PR #18 có kết quả ba compiler qua workflow run #441, không được mô tả workflow mặc định của `main` là ma trận ba compiler.
+- Các giới hạn physics đã biết tiếp tục áp dụng: chưa có finite pitch/goal, capsule rotation, angular response/spin, positional correction/manifold integration hoàn chỉnh, resting-contact solver tổng quát, rig/animation integration hoặc empirical calibration.
+- Đây là snapshot kiểm toán có phạm vi truy vết; không tuyên bố đã chứng minh không còn lỗi nào. Mọi hạng mục chưa chạy được trên clone/build thực tế hoặc chưa có test đối kháng phải giữ trạng thái CHƯA XÁC MINH.

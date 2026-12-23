@@ -644,6 +644,18 @@ void testAcceleratedSphereCapsuleInitialTouchAndLaterRecontact() {
     expect(returnHit.has_value(),"initial separating touch can detect a later re-contact");
     if(returnHit) expectNear(returnHit->timeFraction,1.0,
                              "later re-contact at interval boundary is selected");
+
+    const auto tinyOverlapSeparating=footballsim::sweepAcceleratedSphereAgainstTranslatingCapsule(
+        {-1.0+1e-15,0.0,0.0},{-2.0,0.0,0.0},{},1.0,0.5,capsule,{});
+    expect(!tinyOverlapSeparating.has_value(),
+           "tiny rounded initial overlap while separating is not reported as a new impact");
+
+    const auto tinyOverlapReturn=footballsim::sweepAcceleratedSphereAgainstTranslatingCapsule(
+        {-1.0+1e-15,0.0,0.0},{-4.0,0.0,0.0},{8.0,0.0,0.0},1.0,0.5,capsule,{});
+    expect(tinyOverlapReturn.has_value(),
+           "tiny rounded initial overlap can still detect a later entering re-contact");
+    if(tinyOverlapReturn) expectNear(tinyOverlapReturn->timeFraction,1.0,
+           "tiny-overlap later re-contact is selected at interval boundary");
 }
 
 void testAcceleratedSphereCapsuleSmallAccelerationAndLargeCoordinates() {
