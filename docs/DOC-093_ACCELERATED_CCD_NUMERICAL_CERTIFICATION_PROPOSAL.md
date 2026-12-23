@@ -1,7 +1,7 @@
 # DOC-093 — Đề xuất kiểm chứng số học cho accelerated CCD
 
 - **Mã tài liệu:** DOC-093
-- **Phiên bản:** 0.1.2
+- **Phiên bản:** 0.1.3
 - **Ngày:** 2026-12-23
 - **Trạng thái:** APPROVED FOR IMPLEMENTATION — PHASE 1 UNDER REVIEW; CCD RUNTIME CANDIDATE IN PR #7/#20; NOT PRODUCTION CERTIFIED
 - **Tài liệu liên quan:** DOC-089, DOC-092, DEC-028
@@ -31,7 +31,7 @@ Không kết luận implementation hiện tại chắc chắn sai ở mọi trư
 
 - PR #7 là nhánh implementation DOC-093 nền; PR #20 là stacked fix dựa trên head của PR #7. Cả hai vẫn Draft/chưa merge; `main` không bị thay đổi.
 - Runtime candidate hiện có interval arithmetic, root isolation primitives, typed accelerated plane/capsule CCD và World-Step xử lý TOI bracket. Đây là implementation candidate, không còn đúng khi nói runtime CCD "chưa thay đổi".
-- CI #477 đã xác minh GCC/Clang/MSVC với 12/12 CTest suites mỗi môi trường; CI #482 xác minh World-Step linear zero-time overlap guard; CI #484 xác minh regression definite initial capsule overlap; CI #485 xác minh fixture accelerated-plane tangential overlap; CI #491 xác minh outward conversion TOI long double → double. Cả ba toolchain đều pass 12/12 CTest suites trong các run tương ứng.
+- CI #477 đã xác minh GCC/Clang/MSVC với 12/12 CTest suites mỗi môi trường; CI #482 xác minh World-Step linear zero-time overlap guard; CI #484 xác minh regression definite initial capsule overlap; CI #485 xác minh fixture accelerated-plane tangential overlap; CI #491 xác minh outward conversion TOI long double → double; CI #495 xác minh closest-point residual trong supporting-plane separation proof của capsule. Cả ba toolchain đều pass 12/12 CTest suites trong các run tương ứng.
 - Các cổng chưa đóng: region-wise capsule proof chưa tích hợp đầy đủ; contact geometry/normal của capsule chưa có interval enclosure; tangency/near-degenerate có thể trả Uncertain; resting-contact/manifold chưa hoàn thành; differential oracle độ chính xác cao và empirical gameplay validation còn mở.
 - CI pass không thay thế chứng minh số học, đánh giá độc lập hoặc nghiệm thu gameplay. Không coi DOC-093/PR #7/#20 là production-ready.
 
@@ -329,3 +329,11 @@ This is a design/audit update, not an implementation claim. The existing solver 
 - Added `roundDownToDouble` / `roundUpToDouble` to the interval arithmetic primitives. The helpers adjust only when the nearest double lies inward and fail closed when a finite outward representation is unavailable.
 - Applied directed endpoint conversion in both `CertifiedPlaneCCD.cpp` and `CertifiedCapsuleCCD.cpp`; added unit tests for positive/negative values between double representables, exact double-width `long double`, NaN/infinity and range limits.
 - GitHub Actions run #491 (run ID `51233043365`) completed SUCCESS on GCC, Clang and Windows/MSVC; all 12/12 CTest suites passed per toolchain for source/test head `04aaf67935266c989147d7f5e9514f288cc27eee`.
+
+
+## CHG-114 — Dùng closest-point residual trong supporting-plane proof của capsule
+
+- The initial separating-acceleration shortcut previously dotted acceleration with `relativeStart` measured from capsule segment start. For a sphere whose closest point lies inside the cylinder body, that vector includes an axial component and is not the capsule radial normal; axial acceleration could incorrectly dominate an inward radial component.
+- Factored the interval projection clamp and closest-point residual calculation into shared helpers used by both clearance evaluation and the initial supporting-plane proof. The proof now uses the residual from the closest point on the segment, with outward interval bounds.
+- Added a regression with initial cylinder-body touch, positive axial acceleration and inward radial acceleration; it must remain `Uncertain`, never `NoHit`.
+- GitHub Actions run #495 (run ID `51233665861`) completed SUCCESS on GCC, Clang and Windows/MSVC; all 12/12 CTest suites passed per toolchain for source/test head `b9bb1e1b499cf442de0e7e84202c1c59a6c3559e`.
