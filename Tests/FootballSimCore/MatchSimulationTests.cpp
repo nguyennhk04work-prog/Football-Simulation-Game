@@ -211,7 +211,7 @@ void testInvalidInitialPlayerMotionInputIsRejectedByConstructor() {
     initial.players = {
         {7U, {{0.0, 0.0, 0.0}, {0.0, 0.0, 1.0}, 0.2}, {{}, 1.0}, {}}
     };
-    throws([&] { MatchSimulation simulation(config, initial); },
+    throws([&] { (void)MatchSimulation(config, initial); },
            "invalid initial movement intent is rejected during construction");
 }
 
