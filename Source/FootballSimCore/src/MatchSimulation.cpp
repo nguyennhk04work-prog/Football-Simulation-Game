@@ -245,6 +245,9 @@ MatchSimulationTickResult MatchSimulation::tick(double deltaSeconds) {
                 }
                 simulated += worldResult.elapsedSeconds;
                 remaining = std::max(0.0, requestedWorldSeconds - simulated);
+                // A successful retry resolves the earlier iteration-limit attempt.
+                // Only an ultimately unprocessed remainder should surface the limit.
+                finalStatus = WorldStepStatus::Completed;
                 committed = true;
                 break;
             }
