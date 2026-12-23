@@ -24,10 +24,6 @@ namespace {
     return a.x * b.x + a.y * b.y + a.z * b.z;
 }
 
-[[nodiscard]] Vec3 scale(const Vec3& value, double factor) noexcept {
-    return {value.x * factor, value.y * factor, value.z * factor};
-}
-
 void validateSphere(const SphereCollider& sphere) {
     if (!sphere.center.isFinite() || !std::isfinite(sphere.radius) || sphere.radius <= 0.0) {
         throw std::invalid_argument("sphere center must be finite and radius must be finite and positive");
