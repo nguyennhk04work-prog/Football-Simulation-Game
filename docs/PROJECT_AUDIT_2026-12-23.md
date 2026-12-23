@@ -114,3 +114,27 @@
 - Keep PR #2, PR #7, and PR #19 Draft and unmerged.
 - Do not start integrating the DOC-100 stacked chain into a selected DOC-093 implementation until the owner-approved reconciliation decision is documented and the latest code/tests have passed CI.
 - Retain the fail-closed behavior as the safe interim contract; no production numerical certification or gameplay validation is claimed.
+
+
+## 8. Phiên tiếp tục kiểm toán — xác minh GitHub ngày 2026-12-23
+
+### Snapshot PR và CI
+- PR #7: OPEN/DRAFT, base `main`, head `feature/doc093-interval-primitives`, SHA `4034719fb46173277d6c6d19a13d0c08334cdef5`; merge state dirty. So sánh hiện tại với `main`: 108 commits ahead / 14 behind. Truy vấn workflow runs theo cả `pull_request` và `push` cho đúng SHA đều không trả run; strict-FP CMake trên nhánh PR #7 đã được đọc lại và xác nhận áp dụng cho target `football_sim_core`, nhưng chưa có CI xác minh head này.
+- PR #20: OPEN/DRAFT, base đúng PR #7 head `4034719fb46173277d6c6d19a13d0c08334cdef5`, head `fix/doc093-initial-overlap-proof` SHA `b36334d403ca1a18c03b58fc1a81ba1b438a9483`; mergeable theo metadata hiện tại. GitHub Actions run #501 (run ID `51237750867`) COMPLETED/SUCCESS trên đúng head; GCC, Clang và Windows/MSVC đều Configure/Build/Test SUCCESS. Ba job đều hoàn tất thành công. PR #20 vẫn Draft/unmerged.
+- PR #18: OPEN/DRAFT, head `aaf93b5a5391dd939e7e96ebfb774212fe09ef60`; run #471 (run ID `51226198449`) SUCCESS trên đúng head với GCC/Clang/MSVC.
+- PR #19: OPEN/DRAFT, base `main`, head `audit/project-wide-review-2026-12-23` SHA `5c75a2b1bad27765753546e38ab40c0ff4fd1427`; merge state dirty. So sánh hiện tại với `main`: 37 commits ahead / 9 behind. Không có workflow run truy vấn được cho đúng head SHA. Run #452 được PR description ghi nhận là PASS trên code snapshot `fd78bcfab323b426332ae978746e5e843a5cee2e`; các commit sau đó được mô tả là docs-only, nhưng không được đồng nhất bằng chứng đó với CI chạy trên head mới nhất.
+- Repository mặc định vẫn là `main`; không có thay đổi nào được thực hiện trên `main`, không PR nào được merge hoặc đóng.
+
+### Kiểm tra lại các khoảng trống DOC-093 trên PR #20
+- `IntervalArithmetic.h`: có outward expansion bằng `nextafter`, kiểm tra IEC 60559 và FE_TONEAREST; tài liệu/code vẫn tự giới hạn đây là engineering primitive, chưa phải chứng minh cross-platform cho mọi compiler/libm. Các phép toán không hữu hạn trả về trạng thái không có interval để caller fail-closed.
+- `IntervalRootIsolation.h`: có left-first subdivision, budget/depth guard và trả Uncertain cho tangency/endpoint/điều kiện chưa phân định. Đây là primitive riêng; không được nhầm là đã tích hợp vào chứng minh capsule theo vùng.
+- `CertifiedCapsuleCCD.cpp`: chưa tích hợp region-wise endpoint A / cylinder body / endpoint B root isolation đầy đủ; contact geometry/normal chưa có interval enclosure qua toàn bộ TOI bracket.
+- `WorldStep.cpp`: vẫn dùng midpoint của TOI bracket để lấy impact state và tính impulse/contact response. Collision ordering giữa các bracket chồng lấn đã fail-closed, nhưng điều đó không chứng nhận sai số vật lý của downstream response.
+- `CertifiedPlaneCCD.cpp`: initial touching/near-touching có thể trả Uncertain theo chính sách bảo thủ; đây là giới hạn có chủ đích, không được chuyển thành NoHit bằng suy đoán.
+- Không đặt tolerance vật lý tùy tiện. Cần chốt contract absolute/relative tolerance, đơn vị, miền áp dụng và oracle độc lập trước khi triển khai acceptance gate downstream.
+
+### Disposition
+- Giữ nguyên trạng thái Draft/unmerged của PR #7/#20/#18/#19.
+- Không rebase, merge, force-push hoặc thay đổi dependency graph.
+- Tiếp tục ưu tiên: (1) xác minh/khắc phục CI cho head PR #7; (2) thiết kế chứng minh physical TOI → impact/contact/impulse/post-impact state; (3) hoàn thiện region-wise capsule proof và contact geometry enclosure; (4) kiểm tra adversarial/property/differential coverage.
+- Kết quả này là cập nhật kiểm toán trên nhánh audit, không phải tuyên bố đã hoàn tất audit toàn repository hoặc numerical certification.
