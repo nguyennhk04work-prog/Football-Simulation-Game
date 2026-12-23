@@ -1,4 +1,4 @@
-<!-- DOC-005 | Lộ trình phát triển | Phiên bản 1.1.12 | ĐỀ XUẤT | Cập nhật 2026-12-22 -->
+<!-- DOC-005 | Lộ trình phát triển | Phiên bản 1.1.13 | ĐỀ XUẤT | Cập nhật 2026-12-22 -->
 
 # DOC-005 — Lộ trình phát triển Game Bóng Đá Chân Thực
 
@@ -291,8 +291,10 @@ Giai đoạn nền dữ liệu đã có baseline khái niệm và bản nháp á
 - CI #118 SUCCESS: warning-as-error Build và 7/7 CTest PASS.
 - Resting-contact/manifold solver vẫn là hạng mục chưa triển khai.
 
-## DOC-093 — Numerical certification cho accelerated CCD (2026-12-22)
+## DOC-093 — Numerical certification cho accelerated CCD (2026-12-22; cập nhật audit 2026-12-23)
 
-- Review implementation DOC-092 xác nhận solver hiện dựa trên `long double`, derivative-root partition, epsilon-scaled near-zero và bisection; API chưa có TOI interval hoặc trạng thái Uncertain.
-- Đã tạo DOC-093 đề xuất interval arithmetic outward-rounded, root isolation bảo thủ, Hit/NoHit/Uncertain/InvalidInput và quy tắc World-Step fail-closed khi TOI intervals không phân định được.
-- **Trạng thái:** PROPOSAL — CHỜ PROJECT OWNER DUYỆT. Chưa thay đổi runtime, API hoặc gameplay behavior.
+- Project Owner đã duyệt bốn nguyên tắc DOC-093; DEC-029 được ghi nhận trên nhánh PR #2 nhưng chưa đồng bộ vào `main` tại snapshot kiểm toán.
+- Có hai implementation candidate độc lập: PR #2 (`feat/doc093-interval-certified-ccd`) và PR #7 (`feature/doc093-interval-primitives`). Hai nhánh chồng lấn interval arithmetic, root isolation, capsule CCD và World-Step API; không merge lần lượt trước khi review/reconcile.
+- PR #2 sử dụng interval double, typed CCD result/TOI interval và cập nhật World-Step; CI được cấu hình GCC/Clang/MSVC. Nhánh có base cũ hơn main và hiện mergeability cần xử lý.
+- PR #7 dùng interval long double, thêm nhiều test suite chuyên biệt và mean-value enclosure cho capsule trajectory; CI lịch sử chủ yếu xác nhận GCC/Linux. Tài liệu nhánh tự ghi nhận projection-region proof, endpoint/tangency và cross-platform validation vẫn mở.
+- **Trạng thái:** APPROVED FOR IMPLEMENTATION — CANDIDATE REVIEW/RECONCILIATION PENDING. Chưa có implementation nào được merge hoặc được coi là formal numerical certification/production-ready.
