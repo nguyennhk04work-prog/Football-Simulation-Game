@@ -1,9 +1,9 @@
 # QLDA-004 — Báo cáo trạng thái dự án
 
 - **Mã tài liệu:** QLDA-004
-- **Phiên bản:** 1.3.19
+- **Phiên bản:** 1.3.20
 - **Trạng thái:** ĐÃ XÁC MINH tại thời điểm 2026-12-22
-- **Ngày cập nhật:** 2026-12-22
+- **Ngày cập nhật:** 2026-12-23
 - **Mục đích:** Điểm bắt đầu nhanh cho mọi cuộc trò chuyện và phiên làm việc mới.
 
 ## 1. Danh tính dự án
@@ -1093,3 +1093,20 @@ Trước khi thay đổi nội dung đã duyệt, kiểm tra sổ quyết địn
 - Điểm dừng hiện tại là DOC-093 v0.1.0 — đề xuất numerical certification, trạng thái PROPOSAL — CHỜ PROJECT OWNER DUYỆT. Chưa thay đổi runtime/API/behavior; không được triển khai interval solver hoặc đổi hợp đồng World-Step trước khi có phê duyệt rõ.
 - Phần ngữ cảnh hội thoại dự án đang hiển thị đã được đối chiếu; không tuyên bố đã đọc toàn văn các cuộc trò chuyện cũ không được cung cấp trong ngữ cảnh.
 - Bước tiếp theo: project owner quyết định bốn điểm trong Mục 8 DOC-093. Sau khi được duyệt mới lập implementation plan chi tiết, cập nhật DOC-092/DOC-093 và triển khai theo từng lát có kiểm thử.
+
+## 13. Snapshot nhánh công việc Phase D11 — PR #18 (2026-12-23)
+
+Đã kiểm tra trực tiếp PR #18 trên GitHub trong phiên lập DOC-094:
+
+- **Tiêu đề:** DOC-100 Phase D11: restitution in oblique mixed target network.
+- **Trạng thái:** OPEN, DRAFT, chưa merge.
+- **Base branch:** `feat/doc100-phase-d10-oblique-mixed-network`.
+- **Head branch:** `feat/doc100-phase-d11-restitution-mixed-network`.
+- **Head SHA đã xác minh:** `8a535bf5f1d389db1e9e5b985b9a671bcdaae2c6`.
+- **Phạm vi thay đổi:** một file test; bổ sung regression restitution 0.35 cho mạng contact oblique mixed shared/distinct target, kiểm tra permutation invariance, shared-target velocity aggregation, identity-stable outputs, momentum conservation, non-negative impulses và không tăng kinetic energy.
+- **CI:** PR body ghi GCC, Clang và MSVC CI pending tại thời điểm kiểm tra. Chưa được tuyên bố PASS.
+- **Giới hạn:** bounded deterministic synthetic solver regression; không chứng minh friction, positional correction, external forces, arbitrary contact graphs hoặc empirical gameplay calibration.
+
+Đây là trạng thái của workstream Phase D11 trên branch/PR riêng. Không được nhầm với snapshot DOC-093 ở mục 12 trên `main`, cũng không được suy ra PR #18 đã được merge vào `main`. Phiên mới phải truy vấn lại PR, branch, head SHA và CI trước khi tiếp tục.
+
+**Bước tiếp theo đã xác định:** kiểm tra CI/checks mới nhất của PR #18; nếu còn pending thì chờ kết quả. Khi CI hoàn tất, đọc lại diff và các kết quả kiểm thử, xử lý lỗi nếu có, rồi báo cáo để project owner quyết định bước review/merge. Không tự merge PR.
