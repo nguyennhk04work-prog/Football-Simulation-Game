@@ -27,6 +27,35 @@ namespace {
     };
 }
 
+[[nodiscard]] double addScaledMassImpulseComponent(
+    double base,
+    double direction,
+    double inverseMass,
+    double impulseMagnitude
+) noexcept {
+    const double weightedDirection = direction * inverseMass;
+    if (weightedDirection != 0.0 || direction == 0.0 || inverseMass == 0.0) {
+        return std::fma(weightedDirection, impulseMagnitude, base);
+    }
+
+    // If direction * inverseMass underflowed to zero, combine the other
+    // factors first so a representable final component is not lost.
+    return std::fma(direction, inverseMass * impulseMagnitude, base);
+}
+
+[[nodiscard]] Vec3 addScaledMassImpulse(
+    const Vec3& base,
+    const Vec3& direction,
+    double inverseMass,
+    double impulseMagnitude
+) noexcept {
+    return {
+        addScaledMassImpulseComponent(base.x, direction.x, inverseMass, impulseMagnitude),
+        addScaledMassImpulseComponent(base.y, direction.y, inverseMass, impulseMagnitude),
+        addScaledMassImpulseComponent(base.z, direction.z, inverseMass, impulseMagnitude)
+    };
+}
+
 [[nodiscard]] bool velocityChanged(const Vec3& before, const Vec3& after) noexcept {
     return before.x != after.x || before.y != after.y || before.z != after.z;
 }
@@ -156,13 +185,14 @@ CollisionImpulseResult resolveNormalImpulse(
         return result;
     }
 
-    // Multiply inverse mass by impulse before applying the unit direction.
-    // Scaling the direction first can underflow a tiny but meaningful component
-    // even when the final direction * inverseMass * impulse is representable.
-    const double firstVelocityScale = first.inverseMass * impulseMagnitude;
-    const double secondVelocityScale = second.inverseMass * impulseMagnitude;
-    result.firstVelocity = addScaled(first.velocity, unitContact.normal, firstVelocityScale);
-    result.secondVelocity = addScaled(second.velocity, unitContact.normal, -secondVelocityScale);
+    // Prefer the fused direction*inverseMass update, but reorder the factors
+    // for individual components when that first product underflows to zero.
+    result.firstVelocity = addScaledMassImpulse(
+        first.velocity, unitContact.normal, first.inverseMass, impulseMagnitude
+    );
+    result.secondVelocity = addScaledMassImpulse(
+        second.velocity, unitContact.normal, second.inverseMass, -impulseMagnitude
+    );
     if (!result.firstVelocity.isFinite() || !result.secondVelocity.isFinite()) {
         throw std::overflow_error("collision response velocity overflowed");
     }
@@ -226,12 +256,13 @@ CollisionImpulseResult resolveFrictionImpulse(
     const double unconstrainedMagnitude = tangentSpeed / inverseMassSum;
     const double maximumMagnitude = frictionCoefficient * normalImpulseMagnitude;
     const double impulseMagnitude = std::min(unconstrainedMagnitude, maximumMagnitude);
-    // Preserve tiny tangent components by combining inverse mass and impulse
-    // before applying the normalized tangent direction.
-    const double firstVelocityScale = first.inverseMass * impulseMagnitude;
-    const double secondVelocityScale = second.inverseMass * impulseMagnitude;
-    result.firstVelocity = addScaled(first.velocity, tangent, -firstVelocityScale);
-    result.secondVelocity = addScaled(second.velocity, tangent, secondVelocityScale);
+    // Apply the same underflow-aware factor ordering to friction response.
+    result.firstVelocity = addScaledMassImpulse(
+        first.velocity, tangent, first.inverseMass, -impulseMagnitude
+    );
+    result.secondVelocity = addScaledMassImpulse(
+        second.velocity, tangent, second.inverseMass, impulseMagnitude
+    );
     if (!result.firstVelocity.isFinite() || !result.secondVelocity.isFinite() ||
         !std::isfinite(impulseMagnitude)) {
         throw std::overflow_error("friction response overflowed");
