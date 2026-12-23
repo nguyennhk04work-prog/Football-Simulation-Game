@@ -300,4 +300,12 @@ const std::vector<WorldPlayerBody>& MatchSimulation::players() const noexcept {
     return players_;
 }
 
+const PlayerMotionState* MatchSimulation::playerMotionState(std::uint64_t playerId) const noexcept {
+    const auto runtime = std::find_if(
+        playerMotion_.begin(), playerMotion_.end(),
+        [&](const PlayerMotionRuntime& value) { return value.playerId == playerId; }
+    );
+    return runtime == playerMotion_.end() ? nullptr : &runtime->state;
+}
+
 }  // namespace footballsim
