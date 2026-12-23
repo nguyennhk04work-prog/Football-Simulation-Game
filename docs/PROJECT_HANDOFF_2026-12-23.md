@@ -1133,3 +1133,17 @@ Eight tests currently cover:
 - After CI passes, inspect whether perception should be exposed through MatchSimulation and how team identity should be represented in WorldPlayerBody/controller config without breaking aggregate compatibility.
 - Then implement deterministic player decision/action selection on top of perception.
 - Do not merge PR #37 or #38 without explicit user approval.
+
+
+### Section 24 CI failure and fixture correction
+
+Run #607 / ID `51286052374` for HEAD `e2c5179f953575613e329c3269c8d795696cb3d3`:
+- Configure: PASS.
+- Build: PASS.
+- Test: FAIL (9/10 CTest targets passed; only `player_perception_tests` failed).
+- Failure: `testEqualDistanceOrderingUsesStablePlayerId` reused `playerId=10` from the shared fixture while also observing a player with ID 10. Production code correctly rejected the observer appearing in its own observation list. This was a test-fixture defect, not a perception algorithm defect.
+
+Correction:
+- Commit `674e89e6b26f976e63fb9f3bab924d087aee087b` sets the observer ID to 1 in the equal-distance tie-break fixture, leaving observed IDs 10, 20 and 30 unique and distinct from the observer.
+- Current PR #38 remains OPEN, DRAFT, mergeable, unmerged; base remains PR #37 branch at `4bf20ecd9f48ea4df038dab2c70e8fd4f313790e`.
+- Re-fetch exact-head workflow for corrected commit and require all 10 CTest targets to pass before proceeding.
