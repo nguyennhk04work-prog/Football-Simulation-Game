@@ -493,6 +493,8 @@ int main() {
     testAdaptiveRetryDiscardsPartialAttemptAndConservesTickTime();
     testControlledMotionClampsExactlyAtHalfTimeAndResumesSecondHalf();
     testControlledMotionMinimumSubstepExhaustionDoesNotCommitFailedAttempt();
+    testControlledTickStopsAtConfiguredWorkBudgetAndPreservesCommittedProgress();
+    testControlledTickRejectsZeroWorkBudget();
     if (failures != 0) {
         std::cerr << failures << " test assertion(s) failed\n";
         return 1;
