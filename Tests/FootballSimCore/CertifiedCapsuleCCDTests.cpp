@@ -152,11 +152,20 @@ void testStartCapProjectionBoundary() {
 void testProjectionRegionSwitchAtImpactFailsClosed() {
     const CapsuleCollider capsule{{0.0, 0.0, 0.0}, {0.0, 0.0, 1.0}, 0.25};
     constexpr double impactTime = 1.5 / 3.7;
-    const auto result = queryCertifiedAcceleratedSphereAgainstTranslatingCapsule(
+
+    const auto capATransition = queryCertifiedAcceleratedSphereAgainstTranslatingCapsule(
         {2.0, 0.0, -impactTime}, {-3.7, 0.0, 1.0}, {}, 1.0, 0.25,
         capsule, {});
-    expect(result.status == CCDQueryStatus::Uncertain && !result.hit,
-        "impact whose TOI bracket crosses cap/body projection boundary fails closed");
+    expect(capATransition.status == CCDQueryStatus::Uncertain &&
+           !capATransition.hit,
+        "impact bracket crossing cap-A/body projection boundary fails closed");
+
+    const auto capBTransition = queryCertifiedAcceleratedSphereAgainstTranslatingCapsule(
+        {2.0, 0.0, 1.0 - impactTime}, {-3.7, 0.0, 1.0}, {}, 1.0, 0.25,
+        capsule, {});
+    expect(capBTransition.status == CCDQueryStatus::Uncertain &&
+           !capBTransition.hit,
+        "impact bracket crossing body/cap-B projection boundary fails closed");
 }
 
 void testNearDegenerateSegmentFailsClosed() {
