@@ -57,6 +57,20 @@ void testInitialOverlapReturnsTimeZeroHit() {
     }
 }
 
+void testInitialOverlapContactPointLiesOnPlane() {
+    const auto result = queryCertifiedAcceleratedSphereAgainstPlane(
+        {0.0, 0.0, 0.25}, {}, {}, 1.0, 0.5,
+        {{0.0, 0.0, 1.0}, 0.0});
+    expect(result.status == CCDQueryStatus::Hit && result.hit.has_value(),
+           "initial plane overlap returns a contact");
+    if (result.hit) {
+        expect(std::abs(result.hit->contact.point.z) < 1e-12,
+               "initial-overlap contact point is projected onto the plane surface");
+        expect(result.hit->contact.penetration > 0.0,
+               "initial-overlap contact retains positive penetration");
+    }
+}
+
 void testNearTangentMissReturnsCertifiedNoHit() {
     const auto result = queryCertifiedAcceleratedSphereAgainstPlane(
         {0.0, 0.0, 1.500001}, {0.0, 0.0, -4.0}, {0.0, 0.0, 8.0},
@@ -115,6 +129,7 @@ int main() {
     testAcceleratedPlaneImpactReturnsCertifiedBracket();
     testSeparatingTrajectoryReturnsNoHit();
     testInitialOverlapReturnsTimeZeroHit();
+    testInitialOverlapContactPointLiesOnPlane();
     testNearTangentMissReturnsCertifiedNoHit();
     testNearTangentSecantReturnsEarliestBracket();
     testTangentialPlaneContactReturnsUncertain();
