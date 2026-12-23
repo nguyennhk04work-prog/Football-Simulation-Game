@@ -241,3 +241,45 @@ README và recursive tree nhất quán rằng C++ simulation core đã tồn t�
 3. Review collision response: momentum/energy invariants, friction cone, static/dynamic body combinations, positional correction and penetration.
 4. Review ball ground model and player movement integration for timestep sensitivity and unit/parameter contracts.
 5. Review measurement validator/data pipeline separately from gameplay core; do not conflate CI for AUD-002 with game runtime readiness.
+
+
+## 12. Deep review tranche — mainline scalar Capsule CCD (2026-12-23)
+
+### Finding CCD-MAIN-02 — Scale-dependent near-zero root acceptance (HIGH, source-level counterexample identified; executable regression pending)
+
+**Evidence (main @ `49773f7f51d3a85d21612cf36a34d1d087d45bf5`):**
+- `Source/FootballSimCore/src/AcceleratedCapsuleCCD.cpp`: `evalScale()` returns `max(1, sum(abs(c_i) |x|^i)`; `nearZero()` compares the polynomial residual against `128 * numeric_limits<long double>::epsilon() * evalScale()`.
+- `rootsIn()` accepts every cut point (domain endpoints and derivative critical points) as a root when `nearZero()` returns true.
+- The floor of 1 makes the acceptance threshold absolute for polynomials whose natural coefficient scale is much smaller than 1. It is not scale invariant.
+- Existing `Tests/FootballSimCore/CollisionTests.cpp` has accelerated-plane tests, but the checked portion of the suite does not establish scale-invariance of the scalar accelerated capsule solver across very small world scales.
+
+**Concrete adversarial construction for regression:**
+- Degenerate capsule segment: A = B = (0, 0, 0), capsule radius = 1e-10.
+- Moving sphere radius = 1e-10, start center = (1e-9, -0.5e-10, 0), velocity = (0, 1e-10, 0), acceleration = (0, 0, 0), duration = 1 second.
+- Combined radius is 2e-10. The closest center-to-capsule distance over the entire sweep is 1e-9, so the true clearance is strictly positive; there is no collision.
+- The squared-clearance polynomial has a natural magnitude around 1e-18, while the current near-zero threshold is at least 128 times long-double epsilon because evalScale is floored at 1. On common extended-precision platforms, this threshold is larger than the positive clearance residual.
+- Since rootsIn() checks the domain cut points with nearZero(), the solver can admit a separated endpoint as a root and return a false impact. This is a source-derived counterexample and numerical magnitude analysis; the C++ executable has not yet been run, so keep the verification state explicit.
+
+**Expected / actual risk:**
+- Expected: no hit for a sphere that remains separated at all times.
+- Risk: false-positive hit at a domain endpoint or derivative critical point when geometry is uniformly small.
+- Severity: HIGH because this can generate phantom player-ball collisions and alter WorldStep response.
+
+**Fix strategy (not yet applied):**
+1. Replace the absolute scale floor in the residual test with a genuinely relative polynomial evaluation scale, handling the identically-zero polynomial explicitly.
+2. Review underflow/overflow and cancellation behavior before claiming the relative test is sufficient; if a robust bound cannot be established, use an explicit uncertain/fail-closed result rather than treating a heuristic near-zero value as a certified root.
+3. Add metamorphic tests that scale all positions, radii, velocities and accelerations consistently over multiple orders of magnitude while preserving normalized trajectory geometry.
+4. Add the exact separated degenerate-capsule case above and require no hit; add corresponding true-hit/tangency controls so the fix does not suppress legitimate roots.
+5. Run the regression and complete CTest on the exact fix SHA, then verify GCC, Clang and MSVC. Do not change physical tolerances or weaken existing tests.
+
+**Status:** OPEN — source-level defect candidate with a concrete adversarial construction; executable reproduction and fix not yet verified. No runtime source was changed in this tranche.
+
+### Mainline WorldStep and Collision Response — additional review notes
+
+- `WorldStep.cpp` currently selects one earliest scalar hit per iteration. It resolves a candidate's impulse before comparing all candidates, and exact equal-time tie-breaking is by player ID (with the plane handled as the initial candidate). There is no simultaneous-contact manifold solve in this path. This is a known scope/physics limitation; whether it is a defect depends on the intended simultaneous-contact contract.
+- The zero-time path can mark a plane/player ignored for the current time and continue the loop without consuming time. A separate proof is required that every such ignored contact is strictly separating and cannot re-enter under acceleration; inspect all plane/capsule branches and mixed simultaneous contacts before calling this safe.
+- Contact iteration exhaustion returns `ContactIterationLimitReached` with remaining time. This is explicit rather than an infinite loop, but callers must treat the partial-step status correctly.
+- The selected impact response is computed using the candidate's scalar contact geometry and impact velocity before the world state is advanced. No positional correction is applied by `stepWorld`; the standalone correction helper is not evidence that WorldStep uses it.
+- `CollisionResponse.cpp` validates that the normal is within 1e-6 of unit length, but then uses it without normalization. Friction also uses a fixed tangential-speed cutoff of 1e-12, which is an absolute velocity threshold and can change behavior under velocity-scale transformations. These require targeted tests and a documented unit/scale contract before any correction is chosen.
+
+**Verification boundary:** Source files were read from `main` at SHA `49773f7f51d3a85d21612cf36a34d1d087d45bf5`. No clean build, CTest, sanitizer run, or executable counterexample was run in this tranche. This audit update does not claim a runtime fix or numerical certification.
