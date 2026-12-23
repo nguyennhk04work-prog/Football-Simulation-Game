@@ -1,6 +1,7 @@
 #include "FootballSimCore/CertifiedCollisionResponse.h"
 
 #include <iostream>
+#include <limits>
 #include <string_view>
 
 using namespace footballsim::detail;
@@ -153,6 +154,16 @@ void testCertifiedFrictionRejectsNegativeNormalImpulse() {
            "normal impulse enclosure with negative lower bound is rejected");
 }
 
+
+void testSubnormalPositiveInverseMassIsNotMisclassifiedAsNoImpulse() {
+    const double tinyInverseMass = std::numeric_limits<double>::denorm_min();
+    const auto result = resolveCertifiedNormalImpulse(
+        point(1.0, 0.0, 0.0), point(0.0, 0.0, 0.0), point(-1.0, 0.0, 0.0),
+        tinyInverseMass, 0.0, 0.0);
+    expect(result.status != CertifiedResponseStatus::NoImpulse,
+           "positive subnormal inverse mass is never mistaken for two immovable bodies");
+}
+
 }  // namespace
 
 int main() {
@@ -162,6 +173,7 @@ int main() {
     testAmbiguousNormalSpeedFailsClosed();
     testZeroNormalFailsClosed();
     testInvalidParametersAreRejected();
+    testSubnormalPositiveInverseMassIsNotMisclassifiedAsNoImpulse();
     testCertifiedFrictionUnclampedBranch();
     testCertifiedFrictionClampedBranch();
     testZeroFrictionCoefficientProducesNoImpulse();
