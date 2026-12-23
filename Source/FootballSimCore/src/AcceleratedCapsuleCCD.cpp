@@ -111,7 +111,6 @@ void deduplicateSortedRoots(std::vector<long double>& values,
     return subtractPoly(addPoly(addPoly(multiplyPoly(x,x),multiplyPoly(y,y)),multiplyPoly(z,z)),
                         Poly{r*r,0,0,0,0});
 }
-[[nodiscard]] long double clamp01(long double x) noexcept { return std::clamp(x,0.0L,1.0L); }
 } // namespace
 
 std::optional<SweptSphereHit> sweepAcceleratedSphereAgainstTranslatingCapsule(
