@@ -182,9 +182,7 @@ MatchSimulationTickResult MatchSimulation::tick(double deltaSeconds) {
 
         double attemptSeconds = requestedSubstep;
         bool committed = false;
-        for (std::size_t retry = 0U;
-             retry < config_.maximumPlayerMotionRetries;
-             ++retry) {
+        for (std::size_t retry = 0U; ; ++retry) {
             std::vector<PlayerMotionState> candidateStates{};
             candidateStates.reserve(playerMotion_.size());
             std::vector<WorldPlayerBody> candidatePlayers = players_;
@@ -261,6 +259,10 @@ MatchSimulationTickResult MatchSimulation::tick(double deltaSeconds) {
             }
 
             finalStatus = WorldStepStatus::ContactIterationLimitReached;
+            // maximumPlayerMotionRetries counts retries after the initial attempt.
+            if (retry >= config_.maximumPlayerMotionRetries) {
+                break;
+            }
             const double nextAttempt = attemptSeconds * 0.5;
             if (nextAttempt < minimumStep || near(nextAttempt, attemptSeconds)) {
                 break;
