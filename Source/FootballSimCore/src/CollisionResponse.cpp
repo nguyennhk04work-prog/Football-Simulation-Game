@@ -192,14 +192,23 @@ PositionalCorrectionResult computePositionalCorrection(
         return result;
     }
 
-    const double correctionMagnitude = correctionPercentage * excessPenetration / inverseMassSum;
-    result.firstOffset = multiply(unitContact.normal, correctionMagnitude * firstInverseMass);
-    result.secondOffset = multiply(unitContact.normal, -correctionMagnitude * secondInverseMass);
+    // Apply the bounded inverse-mass weights before multiplying by the
+    // correction distance. Computing distance / inverseMassSum first can
+    // overflow for a very small (but valid) inverse mass even when the final
+    // per-body offsets are finite.
+    const double correctionDistance = correctionPercentage * excessPenetration;
+    if (correctionDistance <= 0.0) {
+        return result;
+    }
+    const double firstWeight = firstInverseMass / inverseMassSum;
+    const double secondWeight = secondInverseMass / inverseMassSum;
+    result.firstOffset = multiply(unitContact.normal, correctionDistance * firstWeight);
+    result.secondOffset = multiply(unitContact.normal, -correctionDistance * secondWeight);
     if (!result.firstOffset.isFinite() || !result.secondOffset.isFinite() ||
-        !std::isfinite(correctionMagnitude)) {
+        !std::isfinite(correctionDistance)) {
         throw std::overflow_error("positional correction overflowed");
     }
-    result.correctedPenetration = excessPenetration * correctionPercentage;
+    result.correctedPenetration = correctionDistance;
     result.applied = true;
     return result;
 }
