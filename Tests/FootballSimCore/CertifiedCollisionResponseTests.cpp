@@ -25,8 +25,8 @@ void testApproachingUnitNormalAppliesCertifiedImpulse() {
         1.0, 0.0, 1.0);
     expect(result.status == CertifiedResponseStatus::Applied,
            "approaching bodies with unit normal receive a certified impulse");
-    expect(result.impulseCoefficient.lower <= 4.0L &&
-               result.impulseCoefficient.upper >= 4.0L,
+    expect(result.impulseMagnitude.lower <= 4.0L &&
+               result.impulseMagnitude.upper >= 4.0L,
            "certified impulse interval encloses analytic elastic impulse");
     expect(result.firstVelocity.x.lower <= -2.0L &&
                result.firstVelocity.x.upper >= -2.0L,
@@ -39,8 +39,8 @@ void testNonUnitNormalUsesItsSquaredNorm() {
         1.0, 0.0, 1.0);
     expect(result.status == CertifiedResponseStatus::Applied,
            "non-unit normal enclosure is accepted without unit-vector assumption");
-    expect(result.impulseCoefficient.lower <= 2.0L &&
-               result.impulseCoefficient.upper >= 2.0L,
+    expect(result.impulseMagnitude.lower <= 2.0L &&
+               result.impulseMagnitude.upper >= 2.0L,
            "general n dot n denominator gives scale-invariant impulse magnitude");
     expect(result.firstVelocity.x.lower <= -2.0L &&
                result.firstVelocity.x.upper >= -2.0L,
