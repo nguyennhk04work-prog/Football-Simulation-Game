@@ -617,15 +617,53 @@ std::optional<SweptSphereHit> sweepSphereAgainstCapsule(
 
         const long double wAxis = wx * ux + wy * uy + wz * uz;
         const long double dAxis = dx * ux + dy * uy + dz * uz;
-        const long double wpx = wx - wAxis * ux;
-        const long double wpy = wy - wAxis * uy;
-        const long double wpz = wz - wAxis * uz;
-        const long double dpx = dx - dAxis * ux;
-        const long double dpy = dy - dAxis * uy;
-        const long double dpz = dz - dAxis * uz;
+        long double wpx = wx - wAxis * ux;
+        long double wpy = wy - wAxis * uy;
+        long double wpz = wz - wAxis * uz;
+        long double dpx = dx - dAxis * ux;
+        long double dpy = dy - dAxis * uy;
+        long double dpz = dz - dAxis * uz;
+        long double radialRadius = radius;
+
+        // Keep the axial frame for segment bounds, but normalize the cylinder
+        // quadratic independently when raw relative radial geometry is finite.
+        // This prevents an extreme segment length from underflowing otherwise
+        // representable radial motion and collision radii on MSVC.
+        const bool rawRadialInputsFinite =
+            std::isfinite(rawWx) && std::isfinite(rawWy) && std::isfinite(rawWz) &&
+            std::isfinite(rawDx) && std::isfinite(rawDy) && std::isfinite(rawDz) &&
+            std::isfinite(rawRadius);
+        if (rawRadialInputsFinite) {
+            const long double rawWAxis =
+                std::fma(rawWx, ux, std::fma(rawWy, uy, rawWz * uz));
+            const long double rawDAxis =
+                std::fma(rawDx, ux, std::fma(rawDy, uy, rawDz * uz));
+            const long double rawWpx = std::fma(-rawWAxis, ux, rawWx);
+            const long double rawWpy = std::fma(-rawWAxis, uy, rawWy);
+            const long double rawWpz = std::fma(-rawWAxis, uz, rawWz);
+            const long double rawDpx = std::fma(-rawDAxis, ux, rawDx);
+            const long double rawDpy = std::fma(-rawDAxis, uy, rawDy);
+            const long double rawDpz = std::fma(-rawDAxis, uz, rawDz);
+            const long double radialScale = std::max({
+                std::abs(rawWpx), std::abs(rawWpy), std::abs(rawWpz),
+                std::abs(rawDpx), std::abs(rawDpy), std::abs(rawDpz),
+                rawRadius
+            });
+            if (std::isfinite(radialScale) && radialScale > 0.0L) {
+                wpx = rawWpx / radialScale;
+                wpy = rawWpy / radialScale;
+                wpz = rawWpz / radialScale;
+                dpx = rawDpx / radialScale;
+                dpy = rawDpy / radialScale;
+                dpz = rawDpz / radialScale;
+                radialRadius = rawRadius / radialScale;
+            }
+        }
+
         const long double qa = dpx * dpx + dpy * dpy + dpz * dpz;
         const long double qb = 2.0L * (wpx * dpx + wpy * dpy + wpz * dpz);
-        const long double qc = wpx * wpx + wpy * wpy + wpz * wpz - radius * radius;
+        const long double qc = wpx * wpx + wpy * wpy + wpz * wpz -
+                              radialRadius * radialRadius;
 
         if (qa > 0.0L) {
             const long double discriminant = qb * qb - 4.0L * qa * qc;
