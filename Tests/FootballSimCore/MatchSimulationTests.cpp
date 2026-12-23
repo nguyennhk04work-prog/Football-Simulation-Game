@@ -9,7 +9,7 @@ using namespace footballsim;
 namespace {
 int failures = 0;
 void expect(bool value, std::string_view message) {
-    if (!value) { ++failures; std::cerr << "FAIL: " << message << '\\n'; }
+    if (!value) { ++failures; std::cerr << "FAIL: " << message << '\n'; }
 }
 void near(double actual, double expected, std::string_view message) {
     expect(std::abs(actual - expected) < 1e-9, message);
@@ -153,9 +153,9 @@ int main() {
     testContactIterationLimitPreservesPartialProgressAndClockSync();
     testRejectedWorldStepRollsBackAllPersistentSimulationState();
     if (failures != 0) {
-        std::cerr << failures << " test assertion(s) failed\\n";
+        std::cerr << failures << " test assertion(s) failed\n";
         return 1;
     }
-    std::cout << "Match simulation: all tests passed\\n";
+    std::cout << "Match simulation: all tests passed\n";
     return 0;
 }
