@@ -979,6 +979,26 @@ void testAcceleratedSphereCapsuleSmallAccelerationAndLargeCoordinates() {
     }
 }
 
+void testAcceleratedSphereCapsuleProjectsVeryLongSegmentsWithoutSquaredOverflow() {
+    const CapsuleCollider veryLongCapsule{
+        {0.0,-1.0e200,0.0},{0.0,1.0e200,0.0},0.5
+    };
+    const auto hit = footballsim::sweepAcceleratedSphereAgainstTranslatingCapsule(
+        {-2.0,0.0,0.0},{4.0,0.0,0.0},{},1.0,0.5,veryLongCapsule,{});
+    expect(hit.has_value(),
+           "accelerated CCD detects cylinder-interior impact on a very long capsule");
+    if(hit) {
+        expectNear(hit->timeFraction,0.25,
+                   "very long capsule interior impact retains the expected TOI");
+        expectNear(hit->contact.normal.x,-1.0,
+                   "very long capsule interior impact retains its radial normal");
+        expectNear(hit->contact.point.x,-0.5,
+                   "very long capsule contact point remains on the capsule surface");
+        expectNear(hit->contact.point.y,0.0,
+                   "very long capsule projection selects the segment interior");
+    }
+}
+
 void testAcceleratedSphereCapsuleRejectsNonFiniteAndOverflowInputs() {
     const CapsuleCollider capsule{{0.0,-2.0,0.0},{0.0,2.0,0.0},0.5};
     expectThrows([] {
@@ -1033,6 +1053,7 @@ int main() {
     testAcceleratedSphereCapsuleDegenerateAndInvalidCases();
     testAcceleratedSphereCapsuleInitialTouchAndLaterRecontact();
     testAcceleratedSphereCapsuleSmallAccelerationAndLargeCoordinates();
+    testAcceleratedSphereCapsuleProjectsVeryLongSegmentsWithoutSquaredOverflow();
     testAcceleratedSphereCapsuleRejectsNonFiniteAndOverflowInputs();
     testMutualCollisionFiltering();
     testSphereSphereExtremeGeometryAndOverflow();
