@@ -1,6 +1,6 @@
-# QLDA-006 — Quy trình liên tục giữa các phiên làm việc
+# DOC-096 — Quy trình liên tục giữa các phiên làm việc
 
-- **Mã tài liệu:** QLDA-006
+- **Mã tài liệu:** DOC-096
 - **Phiên bản:** 1.0.0
 - **Trạng thái:** ĐỀ XUẤT BAN HÀNH — cần chủ dự án xác nhận
 - **Ngày lập:** 2026-12-23
@@ -118,7 +118,7 @@ Sao chép nguyên khối sau:
 >
 > Repository chính thức: https://github.com/nguyennhk04work-prog/Football-Simulation-Game
 >
-> Tuân thủ QLDA-001, QLDA-005 và QLDA-006. Hãy đọc README, Project Source of Truth, Session Continuity Protocol, báo cáo trạng thái, sổ quyết định, roadmap và tài liệu chuyên môn liên quan. Sau đó kiểm tra trực tiếp GitHub: main HEAD, branches, PRs, commit SHAs và CI mới nhất.
+> Tuân thủ QLDA-001, QLDA-005 và DOC-096. Hãy đọc README, Project Source of Truth, Session Continuity Protocol, báo cáo trạng thái, sổ quyết định, roadmap và tài liệu chuyên môn liên quan. Sau đó kiểm tra trực tiếp GitHub: main HEAD, branches, PRs, commit SHAs và CI mới nhất.
 >
 > Chủ dự án đã giao quyền chủ động định hướng kỹ thuật, kiến trúc, thứ tự và tổ chức triển khai để hoàn thiện game theo tầm nhìn ban đầu. Không hỏi lại các quyết định kỹ thuật thông thường; tự chọn phương án tốt nhất, ghi lại lý do và triển khai. Chỉ hỏi khi có quyết định sản phẩm thực sự chưa thể suy ra hoặc thay đổi một quyết định đã duyệt.
 >
