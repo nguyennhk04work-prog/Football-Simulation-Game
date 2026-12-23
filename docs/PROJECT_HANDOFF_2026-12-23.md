@@ -585,3 +585,67 @@ A critical numerical detail remains: the current PlayerMotion step integrates ov
 ### 11.4 Immediate next action
 
 Implement Player Motion Integration on a new feature branch based on the freshly verified PR #35 head, after settling the fixed-substep / partial-progress contract. Keep PR #34 → #35 dependency order intact. Do not merge PRs or modify `main` as part of this work. After code changes, run CI and verify the exact final head before updating this handoff again.
+
+
+---
+
+## 12. Deeper Player Motion integration contract — design conclusion (2026-12-23)
+
+After inspecting the complete current `PlayerMotion`, `MatchSimulation`, and `WorldStep` APIs and implementation, the safest first integration strategy is **transactional adaptive fixed substeps**, not committing partial WorldStep progress.
+
+### 12.1 Coordinate mapping
+
+The existing static-plane default normal is +Z and the world uses 3D `Vec3`; the initial planar player-motion adapter will therefore map:
+- `PlayerMotionState.position.x` ↔ world X;
+- `PlayerMotionState.position.y` ↔ world Y;
+- player vertical position / capsule segment endpoints' Z remain owned by the 3D capsule;
+- heading is planar metadata only and does not rotate the capsule.
+
+A player's planar reference point should be defined consistently (initial proposal: midpoint of capsule segment endpoints projected onto XY). The implementation must validate the initial motion position against the capsule-derived position or explicitly define one as authoritative; do not silently accept disagreement.
+
+### 12.2 Substep / partial-progress rule
+
+For each requested tick, use a configured maximum fixed substep (h). For each substep attempt:
+
+1. Snapshot all persistent match, world, and player-motion state.
+2. Compute candidate PlayerMotion states for duration (h), using the current control intent.
+3. Build WorldStep player bodies using candidate planar velocities while preserving vertical velocity and capsule geometry.
+4. Run WorldStep for (h).
+5. If WorldStep returns `Completed`, commit the whole substep atomically:
+   - use the WorldStep capsules and collision-resolved body velocities as authoritative world state;
+   - reconcile persistent PlayerMotion planar position/velocity from that committed world state;
+   - commit candidate heading;
+   - advance MatchCore by exactly (h).
+6. If WorldStep returns `ContactIterationLimitReached`, discard the entire attempted substep (including its partial ball/player/event output), halve (h), and retry from the exact pre-attempt snapshot.
+7. Enforce a configured minimum substep and bounded retry count. If still unable to complete, stop the tick without committing that attempted substep; report prior fully committed time and the remainder as unprocessed, while surfacing the iteration-limit status.
+
+This avoids the mathematically inconsistent case where PlayerMotion has integrated a full interval but WorldStep has advanced only a fraction using the full-interval candidate velocity. It also avoids committing a partially simulated contact event whose corresponding player-motion state cannot be reconstructed exactly.
+
+### 12.3 Determinism and semantics
+
+- Retry order and subdivision rule must be deterministic (halve the attempted interval; no wall-clock or random adaptation).
+- Events from failed attempts must never leak into committed tick results.
+- A successful retry commits only its successful WorldStep events, with event timestamps offset by already committed substep time in the enclosing tick.
+- The requested time must be conserved: `simulatedSeconds + unprocessedSeconds == requestedSeconds` within the established floating-point tolerance, including period-boundary clamping.
+- A period boundary must cap the final substep exactly; never simulate beyond half-time.
+- The fixed-step size, minimum step and retry limit must be validated configuration, not hidden constants.
+- Collision-resolved 3D velocity is authoritative after commit. Motion state must be reconciled from it before the next substep, so impulses are not overwritten.
+- This strategy may return less progress when the minimum substep is reached; that is preferable to silently corrupting synchronized state.
+
+### 12.4 Implementation boundary
+
+The first integration should add per-player movement configuration/state and a way to provide control intent to MatchSimulation, keyed by stable player ID. Reject duplicate or missing player IDs deterministically. Preserve existing MatchSimulation construction/use when no motion controllers are configured, or make the new mode explicit and validated.
+
+Required tests before opening a PR:
+- planar XY mapping and preserved capsule Z endpoints;
+- semi-implicit movement over a completed substep;
+- speed/acceleration/braking/turn-rate constraints remain those of PlayerMotion;
+- WorldStep collision impulse is reconciled into persistent motion velocity;
+- failed partial attempt is fully discarded (including events and clock);
+- adaptive retry completes a case that fails at the initial substep size;
+- minimum-substep exhaustion leaves the failed attempt unchanged;
+- deterministic replay with stable IDs and reversed input/player vector order;
+- exact period-boundary clamping and requested/simulated/unprocessed time conservation;
+- invalid input/configuration rollback.
+
+No PlayerMotion integration code has been committed yet. This is the approved engineering direction for the implementation branch, subject to the existing project rule that material architectural changes remain traceable in the PR and tests.
