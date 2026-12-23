@@ -241,6 +241,24 @@ void testFrictionImpulseDoesNotReportRoundedAwayVelocityChanges() {
            "friction response is not reported as applied when every velocity delta rounds to zero");
 }
 
+void testNormalImpulseAvoidsIntermediateOverflowInVelocityUpdate() {
+    const double magnitude = 1e308;
+    const auto result = resolveNormalImpulse(
+        {{-magnitude, 0.0, 0.0}, magnitude},
+        {{0.0, 0.0, 0.0}, 0.0},
+        {{1.0, 0.0, 0.0}, {}, 0.0},
+        1.0
+    );
+    expect(result.applied,
+           "normal response applies a representable final velocity after an oversized intermediate delta");
+    expectNear(result.impulseMagnitude, 2.0,
+               "extreme inverse mass produces the expected finite impulse magnitude");
+    expect(std::isfinite(result.firstVelocity.x),
+           "fused normal velocity update avoids intermediate overflow");
+    expectNear(result.firstVelocity.x / magnitude, 1.0,
+               "fused normal velocity update preserves the finite final velocity");
+}
+
 void testNormalImpulseEqualMassHeadOnAndMomentum() {
     const auto result = resolveNormalImpulse(
         {{2.0, 0.0, 0.0}, 1.0},
@@ -921,6 +939,7 @@ int main() {
     testNormalImpulseDotProductAvoidsIntermediateOverflow();
     testNormalImpulseDoesNotReportRoundedAwayVelocityChanges();
     testFrictionImpulseDoesNotReportRoundedAwayVelocityChanges();
+    testNormalImpulseAvoidsIntermediateOverflowInVelocityUpdate();
     testNormalImpulseEqualMassHeadOnAndMomentum();
     testNormalImpulseInelasticAndStaticBody();
     testNormalImpulseSkipsSeparatingAndBothStatic();
