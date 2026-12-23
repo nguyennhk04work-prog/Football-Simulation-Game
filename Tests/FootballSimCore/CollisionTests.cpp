@@ -677,6 +677,64 @@ void testAcceleratedSphereCapsuleRejectsNonFiniteAndOverflowInputs() {
     },"accelerated capsule query rejects non-finite capsule velocity");
 }
 
+
+void testNormalImpulseConservesMomentumAndMatchesRestitutionEnergyLaw() {
+    constexpr double inverseMass1 = 0.5; // mass = 2 kg
+    constexpr double inverseMass2 = 1.0; // mass = 1 kg
+    constexpr double restitution = 0.5;
+    const CollisionBodyState first{{3.0, 2.0, -1.0}, inverseMass1};
+    const CollisionBodyState second{{-1.0, -2.0, 4.0}, inverseMass2};
+    const ContactGeometry contact{{-1.0, 0.0, 0.0}, {}, 0.0};
+
+    const auto result = resolveNormalImpulse(first, second, contact, restitution);
+    expect(result.applied, "approaching unequal-mass bodies receive a normal impulse");
+
+    const auto kineticEnergy = [](const CollisionBodyState& body, const footballsim::Vec3& velocity) {
+        const double mass = 1.0 / body.inverseMass;
+        return 0.5 * mass * (velocity.x * velocity.x +
+                             velocity.y * velocity.y +
+                             velocity.z * velocity.z);
+    };
+    const double beforeMomentumX = 2.0 * first.velocity.x + second.velocity.x;
+    const double afterMomentumX = 2.0 * result.firstVelocity.x + result.secondVelocity.x;
+    const double beforeMomentumY = 2.0 * first.velocity.y + second.velocity.y;
+    const double afterMomentumY = 2.0 * result.firstVelocity.y + result.secondVelocity.y;
+    const double beforeMomentumZ = 2.0 * first.velocity.z + second.velocity.z;
+    const double afterMomentumZ = 2.0 * result.firstVelocity.z + result.secondVelocity.z;
+    expectNear(afterMomentumX, beforeMomentumX,
+               "normal impulse conserves system momentum on the contact axis");
+    expectNear(afterMomentumY, beforeMomentumY,
+               "normal impulse conserves system momentum on the first tangent axis");
+    expectNear(afterMomentumZ, beforeMomentumZ,
+               "normal impulse conserves system momentum on the second tangent axis");
+
+    const double incomingNormalSpeed =
+        (first.velocity.x - second.velocity.x) * contact.normal.x;
+    const double outgoingNormalSpeed =
+        (result.firstVelocity.x - result.secondVelocity.x) * contact.normal.x;
+    expectNear(outgoingNormalSpeed, -restitution * incomingNormalSpeed,
+               "post-impact relative normal speed follows the restitution law");
+    expectNear(result.firstVelocity.y, first.velocity.y,
+               "frictionless normal impulse leaves first body's tangential velocity unchanged");
+    expectNear(result.secondVelocity.y, second.velocity.y,
+               "frictionless normal impulse leaves second body's tangential velocity unchanged");
+    expectNear(result.firstVelocity.z, first.velocity.z,
+               "frictionless normal impulse leaves first body's second tangential velocity unchanged");
+    expectNear(result.secondVelocity.z, second.velocity.z,
+               "frictionless normal impulse leaves second body's second tangential velocity unchanged");
+
+    const double energyBefore = kineticEnergy(first, first.velocity) +
+                                kineticEnergy(second, second.velocity);
+    const double energyAfter = kineticEnergy(first, result.firstVelocity) +
+                               kineticEnergy(second, result.secondVelocity);
+    constexpr double reducedMass = (2.0 * 1.0) / (2.0 + 1.0);
+    const double expectedEnergyLoss =
+        0.5 * reducedMass * (1.0 - restitution * restitution) *
+        incomingNormalSpeed * incomingNormalSpeed;
+    expectNear(energyBefore - energyAfter, expectedEnergyLoss,
+               "normal impact energy loss matches the restitution law without artificial gain");
+}
+
 }  // namespace
 
 int main() {
@@ -684,6 +742,7 @@ int main() {
     testFrictionImpulseUnclampedAndNoOpCases();
     testFrictionImpulseRejectsInvalidCoefficients();
     testNormalImpulseEqualMassHeadOnAndMomentum();
+    testNormalImpulseConservesMomentumAndMatchesRestitutionEnergyLaw();
     testNormalImpulseInelasticAndStaticBody();
     testNormalImpulseSkipsSeparatingAndBothStatic();
     testPositionalCorrectionIsMassWeighted();
