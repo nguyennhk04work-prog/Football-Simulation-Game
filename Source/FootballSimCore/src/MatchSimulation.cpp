@@ -341,7 +341,8 @@ MatchSimulationTickResult MatchSimulation::tick(double deltaSeconds) {
                 *config_.ballPossession,
                 {ballPossession_, worldResult.elapsedSeconds, candidates});
             nextPossession = update.state;
-            if (update.transition != BallPossessionTransition::None) {
+            if (update.transition != BallPossessionTransition::None &&
+                update.transition != BallPossessionTransition::Retained) {
                 possessionEvents.push_back({
                     worldResult.elapsedSeconds,
                     update.transition,
@@ -489,7 +490,8 @@ MatchSimulationTickResult MatchSimulation::tick(double deltaSeconds) {
                         *config_.ballPossession,
                         {ballPossession_, worldResult.elapsedSeconds, candidates});
                     nextPossession = update.state;
-                    if (update.transition != BallPossessionTransition::None) {
+                    if (update.transition != BallPossessionTransition::None &&
+                update.transition != BallPossessionTransition::Retained) {
                         nextPossessionEvents.push_back({
                             simulated + worldResult.elapsedSeconds,
                             update.transition,
