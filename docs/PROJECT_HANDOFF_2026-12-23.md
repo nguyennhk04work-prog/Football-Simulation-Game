@@ -1533,3 +1533,41 @@ Run #617 / ID `51289478262` completed SUCCESS for exact HEAD `4ced53117a0b4e3e8d
 - PR #45 remains OPEN, DRAFT, mergeable, unmerged; 4 commits ahead of PR #44 base, zero behind.
 - PR #44 exact HEAD `a5538ba9544edf72d168d01f2f83fd130c72c3b1` passed Run #616.
 - Main remains `49773f7f51d3a85d21612cf36a34d1d087d45bf5`; no merge and no main update.
+
+
+---
+
+## PR #46 — Deterministic Pass Target Selection (2026-12-23)
+
+- URL: https://github.com/nguyennhk04work-prog/Football-Simulation-Game/pull/46
+- Branch: `feature/pass-target-selection`
+- Exact HEAD: `f3f97ae41a0a63aabab49a5458d1ce3c21125dc8`
+- Base: `feature/match-ball-action-execution` at `4ced53117a0b4e3e8d0d28da1fadc27dbf3b61ee`
+- Compare: 5 commits ahead, zero behind; 4 files changed.
+- OPEN, DRAFT, not merged. PR #45 remains OPEN/DRAFT/unmerged.
+- No merge and no main update.
+
+### Implementation
+- Added pure `selectPassTarget(config, teamId, passerPosition, perception)`.
+- Candidate set is currently visible teammates only.
+- Explicit caller calibration: attack direction, minimum/maximum pass distance, minimum forward progress and minimum opponent clearance.
+- Deterministic lexicographic ranking: greatest forward progress, then greatest nearest visible-opponent clearance, then shortest pass distance, then lowest stable player ID.
+- Reconstructs world-space receiver position from passer position plus perceived relative position.
+- No visible opponent is represented as unknown; no fabricated clearance value.
+- No eligible teammate returns no selection.
+- Invalid config, zero attack direction, non-finite observations and overflow are rejected.
+- Added dedicated CMake library source and pass-selection regression executable.
+- Does not yet calculate pass impulse, execute the pass or predict trajectory/interception.
+
+### Regression coverage
+- Forward-progress ranking and world target reconstruction.
+- Opponent-clearance filtering.
+- No-visible-opponent semantics.
+- Stable-ID tie breaking and input permutation invariance.
+- Distance/forward-progress constraints.
+- Invalid config/observation rejection.
+
+### CI
+- Exact HEAD: `f3f97ae41a0a63aabab49a5458d1ce3c21125dc8`.
+- CI run is pending/being checked; Configure, Build and Test must all pass before considering this PR validated.
+- PR #45 exact HEAD `4ced53117a0b4e3e8d0d28da1fadc27dbf3b61ee` passed Run #617.
