@@ -107,6 +107,19 @@ void testOutwardExpansionOverflowFailsClosed() {
            "multiplication rejects an infinite endpoint created by outward expansion");
     expect(!division,
            "division rejects an infinite endpoint created by outward expansion");
+
+    const negativeSubtraction =
+        intervalSubtract({-maximum, -maximum}, {0.0L, 0.0L});
+    const negativeMultiplication =
+        intervalMultiply({maximum, maximum}, {-1.0L, -1.0L});
+    const negativeDivision =
+        intervalDivide({maximum, maximum}, {-1.0L, -1.0L});
+    expect(!negativeSubtraction,
+           "subtraction rejects negative infinity created by outward expansion");
+    expect(!negativeMultiplication,
+           "multiplication rejects negative infinity created by outward expansion");
+    expect(!negativeDivision,
+           "division rejects negative infinity created by outward expansion");
 }
 
 void testMalformedOperandsFailClosed() {
@@ -190,15 +203,26 @@ void testSubnormalControlModesFailClosed() {
 
 void testRuntimeFlushToZeroModeFailsClosed() {
 #if defined(FOOTBALLSIM_TEST_HAS_MXCSR)
-    const unsigned int original = _mm_getcsr();
+    struct MxcsrRestore {
+        unsigned int value;
+        ~MxcsrRestore() { _mm_setcsr(value); }
+    } restore{_mm_getcsr()};
+
     const unsigned int flushToZero = 1U << 15U;
-    _mm_setcsr(original | flushToZero);
+    _mm_setcsr(restore.value | flushToZero);
     const bool rejectedEnvironment = !intervalEnvironmentSupported();
     const bool rejectedArithmetic =
         !intervalAdd({1.0L, 1.0L}, {2.0L, 2.0L}).has_value();
-    _mm_setcsr(original);
     expect(rejectedEnvironment && rejectedArithmetic,
            "runtime MXCSR FTZ mode makes interval arithmetic fail closed");
+
+    const unsigned int denormalsAreZero = 1U << 6U;
+    _mm_setcsr(restore.value | denormalsAreZero);
+    const bool rejectedDazEnvironment = !intervalEnvironmentSupported();
+    const bool rejectedDazArithmetic =
+        !intervalMultiply({1.0L, 1.0L}, {2.0L, 2.0L}).has_value();
+    expect(rejectedDazEnvironment && rejectedDazArithmetic,
+           "runtime MXCSR DAZ mode makes interval arithmetic fail closed");
 #endif
 }
 
