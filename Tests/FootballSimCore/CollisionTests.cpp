@@ -189,7 +189,7 @@ void testNormalImpulseDotProductAvoidsIntermediateOverflow() {
     const double maximum = std::numeric_limits<double>::max();
     const double component = 1.0 / std::sqrt(3.0);
     const auto result = resolveNormalImpulse(
-        {{-maximum, -maximum, -maximum}, 1.0},
+        {{-maximum, -maximum, -0.5 * maximum}, 1.0},
         {{0.0, 0.0, 0.0}, 1.0},
         {{component, component, -component}, {}, 0.0},
         0.0
@@ -198,8 +198,10 @@ void testNormalImpulseDotProductAvoidsIntermediateOverflow() {
            "finite normal dot product is not rejected due to intermediate sum overflow");
     expect(std::isfinite(result.impulseMagnitude),
            "scaled normal dot product produces a finite impulse");
-    expectNear(result.impulseMagnitude / (component * maximum), 0.5,
+    expectNear(result.impulseMagnitude / (component * maximum), 0.75,
                "scaled normal dot product preserves the finite mathematical result");
+    expect(result.firstVelocity.isFinite() && result.secondVelocity.isFinite(),
+           "finite dot-product regression keeps both updated velocities representable");
 }
 
 void testNormalImpulseDoesNotReportRoundedAwayVelocityChanges() {
