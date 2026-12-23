@@ -615,3 +615,11 @@
 - Added metamorphic tests for a capsule segment axis permutation (Z to Y) and reversal of the segment endpoint order. Both require the same certified Hit classification and an enclosing normalized TOI bracket.
 - GitHub Actions run #411 SUCCESS on test commit `a969b989c5d99606c14190eacbbb1db8ab22d28f`: Configure PASS, warning-as-error Build PASS and CTest 12/12 PASS on Ubuntu/GCC.
 - These targeted tests complement CHG-101's scale-invariance coverage; cross-platform certification, differential/property testing, exact endpoint/tangency handling, contact-geometry enclosure and resting-contact policy remain open. PR #7 remains Draft.
+
+
+## CHG-103 — DOC-093 exact endpoint fail-closed regressions (2026-12-23)
+
+- Added capsule CCD tests for exact contact at normalized time `u=1` and at subdivision boundary `u=0.5`.
+- Both currently return `Uncertain` without a hit payload, explicitly protecting the fail-closed contract; these tests document a known limitation rather than claiming endpoint-root support.
+- GitHub Actions run #413 SUCCESS on test commit `79cc23fce52a3cd46e58e5794182dbbb3c5ebb00`: Configure PASS, warning-as-error Build PASS and CTest 12/12 PASS on Ubuntu/GCC.
+- Exact endpoint/subdivision root isolation remains open; cross-platform numerical proof, differential/property tests, projection-region proof, contact-geometry enclosure and resting-contact policy remain open. PR #7 remains Draft.
