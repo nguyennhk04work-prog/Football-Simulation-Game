@@ -1013,3 +1013,24 @@ Latest poll:
 PR #37 HEAD remains `20d98549311e9419e7d7e8cc5b4eff39650830f5`, OPEN, DRAFT, mergeable, unmerged.
 
 The adaptive retry test now explicitly configures one retry, proving the intended interpretation: one initial attempt plus one retry. Wait for run #600 completion before claiming this correction validated.
+
+
+---
+
+## 22. Bounded controlled-tick work and progress invariants — 2026-12-23
+
+PR #37 follow-up implementation (work-budget hardening):
+
+- Added `MatchSimulationConfig::maximumPlayerMotionWorkUnitsPerTick`, default 4096; it counts every `WorldStep` attempt, including discarded retry attempts.
+- Zero work budget is rejected when controlled PlayerMotion integration is enabled.
+- Added `MatchSimulationTickStatus` to distinguish ordinary completion, contact-iteration exhaustion, total tick work-budget exhaustion, and floating-point progress-invariant failure. The existing `worldStatus` remains available and retains its WorldStep-specific meaning.
+- Controlled ticks stop before starting a WorldStep attempt once the configured work budget is consumed. Already committed substeps remain committed; the failed/unstarted remainder is returned as unprocessed time.
+- Before committing a completed substep, the coordinator verifies positive elapsed time, strictly increasing accumulated simulated time, and strictly decreasing remaining requested time. If representable progress is impossible, it returns `ProgressInvariantViolation` without committing that attempt.
+- Added regression coverage for exact work-budget exhaustion, preservation of committed player/world/clock state, time conservation, and invalid zero-budget configuration.
+- Failed-attempt contact status is cleared if a later retry succeeds; the new tick-level status follows the final outcome rather than retaining a discarded attempt's failure.
+
+Validation still required:
+- Re-fetch the branch and inspect exact resulting source/test contents.
+- Verify branch HEAD and compare against the recorded base SHA.
+- Run GitHub Actions for the exact final HEAD and inspect Configure/Build/Test.
+- This section documents intended implementation; it is not a CI pass claim.
