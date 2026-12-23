@@ -68,6 +68,9 @@ CollisionImpulseResult resolveNormalImpulse(
 
     CollisionImpulseResult result{first.velocity, second.velocity, 0.0, false};
     const double inverseMassSum = first.inverseMass + second.inverseMass;
+    if (!std::isfinite(inverseMassSum)) {
+        throw std::overflow_error("inverse mass sum overflowed");
+    }
     if (inverseMassSum <= 0.0) {
         return result;
     }
@@ -114,6 +117,9 @@ CollisionImpulseResult resolveFrictionImpulse(
 
     CollisionImpulseResult result{first.velocity, second.velocity, 0.0, false};
     const double inverseMassSum = first.inverseMass + second.inverseMass;
+    if (!std::isfinite(inverseMassSum)) {
+        throw std::overflow_error("inverse mass sum overflowed");
+    }
     if (inverseMassSum <= 0.0 || normalImpulseMagnitude <= 0.0 || frictionCoefficient <= 0.0) {
         return result;
     }
@@ -121,6 +127,9 @@ CollisionImpulseResult resolveFrictionImpulse(
     const Vec3 relativeVelocity = subtract(first.velocity, second.velocity);
     const double normalSpeed = dot(relativeVelocity, unitContact.normal);
     const Vec3 tangentVelocity = subtract(relativeVelocity, multiply(unitContact.normal, normalSpeed));
+    if (!tangentVelocity.isFinite()) {
+        throw std::overflow_error("friction tangent velocity overflowed");
+    }
     // hypot avoids the avoidable underflow/overflow of sqrt(x*x + y*y + z*z).
     // Do not impose an absolute speed cutoff: Coulomb friction must remain scale-invariant.
     const double tangentSpeed = std::hypot(
@@ -171,6 +180,9 @@ PositionalCorrectionResult computePositionalCorrection(
 
     PositionalCorrectionResult result{};
     const double inverseMassSum = firstInverseMass + secondInverseMass;
+    if (!std::isfinite(inverseMassSum)) {
+        throw std::overflow_error("inverse mass sum overflowed");
+    }
     if (inverseMassSum <= 0.0) {
         return result;
     }
@@ -180,14 +192,23 @@ PositionalCorrectionResult computePositionalCorrection(
         return result;
     }
 
-    const double correctionMagnitude = correctionPercentage * excessPenetration / inverseMassSum;
-    result.firstOffset = multiply(unitContact.normal, correctionMagnitude * firstInverseMass);
-    result.secondOffset = multiply(unitContact.normal, -correctionMagnitude * secondInverseMass);
+    // Apply the bounded inverse-mass weights before multiplying by the
+    // correction distance. Computing distance / inverseMassSum first can
+    // overflow for a very small (but valid) inverse mass even when the final
+    // per-body offsets are finite.
+    const double correctionDistance = correctionPercentage * excessPenetration;
+    if (correctionDistance <= 0.0) {
+        return result;
+    }
+    const double firstWeight = firstInverseMass / inverseMassSum;
+    const double secondWeight = secondInverseMass / inverseMassSum;
+    result.firstOffset = multiply(unitContact.normal, correctionDistance * firstWeight);
+    result.secondOffset = multiply(unitContact.normal, -correctionDistance * secondWeight);
     if (!result.firstOffset.isFinite() || !result.secondOffset.isFinite() ||
-        !std::isfinite(correctionMagnitude)) {
+        !std::isfinite(correctionDistance)) {
         throw std::overflow_error("positional correction overflowed");
     }
-    result.correctedPenetration = excessPenetration * correctionPercentage;
+    result.correctedPenetration = correctionDistance;
     result.applied = true;
     return result;
 }
