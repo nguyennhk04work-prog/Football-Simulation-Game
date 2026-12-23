@@ -49,6 +49,18 @@ using Poly = std::array<long double, 5>;
     return scale > 0.0L &&
         std::abs(a - b) <= multiplier * std::numeric_limits<long double>::epsilon() * scale;
 }
+void deduplicateSortedRoots(std::vector<long double>& values,
+                           long double multiplier) {
+    std::vector<long double> uniqueValues;
+    uniqueValues.reserve(values.size());
+    for (const long double value : values) {
+        if (uniqueValues.empty() ||
+            !rootsNearlyEqual(uniqueValues.back(), value, multiplier)) {
+            uniqueValues.push_back(value);
+        }
+    }
+    values.swap(uniqueValues);
+}
 [[nodiscard]] int degree(const Poly& p) noexcept {
     for (int i=4;i>0;--i) if (p[static_cast<std::size_t>(i)]!=0.0L) return i;
     return 0;
@@ -70,9 +82,7 @@ using Poly = std::array<long double, 5>;
     cuts.insert(cuts.end(),critical.begin(),critical.end());
     cuts.push_back(hi);
     std::sort(cuts.begin(),cuts.end());
-    cuts.erase(std::unique(cuts.begin(),cuts.end(),[](long double a,long double b){
-        return rootsNearlyEqual(a, b, 32.0L);
-    }),cuts.end());
+    deduplicateSortedRoots(cuts, 32.0L);
     for (long double x:cuts) if (nearZero(p,x)) roots.push_back(x);
     for (std::size_t i=1;i<cuts.size();++i) {
         long double a=cuts[i-1], b=cuts[i];
@@ -94,9 +104,7 @@ using Poly = std::array<long double, 5>;
         roots.push_back((a+b)*0.5L);
     }
     std::sort(roots.begin(),roots.end());
-    roots.erase(std::unique(roots.begin(),roots.end(),[](long double a,long double b){
-        return rootsNearlyEqual(a, b, 128.0L);
-    }),roots.end());
+    deduplicateSortedRoots(roots, 128.0L);
     return roots;
 }
 [[nodiscard]] Poly squaredLengthMinusRadius(const Poly& x,const Poly& y,const Poly& z,long double r) {
@@ -169,9 +177,7 @@ std::optional<SweptSphereHit> sweepAcceleratedSphereAgainstTranslatingCapsule(
         cuts.insert(cuts.end(),a.begin(),a.end()); cuts.insert(cuts.end(),b.begin(),b.end());
     }
     std::sort(cuts.begin(),cuts.end());
-    cuts.erase(std::unique(cuts.begin(),cuts.end(),[](long double a,long double b){
-        return rootsNearlyEqual(a, b, 128.0L);
-    }),cuts.end());
+    deduplicateSortedRoots(cuts, 128.0L);
 
     long double earliest=std::numeric_limits<long double>::infinity();
     for (std::size_t i=1;i<cuts.size();++i) {
