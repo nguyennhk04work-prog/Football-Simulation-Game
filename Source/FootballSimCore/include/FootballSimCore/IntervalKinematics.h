@@ -3,6 +3,7 @@
 #include "FootballSimCore/BallMotion.h"
 #include "FootballSimCore/IntervalArithmetic.h"
 
+#include <cstddef>
 #include <optional>
 
 namespace footballsim::detail {
