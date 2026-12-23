@@ -128,8 +128,15 @@ void testLongDoubleToDoubleConversionRoundsOutward() {
            "non-finite lower conversion is rejected");
     expect(!roundUpToDouble(std::numeric_limits<long double>::quiet_NaN()),
            "NaN upper conversion is rejected");
-    expect(!roundUpToDouble(std::numeric_limits<long double>::max()),
-           "out-of-range upper conversion is rejected");
+    if constexpr (std::numeric_limits<long double>::max() >
+                  static_cast<long double>(std::numeric_limits<double>::max())) {
+        expect(!roundUpToDouble(std::numeric_limits<long double>::max()),
+               "out-of-range upper conversion is rejected");
+    } else {
+        const auto maximum = roundUpToDouble(std::numeric_limits<long double>::max());
+        expect(maximum && *maximum == std::numeric_limits<double>::max(),
+               "largest exactly representable long double converts to double");
+    }
 }
 
 void testUnsupportedRoundingModeFailsClosed() {
