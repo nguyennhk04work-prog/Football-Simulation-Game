@@ -783,6 +783,47 @@ void testOpponentContactDoesNotFirstTouchWhileCurrentOwnerRetainsPossession() {
            "competing contact emits retention rather than a duplicate transfer event");
 }
 
+void testOpponentContactTransfersAfterCurrentOwnerFailsRetention() {
+    MatchSimulationConfig config{};
+    config.match.halfDurationSeconds = 4.0;
+    config.restitution = 1.0;
+    config.frictionCoefficient = 0.0;
+    config.maxContactIterations = 8U;
+    config.ballPossession = BallPossessionConfig{0.2, 0.6, 0.3, 3.0, 0.0};
+    config.ballReception = BallReceptionConfig{1.0, 0.25};
+
+    MatchSimulationInitialState initial{};
+    initial.ball = {{-1.0, 0.0, 0.0}, 0.25};
+    initial.ballBody = {{2.0, 0.0, 0.0}, 1.0};
+    initial.players = {
+        {10U, {{0.0, -0.5, 0.0}, {0.0, 0.5, 0.0}, 0.25},
+         {{}, 0.0}, {}, 7U},
+        {20U, {{-2.0, -0.5, 0.0}, {-2.0, 0.5, 0.0}, 0.25},
+         {{}, 0.0}, {}, 8U}
+    };
+
+    MatchSimulation simulation(config, initial);
+    simulation.kickOff();
+    const auto acquisitionTick = simulation.tick(0.26);
+    expect(!acquisitionTick.events.empty() &&
+           simulation.ballPossessionState().ownerPlayerId == 10U,
+           "fixture establishes player 10 as initial owner");
+
+    const auto transferTick = simulation.tick(3.5);
+    expect(!transferTick.events.empty(),
+           "opponent makes a committed physical contact after owner leaves retention range");
+    expect(simulation.ballPossessionState().ownerPlayerId == 20U,
+           "opponent becomes owner after previous owner fails retention eligibility");
+    expect(transferTick.possessionEvents.size() == 1U &&
+           transferTick.possessionEvents.front().transition ==
+               BallPossessionTransition::Transferred &&
+           transferTick.possessionEvents.front().previousOwnerPlayerId == 10U &&
+           transferTick.possessionEvents.front().newOwnerPlayerId == 20U,
+           "possession transfer emits exactly one correctly attributed transition");
+    near(simulation.ballBody().velocity.x, 0.125,
+         "new receiver first touch applies calibrated velocity retention");
+}
+
 void testFirstTouchReceiverSelectionIsInvariantToPlayerVectorOrder() {
     MatchSimulationConfig config{};
     config.match.halfDurationSeconds = 2.0;
@@ -1255,6 +1296,7 @@ int main() {
     testCommittedReceiverContactAppliesControlledFirstTouchBeforePossession();
     testControlledPlayerMotionPathAppliesFirstTouchOnCommittedContact();
     testOpponentContactDoesNotFirstTouchWhileCurrentOwnerRetainsPossession();
+    testOpponentContactTransfersAfterCurrentOwnerFailsRetention();
     testFirstTouchReceiverSelectionIsInvariantToPlayerVectorOrder();
     testControlledFirstTouchReplayIsDeterministic();
     testReceptionCalibrationRequiresPossessionAndValidMassAndRetention();
