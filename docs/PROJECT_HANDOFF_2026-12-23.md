@@ -1571,3 +1571,14 @@ Run #617 / ID `51289478262` completed SUCCESS for exact HEAD `4ced53117a0b4e3e8d
 - Exact HEAD: `f3f97ae41a0a63aabab49a5458d1ce3c21125dc8`.
 - CI run is pending/being checked; Configure, Build and Test must all pass before considering this PR validated.
 - PR #45 exact HEAD `4ced53117a0b4e3e8d0d28da1fadc27dbf3b61ee` passed Run #617.
+
+
+### PR #46 exact-head CI confirmation
+
+Run #618 / ID `51289921020` completed SUCCESS for exact HEAD `f3f97ae41a0a63aabab49a5458d1ce3c21125dc8`:
+- Configure PASS.
+- Build PASS.
+- Test PASS.
+- PR #46 remains OPEN, DRAFT, mergeable, unmerged; 5 commits ahead of PR #45 base, zero behind.
+- PR #45 exact HEAD `4ced53117a0b4e3e8d0d28da1fadc27dbf3b61ee` passed Run #617.
+- Main remains `49773f7f51d3a85d21612cf36a34d1d087d45bf5`; no merge and no main update.
