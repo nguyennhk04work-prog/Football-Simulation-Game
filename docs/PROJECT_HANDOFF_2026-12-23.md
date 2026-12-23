@@ -1380,3 +1380,39 @@ Run #613 / ID `51288080820` completed SUCCESS for exact HEAD `fb07b7f8d6728f4f4d
 - PR #42 remains OPEN, DRAFT, mergeable, unmerged; 6 commits ahead of PR #41 base, zero behind.
 - PR #41 exact HEAD `4fa1c3e3737b684653ce5214305a96f4387ba344` remains validated by run #612.
 - No merge and no main update.
+
+
+---
+
+## 29. MatchSimulation-integrated PlayerDecision query — PR #43 (2026-12-23)
+
+### PR and dependency
+- PR #43: https://github.com/nguyennhk04work-prog/Football-Simulation-Game/pull/43
+- Branch: `feature/match-player-decisions`
+- Exact HEAD: `7876b54a4ebf3c629aaf2697fca215687e857be2`
+- Base: `feature/match-possession-integration` at `fb07b7f8d6728f4f4d776c734220c1314085ab62`
+- Compare: 3 commits ahead, zero behind; 3 files changed.
+- OPEN, DRAFT, not merged. PR #42 remains OPEN/DRAFT/unmerged.
+- No merge and no main update.
+
+### Implementation
+- Added read-only `MatchSimulation::decisionForPlayer(playerId, perceptionConfig, supportPosition)`.
+- Context uses authoritative player team ID, current world position and committed possession team ID.
+- Reuses authoritative MatchSimulation perception and pure PlayerDecision module.
+- Caller supplies support destination explicitly; no tactical target is invented.
+- Unknown player IDs rejected.
+- Query does not mutate world, match, possession or motion state.
+- Decision output is not yet executed through PlayerMotion/BallInteraction.
+
+### Regression
+- Unknown possession + visible ball -> MoveToBall with world-space target.
+- Opponent possession -> PressOpponent with perceived stable opponent ID.
+- Own-team possession -> Support with explicit support target.
+- Unknown player rejection.
+
+### CI
+- Exact HEAD: `7876b54a4ebf3c629aaf2697fca215687e857be2`.
+- Poll exact-head PR CI and require Configure/Build/Test PASS.
+- PR #42 exact HEAD `fb07b7f8d6728f4f4d776c734220c1314085ab62` passed Run #613.
+- PR #41 exact HEAD `4fa1c3e3737b684653ce5214305a96f4387ba344` passed Run #612.
+- PR #40 exact HEAD `00931a865f15e895710c705c0af49fef83696204` passed Run #611.
