@@ -649,3 +649,71 @@ Required tests before opening a PR:
 - invalid input/configuration rollback.
 
 No PlayerMotion integration code has been committed yet. This is the approved engineering direction for the implementation branch, subject to the existing project rule that material architectural changes remain traceable in the PR and tests.
+
+
+---
+
+## 13. Player Motion integration implementation started — PR #37 (2026-12-23)
+
+### 13.1 PR and branch
+
+- PR #37: https://github.com/nguyennhk04work-prog/Football-Simulation-Game/pull/37
+- Title: Integrate player motion into match simulation
+- Branch: `feature/player-motion-match-integration`
+- Base: `feature/match-simulation-tick` at `a7cc29c9c31b8f6480c9bdaa3272a116906f8e1f`
+- HEAD at creation / latest verified compare: `1a64f4db9e33938e314c0496e66b1bd30eeff90c`
+- OPEN, DRAFT, not merged.
+- GitHub initially reported `mergeable=false`; no merge attempted. This may be transient or indicate conflict and must be rechecked.
+- Six commits ahead of base, zero behind; three changed files, +311/-27.
+- No workflow run was returned yet for exact HEAD `1a64f4d...`. Do not claim CI pass or local build.
+
+### 13.2 Files changed
+
+1. `Source/FootballSimCore/include/FootballSimCore/MatchSimulation.h`
+2. `Source/FootballSimCore/src/MatchSimulation.cpp`
+3. `Tests/FootballSimCore/MatchSimulationTests.cpp`
+
+### 13.3 Implemented API / behavior
+
+- Added optional `PlayerMotionControllerConfig` keyed by stable player ID.
+- Added max/min player-motion substep and bounded retry configuration.
+- Added `setPlayerMovementInput(playerId, input)`.
+- Added read-only `playerMotionState(playerId)`.
+- When no motion controllers are configured, legacy MatchSimulation tick path remains in use.
+- When controllers are configured:
+  - derive initial planar position from capsule segment midpoint XY;
+  - derive planar velocity from 3D body velocity XY;
+  - preserve capsule Z geometry;
+  - compute candidate PlayerMotion state;
+  - pass candidate XY velocity to WorldStep;
+  - commit only when WorldStep reports Completed for the entire attempted substep;
+  - on iteration-limit partial progress, discard the entire attempt and halve dt;
+  - reconcile persistent position and velocity from committed capsule/body state;
+  - commit heading only with a completed substep;
+  - offset committed contact event timestamps by prior committed substep duration.
+- Controller runtimes are sorted by player ID for deterministic iteration.
+- Unknown player IDs and duplicate controlled IDs are rejected.
+
+### 13.4 Tests added
+
+- Controlled player acceleration and semi-implicit displacement.
+- Heading respects turn-rate limit.
+- Capsule lower/upper Z endpoints remain unchanged.
+- Motion state position/velocity reconcile from committed world state.
+- Setting input for an uncontrolled player is rejected.
+
+### 13.5 Immediate review concerns / test gaps
+
+This is an initial implementation slice, not yet validated by CI. Review carefully:
+1. Add a test proving adaptive retry actually succeeds after the initial larger substep hits the contact iteration limit.
+2. Add a test proving failed partial attempts leak neither world state nor contact events.
+3. Add a collision-impulse feedback test proving reconciled velocity uses WorldStep output.
+4. Add deterministic replay and reversed input/player-vector order tests.
+5. Validate controller input in the constructor, not only when the first tick occurs.
+6. Confirm period-boundary behavior and exact time conservation with multiple successful substeps.
+7. Check the floating-point termination conditions for tiny positive remaining durations.
+8. Revisit whether initial motion position should be validated against capsule midpoint or derived as implemented; current implementation derives it.
+9. Review exception safety if a post-WorldStep invariant check throws during commit. The commit path should not partially mutate persistent state before all lookups/validation succeed.
+10. Recheck GitHub mergeability and CI on the exact final HEAD.
+
+No CI success is established for PR #37 yet. Do not merge. Continue tests and source review before considering it ready.
