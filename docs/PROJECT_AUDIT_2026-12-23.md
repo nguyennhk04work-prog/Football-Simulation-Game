@@ -311,3 +311,11 @@ After reviewing the first patch, the candidate was tightened further: `evalScale
 
 ### CI state refresh — PR #21 (2026-12-23)
 A pull-request workflow was subsequently discovered for the latest fix head `d9dae4a37af174f7f76e386c13dc48038964cebe`: run `51241197447`, workflow **C++ Simulation Core**, job `build-and-test`. At the time of this update, setup/checkout/configure had completed successfully, the **Build** step was still in progress, and **Test** had not started. This supersedes the earlier observation that no run was returned; no pass/fail conclusion is available yet.
+
+
+### PR #21 CI failure and correction (2026-12-23)
+The first PR workflow run `51241197447` checked out the PR merge commit `ddda87a2e9c1f6004aca376a3d1b1c5120855955`. CMake configure succeeded and the simulation library compiled, but the build failed in `CollisionTests.cpp:734`: the test invocation contained a literal backslash-n sequence, causing a stray-character compiler error and leaving the new test function unused. This was introduced by the patch authoring operation, not by an existing project defect.
+- Corrected the invocation to use a real source newline.
+- Correction commit: `cafa554b3e857dd3acb893f371ba3ad9fcb9ace3`.
+- The failed run did **not** execute CTest; no regression result is available.
+- A fresh PR workflow for the corrected head must complete Build and Test before the candidate can be considered verified.
