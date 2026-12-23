@@ -74,13 +74,14 @@ Xem đầy đủ tại [Sổ đăng ký quyết định](SO_DANG_KY_QUYET_DINH.m
 Đã rà soát repository và phần ngữ cảnh hội thoại hiện có. Không thể khẳng định đã đọc toàn bộ hai cuộc trò chuyện khác chỉ dựa trên việc chúng thuộc cùng Project. Những quyết định chỉ tồn tại trong lịch sử hai cuộc trò chuyện nhưng chưa được đưa vào ngữ cảnh hoặc tài liệu vẫn có thể chưa được hợp nhất. Xem [Báo cáo rà soát và hợp nhất](BAO_CAO_RA_SOAT_HOP_NHAT.md).
 
 ## 6. Việc tiếp theo
-1. Đưa nội dung hoặc bản xuất của hai cuộc trò chuyện còn lại vào phạm vi có thể truy cập để đối chiếu.
-2. Người dùng xác nhận có dùng Unreal Engine 5.9 làm engine prototype hay không.
-3. Ghi nhận cấu hình PC cụ thể.
-4. Cài toolchain phù hợp và tạo project C++ nếu engine được duyệt.
-5. Mở, biên dịch và chạy bản đồ trống.
-6. Kiểm tra Git LFS, quy tắc bỏ qua file sinh tự động và clone sạch.
-7. Bắt đầu prototype sân, camera và một cầu thủ.
+
+1. Hoàn tất và rà soát kết quả CI GCC/Clang/MSVC của PR #19; sửa mọi lỗi build/test phát sinh trước khi nhập thay đổi CI.
+2. So sánh kỹ PR #2 và PR #7 về interval arithmetic, root isolation, capsule projection, TOI ordering, API và portability; chọn một hướng hoặc thiết kế phương án hợp nhất có kiểm thử. Không merge hai nhánh chồng lấn một cách tuần tự.
+3. Tiếp tục workstream DOC-100 Phase D11 tại PR #18; giữ Draft cho tới khi hoàn tất review solver/test và cập nhật DOC-100 ghi nhận D11. Không coi PR #18 là đã có trên main.
+4. Chuẩn bị Unreal Engine 5.9 prototype theo DEC-026: xác minh toolchain/cấu hình PC, tạo project sạch, build bản đồ trống và kiểm tra tích hợp C++ core. Chưa tuyên bố có playable prototype cho tới khi có build chạy được.
+5. Tiếp tục audit AUD-002 theo từng thuộc tính/measurement contract và nguồn bằng chứng; giữ DDL/DB production, OVR/G10 và runtime binding ở trạng thái khóa cho tới khi các cổng tương ứng được duyệt.
+6. Kiểm tra clean clone, Git LFS, generated-file ignore rules và khả năng tái lập build/test.
+7. Tiếp tục hợp nhất các cuộc trò chuyện/dữ liệu nguồn chưa có trong phạm vi truy cập; không giả định đã đọc toàn bộ lịch sử cũ.
 
 ## 7. Cách tiếp tục ở cuộc trò chuyện mới
 Đọc theo thứ tự:
