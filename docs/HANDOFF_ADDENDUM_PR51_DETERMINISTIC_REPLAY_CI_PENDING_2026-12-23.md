@@ -1295,3 +1295,15 @@ This CI result disproves the attempted semantics correction. The previous statem
 - Exact PR HEAD: `1e3bfef5714c70343a2190b41eab25ea63a24926`.
 - Latest observed status: IN PROGRESS (Configure/Build/Test step details not yet polled).
 - This run validates the reversal of the invalid speed gate. Poll to terminal and inspect the complete CTest result.
+
+
+### CI #650 — PASS, restored PR head is green
+- Run ID: `51309014352`; job ID: `158503011530`.
+- Exact PR head: `1e3bfef5714c70343a2190b41eab25ea63a24926`.
+- CI merge-ref commit checked out: `41d3a39fe0a20f044c6d9a36254b3c26de1a3e3e` (merge of the exact PR head into base `2c6ce78cc094e1a0ed87c34255476d16d67d2d09)).
+- Configure: PASS.
+- Build: PASS.
+- Test: PASS.
+- CTest summary: `100% tests passed, 0 tests failed out of 17`.
+- Job conclusion: SUCCESS.
+- This is the new green validation baseline for the restored PR head. Do not attribute this pass to the discarded speed-gate commit; it validates the reverted implementation.
