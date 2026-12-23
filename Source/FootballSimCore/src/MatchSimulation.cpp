@@ -278,6 +278,7 @@ MatchSimulationTickResult MatchSimulation::tick(double deltaSeconds) {
                 // A successful retry resolves the earlier iteration-limit attempt.
                 // Only an ultimately unprocessed remainder should surface the limit.
                 finalStatus = WorldStepStatus::Completed;
+                tickStatus = MatchSimulationTickStatus::Completed;
                 committed = true;
                 break;
             }
