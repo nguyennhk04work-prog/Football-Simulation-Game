@@ -1465,3 +1465,13 @@ Run #614 / ID `51288385447` completed SUCCESS for exact HEAD `7876b54a4ebf3c629a
 - Poll exact-head PR CI and require Configure/Build/Test PASS.
 - PR #43 exact HEAD `7876b54a4ebf3c629aaf2697fca215687e857be2` passed Run #614.
 - PR #42 exact HEAD `fb07b7f8d6728f4f4d776c734220c1314085ab62` passed Run #613.
+
+
+### PR #44 initial CI failure and fixture correction
+
+- Run #615 / ID `51288727526` validated initial HEAD `2fd9c9bb5f8fe3bf52fff744659886891cca121d`.
+- Configure PASS and Build PASS.
+- Test FAIL in `match_simulation_tests`: two new movement-execution tests called tick() while the match remained Scheduled. The production decision/movement code compiled; the test fixture omitted kickoff.
+- Corrected both fixtures to call `simulation.kickOff()` before tick.
+- Corrected exact branch HEAD: `a5538ba9544edf72d168d01f2f83fd130c72c3b1`.
+- Re-run CI on this exact SHA; require Configure, Build and Test PASS.
