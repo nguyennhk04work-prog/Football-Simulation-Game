@@ -396,3 +396,11 @@ A physical tolerance policy must be specified before a finite physical bound can
 - Preserve deterministic results and the existing fail-closed collision-ordering contract across GCC, Clang, and MSVC.
 
 **Classification:** open certification gap, not a reproduced regression defect. This addendum is documentation of proof obligations only; it does not claim that physical TOI bounds, interval contact geometry, interval impulse response, or post-impact error propagation have been implemented.
+
+### Phase 6 — physical TOI uncertainty-bound primitive (2026-12-23; CI #565 PASS)
+
+- Added `PhysicalToiErrorBounds` and interval norm helpers in `IntervalKinematics.h`. The position-magnitude enclosure follows `||v_m|| h + 0.5 ||a|| h²`; the velocity-magnitude enclosure follows `||a|| h`, where `h` is the non-negative half-width of the TOI bracket.
+- All intermediate magnitude and bound calculations use interval operations with outward bounds. Invalid/non-finite time widths, unsupported floating-point environments and arithmetic failures fail closed (no bound is reported).
+- Added analytic and interval-sign regression tests, including rejection of negative and non-finite half-widths.
+- GitHub Actions run #565 SUCCESS on exact HEAD `3eba560e0acbdc35a8eafaebf82a6b6df5c0710e`: GCC, Clang and Windows/MSVC all passed Configure, Build and Test.
+- **Critical limitation:** this is a tested enclosure primitive only. It is not yet wired into WorldStep event scheduling, impact-state integration, contact geometry or CollisionResponse. Existing midpoint-based runtime evaluation therefore remains an open correctness gap. Do not claim physical TOI uncertainty propagation is complete or production-certified.
