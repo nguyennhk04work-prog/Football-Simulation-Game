@@ -26,20 +26,20 @@ WorldPlayerBody player(std::uint64_t id, double x, double vx, double inverseMass
 void testEarliestContactAndRemainderAdvance() {
     WorldStepInput input{1.0, {{-5.0, 0.0, 0.0}, 0.25}, {{10.0, 0.0, 0.0}, 1.0},
                          {}, {player(20, 2.0, 0.0), player(10, 0.0, 0.0)},
-                         0.0, 0.0, 4, 42};
+                         1.0, 0.0, 4, 42};
     const auto result = stepWorld(input);
     expect(result.status == WorldStepStatus::Completed, "world step completes");
     expect(!result.events.empty(), "world step emits contact event");
     expect(result.events.front().ballId == 42, "contact event preserves caller-supplied ball ID");
     expect(result.events.front().playerId == 10, "earliest player contact is selected");
     near(result.elapsedSeconds, 1.0, "remaining interval is advanced after response");
-    near(result.ball.center.x, -0.5, "ball advances with post-impact velocity for remainder");
+    near(result.ball.center.x, -6.0, "elastic response advances ball away during the remainder");
 }
 
 void testStableIdTieBreak() {
     WorldStepInput input{1.0, {{-5.0, 0.0, 0.0}, 0.25}, {{10.0, 0.0, 0.0}, 1.0},
                          {}, {player(9, 0.0, 0.0), player(3, 0.0, 0.0)},
-                         0.0, 0.0, 1};
+                         1.0, 0.0, 1};
     const auto result = stepWorld(input);
     expect(result.events.size() == 1U && result.events.front().playerId == 3,
            "equal-time contacts use stable ascending player ID");
@@ -57,7 +57,7 @@ void testCollisionFilterSuppressesPair() {
 
 void testIterationLimitReturnsUnconsumedTime() {
     WorldStepInput input{1.0, {{-5.0, 0.0, 0.0}, 0.25}, {{10.0, 0.0, 0.0}, 1.0},
-                         {}, {player(1, -2.0, 4.0, 1.0), player(2, 2.0, 0.0)}, 0.0, 0.0, 1};
+                         {}, {player(1, -2.0, 4.0, 1.0), player(2, -0.3, 0.0)}, 1.0, 0.0, 1};
     const auto result = stepWorld(input);
     expect(result.status == WorldStepStatus::ContactIterationLimitReached,
            "contact budget exhaustion is explicit");
@@ -69,7 +69,7 @@ void testIterationLimitReturnsUnconsumedTime() {
 void testPlayerOrderDoesNotChangeStableContactSelection() {
     WorldStepInput first{1.0, {{-5.0, 0.0, 0.0}, 0.25}, {{10.0, 0.0, 0.0}, 1.0},
                          {}, {player(9, 0.0, 0.0), player(3, 0.0, 0.0)},
-                         0.0, 0.0, 1, 42};
+                         1.0, 0.0, 1, 42};
     WorldStepInput second = first;
     std::swap(second.players[0], second.players[1]);
 
@@ -114,7 +114,7 @@ void testStaticPlayerDoesNotGainVelocity() {
 
 void testWorldStepDoesNotMutateCallerInput() {
     WorldStepInput input{0.5, {{-5.0, 0.0, 0.0}, 0.25}, {{10.0, 0.0, 0.0}, 1.0},
-                         {}, {player(8, 0.0, 0.0)}, 0.0, 0.0, 2, 42};
+                         {}, {player(8, 0.0, 0.0)}, 1.0, 0.0, 2, 42};
     const auto originalBall = input.ball;
     const auto originalBallBody = input.ballBody;
     const auto originalPlayer = input.players.front();
@@ -232,18 +232,36 @@ void testAcceleratedOverlappingPlaneWithTangentialMotionFailsClosed() {
     WorldStepInput input{1.0, {{0.0, 0.0, 0.49}, 0.5}, {{1.0, 0.0, 0.0}, 1.0},
                          {}, {}, 1.0, 0.0, 4, 42};
     input.staticPlane = PlaneCollider{{0.0, 0.0, 1.0}, 0.0};
+    // Non-zero acceleration in the plane makes this exercise accelerated CCD.
+    input.ballAcceleration = {1.0, 0.0, 0.0};
     const auto result = stepWorld(input);
     expect(result.status == WorldStepStatus::UncertainCCD,
-           "persistent plane overlap with tangential motion fails closed");
+           "accelerated persistent plane overlap with tangential motion fails closed");
     near(result.elapsedSeconds, 0.0,
          "tangential plane overlap does not advance simulated time");
     near(result.remainingSeconds, input.durationSeconds,
          "tangential plane overlap preserves the full interval");
 }
 
+void testLinearOverlappingPlaneWithTangentialMotionFailsClosed() {
+    WorldStepInput input{1.0, {{0.0, 0.0, 0.49}, 0.5}, {{1.0, 0.0, 0.0}, 1.0},
+                         {}, {}, 1.0, 0.0, 4, 42};
+    input.staticPlane = PlaneCollider{{0.0, 0.0, 1.0}, 0.0};
+    const auto result = stepWorld(input);
+    expect(result.status == WorldStepStatus::UncertainCCD,
+           "linear persistent plane overlap with tangential motion fails closed");
+    near(result.elapsedSeconds, 0.0,
+         "linear tangential plane overlap does not advance simulated time");
+    near(result.remainingSeconds, input.durationSeconds,
+         "linear tangential plane overlap preserves the full interval");
+}
+
 void testAcceleratedOverlappingCapsuleWithTangentialMotionFailsClosed() {
     WorldStepInput input{1.0, {{-0.49, 0.0, 0.0}, 0.25}, {{0.0, 1.0, 0.0}, 1.0},
                          {}, {player(1, 0.0, 0.0)}, 1.0, 0.0, 4, 42};
+    // Non-zero tangential acceleration ensures this regression exercises the
+    // certified accelerated-CCD path rather than the legacy linear sweep.
+    input.ballAcceleration = {0.0, 0.0, 1.0};
     const auto result = stepWorld(input);
     expect(result.status == WorldStepStatus::UncertainCCD,
            "persistent capsule overlap with tangential motion fails closed");
@@ -251,6 +269,20 @@ void testAcceleratedOverlappingCapsuleWithTangentialMotionFailsClosed() {
          "tangential capsule overlap does not advance simulated time");
     near(result.remainingSeconds, input.durationSeconds,
          "tangential capsule overlap preserves the full interval");
+}
+
+void testLinearOverlappingCapsuleWithTangentialMotionFailsClosed() {
+    WorldStepInput input{1.0, {{-0.49, 0.0, 0.0}, 0.25}, {{0.0, 1.0, 0.0}, 1.0},
+                         {}, {player(1, 0.0, 0.0)}, 1.0, 0.0, 4, 42};
+    const auto result = stepWorld(input);
+    expect(result.status == WorldStepStatus::UncertainCCD,
+           "linear persistent capsule overlap with tangential motion fails closed");
+    near(result.elapsedSeconds, 0.0,
+         "linear tangential capsule overlap does not advance simulated time");
+    near(result.remainingSeconds, input.durationSeconds,
+         "linear tangential capsule overlap preserves the full interval");
+    near(result.ball.center.x, input.ball.center.x,
+         "linear tangential capsule overlap preserves the initial ball position");
 }
 
 void testAcceleratedBallPlayerContactUsesCurvedTrajectory() {
@@ -346,6 +378,18 @@ void testOverlappingAcceleratedPlaneAndPlayerBracketsFailClosed() {
          "ambiguous plane/player ordering preserves the full interval");
 }
 
+void testNearUnitPlaneNormalDoesNotInventRestingContact() {
+    WorldStepInput input{1.0e-4, {{0.0, 0.0, 0.50000025}, 0.5},
+                         {{}, 1.0}, {}, {}, 0.5, 0.0, 2, 42};
+    input.staticPlane = PlaneCollider{{0.0, 0.0, 0.9999995}, 0.0};
+    input.ballAcceleration = {0.0, 0.0, -1.0};
+    const auto result = stepWorld(input);
+    expect(result.status == WorldStepStatus::Completed,
+           "near-unit plane normal does not classify a separated ball as resting contact");
+    expect(result.events.empty(),
+           "near-unit plane normal does not fabricate an initial contact event");
+}
+
 void testAcceleratedBallRejectsUnsupportedRestingContact() {
     WorldStepInput input{0.1, {{0.0, 0.0, 0.5}, 0.5}, {{}, 1.0},
                          {}, {}, 0.5, 0.0, 2};
@@ -367,17 +411,84 @@ void testAcceleratedRestingPlayerContactFailsFastUnderInwardAcceleration() {
          "initial resting player uncertainty preserves the full unconsumed interval");
 }
 
-void testAcceleratedTouchingBallCanAccelerateAwayFromPlayer() {
+void testAmbiguousInitialTouchWithSeparatingAccelerationFailsClosed() {
     WorldStepInput input{0.25,{{-0.5,0.0,0.0},0.25},{{},1.0},{},
                          {player(1,0.0,0.0)},0.5,0.0,3,42};
     input.ballAcceleration={-8.0,0.0,0.0};
     const auto result=stepWorld(input);
-    expect(result.status==WorldStepStatus::Completed,
-           "touching ball accelerating away from player completes safely");
+    expect(result.status==WorldStepStatus::UncertainCCD,
+           "ambiguous initial touch with separating acceleration fails closed");
     expect(result.events.empty(),
-           "separating acceleration does not fabricate an impulse event");
-    expect(result.ball.center.x < -0.5,
-           "ball advances away from the touching player");
+           "unresolved initial touch does not fabricate an impulse event");
+    near(result.elapsedSeconds, 0.0,
+         "unresolved initial touch does not advance simulated time");
+    near(result.remainingSeconds, input.durationSeconds,
+         "unresolved initial touch preserves the full interval");
+    near(result.ball.center.x, input.ball.center.x,
+         "unresolved initial touch preserves the initial ball position");
+}
+
+void testTinyScaleLinearPlaneOverlapFailsClosed() {
+    WorldStepInput input{1.0, {{0.0, 0.0, 0.49e-16}, 1.0e-16},
+                         {{1.0e-16, 0.0, 0.0}, 1.0},
+                         {}, {}, 1.0, 0.0, 4, 42};
+    input.staticPlane = PlaneCollider{{0.0, 0.0, 1.0}, 0.0};
+    const auto result = stepWorld(input);
+    expect(result.status == WorldStepStatus::UncertainCCD,
+           "scale-relative tiny plane overlap fails closed");
+    expect(result.elapsedSeconds == 0.0,
+           "tiny plane overlap does not advance simulated time");
+    expect(result.remainingSeconds == input.durationSeconds,
+           "tiny plane overlap preserves the full interval");
+}
+
+void testPlaneOverlapIgnoresLargeCoordinatesTangentToPlane() {
+    WorldStepInput input{1.0, {{1.0e16, 0.0, 0.49}, 0.5},
+                         {{0.0, 1.0, 0.0}, 1.0},
+                         {}, {}, 1.0, 0.0, 4, 42};
+    input.staticPlane = PlaneCollider{{0.0, 0.0, 1.0}, 0.0};
+    const auto result = stepWorld(input);
+    expect(result.status == WorldStepStatus::UncertainCCD,
+           "large tangential coordinate does not hide a real plane overlap");
+    expect(result.elapsedSeconds == 0.0,
+           "large-coordinate tangential plane overlap does not advance time");
+    expect(result.remainingSeconds == input.durationSeconds,
+           "large-coordinate tangential plane overlap preserves the full interval");
+}
+
+void testOverlappingCapsuleWithInwardMotionAndZeroInverseMassFailsClosed() {
+    WorldStepInput input{1.0, {{-0.49, 0.0, 0.0}, 0.25},
+                         {{1.0, 0.0, 0.0}, 0.0},
+                         {}, {player(1, 0.0, 0.0, 0.0)},
+                         1.0, 0.0, 4, 42};
+    const auto result = stepWorld(input);
+    expect(result.status == WorldStepStatus::UncertainCCD,
+           "inward capsule overlap with zero inverse mass fails closed");
+    expect(result.events.empty(),
+           "unresolvable zero-mass overlap does not fabricate an impulse event");
+    expect(result.elapsedSeconds == 0.0,
+           "unresolvable zero-mass overlap does not advance time");
+    expect(result.remainingSeconds == input.durationSeconds,
+           "unresolvable zero-mass overlap preserves the full interval");
+}
+
+void testZeroTimeResponseRechecksPreviouslyIgnoredPlane() {
+    WorldStepInput input{1.0, {{0.0, 0.0, 0.49}, 0.5},
+                         {{0.0, 0.0, 1.0}, 1.0}, {},
+                         {player(7, 0.0, 0.0, 0.0)}, 1.0, 0.0, 4, 42};
+    input.staticPlane = PlaneCollider{{0.0, 0.0, 1.0}, 0.0};
+    input.players.front().capsule.segmentStart = {0.0, 0.0, 0.8};
+    input.players.front().capsule.segmentEnd = {0.0, 0.0, 1.8};
+
+    const auto result = stepWorld(input);
+    expect(result.status != WorldStepStatus::Completed,
+           "a zero-time player impulse cannot invalidate an ignored plane contact and still complete");
+    near(result.elapsedSeconds, 0.0,
+         "simultaneous unresolved zero-time contacts do not consume simulation time");
+    near(result.remainingSeconds, input.durationSeconds,
+         "simultaneous unresolved zero-time contacts preserve the full interval");
+    near(result.ball.center.z, input.ball.center.z,
+         "unresolved zero-time contact chain preserves the ball position");
 }
 
 void testDuplicateIdsRejected() {
@@ -402,13 +513,20 @@ int main() {
     testAcceleratedBallPlaneImpactsAndRemainder();
     testAcceleratedOverlappingPlaneSeparatingThenReturningFailsClosed();
     testAcceleratedOverlappingPlaneWithTangentialMotionFailsClosed();
+    testLinearOverlappingPlaneWithTangentialMotionFailsClosed();
     testAcceleratedOverlappingCapsuleWithTangentialMotionFailsClosed();
+    testLinearOverlappingCapsuleWithTangentialMotionFailsClosed();
     testAcceleratedBallPlayerContactUsesCurvedTrajectory();
     testAcceleratedWorldStepSchedulesEarliestMixedPlayerAndPlaneContact();
     testAcceleratedWorldStepRespectsPlayerFiltersAndStableIds();
     testOverlappingAcceleratedPlaneAndPlayerBracketsFailClosed();
     testAcceleratedRestingPlayerContactFailsFastUnderInwardAcceleration();
-    testAcceleratedTouchingBallCanAccelerateAwayFromPlayer();
+    testAmbiguousInitialTouchWithSeparatingAccelerationFailsClosed();
+    testNearUnitPlaneNormalDoesNotInventRestingContact();
+    testZeroTimeResponseRechecksPreviouslyIgnoredPlane();
+    testTinyScaleLinearPlaneOverlapFailsClosed();
+    testPlaneOverlapIgnoresLargeCoordinatesTangentToPlane();
+    testOverlappingCapsuleWithInwardMotionAndZeroInverseMassFailsClosed();
     testAcceleratedBallRejectsUnsupportedRestingContact();
     testDuplicateIdsRejected();
     if (failures != 0) { std::cerr << failures << " test assertion(s) failed\n"; return 1; }

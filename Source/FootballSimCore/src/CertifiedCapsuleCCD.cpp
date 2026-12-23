@@ -34,11 +34,59 @@ using IntervalVector = std::array<NumericInterval, 3>;
     return ab ? detail::intervalAdd(*ab, c) : std::nullopt;
 }
 
+[[nodiscard]] OptionalInterval rawSegmentProjection(
+    const IntervalVector& relativePosition, const IntervalVector& segment,
+    const NumericInterval& segmentSquared) noexcept {
+    if (segmentSquared.upper <= 0.0L) return NumericInterval{0.0L, 0.0L};
+    if (segmentSquared.lower <= 0.0L) return std::nullopt;
+    const auto x = detail::intervalMultiply(relativePosition[0], segment[0]);
+    const auto y = detail::intervalMultiply(relativePosition[1], segment[1]);
+    const auto z = detail::intervalMultiply(relativePosition[2], segment[2]);
+    if (!x || !y || !z) return std::nullopt;
+    const auto numerator = sum3(*x, *y, *z);
+    if (!numerator) return std::nullopt;
+    return detail::intervalDivide(*numerator, segmentSquared);
+}
+
+[[nodiscard]] OptionalInterval clampSegmentProjection(
+    const NumericInterval& raw) noexcept {
+    if (!raw.isValid()) return std::nullopt;
+    if (raw.upper <= 0.0L) return NumericInterval{0.0L, 0.0L};
+    if (raw.lower >= 1.0L) return NumericInterval{1.0L, 1.0L};
+    return NumericInterval{std::max(0.0L, raw.lower),
+                           std::min(1.0L, raw.upper)};
+}
+
+[[nodiscard]] OptionalInterval clampedSegmentProjection(
+    const IntervalVector& relativePosition, const IntervalVector& segment,
+    const NumericInterval& segmentSquared) noexcept {
+    const auto raw = rawSegmentProjection(relativePosition, segment, segmentSquared);
+    return raw ? clampSegmentProjection(*raw) : std::nullopt;
+}
+
+[[nodiscard]] std::optional<IntervalVector> residualFromSegment(
+    const IntervalVector& relativePosition, const IntervalVector& segment,
+    const NumericInterval& segmentSquared) noexcept {
+    const auto projection = clampedSegmentProjection(
+        relativePosition, segment, segmentSquared);
+    if (!projection) return std::nullopt;
+    IntervalVector residual{};
+    for (std::size_t i = 0; i < 3; ++i) {
+        const auto along = detail::intervalMultiply(segment[i], *projection);
+        if (!along) return std::nullopt;
+        const auto value = detail::intervalSubtract(relativePosition[i], *along);
+        if (!value) return std::nullopt;
+        residual[i] = *value;
+    }
+    return residual;
+}
+
 [[nodiscard]] OptionalInterval evaluateClearance(
     const IntervalVector& relativeStart, const IntervalVector& relativeVelocity,
     const IntervalVector& acceleration, const IntervalVector& segment,
     const NumericInterval& segmentSquared, const NumericInterval& combinedRadius,
-    long double duration, const NumericInterval& time) noexcept {
+    long double duration, const NumericInterval& time,
+    NumericInterval* rawProjectionBounds = nullptr) noexcept {
     if (!time.isValid() || !std::isfinite(duration) || duration < 0.0L) {
         return std::nullopt;
     }
@@ -88,33 +136,15 @@ using IntervalVector = std::array<NumericInterval, 3>;
         q[i] = *enclosure;
     }
 
-    NumericInterval projection{0.0L, 0.0L};
-    if (segmentSquared.upper > 0.0L) {
-        if (segmentSquared.lower <= 0.0L) return std::nullopt;
-        const auto x = detail::intervalMultiply(q[0], segment[0]);
-        const auto y = detail::intervalMultiply(q[1], segment[1]);
-        const auto z = detail::intervalMultiply(q[2], segment[2]);
-        if (!x || !y || !z) return std::nullopt;
-        const auto numerator = sum3(*x, *y, *z);
-        if (!numerator) return std::nullopt;
-        const auto raw = detail::intervalDivide(*numerator, segmentSquared);
-        if (!raw) return std::nullopt;
-        if (raw->upper <= 0.0L) projection = {0.0L, 0.0L};
-        else if (raw->lower >= 1.0L) projection = {1.0L, 1.0L};
-        else projection = {std::max(0.0L, raw->lower), std::min(1.0L, raw->upper)};
-    }
+    const auto rawProjection = rawSegmentProjection(q, segment, segmentSquared);
+    if (!rawProjection) return std::nullopt;
+    if (rawProjectionBounds) *rawProjectionBounds = *rawProjection;
 
-    IntervalVector residual{};
-    for (std::size_t i = 0; i < 3; ++i) {
-        const auto along = detail::intervalMultiply(segment[i], projection);
-        if (!along) return std::nullopt;
-        const auto value = detail::intervalSubtract(q[i], *along);
-        if (!value) return std::nullopt;
-        residual[i] = *value;
-    }
-    const auto xx = square(residual[0]);
-    const auto yy = square(residual[1]);
-    const auto zz = square(residual[2]);
+    const auto residual = residualFromSegment(q, segment, segmentSquared);
+    if (!residual) return std::nullopt;
+    const auto xx = square((*residual)[0]);
+    const auto yy = square((*residual)[1]);
+    const auto zz = square((*residual)[2]);
     const auto rr = detail::intervalMultiply(combinedRadius, combinedRadius);
     if (!xx || !yy || !zz || !rr) return std::nullopt;
     const auto distance2 = sum3(*xx, *yy, *zz);
@@ -208,18 +238,22 @@ CertifiedCCDResult queryCertifiedAcceleratedSphereAgainstTranslatingCapsule(
             CertifiedSweptSphereHit{0.0, 0.0, *contact}};
     }
     if (initial->containsZero()) {
-        // A local outward velocity alone cannot rule out a later return under
-        // acceleration. With zero relative velocity, strictly outward normal
-        // acceleration gives a separating supporting plane for the capsule.
-        // Detect exact zero relative velocity from the original represented
-        // inputs, not from the outward-rounded interval difference: subtracting
-        // equal point intervals intentionally expands around zero by one ULP.
-        if (initialVelocity.x == capsuleVelocity.x &&
+        // A clearance interval that straddles zero does not prove the initial
+        // configuration is non-penetrating. Do not use a separating-acceleration
+        // argument to turn a possible initial overlap into NoHit.
+        //
+        // Only continue with the supporting-plane proof when the interval lower
+        // bound proves clearance >= 0. Otherwise the initial state is unresolved.
+        if (initial->lower >= 0.0L &&
+            initialVelocity.x == capsuleVelocity.x &&
             initialVelocity.y == capsuleVelocity.y &&
             initialVelocity.z == capsuleVelocity.z) {
-            const auto xa = detail::intervalMultiply(relativeStart[0], accelerationI[0]);
-            const auto ya = detail::intervalMultiply(relativeStart[1], accelerationI[1]);
-            const auto za = detail::intervalMultiply(relativeStart[2], accelerationI[2]);
+            const auto initialResidual = residualFromSegment(
+                relativeStart, segment, segmentSquared);
+            if (!initialResidual) return uncertainResult();
+            const auto xa = detail::intervalMultiply((*initialResidual)[0], accelerationI[0]);
+            const auto ya = detail::intervalMultiply((*initialResidual)[1], accelerationI[1]);
+            const auto za = detail::intervalMultiply((*initialResidual)[2], accelerationI[2]);
             if (!xa || !ya || !za) return uncertainResult();
             const auto radialAcceleration = sum3(*xa, *ya, *za);
             if (!radialAcceleration) return uncertainResult();
@@ -260,6 +294,24 @@ CertifiedCCDResult queryCertifiedAcceleratedSphereAgainstTranslatingCapsule(
         const int rightSign = strictSign(*right);
         const long double width = item.interval.upper - item.interval.lower;
         if (leftSign > 0 && rightSign < 0 && width <= maxWidth) {
+            // The root bracket must remain inside one capsule feature region.
+            // A bracket spanning cap-A/body or body/cap-B cannot use a midpoint
+            // projection as if it described the whole contact interval.
+            NumericInterval projectionBounds{};
+            if (!evaluateClearance(relativeStart, relativeVelocity,
+                    accelerationI, segment, segmentSquared, *combinedRadius,
+                    static_cast<long double>(durationSeconds), item.interval,
+                    &projectionBounds)) {
+                return uncertainResult();
+            }
+            const bool capAStable = projectionBounds.upper <= 0.0L;
+            const bool cylinderStable =
+                projectionBounds.lower >= 0.0L && projectionBounds.upper <= 1.0L;
+            const bool capBStable = projectionBounds.lower >= 1.0L;
+            if (!capAStable && !cylinderStable && !capBStable) {
+                return uncertainResult();
+            }
+
             const long double middle = item.interval.lower + width * 0.5L;
             const long double physicalTime = middle * durationSeconds;
             const long double bx = static_cast<long double>(startCenter.x) +
@@ -300,9 +352,14 @@ CertifiedCCDResult queryCertifiedAcceleratedSphereAgainstTranslatingCapsule(
                 static_cast<double>(py + ny/length * startCapsule.radius),
                 static_cast<double>(pz + nz/length * startCapsule.radius)};
             if (!normal.isFinite() || !pointOnCapsule.isFinite()) return uncertainResult();
+            const auto timeLower = detail::roundDownToDouble(item.interval.lower);
+            const auto timeUpper = detail::roundUpToDouble(item.interval.upper);
+            if (!timeLower || !timeUpper || *timeLower < 0.0 ||
+                *timeUpper > 1.0 || *timeLower > *timeUpper) {
+                return uncertainResult();
+            }
             return {CCDQueryStatus::Hit, CertifiedSweptSphereHit{
-                static_cast<double>(item.interval.lower),
-                static_cast<double>(item.interval.upper),
+                *timeLower, *timeUpper,
                 ContactGeometry{normal, pointOnCapsule, 0.0}}};
         }
         if (leftSign == 0 || (leftSign < 0 && rightSign >= 0)) {

@@ -1,7 +1,7 @@
 # QLDA-005 — Nhật ký thay đổi dự án
 
 - **Mã tài liệu:** QLDA-005
-- **Phiên bản:** 1.8.40
+- **Phiên bản:** 1.8.43
 - **Trạng thái:** ĐANG THEO DÕI
 - **Ngày cập nhật:** 2026-12-22
 
@@ -647,3 +647,42 @@
 - Documented the endpoint-A, cylinder-body and endpoint-B clearance polynomials, their projection validity conditions, and why unrestricted root isolation can report roots outside a region's valid domain.
 - Specified a conservative partition-and-prove sequence and acceptance tests for earliest-root ordering, boundary/tangency behavior, metamorphic invariance and differential validation.
 - Documentation-only change. No algorithm behavior changed; no certification gate closed. PR #7 remains Draft.
+
+
+| 2026-12-23 | CHG-107 | Prevent unresolved initial capsule overlap from becoming NoHit | Kiểm toán nhánh initial-touch của CertifiedCapsuleCCD phát hiện supporting-plane shortcut có thể trả NoHit khi clearance interval chứa zero nhưng chưa chứng minh cận dưới không âm. Giới hạn shortcut bằng điều kiện initial.lower >= 0; thêm regression point-capsule có penetration 2^-65 để cấm phân loại NoHit khi trạng thái ban đầu chưa được chứng minh. Đưa thay đổi lên nhánh fix riêng dựa trên DOC-093; CI #477 PASS GCC/Clang/MSVC, 12/12 CTest mỗi môi trường. | CI #477 PASS — GCC/Clang/MSVC, 12/12 CTest mỗi môi trường |
+
+
+| 2026-12-23 | CHG-108 | Sửa lỗi build đa trình biên dịch trong CertifiedPlaneCCD | CI #472 phát hiện tham số movingRadius không được sử dụng trong helper initialOverlap (GCC/Clang -Wunused-parameter; MSVC C4100, đều bị nâng thành lỗi). Loại bỏ tham số thừa khỏi chữ ký helper và lời gọi; dữ liệu bán kính vẫn được dùng ở bước kiểm tra đầu vào và tính clearance của hàm CCD công khai. CI #477 PASS GCC/Clang/MSVC, 12/12 CTest mỗi môi trường. | CI #477 PASS — GCC/Clang/MSVC, 12/12 CTest mỗi môi trường |
+
+
+| 2026-12-23 | CHG-109 | Sửa regression WorldStep theo nguyên tắc fail-closed | CI #473 cho thấy test overlap tiếp tuyến trước đó dùng gia tốc bằng 0 nên chạy nhánh sweep tuyến tính, không kiểm tra accelerated CCD; bổ sung gia tốc khác 0 nhưng tiếp tuyến để test đúng nhánh cần bảo vệ. Trường hợp tiếp xúc ban đầu với gia tốc hướng ra ngoài có clearance enclosure vẫn chứa penetration được đổi từ kỳ vọng Completed sang UncertainCCD, đồng thời xác nhận không tiến thời gian và giữ nguyên trạng thái. Không nới lỏng assertion; giữ chính sách không chứng nhận NoHit khi chưa chứng minh không xuyên lấn. CI #477 PASS GCC/Clang/MSVC, 12/12 CTest mỗi môi trường. | CI #477 PASS — GCC/Clang/MSVC, 12/12 CTest mỗi môi trường |
+
+
+| 2026-12-23 | CHG-110 | Kiểm thử near-tangent theo độ chính xác nền tảng | CI đa trình biên dịch cho thấy MSVC có long double cùng độ chính xác với double nên một số nghiệm secant gần tiếp tuyến chưa thể tạo bracket đủ hẹp. Giữ fail-closed: GCC/Clang với long double rộng hơn yêu cầu Hit; MSVC yêu cầu Uncertain, tuyệt đối không NoHit. Không nới lỏng interval bounds. GitHub Actions #477 PASS trên GCC, Clang và MSVC; 12/12 CTest mỗi môi trường. | ĐÃ XÁC MINH BẰNG CI — CHƯA PHẢI CHỨNG MINH SỐ HỌC TOÀN DIỆN |
+
+
+| 2026-12-23 | CHG-111 | Fail-closed cho linear World-Step tại tiếp xúc capsule thời điểm 0 | Rà soát phát hiện nhánh chuyển động tuyến tính có thể bỏ qua capsule overlap tại t=0 khi không có impulse mà chưa chứng minh cặp vật đang tách nhau. Bổ sung guard yêu cầu relative normal speed dương nghiêm ngặt trước khi bỏ qua; nếu tiếp tuyến/đứng yên thì trả UncertainCCD và không tiêu thụ thời gian. Bổ sung regression cho linear capsule/plane tangential overlap; giữ test riêng cho accelerated path. CI #482 PASS trên GCC, Clang, MSVC; 12/12 CTest mỗi môi trường. | ĐÃ XÁC MINH BẰNG CI — RESTING-CONTACT SOLVER VẪN CHƯA HOÀN THÀNH |
+
+
+| 2026-12-23 | CHG-112 | Bổ sung kiểm chứng definite capsule overlap và accelerated plane | Thêm regression xác nhận definite initial capsule penetration phải là Hit tại t=0 với penetration dương, kể cả khi đang tách ra; giữ riêng test unresolved sub-ULP overlap không được thành NoHit. Sửa fixture tangential plane để có gia tốc khác 0 và thực sự đi qua accelerated CCD; test linear plane vẫn riêng biệt. CI #485 PASS trên GCC, Clang, MSVC; 12/12 CTest mỗi môi trường. | ĐÃ XÁC MINH BẰNG CI — CHƯA PHẢI CHỨNG MINH SỐ HỌC TOÀN DIỆN |
+
+
+| 2026-12-23 | CHG-113 | Làm tròn TOI ra ngoài khi chuyển long double sang double | Phát hiện ép kiểu round-to-nearest có thể kéo cận dưới TOI lên hoặc cận trên xuống, làm hẹp bracket đã được chứng minh. Thêm roundDownToDouble/roundUpToDouble, áp dụng cho capsule và plane CCD; thêm unit tests cho giá trị nằm giữa hai double, dấu âm/dương, precision long double==double, NaN/infinity và giới hạn miền. CI #491 PASS trên GCC, Clang, MSVC; 12/12 CTest mỗi môi trường. | ĐÃ XÁC MINH BẰNG CI — CHƯA PHẢI CHỨNG MINH SỐ HỌC TOÀN DIỆN |
+
+
+| 2026-12-23 | CHG-114 | Dùng closest-point residual cho supporting-plane proof capsule | Phát hiện vector từ segmentStart đến tâm sphere có thể chứa thành phần dọc trục capsule, không phải radial normal tại closest point. Thay bằng residual từ phép chiếu interval đã clamp lên segment; dùng chung helper cho clearance và initial separating-plane proof. Thêm regression cylinder-body touch với gia tốc dọc trục hướng ra ngoài nhưng gia tốc radial hướng vào trong, bắt buộc Uncertain, không NoHit. CI #495 PASS trên GCC, Clang, MSVC; 12/12 CTest mỗi môi trường. | ĐÃ XÁC MINH BẰNG CI — CHƯA PHẢI CHỨNG MINH SỐ HỌC TOÀN DIỆN |
+
+
+| 2026-12-23 | CHG-115 | Sửa sai lệch hình học với plane normal gần đơn vị | Audit phát hiện typed accelerated plane CCD chấp nhận normal sai lệch tối đa 1e-6 nhưng tính clearance thiếu hệ số độ dài |n|, có thể phân loại sai initial penetration và trả contact normal không đơn vị. Sửa clearance bằng interval enclosure của |n|, chuyển penetration về khoảng cách vật lý, chuẩn hóa contact normal/point; sửa precheck resting contact của WorldStep và thêm regression cho plane CCD + WorldStep. CI #501 PASS trên đúng HEAD `b36334d403ca1a18c03b58fc1a81ba1b438a9483`; GCC, Clang, MSVC đều Configure/Build/Test PASS. | ĐÃ XÁC MINH CI #501 — CHƯA PHẢI CHỨNG MINH SỐ HỌC TOÀN DIỆN |
+
+
+| 2026-12-23 | CHG-116 | Không bỏ qua tiếp xúc cũ sau phản lực tại cùng thời điểm | Kiểm toán WorldStep phát hiện một contact t=0 đã bị bỏ qua vì đang tách nhau có thể trở thành contact đang tiến vào sau phản lực từ contact khác cũng tại t=0. Trạng thái ignored trước đó không được đánh giá lại, có nguy cơ cho bóng xuyên qua mặt phẳng. Khi có phản lực t=0 trong lúc vẫn còn contact bị bỏ qua, WorldStep nay trả UncertainCCD, không tiêu thụ thời gian và không commit trạng thái va chạm chưa giải quyết. Bổ sung regression plane/player đồng thời; port thêm các regression từ PR #25 cho overlap plane tiny-scale, tọa độ tiếp tuyến lớn và capsule overlap với inverse mass bằng 0, không sao chép epsilon policy. CI #535 PASS trên commit `29ed6ad83e54b123dc564205e7d390c7bbc5f0ea`; CI #536 PASS trên HEAD `e4907f5f2a9e24a400b7eb5683d3d4dbd3318e4a`; cả GCC, Clang, MSVC đều Configure/Build/Test PASS. | ĐÃ XÁC MINH CI #535/#536 — RESTING-CONTACT MANIFOLD VẪN CHƯA HOÀN THÀNH |
+
+
+| 2026-12-23 | CHG-117 | Fail-closed khi môi trường bật FTZ/DAZ | Bổ sung kiểm tra MXCSR trên x86 để từ chối FTZ (bit 15), DAZ (bit 6) và rounding mode khác round-to-nearest; bổ sung đọc FPCR trên AArch64 với GCC/Clang để từ chối FZ, FIZ và rounding mode không hỗ trợ. Kiến trúc/compiler chưa có bộ đọc thanh ghi đã xác minh sẽ fail-closed. Thêm kiểm thử bit-policy và kiểm thử runtime bật FTZ rồi khôi phục MXCSR. Đây là bảo vệ giả định môi trường; không có bằng chứng CI trước đó đã bật FTZ/DAZ hoặc phát sinh lỗi runtime. CI #540 PASS trên đúng HEAD `5d9ea8237d8644fca886f7e9b18c50df477b4821`; GCC, Clang và Windows/MSVC đều Configure/Build/Test PASS. AArch64 register access chưa có runner CI xác minh. | ĐÃ XÁC MINH X86 — AARCH64 CHƯA CÓ CI PHẦN CỨNG |
+
+## CHG-118 — Physical TOI uncertainty-bound primitive (2026-12-23)
+
+- Added outward-rounded interval enclosures for physical position and velocity variation across a TOI bracket half-width, plus analytic/sign-handling and invalid-time regressions.
+- CI #565 SUCCESS on exact HEAD `3eba560e0acbdc35a8eafaebf82a6b6df5c0710e`: GCC, Clang and Windows/MSVC Configure/Build/Test all PASS.
+- The helper is not yet integrated into WorldStep or CollisionResponse; midpoint-based runtime impact evaluation remains an open issue. This change does not claim end-to-end uncertainty propagation or production certification.
