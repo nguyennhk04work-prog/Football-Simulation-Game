@@ -628,3 +628,6 @@
 - Xóa block trùng trên branch `feature/doc093-interval-primitives`; giữ nguyên strict FP options ở target library. Không đổi thuật toán, API hoặc semantics.
 - Commit: `b43bed75c5454e779eb506759cf27ad71a10797a`.
 - Truy vấn Actions cho `pull_request`, `push` và combined status của head mới: chưa có run/check. CI vẫn PENDING/UNVERIFIED; PR #7 Draft, chưa merge.
+
+
+| 2026-12-23 | CHG-032 | Chuẩn hóa nguồn sự thật và tính liên tục giữa các phiên | Tạo DOC-095 Project Source of Truth, DOC-096 Session Continuity Protocol, DOC-097 Product Execution Roadmap và DOC-098 Project Handoff Template; bổ sung liên kết README và danh mục tài liệu. Các file được tạo trên branch `docs/project-source-of-truth-and-continuity`; chưa merge vào main, chưa chạy CI vì chỉ thay đổi tài liệu. Snapshot trạng thái ghi nhận main HEAD `49773f7f51d3a85d21612cf36a34d1d087d45bf5` tại thời điểm kiểm tra; cần xác minh lại trước merge. | ĐANG CHỜ REVIEW/CI |
