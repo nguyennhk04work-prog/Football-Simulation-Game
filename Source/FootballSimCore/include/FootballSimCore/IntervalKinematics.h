@@ -174,6 +174,74 @@ encloseSphereCapsuleContactGeometry(
     return result;
 }
 
+// Conservative magnitude bounds for the physical-time uncertainty around a
+// TOI midpoint. The inputs are interval enclosures, and halfWidth must be
+// non-negative. Returned bounds are non-negative and outward-rounded.
+struct PhysicalToiErrorBounds {
+    NumericInterval positionMagnitude{};
+    NumericInterval velocityMagnitude{};
+};
+
+[[nodiscard]] inline std::optional<NumericInterval> intervalSquaredMagnitude(
+    const IntervalVector3& value) noexcept {
+    if (!intervalEnvironmentSupported() || !value.isValid()) return std::nullopt;
+    const NumericInterval* components[] = {&value.x, &value.y, &value.z};
+    std::optional<NumericInterval> sum = makeInterval(0.0L, 0.0L);
+    for (const auto* component : components) {
+        const long double lower = component->containsZero()
+            ? 0.0L
+            : std::min(component->lower * component->lower,
+                       component->upper * component->upper);
+        const long double upper = std::max(component->lower * component->lower,
+                                           component->upper * component->upper);
+        if (!std::isfinite(lower) || !std::isfinite(upper)) return std::nullopt;
+        const auto squared = makeInterval(
+            std::max(0.0L, roundDown(lower)), roundUp(upper));
+        sum = squared && sum ? intervalAdd(*sum, *squared) : std::nullopt;
+        if (!sum) return std::nullopt;
+    }
+    // Outward addition may move the lower endpoint slightly below zero.
+    return makeInterval(std::max(0.0L, sum->lower), sum->upper);
+}
+
+[[nodiscard]] inline std::optional<NumericInterval> intervalVectorNorm(
+    const IntervalVector3& value) noexcept {
+    const auto squared = intervalSquaredMagnitude(value);
+    return squared ? intervalSqrt(*squared) : std::nullopt;
+}
+
+[[nodiscard]] inline std::optional<PhysicalToiErrorBounds>
+enclosePhysicalToiErrorBounds(
+    const IntervalVector3& velocityAtMidpoint,
+    const IntervalVector3& acceleration,
+    const NumericInterval& halfWidth) noexcept {
+    if (!intervalEnvironmentSupported() || !velocityAtMidpoint.isValid() ||
+        !acceleration.isValid() || !halfWidth.isValid() ||
+        halfWidth.lower < 0.0L) {
+        return std::nullopt;
+    }
+    const auto speed = intervalVectorNorm(velocityAtMidpoint);
+    const auto accelerationMagnitude = intervalVectorNorm(acceleration);
+    const auto halfSquared = intervalMultiply(halfWidth, halfWidth);
+    const auto half = makeInterval(0.5L, 0.5L);
+    const auto halfTimeSquared = halfSquared && half
+        ? intervalMultiply(*half, *halfSquared) : std::nullopt;
+    const auto linearPosition = speed
+        ? intervalMultiply(*speed, halfWidth) : std::nullopt;
+    const auto quadraticPosition = accelerationMagnitude && halfTimeSquared
+        ? intervalMultiply(*accelerationMagnitude, *halfTimeSquared)
+        : std::nullopt;
+    const auto position = linearPosition && quadraticPosition
+        ? intervalAdd(*linearPosition, *quadraticPosition) : std::nullopt;
+    const auto velocity = accelerationMagnitude
+        ? intervalMultiply(*accelerationMagnitude, halfWidth) : std::nullopt;
+    if (!position || !velocity) return std::nullopt;
+    return PhysicalToiErrorBounds{
+        NumericInterval{0.0L, position->upper},
+        NumericInterval{0.0L, velocity->upper}
+    };
+}
+
 // Encloses constant-acceleration position and velocity for every physical
 // time in [time.lower, time.upper]. Time must be finite and non-negative.
 // Any unsupported arithmetic or overflow returns nullopt (fail closed).
