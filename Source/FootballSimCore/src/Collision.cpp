@@ -670,7 +670,6 @@ std::optional<SweptSphereHit> sweepSphereAgainstCapsule(
                         static_cast<double>(time),
                         ContactGeometry{normal, point, 0.0}
                     };
-                    break;
                 }
             }
         }
