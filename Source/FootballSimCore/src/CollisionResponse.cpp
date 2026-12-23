@@ -130,7 +130,13 @@ CollisionImpulseResult resolveFrictionImpulse(
         return result;
     }
 
-    const Vec3 tangent = multiply(tangentVelocity, 1.0 / tangentSpeed);
+    // Divide components directly: forming 1/tangentSpeed can overflow for
+    // non-zero subnormal speeds even though each normalized component is finite.
+    const Vec3 tangent{
+        tangentVelocity.x / tangentSpeed,
+        tangentVelocity.y / tangentSpeed,
+        tangentVelocity.z / tangentSpeed
+    };
     const double unconstrainedMagnitude = tangentSpeed / inverseMassSum;
     const double maximumMagnitude = frictionCoefficient * normalImpulseMagnitude;
     const double impulseMagnitude = std::min(unconstrainedMagnitude, maximumMagnitude);
