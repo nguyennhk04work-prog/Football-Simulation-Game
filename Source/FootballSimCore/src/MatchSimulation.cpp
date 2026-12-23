@@ -108,6 +108,9 @@ MatchSimulation::MatchSimulation(
             runtime.state.velocity = planarVelocity(player->body);
             runtime.state.headingRadians = controller.initialHeadingRadians;
             runtime.input = controller.input;
+            // Validate initial control intent during construction, before the
+            // controller becomes part of persistent simulation state.
+            (void)simulator.step(runtime.state, runtime.input, 1e-6);
             playerMotion_.push_back(runtime);
         }
         std::sort(playerMotion_.begin(), playerMotion_.end(),
@@ -209,28 +212,33 @@ MatchSimulationTickResult MatchSimulation::tick(double deltaSeconds) {
 
             if (worldResult.status == WorldStepStatus::Completed &&
                 near(worldResult.elapsedSeconds, attemptSeconds)) {
-                // Commit the whole substep atomically. WorldStep owns the final
-                // collision-resolved velocity; motion state is reconciled from it.
-                ball_ = worldResult.ball;
-                ballBody_ = worldResult.ballBody;
-                players_ = worldResult.players;
-
+                // Prepare all reconciled state before mutating persistent state.
+                // WorldStep owns the final collision-resolved velocity.
+                std::vector<PlayerMotionState> reconciledStates = candidateStates;
                 for (std::size_t i = 0U; i < playerMotion_.size(); ++i) {
                     const auto body = std::find_if(
-                        players_.begin(), players_.end(),
+                        worldResult.players.begin(), worldResult.players.end(),
                         [&](const WorldPlayerBody& value) {
                             return value.id == playerMotion_[i].playerId;
                         }
                     );
-                    if (body == players_.end()) {
+                    if (body == worldResult.players.end()) {
                         throw std::logic_error("controlled player missing after world step");
                     }
-                    candidateStates[i].position = planarPosition(body->capsule);
-                    candidateStates[i].velocity = planarVelocity(body->body);
-                    playerMotion_[i].state = candidateStates[i];
+                    reconciledStates[i].position = planarPosition(body->capsule);
+                    reconciledStates[i].velocity = planarVelocity(body->body);
                 }
 
+                // All lookups and reconciliation are complete. The remaining
+                // assignments are the single commit point for this substep.
                 (void)match_.advance(worldResult.elapsedSeconds);
+                ball_ = worldResult.ball;
+                ballBody_ = worldResult.ballBody;
+                players_ = worldResult.players;
+                for (std::size_t i = 0U; i < playerMotion_.size(); ++i) {
+                    playerMotion_[i].state = reconciledStates[i];
+                }
+
                 for (auto event : worldResult.events) {
                     event.timeSeconds += simulated;
                     committedEvents.push_back(event);
