@@ -637,5 +637,5 @@
 
 - Added a metamorphic regression for a near-tangent but genuine capsule impact (two close roots), uniformly scaled by `1e-150`, `1` and `1e150`.
 - Each scale must return `Hit`, and its normalized TOI bracket must enclose the earlier analytic root and remain within the configured width bound.
-- Test commit: `3d08f2f165bce84439f38c4ef3974e37bc7c0ca4`. CI validation is pending; do not mark this regression as passed until Configure, warning-as-error Build and all CTest suites pass.
+- Test commit: `3d08f2f165bce84439f38c4ef3974e37bc7c0ca4`. GitHub Actions run #417 (run ID `51208071839`) SUCCESS: Configure PASS, warning-as-error Build PASS and CTest 12/12 PASS on Ubuntu/GCC.
 - This complements the near-tangent positive-clearance miss regression (CHG-104), checking both sides of the narrow collision threshold. It does not close the endpoint/tangency, cross-platform, differential/property, contact-geometry or resting-contact gates. PR #7 remains Draft.
