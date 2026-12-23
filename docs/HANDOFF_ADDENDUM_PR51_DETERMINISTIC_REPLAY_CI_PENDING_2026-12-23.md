@@ -1025,3 +1025,16 @@ This regression demonstrates that failed-attempt contact events are not committe
 - No production changes and no assertions weakened.
 - PR workflow lookup for this commit returned no run at first poll; re-check workflow runs / PR checks and poll once created.
 - Next: capture diagnostic output from CI, then determine whether there is an actual duplicate transition or whether the expected event count is wrong. Preserve transactional semantics and assert the exact intended transition sequence.
+
+
+---
+
+## CI #645 diagnostic run created
+
+- Diagnostic commit: `8478e8e8ada83cb1a4e484bb35d719376ecd3874`.
+- Workflow run ID: `51306563534` (CI #645).
+- Job ID: `158494615837`.
+- Exact HEAD: `8478e8e8ada83cb1a4e484bb35d719376ecd3874`.
+- Latest observed state: Configure PASS; Build IN PROGRESS; Test PENDING.
+- Diagnostic prints possession event count and each event's timestamp, transition enum, previous owner and new owner only when the count differs from one.
+- Do not infer event sequence until the test logs are available. Next action: poll run `51306563534`; after terminal status, fetch job logs and inspect the diagnostic lines.
