@@ -331,7 +331,7 @@ The current update path appends every non-None `BallPossessionTransition`, inclu
 
 ### Latest status
 PR #51 remains OPEN / DRAFT / NOT MERGED.
-Latest HEAD remains `a9150a28584b3e58a9f4291dccee8c37db82099`? No: verify exact current PR HEAD before relying on this field.
+Latest PR HEAD: `a9150a28584b3e58a9f4291dccee8122f847cd6e`.
 No merge performed.
 
 ### Next engineering task
