@@ -717,9 +717,12 @@ void testAcceleratedSphereCapsuleSmallAccelerationAndLargeCoordinates() {
             {2.4, -3.2, 0.0}, {}, 1.0, 0.5, translatedOblique, {});
     expect(translatedObliqueHit.has_value(),
            "large translated oblique capsule preserves interior closest-point impact");
-    if(translatedObliqueHit)
-        expectNear(translatedObliqueHit->timeFraction,0.25,
-                   "large translated oblique capsule retains the expected TOI");
+    if(translatedObliqueHit) {
+        // At 1e9 world coordinates, double ULP is larger than at the origin;
+        // allow the TOI uncertainty induced by the representable input geometry.
+        expect(std::abs(translatedObliqueHit->timeFraction - 0.25) < 1.0e-6,
+               "large translated oblique capsule retains the expected TOI within input precision");
+    }
 }
 
 void testAcceleratedSphereCapsuleRejectsNonFiniteAndOverflowInputs() {
