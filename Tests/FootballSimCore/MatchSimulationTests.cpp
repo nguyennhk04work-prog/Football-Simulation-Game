@@ -809,7 +809,7 @@ void testOpponentContactTransfersAfterCurrentOwnerFailsRetention() {
            simulation.ballPossessionState().ownerPlayerId == 10U,
            "fixture establishes player 10 as initial owner");
 
-    const auto transferTick = simulation.tick(3.5);
+    const auto transferTick = simulation.tick(2.05);
     expect(!transferTick.events.empty(),
            "opponent makes a committed physical contact after owner leaves retention range");
     expect(simulation.ballPossessionState().ownerPlayerId == 20U,
