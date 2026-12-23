@@ -4,6 +4,7 @@
 #include <cmath>
 #include <exception>
 #include <iostream>
+#include <initializer_list>
 #include <string_view>
 
 using footballsim::CapsuleCollider;
