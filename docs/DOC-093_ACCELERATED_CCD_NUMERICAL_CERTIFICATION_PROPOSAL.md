@@ -247,3 +247,37 @@ Phạm vi duyệt cho phép tiếp tục implementation, regression và sửa l�
 - GitHub Actions run #417 (run ID `51208071839`) on test commit `3d08f2f165bce84439f38c4ef3974e37bc7c0ca4`: Configure PASS, warning-as-error Build PASS, CTest 12/12 PASS.
 - This complements the near-tangent positive-clearance miss regression in run #415. Both sides of a narrow collision threshold now have targeted scale-invariance coverage on Ubuntu/GCC.
 - Exact endpoint/subdivision-boundary roots and tangencies remain unresolved and deliberately fail closed; projection-region proof, interval-enclosed contact geometry, resting-contact policy, broader differential/property testing and cross-platform validation remain open. PR #7 remains Draft and is not production-certified.
+
+
+### Capsule CCD region-wise proof plan — audit update (2026-12-23)
+
+A source audit confirmed that `IntervalRootIsolation.h` is currently tested as a standalone utility but is not yet used by `CertifiedCapsuleCCD.cpp`. The capsule query still uses one interval enclosure for the clamped segment projection and squared clearance. This is conservative, but projection intervals that straddle a region boundary can be wider than necessary. The existing near-tangent tests passing does not remove the endpoint/tangency limitation.
+
+For a translating, non-rotating capsule, define the relative center trajectory from the first segment endpoint as
+
+`q(u) = r0 + (vBall - vCapsule) T u + 0.5 a T^2 u^2`, `d = segmentEnd - segmentStart`, `L2 = dot(d,d)`, and combined radius `R = rBall + rCapsule`.
+
+The exact closest-point regions and their clearance polynomials are:
+
+- First endpoint: `F_A(u) = dot(q,q) - R^2`, valid only where `s(u)=dot(q,d) <= 0`.
+- Cylinder body: `F_C(u) = dot(q,q) - s(u)^2/L2 - R^2`, valid only where `0 <= s(u) <= L2`.
+- Second endpoint: `F_B(u) = dot(q-d,q-d) - R^2`, valid only where `s(u) >= L2`.
+
+Because q is quadratic, each clearance expression is a polynomial of degree at most four; s(u) is degree at most two. A safe implementation must not simply isolate the first root of all three unrestricted polynomials: roots outside a region's validity domain are not capsule contacts and can hide a later valid root.
+
+Proposed proof sequence:
+1. Isolate all relevant projection-boundary roots of `s(u)=0` and `s(u)-L2=0`, including even-multiplicity/tangent boundary roots, and partition [0,1] into cells where the closest-point region is proven constant.
+2. On each cell, select exactly one of `F_A`, `F_C`, or `F_B` using an interval proof of the region inequalities.
+3. Prove strictly positive clearance over earlier cells before accepting any later contact. Isolate the earliest valid clearance root in the first cell where zero cannot be excluded.
+4. Treat cell boundaries, exact endpoint roots, tangencies and unresolved multiple roots as `Uncertain` until a sound root-count/existence proof is available. Preserve the existing fail-closed behavior.
+5. Return contact geometry only with an explicit policy for its relation to the certified TOI bracket; a midpoint-derived normal is not itself an interval-certified contact normal.
+
+Acceptance tests before replacing the current solver:
+- Each of the three closest-point regions has independent hit, miss, and region-boundary fixtures.
+- The same geometric impact is tested under endpoint reversal, axis permutation, translation, and wide uniform scaling.
+- A root outside a region's validity domain must never be reported as a capsule hit.
+- Two roots in one region must return the earliest valid root, including a near-tangent secant.
+- Exact endpoint, tangency and projection-boundary cases must either be proved correctly or remain explicitly `Uncertain`.
+- Differential/property tests compare against a high-precision reference; disagreement is never silently converted to `NoHit`.
+
+This is a design/audit update, not an implementation claim. The existing solver remains active; no root-isolation integration or certification gate is claimed complete.
