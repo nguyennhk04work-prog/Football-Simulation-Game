@@ -1143,3 +1143,20 @@ This regression demonstrates that failed-attempt contact events are not committe
 - Exact HEAD: `e07d7c7331c512667661a4d36961072276ff60dd`.
 - Latest poll: job in progress; Configure IN PROGRESS; Build/Test PENDING.
 - Poll this run to terminal and inspect logs; do not treat as passed until all tests pass.
+
+
+---
+
+## CI #648: PASS on exact PR #51 HEAD
+
+- Workflow run: `51307576606`; job: `158498088261`.
+- Exact HEAD tested: `e07d7c7331c512667661a4d36961072276ff60dd`.
+- Configure: PASS.
+- Build: PASS.
+- Test: PASS.
+- CTest result: `100% tests passed, 0 tests failed out of 17`.
+- All 17 named CTest targets passed, including `match_simulation_tests`, `ball_possession_tests`, and `match_ball_control_trapping_tests`.
+- GitHub check-run ID `158498088261`: completed / success.
+- PR #51 remains OPEN / DRAFT, head confirmed as `e07d7c7331c512667661a4d36961072276ff60dd`.
+- This is a confirmed green CI baseline for the current PR head. Do not merge without explicit user approval. Before any subsequent code change, rerun CI and require green on the new exact HEAD.
+- PR #52 remains blocked until the user explicitly directs the next phase / PR #51 review disposition is resolved.
