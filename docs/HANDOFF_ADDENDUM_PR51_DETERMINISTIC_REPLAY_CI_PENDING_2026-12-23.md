@@ -671,3 +671,53 @@ The retry fixture must make a reception candidate exist only in a discarded atte
 - Overall conclusion: NOT YET AVAILABLE
 
 This run is associated with the exact new PR HEAD. Do not call it PASS until Build and Test both complete successfully.
+
+
+---
+
+## Session update — CI #636 exposed invalid separated-recontact plane geometry; corrected fixture, CI pending
+
+Date: 2026-12-23
+
+### CI #636 result on previous test commit
+- Run #636 / ID `51304055635`.
+- Tested PR merge ref `573f944daaaf88abb48b89497c36bb412f095b68`, which merged test HEAD `ee4864790cf2e215ea3a9f498adf6a2b9ea6fe1c` into base `2c6ce78cc094e1a0ed87c34255476d16d67d2d09`.
+- Configure: PASS.
+- Build: PASS.
+- Test: FAIL; 16/17 CTest targets passed, only `match_simulation_tests` failed.
+- Six assertions failed in the new separated-recontact fixture:
+  - initial player contact count;
+  - separation interval no-events / no-player-contact / measurable separation;
+  - intervening plane contact;
+  - second player contact.
+- Full job log inspected. This is a fixture geometry failure, not a compile failure. Do not report the test as covered.
+
+### Geometry diagnosis and correction
+The plane convention is `dot(normal, point) = offset`, and the sphere is evaluated on the positive-normal side. The initial fixture put the plane at x=+2 with +X normal while the ball started at x=-1, i.e. on the wrong side for the intended return-side collision. That made the planned bounce path invalid.
+
+Corrected only the test fixture plane to:
+`PlaneCollider{{1.0, 0.0, 0.0}, -2.0}`
+which places the plane at x=-2. The initial ball at x=-1 is on its positive side; after player contact/reception sends the ball left, it can hit the plane, rebound right, and approach the same player again.
+
+No production source changed. Existing assertions were not weakened or removed.
+
+### New feature HEAD
+- Commit: `733e2c34fcad3c92f1e0e6f8cc83ddbd9d4087f7`
+- Message: `test: correct separated re-contact plane geometry`
+- File: `Tests/FootballSimCore/MatchSimulationTests.cpp`
+- Blob SHA after fetch-back: `f8f659c62181f84052a16c103b22b0f7596367fc`
+- Fetch-back confirms corrected plane literal exists.
+- PR #51 remains OPEN / DRAFT / NOT MERGED.
+
+### CI status for corrected HEAD
+- Queried pull_request workflow runs for exact SHA `733e2c34fcad3c92f1e0e6f8cc83ddbd9d4087f7` twice; no run was returned at the time of this handoff.
+- The previous CI #636 is not evidence for this corrected HEAD.
+- Next action: poll exact SHA until workflow appears, then inspect Configure / Build / Test and full logs.
+- If the run is delayed/missing, inspect PR check status and workflow trigger configuration; do not claim PASS without exact-head evidence.
+
+### Remaining work
+1. Validate corrected separated-recontact fixture on exact new HEAD.
+2. If it fails, inspect logs and derive actual contact chronology; do not weaken assertions.
+3. Only after pass, close the separated-recontact coverage gap.
+4. Continue the independent reception-enabled adaptive retry rollback fixture.
+5. Keep PR #51 open/draft; no merge absent explicit user approval.
