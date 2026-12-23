@@ -7,10 +7,6 @@
 namespace footballsim {
 namespace {
 
-[[nodiscard]] Vec3 add(const Vec3& a, const Vec3& b) noexcept {
-    return {a.x + b.x, a.y + b.y, a.z + b.z};
-}
-
 [[nodiscard]] Vec3 subtract(const Vec3& a, const Vec3& b) noexcept {
     return {a.x - b.x, a.y - b.y, a.z - b.z};
 }
