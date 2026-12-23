@@ -544,3 +544,61 @@ Do not add a superficial test that merely enables the config and asserts final p
 
 ### Decision
 No code changes this turn. Current source audit remains the evidence for transactional rollback; dedicated behavioral coverage remains open.
+
+
+---
+
+## Session update — exact contact ordering and retry-fixture geometry audit
+
+Date: 2026-12-23
+
+### Re-verified PR / CI
+- PR #51: OPEN / DRAFT / NOT MERGED.
+- Branch: `feature/pass-reception-first-touch`.
+- HEAD: `3ede1fc2ce1a263631f6a6ac095bae89e940eb44`.
+- CI #635 / run ID `51302290593`: completed / success on this exact SHA (Configure, Build, Test PASS).
+- No source or test changes were made in this work unit.
+
+### Exact retry-loop ordering
+Inspected the complete controlled PlayerMotion path in `MatchSimulation.cpp` and the existing retry regression.
+
+1. Each attempt constructs fresh `candidateStates` and `candidatePlayers` from persistent committed state.
+2. `stepWorld` is run against those local candidates.
+3. A result is eligible for commit only when WorldStep is Completed and elapsed time matches the attempt duration, with positive representable progress.
+4. Reconciliation and event-vector staging happen before the commit.
+5. `applyControlledFirstTouch` and possession update are called only inside that successful-attempt branch.
+6. A failed attempt falls through to half-duration retry logic; its local world result/events are not copied to committed streams and its candidate state is discarded.
+
+The source-level transactional guarantee remains supported. It is not equivalent to a behavior regression proving the reception candidate was present in the discarded attempt.
+
+### Retry fixture geometry insight
+The current fixture uses one contact budget slot and deliberately produces two physical contacts during the original 1.0s attempt. The first event is the player contact at tick-relative 0.375s; a later plane event exhausts the budget. The successful smaller attempts reproduce the relevant event sequence, so simply enabling reception would allow the player contact to occur again in a committed substep. Such a test would not isolate rollback of a failed-attempt-only reception candidate.
+
+A valid isolated fixture needs more than “reception enabled”: it must arrange a candidate in the failed long attempt that is not recreated in the committed subdivision sequence, while still forcing that long attempt to fail after the candidate. Current fixture does not meet that condition. No assertion or production behavior was changed.
+
+### WorldStep contact ordering / separated re-contact insight
+Inspected complete `WorldStep.cpp` and `WorldStep.h` from the PR branch.
+
+- Zero-time contact with neither normal nor friction response inserts the player ID into `ignoredAtCurrentTime` (or sets `ignoredPlaneAtCurrentTime`) and restarts contact search without advancing time.
+- A positive-time processed contact advances ball/player state, emits one contact event, and increments the contact budget.
+- After positive-time advancement, the ignored-player set and ignored-plane flag are cleared.
+- There is no global per-tick ignored-player latch in this solver.
+
+This confirms that zero-time suppression is local to the current simulation instant and does not permanently suppress a player after positive-time progression. It does not, by itself, prove a separated interval followed by a second physical contact; that still needs a deterministic public-API trajectory and explicit no-contact observation interval.
+
+### Important integration nuance
+The reception handler is invoked once per successful committed WorldStep result, and it selects from that result's contact-event list. If a single WorldStep result contains multiple contacts with the same receiver, the current handler applies at most one first-touch response for that committed substep. A later contact in a later committed substep can be evaluated independently. Tests must be designed around this actual commit/substep boundary, not assume a separate first-touch callback for every raw contact event inside one WorldStep call.
+
+### Engineering decision
+No production change is justified yet. No global latch, private test hook, or altered collision semantics introduced. Keep the two coverage gaps explicit:
+1. A public-API separated-recontact trajectory with a demonstrated no-contact interval and later second contact.
+2. A reception-enabled retry fixture where a reception candidate exists only in the discarded attempt and is not recreated by committed retries.
+
+If a deterministic fixture cannot be built without changing semantics solely for testability, document the gap and retain the source audit. Do not claim those behavioral cases are covered.
+
+### Next actions
+- Continue PR #51 only.
+- Investigate separated re-contact trajectory with existing sphere/capsule sweep and controlled-player motion API.
+- For retry rollback, reason about trajectory subdivision differences and exact contact-time ordering before writing a test.
+- Any test/code change requires fetch-back verification and exact-HEAD Configure / Build / Test PASS.
+- Keep PR #51 OPEN / DRAFT / NOT MERGED; do not merge without explicit user approval.
