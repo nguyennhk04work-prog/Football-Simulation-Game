@@ -165,8 +165,6 @@ WorldStepResult stepWorld(const WorldStepInput& input) {
                 !shouldCollide(input.ballFilter, player.filter)) {
                 continue;
             }
-            const Vec3 playerDisplacement =
-                checkedDisplacement(player.body.velocity, result.remainingSeconds);
             SweptBallPlayerContactResult candidate{};
             if (acceleratedBall) {
                 candidate.hit = sweepAcceleratedSphereAgainstTranslatingCapsule(
@@ -217,6 +215,8 @@ WorldStepResult stepWorld(const WorldStepInput& input) {
                     }
                 }
             } else {
+                const Vec3 playerDisplacement =
+                    checkedDisplacement(player.body.velocity, result.remainingSeconds);
                 candidate = resolveSweptBallPlayerContact(
                     result.ball.center, ballEnd, result.ball.radius, player.capsule,
                     playerDisplacement, result.ballBody, player.body,
