@@ -608,3 +608,10 @@
 - The test requires the same Hit classification and an enclosing normalized TOI bracket at all three scales.
 - GitHub Actions run #409 SUCCESS on test commit `0e899b042c33a7ab092448930a8e0d00ba57bc36`: Configure PASS, warning-as-error Build PASS and CTest 12/12 PASS on Ubuntu/GCC.
 - This adds one targeted metamorphic regression; it is not a cross-platform numerical certification. DOC-093's remaining acceptance gates stay open and PR #7 remains Draft.
+
+
+## CHG-102 — DOC-093 capsule axis and endpoint invariance regression (2026-12-23)
+
+- Added metamorphic tests for a capsule segment axis permutation (Z to Y) and reversal of the segment endpoint order. Both require the same certified Hit classification and an enclosing normalized TOI bracket.
+- GitHub Actions run #411 SUCCESS on test commit `a969b989c5d99606c14190eacbbb1db8ab22d28f`: Configure PASS, warning-as-error Build PASS and CTest 12/12 PASS on Ubuntu/GCC.
+- These targeted tests complement CHG-101's scale-invariance coverage; cross-platform certification, differential/property testing, exact endpoint/tangency handling, contact-geometry enclosure and resting-contact policy remain open. PR #7 remains Draft.
