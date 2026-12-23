@@ -844,6 +844,7 @@ void testMatchBallKickRequiresOwnerAndClearsPossession() {
     expect(simulation.ballPossessionState().ownerPlayerId == 10U,
            "fixture establishes authoritative possession before kick");
     const Vec3 positionBefore = simulation.ball().center;
+    const Vec3 velocityBefore = simulation.ballBody().velocity;
     const auto result = simulation.executeBallAction(
         10U, BallActionType::Kick, {4.0, 0.0, 2.0}, 2.0, 0.0);
     expect(result.action.applied, "authorized kick applies physical impulse");
@@ -851,7 +852,7 @@ void testMatchBallKickRequiresOwnerAndClearsPossession() {
          simulation.ballBody().velocity.x,
          "kick result and authoritative world ball velocity agree");
     near(simulation.ballBody().velocity.x,
-         2.0 + result.action.velocityChange.x,
+         velocityBefore.x + result.action.velocityChange.x,
          "kick updates authoritative world velocity by computed delta");
     near(simulation.ball().center.x, positionBefore.x,
          "kick does not teleport ball position");
