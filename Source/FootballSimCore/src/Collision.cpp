@@ -291,7 +291,22 @@ std::optional<SweptSphereHit> sweepAcceleratedSphereAgainstPlane(
         // max(|a|,|b|,|c|). The latter can underflow a small normalized c
         // to zero when a and c have very different exponents, corrupting TOI.
         const long double halfB = 0.5L * b;
-        const long double productScale = std::sqrt(std::abs(a)) * std::sqrt(c);
+        int aExponent = 0;
+        int cExponent = 0;
+        const long double aMantissa = std::frexp(std::abs(a), &aExponent);
+        const long double cMantissa = std::frexp(c, &cExponent);
+        long double productMantissa = aMantissa * cMantissa;
+        int productExponent = aExponent + cExponent;
+        if ((productExponent % 2) != 0) {
+            productMantissa *= 2.0L;
+            --productExponent;
+        }
+        // Build sqrt(|a*c|) with an even power-of-two exponent. This avoids
+        // overflow/underflow and preserves exact power-of-two tangencies;
+        // multiplying two separately rounded square roots can invent a
+        // tiny negative discriminant for an exact double root.
+        const long double productScale =
+            std::ldexp(std::sqrt(productMantissa), productExponent / 2);
         const long double coefficientScale =
             std::max(std::abs(halfB), productScale);
         const long double normalizedHalfB = halfB / coefficientScale;
