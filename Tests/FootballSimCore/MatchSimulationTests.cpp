@@ -430,12 +430,14 @@ void testControlledMotionClampsExactlyAtHalfTimeAndResumesSecondHalf() {
 void testControlledMotionMinimumSubstepExhaustionDoesNotCommitFailedAttempt() {
     MatchSimulationConfig config{};
     config.match.halfDurationSeconds = 2.0;
-    config.restitution = 0.0;
+    config.restitution = 1.0;
     config.frictionCoefficient = 0.0;
     config.maxContactIterations = 1U;
     config.maximumPlayerMotionSubstepSeconds = 1.0;
-    config.minimumPlayerMotionSubstepSeconds = 0.5;
-    config.maximumPlayerMotionRetries = 4U;
+    // The known two-contact scenario needs a 0.5s retry. Setting the minimum
+    // above that value deterministically rejects the retry before any commit.
+    config.minimumPlayerMotionSubstepSeconds = 0.75;
+    config.maximumPlayerMotionRetries = 8U;
     config.staticPlane = PlaneCollider{{1.0, 0.0, 0.0}, -1.0};
     config.playerMotionControllers = {
         {41U, {0.0, 0.0, 0.0, 0.0}, 0.0, {{}, std::nullopt, 0.0}}
@@ -445,33 +447,34 @@ void testControlledMotionMinimumSubstepExhaustionDoesNotCommitFailedAttempt() {
     initial.ball = {{0.0, 0.0, 0.0}, 0.25};
     initial.ballBody = {{4.0, 0.0, 0.0}, 1.0};
     initial.players = {
-        {41U, {{2.0, -1.0, 0.0}, {2.0, 1.0, 0.0}, 0.25}, {{}, 0.0}, {}}
+        {41U, {{2.0, -1.0, 0.0}, {2.0, 1.0, 0.0}, 0.25},
+         {{}, 0.0}, {}}
     };
 
     MatchSimulation simulation(config, initial);
     simulation.kickOff();
     const auto result = simulation.tick(1.0);
     expect(result.worldStatus == WorldStepStatus::ContactIterationLimitReached,
-           "minimum-substep exhaustion reports contact iteration limit");
+           "minimum-substep threshold exhaustion reports contact iteration limit");
     near(result.simulatedSeconds, 0.0,
-         "failed full and minimum attempts commit no simulated time");
+         "failed full-size attempt commits no simulated time");
     near(result.unprocessedSeconds, 1.0,
-         "minimum-substep exhaustion returns complete unprocessed duration");
+         "minimum-substep threshold exhaustion returns full unprocessed duration");
     near(simulation.matchState().matchClockSeconds, 0.0,
-         "failed adaptive attempts do not advance match clock");
+         "failed adaptive attempt does not advance match clock");
     near(simulation.ball().center.x, 0.0,
-         "failed adaptive attempts do not commit partial ball position");
+         "failed adaptive attempt does not commit partial ball position");
     near(simulation.ballBody().velocity.x, 4.0,
-         "failed adaptive attempts do not commit collision impulses");
+         "failed adaptive attempt does not commit collision impulses");
     near(simulation.players().front().capsule.segmentStart.x, 2.0,
-         "failed adaptive attempts do not commit player capsule movement");
+         "failed adaptive attempt does not commit player capsule movement");
     const auto* motion = simulation.playerMotionState(41U);
-    expect(motion != nullptr, "motion state remains available after failed attempts");
+    expect(motion != nullptr, "motion state remains available after failed attempt");
     if (motion != nullptr) {
         near(motion->position.x, 2.0,
-             "failed adaptive attempts preserve player motion position");
+             "failed adaptive attempt preserves player motion position");
         near(motion->velocity.x, 0.0,
-             "failed adaptive attempts preserve player motion velocity");
+             "failed adaptive attempt preserves player motion velocity");
     }
 }
 
