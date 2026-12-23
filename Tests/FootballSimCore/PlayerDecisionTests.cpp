@@ -145,6 +145,8 @@ int main() {
     testUnknownPossessionWithoutVisibleBallHoldsPosition();
     testDecisionRejectsNonFiniteContextAndPerception();
     testDecisionIsIndependentOfVisiblePlayerVectorOrder();
+    testDecisionRejectsInconsistentTeamClassification();
+    testDecisionRejectsOverflowedWorldTarget();
     if (failures != 0) {
         std::cerr << failures << " test assertion(s) failed\n";
         return 1;
