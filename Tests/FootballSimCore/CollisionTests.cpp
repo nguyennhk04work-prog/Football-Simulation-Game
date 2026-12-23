@@ -921,6 +921,24 @@ void testAcceleratedSphereCapsuleInitialTouchAndLaterRecontact() {
     if(translatedDeepOverlap)
         expectNear(translatedDeepOverlap->timeFraction,0.0,
                    "large-coordinate penetration is not mistaken for round-off overlap");
+
+    // Segment length must not inflate the tolerance used to classify radial
+    // penetration: this overlap is real even though the capsule is enormous.
+    const CapsuleCollider veryLongCapsule{
+        {0.0,-1.0e200,0.0},{0.0,1.0e200,0.0},0.5
+    };
+    const auto longCapsulePenetration =
+        footballsim::sweepAcceleratedSphereAgainstTranslatingCapsule(
+            {-0.999999,0.0,0.0},{-2.0,0.0,0.0},{},
+            1.0,0.5,veryLongCapsule,{});
+    expect(longCapsulePenetration.has_value(),
+           "long capsule does not hide a small representable initial penetration");
+    if(longCapsulePenetration) {
+        expectNear(longCapsulePenetration->timeFraction,0.0,
+                   "small penetration against a long capsule remains a time-zero contact");
+        expect(std::abs(longCapsulePenetration->contact.penetration - 1.0e-6) < 1.0e-9,
+               "long-capsule initial contact retains its radial penetration depth");
+    }
 }
 
 void testAcceleratedSphereCapsuleSmallAccelerationAndLargeCoordinates() {
