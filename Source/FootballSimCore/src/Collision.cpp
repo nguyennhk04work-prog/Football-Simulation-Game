@@ -24,10 +24,6 @@ namespace {
     return a.x * b.x + a.y * b.y + a.z * b.z;
 }
 
-[[nodiscard]] Vec3 scale(const Vec3& value, double factor) noexcept {
-    return {value.x * factor, value.y * factor, value.z * factor};
-}
-
 void validateSphere(const SphereCollider& sphere) {
     if (!sphere.center.isFinite() || !std::isfinite(sphere.radius) || sphere.radius <= 0.0) {
         throw std::invalid_argument("sphere center must be finite and radius must be finite and positive");
@@ -39,14 +35,6 @@ void validateCapsule(const CapsuleCollider& capsule) {
         !std::isfinite(capsule.radius) || capsule.radius <= 0.0) {
         throw std::invalid_argument("capsule endpoints must be finite and radius must be finite and positive");
     }
-}
-
-[[nodiscard]] Vec3 normalizedOrFallback(const Vec3& value, double length) noexcept {
-    if (length > 0.0) {
-        return scale(value, 1.0 / length);
-    }
-    // Deterministic fallback for coincident centers / center-on-segment cases.
-    return {1.0, 0.0, 0.0};
 }
 
 }  // namespace
@@ -67,16 +55,31 @@ std::optional<ContactGeometry> querySphereSphereContact(
     validateSphere(second);
 
     const Vec3 delta = subtract(first.center, second.center);
-    const double distance = delta.length();
+    if (!delta.isFinite()) {
+        throw std::overflow_error("sphere-sphere relative geometry overflowed");
+    }
+
+    const double distance = std::hypot(delta.x, delta.y, delta.z);
     const double combinedRadius = first.radius + second.radius;
+    if (!std::isfinite(distance) || !std::isfinite(combinedRadius)) {
+        throw std::overflow_error("sphere-sphere distance or radius sum overflowed");
+    }
     if (distance > combinedRadius) {
         return std::nullopt;
     }
 
-    const Vec3 normal = normalizedOrFallback(delta, distance);
+    // Divide components directly: forming 1 / distance can overflow for
+    // subnormal separations even when each normalized component is representable.
+    const Vec3 normal = distance > 0.0
+        ? Vec3{delta.x / distance, delta.y / distance, delta.z / distance}
+        : Vec3{1.0, 0.0, 0.0};
+    const Vec3 point = addScaled(second.center, normal, second.radius);
+    if (!normal.isFinite() || !point.isFinite()) {
+        throw std::overflow_error("sphere-sphere contact geometry overflowed");
+    }
     return ContactGeometry{
         normal,
-        addScaled(second.center, normal, second.radius),
+        point,
         std::max(0.0, combinedRadius - distance)
     };
 }
@@ -90,24 +93,85 @@ std::optional<ContactGeometry> querySphereCapsuleContact(
 
     const Vec3 segment = subtract(capsule.segmentEnd, capsule.segmentStart);
     const Vec3 fromStart = subtract(sphere.center, capsule.segmentStart);
-    const double segmentLengthSquared = dot(segment, segment);
-    double fraction = 0.0;
-    if (segmentLengthSquared > 0.0) {
-        fraction = std::clamp(dot(fromStart, segment) / segmentLengthSquared, 0.0, 1.0);
+    if (!segment.isFinite() || !fromStart.isFinite()) {
+        throw std::overflow_error("sphere-capsule relative geometry overflowed");
     }
 
-    const Vec3 closestPoint = addScaled(capsule.segmentStart, segment, fraction);
+    // Normalize before the projection so neither the segment length squared nor
+    // the projection dot product can overflow for otherwise finite geometry.
+    const double segmentScale = std::max({
+        std::abs(segment.x), std::abs(segment.y), std::abs(segment.z)
+    });
+    double fraction = 0.0;
+    if (segmentScale > 0.0) {
+        const Vec3 scaledSegment{
+            segment.x / segmentScale,
+            segment.y / segmentScale,
+            segment.z / segmentScale
+        };
+        const double denominator = dot(scaledSegment, scaledSegment);
+        const double fromStartScale = std::max({
+            std::abs(fromStart.x), std::abs(fromStart.y), std::abs(fromStart.z)
+        });
+        if (fromStartScale > 0.0) {
+            const Vec3 scaledFromStart{
+                fromStart.x / fromStartScale,
+                fromStart.y / fromStartScale,
+                fromStart.z / fromStartScale
+            };
+            const double numerator = dot(scaledFromStart, scaledSegment);
+            if (fromStartScale < segmentScale) {
+                fraction = std::clamp(
+                    (fromStartScale / segmentScale) * (numerator / denominator),
+                    0.0, 1.0
+                );
+            } else {
+                const double clampThreshold =
+                    (segmentScale / fromStartScale) * denominator;
+                if (numerator >= clampThreshold) {
+                    fraction = 1.0;
+                } else if (numerator <= -clampThreshold) {
+                    fraction = 0.0;
+                } else {
+                    fraction = std::clamp(
+                        (fromStartScale / segmentScale) * (numerator / denominator),
+                        0.0, 1.0
+                    );
+                }
+            }
+        }
+    }
+
+    // std::lerp computes a stable convex interpolation without forming an
+    // unnecessarily large segment * fraction intermediate.
+    const Vec3 closestPoint{
+        std::lerp(capsule.segmentStart.x, capsule.segmentEnd.x, fraction),
+        std::lerp(capsule.segmentStart.y, capsule.segmentEnd.y, fraction),
+        std::lerp(capsule.segmentStart.z, capsule.segmentEnd.z, fraction)
+    };
     const Vec3 delta = subtract(sphere.center, closestPoint);
-    const double distance = delta.length();
+    if (!delta.isFinite()) {
+        throw std::overflow_error("sphere-capsule separation overflowed");
+    }
+    const double distance = std::hypot(delta.x, delta.y, delta.z);
     const double combinedRadius = sphere.radius + capsule.radius;
+    if (!std::isfinite(distance) || !std::isfinite(combinedRadius)) {
+        throw std::overflow_error("sphere-capsule distance or radius sum overflowed");
+    }
     if (distance > combinedRadius) {
         return std::nullopt;
     }
 
-    const Vec3 normal = normalizedOrFallback(delta, distance);
+    const Vec3 normal = distance > 0.0
+        ? Vec3{delta.x / distance, delta.y / distance, delta.z / distance}
+        : Vec3{1.0, 0.0, 0.0};
+    const Vec3 point = addScaled(closestPoint, normal, capsule.radius);
+    if (!normal.isFinite() || !point.isFinite()) {
+        throw std::overflow_error("sphere-capsule contact geometry overflowed");
+    }
     return ContactGeometry{
         normal,
-        addScaled(closestPoint, normal, capsule.radius),
+        point,
         std::max(0.0, combinedRadius - distance)
     };
 }
@@ -190,6 +254,9 @@ std::optional<SweptSphereHit> sweepAcceleratedSphereAgainstPlane(
     }
     const long double initialNormalVelocity =
         nx * initialVelocity.x + ny * initialVelocity.y + nz * initialVelocity.z;
+    if (!std::isfinite(initialNormalVelocity)) {
+        throw std::overflow_error("accelerated sphere-plane normal velocity overflowed");
+    }
     if (clearance < 0.0L ||
         (clearance == 0.0L && initialNormalVelocity <= 0.0L)) {
         const double penetration = static_cast<double>(-clearance);
@@ -212,22 +279,52 @@ std::optional<SweptSphereHit> sweepAcceleratedSphereAgainstPlane(
     const long double c = clearance;
     long double hitTime = std::numeric_limits<long double>::infinity();
 
+    if (!std::isfinite(a) || !std::isfinite(b) || !std::isfinite(c)) {
+        throw std::overflow_error("accelerated sphere-plane trajectory coefficients overflowed");
+    }
     if (a == 0.0L) {
         if (b < 0.0L) {
             hitTime = -c / b;
         }
     } else {
-        const long double discriminant = b * b - 4.0L * a * c;
+        // Scale the discriminant by sqrt(|a*c|) and |b/2| rather than
+        // max(|a|,|b|,|c|). The latter can underflow a small normalized c
+        // to zero when a and c have very different exponents, corrupting TOI.
+        const long double halfB = 0.5L * b;
+        int aExponent = 0;
+        int cExponent = 0;
+        const long double aMantissa = std::frexp(std::abs(a), &aExponent);
+        const long double cMantissa = std::frexp(c, &cExponent);
+        long double productMantissa = aMantissa * cMantissa;
+        int productExponent = aExponent + cExponent;
+        if ((productExponent % 2) != 0) {
+            productMantissa *= 2.0L;
+            --productExponent;
+        }
+        // Build sqrt(|a*c|) with an even power-of-two exponent. This avoids
+        // overflow/underflow and preserves exact power-of-two tangencies;
+        // multiplying two separately rounded square roots can invent a
+        // tiny negative discriminant for an exact double root.
+        const long double productScale =
+            std::ldexp(std::sqrt(productMantissa), productExponent / 2);
+        const long double coefficientScale =
+            std::max(std::abs(halfB), productScale);
+        const long double normalizedHalfB = halfB / coefficientScale;
+        const long double normalizedProduct = productScale / coefficientScale;
+        const long double discriminant =
+            normalizedHalfB * normalizedHalfB -
+            std::copysign(normalizedProduct * normalizedProduct, a);
         if (discriminant >= 0.0L) {
             const long double root = std::sqrt(discriminant);
-            const long double q = -0.5L * (b + std::copysign(root, b));
+            const long double q = -coefficientScale *
+                (normalizedHalfB + std::copysign(root, normalizedHalfB));
             long double first = std::numeric_limits<long double>::infinity();
             long double second = std::numeric_limits<long double>::infinity();
             if (q != 0.0L) {
                 first = q / a;
                 second = c / q;
             } else {
-                first = -b / (2.0L * a);
+                first = -halfB / a;
             }
             const bool separatingFromInitialTouch = clearance == 0.0L &&
                                                      initialNormalVelocity > 0.0L;
@@ -259,7 +356,21 @@ std::optional<SweptSphereHit> sweepAcceleratedSphereAgainstPlane(
             static_cast<long double>(initialVelocity.z) * t +
             static_cast<long double>(acceleration.z) * halfT2)
     };
-    const Vec3 point = addScaled(center, plane.normal, -movingRadius);
+    // Reconstruct the contact point on the plane itself. At extreme
+    // coefficient ratios, t*t can underflow on MSVC (where long double is
+    // double), leaving the rounded center slightly off the contact shell.
+    // Projecting the computed center onto the plane preserves its tangential
+    // coordinates while enforcing the plane constraint.
+    const long double contactSignedDistance =
+        nx * center.x + ny * center.y + nz * center.z - plane.offset;
+    const Vec3 point{
+        static_cast<double>(static_cast<long double>(center.x) -
+                            nx * contactSignedDistance),
+        static_cast<double>(static_cast<long double>(center.y) -
+                            ny * contactSignedDistance),
+        static_cast<double>(static_cast<long double>(center.z) -
+                            nz * contactSignedDistance)
+    };
     const double fraction = static_cast<double>(t / durationSeconds);
     if (!center.isFinite() || !point.isFinite() || !std::isfinite(fraction)) {
         throw std::overflow_error("accelerated sphere-plane contact geometry overflowed");
@@ -279,16 +390,78 @@ std::optional<SweptSphereHit> sweepSphereAgainstSphere(
     }
     validateSphere(target);
 
-    // Use extended precision for the quadratic to reduce overflow and cancellation
-    // in common world-coordinate ranges. Inputs and returned geometry remain doubles.
-    const long double mx = static_cast<long double>(startCenter.x) - target.center.x;
-    const long double my = static_cast<long double>(startCenter.y) - target.center.y;
-    const long double mz = static_cast<long double>(startCenter.z) - target.center.z;
-    const long double dx = static_cast<long double>(endCenter.x) - startCenter.x;
-    const long double dy = static_cast<long double>(endCenter.y) - startCenter.y;
-    const long double dz = static_cast<long double>(endCenter.z) - startCenter.z;
-    const long double radius = static_cast<long double>(movingRadius) + target.radius;
+    const long double rawMx = static_cast<long double>(startCenter.x) - target.center.x;
+    const long double rawMy = static_cast<long double>(startCenter.y) - target.center.y;
+    const long double rawMz = static_cast<long double>(startCenter.z) - target.center.z;
+    const long double rawDx = static_cast<long double>(endCenter.x) - startCenter.x;
+    const long double rawDy = static_cast<long double>(endCenter.y) - startCenter.y;
+    const long double rawDz = static_cast<long double>(endCenter.z) - startCenter.z;
+    const long double rawRadius =
+        static_cast<long double>(movingRadius) + target.radius;
 
+    long double geometryScale = 1.0L;
+    long double mx = 0.0L, my = 0.0L, mz = 0.0L;
+    long double dx = 0.0L, dy = 0.0L, dz = 0.0L;
+    long double radius = 0.0L;
+
+    const bool rawGeometryFinite =
+        std::isfinite(rawMx) && std::isfinite(rawMy) && std::isfinite(rawMz) &&
+        std::isfinite(rawDx) && std::isfinite(rawDy) && std::isfinite(rawDz) &&
+        std::isfinite(rawRadius);
+
+    if (rawGeometryFinite) {
+        // Preserve subtraction precision where possible, then normalize all
+        // relative geometry before forming quadratic products.
+        geometryScale = std::max({
+            std::abs(rawMx), std::abs(rawMy), std::abs(rawMz),
+            std::abs(rawDx), std::abs(rawDy), std::abs(rawDz), rawRadius
+        });
+        mx = rawMx / geometryScale;
+        my = rawMy / geometryScale;
+        mz = rawMz / geometryScale;
+        dx = rawDx / geometryScale;
+        dy = rawDy / geometryScale;
+        dz = rawDz / geometryScale;
+        radius = rawRadius / geometryScale;
+    } else {
+        // On implementations where long double has double's exponent range,
+        // opposite-sign finite coordinates can overflow during subtraction.
+        // Normalize the original coordinates first in that exceptional path.
+        geometryScale = std::max({
+            std::abs(static_cast<long double>(startCenter.x)),
+            std::abs(static_cast<long double>(startCenter.y)),
+            std::abs(static_cast<long double>(startCenter.z)),
+            std::abs(static_cast<long double>(endCenter.x)),
+            std::abs(static_cast<long double>(endCenter.y)),
+            std::abs(static_cast<long double>(endCenter.z)),
+            std::abs(static_cast<long double>(target.center.x)),
+            std::abs(static_cast<long double>(target.center.y)),
+            std::abs(static_cast<long double>(target.center.z)),
+            static_cast<long double>(movingRadius),
+            static_cast<long double>(target.radius)
+        });
+        const long double sx = static_cast<long double>(startCenter.x) / geometryScale;
+        const long double sy = static_cast<long double>(startCenter.y) / geometryScale;
+        const long double sz = static_cast<long double>(startCenter.z) / geometryScale;
+        const long double ex = static_cast<long double>(endCenter.x) / geometryScale;
+        const long double ey = static_cast<long double>(endCenter.y) / geometryScale;
+        const long double ez = static_cast<long double>(endCenter.z) / geometryScale;
+        const long double tx = static_cast<long double>(target.center.x) / geometryScale;
+        const long double ty = static_cast<long double>(target.center.y) / geometryScale;
+        const long double tz = static_cast<long double>(target.center.z) / geometryScale;
+
+        mx = std::isfinite(rawMx) ? rawMx / geometryScale : sx - tx;
+        my = std::isfinite(rawMy) ? rawMy / geometryScale : sy - ty;
+        mz = std::isfinite(rawMz) ? rawMz / geometryScale : sz - tz;
+        dx = std::isfinite(rawDx) ? rawDx / geometryScale : ex - sx;
+        dy = std::isfinite(rawDy) ? rawDy / geometryScale : ey - sy;
+        dz = std::isfinite(rawDz) ? rawDz / geometryScale : ez - sz;
+        radius = static_cast<long double>(movingRadius) / geometryScale +
+                 static_cast<long double>(target.radius) / geometryScale;
+    }
+
+    // All coefficients are now formed from dimensionless values bounded near
+    // unity, avoiding squared-distance and discriminant overflow on MSVC too.
     const long double c = mx * mx + my * my + mz * mz - radius * radius;
     long double time = 0.0L;
 
@@ -300,25 +473,35 @@ std::optional<SweptSphereHit> sweepSphereAgainstSphere(
 
         const long double b = 2.0L * (mx * dx + my * dy + mz * dz);
         const long double discriminant = b * b - 4.0L * a * c;
-        if (discriminant < 0.0L) {
+        if (!std::isfinite(discriminant) || discriminant < 0.0L) {
             return std::nullopt;
         }
 
-        const long double root = std::sqrt(std::max(0.0L, discriminant));
-        const long double firstTime = (-b - root) / (2.0L * a);
-        if (firstTime < 0.0L || firstTime > 1.0L) {
+        const long double root = std::sqrt(discriminant);
+        const long double q = -0.5L * (b + std::copysign(root, b));
+        long double firstTime = std::numeric_limits<long double>::infinity();
+        long double secondTime = std::numeric_limits<long double>::infinity();
+        if (q != 0.0L) {
+            firstTime = q / a;
+            secondTime = c / q;
+        } else {
+            firstTime = -b / (2.0L * a);
+        }
+
+        const bool firstValid = firstTime >= 0.0L && firstTime <= 1.0L;
+        const bool secondValid = secondTime >= 0.0L && secondTime <= 1.0L;
+        if (!firstValid && !secondValid) {
             return std::nullopt;
         }
-        time = firstTime;
+        time = firstValid && secondValid
+            ? std::min(firstTime, secondTime)
+            : (firstValid ? firstTime : secondTime);
     }
 
-    const long double hitX = static_cast<long double>(startCenter.x) + dx * time;
-    const long double hitY = static_cast<long double>(startCenter.y) + dy * time;
-    const long double hitZ = static_cast<long double>(startCenter.z) + dz * time;
-    const long double nx = hitX - target.center.x;
-    const long double ny = hitY - target.center.y;
-    const long double nz = hitZ - target.center.z;
-    const long double distance = std::sqrt(nx * nx + ny * ny + nz * nz);
+    const long double nx = mx + dx * time;
+    const long double ny = my + dy * time;
+    const long double nz = mz + dz * time;
+    const long double distance = std::hypot(nx, ny, nz);
 
     Vec3 normal{};
     if (distance > 0.0L) {
@@ -332,16 +515,18 @@ std::optional<SweptSphereHit> sweepSphereAgainstSphere(
     }
 
     const Vec3 point = addScaled(target.center, normal, target.radius);
+    const long double penetrationWide = c <= 0.0L
+        ? std::max(0.0L, radius - distance) * geometryScale
+        : 0.0L;
+    const double penetration = static_cast<double>(penetrationWide);
+    const double timeFraction = static_cast<double>(time);
     if (!normal.isFinite() || !point.isFinite() ||
-        !std::isfinite(static_cast<double>(time))) {
+        !std::isfinite(penetration) || !std::isfinite(timeFraction)) {
         throw std::overflow_error("swept sphere contact geometry overflowed");
     }
 
-    const double penetration = c <= 0.0L
-        ? static_cast<double>(std::max(0.0L, radius - distance))
-        : 0.0;
     return SweptSphereHit{
-        static_cast<double>(time),
+        timeFraction,
         ContactGeometry{normal, point, penetration}
     };
 }
@@ -360,8 +545,13 @@ std::optional<SweptSphereHit> sweepSphereAgainstCapsule(
     validateCapsule(target);
 
     const SphereCollider initialSphere{startCenter, movingRadius};
-    if (const auto initial = querySphereCapsuleContact(initialSphere, target)) {
-        return SweptSphereHit{0.0, *initial};
+    try {
+        if (const auto initial = querySphereCapsuleContact(initialSphere, target)) {
+            return SweptSphereHit{0.0, *initial};
+        }
+    } catch (const std::overflow_error&) {
+        // Continue with the scale-normalized sweep below. Its fallback frame
+        // can represent finite endpoint differences that overflow in Vec3.
     }
 
     std::optional<SweptSphereHit> earliest;
@@ -381,45 +571,227 @@ std::optional<SweptSphereHit> sweepSphereAgainstCapsule(
         SphereCollider{target.segmentEnd, target.radius}
     ));
 
-    const long double ax = target.segmentStart.x;
-    const long double ay = target.segmentStart.y;
-    const long double az = target.segmentStart.z;
-    const long double sx = static_cast<long double>(target.segmentEnd.x) - ax;
-    const long double sy = static_cast<long double>(target.segmentEnd.y) - ay;
-    const long double sz = static_cast<long double>(target.segmentEnd.z) - az;
-    const long double segmentLength = std::sqrt(sx * sx + sy * sy + sz * sz);
+    // Work in a dimensionless relative frame. This keeps the cylinder
+    // quadratic bounded even on platforms where long double == double.
+    const long double rawSx = static_cast<long double>(target.segmentEnd.x) - target.segmentStart.x;
+    const long double rawSy = static_cast<long double>(target.segmentEnd.y) - target.segmentStart.y;
+    const long double rawSz = static_cast<long double>(target.segmentEnd.z) - target.segmentStart.z;
+    // Use the segment midpoint as the axial origin. Subtracting an extreme
+    // endpoint from a nearby moving center can erase small radial offsets.
+    const Vec3 segmentMidpoint{
+        std::lerp(target.segmentStart.x, target.segmentEnd.x, 0.5),
+        std::lerp(target.segmentStart.y, target.segmentEnd.y, 0.5),
+        std::lerp(target.segmentStart.z, target.segmentEnd.z, 0.5)
+    };
+    const long double rawWx = static_cast<long double>(startCenter.x) - segmentMidpoint.x;
+    const long double rawWy = static_cast<long double>(startCenter.y) - segmentMidpoint.y;
+    const long double rawWz = static_cast<long double>(startCenter.z) - segmentMidpoint.z;
+    const long double rawDx = static_cast<long double>(endCenter.x) - startCenter.x;
+    const long double rawDy = static_cast<long double>(endCenter.y) - startCenter.y;
+    const long double rawDz = static_cast<long double>(endCenter.z) - startCenter.z;
+    const long double rawRadius = static_cast<long double>(movingRadius) + target.radius;
 
+    long double geometryScale = 1.0L;
+    long double sx = 0.0L, sy = 0.0L, sz = 0.0L;
+    long double wx = 0.0L, wy = 0.0L, wz = 0.0L;
+    long double dx = 0.0L, dy = 0.0L, dz = 0.0L;
+    long double radius = 0.0L;
+
+    const bool relativeFinite =
+        std::isfinite(rawSx) && std::isfinite(rawSy) && std::isfinite(rawSz) &&
+        std::isfinite(rawWx) && std::isfinite(rawWy) && std::isfinite(rawWz) &&
+        std::isfinite(rawDx) && std::isfinite(rawDy) && std::isfinite(rawDz) &&
+        std::isfinite(rawRadius);
+
+    if (relativeFinite) {
+        geometryScale = std::max({
+            std::abs(rawSx), std::abs(rawSy), std::abs(rawSz),
+            std::abs(rawWx), std::abs(rawWy), std::abs(rawWz),
+            std::abs(rawDx), std::abs(rawDy), std::abs(rawDz), rawRadius
+        });
+        sx = rawSx / geometryScale;
+        sy = rawSy / geometryScale;
+        sz = rawSz / geometryScale;
+        wx = rawWx / geometryScale;
+        wy = rawWy / geometryScale;
+        wz = rawWz / geometryScale;
+        dx = rawDx / geometryScale;
+        dy = rawDy / geometryScale;
+        dz = rawDz / geometryScale;
+        radius = rawRadius / geometryScale;
+    } else {
+        // Avoid overflowing relative subtraction when long double has no
+        // wider exponent range than double.
+        geometryScale = std::max({
+            std::abs(static_cast<long double>(target.segmentStart.x)),
+            std::abs(static_cast<long double>(target.segmentStart.y)),
+            std::abs(static_cast<long double>(target.segmentStart.z)),
+            std::abs(static_cast<long double>(target.segmentEnd.x)),
+            std::abs(static_cast<long double>(target.segmentEnd.y)),
+            std::abs(static_cast<long double>(target.segmentEnd.z)),
+            std::abs(static_cast<long double>(startCenter.x)),
+            std::abs(static_cast<long double>(startCenter.y)),
+            std::abs(static_cast<long double>(startCenter.z)),
+            std::abs(static_cast<long double>(endCenter.x)),
+            std::abs(static_cast<long double>(endCenter.y)),
+            std::abs(static_cast<long double>(endCenter.z)),
+            static_cast<long double>(movingRadius),
+            static_cast<long double>(target.radius)
+        });
+        const long double asx = static_cast<long double>(target.segmentStart.x) / geometryScale;
+        const long double asy = static_cast<long double>(target.segmentStart.y) / geometryScale;
+        const long double asz = static_cast<long double>(target.segmentStart.z) / geometryScale;
+        const long double msx = static_cast<long double>(segmentMidpoint.x) / geometryScale;
+        const long double msy = static_cast<long double>(segmentMidpoint.y) / geometryScale;
+        const long double msz = static_cast<long double>(segmentMidpoint.z) / geometryScale;
+        const long double bsx = static_cast<long double>(target.segmentEnd.x) / geometryScale;
+        const long double bsy = static_cast<long double>(target.segmentEnd.y) / geometryScale;
+        const long double bsz = static_cast<long double>(target.segmentEnd.z) / geometryScale;
+        const long double psx = static_cast<long double>(startCenter.x) / geometryScale;
+        const long double psy = static_cast<long double>(startCenter.y) / geometryScale;
+        const long double psz = static_cast<long double>(startCenter.z) / geometryScale;
+        const long double pex = static_cast<long double>(endCenter.x) / geometryScale;
+        const long double pey = static_cast<long double>(endCenter.y) / geometryScale;
+        const long double pez = static_cast<long double>(endCenter.z) / geometryScale;
+        sx = std::isfinite(rawSx) ? rawSx / geometryScale : bsx - asx;
+        sy = std::isfinite(rawSy) ? rawSy / geometryScale : bsy - asy;
+        sz = std::isfinite(rawSz) ? rawSz / geometryScale : bsz - asz;
+        wx = std::isfinite(rawWx) ? rawWx / geometryScale : psx - msx;
+        wy = std::isfinite(rawWy) ? rawWy / geometryScale : psy - msy;
+        wz = std::isfinite(rawWz) ? rawWz / geometryScale : psz - msz;
+        dx = std::isfinite(rawDx) ? rawDx / geometryScale : pex - psx;
+        dy = std::isfinite(rawDy) ? rawDy / geometryScale : pey - psy;
+        dz = std::isfinite(rawDz) ? rawDz / geometryScale : pez - psz;
+        radius = static_cast<long double>(movingRadius) / geometryScale +
+                 static_cast<long double>(target.radius) / geometryScale;
+    }
+
+    const long double segmentLength = std::hypot(sx, sy, sz);
     if (segmentLength > 0.0L) {
         const long double ux = sx / segmentLength;
         const long double uy = sy / segmentLength;
         const long double uz = sz / segmentLength;
-        const long double wx = static_cast<long double>(startCenter.x) - ax;
-        const long double wy = static_cast<long double>(startCenter.y) - ay;
-        const long double wz = static_cast<long double>(startCenter.z) - az;
-        const long double dx = static_cast<long double>(endCenter.x) - startCenter.x;
-        const long double dy = static_cast<long double>(endCenter.y) - startCenter.y;
-        const long double dz = static_cast<long double>(endCenter.z) - startCenter.z;
 
         const long double wAxis = wx * ux + wy * uy + wz * uz;
         const long double dAxis = dx * ux + dy * uy + dz * uz;
-        const long double wpx = wx - wAxis * ux;
-        const long double wpy = wy - wAxis * uy;
-        const long double wpz = wz - wAxis * uz;
-        const long double dpx = dx - dAxis * ux;
-        const long double dpy = dy - dAxis * uy;
-        const long double dpz = dz - dAxis * uz;
-        const long double radius = static_cast<long double>(movingRadius) + target.radius;
+        long double wpx = wx - wAxis * ux;
+        long double wpy = wy - wAxis * uy;
+        long double wpz = wz - wAxis * uz;
+        long double dpx = dx - dAxis * ux;
+        long double dpy = dy - dAxis * uy;
+        long double dpz = dz - dAxis * uz;
+        long double radialRadius = radius;
+        long double radialGeometryScale = geometryScale;
+
+        // Keep the axial frame for segment bounds, but normalize the cylinder
+        // quadratic independently when raw relative radial geometry is finite.
+        // This prevents an extreme segment length from underflowing otherwise
+        // representable radial motion and collision radii on MSVC.
+        const bool rawRadialInputsFinite =
+            std::isfinite(rawWx) && std::isfinite(rawWy) && std::isfinite(rawWz) &&
+            std::isfinite(rawDx) && std::isfinite(rawDy) && std::isfinite(rawDz) &&
+            std::isfinite(rawRadius);
+        if (rawRadialInputsFinite) {
+            const long double rawWAxis =
+                std::fma(rawWx, ux, std::fma(rawWy, uy, rawWz * uz));
+            const long double rawDAxis =
+                std::fma(rawDx, ux, std::fma(rawDy, uy, rawDz * uz));
+            const long double rawWpx = std::fma(-rawWAxis, ux, rawWx);
+            const long double rawWpy = std::fma(-rawWAxis, uy, rawWy);
+            const long double rawWpz = std::fma(-rawWAxis, uz, rawWz);
+            const long double rawDpx = std::fma(-rawDAxis, ux, rawDx);
+            const long double rawDpy = std::fma(-rawDAxis, uy, rawDy);
+            const long double rawDpz = std::fma(-rawDAxis, uz, rawDz);
+            const long double radialScale = std::max({
+                std::abs(rawWpx), std::abs(rawWpy), std::abs(rawWpz),
+                std::abs(rawDpx), std::abs(rawDpy), std::abs(rawDpz),
+                rawRadius
+            });
+            if (std::isfinite(radialScale) && radialScale > 0.0L) {
+                radialGeometryScale = radialScale;
+                wpx = rawWpx / radialScale;
+                wpy = rawWpy / radialScale;
+                wpz = rawWpz / radialScale;
+                dpx = rawDpx / radialScale;
+                dpy = rawDpy / radialScale;
+                dpz = rawDpz / radialScale;
+                radialRadius = rawRadius / radialScale;
+            }
+        }
+
         const long double qa = dpx * dpx + dpy * dpy + dpz * dpz;
         const long double qb = 2.0L * (wpx * dpx + wpy * dpy + wpz * dpz);
-        const long double qc = wpx * wpx + wpy * wpy + wpz * wpz - radius * radius;
+        const long double qc = wpx * wpx + wpy * wpy + wpz * wpz -
+                              radialRadius * radialRadius;
+
+        // The closest-point query above can overflow while subtracting
+        // opposite-extreme segment endpoints. Preserve its t=0 overlap
+        // contract in the normalized cylinder frame before solving roots.
+        if (qc <= 0.0L &&
+            wAxis >= -segmentLength * 0.5L &&
+            wAxis <= segmentLength * 0.5L) {
+            const long double radialLength = std::hypot(wpx, wpy, wpz);
+            long double nx = 0.0L, ny = 0.0L, nz = 0.0L;
+            if (radialLength > 0.0L) {
+                nx = wpx / radialLength;
+                ny = wpy / radialLength;
+                nz = wpz / radialLength;
+            } else {
+                // The center lies on the capsule axis, so choose a stable
+                // deterministic perpendicular rather than an axial normal.
+                if (std::abs(ux) <= std::abs(uy) &&
+                    std::abs(ux) <= std::abs(uz)) {
+                    ny = uz;
+                    nz = -uy;
+                } else if (std::abs(uy) <= std::abs(uz)) {
+                    nx = -uz;
+                    nz = ux;
+                } else {
+                    nx = uy;
+                    ny = -ux;
+                }
+                const long double normalLength = std::hypot(nx, ny, nz);
+                nx /= normalLength;
+                ny /= normalLength;
+                nz /= normalLength;
+            }
+
+            const Vec3 normal{
+                static_cast<double>(nx),
+                static_cast<double>(ny),
+                static_cast<double>(nz)
+            };
+            const long double axisFraction = wAxis / segmentLength + 0.5L;
+            const Vec3 axisPoint{
+                std::lerp(target.segmentStart.x, target.segmentEnd.x,
+                          static_cast<double>(axisFraction)),
+                std::lerp(target.segmentStart.y, target.segmentEnd.y,
+                          static_cast<double>(axisFraction)),
+                std::lerp(target.segmentStart.z, target.segmentEnd.z,
+                          static_cast<double>(axisFraction))
+            };
+            const Vec3 point = addScaled(axisPoint, normal, target.radius);
+            const double penetration = static_cast<double>(
+                std::max(0.0L, radialRadius - radialLength) * radialGeometryScale
+            );
+            if (!normal.isFinite() || !axisPoint.isFinite() ||
+                !point.isFinite() || !std::isfinite(penetration)) {
+                throw std::overflow_error("initial swept sphere-capsule contact geometry overflowed");
+            }
+            return SweptSphereHit{
+                0.0,
+                ContactGeometry{normal, point, penetration}
+            };
+        }
 
         if (qa > 0.0L) {
             const long double discriminant = qb * qb - 4.0L * qa * qc;
-            if (discriminant >= 0.0L) {
-                const long double root = std::sqrt(std::max(0.0L, discriminant));
+            if (std::isfinite(discriminant) && discriminant >= 0.0L) {
+                const long double root = std::sqrt(discriminant);
+                const long double q = -0.5L * (qb + std::copysign(root, qb));
                 const long double roots[2] = {
-                    (-qb - root) / (2.0L * qa),
-                    (-qb + root) / (2.0L * qa)
+                    q != 0.0L ? q / qa : -qb / (2.0L * qa),
+                    q != 0.0L ? qc / q : -qb / (2.0L * qa)
                 };
                 for (const long double time : roots) {
                     if (time < 0.0L || time > 1.0L ||
@@ -427,14 +799,15 @@ std::optional<SweptSphereHit> sweepSphereAgainstCapsule(
                         continue;
                     }
                     const long double axisPosition = wAxis + dAxis * time;
-                    if (axisPosition < 0.0L || axisPosition > segmentLength) {
+                    if (axisPosition < -segmentLength * 0.5L ||
+                        axisPosition > segmentLength * 0.5L) {
                         continue;
                     }
 
                     const long double rx = wpx + dpx * time;
                     const long double ry = wpy + dpy * time;
                     const long double rz = wpz + dpz * time;
-                    const long double radialLength = std::sqrt(rx * rx + ry * ry + rz * rz);
+                    const long double radialLength = std::hypot(rx, ry, rz);
                     if (radialLength == 0.0L) {
                         continue;
                     }
@@ -443,10 +816,14 @@ std::optional<SweptSphereHit> sweepSphereAgainstCapsule(
                         static_cast<double>(ry / radialLength),
                         static_cast<double>(rz / radialLength)
                     };
+                    const long double axisFraction = axisPosition / segmentLength + 0.5L;
                     const Vec3 axisPoint{
-                        static_cast<double>(ax + ux * axisPosition),
-                        static_cast<double>(ay + uy * axisPosition),
-                        static_cast<double>(az + uz * axisPosition)
+                        std::lerp(target.segmentStart.x, target.segmentEnd.x,
+                                  static_cast<double>(axisFraction)),
+                        std::lerp(target.segmentStart.y, target.segmentEnd.y,
+                                  static_cast<double>(axisFraction)),
+                        std::lerp(target.segmentStart.z, target.segmentEnd.z,
+                                  static_cast<double>(axisFraction))
                     };
                     const Vec3 point = addScaled(axisPoint, normal, target.radius);
                     if (!normal.isFinite() || !axisPoint.isFinite() || !point.isFinite()) {
@@ -456,7 +833,6 @@ std::optional<SweptSphereHit> sweepSphereAgainstCapsule(
                         static_cast<double>(time),
                         ContactGeometry{normal, point, 0.0}
                     };
-                    break;
                 }
             }
         }

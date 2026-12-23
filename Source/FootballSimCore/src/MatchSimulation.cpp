@@ -60,14 +60,14 @@ MatchSimulationTickResult MatchSimulation::tick(double deltaSeconds) {
 
     // Compute on copies first: a rejected WorldStep must not advance the match clock
     // or partially mutate the persistent simulation state.
-    const WorldStepResult worldResult = stepWorld(worldInput);
+    WorldStepResult worldResult = stepWorld(worldInput);
     if (worldResult.elapsedSeconds > 0.0) {
         (void)match_.advance(worldResult.elapsedSeconds);
     }
 
     ball_ = worldResult.ball;
     ballBody_ = worldResult.ballBody;
-    players_ = worldResult.players;
+    players_ = std::move(worldResult.players);
 
     return {
         phaseBefore,
@@ -76,7 +76,7 @@ MatchSimulationTickResult MatchSimulation::tick(double deltaSeconds) {
         deltaSeconds,
         worldResult.elapsedSeconds,
         deltaSeconds - worldResult.elapsedSeconds,
-        worldResult.events
+        std::move(worldResult.events)
     };
 }
 

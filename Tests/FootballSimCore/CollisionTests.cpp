@@ -4,6 +4,7 @@
 #include <cmath>
 #include <exception>
 #include <iostream>
+#include <limits>
 #include <string_view>
 
 using footballsim::CapsuleCollider;
@@ -194,6 +195,104 @@ void testSweptSphereDetectsCapsuleCylinderCrossing() {
     }
 }
 
+void testSweptSphereCapsuleCylinderHandlesExtremeFiniteGeometry() {
+    const auto large = sweepSphereAgainstCapsule(
+        {0.0, 3.0e200, 0.0}, {0.0, 0.0, 0.0}, 5.0e199,
+        {{-1.0e200, 0.0, 0.0}, {1.0e200, 0.0, 0.0}, 5.0e199}
+    );
+    expect(large.has_value(),
+           "large finite capsule cylinder sweep avoids quadratic overflow");
+    if (large) {
+        expect(std::abs(large->timeFraction - (2.0 / 3.0)) < 1.0e-12,
+               "large capsule cylinder sweep retains expected TOI");
+        expectNear(large->contact.normal.y, 1.0,
+                   "large capsule cylinder sweep retains radial normal");
+        expectNear(large->contact.point.y, 5.0e199,
+                   "large capsule cylinder contact remains on capsule surface");
+    }
+
+    const double diagonalOffset = 3.0e200 / std::sqrt(2.0);
+    const auto oppositeExtremeObliqueSegment = sweepSphereAgainstCapsule(
+        {-diagonalOffset, diagonalOffset, 0.0}, {0.0, 0.0, 0.0}, 5.0e199,
+        {{-std::numeric_limits<double>::max(), -std::numeric_limits<double>::max(), 0.0},
+         { std::numeric_limits<double>::max(),  std::numeric_limits<double>::max(), 0.0},
+         5.0e199}
+    );
+    expect(oppositeExtremeObliqueSegment.has_value(),
+           "opposite-extreme oblique capsule retains finite radial sweep");
+    if (oppositeExtremeObliqueSegment) {
+        expect(std::abs(oppositeExtremeObliqueSegment->timeFraction - (2.0 / 3.0)) < 1.0e-12,
+               "opposite-extreme oblique capsule retains expected TOI");
+        expect(oppositeExtremeObliqueSegment->contact.normal.isFinite() &&
+               oppositeExtremeObliqueSegment->contact.point.isFinite(),
+               "opposite-extreme oblique capsule contact geometry remains finite");
+    }
+
+    const double maximum = std::numeric_limits<double>::max();
+    const auto extremeInitialOverlap = sweepSphereAgainstCapsule(
+        {0.0, 0.5, 0.0}, {0.0, 2.0, 0.0}, 0.5,
+        {{-maximum, 0.0, 0.0}, {maximum, 0.0, 0.0}, 0.5}
+    );
+    expect(extremeInitialOverlap.has_value(),
+           "opposite-extreme capsule retains separating initial cylinder overlap");
+    if (extremeInitialOverlap) {
+        expectNear(extremeInitialOverlap->timeFraction, 0.0,
+                   "opposite-extreme capsule initial overlap reports zero TOI");
+        expectNear(extremeInitialOverlap->contact.penetration, 0.5,
+                   "opposite-extreme capsule initial overlap reports penetration");
+        expectNear(extremeInitialOverlap->contact.normal.y, 1.0,
+                   "opposite-extreme capsule initial overlap retains radial normal");
+        expectNear(extremeInitialOverlap->contact.point.y, 0.5,
+                   "opposite-extreme capsule initial contact lies on its surface");
+    }
+
+    const auto extremeAxisOverlap = sweepSphereAgainstCapsule(
+        {0.0, 0.0, 0.0}, {0.0, 0.0, 0.0}, 0.5,
+        {{-maximum, 0.0, 0.0}, {maximum, 0.0, 0.0}, 0.5}
+    );
+    expect(extremeAxisOverlap.has_value(),
+           "opposite-extreme capsule handles initial overlap on its axis");
+    if (extremeAxisOverlap) {
+        expectNear(extremeAxisOverlap->timeFraction, 0.0,
+                   "on-axis extreme capsule overlap reports zero TOI");
+        expectNear(extremeAxisOverlap->contact.penetration, 1.0,
+                   "on-axis extreme capsule overlap reports full radial penetration");
+        expect(extremeAxisOverlap->contact.normal.isFinite() &&
+               std::abs(extremeAxisOverlap->contact.normal.length() - 1.0) < 1.0e-12,
+               "on-axis extreme capsule overlap chooses a finite unit normal");
+        expectNear(extremeAxisOverlap->contact.point.length(), 0.5,
+                   "on-axis extreme capsule contact lies on capsule surface");
+    }
+
+    const auto extremeInitialTangency = sweepSphereAgainstCapsule(
+        {0.0, 1.0, 0.0}, {0.0, 1.0, 0.0}, 0.5,
+        {{-maximum, 0.0, 0.0}, {maximum, 0.0, 0.0}, 0.5}
+    );
+    expect(extremeInitialTangency.has_value(),
+           "opposite-extreme capsule retains initial cylinder tangency");
+    if (extremeInitialTangency) {
+        expectNear(extremeInitialTangency->timeFraction, 0.0,
+                   "extreme capsule initial tangency reports zero TOI");
+        expectNear(extremeInitialTangency->contact.penetration, 0.0,
+                   "extreme capsule initial tangency has zero penetration");
+        expectNear(extremeInitialTangency->contact.normal.y, 1.0,
+                   "extreme capsule initial tangency retains radial normal");
+    }
+
+    const auto oppositeExtremeSegment = sweepSphereAgainstCapsule(
+        {0.0, 3.0e200, 0.0}, {0.0, 0.0, 0.0}, 5.0e199,
+        {{-maximum, 0.0, 0.0}, {maximum, 0.0, 0.0}, 5.0e199}
+    );
+    expect(oppositeExtremeSegment.has_value(),
+           "opposite-sign finite capsule endpoints remain sweepable when subtraction overflows double");
+    if (oppositeExtremeSegment) {
+        expect(std::abs(oppositeExtremeSegment->timeFraction - (2.0 / 3.0)) < 1.0e-12,
+               "opposite-extreme capsule segment retains expected TOI");
+        expect(oppositeExtremeSegment->contact.point.isFinite(),
+               "opposite-extreme capsule contact point remains finite");
+    }
+}
+
 void testSweptSphereDetectsCapsuleEndCap() {
     const auto hit = sweepSphereAgainstCapsule(
         {0.0, 5.0, 0.0}, {0.0, -5.0, 0.0}, 0.5,
@@ -233,6 +332,37 @@ void testSweptSphereDetectsFastCrossing() {
         expectNear(hit->contact.normal.x, -1.0, "sweep normal points from target toward moving sphere");
         expectNear(hit->contact.point.x, -1.0, "sweep contact point lies on target surface");
         expectNear(hit->contact.penetration, 0.0, "first impact has zero penetration");
+    }
+}
+
+void testSweptSphereAgainstSphereHandlesExtremeFiniteGeometry() {
+    const auto large = sweepSphereAgainstSphere(
+        {3.0e200, 0.0, 0.0}, {0.0, 0.0, 0.0}, 5.0e199,
+        {{0.0, 0.0, 0.0}, 5.0e199}
+    );
+    expect(large.has_value(),
+           "large finite sphere sweep avoids quadratic coefficient overflow");
+    if (large) {
+        expect(std::abs(large->timeFraction - (2.0 / 3.0)) < 1.0e-12,
+               "large sphere sweep retains the expected time of impact");
+        expectNear(large->contact.normal.x, 1.0,
+                   "large sphere sweep retains its outward contact normal");
+        expectNear(large->contact.point.x, 5.0e199,
+                   "large sphere sweep contact point remains on the target surface");
+    }
+
+    const auto overflowingDisplacement = sweepSphereAgainstSphere(
+        {1.7e308, 0.0, 0.0}, {-1.7e308, 0.0, 0.0}, 5.0e307,
+        {{0.0, 0.0, 0.0}, 5.0e307}
+    );
+    expect(overflowingDisplacement.has_value(),
+           "finite opposite-sign endpoints remain sweepable when their subtraction overflows double");
+    if (overflowingDisplacement) {
+        expect(std::abs(overflowingDisplacement->timeFraction - (0.7 / 3.4)) < 1.0e-12,
+               "opposite-sign extreme endpoint sweep retains its expected time of impact");
+        expect(overflowingDisplacement->contact.normal.isFinite() &&
+               overflowingDisplacement->contact.point.isFinite(),
+               "opposite-sign extreme endpoint contact geometry remains finite");
     }
 }
 
@@ -331,6 +461,50 @@ void testSweptSpherePlaneSupportsArbitraryOrientation() {
         expectNear(hit->timeFraction, 0.4, "oriented plane time of impact is correct");
         expectNear(hit->contact.normal.x, 1.0, "oriented plane normal is preserved");
         expectNear(hit->contact.point.x, 0.0, "oriented plane contact point lies on plane");
+    }
+}
+
+void testAcceleratedSpherePlaneNormalizesExtremeFiniteQuadraticCoefficients() {
+    const double large = std::ldexp(1.0, 600);
+    const auto hit = footballsim::sweepAcceleratedSphereAgainstPlane(
+        {0.0, 0.0, large},
+        {0.0, 0.0, -large / 2.0},
+        {0.0, 0.0, large / 4.0},
+        2.0,
+        large / 2.0,
+        {{0.0, 0.0, 1.0}, 0.0}
+    );
+    expect(hit.has_value(),
+           "finite accelerated plane trajectory survives discriminant-square overflow");
+    if (hit) {
+        expectNear(hit->timeFraction, 1.0,
+                   "extreme finite quadratic coefficients retain the tangent interval-end TOI");
+        expectNear(hit->contact.point.z, 0.0,
+                   "extreme finite accelerated plane contact remains on the plane");
+    }
+}
+
+void testAcceleratedSpherePlanePreservesExtremeCoefficientRatios() {
+    const double startZ = 2.0e-308;
+    const double radius = 1.0e-308;
+    const double accelerationZ = -1.7e308;
+    const auto hit = footballsim::sweepAcceleratedSphereAgainstPlane(
+        {0.0, 0.0, startZ},
+        {},
+        {0.0, 0.0, accelerationZ},
+        1.0,
+        radius,
+        {{0.0, 0.0, 1.0}, 0.0}
+    );
+    expect(hit.has_value(),
+           "accelerated plane CCD preserves a tiny clearance beside huge acceleration");
+    if (hit) {
+        const double expectedTime =
+            std::sqrt(startZ - radius) / std::sqrt(-0.5 * accelerationZ);
+        expect(std::abs(hit->timeFraction / expectedTime - 1.0) < 1.0e-12,
+               "extreme coefficient ratio retains the representable early TOI");
+        expect(std::abs(hit->contact.point.z) <= 1.0e-320,
+               "extreme coefficient ratio reconstructs contact on the plane");
     }
 }
 
@@ -516,6 +690,65 @@ void testCoincidentSphereCentersUseDeterministicNormal() {
     }
 }
 
+void testSphereSphereExtremeGeometryAndOverflow() {
+    const double tiny = 1.0e-320;
+    const auto subnormalContact = querySphereSphereContact(
+        {{tiny, 0.0, 0.0}, tiny}, {{0.0, 0.0, 0.0}, tiny}
+    );
+    expect(subnormalContact.has_value(),
+           "subnormal sphere separation remains a valid contact");
+    if (subnormalContact) {
+        expectNear(subnormalContact->normal.x, 1.0,
+                   "subnormal sphere separation produces a finite unit normal");
+        expect(std::isfinite(subnormalContact->point.x),
+               "subnormal sphere contact point remains finite");
+    }
+
+    const auto largeContact = querySphereSphereContact(
+        {{1.5e200, 0.0, 0.0}, 1.0e200},
+        {{0.0, 0.0, 0.0}, 1.0e200}
+    );
+    expect(largeContact.has_value(),
+           "large finite sphere geometry avoids squared-distance overflow");
+    if (largeContact) {
+        expectNear(largeContact->normal.x, 1.0,
+                   "large sphere geometry retains its contact normal");
+        expectNear(largeContact->point.x, 1.0e200,
+                   "large sphere contact point remains on the target surface");
+        expectNear(largeContact->penetration, 5.0e199,
+                   "large sphere penetration remains finite and correct");
+    }
+
+    const double maximum = std::numeric_limits<double>::max();
+    expectThrows([&] {
+        (void)querySphereSphereContact(
+            {{maximum, 0.0, 0.0}, 1.0},
+            {{-maximum, 0.0, 0.0}, 1.0}
+        );
+    }, "sphere center subtraction overflow is reported");
+
+    expectThrows([&] {
+        (void)querySphereSphereContact(
+            {{maximum * 0.9, maximum * 0.9, 0.0}, 1.0},
+            {{0.0, 0.0, 0.0}, 1.0}
+        );
+    }, "finite sphere separation with an unrepresentable Euclidean distance is reported");
+
+    expectThrows([&] {
+        (void)querySphereSphereContact(
+            {{0.0, 0.0, 0.0}, maximum},
+            {{0.0, 0.0, 0.0}, maximum}
+        );
+    }, "sphere combined radius overflow is reported");
+
+    expectThrows([&] {
+        (void)querySphereSphereContact(
+            {{maximum * 0.9, 0.0, 0.0}, maximum * 0.2},
+            {{maximum * 0.75, 0.0, 0.0}, maximum * 0.5}
+        );
+    }, "sphere contact point overflow is reported");
+}
+
 void testSphereCapsuleUsesClosestSegmentPoint() {
     const auto contact = querySphereCapsuleContact(
         {{1.5, 0.0, 0.0}, 1.0},
@@ -551,6 +784,53 @@ void testDegenerateCapsuleActsAsSphere() {
         expectNear(contact->normal.x, 1.0, "degenerate capsule has deterministic radial normal");
         expectNear(contact->penetration, 0.5, "degenerate capsule uses sphere overlap");
     }
+}
+
+void testSphereCapsuleProjectionHandlesLargeAndTinySegments() {
+    const auto largeSegment = querySphereCapsuleContact(
+        {{0.0, 1.5, 0.0}, 1.0},
+        {{-1.0e200, 0.0, 0.0}, {1.0e200, 0.0, 0.0}, 1.0}
+    );
+    expect(largeSegment.has_value(),
+           "large finite capsule segment avoids squared-length overflow");
+    if (largeSegment) {
+        expectNear(largeSegment->normal.y, 1.0,
+                   "large segment projection retains the perpendicular contact normal");
+        expectNear(largeSegment->point.y, 1.0,
+                   "large segment contact point remains on capsule surface");
+        expectNear(largeSegment->penetration, 0.5,
+                   "large segment penetration is computed without overflow");
+    }
+
+    const auto tinySegment = querySphereCapsuleContact(
+        {{5.0e-201, 1.5e-200, 0.0}, 1.0e-200},
+        {{0.0, 0.0, 0.0}, {1.0e-200, 0.0, 0.0}, 1.0e-200}
+    );
+    expect(tinySegment.has_value(),
+           "tiny non-degenerate capsule segment retains its interior projection");
+    if (tinySegment) {
+        expect(std::abs(tinySegment->normal.y - 1.0) < 1.0e-12,
+               "tiny segment contact normal remains normalized");
+        expect(std::abs(tinySegment->penetration - 5.0e-201) < 1.0e-212,
+               "tiny segment penetration retains subnormal-scale geometry");
+    }
+}
+
+void testSphereCapsuleRejectsUnrepresentableRelativeGeometry() {
+    const double largest = std::numeric_limits<double>::max();
+    expectThrows([&] {
+        (void)querySphereCapsuleContact(
+            {{0.0, 0.0, 0.0}, 1.0},
+            {{-largest, 0.0, 0.0}, {largest, 0.0, 0.0}, 1.0}
+        );
+    }, "capsule segment difference overflow is reported");
+
+    expectThrows([&] {
+        (void)querySphereCapsuleContact(
+            {{largest, 0.0, 0.0}, 1.0},
+            {{-largest, 0.0, 0.0}, {-largest, 0.0, 0.0}, 1.0}
+        );
+    }, "sphere-to-capsule relative difference overflow is reported");
 }
 
 void testInvalidGeometryIsRejected() {
@@ -644,6 +924,65 @@ void testAcceleratedSphereCapsuleInitialTouchAndLaterRecontact() {
     expect(returnHit.has_value(),"initial separating touch can detect a later re-contact");
     if(returnHit) expectNear(returnHit->timeFraction,1.0,
                              "later re-contact at interval boundary is selected");
+
+    const auto roundoffOverlapSeparating =
+        footballsim::sweepAcceleratedSphereAgainstTranslatingCapsule(
+            {-1.0 + 1e-15,0.0,0.0},{-2.0,0.0,0.0},{},1.0,0.5,capsule,{});
+    expect(!roundoffOverlapSeparating.has_value(),
+           "round-off-sized initial overlap while separating is not a false time-zero hit");
+
+    const auto roundoffOverlapReturn =
+        footballsim::sweepAcceleratedSphereAgainstTranslatingCapsule(
+            {-1.0 + 1e-15,0.0,0.0},{-4.0,0.0,0.0},{8.0,0.0,0.0},
+            1.0,0.5,capsule,{});
+    expect(roundoffOverlapReturn.has_value(),
+           "round-off-sized initial overlap still detects a later inward re-contact");
+    if(roundoffOverlapReturn)
+        expectNear(roundoffOverlapReturn->timeFraction,1.0,
+                   "round-off-sized initial overlap selects the later re-contact");
+
+    const auto deepOverlapSeparating =
+        footballsim::sweepAcceleratedSphereAgainstTranslatingCapsule(
+            {-0.9,0.0,0.0},{-2.0,0.0,0.0},{},1.0,0.5,capsule,{});
+    expect(deepOverlapSeparating.has_value(),
+           "genuine initial penetration remains a time-zero contact");
+    if(deepOverlapSeparating)
+        expectNear(deepOverlapSeparating->timeFraction,0.0,
+                   "deep initial penetration is preserved at time zero");
+
+    // A small but representable penetration must not be reclassified as
+    // round-off merely because the entire collision is far from the origin.
+    const double worldOffset = 1.0e9;
+    const CapsuleCollider translatedCapsule{
+        {worldOffset,-2.0,0.0},{worldOffset,2.0,0.0},0.5
+    };
+    const auto translatedDeepOverlap =
+        footballsim::sweepAcceleratedSphereAgainstTranslatingCapsule(
+            {worldOffset - 0.999999,0.0,0.0},{-2.0,0.0,0.0},{},
+            1.0,0.5,translatedCapsule,{});
+    expect(translatedDeepOverlap.has_value(),
+           "representable penetration remains a time-zero contact at large world coordinates");
+    if(translatedDeepOverlap)
+        expectNear(translatedDeepOverlap->timeFraction,0.0,
+                   "large-coordinate penetration is not mistaken for round-off overlap");
+
+    // Segment length must not inflate the tolerance used to classify radial
+    // penetration: this overlap is real even though the capsule is enormous.
+    const CapsuleCollider veryLongCapsule{
+        {0.0,-1.0e200,0.0},{0.0,1.0e200,0.0},0.5
+    };
+    const auto longCapsulePenetration =
+        footballsim::sweepAcceleratedSphereAgainstTranslatingCapsule(
+            {-0.999999,0.0,0.0},{-2.0,0.0,0.0},{},
+            1.0,0.5,veryLongCapsule,{});
+    expect(longCapsulePenetration.has_value(),
+           "long capsule does not hide a small representable initial penetration");
+    if(longCapsulePenetration) {
+        expectNear(longCapsulePenetration->timeFraction,0.0,
+                   "small penetration against a long capsule remains a time-zero contact");
+        expect(std::abs(longCapsulePenetration->contact.penetration - 1.0e-6) < 1.0e-9,
+               "long-capsule initial contact retains its radial penetration depth");
+    }
 }
 
 void testAcceleratedSphereCapsuleSmallAccelerationAndLargeCoordinates() {
@@ -661,10 +1000,76 @@ void testAcceleratedSphereCapsuleSmallAccelerationAndLargeCoordinates() {
     expect(large.has_value(),"large translated world coordinates preserve capsule collision");
     if(large) expectNear(large->timeFraction,0.25,
                          "large-coordinate capsule TOI remains correct");
+
+    // Repeat the same perpendicular impact against a non-axis-aligned capsule
+    // translated in all world axes. This exercises the interior closest-point
+    // projection rather than only an axis-aligned segment.
+    const CapsuleCollider translatedOblique{
+        {1.0e9 - 1.6, 2.0e9 - 1.2, -3.0e9},
+        {1.0e9 + 1.6, 2.0e9 + 1.2, -3.0e9},
+        0.5
+    };
+    const auto translatedObliqueHit =
+        footballsim::sweepAcceleratedSphereAgainstTranslatingCapsule(
+            {1.0e9 - 1.2, 2.0e9 + 1.6, -3.0e9},
+            {2.4, -3.2, 0.0}, {}, 1.0, 0.5, translatedOblique, {});
+    expect(translatedObliqueHit.has_value(),
+           "large translated oblique capsule preserves interior closest-point impact");
+    if(translatedObliqueHit) {
+        // At 1e9 world coordinates, double ULP is larger than at the origin;
+        // allow the TOI uncertainty induced by the representable input geometry.
+        expect(std::abs(translatedObliqueHit->timeFraction - 0.25) < 1.0e-6,
+               "large translated oblique capsule retains the expected TOI within input precision");
+    }
+}
+
+void testAcceleratedSphereCapsuleProjectsVeryLongSegmentsWithoutSquaredOverflow() {
+    const CapsuleCollider veryLongCapsule{
+        {0.0,-1.0e200,0.0},{0.0,1.0e200,0.0},0.5
+    };
+    const auto hit = footballsim::sweepAcceleratedSphereAgainstTranslatingCapsule(
+        {-2.0,0.0,0.0},{4.0,0.0,0.0},{},1.0,0.5,veryLongCapsule,{});
+    expect(hit.has_value(),
+           "accelerated CCD detects cylinder-interior impact on a very long capsule");
+    if(hit) {
+        expectNear(hit->timeFraction,0.25,
+                   "very long capsule interior impact retains the expected TOI");
+        expectNear(hit->contact.normal.x,-1.0,
+                   "very long capsule interior impact retains its radial normal");
+        expectNear(hit->contact.point.x,-0.5,
+                   "very long capsule contact point remains on the capsule surface");
+        expectNear(hit->contact.point.y,0.0,
+                   "very long capsule projection selects the segment interior");
+    }
 }
 
 void testAcceleratedSphereCapsuleRejectsNonFiniteAndOverflowInputs() {
     const CapsuleCollider capsule{{0.0,-2.0,0.0},{0.0,2.0,0.0},0.5};
+    // MSVC's long double has the same exponent range as double. Verify that
+    // finite inputs whose derived relative geometry cannot be represented
+    // are rejected explicitly instead of contaminating the CCD polynomial.
+    if (std::numeric_limits<long double>::max_exponent ==
+        std::numeric_limits<double>::max_exponent) {
+        const double largest = std::numeric_limits<double>::max();
+        expectThrows([&] {
+            (void)footballsim::sweepAcceleratedSphereAgainstTranslatingCapsule(
+                {}, {}, {}, 1.0, 0.5,
+                {{-largest,0.0,0.0},{largest,0.0,0.0},0.5}, {});
+        }, "accelerated capsule query rejects unrepresentable endpoint subtraction");
+
+        expectThrows([&] {
+            (void)footballsim::sweepAcceleratedSphereAgainstTranslatingCapsule(
+                {largest,0.0,0.0}, {}, {}, 1.0, 0.5,
+                {{-largest,0.0,0.0},{-largest,0.0,0.0},0.5}, {});
+        }, "accelerated capsule query rejects unrepresentable relative position");
+
+        const double largeComponent = largest * 0.75;
+        expectThrows([&] {
+            (void)footballsim::sweepAcceleratedSphereAgainstTranslatingCapsule(
+                {}, {}, {}, 1.0, 0.5,
+                {{0.0,0.0,0.0},{largeComponent,largeComponent,0.0},0.5}, {});
+        }, "accelerated capsule query rejects unrepresentable segment length");
+    }
     expectThrows([] {
         (void)footballsim::sweepAcceleratedSphereAgainstTranslatingCapsule(
             {},{}, {NAN,0.0,0.0},1.0,0.5,
@@ -690,9 +1095,11 @@ int main() {
     testPositionalCorrectionSlopAndStaticCases();
     testCollisionResponseRejectsInvalidInputs();
     testSweptSphereDetectsCapsuleCylinderCrossing();
+    testSweptSphereCapsuleCylinderHandlesExtremeFiniteGeometry();
     testSweptSphereDetectsCapsuleEndCap();
     testSweptSphereCapsuleInitialOverlapAndMiss();
     testSweptSphereDetectsFastCrossing();
+    testSweptSphereAgainstSphereHandlesExtremeFiniteGeometry();
     testSweptSphereInitialOverlapAndStationaryCases();
     testSweptSphereMissAndTangency();
     testSweptSphereRejectsInvalidInputs();
@@ -701,6 +1108,8 @@ int main() {
     testSweptSpherePlaneReportsDeepInitialPenetration();
     testSweptSpherePlaneSupportsArbitraryOrientation();
     testSweptSpherePlaneRejectsInvalidInputs();
+    testAcceleratedSpherePlaneNormalizesExtremeFiniteQuadraticCoefficients();
+    testAcceleratedSpherePlanePreservesExtremeCoefficientRatios();
     testAcceleratedSpherePlaneFindsGravityImpact();
     testAcceleratedSpherePlaneChoosesFirstOfTwoRoots();
     testAcceleratedSpherePlaneDetectsTangentialDoubleRoot();
@@ -715,13 +1124,17 @@ int main() {
     testAcceleratedSphereCapsuleDegenerateAndInvalidCases();
     testAcceleratedSphereCapsuleInitialTouchAndLaterRecontact();
     testAcceleratedSphereCapsuleSmallAccelerationAndLargeCoordinates();
+    testAcceleratedSphereCapsuleProjectsVeryLongSegmentsWithoutSquaredOverflow();
     testAcceleratedSphereCapsuleRejectsNonFiniteAndOverflowInputs();
     testMutualCollisionFiltering();
+    testSphereSphereExtremeGeometryAndOverflow();
     testSphereSphereOverlapGeometry();
     testSphereSphereTouchingAndSeparation();
     testCoincidentSphereCentersUseDeterministicNormal();
     testSphereCapsuleUsesClosestSegmentPoint();
     testSphereCapsuleClampsToSegmentEndpoint();
+    testSphereCapsuleProjectionHandlesLargeAndTinySegments();
+    testSphereCapsuleRejectsUnrepresentableRelativeGeometry();
     testDegenerateCapsuleActsAsSphere();
     testInvalidGeometryIsRejected();
 

@@ -3,6 +3,7 @@
 #include <cmath>
 #include <exception>
 #include <iostream>
+#include <limits>
 #include <string_view>
 
 using namespace footballsim;
@@ -306,6 +307,134 @@ void testAcceleratedTouchingBallCanAccelerateAwayFromPlayer() {
            "ball advances away from the touching player");
 }
 
+
+void testPlayerTranslationRejectsNonFiniteDisplacementAndPosition() {
+    const double maximum = std::numeric_limits<double>::max();
+
+    WorldStepInput displacementOverflow{
+        2.0, {{0.0, 0.0, 100.0}, 0.25}, {{}, 1.0},
+        {1U, 1U}, {player(1U, 0.0, maximum)}, 0.0, 0.0, 2U, 42U
+    };
+    displacementOverflow.players.front().filter.categoryBits = 2U;
+    throws([&] { (void)stepWorld(displacementOverflow); },
+           "finite player velocity and duration cannot produce an infinite displacement");
+
+    WorldStepInput positionOverflow{
+        1.0, {{0.0, 0.0, 100.0}, 0.25}, {{}, 1.0},
+        {1U, 1U}, {player(1U, maximum * 0.75, maximum * 0.5)}, 0.0, 0.0, 2U, 42U
+    };
+    positionOverflow.players.front().filter.categoryBits = 2U;
+    throws([&] { (void)stepWorld(positionOverflow); },
+           "finite capsule endpoint and displacement cannot overflow translated position");
+}
+
+void testAcceleratedCcdDoesNotRejectRepresentablePostContactMotion() {
+    // This regression requires an extended-range long double implementation.
+    // On platforms where long double has double's exponent range (notably MSVC),
+    // the current CCD polynomial representation cannot represent the full
+    // relative displacement either, so this scenario is not portable there.
+    if (std::numeric_limits<long double>::max_exponent <=
+        std::numeric_limits<double>::max_exponent) {
+        return;
+    }
+
+    constexpr double playerSpeed = 1.3e308;
+    WorldStepInput input{
+        2.0, {{0.0, 0.0, 0.0}, 0.25}, {{}, 1.0},
+        {}, {player(1U, -1.0, playerSpeed, 1.0)},
+        0.0, 0.0, 4U, 42U
+    };
+    input.ballAcceleration = {0.0, 0.0, 1.0e-300};
+
+    // The full pre-impact player displacement overflows double, but the
+    // accelerated CCD finds an early impact. With zero restitution and equal
+    // inverse masses, both post-impact velocities are approximately half speed;
+    // their remaining-interval displacements are representable.
+    expect(!std::isfinite(playerSpeed * input.durationSeconds),
+           "regression setup has an overflowing full-interval player displacement");
+
+    const auto directHit = sweepAcceleratedSphereAgainstTranslatingCapsule(
+        input.ball.center, input.ballBody.velocity, input.ballAcceleration,
+        input.durationSeconds, input.ball.radius, input.players.front().capsule,
+        input.players.front().body.velocity
+    );
+    expect(directHit.has_value(),
+           "accelerated capsule CCD isolates the subnormal-time contact root");
+    if (!directHit) return;
+
+    const auto result = stepWorld(input);
+    expect(result.status == WorldStepStatus::Completed,
+           "accelerated CCD completes when only the unused full displacement overflows");
+    expect(result.events.size() == 1U,
+           "accelerated CCD records the early player impact exactly once");
+    expect(result.elapsedSeconds == input.durationSeconds &&
+           result.remainingSeconds == 0.0,
+           "accelerated CCD conserves the complete requested duration");
+    expect(result.ballBody.velocity.isFinite() &&
+           result.players.front().body.velocity.isFinite(),
+           "post-impact ball and player velocities remain finite");
+    expect(std::abs(result.players.front().body.velocity.x) < playerSpeed &&
+           std::abs(result.ballBody.velocity.x) < playerSpeed,
+           "collision response reduces both velocities enough for safe remainder motion");
+    expect(result.ball.center.isFinite() &&
+           result.players.front().capsule.segmentStart.isFinite() &&
+           result.players.front().capsule.segmentEnd.isFinite(),
+           "post-impact remainder advances finite ball and capsule positions");
+}
+
+void testAcceleratedCapsuleCcdDetectsTangencyAndEndpointRoots() {
+    const CapsuleCollider capsule{{0.0, -1.0, 0.0}, {0.0, 1.0, 0.0}, 0.25};
+
+    const auto tangent = sweepAcceleratedSphereAgainstTranslatingCapsule(
+        {1.5, 0.0, 0.0}, {-2.0, 0.0, 0.0}, {2.0, 0.0, 0.0},
+        2.0, 0.25, capsule, {}
+    );
+    expect(tangent.has_value(),
+           "accelerated capsule CCD detects a tangential double root");
+    if (tangent) {
+        near(tangent->timeFraction, 0.5,
+             "tangential double root is isolated at the trajectory midpoint");
+    }
+
+    const auto endpoint = sweepAcceleratedSphereAgainstTranslatingCapsule(
+        {1.5, 0.0, 0.0}, {-0.5, 0.0, 0.0}, {},
+        2.0, 0.25, capsule, {}
+    );
+    expect(endpoint.has_value(),
+           "accelerated capsule CCD retains a root exactly at the interval endpoint");
+    if (endpoint) {
+        near(endpoint->timeFraction, 1.0,
+             "endpoint contact root is returned at normalized time one");
+    }
+}
+
+void testAcceleratedCapsuleCcdFindsTinyNormalizedTimeOnDoubleRange() {
+    // All intermediate coefficients remain representable even when long double
+    // has the same exponent range as double (e.g. MSVC).
+    constexpr double scale = 1.0e-150;
+    const CapsuleCollider capsule{
+        {0.0, -scale, 0.0}, {0.0, scale, 0.0}, scale
+    };
+    const auto hit = sweepAcceleratedSphereAgainstTranslatingCapsule(
+        {3.0 * scale, 0.0, 0.0},
+        {-1.0e150, 0.0, 0.0},
+        {},
+        scale,
+        scale,
+        capsule,
+        {}
+    );
+
+    expect(hit.has_value(),
+           "accelerated capsule CCD finds a tiny normalized-time contact without extended long double");
+    if (hit) {
+        expect(hit->timeFraction > 0.0 && hit->timeFraction < 2.0e-150,
+               "tiny normalized-time contact remains positive and correctly scaled");
+        expect(hit->contact.normal.isFinite() && hit->contact.point.isFinite(),
+               "tiny-time contact geometry remains finite");
+    }
+}
+
 void testDuplicateIdsRejected() {
     WorldStepInput input{0.1, {{}, 0.25}, {{}, 1.0}, {},
                          {player(4, 1.0, 0.0), player(4, 2.0, 0.0)}, 0.0, 0.0, 2};
@@ -332,6 +461,10 @@ int main() {
     testAcceleratedRestingPlayerContactFailsFastUnderInwardAcceleration();
     testAcceleratedTouchingBallCanAccelerateAwayFromPlayer();
     testAcceleratedBallRejectsUnsupportedRestingContact();
+    testPlayerTranslationRejectsNonFiniteDisplacementAndPosition();
+    testAcceleratedCcdDoesNotRejectRepresentablePostContactMotion();
+    testAcceleratedCapsuleCcdDetectsTangencyAndEndpointRoots();
+    testAcceleratedCapsuleCcdFindsTinyNormalizedTimeOnDoubleRange();
     testDuplicateIdsRejected();
     if (failures != 0) { std::cerr << failures << " test assertion(s) failed\n"; return 1; }
     std::cout << "World step: all tests passed\n";
