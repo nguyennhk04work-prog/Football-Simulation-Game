@@ -197,6 +197,24 @@ void testUnknownPlayerMotionInputIsRejected() {
     }, "setting input for an uncontrolled player is rejected");
 }
 
+
+void testInvalidInitialPlayerMotionInputIsRejectedByConstructor() {
+    MatchSimulationConfig config{};
+    config.match.halfDurationSeconds = 1.0;
+    config.playerMotionControllers = {
+        {7U, {2.0, 3.0, 1.0, 2.0}, 0.0,
+         {{1.0, 0.0}, std::nullopt, 1.5}}
+    };
+    MatchSimulationInitialState initial{};
+    initial.ball = {{10.0, 10.0, 10.0}, 0.1};
+    initial.ballBody = {{}, 1.0};
+    initial.players = {
+        {7U, {{0.0, 0.0, 0.0}, {0.0, 0.0, 1.0}, 0.2}, {{}, 1.0}, {}}
+    };
+    throws([&] { MatchSimulation simulation(config, initial); },
+           "invalid initial movement intent is rejected during construction");
+}
+
 }
 int main() {
     testTickIntegratesWorldAndMatchClockTogether();
@@ -206,6 +224,7 @@ int main() {
     testRejectedWorldStepRollsBackAllPersistentSimulationState();
     testIntegratedPlayerMotionAdvancesAndPreservesCapsuleHeight();
     testUnknownPlayerMotionInputIsRejected();
+    testInvalidInitialPlayerMotionInputIsRejectedByConstructor();
     if (failures != 0) {
         std::cerr << failures << " test assertion(s) failed\n";
         return 1;
