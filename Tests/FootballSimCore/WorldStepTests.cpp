@@ -382,6 +382,32 @@ void testAcceleratedCcdDoesNotRejectRepresentablePostContactMotion() {
            "post-impact remainder advances finite ball and capsule positions");
 }
 
+void testAcceleratedCapsuleCcdDetectsTangencyAndEndpointRoots() {
+    const CapsuleCollider capsule{{0.0, -1.0, 0.0}, {0.0, 1.0, 0.0}, 0.25};
+
+    const auto tangent = sweepAcceleratedSphereAgainstTranslatingCapsule(
+        {1.5, 0.0, 0.0}, {-2.0, 0.0, 0.0}, {2.0, 0.0, 0.0},
+        2.0, 0.25, capsule, {}
+    );
+    expect(tangent.has_value(),
+           "accelerated capsule CCD detects a tangential double root");
+    if (tangent) {
+        near(tangent->timeFraction, 0.5,
+             "tangential double root is isolated at the trajectory midpoint");
+    }
+
+    const auto endpoint = sweepAcceleratedSphereAgainstTranslatingCapsule(
+        {1.5, 0.0, 0.0}, {-0.5, 0.0, 0.0}, {},
+        2.0, 0.25, capsule, {}
+    );
+    expect(endpoint.has_value(),
+           "accelerated capsule CCD retains a root exactly at the interval endpoint");
+    if (endpoint) {
+        near(endpoint->timeFraction, 1.0,
+             "endpoint contact root is returned at normalized time one");
+    }
+}
+
 void testDuplicateIdsRejected() {
     WorldStepInput input{0.1, {{}, 0.25}, {{}, 1.0}, {},
                          {player(4, 1.0, 0.0), player(4, 2.0, 0.0)}, 0.0, 0.0, 2};
@@ -410,6 +436,7 @@ int main() {
     testAcceleratedBallRejectsUnsupportedRestingContact();
     testPlayerTranslationRejectsNonFiniteDisplacementAndPosition();
     testAcceleratedCcdDoesNotRejectRepresentablePostContactMotion();
+    testAcceleratedCapsuleCcdDetectsTangencyAndEndpointRoots();
     testDuplicateIdsRejected();
     if (failures != 0) { std::cerr << failures << " test assertion(s) failed\n"; return 1; }
     std::cout << "World step: all tests passed\n";
