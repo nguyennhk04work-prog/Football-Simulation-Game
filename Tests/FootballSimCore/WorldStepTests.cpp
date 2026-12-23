@@ -232,9 +232,11 @@ void testAcceleratedOverlappingPlaneWithTangentialMotionFailsClosed() {
     WorldStepInput input{1.0, {{0.0, 0.0, 0.49}, 0.5}, {{1.0, 0.0, 0.0}, 1.0},
                          {}, {}, 1.0, 0.0, 4, 42};
     input.staticPlane = PlaneCollider{{0.0, 0.0, 1.0}, 0.0};
+    // Non-zero acceleration in the plane makes this exercise accelerated CCD.
+    input.ballAcceleration = {1.0, 0.0, 0.0};
     const auto result = stepWorld(input);
     expect(result.status == WorldStepStatus::UncertainCCD,
-           "persistent plane overlap with tangential motion fails closed");
+           "accelerated persistent plane overlap with tangential motion fails closed");
     near(result.elapsedSeconds, 0.0,
          "tangential plane overlap does not advance simulated time");
     near(result.remainingSeconds, input.durationSeconds,
