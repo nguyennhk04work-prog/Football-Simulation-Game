@@ -207,6 +207,21 @@ void testAxisPermutationAndEndpointReversalPreserveTOI() {
     }
 }
 
+void testExactEndpointAndSubdivisionBoundaryContactsFailClosed() {
+    const CapsuleCollider capsule{{0.0, 0.0, -1.0}, {0.0, 0.0, 1.0}, 0.25};
+    const auto atEnd = queryCertifiedAcceleratedSphereAgainstTranslatingCapsule(
+        {2.0, 0.0, 0.0}, {-1.5, 0.0, 0.0}, {}, 1.0, 0.25,
+        capsule, {});
+    expect(atEnd.status == CCDQueryStatus::Uncertain && !atEnd.hit,
+        "exact contact at normalized time one remains explicitly Uncertain");
+
+    const auto atMidpoint = queryCertifiedAcceleratedSphereAgainstTranslatingCapsule(
+        {2.0, 0.0, 0.0}, {-3.0, 0.0, 0.0}, {}, 1.0, 0.25,
+        capsule, {});
+    expect(atMidpoint.status == CCDQueryStatus::Uncertain && !atMidpoint.hit,
+        "exact contact on a subdivision boundary remains explicitly Uncertain");
+}
+
 void testDegenerateCapsuleAndInvalidInput() {
     const CapsuleCollider pointCapsule{{0.0, 0.0, 0.0}, {0.0, 0.0, 0.0}, 0.25};
     const auto hit = queryCertifiedAcceleratedSphereAgainstTranslatingCapsule(
@@ -236,6 +251,7 @@ int main() {
     testNearTangentSecantReturnsEarliestBracket();
     testScaleInvarianceAcrossWideFiniteRange();
     testAxisPermutationAndEndpointReversalPreserveTOI();
+    testExactEndpointAndSubdivisionBoundaryContactsFailClosed();
     testDegenerateCapsuleAndInvalidInput();
     if (failures != 0) {
         std::cerr << failures << " certified capsule CCD test(s) failed\n";
