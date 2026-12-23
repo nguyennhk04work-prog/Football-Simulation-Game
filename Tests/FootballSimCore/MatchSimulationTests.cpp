@@ -324,7 +324,7 @@ void testAdaptiveRetryDiscardsPartialAttemptAndConservesTickTime() {
     config.staticPlane = PlaneCollider{{1.0, 0.0, 0.0}, -1.0};
     config.maximumPlayerMotionSubstepSeconds = 1.0;
     config.minimumPlayerMotionSubstepSeconds = 0.125;
-    config.maximumPlayerMotionRetries = 8U;
+    config.maximumPlayerMotionRetries = 1U;
     config.playerMotionControllers = {
         {5U, {0.0, 0.0, 0.0, 0.0}, 0.0, {{}, std::nullopt, 0.0}}
     };
