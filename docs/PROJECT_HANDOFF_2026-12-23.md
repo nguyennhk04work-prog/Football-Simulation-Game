@@ -1270,3 +1270,15 @@ Correction:
 - Added definitions for `testDecisionRejectsInconsistentTeamClassification` and `testDecisionRejectsOverflowedWorldTarget`.
 - Corrected exact branch HEAD: `00931a865f15e895710c705c0af49fef83696204`.
 - CI for the corrected SHA must complete Configure, Build and Test before PR #40 can be reported green.
+
+
+### PR #40 corrected exact-head CI confirmation
+
+Run #611 / ID `51287198337` completed SUCCESS for exact corrected HEAD `00931a865f15e895710c705c0af49fef83696204`:
+- Configure: PASS.
+- Build: PASS.
+- Test: PASS.
+- PR #40 remains OPEN, DRAFT, mergeable, unmerged.
+- Compare to PR #39 base: 7 commits ahead, zero behind.
+- Run #610 remains recorded as a historical failed run on the prior SHA; run #611 is the authoritative exact-head green CI.
+- No merge and no main update.
