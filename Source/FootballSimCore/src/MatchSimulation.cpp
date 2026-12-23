@@ -229,20 +229,28 @@ MatchSimulationTickResult MatchSimulation::tick(double deltaSeconds) {
                     reconciledStates[i].velocity = planarVelocity(body->body);
                 }
 
-                // All lookups and reconciliation are complete. The remaining
-                // assignments are the single commit point for this substep.
+                // Stage every potentially allocating operation before mutating
+                // persistent state. This keeps vector allocation failures from
+                // splitting the world/match/event commit.
+                std::vector<WorldPlayerBody> committedPlayers = worldResult.players;
+                std::vector<WorldContactEvent> nextCommittedEvents = committedEvents;
+                nextCommittedEvents.reserve(
+                    nextCommittedEvents.size() + worldResult.events.size());
+                for (auto event : worldResult.events) {
+                    event.timeSeconds += simulated;
+                    nextCommittedEvents.push_back(event);
+                }
+
+                // All validation and allocations are complete. Commit the clock,
+                // world, motion state, and event stream as one substep transaction.
                 (void)match_.advance(worldResult.elapsedSeconds);
                 ball_ = worldResult.ball;
                 ballBody_ = worldResult.ballBody;
-                players_ = worldResult.players;
+                players_ = std::move(committedPlayers);
                 for (std::size_t i = 0U; i < playerMotion_.size(); ++i) {
                     playerMotion_[i].state = reconciledStates[i];
                 }
-
-                for (auto event : worldResult.events) {
-                    event.timeSeconds += simulated;
-                    committedEvents.push_back(event);
-                }
+                committedEvents = std::move(nextCommittedEvents);
                 simulated += worldResult.elapsedSeconds;
                 remaining = std::max(0.0, requestedWorldSeconds - simulated);
                 // A successful retry resolves the earlier iteration-limit attempt.
