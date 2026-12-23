@@ -314,6 +314,55 @@ void testControlledPlayerReplayIsIndependentOfInputVectorOrder() {
     }
 }
 
+
+void testAdaptiveRetryDiscardsPartialAttemptAndConservesTickTime() {
+    MatchSimulationConfig config{};
+    config.match.halfDurationSeconds = 2.0;
+    config.restitution = 1.0;
+    config.frictionCoefficient = 0.0;
+    config.maxContactIterations = 1U;
+    config.staticPlane = PlaneCollider{{1.0, 0.0, 0.0}, -1.0};
+    config.maximumPlayerMotionSubstepSeconds = 1.0;
+    config.minimumPlayerMotionSubstepSeconds = 0.125;
+    config.maximumPlayerMotionRetries = 8U;
+    config.playerMotionControllers = {
+        {5U, {0.0, 0.0, 0.0, 0.0}, 0.0, {{}, std::nullopt, 0.0}}
+    };
+
+    MatchSimulationInitialState initial{};
+    initial.ball = {{0.0, 0.0, 0.0}, 0.25};
+    initial.ballBody = {{4.0, 0.0, 0.0}, 1.0};
+    initial.players = {
+        {5U, {{2.0, -1.0, 0.0}, {2.0, 1.0, 0.0}, 0.25},
+         {{}, 0.0}, {}}
+    };
+
+    MatchSimulation simulation(config, initial);
+    simulation.kickOff();
+    const auto result = simulation.tick(1.0);
+
+    expect(result.worldStatus == WorldStepStatus::Completed,
+           "halved substeps complete after the full-size attempt exhausts contact budget");
+    near(result.simulatedSeconds, 1.0,
+         "adaptive retry eventually simulates the complete requested tick");
+    near(result.unprocessedSeconds, 0.0,
+         "successful adaptive retries leave no unprocessed time");
+    expect(result.events.size() == 2U,
+           "events from discarded partial attempt do not leak or duplicate");
+    if (result.events.size() == 2U) {
+        expect(result.events[0].target == WorldContactTarget::Player,
+               "first committed substep retains the player contact");
+        expect(result.events[1].target == WorldContactTarget::StaticPlane,
+               "second committed substep retains the plane contact");
+        near(result.events[0].timeSeconds, 0.375,
+             "first contact time is relative to the full tick");
+        near(result.events[1].timeSeconds, 0.9375,
+             "retried substep event time is offset by committed time");
+    }
+    near(simulation.matchState().matchClockSeconds, 1.0,
+         "match clock advances only by fully committed adaptive substeps");
+}
+
 }
 int main() {
     testTickIntegratesWorldAndMatchClockTogether();
@@ -326,6 +375,7 @@ int main() {
     testInvalidInitialPlayerMotionInputIsRejectedByConstructor();
     testCollisionResolvedVelocityFeedsBackIntoPlayerMotion();
     testControlledPlayerReplayIsIndependentOfInputVectorOrder();
+    testAdaptiveRetryDiscardsPartialAttemptAndConservesTickTime();
     if (failures != 0) {
         std::cerr << failures << " test assertion(s) failed\n";
         return 1;
