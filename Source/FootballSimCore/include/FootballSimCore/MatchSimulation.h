@@ -1,6 +1,7 @@
 #pragma once
 
 #include "FootballSimCore/MatchCore.h"
+#include "FootballSimCore/BallPossession.h"
 #include "FootballSimCore/PlayerMotion.h"
 #include "FootballSimCore/PlayerPerception.h"
 #include "FootballSimCore/WorldStep.h"
@@ -36,6 +37,8 @@ struct MatchSimulationConfig {
     std::size_t maximumPlayerMotionRetries{8U};
     // Hard cap on WorldStep attempts (including failed retries) per controlled tick.
     std::size_t maximumPlayerMotionWorkUnitsPerTick{4096U};
+    // Optional possession tracking; thresholds are explicit caller calibration.
+    std::optional<BallPossessionConfig> ballPossession{};
 };
 
 struct MatchSimulationInitialState {
@@ -51,6 +54,14 @@ enum class MatchSimulationTickStatus {
     ProgressInvariantViolation
 };
 
+struct BallPossessionEvent {
+    // Commit-boundary time from the beginning of the current tick; not exact impact time.
+    double timeSeconds{};
+    BallPossessionTransition transition{BallPossessionTransition::None};
+    std::optional<std::uint64_t> previousOwnerPlayerId{};
+    std::optional<std::uint64_t> newOwnerPlayerId{};
+};
+
 struct MatchSimulationTickResult {
     MatchSimulationTickStatus status{MatchSimulationTickStatus::Completed};
     MatchPhase phaseBefore{MatchPhase::Scheduled};
@@ -60,6 +71,7 @@ struct MatchSimulationTickResult {
     double simulatedSeconds{};
     double unprocessedSeconds{};
     std::vector<WorldContactEvent> events{};
+    std::vector<BallPossessionEvent> possessionEvents{};
 };
 
 class MatchSimulation {
@@ -77,6 +89,7 @@ public:
     [[nodiscard]] const CollisionBodyState& ballBody() const noexcept;
     [[nodiscard]] const std::vector<WorldPlayerBody>& players() const noexcept;
     [[nodiscard]] const PlayerMotionState* playerMotionState(std::uint64_t playerId) const noexcept;
+    [[nodiscard]] const BallPossessionState& ballPossessionState() const noexcept;
     [[nodiscard]] PlayerPerceptionSnapshot perceptionForPlayer(
         std::uint64_t playerId,
         const PlayerPerceptionConfig& perceptionConfig
@@ -96,6 +109,7 @@ private:
     CollisionBodyState ballBody_{};
     std::vector<WorldPlayerBody> players_{};
     std::vector<PlayerMotionRuntime> playerMotion_{};
+    BallPossessionState ballPossession_{};
 };
 
 }  // namespace footballsim

@@ -19,6 +19,103 @@ namespace {
     return {body.velocity.x, body.velocity.y};
 }
 
+[[nodiscard]] Vec3 subtract(const Vec3& lhs, const Vec3& rhs) noexcept {
+    return {lhs.x - rhs.x, lhs.y - rhs.y, lhs.z - rhs.z};
+}
+
+[[nodiscard]] Vec3 addScaled(const Vec3& origin, const Vec3& direction, double scale) noexcept {
+    return {
+        origin.x + direction.x * scale,
+        origin.y + direction.y * scale,
+        origin.z + direction.z * scale
+    };
+}
+
+[[nodiscard]] double dot(const Vec3& lhs, const Vec3& rhs) noexcept {
+    return lhs.x * rhs.x + lhs.y * rhs.y + lhs.z * rhs.z;
+}
+
+[[nodiscard]] double magnitude(const Vec3& value) {
+    const double squaredMagnitude = dot(value, value);
+    if (!std::isfinite(squaredMagnitude) || squaredMagnitude < 0.0) {
+        throw std::invalid_argument("possession relative velocity magnitude is invalid");
+    }
+    const double result = std::sqrt(squaredMagnitude);
+    if (!std::isfinite(result)) {
+        throw std::invalid_argument("possession relative speed is invalid");
+    }
+    return result;
+}
+
+[[nodiscard]] double distanceToBallCapsuleSurface(
+    const SphereCollider& ball,
+    const CapsuleCollider& capsule
+) {
+    const Vec3 segment = subtract(capsule.segmentEnd, capsule.segmentStart);
+    const Vec3 fromStart = subtract(ball.center, capsule.segmentStart);
+    if (!segment.isFinite() || !fromStart.isFinite()) {
+        throw std::invalid_argument("possession geometry difference is not finite");
+    }
+    const double segmentLengthSquared = dot(segment, segment);
+    if (!std::isfinite(segmentLengthSquared)) {
+        throw std::invalid_argument("possession capsule segment magnitude overflowed");
+    }
+    double projection = 0.0;
+    if (segmentLengthSquared > 0.0) {
+        const double numerator = dot(fromStart, segment);
+        if (!std::isfinite(numerator)) {
+            throw std::invalid_argument("possession capsule projection overflowed");
+        }
+        const double rawProjection = numerator / segmentLengthSquared;
+        if (!std::isfinite(rawProjection)) {
+            throw std::invalid_argument("possession capsule projection is invalid");
+        }
+        projection = std::clamp(rawProjection, 0.0, 1.0);
+    }
+    const Vec3 closest = addScaled(capsule.segmentStart, segment, projection);
+    const Vec3 separation = subtract(ball.center, closest);
+    if (!closest.isFinite() || !separation.isFinite()) {
+        throw std::invalid_argument("possession closest-point calculation overflowed");
+    }
+    const double centerDistance = magnitude(separation);
+    const double surfaceDistance = centerDistance - ball.radius - capsule.radius;
+    if (!std::isfinite(surfaceDistance)) {
+        throw std::invalid_argument("possession surface distance is invalid");
+    }
+    return std::max(0.0, surfaceDistance);
+}
+
+[[nodiscard]] std::vector<BallPossessionCandidate> makePossessionCandidates(
+    const SphereCollider& ball,
+    const CollisionBodyState& ballBody,
+    const std::vector<WorldPlayerBody>& players,
+    const std::vector<WorldContactEvent>& events,
+    std::uint64_t ballId
+) {
+    std::vector<BallPossessionCandidate> candidates;
+    candidates.reserve(players.size());
+    for (const auto& player : players) {
+        bool hadPhysicalContact = false;
+        double contactImpulse = 0.0;
+        for (const auto& event : events) {
+            if (event.target == WorldContactTarget::Player &&
+                event.ballId == ballId && event.playerId == player.id) {
+                hadPhysicalContact = true;
+                contactImpulse = std::max(contactImpulse, event.normalImpulse);
+            }
+        }
+        candidates.push_back({
+            player.id,
+            player.teamId,
+            distanceToBallCapsuleSurface(ball, player.capsule),
+            magnitude(subtract(ballBody.velocity, player.body.velocity)),
+            contactImpulse,
+            hadPhysicalContact
+        });
+    }
+    return candidates;
+}
+
 [[nodiscard]] bool near(double a, double b) noexcept {
     return std::abs(a - b) <= 1e-9 * std::max({1.0, std::abs(a), std::abs(b)});
 }
@@ -61,6 +158,9 @@ MatchSimulation::MatchSimulation(
         !std::isfinite(config_.frictionCoefficient) || config_.frictionCoefficient < 0.0 ||
         config_.maxContactIterations == 0U || !config_.ballAcceleration.isFinite()) {
         throw std::invalid_argument("match simulation physics configuration is invalid");
+    }
+    if (config_.ballPossession) {
+        (void)updateBallPossession(*config_.ballPossession, BallPossessionInput{});
     }
 
     if (!config_.playerMotionControllers.empty()) {
@@ -146,12 +246,34 @@ MatchSimulationTickResult MatchSimulation::tick(double deltaSeconds) {
         const WorldStepInput worldInput = makeWorldInput(
             config_, requestedWorldSeconds, ball_, ballBody_, players_);
         const WorldStepResult worldResult = stepWorld(worldInput);
+        BallPossessionState nextPossession = ballPossession_;
+        std::vector<BallPossessionEvent> possessionEvents{};
+        if (config_.ballPossession && worldResult.elapsedSeconds > 0.0) {
+            const auto candidates = makePossessionCandidates(
+                worldResult.ball, worldResult.ballBody, worldResult.players,
+                worldResult.events, config_.ballId);
+            const auto update = updateBallPossession(
+                *config_.ballPossession,
+                {ballPossession_, worldResult.elapsedSeconds, candidates});
+            nextPossession = update.state;
+            if (update.transition != BallPossessionTransition::None) {
+                possessionEvents.push_back({
+                    worldResult.elapsedSeconds,
+                    update.transition,
+                    update.previousOwnerPlayerId,
+                    update.newOwnerPlayerId
+                });
+            }
+        }
+        // Stage every allocating world copy before committing clock or possession.
+        std::vector<WorldPlayerBody> nextPlayers = worldResult.players;
         if (worldResult.elapsedSeconds > 0.0) {
             (void)match_.advance(worldResult.elapsedSeconds);
         }
         ball_ = worldResult.ball;
         ballBody_ = worldResult.ballBody;
-        players_ = worldResult.players;
+        players_ = std::move(nextPlayers);
+        ballPossession_ = nextPossession;
         return {
             worldResult.status == WorldStepStatus::Completed
                 ? MatchSimulationTickStatus::Completed
@@ -162,7 +284,8 @@ MatchSimulationTickResult MatchSimulation::tick(double deltaSeconds) {
             deltaSeconds,
             worldResult.elapsedSeconds,
             deltaSeconds - worldResult.elapsedSeconds,
-            worldResult.events
+            worldResult.events,
+            std::move(possessionEvents)
         };
     }
 
@@ -174,6 +297,7 @@ MatchSimulationTickResult MatchSimulation::tick(double deltaSeconds) {
     bool stopForBudget = false;
     bool stopForProgressInvariant = false;
     std::vector<WorldContactEvent> committedEvents{};
+    std::vector<BallPossessionEvent> committedPossessionEvents{};
     const double minimumStep = config_.minimumPlayerMotionSubstepSeconds;
 
     while (remaining > 0.0 &&
@@ -263,8 +387,28 @@ MatchSimulationTickResult MatchSimulation::tick(double deltaSeconds) {
                     nextCommittedEvents.push_back(event);
                 }
 
+                BallPossessionState nextPossession = ballPossession_;
+                std::vector<BallPossessionEvent> nextPossessionEvents = committedPossessionEvents;
+                if (config_.ballPossession) {
+                    const auto candidates = makePossessionCandidates(
+                        worldResult.ball, worldResult.ballBody, worldResult.players,
+                        worldResult.events, config_.ballId);
+                    const auto update = updateBallPossession(
+                        *config_.ballPossession,
+                        {ballPossession_, worldResult.elapsedSeconds, candidates});
+                    nextPossession = update.state;
+                    if (update.transition != BallPossessionTransition::None) {
+                        nextPossessionEvents.push_back({
+                            simulated + worldResult.elapsedSeconds,
+                            update.transition,
+                            update.previousOwnerPlayerId,
+                            update.newOwnerPlayerId
+                        });
+                    }
+                }
+
                 // All validation and allocations are complete. Commit the clock,
-                // world, motion state, and event stream as one substep transaction.
+                // world, motion, possession and event streams as one substep transaction.
                 (void)match_.advance(worldResult.elapsedSeconds);
                 ball_ = worldResult.ball;
                 ballBody_ = worldResult.ballBody;
@@ -273,6 +417,8 @@ MatchSimulationTickResult MatchSimulation::tick(double deltaSeconds) {
                     playerMotion_[i].state = reconciledStates[i];
                 }
                 committedEvents = std::move(nextCommittedEvents);
+                ballPossession_ = nextPossession;
+                committedPossessionEvents = std::move(nextPossessionEvents);
                 simulated = nextSimulated;
                 remaining = nextRemaining;
                 // A successful retry resolves the earlier iteration-limit attempt.
@@ -314,7 +460,8 @@ MatchSimulationTickResult MatchSimulation::tick(double deltaSeconds) {
         deltaSeconds,
         simulated,
         deltaSeconds - simulated,
-        committedEvents
+        committedEvents,
+        committedPossessionEvents
     };
 }
 
@@ -400,6 +547,10 @@ const CollisionBodyState& MatchSimulation::ballBody() const noexcept {
 
 const std::vector<WorldPlayerBody>& MatchSimulation::players() const noexcept {
     return players_;
+}
+
+const BallPossessionState& MatchSimulation::ballPossessionState() const noexcept {
+    return ballPossession_;
 }
 
 const PlayerMotionState* MatchSimulation::playerMotionState(std::uint64_t playerId) const noexcept {
