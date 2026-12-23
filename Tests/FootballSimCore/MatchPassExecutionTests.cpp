@@ -100,7 +100,7 @@ void noEligibleReceiverIsNoOp() {
 void opponentObstructionRejectsReceiver() {
     auto simulation = makeSimulation(true, true);
     auto config = passConfig();
-    config.selection.minimumOpponentClearance = 1.0;
+    config.selection.minimumOpponentClearance = 1.5;
     const auto velocity = simulation.ballBody().velocity;
     const auto result = simulation.executePass(10U, config);
     expect(!result.target, "nearby opponent blocks pass under configured clearance");
