@@ -664,7 +664,7 @@ void testCommittedReceiverContactAppliesControlledFirstTouchBeforePossession() {
 
     MatchSimulation simulation(config, initial);
     simulation.kickOff();
-    const auto tick = simulation.tick(0.5);
+    const auto tick = simulation.tick(0.26);
 
     expect(!tick.events.empty(),
            "first touch is driven by committed physical contact events");
