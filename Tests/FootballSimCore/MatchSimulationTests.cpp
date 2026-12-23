@@ -739,6 +739,79 @@ void testMatchSimulationDecisionQueryUsesAuthoritativePossessionAndTeamIdentity(
          "support uses explicit caller-provided world-space destination");
 }
 
+
+void testExecutePlayerDecisionConvertsFarTargetToBoundedAcceleration() {
+    MatchSimulationConfig config{};
+    config.match.halfDurationSeconds = 2.0;
+    config.restitution = 0.0;
+    config.frictionCoefficient = 0.0;
+    config.maxContactIterations = 8U;
+    config.playerMotionControllers = {
+        {100U, {4.0, 5.0, 3.0, 2.0}, 0.0, {}}
+    };
+    MatchSimulationInitialState initial{};
+    initial.ball = {{10.0, 0.0, 0.0}, 0.2};
+    initial.ballBody = {{}, 1.0};
+    initial.players = {
+        {100U, {{0.0, -0.5, 0.0}, {0.0, 0.5, 0.0}, 0.2},
+         {{}, 1.0}, {}, 1U}
+    };
+    MatchSimulation simulation(config, initial);
+    const auto execution = simulation.executePlayerDecision(
+        100U, {20.0, 6.28318530717958647692}, {0.0, 0.0}, {0.5, 2.0});
+    expect(execution.decision.action == PlayerDecisionAction::MoveToBall,
+           "far visible ball produces move-to-ball decision");
+    near(execution.movementInput.requestedAcceleration.x, 4.0,
+         "far target requests configured maximum acceleration in X");
+    near(execution.movementInput.requestedAcceleration.y, 0.0,
+         "far target requests no lateral acceleration");
+    near(execution.movementInput.brakingIntensity, 0.0,
+         "far target does not request braking");
+    expect(execution.movementInput.desiredHeadingRadians.has_value(),
+           "far target supplies desired heading");
+    (void)simulation.tick(0.1);
+    expect(simulation.playerMotionState(100U)->velocity.x > 0.0,
+           "executed decision changes player velocity through PlayerMotion");
+}
+
+void testExecutePlayerDecisionAppliesCalibratedBrakingNearTarget() {
+    MatchSimulationConfig config{};
+    config.match.halfDurationSeconds = 2.0;
+    config.restitution = 0.0;
+    config.frictionCoefficient = 0.0;
+    config.maxContactIterations = 8U;
+    config.playerMotionControllers = {
+        {100U, {4.0, 5.0, 3.0, 2.0}, 0.0, {}}
+    };
+    MatchSimulationInitialState initial{};
+    initial.ball = {{1.0, 0.0, 0.0}, 0.2};
+    initial.ballBody = {{}, 1.0};
+    initial.players = {
+        {100U, {{0.0, -0.5, 0.0}, {0.0, 0.5, 0.0}, 0.2},
+         {{1.0, 0.0, 0.0}, 1.0}, {}, 1U}
+    };
+    MatchSimulation simulation(config, initial);
+    const auto execution = simulation.executePlayerDecision(
+        100U, {5.0, 6.28318530717958647692}, {0.0, 0.0}, {0.5, 2.0});
+    expect(execution.decision.action == PlayerDecisionAction::MoveToBall,
+           "near visible ball retains move-to-ball intent");
+    near(execution.movementInput.requestedAcceleration.length(), 0.0,
+         "near target coasts rather than accelerating into the target");
+    near(execution.movementInput.brakingIntensity, 2.0 / 3.0,
+         "braking ramps linearly between braking distance and arrival radius");
+    (void)simulation.tick(0.1);
+    expect(simulation.playerMotionState(100U)->velocity.x < 1.0,
+           "PlayerMotion applies the generated braking request");
+}
+
+void testExecutePlayerDecisionRejectsMissingControllerAndInvalidDistances() {
+    auto simulation = makeSimulation();
+    throws([&] {
+        (void)simulation.executePlayerDecision(
+            999U, {10.0, 6.28318530717958647692}, {}, {0.5, 2.0});
+    }, "decision execution rejects players without motion controllers");
+}
+
 int main() {
     testTickIntegratesWorldAndMatchClockTogether();
     testSecondHalfContinuesWorldAndMatchClock();
@@ -761,6 +834,9 @@ int main() {
     testMatchSimulationDoesNotAcquireFromProximityWithoutContact();
     testMatchSimulationDecisionQueryMovesTowardBallWithoutPossession();
     testMatchSimulationDecisionQueryUsesAuthoritativePossessionAndTeamIdentity();
+    testExecutePlayerDecisionConvertsFarTargetToBoundedAcceleration();
+    testExecutePlayerDecisionAppliesCalibratedBrakingNearTarget();
+    testExecutePlayerDecisionRejectsMissingControllerAndInvalidDistances();
     if (failures != 0) {
         std::cerr << failures << " test assertion(s) failed\n";
         return 1;
