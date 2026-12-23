@@ -3,6 +3,7 @@
 #include <cmath>
 #include <exception>
 #include <iostream>
+#include <limits>
 #include <string_view>
 
 using namespace footballsim;
@@ -306,6 +307,27 @@ void testAcceleratedTouchingBallCanAccelerateAwayFromPlayer() {
            "ball advances away from the touching player");
 }
 
+
+void testPlayerTranslationRejectsNonFiniteDisplacementAndPosition() {
+    const double maximum = std::numeric_limits<double>::max();
+
+    WorldStepInput displacementOverflow{
+        2.0, {{0.0, 0.0, 100.0}, 0.25}, {{}, 1.0},
+        {1U, 1U}, {player(1U, 0.0, maximum)}, 0.0, 0.0, 2U, 42U
+    };
+    displacementOverflow.players.front().filter.categoryBits = 2U;
+    throws([&] { (void)stepWorld(displacementOverflow); },
+           "finite player velocity and duration cannot produce an infinite displacement");
+
+    WorldStepInput positionOverflow{
+        1.0, {{0.0, 0.0, 100.0}, 0.25}, {{}, 1.0},
+        {1U, 1U}, {player(1U, maximum * 0.75, maximum * 0.5)}, 0.0, 0.0, 2U, 42U
+    };
+    positionOverflow.players.front().filter.categoryBits = 2U;
+    throws([&] { (void)stepWorld(positionOverflow); },
+           "finite capsule endpoint and displacement cannot overflow translated position");
+}
+
 void testDuplicateIdsRejected() {
     WorldStepInput input{0.1, {{}, 0.25}, {{}, 1.0}, {},
                          {player(4, 1.0, 0.0), player(4, 2.0, 0.0)}, 0.0, 0.0, 2};
@@ -332,6 +354,7 @@ int main() {
     testAcceleratedRestingPlayerContactFailsFastUnderInwardAcceleration();
     testAcceleratedTouchingBallCanAccelerateAwayFromPlayer();
     testAcceleratedBallRejectsUnsupportedRestingContact();
+    testPlayerTranslationRejectsNonFiniteDisplacementAndPosition();
     testDuplicateIdsRejected();
     if (failures != 0) { std::cerr << failures << " test assertion(s) failed\n"; return 1; }
     std::cout << "World step: all tests passed\n";
