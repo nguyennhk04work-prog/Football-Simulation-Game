@@ -1,7 +1,7 @@
 # QLDA-005 — Nhật ký thay đổi dự án
 
 - **Mã tài liệu:** QLDA-005
-- **Phiên bản:** 1.8.40
+- **Phiên bản:** 1.8.41
 - **Trạng thái:** ĐANG THEO DÕI
 - **Ngày cập nhật:** 2026-12-22
 
@@ -649,13 +649,13 @@
 - Documentation-only change. No algorithm behavior changed; no certification gate closed. PR #7 remains Draft.
 
 
-| 2026-12-23 | CHG-107 | Prevent unresolved initial capsule overlap from becoming NoHit | Kiểm toán nhánh initial-touch của CertifiedCapsuleCCD phát hiện supporting-plane shortcut có thể trả NoHit khi clearance interval chứa zero nhưng chưa chứng minh cận dưới không âm. Giới hạn shortcut bằng điều kiện initial.lower >= 0; thêm regression point-capsule có penetration 2^-65 để cấm phân loại NoHit khi trạng thái ban đầu chưa được chứng minh. Đưa thay đổi lên nhánh fix riêng dựa trên DOC-093; chưa chạy build/CTest trong môi trường hiện tại, chờ CI xác nhận. | CI #477 PASS — GCC/Clang/MSVC, 12/12 CTest mỗi môi trường |
+| 2026-12-23 | CHG-107 | Prevent unresolved initial capsule overlap from becoming NoHit | Kiểm toán nhánh initial-touch của CertifiedCapsuleCCD phát hiện supporting-plane shortcut có thể trả NoHit khi clearance interval chứa zero nhưng chưa chứng minh cận dưới không âm. Giới hạn shortcut bằng điều kiện initial.lower >= 0; thêm regression point-capsule có penetration 2^-65 để cấm phân loại NoHit khi trạng thái ban đầu chưa được chứng minh. Đưa thay đổi lên nhánh fix riêng dựa trên DOC-093; CI #477 PASS GCC/Clang/MSVC, 12/12 CTest mỗi môi trường. | CI #477 PASS — GCC/Clang/MSVC, 12/12 CTest mỗi môi trường |
 
 
-| 2026-12-23 | CHG-108 | Sửa lỗi build đa trình biên dịch trong CertifiedPlaneCCD | CI #472 phát hiện tham số movingRadius không được sử dụng trong helper initialOverlap (GCC/Clang -Wunused-parameter; MSVC C4100, đều bị nâng thành lỗi). Loại bỏ tham số thừa khỏi chữ ký helper và lời gọi; dữ liệu bán kính vẫn được dùng ở bước kiểm tra đầu vào và tính clearance của hàm CCD công khai. Chờ CI chạy lại để xác nhận build và CTest. | CHỜ CI — CHƯA XÁC MINH |
+| 2026-12-23 | CHG-108 | Sửa lỗi build đa trình biên dịch trong CertifiedPlaneCCD | CI #472 phát hiện tham số movingRadius không được sử dụng trong helper initialOverlap (GCC/Clang -Wunused-parameter; MSVC C4100, đều bị nâng thành lỗi). Loại bỏ tham số thừa khỏi chữ ký helper và lời gọi; dữ liệu bán kính vẫn được dùng ở bước kiểm tra đầu vào và tính clearance của hàm CCD công khai. CI #477 PASS GCC/Clang/MSVC, 12/12 CTest mỗi môi trường. | CHỜ CI — CHƯA XÁC MINH |
 
 
-| 2026-12-23 | CHG-109 | Sửa regression WorldStep theo nguyên tắc fail-closed | CI #473 cho thấy test overlap tiếp tuyến trước đó dùng gia tốc bằng 0 nên chạy nhánh sweep tuyến tính, không kiểm tra accelerated CCD; bổ sung gia tốc khác 0 nhưng tiếp tuyến để test đúng nhánh cần bảo vệ. Trường hợp tiếp xúc ban đầu với gia tốc hướng ra ngoài có clearance enclosure vẫn chứa penetration được đổi từ kỳ vọng Completed sang UncertainCCD, đồng thời xác nhận không tiến thời gian và giữ nguyên trạng thái. Không nới lỏng assertion; giữ chính sách không chứng nhận NoHit khi chưa chứng minh không xuyên lấn. Chờ CI xác minh lại. | CHỜ CI — CHƯA XÁC MINH |
+| 2026-12-23 | CHG-109 | Sửa regression WorldStep theo nguyên tắc fail-closed | CI #473 cho thấy test overlap tiếp tuyến trước đó dùng gia tốc bằng 0 nên chạy nhánh sweep tuyến tính, không kiểm tra accelerated CCD; bổ sung gia tốc khác 0 nhưng tiếp tuyến để test đúng nhánh cần bảo vệ. Trường hợp tiếp xúc ban đầu với gia tốc hướng ra ngoài có clearance enclosure vẫn chứa penetration được đổi từ kỳ vọng Completed sang UncertainCCD, đồng thời xác nhận không tiến thời gian và giữ nguyên trạng thái. Không nới lỏng assertion; giữ chính sách không chứng nhận NoHit khi chưa chứng minh không xuyên lấn. CI #477 PASS GCC/Clang/MSVC, 12/12 CTest mỗi môi trường. | CHỜ CI — CHƯA XÁC MINH |
 
 
 | 2026-12-23 | CHG-110 | Kiểm thử near-tangent theo độ chính xác nền tảng | CI đa trình biên dịch cho thấy MSVC có long double cùng độ chính xác với double nên một số nghiệm secant gần tiếp tuyến chưa thể tạo bracket đủ hẹp. Giữ fail-closed: GCC/Clang với long double rộng hơn yêu cầu Hit; MSVC yêu cầu Uncertain, tuyệt đối không NoHit. Không nới lỏng interval bounds. GitHub Actions #477 PASS trên GCC, Clang và MSVC; 12/12 CTest mỗi môi trường. | ĐÃ XÁC MINH BẰNG CI — CHƯA PHẢI CHỨNG MINH SỐ HỌC TOÀN DIỆN |
