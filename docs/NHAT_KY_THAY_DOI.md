@@ -1,7 +1,7 @@
 # QLDA-005 — Nhật ký thay đổi dự án
 
 - **Mã tài liệu:** QLDA-005
-- **Phiên bản:** 1.8.41
+- **Phiên bản:** 1.8.42
 - **Trạng thái:** ĐANG THEO DÕI
 - **Ngày cập nhật:** 2026-12-23
 
@@ -628,3 +628,16 @@
 - Xóa block trùng trên branch `feature/doc093-interval-primitives`; giữ nguyên strict FP options ở target library. Không đổi thuật toán, API hoặc semantics.
 - Commit: `b43bed75c5454e779eb506759cf27ad71a10797a`.
 - Truy vấn Actions cho `pull_request`, `push` và combined status của head mới: chưa có run/check. CI vẫn PENDING/UNVERIFIED; PR #7 Draft, chưa merge.
+
+
+| 2026-12-23 | CHG-032 | Chuẩn hóa nguồn sự thật và tính liên tục giữa các phiên | Tạo DOC-095 Project Source of Truth, DOC-096 Session Continuity Protocol, DOC-097 Product Execution Roadmap và DOC-098 Project Handoff Template; bổ sung liên kết README và danh mục tài liệu. Các file được tạo trên branch `docs/project-source-of-truth-and-continuity`; chưa merge vào main, chưa chạy CI vì chỉ thay đổi tài liệu. Snapshot trạng thái ghi nhận main HEAD `49773f7f51d3a85d21612cf36a34d1d087d45bf5` tại thời điểm kiểm tra; cần xác minh lại trước merge. | ĐANG CHỜ REVIEW/CI |
+
+
+## CHG-100 — Hoàn thiện bộ tài liệu điều phối và cập nhật snapshot GitHub (2026-12-23)
+
+- Chuẩn hóa README làm điểm vào phiên mới, liên kết DOC-095 đến DOC-098; xác nhận DOC-095..DOC-098 đã được đăng ký trong DOC-009.
+- Cập nhật QLDA-004 với snapshot GitHub trực tiếp ngày 2026-12-23: main HEAD `49773f7f51d3a85d21612cf36a34d1d087d45bf5`; 31 PR đang mở (#2–#32); PR #32 vẫn OPEN, base main, head `d2019dfdb5a3778c172f8629df2f59baeb3c074e`, mergeable=true, không có check-run; main không có commit status/check nào được báo cáo tại snapshot.
+- GitHub Actions run #580 SUCCESS thuộc PR #20, head `4d9dac797668c67f0fff272d11bc6dae4528ff20`; không phải CI của main hoặc PR #32. Không suy diễn thành CI PASS toàn repository.
+- Không merge PR, không ghi trực tiếp main, không thay đổi source code; cập nhật chỉ gồm tài liệu trên branch điều phối.
+- **Lý do dùng CHG-100 thay vì CHG-032:** CHG-032 đã được cấp và ghi nhận trước đó cho đợt kiểm tra workbook AUD-002 V2.1 (ngày 2026-12-22). Giữ nguyên lịch sử và tính duy nhất của mã thay đổi; không tạo bản ghi trùng mã.
+- Trạng thái: cập nhật tài liệu đã commit trên branch PR #32; chờ review và quyết định merge theo quy chế.
