@@ -1102,9 +1102,9 @@ Trước khi thay đổi nội dung đã duyệt, kiểm tra sổ quyết địn
 - **Trạng thái:** OPEN, DRAFT, chưa merge.
 - **Base branch:** `feat/doc100-phase-d10-oblique-mixed-network`.
 - **Head branch:** `feat/doc100-phase-d11-restitution-mixed-network`.
-- **Head SHA đã xác minh:** `8a535bf5f1d389db1e9e5b985b9a671bcdaae2c6`.
+- **Head SHA ban đầu đã xác minh:** `8a535bf5f1d389db1e9e5b985b9a671bcdaae2c6`; sau audit bổ sung assertion restitution từng contact, head hiện tại là `aaf93b5a5391dd939e7e96ebfb774212fe09ef60`.
 - **Phạm vi thay đổi:** một file test; bổ sung regression restitution 0.35 cho mạng contact oblique mixed shared/distinct target, kiểm tra permutation invariance, shared-target velocity aggregation, identity-stable outputs, momentum conservation, non-negative impulses và không tăng kinetic energy.
-- **CI đã kiểm tra lại ngày 2026-12-23:** GitHub Actions run #441 (`51218857354`) COMPLETED / SUCCESS; cả ba job GCC, Clang và MSVC đều hoàn tất Configure (phù hợp compiler), Build và Test thành công. Đây là kiểm chứng kỹ thuật cho commit head `8a535bf5f1d389db1e9e5b985b9a671bcdaae2c6`; không phải formal proof hoặc gameplay validation.
+- **CI đã kiểm tra lại ngày 2026-12-23:** run #441 (`51218857354`) COMPLETED / SUCCESS trên GCC, Clang và MSVC cho head cũ `8a535bf5f1d389db1e9e5b985b9a671bcdaae2c6`. Sau đó audit phát hiện test D11 chưa khẳng định từng contact đạt restitution target; đã thêm assertion `v_rel,n(final) = -0.35 × v_rel,n(initial)` cho từng contact trên head mới `aaf93b5a5391dd939e7e96ebfb774212fe09ef60`. Commit mới chưa có workflow run/status; không được lấy run #441 làm bằng chứng CI cho head mới.
 - **Giới hạn:** bounded deterministic synthetic solver regression; không chứng minh friction, positional correction, external forces, arbitrary contact graphs hoặc empirical gameplay calibration.
 
 Đây là trạng thái của workstream Phase D11 trên branch/PR riêng. Không được nhầm với snapshot DOC-093 ở mục 12 trên `main`, cũng không được suy ra PR #18 đã được merge vào `main`. Phiên mới phải truy vấn lại PR, branch, head SHA và CI trước khi tiếp tục.
@@ -1120,3 +1120,22 @@ Trước khi thay đổi nội dung đã duyệt, kiểm tra sổ quyết địn
 - Không phát hiện sai lệch tập ID giữa sheet 04, 27, 36 và 37. Các kết quả PASS trong workbook là structural/reference checks, không được nâng thành nghiệm thu production.
 - PR #18 đã được kiểm tra lại: vẫn OPEN, DRAFT, chưa merge; CI run #441 đã SUCCESS trên GCC, Clang và MSVC. Không tự merge PR.
 - Giới hạn rà soát: tệp workbook đã được đọc trực tiếp; mã nguồn và PR được kiểm tra qua GitHub. Chưa có bản build Unreal, DB integration hoặc empirical telemetry để kiểm chứng gameplay/data quality.
+
+
+## 15. Audit dependency graph và test gap của workstream vật lý — 2026-12-23
+
+### Chuỗi PR đang mở
+- PR #3 (DOC-094) dựa trên `feat/doc093-interval-certified-ccd`; PR #4 dựa trên head PR #3; PR #5 dựa trên head PR #4; PR #6 dựa trên head PR #5.
+- PR #9 (DOC-100 Phase D2) dựa trên head PR #6; PR #10 → #11 → #12 → #13 → #14 → #15 → #16 → #17 → #18 là chuỗi stacked PR liên tiếp. Các PR này hiện OPEN/DRAFT, chưa merge.
+- PR #8 (Phase D foundation) là nhánh sibling, cùng base `proposal/doc100-football-scenario-validation` với PR #9; PR #9 không kế thừa thay đổi riêng của PR #8. Cần review và quyết định cách tích hợp trước khi xem Phase D foundation là đã nằm trong chuỗi D2–D11.
+- PR #7 (DOC-093 interval primitives) là nhánh riêng dựa trực tiếp trên `main`, không phải base branch của PR #3. PR #3 dùng `feat/doc093-interval-certified-ccd`. Hai nhánh DOC-093 có cấu trúc CMake và ownership CCD khác nhau: nhánh cũ dùng `CertifiedCollision.cpp`; nhánh PR #7 tách `CertifiedPlaneCCD.cpp` và `CertifiedCapsuleCCD.cpp`, đồng thời cả hai nhánh đều thay đổi `WorldStep.cpp`. Đây là integration conflict risk cần giải quyết trước merge; không được merge riêng lẻ theo thứ tự tùy tiện.
+
+### CI đã truy vấn theo head SHA
+- PR #6 Phase C: run #346 SUCCESS; PR #8: #422 SUCCESS; PR #9: #425 SUCCESS; PR #10: #426 SUCCESS; PR #11: #428 SUCCESS; PR #12: #429 SUCCESS; PR #13: #432 SUCCESS; PR #14: #434 SUCCESS; PR #15: #436 SUCCESS; PR #16: #438 SUCCESS; PR #17: #440 SUCCESS; PR #18 head cũ: #441 SUCCESS.
+- PR #7 head hiện tại chưa có workflow run và combined status không có check; strict floating-point flags correction chưa được xác minh CI.
+- PR #18 head mới sau assertion per-contact restitution chưa có workflow run/status. CI #441 chỉ áp dụng cho head SHA cũ.
+
+### Test gap được phát hiện và xử lý
+- Test D11 trước đó kiểm tra convergence, permutation invariance, shared target state, momentum, non-negative impulses và không tăng kinetic energy, nhưng không khẳng định mỗi contact đạt restitution target; test có thể vẫn pass nếu hệ số restitution không được áp dụng đúng.
+- Đã bổ sung assertion theo từng contact trên PR #18 để so sánh vận tốc tương đối theo pháp tuyến sau solve với `-0.35` lần vận tốc ban đầu. Thay đổi nằm trên PR branch, không thay đổi runtime solver.
+- Trạng thái: TEST FIX COMMITTED; CI PENDING. Không merge PR và không đánh dấu D11 hoàn tất cho tới khi head mới có CI pass.
