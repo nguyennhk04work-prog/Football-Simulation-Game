@@ -51,9 +51,9 @@ void testAbandonment() {
     throws([&] { playing.abandon(); }, "abandonment cannot repeat");
 }
 void testValidationAndDeterministicPartitioning() {
-    throws([] { MatchCore invalid({0.0}); }, "zero half duration rejected");
-    throws([] { MatchCore invalid({-1.0}); }, "negative half duration rejected");
-    throws([] { MatchCore invalid({NAN}); }, "non-finite half duration rejected");
+    throws([] { (void)MatchCore(MatchCoreConfig{0.0}); }, "zero half duration rejected");
+    throws([] { (void)MatchCore(MatchCoreConfig{-1.0}); }, "negative half duration rejected");
+    throws([] { (void)MatchCore(MatchCoreConfig{NAN}); }, "non-finite half duration rejected");
     MatchCore a({10.0}), b({10.0});
     a.kickOff(); b.kickOff();
     throws([&] { (void)a.advance(0.0); }, "zero delta rejected");
