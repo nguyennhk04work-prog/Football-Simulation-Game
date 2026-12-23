@@ -676,7 +676,10 @@ std::optional<SweptSphereHit> sweepSphereAgainstCapsule(
         }
     }
 
+    return earliest;
+}
 
+std::optional<SweptSphereHit> sweepSphereAgainstTranslatingCapsule(
     const Vec3& startCenter,
     const Vec3& endCenter,
     double movingRadius,
