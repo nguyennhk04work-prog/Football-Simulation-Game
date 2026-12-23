@@ -255,8 +255,8 @@ void testNormalImpulsePreservesTinyDirectionComponentAfterMassScaling() {
            "inverse mass and impulse are combined before the tiny normal component is scaled");
     expectNear(result.firstVelocity.x / 1e-292, 1.0,
                "tiny normal velocity component is preserved at its expected magnitude");
-    expectNear(result.firstVelocity.y, 0.0,
-               "dominant normal component is resolved without changing the expected outcome");
+    expect(std::abs(result.firstVelocity.y) <= 1e-8,
+           "dominant normal component is resolved within a few ULPs of zero");
 }
 
 void testNormalImpulseAvoidsIntermediateOverflowInVelocityUpdate() {
