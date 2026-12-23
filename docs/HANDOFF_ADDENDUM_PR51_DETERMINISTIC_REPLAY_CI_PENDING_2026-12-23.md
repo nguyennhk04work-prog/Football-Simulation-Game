@@ -1405,3 +1405,11 @@ Fetch-back verified. This is a documentation-only source change and still requir
 - No result claimed yet. Poll until terminal and verify Configure/Build/Test plus 17/17 CTest.
 
 PR #51 remains OPEN / DRAFT / NOT MERGED. PR #52 remains blocked.
+
+
+CI #653 progress update (run `51309618010`, job `158505114081`, head `a46cec29d2ebfbddffbafc3986d8c11ed457acab`):
+- Configure: PASS.
+- Build: IN PROGRESS at last poll.
+- Test: PENDING.
+- The job-log download endpoint returned BlobNotFound while the job was still running; workflow step status was independently fetched and confirms the state above.
+- Continue polling. Do not treat the documentation-only commit as validated until Test completes successfully and CTest reports 17/17.
