@@ -208,13 +208,14 @@ CertifiedCCDResult queryCertifiedAcceleratedSphereAgainstTranslatingCapsule(
             CertifiedSweptSphereHit{0.0, 0.0, *contact}};
     }
     if (initial->containsZero()) {
-        // A local outward velocity alone cannot rule out a later return under
-        // acceleration. With zero relative velocity, strictly outward normal
-        // acceleration gives a separating supporting plane for the capsule.
-        // Detect exact zero relative velocity from the original represented
-        // inputs, not from the outward-rounded interval difference: subtracting
-        // equal point intervals intentionally expands around zero by one ULP.
-        if (initialVelocity.x == capsuleVelocity.x &&
+        // A clearance interval that straddles zero does not prove the initial
+        // configuration is non-penetrating. Do not use a separating-acceleration
+        // argument to turn a possible initial overlap into NoHit.
+        //
+        // Only continue with the supporting-plane proof when the interval lower
+        // bound proves clearance >= 0. Otherwise the initial state is unresolved.
+        if (initial->lower >= 0.0L &&
+            initialVelocity.x == capsuleVelocity.x &&
             initialVelocity.y == capsuleVelocity.y &&
             initialVelocity.z == capsuleVelocity.z) {
             const auto xa = detail::intervalMultiply(relativeStart[0], accelerationI[0]);
