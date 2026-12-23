@@ -65,6 +65,7 @@ public:
     [[nodiscard]] const SphereCollider& ball() const noexcept;
     [[nodiscard]] const CollisionBodyState& ballBody() const noexcept;
     [[nodiscard]] const std::vector<WorldPlayerBody>& players() const noexcept;
+    [[nodiscard]] const PlayerMotionState* playerMotionState(std::uint64_t playerId) const noexcept;
 
 private:
     struct PlayerMotionRuntime {
