@@ -145,6 +145,58 @@ void testRejectedWorldStepRollsBackAllPersistentSimulationState() {
     near(simulation.players().front().capsule.radius, 0.0,
          "rejected world step preserves invalid caller-provided player state");
 }
+
+void testIntegratedPlayerMotionAdvancesAndPreservesCapsuleHeight() {
+    MatchSimulationConfig config{};
+    config.match.halfDurationSeconds = 2.0;
+    config.restitution = 0.0;
+    config.frictionCoefficient = 0.0;
+    config.maxContactIterations = 8U;
+    config.maximumPlayerMotionSubstepSeconds = 0.1;
+    config.minimumPlayerMotionSubstepSeconds = 0.0125;
+    config.maximumPlayerMotionRetries = 8U;
+    config.playerMotionControllers = {
+        {42U, {4.0, 3.0, 2.0, 4.0}, 0.0, {{2.0, 0.0}, 1.0, 0.0}}
+    };
+
+    MatchSimulationInitialState initial{};
+    initial.ball = {{10.0, 10.0, 10.0}, 0.1};
+    initial.ballBody = {{}, 1.0};
+    initial.players = {
+        {42U, {{0.0, 0.0, 0.0}, {0.0, 0.0, 1.0}, 0.25}, {{}, 1.0}, {}}
+    };
+
+    MatchSimulation simulation(config, initial);
+    simulation.kickOff();
+    const auto result = simulation.tick(0.1);
+    expect(result.worldStatus == WorldStepStatus::Completed,
+           "integrated player motion completes an unobstructed substep");
+    near(result.simulatedSeconds, 0.1, "integrated motion advances requested duration");
+    near(simulation.players().front().body.velocity.x, 0.2,
+         "player acceleration updates planar world velocity");
+    near((simulation.players().front().capsule.segmentStart.x +
+          simulation.players().front().capsule.segmentEnd.x) * 0.5, 0.02,
+         "capsule translates using semi-implicit planar velocity");
+    near(simulation.players().front().capsule.segmentStart.z, 0.0,
+         "capsule lower endpoint preserves vertical coordinate");
+    near(simulation.players().front().capsule.segmentEnd.z, 1.0,
+         "capsule upper endpoint preserves vertical coordinate");
+    const PlayerMotionState* motion = simulation.playerMotionState(42U);
+    expect(motion != nullptr, "controlled player motion state is observable");
+    if (motion != nullptr) {
+        near(motion->position.x, 0.02, "motion position reconciles from capsule");
+        near(motion->velocity.x, 0.2, "motion velocity reconciles from world body");
+        near(motion->headingRadians, 0.2, "heading respects configured turn-rate limit");
+    }
+}
+
+void testUnknownPlayerMotionInputIsRejected() {
+    auto simulation = makeSimulation();
+    throws([&] {
+        simulation.setPlayerMovementInput(999U, {{1.0, 0.0}, std::nullopt, 0.0});
+    }, "setting input for an uncontrolled player is rejected");
+}
+
 }
 int main() {
     testTickIntegratesWorldAndMatchClockTogether();
