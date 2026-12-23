@@ -45,7 +45,7 @@ using detail::NumericInterval;
 }
 
 [[nodiscard]] CertifiedCCDResult initialOverlap(
-    const Vec3& startCenter, double movingRadius, const PlaneCollider& plane,
+    const Vec3& startCenter, const PlaneCollider& plane,
     const NumericInterval& clearance) noexcept {
     const double penetration = static_cast<double>(-clearance.lower);
     const long double normalX = plane.normal.x;
@@ -114,7 +114,7 @@ CertifiedCCDResult queryCertifiedAcceleratedSphereAgainstPlane(
     if (!clearance) return uncertain();
 
     if (clearance->upper < 0.0L) {
-        return initialOverlap(startCenter, movingRadius, plane, *clearance);
+        return initialOverlap(startCenter, plane, *clearance);
     }
     // Initial touching/near-touching is deliberately not guessed. The legacy
     // API retains its existing policy until the typed contact-state contract
