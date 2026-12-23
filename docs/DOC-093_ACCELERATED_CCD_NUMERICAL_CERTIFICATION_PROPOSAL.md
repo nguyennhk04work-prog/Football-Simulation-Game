@@ -201,3 +201,12 @@ Phạm vi duyệt cho phép tiếp tục implementation, regression và sửa l�
 - The source currently evaluates capsule clearance using a natural interval extension of the moving point, clamped segment projection, residual and squared distance, with a fixed 16,384-subdivision budget. Near a shallow minimum this enclosure can be too wide to establish a small positive clearance or isolate a narrow sign change within the budget. This is the leading numerical-conditioning hypothesis; the current tests do not print the returned status or processed subdivision count, so budget exhaustion versus a projection-boundary uncertainty has not yet been distinguished.
 - Do not weaken either assertion to accept `Uncertain`, increase the budget blindly, loosen the TOI tolerance, or map uncertainty to `NoHit`. First add diagnostics/test observability for returned status and processed interval count, then implement a tighter conservative enclosure or projection-region-specific root isolation. Preserve earliest-root ordering and the fail-closed contract.
 - Phase 5 remains validation-pending. No claim of certified near-tangent Hit/NoHit is permitted until both regressions and all 12 CTest suites pass on the new head.
+
+
+### Phase 5 scale-invariance regression — CI run #409 (2026-12-23)
+
+- Added a metamorphic scale test for the certified sphere–translating-capsule query. The same analytic impact scenario is evaluated at uniform spatial scales `1e-150`, `1` and `1e150`, scaling position, velocity and radii consistently.
+- Each case must return typed `Hit` and a TOI bracket enclosing the same analytic normalized impact time. This probes finite-range underflow/overflow sensitivity without changing the expected dimensionless event time.
+- GitHub Actions run #409 (run ID `51207158736`) on head `0e899b042c33a7ab092448930a8e0d00ba57bc36`: Configure PASS, warning-as-error Build PASS, CTest 12/12 PASS.
+- This is a successful regression on Ubuntu/GCC only. It does not establish a general proof for all representable magnitudes, compilers or floating-point libraries. Differential/property testing, endpoint/tangency handling, projection-region proof, contact-geometry enclosure and resting-contact policy remain open.
+- PR #7 remains Draft; do not merge or claim production certification from this single CI environment.
