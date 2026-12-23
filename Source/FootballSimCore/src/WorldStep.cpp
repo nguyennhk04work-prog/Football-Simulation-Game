@@ -357,6 +357,17 @@ WorldStepResult stepWorld(const WorldStepInput& input) {
             }
             continue;
         }
+
+        if (earliest == 0.0 &&
+            (selected.normalResponse.applied || selected.frictionResponse.applied) &&
+            (ignoredPlaneAtCurrentTime || !ignoredAtCurrentTime.empty())) {
+            // A response at the same simulation time can change the relative
+            // velocity of a contact that was previously ignored as separating.
+            // Its earlier separation proof is no longer valid; do not advance
+            // while skipping that contact.
+            result.status = WorldStepStatus::UncertainCCD;
+            return result;
+        }
         if (processedContacts >= input.maxContactIterations) {
             result.status = WorldStepStatus::ContactIterationLimitReached;
             break;
