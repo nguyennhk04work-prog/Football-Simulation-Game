@@ -1752,3 +1752,58 @@ Run #618 / ID `51289921020` completed SUCCESS for exact HEAD `f3f97ae41a0a63aaba
 4. Next planned work unit: PR #50 Ball Control / Trapping Integration, then pass reception and off-ball movement.
 
 PR #49 remains OPEN/DRAFT/unmerged. No PR was merged and no direct change was made to `main`.
+
+
+---
+
+## PR #50 — Authoritative Match Ball Control / Trapping (2026-12-23)
+
+- URL: https://github.com/nguyennhk04work-prog/Football-Simulation-Game/pull/50
+- Branch: `feature/match-ball-control-trapping`
+- HEAD at PR creation: `2c6ce78cc094e1a0ed87c34255476d16d67d2d09`
+- Base: `feature/match-shooting-execution` at exact PR #49 HEAD `89a53b3e5ce24ac345452186ba948fdce8aa633c`.
+- PR metadata re-fetched: OPEN, DRAFT, mergeable, not merged.
+- Exact-head workflow query initially returned no run. Do not claim PR #50 CI PASS until a workflow run on the exact latest PR #50 HEAD completes Configure, Build and Test.
+
+### PR #49 completion checkpoint
+
+- Exact HEAD: `89a53b3e5ce24ac345452186ba948fdce8aa633c`.
+- CI Run #622 / ID `51293287275`: completed SUCCESS on that exact SHA.
+- Configure, Build and Test all PASS.
+- PR #49 remains OPEN / DRAFT / not merged.
+
+### PR #50 implementation
+
+- Added `TrapExecutionConfig`.
+- Added `MatchSimulation::executeTrap(playerId, config)`.
+- Uses existing `BallActionType::Trap` / `applyBallAction` relative-velocity response.
+- Requires the current authoritative possession owner; player velocity is read from authoritative world state.
+- Ball mass and trap velocity retention are explicit caller calibration. Retention is validated in [0,1].
+- Updates authoritative ball velocity only; position and collision shape are preserved.
+- Trap retains possession and emits no possession transition.
+- Retention 1.0 is a no-op; retention 0.0 matches ball velocity to the player's velocity.
+
+### PR #50 regression coverage
+
+- Relative velocity damping uses authoritative player velocity.
+- Ball velocity updates; ball position does not teleport.
+- Possession owner remains unchanged; no possession transition.
+- Non-owner cannot invoke owner-control trap.
+- Invalid retention and non-positive mass reject without mutation.
+- Full retention is a no-op.
+
+### Scope boundary
+
+- PR #50 models ball control by the existing possessor only.
+- It does not model pass reception, interception, opponent possession acquisition, foot-contact geometry or trapping animation.
+- Reception and acquisition remain separate future work; do not conflate an in-possession trap with receiving a pass.
+
+### Next actions
+
+1. Poll exact-head workflow runs for PR #50 HEAD `2c6ce78cc094e1a0ed87c34255476d16d67d2d09`.
+2. Require Configure, Build and Test PASS. If a fix is needed, change only `feature/match-ball-control-trapping` and validate the corrected exact SHA.
+3. Re-fetch PR #50 metadata, base/head SHA and exact-head CI.
+4. Update and fetch-back this handoff with the final validated SHA/run ID.
+5. Next gameplay work after PR #50: pass reception / controlled first touch, then off-ball movement.
+
+PR #50 remains OPEN/DRAFT/unmerged. No PR has been merged and no direct change has been made to `main`.
