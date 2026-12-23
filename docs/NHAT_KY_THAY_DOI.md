@@ -671,3 +671,6 @@
 
 
 | 2026-12-23 | CHG-114 | Dùng closest-point residual cho supporting-plane proof capsule | Phát hiện vector từ segmentStart đến tâm sphere có thể chứa thành phần dọc trục capsule, không phải radial normal tại closest point. Thay bằng residual từ phép chiếu interval đã clamp lên segment; dùng chung helper cho clearance và initial separating-plane proof. Thêm regression cylinder-body touch với gia tốc dọc trục hướng ra ngoài nhưng gia tốc radial hướng vào trong, bắt buộc Uncertain, không NoHit. CI #495 PASS trên GCC, Clang, MSVC; 12/12 CTest mỗi môi trường. | ĐÃ XÁC MINH BẰNG CI — CHƯA PHẢI CHỨNG MINH SỐ HỌC TOÀN DIỆN |
+
+
+| 2026-12-23 | CHG-115 | Sửa sai lệch hình học với plane normal gần đơn vị | Audit phát hiện typed accelerated plane CCD chấp nhận normal sai lệch tối đa 1e-6 nhưng tính clearance thiếu hệ số độ dài |n|, có thể phân loại sai initial penetration và trả contact normal không đơn vị. Sửa clearance bằng interval enclosure của |n|, chuyển penetration về khoảng cách vật lý, chuẩn hóa contact normal/point; sửa precheck resting contact của WorldStep và thêm regression cho plane CCD + WorldStep. CI đang chờ xác minh; không đóng các gate numerical certification khác. | ĐANG CHỜ CI — CHƯA XÁC MINH |
