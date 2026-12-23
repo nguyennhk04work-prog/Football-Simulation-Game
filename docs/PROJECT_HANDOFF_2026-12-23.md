@@ -745,3 +745,24 @@ Do not immediately merge PR #37. Strengthen its tests before considering it read
 7. Review transaction exception safety and floating-point loop termination.
 
 Current honest status: PlayerMotion is integrated in an initial form and its first PR CI is green; the deeper retry/collision/determinism cases remain to be added and reviewed.
+
+
+---
+
+## 15. PR #37 follow-up hardening — current HEAD update (2026-12-23)
+
+PR #37 received additional implementation hardening after the first green CI run:
+- Constructor now validates each configured initial movement input before accepting the controller.
+- Motion reconciliation is staged and validated against the WorldStep result before persistent ball/player/motion state is committed, reducing the chance of partial mutation if a controlled player is unexpectedly absent.
+- Added a constructor regression test for invalid initial braking input.
+- Corrected the test to avoid an unused local variable under warnings-as-errors.
+
+Current PR #37 state at latest query:
+- HEAD: `22e664644d2f7e7903fd838a6d7aa8bd86f5081a`
+- Base: `a7cc29c9c31b8f6480c9bdaa3272a116906f8e1f`
+- OPEN, DRAFT, unmerged.
+- GitHub latest mergeability field: `false`; recheck before diagnosing, no merge attempted.
+- Eight commits ahead, zero behind at the compare immediately before the last small test-only commit.
+- The prior CI #587 PASS applies to earlier HEAD `1a64f4d...` only. No CI run had yet been returned for current HEAD `22e6646...` at this update. Do not claim current HEAD is green.
+
+Next: fetch workflow runs for the exact current HEAD; if no run appears, inspect PR checks/workflow trigger. Continue with adaptive-retry, discarded-attempt, collision-feedback and deterministic replay tests. No merge.
