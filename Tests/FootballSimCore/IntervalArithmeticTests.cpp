@@ -17,6 +17,7 @@ using footballsim::detail::intervalAdd;
 using footballsim::detail::intervalEnvironmentSupported;
 using footballsim::detail::intervalFpcrEnvironmentSupported;
 using footballsim::detail::intervalMxcsrEnvironmentSupported;
+using footballsim::detail::intervalX87PrecisionControlSupported;
 using footballsim::detail::intervalDivide;
 using footballsim::detail::intervalMultiply;
 using footballsim::detail::intervalSqrt;
@@ -162,6 +163,12 @@ void testLongDoubleToDoubleConversionRoundsOutward() {
 }
 
 void testSubnormalControlModesFailClosed() {
+    expect(intervalX87PrecisionControlSupported(3U << 8U),
+           "x87 extended 64-bit precision control is supported");
+    expect(!intervalX87PrecisionControlSupported(2U << 8U),
+           "x87 53-bit precision control is rejected");
+    expect(!intervalX87PrecisionControlSupported(0U),
+           "x87 24-bit precision control is rejected");
     expect(intervalMxcsrEnvironmentSupported(0U),
            "MXCSR gradual-underflow round-to-nearest mode is supported");
     expect(!intervalMxcsrEnvironmentSupported(1U << 15U),
