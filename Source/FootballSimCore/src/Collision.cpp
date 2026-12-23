@@ -356,7 +356,21 @@ std::optional<SweptSphereHit> sweepAcceleratedSphereAgainstPlane(
             static_cast<long double>(initialVelocity.z) * t +
             static_cast<long double>(acceleration.z) * halfT2)
     };
-    const Vec3 point = addScaled(center, plane.normal, -movingRadius);
+    // Reconstruct the contact point on the plane itself. At extreme
+    // coefficient ratios, t*t can underflow on MSVC (where long double is
+    // double), leaving the rounded center slightly off the contact shell.
+    // Projecting the computed center onto the plane preserves its tangential
+    // coordinates while enforcing the plane constraint.
+    const long double contactSignedDistance =
+        nx * center.x + ny * center.y + nz * center.z - plane.offset;
+    const Vec3 point{
+        static_cast<double>(static_cast<long double>(center.x) -
+                            nx * contactSignedDistance),
+        static_cast<double>(static_cast<long double>(center.y) -
+                            ny * contactSignedDistance),
+        static_cast<double>(static_cast<long double>(center.z) -
+                            nz * contactSignedDistance)
+    };
     const double fraction = static_cast<double>(t / durationSeconds);
     if (!center.isFinite() || !point.isFinite() || !std::isfinite(fraction)) {
         throw std::overflow_error("accelerated sphere-plane contact geometry overflowed");
