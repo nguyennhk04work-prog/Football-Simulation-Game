@@ -15,7 +15,7 @@ struct CertifiedImpulseResult {
     CertifiedResponseStatus status{CertifiedResponseStatus::Uncertain};
     IntervalVector3 firstVelocity{};
     IntervalVector3 secondVelocity{};
-    NumericInterval impulseMagnitude{};
+    NumericInterval impulseCoefficient{};
 };
 
 // Squares one interval without introducing the dependency error of x * x.
@@ -96,7 +96,7 @@ struct CertifiedImpulseResult {
     CertifiedImpulseResult result{};
     result.firstVelocity = firstVelocity;
     result.secondVelocity = secondVelocity;
-    result.impulseMagnitude = NumericInterval{0.0L, 0.0L};
+    result.impulseCoefficient = NumericInterval{0.0L, 0.0L};
 
     if (!intervalEnvironmentSupported() || !firstVelocity.isValid() ||
         !secondVelocity.isValid() || !contactNormal.isValid() ||
@@ -180,7 +180,7 @@ struct CertifiedImpulseResult {
     result.status = CertifiedResponseStatus::Applied;
     result.firstVelocity = *updatedFirst;
     result.secondVelocity = *updatedSecond;
-    result.impulseMagnitude = *impulse;
+    result.impulseCoefficient = *impulse;
     return result;
 }
 
