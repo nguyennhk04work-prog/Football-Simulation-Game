@@ -188,6 +188,41 @@ void testPhysicalToiErrorBoundsHandleIntervalSignsAndRejectInvalidTime() {
            "non-finite TOI half-width is rejected");
 }
 
+
+void testImpactStateFromToiBracketEnclosesWholeBracket() {
+    const Vec3 p{1.0, -2.0, 0.5};
+    const Vec3 v{3.0, 4.0, -1.0};
+    const Vec3 a{2.0, -4.0, 6.0};
+    const auto impact = encloseImpactStateFromToiBracket(p, v, a, 2.0, 0.2L, 0.4L);
+    expect(impact.has_value(), "valid normalized TOI bracket produces impact-state enclosure");
+    if (!impact) return;
+    for (int i = 0; i <= 100; ++i) {
+        const long double fraction = 0.2L + 0.002L * static_cast<long double>(i);
+        const long double time = 2.0L * fraction;
+        const long double px = 1.0L + 3.0L*time + time*time;
+        const long double py = -2.0L + 4.0L*time - 2.0L*time*time;
+        const long double pz = 0.5L - time + 3.0L*time*time;
+        const long double vx = 3.0L + 2.0L*time;
+        const long double vy = 4.0L - 4.0L*time;
+        const long double vz = -1.0L + 6.0L*time;
+        expect(impact->position.x.contains(px) && impact->position.y.contains(py) &&
+               impact->position.z.contains(pz), "impact position encloses every sampled TOI");
+        expect(impact->velocity.x.contains(vx) && impact->velocity.y.contains(vy) &&
+               impact->velocity.z.contains(vz), "impact velocity encloses every sampled TOI");
+    }
+}
+void testImpactStateFromToiBracketRejectsInvalidFractions() {
+    const Vec3 zero{};
+    expect(!encloseImpactStateFromToiBracket(zero, zero, zero, 1.0, -0.1L, 0.2L),
+           "negative normalized TOI fraction is rejected");
+    expect(!encloseImpactStateFromToiBracket(zero, zero, zero, 1.0, 0.8L, 0.7L),
+           "reversed normalized TOI bracket is rejected");
+    expect(!encloseImpactStateFromToiBracket(zero, zero, zero, 1.0, 0.2L, 1.1L),
+           "TOI fraction above one is rejected");
+    expect(!encloseImpactStateFromToiBracket(zero, zero, zero, -1.0, 0.0L, 1.0L),
+           "negative step duration is rejected");
+}
+
 void testZeroDurationPreservesState() {
     const IntervalVector3 position{{1.0L, 1.0L}, {-2.0L, -2.0L}, {3.0L, 3.0L}};
     const IntervalVector3 velocity{{4.0L, 4.0L}, {5.0L, 5.0L}, {-6.0L, -6.0L}};
@@ -238,6 +273,8 @@ int main() {
     testCapsuleFeatureTransitionFailsClosed();
     testPhysicalToiErrorBoundsEncloseAnalyticVariation();
     testPhysicalToiErrorBoundsHandleIntervalSignsAndRejectInvalidTime();
+    testImpactStateFromToiBracketEnclosesWholeBracket();
+    testImpactStateFromToiBracketRejectsInvalidFractions();
     testDenseTimeSamplingAndIntervalInputs();
     testTranslatingCapsuleEndpointEnclosures();
     testZeroDurationPreservesState();
