@@ -4,6 +4,7 @@
 #include <cmath>
 #include <set>
 #include <stdexcept>
+#include <limits>
 
 namespace footballsim {
 namespace {
@@ -15,6 +16,12 @@ namespace {
 [[nodiscard]] CapsuleCollider translated(const CapsuleCollider& capsule, const Vec3& delta) noexcept {
     return {addScaled(capsule.segmentStart, delta, 1.0),
             addScaled(capsule.segmentEnd, delta, 1.0), capsule.radius};
+}
+
+[[nodiscard]] bool exceedsPenetrationRoundoff(double penetration, double scale) noexcept {
+    const double tolerance = 64.0 * std::numeric_limits<double>::epsilon() *
+                             std::max(1.0, scale);
+    return penetration > tolerance;
 }
 
 void validateBody(const CollisionBodyState& body) {
@@ -146,8 +153,13 @@ WorldStepResult stepWorld(const WorldStepInput& input) {
                         input.ballAcceleration.x * planeHit->contact.normal.x +
                         input.ballAcceleration.y * planeHit->contact.normal.y +
                         input.ballAcceleration.z * planeHit->contact.normal.z;
-                    if ((planeHit->contact.penetration > 0.0 && separatingSpeed <= 0.0) ||
-                        inwardAcceleration < 0.0) {
+                    const double planeScale = std::max({
+                        std::abs(result.ball.center.x), std::abs(result.ball.center.y),
+                        std::abs(result.ball.center.z), std::abs(input.staticPlane->offset),
+                        result.ball.radius
+                    });
+                    if ((exceedsPenetrationRoundoff(planeHit->contact.penetration, planeScale) &&
+                         separatingSpeed <= 0.0) || inwardAcceleration < 0.0) {
                         result.status = WorldStepStatus::UncertainCCD;
                         return result;
                     }
@@ -235,7 +247,18 @@ WorldStepResult stepWorld(const WorldStepInput& input) {
                         candidate.hit->contact.normal.y +
                     (result.ballBody.velocity.z - player.body.velocity.z) *
                         candidate.hit->contact.normal.z;
-                if (candidate.hit->contact.penetration > 0.0 &&
+                const double contactScale = std::max({
+                    std::abs(result.ball.center.x), std::abs(result.ball.center.y),
+                    std::abs(result.ball.center.z),
+                    std::abs(player.capsule.segmentStart.x),
+                    std::abs(player.capsule.segmentStart.y),
+                    std::abs(player.capsule.segmentStart.z),
+                    std::abs(player.capsule.segmentEnd.x),
+                    std::abs(player.capsule.segmentEnd.y),
+                    std::abs(player.capsule.segmentEnd.z),
+                    result.ball.radius, player.capsule.radius
+                });
+                if (exceedsPenetrationRoundoff(candidate.hit->contact.penetration, contactScale) &&
                     relativeNormalSpeed == 0.0) {
                     result.status = WorldStepStatus::UncertainCCD;
                     return result;
