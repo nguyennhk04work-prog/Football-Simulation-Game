@@ -759,3 +759,38 @@ Date: 2026-12-23
 ### Next engineering objective
 Proceed to behavioral coverage for adaptive retry rollback where a reception candidate is generated in a failed attempt and must not leak into committed state/events. The existing retry regression proves event rollback but does not enable reception, so it is not sufficient for this behavior.
 Do not change production code without a demonstrated defect. Keep assertions strict and use only public simulation APIs.
+
+
+---
+
+## New regression work — reception-enabled adaptive retry rollback (CI pending)
+
+### Change
+Extended existing public-API test:
+`testAdaptiveRetryDiscardsPartialAttemptAndConservesTickTime`
+
+Feature branch commits:
+- `9ff3bfe65211f81cec00bb7ba9e76529f478066a` — enable reception/possession in the retry fixture and assert one committed acquisition, expected owner, and single first-touch response after plane rebound.
+- `bc76215e0975341a35db51e5fdcd7d418e0ffeee` — calibrate possession thresholds to the actual fixture's relative speed and post-rebound retention distance.
+
+Latest feature HEAD:
+`bc76215e0975341a35db51e5fdcd7d418e0ffeee`
+
+Fetch-back:
+- File: `Tests/FootballSimCore/MatchSimulationTests.cpp`
+- Blob SHA: `e20c2ffdd523029ed65f5838edf7d26bf42bd76b`
+- Verified assertions:
+  - exactly two committed physical contact events, preserving player then plane order;
+  - exactly one possession event, transition Acquired, owner player 5;
+  - committed possession owner remains player 5;
+  - final X velocity is +2.0, proving the 0.5 first-touch retention was applied once before the later elastic plane rebound;
+  - full tick time and match clock remain conserved.
+
+The fixture forces the original full-duration WorldStep attempt to process player contact and later plane contact while `maxContactIterations=1`, exhausting its contact budget. Adaptive retries then commit the contact and plane events in separate substeps. Reception is enabled throughout, so the discarded attempt also evaluates the reception path. Assertions are intentionally strict; none were weakened.
+
+### CI
+- No workflow run was returned yet for exact HEAD `bc76215e0975341a35db51e5fdcd7d418e0ffeee` at the time of this update.
+- Do not treat the new regression as passed until Configure, Build, and Test succeed on this exact HEAD.
+- Next: poll exact SHA, inspect any failure log, and correct fixture/expectations based on evidence only.
+
+No production source changed. PR #51 remains OPEN / DRAFT / NOT MERGED.
