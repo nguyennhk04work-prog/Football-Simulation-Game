@@ -142,7 +142,6 @@ namespace {
     for (const auto& candidate : candidates) {
         if (!candidate.hadPhysicalContact ||
             candidate.distanceToBall > possession.acquisitionMaxDistance ||
-            candidate.relativeSpeed > possession.acquisitionMaxRelativeSpeed ||
             candidate.contactImpulse < possession.minimumContactImpulse ||
             (currentPossession.ownerPlayerId &&
              candidate.playerId == *currentPossession.ownerPlayerId)) {
