@@ -17,6 +17,7 @@ add_library(football_sim_core
     Source/FootballSimCore/src/WorldStep.cpp
     Source/FootballSimCore/src/MatchCore.cpp
     Source/FootballSimCore/src/MatchSimulation.cpp
+    Source/FootballSimCore/src/PlayerPerception.cpp
 )
 target_include_directories(football_sim_core PUBLIC
     Source/FootballSimCore/include
