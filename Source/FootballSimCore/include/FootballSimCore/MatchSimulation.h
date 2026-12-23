@@ -55,7 +55,7 @@ enum class MatchSimulationTickStatus {
 };
 
 struct BallPossessionEvent {
-    // Time from the beginning of the current MatchSimulation::tick call.
+    // Commit-boundary time from the beginning of the current tick; not exact impact time.
     double timeSeconds{};
     BallPossessionTransition transition{BallPossessionTransition::None};
     std::optional<std::uint64_t> previousOwnerPlayerId{};
