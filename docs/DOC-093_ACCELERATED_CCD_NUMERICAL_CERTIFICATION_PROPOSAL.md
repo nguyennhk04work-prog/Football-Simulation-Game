@@ -220,3 +220,12 @@ Phạm vi duyệt cho phép tiếp tục implementation, regression và sửa l�
 - Together with run #409, scale invariance is now covered at `1e-150`, `1`, and `1e150`; axis permutation and endpoint reversal also pass on Ubuntu/GCC.
 - These are targeted metamorphic regressions, not proof across all floating-point implementations. Differential/property tests, exact endpoint/tangency treatment, projection-region proof, interval enclosure of contact geometry and resting-contact policy remain open.
 - PR #7 remains Draft and is not production-certified.
+
+
+### Exact endpoint and subdivision-boundary fail-closed regression — CI run #413 (2026-12-23)
+
+- Added two explicit capsule CCD regressions for contact exactly at normalized time `u=1` and at the current root-isolation midpoint/subdivision boundary `u=0.5`.
+- Both cases are required to return `Uncertain` with no hit payload, rather than silently guessing `Hit` or `NoHit`. This records the current conservative limitation and protects the fail-closed contract.
+- GitHub Actions run #413 (run ID `51207543524`) on head `79cc23fce52a3cd46e58e5794182dbbb3c5ebb00`: Configure PASS, warning-as-error Build PASS, CTest 12/12 PASS.
+- The tests do not resolve endpoint roots; they explicitly document that exact endpoint/subdivision-boundary contacts remain unresolved. A future root-isolation enhancement must prove those cases before changing their expected result.
+- PR #7 remains Draft. Cross-platform floating-point certification, differential/property tests, projection-region proof, contact-geometry enclosure and resting-contact policy remain open.
