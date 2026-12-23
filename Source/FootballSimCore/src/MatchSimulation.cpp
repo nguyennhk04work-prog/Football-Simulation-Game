@@ -2,6 +2,7 @@
 
 #include <algorithm>
 #include <cmath>
+#include <numeric>
 #include <stdexcept>
 #include <utility>
 
@@ -10,8 +11,8 @@ namespace {
 
 [[nodiscard]] Vec2 planarPosition(const CapsuleCollider& capsule) noexcept {
     return {
-        (capsule.segmentStart.x + capsule.segmentEnd.x) * 0.5,
-        (capsule.segmentStart.y + capsule.segmentEnd.y) * 0.5
+        std::midpoint(capsule.segmentStart.x, capsule.segmentEnd.x),
+        std::midpoint(capsule.segmentStart.y, capsule.segmentEnd.y)
     };
 }
 
