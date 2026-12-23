@@ -1034,3 +1034,31 @@ Validation still required:
 - Verify branch HEAD and compare against the recorded base SHA.
 - Run GitHub Actions for the exact final HEAD and inspect Configure/Build/Test.
 - This section documents intended implementation; it is not a CI pass claim.
+
+
+---
+
+## 23. Exact bounded-tick implementation head and CI — 2026-12-23
+
+Current PR #37:
+- URL: https://github.com/nguyennhk04work-prog/Football-Simulation-Game/pull/37
+- Branch: `feature/player-motion-match-integration`
+- HEAD: `4bf20ecd9f48ea4df038dab2c70e8fd4f313790e`
+- Base: `feature/match-simulation-tick` at `a7cc29c9c31b8f6480c9bdaa3272a116906f8e1f`
+- 25 commits ahead of base, zero behind.
+- OPEN, DRAFT, mergeable, unmerged.
+- Three changed files. No main update and no merge.
+
+Bounded-tick additions:
+- Default cap: 4096 WorldStep attempts per controlled tick, counting failed retries.
+- Explicit tick status: Completed, ContactIterationLimitReached, WorkBudgetExhausted, ProgressInvariantViolation.
+- A completed substep is rejected before commit unless elapsed time is positive, accumulated simulated time increases, and represented remaining time strictly decreases.
+- Budget exhaustion preserves earlier committed substeps and returns the remainder.
+- New tests cover budget exhaustion, zero budget rejection, and extreme floating-point progress failure with no state/clock commit.
+
+CI:
+- Run #603 / ID `51285343525` completed SUCCESS for preceding HEAD `0d7cf402a993bb65d633116f68308d6df3576132`: Configure PASS, Build PASS, Test PASS.
+- Run #604 / ID `51285520002` is QUEUED for exact current HEAD `4bf20ecd9f48ea4df038dab2c70e8fd4f313790e`.
+- Run #603 must not be represented as validation of current HEAD. Poll #604 and inspect all job steps.
+
+PR description was refreshed to include the bounded-work contract and exact CI distinction. Do not merge.
