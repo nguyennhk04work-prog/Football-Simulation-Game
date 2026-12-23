@@ -230,11 +230,11 @@ void testSweptSphereCapsuleCylinderHandlesExtremeFiniteGeometry() {
 
     const double maximum = std::numeric_limits<double>::max();
     const auto extremeInitialOverlap = sweepSphereAgainstCapsule(
-        {0.0, 0.5, 0.0}, {0.0, 0.5, 0.0}, 0.5,
+        {0.0, 0.5, 0.0}, {0.0, 2.0, 0.0}, 0.5,
         {{-maximum, 0.0, 0.0}, {maximum, 0.0, 0.0}, 0.5}
     );
     expect(extremeInitialOverlap.has_value(),
-           "opposite-extreme capsule retains stationary initial cylinder overlap");
+           "opposite-extreme capsule retains separating initial cylinder overlap");
     if (extremeInitialOverlap) {
         expectNear(extremeInitialOverlap->timeFraction, 0.0,
                    "opposite-extreme capsule initial overlap reports zero TOI");
@@ -244,6 +244,39 @@ void testSweptSphereCapsuleCylinderHandlesExtremeFiniteGeometry() {
                    "opposite-extreme capsule initial overlap retains radial normal");
         expectNear(extremeInitialOverlap->contact.point.y, 0.5,
                    "opposite-extreme capsule initial contact lies on its surface");
+    }
+
+    const auto extremeAxisOverlap = sweepSphereAgainstCapsule(
+        {0.0, 0.0, 0.0}, {0.0, 0.0, 0.0}, 0.5,
+        {{-maximum, 0.0, 0.0}, {maximum, 0.0, 0.0}, 0.5}
+    );
+    expect(extremeAxisOverlap.has_value(),
+           "opposite-extreme capsule handles initial overlap on its axis");
+    if (extremeAxisOverlap) {
+        expectNear(extremeAxisOverlap->timeFraction, 0.0,
+                   "on-axis extreme capsule overlap reports zero TOI");
+        expectNear(extremeAxisOverlap->contact.penetration, 1.0,
+                   "on-axis extreme capsule overlap reports full radial penetration");
+        expect(extremeAxisOverlap->contact.normal.isFinite() &&
+               std::abs(extremeAxisOverlap->contact.normal.length() - 1.0) < 1.0e-12,
+               "on-axis extreme capsule overlap chooses a finite unit normal");
+        expectNear(extremeAxisOverlap->contact.point.length(), 0.5,
+                   "on-axis extreme capsule contact lies on capsule surface");
+    }
+
+    const auto extremeInitialTangency = sweepSphereAgainstCapsule(
+        {0.0, 1.0, 0.0}, {0.0, 1.0, 0.0}, 0.5,
+        {{-maximum, 0.0, 0.0}, {maximum, 0.0, 0.0}, 0.5}
+    );
+    expect(extremeInitialTangency.has_value(),
+           "opposite-extreme capsule retains initial cylinder tangency");
+    if (extremeInitialTangency) {
+        expectNear(extremeInitialTangency->timeFraction, 0.0,
+                   "extreme capsule initial tangency reports zero TOI");
+        expectNear(extremeInitialTangency->contact.penetration, 0.0,
+                   "extreme capsule initial tangency has zero penetration");
+        expectNear(extremeInitialTangency->contact.normal.y, 1.0,
+                   "extreme capsule initial tangency retains radial normal");
     }
 
     const auto oppositeExtremeSegment = sweepSphereAgainstCapsule(
