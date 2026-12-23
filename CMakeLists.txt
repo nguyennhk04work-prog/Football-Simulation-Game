@@ -190,3 +190,13 @@ target_compile_options(match_shooting_execution_tests PRIVATE
     $<$<CXX_COMPILER_ID:MSVC>:/W4;/WX>
 )
 add_test(NAME match_shooting_execution_tests COMMAND match_shooting_execution_tests)
+
+add_executable(match_ball_control_trapping_tests
+    Tests/FootballSimCore/MatchBallControlTrappingTests.cpp
+)
+target_link_libraries(match_ball_control_trapping_tests PRIVATE football_sim_core)
+target_compile_options(match_ball_control_trapping_tests PRIVATE
+    $<$<CXX_COMPILER_ID:GNU,Clang>:-Wall;-Wextra;-Wpedantic;-Werror>
+    $<$<CXX_COMPILER_ID:MSVC>:/W4;/WX>
+)
+add_test(NAME match_ball_control_trapping_tests COMMAND match_ball_control_trapping_tests)

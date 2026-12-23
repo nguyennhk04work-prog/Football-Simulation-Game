@@ -745,6 +745,24 @@ MatchShotExecutionResult MatchSimulation::executeShot(
     return {target, action};
 }
 
+BallActionExecutionResult MatchSimulation::executeTrap(
+    std::uint64_t playerId,
+    const TrapExecutionConfig& executionConfig
+) {
+    if (!std::isfinite(executionConfig.ballMass) || executionConfig.ballMass <= 0.0 ||
+        !std::isfinite(executionConfig.trapVelocityRetention) ||
+        executionConfig.trapVelocityRetention < 0.0 ||
+        executionConfig.trapVelocityRetention > 1.0) {
+        throw std::invalid_argument("trap calibration is invalid");
+    }
+
+    // Trapping is a control action by the current possessor. Receiving a pass
+    // or acquiring possession from an opponent is a separate contact-driven flow.
+    return executeBallAction(
+        playerId, BallActionType::Trap, {}, executionConfig.ballMass,
+        executionConfig.trapVelocityRetention);
+}
+
 BallActionExecutionResult MatchSimulation::executeBallAction(
     std::uint64_t playerId,
     BallActionType actionType,
