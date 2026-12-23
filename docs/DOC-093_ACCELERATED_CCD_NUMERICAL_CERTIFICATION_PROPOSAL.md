@@ -3,7 +3,7 @@
 - **Mã tài liệu:** DOC-093
 - **Phiên bản:** 0.1.0
 - **Ngày:** 2026-12-22
-- **Trạng thái:** PROPOSAL — CHỜ PROJECT OWNER DUYỆT; CHƯA THAY ĐỔI RUNTIME
+- **Trạng thái:** APPROVED FOR IMPLEMENTATION — DEC-029 RECORDED ON PR #2 BRANCH; PR #2/#7 CANDIDATE IMPLEMENTATIONS REQUIRE RECONCILIATION; NUMERICAL ACCEPTANCE OPEN; CHƯA THAY ĐỔI RUNTIME
 - **Tài liệu liên quan:** DOC-089, DOC-092, DEC-028
 
 ## 1. Mục tiêu
@@ -89,11 +89,13 @@ Giữ compatibility bằng wrapper cũ chỉ khi wrapper ánh xạ `Uncertain` t
 
 Không triển khai resting-contact/manifold solver, finite pitch/goals, angular response/spin/Magnus, player acceleration, gameplay calibration, Unreal integration, OVR/G10, Player DNA hoặc runtime data binding.
 
-## 8. Quyết định cần Project Owner duyệt
+## 8. Quyết định đã được Project Owner duyệt — DEC-029 (2026-12-22)
+
+Project Owner đã duyệt cả bốn nguyên tắc tại Mục 8 trong hội thoại dự án ngày 2026-12-22. DEC-029 được ghi nhận trong sổ quyết định trên nhánh PR #2; bản ghi này chưa có trên `main` tại snapshot kiểm toán và cần được hợp nhất có kiểm soát.
 
 1. Chấp thuận hợp đồng kết quả `Hit / NoHit / Uncertain / InvalidInput` và nguyên tắc fail-closed.
 2. Chấp thuận interval arithmetic với outward bounds làm hướng chính; không dùng heuristic epsilon làm bằng chứng `NoHit`.
 3. Chấp thuận root isolation bảo thủ: khi tiếp tuyến/near-degenerate không chứng minh được thì trả `Uncertain`, thay vì tự đoán hit/miss.
 4. Chấp thuận World-Step xử lý TOI intervals chồng lấn bằng trạng thái uncertain/fail-safe thay vì tie-break trên ước lượng không có chứng nhận.
 
-**Cho đến khi được duyệt:** chỉ review và thiết kế; không thay đổi runtime CCD/World-Step, không đổi API công khai và không thay đổi gameplay behavior.
+**Ranh giới phê duyệt:** đây là phê duyệt hướng kỹ thuật và cho phép triển khai/kiểm thử. Không phải nghiệm thu formal numerical certification, không phê duyệt production integration hoặc gameplay readiness. PR #2 và PR #7 là hai candidate implementation độc lập, cần review/reconcile trước khi merge; không được ghép tuần tự một cách mù quáng.
