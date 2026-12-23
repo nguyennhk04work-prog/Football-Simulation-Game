@@ -691,6 +691,54 @@ void testCommittedReceiverContactAppliesControlledFirstTouchBeforePossession() {
            "controlled first touch and possession acquisition commit in the same tick");
 }
 
+void testFirstTouchReceiverSelectionIsInvariantToPlayerVectorOrder() {
+    MatchSimulationConfig config{};
+    config.match.halfDurationSeconds = 2.0;
+    config.restitution = 1.0;
+    config.frictionCoefficient = 0.0;
+    config.maxContactIterations = 8U;
+    config.ballPossession = BallPossessionConfig{0.2, 0.6, 0.5, 2.0, 0.0};
+    config.ballReception = BallReceptionConfig{1.0, 0.25};
+
+    MatchSimulationInitialState initial{};
+    initial.ball = {{-1.0, 0.0, 0.0}, 0.25};
+    initial.ballBody = {{2.0, 0.0, 0.0}, 1.0};
+    initial.players = {
+        {20U, {{0.0, -0.5, 0.0}, {0.0, 0.5, 0.0}, 0.25},
+         {{}, 0.0}, {}, 7U},
+        {10U, {{0.0, -0.5, 0.0}, {0.0, 0.5, 0.0}, 0.25},
+         {{}, 0.0}, {}, 7U}
+    };
+
+    MatchSimulationInitialState reversed = initial;
+    std::reverse(reversed.players.begin(), reversed.players.end());
+
+    MatchSimulation first(config, initial);
+    MatchSimulation second(config, reversed);
+    first.kickOff();
+    second.kickOff();
+    const auto firstTick = first.tick(0.26);
+    const auto secondTick = second.tick(0.26);
+
+    expect(firstTick.events.size() == secondTick.events.size(),
+           "reversing player vector preserves committed contact event count");
+    expect(first.ballPossessionState().ownerPlayerId &&
+           second.ballPossessionState().ownerPlayerId,
+           "both player orderings establish a receiver");
+    if (first.ballPossessionState().ownerPlayerId &&
+        second.ballPossessionState().ownerPlayerId) {
+        expect(*first.ballPossessionState().ownerPlayerId == 10U,
+               "simultaneous equal-ranked contacts use the lowest stable player ID");
+        expect(first.ballPossessionState().ownerPlayerId ==
+               second.ballPossessionState().ownerPlayerId,
+               "first-touch receiver selection is invariant to player vector order");
+    }
+    near(first.ballBody().velocity.x, second.ballBody().velocity.x,
+         "first-touch replay preserves ball velocity under player permutation");
+    near(first.ball().center.x, second.ball().center.x,
+         "first-touch replay preserves ball position under player permutation");
+}
+
 void testReceptionCalibrationRequiresPossessionAndValidMassAndRetention() {
     MatchSimulationConfig config{};
     config.match.halfDurationSeconds = 2.0;
@@ -1045,6 +1093,7 @@ int main() {
     testMatchSimulationBuildsPerceptionFromCommittedWorldAndTeamState();
     testMatchSimulationAcquiresAndRetainsPossessionFromCommittedContact();
     testCommittedReceiverContactAppliesControlledFirstTouchBeforePossession();
+    testFirstTouchReceiverSelectionIsInvariantToPlayerVectorOrder();
     testReceptionCalibrationRequiresPossessionAndValidMassAndRetention();
     testReceptionModeDoesNotChangeBallWithoutCommittedContact();
     testMatchSimulationDoesNotAcquireFromProximityWithoutContact();
