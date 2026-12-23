@@ -277,7 +277,7 @@ WorldStepResult stepWorld(const WorldStepInput& input) {
                     result.ball.radius, player.capsule.radius
                 });
                 if (exceedsPenetrationRoundoff(candidate.hit->contact.penetration, contactScale) &&
-                    relativeNormalSpeed == 0.0) {
+                    relativeNormalSpeed <= 0.0) {
                     result.status = WorldStepStatus::UncertainCCD;
                     return result;
                 }
