@@ -896,3 +896,45 @@ This regression demonstrates that failed-attempt contact events are not committe
 - Exact feature HEAD: `f791f6f05acc3a84cef68d14e02fe15e1f1635e3`.
 - Status: IN PROGRESS at last poll.
 - Poll job details and logs before making any pass/fail claim.
+
+
+---
+
+## CI #641 result and retry plane timestamp correction
+
+### CI #641
+- Run #641 / ID `51305185617`.
+- Exact feature HEAD: `f791f6f05acc3a84cef68d14e02fe15e1f1635e3`.
+- Configure PASS; Build PASS; Test FAIL.
+- 16/17 CTest targets passed.
+- Three assertions failed:
+  - expected second committed contact time;
+  - possession event count;
+  - possession owner state.
+- The final first-touch / rebound velocity assertion passed, as did committed event count and event target ordering.
+
+### Event-time diagnosis
+- Plane equation clearance is `normal·center - offset - ball.radius`; with plane offset `-0.1` and ball radius `0.25`, contact center is x=0.15, not x=-0.35.
+- The player contact occurs at t=0.375s. The first 0.5s retry substep ends with the ball at x=1.0 after the player rebound; controlled first touch reduces velocity from -4 to -2.
+- The second substep reaches the plane at x=0.15 after `(1.0 - 0.15) / 2 = 0.425s`.
+- Therefore global second-contact time is `0.5 + 0.425 = 0.925s`, not 0.975s.
+
+### Timestamp correction commit
+- Commit: `7e6240a4e5ba48e887b2061c27e362796cfc9636`.
+- Updated only expected second event timestamp from 0.975 to 0.925.
+- Fetch-back blob: `7d1988a8d628fd72e1d19811081b2e5e153f5235`.
+- No assertions weakened and no production code changed.
+
+### Remaining unresolved issue
+- CI #641 still failed possession event count and committed owner state.
+- The final velocity assertion passed, indicating the controlled first-touch + plane rebound velocity path executed as expected.
+- Must continue investigating why `updateBallPossession` does not publish acquisition after first touch. Relevant code:
+  - `applyControlledFirstTouch` builds contact-gated candidates and applies Trap.
+  - Immediately afterward `makePossessionCandidates` is called using mutated `worldResult.ballBody` and original committed contact events.
+  - `updateBallPossession` acquisition additionally gates on distance, relative speed, contact impulse and hadPhysicalContact.
+- Inspect exact `BallActionType::Trap` velocity semantics, the contact candidate values at the committed substep, and possession configuration before changing production or fixture.
+- Do not assume the first-touch path implies possession acquisition; these are separate operations with distinct predicates.
+
+### CI after timestamp-only correction
+- Exact feature HEAD: `7e6240a4e5ba48e887b2061c27e362796cfc9636`.
+- No PR workflow run was visible immediately after push. Re-query and poll.
