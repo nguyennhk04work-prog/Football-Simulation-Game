@@ -162,6 +162,20 @@ WorldStepResult stepWorld(const WorldStepInput& input) {
                     ? selected.frictionResponse.firstVelocity
                     : selected.normalResponse.firstVelocity;
                 selected.playerVelocity = {};
+                if (!selected.normalResponse.applied &&
+                    !selected.frictionResponse.applied) {
+                    const double inwardAcceleration =
+                        input.ballAcceleration.x * planeHit->contact.normal.x +
+                        input.ballAcceleration.y * planeHit->contact.normal.y +
+                        input.ballAcceleration.z * planeHit->contact.normal.z;
+                    if (inwardAcceleration < 0.0) {
+                        // A separating initial overlap can turn into a later
+                        // impact under inward acceleration. Do not suppress the
+                        // plane for the rest of this step and silently miss it.
+                        result.status = WorldStepStatus::UncertainCCD;
+                        return result;
+                    }
+                }
             }
         }
 
