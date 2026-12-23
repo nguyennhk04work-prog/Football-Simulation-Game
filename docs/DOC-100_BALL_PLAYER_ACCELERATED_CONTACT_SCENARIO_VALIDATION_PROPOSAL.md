@@ -100,3 +100,6 @@ Mỗi phase cần test, báo cáo và CI riêng; không đánh dấu gameplay va
 
 
 - **Phase D2 scope correction:** the first cross-compiler CI run confirmed that the support/separation/reimpact fixture does not currently produce a certified later reimpact event through World-Step. The integration test was narrowed to the behavior it can honestly verify (no immediate false impact at a separating t=0 touch); it no longer claims later reimpact detection. This is recorded as an open solver-coverage gap, not treated as a pass for reimpact physics. A dedicated follow-up should investigate the certified CCD path for a separating initial contact that later reverses under relative acceleration.
+
+
+- **Phase D3 — IN PROGRESS (CCD query-window partition robustness):** added a deterministic accelerated sphere/accelerated capsule case with an analytic TOI at sqrt(0.5) seconds. The test queries the full interval and a split interval, reconstructs absolute TOI and absolute certified brackets, and checks both agree with the same analytic reference. This is a CCD query-window partition check only; it is not a full World-Step timestep-convergence claim and does not close the known initial-separation/later-reimpact uncertainty case. GCC, Clang and MSVC CI must pass before marking this increment complete.
