@@ -653,3 +653,6 @@
 
 
 | 2026-12-23 | CHG-108 | Sửa lỗi build đa trình biên dịch trong CertifiedPlaneCCD | CI #472 phát hiện tham số movingRadius không được sử dụng trong helper initialOverlap (GCC/Clang -Wunused-parameter; MSVC C4100, đều bị nâng thành lỗi). Loại bỏ tham số thừa khỏi chữ ký helper và lời gọi; dữ liệu bán kính vẫn được dùng ở bước kiểm tra đầu vào và tính clearance của hàm CCD công khai. Chờ CI chạy lại để xác nhận build và CTest. | CHỜ CI — CHƯA XÁC MINH |
+
+
+| 2026-12-23 | CHG-109 | Sửa regression WorldStep theo nguyên tắc fail-closed | CI #473 cho thấy test overlap tiếp tuyến trước đó dùng gia tốc bằng 0 nên chạy nhánh sweep tuyến tính, không kiểm tra accelerated CCD; bổ sung gia tốc khác 0 nhưng tiếp tuyến để test đúng nhánh cần bảo vệ. Trường hợp tiếp xúc ban đầu với gia tốc hướng ra ngoài có clearance enclosure vẫn chứa penetration được đổi từ kỳ vọng Completed sang UncertainCCD, đồng thời xác nhận không tiến thời gian và giữ nguyên trạng thái. Không nới lỏng assertion; giữ chính sách không chứng nhận NoHit khi chưa chứng minh không xuyên lấn. Chờ CI xác minh lại. | CHỜ CI — CHƯA XÁC MINH |
