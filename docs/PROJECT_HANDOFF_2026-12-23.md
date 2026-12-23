@@ -1079,3 +1079,57 @@ Bounded controlled-tick work and floating-point progress regression coverage now
 ### Next development phase — PR #38
 
 Move from simulation stability hardening to gameplay intelligence. First slice: deterministic PlayerPerception / spatial awareness, built on the stable player IDs and motion state already available. Inspect existing ball/player observation APIs before defining new types. Keep PR #38 stacked on PR #37's branch; do not merge either PR without explicit authorization. Follow with decision/action selection, possession, passing and shooting.
+
+
+---
+
+## 24. Gameplay AI foundation started — PR #38 PlayerPerception (2026-12-23)
+
+### PR and dependency
+- PR #38: https://github.com/nguyennhk04work-prog/Football-Simulation-Game/pull/38
+- Title: Add deterministic player perception and spatial awareness
+- Branch: `feature/player-perception-ai`
+- Exact current HEAD: `e2c5179f953575613e329c3269c8d795696cb3d3`
+- Base: `feature/player-motion-match-integration` at `4bf20ecd9f48ea4df038dab2c70e8fd4f313790e`
+- Compare: 9 commits ahead, zero behind; 4 changed files.
+- PR OPEN, DRAFT, mergeable, unmerged.
+- PR #37 remains its dependency and is itself OPEN/DRAFT/unmerged. No merge and no main update.
+
+### Implemented files
+1. `Source/FootballSimCore/include/FootballSimCore/PlayerPerception.h`
+2. `Source/FootballSimCore/src/PlayerPerception.cpp`
+3. `Tests/FootballSimCore/PlayerPerceptionTests.cpp`
+4. `CMakeLists.txt`
+
+### API and behavior
+- Pure deterministic `perceivePlayer(config, input)` query.
+- Observer carries stable player ID, team ID and PlayerMotion planar state.
+- Input includes ball position/velocity and other-player observations with stable IDs/team IDs.
+- Config supplies explicit view distance and field-of-view radians.
+- Ball/player observations expose relative position, relative velocity, distance and heading-relative bearing.
+- Visible players are ordered by distance, then stable player ID.
+- Nearest teammate and nearest opponent are selected deterministically.
+- Rejects invalid view/FOV configuration, non-finite input and derived relative velocity, duplicate observed IDs, and including the observer in its own observation list.
+- Visibility is currently range/FOV only. No occlusion, visual attributes, role/position knowledge, possession inference or action selection yet.
+
+### Regression tests
+Eight tests currently cover:
+1. Ball and player relative kinematics.
+2. Range and field-of-view filtering, including the FOV boundary.
+3. Stable ID tie-breaking for equal-distance players.
+4. Nearest teammate and opponent selection.
+5. Observer self-inclusion rejection.
+6. Duplicate player ID rejection.
+7. Invalid configuration and non-finite observations.
+8. Overflow in derived relative velocity from finite input values.
+
+### CI
+- Run #607 / ID `51286052374` is QUEUED for exact current HEAD `e2c5179f953575613e329c3269c8d795696cb3d3`.
+- Poll run #607 and inspect Configure, Build and Test. Do not claim success from PR #37's run #604; it validates a different branch/commit.
+- PR #38 description now reflects eight tests and the exact dependency/CI state.
+
+### Next
+- If CI fails, inspect exact failing job and correct source/test.
+- After CI passes, inspect whether perception should be exposed through MatchSimulation and how team identity should be represented in WorldPlayerBody/controller config without breaking aggregate compatibility.
+- Then implement deterministic player decision/action selection on top of perception.
+- Do not merge PR #37 or #38 without explicit user approval.
