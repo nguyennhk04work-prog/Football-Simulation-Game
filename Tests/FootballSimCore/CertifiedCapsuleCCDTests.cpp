@@ -87,6 +87,15 @@ void testTangencyAndInitialTouchFailClosed() {
         "initial touch without contact-state proof is Uncertain");
 }
 
+void testInitialTouchWithAxialAccelerationCannotProveRadialSeparation() {
+    const CapsuleCollider capsule{{0.0, -1.0, 0.0}, {0.0, 1.0, 0.0}, 0.25};
+    const auto result = queryCertifiedAcceleratedSphereAgainstTranslatingCapsule(
+        {0.5, 0.0, 0.0}, {}, {-0.1, 1.0, 0.0},
+        1.0, 0.25, capsule, {});
+    expect(result.status == CCDQueryStatus::Uncertain && !result.hit,
+        "axial acceleration cannot hide inward radial acceleration at initial capsule touch");
+}
+
 void testDefiniteInitialOverlapReturnsTimeZeroHit() {
     const CapsuleCollider capsule{{0.0, 0.0, -1.0}, {0.0, 0.0, 1.0}, 0.25};
     const auto result = queryCertifiedAcceleratedSphereAgainstTranslatingCapsule(
@@ -330,6 +339,7 @@ int main() {
     testCapsuleTranslationIsIncluded();
     testSeparatedTrajectoryReturnsNoHit();
     testTangencyAndInitialTouchFailClosed();
+    testInitialTouchWithAxialAccelerationCannotProveRadialSeparation();
     testDefiniteInitialOverlapReturnsTimeZeroHit();
     testUnresolvedInitialOverlapCannotBecomeNoHit();
     testStartCapProjectionBoundary();
