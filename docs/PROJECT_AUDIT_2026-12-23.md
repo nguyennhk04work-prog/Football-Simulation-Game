@@ -206,3 +206,38 @@ Trong accelerated plane path, WorldStep lấy midpoint của `timeLowerFraction/
 3. Thiết kế impulse/post-impact enclosure và tolerance acceptance contract; không tự đặt ngưỡng.
 4. Bổ sung adversarial tests cho capsule projection switching, endpoint/body transitions, degenerate normals, exact upper-endpoint roots và nhiều roots gần nhau.
 5. Tạo independent oracle có độ chính xác cao hơn và differential corpus trước khi sửa solver.
+
+
+## 11. Mainline product-scope and CI audit — main @ 2026-12-23
+
+### Repository inventory (recursive Git tree, main)
+Đã kiểm kê tree trên `main`, không chỉ dựa vào README:
+- `Source/FootballSimCore/`: engine-independent C++ simulation core; các module PlayerMotion, BallMotion, Collision, AcceleratedCapsuleCCD, CollisionResponse, BallPlayerContact, BallInteraction, BallFootAction, WorldStep.
+- `Tests/FootballSimCore/`: 7 test executables được khai báo trong CMake (PlayerMotion, BallMotion, Collision, BallPlayerContact, BallInteraction, BallFootAction, WorldStep).
+- `.github/workflows/`: 2 workflow (C++ core; measurement-contract).
+- Không thấy `.uproject`, Unreal `Config/`, `Content/`, hoặc project game Unreal trong recursive tree của main.
+- README nói rõ các primitive C++ chưa phải world collision manager, Unreal project hoặc gameplay hoàn chỉnh. Vì vậy cần phân biệt: **đã có C++ simulation-core prototype/slice**, nhưng **chưa có game executable/Unreal playable prototype được xác minh**. Không mô tả repository là hoàn toàn không có prototype kỹ thuật.
+
+### Finding CI-MAIN-01 — Main C++ CI chỉ chạy Ubuntu (MEDIUM, confirmed)
+Workflow `.github/workflows/cpp-core-tests.yml` trên main chỉ khai báo `runs-on: ubuntu-latest`, một configure/build/CTest job. Không có matrix Clang, Windows/MSVC trong workflow main hiện hành. CMake warning-as-error được bật nhưng không thấy strict floating-point flags ở target library trên main. PR #19 mô tả đề xuất matrix GCC/Clang/MSVC; đó chưa phải trạng thái main. Vì vậy CI xanh trên main (nếu có) chỉ xác nhận cấu hình runner được workflow chạy, không phải portability trên MSVC/Clang.
+
+### Finding SCOPE-MAIN-01 — Trạng thái tài sản sản phẩm phải mô tả chính xác (MEDIUM, confirmed)
+README và recursive tree nhất quán rằng C++ simulation core đã tồn tại nhưng chưa phải game hoàn chỉnh/Unreal project. QLDA-004 mục 4 ghi chưa có project Unreal, build game hoặc prototype chơi được. Đây không phải mâu thuẫn nếu dùng đúng định nghĩa, nhưng cách diễn đạt “chưa có prototype” chung chung sẽ gây hiểu sai vì đã có C++ prototype slice. Báo cáo trạng thái cần phân tách rõ:
+1. C++ engine-independent simulation slice: có trong repo.
+2. Unreal Engine project: chưa thấy trong main tree.
+3. Playable match/game build: chưa có bằng chứng xác minh.
+4. AI chiến thuật, thủ môn, luật trận đấu, career/save-load: thiết kế/tài liệu hoặc roadmap, chưa thấy triển khai đầy đủ trong C++ slice hiện tại.
+
+### Mainline runtime risk requiring dedicated follow-up (not yet defect verdict)
+`AcceleratedCapsuleCCD.cpp` trên main là solver scalar dùng `long double`, polynomial coefficient arithmetic và `nearZero` threshold dựa trên machine epsilon. Khác với nhánh PR #20 dùng interval arithmetic và typed `Hit/NoHit/Uncertain/InvalidInput`. Cần review kỹ cách solver phân hoạch endpoint/cylinder, xác minh nghiệm, scale-conditioning và các false-positive/false-negative adversarial cases. Việc dùng `long double`/epsilon heuristic tự thân chưa đủ để kết luận bug, nhưng không được gọi đây là certified CCD.
+`WorldStep.cpp` trên main tiêu thụ scalar `timeFraction` và scalar contact geometry, rồi tính impact state/impulse trực tiếp. Do đó các rủi ro numerical response đã nêu ở các mục trước tồn tại rõ trong đường chạy mainline hiện tại, không chỉ trong PR candidate.
+
+### Build/test evidence boundary
+Đã đọc CMake và workflow YAML trên main, xác nhận 7 test executables được đăng ký trong CMake. Trong lượt này chưa chạy clean clone/build/CTest trong container và chưa lấy run cụ thể trên SHA main hiện tại; do đó không ghi nhận một kết quả test mới. Các báo cáo CI của PR #19 hoặc PR #20 không được chuyển thành bằng chứng cho main.
+
+### Next review tranche
+1. Review đầy đủ scalar accelerated capsule CCD trên main: root isolation, endpoint/cylinder regions, polynomial degeneracy, scale handling, tangency, earliest root.
+2. Review all WorldStep scheduling semantics: contact iteration budget, zero-time contacts, deterministic ordering, remaining-time accounting, simultaneous contacts.
+3. Review collision response: momentum/energy invariants, friction cone, static/dynamic body combinations, positional correction and penetration.
+4. Review ball ground model and player movement integration for timestep sensitivity and unit/parameter contracts.
+5. Review measurement validator/data pipeline separately from gameplay core; do not conflate CI for AUD-002 with game runtime readiness.
