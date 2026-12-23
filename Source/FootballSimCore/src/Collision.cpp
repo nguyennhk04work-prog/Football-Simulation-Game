@@ -67,16 +67,31 @@ std::optional<ContactGeometry> querySphereSphereContact(
     validateSphere(second);
 
     const Vec3 delta = subtract(first.center, second.center);
-    const double distance = delta.length();
+    if (!delta.isFinite()) {
+        throw std::overflow_error("sphere-sphere relative geometry overflowed");
+    }
+
+    const double distance = std::hypot(delta.x, delta.y, delta.z);
     const double combinedRadius = first.radius + second.radius;
+    if (!std::isfinite(distance) || !std::isfinite(combinedRadius)) {
+        throw std::overflow_error("sphere-sphere distance or radius sum overflowed");
+    }
     if (distance > combinedRadius) {
         return std::nullopt;
     }
 
-    const Vec3 normal = normalizedOrFallback(delta, distance);
+    // Divide components directly: forming 1 / distance can overflow for
+    // subnormal separations even when each normalized component is representable.
+    const Vec3 normal = distance > 0.0
+        ? Vec3{delta.x / distance, delta.y / distance, delta.z / distance}
+        : Vec3{1.0, 0.0, 0.0};
+    const Vec3 point = addScaled(second.center, normal, second.radius);
+    if (!normal.isFinite() || !point.isFinite()) {
+        throw std::overflow_error("sphere-sphere contact geometry overflowed");
+    }
     return ContactGeometry{
         normal,
-        addScaled(second.center, normal, second.radius),
+        point,
         std::max(0.0, combinedRadius - distance)
     };
 }
