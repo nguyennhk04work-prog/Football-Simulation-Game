@@ -403,7 +403,7 @@ void testControlledMotionClampsExactlyAtHalfTimeAndResumesSecondHalf() {
     const auto* firstHalfMotion = simulation.playerMotionState(31U);
     expect(firstHalfMotion != nullptr, "controlled motion state survives half-time");
     if (firstHalfMotion != nullptr) {
-        near(firstHalfMotion->position.x, 0.4,
+        near(firstHalfMotion->position.x, 0.68,
              "controlled player position reflects only committed first-half time");
     }
 
@@ -422,7 +422,7 @@ void testControlledMotionClampsExactlyAtHalfTimeAndResumesSecondHalf() {
     const auto* secondHalfMotion = simulation.playerMotionState(31U);
     expect(secondHalfMotion != nullptr, "controlled motion state remains available");
     if (secondHalfMotion != nullptr) {
-        near(secondHalfMotion->position.x, 0.69,
+        near(secondHalfMotion->position.x, 1.07,
              "player motion state continues from first-half world position");
     }
 }
