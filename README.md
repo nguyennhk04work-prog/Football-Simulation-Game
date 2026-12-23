@@ -31,6 +31,7 @@ Engine được đề xuất cho prototype; quyết định khóa engine cuối 
 - [Nhật ký thay đổi](docs/NHAT_KY_THAY_DOI.md)
 - [Danh mục tài liệu chuẩn](docs/DANH_MUC_TAI_LIEU.md)
 - [Báo cáo rà soát và hợp nhất dữ liệu](docs/BAO_CAO_RA_SOAT_HOP_NHAT.md)
+- [Quy trình khởi động phiên mới và câu lệnh tiếp quản — DOC-094](docs/DOC-094_QUY_TRINH_KHOI_DONG_PHIEN_MOI_VA_PROMPT_TIEP_QUAN.md)
 - [Đặc tả PSCIS và Player DNA](docs/PSCIS_PLAYER_DNA.md)
 - [Bộ máy AI nhận thức cầu thủ](docs/AI_NHAN_THUC_CAU_THU.md)
 - [Kinh tế cày chay và Box Draw](docs/KINH_TE_BOX_DRAW.md)
