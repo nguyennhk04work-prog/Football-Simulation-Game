@@ -1104,9 +1104,19 @@ Trước khi thay đổi nội dung đã duyệt, kiểm tra sổ quyết địn
 - **Head branch:** `feat/doc100-phase-d11-restitution-mixed-network`.
 - **Head SHA đã xác minh:** `8a535bf5f1d389db1e9e5b985b9a671bcdaae2c6`.
 - **Phạm vi thay đổi:** một file test; bổ sung regression restitution 0.35 cho mạng contact oblique mixed shared/distinct target, kiểm tra permutation invariance, shared-target velocity aggregation, identity-stable outputs, momentum conservation, non-negative impulses và không tăng kinetic energy.
-- **CI:** PR body ghi GCC, Clang và MSVC CI pending tại thời điểm kiểm tra. Chưa được tuyên bố PASS.
+- **CI đã kiểm tra lại ngày 2026-12-23:** GitHub Actions run #441 (`51218857354`) COMPLETED / SUCCESS; cả ba job GCC, Clang và MSVC đều hoàn tất Configure (phù hợp compiler), Build và Test thành công. Đây là kiểm chứng kỹ thuật cho commit head `8a535bf5f1d389db1e9e5b985b9a671bcdaae2c6`; không phải formal proof hoặc gameplay validation.
 - **Giới hạn:** bounded deterministic synthetic solver regression; không chứng minh friction, positional correction, external forces, arbitrary contact graphs hoặc empirical gameplay calibration.
 
 Đây là trạng thái của workstream Phase D11 trên branch/PR riêng. Không được nhầm với snapshot DOC-093 ở mục 12 trên `main`, cũng không được suy ra PR #18 đã được merge vào `main`. Phiên mới phải truy vấn lại PR, branch, head SHA và CI trước khi tiếp tục.
 
 **Bước tiếp theo đã xác định:** kiểm tra CI/checks mới nhất của PR #18; nếu còn pending thì chờ kết quả. Khi CI hoàn tất, đọc lại diff và các kết quả kiểm thử, xử lý lỗi nếu có, rồi báo cáo để project owner quyết định bước review/merge. Không tự merge PR.
+
+
+## 14. Rà soát bổ sung AUD-002 và xác minh CI PR #18 — 2026-12-23
+
+- Workbook V2.1 được kiểm tra trực tiếp từ tệp Project: 39 sheet; 88 ID nguồn, 88 ID ở ma trận đo, 88 ID logical mapping và 88 ID subsystem trace; bốn tập ID trùng khớp hoàn toàn, không có ID trùng trong từng tập.
+- Workbook không có công thức Excel hoặc ô lỗi kiểu Excel error; điều này chỉ xác nhận cấu trúc workbook, không xác nhận nội dung nghiệp vụ hoặc độ đúng khoa học.
+- Sheet 33 có 28 constraint ở trạng thái Đề xuất; sheet 34 có 22 test reference PASS; sheet 35 xác nhận 0 DB-specific test. Sheet 38 ghi 0/88 empirical validation, 0 DDL/DB integration; sheet 37 giữ 88/88 binding ở trạng thái PROPOSED.
+- Không phát hiện sai lệch tập ID giữa sheet 04, 27, 36 và 37. Các kết quả PASS trong workbook là structural/reference checks, không được nâng thành nghiệm thu production.
+- PR #18 đã được kiểm tra lại: vẫn OPEN, DRAFT, chưa merge; CI run #441 đã SUCCESS trên GCC, Clang và MSVC. Không tự merge PR.
+- Giới hạn rà soát: tệp workbook đã được đọc trực tiếp; mã nguồn và PR được kiểm tra qua GitHub. Chưa có bản build Unreal, DB integration hoặc empirical telemetry để kiểm chứng gameplay/data quality.
