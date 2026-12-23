@@ -479,6 +479,60 @@ void testControlledMotionMinimumSubstepExhaustionDoesNotCommitFailedAttempt() {
 }
 
 }
+
+void testControlledTickStopsAtConfiguredWorkBudgetAndPreservesCommittedProgress() {
+    MatchSimulationConfig config{};
+    config.match.halfDurationSeconds = 2.0;
+    config.restitution = 0.0;
+    config.frictionCoefficient = 0.0;
+    config.maxContactIterations = 8U;
+    config.maximumPlayerMotionSubstepSeconds = 0.1;
+    config.minimumPlayerMotionSubstepSeconds = 0.0125;
+    config.maximumPlayerMotionRetries = 2U;
+    config.maximumPlayerMotionWorkUnitsPerTick = 3U;
+    config.playerMotionControllers = {
+        {51U, {1.0, 2.0, 1.0, 1.0}, 0.0, {{1.0, 0.0}, std::nullopt, 0.0}}
+    };
+    MatchSimulationInitialState initial{};
+    initial.ball = {{20.0, 20.0, 20.0}, 0.1};
+    initial.ballBody = {{}, 1.0};
+    initial.players = {
+        {51U, {{0.0, -0.5, 0.0}, {0.0, 0.5, 1.0}, 0.2}, {{}, 1.0}, {}}
+    };
+    MatchSimulation simulation(config, initial);
+    simulation.kickOff();
+    const auto result = simulation.tick(0.5);
+    expect(result.status == MatchSimulationTickStatus::WorkBudgetExhausted,
+           "controlled tick exposes distinct work-budget exhaustion status");
+    expect(result.worldStatus == WorldStepStatus::Completed,
+           "work-budget exhaustion does not misreport a WorldStep contact failure");
+    near(result.simulatedSeconds, 0.3,
+         "work budget retains exactly the three committed substeps");
+    near(result.unprocessedSeconds, 0.2,
+         "work budget returns the exact unprocessed tick remainder");
+    near(result.simulatedSeconds + result.unprocessedSeconds, result.requestedSeconds,
+         "budget-limited tick conserves requested time");
+    near(simulation.matchState().matchClockSeconds, 0.3,
+         "match clock advances only for work-budget commits");
+    near(simulation.players().front().capsule.segmentStart.x, 0.06,
+         "player world state retains the three committed movements");
+}
+
+void testControlledTickRejectsZeroWorkBudget() {
+    MatchSimulationConfig config{};
+    config.maximumPlayerMotionWorkUnitsPerTick = 0U;
+    config.playerMotionControllers = {
+        {52U, {1.0, 2.0, 1.0, 1.0}, 0.0, {}}
+    };
+    MatchSimulationInitialState initial{};
+    initial.ball = {{10.0, 10.0, 10.0}, 0.1};
+    initial.players = {
+        {52U, {{0.0, -0.5, 0.0}, {0.0, 0.5, 1.0}, 0.2}, {{}, 1.0}, {}}
+    };
+    throws([&] { (void)MatchSimulation(config, initial); },
+           "zero controlled-tick work budget is rejected at construction");
+}
+
 int main() {
     testTickIntegratesWorldAndMatchClockTogether();
     testSecondHalfContinuesWorldAndMatchClock();
