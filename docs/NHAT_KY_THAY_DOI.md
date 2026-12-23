@@ -623,3 +623,11 @@
 - Both currently return `Uncertain` without a hit payload, explicitly protecting the fail-closed contract; these tests document a known limitation rather than claiming endpoint-root support.
 - GitHub Actions run #413 SUCCESS on test commit `79cc23fce52a3cd46e58e5794182dbbb3c5ebb00`: Configure PASS, warning-as-error Build PASS and CTest 12/12 PASS on Ubuntu/GCC.
 - Exact endpoint/subdivision root isolation remains open; cross-platform numerical proof, differential/property tests, projection-region proof, contact-geometry enclosure and resting-contact policy remain open. PR #7 remains Draft.
+
+
+## CHG-104 — DOC-093 near-tangent miss scale-invariance regression (2026-12-23)
+
+- Added a near-tangent but strictly positive-clearance capsule miss fixture, scaled uniformly by `1e-150`, `1` and `1e150`. Position, velocity, acceleration and radii are scaled consistently.
+- All three cases must return certified `NoHit`, not `Uncertain` or `Hit`.
+- GitHub Actions run #415 SUCCESS on test commit `98c6fec620957ce4ff7db326d3c2d8dc73679bfe`: Configure PASS, warning-as-error Build PASS and CTest 12/12 PASS on Ubuntu/GCC.
+- Combined with CHG-101, both positive-hit and positive-clearance near-tangent miss scenarios now have wide-scale regression coverage. This is not cross-platform proof; remaining DOC-093 gates stay open and PR #7 remains Draft.
