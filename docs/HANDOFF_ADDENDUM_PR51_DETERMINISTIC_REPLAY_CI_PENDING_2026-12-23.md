@@ -847,3 +847,13 @@ No production source changed. PR #51 remains OPEN / DRAFT / NOT MERGED.
 
 ### Important scope correction
 This regression demonstrates that failed-attempt contact events are not committed, and that reception is applied only on the successful retry's committed contact. It does not demonstrate that a reception candidate is generated inside the failed attempt: current production ordering intentionally does not invoke the reception handler for failed attempts. Preserve this distinction in future reports.
+
+
+### CI #640 — corrected retry acquisition distance
+- Run #640 / ID `51304915563`.
+- Exact feature HEAD: `d3217cc79fc9e4d6958a30d8ff788d30ee721833`.
+- Job ID: `158489037027`.
+- Setup: PASS.
+- Checkout: IN PROGRESS at last poll.
+- Configure / Build / Test: PENDING.
+- Overall: PENDING.
