@@ -135,6 +135,25 @@ void testDecisionIsIndependentOfVisiblePlayerVectorOrder() {
          "permuted visible players preserve target Y");
 }
 
+
+void testDecisionRejectsInconsistentTeamClassification() {
+    auto perception = makePerception();
+    perception.nearestOpponent->teamId = 1U;
+    auto context = makeContext();
+    context.possessionTeamId = 2U;
+    throws([&] { (void)decidePlayerAction(context, perception); },
+           "nearest opponent with observer team ID is rejected");
+}
+
+void testDecisionRejectsOverflowedWorldTarget() {
+    auto context = makeContext();
+    context.playerPosition.x = std::numeric_limits<double>::max();
+    auto perception = makePerception();
+    perception.ball->relativePosition.x = std::numeric_limits<double>::max();
+    throws([&] { (void)decidePlayerAction(context, perception); },
+           "finite relative position that overflows world target is rejected");
+}
+
 }  // namespace
 
 int main() {
