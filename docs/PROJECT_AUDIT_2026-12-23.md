@@ -1,0 +1,68 @@
+# Project-wide audit — 2026-12-23
+
+- **Repository:** `nguyennhk04work-prog/Football-Simulation-Game`
+- **Audit baseline:** `main` at the snapshot inspected on 2026-12-23
+- **Workstream checkpoint:** DOC-100 Phase D11 / PR #18 (kept separate from `main`)
+- **Status:** First audit pass with targeted documentation/CI corrections; not a claim of exhaustive proof or production readiness.
+
+## 1. Corrections applied in this audit branch
+
+1. **Project status report (QLDA-004):** reconciled the approved UE 5.9 prototype decision, the existing portable C++ simulation core, its actual integration limits, and the current AUD-002 coverage counts. Explicitly distinguishes synthetic fixture coverage from empirical validation.
+2. **Roadmap:** corrected the stale statement that constant-acceleration and accelerated sphere-plane support had not been integrated into World-Step. DOC-092/DEC-028 accelerated sphere–translating-capsule integration is now described as an implementation candidate with open numerical/gameplay gates.
+3. **C++ CI:** changed the default core workflow from one Ubuntu runner to a GCC/Clang/MSVC matrix, using the same three compiler families already exercised successfully on the D11 PR branch.
+4. **PR #18 metadata:** updated its validation section to reflect GitHub Actions run #441, which completed successfully on GCC, Clang and MSVC. PR #18 remains Draft and unmerged.
+
+## 2. Confirmed findings and risks
+
+### High — competing DOC-093 implementation branches
+
+- PR #2 (`feat/doc093-interval-certified-ccd`) and PR #7 (`feature/doc093-interval-primitives`) are independent implementations based on different mainline snapshots and have overlapping CCD/interval/World-Step scope.
+- PR #2 reports a three-compiler CI run, but its base is an older main SHA and its branch is behind the current main snapshot.
+- PR #7 is based on the newer main snapshot and reports substantial GCC-only regression coverage; its own description lists cross-platform floating-point behavior, interval-enclosure proof, projection-region proof and resting-contact policy as open.
+- The branches must not be merged one after the other without a deliberate comparison/reconciliation. A single implementation path must be selected after API, proof obligations, test coverage and portability are reviewed.
+
+### High — numerical and gameplay acceptance remain open
+
+- The existing accelerated CCD / World-Step code is an implementation candidate, not a formal numerical certification or gameplay-validated solver.
+- The current World-Step contract still excludes or leaves open general resting-contact/manifold handling, angular response/spin, rotating/deforming player capsules, finite pitch/goal geometry, animation/rig mapping and empirical calibration.
+- A green CI result only verifies the test suite that ran; it cannot establish physical realism or completeness.
+
+### Medium — mainline CI coverage was narrower than the active D11 branch
+
+- At the audit baseline, `.github/workflows/cpp-core-tests.yml` on `main` used only `ubuntu-latest`, while the D11 branch had a GCC/Clang/MSVC matrix and PR #18's run #441 passed all three jobs.
+- This audit branch upgrades the mainline workflow definition to that three-compiler matrix. The new workflow still requires its own CI run to validate the change.
+
+### Medium — project status and roadmap drift
+
+- QLDA-004 described the engine as not yet approved and implied no motion/collision prototype existed, contradicting DEC-026 and later code/CI records.
+- QLDA-004 contained obsolete AUD-002 coverage figures. DOC-074's current inventory records 50/67 production-v0.4 executable synthetic rows, 17/67 typed-draft rows and 0/67 design-only rows; 17/17 typed-draft rows have draft fixtures. These are not empirical validation counts.
+- ROADMAP previously stated accelerated integration had not reached World-Step despite later DOC-092/DEC-028 implementation records.
+
+### Low — D11 PR description was stale
+
+- PR #18's body said GCC/Clang/MSVC CI was pending. Run #441 is completed successfully on all three compiler jobs; the PR body is now corrected.
+- PR #18 adds a focused synthetic regression for restitution 0.35. It does not validate friction, positional correction, external forces, arbitrary contact graphs or gameplay calibration.
+
+## 3. Verified positive checks
+
+- The AUD-002 workbook previously inspected in this project has 88 unique source IDs, 88 unique logical mappings and 88 unique subsystem trace rows, with exact set correspondence. All mappings remain draft/proposed; no empirical validation or runtime binding is authorized by that workbook.
+- PR #18 head SHA: `8a535bf5f1d389db1e9e5b985b9a671bcdaae2c6`; run #441 succeeded on GCC, Clang and MSVC.
+- PR #18 is still OPEN / DRAFT / UNMERGED.
+- PR #17 is the D10 base of PR #18; the D11 branch remains a separate stacked workstream, not a change already present on `main`.
+- CMake defines separate CTest executables for PlayerMotion, BallMotion, Collision, BallPlayerContact, BallInteraction, BallFootAction and WorldStep. The core test inventory is therefore not limited to the first executable listed in CMake.
+
+## 4. Not yet verified / next audit gates
+
+1. Build and run the exact audit branch on all three CI compilers; review any platform-specific failures before considering the CI change complete.
+2. Perform a line-by-line comparison of PR #2 and PR #7, including interval arithmetic assumptions, root isolation, capsule projection regions, API semantics, TOI ordering, and tests. Do not merge either automatically.
+3. Expand adversarial/property/differential tests for CCD and World-Step, especially tangencies, endpoint/projection transitions, scale/conditioning, overflow, initial overlap/touch, repeated contact, simultaneous contacts, and energy/momentum invariants.
+4. Audit all 88 AUD-002 rows against source definitions, measurement contracts, validators and domain decisions; workbook structural correspondence is not proof that every definition is correct.
+5. Reconcile DOC-016/catalogue versions, DOC-100 branch records, decision register, roadmap and QLDA-004 in a separate controlled documentation pass.
+6. Establish a clean clone/build reproducibility check and later an Unreal 5.9 prototype integration/build gate.
+7. Only after numerical and gameplay gates pass, proceed to empirical calibration. Do not unlock OVR/G10 or runtime binding as part of this audit.
+
+## 5. Safety of changes
+
+- No physics runtime behavior, player ratings, OVR/G10, AUD-002 scoring, production schema, database DDL, runtime attribute binding or engine lock decision was changed.
+- No PR was merged and no branch was force-updated.
+- All edits are isolated on this audit branch for review.
