@@ -98,7 +98,7 @@
 - PR #7 head `4034719fb46173277d6c6d19a13d0c08334cdef5`: 104 commits ahead / 14 behind current main; merge state dirty.
 - PR #19 head `0c917d9f82a64f700cad6d474f23f0636b07ba89`: 34 commits ahead / 9 behind current main; merge state dirty.
 - Comparing PR #7 against PR #2 shows 106 commits ahead / 68 behind from their merge base. They remain competing implementations; neither can be merged blindly.
-- Downstream dependency chain: PRs #3–#6 are stacked on PR #2; PRs #8–#18 are stacked on PR #6 (which itself descends from PR #2). Selecting PR #7 therefore requires an explicit reconciliation plan for this downstream work, not merely choosing one CCD PR.
+- Downstream dependency chain: PR #3 is based on #2; #4 on #3; #5 on #4; #6 on #5. PRs #8 and #9 are sibling branches based on #6; PR #10 is based on #9, followed sequentially by #11–#18. PR #7 is independent on main. Selecting PR #7 therefore requires an explicit reconciliation plan for the DOC-094/DOC-098/DOC-099/DOC-100 work, not merely choosing one CCD PR.
 
 ### Additional source findings and isolated corrections on PR #7
 - World-Step could ignore a zero-time initial plane overlap when the ball was separating but inward acceleration could bring it back through the plane. Added a fail-closed `UncertainCCD` guard and regression `testAcceleratedOverlappingPlaneSeparatingThenReturningFailsClosed`.
