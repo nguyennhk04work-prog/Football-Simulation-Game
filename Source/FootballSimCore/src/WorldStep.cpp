@@ -164,14 +164,18 @@ WorldStepResult stepWorld(const WorldStepInput& input) {
                 selected.playerVelocity = {};
                 if (!selected.normalResponse.applied &&
                     !selected.frictionResponse.applied) {
+                    const double separatingSpeed =
+                        impactState.velocity.x * planeHit->contact.normal.x +
+                        impactState.velocity.y * planeHit->contact.normal.y +
+                        impactState.velocity.z * planeHit->contact.normal.z;
                     const double inwardAcceleration =
                         input.ballAcceleration.x * planeHit->contact.normal.x +
                         input.ballAcceleration.y * planeHit->contact.normal.y +
                         input.ballAcceleration.z * planeHit->contact.normal.z;
-                    if (inwardAcceleration < 0.0) {
-                        // A separating initial overlap can turn into a later
-                        // impact under inward acceleration. Do not suppress the
-                        // plane for the rest of this step and silently miss it.
+                    if (separatingSpeed <= 0.0 || inwardAcceleration < 0.0) {
+                        // Ignore a zero-time contact only when motion is proven
+                        // to leave the supporting plane. Tangential/stationary
+                        // overlap or a possible return must fail closed.
                         result.status = WorldStepStatus::UncertainCCD;
                         return result;
                     }
@@ -243,11 +247,21 @@ WorldStepResult stepWorld(const WorldStepInput& input) {
                         : candidate.normalResponse.secondVelocity;
                     if (!candidate.normalResponse.applied &&
                         !candidate.frictionResponse.applied) {
+                        const double relativeNormalSpeed =
+                            (impactState.velocity.x - player.body.velocity.x) *
+                                candidate.hit->contact.normal.x +
+                            (impactState.velocity.y - player.body.velocity.y) *
+                                candidate.hit->contact.normal.y +
+                            (impactState.velocity.z - player.body.velocity.z) *
+                                candidate.hit->contact.normal.z;
                         const double inwardAcceleration =
                             input.ballAcceleration.x * candidate.hit->contact.normal.x +
                             input.ballAcceleration.y * candidate.hit->contact.normal.y +
                             input.ballAcceleration.z * candidate.hit->contact.normal.z;
-                        if (inwardAcceleration < 0.0) {
+                        if (relativeNormalSpeed <= 0.0 || inwardAcceleration < 0.0) {
+                            // A zero-time overlap is ignored only if the pair is
+                            // strictly separating and cannot turn back during
+                            // this constant-acceleration step.
                             result.status = WorldStepStatus::UncertainCCD;
                             return result;
                         }
