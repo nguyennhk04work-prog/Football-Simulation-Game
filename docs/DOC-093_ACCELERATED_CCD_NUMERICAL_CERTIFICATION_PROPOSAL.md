@@ -210,3 +210,13 @@ Phạm vi duyệt cho phép tiếp tục implementation, regression và sửa l�
 - GitHub Actions run #409 (run ID `51207158736`) on head `0e899b042c33a7ab092448930a8e0d00ba57bc36`: Configure PASS, warning-as-error Build PASS, CTest 12/12 PASS.
 - This is a successful regression on Ubuntu/GCC only. It does not establish a general proof for all representable magnitudes, compilers or floating-point libraries. Differential/property testing, endpoint/tangency handling, projection-region proof, contact-geometry enclosure and resting-contact policy remain open.
 - PR #7 remains Draft; do not merge or claim production certification from this single CI environment.
+
+
+### Phase 5 axis-permutation and endpoint-reversal regression — CI run #411 (2026-12-23)
+
+- Added metamorphic tests that rotate the capsule segment axis from Z to Y while preserving the same relative impact geometry, and reverse the capsule endpoint order.
+- Both transformations must preserve the certified `Hit` classification and return a TOI bracket enclosing the same analytic normalized impact time.
+- GitHub Actions run #411 (run ID `51207372605`) on head `a969b989c5d99606c14190eacbbb1db8ab22d28f`: Configure PASS, warning-as-error Build PASS, CTest 12/12 PASS.
+- Together with run #409, scale invariance is now covered at `1e-150`, `1`, and `1e150`; axis permutation and endpoint reversal also pass on Ubuntu/GCC.
+- These are targeted metamorphic regressions, not proof across all floating-point implementations. Differential/property tests, exact endpoint/tangency treatment, projection-region proof, interval enclosure of contact geometry and resting-contact policy remain open.
+- PR #7 remains Draft and is not production-certified.
