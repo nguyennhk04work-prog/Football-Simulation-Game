@@ -645,6 +645,58 @@ void testMatchSimulationAcquiresAndRetainsPossessionFromCommittedContact() {
            "tick exposes possession retention event");
 }
 
+void testCommittedReceiverContactAppliesControlledFirstTouchBeforePossession() {
+    MatchSimulationConfig config{};
+    config.match.halfDurationSeconds = 2.0;
+    config.restitution = 1.0;
+    config.frictionCoefficient = 0.0;
+    config.maxContactIterations = 8U;
+    config.ballPossession = BallPossessionConfig{0.2, 0.6, 0.5, 2.0, 0.0};
+    config.ballReception = BallReceptionConfig{1.0, 0.25};
+
+    MatchSimulationInitialState initial{};
+    initial.ball = {{-1.0, 0.0, 0.0}, 0.25};
+    initial.ballBody = {{2.0, 0.0, 0.0}, 1.0};
+    initial.players = {
+        {10U, {{0.0, -0.5, 0.0}, {0.0, 0.5, 0.0}, 0.25},
+         {{}, 0.0}, {}, 7U}
+    };
+
+    MatchSimulation simulation(config, initial);
+    simulation.kickOff();
+    const auto tick = simulation.tick(0.5);
+
+    expect(!tick.events.empty(),
+           "first touch is driven by committed physical contact events");
+    expect(simulation.ballPossessionState().ownerPlayerId &&
+           *simulation.ballPossessionState().ownerPlayerId == 10U,
+           "controlled first touch brings the receiver within acquisition speed threshold");
+    near(simulation.ballBody().velocity.x, -0.5,
+         "first touch applies explicit relative-velocity retention");
+    expect(!tick.possessionEvents.empty() &&
+           tick.possessionEvents.back().transition == BallPossessionTransition::Acquired,
+           "controlled first touch and possession acquisition commit in the same tick");
+}
+
+void testReceptionCalibrationRequiresPossessionAndValidMassAndRetention() {
+    MatchSimulationConfig config{};
+    config.match.halfDurationSeconds = 2.0;
+    config.ballReception = BallReceptionConfig{1.0, 0.5};
+    MatchSimulationInitialState initial{};
+    initial.ball = {{}, 0.1};
+    initial.ballBody = {{}, 1.0};
+    throws([&] { MatchSimulation invalid(config, initial); },
+           "controlled first touch requires possession tracking");
+
+    config.ballPossession = BallPossessionConfig{0.2, 1.0, 0.5, 2.0, 0.0};
+    config.ballReception = BallReceptionConfig{0.0, 0.5};
+    throws([&] { MatchSimulation invalid(config, initial); },
+           "first touch rejects non-positive ball mass");
+    config.ballReception = BallReceptionConfig{1.0, 1.5};
+    throws([&] { MatchSimulation invalid(config, initial); },
+           "first touch rejects retention outside [0,1]");
+}
+
 void testMatchSimulationDoesNotAcquireFromProximityWithoutContact() {
     MatchSimulationConfig config{};
     config.match.halfDurationSeconds = 2.0;
@@ -943,6 +995,8 @@ int main() {
     testControlledTickStopsWhenRemainingTimeCannotRepresentSubstepProgress();
     testMatchSimulationBuildsPerceptionFromCommittedWorldAndTeamState();
     testMatchSimulationAcquiresAndRetainsPossessionFromCommittedContact();
+    testCommittedReceiverContactAppliesControlledFirstTouchBeforePossession();
+    testReceptionCalibrationRequiresPossessionAndValidMassAndRetention();
     testMatchSimulationDoesNotAcquireFromProximityWithoutContact();
     testMatchSimulationDecisionQueryMovesTowardBallWithoutPossession();
     testMatchSimulationDecisionQueryUsesAuthoritativePossessionAndTeamIdentity();

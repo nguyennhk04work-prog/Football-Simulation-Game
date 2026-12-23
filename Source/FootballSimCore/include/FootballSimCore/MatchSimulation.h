@@ -43,6 +43,8 @@ struct MatchSimulationConfig {
     std::size_t maximumPlayerMotionWorkUnitsPerTick{4096U};
     // Optional possession tracking; thresholds are explicit caller calibration.
     std::optional<BallPossessionConfig> ballPossession{};
+    // Optional controlled first touch; requires possession tracking.
+    std::optional<BallReceptionConfig> ballReception{};
 };
 
 struct MatchSimulationInitialState {
@@ -104,6 +106,13 @@ struct MatchShotExecutionResult {
 struct TrapExecutionConfig {
     double ballMass{};
     double trapVelocityRetention{};
+};
+
+// Explicit calibration for a first touch after committed ball/player contact.
+// This is distinct from executeTrap, which is an action by the current owner.
+struct BallReceptionConfig {
+    double ballMass{};
+    double velocityRetention{};
 };
 
 struct BallPossessionEvent {

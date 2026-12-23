@@ -116,6 +116,62 @@ namespace {
     return candidates;
 }
 
+[[nodiscard]] bool applyControlledFirstTouch(
+    const BallReceptionConfig& reception,
+    const BallPossessionConfig& possession,
+    const BallPossessionState& currentPossession,
+    const SphereCollider& ball,
+    CollisionBodyState& ballBody,
+    const std::vector<WorldPlayerBody>& players,
+    const std::vector<WorldContactEvent>& events,
+    std::uint64_t ballId
+) {
+    const auto candidates = makePossessionCandidates(
+        ball, ballBody, players, events, ballId);
+    const BallPossessionCandidate* selected = nullptr;
+    for (const auto& candidate : candidates) {
+        if (!candidate.hadPhysicalContact ||
+            candidate.distanceToBall > possession.acquisitionMaxDistance ||
+            candidate.contactImpulse < possession.minimumContactImpulse ||
+            (currentPossession.ownerPlayerId &&
+             candidate.playerId == *currentPossession.ownerPlayerId)) {
+            continue;
+        }
+        if (selected == nullptr ||
+            candidate.relativeSpeed < selected->relativeSpeed ||
+            (candidate.relativeSpeed == selected->relativeSpeed &&
+             (candidate.distanceToBall < selected->distanceToBall ||
+              (candidate.distanceToBall == selected->distanceToBall &&
+               candidate.playerId < selected->playerId)))) {
+            selected = &candidate;
+        }
+    }
+    if (selected == nullptr) {
+        return false;
+    }
+
+    const auto receiver = std::find_if(
+        players.begin(), players.end(),
+        [&](const WorldPlayerBody& player) { return player.id == selected->playerId; });
+    if (receiver == players.end()) {
+        throw std::logic_error("first-touch receiver disappeared from committed world state");
+    }
+
+    const BallActionResult action = applyBallAction({
+        BallActionType::Trap,
+        {ball.center, ballBody.velocity},
+        receiver->body.velocity,
+        {},
+        reception.ballMass,
+        reception.velocityRetention
+    });
+    if (!action.applied) {
+        return false;
+    }
+    ballBody.velocity = action.ball.velocity;
+    return true;
+}
+
 [[nodiscard]] bool near(double a, double b) noexcept {
     return std::abs(a - b) <= 1e-9 * std::max({1.0, std::abs(a), std::abs(b)});
 }
@@ -161,6 +217,18 @@ MatchSimulation::MatchSimulation(
     }
     if (config_.ballPossession) {
         (void)updateBallPossession(*config_.ballPossession, BallPossessionInput{});
+    }
+    if (config_.ballReception) {
+        if (!config_.ballPossession) {
+            throw std::invalid_argument("controlled first touch requires configured possession tracking");
+        }
+        if (!std::isfinite(config_.ballReception->ballMass) ||
+            config_.ballReception->ballMass <= 0.0 ||
+            !std::isfinite(config_.ballReception->velocityRetention) ||
+            config_.ballReception->velocityRetention < 0.0 ||
+            config_.ballReception->velocityRetention > 1.0) {
+            throw std::invalid_argument("ball reception calibration is invalid");
+        }
     }
 
     if (!config_.playerMotionControllers.empty()) {
@@ -245,7 +313,14 @@ MatchSimulationTickResult MatchSimulation::tick(double deltaSeconds) {
     if (playerMotion_.empty()) {
         const WorldStepInput worldInput = makeWorldInput(
             config_, requestedWorldSeconds, ball_, ballBody_, players_);
-        const WorldStepResult worldResult = stepWorld(worldInput);
+        WorldStepResult worldResult = stepWorld(worldInput);
+        if (config_.ballReception && config_.ballPossession &&
+            worldResult.elapsedSeconds > 0.0) {
+            (void)applyControlledFirstTouch(
+                *config_.ballReception, *config_.ballPossession, ballPossession_,
+                worldResult.ball, worldResult.ballBody, worldResult.players,
+                worldResult.events, config_.ballId);
+        }
         BallPossessionState nextPossession = ballPossession_;
         std::vector<BallPossessionEvent> possessionEvents{};
         if (config_.ballPossession && worldResult.elapsedSeconds > 0.0) {
@@ -344,7 +419,7 @@ MatchSimulationTickResult MatchSimulation::tick(double deltaSeconds) {
             const WorldStepInput worldInput = makeWorldInput(
                 config_, attemptSeconds, ball_, ballBody_, candidatePlayers);
             ++workUnits;
-            const WorldStepResult worldResult = stepWorld(worldInput);
+            WorldStepResult worldResult = stepWorld(worldInput);
 
             if (worldResult.status == WorldStepStatus::Completed &&
                 near(worldResult.elapsedSeconds, attemptSeconds)) {
@@ -385,6 +460,13 @@ MatchSimulationTickResult MatchSimulation::tick(double deltaSeconds) {
                 for (auto event : worldResult.events) {
                     event.timeSeconds += simulated;
                     nextCommittedEvents.push_back(event);
+                }
+
+                if (config_.ballReception && config_.ballPossession) {
+                    (void)applyControlledFirstTouch(
+                        *config_.ballReception, *config_.ballPossession, ballPossession_,
+                        worldResult.ball, worldResult.ballBody, worldResult.players,
+                        worldResult.events, config_.ballId);
                 }
 
                 BallPossessionState nextPossession = ballPossession_;
