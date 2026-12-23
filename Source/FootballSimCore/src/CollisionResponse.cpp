@@ -86,6 +86,11 @@ CollisionImpulseResult resolveNormalImpulse(
     if (!std::isfinite(impulseMagnitude)) {
         throw std::overflow_error("normal impulse magnitude overflowed");
     }
+    // A mathematically positive impulse can underflow to zero in binary64.
+    // Do not report a response as applied when no representable impulse exists.
+    if (impulseMagnitude == 0.0) {
+        return result;
+    }
 
     const Vec3 impulse = multiply(unitContact.normal, impulseMagnitude);
     result.firstVelocity = add(first.velocity, multiply(impulse, first.inverseMass));
