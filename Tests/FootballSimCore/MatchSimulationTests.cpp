@@ -810,6 +810,10 @@ void testExecutePlayerDecisionRejectsMissingControllerAndInvalidDistances() {
         (void)simulation.executePlayerDecision(
             999U, {10.0, 6.28318530717958647692}, {}, {0.5, 2.0});
     }, "decision execution rejects players without motion controllers");
+    throws([&] {
+        (void)simulation.executePlayerDecision(
+            999U, {10.0, 6.28318530717958647692}, {}, {2.0, 1.0});
+    }, "decision execution rejects braking distance below arrival radius");
 }
 
 int main() {
