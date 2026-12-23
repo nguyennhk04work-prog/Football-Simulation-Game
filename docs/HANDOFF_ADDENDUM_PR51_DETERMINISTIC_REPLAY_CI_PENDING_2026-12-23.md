@@ -1101,3 +1101,13 @@ This regression demonstrates that failed-attempt contact events are not committe
 - Re-check PR checks / commit workflow runs; do not assume CI has started or passed.
 - Once a run appears, verify exact HEAD (expected final branch HEAD `4b093705caf5ac1b3f8b6f0d5790c76506f177a6`), then poll to terminal status and require all 17/17 CTest targets PASS.
 - No merge. PR #51 must pass on exact HEAD before moving to PR #52.
+
+
+### CI after retained-event fix discovered via PR check-runs
+- PR #51 head is confirmed as `4b093705caf5ac1b3f8b6f0d5790c76506f177a6`; base remains `2c6ce78cc094e1a0ed87c34255476d16d67d2d09`.
+- PR remains OPEN and DRAFT.
+- GitHub check-run ID: `158497222925`; workflow run ID: `51307323035`.
+- Exact checked HEAD: `4b093705caf5ac1b3f8b6f0d5790c76506f177a6`.
+- Latest poll: Configure PASS; Build IN PROGRESS; Test PENDING.
+- Note: `fetch_commit_workflow_runs` returned no runs, but the PR's check-runs endpoint revealed the active Actions run. For future discovery, inspect PR head commit check-runs if commit workflow listing is empty.
+- Next: poll run `51307323035` to terminal; fetch logs and require 17/17 CTest PASS.
