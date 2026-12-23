@@ -185,6 +185,80 @@ void testFrictionImpulseRejectsInvalidCoefficients() {
     }, "negative friction coefficient is rejected");
 }
 
+void testNormalImpulseDotProductAvoidsIntermediateOverflow() {
+    const double maximum = std::numeric_limits<double>::max();
+    const double component = 1.0 / std::sqrt(3.0);
+    const auto result = resolveNormalImpulse(
+        {{-maximum, -maximum, -0.5 * maximum}, 1.0},
+        {{0.0, 0.0, 0.0}, 1.0},
+        {{component, component, -component}, {}, 0.0},
+        0.0
+    );
+    expect(result.applied,
+           "finite normal dot product is not rejected due to intermediate sum overflow");
+    expect(std::isfinite(result.impulseMagnitude),
+           "scaled normal dot product produces a finite impulse");
+    expectNear(result.impulseMagnitude / (component * maximum), 0.75,
+               "scaled normal dot product preserves the finite mathematical result");
+    expect(result.firstVelocity.isFinite() && result.secondVelocity.isFinite(),
+           "finite dot-product regression keeps both updated velocities representable");
+}
+
+void testNormalImpulseDoesNotReportRoundedAwayVelocityChanges() {
+    const double base = 1e308;
+    const double lower = std::nextafter(base, -std::numeric_limits<double>::infinity());
+    const double component = 1.0 / std::sqrt(6.0);
+    const auto result = resolveNormalImpulse(
+        {{lower, base, base}, 1.0},
+        {{0.0, 0.0, 0.0}, 0.0},
+        {{component, component, -2.0 * component}, {}, 0.0},
+        0.0
+    );
+    expect(result.impulseMagnitude > 0.0,
+           "mathematical normal impulse remains positive in the rounding-limit case");
+    expect(result.firstVelocity.x == lower &&
+           result.firstVelocity.y == base &&
+           result.firstVelocity.z == base,
+           "sub-ULP normal response leaves the representable velocity unchanged");
+    expect(!result.applied,
+           "normal response is not reported as applied when every velocity delta rounds to zero");
+}
+
+void testFrictionImpulseDoesNotReportRoundedAwayVelocityChanges() {
+    const double base = 1e308;
+    const double smallest = std::numeric_limits<double>::denorm_min();
+    const auto result = resolveFrictionImpulse(
+        {{base, 0.0, 0.0}, 1.0},
+        {{0.0, 0.0, 0.0}, 0.0},
+        {{0.0, 1.0, 0.0}, {}, 0.0},
+        smallest, 1.0
+    );
+    expect(result.impulseMagnitude == smallest,
+           "friction impulse remains positive at the subnormal Coulomb limit");
+    expect(result.firstVelocity.x == base && result.secondVelocity.x == 0.0,
+           "sub-ULP friction response leaves both velocities unchanged");
+    expect(!result.applied,
+           "friction response is not reported as applied when every velocity delta rounds to zero");
+}
+
+void testNormalImpulseAvoidsIntermediateOverflowInVelocityUpdate() {
+    const double magnitude = 1e308;
+    const auto result = resolveNormalImpulse(
+        {{-magnitude, 0.0, 0.0}, magnitude},
+        {{0.0, 0.0, 0.0}, 0.0},
+        {{1.0, 0.0, 0.0}, {}, 0.0},
+        1.0
+    );
+    expect(result.applied,
+           "normal response applies a representable final velocity after an oversized intermediate delta");
+    expectNear(result.impulseMagnitude, 2.0,
+               "extreme inverse mass produces the expected finite impulse magnitude");
+    expect(std::isfinite(result.firstVelocity.x),
+           "fused normal velocity update avoids intermediate overflow");
+    expectNear(result.firstVelocity.x / magnitude, 1.0,
+               "fused normal velocity update preserves the finite final velocity");
+}
+
 void testNormalImpulseEqualMassHeadOnAndMomentum() {
     const auto result = resolveNormalImpulse(
         {{2.0, 0.0, 0.0}, 1.0},
@@ -862,6 +936,10 @@ int main() {
     testNormalImpulseAvoidsIntermediateNumeratorOverflow();
     testNormalImpulsePreservesSubnormalAfterMassScaling();
     testNormalImpulseUnderflowIsReportedAsNoOp();
+    testNormalImpulseDotProductAvoidsIntermediateOverflow();
+    testNormalImpulseDoesNotReportRoundedAwayVelocityChanges();
+    testFrictionImpulseDoesNotReportRoundedAwayVelocityChanges();
+    testNormalImpulseAvoidsIntermediateOverflowInVelocityUpdate();
     testNormalImpulseEqualMassHeadOnAndMomentum();
     testNormalImpulseInelasticAndStaticBody();
     testNormalImpulseSkipsSeparatingAndBothStatic();
