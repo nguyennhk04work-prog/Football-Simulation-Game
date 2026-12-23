@@ -325,6 +325,8 @@ void testAdaptiveRetryDiscardsPartialAttemptAndConservesTickTime() {
     config.maximumPlayerMotionSubstepSeconds = 1.0;
     config.minimumPlayerMotionSubstepSeconds = 0.125;
     config.maximumPlayerMotionRetries = 1U;
+    config.ballPossession = BallPossessionConfig{0.2, 0.6, 0.5, 2.0, 0.0};
+    config.ballReception = BallReceptionConfig{1.0, 0.5};
     config.playerMotionControllers = {
         {5U, {0.0, 0.0, 0.0, 0.0}, 0.0, {{}, std::nullopt, 0.0}}
     };
@@ -334,7 +336,7 @@ void testAdaptiveRetryDiscardsPartialAttemptAndConservesTickTime() {
     initial.ballBody = {{4.0, 0.0, 0.0}, 1.0};
     initial.players = {
         {5U, {{2.0, -1.0, 0.0}, {2.0, 1.0, 0.0}, 0.25},
-         {{}, 0.0}, {}}
+         {{}, 0.0}, {}, 7U}
     };
 
     MatchSimulation simulation(config, initial);
@@ -359,6 +361,21 @@ void testAdaptiveRetryDiscardsPartialAttemptAndConservesTickTime() {
         near(result.events[1].timeSeconds, 0.9375,
              "retried substep event time is offset by committed time");
     }
+    expect(result.possessionEvents.size() == 1U,
+           "discarded-attempt reception does not leak or duplicate possession events");
+    if (result.possessionEvents.size() == 1U) {
+        expect(result.possessionEvents.front().transition == BallPossessionTransition::Acquired,
+               "only the committed retry publishes possession acquisition");
+        expect(result.possessionEvents.front().newOwnerPlayerId &&
+               *result.possessionEvents.front().newOwnerPlayerId == 5U,
+               "committed retry publishes the expected receiver");
+    }
+    expect(simulation.ballPossessionState().ownerPlayerId &&
+           *simulation.ballPossessionState().ownerPlayerId == 5U,
+           "possession state is committed exactly for the retry receiver");
+    near(simulation.ballBody().velocity.x, 2.0,
+         "first touch is applied once before the later elastic plane rebound");
+
     near(simulation.matchState().matchClockSeconds, 1.0,
          "match clock advances only by fully committed adaptive substeps");
 }
