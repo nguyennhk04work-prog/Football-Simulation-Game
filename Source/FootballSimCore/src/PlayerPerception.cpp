@@ -93,15 +93,17 @@ PlayerPerceptionSnapshot perceivePlayer(
     const double ballDistance = checkedDistance(ballRelativePosition);
     const double ballBearing = bearingFromHeading(
         ballRelativePosition, input.motion.headingRadians);
+    const Vec2 ballRelativeVelocity{
+        input.ballVelocity.x - input.motion.velocity.x,
+        input.ballVelocity.y - input.motion.velocity.y
+    };
+    validateVector(ballRelativeVelocity, "ball relative velocity must be finite");
     if (isVisible(ballDistance, ballBearing, config)) {
         result.ball = PerceivedBall{
             ballDistance,
             ballBearing,
             ballRelativePosition,
-            {
-                input.ballVelocity.x - input.motion.velocity.x,
-                input.ballVelocity.y - input.motion.velocity.y
-            }
+            ballRelativeVelocity
         };
     }
 
@@ -118,16 +120,18 @@ PlayerPerceptionSnapshot perceivePlayer(
             continue;
         }
 
+        const Vec2 relativeVelocity{
+            player.velocity.x - input.motion.velocity.x,
+            player.velocity.y - input.motion.velocity.y
+        };
+        validateVector(relativeVelocity, "relative player velocity must be finite");
         result.visiblePlayers.push_back({
             player.playerId,
             player.teamId,
             distance,
             bearing,
             relativePosition,
-            {
-                player.velocity.x - input.motion.velocity.x,
-                player.velocity.y - input.motion.velocity.y
-            }
+            relativeVelocity
         });
     }
 
