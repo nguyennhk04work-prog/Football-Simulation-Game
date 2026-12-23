@@ -1,6 +1,6 @@
-# QLDA-007 — Lộ trình thực thi sản phẩm và tiêu chí nghiệm thu
+# DOC-097 — Lộ trình thực thi sản phẩm và tiêu chí nghiệm thu
 
-- **Mã tài liệu:** QLDA-007
+- **Mã tài liệu:** DOC-097
 - **Phiên bản:** 1.0.0
 - **Trạng thái:** ĐỀ XUẤT TRIỂN KHAI — không thay thế roadmap/decision đã duyệt
 - **Ngày lập:** 2026-12-23
