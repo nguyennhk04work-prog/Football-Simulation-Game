@@ -19,6 +19,10 @@ namespace {
     return {value.x * scalar, value.y * scalar, value.z * scalar};
 }
 
+[[nodiscard]] bool velocityChanged(const Vec3& before, const Vec3& after) noexcept {
+    return before.x != after.x || before.y != after.y || before.z != after.z;
+}
+
 [[nodiscard]] double dot(const Vec3& a, const Vec3& b) noexcept {
     // Normalize both vectors before summation so same-sign products cannot
     // overflow before opposite-sign terms cancel. Restore the combined scale
@@ -151,7 +155,8 @@ CollisionImpulseResult resolveNormalImpulse(
         throw std::overflow_error("collision response velocity overflowed");
     }
     result.impulseMagnitude = impulseMagnitude;
-    result.applied = true;
+    result.applied = velocityChanged(first.velocity, result.firstVelocity) ||
+                     velocityChanged(second.velocity, result.secondVelocity);
     return result;
 }
 
@@ -218,7 +223,8 @@ CollisionImpulseResult resolveFrictionImpulse(
         throw std::overflow_error("friction response overflowed");
     }
     result.impulseMagnitude = impulseMagnitude;
-    result.applied = impulseMagnitude > 0.0;
+    result.applied = velocityChanged(first.velocity, result.firstVelocity) ||
+                     velocityChanged(second.velocity, result.secondVelocity);
     return result;
 }
 
