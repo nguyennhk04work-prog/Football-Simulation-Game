@@ -251,3 +251,45 @@ Next:
 - Poll exact-head CI for `538f51151ca638882b5ea3ebde8ae8c37db82099`.
 - If fixture assertions fail, inspect test logs and correct fixture assumptions.
 - Continue persistent-contact multi-substep and adaptive retry rollback tests after this regression passes.
+
+
+---
+
+## Session update — CI #633 failure and transfer fixture correction
+
+Date: 2026-12-23
+
+### CI #633 — FAILED
+Run ID: `51300617942`
+PR source HEAD tested: `538f51151ca638882b5ea3ebde8ae8c37db82099`
+PR merge ref checked out by Actions: `0796e36f2a21d91aa449d13c02ec88ca4ddf7121`
+
+- Configure: PASS
+- Build: PASS
+- Test: FAIL
+- 16/17 CTest targets passed.
+- Only `match_simulation_tests` failed, with three assertions in `testOpponentContactTransfersAfterCurrentOwnerFailsRetention`.
+
+Log analysis:
+The test advanced the world for 3.5 seconds after the opponent collision. The ball had already moved away from the opponent by the end of the observation window. The implementation intentionally derives possession candidates from the committed end-of-step state and its contact events; the fixture therefore did not leave the receiver within acquisition range for the possession update. This was an invalid observation-window assumption in the test, not a compile failure.
+
+### Fixture correction
+Commit:
+`a9150a28584b3e58a9f4291dccee8122f847cd6e`
+
+Changed the post-acquisition tick duration in the transfer test from 3.5 seconds to 2.05 seconds, keeping the committed opponent contact and final ball state inside the receiver's acquisition window. Assertions remain unchanged:
+- player 20 becomes owner;
+- exactly one Transferred event from 10 to 20;
+- controlled first-touch velocity retention.
+
+Latest PR HEAD:
+`a9150a28584b3e58a9f4291dccee8122f847cd6e`
+
+No workflow run was returned for this exact SHA when checked. CI must be polled and inspected before claiming success.
+
+PR remains OPEN / DRAFT / NOT MERGED. No merge action performed.
+
+### Next
+1. Poll exact-head CI for `a9150a28584b3e58a9f4291dccee8122f847cd6e`.
+2. If transfer test passes, proceed to persistent-contact multi-substep and adaptive retry rollback tests.
+3. Keep CI #633 failure documented; do not erase or relabel it as success.
