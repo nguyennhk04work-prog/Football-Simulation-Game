@@ -6,6 +6,7 @@
 #include <string_view>
 
 using namespace footballsim::detail;
+using footballsim::Vec3;
 
 namespace {
 int failures = 0;
