@@ -9,7 +9,7 @@ using namespace footballsim;
 namespace {
 int failures = 0;
 void expect(bool value, std::string_view message) {
-    if (!value) { ++failures; std::cerr << "FAIL: " << message << '\n'; }
+    if (!value) { ++failures; std::cerr << "FAIL: " << message << '\\n'; }
 }
 void near(double actual, double expected, std::string_view message) {
     expect(std::abs(actual - expected) < 1e-9, message);
@@ -75,15 +75,87 @@ void testInvalidTickAndAbandonment() {
          "abandonment preserves synchronized match time");
     throws([&] { (void)simulation.tick(0.1); }, "abandoned match cannot tick");
 }
+void testContactIterationLimitPreservesPartialProgressAndClockSync() {
+    MatchSimulationConfig config{};
+    config.match.halfDurationSeconds = 2.0;
+    config.restitution = 0.0;
+    config.frictionCoefficient = 0.0;
+    config.maxContactIterations = 1U;
+
+    MatchSimulationInitialState initial{};
+    initial.ball = {{-5.0, 0.0, 0.0}, 0.25};
+    initial.ballBody = {{10.0, 0.0, 0.0}, 1.0};
+    initial.players = {
+        {1U, {{-2.0, -1.0, 0.0}, {-2.0, 1.0, 0.0}, 0.25},
+         {{4.0, 0.0, 0.0}, 1.0}, {}},
+        {2U, {{2.0, -1.0, 0.0}, {2.0, 1.0, 0.0}, 0.25},
+         {{}, 0.0}, {}}
+    };
+
+    MatchSimulation simulation(config, initial);
+    simulation.kickOff();
+    const auto tick = simulation.tick(1.0);
+
+    expect(tick.worldStatus == WorldStepStatus::ContactIterationLimitReached,
+           "contact iteration budget exhaustion is surfaced by match tick");
+    expect(tick.simulatedSeconds > 0.0 && tick.simulatedSeconds < 1.0,
+           "iteration-limited tick reports positive partial progress");
+    expect(tick.unprocessedSeconds > 0.0,
+           "iteration-limited tick returns the unprocessed duration");
+    near(tick.simulatedSeconds + tick.unprocessedSeconds, 1.0,
+         "partial progress and unprocessed time conserve requested tick duration");
+    near(simulation.matchState().matchClockSeconds, tick.simulatedSeconds,
+         "match clock advances only by accepted partial world progress");
+    near(simulation.matchState().periodClockSeconds, tick.simulatedSeconds,
+         "period clock remains synchronized after contact iteration limit");
+    expect(!tick.events.empty(),
+           "partial progress retains contact events already processed");
+}
+
+void testRejectedWorldStepRollsBackAllPersistentSimulationState() {
+    MatchSimulationConfig config{};
+    config.match.halfDurationSeconds = 2.0;
+    config.restitution = 0.5;
+    config.frictionCoefficient = 0.0;
+    config.maxContactIterations = 4U;
+
+    MatchSimulationInitialState initial{};
+    initial.ball = {{3.0, 4.0, 5.0}, 0.25};
+    initial.ballBody = {{1.0, 2.0, 3.0}, 1.0};
+    initial.players = {
+        {1U, {{0.0, -1.0, 0.0}, {0.0, 1.0, 0.0}, 0.0},
+         {{}, 0.0}, {}}
+    };
+
+    MatchSimulation simulation(config, initial);
+    simulation.kickOff();
+    throws([&] { (void)simulation.tick(0.5); },
+           "invalid world input is rejected before simulation state commit");
+
+    near(simulation.matchState().matchClockSeconds, 0.0,
+         "rejected world step does not advance match clock");
+    near(simulation.matchState().periodClockSeconds, 0.0,
+         "rejected world step does not advance period clock");
+    near(simulation.ball().center.x, 3.0,
+         "rejected world step preserves ball position");
+    near(simulation.ball().center.y, 4.0,
+         "rejected world step preserves all ball position components");
+    near(simulation.ballBody().velocity.x, 1.0,
+         "rejected world step preserves ball velocity");
+    near(simulation.players().front().capsule.radius, 0.0,
+         "rejected world step preserves invalid caller-provided player state");
+}
 }
 int main() {
     testTickIntegratesWorldAndMatchClockTogether();
     testSecondHalfContinuesWorldAndMatchClock();
     testInvalidTickAndAbandonment();
+    testContactIterationLimitPreservesPartialProgressAndClockSync();
+    testRejectedWorldStepRollsBackAllPersistentSimulationState();
     if (failures != 0) {
-        std::cerr << failures << " test assertion(s) failed\n";
+        std::cerr << failures << " test assertion(s) failed\\n";
         return 1;
     }
-    std::cout << "Match simulation: all tests passed\n";
+    std::cout << "Match simulation: all tests passed\\n";
     return 0;
 }
