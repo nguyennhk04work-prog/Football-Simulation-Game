@@ -337,6 +337,61 @@ No PR was merged. No code was pushed to main.
 
 ---
 
+## 6A. Existing PlayerMotion module — inspected in this session
+
+This is an important correction to the roadmap: **PlayerMotion already exists as a standalone module**. The next task is integration into the match/world tick, not writing a new movement simulator from scratch.
+
+Files:
+- `Source/FootballSimCore/include/FootballSimCore/PlayerMotion.h`
+- `Source/FootballSimCore/src/PlayerMotion.cpp`
+- `Tests/FootballSimCore/PlayerMotionTests.cpp`
+
+Current public types:
+- `Vec2 { double x, y; length(); isFinite(); }`
+- `PlayerMotionState { Vec2 position; Vec2 velocity; double headingRadians; }`
+- `MovementInput { Vec2 requestedAcceleration; optional<double> desiredHeadingRadians; double brakingIntensity; }`
+- `MovementConfig { maxAcceleration; maxSpeed; maxTurnRateRadiansPerSecond; maxBrakingDeceleration; }`
+- `PlayerMotionSimulator(MovementConfig)`
+- `step(state, input, dtSeconds) -> PlayerMotionState`
+- `config() const`
+
+Observed movement semantics:
+- Semi-implicit Euler: velocity is updated before position.
+- Requested acceleration is magnitude-clamped to configured maximum.
+- Velocity magnitude is clamped to maximum speed.
+- Braking is normalized to [0,1], opposes post-acceleration velocity, and cannot reverse it.
+- Desired heading follows the shortest angular path and is clamped by max turn rate times dt.
+- All key inputs/configuration are validated; non-finite output throws overflow_error.
+- Caller owns the fixed-step schedule; simulator requires positive dt.
+
+Existing PlayerMotion tests cover:
+- Semi-implicit integration.
+- Acceleration cap.
+- Speed cap.
+- Zero input preserving momentum.
+- Deterministic replay.
+- Full and partial braking, no reversal.
+- Braking input validation.
+- Heading wrap/shortest path, turn-rate limit, no-target behavior.
+- Invalid config, dt and non-finite input.
+
+### Integration gap — next task
+
+PlayerMotion is not yet connected to `MatchSimulation` or `WorldStep`. The current world model uses `Vec3` positions/velocities and translating `CapsuleCollider`; PlayerMotion is 2D `Vec2`. Do not silently assume a coordinate mapping or silently overwrite physics results.
+
+Before implementation:
+1. Inspect `BallMotion.h` for the canonical `Vec3` definition and coordinate conventions used by existing tests.
+2. Define an explicit field-plane mapping for PlayerMotion (likely XY, with capsule Z/height preserved), and document/test it.
+3. Add per-player control-intent and movement-config/state ownership to a suitable orchestration layer; avoid storing AI decisions inside the physics body.
+4. Compute desired movement deterministically for a fixed dt, then feed resulting planar velocity into WorldStep player bodies.
+5. Let WorldStep resolve ball/player collision and update final body velocity/capsule translation. Reconcile the resulting world state back into PlayerMotion state without discarding collision impulses.
+6. Ensure capsule endpoints translate consistently with planar displacement; preserve vertical geometry.
+7. Decide explicitly how heading affects capsule orientation. Current WorldStep does not rotate capsules, so do not claim heading-driven collision geometry until rotation support exists.
+8. Add multi-player integration tests: stable player ID ordering, no-intent momentum, acceleration/speed/braking caps, collision impulse feedback, and deterministic replay.
+9. Test failure/rollback semantics across both motion integration and WorldStep before committing state.
+
+Do not merely call PlayerMotion and then discard its state. Do not run PlayerMotion after WorldStep in a way that overwrites collision-resolved velocity. The update order and state reconciliation are the central architectural design questions.
+
 ## 7. Immediate next engineering work
 
 ### Phase A — close out current match tick foundation
