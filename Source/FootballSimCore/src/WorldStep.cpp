@@ -276,6 +276,24 @@ WorldStepResult stepWorld(const WorldStepInput& input) {
                 if (candidate.hit) {
                     candidateLower = candidate.hit->timeFraction;
                     candidateUpper = candidate.hit->timeFraction;
+                    if (candidate.hit->timeFraction == 0.0 &&
+                        !candidate.normalResponse.applied &&
+                        !candidate.frictionResponse.applied) {
+                        const double relativeNormalSpeed =
+                            (result.ballBody.velocity.x - player.body.velocity.x) *
+                                candidate.hit->contact.normal.x +
+                            (result.ballBody.velocity.y - player.body.velocity.y) *
+                                candidate.hit->contact.normal.y +
+                            (result.ballBody.velocity.z - player.body.velocity.z) *
+                                candidate.hit->contact.normal.z;
+                        if (relativeNormalSpeed <= 0.0) {
+                            // Constant relative velocity cannot prove separation
+                            // from a tangential or stationary initial overlap.
+                            // Do not ignore it and advance through the contact.
+                            result.status = WorldStepStatus::UncertainCCD;
+                            return result;
+                        }
+                    }
                 }
             }
             if (!candidate.hit) {
