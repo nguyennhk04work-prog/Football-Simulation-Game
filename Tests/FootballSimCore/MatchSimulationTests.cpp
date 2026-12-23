@@ -1,6 +1,8 @@
 #include "FootballSimCore/MatchSimulation.h"
 
+#include <algorithm>
 #include <cmath>
+#include <cstdint>
 #include <exception>
 #include <iostream>
 #include <string_view>
