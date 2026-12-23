@@ -151,6 +151,43 @@ void testCapsuleFeatureTransitionFailsClosed() {
            "projection interval crossing a feature boundary fails closed");
 }
 
+void testPhysicalToiErrorBoundsEncloseAnalyticVariation() {
+    const IntervalVector3 velocity{{3.0L, 3.0L}, {4.0L, 4.0L}, {0.0L, 0.0L}};
+    const IntervalVector3 acceleration{{0.0L, 0.0L}, {0.0L, 0.0L}, {2.0L, 2.0L}};
+    const auto bounds = enclosePhysicalToiErrorBounds(
+        velocity, acceleration, {0.1L, 0.1L});
+    expect(bounds.has_value(), "finite physical TOI uncertainty obtains bounds");
+    if (!bounds) return;
+    expect(bounds->positionMagnitude.isValid() &&
+           bounds->positionMagnitude.lower >= 0.0L &&
+           bounds->positionMagnitude.upper >= 0.501L,
+           "position error bound encloses ||v||h + 0.5||a||h^2");
+    expect(bounds->velocityMagnitude.isValid() &&
+           bounds->velocityMagnitude.lower >= 0.0L &&
+           bounds->velocityMagnitude.upper >= 0.2L,
+           "velocity error bound encloses ||a||h");
+}
+
+void testPhysicalToiErrorBoundsHandleIntervalSignsAndRejectInvalidTime() {
+    const IntervalVector3 velocity{{-3.1L, 3.1L}, {-0.1L, 0.1L}, {-2.0L, -1.0L}};
+    const IntervalVector3 acceleration{{-1.0L, 1.0L}, {-2.0L, 2.0L}, {0.0L, 0.0L}};
+    const auto bounds = enclosePhysicalToiErrorBounds(
+        velocity, acceleration, {0.0L, 0.25L});
+    expect(bounds.has_value(),
+           "norm bounds remain valid when vector components cross zero");
+    if (bounds) {
+        expect(bounds->positionMagnitude.lower >= 0.0L &&
+               bounds->velocityMagnitude.lower >= 0.0L,
+               "physical uncertainty magnitudes are non-negative");
+    }
+    expect(!enclosePhysicalToiErrorBounds(
+               velocity, acceleration, {-0.01L, 0.25L}),
+           "negative TOI half-width is rejected");
+    expect(!enclosePhysicalToiErrorBounds(
+               velocity, acceleration, {0.0L, std::numeric_limits<long double>::infinity()}),
+           "non-finite TOI half-width is rejected");
+}
+
 void testZeroDurationPreservesState() {
     const IntervalVector3 position{{1.0L, 1.0L}, {-2.0L, -2.0L}, {3.0L, 3.0L}};
     const IntervalVector3 velocity{{4.0L, 4.0L}, {5.0L, 5.0L}, {-6.0L, -6.0L}};
@@ -199,6 +236,8 @@ int main() {
     testPropagationEnclosesBothTimeEndpoints();
     testStableCapsuleContactGeometryIsEnclosed();
     testCapsuleFeatureTransitionFailsClosed();
+    testPhysicalToiErrorBoundsEncloseAnalyticVariation();
+    testPhysicalToiErrorBoundsHandleIntervalSignsAndRejectInvalidTime();
     testDenseTimeSamplingAndIntervalInputs();
     testTranslatingCapsuleEndpointEnclosures();
     testZeroDurationPreservesState();
