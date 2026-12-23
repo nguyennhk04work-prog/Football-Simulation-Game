@@ -998,3 +998,18 @@ Next:
 2. Verify the one-retry regression test passes.
 3. Continue numerical review, especially tiny positive substeps and bounded total tick work.
 4. Keep PR #37 open/draft; do not merge.
+
+
+### Section 21 exact-head CI update
+
+Run #600 / ID `51284438274` is now present for exact HEAD:
+`20d98549311e9419e7d7e8cc5b4eff39650830f5`.
+
+Latest poll:
+- Configure PASS.
+- Build IN_PROGRESS.
+- Test PENDING.
+
+PR #37 HEAD remains `20d98549311e9419e7d7e8cc5b4eff39650830f5`, OPEN, DRAFT, mergeable, unmerged.
+
+The adaptive retry test now explicitly configures one retry, proving the intended interpretation: one initial attempt plus one retry. Wait for run #600 completion before claiming this correction validated.
