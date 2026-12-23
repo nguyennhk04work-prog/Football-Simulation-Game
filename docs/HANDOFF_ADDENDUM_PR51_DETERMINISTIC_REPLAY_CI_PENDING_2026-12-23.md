@@ -101,3 +101,19 @@ GitHub fetch-back confirmed the new test body and its registration in `main()`.
 3. If no run is triggered by repository policy, use an available authorized workflow mechanism; do not fabricate a run or status.
 4. Continue test coverage for current-owner contact, opponent contact during possession, simultaneous contacts, multiple committed substeps and adaptive retry rollback.
 5. Keep PR #51 OPEN / DRAFT / NOT MERGED. No merge without explicit user approval.
+
+
+### CI #629 — completed successfully on the new exact HEAD
+- Run number: #629
+- Run ID: `51299690596`
+- Exact SHA: `490bbe23f351f73d7967fba6b9addc980906c2c9`
+- Workflow: C++ Simulation Core
+- Job: `build-and-test` — completed / success
+- Configure: PASS
+- Build: PASS
+- Test: PASS
+
+This run validates the newly added controlled PlayerMotion first-touch regression test on the exact current PR HEAD. The earlier CI #628 remains valid only for its own earlier SHA.
+
+Final verified PR metadata at this update:
+OPEN / DRAFT / NOT MERGED; HEAD `490bbe23f351f73d7967fba6b9addc980906c2c9`; mergeable true.
