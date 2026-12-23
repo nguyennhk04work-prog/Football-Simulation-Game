@@ -428,6 +428,25 @@ void testAmbiguousInitialTouchWithSeparatingAccelerationFailsClosed() {
          "unresolved initial touch preserves the initial ball position");
 }
 
+void testZeroTimeResponseRechecksPreviouslyIgnoredPlane() {
+    WorldStepInput input{1.0, {{0.0, 0.0, 0.49}, 0.5},
+                         {{0.0, 0.0, 1.0}, 1.0}, {},
+                         {player(7, 0.0, 0.0, 0.0)}, 1.0, 0.0, 4, 42};
+    input.staticPlane = PlaneCollider{{0.0, 0.0, 1.0}, 0.0};
+    input.players.front().capsule.segmentStart = {0.0, 0.0, 0.8};
+    input.players.front().capsule.segmentEnd = {0.0, 0.0, 1.8};
+
+    const auto result = stepWorld(input);
+    expect(result.status != WorldStepStatus::Completed,
+           "a zero-time player impulse cannot invalidate an ignored plane contact and still complete");
+    near(result.elapsedSeconds, 0.0,
+         "simultaneous unresolved zero-time contacts do not consume simulation time");
+    near(result.remainingSeconds, input.durationSeconds,
+         "simultaneous unresolved zero-time contacts preserve the full interval");
+    near(result.ball.center.z, input.ball.center.z,
+         "unresolved zero-time contact chain preserves the ball position");
+}
+
 void testDuplicateIdsRejected() {
     WorldStepInput input{0.1, {{}, 0.25}, {{}, 1.0}, {},
                          {player(4, 1.0, 0.0), player(4, 2.0, 0.0)}, 0.0, 0.0, 2};
@@ -460,6 +479,7 @@ int main() {
     testAcceleratedRestingPlayerContactFailsFastUnderInwardAcceleration();
     testAmbiguousInitialTouchWithSeparatingAccelerationFailsClosed();
     testNearUnitPlaneNormalDoesNotInventRestingContact();
+    testZeroTimeResponseRechecksPreviouslyIgnoredPlane();
     testAcceleratedBallRejectsUnsupportedRestingContact();
     testDuplicateIdsRejected();
     if (failures != 0) { std::cerr << failures << " test assertion(s) failed\n"; return 1; }
