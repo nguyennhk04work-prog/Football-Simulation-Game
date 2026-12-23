@@ -408,6 +408,33 @@ void testAcceleratedCapsuleCcdDetectsTangencyAndEndpointRoots() {
     }
 }
 
+void testAcceleratedCapsuleCcdFindsTinyNormalizedTimeOnDoubleRange() {
+    // All intermediate coefficients remain representable even when long double
+    // has the same exponent range as double (e.g. MSVC).
+    constexpr double scale = 1.0e-150;
+    const CapsuleCollider capsule{
+        {0.0, -scale, 0.0}, {0.0, scale, 0.0}, scale
+    };
+    const auto hit = sweepAcceleratedSphereAgainstTranslatingCapsule(
+        {3.0 * scale, 0.0, 0.0},
+        {-1.0e150, 0.0, 0.0},
+        {},
+        scale,
+        scale,
+        capsule,
+        {}
+    );
+
+    expect(hit.has_value(),
+           "accelerated capsule CCD finds a tiny normalized-time contact without extended long double");
+    if (hit) {
+        expect(hit->timeFraction > 0.0 && hit->timeFraction < 2.0e-150,
+               "tiny normalized-time contact remains positive and correctly scaled");
+        expect(hit->contact.normal.isFinite() && hit->contact.point.isFinite(),
+               "tiny-time contact geometry remains finite");
+    }
+}
+
 void testDuplicateIdsRejected() {
     WorldStepInput input{0.1, {{}, 0.25}, {{}, 1.0}, {},
                          {player(4, 1.0, 0.0), player(4, 2.0, 0.0)}, 0.0, 0.0, 2};
@@ -437,6 +464,7 @@ int main() {
     testPlayerTranslationRejectsNonFiniteDisplacementAndPosition();
     testAcceleratedCcdDoesNotRejectRepresentablePostContactMotion();
     testAcceleratedCapsuleCcdDetectsTangencyAndEndpointRoots();
+    testAcceleratedCapsuleCcdFindsTinyNormalizedTimeOnDoubleRange();
     testDuplicateIdsRejected();
     if (failures != 0) { std::cerr << failures << " test assertion(s) failed\n"; return 1; }
     std::cout << "World step: all tests passed\n";
