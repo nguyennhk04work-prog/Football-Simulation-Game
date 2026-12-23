@@ -47,3 +47,57 @@ This recorded Run #627 while pending. Run #627 subsequently completed successful
 
 ## Safety / project rules
 No direct main pushes. No merge without explicit user approval. PR #51 remains draft. Exact-head CI only. Do not claim playable runtime status without evidence. Update handoff after each meaningful work unit.
+
+
+---
+
+## Session update — controlled PlayerMotion reception regression
+
+Date: 2026-12-23
+
+This section supersedes the PR HEAD and CI-pending status above.
+
+### PR #51 current state (verified after update)
+- URL: https://github.com/nguyennhk04work-prog/Football-Simulation-Game/pull/51
+- Branch: `feature/pass-reception-first-touch`
+- HEAD: `490bbe23f351f73d7967fba6b9addc980906c2c9`
+- Base: `feature/match-ball-control-trapping`
+- Base SHA: `2c6ce78cc094e1a0ed87c34255476d16d67d2d09`
+- PR: OPEN / DRAFT / NOT MERGED.
+- Compare result: ahead by 7 commits, behind by 0.
+- Mergeability was observed as false transiently immediately after the commit, then true on a subsequent fetch. No merge operation was performed.
+
+### New commit
+Commit: `490bbe23f351f73d7967fba6b9addc980906c2c9`
+
+Message: `test: cover controlled PlayerMotion first touch`
+
+File changed:
+`Tests/FootballSimCore/MatchSimulationTests.cpp`
+
+Added and registered:
+`testControlledPlayerMotionPathAppliesFirstTouchOnCommittedContact`
+
+Coverage:
+- Exercises the controlled PlayerMotion branch with multiple committed substeps.
+- Requires a committed physical ball/player contact.
+- Checks first-touch velocity response using configured retention.
+- Checks possession acquisition occurs after first touch.
+- Checks PlayerMotion runtime velocity agrees with committed world-player velocity.
+- Checks exactly one possession acquisition event is emitted.
+
+GitHub fetch-back confirmed the new test body and its registration in `main()`.
+
+### CI for exact new HEAD
+- Queried workflow runs for the exact commit with both `pull_request` and `push` events: no runs returned.
+- Queried combined commit status: no status entries returned.
+- Therefore CI for `490bbe23f351f73d7967fba6b9addc980906c2c9` is NOT YET VERIFIED.
+- Previous CI #628 PASS applies only to `6dd126ca7d09f12bf8a47df1624d000838cc9169`, not this new commit.
+- Do not claim the new test passes until a workflow validates this exact HEAD.
+
+### Next actions
+1. Check why GitHub Actions has not reported a run/status for the new exact HEAD; poll again.
+2. Once CI appears, inspect all job steps and require Configure, Build and Test PASS on the exact SHA.
+3. If no run is triggered by repository policy, use an available authorized workflow mechanism; do not fabricate a run or status.
+4. Continue test coverage for current-owner contact, opponent contact during possession, simultaneous contacts, multiple committed substeps and adaptive retry rollback.
+5. Keep PR #51 OPEN / DRAFT / NOT MERGED. No merge without explicit user approval.
