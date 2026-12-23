@@ -215,6 +215,103 @@ void testInvalidInitialPlayerMotionInputIsRejectedByConstructor() {
            "invalid initial movement intent is rejected during construction");
 }
 
+
+void testCollisionResolvedVelocityFeedsBackIntoPlayerMotion() {
+    MatchSimulationConfig config{};
+    config.match.halfDurationSeconds = 2.0;
+    config.restitution = 1.0;
+    config.frictionCoefficient = 0.0;
+    config.maxContactIterations = 4U;
+    config.maximumPlayerMotionSubstepSeconds = 1.0;
+    config.minimumPlayerMotionSubstepSeconds = 0.0625;
+    config.maximumPlayerMotionRetries = 8U;
+    config.playerMotionControllers = {
+        {9U, {0.0, 5.0, 1.0, 5.0}, 0.0, {{}, std::nullopt, 0.0}}
+    };
+
+    MatchSimulationInitialState initial{};
+    initial.ball = {{-2.0, 0.0, 0.0}, 0.25};
+    initial.ballBody = {{2.0, 0.0, 0.0}, 1.0};
+    initial.players = {
+        {9U, {{0.0, -1.0, 0.0}, {0.0, 1.0, 0.0}, 0.25},
+         {{}, 1.0}, {}}
+    };
+
+    MatchSimulation simulation(config, initial);
+    simulation.kickOff();
+    const auto result = simulation.tick(1.0);
+    expect(result.worldStatus == WorldStepStatus::Completed,
+           "collision feedback scenario completes");
+    expect(!result.events.empty(), "collision feedback scenario records contact");
+    const PlayerMotionState* motion = simulation.playerMotionState(9U);
+    expect(motion != nullptr, "collision feedback motion state exists");
+    if (motion != nullptr) {
+        near(motion->velocity.x, 2.0,
+             "collision-resolved world velocity feeds back into PlayerMotion");
+        near(simulation.players().front().body.velocity.x, 2.0,
+             "world player retains collision impulse velocity");
+        near(motion->position.x, 0.5,
+             "motion position reconciles after post-impact capsule translation");
+    }
+}
+
+void testControlledPlayerReplayIsIndependentOfInputVectorOrder() {
+    MatchSimulationConfig firstConfig{};
+    firstConfig.match.halfDurationSeconds = 2.0;
+    firstConfig.restitution = 0.0;
+    firstConfig.frictionCoefficient = 0.0;
+    firstConfig.maxContactIterations = 8U;
+    firstConfig.maximumPlayerMotionSubstepSeconds = 0.05;
+    firstConfig.minimumPlayerMotionSubstepSeconds = 0.00625;
+    firstConfig.maximumPlayerMotionRetries = 8U;
+    firstConfig.playerMotionControllers = {
+        {11U, {3.0, 4.0, 2.0, 3.0}, 0.0, {{1.0, 0.0}, std::nullopt, 0.0}},
+        {22U, {3.0, 4.0, 2.0, 3.0}, 0.5, {{0.0, 1.0}, 1.0, 0.0}}
+    };
+
+    MatchSimulationInitialState firstInitial{};
+    firstInitial.ball = {{50.0, 50.0, 50.0}, 0.25};
+    firstInitial.ballBody = {{}, 1.0};
+    firstInitial.players = {
+        {11U, {{0.0, -0.5, 0.0}, {0.0, 0.5, 0.0}, 0.2}, {{}, 1.0}, {}},
+        {22U, {{5.0, -0.5, 0.0}, {5.0, 0.5, 0.0}, 0.2}, {{}, 1.0}, {}}
+    };
+
+    MatchSimulationConfig secondConfig = firstConfig;
+    std::reverse(secondConfig.playerMotionControllers.begin(),
+                 secondConfig.playerMotionControllers.end());
+    MatchSimulationInitialState secondInitial = firstInitial;
+    std::reverse(secondInitial.players.begin(), secondInitial.players.end());
+
+    MatchSimulation first(firstConfig, firstInitial);
+    MatchSimulation second(secondConfig, secondInitial);
+    first.kickOff();
+    second.kickOff();
+    const auto firstTick = first.tick(0.2);
+    const auto secondTick = second.tick(0.2);
+
+    near(firstTick.simulatedSeconds, secondTick.simulatedSeconds,
+         "reversed controller/player order preserves simulated time");
+    for (const std::uint64_t id : {11U, 22U}) {
+        const auto firstMotion = first.playerMotionState(id);
+        const auto secondMotion = second.playerMotionState(id);
+        expect(firstMotion != nullptr && secondMotion != nullptr,
+               "both replays expose each controlled player");
+        if (firstMotion != nullptr && secondMotion != nullptr) {
+            near(firstMotion->position.x, secondMotion->position.x,
+                 "reversed input order preserves player X position");
+            near(firstMotion->position.y, secondMotion->position.y,
+                 "reversed input order preserves player Y position");
+            near(firstMotion->velocity.x, secondMotion->velocity.x,
+                 "reversed input order preserves player X velocity");
+            near(firstMotion->velocity.y, secondMotion->velocity.y,
+                 "reversed input order preserves player Y velocity");
+            near(firstMotion->headingRadians, secondMotion->headingRadians,
+                 "reversed input order preserves player heading");
+        }
+    }
+}
+
 }
 int main() {
     testTickIntegratesWorldAndMatchClockTogether();
@@ -225,6 +322,8 @@ int main() {
     testIntegratedPlayerMotionAdvancesAndPreservesCapsuleHeight();
     testUnknownPlayerMotionInputIsRejected();
     testInvalidInitialPlayerMotionInputIsRejectedByConstructor();
+    testCollisionResolvedVelocityFeedsBackIntoPlayerMotion();
+    testControlledPlayerReplayIsIndependentOfInputVectorOrder();
     if (failures != 0) {
         std::cerr << failures << " test assertion(s) failed\n";
         return 1;
