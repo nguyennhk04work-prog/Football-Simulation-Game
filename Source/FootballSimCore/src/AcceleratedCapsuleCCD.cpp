@@ -140,6 +140,16 @@ std::optional<SweptSphereHit> sweepAcceleratedSphereAgainstTranslatingCapsule(
     const long double dx=static_cast<long double>(startCapsule.segmentEnd.x)-startCapsule.segmentStart.x;
     const long double dy=static_cast<long double>(startCapsule.segmentEnd.y)-startCapsule.segmentStart.y;
     const long double dz=static_cast<long double>(startCapsule.segmentEnd.z)-startCapsule.segmentStart.z;
+    // Finite double inputs can still produce unrepresentable differences or
+    // motion coefficients when long double has the same range as double
+    // (notably MSVC). Reject those geometries deterministically rather than
+    // allowing infinities/NaNs to enter the quartic solver.
+    if (!std::isfinite(rx) || !std::isfinite(ry) || !std::isfinite(rz) ||
+        !std::isfinite(vx) || !std::isfinite(vy) || !std::isfinite(vz) ||
+        !std::isfinite(ax) || !std::isfinite(ay) || !std::isfinite(az) ||
+        !std::isfinite(dx) || !std::isfinite(dy) || !std::isfinite(dz)) {
+        throw std::overflow_error("accelerated capsule relative geometry is not representable");
+    }
     // Build a unit axis before projecting. Squaring a valid long segment
     // can overflow even long double on MSVC, where long double == double.
     const long double segmentScale=std::max({std::abs(dx),std::abs(dy),std::abs(dz)});
@@ -149,6 +159,9 @@ std::optional<SweptSphereHit> sweepAcceleratedSphereAgainstTranslatingCapsule(
     const long double scaledLength=std::sqrt(dot3(
         scaledDx,scaledDy,scaledDz,scaledDx,scaledDy,scaledDz));
     const long double segmentLength=segmentScale*scaledLength;
+    if (!std::isfinite(segmentLength)) {
+        throw std::overflow_error("accelerated capsule segment length is not representable");
+    }
     const long double ux=scaledLength>0.0L?scaledDx/scaledLength:0.0L;
     const long double uy=scaledLength>0.0L?scaledDy/scaledLength:0.0L;
     const long double uz=scaledLength>0.0L?scaledDz/scaledLength:0.0L;
