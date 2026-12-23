@@ -94,6 +94,20 @@ void testOverflowAndSubnormalAreNotSilent() {
     }
 }
 
+void testOutwardExpansionOverflowFailsClosed() {
+    const long double maximum = std::numeric_limits<long double>::max();
+    const auto subtraction = intervalSubtract({maximum, maximum}, {0.0L, 0.0L});
+    const auto multiplication = intervalMultiply({maximum, maximum}, {1.0L, 1.0L});
+    const auto division = intervalDivide({maximum, maximum}, {1.0L, 1.0L});
+
+    expect(!subtraction,
+           "subtraction rejects an infinite endpoint created by outward expansion");
+    expect(!multiplication,
+           "multiplication rejects an infinite endpoint created by outward expansion");
+    expect(!division,
+           "division rejects an infinite endpoint created by outward expansion");
+}
+
 void testMalformedOperandsFailClosed() {
     expect(!intervalAdd({1.0L, -1.0L}, {0.0L, 0.0L}),
            "reversed interval operand is rejected");
@@ -210,6 +224,7 @@ int main() {
     testDivisionRejectsZeroAndEnclosesQuotients();
     testSquareRootRejectsNegativeAndEnclosesBounds();
     testOverflowAndSubnormalAreNotSilent();
+    testOutwardExpansionOverflowFailsClosed();
     testMalformedOperandsFailClosed();
     testLongDoubleToDoubleConversionRoundsOutward();
     testSubnormalControlModesFailClosed();
