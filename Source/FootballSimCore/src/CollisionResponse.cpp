@@ -82,7 +82,9 @@ CollisionImpulseResult resolveNormalImpulse(
         return result;
     }
 
-    const double impulseMagnitude = -(1.0 + restitution) * normalSpeed / inverseMassSum;
+    // Divide before multiplying by (1 + restitution): the numerator can
+    // overflow even when the final, mass-scaled impulse is representable.
+    const double impulseMagnitude = (-normalSpeed / inverseMassSum) * (1.0 + restitution);
     if (!std::isfinite(impulseMagnitude)) {
         throw std::overflow_error("normal impulse magnitude overflowed");
     }
