@@ -153,16 +153,30 @@ PlayerMotionState PlayerMotionSimulator::step(
         const double desired = std::remainder(*input.desiredHeadingRadians, twoPi);
         const double current = std::remainder(state.headingRadians, twoPi);
         const double shortestDelta = std::remainder(desired - current, twoPi);
-        const double maximumTurn = config_.maxTurnRateRadiansPerSecond * dtSeconds;
-        const double appliedTurn = std::clamp(shortestDelta, -maximumTurn, maximumTurn);
+        const double turnRate = config_.maxTurnRateRadiansPerSecond;
+        const double absoluteDelta = std::abs(shortestDelta);
+        // Compare time-to-target before multiplying. The product turnRate * dt
+        // may overflow even though the correct bounded angular result is finite.
+        const double timeToTarget = turnRate > 0.0
+            ? absoluteDelta / turnRate
+            : std::numeric_limits<double>::infinity();
+        const double appliedTurn = dtSeconds >= timeToTarget
+            ? shortestDelta
+            : std::copysign(turnRate * dtSeconds, shortestDelta);
         nextHeading = std::remainder(current + appliedTurn, twoPi);
     }
 
     // Semi-implicit Euler: update velocity first, then position.
+    const double displacementX = multiplyFiniteOrThrow(
+        nextVelocity.x, dtSeconds, "position integration overflowed");
+    const double displacementY = multiplyFiniteOrThrow(
+        nextVelocity.y, dtSeconds, "position integration overflowed");
     const PlayerMotionState next{
         {
-            state.position.x + nextVelocity.x * dtSeconds,
-            state.position.y + nextVelocity.y * dtSeconds
+            addFiniteOrThrow(state.position.x, displacementX,
+                             "position integration overflowed"),
+            addFiniteOrThrow(state.position.y, displacementY,
+                             "position integration overflowed")
         },
         nextVelocity,
         nextHeading
