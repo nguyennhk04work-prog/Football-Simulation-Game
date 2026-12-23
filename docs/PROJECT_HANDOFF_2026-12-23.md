@@ -781,3 +781,19 @@ Latest job poll:
 - Test: PENDING
 
 No final conclusion yet. Do not carry forward run #587's success from the earlier SHA as evidence for this new HEAD. Poll run #590 and record the final Configure / Build / Test result against this exact SHA.
+
+
+---
+
+## 17. PR #37 exact-head CI completed — 2026-12-23
+
+The CI poll completed for current PR #37 HEAD `22e664644d2f7e7903fd838a6d7aa8bd86f5081a`:
+
+- Run #590 / ID `51281841691`: COMPLETED SUCCESS.
+- Configure: SUCCESS.
+- Build: SUCCESS.
+- Test: SUCCESS.
+- Final PR metadata re-query: OPEN, DRAFT, unmerged, `mergeable=true`.
+- Base remains `feature/match-simulation-tick` at `a7cc29c9c31b8f6480c9bdaa3272a116906f8e1f`.
+
+This supersedes the in-progress status recorded in section 16. CI green is for exact HEAD `22e6646...`. PR #37 is still not to be merged yet: adaptive retry, discarded partial-attempt isolation, collision feedback and deterministic-order tests remain important review gates. No merge was attempted.
