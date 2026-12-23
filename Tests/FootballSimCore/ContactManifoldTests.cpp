@@ -723,6 +723,92 @@ void testObliqueManifoldStressMatrixPreservesInvariantsAndPermutation() {
     }
 }
 
+
+void testSharedTargetFeatureStressMatrixPreservesInvariantsAndPermutation() {
+    const CollisionBodyState ball{{-3.0, -4.0, 1.0}, 1.0};
+    const std::vector<std::size_t> featureCounts{4U, 8U, 16U};
+
+    for (const std::size_t count : featureCounts) {
+        std::vector<NormalManifoldConstraint> contacts;
+        contacts.reserve(count);
+        for (std::size_t i = 0; i < count; ++i) {
+            const double angle = 6.28318530717958647692 *
+                static_cast<double>(i) / static_cast<double>(count);
+            auto contact = constraint(
+                700U, {std::cos(angle), std::sin(angle), 0.0}, {}, 0.5);
+            contact.featureId = static_cast<std::uint32_t>(i + 1U);
+            contacts.push_back(contact);
+        }
+
+        const auto forward = solveNormalImpactManifold(
+            ball, contacts, 0.0, 8192U, 1e-8);
+        std::vector<NormalManifoldConstraint> reversedContacts(
+            contacts.rbegin(), contacts.rend());
+        const auto reversed = solveNormalImpactManifold(
+            ball, reversedContacts, 0.0, 8192U, 1e-8);
+
+        expect(forward.status == ManifoldSolveStatus::Converged &&
+                   reversed.status == ManifoldSolveStatus::Converged,
+               "shared-target feature stress converges for forward and reversed order");
+        if (forward.status != ManifoldSolveStatus::Converged ||
+            reversed.status != ManifoldSolveStatus::Converged ||
+            forward.targetVelocities.size() != count ||
+            reversed.targetVelocities.size() != count ||
+            forward.accumulatedNormalImpulses.size() != count ||
+            reversed.accumulatedNormalImpulses.size() != count) {
+            continue;
+        }
+
+        expect(close(forward.ballVelocity.x, reversed.ballVelocity.x) &&
+                   close(forward.ballVelocity.y, reversed.ballVelocity.y) &&
+                   close(forward.ballVelocity.z, reversed.ballVelocity.z),
+               "shared-target feature solution is invariant to input permutation");
+
+        const Vec3& sharedTargetVelocity = forward.targetVelocities.front();
+        const double momentumX = forward.ballVelocity.x +
+            2.0 * sharedTargetVelocity.x;
+        const double momentumY = forward.ballVelocity.y +
+            2.0 * sharedTargetVelocity.y;
+        const double momentumZ = forward.ballVelocity.z +
+            2.0 * sharedTargetVelocity.z;
+        const double initialEnergy = 0.5 *
+            (ball.velocity.x * ball.velocity.x +
+             ball.velocity.y * ball.velocity.y +
+             ball.velocity.z * ball.velocity.z);
+        const double finalEnergy = 0.5 *
+            (forward.ballVelocity.x * forward.ballVelocity.x +
+             forward.ballVelocity.y * forward.ballVelocity.y +
+             forward.ballVelocity.z * forward.ballVelocity.z) +
+            (sharedTargetVelocity.x * sharedTargetVelocity.x +
+             sharedTargetVelocity.y * sharedTargetVelocity.y +
+             sharedTargetVelocity.z * sharedTargetVelocity.z);
+
+        for (std::size_t i = 0; i < count; ++i) {
+            const std::size_t reverseIndex = count - 1U - i;
+            const Vec3& target = forward.targetVelocities[i];
+            const Vec3& permutedTarget = reversed.targetVelocities[reverseIndex];
+            expect(close(target.x, sharedTargetVelocity.x) &&
+                       close(target.y, sharedTargetVelocity.y) &&
+                       close(target.z, sharedTargetVelocity.z),
+                   "all features of one target expose the same accumulated body velocity");
+            expect(close(target.x, permutedTarget.x) &&
+                       close(target.y, permutedTarget.y) &&
+                       close(target.z, permutedTarget.z) &&
+                       close(forward.accumulatedNormalImpulses[i],
+                             reversed.accumulatedNormalImpulses[reverseIndex]) &&
+                       forward.accumulatedNormalImpulses[i] >= 0.0,
+                   "shared-target feature impulses remain non-negative and identity-stable");
+        }
+
+        expect(close(momentumX, ball.velocity.x) &&
+                   close(momentumY, ball.velocity.y) &&
+                   close(momentumZ, ball.velocity.z),
+               "shared-target feature stress conserves closed-system momentum");
+        expect(finalEnergy <= initialEnergy + 1e-8,
+               "shared-target feature stress does not create kinetic energy at zero restitution");
+    }
+}
+
 }  // namespace
 
 int main() {
@@ -730,6 +816,7 @@ int main() {
     testMultiBodyImpactConservesClosedSystemMomentumAndDissipatesEnergy();
     testObliqueDynamicMultiTargetManifoldConservesMomentumAndIsPermutationInvariant();
     testObliqueManifoldStressMatrixPreservesInvariantsAndPermutation();
+    testSharedTargetFeatureStressMatrixPreservesInvariantsAndPermutation();
     testImpactRestitutionIsAppliedOnce();
     testDynamicTargetReceivesOppositeImpulse();
     testInputPermutationDoesNotChangeSolution();
