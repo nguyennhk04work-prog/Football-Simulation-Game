@@ -33,6 +33,8 @@ struct MatchSimulationConfig {
     double maximumPlayerMotionSubstepSeconds{1.0 / 60.0};
     double minimumPlayerMotionSubstepSeconds{1.0 / 960.0};
     std::size_t maximumPlayerMotionRetries{8U};
+    // Hard cap on WorldStep attempts (including failed retries) per controlled tick.
+    std::size_t maximumPlayerMotionWorkUnitsPerTick{4096U};
 };
 
 struct MatchSimulationInitialState {
@@ -41,7 +43,15 @@ struct MatchSimulationInitialState {
     std::vector<WorldPlayerBody> players{};
 };
 
+enum class MatchSimulationTickStatus {
+    Completed,
+    ContactIterationLimitReached,
+    WorkBudgetExhausted,
+    ProgressInvariantViolation
+};
+
 struct MatchSimulationTickResult {
+    MatchSimulationTickStatus status{MatchSimulationTickStatus::Completed};
     MatchPhase phaseBefore{MatchPhase::Scheduled};
     MatchPhase phaseAfter{MatchPhase::Scheduled};
     WorldStepStatus worldStatus{WorldStepStatus::Completed};
