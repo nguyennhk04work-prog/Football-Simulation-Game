@@ -79,10 +79,6 @@ target_compile_options(interval_arithmetic_tests PRIVATE
     $<$<CXX_COMPILER_ID:GNU,Clang>:-Wall;-Wextra;-Wpedantic;-Werror;-fno-fast-math;-ffp-contract=off>
     $<$<CXX_COMPILER_ID:MSVC>:/W4;/WX;/fp:strict>
 )
-target_compile_options(football_sim_core PRIVATE
-    $<$<CXX_COMPILER_ID:GNU,Clang>:-fno-fast-math;-ffp-contract=off>
-    $<$<CXX_COMPILER_ID:MSVC>:/fp:strict>
-)
 add_test(NAME interval_arithmetic_tests COMMAND interval_arithmetic_tests)
 add_executable(football_sim_core_tests
     Tests/FootballSimCore/PlayerMotionTests.cpp
