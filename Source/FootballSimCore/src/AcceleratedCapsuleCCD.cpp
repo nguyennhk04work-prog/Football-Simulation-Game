@@ -141,7 +141,18 @@ std::optional<SweptSphereHit> sweepAcceleratedSphereAgainstTranslatingCapsule(
     const long double dx=static_cast<long double>(startCapsule.segmentEnd.x)-startCapsule.segmentStart.x;
     const long double dy=static_cast<long double>(startCapsule.segmentEnd.y)-startCapsule.segmentStart.y;
     const long double dz=static_cast<long double>(startCapsule.segmentEnd.z)-startCapsule.segmentStart.z;
-    const long double d2=dot3(dx,dy,dz,dx,dy,dz);
+    // Build a unit axis before projecting. Squaring a valid long segment
+    // can overflow even long double on MSVC, where long double == double.
+    const long double segmentScale=std::max({std::abs(dx),std::abs(dy),std::abs(dz)});
+    const long double scaledDx=segmentScale>0.0L?dx/segmentScale:0.0L;
+    const long double scaledDy=segmentScale>0.0L?dy/segmentScale:0.0L;
+    const long double scaledDz=segmentScale>0.0L?dz/segmentScale:0.0L;
+    const long double scaledLength=std::sqrt(dot3(
+        scaledDx,scaledDy,scaledDz,scaledDx,scaledDy,scaledDz));
+    const long double segmentLength=segmentScale*scaledLength;
+    const long double ux=scaledLength>0.0L?scaledDx/scaledLength:0.0L;
+    const long double uy=scaledLength>0.0L?scaledDy/scaledLength:0.0L;
+    const long double uz=scaledLength>0.0L?scaledDz/scaledLength:0.0L;
     const long double R=static_cast<long double>(movingRadius)+startCapsule.radius;
     const Poly qx{rx,vx,ax,0,0}, qy{ry,vy,ay,0,0}, qz{rz,vz,az,0,0};
     if (durationSeconds==0.0) {
@@ -165,15 +176,14 @@ std::optional<SweptSphereHit> sweepAcceleratedSphereAgainstTranslatingCapsule(
     if (initial && initial->penetration > overlapTolerance)
         return SweptSphereHit{0.0,*initial};
     if (initial) {
-        const long double sx=static_cast<long double>(startCapsule.segmentEnd.x)-startCapsule.segmentStart.x;
-        const long double sy=static_cast<long double>(startCapsule.segmentEnd.y)-startCapsule.segmentStart.y;
-        const long double sz=static_cast<long double>(startCapsule.segmentEnd.z)-startCapsule.segmentStart.z;
-        const long double s2=sx*sx+sy*sy+sz*sz;
         const long double qx0=static_cast<long double>(startCenter.x)-startCapsule.segmentStart.x;
         const long double qy0=static_cast<long double>(startCenter.y)-startCapsule.segmentStart.y;
         const long double qz0=static_cast<long double>(startCenter.z)-startCapsule.segmentStart.z;
-        const long double f0=s2>0.0L?clamp01(dot3(qx0,qy0,qz0,sx,sy,sz)/s2):0.0L;
-        const long double nx=qx0-sx*f0, ny=qy0-sy*f0, nz=qz0-sz*f0;
+        const long double axial0=dot3(qx0,qy0,qz0,ux,uy,uz);
+        const long double axialClamped=std::clamp(axial0,0.0L,segmentLength);
+        const long double nx=qx0-ux*axialClamped;
+        const long double ny=qy0-uy*axialClamped;
+        const long double nz=qz0-uz*axialClamped;
         const long double approach=dot3(nx,ny,nz,
             static_cast<long double>(initialVelocity.x)-capsuleVelocity.x,
             static_cast<long double>(initialVelocity.y)-capsuleVelocity.y,
@@ -183,8 +193,9 @@ std::optional<SweptSphereHit> sweepAcceleratedSphereAgainstTranslatingCapsule(
 
     std::vector<long double> cuts{0.0L,1.0L};
     Poly projection{};
-    if (d2>0.0L) {
-        projection=scalePoly(addPoly(addPoly(scalePoly(qx,dx),scalePoly(qy,dy)),scalePoly(qz,dz)),1.0L/d2);
+    if (segmentLength>0.0L) {
+        projection=scalePoly(addPoly(addPoly(scalePoly(qx,ux),scalePoly(qy,uy)),
+                                     scalePoly(qz,uz)),1.0L/segmentLength);
         auto a=rootsIn(projection,0.0L,1.0L);
         Poly endBoundary=projection; endBoundary[0]-=1.0L;
         auto b=rootsIn(endBoundary,0.0L,1.0L);
@@ -197,26 +208,30 @@ std::optional<SweptSphereHit> sweepAcceleratedSphereAgainstTranslatingCapsule(
     for (std::size_t i=1;i<cuts.size();++i) {
         const long double lo=cuts[i-1], hi=cuts[i], mid=(lo+hi)*0.5L;
         Poly x=qx,y=qy,z=qz;
-        if (d2>0.0L) {
-            const long double s=evaluate(projection,mid);
-            if (s<=0.0L) { x[0]=rx; y[0]=ry; z[0]=rz; }
-            else if (s>=1.0L) { x[0]=rx-dx; y[0]=ry-dy; z[0]=rz-dz; }
-            else {
-                const Poly along=scalePoly(projection,1.0L);
-                x=subtractPoly(qx,scalePoly(along,dx));
-                y=subtractPoly(qy,scalePoly(along,dy));
-                z=subtractPoly(qz,scalePoly(along,dz));
+        if (segmentLength>0.0L) {
+            const long double axial=evaluate(projection,mid)*segmentLength;
+            if (axial<=0.0L) { x[0]=rx; y[0]=ry; z[0]=rz; }
+            else if (axial>=segmentLength) {
+                x[0]=rx-ux*segmentLength;
+                y[0]=ry-uy*segmentLength;
+                z[0]=rz-uz*segmentLength;
+            } else {
+                const Poly axialDistance=scalePoly(projection,segmentLength);
+                x=subtractPoly(qx,scalePoly(axialDistance,ux));
+                y=subtractPoly(qy,scalePoly(axialDistance,uy));
+                z=subtractPoly(qz,scalePoly(axialDistance,uz));
             }
         }
         const Poly distance=squaredLengthMinusRadius(x,y,z,R);
         const auto candidates=rootsIn(distance,lo,hi);
         for (long double u:candidates) {
             if (u<0.0L || u>1.0L || u>=earliest) continue;
-            const long double s=d2>0.0L?clamp01(evaluate(projection,u)):0.0L;
+            const long double axial=segmentLength>0.0L
+                ?std::clamp(evaluate(projection,u)*segmentLength,0.0L,segmentLength):0.0L;
             const long double cx=rx+vx*u+ax*u*u;
             const long double cy=ry+vy*u+ay*u*u;
             const long double cz=rz+vz*u+az*u*u;
-            const long double nx=cx-dx*s, ny=cy-dy*s, nz=cz-dz*s;
+            const long double nx=cx-ux*axial, ny=cy-uy*axial, nz=cz-uz*axial;
             const long double nl=std::sqrt(nx*nx+ny*ny+nz*nz);
             if (!(nl>0.0L)) continue;
             const long double radialVelocity=dot3(nx,ny,nz,
@@ -241,13 +256,10 @@ std::optional<SweptSphereHit> sweepAcceleratedSphereAgainstTranslatingCapsule(
     const long double px=static_cast<long double>(startCapsule.segmentStart.x)+capsuleVelocity.x*t;
     const long double py=static_cast<long double>(startCapsule.segmentStart.y)+capsuleVelocity.y*t;
     const long double pz=static_cast<long double>(startCapsule.segmentStart.z)+capsuleVelocity.z*t;
-    const long double sx=static_cast<long double>(startCapsule.segmentEnd.x)-startCapsule.segmentStart.x;
-    const long double sy=static_cast<long double>(startCapsule.segmentEnd.y)-startCapsule.segmentStart.y;
-    const long double sz=static_cast<long double>(startCapsule.segmentEnd.z)-startCapsule.segmentStart.z;
-    const long double seg2=sx*sx+sy*sy+sz*sz;
     const long double qxw=bx-px,qyw=by-py,qzw=bz-pz;
-    const long double f=seg2>0.0L?clamp01(dot3(qxw,qyw,qzw,sx,sy,sz)/seg2):0.0L;
-    const long double cx=px+sx*f,cy=py+sy*f,cz=pz+sz*f;
+    const long double axial=std::clamp(dot3(qxw,qyw,qzw,ux,uy,uz),
+                                       0.0L,segmentLength);
+    const long double cx=px+ux*axial,cy=py+uy*axial,cz=pz+uz*axial;
     const long double nx=bx-cx,ny=by-cy,nz=bz-cz;
     const long double length=std::sqrt(nx*nx+ny*ny+nz*nz);
     if (!(length>0.0L)) throw std::runtime_error("accelerated capsule CCD contact normal is numerically indeterminate");
