@@ -10,11 +10,11 @@ using namespace footballsim;
 namespace {
 int failures = 0;
 void expect(bool value, const std::string& message) {
-    if (!value) { ++failures; std::cerr << "FAIL: " << message << '\\n'; }
+    if (!value) { ++failures; std::cerr << "FAIL: " << message << '\n'; }
 }
 void near(double actual, double expected, const std::string& message) {
     if (!std::isfinite(actual) || std::abs(actual - expected) > 1e-9) {
-        ++failures; std::cerr << "FAIL: " << message << '\\n';
+        ++failures; std::cerr << "FAIL: " << message << '\n';
     }
 }
 void throws(const auto& function, const std::string& message) {
@@ -151,9 +151,9 @@ int main() {
     invalidCalibrationFailsBeforeMutation();
     zeroImpulsePreservesPossession();
     if (failures != 0) {
-        std::cerr << failures << " match shooting execution test(s) failed\\n";
+        std::cerr << failures << " match shooting execution test(s) failed\n";
         return 1;
     }
-    std::cout << "Match shooting execution: all tests passed\\n";
+    std::cout << "Match shooting execution: all tests passed\n";
     return 0;
 }
