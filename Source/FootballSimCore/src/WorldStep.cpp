@@ -19,8 +19,9 @@ namespace {
 }
 
 [[nodiscard]] bool exceedsPenetrationRoundoff(double penetration, double scale) noexcept {
-    const double tolerance = 64.0 * std::numeric_limits<double>::epsilon() *
-                             std::max(1.0, scale);
+    // Keep the guard scale-relative: a unit-sized floor would hide real
+    // penetrations in otherwise valid very small worlds.
+    const double tolerance = 64.0 * std::numeric_limits<double>::epsilon() * scale;
     return penetration > tolerance;
 }
 
