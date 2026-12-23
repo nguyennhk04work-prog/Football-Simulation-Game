@@ -591,6 +591,9 @@ std::optional<SweptSphereHit> sweepSphereAgainstCapsule(
             static_cast<long double>(movingRadius),
             static_cast<long double>(target.radius)
         });
+        const long double asx = static_cast<long double>(target.segmentStart.x) / geometryScale;
+        const long double asy = static_cast<long double>(target.segmentStart.y) / geometryScale;
+        const long double asz = static_cast<long double>(target.segmentStart.z) / geometryScale;
         const long double msx = static_cast<long double>(segmentMidpoint.x) / geometryScale;
         const long double msy = static_cast<long double>(segmentMidpoint.y) / geometryScale;
         const long double msz = static_cast<long double>(segmentMidpoint.z) / geometryScale;
