@@ -1,9 +1,9 @@
 # DOC-093 — Đề xuất kiểm chứng số học cho accelerated CCD
 
 - **Mã tài liệu:** DOC-093
-- **Phiên bản:** 0.1.0
-- **Ngày:** 2026-12-22
-- **Trạng thái:** APPROVED FOR IMPLEMENTATION — PHASE 1 IN REVIEW; RUNTIME CCD CHƯA THAY ĐỔI
+- **Phiên bản:** 0.1.1
+- **Ngày:** 2026-12-23
+- **Trạng thái:** APPROVED FOR IMPLEMENTATION — PHASE 1 UNDER REVIEW; CCD RUNTIME CANDIDATE IN PR #7/#20; NOT PRODUCTION CERTIFIED
 - **Tài liệu liên quan:** DOC-089, DOC-092, DEC-028
 
 ## 1. Mục tiêu
@@ -16,7 +16,7 @@ Nâng accelerated sphere-plane và sphere-translating-capsule CCD từ bộ gi�
 
 Đây là mục tiêu thiết kế/kiểm chứng, không phải tuyên bố rằng có thể chứng minh mọi phần cứng/compiler nếu chưa khóa môi trường số học.
 
-## 2. Phát hiện từ implementation hiện tại
+## 2. Baseline implementation tại thời điểm đề xuất (2026-12-22)
 
 Review mã `AcceleratedCapsuleCCD.cpp` xác nhận:
 - Đa thức được lưu bằng `long double`; nghiệm được phân đoạn qua nghiệm đạo hàm, kiểm tra critical point và bisection.
@@ -26,6 +26,14 @@ Review mã `AcceleratedCapsuleCCD.cpp` xác nhận:
 - Kiểm thử hiện có bao phủ một số trường hợp tiếp tuyến, tiny acceleration và tọa độ dịch lớn; chưa có ma trận adversarial scale, projection transition, near-degenerate capsule và cross-platform numeric contract.
 
 Không kết luận implementation hiện tại chắc chắn sai ở mọi trường hợp; kết luận là nó chưa có bảo đảm số học tương ứng với yêu cầu production.
+
+### Trạng thái triển khai hiện tại — 2026-12-23
+
+- PR #7 là nhánh implementation DOC-093 nền; PR #20 là stacked fix dựa trên head của PR #7. Cả hai vẫn Draft/chưa merge; `main` không bị thay đổi.
+- Runtime candidate hiện có interval arithmetic, root isolation primitives, typed accelerated plane/capsule CCD và World-Step xử lý TOI bracket. Đây là implementation candidate, không còn đúng khi nói runtime CCD "chưa thay đổi".
+- CI #477 đã xác minh GCC/Clang/MSVC với 12/12 CTest suites mỗi môi trường; CI #482 cũng xác minh World-Step linear zero-time overlap guard; CI #484 xác minh regression definite initial capsule overlap. CI #485 đang kiểm tra thay đổi mới nhất cho test fixture accelerated plane.
+- Các cổng chưa đóng: region-wise capsule proof chưa tích hợp đầy đủ; contact geometry/normal của capsule chưa có interval enclosure; tangency/near-degenerate có thể trả Uncertain; resting-contact/manifold chưa hoàn thành; differential oracle độ chính xác cao và empirical gameplay validation còn mở.
+- CI pass không thay thế chứng minh số học, đánh giá độc lập hoặc nghiệm thu gameplay. Không coi DOC-093/PR #7/#20 là production-ready.
 
 ## 3. Đề xuất hợp đồng kết quả
 
