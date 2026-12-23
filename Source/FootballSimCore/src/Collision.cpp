@@ -101,13 +101,21 @@ std::optional<ContactGeometry> querySphereCapsuleContact(
     });
     double fraction = 0.0;
     if (segmentScale > 0.0) {
-        const Vec3 scaledSegment = scale(segment, 1.0 / segmentScale);
+        const Vec3 scaledSegment{
+            segment.x / segmentScale,
+            segment.y / segmentScale,
+            segment.z / segmentScale
+        };
         const double denominator = dot(scaledSegment, scaledSegment);
         const double fromStartScale = std::max({
             std::abs(fromStart.x), std::abs(fromStart.y), std::abs(fromStart.z)
         });
         if (fromStartScale > 0.0) {
-            const Vec3 scaledFromStart = scale(fromStart, 1.0 / fromStartScale);
+            const Vec3 scaledFromStart{
+                fromStart.x / fromStartScale,
+                fromStart.y / fromStartScale,
+                fromStart.z / fromStartScale
+            };
             const double numerator = dot(scaledFromStart, scaledSegment);
             if (fromStartScale < segmentScale) {
                 fraction = std::clamp(
