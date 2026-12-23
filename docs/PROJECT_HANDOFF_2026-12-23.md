@@ -1630,3 +1630,20 @@ Run #618 / ID `51289921020` completed SUCCESS for exact HEAD `f3f97ae41a0a63aaba
 3. Re-fetch PR #47 metadata and exact-head workflow after validation.
 4. Update this handoff with the final validated SHA and run ID, then fetch it back to verify.
 5. Next planned feature after PR #47: deterministic shooting target selection (PR #48), followed by shooting execution (PR #49).
+
+
+### PR #47 initial CI failure, fixture correction and exact-head validation
+
+- Initial HEAD: `da7a6d34432a97525fa1b5d48f9a0cf5b10f1bbe`.
+- Run #619 / ID `51291142772`: Configure PASS, Build PASS, Test FAIL.
+- Failure was isolated to the new opponent-obstruction test fixture: the configured minimum clearance (1.0) was lower than the actual perceived receiver-to-opponent clearance (1.2), so the production selector correctly accepted the receiver. No production-code defect was indicated by this failure.
+- Corrected only the regression fixture threshold from 1.0 to 1.5; no production logic changed.
+- Corrected exact HEAD: `33f2d3ed10e93bee76de7df21e3095727dbfc9f2`.
+- Run #620 / ID `51291296511` completed SUCCESS for that exact corrected HEAD:
+  - Configure: PASS.
+  - Build: PASS.
+  - Test: PASS.
+  - All 14 CTest targets passed, including `match_pass_execution_tests`.
+- PR #47 remains OPEN, DRAFT, mergeable, unmerged; base remains PR #46 exact HEAD `f3f97ae41a0a63aabab49a5458d1ce3c21125dc8`.
+- PR #46 remains OPEN/DRAFT/unmerged; no merge and no main update.
+- The authoritative current PR #47 HEAD is `33f2d3ed10e93bee76de7df21e3095727dbfc9f2`; do not use the initial SHA for any future validation claim.
