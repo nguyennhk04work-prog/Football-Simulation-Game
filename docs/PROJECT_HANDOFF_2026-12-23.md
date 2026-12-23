@@ -1332,3 +1332,40 @@ Run #612 / ID `51287558701` completed SUCCESS for exact HEAD `4fa1c3e3737b684653
 - PR #41 remains OPEN, DRAFT, mergeable, unmerged; 5 commits ahead of PR #40 base, zero behind.
 - PR #40 exact HEAD `00931a865f15e895710c705c0af49fef83696204` remains validated by run #611.
 - No merge and no main update.
+
+
+---
+
+## 28. MatchSimulation possession integration — PR #42 (2026-12-23)
+
+### PR and dependency
+- PR #42: https://github.com/nguyennhk04work-prog/Football-Simulation-Game/pull/42
+- Branch: `feature/match-possession-integration`
+- Exact HEAD: `fb07b7f8d6728f4f4d776c734220c1314085ab62`
+- Base: `feature/player-possession-model` at `4fa1c3e3737b684653ce5214305a96f4387ba344`
+- Compare: 6 commits ahead, zero behind; 3 files changed.
+- OPEN, DRAFT, not merged. PR #41 remains OPEN/DRAFT/unmerged.
+- No merge and no main update.
+
+### Implementation
+- Optional `MatchSimulationConfig::ballPossession`; possession tracking is opt-in.
+- MatchSimulation builds possession candidates from committed post-step ball/player geometry and relative velocities.
+- Acquisition contact signal comes only from committed WorldContactEvent records targeting a player and matching configured ball ID.
+- Failed/retried attempts are discarded before possession candidate generation; they cannot leak into possession state.
+- Surface distance is measured between ball sphere and player capsule in 3D.
+- Possession state updates are staged before commit alongside world/clock/motion state in controlled substeps.
+- Exposes `ballPossessionState()` and per-tick possession transition events.
+- Event timestamps are committed-substep boundary times relative to current tick, not exact collision impact times.
+- No default physical thresholds are assumed; caller must supply acquisition/retention calibration.
+- Two integration regressions: committed physical contact acquires and retains possession; proximity without contact does not acquire.
+
+### CI
+- Exact HEAD: `fb07b7f8d6728f4f4d776c734220c1314085ab62`.
+- Poll exact-head pull_request workflow and require Configure/Build/Test all PASS.
+- Do not infer PR #42 CI from PR #41 run #612.
+
+### Next
+- Integrate PlayerDecision as a MatchSimulation read-only query using authoritative perception and possession team ID. Add explicit support destination as input; do not invent tactical targets.
+- Then implement action execution: MoveToBall/PressOpponent/Support via PlayerMotion inputs; HoldPosition by zeroing/holding input. Add bounded target-following and ensure decision does not bypass PlayerMotion constraints.
+- After movement execution, implement ball action selection and pass/shot targeting through BallInteraction with explicit caller parameters.
+- Keep PRs #37–#42 open/draft; no merge without explicit approval.
