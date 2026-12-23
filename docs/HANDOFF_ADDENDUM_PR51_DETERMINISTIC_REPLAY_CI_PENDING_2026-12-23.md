@@ -1231,3 +1231,12 @@ It did **not** check `acquisitionMaxRelativeSpeed`, even though the subsequent p
 - The tick-level Retained event policy is still the refined policy validated by CI #648; do not alter it without a separate event-contract rationale.
 - PR #52 remains blocked until PR #51 is reviewed/dispositioned and its exact-head CI is green.
 
+
+
+### CI #649 — exact-head validation started
+- Run ID: `51308685242`; job ID: `158501883895`.
+- Exact tested HEAD: `80182b253019574f1df676cf5126203f609c8a2f`.
+- Configure: PASS.
+- Build: IN PROGRESS at latest poll.
+- Test: PENDING.
+- This is the correct exact-head workflow for both corrective commits. Poll to terminal and inspect the test summary before making any success claim.
