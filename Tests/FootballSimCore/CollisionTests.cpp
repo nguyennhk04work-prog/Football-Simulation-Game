@@ -556,6 +556,13 @@ void testSphereSphereExtremeGeometryAndOverflow() {
 
     expectThrows([&] {
         (void)querySphereSphereContact(
+            {{maximum * 0.9, maximum * 0.9, 0.0}, 1.0},
+            {{0.0, 0.0, 0.0}, 1.0}
+        );
+    }, "finite sphere separation with an unrepresentable Euclidean distance is reported");
+
+    expectThrows([&] {
+        (void)querySphereSphereContact(
             {{0.0, 0.0, 0.0}, maximum},
             {{0.0, 0.0, 0.0}, maximum}
         );
