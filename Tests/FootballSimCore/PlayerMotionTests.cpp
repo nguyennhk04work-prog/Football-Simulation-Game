@@ -3,6 +3,7 @@
 #include <cmath>
 #include <exception>
 #include <iostream>
+#include <limits>
 #include <string_view>
 
 using footballsim::MovementConfig;
@@ -194,6 +195,35 @@ void testInvalidInputsAreRejected() {
     }, "non-finite desired heading is rejected");
 }
 
+
+void testMagnitudeClampHandlesFiniteComponentsWhoseNormOverflows() {
+    const double maximum = std::numeric_limits<double>::max();
+    const PlayerMotionSimulator simulator({0.0, 10.0});
+    const auto next = simulator.step(
+        {{0.0, 0.0}, {maximum, maximum}},
+        {},
+        0.01
+    );
+    expect(std::isfinite(next.velocity.x) && std::isfinite(next.velocity.y),
+           "finite extreme velocity is clamped without intermediate norm overflow");
+    expectNear(next.velocity.length(), 10.0,
+               "extreme velocity magnitude is clamped to configured maximum");
+}
+
+void testHeadingDifferenceHandlesExtremeFiniteAngles() {
+    const double maximum = std::numeric_limits<double>::max();
+    const PlayerMotionSimulator simulator({0.0, 0.0, 1.0});
+    const auto next = simulator.step(
+        {{}, {}, -maximum},
+        {{}, maximum},
+        0.25
+    );
+    expect(std::isfinite(next.headingRadians),
+           "opposite-sign extreme finite headings produce finite normalized heading");
+    expect(std::abs(next.headingRadians) <= 3.14159265358979323846,
+           "extreme heading remains in the normalized angular range");
+}
+
 }  // namespace
 
 int main() {
@@ -210,6 +240,8 @@ int main() {
     testHeadingRespectsTurnRateLimit();
     testHeadingRemainsWhenNoTargetIsProvided();
     testInvalidInputsAreRejected();
+    testMagnitudeClampHandlesFiniteComponentsWhoseNormOverflows();
+    testHeadingDifferenceHandlesExtremeFiniteAngles();
 
     if (failures != 0) {
         std::cerr << failures << " test assertion(s) failed\n";
