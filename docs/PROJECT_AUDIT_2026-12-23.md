@@ -11,6 +11,7 @@
 2. **Roadmap:** corrected the stale statement that constant-acceleration and accelerated sphere-plane support had not been integrated into World-Step. DOC-092/DEC-028 accelerated sphere–translating-capsule integration is now described as an implementation candidate with open numerical/gameplay gates.
 3. **C++ CI:** changed the default core workflow from one Ubuntu runner to a GCC/Clang/MSVC matrix, using the same three compiler families already exercised successfully on the D11 PR branch.
 4. **PR #18 metadata:** updated its validation section to reflect GitHub Actions run #441, which completed successfully on GCC, Clang and MSVC. PR #18 remains Draft and unmerged.
+5. **Accelerated capsule CCD candidate fix:** MSVC diagnostics isolated the crash to the accelerated ball-player contact scenario. Source review found that any positive initial penetration was returned as an immediate hit before checking whether the bodies were separating. The audit branch now checks relative approach first and ignores exit roots, while retaining later entering roots; regression coverage includes tiny rounded initial overlap. This fix is not yet accepted until the MSVC rerun passes.
 
 ## 2. Confirmed findings and risks
 
@@ -27,10 +28,16 @@
 - The current World-Step contract still excludes or leaves open general resting-contact/manifold handling, angular response/spin, rotating/deforming player capsules, finite pitch/goal geometry, animation/rig mapping and empirical calibration.
 - A green CI result only verifies the test suite that ran; it cannot establish physical realism or completeness.
 
+### High — MSVC exposed an accelerated-contact regression
+
+- The first matrix run #442 passed GCC/Clang but failed MSVC in `world_step_tests` with exit code `0xc0000409`; the failure was narrowed to `testAcceleratedBallPlayerContactUsesCurvedTrajectory`.
+- Temporary test tracing on run #444 confirmed the crash occurs during that case. Source inspection found an order-of-checks defect: a tiny positive initial penetration caused by rounded TOI placement was returned as an impact before the code checked that the ball was already separating after the previous response.
+- The audit branch now has a candidate fix and regression tests for tiny initial overlap while separating, including a later re-contact case. Run #445 passes GCC and Clang; the MSVC job is still building and has not yet verified the fix. Keep this PR unmerged until that job passes.
+
 ### Medium — mainline CI coverage was narrower than the active D11 branch
 
 - At the audit baseline, `.github/workflows/cpp-core-tests.yml` on `main` used only `ubuntu-latest`, while the D11 branch had a GCC/Clang/MSVC matrix and PR #18's run #441 passed all three jobs.
-- This audit branch upgrades the mainline workflow definition to that three-compiler matrix. The new workflow still requires its own CI run to validate the change.
+- This audit branch upgrades the mainline workflow definition to that three-compiler matrix. Run #445 is validating the matrix and the accelerated-contact fix; its Windows/MSVC result remains pending.
 
 ### Medium — project status and roadmap drift
 
@@ -63,6 +70,7 @@
 
 ## 5. Safety of changes
 
-- No physics runtime behavior, player ratings, OVR/G10, AUD-002 scoring, production schema, database DDL, runtime attribute binding or engine lock decision was changed.
-- No PR was merged and no branch was force-updated.
+- The audit branch changes accelerated sphere/capsule CCD contact selection and adds regression tests; this is a candidate runtime behavior fix, not yet cleared for merge until MSVC passes.
+- No player ratings, OVR/G10, AUD-002 scoring, production schema, database DDL, runtime attribute binding or engine lock decision was changed.
+- `main` was not modified, no PR was merged and no branch was force-updated.
 - All edits are isolated on this audit branch for review.
