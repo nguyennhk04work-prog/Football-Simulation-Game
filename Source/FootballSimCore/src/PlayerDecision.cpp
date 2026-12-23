@@ -10,8 +10,12 @@ namespace {
     return std::isfinite(value.x) && std::isfinite(value.y);
 }
 
-[[nodiscard]] Vec2 add(const Vec2& lhs, const Vec2& rhs) noexcept {
-    return {lhs.x + rhs.x, lhs.y + rhs.y};
+[[nodiscard]] Vec2 add(const Vec2& lhs, const Vec2& rhs) {
+    const Vec2 result{lhs.x + rhs.x, lhs.y + rhs.y};
+    if (!isFinite(result)) {
+        throw std::invalid_argument("player decision target position overflowed");
+    }
+    return result;
 }
 
 void validatePerception(const PlayerPerceptionSnapshot& perception) {
@@ -55,6 +59,14 @@ PlayerDecision decidePlayerAction(
         throw std::invalid_argument("player decision positions must be finite");
     }
     validatePerception(perception);
+    if (perception.nearestTeammate &&
+        perception.nearestTeammate->teamId != context.teamId) {
+        throw std::invalid_argument("nearest teammate has a different team ID");
+    }
+    if (perception.nearestOpponent &&
+        perception.nearestOpponent->teamId == context.teamId) {
+        throw std::invalid_argument("nearest opponent has the observer team ID");
+    }
 
     if (context.possessionTeamId) {
         if (*context.possessionTeamId == context.teamId) {
