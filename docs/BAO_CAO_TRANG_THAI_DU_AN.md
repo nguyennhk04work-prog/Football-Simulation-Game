@@ -1,8 +1,8 @@
 # QLDA-004 — Báo cáo trạng thái dự án
 
 - **Mã tài liệu:** QLDA-004
-- **Phiên bản:** 1.3.20
-- **Trạng thái:** ĐÃ XÁC MINH tại thời điểm 2026-12-22
+- **Phiên bản:** 1.3.21
+- **Trạng thái:** ĐÃ ĐỐI CHIẾU LẠI VỚI MAIN, CÁC PR VÀ CI TẠI THỜI ĐIỂM 2026-12-23
 - **Ngày cập nhật:** 2026-12-23
 - **Mục đích:** Điểm bắt đầu nhanh cho mọi cuộc trò chuyện và phiên làm việc mới.
 
@@ -25,32 +25,29 @@ Xem đầy đủ tại [Sổ đăng ký quyết định](SO_DANG_KY_QUYET_DINH.m
 - Không tự ý sửa quyết định đã duyệt.
 - Tài liệu/danh mục/bản ghi chính thức phải có mã, định nghĩa, phiên bản và trạng thái.
 
-## 3. Đề xuất chưa được duyệt
-- Unreal Engine 5.9 cho prototype.
-- C++ cho lõi mô phỏng; Blueprint cho lắp ráp, thử nghiệm và trình diễn.
-- Các mục tiêu camera, điều khiển, đồ họa và hiệu năng cụ thể.
+## 3. Trạng thái engine và quyết định prototype
 
-Không được mô tả các đề xuất này là quyết định chính thức. Issue #1 chuẩn bị môi trường prototype cũng không thay thế việc người dùng phê duyệt engine.
+- **Unreal Engine 5.9 đã được duyệt cho prototype** theo DEC-026; đây là quyết định cho giai đoạn prototype, không đồng nghĩa khóa engine cuối cùng cho sản phẩm.
+- C++ là ngôn ngữ lõi mô phỏng; Blueprint phục vụ lắp ráp/thử nghiệm trong Unreal theo phạm vi prototype đã duyệt.
+- Unity chỉ là phương án dự phòng nếu Unreal không đáp ứng các cổng kỹ thuật đã xác định.
+- Các thông số PC, benchmark mục tiêu và tiêu chí nghiệm thu gameplay vẫn phải được xác minh riêng; không tự suy ra từ quyết định chọn engine prototype.
 
 ## 4. Tình trạng sản phẩm đã kiểm tra
-- Repository có README, cấu hình Git/Git LFS và các tài liệu nền trong docs/.
-- Đã có danh mục tài liệu DOC-009 và báo cáo rà soát DOC-010.
-- Đã bổ sung mã và siêu dữ liệu cho tám tài liệu nền DOC-001 đến DOC-008.
-- Chưa tìm thấy trong danh sách tệp gốc project Unreal (.uproject), thư mục Source/ hoặc Content/ của game.
-- Chưa có bản build game được xác minh.
-- Chưa có prototype bóng/cầu thủ/AI hoặc kết quả benchmark được xác minh.
-- Cấu hình PC mới được mô tả chung là cấu hình cao; model CPU/GPU/RAM/SSD chưa được ghi nhận.
+
+- Repository có lõi mô phỏng C++ độc lập engine trong `Source/FootballSimCore/`, tài liệu dự án, bộ kiểm thử C++ và workflow CI.
+- Lõi hiện có các lát chuyển động cầu thủ/bóng, va chạm sphere/capsule, CCD, phản hồi normal/friction, tương tác chân-bóng và World-Step; đây là **prototype kỹ thuật dạng thư viện**, không phải game hoàn chỉnh.
+- Đã có World-Step xử lý một bóng sphere, nhiều capsule cầu thủ tịnh tiến tuyến tính và optional static infinite plane; gia tốc bóng được hỗ trợ qua CCD gia tốc cho plane/capsule theo các giới hạn được ghi trong DOC-092.
+- **Chưa có Unreal `.uproject`, nội dung/scene Unreal, tích hợp rig/animation, bản build game chơi được hoặc kiểm chứng gameplay trong engine.**
+- Chưa có bằng chứng hiệu chuẩn vật lý bằng telemetry/tracking thực tế; các hệ số vật lý vẫn do caller cung cấp và nhiều giới hạn solver/resting-contact/manifold còn mở.
+- AUD-002 có workbook mapping logic 88 thuộc tính; cấu trúc 88/88 được đối chiếu, nhưng **0/88 thuộc tính đã empirical-validate** theo workbook đang làm việc. DDL/DB production và runtime binding chưa được phê duyệt; OVR/G10 vẫn khóa.
+- Cần phân biệt rõ: CI xanh xác nhận build/test phần mềm trong phạm vi test, không chứng minh gameplay realism hoặc nghiệm thu sản phẩm.
 
 ## 4.1 Cập nhật AUD-002 W1 gần nhất
 
-- CC-03 (intentional release) có fixture và hai kiểm thử riêng; GitHub Actions #119 SUCCESS, bao gồm TECH_03 CLI validation. Coverage được cập nhật lên 7 executable, 17 typed-draft partial, 43 design-only. Fixture giữ INTENTIONAL_RELEASE tách khỏi uncontrolled loss; annotation NOT_CALIBRATED.
-- Production v0.4.0 không thay đổi; không có threshold, scoring, OVR/G10 hoặc runtime gameplay mới.
-
-- Nhóm FT có thêm kiểm tra cấu trúc draft chống trùng canonical event ID, canonical opportunity ID và denominator membership; 3 kiểm thử âm mới đã chạy qua GitHub Actions run #61.
-- Production validator/schema v0.4.0 không thay đổi; typed draft v0.5.0 chưa được đưa vào CLI/CI như contract sản xuất.
-- Coverage CI đã xác minh: 7/67 scenario rows có fixture + production CLI; 17/67 ở mức typed draft partial; 43/67 design-only. CC-01 qua CI #114; CC-03 intentional release qua CI #119. FT vẫn chờ domain/measurement review.
-- CC-05 tracking dropout đã có fixture và 3 kiểm thử riêng; GitHub Actions #122 đang chờ runner. Fixture giữ hai quan sát hợp lệ, endpoint cuối PARTIAL với missingness marker null/DROPPED và opportunity PARTIAL; chưa tính vào coverage executable cho đến khi CI thành công. Lần kiểm thử đầu phát hiện xung đột schema/validator đối với CENSORED; đã tránh thay đổi contract sản xuất.
-- Không có thay đổi điểm thuộc tính, OVR/G10 hoặc runtime gameplay.
+- Coverage production v0.4.0 được DOC-074 và coverage matrix xác nhận: **50/67 scenario rows executable bằng fixture + production CLI (74,6%); 17/67 typed-draft partial (v0.5 draft); 0/67 design-only**. Ba nhóm là mutually exclusive và tổng bằng 67.
+- 17/17 typed-draft rows đã có fixture/schema/semantic test theo ghi nhận CI #246; các fixture draft không được cộng vào 50/67 production-v0.4 executable.
+- Coverage này là synthetic software-test coverage, không phải tỷ lệ thuộc tính đã đo ngoài đời. Domain/measurement approval và empirical validation vẫn mở; không suy ra điểm số, OVR/G10 hay gameplay runtime.
+- Production v0.4.0 và typed-draft v0.5.0 phải được phân biệt; không coi draft contract là production contract.
 
 ## 4.2 Cập nhật AUD-002 W1 — FT dedup assertion
 
@@ -1104,9 +1101,19 @@ Trước khi thay đổi nội dung đã duyệt, kiểm tra sổ quyết địn
 - **Head branch:** `feat/doc100-phase-d11-restitution-mixed-network`.
 - **Head SHA đã xác minh:** `8a535bf5f1d389db1e9e5b985b9a671bcdaae2c6`.
 - **Phạm vi thay đổi:** một file test; bổ sung regression restitution 0.35 cho mạng contact oblique mixed shared/distinct target, kiểm tra permutation invariance, shared-target velocity aggregation, identity-stable outputs, momentum conservation, non-negative impulses và không tăng kinetic energy.
-- **CI:** PR body ghi GCC, Clang và MSVC CI pending tại thời điểm kiểm tra. Chưa được tuyên bố PASS.
+- **CI:** GitHub Actions run #441 (run ID `51218857354`) đã hoàn tất SUCCESS trên GCC, Clang và MSVC; cả ba job đều PASS. PR body đã được đồng bộ với kết quả CI.
 - **Giới hạn:** bounded deterministic synthetic solver regression; không chứng minh friction, positional correction, external forces, arbitrary contact graphs hoặc empirical gameplay calibration.
 
 Đây là trạng thái của workstream Phase D11 trên branch/PR riêng. Không được nhầm với snapshot DOC-093 ở mục 12 trên `main`, cũng không được suy ra PR #18 đã được merge vào `main`. Phiên mới phải truy vấn lại PR, branch, head SHA và CI trước khi tiếp tục.
 
 **Bước tiếp theo đã xác định:** kiểm tra CI/checks mới nhất của PR #18; nếu còn pending thì chờ kết quả. Khi CI hoàn tất, đọc lại diff và các kết quả kiểm thử, xử lý lỗi nếu có, rồi báo cáo để project owner quyết định bước review/merge. Không tự merge PR.
+
+
+## 14. Kết quả đối chiếu kiểm toán toàn dự án — 2026-12-23
+
+- Đã đối chiếu lại snapshot `main`, README, CMake, World-Step source/tests, CI workflow, DOC-074, roadmap, danh mục tài liệu, PR #2, #7, #17 và #18.
+- PR #18 vẫn OPEN/DRAFT/UNMERGED; head SHA `8a535bf5f1d389db1e9e5b985b9a671bcdaae2c6`. CI #441 đã PASS trên GCC/Clang/MSVC. Phạm vi PR chỉ thêm một regression test cho restitution 0.35 trên synthetic mixed shared/distinct target network.
+- DOC-093 có hai nhánh triển khai độc lập cần review/reconcile: PR #2 (`feat/doc093-interval-certified-ccd`) và PR #7 (`feature/doc093-interval-primitives`). Không merge chồng hai nhánh trước khi xác định implementation được chọn; PR #2 còn lệch base lịch sử, PR #7 có bộ test/giới hạn cross-platform riêng. Cả hai vẫn là candidate, không phải production-certified physics.
+- Workflow `.github/workflows/cpp-core-tests.yml` trên `main` chỉ định một runner `ubuntu-latest`; tuy PR #18 có kết quả ba compiler qua workflow run #441, không được mô tả workflow mặc định của `main` là ma trận ba compiler.
+- Các giới hạn physics đã biết tiếp tục áp dụng: chưa có finite pitch/goal, capsule rotation, angular response/spin, positional correction/manifold integration hoàn chỉnh, resting-contact solver tổng quát, rig/animation integration hoặc empirical calibration.
+- Đây là snapshot kiểm toán có phạm vi truy vết; không tuyên bố đã chứng minh không còn lỗi nào. Mọi hạng mục chưa chạy được trên clone/build thực tế hoặc chưa có test đối kháng phải giữ trạng thái CHƯA XÁC MINH.
