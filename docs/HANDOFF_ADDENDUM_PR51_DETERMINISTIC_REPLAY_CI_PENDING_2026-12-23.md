@@ -1448,3 +1448,45 @@ This validates the documentation-only calibration clarification commit on the la
 2. Do not merge without explicit user approval.
 3. Keep PR #52 blocked until PR #51 is dispositioned.
 4. Treat the shared Trap API's validated-but-unused `ballMass` as a separate follow-up, not an unscoped change to this PR.
+
+
+---
+
+## PR #51 FINAL DISPOSITION REVIEW — DEPENDENCY CHAIN RECONFIRMED
+
+
+Date: 2026-12-23
+
+### Fresh GitHub metadata
+
+- PR #51: OPEN / DRAFT / NOT MERGED; head `a46cec29d2ebfbddffbafc3986d8c11ed457acab`; base branch `feature/match-ball-control-trapping` at `2c6ce78cc094e1a0ed87c34255476d16d67d2d09`; `mergeable=true`, `mergeable_state=clean`.
+- Exact-head check-run `build-and-test`: completed / success on `a46cec29d2ebfbddffbafc3986d8c11ed457acab`; details: https://github.com/nguyennhk04work-prog/Football-Simulation-Game/actions/runs/51309618010/job/158505114081.
+- PR #51 compare against its declared base: 33 commits ahead, 0 behind; exactly 3 changed files: `MatchSimulation.h` (+13), `MatchSimulation.cpp` (+105/-4), `MatchSimulationTests.cpp` (+504/-3).
+- PR #51 review submissions: 0; inline review comments: 0.
+
+### Dependency chain correction / confirmation
+
+- PR #50 exists and is OPEN / DRAFT / NOT MERGED: `feature/match-ball-control-trapping` at `2c6ce78cc094e1a0ed87c34255476d16d67d2d09` into `feature/match-shooting-execution` at `89a53b3e5ce24ac345452186ba948fdce8aa633c`.
+- PR #51 is stacked directly on PR #50's head branch and exact head SHA. Therefore PR #50 is the immediate dependency and must be dispositioned/merged in dependency order before PR #51 can be integrated into the next layer.
+- A direct GitHub pull-request lookup for PR #52 returned HTTP 404; the open-PR search also did not list PR #52. Treat PR #52 as not yet created/not currently visible, not as an existing open PR. Do not create it without explicit task scope/authorization.
+
+### Final technical disposition
+
+- Re-read the exact-head header, implementation, and test source. The optional reception configuration is appended to `MatchSimulationConfig`; no existing public function signature is changed.
+- Reception is opt-in and constructor validation rejects missing possession tracking, non-finite/non-positive mass, and retention outside [0,1].
+- Receiver eligibility remains tied to committed physical contact, acquisition distance and minimum contact impulse; stable deterministic tie-break remains relative speed, surface distance, then player ID.
+- Existing current-owner retention is checked before competing first touch. Both simulation paths apply reception only to the committed WorldStep result; controlled adaptive retry processing stages effects on the successful commit path.
+- Regression coverage includes controlled/non-controlled paths, sustained contact, distinct separated re-contact, owner retention/transfer, deterministic permutation/replay, calibration rejection and discarded retry attempts.
+- No source-level blocker was identified in this final scoped review. This is an engineering review, not an independent human approval or proof of full-game behavior.
+- Known API caveat remains: `ballMass` is validated by shared BallAction API but not used by current Trap damping formula. Keep as separate compatibility-reviewed follow-up.
+
+### Disposition / authorization
+
+- Keep PR #51 OPEN / DRAFT. No APPROVE review, ready-for-review transition, merge, or branch mutation was submitted.
+- PR #50 remains OPEN / DRAFT and is PR #51's immediate dependency.
+- Branch-protection / required-check settings remain unverified because prior branch-protection API access returned HTTP 403.
+- Do not merge either PR without explicit user approval and preserve stacked dependency order.
+
+### Next step
+
+Obtain explicit disposition for PR #50 (the parent dependency) and then PR #51. Until that, preserve both drafts and do not begin a downstream PR based on an unmerged dependency.
