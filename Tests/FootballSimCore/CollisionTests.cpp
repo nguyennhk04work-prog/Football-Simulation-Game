@@ -181,6 +181,39 @@ void testCollisionResponseRejectsInvalidInputs() {
     }, "negative inverse mass is rejected");
 }
 
+void testAcceptedApproximateContactNormalIsNormalizedBeforeResponse() {
+    const auto normalImpulse = resolveNormalImpulse(
+        {{2.0, 0.0, 0.0}, 1.0},
+        {{0.0, 0.0, 0.0}, 1.0},
+        {{-1.0000005, 0.0, 0.0}, {}, 0.0},
+        1.0
+    );
+    expect(normalImpulse.applied, "accepted near-unit normal still resolves impact");
+    expectNear(normalImpulse.impulseMagnitude, 2.0,
+               "normal impulse uses normalized contact normal");
+    expectNear(normalImpulse.firstVelocity.x, 0.0,
+               "normalization removes residual first-body normal velocity");
+    expectNear(normalImpulse.secondVelocity.x, 2.0,
+               "normalization preserves expected second-body velocity");
+
+    const auto friction = resolveFrictionImpulse(
+        {{1.0, 1.0, 0.0}, 1.0},
+        {{0.0, 0.0, 0.0}, 1.0},
+        {{0.0, 1.0000005, 0.0}, {}, 0.0},
+        1.0, 0.5
+    );
+    expectNear(friction.firstVelocity.y, 1.0,
+               "friction projection uses normalized contact normal");
+
+    const auto correction = computePositionalCorrection(
+        1.0, 1.0, {{1.0000005, 0.0, 0.0}, {}, 1.0}, 0.0, 0.5
+    );
+    expectNear(correction.firstOffset.x, 0.25,
+               "positional correction uses normalized contact normal");
+    expectNear(correction.secondOffset.x, -0.25,
+               "opposite positional correction uses normalized contact normal");
+}
+
 void testSweptSphereDetectsCapsuleCylinderCrossing() {
     const auto hit = sweepSphereAgainstCapsule(
         {-5.0, 0.0, 0.0}, {5.0, 0.0, 0.0}, 0.5,
@@ -689,6 +722,7 @@ int main() {
     testPositionalCorrectionIsMassWeighted();
     testPositionalCorrectionSlopAndStaticCases();
     testCollisionResponseRejectsInvalidInputs();
+    testAcceptedApproximateContactNormalIsNormalizedBeforeResponse();
     testSweptSphereDetectsCapsuleCylinderCrossing();
     testSweptSphereDetectsCapsuleEndCap();
     testSweptSphereCapsuleInitialOverlapAndMiss();
