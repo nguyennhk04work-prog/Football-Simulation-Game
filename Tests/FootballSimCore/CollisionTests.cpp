@@ -644,6 +644,31 @@ void testAcceleratedSphereCapsuleInitialTouchAndLaterRecontact() {
     expect(returnHit.has_value(),"initial separating touch can detect a later re-contact");
     if(returnHit) expectNear(returnHit->timeFraction,1.0,
                              "later re-contact at interval boundary is selected");
+
+    const auto roundoffOverlapSeparating =
+        footballsim::sweepAcceleratedSphereAgainstTranslatingCapsule(
+            {-1.0 + 1e-15,0.0,0.0},{-2.0,0.0,0.0},{},1.0,0.5,capsule,{});
+    expect(!roundoffOverlapSeparating.has_value(),
+           "round-off-sized initial overlap while separating is not a false time-zero hit");
+
+    const auto roundoffOverlapReturn =
+        footballsim::sweepAcceleratedSphereAgainstTranslatingCapsule(
+            {-1.0 + 1e-15,0.0,0.0},{-4.0,0.0,0.0},{8.0,0.0,0.0},
+            1.0,0.5,capsule,{});
+    expect(roundoffOverlapReturn.has_value(),
+           "round-off-sized initial overlap still detects a later inward re-contact");
+    if(roundoffOverlapReturn)
+        expectNear(roundoffOverlapReturn->timeFraction,1.0,
+                   "round-off-sized initial overlap selects the later re-contact");
+
+    const auto deepOverlapSeparating =
+        footballsim::sweepAcceleratedSphereAgainstTranslatingCapsule(
+            {-0.9,0.0,0.0},{-2.0,0.0,0.0},{},1.0,0.5,capsule,{});
+    expect(deepOverlapSeparating.has_value(),
+           "genuine initial penetration remains a time-zero contact");
+    if(deepOverlapSeparating)
+        expectNear(deepOverlapSeparating->timeFraction,0.0,
+                   "deep initial penetration is preserved at time zero");
 }
 
 void testAcceleratedSphereCapsuleSmallAccelerationAndLargeCoordinates() {
