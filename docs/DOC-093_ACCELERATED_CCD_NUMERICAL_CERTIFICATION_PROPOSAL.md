@@ -1,7 +1,7 @@
 # DOC-093 — Đề xuất kiểm chứng số học cho accelerated CCD
 
 - **Mã tài liệu:** DOC-093
-- **Phiên bản:** 0.1.3
+- **Phiên bản:** 0.1.4
 - **Ngày:** 2026-12-23
 - **Trạng thái:** APPROVED FOR IMPLEMENTATION — PHASE 1 UNDER REVIEW; CCD RUNTIME CANDIDATE IN PR #7/#20; NOT PRODUCTION CERTIFIED
 - **Tài liệu liên quan:** DOC-089, DOC-092, DEC-028
@@ -337,3 +337,12 @@ This is a design/audit update, not an implementation claim. The existing solver 
 - Factored the interval projection clamp and closest-point residual calculation into shared helpers used by both clearance evaluation and the initial supporting-plane proof. The proof now uses the residual from the closest point on the segment, with outward interval bounds.
 - Added a regression with initial cylinder-body touch, positive axial acceleration and inward radial acceleration; it must remain `Uncertain`, never `NoHit`.
 - GitHub Actions run #495 (run ID `51233665861`) completed SUCCESS on GCC, Clang and Windows/MSVC; all 12/12 CTest suites passed per toolchain for source/test head `b9bb1e1b499cf442de0e7e84202c1c59a6c3559e`.
+
+
+## CHG-115 — Correct near-unit plane-normal geometry (2026-12-23)
+
+- Audit found that the typed accelerated plane query accepted normals within a `1e-6` length tolerance but computed sphere clearance as `n·x - d - r`, omitting the actual `|n|` factor. For accepted non-unit normals this could misclassify a shallow initial penetration as `NoHit` and return a non-unit contact normal.
+- Updated the certified plane query to enclose `|n|` with interval arithmetic and evaluate clearance as `n·x - d - r|n|`. Initial penetration is converted back to physical distance conservatively; contact normals are normalized and contact points are projected using the original plane equation.
+- Updated World-Step's accelerated resting-contact precheck to use physical signed distance rather than the unnormalized plane equation, preventing a near-unit normal from inventing an initial resting contact.
+- Added regressions for a near-unit normal hiding a real initial penetration and for World-Step falsely rejecting a separated ball.
+- Validation is pending for the new source/test head. This change does not close plane-normal contract, contact-geometry enclosure, capsule region-proof, or resting-contact certification gates.
