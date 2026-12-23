@@ -325,7 +325,7 @@ void testAdaptiveRetryDiscardsPartialAttemptAndConservesTickTime() {
     config.maximumPlayerMotionSubstepSeconds = 1.0;
     config.minimumPlayerMotionSubstepSeconds = 0.125;
     config.maximumPlayerMotionRetries = 1U;
-    config.ballPossession = BallPossessionConfig{0.2, 0.6, 0.5, 2.0, 0.0};
+    config.ballPossession = BallPossessionConfig{0.2, 5.0, 3.0, 5.0, 0.0};
     config.ballReception = BallReceptionConfig{1.0, 0.5};
     config.playerMotionControllers = {
         {5U, {0.0, 0.0, 0.0, 0.0}, 0.0, {{}, std::nullopt, 0.0}}
