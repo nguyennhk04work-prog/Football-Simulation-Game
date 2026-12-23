@@ -739,6 +739,74 @@ void testFirstTouchReceiverSelectionIsInvariantToPlayerVectorOrder() {
          "first-touch replay preserves ball position under player permutation");
 }
 
+void testControlledFirstTouchReplayIsDeterministic() {
+    MatchSimulationConfig config{};
+    config.match.halfDurationSeconds = 2.0;
+    config.restitution = 1.0;
+    config.frictionCoefficient = 0.0;
+    config.maxContactIterations = 8U;
+    config.ballPossession = BallPossessionConfig{0.2, 0.6, 0.5, 2.0, 0.0};
+    config.ballReception = BallReceptionConfig{1.0, 0.25};
+
+    MatchSimulationInitialState initial{};
+    initial.ball = {{-1.0, 0.0, 0.0}, 0.25};
+    initial.ballBody = {{2.0, 0.0, 0.0}, 1.0};
+    initial.players = {
+        {10U, {{0.0, -0.5, 0.0}, {0.0, 0.5, 0.0}, 0.25},
+         {{}, 0.0}, {}, 7U}
+    };
+
+    MatchSimulation first(config, initial);
+    MatchSimulation replay(config, initial);
+    first.kickOff();
+    replay.kickOff();
+
+    const auto firstTick = first.tick(0.26);
+    const auto replayTick = replay.tick(0.26);
+    expect(firstTick.status == replayTick.status &&
+           firstTick.worldStatus == replayTick.worldStatus,
+           "identical first-touch replays preserve tick status");
+    near(firstTick.simulatedSeconds, replayTick.simulatedSeconds,
+         "identical first-touch replays preserve committed duration");
+    expect(firstTick.events.size() == replayTick.events.size(),
+           "identical first-touch replays preserve contact event count");
+    if (firstTick.events.size() == replayTick.events.size()) {
+        for (std::size_t i = 0U; i < firstTick.events.size(); ++i) {
+            expect(firstTick.events[i].target == replayTick.events[i].target &&
+                   firstTick.events[i].ballId == replayTick.events[i].ballId &&
+                   firstTick.events[i].playerId == replayTick.events[i].playerId,
+                   "identical first-touch replays preserve contact event identity");
+            near(firstTick.events[i].timeSeconds, replayTick.events[i].timeSeconds,
+                 "identical first-touch replays preserve contact event time");
+            near(firstTick.events[i].normalImpulse, replayTick.events[i].normalImpulse,
+                 "identical first-touch replays preserve contact impulse");
+        }
+    }
+    expect(firstTick.possessionEvents.size() == replayTick.possessionEvents.size(),
+           "identical first-touch replays preserve possession event count");
+    if (firstTick.possessionEvents.size() == replayTick.possessionEvents.size()) {
+        for (std::size_t i = 0U; i < firstTick.possessionEvents.size(); ++i) {
+            expect(firstTick.possessionEvents[i].transition ==
+                       replayTick.possessionEvents[i].transition &&
+                   firstTick.possessionEvents[i].previousOwnerPlayerId ==
+                       replayTick.possessionEvents[i].previousOwnerPlayerId &&
+                   firstTick.possessionEvents[i].newOwnerPlayerId ==
+                       replayTick.possessionEvents[i].newOwnerPlayerId,
+                   "identical first-touch replays preserve possession transition identity");
+            near(firstTick.possessionEvents[i].timeSeconds,
+                 replayTick.possessionEvents[i].timeSeconds,
+                 "identical first-touch replays preserve possession event time");
+        }
+    }
+    near(first.ball().center.x, replay.ball().center.x,
+         "identical first-touch replays preserve ball X position");
+    near(first.ballBody().velocity.x, replay.ballBody().velocity.x,
+         "identical first-touch replays preserve ball X velocity");
+    expect(first.ballPossessionState().ownerPlayerId ==
+               replay.ballPossessionState().ownerPlayerId,
+           "identical first-touch replays preserve possession owner");
+}
+
 void testReceptionCalibrationRequiresPossessionAndValidMassAndRetention() {
     MatchSimulationConfig config{};
     config.match.halfDurationSeconds = 2.0;
@@ -1094,6 +1162,7 @@ int main() {
     testMatchSimulationAcquiresAndRetainsPossessionFromCommittedContact();
     testCommittedReceiverContactAppliesControlledFirstTouchBeforePossession();
     testFirstTouchReceiverSelectionIsInvariantToPlayerVectorOrder();
+    testControlledFirstTouchReplayIsDeterministic();
     testReceptionCalibrationRequiresPossessionAndValidMassAndRetention();
     testReceptionModeDoesNotChangeBallWithoutCommittedContact();
     testMatchSimulationDoesNotAcquireFromProximityWithoutContact();
