@@ -5,6 +5,7 @@
 #include <cstdint>
 #include <exception>
 #include <iostream>
+#include <limits>
 #include <string_view>
 
 using namespace footballsim;
@@ -567,6 +568,44 @@ void testControlledTickStopsWhenRemainingTimeCannotRepresentSubstepProgress() {
          "progress invariant failure does not commit candidate player movement");
 }
 
+
+void testControlledMotionMidpointStaysFiniteForLargeCapsuleCoordinates() {
+    const double maximum = std::numeric_limits<double>::max();
+    MatchSimulationConfig config{};
+    config.match.halfDurationSeconds = 1.0;
+    config.maximumPlayerMotionSubstepSeconds = 0.01;
+    config.minimumPlayerMotionSubstepSeconds = 0.001;
+    config.playerMotionControllers = {
+        {91U, {0.0, 1.0, 0.0, 0.0}, 0.0, {}}
+    };
+
+    MatchSimulationInitialState initial{};
+    initial.ball = {{0.0, 0.0, 0.0}, 0.1};
+    initial.ballBody = {{}, 1.0};
+    initial.players = {
+        {91U, {{maximum * 0.75, -0.5, 0.0},
+               {maximum * 0.90, 0.5, 1.0}, 0.2}, {{}, 1.0}, {}}
+    };
+
+    MatchSimulation simulation(config, initial);
+    const PlayerMotionState* initialMotion = simulation.playerMotionState(91U);
+    expect(initialMotion != nullptr && std::isfinite(initialMotion->position.x),
+           "large finite capsule endpoints produce a finite initial motion midpoint");
+    if (initialMotion != nullptr) {
+        expect(initialMotion->position.x > maximum * 0.75 &&
+               initialMotion->position.x < maximum * 0.90,
+               "initial motion midpoint remains between finite capsule endpoints");
+    }
+
+    simulation.kickOff();
+    const auto result = simulation.tick(0.01);
+    expect(result.worldStatus == WorldStepStatus::Completed,
+           "large-coordinate controlled tick completes");
+    const PlayerMotionState* finalMotion = simulation.playerMotionState(91U);
+    expect(finalMotion != nullptr && std::isfinite(finalMotion->position.x),
+           "reconciled motion midpoint remains finite after world step");
+}
+
 int main() {
     testTickIntegratesWorldAndMatchClockTogether();
     testSecondHalfContinuesWorldAndMatchClock();
@@ -584,6 +623,7 @@ int main() {
     testControlledTickStopsAtConfiguredWorkBudgetAndPreservesCommittedProgress();
     testControlledTickRejectsZeroWorkBudget();
     testControlledTickStopsWhenRemainingTimeCannotRepresentSubstepProgress();
+    testControlledMotionMidpointStaysFiniteForLargeCapsuleCoordinates();
     if (failures != 0) {
         std::cerr << failures << " test assertion(s) failed\n";
         return 1;
