@@ -889,3 +889,10 @@ This regression demonstrates that failed-attempt contact events are not committe
 ### CI after geometry correction
 - Exact feature HEAD: `f791f6f05acc3a84cef68d14e02fe15e1f1635e3`.
 - No PR workflow run was visible at the first query after push. Re-query workflow runs and poll until terminal.
+
+
+### CI #641 — corrected plane geometry
+- Run #641 / ID `51305185617`.
+- Exact feature HEAD: `f791f6f05acc3a84cef68d14e02fe15e1f1635e3`.
+- Status: IN PROGRESS at last poll.
+- Poll job details and logs before making any pass/fail claim.
