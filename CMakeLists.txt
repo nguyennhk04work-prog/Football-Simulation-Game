@@ -162,6 +162,16 @@ target_compile_options(ball_foot_action_tests PRIVATE
 )
 add_test(NAME ball_foot_action_tests COMMAND ball_foot_action_tests)
 
+add_executable(interval_kinematics_tests
+    Tests/FootballSimCore/IntervalKinematicsTests.cpp
+)
+target_link_libraries(interval_kinematics_tests PRIVATE football_sim_core)
+target_compile_options(interval_kinematics_tests PRIVATE
+    $<$<CXX_COMPILER_ID:GNU,Clang>:-Wall;-Wextra;-Wpedantic;-Werror;-fno-fast-math;-ffp-contract=off>
+    $<$<CXX_COMPILER_ID:MSVC>:/W4;/WX;/fp:strict>
+)
+add_test(NAME interval_kinematics_tests COMMAND interval_kinematics_tests)
+
 add_executable(world_step_tests
     Tests/FootballSimCore/WorldStepTests.cpp
 )
