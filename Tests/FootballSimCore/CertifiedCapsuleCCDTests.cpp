@@ -160,6 +160,24 @@ void testNearTangentSecantReturnsEarliestBracket() {
     }
 }
 
+void testScaleInvarianceAcrossWideFiniteRange() {
+    constexpr double expected = 1.5 / 3.7;
+    for (const double scale : {1.0e-150, 1.0, 1.0e150}) {
+        const CapsuleCollider capsule{
+            {0.0, 0.0, -scale}, {0.0, 0.0, scale}, 0.25 * scale};
+        const auto result = queryCertifiedAcceleratedSphereAgainstTranslatingCapsule(
+            {2.0 * scale, 0.0, 0.0}, {-3.7 * scale, 0.0, 0.0}, {},
+            1.0, 0.25 * scale, capsule, {});
+        expect(result.status == CCDQueryStatus::Hit && result.hit.has_value(),
+            "uniformly scaled finite scene preserves certified capsule Hit");
+        if (result.hit) {
+            expect(result.hit->timeLowerFraction <= expected &&
+                   result.hit->timeUpperFraction >= expected,
+                "uniformly scaled scene preserves enclosing TOI bracket");
+        }
+    }
+}
+
 void testDegenerateCapsuleAndInvalidInput() {
     const CapsuleCollider pointCapsule{{0.0, 0.0, 0.0}, {0.0, 0.0, 0.0}, 0.25};
     const auto hit = queryCertifiedAcceleratedSphereAgainstTranslatingCapsule(
@@ -187,6 +205,7 @@ int main() {
     testTranslatedSceneKeepsClassification();
     testNearTangentMissReturnsCertifiedNoHit();
     testNearTangentSecantReturnsEarliestBracket();
+    testScaleInvarianceAcrossWideFiniteRange();
     testDegenerateCapsuleAndInvalidInput();
     if (failures != 0) {
         std::cerr << failures << " certified capsule CCD test(s) failed\n";
