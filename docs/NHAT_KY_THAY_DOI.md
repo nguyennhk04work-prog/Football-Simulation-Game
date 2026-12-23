@@ -1,7 +1,7 @@
 # QLDA-005 — Nhật ký thay đổi dự án
 
 - **Mã tài liệu:** QLDA-005
-- **Phiên bản:** 1.8.41
+- **Phiên bản:** 1.8.42
 - **Trạng thái:** ĐANG THEO DÕI
 - **Ngày cập nhật:** 2026-12-22
 
@@ -665,3 +665,6 @@
 
 
 | 2026-12-23 | CHG-112 | Bổ sung kiểm chứng definite capsule overlap và accelerated plane | Thêm regression xác nhận definite initial capsule penetration phải là Hit tại t=0 với penetration dương, kể cả khi đang tách ra; giữ riêng test unresolved sub-ULP overlap không được thành NoHit. Sửa fixture tangential plane để có gia tốc khác 0 và thực sự đi qua accelerated CCD; test linear plane vẫn riêng biệt. CI #485 PASS trên GCC, Clang, MSVC; 12/12 CTest mỗi môi trường. | ĐÃ XÁC MINH BẰNG CI — CHƯA PHẢI CHỨNG MINH SỐ HỌC TOÀN DIỆN |
+
+
+| 2026-12-23 | CHG-113 | Làm tròn TOI ra ngoài khi chuyển long double sang double | Phát hiện ép kiểu round-to-nearest có thể kéo cận dưới TOI lên hoặc cận trên xuống, làm hẹp bracket đã được chứng minh. Thêm roundDownToDouble/roundUpToDouble, áp dụng cho capsule và plane CCD; thêm unit tests cho giá trị nằm giữa hai double, dấu âm/dương, precision long double==double, NaN/infinity và giới hạn miền. CI #491 PASS trên GCC, Clang, MSVC; 12/12 CTest mỗi môi trường. | ĐÃ XÁC MINH BẰNG CI — CHƯA PHẢI CHỨNG MINH SỐ HỌC TOÀN DIỆN |
