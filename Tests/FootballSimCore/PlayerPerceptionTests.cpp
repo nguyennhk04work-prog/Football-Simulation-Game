@@ -1,5 +1,7 @@
 #include "FootballSimCore/PlayerPerception.h"
 
+#include <algorithm>
+
 #include <cmath>
 #include <exception>
 #include <iostream>
@@ -64,8 +66,8 @@ void testBallAndPlayersArePerceivedWithRelativeKinematics() {
     if (result.visiblePlayers.size() == 4U) {
         expect(result.visiblePlayers[0].playerId == 11U,
                "visible players are ordered by distance");
-        expect(result.visiblePlayers[1].playerId == 12U,
-               "distance ordering is stable for the next nearest player");
+        expect(result.visiblePlayers[1].playerId == 14U,
+               "equal-distance players are ordered by stable player ID");
         near(result.visiblePlayers[0].relativeVelocity.y, 1.0,
              "player relative velocity is exposed");
     }
@@ -83,8 +85,8 @@ void testFieldOfViewAndRangeFilterObjects() {
         {22U, 2U, {-2.0, 0.0}, {}},
         {23U, 2U, {20.0, 0.0}, {}}
     };
-    input.ballPosition = {0.0, -2.0, 0.0};
-    const auto result = perceivePlayer({5.0, 1.5707963267948966}, input);
+    input.ballPosition = {-2.0, 0.0, 0.0};
+    const auto result = perceivePlayer({5.0, 3.1415926535897932}, input);
     expect(!result.ball, "ball outside the observer FOV is not exposed");
     expect(result.visiblePlayers.size() == 1U,
            "objects outside FOV or view distance are filtered");
