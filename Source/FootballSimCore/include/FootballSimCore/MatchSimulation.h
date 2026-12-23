@@ -1,6 +1,7 @@
 #pragma once
 
 #include "FootballSimCore/MatchCore.h"
+#include "FootballSimCore/PlayerMotion.h"
 #include "FootballSimCore/WorldStep.h"
 
 #include <cstddef>
@@ -9,6 +10,13 @@
 #include <vector>
 
 namespace footballsim {
+
+struct PlayerMotionControllerConfig {
+    std::uint64_t playerId{};
+    MovementConfig movement{};
+    double initialHeadingRadians{};
+    MovementInput input{};
+};
 
 struct MatchSimulationConfig {
     MatchCoreConfig match{};
@@ -19,6 +27,12 @@ struct MatchSimulationConfig {
     CollisionFilter ballFilter{};
     std::optional<PlaneCollider> staticPlane{};
     Vec3 ballAcceleration{};
+    // Adaptive transactional substeps are enabled when at least one controller
+    // is configured. Uncontrolled players retain their supplied world velocity.
+    std::vector<PlayerMotionControllerConfig> playerMotionControllers{};
+    double maximumPlayerMotionSubstepSeconds{1.0 / 60.0};
+    double minimumPlayerMotionSubstepSeconds{1.0 / 960.0};
+    std::size_t maximumPlayerMotionRetries{8U};
 };
 
 struct MatchSimulationInitialState {
@@ -37,8 +51,6 @@ struct MatchSimulationTickResult {
     std::vector<WorldContactEvent> events{};
 };
 
-// Owns the match clock and world state, advancing both from the same accepted
-// simulation duration. Each tick is capped at the current period boundary.
 class MatchSimulation {
 public:
     MatchSimulation(MatchSimulationConfig config, MatchSimulationInitialState initialState);
@@ -47,6 +59,7 @@ public:
     void startSecondHalf();
     [[nodiscard]] MatchSimulationTickResult tick(double deltaSeconds);
     void abandon();
+    void setPlayerMovementInput(std::uint64_t playerId, MovementInput input);
 
     [[nodiscard]] const MatchState& matchState() const noexcept;
     [[nodiscard]] const SphereCollider& ball() const noexcept;
@@ -54,11 +67,19 @@ public:
     [[nodiscard]] const std::vector<WorldPlayerBody>& players() const noexcept;
 
 private:
+    struct PlayerMotionRuntime {
+        std::uint64_t playerId{};
+        MovementConfig movement{};
+        PlayerMotionState state{};
+        MovementInput input{};
+    };
+
     MatchSimulationConfig config_;
     MatchCore match_;
     SphereCollider ball_{};
     CollisionBodyState ballBody_{};
     std::vector<WorldPlayerBody> players_{};
+    std::vector<PlayerMotionRuntime> playerMotion_{};
 };
 
 }  // namespace footballsim
