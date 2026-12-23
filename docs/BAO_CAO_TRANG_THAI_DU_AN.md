@@ -1117,6 +1117,7 @@ Trước khi thay đổi nội dung đã duyệt, kiểm tra sổ quyết địn
 - PR #19 đã đạt CI run #452: GCC/Clang/MSVC, mỗi toolchain 7/7 CTest PASS. PR vẫn Draft/unmerged; commit `fd78bcf` là code snapshot đã được test, các commit docs sau đó không thay đổi source/test/workflow.
 - Đã đồng bộ trên nhánh kiểm toán: DOC-016 phiên bản body/header 1.14.0; DOC-074 trong DOC-009 từ 0.2.2/10-of-67 stale thành 0.3.0/50-of-67 production executable plus 17 draft fixture-backed. Chưa merge vào main.
 - AUD-002 workbook V2.1 được kiểm tra cấu trúc: 88/88 mapping và 88/88 trace IDs khớp; 0/88 empirical validation, G01 structural pass, G02–G09 pending/unrun, G10 locked. Workbook vẫn có internal revision metadata chỉ tới V2.0; 88 measurement rows còn dùng 11 templates cho nhiều trường chung và cần review domain/provenance.
+- Rà soát PR #7 phát hiện strict floating-point flags mới được áp dụng cho test targets, chưa áp dụng cho `football_sim_core`; đã sửa CMake trên branch PR #7 (`3cd1eaa`) để strict flags áp dụng cho library. CI cho head mới chưa xuất hiện, nên chưa đánh dấu xác minh.
 
 - Đã đối chiếu lại snapshot `main`, README, CMake, World-Step source/tests, CI workflow, DOC-074, roadmap, danh mục tài liệu, PR #2, #7, #17 và #18.
 - PR #18 vẫn OPEN/DRAFT/UNMERGED; head SHA `8a535bf5f1d389db1e9e5b985b9a671bcdaae2c6`. CI #441 đã PASS trên GCC/Clang/MSVC. Phạm vi PR chỉ thêm một regression test cho restitution 0.35 trên synthetic mixed shared/distinct target network.
