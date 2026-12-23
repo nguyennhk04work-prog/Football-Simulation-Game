@@ -15,15 +15,32 @@ namespace {
     return {value.x * scalar, value.y * scalar, value.z * scalar};
 }
 
-[[nodiscard]] Vec3 addScaled(
+[[nodiscard]] double addScaledMassImpulseComponent(
+    double base,
+    double direction,
+    double inverseMass,
+    double impulseMagnitude
+) noexcept {
+    const double weightedDirection = direction * inverseMass;
+    if (weightedDirection != 0.0 || direction == 0.0 || inverseMass == 0.0) {
+        return std::fma(weightedDirection, impulseMagnitude, base);
+    }
+
+    // If direction * inverseMass underflowed to zero, combine the other
+    // factors first so a representable final component is not lost.
+    return std::fma(direction, inverseMass * impulseMagnitude, base);
+}
+
+[[nodiscard]] Vec3 addScaledMassImpulse(
     const Vec3& base,
     const Vec3& direction,
-    double scalar
+    double inverseMass,
+    double impulseMagnitude
 ) noexcept {
     return {
-        std::fma(direction.x, scalar, base.x),
-        std::fma(direction.y, scalar, base.y),
-        std::fma(direction.z, scalar, base.z)
+        addScaledMassImpulseComponent(base.x, direction.x, inverseMass, impulseMagnitude),
+        addScaledMassImpulseComponent(base.y, direction.y, inverseMass, impulseMagnitude),
+        addScaledMassImpulseComponent(base.z, direction.z, inverseMass, impulseMagnitude)
     };
 }
 
@@ -156,10 +173,14 @@ CollisionImpulseResult resolveNormalImpulse(
         return result;
     }
 
-    const Vec3 firstWeightedNormal = multiply(unitContact.normal, first.inverseMass);
-    const Vec3 secondWeightedNormal = multiply(unitContact.normal, second.inverseMass);
-    result.firstVelocity = addScaled(first.velocity, firstWeightedNormal, impulseMagnitude);
-    result.secondVelocity = addScaled(second.velocity, secondWeightedNormal, -impulseMagnitude);
+    // Prefer the fused direction*inverseMass update, but reorder the factors
+    // for individual components when that first product underflows to zero.
+    result.firstVelocity = addScaledMassImpulse(
+        first.velocity, unitContact.normal, first.inverseMass, impulseMagnitude
+    );
+    result.secondVelocity = addScaledMassImpulse(
+        second.velocity, unitContact.normal, second.inverseMass, -impulseMagnitude
+    );
     if (!result.firstVelocity.isFinite() || !result.secondVelocity.isFinite()) {
         throw std::overflow_error("collision response velocity overflowed");
     }
@@ -223,10 +244,13 @@ CollisionImpulseResult resolveFrictionImpulse(
     const double unconstrainedMagnitude = tangentSpeed / inverseMassSum;
     const double maximumMagnitude = frictionCoefficient * normalImpulseMagnitude;
     const double impulseMagnitude = std::min(unconstrainedMagnitude, maximumMagnitude);
-    const Vec3 firstWeightedTangent = multiply(tangent, first.inverseMass);
-    const Vec3 secondWeightedTangent = multiply(tangent, second.inverseMass);
-    result.firstVelocity = addScaled(first.velocity, firstWeightedTangent, -impulseMagnitude);
-    result.secondVelocity = addScaled(second.velocity, secondWeightedTangent, impulseMagnitude);
+    // Apply the same underflow-aware factor ordering to friction response.
+    result.firstVelocity = addScaledMassImpulse(
+        first.velocity, tangent, first.inverseMass, -impulseMagnitude
+    );
+    result.secondVelocity = addScaledMassImpulse(
+        second.velocity, tangent, second.inverseMass, impulseMagnitude
+    );
     if (!result.firstVelocity.isFinite() || !result.secondVelocity.isFinite() ||
         !std::isfinite(impulseMagnitude)) {
         throw std::overflow_error("friction response overflowed");
