@@ -378,3 +378,30 @@ The retry loop shown in current source reaches first-touch and possession proces
 
 ### Next action
 Continue PR #51 with a narrowly scoped sustained-contact/re-contact test design. Preserve the existing exact-head CI record until a new commit is made; any code/test change requires a fresh exact-HEAD CI pass. Keep the PR OPEN / DRAFT / NOT MERGED and do not merge without explicit user approval.
+
+
+---
+
+## Session update — sustained-contact regression added
+
+Date: 2026-12-23
+
+### PR #51 source update
+- PR #51 remains OPEN / DRAFT / NOT MERGED.
+- New exact HEAD: `3ede1fc2ce1a263631f6a6ac095bae89e940eb44`.
+- Added `testSustainedContactAppliesFirstTouchOnlyOnceAcrossCommittedSubsteps` to `Tests/FootballSimCore/MatchSimulationTests.cpp`.
+- The fixture uses controlled PlayerMotion with 0.1s maximum substeps, a stationary player, a ball approaching at constant velocity, zero restitution, and zero first-touch velocity retention.
+- It asserts full tick completion, one physical player-contact event, zero final ball velocity, and retained possession. This checks that subsequent touching substeps do not fabricate repeated physical contact events or reapply first-touch response.
+- Test source was fetched back from the PR branch; the new test and registration are present.
+
+### CI state
+- Immediately after the test commit, the PR head was fetched as `3ede1fc2ce1a263631f6a6ac095bae89e940eb44`.
+- No workflow run was yet visible for this exact SHA at the time of this documentation update.
+- Therefore the new regression is **not yet CI-validated**. Do not treat CI #634 (which belongs to the previous SHA) as validation for this commit.
+
+### Remaining work
+1. Poll/fetch workflow runs for exact HEAD `3ede1fc2ce1a263631f6a6ac095bae89e940eb44`.
+2. If CI fails, inspect exact failing job/log, fix fixture or implementation without weakening assertions, and rerun.
+3. Design a separated re-contact fixture if current APIs permit a deterministic state transition.
+4. Add possession/reception-enabled adaptive retry rollback coverage if a deterministic failing-attempt reception candidate can be constructed.
+5. Keep PR OPEN / DRAFT / NOT MERGED; no merge without explicit user approval.
