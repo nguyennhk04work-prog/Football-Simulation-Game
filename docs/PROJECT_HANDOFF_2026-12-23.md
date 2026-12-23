@@ -797,3 +797,44 @@ The CI poll completed for current PR #37 HEAD `22e664644d2f7e7903fd838a6d7aa8bd8
 - Base remains `feature/match-simulation-tick` at `a7cc29c9c31b8f6480c9bdaa3272a116906f8e1f`.
 
 This supersedes the in-progress status recorded in section 16. CI green is for exact HEAD `22e6646...`. PR #37 is still not to be merged yet: adaptive retry, discarded partial-attempt isolation, collision feedback and deterministic-order tests remain important review gates. No merge was attempted.
+
+
+---
+
+## 18. PR #37 expanded regression coverage — 2026-12-23
+
+Current implementation branch HEAD:
+`d4daca504b9dfb07e949b3d77bac93bdc55c690a`
+
+Added test scenarios to `Tests/FootballSimCore/MatchSimulationTests.cpp`:
+1. Collision-resolved velocity feeds back into PlayerMotion state.
+2. Deterministic replay remains invariant when controller configuration order and initial player vector order are reversed.
+3. Adaptive retry scenario with a dynamic sequence of player contact then static-plane contact:
+   - maximum contact iteration budget is one;
+   - full-size attempt encounters more than one contact and is discarded;
+   - halved substeps complete;
+   - only committed events are returned (no duplicate leaked event);
+   - event timestamps are offset into the enclosing tick;
+   - full requested tick time and match clock are conserved.
+
+Explicit standard-library includes were added for algorithm and fixed-width integer usage.
+
+Latest queried PR #37:
+- OPEN, DRAFT, unmerged.
+- HEAD `d4daca504b9dfb07e949b3d77bac93bdc55c690a`.
+- Base `a7cc29c9c31b8f6480c9bdaa3272a116906f8e1f`.
+- Mergeable was true on latest query.
+
+CI for exact HEAD:
+- Run #593, ID `51282582460`.
+- Configure SUCCESS.
+- Build was still IN_PROGRESS at the latest poll.
+- Test PENDING.
+- Do not claim this HEAD has passed CI until the run concludes successfully.
+
+Next:
+- Poll run #593 to completion.
+- If tests fail, inspect the exact failure and correct the test or implementation.
+- Add controlled-player period-boundary/time-conservation coverage.
+- Review WorldStep/MatchSimulation numerical and transaction semantics again.
+- Do not merge PR #37.
