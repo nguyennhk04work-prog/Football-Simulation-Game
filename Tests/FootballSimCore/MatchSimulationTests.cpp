@@ -691,6 +691,57 @@ void testCommittedReceiverContactAppliesControlledFirstTouchBeforePossession() {
            "controlled first touch and possession acquisition commit in the same tick");
 }
 
+void testControlledPlayerMotionPathAppliesFirstTouchOnCommittedContact() {
+    MatchSimulationConfig config{};
+    config.match.halfDurationSeconds = 2.0;
+    config.restitution = 1.0;
+    config.frictionCoefficient = 0.0;
+    config.maxContactIterations = 8U;
+    config.maximumPlayerMotionSubstepSeconds = 0.1;
+    config.minimumPlayerMotionSubstepSeconds = 0.0125;
+    config.maximumPlayerMotionRetries = 8U;
+    config.ballPossession = BallPossessionConfig{0.2, 0.6, 0.5, 2.0, 0.0};
+    config.ballReception = BallReceptionConfig{1.0, 0.25};
+    config.playerMotionControllers = {
+        {10U, {0.0, 0.0, 0.0, 0.0}, 0.0, {}}
+    };
+
+    MatchSimulationInitialState initial{};
+    initial.ball = {{-1.0, 0.0, 0.0}, 0.25};
+    initial.ballBody = {{2.0, 0.0, 0.0}, 1.0};
+    initial.players = {
+        {10U, {{0.0, -0.5, 0.0}, {0.0, 0.5, 0.0}, 0.25},
+         {{}, 0.0}, {}, 7U}
+    };
+
+    MatchSimulation simulation(config, initial);
+    simulation.kickOff();
+    const auto tick = simulation.tick(0.26);
+
+    expect(tick.status == MatchSimulationTickStatus::Completed &&
+           tick.worldStatus == WorldStepStatus::Completed,
+           "controlled PlayerMotion path completes committed reception substeps");
+    near(tick.simulatedSeconds, 0.26,
+         "controlled PlayerMotion path commits the complete requested duration");
+    expect(!tick.events.empty(),
+           "controlled PlayerMotion path exposes committed ball/player contact");
+    expect(simulation.ballPossessionState().ownerPlayerId &&
+           *simulation.ballPossessionState().ownerPlayerId == 10U,
+           "controlled PlayerMotion contact applies first touch before possession acquisition");
+    near(simulation.ballBody().velocity.x, -0.5,
+         "controlled PlayerMotion first touch uses configured relative-velocity retention");
+    const auto* motion = simulation.playerMotionState(10U);
+    expect(motion != nullptr,
+           "controlled PlayerMotion state remains available after reception");
+    if (motion != nullptr) {
+        near(motion->velocity.x, simulation.players().front().body.velocity.x,
+             "first touch uses the committed collision-resolved player velocity");
+    }
+    expect(tick.possessionEvents.size() == 1U &&
+           tick.possessionEvents.front().transition == BallPossessionTransition::Acquired,
+           "controlled PlayerMotion reception emits exactly one possession acquisition");
+}
+
 void testFirstTouchReceiverSelectionIsInvariantToPlayerVectorOrder() {
     MatchSimulationConfig config{};
     config.match.halfDurationSeconds = 2.0;
@@ -1161,6 +1212,7 @@ int main() {
     testMatchSimulationBuildsPerceptionFromCommittedWorldAndTeamState();
     testMatchSimulationAcquiresAndRetainsPossessionFromCommittedContact();
     testCommittedReceiverContactAppliesControlledFirstTouchBeforePossession();
+    testControlledPlayerMotionPathAppliesFirstTouchOnCommittedContact();
     testFirstTouchReceiverSelectionIsInvariantToPlayerVectorOrder();
     testControlledFirstTouchReplayIsDeterministic();
     testReceptionCalibrationRequiresPossessionAndValidMassAndRetention();
