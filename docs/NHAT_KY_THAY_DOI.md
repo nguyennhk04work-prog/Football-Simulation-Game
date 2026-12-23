@@ -1,9 +1,9 @@
 # QLDA-005 — Nhật ký thay đổi dự án
 
 - **Mã tài liệu:** QLDA-005
-- **Phiên bản:** 1.8.40
+- **Phiên bản:** 1.8.41
 - **Trạng thái:** ĐANG THEO DÕI
-- **Ngày cập nhật:** 2026-12-22
+- **Ngày cập nhật:** 2026-12-23
 
 | Ngày | Mã thay đổi | Hạng mục | Nội dung | Trạng thái |
 |---|---|---|---|---|
@@ -582,3 +582,11 @@
 
 
 | 2026-12-23 | CHG-094 | Nạp lại trạng thái dự án và xác định cổng DOC-093 | Đối chiếu README, trạng thái dự án, roadmap, quyết định, kiến trúc, kế hoạch prototype, đặc tả AI, commit gần nhất và workbook AUD-002 V2.1 trong Project. Xác nhận điểm dừng kỹ thuật là DOC-093 v0.1.0 đang chờ project owner duyệt; chưa thay đổi runtime/API/behavior. Ghi rõ giới hạn: chỉ đối chiếu phần lịch sử hội thoại hiện có trong ngữ cảnh, không tuyên bố đã đọc toàn văn các chat cũ không được cung cấp. | ĐÃ GHI NHẬN — CHỜ DUYỆT DOC-093 |
+
+## CHG-095 — Quy trình khởi động phiên mới và bàn giao liên phiên (2026-12-23)
+
+- Tạo DOC-094 quy định cách nạp tài liệu chuẩn, kiểm tra GitHub trên nhiều branch/PR, xác minh commit/CI, đối chiếu lịch sử hội thoại có giới hạn, rà soát thiếu sót có truy vết và tạo PROJECT HANDOFF sau mỗi phản hồi liên quan đến dự án.
+- Bổ sung câu lệnh khởi động phiên mới có thể sao chép, mẫu handoff và ví dụ snapshot PR #18 Phase D11.
+- Cập nhật README và danh mục tài liệu để tra cứu DOC-094.
+- DOC-094 là hướng dẫn vận hành; không thay thế hoặc tự sửa các quyết định đã duyệt trong QLDA-001/sổ quyết định.
+- GitHub ghi nhận tài liệu và các cập nhật liên quan qua các commit riêng; trạng thái PR #18 vẫn phải được kiểm tra lại ở mỗi phiên mới.
