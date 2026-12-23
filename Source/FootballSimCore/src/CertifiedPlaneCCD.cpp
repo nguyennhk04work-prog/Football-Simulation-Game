@@ -46,8 +46,12 @@ using detail::NumericInterval;
 
 [[nodiscard]] CertifiedCCDResult initialOverlap(
     const Vec3& startCenter, const PlaneCollider& plane,
-    const NumericInterval& clearance) noexcept {
-    const double penetration = static_cast<double>(-clearance.lower);
+    const NumericInterval& clearance, double normalLength,
+    const NumericInterval& normalLengthBounds) noexcept {
+    if (!(normalLength > 0.0) || !std::isfinite(normalLength) ||
+        normalLengthBounds.lower <= 0.0L) return uncertain();
+    const double penetration = static_cast<double>(
+        -clearance.lower / normalLengthBounds.lower);
     const long double normalX = plane.normal.x;
     const long double normalY = plane.normal.y;
     const long double normalZ = plane.normal.z;
@@ -67,10 +71,16 @@ using detail::NumericInterval;
         static_cast<double>(static_cast<long double>(startCenter.z) -
                             normalZ * projectionScale)
     };
-    if (!std::isfinite(penetration) || !point.isFinite()) return uncertain();
+    const Vec3 unitNormal{
+        static_cast<double>(normalX / normalLength),
+        static_cast<double>(normalY / normalLength),
+        static_cast<double>(normalZ / normalLength)
+    };
+    if (!std::isfinite(penetration) || !point.isFinite() ||
+        !unitNormal.isFinite()) return uncertain();
     return {CCDQueryStatus::Hit,
             CertifiedSweptSphereHit{0.0, 0.0,
-                ContactGeometry{plane.normal, point, penetration}}};
+                ContactGeometry{unitNormal, point, penetration}}};
 }
 
 }  // namespace
@@ -96,9 +106,26 @@ CertifiedCCDResult queryCertifiedAcceleratedSphereAgainstPlane(
     }
     if (!detail::intervalEnvironmentSupported()) return uncertain();
 
+    // The plane equation uses the supplied (approximately unit) normal.
+    // Signed distance and sphere support must account for its actual length:
+    // n·x - d - r|n|. Using n·x - d - r silently changes the collision radius
+    // whenever the accepted normal is not exactly unit length.
+    const auto normalSquared = dotInterval(plane.normal, plane.normal);
+    if (!normalSquared) return uncertain();
+    const auto normalLengthBounds = detail::intervalSqrt(*normalSquared);
+    if (!normalLengthBounds || normalLengthBounds->lower <= 0.0L) return uncertain();
+
     const auto signedDistance = dotInterval(plane.normal, startCenter);
     const auto offset = pointInterval(plane.offset);
     const auto radius = pointInterval(movingRadius);
+    const auto radiusTimesNormalLength = radius
+        ? detail::intervalMultiply(*radius, *normalLengthBounds) : std::nullopt;
+    const double normalLength = std::sqrt(
+        plane.normal.x * plane.normal.x +
+        plane.normal.y * plane.normal.y +
+        plane.normal.z * plane.normal.z);
+    if (!radiusTimesNormalLength || !std::isfinite(normalLength) ||
+        normalLength <= 0.0) return uncertain();
     const auto normalVelocity = dotInterval(plane.normal, initialVelocity);
     const auto normalAcceleration = dotInterval(plane.normal, acceleration);
     const auto duration = pointInterval(durationSeconds);
@@ -110,11 +137,13 @@ CertifiedCCDResult queryCertifiedAcceleratedSphereAgainstPlane(
 
     const auto distanceMinusOffset = detail::intervalSubtract(*signedDistance, *offset);
     if (!distanceMinusOffset) return uncertain();
-    const auto clearance = detail::intervalSubtract(*distanceMinusOffset, *radius);
+    const auto clearance = detail::intervalSubtract(
+        *distanceMinusOffset, *radiusTimesNormalLength);
     if (!clearance) return uncertain();
 
     if (clearance->upper < 0.0L) {
-        return initialOverlap(startCenter, plane, *clearance);
+        return initialOverlap(startCenter, plane, *clearance,
+                              normalLength, *normalLengthBounds);
     }
     // Initial touching/near-touching is deliberately not guessed. The legacy
     // API retains its existing policy until the typed contact-state contract
@@ -159,20 +188,25 @@ CertifiedCCDResult queryCertifiedAcceleratedSphereAgainstPlane(
             static_cast<long double>(initialVelocity.z) * physicalTime +
             static_cast<long double>(acceleration.z) * halfTimeSquared)
     };
+    const Vec3 unitNormal{
+        plane.normal.x / normalLength,
+        plane.normal.y / normalLength,
+        plane.normal.z / normalLength
+    };
     const Vec3 point{
-        center.x - plane.normal.x * movingRadius,
-        center.y - plane.normal.y * movingRadius,
-        center.z - plane.normal.z * movingRadius
+        center.x - unitNormal.x * movingRadius,
+        center.y - unitNormal.y * movingRadius,
+        center.z - unitNormal.z * movingRadius
     };
     const auto lower = detail::roundDownToDouble(root.lower);
     const auto upper = detail::roundUpToDouble(root.upper);
-    if (!center.isFinite() || !point.isFinite() || !lower || !upper ||
+    if (!center.isFinite() || !unitNormal.isFinite() || !point.isFinite() || !lower || !upper ||
         *lower < 0.0 || *upper > 1.0 || *lower > *upper) {
         return uncertain();
     }
     return {CCDQueryStatus::Hit,
             CertifiedSweptSphereHit{*lower, *upper,
-                ContactGeometry{plane.normal, point, 0.0}}};
+                ContactGeometry{unitNormal, point, 0.0}}};
 }
 
 }  // namespace footballsim
