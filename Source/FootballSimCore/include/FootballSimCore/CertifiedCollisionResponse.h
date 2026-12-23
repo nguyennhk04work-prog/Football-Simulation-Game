@@ -224,14 +224,8 @@ struct CertifiedFrictionResult {
         return result;
     }
 
-    if (frictionCoefficient == 0.0 ||
-        (firstInverseMass == 0.0 && secondInverseMass == 0.0) ||
-        (firstVelocity.x.lower == secondVelocity.x.lower &&
-         firstVelocity.x.upper == secondVelocity.x.upper &&
-         firstVelocity.y.lower == secondVelocity.y.lower &&
-         firstVelocity.y.upper == secondVelocity.y.upper &&
-         firstVelocity.z.lower == secondVelocity.z.lower &&
-         firstVelocity.z.upper == secondVelocity.z.upper)) {
+    if (frictionCoefficient == 0.0 || normalImpulseMagnitude.upper == 0.0L ||
+        (firstInverseMass == 0.0 && secondInverseMass == 0.0)) {
         result.status = CertifiedResponseStatus::NoImpulse;
         return result;
     }
