@@ -241,6 +241,24 @@ void testFrictionImpulseDoesNotReportRoundedAwayVelocityChanges() {
            "friction response is not reported as applied when every velocity delta rounds to zero");
 }
 
+void testNormalImpulsePreservesTinyDirectionComponentAfterMassScaling() {
+    const double tinyDirection = 1e-300;
+    const auto result = resolveNormalImpulse(
+        {{0.0, -1e8, 0.0}, 1e-300},
+        {{0.0, 0.0, 0.0}, 0.0},
+        {{tinyDirection, 1.0, 0.0}, {}, 0.0},
+        0.0
+    );
+    expect(result.applied,
+           "normal response applies when a tiny directional component remains representable");
+    expect(result.firstVelocity.x > 0.0,
+           "inverse mass and impulse are combined before the tiny normal component is scaled");
+    expectNear(result.firstVelocity.x / 1e-292, 1.0,
+               "tiny normal velocity component is preserved at its expected magnitude");
+    expectNear(result.firstVelocity.y, 0.0,
+               "dominant normal component is resolved without changing the expected outcome");
+}
+
 void testNormalImpulseAvoidsIntermediateOverflowInVelocityUpdate() {
     const double magnitude = 1e308;
     const auto result = resolveNormalImpulse(
@@ -940,6 +958,7 @@ int main() {
     testNormalImpulseDoesNotReportRoundedAwayVelocityChanges();
     testFrictionImpulseDoesNotReportRoundedAwayVelocityChanges();
     testNormalImpulseAvoidsIntermediateOverflowInVelocityUpdate();
+    testNormalImpulsePreservesTinyDirectionComponentAfterMassScaling();
     testNormalImpulseEqualMassHeadOnAndMomentum();
     testNormalImpulseInelasticAndStaticBody();
     testNormalImpulseSkipsSeparatingAndBothStatic();
