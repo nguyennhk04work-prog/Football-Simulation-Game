@@ -609,3 +609,5 @@
 - Review test D11 phát hiện thiếu assertion xác nhận restitution target trên từng contact. Đã thêm regression `v_rel,n(final) = -0.35 × v_rel,n(initial)` cho mỗi contact vào `Tests/FootballSimCore/ContactManifoldTests.cpp` trên PR #18.
 - Commit test mới: `aaf93b5a5391dd939e7e96ebfb774212fe09ef60`. Chưa có CI cho commit mới; run #441 chỉ xác nhận head cũ. PR #18 vẫn OPEN/DRAFT, không merge.
 - Cập nhật QLDA-004 với dependency graph, bằng chứng CI và cổng tích hợp/test còn mở.
+
+- Cập nhật mô tả PR #18 để phân biệt rõ CI #441 của head cũ với commit test-hardening mới đang chờ CI; tránh dùng nhầm bằng chứng kiểm thử.
