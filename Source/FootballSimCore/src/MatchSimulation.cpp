@@ -35,23 +35,54 @@ namespace {
     return lhs.x * rhs.x + lhs.y * rhs.y + lhs.z * rhs.z;
 }
 
-[[nodiscard]] double magnitude(const Vec3& value) noexcept {
-    return std::sqrt(dot(value, value));
+[[nodiscard]] double magnitude(const Vec3& value) {
+    const double squaredMagnitude = dot(value, value);
+    if (!std::isfinite(squaredMagnitude) || squaredMagnitude < 0.0) {
+        throw std::invalid_argument("possession relative velocity magnitude is invalid");
+    }
+    const double result = std::sqrt(squaredMagnitude);
+    if (!std::isfinite(result)) {
+        throw std::invalid_argument("possession relative speed is invalid");
+    }
+    return result;
 }
 
 [[nodiscard]] double distanceToBallCapsuleSurface(
     const SphereCollider& ball,
     const CapsuleCollider& capsule
-) noexcept {
+) {
     const Vec3 segment = subtract(capsule.segmentEnd, capsule.segmentStart);
     const Vec3 fromStart = subtract(ball.center, capsule.segmentStart);
+    if (!segment.isFinite() || !fromStart.isFinite()) {
+        throw std::invalid_argument("possession geometry difference is not finite");
+    }
     const double segmentLengthSquared = dot(segment, segment);
-    const double projection = segmentLengthSquared > 0.0
-        ? std::clamp(dot(fromStart, segment) / segmentLengthSquared, 0.0, 1.0)
-        : 0.0;
+    if (!std::isfinite(segmentLengthSquared)) {
+        throw std::invalid_argument("possession capsule segment magnitude overflowed");
+    }
+    double projection = 0.0;
+    if (segmentLengthSquared > 0.0) {
+        const double numerator = dot(fromStart, segment);
+        if (!std::isfinite(numerator)) {
+            throw std::invalid_argument("possession capsule projection overflowed");
+        }
+        const double rawProjection = numerator / segmentLengthSquared;
+        if (!std::isfinite(rawProjection)) {
+            throw std::invalid_argument("possession capsule projection is invalid");
+        }
+        projection = std::clamp(rawProjection, 0.0, 1.0);
+    }
     const Vec3 closest = addScaled(capsule.segmentStart, segment, projection);
-    const double centerDistance = magnitude(subtract(ball.center, closest));
-    return std::max(0.0, centerDistance - ball.radius - capsule.radius);
+    const Vec3 separation = subtract(ball.center, closest);
+    if (!closest.isFinite() || !separation.isFinite()) {
+        throw std::invalid_argument("possession closest-point calculation overflowed");
+    }
+    const double centerDistance = magnitude(separation);
+    const double surfaceDistance = centerDistance - ball.radius - capsule.radius;
+    if (!std::isfinite(surfaceDistance)) {
+        throw std::invalid_argument("possession surface distance is invalid");
+    }
+    return std::max(0.0, surfaceDistance);
 }
 
 [[nodiscard]] std::vector<BallPossessionCandidate> makePossessionCandidates(
