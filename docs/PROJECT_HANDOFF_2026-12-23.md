@@ -1486,3 +1486,39 @@ Run #616 / ID `51288943363` completed SUCCESS for exact corrected HEAD `a5538ba9
 - PR #44 remains OPEN, DRAFT, mergeable, unmerged; 4 commits ahead of PR #43 base, zero behind.
 - Run #615 is retained as historical failure caused by test fixtures missing kickoff; run #616 is authoritative for current HEAD.
 - No merge and no main update.
+
+
+---
+
+## PR #45 — Authorized Match Ball Action Execution (2026-12-23)
+
+- URL: https://github.com/nguyennhk04work-prog/Football-Simulation-Game/pull/45
+- Branch: `feature/match-ball-action-execution`
+- Exact HEAD: `4ced53117a0b4e3e8d0d28da1fadc27dbf3b61ee`
+- Base: `feature/player-decision-execution` at `a5538ba9544edf72d168d01f2f83fd130c72c3b1`
+- Compare: 4 commits ahead, zero behind; 3 files changed.
+- OPEN, DRAFT, not merged. PR #44 remains OPEN/DRAFT/unmerged.
+- No merge and no main update.
+
+### Implementation
+- Added `MatchSimulation::executeBallAction(playerId, actionType, strikeImpulse, ballMass, trapVelocityRetention)`.
+- Requires configured possession tracking and exact authoritative owner player ID.
+- Ball/player state is read from current MatchSimulation world; no caller-supplied stale kinematics.
+- Existing `applyBallAction` primitive executes Kick, Pass or Trap.
+- Applied velocity is written to authoritative ball-body velocity only; ball position/collider are unchanged.
+- Applied Kick/Pass immediately clear stale possession and return explicit `Lost` transition plus previous owner ID.
+- Trap damps relative ball/player velocity and preserves owner.
+- Zero-impulse Kick/Pass are no-ops and preserve possession.
+- Caller explicitly supplies impulse, mass and trap retention. No physical calibration is invented.
+- This is authorized physical action integration, not yet pass/shot target selection, foot-contact validation, animation or full gameplay AI.
+
+### Regression coverage
+- Authorized kick velocity delta, no teleport, possession loss and former-owner rejection.
+- Trap velocity synchronization and possession retention.
+- Reject absent possession configuration and unowned player.
+- Zero impulse does not clear possession.
+
+### CI
+- Exact HEAD: `4ced53117a0b4e3e8d0d28da1fadc27dbf3b61ee`.
+- CI status at handoff: see current workflow run for exact SHA; Configure/Build/Test must all pass before this PR is considered validated.
+- PR #44 exact HEAD `a5538ba9544edf72d168d01f2f83fd130c72c3b1` passed Run #616.
