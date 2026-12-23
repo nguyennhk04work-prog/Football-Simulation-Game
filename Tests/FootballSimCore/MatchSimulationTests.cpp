@@ -362,12 +362,12 @@ void testAdaptiveRetryDiscardsPartialAttemptAndConservesTickTime() {
              "retried substep event time is offset by committed time");
     }
     if (result.possessionEvents.size() != 1U) {
-        std::cerr << "DIAG possession event count=" << result.possessionEvents.size() << '\\n';
+        std::cerr << "DIAG possession event count=" << result.possessionEvents.size() << '\n';
         for (const auto& event : result.possessionEvents) {
             std::cerr << "DIAG possession event time=" << event.timeSeconds
                       << " transition=" << static_cast<int>(event.transition)
                       << " previous=" << (event.previousOwnerPlayerId ? *event.previousOwnerPlayerId : 0U)
-                      << " next=" << (event.newOwnerPlayerId ? *event.newOwnerPlayerId : 0U) << '\\n';
+                      << " next=" << (event.newOwnerPlayerId ? *event.newOwnerPlayerId : 0U) << '\n';
         }
     }
     expect(result.possessionEvents.size() == 1U,
