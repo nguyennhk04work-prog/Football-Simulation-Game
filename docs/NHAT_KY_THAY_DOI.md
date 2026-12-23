@@ -659,3 +659,6 @@
 
 
 | 2026-12-23 | CHG-110 | Kiểm thử near-tangent theo độ chính xác nền tảng | CI đa trình biên dịch cho thấy MSVC có long double cùng độ chính xác với double nên một số nghiệm secant gần tiếp tuyến chưa thể tạo bracket đủ hẹp. Giữ fail-closed: GCC/Clang với long double rộng hơn yêu cầu Hit; MSVC yêu cầu Uncertain, tuyệt đối không NoHit. Không nới lỏng interval bounds. GitHub Actions #477 PASS trên GCC, Clang và MSVC; 12/12 CTest mỗi môi trường. | ĐÃ XÁC MINH BẰNG CI — CHƯA PHẢI CHỨNG MINH SỐ HỌC TOÀN DIỆN |
+
+
+| 2026-12-23 | CHG-111 | Fail-closed cho linear World-Step tại tiếp xúc capsule thời điểm 0 | Rà soát phát hiện nhánh chuyển động tuyến tính có thể bỏ qua capsule overlap tại t=0 khi không có impulse mà chưa chứng minh cặp vật đang tách nhau. Bổ sung guard yêu cầu relative normal speed dương nghiêm ngặt trước khi bỏ qua; nếu tiếp tuyến/đứng yên thì trả UncertainCCD và không tiêu thụ thời gian. Bổ sung regression cho linear capsule/plane tangential overlap; giữ test riêng cho accelerated path. CI #482 PASS trên GCC, Clang, MSVC; 12/12 CTest mỗi môi trường. | ĐÃ XÁC MINH BẰNG CI — RESTING-CONTACT SOLVER VẪN CHƯA HOÀN THÀNH |
