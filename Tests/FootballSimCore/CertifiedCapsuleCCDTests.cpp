@@ -160,6 +160,26 @@ void testNearTangentSecantReturnsEarliestBracket() {
     }
 }
 
+void testNearTangentSecantScaleInvariance() {
+    const double expected = 0.5 - std::sqrt(1.0e-6 / 4.0);
+    for (const double scale : {1.0e-150, 1.0, 1.0e150}) {
+        const CapsuleCollider capsule{{0.0, 0.0, -scale},
+            {0.0, 0.0, scale}, 0.25 * scale};
+        const auto result = queryCertifiedAcceleratedSphereAgainstTranslatingCapsule(
+            {1.499999 * scale, 0.0, 0.0}, {-4.0 * scale, 0.0, 0.0},
+            {8.0 * scale, 0.0, 0.0}, 1.0, 0.25 * scale, capsule, {});
+        expect(result.status == CCDQueryStatus::Hit && result.hit.has_value(),
+            "near-tangent secant remains a certified Hit across scales");
+        if (result.hit) {
+            expect(result.hit->timeLowerFraction <= expected &&
+                   result.hit->timeUpperFraction >= expected,
+                "scaled near-tangent secant bracket encloses the earliest analytic root");
+            expect(result.hit->timeUpperFraction - result.hit->timeLowerFraction <= 1.0e-12,
+                "scaled near-tangent secant bracket respects the width bound");
+        }
+    }
+}
+
 void testScaleInvarianceAcrossWideFiniteRange() {
     constexpr double expected = 1.5 / 3.7;
     for (const double scale : {1.0e-150, 1.0, 1.0e150}) {
@@ -264,6 +284,7 @@ int main() {
     testTranslatedSceneKeepsClassification();
     testNearTangentMissReturnsCertifiedNoHit();
     testNearTangentSecantReturnsEarliestBracket();
+    testNearTangentSecantScaleInvariance();
     testScaleInvarianceAcrossWideFiniteRange();
     testAxisPermutationAndEndpointReversalPreserveTOI();
     testExactEndpointAndSubdivisionBoundaryContactsFailClosed();
