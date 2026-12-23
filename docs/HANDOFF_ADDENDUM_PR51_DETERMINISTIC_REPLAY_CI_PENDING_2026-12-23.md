@@ -1521,3 +1521,40 @@ Exactly four files:
 
 ### Dependency decision
 PR #50 is the immediate parent of PR #51 and remains OPEN / DRAFT. Preserve stack order. Do not merge PR #50 or PR #51 without explicit user approval. Verify branch protection/required checks with repository-owner access before any merge decision.
+
+
+---
+
+## PR #50 DEEPER CONTRACT REVIEW — TRAP AND POSSESSION BOUNDARIES
+
+
+Date: 2026-12-23
+
+### Shared action primitive cross-check
+
+Reviewed `BallInteraction.h/.cpp`, `BallPossession.h/.cpp`, `BallFootAction.h/.cpp`, `BallPossessionTests.cpp`, and the dedicated PR #50 test target at parent head `2c6ce78cc094e1a0ed87c34255476d16d67d2d09`.
+
+- `applyBallAction` validates finite ball/player/impulse values and positive finite mass for every action.
+- Kick/Pass use mass in the impulse-to-velocity conversion.
+- Trap validates retention in [0,1], then computes `playerVelocity + (ballVelocity - playerVelocity) * retention`; mass is not part of this formula. Therefore validating mass in Trap is an API consistency/contract choice, not a physical input to this current damping equation.
+- Retention=0 synchronizes velocity with player; retention=1 leaves velocity unchanged and `applied=false`; intermediate values damp relative velocity.
+- Trap changes velocity, not position. MatchSimulation preserves the collision shape/position and updates authoritative ball-body velocity only.
+- MatchSimulation's `executeTrap` is explicitly a current-owner control action, not a foot-contact reception API. It requires configured possession tracking, an authoritative owner match, and that owner to exist in the world. PR #51 supplies the separate contact-driven receiving path.
+
+### Possession contract cross-check
+
+- Acquisition requires committed physical contact, distance, relative-speed, and minimum-impulse thresholds.
+- Existing owner retention uses wider hysteresis thresholds and does not require new contact.
+- Owner retention is evaluated before competing acquisition candidates; deterministic acquisition tie-break is relative speed, distance, then player ID.
+- Candidate IDs are validated unique; state/config numeric validation and possession-duration overflow checks exist.
+
+### Test review and remaining gaps
+
+- PR #50 dedicated tests cover normal damping, position preservation, retained owner, no transition, non-owner rejection/no mutation, invalid retention/mass/no mutation, and full-retention no-op.
+- Shared BallFootAction tests cover contact gating and swept contact, but these are not invoked by `MatchSimulation::executeTrap`; this is consistent with the documented owner-control vs receiving separation. Do not imply that PR #50 executeTrap itself performs foot collision detection.
+- No clear functional blocker identified in the reviewed contract. Suggested future hardening (not required for this PR absent broader API requirements): explicitly test executeTrap with possession tracking disabled and with a missing owner entity; test extreme finite inputs for derived velocity overflow. Existing implementation has guard paths, but dedicated PR #50 tests do not currently exercise those cases.
+- No code changes made as part of this review.
+
+### Decision
+
+PR #50 is technically reviewable and exact-head CI is green. Keep its Draft state unchanged pending explicit user disposition and owner verification of repository merge requirements. PR #51 remains stacked on PR #50.
