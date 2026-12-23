@@ -18,6 +18,7 @@ add_library(football_sim_core
     Source/FootballSimCore/src/MatchCore.cpp
     Source/FootballSimCore/src/MatchSimulation.cpp
     Source/FootballSimCore/src/PlayerPerception.cpp
+    Source/FootballSimCore/src/PlayerDecision.cpp
 )
 target_include_directories(football_sim_core PUBLIC
     Source/FootballSimCore/include
@@ -126,3 +127,13 @@ target_compile_options(player_perception_tests PRIVATE
     $<$<CXX_COMPILER_ID:MSVC>:/W4;/WX>
 )
 add_test(NAME player_perception_tests COMMAND player_perception_tests)
+
+add_executable(player_decision_tests
+    Tests/FootballSimCore/PlayerDecisionTests.cpp
+)
+target_link_libraries(player_decision_tests PRIVATE football_sim_core)
+target_compile_options(player_decision_tests PRIVATE
+    $<$<CXX_COMPILER_ID:GNU,Clang>:-Wall;-Wextra;-Wpedantic;-Werror>
+    $<$<CXX_COMPILER_ID:MSVC>:/W4;/WX>
+)
+add_test(NAME player_decision_tests COMMAND player_decision_tests)
