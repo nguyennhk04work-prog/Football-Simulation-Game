@@ -89,3 +89,25 @@
 - No player ratings, OVR/G10, AUD-002 scoring, production schema, database DDL, runtime attribute binding or engine lock decision was changed.
 - `main` was not modified, no PR was merged and no branch was force-updated.
 - All edits are isolated on this audit branch for review.
+
+
+## 7. Follow-up review after PR #7 strict-floating-point correction — 2026-12-23
+
+### Current branch topology (rechecked against main SHA `49773f7f51d3a85d21612cf36a34d1d087d45bf5`)
+- PR #2 head `b97bc0c3a0257d54a2d404b1310ebd7162fdf45e`: 68 commits ahead / 16 behind current main; merge state dirty.
+- PR #7 head `4034719fb46173277d6c6d19a13d0c08334cdef5`: 104 commits ahead / 14 behind current main; merge state dirty.
+- PR #19 head `0c917d9f82a64f700cad6d474f23f0636b07ba89`: 34 commits ahead / 9 behind current main; merge state dirty.
+- Comparing PR #7 against PR #2 shows 106 commits ahead / 68 behind from their merge base. They remain competing implementations; neither can be merged blindly.
+- Downstream dependency chain: PRs #3–#6 are stacked on PR #2; PRs #8–#18 are stacked on PR #6 (which itself descends from PR #2). Selecting PR #7 therefore requires an explicit reconciliation plan for this downstream work, not merely choosing one CCD PR.
+
+### Additional source findings and isolated corrections on PR #7
+- World-Step could ignore a zero-time initial plane overlap when the ball was separating but inward acceleration could bring it back through the plane. Added a fail-closed `UncertainCCD` guard and regression `testAcceleratedOverlappingPlaneSeparatingThenReturningFailsClosed`.
+- Certified plane initial-overlap contact geometry returned the sphere's bottom point rather than a point on the plane. Changed it to project onto the plane equation and added `testInitialOverlapContactPointLiesOnPlane`.
+- The zero-time no-impulse path could also silently advance through persistent tangential/stationary overlaps. Tightened both plane and capsule handling to require strictly outward normal velocity and non-inward normal acceleration before ignoring the overlap; otherwise return `UncertainCCD`. Added plane and capsule tangential-overlap regressions.
+- These changes are on PR #7 only; `main` is unchanged. Latest PR #7 head is `4034719fb46173277d6c6d19a13d0c08334cdef5`.
+- **Validation pending:** GitHub Actions currently has no run associated with this latest head. The new fixes/tests are not CI-verified and must not be marked PASS.
+
+### Updated disposition
+- Keep PR #2, PR #7, and PR #19 Draft and unmerged.
+- Do not start integrating the DOC-100 stacked chain into a selected DOC-093 implementation until the owner-approved reconciliation decision is documented and the latest code/tests have passed CI.
+- Retain the fail-closed behavior as the safe interim contract; no production numerical certification or gameplay validation is claimed.
