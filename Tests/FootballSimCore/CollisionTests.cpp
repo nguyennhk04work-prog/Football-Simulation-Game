@@ -517,6 +517,58 @@ void testCoincidentSphereCentersUseDeterministicNormal() {
     }
 }
 
+void testSphereSphereExtremeGeometryAndOverflow() {
+    const double tiny = 1.0e-320;
+    const auto subnormalContact = querySphereSphereContact(
+        {{tiny, 0.0, 0.0}, tiny}, {{0.0, 0.0, 0.0}, tiny}
+    );
+    expect(subnormalContact.has_value(),
+           "subnormal sphere separation remains a valid contact");
+    if (subnormalContact) {
+        expectNear(subnormalContact->normal.x, 1.0,
+                   "subnormal sphere separation produces a finite unit normal");
+        expect(std::isfinite(subnormalContact->point.x),
+               "subnormal sphere contact point remains finite");
+    }
+
+    const auto largeContact = querySphereSphereContact(
+        {{1.5e200, 0.0, 0.0}, 1.0e200},
+        {{0.0, 0.0, 0.0}, 1.0e200}
+    );
+    expect(largeContact.has_value(),
+           "large finite sphere geometry avoids squared-distance overflow");
+    if (largeContact) {
+        expectNear(largeContact->normal.x, 1.0,
+                   "large sphere geometry retains its contact normal");
+        expectNear(largeContact->point.x, 1.0e200,
+                   "large sphere contact point remains on the target surface");
+        expectNear(largeContact->penetration, 5.0e199,
+                   "large sphere penetration remains finite and correct");
+    }
+
+    const double maximum = std::numeric_limits<double>::max();
+    expectThrows([&] {
+        (void)querySphereSphereContact(
+            {{maximum, 0.0, 0.0}, 1.0},
+            {{-maximum, 0.0, 0.0}, 1.0}
+        );
+    }, "sphere center subtraction overflow is reported");
+
+    expectThrows([&] {
+        (void)querySphereSphereContact(
+            {{0.0, 0.0, 0.0}, maximum},
+            {{0.0, 0.0, 0.0}, maximum}
+        );
+    }, "sphere combined radius overflow is reported");
+
+    expectThrows([&] {
+        (void)querySphereSphereContact(
+            {{maximum * 0.9, 0.0, 0.0}, maximum * 0.2},
+            {{maximum * 0.75, 0.0, 0.0}, maximum * 0.5}
+        );
+    }, "sphere contact point overflow is reported");
+}
+
 void testSphereCapsuleUsesClosestSegmentPoint() {
     const auto contact = querySphereCapsuleContact(
         {{1.5, 0.0, 0.0}, 1.0},
@@ -827,6 +879,7 @@ int main() {
     testAcceleratedSphereCapsuleSmallAccelerationAndLargeCoordinates();
     testAcceleratedSphereCapsuleRejectsNonFiniteAndOverflowInputs();
     testMutualCollisionFiltering();
+    testSphereSphereExtremeGeometryAndOverflow();
     testSphereSphereOverlapGeometry();
     testSphereSphereTouchingAndSeparation();
     testCoincidentSphereCentersUseDeterministicNormal();
