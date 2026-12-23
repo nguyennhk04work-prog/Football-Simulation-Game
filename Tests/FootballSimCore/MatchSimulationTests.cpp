@@ -742,6 +742,51 @@ void testControlledPlayerMotionPathAppliesFirstTouchOnCommittedContact() {
            "controlled PlayerMotion reception emits exactly one possession acquisition");
 }
 
+void testSustainedContactAppliesFirstTouchOnlyOnceAcrossCommittedSubsteps() {
+    MatchSimulationConfig config{};
+    config.match.halfDurationSeconds = 2.0;
+    config.restitution = 0.0;
+    config.frictionCoefficient = 0.0;
+    config.maxContactIterations = 8U;
+    config.maximumPlayerMotionSubstepSeconds = 0.1;
+    config.minimumPlayerMotionSubstepSeconds = 0.0125;
+    config.maximumPlayerMotionRetries = 8U;
+    config.ballPossession = BallPossessionConfig{0.2, 0.6, 0.5, 2.0, 0.0};
+    config.ballReception = BallReceptionConfig{1.0, 0.0};
+    config.playerMotionControllers = {
+        {10U, {0.0, 0.0, 0.0, 0.0}, 0.0, {}}
+    };
+
+    MatchSimulationInitialState initial{};
+    initial.ball = {{-1.0, 0.0, 0.0}, 0.25};
+    initial.ballBody = {{2.0, 0.0, 0.0}, 1.0};
+    initial.players = {
+        {10U, {{0.0, -0.5, 0.0}, {0.0, 0.5, 0.0}, 0.25},
+         {{}, 0.0}, {}, 7U}
+    };
+
+    MatchSimulation simulation(config, initial);
+    simulation.kickOff();
+    const auto tick = simulation.tick(0.5);
+
+    expect(tick.status == MatchSimulationTickStatus::Completed &&
+           tick.worldStatus == WorldStepStatus::Completed,
+           "sustained-contact fixture completes all committed substeps");
+    near(tick.simulatedSeconds, 0.5,
+         "sustained-contact fixture commits the complete tick");
+    const auto playerContacts = std::count_if(
+        tick.events.begin(), tick.events.end(),
+        [](const WorldContactEvent& event) {
+            return event.target == WorldContactTarget::Player && event.playerId == 10U;
+        });
+    expect(playerContacts == 1U,
+           "resting contact across later substeps does not fabricate repeated contact episodes");
+    near(simulation.ballBody().velocity.x, 0.0,
+         "zero-retention first touch is not repeatedly re-applied during sustained contact");
+    expect(simulation.ballPossessionState().ownerPlayerId == 10U,
+           "sustained contact retains the acquired receiver");
+}
+
 void testOpponentContactDoesNotFirstTouchWhileCurrentOwnerRetainsPossession() {
     MatchSimulationConfig config{};
     config.match.halfDurationSeconds = 4.0;
@@ -1295,6 +1340,7 @@ int main() {
     testMatchSimulationAcquiresAndRetainsPossessionFromCommittedContact();
     testCommittedReceiverContactAppliesControlledFirstTouchBeforePossession();
     testControlledPlayerMotionPathAppliesFirstTouchOnCommittedContact();
+    testSustainedContactAppliesFirstTouchOnlyOnceAcrossCommittedSubsteps();
     testOpponentContactDoesNotFirstTouchWhileCurrentOwnerRetainsPossession();
     testOpponentContactTransfersAfterCurrentOwnerFailsRetention();
     testFirstTouchReceiverSelectionIsInvariantToPlayerVectorOrder();
