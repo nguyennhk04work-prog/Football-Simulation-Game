@@ -639,12 +639,97 @@ void testObliqueDynamicMultiTargetManifoldConservesMomentumAndIsPermutationInvar
            "oblique unilateral contact impulses remain non-negative");
 }
 
+
+void testObliqueManifoldStressMatrixPreservesInvariantsAndPermutation() {
+    const CollisionBodyState ball{{-3.0, -4.0, 1.0}, 1.0};
+    const std::vector<std::size_t> contactCounts{4U, 8U, 16U, 24U};
+
+    for (const std::size_t count : contactCounts) {
+        std::vector<NormalManifoldConstraint> contacts;
+        contacts.reserve(count);
+        for (std::size_t i = 0; i < count; ++i) {
+            const double angle = 6.28318530717958647692 *
+                static_cast<double>(i) / static_cast<double>(count);
+            const double inverseMass =
+                0.25 + 0.125 * static_cast<double>(i % 5U);
+            contacts.push_back(constraint(
+                1000U + static_cast<std::uint64_t>(i),
+                {std::cos(angle), std::sin(angle), 0.0}, {}, inverseMass));
+        }
+
+        const auto forward = solveNormalImpactManifold(
+            ball, contacts, 0.0, 4096U, 1e-9);
+        std::vector<NormalManifoldConstraint> reversedContacts(
+            contacts.rbegin(), contacts.rend());
+        const auto reversed = solveNormalImpactManifold(
+            ball, reversedContacts, 0.0, 4096U, 1e-9);
+
+        expect(forward.status == ManifoldSolveStatus::Converged &&
+                   reversed.status == ManifoldSolveStatus::Converged,
+               "oblique stress matrix converges for forward and reversed contact order");
+        if (forward.status != ManifoldSolveStatus::Converged ||
+            reversed.status != ManifoldSolveStatus::Converged ||
+            forward.targetVelocities.size() != count ||
+            reversed.targetVelocities.size() != count ||
+            forward.accumulatedNormalImpulses.size() != count ||
+            reversed.accumulatedNormalImpulses.size() != count) {
+            continue;
+        }
+
+        expect(close(forward.ballVelocity.x, reversed.ballVelocity.x) &&
+                   close(forward.ballVelocity.y, reversed.ballVelocity.y) &&
+                   close(forward.ballVelocity.z, reversed.ballVelocity.z),
+               "stress matrix ball result is invariant to contact permutation");
+
+        double momentumX = forward.ballVelocity.x;
+        double momentumY = forward.ballVelocity.y;
+        double momentumZ = forward.ballVelocity.z;
+        double kineticEnergy = 0.5 *
+            (forward.ballVelocity.x * forward.ballVelocity.x +
+             forward.ballVelocity.y * forward.ballVelocity.y +
+             forward.ballVelocity.z * forward.ballVelocity.z);
+        for (std::size_t i = 0; i < count; ++i) {
+            const std::size_t reverseIndex = count - 1U - i;
+            const double inverseMass = contacts[i].targetBody.inverseMass;
+            const double targetMass = 1.0 / inverseMass;
+            const Vec3& target = forward.targetVelocities[i];
+            const Vec3& permutedTarget = reversed.targetVelocities[reverseIndex];
+            expect(close(target.x, permutedTarget.x) &&
+                       close(target.y, permutedTarget.y) &&
+                       close(target.z, permutedTarget.z),
+                   "stress matrix target velocity remains aligned with stable identity");
+            expect(forward.accumulatedNormalImpulses[i] >= 0.0 &&
+                       close(forward.accumulatedNormalImpulses[i],
+                             reversed.accumulatedNormalImpulses[reverseIndex]),
+                   "stress matrix unilateral impulses remain non-negative and permutation-stable");
+
+            momentumX += targetMass * target.x;
+            momentumY += targetMass * target.y;
+            momentumZ += targetMass * target.z;
+            kineticEnergy += 0.5 * targetMass *
+                (target.x * target.x + target.y * target.y + target.z * target.z);
+        }
+
+        expect(close(momentumX, ball.velocity.x) &&
+                   close(momentumY, ball.velocity.y) &&
+                   close(momentumZ, ball.velocity.z),
+               "stress matrix conserves closed-system momentum on all axes");
+        const double initialEnergy = 0.5 *
+            (ball.velocity.x * ball.velocity.x +
+             ball.velocity.y * ball.velocity.y +
+             ball.velocity.z * ball.velocity.z);
+        expect(kineticEnergy <= initialEnergy + 1e-8,
+               "stress matrix does not create kinetic energy at zero restitution");
+    }
+}
+
 }  // namespace
 
 int main() {
     testOrthogonalImpactContactsConverge();
     testMultiBodyImpactConservesClosedSystemMomentumAndDissipatesEnergy();
     testObliqueDynamicMultiTargetManifoldConservesMomentumAndIsPermutationInvariant();
+    testObliqueManifoldStressMatrixPreservesInvariantsAndPermutation();
     testImpactRestitutionIsAppliedOnce();
     testDynamicTargetReceivesOppositeImpulse();
     testInputPermutationDoesNotChangeSolution();
