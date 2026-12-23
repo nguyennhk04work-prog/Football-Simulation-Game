@@ -287,27 +287,29 @@ std::optional<SweptSphereHit> sweepAcceleratedSphereAgainstPlane(
             hitTime = -c / b;
         }
     } else {
-        // Normalize the quadratic before forming its discriminant. Finite
-        // world-space inputs can have coefficients whose squares overflow
-        // double (including MSVC long double), even when the TOI is ordinary.
+        // Scale the discriminant by sqrt(|a*c|) and |b/2| rather than
+        // max(|a|,|b|,|c|). The latter can underflow a small normalized c
+        // to zero when a and c have very different exponents, corrupting TOI.
+        const long double halfB = 0.5L * b;
+        const long double productScale = std::sqrt(std::abs(a)) * std::sqrt(c);
         const long double coefficientScale =
-            std::max({std::abs(a), std::abs(b), std::abs(c)});
-        const long double normalizedA = a / coefficientScale;
-        const long double normalizedB = b / coefficientScale;
-        const long double normalizedC = c / coefficientScale;
+            std::max(std::abs(halfB), productScale);
+        const long double normalizedHalfB = halfB / coefficientScale;
+        const long double normalizedProduct = productScale / coefficientScale;
         const long double discriminant =
-            normalizedB * normalizedB - 4.0L * normalizedA * normalizedC;
+            normalizedHalfB * normalizedHalfB -
+            std::copysign(normalizedProduct * normalizedProduct, a);
         if (discriminant >= 0.0L) {
             const long double root = std::sqrt(discriminant);
-            const long double q = -0.5L *
-                (normalizedB + std::copysign(root, normalizedB));
+            const long double q = -coefficientScale *
+                (normalizedHalfB + std::copysign(root, normalizedHalfB));
             long double first = std::numeric_limits<long double>::infinity();
             long double second = std::numeric_limits<long double>::infinity();
             if (q != 0.0L) {
-                first = q / normalizedA;
-                second = normalizedC / q;
+                first = q / a;
+                second = c / q;
             } else {
-                first = -normalizedB / (2.0L * normalizedA);
+                first = -halfB / a;
             }
             const bool separatingFromInitialTouch = clearance == 0.0L &&
                                                      initialNormalVelocity > 0.0L;
