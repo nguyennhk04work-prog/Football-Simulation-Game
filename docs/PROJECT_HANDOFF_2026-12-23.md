@@ -1,0 +1,473 @@
+# PROJECT HANDOFF — DỰ ÁN HỒI SINH
+## Football Simulation Game
+
+**Snapshot date:** 2026-12-23  
+**Language:** Vietnamese project coordination; English code/documentation  
+**Purpose:** Authoritative session-to-session engineering handoff. This document records verified repository state at the snapshot above. It is not a claim that the game is playable.
+
+---
+
+## 0. Read this first — immediate continuation protocol
+
+The next session MUST:
+
+1. Read this entire document before taking action.
+2. Re-fetch PR #33, #34, #35 metadata and their current heads/bases. This document is a dated snapshot, not a substitute for live verification.
+3. Confirm the current `main` HEAD and each PR's base/head SHA before modifying code.
+4. Re-fetch CI runs for the exact current PR head SHA. Never carry a green CI result from an older SHA onto a newer commit.
+5. Preserve the stacked dependency: PR #35 depends on PR #34. Do not retarget #35 to `main` or merge it ahead of #34.
+6. Do not merge any PR, push to `main`, or alter a previously approved architectural decision without explicit user authorization.
+7. Continue toward a real simulation vertical slice. Avoid spending another session on broad audits or documentation alone when a concrete, bounded implementation task is ready.
+8. At the end of every response/work unit, update this handoff or create a new dated handoff commit/PR. The user explicitly requires a detailed handoff after every response to prevent context loss.
+
+**Repository:** https://github.com/nguyennhk04work-prog/Football-Simulation-Game
+
+**Snapshot main SHA:** `49773f7f51d3a85d21612cf36a34d1d087d45bf5`  
+This SHA is the common base recorded on PR #33 and #34 at the time of verification. Re-verify live before relying on it.
+
+---
+
+## 1. Project mission and engineering mandate
+
+Build a football simulation game whose match outcomes emerge from a deterministic, engine-independent simulation core. The target is not merely a collection of menus, player cards, or a visual football scene. The core must eventually simulate football as a coherent system and expose state/events to a presentation layer.
+
+The user has delegated technical direction and prioritization. The engineering team should make sensible implementation decisions independently, report risks clearly, and keep the project moving toward playable football rather than repeatedly asking the user to choose low-level implementation details.
+
+### Product/technical direction
+
+- Simulation-first and offline-first.
+- Engine-independent C++ simulation core.
+- Simulation is the source of truth; rendering/animation must not decide match outcomes.
+- Deterministic behavior and repeatable tests are foundational.
+- Unreal Engine 5.9 is the intended presentation/prototype target under the previously approved DEC-026 direction, but integration is gated on a stable core loop.
+- A passing C++ CI suite is evidence of build/test correctness only. It is not evidence of a playable game.
+- No claim of a playable vertical slice without runtime evidence.
+
+### Target first playable vertical slice
+
+The first meaningful match slice should demonstrate:
+
+1. Match can be created and kicked off.
+2. Match clock advances in sync with accepted simulation time.
+3. Ball moves under physics.
+4. Players move through explicit control/motion state.
+5. Ball/player and player/world interactions are simulated deterministically.
+6. Player decision logic selects actions from the game state.
+7. Match events are emitted and consumed.
+8. Match lifecycle reaches half-time and full-time correctly.
+9. A visible runtime client can present the simulation without becoming the source of truth.
+
+The current implementation is far earlier than this complete slice. Current code has a match lifecycle, a ball/world-step coordinator, and translating player capsules, but not yet a complete 22-player football match.
+
+---
+
+## 2. Verified GitHub state at snapshot
+
+### Pull request summary
+
+| PR | Purpose | Base | Head SHA | Status at snapshot | CI evidence |
+|---|---|---|---|---|---|
+| #33 | CCD rounded separating-contact correction | `main` @ `49773f7` | `1afb38c9fec2633333fce17d46c1e856d1a8e2b0` | OPEN, DRAFT, not merged, mergeable | Run #581 SUCCESS |
+| #34 | Deterministic match lifecycle core | `main` @ `49773f7` | `e58df3b13ee096c446c39e626d9fd8fadd93b88c` | OPEN, DRAFT, not merged, mergeable | Run #583 SUCCESS |
+| #35 | Match simulation tick coordinator | `feature/match-core-lifecycle` @ `e58df3b` | `a7cc29c9c31b8f6480c9bdaa3272a116906f8e1f` | OPEN, DRAFT, not merged, mergeable | Run #586 SUCCESS |
+
+PR URLs:
+- #33: https://github.com/nguyennhk04work-prog/Football-Simulation-Game/pull/33
+- #34: https://github.com/nguyennhk04work-prog/Football-Simulation-Game/pull/34
+- #35: https://github.com/nguyennhk04work-prog/Football-Simulation-Game/pull/35
+
+### PR #33 — CCD correction
+
+- Branch: `fix/ccd-rounded-separating-contact-mainline`
+- Head: `1afb38c9fec2633333fce17d46c1e856d1a8e2b0`
+- Base: `main` at `49773f7f51d3a85d21612cf36a34d1d087d45bf5`
+- PR metadata: OPEN, not merged, DRAFT, mergeable.
+- 5 commits, 5 changed files, +63/-7 at snapshot.
+- CI run #581, run ID `51278294813`, completed SUCCESS.
+- Jobs: Clang, GCC, MSVC. Configure/build/test passed on all three compiler jobs; platform-specific unused setup/configure steps were skipped as expected.
+- Scope: rounded initial-overlap/separating-contact handling; rejects capsule exit roots; retains entering roots and later re-contact; adds regressions including unsupported inelastic resting-contact behavior.
+- Important scope boundary: this does not implement general resting-contact/manifold support.
+
+### PR #34 — Match Core Lifecycle
+
+- Branch: `feature/match-core-lifecycle`
+- Head: `e58df3b13ee096c446c39e626d9fd8fadd93b88c`
+- Base: `main` at `49773f7f51d3a85d21612cf36a34d1d087d45bf5`
+- PR metadata: OPEN, not merged, DRAFT, mergeable.
+- 5 commits, 4 changed files, +181/-0 at snapshot.
+- CI run #583, run ID `51278975412`, completed SUCCESS.
+- Job `build-and-test`: Configure, Build and Test all SUCCESS.
+- Introduces deterministic match lifecycle and clocks:
+  - `Scheduled`
+  - `FirstHalf`
+  - `HalfTime`
+  - `SecondHalf`
+  - `FullTime`
+  - `Abandoned`
+- Explicit half duration is supplied by config; no competition-specific duration is silently assumed.
+- Match clock and period clock advance deterministically; advancement clamps at period boundary and reports unused time.
+- Not included: score/goals, stoppage time, added time, extra time, penalties, rules/referee, player AI, tactics, persistence or presentation.
+
+### PR #35 — Match Simulation Tick Coordinator
+
+- Branch: `feature/match-simulation-tick`
+- Head: `a7cc29c9c31b8f6480c9bdaa3272a116906f8e1f`
+- Base: `feature/match-core-lifecycle` at `e58df3b13ee096c446c39e626d9fd8fadd93b88c`
+- PR metadata on latest snapshot query: OPEN, not merged, DRAFT, mergeable.
+- 7 commits, 4 changed files, +339/-0 at snapshot.
+- CI run #586, run ID `51280031450`, completed SUCCESS.
+- Job `build-and-test`: Configure, Build and Test all SUCCESS.
+- New test source was committed and corrected in follow-up commits; the exact final head above is the SHA validated by run #586.
+- PR purpose: own `MatchCore` plus world state, call `stepWorld`, advance clocks by the actual accepted world elapsed time, cap at the current half boundary, return unprocessed time and surface world contact events/status.
+- PR #35 is intentionally stacked on #34. The base must remain the #34 branch/head until integration strategy is deliberately changed.
+- Scope boundary: one ball, translating player capsules, optional infinite static plane; not yet a complete match.
+
+### Dependency graph and integration order
+
+```text
+main @ 49773f7
+ ├── PR #33: CCD correction (independent)
+ └── PR #34: Match Core Lifecycle
+       └── PR #35: Match Simulation Tick (stacked on #34)
+```
+
+Do not merge #35 before #34. PR #33 is independent. No PR was merged during this work. No direct changes were made to `main`.
+
+### CI links
+
+- #33 run #581: https://github.com/nguyennhk04work-prog/Football-Simulation-Game/actions/runs/51278294813
+- #34 run #583: https://github.com/nguyennhk04work-prog/Football-Simulation-Game/actions/runs/51278975412
+- #35 run #586: https://github.com/nguyennhk04work-prog/Football-Simulation-Game/actions/runs/51280031450
+
+---
+
+## 3. Current code architecture — verified from GitHub source
+
+### 3.1 MatchCore
+
+Files:
+- `Source/FootballSimCore/include/FootballSimCore/MatchCore.h`
+- `Source/FootballSimCore/src/MatchCore.cpp`
+- `Tests/FootballSimCore/MatchCoreTests.cpp`
+
+Responsibilities:
+- Own match phase.
+- Own match clock and period clock.
+- Validate lifecycle transitions.
+- Clamp time advancement to half duration.
+- Return advanced and unused seconds.
+
+API observed:
+- `MatchCore(MatchCoreConfig)`
+- `kickOff()`
+- `startSecondHalf()`
+- `advance(double deltaSeconds)`
+- `abandon()`
+- `state()`
+- `config()`
+
+`MatchCoreConfig` contains explicit `halfDurationSeconds`. `MatchState` contains `phase`, `matchClockSeconds`, `periodClockSeconds`.
+
+### 3.2 WorldStep
+
+Files:
+- `Source/FootballSimCore/include/FootballSimCore/WorldStep.h`
+- `Source/FootballSimCore/src/WorldStep.cpp`
+- `Tests/FootballSimCore/WorldStepTests.cpp`
+
+Observed input model:
+- One `SphereCollider` ball and `CollisionBodyState`.
+- A vector of `WorldPlayerBody`, each containing stable ID, `CapsuleCollider`, body velocity/inverse mass and collision filter.
+- Restitution, friction, contact iteration budget.
+- Ball ID and collision filter.
+- Optional infinite `PlaneCollider`.
+- Constant ball acceleration.
+
+Observed output model:
+- `WorldStepStatus::Completed` or `ContactIterationLimitReached`.
+- `elapsedSeconds` and `remainingSeconds`.
+- Updated ball geometry/body.
+- Updated player bodies/capsules.
+- Contact events with timestamp, IDs, geometry, normal/friction impulse and target.
+
+Observed behavior:
+- Validates time, coefficients, contact budget, ball geometry, body state, acceleration, player IDs and capsule geometry.
+- Player capsules translate linearly from body velocity; no capsule rotation is modeled.
+- Ball can use constant acceleration.
+- Contact search/resolution is deterministic, with player ID tie-breaking for equal-time contacts.
+- Contact iteration exhaustion returns partial progress and remaining time rather than pretending the full requested duration was simulated.
+- Some accelerated resting-contact cases are explicitly rejected as unsupported.
+
+Explicit limitations documented in source:
+- No angular response.
+- No positional correction.
+- No finite pitch bounds.
+- No 2D-player-to-3D-rig mapping.
+- Player capsule translation is linear and orientation does not change.
+
+### 3.3 MatchSimulation
+
+Files:
+- `Source/FootballSimCore/include/FootballSimCore/MatchSimulation.h`
+- `Source/FootballSimCore/src/MatchSimulation.cpp`
+- `Tests/FootballSimCore/MatchSimulationTests.cpp`
+
+Responsibilities:
+- Own a `MatchCore`.
+- Own persistent ball and player world state.
+- Build `WorldStepInput` from current state/config.
+- Run `stepWorld`.
+- Advance match clocks only by `WorldStepResult.elapsedSeconds`.
+- Commit returned world state.
+- Return phase transition, status, requested/simulated/unprocessed time and events.
+
+Config fields observed:
+- `MatchCoreConfig match`
+- `restitution`
+- `frictionCoefficient`
+- `maxContactIterations`
+- `ballId`
+- `ballFilter`
+- optional `staticPlane`
+- `ballAcceleration`
+
+Public API observed:
+- constructor with config and initial state
+- `kickOff()`
+- `startSecondHalf()`
+- `tick(double deltaSeconds)`
+- `abandon()`
+- read-only accessors for match state, ball, ball body and players.
+
+Important transactional design:
+- `stepWorld` is called using copied input/state.
+- Persistent state is only committed after `stepWorld` returns.
+- If `stepWorld` throws during validation, match clock and persistent world state remain unchanged.
+- If `stepWorld` returns iteration-limit partial progress, that accepted partial progress is committed and the clocks advance by the same elapsed duration.
+
+### 3.4 Build/test registration
+
+Root `CMakeLists.txt` registers:
+- `football_sim_core`
+- `match_core_tests`
+- `match_simulation_tests`
+
+PR #35 adds `MatchSimulation.cpp` to the core library and registers the match simulation test executable with CTest. Existing compiler warning policy includes warnings-as-errors for GCC/Clang and MSVC.
+
+---
+
+## 4. Test coverage and evidence
+
+### MatchSimulation tests in final PR #35 head
+
+Verified tests include:
+
+1. Scheduled match cannot tick.
+2. First-half tick clamps at half-time.
+3. Match clock advances by the same duration as world simulation.
+4. Ball position advances consistently.
+5. Half-time blocks ticking.
+6. Second-half continuation preserves world state and accumulates match/period clocks correctly.
+7. Zero, negative and infinite delta are rejected.
+8. Abandonment changes lifecycle and preserves accumulated clock.
+9. Abandoned match cannot tick.
+10. Contact iteration budget exhaustion is surfaced.
+11. Partial progress is positive and less than requested duration in the constructed contact scenario.
+12. Unprocessed duration is reported and conserves requested time with simulated duration.
+13. Match clock and period clock advance only by accepted partial world progress.
+14. Contact events processed before iteration exhaustion remain available.
+15. Invalid player capsule input causes WorldStep rejection.
+16. Rejected WorldStep leaves match clock, period clock, ball position, ball velocity and persistent player state unchanged.
+
+### Known coverage gaps — not confirmed defects
+
+These were identified in review and should be considered for later tests:
+- Floating-point behavior extremely close to half-time/full-time boundaries.
+- Multiple simultaneous contacts and deterministic tie-breaking at the MatchSimulation layer.
+- More exhaustive partial-progress scenarios with repeated collisions and different contact budgets.
+- Explicit validation of event timestamps against match clock and world elapsed time.
+- Long-duration stability and determinism/replay comparisons.
+
+Do not describe these gaps as known bugs. PR #35 final head CI run #586 is green, but tests cannot prove all physical/gameplay behaviors.
+
+### Validation limitations
+
+- Connector-based GitHub workflow: no local build was run in the recorded session.
+- CI run #586 is the authoritative validation for PR #35 head `a7cc29c...`.
+- Any new commit invalidates the assumption that this CI result validates the new head. Re-fetch the run for the exact SHA.
+
+---
+
+## 5. Work completed in the latest session
+
+1. Re-queried PR #33, #34 and #35 metadata.
+2. Verified PR #33/#34/#35 were all OPEN, not merged and DRAFT.
+3. Verified PR #35 base is still #34 branch at `e58df3b...`; latest head is `a7cc29c...`.
+4. Added MatchSimulation regression coverage for partial progress when contact iteration budget is exhausted.
+5. Added rollback regression coverage for rejected WorldStep input.
+6. Corrected newline escaping in the test source in a follow-up commit.
+7. Re-fetched the test file from GitHub to verify the final text.
+8. Re-fetched workflow runs by exact head SHA.
+9. Verified #33 run #581, #34 run #583 and #35 run #586 all completed SUCCESS.
+10. Inspected workflow job steps:
+    - #33: GCC, Clang and MSVC jobs all built and tested successfully.
+    - #34: Configure, Build and Test all passed.
+    - #35: Configure, Build and Test all passed.
+11. Created documentation branch `docs/comprehensive-project-handoff-2026-12-23` from PR #35 head `a7cc29c...` to preserve this handoff without pushing to `main`.
+
+No PR was merged. No code was pushed to main.
+
+---
+
+## 6. Decisions and constraints that must remain stable
+
+1. The simulation core remains engine-independent C++.
+2. Match simulation owns authoritative match/world state; presentation consumes state/events.
+3. Determinism is a design requirement, not an optional optimization.
+4. Time must advance based on accepted simulation elapsed time, not blindly on requested frame delta.
+5. Unprocessed time must never silently leak across half-time.
+6. Partial progress from an iteration-limited world step must be explicit.
+7. Rejected simulation input must not partially mutate persistent state.
+8. Keep PR dependency relationships intact.
+9. Do not claim the simulation is a playable football match at this stage.
+10. Unreal Engine 5.9 integration remains downstream of a stable core loop, following DEC-026.
+11. Do not invent competition-specific match duration, football laws, rating formulas, player data schema or production database decisions.
+12. Do not replace or weaken existing tests merely to make CI green.
+13. Do not silently change public APIs across modules; update callers/tests and record architectural decisions.
+
+---
+
+## 7. Immediate next engineering work
+
+### Phase A — close out current match tick foundation
+
+Priority order:
+
+A1. Re-verify PR #35 and exact CI #586 at session start.  
+A2. Review the final diff for correctness, especially the newly added contact-budget and rollback tests.  
+A3. Inspect `WorldStep` and existing player-motion-related modules/APIs before designing integration. Do not assume filenames or types.  
+A4. Add only high-value numerical regressions if review reveals a concrete gap; avoid expanding tests indefinitely without a failure hypothesis.  
+A5. Keep #35 stacked on #34; do not merge without user approval.
+
+### Phase B — Player Motion Integration (next major implementation)
+
+Goal: separate player intent/control from physics integration.
+
+Before coding:
+- Discover current player-related headers/source/tests and their exact contracts.
+- Identify existing velocity, acceleration, movement limits, body state, capsule transform and ID models.
+- Avoid duplicating existing math/physics types.
+- Define deterministic input/output contract and update order.
+
+Target conceptual flow:
+
+```text
+Player State + Control Intent
+          |
+          v
+     Player Motion
+          |
+          v
+  Desired body velocity / movement
+          |
+          v
+       WorldStep
+          |
+          v
+  Updated capsule + body state
+          |
+          v
+      MatchSimulation
+```
+
+Expected behavior:
+- Control intent is not physics state.
+- Motion produces bounded, deterministic movement commands/state.
+- Physics/world collision remains authoritative for final positions and velocities.
+- No direct transform teleport that bypasses collision.
+- Multi-player tests must be deterministic and independent of entity iteration order where practical.
+- Add tests for acceleration/deceleration, direction changes, speed caps, zero intent, invalid inputs and interaction with collisions, based on the chosen API.
+
+Do not start Player Decision AI until player motion state and update order are stable.
+
+### Phase C — Player Decision AI
+
+Only after Player Motion is integrated:
+- Perception snapshot.
+- Decision cadence/scan frequency.
+- Context evaluation.
+- Action selection.
+- Explicit action/intent output.
+- Diagnostics/reason codes for deterministic tests.
+- No direct mutation of physics state by AI.
+
+### Phase D — Team tactics and match rules
+
+After basic individual behavior:
+- Team shape and role constraints.
+- Possession/support/pressing/marking principles.
+- Rule/event system (goals, out-of-play, fouls, restart) as separate deterministic modules.
+- Keep rules from being hidden inside rendering or low-level collision code.
+
+### Phase E — Full vertical slice and Unreal prototype
+
+Only after core match loop is coherent:
+- Build match setup and runtime adapter.
+- Render 22 players and ball using simulation snapshots.
+- Consume match events for presentation/audio/animation.
+- Demonstrate kickoff, movement, contacts, AI actions, goals/restarts and full-time.
+- Capture runtime evidence before calling it playable.
+
+---
+
+## 8. Definition of done for engineering tasks
+
+A task is not complete merely because a commit exists.
+
+For each implementation:
+- Scope and intended invariants stated.
+- Existing API and dependency graph inspected.
+- Deterministic regression tests added/updated.
+- CMake registration correct where applicable.
+- CI checked on the exact final commit SHA.
+- PR base/head relationship verified.
+- No unrelated changes or hidden behavior.
+- Handoff updated with commit, files, test evidence, limitations and next action.
+
+For the first playable vertical slice:
+- A real executable/runtime session must show the match loop.
+- Simulation state must progress independently of presentation frame rate.
+- Repeated deterministic runs with same seed/input must produce the same authoritative outcomes.
+- At least the essential football loop is observable: match lifecycle, ball movement, player movement, collisions, AI decisions, events and match end.
+
+---
+
+## 9. Session-start checklist
+
+Copy this checklist into the next session and execute it:
+
+- [ ] Read this handoff.
+- [ ] Fetch live PR #33/#34/#35 metadata.
+- [ ] Fetch live main branch head SHA.
+- [ ] Confirm #35 base still points to #34.
+- [ ] Fetch workflow run for exact PR #35 head SHA.
+- [ ] Inspect current review threads and checks.
+- [ ] Inspect player-motion-related source files and tests.
+- [ ] Write a bounded implementation plan with concrete acceptance tests.
+- [ ] Implement on a correctly based feature branch; never on main.
+- [ ] Run/verify CI for exact final SHA.
+- [ ] Update this handoff and provide a full user-facing handoff in every response.
+
+---
+
+## 10. Current honest project assessment
+
+**What exists:** deterministic C++ collision/world-step foundations, a match lifecycle/clock, and a coordinator that advances match time and world state together. CI is green on the three open PR heads recorded above.
+
+**What does not yet exist as a verified complete feature:** a full 22-player match simulation, player movement controller integrated into the tick, decision AI, team tactics, complete football rules/events, score/goals/restarts, a production runtime presentation, or a playable Unreal prototype.
+
+**Current highest-value next step:** complete the final review of PR #35, then implement Player Motion Integration using the actual existing player APIs. This moves the project from a ball/world physics demonstrator toward a football match simulation.
+
+---
+
+*End of snapshot. Update this document whenever repository state changes materially. Never rewrite historical CI evidence as if it applies to a later commit.*
