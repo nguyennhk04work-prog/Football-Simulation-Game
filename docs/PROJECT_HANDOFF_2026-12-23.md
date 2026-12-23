@@ -863,3 +863,14 @@ Fix committed:
 CI for exact fix HEAD had not yet appeared at the immediate first poll. Poll GitHub Actions and verify exact SHA before claiming green.
 
 PR #37 remains OPEN, DRAFT, unmerged. No merge.
+
+
+### Section 19 follow-up — exact fix commit CI queued/in progress
+
+- Current PR #37 HEAD: `7decc6be9dcc3630b868c7779cd93e98386a3e32`.
+- Exact-head CI run #594, ID `51282784804`.
+- Configure: SUCCESS.
+- Build: IN_PROGRESS at latest poll.
+- Test: PENDING.
+- PR #37 remains OPEN, DRAFT, mergeable, unmerged.
+- The failed run #593 is retained as historical evidence; do not erase or misreport it. Run #594 is the validation of the status fix.
