@@ -717,3 +717,31 @@ This is an initial implementation slice, not yet validated by CI. Review careful
 10. Recheck GitHub mergeability and CI on the exact final HEAD.
 
 No CI success is established for PR #37 yet. Do not merge. Continue tests and source review before considering it ready.
+
+
+---
+
+## 14. PR #37 CI result and refreshed state — 2026-12-23
+
+- PR #37 remains OPEN and DRAFT.
+- Latest queried mergeability: `true`.
+- HEAD remains `1a64f4db9e33938e314c0496e66b1bd30eeff90c`.
+- Base remains PR #35 HEAD `a7cc29c9c31b8f6480c9bdaa3272a116906f8e1f`.
+- GitHub Actions run #587, ID `51281568767`, completed SUCCESS for the exact PR #37 HEAD.
+- Job `build-and-test`: Configure SUCCESS, Build SUCCESS, Test SUCCESS.
+- This establishes compile and current automated test success for this exact commit only. It does not establish gameplay completeness or runtime playability.
+- No PR was merged.
+- Handoff document update itself is on the documentation branch; it does not alter PR #37 runtime HEAD.
+
+### Next engineering step
+
+Do not immediately merge PR #37. Strengthen its tests before considering it ready:
+1. Adaptive retry success after a larger attempted substep returns partial progress.
+2. Discarded partial-attempt world changes and contact events are not observable.
+3. Collision response is reconciled into persistent player velocity.
+4. Deterministic replay under reversed initial player vector / controller order.
+5. Constructor validation for initial control intents.
+6. Multi-substep period-boundary and time-conservation regression.
+7. Review transaction exception safety and floating-point loop termination.
+
+Current honest status: PlayerMotion is integrated in an initial form and its first PR CI is green; the deeper retry/collision/determinism cases remain to be added and reviewed.
