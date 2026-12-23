@@ -205,3 +205,49 @@ The corrected retained-possession competing-contact regression passes on the exa
 - HEAD: `72ddcbfe171fdd49da2e2aa783892a80c7cb2a7f`
 - Mergeable: true
 - No merge action performed.
+
+
+---
+
+## Session update — opponent transfer after retention expiry
+
+Date: 2026-12-23
+
+PR #51 latest test commit:
+`538f51151ca638882b5ea3ebde8ae8c37db82099`
+
+Added regression:
+`testOpponentContactTransfersAfterCurrentOwnerFailsRetention`
+
+Fixture:
+- Player 10 initially acquires possession through committed physical contact.
+- Retention distance is tightened to 0.3.
+- Ball subsequently reaches opponent player 20.
+- Current owner is outside retention eligibility when opponent contact commits.
+
+Assertions:
+- Opponent contact is a committed world event.
+- Player 20 becomes authoritative owner.
+- Exactly one possession event is emitted.
+- Event is `Transferred`, previous owner 10, new owner 20.
+- Controlled first touch applies configured velocity retention.
+
+The source implementation was re-read and the intended ordering verified:
+1. Evaluate old owner retention using committed pre-touch candidates.
+2. If retention fails, select eligible contacted receiver deterministically.
+3. Apply first touch.
+4. Recompute possession from the resulting committed state and emit the transfer.
+
+The existing simultaneous equal-ranked contact test already covers deterministic stable-ID tie-breaking and player-vector-order invariance (players 10 and 20 at equivalent contact geometry).
+
+Latest PR HEAD at this update:
+`538f51151ca638882b5ea3ebde8ae8c37db82099`
+
+No workflow run had yet appeared for this exact SHA when queried. Do not claim CI success until an exact-head run completes and Configure / Build / Test are all successful.
+
+PR remains OPEN / DRAFT / NOT MERGED. No merge action performed.
+
+Next:
+- Poll exact-head CI for `538f51151ca638882b5ea3ebde8ae8c37db82099`.
+- If fixture assertions fail, inspect test logs and correct fixture assumptions.
+- Continue persistent-contact multi-substep and adaptive retry rollback tests after this regression passes.
