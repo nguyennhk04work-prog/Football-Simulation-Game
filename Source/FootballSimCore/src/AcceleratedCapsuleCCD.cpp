@@ -37,10 +37,13 @@ using Poly = std::array<long double, 5>;
 [[nodiscard]] long double evalScale(const Poly& p, long double x) noexcept {
     long double s=0, power=1;
     for (long double c:p) { s+=std::abs(c)*power; power*=std::abs(x); }
-    return std::max(1.0L,s);
+    return s;
 }
 [[nodiscard]] bool nearZero(const Poly& p, long double x) noexcept {
-    return std::abs(evaluate(p,x)) <= 128.0L*std::numeric_limits<long double>::epsilon()*evalScale(p,x);
+    const long double scale = evalScale(p, x);
+    if (scale == 0.0L) return evaluate(p, x) == 0.0L;
+    return std::abs(evaluate(p,x)) <=
+        128.0L*std::numeric_limits<long double>::epsilon()*scale;
 }
 [[nodiscard]] int degree(const Poly& p) noexcept {
     for (int i=4;i>0;--i) if (p[static_cast<std::size_t>(i)]!=0.0L) return i;
