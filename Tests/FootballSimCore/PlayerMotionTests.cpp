@@ -220,21 +220,21 @@ void testAccelerationIntegrationRejectsOverflowBeforeProducingInvalidVelocity() 
 
 void testVelocityAndPositionAdditionOverflowAreRejected() {
     const double maximum = std::numeric_limits<double>::max();
-    const PlayerMotionSimulator velocitySimulator({1.0, maximum});
+    const PlayerMotionSimulator velocitySimulator({maximum, maximum});
     expectThrows([&] {
         (void)velocitySimulator.step(
             {{}, {maximum, 0.0}},
-            {{1.0, 0.0}},
+            {{maximum, 0.0}},
             1.0
         );
     }, "velocity addition overflow is rejected before clamping");
 
-    const PlayerMotionSimulator positionSimulator({0.0, 1.0});
+    const PlayerMotionSimulator positionSimulator({0.0, maximum});
     expectThrows([&] {
         (void)positionSimulator.step(
-            {{maximum, 0.0}, {1.0, 0.0}},
+            {{maximum, 0.0}, {maximum / 2.0, 0.0}},
             {},
-            1.0
+            2.0
         );
     }, "position addition overflow is rejected after finite displacement integration");
 }
