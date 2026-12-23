@@ -857,3 +857,35 @@ This regression demonstrates that failed-attempt contact events are not committe
 - Checkout: IN PROGRESS at last poll.
 - Configure / Build / Test: PENDING.
 - Overall: PENDING.
+
+
+---
+
+## CI #640 result and retry geometry correction
+
+### CI #640
+- Run #640 / ID `51304915563`.
+- Tested feature HEAD `d3217cc79fc9e4d6958a30d8ff788d30ee721833`.
+- Configure PASS; Build PASS; Test FAIL.
+- 16/17 CTest targets passed.
+- Four assertions failed in `match_simulation_tests`: committed contact event count, possession event count, possession owner, final velocity.
+
+### Root cause: fixture geometry was inconsistent with the controlled first touch
+- Raising acquisition distance to 0.6 allowed controlled first touch to execute.
+- With retention 0.5, incoming velocity -4 became -2.
+- The original plane was too far away for the slowed ball to reach during the remaining second half of the one-second tick.
+- Therefore the expected second plane contact could not occur in the asserted time window. The earlier CI #639 fixture had no first touch, so the faster ball reached the distant plane; this made the old expected two-contact timeline invalid once reception actually worked.
+- This is a test-geometry issue. No production defect is established by this result.
+
+### Geometry correction
+- New commit: `f791f6f05acc3a84cef68d14e02fe15e1f1635e3`.
+- In this regression only, moved the plane from `PlaneCollider{{1.0, 0.0, 0.0}, -1.0}` to `PlaneCollider{{1.0, 0.0, 0.0}, -0.1}`.
+- Expected second contact timestamp updated from 0.9375 to 0.975 seconds.
+- Rationale: first substep still contacts player at 0.375s and commits first touch at -2; the closer plane is then reached during the remaining second substep, allowing the expected elastic rebound to remain inside the tick.
+- Acquisition/retention calibration unchanged at `BallPossessionConfig{0.6, 5.0, 1.0, 5.0, 0.0}`.
+- No production source changed; assertions remain intact.
+- Fetch-back verified blob `083ea6f104e81430a50eaf045afcaf17a9fb197d`.
+
+### CI after geometry correction
+- Exact feature HEAD: `f791f6f05acc3a84cef68d14e02fe15e1f1635e3`.
+- No PR workflow run was visible at the first query after push. Re-query workflow runs and poll until terminal.
