@@ -484,6 +484,30 @@ void testAcceleratedSpherePlaneNormalizesExtremeFiniteQuadraticCoefficients() {
     }
 }
 
+void testAcceleratedSpherePlanePreservesExtremeCoefficientRatios() {
+    const double startZ = 2.0e-308;
+    const double radius = 1.0e-308;
+    const double accelerationZ = -1.7e308;
+    const auto hit = footballsim::sweepAcceleratedSphereAgainstPlane(
+        {0.0, 0.0, startZ},
+        {},
+        {0.0, 0.0, accelerationZ},
+        1.0,
+        radius,
+        {{0.0, 0.0, 1.0}, 0.0}
+    );
+    expect(hit.has_value(),
+           "accelerated plane CCD preserves a tiny clearance beside huge acceleration");
+    if (hit) {
+        const double expectedTime =
+            std::sqrt(startZ - radius) / std::sqrt(-0.5 * accelerationZ);
+        expect(std::abs(hit->timeFraction / expectedTime - 1.0) < 1.0e-12,
+               "extreme coefficient ratio retains the representable early TOI");
+        expect(std::abs(hit->contact.point.z) <= 1.0e-320,
+               "extreme coefficient ratio reconstructs contact on the plane");
+    }
+}
+
 void testAcceleratedSpherePlaneFindsGravityImpact() {
     const auto hit = footballsim::sweepAcceleratedSphereAgainstPlane(
         {0.0, 0.0, 2.0}, {0.0, 0.0, 0.0}, {0.0, 0.0, -10.0},
@@ -1060,6 +1084,7 @@ int main() {
     testSweptSpherePlaneSupportsArbitraryOrientation();
     testSweptSpherePlaneRejectsInvalidInputs();
     testAcceleratedSpherePlaneNormalizesExtremeFiniteQuadraticCoefficients();
+    testAcceleratedSpherePlanePreservesExtremeCoefficientRatios();
     testAcceleratedSpherePlaneFindsGravityImpact();
     testAcceleratedSpherePlaneChoosesFirstOfTwoRoots();
     testAcceleratedSpherePlaneDetectsTangentialDoubleRoot();
