@@ -884,3 +884,44 @@ Run #594 / ID `51282784804` completed SUCCESS for exact HEAD `7decc6be9dcc3630b8
 - Test: PASS.
 
 This confirms the regression and status fix pass the repository's current automated suite. PR #37 remains OPEN and DRAFT; do not merge. Continue extending coverage for controlled-player period boundaries and additional collision/rollback edge cases.
+
+
+---
+
+## 20. Controlled-player period-boundary and retry-exhaustion coverage — 2026-12-23
+
+PR #37 implementation branch now includes two further regression tests.
+
+Current implementation HEAD:
+`48d5f1af4e689eb6ca0853b4e907051c34cda881`
+
+Added:
+1. `testControlledMotionClampsExactlyAtHalfTimeAndResumesSecondHalf`
+   - Controlled simulation uses multiple committed substeps to reach first-half boundary.
+   - Tick overshoot is returned as unprocessed time.
+   - Match clock and period clock clamp exactly at half-time.
+   - Player motion/world position persist across half-time.
+   - Second-half period clock resets and controlled motion resumes.
+2. `testControlledMotionMinimumSubstepExhaustionDoesNotCommitFailedAttempt`
+   - Contact iteration exhaustion at the minimum substep is surfaced.
+   - No failed partial attempt is committed to ball, player capsule, motion state, or match clock.
+   - Entire requested duration remains unprocessed when no substep can be committed.
+
+Latest PR #37:
+- OPEN, DRAFT, unmerged.
+- HEAD `48d5f1af4e689eb6ca0853b4e907051c34cda881`.
+- Base `a7cc29c9c31b8f6480c9bdaa3272a116906f8e1f`.
+- Mergeable true at latest query.
+
+Exact-head CI:
+- Run #596, ID `51283133352`.
+- Configure SUCCESS.
+- Build IN_PROGRESS at latest poll.
+- Test PENDING.
+- Do not claim green until completed.
+
+Next:
+- Poll run #596 to completion.
+- If tests fail, inspect logs and correct the test or implementation.
+- Continue numerical/transactional review; in particular examine tiny positive remaining durations and behavior when the retry-count budget is exhausted.
+- Do not merge PR #37.
