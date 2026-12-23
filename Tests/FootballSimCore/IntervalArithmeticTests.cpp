@@ -108,11 +108,11 @@ void testOutwardExpansionOverflowFailsClosed() {
     expect(!division,
            "division rejects an infinite endpoint created by outward expansion");
 
-    const negativeSubtraction =
+    const auto negativeSubtraction =
         intervalSubtract({-maximum, -maximum}, {0.0L, 0.0L});
-    const negativeMultiplication =
+    const auto negativeMultiplication =
         intervalMultiply({maximum, maximum}, {-1.0L, -1.0L});
-    const negativeDivision =
+    const auto negativeDivision =
         intervalDivide({maximum, maximum}, {-1.0L, -1.0L});
     expect(!negativeSubtraction,
            "subtraction rejects negative infinity created by outward expansion");
