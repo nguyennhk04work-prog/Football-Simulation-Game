@@ -405,3 +405,55 @@ Date: 2026-12-23
 3. Design a separated re-contact fixture if current APIs permit a deterministic state transition.
 4. Add possession/reception-enabled adaptive retry rollback coverage if a deterministic failing-attempt reception candidate can be constructed.
 5. Keep PR OPEN / DRAFT / NOT MERGED; no merge without explicit user approval.
+
+
+---
+
+## Session update — CI #635 exact-head PASS and next regression design
+
+Date: 2026-12-23
+
+### Authoritative PR #51 state
+- PR: https://github.com/nguyennhk04work-prog/Football-Simulation-Game/pull/51
+- Branch: `feature/pass-reception-first-touch`
+- Base: `feature/match-ball-control-trapping`
+- HEAD: `3ede1fc2ce1a263631f6a6ac095bae89e940eb44`
+- PR state: OPEN / DRAFT / NOT MERGED.
+- GitHub fetch confirms mergeable=true at this check.
+- No merge operation performed.
+
+### CI #635 — exact HEAD PASS
+- Run number: #635
+- Run ID: `51302290593`
+- Exact SHA: `3ede1fc2ce1a263631f6a6ac095bae89e940eb44`
+- Job ID: `158480121203`, `build-and-test`
+- Job conclusion: success.
+- Setup: PASS
+- Checkout: PASS
+- Configure: PASS
+- Build: PASS
+- Test: PASS
+
+This run validates the sustained-contact regression on the exact current PR HEAD. CI #634 remains valid only for its earlier SHA.
+
+### Sustained-contact regression result
+`testSustainedContactAppliesFirstTouchOnlyOnceAcrossCommittedSubsteps` is present and registered in the PR branch test runner. It passes under CI #635. Its fixture confirms one emitted physical player-contact event across the 0.5s public tick, zero final ball velocity with zero-retention first touch, and retained possession. This is evidence that the selected fixture does not generate repeated committed contact events across its later substeps; it does not establish a universal contact-episode contract for all collision geometries.
+
+### Retry rollback review
+The existing `testAdaptiveRetryDiscardsPartialAttemptAndConservesTickTime` uses a deterministic contact-budget failure followed by smaller successful substeps. It verifies that discarded-attempt contact events do not leak or duplicate and that committed event timestamps are offset correctly. It does not enable possession/reception. Source flow still shows first-touch and possession processing only in the successful committed-substep branch. Dedicated reception-enabled rollback coverage remains desirable but must be built from a deterministic fixture; do not weaken existing assertions or infer an implementation defect from the missing test alone.
+
+### Separated re-contact review
+No separated re-contact regression has been added yet. The required semantic distinction is:
+1. initial committed physical contact triggers first touch;
+2. the bodies demonstrably separate (no contact event and positive separation);
+3. a later, distinct physical contact occurs;
+4. the later contact remains eligible for a new first touch if possession retention and acquisition rules permit it.
+
+Do not add a global per-tick latch. The current API exposes committed contact events, not a persistent contact-episode identifier. Build a fixture using existing WorldStep/MatchSimulation controls and observable state; if deterministic separation and re-contact cannot be produced without inventing test-only hooks, record the coverage gap rather than altering production behavior.
+
+### Next actions
+1. Design and validate separated re-contact with existing public simulation API.
+2. Design reception/possession-enabled adaptive retry rollback test, ideally extending the existing deterministic contact-budget fixture only if it can produce a candidate in the failed attempt and a valid committed retry.
+3. If no reliable fixture is possible, document the limitation and retain source-audit evidence.
+4. Update this handoff after each meaningful work unit.
+5. Keep PR #51 OPEN / DRAFT / NOT MERGED. No merge without explicit user approval.
