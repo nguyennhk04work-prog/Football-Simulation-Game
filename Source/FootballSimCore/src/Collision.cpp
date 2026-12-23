@@ -634,6 +634,7 @@ std::optional<SweptSphereHit> sweepSphereAgainstCapsule(
         long double dpy = dy - dAxis * uy;
         long double dpz = dz - dAxis * uz;
         long double radialRadius = radius;
+        long double radialGeometryScale = geometryScale;
 
         // Keep the axial frame for segment bounds, but normalize the cylinder
         // quadratic independently when raw relative radial geometry is finite.
@@ -660,6 +661,7 @@ std::optional<SweptSphereHit> sweepSphereAgainstCapsule(
                 rawRadius
             });
             if (std::isfinite(radialScale) && radialScale > 0.0L) {
+                radialGeometryScale = radialScale;
                 wpx = rawWpx / radialScale;
                 wpy = rawWpy / radialScale;
                 wpz = rawWpz / radialScale;
@@ -674,6 +676,66 @@ std::optional<SweptSphereHit> sweepSphereAgainstCapsule(
         const long double qb = 2.0L * (wpx * dpx + wpy * dpy + wpz * dpz);
         const long double qc = wpx * wpx + wpy * wpy + wpz * wpz -
                               radialRadius * radialRadius;
+
+        // The closest-point query above can overflow while subtracting
+        // opposite-extreme segment endpoints. Preserve its t=0 overlap
+        // contract in the normalized cylinder frame before solving roots.
+        if (qc <= 0.0L &&
+            wAxis >= -segmentLength * 0.5L &&
+            wAxis <= segmentLength * 0.5L) {
+            const long double radialLength = std::hypot(wpx, wpy, wpz);
+            long double nx = 0.0L, ny = 0.0L, nz = 0.0L;
+            if (radialLength > 0.0L) {
+                nx = wpx / radialLength;
+                ny = wpy / radialLength;
+                nz = wpz / radialLength;
+            } else {
+                // The center lies on the capsule axis, so choose a stable
+                // deterministic perpendicular rather than an axial normal.
+                if (std::abs(ux) <= std::abs(uy) &&
+                    std::abs(ux) <= std::abs(uz)) {
+                    ny = uz;
+                    nz = -uy;
+                } else if (std::abs(uy) <= std::abs(uz)) {
+                    nx = -uz;
+                    nz = ux;
+                } else {
+                    nx = uy;
+                    ny = -ux;
+                }
+                const long double normalLength = std::hypot(nx, ny, nz);
+                nx /= normalLength;
+                ny /= normalLength;
+                nz /= normalLength;
+            }
+
+            const Vec3 normal{
+                static_cast<double>(nx),
+                static_cast<double>(ny),
+                static_cast<double>(nz)
+            };
+            const long double axisFraction = wAxis / segmentLength + 0.5L;
+            const Vec3 axisPoint{
+                std::lerp(target.segmentStart.x, target.segmentEnd.x,
+                          static_cast<double>(axisFraction)),
+                std::lerp(target.segmentStart.y, target.segmentEnd.y,
+                          static_cast<double>(axisFraction)),
+                std::lerp(target.segmentStart.z, target.segmentEnd.z,
+                          static_cast<double>(axisFraction))
+            };
+            const Vec3 point = addScaled(axisPoint, normal, target.radius);
+            const double penetration = static_cast<double>(
+                std::max(0.0L, radialRadius - radialLength) * radialGeometryScale
+            );
+            if (!normal.isFinite() || !axisPoint.isFinite() ||
+                !point.isFinite() || !std::isfinite(penetration)) {
+                throw std::overflow_error("initial swept sphere-capsule contact geometry overflowed");
+            }
+            return SweptSphereHit{
+                0.0,
+                ContactGeometry{normal, point, penetration}
+            };
+        }
 
         if (qa > 0.0L) {
             const long double discriminant = qb * qb - 4.0L * qa * qc;
