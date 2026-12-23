@@ -186,6 +186,16 @@ Phạm vi duyệt cho phép tiếp tục implementation, regression và sửa l�
 
 ### Phase 5 validation update — near-tangent regression blocked (2026-12-23)
 
+### Diagnostic confirmation — CI run #51205579909 (2026-12-23)
+
+- Head `b0c6d00b15aba9e4e30ce2d3b29ed300e34b1347`: Configure PASS and warning-as-error Build PASS. CTest remains 11/12 PASS; only `certified_capsule_ccd_tests` fails the same two near-tangent assertions.
+- The diagnostic output confirms both calls return enum value `2` (`CCDQueryStatus::Uncertain`) with no hit payload. Therefore neither case is being misclassified as `NoHit` or `Hit`; the query is failing closed as designed, but it cannot yet prove the required result.
+- The compiler issue in the temporary diagnostic print (`'\\\\n'` interpreted as a multi-character literal) was corrected in commit `b0c6d00`. The subsequent CI completed compilation successfully and reached all 12 tests.
+- The diagnostic does not expose the internal reason for `Uncertain` (subdivision-budget exhaustion versus interval/projection-boundary uncertainty), so that distinction remains unproven. Do not state that budget exhaustion is the confirmed root cause.
+- Next implementation work must improve the capsule-specific enclosure, preferably by isolating endpoint and cylinder-body projection regions and using polynomial interval bounds with explicit region-validity proofs. Any returned root must preserve earliest-TOI ordering. Keep the current fail-closed result until that stronger proof is implemented and adversarially tested.
+- Phase 5 remains blocked; PR #7 remains Draft and must not be merged.
+
+
 - GitHub Actions run #51142722539 for PR #7 head `79b47e0a55d31f8599eee53c34b84e69911861bf`: Configure PASS; warning-as-error Build PASS; CTest 11/12 PASS.
 - The only failing suite is `certified_capsule_ccd_tests`, with two failed assertions: (1) near-tangent positive-clearance miss expected `NoHit`; (2) near-tangent secant expected `Hit` with an enclosing earliest-root bracket. All other 11 suites, including World-Step regressions, pass.
 - The source currently evaluates capsule clearance using a natural interval extension of the moving point, clamped segment projection, residual and squared distance, with a fixed 16,384-subdivision budget. Near a shallow minimum this enclosure can be too wide to establish a small positive clearance or isolate a narrow sign change within the budget. This is the leading numerical-conditioning hypothesis; the current tests do not print the returned status or processed subdivision count, so budget exhaustion versus a projection-boundary uncertainty has not yet been distinguished.
