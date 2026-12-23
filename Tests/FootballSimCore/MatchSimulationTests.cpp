@@ -606,6 +606,44 @@ void testControlledMotionMidpointStaysFiniteForLargeCapsuleCoordinates() {
            "reconciled motion midpoint remains finite after world step");
 }
 
+
+void testAdaptiveRetryPreservesSubNanosecondTimeScale() {
+    MatchSimulationConfig config{};
+    config.match.halfDurationSeconds = 1.0;
+    config.restitution = 1.0;
+    config.frictionCoefficient = 0.0;
+    config.maxContactIterations = 1U;
+    config.staticPlane = PlaneCollider{{1.0, 0.0, 0.0}, -1.0};
+    config.maximumPlayerMotionSubstepSeconds = 1.0e-10;
+    config.minimumPlayerMotionSubstepSeconds = 1.25e-11;
+    config.maximumPlayerMotionRetries = 1U;
+    config.playerMotionControllers = {
+        {92U, {0.0, 0.0, 0.0, 0.0}, 0.0, {{}, std::nullopt, 0.0}}
+    };
+
+    MatchSimulationInitialState initial{};
+    initial.ball = {{0.0, 0.0, 0.0}, 0.25};
+    initial.ballBody = {{4.0e10, 0.0, 0.0}, 1.0};
+    initial.players = {
+        {92U, {{2.0, -1.0, 0.0}, {2.0, 1.0, 0.0}, 0.25},
+         {{}, 0.0}, {}}
+    };
+
+    MatchSimulation simulation(config, initial);
+    simulation.kickOff();
+    const auto result = simulation.tick(1.0e-10);
+    expect(result.status == MatchSimulationTickStatus::Completed,
+           "adaptive retries complete at sub-nanosecond time scales");
+    expect(result.worldStatus == WorldStepStatus::Completed,
+           "sub-nanosecond retry does not retain a discarded contact-limit status");
+    expect(std::abs(result.simulatedSeconds - 1.0e-10) <= 1.0e-20,
+           "sub-nanosecond retry conserves the complete requested duration");
+    expect(std::abs(result.unprocessedSeconds) <= 1.0e-20,
+           "sub-nanosecond retry leaves no meaningful unprocessed time");
+    expect(result.events.size() == 2U,
+           "sub-nanosecond adaptive retry commits both contacts exactly once");
+}
+
 int main() {
     testTickIntegratesWorldAndMatchClockTogether();
     testSecondHalfContinuesWorldAndMatchClock();
@@ -624,6 +662,7 @@ int main() {
     testControlledTickRejectsZeroWorkBudget();
     testControlledTickStopsWhenRemainingTimeCannotRepresentSubstepProgress();
     testControlledMotionMidpointStaysFiniteForLargeCapsuleCoordinates();
+    testAdaptiveRetryPreservesSubNanosecondTimeScale();
     if (failures != 0) {
         std::cerr << failures << " test assertion(s) failed\n";
         return 1;
