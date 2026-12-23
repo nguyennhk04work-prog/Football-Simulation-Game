@@ -1,6 +1,6 @@
-# QLDA-005 — Project Source of Truth
+# DOC-095 — Project Source of Truth
 
-- **Mã tài liệu:** QLDA-005
+- **Mã tài liệu:** DOC-095
 - **Phiên bản:** 1.0.0
 - **Trạng thái:** ĐỀ XUẤT BAN HÀNH — cần chủ dự án xác nhận
 - **Ngày lập:** 2026-12-23
@@ -10,7 +10,7 @@
 
 Tài liệu này tạo một điểm vào thống nhất cho mọi phiên làm việc, kể cả khi dự án được tiếp tục qua hàng trăm hoặc hàng nghìn phiên chat. Mục tiêu là giảm phụ thuộc vào lịch sử hội thoại, ngăn mất quyết định, tránh làm lại và bảo đảm mọi phiên đều tiếp tục từ trạng thái GitHub có thể kiểm chứng.
 
-QLDA-005 **không thay thế** QLDA-001, sổ đăng ký quyết định hoặc quyết định đã duyệt. Khi có mâu thuẫn, áp dụng thứ tự ưu tiên trong QLDA-001. Các tài liệu mới này chỉ được coi là quy trình chính thức sau khi chủ dự án xác nhận.
+DOC-095 **không thay thế** QLDA-001, sổ đăng ký quyết định hoặc quyết định đã duyệt. Khi có mâu thuẫn, áp dụng thứ tự ưu tiên trong QLDA-001. Các tài liệu mới này chỉ được coi là quy trình chính thức sau khi chủ dự án xác nhận.
 
 ## 2. Định danh và nguồn chính thức
 
