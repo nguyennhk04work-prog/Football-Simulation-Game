@@ -669,6 +669,22 @@ void testAcceleratedSphereCapsuleInitialTouchAndLaterRecontact() {
     if(deepOverlapSeparating)
         expectNear(deepOverlapSeparating->timeFraction,0.0,
                    "deep initial penetration is preserved at time zero");
+
+    // A small but representable penetration must not be reclassified as
+    // round-off merely because the entire collision is far from the origin.
+    const double worldOffset = 1.0e9;
+    const CapsuleCollider translatedCapsule{
+        {worldOffset,-2.0,0.0},{worldOffset,2.0,0.0},0.5
+    };
+    const auto translatedDeepOverlap =
+        footballsim::sweepAcceleratedSphereAgainstTranslatingCapsule(
+            {worldOffset - 0.999999,0.0,0.0},{-2.0,0.0,0.0},{},
+            1.0,0.5,translatedCapsule,{});
+    expect(translatedDeepOverlap.has_value(),
+           "representable penetration remains a time-zero contact at large world coordinates");
+    if(translatedDeepOverlap)
+        expectNear(translatedDeepOverlap->timeFraction,0.0,
+                   "large-coordinate penetration is not mistaken for round-off overlap");
 }
 
 void testAcceleratedSphereCapsuleSmallAccelerationAndLargeCoordinates() {
