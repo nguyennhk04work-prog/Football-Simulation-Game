@@ -7,6 +7,7 @@
 #include "FootballSimCore/PlayerDecision.h"
 #include "FootballSimCore/PlayerPerception.h"
 #include "FootballSimCore/PassSelection.h"
+#include "FootballSimCore/ShootingSelection.h"
 #include "FootballSimCore/WorldStep.h"
 
 #include <cstddef>
@@ -87,6 +88,19 @@ struct MatchPassExecutionResult {
     BallActionExecutionResult execution{};
 };
 
+struct ShotExecutionConfig {
+    PlayerPerceptionConfig perception{};
+    ShootingSelectionConfig selection{};
+    double impulseMagnitude{};
+    double loftImpulse{};
+    double ballMass{};
+};
+
+struct MatchShotExecutionResult {
+    std::optional<ShootingTargetSelection> target{};
+    BallActionExecutionResult execution{};
+};
+
 struct BallPossessionEvent {
     // Commit-boundary time from the beginning of the current tick; not exact impact time.
     double timeSeconds{};
@@ -141,6 +155,10 @@ public:
     [[nodiscard]] MatchPassExecutionResult executePass(
         std::uint64_t playerId,
         const PassExecutionConfig& executionConfig
+    );
+    [[nodiscard]] MatchShotExecutionResult executeShot(
+        std::uint64_t playerId,
+        const ShotExecutionConfig& executionConfig
     );
     [[nodiscard]] BallActionExecutionResult executeBallAction(
         std::uint64_t playerId,
