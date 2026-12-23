@@ -37,15 +37,21 @@ void testCylinderBodyImpactReturnsBracket() {
 
 void testEndCapImpactReturnsBracket() {
     const CapsuleCollider capsule{{0.0, 0.0, 0.0}, {0.0, 0.0, 1.0}, 0.25};
+    // The center is beyond endpoint B, so the entire impact bracket is inside
+    // the cap region rather than exactly on the cap/body feature boundary.
     const auto result = queryCertifiedAcceleratedSphereAgainstTranslatingCapsule(
-        {2.0, 0.0, 1.0}, {-3.7, 0.0, 0.0}, {}, 1.0, 0.25,
+        {2.0, 0.0, 1.3}, {-3.7, 0.0, 0.0}, {}, 1.0, 0.25,
         capsule, {});
+    constexpr double expected = 1.6 / 3.7;
     expect(result.status == CCDQueryStatus::Hit && result.hit.has_value(),
-        "end-cap impact returns typed Hit");
+        "interior end-cap impact returns typed Hit");
     if (result.hit) {
-        expect(result.hit->timeLowerFraction <= (1.5 / 3.7) &&
-               result.hit->timeUpperFraction >= (1.5 / 3.7),
+        expect(result.hit->timeLowerFraction <= expected &&
+               result.hit->timeUpperFraction >= expected,
             "end-cap impact bracket encloses analytic time");
+        expect(std::abs(result.hit->contact.point.x - 0.2) < 1e-8 &&
+               std::abs(result.hit->contact.point.z - 1.15) < 1e-8,
+            "end-cap contact geometry lies on the spherical cap");
     }
 }
 
