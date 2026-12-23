@@ -619,6 +619,73 @@ PlayerDecisionExecutionResult MatchSimulation::executePlayerDecision(
 }
 
 
+MatchPassExecutionResult MatchSimulation::executePass(
+    std::uint64_t playerId,
+    const PassExecutionConfig& executionConfig
+) {
+    if (!config_.ballPossession) {
+        throw std::logic_error("passing requires configured possession tracking");
+    }
+    if (!ballPossession_.ownerPlayerId || *ballPossession_.ownerPlayerId != playerId) {
+        throw std::logic_error("passing requires authoritative player possession");
+    }
+    if (!std::isfinite(executionConfig.impulseMagnitude) ||
+        executionConfig.impulseMagnitude < 0.0 ||
+        !std::isfinite(executionConfig.loftImpulse) ||
+        !std::isfinite(executionConfig.ballMass) ||
+        executionConfig.ballMass <= 0.0) {
+        throw std::invalid_argument("pass impulse calibration is invalid");
+    }
+
+    const auto passer = std::find_if(
+        players_.begin(), players_.end(),
+        [&](const WorldPlayerBody& value) { return value.id == playerId; }
+    );
+    if (passer == players_.end()) {
+        throw std::logic_error("possession owner is absent from the world");
+    }
+
+    const PlayerPerceptionSnapshot perception =
+        perceptionForPlayer(playerId, executionConfig.perception);
+    const auto target = selectPassTarget(
+        executionConfig.selection, passer->teamId,
+        planarPosition(passer->capsule), perception);
+    if (!target) {
+        return {};
+    }
+    if (target->receiverPlayerId == playerId) {
+        throw std::logic_error("pass target cannot be the passer");
+    }
+
+    const auto receiver = std::find_if(
+        players_.begin(), players_.end(),
+        [&](const WorldPlayerBody& value) { return value.id == target->receiverPlayerId; }
+    );
+    if (receiver == players_.end() || receiver->teamId != passer->teamId) {
+        throw std::logic_error("selected pass receiver is not an authoritative teammate");
+    }
+
+    const double directionX = target->targetPosition.x - ball_.center.x;
+    const double directionY = target->targetPosition.y - ball_.center.y;
+    const double directionLength = std::hypot(directionX, directionY);
+    if (!std::isfinite(directionLength) || directionLength <= 0.0) {
+        throw std::invalid_argument("pass direction from ball to receiver is invalid");
+    }
+    const Vec3 strikeImpulse{
+        directionX / directionLength * executionConfig.impulseMagnitude,
+        directionY / directionLength * executionConfig.impulseMagnitude,
+        executionConfig.loftImpulse
+    };
+    if (!strikeImpulse.isFinite()) {
+        throw std::overflow_error("pass impulse is not representable");
+    }
+
+    const BallActionExecutionResult action = executeBallAction(
+        playerId, BallActionType::Pass, strikeImpulse, executionConfig.ballMass, 0.0);
+    return {target, action};
+}
+
+
 BallActionExecutionResult MatchSimulation::executeBallAction(
     std::uint64_t playerId,
     BallActionType actionType,
