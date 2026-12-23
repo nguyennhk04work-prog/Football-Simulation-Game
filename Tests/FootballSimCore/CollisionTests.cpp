@@ -195,6 +195,37 @@ void testSweptSphereDetectsCapsuleCylinderCrossing() {
     }
 }
 
+void testSweptSphereCapsuleCylinderHandlesExtremeFiniteGeometry() {
+    const auto large = sweepSphereAgainstCapsule(
+        {0.0, 3.0e200, 0.0}, {0.0, 0.0, 0.0}, 5.0e199,
+        {{-1.0e200, 0.0, 0.0}, {1.0e200, 0.0, 0.0}, 5.0e199}
+    );
+    expect(large.has_value(),
+           "large finite capsule cylinder sweep avoids quadratic overflow");
+    if (large) {
+        expect(std::abs(large->timeFraction - (2.0 / 3.0)) < 1.0e-12,
+               "large capsule cylinder sweep retains expected TOI");
+        expectNear(large->contact.normal.y, 1.0,
+                   "large capsule cylinder sweep retains radial normal");
+        expectNear(large->contact.point.y, 5.0e199,
+                   "large capsule cylinder contact remains on capsule surface");
+    }
+
+    const double maximum = std::numeric_limits<double>::max();
+    const auto oppositeExtremeSegment = sweepSphereAgainstCapsule(
+        {0.0, 3.0e200, 0.0}, {0.0, 0.0, 0.0}, 5.0e199,
+        {{-maximum, 0.0, 0.0}, {maximum, 0.0, 0.0}, 5.0e199}
+    );
+    expect(oppositeExtremeSegment.has_value(),
+           "opposite-sign finite capsule endpoints remain sweepable when subtraction overflows double");
+    if (oppositeExtremeSegment) {
+        expect(std::abs(oppositeExtremeSegment->timeFraction - (2.0 / 3.0)) < 1.0e-12,
+               "opposite-extreme capsule segment retains expected TOI");
+        expect(oppositeExtremeSegment->contact.point.isFinite(),
+               "opposite-extreme capsule contact point remains finite");
+    }
+}
+
 void testSweptSphereDetectsCapsuleEndCap() {
     const auto hit = sweepSphereAgainstCapsule(
         {0.0, 5.0, 0.0}, {0.0, -5.0, 0.0}, 0.5,
@@ -890,6 +921,7 @@ int main() {
     testPositionalCorrectionSlopAndStaticCases();
     testCollisionResponseRejectsInvalidInputs();
     testSweptSphereDetectsCapsuleCylinderCrossing();
+    testSweptSphereCapsuleCylinderHandlesExtremeFiniteGeometry();
     testSweptSphereDetectsCapsuleEndCap();
     testSweptSphereCapsuleInitialOverlapAndMiss();
     testSweptSphereDetectsFastCrossing();
