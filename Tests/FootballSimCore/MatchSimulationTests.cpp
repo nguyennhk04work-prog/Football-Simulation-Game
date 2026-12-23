@@ -152,6 +152,8 @@ int main() {
     testInvalidTickAndAbandonment();
     testContactIterationLimitPreservesPartialProgressAndClockSync();
     testRejectedWorldStepRollsBackAllPersistentSimulationState();
+    testIntegratedPlayerMotionAdvancesAndPreservesCapsuleHeight();
+    testUnknownPlayerMotionInputIsRejected();
     if (failures != 0) {
         std::cerr << failures << " test assertion(s) failed\n";
         return 1;
