@@ -48,10 +48,24 @@ using detail::NumericInterval;
     const Vec3& startCenter, double movingRadius, const PlaneCollider& plane,
     const NumericInterval& clearance) noexcept {
     const double penetration = static_cast<double>(-clearance.lower);
+    const long double normalX = plane.normal.x;
+    const long double normalY = plane.normal.y;
+    const long double normalZ = plane.normal.z;
+    const long double normalSquared =
+        normalX * normalX + normalY * normalY + normalZ * normalZ;
+    const long double signedDistance =
+        normalX * startCenter.x + normalY * startCenter.y +
+        normalZ * startCenter.z - plane.offset;
+    if (!(normalSquared > 0.0L) || !std::isfinite(normalSquared) ||
+        !std::isfinite(signedDistance)) return uncertain();
+    const long double projectionScale = signedDistance / normalSquared;
     const Vec3 point{
-        startCenter.x - plane.normal.x * movingRadius,
-        startCenter.y - plane.normal.y * movingRadius,
-        startCenter.z - plane.normal.z * movingRadius
+        static_cast<double>(static_cast<long double>(startCenter.x) -
+                            normalX * projectionScale),
+        static_cast<double>(static_cast<long double>(startCenter.y) -
+                            normalY * projectionScale),
+        static_cast<double>(static_cast<long double>(startCenter.z) -
+                            normalZ * projectionScale)
     };
     if (!std::isfinite(penetration) || !point.isFinite()) return uncertain();
     return {CCDQueryStatus::Hit,
