@@ -838,3 +838,28 @@ Next:
 - Add controlled-player period-boundary/time-conservation coverage.
 - Review WorldStep/MatchSimulation numerical and transaction semantics again.
 - Do not merge PR #37.
+
+
+---
+
+## 19. Adaptive retry regression found and fixed — 2026-12-23
+
+CI run #593 for HEAD `d4daca504b9dfb07e949b3d77bac93bdc55c690a`:
+- Configure: PASS.
+- Build: PASS.
+- Test: FAIL, specifically:
+  `halved substeps complete after the full-size attempt exhausts contact budget`.
+
+The new adaptive scenario exposed a real status propagation bug:
+- Initial full-duration attempt hit the contact iteration limit and was correctly discarded.
+- Smaller retries successfully committed and simulated the complete requested tick.
+- However, the aggregate tick result retained `ContactIterationLimitReached` from the discarded attempt.
+
+Fix committed:
+- HEAD: `7decc6be9dcc3630b868c7779cd93e98386a3e32`
+- On each successfully committed substep, reset aggregate status to `Completed`.
+- A later terminal failure still sets `ContactIterationLimitReached`; successful retry attempts no longer leave a stale failure status.
+
+CI for exact fix HEAD had not yet appeared at the immediate first poll. Poll GitHub Actions and verify exact SHA before claiming green.
+
+PR #37 remains OPEN, DRAFT, unmerged. No merge.
