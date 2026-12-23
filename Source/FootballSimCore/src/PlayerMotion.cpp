@@ -12,12 +12,21 @@ namespace {
 }
 
 [[nodiscard]] Vec2 clampMagnitude(Vec2 value, double maximum) noexcept {
-    const double magnitude = value.length();
-    if (magnitude <= maximum || magnitude == 0.0) {
+    const double componentScale = std::max(std::abs(value.x), std::abs(value.y));
+    if (componentScale == 0.0 || maximum == 0.0) {
+        return {};
+    }
+
+    // Normalize before computing the norm. hypot(DBL_MAX, DBL_MAX) is
+    // mathematically larger than DBL_MAX and would otherwise become infinity,
+    // making the usual maximum / magnitude scaling collapse to zero or NaN.
+    const Vec2 normalized{value.x / componentScale, value.y / componentScale};
+    const double normalizedMagnitude = std::hypot(normalized.x, normalized.y);
+    if (componentScale <= maximum / normalizedMagnitude) {
         return value;
     }
-    const double scale = maximum / magnitude;
-    return {value.x * scale, value.y * scale};
+    const double scale = maximum / normalizedMagnitude;
+    return {normalized.x * scale, normalized.y * scale};
 }
 
 void validateVector(const Vec2& value, const char* label) {
@@ -100,10 +109,14 @@ PlayerMotionState PlayerMotionSimulator::step(
     double nextHeading = state.headingRadians;
     if (input.desiredHeadingRadians) {
         constexpr double twoPi = 6.28318530717958647692;
-        const double shortestDelta = std::remainder(*input.desiredHeadingRadians - state.headingRadians, twoPi);
+        // Reduce each finite angle before subtraction so opposite-sign,
+        // near-DBL_MAX inputs cannot overflow the angular difference.
+        const double desired = std::remainder(*input.desiredHeadingRadians, twoPi);
+        const double current = std::remainder(state.headingRadians, twoPi);
+        const double shortestDelta = std::remainder(desired - current, twoPi);
         const double maximumTurn = config_.maxTurnRateRadiansPerSecond * dtSeconds;
         const double appliedTurn = std::clamp(shortestDelta, -maximumTurn, maximumTurn);
-        nextHeading = std::remainder(state.headingRadians + appliedTurn, twoPi);
+        nextHeading = std::remainder(current + appliedTurn, twoPi);
     }
 
     // Semi-implicit Euler: update velocity first, then position.
