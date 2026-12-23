@@ -1326,7 +1326,7 @@ void testSeparatedRecontactTriggersASecondControlledFirstTouch() {
     config.restitution = 1.0;
     config.frictionCoefficient = 0.0;
     config.maxContactIterations = 8U;
-    config.staticPlane = PlaneCollider{{1.0, 0.0, 0.0}, 2.0};
+    config.staticPlane = PlaneCollider{{1.0, 0.0, 0.0}, -2.0};
     config.maximumPlayerMotionSubstepSeconds = 0.1;
     config.minimumPlayerMotionSubstepSeconds = 0.0125;
     config.maximumPlayerMotionRetries = 8U;
