@@ -47,7 +47,17 @@ using Poly = std::array<long double, 5>;
     return 0;
 }
 [[nodiscard]] std::vector<long double> rootsIn(const Poly& p, long double lo, long double hi) {
-    const int n=degree(p);
+    // Normalize before evaluating: an absolute scale floor would classify small,
+    // strictly-positive distance polynomials as roots (phantom CCD contacts).
+    long double coefficientScale = 0.0L;
+    for (long double coefficient : p) {
+        coefficientScale = std::max(coefficientScale, std::abs(coefficient));
+    }
+    if (coefficientScale == 0.0L) return {};
+
+    Poly normalized = p;
+    for (long double& coefficient : normalized) coefficient /= coefficientScale;
+    const int n=degree(normalized);
     std::vector<long double> roots;
     if (n==0) return roots;
     if (n==1) {
@@ -57,7 +67,7 @@ using Poly = std::array<long double, 5>;
     }
     Poly derivative{};
     for (int i=1;i<=n;++i) derivative[static_cast<std::size_t>(i-1)]=
-        static_cast<long double>(i)*p[static_cast<std::size_t>(i)];
+        static_cast<long double>(i)*normalized[static_cast<std::size_t>(i)];
     auto critical=rootsIn(derivative,lo,hi);
     std::vector<long double> cuts{lo};
     cuts.insert(cuts.end(),critical.begin(),critical.end());
@@ -67,16 +77,16 @@ using Poly = std::array<long double, 5>;
         return std::abs(a-b)<=32.0L*std::numeric_limits<long double>::epsilon()*
             std::max({1.0L,std::abs(a),std::abs(b)});
     }),cuts.end());
-    for (long double x:cuts) if (nearZero(p,x)) roots.push_back(x);
+    for (long double x:cuts) if (nearZero(normalized,x)) roots.push_back(x);
     for (std::size_t i=1;i<cuts.size();++i) {
         long double a=cuts[i-1], b=cuts[i];
-        long double fa=evaluate(p,a), fb=evaluate(p,b);
+        long double fa=evaluate(normalized,a), fb=evaluate(normalized,b);
         if (!std::isfinite(fa)||!std::isfinite(fb)) throw std::overflow_error("quartic evaluation overflow");
         if ((fa<0.0L && fb<0.0L)||(fa>0.0L && fb>0.0L)||fa==0.0L||fb==0.0L) continue;
         for (int iteration=0;iteration<160;++iteration) {
             const long double m=(a+b)*0.5L;
             if (m==a||m==b) break;
-            const long double fm=evaluate(p,m);
+            const long double fm=evaluate(normalized,m);
             if (!std::isfinite(fm)) throw std::overflow_error("quartic refinement overflow");
             if (fm==0.0L) { a=m; b=m; break; }
             if ((fa<0.0L && fm>0.0L)||(fa>0.0L && fm<0.0L)) { b=m; fb=fm; }
