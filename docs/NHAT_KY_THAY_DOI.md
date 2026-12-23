@@ -650,3 +650,6 @@
 
 
 | 2026-12-23 | CHG-107 | Prevent unresolved initial capsule overlap from becoming NoHit | Kiểm toán nhánh initial-touch của CertifiedCapsuleCCD phát hiện supporting-plane shortcut có thể trả NoHit khi clearance interval chứa zero nhưng chưa chứng minh cận dưới không âm. Giới hạn shortcut bằng điều kiện initial.lower >= 0; thêm regression point-capsule có penetration 2^-65 để cấm phân loại NoHit khi trạng thái ban đầu chưa được chứng minh. Đưa thay đổi lên nhánh fix riêng dựa trên DOC-093; chưa chạy build/CTest trong môi trường hiện tại, chờ CI xác nhận. | CHỜ CI — CHƯA XÁC MINH |
+
+
+| 2026-12-23 | CHG-108 | Sửa lỗi build đa trình biên dịch trong CertifiedPlaneCCD | CI #472 phát hiện tham số movingRadius không được sử dụng trong helper initialOverlap (GCC/Clang -Wunused-parameter; MSVC C4100, đều bị nâng thành lỗi). Loại bỏ tham số thừa khỏi chữ ký helper và lời gọi; dữ liệu bán kính vẫn được dùng ở bước kiểm tra đầu vào và tính clearance của hàm CCD công khai. Chờ CI chạy lại để xác nhận build và CTest. | CHỜ CI — CHƯA XÁC MINH |
