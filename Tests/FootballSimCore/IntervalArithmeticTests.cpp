@@ -195,6 +195,36 @@ void testRuntimeFlushToZeroModeFailsClosed() {
 #endif
 }
 
+void testRuntimeX87PrecisionControlFailsClosed() {
+#if (defined(__i386__) || defined(__x86_64__)) && \
+    (defined(__GNUC__) || defined(__clang__))
+    if constexpr (std::numeric_limits<long double>::digits == 64) {
+        const bool baselineSupported = intervalEnvironmentSupported();
+        expect(baselineSupported,
+               "default x87 extended-precision control mode is supported");
+        if (!baselineSupported) return;
+
+        unsigned short originalControlWord = 0U;
+        asm volatile("fnstcw %0" : "=m"(originalControlWord));
+        constexpr unsigned short precisionMask = 3U << 8U;
+        const unsigned short reducedPrecisionModes[] = {
+            static_cast<unsigned short>(0U << 8U),
+            static_cast<unsigned short>(2U << 8U)
+        };
+        for (const unsigned short mode : reducedPrecisionModes) {
+            const unsigned short reducedControlWord =
+                static_cast<unsigned short>((originalControlWord & ~precisionMask) |
+                                            mode);
+            asm volatile("fldcw %0" : : "m"(reducedControlWord));
+            const bool rejected = !intervalEnvironmentSupported();
+            asm volatile("fldcw %0" : : "m"(originalControlWord));
+            expect(rejected,
+                   "reduced x87 precision control makes interval arithmetic fail closed");
+        }
+    }
+#endif
+}
+
 void testUnsupportedRoundingModeFailsClosed() {
     if (!intervalEnvironmentSupported()) return;
     const int previous = std::fegetround();
@@ -229,6 +259,7 @@ int main() {
     testLongDoubleToDoubleConversionRoundsOutward();
     testSubnormalControlModesFailClosed();
     testRuntimeFlushToZeroModeFailsClosed();
+    testRuntimeX87PrecisionControlFailsClosed();
     testUnsupportedRoundingModeFailsClosed();
     if (failures != 0) {
         std::cerr << failures << " interval arithmetic test(s) failed\n";
