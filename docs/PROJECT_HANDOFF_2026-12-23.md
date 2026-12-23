@@ -1522,3 +1522,14 @@ Run #616 / ID `51288943363` completed SUCCESS for exact corrected HEAD `a5538ba9
 - Exact HEAD: `4ced53117a0b4e3e8d0d28da1fadc27dbf3b61ee`.
 - CI status at handoff: see current workflow run for exact SHA; Configure/Build/Test must all pass before this PR is considered validated.
 - PR #44 exact HEAD `a5538ba9544edf72d168d01f2f83fd130c72c3b1` passed Run #616.
+
+
+### PR #45 exact-head CI confirmation
+
+Run #617 / ID `51289478262` completed SUCCESS for exact HEAD `4ced53117a0b4e3e8d0d28da1fadc27dbf3b61ee`:
+- Configure PASS.
+- Build PASS.
+- Test PASS.
+- PR #45 remains OPEN, DRAFT, mergeable, unmerged; 4 commits ahead of PR #44 base, zero behind.
+- PR #44 exact HEAD `a5538ba9544edf72d168d01f2f83fd130c72c3b1` passed Run #616.
+- Main remains `49773f7f51d3a85d21612cf36a34d1d087d45bf5`; no merge and no main update.
