@@ -218,6 +218,7 @@ WorldStepResult stepWorld(const WorldStepInput& input) {
                             input.ballAcceleration.y * candidate.hit->contact.normal.y +
                             input.ballAcceleration.z * candidate.hit->contact.normal.z;
                         if (inwardAcceleration < 0.0) {
+                            std::fprintf(stderr, "WS unresolved contact tfrac=%.17g normal=(%.17g,%.17g,%.17g) inwardAcc=%.17g normalApplied=%d frictionApplied=%d\n", candidate.hit->timeFraction, candidate.hit->contact.normal.x, candidate.hit->contact.normal.y, candidate.hit->contact.normal.z, inwardAcceleration, candidate.normalResponse.applied ? 1 : 0, candidate.frictionResponse.applied ? 1 : 0);
                             throw std::invalid_argument(
                                 "accelerated world step does not yet support an unresolved resting ball-player contact under inward acceleration"
                             );
