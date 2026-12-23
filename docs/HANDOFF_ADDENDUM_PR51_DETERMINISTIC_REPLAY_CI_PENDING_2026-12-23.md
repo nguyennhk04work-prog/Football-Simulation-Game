@@ -1038,3 +1038,26 @@ This regression demonstrates that failed-attempt contact events are not committe
 - Latest observed state: Configure PASS; Build IN PROGRESS; Test PENDING.
 - Diagnostic prints possession event count and each event's timestamp, transition enum, previous owner and new owner only when the count differs from one.
 - Do not infer event sequence until the test logs are available. Next action: poll run `51306563534`; after terminal status, fetch job logs and inspect the diagnostic lines.
+
+
+---
+
+## CI #645 diagnosis and diagnostic compile fix
+
+- Run ID: `51306563534`; job ID: `158494615837`.
+- PR workflow checked out merge commit `2452ac374e34bdadfb589cbf14be2861bce963aa`, containing PR head `8478e8e8ada83cb1a4e484bb35d719376ecd3874` and base `2c6ce78cc094e1a0ed87c34255476d16d67d2d09`.
+- Configure PASS; Build FAIL; Test SKIPPED. Therefore CI #645 produced no possession-transition diagnostics.
+- Exact compiler failure in `Tests/FootballSimCore/MatchSimulationTests.cpp` at lines 365 and 370: `-Werror=multichar` for the malformed character literal `'\\\\n'` (two backslash characters plus n), introduced in the diagnostic-only logging.
+- This is a test-source instrumentation compile error, not a production-code failure and not evidence about possession event count.
+
+### Corrective commit
+- Commit: `914e631bdbd53d2c1ee58b9a508f44d79df37d58` on `feature/pass-reception-first-touch`.
+- Test blob after fetch-back: `f9ef183e6d7492a823e6df569efc38f16c52cd17`.
+- Corrected exactly the two diagnostic newline character literals to valid C++ `'\\n'`.
+- Fetch-back verified both lines now compile as ordinary newline character literals.
+- No production source changed; no assertion removed, weakened, or altered.
+
+### Next action
+- Locate the new PR workflow run triggered by commit `914e631bdbd53d2c1ee58b9a508f44d79df37d58` and poll to terminal status.
+- If Build passes, inspect the diagnostic output only if the possession event count assertion fails. Record the exact sequence before deciding whether the implementation or fixture expectation is wrong.
+- CI must pass against the exact new PR HEAD before PR #51 can be considered complete. Do not merge without approval.
