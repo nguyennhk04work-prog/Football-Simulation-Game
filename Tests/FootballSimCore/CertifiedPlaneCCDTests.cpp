@@ -122,6 +122,25 @@ void testInitialTouchAndInvalidPlaneFailClosed() {
            "non-unit plane normal returns InvalidInput");
 }
 
+void testAcceptedNearUnitNormalUsesTrueSphereClearance() {
+    // This normal is inside the documented 1e-6 acceptance tolerance, but
+    // its length is greater than one. The sphere center is penetrating the
+    // actual plane by 1e-7; omitting the |normal| factor falsely reports NoHit.
+    const auto result = queryCertifiedAcceleratedSphereAgainstPlane(
+        {0.0, 0.0, 0.4999999}, {}, {}, 1.0, 0.5,
+        {{0.0, 0.0, 1.0000005}, 0.0});
+    expect(result.status == CCDQueryStatus::Hit && result.hit.has_value(),
+           "accepted near-unit normal preserves true initial sphere penetration");
+    if (result.hit) {
+        expect(result.hit->contact.penetration > 0.0,
+               "near-unit normal reports positive physical penetration");
+        expect(std::abs(result.hit->contact.normal.length() - 1.0) < 1e-12,
+               "near-unit input returns a unit contact normal");
+        expect(std::abs(result.hit->contact.point.z) < 1e-12,
+               "near-unit input projects contact onto the actual plane");
+    }
+}
+
 void testZeroDurationSeparatedSphereReturnsNoHit() {
     const auto result = queryCertifiedAcceleratedSphereAgainstPlane(
         {0.0, 0.0, 2.0}, {}, {},
@@ -141,6 +160,7 @@ int main() {
     testNearTangentSecantReturnsEarliestBracket();
     testTangentialPlaneContactReturnsUncertain();
     testInitialTouchAndInvalidPlaneFailClosed();
+    testAcceptedNearUnitNormalUsesTrueSphereClearance();
     testZeroDurationSeparatedSphereReturnsNoHit();
     if (failures != 0) {
         std::cerr << failures << " certified plane CCD test(s) failed\n";
