@@ -16,7 +16,7 @@ int failures = 0;
 void expect(bool value, std::string_view message) {
     if (!value) {
         ++failures;
-        std::cerr << "FAIL: " << message << '\\n';
+        std::cerr << "FAIL: " << message << '\n';
     }
 }
 
@@ -192,9 +192,9 @@ int main() {
     testTwoPlayerContactUsesCertifiedWorldStepManifold();
     testSupportSeparationReimpactIsDetectedOrFailsClosed();
     if (failures != 0) {
-        std::cerr << failures << " football World-Step scenario assertion(s) failed\\n";
+        std::cerr << failures << " football World-Step scenario assertion(s) failed\n";
         return 1;
     }
-    std::cout << "Football World-Step scenarios: all tests passed\\n";
+    std::cout << "Football World-Step scenarios: all tests passed\n";
     return 0;
 }
