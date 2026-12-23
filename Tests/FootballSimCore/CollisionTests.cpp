@@ -221,6 +221,20 @@ void testNormalImpulseAvoidsIntermediateNumeratorOverflow() {
                "large collision response produces expected second-body velocity");
 }
 
+void testNormalImpulsePreservesSubnormalAfterMassScaling() {
+    const double smallest = std::numeric_limits<double>::denorm_min();
+    const auto result = resolveNormalImpulse(
+        {{-smallest, 0.0, 0.0}, 1.0},
+        {{0.0, 0.0, 0.0}, 2.0},
+        {{1.0, 0.0, 0.0}, {}, 0.0},
+        1.0
+    );
+    expect(result.applied,
+           "normal impulse remains representable when scaling before division");
+    expect(result.impulseMagnitude == smallest,
+           "subnormal normal impulse is rounded only after the complete product quotient");
+}
+
 void testNormalImpulseUnderflowIsReportedAsNoOp() {
     const double smallest = std::numeric_limits<double>::denorm_min();
     const auto result = resolveNormalImpulse(
@@ -846,6 +860,7 @@ int main() {
     testCollisionResponseRejectsDerivedOverflow();
     testPositionalCorrectionAvoidsIntermediateOverflowForTinyInverseMass();
     testNormalImpulseAvoidsIntermediateNumeratorOverflow();
+    testNormalImpulsePreservesSubnormalAfterMassScaling();
     testNormalImpulseUnderflowIsReportedAsNoOp();
     testNormalImpulseEqualMassHeadOnAndMomentum();
     testNormalImpulseInelasticAndStaticBody();
