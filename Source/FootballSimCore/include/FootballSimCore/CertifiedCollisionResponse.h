@@ -15,7 +15,7 @@ struct CertifiedImpulseResult {
     CertifiedResponseStatus status{CertifiedResponseStatus::Uncertain};
     IntervalVector3 firstVelocity{};
     IntervalVector3 secondVelocity{};
-    NumericInterval impulseCoefficient{};
+    NumericInterval impulseMagnitude{};
 };
 
 // Squares one interval without introducing the dependency error of x * x.
@@ -96,7 +96,7 @@ struct CertifiedImpulseResult {
     CertifiedImpulseResult result{};
     result.firstVelocity = firstVelocity;
     result.secondVelocity = secondVelocity;
-    result.impulseCoefficient = NumericInterval{0.0L, 0.0L};
+    result.impulseMagnitude = NumericInterval{0.0L, 0.0L};
 
     if (!intervalEnvironmentSupported() || !firstVelocity.isValid() ||
         !secondVelocity.isValid() || !contactNormal.isValid() ||
@@ -107,11 +107,14 @@ struct CertifiedImpulseResult {
         return result;
     }
 
-    const auto inverseMassSum = makeInterval(
-        static_cast<long double>(firstInverseMass) +
-            static_cast<long double>(secondInverseMass),
-        static_cast<long double>(firstInverseMass) +
-            static_cast<long double>(secondInverseMass));
+    const auto firstMassInput = makeInterval(
+        static_cast<long double>(firstInverseMass),
+        static_cast<long double>(firstInverseMass));
+    const auto secondMassInput = makeInterval(
+        static_cast<long double>(secondInverseMass),
+        static_cast<long double>(secondInverseMass));
+    const auto inverseMassSum = firstMassInput && secondMassInput
+        ? intervalAdd(*firstMassInput, *secondMassInput) : std::nullopt;
     if (!inverseMassSum || !std::isfinite(inverseMassSum->lower)) {
         result.status = CertifiedResponseStatus::InvalidInput;
         return result;
@@ -143,9 +146,12 @@ struct CertifiedImpulseResult {
         return result;
     }
     const auto denominator = intervalMultiply(*inverseMassSum, *normalSquared);
-    const auto onePlusRestitution = makeInterval(
-        1.0L + static_cast<long double>(restitution),
-        1.0L + static_cast<long double>(restitution));
+    const auto one = makeInterval(1.0L, 1.0L);
+    const auto restitutionInput = makeInterval(
+        static_cast<long double>(restitution),
+        static_cast<long double>(restitution));
+    const auto onePlusRestitution = one && restitutionInput
+        ? intervalAdd(*one, *restitutionInput) : std::nullopt;
     const auto scaledSpeed = onePlusRestitution
         ? intervalMultiply(*onePlusRestitution, *normalSpeed) : std::nullopt;
     const auto negativeOne = makeInterval(-1.0L, -1.0L);
@@ -180,7 +186,7 @@ struct CertifiedImpulseResult {
     result.status = CertifiedResponseStatus::Applied;
     result.firstVelocity = *updatedFirst;
     result.secondVelocity = *updatedSecond;
-    result.impulseCoefficient = *impulse;
+    result.impulseMagnitude = *impulse;
     return result;
 }
 
