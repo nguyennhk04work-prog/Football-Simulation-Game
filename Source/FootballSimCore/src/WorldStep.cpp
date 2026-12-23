@@ -2,7 +2,6 @@
 
 #include <algorithm>
 #include <cmath>
-#include <cstdio>
 #include <set>
 #include <stdexcept>
 
@@ -108,7 +107,6 @@ WorldStepResult stepWorld(const WorldStepInput& input) {
     std::size_t processedContacts = 0U;
 
     while (result.remainingSeconds > 0.0) {
-        std::fprintf(stderr, "WS loop remaining=%g\n", result.remainingSeconds);
         const BallMotionState integratedBall = integrateConstantAcceleration(
             {result.ball.center, result.ballBody.velocity},
             input.ballAcceleration, result.remainingSeconds
@@ -129,7 +127,6 @@ WorldStepResult stepWorld(const WorldStepInput& input) {
                 : sweepSphereAgainstPlane(
                     result.ball.center, ballEnd, result.ball.radius, *input.staticPlane
                 );
-            std::fprintf(stderr, "WS plane sweep done hit=%d\n", planeHit.has_value() ? 1 : 0);
             if (planeHit) {
                 found = true;
                 earliest = planeHit->timeFraction;
@@ -163,7 +160,6 @@ WorldStepResult stepWorld(const WorldStepInput& input) {
         }
 
         for (std::size_t i = 0; i < result.players.size(); ++i) {
-            std::fprintf(stderr, "WS player i=%zu before sweep\n", i);
             const auto& player = result.players[i];
             if (ignoredAtCurrentTime.contains(player.id) ||
                 !shouldCollide(input.ballFilter, player.filter)) {
@@ -176,7 +172,6 @@ WorldStepResult stepWorld(const WorldStepInput& input) {
                     result.remainingSeconds, result.ball.radius, player.capsule,
                     player.body.velocity
                 );
-                std::fprintf(stderr, "WS player i=%zu sweep done hit=%d\n", i, candidate.hit.has_value() ? 1 : 0);
                 if (candidate.hit) {
                     const double contactAdvance =
                         result.remainingSeconds * candidate.hit->timeFraction;
@@ -187,7 +182,6 @@ WorldStepResult stepWorld(const WorldStepInput& input) {
                     const CollisionBodyState impactBallBody{
                         impactState.velocity, result.ballBody.inverseMass
                     };
-                    std::fprintf(stderr, "WS player i=%zu before normal impulse\n", i);
                     candidate.normalResponse = resolveNormalImpulse(
                         impactBallBody, player.body, candidate.hit->contact, input.restitution
                     );
@@ -197,20 +191,16 @@ WorldStepResult stepWorld(const WorldStepInput& input) {
                     const CollisionBodyState postNormalPlayer{
                         candidate.normalResponse.secondVelocity, player.body.inverseMass
                     };
-                    std::fprintf(stderr, "WS player i=%zu before friction impulse\n", i);
                     candidate.frictionResponse = resolveFrictionImpulse(
                         postNormalBall, postNormalPlayer, candidate.hit->contact,
                         candidate.normalResponse.impulseMagnitude, input.frictionCoefficient
                     );
-                    std::fprintf(stderr, "WS friction returned applied=%d\n", candidate.frictionResponse.applied ? 1 : 0);
                     candidate.ballVelocity = candidate.frictionResponse.applied
                         ? candidate.frictionResponse.firstVelocity
                         : candidate.normalResponse.firstVelocity;
-                    std::fprintf(stderr, "WS ball velocity assigned\n");
                     candidate.playerVelocity = candidate.frictionResponse.applied
                         ? candidate.frictionResponse.secondVelocity
                         : candidate.normalResponse.secondVelocity;
-                    std::fprintf(stderr, "WS player velocity assigned\n");
                     if (!candidate.normalResponse.applied &&
                         !candidate.frictionResponse.applied) {
                         const double inwardAcceleration =
@@ -218,13 +208,11 @@ WorldStepResult stepWorld(const WorldStepInput& input) {
                             input.ballAcceleration.y * candidate.hit->contact.normal.y +
                             input.ballAcceleration.z * candidate.hit->contact.normal.z;
                         if (inwardAcceleration < 0.0) {
-                            std::fprintf(stderr, "WS unresolved contact tfrac=%.17g normal=(%.17g,%.17g,%.17g) inwardAcc=%.17g normalApplied=%d frictionApplied=%d\n", candidate.hit->timeFraction, candidate.hit->contact.normal.x, candidate.hit->contact.normal.y, candidate.hit->contact.normal.z, inwardAcceleration, candidate.normalResponse.applied ? 1 : 0, candidate.frictionResponse.applied ? 1 : 0);
                             throw std::invalid_argument(
                                 "accelerated world step does not yet support an unresolved resting ball-player contact under inward acceleration"
                             );
                         }
                     }
-                    std::fprintf(stderr, "WS candidate response processing done\n");
                 }
             } else {
                 const Vec3 playerDisplacement =
@@ -250,7 +238,6 @@ WorldStepResult stepWorld(const WorldStepInput& input) {
             }
         }
 
-        std::fprintf(stderr, "WS candidate scan done found=%d plane=%d earliest=%g\n", found ? 1 : 0, selectedIsPlane ? 1 : 0, earliest);
         if (!found) {
             result.ball.center = ballEnd;
             result.ballBody.velocity = integratedBall.velocity;
