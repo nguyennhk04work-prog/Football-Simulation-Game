@@ -1319,6 +1319,85 @@ void testZeroImpulseDoesNotClearPossession() {
            "no-op action reports no possession transition");
 }
 
+
+void testSeparatedRecontactTriggersASecondControlledFirstTouch() {
+    MatchSimulationConfig config{};
+    config.match.halfDurationSeconds = 8.0;
+    config.restitution = 1.0;
+    config.frictionCoefficient = 0.0;
+    config.maxContactIterations = 8U;
+    config.staticPlane = PlaneCollider{{1.0, 0.0, 0.0}, 2.0};
+    config.maximumPlayerMotionSubstepSeconds = 0.1;
+    config.minimumPlayerMotionSubstepSeconds = 0.0125;
+    config.maximumPlayerMotionRetries = 8U;
+    config.ballPossession = BallPossessionConfig{0.2, 0.6, 0.5, 2.0, 0.0};
+    config.ballReception = BallReceptionConfig{1.0, 0.5};
+    config.playerMotionControllers = {
+        {10U, {0.0, 0.0, 0.0, 0.0}, 0.0, {}}
+    };
+
+    MatchSimulationInitialState initial{};
+    initial.ball = {{-1.0, 0.0, 0.0}, 0.25};
+    initial.ballBody = {{2.0, 0.0, 0.0}, 1.0};
+    initial.players = {
+        {10U, {{0.0, -0.5, 0.0}, {0.0, 0.5, 0.0}, 0.25},
+         {{}, 0.0}, {}, 7U}
+    };
+
+    MatchSimulation simulation(config, initial);
+    simulation.kickOff();
+
+    const auto firstContactTick = simulation.tick(0.26);
+    const auto firstPlayerContacts = std::count_if(
+        firstContactTick.events.begin(), firstContactTick.events.end(),
+        [](const WorldContactEvent& event) {
+            return event.target == WorldContactTarget::Player && event.playerId == 10U;
+        });
+    expect(firstContactTick.status == MatchSimulationTickStatus::Completed,
+           "initial reception tick completes");
+    expect(firstPlayerContacts == 1U,
+           "initial approach commits exactly one player contact");
+    near(simulation.ballBody().velocity.x, -1.0,
+         "first reception applies the configured half-relative-velocity response");
+
+    const auto separationTick = simulation.tick(0.5);
+    const auto separationPlayerContacts = std::count_if(
+        separationTick.events.begin(), separationTick.events.end(),
+        [](const WorldContactEvent& event) {
+            return event.target == WorldContactTarget::Player && event.playerId == 10U;
+        });
+    expect(separationTick.status == MatchSimulationTickStatus::Completed,
+           "separation interval completes");
+    expect(separationTick.events.empty(),
+           "separation interval contains no physical contact events");
+    expect(separationPlayerContacts == 0U,
+           "separation interval contains no player contact");
+    expect(simulation.ball().center.x < -0.9,
+           "ball has moved measurably away from the receiver during separation");
+
+    const auto returnTick = simulation.tick(2.1);
+    const auto returnPlayerContacts = std::count_if(
+        returnTick.events.begin(), returnTick.events.end(),
+        [](const WorldContactEvent& event) {
+            return event.target == WorldContactTarget::Player && event.playerId == 10U;
+        });
+    const auto planeContacts = std::count_if(
+        returnTick.events.begin(), returnTick.events.end(),
+        [](const WorldContactEvent& event) {
+            return event.target == WorldContactTarget::StaticPlane;
+        });
+    expect(returnTick.status == MatchSimulationTickStatus::Completed,
+           "return trajectory completes after plane reflection");
+    expect(planeContacts == 1U,
+           "return trajectory commits the intervening static-plane contact");
+    expect(returnPlayerContacts == 1U,
+           "return trajectory commits a distinct second contact with the same player");
+    near(simulation.ballBody().velocity.x, -0.5,
+         "second separated contact applies controlled first touch a second time");
+    expect(simulation.ballPossessionState().ownerPlayerId == 10U,
+           "receiver can reacquire possession on the second committed contact");
+}
+
 int main() {
     testTickIntegratesWorldAndMatchClockTogether();
     testSecondHalfContinuesWorldAndMatchClock();
@@ -1341,6 +1420,7 @@ int main() {
     testCommittedReceiverContactAppliesControlledFirstTouchBeforePossession();
     testControlledPlayerMotionPathAppliesFirstTouchOnCommittedContact();
     testSustainedContactAppliesFirstTouchOnlyOnceAcrossCommittedSubsteps();
+    testSeparatedRecontactTriggersASecondControlledFirstTouch();
     testOpponentContactDoesNotFirstTouchWhileCurrentOwnerRetainsPossession();
     testOpponentContactTransfersAfterCurrentOwnerFailsRetention();
     testFirstTouchReceiverSelectionIsInvariantToPlayerVectorOrder();
