@@ -36,6 +36,34 @@ struct IntervalKinematicState {
     return IntervalVector3{*x, *y, *z};
 }
 
+// Encloses a translating point (for example, either capsule endpoint)
+// over every time in the supplied physical-time interval.
+[[nodiscard]] inline std::optional<IntervalVector3> propagateLinearPosition(
+    const IntervalVector3& initialPosition,
+    const IntervalVector3& velocity,
+    const NumericInterval& time) noexcept {
+    if (!intervalEnvironmentSupported() || !initialPosition.isValid() ||
+        !velocity.isValid() || !time.isValid() || time.lower < 0.0L) {
+        return std::nullopt;
+    }
+    const NumericInterval* positions[] = {
+        &initialPosition.x, &initialPosition.y, &initialPosition.z
+    };
+    const NumericInterval* velocities[] = {
+        &velocity.x, &velocity.y, &velocity.z
+    };
+    IntervalVector3 result{};
+    NumericInterval* outputs[] = {&result.x, &result.y, &result.z};
+    for (std::size_t i = 0; i < 3; ++i) {
+        const auto displacement = intervalMultiply(*velocities[i], time);
+        const auto translated = displacement
+            ? intervalAdd(*positions[i], *displacement) : std::nullopt;
+        if (!translated) return std::nullopt;
+        *outputs[i] = *translated;
+    }
+    return result;
+}
+
 // Encloses constant-acceleration position and velocity for every physical
 // time in [time.lower, time.upper]. Time must be finite and non-negative.
 // Any unsupported arithmetic or overflow returns nullopt (fail closed).
