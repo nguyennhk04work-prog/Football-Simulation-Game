@@ -160,3 +160,49 @@
 - PR #2 có CI đúng head và API/interval design riêng, nhưng đã xác định ít nhất hai vấn đề cụ thể ở plane initial-overlap contact geometry/normal scaling.
 - PR #7/#20 có các sửa chữa và test bổ sung đáng kể, nhưng PR #7 head chưa có CI; PR #20 CI xanh không thay thế việc giải quyết downstream midpoint và capsule region-wise proof.
 - Cần review đầy đủ API compatibility, tests, numerical assumptions, contact semantics, World-Step behavior và dependency chain trước khi đề xuất một nhánh canonical. Không merge hoặc rebase nhánh nào trong bước này.
+
+
+## 10. Deep source review — capsule CCD, root isolation and world-step (PR #20 head)
+
+Đã đọc lại toàn bộ các file trọng yếu sau trên ref `fix/doc093-initial-overlap-proof`:
+- `IntervalArithmetic.h` blob `aa8164e1e89eb3651d525b4f6243935af83f7c40`
+- `IntervalPolynomial.h` blob `075a60a3671016c4bc140642566d6247ff4da130`
+- `IntervalRootIsolation.h` blob `bf0c2915ea09aeb42401a26f24f650364c76188f`
+- `CertifiedCapsuleCCD.cpp` blob `ece546dbdb45d92688eda9a59821758aae1ef699`
+- `CertifiedPlaneCCD.cpp` blob `9d2c5612bb0f66da177590b00a725e8beb43db7f`
+- `WorldStep.cpp` blob `b5dd2836f39ef2a7a27976fa5c9eb660e903ec71`
+- `IntervalArithmeticTests.cpp`, `IntervalRootIsolationTests.cpp`, `CertifiedCapsuleCCDTests.cpp`, `CertifiedPlaneCCDTests.cpp`, `WorldStepTests.cpp` (test sources đã đọc).
+
+### Finding CCD-PR20-01 — Capsule Hit geometry chưa được chứng nhận (HIGH, đã xác nhận từ source)
+Trong nhánh capsule, sau khi tìm được một time bracket đủ hẹp, code:
+1. Chọn midpoint của bracket.
+2. Tính ball center, capsule segment và projection bằng phép tính scalar `long double`.
+3. Tạo contact normal và contact point bằng `sqrt`, phép chia và cast về `double`.
+4. Trả bracket TOI outward-rounded cùng contact geometry scalar đó; không trả interval enclosure/error bound cho normal hoặc contact point.
+5. Với initial overlap, gọi `querySphereCapsuleContact` để tạo contact geometry từ routine không phải interval enclosure.
+
+Do đó, bracket thời gian có thể là conservative nhưng chưa chứng nhận contact geometry tương ứng. Đây là một gap cụ thể, độc lập với việc chọn width 1e-12. Cần enclosure của toàn bộ moving center và closest-point projection trên bracket; phải xử lý projection region switching, endpoint/body boundaries, normal degeneracy và propagation qua cast về double. Initial overlap cần cùng tiêu chuẩn geometry.
+
+### Finding CCD-PR20-02 — Capsule root proof là subdivision clearance, không phải region-wise root isolation (HIGH, đã xác nhận từ source)
+`CertifiedCapsuleCCD.cpp` hiện dùng worklist subdivision trên clearance của closest-point-to-segment; projection được interval-clamp trong mỗi interval. Chưa thấy tách riêng và chứng minh các miền endpoint A, cylindrical body, endpoint B, cũng chưa có proof artifact ghi region nào đã loại trừ/được chứng minh. Cách làm conservative có thể trả Uncertain khi projection interval rộng, nhưng chưa đủ để tuyên bố hoàn tất region-wise certification. Không thay thuật toán trước khi có adversarial/differential evidence.
+
+### Finding CCD-PR20-03 — WorldStep tiêu thụ đại diện midpoint (HIGH, đã xác nhận từ source)
+Trong accelerated plane path, WorldStep lấy midpoint của `timeLowerFraction/timeUpperFraction`, tích phân impact state tại thời điểm đại diện này rồi tính normal/friction impulse. Trong capsule path, code nhận contact geometry scalar từ CCD và tích phân/response trên đại diện thời gian. Không có error propagation gate tại call site cho impact position/velocity, contact point/normal, impulse hoặc post-impact state. Ordering fail-closed khi time brackets overlap là hữu ích nhưng không đóng gap này.
+
+### Root-isolation observations (chưa kết luận là defect)
+- Polynomial primitive sử dụng Horner interval evaluation, left-first subdivision, endpoint sign test, derivative enclosure và explicit Uncertain cho tangency/budget exhaustion.
+- Test hiện có bao gồm simple root, no-root, tangency, budget exhaustion, close roots và exact normalized-time-zero endpoint.
+- Chưa thấy test riêng cho exact root tại upper domain endpoint, multiple odd roots nằm trong cùng một bracket, hoặc chứng minh uniqueness/root-count trong bracket trả về. Đây là coverage/certification gaps cần đánh giá; chưa đủ căn cứ gọi là false result.
+- Root isolation primitive hiện được Plane CCD dùng trực tiếp; Capsule CCD dùng subdivision riêng trên clearance.
+
+### Test coverage limitations
+- Các test nguồn đọc được chủ yếu là deterministic hand-authored scenarios và assertion theo expected geometry/time.
+- Chưa thấy trong các file đã đọc một independent high-precision oracle, randomized/property-based corpus, metamorphic test suite hoặc cross-platform serialized golden corpus chứng minh enclosure.
+- Điều này không khẳng định các phương pháp trên không tồn tại ở nơi khác trong repository; phải kiểm tra toàn bộ tree/test inventory trước khi kết luận.
+
+### Action plan được ưu tiên
+1. Thiết kế một impact-state interval contract: bracket → position/velocity enclosure.
+2. Thiết kế contact geometry enclosure cho plane và capsule, bao gồm initial overlap.
+3. Thiết kế impulse/post-impact enclosure và tolerance acceptance contract; không tự đặt ngưỡng.
+4. Bổ sung adversarial tests cho capsule projection switching, endpoint/body transitions, degenerate normals, exact upper-endpoint roots và nhiều roots gần nhau.
+5. Tạo independent oracle có độ chính xác cao hơn và differential corpus trước khi sửa solver.
