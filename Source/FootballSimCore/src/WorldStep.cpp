@@ -234,7 +234,7 @@ WorldStepResult stepWorld(const WorldStepInput& input) {
                         candidate.hit->contact.normal.y +
                     (result.ballBody.velocity.z - player.body.velocity.z) *
                         candidate.hit->contact.normal.z;
-                if (relativeNormalSpeed <= 0.0) {
+                if (relativeNormalSpeed == 0.0) {
                     result.status = WorldStepStatus::UncertainCCD;
                     return result;
                 }
