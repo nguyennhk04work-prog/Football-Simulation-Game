@@ -21,6 +21,7 @@ add_library(football_sim_core
 target_include_directories(football_sim_core PUBLIC
     Source/FootballSimCore/include
 )
+# DOC-093 interval/CCD arithmetic requires strict IEEE floating-point compilation.
 target_compile_options(football_sim_core PRIVATE
     $<$<CXX_COMPILER_ID:GNU,Clang>:-Wall;-Wextra;-Wpedantic;-Werror;-fno-fast-math;-ffp-contract=off>
     $<$<CXX_COMPILER_ID:MSVC>:/W4;/WX;/fp:strict>
