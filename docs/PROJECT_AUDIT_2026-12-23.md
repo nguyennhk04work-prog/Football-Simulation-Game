@@ -323,3 +323,13 @@ The first PR workflow run `51241197447` checked out the PR merge commit `ddda87a
 
 ### Corrected-head CI status (2026-12-23)
 After correction commit `cafa554b3e857dd3acb893f371ba3ad9fcb9ace3`, a fresh pull-request run `51241301014` (run number 504) was created for PR #21. It has entered `in_progress`; at the latest poll, the job was still in setup and had not yet reported Build or Test results. Treat this as pending, not passing.
+
+
+### PR #21 corrected-head CI passed (2026-12-23)
+Fresh run `51241301014` (run #504), job `build-and-test`, completed with conclusion **success**. It checked out the PR merge ref at merge commit `93a923f6dd3092b4dfd95b17ad4be68bc9c317f8`, combining PR head `cafa554b3e857dd3acb893f371ba3ad9fcb9ace3` with base main `49773f7f51d3a85d21612cf36a34d1d087d45bf5`.
+- CMake configure: passed.
+- Full build: passed (GNU C++ 15.2.0, Release).
+- CTest: **7/7 passed**, including `collision_tests` and `world_step_tests`.
+- The new small-scale separated-case regression and genuine-impact control were compiled and executed as part of `collision_tests`.
+- This verifies the PR merge snapshot on the Linux/GNU CI environment only. It does not establish Clang/MSVC/Windows coverage, sanitizer cleanliness, formal numerical certification, or correctness across all extreme-scale/tangency cases.
+- PR #21 remains Draft/Open and unmerged. Main has not been changed. Keep the PR unmerged pending deeper adversarial CCD review and the broader WorldStep/CollisionResponse audit.
