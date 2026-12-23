@@ -301,9 +301,14 @@ CertifiedCCDResult queryCertifiedAcceleratedSphereAgainstTranslatingCapsule(
                 static_cast<double>(py + ny/length * startCapsule.radius),
                 static_cast<double>(pz + nz/length * startCapsule.radius)};
             if (!normal.isFinite() || !pointOnCapsule.isFinite()) return uncertainResult();
+            const auto timeLower = detail::roundDownToDouble(item.interval.lower);
+            const auto timeUpper = detail::roundUpToDouble(item.interval.upper);
+            if (!timeLower || !timeUpper || *timeLower < 0.0 ||
+                *timeUpper > 1.0 || *timeLower > *timeUpper) {
+                return uncertainResult();
+            }
             return {CCDQueryStatus::Hit, CertifiedSweptSphereHit{
-                static_cast<double>(item.interval.lower),
-                static_cast<double>(item.interval.upper),
+                *timeLower, *timeUpper,
                 ContactGeometry{normal, pointOnCapsule, 0.0}}};
         }
         if (leftSign == 0 || (leftSign < 0 && rightSign >= 0)) {
