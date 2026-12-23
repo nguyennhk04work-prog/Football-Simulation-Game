@@ -117,3 +117,72 @@ This run validates the newly added controlled PlayerMotion first-touch regressio
 
 Final verified PR metadata at this update:
 OPEN / DRAFT / NOT MERGED; HEAD `490bbe23f351f73d7967fba6b9addc980906c2c9`; mergeable true.
+
+
+---
+
+## Session update — possession retention / competing contact audit
+
+Date: 2026-12-23
+
+### PR #51 source change
+Branch: `feature/pass-reception-first-touch`
+
+Initial implementation commit:
+`9b542ec69e022b5a54064f16f411d62ce8ceb0d6`
+
+Test commit:
+`a2ed2dcc51cd5af60c950b002d9138c10b7cab0e`
+
+The first regression fixture was invalid and CI #630 exposed it. The test did not establish the intended initial owner because the competing player began too close to the initial ball state. This was a fixture defect, not evidence of a production-source compile failure.
+
+### CI #630 — failed test run
+Run ID: `51300013808`
+Run number: #630
+Tested PR merge ref: `03b0d9f7a1409ce26293b2500fac16beeb6f1e8b`
+Configure: PASS
+Build: PASS
+Test: FAIL
+
+Only test executable `match_simulation_tests` failed, with four assertions in the new competing-contact test:
+- initial physical contact establishes player 10 as owner;
+- opponent fixture commits subsequent contact;
+- owner remains retained;
+- expected first-touch velocity behavior.
+
+All other 16/17 CTest targets passed. The logs were fetched and inspected.
+
+### Fixture correction
+Commit:
+`d5f2b7ec94873c569cdd7d07a71ce2976f089f02`
+
+The opponent was moved farther from the initial ball so the first contact unambiguously establishes player 10 as owner.
+
+A further refinement removed a baseline comparison that was not valid after the two simulations diverged due to the intended first-touch behavior. The test now asserts the expected physical restitution response at the competing contact while owner retention is still valid.
+
+Latest test commit / PR HEAD:
+`72ddcbfe171fdd49da2e2aa783892a80c7cb2a7f`
+
+Latest test:
+`testOpponentContactDoesNotFirstTouchWhileCurrentOwnerRetainsPossession`
+
+### Source behavior under review
+In `MatchSimulation.cpp`, before selecting a new first-touch receiver, call `updateBallPossession` with the committed pre-touch candidates and zero elapsed duration. If the current owner receives `Retained`, do not apply a competing first touch. This prevents opponent contact from perturbing ball velocity while possession hysteresis still validates the existing owner.
+
+The implementation and test registration were fetch-back verified.
+
+### CI status for latest HEAD
+- Latest PR HEAD: `72ddcbfe171fdd49da2e2aa783892a80c7cb2a7f`.
+- At the time of this handoff update, no workflow run was yet returned for this exact SHA.
+- CI #630 does NOT validate the latest corrected test commit.
+- Do not claim latest HEAD passes. Poll GitHub Actions for the exact latest SHA and inspect Configure, Build and Test.
+
+### PR status and next steps
+PR #51 remains OPEN / DRAFT / NOT MERGED.
+No merge action was performed.
+
+Next:
+1. Poll exact-head CI for `72ddcbfe171fdd49da2e2aa783892a80c7cb2a7f`.
+2. If it fails, fetch logs and fix only on PR #51 branch.
+3. If it passes, continue current-owner/opponent and simultaneous-contact coverage.
+4. Keep adaptive retry rollback and multi-substep contact tests as separate work items.
