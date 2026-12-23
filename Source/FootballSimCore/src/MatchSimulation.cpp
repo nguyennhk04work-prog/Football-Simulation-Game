@@ -265,13 +265,14 @@ MatchSimulationTickResult MatchSimulation::tick(double deltaSeconds) {
                 });
             }
         }
-        // Stage possession before committing the corresponding world/clock state.
+        // Stage every allocating world copy before committing clock or possession.
+        std::vector<WorldPlayerBody> nextPlayers = worldResult.players;
         if (worldResult.elapsedSeconds > 0.0) {
             (void)match_.advance(worldResult.elapsedSeconds);
         }
         ball_ = worldResult.ball;
         ballBody_ = worldResult.ballBody;
-        players_ = worldResult.players;
+        players_ = std::move(nextPlayers);
         ballPossession_ = nextPossession;
         return {
             worldResult.status == WorldStepStatus::Completed
