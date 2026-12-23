@@ -428,6 +428,50 @@ void testAmbiguousInitialTouchWithSeparatingAccelerationFailsClosed() {
          "unresolved initial touch preserves the initial ball position");
 }
 
+void testTinyScaleLinearPlaneOverlapFailsClosed() {
+    WorldStepInput input{1.0, {{0.0, 0.0, 0.49e-16}, 1.0e-16},
+                         {{1.0e-16, 0.0, 0.0}, 1.0},
+                         {}, {}, 1.0, 0.0, 4, 42};
+    input.staticPlane = PlaneCollider{{0.0, 0.0, 1.0}, 0.0};
+    const auto result = stepWorld(input);
+    expect(result.status == WorldStepStatus::UncertainCCD,
+           "scale-relative tiny plane overlap fails closed");
+    expect(result.elapsedSeconds == 0.0,
+           "tiny plane overlap does not advance simulated time");
+    expect(result.remainingSeconds == input.durationSeconds,
+           "tiny plane overlap preserves the full interval");
+}
+
+void testPlaneOverlapIgnoresLargeCoordinatesTangentToPlane() {
+    WorldStepInput input{1.0, {{1.0e16, 0.0, 0.49}, 0.5},
+                         {{0.0, 1.0, 0.0}, 1.0},
+                         {}, {}, 1.0, 0.0, 4, 42};
+    input.staticPlane = PlaneCollider{{0.0, 0.0, 1.0}, 0.0};
+    const auto result = stepWorld(input);
+    expect(result.status == WorldStepStatus::UncertainCCD,
+           "large tangential coordinate does not hide a real plane overlap");
+    expect(result.elapsedSeconds == 0.0,
+           "large-coordinate tangential plane overlap does not advance time");
+    expect(result.remainingSeconds == input.durationSeconds,
+           "large-coordinate tangential plane overlap preserves the full interval");
+}
+
+void testOverlappingCapsuleWithInwardMotionAndZeroInverseMassFailsClosed() {
+    WorldStepInput input{1.0, {{-0.49, 0.0, 0.0}, 0.25},
+                         {{1.0, 0.0, 0.0}, 0.0},
+                         {}, {player(1, 0.0, 0.0, 0.0)},
+                         1.0, 0.0, 4, 42};
+    const auto result = stepWorld(input);
+    expect(result.status == WorldStepStatus::UncertainCCD,
+           "inward capsule overlap with zero inverse mass fails closed");
+    expect(result.events.empty(),
+           "unresolvable zero-mass overlap does not fabricate an impulse event");
+    expect(result.elapsedSeconds == 0.0,
+           "unresolvable zero-mass overlap does not advance time");
+    expect(result.remainingSeconds == input.durationSeconds,
+           "unresolvable zero-mass overlap preserves the full interval");
+}
+
 void testZeroTimeResponseRechecksPreviouslyIgnoredPlane() {
     WorldStepInput input{1.0, {{0.0, 0.0, 0.49}, 0.5},
                          {{0.0, 0.0, 1.0}, 1.0}, {},
@@ -480,6 +524,9 @@ int main() {
     testAmbiguousInitialTouchWithSeparatingAccelerationFailsClosed();
     testNearUnitPlaneNormalDoesNotInventRestingContact();
     testZeroTimeResponseRechecksPreviouslyIgnoredPlane();
+    testTinyScaleLinearPlaneOverlapFailsClosed();
+    testPlaneOverlapIgnoresLargeCoordinatesTangentToPlane();
+    testOverlappingCapsuleWithInwardMotionAndZeroInverseMassFailsClosed();
     testAcceleratedBallRejectsUnsupportedRestingContact();
     testDuplicateIdsRejected();
     if (failures != 0) { std::cerr << failures << " test assertion(s) failed\n"; return 1; }
