@@ -620,3 +620,11 @@
 - Review lại patch: assertion kiểm tra từng contact đạt final relative normal speed = `-0.35 × initial incoming normal speed`; các invariant permutation, shared target, momentum, non-negative impulse và energy không tăng vẫn được giữ.
 - Cập nhật QLDA-004 từ CI PENDING sang CI PASS cho PR #18; PR vẫn OPEN/DRAFT, chưa merge và không được xem là gameplay/formal validation.
 - PR #7 DOC-093 vẫn chưa có CI trên head hiện tại; strict FP flags chưa được xác minh, giữ nguyên integration blocker.
+
+
+## CHG-099 — DOC-093 CMake strict-FP declaration cleanup (2026-12-23)
+
+- Audit `CMakeLists.txt` trên PR #7 phát hiện khai báo `target_compile_options(football_sim_core ...)` strict FP hai lần; block thứ hai lặp đúng các cờ đã nằm trong block chính.
+- Xóa block trùng trên branch `feature/doc093-interval-primitives`; giữ nguyên strict FP options ở target library. Không đổi thuật toán, API hoặc semantics.
+- Commit: `b43bed75c5454e779eb506759cf27ad71a10797a`.
+- Truy vấn Actions cho `pull_request`, `push` và combined status của head mới: chưa có run/check. CI vẫn PENDING/UNVERIFIED; PR #7 Draft, chưa merge.
