@@ -1647,3 +1647,43 @@ Run #618 / ID `51289921020` completed SUCCESS for exact HEAD `f3f97ae41a0a63aaba
 - PR #47 remains OPEN, DRAFT, mergeable, unmerged; base remains PR #46 exact HEAD `f3f97ae41a0a63aabab49a5458d1ce3c21125dc8`.
 - PR #46 remains OPEN/DRAFT/unmerged; no merge and no main update.
 - The authoritative current PR #47 HEAD is `33f2d3ed10e93bee76de7df21e3095727dbfc9f2`; do not use the initial SHA for any future validation claim.
+
+
+---
+
+## PR #48 — Deterministic Shooting Target Selection (2026-12-23)
+
+- URL: https://github.com/nguyennhk04work-prog/Football-Simulation-Game/pull/48
+- Branch: `feature/shooting-target-selection`
+- HEAD at initial PR creation: `ee6fb6c0b32476759e35d4affe991cd7680ad4c2`
+- Base: `feature/match-pass-execution` at PR #47 exact validated HEAD `33f2d3ed10e93bee76de7df21e3095727dbfc9f2`.
+- PR #48: OPEN, DRAFT, not merged. Re-fetch mergeability and exact head before any later operation.
+- CI for exact HEAD: pending discovery at handoff; no run was returned by the initial two exact-SHA workflow queries. Do not claim Configure/Build/Test PASS until a run for the current exact HEAD completes.
+
+### Implementation
+- Added `ShootingSelection.h/.cpp` with pure API `selectShootingTarget(config, shooterTeamId, shooterPosition, perception)`.
+- Goal-mouth endpoints, attack direction, shot-distance limits, forward-progress threshold, opponent clearance and sample count are all explicit caller inputs.
+- Samples evenly spaced target points, including both caller-supplied goal endpoints.
+- Filters targets by shot distance and forward progress.
+- Measures visible opponents' geometric distance to the straight shot segment; applies caller-supplied minimum clearance.
+- Deterministic ranking: greatest opponent lane clearance, then closest to goal-mouth center, then shortest shot distance, then lowest stable sample index.
+- No visible opponent is represented as absent optional clearance, not fabricated infinity.
+- All visible opponents are treated uniformly as blockers; the implementation does not infer goalkeeper role.
+- No invented pitch/goal dimensions, player attributes, shot power, scoring probability or trajectory parameters.
+- This is target selection only; no shot execution, ball trajectory or interception simulation.
+
+### Regression coverage
+- Empty lane chooses center target.
+- Visible opponent blocks central shot lane and open alternative is selected.
+- Clearance threshold rejects all candidate lanes.
+- Shot-distance and forward-progress filters.
+- Perception input permutation determinism.
+- Invalid sample count, degenerate goal mouth, zero attack direction and non-finite opponent observations.
+- CMake registers `shooting_selection_tests`.
+
+### Next actions
+1. Poll workflow runs for exact PR #48 HEAD; require Configure, Build and Test PASS.
+2. On failure, inspect exact job logs, fix on `feature/shooting-target-selection`, and validate corrected SHA.
+3. Re-fetch PR #48 metadata and exact-head workflow.
+4. Update this handoff with final SHA/run ID and fetch it back.
+5. Next feature: PR #49 Shooting Execution, stacked on validated PR #48.
