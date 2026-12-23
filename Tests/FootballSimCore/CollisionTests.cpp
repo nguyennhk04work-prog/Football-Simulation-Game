@@ -229,6 +229,23 @@ void testSweptSphereCapsuleCylinderHandlesExtremeFiniteGeometry() {
     }
 
     const double maximum = std::numeric_limits<double>::max();
+    const auto extremeInitialOverlap = sweepSphereAgainstCapsule(
+        {0.0, 0.5, 0.0}, {0.0, 0.5, 0.0}, 0.5,
+        {{-maximum, 0.0, 0.0}, {maximum, 0.0, 0.0}, 0.5}
+    );
+    expect(extremeInitialOverlap.has_value(),
+           "opposite-extreme capsule retains stationary initial cylinder overlap");
+    if (extremeInitialOverlap) {
+        expectNear(extremeInitialOverlap->timeFraction, 0.0,
+                   "opposite-extreme capsule initial overlap reports zero TOI");
+        expectNear(extremeInitialOverlap->contact.penetration, 0.5,
+                   "opposite-extreme capsule initial overlap reports penetration");
+        expectNear(extremeInitialOverlap->contact.normal.y, 1.0,
+                   "opposite-extreme capsule initial overlap retains radial normal");
+        expectNear(extremeInitialOverlap->contact.point.y, 0.5,
+                   "opposite-extreme capsule initial contact lies on its surface");
+    }
+
     const auto oppositeExtremeSegment = sweepSphereAgainstCapsule(
         {0.0, 3.0e200, 0.0}, {0.0, 0.0, 0.0}, 5.0e199,
         {{-maximum, 0.0, 0.0}, {maximum, 0.0, 0.0}, 5.0e199}
