@@ -90,7 +90,7 @@ void testFrictionImpulseUnclampedAndNoOpCases() {
 }
 
 void testFrictionImpulseIsScaleInvariantBelowFormerAbsoluteCutoff() {
-    for (const double speed : {1e-13, 1e-100, 1e-200}) {
+    for (const double speed : {1e-13, 1e-100, 1e-200, 1e-320}) {
         const auto result = resolveFrictionImpulse(
             {{speed, 0.0, 0.0}, 1.0},
             {{0.0, 0.0, 0.0}, 1.0},
