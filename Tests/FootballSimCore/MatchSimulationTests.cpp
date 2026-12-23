@@ -742,6 +742,55 @@ void testControlledPlayerMotionPathAppliesFirstTouchOnCommittedContact() {
            "controlled PlayerMotion reception emits exactly one possession acquisition");
 }
 
+void testOpponentContactDoesNotFirstTouchWhileCurrentOwnerRetainsPossession() {
+    MatchSimulationConfig baselineConfig{};
+    baselineConfig.match.halfDurationSeconds = 3.0;
+    baselineConfig.restitution = 1.0;
+    baselineConfig.frictionCoefficient = 0.0;
+    baselineConfig.maxContactIterations = 8U;
+    baselineConfig.ballPossession = BallPossessionConfig{0.2, 0.6, 0.5, 3.0, 0.0};
+
+    MatchSimulationConfig receptionConfig = baselineConfig;
+    receptionConfig.ballReception = BallReceptionConfig{1.0, 0.25};
+
+    MatchSimulationInitialState initial{};
+    initial.ball = {{-1.0, 0.0, 0.0}, 0.25};
+    initial.ballBody = {{2.0, 0.0, 0.0}, 1.0};
+    initial.players = {
+        {10U, {{0.0, -0.5, 0.0}, {0.0, 0.5, 0.0}, 0.25},
+         {{}, 0.0}, {}, 7U},
+        {20U, {{-1.5, -0.5, 0.0}, {-1.5, 0.5, 0.0}, 0.25},
+         {{}, 0.0}, {}, 8U}
+    };
+
+    MatchSimulation baseline(baselineConfig, initial);
+    MatchSimulation reception(receptionConfig, initial);
+    baseline.kickOff();
+    reception.kickOff();
+
+    const auto acquisitionBaseline = baseline.tick(0.26);
+    const auto acquisitionReception = reception.tick(0.26);
+    expect(!acquisitionBaseline.events.empty() && !acquisitionReception.events.empty(),
+           "owner acquisition fixture commits the initial receiver contact");
+    expect(baseline.ballPossessionState().ownerPlayerId == 10U &&
+           reception.ballPossessionState().ownerPlayerId == 10U,
+           "initial physical contact establishes player 10 as owner");
+
+    const auto competingBaseline = baseline.tick(0.5);
+    const auto competingReception = reception.tick(0.5);
+    expect(!competingReception.events.empty(),
+           "opponent fixture commits a subsequent competing ball contact");
+    expect(baseline.ballPossessionState().ownerPlayerId == 10U &&
+           reception.ballPossessionState().ownerPlayerId == 10U,
+           "current owner is retained despite opponent contact inside retention thresholds");
+    near(reception.ballBody().velocity.x, baseline.ballBody().velocity.x,
+         "opponent contact cannot apply first-touch velocity while current owner retains possession");
+    expect(competingReception.possessionEvents.size() == 1U &&
+           competingReception.possessionEvents.front().transition ==
+               BallPossessionTransition::Retained,
+           "competing contact emits retention rather than a duplicate transfer event");
+}
+
 void testFirstTouchReceiverSelectionIsInvariantToPlayerVectorOrder() {
     MatchSimulationConfig config{};
     config.match.halfDurationSeconds = 2.0;
@@ -1213,6 +1262,7 @@ int main() {
     testMatchSimulationAcquiresAndRetainsPossessionFromCommittedContact();
     testCommittedReceiverContactAppliesControlledFirstTouchBeforePossession();
     testControlledPlayerMotionPathAppliesFirstTouchOnCommittedContact();
+    testOpponentContactDoesNotFirstTouchWhileCurrentOwnerRetainsPossession();
     testFirstTouchReceiverSelectionIsInvariantToPlayerVectorOrder();
     testControlledFirstTouchReplayIsDeterministic();
     testReceptionCalibrationRequiresPossessionAndValidMassAndRetention();
