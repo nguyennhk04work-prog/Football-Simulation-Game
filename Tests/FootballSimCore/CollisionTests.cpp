@@ -684,7 +684,7 @@ void testNormalImpulseConservesMomentumAndMatchesRestitutionEnergyLaw() {
     constexpr double restitution = 0.5;
     const CollisionBodyState first{{3.0, 2.0, -1.0}, inverseMass1};
     const CollisionBodyState second{{-1.0, -2.0, 4.0}, inverseMass2};
-    const ContactGeometry contact{{-1.0, 0.0, 0.0}, {}, 0.0};
+    const footballsim::ContactGeometry contact{{-1.0, 0.0, 0.0}, {}, 0.0};
 
     const auto result = resolveNormalImpulse(first, second, contact, restitution);
     expect(result.applied, "approaching unequal-mass bodies receive a normal impulse");
