@@ -42,6 +42,13 @@ using Poly = std::array<long double, 5>;
 [[nodiscard]] bool nearZero(const Poly& p, long double x) noexcept {
     return std::abs(evaluate(p,x)) <= 128.0L*std::numeric_limits<long double>::epsilon()*evalScale(p,x);
 }
+[[nodiscard]] bool rootsNearlyEqual(long double a, long double b,
+                                      long double multiplier) noexcept {
+    if (a == b) return true;
+    const long double scale = std::max(std::abs(a), std::abs(b));
+    return scale > 0.0L &&
+        std::abs(a - b) <= multiplier * std::numeric_limits<long double>::epsilon() * scale;
+}
 [[nodiscard]] int degree(const Poly& p) noexcept {
     for (int i=4;i>0;--i) if (p[static_cast<std::size_t>(i)]!=0.0L) return i;
     return 0;
@@ -64,8 +71,7 @@ using Poly = std::array<long double, 5>;
     cuts.push_back(hi);
     std::sort(cuts.begin(),cuts.end());
     cuts.erase(std::unique(cuts.begin(),cuts.end(),[](long double a,long double b){
-        return std::abs(a-b)<=32.0L*std::numeric_limits<long double>::epsilon()*
-            std::max({1.0L,std::abs(a),std::abs(b)});
+        return rootsNearlyEqual(a, b, 32.0L);
     }),cuts.end());
     for (long double x:cuts) if (nearZero(p,x)) roots.push_back(x);
     for (std::size_t i=1;i<cuts.size();++i) {
@@ -86,8 +92,7 @@ using Poly = std::array<long double, 5>;
     }
     std::sort(roots.begin(),roots.end());
     roots.erase(std::unique(roots.begin(),roots.end(),[](long double a,long double b){
-        return std::abs(a-b)<=128.0L*std::numeric_limits<long double>::epsilon()*
-            std::max({1.0L,std::abs(a),std::abs(b)});
+        return rootsNearlyEqual(a, b, 128.0L);
     }),roots.end());
     return roots;
 }
@@ -162,7 +167,7 @@ std::optional<SweptSphereHit> sweepAcceleratedSphereAgainstTranslatingCapsule(
     }
     std::sort(cuts.begin(),cuts.end());
     cuts.erase(std::unique(cuts.begin(),cuts.end(),[](long double a,long double b){
-        return std::abs(a-b)<=128.0L*std::numeric_limits<long double>::epsilon();
+        return rootsNearlyEqual(a, b, 128.0L);
     }),cuts.end());
 
     long double earliest=std::numeric_limits<long double>::infinity();
