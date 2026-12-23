@@ -766,3 +766,18 @@ Current PR #37 state at latest query:
 - The prior CI #587 PASS applies to earlier HEAD `1a64f4d...` only. No CI run had yet been returned for current HEAD `22e6646...` at this update. Do not claim current HEAD is green.
 
 Next: fetch workflow runs for the exact current HEAD; if no run appears, inspect PR checks/workflow trigger. Continue with adaptive-retry, discarded-attempt, collision-feedback and deterministic replay tests. No merge.
+
+
+---
+
+## 16. Current CI monitoring — PR #37 HEAD 22e6646 (2026-12-23)
+
+Exact current PR #37 HEAD `22e664644d2f7e7903fd838a6d7aa8bd86f5081a` has GitHub Actions run #590 (ID `51281841691`).
+Latest job poll:
+- Set up job: SUCCESS
+- Checkout: SUCCESS
+- Configure: SUCCESS
+- Build: IN_PROGRESS
+- Test: PENDING
+
+No final conclusion yet. Do not carry forward run #587's success from the earlier SHA as evidence for this new HEAD. Poll run #590 and record the final Configure / Build / Test result against this exact SHA.
