@@ -49,6 +49,28 @@ struct NumericInterval {
     return std::nextafter(value, std::numeric_limits<long double>::infinity());
 }
 
+[[nodiscard]] inline std::optional<double> roundDownToDouble(long double value) noexcept {
+    if (!std::isfinite(value)) return std::nullopt;
+    double rounded = static_cast<double>(value);
+    if (!std::isfinite(rounded)) return std::nullopt;
+    if (static_cast<long double>(rounded) > value) {
+        rounded = std::nextafter(rounded, -std::numeric_limits<double>::infinity());
+    }
+    if (!std::isfinite(rounded)) return std::nullopt;
+    return rounded;
+}
+
+[[nodiscard]] inline std::optional<double> roundUpToDouble(long double value) noexcept {
+    if (!std::isfinite(value)) return std::nullopt;
+    double rounded = static_cast<double>(value);
+    if (!std::isfinite(rounded)) return std::nullopt;
+    if (static_cast<long double>(rounded) < value) {
+        rounded = std::nextafter(rounded, std::numeric_limits<double>::infinity());
+    }
+    if (!std::isfinite(rounded)) return std::nullopt;
+    return rounded;
+}
+
 [[nodiscard]] inline std::optional<NumericInterval> makeInterval(
     long double lower, long double upper) noexcept {
     if (!std::isfinite(lower) || !std::isfinite(upper) || lower > upper) {
