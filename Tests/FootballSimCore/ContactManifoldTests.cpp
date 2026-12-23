@@ -1034,6 +1034,19 @@ void testRestitutionMixedSharedTargetNetworkPreservesInvariantsAndPermutation() 
                          reversed.accumulatedNormalImpulses[reverseIndex]) &&
                    forward.accumulatedNormalImpulses[i] >= 0.0,
                "restitution mixed network keeps feature outputs identity-stable and impulses non-negative");
+
+        const Vec3& normal = contacts[i].contact.normal;
+        const double initialNormalSpeed =
+            ball.velocity.x * normal.x +
+            ball.velocity.y * normal.y +
+            ball.velocity.z * normal.z;
+        const double finalNormalSpeed =
+            (forward.ballVelocity.x - target.x) * normal.x +
+            (forward.ballVelocity.y - target.y) * normal.y +
+            (forward.ballVelocity.z - target.z) * normal.z;
+        expect(initialNormalSpeed < 0.0 &&
+                   close(finalNormalSpeed, -0.35 * initialNormalSpeed, 1e-8),
+               "restitution mixed network satisfies each contact's pre-solve restitution target");
     }
 
     const double momentumX = forward.ballVelocity.x +
