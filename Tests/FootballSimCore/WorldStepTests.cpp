@@ -333,6 +333,20 @@ void testTinyScaleLinearPlaneOverlapFailsClosed() {
          "tiny-scale unresolved overlap does not advance simulated time");
 }
 
+void testPlaneOverlapIgnoresLargeCoordinatesTangentToPlane() {
+    WorldStepInput input{1.0, {{1.0e16, 0.0, 0.49}, 0.5},
+                         {{0.0, 1.0, 0.0}, 1.0},
+                         {}, {}, 1.0, 0.0, 4, 42};
+    input.staticPlane = PlaneCollider{{0.0, 0.0, 1.0}, 0.0};
+    const auto result = stepWorld(input);
+    expect(result.status == WorldStepStatus::UncertainCCD,
+           "large tangential coordinate does not hide real plane penetration");
+    near(result.elapsedSeconds, 0.0,
+         "translated tangential plane overlap does not advance simulated time");
+    near(result.remainingSeconds, input.durationSeconds,
+         "translated tangential plane overlap preserves the full interval");
+}
+
 void testLinearOverlappingCapsuleWithTangentialMotionFailsClosed() {
     WorldStepInput input{1.0, {{-0.49, 0.0, 0.0}, 0.25}, {{0.0, 1.0, 0.0}, 1.0},
                          {}, {player(1, 0.0, 0.0)}, 1.0, 0.0, 4, 42};
@@ -375,6 +389,7 @@ int main() {
     testAcceleratedBallRejectsUnsupportedRestingContact();
     testLinearOverlappingPlaneWithTangentialMotionFailsClosed();
     testTinyScaleLinearPlaneOverlapFailsClosed();
+    testPlaneOverlapIgnoresLargeCoordinatesTangentToPlane();
     testLinearOverlappingCapsuleWithTangentialMotionFailsClosed();
     testDuplicateIdsRejected();
     if (failures != 0) { std::cerr << failures << " test assertion(s) failed\n"; return 1; }
