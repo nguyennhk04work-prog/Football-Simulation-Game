@@ -222,6 +222,21 @@ void testExactEndpointAndSubdivisionBoundaryContactsFailClosed() {
         "exact contact on a subdivision boundary remains explicitly Uncertain");
 }
 
+void testNearTangentMissScaleInvariance() {
+    const CapsuleCollider unitCapsule{{0.0, 0.0, -1.0},
+        {0.0, 0.0, 1.0}, 0.25};
+    for (const double scale : {1.0e-150, 1.0, 1.0e150}) {
+        const CapsuleCollider capsule{
+            {0.0, 0.0, -scale}, {0.0, 0.0, scale}, 0.25 * scale};
+        const auto result = queryCertifiedAcceleratedSphereAgainstTranslatingCapsule(
+            {1.500001 * scale, 0.0, 0.0}, {-4.0 * scale, 0.0, 0.0},
+            {8.0 * scale, 0.0, 0.0}, 1.0, 0.25 * scale, capsule, {});
+        expect(result.status == CCDQueryStatus::NoHit && !result.hit,
+            "near-tangent positive-clearance miss remains certified across scales");
+    }
+    (void)unitCapsule;
+}
+
 void testDegenerateCapsuleAndInvalidInput() {
     const CapsuleCollider pointCapsule{{0.0, 0.0, 0.0}, {0.0, 0.0, 0.0}, 0.25};
     const auto hit = queryCertifiedAcceleratedSphereAgainstTranslatingCapsule(
@@ -252,6 +267,7 @@ int main() {
     testScaleInvarianceAcrossWideFiniteRange();
     testAxisPermutationAndEndpointReversalPreserveTOI();
     testExactEndpointAndSubdivisionBoundaryContactsFailClosed();
+    testNearTangentMissScaleInvariance();
     testDegenerateCapsuleAndInvalidInput();
     if (failures != 0) {
         std::cerr << failures << " certified capsule CCD test(s) failed\n";
