@@ -19,6 +19,18 @@ namespace {
     return {value.x * scalar, value.y * scalar, value.z * scalar};
 }
 
+[[nodiscard]] Vec3 addScaled(
+    const Vec3& base,
+    const Vec3& direction,
+    double scalar
+) noexcept {
+    return {
+        std::fma(direction.x, scalar, base.x),
+        std::fma(direction.y, scalar, base.y),
+        std::fma(direction.z, scalar, base.z)
+    };
+}
+
 [[nodiscard]] bool velocityChanged(const Vec3& before, const Vec3& after) noexcept {
     return before.x != after.x || before.y != after.y || before.z != after.z;
 }
@@ -148,9 +160,10 @@ CollisionImpulseResult resolveNormalImpulse(
         return result;
     }
 
-    const Vec3 impulse = multiply(unitContact.normal, impulseMagnitude);
-    result.firstVelocity = add(first.velocity, multiply(impulse, first.inverseMass));
-    result.secondVelocity = subtract(second.velocity, multiply(impulse, second.inverseMass));
+    const Vec3 firstWeightedNormal = multiply(unitContact.normal, first.inverseMass);
+    const Vec3 secondWeightedNormal = multiply(unitContact.normal, second.inverseMass);
+    result.firstVelocity = addScaled(first.velocity, firstWeightedNormal, impulseMagnitude);
+    result.secondVelocity = addScaled(second.velocity, secondWeightedNormal, -impulseMagnitude);
     if (!result.firstVelocity.isFinite() || !result.secondVelocity.isFinite()) {
         throw std::overflow_error("collision response velocity overflowed");
     }
@@ -214,10 +227,10 @@ CollisionImpulseResult resolveFrictionImpulse(
     const double unconstrainedMagnitude = tangentSpeed / inverseMassSum;
     const double maximumMagnitude = frictionCoefficient * normalImpulseMagnitude;
     const double impulseMagnitude = std::min(unconstrainedMagnitude, maximumMagnitude);
-    const Vec3 impulse = multiply(tangent, -impulseMagnitude);
-
-    result.firstVelocity = add(first.velocity, multiply(impulse, first.inverseMass));
-    result.secondVelocity = subtract(second.velocity, multiply(impulse, second.inverseMass));
+    const Vec3 firstWeightedTangent = multiply(tangent, first.inverseMass);
+    const Vec3 secondWeightedTangent = multiply(tangent, second.inverseMass);
+    result.firstVelocity = addScaled(first.velocity, firstWeightedTangent, -impulseMagnitude);
+    result.secondVelocity = addScaled(second.velocity, secondWeightedTangent, impulseMagnitude);
     if (!result.firstVelocity.isFinite() || !result.secondVelocity.isFinite() ||
         !std::isfinite(impulseMagnitude)) {
         throw std::overflow_error("friction response overflowed");
