@@ -1006,3 +1006,22 @@ This regression demonstrates that failed-attempt contact events are not committe
 ### Next
 - Discover/poll PR workflow for exact HEAD `0c22150304037b6864a69af38d35522786c834c6`.
 - Confirm 17/17 CTest targets before marking pass.
+
+
+---
+
+## CI #644 failure: narrowed to possession event count
+
+- Run ID: `51306228534`; job ID: `158493479224`.
+- Exact HEAD: `0c22150304037b6864a69af38d35522786c834c6`.
+- Configure PASS; Build PASS; Test FAIL; 16/17 CTest targets passed.
+- In `match_simulation_tests`, only one assertion remains failing: `discarded-attempt reception does not leak or duplicate possession events`.
+- The contact event count/order/timestamps, final possession owner, final velocity, full simulated time, and other assertions in this regression passed.
+- This narrows the defect to the number of published possession transition events; do not change production logic or expected count until actual event sequence is observed.
+
+### Diagnostic-only test commit
+- Commit: `8478e8e8ada83cb1a4e484bb35d719376ecd3874`.
+- Added conditional stderr diagnostics to print possession event count, time, transition enum, previous owner, and new owner only when count differs from one.
+- No production changes and no assertions weakened.
+- PR workflow lookup for this commit returned no run at first poll; re-check workflow runs / PR checks and poll once created.
+- Next: capture diagnostic output from CI, then determine whether there is an actual duplicate transition or whether the expected event count is wrong. Preserve transactional semantics and assert the exact intended transition sequence.
