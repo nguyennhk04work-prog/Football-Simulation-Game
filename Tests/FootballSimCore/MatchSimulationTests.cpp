@@ -743,15 +743,13 @@ void testControlledPlayerMotionPathAppliesFirstTouchOnCommittedContact() {
 }
 
 void testOpponentContactDoesNotFirstTouchWhileCurrentOwnerRetainsPossession() {
-    MatchSimulationConfig baselineConfig{};
-    baselineConfig.match.halfDurationSeconds = 4.0;
-    baselineConfig.restitution = 1.0;
-    baselineConfig.frictionCoefficient = 0.0;
-    baselineConfig.maxContactIterations = 8U;
-    baselineConfig.ballPossession = BallPossessionConfig{0.2, 0.6, 0.5, 3.0, 0.0};
-
-    MatchSimulationConfig receptionConfig = baselineConfig;
-    receptionConfig.ballReception = BallReceptionConfig{1.0, 0.25};
+    MatchSimulationConfig config{};
+    config.match.halfDurationSeconds = 4.0;
+    config.restitution = 1.0;
+    config.frictionCoefficient = 0.0;
+    config.maxContactIterations = 8U;
+    config.ballPossession = BallPossessionConfig{0.2, 0.6, 0.5, 3.0, 0.0};
+    config.ballReception = BallReceptionConfig{1.0, 0.25};
 
     MatchSimulationInitialState initial{};
     initial.ball = {{-1.0, 0.0, 0.0}, 0.25};
@@ -763,30 +761,24 @@ void testOpponentContactDoesNotFirstTouchWhileCurrentOwnerRetainsPossession() {
          {{}, 0.0}, {}, 8U}
     };
 
-    MatchSimulation baseline(baselineConfig, initial);
-    MatchSimulation reception(receptionConfig, initial);
-    baseline.kickOff();
-    reception.kickOff();
+    MatchSimulation simulation(config, initial);
+    simulation.kickOff();
 
-    const auto acquisitionBaseline = baseline.tick(0.26);
-    const auto acquisitionReception = reception.tick(0.26);
-    expect(!acquisitionBaseline.events.empty() && !acquisitionReception.events.empty(),
+    const auto acquisitionTick = simulation.tick(0.26);
+    expect(!acquisitionTick.events.empty(),
            "owner acquisition fixture commits the initial receiver contact");
-    expect(baseline.ballPossessionState().ownerPlayerId == 10U &&
-           reception.ballPossessionState().ownerPlayerId == 10U,
+    expect(simulation.ballPossessionState().ownerPlayerId == 10U,
            "initial physical contact establishes player 10 as owner");
 
-    const auto competingBaseline = baseline.tick(3.5);
-    const auto competingReception = reception.tick(3.5);
-    expect(!competingReception.events.empty(),
+    const auto competingTick = simulation.tick(3.5);
+    expect(!competingTick.events.empty(),
            "opponent fixture commits a subsequent competing ball contact");
-    expect(baseline.ballPossessionState().ownerPlayerId == 10U &&
-           reception.ballPossessionState().ownerPlayerId == 10U,
+    expect(simulation.ballPossessionState().ownerPlayerId == 10U,
            "current owner is retained despite opponent contact inside retention thresholds");
-    near(reception.ballBody().velocity.x, baseline.ballBody().velocity.x,
-         "opponent contact cannot apply first-touch velocity while current owner retains possession");
-    expect(competingReception.possessionEvents.size() == 1U &&
-           competingReception.possessionEvents.front().transition ==
+    near(simulation.ballBody().velocity.x, 0.5,
+         "opponent contact receives physical bounce response without competing first-touch damping");
+    expect(competingTick.possessionEvents.size() == 1U &&
+           competingTick.possessionEvents.front().transition ==
                BallPossessionTransition::Retained,
            "competing contact emits retention rather than a duplicate transfer event");
 }
