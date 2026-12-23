@@ -507,3 +507,40 @@ If those fixtures cannot be made deterministic with existing public APIs, record
 - Prototype retry rollback by adapting the existing contact-iteration-budget fixture only if a failed-attempt receiver candidate can be deterministically established.
 - Any code/test change requires fetch-back verification and a fresh exact-HEAD Configure / Build / Test PASS.
 - Keep PR OPEN / DRAFT / NOT MERGED; no merge without explicit user approval.
+
+
+---
+
+## Session update — adaptive retry fixture feasibility review
+
+Date: 2026-12-23
+
+### Current authoritative state
+- PR #51 remains OPEN / DRAFT / NOT MERGED.
+- HEAD remains `3ede1fc2ce1a263631f6a6ac095bae89e940eb44`.
+- Existing CI #635 is PASS for that exact SHA.
+- Test source blob: `16d11d35353daafab54997a739952a3ad7ccc038`.
+- No source or test modifications made in this work unit.
+
+### Existing retry fixture inspected
+`testAdaptiveRetryDiscardsPartialAttemptAndConservesTickTime` currently:
+- Uses `maxContactIterations=1`.
+- Uses a static plane and one stationary controlled player.
+- Forces the initial 1.0s attempt to exhaust contact budget.
+- Allows one retry at 0.5s and then subsequent 0.25s subdivisions as required by remaining work.
+- Confirms only committed contact events survive, with expected tick-relative times 0.375 and 0.9375.
+- Does not configure `ballPossession` or `ballReception`.
+
+### Feasibility finding
+A meaningful reception rollback regression must distinguish a reception candidate present only in a discarded attempt from the contacts/events that occur in committed smaller attempts. Simply enabling reception on the existing fixture may not prove rollback: the same player contact may be legitimately encountered again in a later committed substep, causing a valid first touch.
+
+Do not add a superficial test that merely enables the config and asserts final possession. The fixture must establish that the failed attempt's candidate does not mutate committed state, and that the eventual committed event/state sequence is correct.
+
+### Next investigation
+- Analyze exact contact sequence and event ordering in the existing plane/player fixture.
+- Search existing public collision geometry for a setup where the discarded attempt reaches a player candidate but the committed smaller attempt does not replay that candidate.
+- For separated re-contact, identify a public-API trajectory that creates a measurable no-contact interval followed by a new committed contact event.
+- If either cannot be made deterministic, document it as a coverage gap; do not invent private hooks.
+
+### Decision
+No code changes this turn. Current source audit remains the evidence for transactional rollback; dedicated behavioral coverage remains open.
