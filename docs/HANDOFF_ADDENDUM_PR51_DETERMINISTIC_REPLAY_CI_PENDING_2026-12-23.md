@@ -293,3 +293,52 @@ PR remains OPEN / DRAFT / NOT MERGED. No merge action performed.
 1. Poll exact-head CI for `a9150a28584b3e58a9f4291dccee8122f847cd6e`.
 2. If transfer test passes, proceed to persistent-contact multi-substep and adaptive retry rollback tests.
 3. Keep CI #633 failure documented; do not erase or relabel it as success.
+
+
+---
+
+## Session update — CI #634 PASS and transactional audit
+
+Date: 2026-12-23
+
+### CI #634 exact-head result
+Run ID: `51300839552`
+Run number: `634`
+Exact PR HEAD: `a9150a28584b3e58a9f4291dccee8122f847cd6e`
+
+- Configure: PASS
+- Build: PASS
+- Test: PASS
+- CTest: 17/17 passed (100%).
+- `match_simulation_tests`: PASS, including the corrected owner-retention transfer fixture.
+
+The complete job log was fetched and checked; this is an exact-head CI pass, not an inferred status from an earlier SHA.
+
+### Adaptive retry rollback — source audit
+In the controlled PlayerMotion path, the retry loop does not call `applyControlledFirstTouch`, update possession, or append committed contact/possession events for an attempt that returns a non-completed world status. These operations occur only in the successful committed-substep path, after state reconciliation and allocation staging. A discarded partial attempt therefore cannot leak first-touch or possession side effects through this path.
+
+Existing regression:
+`testAdaptiveRetryDiscardsPartialAttemptAndConservesTickTime`
+already checks that discarded contact events do not leak/duplicate and that committed event times are offset against committed simulation time. However, that fixture does not enable possession/reception, so a dedicated first-touch rollback regression remains desirable.
+
+### Persistent contact / repeated first touch — audit status
+`applyControlledFirstTouch` is evaluated independently for each committed substep using that substep's contact events. There is no explicit persistent-contact episode latch across substeps. The current controlled-motion reception test spans multiple substeps and checks the resulting velocity and single acquisition event, but it does not explicitly count first-touch applications under a deliberately sustained contact.
+
+Do not add a global per-tick latch without a behavioral contract: a genuine later re-contact by the same player may represent a new reception. Next regression should distinguish a continuous contact episode from a separated re-contact, then choose the correct idempotence boundary.
+
+### Possession event granularity
+The current update path appends every non-None `BallPossessionTransition`, including `Retained`, for each committed substep. With controlled PlayerMotion this can produce multiple Retained records within one public tick. This is observable per-substep reporting, not yet established as a defect; clarify whether `possessionEvents` is intended as a substep transition stream or a deduplicated per-tick event stream before changing behavior.
+
+### Latest status
+PR #51 remains OPEN / DRAFT / NOT MERGED.
+Latest HEAD remains `a9150a28584b3e58a9f4291dccee8c37db82099`? No: verify exact current PR HEAD before relying on this field.
+No merge performed.
+
+### Next engineering task
+Add targeted regressions for:
+1. continuous contact across multiple committed PlayerMotion substeps;
+2. separated re-contact after a completed first touch;
+3. retry rollback with possession/reception enabled, asserting discarded attempts do not emit first-touch or possession effects;
+4. explicit possession event granularity contract.
+
+Keep changes on the PR branch, verify exact-head CI, and update this handoff after each meaningful work unit.
