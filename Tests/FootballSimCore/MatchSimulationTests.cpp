@@ -363,6 +363,118 @@ void testAdaptiveRetryDiscardsPartialAttemptAndConservesTickTime() {
          "match clock advances only by fully committed adaptive substeps");
 }
 
+
+void testControlledMotionClampsExactlyAtHalfTimeAndResumesSecondHalf() {
+    MatchSimulationConfig config{};
+    config.match.halfDurationSeconds = 1.0;
+    config.restitution = 0.0;
+    config.frictionCoefficient = 0.0;
+    config.maxContactIterations = 8U;
+    config.maximumPlayerMotionSubstepSeconds = 0.4;
+    config.minimumPlayerMotionSubstepSeconds = 0.025;
+    config.maximumPlayerMotionRetries = 8U;
+    config.playerMotionControllers = {
+        {31U, {2.0, 3.0, 1.0, 2.0}, 0.0, {{1.0, 0.0}, std::nullopt, 0.0}}
+    };
+
+    MatchSimulationInitialState initial{};
+    initial.ball = {{20.0, 20.0, 20.0}, 0.1};
+    initial.ballBody = {{}, 1.0};
+    initial.players = {
+        {31U, {{0.0, -0.5, 0.0}, {0.0, 0.5, 1.0}, 0.2}, {{}, 1.0}, {}}
+    };
+
+    MatchSimulation simulation(config, initial);
+    simulation.kickOff();
+    const auto first = simulation.tick(1.5);
+    expect(first.phaseBefore == MatchPhase::FirstHalf &&
+           first.phaseAfter == MatchPhase::HalfTime,
+           "controlled motion reaches half-time and pauses");
+    expect(first.worldStatus == WorldStepStatus::Completed,
+           "controlled substeps complete through first-half boundary");
+    near(first.simulatedSeconds, 1.0,
+         "controlled motion commits exactly the remaining first-half duration");
+    near(first.unprocessedSeconds, 0.5,
+         "controlled motion returns time beyond half-time");
+    near(simulation.matchState().matchClockSeconds, 1.0,
+         "controlled motion match clock clamps at half-time");
+    near(simulation.matchState().periodClockSeconds, 1.0,
+         "controlled motion period clock clamps at half-time");
+    const auto* firstHalfMotion = simulation.playerMotionState(31U);
+    expect(firstHalfMotion != nullptr, "controlled motion state survives half-time");
+    if (firstHalfMotion != nullptr) {
+        near(firstHalfMotion->position.x, 0.4,
+             "controlled player position reflects only committed first-half time");
+    }
+
+    simulation.startSecondHalf();
+    const auto second = simulation.tick(0.3);
+    expect(second.phaseAfter == MatchPhase::SecondHalf,
+           "controlled motion resumes in second half");
+    expect(second.worldStatus == WorldStepStatus::Completed,
+           "controlled second-half substeps complete");
+    near(second.simulatedSeconds, 0.3,
+         "controlled motion advances requested second-half duration");
+    near(simulation.matchState().matchClockSeconds, 1.3,
+         "match clock accumulates controlled motion across both periods");
+    near(simulation.matchState().periodClockSeconds, 0.3,
+         "second-half period clock resets and advances independently");
+    const auto* secondHalfMotion = simulation.playerMotionState(31U);
+    expect(secondHalfMotion != nullptr, "controlled motion state remains available");
+    if (secondHalfMotion != nullptr) {
+        near(secondHalfMotion->position.x, 0.69,
+             "player motion state continues from first-half world position");
+    }
+}
+
+void testControlledMotionMinimumSubstepExhaustionDoesNotCommitFailedAttempt() {
+    MatchSimulationConfig config{};
+    config.match.halfDurationSeconds = 2.0;
+    config.restitution = 0.0;
+    config.frictionCoefficient = 0.0;
+    config.maxContactIterations = 1U;
+    config.maximumPlayerMotionSubstepSeconds = 1.0;
+    config.minimumPlayerMotionSubstepSeconds = 0.5;
+    config.maximumPlayerMotionRetries = 4U;
+    config.staticPlane = PlaneCollider{{1.0, 0.0, 0.0}, -1.0};
+    config.playerMotionControllers = {
+        {41U, {0.0, 0.0, 0.0, 0.0}, 0.0, {{}, std::nullopt, 0.0}}
+    };
+
+    MatchSimulationInitialState initial{};
+    initial.ball = {{0.0, 0.0, 0.0}, 0.25};
+    initial.ballBody = {{4.0, 0.0, 0.0}, 1.0};
+    initial.players = {
+        {41U, {{2.0, -1.0, 0.0}, {2.0, 1.0, 0.0}, 0.25}, {{}, 0.0}, {}}
+    };
+
+    MatchSimulation simulation(config, initial);
+    simulation.kickOff();
+    const auto result = simulation.tick(1.0);
+    expect(result.worldStatus == WorldStepStatus::ContactIterationLimitReached,
+           "minimum-substep exhaustion reports contact iteration limit");
+    near(result.simulatedSeconds, 0.0,
+         "failed full and minimum attempts commit no simulated time");
+    near(result.unprocessedSeconds, 1.0,
+         "minimum-substep exhaustion returns complete unprocessed duration");
+    near(simulation.matchState().matchClockSeconds, 0.0,
+         "failed adaptive attempts do not advance match clock");
+    near(simulation.ball().center.x, 0.0,
+         "failed adaptive attempts do not commit partial ball position");
+    near(simulation.ballBody().velocity.x, 4.0,
+         "failed adaptive attempts do not commit collision impulses");
+    near(simulation.players().front().capsule.segmentStart.x, 2.0,
+         "failed adaptive attempts do not commit player capsule movement");
+    const auto* motion = simulation.playerMotionState(41U);
+    expect(motion != nullptr, "motion state remains available after failed attempts");
+    if (motion != nullptr) {
+        near(motion->position.x, 2.0,
+             "failed adaptive attempts preserve player motion position");
+        near(motion->velocity.x, 0.0,
+             "failed adaptive attempts preserve player motion velocity");
+    }
+}
+
 }
 int main() {
     testTickIntegratesWorldAndMatchClockTogether();
@@ -376,6 +488,8 @@ int main() {
     testCollisionResolvedVelocityFeedsBackIntoPlayerMotion();
     testControlledPlayerReplayIsIndependentOfInputVectorOrder();
     testAdaptiveRetryDiscardsPartialAttemptAndConservesTickTime();
+    testControlledMotionClampsExactlyAtHalfTimeAndResumesSecondHalf();
+    testControlledMotionMinimumSubstepExhaustionDoesNotCommitFailedAttempt();
     if (failures != 0) {
         std::cerr << failures << " test assertion(s) failed\n";
         return 1;
