@@ -39,26 +39,53 @@ using IntervalVector = std::array<NumericInterval, 3>;
     const IntervalVector& acceleration, const IntervalVector& segment,
     const NumericInterval& segmentSquared, const NumericInterval& combinedRadius,
     long double duration, const NumericInterval& time) noexcept {
-    const auto t2 = square(time);
-    const auto half = point(0.5L);
+    if (!time.isValid() || !std::isfinite(duration) || duration < 0.0L) {
+        return std::nullopt;
+    }
+
+    // Centered mean-value enclosure for the relative trajectory. Evaluating
+    // r0 + v*t + 1/2*a*t^2 directly over a wide interval loses the cancellation
+    // near a turning point. The identity q(t)=q(m)+q'(I)*(t-m) is an outward-
+    // rounded enclosure for every t in I and remains valid for this quadratic.
+    const long double midpoint = time.lower + (time.upper - time.lower) * 0.5L;
+    const long double halfWidth = (time.upper - time.lower) * 0.5L;
+    if (!std::isfinite(midpoint) || !std::isfinite(halfWidth)) return std::nullopt;
+    const auto midpointI = point(midpoint);
+    const auto delta = detail::makeInterval(-halfWidth, halfWidth);
     const auto durationI = point(duration);
-    if (!t2 || !half || !durationI) return std::nullopt;
-    const auto duration2 = detail::intervalMultiply(*durationI, *durationI);
-    if (!duration2) return std::nullopt;
-    const auto linearScale = detail::intervalMultiply(*durationI, time);
-    const auto quadraticScale0 = detail::intervalMultiply(*half, *duration2);
-    if (!linearScale || !quadraticScale0) return std::nullopt;
-    const auto quadraticScale = detail::intervalMultiply(*quadraticScale0, *t2);
+    const auto half = point(0.5L);
+    if (!midpointI || !delta || !durationI || !half) return std::nullopt;
+
+    const auto durationSquared = detail::intervalMultiply(*durationI, *durationI);
+    const auto linearScale = detail::intervalMultiply(*durationI, *midpointI);
+    const auto quadraticScale0 = durationSquared
+        ? detail::intervalMultiply(*half, *durationSquared) : std::nullopt;
+    const auto midpointSquared = square(*midpointI);
+    const auto derivativeQuadraticScale = durationSquared
+        ? detail::intervalMultiply(*durationSquared, time) : std::nullopt;
+    if (!durationSquared || !linearScale || !quadraticScale0 ||
+        !midpointSquared || !derivativeQuadraticScale) return std::nullopt;
+    const auto quadraticScale = detail::intervalMultiply(*quadraticScale0, *midpointSquared);
     if (!quadraticScale) return std::nullopt;
 
     IntervalVector q{};
     for (std::size_t i = 0; i < 3; ++i) {
-        const auto linear = detail::intervalMultiply(relativeVelocity[i], *linearScale);
-        const auto quadratic = detail::intervalMultiply(acceleration[i], *quadraticScale);
-        if (!linear || !quadratic) return std::nullopt;
-        const auto value = sum3(relativeStart[i], *linear, *quadratic);
-        if (!value) return std::nullopt;
-        q[i] = *value;
+        const auto centerLinear = detail::intervalMultiply(relativeVelocity[i], *linearScale);
+        const auto centerQuadratic = detail::intervalMultiply(acceleration[i], *quadraticScale);
+        const auto velocityScale = detail::intervalMultiply(relativeVelocity[i], *durationI);
+        const auto accelerationScale = detail::intervalMultiply(
+            acceleration[i], *derivativeQuadraticScale);
+        if (!centerLinear || !centerQuadratic || !velocityScale || !accelerationScale) {
+            return std::nullopt;
+        }
+        const auto center = sum3(relativeStart[i], *centerLinear, *centerQuadratic);
+        const auto derivative = detail::intervalAdd(*velocityScale, *accelerationScale);
+        if (!center || !derivative) return std::nullopt;
+        const auto variation = detail::intervalMultiply(*derivative, *delta);
+        if (!variation) return std::nullopt;
+        const auto enclosure = detail::intervalAdd(*center, *variation);
+        if (!enclosure) return std::nullopt;
+        q[i] = *enclosure;
     }
 
     NumericInterval projection{0.0L, 0.0L};
