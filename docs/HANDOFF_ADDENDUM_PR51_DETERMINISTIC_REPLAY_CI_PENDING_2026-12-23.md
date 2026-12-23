@@ -656,3 +656,18 @@ The retry fixture must make a reception candidate exist only in a discarded atte
 3. If CI passes, record the second-recontact regression as covered.
 4. Continue the adaptive retry rollback fixture design.
 5. Keep PR #51 OPEN / DRAFT / NOT MERGED; no merge without explicit user approval.
+
+
+### CI #636 — workflow started on exact new HEAD
+- Run number: #636
+- Run ID: `51304055635`
+- Exact SHA: `ee4864790cf2e215ea3a9f498adf6a2b9ea6fe1c`
+- Job: `build-and-test`
+- Setup: PASS
+- Checkout: PASS
+- Configure: PASS
+- Build: IN PROGRESS at last poll
+- Test: PENDING
+- Overall conclusion: NOT YET AVAILABLE
+
+This run is associated with the exact new PR HEAD. Do not call it PASS until Build and Test both complete successfully.
