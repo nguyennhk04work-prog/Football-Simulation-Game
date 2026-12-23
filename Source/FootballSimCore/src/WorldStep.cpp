@@ -202,12 +202,15 @@ WorldStepResult stepWorld(const WorldStepInput& input) {
                         postNormalBall, postNormalPlayer, candidate.hit->contact,
                         candidate.normalResponse.impulseMagnitude, input.frictionCoefficient
                     );
+                    std::fprintf(stderr, "WS friction returned applied=%d\n", candidate.frictionResponse.applied ? 1 : 0);
                     candidate.ballVelocity = candidate.frictionResponse.applied
                         ? candidate.frictionResponse.firstVelocity
                         : candidate.normalResponse.firstVelocity;
+                    std::fprintf(stderr, "WS ball velocity assigned\n");
                     candidate.playerVelocity = candidate.frictionResponse.applied
                         ? candidate.frictionResponse.secondVelocity
                         : candidate.normalResponse.secondVelocity;
+                    std::fprintf(stderr, "WS player velocity assigned\n");
                     if (!candidate.normalResponse.applied &&
                         !candidate.frictionResponse.applied) {
                         const double inwardAcceleration =
@@ -220,6 +223,7 @@ WorldStepResult stepWorld(const WorldStepInput& input) {
                             );
                         }
                     }
+                    std::fprintf(stderr, "WS candidate response processing done\n");
                 }
             } else {
                 const Vec3 playerDisplacement =
