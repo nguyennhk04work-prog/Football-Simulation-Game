@@ -211,6 +211,23 @@ void testSweptSphereCapsuleCylinderHandlesExtremeFiniteGeometry() {
                    "large capsule cylinder contact remains on capsule surface");
     }
 
+    const double diagonalOffset = 3.0e200 / std::sqrt(2.0);
+    const auto oppositeExtremeObliqueSegment = sweepSphereAgainstCapsule(
+        {-diagonalOffset, diagonalOffset, 0.0}, {0.0, 0.0, 0.0}, 5.0e199,
+        {{-std::numeric_limits<double>::max(), -std::numeric_limits<double>::max(), 0.0},
+         { std::numeric_limits<double>::max(),  std::numeric_limits<double>::max(), 0.0},
+         5.0e199}
+    );
+    expect(oppositeExtremeObliqueSegment.has_value(),
+           "opposite-extreme oblique capsule retains finite radial sweep");
+    if (oppositeExtremeObliqueSegment) {
+        expect(std::abs(oppositeExtremeObliqueSegment->timeFraction - (2.0 / 3.0)) < 1.0e-12,
+               "opposite-extreme oblique capsule retains expected TOI");
+        expect(oppositeExtremeObliqueSegment->contact.normal.isFinite() &&
+               oppositeExtremeObliqueSegment->contact.point.isFinite(),
+               "opposite-extreme oblique capsule contact geometry remains finite");
+    }
+
     const double maximum = std::numeric_limits<double>::max();
     const auto oppositeExtremeSegment = sweepSphereAgainstCapsule(
         {0.0, 3.0e200, 0.0}, {0.0, 0.0, 0.0}, 5.0e199,
