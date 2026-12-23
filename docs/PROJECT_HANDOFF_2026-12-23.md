@@ -526,3 +526,62 @@ Copy this checklist into the next session and execute it:
 ---
 
 *End of snapshot. Update this document whenever repository state changes materially. Never rewrite historical CI evidence as if it applies to a later commit.*
+
+
+---
+
+## 11. Session revalidation addendum — 2026-12-23 (later session)
+
+This addendum supersedes earlier *current-state* statements in this snapshot where they conflict. Historical commit and CI evidence above remains historical evidence.
+
+### 11.1 Fresh GitHub state
+
+Re-queried open PR metadata:
+
+| PR | Head branch / SHA | Base branch / SHA | State |
+|---|---|---|---|
+| #33 | `fix/ccd-rounded-separating-contact-mainline` / `1afb38c9fec2633333fce17d46c1e856d1a8e2b0` | `main` / `49773f7f51d3a85d21612cf36a34d1d087d45bf5` | OPEN, DRAFT, unmerged, mergeable |
+| #34 | `feature/match-core-lifecycle` / `e58df3b13ee096c446c39e626d9fd8fadd93b88c` | `main` / `49773f7f51d3a85d21612cf36a34d1d087d45bf5` | OPEN, DRAFT, unmerged, mergeable |
+| #35 | `feature/match-simulation-tick` / `a7cc29c9c31b8f6480c9bdaa3272a116906f8e1f` | `feature/match-core-lifecycle` / `e58df3b13ee096c446c39e626d9fd8fadd93b88c` | OPEN, DRAFT, unmerged, mergeable |
+| #36 | `docs/comprehensive-project-handoff-2026-12-23` / `775793d302ea1b2bc9f52266520217d5ac486872` | `feature/match-simulation-tick` / `a7cc29c9c31b8f6480c9bdaa3272a116906f8e1f` | OPEN, DRAFT, unmerged, mergeable |
+
+PR #36's mergeability has changed from the earlier observed `false` to `true` on this fresh query. No merge was attempted. PR #33–#36 have no inline review threads in the fresh review-thread query; PR #36 has no submitted review records. This does not imply approval or readiness to merge.
+
+Fresh workflow-run lookup by exact recorded HEAD returned:
+- #33: run #581 / ID `51278294813`, completed SUCCESS.
+- #34: run #583 / ID `51278975412`, completed SUCCESS.
+- #35: run #586 / ID `51280031450`, completed SUCCESS.
+- #36: no workflow run returned for its documentation commit.
+
+The default-branch README was fetched again; its reported blob SHA is `c3ad35daae3cc2fd3797f67fc6bc33e88a47beb5`. The mainline SHA remains the base SHA reported by the current PR #33/#34 metadata above. No branch was changed and no PR was merged.
+
+### 11.2 Player Motion integration — source inspection findings
+
+The existing `PlayerMotion` implementation is a standalone 2D semi-implicit Euler integrator. It updates velocity using requested acceleration and braking, clamps speed, then advances position using the updated velocity; heading follows the shortest angular path under a turn-rate limit.
+
+The current `WorldStep` implementation:
+- represents players as 3D translating capsules with a 3D collision-body velocity;
+- treats each player's velocity as constant over the remaining WorldStep interval;
+- translates capsules by that velocity up to each ball contact and through the remaining interval;
+- can stop with `ContactIterationLimitReached` after positive partial elapsed time;
+- may change a player's 3D body velocity due to ball/player normal and friction impulses.
+
+Therefore a direct one-call-per-match-tick integration is unsafe: a full-tick PlayerMotion update can be committed even when WorldStep accepts only partial time, and copying PlayerMotion velocity back after WorldStep can erase collision response.
+
+### 11.3 Integration constraints / design gate
+
+Before implementation, the next feature must make these contracts explicit and test them:
+
+1. **Coordinate mapping:** define which world plane maps to PlayerMotion's Vec2 axes; preserve capsule vertical geometry and do not infer capsule rotation from heading.
+2. **State ownership:** keep player control intent and PlayerMotion heading/movement state in the match orchestration layer; keep collision-resolved 3D body velocity authoritative after WorldStep.
+3. **Time accounting:** use bounded fixed substeps, and commit movement state only for elapsed time accepted by WorldStep. A contact-iteration-limited substep must not advance heading, acceleration state, or match time beyond accepted elapsed time.
+4. **Collision feedback:** WorldStep's post-contact body velocity must be fed back into the persistent motion state; never overwrite it with a pre-contact candidate velocity.
+5. **Transactional behavior:** rejected WorldStep input must leave match clock, ball, capsules, body velocities, and motion/heading states unchanged.
+6. **Determinism:** stable player-ID association, deterministic control-intent order, replay tests, and exact elapsed/unprocessed time conservation.
+7. **Geometry scope:** heading currently does not rotate capsules. Any future orientation-aware capsule geometry is a separate physics feature and must not be claimed by this integration.
+
+A critical numerical detail remains: the current PlayerMotion step integrates over the full supplied `dt`, while WorldStep can terminate inside that interval. The implementation must define and test the partial-substep rule before code is merged; merely re-running the integrator for the shorter elapsed duration is not automatically equivalent to the trajectory WorldStep already simulated.
+
+### 11.4 Immediate next action
+
+Implement Player Motion Integration on a new feature branch based on the freshly verified PR #35 head, after settling the fixed-substep / partial-progress contract. Keep PR #34 → #35 dependency order intact. Do not merge PRs or modify `main` as part of this work. After code changes, run CI and verify the exact final head before updating this handoff again.
