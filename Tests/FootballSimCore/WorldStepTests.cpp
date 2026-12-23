@@ -270,7 +270,7 @@ void testAcceleratedWorldStepRespectsPlayerFiltersAndStableIds() {
            "accelerated curved-path collision respects mutual collision filters");
 
     WorldStepInput tied{1.0,{{-2.0,0.0,0.0},0.25},{{},1.0},{},
-                        {player(9,0.0,0.0),player(3,0.0,0.0)},0.0,0.0,1,42};
+                        {player(9,0.0,0.0),player(3,0.0,0.0)},1.0,0.0,1,42};
     tied.ballAcceleration={8.0,0.0,0.0};
     std::cerr << "SUB: tied scenario begin" << std::endl;
     WorldStepResult tiedResult{};
@@ -317,6 +317,14 @@ void testAcceleratedTouchingBallCanAccelerateAwayFromPlayer() {
            "ball advances away from the touching player");
 }
 
+void testAcceleratedInelasticImpactFailsFastOnUnsupportedRestingContact() {
+    WorldStepInput input{1.0,{{-2.0,0.0,0.0},0.25},{{},1.0},{},
+                         {player(1,0.0,0.0)},0.0,0.0,3,42};
+    input.ballAcceleration={8.0,0.0,0.0};
+    throws([&]{(void)stepWorld(input);},
+           "inelastic impact followed by inward acceleration fails explicitly until resting-contact solving is supported");
+}
+
 void testDuplicateIdsRejected() {
     WorldStepInput input{0.1, {{}, 0.25}, {{}, 1.0}, {},
                          {player(4, 1.0, 0.0), player(4, 2.0, 0.0)}, 0.0, 0.0, 2};
@@ -343,6 +351,7 @@ int main() {
     testAcceleratedRestingPlayerContactFailsFastUnderInwardAcceleration();
     testAcceleratedTouchingBallCanAccelerateAwayFromPlayer();
     testAcceleratedBallRejectsUnsupportedRestingContact();
+    testAcceleratedInelasticImpactFailsFastOnUnsupportedRestingContact();
     testDuplicateIdsRejected();
     if (failures != 0) { std::cerr << failures << " test assertion(s) failed\n"; return 1; }
     std::cout << "World step: all tests passed\n";
