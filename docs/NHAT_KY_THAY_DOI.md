@@ -599,3 +599,13 @@
 - Kiểm tra lại PR #18 và workflow run #441 (`51218857354`): GCC, Clang và MSVC đều SUCCESS. PR vẫn OPEN/DRAFT, chưa merge; không thực hiện merge.
 - Cập nhật QLDA-004 để thay nhận định CI pending đã lỗi thời bằng trạng thái kiểm chứng mới và ghi nhận phạm vi audit/giới hạn bằng chứng.
 - Commit trạng thái: `fd38aaf486094de9935d8f41d0e209687f4e3e28`.
+
+
+## CHG-097 — Physics PR dependency audit and restitution regression hardening (2026-12-23)
+
+- Rà soát PR #3–#18, base/head branches, head SHA, changed filenames và workflow runs. Xác định chuỗi DOC-094 → DOC-098 → DOC-099 → DOC-100 D2–D11; PR #8 là sibling branch, PR #7 là DOC-093 track riêng trên main.
+- Phát hiện PR #3 dựa trên `feat/doc093-interval-certified-ccd`, trong khi PR #7 dựa trên `main`; hai DOC-093 branch có CMake/CCD source layout khác nhau và cùng sửa WorldStep.cpp. Đánh dấu integration conflict risk, chưa merge.
+- Xác minh CI theo head SHA: PR #6, #8–#18 (head cũ của #18) đều có run SUCCESS; PR #7 head chưa có workflow run/status.
+- Review test D11 phát hiện thiếu assertion xác nhận restitution target trên từng contact. Đã thêm regression `v_rel,n(final) = -0.35 × v_rel,n(initial)` cho mỗi contact vào `Tests/FootballSimCore/ContactManifoldTests.cpp` trên PR #18.
+- Commit test mới: `aaf93b5a5391dd939e7e96ebfb774212fe09ef60`. Chưa có CI cho commit mới; run #441 chỉ xác nhận head cũ. PR #18 vẫn OPEN/DRAFT, không merge.
+- Cập nhật QLDA-004 với dependency graph, bằng chứng CI và cổng tích hợp/test còn mở.
