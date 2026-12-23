@@ -6,9 +6,17 @@
 #include <limits>
 #include <string_view>
 
+#if defined(_M_X64) || defined(__x86_64__) || defined(__SSE__) || \
+    (defined(_M_IX86_FP) && _M_IX86_FP >= 1)
+#include <xmmintrin.h>
+#define FOOTBALLSIM_TEST_HAS_MXCSR 1
+#endif
+
 using footballsim::detail::NumericInterval;
 using footballsim::detail::intervalAdd;
 using footballsim::detail::intervalEnvironmentSupported;
+using footballsim::detail::intervalFpcrEnvironmentSupported;
+using footballsim::detail::intervalMxcsrEnvironmentSupported;
 using footballsim::detail::intervalDivide;
 using footballsim::detail::intervalMultiply;
 using footballsim::detail::intervalSqrt;
@@ -139,6 +147,40 @@ void testLongDoubleToDoubleConversionRoundsOutward() {
     }
 }
 
+void testSubnormalControlModesFailClosed() {
+    expect(intervalMxcsrEnvironmentSupported(0U),
+           "MXCSR gradual-underflow round-to-nearest mode is supported");
+    expect(!intervalMxcsrEnvironmentSupported(1U << 15U),
+           "MXCSR FTZ mode is rejected");
+    expect(!intervalMxcsrEnvironmentSupported(1U << 6U),
+           "MXCSR DAZ mode is rejected");
+    expect(!intervalMxcsrEnvironmentSupported(1U << 13U),
+           "non-nearest MXCSR rounding mode is rejected");
+
+    expect(intervalFpcrEnvironmentSupported(0U),
+           "FPCR gradual-underflow round-to-nearest mode is supported");
+    expect(!intervalFpcrEnvironmentSupported(1ULL << 24U),
+           "AArch64 FPCR FZ mode is rejected");
+    expect(!intervalFpcrEnvironmentSupported(1ULL << 0U),
+           "AArch64 FPCR FIZ mode is rejected");
+    expect(!intervalFpcrEnvironmentSupported(1ULL << 22U),
+           "non-nearest AArch64 FPCR rounding mode is rejected");
+}
+
+void testRuntimeFlushToZeroModeFailsClosed() {
+#if defined(FOOTBALLSIM_TEST_HAS_MXCSR)
+    const unsigned int original = _mm_getcsr();
+    const unsigned int flushToZero = 1U << 15U;
+    _mm_setcsr(original | flushToZero);
+    const bool rejectedEnvironment = !intervalEnvironmentSupported();
+    const bool rejectedArithmetic =
+        !intervalAdd({1.0L, 1.0L}, {2.0L, 2.0L}).has_value();
+    _mm_setcsr(original);
+    expect(rejectedEnvironment && rejectedArithmetic,
+           "runtime MXCSR FTZ mode makes interval arithmetic fail closed");
+#endif
+}
+
 void testUnsupportedRoundingModeFailsClosed() {
     if (!intervalEnvironmentSupported()) return;
     const int previous = std::fegetround();
@@ -170,6 +212,8 @@ int main() {
     testOverflowAndSubnormalAreNotSilent();
     testMalformedOperandsFailClosed();
     testLongDoubleToDoubleConversionRoundsOutward();
+    testSubnormalControlModesFailClosed();
+    testRuntimeFlushToZeroModeFailsClosed();
     testUnsupportedRoundingModeFailsClosed();
     if (failures != 0) {
         std::cerr << failures << " interval arithmetic test(s) failed\n";
