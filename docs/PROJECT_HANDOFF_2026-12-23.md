@@ -1427,3 +1427,41 @@ Run #614 / ID `51288385447` completed SUCCESS for exact HEAD `7876b54a4ebf3c629a
 - PR #43 remains OPEN, DRAFT, mergeable, unmerged; 3 commits ahead of PR #42 base, zero behind.
 - PR #42 exact HEAD `fb07b7f8d6728f4f4d776c734220c1314085ab62` passed Run #613.
 - No merge and no main update.
+
+
+---
+
+## 30. Player decision execution through PlayerMotion — PR #44 (2026-12-23)
+
+### PR and dependency
+- PR #44: https://github.com/nguyennhk04work-prog/Football-Simulation-Game/pull/44
+- Branch: `feature/player-decision-execution`
+- Exact HEAD: `2fd9c9bb5f8fe3bf52fff744659886891cca121d`
+- Base: `feature/match-player-decisions` at `7876b54a4ebf3c629aaf2697fca215687e857be2`
+- Compare: 4 commits ahead, zero behind; 3 files changed.
+- OPEN, DRAFT, not merged. PR #43 remains OPEN/DRAFT/unmerged.
+- No merge and no main update.
+
+### Implementation
+- Added `MatchSimulation::executePlayerDecision` for players with configured PlayerMotion controllers.
+- Converts world-space action target into a MovementInput; never directly teleports position or writes velocity.
+- Far targets request acceleration in target direction, capped by configured `MovementConfig::maxAcceleration`.
+- Near targets use explicit caller-supplied `arrivalRadius` and `brakingDistance` to ramp braking.
+- Desired heading is derived from target direction.
+- HoldPosition target equals current position and therefore applies braking.
+- PlayerMotion remains authoritative for speed, acceleration, turn-rate and braking constraints.
+- Returns selected PlayerDecision plus generated MovementInput for observability.
+- No invented player movement attributes or default arrival/braking distances.
+- Ball kick/pass/trap execution is not included yet.
+
+### Regression
+- Far target -> bounded acceleration and actual velocity advancement through PlayerMotion.
+- Near target -> calibrated braking ramp and reduced velocity.
+- Reject missing controller and invalid distance calibration.
+- Existing perception, possession and decision integration regressions remain.
+
+### CI
+- Exact HEAD: `2fd9c9bb5f8fe3bf52fff744659886891cca121d`.
+- Poll exact-head PR CI and require Configure/Build/Test PASS.
+- PR #43 exact HEAD `7876b54a4ebf3c629aaf2697fca215687e857be2` passed Run #614.
+- PR #42 exact HEAD `fb07b7f8d6728f4f4d776c734220c1314085ab62` passed Run #613.
