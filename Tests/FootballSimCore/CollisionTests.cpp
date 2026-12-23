@@ -202,6 +202,43 @@ void testNormalImpulseDotProductAvoidsIntermediateOverflow() {
                "scaled normal dot product preserves the finite mathematical result");
 }
 
+void testNormalImpulseDoesNotReportRoundedAwayVelocityChanges() {
+    const double base = 1e308;
+    const double lower = std::nextafter(base, -std::numeric_limits<double>::infinity());
+    const double component = 1.0 / std::sqrt(6.0);
+    const auto result = resolveNormalImpulse(
+        {{lower, base, base}, 1.0},
+        {{0.0, 0.0, 0.0}, 0.0},
+        {{component, component, -2.0 * component}, {}, 0.0},
+        0.0
+    );
+    expect(result.impulseMagnitude > 0.0,
+           "mathematical normal impulse remains positive in the rounding-limit case");
+    expect(result.firstVelocity.x == lower &&
+           result.firstVelocity.y == base &&
+           result.firstVelocity.z == base,
+           "sub-ULP normal response leaves the representable velocity unchanged");
+    expect(!result.applied,
+           "normal response is not reported as applied when every velocity delta rounds to zero");
+}
+
+void testFrictionImpulseDoesNotReportRoundedAwayVelocityChanges() {
+    const double base = 1e308;
+    const double smallest = std::numeric_limits<double>::denorm_min();
+    const auto result = resolveFrictionImpulse(
+        {{base, 0.0, 0.0}, 1.0},
+        {{0.0, 0.0, 0.0}, 0.0},
+        {{0.0, 1.0, 0.0}, {}, 0.0},
+        smallest, 1.0
+    );
+    expect(result.impulseMagnitude == smallest,
+           "friction impulse remains positive at the subnormal Coulomb limit");
+    expect(result.firstVelocity.x == base && result.secondVelocity.x == 0.0,
+           "sub-ULP friction response leaves both velocities unchanged");
+    expect(!result.applied,
+           "friction response is not reported as applied when every velocity delta rounds to zero");
+}
+
 void testNormalImpulseEqualMassHeadOnAndMomentum() {
     const auto result = resolveNormalImpulse(
         {{2.0, 0.0, 0.0}, 1.0},
@@ -880,6 +917,8 @@ int main() {
     testNormalImpulsePreservesSubnormalAfterMassScaling();
     testNormalImpulseUnderflowIsReportedAsNoOp();
     testNormalImpulseDotProductAvoidsIntermediateOverflow();
+    testNormalImpulseDoesNotReportRoundedAwayVelocityChanges();
+    testFrictionImpulseDoesNotReportRoundedAwayVelocityChanges();
     testNormalImpulseEqualMassHeadOnAndMomentum();
     testNormalImpulseInelasticAndStaticBody();
     testNormalImpulseSkipsSeparatingAndBothStatic();
