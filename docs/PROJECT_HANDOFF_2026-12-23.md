@@ -1475,3 +1475,14 @@ Run #614 / ID `51288385447` completed SUCCESS for exact HEAD `7876b54a4ebf3c629a
 - Corrected both fixtures to call `simulation.kickOff()` before tick.
 - Corrected exact branch HEAD: `a5538ba9544edf72d168d01f2f83fd130c72c3b1`.
 - Re-run CI on this exact SHA; require Configure, Build and Test PASS.
+
+
+### PR #44 corrected exact-head CI confirmation
+
+Run #616 / ID `51288943363` completed SUCCESS for exact corrected HEAD `a5538ba9544edf72d168d01f2f83fd130c72c3b1`:
+- Configure PASS.
+- Build PASS.
+- Test PASS.
+- PR #44 remains OPEN, DRAFT, mergeable, unmerged; 4 commits ahead of PR #43 base, zero behind.
+- Run #615 is retained as historical failure caused by test fixtures missing kickoff; run #616 is authoritative for current HEAD.
+- No merge and no main update.
