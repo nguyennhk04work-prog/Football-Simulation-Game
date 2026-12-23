@@ -34,6 +34,42 @@ using IntervalVector = std::array<NumericInterval, 3>;
     return ab ? detail::intervalAdd(*ab, c) : std::nullopt;
 }
 
+[[nodiscard]] OptionalInterval clampedSegmentProjection(
+    const IntervalVector& relativePosition, const IntervalVector& segment,
+    const NumericInterval& segmentSquared) noexcept {
+    if (segmentSquared.upper <= 0.0L) return NumericInterval{0.0L, 0.0L};
+    if (segmentSquared.lower <= 0.0L) return std::nullopt;
+    const auto x = detail::intervalMultiply(relativePosition[0], segment[0]);
+    const auto y = detail::intervalMultiply(relativePosition[1], segment[1]);
+    const auto z = detail::intervalMultiply(relativePosition[2], segment[2]);
+    if (!x || !y || !z) return std::nullopt;
+    const auto numerator = sum3(*x, *y, *z);
+    if (!numerator) return std::nullopt;
+    const auto raw = detail::intervalDivide(*numerator, segmentSquared);
+    if (!raw) return std::nullopt;
+    if (raw->upper <= 0.0L) return NumericInterval{0.0L, 0.0L};
+    if (raw->lower >= 1.0L) return NumericInterval{1.0L, 1.0L};
+    return NumericInterval{std::max(0.0L, raw->lower),
+                           std::min(1.0L, raw->upper)};
+}
+
+[[nodiscard]] std::optional<IntervalVector> residualFromSegment(
+    const IntervalVector& relativePosition, const IntervalVector& segment,
+    const NumericInterval& segmentSquared) noexcept {
+    const auto projection = clampedSegmentProjection(
+        relativePosition, segment, segmentSquared);
+    if (!projection) return std::nullopt;
+    IntervalVector residual{};
+    for (std::size_t i = 0; i < 3; ++i) {
+        const auto along = detail::intervalMultiply(segment[i], *projection);
+        if (!along) return std::nullopt;
+        const auto value = detail::intervalSubtract(relativePosition[i], *along);
+        if (!value) return std::nullopt;
+        residual[i] = *value;
+    }
+    return residual;
+}
+
 [[nodiscard]] OptionalInterval evaluateClearance(
     const IntervalVector& relativeStart, const IntervalVector& relativeVelocity,
     const IntervalVector& acceleration, const IntervalVector& segment,
@@ -88,33 +124,11 @@ using IntervalVector = std::array<NumericInterval, 3>;
         q[i] = *enclosure;
     }
 
-    NumericInterval projection{0.0L, 0.0L};
-    if (segmentSquared.upper > 0.0L) {
-        if (segmentSquared.lower <= 0.0L) return std::nullopt;
-        const auto x = detail::intervalMultiply(q[0], segment[0]);
-        const auto y = detail::intervalMultiply(q[1], segment[1]);
-        const auto z = detail::intervalMultiply(q[2], segment[2]);
-        if (!x || !y || !z) return std::nullopt;
-        const auto numerator = sum3(*x, *y, *z);
-        if (!numerator) return std::nullopt;
-        const auto raw = detail::intervalDivide(*numerator, segmentSquared);
-        if (!raw) return std::nullopt;
-        if (raw->upper <= 0.0L) projection = {0.0L, 0.0L};
-        else if (raw->lower >= 1.0L) projection = {1.0L, 1.0L};
-        else projection = {std::max(0.0L, raw->lower), std::min(1.0L, raw->upper)};
-    }
-
-    IntervalVector residual{};
-    for (std::size_t i = 0; i < 3; ++i) {
-        const auto along = detail::intervalMultiply(segment[i], projection);
-        if (!along) return std::nullopt;
-        const auto value = detail::intervalSubtract(q[i], *along);
-        if (!value) return std::nullopt;
-        residual[i] = *value;
-    }
-    const auto xx = square(residual[0]);
-    const auto yy = square(residual[1]);
-    const auto zz = square(residual[2]);
+    const auto residual = residualFromSegment(q, segment, segmentSquared);
+    if (!residual) return std::nullopt;
+    const auto xx = square((*residual)[0]);
+    const auto yy = square((*residual)[1]);
+    const auto zz = square((*residual)[2]);
     const auto rr = detail::intervalMultiply(combinedRadius, combinedRadius);
     if (!xx || !yy || !zz || !rr) return std::nullopt;
     const auto distance2 = sum3(*xx, *yy, *zz);
@@ -218,9 +232,12 @@ CertifiedCCDResult queryCertifiedAcceleratedSphereAgainstTranslatingCapsule(
             initialVelocity.x == capsuleVelocity.x &&
             initialVelocity.y == capsuleVelocity.y &&
             initialVelocity.z == capsuleVelocity.z) {
-            const auto xa = detail::intervalMultiply(relativeStart[0], accelerationI[0]);
-            const auto ya = detail::intervalMultiply(relativeStart[1], accelerationI[1]);
-            const auto za = detail::intervalMultiply(relativeStart[2], accelerationI[2]);
+            const auto initialResidual = residualFromSegment(
+                relativeStart, segment, segmentSquared);
+            if (!initialResidual) return uncertainResult();
+            const auto xa = detail::intervalMultiply((*initialResidual)[0], accelerationI[0]);
+            const auto ya = detail::intervalMultiply((*initialResidual)[1], accelerationI[1]);
+            const auto za = detail::intervalMultiply((*initialResidual)[2], accelerationI[2]);
             if (!xa || !ya || !za) return uncertainResult();
             const auto radialAcceleration = sum3(*xa, *ya, *za);
             if (!radialAcceleration) return uncertainResult();
