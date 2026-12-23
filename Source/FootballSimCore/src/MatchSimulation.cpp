@@ -341,8 +341,12 @@ MatchSimulationTickResult MatchSimulation::tick(double deltaSeconds) {
                 *config_.ballPossession,
                 {ballPossession_, worldResult.elapsedSeconds, candidates});
             nextPossession = update.state;
+            // Retention is a tick-level status event: publish it only when
+            // no earlier possession event has already described this tick.
+            // Ownership-changing transitions are always retained in the stream.
             if (update.transition != BallPossessionTransition::None &&
-                update.transition != BallPossessionTransition::Retained) {
+                (update.transition != BallPossessionTransition::Retained ||
+                 possessionEvents.empty())) {
                 possessionEvents.push_back({
                     worldResult.elapsedSeconds,
                     update.transition,
@@ -490,8 +494,11 @@ MatchSimulationTickResult MatchSimulation::tick(double deltaSeconds) {
                         *config_.ballPossession,
                         {ballPossession_, worldResult.elapsedSeconds, candidates});
                     nextPossession = update.state;
+                    // Avoid appending a retention status after an earlier
+                    // possession event in this same tick/retry transaction.
                     if (update.transition != BallPossessionTransition::None &&
-                update.transition != BallPossessionTransition::Retained) {
+                        (update.transition != BallPossessionTransition::Retained ||
+                         nextPossessionEvents.empty())) {
                         nextPossessionEvents.push_back({
                             simulated + worldResult.elapsedSeconds,
                             update.transition,
