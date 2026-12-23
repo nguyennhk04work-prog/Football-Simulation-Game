@@ -1164,3 +1164,47 @@ Run #608 / ID `51286209205` completed SUCCESS for exact PR #38 HEAD `674e89e6b26
 ### Next engineering action
 
 Proceed with the next gameplay integration slice: add team identity to world/player controller state in a backward-compatible way and expose a MatchSimulation perception query that builds PlayerPerceptionInput from the authoritative committed world/motion state. Then add deterministic PlayerDecision action selection using those observations. Keep each slice in a PR stacked on the previous validated branch. Do not merge without explicit approval.
+
+
+---
+
+## 25. MatchSimulation-integrated player perception — PR #39 (2026-12-23)
+
+### PR and dependency
+- PR #39: https://github.com/nguyennhk04work-prog/Football-Simulation-Game/pull/39
+- Title: Integrate player perception with authoritative match state
+- Branch: `feature/match-player-perception`
+- HEAD: `c32c60e8c0113e7e42a279209fdd25ae88a9c112`
+- Base: `feature/player-perception-ai` at `674e89e6b26f976e63fb9f3bab924d087aee087b`
+- Compare: 4 commits ahead, zero behind; 4 files changed.
+- OPEN, DRAFT, mergeable, unmerged.
+- PR #38 remains OPEN, DRAFT, mergeable, unmerged. PR #37 remains OPEN, DRAFT, mergeable, unmerged. No merges.
+
+### Changes
+- Appended `teamId` to `WorldPlayerBody` after existing aggregate fields, preserving source compatibility for existing four-field aggregate initializers.
+- Added read-only `MatchSimulation::perceptionForPlayer(playerId, config)`.
+- Builds perception input from the authoritative committed ball state and player world bodies.
+- Uses the configured PlayerMotion runtime for controlled observer position, velocity and heading.
+- Uses capsule midpoint, planar body velocity and neutral +X heading for uncontrolled observers.
+- Carries stable team IDs into teammate/opponent classification.
+- Unknown observer IDs throw `std::out_of_range`; perception input/config validation is delegated to PlayerPerception.
+- No match/world mutation occurs during perception query.
+
+### Regression coverage
+- MatchSimulation perception uses authoritative ball position and velocity.
+- Controlled observer heading changes relative ball bearing.
+- Team IDs identify nearest teammate and nearest opponent.
+- Unknown observer ID is rejected.
+
+### CI
+- Run #609 / ID `51286543945` completed SUCCESS for exact HEAD `c32c60e8c0113e7e42a279209fdd25ae88a9c112`.
+- Configure PASS, Build PASS, Test PASS.
+- PR #39 remains OPEN, DRAFT, mergeable, unmerged.
+- Compare against PR #38 base: 4 ahead, 0 behind.
+- Main remains unchanged at the recorded common base `49773f7f51d3a85d21612cf36a34d1d087d45bf5`; PR #39 is stacked on PR #38, not on main.
+
+### Next
+- Implement deterministic PlayerDecision action selection using PlayerPerception, with explicit context/config and no invented player ratings or football-law assumptions.
+- Begin with a small action vocabulary (hold, move-to-ball, support, press) and deterministic priority/tie-break rules; passing/shooting should follow only after possession/action primitives are ready.
+- Add regression tests for each decision branch and input-order determinism.
+- Keep all PRs open/draft until explicit merge approval.
