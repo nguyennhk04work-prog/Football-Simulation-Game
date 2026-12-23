@@ -1148,3 +1148,12 @@ Trước khi thay đổi nội dung đã duyệt, kiểm tra sổ quyết địn
 - Đọc lại PR patch: test mới xác nhận từng contact có incoming normal speed âm và final relative normal speed bằng `-0.35` lần initial speed; giữ permutation invariance, shared-target aggregation, identity-stable impulses, momentum conservation và không tăng kinetic energy.
 - PR #18 vẫn OPEN/DRAFT, chưa merge. Không thay đổi runtime solver; chưa có bằng chứng gameplay calibration hoặc formal proof.
 - PR #7 DOC-093 interval primitives vẫn không có workflow run trên head `6da9e97bb5348f050132c052506b016d08da5a02`; strict floating-point flags correction chưa được CI xác minh. Đây là blocker riêng cần giải quyết trước tích hợp.
+
+
+## 17. CMake cleanup trên DOC-093 branch và CI gate — 2026-12-23
+
+- Trên PR #7 branch `feature/doc093-interval-primitives`, `CMakeLists.txt` có hai lần khai báo strict floating-point compile options cho `football_sim_core`; block thứ hai lặp lại chính các cờ đã có trong block đầu.
+- Đã xóa block lặp, giữ nguyên `-fno-fast-math`, `-ffp-contract=off` và `/fp:strict` trong khai báo compile options chính của library. Thay đổi không đổi semantics/build contract; chỉ loại bỏ khai báo dư thừa.
+- Commit cleanup: `b43bed75c5454e779eb506759cf27ad71a10797a`.
+- Sau commit, đã truy vấn workflow runs cho cả `pull_request` và `push`, cùng combined status; hiện chưa có run/check nào cho head mới. Không được tuyên bố CI PASS. PR #7 vẫn Draft.
+- Do PR #7 head chưa được CI xác minh, integration vào chuỗi DOC-094 / DOC-100 vẫn bị chặn; cần có CI ba compiler và review numerical contract trước khi merge.
