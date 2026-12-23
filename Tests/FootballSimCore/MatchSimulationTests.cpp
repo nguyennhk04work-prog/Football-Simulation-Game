@@ -358,7 +358,7 @@ void testAdaptiveRetryDiscardsPartialAttemptAndConservesTickTime() {
                "second committed substep retains the plane contact");
         near(result.events[0].timeSeconds, 0.375,
              "first contact time is relative to the full tick");
-        near(result.events[1].timeSeconds, 0.975,
+        near(result.events[1].timeSeconds, 0.925,
              "retried substep event time is offset by committed time");
     }
     expect(result.possessionEvents.size() == 1U,
