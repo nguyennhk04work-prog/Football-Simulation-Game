@@ -185,6 +185,23 @@ void testFrictionImpulseRejectsInvalidCoefficients() {
     }, "negative friction coefficient is rejected");
 }
 
+void testNormalImpulseDotProductAvoidsIntermediateOverflow() {
+    const double maximum = std::numeric_limits<double>::max();
+    const double component = 1.0 / std::sqrt(3.0);
+    const auto result = resolveNormalImpulse(
+        {{-maximum, -maximum, -maximum}, 1.0},
+        {{0.0, 0.0, 0.0}, 1.0},
+        {{component, component, -component}, {}, 0.0},
+        0.0
+    );
+    expect(result.applied,
+           "finite normal dot product is not rejected due to intermediate sum overflow");
+    expect(std::isfinite(result.impulseMagnitude),
+           "scaled normal dot product produces a finite impulse");
+    expectNear(result.impulseMagnitude / (component * maximum), 0.5,
+               "scaled normal dot product preserves the finite mathematical result");
+}
+
 void testNormalImpulseEqualMassHeadOnAndMomentum() {
     const auto result = resolveNormalImpulse(
         {{2.0, 0.0, 0.0}, 1.0},
@@ -862,6 +879,7 @@ int main() {
     testNormalImpulseAvoidsIntermediateNumeratorOverflow();
     testNormalImpulsePreservesSubnormalAfterMassScaling();
     testNormalImpulseUnderflowIsReportedAsNoOp();
+    testNormalImpulseDotProductAvoidsIntermediateOverflow();
     testNormalImpulseEqualMassHeadOnAndMomentum();
     testNormalImpulseInelasticAndStaticBody();
     testNormalImpulseSkipsSeparatingAndBothStatic();
