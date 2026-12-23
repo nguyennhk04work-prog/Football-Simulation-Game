@@ -1136,3 +1136,10 @@ This regression demonstrates that failed-attempt contact events are not committe
 - PR head confirmed as `e07d7c7331c512667661a4d36961072276ff60dd`.
 - At handoff update time, no new check-run had yet appeared for this HEAD. Inspect PR #51 check-runs and poll once created; require all 17/17 tests PASS.
 - No assertion changes, no merge.
+
+
+### CI #648 after refined retention policy
+- Run ID: `51307576606`; job ID: `158498088261`.
+- Exact HEAD: `e07d7c7331c512667661a4d36961072276ff60dd`.
+- Latest poll: job in progress; Configure IN PROGRESS; Build/Test PENDING.
+- Poll this run to terminal and inspect logs; do not treat as passed until all tests pass.
