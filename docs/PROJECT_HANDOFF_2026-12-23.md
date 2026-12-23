@@ -1026,7 +1026,7 @@ PR #37 follow-up implementation (work-budget hardening):
 - Added `MatchSimulationTickStatus` to distinguish ordinary completion, contact-iteration exhaustion, total tick work-budget exhaustion, and floating-point progress-invariant failure. The existing `worldStatus` remains available and retains its WorldStep-specific meaning.
 - Controlled ticks stop before starting a WorldStep attempt once the configured work budget is consumed. Already committed substeps remain committed; the failed/unstarted remainder is returned as unprocessed time.
 - Before committing a completed substep, the coordinator verifies positive elapsed time, strictly increasing accumulated simulated time, and strictly decreasing remaining requested time. If representable progress is impossible, it returns `ProgressInvariantViolation` without committing that attempt.
-- Added regression coverage for exact work-budget exhaustion, preservation of committed player/world/clock state, time conservation, and invalid zero-budget configuration.
+- Added regression coverage for exact work-budget exhaustion, preservation of committed player/world/clock state, time conservation, invalid zero-budget configuration, and a deliberately extreme large-request/tiny-substep case where floating-point subtraction cannot represent a decrease in remaining time.
 - Failed-attempt contact status is cleared if a later retry succeeds; the new tick-level status follows the final outcome rather than retaining a discarded attempt's failure.
 
 Validation still required:
