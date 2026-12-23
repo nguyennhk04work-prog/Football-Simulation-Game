@@ -1058,7 +1058,24 @@ Bounded-tick additions:
 
 CI:
 - Run #603 / ID `51285343525` completed SUCCESS for preceding HEAD `0d7cf402a993bb65d633116f68308d6df3576132`: Configure PASS, Build PASS, Test PASS.
-- Run #604 / ID `51285520002` is QUEUED for exact current HEAD `4bf20ecd9f48ea4df038dab2c70e8fd4f313790e`.
-- Run #603 must not be represented as validation of current HEAD. Poll #604 and inspect all job steps.
+- Run #604 / ID `51285520002` completed SUCCESS for exact current HEAD `4bf20ecd9f48ea4df038dab2c70e8fd4f313790e`: Configure PASS, Build PASS, Test PASS.
+- Run #603 remains historical validation of the immediately preceding HEAD only; run #604 is the authoritative CI evidence for the current implementation.
 
 PR description was refreshed to include the bounded-work contract and exact CI distinction. Do not merge.
+
+### Section 23 final exact-head CI confirmation
+
+Run #604 / ID `51285520002` has completed SUCCESS for exact PR #37 HEAD `4bf20ecd9f48ea4df038dab2c70e8fd4f313790e`:
+- Configure: SUCCESS.
+- Build: SUCCESS.
+- Test: SUCCESS.
+- Final PR metadata: OPEN, DRAFT, mergeable, unmerged.
+- Base SHA remains `a7cc29c9c31b8f6480c9bdaa3272a116906f8e1f`.
+- PR remains 25 commits ahead of base and zero behind.
+- No merge and no main update.
+
+Bounded controlled-tick work and floating-point progress regression coverage now pass the repository's current CI suite. This is build/test evidence only; no claim of complete or playable football gameplay is made.
+
+### Next development phase — PR #38
+
+Move from simulation stability hardening to gameplay intelligence. First slice: deterministic PlayerPerception / spatial awareness, built on the stable player IDs and motion state already available. Inspect existing ball/player observation APIs before defining new types. Keep PR #38 stacked on PR #37's branch; do not merge either PR without explicit authorization. Follow with decision/action selection, possession, passing and shooting.
