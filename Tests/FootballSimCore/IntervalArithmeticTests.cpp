@@ -14,6 +14,8 @@ using footballsim::detail::intervalMultiply;
 using footballsim::detail::intervalSqrt;
 using footballsim::detail::intervalSubtract;
 using footballsim::detail::makeInterval;
+using footballsim::detail::roundDownToDouble;
+using footballsim::detail::roundUpToDouble;
 
 namespace {
 int failures = 0;
@@ -92,6 +94,44 @@ void testMalformedOperandsFailClosed() {
            "non-finite interval operand is rejected");
 }
 
+void testLongDoubleToDoubleConversionRoundsOutward() {
+    const long double positive = 1.0L + std::ldexp(1.0L, -60);
+    const auto positiveLower = roundDownToDouble(positive);
+    const auto positiveUpper = roundUpToDouble(positive);
+    expect(positiveLower && positiveUpper &&
+           static_cast<long double>(*positiveLower) <= positive &&
+           static_cast<long double>(*positiveUpper) >= positive,
+           "TOI lower/upper conversion encloses a positive long-double value");
+
+    const long double negative = -1.0L - std::ldexp(1.0L, -60);
+    const auto negativeLower = roundDownToDouble(negative);
+    const auto negativeUpper = roundUpToDouble(negative);
+    expect(negativeLower && negativeUpper &&
+           static_cast<long double>(*negativeLower) <= negative &&
+           static_cast<long double>(*negativeUpper) >= negative,
+           "TOI lower/upper conversion encloses a negative long-double value");
+
+    if constexpr (std::numeric_limits<long double>::digits >
+                  std::numeric_limits<double>::digits) {
+        expect(positiveLower && *positiveLower == 1.0,
+               "lower conversion rounds down when nearest double is below the value");
+        expect(positiveUpper &&
+               *positiveUpper == std::nextafter(1.0, 2.0),
+               "upper conversion rounds up when nearest double is below the value");
+        expect(negativeLower &&
+               *negativeLower == std::nextafter(-1.0, -2.0),
+               "negative lower conversion rounds toward negative infinity");
+        expect(negativeUpper && *negativeUpper == -1.0,
+               "negative upper conversion rounds toward positive infinity");
+    }
+    expect(!roundDownToDouble(std::numeric_limits<long double>::infinity()),
+           "non-finite lower conversion is rejected");
+    expect(!roundUpToDouble(std::numeric_limits<long double>::quiet_NaN()),
+           "NaN upper conversion is rejected");
+    expect(!roundUpToDouble(std::numeric_limits<long double>::max()),
+           "out-of-range upper conversion is rejected");
+}
+
 void testUnsupportedRoundingModeFailsClosed() {
     if (!intervalEnvironmentSupported()) return;
     const int previous = std::fegetround();
@@ -122,6 +162,7 @@ int main() {
     testSquareRootRejectsNegativeAndEnclosesBounds();
     testOverflowAndSubnormalAreNotSilent();
     testMalformedOperandsFailClosed();
+    testLongDoubleToDoubleConversionRoundsOutward();
     testUnsupportedRoundingModeFailsClosed();
     if (failures != 0) {
         std::cerr << failures << " interval arithmetic test(s) failed\n";
