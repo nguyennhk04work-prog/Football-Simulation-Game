@@ -44,7 +44,7 @@ void testPropagationEnclosesBothTimeEndpoints() {
     expect(result.has_value(), "finite TOI bracket propagates successfully");
     if (!result) return;
 
-    const long double times[] = {0.25L, 0.5L};
+    const long double times[] = {0.25L, 0.375L, 0.5L};
     for (const long double t : times) {
         const long double expectedX = 1.0L + 4.0L*t + 0.5L*2.0L*t*t;
         const long double expectedY = 2.0L - 2.0L*t + 0.5L*4.0L*t*t;
@@ -108,8 +108,8 @@ void testOverflowFailsClosed() {
 
 int main() {
     if (!intervalEnvironmentSupported()) {
-        std::cout << "Interval environment unsupported; test skipped\n";
-        return 77;
+        std::cerr << "Interval environment unsupported; certified kinematics test cannot run\n";
+        return 1;
     }
     testPointConversionPreservesRepresentedInputs();
     testPropagationEnclosesBothTimeEndpoints();
