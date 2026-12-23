@@ -186,3 +186,22 @@ Next:
 2. If it fails, fetch logs and fix only on PR #51 branch.
 3. If it passes, continue current-owner/opponent and simultaneous-contact coverage.
 4. Keep adaptive retry rollback and multi-substep contact tests as separate work items.
+
+
+### CI #632 — PASS on corrected exact HEAD
+- Run number: #632
+- Run ID: `51300267865`
+- Exact PR HEAD SHA: `72ddcbfe171fdd49da2e2aa783892a80c7cb2a7f`
+- Workflow: C++ Simulation Core
+- Job: `build-and-test` — completed / success
+- Configure: PASS
+- Build: PASS
+- Test: PASS
+
+The corrected retained-possession competing-contact regression passes on the exact latest PR HEAD. CI #630 remains a recorded failed run for the earlier invalid test fixture and is superseded by the corrected test commit and CI #632.
+
+### Current verified PR state
+- OPEN / DRAFT / NOT MERGED
+- HEAD: `72ddcbfe171fdd49da2e2aa783892a80c7cb2a7f`
+- Mergeable: true
+- No merge action performed.
