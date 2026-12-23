@@ -1321,3 +1321,14 @@ Run #611 / ID `51287198337` completed SUCCESS for exact corrected HEAD `00931a86
 - Feed authoritative possession team ID into PlayerDecision context.
 - Then add MatchSimulation decision query and later action execution through PlayerMotion/BallInteraction.
 - Keep PRs #37–#41 open/draft; no merge without explicit approval.
+
+
+### PR #41 exact-head CI confirmation
+
+Run #612 / ID `51287558701` completed SUCCESS for exact HEAD `4fa1c3e3737b684653ce5214305a96f4387ba344`:
+- Configure PASS.
+- Build PASS.
+- Test PASS.
+- PR #41 remains OPEN, DRAFT, mergeable, unmerged; 5 commits ahead of PR #40 base, zero behind.
+- PR #40 exact HEAD `00931a865f15e895710c705c0af49fef83696204` remains validated by run #611.
+- No merge and no main update.
