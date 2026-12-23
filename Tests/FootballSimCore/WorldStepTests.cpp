@@ -228,6 +228,31 @@ void testAcceleratedOverlappingPlaneSeparatingThenReturningFailsClosed() {
          "unresolved separating-overlap scenario preserves ball state");
 }
 
+void testAcceleratedOverlappingPlaneWithTangentialMotionFailsClosed() {
+    WorldStepInput input{1.0, {{0.0, 0.0, 0.49}, 0.5}, {{1.0, 0.0, 0.0}, 1.0},
+                         {}, {}, 1.0, 0.0, 4, 42};
+    input.staticPlane = PlaneCollider{{0.0, 0.0, 1.0}, 0.0};
+    const auto result = stepWorld(input);
+    expect(result.status == WorldStepStatus::UncertainCCD,
+           "persistent plane overlap with tangential motion fails closed");
+    near(result.elapsedSeconds, 0.0,
+         "tangential plane overlap does not advance simulated time");
+    near(result.remainingSeconds, input.durationSeconds,
+         "tangential plane overlap preserves the full interval");
+}
+
+void testAcceleratedOverlappingCapsuleWithTangentialMotionFailsClosed() {
+    WorldStepInput input{1.0, {{-0.49, 0.0, 0.0}, 0.25}, {{0.0, 1.0, 0.0}, 1.0},
+                         {}, {player(1, 0.0, 0.0)}, 1.0, 0.0, 4, 42};
+    const auto result = stepWorld(input);
+    expect(result.status == WorldStepStatus::UncertainCCD,
+           "persistent capsule overlap with tangential motion fails closed");
+    near(result.elapsedSeconds, 0.0,
+         "tangential capsule overlap does not advance simulated time");
+    near(result.remainingSeconds, input.durationSeconds,
+         "tangential capsule overlap preserves the full interval");
+}
+
 void testAcceleratedBallPlayerContactUsesCurvedTrajectory() {
     WorldStepInput input{1.0, {{-2.0, 0.0, 0.0}, 0.25}, {{}, 1.0},
                          {}, {player(1, 0.0, 0.0)}, 1.0, 0.0, 4, 42};
@@ -376,6 +401,8 @@ int main() {
     testPlaneValidationRejectsInvalidNormal();
     testAcceleratedBallPlaneImpactsAndRemainder();
     testAcceleratedOverlappingPlaneSeparatingThenReturningFailsClosed();
+    testAcceleratedOverlappingPlaneWithTangentialMotionFailsClosed();
+    testAcceleratedOverlappingCapsuleWithTangentialMotionFailsClosed();
     testAcceleratedBallPlayerContactUsesCurvedTrajectory();
     testAcceleratedWorldStepSchedulesEarliestMixedPlayerAndPlaneContact();
     testAcceleratedWorldStepRespectsPlayerFiltersAndStableIds();
