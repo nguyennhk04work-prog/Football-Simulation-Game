@@ -1,7 +1,7 @@
 # QLDA-004 — Báo cáo trạng thái dự án
 
 - **Mã tài liệu:** QLDA-004
-- **Phiên bản:** 1.3.21
+- **Phiên bản:** 1.3.22
 - **Trạng thái:** ĐÃ ĐỐI CHIẾU LẠI VỚI MAIN, CÁC PR VÀ CI TẠI THỜI ĐIỂM 2026-12-23
 - **Ngày cập nhật:** 2026-12-23
 - **Mục đích:** Điểm bắt đầu nhanh cho mọi cuộc trò chuyện và phiên làm việc mới.
@@ -1088,9 +1088,11 @@ Trước khi thay đổi nội dung đã duyệt, kiểm tra sổ quyết địn
 - Đã kiểm tra repository `main`, README, sổ quyết định, roadmap, kiến trúc kỹ thuật, kế hoạch prototype, đặc tả AI, trạng thái dự án và lịch sử commit gần nhất.
 - Đã mở workbook AUD-002 V2.1 trong Project: 39 sheet; 88 thuộc tính/88 mapping; đối chiếu cấu trúc 88/88; 0/88 empirical validation; chưa có DDL/DB integration và runtime binding vẫn khóa. Workbook chưa được xác nhận là binary đã commit lên GitHub.
 - Trạng thái kỹ thuật mới nhất trên `main`: DOC-092/DEC-028 đã triển khai accelerated ball–translating capsule CCD và World-Step ở mức IMPLEMENTED CANDIDATE; CI #111/#114/#115/#117/#118 được ghi nhận SUCCESS, 7/7 CTest suites.
-- Điểm dừng hiện tại là DOC-093 v0.1.0 — đề xuất numerical certification, trạng thái PROPOSAL — CHỜ PROJECT OWNER DUYỆT. Chưa thay đổi runtime/API/behavior; không được triển khai interval solver hoặc đổi hợp đồng World-Step trước khi có phê duyệt rõ.
+- DOC-093 đã được Project Owner duyệt bốn nguyên tắc triển khai (DEC-029 được ghi nhận trên các nhánh PR #2 và PR #7). Tuy nhiên, `main` tại snapshot kiểm toán vẫn chưa đồng bộ DOC-093/DEC-029; hai nhánh PR #2 và PR #7 là hai triển khai độc lập, chưa merge và chưa được chứng nhận production. Không coi trạng thái PROPOSAL cũ trên `main` là quyết định mới nhất; cũng không coi implementation candidate là đã nghiệm thu.
+- PR #19 trên nhánh `audit/project-wide-review-2026-12-23` đã nâng CI C++ lên GCC/Clang/MSVC và sửa lỗi CCD accelerated initial-overlap/separating-contact. Run #452 SUCCESS; 7/7 CTest suites pass trên cả ba toolchain. PR #19 vẫn OPEN/DRAFT/UNMERGED; code đã test ở commit `fd78bcfab323b426332ae978746e5e843a5cee2e`, các commit tiếp theo chỉ sửa tài liệu.
+- Kiểm toán tìm thấy DOC-016 metadata mismatch (đã sửa trên PR #19 branch) và DOC-074 catalogue stale version/coverage (đã sửa trên PR #19 branch). AUD-002 workbook V2.1 còn thiếu revision record nội bộ V2.1 và nhiều trường đo lường/provenance đang dùng template chung; cần hoàn thiện có kiểm soát.
 - Phần ngữ cảnh hội thoại dự án đang hiển thị đã được đối chiếu; không tuyên bố đã đọc toàn văn các cuộc trò chuyện cũ không được cung cấp trong ngữ cảnh.
-- Bước tiếp theo: project owner quyết định bốn điểm trong Mục 8 DOC-093. Sau khi được duyệt mới lập implementation plan chi tiết, cập nhật DOC-092/DOC-093 và triển khai theo từng lát có kiểm thử.
+- Bước tiếp theo: line-by-line reconcile PR #2/#7; hoàn thiện version history workbook AUD-002 và review từng measurement contract; sau đó review/merge PR #19 và tiếp tục Phase D11 theo PR #18. Không tự merge.
 
 ## 13. Snapshot nhánh công việc Phase D11 — PR #18 (2026-12-23)
 
@@ -1111,6 +1113,10 @@ Trước khi thay đổi nội dung đã duyệt, kiểm tra sổ quyết địn
 
 
 ## 14. Kết quả đối chiếu kiểm toán toàn dự án — 2026-12-23
+
+- PR #19 đã đạt CI run #452: GCC/Clang/MSVC, mỗi toolchain 7/7 CTest PASS. PR vẫn Draft/unmerged; commit `fd78bcf` là code snapshot đã được test, các commit docs sau đó không thay đổi source/test/workflow.
+- Đã đồng bộ trên nhánh kiểm toán: DOC-016 phiên bản body/header 1.14.0; DOC-074 trong DOC-009 từ 0.2.2/10-of-67 stale thành 0.3.0/50-of-67 production executable plus 17 draft fixture-backed. Chưa merge vào main.
+- AUD-002 workbook V2.1 được kiểm tra cấu trúc: 88/88 mapping và 88/88 trace IDs khớp; 0/88 empirical validation, G01 structural pass, G02–G09 pending/unrun, G10 locked. Workbook vẫn có internal revision metadata chỉ tới V2.0; 88 measurement rows còn dùng 11 templates cho nhiều trường chung và cần review domain/provenance.
 
 - Đã đối chiếu lại snapshot `main`, README, CMake, World-Step source/tests, CI workflow, DOC-074, roadmap, danh mục tài liệu, PR #2, #7, #17 và #18.
 - PR #18 vẫn OPEN/DRAFT/UNMERGED; head SHA `8a535bf5f1d389db1e9e5b985b9a671bcdaae2c6`. CI #441 đã PASS trên GCC/Clang/MSVC. Phạm vi PR chỉ thêm một regression test cho restitution 0.35 trên synthetic mixed shared/distinct target network.
