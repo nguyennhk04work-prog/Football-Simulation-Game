@@ -1582,3 +1582,51 @@ Run #618 / ID `51289921020` completed SUCCESS for exact HEAD `f3f97ae41a0a63aaba
 - PR #46 remains OPEN, DRAFT, mergeable, unmerged; 5 commits ahead of PR #45 base, zero behind.
 - PR #45 exact HEAD `4ced53117a0b4e3e8d0d28da1fadc27dbf3b61ee` passed Run #617.
 - Main remains `49773f7f51d3a85d21612cf36a34d1d087d45bf5`; no merge and no main update.
+
+
+---
+
+## PR #47 — Authoritative Match Pass Execution (2026-12-23)
+
+- URL: https://github.com/nguyennhk04work-prog/Football-Simulation-Game/pull/47
+- Branch: `feature/match-pass-execution`
+- Exact HEAD at implementation handoff: `da7a6d34432a97525fa1b5d48f9a0cf5b10f1bbe`
+- Base: `feature/pass-target-selection` at `f3f97ae41a0a63aabab49a5458d1ce3c21125dc8` (PR #46 exact HEAD).
+- PR metadata: OPEN, DRAFT, not merged. The PR creation response reported mergeable=false while GitHub computes mergeability; re-fetch before any integration decision.
+- CI: no workflow run was returned yet for exact HEAD `da7a6d34432a97525fa1b5d48f9a0cf5b10f1bbe`. Do not claim validation until a new exact-head run completes Configure/Build/Test.
+- Main remains unchanged; no PR merged.
+
+### Implementation
+- Added `PassExecutionConfig` and `MatchPassExecutionResult`.
+- Added `MatchSimulation::executePass(playerId, config)`.
+- Requires configured authoritative possession and exact current owner.
+- Derives passer team and position from current WorldPlayerBody state.
+- Builds perception internally through `perceptionForPlayer`; caller cannot supply a receiver ID or spoof a team.
+- Uses PR #46 deterministic `selectPassTarget` against visible teammate observations.
+- Revalidates selected receiver against authoritative world state and same-team identity; rejects self-target.
+- Computes horizontal pass direction from current ball position toward selected receiver world position.
+- Horizontal impulse magnitude, vertical loft impulse, ball mass, perception range/FOV and tactical selection calibration are explicit caller-supplied values.
+- Routes the physical action through existing `executeBallAction` / `applyBallAction` (BallInteraction).
+- Authoritative ball velocity is updated only by the applied impulse; ball position is not teleported.
+- Possession is released only when a non-zero pass impulse is successfully applied.
+- No eligible receiver returns an empty selection and no state mutation.
+- No pass trajectory, flight-time interception, receiver trapping/catching or pass reception is included yet.
+
+### Regression tests
+- Successful same-team receiver selection and pass execution.
+- Horizontal impulse divided by explicit ball mass.
+- Explicit loft impulse.
+- Ball position unchanged (no teleport).
+- Possession release on successful pass.
+- Unauthorized passer rejection with velocity/possession unchanged.
+- No eligible receiver no-op.
+- Opponent-clearance obstruction rejection with no mutation.
+- Invalid negative impulse calibration rejection with no mutation.
+- Additional deterministic input-permutation coverage already exists in PR #46 PassSelection tests.
+
+### Next actions
+1. Poll workflow runs for exact PR #47 HEAD `da7a6d34432a97525fa1b5d48f9a0cf5b10f1bbe`; require Configure, Build and Test PASS.
+2. If CI fails, inspect exact failed job/log, fix only on `feature/match-pass-execution`, and validate the corrected SHA with a fresh run.
+3. Re-fetch PR #47 metadata and exact-head workflow after validation.
+4. Update this handoff with the final validated SHA and run ID, then fetch it back to verify.
+5. Next planned feature after PR #47: deterministic shooting target selection (PR #48), followed by shooting execution (PR #49).
