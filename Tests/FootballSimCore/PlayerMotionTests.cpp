@@ -37,6 +37,18 @@ void expectThrows(Callable&& callable, std::string_view message) {
     }
 }
 
+template <typename Callable>
+void expectOverflow(Callable&& callable, std::string_view message) {
+    try {
+        callable();
+        expect(false, message);
+    } catch (const std::overflow_error&) {
+        // The numerical contract specifically requires overflow rejection.
+    } catch (const std::exception&) {
+        expect(false, message);
+    }
+}
+
 void testSemiImplicitIntegration() {
     const PlayerMotionSimulator simulator({10.0, 20.0});
     const auto next = simulator.step(
@@ -213,7 +225,7 @@ void testMagnitudeClampHandlesFiniteComponentsWhoseNormOverflows() {
 void testAccelerationIntegrationRejectsOverflowBeforeProducingInvalidVelocity() {
     const double maximum = std::numeric_limits<double>::max();
     const PlayerMotionSimulator simulator({maximum, maximum});
-    expectThrows([&] {
+    expectOverflow([&] {
         (void)simulator.step({}, {{maximum, 0.0}}, maximum);
     }, "finite acceleration and timestep whose product overflows are rejected");
 }
@@ -221,7 +233,7 @@ void testAccelerationIntegrationRejectsOverflowBeforeProducingInvalidVelocity() 
 void testVelocityAndPositionAdditionOverflowAreRejected() {
     const double maximum = std::numeric_limits<double>::max();
     const PlayerMotionSimulator velocitySimulator({maximum, maximum});
-    expectThrows([&] {
+    expectOverflow([&] {
         (void)velocitySimulator.step(
             {{}, {maximum, 0.0}},
             {{maximum, 0.0}},
@@ -230,7 +242,7 @@ void testVelocityAndPositionAdditionOverflowAreRejected() {
     }, "velocity addition overflow is rejected before clamping");
 
     const PlayerMotionSimulator positionSimulator({0.0, maximum});
-    expectThrows([&] {
+    expectOverflow([&] {
         (void)positionSimulator.step(
             {{maximum, 0.0}, {maximum / 2.0, 0.0}},
             {},
@@ -242,7 +254,7 @@ void testVelocityAndPositionAdditionOverflowAreRejected() {
 void testPositionIntegrationRejectsOverflow() {
     const double maximum = std::numeric_limits<double>::max();
     const PlayerMotionSimulator simulator({0.0, maximum});
-    expectThrows([&] {
+    expectOverflow([&] {
         (void)simulator.step(
             {{maximum, 0.0}, {maximum, 0.0}},
             {},
