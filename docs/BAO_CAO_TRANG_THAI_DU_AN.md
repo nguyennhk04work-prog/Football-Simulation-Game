@@ -1157,3 +1157,16 @@ Trước khi thay đổi nội dung đã duyệt, kiểm tra sổ quyết địn
 - Commit cleanup: `b43bed75c5454e779eb506759cf27ad71a10797a`.
 - Sau commit, đã truy vấn workflow runs cho cả `pull_request` và `push`, cùng combined status; hiện chưa có run/check nào cho head mới. Không được tuyên bố CI PASS. PR #7 vẫn Draft.
 - Do PR #7 head chưa được CI xác minh, integration vào chuỗi DOC-094 / DOC-100 vẫn bị chặn; cần có CI ba compiler và review numerical contract trước khi merge.
+
+
+## 10. Snapshot điều phối và liên tục phiên — 2026-12-23
+
+Bộ tài liệu đề xuất DOC-095 đến DOC-098 đã được tạo trên branch `docs/project-source-of-truth-and-continuity`:
+- DOC-095: nguồn sự thật, tầm nhìn, trạng thái baseline và nguyên tắc tự chủ kỹ thuật.
+- DOC-096: quy trình bắt buộc để mọi phiên mới nạp tài liệu, xác minh GitHub và bàn giao.
+- DOC-097: lộ trình thực thi theo vertical slice, từ first playable match tới release.
+- DOC-098: mẫu handoff độc lập cho phiên tiếp theo.
+
+**GitHub snapshot đã xác minh:** default branch `main`, HEAD `49773f7f51d3a85d21612cf36a34d1d087d45bf5` tại thời điểm tạo tài liệu. `main` có CMake C++ simulation core và các test suites; chưa thấy Unreal `.uproject`, packaged game hoặc bằng chứng trận đấu hoàn chỉnh có thể chơi. Các PR physics đang mở là branch/PR riêng, không được tính là đã tích hợp vào main.
+
+**Trạng thái thay đổi tài liệu:** branch DOC-095–098 đã có commit GitHub; README, danh mục và nhật ký thay đổi được cập nhật trên branch. Chưa merge vào `main`; chưa chạy CI cho thay đổi chỉ gồm Markdown. Việc tiếp theo là review tính nhất quán, tạo PR, kiểm tra CI/checks và chỉ merge theo quy chế phê duyệt hiện hành.
