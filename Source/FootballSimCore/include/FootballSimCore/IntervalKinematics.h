@@ -64,6 +64,116 @@ struct IntervalKinematicState {
     return result;
 }
 
+struct IntervalContactGeometry {
+    IntervalVector3 normal{};
+    IntervalVector3 capsuleAxisPoint{};
+    IntervalVector3 capsuleSurfacePoint{};
+};
+
+// Computes conservative contact geometry only when the entire input enclosure
+// stays in one capsule feature region and the separation length is proven > 0.
+// An unresolved cap/body transition or zero-length normal fails closed.
+[[nodiscard]] inline std::optional<IntervalContactGeometry>
+encloseSphereCapsuleContactGeometry(
+    const IntervalVector3& sphereCenter,
+    const IntervalVector3& capsuleStart,
+    const IntervalVector3& capsuleEnd,
+    const NumericInterval& capsuleRadius) noexcept {
+    if (!intervalEnvironmentSupported() || !sphereCenter.isValid() ||
+        !capsuleStart.isValid() || !capsuleEnd.isValid() ||
+        !capsuleRadius.isValid() || capsuleRadius.lower <= 0.0L) {
+        return std::nullopt;
+    }
+    const NumericInterval* center[] = {
+        &sphereCenter.x, &sphereCenter.y, &sphereCenter.z
+    };
+    const NumericInterval* start[] = {
+        &capsuleStart.x, &capsuleStart.y, &capsuleStart.z
+    };
+    const NumericInterval* end[] = {
+        &capsuleEnd.x, &capsuleEnd.y, &capsuleEnd.z
+    };
+    IntervalVector3 axis{}, relative{};
+    NumericInterval* axisOut[] = {&axis.x, &axis.y, &axis.z};
+    NumericInterval* relativeOut[] = {&relative.x, &relative.y, &relative.z};
+    std::optional<NumericInterval> segmentSquared = makeInterval(0.0L, 0.0L);
+    for (std::size_t i = 0; i < 3; ++i) {
+        const auto d = intervalSubtract(*end[i], *start[i]);
+        const auto r = intervalSubtract(*center[i], *start[i]);
+        if (!d || !r) return std::nullopt;
+        *axisOut[i] = *d;
+        *relativeOut[i] = *r;
+        const auto componentSquared = intervalMultiply(*d, *d);
+        segmentSquared = componentSquared && segmentSquared
+            ? intervalAdd(*segmentSquared, *componentSquared) : std::nullopt;
+        if (!segmentSquared) return std::nullopt;
+    }
+
+    NumericInterval projection{0.0L, 0.0L};
+    if (segmentSquared->upper > 0.0L) {
+        if (segmentSquared->lower <= 0.0L) return std::nullopt;
+        std::optional<NumericInterval> numerator = makeInterval(0.0L, 0.0L);
+        const NumericInterval* rel[] = {&relative.x, &relative.y, &relative.z};
+        const NumericInterval* seg[] = {&axis.x, &axis.y, &axis.z};
+        for (std::size_t i = 0; i < 3; ++i) {
+            const auto product = intervalMultiply(*rel[i], *seg[i]);
+            numerator = product && numerator
+                ? intervalAdd(*numerator, *product) : std::nullopt;
+            if (!numerator) return std::nullopt;
+        }
+        const auto raw = intervalDivide(*numerator, *segmentSquared);
+        if (!raw) return std::nullopt;
+        if (raw->upper <= 0.0L) projection = {0.0L, 0.0L};
+        else if (raw->lower >= 1.0L) projection = {1.0L, 1.0L};
+        else if (raw->lower >= 0.0L && raw->upper <= 1.0L)
+            projection = *raw;
+        else return std::nullopt;
+    }
+
+    IntervalContactGeometry result{};
+    const NumericInterval* rel[] = {&relative.x, &relative.y, &relative.z};
+    const NumericInterval* seg[] = {&axis.x, &axis.y, &axis.z};
+    NumericInterval* normal[] = {&result.normal.x, &result.normal.y, &result.normal.z};
+    NumericInterval* axisPoint[] = {
+        &result.capsuleAxisPoint.x, &result.capsuleAxisPoint.y,
+        &result.capsuleAxisPoint.z};
+    NumericInterval* surface[] = {
+        &result.capsuleSurfacePoint.x, &result.capsuleSurfacePoint.y,
+        &result.capsuleSurfacePoint.z};
+    std::optional<NumericInterval> distanceSquared = makeInterval(0.0L, 0.0L);
+    IntervalVector3 residual{};
+    NumericInterval* residualOut[] = {&residual.x, &residual.y, &residual.z};
+    for (std::size_t i = 0; i < 3; ++i) {
+        const auto along = intervalMultiply(*seg[i], projection);
+        const auto axisCoordinate = along
+            ? intervalAdd(*start[i], *along) : std::nullopt;
+        const auto separation = along
+            ? intervalSubtract(*rel[i], *along) : std::nullopt;
+        const auto squared = separation
+            ? intervalMultiply(*separation, *separation) : std::nullopt;
+        distanceSquared = squared && distanceSquared
+            ? intervalAdd(*distanceSquared, *squared) : std::nullopt;
+        if (!axisCoordinate || !separation || !distanceSquared) return std::nullopt;
+        *axisPoint[i] = *axisCoordinate;
+        *residualOut[i] = *separation;
+    }
+    const auto distance = intervalSqrt(*distanceSquared);
+    if (!distance || distance->lower <= 0.0L) return std::nullopt;
+    const NumericInterval* residuals[] = {
+        &residual.x, &residual.y, &residual.z};
+    for (std::size_t i = 0; i < 3; ++i) {
+        const auto unit = intervalDivide(*residuals[i], *distance);
+        const auto offset = unit
+            ? intervalMultiply(*unit, capsuleRadius) : std::nullopt;
+        const auto point = offset
+            ? intervalAdd(*axisPoint[i], *offset) : std::nullopt;
+        if (!unit || !point) return std::nullopt;
+        *normal[i] = *unit;
+        *surface[i] = *point;
+    }
+    return result;
+}
+
 // Encloses constant-acceleration position and velocity for every physical
 // time in [time.lower, time.upper]. Time must be finite and non-negative.
 // Any unsupported arithmetic or overflow returns nullopt (fail closed).
