@@ -238,3 +238,12 @@ Phạm vi duyệt cho phép tiếp tục implementation, regression và sửa l�
 - GitHub Actions run #415 (run ID `51207706103`) on head `98c6fec620957ce4ff7db326d3c2d8dc73679bfe`: Configure PASS, warning-as-error Build PASS, CTest 12/12 PASS.
 - This complements the scaled positive-hit test and probes both sides of the classification boundary. It remains a finite, targeted test set on Ubuntu/GCC, not a proof for every magnitude or floating-point platform.
 - Endpoint/subdivision-boundary contacts remain explicitly Uncertain; differential/property testing, projection-region proof, contact-geometry enclosure, cross-platform validation and resting-contact policy remain open.
+
+
+### Near-tangent secant impact scale-invariance regression — CI run #417 (2026-12-23)
+
+- Added a genuine near-tangent capsule impact fixture with two close roots, uniformly scaled by `1e-150`, `1` and `1e150`.
+- Each scale must return `Hit`, enclose the earlier analytic root in its normalized TOI bracket, and keep the bracket width at or below `1e-12`.
+- GitHub Actions run #417 (run ID `51208071839`) on test commit `3d08f2f165bce84439f38c4ef3974e37bc7c0ca4`: Configure PASS, warning-as-error Build PASS, CTest 12/12 PASS.
+- This complements the near-tangent positive-clearance miss regression in run #415. Both sides of a narrow collision threshold now have targeted scale-invariance coverage on Ubuntu/GCC.
+- Exact endpoint/subdivision-boundary roots and tangencies remain unresolved and deliberately fail closed; projection-region proof, interval-enclosed contact geometry, resting-contact policy, broader differential/property testing and cross-platform validation remain open. PR #7 remains Draft and is not production-certified.
