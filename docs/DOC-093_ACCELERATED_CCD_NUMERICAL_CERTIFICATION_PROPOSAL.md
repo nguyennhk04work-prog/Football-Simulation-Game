@@ -346,3 +346,53 @@ This is a design/audit update, not an implementation claim. The existing solver 
 - Updated World-Step's accelerated resting-contact precheck to use physical signed distance rather than the unnormalized plane equation, preventing a near-unit normal from inventing an initial resting contact.
 - Added regressions for a near-unit normal hiding a real initial penetration and for World-Step falsely rejecting a separated ball.
 - Validation is pending for the new source/test head. This change does not close plane-normal contract, contact-geometry enclosure, capsule region-proof, or resting-contact certification gates.
+
+
+## 2026-12-23 Audit Addendum — Physical TOI and response-error propagation
+
+### Status
+
+This addendum records a required certification gate. The normalized TOI bracket-width limit is not a physical position- or velocity-error guarantee. World-Step currently consumes the bracket midpoint for impact-state integration and response evaluation. A certified root bracket alone does not certify those downstream quantities.
+
+### Physical-time and trajectory enclosure
+
+For a normalized TOI bracket `[u_-,u_+]` over a remaining physical duration `T > 0`, define
+
+- `t_- = T u_-`, `t_+ = T u_+`;
+- `t_m = (t_- + t_+)/2`;
+- `h = (t_+ - t_-)/2 = T (u_+ - u_-)/2`.
+
+For constant acceleration, with velocity `v_m` at `t_m`, every point on the trajectory within the bracket differs from the midpoint trajectory position by at most
+
+```
+B_position = ||v_m|| h + 0.5 ||a|| h^2
+B_velocity = ||a|| h
+```
+
+These are mathematical bounds on the variation caused by TOI uncertainty only. A certifying implementation must enclose the norms and products with outward-rounded arithmetic, reject overflow/non-finite results, and separately account for input representation and trajectory-evaluation rounding. For a translating capsule, use relative velocity `v_ball(t_m) - v_capsule` and relative acceleration `a_ball`; for a static plane, use the ball trajectory.
+
+The bound must be evaluated in physical units. It must not be replaced by a fixed normalized-width threshold. Extreme velocity, acceleration, duration, or coordinate scale can make a narrow normalized bracket physically inadequate.
+
+### Downstream contact and response obligations
+
+1. **Impact state:** enclose position and velocity over the entire physical TOI bracket, not only at its midpoint.
+2. **Plane contact:** enclose the contact point from the impact-position enclosure and the plane support geometry. The plane normal may be fixed, but this does not remove position uncertainty.
+3. **Capsule contact:** enclose closest-point projection and radial residual. Prove the active endpoint-A, cylinder-body, or endpoint-B region throughout the bracket; if the region can switch, return `UncertainCCD` until a sound piecewise enclosure is available. A midpoint normal is not a certified normal.
+4. **Impulse:** propagate interval enclosures for impact velocities, contact normal, inverse masses, restitution, and friction through the normal and friction response formulas. If a denominator, clamp branch, or friction regime cannot be proven, return `UncertainCCD`.
+5. **Post-impact integration:** propagate the post-impact velocity enclosure through the unconsumed physical time. Do not claim a certified post-impact state from a point-valued impulse.
+6. **Collision ordering:** retain the existing disjoint-bracket ordering rule. Overlapping non-identical brackets remain unordered and must fail closed; midpoint sorting is prohibited.
+
+### Acceptance policy still required
+
+A physical tolerance policy must be specified before a finite physical bound can be accepted by World-Step. The policy must state, with units and scope, allowable position, velocity, contact-geometry, and response uncertainty, including whether limits are absolute, relative to body scale, or both. No arbitrary tolerance is introduced by this audit addendum. Until such a policy and the corresponding interval propagation are implemented and tested, a narrow normalized TOI bracket must not be described as full impact-state or response certification.
+
+### Required adversarial verification
+
+- Hold geometry and normalized bracket width fixed while scaling velocity and duration so physical position uncertainty changes by many orders of magnitude.
+- Vary acceleration independently to exercise the quadratic term in `B_position` and the velocity term in `B_velocity`.
+- Compare interval enclosures against an independent high-precision trajectory/contact oracle.
+- Verify that every oracle impact state lies inside the reported position/velocity enclosure.
+- Verify that unresolved physical tolerances, overflow, region switching, and response-branch ambiguity produce `UncertainCCD`, never `NoHit` or an unqualified point response.
+- Preserve deterministic results and the existing fail-closed collision-ordering contract across GCC, Clang, and MSVC.
+
+**Classification:** open certification gap, not a reproduced regression defect. This addendum is documentation of proof obligations only; it does not claim that physical TOI bounds, interval contact geometry, interval impulse response, or post-impact error propagation have been implemented.
