@@ -533,6 +533,40 @@ void testControlledTickRejectsZeroWorkBudget() {
            "zero controlled-tick work budget is rejected at construction");
 }
 
+
+void testControlledTickStopsWhenRemainingTimeCannotRepresentSubstepProgress() {
+    MatchSimulationConfig config{};
+    config.match.halfDurationSeconds = 1.0e300;
+    config.restitution = 0.0;
+    config.frictionCoefficient = 0.0;
+    config.maxContactIterations = 8U;
+    config.maximumPlayerMotionSubstepSeconds = 1.0e-300;
+    config.minimumPlayerMotionSubstepSeconds = 1.0e-300;
+    config.maximumPlayerMotionRetries = 1U;
+    config.maximumPlayerMotionWorkUnitsPerTick = 4U;
+    config.playerMotionControllers = {
+        {53U, {0.0, 1.0, 1.0, 1.0}, 0.0, {}}
+    };
+    MatchSimulationInitialState initial{};
+    initial.ball = {{10.0, 10.0, 10.0}, 0.1};
+    initial.players = {
+        {53U, {{0.0, -0.5, 0.0}, {0.0, 0.5, 1.0}, 0.2}, {{}, 1.0}, {}}
+    };
+    MatchSimulation simulation(config, initial);
+    simulation.kickOff();
+    const auto result = simulation.tick(1.0e300);
+    expect(result.status == MatchSimulationTickStatus::ProgressInvariantViolation,
+           "tick reports when a positive substep cannot reduce represented remaining time");
+    near(result.simulatedSeconds, 0.0,
+         "unrepresentable remaining-time progress is rejected before commit");
+    near(result.unprocessedSeconds, 1.0e300,
+         "progress invariant failure returns the entire unprocessed duration");
+    near(simulation.matchState().matchClockSeconds, 0.0,
+         "progress invariant failure does not advance the match clock");
+    near(simulation.players().front().capsule.segmentStart.x, 0.0,
+         "progress invariant failure does not commit candidate player movement");
+}
+
 int main() {
     testTickIntegratesWorldAndMatchClockTogether();
     testSecondHalfContinuesWorldAndMatchClock();
@@ -549,6 +583,7 @@ int main() {
     testControlledMotionMinimumSubstepExhaustionDoesNotCommitFailedAttempt();
     testControlledTickStopsAtConfiguredWorkBudgetAndPreservesCommittedProgress();
     testControlledTickRejectsZeroWorkBudget();
+    testControlledTickStopsWhenRemainingTimeCannotRepresentSubstepProgress();
     if (failures != 0) {
         std::cerr << failures << " test assertion(s) failed\n";
         return 1;
