@@ -138,3 +138,25 @@
 - Không rebase, merge, force-push hoặc thay đổi dependency graph.
 - Tiếp tục ưu tiên: (1) xác minh/khắc phục CI cho head PR #7; (2) thiết kế chứng minh physical TOI → impact/contact/impulse/post-impact state; (3) hoàn thiện region-wise capsule proof và contact geometry enclosure; (4) kiểm tra adversarial/property/differential coverage.
 - Kết quả này là cập nhật kiểm toán trên nhánh audit, không phải tuyên bố đã hoàn tất audit toàn repository hoặc numerical certification.
+
+
+## 9. So sánh sơ bộ hai implementation DOC-093 độc lập — PR #2 và PR #7
+
+### Snapshot và CI
+- PR #2: OPEN/DRAFT, head `b97bc0c3a0257d54a2d404b1310ebd7162fdf45e`, base `main` SHA `899c5faa1d9cc9848c6f43d7b1cfc406d1f0ba33`; hiện 68 commits ahead / 16 behind `main`, merge state dirty. Run #152 (ID `51069066431`) SUCCESS trên đúng head theo truy vấn workflow `pull_request`.
+- PR #7: OPEN/DRAFT, head `4034719fb46173277d6c6d19a13d0c08334cdef5`; hiện 108 commits ahead / 14 behind `main`, merge state dirty. Không có run theo đúng head trong truy vấn `pull_request` hoặc `push`.
+- So sánh PR #2 → PR #7: 110 commits ahead / 68 behind từ merge base; đây là hai code line phân kỳ, không phải hai PR có thể ghép tuần tự an toàn.
+
+### Khác biệt kỹ thuật đã xác nhận khi đọc source
+- **Interval representation:** PR #2 dùng `double` trong `footballsim::numeric::Interval`; PR #7 dùng `long double` trong `footballsim::detail::NumericInterval`. Cả hai đều outward-expand bằng `nextafter`, guard IEC 60559/FE_TONEAREST và yêu cầu strict floating-point compiler options trên library target. PR #2 dựa vào precision double; PR #7 dựa vào long double nhưng MSVC có thể có precision tương đương double, vì vậy behavior/certifiability khác nhau theo nền tảng.
+- **Root isolation:** PR #2 có recursive interval subdivision và monotonic bisection trong `IntervalRootIsolation.h`; PR #7 có left-first worklist/subdivision, depth/subdivision budgets và trả Uncertain khi endpoint/tangency/width chưa chứng minh. PR #7 root-isolation primitive hiện chưa được tích hợp thành proof region-wise cho capsule; không được suy ra primitive riêng đồng nghĩa capsule proof đã hoàn tất.
+- **Plane initial-overlap geometry trên PR #2:** `CertifiedCollision.cpp` tạo contact point bằng `startCenter - plane.normal * movingRadius`. Đây là điểm support của sphere theo pháp tuyến, không phải phép chiếu tâm lên mặt phẳng; khi đã xuyên lấn, điểm đại diện có thể không nằm trên mặt phẳng. Penetration dùng midpoint của clearance interval nên cũng chỉ là giá trị đại diện, không phải bound đã chứng nhận.
+- **Plane normal scale trên PR #2:** query chấp nhận normal có độ dài lệch tối đa (10^{-6}) khỏi 1, nhưng clearance trừ `movingRadius` thay vì `movingRadius * |normal|`. Với normal chỉ gần unit, signed support distance bị lệch theo độ dài normal. PR #7 đã tính enclosure cho `|normal|` và chiếu contact point lên plane equation; cần giữ các regression đó nếu PR #7 được chọn.
+- **World-Step downstream:** cả hai implementation dùng representative/midpoint TOI để tính impact state/response. Cả hai đều chưa đóng physical-error propagation từ bracket tới contact geometry, impulse và post-impact state. Việc PR #7 lưu lower/upper và fail-closed khi ordering bracket overlap là điểm tốt hơn về ordering, nhưng chưa phải downstream certification.
+- **Initial overlap / resting contact:** PR #7/#20 có các fail-closed regression mới hơn cho unresolved capsule overlap, definite initial capsule penetration và zero-time tangential/stationary contact. PR #2 cần được đánh giá và port behavioral gates tương ứng nếu được chọn; không copy nguyên source file giữa hai kiến trúc.
+
+### Kết luận kỹ thuật tạm thời
+- Chưa chọn implementation thắng cuộc chỉ dựa vào số lượng commit hoặc CI xanh.
+- PR #2 có CI đúng head và API/interval design riêng, nhưng đã xác định ít nhất hai vấn đề cụ thể ở plane initial-overlap contact geometry/normal scaling.
+- PR #7/#20 có các sửa chữa và test bổ sung đáng kể, nhưng PR #7 head chưa có CI; PR #20 CI xanh không thay thế việc giải quyết downstream midpoint và capsule region-wise proof.
+- Cần review đầy đủ API compatibility, tests, numerical assumptions, contact semantics, World-Step behavior và dependency chain trước khi đề xuất một nhánh canonical. Không merge hoặc rebase nhánh nào trong bước này.
