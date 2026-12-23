@@ -164,15 +164,14 @@ CertifiedCCDResult queryCertifiedAcceleratedSphereAgainstPlane(
         center.y - plane.normal.y * movingRadius,
         center.z - plane.normal.z * movingRadius
     };
-    const double lower = static_cast<double>(root.lower);
-    const double upper = static_cast<double>(root.upper);
-    if (!center.isFinite() || !point.isFinite() ||
-        !std::isfinite(lower) || !std::isfinite(upper) ||
-        lower < 0.0 || upper > 1.0 || lower > upper) {
+    const auto lower = detail::roundDownToDouble(root.lower);
+    const auto upper = detail::roundUpToDouble(root.upper);
+    if (!center.isFinite() || !point.isFinite() || !lower || !upper ||
+        *lower < 0.0 || *upper > 1.0 || *lower > *upper) {
         return uncertain();
     }
     return {CCDQueryStatus::Hit,
-            CertifiedSweptSphereHit{lower, upper,
+            CertifiedSweptSphereHit{*lower, *upper,
                 ContactGeometry{plane.normal, point, 0.0}}};
 }
 
