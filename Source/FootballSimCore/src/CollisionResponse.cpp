@@ -23,6 +23,24 @@ namespace {
     return a.x * b.x + a.y * b.y + a.z * b.z;
 }
 
+[[nodiscard]] double positiveProductQuotient(double a, double b, double c) noexcept {
+    // Compute a*b/c without overflowing or prematurely underflowing an
+    // intermediate. All inputs are finite and strictly positive.
+    int aExponent = 0;
+    int bExponent = 0;
+    int cExponent = 0;
+    int resultExponent = 0;
+    const double aMantissa = std::frexp(a, &aExponent);
+    const double bMantissa = std::frexp(b, &bExponent);
+    const double cMantissa = std::frexp(c, &cExponent);
+    const double mantissa = std::frexp(
+        (aMantissa * bMantissa) / cMantissa, &resultExponent
+    );
+    return std::scalbn(
+        mantissa, aExponent + bExponent - cExponent + resultExponent
+    );
+}
+
 void validateInverseMass(double inverseMass) {
     if (!std::isfinite(inverseMass) || inverseMass < 0.0) {
         throw std::invalid_argument("inverse mass must be finite and non-negative");
@@ -82,9 +100,11 @@ CollisionImpulseResult resolveNormalImpulse(
         return result;
     }
 
-    // Divide before multiplying by (1 + restitution): the numerator can
-    // overflow even when the final, mass-scaled impulse is representable.
-    const double impulseMagnitude = (-normalSpeed / inverseMassSum) * (1.0 + restitution);
+    // Scale mantissas and exponents separately so neither the numerator nor
+    // an early division loses a representable final impulse.
+    const double impulseMagnitude = positiveProductQuotient(
+        -normalSpeed, 1.0 + restitution, inverseMassSum
+    );
     if (!std::isfinite(impulseMagnitude)) {
         throw std::overflow_error("normal impulse magnitude overflowed");
     }
