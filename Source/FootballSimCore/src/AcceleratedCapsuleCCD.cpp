@@ -149,11 +149,16 @@ std::optional<SweptSphereHit> sweepAcceleratedSphereAgainstTranslatingCapsule(
         return c ? std::optional<SweptSphereHit>{SweptSphereHit{0.0,*c}} : std::nullopt;
     }
     const auto initial=querySphereCapsuleContact({startCenter,movingRadius},startCapsule);
+    // Scale the overlap tolerance from local geometry, not absolute world
+    // coordinates. Translating an otherwise identical collision must not turn
+    // a real penetration into a round-off-sized overlap.
     const double geometryScale = std::max({
-        std::abs(startCenter.x), std::abs(startCenter.y), std::abs(startCenter.z),
-        std::abs(startCapsule.segmentStart.x), std::abs(startCapsule.segmentStart.y),
-        std::abs(startCapsule.segmentStart.z), std::abs(startCapsule.segmentEnd.x),
-        std::abs(startCapsule.segmentEnd.y), std::abs(startCapsule.segmentEnd.z),
+        std::abs(startCenter.x - startCapsule.segmentStart.x),
+        std::abs(startCenter.y - startCapsule.segmentStart.y),
+        std::abs(startCenter.z - startCapsule.segmentStart.z),
+        std::abs(startCapsule.segmentEnd.x - startCapsule.segmentStart.x),
+        std::abs(startCapsule.segmentEnd.y - startCapsule.segmentStart.y),
+        std::abs(startCapsule.segmentEnd.z - startCapsule.segmentStart.z),
         movingRadius, startCapsule.radius
     });
     const double overlapTolerance =
