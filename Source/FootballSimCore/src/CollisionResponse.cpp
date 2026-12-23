@@ -121,8 +121,12 @@ CollisionImpulseResult resolveFrictionImpulse(
     const Vec3 relativeVelocity = subtract(first.velocity, second.velocity);
     const double normalSpeed = dot(relativeVelocity, unitContact.normal);
     const Vec3 tangentVelocity = subtract(relativeVelocity, multiply(unitContact.normal, normalSpeed));
-    const double tangentSpeed = tangentVelocity.length();
-    if (!std::isfinite(tangentSpeed) || tangentSpeed <= 1e-12) {
+    // hypot avoids the avoidable underflow/overflow of sqrt(x*x + y*y + z*z).
+    // Do not impose an absolute speed cutoff: Coulomb friction must remain scale-invariant.
+    const double tangentSpeed = std::hypot(
+        tangentVelocity.x, tangentVelocity.y, tangentVelocity.z
+    );
+    if (!std::isfinite(tangentSpeed) || tangentSpeed == 0.0) {
         return result;
     }
 
