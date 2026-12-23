@@ -498,8 +498,13 @@ std::optional<SweptSphereHit> sweepSphereAgainstCapsule(
     validateCapsule(target);
 
     const SphereCollider initialSphere{startCenter, movingRadius};
-    if (const auto initial = querySphereCapsuleContact(initialSphere, target)) {
-        return SweptSphereHit{0.0, *initial};
+    try {
+        if (const auto initial = querySphereCapsuleContact(initialSphere, target)) {
+            return SweptSphereHit{0.0, *initial};
+        }
+    } catch (const std::overflow_error&) {
+        // Continue with the scale-normalized sweep below. Its fallback frame
+        // can represent finite endpoint differences that overflow in Vec3.
     }
 
     std::optional<SweptSphereHit> earliest;
