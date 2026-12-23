@@ -200,6 +200,27 @@ void testNormalImpulseEqualMassHeadOnAndMomentum() {
                "equal-mass total momentum component is conserved");
 }
 
+void testNormalImpulseAvoidsIntermediateNumeratorOverflow() {
+    const auto result = resolveNormalImpulse(
+        {{-5.0e307, 0.0, 0.0}, 2.0},
+        {{5.0e307, 0.0, 0.0}, 2.0},
+        {{1.0, 0.0, 0.0}, {}, 0.0},
+        1.0
+    );
+    expect(result.applied,
+           "representable normal impulse is not rejected due to numerator intermediate overflow");
+    expect(std::isfinite(result.impulseMagnitude),
+           "reordered normal impulse calculation remains finite");
+    expectNear(result.impulseMagnitude / 5.0e307, 1.0,
+               "normal impulse retains the mathematically expected magnitude");
+    expect(std::isfinite(result.firstVelocity.x) && std::isfinite(result.secondVelocity.x),
+           "large but representable collision response keeps both velocities finite");
+    expectNear(result.firstVelocity.x / 5.0e307, 1.0,
+               "large collision response produces expected first-body velocity");
+    expectNear(result.secondVelocity.x / -5.0e307, 1.0,
+               "large collision response produces expected second-body velocity");
+}
+
 void testNormalImpulseUnderflowIsReportedAsNoOp() {
     const double smallest = std::numeric_limits<double>::denorm_min();
     const auto result = resolveNormalImpulse(
@@ -824,6 +845,7 @@ int main() {
     testFrictionImpulseIsScaleInvariantBelowFormerAbsoluteCutoff();
     testCollisionResponseRejectsDerivedOverflow();
     testPositionalCorrectionAvoidsIntermediateOverflowForTinyInverseMass();
+    testNormalImpulseAvoidsIntermediateNumeratorOverflow();
     testNormalImpulseUnderflowIsReportedAsNoOp();
     testNormalImpulseEqualMassHeadOnAndMomentum();
     testNormalImpulseInelasticAndStaticBody();
