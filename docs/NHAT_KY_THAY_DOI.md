@@ -600,3 +600,11 @@
 
 
 | 2026-12-23 | CHG-100 | DOC-093 CI #391 green after zero-relative-velocity fix | GitHub Actions run #391 trên head `7c8e485096678f148ffabcb752f18afd43e877a3`: Configure PASS, warning-as-error Build PASS, CTest 12/12 PASS; bao gồm world_step_tests và regression bóng đang chạm player nhưng gia tốc ra xa. Đây là xác nhận Ubuntu/GCC cho bản code sửa lỗi, không đóng các gate cross-platform/adversarial/TOI-ordering/resting-contact và không phải production certification. | REGRESSION FIX VERIFIED — DOC-093 CÒN GATE |
+
+
+## CHG-101 — DOC-093 capsule CCD scale-invariance regression (2026-12-23)
+
+- Added a metamorphic regression that scales the same accelerated sphere-versus-translating-capsule impact scene by `1e-150`, `1` and `1e150`, scaling position, velocity and radii consistently.
+- The test requires the same Hit classification and an enclosing normalized TOI bracket at all three scales.
+- GitHub Actions run #409 SUCCESS on test commit `0e899b042c33a7ab092448930a8e0d00ba57bc36`: Configure PASS, warning-as-error Build PASS and CTest 12/12 PASS on Ubuntu/GCC.
+- This adds one targeted metamorphic regression; it is not a cross-platform numerical certification. DOC-093's remaining acceptance gates stay open and PR #7 remains Draft.
