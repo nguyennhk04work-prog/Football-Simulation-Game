@@ -24,6 +24,13 @@ struct PlayerMotionControllerConfig {
     MovementInput input{};
 };
 
+// Explicit calibration for a first touch after committed ball/player contact.
+// This is distinct from executeTrap, which is an action by the current owner.
+struct BallReceptionConfig {
+    double ballMass{};
+    double velocityRetention{};
+};
+
 struct MatchSimulationConfig {
     MatchCoreConfig match{};
     double restitution{};
@@ -106,13 +113,6 @@ struct MatchShotExecutionResult {
 struct TrapExecutionConfig {
     double ballMass{};
     double trapVelocityRetention{};
-};
-
-// Explicit calibration for a first touch after committed ball/player contact.
-// This is distinct from executeTrap, which is an action by the current owner.
-struct BallReceptionConfig {
-    double ballMass{};
-    double velocityRetention{};
 };
 
 struct BallPossessionEvent {
