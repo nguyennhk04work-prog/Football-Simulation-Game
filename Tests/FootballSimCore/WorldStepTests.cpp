@@ -378,6 +378,18 @@ void testOverlappingAcceleratedPlaneAndPlayerBracketsFailClosed() {
          "ambiguous plane/player ordering preserves the full interval");
 }
 
+void testNearUnitPlaneNormalDoesNotInventRestingContact() {
+    WorldStepInput input{1.0e-4, {{0.0, 0.0, 0.50000025}, 0.5},
+                         {{}, 1.0}, {}, {}, 0.5, 0.0, 2, 42};
+    input.staticPlane = PlaneCollider{{0.0, 0.0, 0.9999995}, 0.0};
+    input.ballAcceleration = {0.0, 0.0, -1.0};
+    const auto result = stepWorld(input);
+    expect(result.status == WorldStepStatus::Completed,
+           "near-unit plane normal does not classify a separated ball as resting contact");
+    expect(result.events.empty(),
+           "near-unit plane normal does not fabricate an initial contact event");
+}
+
 void testAcceleratedBallRejectsUnsupportedRestingContact() {
     WorldStepInput input{0.1, {{0.0, 0.0, 0.5}, 0.5}, {{}, 1.0},
                          {}, {}, 0.5, 0.0, 2};
@@ -447,6 +459,7 @@ int main() {
     testOverlappingAcceleratedPlaneAndPlayerBracketsFailClosed();
     testAcceleratedRestingPlayerContactFailsFastUnderInwardAcceleration();
     testAmbiguousInitialTouchWithSeparatingAccelerationFailsClosed();
+    testNearUnitPlaneNormalDoesNotInventRestingContact();
     testAcceleratedBallRejectsUnsupportedRestingContact();
     testDuplicateIdsRejected();
     if (failures != 0) { std::cerr << failures << " test assertion(s) failed\n"; return 1; }
