@@ -283,3 +283,23 @@ README và recursive tree nhất quán rằng C++ simulation core đã tồn t�
 - `CollisionResponse.cpp` validates that the normal is within 1e-6 of unit length, but then uses it without normalization. Friction also uses a fixed tangential-speed cutoff of 1e-12, which is an absolute velocity threshold and can change behavior under velocity-scale transformations. These require targeted tests and a documented unit/scale contract before any correction is chosen.
 
 **Verification boundary:** Source files were read from `main` at SHA `49773f7f51d3a85d21612cf36a34d1d087d45bf5`. No clean build, CTest, sanitizer run, or executable counterexample was run in this tranche. This audit update does not claim a runtime fix or numerical certification.
+
+
+## 13. CCD-MAIN-02 remediation candidate submitted (2026-12-23)
+
+**Fix branch:** `fix/ccd-scale-invariant-root-test`  
+**Draft PR:** [#21](https://github.com/nguyennhk04work-prog/Football-Simulation-Game/pull/21)  
+**Head SHA:** `94362d12400b69fb35342746e76046699f2065e7`  
+**Base:** `main` at `49773f7f51d3a85d21612cf36a34d1d087d45bf5`.
+
+### Changes
+- `AcceleratedCapsuleCCD.cpp`: normalize polynomial coefficients by their maximum absolute coefficient before degree detection, derivative construction, cut-point residual checks, and interval sign/refinement evaluations. The all-zero polynomial returns no isolated discrete roots. The linear root calculation also uses normalized coefficients.
+- `CollisionTests.cpp`: add the exact small-scale separated degenerate-capsule case as a no-hit regression, plus a genuine small-scale impact control with expected TOI 0.4.
+
+### Verification boundary and status
+- Both changed files were fetched again from the fix branch and their blob SHAs verified.
+- No local CMake build or CTest execution was available/performed in this session.
+- No GitHub Actions push run was returned for head SHA `94362d12400b69fb35342746e76046699f2065e7` at the time checked.
+- This is a remediation candidate, **not a verified fix**. The new regression has not yet been executed; no claims are made about passing tests, tangency preservation, or numerical certification.
+- PR #21 remains Draft/Open and is not merged. Main remains unchanged.
+- Further required review: tangencies, exact interval endpoints, repeated roots, coefficient underflow during polynomial construction, extreme dynamic range, and complete CTest on the exact PR head.
