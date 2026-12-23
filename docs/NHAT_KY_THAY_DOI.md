@@ -1,7 +1,7 @@
 # QLDA-005 — Nhật ký thay đổi dự án
 
 - **Mã tài liệu:** QLDA-005
-- **Phiên bản:** 1.8.42
+- **Phiên bản:** 1.8.43
 - **Trạng thái:** ĐANG THEO DÕI
 - **Ngày cập nhật:** 2026-12-22
 
@@ -668,3 +668,6 @@
 
 
 | 2026-12-23 | CHG-113 | Làm tròn TOI ra ngoài khi chuyển long double sang double | Phát hiện ép kiểu round-to-nearest có thể kéo cận dưới TOI lên hoặc cận trên xuống, làm hẹp bracket đã được chứng minh. Thêm roundDownToDouble/roundUpToDouble, áp dụng cho capsule và plane CCD; thêm unit tests cho giá trị nằm giữa hai double, dấu âm/dương, precision long double==double, NaN/infinity và giới hạn miền. CI #491 PASS trên GCC, Clang, MSVC; 12/12 CTest mỗi môi trường. | ĐÃ XÁC MINH BẰNG CI — CHƯA PHẢI CHỨNG MINH SỐ HỌC TOÀN DIỆN |
+
+
+| 2026-12-23 | CHG-114 | Dùng closest-point residual cho supporting-plane proof capsule | Phát hiện vector từ segmentStart đến tâm sphere có thể chứa thành phần dọc trục capsule, không phải radial normal tại closest point. Thay bằng residual từ phép chiếu interval đã clamp lên segment; dùng chung helper cho clearance và initial separating-plane proof. Thêm regression cylinder-body touch với gia tốc dọc trục hướng ra ngoài nhưng gia tốc radial hướng vào trong, bắt buộc Uncertain, không NoHit. CI #495 PASS trên GCC, Clang, MSVC; 12/12 CTest mỗi môi trường. | ĐÃ XÁC MINH BẰNG CI — CHƯA PHẢI CHỨNG MINH SỐ HỌC TOÀN DIỆN |
