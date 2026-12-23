@@ -19,6 +19,11 @@ template <typename F> void throws(F&& f, std::string_view message) {
     try { f(); expect(false, message); } catch (const std::exception&) {}
 }
 
+template <typename F> void runTest(std::string_view name, F&& test) {
+    std::cout << "RUN: " << name << std::endl;
+    test();
+}
+
 WorldPlayerBody player(std::uint64_t id, double x, double vx, double inverseMass = 0.0) {
     return {id, {{x, -1.0, 0.0}, {x, 1.0, 0.0}, 0.25}, {{vx, 0.0, 0.0}, inverseMass}, {}};
 }
@@ -314,25 +319,25 @@ void testDuplicateIdsRejected() {
 }
 
 int main() {
-    testEarliestContactAndRemainderAdvance();
-    testStableIdTieBreak();
-    testCollisionFilterSuppressesPair();
-    testIterationLimitReturnsUnconsumedTime();
-    testPlayerOrderDoesNotChangeStableContactSelection();
-    testFreeFlightAdvancesEveryPlayerCapsule();
-    testStaticPlayerDoesNotGainVelocity();
-    testWorldStepDoesNotMutateCallerInput();
-    testStaticPlaneContactIsScheduledAndResolved();
-    testPlaneAndPlayerContactsUseEarliestTime();
-    testPlaneValidationRejectsInvalidNormal();
-    testAcceleratedBallPlaneImpactsAndRemainder();
-    testAcceleratedBallPlayerContactUsesCurvedTrajectory();
-    testAcceleratedWorldStepSchedulesEarliestMixedPlayerAndPlaneContact();
-    testAcceleratedWorldStepRespectsPlayerFiltersAndStableIds();
-    testAcceleratedRestingPlayerContactFailsFastUnderInwardAcceleration();
-    testAcceleratedTouchingBallCanAccelerateAwayFromPlayer();
-    testAcceleratedBallRejectsUnsupportedRestingContact();
-    testDuplicateIdsRejected();
+    runTest("earliest contact and remainder", testEarliestContactAndRemainderAdvance);
+    runTest("stable ID tie-break", testStableIdTieBreak);
+    runTest("collision filter", testCollisionFilterSuppressesPair);
+    runTest("iteration limit", testIterationLimitReturnsUnconsumedTime);
+    runTest("player order invariance", testPlayerOrderDoesNotChangeStableContactSelection);
+    runTest("free-flight player advance", testFreeFlightAdvancesEveryPlayerCapsule);
+    runTest("static player", testStaticPlayerDoesNotGainVelocity);
+    runTest("input immutability", testWorldStepDoesNotMutateCallerInput);
+    runTest("static plane response", testStaticPlaneContactIsScheduledAndResolved);
+    runTest("plane/player tie", testPlaneAndPlayerContactsUseEarliestTime);
+    runTest("plane validation", testPlaneValidationRejectsInvalidNormal);
+    runTest("accelerated plane impacts", testAcceleratedBallPlaneImpactsAndRemainder);
+    runTest("accelerated player contact", testAcceleratedBallPlayerContactUsesCurvedTrajectory);
+    runTest("mixed accelerated contacts", testAcceleratedWorldStepSchedulesEarliestMixedPlayerAndPlaneContact);
+    runTest("accelerated filters and IDs", testAcceleratedWorldStepRespectsPlayerFiltersAndStableIds);
+    runTest("resting player fail-fast", testAcceleratedRestingPlayerContactFailsFastUnderInwardAcceleration);
+    runTest("touching ball accelerates away", testAcceleratedTouchingBallCanAccelerateAwayFromPlayer);
+    runTest("resting plane fail-fast", testAcceleratedBallRejectsUnsupportedRestingContact);
+    runTest("duplicate IDs", testDuplicateIdsRejected);
     if (failures != 0) { std::cerr << failures << " test assertion(s) failed\n"; return 1; }
     std::cout << "World step: all tests passed\n";
     return 0;
