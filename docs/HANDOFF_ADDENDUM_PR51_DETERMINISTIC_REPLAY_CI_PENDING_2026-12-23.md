@@ -813,3 +813,37 @@ No production source changed. PR #51 remains OPEN / DRAFT / NOT MERGED.
 - Build: IN PROGRESS
 - Test: PENDING
 - Overall: PENDING
+
+
+---
+
+## CI #639 result and retry fixture diagnosis
+
+### CI #639
+- Run #639 / ID `51304623639`.
+- Tested PR merge commit `d02902d42ee2aed286ccdaa5167749aa2a81f41d`, incorporating feature HEAD `bc76215e0975341a35db51e5fdcd7d418e0ffeee`.
+- Configure: PASS.
+- Build: PASS.
+- Test: FAIL; 16/17 CTest targets passed.
+- Only `match_simulation_tests` failed, with 3 assertions:
+  1. possession event count not exactly one;
+  2. possession state owner not player 5;
+  3. final ball X velocity not +2.0.
+
+### Root-cause analysis from source
+- The retry loop calls `stepWorld` for an attempt and only calls `applyControlledFirstTouch` inside the successful `WorldStepStatus::Completed` + full-elapsed-time commit branch.
+- Therefore a failed attempt's partial events are discarded before the reception handler is called. The earlier handoff wording that reception candidate generation was evaluated in the failed attempt was inaccurate; this source ordering rules it out.
+- In the successful retry, the committed world result contains the player contact, but at the end of that substep the ball has already moved away from the player. The test's original acquisition distance `0.2` was too small for the committed end-state surface distance, so first touch and possession acquisition did not qualify.
+- This is a fixture calibration mismatch, not evidence of a production transactional leak.
+
+### Corrected test calibration
+- New feature commit: `d3217cc79fc9e4d6958a30d8ff788d30ee721833`.
+- Updated retry test possession config to `BallPossessionConfig{0.6, 5.0, 1.0, 5.0, 0.0}`.
+- This widens acquisition distance enough to include the committed post-contact state while preserving hysteresis (retention distance 1.0 >= acquisition 0.6).
+- No production source changed and no assertion weakened.
+- Fetch-back blob: `16948a8eac7b2a2573bd84497372e8cfa7708f0d`.
+- Fetch-back verified the exact calibration.
+- No workflow run had appeared for exact HEAD `d3217cc79fc9e4d6958a30d8ff788d30ee721833` at last query.
+
+### Important scope correction
+This regression demonstrates that failed-attempt contact events are not committed, and that reception is applied only on the successful retry's committed contact. It does not demonstrate that a reception candidate is generated inside the failed attempt: current production ordering intentionally does not invoke the reception handler for failed attempts. Preserve this distinction in future reports.
