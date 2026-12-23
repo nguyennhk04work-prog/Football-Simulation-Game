@@ -190,4 +190,150 @@ struct CertifiedImpulseResult {
     return result;
 }
 
+
+struct CertifiedFrictionResult {
+    CertifiedResponseStatus status{CertifiedResponseStatus::Uncertain};
+    IntervalVector3 firstVelocity{};
+    IntervalVector3 secondVelocity{};
+    NumericInterval impulseMagnitude{};
+};
+
+// Applies Coulomb friction to velocities that already include the certified
+// normal response. Ambiguous tangent/clamp branches are deliberately rejected.
+[[nodiscard]] inline CertifiedFrictionResult resolveCertifiedFrictionImpulse(
+    const IntervalVector3& firstVelocity,
+    const IntervalVector3& secondVelocity,
+    const IntervalVector3& contactNormal,
+    double firstInverseMass,
+    double secondInverseMass,
+    double frictionCoefficient,
+    const NumericInterval& normalImpulseMagnitude) noexcept {
+    CertifiedFrictionResult result{};
+    result.firstVelocity = firstVelocity;
+    result.secondVelocity = secondVelocity;
+    result.impulseMagnitude = NumericInterval{0.0L, 0.0L};
+
+    if (!intervalEnvironmentSupported() || !firstVelocity.isValid() ||
+        !secondVelocity.isValid() || !contactNormal.isValid() ||
+        !std::isfinite(firstInverseMass) || firstInverseMass < 0.0 ||
+        !std::isfinite(secondInverseMass) || secondInverseMass < 0.0 ||
+        !std::isfinite(frictionCoefficient) || frictionCoefficient < 0.0 ||
+        !normalImpulseMagnitude.isValid() ||
+        normalImpulseMagnitude.lower < 0.0L) {
+        result.status = CertifiedResponseStatus::InvalidInput;
+        return result;
+    }
+
+    if (frictionCoefficient == 0.0 ||
+        (firstInverseMass == 0.0 && secondInverseMass == 0.0) ||
+        (firstVelocity.x.lower == secondVelocity.x.lower &&
+         firstVelocity.x.upper == secondVelocity.x.upper &&
+         firstVelocity.y.lower == secondVelocity.y.lower &&
+         firstVelocity.y.upper == secondVelocity.y.upper &&
+         firstVelocity.z.lower == secondVelocity.z.lower &&
+         firstVelocity.z.upper == secondVelocity.z.upper)) {
+        result.status = CertifiedResponseStatus::NoImpulse;
+        return result;
+    }
+
+    const auto firstMass = makeInterval(static_cast<long double>(firstInverseMass),
+                                        static_cast<long double>(firstInverseMass));
+    const auto secondMass = makeInterval(static_cast<long double>(secondInverseMass),
+                                         static_cast<long double>(secondInverseMass));
+    const auto inverseMassSum = firstMass && secondMass
+        ? intervalAdd(*firstMass, *secondMass) : std::nullopt;
+    if (!inverseMassSum || inverseMassSum->lower <= 0.0L) {
+        result.status = CertifiedResponseStatus::Uncertain;
+        return result;
+    }
+
+    const auto relativeVelocity = intervalVectorSubtract(firstVelocity, secondVelocity);
+    const auto normalSquared = intervalSquaredNorm(contactNormal);
+    const auto normalSpeed = relativeVelocity
+        ? intervalDot(*relativeVelocity, contactNormal) : std::nullopt;
+    if (!relativeVelocity || !normalSquared || normalSquared->lower <= 0.0L ||
+        !normalSpeed) {
+        result.status = CertifiedResponseStatus::Uncertain;
+        return result;
+    }
+    const auto projection = intervalDivide(*normalSpeed, *normalSquared);
+    const auto normalComponent = projection
+        ? intervalVectorScale(contactNormal, *projection) : std::nullopt;
+    const auto tangent = normalComponent
+        ? intervalVectorSubtract(*relativeVelocity, *normalComponent) : std::nullopt;
+    const auto tangentSquared = tangent ? intervalSquaredNorm(*tangent) : std::nullopt;
+    if (!tangent || !tangentSquared) {
+        result.status = CertifiedResponseStatus::Uncertain;
+        return result;
+    }
+    if (tangentSquared->upper == 0.0L) {
+        result.status = CertifiedResponseStatus::NoImpulse;
+        return result;
+    }
+
+    const auto mu = makeInterval(static_cast<long double>(frictionCoefficient),
+                                 static_cast<long double>(frictionCoefficient));
+    const auto muNormalImpulse = mu
+        ? intervalMultiply(*mu, normalImpulseMagnitude) : std::nullopt;
+    const auto clampThreshold = muNormalImpulse
+        ? intervalMultiply(*muNormalImpulse, *inverseMassSum) : std::nullopt;
+    const auto thresholdSquared = clampThreshold
+        ? intervalSquare(*clampThreshold) : std::nullopt;
+    if (!thresholdSquared) {
+        result.status = CertifiedResponseStatus::Uncertain;
+        return result;
+    }
+
+    bool clamped = false;
+    if (tangentSquared->upper <= thresholdSquared->lower) {
+        clamped = false;
+    } else if (tangentSquared->lower > thresholdSquared->upper) {
+        clamped = true;
+    } else {
+        result.status = CertifiedResponseStatus::Uncertain;
+        return result;
+    }
+
+    std::optional<NumericInterval> tangentSpeed;
+    std::optional<NumericInterval> impulseMagnitude;
+    std::optional<NumericInterval> scale;
+    if (clamped) {
+        tangentSpeed = intervalSqrt(*tangentSquared);
+        impulseMagnitude = muNormalImpulse;
+        if (tangentSpeed && tangentSpeed->lower > 0.0L) {
+            scale = intervalDivide(*muNormalImpulse, *tangentSpeed);
+        }
+    } else {
+        tangentSpeed = intervalSqrt(*tangentSquared);
+        impulseMagnitude = intervalDivide(*tangentSpeed, *inverseMassSum);
+        const auto one = makeInterval(1.0L, 1.0L);
+        scale = one ? intervalDivide(*one, *inverseMassSum) : std::nullopt;
+    }
+    const auto negativeScale = scale
+        ? intervalMultiply(*scale, NumericInterval{-1.0L, -1.0L}) : std::nullopt;
+    const auto firstScale = firstMass && negativeScale
+        ? intervalMultiply(*firstMass, *negativeScale) : std::nullopt;
+    const auto secondScale = secondMass && negativeScale
+        ? intervalMultiply(*secondMass, *negativeScale) : std::nullopt;
+    const auto firstDelta = firstScale
+        ? intervalVectorScale(*tangent, *firstScale) : std::nullopt;
+    const auto secondDelta = secondScale
+        ? intervalVectorScale(*tangent, *secondScale) : std::nullopt;
+    const auto updatedFirst = firstDelta
+        ? intervalVectorAdd(firstVelocity, *firstDelta) : std::nullopt;
+    const auto updatedSecond = secondDelta
+        ? intervalVectorSubtract(secondVelocity, *secondDelta) : std::nullopt;
+
+    if (!tangentSpeed || !impulseMagnitude || !scale ||
+        !updatedFirst || !updatedSecond || impulseMagnitude->lower < 0.0L) {
+        result.status = CertifiedResponseStatus::Uncertain;
+        return result;
+    }
+    result.status = CertifiedResponseStatus::Applied;
+    result.firstVelocity = *updatedFirst;
+    result.secondVelocity = *updatedSecond;
+    result.impulseMagnitude = *impulseMagnitude;
+    return result;
+}
+
 }  // namespace footballsim::detail
