@@ -191,6 +191,22 @@ void testNormalImpulseEqualMassHeadOnAndMomentum() {
                "equal-mass total momentum component is conserved");
 }
 
+void testNormalImpulseUnderflowIsReportedAsNoOp() {
+    const double smallest = std::numeric_limits<double>::denorm_min();
+    const auto result = resolveNormalImpulse(
+        {{smallest, 0.0, 0.0}, 1.0},
+        {{0.0, 0.0, 0.0}, 1.0},
+        {{-1.0, 0.0, 0.0}, {}, 0.0},
+        0.0
+    );
+    expect(!result.applied,
+           "normal impulse that underflows to zero is not reported as applied");
+    expect(result.impulseMagnitude == 0.0,
+           "unrepresentable normal impulse is reported as zero");
+    expect(result.firstVelocity.x == smallest && result.secondVelocity.x == 0.0,
+           "underflow no-op preserves both input velocities exactly");
+}
+
 void testNormalImpulseInelasticAndStaticBody() {
     const auto result = resolveNormalImpulse(
         {{3.0, 0.0, 0.0}, 1.0},
@@ -799,6 +815,7 @@ int main() {
     testFrictionImpulseIsScaleInvariantBelowFormerAbsoluteCutoff();
     testCollisionResponseRejectsDerivedOverflow();
     testPositionalCorrectionAvoidsIntermediateOverflowForTinyInverseMass();
+    testNormalImpulseUnderflowIsReportedAsNoOp();
     testNormalImpulseEqualMassHeadOnAndMomentum();
     testNormalImpulseInelasticAndStaticBody();
     testNormalImpulseSkipsSeparatingAndBothStatic();
