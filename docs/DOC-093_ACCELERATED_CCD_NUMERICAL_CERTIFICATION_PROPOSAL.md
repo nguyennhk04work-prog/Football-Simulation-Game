@@ -281,3 +281,11 @@ Acceptance tests before replacing the current solver:
 - Differential/property tests compare against a high-precision reference; disagreement is never silently converted to `NoHit`.
 
 This is a design/audit update, not an implementation claim. The existing solver remains active; no root-isolation integration or certification gate is claimed complete.
+
+
+## CHG-107 — Prevent unresolved initial capsule overlap from becoming NoHit
+
+- Source audit found that the initial-touch branch could return NoHit when the initial clearance interval contained zero, without first proving its lower bound was non-negative. A slightly penetrating initial configuration could therefore be confused with a rounded touching state when outward acceleration pointed away from the capsule.
+- Tightened the supporting-plane shortcut: it is now eligible only when initial.lower >= 0, in addition to exact zero relative velocity and a strictly positive lower bound for radial acceleration. An interval that may include penetration remains Uncertain unless the existing strict-overlap test proves Hit.
+- Added a regression using a point capsule whose radius is 2^-65; the represented geometry is initially penetrating, while the clearance enclosure can straddle zero on common IEEE-754 implementations. The test forbids NoHit and requires Hit at time zero or fail-closed Uncertain.
+- Validation status: code and regression committed to a dedicated branch; build and CTest have not yet run in this environment. Do not mark this fix CI-verified until GitHub Actions completes.
