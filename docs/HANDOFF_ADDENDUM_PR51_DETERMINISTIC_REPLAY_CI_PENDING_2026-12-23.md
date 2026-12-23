@@ -736,3 +736,26 @@ No production source changed. Existing assertions were not weakened or removed.
 - Job ID: `158487005252`
 
 Poll this run before further fixture changes. The earlier CI #636 failure applies only to the previous geometry commit and must remain in the audit trail.
+
+
+---
+
+## CI #637 terminal result — separated re-contact regression PASS
+
+Date: 2026-12-23
+
+- Run #637 / ID `51304318771`.
+- Exact feature HEAD: `733e2c34fcad3c92f1e0e6f8cc83ddbd9d4087f7`.
+- Workflow conclusion: SUCCESS.
+- Job `build-and-test` conclusion: SUCCESS.
+- Configure: PASS.
+- Build: PASS.
+- Test: PASS.
+- All 17/17 CTest targets passed.
+- The corrected `testSeparatedRecontactTriggersASecondControlledFirstTouch` is now validated by CI on the exact feature HEAD.
+- This closes the separated-contact/re-contact regression gap for PR #51.
+- CI #636 remains recorded as the failed predecessor fixture and is superseded by the corrected #637 evidence; no history was erased.
+
+### Next engineering objective
+Proceed to behavioral coverage for adaptive retry rollback where a reception candidate is generated in a failed attempt and must not leak into committed state/events. The existing retry regression proves event rollback but does not enable reception, so it is not sufficient for this behavior.
+Do not change production code without a demonstrated defect. Keep assertions strict and use only public simulation APIs.
