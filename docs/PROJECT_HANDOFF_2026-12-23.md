@@ -1700,3 +1700,56 @@ Run #618 / ID `51289921020` completed SUCCESS for exact HEAD `f3f97ae41a0a63aaba
 - Base branch: `feature/match-pass-execution`; base SHA: `33f2d3ed10e93bee76de7df21e3095727dbfc9f2`.
 - PR #47 remains the validated dependency; no PR merged and main unchanged.
 - PR #49 (shooting execution) is the next planned work item.
+
+
+---
+
+## PR #49 — Authoritative Match Shooting Execution (2026-12-23)
+
+- URL: https://github.com/nguyennhk04work-prog/Football-Simulation-Game/pull/49
+- Branch: `feature/match-shooting-execution`
+- HEAD at initial PR creation: `89a53b3e5ce24ac345452186ba948fdce8aa633c`
+- Base: `feature/shooting-target-selection` at exact PR #48 HEAD `ee6fb6c0b32476759e35d4affe991cd7680ad4c2`.
+- PR metadata re-fetched after creation: OPEN, DRAFT, mergeable, not merged.
+- Exact-head CI query at initial handoff returned no workflow run yet. Do not claim PR #49 CI PASS until a run for exact HEAD `89a53b3e5ce24ac345452186ba948fdce8aa633c` completes Configure, Build and Test.
+
+### Implementation
+
+- Added `ShotExecutionConfig` and `MatchShotExecutionResult`.
+- Added `MatchSimulation::executeShot(playerId, config)`.
+- Requires configured authoritative possession and exact current owner.
+- Derives shooter team, position and perception from authoritative match/world state; caller cannot spoof team identity or perception observations.
+- Invokes PR #48 deterministic `selectShootingTarget` using explicit caller-provided goal endpoints, attack direction, distance/progress/clearance constraints and sample count.
+- Computes horizontal shot direction from current ball position to selected target.
+- Horizontal impulse magnitude, loft impulse and ball mass remain explicit caller calibration.
+- Reuses existing `BallActionType::Kick` and BallInteraction physical impulse path; no new physical action enum is introduced.
+- Updates authoritative ball velocity only; does not teleport ball position.
+- Possession is released only when the non-zero kick impulse is successfully applied.
+- No eligible target returns a no-mutation result. Invalid calibration/target direction rejects before physical mutation. Zero impulse remains a no-op and preserves possession.
+
+### Regression coverage added
+
+- Successful shot uses selected target and explicit impulse/mass calibration.
+- Authoritative ball velocity receives computed impulse.
+- Ball position does not teleport.
+- Successful shot releases possession and reports transition.
+- Unauthorized shooter rejects without mutation.
+- No eligible target preserves velocity and possession.
+- Invalid negative impulse calibration rejects without mutation.
+- Zero impulse preserves velocity and possession.
+
+### Scope boundary
+
+- This is instantaneous impulse execution only.
+- Ball flight/trajectory, spin, interception, goalkeeper behavior, save probability, goal detection and scoring are not implemented by PR #49.
+- No pitch/goal dimensions, player attributes, shot power or trajectory constants are invented.
+
+### Next actions
+
+1. Poll workflow runs for exact PR #49 HEAD `89a53b3e5ce24ac345452186ba948fdce8aa633c`.
+2. Require Configure, Build and Test PASS. If failing, inspect exact job/log and fix only on `feature/match-shooting-execution`; validate the corrected SHA with a fresh run.
+3. Re-fetch PR #49 metadata, compare against PR #48 base and exact-head CI.
+4. Update this handoff with final validated SHA/run ID and fetch it back.
+5. PR #50 planned: ball control / trapping integration, then pass reception and off-ball movement.
+
+PR #49 remains OPEN/DRAFT/unmerged. No PR was merged and no direct change was made to `main`.
