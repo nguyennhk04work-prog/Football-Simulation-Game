@@ -242,6 +242,37 @@ enclosePhysicalToiErrorBounds(
     };
 }
 
+
+// Converts a certified normalized TOI bracket into physical time and encloses
+// the complete impact position/velocity state. Fractions are relative to the
+// current step duration. This helper does not choose a representative TOI.
+[[nodiscard]] inline std::optional<IntervalKinematicState>
+encloseImpactStateFromToiBracket(
+    const Vec3& initialPosition,
+    const Vec3& initialVelocity,
+    const Vec3& acceleration,
+    double durationSeconds,
+    long double toiLowerFraction,
+    long double toiUpperFraction) noexcept {
+    if (!initialPosition.isFinite() || !initialVelocity.isFinite() ||
+        !acceleration.isFinite() || !std::isfinite(durationSeconds) ||
+        durationSeconds < 0.0 || !std::isfinite(toiLowerFraction) ||
+        !std::isfinite(toiUpperFraction) || toiLowerFraction < 0.0L ||
+        toiUpperFraction > 1.0L || toiLowerFraction > toiUpperFraction) {
+        return std::nullopt;
+    }
+    const auto position = pointIntervalVector(initialPosition);
+    const auto velocity = pointIntervalVector(initialVelocity);
+    const auto accel = pointIntervalVector(acceleration);
+    const auto duration = makeInterval(static_cast<long double>(durationSeconds),
+                                       static_cast<long double>(durationSeconds));
+    const auto fraction = makeInterval(toiLowerFraction, toiUpperFraction);
+    const auto physicalTime = duration && fraction
+        ? intervalMultiply(*duration, *fraction) : std::nullopt;
+    if (!position || !velocity || !accel || !physicalTime) return std::nullopt;
+    return propagateConstantAcceleration(*position, *velocity, *accel, *physicalTime);
+}
+
 // Encloses constant-acceleration position and velocity for every physical
 // time in [time.lower, time.upper]. Time must be finite and non-negative.
 // Any unsupported arithmetic or overflow returns nullopt (fail closed).
