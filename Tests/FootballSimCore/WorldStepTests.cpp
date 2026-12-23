@@ -273,7 +273,14 @@ void testAcceleratedWorldStepRespectsPlayerFiltersAndStableIds() {
                         {player(9,0.0,0.0),player(3,0.0,0.0)},0.0,0.0,1,42};
     tied.ballAcceleration={8.0,0.0,0.0};
     std::cerr << "SUB: tied scenario begin" << std::endl;
-    const auto tiedResult=stepWorld(tied);
+    WorldStepResult tiedResult{};
+    try {
+        tiedResult=stepWorld(tied);
+    } catch (const std::exception& error) {
+        std::cerr << "SUB: tied scenario exception: " << error.what() << std::endl;
+        expect(false, "equal-time accelerated contacts do not throw");
+        return;
+    }
     std::cerr << "SUB: tied scenario end" << std::endl;
     expect(tiedResult.events.size()==1U&&tiedResult.events.front().playerId==3U,
            "accelerated equal-time player contacts use stable ascending IDs");
