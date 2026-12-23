@@ -154,6 +154,20 @@ void testCollisionResponseRejectsDerivedOverflow() {
     }, "positional correction rejects overflow in inverse-mass sum");
 }
 
+void testPositionalCorrectionAvoidsIntermediateOverflowForTinyInverseMass() {
+    const auto result = computePositionalCorrection(
+        1e-320, 0.0, {{1.0, 0.0, 0.0}, {}, 1e100}, 0.0, 0.8
+    );
+    expect(result.applied,
+           "positional correction remains applicable for a tiny finite inverse mass");
+    expectNear(result.correctedPenetration / 1e100, 0.8,
+               "tiny inverse mass preserves the requested corrected penetration");
+    expectNear(result.firstOffset.x / 1e100, 0.8,
+               "single dynamic body receives the full finite correction");
+    expectNear(result.secondOffset.x, 0.0,
+               "static body receives no positional correction");
+}
+
 void testFrictionImpulseRejectsInvalidCoefficients() {
     expectThrows([] {
         (void)resolveFrictionImpulse(
@@ -784,6 +798,7 @@ int main() {
     testFrictionImpulseRejectsInvalidCoefficients();
     testFrictionImpulseIsScaleInvariantBelowFormerAbsoluteCutoff();
     testCollisionResponseRejectsDerivedOverflow();
+    testPositionalCorrectionAvoidsIntermediateOverflowForTinyInverseMass();
     testNormalImpulseEqualMassHeadOnAndMomentum();
     testNormalImpulseInelasticAndStaticBody();
     testNormalImpulseSkipsSeparatingAndBothStatic();
