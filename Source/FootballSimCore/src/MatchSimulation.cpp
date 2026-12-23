@@ -19,6 +19,72 @@ namespace {
     return {body.velocity.x, body.velocity.y};
 }
 
+[[nodiscard]] Vec3 subtract(const Vec3& lhs, const Vec3& rhs) noexcept {
+    return {lhs.x - rhs.x, lhs.y - rhs.y, lhs.z - rhs.z};
+}
+
+[[nodiscard]] Vec3 addScaled(const Vec3& origin, const Vec3& direction, double scale) noexcept {
+    return {
+        origin.x + direction.x * scale,
+        origin.y + direction.y * scale,
+        origin.z + direction.z * scale
+    };
+}
+
+[[nodiscard]] double dot(const Vec3& lhs, const Vec3& rhs) noexcept {
+    return lhs.x * rhs.x + lhs.y * rhs.y + lhs.z * rhs.z;
+}
+
+[[nodiscard]] double magnitude(const Vec3& value) noexcept {
+    return std::sqrt(dot(value, value));
+}
+
+[[nodiscard]] double distanceToBallCapsuleSurface(
+    const SphereCollider& ball,
+    const CapsuleCollider& capsule
+) noexcept {
+    const Vec3 segment = subtract(capsule.segmentEnd, capsule.segmentStart);
+    const Vec3 fromStart = subtract(ball.center, capsule.segmentStart);
+    const double segmentLengthSquared = dot(segment, segment);
+    const double projection = segmentLengthSquared > 0.0
+        ? std::clamp(dot(fromStart, segment) / segmentLengthSquared, 0.0, 1.0)
+        : 0.0;
+    const Vec3 closest = addScaled(capsule.segmentStart, segment, projection);
+    const double centerDistance = magnitude(subtract(ball.center, closest));
+    return std::max(0.0, centerDistance - ball.radius - capsule.radius);
+}
+
+[[nodiscard]] std::vector<BallPossessionCandidate> makePossessionCandidates(
+    const SphereCollider& ball,
+    const CollisionBodyState& ballBody,
+    const std::vector<WorldPlayerBody>& players,
+    const std::vector<WorldContactEvent>& events,
+    std::uint64_t ballId
+) {
+    std::vector<BallPossessionCandidate> candidates;
+    candidates.reserve(players.size());
+    for (const auto& player : players) {
+        bool hadPhysicalContact = false;
+        double contactImpulse = 0.0;
+        for (const auto& event : events) {
+            if (event.target == WorldContactTarget::Player &&
+                event.ballId == ballId && event.playerId == player.id) {
+                hadPhysicalContact = true;
+                contactImpulse = std::max(contactImpulse, event.normalImpulse);
+            }
+        }
+        candidates.push_back({
+            player.id,
+            player.teamId,
+            distanceToBallCapsuleSurface(ball, player.capsule),
+            magnitude(subtract(ballBody.velocity, player.body.velocity)),
+            contactImpulse,
+            hadPhysicalContact
+        });
+    }
+    return candidates;
+}
+
 [[nodiscard]] bool near(double a, double b) noexcept {
     return std::abs(a - b) <= 1e-9 * std::max({1.0, std::abs(a), std::abs(b)});
 }
@@ -61,6 +127,9 @@ MatchSimulation::MatchSimulation(
         !std::isfinite(config_.frictionCoefficient) || config_.frictionCoefficient < 0.0 ||
         config_.maxContactIterations == 0U || !config_.ballAcceleration.isFinite()) {
         throw std::invalid_argument("match simulation physics configuration is invalid");
+    }
+    if (config_.ballPossession) {
+        (void)updateBallPossession(*config_.ballPossession, BallPossessionInput{});
     }
 
     if (!config_.playerMotionControllers.empty()) {
@@ -146,12 +215,33 @@ MatchSimulationTickResult MatchSimulation::tick(double deltaSeconds) {
         const WorldStepInput worldInput = makeWorldInput(
             config_, requestedWorldSeconds, ball_, ballBody_, players_);
         const WorldStepResult worldResult = stepWorld(worldInput);
+        BallPossessionState nextPossession = ballPossession_;
+        std::vector<BallPossessionEvent> possessionEvents{};
+        if (config_.ballPossession && worldResult.elapsedSeconds > 0.0) {
+            const auto candidates = makePossessionCandidates(
+                worldResult.ball, worldResult.ballBody, worldResult.players,
+                worldResult.events, config_.ballId);
+            const auto update = updateBallPossession(
+                *config_.ballPossession,
+                {ballPossession_, worldResult.elapsedSeconds, candidates});
+            nextPossession = update.state;
+            if (update.transition != BallPossessionTransition::None) {
+                possessionEvents.push_back({
+                    worldResult.elapsedSeconds,
+                    update.transition,
+                    update.previousOwnerPlayerId,
+                    update.newOwnerPlayerId
+                });
+            }
+        }
+        // Stage possession before committing the corresponding world/clock state.
         if (worldResult.elapsedSeconds > 0.0) {
             (void)match_.advance(worldResult.elapsedSeconds);
         }
         ball_ = worldResult.ball;
         ballBody_ = worldResult.ballBody;
         players_ = worldResult.players;
+        ballPossession_ = nextPossession;
         return {
             worldResult.status == WorldStepStatus::Completed
                 ? MatchSimulationTickStatus::Completed
@@ -162,7 +252,8 @@ MatchSimulationTickResult MatchSimulation::tick(double deltaSeconds) {
             deltaSeconds,
             worldResult.elapsedSeconds,
             deltaSeconds - worldResult.elapsedSeconds,
-            worldResult.events
+            worldResult.events,
+            std::move(possessionEvents)
         };
     }
 
@@ -174,6 +265,7 @@ MatchSimulationTickResult MatchSimulation::tick(double deltaSeconds) {
     bool stopForBudget = false;
     bool stopForProgressInvariant = false;
     std::vector<WorldContactEvent> committedEvents{};
+    std::vector<BallPossessionEvent> committedPossessionEvents{};
     const double minimumStep = config_.minimumPlayerMotionSubstepSeconds;
 
     while (remaining > 0.0 &&
@@ -263,8 +355,28 @@ MatchSimulationTickResult MatchSimulation::tick(double deltaSeconds) {
                     nextCommittedEvents.push_back(event);
                 }
 
+                BallPossessionState nextPossession = ballPossession_;
+                std::vector<BallPossessionEvent> nextPossessionEvents = committedPossessionEvents;
+                if (config_.ballPossession) {
+                    const auto candidates = makePossessionCandidates(
+                        worldResult.ball, worldResult.ballBody, worldResult.players,
+                        worldResult.events, config_.ballId);
+                    const auto update = updateBallPossession(
+                        *config_.ballPossession,
+                        {ballPossession_, worldResult.elapsedSeconds, candidates});
+                    nextPossession = update.state;
+                    if (update.transition != BallPossessionTransition::None) {
+                        nextPossessionEvents.push_back({
+                            simulated + worldResult.elapsedSeconds,
+                            update.transition,
+                            update.previousOwnerPlayerId,
+                            update.newOwnerPlayerId
+                        });
+                    }
+                }
+
                 // All validation and allocations are complete. Commit the clock,
-                // world, motion state, and event stream as one substep transaction.
+                // world, motion, possession and event streams as one substep transaction.
                 (void)match_.advance(worldResult.elapsedSeconds);
                 ball_ = worldResult.ball;
                 ballBody_ = worldResult.ballBody;
@@ -273,6 +385,8 @@ MatchSimulationTickResult MatchSimulation::tick(double deltaSeconds) {
                     playerMotion_[i].state = reconciledStates[i];
                 }
                 committedEvents = std::move(nextCommittedEvents);
+                ballPossession_ = nextPossession;
+                committedPossessionEvents = std::move(nextPossessionEvents);
                 simulated = nextSimulated;
                 remaining = nextRemaining;
                 // A successful retry resolves the earlier iteration-limit attempt.
@@ -314,7 +428,8 @@ MatchSimulationTickResult MatchSimulation::tick(double deltaSeconds) {
         deltaSeconds,
         simulated,
         deltaSeconds - simulated,
-        committedEvents
+        committedEvents,
+        committedPossessionEvents
     };
 }
 
@@ -400,6 +515,10 @@ const CollisionBodyState& MatchSimulation::ballBody() const noexcept {
 
 const std::vector<WorldPlayerBody>& MatchSimulation::players() const noexcept {
     return players_;
+}
+
+const BallPossessionState& MatchSimulation::ballPossessionState() const noexcept {
+    return ballPossession_;
 }
 
 const PlayerMotionState* MatchSimulation::playerMotionState(std::uint64_t playerId) const noexcept {
