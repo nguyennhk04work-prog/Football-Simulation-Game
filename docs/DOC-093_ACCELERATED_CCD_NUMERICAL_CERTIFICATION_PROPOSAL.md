@@ -1,7 +1,7 @@
 # DOC-093 — Đề xuất kiểm chứng số học cho accelerated CCD
 
 - **Mã tài liệu:** DOC-093
-- **Phiên bản:** 0.1.1
+- **Phiên bản:** 0.1.2
 - **Ngày:** 2026-12-23
 - **Trạng thái:** APPROVED FOR IMPLEMENTATION — PHASE 1 UNDER REVIEW; CCD RUNTIME CANDIDATE IN PR #7/#20; NOT PRODUCTION CERTIFIED
 - **Tài liệu liên quan:** DOC-089, DOC-092, DEC-028
@@ -31,7 +31,7 @@ Không kết luận implementation hiện tại chắc chắn sai ở mọi trư
 
 - PR #7 là nhánh implementation DOC-093 nền; PR #20 là stacked fix dựa trên head của PR #7. Cả hai vẫn Draft/chưa merge; `main` không bị thay đổi.
 - Runtime candidate hiện có interval arithmetic, root isolation primitives, typed accelerated plane/capsule CCD và World-Step xử lý TOI bracket. Đây là implementation candidate, không còn đúng khi nói runtime CCD "chưa thay đổi".
-- CI #477 đã xác minh GCC/Clang/MSVC với 12/12 CTest suites mỗi môi trường; CI #482 xác minh World-Step linear zero-time overlap guard; CI #484 xác minh regression definite initial capsule overlap; CI #485 xác minh fixture accelerated-plane tangential overlap mới nhất. Cả ba toolchain đều pass 12/12 CTest suites trong các run tương ứng.
+- CI #477 đã xác minh GCC/Clang/MSVC với 12/12 CTest suites mỗi môi trường; CI #482 xác minh World-Step linear zero-time overlap guard; CI #484 xác minh regression definite initial capsule overlap; CI #485 xác minh fixture accelerated-plane tangential overlap; CI #491 xác minh outward conversion TOI long double → double. Cả ba toolchain đều pass 12/12 CTest suites trong các run tương ứng.
 - Các cổng chưa đóng: region-wise capsule proof chưa tích hợp đầy đủ; contact geometry/normal của capsule chưa có interval enclosure; tangency/near-degenerate có thể trả Uncertain; resting-contact/manifold chưa hoàn thành; differential oracle độ chính xác cao và empirical gameplay validation còn mở.
 - CI pass không thay thế chứng minh số học, đánh giá độc lập hoặc nghiệm thu gameplay. Không coi DOC-093/PR #7/#20 là production-ready.
 
@@ -321,3 +321,11 @@ This is a design/audit update, not an implementation claim. The existing solver 
 - Added a direct capsule CCD regression proving that definite initial penetration returns `Hit` at time zero with positive penetration, even when velocity and acceleration point outward. This complements the unresolved sub-ULP penetration regression, which must never become `NoHit`.
 - Corrected the accelerated plane tangential-overlap test fixture to use non-zero tangential acceleration; the linear plane test remains separate. This ensures both paths are actually exercised rather than relying on a test name.
 - GitHub Actions run #485 (run ID `51232473264`) completed SUCCESS on GCC, Clang and Windows/MSVC; all 12/12 CTest suites passed on each toolchain for source/test head `da14fd05ae7e918ac029e8ddf90833a011e56e5d`.
+
+
+## CHG-113 — Bảo toàn TOI enclosure khi chuyển từ long double sang double
+
+- Root isolation returns TOI endpoints in `long double`, while the public CCD result stores `double`. A plain `static_cast<double>` uses round-to-nearest and can move a lower endpoint upward or an upper endpoint downward, shrinking the certified bracket.
+- Added `roundDownToDouble` / `roundUpToDouble` to the interval arithmetic primitives. The helpers adjust only when the nearest double lies inward and fail closed when a finite outward representation is unavailable.
+- Applied directed endpoint conversion in both `CertifiedPlaneCCD.cpp` and `CertifiedCapsuleCCD.cpp`; added unit tests for positive/negative values between double representables, exact double-width `long double`, NaN/infinity and range limits.
+- GitHub Actions run #491 (run ID `51233043365`) completed SUCCESS on GCC, Clang and Windows/MSVC; all 12/12 CTest suites passed per toolchain for source/test head `04aaf67935266c989147d7f5e9514f288cc27eee`.
