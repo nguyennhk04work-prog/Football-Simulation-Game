@@ -155,6 +155,14 @@ void testCertifiedFrictionRejectsNegativeNormalImpulse() {
 }
 
 
+void testTwoImmovableBodiesProduceNoImpulse() {
+    const auto result = resolveCertifiedNormalImpulse(
+        point(1.0, 0.0, 0.0), point(0.0, 0.0, 0.0), point(-1.0, 0.0, 0.0),
+        0.0, 0.0, 0.0);
+    expect(result.status == CertifiedResponseStatus::NoImpulse,
+           "two exactly immovable bodies are classified as requiring no impulse");
+}
+
 void testSubnormalPositiveInverseMassIsNotMisclassifiedAsNoImpulse() {
     const double tinyInverseMass = std::numeric_limits<double>::denorm_min();
     const auto result = resolveCertifiedNormalImpulse(
@@ -173,6 +181,7 @@ int main() {
     testAmbiguousNormalSpeedFailsClosed();
     testZeroNormalFailsClosed();
     testInvalidParametersAreRejected();
+    testTwoImmovableBodiesProduceNoImpulse();
     testSubnormalPositiveInverseMassIsNotMisclassifiedAsNoImpulse();
     testCertifiedFrictionUnclampedBranch();
     testCertifiedFrictionClampedBranch();
