@@ -1282,3 +1282,42 @@ Run #611 / ID `51287198337` completed SUCCESS for exact corrected HEAD `00931a86
 - Compare to PR #39 base: 7 commits ahead, zero behind.
 - Run #610 remains recorded as a historical failed run on the prior SHA; run #611 is the authoritative exact-head green CI.
 - No merge and no main update.
+
+
+---
+
+## 27. Deterministic ball possession model — PR #41 (2026-12-23)
+
+### PR and dependency
+- PR #41: https://github.com/nguyennhk04work-prog/Football-Simulation-Game/pull/41
+- Branch: `feature/player-possession-model`
+- Exact HEAD: `4fa1c3e3737b684653ce5214305a96f4387ba344`
+- Base: `feature/player-decision-ai` at `00931a865f15e895710c705c0af49fef83696204`
+- Compare: 5 commits ahead, zero behind; 4 files changed.
+- OPEN, DRAFT, not merged. PR #40 remains OPEN/DRAFT/unmerged.
+- No merge and no main update.
+
+### Implementation
+- New files: `BallPossession.h`, `BallPossession.cpp`, `BallPossessionTests.cpp`; CMake updated.
+- Pure deterministic `updateBallPossession(config, input)`.
+- State stores optional owner player ID, owner team ID and possession duration.
+- Acquisition requires an explicit committed physical-contact signal and caller-configured distance, relative-speed and minimum contact-impulse thresholds.
+- Retention uses wider caller-configured hysteresis distance/speed limits and does not require a new contact event.
+- Competing acquisition candidates rank by relative speed, then distance, then stable player ID.
+- Transitions: None, Acquired, Retained, Transferred, Lost.
+- Rejects invalid config, invalid prior state, invalid candidate measurements, duplicate IDs, negative/non-finite time and possession-duration overflow.
+- No possession is inferred from proximity alone.
+- This is not yet wired to WorldStep/MatchSimulation; candidate generation from committed world/contact events is next integration task.
+- Nine tests cover acquisition, non-contact rejection, threshold rejection, hysteresis retention, transfer, loss, candidate permutation, invalid inputs and duration overflow.
+
+### CI
+- Exact HEAD: `4fa1c3e3737b684653ce5214305a96f4387ba344`.
+- Poll exact-head pull_request CI and require Configure/Build/Test all PASS.
+- Do not infer PR #41 CI from PR #40 run #611.
+
+### Next
+- Integrate possession candidates from committed MatchSimulation state and committed WorldContactEvents. Use actual post-step ball/player positions and velocities; contact event is only an acquisition signal, not sufficient by itself.
+- Ensure failed/retried substeps cannot leak uncommitted contact events into possession.
+- Feed authoritative possession team ID into PlayerDecision context.
+- Then add MatchSimulation decision query and later action execution through PlayerMotion/BallInteraction.
+- Keep PRs #37–#41 open/draft; no merge without explicit approval.
