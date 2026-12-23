@@ -229,3 +229,12 @@ Phạm vi duyệt cho phép tiếp tục implementation, regression và sửa l�
 - GitHub Actions run #413 (run ID `51207543524`) on head `79cc23fce52a3cd46e58e5794182dbbb3c5ebb00`: Configure PASS, warning-as-error Build PASS, CTest 12/12 PASS.
 - The tests do not resolve endpoint roots; they explicitly document that exact endpoint/subdivision-boundary contacts remain unresolved. A future root-isolation enhancement must prove those cases before changing their expected result.
 - PR #7 remains Draft. Cross-platform floating-point certification, differential/property tests, projection-region proof, contact-geometry enclosure and resting-contact policy remain open.
+
+
+### Near-tangent miss scale-invariance regression — CI run #415 (2026-12-23)
+
+- Added a positive-clearance near-tangent miss fixture at the same three uniform spatial scales: `1e-150`, `1` and `1e150`. Position, velocity, acceleration and radii are scaled consistently so the dimensionless trajectory is unchanged.
+- Every scale must return certified `NoHit` with no hit payload; returning `Uncertain` is not accepted for this fixture because the clearance is strictly positive and the current solver is expected to prove separation.
+- GitHub Actions run #415 (run ID `51207706103`) on head `98c6fec620957ce4ff7db326d3c2d8dc73679bfe`: Configure PASS, warning-as-error Build PASS, CTest 12/12 PASS.
+- This complements the scaled positive-hit test and probes both sides of the classification boundary. It remains a finite, targeted test set on Ubuntu/GCC, not a proof for every magnitude or floating-point platform.
+- Endpoint/subdivision-boundary contacts remain explicitly Uncertain; differential/property testing, projection-region proof, contact-geometry enclosure, cross-platform validation and resting-contact policy remain open.
