@@ -1288,3 +1288,10 @@ This CI result disproves the attempted semantics correction. The previous statem
 3. Do not add another speed gate without a distinct reception calibration field or an explicit physics contract.
 4. If a high-speed contact should be excluded from controlled reception, introduce a separate `BallReceptionConfig` threshold (with units, validation, documentation, and tests) rather than reusing post-touch possession acquisition speed. First establish product/physics semantics and test both sides of the threshold.
 5. Continue the remaining API/physics audit only after exact-head CI is green.
+
+
+### CI #650 — validation restarted on restored exact HEAD
+- Run ID: `51309014352`; job ID: `158503011530`.
+- Exact PR HEAD: `1e3bfef5714c70343a2190b41eab25ea63a24926`.
+- Latest observed status: IN PROGRESS (Configure/Build/Test step details not yet polled).
+- This run validates the reversal of the invalid speed gate. Poll to terminal and inspect the complete CTest result.
