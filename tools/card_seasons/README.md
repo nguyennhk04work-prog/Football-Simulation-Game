@@ -463,3 +463,20 @@ card and hero outputs with a checksum manifest. The source master remains
 unchanged. Isolated cutouts require real alpha transparency; the worker does
 not synthesize missing masks. This stage does not render card UI or perform
 final visual QA.
+
+
+## Registry worker — optional local mask proposals (DOC-104)
+
+Mask proposals are opt-in and are not added to every discovery run. After installing the optional local AI dependencies, enqueue one proposal for a registered candidate:
+
+```bash
+python tools/card_seasons/enqueue_artwork_mask_proposal.py \
+  --db ./artwork_assets/registry.sqlite3 \
+  --asset-id player-photo-001
+python tools/card_seasons/run_artwork_registry_worker.py \
+  --db ./artwork_assets/registry.sqlite3 \
+  --asset-root ./artwork_assets \
+  --worker-id mask-worker-01
+```
+
+The queue fingerprint binds the source SHA-256, the pinned `u2net_human_seg` model, processor version and DOC-104 policy. The worker writes a grayscale proposal under `mask_proposals/<asset-id>/` and ends the job in `manual_review`. The proposal output records source/mask checksums and explicitly states that identity is unverified, the target player is not selected, and approval is false. It never modifies the master or creates an alpha cutout. If the optional rembg/ONNX dependency is unavailable, the job is retried rather than silently skipped. A human must select/refine the subject mask using the local review tool before `process_artwork.py isolated_cutout` can be used.
