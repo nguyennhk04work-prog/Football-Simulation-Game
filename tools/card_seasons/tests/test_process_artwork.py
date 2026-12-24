@@ -48,4 +48,6 @@ class ArtworkProcessorTests(unittest.TestCase):
             PROCESSOR.process_contextual(self.root / "source.png", self.root / "bad.png", (0.8, 0.8, 0.5, 0.5))
 
 
-if __name__ == '__main__':\n    unittest.main()\n
+if __name__ == '__main__':
+    unittest.main()
+
