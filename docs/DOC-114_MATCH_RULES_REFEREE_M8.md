@@ -5,6 +5,7 @@
 - Foul event records offender, victim, awarded team and discipline outcome.
 - Sliding tackles or high-relative-speed fouls trigger a caution.
 - A second yellow card dismisses the offender; roster state records the dismissal.
+- A dismissed player is immobilized and cannot take a restart; the 22-player roster remains stable for runtime identity and team indexing.
 - Play is stopped immediately and the ball is placed at the foul location.
 
 ## Implemented

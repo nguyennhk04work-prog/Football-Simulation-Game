@@ -357,6 +357,27 @@ void testGoalLineRestartClassification() {
     }
 }
 
+void testSentOffPlayerCannotMoveOrTakeRestart() {
+    MatchState state=makeState();
+    auto& dismissed=state.players[11];
+    dismissed.yellowCards=2U;
+    dismissed.sentOff=true;
+    dismissed.motion.position={4.0,3.0};
+    dismissed.motion.velocity={6.0,-2.0};
+    const auto advanced=advanceMatch(state,1.0/60.0,
+        {{dismissed.id,{{10.0,0.0},{},0.0}}});
+    const auto& after=*std::find_if(advanced.state.players.begin(),advanced.state.players.end(),
+        [&](const MatchPlayerState& p){return p.id==dismissed.id;});
+    near(after.motion.position.x,4.0,"sent-off player remains at dismissal position");
+    near(after.motion.position.y,3.0,"sent-off player does not drift");
+    near(after.motion.velocity.length(),0.0,"sent-off player is immobilized");
+    MatchState restart=makeState();
+    restart.pendingRestart=MatchRestart{MatchRestartType::FreeKick,1U,{0.0,0.0,0.5},0.0,0U};
+    restart.players[11].yellowCards=2U;
+    restart.players[11].sentOff=true;
+    throws([&]{(void)restartMatch(restart,restart.players[11].id);},
+        "sent-off player cannot take a restart");
+}
 int main() {
     testRosterValidationRequiresElevenPerTeam();
     testFixedStepAndBacklogAreDeterministic();
@@ -378,6 +399,7 @@ int main() {
     testBasicOffsideStopsPassAndAwardsFreeKick();
     testTouchlineOutAndRestart();
     testGoalLineRestartClassification();
+    testSentOffPlayerCannotMoveOrTakeRestart();
     testCommandValidation();
     if (failures != 0) { std::cerr << failures << " test assertion(s) failed\n"; return 1; }
     std::cout << "Match runtime: all tests passed\n";

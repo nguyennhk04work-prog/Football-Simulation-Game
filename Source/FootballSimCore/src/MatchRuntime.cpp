@@ -205,11 +205,15 @@ MatchAdvanceResult advanceMatch(
 
         for (const auto& player : result.state.players) {
             const auto command = commandByPlayer.find(player.id);
-            const MovementInput movement = command == commandByPlayer.end()
+            const MovementInput movement = command == commandByPlayer.end() || player.sentOff
                 ? MovementInput{} : command->second.movement;
             const PlayerMotionSimulator simulator(player.movement);
-            const PlayerMotionState proposed = simulator.step(
+            PlayerMotionState proposed = simulator.step(
                 player.motion, movement, config.fixedStepSeconds);
+            if (player.sentOff) {
+                proposed.velocity = {};
+                proposed.position = player.motion.position;
+            }
             proposedMotion.push_back(proposed);
 
             const double radius = player.capsuleRadius;
@@ -218,7 +222,8 @@ MatchAdvanceResult advanceMatch(
                 {{player.motion.position.x, player.motion.position.y, config.groundHeight + radius},
                  {player.motion.position.x, player.motion.position.y,
                   config.groundHeight + player.capsuleHeight - radius}, radius},
-                {{proposed.velocity.x, proposed.velocity.y, 0.0}, player.inverseMass},
+                {{proposed.velocity.x, proposed.velocity.y, 0.0},
+                 player.sentOff ? 0.0 : player.inverseMass},
                 {static_cast<std::uint32_t>(1U << player.teamId), 0xFFFFFFFFU}
             });
         }
@@ -675,8 +680,9 @@ MatchState restartMatch(const MatchState& state, const std::uint64_t restartPlay
     MatchState restarted=state;
     const auto player=std::find_if(restarted.players.begin(),restarted.players.end(),
         [restartPlayerId](const MatchPlayerState& p){return p.id==restartPlayerId;});
-    if(player==restarted.players.end() || player->teamId!=restarted.pendingRestart->awardedTeamId)
-        throw std::invalid_argument("restart player must belong to awarded team");
+    if(player==restarted.players.end() || player->teamId!=restarted.pendingRestart->awardedTeamId ||
+       player->sentOff)
+        throw std::invalid_argument("restart player must be an active member of awarded team");
     restarted.ball.sphere.center=restarted.pendingRestart->position;
     restarted.ball.velocity={};
     restarted.possession.playerId=player->id;
