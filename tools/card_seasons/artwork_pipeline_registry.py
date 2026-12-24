@@ -14,7 +14,10 @@ import uuid
 from contextlib import closing
 from pathlib import Path
 
-SCHEMA_VERSION = 1
+SCHEMA_VERSION = 2
+PRODUCTION_GATED_STAGES = {
+    'rendition_generation', 'production_card_render', 'final_visual_qa'
+}
 ACTIVE_STATES = {"pending", "running", "retry"}
 FINAL_STATES = {"completed", "manual_review", "rejected", "failed"}
 
@@ -69,6 +72,20 @@ def initialize(database):
             ON jobs(status, available_at, created_at);
         CREATE INDEX IF NOT EXISTS jobs_lease
             ON jobs(status, lease_until);
+        CREATE TABLE IF NOT EXISTS review_decisions (
+            review_id TEXT PRIMARY KEY,
+            asset_id TEXT NOT NULL REFERENCES assets(asset_id),
+            reviewer TEXT NOT NULL,
+            reviewed_at TEXT NOT NULL,
+            evidence_json TEXT NOT NULL,
+            checklist_json TEXT NOT NULL,
+            decision TEXT NOT NULL CHECK(decision IN ('approved','rejected','needs_changes')),
+            rationale TEXT NOT NULL,
+            policy_version TEXT NOT NULL,
+            created_at REAL NOT NULL
+        );
+        CREATE INDEX IF NOT EXISTS review_decisions_asset
+            ON review_decisions(asset_id, created_at);
         """)
         db.execute(
             "INSERT OR REPLACE INTO registry_meta(key,value) VALUES('schema_version',?)",
@@ -114,6 +131,13 @@ def enqueue_job(database, asset_id, stage, input_fingerprint, max_attempts=5):
     now = time.time()
     job_id = str(uuid.uuid5(uuid.NAMESPACE_URL, f"{asset_id}:{stage}:{input_fingerprint}"))
     with closing(connect(database)) as db:
+        if stage in PRODUCTION_GATED_STAGES:
+            asset = db.execute("SELECT review_status FROM assets WHERE asset_id=?",
+                               (asset_id,)).fetchone()
+            if asset is None or asset["review_status"] != "approved_for_prototype":
+                raise PermissionError(
+                    f"stage {stage} requires an audited approved_for_prototype review"
+                )
         db.execute("""
             INSERT OR IGNORE INTO jobs(
                 job_id,asset_id,stage,input_fingerprint,status,max_attempts,
@@ -222,6 +246,70 @@ def finish_job(database, job_id, worker_id, status, output=None, error=None, ret
         db.commit()
     return final_status
 
+
+def submit_review(database, asset_id, reviewer, reviewed_at, evidence,
+                  checklist, decision, rationale, policy_version):
+    """Append a human decision; only a complete DOC-095 approval unlocks production."""
+    required_checks = {
+        "player_identity", "club_or_national_team", "match_or_event",
+        "exact_moment", "doc095_visual_quality", "source_integrity",
+    }
+    if decision not in {"approved", "rejected", "needs_changes"}:
+        raise ValueError("decision must be approved, rejected, or needs_changes")
+    if not all(isinstance(value, str) and value.strip()
+               for value in (reviewer, reviewed_at, rationale, policy_version)):
+        raise ValueError("reviewer, reviewed_at, rationale and policy_version are required")
+    if not isinstance(evidence, dict) or not evidence:
+        raise ValueError("review evidence must be a non-empty object")
+    if not isinstance(checklist, dict) or not required_checks.issubset(checklist):
+        raise ValueError("review checklist is missing required DOC-095 checks")
+    if any(not isinstance(checklist[key], bool) for key in required_checks):
+        raise ValueError("all required DOC-095 checklist values must be booleans")
+    if decision == "approved" and not all(checklist[key] for key in required_checks):
+        raise ValueError("approval requires every identity, event, integrity and DOC-095 check")
+    review_id = str(uuid.uuid4())
+    now = time.time()
+    new_status = "approved_for_prototype" if decision == "approved" else (
+        "rejected" if decision == "rejected" else "needs_changes"
+    )
+    with closing(connect(database)) as db:
+        db.execute("BEGIN IMMEDIATE")
+        asset = db.execute("SELECT asset_id FROM assets WHERE asset_id=?",
+                           (asset_id,)).fetchone()
+        if asset is None:
+            db.rollback()
+            raise KeyError(asset_id)
+        db.execute("""
+            INSERT INTO review_decisions(
+                review_id,asset_id,reviewer,reviewed_at,evidence_json,
+                checklist_json,decision,rationale,policy_version,created_at
+            ) VALUES(?,?,?,?,?,?,?,?,?,?)
+        """, (review_id, asset_id, reviewer, reviewed_at,
+              json.dumps(evidence, sort_keys=True, ensure_ascii=False),
+              json.dumps(checklist, sort_keys=True), decision, rationale,
+              policy_version, now))
+        db.execute("UPDATE assets SET review_status=?,updated_at=? WHERE asset_id=?",
+                   (new_status, now, asset_id))
+        db.commit()
+    return {"review_id": review_id, "asset_id": asset_id,
+            "review_status": new_status, "decision": decision}
+
+
+def review_history(database, asset_id):
+    with closing(connect(database)) as db:
+        rows = db.execute("""
+            SELECT review_id,reviewer,reviewed_at,evidence_json,checklist_json,
+                   decision,rationale,policy_version,created_at
+            FROM review_decisions WHERE asset_id=? ORDER BY created_at,review_id
+        """, (asset_id,)).fetchall()
+    return [{
+        "review_id": row["review_id"], "reviewer": row["reviewer"],
+        "reviewed_at": row["reviewed_at"],
+        "evidence": json.loads(row["evidence_json"]),
+        "checklist": json.loads(row["checklist_json"]),
+        "decision": row["decision"], "rationale": row["rationale"],
+        "policy_version": row["policy_version"], "created_at": row["created_at"],
+    } for row in rows]
 
 def summary(database):
     with closing(connect(database)) as db:
