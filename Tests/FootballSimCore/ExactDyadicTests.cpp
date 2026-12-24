@@ -35,6 +35,27 @@ int main() {
     const auto zeroSum = addExact({0, 0, true}, {0, 0, true});
     expect(zeroSum.hasValue() && zeroSum.value.negativeZero, "negative zero plus negative zero retains sign");
 
+    const auto difference = subtractExact({5, -1, false}, {1, -1, false});
+    expect(difference.hasValue(), "exact subtraction succeeds");
+    expect(difference.value.significand == 1 && difference.value.exponent2 == 2,
+           "exact subtraction canonical result");
+
+    const auto negativeDifference = subtractExact({1, -1, false}, {5, -1, false});
+    expect(negativeDifference.hasValue(), "negative exact subtraction succeeds");
+    expect(negativeDifference.value.significand == -1 && negativeDifference.value.exponent2 == 2,
+           "negative exact subtraction canonical result");
+
+    const auto positiveZeroDifference = subtractExact({0, 0, false}, {0, 0, false});
+    expect(positiveZeroDifference.hasValue() && !positiveZeroDifference.value.negativeZero,
+           "positive zero minus positive zero gives positive exact zero");
+    const auto negativeZeroDifference = subtractExact({0, 0, true}, {0, 0, false});
+    expect(negativeZeroDifference.hasValue() && negativeZeroDifference.value.negativeZero,
+           "negative zero minus positive zero gives negative exact zero");
+
+    const auto limitedDifference = subtractExact({1, 100, false}, {1, 0, false}, tinyLimits);
+    expect(limitedDifference.error == NumericalError::ResourceLimitExceeded,
+           "exact subtraction preserves addition resource limits");
+
     const auto product = multiplyExact({-3, 4, false}, {5, -2, false});
     expect(product.hasValue(), "exact multiplication succeeds");
     expect(product.value.significand == -15 && product.value.exponent2 == 2, "exact multiplication value");
