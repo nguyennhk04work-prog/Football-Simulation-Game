@@ -20,6 +20,10 @@ int main() {
     const auto one = encodeBinary64({1, 0, false});
     expect(one.hasValue() && one.value.bits == UINT64_C(0x3ff0000000000000), "one encodes exactly");
 
+    const auto half = encodeBinary64({1, -1, false});
+    expect(half.hasValue() && half.value.bits == UINT64_C(0x3fe0000000000000),
+           "negative unbiased exponent converts to biased exponent safely");
+
     const auto negativeZero = encodeBinary64({0, 0, true});
     expect(negativeZero.value.bits == UINT64_C(0x8000000000000000), "negative zero encodes");
 
