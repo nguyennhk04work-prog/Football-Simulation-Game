@@ -19,6 +19,7 @@ add_library(football_sim_core
     Source/FootballSimCore/src/WorldStep.cpp
     Source/FootballSimCore/src/MatchRuntime.cpp
     Source/FootballSimCore/src/BallPossession.cpp
+    Source/FootballSimCore/src/BallDribble.cpp
 )
 target_include_directories(football_sim_core PUBLIC
     Source/FootballSimCore/include
@@ -139,6 +140,16 @@ target_compile_options(ball_possession_tests PRIVATE
     $<$<CXX_COMPILER_ID:MSVC>:/W4;/WX>
 )
 add_test(NAME ball_possession_tests COMMAND ball_possession_tests)
+
+add_executable(ball_dribbling_tests
+    Tests/FootballSimCore/BallDribbleTests.cpp
+)
+target_link_libraries(ball_dribbling_tests PRIVATE football_sim_core)
+target_compile_options(ball_dribbling_tests PRIVATE
+    $<$<CXX_COMPILER_ID:GNU,Clang>:-Wall;-Wextra;-Wpedantic;-Werror>
+    $<$<CXX_COMPILER_ID:MSVC>:/W4;/WX>
+)
+add_test(NAME ball_dribbling_tests COMMAND ball_dribbling_tests)
 
 add_executable(match_runtime_tests
     Tests/FootballSimCore/MatchRuntimeTests.cpp

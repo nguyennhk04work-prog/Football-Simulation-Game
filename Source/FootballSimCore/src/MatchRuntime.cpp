@@ -17,6 +17,11 @@ void validateConfig(const MatchRuntimeConfig& config) {
         !std::isfinite(config.restitution) || config.restitution < 0.0 || config.restitution > 1.0 ||
         !std::isfinite(config.frictionCoefficient) || config.frictionCoefficient < 0.0 ||
         config.maxContactIterations == 0U ||
+        !std::isfinite(config.dribbling.forwardOffset) || config.dribbling.forwardOffset < 0.0 ||
+        !std::isfinite(config.dribbling.lateralOffset) ||
+        !std::isfinite(config.dribbling.touchIntervalSeconds) || config.dribbling.touchIntervalSeconds <= 0.0 ||
+        !std::isfinite(config.dribbling.maxControlDistance) || config.dribbling.maxControlDistance <= 0.0 ||
+        !std::isfinite(config.dribbling.maxCarrySpeed) || config.dribbling.maxCarrySpeed <= 0.0 ||
         !std::isfinite(config.possession.acquisitionRadius) || config.possession.acquisitionRadius <= 0.0 ||
         !std::isfinite(config.possession.retentionRadius) ||
         config.possession.retentionRadius < config.possession.acquisitionRadius ||
@@ -62,6 +67,11 @@ void validateState(const MatchState& state) {
         }
         (void)PlayerMotionSimulator(player.movement);
     }
+    if (!std::isfinite(state.dribbling.secondsSinceLastTouch) || state.dribbling.secondsSinceLastTouch < 0.0 ||
+        (state.dribbling.playerId &&
+         (!ids.contains(*state.dribbling.playerId) || state.possession.playerId != state.dribbling.playerId))) {
+        throw std::invalid_argument("dribbling owner or timer is invalid");
+    }
     if (state.possession.playerId && !ids.contains(*state.possession.playerId)) {
         throw std::invalid_argument("possession owner is not in the match roster");
     }
@@ -83,7 +93,7 @@ MatchAdvanceResult advanceMatch(
         throw std::invalid_argument("elapsedSeconds must be finite and non-negative");
     }
 
-    std::map<std::uint64_t, MovementInput> commandByPlayer;
+    std::map<std::uint64_t, MatchPlayerCommand> commandByPlayer;
     for (const auto& command : commands) {
         const auto& movement = command.movement;
         if (!movement.requestedAcceleration.isFinite() ||
@@ -93,12 +103,12 @@ MatchAdvanceResult advanceMatch(
             movement.brakingIntensity < 0.0 || movement.brakingIntensity > 1.0) {
             throw std::invalid_argument("player command contains invalid movement input");
         }
-        if (!commandByPlayer.emplace(command.playerId, movement).second) {
+        if (!commandByPlayer.emplace(command.playerId, command).second) {
             throw std::invalid_argument("duplicate player command");
         }
     }
-    for (const auto& [playerId, movement] : commandByPlayer) {
-        (void)movement;
+    for (const auto& [playerId, command] : commandByPlayer) {
+        (void)command;
         const bool exists = std::any_of(initialState.players.begin(), initialState.players.end(),
             [playerId](const MatchPlayerState& player) { return player.id == playerId; });
         if (!exists) {
@@ -123,7 +133,7 @@ MatchAdvanceResult advanceMatch(
         for (const auto& player : result.state.players) {
             const auto command = commandByPlayer.find(player.id);
             const MovementInput movement = command == commandByPlayer.end()
-                ? MovementInput{} : command->second;
+                ? MovementInput{} : command->second.movement;
             const PlayerMotionSimulator simulator(player.movement);
             const PlayerMotionState proposed = simulator.step(
                 player.motion, movement, config.fixedStepSeconds);
@@ -200,6 +210,41 @@ MatchAdvanceResult advanceMatch(
         result.state.ball.velocity = possession.ballVelocity;
         if (possession.event != PossessionEventType::None) {
             result.possessionEvents.push_back(possession);
+        }
+
+        const MatchPlayerState* carrier = nullptr;
+        bool dribbleRequested = false;
+        if (result.state.possession.playerId) {
+            const auto owner = std::find_if(result.state.players.begin(), result.state.players.end(),
+                [&result](const MatchPlayerState& player) {
+                    return player.id == *result.state.possession.playerId;
+                });
+            if (owner != result.state.players.end()) {
+                carrier = &*owner;
+                const auto command = commandByPlayer.find(owner->id);
+                dribbleRequested = command != commandByPlayer.end() &&
+                    command->second.dribbleRequested;
+            }
+        }
+        const auto dribbling = updateBallDribbling({
+            result.state.dribbling,
+            dribbleRequested,
+            result.state.possession.playerId,
+            carrier != nullptr ? carrier->motion.position : Vec2{},
+            carrier != nullptr ? carrier->motion.velocity : Vec2{},
+            carrier != nullptr ? carrier->motion.headingRadians : 0.0,
+            result.state.ball.sphere.center,
+            result.state.ball.velocity,
+            result.state.ball.sphere.radius,
+            config.groundHeight,
+            config.fixedStepSeconds,
+            config.dribbling
+        });
+        result.state.dribbling = dribbling.state;
+        result.state.ball.sphere.center = dribbling.ballPosition;
+        result.state.ball.velocity = dribbling.ballVelocity;
+        if (dribbling.event != BallDribbleEventType::None) {
+            result.dribblingEvents.push_back(dribbling);
         }
 
         result.state.timeSeconds += config.fixedStepSeconds;

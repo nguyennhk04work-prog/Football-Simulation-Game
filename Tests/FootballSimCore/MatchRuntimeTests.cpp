@@ -125,6 +125,20 @@ void testCommandValidation() {
             {{1U, {{std::numeric_limits<double>::quiet_NaN(), 0.0}, {}, 0.0}}});
     }, "runtime validates commands even when no fixed substep is ready");
 }
+void testRuntimeDribbleCommandStartsBallCarry() {
+    MatchState state = makeState();
+    state.ball.sphere.center = {0.72, 0.0, 0.11};
+    state.ball.velocity = {2.0, 0.0, 0.0};
+    state.players.front().motion.velocity = {2.0, 0.0};
+    state.possession.playerId = state.players.front().id;
+    const auto result = advanceMatch(state, 1.0 / 60.0,
+        {{state.players.front().id, {}, true}});
+    expect(result.state.dribbling.playerId == state.players.front().id,
+           "runtime starts dribbling for commanded possession owner");
+    expect(result.dribblingEvents.size() == 1U &&
+           result.dribblingEvents.front().event == BallDribbleEventType::Started,
+           "runtime emits dribble start event");
+}
 }
 
 int main() {
@@ -134,6 +148,7 @@ int main() {
     testBallGravityAndClockAdvanceTogether();
     testRuntimeAcquiresPossessionAndEmitsFirstTouchEvent();
     testRuntimeRejectsPossessionOwnerOutsideRoster();
+    testRuntimeDribbleCommandStartsBallCarry();
     testCommandValidation();
     if (failures != 0) { std::cerr << failures << " test assertion(s) failed\n"; return 1; }
     std::cout << "Match runtime: all tests passed\n";
