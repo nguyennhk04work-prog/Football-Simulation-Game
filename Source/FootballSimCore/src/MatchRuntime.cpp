@@ -303,7 +303,9 @@ MatchAdvanceResult advanceMatch(
                         static_cast<double>(config.attackDirection[target->teamId]) *
                             target->motion.velocity.x >= config.advantageMinimumForwardSpeed;
                     const double foulTime = stepStartTime + config.fixedStepSeconds;
-                    if (!advantagePlayed) {
+                    if (advantagePlayed) {
+                        result.state.possession.playerId = target->id;
+                    } else {
                         MatchRestart restart{};
                         restart.type = MatchRestartType::FreeKick;
                         restart.awardedTeamId = target->teamId;
