@@ -70,4 +70,28 @@ struct Binary64Value {
     return value.rawBits;
 }
 
+
+enum class RoundingMode : std::uint8_t {
+    NearestTiesToEven,
+    TowardZero,
+    TowardPositive,
+    TowardNegative,
+};
+
+enum class IEEEStatus : std::uint8_t {
+    None = 0U,
+    Inexact = 1U,
+    Underflow = 2U,
+    Overflow = 4U,
+};
+
+struct Binary64Encoding {
+    std::uint64_t bits{};
+    IEEEStatus status{IEEEStatus::None};
+};
+
+[[nodiscard]] constexpr bool hasStatus(const IEEEStatus value, const IEEEStatus flag) noexcept {
+    return (static_cast<std::uint8_t>(value) & static_cast<std::uint8_t>(flag)) != 0U;
+}
+
 }  // namespace footballsim::numerics
