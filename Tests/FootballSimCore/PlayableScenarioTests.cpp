@@ -63,6 +63,7 @@ MatchState runAiOnly() {
     auto state = makeScenario();
     GameplayLoopState loop{};
     GameplayLoopConfig config{};
+    config.runtime.gravityAcceleration = 0.0;
     config.runtime.maxContactIterations = 256U;
     for (int frame = 0; frame < 120; ++frame) {
         auto result = advanceGameplayFrame(state, loop, 1.0 / 60.0, {}, 0U, config);
