@@ -2,11 +2,11 @@
 
 ## Implemented
 - Configurable rectangular pitch boundaries.
-- Fixed-step interpolated detection of touchline and goal-line exits.
+- Fixed-step interpolated detection when the entire ball crosses a touchline or goal line (ball radius is included).
 - Throw-in awarded against the last-touch team.
 - Corner kick when the attacking team last touched before a goal-line exit.
 - Goal kick when the defending team last touched before a goal-line exit.
-- Out-of-play pauses the match and clears possession/dribbling.
+- Out-of-play pauses the match, clears possession/dribbling, and prevents same-step reacquisition.
 - Restart taker must belong to the awarded team; a valid restart restores possession and resumes play.
 - Goal-mouth scoring takes precedence over out-of-play classification.
 
@@ -14,4 +14,4 @@
 This is the first referee/rules slice. Restart placement and execution are simplified: no throw-in animation or overhead legality, goal-area geometry, player-distance restrictions, fouls, cards, advantage, offside, or kickoff-after-goal sequence. The ball is placed at the restart location and possession is assigned to the valid taker.
 
 ## Validation
-CI pending.
+Initial M8 CI run #860 validated the first implementation commit (Configure PASS, Build PASS, CTest 19/19 PASS). Final code HEAD validation pending.
