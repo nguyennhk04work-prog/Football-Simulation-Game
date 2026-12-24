@@ -50,3 +50,31 @@ Generate thumbnail/card/hero JPEGs from an approved or candidate master without 
     python tools/card_seasons/generate_artwork_renditions.py --metadata artwork_assets/inbox/player-messi/<candidate-id>/metadata.json --asset-root artwork_assets
 
 Default bounds are 320×480, 900×1350 and 1600×2400. Cropping honors normalized cropRect and focalPoint; images are never stretched and are never upscaled beyond available source pixels. Outputs are deterministic for the same source, metadata, Pillow version and quality setting. A rendition_manifest.json records source/output SHA-256, dimensions and crop parameters. Master files and review status are not modified. This is a presentation transform only; it does not alter or synthesize a player's face, body or pose.
+
+
+## Batch discovery from card targets
+
+Prepare a JSON array, for example:
+
+    [
+      {"subjectType":"player","subjectName":"Lionel Messi","subjectId":"player-messi","seasonProfileId":"messi-2011","cardVariantId":"leg-2011","moment":"2011 Champions League final","seasonLabel":"LEG"},
+      {"subjectType":"manager","subjectName":"Pep Guardiola","subjectId":"manager-guardiola","seasonProfileId":"pep-2009","cardVariantId":"manager-legacy-2009","moment":"Barcelona 2009 treble"}
+    ]
+
+Run:
+
+    python tools/card_seasons/discover_artwork_batch.py --targets card_targets.json --asset-root artwork_assets
+
+Each target is processed independently and included in batch_discovery_report.json. Missing/invalid target fields are recorded without aborting valid targets.
+
+## Artwork catalog and exact-match resolution
+
+Build a read-only index:
+
+    python tools/card_seasons/build_artwork_catalog.py --asset-root artwork_assets --output artwork_assets/artwork_catalog.json
+
+Filter:
+    
+    python tools/card_seasons/build_artwork_catalog.py --asset-root artwork_assets --subject-id player-messi --variant-id leg-2011
+
+The catalog indexes PSCIS subject/profile/variant mapping and file availability. Runtime resolution returns only exact-mapped assets in approved_for_prototype/imported state. Candidate/rejected/unavailable assets and missing files never resolve. It never substitutes another player's artwork or an unrelated variant.
