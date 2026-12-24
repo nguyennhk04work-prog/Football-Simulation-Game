@@ -32,6 +32,7 @@ public:
     FVector2D GetShotAimNormalized() const { return ShotAimNormalized; }
     FVector GetShotAimWorldPosition() const;
     FVector GetSelectedPassReceiverWorldPosition() const;
+    TArray<FVector> GetPassTrajectoryWorldPoints() const;
     float GetSelectedPassReceiverDistanceMeters() const;
     void SetHumanMovementInput(float MoveX, float MoveY, float Braking, bool bSprint);
     void SetHumanAimInput(float AimX, float AimY);

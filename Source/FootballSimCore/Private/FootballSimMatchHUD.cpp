@@ -56,6 +56,21 @@ void UFootballSimMatchHUD::NativeConstruct()
     ReceiverWorldMarkerText->SetJustification(ETextJustify::Center);
     UCanvasPanelSlot* MarkerSlot=Root->AddChildToCanvas(ReceiverWorldMarkerText);
     MarkerSlot->SetSize(FVector2D(40,40)); MarkerSlot->SetAlignment(FVector2D(0.5f));
+
+    for (int32 Index = 0; Index < 17; ++Index)
+    {
+        UTextBlock* Dot = WidgetTree->ConstructWidget<UTextBlock>(
+            UTextBlock::StaticClass(), *FString::Printf(TEXT("PassTrajectoryDot_%02d"), Index));
+        Dot->SetText(FText::FromString(TEXT("•")));
+        Dot->SetColorAndOpacity(FSlateColor(FLinearColor(0.25f, 0.9f, 1.0f, 0.85f)));
+        FSlateFontInfo DotFont = Dot->GetFont(); DotFont.Size = 15; Dot->SetFont(DotFont);
+        Dot->SetJustification(ETextJustify::Center);
+        UCanvasPanelSlot* DotSlot = Root->AddChildToCanvas(Dot);
+        DotSlot->SetSize(FVector2D(16, 16));
+        DotSlot->SetAlignment(FVector2D(0.5f));
+        Dot->SetVisibility(ESlateVisibility::Collapsed);
+        PassTrajectoryDots.Add(Dot);
+    }
     RefreshFromSimulation(0.0f);
 }
 
@@ -119,5 +134,20 @@ void UFootballSimMatchHUD::RefreshFromSimulation(const float DeltaTime)
             if(UCanvasPanelSlot* MarkerSlot=Cast<UCanvasPanelSlot>(ReceiverWorldMarkerText->Slot))
                 MarkerSlot->SetPosition(ScreenPosition);
         }
+    }
+
+    const TArray<FVector> Trajectory = Match->GetPassTrajectoryWorldPoints();
+    for (int32 Index = 0; Index < PassTrajectoryDots.Num(); ++Index)
+    {
+        UTextBlock* Dot = PassTrajectoryDots[Index];
+        if (!Dot) continue;
+        FVector2D DotPosition;
+        const bool bHasPoint = Trajectory.IsValidIndex(Index) &&
+            Owner && UWidgetLayoutLibrary::ProjectWorldLocationToWidgetPosition(
+                Owner, Trajectory[Index], DotPosition, true);
+        Dot->SetVisibility(bHasPoint ? ESlateVisibility::HitTestInvisible : ESlateVisibility::Collapsed);
+        if (bHasPoint)
+            if (UCanvasPanelSlot* DotSlot = Cast<UCanvasPanelSlot>(Dot->Slot))
+                DotSlot->SetPosition(DotPosition);
     }
 }

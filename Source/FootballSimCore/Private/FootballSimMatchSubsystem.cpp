@@ -7,6 +7,7 @@
 #include "GameFramework/PlayerController.h"
 #include <algorithm>
 #include <cmath>
+#include <exception>
 #include <limits>
 #include <vector>
 
@@ -58,6 +59,76 @@ FVector UFootballSimMatchSubsystem::GetSelectedPassReceiverWorldPosition() const
     if (Receiver == MatchState->players.end()) return FVector::ZeroVector;
     return FVector(Receiver->motion.position.x * 100.0,
                    Receiver->motion.position.y * 100.0, 125.0);
+}
+
+
+TArray<FVector> UFootballSimMatchSubsystem::GetPassTrajectoryWorldPoints() const
+{
+    TArray<FVector> Points;
+    if (!MatchState.IsValid() || !MatchState->possession.playerId ||
+        *MatchState->possession.playerId != HumanPlayerId || SelectedPassReceiverId == 0U)
+        return Points;
+
+    const auto Passer = std::find_if(MatchState->players.begin(), MatchState->players.end(),
+        [this](const footballsim::MatchPlayerState& P)
+        { return P.id == HumanPlayerId && P.teamId == 0U && !P.sentOff; });
+    const auto Receiver = std::find_if(MatchState->players.begin(), MatchState->players.end(),
+        [this](const footballsim::MatchPlayerState& P)
+        { return P.id == SelectedPassReceiverId && P.teamId == 0U && !P.sentOff; });
+    if (Passer == MatchState->players.end() || Receiver == MatchState->players.end())
+        return Points;
+
+    const double Dx = Receiver->motion.position.x - Passer->motion.position.x;
+    const double Dy = Receiver->motion.position.y - Passer->motion.position.y;
+    const double Distance = std::hypot(Dx, Dy);
+    if (!std::isfinite(Distance) || Distance <= 1.0e-6 ||
+        !std::isfinite(MatchState->ball.inverseMass) || MatchState->ball.inverseMass <= 0.0)
+        return Points;
+
+    const bool bLofted = HumanInput.throughPass;
+    const footballsim::BallPassInput PassInput{
+        HumanPlayerId, SelectedPassReceiverId,
+        bLofted ? footballsim::PassType::Lofted : footballsim::PassType::Ground,
+        {Passer->motion.position.x, Passer->motion.position.y, 0.0},
+        {Receiver->motion.position.x, Receiver->motion.position.y, 0.0},
+        MatchState->ball.sphere.center, MatchState->ball.velocity,
+        {Passer->motion.velocity.x, Passer->motion.velocity.y, 0.0},
+        1.0 / MatchState->ball.inverseMass,
+        bLofted ? 16.0 : 13.0,
+        bLofted ? 0.55 : 0.35
+    };
+
+    footballsim::BallPassResult Preview{};
+    try
+    {
+        Preview = footballsim::applyBallPass(PassInput);
+    }
+    catch (const std::exception&)
+    {
+        return Points;
+    }
+
+    constexpr double Gravity = 9.81;
+    constexpr int32 SampleCount = 17;
+    const auto& Start = MatchState->ball.sphere.center;
+    const auto& Velocity = Preview.launchVelocity;
+    double Duration = Distance / FMath::Max(1.0, std::hypot(Velocity.x, Velocity.y));
+    if (bLofted && Velocity.z > 0.0)
+        Duration = (2.0 * Velocity.z) / Gravity;
+    Duration = FMath::Clamp(Duration, 0.08, 2.5);
+
+    Points.Reserve(SampleCount);
+    for (int32 Index = 0; Index < SampleCount; ++Index)
+    {
+        const double T = Duration * static_cast<double>(Index) /
+                         static_cast<double>(SampleCount - 1);
+        const double Z = FMath::Max(MatchState->ball.sphere.radius,
+            Start.z + Velocity.z * T - 0.5 * Gravity * T * T);
+        Points.Add(FVector((Start.x + Velocity.x * T) * 100.0,
+                           (Start.y + Velocity.y * T) * 100.0,
+                           Z * 100.0));
+    }
+    return Points;
 }
 
 float UFootballSimMatchSubsystem::GetSelectedPassReceiverDistanceMeters() const
