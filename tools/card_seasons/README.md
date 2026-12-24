@@ -335,3 +335,31 @@ python tools/card_seasons/generate_artwork_renditions.py \
 - `isolated_cutout`: requires a source with transparent alpha and emits PNG renditions preserving transparency.
 - `contextual_group`: emits opaque JPEG renditions and preserves teammates/context in the approved crop.
 - Both preserve the master and write checksummed rendition manifests.
+
+## Artwork Automation V7 — Resumable Library Population
+
+Run a rate-limited, resumable player/manager batch:
+
+```bash
+python tools/card_seasons/discover_artwork_batch.py \
+  --targets ./artwork_targets.json \
+  --asset-root ./artwork_assets \
+  --providers commons \
+  --limit 20 \
+  --delay-seconds 2 \
+  --resume
+```
+
+The batch writes a checkpoint report after each processed target. On a later run, `--resume` skips targets that completed successfully and retries failed targets. A successful zero-result search is still a completed target; remove or edit its checkpoint entry if a deliberate re-search is needed.
+
+Build a source/provenance register:
+
+```bash
+python tools/card_seasons/build_artwork_source_register.py \
+  --asset-root ./artwork_assets \
+  --output ./artwork_assets/source_register.json
+```
+
+The register captures provider, source page, photographer, license label when supplied, local checksum, PSCIS mapping, composition mode and review status. Missing source details are reported, not fabricated and not used as an automatic approval blocker.
+
+CI uses mocked providers and fixture images. It does not populate a real-photo dataset or certify player identity/moment; human review against DOC-095 remains required.
