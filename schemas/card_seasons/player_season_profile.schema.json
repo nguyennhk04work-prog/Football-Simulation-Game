@@ -302,10 +302,22 @@
           "dnaMappings"
         ],
         "not": {
-          "required": [
-            "competitionSeasonId",
-            "parentSeasonProfileId",
-            "overrides"
+          "anyOf": [
+            {
+              "required": [
+                "competitionSeasonId"
+              ]
+            },
+            {
+              "required": [
+                "parentSeasonProfileId"
+              ]
+            },
+            {
+              "required": [
+                "overrides"
+              ]
+            }
           ]
         }
       }
