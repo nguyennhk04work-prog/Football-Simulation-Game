@@ -1,7 +1,7 @@
 # DOC-009 — Danh mục tài liệu chuẩn của dự án
 
 - **Mã tài liệu:** DOC-009
-- **Phiên bản:** 1.5.31
+- **Phiên bản:** 1.5.32
 - **Trạng thái:** ĐÃ XÁC MINH
 - **Ngày cập nhật:** 2026-12-24
 - **Định nghĩa:** Danh mục tra cứu tài liệu chính thức trong kho dự án.
@@ -173,3 +173,5 @@ Các tài liệu DOC-017 đến DOC-043 là hồ sơ phân tích/kiểm thử b�
 | DOC-097 | DOC-097_PRODUCTION_CARD_DESIGN_SYSTEM.md | Production Card Design System V1: card geometry, semantic design tokens, Player/Manager templates, series themes, artwork workflow, motion, accessibility và quality gates | PRODUCTION DESIGN BASELINE — TOKEN VALUES ĐỀ XUẤT, CHỜ VISUAL QA/ENGINE VALIDATION |
 
 | DOC-098 | DOC-098_CARD_COMPONENT_ARCHITECTURE.md | Kiến trúc component Card Seasons: layer boundaries, Player/Manager composition, view-model contracts, ownership/asset states, query-command flow và testing strategy | IMPLEMENTATION ARCHITECTURE BASELINE — CHƯA PHẢI UNREAL IMPLEMENTATION |
+
+| DOC-099 | DOC-099_ARTWORK_ASSET_METADATA_AND_VALIDATION_PIPELINE.md | Hợp đồng metadata artwork và pipeline kiểm tra ảnh: asset identity, source notes, focal point/crop, validation, renditions, asset states và import flow; không đặt rights-clearance gate cho prototype cá nhân | PROTOTYPE IMPLEMENTATION CONTRACT — CHƯA CÓ PIPELINE RUNTIME |
