@@ -363,3 +363,171 @@ python tools/card_seasons/build_artwork_source_register.py \
 The register captures provider, source page, photographer, license label when supplied, local checksum, PSCIS mapping, composition mode and review status. Missing source details are reported, not fabricated and not used as an automatic approval blocker.
 
 CI uses mocked providers and fixture images. It does not populate a real-photo dataset or certify player identity/moment; human review against DOC-095 remains required.
+
+
+## Artwork Automation — Persistent Registry and Worker Queue
+
+Initialize a local persistent registry:
+
+```bash
+python tools/card_seasons/artwork_pipeline_registry.py --db ./artwork_assets/registry.sqlite3 init
+python tools/card_seasons/artwork_pipeline_registry.py --db ./artwork_assets/registry.sqlite3 status
+```
+
+The SQLite registry uses WAL mode, full synchronous durability, a unique source SHA-256 index, deterministic job IDs, and a transactional worker claim with expiring leases. It supports idempotent enqueue, retry/backoff, stale-lease recovery, attempt limits, and per-stage input fingerprints. Use a fingerprint that includes the immutable source checksum plus every processor/model/template version that can affect the output.
+
+The registry is an orchestration primitive; it does not itself download images, verify identity, run segmentation, or render cards. Workers must call `register_asset`, `enqueue_job`, `claim_job`, and `finish_job` around those existing stages. Keep human review and DOC-095 approval separate: registry asset status starts as `candidate` and no queue transition grants approval.
+
+This first implementation is a single-host SQLite backend. Before multi-host production scale, benchmark concurrent writers/readers and migrate the same job/asset contracts to a server database or durable queue if SQLite becomes the bottleneck. Do not claim 100k throughput until measured.
+
+
+## Register candidates discovered by the resumable batch
+
+After `discover_artwork_batch.py` finishes, import its report into the durable registry:
+
+```bash
+python tools/card_seasons/register_discovered_candidates.py \
+  --asset-root ./artwork_assets \
+  --db ./artwork_assets/registry.sqlite3 \
+  --report ./artwork_assets/batch_discovery_report.json
+```
+
+The adapter re-reads each candidate sidecar, enforces asset-root path containment, recomputes the source binary SHA-256, rejects mismatches and refuses non-candidate statuses. It idempotently registers the source master and enqueues candidate-intake validation, quality diagnostics and manual identity/event review. It deliberately does not enqueue production rendering or approve assets. Downstream processing must be gated on explicit identity/event and DOC-095 review evidence.
+
+
+## Run bounded registry workers
+
+Run one technical-intake or manual-review routing job:
+
+```bash
+python tools/card_seasons/run_artwork_registry_worker.py \
+  --db ./artwork_assets/registry.sqlite3 \
+  --asset-root ./artwork_assets \
+  --worker-id local-worker-01 \
+  --max-jobs 1
+```
+
+Run a bounded polling worker for up to 100 jobs:
+
+```bash
+python tools/card_seasons/run_artwork_registry_worker.py \
+  --db ./artwork_assets/registry.sqlite3 \
+  --asset-root ./artwork_assets \
+  --worker-id local-worker-01 \
+  --max-jobs 100 \
+  --idle-sleep 2
+```
+
+The current worker executes only `candidate_intake_validation` (path, checksum, full image decode and dimensions) and routes `identity_event_manual_review` to the manual-review queue. It never verifies identity/event or approves an asset. Unsupported stages fail closed. Long-running future handlers must renew their worker lease with `renew_lease`; expired leases are recovered and retried.
+
+
+The bounded registry worker also executes `quality_diagnostics` using the existing
+`analyze_artwork_quality.py` module. This stage recomputes the source checksum,
+runs deterministic photographic diagnostics, and stores the report in the job
+output. It always keeps `reviewRequired=true`, `identityVerified=false`,
+`momentVerified=false`, and `approvalGranted=false`. It is a technical
+diagnostic only; it does not select a crop, segment a player, or approve art.
+Discovery intake enqueues this diagnostic alongside the manual identity/event
+review job.
+
+
+## Auditable human review and production gate
+
+The registry schema now stores append-only review decision records with reviewer,
+review timestamp, evidence references, a typed DOC-095 checklist, decision,
+rationale and policy version. Use
+`artwork_pipeline_registry.submit_review(...)` to record a human decision and
+`review_history(...)` to retrieve the audit trail.
+
+An `approved` decision is rejected unless all required checks are explicitly
+true: player identity, club/national team, match/event, exact moment,
+DOC-095 visual quality and source integrity. A complete approval changes the
+asset review state to `approved_for_prototype`. Rejection and needs-changes
+decisions remain recorded and do not unlock production.
+
+The registry blocks enqueue and worker claim for
+`rendition_generation`, `production_card_render` and `final_visual_qa`
+unless the asset currently has `approved_for_prototype`. The claim-time check
+also prevents already-queued work from running after an approval is reopened.
+This gate is an engineering guardrail; a reviewer must still verify genuine
+evidence and DOC-095 compliance. Do not fabricate reviewer identities or
+evidence references.
+
+
+## Approval-gated rendition worker
+
+An explicit successful human review automatically queues a deterministic
+`rendition_generation` job. The worker rechecks current approval and the source
+SHA-256, then calls `generate_artwork_renditions.py` to create thumbnail,
+card and hero outputs with a checksum manifest. The source master remains
+unchanged. Isolated cutouts require real alpha transparency; the worker does
+not synthesize missing masks. This stage does not render card UI or perform
+final visual QA.
+
+
+## Registry worker — optional local mask proposals (DOC-104)
+
+Mask proposals are opt-in and are not added to every discovery run. After installing the optional local AI dependencies, enqueue one proposal for a registered candidate:
+
+```bash
+python tools/card_seasons/enqueue_artwork_mask_proposal.py \
+  --db ./artwork_assets/registry.sqlite3 \
+  --asset-id player-photo-001
+python tools/card_seasons/run_artwork_registry_worker.py \
+  --db ./artwork_assets/registry.sqlite3 \
+  --asset-root ./artwork_assets \
+  --worker-id mask-worker-01
+```
+
+The queue fingerprint binds the source SHA-256, the pinned `u2net_human_seg` model, processor version and DOC-104 policy. The worker writes a grayscale proposal under `mask_proposals/<asset-id>/` and ends the job in `manual_review`. The proposal output records source/mask checksums and explicitly states that identity is unverified, the target player is not selected, and approval is false. It never modifies the master or creates an alpha cutout. If the optional rembg/ONNX dependency is unavailable, the job is retried rather than silently skipped. A human must select/refine the subject mask using the local review tool before `process_artwork.py isolated_cutout` can be used.
+
+
+## Approval-gated production card render and final QA (DOC-115)
+
+The registry worker now connects approval -> renditions -> production card render -> final automated QA. Production rendering requires audited `approved_for_prototype` status and verified `presentation.playerName` plus `presentation.seriesLabel` in the artwork metadata. These values must come from reviewed source-of-truth evidence; the worker will not substitute IDs or invent a season label.
+
+Optional presentation fields are `clubLabel`, `subtitle`, `eventLabel`, `dateLabel`, `layout`, and `palette`. The JSON Schema restricts layout and palette to supported renderer enums.
+
+Run the worker repeatedly to process the deterministic chain:
+
+```bash
+python tools/card_seasons/run_artwork_registry_worker.py --db ./artwork_assets/registry.sqlite3 --asset-root ./artwork_assets --worker-id card-worker-01 --max-jobs 100
+```
+
+The card is written to `cards/<asset-id>/player-card.png`. Final QA verifies decode and exact 1200x1800 RGB PNG profile, then records checksum and image diagnostics. Automated QA completion does not approve identity, moment, or visual composition: `humanVisualReviewRequired=true`, `approvalGranted=false`. Human review remains mandatory.
+
+
+## Ten-real-player preview batch gate
+
+Before rendering the requested ten-card user test, validate the batch manifest:
+
+```bash
+python tools/card_seasons/validate_player_card_batch.py \
+  --manifest artwork/batches/player-card-batch-001/batch_manifest.json \
+  --repository-root .
+```
+
+The gate requires exactly ten distinct player IDs, ten distinct acquired artwork binaries, source-backed season profile IDs/labels, HTTPS season/photo/event evidence, matching SHA-256 values, decodable image files, and approved identity, exact-moment and DOC-095 review states. It rejects missing entries, placeholder-only layouts, duplicate players/sources, unapproved records, path traversal, checksum mismatch and invalid image files.
+
+The current manifest intentionally has an empty `entries` list and a blocked status. The repository has presentation series tokens, but no authoritative player/season catalog suitable for selecting ten random valid combinations. Do not treat design tokens or DOC-096 UX labels as season taxonomy. The validator is a readiness gate, not a substitute for acquiring and verifying ten actual assets.
+
+
+## PSCIS player-season catalog adapter and reproducible preview selection
+
+PSCIS's approved conceptual model is Player → Player Season Profile → Card Variant → Card Inventory (DOC-011). It defines the entity boundaries, but the repository currently has no populated, source-backed player/profile/variant export. The following adapter accepts such an export without fabricating records:
+
+```bash
+python tools/card_seasons/select_pscis_preview_targets.py \
+  --input path/to/pscis_player_season_export.json \
+  --output artwork/batches/player-card-batch-001/selected_targets.json \
+  --count 10 --seed 20261224
+```
+
+Input contract: `schemas/card_seasons/pscis_player_season_export.schema.json`. The validator checks unique IDs, foreign-key integrity, verified player/profile/variant states and HTTPS evidence. The selector chooses one verified Card Variant for each of ten distinct players, using a reproducible seed. It does not infer a player's season from a series token, generate season data, or claim that a taxonomy label means a variant was actually issued.
+
+After selection, the generated targets can be passed to `discover_artwork_batch.py`. Discovered photos remain candidates and still require identity, exact-moment and DOC-095 human approval before the ten-card manifest can pass.
+
+
+### Exact-moment evidence is mandatory
+
+Every Card Variant must include a specific `artworkMomentBrief` and at least one HTTPS `momentEvidence` URL. The selector rejects a missing/generic moment instead of inventing a representative event from the player's name and season label. Selected target records carry the moment evidence through to artwork discovery and subsequent human review.

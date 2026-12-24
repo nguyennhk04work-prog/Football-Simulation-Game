@@ -27,6 +27,8 @@ jobs:
         run: python -m compileall -q tools/card_seasons
       - name: Validate artwork JSON Schema
         run: python tools/card_seasons/validate_artwork_schema.py schemas/card_seasons/artwork_asset.schema.json
+      - name: Validate PSCIS player-season export JSON Schema
+        run: python tools/card_seasons/validate_artwork_schema.py schemas/card_seasons/pscis_player_season_export.schema.json
       - name: Run artwork validator unit tests
         shell: bash
         run: |
@@ -279,7 +281,7 @@ jobs:
           PY
 
   card-preview-render:
-    if: (github.event_name == 'pull_request' && github.head_ref == 'feat/artwork-binary-ingestion-runner-v9') || (github.event_name == 'push' && github.ref == 'refs/heads/feat/artwork-binary-ingestion-runner-v9')
+    if: (github.event_name == 'pull_request' && (github.head_ref == 'feat/artwork-binary-ingestion-runner-v9' || github.head_ref == 'feat/player-card-batch-preview-v1')) || (github.event_name == 'push' && (github.ref == 'refs/heads/feat/artwork-binary-ingestion-runner-v9' || github.ref == 'refs/heads/feat/player-card-batch-preview-v1'))
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
@@ -306,7 +308,7 @@ jobs:
           retention-days: 30
 
   messi-card-layout-studies:
-    if: (github.event_name == 'pull_request' && github.head_ref == 'feat/artwork-binary-ingestion-runner-v9') || (github.event_name == 'push' && github.ref == 'refs/heads/feat/artwork-binary-ingestion-runner-v9')
+    if: (github.event_name == 'pull_request' && (github.head_ref == 'feat/artwork-binary-ingestion-runner-v9' || github.head_ref == 'feat/player-card-batch-preview-v1')) || (github.event_name == 'push' && (github.ref == 'refs/heads/feat/artwork-binary-ingestion-runner-v9' || github.ref == 'refs/heads/feat/player-card-batch-preview-v1'))
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
