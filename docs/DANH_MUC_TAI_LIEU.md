@@ -22,3 +22,5 @@
 Tài liệu điều phối:
 - `docs/card_seasons/SEASON_DATA_COMPLETION_MASTER_PLAN_V1.md` — kế hoạch hoàn thiện dữ liệu theo DEC-024/025; chưa phải tuyên bố dữ liệu đã được populate hoặc nghiệm thu.
 | DOC-122 | DOC-122_PLAYER_REGISTRATION_AND_MANAGER_TENURE_INTAKE.md | Hợp đồng nhập dữ liệu roster/đăng ký cầu thủ và nhiệm kỳ HLV; quy tắc bằng chứng, ngày tháng, trạng thái và crosswalk | CANDIDATE INTAKE CONTRACT — ELIGIBILITY OPEN |\n| DOC-123 | DOC-123_2026_27_PLAYER_ROSTER_SOURCE_DISCOVERY_AUDIT.md | Audit phát hiện nguồn roster cầu thủ chính thức cho 5 giải 2026/27; phân biệt nguồn hoàn chỉnh, nguồn từng CLB và nguồn trận đấu | SOURCE DISCOVERY PARTIAL — NO BULK PLAYER INGESTION |
+
+| DOC-124 | DOC-124_2026_27_SQUAD_SOURCE_QUALITY_ANOMALY_REVIEW.md | Audit chất lượng nguồn roster Serie A 2026/27; phát hiện tín hiệu bất nhất trên trang Roma và đặt hold trước khi nhập player candidates | SOURCE-QUALITY HOLD — INDEPENDENT CORROBORATION REQUIRED |
