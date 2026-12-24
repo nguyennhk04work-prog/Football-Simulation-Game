@@ -55,6 +55,13 @@ class ArtworkDiscoveryTests(unittest.TestCase):
             self.assertEqual(metadata["status"], "candidate")
             self.assertFalse(metadata["validation"]["sourceIdentityReviewed"])
             self.assertFalse(metadata["validation"]["momentReviewed"])
+            schema_path = Path(__file__).parents[3] / "schemas" / "card_seasons" / "artwork_asset.schema.json"
+            schema_module = Path(__file__).parents[1] / "validate_artwork_schema.py"
+            import importlib.util
+            spec = importlib.util.spec_from_file_location("schema_check", schema_module)
+            schema_check = importlib.util.module_from_spec(spec)
+            spec.loader.exec_module(schema_check)
+            self.assertEqual(schema_check.validate_schema(schema_path, Path(report["staged"][0]["metadata"])), [])
 
     def test_non_https_download_url_rejected(self):
         with self.assertRaises(ValueError):
