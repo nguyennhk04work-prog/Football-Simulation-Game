@@ -366,8 +366,7 @@ void testSentOffPlayerCannotMoveOrTakeRestart() {
     dismissed.motion.velocity={6.0,-2.0};
     const auto advanced=advanceMatch(state,1.0/60.0,
         {{dismissed.id,{{10.0,0.0},{},0.0}}});
-    const auto& after=*std::find_if(advanced.state.players.begin(),advanced.state.players.end(),
-        [&](const MatchPlayerState& p){return p.id==dismissed.id;});
+    const auto& after=advanced.state.players[11];
     near(after.motion.position.x,4.0,"sent-off player remains at dismissal position");
     near(after.motion.position.y,3.0,"sent-off player does not drift");
     near(after.motion.velocity.length(),0.0,"sent-off player is immobilized");
