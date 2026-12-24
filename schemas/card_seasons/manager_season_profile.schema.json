@@ -1,0 +1,206 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "urn:football-simulation-game:card-seasons:manager-season-profile:1.0.0",
+  "title": "Manager Season Profile",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schemaVersion",
+    "managerSeasonProfileId",
+    "managerId",
+    "seasonId",
+    "managerTenureId",
+    "teamId",
+    "scope",
+    "status",
+    "tacticalIdentity",
+    "purpose",
+    "evidenceRefs",
+    "provenanceBundleId",
+    "dataVersion"
+  ],
+  "properties": {
+    "schemaVersion": {
+      "const": "1.0.0"
+    },
+    "managerSeasonProfileId": {
+      "type": "string",
+      "minLength": 1
+    },
+    "managerId": {
+      "type": "string",
+      "minLength": 1
+    },
+    "seasonId": {
+      "type": "string",
+      "minLength": 1
+    },
+    "managerTenureId": {
+      "type": "string",
+      "minLength": 1
+    },
+    "teamId": {
+      "type": "string",
+      "minLength": 1
+    },
+    "scope": {
+      "enum": [
+        "season",
+        "tenure",
+        "competition_edition"
+      ]
+    },
+    "competitionSeasonId": {
+      "type": "string",
+      "minLength": 1
+    },
+    "validFrom": {
+      "type": "string",
+      "format": "date"
+    },
+    "validTo": {
+      "type": "string",
+      "format": "date"
+    },
+    "status": {
+      "enum": [
+        "draft",
+        "evidence_review",
+        "approved",
+        "rejected",
+        "superseded"
+      ]
+    },
+    "tacticalIdentity": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "philosophy",
+        "formations",
+        "buildUp",
+        "pressing",
+        "defensiveBlock",
+        "transitions",
+        "organization",
+        "adaptation",
+        "strengths",
+        "vulnerabilities"
+      ],
+      "properties": {
+        "philosophy": {
+          "type": "string",
+          "minLength": 10
+        },
+        "formations": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          },
+          "minItems": 1
+        },
+        "buildUp": {
+          "$ref": "#/$defs/claim"
+        },
+        "pressing": {
+          "$ref": "#/$defs/claim"
+        },
+        "defensiveBlock": {
+          "$ref": "#/$defs/claim"
+        },
+        "transitions": {
+          "$ref": "#/$defs/claim"
+        },
+        "organization": {
+          "$ref": "#/$defs/claim"
+        },
+        "adaptation": {
+          "$ref": "#/$defs/claim"
+        },
+        "strengths": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/claim"
+          },
+          "minItems": 1
+        },
+        "vulnerabilities": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/claim"
+          },
+          "minItems": 1
+        }
+      }
+    },
+    "purpose": {
+      "type": "string",
+      "minLength": 20
+    },
+    "evidenceRefs": {
+      "type": "array",
+      "items": {
+        "type": "string",
+        "minLength": 1
+      },
+      "minItems": 1
+    },
+    "provenanceBundleId": {
+      "type": "string",
+      "minLength": 1
+    },
+    "dataVersion": {
+      "type": "integer",
+      "minimum": 1
+    }
+  },
+  "allOf": [
+    {
+      "if": {
+        "properties": {
+          "scope": {
+            "const": "competition_edition"
+          }
+        }
+      },
+      "then": {
+        "required": [
+          "competitionSeasonId"
+        ]
+      }
+    }
+  ],
+  "$defs": {
+    "claim": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "description",
+        "evidenceRefs",
+        "confidence"
+      ],
+      "properties": {
+        "description": {
+          "type": "string",
+          "minLength": 5
+        },
+        "evidenceRefs": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "minLength": 1
+          },
+          "minItems": 1
+        },
+        "confidence": {
+          "enum": [
+            "verified",
+            "supported",
+            "provisional",
+            "unavailable",
+            "rejected"
+          ]
+        }
+      }
+    }
+  }
+}
