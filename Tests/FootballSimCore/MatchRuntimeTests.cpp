@@ -233,7 +233,7 @@ int main() {
     testRuntimeDribbleCommandStartsBallCarry();
     testRuntimeExecutesShotAndDetectsGoal();
     testRuntimeDetectsGoalCrossingAndRejectsOutsideMouth();
-    testRuntimeExecutesGroundPassAndClearsOwnership();\n    testRuntimeTackleWinsPossessionAndAppliesImpulse();\n    testRuntimeClassifiesOpponentInterception();
+    testRuntimeExecutesGroundPassAndClearsOwnership();
     testRuntimeRejectsOpponentPassTarget();
     testRuntimeTackleWinsPossessionAndAppliesImpulse();
     testRuntimeClassifiesOpponentInterception();
