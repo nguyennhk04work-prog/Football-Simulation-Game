@@ -116,6 +116,58 @@ jobs:
           git lfs version
           git lfs install --local
           git lfs push origin "refs/heads/${GITHUB_HEAD_REF:-$GITHUB_REF_NAME}"
+      - name: Download verified 3200px official Barcelona rendition
+        uses: actions/download-artifact@v4
+        with:
+          github-token: ${{ github.token }}
+          repository: ${{ github.repository }}
+          run-id: 51548326264
+          artifact-ids: 17751123795
+          path: fcbarcelona-rendition-probe
+      - name: Verify and ingest 3200px rendition
+        shell: bash
+        run: |
+          set -euo pipefail
+          python - <<'PY'
+          import hashlib
+          from pathlib import Path
+          from PIL import Image
+          source=Path("fcbarcelona-rendition-probe/wide_3200.jpg")
+          payload=source.read_bytes()
+          expected="9fde69ea20aa903ef4f4370d67761753a043f67f35768cf95fe7efaab13df8b2"
+          actual=hashlib.sha256(payload).hexdigest()
+          if actual!=expected:
+              raise SystemExit(f"3200px candidate checksum mismatch: {actual}")
+          with Image.open(source) as im:
+              im.verify()
+          with Image.open(source) as im:
+              im.load()
+              if im.format!="JPEG" or im.size!=(3200,2000):
+                  raise SystemExit(f"Unexpected image facts: {im.format} {im.size}")
+          target=Path("artwork/candidates/msn-2015-atletico-arm-in-arm-fcbarcelona")
+          target.mkdir(parents=True,exist_ok=True)
+          destination=target/"msn-2015-atletico-arm-in-arm-fcbarcelona-3200px.jpg"
+          destination.write_bytes(payload)
+          manifest={
+            "candidateId":"msn-2015-atletico-arm-in-arm-fcbarcelona",
+            "rendition":"official_fcbarcelona_resized_3200px",
+            "sourceUrl":"https://www.fcbarcelona.com/photo-resources/2019/03/13/5c882168-e50b-4fda-a2b6-6287312fc385/VpEMnXlt.jpg?height=2000&width=3200",
+            "format":"JPEG","width":3200,"height":2000,"mode":"RGB",
+            "sizeBytes":len(payload),"sha256":actual,
+            "reviewStatus":"candidate_not_approved",
+            "note":"Higher-resolution delivery from the same official source asset; not a camera-original master and not DOC-095 approved."
+          }
+          (target/"rendition_3200px_manifest.json").write_text(__import__("json").dumps(manifest,indent=2)+"\\n")
+          print(__import__("json").dumps(manifest,indent=2))
+          PY
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add artwork/candidates/msn-2015-atletico-arm-in-arm-fcbarcelona/
+          if ! git diff --cached --quiet; then
+            git commit -m "artwork: add 3200px MSN contextual group rendition"
+            git push origin "HEAD:refs/heads/${GITHUB_HEAD_REF:-$GITHUB_REF_NAME}"
+          fi
+          git lfs push origin "refs/heads/${GITHUB_HEAD_REF:-$GITHUB_REF_NAME}"
       - name: Fetch publicly exposed Getty preview renditions for comparison
         shell: bash
         run: |
