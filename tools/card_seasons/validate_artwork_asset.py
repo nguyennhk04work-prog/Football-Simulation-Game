@@ -87,6 +87,9 @@ def validate(data, root):
         need(False, f"asset file not found: {rel}")
 
     comp = data.get("composition") if isinstance(data.get("composition"), dict) else {}
+    composition_mode = comp.get("mode", "isolated_cutout")
+    need(composition_mode in {"isolated_cutout", "contextual_group"},
+         "composition.mode must be isolated_cutout or contextual_group")
     fp = comp.get("focalPoint") if isinstance(comp.get("focalPoint"), dict) else {}
     rect = comp.get("cropRect") if isinstance(comp.get("cropRect"), dict) else {}
     for axis in ("x", "y"):
@@ -101,6 +104,10 @@ def validate(data, root):
     if data.get("status") in {"approved_for_prototype", "imported"}:
         for field in ("sourceIdentityReviewed", "momentReviewed", "doc095Reviewed", "visualQaPassed"):
             need(val.get(field) is True, f"{data['status']} requires validation.{field}=true")
+        if composition_mode == "contextual_group":
+            for field in ("primarySubjectDominant", "supportingPeopleRelevant"):
+                need(val.get(field) is True,
+                     f"{data['status']} contextual_group requires validation.{field}=true")
     src = data.get("source")
     if not isinstance(src, dict) or not any(src.get(k) for k in ("sourceUrl", "sourceLabel")):
         warnings.append("source reference absent; allowed for personal prototype, add if known")
