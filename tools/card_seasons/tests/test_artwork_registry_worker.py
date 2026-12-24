@@ -37,7 +37,12 @@ class ArtworkRegistryWorkerTests(unittest.TestCase):
         metadata = {
             "assetId": "player-photo-1", "status": "candidate",
             "file": {"path": "player.png", "checksumSha256": digest,
-                     "width": 64, "height": 96}
+                     "width": 64, "height": 96},
+            "composition": {
+                "mode": "contextual_group",
+                "focalPoint": {"x": 0.5, "y": 0.5},
+                "cropRect": {"x": 0, "y": 0, "width": 1, "height": 1}
+            }
         }
         REGISTRY.register_asset(self.db, "player-photo-1", digest, metadata)
         return image_path, digest
@@ -83,6 +88,38 @@ class ArtworkRegistryWorkerTests(unittest.TestCase):
         self.assertFalse(output["momentVerified"])
         self.assertFalse(output["approvalGranted"])
         self.assertEqual(output["dimensions"], {"width": 64, "height": 96})
+
+    def test_approved_asset_generates_deterministic_renditions(self):
+        self.register_image()
+        checklist = {key: True for key in (
+            "player_identity", "club_or_national_team", "match_or_event",
+            "exact_moment", "doc095_visual_quality", "source_integrity",
+        )}
+        REGISTRY.submit_review(
+            self.db, "player-photo-1", "reviewer-01",
+            "2026-12-24T12:00:00+07:00", {"source": "verified test evidence"},
+            checklist, "approved", "Reviewed source and visual standard.",
+            "DOC-095-v1")
+        with REGISTRY.connect(self.db) as db:
+            queued = db.execute(
+                "SELECT job_id,stage,input_fingerprint FROM jobs "
+                "WHERE asset_id=? AND stage='rendition_generation'",
+                ("player-photo-1",)
+            ).fetchone()
+        self.assertIsNotNone(queued)
+        self.assertEqual(queued["stage"], "rendition_generation")
+        result = WORKER.process_one(self.db, self.root, "rendition-worker")
+        self.assertEqual(result["status"], "completed")
+        self.assertEqual(result["renditionCount"], 3)
+        manifest = self.root / "renditions" / "player-photo-1" / "rendition_manifest.json"
+        self.assertTrue(manifest.is_file())
+        data = json.loads(manifest.read_text(encoding="utf-8"))
+        self.assertTrue(data["sourcePreserved"])
+        self.assertEqual({item["name"] for item in data["renditions"]},
+                         {"thumbnail", "card", "hero"})
+        for item in data["renditions"]:
+            self.assertTrue((self.root / "renditions" / "player-photo-1" /
+                             Path(item["path"]).name).is_file())
 
     def test_identity_event_stage_is_routed_to_manual_review(self):
         self.register_image()
