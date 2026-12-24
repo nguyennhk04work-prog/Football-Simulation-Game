@@ -1,7 +1,7 @@
 # DOC-009 — Danh mục tài liệu chuẩn của dự án
 
 - **Mã tài liệu:** DOC-009
-- **Phiên bản:** 1.5.28
+- **Phiên bản:** 1.5.29
 - **Trạng thái:** ĐÃ XÁC MINH
 - **Ngày cập nhật:** 2026-12-24
 - **Định nghĩa:** Danh mục tra cứu tài liệu chính thức trong kho dự án.
@@ -167,3 +167,5 @@ Các tài liệu DOC-017 đến DOC-043 là hồ sơ phân tích/kiểm thử b�
 | Mã | Tệp | Nội dung | Trạng thái |
 |---|---|---|---|
 | DOC-095 | DOC-095_PLAYER_IMAGE_SELECTION_STANDARD.md | Thứ tự ưu tiên lựa chọn ảnh thật cầu thủ cho Card Seasons: đúng cầu thủ/khoảnh khắc; biểu tượng nhất; pose đẹp nhất; chất lượng thẩm mỹ tổng thể | ĐÃ ĐƯỢC PROJECT OWNER XÁC NHẬN — BASELINE TIÊU CHÍ LỰA CHỌN ẢNH |
+
+| DOC-096 | DOC-096_CARD_DETAIL_AND_SEASON_COLLECTION_UI.md | Đặc tả Card Detail và Season Collection UI: collection grid, filter/sort, ownership states, player/manager detail, comparison, offline/accessibility và ranh giới PSCIS | UX/UI BASELINE — CHƯA PHẢI IMPLEMENTATION |
