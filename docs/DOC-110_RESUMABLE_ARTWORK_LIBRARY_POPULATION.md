@@ -30,7 +30,7 @@ Missing source fields are surfaced as incomplete provenance records, not silentl
 
 ## 3. Resume semantics
 
-A target is considered completed when its discovery function returns successfully, including when it found zero acceptable candidates. Failed targets are retried on the next `--resume` invocation. The previous batch report is the resume checkpoint; do not delete it before resuming.
+A target is considered completed when its discovery function returns successfully, including when it found zero acceptable candidates. Resume uses a fingerprint of subject name/ID, moment, season label, Season Profile ID, Card Variant ID and subject type; changing the target details triggers a fresh search. Duplicate canonical subject identities in one batch are rejected to prevent overwriting the same target folder. Failed targets are retried on the next `--resume` invocation. The previous batch report is the resume checkpoint; do not delete it before resuming.
 
 ## 4. Validation boundary
 
