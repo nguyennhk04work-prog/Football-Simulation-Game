@@ -72,7 +72,7 @@ def run_batch(targets, asset_root, limit=20, providers=("commons", "openverse"),
                 metadata["subject"]["subjectType"] = subject_type
                 metadata["subject"]["seasonProfileId"] = target.get("seasonProfileId")
                 metadata["subject"]["cardVariantId"] = target.get("cardVariantId")
-                metadata_path.write_text(json.dumps(metadata, indent=2, ensure_ascii=False) + "\\n", encoding="utf-8")
+                metadata_path.write_text(json.dumps(metadata, indent=2, ensure_ascii=False), encoding="utf-8")
             result["subjectType"] = subject_type
             result["subjectId"] = target["subjectId"]
             results.append(result)
@@ -86,7 +86,7 @@ def run_batch(targets, asset_root, limit=20, providers=("commons", "openverse"),
             "failedCount": sum("error" in item for item in results),
             "results": results,
             "resumeEnabled": resume,
-        }, indent=2, ensure_ascii=False) + "\\n", encoding="utf-8")
+        }, indent=2, ensure_ascii=False), encoding="utf-8")
         if delay_seconds and index < len(targets) - 1:
             sleep_fn(delay_seconds)
 
@@ -98,7 +98,7 @@ def run_batch(targets, asset_root, limit=20, providers=("commons", "openverse"),
         "resumeEnabled": resume,
     }
     report_file.parent.mkdir(parents=True, exist_ok=True)
-    report_file.write_text(json.dumps(report, indent=2, ensure_ascii=False) + "\\n", encoding="utf-8")
+    report_file.write_text(json.dumps(report, indent=2, ensure_ascii=False), encoding="utf-8")
     return report
 
 
