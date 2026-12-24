@@ -1,5 +1,6 @@
 import importlib.util
 import tempfile
+import time
 import unittest
 from pathlib import Path
 
@@ -41,21 +42,23 @@ class ArtworkPipelineRegistryTests(unittest.TestCase):
         second = REGISTRY.enqueue_job(self.db, "player-messi-event-1", "quality",
                                       "source-sha+processor-v1")
         self.assertEqual(first, second)
-        job = REGISTRY.claim_job(self.db, "worker-a", now=1000)
+        now = time.time() + 1
+        job = REGISTRY.claim_job(self.db, "worker-a", now=now)
         self.assertEqual(job["job_id"], first)
-        self.assertIsNone(REGISTRY.claim_job(self.db, "worker-b", now=1000))
+        self.assertIsNone(REGISTRY.claim_job(self.db, "worker-b", now=now))
         self.assertEqual(REGISTRY.finish_job(self.db, first, "worker-a", "completed",
-                                             output={"quality": "diagnostics-only"}, now=1001),
+                                             output={"quality": "diagnostics-only"}, now=now + 1),
                          "completed")
-        self.assertIsNone(REGISTRY.claim_job(self.db, "worker-b", now=1002))
+        self.assertIsNone(REGISTRY.claim_job(self.db, "worker-b", now=now + 2))
 
     def test_expired_lease_is_recovered_and_retried(self):
         self.asset()
         job_id = REGISTRY.enqueue_job(self.db, "player-messi-event-1", "render", "template-v1")
-        claimed = REGISTRY.claim_job(self.db, "worker-a", lease_seconds=5, now=100)
+        now = time.time() + 1
+        claimed = REGISTRY.claim_job(self.db, "worker-a", lease_seconds=5, now=now)
         self.assertEqual(claimed["job_id"], job_id)
-        self.assertEqual(REGISTRY.recover_expired_leases(self.db, now=106), 1)
-        reclaimed = REGISTRY.claim_job(self.db, "worker-b", now=106)
+        self.assertEqual(REGISTRY.recover_expired_leases(self.db, now=now + 6), 1)
+        reclaimed = REGISTRY.claim_job(self.db, "worker-b", now=now + 6)
         self.assertEqual(reclaimed["job_id"], job_id)
         self.assertEqual(reclaimed["attempts"], 2)
 
@@ -63,21 +66,23 @@ class ArtworkPipelineRegistryTests(unittest.TestCase):
         self.asset()
         job_id = REGISTRY.enqueue_job(self.db, "player-messi-event-1", "ingest", "url-v1",
                                       max_attempts=2)
-        REGISTRY.claim_job(self.db, "worker-a", now=100)
+        now = time.time() + 1
+        REGISTRY.claim_job(self.db, "worker-a", now=now)
         self.assertEqual(REGISTRY.finish_job(self.db, job_id, "worker-a", "retry",
-                                             error="temporary", retry_delay=20, now=101), "retry")
-        self.assertIsNone(REGISTRY.claim_job(self.db, "worker-b", now=110))
-        REGISTRY.claim_job(self.db, "worker-b", now=121)
+                                             error="temporary", retry_delay=20, now=now + 1), "retry")
+        self.assertIsNone(REGISTRY.claim_job(self.db, "worker-b", now=now + 10))
+        REGISTRY.claim_job(self.db, "worker-b", now=now + 22)
         self.assertEqual(REGISTRY.finish_job(self.db, job_id, "worker-b", "retry",
-                                             error="still unavailable", now=122), "failed")
+                                             error="still unavailable", now=now + 23), "failed")
         self.assertEqual(REGISTRY.summary(self.db)["jobs_by_status"]["failed"], 1)
 
     def test_only_lease_owner_can_finish_job(self):
         self.asset()
         job_id = REGISTRY.enqueue_job(self.db, "player-messi-event-1", "render", "v1")
-        REGISTRY.claim_job(self.db, "worker-a", now=100)
+        now = time.time() + 1
+        REGISTRY.claim_job(self.db, "worker-a", now=now)
         with self.assertRaisesRegex(RuntimeError, "not owned"):
-            REGISTRY.finish_job(self.db, job_id, "worker-b", "completed", now=101)
+            REGISTRY.finish_job(self.db, job_id, "worker-b", "completed", now=now + 1)
 
     def test_review_gate_is_not_automatically_promoted(self):
         self.asset()
