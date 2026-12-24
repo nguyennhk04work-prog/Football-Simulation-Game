@@ -1,7 +1,7 @@
 # DOC-112 — Artwork binary ingestion handoff (V9)
 
 - **Document ID:** DOC-112
-- **Version:** 1.7.0
+- **Version:** 1.8.0
 - **Date:** 2026-12-24
 - **Status:** 3200PX OFFICIAL RENDITION INGESTED AND REMOTE LFS VERIFIED — CANDIDATE ONLY
 - **Branch:** `feat/artwork-binary-ingestion-runner-v9`
@@ -227,3 +227,17 @@ Research decision:
 - Prioritize visual comparison of Alex Caparrós 461350114 and Josep Lago 461347844 against Candidate A if a properly licensed or otherwise authorized binary becomes available.
 - Continue searching for openly licensed / official high-resolution alternatives; do not spend time retrying inaccessible paid Getty renditions.
 - Keep source provenance, rights status and binary acquisition status as separate fields in the eventual asset registry.
+
+## 14. Perceptual duplicate candidate indexing — implementation update
+
+- Updated `tools/card_seasons/scan_artwork_duplicates.py` to replace unconditional all-pairs dHash comparison with a BK-tree using Hamming distance.
+- SHA-256 remains the exact-byte duplicate authority; exact copies are excluded from the perceptual candidate list.
+- The index returns only hashes within the configured Hamming radius, then emits candidate pairs for human review. It never deletes or merges files.
+- Added a deterministic unit test comparing BK-tree query results with brute-force Hamming results across multiple query values and radii.
+- Implementation commits:
+  - `ef48b9a473a5777ba56880bd953f00b2fe0a026e` — BK-tree implementation.
+  - `bbcb9aa34b63f621c144baf52bda4eac3390e1fa` — BK-tree retrieval test.
+- Important limitation: BK-tree pruning is data-distribution dependent and can degrade toward linear traversal in pathological cases. This removes the unconditional O(n²) pair loop, but does not yet prove production-scale throughput for 100k+ images.
+- Not yet implemented or verified: persistent on-disk index, incremental resume/checkpoint, bounded batch ingestion, parallel hashing, metrics/benchmark suite, and large-corpus memory profiling.
+- Validation status: code and tests committed; no GitHub Actions run has been observed for these commits at handoff time. Do not report tests as passing until a run completes.
+- Next gate: obtain a successful CI run, then add persistent incremental indexing and benchmark representative random, clustered, and adversarial hash distributions before declaring the duplicate subsystem scalable.
