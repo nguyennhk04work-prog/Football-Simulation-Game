@@ -415,18 +415,18 @@ MatchAdvanceResult advanceMatch(
             const double hx = config.pitchHalfLength, hy = config.pitchHalfWidth;
             double crossingT = 2.0, boundary = 0.0;
             int axis = 0;
-            if (currentBallPosition.y > hy && previousBallPosition.y <= hy) {
-                crossingT = (hy-previousBallPosition.y)/(currentBallPosition.y-previousBallPosition.y);
+            if (currentBallPosition.y > hy + result.state.ball.sphere.radius && previousBallPosition.y <= hy + result.state.ball.sphere.radius) {
+                crossingT = (hy + result.state.ball.sphere.radius-previousBallPosition.y)/(currentBallPosition.y-previousBallPosition.y);
                 boundary=hy; axis=2;
-            } else if (currentBallPosition.y < -hy && previousBallPosition.y >= -hy) {
-                crossingT = (-hy-previousBallPosition.y)/(currentBallPosition.y-previousBallPosition.y);
+            } else if (currentBallPosition.y < -hy - result.state.ball.sphere.radius && previousBallPosition.y >= -hy - result.state.ball.sphere.radius) {
+                crossingT = (-hy - result.state.ball.sphere.radius-previousBallPosition.y)/(currentBallPosition.y-previousBallPosition.y);
                 boundary=-hy; axis=2;
             }
-            if (currentBallPosition.x > hx && previousBallPosition.x <= hx) {
-                const double t=(hx-previousBallPosition.x)/(currentBallPosition.x-previousBallPosition.x);
+            if (currentBallPosition.x > hx + result.state.ball.sphere.radius && previousBallPosition.x <= hx + result.state.ball.sphere.radius) {
+                const double t=(hx + result.state.ball.sphere.radius-previousBallPosition.x)/(currentBallPosition.x-previousBallPosition.x);
                 if(t<crossingT){crossingT=t;boundary=hx;axis=1;}
-            } else if (currentBallPosition.x < -hx && previousBallPosition.x >= -hx) {
-                const double t=(-hx-previousBallPosition.x)/(currentBallPosition.x-previousBallPosition.x);
+            } else if (currentBallPosition.x < -hx - result.state.ball.sphere.radius && previousBallPosition.x >= -hx - result.state.ball.sphere.radius) {
+                const double t=(-hx - result.state.ball.sphere.radius-previousBallPosition.x)/(currentBallPosition.x-previousBallPosition.x);
                 if(t<crossingT){crossingT=t;boundary=-hx;axis=1;}
             }
             if(axis!=0 && crossingT>=0.0 && crossingT<=1.0){
