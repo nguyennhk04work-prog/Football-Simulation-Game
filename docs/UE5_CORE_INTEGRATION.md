@@ -4,7 +4,7 @@
 
 ## Status
 
-The project now has an initial runtime scene, a temporary controllable player pawn, a third-person follow camera, and keyboard/gamepad movement bindings. This is source implementation only; Unreal Engine 5.9/UBT has not yet been run in this environment.
+The source now contains an initial runtime scene, a temporary controllable player pawn, third-person follow camera, keyboard/gamepad movement, a visual ball and two placeholder goal frames. Unreal Engine 5.9/UBT has not yet been run in this environment.
 
 - Project descriptor: `FootballSim.uproject`
 - Engine association: Unreal Engine 5.9
@@ -12,9 +12,10 @@ The project now has an initial runtime scene, a temporary controllable player pa
 - Portable simulation headers: `Source/FootballSimCore/include`
 - Portable simulation sources: `Source/FootballSimCore/src`
 - Unreal runtime classes: `Source/FootballSimCore/Private`
-- `AFootballSimGameMode` spawns a pitch and a runtime player start for empty test maps.
-- `AFootballSimPlayerPawn` provides a capsule, placeholder cube body, floating movement and follow camera.
+- `AFootballSimGameMode` spawns pitch, ball, goals and a runtime player start.
+- `AFootballSimPlayerPawn` provides capsule collision, placeholder body, floating movement and follow camera.
 - `AFootballSimPlayerController` maps MoveForward/MoveRight axis input to pawn movement.
+- `AFootballSimBallActor` and `AFootballSimGoalFrameActor` are presentation placeholders only.
 
 ## Controls
 
@@ -44,13 +45,17 @@ Do not commit generated Unreal directories (`Binaries`, `Intermediate`, `Saved`,
 - Controllable placeholder Pawn with capsule collision, visual cube and floating movement.
 - Follow camera attached to a spring arm.
 - Legacy input bindings for keyboard and gamepad movement.
+- Visual ball placeholder (44 cm diameter) at field centre.
+- Two placeholder goal frames with 7.32 m opening and 2.44 m height.
 
 ## Not implemented yet
 
-- Football simulation state creation/roster bootstrap in Unreal.
+- Simulation state creation/roster bootstrap in Unreal.
 - Input snapshot adapter to `PlayerInput`.
 - `GameplayLoop` ticking and state-to-actor presentation.
-- Ball actor, goal frames, field markings and HUD.
+- Ball physics synchronized to simulation.
+- Pitch markings, goal net and complete field presentation.
+- HUD, scoreboard and match clock.
 - Camera orbit, sprint, pass, shoot and tackle inputs.
 - Packaged test map or automated Unreal functional test.
 
@@ -60,7 +65,7 @@ Do not commit generated Unreal directories (`Binaries`, `Intermediate`, `Saved`,
 - [ ] Confirm Unreal Build Tool discovers Game and Editor targets.
 - [ ] Build Development Editor target.
 - [ ] Resolve compiler/API compatibility issues without changing simulation semantics.
-- [ ] Launch an empty map and confirm GameMode spawns pitch and player.
+- [ ] Launch an empty map and confirm GameMode spawns pitch, player, ball and goals.
 - [ ] Verify WASD and gamepad movement.
 - [ ] Close/reopen and rebuild from a clean clone.
 
