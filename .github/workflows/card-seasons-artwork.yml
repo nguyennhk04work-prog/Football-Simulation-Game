@@ -41,3 +41,74 @@ jobs:
           path: artwork-unit-tests.log
           if-no-files-found: ignore
           retention-days: 7
+
+  msn-candidate-binary-probe:
+    if: github.event_name == 'pull_request' && github.head_ref == 'feat/artwork-binary-ingestion-runner-v9'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Install image decoder
+        run: python -m pip install Pillow
+      - name: Fetch and validate official FC Barcelona candidate
+        shell: bash
+        run: |
+          python - <<'PY'
+          import hashlib, json, urllib.request
+          from pathlib import Path
+          from PIL import Image
+
+          url = "https://www.fcbarcelona.com/photo-resources/2019/03/13/5c882168-e50b-4fda-a2b6-6287312fc385/VpEMnXlt.jpg?height=750&width=1200"
+          request = urllib.request.Request(url, headers={"User-Agent": "Football-Simulation-Game-ArtworkIngestion/1.0"})
+          with urllib.request.urlopen(request, timeout=30) as response:
+              final_url = response.geturl()
+              content_type = response.headers.get("Content-Type", "").split(";")[0].strip().lower()
+              if not final_url.startswith("https://www.fcbarcelona.com/"):
+                  raise SystemExit(f"Rejected unexpected redirect host: {final_url}")
+              if content_type not in {"image/jpeg", "image/jpg"}:
+                  raise SystemExit(f"Expected JPEG, received Content-Type={content_type!r}")
+              payload = response.read(15 * 1024 * 1024 + 1)
+          if len(payload) > 15 * 1024 * 1024:
+              raise SystemExit("Image exceeds 15 MiB safety limit")
+          if len(payload) < 10_000:
+              raise SystemExit(f"Image unexpectedly small: {len(payload)} bytes")
+
+          out = Path("msn-candidate-artifact")
+          out.mkdir(parents=True, exist_ok=True)
+          image_path = out / "msn-2015-atletico-arm-in-arm-fcbarcelona.jpg"
+          image_path.write_bytes(payload)
+
+          with Image.open(image_path) as image:
+              image.verify()
+          with Image.open(image_path) as image:
+              image.load()
+              facts = {"format": image.format, "width": image.width, "height": image.height, "mode": image.mode}
+          if facts["format"] != "JPEG" or facts["width"] < 1000 or facts["height"] < 600:
+              raise SystemExit(f"Image failed format/resolution gate: {facts}")
+
+          manifest = {
+              "candidateId": "msn-2015-atletico-arm-in-arm-fcbarcelona",
+              "sourceUrl": url,
+              "finalUrl": final_url,
+              "contentType": content_type,
+              "sizeBytes": len(payload),
+              "sha256": hashlib.sha256(payload).hexdigest(),
+              "image": facts,
+              "reviewStatus": "candidate_not_approved",
+              "note": "Technical decode only; no DOC-095 human visual approval."
+          }
+          (out / "manifest.json").write_text(json.dumps(manifest, indent=2) + "\n", encoding="utf-8")
+          summary = json.dumps(manifest, indent=2)
+          with open(__import__("os").environ["GITHUB_STEP_SUMMARY"], "a", encoding="utf-8") as stream:
+              stream.write("## MSN candidate binary probe\n\n" + summary + "\n")
+          print(summary)
+          PY
+      - name: Publish raw candidate bytes for transfer
+        uses: actions/upload-artifact@v4
+        with:
+          name: msn-2015-candidate-binary
+          path: msn-candidate-artifact/
+          if-no-files-found: error
+          retention-days: 7
