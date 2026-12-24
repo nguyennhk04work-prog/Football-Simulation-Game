@@ -174,6 +174,26 @@ def claim_job(database, worker_id, lease_seconds=300, now=None):
         return dict(claimed)
 
 
+
+def renew_lease(database, job_id, worker_id, lease_seconds=300, now=None):
+    if not 1 <= float(lease_seconds) <= 86400:
+        raise ValueError("lease_seconds must be between 1 and 86400")
+    now = time.time() if now is None else float(now)
+    lease_until = now + float(lease_seconds)
+    with closing(connect(database)) as db:
+        db.execute("BEGIN IMMEDIATE")
+        cur = db.execute("""
+            UPDATE jobs SET lease_until=?, updated_at=?
+            WHERE job_id=? AND status='running' AND lease_owner=?
+              AND lease_until IS NOT NULL AND lease_until >= ?
+        """, (lease_until, now, job_id, worker_id, now))
+        if cur.rowcount != 1:
+            db.rollback()
+            raise RuntimeError("cannot renew a missing, expired, or unowned worker lease")
+        db.commit()
+    return lease_until
+
+
 def finish_job(database, job_id, worker_id, status, output=None, error=None, retry_delay=30, now=None):
     allowed = {"completed", "retry", "manual_review", "rejected", "failed"}
     if status not in allowed:
