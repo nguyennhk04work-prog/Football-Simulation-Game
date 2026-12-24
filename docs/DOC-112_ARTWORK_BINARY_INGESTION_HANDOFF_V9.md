@@ -118,3 +118,37 @@ Both FC Barcelona renditions remain one candidate family:
 2. Build a contact sheet from the verified 3200px candidate and any genuinely acquired alternatives.
 3. Complete DOC-095 human visual review, decide the final crop/composition and only then create the formal artwork sidecar and PSCIS mapping.
 4. Keep the candidate unapproved until those steps are complete.
+
+
+## 9. Additional source discovery — AS / Reuters Albert Gea (2026-12-24)
+
+A second, visually distinct MSN celebration frame has been identified in the AS.com match gallery:
+
+- Source page: https://as.com/futbol/2015/01/11/album/1421000290_555002.html
+- Gallery caption: “Luis Suárez, Neymar y Messi celebran el 3-1 anotado por Messi.”
+- Photographer credit: ALBERT GEA / REUTERS.
+- Public preview asset ID: CRFU2MIPHNOHXETI73JW3VEJ6Y.
+- Public preview URL observed from the gallery: https://img.asmedia.epimg.net/resizer/v2/CRFU2MIPHNOHXETI73JW3VEJ6Y.jpg?auth=22f65b310835e630f7d559b2110420b1bacad943782955d61589aff91520bc7a&width=360
+- The 360px preview was visually inspected and confirms a different frame with all three players running together in Barcelona 2014/15 kits; this is a distinct Reuters/Albert Gea composition, not the FC Barcelona official image already stored.
+- The AS gallery and image credit are corroborated by the public gallery page and the independent sports-photo syndication result.
+
+Acquisition state:
+- Only the 360px public preview has been observed in this session.
+- No high-resolution AS/Reuters binary has been acquired, decoded, hashed, or committed to Git LFS.
+- No source-original dimensions or photographer metadata beyond the gallery credit are inferred.
+- Candidate ID reserved for tracking: `msn-2015-atletico-arm-in-arm-as-reuters-albert-gea`.
+- Review state: `research_candidate_pending_binary_acquisition`; not DOC-095 approved.
+- The image may be compared against Candidate A only after an actual higher-resolution delivery is successfully retrieved and validated. Do not use the preview as a production asset.
+
+Source research citations:
+- AS gallery: https://as.com/futbol/2015/01/11/album/1421000290_555002.html
+- Reuters-captioned syndication record: https://www.sportsmarketing.fr/paris-saint-germain-football-classement-deloitte-sport-business/barcelonas-luis-suarez-neymar-and-lionel-messi-celebrate-a-goal-against-atletico-madrid-during-their-spanish-first-division-soccer-match-at-camp-nou-stadium-in-barcelona/
+
+## 10. PR description synchronization
+
+PR #62 description was corrected to match the actual current repository state:
+- Both FC Barcelona 1200px and 3200px binary renditions are already committed through Git LFS.
+- Remote LFS retrieval and SHA-256 verification passed in workflow run 51548706125.
+- Getty previews remain unavailable (HTTP 400).
+- AS/Reuters Albert Gea is a newly discovered comparison candidate; binary acquisition is pending.
+- PR remains OPEN / DRAFT / not merged.
