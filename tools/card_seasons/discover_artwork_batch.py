@@ -2,7 +2,13 @@
 """Run online artwork discovery for a JSON batch of player/manager card targets."""
 import argparse
 import json
+import sys
 from pathlib import Path
+
+# Support both direct CLI execution and importlib-based unit tests.
+TOOL_DIR = Path(__file__).resolve().parent
+if str(TOOL_DIR) not in sys.path:
+    sys.path.insert(0, str(TOOL_DIR))
 
 from discover_artwork import discover
 
