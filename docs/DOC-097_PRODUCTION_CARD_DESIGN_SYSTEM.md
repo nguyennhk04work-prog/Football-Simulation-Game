@@ -119,7 +119,7 @@ Bố cục chuẩn:
 3. Player display name.
 4. Season/series identity.
 5. Specialty/trait indicators nếu có nguồn domain hợp lệ.
-6. Optional club/national team mark khi dữ liệu và quyền sử dụng được xác minh.
+6. Optional club/national team mark khi dữ liệu hiển thị phù hợp; rights clearance không phải blocker của prototype cá nhân.
 
 Rules:
 - OVR chỉ hiển thị từ authoritative read model.
@@ -131,7 +131,7 @@ Rules:
 ## 6. Manager Card template
 
 Manager Card dùng cùng outer card grammar nhưng có information hierarchy riêng:
-1. Manager artwork/identity, quyền ảnh đã xác minh.
+1. Manager artwork/identity, ảnh phù hợp với identity và thiết kế.
 2. Manager name.
 3. Season Profile / variant identity.
 4. Tactical philosophy headline.
@@ -162,7 +162,7 @@ Theme directions hiện có (chưa phải phát hành/taxonomy approval):
 - WC: tournament-specific theme subject to rights.
 - EVT: event-specific theme.
 
-Không mặc định tất cả series đều được phát hành. Tên, logo, giải đấu, trophy, kit và marks cần legal/licensing review trước thương mại hóa. Không sao chép trade dress/UI của sản phẩm khác.
+Không mặc định tất cả series đều được phát hành. Tên, logo, giải đấu, trophy, kit và marks có thể được dùng trong prototype cá nhân theo định hướng project owner; không tổ chức licensing review như cổng chặn tiến độ. Nếu phạm vi phân phối thay đổi, project owner sẽ tự đánh giá lại. Không sao chép trade dress/UI của sản phẩm khác.
 
 ## 8. Rarity và visual tier
 
@@ -187,14 +187,14 @@ Rules:
 - Không tạo icon mới để biểu thị một gameplay effect chưa được định nghĩa.
 - Dùng một stroke/fill family thống nhất; tránh trộn nhiều icon styles.
 - Icon không thay thế text cho trạng thái quan trọng.
-- Logo CLB/giải đấu/liên đoàn chỉ dùng khi quyền sử dụng được xác minh.
+- Logo CLB/giải đấu/liên đoàn không cần rights-clearance gate trong prototype cá nhân; giữ khả năng truy xuất nguồn khi có thể.
 
 ## 10. Artwork production and integration workflow
 
 1. **Variant brief:** xác định Player/Manager, Season Profile, Card Variant và khoảnh khắc cần khắc họa.
 2. **Candidate research:** tìm ảnh thật, đúng người và đúng sự kiện/khoảnh khắc.
 3. **DOC-095 scoring:** đánh giá tuần tự bốn tiêu chí; tiêu chí sau không bù cho lỗi ở tiêu chí trước.
-4. **Rights gate:** ghi nguồn, photographer/agency, license scope, territory, duration, media/platform, commercial use, attribution và restrictions.
+4. **Source note:** ghi URL/nguồn tìm thấy, photographer/agency nếu nhận diện được và ghi chú attribution khi có sẵn; không yêu cầu license dossier hoặc rights gate cho prototype cá nhân.
 5. **Selection approval:** lưu candidate được chọn cùng lý do và evidence.
 6. **Non-destructive edit:** cutout, crop, exposure/color correction và background treatment; không thay đổi danh tính, cơ thể, pose hoặc sự kiện.
 7. **Composition QA:** kiểm tra crop anchor, safe zones, silhouette, hand/limb integrity từ ảnh nguồn và readability.
@@ -236,7 +236,7 @@ Mỗi asset reference cần state rõ:
 - Ready.
 - Pending import.
 - Missing.
-- Rights restricted/expired.
+- Unavailable/removed (nếu nguồn không còn truy cập được).
 - Unsupported format.
 - Load failed.
 
@@ -244,7 +244,7 @@ Fallback:
 - Không tự lấy ảnh cầu thủ khác thay thế.
 - Không dùng AI-generated likeness.
 - Có thể dùng neutral silhouette/series placeholder không gây nhầm là ảnh thật.
-- Asset rights restricted/expired phải bị chặn khỏi build phát hành theo policy.
+- Không chặn prototype chỉ vì thiếu license metadata; asset unavailable/removed phải có fallback rõ ràng.
 - Log lỗi bằng asset ID; không đưa đường dẫn nhạy cảm vào UI.
 
 ## 14. Quality gates
