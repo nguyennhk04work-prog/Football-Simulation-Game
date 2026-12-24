@@ -247,8 +247,9 @@ void testGoalAwardsKickoffAndPlayResumes() {
     MatchState state=makeState();
     state.ball.sphere.center={9.9,0.0,1.0};
     state.ball.velocity={12.0,0.0,0.0};
-    // Keep the defending player outside the centre circle for the kickoff restart.
-    state.players[0].motion.position={-10.0,0.0};
+    // Keep the non-kicking team clear of the centre circle during this restart test.
+    for (std::size_t i=0U;i<11U;++i)
+        state.players[i].motion.position={-20.0,static_cast<double>(i)*4.0};
     MatchRuntimeConfig cfg{};
     cfg.goals.push_back({1U,10.0,1,3.66,2.44});
     const auto goal=advanceMatch(state,1.0/60.0,{},cfg);
