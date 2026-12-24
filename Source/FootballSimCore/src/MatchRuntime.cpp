@@ -1,5 +1,6 @@
 #include "FootballSimCore/MatchRuntime.h"
 
+#include <algorithm>
 #include <cmath>
 #include <map>
 #include <set>
