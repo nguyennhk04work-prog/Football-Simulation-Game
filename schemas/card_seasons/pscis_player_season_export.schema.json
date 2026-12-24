@@ -99,7 +99,9 @@
           "seasonProfileId",
           "variantLabel",
           "variantStatus",
-          "variantEvidence"
+          "variantEvidence",
+          "artworkMomentBrief",
+          "momentEvidence"
         ],
         "properties": {
           "cardVariantId": {
@@ -127,7 +129,18 @@
             }
           },
           "artworkMomentBrief": {
-            "type": "string"
+            "type": "string",
+            "minLength": 1,
+            "description": "Specific real match/event moment, not a generic placeholder."
+          },
+          "momentEvidence": {
+            "type": "array",
+            "minItems": 1,
+            "items": {
+              "type": "string",
+              "format": "uri",
+              "pattern": "^https://"
+            }
           }
         }
       }
