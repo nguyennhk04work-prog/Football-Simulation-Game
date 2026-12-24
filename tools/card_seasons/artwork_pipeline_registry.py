@@ -11,6 +11,7 @@ import json
 import sqlite3
 import time
 import uuid
+from contextlib import closing
 from pathlib import Path
 
 SCHEMA_VERSION = 1
@@ -31,7 +32,7 @@ def connect(database):
 
 
 def initialize(database):
-    with connect(database) as db:
+    with closing(connect(database)) as db:
         db.executescript("""
         CREATE TABLE IF NOT EXISTS registry_meta (
             key TEXT PRIMARY KEY,
@@ -83,7 +84,7 @@ def register_asset(database, asset_id, source_sha256, metadata):
         raise ValueError("source_sha256 must be a 64-character hexadecimal SHA-256")
     encoded = json.dumps(metadata, sort_keys=True, ensure_ascii=False)
     now = time.time()
-    with connect(database) as db:
+    with closing(connect(database)) as db:
         db.execute("BEGIN IMMEDIATE")
         existing = db.execute(
             "SELECT asset_id FROM assets WHERE source_sha256=?", (digest,)
@@ -112,7 +113,7 @@ def enqueue_job(database, asset_id, stage, input_fingerprint, max_attempts=5):
         raise ValueError("max_attempts must be between 1 and 100")
     now = time.time()
     job_id = str(uuid.uuid5(uuid.NAMESPACE_URL, f"{asset_id}:{stage}:{input_fingerprint}"))
-    with connect(database) as db:
+    with closing(connect(database)) as db:
         db.execute("""
             INSERT OR IGNORE INTO jobs(
                 job_id,asset_id,stage,input_fingerprint,status,max_attempts,
@@ -127,7 +128,7 @@ def enqueue_job(database, asset_id, stage, input_fingerprint, max_attempts=5):
 
 def recover_expired_leases(database, now=None):
     now = time.time() if now is None else float(now)
-    with connect(database) as db:
+    with closing(connect(database)) as db:
         db.execute("BEGIN IMMEDIATE")
         cur = db.execute("""
             UPDATE jobs SET status=CASE WHEN attempts < max_attempts THEN 'retry' ELSE 'failed' END,
@@ -148,7 +149,7 @@ def claim_job(database, worker_id, lease_seconds=300, now=None):
         raise ValueError("lease_seconds must be between 1 and 86400")
     now = time.time() if now is None else float(now)
     recover_expired_leases(database, now)
-    with connect(database) as db:
+    with closing(connect(database)) as db:
         db.execute("BEGIN IMMEDIATE")
         row = db.execute("""
             SELECT * FROM jobs
@@ -179,7 +180,7 @@ def finish_job(database, job_id, worker_id, status, output=None, error=None, ret
         raise ValueError(f"status must be one of {sorted(allowed)}")
     now = time.time() if now is None else float(now)
     encoded = None if output is None else json.dumps(output, sort_keys=True, ensure_ascii=False)
-    with connect(database) as db:
+    with closing(connect(database)) as db:
         db.execute("BEGIN IMMEDIATE")
         row = db.execute("SELECT * FROM jobs WHERE job_id=?", (job_id,)).fetchone()
         if row is None:
@@ -203,7 +204,7 @@ def finish_job(database, job_id, worker_id, status, output=None, error=None, ret
 
 
 def summary(database):
-    with connect(database) as db:
+    with closing(connect(database)) as db:
         assets = db.execute("SELECT COUNT(*) AS n FROM assets").fetchone()["n"]
         rows = db.execute("SELECT status,COUNT(*) AS n FROM jobs GROUP BY status").fetchall()
     counts = {row["status"]: row["n"] for row in rows}
