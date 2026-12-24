@@ -681,3 +681,36 @@ throughput engineering and large-batch performance benchmarks.
 Do not mistake existing Messi/MSN layout studies for these 10 deliverables.
 Do not claim the milestone complete until ten actual player-card image files
 exist and have been shown to the user.
+
+
+## 19. VALIDATION – REVIEW AUDIT AND GATE
+
+Code commit:
+`564011f3d20f098495052cb2a659052115b3c601`
+
+GitHub Actions:
+`51558939254`
+https://github.com/nguyennhk04work-prog/Football-Simulation-Game/actions/runs/51558939254
+
+Exact code commit results:
+- compileall: PASS
+- Artwork JSON Schema: PASS
+- Unit tests: 101/101 PASS
+- artwork-validator: SUCCESS
+- card-preview-render: SUCCESS
+- messi-card-layout-studies: SUCCESS
+- msn-candidate-binary-probe: SKIPPED intentionally
+
+Documentation commits followed the validated code and do not alter Python behavior.
+Latest branch HEAD after documentation:
+`8b55d9dfa165b63e3dc27d70309d3e898636c0bb`.
+
+PR #63 remains OPEN / DRAFT / NOT MERGED.
+
+## 20. NEXT REQUIRED MILESTONE ORDER
+
+1. Continue completing the pipeline's human-review integration and safe processing stages.
+2. Before any work whose purpose is optimization for hundreds of thousands of cards, STOP.
+3. Generate ten distinct actual player-card images from random valid player/season combinations.
+4. Show the ten images to the user and obtain visual test feedback.
+5. Only after that test milestone is completed may scale optimization begin.
