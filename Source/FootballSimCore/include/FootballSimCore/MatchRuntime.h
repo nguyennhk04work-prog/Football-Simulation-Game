@@ -10,7 +10,8 @@
 #include "FootballSimCore/BallInterception.h"
 
 #include <cstddef>
-#include <cstdint>\n#include <optional>
+#include <cstdint>
+#include <optional>
 #include <vector>
 
 namespace footballsim {
@@ -94,7 +95,15 @@ struct MatchRuntimeConfig {
     std::vector<GoalMouthConfig> goals{};
 };
 
-struct InterceptionEvent {\n    double timeSeconds{};\n    std::uint64_t previousTouchPlayerId{};\n    std::uint64_t interceptorId{};\n    std::uint8_t interceptingTeamId{};\n    double incomingBallSpeed{};\n};\n\nstruct MatchAdvanceResult {
+struct InterceptionEvent {
+    double timeSeconds{};
+    std::uint64_t previousTouchPlayerId{};
+    std::uint64_t interceptorId{};
+    std::uint8_t interceptingTeamId{};
+    double incomingBallSpeed{};
+};
+
+struct MatchAdvanceResult {
     MatchState state{};
     std::size_t substepsExecuted{};
     std::vector<WorldContactEvent> contactEvents{};
@@ -102,7 +111,9 @@ struct InterceptionEvent {\n    double timeSeconds{};\n    std::uint64_t previou
     std::vector<BallDribbleResult> dribblingEvents{};
     std::vector<BallPassResult> passingEvents{};
     std::vector<BallShotResult> shootingEvents{};
-    std::vector<GoalEvent> goalEvents{};\n    std::vector<BallTackleResult> tacklingEvents{};\n    std::vector<InterceptionEvent> interceptionEvents{};
+    std::vector<GoalEvent> goalEvents{};
+    std::vector<BallTackleResult> tacklingEvents{};
+    std::vector<InterceptionEvent> interceptionEvents{};
 };
 
 // Advances a validated 11-v-11 roster with deterministic fixed-step player

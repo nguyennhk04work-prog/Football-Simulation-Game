@@ -21,7 +21,9 @@ add_library(football_sim_core
     Source/FootballSimCore/src/BallPossession.cpp
     Source/FootballSimCore/src/BallDribble.cpp
     Source/FootballSimCore/src/BallPassing.cpp
-    Source/FootballSimCore/src/BallShooting.cpp\n    Source/FootballSimCore/src/BallTackle.cpp\n    Source/FootballSimCore/src/BallInterception.cpp
+    Source/FootballSimCore/src/BallShooting.cpp
+    Source/FootballSimCore/src/BallTackle.cpp
+    Source/FootballSimCore/src/BallInterception.cpp
 )
 target_include_directories(football_sim_core PUBLIC
     Source/FootballSimCore/include

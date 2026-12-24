@@ -29,10 +29,23 @@ void validateConfig(const MatchRuntimeConfig& config) {
         !std::isfinite(config.possession.firstTouchVelocityRetention) ||
         config.possession.firstTouchVelocityRetention < 0.0 ||
         config.possession.firstTouchVelocityRetention > 1.0 ||
-        !std::isfinite(config.possession.ballMass) || config.possession.ballMass <= 0.0 ||\n        !std::isfinite(config.minimumInterceptionSpeed) || config.minimumInterceptionSpeed < 0.0) {
+        !std::isfinite(config.possession.ballMass) || config.possession.ballMass <= 0.0 ||
+        !std::isfinite(config.minimumInterceptionSpeed) || config.minimumInterceptionSpeed < 0.0) {
         throw std::invalid_argument("match runtime configuration is invalid");
     }
-    const auto& tackle = config.tackling;\n    if (!std::isfinite(tackle.standingReach) || tackle.standingReach <= 0.0 ||\n        !std::isfinite(tackle.slidingReach) || tackle.slidingReach < tackle.standingReach ||\n        !std::isfinite(tackle.maxFacingAngleRadians) || tackle.maxFacingAngleRadians <= 0.0 ||\n        tackle.maxFacingAngleRadians > 1.5707963267948966 ||\n        !std::isfinite(tackle.maxOwnerBallDistance) || tackle.maxOwnerBallDistance <= 0.0 ||\n        !std::isfinite(tackle.foulRelativeSpeed) || tackle.foulRelativeSpeed <= 0.0 ||\n        !std::isfinite(tackle.minSkillAdvantage) ||\n        !std::isfinite(tackle.approachBonusScale) || tackle.approachBonusScale < 0.0 ||\n        !std::isfinite(tackle.ballImpulseSpeed) || tackle.ballImpulseSpeed <= 0.0) {\n        throw std::invalid_argument("tackling configuration is invalid");\n    }\n    for (const auto& goal : config.goals) {
+    const auto& tackle = config.tackling;
+    if (!std::isfinite(tackle.standingReach) || tackle.standingReach <= 0.0 ||
+        !std::isfinite(tackle.slidingReach) || tackle.slidingReach < tackle.standingReach ||
+        !std::isfinite(tackle.maxFacingAngleRadians) || tackle.maxFacingAngleRadians <= 0.0 ||
+        tackle.maxFacingAngleRadians > 1.5707963267948966 ||
+        !std::isfinite(tackle.maxOwnerBallDistance) || tackle.maxOwnerBallDistance <= 0.0 ||
+        !std::isfinite(tackle.foulRelativeSpeed) || tackle.foulRelativeSpeed <= 0.0 ||
+        !std::isfinite(tackle.minSkillAdvantage) ||
+        !std::isfinite(tackle.approachBonusScale) || tackle.approachBonusScale < 0.0 ||
+        !std::isfinite(tackle.ballImpulseSpeed) || tackle.ballImpulseSpeed <= 0.0) {
+        throw std::invalid_argument("tackling configuration is invalid");
+    }
+    for (const auto& goal : config.goals) {
         if (goal.defendingTeamId > 1U || !std::isfinite(goal.planeX) ||
             (goal.crossingDirection != -1 && goal.crossingDirection != 1) ||
             !std::isfinite(goal.halfWidth) || goal.halfWidth <= 0.0 ||
@@ -80,7 +93,10 @@ void validateState(const MatchState& state) {
          (!ids.contains(*state.dribbling.playerId) || state.possession.playerId != state.dribbling.playerId))) {
         throw std::invalid_argument("dribbling owner or timer is invalid");
     }
-    if (state.lastTouchPlayerId && !ids.contains(*state.lastTouchPlayerId)) {\n        throw std::invalid_argument("last-touch player is not in the match roster");\n    }\n    if (state.possession.playerId && !ids.contains(*state.possession.playerId)) {
+    if (state.lastTouchPlayerId && !ids.contains(*state.lastTouchPlayerId)) {
+        throw std::invalid_argument("last-touch player is not in the match roster");
+    }
+    if (state.possession.playerId && !ids.contains(*state.possession.playerId)) {
         throw std::invalid_argument("possession owner is not in the match roster");
     }
     if (teamCounts[0] != 11U || teamCounts[1] != 11U) {
@@ -111,7 +127,14 @@ MatchAdvanceResult advanceMatch(
             movement.brakingIntensity < 0.0 || movement.brakingIntensity > 1.0) {
             throw std::invalid_argument("player command contains invalid movement input");
         }
-        if (command.tackleRequested && (command.tackleTargetPlayerId == 0U ||\n            command.tackleTargetPlayerId == command.playerId ||\n            !std::isfinite(command.tackleSkill) || command.tackleSkill < 0.0 || command.tackleSkill > 1.0 ||\n            !std::isfinite(command.targetControl) || command.targetControl < 0.0 || command.targetControl > 1.0 ||\n            (command.tackleType != TackleType::Standing && command.tackleType != TackleType::Sliding))) {\n            throw std::invalid_argument("tackle command is invalid");\n        }\n        if (command.shotRequested && (!command.shotAimPoint.isFinite() ||
+        if (command.tackleRequested && (command.tackleTargetPlayerId == 0U ||
+            command.tackleTargetPlayerId == command.playerId ||
+            !std::isfinite(command.tackleSkill) || command.tackleSkill < 0.0 || command.tackleSkill > 1.0 ||
+            !std::isfinite(command.targetControl) || command.targetControl < 0.0 || command.targetControl > 1.0 ||
+            (command.tackleType != TackleType::Standing && command.tackleType != TackleType::Sliding))) {
+            throw std::invalid_argument("tackle command is invalid");
+        }
+        if (command.shotRequested && (!command.shotAimPoint.isFinite() ||
             !std::isfinite(command.shotSpeed) || command.shotSpeed <= 0.0 ||
             !std::isfinite(command.shotLoftAngleRadians) || command.shotLoftAngleRadians < 0.0 ||
             command.shotLoftAngleRadians >= 1.5707963267948966 ||

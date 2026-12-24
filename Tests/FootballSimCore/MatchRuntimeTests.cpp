@@ -129,7 +129,7 @@ void testRuntimeTackleWinsPossessionAndAppliesImpulse() {
     MatchState state = makeState();
     state.possession.playerId = state.players[0].id;
     state.ball.sphere.center = {0.0, 0.0, 0.5};
-    state.players[11].motion.position = {0.0, -0.6};
+    state.players[11].motion.position = {0.0, -0.85};
     state.players[11].motion.headingRadians = 1.5707963267948966;
     const auto result = advanceMatch(state, 1.0 / 60.0,
         {{state.players[11].id, {}, false, false, 0U, PassType::Ground, 12.0, 0.35,
@@ -235,6 +235,8 @@ int main() {
     testRuntimeDetectsGoalCrossingAndRejectsOutsideMouth();
     testRuntimeExecutesGroundPassAndClearsOwnership();\n    testRuntimeTackleWinsPossessionAndAppliesImpulse();\n    testRuntimeClassifiesOpponentInterception();
     testRuntimeRejectsOpponentPassTarget();
+    testRuntimeTackleWinsPossessionAndAppliesImpulse();
+    testRuntimeClassifiesOpponentInterception();
     testCommandValidation();
     if (failures != 0) { std::cerr << failures << " test assertion(s) failed\n"; return 1; }
     std::cout << "Match runtime: all tests passed\n";
