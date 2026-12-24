@@ -1,0 +1,2 @@
+# Optional local-only mask proposal dependencies. Not installed in CI.
+rembg[cpu]>=2.0.0,<3
