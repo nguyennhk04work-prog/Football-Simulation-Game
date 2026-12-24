@@ -56,7 +56,22 @@ struct MatchPlayerCommand {
     double shotYawErrorRadians{};
 };
 
-struct GoalMouthConfig {\n    std::uint8_t defendingTeamId{};\n    double planeX{};\n    int crossingDirection{1};\n    double halfWidth{3.66};\n    double crossbarHeight{2.44};\n};\n\nstruct GoalEvent {\n    double timeSeconds{};\n    std::uint8_t scoringTeamId{};\n    std::uint8_t defendingTeamId{};\n    Vec3 crossingPosition{};\n};\n\nstruct MatchRuntimeConfig {
+struct GoalMouthConfig {
+    std::uint8_t defendingTeamId{};
+    double planeX{};
+    int crossingDirection{1};
+    double halfWidth{3.66};
+    double crossbarHeight{2.44};
+};
+
+struct GoalEvent {
+    double timeSeconds{};
+    std::uint8_t scoringTeamId{};
+    std::uint8_t defendingTeamId{};
+    Vec3 crossingPosition{};
+};
+
+struct MatchRuntimeConfig {
     double fixedStepSeconds{1.0 / 60.0};
     std::size_t maxSubstepsPerAdvance{8U};
     double gravityAcceleration{9.81};
@@ -65,7 +80,8 @@ struct GoalMouthConfig {\n    std::uint8_t defendingTeamId{};\n    double planeX
     double frictionCoefficient{0.2};
     std::size_t maxContactIterations{32U};
     BallPossessionConfig possession{};
-    BallDribbleConfig dribbling{};\n    std::vector<GoalMouthConfig> goals{};
+    BallDribbleConfig dribbling{};
+    std::vector<GoalMouthConfig> goals{};
 };
 
 struct MatchAdvanceResult {
@@ -74,13 +90,15 @@ struct MatchAdvanceResult {
     std::vector<WorldContactEvent> contactEvents{};
     std::vector<BallPossessionResult> possessionEvents{};
     std::vector<BallDribbleResult> dribblingEvents{};
-    std::vector<BallPassResult> passingEvents{};\n    std::vector<BallShotResult> shootingEvents{};\n    std::vector<GoalEvent> goalEvents{};
+    std::vector<BallPassResult> passingEvents{};
+    std::vector<BallShotResult> shootingEvents{};
+    std::vector<GoalEvent> goalEvents{};
 };
 
 // Advances a validated 11-v-11 roster with deterministic fixed-step player
 // motion and ball/player/ground collision scheduling. Commands remain constant
 // for all substeps executed by this call. Player-player collision, tactical AI,
-// rules, goals and finite pitch boundaries are deliberately outside this slice.
+// rules and finite pitch boundaries are deliberately outside this slice.
 [[nodiscard]] MatchAdvanceResult advanceMatch(
     const MatchState& state,
     double elapsedSeconds,

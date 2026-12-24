@@ -103,7 +103,14 @@ MatchAdvanceResult advanceMatch(
             movement.brakingIntensity < 0.0 || movement.brakingIntensity > 1.0) {
             throw std::invalid_argument("player command contains invalid movement input");
         }
-        if (command.shotRequested && (!command.shotAimPoint.isFinite() ||\n            !std::isfinite(command.shotSpeed) || command.shotSpeed <= 0.0 ||\n            !std::isfinite(command.shotLoftAngleRadians) || command.shotLoftAngleRadians < 0.0 ||\n            command.shotLoftAngleRadians >= 1.5707963267948966 ||\n            !std::isfinite(command.shotYawErrorRadians))) {\n            throw std::invalid_argument("shot command is invalid");\n        }\n        if (command.passRequested &&
+        if (command.shotRequested && (!command.shotAimPoint.isFinite() ||
+            !std::isfinite(command.shotSpeed) || command.shotSpeed <= 0.0 ||
+            !std::isfinite(command.shotLoftAngleRadians) || command.shotLoftAngleRadians < 0.0 ||
+            command.shotLoftAngleRadians >= 1.5707963267948966 ||
+            !std::isfinite(command.shotYawErrorRadians))) {
+            throw std::invalid_argument("shot command is invalid");
+        }
+        if (command.passRequested &&
             (command.receiverId == 0U || command.receiverId == command.playerId ||
              !std::isfinite(command.passSpeed) || command.passSpeed <= 0.0 ||
              !std::isfinite(command.loftAngleRadians) || command.loftAngleRadians < 0.0 ||
@@ -169,7 +176,8 @@ MatchAdvanceResult advanceMatch(
         worldInput.staticPlane = PlaneCollider{{0.0, 0.0, 1.0}, config.groundHeight};
         worldInput.ballAcceleration = {0.0, 0.0, -config.gravityAcceleration};
 
-        const Vec3 previousBallPosition = result.state.ball.sphere.center;\n        const WorldStepResult world = stepWorld(worldInput);
+        const Vec3 previousBallPosition = result.state.ball.sphere.center;
+        const WorldStepResult world = stepWorld(worldInput);
         if (world.status != WorldStepStatus::Completed ||
             world.remainingSeconds != 0.0) {
             throw std::runtime_error("match fixed step exceeded its world contact budget");
