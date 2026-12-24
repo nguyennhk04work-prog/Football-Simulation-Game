@@ -1,6 +1,7 @@
 #pragma once
 
 #include "FootballSimCore/WorldStep.h"
+#include "FootballSimCore/PlayerMotion.h"
 
 #include <cstddef>
 #include <cstdint>
