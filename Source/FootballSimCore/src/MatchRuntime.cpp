@@ -703,12 +703,33 @@ MatchState restartMatch(const MatchState& state, const std::uint64_t restartPlay
     if(player==restarted.players.end() || player->teamId!=restarted.pendingRestart->awardedTeamId ||
        player->sentOff)
         throw std::invalid_argument("restart player must be an active member of awarded team");
-    restarted.ball.sphere.center=restarted.pendingRestart->position;
-    if (restarted.pendingRestart->type == MatchRestartType::Kickoff &&
-        (std::abs(restarted.pendingRestart->position.x) > 1e-9 ||
-         std::abs(restarted.pendingRestart->position.y) > 1e-9)) {
-        throw std::invalid_argument("kickoff must be placed at the centre mark");
+    const MatchRestart& restart = *restarted.pendingRestart;
+    if (restart.type == MatchRestartType::Kickoff) {
+        if (std::abs(restart.position.x) > 1e-9 ||
+            std::abs(restart.position.y) > 1e-9) {
+            throw std::invalid_argument("kickoff must be placed at the centre mark");
+        }
+        constexpr double centreCircleRadius = 9.15;
+        for (const auto& opponent : restarted.players) {
+            if (opponent.teamId == restart.awardedTeamId || opponent.sentOff) continue;
+            const double dx = opponent.motion.position.x - restart.position.x;
+            const double dy = opponent.motion.position.y - restart.position.y;
+            if (dx * dx + dy * dy < centreCircleRadius * centreCircleRadius) {
+                throw std::invalid_argument("opponents must remain outside the centre circle at kickoff");
+            }
+        }
+    } else if (restart.type == MatchRestartType::ThrowIn) {
+        constexpr double minimumOpponentDistance = 2.0;
+        for (const auto& opponent : restarted.players) {
+            if (opponent.teamId == restart.awardedTeamId || opponent.sentOff) continue;
+            const double dx = opponent.motion.position.x - restart.position.x;
+            const double dy = opponent.motion.position.y - restart.position.y;
+            if (dx * dx + dy * dy < minimumOpponentDistance * minimumOpponentDistance) {
+                throw std::invalid_argument("opponents must remain at least two metres from a throw-in");
+            }
+        }
     }
+    restarted.ball.sphere.center=restart.position;
     restarted.ball.velocity={};
     restarted.possession.playerId=player->id;
     restarted.dribbling={};

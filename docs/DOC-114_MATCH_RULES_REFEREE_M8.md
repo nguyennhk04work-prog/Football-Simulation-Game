@@ -15,7 +15,10 @@
 - Corner kick when the attacking team last touched before a goal-line exit.
 - Goal kick when the defending team last touched before a goal-line exit.
 - Out-of-play pauses the match, clears possession/dribbling, and prevents same-step reacquisition.
-- Restart taker must belong to the awarded team; a valid restart restores possession and resumes play.
+- Restart taker must belong to the awarded team and must not be sent off.
+- Kickoff rejects execution while any active opponent is inside the 9.15 m centre circle.
+- Throw-in rejects execution while any active opponent is within 2 m of the restart point.
+- A valid restart restores possession and resumes play.
 - Goal-mouth scoring takes precedence over out-of-play classification.
 
 ## Kickoff after a goal
@@ -23,7 +26,7 @@
 - The ball is reset to the centre mark with a 0.01 m solver clearance above ground plus ball radius; possession and dribbling are cleared.
 - The restart pauses simulation until an active player from the awarded team executes it through `restartMatch`.
 - A goal in the final fixed step of a half/match does not create a redundant kickoff. Kickoff placement uses a 0.01 m ground clearance: a microscopic offset caused repeated accelerated plane contacts and exhausted the fixed-step contact budget.
-- Kickoff formation positioning, kickoff-touch restrictions and automatic second-half side/first-kick selection remain outside this slice.
+- Full teammate formation positioning, kickoff-touch restrictions and automatic second-half side/first-kick selection remain outside this slice. Free-kick and corner wall-distance enforcement remain future work.
 
 ## Advantage
 - When the fouled player retains possession and is moving forward at or above the configured threshold, the referee records an advantage and play continues.
