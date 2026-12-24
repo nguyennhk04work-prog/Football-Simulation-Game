@@ -40,6 +40,14 @@ struct ExactDyadic {
     return exponentBitLength(value) <= limits.maxExponentBits;
 }
 
+[[nodiscard]] inline std::size_t significandBitLength(const BigInt& value) {
+    if (value == 0) {
+        return 0U;
+    }
+    const BigInt magnitude = value < 0 ? -value : value;
+    return static_cast<std::size_t>(boost::multiprecision::msb(magnitude)) + 1U;
+}
+
 template <typename T>
 struct NumericalResult {
     T value{};
@@ -50,6 +58,47 @@ struct NumericalResult {
     }
 };
 
+// Resource-bounded canonicalization for callers that need an explicit
+// failure contract. The input is observed by reference so the API does not
+// copy an arbitrarily large integer before checking its configured bounds.
+[[nodiscard]] inline NumericalResult<ExactDyadic> normalizeExact(
+    const ExactDyadic& input,
+    const ResourceLimits& limits = {}) {
+    try {
+        if (input.significand == 0) {
+            return {{0, 0, input.negativeZero}, NumericalError::None};
+        }
+        if (significandBitLength(input.significand) > limits.maxSignificandBits ||
+            !exponentWithinLimit(input.exponent2, limits)) {
+            return {{}, NumericalError::ResourceLimitExceeded};
+        }
+
+        const BigInt magnitude = input.significand < 0 ? -input.significand : input.significand;
+        const std::size_t trailingZeros = boost::multiprecision::lsb(magnitude);
+        BigInt normalizedExponent = input.exponent2;
+        if (trailingZeros != 0U) {
+            normalizedExponent += trailingZeros;
+        }
+        if (!exponentWithinLimit(normalizedExponent, limits)) {
+            return {{}, NumericalError::ResourceLimitExceeded};
+        }
+
+        ExactDyadic value = input;
+        if (trailingZeros != 0U) {
+            value.significand >>= trailingZeros;
+        }
+        value.exponent2 = std::move(normalizedExponent);
+        value.negativeZero = false;
+        return {std::move(value), NumericalError::None};
+    } catch (const std::length_error&) {
+        return {{}, NumericalError::ResourceLimitExceeded};
+    } catch (const std::bad_alloc&) {
+        return {{}, NumericalError::AllocationFailure};
+    }
+}
+
+// Compatibility convenience for trusted, already-bounded internal/test data.
+// New public callers handling untrusted sizes should use normalizeExact().
 [[nodiscard]] inline ExactDyadic normalize(ExactDyadic value) {
     if (value.significand == 0) {
         value.exponent2 = 0;
@@ -65,13 +114,7 @@ struct NumericalResult {
     return value;
 }
 
-[[nodiscard]] inline std::size_t significandBitLength(const BigInt& value) {
-    if (value == 0) {
-        return 0U;
-    }
-    const BigInt magnitude = value < 0 ? -value : value;
-    return static_cast<std::size_t>(boost::multiprecision::msb(magnitude)) + 1U;
-}
+
 
 [[nodiscard]] inline NumericalResult<ExactDyadic> addExact(
     const ExactDyadic& lhs,
@@ -86,22 +129,16 @@ struct NumericalResult {
                 !exponentWithinLimit(rhs.exponent2, limits)) {
                 return {{}, NumericalError::ResourceLimitExceeded};
             }
-            auto value = normalize(rhs);
-            if (!exponentWithinLimit(value.exponent2, limits)) {
-                return {{}, NumericalError::ResourceLimitExceeded};
-            }
-            return {std::move(value), NumericalError::None};
+            auto normalized = normalizeExact(rhs, limits);
+            return normalized;
         }
         if (rhs.significand == 0) {
             if (significandBitLength(lhs.significand) > limits.maxSignificandBits ||
                 !exponentWithinLimit(lhs.exponent2, limits)) {
                 return {{}, NumericalError::ResourceLimitExceeded};
             }
-            auto value = normalize(lhs);
-            if (!exponentWithinLimit(value.exponent2, limits)) {
-                return {{}, NumericalError::ResourceLimitExceeded};
-            }
-            return {std::move(value), NumericalError::None};
+            auto normalized = normalizeExact(lhs, limits);
+            return normalized;
         }
 
         if (!exponentWithinLimit(lhs.exponent2, limits) ||
@@ -134,11 +171,8 @@ struct NumericalResult {
         if (significandBitLength(sum) > limits.maxSignificandBits) {
             return {{}, NumericalError::ResourceLimitExceeded};
         }
-        auto value = normalize({std::move(sum), commonExponent, false});
-        if (!exponentWithinLimit(value.exponent2, limits)) {
-            return {{}, NumericalError::ResourceLimitExceeded};
-        }
-        return {std::move(value), NumericalError::None};
+        const ExactDyadic unnormalized{std::move(sum), commonExponent, false};
+        return normalizeExact(unnormalized, limits);
     } catch (const std::length_error&) {
         return {{}, NumericalError::ResourceLimitExceeded};
     } catch (const std::bad_alloc&) {
@@ -197,11 +231,8 @@ struct NumericalResult {
         if (!exponentWithinLimit(resultExponent, limits)) {
             return {{}, NumericalError::ResourceLimitExceeded};
         }
-        auto value = normalize({std::move(product), std::move(resultExponent), false});
-        if (!exponentWithinLimit(value.exponent2, limits)) {
-            return {{}, NumericalError::ResourceLimitExceeded};
-        }
-        return {std::move(value), NumericalError::None};
+        const ExactDyadic unnormalized{std::move(product), std::move(resultExponent), false};
+        return normalizeExact(unnormalized, limits);
     } catch (const std::length_error&) {
         return {{}, NumericalError::ResourceLimitExceeded};
     } catch (const std::bad_alloc&) {
