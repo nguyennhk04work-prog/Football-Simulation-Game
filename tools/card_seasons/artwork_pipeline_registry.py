@@ -7,6 +7,7 @@ It stores hashes and stage state; human/DOC-095 approval remains an independent 
 from __future__ import annotations
 
 import argparse
+import hashlib
 import json
 import sqlite3
 import time
@@ -278,7 +279,7 @@ def submit_review(database, asset_id, reviewer, reviewed_at, evidence,
     )
     with closing(connect(database)) as db:
         db.execute("BEGIN IMMEDIATE")
-        asset = db.execute("SELECT asset_id FROM assets WHERE asset_id=?",
+        asset = db.execute("SELECT asset_id,source_sha256,metadata_json FROM assets WHERE asset_id=?",
                            (asset_id,)).fetchone()
         if asset is None:
             db.rollback()
@@ -294,6 +295,28 @@ def submit_review(database, asset_id, reviewer, reviewed_at, evidence,
               policy_version, now))
         db.execute("UPDATE assets SET review_status=?,updated_at=? WHERE asset_id=?",
                    (new_status, now, asset_id))
+        if decision == "approved":
+            metadata = json.loads(asset["metadata_json"])
+            fingerprint_payload = {
+                "sourceSha256": asset["source_sha256"],
+                "composition": metadata.get("composition", {}),
+                "processor": "generate_artwork_renditions",
+                "processorVersion": "1",
+                "presets": ["thumbnail", "card", "hero"],
+            }
+            fingerprint = hashlib.sha256(json.dumps(
+                fingerprint_payload, sort_keys=True, separators=(",", ":")
+            ).encode("utf-8")).hexdigest()
+            job_id = str(uuid.uuid5(
+                uuid.NAMESPACE_URL,
+                f"{asset_id}:rendition_generation:{fingerprint}"
+            ))
+            db.execute("""
+                INSERT OR IGNORE INTO jobs(
+                    job_id,asset_id,stage,input_fingerprint,status,max_attempts,
+                    available_at,created_at,updated_at
+                ) VALUES(?,?, 'rendition_generation', ?, 'pending', 5, ?, ?, ?)
+            """, (job_id, asset_id, fingerprint, now, now, now))
         db.commit()
     return {"review_id": review_id, "asset_id": asset_id,
             "review_status": new_status, "decision": decision}
