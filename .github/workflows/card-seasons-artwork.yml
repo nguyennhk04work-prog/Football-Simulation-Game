@@ -107,7 +107,7 @@ jobs:
           git add "$target"
           if ! git diff --cached --quiet; then
             git commit -m "artwork: ingest MSN 2015 contextual-group candidate"
-            git push origin "HEAD:refs/heads/${GITHUB_HEAD_REF}"
+            git push origin "HEAD:refs/heads/${GITHUB_HEAD_REF:-$GITHUB_REF_NAME}"
           fi
       - name: Upload Git LFS object explicitly
         shell: bash
@@ -115,7 +115,7 @@ jobs:
           set -euo pipefail
           git lfs version
           git lfs install --local
-          git lfs push origin "refs/heads/${GITHUB_HEAD_REF}"
+          git lfs push origin "refs/heads/${GITHUB_HEAD_REF:-$GITHUB_REF_NAME}"
       - name: Fetch publicly exposed Getty preview renditions for comparison
         shell: bash
         run: |
@@ -210,7 +210,7 @@ jobs:
           oid="77a66aa656a0dcc5d6dffd17b549d1ce520f1555c1f1d3aef032de7fdb2cd6ba"
           object_path=".git/lfs/objects/${oid:0:2}/${oid:2:2}/$oid"
           rm -f "$object_path"
-          git lfs fetch --include="$image" origin "refs/heads/${GITHUB_HEAD_REF}"
+          git lfs fetch --include="$image" origin "refs/heads/${GITHUB_HEAD_REF:-$GITHUB_REF_NAME}"
           git lfs checkout "$image"
           python - <<'PY'
           import hashlib
