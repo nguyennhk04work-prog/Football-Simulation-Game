@@ -148,7 +148,7 @@ void testRuntimeRejectsOpponentPassTarget() {
             {{state.players.front().id, {}, false, true, state.players[11].id}});
     }, "runtime rejects pass to opponent");
 }
-void testRuntimeExecutesShot() {
+void testRuntimeExecutesShotAndDetectsGoal() {
     MatchState state = makeState();
     state.possession.playerId = state.players.front().id;
     state.ball.sphere.center = {0.0, 0.0, 1.0};
@@ -167,9 +167,6 @@ void testRuntimeDetectsGoalCrossingAndRejectsOutsideMouth() {
     MatchState state = makeState();
     state.ball.sphere.center = {0.0, 0.0, 1.0};
     state.ball.velocity = {20.0, 0.0, 0.0};
-    for (std::size_t i = 0; i < state.players.size(); ++i) {
-        state.players[i].motion.position = {50.0 + static_cast<double>(i) * 4.0, 20.0};
-    }
     MatchRuntimeConfig config{};
     config.gravityAcceleration = 0.0;
     config.goals.push_back({1U, 0.15, 1, 3.66, 2.44});
@@ -203,9 +200,7 @@ int main() {
     testBallGravityAndClockAdvanceTogether();
     testRuntimeAcquiresPossessionAndEmitsFirstTouchEvent();
     testRuntimeRejectsPossessionOwnerOutsideRoster();
-    testRuntimeDribbleCommandStartsBallCarry();
-    testRuntimeExecutesShot();
-    testRuntimeDetectsGoalCrossingAndRejectsOutsideMouth();
+    testRuntimeDribbleCommandStartsBallCarry();\n    testRuntimeExecutesShotAndDetectsGoal();\n    testRuntimeDetectsGoalCrossingAndRejectsOutsideMouth();
     testRuntimeExecutesGroundPassAndClearsOwnership();
     testRuntimeRejectsOpponentPassTarget();
     testCommandValidation();

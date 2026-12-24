@@ -273,7 +273,7 @@ MatchAdvanceResult advanceMatch(
         for (const auto& goal : config.goals) {
             const double startSide = (previousBallPosition.x - goal.planeX) * goal.crossingDirection;
             const double endSide = (result.state.ball.sphere.center.x - goal.planeX) * goal.crossingDirection;
-            if (startSide < 0.0 && endSide >= 0.0) {
+            if (startSide <= 0.0 && endSide > 0.0) {
                 const double denom = result.state.ball.sphere.center.x - previousBallPosition.x;
                 if (std::abs(denom) > 1e-12) {
                     const double t = (goal.planeX - previousBallPosition.x) / denom;

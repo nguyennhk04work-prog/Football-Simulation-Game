@@ -1,7 +1,7 @@
 #include "FootballSimCore/BallShooting.h"
 #include <cmath>
 #include <exception>
-#include <iostream>
+#include <iostream>\n#include <limits>
 using namespace footballsim;
 int failures=0;
 void expect(bool v,const char*m){if(!v){++failures;std::cerr<<"FAIL: "<<m<<"\n";}}
@@ -13,6 +13,6 @@ int main(){
  i.type=ShotType::Lofted;i.loftAngleRadians=0.4;r=applyBallShot(i);expect(r.event==ShotEventType::LoftedShot,"lofted shot event");near(r.ball.velocity.x,25*std::cos(0.4),"lofted horizontal");near(r.ball.velocity.z,25*std::sin(0.4),"lofted vertical");
  i=sample();i.yawErrorRadians=0.2;r=applyBallShot(i);near(r.ball.velocity.y,25*std::sin(0.2),"shot yaw error changes direction");
  i=sample();i.aimPoint=i.ballPosition;throws([&]{(void)applyBallShot(i);},"reject zero aim vector");
- i=sample();i.launchSpeed=0;throws([&]{(void)applyBallShot(i);},"reject zero shot power");
+ i=sample();i.launchSpeed=0;throws([&]{(void)applyBallShot(i);},"reject zero shot power");\n i=sample();i.yawErrorRadians=std::numeric_limits<double>::quiet_NaN();throws([&]{(void)applyBallShot(i);},"reject non-finite yaw error");
  if(failures){std::cerr<<failures<<" failures\n";return 1;}std::cout<<"Ball shooting tests passed\n";return 0;
 }
