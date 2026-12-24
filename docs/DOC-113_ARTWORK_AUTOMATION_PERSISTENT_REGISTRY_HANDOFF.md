@@ -714,3 +714,55 @@ PR #63 remains OPEN / DRAFT / NOT MERGED.
 3. Generate ten distinct actual player-card images from random valid player/season combinations.
 4. Show the ten images to the user and obtain visual test feedback.
 5. Only after that test milestone is completed may scale optimization begin.
+
+
+## 21. APPROVAL-GATED RENDITION WORKER
+
+Integrated the existing deterministic rendition generator into the registry worker.
+
+Files:
+- `tools/card_seasons/run_artwork_registry_worker.py`
+- `tools/card_seasons/artwork_pipeline_registry.py`
+- `tools/card_seasons/generate_artwork_renditions.py`
+- `tools/card_seasons/tests/test_artwork_registry_worker.py`
+
+Behavior:
+- A successful explicit human approval transaction automatically enqueues one deterministic `rendition_generation` job.
+- Fingerprint includes source SHA-256, composition/crop metadata, processor name/version and rendition preset list.
+- Worker rechecks current `approved_for_prototype` state and recomputes the master SHA-256 against both registry and metadata before processing.
+- Calls the existing non-destructive generator.
+- Writes thumbnail (320x480), card (900x1350) and hero (1600x2400) renditions plus `rendition_manifest.json`.
+- Preserves the source master and records each output checksum/path/dimensions.
+- Isolated cutouts retain PNG alpha; contextual group artwork uses JPEG.
+- If review is revoked before claim, the production gate prevents the job from running.
+
+This stage only creates image renditions. It does not perform player segmentation, infer focal points, create missing transparent cutouts, render card UI, or pass final visual QA. The existing generator rejects isolated-cutout sources without alpha.
+
+Validation exact code commit:
+`a1b380a7bdc5ffb63e2eed3eaa81b9dfd9779442`
+
+GitHub Actions run:
+`51559286112`
+https://github.com/nguyennhk04work-prog/Football-Simulation-Game/actions/runs/51559286112
+
+Results:
+- compileall PASS.
+- Artwork JSON Schema PASS.
+- Unit tests: 102/102 PASS.
+- artwork-validator SUCCESS.
+- card-preview-render SUCCESS.
+- messi-card-layout-studies SUCCESS.
+- msn-candidate-binary-probe SKIPPED intentionally.
+
+PR #63 remains OPEN / DRAFT / NOT MERGED.
+
+## 22. REMAINING BEFORE THE TEN-IMAGE TEST
+
+- Integrate taxonomy-backed real player/season selection.
+- Implement or connect segmentation/cutout review; do not fabricate transparent alpha.
+- Build card-render worker using the actual repository taxonomy and the existing batch renderer.
+- Implement final visual QA and ensure its evidence is tied to source/rendition/render fingerprints.
+- Acquire ten distinct verified real-photo candidates and complete ten player-card outputs.
+- Present the ten images to the user and collect acceptance feedback.
+
+The ten-image user test remains a hard stop before scale optimization.
