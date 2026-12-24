@@ -1,0 +1,71 @@
+# DOC-121 — Official Source Register: Initial 2026/27 League Tranche
+
+- Date: 2026-12-24
+- Version: 1.0.0
+- Status: **SOURCE DISCOVERY REGISTER — NOT A VERIFIED DATASET**
+- Authority: DEC-024 / DEC-025; DOC-119; DOC-120.
+- Retrieval snapshot date: 2026-12-24 (UTC timestamp to be added by ingestion tooling).
+- Purpose: identify official starting points for competition/club discovery and define what each source can and cannot prove.
+
+## 1. Source register
+
+| Source ID | Competition | Publisher | Official source URL | Observed page scope | Permitted initial use | Not sufficient to prove |
+|---|---|---|---|---|---|---|
+| SRC-PL-CLUBS-202627 | Premier League 2026/27 | Premier League | https://www.premierleague.com/en/clubs | Official clubs index filtered to 2026/27 | Discover current league club records; follow official club links | Player registrations, full roster eligibility, appearances, player ratings or manager tactical identity |
+| SRC-PL-START-202627 | Premier League 2026/27 | Premier League | https://www.premierleague.com/en/news/4673099/the-202627-premier-league-season-officially-starts/ | Official announcement confirming 2026/27 membership transition and promoted clubs | Corroborate league membership and season-start context | Individual player eligibility or season performance |
+| SRC-LALIGA-CLUBS-202627 | LALIGA EA SPORTS 2026/27 | LALIGA | https://www.laliga.com/en-US/laliga-easports/clubs | Official 2026/27 teams page | Discover league club identities and official club-detail links | Player registration/appearance or tactical claims |
+| SRC-BL-CLUBS-202627 | Bundesliga 2026/27 | Bundesliga | https://www.bundesliga.com/en/bundesliga/clubs | Official clubs page labelled 2026–2027 | Discover candidate club identities; cross-check against official competition rules and standings | Final eligibility where page/list conflicts with competition regulations; player registrations or performance |
+| SRC-SA-CLUB-STATS-202627 | Serie A 2026/27 | Lega Serie A | https://www.legaseriea.it/serie-a/statistiche/clubs | Official club statistics page with 2026/2027 season selector/data | Discover clubs and official season statistics; record provider definitions and access time | Full roster, minutes/appearances for each player unless individual player records are captured, or causal player ability |
+| SRC-L1-STANDINGS-202627 | Ligue 1 2026/27 | Ligue 1 official site | https://ligue1.com/en/competitions/ligue1mcdonalds/standings?season=2026 | Official standings page labelled Season 26/27 | Discover clubs currently represented in official standings and table context | Final season participation if the page is partial/live; full player roster or player-season profile |
+
+## 2. Retrieval observations and caution flags
+
+The pages were discoverable and labelled for 2026/27 on the retrieval snapshot date. They are dynamic pages; a future fetch may return changed content. Ingestion must preserve:
+- exact retrieval timestamp in UTC;
+- page title, publisher and URL;
+- raw response/archive or permitted snapshot hash;
+- season selector/query parameters;
+- extraction method and version;
+- exact extracted claim and source locator;
+- reviewer and confidence.
+
+Do not store a search-result snippet as the source evidence. The ingestion process must open the official page and capture the relevant content/locator or use an official downloadable record.
+
+Potential caution flags:
+- The Bundesliga club page should be cross-checked against official competition rules/standings before declaring the complete club participation set.
+- The Ligue 1 standings page is a live table and must not be treated as the final end-of-season participation record.
+- Dynamic club/statistics pages may show current state, not an immutable season snapshot.
+- A league-level club page does not automatically authorize scraping or bulk reuse of player images, badges, logos or other protected media.
+
+## 3. Evidence classification
+
+- **Competition identity / publisher:** official publisher page is primary evidence.
+- **Season label:** official page label is primary evidence; actual dates still need an official calendar source.
+- **Club participation:** official league competition membership/standings/official regulations are primary evidence; record the precise claim and effective date.
+- **Player identity / registration:** requires official club, league or federation roster/registration evidence at a defined date or interval.
+- **Appearances / minutes / events:** requires official match records or a reputable statistical provider with metric definitions.
+- **Position / role / tactical behavior:** roster position may be a sourced label; tactical role requires representative match evidence and analyst review.
+- **Manager identity / tenure:** official club appointment/exit announcements and dated match records.
+- **DNA/attribute claims:** must follow the separate AUD-002 and profile evidence gates; a league table or player bio cannot establish an ability score.
+
+## 4. Next source acquisition steps
+
+1. Capture official season calendars and regulations for each league.
+2. Resolve club participation from official 2026/27 season records; preserve source-specific IDs and aliases.
+3. Capture official club roster/registration pages with date intervals, where publicly available.
+4. Capture official match reports/lineups and reputable statistical-provider coverage for appearances and minutes.
+5. Capture official manager appointment/exit announcements and representative match samples.
+6. Record source coverage gaps and access/usage terms. If official sources do not expose historical/structured data, do not infer it; identify a reputable or licensed provider and document its terms.
+7. Run cross-source conflict checks before canonical ID assignment.
+
+## 5. Explicit non-approval
+
+This register does not:
+- create canonical competition, club, player or manager IDs;
+- establish complete club or player population counts;
+- approve a roster eligibility rule or data cut-off timestamp;
+- approve numerical ratings, DNA mappings, OVR, traits or gameplay effects;
+- approve any card family or release;
+- authorize image collection, mass scraping or mass artwork generation.
+
+The official URLs are discovery and provenance anchors. Only claim-level captured evidence and review can move a record from candidate to verified.
