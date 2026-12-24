@@ -21,8 +21,10 @@ def sha256(path):
 
 
 def inside(root, path):
-    resolved = Path(path).resolve()
-    if not resolved.is_relative_to(Path(root).resolve()):
+    root_path = Path(root).resolve()
+    candidate = Path(path)
+    resolved = (root_path / candidate).resolve() if not candidate.is_absolute() else candidate.resolve()
+    if not resolved.is_relative_to(root_path):
         raise ValueError("output path must stay inside asset root")
     return resolved
 
