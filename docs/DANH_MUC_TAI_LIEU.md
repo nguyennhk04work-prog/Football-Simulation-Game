@@ -1,7 +1,7 @@
 # DOC-009 — Danh mục tài liệu chuẩn của dự án
 
 - **Mã tài liệu:** DOC-009
-- **Phiên bản:** 1.5.39
+- **Phiên bản:** 1.5.40
 - **Trạng thái:** ĐÃ XÁC MINH
 - **Ngày cập nhật:** 2026-12-24
 - **Định nghĩa:** Danh mục tra cứu tài liệu chính thức trong kho dự án.
@@ -196,3 +196,7 @@ Các tài liệu DOC-017 đến DOC-043 là hồ sơ phân tích/kiểm thử b�
 
 
 - Discovery downloader được harden: từ chối host không nằm trong allowlist ngay trước request mạng (không chỉ kiểm tra sau redirect); bổ sung regression test bảo đảm host ngoài bị chặn trước khi tải.
+
+| DOC-100 | DOC-100_ARTWORK_RENDITION_GENERATION_CONTRACT.md | Hợp đồng sinh thumbnail/card/hero không phá hủy master, crop theo focalPoint/cropRect, deterministic output và manifest checksum | IMPLEMENTED CANDIDATE — CI VALIDATION REQUIRED |
+
+- Artwork Rendition Generator V1: `tools/card_seasons/generate_artwork_renditions.py`; sinh thumbnail/card/hero, giữ master nguyên vẹn, không upscale, crop theo focal point, manifest SHA-256. Tests tại `tools/card_seasons/tests/test_generate_artwork_renditions.py`.
