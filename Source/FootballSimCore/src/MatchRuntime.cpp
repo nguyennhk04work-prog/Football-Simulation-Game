@@ -32,6 +32,14 @@ void validateConfig(const MatchRuntimeConfig& config) {
         !std::isfinite(config.possession.ballMass) || config.possession.ballMass <= 0.0) {
         throw std::invalid_argument("match runtime configuration is invalid");
     }
+    for (const auto& goal : config.goals) {
+        if (goal.defendingTeamId > 1U || !std::isfinite(goal.planeX) ||
+            (goal.crossingDirection != -1 && goal.crossingDirection != 1) ||
+            !std::isfinite(goal.halfWidth) || goal.halfWidth <= 0.0 ||
+            !std::isfinite(goal.crossbarHeight) || goal.crossbarHeight <= config.groundHeight) {
+            throw std::invalid_argument("goal mouth configuration is invalid");
+        }
+    }
 }
 
 void validateState(const MatchState& state) {
