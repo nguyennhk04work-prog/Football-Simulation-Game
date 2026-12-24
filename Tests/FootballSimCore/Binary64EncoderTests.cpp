@@ -44,6 +44,23 @@ int main() {
     expect(hasStatus(halfSmallestSubnormal.value.status, IEEEStatus::Underflow), "tiny inexact sets underflow");
     expect(hasStatus(halfSmallestSubnormal.value.status, IEEEStatus::Inexact), "tiny inexact sets inexact");
 
+    const auto negativeTinyDown = encodeBinary64({-1, -1075, false}, RoundingMode::TowardNegative);
+    expect(negativeTinyDown.value.bits == UINT64_C(0x8000000000000001),
+           "negative tiny toward negative produces negative minimum subnormal");
+    const auto negativeTinyUp = encodeBinary64({-1, -1075, false}, RoundingMode::TowardPositive);
+    expect(negativeTinyUp.value.bits == UINT64_C(0x8000000000000000),
+           "negative tiny toward positive produces negative zero");
+
+    const auto minimumNormal = encodeBinary64({1, -1022, false});
+    expect(minimumNormal.value.bits == UINT64_C(0x0010000000000000), "minimum normal encodes");
+    const auto normalBoundaryTie = encodeBinary64({(BigInt(1) << 53U) - 1, -1075, false});
+    expect(normalBoundaryTie.value.bits == UINT64_C(0x0010000000000000),
+           "subnormal midpoint rounds to minimum normal");
+    expect(hasStatus(normalBoundaryTie.value.status, IEEEStatus::Inexact),
+           "normal-boundary midpoint is inexact");
+    expect(!hasStatus(normalBoundaryTie.value.status, IEEEStatus::Underflow),
+           "after-rounding tininess does not flag rounded minimum normal");
+
     const auto maxFinite = encodeBinary64({(BigInt(1) << 53U) - 1, 971, false});
     expect(maxFinite.value.bits == UINT64_C(0x7fefffffffffffff), "maximum finite encodes");
 
@@ -53,6 +70,12 @@ int main() {
 
     const auto overflowZero = encodeBinary64({1, 1024, false}, RoundingMode::TowardZero);
     expect(overflowZero.value.bits == UINT64_C(0x7fefffffffffffff), "toward zero overflow saturates finite");
+    const auto negativeOverflowUp = encodeBinary64({-1, 1024, false}, RoundingMode::TowardPositive);
+    expect(negativeOverflowUp.value.bits == UINT64_C(0xffefffffffffffff),
+           "negative overflow toward positive saturates negative finite");
+    const auto negativeOverflowDown = encodeBinary64({-1, 1024, false}, RoundingMode::TowardNegative);
+    expect(negativeOverflowDown.value.bits == UINT64_C(0xfff0000000000000),
+           "negative overflow toward negative becomes negative infinity");
 
     const auto exactSubnormal = encodeBinary64({4, -1075, false});
     expect(exactSubnormal.value.bits == UINT64_C(2), "exact subnormal quantization");
