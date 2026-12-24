@@ -284,6 +284,71 @@
           ]
         }
       }
+    },
+    "cutout": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "masterAssetPath",
+        "cutoutAssetPath",
+        "backgroundRemoved",
+        "transparentAlpha",
+        "targetSubjectCount",
+        "nonTargetPeopleRemaining",
+        "cutoutMethod",
+        "cutoutToolVersion",
+        "maskRevision",
+        "cutoutQaPassed",
+        "masterChecksumSha256",
+        "cutoutChecksumSha256"
+      ],
+      "properties": {
+        "masterAssetPath": {
+          "type": "string",
+          "minLength": 1
+        },
+        "cutoutAssetPath": {
+          "type": "string",
+          "minLength": 1
+        },
+        "backgroundRemoved": {
+          "type": "boolean"
+        },
+        "transparentAlpha": {
+          "type": "boolean"
+        },
+        "targetSubjectCount": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "nonTargetPeopleRemaining": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "cutoutMethod": {
+          "type": "string",
+          "minLength": 1
+        },
+        "cutoutToolVersion": {
+          "type": "string",
+          "minLength": 1
+        },
+        "maskRevision": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "cutoutQaPassed": {
+          "type": "boolean"
+        },
+        "masterChecksumSha256": {
+          "type": "string",
+          "pattern": "^[a-fA-F0-9]{64}$"
+        },
+        "cutoutChecksumSha256": {
+          "type": "string",
+          "pattern": "^[a-fA-F0-9]{64}$"
+        }
+      }
     }
   },
   "$defs": {
