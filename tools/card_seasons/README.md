@@ -379,3 +379,17 @@ The SQLite registry uses WAL mode, full synchronous durability, a unique source 
 The registry is an orchestration primitive; it does not itself download images, verify identity, run segmentation, or render cards. Workers must call `register_asset`, `enqueue_job`, `claim_job`, and `finish_job` around those existing stages. Keep human review and DOC-095 approval separate: registry asset status starts as `candidate` and no queue transition grants approval.
 
 This first implementation is a single-host SQLite backend. Before multi-host production scale, benchmark concurrent writers/readers and migrate the same job/asset contracts to a server database or durable queue if SQLite becomes the bottleneck. Do not claim 100k throughput until measured.
+
+
+## Register candidates discovered by the resumable batch
+
+After `discover_artwork_batch.py` finishes, import its report into the durable registry:
+
+```bash
+python tools/card_seasons/register_discovered_candidates.py \
+  --asset-root ./artwork_assets \
+  --db ./artwork_assets/registry.sqlite3 \
+  --report ./artwork_assets/batch_discovery_report.json
+```
+
+The adapter re-reads each candidate sidecar, enforces asset-root path containment, recomputes the source binary SHA-256, rejects mismatches and refuses non-candidate statuses. It idempotently registers the source master and enqueues only candidate-intake validation plus manual identity/event review. It deliberately does not enqueue production rendering or approve assets. Downstream processing must be gated on explicit identity/event and DOC-095 review evidence.
