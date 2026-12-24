@@ -1,5 +1,12 @@
 # DOC-114 — Match Rules & Referee M8 (initial slice)
 
+## Additional referee slice
+- A foul-classified tackle awards a free kick to the fouled player's team.
+- Foul event records offender, victim, awarded team and discipline outcome.
+- Sliding tackles or high-relative-speed fouls trigger a caution.
+- A second yellow card dismisses the offender; roster state records the dismissal.
+- Play is stopped immediately and the ball is placed at the foul location.
+
 ## Implemented
 - Configurable rectangular pitch boundaries.
 - Fixed-step interpolated detection when the entire ball crosses a touchline or goal line (ball radius is included).
@@ -11,7 +18,7 @@
 - Goal-mouth scoring takes precedence over out-of-play classification.
 
 ## Scope limits
-This is the first referee/rules slice. Restart placement and execution are simplified: no throw-in animation or overhead legality, goal-area geometry, player-distance restrictions, fouls, cards, advantage, offside, or kickoff-after-goal sequence. The ball is placed at the restart location and possession is assigned to the valid taker.
+This is the first referee/rules slice. Restart placement and execution are simplified: no throw-in animation or overhead legality, goal-area geometry, player-distance restrictions, advantage, offside, or kickoff-after-goal sequence. Free-kick placement is simplified and no wall-distance enforcement is implemented. The ball is placed at the restart location and possession is assigned to the valid taker.
 
 ## Validation
 Initial M8 CI run #860 validated the first implementation commit (Configure PASS, Build PASS, CTest 19/19 PASS). Final code HEAD validation pending.

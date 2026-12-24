@@ -25,6 +25,8 @@ struct MatchPlayerState {
     double capsuleRadius{0.3};
     double capsuleHeight{1.8};
     double inverseMass{1.0};
+    std::uint8_t yellowCards{};
+    bool sentOff{};
 };
 
 struct MatchBallState {
@@ -38,8 +40,8 @@ enum class MatchPeriod { FirstHalf, HalfTime, SecondHalf, FullTime };
 enum class MatchOutcome { Undecided, Team0Win, Draw, Team1Win };
 struct MatchScore { std::uint32_t team0{}; std::uint32_t team1{}; };
 
-enum class MatchRestartType { ThrowIn, CornerKick, GoalKick };
-struct MatchRestart { MatchRestartType type{MatchRestartType::ThrowIn}; std::uint8_t awardedTeamId{}; Vec3 position{}; double timeSeconds{}; };
+enum class MatchRestartType { ThrowIn, CornerKick, GoalKick, FreeKick };
+struct MatchRestart { MatchRestartType type{MatchRestartType::ThrowIn}; std::uint8_t awardedTeamId{}; Vec3 position{}; double timeSeconds{}; std::uint64_t offenderPlayerId{}; };
 
 struct MatchState {
     double timeSeconds{};
@@ -111,6 +113,7 @@ struct MatchRuntimeConfig {
     std::vector<GoalMouthConfig> goals{};
     double pitchHalfLength{52.5};
     double pitchHalfWidth{34.0};
+    double automaticYellowCardRelativeSpeed{7.0};
 };
 
 struct GoalkeeperEvent { double timeSeconds{}; std::uint64_t goalkeeperId{}; std::uint8_t defendingTeamId{}; GoalkeeperAction action{GoalkeeperAction::Missed}; Vec3 crossingPosition{}; };
@@ -124,6 +127,7 @@ struct InterceptionEvent {
 };
 
 struct MatchRestartEvent { MatchRestart restart{}; std::optional<std::uint64_t> lastTouchPlayerId{}; };
+struct FoulEvent { double timeSeconds{}; std::uint64_t offenderPlayerId{}; std::uint64_t victimPlayerId{}; std::uint8_t awardedTeamId{}; bool yellowCard{}; bool redCard{}; };
 
 struct MatchAdvanceResult {
     MatchState state{};
@@ -135,6 +139,7 @@ struct MatchAdvanceResult {
     std::vector<BallShotResult> shootingEvents{};
     std::vector<GoalEvent> goalEvents{};
     std::vector<MatchRestartEvent> restartEvents{};
+    std::vector<FoulEvent> foulEvents{};
     std::vector<BallTackleResult> tacklingEvents{};
     std::vector<InterceptionEvent> interceptionEvents{};
     std::vector<GoalkeeperEvent> goalkeeperEvents{};
