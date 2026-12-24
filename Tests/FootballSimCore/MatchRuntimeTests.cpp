@@ -304,6 +304,44 @@ void testGoalKickPlacementAndPenaltyAreaRestrictions() {
         "goal kick rejects ball placement outside goal area");
 }
 
+void testMultipleGoalsAndKickoffsInOneMatch() {
+    MatchState state=makeState();
+    for(std::size_t i=0U;i<11U;++i)
+        state.players[i].motion.position={-20.0,static_cast<double>(i)*4.0};
+    state.ball.sphere.center={9.9,0.0,1.0};
+    state.ball.velocity={12.0,0.0,0.0};
+
+    MatchRuntimeConfig cfg{};
+    cfg.gravityAcceleration=0.0;
+    cfg.goals.push_back({1U,10.0,1,3.66,2.44});
+
+    const auto firstGoal=advanceMatch(state,1.0/60.0,{},cfg);
+    expect(firstGoal.goalEvents.size()==1U,
+        "first scoring attack produces a goal");
+    expect(firstGoal.state.score.team0==1U,
+        "first goal updates the score exactly once");
+    expect(firstGoal.state.pendingRestart &&
+        firstGoal.state.pendingRestart->type==MatchRestartType::Kickoff,
+        "first goal creates a kickoff restart");
+
+    MatchState restarted=restartMatch(firstGoal.state,state.players[11].id);
+    expect(!restarted.pendingRestart,
+        "conceding team can restart after the first goal");
+
+    restarted.ball.sphere.center={9.9,0.0,1.0};
+    restarted.ball.velocity={12.0,0.0,0.0};
+    const auto secondGoal=advanceMatch(restarted,1.0/60.0,{},cfg);
+    expect(secondGoal.goalEvents.size()==1U,
+        "second scoring attack produces another goal");
+    expect(secondGoal.state.score.team0==2U,
+        "second goal increments rather than replacing the score");
+    expect(secondGoal.state.pendingRestart &&
+        secondGoal.state.pendingRestart->type==MatchRestartType::Kickoff,
+        "second goal also creates a kickoff restart");
+    expect(secondGoal.state.score.team1==0U,
+        "the non-scoring team score remains unchanged");
+}
+
 void testGoalAwardsKickoffAndPlayResumes() {
     MatchState state=makeState();
     state.ball.sphere.center={9.9,0.0,1.0};
@@ -586,6 +624,7 @@ int main() {
     testRuntimeClassifiesOpponentInterception();
     testRuntimeGoalAndMatchFlow();
     testGoalAwardsKickoffAndPlayResumes();
+    testMultipleGoalsAndKickoffsInOneMatch();
     testRestartEnforcesOpponentDistances();
     testGoalKickPlacementAndPenaltyAreaRestrictions();
     testRuntimeGoalkeeperCatchPreventsGoal();
