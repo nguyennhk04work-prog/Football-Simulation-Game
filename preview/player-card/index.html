@@ -31,10 +31,10 @@ h1{font-size:clamp(28px,5vw,48px);line-height:1.04;margin:30px 0 10px;letter-spa
 <body><main class="shell">
 <header class="top"><div class="brand">DỰ ÁN HỒI SINH · CARD SEASONS</div><div class="tag">PLAYER CARD · CONCEPT PREVIEW</div></header>
 <h1>LEGENDARY MOMENTS.<br><span style="color:#e8c879">IMMORTALIZED.</span></h1>
-<p class="sub">Bản xem thử Player Card theo định hướng Hybrid AAA Realistic × Premium Collectible × Futuristic UI. Artwork được tìm trực tiếp từ Wikimedia Commons khi mở trang.</p>
+<p class="sub">Bản xem thử Player Card theo định hướng Hybrid AAA Realistic × Premium Collectible × Futuristic UI. Ảnh card chỉ được hiển thị khi đã tách nền, chỉ còn đúng một chủ thể và qua kiểm tra cutout.</p>
 <section class="layout">
 <div class="card-wrap"><article class="card" aria-label="Player card concept">
-<div class="art"><img id="playerImage" alt="Ảnh cầu thủ ứng viên từ Wikimedia Commons"><div class="glow"></div></div>
+<div class="art" style="display:grid;place-items:center;background:radial-gradient(ellipse at 50% 35%,#36547a 0,#172941 42%,#080e19 78%);"><div id="cutoutPlaceholder" style="text-align:center;padding:24px;color:#d9c78f;font-size:11px;letter-spacing:.18em;line-height:1.8">CUTOUT ARTWORK<br><span style="color:#9aa9bd;letter-spacing:.08em">CHỈ HIỂN THỊ CHỦ THỂ<br>NỀN TRONG SUỐT</span></div><img id="playerImage" alt="Artwork cutout đã duyệt" style="display:none"><div class="glow"></div></div>
 <div class="card-head"><div><div class="ovr" id="ovr">99</div><div class="pos" id="position">CF</div></div><div class="series">LEGEND<br><small>SEASON 2010–11</small></div></div>
 <div class="player-name"><div class="club" id="club">FC BARCELONA · ICONIC ERA</div><h2 id="name">LIONEL<br>MESSI</h2></div>
 <div class="card-foot">MOMENT SERIES · 01</div>
@@ -47,11 +47,11 @@ h1{font-size:clamp(28px,5vw,48px);line-height:1.04;margin:30px 0 10px;letter-spa
 <p>Khung thẻ 2:3, phân cấp OVR/vị trí, series identity, artwork full-bleed và vùng chỉ số. Đây là concept presentation, chưa phải dữ liệu gameplay chính thức.</p>
 <div class="kicker" style="margin-top:22px">CHỌN MẪU NHANH</div>
 <div class="controls"><button class="active" data-preset="messi">Messi · LEG</button><button data-preset="ronaldo">Ronaldo · LEG</button><button data-preset="mbappe">Mbappé · FS</button></div>
-<div class="kicker" style="margin-top:20px">TÌM ẢNH ỨNG VIÊN</div>
+<div class="kicker" style="margin-top:20px">TÌM ẢNH NGUỒN (CHỈ ĐỂ CHUẨN BỊ CUTOUT)</div>
 <div class="search"><input id="query" value="Lionel Messi FC Barcelona 2011 football" aria-label="Từ khóa tìm ảnh"><button id="searchBtn">TÌM ẢNH</button></div>
 <div class="status" id="status" role="status">Đang tải ảnh ứng viên từ Wikimedia Commons…</div>
 <div class="source" id="source">Nguồn ảnh sẽ hiển thị tại đây sau khi tìm kiếm.</div>
-<div class="note">Lưu ý: Ảnh tìm được chỉ là ứng viên minh họa. Hệ thống tìm kiếm không thể tự xác nhận danh tính và khoảnh khắc lịch sử; DOC-095 vẫn yêu cầu kiểm tra trước khi duyệt artwork chính thức.</div>
+<div class="note">QUY TẮC BẮT BUỘC: ảnh card cuối cùng phải chỉ còn một cầu thủ/HLV mục tiêu, xóa sạch người khác và xóa nền thành PNG/WebP trong suốt. Ảnh nguồn tìm kiếm không được hiển thị trực tiếp lên thẻ. Không dùng generative fill để tái tạo cơ thể/khuôn mặt/pose.</div>
 </aside></section>
 <div class="bottom">HOI SINH · ART DIRECTION PREVIEW · NOT A PRODUCTION GAME SCREEN</div>
 </main>
@@ -61,7 +61,7 @@ messi:{name:"LIONEL<br>MESSI",ovr:"99",pos:"CF",club:"FC BARCELONA · ICONIC ERA
 ronaldo:{name:"CRISTIANO<br>RONALDO",ovr:"99",pos:"LW",club:"REAL MADRID · ICONIC ERA",series:"LEGEND",season:"SEASON 2016–17",query:"Cristiano Ronaldo Real Madrid 2017 football"},
 mbappe:{name:"KYLIAN<br>MBAPPÉ",ovr:"96",pos:"CF",club:"FRANCE · NEXT GENERATION",series:"FUTURE STARS",season:"SEASON 2022–23",query:"Kylian Mbappe France football 2022"}
 };
-const image=document.getElementById("playerImage"),statusEl=document.getElementById("status"),sourceEl=document.getElementById("source"),queryEl=document.getElementById("query");
+const image=document.getElementById("playerImage"),placeholder=document.getElementById("cutoutPlaceholder"),statusEl=document.getElementById("status"),sourceEl=document.getElementById("source"),queryEl=document.getElementById("query");
 async function searchImage(q){
  statusEl.textContent="Đang tìm ảnh thật trên Wikimedia Commons…";sourceEl.textContent="";
  const params=new URLSearchParams({action:"query",format:"json",origin:"*",generator:"search",gsrsearch:"filetype:bitmap "+q,gsrnamespace:"6",gsrlimit:"12",prop:"imageinfo",iiprop:"url|size|extmetadata",iiurlwidth:"1200"});
@@ -69,12 +69,12 @@ async function searchImage(q){
   const res=await fetch("https://commons.wikimedia.org/w/api.php?"+params.toString());if(!res.ok)throw new Error("HTTP "+res.status);
   const data=await res.json(),pages=Object.values(data.query?.pages||{}).map(p=>({p,ii:p.imageinfo?.[0]})).filter(x=>x.ii?.thumburl||x.ii?.url).sort((a,b)=>((b.ii.width||0)*(b.ii.height||0))-((a.ii.width||0)*(a.ii.height||0)));
   if(!pages.length)throw new Error("Không tìm thấy ảnh phù hợp.");
-  const {p,ii}=pages[0],src=ii.thumburl||ii.url;image.src=src;
+  const {p,ii}=pages[0];image.removeAttribute("src");image.style.display="none";placeholder.style.display="block";
   const artist=ii.extmetadata?.Artist?.value?.replace(/<[^>]*>/g," ")||"Không rõ";const license=ii.extmetadata?.LicenseShortName?.value||"Không rõ";
   const page="https://commons.wikimedia.org/wiki/"+encodeURIComponent(p.title.replaceAll(" ","_"));
   sourceEl.innerHTML='Ảnh ứng viên: <a target="_blank" rel="noopener" href="'+page+'">'+p.title.replace(/[<>]/g,"")+'</a><br>Nhiếp ảnh: '+artist.replace(/[<>]/g,"").slice(0,160)+' · License label: '+license.replace(/[<>]/g,"").slice(0,60)+'<br>Kích thước nguồn: '+(ii.width||"?")+" × "+(ii.height||"?");
-  statusEl.textContent="Đã tìm thấy ảnh ứng viên. Chưa được xác minh danh tính/khoảnh khắc.";
- }catch(e){statusEl.textContent="Không tải được ảnh: "+e.message+" · Bạn vẫn có thể xem layout thẻ.";image.removeAttribute("src");}
+  statusEl.textContent="Đã tìm thấy ảnh nguồn. Không hiển thị lên thẻ: cần tách đúng một chủ thể, xóa người khác và xóa nền trước.";
+ }catch(e){statusEl.textContent="Không tìm được ảnh nguồn: "+e.message+" · Thẻ giữ trạng thái cutout placeholder.";image.removeAttribute("src");image.style.display="none";placeholder.style.display="block";}
 }
 document.querySelectorAll("[data-preset]").forEach(btn=>btn.addEventListener("click",()=>{document.querySelectorAll("[data-preset]").forEach(x=>x.classList.toggle("active",x===btn));const p=presets[btn.dataset.preset];document.getElementById("name").innerHTML=p.name;document.getElementById("ovr").textContent=p.ovr;document.getElementById("position").textContent=p.pos;document.getElementById("club").textContent=p.club;document.querySelector(".series").innerHTML=p.series+"<br><small>"+p.season+"</small>";queryEl.value=p.query;searchImage(p.query);}));
 document.getElementById("searchBtn").addEventListener("click",()=>searchImage(queryEl.value.trim()));
