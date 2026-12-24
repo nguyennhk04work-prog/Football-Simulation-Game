@@ -152,3 +152,31 @@ PR #62 description was corrected to match the actual current repository state:
 - Getty previews remain unavailable (HTTP 400).
 - AS/Reuters Albert Gea is a newly discovered comparison candidate; binary acquisition is pending.
 - PR remains OPEN / DRAFT / not merged.
+
+
+## 11. Source identity correction — Reuters / AS / Ahram (2026-12-24)
+
+A follow-up visual comparison establishes that the AS/Reuters preview previously tracked as Candidate B is **not a distinct photographic frame** from Candidate A's currently stored 3200px rendition.
+
+Independent source:
+- Ahram Online article: https://english.ahram.org.eg/NewsContentP/6/120076/Sports/Messi-nets-,-sets-up--in-Barcelonas-win-over-Atlet.aspx
+- Ahram image delivery: https://english.ahram.org.eg/Media/News/2015/1/12/2015-635566192035531187-553.jpg
+- AS gallery image delivery: https://img.asmedia.epimg.net/resizer/v2/CRFU2MIPHNOHXETI73JW3VEJ6Y.jpg?auth=22f65b310835e630f7d559b2110420b1bacad943782955d61589aff91520bc7a&width=360
+- Reuters caption / photo code: RTR4KYNS; Albert Gea.
+
+Visual review:
+- The Ahram image and AS preview show the same Suarez-left / Neymar-center / Messi-right running celebration, same arm positions, expressions, kit details, goal frame and advertising boards as the stored FC Barcelona 3200px rendition.
+- The available preview is consistent with a lower-resolution syndicated delivery of the same Reuters frame; it is not a second angle or alternate moment.
+- No pixel-level binary identity claim is made because the Ahram delivery has not been downloaded and hashed in this workflow.
+- The 3200px Candidate A remains the only acquired production-sized binary in this comparison set.
+
+Candidate registry correction:
+- Do NOT create a second asset folder or ingest a duplicate Candidate B.
+- Reclassify `msn-2015-atletico-arm-in-arm-as-reuters-albert-gea` as an alternate source/provenance record for the same visual frame, not a distinct artwork candidate.
+- Source credit is ALBERT GEA / REUTERS as explicitly shown by AS and Ahram syndication.
+- Candidate A's existing FC Barcelona source delivery and its 3200px checksum remain unchanged.
+- Getty preview attempts remain unavailable (HTTP 400).
+
+Research implication:
+- Stop spending effort trying to obtain this same Reuters frame as if it were a different composition.
+- Next image search should target genuinely different frames from the same iconic 11 Jan 2015 celebration, or other genuinely distinct MSN group photographs. Compare actual visual content before reserving a new candidate ID.
