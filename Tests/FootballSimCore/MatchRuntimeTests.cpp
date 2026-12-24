@@ -345,6 +345,24 @@ void testRuntimeGoalkeeperCatchPreventsGoal() {
     expect(result.state.possession.playerId==goal.goalkeeperId,"catch transfers possession");
 }
 
+void testRuntimeGoalkeeperParryPreventsGoal() {
+    MatchState state=makeState();
+    state.ball.sphere.center={9.9,0.0,1.0}; state.ball.velocity={12.0,0.0,0.0};
+    state.players[11].motion.position={9.5,0.0};
+    MatchRuntimeConfig cfg{}; GoalMouthConfig goal{1U,10.0,1,3.66,2.44};
+    goal.goalkeeperId=state.players[11].id;
+    goal.goalkeeper.maxCatchSpeed=1.0;
+    cfg.goals.push_back(goal);
+    const auto result=advanceMatch(state,1.0/60.0,{},cfg);
+    expect(result.goalEvents.empty(),"goalkeeper parry prevents goal");
+    expect(result.goalkeeperEvents.size()==1U,"parrying keeper emits save event");
+    if(!result.goalkeeperEvents.empty())
+        expect(result.goalkeeperEvents.front().action==GoalkeeperAction::Parried,
+            "high-speed shot is parried rather than caught");
+    expect(result.state.ball.velocity.x<0.0,"parry redirects ball away from goal");
+    expect(!result.state.possession.playerId,"parry does not award possession");
+}
+
 
 void testFoulAwardsFreeKickAndSecondYellowSendsOff() {
     MatchState state=makeState();
@@ -486,6 +504,7 @@ int main() {
     testRestartEnforcesOpponentDistances();
     testGoalKickPlacementAndPenaltyAreaRestrictions();
     testRuntimeGoalkeeperCatchPreventsGoal();
+    testRuntimeGoalkeeperParryPreventsGoal();
     testFoulAwardsFreeKickAndSecondYellowSendsOff();
     testAdvantageAllowsForwardPossessionToContinue();
     testBasicOffsideStopsPassAndAwardsFreeKick();
