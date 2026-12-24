@@ -526,3 +526,8 @@ python tools/card_seasons/select_pscis_preview_targets.py \
 Input contract: `schemas/card_seasons/pscis_player_season_export.schema.json`. The validator checks unique IDs, foreign-key integrity, verified player/profile/variant states and HTTPS evidence. The selector chooses one verified Card Variant for each of ten distinct players, using a reproducible seed. It does not infer a player's season from a series token, generate season data, or claim that a taxonomy label means a variant was actually issued.
 
 After selection, the generated targets can be passed to `discover_artwork_batch.py`. Discovered photos remain candidates and still require identity, exact-moment and DOC-095 human approval before the ten-card manifest can pass.
+
+
+### Exact-moment evidence is mandatory
+
+Every Card Variant must include a specific `artworkMomentBrief` and at least one HTTPS `momentEvidence` URL. The selector rejects a missing/generic moment instead of inventing a representative event from the player's name and season label. Selected target records carry the moment evidence through to artwork discovery and subsequent human review.
