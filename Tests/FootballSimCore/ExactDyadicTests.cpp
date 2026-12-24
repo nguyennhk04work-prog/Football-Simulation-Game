@@ -149,7 +149,7 @@ int main() {
             const auto raw = static_cast<std::int64_t>(nextProperty() % 2001U) - 1000;
             return raw;
         };
-        const auto exponentValue = [&nextProperty]() mutable {
+        const auto exponentValue = [&nextProperty]() {
             return static_cast<std::int64_t>(nextProperty() % 81U) - 40;
         };
         const auto a = signedValue();
