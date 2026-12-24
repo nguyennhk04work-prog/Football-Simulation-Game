@@ -210,6 +210,11 @@ int main() {
         {2, 7, false}, RoundingMode::NearestTiesToEven, intermediateExponentLimit);
     expect(oversizedUnbiasedExponent.error == NumericalError::ResourceLimitExceeded,
            "encoder rejects unbiased exponent growth beyond configured exponent cap");
+    const auto roundedExponentGrowth = encodeBinary64(
+        {(BigInt(1) << 54U) - 1, 970, false},
+        RoundingMode::NearestTiesToEven, intermediateExponentLimit);
+    expect(roundedExponentGrowth.error == NumericalError::ResourceLimitExceeded,
+           "encoder rejects exponent growth caused by rounding carry");
 
     return failures == 0 ? 0 : 1;
 }
