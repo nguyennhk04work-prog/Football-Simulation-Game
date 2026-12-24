@@ -180,3 +180,23 @@ Candidate registry correction:
 Research implication:
 - Stop spending effort trying to obtain this same Reuters frame as if it were a different composition.
 - Next image search should target genuinely different frames from the same iconic 11 Jan 2015 celebration, or other genuinely distinct MSN group photographs. Compare actual visual content before reserving a new candidate ID.
+
+
+## 12. New distinct comparison lead — AFP / Josep Lago (Getty 461347844)
+
+A genuinely different group-celebration frame from the same 11 January 2015 Barcelona–Atlético match has been identified:
+
+- Getty editorial record: https://www.gettyimages.co.nz/detail/news-photo/barcelonas-argentinian-forward-lionel-messi-is-news-photo/461347844
+- Editorial ID: 461347844
+- Photographer / credit: JOSEP LAGO / AFP.
+- Getty caption describes Messi being congratulated by Luis Suárez and Neymar after scoring.
+- Getty metadata lists a maximum file size of 2048 × 1365 px (971 KB); this is catalogue metadata, not a downloaded-binary measurement.
+- A Getty image-search preview was visually inspected and shows a distinct celebration frame from the arm-in-arm running photo: Messi, Suárez and Neymar converge in a close celebratory embrace.
+- This is a new research lead, not the earlier Lluís Gené records 461347806 / 461347786, and not the Reuters/Albert Gea frame already matching Candidate A.
+- Binary acquisition, JPEG decode, exact dimensions and SHA-256 remain pending. Do not create an approved asset or assert file availability based on Getty catalogue metadata.
+
+Research decision:
+- Keep Candidate A as the only acquired high-resolution binary.
+- Treat Reuters/Albert Gea as alternate provenance for the same visual frame, not another composition.
+- Track Getty 461347844 as a genuinely distinct AFP group-celebration comparison lead, pending binary availability and review.
+- Existing Getty preview retrieval failure for the Lluís Gené records remains specific to those attempts; do not assume 461347844 has the same failure outcome until tested.
