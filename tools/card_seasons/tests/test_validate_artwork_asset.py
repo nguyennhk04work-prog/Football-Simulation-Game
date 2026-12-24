@@ -118,7 +118,7 @@ class ArtworkValidatorTests(unittest.TestCase):
         data, _ = self._prepare_approved_isolated_cutout()
         data["cutout"]["cutoutChecksumSha256"] = "0" * 64
         errors, _ = VALIDATOR.validate(data, self.root)
-        self.assertTrue(any("checksumSha256 does not match derivative" in x for x in errors))
+        self.assertTrue(any("cutoutChecksumSha256 does not match derivative" in x for x in errors))
 
     def test_approved_isolated_cutout_requires_transparent_pixels(self):
         data, derivative = self._prepare_approved_isolated_cutout()
