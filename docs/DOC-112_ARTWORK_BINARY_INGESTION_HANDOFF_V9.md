@@ -1,7 +1,7 @@
 # DOC-112 — Artwork binary ingestion handoff (V9)
 
 - **Document ID:** DOC-112
-- **Version:** 1.10.0
+- **Version:** 1.11.0
 - **Date:** 2026-12-24
 - **Status:** 3200PX OFFICIAL RENDITION INGESTED AND REMOTE LFS VERIFIED — CANDIDATE ONLY
 - **Branch:** `feat/artwork-binary-ingestion-runner-v9`
@@ -301,18 +301,55 @@ Next visual iteration should gather owner feedback on: artwork panel size, card 
 - PR #62 remains OPEN / DRAFT / not merged.
 
 
-## 19. Messi focal crop correction — verified layout study (2026-12-24)
+## 19. Messi focal crop iterations — V3 rejection and V4 verified layout study (2026-12-24)
 
-- Follow-up crop correction committed as `f972926f6520fddb22d982ac3d9c0792b48efbc1`.
-- Updated focal crop: normalized `focus_box=[0.42, 0, 1, 0.8065]`. The vertical limit preserves the head/upper-body framing that was clipped in the preceding full-height crop.
+- V3 (commit `0fc9d3f4a4fa7f595125942ba9a9744cc2ce3f87`) used `focus_box=[0.42, 0, 1, 1]`. Visual inspection showed ImageOps.fit trimmed the top of both Messi's and Neymar's heads because the selected crop's aspect ratio did not match the artwork panel. **V3 is rejected** and must not be used as a layout baseline.
+- V4 correction committed as `f972926f6520fddb22d982ac3d9c0792b48efbc1`.
+- Updated focal crop: normalized `focus_box=[0.42, 0, 1, 0.8065]`. The vertical limit preserves the head/upper-body framing while trimming excess lower-frame content; it corrects the V3 aspect-ratio crop failure.
 - Successful validation workflow: [run 51553950288](https://github.com/nguyennhk04work-prog/Football-Simulation-Game/actions/runs/51553950288). All four jobs passed:
   - `artwork-validator`
   - `msn-candidate-binary-probe`
   - `card-preview-render`
   - `messi-card-layout-studies`
 - Both source renditions were fetched again and verified against their expected SHA-256 values from remote Git LFS in this run.
-- V3 crop-fix artifact: `messi-player-card-layout-studies-v2`, artifact ID `17754419399`, 3,471,290 bytes.
-- Visual inspection of `messi-focal.png` confirms Messi is the clear card subject, centered and fully visible with his head and upper body intact. Neymar remains visible as supporting context. Suárez is outside this tighter crop; this is acceptable for this individual Messi study, while the contextual-group study remains available separately.
+- V4 layout-study artifact (workflow artifact name remains `messi-player-card-layout-studies-v2`): artifact ID `17754419399`, 3,471,290 bytes; SHA-256 digest `538073bfd8ff0f84c3a40fe0c17c0905e8f780de7a94f60b534a0097c3702687`.
+- Downloaded V4 artifact and visually inspected `messi-focal.png` (1200 × 1800): Messi is the clear individual card subject, centered and fully visible with head and upper body intact. Neymar remains visible as a supporting participant; Suárez is outside the tighter crop. The separate contextual-group study preserves the full trio for reference. No identity, pose or anatomy was generated or reconstructed.
+- V4 visual result is accepted as the **working layout baseline**, not as approved source/crop metadata. The V3 head-cut failure is recorded explicitly to prevent regression.
 - Layout decision: this is the strongest Messi-specific composition study so far and can be used as the working layout baseline. It remains a study image, not approved production artwork.
 - Candidate A remains `candidate_not_approved`; DOC-095 manual source/crop approval, DOC-102 final asset QA, derivative provenance and PSCIS mapping are still outstanding.
 - PR #62 remains OPEN / DRAFT / not merged.
+
+
+## 20. Handoff — state at 2026-12-24 after V4
+
+### Repository / PR
+- Repository: https://github.com/nguyennhk04work-prog/Football-Simulation-Game
+- PR #62: https://github.com/nguyennhk04work-prog/Football-Simulation-Game/pull/62
+- Branch: `feat/artwork-binary-ingestion-runner-v9`
+- Latest verified HEAD: `f972926f6520fddb22d982ac3d9c0792b48efbc1`
+- PR remains OPEN / DRAFT / NOT MERGED. Do not merge without owner instruction.
+
+### Current artwork milestone
+- Candidate A is the only acquired production-sized binary in this MSN comparison set: FC Barcelona official 3200 × 2000 rendition, stored in Git LFS and remote-fetch verified.
+- V4 Messi focal layout study is the current working composition baseline. V3 is explicitly rejected due to clipped heads.
+- V4 CI run 51553950288: all four jobs SUCCESS; layout artifact ID `17754419399`.
+- V1 remains renderer smoke test; V2 is an earlier comparison; V3 is rejected; V4 is the current layout baseline.
+- No final production artwork has been approved. Candidate A remains `candidate_not_approved`.
+- No formal DOC-095 source/crop approval, DOC-102 final QA, production derivative with provenance, or PSCIS mapping has been completed.
+- No Unreal integration has started.
+
+### Next work — execute in order
+1. Review the V4 contextual-group alternative alongside the V4 focal study; retain V4 focal as working baseline unless a clear DOC-095 issue is found.
+2. Record a human review decision against DOC-095 §1, §1A, §1B and priority order §2. Do not silently convert a layout study into approved crop metadata.
+3. If accepted, create a separate derivative from the immutable 3200px master, record source path, source SHA-256, derivative SHA-256, crop parameters, renderer version and provenance. Do not overwrite either source rendition.
+4. Run DOC-102 QA on the actual derivative: subject identity/dominance, authenticity of moment, crop boundaries, head/limb integrity, edge quality if cutout is attempted, and absence of generated/reconstructed content.
+5. Only after the above gates pass, update the asset sidecar/status and map it to the existing Player / Season Profile / Card Variant through PSCIS. Do not create a new player identity.
+6. Resume the broader automated artwork pipeline: multi-source image discovery, player/moment candidate ranking, duplicate filtering, bounded batch ingestion, persistent incremental index, parallel hashing, checkpoint/resume and benchmark runs at 10k/50k/100k including pathological hash distributions. Current BK-tree work is not yet proof of 100k-scale readiness.
+7. Keep the production objective in view: minimize manual handling across hundreds of thousands of season-card artworks. Human review should be reserved for meaningful approval gates, not per-file repetitive acquisition or bookkeeping.
+
+### Important operating constraints
+- Follow DOC-095 exactly, including the iconic group-photo exception: teammates may remain in a special historic group moment, but an individual card must visually prioritize its named player.
+- Never use generative fill or reconstruction to invent/repair faces, bodies, poses, kits or occluded anatomy.
+- Preserve immutable source masters and traceable derivatives.
+- Do not claim a candidate is approved, a Getty binary acquired, or scale readiness proven without corresponding evidence.
+- Keep PR #62 open and draft unless the owner explicitly requests merge.
