@@ -408,7 +408,8 @@
         "dnaMappings": {
           "$ref": "#/properties/dnaMappings"
         }
-      }
+      },
+      "minProperties": 1
     }
   }
 }
