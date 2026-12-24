@@ -12,6 +12,7 @@ on:
   pull_request:
     paths:
       - "CMakeLists.txt"
+      - "Docs/NumericalKernel.md"
       - "Source/FootballSimCore/**"
       - "Tests/FootballSimCore/**"
       - ".github/workflows/cpp-core-tests.yml"
