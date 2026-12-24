@@ -189,14 +189,16 @@ def discover(subject_name, subject_id, moment, season_label, asset_root, limit=2
                     provider_errors.append(f"unknown provider: {provider}")
             except Exception as exc:
                 provider_errors.append(f"{provider} [{search_query}]: {exc}")
-        except Exception as exc:
-            provider_errors.append(f"{provider}: {exc}")
     unique, seen = [], set()
     for item in found:
         key = item.get("imageUrl")
         if key and key not in seen:
             seen.add(key)
-            item["score"] = candidate_score(item, subject_name, moment)
+            rank = rank_candidate(item, subject_name, moment)
+            item["score"] = rank["score"]
+            item["hardReject"] = rank["hardReject"]
+            item["hardRejectReasons"] = rank["hardRejectReasons"]
+            item["rankingSignals"] = rank["signals"]
             unique.append(item)
     unique.sort(key=lambda item: (item.get("hardReject", False), -item["score"]))
     staged, download_errors = [], []
