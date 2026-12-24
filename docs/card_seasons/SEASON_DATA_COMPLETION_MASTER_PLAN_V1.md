@@ -3,7 +3,7 @@
 - Date: 2026-12-24
 - Status: **DATA COMPLETION WORKING CONTRACT — NOT A CLAIM THAT DATA IS POPULATED**
 - Branch: `data/season-catalog-completion-v1-20261224`
-- Depends on: DOC-011, DOC-015/Q-001, DEC-016/018/019/020, DOC-116 preview gate, DOC-117 PSCIS export, PR65 season identity schemas and DOC-118.
+- Depends on: DOC-011, DOC-015/Q-001, DEC-016/018/019/020/027, DOC-050, DOC-074, DOC-095/101/102, DOC-116 preview gate, DOC-117 PSCIS export, DOC-118 and DOC-119.
 - Explicitly out of scope: artwork preview generation, mass image optimization, OVR formula changes, runtime/physics changes, new DNA taxonomy.
 
 ## 1. Objective and hard sequencing rule
@@ -188,3 +188,20 @@ Do not bypass these dependencies by fabricating data, scraping restricted system
 - Mass image optimization: **intentionally deferred**.
 
 This status is an inventory finding from the reviewed repository documents, not a claim that no relevant information exists outside the repository. Any external source or owner-provided dataset must be ingested, cited and reconciled before changing these statuses.
+
+
+## 14. Authority/readiness audit update (DOC-119, 2026-12-24)
+
+DOC-119 is the current repository audit companion and must be read with this plan. It confirms that the repository has substantial draft and synthetic engineering work, but not a complete approved/populated historical football catalog.
+
+Key corrections and operational consequences:
+- DOC-050 remains a decision pack awaiting project-owner review; its D-01..D-06 requests are not approved merely because the document exists.
+- DOC-059 records DEC-027 Option C: preserve ATTR_TECH_02 and ATTR_BALL_01 unchanged, use a shared research track and hold independent scoring pending evidence.
+- AUD-002 has 88 source attribute IDs and 88 candidate briefs, but all 88 registry rows remain pending decomposition/approval; 53 source rows use generic measurement text; only six attributes have the existing pilot validator; empirical validation remains 0/88 at the cited audit baseline.
+- DOC-074 inventories 67 W1 scenario rows: 50 executable synthetic slices, 17 typed-draft partial rows and zero design-only rows. This is engineering coverage, not real-player measurement or domain acceptance.
+- Season-family examples SS/TOTS/UCL/WC/LEG/EVT remain example-only; manager family codes remain unapproved.
+- DOC-015 is a conceptual entity-map baseline, not proof of populated canonical catalogs or production imports.
+- DOC-117/PSCIS adapter candidates cannot create complete PR65 Player Season Profiles without authoritative canonical season/team/position/purpose/DNA/evidence enrichment.
+- DOC-095 is an existing approved photo-selection baseline; artwork work remains deferred by sequencing, not because the policy is absent.
+
+The next execution sequence is therefore: freeze authority and finite supported scope → obtain unresolved domain/family decisions → populate source-backed canonical catalogs and crosswalks → build claim-level player/manager profiles → resolve attribute measurement contracts and validation → populate variants → run coverage/quality gates → owner acceptance. The ten real previews and all scale optimization remain blocked until that acceptance.
