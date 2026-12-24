@@ -4,7 +4,7 @@
 
 ## Status
 
-The repository now contains an Unreal project/module bootstrap and the first minimal runtime scene entry point. This is still not a verified Unreal build and does not claim M0 completion.
+The project now has an initial runtime scene, a temporary controllable player pawn, a third-person follow camera, and keyboard/gamepad movement bindings. This is source implementation only; Unreal Engine 5.9/UBT has not yet been run in this environment.
 
 - Project descriptor: `FootballSim.uproject`
 - Engine association: Unreal Engine 5.9
@@ -12,8 +12,17 @@ The repository now contains an Unreal project/module bootstrap and the first min
 - Portable simulation headers: `Source/FootballSimCore/include`
 - Portable simulation sources: `Source/FootballSimCore/src`
 - Unreal runtime classes: `Source/FootballSimCore/Private`
-- `AFootballSimGameMode` spawns a basic 105 m x 68 m pitch slab at runtime.
-- The pitch is presentation-only; it is not an alternate simulation state.
+- `AFootballSimGameMode` spawns a pitch and a runtime player start for empty test maps.
+- `AFootballSimPlayerPawn` provides a capsule, placeholder cube body, floating movement and follow camera.
+- `AFootballSimPlayerController` maps MoveForward/MoveRight axis input to pawn movement.
+
+## Controls
+
+- W / S: move forward / backward.
+- A / D: move left / right.
+- Gamepad left stick: move.
+
+The camera follows from a fixed elevated third-person angle. Camera orbit and football actions are not implemented yet.
 
 ## Toolchain dependency
 
@@ -30,25 +39,29 @@ Do not commit generated Unreal directories (`Binaries`, `Intermediate`, `Saved`,
 ## Implemented Unreal slice
 
 - GameMode class configured as the project's global default.
-- Runtime pitch actor using the engine basic cube mesh as a temporary field surface.
-- Pitch dimensions: 105 m x 68 m.
-- No player pawn, ball actor, camera, input adapter, markings, map asset, or HUD yet.
+- Runtime pitch actor using the engine basic cube mesh as a temporary field surface (105 m x 68 m).
+- Runtime PlayerStart at the pitch for an empty test map.
+- Controllable placeholder Pawn with capsule collision, visual cube and floating movement.
+- Follow camera attached to a spring arm.
+- Legacy input bindings for keyboard and gamepad movement.
 
-## Initial validation checklist
+## Not implemented yet
+
+- Football simulation state creation/roster bootstrap in Unreal.
+- Input snapshot adapter to `PlayerInput`.
+- `GameplayLoop` ticking and state-to-actor presentation.
+- Ball actor, goal frames, field markings and HUD.
+- Camera orbit, sprint, pass, shoot and tackle inputs.
+- Packaged test map or automated Unreal functional test.
+
+## Validation checklist
 
 - [ ] Open `FootballSim.uproject` with Unreal Engine 5.9.
-- [ ] Confirm Unreal Build Tool discovers both Game and Editor targets.
-- [ ] Build the Development Editor target.
+- [ ] Confirm Unreal Build Tool discovers Game and Editor targets.
+- [ ] Build Development Editor target.
 - [ ] Resolve compiler/API compatibility issues without changing simulation semantics.
-- [ ] Launch the editor and confirm the GameMode spawns the pitch.
+- [ ] Launch an empty map and confirm GameMode spawns pitch and player.
+- [ ] Verify WASD and gamepad movement.
 - [ ] Close/reopen and rebuild from a clean clone.
-
-## Next implementation slice
-
-1. Add a controllable placeholder pawn and a player controller.
-2. Add a camera and map/test startup path.
-3. Add ball presentation and a thin input adapter.
-4. Connect input snapshots to `GameplayLoop`; apply returned simulation state to presentation actors.
-5. Add HUD/debug telemetry and validate a complete short match loop.
 
 Animation, Blueprint and HUD must present simulation state; they must not become an alternate source of match truth.
