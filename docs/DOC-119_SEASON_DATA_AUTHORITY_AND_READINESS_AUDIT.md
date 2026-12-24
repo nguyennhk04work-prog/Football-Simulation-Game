@@ -21,6 +21,7 @@ No player-card preview or mass artwork optimization is authorized by this audit.
 | Area | Verified repository finding | Consequence |
 |---|---|---|
 | Project entity model | DOC-015 v0.1.7 is the approved conceptual baseline for Q-001..Q-007; physical schema/import is not thereby approved | Preserve canonical identity/crosswalk discipline; do not claim production DB readiness |
+| Initial data scope | DEC-024 approves priority verification for 2026/27 Premier League, La Liga, Bundesliga, Serie A and Ligue 1; DEC-025 approves SS 26/27 as the initial card-system season | Treat these five competitions and SS 26/27 as the first finite delivery tranche; this does not certify any record as verified or close all-history coverage |
 | Player DNA | DOC-011 approves the PSCIS framework and nine DNA groups; detailed numerical definitions remain pending | Keep qualitative evidence distinct from approved numerical measurement |
 | OVR / traits | DEC-016/018/019/020 remain governing constraints; OVR range/formula and Bronze/Silver/Gold trait governance are not reopened here | No new weights, scales, triggers or effects |
 | Attribute domain acceptance | DOC-050 is a decision pack awaiting project-owner review; publication does not approve its D-01..D-06 requests | Do not treat all 14 overlap-boundary reviews as accepted domain definitions |
@@ -110,7 +111,7 @@ Do not invent player-season history, tactical identity, DNA mappings, attribute 
 ## 7. Ordered work packages
 
 1. **Authority freeze:** reconcile DOC-009, DOC-015/Q-001, DEC-016/018/019/020/027, DOC-050 and DOC-095/101/102/113/115. Resolve any document-number collision before integration.
-2. **Scope register:** identify which eras, countries, leagues, competitions, editions, seasons, player populations and manager populations are actually supported by authoritative data. Record exclusions and unknowns. Do not call an unbounded all-history catalog complete.
+2. **Scope register:** use DEC-024/025 as the first delivery tranche: the five named 2026/27 leagues and SS 26/27. Define exact cut-off date, competition/roster eligibility, promoted/relegated clubs, mid-season transfers, cup/national-team inclusion and manager coverage. Record exclusions and unknowns. Historical expansion is a later tranche, not an implicit requirement of this first delivery.
 3. **Family/purpose decision:** submit DOC-050 domain questions and season-family purpose/eligibility decisions to the owner; keep all unapproved families example-only.
 4. **Attribute remediation:** retain all 88 source IDs; prioritize the 53 generic rows and unresolved 35; review overlap decisions; define atomic measures only after operational definitions, event/opportunity rules, units, provenance and domain approval are available.
 5. **Canonical catalogs:** populate versioned season, competition/edition, club, national-team, player and manager IDs plus explicit crosswalks from cited sources.
@@ -134,6 +135,6 @@ The following remain prohibited until their respective approvals exist:
 
 ## 9. Audit conclusion
 
-The next useful work is to turn the finite supported scope, source catalogs, crosswalks and claim-level evidence into populated reviewable records, while separately resolving the measurement/domain decisions. More synthetic fixtures or more prose alone will not complete the historical data.
+The first finite scope is already established by DEC-024/025. The next useful work is to operationalize its cut-off/eligibility rules, then populate the five 2026/27 league catalogs, club/player/manager crosswalks and claim-level evidence while separately resolving measurement/domain decisions. More synthetic fixtures or more prose alone will not complete the historical data.
 
 This audit does not approve any unresolved domain decision, family, profile, rating, trait, runtime binding, artwork asset or release.
