@@ -1,0 +1,74 @@
+# DOC-095 — Tiêu chuẩn lựa chọn ảnh cầu thủ cho Card Seasons
+
+- **Mã tài liệu:** DOC-095
+- **Phiên bản:** 1.0.0
+- **Trạng thái:** ĐÃ ĐƯỢC PROJECT OWNER XÁC NHẬN — BASELINE TIÊU CHÍ LỰA CHỌN ẢNH
+- **Ngày cập nhật:** 2026-12-24
+- **Phạm vi:** Lựa chọn ảnh thật của cầu thủ dùng trong Player Card thuộc các mùa thẻ/Card Variant.
+- **Nguồn yêu cầu:** Tiêu chí do project owner cung cấp và xác nhận ngày 2026-12-24.
+
+## 1. Nguyên tắc nền tảng
+
+- Artwork cầu thủ phải sử dụng ảnh chụp thật, xác thực đúng cầu thủ; không dùng AI để tạo hoặc thay thế khuôn mặt/cơ thể/pose của cầu thủ.
+- Ảnh được chọn phải khớp với cầu thủ và khoảnh khắc mà mùa thẻ/phiên bản thẻ muốn khắc họa.
+- Ưu tiên ảnh nửa thân người hoặc toàn thân người; tối đa tránh ảnh chân dung/cận mặt đơn thuần.
+- Có thể hậu kỳ phục vụ trình bày thẻ (ví dụ: crop, tách nền, cân sáng/màu và hiệu ứng nền), nhưng không làm sai lệch danh tính, giải phẫu hoặc khoảnh khắc thực tế.
+- Quyền sử dụng ảnh, likeness, trang phục, logo và các tài sản liên quan phải được xác minh riêng trước khi phát hành. Việc ảnh đạt tiêu chí thẩm mỹ không đồng nghĩa có quyền khai thác.
+
+## 2. Thứ tự ưu tiên lựa chọn ảnh
+
+Các tiêu chí dưới đây được áp dụng theo đúng thứ tự ưu tiên. Tiêu chí sau dùng để phân định giữa các ảnh còn phù hợp ở tiêu chí trước; không được dùng vẻ đẹp hình ảnh để bù cho việc sai cầu thủ hoặc sai khoảnh khắc.
+
+### Ưu tiên 1 — Đúng cầu thủ, đúng khoảnh khắc
+
+Ảnh phải thể hiện đúng cầu thủ và đúng sự kiện/khoảnh khắc mà mùa thẻ đang tái hiện.
+
+- Ưu tiên ảnh nửa thân người hoặc toàn thân người.
+- Tránh tối đa ảnh chân dung/cận mặt không thể hiện được khoảnh khắc.
+- Không chọn ảnh chỉ vì nổi tiếng hoặc đẹp nếu không khớp nội dung mùa thẻ.
+
+### Ưu tiên 2 — Khoảnh khắc mang tính biểu tượng nhất
+
+Trong các ảnh đúng cầu thủ và đúng khoảnh khắc/chủ đề, ưu tiên hình ảnh biểu tượng nhất của cầu thủ trong chính khoảnh khắc mà mùa thẻ khắc họa.
+
+### Ưu tiên 3 — Pose đẹp nhất
+
+Nếu có nhiều ảnh cùng thể hiện khoảnh khắc phù hợp, ưu tiên pose đẹp nhất của cầu thủ: tư thế rõ ràng, tự nhiên, giàu biểu cảm và có sức truyền tải thị giác.
+
+### Ưu tiên 4 — Chất lượng thẩm mỹ tổng thể
+
+Sau khi đáp ứng các ưu tiên trên, chọn ảnh có chất lượng tổng thể tốt nhất xét theo:
+- Pose và ngôn ngữ cơ thể.
+- Ánh sáng.
+- Thời điểm bấm máy/khoảnh khắc.
+- Góc chụp và bố cục.
+- Độ rõ nét, độ phân giải và khả năng crop vào khung thẻ.
+- Mức độ tách chủ thể khỏi hậu cảnh.
+
+## 3. Quy trình áp dụng
+
+1. Xác định chính xác cầu thủ và câu chuyện/khoảnh khắc mà Card Variant cần tái hiện.
+2. Tìm các ảnh chụp thật có thể xác minh được cầu thủ và khoảnh khắc.
+3. Loại ảnh sai cầu thủ, sai sự kiện hoặc không phù hợp chủ đề trước khi so sánh thẩm mỹ.
+4. So sánh các ảnh còn lại theo thứ tự Ưu tiên 1 → 4; không đảo thứ tự.
+5. Kiểm tra khả năng crop, chất lượng hình ảnh và độ phù hợp với bố cục Player Card.
+6. Ghi nhận nguồn ảnh và xác minh quyền sử dụng trước khi đưa vào bản phát hành.
+
+## 4. Quan hệ với PSCIS và quản lý asset
+
+- Ảnh là presentation asset, không phải dữ liệu identity hoặc dữ liệu mô phỏng.
+- Asset reference phải gắn với đúng Player/Season Profile/Card Variant theo thiết kế dữ liệu được phê duyệt; không tạo Player identity mới chỉ vì có ảnh hoặc Card Variant mới.
+- Có thể lưu nhiều ảnh cho cùng một cầu thủ và lựa chọn ảnh khác nhau theo mùa/khoảnh khắc/variant.
+- Không mặc định một ảnh duy nhất phải được tái sử dụng cho mọi Card Variant của cùng cầu thủ.
+- Các chi tiết schema vật lý, metadata asset, import pipeline và quy tắc lưu trữ vẫn cần được đặc tả/kiểm thử riêng.
+
+## 5. Ranh giới quyết định
+
+DOC-095 khóa thứ tự ưu tiên lựa chọn ảnh do project owner cung cấp. Tài liệu này không tự quyết định:
+- Danh sách nhà cung cấp/kho ảnh.
+- Ngân sách hoặc phương thức cấp phép.
+- Kích thước pixel, định dạng file hay chuẩn nén production.
+- Lịch sử phát hành hoặc taxonomy mùa thẻ.
+- Quyền sử dụng thương mại cụ thể cho từng ảnh.
+
+Các nội dung trên cần được xác minh hoặc đặc tả riêng; không được suy diễn từ việc một ảnh đáp ứng tiêu chí lựa chọn.
