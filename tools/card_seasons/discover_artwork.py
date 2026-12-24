@@ -19,7 +19,7 @@ import urllib.error
 import urllib.parse
 import urllib.request
 from pathlib import Path
-from PIL import Image, UnidentifiedImageError
+from PIL import Image, UnidentifiedImageError\nfrom rank_artwork_candidates import rank_candidate, build_query_variants
 
 USER_AGENT = "FootballSimulationGame-CardSeasonsArtworkBot/1.0 (personal research prototype)"
 MAX_IMAGE_BYTES = 20 * 1024 * 1024
@@ -129,17 +129,7 @@ def openverse_search(query, limit=20, opener=request_json, token_fn=openverse_to
 
 
 def candidate_score(item, subject_name, moment):
-    target = tokenize(subject_name)
-    title = tokenize(item.get("title", "") + " " + item.get("description", ""))
-    subject_overlap = len(target & title) / max(1, len(target))
-    moment_tokens = tokenize(moment)
-    moment_overlap = len(moment_tokens & title) / max(1, len(moment_tokens))
-    width, height = item.get("width") or 0, item.get("height") or 0
-    resolution = min(1.0, (width * height) / (1600 * 1000)) if width and height else 0.0
-    portrait_bonus = 0.08 if width and height and height >= width * 0.85 else 0.0
-    # Deliberately heuristic: this cannot establish identity or historical moment.
-    score = 0.58 * subject_overlap + 0.27 * moment_overlap + 0.10 * resolution + portrait_bonus
-    return round(min(score, 1.0), 4)
+    return rank_candidate(item, subject_name, moment)["score"]
 
 
 def download_image(url, destination, opener=urllib.request.urlopen):
@@ -182,15 +172,19 @@ def discover(subject_name, subject_id, moment, season_label, asset_root, limit=2
              providers=("commons", "openverse"), season_profile_id=None, card_variant_id=None,
              commons_fn=commons_search, openverse_fn=openverse_search):
     query = build_query(subject_name, moment, season_label)
+    query_variants = build_query_variants(subject_name, moment, season_label)
     found, provider_errors = [], []
     for provider in providers:
-        try:
-            if provider == "commons":
-                found.extend(commons_fn(query, limit))
-            elif provider == "openverse":
-                found.extend(openverse_fn(query, limit))
-            else:
-                provider_errors.append(f"unknown provider: {provider}")
+        for search_query in query_variants:
+            try:
+                if provider == "commons":
+                    found.extend(commons_fn(search_query, limit))
+                elif provider == "openverse":
+                    found.extend(openverse_fn(search_query, limit))
+                else:
+                    provider_errors.append(f"unknown provider: {provider}")
+            except Exception as exc:
+                provider_errors.append(f"{provider} [{search_query}]: {exc}")
         except Exception as exc:
             provider_errors.append(f"{provider}: {exc}")
     unique, seen = [], set()
@@ -200,10 +194,10 @@ def discover(subject_name, subject_id, moment, season_label, asset_root, limit=2
             seen.add(key)
             item["score"] = candidate_score(item, subject_name, moment)
             unique.append(item)
-    unique.sort(key=lambda item: item["score"], reverse=True)
+    unique.sort(key=lambda item: (item.get("hardReject", False), -item["score"]))
     staged, download_errors = [], []
     batch = slug(subject_id)
-    for index, item in enumerate(unique[:limit], 1):
+    for index, item in enumerate([x for x in unique if not x.get("hardReject")][:limit], 1):
         candidate_id = f"{batch}-{index:03d}-{hashlib.sha1(item['imageUrl'].encode()).hexdigest()[:8]}"
         ext = Path(urllib.parse.urlsplit(item["imageUrl"]).path).suffix.lower()
         if ext not in {".jpg", ".jpeg", ".png", ".webp", ".tif", ".tiff"}:
@@ -239,7 +233,7 @@ def discover(subject_name, subject_id, moment, season_label, asset_root, limit=2
                                "doc095Reviewed": False, "visualQaPassed": False, "reviewNotes": None},
                 "status": "candidate",
                 "discovery": {"provider": item.get("provider"), "query": query,
-                              "candidateScore": item["score"], "title": item.get("title"),
+                              "candidateScore": item["score"], "hardReject": item.get("hardReject", False),\n                              "rankingSignals": item.get("rankingSignals"), "title": item.get("title"),
                               "description": item.get("description"), "licenseLabel": item.get("license")}
             }
             candidate_dir.mkdir(parents=True, exist_ok=True)
