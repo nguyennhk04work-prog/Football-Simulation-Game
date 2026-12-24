@@ -134,6 +134,23 @@ class ArtworkPipelineRegistryTests(unittest.TestCase):
         with self.assertRaises(PermissionError):
             REGISTRY.enqueue_job(self.db, "player-messi-event-1",
                                  "production_card_render", "render-v1")
+    def test_worker_claim_rechecks_gate_after_review_status_changes(self):
+        self.asset()
+        checklist = {key: True for key in (
+            "player_identity", "club_or_national_team", "match_or_event",
+            "exact_moment", "doc095_visual_quality", "source_integrity",
+        )}
+        REGISTRY.submit_review(
+            self.db, "player-messi-event-1", "reviewer-01",
+            "2026-12-24T10:00:00+07:00", {"evidence": "verified source"},
+            checklist, "approved", "Approved after evidence review.", "DOC-095-v1")
+        REGISTRY.enqueue_job(self.db, "player-messi-event-1",
+                             "production_card_render", "render-v1")
+        REGISTRY.submit_review(
+            self.db, "player-messi-event-1", "reviewer-02",
+            "2026-12-24T11:00:00+07:00", {"evidence": "new contrary evidence"},
+            checklist, "needs_changes", "Reopened for further review.", "DOC-095-v1")
+        self.assertIsNone(REGISTRY.claim_job(self.db, "render-worker"))
     def test_review_gate_is_not_automatically_promoted(self):
         self.asset()
         with REGISTRY.connect(self.db) as db:
