@@ -167,6 +167,25 @@
           "competitionSeasonId"
         ]
       }
+    },
+    {
+      "if": {
+        "properties": {
+          "scope": {
+            "enum": [
+              "season",
+              "tenure"
+            ]
+          }
+        }
+      },
+      "then": {
+        "not": {
+          "required": [
+            "competitionSeasonId"
+          ]
+        }
+      }
     }
   ],
   "$defs": {
