@@ -268,7 +268,7 @@ void testFoulAwardsFreeKickAndSecondYellowSendsOff() {
     const auto result=advanceMatch(state,1.0/60.0,
         {{state.players[11].id,{},false,false,0U,PassType::Ground,12.0,0.35,
           false,{},ShotType::Ground,24.0,0.35,0.0,
-          true,state.players[0].id,TackleType::Standing,0.95,0.2}},cfg);
+          true,state.players[0].id,TackleType::Sliding,0.95,0.2}},cfg);
     expect(result.foulEvents.size()==1U,"foul emits referee event");
     expect(result.state.pendingRestart && result.state.pendingRestart->type==MatchRestartType::FreeKick,
         "foul awards direct free kick restart");

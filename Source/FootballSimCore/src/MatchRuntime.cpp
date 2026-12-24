@@ -285,7 +285,7 @@ MatchAdvanceResult advanceMatch(
                 if (tackle.foul) {
                     auto& offender = *std::find_if(result.state.players.begin(), result.state.players.end(),
                         [tacklerId](const MatchPlayerState& p) { return p.id == tacklerId; });
-                    const bool caution = tackle.type == TackleType::Sliding ||
+                    const bool caution = tackleCommand.tackleType == TackleType::Sliding ||
                         tackle.relativeSpeed >= config.automaticYellowCardRelativeSpeed;
                     bool red = false;
                     if (caution && !offender.sentOff) {
