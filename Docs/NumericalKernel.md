@@ -7,7 +7,7 @@ This module provides an integer-only IEEE-754 binary64 representation layer and 
 Public API is in `Source/FootballSimCore/include/FootballSimCore/`:
 
 - `Binary64.h`: `decodeBinary64`, raw-bit preservation, binary64 classifications and status types.
-- `ExactDyadic.h`: `ExactDyadic`, `normalize`, `addExact`, `subtractExact`, `multiplyExact`, and `fusedMultiplyAddExact`.
+- `ExactDyadic.h`: `ExactDyadic`, resource-bounded `normalizeExact`, compatibility helper `normalize`, `addExact`, `subtractExact`, `multiplyExact`, and `fusedMultiplyAddExact`.
 - `Binary64Encoder.h`: `encodeBinary64`.
 
 ## Exact representation
@@ -42,6 +42,8 @@ It reports `Inexact`, `Underflow`, and `Overflow` status bits. Tininess is detec
 
 ## Resource and failure contract
 
+`normalizeExact` is the resource-bounded public normalization API. It checks input significand and exponent widths before canonicalization, then checks exponent growth caused by removing trailing binary zeros. It returns `NumericalResult<ExactDyadic>` and translates backend length/allocation failures into `NumericalError`. The legacy `normalize` convenience function remains for source compatibility and trusted, already-bounded inputs; callers handling untrusted sizes should use `normalizeExact`.
+
 Every arithmetic/encoding call accepts `ResourceLimits`:
 
 - `maxMaterializedShiftBits`: cap for materialized integer shifts;
@@ -64,6 +66,7 @@ The CMake test suite includes dedicated decoder, exact-dyadic, and encoder targe
 - deterministic raw binary64 decode/encode round trips;
 - normal/subnormal, signed-zero, infinity and NaN representation cases;
 - exact arithmetic property comparisons against an independent integer oracle;
+- bounded normalization, zero-sign preservation, and input/result exponent and significand boundaries;
 - FMA cancellation and signed-zero combinations;
 - all four rounding modes and important subnormal/normal/overflow boundaries;
 - invalid enum values and resource-limit boundaries.
