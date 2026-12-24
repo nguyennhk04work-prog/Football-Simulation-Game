@@ -157,5 +157,17 @@ int main() {
     expect(resourceLimited.error == NumericalError::ResourceLimitExceeded,
            "encoder rejects significands beyond configured resource limit");
 
+    const auto invalidMode = encodeBinary64(
+        {1, 0, false}, static_cast<RoundingMode>(UINT8_C(255)));
+    expect(invalidMode.error == NumericalError::InvalidArgument,
+           "encoder rejects invalid rounding-mode enum values");
+
+    ResourceLimits exponentLimit{};
+    exponentLimit.maxExponentBits = 10U;
+    const auto oversizedExponent = encodeBinary64(
+        {1, BigInt(1) << 10U, false}, RoundingMode::NearestTiesToEven, exponentLimit);
+    expect(oversizedExponent.error == NumericalError::ResourceLimitExceeded,
+           "encoder rejects exponent beyond configured resource cap");
+
     return failures == 0 ? 0 : 1;
 }
