@@ -8,6 +8,7 @@ using footballsim::numerics::ResourceLimits;
 using footballsim::numerics::addExact;
 using footballsim::numerics::subtractExact;
 using footballsim::numerics::multiplyExact;
+using footballsim::numerics::fusedMultiplyAddExact;
 using footballsim::numerics::normalize;
 
 namespace {
@@ -64,6 +65,24 @@ int main() {
 
     const auto zeroProduct = multiplyExact({0, 0, true}, {2, 0, false});
     expect(zeroProduct.hasValue() && zeroProduct.value.negativeZero, "zero multiplication uses sign XOR");
+
+    const auto fused = fusedMultiplyAddExact({3, 0, false}, {5, 0, false}, {-14, 0, false});
+    expect(fused.hasValue(), "exact fused multiply-add succeeds");
+    expect(fused.value.significand == 1 && fused.value.exponent2 == 0,
+           "exact fused multiply-add preserves cancellation result");
+
+    const auto fusedNegative = fusedMultiplyAddExact({-3, 1, false}, {5, 0, false}, {1, 0, false});
+    expect(fusedNegative.hasValue(), "negative exact fused multiply-add succeeds");
+    expect(fusedNegative.value.significand == -29 && fusedNegative.value.exponent2 == 0,
+           "negative exact fused multiply-add result");
+
+    const auto fusedZero = fusedMultiplyAddExact({0, 0, true}, {2, 0, false}, {3, 0, false});
+    expect(fusedZero.hasValue() && fusedZero.value.significand == 3 && fusedZero.value.exponent2 == 0,
+           "zero product fused with nonzero addend returns addend");
+
+    const auto fusedLimited = fusedMultiplyAddExact({7, 0, false}, {3, 0, false}, {1, 0, false}, narrowLimits);
+    expect(fusedLimited.error == NumericalError::ResourceLimitExceeded,
+           "exact fused multiply-add propagates intermediate resource limits");
 
     const auto limited = addExact({1, 100, false}, {1, 0, false}, tinyLimits);
     expect(limited.error == NumericalError::ResourceLimitExceeded, "oversized alignment reports resource failure");
