@@ -78,7 +78,6 @@ struct RoundedInteger {
     const ResourceLimits& limits = {}) {
     try {
         constexpr std::uint64_t signMask = UINT64_C(0x8000000000000000);
-        constexpr std::uint64_t infinityBits = UINT64_C(0x7ff0000000000000);
         constexpr std::uint64_t fractionMask = UINT64_C(0x000fffffffffffff);
         constexpr std::uint64_t hiddenBit = UINT64_C(1) << 52U;
         const bool negative = input.significand < 0 ||
