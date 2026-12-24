@@ -27,6 +27,16 @@
 - Chỉ được approved_for_prototype khi đã kiểm tra thủ công: chỉ còn một chủ thể, nền trong suốt thực sự, viền tóc/tay/chân/dụng cụ sạch, không còn mảnh người khác và không mất bộ phận của chủ thể.
 - Nếu không thể tạo cutout sạch hoặc công cụ tách nền không khả dụng, fail closed: giữ candidate/rejected, không dùng ảnh nguyên nền làm fallback.
 
+### 1B. Ngoại lệ ảnh nhóm mang tính biểu tượng
+
+Có thể chấp nhận ảnh nguồn nhiều cầu thủ khi đó là khoảnh khắc tập thể đặc biệt có giá trị lịch sử/biểu tượng cho mùa thẻ (ví dụ bộ ba MSN), theo tinh thần các bộ artwork mà mỗi cầu thủ được tách riêng từ cùng một ảnh nhóm.
+
+- Ảnh nhóm chỉ là master/source chung, không phải artwork cuối của từng Player Card.
+- Tách riêng từng cầu thủ thành derivative độc lập; mỗi derivative chỉ còn đúng cầu thủ mục tiêu, xóa những người còn lại và xóa toàn bộ nền.
+- Gắn quan hệ source/set chung để các cutout vẫn truy vết được cùng khoảnh khắc.
+- Mỗi cutout phải qua QA riêng theo DOC-102. Không dùng generative fill hoặc tái tạo phần cơ thể bị che.
+- Nếu không thể tách sạch một cầu thủ, chỉ loại/review derivative đó; không làm hỏng hoặc tự động loại các cutout khác đã đạt chuẩn.
+
 ## 2. Thứ tự ưu tiên lựa chọn ảnh
 
 Các tiêu chí dưới đây được áp dụng theo đúng thứ tự ưu tiên. Tiêu chí sau dùng để phân định giữa các ảnh còn phù hợp ở tiêu chí trước; không được dùng vẻ đẹp hình ảnh để bù cho việc sai cầu thủ hoặc sai khoảnh khắc.
