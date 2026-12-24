@@ -18,6 +18,13 @@ int main(){
  auto s=state();auto result=generateTacticalCommands(s);
  expect(result.commands.size()==22U&&result.playersAssigned==22U,"assigns a deterministic command to all 22 players");
  expect(result.pressingPlayers==0U,"no arbitrary pressing role when ball is loose");
+ const auto firstHalfKeeper=std::find_if(result.commands.begin(),result.commands.end(),[](const auto& c){return c.playerId==1U;});
+ expect(firstHalfKeeper!=result.commands.end()&&firstHalfKeeper->movement.requestedAcceleration.x<0.0,"team zero attacks toward positive x in first half");
+ s.period=MatchPeriod::SecondHalf;
+ const auto secondHalf=generateTacticalCommands(s);
+ const auto secondHalfKeeper=std::find_if(secondHalf.commands.begin(),secondHalf.commands.end(),[](const auto& c){return c.playerId==1U;});
+ expect(secondHalfKeeper!=secondHalf.commands.end()&&secondHalfKeeper->movement.requestedAcceleration.x>0.0,"teams swap attacking direction in second half");
+ s.period=MatchPeriod::FirstHalf;
  for(const auto& c:result.commands)expect(c.movement.requestedAcceleration.isFinite(),"movement acceleration remains finite");
  s.possession.playerId=1U;s.players[0].motion.position={0,0};
  s.players[1].motion.position={18,-8};s.players[2].motion.position={25,7};
