@@ -128,7 +128,7 @@ def main():
         "targetCount": report["targetCount"],
         "candidateCount": report["candidateCount"],
         "catalogAssetCount": report["catalogAssetCount"],
-        "contactSheet": report["contactSheet"].get("image"),
+        "contactSheet": report["contactSheet"].get("contactSheet"),
         "report": str(Path(args.asset_root).resolve() / "pipeline_report.json"),
         "approvalGranted": False
     }, indent=2, ensure_ascii=False))
