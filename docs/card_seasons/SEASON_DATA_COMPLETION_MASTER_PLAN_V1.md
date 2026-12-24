@@ -40,9 +40,9 @@ This document does not authorize any family, player, profile, numerical rating, 
 |---|---|---|---|
 | Season-family registry | Canonical family ID/code, name, purpose, scope, identity layer, eligibility, exclusions, evidence threshold, release cadence, retirement, owner decision | Explicit owner decision and family-specific policy | SS/TOTS/UCL/WC/LEG/EVT are examples only; none may be assumed release-approved |
 | Purpose ontology | Approved purpose keys and definitions; profile-vs-variant-vs-presentation-only boundary | Approved purpose matrix and examples | UCL competition-edition purpose unresolved; LEG and EVT boundaries unresolved |
-| Canonical football seasons | Season ID, label, start/end dates, calendar convention, supported competitions, exceptional calendar rules | Official league/federation/competition records | No complete canonical season catalog or crosswalk established |
+| Canonical football seasons | Season ID, label, start/end dates, calendar convention, supported competitions, exceptional calendar rules | Official league/federation/competition records | DEC-025 approves SS 26/27 as the initial card-system season; canonical competition/season records and source-backed crosswalks still need population |
 | Clubs and national teams | Stable IDs, official names, aliases, country, active periods, historical name changes | Official federation/club/competition sources | Canonical entity catalog/crosswalk not yet evidenced |
-| Competitions and editions | Competition ID, edition/season ID, governing body, dates, stage, eligibility and team scope | Governing-body records | Complete competition/edition catalog not present in current data export |
+| Competitions and editions | Competition ID, edition/season ID, governing body, dates, stage, eligibility and team scope | Governing-body records | DEC-024 sets the initial verification scope to 2026/27 Premier League, La Liga, Bundesliga, Serie A and Ligue 1; complete records and eligibility/cut-off rules still need population |
 | Players | Stable player ID, canonical name, aliases, date/place only where permitted and necessary, nationality, position history, team links, identity evidence | Official roster, club/federation records and reputable corroboration | No populated source-backed PSCIS export in repository |
 | Player season profiles | Player, exact season/edition, club/national team, appearances/role, position, transfers, match scope, purpose, strengths, limitations, comparisons | Season-specific sources and match evidence per material claim | No populated set of approved profiles |
 | Player attributes | Approved attribute key, definition, unit/scale, supported positions, valid evidence type, data version | Approved attribute catalog and rating/data methodology | 88-row registry exists; all 88 rows remain `PENDING_DECOMPOSITION`, `data_shape/unit_code=TBD`, runtime `NOT_AUTHORIZED`, OVR `EXCLUDED_BY_DEFAULT`. DOC-020..033 provide 88/88 candidate briefs, not approved measurement contracts |
@@ -150,7 +150,7 @@ No arbitrary target count should be called “complete.” Define the supported 
 ## 10. Work sequence
 
 1. Repository authority audit: locate and reconcile DOC-015/Q-001, DEC-016/018/019/020, DOC-095, DOC-101, DOC-113/115, AUD-002 and any canonical attribute/position/role catalogs. Resolve the DOC-116 numbering collision across PR63/PR64 before integration.
-2. Freeze supported scope: eras, leagues, competitions, seasons, countries, player/manager population and explicit exclusions.
+2. Operationalize the already approved first tranche in DEC-024/025: 2026/27 Premier League, La Liga, Bundesliga, Serie A and Ligue 1, with SS 26/27 as the initial card-system season. Freeze cut-off date, club/player/manager eligibility, transfer handling, competition inclusion and exclusions. Historical expansion is a later tranche and must be explicitly scoped.
 3. Approve family registry and purpose ontology.
 4. Establish canonical IDs and crosswalks for seasons, competitions/editions, clubs, national teams, players and managers.
 5. Populate and review source-backed Player and Manager records.
@@ -205,3 +205,12 @@ Key corrections and operational consequences:
 - DOC-095 is an existing approved photo-selection baseline; artwork work remains deferred by sequencing, not because the policy is absent.
 
 The next execution sequence is therefore: freeze authority and finite supported scope → obtain unresolved domain/family decisions → populate source-backed canonical catalogs and crosswalks → build claim-level player/manager profiles → resolve attribute measurement contracts and validation → populate variants → run coverage/quality gates → owner acceptance. The ten real previews and all scale optimization remain blocked until that acceptance.
+
+
+## 15. Approved initial scope clarification — DEC-024 / DEC-025
+
+The authority audit found an already approved finite starting scope in `docs/SO_DANG_KY_QUYET_DINH.md`:
+- **DEC-024:** prioritize source verification for the 2026/27 Premier League, La Liga, Bundesliga, Serie A and Ligue 1.
+- **DEC-025:** SS 26/27 is the initial season for the card system.
+
+These decisions define the first delivery tranche; they do not mean the league rosters, club records, player statistics, manager profiles or historical claims are already verified. The data team must still define a source cut-off date, official competition/club/player eligibility, promotion/relegation handling, transfer windows, national-team/cup inclusion and manager scope. Do not expand the first tranche to all football history by assumption.
