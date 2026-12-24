@@ -363,3 +363,19 @@ python tools/card_seasons/build_artwork_source_register.py \
 The register captures provider, source page, photographer, license label when supplied, local checksum, PSCIS mapping, composition mode and review status. Missing source details are reported, not fabricated and not used as an automatic approval blocker.
 
 CI uses mocked providers and fixture images. It does not populate a real-photo dataset or certify player identity/moment; human review against DOC-095 remains required.
+
+
+## Artwork Automation — Persistent Registry and Worker Queue
+
+Initialize a local persistent registry:
+
+```bash
+python tools/card_seasons/artwork_pipeline_registry.py --db ./artwork_assets/registry.sqlite3 init
+python tools/card_seasons/artwork_pipeline_registry.py --db ./artwork_assets/registry.sqlite3 status
+```
+
+The SQLite registry uses WAL mode, full synchronous durability, a unique source SHA-256 index, deterministic job IDs, and a transactional worker claim with expiring leases. It supports idempotent enqueue, retry/backoff, stale-lease recovery, attempt limits, and per-stage input fingerprints. Use a fingerprint that includes the immutable source checksum plus every processor/model/template version that can affect the output.
+
+The registry is an orchestration primitive; it does not itself download images, verify identity, run segmentation, or render cards. Workers must call `register_asset`, `enqueue_job`, `claim_job`, and `finish_job` around those existing stages. Keep human review and DOC-095 approval separate: registry asset status starts as `candidate` and no queue transition grants approval.
+
+This first implementation is a single-host SQLite backend. Before multi-host production scale, benchmark concurrent writers/readers and migrate the same job/asset contracts to a server database or durable queue if SQLite becomes the bottleneck. Do not claim 100k throughput until measured.
