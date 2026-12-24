@@ -67,6 +67,10 @@ class ArtworkDiscoveryTests(unittest.TestCase):
         with self.assertRaises(ValueError):
             DISCOVERY.download_image("http://example.com/a.jpg", Path("unused.jpg"))
 
+    def test_untrusted_host_is_rejected_before_network_request(self):
+        with self.assertRaisesRegex(ValueError, "not allowlisted"):
+            DISCOVERY.download_image("https://example.com/image.jpg", Path("unused.jpg"))
+
     def test_slug_is_stable_and_safe(self):
         self.assertEqual(DISCOVERY.slug("../Lionel Messi"), "lionel-messi")
 
