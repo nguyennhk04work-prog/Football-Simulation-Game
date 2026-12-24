@@ -111,7 +111,11 @@ struct RoundedInteger {
                 return {{}, NumericalError::ResourceLimitExceeded};
             }
             if (shift == 0U) {
-                rounded = magnitude << (53U - bitLength);
+                const std::size_t leftShift = 53U - bitLength;
+                if (leftShift > limits.maxMaterializedShiftBits) {
+                    return {{}, NumericalError::ResourceLimitExceeded};
+                }
+                rounded = magnitude << leftShift;
             } else {
                 const auto result = detail::roundRight(magnitude, shift, negative, mode);
                 rounded = result.value;
@@ -143,7 +147,11 @@ struct RoundedInteger {
                 // This can only occur at the normal/subnormal boundary; use normal path.
                 return encodeBinary64(input, mode, limits);
             }
-            rounded = magnitude << scale.convert_to<std::size_t>();
+            const std::size_t leftShift = scale.convert_to<std::size_t>();
+            if (leftShift > limits.maxMaterializedShiftBits) {
+                return {{}, NumericalError::ResourceLimitExceeded};
+            }
+            rounded = magnitude << leftShift;
         } else {
             const BigInt rightShift = -scale;
             if (rightShift > limits.maxMaterializedShiftBits) {
