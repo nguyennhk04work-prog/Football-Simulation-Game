@@ -9,18 +9,15 @@
 class AFootballSimPlayerPawn;
 class APawn;
 
-/** Owns authoritative Simulation Core state for one Unreal world. */
 UCLASS()
 class UFootballSimMatchSubsystem : public UTickableWorldSubsystem
 {
     GENERATED_BODY()
-
 public:
     virtual void Initialize(FSubsystemCollectionBase& Collection) override;
     virtual void Deinitialize() override;
     virtual void Tick(float DeltaTime) override;
     virtual TStatId GetStatId() const override;
-
     UFUNCTION(BlueprintPure, Category = "Football Simulation")
     bool IsMatchInitialized() const { return bMatchInitialized; }
     UFUNCTION(BlueprintPure, Category = "Football Simulation")
@@ -29,21 +26,22 @@ public:
     int32 GetTeam1Score() const { return Team1Score; }
     UFUNCTION(BlueprintPure, Category = "Football Simulation")
     float GetMatchTimeSeconds() const { return MatchTimeSeconds; }
-
+    UFUNCTION(BlueprintPure, Category = "Football Simulation")
+    int32 GetSelectedPassReceiverId() const { return static_cast<int32>(SelectedPassReceiverId); }
+    UFUNCTION(BlueprintPure, Category = "Football Simulation")
+    FVector2D GetShotAimNormalized() const { return ShotAimNormalized; }
     void SetHumanMovementInput(float MoveX, float MoveY, float Braking, bool bSprint);
     void SetHumanAimInput(float AimX, float AimY);
     void SetHumanActionInput(bool bDribble, bool bPass, bool bThroughPass,
                              bool bShoot, bool bTackle, bool bSlidingTackle);
     APawn* SwitchHumanPlayerToNextActiveTeammate();
     uint64 SelectNextPassReceiver();
-
 private:
     void BootstrapMatch();
     void EnsurePlayerRepresentations();
     void SynchronizePresentation();
     uint64 FindDefaultPassReceiver() const;
     uint64 FindDefaultTackleTarget() const;
-
     TUniquePtr<footballsim::MatchState> MatchState;
     TUniquePtr<footballsim::GameplayLoopState> LoopState;
     TMap<uint64, TWeakObjectPtr<AFootballSimPlayerPawn>> PlayerActors;
@@ -52,8 +50,8 @@ private:
     uint64 SelectedPassReceiverId = 0U;
     double ShotAimX = 52.5;
     double ShotAimY = 0.0;
+    FVector2D ShotAimNormalized = FVector2D::ZeroVector;
     bool bRepresentationsCreated = false;
-
     UPROPERTY(VisibleAnywhere, Category = "Football Simulation")
     bool bMatchInitialized = false;
     UPROPERTY(VisibleAnywhere, Category = "Football Simulation")
