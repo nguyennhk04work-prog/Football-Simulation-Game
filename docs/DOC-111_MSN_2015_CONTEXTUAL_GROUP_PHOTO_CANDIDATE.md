@@ -74,3 +74,26 @@ No identity, crop, focal point, source rights, dimensions, checksums, or approva
 ## 7. Decision
 
 Retain both candidates as high-confidence leads for the same MSN moment. Candidate A has the strongest official-club narrative provenance; Candidate B offers a distinct front-facing composition and explicit Reuters photographer credit. Continue with binary ingestion and full-resolution comparison. This document records research only; the real-photo library has not yet been populated.
+
+
+## 8. Candidate C — AFP / Josep Lago (Getty Images editorial record)
+
+- **Candidate ID:** `msn-2015-atletico-messi-suarez-neymar-josep-lago-afp`
+- **Source page:** https://www.gettyimages.com.au/detail/news-photo/barcelonas-argentinian-forward-lionel-messi-is-news-photo/461347844
+- **Source confirmation:** Getty's editorial caption identifies Messi being congratulated after scoring by Luis Suárez and Neymar during the same FC Barcelona vs Atlético Madrid match at Camp Nou on 11 January 2015.
+- **Photographer / agency:** JOSEP LAGO / AFP.
+- **Distinctiveness:** This is a separate editorial frame from Candidate A (Lluís Gene) and Candidate B (Albert Gea / Reuters). It depicts the immediate post-goal congratulations rather than the later arm-in-arm running pose.
+- **Potential use:** A second MSN contextual-group story beat from the same match. It may suit a Messi-focused composition with Suárez and Neymar as supporting subjects, subject to inspection of the actual frame.
+- **Visual review state:** Source caption and event identity verified; the full image has not been inspected at source resolution in this workflow. Do not infer crop, body visibility, exact pose or quality from the caption.
+- **Review state:** `candidate`; binary not ingested, no local dimensions/checksum, no DOC-095 approval.
+
+Candidate C is not a replacement for the iconic arm-in-arm photo. It expands the same match's candidate pool and should be compared only after the source image itself can be inspected.
+
+## 9. Updated decision
+
+The research set now contains three distinct source leads:
+- Candidate A: FC Barcelona official image / arm-in-arm iconic run.
+- Candidate B: Albert Gea / Reuters frame identified by AS as the trio celebrating Messi's 3-1.
+- Candidate C: Josep Lago / AFP frame of Suárez and Neymar congratulating Messi.
+
+Candidate A remains the strongest documented match for the iconic MSN arm-in-arm moment. Candidate B is a separate Reuters composition. Candidate C is a distinct immediate post-goal moment. None is a repository image asset or approved artwork. Continue binary ingestion and full-resolution visual comparison; do not mark the library populated.
