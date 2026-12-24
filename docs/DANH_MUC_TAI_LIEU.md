@@ -1,7 +1,7 @@
 # DOC-009 — Danh mục tài liệu chuẩn của dự án
 
 - **Mã tài liệu:** DOC-009
-- **Phiên bản:** 1.5.45
+- **Phiên bản:** 1.5.46
 - **Trạng thái:** ĐÃ XÁC MINH
 - **Ngày cập nhật:** 2026-12-24
 - **Định nghĩa:** Danh mục tra cứu tài liệu chính thức trong kho dự án.
@@ -174,7 +174,7 @@ Các tài liệu DOC-017 đến DOC-043 là hồ sơ phân tích/kiểm thử b�
 
 | DOC-098 | DOC-098_CARD_COMPONENT_ARCHITECTURE.md | Kiến trúc component Card Seasons: layer boundaries, Player/Manager composition, view-model contracts, ownership/asset states, query-command flow và testing strategy | IMPLEMENTATION ARCHITECTURE BASELINE — CHƯA PHẢI UNREAL IMPLEMENTATION |
 
-| DOC-099 | DOC-099_ARTWORK_ASSET_METADATA_AND_VALIDATION_PIPELINE.md | Hợp đồng metadata artwork và pipeline kiểm tra ảnh: asset identity, source notes, focal point/crop, validation, renditions, asset states và import flow; không đặt rights-clearance gate cho prototype cá nhân | PROTOTYPE IMPLEMENTATION CONTRACT — CHƯA CÓ PIPELINE RUNTIME |
+| DOC-099 | DOC-099_ARTWORK_ASSET_METADATA_AND_VALIDATION_PIPELINE.md | Hợp đồng metadata artwork và pipeline kiểm tra ảnh: asset identity, source notes, focal point/crop, hai composition modes isolated_cutout/contextual_group, validation, renditions, asset states và import flow | PROTOTYPE IMPLEMENTATION CONTRACT — CHƯA CÓ PIPELINE RUNTIME |
 
 
 - Card Seasons Artwork Pipeline foundation: JSON Schema tại `schemas/card_seasons/artwork_asset.schema.json`; validator Python standard-library tại `tools/card_seasons/validate_artwork_asset.py`; unit tests tại `tools/card_seasons/tests/`; hướng dẫn tại `tools/card_seasons/README.md`. Đây là implementation slice đầu tiên; chưa có CI workflow, image authenticity/perceptual duplicate, rendition generator hoặc Unreal import adapter.
@@ -213,3 +213,4 @@ Các tài liệu DOC-017 đến DOC-043 là hồ sơ phân tích/kiểm thử b�
 - DOC-095 bổ sung quy tắc bắt buộc: artwork thành phẩm chỉ giữ đúng một cầu thủ/HLV, xóa hoàn toàn người khác và xóa nền thành cutout alpha; ảnh không thể tách sạch phải loại.
 - DOC-102 v1.2.0 phân biệt isolated_cutout và contextual_group: artwork nhóm biểu tượng (tham chiếu FC Barcelona MSN Big Time của eFootball) được phép giữ đồng đội/người khác và bối cảnh khi crop tập trung rõ vào cầu thủ mục tiêu; không bắt buộc tách từng người.
 - DOC-095 cập nhật tiêu chí ảnh nhóm: chủ thể thẻ phải nổi bật, người khác chỉ hỗ trợ khoảnh khắc/câu chuyện; QA bố cục và tính chân thực trước khi duyệt.
+- Artwork metadata validator hỗ trợ composition.mode isolated_cutout/contextual_group; contextual_group cần xác nhận thủ công về độ nổi bật của chủ thể và mức độ liên quan của người hỗ trợ trước khi approved/imported. Tests bổ sung cho các gate này.
