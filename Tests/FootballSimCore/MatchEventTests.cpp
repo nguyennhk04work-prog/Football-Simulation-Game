@@ -52,7 +52,6 @@ int main() {
         MatchEventType::BallContact,
         MatchEventType::Foul,
         MatchEventType::Offside,
-        MatchEventType::Interception,
         MatchEventType::GoalkeeperParried,
         MatchEventType::Goal,
         MatchEventType::PossessionAcquired,
@@ -60,7 +59,8 @@ int main() {
         MatchEventType::GroundPass,
         MatchEventType::LoftedShot,
         MatchEventType::TackleWon,
-        MatchEventType::Restart
+        MatchEventType::Restart,
+        MatchEventType::Interception
     };
     for (std::size_t i = 0; i < expected.size(); ++i) {
         if (events[i].type != expected[i]) {
@@ -85,17 +85,12 @@ int main() {
         std::cerr << "Offside payload was not preserved\n";
         return 1;
     }
-    if (events[3].actorId != 6U || events[3].targetId != 5U ||
-        events[3].teamId != 1U || !events[3].flag) {
-        std::cerr << "Interception payload was not preserved\n";
-        return 1;
-    }
-    if (events[4].actorId != 1U || events[4].teamId != 0U ||
-        events[4].code != static_cast<int>(GoalkeeperAction::Parried)) {
+    if (events[3].actorId != 1U || events[3].teamId != 0U ||
+        events[3].code != static_cast<int>(GoalkeeperAction::Parried)) {
         std::cerr << "Goalkeeper payload was not preserved\n";
         return 1;
     }
-    if (events[5].teamId != 0U || events[5].position.x != 52.5) {
+    if (events[4].teamId != 0U || events[4].position.x != 52.5) {
         std::cerr << "Goal payload was not preserved\n";
         return 1;
     }
@@ -103,8 +98,10 @@ int main() {
         events[8].actorId != 3U || events[8].targetId != 4U ||
         events[9].actorId != 9U || events[10].actorId != 10U ||
         events[10].targetId != 3U || !events[10].flag ||
-        events[11].teamId != 1U || events[11].targetId != 10U ||
-        events[11].code != static_cast<int>(MatchRestartType::CornerKick)) {
+        events[10].teamId != 1U || events[10].targetId != 10U ||
+        events[10].code != static_cast<int>(MatchRestartType::CornerKick) ||
+        events[11].actorId != 6U || events[11].targetId != 5U ||
+        events[11].teamId != 1U || !events[11].flag) {
         std::cerr << "Action/restart actor, target or team payload was not preserved\n";
         return 1;
     }
