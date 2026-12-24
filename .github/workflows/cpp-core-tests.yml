@@ -2,7 +2,7 @@ name: C++ Simulation Core
 
 on:
   push:
-    branches: [main]
+    branches: [main, feat/unified-numerical-kernel-foundation]
     paths:
       - "CMakeLists.txt"
       - "Source/FootballSimCore/**"
