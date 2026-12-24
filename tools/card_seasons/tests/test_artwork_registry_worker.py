@@ -66,6 +66,24 @@ class ArtworkRegistryWorkerTests(unittest.TestCase):
             row = db.execute("SELECT status FROM jobs WHERE job_id=?", (job_id,)).fetchone()
         self.assertEqual(row["status"], "rejected")
 
+    def test_quality_diagnostics_runs_without_approving_asset(self):
+        self.register_image()
+        job_id = REGISTRY.enqueue_job(self.db, "player-photo-1",
+                                      "quality_diagnostics", "quality-v1")
+        result = WORKER.process_one(self.db, self.root, "worker-1")
+        self.assertEqual(result["job_id"], job_id)
+        self.assertEqual(result["status"], "completed")
+        with REGISTRY.connect(self.db) as db:
+            row = db.execute("SELECT status,output_json FROM jobs WHERE job_id=?",
+                             (job_id,)).fetchone()
+        output = json.loads(row["output_json"])
+        self.assertEqual(row["status"], "completed")
+        self.assertTrue(output["reviewRequired"])
+        self.assertFalse(output["identityVerified"])
+        self.assertFalse(output["momentVerified"])
+        self.assertFalse(output["approvalGranted"])
+        self.assertEqual(output["dimensions"], {"width": 64, "height": 96})
+
     def test_identity_event_stage_is_routed_to_manual_review(self):
         self.register_image()
         job_id = REGISTRY.enqueue_job(self.db, "player-photo-1",
