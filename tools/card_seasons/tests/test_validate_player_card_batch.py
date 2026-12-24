@@ -3,6 +3,7 @@ import json
 import tempfile
 import unittest
 from pathlib import Path
+from PIL import Image
 
 from validate_player_card_batch import validate_batch
 
@@ -17,7 +18,7 @@ class PlayerCardBatchValidationTests(unittest.TestCase):
         self.entries = []
         for i in range(1, 11):
             path = self.art_dir / f"player-{i:02d}.jpg"
-            path.write_bytes(f"real-binary-fixture-{i}".encode())
+            Image.new("RGB", (640, 480), (i * 10, 30, 60)).save(path, format="JPEG")
             self.entries.append({
                 "slot_id": f"player-{i:02d}",
                 "player_id": f"player-id-{i:02d}",
