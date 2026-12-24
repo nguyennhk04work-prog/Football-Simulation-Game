@@ -14,8 +14,9 @@ Simulation Core owns authoritative player, ball, score, match time and gameplay 
 - Ground and lofted/through passes use the selected active teammate.
 - Standing and sliding tackles target the nearest active opponent.
 - Keyboard/gamepad shot aim controls update the Core shot target.
-- HUD aim reticle moves with the normalized shot aim input.
-- Pass trajectory preview samples the same Core pass-launch calculation for the selected receiver, ends the preview at the receiver's projected position or first ground contact for lofted passes, and projects presentation-only points into the HUD; it is hidden unless the controlled player owns the ball.
+- HUD aim reticle moves with the normalized shot aim input and is projected from the Core aim target into screen space.
+- Pass trajectory preview samples the same Core pass-launch calculation for the selected receiver, ends at the receiver's projected position or first ground contact for lofted passes, and projects 17 presentation-only points into the HUD; it is hidden unless the controlled player owns the ball.
+- Receiver world marker is projected from the selected active teammate into screen space.
 
 ## Controls
 - W/A/S/D or gamepad left stick: move.
@@ -27,7 +28,10 @@ Simulation Core owns authoritative player, ball, score, match time and gameplay 
 - Left Shift: sprint; Left Control: brake; E: dribble; K: shoot.
 
 ## Remaining
-World-projected aim target, receiver world marker, player animations/models/kits, pitch markings, goal nets, packaged map and runtime verification.
+Player animations/models/kits, pitch markings, goal nets, packaged map and runtime verification. Current roster IDs 1–22 and cube meshes are bootstrap placeholders, not authoritative player identities or final art assets.
+
+## Validation scope
+The GitHub `build-and-test` workflow validates the C++ Simulation Core. It does not establish an Unreal Engine 5.9 UBT/UHT build or visual runtime success.
 
 ## Validation
 - [ ] Build Development Editor target in Unreal Engine 5.9 with Boost headers.
