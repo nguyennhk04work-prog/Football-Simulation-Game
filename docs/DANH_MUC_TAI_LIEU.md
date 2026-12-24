@@ -1,7 +1,7 @@
 # DOC-009 — Danh mục tài liệu chuẩn của dự án
 
 - **Mã tài liệu:** DOC-009
-- **Phiên bản:** 1.5.48
+- **Phiên bản:** 1.5.49
 - **Trạng thái:** ĐÃ XÁC MINH
 - **Ngày cập nhật:** 2026-12-24
 - **Định nghĩa:** Danh mục tra cứu tài liệu chính thức trong kho dự án.
@@ -221,9 +221,12 @@ Các tài liệu DOC-017 đến DOC-043 là hồ sơ phân tích/kiểm thử b�
 | DOC-104 | DOC-104_LOCAL_SEGMENTATION_MASK_PROPOSAL.md | Quyết định backend đề xuất mask segmentation local, quyền riêng tư, giới hạn nhận diện và quy trình human review | 1.0.0 | OPTIONAL LOCAL TOOL — HUMAN REVIEW REQUIRED |
 
 
-| DOC-105 | DOC-105_INTERACTIVE_SUBJECT_MASK_REVIEW.md | Công cụ review mask tương tác offline: target box, brush foreground/background, undo, export mask gốc và audit; sidecar metadata candidate không tự duyệt | 1.0.0 | IMPLEMENTED CANDIDATE — CI VALIDATION REQUIRED |
+| DOC-105 | DOC-105_INTERACTIVE_SUBJECT_MASK_REVIEW.md | Công cụ review mask tương tác offline: target box, brush foreground/background, undo, export mask gốc và audit; sidecar metadata candidate không tự duyệt | 1.1.0 | IMPLEMENTED CANDIDATE — CI #60 PASS (47/47 TESTS); REAL-PHOTO QA PENDING |
 
 - Artwork Automation V2 slice: thêm `subject_mask_review.html` cho chọn/chỉnh mask thủ công offline và `write_artwork_sidecar.py` để tạo metadata sidecar candidate kèm checksum/dimensions. Tool không nhận diện cầu thủ, không tái tạo anatomy và không tự phê duyệt; CI/real-photo QA vẫn là gate riêng.
 
 
 - DOC-105 V1 bổ sung công cụ review mask tương tác offline và sidecar generator. Regression test mở rộng để xác nhận metadata được sinh ra phù hợp JSON Schema Draft 2020-12 ở cả hai composition modes; đây vẫn là candidate-only, không phải xác nhận chất lượng ảnh hoặc CI PASS.
+
+
+- Artwork Automation V2 CI #60: SUCCESS; compileall, JSON Schema Draft 2020-12 và 47/47 unit tests PASS. Bổ sung test sidecar schema cho cả isolated_cutout/contextual_group. Kết quả chỉ xác nhận kỹ thuật trên fixture, chưa phải benchmark ảnh cầu thủ thực tế hoặc artwork approval.
