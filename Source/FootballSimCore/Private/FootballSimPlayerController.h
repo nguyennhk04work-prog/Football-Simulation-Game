@@ -4,7 +4,6 @@
 #include "GameFramework/PlayerController.h"
 #include "FootballSimPlayerController.generated.h"
 
-/** Legacy axis adapter for keyboard/gamepad prototype controls. */
 UCLASS()
 class AFootballSimPlayerController : public APlayerController
 {
@@ -17,4 +16,25 @@ protected:
 private:
     void MoveForward(float Value);
     void MoveRight(float Value);
+    void SprintPressed();
+    void SprintReleased();
+    void BrakePressed();
+    void BrakeReleased();
+    void DribblePressed();
+    void DribbleReleased();
+    void PassPressed();
+    void PassReleased();
+    void ShootPressed();
+    void ShootReleased();
+    void TacklePressed();
+    void TackleReleased();
+    bool bSprint = false;
+    bool bBrake = false;
+    bool bDribble = false;
+    bool bPass = false;
+    bool bShoot = false;
+    bool bTackle = false;
+    float MoveX = 0.0f;
+    float MoveY = 0.0f;
+    void PublishInput();
 };

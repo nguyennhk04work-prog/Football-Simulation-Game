@@ -1,6 +1,7 @@
 #include "FootballSimPlayerController.h"
 
-#include "GameFramework/Pawn.h"
+#include "FootballSimMatchSubsystem.h"
+#include "Engine/World.h"
 
 void AFootballSimPlayerController::BeginPlay()
 {
@@ -12,30 +13,48 @@ void AFootballSimPlayerController::BeginPlay()
 void AFootballSimPlayerController::SetupInputComponent()
 {
     Super::SetupInputComponent();
+    if (!InputComponent) return;
 
-    if (InputComponent)
-    {
-        InputComponent->BindAxis(TEXT("MoveForward"), this, &AFootballSimPlayerController::MoveForward);
-        InputComponent->BindAxis(TEXT("MoveRight"), this, &AFootballSimPlayerController::MoveRight);
-    }
+    InputComponent->BindAxis(TEXT("MoveForward"), this, &AFootballSimPlayerController::MoveForward);
+    InputComponent->BindAxis(TEXT("MoveRight"), this, &AFootballSimPlayerController::MoveRight);
+    InputComponent->BindAction(TEXT("Sprint"), IE_Pressed, this, &AFootballSimPlayerController::SprintPressed);
+    InputComponent->BindAction(TEXT("Sprint"), IE_Released, this, &AFootballSimPlayerController::SprintReleased);
+    InputComponent->BindAction(TEXT("Brake"), IE_Pressed, this, &AFootballSimPlayerController::BrakePressed);
+    InputComponent->BindAction(TEXT("Brake"), IE_Released, this, &AFootballSimPlayerController::BrakeReleased);
+    InputComponent->BindAction(TEXT("Dribble"), IE_Pressed, this, &AFootballSimPlayerController::DribblePressed);
+    InputComponent->BindAction(TEXT("Dribble"), IE_Released, this, &AFootballSimPlayerController::DribbleReleased);
+    InputComponent->BindAction(TEXT("Pass"), IE_Pressed, this, &AFootballSimPlayerController::PassPressed);
+    InputComponent->BindAction(TEXT("Pass"), IE_Released, this, &AFootballSimPlayerController::PassReleased);
+    InputComponent->BindAction(TEXT("Shoot"), IE_Pressed, this, &AFootballSimPlayerController::ShootPressed);
+    InputComponent->BindAction(TEXT("Shoot"), IE_Released, this, &AFootballSimPlayerController::ShootReleased);
+    InputComponent->BindAction(TEXT("Tackle"), IE_Pressed, this, &AFootballSimPlayerController::TacklePressed);
+    InputComponent->BindAction(TEXT("Tackle"), IE_Released, this, &AFootballSimPlayerController::TackleReleased);
 }
 
-void AFootballSimPlayerController::MoveForward(float Value)
+void AFootballSimPlayerController::PublishInput()
 {
-    if (APawn* ControlledPawn = GetPawn())
+    if (UWorld* World = GetWorld())
     {
-        const FRotator YawRotation(0.0f, GetControlRotation().Yaw, 0.0f);
-        const FVector Direction = FRotationMatrix(YawRotation).GetUnitAxis(EAxis::X);
-        ControlledPawn->AddMovementInput(Direction, Value);
+        if (auto* Subsystem = World->GetSubsystem<UFootballSimMatchSubsystem>())
+        {
+            Subsystem->SetHumanMovementInput(MoveX, MoveY, bBrake ? 1.0f : 0.0f, bSprint);
+            Subsystem->SetHumanActionInput(bDribble, bPass, false, bShoot,
+                FVector(5250.0f, 0.0f, 0.0f), bTackle, false);
+        }
     }
 }
 
-void AFootballSimPlayerController::MoveRight(float Value)
-{
-    if (APawn* ControlledPawn = GetPawn())
-    {
-        const FRotator YawRotation(0.0f, GetControlRotation().Yaw, 0.0f);
-        const FVector Direction = FRotationMatrix(YawRotation).GetUnitAxis(EAxis::Y);
-        ControlledPawn->AddMovementInput(Direction, Value);
-    }
-}
+void AFootballSimPlayerController::MoveForward(float Value) { MoveY = Value; PublishInput(); }
+void AFootballSimPlayerController::MoveRight(float Value) { MoveX = Value; PublishInput(); }
+void AFootballSimPlayerController::SprintPressed() { bSprint = true; PublishInput(); }
+void AFootballSimPlayerController::SprintReleased() { bSprint = false; PublishInput(); }
+void AFootballSimPlayerController::BrakePressed() { bBrake = true; PublishInput(); }
+void AFootballSimPlayerController::BrakeReleased() { bBrake = false; PublishInput(); }
+void AFootballSimPlayerController::DribblePressed() { bDribble = true; PublishInput(); }
+void AFootballSimPlayerController::DribbleReleased() { bDribble = false; PublishInput(); }
+void AFootballSimPlayerController::PassPressed() { bPass = true; PublishInput(); }
+void AFootballSimPlayerController::PassReleased() { bPass = false; PublishInput(); }
+void AFootballSimPlayerController::ShootPressed() { bShoot = true; PublishInput(); }
+void AFootballSimPlayerController::ShootReleased() { bShoot = false; PublishInput(); }
+void AFootballSimPlayerController::TacklePressed() { bTackle = true; PublishInput(); }
+void AFootballSimPlayerController::TackleReleased() { bTackle = false; PublishInput(); }

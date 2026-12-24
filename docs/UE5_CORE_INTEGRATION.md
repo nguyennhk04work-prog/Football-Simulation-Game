@@ -4,84 +4,60 @@
 
 ## Status
 
-The Unreal source now includes a world subsystem that owns an authoritative portable Simulation Core `MatchState` and `GameplayLoopState`. It bootstraps a deterministic 22-player roster and advances the Core fixed-step gameplay loop from world ticks. The subsystem exposes initialization, score and match clock for later HUD binding.
+The Unreal world subsystem owns the authoritative portable Simulation Core `MatchState` and `GameplayLoopState`. It bootstraps a deterministic 22-player roster, advances the Core fixed-step gameplay loop, accepts the local controller's movement/action snapshot, and synchronizes 22 pawn representations from Core player positions. Unreal Engine 5.9/UBT has not yet been run in this environment.
 
-Unreal Engine 5.9/UBT has not yet been run in this environment.
+## Ownership and coordinate contract
 
-- Project descriptor: `FootballSim.uproject`
-- Engine association: Unreal Engine 5.9
-- Runtime module: `FootballSimCore`
-- Portable simulation headers: `Source/FootballSimCore/include`
-- Portable simulation sources: `Source/FootballSimCore/src`
-- Unreal runtime classes: `Source/FootballSimCore/Private`
-- `UFootballSimMatchSubsystem` owns Core state per Unreal world.
-- `AFootballSimGameMode` spawns pitch, ball, goals and a runtime player start.
-- `AFootballSimPlayerPawn` provides capsule collision, placeholder body, floating movement and follow camera.
-- `AFootballSimPlayerController` maps MoveForward/MoveRight axis input to pawn movement.
-- Ball and goal actors remain presentation placeholders.
-
-## Simulation bootstrap
-
-- 22 active players, 11 per team.
-- Stable player IDs 1–22; ball ID 99.
-- Core coordinates are metres.
-- Player prototype movement: max acceleration 20 m/s², max speed 7.5 m/s, max turn rate 8 rad/s, max braking 12 m/s².
-- World subsystem calls `advanceGameplayFrame` with a bounded frame delta and fixed-step accumulator.
-- Tactical AI controls all 22 players until the human input adapter is connected.
-- MatchState and GameplayLoopState remain owned by the subsystem, not Actors.
+- Simulation Core owns player, ball, score, match clock and gameplay decisions.
+- Unreal Actors are presentation only; pawn floating movement is deactivated once assigned a Simulation player ID.
+- Core coordinates are metres (X/Y); Unreal presentation coordinates are centimetres (X/Y).
+- Player IDs are 1–22; ball ID is 99.
+- Local human controls player 1 on team 0. All other players remain Tactical AI controlled.
+- Actor transforms are written from Core state every subsystem tick.
 
 ## Controls
 
-- W / S: move forward / backward.
-- A / D: move left / right.
-- Gamepad left stick: move.
+- W/A/S/D or gamepad left stick: move.
+- Left Shift: sprint.
+- Left Control: brake.
+- E: dribble.
+- J: pass.
+- K: shoot (prototype aim toward positive X goal).
+- L: standing tackle.
 
-The current pawn movement is still a standalone presentation prototype. It is not yet wired to the Simulation Core input adapter.
-
-## Toolchain dependency
-
-The portable core uses Boost.Multiprecision (`boost/multiprecision/cpp_int.hpp`) and CMake currently requires Boost 1.74 or newer.
-
-Before generating project files/building with Unreal Build Tool, make Boost headers available and configure one of:
-
-- `BOOST_INCLUDEDIR`: directory containing the `boost/` folder; or
-- `BOOST_ROOT`: Boost installation root containing `include/boost/`; or
-- repository-local `ThirdParty/boost/include/boost/`.
-
-Do not commit generated Unreal directories (`Binaries`, `Intermediate`, `Saved`, `DerivedDataCache`). Large licensed/third-party binaries must follow project licensing and Git LFS policy.
+Actions are edge-buffered by GameplayLoop. Through pass, target selection, sliding tackle, camera orbit, and aim reticle are not connected yet.
 
 ## Implemented Unreal slice
 
-- GameMode class configured as the project's global default.
-- Runtime pitch actor using the engine basic cube mesh as a temporary field surface (105 m x 68 m).
-- Runtime PlayerStart at the pitch for an empty test map.
-- Controllable placeholder Pawn with capsule collision, visual cube and floating movement.
-- Follow camera attached to a spring arm.
-- Legacy input bindings for keyboard and gamepad movement.
-- Visual ball placeholder (44 cm diameter) at field centre.
-- Two placeholder goal frames with 7.32 m opening and 2.44 m height.
-- World subsystem bootstraps and ticks a 22-player Simulation Core match.
+- GameMode spawns pitch, ball, two goals and PlayerStart.
+- Player Pawn provides capsule, placeholder body and follow camera.
+- Match subsystem creates a 22-player Core roster.
+- Match subsystem creates or adopts 22 pawn representations.
+- Human controller sends PlayerInputSnapshot data to Core.
+- Core fixed-step loop is advanced from world ticks.
+- Player pawn transforms are synchronized from Core state.
+- Score and match clock are exposed by subsystem.
 
 ## Not implemented yet
 
-- PlayerInput snapshot adapter from Unreal controller to Core.
-- Simulation-to-Actor synchronization for 22 players.
-- Ball presentation synchronized to Core.
-- Goal-mouth configuration and goal events connected to goal actors.
-- Pitch markings, goal net and complete field presentation.
+- Ball Actor synchronization from MatchState.
+- Goal-mouth runtime configuration verified against actor geometry.
 - HUD, scoreboard and match clock widgets.
-- Camera orbit, sprint, pass, shoot and tackle inputs.
-- Packaged test map or automated Unreal functional test.
+- Player selection / nearest-player switching.
+- Receiver-targeted pass UI.
+- Shot aim reticle and shot direction input.
+- Animation, player models, kits and pitch markings.
+- Unreal functional tests and packaged map.
 
 ## Validation checklist
 
-- [ ] Open `FootballSim.uproject` with Unreal Engine 5.9.
-- [ ] Confirm Unreal Build Tool discovers Game and Editor targets.
-- [ ] Build Development Editor target.
-- [ ] Resolve compiler/API compatibility issues without changing simulation semantics.
-- [ ] Launch an empty map and confirm GameMode spawns pitch, player, ball and goals.
-- [ ] Verify world subsystem initializes 22-player Core state and advances the fixed-step clock.
-- [ ] Verify WASD and gamepad movement after Core input adapter is connected.
-- [ ] Close/reopen and rebuild from a clean clone.
+- [ ] Open project in Unreal Engine 5.9.
+- [ ] Build Development Editor target with Boost headers available.
+- [ ] Verify exactly 22 pawn representations appear.
+- [ ] Verify human movement changes Core player 1 and AI moves remaining players.
+- [ ] Verify pass, shoot, tackle, sprint and brake affect Core state.
+- [ ] Verify Actor transforms match Core coordinates.
+- [ ] Verify match clock and score in a HUD.
+- [ ] Run from clean clone.
 
-Animation, Blueprint and HUD must present simulation state; they must not become an alternate source of match truth.
+All presentation must consume Simulation Core state; no second gameplay authority may be introduced.

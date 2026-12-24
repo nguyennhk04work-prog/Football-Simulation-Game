@@ -6,10 +6,9 @@
 #include "FootballSimCore/MatchRuntime.h"
 #include "FootballSimMatchSubsystem.generated.h"
 
-/**
- * Owns the authoritative portable Simulation Core state for one Unreal world.
- * Unreal actors are presentation/input adapters and must not own match truth.
- */
+class AFootballSimPlayerPawn;
+
+/** Owns authoritative Simulation Core state for one Unreal world. */
 UCLASS()
 class UFootballSimMatchSubsystem : public UTickableWorldSubsystem
 {
@@ -23,31 +22,36 @@ public:
 
     UFUNCTION(BlueprintPure, Category = "Football Simulation")
     bool IsMatchInitialized() const { return bMatchInitialized; }
-
     UFUNCTION(BlueprintPure, Category = "Football Simulation")
     int32 GetTeam0Score() const { return Team0Score; }
-
     UFUNCTION(BlueprintPure, Category = "Football Simulation")
     int32 GetTeam1Score() const { return Team1Score; }
-
     UFUNCTION(BlueprintPure, Category = "Football Simulation")
     float GetMatchTimeSeconds() const { return MatchTimeSeconds; }
 
+    void SetHumanMovementInput(float MoveX, float MoveY, float Braking, bool bSprint);
+    void SetHumanActionInput(bool bDribble, bool bPass, bool bThroughPass,
+                             bool bShoot, const FVector& AimPoint,
+                             bool bTackle, bool bSlidingTackle);
+
 private:
     void BootstrapMatch();
+    void EnsurePlayerRepresentations();
+    void SynchronizePresentation();
 
     TUniquePtr<footballsim::MatchState> MatchState;
     TUniquePtr<footballsim::GameplayLoopState> LoopState;
+    TMap<uint64, TWeakObjectPtr<AFootballSimPlayerPawn>> PlayerActors;
+    footballsim::PlayerInputSnapshot HumanInput;
+    uint64 HumanPlayerId = 1U;
+    bool bRepresentationsCreated = false;
 
     UPROPERTY(VisibleAnywhere, Category = "Football Simulation")
     bool bMatchInitialized = false;
-
     UPROPERTY(VisibleAnywhere, Category = "Football Simulation")
     int32 Team0Score = 0;
-
     UPROPERTY(VisibleAnywhere, Category = "Football Simulation")
     int32 Team1Score = 0;
-
     UPROPERTY(VisibleAnywhere, Category = "Football Simulation")
     float MatchTimeSeconds = 0.0f;
 };

@@ -28,7 +28,7 @@ AFootballSimPlayerPawn::AFootballSimPlayerPawn()
         VisualBody->SetStaticMesh(CubeMesh.Object);
     }
     VisualBody->SetRelativeScale3D(FVector(0.35, 0.35, 0.9));
-    VisualBody->SetRelativeLocation(FVector(0.0, 0.0, 0.0));
+    VisualBody->SetRelativeLocation(FVector::ZeroVector);
 
     FloatingMovement = CreateDefaultSubobject<UFloatingPawnMovement>(TEXT("FloatingMovement"));
     FloatingMovement->UpdatedComponent = CollisionCapsule;
@@ -47,4 +47,18 @@ AFootballSimPlayerPawn::AFootballSimPlayerPawn()
     FollowCamera = CreateDefaultSubobject<UCameraComponent>(TEXT("FollowCamera"));
     FollowCamera->SetupAttachment(CameraBoom, USpringArmComponent::SocketName);
     FollowCamera->bUsePawnControlRotation = false;
+}
+
+void AFootballSimPlayerPawn::SetSimulationPlayerId(const uint64 PlayerId)
+{
+    SimulationPlayerId = static_cast<int64>(PlayerId);
+    // Core owns movement. Disable local floating movement as an authority.
+    if (FloatingMovement)
+    {
+        FloatingMovement->Deactivate();
+    }
+    if (CollisionCapsule)
+    {
+        CollisionCapsule->SetCollisionEnabled(ECollisionEnabled::NoCollision);
+    }
 }

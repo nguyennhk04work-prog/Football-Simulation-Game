@@ -1,6 +1,11 @@
 #include "FootballSimMatchSubsystem.h"
 
+#include "FootballSimPlayerPawn.h"
+#include "Engine/World.h"
+#include "GameFramework/PlayerController.h"
+
 #include <algorithm>
+#include <cmath>
 #include <vector>
 
 void UFootballSimMatchSubsystem::Initialize(FSubsystemCollectionBase& Collection)
@@ -12,6 +17,7 @@ void UFootballSimMatchSubsystem::Initialize(FSubsystemCollectionBase& Collection
 void UFootballSimMatchSubsystem::Deinitialize()
 {
     bMatchInitialized = false;
+    PlayerActors.Empty();
     LoopState.Reset();
     MatchState.Reset();
     Super::Deinitialize();
@@ -25,29 +31,18 @@ TStatId UFootballSimMatchSubsystem::GetStatId() const
 void UFootballSimMatchSubsystem::BootstrapMatch()
 {
     using namespace footballsim;
-
     MatchState = MakeUnique<footballsim::MatchState>();
     LoopState = MakeUnique<footballsim::GameplayLoopState>();
+    MatchState->ball = {99U, {{0.0, 0.0, 0.11}, 0.11}, {}, 1.0};
 
-    MatchState->ball = {
-        99U,
-        {{0.0, 0.0, 0.11}, 0.11},
-        {},
-        1.0
-    };
-
-    // Deterministic 11-v-11 prototype formation. Coordinates are metres
-    // in Simulation Core; the Unreal presentation adapter will convert to cm.
     for (std::uint64_t Index = 0; Index < 22U; ++Index)
     {
         MatchPlayerState Player{};
         Player.id = Index + 1U;
         Player.teamId = static_cast<std::uint8_t>(Index / 11U);
         const double Lane = static_cast<double>(Index % 11U);
-        Player.motion.position = {
-            -15.0 + Lane * 3.0,
-            Player.teamId == 0U ? -9.0 : 9.0
-        };
+        Player.motion.position = {-15.0 + Lane * 3.0,
+                                  Player.teamId == 0U ? -9.0 : 9.0};
         Player.movement = {20.0, 7.5, 8.0, 12.0};
         Player.capsuleRadius = 0.3;
         Player.capsuleHeight = 1.8;
@@ -61,6 +56,101 @@ void UFootballSimMatchSubsystem::BootstrapMatch()
     MatchTimeSeconds = 0.0f;
 }
 
+void UFootballSimMatchSubsystem::SetHumanMovementInput(
+    const float MoveX, const float MoveY, const float Braking, const bool bSprint)
+{
+    HumanInput.moveX = FMath::Clamp(static_cast<double>(MoveX), -1.0, 1.0);
+    HumanInput.moveY = FMath::Clamp(static_cast<double>(MoveY), -1.0, 1.0);
+    HumanInput.braking = FMath::Clamp(static_cast<double>(Braking), 0.0, 1.0);
+    HumanInput.sprint = bSprint;
+}
+
+void UFootballSimMatchSubsystem::SetHumanActionInput(
+    const bool bDribble, const bool bPass, const bool bThroughPass,
+    const bool bShoot, const FVector& AimPoint,
+    const bool bTackle, const bool bSlidingTackle)
+{
+    HumanInput.dribble = bDribble;
+    HumanInput.pass = bPass;
+    HumanInput.throughPass = bThroughPass;
+    HumanInput.shoot = bShoot;
+    HumanInput.shotAimPoint = {AimPoint.X / 100.0, AimPoint.Y / 100.0, AimPoint.Z / 100.0};
+    HumanInput.tackle = bTackle;
+    HumanInput.slidingTackle = bSlidingTackle;
+}
+
+void UFootballSimMatchSubsystem::EnsurePlayerRepresentations()
+{
+    if (bRepresentationsCreated || !GetWorld() || !bMatchInitialized)
+    {
+        return;
+    }
+
+    AFootballSimPlayerPawn* HumanPawn = nullptr;
+    for (FConstPlayerControllerIterator It = GetWorld()->GetPlayerControllerIterator(); It; ++It)
+    {
+        if (APlayerController* PC = It->Get())
+        {
+            HumanPawn = Cast<AFootballSimPlayerPawn>(PC->GetPawn());
+            if (HumanPawn)
+            {
+                break;
+            }
+        }
+    }
+
+    FActorSpawnParameters Params;
+    Params.SpawnCollisionHandlingOverride = ESpawnActorCollisionHandlingMethod::AlwaysSpawn;
+
+    for (const auto& Player : MatchState->players)
+    {
+        AFootballSimPlayerPawn* Pawn = nullptr;
+        if (Player.id == HumanPlayerId && HumanPawn)
+        {
+            Pawn = HumanPawn;
+        }
+        else
+        {
+            const FVector Start(Player.motion.position.x * 100.0,
+                                Player.motion.position.y * 100.0, 90.0);
+            Pawn = GetWorld()->SpawnActor<AFootballSimPlayerPawn>(
+                AFootballSimPlayerPawn::StaticClass(), Start, FRotator::ZeroRotator, Params);
+        }
+
+        if (Pawn)
+        {
+            Pawn->SetSimulationPlayerId(Player.id);
+            PlayerActors.Add(Player.id, Pawn);
+        }
+    }
+    bRepresentationsCreated = PlayerActors.Num() == 22;
+}
+
+void UFootballSimMatchSubsystem::SynchronizePresentation()
+{
+    if (!MatchState.IsValid())
+    {
+        return;
+    }
+
+    for (const auto& Player : MatchState->players)
+    {
+        const TWeakObjectPtr<AFootballSimPlayerPawn>* Found = PlayerActors.Find(Player.id);
+        AFootballSimPlayerPawn* Pawn = Found ? Found->Get() : nullptr;
+        if (!Pawn)
+        {
+            continue;
+        }
+
+        const FVector Position(Player.motion.position.x * 100.0,
+                               Player.motion.position.y * 100.0, 90.0);
+        const float HeadingDegrees = FMath::RadiansToDegrees(
+            static_cast<float>(Player.motion.headingRadians));
+        Pawn->SetActorLocationAndRotation(Position, FRotator(0.0f, HeadingDegrees, 0.0f),
+                                           false, nullptr, ETeleportType::TeleportPhysics);
+    }
+}
+
 void UFootballSimMatchSubsystem::Tick(const float DeltaTime)
 {
     if (!bMatchInitialized || !MatchState.IsValid() || !LoopState.IsValid() ||
@@ -69,24 +159,24 @@ void UFootballSimMatchSubsystem::Tick(const float DeltaTime)
         return;
     }
 
+    EnsurePlayerRepresentations();
+
     using namespace footballsim;
     GameplayLoopConfig Config{};
     Config.maxCatchUpSteps = 8U;
     Config.maxFrameDeltaSeconds = 0.25;
     Config.runtime.gravityAcceleration = 9.81;
 
-    // Split long world hitches into accepted chunks instead of silently
-    // dropping elapsed simulation time at the per-frame input validation cap.
-    double RemainingDelta = static_cast<double>(DeltaTime);
-    while (RemainingDelta > 1.0e-9)
-    {
-        const double Chunk = std::min(RemainingDelta, Config.maxFrameDeltaSeconds);
-        const auto Frame = advanceGameplayFrame(
-            *MatchState, *LoopState, Chunk, {}, 0U, Config);
-        *MatchState = Frame.state;
-        *LoopState = Frame.loopState;
-        RemainingDelta -= Chunk;
-    }
+    const double SafeDelta = FMath::Min(static_cast<double>(DeltaTime),
+                                        Config.maxFrameDeltaSeconds);
+    std::vector<ControlledPlayerInput> Inputs;
+    Inputs.push_back({HumanPlayerId, HumanInput});
+    const auto Frame = advanceGameplayFrame(
+        *MatchState, *LoopState, SafeDelta, Inputs, 0U, Config);
+
+    *MatchState = Frame.state;
+    *LoopState = Frame.loopState;
+    SynchronizePresentation();
 
     Team0Score = static_cast<int32>(MatchState->score.team0);
     Team1Score = static_cast<int32>(MatchState->score.team1);

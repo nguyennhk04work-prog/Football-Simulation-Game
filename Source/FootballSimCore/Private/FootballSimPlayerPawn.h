@@ -10,7 +10,7 @@ class USpringArmComponent;
 class UStaticMeshComponent;
 class UFloatingPawnMovement;
 
-/** Temporary third-person player representation; simulation remains authoritative. */
+/** Presentation pawn; its transform is driven by Simulation Core once assigned an ID. */
 UCLASS()
 class AFootballSimPlayerPawn : public APawn
 {
@@ -33,4 +33,9 @@ public:
 
     UPROPERTY(VisibleAnywhere, BlueprintReadOnly, Category = "Movement")
     TObjectPtr<UFloatingPawnMovement> FloatingMovement;
+
+    UPROPERTY(VisibleAnywhere, BlueprintReadOnly, Category = "Simulation")
+    int64 SimulationPlayerId = 0;
+
+    void SetSimulationPlayerId(uint64 PlayerId);
 };
