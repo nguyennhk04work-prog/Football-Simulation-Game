@@ -15,12 +15,13 @@
 | SRC-PL-START-202627 | Premier League 2026/27 | Premier League | https://www.premierleague.com/en/news/4673099/the-202627-premier-league-season-officially-starts/ | Official announcement confirming 2026/27 membership transition and promoted clubs | Corroborate league membership and season-start context | Individual player eligibility or season performance |
 | SRC-LALIGA-CLUBS-202627 | LALIGA EA SPORTS 2026/27 | LALIGA | https://www.laliga.com/en-US/laliga-easports/clubs | Official 2026/27 teams page | Discover league club identities and official club-detail links | Player registration/appearance or tactical claims |
 | SRC-BL-CLUBS-202627 | Bundesliga 2026/27 | Bundesliga | https://www.bundesliga.com/en/bundesliga/clubs | Official clubs page labelled 2026–2027 | Discover candidate club identities; cross-check against official competition rules and standings | Final eligibility where page/list conflicts with competition regulations; player registrations or performance |
-| SRC-SA-CLUB-STATS-202627 | Serie A 2026/27 | Lega Serie A | https://www.legaseriea.it/serie-a/statistiche/clubs | Official club statistics page with 2026/2027 season selector/data | Discover clubs and official season statistics; record provider definitions and access time | Full roster, minutes/appearances for each player unless individual player records are captured, or causal player ability |
-| SRC-L1-STANDINGS-202627 | Ligue 1 2026/27 | Ligue 1 official site | https://ligue1.com/en/competitions/ligue1mcdonalds/standings?season=2026 | Official standings page labelled Season 26/27 | Discover clubs currently represented in official standings and table context | Final season participation if the page is partial/live; full player roster or player-season profile |
+| SRC-SA-CALENDAR-202627 | Serie A 2026/27 | Lega Serie A | https://images.legaseriea.it/image/private/fl_attachment/prd/blpfycdm1ozusg4otblb.pdf | Official 2026/27 calendar PDF; the opening-round fixtures and participant-logo panel identify the 20 league clubs | Discover the 20 participating clubs and official season calendar; preserve PDF page/line evidence | Player registration, individual appearances/ratings or tactical identity |
+| SRC-SA-CLUB-STATS-202627 | Serie A 2026/27 | Lega Serie A | https://www.legaseriea.it/serie-a/statistiche/clubs | Official club statistics page; on direct retrieval the selected season returned “NO DATA AVAILABLE” | Discovery only; retry later and capture timestamp if statistics become available | No 2026/27 statistics can be claimed from the current page response |
+| SRC-L1-STANDINGS-202627 | Ligue 1 2026/27 | Ligue 1 official site | https://ligue1.com/en/competitions/ligue1mcdonalds/standings?season=2026 | Official standings route labelled Season 26/27; direct retrieval returned “No data...” | Record the official endpoint and its current unavailable state; retry on a later snapshot | No club participation, standings or player data can be claimed from the current response |
 
 ## 2. Retrieval observations and caution flags
 
-The pages were discoverable and labelled for 2026/27 on the retrieval snapshot date. They are dynamic pages; a future fetch may return changed content. Ingestion must preserve:
+The pages were discoverable and labelled for 2026/27 on the retrieval snapshot date. Direct page inspection confirmed usable club listings for Premier League, LALIGA and Bundesliga; the official Serie A calendar PDF contains the 20-club participant panel and fixtures. In contrast, the Serie A statistics endpoint and Ligue 1 26/27 standings endpoint returned explicit no-data states when opened. Their search-index snippets must not override the direct page response. Dynamic pages may change on later fetches. Ingestion must preserve:
 - exact retrieval timestamp in UTC;
 - page title, publisher and URL;
 - raw response/archive or permitted snapshot hash;
@@ -33,7 +34,8 @@ Do not store a search-result snippet as the source evidence. The ingestion proce
 
 Potential caution flags:
 - The Bundesliga club page should be cross-checked against official competition rules/standings before declaring the complete club participation set.
-- The Ligue 1 standings page is a live table and must not be treated as the final end-of-season participation record.
+- The Ligue 1 standings route currently returns no data for season 26/27; do not extract clubs from generic footer/logo lists or stale search snippets.
+- The Serie A statistics endpoint currently returns no data; use the official 2026/27 calendar PDF for participant discovery and retry statistics later.
 - Dynamic club/statistics pages may show current state, not an immutable season snapshot.
 - A league-level club page does not automatically authorize scraping or bulk reuse of player images, badges, logos or other protected media.
 
@@ -51,7 +53,7 @@ Potential caution flags:
 ## 4. Next source acquisition steps
 
 1. Capture official season calendars and regulations for each league.
-2. Resolve club participation from official 2026/27 season records; preserve source-specific IDs and aliases.
+2. Resolve club participation from official 2026/27 season records; preserve source-specific IDs and aliases. Current direct evidence is available for PL, LALIGA, Bundesliga and Serie A; Ligue 1 is an explicit source gap.
 3. Capture official club roster/registration pages with date intervals, where publicly available.
 4. Capture official match reports/lineups and reputable statistical-provider coverage for appearances and minutes.
 5. Capture official manager appointment/exit announcements and representative match samples.
