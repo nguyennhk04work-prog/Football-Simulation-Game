@@ -161,6 +161,12 @@
         "cropRect"
       ],
       "properties": {
+        "mode": {
+          "enum": [
+            "isolated_cutout",
+            "contextual_group"
+          ]
+        },
         "aspectRatio": {
           "type": "number",
           "exclusiveMinimum": 0
@@ -222,6 +228,12 @@
           "type": "boolean"
         },
         "visualQaPassed": {
+          "type": "boolean"
+        },
+        "primarySubjectDominant": {
+          "type": "boolean"
+        },
+        "supportingPeopleRelevant": {
           "type": "boolean"
         },
         "reviewNotes": {
