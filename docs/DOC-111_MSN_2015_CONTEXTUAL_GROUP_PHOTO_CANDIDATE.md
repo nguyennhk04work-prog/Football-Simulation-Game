@@ -1,54 +1,76 @@
-# DOC-111 — MSN 2014/15 contextual-group photo candidate
+# DOC-111 — MSN 2014/15 contextual-group photo candidates
 
 - **Document ID:** DOC-111
-- **Version:** 0.1.0
-- **Status:** RESEARCH CANDIDATE — NOT AN APPROVED ARTWORK ASSET
+- **Version:** 0.2.0
+- **Status:** RESEARCH CANDIDATES — NOT APPROVED ARTWORK ASSETS
 - **Date:** 2026-12-24
 - **Parent baseline:** DOC-095, DOC-102, DOC-099, DOC-110
-- **Scope:** One source-verified photographic candidate for the FC Barcelona MSN / 2014-15 moment family.
+- **Scope:** Source-verified photographic candidates for the FC Barcelona MSN / 2014-15 moment family.
 
 ## 1. Target concept
 
 - **Subjects:** Luis Suárez, Neymar Jr., Lionel Messi.
-- **Moment:** Their celebrated arm-in-arm run after Messi's goal against Atlético Madrid at Camp Nou on 11 January 2015.
+- **Moment:** Their celebrations after Messi's goal against Atlético Madrid at Camp Nou on 11 January 2015.
 - **Source confirmation:** FC Barcelona's official article dated 25 January 2015 explicitly describes the three forwards running arm in arm after the goal that made the score 3-1.
 - **Artwork composition:** `contextual_group`.
-- **Reason:** The three players together are the defining subject of the image. Do not isolate one player or remove the teammates; preserve the iconic trio composition. For an individual card variant, a target player may be visually emphasized by crop/layout only if the original pixels support it, without moving/replacing people or synthesizing anatomy.
+- **Reason:** The three players together are the defining subject. Do not isolate one player or remove teammates; preserve the iconic trio composition. Crop/layout may emphasize a target player only where the original pixels support it, without moving/replacing people or synthesizing anatomy.
 - **PSCIS mapping:** Player/SeasonProfile/CardVariant IDs intentionally unresolved. Do not fabricate identifiers or assume a specific in-game card variant mapping.
 
-## 2. Primary photo candidate
+## 2. Candidate A — FC Barcelona official iconic photograph
 
 - **Candidate ID:** `msn-2015-atletico-arm-in-arm-fcbarcelona`
 - **Source page:** https://www.fcbarcelona.com/en/football/first-team/noticies/1103799/surez-neymar-and-messi-in-an-iconic-photograph
 - **Direct image URL:** https://www.fcbarcelona.com/photo-resources/2019/03/13/5c882168-e50b-4fda-a2b6-6287312fc385/VpEMnXlt.jpg?height=750&width=1200
 - **Source publisher:** FC Barcelona official website.
-- **Moment evidence:** Official article says Messi scored against Atlético Madrid on 11 January 2015 and identifies the photograph as Suárez, Neymar and Messi running arm in arm toward the main stand at Camp Nou.
-- **Visual inspection:** The opened source image shows all three players in Barcelona 2014/15 home kits, in a celebratory running pose, with upper/lower body and stadium context visible. It is a strong composition match for a contextual-group card.
-- **Initial fit:** High for a trio/MSN group artwork; not automatically suitable for an isolated individual-player card.
-- **Review state:** `candidate`; identity and moment are source-supported, but DOC-095 visual review, crop/focal review, binary download, image integrity, checksum, exact dimensions, and project asset validation remain outstanding.
+- **Moment evidence:** Official article identifies Suárez, Neymar and Messi running arm in arm toward the main stand after Messi's 3-1 goal.
+- **Visual review:** Previously inspected source image; all three players appear in Barcelona 2014/15 home kits in a running celebration, with stadium context.
+- **Initial fit:** High for trio/MSN contextual-group artwork.
+- **Review state:** `candidate`; original binary has not been ingested. Dimensions, checksum, crop/focal review and project asset validation remain outstanding.
 
-## 3. Alternative research leads (not selected)
+## 3. Candidate B — AS gallery / Reuters photograph
 
-1. Getty Images editorial listing for the same FC Barcelona vs Atlético Madrid match on 11 January 2015:
-   https://www.gettyimages.co.uk/detail/news-photo/barcelonas-argentinian-forward-lionel-messi-barcelonas-news-photo/461347786
-   The listing identifies the three players and photographer Lluis Gene / AFP. It is a useful cross-check, not a project asset.
-2. FC Barcelona 2014/15 season report PDF:
-   https://media3.fcbarcelona.com/media/asset_publics/resources/000/199/374/original/MEMORIA_CLUB_14_15_CASTELLANO.v1448467303.pdf#page=16
-   Contains period imagery, but the described trio selfie is not a substitute for the in-match celebration candidate above.
+- **Candidate ID:** `msn-2015-atletico-3-1-celebration-as-reuters-albert-gea`
+- **Source page:** https://as.com/futbol/2015/01/11/album/1421000290_555002.html
+- **Image URL (AS resized delivery):** https://img.asmedia.epimg.net/resizer/v2/CRFU2MIPHNOHXETI73JW3VEJ6Y.jpg?auth=22f65b310835e630f7d559b2110420b1bacad943782955d61589aff91520bc7a&width=360
+- **Photographer / agency credit shown by AS:** ALBERT GEA / REUTERS.
+- **Moment evidence:** AS labels the image “Luis Suárez, Neymar y Messi celebran el 3-1 anotado por Messi” in its match-day photo gallery. The gallery is dated 11 January 2015.
+- **Visual inspection:** The displayed image shows all three players running toward the camera in a line, arms spread/linked in celebration. Their kits and the goal/stadium context are visible; framing includes most of each player's body. This is a strong `contextual_group` candidate and visually distinct from Candidate A.
+- **Initial fit:** High for the trio moment. The 360px preview is not sufficient for final production quality assessment.
+- **Review state:** `candidate`; only a resized preview has been visually inspected. Original/high-resolution binary, dimensions, checksum, crop/focal review and project asset validation remain outstanding.
 
-## 4. Asset ingestion gate
+## 4. Comparative assessment
 
-The current GitHub contents connector available to this workflow writes UTF-8 text files only; it does not upload arbitrary binary image bytes. Therefore this record does **not** claim that the JPG has been downloaded into the repository.
+| Criterion | Candidate A — FC Barcelona | Candidate B — AS / Reuters |
+|---|---|---|
+| Correct trio and moment | Official club account | Match-day gallery caption and agency credit |
+| Composition | Arm-in-arm run; group narrative | Front-facing run; all three clearly visible |
+| Body visibility | Previously observed broad body coverage | Most of each player visible in preview |
+| Context | Camp Nou / stadium | Goal area / stadium |
+| Source resolution verified locally | No | No; only 360px preview inspected |
+| Current status | candidate | candidate |
 
-Before this candidate can become a repository asset:
-1. Obtain the original image bytes from the direct source URL using a binary-capable ingestion path.
+Both candidates remain unapproved. Do not select a final master until original files can be inspected at usable resolution and compared under DOC-095.
+
+## 5. Other corroborating research lead
+
+Getty Images editorial listing for the same match:
+https://www.gettyimages.co.uk/detail/news-photo/barcelonas-argentinian-forward-lionel-messi-barcelonas-news-photo/461347806
+
+The listing identifies the three players celebrating during FC Barcelona vs Atlético Madrid on 11 January 2015 and credits LLUIS GENE / AFP. This is corroborating editorial metadata, not a repository asset.
+
+## 6. Asset ingestion gate
+
+A binary-capable ingestion path is still required. The GitHub contents connector writes UTF-8 text; Git blob APIs can accept base64, but the workflow still needs the actual downloaded bytes first. Attempts to download the FC Barcelona direct JPG and the AS image URL into the working container failed.
+
+Before either candidate becomes a repository asset:
+1. Obtain original image bytes using a working binary-capable source path.
 2. Verify MIME, full image decode, actual dimensions, file size, SHA-256 and duplicate status.
-3. Store the untouched source master under the artwork inbox/master convention.
+3. Store untouched source master under the artwork inbox/master convention.
 4. Create metadata using the existing artwork schema, with `composition.mode=contextual_group`, all review booleans false, and `status=candidate`.
-5. Generate a contact-sheet entry and conduct human DOC-095 review before any approval or import.
+5. Generate contact-sheet entries and conduct human DOC-095 review before approval/import.
 
-No identity, crop, focal point, source rights, or approval fields may be invented. Do not create a placeholder JPG or treat a URL as a local file.
+No identity, crop, focal point, source rights, dimensions, checksums, or approval fields may be invented. Do not create placeholder JPGs or treat URLs/previews as local files.
 
-## 5. Decision
+## 7. Decision
 
-Retain this as the first high-confidence MSN photo lead. Continue discovering alternatives, but prefer this exact official-source photograph for the trio moment unless a visually stronger, better-framed source is found. This document is a source research record only, not completion of the real-photo library population.
+Retain both candidates as high-confidence leads for the same MSN moment. Candidate A has the strongest official-club narrative provenance; Candidate B offers a distinct front-facing composition and explicit Reuters photographer credit. Continue with binary ingestion and full-resolution comparison. This document records research only; the real-photo library has not yet been populated.
