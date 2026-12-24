@@ -1,113 +1,120 @@
 # DOC-112 — Artwork binary ingestion handoff (V9)
 
 - **Document ID:** DOC-112
-- **Version:** 1.2.0
+- **Version:** 1.3.0
 - **Date:** 2026-12-24
-- **Status:** CANDIDATE BINARY INGESTED — REMOTE GIT LFS OBJECT VERIFIED — NOT APPROVED
+- **Status:** 3200PX OFFICIAL RENDITION INGESTED AND REMOTE LFS VERIFIED — CANDIDATE ONLY
 - **Branch:** `feat/artwork-binary-ingestion-runner-v9`
 - **PR:** #62 — https://github.com/nguyennhk04work-prog/Football-Simulation-Game/pull/62
 - **Baseline:** PR #60 / DOC-111
-- **Scope:** Acquire and stage the first MSN photo candidate through a network-capable GitHub runner, then verify the stored Git LFS object can be fetched independently.
+- **Scope:** Acquire and stage the first MSN photo candidate, obtain a substantially larger official FC Barcelona delivery, and verify both image objects can be fetched again from remote Git LFS.
 
 ## 1. Verified baseline
 
-- PR #60 remains OPEN / DRAFT / not merged.
+- PR #60 remains separate and unmerged.
 - DOC-111 records three distinct MSN candidates:
   - A: FC Barcelona official arm-in-arm trio image.
   - B: Albert Gea / Reuters image listed by AS.
   - C: Josep Lago / AFP image listed by Getty.
-- At the V8 baseline no candidate binary had been ingested into the repository.
-- The local container could not resolve external hosts, so direct download attempts failed before image bytes were obtained.
+- The V8 baseline had no candidate binary in the repository.
+- The local container could not resolve external hosts; GitHub Actions was used as the network-capable acquisition runner.
 
-## 2. V9 runner implementation
+## 2. Candidate A — source and contextual verification
 
-Updated `.github/workflows/card-seasons-artwork.yml` with a narrowly gated job:
+Official FC Barcelona article:
+https://www.fcbarcelona.com/en/football/first-team/noticies/1103799/surez-neymar-and-messi-in-an-iconic-photograph
 
-- Runs only for a pull-request event whose head branch is `feat/artwork-binary-ingestion-runner-v9`.
-- Downloads only the known FC Barcelona Candidate A URL in the first probe.
-- Checks the final URL against the official FC Barcelona host.
-- Requires JPEG content type.
-- Enforces a 15 MiB maximum and a 10,000-byte minimum.
-- Fully verifies and decodes the image with Pillow.
-- Requires JPEG format and at least 1000 × 600 pixels.
-- Calculates actual byte count and SHA-256.
-- Writes a machine-readable manifest and publishes the raw JPG plus manifest as a short-lived GitHub Actions artifact.
-- Transfers the artifact into the repository through a subsequent job.
-- Explicitly publishes the Git LFS object and then verifies a fresh remote fetch.
+The article describes Messi's 3-1 goal against Atlético Madrid at Camp Nou on 11 January 2015 and identifies the iconic celebration as Suárez, Neymar and Messi running arm in arm toward the main stand. This confirms that Candidate A represents the intended MSN moment.
 
-Successful workflow runs:
-- Run 51546783261: initial binary download, decode and artifact upload — success.
-- Run 51547511745: artifact re-download, byte/manifest verification and candidate intake commit — success.
-- Run 51547675694: artifact re-verification, Git LFS push, remote Git LFS fetch and full artwork validator job — success.
-- In run 51547675694, both `msn-candidate-binary-probe` and `artwork-validator` completed successfully.
+Original source asset endpoint:
+https://www.fcbarcelona.com/photo-resources/2019/03/13/5c882168-e50b-4fda-a2b6-6287312fc385/VpEMnXlt.jpg
 
-## 3. Actual binary acquisition and local verification
+The bare endpoint returned HTTP 400. The official image delivery endpoint accepts explicit resize parameters, and two larger renditions were successfully retrieved.
 
-The GitHub artifact connector downloaded the ZIP to the working container and the JPG was extracted. This was an actual binary file, not a browser preview or URL reference.
+## 3. Actual binary renditions
 
-Verified facts from the extracted binary:
-- File: `msn-2015-atletico-arm-in-arm-fcbarcelona.jpg`
-- Source URL: https://www.fcbarcelona.com/photo-resources/2019/03/13/5c882168-e50b-4fda-a2b6-6287312fc385/VpEMnXlt.jpg?height=750&width=1200
-- MIME: `image/jpeg`
-- Format: JPEG
-- Dimensions: 1200 × 750
-- Mode: RGB
-- Size: 135,223 bytes
+### 3.1 Existing 1200px delivery
+
+Repository path:
+`artwork/candidates/msn-2015-atletico-arm-in-arm-fcbarcelona/msn-2015-atletico-arm-in-arm-fcbarcelona.jpg`
+
+- JPEG, RGB
+- 1200 × 750
+- 135,223 bytes
 - SHA-256: `77a66aa656a0dcc5d6dffd17b549d1ce520f1555c1f1d3aef032de7fdb2cd6ba`
-- Full image verification and pixel decode: passed
-- ICC profile: absent; colorSpace remains unconfirmed.
+- Full decode and remote Git LFS retrieval: passed.
 
-Local visual inspection:
-- Suárez, Neymar and Messi are all visible together in the Barcelona 2014/15 kit.
-- The frame shows the running, arm-linked trio celebration with stadium/goal context.
-- Broad body coverage is present; lower legs/feet are partly clipped by the bottom edge.
-- This is a strong `contextual_group` candidate for the documented MSN moment.
-- Visual inspection does not constitute final DOC-095 approval.
+### 3.2 New 3200px delivery — preferred current candidate rendition
 
-## 4. Repository ingestion — verified
+Repository path:
+`artwork/candidates/msn-2015-atletico-arm-in-arm-fcbarcelona/msn-2015-atletico-arm-in-arm-fcbarcelona-3200px.jpg`
 
-The candidate source master and intake manifest are stored at:
+Source URL:
+https://www.fcbarcelona.com/photo-resources/2019/03/13/5c882168-e50b-4fda-a2b6-6287312fc385/VpEMnXlt.jpg?height=2000&width=3200
 
-`artwork/candidates/msn-2015-atletico-arm-in-arm-fcbarcelona/`
+- JPEG, RGB
+- 3200 × 2000
+- 768,117 bytes
+- SHA-256: `9fde69ea20aa903ef4f4370d67761753a043f67f35768cf95fe7efaab13df8b2`
+- Full image verification and pixel decode: passed.
+- Visual inspection: Suárez, Neymar and Messi all clearly visible; arm-linked running celebration, faces, kits and broad upper/lower body composition are legible. The players dominate the frame, with stadium, advertising boards and goal context retained. Feet are clipped by the lower frame edge, but this does not remove the defining group pose.
+- This is a 3200px resized delivery from the official source asset, **not verified as the camera-original file**.
 
-Files:
-- `msn-2015-atletico-arm-in-arm-fcbarcelona.jpg`
-- `source_manifest.json`
+Machine-readable manifest:
+`artwork/candidates/msn-2015-atletico-arm-in-arm-fcbarcelona/rendition_3200px_manifest.json`
 
-Storage verification:
-- The JPG is tracked by the repository's existing Git LFS rules.
-- GitHub Contents API displays the expected small LFS pointer file; this is not the binary payload itself.
-- The workflow explicitly ran `git lfs push` for the V9 branch.
-- To prove remote storage, the verification step removed the matching local LFS cache object, fetched the object again from the remote branch, checked it out, and recalculated SHA-256.
-- The freshly fetched remote LFS object matched:
-  `77a66aa656a0dcc5d6dffd17b549d1ce520f1555c1f1d3aef032de7fdb2cd6ba`
-- Therefore the binary object is present in remote Git LFS and retrievable from the V9 branch.
+The manifest is valid JSON and records the exact source URL, rendition dimensions, byte count, checksum and candidate-not-approved status.
 
-The source intake manifest records only facts verified from the actual binary. It is not the formal artwork schema sidecar.
+## 4. Remote Git LFS verification
 
-## 5. DOC-095 and metadata constraints
+Workflow run:
+https://github.com/nguyennhk04work-prog/Football-Simulation-Game/actions/runs/51548706125
 
-The ingested image remains an unapproved candidate:
-- Status: `candidate`.
-- Composition: `contextual_group`.
-- Preserve the original source master; do not synthesize, move, replace, or reconstruct people/anatomy.
-- All human review booleans remain false until the relevant review is actually completed.
-- Do not invent crop/focal values, photographer, color profile, or PSCIS IDs.
-- No PSCIS mapping is created by this intake.
-- A technical decode is not DOC-095 approval.
+- `msn-candidate-binary-probe`: success.
+- `artwork-validator`: success.
+- The runner fetched the source artifacts, verified both image payloads, staged them in the candidate folder and pushed the LFS objects.
+- The final verification step removed both matching local LFS cache objects, fetched both paths from the remote branch, checked them out and recomputed SHA-256.
+- Both remote objects matched their expected checksums:
+  - 1200px: `77a66aa656a0dcc5d6dffd17b549d1ce520f1555c1f1d3aef032de7fdb2cd6ba`
+  - 3200px: `9fde69ea20aa903ef4f4370d67761753a043f67f35768cf95fe7efaab13df8b2`
 
-A formal schema sidecar is deferred until the target card/subject mapping and composition values can be set without fabricating data.
+This proves both binary objects are stored in remote Git LFS and independently retrievable.
 
-## 6. Current limitations
+## 5. Getty alternatives — acquisition result
 
-- The source delivered by the official URL is 1200 × 750; this is a resized delivery, not a verified camera/original master.
-- No alternate Candidate B/C binary has been acquired.
-- No contact sheet or production rendition has been generated.
-- No approved artwork asset exists yet.
-- PR #60 remains separate, OPEN / DRAFT / not merged.
-- PR #62 remains OPEN / DRAFT / not merged.
-- No branch has been merged.
+Two Lluís Gene / AFP Getty editorial records were confirmed as the same Barcelona vs Atlético match on 11 January 2015:
+- https://www.gettyimages.co.uk/detail/news-photo/barcelonas-argentinian-forward-lionel-messi-barcelonas-news-photo/461347806
+- https://www.gettyimages.co.uk/detail/news-photo/barcelonas-argentinian-forward-lionel-messi-barcelonas-news-photo/461347786
 
-## 7. Next milestone
+Getty's public page lists 4928 × 3280 px maximum file size for both records, and identifies Messi, Neymar and Suárez in the caption. However:
+- The public media preview URLs returned HTTP 400 to the runner.
+- No Getty binary was acquired.
+- The advertised maximum dimensions are catalog metadata, not proof that a 4928 × 3280 file was downloaded.
+- No visual comparison against these two Getty frames has been completed.
 
-Acquire and compare a higher-resolution source for the same iconic moment, especially the Getty Lluís Gene leads, against the ingested 1200 × 750 candidate. Keep this candidate in the intake library until a production master is chosen. Complete the DOC-095 human review, composition values and PSCIS mapping only after the target card scope is explicit.
+## 6. DOC-095 and metadata constraints
+
+Both FC Barcelona renditions remain one candidate family:
+- Candidate ID: `msn-2015-atletico-arm-in-arm-fcbarcelona`
+- Composition: `contextual_group`
+- Status: `candidate`, not approved.
+- The 3200px rendition is the preferred current working rendition because it has substantially more pixels than the 1200px copy.
+- Preserve both source deliveries; do not overwrite or discard either.
+- No generative synthesis, repositioning or reconstruction of people/anatomy.
+- No crop/focal values, photographer, color profile or PSCIS ID is invented.
+- No formal DOC-095 human approval or PSCIS mapping has been recorded.
+
+## 7. Current PR and CI state
+
+- PR #62: OPEN / DRAFT / mergeable; not merged.
+- Latest verified successful workflow run: 51548706125.
+- Artwork validator, schema validation and unit tests: passed in that run.
+- PR #60 remains separate and unmerged.
+- Unreal integration has not started.
+
+## 8. Next milestone
+
+1. Continue searching for other public, retrievable high-resolution sources for the same iconic pose; do not infer Getty's advertised maximum file is available without actually acquiring and validating it.
+2. Build a contact sheet from the verified 3200px candidate and any genuinely acquired alternatives.
+3. Complete DOC-095 human visual review, decide the final crop/composition and only then create the formal artwork sidecar and PSCIS mapping.
+4. Keep the candidate unapproved until those steps are complete.
