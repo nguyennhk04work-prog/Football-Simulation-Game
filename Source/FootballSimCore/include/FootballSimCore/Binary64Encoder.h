@@ -87,9 +87,6 @@ struct RoundedInteger {
             default:
                 return {{}, NumericalError::InvalidArgument};
         }
-        if (!exponentWithinLimit(input.exponent2, limits)) {
-            return {{}, NumericalError::ResourceLimitExceeded};
-        }
         constexpr std::uint64_t signMask = UINT64_C(0x8000000000000000);
         constexpr std::uint64_t fractionMask = UINT64_C(0x000fffffffffffff);
         constexpr std::uint64_t hiddenBit = UINT64_C(1) << 52U;
@@ -99,6 +96,9 @@ struct RoundedInteger {
 
         if (input.significand == 0) {
             return {{sign, IEEEStatus::None}, NumericalError::None};
+        }
+        if (!exponentWithinLimit(input.exponent2, limits)) {
+            return {{}, NumericalError::ResourceLimitExceeded};
         }
 
         const BigInt magnitude = input.significand < 0 ? -input.significand : input.significand;
