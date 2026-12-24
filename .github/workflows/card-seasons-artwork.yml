@@ -253,24 +253,27 @@ jobs:
           path: fcbarcelona-rendition-probe/
           if-no-files-found: warn
           retention-days: 7
-      - name: Verify Git LFS object is retrievable from remote
+      - name: Verify both Git LFS image objects are retrievable from remote
         shell: bash
         run: |
           set -euo pipefail
-          target="artwork/candidates/msn-2015-atletico-arm-in-arm-fcbarcelona"
-          image="$target/msn-2015-atletico-arm-in-arm-fcbarcelona.jpg"
+          image="artwork/candidates/msn-2015-atletico-arm-in-arm-fcbarcelona/msn-2015-atletico-arm-in-arm-fcbarcelona.jpg"
+          image3200="artwork/candidates/msn-2015-atletico-arm-in-arm-fcbarcelona/msn-2015-atletico-arm-in-arm-fcbarcelona-3200px.jpg"
           oid="77a66aa656a0dcc5d6dffd17b549d1ce520f1555c1f1d3aef032de7fdb2cd6ba"
-          object_path=".git/lfs/objects/${oid:0:2}/${oid:2:2}/$oid"
-          rm -f "$object_path"
-          git lfs fetch --include="$image" origin "refs/heads/${GITHUB_HEAD_REF:-$GITHUB_REF_NAME}"
-          git lfs checkout "$image"
+          oid3200="9fde69ea20aa903ef4f4370d67761753a043f67f35768cf95fe7efaab13df8b2"
+          rm -f ".git/lfs/objects/${oid:0:2}/${oid:2:2}/$oid" ".git/lfs/objects/${oid3200:0:2}/${oid3200:2:2}/$oid3200"
+          git lfs fetch --include="$image,$image3200" origin "refs/heads/${GITHUB_HEAD_REF:-$GITHUB_REF_NAME}"
+          git lfs checkout "$image" "$image3200"
           python - <<'PY'
           import hashlib
           from pathlib import Path
-          path = Path("artwork/candidates/msn-2015-atletico-arm-in-arm-fcbarcelona/msn-2015-atletico-arm-in-arm-fcbarcelona.jpg")
-          digest = hashlib.sha256(path.read_bytes()).hexdigest()
-          expected = "77a66aa656a0dcc5d6dffd17b549d1ce520f1555c1f1d3aef032de7fdb2cd6ba"
-          if digest != expected:
-              raise SystemExit(f"Remote LFS object checksum mismatch: {digest}")
-          print(f"Remote Git LFS object retrieved and verified: {digest}")
+          checks = {
+              "artwork/candidates/msn-2015-atletico-arm-in-arm-fcbarcelona/msn-2015-atletico-arm-in-arm-fcbarcelona.jpg": "77a66aa656a0dcc5d6dffd17b549d1ce520f1555c1f1d3aef032de7fdb2cd6ba",
+              "artwork/candidates/msn-2015-atletico-arm-in-arm-fcbarcelona/msn-2015-atletico-arm-in-arm-fcbarcelona-3200px.jpg": "9fde69ea20aa903ef4f4370d67761753a043f67f35768cf95fe7efaab13df8b2",
+          }
+          for name, expected in checks.items():
+              actual = hashlib.sha256(Path(name).read_bytes()).hexdigest()
+              if actual != expected:
+                  raise SystemExit(f"Remote LFS object checksum mismatch for {name}: {actual}")
+              print(f"Remote Git LFS object retrieved and verified: {name} {actual}")
           PY
