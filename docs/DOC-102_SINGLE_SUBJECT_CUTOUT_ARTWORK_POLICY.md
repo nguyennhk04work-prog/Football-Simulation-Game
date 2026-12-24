@@ -1,26 +1,29 @@
 # DOC-102 — Single-Subject Cutout Artwork Policy
 
-- Version: 1.1.0
+- Version: 1.2.0
 - Status: REQUIRED POLICY — APPROVED BY PROJECT OWNER
 - Date: 2026-12-24
 - Depends on: DOC-095, DOC-099, DOC-100, DOC-101.
 
 ## 1. Non-negotiable output
 
-Every final Player/Manager card artwork must contain exactly one intended human subject: the card's player or manager. The final artwork must have its background removed and be delivered as a transparent cutout (alpha channel). A source photograph with a stadium/background is never a final card asset.
+Final Player/Manager card artwork must have one clearly dominant intended subject: the card's player or manager. It does not have to contain only one person. A carefully selected/cropped historical group photograph may retain teammates or other people when they are integral to the iconic moment and the card composition remains unmistakably focused on the target player.
+
+Background removal remains the default production treatment for isolated cutout artwork. For an intentional contextual/group composition, the artwork may preserve supporting people and the photographic context needed to communicate the moment; crop and composition must keep the target player visually dominant. This contextual mode is an explicit exception to the single-person cutout rule, not permission to use arbitrary crowded photographs.
 
 ## 2. Source image acceptance
 
-### 2A. Approved coordinated-group exception
+### 2A. Approved contextual group-composition exception
 
-A source photograph may intentionally contain multiple teammates when the image has exceptional historical, symbolic or season-specific value (for example, a celebrated attacking trio such as MSN). This is an exception to source-photo preference, not an exception to final cutout requirements.
+A source photograph may intentionally contain multiple teammates when it has exceptional historical, symbolic or season-specific value (for example, the FC Barcelona MSN Big Time campaign in eFootball).
 
-- Treat the group photograph as a shared source/master for a coordinated artwork set.
-- Create a separate derivative for each intended player/card: isolate one named target per derivative, remove every other person and remove the complete background.
-- Each derivative must independently pass the normal single-subject, transparent-alpha and manual-QA gates. Never place the uncut group photograph into an individual player card.
-- Preserve the shared source relationship in metadata/catalog so the individual cutouts can be recognized as belonging to the same iconic moment or coordinated set.
-- Keep the original group composition only where a future explicitly designed group/team artwork requires it; that is a distinct asset type and must not be misclassified as an individual Player Card cutout.
-- If clean isolation damages/guesses any target anatomy, clothing, pose or equipment, do not reconstruct it; reject that target extraction or retain it for manual review.
+- The final individual card artwork may retain other people from the source photograph; removing every teammate is NOT mandatory in this mode.
+- Crop and compose the image so the card's target player is clearly the primary visual subject. Supporting players must reinforce the same moment/story rather than compete with or obscure the target.
+- Preserve the iconic group interaction when it is part of the moment (for example, linked-arm celebration or teammates celebrating together).
+- Background removal remains preferred where it improves the card artwork, but a contextual photographic background may be retained when it is integral to the composition and the target remains dominant.
+- Record the composition mode and primary subject in metadata. Preserve the source reference and group/set relationship.
+- Do not fabricate, move, replace or reconstruct people or anatomy. If the target is obscured or the crop cannot establish clear visual priority without synthesis, reject or send for manual review.
+- A separate isolated cutout remains available as another artwork treatment, but is not mandatory for every contextual group composition.
 
 
 
@@ -33,7 +36,7 @@ A source photograph may intentionally contain multiple teammates when the image 
 
 ## 3. Processing contract
 
-For a coordinated-group source, repeat the extraction and QA process independently for every intended target. One successful cutout does not approve the other subjects.
+For contextual group composition, QA the crop/composition for target dominance, relevance of supporting people, absence of accidental clutter, and faithful preservation of the source moment. For isolated cutout mode, retain the strict one-person transparent-alpha gates.
 
 1. Preserve the downloaded/source master unchanged.
 2. Create a separate foreground mask/cutout derivative using segmentation/matting, not generative image synthesis.
@@ -60,8 +63,9 @@ The artwork metadata must record:
 - cutoutAssetPath
 - backgroundRemoved (must be true for approved card artwork)
 - transparentAlpha (must be true)
-- targetSubjectCount (must equal 1)
-- nonTargetPeopleRemaining (must equal 0)
+- compositionMode (isolated_cutout or contextual_group)
+- primarySubjectId
+- targetSubjectCount and nonTargetPeopleRemaining (required for isolated_cutout; contextual_group may retain supporting people)
 - cutoutMethod and cutoutToolVersion
 - maskRevision
 - cutoutQaPassed (must be true)
@@ -71,4 +75,4 @@ These are validation facts, not self-attested defaults. Missing or contradictory
 
 ## 6. Scope
 
-This policy applies to Player and Manager card artwork, discovery, downloads, review, rendition generation, catalog resolution and presentation. Search providers may return group photos as candidates, but raw candidates must never be rendered as final card artwork.
+This policy applies to Player and Manager card artwork, discovery, downloads, review, rendition generation, catalog resolution and presentation. Search providers may return group photos as candidates. They may become final contextual_group artwork only after crop/composition review confirms clear primary-subject focus and faithful context; raw unreviewed candidates must never be rendered as final card artwork.
