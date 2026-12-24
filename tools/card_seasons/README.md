@@ -15,6 +15,29 @@ Artwork metadata and decoded-image validation for the personal Card Seasons prot
 
 The JSON Schema stage checks Draft 2020-12 structure, required fields, types, enums, identifiers, and declared formats. The semantic validator additionally checks path containment, file presence, extension/declared format/binary format agreement, full image decoding, dimensions, alpha/transparency, ICC-profile presence, crop/focal-point bounds, subject-kind consistency, SHA-256 and review gates for approved_for_prototype / imported.
 
+Composition modes:
+- `isolated_cutout` (default when omitted): one isolated target subject; transparent cutout workflow.
+- `contextual_group`: an iconic multi-person composition may retain teammates and relevant photographic context. The target player must remain visually dominant. Approved/imported contextual_group assets additionally require `validation.primarySubjectDominant=true` and `validation.supportingPeopleRelevant=true`; these are explicit human-review attestations, not automated computer-vision claims.
+
+Example metadata:
+```json
+{
+  "composition": {
+    "mode": "contextual_group",
+    "focalPoint": {"x": 0.5, "y": 0.45},
+    "cropRect": {"x": 0.1, "y": 0.0, "width": 0.8, "height": 1.0}
+  },
+  "validation": {
+    "sourceIdentityReviewed": true,
+    "momentReviewed": true,
+    "doc095Reviewed": true,
+    "visualQaPassed": true,
+    "primarySubjectDominant": true,
+    "supportingPeopleRelevant": true
+  }
+}
+```
+
 A missing ICC profile and transparency are warnings, not automatic failures. The declared colorSpace remains metadata and is not falsely inferred from an image without an embedded profile. Source metadata absence is also a warning, not a blocker for the personal prototype.
 
 Supported decoded formats: PNG, JPEG, WebP and TIFF. This stage does not perform perceptual duplicate detection, rendition generation, visual identity recognition or Unreal import.
