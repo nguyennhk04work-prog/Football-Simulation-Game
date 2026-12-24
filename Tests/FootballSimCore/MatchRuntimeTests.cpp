@@ -106,7 +106,7 @@ int main() {
     testRosterValidationRequiresElevenPerTeam();
     testFixedStepAndBacklogAreDeterministic();
     testPlayerCommandAdvancesMotion();
-    testBallGravityAndClockAdvanceTogether();
+    testBallGravityAndClockAdvanceTogether();\n    testRuntimeAcquiresPossessionAndEmitsFirstTouchEvent();\n    testRuntimeRejectsPossessionOwnerOutsideRoster();
     testCommandValidation();
     if (failures != 0) { std::cerr << failures << " test assertion(s) failed\n"; return 1; }
     std::cout << "Match runtime: all tests passed\n";
