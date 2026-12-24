@@ -82,5 +82,5 @@ int main() {
     expect(signalingNaN.classification == Binary64Class::NaN, "signaling NaN classification");
     expect(signalingNaN.nanSignaling && signalingNaN.negative, "signaling NaN metadata");
 
-    return 0;
+    return failures == 0 ? 0 : 1;
 }
