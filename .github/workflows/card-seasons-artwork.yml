@@ -28,4 +28,16 @@ jobs:
       - name: Validate artwork JSON Schema
         run: python tools/card_seasons/validate_artwork_schema.py schemas/card_seasons/artwork_asset.schema.json
       - name: Run artwork validator unit tests
-        run: python -m unittest discover -s tools/card_seasons/tests -v
+        shell: bash
+        run: |
+          set -o pipefail
+          python -m unittest discover -s tools/card_seasons/tests -v 2>&1 | tee artwork-unit-tests.log
+          cat artwork-unit-tests.log >> "$GITHUB_STEP_SUMMARY"
+      - name: Preserve test diagnostics
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: card-seasons-artwork-test-diagnostics
+          path: artwork-unit-tests.log
+          if-no-files-found: ignore
+          retention-days: 7
