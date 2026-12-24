@@ -1,7 +1,7 @@
 # DOC-009 — Danh mục tài liệu chuẩn của dự án
 
 - **Mã tài liệu:** DOC-009
-- **Phiên bản:** 1.5.30
+- **Phiên bản:** 1.5.31
 - **Trạng thái:** ĐÃ XÁC MINH
 - **Ngày cập nhật:** 2026-12-24
 - **Định nghĩa:** Danh mục tra cứu tài liệu chính thức trong kho dự án.
@@ -171,3 +171,5 @@ Các tài liệu DOC-017 đến DOC-043 là hồ sơ phân tích/kiểm thử b�
 | DOC-096 | DOC-096_CARD_DETAIL_AND_SEASON_COLLECTION_UI.md | Đặc tả Card Detail và Season Collection UI: collection grid, filter/sort, ownership states, player/manager detail, comparison, offline/accessibility và ranh giới PSCIS | UX/UI BASELINE — CHƯA PHẢI IMPLEMENTATION |
 
 | DOC-097 | DOC-097_PRODUCTION_CARD_DESIGN_SYSTEM.md | Production Card Design System V1: card geometry, semantic design tokens, Player/Manager templates, series themes, artwork workflow, motion, accessibility và quality gates | PRODUCTION DESIGN BASELINE — TOKEN VALUES ĐỀ XUẤT, CHỜ VISUAL QA/ENGINE VALIDATION |
+
+| DOC-098 | DOC-098_CARD_COMPONENT_ARCHITECTURE.md | Kiến trúc component Card Seasons: layer boundaries, Player/Manager composition, view-model contracts, ownership/asset states, query-command flow và testing strategy | IMPLEMENTATION ARCHITECTURE BASELINE — CHƯA PHẢI UNREAL IMPLEMENTATION |
