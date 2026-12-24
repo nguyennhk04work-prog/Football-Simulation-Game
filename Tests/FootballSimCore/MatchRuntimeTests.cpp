@@ -263,8 +263,8 @@ void testGoalAwardsKickoffAndPlayResumes() {
     expect(!restarted.pendingRestart &&
         restarted.possession.playerId==state.players[11].id,
         "conceding team can execute kickoff");
-    expect(restarted.ball.sphere.center.z>restarted.ball.sphere.radius,
-        "kickoff ball has safe ground clearance");
+    expect(restarted.ball.sphere.center.z>=restarted.ball.sphere.radius+0.009,
+        "kickoff ball has enough clearance to avoid repeated ground contacts");
     const auto resumed=advanceMatch(restarted,1.0/60.0,{},cfg);
     expect(resumed.substepsExecuted==1U,
         "simulation resumes after kickoff without resting-plane failure");

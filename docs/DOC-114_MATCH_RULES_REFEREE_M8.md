@@ -20,9 +20,9 @@
 
 ## Kickoff after a goal
 - A valid goal updates the score and creates a kickoff restart for the team that conceded.
-- The ball is reset to the centre mark at ground height plus ball radius; possession and dribbling are cleared.
+- The ball is reset to the centre mark with a 0.01 m solver clearance above ground plus ball radius; possession and dribbling are cleared.
 - The restart pauses simulation until an active player from the awarded team executes it through `restartMatch`.
-- A goal in the final fixed step of a half/match does not create a redundant kickoff. Kickoff placement includes a tiny ground clearance required by the current accelerated plane solver.
+- A goal in the final fixed step of a half/match does not create a redundant kickoff. Kickoff placement uses a 0.01 m ground clearance: a microscopic offset caused repeated accelerated plane contacts and exhausted the fixed-step contact budget.
 - Kickoff formation positioning, kickoff-touch restrictions and automatic second-half side/first-kick selection remain outside this slice.
 
 ## Advantage

@@ -501,7 +501,7 @@ MatchAdvanceResult advanceMatch(
                                 // Keep a tiny clearance so the current accelerated
                                 // plane solver does not receive an exact resting contact.
                                 kickoff.position = {0.0, 0.0,
-                                    config.groundHeight + result.state.ball.sphere.radius + 1e-6};
+                                    config.groundHeight + result.state.ball.sphere.radius + 0.01};
                                 kickoff.timeSeconds = goalTime;
                                 result.state.pendingRestart = kickoff;
                                 result.state.ball.sphere.center = kickoff.position;
