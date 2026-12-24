@@ -95,6 +95,45 @@ class ArtworkPipelineRegistryTests(unittest.TestCase):
         with self.assertRaisesRegex(RuntimeError, "not owned"):
             REGISTRY.finish_job(self.db, job_id, "worker-b", "completed", now=now + 1)
 
+    def test_production_stage_is_blocked_until_audited_approval(self):
+        self.asset()
+        with self.assertRaisesRegex(PermissionError, "audited approved_for_prototype"):
+            REGISTRY.enqueue_job(self.db, "player-messi-event-1",
+                                 "rendition_generation", "rendition-v1")
+        checklist = {key: True for key in (
+            "player_identity", "club_or_national_team", "match_or_event",
+            "exact_moment", "doc095_visual_quality", "source_integrity",
+        )}
+        decision = REGISTRY.submit_review(
+            self.db, "player-messi-event-1", "reviewer-01",
+            "2026-12-24T10:00:00+07:00",
+            {"player": "official club match report", "photo": "source URL and checksum"},
+            checklist, "approved", "All required evidence and DOC-095 checks passed.",
+            "DOC-095-v1")
+        self.assertEqual(decision["review_status"], "approved_for_prototype")
+        job_id = REGISTRY.enqueue_job(self.db, "player-messi-event-1",
+                                      "rendition_generation", "rendition-v1")
+        self.assertTrue(job_id)
+        history = REGISTRY.review_history(self.db, "player-messi-event-1")
+        self.assertEqual(len(history), 1)
+        self.assertEqual(history[0]["reviewer"], "reviewer-01")
+        self.assertEqual(history[0]["policy_version"], "DOC-095-v1")
+
+    def test_approval_rejects_incomplete_checklist_and_keeps_candidate_locked(self):
+        self.asset()
+        checklist = {key: True for key in (
+            "player_identity", "club_or_national_team", "match_or_event",
+            "exact_moment", "doc095_visual_quality", "source_integrity",
+        )}
+        checklist["exact_moment"] = False
+        with self.assertRaisesRegex(ValueError, "every identity, event"):
+            REGISTRY.submit_review(
+                self.db, "player-messi-event-1", "reviewer-01",
+                "2026-12-24T10:00:00+07:00", {"evidence": "ref"},
+                checklist, "approved", "Moment is not verified.", "DOC-095-v1")
+        with self.assertRaises(PermissionError):
+            REGISTRY.enqueue_job(self.db, "player-messi-event-1",
+                                 "production_card_render", "render-v1")
     def test_review_gate_is_not_automatically_promoted(self):
         self.asset()
         with REGISTRY.connect(self.db) as db:
