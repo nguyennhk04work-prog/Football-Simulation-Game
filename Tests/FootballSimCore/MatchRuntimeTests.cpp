@@ -248,7 +248,8 @@ void testRestartEnforcesOpponentDistances() {
     kickoff.pendingRestart=MatchRestart{MatchRestartType::Kickoff,1U,{0.0,0.0,0.11},0.0,0U};
     throws([&]{(void)restartMatch(kickoff,kickoff.players[11].id);},
         "kickoff rejects opponent inside centre circle");
-    kickoff.players[0].motion.position={-20.0,0.0};
+    for (std::size_t i=0U;i<11U;++i)
+        kickoff.players[i].motion.position={-20.0,static_cast<double>(i)*4.0};
     const auto validKickoff=restartMatch(kickoff,kickoff.players[11].id);
     expect(!validKickoff.pendingRestart,"kickoff resumes when opponents are outside centre circle");
 
@@ -256,7 +257,8 @@ void testRestartEnforcesOpponentDistances() {
     throwIn.pendingRestart=MatchRestart{MatchRestartType::ThrowIn,1U,{0.0,0.0,0.11},0.0,0U};
     throws([&]{(void)restartMatch(throwIn,throwIn.players[11].id);},
         "throw-in rejects opponent closer than two metres");
-    throwIn.players[0].motion.position={-5.0,0.0};
+    for (std::size_t i=0U;i<11U;++i)
+        throwIn.players[i].motion.position={-5.0,static_cast<double>(i)*4.0};
     const auto validThrowIn=restartMatch(throwIn,throwIn.players[11].id);
     expect(!validThrowIn.pendingRestart,"throw-in resumes when opponents respect two-metre distance");
 }
