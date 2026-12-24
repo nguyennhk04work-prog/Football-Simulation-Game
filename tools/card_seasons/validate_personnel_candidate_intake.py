@@ -15,7 +15,7 @@ MANAGER_FIELDS = {
 PLAYER_FIELDS = {
     "league_code","league_name","season_label","club_source_display_name",
     "player_source_display_name","source_record_id","source_url","source_locator",
-    "source_published_date","registration_start_candidate","registration_end_candidate",
+    "source_published_date","source_retrieved_at","source_snapshot_as_of","source_record_kind","squad_category","eligibility_basis","registration_start_candidate","registration_end_candidate",
     "registration_status","record_status","canonical_player_id","canonical_club_id","review_note",
 }
 ALLOWED = {"PL","LALIGA","BL","SA","L1"}
@@ -67,11 +67,13 @@ def validate_player_rows(path: Path) -> list[str]:
         prefix = f"{path}:{line}"
         if row["league_code"] not in ALLOWED or row["season_label"] != "2026/27":
             errors.append(f"{prefix}: unsupported league or season")
-        for field in ("club_source_display_name","player_source_display_name","source_record_id","source_locator","registration_status","review_note"):
+        for field in ("club_source_display_name","player_source_display_name","source_record_id","source_locator","source_retrieved_at","source_record_kind","squad_category","eligibility_basis","registration_status","review_note"):
             if not row[field].strip():
                 errors.append(f"{prefix}: {field} is required")
         if not row["source_url"].startswith("https://"):
             errors.append(f"{prefix}: source_url must be HTTPS")
+        if not row["source_retrieved_at"].endswith("Z"):
+            errors.append(f"{prefix}: source_retrieved_at must be an ISO 8601 UTC timestamp ending in Z")
         if row["record_status"] != "SOURCE_CANDIDATE_NOT_CANONICAL":
             errors.append(f"{prefix}: player record must remain candidate-only")
         if row["canonical_player_id"].strip() or row["canonical_club_id"].strip():
