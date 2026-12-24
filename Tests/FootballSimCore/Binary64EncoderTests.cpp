@@ -54,7 +54,7 @@ int main() {
     const auto overflowZero = encodeBinary64({1, 1024, false}, RoundingMode::TowardZero);
     expect(overflowZero.value.bits == UINT64_C(0x7fefffffffffffff), "toward zero overflow saturates finite");
 
-    const auto exactSubnormal = encodeBinary64({2, -1075, false});
+    const auto exactSubnormal = encodeBinary64({4, -1075, false});
     expect(exactSubnormal.value.bits == UINT64_C(2), "exact subnormal quantization");
     expect(!hasStatus(exactSubnormal.value.status, IEEEStatus::Underflow), "exact subnormal does not underflow");
 
