@@ -299,3 +299,20 @@ Next visual iteration should gather owner feedback on: artwork panel size, card 
 - Decision: retain both studies as review artifacts; make a third, more Messi-dominant crop/layout iteration before requesting final composition approval. Preserve Neymar/Suárez only as contextual support where they do not compete with Messi.
 - Candidate A remains `candidate_not_approved`. No production derivative, DOC-095 approval, DOC-102 QA approval or PSCIS mapping has been created.
 - PR #62 remains OPEN / DRAFT / not merged.
+
+
+## 19. Messi focal crop correction — verified layout study (2026-12-24)
+
+- Follow-up crop correction committed as `f972926f6520fddb22d982ac3d9c0792b48efbc1`.
+- Updated focal crop: normalized `focus_box=[0.42, 0, 1, 0.8065]`. The vertical limit preserves the head/upper-body framing that was clipped in the preceding full-height crop.
+- Successful validation workflow: [run 51553950288](https://github.com/nguyennhk04work-prog/Football-Simulation-Game/actions/runs/51553950288). All four jobs passed:
+  - `artwork-validator`
+  - `msn-candidate-binary-probe`
+  - `card-preview-render`
+  - `messi-card-layout-studies`
+- Both source renditions were fetched again and verified against their expected SHA-256 values from remote Git LFS in this run.
+- V3 crop-fix artifact: `messi-player-card-layout-studies-v2`, artifact ID `17754419399`, 3,471,290 bytes.
+- Visual inspection of `messi-focal.png` confirms Messi is the clear card subject, centered and fully visible with his head and upper body intact. Neymar remains visible as supporting context. Suárez is outside this tighter crop; this is acceptable for this individual Messi study, while the contextual-group study remains available separately.
+- Layout decision: this is the strongest Messi-specific composition study so far and can be used as the working layout baseline. It remains a study image, not approved production artwork.
+- Candidate A remains `candidate_not_approved`; DOC-095 manual source/crop approval, DOC-102 final asset QA, derivative provenance and PSCIS mapping are still outstanding.
+- PR #62 remains OPEN / DRAFT / not merged.
