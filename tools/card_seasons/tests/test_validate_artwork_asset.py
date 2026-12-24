@@ -77,6 +77,63 @@ class ArtworkValidatorTests(unittest.TestCase):
         errors, _ = VALIDATOR.validate(self.data, self.root)
         self.assertEqual(errors, [])
 
+
+    def _prepare_approved_isolated_cutout(self):
+        import hashlib
+        from copy import deepcopy
+        master = self.root / "artwork" / "master.png"
+        Image.new("RGB", (120, 180), (40, 60, 80)).save(master)
+        derivative = self.root / "artwork" / "cutout.png"
+        cutout_image = Image.new("RGBA", (120, 180), (40, 60, 80, 0))
+        for y in range(20, 160):
+            for x in range(20, 100):
+                cutout_image.putpixel((x, y), (40, 60, 80, 255))
+        cutout_image.save(derivative)
+        digest = lambda path: hashlib.sha256(path.read_bytes()).hexdigest()
+        data = deepcopy(self.data)
+        data["status"] = "approved_for_prototype"
+        data["validation"].update({
+            "sourceIdentityReviewed": True, "momentReviewed": True,
+            "doc095Reviewed": True, "visualQaPassed": True
+        })
+        data["cutout"] = {
+            "masterAssetPath": "artwork/master.png",
+            "cutoutAssetPath": "artwork/cutout.png",
+            "backgroundRemoved": True, "transparentAlpha": True,
+            "targetSubjectCount": 1, "nonTargetPeopleRemaining": 0,
+            "cutoutMethod": "human-reviewed-mask",
+            "cutoutToolVersion": "test-1",
+            "maskRevision": 1, "cutoutQaPassed": True,
+            "masterChecksumSha256": digest(master),
+            "cutoutChecksumSha256": digest(derivative)
+        }
+        return data, derivative
+
+    def test_approved_isolated_cutout_passes_all_gates(self):
+        data, _ = self._prepare_approved_isolated_cutout()
+        errors, _ = VALIDATOR.validate(data, self.root)
+        self.assertEqual(errors, [])
+
+    def test_approved_isolated_cutout_rejects_checksum_mismatch(self):
+        data, _ = self._prepare_approved_isolated_cutout()
+        data["cutout"]["cutoutChecksumSha256"] = "0" * 64
+        errors, _ = VALIDATOR.validate(data, self.root)
+        self.assertTrue(any("checksumSha256 does not match derivative" in x for x in errors))
+
+    def test_approved_isolated_cutout_requires_transparent_pixels(self):
+        data, derivative = self._prepare_approved_isolated_cutout()
+        Image.new("RGBA", (120, 180), (40, 60, 80, 255)).save(derivative)
+        import hashlib
+        data["cutout"]["cutoutChecksumSha256"] = hashlib.sha256(derivative.read_bytes()).hexdigest()
+        errors, _ = VALIDATOR.validate(data, self.root)
+        self.assertTrue(any("must contain transparent alpha" in x for x in errors))
+
+    def test_approved_isolated_cutout_rejects_more_than_one_target(self):
+        data, _ = self._prepare_approved_isolated_cutout()
+        data["cutout"]["targetSubjectCount"] = 2
+        errors, _ = VALIDATOR.validate(data, self.root)
+        self.assertTrue(any("targetSubjectCount=1" in x for x in errors))
+
     def test_invalid_composition_mode_fails(self):
         self.data["composition"]["mode"] = "crowded"
         errors, _ = VALIDATOR.validate(self.data, self.root)
