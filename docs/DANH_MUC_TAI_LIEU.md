@@ -1,7 +1,7 @@
 # DOC-009 — Danh mục tài liệu chuẩn của dự án
 
 - **Mã tài liệu:** DOC-009
-- **Phiên bản:** 1.5.37
+- **Phiên bản:** 1.5.38
 - **Trạng thái:** ĐÃ XÁC MINH
 - **Ngày cập nhật:** 2026-12-24
 - **Định nghĩa:** Danh mục tra cứu tài liệu chính thức trong kho dự án.
@@ -190,3 +190,6 @@ Các tài liệu DOC-017 đến DOC-043 là hồ sơ phân tích/kiểm thử b�
 
 
 - Artwork Discovery V1: công cụ tìm ảnh tự động qua Wikimedia Commons và Openverse (OAuth credentials tùy chọn), xếp hạng metadata heuristic, tải ứng viên vào inbox, kiểm tra HTTPS/host/MIME/size/full decode, SHA-256 và ghi metadata theo artwork schema. Mọi kết quả giữ status=candidate và review flags=false; không tự xác nhận đúng cầu thủ/khoảnh khắc.
+
+
+- Artwork Discovery V1 được bổ sung vào pipeline: tìm ảnh ứng viên từ Wikimedia Commons và Openverse, xếp hạng metadata heuristic, tải ảnh vào inbox, giải mã và ghi metadata candidate. Schema mở rộng trường discovery; JPEG metadata được chuẩn hóa; host tải ảnh được allowlist và có thể mở rộng có kiểm soát. Không tự duyệt identity/khoảnh khắc.
