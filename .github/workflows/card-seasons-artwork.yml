@@ -157,7 +157,7 @@ jobs:
             "reviewStatus":"candidate_not_approved",
             "note":"Higher-resolution delivery from the same official source asset; not a camera-original master and not DOC-095 approved."
           }
-          (target/"rendition_3200px_manifest.json").write_text(__import__("json").dumps(manifest,indent=2)+"\\n")
+          (target/"rendition_3200px_manifest.json").write_text(__import__("json").dumps(manifest,indent=2)+"\n")
           print(__import__("json").dumps(manifest,indent=2))
           PY
           git config user.name "github-actions[bot]"
