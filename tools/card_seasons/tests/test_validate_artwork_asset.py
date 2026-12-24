@@ -14,7 +14,7 @@ SCHEMA_MODULE = Path(__file__).parents[1] / "validate_artwork_schema.py"
 SCHEMA_SPEC = importlib.util.spec_from_file_location("artwork_schema_validator", SCHEMA_MODULE)
 SCHEMA_VALIDATOR = importlib.util.module_from_spec(SCHEMA_SPEC)
 SCHEMA_SPEC.loader.exec_module(SCHEMA_VALIDATOR)
-SCHEMA_PATH = Path(__file__).parents[2] / "schemas" / "card_seasons" / "artwork_asset.schema.json"
+SCHEMA_PATH = Path(__file__).parents[3] / "schemas" / "card_seasons" / "artwork_asset.schema.json"
 
 
 class ArtworkValidatorTests(unittest.TestCase):
@@ -59,7 +59,9 @@ class ArtworkValidatorTests(unittest.TestCase):
         self.assertTrue(any("incompatible" in x for x in errors))
 
     def test_metadata_passes_json_schema(self):
-        self.assertEqual(SCHEMA_VALIDATOR.validate_schema(SCHEMA_PATH), [])
+        metadata_path = self.root / "metadata.json"
+        metadata_path.write_text(json.dumps(self.data), encoding="utf-8")
+        self.assertEqual(SCHEMA_VALIDATOR.validate_schema(SCHEMA_PATH, metadata_path), [])
 
     def test_schema_rejects_unknown_metadata_property(self):
         schema = json.loads(SCHEMA_PATH.read_text(encoding="utf-8"))
