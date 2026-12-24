@@ -34,7 +34,9 @@ void validateConfig(const MatchRuntimeConfig& config) {
         !std::isfinite(config.halfDurationSeconds) || config.halfDurationSeconds <= 0.0 ||
         !std::isfinite(config.fullTimeSeconds) || config.fullTimeSeconds <= config.halfDurationSeconds ||
         !std::isfinite(config.pitchHalfLength) || config.pitchHalfLength <= 5.0 ||
-        !std::isfinite(config.pitchHalfWidth) || config.pitchHalfWidth <= 5.0) {
+        !std::isfinite(config.pitchHalfWidth) || config.pitchHalfWidth <= 5.0 ||
+        !std::isfinite(config.automaticYellowCardRelativeSpeed) ||
+        config.automaticYellowCardRelativeSpeed <= 0.0) {
         throw std::invalid_argument("match runtime configuration is invalid");
     }
     const auto& tackle = config.tackling;
