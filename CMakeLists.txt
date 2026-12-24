@@ -25,6 +25,7 @@ add_library(football_sim_core
     Source/FootballSimCore/src/BallTackle.cpp
     Source/FootballSimCore/src/BallInterception.cpp
     Source/FootballSimCore/src/Goalkeeper.cpp
+    Source/FootballSimCore/src/TacticalAI.cpp
 )
 target_include_directories(football_sim_core PUBLIC
     Source/FootballSimCore/include
@@ -213,3 +214,11 @@ target_compile_options(goalkeeper_tests PRIVATE
     $<$<CXX_COMPILER_ID:MSVC>:/W4;/WX>
 )
 add_test(NAME goalkeeper_tests COMMAND goalkeeper_tests)
+
+add_executable(tactical_ai_tests Tests/FootballSimCore/TacticalAITests.cpp)
+target_link_libraries(tactical_ai_tests PRIVATE football_sim_core)
+target_compile_options(tactical_ai_tests PRIVATE
+    $<$<CXX_COMPILER_ID:GNU,Clang>:-Wall;-Wextra;-Wpedantic;-Werror>
+    $<$<CXX_COMPILER_ID:MSVC>:/W4;/WX>
+)
+add_test(NAME tactical_ai_tests COMMAND tactical_ai_tests)
