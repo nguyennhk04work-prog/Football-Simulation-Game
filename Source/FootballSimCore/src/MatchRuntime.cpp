@@ -74,7 +74,15 @@ MatchAdvanceResult advanceMatch(
 
     std::map<std::uint64_t, MovementInput> commandByPlayer;
     for (const auto& command : commands) {
-        if (!commandByPlayer.emplace(command.playerId, command.movement).second) {
+        const auto& movement = command.movement;
+        if (!movement.requestedAcceleration.isFinite() ||
+            (movement.desiredHeadingRadians &&
+             !std::isfinite(*movement.desiredHeadingRadians)) ||
+            !std::isfinite(movement.brakingIntensity) ||
+            movement.brakingIntensity < 0.0 || movement.brakingIntensity > 1.0) {
+            throw std::invalid_argument("player command contains invalid movement input");
+        }
+        if (!commandByPlayer.emplace(command.playerId, movement).second) {
             throw std::invalid_argument("duplicate player command");
         }
     }
@@ -160,6 +168,9 @@ MatchAdvanceResult advanceMatch(
         }
 
         result.state.timeSeconds += config.fixedStepSeconds;
+        if (!std::isfinite(result.state.timeSeconds)) {
+            throw std::overflow_error("match clock overflowed");
+        }
         result.state.accumulatedSeconds -= config.fixedStepSeconds;
         ++result.substepsExecuted;
     }
