@@ -113,6 +113,44 @@ def process_one(database, asset_root, worker_id, lease_seconds=300, now=None):
         return {"job_id": job["job_id"], "status": "manual_review",
                 "asset_id": job["asset_id"]}
 
+    if job["stage"] == "mask_proposal":
+        try:
+            file_record = metadata.get("file") or {}
+            source = _contained_file(asset_root, file_record.get("path", ""))
+            from register_discovered_candidates import sha256_file
+            digest = sha256_file(source)
+            if digest != file_record.get("checksumSha256"):
+                raise ValueError("source SHA-256 differs from registered metadata")
+            proposer_spec = importlib.util.spec_from_file_location(
+                "propose_artwork_mask", Path(__file__).with_name("propose_artwork_mask.py"))
+            proposer = importlib.util.module_from_spec(proposer_spec)
+            proposer_spec.loader.exec_module(proposer)
+            model = job.get("model") or "u2net_human_seg"
+            output_path = Path(asset_root) / "mask_proposals" / job["asset_id"] / (job["job_id"] + ".png")
+            proposal = proposer.generate_mask(source, output_path, model)
+            if proposal["sourceSha256"] != digest:
+                raise ValueError("mask proposal source checksum changed during inference")
+            proposal.update({
+                "assetId": job["asset_id"],
+                "reviewRequired": True,
+                "approvalGranted": False,
+                "policy": "DOC-104",
+            })
+            finish_job(database, job["job_id"], worker_id, "manual_review",
+                       output=proposal, now=now)
+            return {"job_id": job["job_id"], "status": "manual_review",
+                    "asset_id": job["asset_id"], "maskSha256": proposal["maskSha256"]}
+        except ImportError as exc:
+            finish_job(database, job["job_id"], worker_id, "retry",
+                       error="optional rembg/ONNX dependency unavailable: " + str(exc),
+                       retry_delay=300, now=now)
+            return {"job_id": job["job_id"], "status": "retry",
+                    "error": "optional segmentation dependency unavailable"}
+        except Exception as exc:
+            finish_job(database, job["job_id"], worker_id, "rejected",
+                       error=str(exc), output={"approvalGranted": False}, now=now)
+            return {"job_id": job["job_id"], "status": "rejected", "error": str(exc)}
+
     if job["stage"] == "rendition_generation":
         try:
             with closing(connect(database)) as db:
