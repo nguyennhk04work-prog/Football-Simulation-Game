@@ -59,7 +59,9 @@ class ArtworkRenditionTests(unittest.TestCase):
             source_dir.mkdir()
             source = source_dir / "cutout.png"
             image = Image.new("RGBA", (1200, 1800), (200, 20, 30, 255))
-            image.putpixel((0, 0), (200, 20, 30, 0))
+            for px in range(500, 700):
+                for py in range(800, 1000):
+                    image.putpixel((px, py), (200, 20, 30, 0))
             image.save(source)
             metadata = root / "metadata.json"
             metadata.write_text(json.dumps({
@@ -76,7 +78,7 @@ class ArtworkRenditionTests(unittest.TestCase):
                 self.assertEqual(item["format"], "png")
                 with Image.open(root / "renditions" / item["path"]) as rendered:
                     self.assertEqual(rendered.mode, "RGBA")
-                    self.assertEqual(rendered.getpixel((0, 0))[3], 0)
+                    self.assertEqual(rendered.getchannel("A").getextrema()[0], 0)
 
     def test_isolated_cutout_rejects_opaque_source(self):
         with tempfile.TemporaryDirectory() as tmp:
