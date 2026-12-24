@@ -21,7 +21,7 @@ add_library(football_sim_core
     Source/FootballSimCore/src/BallPossession.cpp
     Source/FootballSimCore/src/BallDribble.cpp
     Source/FootballSimCore/src/BallPassing.cpp
-    Source/FootballSimCore/src/BallShooting.cpp
+    Source/FootballSimCore/src/BallShooting.cpp\n    Source/FootballSimCore/src/BallTackle.cpp\n    Source/FootballSimCore/src/BallInterception.cpp
 )
 target_include_directories(football_sim_core PUBLIC
     Source/FootballSimCore/include
@@ -172,6 +172,26 @@ target_compile_options(ball_shooting_tests PRIVATE
     $<$<CXX_COMPILER_ID:MSVC>:/W4;/WX>
 )
 add_test(NAME ball_shooting_tests COMMAND ball_shooting_tests)
+
+add_executable(ball_tackle_tests
+    Tests/FootballSimCore/BallTackleTests.cpp
+)
+target_link_libraries(ball_tackle_tests PRIVATE football_sim_core)
+target_compile_options(ball_tackle_tests PRIVATE
+    $<$<CXX_COMPILER_ID:GNU,Clang>:-Wall;-Wextra;-Wpedantic;-Werror>
+    $<$<CXX_COMPILER_ID:MSVC>:/W4;/WX>
+)
+add_test(NAME ball_tackle_tests COMMAND ball_tackle_tests)
+
+add_executable(ball_interception_tests
+    Tests/FootballSimCore/BallInterceptionTests.cpp
+)
+target_link_libraries(ball_interception_tests PRIVATE football_sim_core)
+target_compile_options(ball_interception_tests PRIVATE
+    $<$<CXX_COMPILER_ID:GNU,Clang>:-Wall;-Wextra;-Wpedantic;-Werror>
+    $<$<CXX_COMPILER_ID:MSVC>:/W4;/WX>
+)
+add_test(NAME ball_interception_tests COMMAND ball_interception_tests)
 
 add_executable(match_runtime_tests
     Tests/FootballSimCore/MatchRuntimeTests.cpp

@@ -6,9 +6,11 @@
 #include "FootballSimCore/BallDribble.h"
 #include "FootballSimCore/BallPassing.h"
 #include "FootballSimCore/BallShooting.h"
+#include "FootballSimCore/BallTackle.h"
+#include "FootballSimCore/BallInterception.h"
 
 #include <cstddef>
-#include <cstdint>
+#include <cstdint>\n#include <optional>
 #include <vector>
 
 namespace footballsim {
@@ -37,6 +39,7 @@ struct MatchState {
     std::vector<MatchPlayerState> players{};
     BallPossessionState possession{};
     BallDribbleState dribbling{};
+    std::optional<std::uint64_t> lastTouchPlayerId{};
 };
 
 struct MatchPlayerCommand {
@@ -54,6 +57,11 @@ struct MatchPlayerCommand {
     double shotSpeed{24.0};
     double shotLoftAngleRadians{0.35};
     double shotYawErrorRadians{};
+    bool tackleRequested{};
+    std::uint64_t tackleTargetPlayerId{};
+    TackleType tackleType{TackleType::Standing};
+    double tackleSkill{0.65};
+    double targetControl{0.5};
 };
 
 struct GoalMouthConfig {
@@ -81,10 +89,12 @@ struct MatchRuntimeConfig {
     std::size_t maxContactIterations{32U};
     BallPossessionConfig possession{};
     BallDribbleConfig dribbling{};
+    BallTackleConfig tackling{};
+    double minimumInterceptionSpeed{3.0};
     std::vector<GoalMouthConfig> goals{};
 };
 
-struct MatchAdvanceResult {
+struct InterceptionEvent {\n    double timeSeconds{};\n    std::uint64_t previousTouchPlayerId{};\n    std::uint64_t interceptorId{};\n    std::uint8_t interceptingTeamId{};\n    double incomingBallSpeed{};\n};\n\nstruct MatchAdvanceResult {
     MatchState state{};
     std::size_t substepsExecuted{};
     std::vector<WorldContactEvent> contactEvents{};
@@ -92,7 +102,7 @@ struct MatchAdvanceResult {
     std::vector<BallDribbleResult> dribblingEvents{};
     std::vector<BallPassResult> passingEvents{};
     std::vector<BallShotResult> shootingEvents{};
-    std::vector<GoalEvent> goalEvents{};
+    std::vector<GoalEvent> goalEvents{};\n    std::vector<BallTackleResult> tacklingEvents{};\n    std::vector<InterceptionEvent> interceptionEvents{};
 };
 
 // Advances a validated 11-v-11 roster with deterministic fixed-step player

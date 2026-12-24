@@ -125,6 +125,36 @@ void testCommandValidation() {
             {{1U, {{std::numeric_limits<double>::quiet_NaN(), 0.0}, {}, 0.0}}});
     }, "runtime validates commands even when no fixed substep is ready");
 }
+void testRuntimeTackleWinsPossessionAndAppliesImpulse() {
+    MatchState state = makeState();
+    state.possession.playerId = state.players[0].id;
+    state.ball.sphere.center = {0.0, 0.0, 0.5};
+    state.players[11].motion.position = {0.0, -0.6};
+    state.players[11].motion.headingRadians = 1.5707963267948966;
+    const auto result = advanceMatch(state, 1.0 / 60.0,
+        {{state.players[11].id, {}, false, false, 0U, PassType::Ground, 12.0, 0.35,
+          false, {}, ShotType::Ground, 24.0, 0.35, 0.0,
+          true, state.players[0].id, TackleType::Standing, 0.95, 0.2}});
+    expect(result.tacklingEvents.size() == 1U && result.tacklingEvents.front().successful,
+           "runtime emits successful tackle");
+    expect(!result.state.possession.playerId && !result.state.dribbling.playerId,
+           "successful tackle clears old possession and dribbling");
+    expect(result.state.ball.velocity.y > 0.0, "successful tackle applies ball impulse");
+    expect(result.state.lastTouchPlayerId == state.players[11].id,
+           "successful tackler becomes last-touch player");
+}
+void testRuntimeClassifiesOpponentInterception() {
+    MatchState state = makeState();
+    state.lastTouchPlayerId = state.players[0].id;
+    state.ball.sphere.center = {0.0, 20.0, 0.5};
+    state.ball.velocity = {5.0, 0.0, 0.0};
+    const auto result = advanceMatch(state, 1.0 / 60.0, {});
+    expect(!result.interceptionEvents.empty(), "runtime emits opponent interception event");
+    if (!result.interceptionEvents.empty()) {
+        expect(result.interceptionEvents.front().interceptingTeamId == 1U,
+               "interception credits acquiring opponent team");
+    }
+}
 void testRuntimeExecutesGroundPassAndClearsOwnership() {
     MatchState state = makeState();
     state.possession.playerId = state.players.front().id;
@@ -203,7 +233,7 @@ int main() {
     testRuntimeDribbleCommandStartsBallCarry();
     testRuntimeExecutesShotAndDetectsGoal();
     testRuntimeDetectsGoalCrossingAndRejectsOutsideMouth();
-    testRuntimeExecutesGroundPassAndClearsOwnership();
+    testRuntimeExecutesGroundPassAndClearsOwnership();\n    testRuntimeTackleWinsPossessionAndAppliesImpulse();\n    testRuntimeClassifiesOpponentInterception();
     testRuntimeRejectsOpponentPassTarget();
     testCommandValidation();
     if (failures != 0) { std::cerr << failures << " test assertion(s) failed\n"; return 1; }

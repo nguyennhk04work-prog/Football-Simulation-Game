@@ -29,10 +29,10 @@ void validateConfig(const MatchRuntimeConfig& config) {
         !std::isfinite(config.possession.firstTouchVelocityRetention) ||
         config.possession.firstTouchVelocityRetention < 0.0 ||
         config.possession.firstTouchVelocityRetention > 1.0 ||
-        !std::isfinite(config.possession.ballMass) || config.possession.ballMass <= 0.0) {
+        !std::isfinite(config.possession.ballMass) || config.possession.ballMass <= 0.0 ||\n        !std::isfinite(config.minimumInterceptionSpeed) || config.minimumInterceptionSpeed < 0.0) {
         throw std::invalid_argument("match runtime configuration is invalid");
     }
-    for (const auto& goal : config.goals) {
+    const auto& tackle = config.tackling;\n    if (!std::isfinite(tackle.standingReach) || tackle.standingReach <= 0.0 ||\n        !std::isfinite(tackle.slidingReach) || tackle.slidingReach < tackle.standingReach ||\n        !std::isfinite(tackle.maxFacingAngleRadians) || tackle.maxFacingAngleRadians <= 0.0 ||\n        tackle.maxFacingAngleRadians > 1.5707963267948966 ||\n        !std::isfinite(tackle.maxOwnerBallDistance) || tackle.maxOwnerBallDistance <= 0.0 ||\n        !std::isfinite(tackle.foulRelativeSpeed) || tackle.foulRelativeSpeed <= 0.0 ||\n        !std::isfinite(tackle.minSkillAdvantage) ||\n        !std::isfinite(tackle.approachBonusScale) || tackle.approachBonusScale < 0.0 ||\n        !std::isfinite(tackle.ballImpulseSpeed) || tackle.ballImpulseSpeed <= 0.0) {\n        throw std::invalid_argument("tackling configuration is invalid");\n    }\n    for (const auto& goal : config.goals) {
         if (goal.defendingTeamId > 1U || !std::isfinite(goal.planeX) ||
             (goal.crossingDirection != -1 && goal.crossingDirection != 1) ||
             !std::isfinite(goal.halfWidth) || goal.halfWidth <= 0.0 ||
@@ -80,7 +80,7 @@ void validateState(const MatchState& state) {
          (!ids.contains(*state.dribbling.playerId) || state.possession.playerId != state.dribbling.playerId))) {
         throw std::invalid_argument("dribbling owner or timer is invalid");
     }
-    if (state.possession.playerId && !ids.contains(*state.possession.playerId)) {
+    if (state.lastTouchPlayerId && !ids.contains(*state.lastTouchPlayerId)) {\n        throw std::invalid_argument("last-touch player is not in the match roster");\n    }\n    if (state.possession.playerId && !ids.contains(*state.possession.playerId)) {
         throw std::invalid_argument("possession owner is not in the match roster");
     }
     if (teamCounts[0] != 11U || teamCounts[1] != 11U) {
@@ -111,7 +111,7 @@ MatchAdvanceResult advanceMatch(
             movement.brakingIntensity < 0.0 || movement.brakingIntensity > 1.0) {
             throw std::invalid_argument("player command contains invalid movement input");
         }
-        if (command.shotRequested && (!command.shotAimPoint.isFinite() ||
+        if (command.tackleRequested && (command.tackleTargetPlayerId == 0U ||\n            command.tackleTargetPlayerId == command.playerId ||\n            !std::isfinite(command.tackleSkill) || command.tackleSkill < 0.0 || command.tackleSkill > 1.0 ||\n            !std::isfinite(command.targetControl) || command.targetControl < 0.0 || command.targetControl > 1.0 ||\n            (command.tackleType != TackleType::Standing && command.tackleType != TackleType::Sliding))) {\n            throw std::invalid_argument("tackle command is invalid");\n        }\n        if (command.shotRequested && (!command.shotAimPoint.isFinite() ||
             !std::isfinite(command.shotSpeed) || command.shotSpeed <= 0.0 ||
             !std::isfinite(command.shotLoftAngleRadians) || command.shotLoftAngleRadians < 0.0 ||
             command.shotLoftAngleRadians >= 1.5707963267948966 ||
@@ -211,6 +211,42 @@ MatchAdvanceResult advanceMatch(
             result.contactEvents.push_back(event);
         }
 
+        bool tackleApplied = false;
+        if (result.state.possession.playerId) {
+            const auto ownerId = *result.state.possession.playerId;
+            for (const auto& [tacklerId, tackleCommand] : commandByPlayer) {
+                if (!tackleCommand.tackleRequested || tackleCommand.tackleTargetPlayerId != ownerId) continue;
+                const auto tackler = std::find_if(result.state.players.begin(), result.state.players.end(),
+                    [tacklerId](const MatchPlayerState& player) { return player.id == tacklerId; });
+                const auto target = std::find_if(result.state.players.begin(), result.state.players.end(),
+                    [ownerId](const MatchPlayerState& player) { return player.id == ownerId; });
+                if (tackler == result.state.players.end() || target == result.state.players.end() ||
+                    tackler->teamId == target->teamId) {
+                    throw std::invalid_argument("tackle must target the opposing possession owner");
+                }
+                auto tackle = attemptBallTackle({
+                    tackler->id, target->id, tackler->teamId, target->teamId,
+                    tackleCommand.tackleType,
+                    {tackler->motion.position.x, tackler->motion.position.y, config.groundHeight},
+                    {target->motion.position.x, target->motion.position.y, config.groundHeight},
+                    result.state.ball.sphere.center, result.state.ball.velocity,
+                    {tackler->motion.velocity.x, tackler->motion.velocity.y, 0.0},
+                    {target->motion.velocity.x, target->motion.velocity.y, 0.0},
+                    tackler->motion.headingRadians, tackleCommand.tackleSkill,
+                    tackleCommand.targetControl, 1.0 / result.state.ball.inverseMass,
+                    config.tackling
+                });
+                result.tacklingEvents.push_back(tackle);
+                if (tackle.successful) {
+                    result.state.ball.velocity = tackle.ball.velocity;
+                    result.state.possession.playerId.reset();
+                    result.state.dribbling = {};
+                    result.state.lastTouchPlayerId = tackler->id;
+                    tackleApplied = true;
+                }
+            }
+        }
+
         bool passApplied = false;
         if (result.state.possession.playerId) {
             const auto passerCommand = commandByPlayer.find(*result.state.possession.playerId);
@@ -245,7 +281,7 @@ MatchAdvanceResult advanceMatch(
         }
 
         bool shotApplied = false;
-        if (!passApplied && result.state.possession.playerId) {
+        if (!tackleApplied && !passApplied && result.state.possession.playerId) {
             const auto shooterCommand = commandByPlayer.find(*result.state.possession.playerId);
             if (shooterCommand != commandByPlayer.end() && shooterCommand->second.shotRequested) {
                 const auto shooter = std::find_if(result.state.players.begin(), result.state.players.end(),
@@ -306,7 +342,7 @@ MatchAdvanceResult advanceMatch(
         }
         BallPossessionConfig possessionConfig = config.possession;
         possessionConfig.ballMass = 1.0 / result.state.ball.inverseMass;
-        if (!passApplied && !shotApplied) {
+        if (!tackleApplied && !passApplied && !shotApplied) {
             const auto possession = updateBallPossession({
                 result.state.possession,
                 result.state.ball.sphere.center,
