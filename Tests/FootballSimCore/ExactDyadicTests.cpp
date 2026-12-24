@@ -132,6 +132,19 @@ int main() {
 
     // Deterministic bounded property corpus. The oracle aligns integer
     // significands independently, then canonicalizes the exact result.
+    // Test-only canonicalization deliberately avoids production normalize()/lsb().
+    const auto canonicalizeOracle = [](ExactDyadic value) {
+        if (value.significand == 0) {
+            value.exponent2 = 0;
+            return value;
+        }
+        while ((value.significand % 2) == 0) {
+            value.significand /= 2;
+            ++value.exponent2;
+        }
+        value.negativeZero = false;
+        return value;
+    };
     const auto sameCanonical = [](const auto& actual, const auto& expected) {
         return actual.hasValue() &&
             actual.value.significand == expected.significand &&
@@ -164,14 +177,14 @@ int main() {
         const ExactDyadic addend{c, ec, false};
 
         const auto commonAB = ea < eb ? ea : eb;
-        const ExactDyadic expectedSum = normalize({
+        const ExactDyadic expectedSum = canonicalizeOracle({
             (BigInt(a) << static_cast<std::size_t>(ea - commonAB)) +
                 (BigInt(b) << static_cast<std::size_t>(eb - commonAB)),
             commonAB, false});
         expect(sameCanonical(addExact(lhs, rhs), expectedSum),
                "property corpus: exact addition matches integer oracle");
 
-        const ExactDyadic expectedDifference = normalize({
+        const ExactDyadic expectedDifference = canonicalizeOracle({
             (BigInt(a) << static_cast<std::size_t>(ea - commonAB)) -
                 (BigInt(b) << static_cast<std::size_t>(eb - commonAB)),
             commonAB, false});
@@ -179,13 +192,13 @@ int main() {
                "property corpus: exact subtraction matches integer oracle");
 
         const bool expectedProductNegativeZero = (a == 0 || b == 0) && ((a < 0) != (b < 0));
-        const ExactDyadic expectedProduct = normalize({BigInt(a) * BigInt(b), ea + eb, expectedProductNegativeZero});
+        const ExactDyadic expectedProduct = canonicalizeOracle({BigInt(a) * BigInt(b), ea + eb, expectedProductNegativeZero});
         expect(sameCanonical(multiplyExact(lhs, rhs), expectedProduct),
                "property corpus: exact multiplication matches integer oracle");
 
         const auto productExponent = ea + eb;
         const auto commonFma = productExponent < ec ? productExponent : ec;
-        const ExactDyadic expectedFma = normalize({
+        const ExactDyadic expectedFma = canonicalizeOracle({
             ((BigInt(a) * BigInt(b)) << static_cast<std::size_t>(productExponent - commonFma)) +
                 (BigInt(c) << static_cast<std::size_t>(ec - commonFma)),
             commonFma, false});
