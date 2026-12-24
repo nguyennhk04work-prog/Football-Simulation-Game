@@ -62,6 +62,17 @@ class ArtworkPipelineRegistryTests(unittest.TestCase):
         self.assertEqual(reclaimed["job_id"], job_id)
         self.assertEqual(reclaimed["attempts"], 2)
 
+    def test_worker_can_renew_only_its_unexpired_lease(self):
+        self.asset()
+        job_id = REGISTRY.enqueue_job(self.db, "player-messi-event-1", "render", "template-v1")
+        now = time.time() + 1
+        REGISTRY.claim_job(self.db, "worker-a", lease_seconds=5, now=now)
+        renewed_until = REGISTRY.renew_lease(self.db, job_id, "worker-a",
+                                             lease_seconds=60, now=now + 2)
+        self.assertEqual(renewed_until, now + 62)
+        with self.assertRaisesRegex(RuntimeError, "unowned"):
+            REGISTRY.renew_lease(self.db, job_id, "worker-b", now=now + 3)
+
     def test_retry_backoff_and_attempt_limit(self):
         self.asset()
         job_id = REGISTRY.enqueue_job(self.db, "player-messi-event-1", "ingest", "url-v1",
