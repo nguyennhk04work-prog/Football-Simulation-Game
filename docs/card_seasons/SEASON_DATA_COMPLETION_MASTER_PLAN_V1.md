@@ -45,7 +45,7 @@ This document does not authorize any family, player, profile, numerical rating, 
 | Competitions and editions | Competition ID, edition/season ID, governing body, dates, stage, eligibility and team scope | Governing-body records | Complete competition/edition catalog not present in current data export |
 | Players | Stable player ID, canonical name, aliases, date/place only where permitted and necessary, nationality, position history, team links, identity evidence | Official roster, club/federation records and reputable corroboration | No populated source-backed PSCIS export in repository |
 | Player season profiles | Player, exact season/edition, club/national team, appearances/role, position, transfers, match scope, purpose, strengths, limitations, comparisons | Season-specific sources and match evidence per material claim | No populated set of approved profiles |
-| Player attributes | Approved attribute key, definition, unit/scale, supported positions, valid evidence type, data version | Approved attribute catalog and rating/data methodology | AUD-002 draft coverage is not equivalent to an approved production catalog; no new keys/scales/OVR weights |
+| Player attributes | Approved attribute key, definition, unit/scale, supported positions, valid evidence type, data version | Approved attribute catalog and rating/data methodology | 88-row registry exists; all 88 rows remain `PENDING_DECOMPOSITION`, `data_shape/unit_code=TBD`, runtime `NOT_AUTHORIZED`, OVR `EXCLUDED_BY_DEFAULT`. DOC-020..033 provide 88/88 candidate briefs, not approved measurement contracts |
 | DNA mappings | Exactly nine group keys, claim, behavior hypothesis, sample window, strengths, limitations, counter-context, evidence and confidence | Claim-level evidence and reviewer decision | Existing guide is conceptual; player-season mappings are not populated |
 | Specialty/hidden traits | Existing approved trait ID, tier, trigger/scope/effect/counterplay only as authorized by DEC-020 and governing contract | Approved trait registry and scenario tests | Do not invent triggers/effects or treat tiers as OVR boosts |
 | Manager identities | Stable manager ID, aliases, career/team links, tenure dates | Official appointment/club records and corroboration | No populated canonical manager catalog shown |
@@ -162,7 +162,7 @@ No arbitrary target count should be called “complete.” Define the supported 
 11. Only then unblock the ten real player-card image previews.
 12. Only after user approval of the ten previews may scale optimization for hundreds of thousands of images begin.
 
-## 11. Explicit external dependencies
+## 11. Artwork-selection boundary (DOC-095)\n\nDOC-095 is an owner-confirmed baseline for selecting real player/manager photos: correct identity and moment outrank pose and aesthetics; no AI replacement of face/body/pose; retain source/derivative traceability and follow the documented crop/segmentation rules. DOC-095 states that rights clearance is not a blocker for the current personal prototype workflow and does not make a legal exemption claim. Do not incorrectly turn commercial rights clearance into a data-completion blocker for the personal prototype; still record source provenance and do not infer permission for commercial release. Artwork testing remains deferred by the user's requested sequence, not because DOC-095 itself is unfinished.\n\n## 12. Explicit external dependencies
 
 The repository does not currently contain a complete populated, source-backed PSCIS export. The adapter and selector validate/transform records supplied to them; they do not discover or prove the truth of all historical football data by themselves.
 
@@ -175,15 +175,15 @@ External data acquisition may require:
 
 Do not bypass these dependencies by fabricating data, scraping restricted systems, or treating synthetic test fixtures as production records.
 
-## 12. Current status at creation
+## 13. Current status at creation
 
 - Structural framework: substantially drafted in PR63/PR65.
 - Source-backed populated PSCIS player/season/variant export: **not present / blocking**.
-- Complete approved attribute catalog: **not established by the currently inspected documents**.
+- Attribute measurement registry: **88/88 candidate rows and 88/88 candidate briefs exist; 88/88 remain pending decomposition/approval, with TBD shape/units and no runtime/OVR authorization**.
 - Approved release-family taxonomy: **not established; examples remain example_only**.
 - Populated player-season profiles: **not established**.
 - Populated manager identities/tenures/season profiles: **not established**.
-- Ten verified player photo assets: **not present / blocking**.
+- Ten verified player photo assets: **not yet assembled for the preview gate; DOC-095 selection baseline exists**.
 - Ten-card preview generation: **intentionally deferred**.
 - Mass image optimization: **intentionally deferred**.
 
