@@ -90,8 +90,9 @@ void UFootballSimMatchHUD::RefreshFromSimulation(const float DeltaTime)
     if(ReceiverIndicatorText)
     {
         const int32 ReceiverId=Match->GetSelectedPassReceiverId();
-        ReceiverIndicatorText->SetText(ReceiverId>0
-            ? FText::FromString(FString::Printf(TEXT("PASS TARGET  #%02d  [R]"),ReceiverId))
+        const float ReceiverDistance=Match->GetSelectedPassReceiverDistanceMeters();
+        ReceiverIndicatorText->SetText(ReceiverId>0 && ReceiverDistance>=0.0f
+            ? FText::FromString(FString::Printf(TEXT("PASS TARGET  #%02d  ·  %.1f m  [R]"),ReceiverId,ReceiverDistance))
             : FText::FromString(TEXT("PASS TARGET  —")));
     }
     APlayerController* Owner=GetOwningPlayer();

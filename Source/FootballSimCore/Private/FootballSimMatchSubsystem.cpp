@@ -60,6 +60,23 @@ FVector UFootballSimMatchSubsystem::GetSelectedPassReceiverWorldPosition() const
                    Receiver->motion.position.y * 100.0, 125.0);
 }
 
+float UFootballSimMatchSubsystem::GetSelectedPassReceiverDistanceMeters() const
+{
+    if (!MatchState.IsValid() || SelectedPassReceiverId == 0U)
+        return -1.0f;
+    const auto Current = std::find_if(MatchState->players.begin(), MatchState->players.end(),
+        [this](const footballsim::MatchPlayerState& P)
+        { return P.id == HumanPlayerId && P.teamId == 0U && !P.sentOff; });
+    const auto Receiver = std::find_if(MatchState->players.begin(), MatchState->players.end(),
+        [this](const footballsim::MatchPlayerState& P)
+        { return P.id == SelectedPassReceiverId && P.teamId == 0U && !P.sentOff; });
+    if (Current == MatchState->players.end() || Receiver == MatchState->players.end())
+        return -1.0f;
+    const double Dx = Receiver->motion.position.x - Current->motion.position.x;
+    const double Dy = Receiver->motion.position.y - Current->motion.position.y;
+    return static_cast<float>(std::sqrt(Dx * Dx + Dy * Dy));
+}
+
 void UFootballSimMatchSubsystem::SetHumanMovementInput(
     const float MoveX, const float MoveY, const float Braking, const bool bSprint)
 {
