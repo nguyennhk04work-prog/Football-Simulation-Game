@@ -1,0 +1,68 @@
+import importlib.util
+import tempfile
+import unittest
+from pathlib import Path
+
+MODULE = Path(__file__).parents[1] / "discover_artwork.py"
+SPEC = importlib.util.spec_from_file_location("artwork_discovery", MODULE)
+DISCOVERY = importlib.util.module_from_spec(SPEC)
+SPEC.loader.exec_module(DISCOVERY)
+
+
+class ArtworkDiscoveryTests(unittest.TestCase):
+    def test_query_contains_subject_moment_and_season(self):
+        query = DISCOVERY.build_query("Lionel Messi", "2011 Champions League final", "LEG")
+        self.assertIn("Lionel Messi", query)
+        self.assertIn("2011 Champions League final", query)
+        self.assertIn("LEG", query)
+
+    def test_candidate_score_prefers_subject_and_moment_match(self):
+        good = {"title": "Lionel Messi Barcelona 2011 Champions League final", "description": "",
+                "width": 1800, "height": 1200}
+        weak = {"title": "Football match", "description": "", "width": 400, "height": 300}
+        self.assertGreater(DISCOVERY.candidate_score(good, "Lionel Messi", "2011 Champions League final"),
+                           DISCOVERY.candidate_score(weak, "Lionel Messi", "2011 Champions League final"))
+
+    def test_discovery_deduplicates_and_stages_as_candidate(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            def fake_commons(query, limit):
+                return [
+                    {"provider": "wikimedia_commons", "title": "Lionel Messi 2011", "pageUrl": "https://commons.wikimedia.org/wiki/File:X",
+                     "imageUrl": "https://upload.wikimedia.org/x.jpg", "width": 120, "height": 180,
+                     "photographer": None, "license": "CC", "description": "Barcelona"},
+                    {"provider": "wikimedia_commons", "title": "Duplicate", "pageUrl": "https://commons.wikimedia.org/wiki/File:Y",
+                     "imageUrl": "https://upload.wikimedia.org/x.jpg", "width": 120, "height": 180,
+                     "photographer": None, "license": "CC", "description": ""},
+                ]
+            def fake_openverse(query, limit): return []
+            def fake_download(url, path):
+                path.parent.mkdir(parents=True, exist_ok=True)
+                path.write_bytes(b"fake-image")
+                return {"format": "jpeg", "extension": ".jpg", "width": 120, "height": 180,
+                        "sha256": "a" * 64, "bytes": 10}
+            original = DISCOVERY.download_image
+            DISCOVERY.download_image = fake_download
+            try:
+                report = DISCOVERY.discover("Lionel Messi", "player-messi", "2011", "LEG",
+                                            Path(tmp), providers=("commons",),
+                                            commons_fn=fake_commons, openverse_fn=fake_openverse)
+            finally:
+                DISCOVERY.download_image = original
+            self.assertEqual(report["found"], 1)
+            self.assertEqual(report["staged"][0]["provider"], "wikimedia_commons")
+            import json
+            metadata = json.loads(Path(report["staged"][0]["metadata"]).read_text())
+            self.assertEqual(metadata["status"], "candidate")
+            self.assertFalse(metadata["validation"]["sourceIdentityReviewed"])
+            self.assertFalse(metadata["validation"]["momentReviewed"])
+
+    def test_non_https_download_url_rejected(self):
+        with self.assertRaises(ValueError):
+            DISCOVERY.download_image("http://example.com/a.jpg", Path("unused.jpg"))
+
+    def test_slug_is_stable_and_safe(self):
+        self.assertEqual(DISCOVERY.slug("../Lionel Messi"), "lionel-messi")
+
+
+if __name__ == "__main__":
+    unittest.main()
