@@ -71,6 +71,16 @@ int main() {
     expect(fused.value.significand == 1 && fused.value.exponent2 == 0,
            "exact fused multiply-add preserves cancellation result");
 
+    const auto fusedExponentAlignment = fusedMultiplyAddExact(
+        {3, 2, false}, {5, -1, false}, {-31, 0, false});
+    expect(fusedExponentAlignment.hasValue(), "FMA aligns distinct dyadic exponents exactly");
+    expect(fusedExponentAlignment.value.significand == -1 && fusedExponentAlignment.value.exponent2 == 0,
+           "FMA exponent alignment produces exact negative unit");
+
+    const auto fusedExactZero = fusedMultiplyAddExact({3, 0, false}, {5, 0, false}, {-15, 0, false});
+    expect(fusedExactZero.hasValue() && fusedExactZero.value.significand == 0,
+           "FMA exact cancellation produces zero");
+
     const auto fusedNegative = fusedMultiplyAddExact({-3, 1, false}, {5, 0, false}, {1, 0, false});
     expect(fusedNegative.hasValue(), "negative exact fused multiply-add succeeds");
     expect(fusedNegative.value.significand == -29 && fusedNegative.value.exponent2 == 0,
