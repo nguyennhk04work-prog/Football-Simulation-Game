@@ -1,6 +1,7 @@
 #!/usr/bin/env python3
 """Run resumable, rate-limited artwork discovery for a player/manager batch."""
 import argparse
+import hashlib
 import json
 import sys
 import time
@@ -14,7 +15,12 @@ from discover_artwork import discover
 
 
 def _target_key(target):
-    return (target.get("subjectType", "player"), target.get("subjectId"))
+    canonical = {key: target.get(key) for key in (
+        "subjectName", "subjectId", "moment", "seasonLabel", "seasonProfileId", "cardVariantId"
+    )}
+    canonical["subjectType"] = target.get("subjectType", "player")
+    encoded = json.dumps(canonical, sort_keys=True, ensure_ascii=False, separators=(",", ":"))
+    return hashlib.sha256(encoded.encode("utf-8")).hexdigest()
 
 
 def run_batch(targets, asset_root, limit=20, providers=("commons", "openverse"),
@@ -34,10 +40,12 @@ def run_batch(targets, asset_root, limit=20, providers=("commons", "openverse"),
     if resume and report_file.is_file():
         previous = json.loads(report_file.read_text(encoding="utf-8"))
         for item in previous.get("results", []):
-            if "error" not in item and item.get("subjectId"):
-                prior[(item.get("subjectType", "player"), item["subjectId"])] = item
+            fingerprint = item.get("targetFingerprint")
+            if "error" not in item and fingerprint:
+                prior[fingerprint] = item
 
     results = []
+    seen_identities = set()
     for index, target in enumerate(targets):
         if not isinstance(target, dict):
             results.append({"index": index, "error": "target must be a JSON object"})
@@ -53,9 +61,15 @@ def run_batch(targets, asset_root, limit=20, providers=("commons", "openverse"),
             results.append({"index": index, "subjectId": target["subjectId"],
                             "error": "subjectType must be player or manager"})
             continue
-        key = _target_key(target)
-        if key in prior:
-            results.append({**prior[key], "resumed": True})
+        identity = (subject_type, target["subjectId"])
+        if identity in seen_identities:
+            results.append({"index": index, "subjectId": target["subjectId"],
+                            "error": "duplicate canonical subject identity in batch"})
+            continue
+        seen_identities.add(identity)
+        fingerprint = _target_key(target)
+        if fingerprint in prior:
+            results.append({**prior[fingerprint], "resumed": True})
             continue
         try:
             result = discover_fn(
@@ -75,6 +89,12 @@ def run_batch(targets, asset_root, limit=20, providers=("commons", "openverse"),
                 metadata_path.write_text(json.dumps(metadata, indent=2, ensure_ascii=False), encoding="utf-8")
             result["subjectType"] = subject_type
             result["subjectId"] = target["subjectId"]
+            result["subjectName"] = target["subjectName"]
+            result["moment"] = target["moment"]
+            result["seasonLabel"] = target.get("seasonLabel", "")
+            result["seasonProfileId"] = target.get("seasonProfileId")
+            result["cardVariantId"] = target.get("cardVariantId")
+            result["targetFingerprint"] = fingerprint
             results.append(result)
         except Exception as exc:
             results.append({"index": index, "subjectId": target["subjectId"], "subjectType": subject_type,
