@@ -23,6 +23,7 @@ void expect(const bool condition, const std::string_view message) {
 
 int main() {
     const ResourceLimits tinyLimits{4U, 64U};
+    const ResourceLimits narrowLimits{64U, 3U};
     const auto normalized = normalize({-40, -7, false});
     expect(normalized.significand == -5, "normalization removes trailing binary zeros");
     expect(normalized.exponent2 == -4, "normalization transfers zeros into exponent");
@@ -97,7 +98,6 @@ int main() {
     const auto limited = addExact({1, 100, false}, {1, 0, false}, tinyLimits);
     expect(limited.error == NumericalError::ResourceLimitExceeded, "oversized alignment reports resource failure");
 
-    const ResourceLimits narrowLimits{64U, 3U};
     const auto oversizedRightPassthrough = addExact({0, 0, false}, {8, 0, false}, narrowLimits);
     expect(oversizedRightPassthrough.error == NumericalError::ResourceLimitExceeded,
            "zero plus oversized significand respects significand resource limit");
