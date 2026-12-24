@@ -4,6 +4,7 @@
 #include "FootballSimCore/PlayerMotion.h"
 #include "FootballSimCore/BallPossession.h"
 #include "FootballSimCore/BallDribble.h"
+#include "FootballSimCore/BallPassing.h"
 
 #include <cstddef>
 #include <cstdint>
@@ -41,6 +42,11 @@ struct MatchPlayerCommand {
     std::uint64_t playerId{};
     MovementInput movement{};
     bool dribbleRequested{};
+    bool passRequested{};
+    std::uint64_t receiverId{};
+    PassType passType{PassType::Ground};
+    double passSpeed{12.0};
+    double loftAngleRadians{0.35};
 };
 
 struct MatchRuntimeConfig {
@@ -61,6 +67,7 @@ struct MatchAdvanceResult {
     std::vector<WorldContactEvent> contactEvents{};
     std::vector<BallPossessionResult> possessionEvents{};
     std::vector<BallDribbleResult> dribblingEvents{};
+    std::vector<BallPassResult> passingEvents{};
 };
 
 // Advances a validated 11-v-11 roster with deterministic fixed-step player

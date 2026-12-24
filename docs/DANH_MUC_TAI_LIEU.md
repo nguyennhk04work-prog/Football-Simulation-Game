@@ -239,3 +239,5 @@ Các tài liệu DOC-017 đến DOC-043 là hồ sơ phân tích/kiểm thử b�
 | DOC-106 | DOC-106_UNIFIED_MATCH_RUNTIME_M0.md | Runtime fixed-step 11-v-11, tích hợp chuyển động cầu thủ, bóng và contact timeline | IMPLEMENTED — CI PR #61 PASS |
 | DOC-107 | DOC-107_BALL_POSSESSION_FIRST_TOUCH.md | Quyền kiểm soát bóng, acquisition/retention/release và first-touch response | IMPLEMENTED — CI PR #61 PASS |
 | DOC-108 | DOC-108_BALL_DRIBBLING_CARRYING_M2.md | Timed touch, forward/lateral anchor, ball carrying và loss-of-control gates | IMPLEMENTED CANDIDATE — CI VALIDATION PENDING |
+
+| DOC-109 | DOC-109_BALL_PASSING_M3.md | Chuyền sệt/bổng, hướng và vận tốc chuyền, mục tiêu đồng đội, giải phóng quyền kiểm soát | IMPLEMENTED CANDIDATE — CI VALIDATION PENDING |

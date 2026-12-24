@@ -125,6 +125,29 @@ void testCommandValidation() {
             {{1U, {{std::numeric_limits<double>::quiet_NaN(), 0.0}, {}, 0.0}}});
     }, "runtime validates commands even when no fixed substep is ready");
 }
+void testRuntimeExecutesGroundPassAndClearsOwnership() {
+    MatchState state = makeState();
+    state.possession.playerId = state.players.front().id;
+    state.dribbling.playerId = state.players.front().id;
+    state.ball.sphere.center = {0.0, 0.0, 1.0};
+    const auto result = advanceMatch(state, 1.0 / 60.0,
+        {{state.players.front().id, {}, false, true, state.players[1].id,
+          PassType::Ground, 10.0, 0.35}});
+    expect(result.passingEvents.size() == 1U, "runtime emits pass event");
+    expect(result.passingEvents.front().receiverId == state.players[1].id,
+           "runtime resolves requested teammate");
+    expect(!result.state.possession.playerId, "pass releases possession");
+    expect(!result.state.dribbling.playerId, "pass ends dribbling state");
+    near(result.state.ball.velocity.y, 0.0, "runtime launches pass toward receiver");
+}
+void testRuntimeRejectsOpponentPassTarget() {
+    MatchState state = makeState();
+    state.possession.playerId = state.players.front().id;
+    throws([&] {
+        (void)advanceMatch(state, 1.0 / 60.0,
+            {{state.players.front().id, {}, false, true, state.players[11].id}});
+    }, "runtime rejects pass to opponent");
+}
 void testRuntimeDribbleCommandStartsBallCarry() {
     MatchState state = makeState();
     state.ball.sphere.center = {0.72, 0.0, 0.5};
@@ -149,6 +172,8 @@ int main() {
     testRuntimeAcquiresPossessionAndEmitsFirstTouchEvent();
     testRuntimeRejectsPossessionOwnerOutsideRoster();
     testRuntimeDribbleCommandStartsBallCarry();
+    testRuntimeExecutesGroundPassAndClearsOwnership();
+    testRuntimeRejectsOpponentPassTarget();
     testCommandValidation();
     if (failures != 0) { std::cerr << failures << " test assertion(s) failed\n"; return 1; }
     std::cout << "Match runtime: all tests passed\n";
