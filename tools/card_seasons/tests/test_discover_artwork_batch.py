@@ -58,6 +58,35 @@ class ArtworkBatchTests(unittest.TestCase):
             self.assertEqual(saved["failedCount"], 1)
             self.assertEqual(saved["completedCount"], 1)
 
+
+    def test_resume_retries_when_target_moment_changes(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            calls = []
+            def fake_discover(name, sid, moment, season, asset_root, limit, providers, profile, variant):
+                calls.append(moment)
+                return {"subject": name, "moment": moment, "found": 0, "staged": []}
+            first = [{"subjectName": "Player A", "subjectId": "p-a", "moment": "Final 2011"}]
+            changed = [{"subjectName": "Player A", "subjectId": "p-a", "moment": "Final 2015"}]
+            BATCH.run_batch(first, root, providers=("commons",), delay_seconds=0, discover_fn=fake_discover)
+            BATCH.run_batch(changed, root, providers=("commons",), delay_seconds=0,
+                            resume=True, discover_fn=fake_discover)
+            self.assertEqual(calls, ["Final 2011", "Final 2015"])
+
+    def test_duplicate_canonical_subject_identity_is_rejected(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            calls = []
+            def fake_discover(name, sid, moment, season, asset_root, limit, providers, profile, variant):
+                calls.append(sid)
+                return {"found": 0, "staged": []}
+            targets = [
+                {"subjectName": "Player A", "subjectId": "p-a", "moment": "Final 2011"},
+                {"subjectName": "Player A", "subjectId": "p-a", "moment": "Final 2015"}
+            ]
+            result = BATCH.run_batch(targets, Path(tmp), providers=("commons",), delay_seconds=0,
+                                     discover_fn=fake_discover)
+            self.assertEqual(calls, ["p-a"])
+            self.assertIn("duplicate canonical subject identity", result["results"][1]["error"])
     def test_rejects_negative_or_excessive_delay(self):
         with tempfile.TemporaryDirectory() as tmp:
             with self.assertRaisesRegex(ValueError, "delay_seconds"):
