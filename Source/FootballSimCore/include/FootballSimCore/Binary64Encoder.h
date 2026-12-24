@@ -5,6 +5,7 @@
 
 #include <cstddef>
 #include <cstdint>
+#include <stdexcept>
 
 namespace footballsim::numerics {
 namespace detail {
@@ -77,6 +78,18 @@ struct RoundedInteger {
     const RoundingMode mode = RoundingMode::NearestTiesToEven,
     const ResourceLimits& limits = {}) {
     try {
+        switch (mode) {
+            case RoundingMode::NearestTiesToEven:
+            case RoundingMode::TowardZero:
+            case RoundingMode::TowardPositive:
+            case RoundingMode::TowardNegative:
+                break;
+            default:
+                return {{}, NumericalError::InvalidArgument};
+        }
+        if (!exponentWithinLimit(input.exponent2, limits)) {
+            return {{}, NumericalError::ResourceLimitExceeded};
+        }
         constexpr std::uint64_t signMask = UINT64_C(0x8000000000000000);
         constexpr std::uint64_t fractionMask = UINT64_C(0x000fffffffffffff);
         constexpr std::uint64_t hiddenBit = UINT64_C(1) << 52U;
@@ -176,6 +189,8 @@ struct RoundedInteger {
         }
         return {{sign | rounded.convert_to<std::uint64_t>(), static_cast<IEEEStatus>(statusBits)},
                 NumericalError::None};
+    } catch (const std::length_error&) {
+        return {{}, NumericalError::ResourceLimitExceeded};
     } catch (const std::bad_alloc&) {
         return {{}, NumericalError::AllocationFailure};
     }
