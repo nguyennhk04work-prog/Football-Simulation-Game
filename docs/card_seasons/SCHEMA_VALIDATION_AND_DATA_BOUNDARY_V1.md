@@ -61,15 +61,16 @@ Family entries can remain example_only or proposed_for_review. approved_for_rele
 - JSON Schema draft 2020-12.
 - Existing CI dependency jsonschema==4.23.0 is reused.
 - validate_season_identity_schemas.py checks schema meta-validity and all example fixtures.
-- Unit tests cover schema compilation, valid season profile, competition-parent requirement, forbidden competition fields on season profiles and rejection of unknown DNA group keys.
-- The CI workflow runs schema validation and unittest discovery.
+- validate_season_identity_bundle.py checks cross-record links in a five-file JSON export bundle.
+- Unit tests cover schema compilation, valid season profile, competition-parent requirement, forbidden competition fields on season profiles, rejection of unknown DNA group keys, same-player/same-season parent linkage, competition-season membership, dangling evidence references and required bundle files.
+- The CI workflow runs schema validation, cross-record bundle validation and unittest discovery.
 
-CI passing proves schema/fixture validation only. It does not prove SQL constraints, migration, referential integrity, evidence truth, scientific validity, rating correctness or runtime integration.
+CI passing proves schema/fixture validation and cross-record consistency against the supplied JSON export bundle only. It does not prove SQL constraints, migration, database FK enforcement, evidence truth, scientific validity, rating correctness or runtime integration.
 
 ## 8. Next physical-data gates
 
-1. Cross-record validator for same-player/same-season parent linkage and CompetitionSeason membership.
-2. Approved canonical Player, Manager, Club/NationalTeam, Season, CompetitionSeason and ManagerTenure IDs.
+1. Replace synthetic identity-bundle fixtures with a source-backed export from the approved canonical catalog.
+2. Approve canonical Player, Manager, Club/NationalTeam, Season, CompetitionSeason and ManagerTenure IDs.
 3. Attribute catalog coverage review for all 88 AUD-002 draft entries; no binding until approved.
 4. DB engine decision, DDL, unique/FK/check constraints and migration tests.
 5. Import and rollback tests with immutable version snapshots.
