@@ -128,8 +128,8 @@ void testCommandValidation() {
 void testRuntimeTackleWinsPossessionAndAppliesImpulse() {
     MatchState state = makeState();
     state.possession.playerId = state.players[0].id;
-    state.ball.sphere.center = {0.0, 0.0, 0.5};
-    state.players[11].motion.position = {0.0, -0.7};
+    state.ball.sphere.center = {0.5, 0.0, 0.5};
+    state.players[11].motion.position = {0.5, -0.7};
     state.players[11].motion.headingRadians = 1.5707963267948966;
     const auto result = advanceMatch(state, 1.0 / 60.0,
         {{state.players[11].id, {}, false, false, 0U, PassType::Ground, 12.0, 0.35,
