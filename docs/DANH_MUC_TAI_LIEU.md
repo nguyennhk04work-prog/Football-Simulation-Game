@@ -1,7 +1,7 @@
 # DOC-009 — Danh mục tài liệu chuẩn của dự án
 
 - **Mã tài liệu:** DOC-009
-- **Phiên bản:** 1.5.33
+- **Phiên bản:** 1.5.34
 - **Trạng thái:** ĐÃ XÁC MINH
 - **Ngày cập nhật:** 2026-12-24
 - **Định nghĩa:** Danh mục tra cứu tài liệu chính thức trong kho dự án.
@@ -178,3 +178,6 @@ Các tài liệu DOC-017 đến DOC-043 là hồ sơ phân tích/kiểm thử b�
 
 
 - Card Seasons Artwork Pipeline foundation: JSON Schema tại `schemas/card_seasons/artwork_asset.schema.json`; validator Python standard-library tại `tools/card_seasons/validate_artwork_asset.py`; unit tests tại `tools/card_seasons/tests/`; hướng dẫn tại `tools/card_seasons/README.md`. Đây là implementation slice đầu tiên; chưa có CI workflow, image authenticity/perceptual duplicate, rendition generator hoặc Unreal import adapter.
+
+
+- Card Seasons Artwork Validation CI được nâng cấp: cài dependency JSON Schema cố định, kiểm tra schema Draft 2020-12 và bổ sung test metadata hợp lệ/unknown-property rejection. Semantic/file validator vẫn độc lập; CI chưa xác nhận image decoding đầy đủ, duplicate detection, rendition generation hoặc Unreal import.
