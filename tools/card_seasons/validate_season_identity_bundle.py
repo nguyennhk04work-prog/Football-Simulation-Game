@@ -23,6 +23,7 @@ FILES = {
 
 def load_array(path: Path, label: str, errors: list[str]) -> list[dict[str, Any]]:
     if not path.exists():
+        errors.append(f"{path}: required bundle file is missing")
         return []
     try:
         value = json.loads(path.read_text(encoding="utf-8"))
