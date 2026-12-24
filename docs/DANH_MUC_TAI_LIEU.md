@@ -26,3 +26,5 @@ Tài liệu điều phối:
 | DOC-124 | DOC-124_2026_27_SQUAD_SOURCE_QUALITY_ANOMALY_REVIEW.md | Audit chất lượng nguồn roster Serie A 2026/27; phát hiện tín hiệu bất nhất trên trang Roma và đặt hold trước khi nhập player candidates | SOURCE-QUALITY HOLD — INDEPENDENT CORROBORATION REQUIRED |
 
 | DOC-125 | DOC-125_PREMIER_LEAGUE_FIRST_TEAM_SQUAD_CANDIDATE_PILOT.md | Pilot nhập 22 tên cầu thủ từ mục Arsenal first-team trong danh sách squad PL 2026/27; giữ trạng thái candidate, không xác nhận đăng ký hoặc canonical ID | CANDIDATE INTAKE — CROSSWALK AND ELIGIBILITY REVIEW PENDING |
+
+| DOC-126 | DOC-126_ARSENAL_PLAYER_IDENTITY_CROSSWALK_CANDIDATE_REVIEW.md | Đối chiếu 22 tên Arsenal với squad page, squad-number article và player profile IDs của Premier League; giữ provider IDs ở trạng thái candidate, chưa canonical | PROVIDER-NATIVE CROSSWALK CANDIDATES — INDEPENDENT CLUB REVIEW OPEN |
