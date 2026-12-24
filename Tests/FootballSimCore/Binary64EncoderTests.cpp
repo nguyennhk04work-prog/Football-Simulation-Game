@@ -204,5 +204,12 @@ int main() {
                zeroIgnoresExponent.value.bits == UINT64_C(0x8000000000000000),
            "zero encoding ignores noncanonical exponent and preserves negative zero");
 
+    ResourceLimits intermediateExponentLimit{};
+    intermediateExponentLimit.maxExponentBits = 3U;
+    const auto oversizedUnbiasedExponent = encodeBinary64(
+        {2, 7, false}, RoundingMode::NearestTiesToEven, intermediateExponentLimit);
+    expect(oversizedUnbiasedExponent.error == NumericalError::ResourceLimitExceeded,
+           "encoder rejects unbiased exponent growth beyond configured exponent cap");
+
     return failures == 0 ? 0 : 1;
 }
