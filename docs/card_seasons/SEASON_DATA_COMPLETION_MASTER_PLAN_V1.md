@@ -1,0 +1,190 @@
+# Season Data Completion — Master Plan v1
+
+- Date: 2026-12-24
+- Status: **DATA COMPLETION WORKING CONTRACT — NOT A CLAIM THAT DATA IS POPULATED**
+- Branch: `data/season-catalog-completion-v1-20261224`
+- Depends on: DOC-011, DOC-015/Q-001, DEC-016/018/019/020, DOC-116 preview gate, DOC-117 PSCIS export, PR65 season identity schemas and DOC-118.
+- Explicitly out of scope: artwork preview generation, mass image optimization, OVR formula changes, runtime/physics changes, new DNA taxonomy.
+
+## 1. Objective and hard sequencing rule
+
+Complete and validate the source-backed season-domain data required to design every approved card family, player season profile, manager season profile and card variant **before** starting the ten-card image test.
+
+The ten-card preview gate and all image-generation/scale-optimization work remain blocked until:
+1. the season-family and purpose registry is explicitly approved;
+2. canonical entity catalogs and crosswalks are populated;
+3. player and manager season profiles meet their evidence and completeness gates;
+4. the approved attribute/position/role vocabulary is available and versioned;
+5. card-family/variant eligibility and release policies are approved;
+6. unresolved, provisional and unavailable claims are reported rather than silently filled;
+7. the user accepts the data-completion report.
+
+This document does not authorize any family, player, profile, numerical rating, trait effect or release by itself.
+
+## 2. Authority and immutable guardrails
+
+- DOC-011 PSCIS four-layer hierarchy remains authoritative: Player → Player Season Profile → Card Variant → Card Inventory.
+- Use only the nine approved DNA groups: Technical, Physical, Cognitive, Attacking, Defensive, Goalkeeping, Ball Interaction, Movement, Form.
+- Preserve OVR range 40–99 and the approved formula, position weights and distribution. OVR 99 remains extremely rare. No recalculation or invented rating scale is authorized here.
+- Preserve Bronze/Silver/Gold specialty/hidden-trait governance. No new triggers, effects or OVR additions are invented.
+- No power creep: rarity, price, release date, newer season or premium art does not imply stronger performance.
+- Do not merge best attributes from unrelated seasons into a fictional composite.
+- Match simulation remains authoritative; card art, animation, signature moves and celebrations cannot alter match outcomes.
+- Physical/movement data must remain within the already approved runtime and physics limits.
+- Distinguish observed fact, sourced statistic, analyst interpretation, provisional claim and unavailable data.
+- Rights/likeness, source photo, kit, crest, league/competition marks and commercial use are separately reviewed.
+
+## 3. Data domains to complete
+
+| Domain | Required records / fields | Completion evidence | Current known gap |
+|---|---|---|---|
+| Season-family registry | Canonical family ID/code, name, purpose, scope, identity layer, eligibility, exclusions, evidence threshold, release cadence, retirement, owner decision | Explicit owner decision and family-specific policy | SS/TOTS/UCL/WC/LEG/EVT are examples only; none may be assumed release-approved |
+| Purpose ontology | Approved purpose keys and definitions; profile-vs-variant-vs-presentation-only boundary | Approved purpose matrix and examples | UCL competition-edition purpose unresolved; LEG and EVT boundaries unresolved |
+| Canonical football seasons | Season ID, label, start/end dates, calendar convention, supported competitions, exceptional calendar rules | Official league/federation/competition records | No complete canonical season catalog or crosswalk established |
+| Clubs and national teams | Stable IDs, official names, aliases, country, active periods, historical name changes | Official federation/club/competition sources | Canonical entity catalog/crosswalk not yet evidenced |
+| Competitions and editions | Competition ID, edition/season ID, governing body, dates, stage, eligibility and team scope | Governing-body records | Complete competition/edition catalog not present in current data export |
+| Players | Stable player ID, canonical name, aliases, date/place only where permitted and necessary, nationality, position history, team links, identity evidence | Official roster, club/federation records and reputable corroboration | No populated source-backed PSCIS export in repository |
+| Player season profiles | Player, exact season/edition, club/national team, appearances/role, position, transfers, match scope, purpose, strengths, limitations, comparisons | Season-specific sources and match evidence per material claim | No populated set of approved profiles |
+| Player attributes | Approved attribute key, definition, unit/scale, supported positions, valid evidence type, data version | Approved attribute catalog and rating/data methodology | AUD-002 draft coverage is not equivalent to an approved production catalog; no new keys/scales/OVR weights |
+| DNA mappings | Exactly nine group keys, claim, behavior hypothesis, sample window, strengths, limitations, counter-context, evidence and confidence | Claim-level evidence and reviewer decision | Existing guide is conceptual; player-season mappings are not populated |
+| Specialty/hidden traits | Existing approved trait ID, tier, trigger/scope/effect/counterplay only as authorized by DEC-020 and governing contract | Approved trait registry and scenario tests | Do not invent triggers/effects or treat tiers as OVR boosts |
+| Manager identities | Stable manager ID, aliases, career/team links, tenure dates | Official appointment/club records and corroboration | No populated canonical manager catalog shown |
+| Manager tenures/seasons | Manager, team, exact tenure/season, competitions, squad context, match samples | Official tenure records and tactical evidence | No populated manager-season dataset |
+| Manager tactical profiles | Philosophy, formations, build-up, pressing, block, transitions, width/depth, set pieces, organization, adaptation, strengths/weaknesses | Multiple representative match samples and analyst review | Schema exists; real profiles are not populated |
+| Card variants | Variant ID, source profile, family, edition/event, eligibility, identity-vs-presentation boundary, release status | Approved family policy and source profile | Existing family names remain examples; source variant records absent |
+| Rights and provenance | Source URI/archive locator, publisher, publication/event date, access date, license/rights status, permitted use, reviewer | Rights-holder/official license or documented legal review | Sporting evidence does not automatically grant image/likeness/logo rights |
+| Historical visual references | Correct player, exact season/moment, source image, crop/derivative lineage, checksum, alpha/edge QA, kit/crest rights | DOC-095 review and asset manifest | No ten real approved photo assets; image gate remains blocked |
+
+## 4. Evidence model and claim-level requirements
+
+Every material claim must have a provenance record with:
+- stable evidence ID;
+- source type and publisher;
+- source URI or archival locator;
+- publication date and event date (separate fields);
+- retrieval/access date;
+- exact claim and entity/profile scope supported;
+- relevant excerpt, timestamp, match ID or page locator;
+- confidence: verified, supported, provisional, unavailable or rejected;
+- reviewer, review date and decision rationale.
+
+Evidence hierarchy:
+1. Governing-body, competition, club, federation and official match records for registrations, dates, appearances, rosters and results.
+2. Reputable statistical providers and archived match/event data for quantitative performance, with definitions and sample windows.
+3. Full-match footage and reputable tactical analysis for role, movement, decisions and tactical behavior.
+4. Reputable contemporary reporting/interviews for context, corroborated where material.
+5. Fan databases and unsourced summaries may be discovery leads only, not sole proof for an approved claim.
+
+A source may only support claims within its actual scope. A biography does not prove a specific season role; a highlight clip does not prove season-long consistency; a photo caption does not prove player identity without corroboration.
+
+## 5. Attribute catalog completion gate
+
+Before numerical attribute mapping:
+- retrieve and inspect the governing approved attribute catalog and all related decisions;
+- reconcile every draft attribute candidate against approved taxonomy, definitions, units, scales and position applicability;
+- classify each candidate as approved, duplicate/alias, draft, rejected or unresolved;
+- record catalog version and migration/crosswalk;
+- ensure no guessed sub-attribute names or numeric ranges are introduced;
+- preserve the existing OVR formula and position weights exactly.
+
+If the authoritative attribute catalog or rating methodology cannot be found, profiles may carry qualitative, evidence-backed notes only. They must not be marked numerically complete.
+
+## 6. Player profile completeness gate
+
+A Player Season Profile is eligible for approval only when:
+- canonical player, season, club/team and competition crosswalks resolve;
+- season scope and dates are unambiguous;
+- position and role use approved vocabulary;
+- purpose statement answers context, distinctiveness, football identity and use case;
+- strengths and limitations are both evidenced;
+- each material DNA claim maps to one or more of the nine approved groups;
+- evidence windows and confidence are recorded;
+- adjacent-season comparisons avoid composite peak profiles;
+- no unapproved attribute, hidden-trait effect, OVR change or physics behavior is introduced;
+- reviewer and version history are present.
+
+A profile with missing evidence remains provisional/unavailable and cannot silently enter release.
+
+## 7. Manager profile completeness gate
+
+A Manager Season Profile is eligible only when:
+- manager identity, club/team, tenure and season IDs resolve;
+- representative match samples span the stated tactical context;
+- tactical claims separate manager instruction from player/squad constraints;
+- formations, build-up, pressing, defensive block, transitions, width/depth, set pieces and adaptation are described where evidence exists;
+- strengths, vulnerabilities and opponent counters are recorded;
+- no unsupported numerical sliders, AI multipliers or scripted outcomes are created;
+- reviewer and version history are present.
+
+## 8. Family and variant approval gate
+
+Each family must have an explicit owner decision covering:
+- sporting identity purpose and scope;
+- whether it creates/references a Player Season Profile, Card Variant or presentation-only wrapper;
+- season/competition/award/event eligibility and exclusions;
+- selection/award authority where relevant;
+- evidence threshold and confidence;
+- duplicate/overlap policy with other families;
+- gameplay effect policy (default: identity through profile only; no generic family bonus);
+- visual/rights requirements;
+- cadence, retirement and migration policy.
+
+Existing examples SS, TOTS, UCL, WC, LEG and EVT remain example_only until explicit approval. Do not silently add TOTY, ICON, Future Stars or any other family.
+
+## 9. Coverage and reporting metrics
+
+The data-completion report must publish counts and coverage, not only a narrative:
+- canonical players / players with verified identity;
+- profiles by season, competition, club/team and family eligibility;
+- profiles complete / provisional / unavailable / rejected;
+- claim-level evidence coverage by profile and DNA group;
+- attribute catalog keys approved / draft / unresolved;
+- managers, tenures and manager-season profiles with representative match evidence;
+- card variants mapped to valid profiles and approved families;
+- duplicate/conflicting IDs and unresolved crosswalks;
+- rights-cleared / restricted / unknown visual sources;
+- source freshness and review backlog.
+
+No arbitrary target count should be called “complete.” Define the supported historical scope and eligible population first, then report coverage against it.
+
+## 10. Work sequence
+
+1. Repository authority audit: locate and reconcile DOC-015/Q-001, DEC-016/018/019/020, DOC-095, DOC-101, DOC-113/115, AUD-002 and any canonical attribute/position/role catalogs. Resolve the DOC-116 numbering collision across PR63/PR64 before integration.
+2. Freeze supported scope: eras, leagues, competitions, seasons, countries, player/manager population and explicit exclusions.
+3. Approve family registry and purpose ontology.
+4. Establish canonical IDs and crosswalks for seasons, competitions/editions, clubs, national teams, players and managers.
+5. Populate and review source-backed Player and Manager records.
+6. Complete player season and manager season profiles with evidence and DNA/tactical mappings.
+7. Approve attribute catalog and any permitted quantitative ingestion without altering OVR.
+8. Populate Card Variant registry and family eligibility.
+9. Run schema, cross-record, evidence, duplicate, coverage, rights and domain QA; publish unresolved-data report.
+10. Obtain owner acceptance of the data-completion report.
+11. Only then unblock the ten real player-card image previews.
+12. Only after user approval of the ten previews may scale optimization for hundreds of thousands of images begin.
+
+## 11. Explicit external dependencies
+
+The repository does not currently contain a complete populated, source-backed PSCIS export. The adapter and selector validate/transform records supplied to them; they do not discover or prove the truth of all historical football data by themselves.
+
+External data acquisition may require:
+- user-approved source/provider selection and terms of use;
+- licensed statistical/event data where public sources are insufficient;
+- authoritative historical records and match footage;
+- image and likeness rights clearance;
+- human football-domain review for tactical interpretation and ambiguous historical records.
+
+Do not bypass these dependencies by fabricating data, scraping restricted systems, or treating synthetic test fixtures as production records.
+
+## 12. Current status at creation
+
+- Structural framework: substantially drafted in PR63/PR65.
+- Source-backed populated PSCIS player/season/variant export: **not present / blocking**.
+- Complete approved attribute catalog: **not established by the currently inspected documents**.
+- Approved release-family taxonomy: **not established; examples remain example_only**.
+- Populated player-season profiles: **not established**.
+- Populated manager identities/tenures/season profiles: **not established**.
+- Ten verified player photo assets: **not present / blocking**.
+- Ten-card preview generation: **intentionally deferred**.
+- Mass image optimization: **intentionally deferred**.
+
+This status is an inventory finding from the reviewed repository documents, not a claim that no relevant information exists outside the repository. Any external source or owner-provided dataset must be ingested, cited and reconciled before changing these statuses.
