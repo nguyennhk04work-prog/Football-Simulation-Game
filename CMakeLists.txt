@@ -28,6 +28,7 @@ add_library(football_sim_core
     Source/FootballSimCore/src/TacticalAI.cpp
     Source/FootballSimCore/src/MatchController.cpp
     Source/FootballSimCore/src/PlayerInput.cpp
+    Source/FootballSimCore/src/GameplayLoop.cpp
 )
 target_include_directories(football_sim_core PUBLIC
     Source/FootballSimCore/include
@@ -241,16 +242,6 @@ target_compile_options(player_input_tests PRIVATE
 )
 add_test(NAME player_input_tests COMMAND player_input_tests)
 
-add_library(gameplay_loop_source OBJECT
-    Source/FootballSimCore/src/GameplayLoop.cpp
-)
-target_link_libraries(gameplay_loop_source PRIVATE football_sim_core)
-target_include_directories(gameplay_loop_source PRIVATE Source/FootballSimCore/include)
-target_compile_options(gameplay_loop_source PRIVATE
-    $<$<CXX_COMPILER_ID:GNU,Clang>:-Wall;-Wextra;-Wpedantic;-Werror>
-    $<$<CXX_COMPILER_ID:MSVC>:/W4;/WX>
-)
-target_sources(football_sim_core PRIVATE $<TARGET_OBJECTS:gameplay_loop_source>)
 
 add_executable(gameplay_loop_tests Tests/FootballSimCore/GameplayLoopTests.cpp)
 target_link_libraries(gameplay_loop_tests PRIVATE football_sim_core)
