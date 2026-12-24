@@ -2,7 +2,7 @@
 
 - Version: 1.0.0
 - Date: 2026-12-24
-- Status: IMPLEMENTED CANDIDATE — EXACT-HEAD CI PENDING
+- Status: IMPLEMENTED CANDIDATE — CODE CI PASSED
 - Parent: DOC-095, DOC-113, DOC-115
 
 ## Finding: no authoritative player/season catalog in the current repository
@@ -54,10 +54,11 @@ It is expected to fail until all ten evidence-backed entries are acquired and ap
 
 ## Validation
 
-Exact-head workflow:
-[GitHub Actions](https://github.com/nguyennhk04work-prog/Football-Simulation-Game/actions)
+Code/test commit: `18f3640f0522ec9acac0dcf70928d9fe62578b73`.
 
-Do not mark the new validator CI passed until the exact code commit's run is completed successfully. The unit fixtures use generated decodable JPEGs solely to test checksum, path, uniqueness and approval gate logic; they are not player sample assets.
+Workflow run `51560733702`: SUCCESS. The artwork-validator job ran **110 tests, all PASS**; card-preview-render and messi-card-layout-studies also SUCCESS; binary probe SKIPPED intentionally. Run: https://github.com/nguyennhk04work-prog/Football-Simulation-Game/actions/runs/51560733702
+
+Later documentation-only commits are tracked by their own workflow runs. The validator test fixtures are generated JPEGs solely for software tests, not player sample assets. The unit fixtures use generated decodable JPEGs solely to test checksum, path, uniqueness and approval gate logic; they are not player sample assets.
 
 ## Next dependency
 
