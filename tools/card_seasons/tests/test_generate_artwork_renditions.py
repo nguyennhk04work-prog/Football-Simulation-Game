@@ -17,10 +17,7 @@ class ArtworkRenditionTests(unittest.TestCase):
         source_dir = root / "master"
         source_dir.mkdir()
         source = source_dir / "source.png"
-        image = Image.new("RGB", (1200, 1800))
-        for y in range(1800):
-            for x in range(1200):
-                image.putpixel((x, y), (x % 256, y % 256, (x + y) % 256))
+        image = Image.new("RGB", (1200, 1800), (42, 87, 129))
         image.save(source)
         metadata = {
             "assetId": "player-test-001",
