@@ -29,6 +29,8 @@ jobs:
         run: python tools/card_seasons/validate_artwork_schema.py schemas/card_seasons/artwork_asset.schema.json
       - name: Validate season identity schemas and fixtures
         run: python tools/card_seasons/validate_season_identity_schemas.py schemas/card_seasons tests/fixtures/card_seasons
+      - name: Validate season identity cross-record bundle
+        run: python tools/card_seasons/validate_season_identity_bundle.py tests/fixtures/card_seasons/identity_bundle
       - name: Run artwork and season identity validator unit tests
         shell: bash
         run: |
