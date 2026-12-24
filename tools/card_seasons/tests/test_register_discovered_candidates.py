@@ -12,7 +12,9 @@ MODULE = TOOL_DIR / "register_discovered_candidates.py"
 SPEC = importlib.util.spec_from_file_location("register_discovered_candidates", MODULE)
 IMPORTER = importlib.util.module_from_spec(SPEC)
 SPEC.loader.exec_module(IMPORTER)
-REGISTRY = IMPORTER
+REGISTRY_SPEC = importlib.util.spec_from_file_location("artwork_pipeline_registry", TOOL_DIR / "artwork_pipeline_registry.py")
+REGISTRY = importlib.util.module_from_spec(REGISTRY_SPEC)
+REGISTRY_SPEC.loader.exec_module(REGISTRY)
 
 
 class RegisterDiscoveredCandidatesTests(unittest.TestCase):
@@ -21,7 +23,7 @@ class RegisterDiscoveredCandidatesTests(unittest.TestCase):
         self.root = Path(self.temp.name) / "assets"
         self.root.mkdir()
         self.db = Path(self.temp.name) / "registry.sqlite3"
-        IMPORTER.initialize(self.db)
+        REGISTRY.initialize(self.db)
 
     def tearDown(self):
         self.temp.cleanup()
