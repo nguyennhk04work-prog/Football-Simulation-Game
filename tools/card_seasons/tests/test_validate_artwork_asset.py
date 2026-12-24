@@ -53,6 +53,35 @@ class ArtworkValidatorTests(unittest.TestCase):
         errors, _ = VALIDATOR.validate(self.data, self.root)
         self.assertTrue(any("requires validation" in x for x in errors))
 
+    def test_contextual_group_candidate_is_allowed(self):
+        self.data["composition"]["mode"] = "contextual_group"
+        errors, _ = VALIDATOR.validate(self.data, self.root)
+        self.assertEqual(errors, [])
+
+    def test_approved_contextual_group_requires_visual_priority_review(self):
+        self.data["composition"]["mode"] = "contextual_group"
+        self.data["status"] = "approved_for_prototype"
+        self.data["validation"].update({
+            "sourceIdentityReviewed": True,
+            "momentReviewed": True,
+            "doc095Reviewed": True,
+            "visualQaPassed": True
+        })
+        errors, _ = VALIDATOR.validate(self.data, self.root)
+        self.assertTrue(any("primarySubjectDominant" in x for x in errors))
+        self.assertTrue(any("supportingPeopleRelevant" in x for x in errors))
+        self.data["validation"].update({
+            "primarySubjectDominant": True,
+            "supportingPeopleRelevant": True
+        })
+        errors, _ = VALIDATOR.validate(self.data, self.root)
+        self.assertEqual(errors, [])
+
+    def test_invalid_composition_mode_fails(self):
+        self.data["composition"]["mode"] = "crowded"
+        errors, _ = VALIDATOR.validate(self.data, self.root)
+        self.assertTrue(any("composition.mode" in x for x in errors))
+
     def test_wrong_subject_type_fails(self):
         self.data["subject"]["subjectType"] = "manager"
         errors, _ = VALIDATOR.validate(self.data, self.root)
