@@ -2,7 +2,7 @@
 
 - Version: 1.0.0
 - Date: 2026-12-24
-- Status: IMPLEMENTED CANDIDATE — EXACT-HEAD CI PENDING
+- Status: IMPLEMENTED CANDIDATE — CODE CI PASSED
 - Parent: DOC-095, DOC-113, DOC-114
 
 ## Scope
@@ -43,7 +43,7 @@ A new worker integration test registers a test image and verified presentation m
 Exact-head CI:
 https://github.com/nguyennhk04work-prog/Football-Simulation-Game/actions/runs/51560348606
 
-Do not mark CI passed until this run's conclusion is SUCCESS. CI tests validate code paths and fixtures; they do not certify real-photo player identity, event accuracy, composition quality or real segmentation quality.
+Final result: SUCCESS. The validator job ran 104 unit tests and all passed. Artwork schema validation, card-preview-render and messi-card-layout-studies also succeeded; binary probe was skipped intentionally. Documentation-only commits after this code commit are validated in their own workflow runs. The test run validates the worker chain on controlled fixtures, not real-photo identity or artwork quality. CI tests validate code paths and fixtures; they do not certify real-photo player identity, event accuracy, composition quality or real segmentation quality.
 
 ## Limitations
 
