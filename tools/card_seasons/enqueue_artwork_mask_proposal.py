@@ -7,7 +7,6 @@ from contextlib import closing
 from pathlib import Path
 
 from artwork_pipeline_registry import connect, enqueue_job, initialize
-from propose_artwork_mask import ALLOWED_MODELS
 
 
 def enqueue_mask_proposal(database, asset_id):
@@ -45,7 +44,7 @@ def main():
     print(json.dumps({
         "jobId": enqueue_mask_proposal(args.db, args.asset_id),
         "stage": "mask_proposal",
-        "model": args.model,
+        "model": "u2net_human_seg",
         "humanReviewRequired": True,
         "approvalGranted": False,
     }, indent=2))
