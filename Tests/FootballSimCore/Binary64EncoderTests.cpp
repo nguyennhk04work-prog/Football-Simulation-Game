@@ -133,6 +133,20 @@ int main() {
     }
     expect(roundTripCount > 99000U, "round-trip corpus covers broad finite binary64 space");
 
+    ResourceLimits normalShiftLimit{};
+    normalShiftLimit.maxMaterializedShiftBits = 51U;
+    const auto normalLeftShiftLimited = encodeBinary64(
+        {1, 0, false}, RoundingMode::NearestTiesToEven, normalShiftLimit);
+    expect(normalLeftShiftLimited.error == NumericalError::ResourceLimitExceeded,
+           "normal-path left shift obeys materialized shift limit");
+
+    ResourceLimits subnormalShiftLimit{};
+    subnormalShiftLimit.maxMaterializedShiftBits = 0U;
+    const auto subnormalLeftShiftLimited = encodeBinary64(
+        {1, -1073, false}, RoundingMode::NearestTiesToEven, subnormalShiftLimit);
+    expect(subnormalLeftShiftLimited.error == NumericalError::ResourceLimitExceeded,
+           "subnormal-path left shift obeys materialized shift limit");
+
     ResourceLimits tightLimits{};
     tightLimits.maxSignificandBits = 2U;
     const auto resourceLimited = encodeBinary64({8, 0, false}, RoundingMode::NearestTiesToEven, tightLimits);
