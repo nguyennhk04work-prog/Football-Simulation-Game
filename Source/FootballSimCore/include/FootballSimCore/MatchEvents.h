@@ -44,6 +44,9 @@ struct MatchEvent {
     Vec3 position{};
     int code{};
     bool flag{};
+    bool redCard{};
+    bool yellowCard{};
+    bool advantagePlayed{};
 };
 
 [[nodiscard]] std::vector<MatchEvent> collectMatchEvents(

@@ -75,9 +75,17 @@ std::vector<MatchEvent> collectMatchEvents(const GameplayFrameResult& frame) {
                    restart.restart.position, static_cast<int>(restart.restart.type));
         }
         for (const auto& foul : step.foulEvents) {
-            append(events, MatchEventType::Foul, foul.timeSeconds,
-                   foul.offenderPlayerId, foul.victimPlayerId, foul.awardedTeamId,
-                   {}, static_cast<int>(foul.redCard), foul.yellowCard || foul.advantagePlayed);
+            MatchEvent event{};
+            event.type = MatchEventType::Foul;
+            event.timeSeconds = foul.timeSeconds;
+            event.actorId = foul.offenderPlayerId;
+            event.targetId = foul.victimPlayerId;
+            event.teamId = foul.awardedTeamId;
+            event.flag = foul.redCard || foul.yellowCard || foul.advantagePlayed;
+            event.redCard = foul.redCard;
+            event.yellowCard = foul.yellowCard;
+            event.advantagePlayed = foul.advantagePlayed;
+            events.push_back(event);
         }
         for (const auto& offside : step.offsideEvents) {
             append(events, MatchEventType::Offside, offside.timeSeconds,

@@ -22,8 +22,9 @@ int main() {
         std::cerr << "Events are not ordered by match time and stable source order\n"; return 1;
     }
     if (events[0].actorId != 7U || events[0].targetId != 8U ||
-        events[0].teamId != 1U || !events[0].flag) {
-        std::cerr << "Foul event payload was not preserved\n"; return 1;
+        events[0].teamId != 1U || !events[0].flag ||
+        !events[0].redCard || events[0].yellowCard || !events[0].advantagePlayed) {
+        std::cerr << "Foul event payload was not preserved independently\n"; return 1;
     }
     if (events[1].teamId != 0U || events[1].position.x != 52.5) {
         std::cerr << "Goal event payload was not preserved\n"; return 1;
