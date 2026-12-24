@@ -269,3 +269,18 @@ Next visual iteration should gather owner feedback on: artwork panel size, card 
 - Visual review confirms all three players remain visible in the contextual-group image; image is contained in the artwork panel rather than destructively cropped.
 - This is an initial static layout prototype only. It is not final art direction, not a DOC-095-approved candidate, and not an Unreal runtime card.
 - Owner feedback should guide the next iteration before scaling the template to other players/series.
+
+## 17. Messi-led card composition correction and V2 study pipeline
+
+- Owner clarified that the card is an individual Lionel Messi Player Card, not an MSN group card. The iconic MSN celebration is valid contextual-group source material under DOC-095 §1B, but the final composition must make Messi the clear visual subject; Suárez and Neymar may remain as supporting participants in this specific symbolic moment.
+- V1 is retained only as a renderer smoke-test artifact. Its equal-weight full-width trio presentation does not satisfy the required player-led composition review and is not approved artwork.
+- Candidate A remains an unapproved source candidate. No crop, derivative, approval state, PSCIS mapping or final artwork is inferred from the V1 render.
+- Added `tools/card_seasons/render_player_card_study.py`: data-driven normalized focus-box crop, explicit crop validation, 2:3 output, immutable source handling, and compact layout intended to give the player-led artwork more visual weight.
+- Added tests for portrait output, source-master immutability and fail-closed invalid focus boxes.
+- Added two draft composition data files:
+  - `card_preview_messi_context.json`: retains a wider contextual group crop while biasing composition toward Messi.
+  - `card_preview_messi_focus.json`: tighter crop biased toward Messi, with the possibility that some of the supporting group is outside the crop.
+- Added GitHub Actions job `messi-card-layout-studies` to render both alternatives from the verified 3200px LFS source and upload artifact `messi-player-card-layout-studies-v2`.
+- These are crop/layout studies only. They do not replace DOC-095 visual review or DOC-102 QA, and are not approved for production.
+- Validation is pending the workflow run triggered by this commit. Do not report the new renderer/tests/previews as passed or available until the run completes and the artifact is downloaded and visually inspected.
+- PR #62 remains OPEN / DRAFT / not merged.
