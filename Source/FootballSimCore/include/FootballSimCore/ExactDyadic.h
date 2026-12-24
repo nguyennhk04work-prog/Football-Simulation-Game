@@ -82,16 +82,26 @@ struct NumericalResult {
             return {{0, 0, lhs.negativeZero && rhs.negativeZero}, NumericalError::None};
         }
         if (lhs.significand == 0) {
-            if (significandBitLength(rhs.significand) > limits.maxSignificandBits) {
+            if (significandBitLength(rhs.significand) > limits.maxSignificandBits ||
+                !exponentWithinLimit(rhs.exponent2, limits)) {
                 return {{}, NumericalError::ResourceLimitExceeded};
             }
-            return {normalize(rhs), NumericalError::None};
+            auto value = normalize(rhs);
+            if (!exponentWithinLimit(value.exponent2, limits)) {
+                return {{}, NumericalError::ResourceLimitExceeded};
+            }
+            return {std::move(value), NumericalError::None};
         }
         if (rhs.significand == 0) {
-            if (significandBitLength(lhs.significand) > limits.maxSignificandBits) {
+            if (significandBitLength(lhs.significand) > limits.maxSignificandBits ||
+                !exponentWithinLimit(lhs.exponent2, limits)) {
                 return {{}, NumericalError::ResourceLimitExceeded};
             }
-            return {normalize(lhs), NumericalError::None};
+            auto value = normalize(lhs);
+            if (!exponentWithinLimit(value.exponent2, limits)) {
+                return {{}, NumericalError::ResourceLimitExceeded};
+            }
+            return {std::move(value), NumericalError::None};
         }
 
         if (!exponentWithinLimit(lhs.exponent2, limits) ||
@@ -152,6 +162,8 @@ struct NumericalResult {
             negatedRhs.negativeZero = !negatedRhs.negativeZero;
         }
         return addExact(lhs, negatedRhs, limits);
+    } catch (const std::length_error&) {
+        return {{}, NumericalError::ResourceLimitExceeded};
     } catch (const std::bad_alloc&) {
         return {{}, NumericalError::AllocationFailure};
     }
@@ -167,6 +179,10 @@ struct NumericalResult {
         const bool negative = lhsNegative != rhsNegative;
         if (lhs.significand == 0 || rhs.significand == 0) {
             return {{0, 0, negative}, NumericalError::None};
+        }
+        if (!exponentWithinLimit(lhs.exponent2, limits) ||
+            !exponentWithinLimit(rhs.exponent2, limits)) {
+            return {{}, NumericalError::ResourceLimitExceeded};
         }
         const std::size_t lhsBits = significandBitLength(lhs.significand);
         const std::size_t rhsBits = significandBitLength(rhs.significand);
@@ -186,6 +202,8 @@ struct NumericalResult {
             return {{}, NumericalError::ResourceLimitExceeded};
         }
         return {std::move(value), NumericalError::None};
+    } catch (const std::length_error&) {
+        return {{}, NumericalError::ResourceLimitExceeded};
     } catch (const std::bad_alloc&) {
         return {{}, NumericalError::AllocationFailure};
     }
