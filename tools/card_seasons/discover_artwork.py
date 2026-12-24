@@ -146,6 +146,8 @@ def download_image(url, destination, opener=urllib.request.urlopen):
     parsed = urllib.parse.urlsplit(url)
     if parsed.scheme != "https" or not parsed.hostname:
         raise ValueError("image URL must use HTTPS")
+    if parsed.hostname.lower() not in ALLOWED_HOSTS:
+        raise ValueError(f"image host is not allowlisted: {parsed.hostname}")
     request = urllib.request.Request(url, headers={"User-Agent": USER_AGENT})
     with opener(request, timeout=30) as response:
         final_host = urllib.parse.urlsplit(response.geturl()).hostname
