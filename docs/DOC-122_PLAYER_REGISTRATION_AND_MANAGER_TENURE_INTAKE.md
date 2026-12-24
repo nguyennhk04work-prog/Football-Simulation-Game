@@ -85,3 +85,14 @@ Before personnel data can be approved:
 8. capture match lineups/appearances separately from roster status.
 
 No OVR, DNA score, player/manager tactical rating, gameplay binding, card eligibility or image-generation authorization is created by this intake contract.
+
+
+## 7. CI verification
+
+Card Seasons Artwork Validation run #406 (`51574334677`) completed **SUCCESS** on commit `e6cbab081ef5e1653abd4f9aa13abbfce8dae203`.
+- Player/manager personnel candidate intake validator: SUCCESS.
+- Club candidate intake validator: SUCCESS.
+- Season identity schema and cross-record validators: SUCCESS.
+- Full unit test discovery: **84 tests passed**.
+
+This confirms the checked-in intake files are structurally consistent. It does not independently verify current incumbency, roster eligibility, actual registration intervals or the correctness of source claims.
