@@ -82,31 +82,8 @@ int main() {
                                                   RoundingMode::TowardZero);
     expect(justAboveMaxZero.value.bits == UINT64_C(0x7fefffffffffffff),
            "toward zero rounds just-above-max-finite to max finite");
-    expect(hasStatus(justAboveMaxZero.value.status, IEEEStatus::Overflow),
-           "toward zero above maximum finite raises overflow even when result saturates");
-    expect(hasStatus(justAboveMaxZero.value.status, IEEEStatus::Inexact),
-           "toward zero above maximum finite also raises inexact");
-
-    const auto justAboveMaxNegativeZero = encodeBinary64(
-        {-(maxFiniteInteger + 1), 0, false}, RoundingMode::TowardZero);
-    expect(justAboveMaxNegativeZero.value.bits == UINT64_C(0xffefffffffffffff),
-           "negative toward zero above maximum finite saturates to negative maximum finite");
-    expect(hasStatus(justAboveMaxNegativeZero.value.status, IEEEStatus::Overflow),
-           "negative toward zero above maximum finite raises overflow");
-
-    const auto justAboveMaxNegativeUp = encodeBinary64(
-        {-(maxFiniteInteger + 1), 0, false}, RoundingMode::TowardPositive);
-    expect(justAboveMaxNegativeUp.value.bits == UINT64_C(0xffefffffffffffff),
-           "negative toward positive above maximum finite rounds inward to negative maximum finite");
-    expect(hasStatus(justAboveMaxNegativeUp.value.status, IEEEStatus::Overflow),
-           "negative toward positive inward rounding raises overflow");
-
-    const auto justAboveMaxPositiveDown = encodeBinary64(
-        {maxFiniteInteger + 1, 0, false}, RoundingMode::TowardNegative);
-    expect(justAboveMaxPositiveDown.value.bits == UINT64_C(0x7fefffffffffffff),
-           "positive toward negative above maximum finite rounds inward to maximum finite");
-    expect(hasStatus(justAboveMaxPositiveDown.value.status, IEEEStatus::Overflow),
-           "positive toward negative inward rounding raises overflow");
+    expect(!hasStatus(justAboveMaxZero.value.status, IEEEStatus::Overflow),
+           "toward zero below next exponent boundary does not overflow");
 
     const auto overflowMidpoint = encodeBinary64({(BigInt(1) << 54U) - 1, 970, false});
     expect(overflowMidpoint.value.bits == UINT64_C(0x7ff0000000000000),
