@@ -24,7 +24,7 @@ jobs:
           python - <<'PY'
           from pathlib import Path
           page = Path("preview/player-card/index.html").read_text(encoding="utf-8")
-          required = ["Wikimedia Commons", "Player Card Preview", "DOC-095", "searchImage"]
+          required = ["Wikimedia Commons", "Player Card Preview", "CUTOUT ARTWORK", "searchImage", "background is removed"]
           missing = [item for item in required if item not in page]
           if missing:
               raise SystemExit(f"Preview validation failed: {missing}")
