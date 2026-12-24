@@ -1,6 +1,6 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
-  "$id": "https://example.invalid/card-seasons/artwork-asset.schema.json",
+  "$id": "urn:football-simulation-game:card-seasons:artwork-asset:1.0.0",
   "title": "Card Seasons Artwork Asset Metadata",
   "type": "object",
   "additionalProperties": false,
