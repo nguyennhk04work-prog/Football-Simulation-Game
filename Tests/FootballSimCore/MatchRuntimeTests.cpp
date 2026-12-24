@@ -201,7 +201,7 @@ int main() {
     testRuntimeAcquiresPossessionAndEmitsFirstTouchEvent();
     testRuntimeRejectsPossessionOwnerOutsideRoster();
     testRuntimeDribbleCommandStartsBallCarry();
-    testRuntimeExecutesShot();
+    testRuntimeExecutesShotAndDetectsGoal();
     testRuntimeDetectsGoalCrossingAndRejectsOutsideMouth();
     testRuntimeExecutesGroundPassAndClearsOwnership();
     testRuntimeRejectsOpponentPassTarget();

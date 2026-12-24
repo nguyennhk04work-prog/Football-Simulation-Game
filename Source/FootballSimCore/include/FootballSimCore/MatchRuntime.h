@@ -56,22 +56,7 @@ struct MatchPlayerCommand {
     double shotYawErrorRadians{};
 };
 
-struct GoalMouthConfig {
-    std::uint8_t defendingTeamId{};
-    double planeX{};
-    int crossingDirection{1};
-    double halfWidth{3.66};
-    double crossbarHeight{2.44};
-};
-
-struct GoalEvent {
-    double timeSeconds{};
-    std::uint8_t scoringTeamId{};
-    std::uint8_t defendingTeamId{};
-    Vec3 crossingPosition{};
-};
-
-struct MatchRuntimeConfig {
+struct GoalMouthConfig {\n    std::uint8_t defendingTeamId{};\n    double planeX{};\n    int crossingDirection{1};\n    double halfWidth{3.66};\n    double crossbarHeight{2.44};\n};\n\nstruct GoalEvent {\n    double timeSeconds{};\n    std::uint8_t scoringTeamId{};\n    std::uint8_t defendingTeamId{};\n    Vec3 crossingPosition{};\n};\n\nstruct MatchRuntimeConfig {
     double fixedStepSeconds{1.0 / 60.0};
     std::size_t maxSubstepsPerAdvance{8U};
     double gravityAcceleration{9.81};
@@ -80,8 +65,7 @@ struct MatchRuntimeConfig {
     double frictionCoefficient{0.2};
     std::size_t maxContactIterations{32U};
     BallPossessionConfig possession{};
-    BallDribbleConfig dribbling{};
-    std::vector<GoalMouthConfig> goals{};
+    BallDribbleConfig dribbling{};\n    std::vector<GoalMouthConfig> goals{};
 };
 
 struct MatchAdvanceResult {
@@ -90,9 +74,7 @@ struct MatchAdvanceResult {
     std::vector<WorldContactEvent> contactEvents{};
     std::vector<BallPossessionResult> possessionEvents{};
     std::vector<BallDribbleResult> dribblingEvents{};
-    std::vector<BallPassResult> passingEvents{};
-    std::vector<BallShotResult> shootingEvents{};
-    std::vector<GoalEvent> goalEvents{};
+    std::vector<BallPassResult> passingEvents{};\n    std::vector<BallShotResult> shootingEvents{};\n    std::vector<GoalEvent> goalEvents{};
 };
 
 // Advances a validated 11-v-11 roster with deterministic fixed-step player
