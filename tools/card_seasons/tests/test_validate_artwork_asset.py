@@ -16,7 +16,7 @@ class ArtworkValidatorTests(unittest.TestCase):
         self.root = Path(self.tmp.name)
         (self.root / "artwork").mkdir()
         # Minimal PNG header carrying dimensions; validator intentionally checks header only.
-        png = b"\\x89PNG\\r\\n\\x1a\\n" + b"\\x00\\x00\\x00\\x0dIHDR" + struct.pack(">II", 120, 180) + b"\\x08\\x06\\x00\\x00\\x00"
+        png = b"\x89PNG\r\n\x1a\n" + b"\x00\x00\x00\x0dIHDR" + struct.pack(">II", 120, 180) + b"\x08\x06\x00\x00\x00"
         (self.root / "artwork" / "test.png").write_bytes(png)
         self.data = {
             "schemaVersion": "1.0.0", "assetId": "player-photo-001", "revision": 1,
