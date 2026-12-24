@@ -17,7 +17,7 @@ DOC-117's export separates Players, Player Season Profiles and Card Variants, ch
 Do not create a competing PSCIS catalog or second selector in PR65. The selector's output is a candidate target list, not approved artwork and not a production catalog.
 
 ### Artwork acquisition, review and ten-card gate
-PR63 also contains DOC-101 batch discovery/catalog, DOC-113–115 pipeline/approval worker contracts, DOC-118 ten-player preview gate, the batch manifest and renderer. The ten-card batch intentionally remains blocked with an empty entries list until ten distinct real source images and their identity/moment/DOC-095 approvals exist.
+PR63 also contains DOC-101 batch discovery/catalog, DOC-113–115 pipeline/approval worker contracts, DOC-116 ten-player preview evidence gate, the batch manifest and renderer. The ten-card batch intentionally remains blocked with an empty entries list until ten distinct real source images and their identity/moment/DOC-095 approvals exist.
 
 PR63 latest verified CI at head `b70ddc2ce441f6107c7e68e6ad7ecda7671066c3` is run `51561597241`, SUCCESS. This validates software/tests only, not real-player source evidence or image approvals.
 
@@ -46,7 +46,7 @@ Latest PR65 head `e2f148fb19d85bdf14c8881e7b41d14cb455fc5f` passed Card Seasons 
 ## 4. Integration order
 
 1. Review and merge PR63 only through the project's normal approval process; it is still an independent draft PR.
-2. Review PR64/PR65 design contracts and reconcile the duplicate DOC-118 identifier before making the documentation catalog authoritative.
+2. Review PR64/PR65 design contracts and retain distinct identifiers: PR63 DOC-116 ten-player preview gate; PR65 DOC-118 universal season identity contract before making the documentation catalog authoritative.
 3. Use `PSCIS_TO_SEASON_IDENTITY_CANDIDATE_MAPPING_V1.md` as the integration boundary. DOC-117 records become review candidates, not complete PR65 profiles: the source export lacks canonical seasonId, identity/purpose/DNA claims and PR65 Evidence Record metadata.
 4. Preserve PSCIS player/profile/variant IDs as source references. Resolve canonical IDs only through an explicit steward-approved crosswalk; never auto-create an approved PR65 profile from a DOC-117 target.
 5. Run the seeded selector only against a real, source-backed export; the synthetic test fixtures and example.org links are not evidence.
