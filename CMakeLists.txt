@@ -1,6 +1,8 @@
 cmake_minimum_required(VERSION 3.20)
 project(FootballSimulationCore LANGUAGES CXX)
 
+find_package(Boost 1.74 REQUIRED)
+
 set(CMAKE_CXX_STANDARD 20)
 set(CMAKE_CXX_STANDARD_REQUIRED ON)
 set(CMAKE_CXX_EXTENSIONS OFF)
@@ -18,6 +20,7 @@ add_library(football_sim_core
 )
 target_include_directories(football_sim_core PUBLIC
     Source/FootballSimCore/include
+    ${Boost_INCLUDE_DIRS}
 )
 target_compile_options(football_sim_core PRIVATE
     $<$<CXX_COMPILER_ID:GNU,Clang>:-Wall;-Wextra;-Wpedantic;-Werror>
