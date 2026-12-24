@@ -1,7 +1,7 @@
 # DOC-009 — Danh mục tài liệu chuẩn của dự án
 
 - **Mã tài liệu:** DOC-009
-- **Phiên bản:** 1.5.32
+- **Phiên bản:** 1.5.33
 - **Trạng thái:** ĐÃ XÁC MINH
 - **Ngày cập nhật:** 2026-12-24
 - **Định nghĩa:** Danh mục tra cứu tài liệu chính thức trong kho dự án.
@@ -175,3 +175,6 @@ Các tài liệu DOC-017 đến DOC-043 là hồ sơ phân tích/kiểm thử b�
 | DOC-098 | DOC-098_CARD_COMPONENT_ARCHITECTURE.md | Kiến trúc component Card Seasons: layer boundaries, Player/Manager composition, view-model contracts, ownership/asset states, query-command flow và testing strategy | IMPLEMENTATION ARCHITECTURE BASELINE — CHƯA PHẢI UNREAL IMPLEMENTATION |
 
 | DOC-099 | DOC-099_ARTWORK_ASSET_METADATA_AND_VALIDATION_PIPELINE.md | Hợp đồng metadata artwork và pipeline kiểm tra ảnh: asset identity, source notes, focal point/crop, validation, renditions, asset states và import flow; không đặt rights-clearance gate cho prototype cá nhân | PROTOTYPE IMPLEMENTATION CONTRACT — CHƯA CÓ PIPELINE RUNTIME |
+
+
+- Card Seasons Artwork Pipeline foundation: JSON Schema tại `schemas/card_seasons/artwork_asset.schema.json`; validator Python standard-library tại `tools/card_seasons/validate_artwork_asset.py`; unit tests tại `tools/card_seasons/tests/`; hướng dẫn tại `tools/card_seasons/README.md`. Đây là implementation slice đầu tiên; chưa có CI workflow, image authenticity/perceptual duplicate, rendition generator hoặc Unreal import adapter.
