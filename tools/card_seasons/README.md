@@ -392,7 +392,7 @@ python tools/card_seasons/register_discovered_candidates.py \
   --report ./artwork_assets/batch_discovery_report.json
 ```
 
-The adapter re-reads each candidate sidecar, enforces asset-root path containment, recomputes the source binary SHA-256, rejects mismatches and refuses non-candidate statuses. It idempotently registers the source master and enqueues only candidate-intake validation plus manual identity/event review. It deliberately does not enqueue production rendering or approve assets. Downstream processing must be gated on explicit identity/event and DOC-095 review evidence.
+The adapter re-reads each candidate sidecar, enforces asset-root path containment, recomputes the source binary SHA-256, rejects mismatches and refuses non-candidate statuses. It idempotently registers the source master and enqueues candidate-intake validation, quality diagnostics and manual identity/event review. It deliberately does not enqueue production rendering or approve assets. Downstream processing must be gated on explicit identity/event and DOC-095 review evidence.
 
 
 ## Run bounded registry workers
@@ -429,3 +429,26 @@ output. It always keeps `reviewRequired=true`, `identityVerified=false`,
 diagnostic only; it does not select a crop, segment a player, or approve art.
 Discovery intake enqueues this diagnostic alongside the manual identity/event
 review job.
+
+
+## Auditable human review and production gate
+
+The registry schema now stores append-only review decision records with reviewer,
+review timestamp, evidence references, a typed DOC-095 checklist, decision,
+rationale and policy version. Use
+`artwork_pipeline_registry.submit_review(...)` to record a human decision and
+`review_history(...)` to retrieve the audit trail.
+
+An `approved` decision is rejected unless all required checks are explicitly
+true: player identity, club/national team, match/event, exact moment,
+DOC-095 visual quality and source integrity. A complete approval changes the
+asset review state to `approved_for_prototype`. Rejection and needs-changes
+decisions remain recorded and do not unlock production.
+
+The registry blocks enqueue and worker claim for
+`rendition_generation`, `production_card_render` and `final_visual_qa`
+unless the asset currently has `approved_for_prototype`. The claim-time check
+also prevents already-queued work from running after an approval is reopened.
+This gate is an engineering guardrail; a reviewer must still verify genuine
+evidence and DOC-095 compliance. Do not fabricate reviewer identities or
+evidence references.
