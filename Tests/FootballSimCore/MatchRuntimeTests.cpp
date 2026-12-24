@@ -280,6 +280,26 @@ void testFoulAwardsFreeKickAndSecondYellowSendsOff() {
     expect(result.substepsExecuted==1U,"foul terminates current step without advancing stopped play");
 }
 
+void testBasicOffsideStopsPassAndAwardsFreeKick() {
+    MatchState state=makeState();
+    state.possession.playerId=state.players[0].id;
+    state.ball.sphere.center={10.0,0.0,0.5};
+    state.players[0].motion.position={9.5,0.0};
+    state.players[1].motion.position={20.0,0.0};
+    for (std::size_t i=11U;i<22U;++i)
+        state.players[i].motion.position={12.0+static_cast<double>(i-11U)*0.1,5.0};
+    const auto result=advanceMatch(state,1.0/60.0,
+        {{state.players[0].id,{},false,true,state.players[1].id}});
+    expect(result.offsideEvents.size()==1U,"offside pass emits referee event");
+    expect(result.passingEvents.empty(),"offside pass is not executed");
+    expect(result.state.pendingRestart &&
+        result.state.pendingRestart->type==MatchRestartType::FreeKick &&
+        result.state.pendingRestart->awardedTeamId==1U,
+        "offside awards indirect free kick to defending team");
+    expect(result.state.pendingRestart->position.x==state.players[1].motion.position.x,
+        "offside restart is placed at offending player position");
+}
+
 void testTouchlineOutAndRestart() {
     MatchState state=makeState();
     state.ball.sphere.center={0.0,33.9,1.0};
@@ -335,6 +355,7 @@ int main() {
     testRuntimeGoalAndMatchFlow();
     testRuntimeGoalkeeperCatchPreventsGoal();
     testFoulAwardsFreeKickAndSecondYellowSendsOff();
+    testBasicOffsideStopsPassAndAwardsFreeKick();
     testTouchlineOutAndRestart();
     testGoalLineRestartClassification();
     testCommandValidation();

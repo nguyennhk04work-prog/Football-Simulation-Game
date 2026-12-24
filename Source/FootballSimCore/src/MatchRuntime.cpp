@@ -36,7 +36,10 @@ void validateConfig(const MatchRuntimeConfig& config) {
         !std::isfinite(config.pitchHalfLength) || config.pitchHalfLength <= 5.0 ||
         !std::isfinite(config.pitchHalfWidth) || config.pitchHalfWidth <= 5.0 ||
         !std::isfinite(config.automaticYellowCardRelativeSpeed) ||
-        config.automaticYellowCardRelativeSpeed <= 0.0) {
+        config.automaticYellowCardRelativeSpeed <= 0.0 ||
+        (config.attackDirection[0] != -1 && config.attackDirection[0] != 1) ||
+        (config.attackDirection[1] != -1 && config.attackDirection[1] != 1) ||
+        config.attackDirection[0] == config.attackDirection[1]) {
         throw std::invalid_argument("match runtime configuration is invalid");
     }
     const auto& tackle = config.tackling;
@@ -339,6 +342,41 @@ MatchAdvanceResult advanceMatch(
                     passer->teamId != receiver->teamId) {
                     throw std::invalid_argument("passer must target a teammate in the match roster");
                 }
+                const int attackDirection = config.attackDirection[passer->teamId];
+                std::vector<double> opponentProgress;
+                opponentProgress.reserve(11U);
+                for (const auto& defender : result.state.players) {
+                    if (defender.teamId != receiver->teamId) {
+                        opponentProgress.push_back(
+                            static_cast<double>(attackDirection) * defender.motion.position.x);
+                    }
+                }
+                std::sort(opponentProgress.begin(), opponentProgress.end(), std::greater<double>());
+                const double receiverProgress =
+                    static_cast<double>(attackDirection) * receiver->motion.position.x;
+                const double ballProgress =
+                    static_cast<double>(attackDirection) * result.state.ball.sphere.center.x;
+                const bool offsidePosition = opponentProgress.size() >= 2U &&
+                    receiverProgress > 0.0 && receiverProgress > ballProgress + 1e-9 &&
+                    receiverProgress > opponentProgress[1] + 1e-9;
+                if (offsidePosition) {
+                    MatchRestart restart{};
+                    restart.type = MatchRestartType::FreeKick;
+                    restart.awardedTeamId = static_cast<std::uint8_t>(1U - passer->teamId);
+                    restart.position = {receiver->motion.position.x, receiver->motion.position.y,
+                        config.groundHeight + result.state.ball.sphere.radius};
+                    restart.timeSeconds = stepStartTime + config.fixedStepSeconds;
+                    result.state.pendingRestart = restart;
+                    result.state.ball.sphere.center = restart.position;
+                    result.state.ball.velocity = {};
+                    result.state.possession.playerId.reset();
+                    result.state.dribbling = {};
+                    result.restartEvents.push_back({restart, result.state.lastTouchPlayerId});
+                    result.offsideEvents.push_back({restart.timeSeconds, passer->id, receiver->id,
+                        restart.awardedTeamId, restart.position});
+                    foulCalled = true;
+                    passApplied = true;
+                } else {
                 const auto pass = applyBallPass({
                     passer->id, receiver->id, passerCommand->second.passType,
                     {passer->motion.position.x, passer->motion.position.y, config.groundHeight},
@@ -354,6 +392,7 @@ MatchAdvanceResult advanceMatch(
                 result.state.lastTouchPlayerId = passer->id;
                 result.passingEvents.push_back(pass);
                 passApplied = true;
+                }
             }
         }
 

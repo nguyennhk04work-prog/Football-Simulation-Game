@@ -17,8 +17,15 @@
 - Restart taker must belong to the awarded team; a valid restart restores possession and resumes play.
 - Goal-mouth scoring takes precedence over out-of-play classification.
 
+## Basic offside
+- Evaluates the designated pass receiver at the moment the pass command is processed.
+- Uses configurable attacking direction for each team.
+- Checks attacking half, ball position and second-last opponent position.
+- An offside pass is cancelled and awards a free kick to the defending team at the receiver position.
+- This is a basic receiver-targeted implementation; it does not yet detect interfering with play, interfering with an opponent, rebounds/deflections, or the exact kick instant between fixed steps.
+
 ## Scope limits
-This is the first referee/rules slice. Restart placement and execution are simplified: no throw-in animation or overhead legality, goal-area geometry, player-distance restrictions, advantage, offside, or kickoff-after-goal sequence. Free-kick placement is simplified and no wall-distance enforcement is implemented. The ball is placed at the restart location and possession is assigned to the valid taker.
+This is the first referee/rules slice. Restart placement and execution are simplified: no throw-in animation or overhead legality, goal-area geometry, player-distance restrictions, advantage, complete offside involvement criteria, or kickoff-after-goal sequence. Free-kick placement is simplified and no wall-distance enforcement is implemented. The ball is placed at the restart location and possession is assigned to the valid taker.
 
 ## Validation
 Initial M8 CI run #860 validated the first implementation commit (Configure PASS, Build PASS, CTest 19/19 PASS). Final code HEAD validation pending.

@@ -10,6 +10,7 @@
 #include "FootballSimCore/BallInterception.h"
 #include "FootballSimCore/Goalkeeper.h"
 
+#include <array>
 #include <cstddef>
 #include <cstdint>
 #include <optional>
@@ -114,6 +115,7 @@ struct MatchRuntimeConfig {
     double pitchHalfLength{52.5};
     double pitchHalfWidth{34.0};
     double automaticYellowCardRelativeSpeed{7.0};
+    std::array<int, 2> attackDirection{{1, -1}};
 };
 
 struct GoalkeeperEvent { double timeSeconds{}; std::uint64_t goalkeeperId{}; std::uint8_t defendingTeamId{}; GoalkeeperAction action{GoalkeeperAction::Missed}; Vec3 crossingPosition{}; };
@@ -127,6 +129,7 @@ struct InterceptionEvent {
 };
 
 struct MatchRestartEvent { MatchRestart restart{}; std::optional<std::uint64_t> lastTouchPlayerId{}; };
+struct OffsideEvent { double timeSeconds{}; std::uint64_t passerPlayerId{}; std::uint64_t offendingPlayerId{}; std::uint8_t awardedTeamId{}; Vec3 restartPosition{}; };
 struct FoulEvent { double timeSeconds{}; std::uint64_t offenderPlayerId{}; std::uint64_t victimPlayerId{}; std::uint8_t awardedTeamId{}; bool yellowCard{}; bool redCard{}; };
 
 struct MatchAdvanceResult {
@@ -140,6 +143,7 @@ struct MatchAdvanceResult {
     std::vector<GoalEvent> goalEvents{};
     std::vector<MatchRestartEvent> restartEvents{};
     std::vector<FoulEvent> foulEvents{};
+    std::vector<OffsideEvent> offsideEvents{};
     std::vector<BallTackleResult> tacklingEvents{};
     std::vector<InterceptionEvent> interceptionEvents{};
     std::vector<GoalkeeperEvent> goalkeeperEvents{};
