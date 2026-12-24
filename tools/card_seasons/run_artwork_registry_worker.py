@@ -5,7 +5,9 @@ Identity/event jobs are routed to manual review; this worker never verifies or
 approves a player's identity, historical moment, or DOC-095 artwork quality.
 """
 import argparse
+import hashlib
 import json
+import tempfile
 import time
 from contextlib import closing
 from pathlib import Path
@@ -110,6 +112,46 @@ def process_one(database, asset_root, worker_id, lease_seconds=300, now=None):
                    }, now=now)
         return {"job_id": job["job_id"], "status": "manual_review",
                 "asset_id": job["asset_id"]}
+
+    if job["stage"] == "rendition_generation":
+        try:
+            with closing(connect(database)) as db:
+                asset = db.execute(
+                    "SELECT source_sha256,review_status FROM assets WHERE asset_id=?",
+                    (job["asset_id"],)
+                ).fetchone()
+            if asset is None or asset["review_status"] != "approved_for_prototype":
+                raise PermissionError("asset no longer has approved_for_prototype status")
+            file_record = metadata.get("file") or {}
+            source = _contained_file(asset_root, file_record.get("path", ""))
+            from register_discovered_candidates import sha256_file
+            digest = sha256_file(source)
+            if digest != asset["source_sha256"] or digest != file_record.get("checksumSha256"):
+                raise ValueError("source checksum differs from the reviewed registry master")
+            generator_spec = importlib.util.spec_from_file_location(
+                "generate_artwork_renditions",
+                Path(__file__).with_name("generate_artwork_renditions.py"))
+            generator = importlib.util.module_from_spec(generator_spec)
+            generator_spec.loader.exec_module(generator)
+            with tempfile.TemporaryDirectory(prefix="artwork-rendition-meta-") as temp_dir:
+                metadata_path = Path(temp_dir) / "asset.json"
+                metadata_path.write_text(
+                    json.dumps(metadata, ensure_ascii=False), encoding="utf-8")
+                manifest = generator.generate(
+                    metadata_path, asset_root,
+                    output_root=Path(asset_root) / "renditions")
+            finish_job(database, job["job_id"], worker_id, "completed",
+                       output={"manifest": manifest, "approvalGranted": True,
+                               "sourceSha256": digest,
+                               "processor": "generate_artwork_renditions",
+                               "processorVersion": "1"}, now=now)
+            return {"job_id": job["job_id"], "status": "completed",
+                    "asset_id": job["asset_id"],
+                    "renditionCount": len(manifest["renditions"])}
+        except Exception as exc:
+            finish_job(database, job["job_id"], worker_id, "rejected",
+                       error=str(exc), output={"approvalGranted": False}, now=now)
+            return {"job_id": job["job_id"], "status": "rejected", "error": str(exc)}
 
     finish_job(database, job["job_id"], worker_id, "failed",
                error="no worker handler registered for stage: " + job["stage"], now=now)
