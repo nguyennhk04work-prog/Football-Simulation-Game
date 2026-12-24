@@ -1,0 +1,105 @@
+#!/usr/bin/env python3
+"""Deterministic artwork processing with explicit human-authored subject masks.
+
+This tool never identifies a footballer and never synthesizes or reconstructs pixels.
+An isolated cutout requires a reviewed mask supplied by an operator. Contextual-group
+processing preserves the original people and context and only creates a crop.
+"""
+import argparse
+import hashlib
+import json
+from pathlib import Path
+from PIL import Image
+
+
+def sha256(path):
+    h = hashlib.sha256()
+    with Path(path).open("rb") as stream:
+        for chunk in iter(lambda: stream.read(1024 * 1024), b""):
+            h.update(chunk)
+    return h.hexdigest()
+
+
+def inside(root, path):
+    resolved = Path(path).resolve()
+    if not resolved.is_relative_to(Path(root).resolve()):
+        raise ValueError("output path must stay inside asset root")
+    return resolved
+
+
+def process_contextual(source, output, crop):
+    with Image.open(source) as image:
+        image.load()
+        width, height = image.size
+        x, y, w, h = crop
+        if not (0 <= x < 1 and 0 <= y < 1 and 0 < w <= 1 and 0 < h <= 1 and x+w <= 1 and y+h <= 1):
+            raise ValueError("normalized crop rectangle is out of bounds")
+        box = (round(x*width), round(y*height), round((x+w)*width), round((y+h)*height))
+        if box[2] <= box[0] or box[3] <= box[1]:
+            raise ValueError("crop rectangle is empty")
+        result = image.crop(box)
+        Path(output).parent.mkdir(parents=True, exist_ok=True)
+        result.save(output, format="PNG" if Path(output).suffix.lower()==".png" else "WEBP")
+        return result.size
+
+
+def process_cutout(source, mask_path, output):
+    with Image.open(source) as src:
+        src.load()
+        rgba = src.convert("RGBA")
+    with Image.open(mask_path) as mask_image:
+        mask_image.load()
+        if mask_image.size != rgba.size:
+            raise ValueError("mask dimensions must exactly match source dimensions")
+        mask = mask_image.convert("L")
+    # The mask is an explicit human-reviewed matte. No generative fill or inpainting.
+    rgba.putalpha(mask)
+    Path(output).parent.mkdir(parents=True, exist_ok=True)
+    rgba.save(output, format="PNG")
+    return rgba.size
+
+
+def main():
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--asset-root", type=Path, default=Path("."))
+    sub = parser.add_subparsers(dest="mode", required=True)
+    group = sub.add_parser("contextual_group")
+    group.add_argument("--source", type=Path, required=True)
+    group.add_argument("--output", type=Path, required=True)
+    group.add_argument("--crop", type=float, nargs=4, required=True, metavar=("X","Y","W","H"))
+    cut = sub.add_parser("isolated_cutout")
+    cut.add_argument("--source", type=Path, required=True)
+    cut.add_argument("--mask", type=Path, required=True, help="human-reviewed grayscale/alpha mask")
+    cut.add_argument("--output", type=Path, required=True)
+    args = parser.parse_args()
+    try:
+        source = inside(args.asset_root, args.source)
+        output = inside(args.asset_root, args.output)
+        if not source.is_file():
+            raise ValueError("source image does not exist")
+        if args.mode == "contextual_group":
+            size = process_contextual(source, output, args.crop)
+        else:
+            mask = inside(args.asset_root, args.mask)
+            if not mask.is_file():
+                raise ValueError("reviewed mask does not exist")
+            size = process_cutout(source, mask, output)
+        print(json.dumps({
+            "status": "candidate_derivative_created",
+            "mode": args.mode,
+            "source": str(source.relative_to(args.asset_root.resolve())),
+            "output": str(output.relative_to(args.asset_root.resolve())),
+            "sourceSha256": sha256(source),
+            "outputSha256": sha256(output),
+            "width": size[0], "height": size[1],
+            "humanReviewRequired": True,
+            "identityVerified": False,
+            "anatomyReconstructed": False
+        }, indent=2))
+        return 0
+    except Exception as exc:
+        parser.error(str(exc))
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())
