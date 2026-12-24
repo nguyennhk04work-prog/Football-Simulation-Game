@@ -83,6 +83,31 @@ void testBallGravityAndClockAdvanceTogether() {
            "ball velocity receives gravity during match fixed step");
 }
 
+
+void testRuntimeAcquiresPossessionAndEmitsFirstTouchEvent() {
+    MatchState state = makeState();
+    state.ball.sphere.center = {0.0, 0.0, 0.11};
+    state.ball.velocity = {2.0, 0.0, 0.0};
+    MatchRuntimeConfig config{};
+    config.possession.firstTouchVelocityRetention = 0.0;
+    const auto result = advanceMatch(state, 1.0 / 60.0, {}, config);
+    expect(result.state.possession.playerId == state.players.front().id,
+           "runtime assigns nearby player as ball owner");
+    expect(result.possessionEvents.size() == 1U,
+           "runtime emits one possession transition event");
+    expect(result.possessionEvents.front().event == PossessionEventType::Acquired,
+           "runtime reports possession acquisition");
+    near(result.state.ball.velocity.x, 0.0,
+         "first touch adjusts ball velocity to the receiving player");
+}
+
+void testRuntimeRejectsPossessionOwnerOutsideRoster() {
+    MatchState state = makeState();
+    state.possession.playerId = 999U;
+    throws([&] { (void)advanceMatch(state, 0.0, {}); },
+           "runtime rejects possession owner outside roster");
+}
+
 void testCommandValidation() {
     const MatchState state = makeState();
     throws([&] {
