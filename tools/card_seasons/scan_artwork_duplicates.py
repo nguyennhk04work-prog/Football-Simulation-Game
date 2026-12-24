@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Find exact and visually similar duplicates in a Card Seasons artwork directory."""
+"""Find exact and visually similar duplicates using SHA-256 and a BK-tree dHash index."""
 import argparse
 import hashlib
 import json
@@ -37,31 +37,83 @@ def hamming_distance(left, right):
     return (left ^ right).bit_count()
 
 
+class BKTree:
+    """Metric index for Hamming-distance candidate retrieval.
+
+    A query visits only branches whose edge distance can intersect the requested
+    radius. As with all metric trees, pathological distributions can degrade to
+    linear scans; this avoids the unconditional all-pairs comparison.
+    """
+
+    def __init__(self):
+        self.root = None
+
+    def add(self, value, payload):
+        if self.root is None:
+            self.root = [value, [payload], {}]
+            return
+        node = self.root
+        while True:
+            distance = hamming_distance(value, node[0])
+            if distance == 0:
+                node[1].append(payload)
+                return
+            child = node[2].get(distance)
+            if child is None:
+                node[2][distance] = [value, [payload], {}]
+                return
+            node = child
+
+    def search(self, value, radius):
+        if self.root is None:
+            return []
+        matches = []
+        pending = [self.root]
+        while pending:
+            node = pending.pop()
+            distance = hamming_distance(value, node[0])
+            if distance <= radius:
+                matches.extend((distance, payload) for payload in node[1])
+            lower, upper = distance - radius, distance + radius
+            pending.extend(child for edge, child in node[2].items() if lower <= edge <= upper)
+        return matches
+
+
 def scan(root, threshold=6):
     root = root.resolve()
     files = sorted(p for p in root.rglob("*") if p.is_file() and p.suffix.lower() in SUPPORTED)
     exact_groups = defaultdict(list)
     hashes = {}
+    digests = {}
     errors = []
     for path in files:
         rel = path.relative_to(root).as_posix()
         try:
-            exact_groups[sha256_file(path)].append(rel)
+            digest = sha256_file(path)
+            exact_groups[digest].append(rel)
+            digests[rel] = digest
             hashes[rel] = difference_hash(path)
         except (OSError, ValueError, UnidentifiedImageError) as exc:
             errors.append({"path": rel, "error": str(exc)})
 
     exact = [sorted(paths) for paths in exact_groups.values() if len(paths) > 1]
+
+    # Index unique dHash values; each image queries only prior indexed candidates.
+    # Exact byte copies are excluded from perceptual output by their SHA-256.
+    index = BKTree()
     perceptual = []
     names = sorted(hashes)
-    for i, left in enumerate(names):
-        for right in names[i + 1:]:
-            # Exact copies are reported in the exact list, not repeated here.
-            if any(left in group and right in group for group in exact):
-                continue
-            distance = hamming_distance(hashes[left], hashes[right])
-            if distance <= threshold:
-                perceptual.append({"left": left, "right": right, "distance": distance})
+    for name in names:
+        value = hashes[name]
+        for distance, prior_name in index.search(value, threshold):
+            if digests[name] != digests[prior_name]:
+                perceptual.append({
+                    "left": prior_name,
+                    "right": name,
+                    "distance": distance,
+                })
+        index.add(value, name)
+
     return {
         "root": str(root),
         "scanned": len(files),
@@ -70,6 +122,7 @@ def scan(root, threshold=6):
         "perceptualCandidates": perceptual,
         "errors": errors,
         "perceptualThreshold": threshold,
+        "perceptualIndex": "bk_tree_hamming_dhash",
     }
 
 
