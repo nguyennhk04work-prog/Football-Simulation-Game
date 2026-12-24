@@ -13,4 +13,7 @@
 Goalkeeper response is evaluated at interpolated goal-plane crossing, not by continuous predictive AI. No dive animation, hand/body colliders, goal-kick rules, substitutions, extra time or penalties. Half-time resume is explicit.
 
 ## Validation
-CI validation pending for this implementation commit.
+- GitHub Actions push workflow #852: SUCCESS.
+- Pull request workflow #853: SUCCESS.
+- Configure: PASS; Build: PASS; CTest: 18/18 PASS.
+- Final validated code commit: `f0fe2f4f1603d1b42500499a928414822b6f3319`.
