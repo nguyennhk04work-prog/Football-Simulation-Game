@@ -13,4 +13,5 @@
 No pass animation, foot-contact windows, spin, curve, receiver anticipation, goalkeeper behavior, or dedicated interception AI. Existing world collision provides physical ball/player contacts, but deliberate interception classification and tactical decision-making remain future work.
 
 ## Validation
-Dedicated BallPassing tests and MatchRuntime integration tests. CI must validate the exact implementation commit.
+Code commit: a1de48a0aba1acd637abe4ff9bfa7a0ebf0ab48e.
+GitHub Actions PR workflow 51546316001 and push workflow 51546307716: Configure PASS, Build PASS, CTest 14/14 PASS.

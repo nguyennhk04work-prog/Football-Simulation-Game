@@ -17,4 +17,5 @@ Add deterministic, possession-owner-driven ball carrying to the engine-independe
 This is a deterministic control primitive, not a full animation/foot-contact model. It does not yet implement skill moves, shielding, contextual touch selection, weak-foot behavior, stamina costs, opponent pressure response, or tactical decisions. Touch timing and distances are prototype parameters requiring gameplay calibration.
 
 ## Validation
-Dedicated BallDribble tests and MatchRuntime integration tests. CI result must be recorded against the exact implementation commit.
+Validated together with Gameplay M3 on code commit a1de48a0aba1acd637abe4ff9bfa7a0ebf0ab48e.
+GitHub Actions PR workflow 51546316001 and push workflow 51546307716: Configure PASS, Build PASS, CTest 14/14 PASS.
