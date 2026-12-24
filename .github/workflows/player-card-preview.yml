@@ -1,0 +1,51 @@
+name: Player Card Preview Artifact
+
+on:
+  push:
+    branches:
+      - "preview/player-card-github-preview"
+    paths:
+      - "preview/player-card/**"
+      - ".github/workflows/player-card-preview.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  package-preview:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout preview
+        uses: actions/checkout@v4
+      - name: Validate preview bundle
+        run: |
+          test -s preview/player-card/index.html
+          python - <<'PY'
+          from pathlib import Path
+          page = Path("preview/player-card/index.html").read_text(encoding="utf-8")
+          required = ["Wikimedia Commons", "Player Card Preview", "DOC-095", "searchImage"]
+          missing = [item for item in required if item not in page]
+          if missing:
+              raise SystemExit(f"Preview validation failed: {missing}")
+          print("Preview HTML validated.")
+          PY
+      - name: Package preview
+        run: |
+          mkdir -p dist
+          cp preview/player-card/index.html dist/index.html
+          cat > dist/README.txt <<'EOF'
+          HOI SINH - PLAYER CARD PREVIEW
+          
+          Open index.html in a modern browser with an internet connection.
+          The preview searches Wikimedia Commons live for real-photo candidates.
+          Search results are candidates only and are not approved production artwork.
+          EOF
+          cd dist && zip -r ../player-card-preview.zip .
+      - name: Upload preview artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: hoi-sinh-player-card-preview
+          path: player-card-preview.zip
+          if-no-files-found: error
+          retention-days: 14
