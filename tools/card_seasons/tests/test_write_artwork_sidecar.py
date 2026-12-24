@@ -4,6 +4,7 @@ import tempfile
 import unittest
 from pathlib import Path
 from PIL import Image
+from jsonschema import Draft202012Validator, FormatChecker
 
 MODULE=Path(__file__).parents[1]/"write_artwork_sidecar.py"
 SPEC=importlib.util.spec_from_file_location("write_artwork_sidecar",MODULE)
@@ -23,6 +24,25 @@ class SidecarTests(unittest.TestCase):
             self.assertFalse(data["validation"]["visualQaPassed"])
             self.assertEqual(data["composition"]["mode"],"isolated_cutout")
             self.assertEqual(data["file"]["width"],32)
+
+
+    def test_sidecar_conforms_to_project_json_schema_for_both_modes(self):
+        schema_path=Path(__file__).parents[3]/"schemas/card_seasons/artwork_asset.schema.json"
+        schema=json.loads(schema_path.read_text(encoding="utf-8"))
+        validator=Draft202012Validator(schema,format_checker=FormatChecker())
+        for mode in ("isolated_cutout","contextual_group"):
+            with self.subTest(mode=mode), tempfile.TemporaryDirectory() as td:
+                root=Path(td);Image.new("RGBA",(48,72),(20,30,40,255)).save(root/"asset.png")
+                import sys
+                from unittest.mock import patch
+                args=["tool","--asset-root",str(root),"--image","asset.png","--asset-id","asset-"+mode,
+                      "--subject-type","player","--subject-id","player-001","--mode",mode]
+                with patch.object(sys,"argv",args): self.assertEqual(TOOL.main(),0)
+                metadata=json.loads((root/"asset.png.metadata.json").read_text(encoding="utf-8"))
+                errors=list(validator.iter_errors(metadata))
+                self.assertEqual(errors,[])
+                self.assertEqual(metadata["status"],"candidate")
+                self.assertFalse(metadata["validation"]["visualQaPassed"])
 
     def test_rejects_path_escape(self):
         with tempfile.TemporaryDirectory() as td:
