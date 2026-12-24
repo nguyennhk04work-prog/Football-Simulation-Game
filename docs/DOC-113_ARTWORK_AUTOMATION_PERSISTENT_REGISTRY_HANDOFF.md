@@ -457,3 +457,70 @@ Updated remaining work:
 
 Important boundary:
 The discovery-to-registry intake is now integrated and CI-tested, but the end-to-end production pipeline is still incomplete. The adapter creates safe initial jobs; it does not yet run workers or verify player identity/moment. No 10-player preview batch or 100k scale claim is made.
+
+
+---
+
+## 15. ADDENDUM – BOUNDED WORKER + LEASE RENEWAL (24/12/2026)
+
+New files:
+- `tools/card_seasons/run_artwork_registry_worker.py`
+- `tools/card_seasons/tests/test_artwork_registry_worker.py`
+
+Updated:
+- `tools/card_seasons/artwork_pipeline_registry.py`: `renew_lease(...)`.
+- `tools/card_seasons/tests/test_artwork_pipeline_registry.py`: lease renewal ownership/expiry test.
+- `tools/card_seasons/README.md`: bounded worker usage.
+
+Worker behavior:
+- Claims jobs transactionally from the SQLite queue.
+- `candidate_intake_validation`: verifies asset-root path containment, recomputes source SHA-256, performs full image decode and compares dimensions against sidecar metadata. Technical success completes only the intake job; it does not approve the asset.
+- `identity_event_manual_review`: moves the job to `manual_review` with an explicit checklist for player identity, team, match/event, exact moment and DOC-095 review. It does not claim to perform those checks.
+- Unknown stages fail closed.
+- CLI is bounded by `--max-jobs`; workers can run as separate local processes.
+- Lease renewal is available for future long-running stage handlers and rejects expired or non-owner renewals.
+
+Worker CLI:
+```bash
+python tools/card_seasons/run_artwork_registry_worker.py \
+  --db ./artwork_assets/registry.sqlite3 \
+  --asset-root ./artwork_assets \
+  --worker-id local-worker-01 \
+  --max-jobs 100 \
+  --idle-sleep 2
+```
+
+New worker tests:
+- Valid image technical intake completes with approvalGranted=false.
+- Binary tampering is rejected.
+- Identity/event stage is routed to manual_review, not auto-approved.
+- Registry lease renewal succeeds only for its current unexpired owner.
+
+Exact code commit validated:
+`9bcc63fc3fc2c8070557c4e7faca2b168487dc2d`
+
+CI run:
+`51557656237`
+https://github.com/nguyennhk04work-prog/Football-Simulation-Game/actions/runs/51557656237
+
+Results:
+- artwork-validator: SUCCESS.
+- card-preview-render: SUCCESS.
+- messi-card-layout-studies: SUCCESS.
+- msn-candidate-binary-probe: SKIPPED intentionally.
+- compileall: PASS.
+- artwork JSON Schema: PASS.
+- unit tests: 97/97 PASS.
+
+Artifacts:
+- MSN preview ID `17756790548`, SHA-256 `9cda68921d51e8127c87bf1d27361c0a4c7a433f8eeeacb442511ca572df2f9c`.
+- Test diagnostics ID `17755063711`, SHA-256 `24ef04fc776e6db5e02d248e5e00498e79622d72f05a9c6c5d9f524ad05a3e5d`.
+- Messi layout studies ID `17754749558`, SHA-256 `d8bb1a0fab52221e9e14816c9d4c36018100fe847861c4512d46297f1ccd2dc3`.
+
+Latest code HEAD validated:
+`9bcc63fc3fc2c8070557c4e7faca2b168487dc2d`.
+
+Documentation-only README commit after that validation:
+`2576041a968ffdc7797cb5a55651d05f48c0c83c`.
+
+This does not yet prove large-batch throughput. The worker supports only the two safe initial stages; image processing, segmentation, rendition generation, template mapping, card rendering and QA still need worker handlers and dependency gates. There is no live ten-player batch yet.
