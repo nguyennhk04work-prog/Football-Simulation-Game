@@ -133,8 +133,9 @@ struct RoundedInteger {
                         NumericalError::None};
             }
             const std::uint64_t significand = rounded.convert_to<std::uint64_t>();
-            const std::uint64_t exponentField =
-                (encodedExponent.convert_to<std::uint64_t>() + 1023U) << 52U;
+            const std::uint64_t biasedExponent =
+                (encodedExponent + 1023).convert_to<std::uint64_t>();
+            const std::uint64_t exponentField = biasedExponent << 52U;
             const std::uint64_t fraction = significand & fractionMask;
             const auto status = inexact ? IEEEStatus::Inexact : IEEEStatus::None;
             return {{sign | exponentField | fraction, status}, NumericalError::None};
