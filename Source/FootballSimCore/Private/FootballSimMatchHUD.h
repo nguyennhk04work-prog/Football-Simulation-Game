@@ -15,6 +15,7 @@ private:
     UPROPERTY() TObjectPtr<UTextBlock> GoalNotificationText;
     UPROPERTY() TObjectPtr<UTextBlock> ReceiverIndicatorText;
     UPROPERTY() TObjectPtr<UTextBlock> AimReticleText;
+    UPROPERTY() TObjectPtr<UTextBlock> ReceiverWorldMarkerText;
     int32 PreviousTeam0Score=INDEX_NONE;
     int32 PreviousTeam1Score=INDEX_NONE;
     float GoalNotificationRemaining=0.0f;

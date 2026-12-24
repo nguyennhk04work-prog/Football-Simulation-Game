@@ -44,6 +44,22 @@ void UFootballSimMatchSubsystem::BootstrapMatch()
     SelectedPassReceiverId = FindDefaultPassReceiver();
 }
 
+FVector UFootballSimMatchSubsystem::GetShotAimWorldPosition() const
+{
+    return FVector(ShotAimX * 100.0, ShotAimY * 100.0, 25.0);
+}
+
+FVector UFootballSimMatchSubsystem::GetSelectedPassReceiverWorldPosition() const
+{
+    if (!MatchState.IsValid() || SelectedPassReceiverId == 0U) return FVector::ZeroVector;
+    const auto Receiver = std::find_if(MatchState->players.begin(), MatchState->players.end(),
+        [this](const footballsim::MatchPlayerState& P)
+        { return P.id == SelectedPassReceiverId && P.teamId == 0U && !P.sentOff; });
+    if (Receiver == MatchState->players.end()) return FVector::ZeroVector;
+    return FVector(Receiver->motion.position.x * 100.0,
+                   Receiver->motion.position.y * 100.0, 125.0);
+}
+
 void UFootballSimMatchSubsystem::SetHumanMovementInput(
     const float MoveX, const float MoveY, const float Braking, const bool bSprint)
 {

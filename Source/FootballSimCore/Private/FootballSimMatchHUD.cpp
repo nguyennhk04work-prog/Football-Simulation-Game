@@ -5,6 +5,8 @@
 #include "Components/CanvasPanelSlot.h"
 #include "Components/TextBlock.h"
 #include "Engine/World.h"
+#include "GameFramework/PlayerController.h"
+#include "Blueprint/WidgetLayoutLibrary.h"
 
 void UFootballSimMatchHUD::NativeConstruct()
 {
@@ -46,6 +48,14 @@ void UFootballSimMatchHUD::NativeConstruct()
     AimSlot->SetAnchors(FAnchors(0.5f,0.5f,0.5f,0.5f)); AimSlot->SetAlignment(FVector2D(0.5f));
     AimSlot->SetSize(FVector2D(44,44));
 
+    ReceiverWorldMarkerText=WidgetTree->ConstructWidget<UTextBlock>(UTextBlock::StaticClass(),TEXT("ReceiverWorldMarker"));
+    ReceiverWorldMarkerText->SetText(FText::FromString(TEXT("◆")));
+    ReceiverWorldMarkerText->SetColorAndOpacity(FSlateColor(FLinearColor(0.2f,0.95f,1.0f)));
+    FSlateFontInfo MarkerFont=ReceiverWorldMarkerText->GetFont(); MarkerFont.Size=28;
+    ReceiverWorldMarkerText->SetFont(MarkerFont);
+    ReceiverWorldMarkerText->SetJustification(ETextJustify::Center);
+    UCanvasPanelSlot* MarkerSlot=Root->AddChildToCanvas(ReceiverWorldMarkerText);
+    MarkerSlot->SetSize(FVector2D(40,40)); MarkerSlot->SetAlignment(FVector2D(0.5f));
     RefreshFromSimulation(0.0f);
 }
 
@@ -84,10 +94,29 @@ void UFootballSimMatchHUD::RefreshFromSimulation(const float DeltaTime)
             ? FText::FromString(FString::Printf(TEXT("PASS TARGET  #%02d  [R]"),ReceiverId))
             : FText::FromString(TEXT("PASS TARGET  —")));
     }
+    APlayerController* Owner=GetOwningPlayer();
+    if(!Owner) return;
+    FVector2D ScreenPosition;
+    const bool bAimVisible=UWidgetLayoutLibrary::ProjectWorldLocationToWidgetPosition(
+        Owner,Match->GetShotAimWorldPosition(),ScreenPosition,true);
     if(AimReticleText)
     {
-        const FVector2D Aim=Match->GetShotAimNormalized();
-        if(UCanvasPanelSlot* AimSlot=Cast<UCanvasPanelSlot>(AimReticleText->Slot))
-            AimSlot->SetPosition(FVector2D(Aim.X*180.0f,-Aim.Y*110.0f));
+        AimReticleText->SetVisibility(bAimVisible?ESlateVisibility::HitTestInvisible:ESlateVisibility::Collapsed);
+        if(bAimVisible)
+            if(UCanvasPanelSlot* AimSlot=Cast<UCanvasPanelSlot>(AimReticleText->Slot))
+                AimSlot->SetPosition(ScreenPosition);
+    }
+    const FVector ReceiverWorld=Match->GetSelectedPassReceiverWorldPosition();
+    const bool bReceiverValid=!ReceiverWorld.IsNearlyZero();
+    const bool bReceiverVisible=bReceiverValid&&UWidgetLayoutLibrary::ProjectWorldLocationToWidgetPosition(
+        Owner,ReceiverWorld,ScreenPosition,true);
+    if(ReceiverWorldMarkerText)
+    {
+        ReceiverWorldMarkerText->SetVisibility(bReceiverVisible?ESlateVisibility::HitTestInvisible:ESlateVisibility::Collapsed);
+        if(bReceiverVisible)
+        {
+            if(UCanvasPanelSlot* MarkerSlot=Cast<UCanvasPanelSlot>(ReceiverWorldMarkerText->Slot))
+                MarkerSlot->SetPosition(ScreenPosition);
+        }
     }
 }

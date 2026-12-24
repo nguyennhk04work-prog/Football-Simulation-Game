@@ -30,6 +30,8 @@ public:
     int32 GetSelectedPassReceiverId() const { return static_cast<int32>(SelectedPassReceiverId); }
     UFUNCTION(BlueprintPure, Category = "Football Simulation")
     FVector2D GetShotAimNormalized() const { return ShotAimNormalized; }
+    FVector GetShotAimWorldPosition() const;
+    FVector GetSelectedPassReceiverWorldPosition() const;
     void SetHumanMovementInput(float MoveX, float MoveY, float Braking, bool bSprint);
     void SetHumanAimInput(float AimX, float AimY);
     void SetHumanActionInput(bool bDribble, bool bPass, bool bThroughPass,
