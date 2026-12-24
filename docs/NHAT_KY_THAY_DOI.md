@@ -628,3 +628,23 @@
 - Xóa block trùng trên branch `feature/doc093-interval-primitives`; giữ nguyên strict FP options ở target library. Không đổi thuật toán, API hoặc semantics.
 - Commit: `b43bed75c5454e779eb506759cf27ad71a10797a`.
 - Truy vấn Actions cho `pull_request`, `push` và combined status của head mới: chưa có run/check. CI vẫn PENDING/UNVERIFIED; PR #7 Draft, chưa merge.
+
+
+## CHG-100 — Unified Numerical API and IEEE-754 compatibility audit (2026-12-24)
+
+- Kiểm tra trực tiếp main HEAD `49773f7f51d3a85d21612cf36a34d1d087d45bf5`, các PR #35/#52 và source headers hiện có; xác nhận #35/#52 vẫn OPEN/DRAFT/UNMERGED, #52 phụ thuộc #35.
+- Xác nhận simulation source main hiện dùng `double` ở BallMotion/Collision/CollisionResponse/WorldStep; chưa có unified exact-dyadic numerical kernel trong main.
+- Tạo DOC-095: phân lớp finite dyadic, wide exponent, signed zero, IEEE special values/raw bits, binary64 codec, rounding, IEEE status, resource/allocation errors; lập compatibility matrix, cross-operation invariants và test plan.
+- Ghi rõ các prototype test counts/hashes là thông tin từ handoff; source `/tmp` không có trong runtime phiên này nên chưa tái xác minh hoặc build/test lại.
+- Tạo branch `audit/unified-numerical-api-ieee-compatibility`; thay đổi chỉ gồm tài liệu, catalog và README. Không sửa runtime, không đổi DEC-028, không merge PR.
+- DOC-095 là engineering contract draft; các policy tininess/underflow và NaN arithmetic propagation vẫn chờ quyết định. Production integration bị khóa cho tới khi source được khôi phục, kiểm thử CI và contract được duyệt.
+
+
+## CHG-101 — Numerical kernel foundation implementation (2026-12-24)
+
+- Added implementation PR #54 on `feat/unified-numerical-kernel-foundation`.
+- Implemented integer-only binary64 representation decoding with raw-bit preservation, including signed zero, infinities, NaN payload, and signaling/quiet metadata.
+- Implemented arbitrary-precision canonical ExactDyadic normalization, exact addition/multiplication, signed-zero metadata, and explicit resource/allocation error classification.
+- Added dedicated CTest targets and explicit Boost dependency provisioning for Ubuntu CI.
+- Initial CI exposed two issues: Release-disabled assert checks / escaped diagnostic literal in the test, then missing Boost headers on the runner. Both were corrected; final run #729 completed Configure, Build, and CTest SUCCESS.
+- PR #54 remains OPEN/DRAFT/UNMERGED. No runtime or CCD integration. Remaining IEEE and portability gates are listed in DOC-095 section 12.

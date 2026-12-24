@@ -1,0 +1,132 @@
+#pragma once
+
+#include <boost/multiprecision/cpp_int.hpp>
+
+#include <cstddef>
+#include <new>
+#include <utility>
+
+namespace footballsim::numerics {
+
+using BigInt = boost::multiprecision::cpp_int;
+
+enum class NumericalError {
+    None,
+    ResourceLimitExceeded,
+    AllocationFailure,
+};
+
+struct ResourceLimits {
+    std::size_t maxMaterializedShiftBits{1000000U};
+    std::size_t maxSignificandBits{1000000U};
+};
+
+struct ExactDyadic {
+    BigInt significand{};
+    BigInt exponent2{};
+    bool negativeZero{};
+};
+
+template <typename T>
+struct NumericalResult {
+    T value{};
+    NumericalError error{NumericalError::None};
+
+    [[nodiscard]] bool hasValue() const noexcept {
+        return error == NumericalError::None;
+    }
+};
+
+[[nodiscard]] inline ExactDyadic normalize(ExactDyadic value) {
+    if (value.significand == 0) {
+        value.exponent2 = 0;
+        return value;
+    }
+    const BigInt magnitude = value.significand < 0 ? -value.significand : value.significand;
+    const std::size_t trailingZeros = boost::multiprecision::lsb(magnitude);
+    if (trailingZeros != 0U) {
+        value.significand >>= trailingZeros;
+        value.exponent2 += trailingZeros;
+    }
+    value.negativeZero = false;
+    return value;
+}
+
+[[nodiscard]] inline std::size_t significandBitLength(const BigInt& value) {
+    if (value == 0) {
+        return 0U;
+    }
+    const BigInt magnitude = value < 0 ? -value : value;
+    return static_cast<std::size_t>(boost::multiprecision::msb(magnitude)) + 1U;
+}
+
+[[nodiscard]] inline NumericalResult<ExactDyadic> addExact(
+    const ExactDyadic& lhs,
+    const ExactDyadic& rhs,
+    const ResourceLimits& limits = {}) {
+    try {
+        if (lhs.significand == 0 && rhs.significand == 0) {
+            return {{0, 0, lhs.negativeZero && rhs.negativeZero}, NumericalError::None};
+        }
+        if (lhs.significand == 0) {
+            return {normalize(rhs), NumericalError::None};
+        }
+        if (rhs.significand == 0) {
+            return {normalize(lhs), NumericalError::None};
+        }
+
+        const BigInt commonExponent = lhs.exponent2 < rhs.exponent2 ? lhs.exponent2 : rhs.exponent2;
+        const BigInt lhsShift = lhs.exponent2 - commonExponent;
+        const BigInt rhsShift = rhs.exponent2 - commonExponent;
+        const BigInt shiftLimit = limits.maxMaterializedShiftBits;
+        if (lhsShift > shiftLimit || rhsShift > shiftLimit) {
+            return {{}, NumericalError::ResourceLimitExceeded};
+        }
+
+        const auto lhsShiftCount = lhsShift.convert_to<std::size_t>();
+        const auto rhsShiftCount = rhsShift.convert_to<std::size_t>();
+        const std::size_t lhsBits = significandBitLength(lhs.significand);
+        const std::size_t rhsBits = significandBitLength(rhs.significand);
+        if (lhsShiftCount > limits.maxSignificandBits ||
+            lhsBits > limits.maxSignificandBits - lhsShiftCount ||
+            rhsShiftCount > limits.maxSignificandBits ||
+            rhsBits > limits.maxSignificandBits - rhsShiftCount) {
+            return {{}, NumericalError::ResourceLimitExceeded};
+        }
+        BigInt sum = (lhs.significand << lhsShiftCount) + (rhs.significand << rhsShiftCount);
+        if (significandBitLength(sum) > limits.maxSignificandBits) {
+            return {{}, NumericalError::ResourceLimitExceeded};
+        }
+        return {normalize({std::move(sum), commonExponent, false}), NumericalError::None};
+    } catch (const std::bad_alloc&) {
+        return {{}, NumericalError::AllocationFailure};
+    }
+}
+
+[[nodiscard]] inline NumericalResult<ExactDyadic> multiplyExact(
+    const ExactDyadic& lhs,
+    const ExactDyadic& rhs,
+    const ResourceLimits& limits = {}) {
+    try {
+        const bool lhsNegative = lhs.significand < 0 || (lhs.significand == 0 && lhs.negativeZero);
+        const bool rhsNegative = rhs.significand < 0 || (rhs.significand == 0 && rhs.negativeZero);
+        const bool negative = lhsNegative != rhsNegative;
+        if (lhs.significand == 0 || rhs.significand == 0) {
+            return {{0, 0, negative}, NumericalError::None};
+        }
+        const std::size_t lhsBits = significandBitLength(lhs.significand);
+        const std::size_t rhsBits = significandBitLength(rhs.significand);
+        if (lhsBits > limits.maxSignificandBits || rhsBits > limits.maxSignificandBits - lhsBits) {
+            return {{}, NumericalError::ResourceLimitExceeded};
+        }
+        BigInt product = lhs.significand * rhs.significand;
+        if (significandBitLength(product) > limits.maxSignificandBits) {
+            return {{}, NumericalError::ResourceLimitExceeded};
+        }
+        return {normalize({std::move(product), lhs.exponent2 + rhs.exponent2, false}), NumericalError::None};
+    } catch (const std::bad_alloc&) {
+        return {{}, NumericalError::AllocationFailure};
+    }
+}
+
+}  // namespace footballsim::numerics
