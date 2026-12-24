@@ -4,6 +4,8 @@
 #include <iostream>
 #include <string_view>
 
+using footballsim::numerics::BigInt;
+using footballsim::numerics::ExactDyadic;
 using footballsim::numerics::NumericalError;
 using footballsim::numerics::ResourceLimits;
 using footballsim::numerics::addExact;
@@ -137,13 +139,13 @@ int main() {
             (actual.value.significand != 0 || actual.value.negativeZero == expected.negativeZero);
     };
     std::uint64_t propertyState = UINT64_C(0xd1b54a32d192ed03);
-    const auto nextProperty = [&propertyState]() mutable {
+    const auto nextProperty = [&propertyState]() {
         propertyState = propertyState * UINT64_C(6364136223846793005) +
             UINT64_C(1442695040888963407);
         return propertyState;
     };
     for (std::size_t i = 0U; i < 5000U; ++i) {
-        const auto signedValue = [&nextProperty]() mutable {
+        const auto signedValue = [&nextProperty]() {
             const auto raw = static_cast<std::int64_t>(nextProperty() % 2001U) - 1000;
             return raw;
         };
