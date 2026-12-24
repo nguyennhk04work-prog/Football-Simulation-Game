@@ -272,3 +272,13 @@ python tools/card_seasons/build_artwork_contact_sheet.py --asset-root ./artwork_
 ```
 
 The command also writes a JSON manifest with source page URLs. It does not modify candidate metadata or approve any asset. Contextual-group photographs remain eligible; supporting people are not automatically removed. Human review under DOC-095 and the composition gates in DOC-102 remain mandatory.
+
+## Real-Photo Mask Benchmark V4
+
+Create a local JSONL manifest with `assetId`, `predictedMask`, `referenceMask`, and `category` fields, then run:
+
+```bash
+python tools/card_seasons/benchmark_artwork_masks.py --asset-root ./artwork_assets/benchmark --manifest manifest.jsonl --output benchmark-report.json --boundary-tolerance 2
+```
+
+The report includes pixel IoU/precision/recall/F1, boundary F1, foreground-area ratio, and per-category summaries. Reference mattes must be independently human-reviewed. The benchmark does not approve artwork, verify identity or moments, or certify real-photo quality until a representative dataset is populated and visually audited.
