@@ -1,7 +1,7 @@
 # DOC-112 — Artwork binary ingestion handoff (V9)
 
 - **Document ID:** DOC-112
-- **Version:** 1.9.0
+- **Version:** 1.10.0
 - **Date:** 2026-12-24
 - **Status:** 3200PX OFFICIAL RENDITION INGESTED AND REMOTE LFS VERIFIED — CANDIDATE ONLY
 - **Branch:** `feat/artwork-binary-ingestion-runner-v9`
@@ -256,3 +256,16 @@ Research decision:
 - This is a static visual vertical slice, not Unreal runtime integration. It is intentionally early so the owner can review composition, hierarchy, typography and palette before more card variants are produced.
 
 Next visual iteration should gather owner feedback on: artwork panel size, card border treatment, title/name hierarchy, series identity, and whether the contextual group should be framed as a Player Card moment or a special group card.
+
+## 16. First preview rendered and CI verified
+
+- GitHub Actions run: https://github.com/nguyennhk04work-prog/Football-Simulation-Game/actions/runs/51551297360
+- Run ID: `51551297360`; overall conclusion: SUCCESS.
+- `card-preview-render`: SUCCESS; real Git LFS artwork was checked out and the first 1200 × 1800 PNG was rendered and uploaded.
+- `artwork-validator`: SUCCESS; compileall, artwork JSON Schema validation and unit test suite completed successfully, including the new card-preview renderer test.
+- `msn-candidate-binary-probe`: SUCCESS; source and 3200px LFS assets were re-verified and existing probe jobs completed.
+- Preview artifact: `msn-moment-player-card-preview`, artifact ID `17752418770`, 1,382,488 bytes, retention through 2027-01-23.
+- Downloaded and independently inspected preview PNG: 1200 × 1800, RGB, 1,382,989 bytes; SHA-256 `22541c512f2b54055fe9ff72d700dd56ad6fe949ce0f9eb84e9f5ee0bb6d2c56`.
+- Visual review confirms all three players remain visible in the contextual-group image; image is contained in the artwork panel rather than destructively cropped.
+- This is an initial static layout prototype only. It is not final art direction, not a DOC-095-approved candidate, and not an Unreal runtime card.
+- Owner feedback should guide the next iteration before scaling the template to other players/series.
