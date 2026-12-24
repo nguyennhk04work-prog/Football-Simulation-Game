@@ -212,6 +212,14 @@ struct NumericalResult {
         const bool rhsNegative = rhs.significand < 0 || (rhs.significand == 0 && rhs.negativeZero);
         const bool negative = lhsNegative != rhsNegative;
         if (lhs.significand == 0 || rhs.significand == 0) {
+            // Zero makes its own exponent irrelevant, but the nonzero operand
+            // is still subject to the caller's input resource contract.
+            const ExactDyadic& nonzeroOperand = lhs.significand == 0 ? rhs : lhs;
+            if (nonzeroOperand.significand != 0 &&
+                (significandBitLength(nonzeroOperand.significand) > limits.maxSignificandBits ||
+                 !exponentWithinLimit(nonzeroOperand.exponent2, limits))) {
+                return {{}, NumericalError::ResourceLimitExceeded};
+            }
             return {{0, 0, negative}, NumericalError::None};
         }
         if (!exponentWithinLimit(lhs.exponent2, limits) ||
