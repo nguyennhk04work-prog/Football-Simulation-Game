@@ -8,7 +8,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 from validate_season_identity_bundle import validate_bundle
 
 class SeasonIdentityBundleTests(unittest.TestCase):
-    def write_bundle(self, root, *, parent_player="p1", parent_season="s1", comp_season="s1", evidence_ref="e1"):
+    def write_bundle(self, root, *, parent_player="player1", parent_season="s1", comp_season="s1", evidence_ref="e1"):
         payloads = {
             "player_season_profiles.json": [
                 {"profileId":"p1","playerId":"player1","seasonId":"s1","scope":"season","purpose":{"strengths":[{"evidenceRefs":["e1"]}],"limitations":[]},"dnaMappings":[]},
