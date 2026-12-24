@@ -1,0 +1,83 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#080d19"><title>Hồi Sinh — Player Card Preview</title>
+<style>
+:root{color-scheme:dark;--bg:#080d19;--panel:#111a2b;--gold:#e8c879;--muted:#9aa9bd;--line:#28364d}
+*{box-sizing:border-box}body{margin:0;background:radial-gradient(ellipse at 50% 0%,#1a2d4b 0,#0b1424 42%,#070b13 100%);color:#f4f6fb;font-family:Inter,ui-sans-serif,system-ui,-apple-system,"Segoe UI",sans-serif;min-height:100vh}
+.shell{max-width:1120px;margin:auto;padding:34px 22px 60px}.top{display:flex;justify-content:space-between;align-items:center;gap:16px;border-bottom:1px solid #ffffff16;padding-bottom:18px}.brand{font-size:12px;letter-spacing:.24em;color:var(--gold);font-weight:800}.tag{font-size:11px;color:#c5d3e7;border:1px solid #ffffff24;border-radius:30px;padding:8px 12px;letter-spacing:.12em}
+h1{font-size:clamp(28px,5vw,48px);line-height:1.04;margin:30px 0 10px;letter-spacing:-.04em}.sub{color:var(--muted);max-width:680px;line-height:1.6;margin:0 0 28px}
+.layout{display:grid;grid-template-columns:minmax(280px,420px) 1fr;gap:36px;align-items:center}.card-wrap{display:flex;justify-content:center;perspective:1200px}
+.card{width:min(100%,380px);aspect-ratio:2/3;position:relative;overflow:hidden;border-radius:23px;background:linear-gradient(145deg,#233c62,#0d1728 55%,#111);border:1px solid #e8c879a8;box-shadow:0 30px 80px #000b,0 0 35px #6d8fc52b;isolation:isolate}
+.card:before{content:"";position:absolute;inset:8px;border:1px solid #e8c87970;border-radius:16px;z-index:4;pointer-events:none}
+.art{position:absolute;inset:0;background:linear-gradient(180deg,#172b45 0%,#1b2b42 38%,#080e19 100%);z-index:-2}
+.art img{width:100%;height:100%;object-fit:cover;object-position:center 25%;filter:saturate(.88) contrast(1.04);opacity:.92}
+.art:after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,#07101b12 0%,#07101b00 28%,#08111bd9 77%,#060a12 100%),linear-gradient(90deg,#0b152455,#0000 55%,#0b152455)}
+.glow{position:absolute;width:280px;height:280px;right:-100px;top:80px;background:#6c9eea55;filter:blur(70px);z-index:-1}
+.card-head{position:absolute;top:24px;left:25px;right:25px;display:flex;justify-content:space-between;align-items:flex-start;z-index:3}
+.ovr{font-size:46px;line-height:.9;font-weight:900;letter-spacing:-.06em;text-shadow:0 3px 18px #000}.pos{font-size:13px;font-weight:800;letter-spacing:.18em;color:#e9d49b;margin-top:7px}.series{text-align:right;color:#f1d58d;font-size:11px;font-weight:900;letter-spacing:.2em}.series small{display:block;color:#d9e2f1;font-weight:600;font-size:9px;margin-top:6px}
+.player-name{position:absolute;left:26px;right:26px;bottom:146px;z-index:3;text-shadow:0 2px 15px #000}.player-name .club{font-size:10px;letter-spacing:.22em;color:#d9c78f;font-weight:800}.player-name h2{font-size:clamp(29px,6vw,42px);line-height:.95;margin:9px 0 0;letter-spacing:-.05em;text-transform:uppercase}
+.stats{position:absolute;left:26px;right:26px;bottom:27px;z-index:3;display:grid;grid-template-columns:repeat(3,1fr);gap:9px 14px;border-top:1px solid #e8d49a66;padding-top:15px}
+.stat{display:flex;justify-content:space-between;gap:6px;font-size:11px;color:#d4deec}.stat b{color:#fff;font-size:13px}
+.card-foot{position:absolute;bottom:120px;right:25px;font-size:9px;letter-spacing:.18em;color:#e9d49b;z-index:3}
+.panel{background:linear-gradient(145deg,#121e31dd,#0c1422dd);border:1px solid #ffffff17;border-radius:18px;padding:24px;box-shadow:0 20px 60px #0005}
+.kicker{font-size:10px;letter-spacing:.2em;color:var(--gold);font-weight:800}.panel h3{font-size:22px;margin:9px 0 8px}.panel p{color:var(--muted);font-size:13px;line-height:1.65}
+.controls{display:flex;gap:8px;flex-wrap:wrap;margin:18px 0 12px}button,input{font:inherit}button{border:1px solid #ffffff22;background:#1b2a40;color:#eaf0f9;border-radius:10px;padding:10px 13px;cursor:pointer;font-size:12px}button.active,button:hover{border-color:var(--gold);color:var(--gold)}.search{display:flex;gap:8px;margin-top:12px}.search input{min-width:0;flex:1;background:#080f1c;border:1px solid #ffffff25;border-radius:10px;padding:12px;color:#fff}.search button{background:#e5c779;color:#172032;font-weight:800;border:0}
+.status{font-size:11px;color:#a9bad0;margin-top:12px;min-height:32px}.source{font-size:10px;color:#8fa2bb;line-height:1.5;overflow-wrap:anywhere}.source a{color:#e8cf91}.note{margin-top:16px;padding:12px;border-left:2px solid var(--gold);background:#ffffff08;color:#c0ccdc;font-size:11px;line-height:1.6}
+.bottom{margin-top:32px;color:#788ba5;font-size:10px;letter-spacing:.08em;text-align:center}
+@media(max-width:760px){.layout{grid-template-columns:1fr;gap:24px}.card{width:min(88vw,360px)}.panel{padding:20px}.shell{padding:22px 15px 42px}}
+</style></head>
+<body><main class="shell">
+<header class="top"><div class="brand">DỰ ÁN HỒI SINH · CARD SEASONS</div><div class="tag">PLAYER CARD · CONCEPT PREVIEW</div></header>
+<h1>LEGENDARY MOMENTS.<br><span style="color:#e8c879">IMMORTALIZED.</span></h1>
+<p class="sub">Bản xem thử Player Card theo định hướng Hybrid AAA Realistic × Premium Collectible × Futuristic UI. Artwork được tìm trực tiếp từ Wikimedia Commons khi mở trang.</p>
+<section class="layout">
+<div class="card-wrap"><article class="card" aria-label="Player card concept">
+<div class="art"><img id="playerImage" alt="Ảnh cầu thủ ứng viên từ Wikimedia Commons"><div class="glow"></div></div>
+<div class="card-head"><div><div class="ovr" id="ovr">99</div><div class="pos" id="position">CF</div></div><div class="series">LEGEND<br><small>SEASON 2010–11</small></div></div>
+<div class="player-name"><div class="club" id="club">FC BARCELONA · ICONIC ERA</div><h2 id="name">LIONEL<br>MESSI</h2></div>
+<div class="card-foot">MOMENT SERIES · 01</div>
+<div class="stats">
+<div class="stat">PAC <b>98</b></div><div class="stat">SHO <b>99</b></div><div class="stat">PAS <b>94</b></div>
+<div class="stat">DRI <b>99</b></div><div class="stat">DEF <b>42</b></div><div class="stat">PHY <b>78</b></div>
+</div></article></div>
+<aside class="panel">
+<div class="kicker">CARD DESIGN SYSTEM · V1</div><h3>Player Card Preview</h3>
+<p>Khung thẻ 2:3, phân cấp OVR/vị trí, series identity, artwork full-bleed và vùng chỉ số. Đây là concept presentation, chưa phải dữ liệu gameplay chính thức.</p>
+<div class="kicker" style="margin-top:22px">CHỌN MẪU NHANH</div>
+<div class="controls"><button class="active" data-preset="messi">Messi · LEG</button><button data-preset="ronaldo">Ronaldo · LEG</button><button data-preset="mbappe">Mbappé · FS</button></div>
+<div class="kicker" style="margin-top:20px">TÌM ẢNH ỨNG VIÊN</div>
+<div class="search"><input id="query" value="Lionel Messi FC Barcelona 2011 football" aria-label="Từ khóa tìm ảnh"><button id="searchBtn">TÌM ẢNH</button></div>
+<div class="status" id="status" role="status">Đang tải ảnh ứng viên từ Wikimedia Commons…</div>
+<div class="source" id="source">Nguồn ảnh sẽ hiển thị tại đây sau khi tìm kiếm.</div>
+<div class="note">Lưu ý: Ảnh tìm được chỉ là ứng viên minh họa. Hệ thống tìm kiếm không thể tự xác nhận danh tính và khoảnh khắc lịch sử; DOC-095 vẫn yêu cầu kiểm tra trước khi duyệt artwork chính thức.</div>
+</aside></section>
+<div class="bottom">HOI SINH · ART DIRECTION PREVIEW · NOT A PRODUCTION GAME SCREEN</div>
+</main>
+<script>
+const presets={
+messi:{name:"LIONEL<br>MESSI",ovr:"99",pos:"CF",club:"FC BARCELONA · ICONIC ERA",series:"LEGEND",season:"SEASON 2010–11",query:"Lionel Messi FC Barcelona 2011 football"},
+ronaldo:{name:"CRISTIANO<br>RONALDO",ovr:"99",pos:"LW",club:"REAL MADRID · ICONIC ERA",series:"LEGEND",season:"SEASON 2016–17",query:"Cristiano Ronaldo Real Madrid 2017 football"},
+mbappe:{name:"KYLIAN<br>MBAPPÉ",ovr:"96",pos:"CF",club:"FRANCE · NEXT GENERATION",series:"FUTURE STARS",season:"SEASON 2022–23",query:"Kylian Mbappe France football 2022"}
+};
+const image=document.getElementById("playerImage"),statusEl=document.getElementById("status"),sourceEl=document.getElementById("source"),queryEl=document.getElementById("query");
+async function searchImage(q){
+ statusEl.textContent="Đang tìm ảnh thật trên Wikimedia Commons…";sourceEl.textContent="";
+ const params=new URLSearchParams({action:"query",format:"json",origin:"*",generator:"search",gsrsearch:"filetype:bitmap "+q,gsrnamespace:"6",gsrlimit:"12",prop:"imageinfo",iiprop:"url|size|extmetadata",iiurlwidth:"1200"});
+ try{
+  const res=await fetch("https://commons.wikimedia.org/w/api.php?"+params.toString());if(!res.ok)throw new Error("HTTP "+res.status);
+  const data=await res.json(),pages=Object.values(data.query?.pages||{}).map(p=>({p,ii:p.imageinfo?.[0]})).filter(x=>x.ii?.thumburl||x.ii?.url).sort((a,b)=>((b.ii.width||0)*(b.ii.height||0))-((a.ii.width||0)*(a.ii.height||0)));
+  if(!pages.length)throw new Error("Không tìm thấy ảnh phù hợp.");
+  const {p,ii}=pages[0],src=ii.thumburl||ii.url;image.src=src;
+  const artist=ii.extmetadata?.Artist?.value?.replace(/<[^>]*>/g," ")||"Không rõ";const license=ii.extmetadata?.LicenseShortName?.value||"Không rõ";
+  const page="https://commons.wikimedia.org/wiki/"+encodeURIComponent(p.title.replaceAll(" ","_"));
+  sourceEl.innerHTML='Ảnh ứng viên: <a target="_blank" rel="noopener" href="'+page+'">'+p.title.replace(/[<>]/g,"")+'</a><br>Nhiếp ảnh: '+artist.replace(/[<>]/g,"").slice(0,160)+' · License label: '+license.replace(/[<>]/g,"").slice(0,60)+'<br>Kích thước nguồn: '+(ii.width||"?")+" × "+(ii.height||"?");
+  statusEl.textContent="Đã tìm thấy ảnh ứng viên. Chưa được xác minh danh tính/khoảnh khắc.";
+ }catch(e){statusEl.textContent="Không tải được ảnh: "+e.message+" · Bạn vẫn có thể xem layout thẻ.";image.removeAttribute("src");}
+}
+document.querySelectorAll("[data-preset]").forEach(btn=>btn.addEventListener("click",()=>{document.querySelectorAll("[data-preset]").forEach(x=>x.classList.toggle("active",x===btn));const p=presets[btn.dataset.preset];document.getElementById("name").innerHTML=p.name;document.getElementById("ovr").textContent=p.ovr;document.getElementById("position").textContent=p.pos;document.getElementById("club").textContent=p.club;document.querySelector(".series").innerHTML=p.series+"<br><small>"+p.season+"</small>";queryEl.value=p.query;searchImage(p.query);}));
+document.getElementById("searchBtn").addEventListener("click",()=>searchImage(queryEl.value.trim()));
+queryEl.addEventListener("keydown",e=>{if(e.key==="Enter")searchImage(queryEl.value.trim())});
+searchImage(queryEl.value);
+</script></body></html>
