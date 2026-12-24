@@ -38,6 +38,9 @@ enum class MatchPeriod { FirstHalf, HalfTime, SecondHalf, FullTime };
 enum class MatchOutcome { Undecided, Team0Win, Draw, Team1Win };
 struct MatchScore { std::uint32_t team0{}; std::uint32_t team1{}; };
 
+enum class MatchRestartType { ThrowIn, CornerKick, GoalKick };
+struct MatchRestart { MatchRestartType type{MatchRestartType::ThrowIn}; std::uint8_t awardedTeamId{}; Vec3 position{}; double timeSeconds{}; };
+
 struct MatchState {
     double timeSeconds{};
     double accumulatedSeconds{};
@@ -49,6 +52,7 @@ struct MatchState {
     MatchScore score{};
     MatchPeriod period{MatchPeriod::FirstHalf};
     MatchOutcome outcome{MatchOutcome::Undecided};
+    std::optional<MatchRestart> pendingRestart{};
 };
 
 struct MatchPlayerCommand {
@@ -105,6 +109,8 @@ struct MatchRuntimeConfig {
     double halfDurationSeconds{2700.0};
     double fullTimeSeconds{5400.0};
     std::vector<GoalMouthConfig> goals{};
+    double pitchHalfLength{52.5};
+    double pitchHalfWidth{34.0};
 };
 
 struct GoalkeeperEvent { double timeSeconds{}; std::uint64_t goalkeeperId{}; std::uint8_t defendingTeamId{}; GoalkeeperAction action{GoalkeeperAction::Missed}; Vec3 crossingPosition{}; };
@@ -117,6 +123,8 @@ struct InterceptionEvent {
     double incomingBallSpeed{};
 };
 
+struct MatchRestartEvent { MatchRestart restart{}; std::optional<std::uint64_t> lastTouchPlayerId{}; };
+
 struct MatchAdvanceResult {
     MatchState state{};
     std::size_t substepsExecuted{};
@@ -126,6 +134,7 @@ struct MatchAdvanceResult {
     std::vector<BallPassResult> passingEvents{};
     std::vector<BallShotResult> shootingEvents{};
     std::vector<GoalEvent> goalEvents{};
+    std::vector<MatchRestartEvent> restartEvents{};
     std::vector<BallTackleResult> tacklingEvents{};
     std::vector<InterceptionEvent> interceptionEvents{};
     std::vector<GoalkeeperEvent> goalkeeperEvents{};
@@ -136,6 +145,7 @@ struct MatchAdvanceResult {
 // for all substeps executed by this call. Player-player collision, tactical AI,
 // rules, goals and finite pitch boundaries are deliberately outside this slice.
 [[nodiscard]] MatchState resumeSecondHalf(const MatchState& state);
+[[nodiscard]] MatchState restartMatch(const MatchState& state, std::uint64_t restartPlayerId);
 
 [[nodiscard]] MatchAdvanceResult advanceMatch(
     const MatchState& state,

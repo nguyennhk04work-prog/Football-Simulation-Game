@@ -255,6 +255,45 @@ void testRuntimeGoalkeeperCatchPreventsGoal() {
     expect(result.state.possession.playerId==goal.goalkeeperId,"catch transfers possession");
 }
 
+
+void testTouchlineOutAndRestart() {
+    MatchState state=makeState();
+    state.ball.sphere.center={0.0,33.9,1.0};
+    state.ball.velocity={0.0,20.0,0.0};
+    state.lastTouchPlayerId=state.players[0].id;
+    MatchRuntimeConfig cfg{}; cfg.gravityAcceleration=0.0;
+    const auto result=advanceMatch(state,1.0/60.0,{},cfg);
+    expect(result.restartEvents.size()==1U,"touchline crossing emits restart");
+    expect(result.state.pendingRestart.has_value(),"out of play pauses match");
+    if(result.state.pendingRestart){
+        expect(result.state.pendingRestart->type==MatchRestartType::ThrowIn,"touchline awards throw-in");
+        expect(result.state.pendingRestart->awardedTeamId==1U,"throw-in awarded against last touch");
+    }
+    expect(advanceMatch(result.state,1.0,{},cfg).substepsExecuted==0U,"pending restart stops fixed-step simulation");
+    throws([&]{(void)restartMatch(result.state,state.players[0].id);},"rejects restart taker from wrong team");
+    const auto resumed=restartMatch(result.state,state.players[11].id);
+    expect(!resumed.pendingRestart&&resumed.possession.playerId==state.players[11].id,"valid restart resumes with possession");
+}
+void testGoalLineRestartClassification() {
+    MatchState state=makeState();
+    state.ball.sphere.center={52.4,8.0,1.0};
+    state.ball.velocity={20.0,0.0,0.0};
+    state.lastTouchPlayerId=state.players[0].id;
+    MatchRuntimeConfig cfg{}; cfg.gravityAcceleration=0.0;
+    auto result=advanceMatch(state,1.0/60.0,{},cfg);
+    expect(result.restartEvents.size()==1U,"goal-line exit emits restart");
+    if(!result.restartEvents.empty()){
+        expect(result.restartEvents[0].restart.type==MatchRestartType::CornerKick,"attacking last touch gives corner");
+        expect(result.restartEvents[0].restart.awardedTeamId==1U,"corner goes to defending team");
+    }
+    state.lastTouchPlayerId=state.players[11].id;
+    result=advanceMatch(state,1.0/60.0,{},cfg);
+    if(!result.restartEvents.empty()){
+        expect(result.restartEvents[0].restart.type==MatchRestartType::GoalKick,"defending last touch gives goal kick");
+        expect(result.restartEvents[0].restart.awardedTeamId==0U,"goal kick goes to attacking team");
+    }
+}
+
 int main() {
     testRosterValidationRequiresElevenPerTeam();
     testFixedStepAndBacklogAreDeterministic();
@@ -271,6 +310,8 @@ int main() {
     testRuntimeClassifiesOpponentInterception();
     testRuntimeGoalAndMatchFlow();
     testRuntimeGoalkeeperCatchPreventsGoal();
+    testTouchlineOutAndRestart();
+    testGoalLineRestartClassification();
     testCommandValidation();
     if (failures != 0) { std::cerr << failures << " test assertion(s) failed\n"; return 1; }
     std::cout << "Match runtime: all tests passed\n";

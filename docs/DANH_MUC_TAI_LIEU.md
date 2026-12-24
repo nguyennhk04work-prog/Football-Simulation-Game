@@ -8,3 +8,4 @@
 | DOC-111 | DOC-111_BALL_TACKLING_INTERCEPTION_M5.md | Tắc bóng đứng/trượt, tranh chấp quyền bóng, lỗi va chạm tốc độ cao và đánh chặn đối phương | IMPLEMENTED — CI PASS (17/17, commit c0f6f0a) |
 | DOC-112 | DOC-112_GOALKEEPER_MATCH_RESULT_M6.md | Thủ môn bắt/đẩy bóng, tỷ số, hai hiệp, nghỉ giữa hiệp và kết quả trận đấu | IMPLEMENTED — CI PASS (18/18, commit f0fe2f4) |
 | DOC-113 | DOC-113_TACTICAL_AI_M7.md | Đội hình 4-3-3, di chuyển hỗ trợ, pressing, chọn chuyền/sút/rê bóng và sinh lệnh chiến thuật | IMPLEMENTED — CI PASS (19/19, commit 2777970) |
+| DOC-114 | DOC-114_MATCH_RULES_REFEREE_M8.md | Bóng ngoài sân, ném biên, phạt góc, phát bóng lên và tiếp tục trận đấu | IMPLEMENTED CANDIDATE — CI PENDING |

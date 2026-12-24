@@ -32,7 +32,9 @@ void validateConfig(const MatchRuntimeConfig& config) {
         !std::isfinite(config.possession.ballMass) || config.possession.ballMass <= 0.0 ||
         !std::isfinite(config.minimumInterceptionSpeed) || config.minimumInterceptionSpeed < 0.0 ||
         !std::isfinite(config.halfDurationSeconds) || config.halfDurationSeconds <= 0.0 ||
-        !std::isfinite(config.fullTimeSeconds) || config.fullTimeSeconds <= config.halfDurationSeconds) {
+        !std::isfinite(config.fullTimeSeconds) || config.fullTimeSeconds <= config.halfDurationSeconds ||
+        !std::isfinite(config.pitchHalfLength) || config.pitchHalfLength <= 5.0 ||
+        !std::isfinite(config.pitchHalfWidth) || config.pitchHalfWidth <= 5.0) {
         throw std::invalid_argument("match runtime configuration is invalid");
     }
     const auto& tackle = config.tackling;
@@ -126,7 +128,7 @@ MatchAdvanceResult advanceMatch(
         throw std::invalid_argument("elapsedSeconds must be finite and non-negative");
     }
 
-    if (initialState.period == MatchPeriod::HalfTime || initialState.period == MatchPeriod::FullTime) {
+    if (initialState.pendingRestart || initialState.period == MatchPeriod::HalfTime || initialState.period == MatchPeriod::FullTime) {
         MatchAdvanceResult stopped{}; stopped.state = initialState; return stopped;
     }
 
@@ -404,6 +406,71 @@ MatchAdvanceResult advanceMatch(
             }
         }
 
+
+        const Vec3 currentBallPosition = result.state.ball.sphere.center;
+        const bool goalThisStep = !result.goalEvents.empty() &&
+            result.goalEvents.back().timeSeconds >= stepStartTime &&
+            result.goalEvents.back().timeSeconds <= stepStartTime + config.fixedStepSeconds;
+        if (!goalThisStep) {
+            const double hx = config.pitchHalfLength, hy = config.pitchHalfWidth;
+            double crossingT = 2.0, boundary = 0.0;
+            int axis = 0;
+            if (currentBallPosition.y > hy && previousBallPosition.y <= hy) {
+                crossingT = (hy-previousBallPosition.y)/(currentBallPosition.y-previousBallPosition.y);
+                boundary=hy; axis=2;
+            } else if (currentBallPosition.y < -hy && previousBallPosition.y >= -hy) {
+                crossingT = (-hy-previousBallPosition.y)/(currentBallPosition.y-previousBallPosition.y);
+                boundary=-hy; axis=2;
+            }
+            if (currentBallPosition.x > hx && previousBallPosition.x <= hx) {
+                const double t=(hx-previousBallPosition.x)/(currentBallPosition.x-previousBallPosition.x);
+                if(t<crossingT){crossingT=t;boundary=hx;axis=1;}
+            } else if (currentBallPosition.x < -hx && previousBallPosition.x >= -hx) {
+                const double t=(-hx-previousBallPosition.x)/(currentBallPosition.x-previousBallPosition.x);
+                if(t<crossingT){crossingT=t;boundary=-hx;axis=1;}
+            }
+            if(axis!=0 && crossingT>=0.0 && crossingT<=1.0){
+                const Vec3 crossing{
+                    previousBallPosition.x+(currentBallPosition.x-previousBallPosition.x)*crossingT,
+                    previousBallPosition.y+(currentBallPosition.y-previousBallPosition.y)*crossingT,
+                    previousBallPosition.z+(currentBallPosition.z-previousBallPosition.z)*crossingT};
+                std::uint8_t lastTeam=0U;
+                if(result.state.lastTouchPlayerId){
+                    const auto last=std::find_if(result.state.players.begin(),result.state.players.end(),
+                        [&result](const MatchPlayerState& p){return p.id==*result.state.lastTouchPlayerId;});
+                    if(last!=result.state.players.end()) lastTeam=last->teamId;
+                }
+                MatchRestart restart{};
+                restart.timeSeconds=stepStartTime+config.fixedStepSeconds*crossingT;
+                restart.position=crossing;
+                if(axis==2){
+                    restart.type=MatchRestartType::ThrowIn;
+                    restart.awardedTeamId=static_cast<std::uint8_t>(1U-lastTeam);
+                    restart.position.y=boundary;
+                }else{
+                    const std::uint8_t defendingTeam=crossing.x>0.0?1U:0U;
+                    if(lastTeam!=defendingTeam){
+                        restart.type=MatchRestartType::CornerKick;
+                        restart.awardedTeamId=defendingTeam;
+                        restart.position.x=boundary;
+                        restart.position.y=crossing.y>=0.0?hy:-hy;
+                    }else{
+                        restart.type=MatchRestartType::GoalKick;
+                        restart.awardedTeamId=static_cast<std::uint8_t>(1U-defendingTeam);
+                        restart.position.x=crossing.x>0.0?hx-5.5:-hx+5.5;
+                        restart.position.y=0.0;
+                    }
+                }
+                restart.position.z=config.groundHeight+result.state.ball.sphere.radius;
+                result.state.pendingRestart=restart;
+                result.state.ball.sphere.center=restart.position;
+                result.state.ball.velocity={};
+                result.state.possession.playerId.reset();
+                result.state.dribbling={};
+                result.restartEvents.push_back({restart,result.state.lastTouchPlayerId});
+            }
+        }
+
         std::vector<BallControlPlayer> controlPlayers;
         controlPlayers.reserve(result.state.players.size());
         for (const auto& player : result.state.players) {
@@ -515,6 +582,22 @@ MatchAdvanceResult advanceMatch(
     }
 
     return result;
+}
+
+MatchState restartMatch(const MatchState& state, const std::uint64_t restartPlayerId) {
+    if (!state.pendingRestart) throw std::invalid_argument("no pending match restart");
+    MatchState restarted=state;
+    const auto player=std::find_if(restarted.players.begin(),restarted.players.end(),
+        [restartPlayerId](const MatchPlayerState& p){return p.id==restartPlayerId;});
+    if(player==restarted.players.end() || player->teamId!=restarted.pendingRestart->awardedTeamId)
+        throw std::invalid_argument("restart player must belong to awarded team");
+    restarted.ball.sphere.center=restarted.pendingRestart->position;
+    restarted.ball.velocity={};
+    restarted.possession.playerId=player->id;
+    restarted.dribbling={};
+    restarted.lastTouchPlayerId=player->id;
+    restarted.pendingRestart.reset();
+    return restarted;
 }
 
 MatchState resumeSecondHalf(const MatchState& state) {
