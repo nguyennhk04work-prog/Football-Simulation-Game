@@ -23,12 +23,8 @@ from PIL import Image, UnidentifiedImageError
 
 USER_AGENT = "FootballSimulationGame-CardSeasonsArtworkBot/1.0 (personal research prototype)"
 MAX_IMAGE_BYTES = 20 * 1024 * 1024
-ALLOWED_HOSTS = {
-    "upload.wikimedia.org",
-    "images.unsplash.com",
-    "live.staticflickr.com",
-    "images.pexels.com",
-}
+ALLOWED_HOSTS = {"upload.wikimedia.org", "images.unsplash.com", "live.staticflickr.com", "images.pexels.com"}
+ALLOWED_HOSTS.update(host.strip().lower() for host in os.environ.get("CARD_SEASONS_ALLOWED_IMAGE_HOSTS", "").split(",") if host.strip())
 EXTENSIONS = {"JPEG": ".jpg", "PNG": ".png", "WEBP": ".webp", "TIFF": ".tiff"}
 
 
@@ -176,7 +172,7 @@ def download_image(url, destination, opener=urllib.request.urlopen):
     if image_format not in EXTENSIONS:
         destination.unlink(missing_ok=True)
         raise ValueError(f"unsupported decoded image format: {image_format}")
-    return {"format": image_format.lower(), "extension": EXTENSIONS[image_format], "width": width, "height": height,
+    return {"format": ("jpg" if image_format == "JPEG" else image_format.lower()), "extension": EXTENSIONS[image_format], "width": width, "height": height,
             "sha256": hashlib.sha256(data).hexdigest(), "bytes": len(data)}
 
 
