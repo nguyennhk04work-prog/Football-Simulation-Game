@@ -1,7 +1,7 @@
 # DOC-009 — Danh mục tài liệu chuẩn của dự án
 
 - **Mã tài liệu:** DOC-009
-- **Phiên bản:** 1.5.41
+- **Phiên bản:** 1.5.42
 - **Trạng thái:** ĐÃ XÁC MINH
 - **Ngày cập nhật:** 2026-12-24
 - **Định nghĩa:** Danh mục tra cứu tài liệu chính thức trong kho dự án.
@@ -204,3 +204,6 @@ Các tài liệu DOC-017 đến DOC-043 là hồ sơ phân tích/kiểm thử b�
 | DOC-101 | DOC-101_BATCH_ARTWORK_DISCOVERY_AND_CATALOG.md | Batch discovery cho Player/Manager Card Targets, catalog PSCIS read-model và exact-match resolver; không substitute sai identity/variant | IMPLEMENTED CANDIDATE — CI VALIDATION REQUIRED |
 
 - Artwork Library automation V1: batch discovery JSON cho Player/Manager, read-only asset catalog, exact subject/profile/variant resolver, chỉ resolve asset approved/imported có file thực; candidate không tự được dùng. Chưa nối PSCIS database hoặc Unreal runtime.
+
+
+- Artwork Rendition Generator V1: CI run #28 PASS, 25/25 tests. Batch Discovery + Artwork Catalog V1: CI run #35 PASS, 31/31 tests. Batch discovery import regression fixed; catalog exact-match resolver verified to reject candidates, missing files and unrelated subject mappings.
