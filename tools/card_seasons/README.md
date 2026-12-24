@@ -233,3 +233,8 @@ python tools/card_seasons/process_artwork.py --asset-root ./assets isolated_cuto
 The processor preserves the source master, prevents paths escaping the asset root, validates mask dimensions, emits SHA-256 values and marks every output as requiring human review. It never claims player identity verification or reconstructs occluded anatomy. A future local segmentation model may propose a mask, but model output must remain a proposal until reviewed; no cloud image upload is used by this processor.
 
 For an asset to reach `approved_for_prototype` or `imported` in `isolated_cutout` mode, the metadata validator now requires one target, zero remaining non-target people, background removal, true transparent alpha, QA approval, tool/mask provenance, and matching master/derivative checksums. Contextual groups retain their separate visual-dominance/relevance review gates.
+
+
+## Optional local segmentation mask proposal
+
+Install `requirements-artwork-ai.txt` only when local mask proposals are needed. Run `propose_artwork_mask.py` with the default `u2net_human_seg` model or another allowlisted local ONNX model. The source image is processed locally; model weights may download once and then be cached. The output is a grayscale mask proposal only, never an approved cutout. Human selection/refinement and the existing isolated-cutout validator gates remain mandatory. Do not use this tool to identify a player or erase teammates from a contextual-group composition.
