@@ -90,6 +90,9 @@ struct RoundedInteger {
 
         const BigInt magnitude = input.significand < 0 ? -input.significand : input.significand;
         const std::size_t bitLength = significandBitLength(magnitude);
+        if (bitLength > limits.maxSignificandBits) {
+            return {{}, NumericalError::ResourceLimitExceeded};
+        }
         const BigInt unbiasedExponent = input.exponent2 + bitLength - 1U;
 
         if (unbiasedExponent > 1023) {
