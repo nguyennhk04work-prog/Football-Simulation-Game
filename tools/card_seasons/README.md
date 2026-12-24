@@ -35,8 +35,8 @@ Search and stage real-photo candidates:
     python tools/card_seasons/discover_artwork.py --subject "Lionel Messi" --subject-id "player-messi" --moment "2011 Champions League final" --season-label "LEG" --asset-root artwork_assets --limit 20
 
 Providers:
-- Wikimedia Commons: works without API credentials.
-- Openverse: set OPENVERSE_CLIENT_ID and OPENVERSE_CLIENT_SECRET to enable its image index.
+- Wikimedia Commons: works without API credentials. Download host is restricted to Wikimedia's image CDN.
+- Openverse: set OPENVERSE_CLIENT_ID and OPENVERSE_CLIENT_SECRET to enable its image index. Its image CDN hosts may need to be added to CARD_SEASONS_ALLOWED_IMAGE_HOSTS (comma-separated) if not already allowlisted.
 
 The discovery tool searches provider metadata, ranks candidates heuristically, downloads image files into an inbox, checks HTTPS/host/content type/size and fully decodes each image, then writes metadata conforming to the artwork asset schema. It deduplicates repeated result URLs within a search and records source page, photographer/license label when available, provider, query and score.
 
