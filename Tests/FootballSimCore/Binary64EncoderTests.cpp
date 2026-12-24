@@ -65,6 +65,28 @@ int main() {
     const auto maxFinite = encodeBinary64({(BigInt(1) << 53U) - 1, 971, false});
     expect(maxFinite.value.bits == UINT64_C(0x7fefffffffffffff), "maximum finite encodes");
 
+    const BigInt maxFiniteInteger = ((BigInt(1) << 53U) - 1) << 971U;
+    const auto justAboveMaxNearest = encodeBinary64({maxFiniteInteger + 1, 0, false});
+    expect(justAboveMaxNearest.value.bits == UINT64_C(0x7fefffffffffffff),
+           "nearest rounds just-above-max-finite down when below overflow midpoint");
+    expect(hasStatus(justAboveMaxNearest.value.status, IEEEStatus::Inexact),
+           "just-above-max-finite is inexact");
+    expect(!hasStatus(justAboveMaxNearest.value.status, IEEEStatus::Overflow),
+           "nearest below overflow midpoint does not overflow");
+
+    const auto justAboveMaxZero = encodeBinary64({maxFiniteInteger + 1, 0, false},
+                                                  RoundingMode::TowardZero);
+    expect(justAboveMaxZero.value.bits == UINT64_C(0x7fefffffffffffff),
+           "toward zero rounds just-above-max-finite to max finite");
+    expect(!hasStatus(justAboveMaxZero.value.status, IEEEStatus::Overflow),
+           "toward zero below next exponent boundary does not overflow");
+
+    const auto overflowMidpoint = encodeBinary64({(BigInt(1) << 54U) - 1, 970, false});
+    expect(overflowMidpoint.value.bits == UINT64_C(0x7ff0000000000000),
+           "overflow midpoint ties to infinity");
+    expect(hasStatus(overflowMidpoint.value.status, IEEEStatus::Overflow),
+           "overflow midpoint raises overflow");
+
     const auto overflowNearest = encodeBinary64({1, 1024, false});
     expect(overflowNearest.value.bits == UINT64_C(0x7ff0000000000000), "nearest overflow becomes infinity");
     expect(hasStatus(overflowNearest.value.status, IEEEStatus::Overflow), "overflow flag set");
