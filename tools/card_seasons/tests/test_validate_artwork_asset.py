@@ -10,12 +10,18 @@ SPEC = importlib.util.spec_from_file_location("artwork_validator", MODULE)
 VALIDATOR = importlib.util.module_from_spec(SPEC)
 SPEC.loader.exec_module(VALIDATOR)
 
+SCHEMA_MODULE = Path(__file__).parents[1] / "validate_artwork_schema.py"
+SCHEMA_SPEC = importlib.util.spec_from_file_location("artwork_schema_validator", SCHEMA_MODULE)
+SCHEMA_VALIDATOR = importlib.util.module_from_spec(SCHEMA_SPEC)
+SCHEMA_SPEC.loader.exec_module(SCHEMA_VALIDATOR)
+SCHEMA_PATH = Path(__file__).parents[2] / "schemas" / "card_seasons" / "artwork_asset.schema.json"
+
+
 class ArtworkValidatorTests(unittest.TestCase):
     def setUp(self):
         self.tmp = tempfile.TemporaryDirectory()
         self.root = Path(self.tmp.name)
         (self.root / "artwork").mkdir()
-        # Minimal PNG header carrying dimensions; validator intentionally checks header only.
         png = b"\x89PNG\r\n\x1a\n" + b"\x00\x00\x00\x0dIHDR" + struct.pack(">II", 120, 180) + b"\x08\x06\x00\x00\x00"
         (self.root / "artwork" / "test.png").write_bytes(png)
         self.data = {
@@ -51,6 +57,17 @@ class ArtworkValidatorTests(unittest.TestCase):
         self.data["subject"]["subjectType"] = "manager"
         errors, _ = VALIDATOR.validate(self.data, self.root)
         self.assertTrue(any("incompatible" in x for x in errors))
+
+    def test_metadata_passes_json_schema(self):
+        self.assertEqual(SCHEMA_VALIDATOR.validate_schema(SCHEMA_PATH), [])
+
+    def test_schema_rejects_unknown_metadata_property(self):
+        schema = json.loads(SCHEMA_PATH.read_text(encoding="utf-8"))
+        from jsonschema import Draft202012Validator, FormatChecker
+        self.data["unexpected"] = True
+        errors = list(Draft202012Validator(schema, format_checker=FormatChecker()).iter_errors(self.data))
+        self.assertTrue(errors)
+
 
 if __name__ == "__main__":
     unittest.main()
