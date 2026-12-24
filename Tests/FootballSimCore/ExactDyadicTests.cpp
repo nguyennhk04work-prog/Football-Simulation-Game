@@ -156,6 +156,19 @@ int main() {
     expect(extremeAlignment.error == NumericalError::ResourceLimitExceeded,
            "resource boundary: enormous exponent gap is rejected before shifting");
 
+    ResourceLimits exponentCap{};
+    exponentCap.maxExponentBits = 8U;
+    const BigInt oversizedExponent = BigInt(1) << 8U;
+    expect(addExact({1, oversizedExponent, false}, {1, 0, false}, exponentCap).error ==
+               NumericalError::ResourceLimitExceeded,
+           "resource boundary: addition rejects exponent beyond configured bit cap");
+    expect(multiplyExact({1, oversizedExponent, false}, {1, 0, false}, exponentCap).error ==
+               NumericalError::ResourceLimitExceeded,
+           "resource boundary: multiplication rejects oversized input exponent");
+    expect(multiplyExact({1, 128, false}, {1, 128, false}, exponentCap).error ==
+               NumericalError::ResourceLimitExceeded,
+           "resource boundary: multiplication rejects oversized result exponent");
+
     // Deterministic bounded property corpus. The oracle aligns integer
     // significands independently, then canonicalizes the exact result.
     // Test-only canonicalization deliberately avoids production normalize()/lsb().
