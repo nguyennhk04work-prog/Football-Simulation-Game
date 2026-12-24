@@ -1,7 +1,7 @@
 # DOC-099 — Artwork Asset Metadata Contract and Validation Pipeline
 
 - **Mã:** DOC-099
-- **Phiên bản:** 1.0.0
+- **Phiên bản:** 1.1.0
 - **Trạng thái:** PROTOTYPE IMPLEMENTATION CONTRACT — CHƯA CÓ PIPELINE RUNTIME
 - **Ngày:** 2026-12-24
 - **Phụ thuộc:** DOC-095, DOC-097, DOC-098 và PSCIS.
@@ -96,8 +96,13 @@ Các giá trị ví dụ là placeholder, không phải asset thật. Không com
 - Checksum được validator tính, không tin giá trị do metadata author nhập.
 
 ### Composition
+- `composition.mode`: `isolated_cutout` hoặc `contextual_group`; nếu không khai báo, validator coi là `isolated_cutout` để giữ tương thích metadata cũ.
+- `isolated_cutout` dùng quy tắc cutout một chủ thể, nền alpha.
+- `contextual_group` cho phép giữ đồng đội/người khác và bối cảnh trong ảnh biểu tượng; cầu thủ mục tiêu phải nổi bật rõ ràng.
+- Với `contextual_group` ở trạng thái approved/imported, bắt buộc review `primarySubjectDominant=true` và `supportingPeopleRelevant=true`.
 - Focal point normalized trong khoảng [0,1].
 - Crop rect normalized trong khoảng [0,1], width/height dương và không vượt biên.
+- Contextual group review là xác nhận thủ công về bố cục, không phải kết quả nhận diện thị giác tự động.
 - Mỗi asset/variant có focal point riêng; không áp dụng một crop anchor chung cho toàn bộ cầu thủ.
 
 ### Validation
