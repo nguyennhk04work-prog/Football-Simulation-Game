@@ -182,7 +182,9 @@ MatchAdvanceResult advanceMatch(
     }
 
     while (result.state.accumulatedSeconds >= config.fixedStepSeconds &&
-           result.substepsExecuted < config.maxSubstepsPerAdvance) {
+           result.substepsExecuted < config.maxSubstepsPerAdvance &&
+           (result.state.period == MatchPeriod::FirstHalf ||
+            result.state.period == MatchPeriod::SecondHalf)) {
         std::vector<PlayerMotionState> proposedMotion;
         proposedMotion.reserve(result.state.players.size());
         std::vector<WorldPlayerBody> worldPlayers;

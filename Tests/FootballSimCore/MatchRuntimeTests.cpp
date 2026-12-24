@@ -229,7 +229,8 @@ void testRuntimeGoalAndMatchFlow() {
     state.ball.sphere.center={9.9,0.0,1.0}; state.ball.velocity={12.0,0.0,0.0};
     MatchRuntimeConfig cfg{}; cfg.goals.push_back({1U,10.0,1,3.66,2.44});
     cfg.halfDurationSeconds=1.0/60.0; cfg.fullTimeSeconds=2.0/60.0;
-    auto first=advanceMatch(state,1.0/60.0,{},cfg);
+    auto first=advanceMatch(state,2.0/60.0,{},cfg);
+    expect(first.substepsExecuted==1U,"simulation stops immediately at half-time");
     expect(first.goalEvents.size()==1U,"goal crossing emits event");
     expect(first.state.score.team0==1U,"goal increments correct score");
     expect(first.state.period==MatchPeriod::HalfTime,"first half enters half-time");
