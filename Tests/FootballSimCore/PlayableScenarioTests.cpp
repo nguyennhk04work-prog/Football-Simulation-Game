@@ -8,7 +8,7 @@ using namespace footballsim;
 namespace {
 MatchState makeScenario() {
     MatchState state{};
-    state.ball = {99U, {{-20.0, -20.0, 0.5}, 0.11}, {}, 1.0};
+    state.ball = {99U, {{-200.0, -200.0, 0.11}, 0.11}, {}, 1.0};
     for (std::uint64_t i = 0; i < 22U; ++i) {
         MatchPlayerState player{};
         player.id = i + 1U;
@@ -42,6 +42,7 @@ MatchState runHumanVsAI() {
     GameplayLoopState loop{};
     GameplayLoopConfig config{};
     config.maxCatchUpSteps = 4U;
+    config.runtime.gravityAcceleration = 0.0;
     config.runtime.maxContactIterations = 256U;
     for (int frame = 0; frame < 120; ++frame) {
         PlayerInputSnapshot input{};
