@@ -121,6 +121,36 @@ class ArtworkRegistryWorkerTests(unittest.TestCase):
             self.assertTrue((self.root / "renditions" / "player-photo-1" /
                              Path(item["path"]).name).is_file())
 
+    def test_mask_proposal_is_saved_and_routed_to_manual_review(self):
+        self.register_image()
+        import io
+        from unittest.mock import patch
+        buffer = io.BytesIO()
+        Image.new("L", (64, 96), 255).save(buffer, format="PNG")
+        class FakeSession:
+            pass
+        fake_rembg = type("FakeRembg", (), {
+            "new_session": staticmethod(lambda model: FakeSession()),
+            "remove": staticmethod(lambda source, session, only_mask: buffer.getvalue()),
+        })
+        job_id = REGISTRY.enqueue_job(
+            self.db, "player-photo-1", "mask_proposal", "u2net-human-seg-v1")
+        with patch.dict(sys.modules, {"rembg": fake_rembg}):
+            result = WORKER.process_one(self.db, self.root, "mask-worker")
+        self.assertEqual(result["job_id"], job_id)
+        self.assertEqual(result["status"], "manual_review")
+        proposals = list((self.root / "mask_proposals").rglob("*.png"))
+        self.assertEqual(len(proposals), 1)
+        with REGISTRY.connect(self.db) as db:
+            row = db.execute("SELECT status,output_json FROM jobs WHERE job_id=?",
+                             (job_id,)).fetchone()
+        output = json.loads(row["output_json"])
+        self.assertEqual(row["status"], "manual_review")
+        self.assertTrue(output["humanReviewRequired"])
+        self.assertFalse(output["identityVerified"])
+        self.assertFalse(output["targetPlayerSelected"])
+        self.assertFalse(output["approvalGranted"])
+
     def test_identity_event_stage_is_routed_to_manual_review(self):
         self.register_image()
         job_id = REGISTRY.enqueue_job(self.db, "player-photo-1",
