@@ -377,6 +377,37 @@ void testRuntimeGoalkeeperParryPreventsGoal() {
     expect(!result.state.possession.playerId,"parry does not award possession");
 }
 
+void testParriedReboundCanBeRecoveredByOpponent() {
+    MatchState state=makeState();
+    state.ball.sphere.center={9.9,0.0,1.0};
+    state.ball.velocity={12.0,0.0,0.0};
+    state.players[11].motion.position={9.5,0.0};
+    MatchRuntimeConfig cfg{};
+    cfg.gravityAcceleration=0.0;
+    cfg.possession.acquisitionRadius=1.5;
+    cfg.possession.retentionRadius=1.8;
+    cfg.possession.maxRelativeSpeed=20.0;
+    GoalMouthConfig goal{1U,10.0,1,3.66,2.44};
+    goal.goalkeeperId=state.players[11].id;
+    goal.goalkeeper.maxCatchSpeed=1.0;
+    cfg.goals.push_back(goal);
+
+    const auto parried=advanceMatch(state,1.0/60.0,{},cfg);
+    expect(parried.goalkeeperEvents.size()==1U &&
+        parried.goalkeeperEvents.front().action==GoalkeeperAction::Parried,
+        "first phase produces goalkeeper parry");
+    expect(!parried.state.pendingRestart,"parry keeps the ball live");
+
+    MatchState rebound=parried.state;
+    rebound.players[0].motion.position={
+        rebound.ball.sphere.center.x,rebound.ball.sphere.center.y};
+    const auto recovered=advanceMatch(rebound,1.0/60.0,{},cfg);
+    expect(recovered.state.possession.playerId==rebound.players[0].id,
+        "nearby opponent recovers the parried rebound");
+    expect(recovered.interceptionEvents.size()==1U,
+        "rebound recovery is classified as an interception");
+}
+
 
 void testFoulAwardsFreeKickAndSecondYellowSendsOff() {
     MatchState state=makeState();
@@ -520,6 +551,7 @@ int main() {
     testRuntimeGoalkeeperCatchPreventsGoal();
     testRuntimeGoalkeeperMissAllowsGoal();
     testRuntimeGoalkeeperParryPreventsGoal();
+    testParriedReboundCanBeRecoveredByOpponent();
     testFoulAwardsFreeKickAndSecondYellowSendsOff();
     testAdvantageAllowsForwardPossessionToContinue();
     testBasicOffsideStopsPassAndAwardsFreeKick();
