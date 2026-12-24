@@ -58,6 +58,14 @@ def refs_from_player(profile: dict[str, Any]) -> set[str]:
             refs.update(x for x in claim.get("evidenceRefs", []) if isinstance(x, str))
     for mapping in profile.get("dnaMappings", []):
         refs.update(x for x in mapping.get("evidenceRefs", []) if isinstance(x, str))
+    overrides = profile.get("overrides", {})
+    if isinstance(overrides, dict):
+        purpose = overrides.get("purpose", {})
+        for claim_group in ("strengths", "limitations"):
+            for claim in purpose.get(claim_group, []) if isinstance(purpose, dict) else []:
+                refs.update(x for x in claim.get("evidenceRefs", []) if isinstance(x, str))
+        for mapping in overrides.get("dnaMappings", []):
+            refs.update(x for x in mapping.get("evidenceRefs", []) if isinstance(x, str))
     return refs
 
 
