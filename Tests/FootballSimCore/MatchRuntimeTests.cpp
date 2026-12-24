@@ -239,7 +239,6 @@ void testRuntimeGoalAndMatchFlow() {
     auto second=resumeSecondHalf(paused.state);
     expect(!second.pendingRestart,
         "goal at the half boundary does not create a redundant kickoff");
-    second=restartMatch(second,state.players[11].id);
     auto full=advanceMatch(second,1.0/60.0,{},cfg);
     expect(full.state.period==MatchPeriod::FullTime,"second half reaches full-time");
     expect(full.state.outcome==MatchOutcome::Team0Win,"full-time result selects winner");
