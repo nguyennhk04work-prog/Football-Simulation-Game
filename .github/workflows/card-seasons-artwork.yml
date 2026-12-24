@@ -123,7 +123,7 @@ jobs:
           target="artwork/candidates/msn-2015-atletico-arm-in-arm-fcbarcelona"
           image="$target/msn-2015-atletico-arm-in-arm-fcbarcelona.jpg"
           oid="77a66aa656a0dcc5d6dffd17b549d1ce520f1555c1f1d3aef032de7fdb2cd6ba"
-          object_path=".git/lfs/objects/${oid:0:2}/${oid:2:4}/$oid"
+          object_path=".git/lfs/objects/${oid:0:2}/${oid:2:2}/$oid"
           rm -f "$object_path"
           git lfs fetch --include="$image" origin "refs/heads/${GITHUB_HEAD_REF}"
           git lfs checkout "$image"
