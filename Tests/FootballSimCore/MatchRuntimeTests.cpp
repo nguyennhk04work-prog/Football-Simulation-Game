@@ -263,6 +263,7 @@ void testFoulAwardsFreeKickAndSecondYellowSendsOff() {
     state.players[11].motion.position={0.5,-0.7};
     state.players[11].motion.headingRadians=1.5707963267948966;
     state.players[11].yellowCards=1U;
+    state.players[0].motion.velocity={1.0,0.0};
     MatchRuntimeConfig cfg{};
     cfg.tackling.foulRelativeSpeed=0.1;
     const auto result=advanceMatch(state,1.0/60.0,
