@@ -7,9 +7,9 @@
 
 ## Finding: no authoritative player/season catalog in the current repository
 
-A recursive repository inventory found artwork pipeline tooling, card presentation tokens, DOC-096 UX specification and the existing ten-slot layout batch manifest. It did not find a source-of-truth player catalog, Player Season Profile dataset, or authoritative mapping from players to season/card variants.
+The repository contains the approved conceptual PSCIS hierarchy in DOC-011 (Player → Player Season Profile → Card Variant → Card Inventory). A recursive inventory did not find a populated, source-backed export of actual Player, Player Season Profile and issued Card Variant records.
 
-The design token keys `ss2627`, `tots`, `leg`, `futureStars`, and `ucl` are presentation themes only. DOC-096 explicitly states it is a UX/UI baseline, not backend/domain implementation. Neither is valid evidence for selecting random player-season combinations.
+The design token keys `ss2627`, `tots`, `leg`, `futureStars`, and `ucl` are presentation themes only. DOC-096 is a UX/UI baseline, not backend/domain implementation. The PSCIS conceptual model is authoritative for entity relationships, but actual records and season/variant mappings still need evidence.
 
 Therefore the ten sample records cannot yet be populated honestly. The batch remains blocked instead of fabricating taxonomy.
 
@@ -62,6 +62,6 @@ Later documentation-only commits are tracked by their own workflow runs. The val
 
 ## Next dependency
 
-A genuine source-of-truth player/season dataset or an explicit user-approved list of target players and seasons is required before populating entries. Once available, the pipeline can acquire distinct real photos, verify exact event/player identity, run DOC-095 review and then render ten actual cards.
+A genuine populated PSCIS player/profile/variant export is required before populating entries. DOC-117 implements the export contract and reproducible selector. Once available, the pipeline can acquire distinct real photos, verify exact event/player identity, run DOC-095 review and then render ten actual cards.
 
 Scale optimization remains prohibited until the user has inspected the ten finished cards.
