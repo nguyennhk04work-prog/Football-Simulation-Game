@@ -141,6 +141,9 @@ struct RoundedInteger {
             if (rounded == (BigInt(1) << 53U)) {
                 rounded >>= 1U;
                 ++encodedExponent;
+                if (!exponentWithinLimit(encodedExponent, limits)) {
+                    return {{}, NumericalError::ResourceLimitExceeded};
+                }
             }
             if (encodedExponent > 1023) {
                 return {{detail::overflowBits(negative, mode),
