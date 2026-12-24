@@ -10,9 +10,8 @@ from artwork_pipeline_registry import connect, enqueue_job, initialize
 from propose_artwork_mask import ALLOWED_MODELS
 
 
-def enqueue_mask_proposal(database, asset_id, model="u2net_human_seg"):
-    if model not in ALLOWED_MODELS:
-        raise ValueError("model is not in the local ONNX allowlist")
+def enqueue_mask_proposal(database, asset_id):
+    model = "u2net_human_seg"
     with closing(connect(database)) as db:
         row = db.execute(
             "SELECT source_sha256,metadata_json,review_status FROM assets WHERE asset_id=?",
@@ -41,11 +40,10 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--db", type=Path, default=Path("artwork_assets/registry.sqlite3"))
     parser.add_argument("--asset-id", required=True)
-    parser.add_argument("--model", choices=sorted(ALLOWED_MODELS), default="u2net_human_seg")
     args = parser.parse_args()
     initialize(args.db)
     print(json.dumps({
-        "jobId": enqueue_mask_proposal(args.db, args.asset_id, args.model),
+        "jobId": enqueue_mask_proposal(args.db, args.asset_id),
         "stage": "mask_proposal",
         "model": args.model,
         "humanReviewRequired": True,
