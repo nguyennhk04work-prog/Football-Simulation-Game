@@ -121,6 +121,54 @@ class ArtworkRegistryWorkerTests(unittest.TestCase):
             self.assertTrue((self.root / "renditions" / "player-photo-1" /
                              Path(item["path"]).name).is_file())
 
+    def test_approved_asset_runs_card_render_and_final_visual_qa_chain(self):
+        self.register_image()
+        with REGISTRY.connect(self.db) as db:
+            row = db.execute("SELECT metadata_json FROM assets WHERE asset_id=?",
+                             ("player-photo-1",)).fetchone()
+        metadata = json.loads(row["metadata_json"])
+        metadata["presentation"] = {
+            "playerName": "Verified Test Player",
+            "seriesLabel": "Verified Test Season",
+            "clubLabel": "Verified Club",
+            "eventLabel": "Verified Match",
+            "layout": "hero",
+            "palette": "midnight_gold",
+        }
+        digest = hashlib.sha256((self.root / "player.png").read_bytes()).hexdigest()
+        REGISTRY.register_asset(self.db, "player-photo-1", digest, metadata)
+        checklist = {key: True for key in (
+            "player_identity", "club_or_national_team", "match_or_event",
+            "exact_moment", "doc095_visual_quality", "source_integrity",
+        )}
+        REGISTRY.submit_review(
+            self.db, "player-photo-1", "reviewer-01",
+            "2026-12-24T12:00:00+07:00", {"source": "verified test evidence"},
+            checklist, "approved", "Reviewed test evidence.",
+            "DOC-095-v1")
+        rendition_result = WORKER.process_one(self.db, self.root, "rendition-worker")
+        self.assertEqual(rendition_result["status"], "completed")
+        self.assertIsNotNone(rendition_result["productionCardRenderJobId"])
+        render_result = WORKER.process_one(self.db, self.root, "render-worker")
+        self.assertEqual(render_result["status"], "completed")
+        self.assertTrue((self.root / "cards" / "player-photo-1" / "player-card.png").is_file())
+        qa_result = WORKER.process_one(self.db, self.root, "qa-worker")
+        self.assertEqual(qa_result["status"], "completed")
+        self.assertTrue(qa_result["humanVisualReviewRequired"])
+        with REGISTRY.connect(self.db) as db:
+            rows = db.execute(
+                "SELECT stage,status,output_json FROM jobs WHERE asset_id=? ORDER BY created_at,stage",
+                ("player-photo-1",)
+            ).fetchall()
+        statuses = {row["stage"]: row["status"] for row in rows}
+        self.assertEqual(statuses["production_card_render"], "completed")
+        self.assertEqual(statuses["final_visual_qa"], "completed")
+        qa_output = json.loads(next(row["output_json"] for row in rows
+                                    if row["stage"] == "final_visual_qa"))
+        self.assertTrue(qa_output["automatedChecksPassed"])
+        self.assertTrue(qa_output["humanVisualReviewRequired"])
+        self.assertFalse(qa_output["approvalGranted"])
+
     def test_mask_proposal_is_saved_and_routed_to_manual_review(self):
         self.register_image()
         import io
