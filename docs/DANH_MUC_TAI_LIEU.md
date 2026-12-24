@@ -214,3 +214,6 @@ Các tài liệu DOC-017 đến DOC-043 là hồ sơ phân tích/kiểm thử b�
 - DOC-102 v1.2.0 phân biệt isolated_cutout và contextual_group: artwork nhóm biểu tượng (tham chiếu FC Barcelona MSN Big Time của eFootball) được phép giữ đồng đội/người khác và bối cảnh khi crop tập trung rõ vào cầu thủ mục tiêu; không bắt buộc tách từng người.
 - DOC-095 cập nhật tiêu chí ảnh nhóm: chủ thể thẻ phải nổi bật, người khác chỉ hỗ trợ khoảnh khắc/câu chuyện; QA bố cục và tính chân thực trước khi duyệt.
 - Artwork metadata validator hỗ trợ composition.mode isolated_cutout/contextual_group; contextual_group cần xác nhận thủ công về độ nổi bật của chủ thể và mức độ liên quan của người hỗ trợ trước khi approved/imported. Tests bổ sung cho các gate này.
+
+
+| DOC-103 | DOC-103_ARTWORK_INTELLIGENCE_AND_AUTOMATION_V1.md | Quy tắc và triển khai xử lý artwork offline hai chế độ: crop contextual group, isolated cutout bằng mask đã được người vận hành duyệt; kiểm tra alpha, provenance và checksum | 1.1.0 | IMPLEMENTED CANDIDATE — CI VALIDATION REQUIRED; KHÔNG TỰ XÁC MINH DANH TÍNH CẦU THỦ |
