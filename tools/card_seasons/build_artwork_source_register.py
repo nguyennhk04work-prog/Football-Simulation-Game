@@ -63,7 +63,7 @@ def main():
     args = parser.parse_args()
     report = build_source_register(args.asset_root)
     args.output.parent.mkdir(parents=True, exist_ok=True)
-    args.output.write_text(json.dumps(report, indent=2, ensure_ascii=False) + "\\n", encoding="utf-8")
+    args.output.write_text(json.dumps(report, indent=2, ensure_ascii=False), encoding="utf-8")
     print(json.dumps({key: report[key] for key in (
         "assetCount", "incompleteSourceRecordCount", "candidateCount",
         "approvedOrImportedCount", "errorCount")}, indent=2))
