@@ -48,7 +48,7 @@ Every arithmetic/encoding call accepts `ResourceLimits`:
 
 - `maxMaterializedShiftBits`: cap for materialized integer shifts;
 - `maxSignificandBits`: cap for exact significand growth;
-- `maxExponentBits`: cap for exponent integer width.
+- `maxExponentBits`: cap for exponent integer width, including derived exponent intermediates used by binary64 encoding.
 
 A failed operation returns `NumericalResult<T>` with one of:
 
