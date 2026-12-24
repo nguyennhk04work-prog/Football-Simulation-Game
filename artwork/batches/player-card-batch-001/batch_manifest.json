@@ -1,0 +1,71 @@
+{
+  "batch_id": "PLAYER-CARD-BATCH-001",
+  "status": "layout_renderer_added_player_assets_pending",
+  "target_player_count": 10,
+  "target_layout_count": 10,
+  "policy": "Each player requires a separately sourced, identity-verified real photograph and event metadata. Do not invent season/series mappings, OVR, position, attributes, rarity, or player identity.",
+  "layout_variants": [
+    [
+      "hero",
+      "midnight_gold"
+    ],
+    [
+      "editorial",
+      "royal_blue"
+    ],
+    [
+      "minimal",
+      "monochrome"
+    ],
+    [
+      "frame",
+      "crimson"
+    ],
+    [
+      "immersive",
+      "emerald"
+    ],
+    [
+      "classic",
+      "ivory"
+    ],
+    [
+      "stateless",
+      "violet"
+    ],
+    [
+      "cinematic",
+      "electric"
+    ],
+    [
+      "poster",
+      "retro"
+    ],
+    [
+      "gallery",
+      "stadium"
+    ]
+  ],
+  "player_slots": [
+    "player-01",
+    "player-02",
+    "player-03",
+    "player-04",
+    "player-05",
+    "player-06",
+    "player-07",
+    "player-08",
+    "player-09",
+    "player-10"
+  ],
+  "required_fields": [
+    "player_name",
+    "layout",
+    "palette",
+    "artwork_source",
+    "source_url",
+    "event_label"
+  ],
+  "approval_gate": "candidate_not_approved until source provenance, player/event identity, crop and DOC-095 visual QA are recorded",
+  "existing_verified_asset": "artwork/candidates/msn-2015-atletico-arm-in-arm-fcbarcelona/msn-2015-atletico-arm-in-arm-fcbarcelona-3200px.jpg"
+}
