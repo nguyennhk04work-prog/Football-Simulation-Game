@@ -109,6 +109,27 @@ struct NumericalResult {
     }
 }
 
+// Computes exact subtraction by negating the right operand and reusing
+// the resource-bounded addition implementation. Signed-zero subtraction
+// follows the corresponding exact sign-XOR/addition rules.
+[[nodiscard]] inline NumericalResult<ExactDyadic> subtractExact(
+    const ExactDyadic& lhs,
+    const ExactDyadic& rhs,
+    const ResourceLimits& limits = {}) {
+    try {
+        ExactDyadic negatedRhs = rhs;
+        if (negatedRhs.significand != 0) {
+            negatedRhs.significand = -negatedRhs.significand;
+            negatedRhs.negativeZero = false;
+        } else {
+            negatedRhs.negativeZero = !negatedRhs.negativeZero;
+        }
+        return addExact(lhs, negatedRhs, limits);
+    } catch (const std::bad_alloc&) {
+        return {{}, NumericalError::AllocationFailure};
+    }
+}
+
 [[nodiscard]] inline NumericalResult<ExactDyadic> multiplyExact(
     const ExactDyadic& lhs,
     const ExactDyadic& rhs,
