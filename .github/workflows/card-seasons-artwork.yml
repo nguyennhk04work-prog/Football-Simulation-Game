@@ -6,6 +6,8 @@ on:
       - "tools/card_seasons/**"
       - "schemas/card_seasons/**"
       - "data/season_scope/**"
+      - "tools/card_seasons/validate_personnel_candidate_intake.py"
+      - "tools/card_seasons/tests/test_personnel_candidate_intake.py"
       - ".github/workflows/card-seasons-artwork.yml"
   pull_request:
     paths:
@@ -31,6 +33,8 @@ jobs:
         run: python tools/card_seasons/validate_artwork_schema.py schemas/card_seasons/artwork_asset.schema.json
       - name: Validate 2026/27 club candidate intake
         run: python tools/card_seasons/validate_club_candidate_intake.py data/season_scope/club_candidates_2026_27.csv data/season_scope/source_coverage_2026_27.csv
+      - name: Validate 2026/27 personnel candidate intake
+        run: python tools/card_seasons/validate_personnel_candidate_intake.py --managers data/season_scope/manager_tenure_candidates_2026_27.csv --players data/season_scope/player_registration_candidates_2026_27.csv
       - name: Validate season identity schemas and fixtures
         run: python tools/card_seasons/validate_season_identity_schemas.py schemas/card_seasons tests/fixtures/card_seasons
       - name: Validate season identity cross-record bundle
