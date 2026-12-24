@@ -1,0 +1,87 @@
+# DOC-122 — Player Registration and Manager Tenure Intake Contract
+
+- Date: 2026-12-24
+- Version: 1.0.0
+- Status: **CANDIDATE INTAKE CONTRACT — ELIGIBILITY AND TEMPORAL POLICY OPEN**
+- Authority: DOC-119, DOC-120, DOC-121; DEC-024/025.
+- Purpose: standardize source-backed personnel intake while preserving unresolved identity, date and eligibility decisions.
+
+## 1. Current source-backed personnel candidates
+
+### Manager candidates
+
+`data/season_scope/manager_tenure_candidates_2026_27.csv` contains 40 manager/club candidate pairs:
+- Premier League: 20, from the official Premier League manager overview published 5 August 2026.
+- Serie A: 20, from the official Lega Serie A manager overview published 3 July 2026.
+
+These are **source-date candidates**, not proof that the same manager remains in post at the current snapshot. The official pages may describe a pre-season line-up and subsequent changes may have occurred. Every row preserves the article publication date and source locator. Exact appointment dates are populated only where the cited source gives a date; month-only or unresolved dates remain as such. Some dates quoted from embedded club social posts are provisional appointment evidence and require direct club confirmation.
+
+No manager or club canonical IDs are assigned.
+
+### Player registration candidates
+
+`data/season_scope/player_registration_candidates_2026_27.csv` is an empty, header-only intake file by design. `player_source_coverage_2026_27.csv` records that:
+- Premier League has an official post-window squad-list source published 3 September 2026, but player rows have not yet been ingested.
+- LALIGA, Bundesliga, Serie A and Ligue 1 still require official roster/registration source discovery and capture.
+
+The Premier League article distinguishes submitted first-team squad lists from additional eligible U21 players. Those categories must remain separate in ingestion; a squad-list appearance is not automatically equivalent to a match appearance or a fully resolved legal registration interval.
+
+## 2. Required player registration fields
+
+Each row must preserve:
+- source league and season;
+- exact club and player display names from the source;
+- source record ID, URL, publication/retrieval date and exact locator;
+- registration interval start/end only when evidenced;
+- source's own registration/squad category;
+- candidate-only status;
+- unresolved canonical player/club IDs and reviewer notes.
+
+Do not convert a list publication date into a registration start date. Do not infer contract validity, squad eligibility, match availability or appearance from a name on a roster page.
+
+## 3. Required manager tenure fields
+
+Each row must preserve:
+- league, season and source club display name;
+- manager display name and source record ID;
+- source URL, publication date and exact locator;
+- tenure start/end at the precision explicitly stated by the source;
+- caretaker/interim/permanent status when stated;
+- candidate-only status and unresolved crosswalk/review notes.
+
+Do not turn “summer”, “June” or “after the previous season” into an exact day. Do not infer an end date from a later article without a source explicitly establishing the departure or replacement.
+
+## 4. Evidence and identity policy
+
+- One source row is a candidate fact, not a canonical identity.
+- A manager can have multiple club tenures; keep one person identity with separate tenure records.
+- A player can have multiple club registrations within a season; preserve one person identity and separate time-bounded registration records.
+- Loan, permanent transfer, youth registration and first-team squad eligibility are distinct source categories.
+- Names are not identity keys. Use official/provider identifiers and human-reviewed crosswalks.
+- Conflicting sources or ambiguous transliteration/name matches are quarantined.
+- The source record must distinguish page publication date from actual retrieval timestamp.
+
+## 5. Validation tooling
+
+`tools/card_seasons/validate_personnel_candidate_intake.py` validates manager and player candidate CSV structure, source provenance, duplicate candidates, candidate-only status and blank canonical IDs.
+
+Run:
+```bash
+python tools/card_seasons/validate_personnel_candidate_intake.py --managers data/season_scope/manager_tenure_candidates_2026_27.csv --players data/season_scope/player_registration_candidates_2026_27.csv
+```
+
+The validator is structural. It does not prove that a manager is still in post, that a player is eligible, or that a date is factually correct. Domain review and independent source verification remain mandatory.
+
+## 6. Completion blockers
+
+Before personnel data can be approved:
+1. resolve current manager status at a declared UTC cut-off;
+2. capture official appointment and departure evidence for every tenure;
+3. establish the roster eligibility rule and snapshot cut-off;
+4. capture official player roster/registration records for all five leagues;
+5. separate senior squad, U21, loaned-out, loaned-in, academy and registration states;
+6. establish transfer interval handling and reconcile conflicting dates;
+7. map all players/managers/clubs to canonical IDs with reviewed crosswalks;
+8. capture match lineups/appearances separately from roster status.
+
+No OVR, DNA score, player/manager tactical rating, gameplay binding, card eligibility or image-generation authorization is created by this intake contract.
