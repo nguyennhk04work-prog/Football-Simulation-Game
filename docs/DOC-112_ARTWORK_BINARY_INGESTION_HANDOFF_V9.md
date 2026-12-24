@@ -284,3 +284,18 @@ Next visual iteration should gather owner feedback on: artwork panel size, card 
 - These are crop/layout studies only. They do not replace DOC-095 visual review or DOC-102 QA, and are not approved for production.
 - Validation is pending the workflow run triggered by this commit. Do not report the new renderer/tests/previews as passed or available until the run completes and the artifact is downloaded and visually inspected.
 - PR #62 remains OPEN / DRAFT / not merged.
+
+
+## 18. V2 Messi-led layout studies — CI and visual inspection (2026-12-24)
+
+- Corrected the GitHub Actions shell continuation in commit `f5f2cd18e6e360a26eae4df5e6824cf103e8e950`; the previous V2 attempt had failed before invoking the renderer because command arguments were not passed.
+- Successful PR workflow run: [51552582491](https://github.com/nguyennhk04work-prog/Football-Simulation-Game/actions/runs/51552582491), head SHA `f5f2cd18e6e360a26eae4df5e6824cf103e8e950`.
+- All four jobs passed: `artwork-validator`, `msn-candidate-binary-probe`, `card-preview-render`, and `messi-card-layout-studies`.
+- V2 artifact: `messi-player-card-layout-studies-v2`, artifact ID `17753927096`, 3,569,612 bytes, retained through 2027-01-23.
+- Downloaded and visually inspected both PNG studies (1200 × 1800):
+  - `messi-contextual-group.png`: wide contextual framing preserves all three players at similar prominence. Useful as a group-context reference, but too close to an equal-weight trio composition for an individual Messi Player Card.
+  - `messi-focal.png`: tighter framing reduces Suárez's prominence and places Messi more centrally in the artwork panel; Neymar remains a prominent supporting player. This is the better of the two current studies, but still does not establish an unequivocal Messi-only visual hierarchy.
+- The V2 studies confirm the renderer and artifact pipeline work; they do **not** establish final crop approval. The normalized focus boxes are provisional and must not be treated as manually verified focal metadata.
+- Decision: retain both studies as review artifacts; make a third, more Messi-dominant crop/layout iteration before requesting final composition approval. Preserve Neymar/Suárez only as contextual support where they do not compete with Messi.
+- Candidate A remains `candidate_not_approved`. No production derivative, DOC-095 approval, DOC-102 QA approval or PSCIS mapping has been created.
+- PR #62 remains OPEN / DRAFT / not merged.
