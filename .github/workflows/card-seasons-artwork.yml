@@ -11,6 +11,7 @@ on:
     paths:
       - "tools/card_seasons/**"
       - "schemas/card_seasons/**"
+      - "data/season_scope/**"
       - ".github/workflows/card-seasons-artwork.yml"
   workflow_dispatch:
 
