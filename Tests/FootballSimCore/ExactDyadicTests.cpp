@@ -1,5 +1,6 @@
 #include "FootballSimCore/ExactDyadic.h"
 
+#include <cstddef>
 #include <cstdint>
 #include <iostream>
 #include <string_view>
@@ -15,6 +16,13 @@ using footballsim::numerics::fusedMultiplyAddExact;
 using footballsim::numerics::normalize;
 
 namespace {
+BigInt scaleByPowerOfTwo(BigInt value, const std::size_t shift) {
+    for (std::size_t bit = 0U; bit < shift; ++bit) {
+        value += value;
+    }
+    return value;
+}
+
 int failures = 0;
 void expect(const bool condition, const std::string_view message) {
     if (!condition) {
@@ -150,7 +158,7 @@ int main() {
     expect(overShiftAddition.error == NumericalError::ResourceLimitExceeded,
            "resource boundary: alignment one bit beyond cap is rejected");
     const ResourceLimits hugeExponentLimits{64U, 64U};
-    const BigInt extremeExponent = BigInt(1) << 256U;
+    const BigInt extremeExponent = scaleByPowerOfTwo(BigInt(1), 256U);
     const auto extremeAlignment = addExact(
         {1, extremeExponent, false}, {1, 0, false}, hugeExponentLimits);
     expect(extremeAlignment.error == NumericalError::ResourceLimitExceeded,
@@ -158,7 +166,7 @@ int main() {
 
     ResourceLimits exponentCap{};
     exponentCap.maxExponentBits = 8U;
-    const BigInt oversizedExponent = BigInt(1) << 8U;
+    const BigInt oversizedExponent = scaleByPowerOfTwo(BigInt(1), 8U);
     expect(addExact({1, oversizedExponent, false}, {1, 0, false}, exponentCap).error ==
                NumericalError::ResourceLimitExceeded,
            "resource boundary: addition rejects exponent beyond configured bit cap");
@@ -217,15 +225,15 @@ int main() {
 
         const auto commonAB = ea < eb ? ea : eb;
         const ExactDyadic expectedSum = canonicalizeOracle({
-            (BigInt(a) << static_cast<std::size_t>(ea - commonAB)) +
-                (BigInt(b) << static_cast<std::size_t>(eb - commonAB)),
+            scaleByPowerOfTwo(BigInt(a), static_cast<std::size_t>(ea - commonAB)) +
+                scaleByPowerOfTwo(BigInt(b), static_cast<std::size_t>(eb - commonAB)),
             commonAB, false});
         expect(sameCanonical(addExact(lhs, rhs), expectedSum),
                "property corpus: exact addition matches integer oracle");
 
         const ExactDyadic expectedDifference = canonicalizeOracle({
-            (BigInt(a) << static_cast<std::size_t>(ea - commonAB)) -
-                (BigInt(b) << static_cast<std::size_t>(eb - commonAB)),
+            scaleByPowerOfTwo(BigInt(a), static_cast<std::size_t>(ea - commonAB)) -
+                scaleByPowerOfTwo(BigInt(b), static_cast<std::size_t>(eb - commonAB)),
             commonAB, false});
         expect(sameCanonical(subtractExact(lhs, rhs), expectedDifference),
                "property corpus: exact subtraction matches integer oracle");
@@ -237,10 +245,10 @@ int main() {
 
         const auto productExponent = ea + eb;
         const auto commonFma = productExponent < ec ? productExponent : ec;
-        BigInt expectedFmaProduct = BigInt(a) * BigInt(b);
-        expectedFmaProduct <<= static_cast<std::size_t>(productExponent - commonFma);
-        BigInt expectedFmaAddend = BigInt(c);
-        expectedFmaAddend <<= static_cast<std::size_t>(ec - commonFma);
+        const BigInt expectedFmaProduct = scaleByPowerOfTwo(
+            BigInt(a) * BigInt(b), static_cast<std::size_t>(productExponent - commonFma));
+        const BigInt expectedFmaAddend = scaleByPowerOfTwo(
+            BigInt(c), static_cast<std::size_t>(ec - commonFma));
         const ExactDyadic expectedFma = canonicalizeOracle({
             expectedFmaProduct + expectedFmaAddend, commonFma, false});
         expect(sameCanonical(fusedMultiplyAddExact(lhs, rhs, addend), expectedFma),
