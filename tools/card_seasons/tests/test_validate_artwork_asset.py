@@ -1,9 +1,10 @@
 import importlib.util
 import json
-import struct
 import tempfile
 import unittest
 from pathlib import Path
+
+from PIL import Image
 
 MODULE = Path(__file__).parents[1] / "validate_artwork_asset.py"
 SPEC = importlib.util.spec_from_file_location("artwork_validator", MODULE)
@@ -22,8 +23,7 @@ class ArtworkValidatorTests(unittest.TestCase):
         self.tmp = tempfile.TemporaryDirectory()
         self.root = Path(self.tmp.name)
         (self.root / "artwork").mkdir()
-        png = b"\x89PNG\r\n\x1a\n" + b"\x00\x00\x00\x0dIHDR" + struct.pack(">II", 120, 180) + b"\x08\x06\x00\x00\x00"
-        (self.root / "artwork" / "test.png").write_bytes(png)
+        Image.new("RGB", (120, 180), (30, 80, 120)).save(self.root / "artwork" / "test.png")
         self.data = {
             "schemaVersion": "1.0.0", "assetId": "player-photo-001", "revision": 1,
             "assetKind": "player_photo",
@@ -69,6 +69,40 @@ class ArtworkValidatorTests(unittest.TestCase):
         self.data["unexpected"] = True
         errors = list(Draft202012Validator(schema, format_checker=FormatChecker()).iter_errors(self.data))
         self.assertTrue(errors)
+
+    def test_jpeg_is_fully_decoded(self):
+        path = self.root / "artwork" / "photo.jpg"
+        Image.new("RGB", (64, 96), (200, 20, 10)).save(path, quality=90)
+        facts = VALIDATOR.inspect_image(path)
+        self.assertEqual(facts["format"], "jpeg")
+        self.assertEqual((facts["width"], facts["height"]), (64, 96))
+
+    def test_declared_dimensions_must_match_binary(self):
+        self.data["file"]["width"] = 999
+        errors, _ = VALIDATOR.validate(self.data, self.root)
+        self.assertTrue(any("declared dimensions do not match decoded image" in x for x in errors))
+
+    def test_extension_must_match_binary_format(self):
+        path = self.root / "artwork" / "mislabelled.jpg"
+        Image.new("RGB", (20, 20)).save(path, format="PNG")
+        self.data["file"].update({"path": "artwork/mislabelled.jpg", "format": "jpeg", "width": 20, "height": 20})
+        errors, _ = VALIDATOR.validate(self.data, self.root)
+        self.assertTrue(any("binary image format does not match file extension" in x for x in errors))
+
+    def test_corrupt_image_is_rejected(self):
+        path = self.root / "artwork" / "broken.png"
+        path.write_bytes(b"not an image")
+        self.data["file"].update({"path": "artwork/broken.png", "format": "png"})
+        errors, _ = VALIDATOR.validate(self.data, self.root)
+        self.assertTrue(any("cannot be fully decoded" in x for x in errors))
+
+    def test_transparency_is_reported(self):
+        path = self.root / "artwork" / "alpha.png"
+        Image.new("RGBA", (120, 180), (30, 80, 120, 100)).save(path)
+        self.data["file"].update({"path": "artwork/alpha.png", "format": "png"})
+        errors, warnings = VALIDATOR.validate(self.data, self.root)
+        self.assertEqual(errors, [])
+        self.assertTrue(any("transparency" in x for x in warnings))
 
 
 if __name__ == "__main__":
