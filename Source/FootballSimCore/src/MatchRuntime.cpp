@@ -645,7 +645,8 @@ MatchAdvanceResult advanceMatch(
     
     
         } else {
-            result.state.possession.playerId.reset();
+            if (!foulCalled || result.state.pendingRestart)
+                result.state.possession.playerId.reset();
         }
 
         result.state.timeSeconds += config.fixedStepSeconds;
