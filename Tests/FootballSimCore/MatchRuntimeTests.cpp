@@ -86,7 +86,7 @@ void testBallGravityAndClockAdvanceTogether() {
 
 void testRuntimeAcquiresPossessionAndEmitsFirstTouchEvent() {
     MatchState state = makeState();
-    state.ball.sphere.center = {0.0, 0.0, 0.11};
+    state.ball.sphere.center = {0.5, 0.0, 0.5};
     state.ball.velocity = {2.0, 0.0, 0.0};
     MatchRuntimeConfig config{};
     config.possession.firstTouchVelocityRetention = 0.0;
