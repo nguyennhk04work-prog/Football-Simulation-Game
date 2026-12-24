@@ -1,0 +1,13 @@
+{
+  "FileVersion": 3,
+  "EngineAssociation": "5.9",
+  "Category": "Games",
+  "Description": "Football Simulation Game - Unreal Engine 5.9 prototype",
+  "Modules": [
+    {
+      "Name": "FootballSimCore",
+      "Type": "Runtime",
+      "LoadingPhase": "Default"
+    }
+  ]
+}
