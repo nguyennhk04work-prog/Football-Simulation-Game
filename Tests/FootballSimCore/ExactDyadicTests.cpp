@@ -1,5 +1,6 @@
 #include "FootballSimCore/ExactDyadic.h"
 
+#include <cstdint>
 #include <iostream>
 #include <string_view>
 
@@ -125,6 +126,69 @@ int main() {
 
     const auto widthLimited = multiplyExact({7, 0, false}, {3, 0, false}, narrowLimits);
     expect(widthLimited.error == NumericalError::ResourceLimitExceeded, "oversized significand reports resource failure");
+
+
+    // Deterministic bounded property corpus. The oracle aligns integer
+    // significands independently, then canonicalizes the exact result.
+    const auto sameCanonical = [](const auto& actual, const auto& expected) {
+        return actual.hasValue() &&
+            actual.value.significand == expected.significand &&
+            actual.value.exponent2 == expected.exponent2 &&
+            (actual.value.significand != 0 || actual.value.negativeZero == expected.negativeZero);
+    };
+    std::uint64_t propertyState = UINT64_C(0xd1b54a32d192ed03);
+    const auto nextProperty = [&propertyState]() mutable {
+        propertyState = propertyState * UINT64_C(6364136223846793005) +
+            UINT64_C(1442695040888963407);
+        return propertyState;
+    };
+    for (std::size_t i = 0U; i < 5000U; ++i) {
+        const auto signedValue = [&nextProperty]() mutable {
+            const auto raw = static_cast<std::int64_t>(nextProperty() % 2001U) - 1000;
+            return raw;
+        };
+        const auto exponentValue = [&nextProperty]() mutable {
+            return static_cast<std::int64_t>(nextProperty() % 81U) - 40;
+        };
+        const auto a = signedValue();
+        const auto b = signedValue();
+        const auto c = signedValue();
+        const auto ea = exponentValue();
+        const auto eb = exponentValue();
+        const auto ec = exponentValue();
+
+        const ExactDyadic lhs{a, ea, false};
+        const ExactDyadic rhs{b, eb, false};
+        const ExactDyadic addend{c, ec, false};
+
+        const auto commonAB = ea < eb ? ea : eb;
+        const ExactDyadic expectedSum = normalize({
+            (BigInt(a) << static_cast<std::size_t>(ea - commonAB)) +
+                (BigInt(b) << static_cast<std::size_t>(eb - commonAB)),
+            commonAB, false});
+        expect(sameCanonical(addExact(lhs, rhs), expectedSum),
+               "property corpus: exact addition matches integer oracle");
+
+        const ExactDyadic expectedDifference = normalize({
+            (BigInt(a) << static_cast<std::size_t>(ea - commonAB)) -
+                (BigInt(b) << static_cast<std::size_t>(eb - commonAB)),
+            commonAB, false});
+        expect(sameCanonical(subtractExact(lhs, rhs), expectedDifference),
+               "property corpus: exact subtraction matches integer oracle");
+
+        const ExactDyadic expectedProduct = normalize({BigInt(a) * BigInt(b), ea + eb, false});
+        expect(sameCanonical(multiplyExact(lhs, rhs), expectedProduct),
+               "property corpus: exact multiplication matches integer oracle");
+
+        const auto productExponent = ea + eb;
+        const auto commonFma = productExponent < ec ? productExponent : ec;
+        const ExactDyadic expectedFma = normalize({
+            ((BigInt(a) * BigInt(b)) << static_cast<std::size_t>(productExponent - commonFma)) +
+                (BigInt(c) << static_cast<std::size_t>(ec - commonFma)),
+            commonFma, false});
+        expect(sameCanonical(fusedMultiplyAddExact(lhs, rhs, addend), expectedFma),
+               "property corpus: exact FMA matches single-rounding integer oracle");
+    }
 
     return failures == 0 ? 0 : 1;
 }
