@@ -16,6 +16,7 @@
 | Mã | Tệp | Nội dung | Trạng thái |
 |---|---|---|---|
 | DOC-119 | DOC-119_SEASON_DATA_AUTHORITY_AND_READINESS_AUDIT.md | Audit thẩm quyền, trạng thái sẵn sàng dữ liệu mùa thẻ, AUD-002 và độ phủ kỹ thuật W1; xác nhận phạm vi ưu tiên DEC-024/025 | AUDIT REPOSITORY — DOMAIN ACCEPTANCE STILL REQUIRED |
+| DOC-120 | DOC-120_INITIAL_SEASON_DATA_SCOPE_REGISTER_V1.md | Đăng ký phạm vi dữ liệu đợt đầu 2026/27: 5 giải quốc gia, mùa SS 26/27, phạm vi CLB/cầu thủ/HLV, loại trừ và quy tắc nguồn | IMPLEMENTATION SCOPE DRAFT — ELIGIBILITY DETAILS OPEN |
 
 Tài liệu điều phối:
 - `docs/card_seasons/SEASON_DATA_COMPLETION_MASTER_PLAN_V1.md` — kế hoạch hoàn thiện dữ liệu theo DEC-024/025; chưa phải tuyên bố dữ liệu đã được populate hoặc nghiệm thu.
