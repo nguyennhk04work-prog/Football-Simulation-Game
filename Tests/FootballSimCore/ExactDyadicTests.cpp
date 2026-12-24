@@ -130,6 +130,32 @@ int main() {
     expect(widthLimited.error == NumericalError::ResourceLimitExceeded, "oversized significand reports resource failure");
 
 
+    // Adversarial resource-boundary cases: exact limit is accepted, one
+    // bit/shift beyond the configured limit is rejected deterministically.
+    const ResourceLimits oneBitLimits{0U, 1U};
+    const auto oneBitProduct = multiplyExact({1, 0, false}, {1, 0, false}, oneBitLimits);
+    expect(oneBitProduct.hasValue() && oneBitProduct.value.significand == 1,
+           "resource boundary: one-bit product is accepted");
+    const auto twoBitProduct = multiplyExact({3, 0, false}, {1, 0, false}, oneBitLimits);
+    expect(twoBitProduct.error == NumericalError::ResourceLimitExceeded,
+           "resource boundary: oversized input significand is rejected");
+    const auto zeroShiftAddition = addExact({1, 7, false}, {1, 7, false}, oneBitLimits);
+    expect(zeroShiftAddition.error == NumericalError::ResourceLimitExceeded,
+           "resource boundary: addition rejects result exceeding significand cap");
+    const ResourceLimits oneShiftLimits{1U, 3U};
+    const auto exactShiftAddition = addExact({1, 0, false}, {1, 1, false}, oneShiftLimits);
+    expect(exactShiftAddition.hasValue() && exactShiftAddition.value.significand == 3,
+           "resource boundary: exact configured alignment shift is accepted");
+    const auto overShiftAddition = addExact({1, 0, false}, {1, 2, false}, oneShiftLimits);
+    expect(overShiftAddition.error == NumericalError::ResourceLimitExceeded,
+           "resource boundary: alignment one bit beyond cap is rejected");
+    const ResourceLimits hugeExponentLimits{64U, 64U};
+    const BigInt extremeExponent = BigInt(1) << 256U;
+    const auto extremeAlignment = addExact(
+        {1, extremeExponent, false}, {1, 0, false}, hugeExponentLimits);
+    expect(extremeAlignment.error == NumericalError::ResourceLimitExceeded,
+           "resource boundary: enormous exponent gap is rejected before shifting");
+
     // Deterministic bounded property corpus. The oracle aligns integer
     // significands independently, then canonicalizes the exact result.
     // Test-only canonicalization deliberately avoids production normalize()/lsb().
