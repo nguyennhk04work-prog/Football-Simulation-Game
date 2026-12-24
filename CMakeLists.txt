@@ -29,6 +29,7 @@ add_library(football_sim_core
     Source/FootballSimCore/src/MatchController.cpp
     Source/FootballSimCore/src/PlayerInput.cpp
     Source/FootballSimCore/src/GameplayLoop.cpp
+    Source/FootballSimCore/src/MatchEvents.cpp
 )
 target_include_directories(football_sim_core PUBLIC
     Source/FootballSimCore/include

@@ -10,7 +10,7 @@ int main() {
     step.state.timeSeconds = 2.0;
     step.goalEvents.push_back({1.8, 0U, 1U, {52.5, 0.0, 1.0}});
     step.foulEvents.push_back({1.2, 7U, 8U, 1U, true, false, true});
-    step.passingEvents.push_back({{}, PassEventType::GroundPass, 3U, 4U, {}, {}});
+    step.passingEvents.push_back({{}, PassEventType::GroundPass, 3U, 4U, {}});
     step.possessionEvents.push_back({{}, {}, PossessionEventType::Acquired, 0U, 3U});
     frame.stepResults.push_back(step);
 
