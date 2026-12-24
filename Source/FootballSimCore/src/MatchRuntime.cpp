@@ -728,6 +728,18 @@ MatchState restartMatch(const MatchState& state, const std::uint64_t restartPlay
                 throw std::invalid_argument("opponents must remain at least two metres from a throw-in");
             }
         }
+    } else if (restart.type == MatchRestartType::FreeKick ||
+               restart.type == MatchRestartType::CornerKick) {
+        constexpr double minimumOpponentDistance = 9.15;
+        for (const auto& opponent : restarted.players) {
+            if (opponent.teamId == restart.awardedTeamId || opponent.sentOff) continue;
+            const double dx = opponent.motion.position.x - restart.position.x;
+            const double dy = opponent.motion.position.y - restart.position.y;
+            if (dx * dx + dy * dy < minimumOpponentDistance * minimumOpponentDistance) {
+                throw std::invalid_argument(
+                    "opponents must remain at least 9.15 metres from a free kick or corner kick");
+            }
+        }
     }
     restarted.ball.sphere.center=restart.position;
     restarted.ball.velocity={};

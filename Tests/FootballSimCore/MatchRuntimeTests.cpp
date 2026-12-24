@@ -261,6 +261,24 @@ void testRestartEnforcesOpponentDistances() {
         throwIn.players[i].motion.position={-5.0,static_cast<double>(i)*4.0};
     const auto validThrowIn=restartMatch(throwIn,throwIn.players[11].id);
     expect(!validThrowIn.pendingRestart,"throw-in resumes when opponents respect two-metre distance");
+
+    MatchState freeKick=makeState();
+    freeKick.pendingRestart=MatchRestart{MatchRestartType::FreeKick,1U,{0.0,0.0,0.11},0.0,0U};
+    throws([&]{(void)restartMatch(freeKick,freeKick.players[11].id);},
+        "free kick rejects opponent inside 9.15 metres");
+    for (std::size_t i=0U;i<11U;++i)
+        freeKick.players[i].motion.position={20.0,static_cast<double>(i)*4.0};
+    const auto validFreeKick=restartMatch(freeKick,freeKick.players[11].id);
+    expect(!validFreeKick.pendingRestart,"free kick resumes when opponents respect 9.15-metre distance");
+
+    MatchState cornerKick=makeState();
+    cornerKick.pendingRestart=MatchRestart{MatchRestartType::CornerKick,1U,{0.0,0.0,0.11},0.0,0U};
+    throws([&]{(void)restartMatch(cornerKick,cornerKick.players[11].id);},
+        "corner kick rejects opponent inside 9.15 metres");
+    for (std::size_t i=0U;i<11U;++i)
+        cornerKick.players[i].motion.position={20.0,static_cast<double>(i)*4.0};
+    const auto validCornerKick=restartMatch(cornerKick,cornerKick.players[11].id);
+    expect(!validCornerKick.pendingRestart,"corner kick resumes when opponents respect 9.15-metre distance");
 }
 
 void testGoalAwardsKickoffAndPlayResumes() {
