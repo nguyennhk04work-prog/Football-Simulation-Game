@@ -205,7 +205,15 @@
             "composited",
             "unknown"
           ]
-        }
+        },
+        "playerName": {"type": "string", "minLength": 1},
+        "seriesLabel": {"type": "string", "minLength": 1},
+        "clubLabel": {"type": "string"},
+        "subtitle": {"type": "string"},
+        "eventLabel": {"type": "string"},
+        "dateLabel": {"type": "string"},
+        "layout": {"enum": ["hero", "editorial", "minimal", "frame", "immersive", "classic", "stateless", "cinematic", "poster", "gallery"]},
+        "palette": {"enum": ["midnight_gold", "royal_blue", "crimson", "emerald", "ivory", "monochrome", "violet", "electric", "retro", "stadium"]}
       }
     },
     "validation": {
