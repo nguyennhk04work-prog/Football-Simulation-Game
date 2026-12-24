@@ -495,3 +495,18 @@ python tools/card_seasons/run_artwork_registry_worker.py --db ./artwork_assets/r
 ```
 
 The card is written to `cards/<asset-id>/player-card.png`. Final QA verifies decode and exact 1200x1800 RGB PNG profile, then records checksum and image diagnostics. Automated QA completion does not approve identity, moment, or visual composition: `humanVisualReviewRequired=true`, `approvalGranted=false`. Human review remains mandatory.
+
+
+## Ten-real-player preview batch gate
+
+Before rendering the requested ten-card user test, validate the batch manifest:
+
+```bash
+python tools/card_seasons/validate_player_card_batch.py \
+  --manifest artwork/batches/player-card-batch-001/batch_manifest.json \
+  --repository-root .
+```
+
+The gate requires exactly ten distinct player IDs, ten distinct acquired artwork binaries, source-backed season profile IDs/labels, HTTPS season/photo/event evidence, matching SHA-256 values, decodable image files, and approved identity, exact-moment and DOC-095 review states. It rejects missing entries, placeholder-only layouts, duplicate players/sources, unapproved records, path traversal, checksum mismatch and invalid image files.
+
+The current manifest intentionally has an empty `entries` list and a blocked status. The repository has presentation series tokens, but no authoritative player/season catalog suitable for selecting ten random valid combinations. Do not treat design tokens or DOC-096 UX labels as season taxonomy. The validator is a readiness gate, not a substitute for acquiring and verifying ten actual assets.
