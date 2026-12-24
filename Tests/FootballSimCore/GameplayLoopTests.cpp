@@ -29,7 +29,8 @@ MatchState makeState() {
 }
 
 int main() {
-    const auto state = makeState();
+    auto state = makeState();
+    state.players.front().movement.maxSpeed = 0.1;
     GameplayLoopConfig config{};
     config.runtime.fixedStepSeconds = 1.0 / 60.0;
     config.maxCatchUpSteps = 4U;
@@ -48,6 +49,8 @@ int main() {
     expect(second.simulationSteps == 1U, "two half frames produce one fixed simulation step");
     expect(second.state.players.front().motion.position.x > state.players.front().motion.position.x,
            "human input is mapped into the fixed-step match controller");
+    expect(second.state.players.front().motion.velocity.length() > 0.1,
+           "sprint raises the active player's speed cap for the simulation step");
     expect(second.state.players.front().movement.maxSpeed == state.players.front().movement.maxSpeed,
            "temporary sprint speed does not leak into persistent player configuration");
 

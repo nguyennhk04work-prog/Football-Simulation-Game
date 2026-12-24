@@ -2,14 +2,15 @@
 
 #include <algorithm>
 #include <cmath>
-#include <limits>
 #include <stdexcept>
 
 namespace footballsim {
 namespace {
 
 void validateLoopConfig(const GameplayLoopConfig& config) {
-    if (config.maxCatchUpSteps == 0U ||
+    if (!std::isfinite(config.runtime.fixedStepSeconds) ||
+        config.runtime.fixedStepSeconds <= 0.0 ||
+        config.maxCatchUpSteps == 0U ||
         !std::isfinite(config.maxFrameDeltaSeconds) ||
         config.maxFrameDeltaSeconds <= 0.0 ||
         !std::isfinite(config.inputBufferSeconds) ||
@@ -28,16 +29,6 @@ MatchPlayerState& findPlayer(MatchState& state, const std::uint64_t id) {
     }
     return *it;
 }
-
-const MatchPlayerState& findPlayer(const MatchState& state, const std::uint64_t id) {
-    const auto it = std::find_if(state.players.begin(), state.players.end(),
-        [id](const MatchPlayerState& player) { return player.id == id; });
-    if (it == state.players.end()) {
-        throw std::logic_error("validated controlled player disappeared");
-    }
-    return *it;
-}
-
 }  // namespace
 
 GameplayFrameResult advanceGameplayFrame(
@@ -53,8 +44,7 @@ GameplayFrameResult advanceGameplayFrame(
         elapsedFrameSeconds < 0.0 ||
         elapsedFrameSeconds > config.maxFrameDeltaSeconds ||
         !std::isfinite(initialLoopState.accumulatorSeconds) ||
-        initialLoopState.accumulatorSeconds < 0.0 ||
-        initialLoopState.accumulatorSeconds >= config.runtime.fixedStepSeconds) {
+        initialLoopState.accumulatorSeconds < 0.0) {
         throw std::invalid_argument("gameplay frame timing or team is invalid");
     }
 
@@ -153,6 +143,9 @@ GameplayFrameResult advanceGameplayFrame(
             workingState, runtimeConfig.fixedStepSeconds, humanCommands,
             controlledIds, runtimeConfig, config.tacticalAI);
 
+        if (step.substepsExecuted == 0U) {
+            break;
+        }
         output.state = step.state;
         for (std::size_t i = 0; i < output.state.players.size(); ++i) {
             output.state.players[i].movement = originalMovement[i];
