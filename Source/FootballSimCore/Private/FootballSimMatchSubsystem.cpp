@@ -1,8 +1,6 @@
 #include "FootballSimMatchSubsystem.h"
 
-#include "FootballSimCore/GameplayLoop.h"
-#include "FootballSimCore/MatchRuntime.h"
-
+#include <algorithm>
 #include <vector>
 
 void UFootballSimMatchSubsystem::Initialize(FSubsystemCollectionBase& Collection)
@@ -77,13 +75,19 @@ void UFootballSimMatchSubsystem::Tick(const float DeltaTime)
     Config.maxFrameDeltaSeconds = 0.25;
     Config.runtime.gravityAcceleration = 9.81;
 
-    const double SafeDelta = FMath::Min(static_cast<double>(DeltaTime),
-                                        Config.maxFrameDeltaSeconds);
-    const auto Frame = advanceGameplayFrame(
-        *MatchState, *LoopState, SafeDelta, {}, 0U, Config);
+    // Split long world hitches into accepted chunks instead of silently
+    // dropping elapsed simulation time at the per-frame input validation cap.
+    double RemainingDelta = static_cast<double>(DeltaTime);
+    while (RemainingDelta > 1.0e-9)
+    {
+        const double Chunk = std::min(RemainingDelta, Config.maxFrameDeltaSeconds);
+        const auto Frame = advanceGameplayFrame(
+            *MatchState, *LoopState, Chunk, {}, 0U, Config);
+        *MatchState = Frame.state;
+        *LoopState = Frame.loopState;
+        RemainingDelta -= Chunk;
+    }
 
-    *MatchState = Frame.state;
-    *LoopState = Frame.loopState;
     Team0Score = static_cast<int32>(MatchState->score.team0);
     Team1Score = static_cast<int32>(MatchState->score.team1);
     MatchTimeSeconds = static_cast<float>(MatchState->timeSeconds);

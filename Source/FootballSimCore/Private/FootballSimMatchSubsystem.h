@@ -2,13 +2,9 @@
 
 #include "CoreMinimal.h"
 #include "Subsystems/TickableWorldSubsystem.h"
+#include "FootballSimCore/GameplayLoop.h"
+#include "FootballSimCore/MatchRuntime.h"
 #include "FootballSimMatchSubsystem.generated.h"
-
-namespace footballsim
-{
-    struct MatchState;
-    struct GameplayLoopState;
-}
 
 /**
  * Owns the authoritative portable Simulation Core state for one Unreal world.
