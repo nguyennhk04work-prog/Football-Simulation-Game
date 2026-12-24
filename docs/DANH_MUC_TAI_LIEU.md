@@ -217,3 +217,5 @@ Các tài liệu DOC-017 đến DOC-043 là hồ sơ phân tích/kiểm thử b�
 
 
 | DOC-103 | DOC-103_ARTWORK_INTELLIGENCE_AND_AUTOMATION_V1.md | Quy tắc và triển khai xử lý artwork offline hai chế độ: crop contextual group, isolated cutout bằng mask đã được người vận hành duyệt; kiểm tra alpha, provenance và checksum | 1.1.0 | IMPLEMENTED CANDIDATE — CI VALIDATION REQUIRED; KHÔNG TỰ XÁC MINH DANH TÍNH CẦU THỦ |
+
+| DOC-104 | DOC-104_LOCAL_SEGMENTATION_MASK_PROPOSAL.md | Quyết định backend đề xuất mask segmentation local, quyền riêng tư, giới hạn nhận diện và quy trình human review | 1.0.0 | OPTIONAL LOCAL TOOL — HUMAN REVIEW REQUIRED |
