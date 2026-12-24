@@ -47,7 +47,7 @@ def analyze_image(path, min_width=600, min_height=900):
         warnings.append("low_edge_detail_or_possible_soft_focus")
     if saturation < 22:
         observations.append("low_color_saturation")
-    if transparent_ratio > 0.01:
+    if transparent_ratio > 0:
         observations.append("source_contains_transparency")
     return {
         "file": path.name,
