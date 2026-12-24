@@ -107,6 +107,9 @@ void validateState(const MatchState& state) {
     if (state.lastTouchPlayerId && !ids.contains(*state.lastTouchPlayerId)) {
         throw std::invalid_argument("last-touch player is not in the match roster");
     }
+    if (state.pendingRestart && (state.pendingRestart->awardedTeamId > 1U || !state.pendingRestart->position.isFinite() || !std::isfinite(state.pendingRestart->timeSeconds) || state.pendingRestart->timeSeconds < 0.0)) {
+        throw std::invalid_argument("pending restart state is invalid");
+    }
     if (state.possession.playerId && !ids.contains(*state.possession.playerId)) {
         throw std::invalid_argument("possession owner is not in the match roster");
     }
