@@ -1,7 +1,7 @@
 # DOC-112 — Artwork binary ingestion handoff (V9)
 
 - **Document ID:** DOC-112
-- **Version:** 1.8.0
+- **Version:** 1.9.0
 - **Date:** 2026-12-24
 - **Status:** 3200PX OFFICIAL RENDITION INGESTED AND REMOTE LFS VERIFIED — CANDIDATE ONLY
 - **Branch:** `feat/artwork-binary-ingestion-runner-v9`
@@ -241,3 +241,18 @@ Research decision:
 - Not yet implemented or verified: persistent on-disk index, incremental resume/checkpoint, bounded batch ingestion, parallel hashing, metrics/benchmark suite, and large-corpus memory profiling.
 - Validation status: code and tests committed; no GitHub Actions run has been observed for these commits at handoff time. Do not report tests as passing until a run completes.
 - Next gate: obtain a successful CI run, then add persistent incremental indexing and benchmark representative random, clustered, and adversarial hash distributions before declaring the duplicate subsystem scalable.
+
+## 15. First Player Card preview vertical slice
+
+- Added `tools/card_seasons/render_player_card_preview.py`, a deterministic Pillow renderer targeting 1200 × 1800 (2:3).
+- The renderer uses a real supplied photograph, preserves the complete wide contextual-group image inside the portrait layout (contain, not destructive crop), and creates a darkened blurred photographic backdrop.
+- Display data is external JSON at `artwork/candidates/msn-2015-atletico-arm-in-arm-fcbarcelona/card_preview_data.json`.
+- The first test layout is labeled MOMENT EDITION / FC BARCELONA and references Lionel Messi, the Barcelona 3–1 Atlético Madrid match and 11 January 2015.
+- No OVR, position, attributes, rarity, gameplay values or inventory state are fabricated or rendered.
+- The image remains a candidate, not DOC-095 approved. The output is explicitly marked as a prototype and is not a production card.
+- Added `tools/card_seasons/tests/test_render_player_card_preview.py` to verify 2:3 output and that source artwork bytes remain unchanged.
+- Added a dedicated `card-preview-render` GitHub Actions job: checkout with Git LFS, install Pillow, render the first preview and upload it as artifact `msn-moment-player-card-preview` for 30 days.
+- Workflow run 51551297360 was observed in progress at handoff. Preview generation, artifact upload and test results are pending; do not claim a preview is available until the run succeeds and the artifact is confirmed.
+- This is a static visual vertical slice, not Unreal runtime integration. It is intentionally early so the owner can review composition, hierarchy, typography and palette before more card variants are produced.
+
+Next visual iteration should gather owner feedback on: artwork panel size, card border treatment, title/name hierarchy, series identity, and whether the contextual group should be framed as a Player Card moment or a special group card.
