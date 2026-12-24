@@ -92,3 +92,15 @@ Current counts:
 All 78 rows deliberately leave `canonical_club_id` blank and carry `SOURCE_CANDIDATE_NOT_CANONICAL`. Exact source display names are preserved; alias normalization, canonical ID crosswalk, temporal participation review and human approval remain outstanding.
 
 A structural intake validator is implemented at `tools/card_seasons/validate_club_candidate_intake.py`, with tests at `tools/card_seasons/tests/test_club_candidate_intake.py`. The Card Seasons workflow now validates candidate/coverage reconciliation on push and pull request when the relevant paths change. A successful CI run is still required before calling this guard verified.
+
+
+## 7. CI validation result
+
+GitHub Actions Card Seasons Artwork Validation run #390 (`51573467669`) completed **SUCCESS** on commit `ec792b0c802c25df3af919233058ad23d82bd704`.
+- Candidate intake validator step: SUCCESS.
+- Season identity schema validation: SUCCESS.
+- Cross-record season identity fixture validation: SUCCESS.
+- Full Card Seasons unit test discovery: **79 tests passed**.
+- The five new intake tests are included in that test discovery.
+
+This verifies structural consistency and safe candidate-only status for the checked-in CSV. It does not independently verify the underlying club membership claims, canonical identities, player/manager rosters or any sporting data.
