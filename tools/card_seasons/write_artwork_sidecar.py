@@ -43,7 +43,7 @@ def main():
       "subject":{"subjectType":a.subject_type,"subjectId":a.subject_id},
       "file":{"path":rel,"format":ext,"width":width,"height":height,"colorSpace":"unknown","checksumSha256":digest(image)},
       "composition":{"mode":a.mode,"focalPoint":{"x":0.5,"y":0.5},"cropRect":{"x":0,"y":0,"width":1,"height":1}},
-      "presentation":{"renditions":[],"backgroundTreatment":"cutout" if a.mode=="isolated_cutout" else "original"},
+      "presentation":{"renditions":[],"backgroundTreatment":"unknown" if a.mode=="isolated_cutout" else "original"},
       "validation":{"sourceIdentityReviewed":False,"momentReviewed":False,"doc095Reviewed":False,"visualQaPassed":False,
                     "primarySubjectDominant":False if a.mode=="contextual_group" else None,
                     "supportingPeopleRelevant":False if a.mode=="contextual_group" else None,
