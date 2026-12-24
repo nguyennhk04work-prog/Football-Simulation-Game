@@ -11,9 +11,6 @@
     "seasonId",
     "scope",
     "status",
-    "identity",
-    "purpose",
-    "dnaMappings",
     "provenanceBundleId",
     "dataVersion"
   ],
@@ -284,6 +281,9 @@
     "updatedAt": {
       "type": "string",
       "format": "date-time"
+    },
+    "overrides": {
+      "$ref": "#/$defs/competitionOverrides"
     }
   },
   "allOf": [
@@ -296,18 +296,16 @@
         }
       },
       "then": {
+        "required": [
+          "identity",
+          "purpose",
+          "dnaMappings"
+        ],
         "not": {
-          "anyOf": [
-            {
-              "required": [
-                "competitionSeasonId"
-              ]
-            },
-            {
-              "required": [
-                "parentSeasonProfileId"
-              ]
-            }
+          "required": [
+            "competitionSeasonId",
+            "parentSeasonProfileId",
+            "overrides"
           ]
         }
       }
@@ -323,8 +321,28 @@
       "then": {
         "required": [
           "competitionSeasonId",
-          "parentSeasonProfileId"
-        ]
+          "parentSeasonProfileId",
+          "overrides"
+        ],
+        "not": {
+          "anyOf": [
+            {
+              "required": [
+                "identity"
+              ]
+            },
+            {
+              "required": [
+                "purpose"
+              ]
+            },
+            {
+              "required": [
+                "dnaMappings"
+              ]
+            }
+          ]
+        }
       }
     }
   ],
@@ -362,6 +380,21 @@
             "unavailable",
             "rejected"
           ]
+        }
+      }
+    },
+    "competitionOverrides": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "identity": {
+          "$ref": "#/properties/identity"
+        },
+        "purpose": {
+          "$ref": "#/properties/purpose"
+        },
+        "dnaMappings": {
+          "$ref": "#/properties/dnaMappings"
         }
       }
     }
