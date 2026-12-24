@@ -482,7 +482,7 @@ MatchAdvanceResult advanceMatch(
         }
         BallPossessionConfig possessionConfig = config.possession;
         possessionConfig.ballMass = 1.0 / result.state.ball.inverseMass;
-        if (!tackleApplied && !passApplied && !shotApplied) {
+        if (!tackleApplied && !passApplied && !shotApplied && !result.state.pendingRestart) {
             const double incomingBallSpeed = result.state.ball.velocity.length();
             const auto possession = updateBallPossession({
                 result.state.possession,
