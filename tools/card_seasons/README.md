@@ -18,3 +18,11 @@ The JSON Schema stage checks Draft 2020-12 structure, required fields, types, en
 A missing ICC profile and transparency are warnings, not automatic failures. The declared colorSpace remains metadata and is not falsely inferred from an image without an embedded profile. Source metadata absence is also a warning, not a blocker for the personal prototype.
 
 Supported decoded formats: PNG, JPEG, WebP and TIFF. This stage does not perform perceptual duplicate detection, rendition generation, visual identity recognition or Unreal import.
+
+
+## Duplicate scan
+
+    python tools/card_seasons/scan_artwork_duplicates.py path/to/assets
+    python tools/card_seasons/scan_artwork_duplicates.py path/to/assets --threshold 6 --fail-on-exact
+
+The scanner reports byte-identical files using streaming SHA-256 and visually similar candidates using a 64-bit difference hash (dHash). Perceptual matches are review candidates, not automatic deletion or proof that two images depict the same moment. Exact and perceptual results are kept separate. The scanner never modifies source artwork.
