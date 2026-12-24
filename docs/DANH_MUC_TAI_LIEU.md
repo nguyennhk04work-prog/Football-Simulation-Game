@@ -1,9 +1,9 @@
 # DOC-009 — Danh mục tài liệu chuẩn của dự án
 
 - **Mã tài liệu:** DOC-009
-- **Phiên bản:** 1.5.27
+- **Phiên bản:** 1.5.28
 - **Trạng thái:** ĐÃ XÁC MINH
-- **Ngày cập nhật:** 2026-12-23
+- **Ngày cập nhật:** 2026-12-24
 - **Định nghĩa:** Danh mục tra cứu tài liệu chính thức trong kho dự án.
 - **Phạm vi:** Tài liệu quản lý, thiết kế, kỹ thuật và quyết định.
 
@@ -160,3 +160,6 @@ Các tài liệu DOC-017 đến DOC-043 là hồ sơ phân tích/kiểm thử b�
 | DOC-092 | DOC-092_ACCELERATED_SPHERE_TRANSLATING_CAPSULE_CCD_PROPOSAL.md | CCD bóng gia tốc không đổi vs capsule tịnh tiến; piecewise quartic root isolation, query + World-Step integration và giới hạn numerical/resting-contact | 0.1.0 | IMPLEMENTED CANDIDATE — CI #111/#114/#115/#117/#118 SUCCESS; NUMERICAL/RESTING-CONTACT VALIDATION OPEN |
 | DOC-093 | DOC-093_ACCELERATED_CCD_NUMERICAL_CERTIFICATION_PROPOSAL.md | Đề xuất interval arithmetic outward-rounded, TOI bracket và trạng thái Hit/NoHit/Uncertain/InvalidInput cho accelerated CCD; chưa thay đổi runtime | 0.1.0 | PROPOSAL — CHỜ PROJECT OWNER DUYỆT |
 | DOC-094 | DOC-094_QUY_TRINH_KHOI_DONG_PHIEN_MOI_VA_PROMPT_TIEP_QUAN.md | Quy trình khởi động phiên mới, xác minh điểm tiếp tục, rà soát có truy vết và câu lệnh tiếp quản | 1.0.0 | ĐỀ XUẤT QUY TRÌNH SỬ DỤNG |
+
+
+| DOC-103 | DOC-103_BALL_POSSESSION_FIRST_TOUCH.md | Lớp quyền kiểm soát bóng, acquisition/retention/release và first-touch velocity response; tích hợp Match Runtime M1 | 0.1.0 | IMPLEMENTED CANDIDATE — CI 12/12 PASS; DRIBBLE/PASS/SHOT/TACKLE ACTIONS OPEN |
