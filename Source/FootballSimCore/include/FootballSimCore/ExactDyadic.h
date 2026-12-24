@@ -156,4 +156,21 @@ struct NumericalResult {
     }
 }
 
+ 
+// Computes the exact dyadic value lhs * rhs + addend without an
+// intermediate floating-point rounding. Resource limits apply to both
+// the exact product and the aligned sum; this is not a general IEEE-754
+// exceptional-value FMA (operands here are finite ExactDyadic values).
+[[nodiscard]] inline NumericalResult<ExactDyadic> fusedMultiplyAddExact(
+    const ExactDyadic& lhs,
+    const ExactDyadic& rhs,
+    const ExactDyadic& addend,
+    const ResourceLimits& limits = {}) {
+    const auto product = multiplyExact(lhs, rhs, limits);
+    if (!product.hasValue()) {
+        return {{}, product.error};
+    }
+    return addExact(product.value, addend, limits);
+}
+
 }  // namespace footballsim::numerics
