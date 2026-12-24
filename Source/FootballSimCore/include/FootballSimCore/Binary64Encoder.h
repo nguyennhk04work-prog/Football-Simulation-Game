@@ -107,6 +107,9 @@ struct RoundedInteger {
             return {{}, NumericalError::ResourceLimitExceeded};
         }
         const BigInt unbiasedExponent = input.exponent2 + bitLength - 1U;
+        if (!exponentWithinLimit(unbiasedExponent, limits)) {
+            return {{}, NumericalError::ResourceLimitExceeded};
+        }
 
         if (unbiasedExponent > 1023) {
             return {{detail::overflowBits(negative, mode),
