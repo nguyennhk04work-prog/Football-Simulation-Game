@@ -1,7 +1,7 @@
 # DOC-112 — Artwork binary ingestion handoff (V9)
 
 - **Document ID:** DOC-112
-- **Version:** 1.3.0
+- **Version:** 1.4.0
 - **Date:** 2026-12-24
 - **Status:** 3200PX OFFICIAL RENDITION INGESTED AND REMOTE LFS VERIFIED — CANDIDATE ONLY
 - **Branch:** `feat/artwork-binary-ingestion-runner-v9`
