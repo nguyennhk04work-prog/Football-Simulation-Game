@@ -490,6 +490,24 @@ MatchAdvanceResult advanceMatch(
                                 static_cast<std::uint8_t>(1U-goal.defendingTeamId),goal.defendingTeamId,crossing});
                             if (goal.defendingTeamId == 0U) ++result.state.score.team1;
                             else ++result.state.score.team0;
+
+                            const double goalTime = stepStartTime + config.fixedStepSeconds * t;
+                            const double matchEnd = result.state.period == MatchPeriod::FirstHalf
+                                ? config.halfDurationSeconds : config.fullTimeSeconds;
+                            if (goalTime + 1e-9 < matchEnd) {
+                                MatchRestart kickoff{};
+                                kickoff.type = MatchRestartType::Kickoff;
+                                kickoff.awardedTeamId = goal.defendingTeamId;
+                                kickoff.position = {0.0, 0.0,
+                                    config.groundHeight + result.state.ball.sphere.radius};
+                                kickoff.timeSeconds = goalTime;
+                                result.state.pendingRestart = kickoff;
+                                result.state.ball.sphere.center = kickoff.position;
+                                result.state.ball.velocity = {};
+                                result.state.possession.playerId.reset();
+                                result.state.dribbling = {};
+                                result.restartEvents.push_back({kickoff, result.state.lastTouchPlayerId});
+                            }
                         }
                     }
                 }
@@ -684,6 +702,11 @@ MatchState restartMatch(const MatchState& state, const std::uint64_t restartPlay
        player->sentOff)
         throw std::invalid_argument("restart player must be an active member of awarded team");
     restarted.ball.sphere.center=restarted.pendingRestart->position;
+    if (restarted.pendingRestart->type == MatchRestartType::Kickoff &&
+        (std::abs(restarted.pendingRestart->position.x) > 1e-9 ||
+         std::abs(restarted.pendingRestart->position.y) > 1e-9)) {
+        throw std::invalid_argument("kickoff must be placed at the centre mark");
+    }
     restarted.ball.velocity={};
     restarted.possession.playerId=player->id;
     restarted.dribbling={};

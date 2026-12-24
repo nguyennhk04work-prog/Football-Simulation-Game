@@ -41,7 +41,7 @@ enum class MatchPeriod { FirstHalf, HalfTime, SecondHalf, FullTime };
 enum class MatchOutcome { Undecided, Team0Win, Draw, Team1Win };
 struct MatchScore { std::uint32_t team0{}; std::uint32_t team1{}; };
 
-enum class MatchRestartType { ThrowIn, CornerKick, GoalKick, FreeKick };
+enum class MatchRestartType { Kickoff, ThrowIn, CornerKick, GoalKick, FreeKick };
 struct MatchRestart { MatchRestartType type{MatchRestartType::ThrowIn}; std::uint8_t awardedTeamId{}; Vec3 position{}; double timeSeconds{}; std::uint64_t offenderPlayerId{}; };
 
 struct MatchState {

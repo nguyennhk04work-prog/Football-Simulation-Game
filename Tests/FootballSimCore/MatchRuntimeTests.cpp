@@ -237,6 +237,11 @@ void testRuntimeGoalAndMatchFlow() {
     auto paused=advanceMatch(first.state,1.0,{},cfg);
     expect(paused.substepsExecuted==0U,"match pauses at half-time");
     auto second=resumeSecondHalf(paused.state);
+    expect(second.pendingRestart && second.pendingRestart->type==MatchRestartType::Kickoff,
+        "goal creates a kickoff restart for the conceding team");
+    second=restartMatch(second,state.players[11].id);
+    expect(!second.pendingRestart && second.possession.playerId==state.players[11].id,
+        "conceding team restarts from the centre mark after a goal");
     auto full=advanceMatch(second,1.0/60.0,{},cfg);
     expect(full.state.period==MatchPeriod::FullTime,"second half reaches full-time");
     expect(full.state.outcome==MatchOutcome::Team0Win,"full-time result selects winner");

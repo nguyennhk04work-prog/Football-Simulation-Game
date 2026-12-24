@@ -18,6 +18,13 @@
 - Restart taker must belong to the awarded team; a valid restart restores possession and resumes play.
 - Goal-mouth scoring takes precedence over out-of-play classification.
 
+## Kickoff after a goal
+- A valid goal updates the score and creates a kickoff restart for the team that conceded.
+- The ball is reset to the centre mark at ground height plus ball radius; possession and dribbling are cleared.
+- The restart pauses simulation until an active player from the awarded team executes it through `restartMatch`.
+- A goal at or beyond the configured end of the current half/match does not create a redundant kickoff.
+- Kickoff formation positioning, kickoff-touch restrictions and automatic second-half side/first-kick selection remain outside this slice.
+
 ## Advantage
 - When the fouled player retains possession and is moving forward at or above the configured threshold, the referee records an advantage and play continues.
 - Otherwise, the foul stops play and awards a free kick.
