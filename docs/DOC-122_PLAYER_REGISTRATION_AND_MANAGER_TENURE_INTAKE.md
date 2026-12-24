@@ -20,9 +20,9 @@ No manager or club canonical IDs are assigned.
 
 ### Player registration candidates
 
-`data/season_scope/player_registration_candidates_2026_27.csv` is an empty, header-only intake file by design. `player_source_coverage_2026_27.csv` records that:
+`data/season_scope/player_registration_candidates_2026_27.csv` is an empty, header-only intake file by design. Its columns now distinguish source publication date, actual retrieval timestamp, source snapshot date, record kind, squad category and eligibility basis. `player_source_coverage_2026_27.csv` records that:
 - Premier League has an official post-window squad-list source published 3 September 2026, but player rows have not yet been ingested.
-- LALIGA, Bundesliga, Serie A and Ligue 1 still require official roster/registration source discovery and capture.
+- LALIGA and Bundesliga official club/season squad source families have now been identified, but no bulk extraction is committed. Serie A's official player-statistics endpoint currently reports no data on retrieval; match reports are only match-specific evidence. Ligue 1 discovery remains partial, with one club-specific official squad artifact but no league-wide roster source. See DOC-123.
 
 The Premier League article distinguishes submitted first-team squad lists from additional eligible U21 players. Those categories must remain separate in ingestion; a squad-list appearance is not automatically equivalent to a match appearance or a fully resolved legal registration interval.
 
@@ -31,9 +31,11 @@ The Premier League article distinguishes submitted first-team squad lists from a
 Each row must preserve:
 - source league and season;
 - exact club and player display names from the source;
-- source record ID, URL, publication/retrieval date and exact locator;
+- source record ID, URL, publication date, actual ISO 8601 UTC retrieval timestamp and exact locator;
+- source snapshot/effective date only when explicitly stated by the source;
+- source record kind (league squad list, club squad page, match report, statistics endpoint, etc.);
+- source's own registration/squad category and separately recorded eligibility basis;
 - registration interval start/end only when evidenced;
-- source's own registration/squad category;
 - candidate-only status;
 - unresolved canonical player/club IDs and reviewer notes.
 
@@ -87,7 +89,7 @@ Before personnel data can be approved:
 No OVR, DNA score, player/manager tactical rating, gameplay binding, card eligibility or image-generation authorization is created by this intake contract.
 
 
-## 7. CI verification
+## 7. Source discovery follow-up\n\nDOC-123 records the current official source discovery audit for all five leagues. Discovery is not equivalent to complete capture: no player rows have been ingested, and the roster cut-off and eligibility rule remain unresolved.\n\n## 8. CI verification
 
 Card Seasons Artwork Validation run #406 (`51574334677`) completed **SUCCESS** on commit `e6cbab081ef5e1653abd4f9aa13abbfce8dae203`.
 - Player/manager personnel candidate intake validator: SUCCESS.
