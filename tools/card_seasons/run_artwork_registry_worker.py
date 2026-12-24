@@ -11,8 +11,9 @@ from contextlib import closing
 from pathlib import Path
 
 from PIL import Image
+import importlib.util
 
-from artwork_pipeline_registry import (
+QUALITY_SPEC = importlib.util.spec_from_file_location(\n    "analyze_artwork_quality", Path(__file__).with_name("analyze_artwork_quality.py"))\nQUALITY = importlib.util.module_from_spec(QUALITY_SPEC)\nQUALITY_SPEC.loader.exec_module(QUALITY)\n\nfrom artwork_pipeline_registry import (
     claim_job, connect, finish_job, initialize, renew_lease,
 )
 
@@ -63,6 +64,31 @@ def process_one(database, asset_root, worker_id, lease_seconds=300, now=None):
                        output={"sourceSha256": digest, "decodedImage": facts,
                                "approvalGranted": False}, now=now)
             return {"job_id": job["job_id"], "status": "completed", "decodedImage": facts}
+        except Exception as exc:
+            finish_job(database, job["job_id"], worker_id, "rejected",
+                       error=str(exc), output={"approvalGranted": False}, now=now)
+            return {"job_id": job["job_id"], "status": "rejected", "error": str(exc)}
+
+    if job["stage"] == "quality_diagnostics":
+        try:
+            file_record = metadata.get("file") or {}
+            source = _contained_file(asset_root, file_record.get("path", ""))
+            from register_discovered_candidates import sha256_file
+            digest = sha256_file(source)
+            if digest != metadata.get("file", {}).get("checksumSha256"):
+                raise ValueError("source SHA-256 differs from registered metadata")
+            report = QUALITY.analyze_image(source)
+            report.update({
+                "assetId": job["asset_id"],
+                "sourceSha256": digest,
+                "identityVerified": False,
+                "momentVerified": False,
+                "approvalGranted": False,
+            })
+            finish_job(database, job["job_id"], worker_id, "completed",
+                       output=report, now=now)
+            return {"job_id": job["job_id"], "status": "completed",
+                    "warnings": report["warnings"], "reviewRequired": True}
         except Exception as exc:
             finish_job(database, job["job_id"], worker_id, "rejected",
                        error=str(exc), output={"approvalGranted": False}, now=now)
