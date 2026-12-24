@@ -388,6 +388,7 @@ void testParriedReboundCanBeRecoveredByOpponent() {
     cfg.possession.acquisitionRadius=1.5;
     cfg.possession.retentionRadius=1.8;
     cfg.possession.maxRelativeSpeed=20.0;
+    cfg.minimumInterceptionSpeed=0.0;
     GoalMouthConfig goal{1U,10.0,1,3.66,2.44};
     goal.goalkeeperId=state.players[11].id;
     goal.goalkeeper.maxCatchSpeed=1.0;
