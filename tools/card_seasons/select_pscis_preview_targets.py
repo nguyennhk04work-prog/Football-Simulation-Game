@@ -83,6 +83,12 @@ def validate_pscis_export(data):
         evidence = variant.get("variantEvidence")
         if not isinstance(evidence, list) or not evidence or not all(_valid_https(x) for x in evidence):
             errors.append(f"card variant {variant_id} needs HTTPS variantEvidence")
+        moment = variant.get("artworkMomentBrief")
+        if not isinstance(moment, str) or not moment.strip():
+            errors.append(f"card variant {variant_id} needs a specific artworkMomentBrief")
+        moment_evidence = variant.get("momentEvidence")
+        if not isinstance(moment_evidence, list) or not moment_evidence or not all(_valid_https(x) for x in moment_evidence):
+            errors.append(f"card variant {variant_id} needs HTTPS momentEvidence")
 
     return errors
 
@@ -102,11 +108,11 @@ def eligible_targets(data):
             "seasonLabel": profile["seasonLabel"],
             "cardVariantId": variant["cardVariantId"],
             "cardVariantLabel": variant["variantLabel"],
-            "moment": variant.get("artworkMomentBrief") or
-                      f"Representative real match moment for {player['displayName']} — {profile['seasonLabel']}",
+            "moment": variant["artworkMomentBrief"],
             "identityEvidence": player["identityEvidence"],
             "seasonEvidence": profile["seasonEvidence"],
             "variantEvidence": variant["variantEvidence"],
+            "momentEvidence": variant["momentEvidence"],
         })
     return targets
 
