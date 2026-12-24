@@ -22,7 +22,7 @@ class ArtworkRenditionTests(unittest.TestCase):
         metadata = {
             "assetId": "player-test-001",
             "file": {"path": "master/source.png"},
-            "composition": {"cropRect": {"x": 0, "y": 0, "width": 1, "height": 1},
+            "composition": {"mode": "contextual_group", "cropRect": {"x": 0, "y": 0, "width": 1, "height": 1},
                             "focalPoint": {"x": 0.5, "y": 0.4}}
         }
         path = root / "metadata.json"
@@ -50,6 +50,52 @@ class ArtworkRenditionTests(unittest.TestCase):
             second = RENDITIONS.generate(metadata, root)
             hashes2 = [x["checksumSha256"] for x in second["renditions"]]
             self.assertEqual(hashes1, hashes2)
+
+
+    def test_isolated_cutout_preserves_transparent_alpha_as_png(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            source_dir = root / "master"
+            source_dir.mkdir()
+            source = source_dir / "cutout.png"
+            image = Image.new("RGBA", (1200, 1800), (200, 20, 30, 255))
+            for px in range(500, 700):
+                for py in range(800, 1000):
+                    image.putpixel((px, py), (200, 20, 30, 0))
+            image.save(source)
+            metadata = root / "metadata.json"
+            metadata.write_text(json.dumps({
+                "assetId": "player-cutout-001",
+                "file": {"path": "master/cutout.png"},
+                "composition": {"mode": "isolated_cutout",
+                    "cropRect": {"x": 0, "y": 0, "width": 1, "height": 1},
+                    "focalPoint": {"x": 0.5, "y": 0.4}}
+            }))
+            manifest = RENDITIONS.generate(metadata, root)
+            self.assertTrue(manifest["alphaPreserved"])
+            self.assertEqual(manifest["compositionMode"], "isolated_cutout")
+            for item in manifest["renditions"]:
+                self.assertEqual(item["format"], "png")
+                with Image.open(root / "renditions" / item["path"]) as rendered:
+                    self.assertEqual(rendered.mode, "RGBA")
+                    self.assertEqual(rendered.getchannel("A").getextrema()[0], 0)
+
+    def test_isolated_cutout_rejects_opaque_source(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            source_dir = root / "master"
+            source_dir.mkdir()
+            Image.new("RGB", (1200, 1800), (20, 30, 40)).save(source_dir / "opaque.jpg")
+            metadata = root / "metadata.json"
+            metadata.write_text(json.dumps({
+                "assetId": "opaque-cutout",
+                "file": {"path": "master/opaque.jpg"},
+                "composition": {"mode": "isolated_cutout",
+                    "cropRect": {"x": 0, "y": 0, "width": 1, "height": 1},
+                    "focalPoint": {"x": 0.5, "y": 0.5}}
+            }))
+            with self.assertRaisesRegex(ValueError, "alpha channel"):
+                RENDITIONS.generate(metadata, root)
 
     def test_rejects_path_escape(self):
         with tempfile.TemporaryDirectory() as tmp:
