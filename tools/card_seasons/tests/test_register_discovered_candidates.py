@@ -56,10 +56,10 @@ class RegisterDiscoveredCandidatesTests(unittest.TestCase):
         self.assertEqual(result["registeredCandidateCount"], 1)
         self.assertFalse(result["approvalGranted"])
         self.assertEqual(REGISTRY.summary(self.db)["asset_count"], 1)
-        self.assertEqual(REGISTRY.summary(self.db)["job_count"], 2)
+        self.assertEqual(REGISTRY.summary(self.db)["job_count"], 3)
         with REGISTRY.connect(self.db) as db:
             states = [row["stage"] for row in db.execute("SELECT stage FROM jobs ORDER BY stage")]
-        self.assertEqual(states, ["candidate_intake_validation", "identity_event_manual_review"])
+        self.assertEqual(states, ["candidate_intake_validation", "identity_event_manual_review", "quality_diagnostics"])
 
     def test_checksum_mismatch_is_not_registered(self):
         report = self.write_candidate()
