@@ -21,6 +21,9 @@
 | SRC-PL-SQUAD-LISTS-202627 | Premier League 2026/27 | Premier League | https://www.premierleague.com/en/news/4706139 | Official article published 3 Sep 2026; submitted first-team squad lists plus separately listed U21 players after summer transfer window | Player roster candidate discovery; preserve first-team vs U21 categories and source locators | Current registration as of 24 Dec 2026, exact registration intervals, appearances, minutes or tactical role |
 | SRC-PL-MANAGERS-202627 | Premier League 2026/27 | Premier League | https://www.premierleague.com/en/news/4679012/who-are-the-premier-league-managers-for-202627 | Official 2026/27 manager overview published 5 Aug 2026; states all 20 managers were in place | Manager/club source-date candidate discovery and career context | Whether each remains in post at later snapshot; exact appointment day where not stated |
 | SRC-SA-MANAGERS-202627 | Serie A 2026/27 | Lega Serie A | https://www.legaseriea.it/serie-a/news/gli-allenatori-della-serie-a-enilive-2026-27 | Official manager overview published 3 Jul 2026; describes the 20-coach line-up and named appointments/continuations | Manager/club source-date candidate discovery | Whether each remains in post at later snapshot; exact tenure dates where not stated |
+| SRC-SA-CLUB-SQUADS-202627 | Serie A 2026/27 | Lega Serie A | https://en.legaseriea.it/team/ROMA/squad | Official club-specific squad page; inspected Roma page groups players by goalkeeper/defender/midfielder/forward and displays names, shirt numbers and nationality | Player roster candidate discovery; capture all 20 clubs with retrieval timestamps and exact locators | Complete league-wide capture until all clubs reconciled; registration intervals, contract status, appearance/minutes or tactical role |
+| SRC-L1-DATAZONE-PLAYER-STATS-202627 | Ligue 1 2026/27 | Ligue 1 / LFP Media | https://ligue1.com/en/data-zone/ligue1mcdonalds/season-stats/players/expectedGoals | Official Data Zone player-statistics view labelled Season 26/27; indexed view reports 378 players | Statistical/appearance candidate discovery and cross-checking; retain metric definition and season filter | Complete legal registration roster, players without qualifying statistics, registration intervals or first-team eligibility |
+| SRC-L1-CLUB-SQUADS-202627 | Ligue 1 2026/27 | Official clubs (AS Monaco, Olympique de Marseille) | https://www.asmonaco.com/en/pros/players ; https://www.om.fr/en/team/men | Official club first-team squad pages inspected for Monaco and Marseille | Club-specific first-team roster candidates; capture remaining 16 clubs and preserve page timestamps | League-wide completeness, legal registration intervals or players outside published first-team page |
 
 ## 2. Retrieval observations and caution flags
 
@@ -37,8 +40,8 @@ Do not store a search-result snippet as the source evidence. The ingestion proce
 
 Potential caution flags:
 - The Bundesliga club page should be cross-checked against official competition rules/standings before declaring the complete club participation set.
-- The Ligue 1 standings route currently returns no data for season 26/27; do not extract clubs from generic footer/logo lists or stale search snippets.
-- The Serie A statistics endpoint currently returns no data; use the official 2026/27 calendar PDF for participant discovery and retry statistics later.
+- The Ligue 1 standings route currently returns no data for season 26/27; do not extract clubs from generic footer/logo lists. The official Data Zone player-statistics view reports 378 players, but this is not a complete registration roster.
+- The Serie A player-statistics endpoint currently returns no data; however, official club-specific squad pages are available (e.g. Roma). Capture the full 20-club page set rather than treating the statistics endpoint as the only player source.
 - Dynamic club/statistics pages may show current state, not an immutable season snapshot.
 - A league-level club page does not automatically authorize scraping or bulk reuse of player images, badges, logos or other protected media.
 
@@ -57,7 +60,7 @@ Potential caution flags:
 
 1. Capture official season calendars and regulations for each league.
 2. Resolve club participation from official 2026/27 season records; preserve source-specific IDs and aliases. Current direct evidence is available for PL, LALIGA, Bundesliga and Serie A; Ligue 1 is an explicit source gap.
-3. Capture official club roster/registration pages with date intervals, where publicly available.
+3. Capture official club roster/registration pages for all 20 Serie A and 18 Ligue 1 clubs, plus the already identified PL/LALIGA/Bundesliga source families; preserve date intervals only where explicitly evidenced.
 4. Capture official match reports/lineups and reputable statistical-provider coverage for appearances and minutes.
 5. Capture official manager appointment/exit announcements and representative match samples.
 6. Record source coverage gaps and access/usage terms. If official sources do not expose historical/structured data, do not infer it; identify a reputable or licensed provider and document its terms.
