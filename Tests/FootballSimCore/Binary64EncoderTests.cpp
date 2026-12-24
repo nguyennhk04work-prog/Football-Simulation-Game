@@ -85,6 +85,36 @@ int main() {
     expect(!hasStatus(justAboveMaxZero.value.status, IEEEStatus::Overflow),
            "toward zero below next exponent boundary does not overflow");
 
+    const auto justAboveMaxPositiveUp = encodeBinary64(
+        {maxFiniteInteger + 1, 0, false}, RoundingMode::TowardPositive);
+    expect(justAboveMaxPositiveUp.value.bits == UINT64_C(0x7ff0000000000000),
+           "positive toward positive above maximum finite rounds to infinity");
+    expect(hasStatus(justAboveMaxPositiveUp.value.status, IEEEStatus::Overflow) &&
+               hasStatus(justAboveMaxPositiveUp.value.status, IEEEStatus::Inexact),
+           "positive outward rounding above maximum finite raises overflow and inexact");
+
+    const auto justAboveMaxNegativeDown = encodeBinary64(
+        {-(maxFiniteInteger + 1), 0, false}, RoundingMode::TowardNegative);
+    expect(justAboveMaxNegativeDown.value.bits == UINT64_C(0xfff0000000000000),
+           "negative toward negative above maximum finite rounds to negative infinity");
+    expect(hasStatus(justAboveMaxNegativeDown.value.status, IEEEStatus::Overflow) &&
+               hasStatus(justAboveMaxNegativeDown.value.status, IEEEStatus::Inexact),
+           "negative outward rounding above maximum finite raises overflow and inexact");
+
+    const auto justAboveMaxNegativeUp = encodeBinary64(
+        {-(maxFiniteInteger + 1), 0, false}, RoundingMode::TowardPositive);
+    expect(justAboveMaxNegativeUp.value.bits == UINT64_C(0xffefffffffffffff),
+           "negative toward positive above maximum finite rounds inward to negative maximum finite");
+    expect(!hasStatus(justAboveMaxNegativeUp.value.status, IEEEStatus::Overflow),
+           "negative inward rounding below next exponent boundary does not overflow");
+
+    const auto justAboveMaxPositiveDown = encodeBinary64(
+        {maxFiniteInteger + 1, 0, false}, RoundingMode::TowardNegative);
+    expect(justAboveMaxPositiveDown.value.bits == UINT64_C(0x7fefffffffffffff),
+           "positive toward negative above maximum finite rounds inward to maximum finite");
+    expect(!hasStatus(justAboveMaxPositiveDown.value.status, IEEEStatus::Overflow),
+           "positive inward rounding below next exponent boundary does not overflow");
+
     const auto overflowMidpoint = encodeBinary64({(BigInt(1) << 54U) - 1, 970, false});
     expect(overflowMidpoint.value.bits == UINT64_C(0x7ff0000000000000),
            "overflow midpoint ties to infinity");
