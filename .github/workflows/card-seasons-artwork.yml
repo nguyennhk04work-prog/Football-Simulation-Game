@@ -132,7 +132,7 @@ jobs:
           import hashlib
           from pathlib import Path
           from PIL import Image
-          source=Path("fcbarcelona-rendition-probe/wide_3200.jpg")
+          source=Path("fcbarcelona-rendition-probe/fcbarcelona-msn-rendition-probe/wide_3200.jpg")
           payload=source.read_bytes()
           expected="9fde69ea20aa903ef4f4370d67761753a043f67f35768cf95fe7efaab13df8b2"
           actual=hashlib.sha256(payload).hexdigest()
