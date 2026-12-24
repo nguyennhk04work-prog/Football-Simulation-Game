@@ -108,6 +108,46 @@ def validate(data, root):
             for field in ("primarySubjectDominant", "supportingPeopleRelevant"):
                 need(val.get(field) is True,
                      f"{data['status']} contextual_group requires validation.{field}=true")
+        else:
+            cutout = data.get("cutout") if isinstance(data.get("cutout"), dict) else {}
+            required_cutout = {
+                "backgroundRemoved": True, "transparentAlpha": True,
+                "targetSubjectCount": 1, "nonTargetPeopleRemaining": 0,
+                "cutoutQaPassed": True
+            }
+            for field, expected_value in required_cutout.items():
+                need(cutout.get(field) == expected_value,
+                     f"{data['status']} isolated_cutout requires cutout.{field}={expected_value}")
+            for field in ("masterAssetPath", "cutoutAssetPath", "cutoutMethod",
+                          "cutoutToolVersion", "masterChecksumSha256", "cutoutChecksumSha256"):
+                need(isinstance(cutout.get(field), str) and bool(cutout.get(field)),
+                     f"{data['status']} isolated_cutout requires cutout.{field}")
+            need(type(cutout.get("maskRevision")) is int and cutout.get("maskRevision", 0) >= 1,
+                 f"{data['status']} isolated_cutout requires cutout.maskRevision >= 1")
+            if isinstance(cutout.get("masterAssetPath"), str):
+                master = (root / cutout["masterAssetPath"]).resolve()
+                need(master.is_relative_to(root.resolve()) and master.is_file(),
+                     "cutout.masterAssetPath must resolve to a file inside asset root")
+                if master.is_file():
+                    digest = hashlib.sha256(master.read_bytes()).hexdigest()
+                    need(digest == cutout.get("masterChecksumSha256"),
+                         "cutout.masterChecksumSha256 does not match master asset")
+            if isinstance(cutout.get("cutoutAssetPath"), str):
+                derivative = (root / cutout["cutoutAssetPath"]).resolve()
+                need(derivative.is_relative_to(root.resolve()) and derivative.is_file(),
+                     "cutout.cutoutAssetPath must resolve to a file inside asset root")
+                if derivative.is_file():
+                    digest = hashlib.sha256(derivative.read_bytes()).hexdigest()
+                    need(digest == cutout.get("cutoutChecksumSha256"),
+                         "cutout.cutoutChecksumSha256 does not match derivative")
+                    try:
+                        with Image.open(derivative) as cutout_image:
+                            cutout_image.load()
+                            alpha = cutout_image.convert("RGBA").getchannel("A")
+                            need(alpha.getextrema()[0] < 255,
+                                 "isolated_cutout derivative must contain transparent alpha")
+                    except (OSError, ValueError, UnidentifiedImageError) as exc:
+                        errors.append(f"cutout derivative cannot be decoded: {exc}")
     src = data.get("source")
     if not isinstance(src, dict) or not any(src.get(k) for k in ("sourceUrl", "sourceLabel")):
         warnings.append("source reference absent; allowed for personal prototype, add if known")
