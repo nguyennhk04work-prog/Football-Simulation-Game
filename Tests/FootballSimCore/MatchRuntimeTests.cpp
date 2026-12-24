@@ -345,6 +345,20 @@ void testRuntimeGoalkeeperCatchPreventsGoal() {
     expect(result.state.possession.playerId==goal.goalkeeperId,"catch transfers possession");
 }
 
+void testRuntimeGoalkeeperMissAllowsGoal() {
+    MatchState state=makeState();
+    state.ball.sphere.center={9.9,0.0,1.0};
+    state.ball.velocity={12.0,0.0,0.0};
+    MatchRuntimeConfig cfg{};
+    GoalMouthConfig goal{1U,10.0,1,3.66,2.44};
+    goal.goalkeeperId=state.players[11].id;
+    cfg.goals.push_back(goal);
+    const auto result=advanceMatch(state,1.0/60.0,{},cfg);
+    expect(result.goalkeeperEvents.empty(),"out-of-reach goalkeeper emits no save event");
+    expect(result.goalEvents.size()==1U,"goalkeeper miss allows goal");
+    expect(result.state.score.team0==1U,"goalkeeper miss credits attacking team");
+}
+
 void testRuntimeGoalkeeperParryPreventsGoal() {
     MatchState state=makeState();
     state.ball.sphere.center={9.9,0.0,1.0}; state.ball.velocity={12.0,0.0,0.0};
@@ -504,6 +518,7 @@ int main() {
     testRestartEnforcesOpponentDistances();
     testGoalKickPlacementAndPenaltyAreaRestrictions();
     testRuntimeGoalkeeperCatchPreventsGoal();
+    testRuntimeGoalkeeperMissAllowsGoal();
     testRuntimeGoalkeeperParryPreventsGoal();
     testFoulAwardsFreeKickAndSecondYellowSendsOff();
     testAdvantageAllowsForwardPossessionToContinue();
