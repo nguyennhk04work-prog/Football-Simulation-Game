@@ -2,6 +2,7 @@
 
 #include "FootballSimCore/WorldStep.h"
 #include "FootballSimCore/PlayerMotion.h"
+#include "FootballSimCore/BallPossession.h"
 
 #include <cstddef>
 #include <cstdint>
@@ -31,6 +32,7 @@ struct MatchState {
     double accumulatedSeconds{};
     MatchBallState ball{};
     std::vector<MatchPlayerState> players{};
+    BallPossessionState possession{};
 };
 
 struct MatchPlayerCommand {
@@ -46,12 +48,14 @@ struct MatchRuntimeConfig {
     double restitution{0.55};
     double frictionCoefficient{0.2};
     std::size_t maxContactIterations{32U};
+    BallPossessionConfig possession{};
 };
 
 struct MatchAdvanceResult {
     MatchState state{};
     std::size_t substepsExecuted{};
     std::vector<WorldContactEvent> contactEvents{};
+    std::vector<BallPossessionResult> possessionEvents{};
 };
 
 // Advances a validated 11-v-11 roster with deterministic fixed-step player
