@@ -43,7 +43,7 @@ jobs:
           retention-days: 7
 
   msn-candidate-binary-probe:
-    if: (github.event_name == 'pull_request' && github.head_ref == 'feat/artwork-binary-ingestion-runner-v9') || (github.event_name == 'push' && github.ref == 'refs/heads/feat/artwork-binary-ingestion-runner-v9')
+    if: (github.event_name == 'pull_request' && (github.head_ref == 'feat/artwork-binary-ingestion-runner-v9' || github.head_ref == 'feat/player-card-batch-preview-v1')) || (github.event_name == 'push' && (github.ref == 'refs/heads/feat/artwork-binary-ingestion-runner-v9' || github.ref == 'refs/heads/feat/player-card-batch-preview-v1'))
     runs-on: ubuntu-latest
     permissions:
       actions: read
