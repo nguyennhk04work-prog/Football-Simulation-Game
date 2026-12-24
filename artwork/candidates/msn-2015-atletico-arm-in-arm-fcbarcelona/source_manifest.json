@@ -1,0 +1,16 @@
+{
+  "candidateId": "msn-2015-atletico-arm-in-arm-fcbarcelona",
+  "sourceUrl": "https://www.fcbarcelona.com/photo-resources/2019/03/13/5c882168-e50b-4fda-a2b6-6287312fc385/VpEMnXlt.jpg?height=750&width=1200",
+  "finalUrl": "https://www.fcbarcelona.com/photo-resources/2019/03/13/5c882168-e50b-4fda-a2b6-6287312fc385/VpEMnXlt.jpg?height=750&width=1200",
+  "contentType": "image/jpeg",
+  "sizeBytes": 135223,
+  "sha256": "77a66aa656a0dcc5d6dffd17b549d1ce520f1555c1f1d3aef032de7fdb2cd6ba",
+  "image": {
+    "format": "JPEG",
+    "width": 1200,
+    "height": 750,
+    "mode": "RGB"
+  },
+  "reviewStatus": "candidate_not_approved",
+  "note": "Technical decode only; no DOC-095 human visual approval."
+}

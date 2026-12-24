@@ -41,3 +41,299 @@ jobs:
           path: artwork-unit-tests.log
           if-no-files-found: ignore
           retention-days: 7
+
+  msn-candidate-binary-probe:
+    if: (github.event_name == 'pull_request' && github.head_ref == 'feat/artwork-binary-ingestion-runner-v9') || (github.event_name == 'push' && github.ref == 'refs/heads/feat/artwork-binary-ingestion-runner-v9')
+    runs-on: ubuntu-latest
+    permissions:
+      actions: read
+      contents: write
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.head_ref }}
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Install image decoder
+        run: python -m pip install Pillow
+      - name: Download verified candidate artifact from the first successful probe
+        uses: actions/download-artifact@v4
+        with:
+          github-token: ${{ github.token }}
+          repository: ${{ github.repository }}
+          run-id: 51546783261
+          artifact-ids: 17750549909
+          path: msn-candidate-artifact
+      - name: Re-verify artifact bytes and manifest
+        shell: bash
+        run: |
+          python - <<'PY'
+          import hashlib, json
+          from pathlib import Path
+          from PIL import Image
+
+          root = Path("msn-candidate-artifact/msn-2015-candidate-binary")
+          image_path = root / "msn-2015-atletico-arm-in-arm-fcbarcelona.jpg"
+          manifest_path = root / "manifest.json"
+          manifest = json.loads(manifest_path.read_text(encoding="utf-8"))
+          payload = image_path.read_bytes()
+          digest = hashlib.sha256(payload).hexdigest()
+          if digest != manifest["sha256"] or len(payload) != manifest["sizeBytes"]:
+              raise SystemExit("Artifact bytes do not match the first-run manifest")
+          with Image.open(image_path) as image:
+              image.verify()
+          with Image.open(image_path) as image:
+              image.load()
+              facts = {"format": image.format, "width": image.width, "height": image.height, "mode": image.mode}
+          if facts != manifest["image"]:
+              raise SystemExit(f"Decoded image facts differ from manifest: {facts} != {manifest['image']}")
+          if manifest["candidateId"] != "msn-2015-atletico-arm-in-arm-fcbarcelona":
+              raise SystemExit("Unexpected candidate ID in artifact manifest")
+          if not manifest["sourceUrl"].startswith("https://www.fcbarcelona.com/"):
+              raise SystemExit("Unexpected source host in artifact manifest")
+          print(json.dumps({"sha256": digest, "sizeBytes": len(payload), "image": facts}, indent=2))
+          PY
+      - name: Stage candidate source master and intake manifest
+        shell: bash
+        run: |
+          set -euo pipefail
+          target="artwork/candidates/msn-2015-atletico-arm-in-arm-fcbarcelona"
+          mkdir -p "$target"
+          cp msn-candidate-artifact/msn-2015-candidate-binary/msn-2015-atletico-arm-in-arm-fcbarcelona.jpg "$target/"
+          cp msn-candidate-artifact/msn-2015-candidate-binary/manifest.json "$target/source_manifest.json"
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add "$target"
+          if ! git diff --cached --quiet; then
+            git commit -m "artwork: ingest MSN 2015 contextual-group candidate"
+            git push origin "HEAD:refs/heads/${GITHUB_HEAD_REF:-$GITHUB_REF_NAME}"
+          fi
+      - name: Upload Git LFS object explicitly
+        shell: bash
+        run: |
+          set -euo pipefail
+          git lfs version
+          git lfs install --local
+          git lfs push origin "refs/heads/${GITHUB_HEAD_REF:-$GITHUB_REF_NAME}"
+      - name: Download verified 3200px official Barcelona rendition
+        uses: actions/download-artifact@v4
+        with:
+          github-token: ${{ github.token }}
+          repository: ${{ github.repository }}
+          run-id: 51548326264
+          artifact-ids: 17751123795
+          path: fcbarcelona-rendition-probe
+      - name: Verify and ingest 3200px rendition
+        shell: bash
+        run: |
+          set -euo pipefail
+          python - <<'PY'
+          import hashlib
+          from pathlib import Path
+          from PIL import Image
+          source=Path("fcbarcelona-rendition-probe/fcbarcelona-msn-rendition-probe/wide_3200.jpg")
+          payload=source.read_bytes()
+          expected="9fde69ea20aa903ef4f4370d67761753a043f67f35768cf95fe7efaab13df8b2"
+          actual=hashlib.sha256(payload).hexdigest()
+          if actual!=expected:
+              raise SystemExit(f"3200px candidate checksum mismatch: {actual}")
+          with Image.open(source) as im:
+              im.verify()
+          with Image.open(source) as im:
+              im.load()
+              if im.format!="JPEG" or im.size!=(3200,2000):
+                  raise SystemExit(f"Unexpected image facts: {im.format} {im.size}")
+          target=Path("artwork/candidates/msn-2015-atletico-arm-in-arm-fcbarcelona")
+          target.mkdir(parents=True,exist_ok=True)
+          destination=target/"msn-2015-atletico-arm-in-arm-fcbarcelona-3200px.jpg"
+          destination.write_bytes(payload)
+          manifest={
+            "candidateId":"msn-2015-atletico-arm-in-arm-fcbarcelona",
+            "rendition":"official_fcbarcelona_resized_3200px",
+            "sourceUrl":"https://www.fcbarcelona.com/photo-resources/2019/03/13/5c882168-e50b-4fda-a2b6-6287312fc385/VpEMnXlt.jpg?height=2000&width=3200",
+            "format":"JPEG","width":3200,"height":2000,"mode":"RGB",
+            "sizeBytes":len(payload),"sha256":actual,
+            "reviewStatus":"candidate_not_approved",
+            "note":"Higher-resolution delivery from the same official source asset; not a camera-original master and not DOC-095 approved."
+          }
+          (target/"rendition_3200px_manifest.json").write_text(__import__("json").dumps(manifest,indent=2)+"\n")
+          print(__import__("json").dumps(manifest,indent=2))
+          PY
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add artwork/candidates/msn-2015-atletico-arm-in-arm-fcbarcelona/
+          if ! git diff --cached --quiet; then
+            git commit -m "artwork: add 3200px MSN contextual group rendition"
+            git push origin "HEAD:refs/heads/${GITHUB_HEAD_REF:-$GITHUB_REF_NAME}"
+          fi
+          git lfs push origin "refs/heads/${GITHUB_HEAD_REF:-$GITHUB_REF_NAME}"
+      - name: Fetch publicly exposed Getty preview renditions for comparison
+        shell: bash
+        run: |
+          python - <<'PY'
+          import hashlib, json, urllib.request
+          from pathlib import Path
+          from PIL import Image
+          candidates = {
+              "getty-461347806-lluis-gene": "https://media.gettyimages.com/id/461347806/photo/topshot-fbl-esp-liga-barcelona-atletico.jpg?c=e3JX56xuDBDJChCrUUrDzmFrSNZTbU0ADnTpLOf-57c%3D&k=20&s=594x594&w=gi",
+              "getty-461347786-lluis-gene": "https://media.gettyimages.com/id/461347786/photo/fbl-esp-liga-barcelona-atletico.jpg?c=o8FqJtL33WOzDuR9mOdshLxDA9UYW8eJQcjY2CbFy_k%3D&k=20&s=594x594&w=gi",
+          }
+          out = Path("getty-public-previews")
+          out.mkdir(exist_ok=True)
+          records = []
+          for candidate_id, url in candidates.items():
+              request = urllib.request.Request(url, headers={"User-Agent": "Mozilla/5.0"})
+              try:
+                  with urllib.request.urlopen(request, timeout=30) as response:
+                      payload = response.read(5 * 1024 * 1024 + 1)
+                      mime = response.headers.get("Content-Type", "").split(";")[0].lower()
+                  if len(payload) > 5 * 1024 * 1024 or not mime.startswith("image/"):
+                      raise ValueError(f"Unexpected response: mime={mime}, bytes={len(payload)}")
+                  path = out / f"{candidate_id}.jpg"
+                  path.write_bytes(payload)
+                  with Image.open(path) as image:
+                      image.verify()
+                  with Image.open(path) as image:
+                      image.load()
+                      facts = {"format": image.format, "width": image.width, "height": image.height, "mode": image.mode}
+                  records.append({"candidateId":candidate_id,"status":"retrieved_public_preview","mime":mime,"bytes":len(payload),"sha256":hashlib.sha256(payload).hexdigest(),"image":facts,"url":url})
+              except Exception as error:
+                  records.append({"candidateId":candidate_id,"status":"not_retrieved","error":str(error),"url":url})
+          (out / "manifest.json").write_text(json.dumps(records, indent=2) + "\n")
+          print(json.dumps(records, indent=2))
+          PY
+      - name: Upload Getty preview comparison artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: getty-msn-public-preview-comparison
+          path: getty-public-previews/
+          if-no-files-found: warn
+          retention-days: 7
+      - name: Probe official FC Barcelona image renditions
+        shell: bash
+        run: |
+          python - <<'PY'
+          import hashlib, json, urllib.request
+          from pathlib import Path
+          from PIL import Image
+          base = "https://www.fcbarcelona.com/photo-resources/2019/03/13/5c882168-e50b-4fda-a2b6-6287312fc385/VpEMnXlt.jpg"
+          variants = {
+              "original_no_resize": base,
+              "wide_2400": base + "?height=1500&width=2400",
+              "wide_3200": base + "?height=2000&width=3200",
+          }
+          out = Path("fcbarcelona-rendition-probe")
+          out.mkdir(exist_ok=True)
+          results=[]
+          for name,url in variants.items():
+              try:
+                  req=urllib.request.Request(url,headers={"User-Agent":"Mozilla/5.0"})
+                  with urllib.request.urlopen(req,timeout=30) as response:
+                      payload=response.read(20*1024*1024+1)
+                      mime=response.headers.get("Content-Type","").split(";")[0].lower()
+                  if len(payload)>20*1024*1024 or mime not in ("image/jpeg","image/jpg"):
+                      raise ValueError(f"Unexpected mime/size: {mime}/{len(payload)}")
+                  path=out/f"{name}.jpg"
+                  path.write_bytes(payload)
+                  with Image.open(path) as im: im.verify()
+                  with Image.open(path) as im:
+                      im.load()
+                      facts={"format":im.format,"width":im.width,"height":im.height,"mode":im.mode}
+                  results.append({"variant":name,"status":"retrieved","bytes":len(payload),"sha256":hashlib.sha256(payload).hexdigest(),"image":facts,"url":url})
+              except Exception as e:
+                  results.append({"variant":name,"status":"not_retrieved","error":str(e),"url":url})
+          (out/"manifest.json").write_text(json.dumps(results,indent=2)+"\n")
+          print(json.dumps(results,indent=2))
+          PY
+      - name: Upload official FC Barcelona rendition probe
+        uses: actions/upload-artifact@v4
+        with:
+          name: fcbarcelona-msn-rendition-probe
+          path: fcbarcelona-rendition-probe/
+          if-no-files-found: warn
+          retention-days: 7
+      - name: Verify both Git LFS image objects are retrievable from remote
+        shell: bash
+        run: |
+          set -euo pipefail
+          image="artwork/candidates/msn-2015-atletico-arm-in-arm-fcbarcelona/msn-2015-atletico-arm-in-arm-fcbarcelona.jpg"
+          image3200="artwork/candidates/msn-2015-atletico-arm-in-arm-fcbarcelona/msn-2015-atletico-arm-in-arm-fcbarcelona-3200px.jpg"
+          oid="77a66aa656a0dcc5d6dffd17b549d1ce520f1555c1f1d3aef032de7fdb2cd6ba"
+          oid3200="9fde69ea20aa903ef4f4370d67761753a043f67f35768cf95fe7efaab13df8b2"
+          rm -f ".git/lfs/objects/${oid:0:2}/${oid:2:2}/$oid" ".git/lfs/objects/${oid3200:0:2}/${oid3200:2:2}/$oid3200"
+          git lfs fetch --include="$image,$image3200" origin "refs/heads/${GITHUB_HEAD_REF:-$GITHUB_REF_NAME}"
+          git lfs checkout "$image" "$image3200"
+          python - <<'PY'
+          import hashlib
+          from pathlib import Path
+          checks = {
+              "artwork/candidates/msn-2015-atletico-arm-in-arm-fcbarcelona/msn-2015-atletico-arm-in-arm-fcbarcelona.jpg": "77a66aa656a0dcc5d6dffd17b549d1ce520f1555c1f1d3aef032de7fdb2cd6ba",
+              "artwork/candidates/msn-2015-atletico-arm-in-arm-fcbarcelona/msn-2015-atletico-arm-in-arm-fcbarcelona-3200px.jpg": "9fde69ea20aa903ef4f4370d67761753a043f67f35768cf95fe7efaab13df8b2",
+          }
+          for name, expected in checks.items():
+              actual = hashlib.sha256(Path(name).read_bytes()).hexdigest()
+              if actual != expected:
+                  raise SystemExit(f"Remote LFS object checksum mismatch for {name}: {actual}")
+              print(f"Remote Git LFS object retrieved and verified: {name} {actual}")
+          PY
+
+  card-preview-render:
+    if: (github.event_name == 'pull_request' && github.head_ref == 'feat/artwork-binary-ingestion-runner-v9') || (github.event_name == 'push' && github.ref == 'refs/heads/feat/artwork-binary-ingestion-runner-v9')
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.head_ref || github.ref_name }}
+          lfs: true
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Install renderer dependency
+        run: python -m pip install Pillow
+      - name: Render first MSN Player Card preview
+        run: |
+          python tools/card_seasons/render_player_card_preview.py \
+            --artwork artwork/candidates/msn-2015-atletico-arm-in-arm-fcbarcelona/msn-2015-atletico-arm-in-arm-fcbarcelona-3200px.jpg \
+            --data artwork/candidates/msn-2015-atletico-arm-in-arm-fcbarcelona/card_preview_data.json \
+            --output card-preview/msn-moment-player-card-preview.png
+      - name: Upload visual preview
+        uses: actions/upload-artifact@v4
+        with:
+          name: msn-moment-player-card-preview
+          path: card-preview/msn-moment-player-card-preview.png
+          if-no-files-found: error
+          retention-days: 30
+
+  messi-card-layout-studies:
+    if: (github.event_name == 'pull_request' && github.head_ref == 'feat/artwork-binary-ingestion-runner-v9') || (github.event_name == 'push' && github.ref == 'refs/heads/feat/artwork-binary-ingestion-runner-v9')
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.head_ref || github.ref_name }}
+          lfs: true
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Install renderer dependency
+        run: python -m pip install Pillow
+      - name: Render Messi-led contextual-group study
+        run: |
+          python tools/card_seasons/render_player_card_study.py \
+            --artwork artwork/candidates/msn-2015-atletico-arm-in-arm-fcbarcelona/msn-2015-atletico-arm-in-arm-fcbarcelona-3200px.jpg \
+            --data artwork/candidates/msn-2015-atletico-arm-in-arm-fcbarcelona/card_preview_messi_context.json \
+            --output card-preview-v2/messi-contextual-group.png
+      - name: Render tighter Messi focal study
+        run: |
+          python tools/card_seasons/render_player_card_study.py \
+            --artwork artwork/candidates/msn-2015-atletico-arm-in-arm-fcbarcelona/msn-2015-atletico-arm-in-arm-fcbarcelona-3200px.jpg \
+            --data artwork/candidates/msn-2015-atletico-arm-in-arm-fcbarcelona/card_preview_messi_focus.json \
+            --output card-preview-v2/messi-focal.png
+      - name: Upload Messi layout studies
+        uses: actions/upload-artifact@v4
+        with:
+          name: messi-player-card-layout-studies-v2
+          path: card-preview-v2/*.png
+          if-no-files-found: error
+          retention-days: 30

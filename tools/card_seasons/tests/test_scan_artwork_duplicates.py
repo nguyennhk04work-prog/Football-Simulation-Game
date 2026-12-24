@@ -52,5 +52,21 @@ class ArtworkDuplicateTests(unittest.TestCase):
         self.assertEqual(len(report["errors"]), 1)
 
 
+    def test_bk_tree_matches_brute_force_hamming_search(self):
+        values = [0, 1, 3, 7, 15, 31, 63, 127, 255, 1023, 65535]
+        tree = DUPLICATES.BKTree()
+        for value in values:
+            tree.add(value, value)
+        for query in (0, 5, 42, 100, 65535):
+            for radius in (0, 1, 3, 6):
+                indexed = {(distance, payload) for distance, payload in tree.search(query, radius)}
+                expected = {
+                    (DUPLICATES.hamming_distance(query, value), value)
+                    for value in values
+                    if DUPLICATES.hamming_distance(query, value) <= radius
+                }
+                self.assertEqual(indexed, expected)
+
+
 if __name__ == "__main__":
     unittest.main()
