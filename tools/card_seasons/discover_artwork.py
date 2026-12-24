@@ -239,7 +239,9 @@ def discover(subject_name, subject_id, moment, season_label, asset_root, limit=2
                                "doc095Reviewed": False, "visualQaPassed": False, "reviewNotes": None},
                 "status": "candidate",
                 "discovery": {"provider": item.get("provider"), "query": query,
-                              "candidateScore": item["score"], "hardReject": item.get("hardReject", False),\n                              "rankingSignals": item.get("rankingSignals"), "title": item.get("title"),
+                              "candidateScore": item["score"], "hardReject": item.get("hardReject", False),
+                              "hardRejectReasons": item.get("hardRejectReasons"),
+                              "rankingSignals": item.get("rankingSignals"), "title": item.get("title"),
                               "description": item.get("description"), "licenseLabel": item.get("license")}
             }
             candidate_dir.mkdir(parents=True, exist_ok=True)
