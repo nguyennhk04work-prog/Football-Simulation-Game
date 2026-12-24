@@ -1,10 +1,11 @@
 # DOC-112 — Artwork binary ingestion handoff (V9)
 
 - **Document ID:** DOC-112
-- **Version:** 1.0.0
+- **Version:** 1.1.0
 - **Date:** 2026-12-24
-- **Status:** INGESTION BRIDGE IMPLEMENTED — REMOTE EXECUTION / BINARY TRANSFER PENDING
+- **Status:** BINARY RETRIEVED AND LOCALLY VERIFIED — REPOSITORY COMMIT PENDING
 - **Branch:** `feat/artwork-binary-ingestion-runner-v9`
+- **PR:** #62 — https://github.com/nguyennhk04work-prog/Football-Simulation-Game/pull/62
 - **Baseline:** PR #60 / DOC-111
 - **Scope:** Establish a network-capable, verifiable path for acquiring the first MSN photo candidate without relying on the local container's unavailable DNS/network egress.
 
@@ -18,52 +19,84 @@
 - No candidate binary had been ingested into the repository at the V8 baseline.
 - The local container could not resolve external hosts, so direct download attempts failed before image bytes were obtained.
 
-## 2. V9 change
+## 2. V9 runner implementation
 
 Updated `.github/workflows/card-seasons-artwork.yml` with a narrowly gated job:
 
 - Runs only for a pull-request event whose head branch is `feat/artwork-binary-ingestion-runner-v9`.
 - Downloads only the known FC Barcelona Candidate A URL.
-- Uses a fixed official host allowlist check after redirects.
-- Requires an image JPEG content type.
+- Checks the final URL against the official FC Barcelona host.
+- Requires JPEG content type.
 - Enforces a 15 MiB maximum and a 10,000-byte minimum.
 - Fully verifies and decodes the image with Pillow.
 - Requires JPEG format and at least 1000 × 600 pixels.
-- Calculates the actual byte count and SHA-256 from downloaded bytes.
+- Calculates actual byte count and SHA-256.
 - Writes a machine-readable manifest and publishes the raw JPG plus manifest as a short-lived GitHub Actions artifact.
-- Does not commit the image, create an asset sidecar, or mark the candidate approved.
 
-## 3. Why artifact transfer is the next experiment
+The first run of the runner succeeded:
+- Workflow run: 51546783261
+- Binary probe job: 159308796908 — success
+- Artwork validator job: 159308797349 — success
+- Candidate artifact ID: 17750549909
+- Artifact size: 135,903 bytes (ZIP containing the 135,223-byte JPG and manifest)
 
-The runner has outbound network access independently of the local container. The workflow artifact is intended to bridge the downloaded bytes back through the GitHub artifact connector. After the workflow runs:
+## 3. Actual binary acquisition and local verification
 
-1. Inspect the run and confirm the gated job ran.
-2. Inspect the manifest values and artifact contents.
-3. Download the artifact using the GitHub artifact connector.
-4. Test whether the returned file reference can be materialized into the working container.
-5. If materialization works, inspect the actual JPG, recompute its checksum and dimensions locally, and ingest it as an unapproved candidate.
-6. If materialization is unsupported, retain the verified artifact as a documented external transfer boundary and evaluate a safe alternative. Do not claim repository ingestion.
+The GitHub artifact connector downloaded the ZIP to the working container and the JPG was extracted. This is an actual binary file, not a browser preview or URL reference.
 
-## 4. DOC-095 and metadata constraints
+Verified facts from the extracted binary:
+- File: `msn-2015-atletico-arm-in-arm-fcbarcelona.jpg`
+- Source URL: https://www.fcbarcelona.com/photo-resources/2019/03/13/5c882168-e50b-4fda-a2b6-6287312fc385/VpEMnXlt.jpg?height=750&width=1200
+- MIME: `image/jpeg`
+- Format: JPEG
+- Dimensions: 1200 × 750
+- Mode: RGB
+- Size: 135,223 bytes
+- SHA-256: `77a66aa656a0dcc5d6dffd17b549d1ce520f1555c1f1d3aef032de7fdb2cd6ba`
+- Full image verification and pixel decode: passed
+- ICC profile: absent; colorSpace remains unconfirmed.
 
-Even if the binary is retrieved successfully:
+Local visual inspection:
+- Suárez, Neymar and Messi are all visible together in the Barcelona 2014/15 kit.
+- The frame shows the running, arm-linked trio celebration with stadium/goal context.
+- Broad body coverage is present; lower legs/feet are partly clipped by the bottom edge.
+- This is a strong contextual-group candidate for the documented MSN moment.
+- Visual inspection does not constitute final DOC-095 approval.
 
+## 4. Repository ingestion change
+
+The workflow has now been extended to:
+- Check out the PR head branch rather than the synthetic merge ref.
+- Grant `contents: write` only to the narrowly gated candidate-ingestion job.
+- Copy the validated JPG and manifest to:
+  `artwork/candidates/msn-2015-atletico-arm-in-arm-fcbarcelona/`
+- Commit and push that candidate intake folder to the V9 branch.
+
+This automation change was committed to the branch after the first successful artifact transfer. A second workflow run is required to verify that the commit-back step succeeds. Until the branch file is fetched and verified, do not claim repository ingestion has completed.
+
+## 5. DOC-095 and metadata constraints
+
+Even after repository ingestion:
 - Status remains `candidate`.
-- `composition.mode` is `contextual_group`.
-- The image must remain the original source master; do not synthesize, move, replace, or reconstruct people/anatomy.
+- Composition is `contextual_group`.
+- Preserve the original source master; do not synthesize, move, replace, or reconstruct people/anatomy.
 - All human review booleans remain false until the relevant review is actually completed.
-- Do not invent crop/focal values, photographer, exact source dimensions, color profile, or PSCIS IDs.
-- Record the verified SHA-256 and decoded dimensions from the actual binary.
-- A technical decode is not visual approval and is not DOC-095 approval.
+- Do not invent crop/focal values, photographer, color profile, or PSCIS IDs.
+- No PSCIS mapping is created by this intake.
+- A technical decode is not DOC-095 approval.
 
-## 5. Validation and limitations
+A formal schema sidecar is deferred until the target card/subject mapping and composition values can be set without fabricating data. The source intake manifest records only facts verified from the actual binary.
 
-- The workflow YAML has been added to the V9 branch.
-- Remote execution has not yet been confirmed at document authoring time.
-- No workflow run, image artifact, local JPG, metadata sidecar, checksum, or new approved asset is claimed by this document.
-- PR #60 is unchanged; V9 is a separate continuation branch based on its recorded head.
+## 6. Current limitations
+
+- The source delivered by the official URL is 1200 × 750; this is a resized delivery, not a verified camera/original master.
+- No alternate Candidate B/C binary has been acquired.
+- No contact sheet or production rendition has been generated.
+- No approved artwork asset exists yet.
+- PR #60 remains separate and unmerged.
+- PR #62 remains OPEN / DRAFT / not merged.
 - No branch has been merged.
 
-## 6. Next milestone
+## 7. Next milestone
 
-The next meaningful milestone is not another source-list expansion. It is successful acquisition and local verification of Candidate A's actual bytes, followed by the same process for the best alternative source if the first image is too small or unsuitable. Only then should the project create the real asset record, contact-sheet entry, and DOC-095 review package.
+Verify the second workflow run and confirm the actual JPG plus source manifest exist on the V9 branch with the exact checksum above. Then compare higher-resolution alternatives (especially the Getty Lluís Gene leads) before choosing a production master. Complete the DOC-095 human review and PSCIS mapping only after the target card scope is explicit.
