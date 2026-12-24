@@ -12,7 +12,7 @@ class SeasonIdentityBundleTests(unittest.TestCase):
         payloads = {
             "player_season_profiles.json": [
                 {"profileId":"p1","playerId":"player1","seasonId":"s1","scope":"season","purpose":{"strengths":[{"evidenceRefs":["e1"]}],"limitations":[]},"dnaMappings":[]},
-                {"profileId":"p2","playerId":parent_player,"seasonId":parent_season,"scope":"competition","competitionSeasonId":"cs1","parentSeasonProfileId":"p1","purpose":{"strengths":[],"limitations":[]},"dnaMappings":[{"evidenceRefs":[evidence_ref]}]}
+                {"profileId":"p2","playerId":parent_player,"seasonId":parent_season,"scope":"competition","competitionSeasonId":"cs1","parentSeasonProfileId":"p1","overrides":{"dnaMappings":[{"evidenceRefs":[evidence_ref]}]}}
             ],
             "competition_seasons.json": [{"competitionSeasonId":"cs1","seasonId":comp_season}],
             "evidence_records.json": [{"evidenceId":"e1"}],
