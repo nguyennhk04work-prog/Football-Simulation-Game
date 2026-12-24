@@ -4,6 +4,7 @@
 
 #include <cstddef>
 #include <new>
+#include <stdexcept>
 #include <utility>
 
 namespace footballsim::numerics {
@@ -14,11 +15,13 @@ enum class NumericalError {
     None,
     ResourceLimitExceeded,
     AllocationFailure,
+    InvalidArgument,
 };
 
 struct ResourceLimits {
     std::size_t maxMaterializedShiftBits{1000000U};
     std::size_t maxSignificandBits{1000000U};
+    std::size_t maxExponentBits{4096U};
 };
 
 struct ExactDyadic {
@@ -26,6 +29,16 @@ struct ExactDyadic {
     BigInt exponent2{};
     bool negativeZero{};
 };
+
+[[nodiscard]] inline std::size_t exponentBitLength(const BigInt& value) {
+    if (value == 0) return 0U;
+    const BigInt magnitude = value < 0 ? -value : value;
+    return static_cast<std::size_t>(boost::multiprecision::msb(magnitude)) + 1U;
+}
+
+[[nodiscard]] inline bool exponentWithinLimit(const BigInt& value, const ResourceLimits& limits) {
+    return exponentBitLength(value) <= limits.maxExponentBits;
+}
 
 template <typename T>
 struct NumericalResult {
@@ -81,6 +94,10 @@ struct NumericalResult {
             return {normalize(lhs), NumericalError::None};
         }
 
+        if (!exponentWithinLimit(lhs.exponent2, limits) ||
+            !exponentWithinLimit(rhs.exponent2, limits)) {
+            return {{}, NumericalError::ResourceLimitExceeded};
+        }
         const BigInt commonExponent = lhs.exponent2 < rhs.exponent2 ? lhs.exponent2 : rhs.exponent2;
         const BigInt lhsShift = lhs.exponent2 - commonExponent;
         const BigInt rhsShift = rhs.exponent2 - commonExponent;
@@ -91,6 +108,10 @@ struct NumericalResult {
 
         const auto lhsShiftCount = lhsShift.convert_to<std::size_t>();
         const auto rhsShiftCount = rhsShift.convert_to<std::size_t>();
+        if (!exponentWithinLimit(lhs.exponent2, limits) ||
+            !exponentWithinLimit(rhs.exponent2, limits)) {
+            return {{}, NumericalError::ResourceLimitExceeded};
+        }
         const std::size_t lhsBits = significandBitLength(lhs.significand);
         const std::size_t rhsBits = significandBitLength(rhs.significand);
         if (lhsShiftCount > limits.maxSignificandBits ||
@@ -103,7 +124,13 @@ struct NumericalResult {
         if (significandBitLength(sum) > limits.maxSignificandBits) {
             return {{}, NumericalError::ResourceLimitExceeded};
         }
-        return {normalize({std::move(sum), commonExponent, false}), NumericalError::None};
+        auto value = normalize({std::move(sum), commonExponent, false});
+        if (!exponentWithinLimit(value.exponent2, limits)) {
+            return {{}, NumericalError::ResourceLimitExceeded};
+        }
+        return {std::move(value), NumericalError::None};
+    } catch (const std::length_error&) {
+        return {{}, NumericalError::ResourceLimitExceeded};
     } catch (const std::bad_alloc&) {
         return {{}, NumericalError::AllocationFailure};
     }
@@ -150,7 +177,15 @@ struct NumericalResult {
         if (significandBitLength(product) > limits.maxSignificandBits) {
             return {{}, NumericalError::ResourceLimitExceeded};
         }
-        return {normalize({std::move(product), lhs.exponent2 + rhs.exponent2, false}), NumericalError::None};
+        BigInt resultExponent = lhs.exponent2 + rhs.exponent2;
+        if (!exponentWithinLimit(resultExponent, limits)) {
+            return {{}, NumericalError::ResourceLimitExceeded};
+        }
+        auto value = normalize({std::move(product), std::move(resultExponent), false});
+        if (!exponentWithinLimit(value.exponent2, limits)) {
+            return {{}, NumericalError::ResourceLimitExceeded};
+        }
+        return {std::move(value), NumericalError::None};
     } catch (const std::bad_alloc&) {
         return {{}, NumericalError::AllocationFailure};
     }
