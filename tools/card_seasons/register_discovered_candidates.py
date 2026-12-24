@@ -68,7 +68,8 @@ def import_discovery_report(database, asset_root, report_path):
                 "assetId": asset_id,
                 "sourceSha256": actual_digest,
                 "intakeJobId": intake_job,
-                "qualityJobId": quality_job,\n                "manualReviewJobId": review_job,
+                "qualityJobId": quality_job,
+                "manualReviewJobId": review_job,
                 "status": "candidate",
             })
         except Exception as exc:
