@@ -21,7 +21,7 @@ DOC-015 Q-001 is authoritative:
 - one PlayerSeasonProfile with scope=season is the baseline for a player and season;
 - a competition-specific profile is optional, not automatically created for every competition;
 - scope=competition must reference both competitionSeasonId and parentSeasonProfileId;
-- the competition profile is a sparse delta/override layer. It must not duplicate the entire season profile;
+- the competition profile is a sparse delta/override layer: the schema requires an `overrides` object and rejects duplicated top-level `identity`, `purpose` and `dnaMappings` fields; each override is optional and only the changed section is stored;
 - the parent must belong to the same player and season, and the competition season must belong to that season. JSON Schema can validate field presence, but cross-record identity/FK checks belong to the later repository/database validator.
 
 A season-scope profile cannot carry competitionSeasonId or parentSeasonProfileId.
@@ -62,7 +62,7 @@ Family entries can remain example_only or proposed_for_review. approved_for_rele
 - Existing CI dependency jsonschema==4.23.0 is reused.
 - validate_season_identity_schemas.py checks schema meta-validity and all example fixtures.
 - validate_season_identity_bundle.py checks cross-record links in a five-file JSON export bundle.
-- Unit tests cover schema compilation, valid season profile, competition-parent requirement, forbidden competition fields on season profiles, rejection of unknown DNA group keys, same-player/same-season parent linkage, competition-season membership, dangling evidence references and required bundle files.
+- Unit tests cover schema compilation, valid season profile, valid sparse competition override, rejection of duplicated full-profile fields, competition-parent requirement, forbidden competition fields on season profiles, rejection of unknown DNA group keys, same-player/same-season parent linkage, competition-season membership, dangling evidence references and required bundle files.
 - The CI workflow runs schema validation, cross-record bundle validation and unittest discovery.
 
 CI passing proves schema/fixture validation and cross-record consistency against the supplied JSON export bundle only. It does not prove SQL constraints, migration, database FK enforcement, evidence truth, scientific validity, rating correctness or runtime integration.
