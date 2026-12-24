@@ -91,6 +91,19 @@ int main() {
     expect(fusedZero.hasValue() && fusedZero.value.significand == 3 && fusedZero.value.exponent2 == 0,
            "zero product fused with nonzero addend returns addend");
 
+    const auto fusedNegativeZero = fusedMultiplyAddExact({0, 0, true}, {2, 0, false}, {0, 0, true});
+    expect(fusedNegativeZero.hasValue() && fusedNegativeZero.value.significand == 0 &&
+               fusedNegativeZero.value.negativeZero,
+           "FMA preserves negative zero when both exact zero terms are negative");
+    const auto fusedOppositeZeros = fusedMultiplyAddExact({0, 0, true}, {2, 0, false}, {0, 0, false});
+    expect(fusedOppositeZeros.hasValue() && fusedOppositeZeros.value.significand == 0 &&
+               !fusedOppositeZeros.value.negativeZero,
+           "FMA resolves opposite-signed exact zero terms to positive zero");
+    const auto fusedPositiveProductZero = fusedMultiplyAddExact({0, 0, false}, {2, 0, false}, {0, 0, true});
+    expect(fusedPositiveProductZero.hasValue() && fusedPositiveProductZero.value.significand == 0 &&
+               !fusedPositiveProductZero.value.negativeZero,
+           "FMA resolves positive product zero plus negative addend zero to positive zero");
+
     const auto fusedLimited = fusedMultiplyAddExact({7, 0, false}, {3, 0, false}, {1, 0, false}, narrowLimits);
     expect(fusedLimited.error == NumericalError::ResourceLimitExceeded,
            "exact fused multiply-add propagates intermediate resource limits");
