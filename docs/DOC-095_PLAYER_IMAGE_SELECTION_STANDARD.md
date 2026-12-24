@@ -15,6 +15,18 @@
 - Có thể hậu kỳ phục vụ trình bày thẻ (ví dụ: crop, tách nền, cân sáng/màu và hiệu ứng nền), nhưng không làm sai lệch danh tính, giải phẫu hoặc khoảnh khắc thực tế.
 - Game hiện được phát triển cho mục đích cá nhân theo phạm vi do project owner xác nhận. Kiểm tra/cấp phép quyền ảnh, likeness, trang phục, logo và tài sản liên quan không phải blocker của quy trình lựa chọn artwork hoặc prototype; project owner tự chịu trách nhiệm đánh giá và xử lý nếu phát sinh vấn đề. Không diễn giải điều này thành kết luận miễn trừ pháp lý.
 
+## 1A. Quy định bắt buộc về ảnh đơn chủ thể và tách nền (bổ sung 2026-12-24)
+
+- Artwork cuối cùng chỉ được chứa đúng một chủ thể chính là cầu thủ/HLV của thẻ; không được để người khác xuất hiện trong ảnh thành phẩm.
+- Ưu tiên ảnh chụp riêng một người. Ảnh nguồn có đồng đội, đối thủ, trọng tài, khán giả hoặc người khác chỉ được dùng làm nguồn xử lý nếu có thể tách đúng chủ thể mục tiêu và loại bỏ hoàn toàn những người còn lại mà không làm biến dạng chủ thể.
+- Bắt buộc xóa nền cho mọi artwork thành phẩm. Output chuẩn là chủ thể mục tiêu đã được tách nền, nền trong suốt (alpha channel); không dùng ảnh còn nguyên sân vận động/phông nền làm artwork cuối cùng.
+- Chỉ giữ lại cầu thủ/HLV mục tiêu và các phần cơ thể/trang phục/dụng cụ gắn trực tiếp với họ. Không giữ người khác, watermark, chữ hoặc bảng quảng cáo trong cutout.
+- Nếu người khác chồng lấn khiến không thể tách sạch, loại ảnh và tìm ảnh khác.
+- Tách nền/xóa người phải là segmentation/masking trên ảnh chụp thật; không dùng generative fill để tạo lại khuôn mặt, cơ thể, pose, trang phục hoặc phần ảnh bị che khuất.
+- Giữ master nguồn bất biến; lưu cutout thành asset derivative riêng, có alpha, checksum và liên kết ngược tới master/source.
+- Chỉ được approved_for_prototype khi đã kiểm tra thủ công: chỉ còn một chủ thể, nền trong suốt thực sự, viền tóc/tay/chân/dụng cụ sạch, không còn mảnh người khác và không mất bộ phận của chủ thể.
+- Nếu không thể tạo cutout sạch hoặc công cụ tách nền không khả dụng, fail closed: giữ candidate/rejected, không dùng ảnh nguyên nền làm fallback.
+
 ## 2. Thứ tự ưu tiên lựa chọn ảnh
 
 Các tiêu chí dưới đây được áp dụng theo đúng thứ tự ưu tiên. Tiêu chí sau dùng để phân định giữa các ảnh còn phù hợp ở tiêu chí trước; không được dùng vẻ đẹp hình ảnh để bù cho việc sai cầu thủ hoặc sai khoảnh khắc.
