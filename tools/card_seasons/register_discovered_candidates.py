@@ -60,7 +60,9 @@ def import_discovery_report(database, asset_root, report_path):
                 (actual_digest + json.dumps(metadata, sort_keys=True, ensure_ascii=False)).encode("utf-8")
             ).hexdigest()
             intake_job = enqueue_job(database, asset_id, "candidate_intake_validation", fingerprint)
-            quality_job = enqueue_job(database, asset_id, "quality_diagnostics",\n                                       hashlib.sha256((fingerprint + ":quality-v1").encode()).hexdigest())\n            review_job = enqueue_job(database, asset_id, "identity_event_manual_review",
+            quality_job = enqueue_job(database, asset_id, "quality_diagnostics",
+                                       hashlib.sha256((fingerprint + ":quality-v1").encode()).hexdigest())
+            review_job = enqueue_job(database, asset_id, "identity_event_manual_review",
                                      hashlib.sha256((fingerprint + ":DOC-095-review-v1").encode()).hexdigest())
             imported.append({
                 "assetId": asset_id,
