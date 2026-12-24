@@ -379,3 +379,81 @@ Do not create another planning-only milestone. Continue implementing the next de
 | 100k scale benchmark | Pending |
 
 **NEXT ACTION:** integrate the persistent registry with the existing discovery/resume/binary acquisition stages, then run the first complete ten-player asset batch. Keep the pipeline candidate-only until identity/event and DOC-095 review gates are satisfied.
+
+
+---
+
+## 14. ADDENDUM – DISCOVERY-TO-REGISTRY INTAKE (24/12/2026)
+
+This addendum supersedes the earlier pending statement for registry intake integration.
+
+New files:
+- `tools/card_seasons/register_discovered_candidates.py`
+- `tools/card_seasons/tests/test_register_discovered_candidates.py`
+
+Integration behavior:
+- Reads the resumable batch discovery report produced by V7.
+- Enumerates staged candidate sidecars.
+- Enforces metadata and source paths remain inside the configured asset root.
+- Verifies sidecar asset ID matches the discovery report.
+- Recomputes SHA-256 from the actual downloaded source binary.
+- Rejects missing binary, checksum mismatch, path traversal and non-candidate/approved status.
+- Registers each valid source master in the persistent SQLite registry.
+- Enqueues only `candidate_intake_validation` and `identity_event_manual_review`.
+- Does not enqueue production rendering and does not grant approval.
+
+CLI:
+```bash
+python tools/card_seasons/register_discovered_candidates.py \
+  --asset-root ./artwork_assets \
+  --db ./artwork_assets/registry.sqlite3 \
+  --report ./artwork_assets/batch_discovery_report.json
+```
+
+Four additional tests:
+- Valid binary registers and enqueues the two safe initial stages only.
+- Tampered binary checksum is rejected.
+- Path escape is rejected.
+- Already-approved sidecar is rejected by discovery intake.
+
+Exact code/workflow commit validated:
+`0dfa150396d4dc09d8b9592822c41444f68e9304`
+
+CI run:
+`51557394600`
+https://github.com/nguyennhk04work-prog/Football-Simulation-Game/actions/runs/51557394600
+
+Final results:
+- artwork-validator: SUCCESS.
+- card-preview-render: SUCCESS.
+- messi-card-layout-studies: SUCCESS.
+- msn-candidate-binary-probe: SKIPPED intentionally.
+- Unit tests: 93/93 PASS.
+- compileall: PASS.
+- artwork JSON Schema: PASS.
+
+Artifacts from run #51557394600:
+- Diagnostics ID `17756292932`, SHA-256 `7aa49b59388b22942018d214baa378a82e7190eba04927ca2036987393e04bb6`.
+- Messi layout studies ID `17756007127`, SHA-256 `0e7f204d95bc67685df20e5ed0db5b99f1c922c01b17af93d8f38faa35fce1cb`.
+- MSN preview ID `17754494747`, SHA-256 `9a132b4c746bb204e7131d60b9d26a0823058f28e4730bb61f94a5a3732bf02f`.
+
+Latest code/workflow HEAD at validation:
+`0dfa150396d4dc09d8b9592822c41444f68e9304`.
+
+Latest handoff document commit:
+`b45f4f8193b6566ba0a3a87330e356fadf20a74f`.
+
+PR #63 remains OPEN / DRAFT / NOT MERGED.
+
+Updated remaining work:
+1. Add lease renewal/heartbeat for long-running worker stages.
+2. Add a bounded worker runner that claims jobs and dispatches existing technical validation/quality/rendition tasks.
+3. Add explicit human review completion/audit contract; never infer identity/event approval from discovery score.
+4. After human identity/event acceptance, enqueue versioned processing/rendition/render jobs with fingerprints covering source checksum and processor/model/template versions.
+5. Integrate the taxonomy/template mapping from the actual repository source of truth.
+6. Populate and visually review ten independent real player assets; current MSN asset is only one candidate.
+7. Add real-photo mask benchmark data and DOC-095 visual review.
+8. Benchmark SQLite and pipeline at 100/1k/10k, then 100k only with measured throughput/resource limits.
+
+Important boundary:
+The discovery-to-registry intake is now integrated and CI-tested, but the end-to-end production pipeline is still incomplete. The adapter creates safe initial jobs; it does not yet run workers or verify player identity/moment. No 10-player preview batch or 100k scale claim is made.
