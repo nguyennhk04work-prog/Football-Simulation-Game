@@ -1,7 +1,7 @@
 # DOC-101 — Batch Artwork Discovery and Catalog Read Model
 
 - **Version:** 1.0.0
-- **Status:** IMPLEMENTED CANDIDATE — CI VALIDATION REQUIRED
+- **Status:** IMPLEMENTED CANDIDATE — CI RUN #35 SUCCESS, 31/31 TESTS PASS
 - **Depends on:** DOC-095, DOC-098, DOC-099, DOC-100 and PSCIS.
 
 ## Batch discovery
