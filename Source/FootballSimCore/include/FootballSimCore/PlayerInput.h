@@ -11,6 +11,7 @@ struct PlayerInputSnapshot {
     double moveX{};
     double moveY{};
     double braking{};
+    bool sprint{};
     bool dribble{};
     bool pass{};
     bool throughPass{};
