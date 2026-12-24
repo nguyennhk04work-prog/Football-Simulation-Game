@@ -54,7 +54,7 @@ class PscisPreviewSelectorTests(unittest.TestCase):
         data["players"] = data["players"][:5]
         data["seasonProfiles"] = data["seasonProfiles"][:5]
         data["cardVariants"] = data["cardVariants"][:5]
-        with self.assertRaisesRegex(ValueError, "at least 10 distinct players"):
+        with self.assertRaisesRegex(ValueError, "at least 10 distinct verified players"):
             select_targets(data, 10, 1)
 
     def test_rejects_duplicate_ids(self):
