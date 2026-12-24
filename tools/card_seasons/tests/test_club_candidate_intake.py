@@ -20,7 +20,11 @@ class ClubCandidateIntakeTests(unittest.TestCase):
         if duplicate:
             clubs.append(clubs[0].copy())
         coverage = [
-            ["PL","Premier League","2026/27","SRC-PL","https://example.org/clubs",status,str(declared),"coverage"]
+            ["PL","Premier League","2026/27","SRC-PL","https://example.org/clubs",status,str(declared),"coverage"],
+            ["LALIGA","LALIGA EA SPORTS","2026/27","SRC-LA","https://example.org/la","OFFICIAL_ENDPOINT_NO_DATA","0","coverage"],
+            ["BL","Bundesliga","2026/27","SRC-BL","https://example.org/bl","OFFICIAL_ENDPOINT_NO_DATA","0","coverage"],
+            ["SA","Serie A Enilive","2026/27","SRC-SA","https://example.org/sa","OFFICIAL_ENDPOINT_NO_DATA","0","coverage"],
+            ["L1","Ligue 1","2026/27","SRC-L1","https://example.org/l1","OFFICIAL_ENDPOINT_NO_DATA","0","coverage"],
         ]
         club_path, coverage_path = root / "clubs.csv", root / "coverage.csv"
         for path, fields, rows in ((club_path, CLUB_FIELDS, clubs), (coverage_path, COVERAGE_FIELDS, coverage)):
