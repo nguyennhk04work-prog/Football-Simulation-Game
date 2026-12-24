@@ -1,5 +1,6 @@
 #include "FootballSimCore/Binary64Encoder.h"
 
+#include <cstdint>
 #include <iostream>
 #include <string_view>
 
@@ -80,6 +81,41 @@ int main() {
     const auto exactSubnormal = encodeBinary64({4, -1075, false});
     expect(exactSubnormal.value.bits == UINT64_C(2), "exact subnormal quantization");
     expect(!hasStatus(exactSubnormal.value.status, IEEEStatus::Underflow), "exact subnormal does not underflow");
+
+
+    // Deterministic raw-bit round-trip: decode every sampled finite value to an
+    // exact dyadic and encode it again without host floating-point arithmetic.
+    std::uint64_t state = UINT64_C(0x9e3779b97f4a7c15);
+    std::size_t roundTripCount = 0U;
+    for (std::size_t i = 0U; i < 100000U; ++i) {
+        state ^= state >> 12U;
+        state ^= state << 25U;
+        state ^= state >> 27U;
+        const std::uint64_t raw = state * UINT64_C(0x2545f4914f6cdd1d);
+        const auto decoded = decodeBinary64(raw);
+        if (decoded.classification != Binary64Class::Finite) {
+            continue;
+        }
+        BigInt significand = decoded.significand;
+        if (decoded.negative) {
+            significand = -significand;
+        }
+        const ExactDyadic exact{significand, decoded.exponent2,
+                                decoded.significand == 0U && decoded.negative};
+        const auto encoded = encodeBinary64(exact);
+        expect(encoded.hasValue(), "sampled finite raw pattern encodes");
+        if (encoded.hasValue()) {
+            expect(encoded.value.bits == raw, "sampled finite raw pattern round-trips exactly");
+        }
+        ++roundTripCount;
+    }
+    expect(roundTripCount > 99000U, "round-trip corpus covers broad finite binary64 space");
+
+    ResourceLimits tightLimits{};
+    tightLimits.maxSignificandBits = 2U;
+    const auto resourceLimited = encodeBinary64({8, 0, false}, RoundingMode::NearestTiesToEven, tightLimits);
+    expect(resourceLimited.error == NumericalError::ResourceLimitExceeded,
+           "encoder rejects significands beyond configured resource limit");
 
     return failures == 0 ? 0 : 1;
 }
