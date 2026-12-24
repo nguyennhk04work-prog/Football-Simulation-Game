@@ -310,3 +310,28 @@ python tools/card_seasons/run_artwork_pipeline.py --targets ./artwork_targets.js
 Wikimedia Commons is used by default. Openverse is included when both `OPENVERSE_CLIENT_ID` and `OPENVERSE_CLIENT_SECRET` are configured, or can be explicitly selected with `--providers commons openverse`. For Openverse image hosts outside the built-in download allowlist, set `CARD_SEASONS_ALLOWED_IMAGE_HOSTS` to a comma-separated list of trusted HTTPS image hosts after reviewing the provider domains.
 
 Outputs include per-target discovery reports, candidate metadata and images, a review contact sheet, an artwork catalog, and a pipeline report. All records remain candidates; the runner does not approve, segment, or generate final renditions.
+
+## Artwork Automation V6 — Quality Diagnostics and Alpha-Safe Production
+
+Run deterministic photographic diagnostics on a candidate sidecar:
+
+```bash
+python tools/card_seasons/analyze_artwork_quality.py \
+  --metadata ./artwork_assets/inbox/example/metadata.json \
+  --asset-root ./artwork_assets \
+  --output ./artwork_assets/review/example-quality.json
+```
+
+The report includes resolution, brightness, contrast, edge-strength, saturation, clipping and alpha-coverage observations. Warnings are review prompts only; the tool does not recognize players, verify moments, assess anatomy or approve artwork.
+
+Generate renditions using the manually reviewed crop rectangle and focal point:
+
+```bash
+python tools/card_seasons/generate_artwork_renditions.py \
+  --metadata ./artwork_assets/inbox/example/metadata.json \
+  --asset-root ./artwork_assets
+```
+
+- `isolated_cutout`: requires a source with transparent alpha and emits PNG renditions preserving transparency.
+- `contextual_group`: emits opaque JPEG renditions and preserves teammates/context in the approved crop.
+- Both preserve the master and write checksummed rendition manifests.
