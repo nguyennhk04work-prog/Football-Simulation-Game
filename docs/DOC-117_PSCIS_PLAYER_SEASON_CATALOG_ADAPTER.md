@@ -24,7 +24,7 @@ Input collections:
 - Season Profiles: stable profile ID, player foreign key, season label, verified profile status and HTTPS season evidence.
 - Card Variants: stable variant ID, profile foreign key, label, verified variant status and HTTPS evidence.
 
-The Python validator checks duplicate IDs, broken foreign keys, missing labels, unverified states and missing/non-HTTPS evidence. The selector samples ten distinct players reproducibly from a supplied seed, then selects one verified profile/variant for each. It never creates IDs, players, seasons, variants, ratings or season mappings.
+The Python validator checks duplicate IDs, broken foreign keys, missing labels, unverified states and missing/non-HTTPS evidence. Every card variant must also include a specific real-match `artworkMomentBrief` and HTTPS `momentEvidence`; generic inferred moments are rejected. The selector samples ten distinct players reproducibly from a supplied seed, then selects one verified profile/variant for each. It carries exact-moment evidence into each selected target. It never creates IDs, players, seasons, variants, ratings, season mappings or generic placeholder moments.
 
 ## 3. Command
 
