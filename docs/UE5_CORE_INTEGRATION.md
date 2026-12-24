@@ -4,12 +4,13 @@
 
 ## Status
 
-The Unreal world subsystem owns authoritative portable Simulation Core `MatchState` and `GameplayLoopState`. It bootstraps 22 players, consumes local controller input, advances the Core fixed-step loop, and synchronizes player and ball presentation actors from Core state. Unreal Engine 5.9/UBT has not been run in this environment.
+The Unreal world subsystem owns authoritative portable Simulation Core `MatchState` and `GameplayLoopState`. It bootstraps 22 players, consumes local controller input, advances the Core fixed-step loop, and synchronizes player and ball presentation actors from Core state. A native UMG HUD now displays the Core score and match clock and briefly announces score changes. Unreal Engine 5.9/UBT has not been run in this environment.
 
 ## Ownership and coordinate contract
 
 - Simulation Core owns player, ball, score, match clock and gameplay decisions.
-- Unreal Actors are presentation only; player floating movement and ball collision/physics are disabled.
+- Unreal Actors and UMG are presentation only; player floating movement and ball collision/physics are disabled.
+- HUD reads score and time through `UFootballSimMatchSubsystem`; it does not own or mutate match state.
 - Core coordinates are metres; Unreal presentation coordinates are centimetres.
 - Player IDs are 1–22; ball ID is 99.
 - Local human controls player 1 on team 0. All other players remain Tactical AI controlled.
@@ -38,11 +39,12 @@ Actions are edge-buffered by GameplayLoop. Through pass, target selection, slidi
 - Player transforms synchronize from Core player positions and heading.
 - Ball transform synchronizes from Core ball position and velocity.
 - Score and match clock are exposed by subsystem.
+- Native UMG HUD creates itself for the local player controller.
+- Scoreboard shows HOME/AWAY score and elapsed Core match time.
+- Goal notification appears briefly when either Core score increments.
 
 ## Not implemented yet
 
-- HUD, scoreboard and match clock widgets.
-- Goal event feed and presentation notifications.
 - Player selection / nearest-player switching.
 - Receiver-targeted pass UI.
 - Shot aim reticle and shot direction input.
@@ -58,7 +60,7 @@ Actions are edge-buffered by GameplayLoop. Through pass, target selection, slidi
 - [ ] Verify pass, shoot, tackle, sprint and brake affect Core state.
 - [ ] Verify ball actor follows Core ball position and velocity.
 - [ ] Verify Actor transforms match Core coordinates.
-- [ ] Verify match clock and score in a HUD.
+- [ ] Verify HUD score, clock and goal notification.
 - [ ] Run from clean clone.
 
 All presentation must consume Simulation Core state; no second gameplay authority may be introduced.

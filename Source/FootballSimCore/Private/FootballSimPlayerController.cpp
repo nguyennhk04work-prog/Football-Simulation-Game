@@ -1,5 +1,6 @@
 #include "FootballSimPlayerController.h"
 
+#include "FootballSimMatchHUD.h"
 #include "FootballSimMatchSubsystem.h"
 #include "Engine/World.h"
 
@@ -8,6 +9,15 @@ void AFootballSimPlayerController::BeginPlay()
     Super::BeginPlay();
     bShowMouseCursor = false;
     SetInputMode(FInputModeGameOnly());
+
+    if (IsLocalController())
+    {
+        if (UFootballSimMatchHUD* MatchHUD = CreateWidget<UFootballSimMatchHUD>(
+            this, UFootballSimMatchHUD::StaticClass()))
+        {
+            MatchHUD->AddToViewport(100);
+        }
+    }
 }
 
 void AFootballSimPlayerController::SetupInputComponent()

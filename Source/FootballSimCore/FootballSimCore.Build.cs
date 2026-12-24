@@ -14,7 +14,10 @@ public class FootballSimCore : ModuleRules
         {
             "Core",
             "CoreUObject",
-            "Engine"
+            "Engine",
+            "UMG",
+            "Slate",
+            "SlateCore"
         });
 
         PublicIncludePaths.Add(Path.Combine(ModuleDirectory, "include"));
