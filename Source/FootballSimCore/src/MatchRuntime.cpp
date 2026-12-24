@@ -271,7 +271,7 @@ MatchAdvanceResult advanceMatch(
         }
 
         bool passApplied = false;
-        if (result.state.possession.playerId) {
+        if (!tackleApplied && result.state.possession.playerId) {
             const auto passerCommand = commandByPlayer.find(*result.state.possession.playerId);
             if (passerCommand != commandByPlayer.end() && passerCommand->second.passRequested) {
                 const auto passer = std::find_if(result.state.players.begin(), result.state.players.end(),
@@ -298,6 +298,7 @@ MatchAdvanceResult advanceMatch(
                 result.state.ball.velocity = pass.ball.velocity;
                 result.state.possession.playerId.reset();
                 result.state.dribbling = {};
+                result.state.lastTouchPlayerId = passer->id;
                 result.passingEvents.push_back(pass);
                 passApplied = true;
             }
@@ -324,6 +325,7 @@ MatchAdvanceResult advanceMatch(
                 result.state.ball.velocity = shot.ball.velocity;
                 result.state.possession.playerId.reset();
                 result.state.dribbling = {};
+                result.state.lastTouchPlayerId = shooter->id;
                 result.shootingEvents.push_back(shot);
                 shotApplied = true;
             }
@@ -366,6 +368,7 @@ MatchAdvanceResult advanceMatch(
         BallPossessionConfig possessionConfig = config.possession;
         possessionConfig.ballMass = 1.0 / result.state.ball.inverseMass;
         if (!tackleApplied && !passApplied && !shotApplied) {
+            const double incomingBallSpeed = result.state.ball.velocity.length();
             const auto possession = updateBallPossession({
                 result.state.possession,
                 result.state.ball.sphere.center,
@@ -374,6 +377,32 @@ MatchAdvanceResult advanceMatch(
                 possessionConfig
             });
             result.state.possession = possession.state;
+            if (possession.event == PossessionEventType::Acquired && result.state.lastTouchPlayerId) {
+                const auto previousTouch = std::find_if(result.state.players.begin(), result.state.players.end(),
+                    [&result](const MatchPlayerState& player) {
+                        return player.id == *result.state.lastTouchPlayerId;
+                    });
+                const auto interceptor = std::find_if(result.state.players.begin(), result.state.players.end(),
+                    [&possession](const MatchPlayerState& player) {
+                        return possession.currentPlayerId && player.id == *possession.currentPlayerId;
+                    });
+                if (previousTouch != result.state.players.end() && interceptor != result.state.players.end()) {
+                    const auto interception = classifyBallInterception({
+                        previousTouch->id, interceptor->id, previousTouch->teamId,
+                        interceptor->teamId, incomingBallSpeed, config.minimumInterceptionSpeed
+                    });
+                    if (interception.intercepted) {
+                        result.interceptionEvents.push_back({
+                            stepStartTime + config.fixedStepSeconds, interception.previousTouchPlayerId,
+                            interception.interceptorId, interception.interceptingTeamId,
+                            interception.incomingBallSpeed
+                        });
+                    }
+                }
+            }
+            if (possession.event == PossessionEventType::Acquired && possession.currentPlayerId) {
+                result.state.lastTouchPlayerId = possession.currentPlayerId;
+            }
             result.state.ball.velocity = possession.ballVelocity;
             if (possession.event != PossessionEventType::None) {
                 result.possessionEvents.push_back(possession);
