@@ -1,7 +1,7 @@
 # DOC-009 — Danh mục tài liệu chuẩn của dự án
 
 - **Mã tài liệu:** DOC-009
-- **Phiên bản:** 1.5.42
+- **Phiên bản:** 1.5.43
 - **Trạng thái:** ĐÃ XÁC MINH
 - **Ngày cập nhật:** 2026-12-24
 - **Định nghĩa:** Danh mục tra cứu tài liệu chính thức trong kho dự án.
@@ -202,8 +202,13 @@ Các tài liệu DOC-017 đến DOC-043 là hồ sơ phân tích/kiểm thử b�
 - Artwork Rendition Generator V1: `tools/card_seasons/generate_artwork_renditions.py`; sinh thumbnail/card/hero, giữ master nguyên vẹn, không upscale, crop theo focal point, manifest SHA-256. Tests tại `tools/card_seasons/tests/test_generate_artwork_renditions.py`.
 
 | DOC-101 | DOC-101_BATCH_ARTWORK_DISCOVERY_AND_CATALOG.md | Batch discovery cho Player/Manager Card Targets, catalog PSCIS read-model và exact-match resolver; không substitute sai identity/variant | IMPLEMENTED CANDIDATE — CI VALIDATION REQUIRED |
+| DOC-102 | DOC-102_SINGLE_SUBJECT_CUTOUT_ARTWORK_POLICY.md | Quy định bắt buộc artwork chỉ có một chủ thể và phải tách nền trong suốt; không dùng ảnh raw làm card | REQUIRED POLICY — APPROVED BY PROJECT OWNER |
 
 - Artwork Library automation V1: batch discovery JSON cho Player/Manager, read-only asset catalog, exact subject/profile/variant resolver, chỉ resolve asset approved/imported có file thực; candidate không tự được dùng. Chưa nối PSCIS database hoặc Unreal runtime.
 
 
 - Artwork Rendition Generator V1: CI run #28 PASS, 25/25 tests. Batch Discovery + Artwork Catalog V1: CI run #35 PASS, 31/31 tests. Batch discovery import regression fixed; catalog exact-match resolver verified to reject candidates, missing files and unrelated subject mappings.
+
+
+- DOC-095 bổ sung quy tắc bắt buộc: artwork thành phẩm chỉ giữ đúng một cầu thủ/HLV, xóa hoàn toàn người khác và xóa nền thành cutout alpha; ảnh không thể tách sạch phải loại.
+- DOC-102 v1.0.0 khóa chính sách single-subject cutout cho Player/Manager Card; cần metadata cutout, kiểm tra alpha và QA trước khi approved/imported. Preview không còn hiển thị ảnh nguồn nguyên nền trực tiếp lên card.
