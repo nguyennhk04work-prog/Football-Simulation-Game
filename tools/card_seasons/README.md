@@ -41,3 +41,12 @@ Providers:
 The discovery tool searches provider metadata, ranks candidates heuristically, downloads image files into an inbox, checks HTTPS/host/content type/size and fully decodes each image, then writes metadata conforming to the artwork asset schema. It deduplicates repeated result URLs within a search and records source page, photographer/license label when available, provider, query and score.
 
 IMPORTANT: ranking is not identity recognition. It cannot prove the depicted person or exact match moment. All results remain status=candidate with review flags false; they must pass DOC-095 human review before approval. No candidate is automatically promoted or imported. The tool does not scrape search-engine result pages and does not bypass provider authentication.
+
+
+## Non-destructive rendition generation
+
+Generate thumbnail/card/hero JPEGs from an approved or candidate master without modifying the source:
+
+    python tools/card_seasons/generate_artwork_renditions.py --metadata artwork_assets/inbox/player-messi/<candidate-id>/metadata.json --asset-root artwork_assets
+
+Default bounds are 320×480, 900×1350 and 1600×2400. Cropping honors normalized cropRect and focalPoint; images are never stretched and are never upscaled beyond available source pixels. Outputs are deterministic for the same source, metadata, Pillow version and quality setting. A rendition_manifest.json records source/output SHA-256, dimensions and crop parameters. Master files and review status are not modified. This is a presentation transform only; it does not alter or synthesize a player's face, body or pose.
