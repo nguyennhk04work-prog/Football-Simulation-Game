@@ -524,3 +524,70 @@ Documentation-only README commit after that validation:
 `2576041a968ffdc7797cb5a55651d05f48c0c83c`.
 
 This does not yet prove large-batch throughput. The worker supports only the two safe initial stages; image processing, segmentation, rendition generation, template mapping, card rendering and QA still need worker handlers and dependency gates. There is no live ten-player batch yet.
+
+
+---
+
+## 16. ADDENDUM – QUALITY DIAGNOSTICS WORKER STAGE (24/12/2026)
+
+Integrated existing `analyze_artwork_quality.py` into the bounded registry worker.
+
+Updated:
+- `tools/card_seasons/run_artwork_registry_worker.py`
+- `tools/card_seasons/register_discovered_candidates.py`
+- `tools/card_seasons/tests/test_artwork_registry_worker.py`
+- `tools/card_seasons/tests/test_register_discovered_candidates.py`
+- `tools/card_seasons/README.md`
+
+Behavior:
+- Discovery intake now enqueues three jobs per valid source candidate:
+  1. `candidate_intake_validation`
+  2. `quality_diagnostics`
+  3. `identity_event_manual_review`
+- `quality_diagnostics` rechecks the source checksum, runs the existing deterministic photographic metrics, and stores the report as the job output.
+- The report records dimensions, brightness, contrast, edge detail, saturation, near-black/near-white ratios and transparency observations.
+- It explicitly preserves `reviewRequired=true`, `identityVerified=false`, `momentVerified=false`, and `approvalGranted=false`.
+- Quality metrics are heuristic; they are not subject detection, player identity, exact-moment verification, cutout QA or approval.
+- The stage does not yet select crop/focal point, segment a player, generate renditions or render cards.
+
+New regression coverage:
+- Valid candidate intake now expects all three initial jobs.
+- Quality diagnostics worker returns dimensions/metrics and does not approve.
+- Existing binary tamper and manual review routing tests remain.
+
+A first CI attempt exposed literal escaped newline characters in the two edited Python files. Those syntax errors were fixed; the final exact-head CI below is green.
+
+Exact final code commit:
+`12c413ac517c6d9f91de9ec0552f6f2a28adfd5e`
+
+GitHub Actions run:
+`51558317222`
+https://github.com/nguyennhk04work-prog/Football-Simulation-Game/actions/runs/51558317222
+
+Results:
+- artwork-validator: SUCCESS.
+- Python compileall: PASS.
+- Artwork JSON Schema: PASS.
+- Unit tests: 98/98 PASS.
+- card-preview-render: SUCCESS.
+- messi-card-layout-studies: SUCCESS.
+- msn-candidate-binary-probe: SKIPPED intentionally.
+
+Artifacts:
+- Test diagnostics: ID `17756737385`, SHA-256 `3965eaef027f1b29330728ed820d585528e2f037ed098513d1d24a2525808c30`.
+- Messi studies: ID `17755888446`, SHA-256 `e54ee6cf1b83425007bf9c6d449afe40b4710fd89a690b92e318d9157e5c95b6`.
+- MSN preview: ID `17755827734`, SHA-256 `3f93e2f599ddca6132d2f1309f55c7ae57ece9a8b3614d6e32cd4b040c7d8cd0`.
+
+Latest validated code HEAD:
+`12c413ac517c6d9f91de9ec0552f6f2a28adfd5e`.
+
+Current PR #63 remains OPEN / DRAFT / NOT MERGED.
+
+Remaining:
+- Identity/event manual-review completion and signed/audited approval state.
+- Versioned rendition worker with approval gate.
+- Subject detection/segmentation and crop/focal-point proposal.
+- Card rendering worker with repository taxonomy/template source-of-truth mapping.
+- Final visual QA and prototype approval.
+- Ten independent verified player assets/previews.
+- 100/1k/10k/100k throughput, storage, memory and cost benchmarks.
