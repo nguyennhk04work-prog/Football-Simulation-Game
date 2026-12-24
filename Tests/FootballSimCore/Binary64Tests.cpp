@@ -49,7 +49,7 @@ int main() {
     for (std::uint32_t i = 0U; i < 1000000U; ++i) {
         const std::uint64_t bits = nextPattern(randomState);
         const auto decoded = decodeBinary64(bits);
-        assert(encodeBinary64Raw(decoded) == bits);
+        expect(encodeBinary64Raw(decoded) == bits, "random raw pattern round-trips");
     }
 
     const auto positiveZero = decodeBinary64(UINT64_C(0x0000000000000000));
