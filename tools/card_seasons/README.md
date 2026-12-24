@@ -282,3 +282,31 @@ python tools/card_seasons/benchmark_artwork_masks.py --asset-root ./artwork_asse
 ```
 
 The report includes pixel IoU/precision/recall/F1, boundary F1, foreground-area ratio, and per-category summaries. Reference mattes must be independently human-reviewed. The benchmark does not approve artwork, verify identity or moments, or certify real-photo quality until a representative dataset is populated and visually audited.
+
+## Automated Candidate Library V5
+
+Prepare a JSON target file, for example:
+
+```json
+[
+  {
+    "subjectName": "Lionel Messi",
+    "subjectId": "player-lionel-messi",
+    "subjectType": "player",
+    "moment": "2015 UEFA Champions League final Barcelona",
+    "seasonLabel": "Big Time",
+    "seasonProfileId": "player-season-profile-id",
+    "cardVariantId": "card-variant-id"
+  }
+]
+```
+
+Run the end-to-end candidate discovery workflow:
+
+```bash
+python tools/card_seasons/run_artwork_pipeline.py --targets ./artwork_targets.json --asset-root ./artwork_assets --limit 20
+```
+
+Wikimedia Commons is used by default. Openverse is included when both `OPENVERSE_CLIENT_ID` and `OPENVERSE_CLIENT_SECRET` are configured, or can be explicitly selected with `--providers commons openverse`. For Openverse image hosts outside the built-in download allowlist, set `CARD_SEASONS_ALLOWED_IMAGE_HOSTS` to a comma-separated list of trusted HTTPS image hosts after reviewing the provider domains.
+
+Outputs include per-target discovery reports, candidate metadata and images, a review contact sheet, an artwork catalog, and a pipeline report. All records remain candidates; the runner does not approve, segment, or generate final renditions.
