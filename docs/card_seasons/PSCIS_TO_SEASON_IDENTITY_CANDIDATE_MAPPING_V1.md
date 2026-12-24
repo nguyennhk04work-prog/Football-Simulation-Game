@@ -44,3 +44,20 @@ The PR65 schema requires a complete season-scope profile (identity, purpose and 
 - A candidate cannot validate as a complete PR65 Player Season Profile without required human-enriched fields.
 - Variant/moment evidence remains separate from season-profile claim evidence.
 - Duplicate or conflicting crosswalk entries fail closed.
+
+
+## Executable adapter
+
+Implementation: `tools/card_seasons/adapt_pscis_candidates.py`
+
+The adapter accepts the DOC-117 export shape and emits review-only candidates. It preserves source IDs and keeps identity, season, variant and exact-moment evidence in separate fields. It rejects duplicate IDs, broken player/profile/variant references, unverified states, missing labels/moments and non-HTTPS evidence.
+
+Example:
+
+```bash
+python tools/card_seasons/adapt_pscis_candidates.py \
+  --input path/to/pscis_player_season_export.json \
+  --output path/to/season_identity_candidates.json
+```
+
+The output deliberately sets `canonicalSeasonId` and `pr65ProfileId` to null and `pr65Status` to `not_created`. This is a source crosswalk candidate, not a Player Season Profile and not a gameplay-authoritative record. Unit tests cover preservation, duplicate IDs, dangling references, unverified records, invalid evidence and missing exact moments.
