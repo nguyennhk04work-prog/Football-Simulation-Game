@@ -1,7 +1,7 @@
 # DOC-105 — INTERACTIVE SUBJECT MASK REVIEW & CANDIDATE SIDECAR
 
-- Version: 1.0.0
-- Status: IMPLEMENTED CANDIDATE — CI VALIDATION REQUIRED
+- Version: 1.1.0
+- Status: IMPLEMENTED CANDIDATE — CI #60 PASS (47/47 TESTS); REAL-PHOTO QA PENDING
 
 ## Purpose
 
@@ -41,3 +41,13 @@ Validate the generated metadata with the existing schema and semantic validator.
 - No automatic approval or final-card rendering.
 - The reviewer is a lightweight manual mask editor, not a replacement for professional matte painting.
 - CI and real-photo quality benchmarking remain separate acceptance gates.
+
+
+## Verification record
+
+- GitHub Actions workflow: Card Seasons Artwork Validation, run #60.
+- Result: SUCCESS; 47/47 unit tests passed.
+- Compileall: SUCCESS.
+- JSON Schema Draft 2020-12 validation: SUCCESS.
+- Generated sidecars are tested against the project schema in both `isolated_cutout` and `contextual_group` modes.
+- This CI result validates code paths and synthetic fixtures only. It does not certify segmentation quality on real football photographs, player identity, historical moment, anatomy edges or final artwork approval.
