@@ -452,3 +452,14 @@ also prevents already-queued work from running after an approval is reopened.
 This gate is an engineering guardrail; a reviewer must still verify genuine
 evidence and DOC-095 compliance. Do not fabricate reviewer identities or
 evidence references.
+
+
+## Approval-gated rendition worker
+
+An explicit successful human review automatically queues a deterministic
+`rendition_generation` job. The worker rechecks current approval and the source
+SHA-256, then calls `generate_artwork_renditions.py` to create thumbnail,
+card and hero outputs with a checksum manifest. The source master remains
+unchanged. Isolated cutouts require real alpha transparency; the worker does
+not synthesize missing masks. This stage does not render card UI or perform
+final visual QA.
