@@ -366,6 +366,7 @@ void testRuntimeGoalkeeperParryPreventsGoal() {
     MatchRuntimeConfig cfg{}; GoalMouthConfig goal{1U,10.0,1,3.66,2.44};
     goal.goalkeeperId=state.players[11].id;
     goal.goalkeeper.maxCatchSpeed=1.0;
+    goal.goalkeeper.diveReach=3.0;
     cfg.goals.push_back(goal);
     const auto result=advanceMatch(state,1.0/60.0,{},cfg);
     expect(result.goalEvents.empty(),"goalkeeper parry prevents goal");
@@ -381,7 +382,7 @@ void testParriedReboundCanBeRecoveredByOpponent() {
     MatchState state=makeState();
     state.ball.sphere.center={9.9,0.0,1.0};
     state.ball.velocity={12.0,0.0,0.0};
-    state.players[11].motion.position={9.5,0.0};
+    state.players[11].motion.position={9.5,1.5};
     MatchRuntimeConfig cfg{};
     cfg.gravityAcceleration=0.0;
     cfg.possession.acquisitionRadius=1.5;
