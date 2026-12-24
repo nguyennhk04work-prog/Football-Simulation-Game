@@ -21,7 +21,7 @@ QUALITY = importlib.util.module_from_spec(QUALITY_SPEC)
 QUALITY_SPEC.loader.exec_module(QUALITY)
 
 from artwork_pipeline_registry import (
-    claim_job, connect, finish_job, initialize, renew_lease,
+    claim_job, connect, enqueue_job, finish_job, initialize, renew_lease,
 )
 
 
@@ -151,6 +151,104 @@ def process_one(database, asset_root, worker_id, lease_seconds=300, now=None):
                        error=str(exc), output={"approvalGranted": False}, now=now)
             return {"job_id": job["job_id"], "status": "rejected", "error": str(exc)}
 
+    if job["stage"] == "production_card_render":
+        try:
+            with closing(connect(database)) as db:
+                asset = db.execute(
+                    "SELECT source_sha256,review_status FROM assets WHERE asset_id=?",
+                    (job["asset_id"],)
+                ).fetchone()
+            if asset is None or asset["review_status"] != "approved_for_prototype":
+                raise PermissionError("card rendering requires current approved_for_prototype status")
+            presentation = metadata.get("presentation") or {}
+            player_name = presentation.get("playerName")
+            series_label = presentation.get("seriesLabel")
+            if not isinstance(player_name, str) or not player_name.strip():
+                finish_job(database, job["job_id"], worker_id, "manual_review",
+                           output={"reason": "verified presentation.playerName is required",
+                                   "approvalGranted": False}, now=now)
+                return {"job_id": job["job_id"], "status": "manual_review",
+                        "reason": "missing verified player display name"}
+            if not isinstance(series_label, str) or not series_label.strip():
+                finish_job(database, job["job_id"], worker_id, "manual_review",
+                           output={"reason": "verified presentation.seriesLabel is required",
+                                   "approvalGranted": False}, now=now)
+                return {"job_id": job["job_id"], "status": "manual_review",
+                        "reason": "missing verified season/series label"}
+            rendition = Path(asset_root) / "renditions" / job["asset_id"] / "card.jpg"
+            if not rendition.is_file():
+                rendition = Path(asset_root) / "renditions" / job["asset_id"] / "card.png"
+            if not rendition.is_file():
+                raise FileNotFoundError("approved card rendition is missing")
+            renderer_spec = importlib.util.spec_from_file_location(
+                "render_player_card_batch", Path(__file__).with_name("render_player_card_batch.py"))
+            renderer = importlib.util.module_from_spec(renderer_spec)
+            renderer_spec.loader.exec_module(renderer)
+            render_data = {
+                "player_name": player_name.strip(),
+                "series_label": series_label.strip(),
+                "club_label": presentation.get("clubLabel", ""),
+                "subtitle": presentation.get("subtitle", ""),
+                "event_label": presentation.get("eventLabel", ""),
+                "date_label": presentation.get("dateLabel", ""),
+                "layout": presentation.get("layout", "hero"),
+                "palette": presentation.get("palette", "midnight_gold"),
+            }
+            output_path = Path(asset_root) / "cards" / job["asset_id"] / "player-card.png"
+            renderer.render(rendition, output_path, render_data)
+            from register_discovered_candidates import sha256_file
+            output_digest = sha256_file(output_path)
+            fingerprint = hashlib.sha256(json.dumps({
+                "sourceSha256": asset["source_sha256"],
+                "cardSha256": output_digest,
+                "renderer": "render_player_card_batch",
+                "rendererVersion": "1",
+            }, sort_keys=True, separators=(",", ":")).encode("utf-8")).hexdigest()
+            qa_job_id = enqueue_job(database, job["asset_id"], "final_visual_qa", fingerprint)
+            finish_job(database, job["job_id"], worker_id, "completed",
+                       output={"cardPath": output_path.relative_to(Path(asset_root)).as_posix(),
+                               "cardSha256": output_digest, "renderData": render_data,
+                               "finalQaJobId": qa_job_id, "approvalGranted": False}, now=now)
+            return {"job_id": job["job_id"], "status": "completed",
+                    "cardPath": output_path.relative_to(Path(asset_root)).as_posix(),
+                    "finalQaJobId": qa_job_id}
+        except Exception as exc:
+            finish_job(database, job["job_id"], worker_id, "rejected",
+                       error=str(exc), output={"approvalGranted": False}, now=now)
+            return {"job_id": job["job_id"], "status": "rejected", "error": str(exc)}
+
+    if job["stage"] == "final_visual_qa":
+        try:
+            card_path = Path(asset_root) / "cards" / job["asset_id"] / "player-card.png"
+            card_path = _contained_file(asset_root, card_path.relative_to(Path(asset_root).resolve()).as_posix())
+            from register_discovered_candidates import sha256_file
+            digest = sha256_file(card_path)
+            with Image.open(card_path) as image:
+                image.verify()
+            with Image.open(card_path) as image:
+                image.load()
+                dimensions = {"width": image.width, "height": image.height,
+                              "format": image.format, "mode": image.mode}
+            if dimensions != {"width": 1200, "height": 1800, "format": "PNG", "mode": "RGB"}:
+                raise ValueError("rendered card does not match the required 1200x1800 RGB PNG profile")
+            report = QUALITY.analyze_image(card_path)
+            output = {
+                "cardSha256": digest, "dimensions": dimensions,
+                "qualityMetrics": report["metrics"], "warnings": report["warnings"],
+                "automatedChecksPassed": True, "humanVisualReviewRequired": True,
+                "identityVerified": False, "momentVerified": False,
+                "approvalGranted": False,
+                "note": "Automated file/profile checks passed; this does not approve player identity, moment, composition, or final visual quality.",
+            }
+            finish_job(database, job["job_id"], worker_id, "completed",
+                       output=output, now=now)
+            return {"job_id": job["job_id"], "status": "completed",
+                    "humanVisualReviewRequired": True, "cardSha256": digest}
+        except Exception as exc:
+            finish_job(database, job["job_id"], worker_id, "rejected",
+                       error=str(exc), output={"approvalGranted": False}, now=now)
+            return {"job_id": job["job_id"], "status": "rejected", "error": str(exc)}
+
     if job["stage"] == "rendition_generation":
         try:
             with closing(connect(database)) as db:
@@ -178,14 +276,28 @@ def process_one(database, asset_root, worker_id, lease_seconds=300, now=None):
                 manifest = generator.generate(
                     metadata_path, asset_root,
                     output_root=Path(asset_root) / "renditions")
+            presentation = metadata.get("presentation") or {}
+            if presentation.get("playerName") and presentation.get("seriesLabel"):
+                render_fingerprint = hashlib.sha256(json.dumps({
+                    "sourceSha256": digest,
+                    "presentation": presentation,
+                    "renderer": "render_player_card_batch",
+                    "rendererVersion": "1",
+                }, sort_keys=True, separators=(",", ":")).encode("utf-8")).hexdigest()
+                render_job_id = enqueue_job(
+                    database, job["asset_id"], "production_card_render", render_fingerprint)
+            else:
+                render_job_id = None
             finish_job(database, job["job_id"], worker_id, "completed",
                        output={"manifest": manifest, "approvalGranted": True,
                                "sourceSha256": digest,
                                "processor": "generate_artwork_renditions",
-                               "processorVersion": "1"}, now=now)
+                               "processorVersion": "1",
+                               "productionCardRenderJobId": render_job_id}, now=now)
             return {"job_id": job["job_id"], "status": "completed",
                     "asset_id": job["asset_id"],
-                    "renditionCount": len(manifest["renditions"])}
+                    "renditionCount": len(manifest["renditions"]),
+                    "productionCardRenderJobId": render_job_id}
         except Exception as exc:
             finish_job(database, job["job_id"], worker_id, "rejected",
                        error=str(exc), output={"approvalGranted": False}, now=now)
