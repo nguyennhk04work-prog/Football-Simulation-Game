@@ -214,3 +214,6 @@ The authority audit found an already approved finite starting scope in `docs/SO_
 - **DEC-025:** SS 26/27 is the initial season for the card system.
 
 These decisions define the first delivery tranche; they do not mean the league rosters, club records, player statistics, manager profiles or historical claims are already verified. The data team must still define a source cut-off date, official competition/club/player eligibility, promotion/relegation handling, transfer windows, national-team/cup inclusion and manager scope. Do not expand the first tranche to all football history by assumption.
+
+
+DOC-120 `docs/DOC-120_INITIAL_SEASON_DATA_SCOPE_REGISTER_V1.md` operationalizes this first tranche into an auditable inclusion/exclusion register. It is an implementation-scope draft: exact source cut-off, roster eligibility, transfer intervals, position/role vocabulary and caretaker-manager rules remain explicit unresolved fields and must not be silently defaulted.
