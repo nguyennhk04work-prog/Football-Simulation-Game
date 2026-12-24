@@ -11,3 +11,9 @@
 
 ## Scope limits
 No animation windows, limb-level contact, referee/card/advantage system, injury simulation, probabilistic attributes, tactical AI, or advanced interception trajectory prediction. Interception classification is based on last-touch identity/team and incoming speed; actual acquisition remains governed by M1 possession rules.
+
+## Validation
+- GitHub Actions push workflow #847: SUCCESS.
+- Pull request workflow #848: SUCCESS.
+- Configure: PASS; Build: PASS; CTest: 17/17 PASS.
+- Validated code commit: `c0f6f0adc085358615a21319f5c07928e56ad481`.

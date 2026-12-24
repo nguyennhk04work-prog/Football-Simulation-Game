@@ -5,4 +5,4 @@
 
 | DOC-110 | DOC-110_BALL_SHOOTING_M4.md | Sút sệt/bổng, hướng ngắm, lực sút, sai số yaw và phát hiện bóng qua khung thành | IMPLEMENTED — CI PASS (15/15, commit 0e9c4c8) |
 
-| DOC-111 | DOC-111_BALL_TACKLING_INTERCEPTION_M5.md | Tắc bóng đứng/trượt, tranh chấp quyền bóng, lỗi va chạm tốc độ cao và đánh chặn đối phương | IMPLEMENTED CANDIDATE — CI VALIDATION PENDING |
+| DOC-111 | DOC-111_BALL_TACKLING_INTERCEPTION_M5.md | Tắc bóng đứng/trượt, tranh chấp quyền bóng, lỗi va chạm tốc độ cao và đánh chặn đối phương | IMPLEMENTED — CI PASS (17/17, commit c0f6f0a) |
