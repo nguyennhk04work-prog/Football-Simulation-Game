@@ -79,6 +79,17 @@ def validate_batch(manifest_path: Path, repository_root: Path) -> list[str]:
         digest = hashlib.sha256(artwork.read_bytes()).hexdigest()
         if digest != entry["artwork_sha256"]:
             errors.append(f"{prefix}.artwork_sha256 does not match acquired binary")
+            continue
+        try:
+            from PIL import Image
+            with Image.open(artwork) as image:
+                image.verify()
+            with Image.open(artwork) as image:
+                image.load()
+                if image.width < 320 or image.height < 320:
+                    errors.append(f"{prefix}.artwork_path resolution is below 320px on one axis")
+        except Exception as exc:
+            errors.append(f"{prefix}.artwork_path is not a decodable image: {exc}")
     if slots != EXPECTED_SLOTS:
         errors.append("entries must cover player-01 through player-10 exactly once")
     return errors
