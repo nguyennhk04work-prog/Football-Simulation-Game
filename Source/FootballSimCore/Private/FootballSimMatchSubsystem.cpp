@@ -127,6 +127,21 @@ TArray<FVector> UFootballSimMatchSubsystem::GetPassTrajectoryWorldPoints() const
         return Points;
     Duration = FMath::Clamp(Duration, 0.02, 2.5);
 
+    // A lofted pass preview must stop at first ground contact. Continuing the
+    // parabola after impact would draw the ball below the playable trajectory.
+    if (bLofted)
+    {
+        const double VerticalSpeed = Velocity.z;
+        const double HeightAboveGround = Start.z - MatchState->ball.sphere.radius;
+        const double Discriminant = VerticalSpeed * VerticalSpeed +
+                                    2.0 * Gravity * HeightAboveGround;
+        if (!std::isfinite(Discriminant) || Discriminant < 0.0)
+            return Points;
+        const double ImpactTime = (VerticalSpeed + std::sqrt(Discriminant)) / Gravity;
+        if (std::isfinite(ImpactTime) && ImpactTime > 0.0)
+            Duration = FMath::Min(Duration, ImpactTime);
+    }
+
     Points.Reserve(SampleCount);
     for (int32 Index = 0; Index < SampleCount; ++Index)
     {
