@@ -259,3 +259,11 @@ target_compile_options(match_event_tests PRIVATE
     $<$<CXX_COMPILER_ID:MSVC>:/W4;/WX>
 )
 add_test(NAME match_event_tests COMMAND match_event_tests)
+
+add_executable(playable_scenario_tests Tests/FootballSimCore/PlayableScenarioTests.cpp)
+target_link_libraries(playable_scenario_tests PRIVATE football_sim_core)
+target_compile_options(playable_scenario_tests PRIVATE
+    $<$<CXX_COMPILER_ID:GNU,Clang>:-Wall;-Wextra;-Wpedantic;-Werror>
+    $<$<CXX_COMPILER_ID:MSVC>:/W4;/WX>
+)
+add_test(NAME playable_scenario_tests COMMAND playable_scenario_tests)
