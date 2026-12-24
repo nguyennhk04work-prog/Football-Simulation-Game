@@ -104,3 +104,13 @@ target_compile_options(binary64_decode_tests PRIVATE
     $<$<CXX_COMPILER_ID:MSVC>:/W4;/WX>
 )
 add_test(NAME binary64_decode_tests COMMAND binary64_decode_tests)
+
+add_executable(exact_dyadic_tests
+    Tests/FootballSimCore/ExactDyadicTests.cpp
+)
+target_link_libraries(exact_dyadic_tests PRIVATE football_sim_core)
+target_compile_options(exact_dyadic_tests PRIVATE
+    $<$<CXX_COMPILER_ID:GNU,Clang>:-Wall;-Wextra;-Wpedantic;-Werror>
+    $<$<CXX_COMPILER_ID:MSVC>:/W4;/WX>
+)
+add_test(NAME exact_dyadic_tests COMMAND exact_dyadic_tests)
