@@ -21,7 +21,7 @@ template <typename F> void throws(F&& f, std::string_view message) {
 
 MatchState makeState() {
     MatchState state{};
-    state.ball = {99U, {{{0.0, 0.0, 5.0}, 0.11}}, {0.0, 0.0, 0.0}, 1.0};
+    state.ball = {99U, {{0.0, 0.0, 5.0}, 0.11}, {0.0, 0.0, 0.0}, 1.0};
     for (std::uint64_t i = 0; i < 22U; ++i) {
         MatchPlayerState player{};
         player.id = i + 1U;
