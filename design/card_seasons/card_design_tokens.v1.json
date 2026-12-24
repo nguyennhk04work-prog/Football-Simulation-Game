@@ -1,0 +1,255 @@
+{
+  "$schema": "https://design-tokens.github.io/community-group/format/",
+  "name": "Football Simulation Game — Card Seasons",
+  "version": "1.0.0",
+  "status": "prototype-candidate",
+  "notes": [
+    "Semantic tokens are presentation-only.",
+    "Series themes must not imply gameplay strength or acquisition probability.",
+    "Values require Unreal DPI, target-device, contrast and visual QA before production freeze."
+  ],
+  "core": {
+    "color": {
+      "surface": {
+        "canvas": {
+          "$type": "color",
+          "$value": "#080F1D"
+        },
+        "card": {
+          "$type": "color",
+          "$value": "#101B2D"
+        },
+        "elevated": {
+          "$type": "color",
+          "$value": "#17243A"
+        }
+      },
+      "text": {
+        "primary": {
+          "$type": "color",
+          "$value": "#F4F6FA"
+        },
+        "secondary": {
+          "$type": "color",
+          "$value": "#AAB6C8"
+        },
+        "disabled": {
+          "$type": "color",
+          "$value": "#68758A"
+        }
+      },
+      "border": {
+        "subtle": {
+          "$type": "color",
+          "$value": "#26364D"
+        },
+        "default": {
+          "$type": "color",
+          "$value": "#40516B"
+        },
+        "focus": {
+          "$type": "color",
+          "$value": "#70D9F5"
+        }
+      },
+      "state": {
+        "owned": {
+          "$type": "color",
+          "$value": "#75C9A5"
+        },
+        "notOwned": {
+          "$type": "color",
+          "$value": "#8995A8"
+        },
+        "unavailable": {
+          "$type": "color",
+          "$value": "#6B7280"
+        },
+        "error": {
+          "$type": "color",
+          "$value": "#E57C82"
+        }
+      }
+    },
+    "spacing": {
+      "1": {
+        "$type": "dimension",
+        "$value": "4px"
+      },
+      "2": {
+        "$type": "dimension",
+        "$value": "8px"
+      },
+      "3": {
+        "$type": "dimension",
+        "$value": "12px"
+      },
+      "4": {
+        "$type": "dimension",
+        "$value": "16px"
+      },
+      "6": {
+        "$type": "dimension",
+        "$value": "24px"
+      },
+      "8": {
+        "$type": "dimension",
+        "$value": "32px"
+      },
+      "12": {
+        "$type": "dimension",
+        "$value": "48px"
+      }
+    },
+    "radius": {
+      "small": {
+        "$type": "dimension",
+        "$value": "4px"
+      },
+      "card": {
+        "$type": "dimension",
+        "$value": "10px"
+      },
+      "panel": {
+        "$type": "dimension",
+        "$value": "14px"
+      },
+      "pill": {
+        "$type": "dimension",
+        "$value": "999px"
+      }
+    },
+    "stroke": {
+      "subtle": {
+        "$type": "dimension",
+        "$value": "1px"
+      },
+      "default": {
+        "$type": "dimension",
+        "$value": "1.5px"
+      },
+      "focus": {
+        "$type": "dimension",
+        "$value": "2px"
+      }
+    },
+    "typography": {
+      "displayRating": {
+        "$type": "typography",
+        "$value": {
+          "fontFamily": "ProjectDisplay",
+          "fontSize": "32px",
+          "fontWeight": 700,
+          "lineHeight": 1
+        }
+      },
+      "cardName": {
+        "$type": "typography",
+        "$value": {
+          "fontFamily": "ProjectSans",
+          "fontSize": "16px",
+          "fontWeight": 700,
+          "lineHeight": 1.2
+        }
+      },
+      "body": {
+        "$type": "typography",
+        "$value": {
+          "fontFamily": "ProjectSans",
+          "fontSize": "14px",
+          "fontWeight": 400,
+          "lineHeight": 1.4
+        }
+      },
+      "caption": {
+        "$type": "typography",
+        "$value": {
+          "fontFamily": "ProjectSans",
+          "fontSize": "11px",
+          "fontWeight": 500,
+          "lineHeight": 1.3
+        }
+      }
+    }
+  },
+  "series": {
+    "ss2627": {
+      "accent": {
+        "$type": "color",
+        "$value": "#9DBFEA"
+      },
+      "secondary": {
+        "$type": "color",
+        "$value": "#D8E2F0"
+      }
+    },
+    "tots": {
+      "accent": {
+        "$type": "color",
+        "$value": "#53D4D0"
+      },
+      "secondary": {
+        "$type": "color",
+        "$value": "#A1F0E7"
+      }
+    },
+    "leg": {
+      "accent": {
+        "$type": "color",
+        "$value": "#D8B66B"
+      },
+      "secondary": {
+        "$type": "color",
+        "$value": "#F0DCA8"
+      }
+    },
+    "futureStars": {
+      "accent": {
+        "$type": "color",
+        "$value": "#A879F4"
+      },
+      "secondary": {
+        "$type": "color",
+        "$value": "#D3B7FF"
+      }
+    },
+    "ucl": {
+      "accent": {
+        "$type": "color",
+        "$value": "#6F9FE8"
+      },
+      "secondary": {
+        "$type": "color",
+        "$value": "#C1D8FF"
+      }
+    }
+  },
+  "motion": {
+    "reducedMotion": {
+      "$type": "duration",
+      "$value": "0ms"
+    },
+    "quick": {
+      "$type": "duration",
+      "$value": "120ms"
+    },
+    "standard": {
+      "$type": "duration",
+      "$value": "200ms"
+    },
+    "emphasis": {
+      "$type": "duration",
+      "$value": "320ms"
+    }
+  },
+  "geometry": {
+    "cardAspectRatio": {
+      "$type": "number",
+      "$value": 0.6666667
+    },
+    "safeZoneInset": {
+      "$type": "number",
+      "$value": 0.06
+    }
+  }
+}
