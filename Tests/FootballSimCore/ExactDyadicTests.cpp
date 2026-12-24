@@ -39,12 +39,12 @@ int main() {
 
     const auto difference = subtractExact({5, -1, false}, {1, -1, false});
     expect(difference.hasValue(), "exact subtraction succeeds");
-    expect(difference.value.significand == 1 && difference.value.exponent2 == 2,
+    expect(difference.value.significand == 1 && difference.value.exponent2 == 1,
            "exact subtraction canonical result");
 
     const auto negativeDifference = subtractExact({1, -1, false}, {5, -1, false});
     expect(negativeDifference.hasValue(), "negative exact subtraction succeeds");
-    expect(negativeDifference.value.significand == -1 && negativeDifference.value.exponent2 == 2,
+    expect(negativeDifference.value.significand == -1 && negativeDifference.value.exponent2 == 1,
            "negative exact subtraction canonical result");
 
     const auto positiveZeroDifference = subtractExact({0, 0, false}, {0, 0, false});
