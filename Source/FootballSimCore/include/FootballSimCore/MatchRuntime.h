@@ -1,0 +1,67 @@
+#pragma once
+
+#include "FootballSimCore/WorldStep.h"
+
+#include <cstddef>
+#include <cstdint>
+#include <vector>
+
+namespace footballsim {
+
+struct MatchPlayerState {
+    std::uint64_t id{};
+    std::uint8_t teamId{};
+    PlayerMotionState motion{};
+    MovementConfig movement{};
+    double capsuleRadius{0.3};
+    double capsuleHeight{1.8};
+    double inverseMass{1.0};
+};
+
+struct MatchBallState {
+    std::uint64_t id{};
+    SphereCollider sphere{};
+    Vec3 velocity{};
+    double inverseMass{1.0};
+};
+
+struct MatchState {
+    double timeSeconds{};
+    double accumulatedSeconds{};
+    MatchBallState ball{};
+    std::vector<MatchPlayerState> players{};
+};
+
+struct MatchPlayerCommand {
+    std::uint64_t playerId{};
+    MovementInput movement{};
+};
+
+struct MatchRuntimeConfig {
+    double fixedStepSeconds{1.0 / 60.0};
+    std::size_t maxSubstepsPerAdvance{8U};
+    double gravityAcceleration{9.81};
+    double groundHeight{};
+    double restitution{0.55};
+    double frictionCoefficient{0.2};
+    std::size_t maxContactIterations{32U};
+};
+
+struct MatchAdvanceResult {
+    MatchState state{};
+    std::size_t substepsExecuted{};
+    std::vector<WorldContactEvent> contactEvents{};
+};
+
+// Advances a validated 11-v-11 roster with deterministic fixed-step player
+// motion and ball/player/ground collision scheduling. Commands remain constant
+// for all substeps executed by this call. Player-player collision, tactical AI,
+// rules, goals and finite pitch boundaries are deliberately outside this slice.
+[[nodiscard]] MatchAdvanceResult advanceMatch(
+    const MatchState& state,
+    double elapsedSeconds,
+    const std::vector<MatchPlayerCommand>& commands,
+    const MatchRuntimeConfig& config = {}
+);
+
+}  // namespace footballsim
