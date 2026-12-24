@@ -108,6 +108,14 @@ int main() {
 
     const auto zeroProduct = multiplyExact({0, 0, true}, {2, 0, false});
     expect(zeroProduct.hasValue() && zeroProduct.value.negativeZero, "zero multiplication uses sign XOR");
+    const auto zeroProductOversizedSignificand = multiplyExact(
+        {0, 0, false}, {8, 0, false}, narrowLimits);
+    expect(zeroProductOversizedSignificand.error == NumericalError::ResourceLimitExceeded,
+           "zero product still enforces the nonzero operand significand cap");
+    const auto zeroProductOversizedExponent = multiplyExact(
+        {0, 0, false}, {1, BigInt(8), false}, narrowLimits);
+    expect(zeroProductOversizedExponent.error == NumericalError::ResourceLimitExceeded,
+           "zero product still enforces the nonzero operand exponent cap");
 
     const auto fused = fusedMultiplyAddExact({3, 0, false}, {5, 0, false}, {-14, 0, false});
     expect(fused.hasValue(), "exact fused multiply-add succeeds");
