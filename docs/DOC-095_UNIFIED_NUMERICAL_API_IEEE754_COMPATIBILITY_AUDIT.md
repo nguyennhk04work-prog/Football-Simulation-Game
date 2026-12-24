@@ -370,3 +370,36 @@ Milestone audit/API-design chỉ được coi là hoàn tất khi:
 6. Chấp thuận chỉ production-integrate sau khi source provenance, CI matrix và cross-operation audit hoàn tất.
 
 Cho tới khi được duyệt, DOC-095 là engineering contract draft; không thay đổi DEC-028, API simulation, CCD/WorldStep behavior hoặc runtime.
+
+
+## 12. Implementation checkpoint — numerical foundation v0.1
+
+A separate implementation PR has been opened from `main`:
+
+- **PR #54:** https://github.com/nguyennhk04work-prog/Football-Simulation-Game/pull/54
+- **Branch:** `feat/unified-numerical-kernel-foundation`
+- **Head:** `1546d2909b06bd196370b0a1a3d6d70fd99f0a4c`
+- **Status:** OPEN / DRAFT / UNMERGED.
+
+Implemented in that PR:
+
+1. `Binary64.h`: integer-only binary64 decoder. It retains raw bits, signed zero, finite significand/exponent, infinity, NaN fraction payload, and signaling/quiet classification.
+2. `ExactDyadic.h`: canonical arbitrary-precision dyadic representation with arbitrary-precision exponent, normalization, exact addition and multiplication, and signed-zero metadata.
+3. `NumericalError` / `NumericalResult<T>`: initial separation of resource-limit/allocation failures from successful exact results.
+4. Resource controls for materialized alignment shifts and significand width.
+5. Dedicated CTest executables for binary64 representation and exact dyadic operations.
+6. Explicit Boost 1.74+ header dependency and Ubuntu CI installation step.
+
+**Validation:** GitHub Actions run #729 completed SUCCESS, including Configure, Build, and CTest:
+https://github.com/nguyennhk04work-prog/Football-Simulation-Game/actions/runs/51512423640
+
+The binary64 test performs 1,000,000 deterministic raw-pattern decode/representation-round-trip checks plus explicit normal/subnormal, signed-zero, infinity, and NaN boundary cases. Exact-dyadic tests cover normalization, addition, cancellation, signed-zero behavior, multiplication, and resource rejection.
+
+**Known limitations / next gates:**
+
+- The decoder is a representation decoder; it is not a rounded arithmetic encoder.
+- ExactDyadic currently provides add and multiply only.
+- NaN arithmetic propagation, generated NaN policy, IEEE status flags, tininess/underflow, division, FMA, and host fenv adapter remain unimplemented.
+- Boost packaging is configured for Ubuntu CI; Windows/MSVC dependency provisioning remains open.
+- No simulation runtime, CCD, Collision, or WorldStep integration has occurred.
+- PR #54 remains draft and unmerged; this checkpoint is not production certification.
