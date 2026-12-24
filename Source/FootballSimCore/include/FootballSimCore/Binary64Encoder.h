@@ -150,8 +150,20 @@ struct RoundedInteger {
             const std::uint64_t biasedExponent = biasedExponentValue.convert_to<std::uint64_t>();
             const std::uint64_t exponentField = biasedExponent << 52U;
             const std::uint64_t fraction = significand & fractionMask;
-            const auto status = inexact ? IEEEStatus::Inexact : IEEEStatus::None;
-            return {{sign | exponentField | fraction, status}, NumericalError::None};
+            std::uint8_t statusBits = inexact
+                ? static_cast<std::uint8_t>(IEEEStatus::Inexact)
+                : 0U;
+            const bool directedTowardFinite =
+                mode == RoundingMode::TowardZero ||
+                (mode == RoundingMode::TowardPositive && negative) ||
+                (mode == RoundingMode::TowardNegative && !negative);
+            const BigInt maxFiniteSignificand = (BigInt(1) << 53U) - 1;
+            if (directedTowardFinite && inexact && encodedExponent == 1023 &&
+                rounded == maxFiniteSignificand) {
+                statusBits |= static_cast<std::uint8_t>(IEEEStatus::Overflow);
+            }
+            return {{sign | exponentField | fraction,
+                     static_cast<IEEEStatus>(statusBits)}, NumericalError::None};
         }
 
         // Subnormal quantum is exactly 2^-1074.
