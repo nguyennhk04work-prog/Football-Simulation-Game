@@ -112,10 +112,20 @@ TArray<FVector> UFootballSimMatchSubsystem::GetPassTrajectoryWorldPoints() const
     constexpr int32 SampleCount = 17;
     const auto& Start = MatchState->ball.sphere.center;
     const auto& Velocity = Preview.launchVelocity;
-    double Duration = Distance / FMath::Max(1.0, std::hypot(Velocity.x, Velocity.y));
-    if (bLofted && Velocity.z > 0.0)
-        Duration = (2.0 * Velocity.z) / Gravity;
-    Duration = FMath::Clamp(Duration, 0.08, 2.5);
+    const double HorizontalSpeedSquared =
+        Velocity.x * Velocity.x + Velocity.y * Velocity.y;
+    if (!std::isfinite(HorizontalSpeedSquared) || HorizontalSpeedSquared <= 1.0e-9)
+        return Points;
+
+    // End the preview at the selected receiver's projected position, not at
+    // the lofted ball's eventual landing point beyond the intended target.
+    const double TargetDx = Receiver->motion.position.x - Start.x;
+    const double TargetDy = Receiver->motion.position.y - Start.y;
+    double Duration = (TargetDx * Velocity.x + TargetDy * Velocity.y) /
+                      HorizontalSpeedSquared;
+    if (!std::isfinite(Duration) || Duration <= 0.0)
+        return Points;
+    Duration = FMath::Clamp(Duration, 0.02, 2.5);
 
     Points.Reserve(SampleCount);
     for (int32 Index = 0; Index < SampleCount; ++Index)

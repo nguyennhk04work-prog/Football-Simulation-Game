@@ -15,7 +15,7 @@ Simulation Core owns authoritative player, ball, score, match time and gameplay 
 - Standing and sliding tackles target the nearest active opponent.
 - Keyboard/gamepad shot aim controls update the Core shot target.
 - HUD aim reticle moves with the normalized shot aim input.
-- Pass trajectory preview samples the same Core pass-launch calculation for the selected receiver and projects presentation-only points into the HUD; it is hidden unless the controlled player owns the ball.
+- Pass trajectory preview samples the same Core pass-launch calculation for the selected receiver, ends the preview at the receiver's projected position for both ground and lofted passes, and projects presentation-only points into the HUD; it is hidden unless the controlled player owns the ball.
 
 ## Controls
 - W/A/S/D or gamepad left stick: move.
@@ -34,7 +34,7 @@ World-projected aim target, receiver world marker, player animations/models/kits
 - [ ] Verify 22 pawn representations and AI movement.
 - [ ] Verify switching and receiver selection in runtime.
 - [ ] Verify pass/tackle/shot commands in Core.
-- [ ] Verify ground and lofted pass trajectory previews, including ownership gating and receiver changes.
+- [ ] Verify ground and lofted pass trajectory previews, including ownership gating, receiver changes and endpoint alignment.
 - [ ] Verify aim reticle and receiver indicator.
 - [ ] Verify HUD and goal notifications.
 - [ ] Run a complete human-vs-AI match.
