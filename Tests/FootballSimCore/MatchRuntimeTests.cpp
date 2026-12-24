@@ -237,15 +237,37 @@ void testRuntimeGoalAndMatchFlow() {
     auto paused=advanceMatch(first.state,1.0,{},cfg);
     expect(paused.substepsExecuted==0U,"match pauses at half-time");
     auto second=resumeSecondHalf(paused.state);
-    expect(second.pendingRestart && second.pendingRestart->type==MatchRestartType::Kickoff,
-        "goal creates a kickoff restart for the conceding team");
+    expect(!second.pendingRestart,
+        "goal at the half boundary does not create a redundant kickoff");
     second=restartMatch(second,state.players[11].id);
-    expect(!second.pendingRestart && second.possession.playerId==state.players[11].id,
-        "conceding team restarts from the centre mark after a goal");
     auto full=advanceMatch(second,1.0/60.0,{},cfg);
     expect(full.state.period==MatchPeriod::FullTime,"second half reaches full-time");
     expect(full.state.outcome==MatchOutcome::Team0Win,"full-time result selects winner");
 }
+void testGoalAwardsKickoffAndPlayResumes() {
+    MatchState state=makeState();
+    state.ball.sphere.center={9.9,0.0,1.0};
+    state.ball.velocity={12.0,0.0,0.0};
+    MatchRuntimeConfig cfg{};
+    cfg.goals.push_back({1U,10.0,1,3.66,2.44});
+    const auto goal=advanceMatch(state,1.0/60.0,{},cfg);
+    expect(goal.goalEvents.size()==1U,"ordinary goal emits goal event");
+    expect(goal.state.pendingRestart &&
+        goal.state.pendingRestart->type==MatchRestartType::Kickoff,
+        "ordinary goal creates kickoff restart");
+    expect(goal.state.pendingRestart->awardedTeamId==1U,
+        "kickoff is awarded to team that conceded");
+    const auto restarted=restartMatch(goal.state,state.players[11].id);
+    expect(!restarted.pendingRestart &&
+        restarted.possession.playerId==state.players[11].id,
+        "conceding team can execute kickoff");
+    expect(restarted.ball.sphere.center.z>restarted.ball.sphere.radius,
+        "kickoff ball has safe ground clearance");
+    const auto resumed=advanceMatch(restarted,1.0/60.0,{},cfg);
+    expect(resumed.substepsExecuted==1U,
+        "simulation resumes after kickoff without resting-plane failure");
+}
+
 void testRuntimeGoalkeeperCatchPreventsGoal() {
     MatchState state=makeState();
     state.ball.sphere.center={9.9,0.0,1.0}; state.ball.velocity={12.0,0.0,0.0};
@@ -397,6 +419,7 @@ int main() {
     testRuntimeTackleWinsPossessionAndAppliesImpulse();
     testRuntimeClassifiesOpponentInterception();
     testRuntimeGoalAndMatchFlow();
+    testGoalAwardsKickoffAndPlayResumes();
     testRuntimeGoalkeeperCatchPreventsGoal();
     testFoulAwardsFreeKickAndSecondYellowSendsOff();
     testAdvantageAllowsForwardPossessionToContinue();

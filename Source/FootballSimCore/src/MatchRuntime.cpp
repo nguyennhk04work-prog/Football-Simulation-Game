@@ -494,12 +494,14 @@ MatchAdvanceResult advanceMatch(
                             const double goalTime = stepStartTime + config.fixedStepSeconds * t;
                             const double matchEnd = result.state.period == MatchPeriod::FirstHalf
                                 ? config.halfDurationSeconds : config.fullTimeSeconds;
-                            if (goalTime + 1e-9 < matchEnd) {
+                            if (stepStartTime + config.fixedStepSeconds + 1e-9 < matchEnd) {
                                 MatchRestart kickoff{};
                                 kickoff.type = MatchRestartType::Kickoff;
                                 kickoff.awardedTeamId = goal.defendingTeamId;
+                                // Keep a tiny clearance so the current accelerated
+                                // plane solver does not receive an exact resting contact.
                                 kickoff.position = {0.0, 0.0,
-                                    config.groundHeight + result.state.ball.sphere.radius};
+                                    config.groundHeight + result.state.ball.sphere.radius + 1e-6};
                                 kickoff.timeSeconds = goalTime;
                                 result.state.pendingRestart = kickoff;
                                 result.state.ball.sphere.center = kickoff.position;
