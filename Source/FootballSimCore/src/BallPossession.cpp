@@ -1,0 +1,102 @@
+#include "FootballSimCore/BallPossession.h"
+
+#include <algorithm>
+#include <cmath>
+#include <set>
+#include <stdexcept>
+
+namespace footballsim {
+namespace {
+
+[[nodiscard]] double distanceSquared(const Vec3& a, const Vec3& b) {
+    const double x = a.x - b.x;
+    const double y = a.y - b.y;
+    const double z = a.z - b.z;
+    return x * x + y * y + z * z;
+}
+
+}  // namespace
+
+BallPossessionResult updateBallPossession(const BallPossessionInput& input) {
+    const auto& config = input.config;
+    if (!input.ballPosition.isFinite() || !input.ballVelocity.isFinite() ||
+        !std::isfinite(config.acquisitionRadius) || config.acquisitionRadius <= 0.0 ||
+        !std::isfinite(config.retentionRadius) ||
+        config.retentionRadius < config.acquisitionRadius ||
+        !std::isfinite(config.maxRelativeSpeed) || config.maxRelativeSpeed < 0.0 ||
+        !std::isfinite(config.firstTouchVelocityRetention) ||
+        config.firstTouchVelocityRetention < 0.0 ||
+        config.firstTouchVelocityRetention > 1.0 ||
+        !std::isfinite(config.ballMass) || config.ballMass <= 0.0) {
+        throw std::invalid_argument("ball possession input or configuration is invalid");
+    }
+
+    std::set<std::uint64_t> ids;
+    for (const auto& player : input.players) {
+        if (player.id == 0U || !player.position.isFinite() ||
+            !player.velocity.isFinite() || !ids.insert(player.id).second) {
+            throw std::invalid_argument("ball control player data is invalid");
+        }
+    }
+
+    BallPossessionResult result{};
+    result.state = input.state;
+    result.ballVelocity = input.ballVelocity;
+    result.previousPlayerId = input.state.playerId;
+    result.currentPlayerId = input.state.playerId;
+
+    if (input.state.playerId) {
+        const auto owner = std::find_if(input.players.begin(), input.players.end(),
+            [&input](const BallControlPlayer& player) {
+                return player.id == *input.state.playerId;
+            });
+        if (owner == input.players.end()) {
+            throw std::invalid_argument("possession owner is not present in the player set");
+        }
+        if (distanceSquared(owner->position, input.ballPosition) <=
+            config.retentionRadius * config.retentionRadius) {
+            return result;
+        }
+        result.state.playerId.reset();
+        result.currentPlayerId.reset();
+        result.event = PossessionEventType::Released;
+    }
+
+    const BallControlPlayer* nearest = nullptr;
+    double nearestDistanceSquared = config.acquisitionRadius * config.acquisitionRadius;
+    for (const auto& player : input.players) {
+        const double distance = distanceSquared(player.position, input.ballPosition);
+        if (distance > nearestDistanceSquared) {
+            continue;
+        }
+        const double relativeSpeedSquared = distanceSquared(
+            player.velocity, input.ballVelocity);
+        if (relativeSpeedSquared > config.maxRelativeSpeed * config.maxRelativeSpeed) {
+            continue;
+        }
+        if (nearest == nullptr || distance < nearestDistanceSquared ||
+            (distance == nearestDistanceSquared && player.id < nearest->id)) {
+            nearest = &player;
+            nearestDistanceSquared = distance;
+        }
+    }
+
+    if (nearest != nullptr) {
+        const BallActionResult firstTouch = applyBallAction({
+            BallActionType::Trap,
+            {input.ballPosition, input.ballVelocity},
+            nearest->velocity,
+            {},
+            config.ballMass,
+            config.firstTouchVelocityRetention
+        });
+        result.state.playerId = nearest->id;
+        result.currentPlayerId = nearest->id;
+        result.ballVelocity = firstTouch.ball.velocity;
+        result.event = PossessionEventType::Acquired;
+    }
+
+    return result;
+}
+
+}  // namespace footballsim

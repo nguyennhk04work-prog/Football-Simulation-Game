@@ -1,0 +1,216 @@
+#include "FootballSimCore/MatchRuntime.h"
+
+#include <algorithm>
+#include <cmath>
+#include <map>
+#include <set>
+#include <stdexcept>
+
+namespace footballsim {
+namespace {
+
+void validateConfig(const MatchRuntimeConfig& config) {
+    if (!std::isfinite(config.fixedStepSeconds) || config.fixedStepSeconds <= 0.0 ||
+        config.maxSubstepsPerAdvance == 0U ||
+        !std::isfinite(config.gravityAcceleration) || config.gravityAcceleration < 0.0 ||
+        !std::isfinite(config.groundHeight) ||
+        !std::isfinite(config.restitution) || config.restitution < 0.0 || config.restitution > 1.0 ||
+        !std::isfinite(config.frictionCoefficient) || config.frictionCoefficient < 0.0 ||
+        config.maxContactIterations == 0U ||
+        !std::isfinite(config.possession.acquisitionRadius) || config.possession.acquisitionRadius <= 0.0 ||
+        !std::isfinite(config.possession.retentionRadius) ||
+        config.possession.retentionRadius < config.possession.acquisitionRadius ||
+        !std::isfinite(config.possession.maxRelativeSpeed) || config.possession.maxRelativeSpeed < 0.0 ||
+        !std::isfinite(config.possession.firstTouchVelocityRetention) ||
+        config.possession.firstTouchVelocityRetention < 0.0 ||
+        config.possession.firstTouchVelocityRetention > 1.0 ||
+        !std::isfinite(config.possession.ballMass) || config.possession.ballMass <= 0.0) {
+        throw std::invalid_argument("match runtime configuration is invalid");
+    }
+}
+
+void validateState(const MatchState& state) {
+    if (!std::isfinite(state.timeSeconds) || state.timeSeconds < 0.0 ||
+        !std::isfinite(state.accumulatedSeconds) || state.accumulatedSeconds < 0.0) {
+        throw std::invalid_argument("match clock state is invalid");
+    }
+    if (state.players.size() != 22U) {
+        throw std::invalid_argument("match runtime requires exactly 22 players");
+    }
+    if (state.ball.id == 0U || !state.ball.sphere.center.isFinite() ||
+        !std::isfinite(state.ball.sphere.radius) || state.ball.sphere.radius <= 0.0 ||
+        !state.ball.velocity.isFinite() || !std::isfinite(state.ball.inverseMass) ||
+        state.ball.inverseMass <= 0.0) {
+        throw std::invalid_argument("match ball state is invalid");
+    }
+
+    std::set<std::uint64_t> ids;
+    std::size_t teamCounts[2]{};
+    for (const auto& player : state.players) {
+        if (player.id == 0U || player.id == state.ball.id || !ids.insert(player.id).second ||
+            player.teamId > 1U) {
+            throw std::invalid_argument("match player identity or team assignment is invalid");
+        }
+        ++teamCounts[player.teamId];
+        if (!player.motion.position.isFinite() || !player.motion.velocity.isFinite() ||
+            !std::isfinite(player.motion.headingRadians) ||
+            !std::isfinite(player.capsuleRadius) || player.capsuleRadius <= 0.0 ||
+            !std::isfinite(player.capsuleHeight) ||
+            player.capsuleHeight < 2.0 * player.capsuleRadius ||
+            !std::isfinite(player.inverseMass) || player.inverseMass < 0.0) {
+            throw std::invalid_argument("match player physical state is invalid");
+        }
+        (void)PlayerMotionSimulator(player.movement);
+    }
+    if (state.possession.playerId && !ids.contains(*state.possession.playerId)) {
+        throw std::invalid_argument("possession owner is not in the match roster");
+    }
+    if (teamCounts[0] != 11U || teamCounts[1] != 11U) {
+        throw std::invalid_argument("match runtime requires 11 players on each of two teams");
+    }
+}
+
+}  // namespace
+
+MatchAdvanceResult advanceMatch(
+    const MatchState& initialState,
+    const double elapsedSeconds,
+    const std::vector<MatchPlayerCommand>& commands,
+    const MatchRuntimeConfig& config) {
+    validateConfig(config);
+    validateState(initialState);
+    if (!std::isfinite(elapsedSeconds) || elapsedSeconds < 0.0) {
+        throw std::invalid_argument("elapsedSeconds must be finite and non-negative");
+    }
+
+    std::map<std::uint64_t, MovementInput> commandByPlayer;
+    for (const auto& command : commands) {
+        const auto& movement = command.movement;
+        if (!movement.requestedAcceleration.isFinite() ||
+            (movement.desiredHeadingRadians &&
+             !std::isfinite(*movement.desiredHeadingRadians)) ||
+            !std::isfinite(movement.brakingIntensity) ||
+            movement.brakingIntensity < 0.0 || movement.brakingIntensity > 1.0) {
+            throw std::invalid_argument("player command contains invalid movement input");
+        }
+        if (!commandByPlayer.emplace(command.playerId, movement).second) {
+            throw std::invalid_argument("duplicate player command");
+        }
+    }
+    for (const auto& [playerId, movement] : commandByPlayer) {
+        (void)movement;
+        const bool exists = std::any_of(initialState.players.begin(), initialState.players.end(),
+            [playerId](const MatchPlayerState& player) { return player.id == playerId; });
+        if (!exists) {
+            throw std::invalid_argument("command references an unknown player");
+        }
+    }
+
+    MatchAdvanceResult result{};
+    result.state = initialState;
+    result.state.accumulatedSeconds += elapsedSeconds;
+    if (!std::isfinite(result.state.accumulatedSeconds)) {
+        throw std::overflow_error("match time accumulator overflowed");
+    }
+
+    while (result.state.accumulatedSeconds >= config.fixedStepSeconds &&
+           result.substepsExecuted < config.maxSubstepsPerAdvance) {
+        std::vector<PlayerMotionState> proposedMotion;
+        proposedMotion.reserve(result.state.players.size());
+        std::vector<WorldPlayerBody> worldPlayers;
+        worldPlayers.reserve(result.state.players.size());
+
+        for (const auto& player : result.state.players) {
+            const auto command = commandByPlayer.find(player.id);
+            const MovementInput movement = command == commandByPlayer.end()
+                ? MovementInput{} : command->second;
+            const PlayerMotionSimulator simulator(player.movement);
+            const PlayerMotionState proposed = simulator.step(
+                player.motion, movement, config.fixedStepSeconds);
+            proposedMotion.push_back(proposed);
+
+            const double radius = player.capsuleRadius;
+            worldPlayers.push_back({
+                player.id,
+                {{player.motion.position.x, player.motion.position.y, config.groundHeight + radius},
+                 {player.motion.position.x, player.motion.position.y,
+                  config.groundHeight + player.capsuleHeight - radius}, radius},
+                {{proposed.velocity.x, proposed.velocity.y, 0.0}, player.inverseMass},
+                {static_cast<std::uint32_t>(1U << player.teamId), 0xFFFFFFFFU}
+            });
+        }
+
+        WorldStepInput worldInput{};
+        worldInput.durationSeconds = config.fixedStepSeconds;
+        worldInput.ball = result.state.ball.sphere;
+        worldInput.ballBody = {result.state.ball.velocity, result.state.ball.inverseMass};
+        worldInput.players = std::move(worldPlayers);
+        worldInput.restitution = config.restitution;
+        worldInput.frictionCoefficient = config.frictionCoefficient;
+        worldInput.maxContactIterations = config.maxContactIterations;
+        worldInput.ballId = result.state.ball.id;
+        worldInput.staticPlane = PlaneCollider{{0.0, 0.0, 1.0}, config.groundHeight};
+        worldInput.ballAcceleration = {0.0, 0.0, -config.gravityAcceleration};
+
+        const WorldStepResult world = stepWorld(worldInput);
+        if (world.status != WorldStepStatus::Completed ||
+            world.remainingSeconds != 0.0) {
+            throw std::runtime_error("match fixed step exceeded its world contact budget");
+        }
+
+        const double stepStartTime = result.state.timeSeconds;
+        result.state.ball.sphere = world.ball;
+        result.state.ball.velocity = world.ballBody.velocity;
+        for (std::size_t i = 0; i < result.state.players.size(); ++i) {
+            auto& player = result.state.players[i];
+            player.motion.position = {
+                world.players[i].capsule.segmentStart.x,
+                world.players[i].capsule.segmentStart.y
+            };
+            player.motion.velocity = {
+                world.players[i].body.velocity.x,
+                world.players[i].body.velocity.y
+            };
+            player.motion.headingRadians = proposedMotion[i].headingRadians;
+        }
+        for (auto event : world.events) {
+            event.timeSeconds += stepStartTime;
+            result.contactEvents.push_back(event);
+        }
+
+        std::vector<BallControlPlayer> controlPlayers;
+        controlPlayers.reserve(result.state.players.size());
+        for (const auto& player : result.state.players) {
+            controlPlayers.push_back({
+                player.id,
+                {player.motion.position.x, player.motion.position.y, config.groundHeight},
+                {player.motion.velocity.x, player.motion.velocity.y, 0.0}
+            });
+        }
+        BallPossessionConfig possessionConfig = config.possession;
+        possessionConfig.ballMass = 1.0 / result.state.ball.inverseMass;
+        const auto possession = updateBallPossession({
+            result.state.possession,
+            result.state.ball.sphere.center,
+            result.state.ball.velocity,
+            controlPlayers,
+            possessionConfig
+        });
+        result.state.possession = possession.state;
+        result.state.ball.velocity = possession.ballVelocity;
+        if (possession.event != PossessionEventType::None) {
+            result.possessionEvents.push_back(possession);
+        }
+
+        result.state.timeSeconds += config.fixedStepSeconds;
+        if (!std::isfinite(result.state.timeSeconds)) {
+            throw std::overflow_error("match clock overflowed");
+        }
+        result.state.accumulatedSeconds -= config.fixedStepSeconds;
+        ++result.substepsExecuted;
+    }
+
+    return result;
+}
+
+}  // namespace footballsim
