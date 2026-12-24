@@ -1,0 +1,141 @@
+#include "FootballSimCore/MatchRuntime.h"
+
+#include <cmath>
+#include <exception>
+#include <iostream>
+#include <limits>
+#include <string_view>
+
+using namespace footballsim;
+
+namespace {
+int failures = 0;
+void expect(bool value, std::string_view message) {
+    if (!value) { ++failures; std::cerr << "FAIL: " << message << '\n'; }
+}
+void near(double actual, double expected, std::string_view message) {
+    expect(std::abs(actual - expected) < 1e-8, message);
+}
+template <typename F> void throws(F&& f, std::string_view message) {
+    try { f(); expect(false, message); } catch (const std::exception&) {}
+}
+
+MatchState makeState() {
+    MatchState state{};
+    state.ball = {99U, {{0.0, 0.0, 5.0}, 0.11}, {0.0, 0.0, 0.0}, 1.0};
+    for (std::uint64_t i = 0; i < 22U; ++i) {
+        MatchPlayerState player{};
+        player.id = i + 1U;
+        player.teamId = static_cast<std::uint8_t>(i / 11U);
+        player.motion.position = {static_cast<double>(i % 11U) * 4.0,
+                                  static_cast<double>(i / 11U) * 20.0};
+        player.movement = {20.0, 8.0, 8.0, 12.0};
+        state.players.push_back(player);
+    }
+    return state;
+}
+
+void testRosterValidationRequiresElevenPerTeam() {
+    MatchState state = makeState();
+    state.players.pop_back();
+    throws([&] { (void)advanceMatch(state, 1.0 / 60.0, {}); },
+           "runtime rejects incomplete 22-player roster");
+    state = makeState();
+    state.players.back().teamId = 0U;
+    throws([&] { (void)advanceMatch(state, 1.0 / 60.0, {}); },
+           "runtime rejects unbalanced team roster");
+}
+
+void testFixedStepAndBacklogAreDeterministic() {
+    const MatchState initial = makeState();
+    MatchRuntimeConfig config{};
+    config.maxSubstepsPerAdvance = 2U;
+    const auto first = advanceMatch(initial, 3.0 / 60.0, {}, config);
+    expect(first.substepsExecuted == 2U, "runtime respects maximum substeps per call");
+    near(first.state.timeSeconds, 2.0 / 60.0, "match clock advances by executed fixed steps");
+    near(first.state.accumulatedSeconds, 1.0 / 60.0, "unprocessed time remains in accumulator");
+
+    const auto second = advanceMatch(first.state, 0.0, {}, config);
+    expect(second.substepsExecuted == 1U, "runtime drains retained backlog on a later call");
+    near(second.state.timeSeconds, 3.0 / 60.0, "backlog drain advances match clock exactly");
+    near(second.state.accumulatedSeconds, 0.0, "backlog is fully consumed");
+}
+
+void testPlayerCommandAdvancesMotion() {
+    MatchState state = makeState();
+    const auto originalX = state.players.front().motion.position.x;
+    const auto result = advanceMatch(state, 1.0 / 60.0,
+        {{state.players.front().id, {{10.0, 0.0}, 0.0, 0.0}}});
+    expect(result.substepsExecuted == 1U, "one fixed substep executes");
+    expect(result.state.players.front().motion.position.x > originalX,
+           "player command drives deterministic player motion");
+    expect(state.players.front().motion.position.x == originalX,
+           "advanceMatch does not mutate caller-owned state");
+}
+
+void testBallGravityAndClockAdvanceTogether() {
+    MatchState state = makeState();
+    const auto result = advanceMatch(state, 1.0 / 60.0, {});
+    near(result.state.timeSeconds, 1.0 / 60.0, "match clock advances one fixed step");
+    expect(result.state.ball.sphere.center.z < state.ball.sphere.center.z,
+           "ball integrates gravity during match fixed step");
+    expect(result.state.ball.velocity.z < 0.0,
+           "ball velocity receives gravity during match fixed step");
+}
+
+
+void testRuntimeAcquiresPossessionAndEmitsFirstTouchEvent() {
+    MatchState state = makeState();
+    state.ball.sphere.center = {0.5, 0.0, 0.5};
+    state.ball.velocity = {2.0, 0.0, 0.0};
+    MatchRuntimeConfig config{};
+    config.possession.firstTouchVelocityRetention = 0.0;
+    const auto result = advanceMatch(state, 1.0 / 60.0, {}, config);
+    expect(result.state.possession.playerId == state.players.front().id,
+           "runtime assigns nearby player as ball owner");
+    expect(result.possessionEvents.size() == 1U,
+           "runtime emits one possession transition event");
+    expect(result.possessionEvents.front().event == PossessionEventType::Acquired,
+           "runtime reports possession acquisition");
+    near(result.state.ball.velocity.x, 0.0,
+         "first touch adjusts ball velocity to the receiving player");
+}
+
+void testRuntimeRejectsPossessionOwnerOutsideRoster() {
+    MatchState state = makeState();
+    state.possession.playerId = 999U;
+    throws([&] { (void)advanceMatch(state, 0.0, {}); },
+           "runtime rejects possession owner outside roster");
+}
+
+void testCommandValidation() {
+    const MatchState state = makeState();
+    throws([&] {
+        (void)advanceMatch(state, 1.0 / 60.0,
+            {{1U, {}}, {1U, {}}});
+    }, "runtime rejects duplicate player commands");
+    throws([&] {
+        (void)advanceMatch(state, 1.0 / 60.0, {{1000U, {}}});
+    }, "runtime rejects commands for unknown players");
+    throws([&] {
+        (void)advanceMatch(state, -0.1, {});
+    }, "runtime rejects negative elapsed time");
+    throws([&] {
+        (void)advanceMatch(state, 0.0,
+            {{1U, {{std::numeric_limits<double>::quiet_NaN(), 0.0}, {}, 0.0}}});
+    }, "runtime validates commands even when no fixed substep is ready");
+}
+}
+
+int main() {
+    testRosterValidationRequiresElevenPerTeam();
+    testFixedStepAndBacklogAreDeterministic();
+    testPlayerCommandAdvancesMotion();
+    testBallGravityAndClockAdvanceTogether();
+    testRuntimeAcquiresPossessionAndEmitsFirstTouchEvent();
+    testRuntimeRejectsPossessionOwnerOutsideRoster();
+    testCommandValidation();
+    if (failures != 0) { std::cerr << failures << " test assertion(s) failed\n"; return 1; }
+    std::cout << "Match runtime: all tests passed\n";
+    return 0;
+}

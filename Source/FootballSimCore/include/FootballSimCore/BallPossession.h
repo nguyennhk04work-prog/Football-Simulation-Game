@@ -1,0 +1,58 @@
+#pragma once
+
+#include "FootballSimCore/BallInteraction.h"
+
+#include <cstdint>
+#include <optional>
+#include <vector>
+
+namespace footballsim {
+
+struct BallControlPlayer {
+    std::uint64_t id{};
+    Vec3 position{};
+    Vec3 velocity{};
+};
+
+enum class PossessionEventType {
+    None,
+    Acquired,
+    Released
+};
+
+struct BallPossessionState {
+    std::optional<std::uint64_t> playerId{};
+};
+
+struct BallPossessionConfig {
+    double acquisitionRadius{0.85};
+    double retentionRadius{1.35};
+    double maxRelativeSpeed{12.0};
+    double firstTouchVelocityRetention{0.15};
+    double ballMass{0.43};
+};
+
+struct BallPossessionInput {
+    BallPossessionState state{};
+    Vec3 ballPosition{};
+    Vec3 ballVelocity{};
+    std::vector<BallControlPlayer> players{};
+    BallPossessionConfig config{};
+};
+
+struct BallPossessionResult {
+    BallPossessionState state{};
+    Vec3 ballVelocity{};
+    PossessionEventType event{PossessionEventType::None};
+    std::optional<std::uint64_t> previousPlayerId{};
+    std::optional<std::uint64_t> currentPlayerId{};
+};
+
+// Deterministic nearest-player acquisition with stable-ID tie breaking.
+// An owner retains possession inside retentionRadius. Acquisition applies a
+// one-time velocity-relative first touch; this does not attach/animate the ball.
+[[nodiscard]] BallPossessionResult updateBallPossession(
+    const BallPossessionInput& input
+);
+
+}  // namespace footballsim

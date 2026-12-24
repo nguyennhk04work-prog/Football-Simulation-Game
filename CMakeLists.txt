@@ -1,6 +1,8 @@
 cmake_minimum_required(VERSION 3.20)
 project(FootballSimulationCore LANGUAGES CXX)
 
+find_package(Boost 1.74 REQUIRED)
+
 set(CMAKE_CXX_STANDARD 20)
 set(CMAKE_CXX_STANDARD_REQUIRED ON)
 set(CMAKE_CXX_EXTENSIONS OFF)
@@ -15,9 +17,12 @@ add_library(football_sim_core
     Source/FootballSimCore/src/BallInteraction.cpp
     Source/FootballSimCore/src/BallFootAction.cpp
     Source/FootballSimCore/src/WorldStep.cpp
+    Source/FootballSimCore/src/MatchRuntime.cpp
+    Source/FootballSimCore/src/BallPossession.cpp
 )
 target_include_directories(football_sim_core PUBLIC
     Source/FootballSimCore/include
+    ${Boost_INCLUDE_DIRS}
 )
 target_compile_options(football_sim_core PRIVATE
     $<$<CXX_COMPILER_ID:GNU,Clang>:-Wall;-Wextra;-Wpedantic;-Werror>
@@ -94,3 +99,53 @@ target_compile_options(world_step_tests PRIVATE
     $<$<CXX_COMPILER_ID:MSVC>:/W4;/WX>
 )
 add_test(NAME world_step_tests COMMAND world_step_tests)
+
+add_executable(binary64_decode_tests
+    Tests/FootballSimCore/Binary64Tests.cpp
+)
+target_link_libraries(binary64_decode_tests PRIVATE football_sim_core)
+target_compile_options(binary64_decode_tests PRIVATE
+    $<$<CXX_COMPILER_ID:GNU,Clang>:-Wall;-Wextra;-Wpedantic;-Werror>
+    $<$<CXX_COMPILER_ID:MSVC>:/W4;/WX>
+)
+add_test(NAME binary64_decode_tests COMMAND binary64_decode_tests)
+
+add_executable(exact_dyadic_tests
+    Tests/FootballSimCore/ExactDyadicTests.cpp
+)
+target_link_libraries(exact_dyadic_tests PRIVATE football_sim_core)
+target_compile_options(exact_dyadic_tests PRIVATE
+    $<$<CXX_COMPILER_ID:GNU,Clang>:-Wall;-Wextra;-Wpedantic;-Werror>
+    $<$<CXX_COMPILER_ID:MSVC>:/W4;/WX>
+)
+add_test(NAME exact_dyadic_tests COMMAND exact_dyadic_tests)
+
+add_executable(binary64_encoder_tests
+    Tests/FootballSimCore/Binary64EncoderTests.cpp
+)
+target_link_libraries(binary64_encoder_tests PRIVATE football_sim_core)
+target_compile_options(binary64_encoder_tests PRIVATE
+    $<$<CXX_COMPILER_ID:GNU,Clang>:-Wall;-Wextra;-Wpedantic;-Werror>
+    $<$<CXX_COMPILER_ID:MSVC>:/W4;/WX>
+)
+add_test(NAME binary64_encoder_tests COMMAND binary64_encoder_tests)
+
+add_executable(ball_possession_tests
+    Tests/FootballSimCore/BallPossessionTests.cpp
+)
+target_link_libraries(ball_possession_tests PRIVATE football_sim_core)
+target_compile_options(ball_possession_tests PRIVATE
+    $<$<CXX_COMPILER_ID:GNU,Clang>:-Wall;-Wextra;-Wpedantic;-Werror>
+    $<$<CXX_COMPILER_ID:MSVC>:/W4;/WX>
+)
+add_test(NAME ball_possession_tests COMMAND ball_possession_tests)
+
+add_executable(match_runtime_tests
+    Tests/FootballSimCore/MatchRuntimeTests.cpp
+)
+target_link_libraries(match_runtime_tests PRIVATE football_sim_core)
+target_compile_options(match_runtime_tests PRIVATE
+    $<$<CXX_COMPILER_ID:GNU,Clang>:-Wall;-Wextra;-Wpedantic;-Werror>
+    $<$<CXX_COMPILER_ID:MSVC>:/W4;/WX>
+)
+add_test(NAME match_runtime_tests COMMAND match_runtime_tests)
