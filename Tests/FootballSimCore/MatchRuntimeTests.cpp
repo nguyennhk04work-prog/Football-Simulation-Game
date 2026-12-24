@@ -2,7 +2,7 @@
 
 #include <cmath>
 #include <exception>
-#include <iostream>
+#include <iostream>\n#include <limits>
 #include <string_view>
 
 using namespace footballsim;
@@ -94,6 +94,10 @@ void testCommandValidation() {
     throws([&] {
         (void)advanceMatch(state, -0.1, {});
     }, "runtime rejects negative elapsed time");
+    throws([&] {
+        (void)advanceMatch(state, 0.0,
+            {{1U, {{std::numeric_limits<double>::quiet_NaN(), 0.0}, {}, 0.0}}});
+    }, "runtime validates commands even when no fixed substep is ready");
 }
 }
 
