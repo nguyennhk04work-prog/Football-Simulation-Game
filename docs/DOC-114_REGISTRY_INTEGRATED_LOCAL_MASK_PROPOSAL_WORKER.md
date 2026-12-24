@@ -2,7 +2,7 @@
 
 - Version: 1.0.0
 - Date: 2026-12-24
-- Status: IMPLEMENTED CANDIDATE — EXACT-HEAD CI PENDING
+- Status: IMPLEMENTED CANDIDATE — CODE CI PASSED
 - Parent: DOC-104, DOC-113, PR #63
 
 ## Scope
@@ -70,7 +70,7 @@ The worker test mocks rembg and verifies the deterministic local proposal path, 
 Exact-head GitHub Actions run for commit `807caf83ae5eece3064c6e8775e30177d2e6cbdb`:
 https://github.com/nguyennhk04work-prog/Football-Simulation-Game/actions/runs/51559995780
 
-At document creation, run was queued; do not mark CI passed until its final conclusion is SUCCESS.
+Final result: SUCCESS. The validator job reports 103/103 unit tests PASS; card-preview-render and messi-card-layout-studies also SUCCESS; msn-candidate-binary-probe SKIPPED intentionally. The later DOC-114 documentation-only commit is a separate HEAD and its workflow run is tracked independently.
 
 ## Non-goals / remaining work
 
