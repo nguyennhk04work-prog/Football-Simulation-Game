@@ -178,15 +178,22 @@ void UFootballSimMatchSubsystem::Tick(const float DeltaTime)
     Config.maxFrameDeltaSeconds = 0.25;
     Config.runtime.gravityAcceleration = 9.81;
 
-    const double SafeDelta = FMath::Min(static_cast<double>(DeltaTime),
-                                        Config.maxFrameDeltaSeconds);
     std::vector<ControlledPlayerInput> Inputs;
     Inputs.push_back({HumanPlayerId, HumanInput});
-    const auto Frame = advanceGameplayFrame(
-        *MatchState, *LoopState, SafeDelta, Inputs, 0U, Config);
 
-    *MatchState = Frame.state;
-    *LoopState = Frame.loopState;
+    // Preserve elapsed time across world hitches without violating the Core's
+    // per-call frame-delta validation. Each chunk advances the same retained state.
+    double RemainingDelta = static_cast<double>(DeltaTime);
+    while (RemainingDelta > 1.0e-9)
+    {
+        const double Chunk = FMath::Min(RemainingDelta, Config.maxFrameDeltaSeconds);
+        const auto Frame = advanceGameplayFrame(
+            *MatchState, *LoopState, Chunk, Inputs, 0U, Config);
+        *MatchState = Frame.state;
+        *LoopState = Frame.loopState;
+        RemainingDelta -= Chunk;
+    }
+
     SynchronizePresentation();
 
     Team0Score = static_cast<int32>(MatchState->score.team0);
