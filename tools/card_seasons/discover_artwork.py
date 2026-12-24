@@ -19,7 +19,11 @@ import urllib.error
 import urllib.parse
 import urllib.request
 from pathlib import Path
-from PIL import Image, UnidentifiedImageError\nfrom rank_artwork_candidates import rank_candidate, build_query_variants
+from PIL import Image, UnidentifiedImageError
+TOOL_DIR = Path(__file__).resolve().parent
+if str(TOOL_DIR) not in sys.path:
+    sys.path.insert(0, str(TOOL_DIR))
+from rank_artwork_candidates import rank_candidate, build_query_variants
 
 USER_AGENT = "FootballSimulationGame-CardSeasonsArtworkBot/1.0 (personal research prototype)"
 MAX_IMAGE_BYTES = 20 * 1024 * 1024
