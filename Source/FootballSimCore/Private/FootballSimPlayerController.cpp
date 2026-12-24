@@ -9,14 +9,11 @@ void AFootballSimPlayerController::BeginPlay()
     Super::BeginPlay();
     bShowMouseCursor = false;
     SetInputMode(FInputModeGameOnly());
-
     if (IsLocalController())
     {
         if (UFootballSimMatchHUD* MatchHUD = CreateWidget<UFootballSimMatchHUD>(
             this, UFootballSimMatchHUD::StaticClass()))
-        {
             MatchHUD->AddToViewport(100);
-        }
     }
 }
 
@@ -24,10 +21,10 @@ void AFootballSimPlayerController::SetupInputComponent()
 {
     Super::SetupInputComponent();
     if (!InputComponent) return;
-
     InputComponent->BindAxis(TEXT("MoveForward"), this, &AFootballSimPlayerController::MoveForward);
     InputComponent->BindAxis(TEXT("MoveRight"), this, &AFootballSimPlayerController::MoveRight);
     InputComponent->BindAction(TEXT("SwitchPlayer"), IE_Pressed, this, &AFootballSimPlayerController::SwitchPlayerPressed);
+    InputComponent->BindAction(TEXT("CyclePassReceiver"), IE_Pressed, this, &AFootballSimPlayerController::CyclePassReceiverPressed);
     InputComponent->BindAction(TEXT("Sprint"), IE_Pressed, this, &AFootballSimPlayerController::SprintPressed);
     InputComponent->BindAction(TEXT("Sprint"), IE_Released, this, &AFootballSimPlayerController::SprintReleased);
     InputComponent->BindAction(TEXT("Brake"), IE_Pressed, this, &AFootballSimPlayerController::BrakePressed);
@@ -45,38 +42,35 @@ void AFootballSimPlayerController::SetupInputComponent()
 void AFootballSimPlayerController::SwitchPlayerPressed()
 {
     if (UWorld* World = GetWorld())
-    {
-        if (UFootballSimMatchSubsystem* Subsystem =
-            World->GetSubsystem<UFootballSimMatchSubsystem>())
-        {
+        if (UFootballSimMatchSubsystem* Subsystem = World->GetSubsystem<UFootballSimMatchSubsystem>())
             if (APawn* NextPawn = Subsystem->SwitchHumanPlayerToNextActiveTeammate())
             {
                 Possess(NextPawn);
-                MoveX = 0.0f;
-                MoveY = 0.0f;
-                bSprint = false;
-                bBrake = false;
-                bDribble = false;
-                bPass = false;
-                bShoot = false;
-                bTackle = false;
+                MoveX = MoveY = 0.0f;
+                bSprint = bBrake = bDribble = bPass = bShoot = bTackle = false;
                 PublishInput();
             }
+}
+
+void AFootballSimPlayerController::CyclePassReceiverPressed()
+{
+    if (UWorld* World = GetWorld())
+        if (UFootballSimMatchSubsystem* Subsystem = World->GetSubsystem<UFootballSimMatchSubsystem>())
+        {
+            Subsystem->SelectNextPassReceiver();
+            PublishInput();
         }
-    }
 }
 
 void AFootballSimPlayerController::PublishInput()
 {
     if (UWorld* World = GetWorld())
-    {
         if (auto* Subsystem = World->GetSubsystem<UFootballSimMatchSubsystem>())
         {
             Subsystem->SetHumanMovementInput(MoveX, MoveY, bBrake ? 1.0f : 0.0f, bSprint);
             Subsystem->SetHumanActionInput(bDribble, bPass, false, bShoot,
                 FVector(5250.0f, 0.0f, 0.0f), bTackle, false);
         }
-    }
 }
 
 void AFootballSimPlayerController::MoveForward(float Value) { MoveY = Value; PublishInput(); }

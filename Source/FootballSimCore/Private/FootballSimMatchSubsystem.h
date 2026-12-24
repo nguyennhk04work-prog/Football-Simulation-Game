@@ -35,17 +35,21 @@ public:
                              bool bShoot, const FVector& AimPoint,
                              bool bTackle, bool bSlidingTackle);
     APawn* SwitchHumanPlayerToNextActiveTeammate();
+    uint64 SelectNextPassReceiver();
 
 private:
     void BootstrapMatch();
     void EnsurePlayerRepresentations();
     void SynchronizePresentation();
+    uint64 FindDefaultPassReceiver() const;
+    uint64 FindDefaultTackleTarget() const;
 
     TUniquePtr<footballsim::MatchState> MatchState;
     TUniquePtr<footballsim::GameplayLoopState> LoopState;
     TMap<uint64, TWeakObjectPtr<AFootballSimPlayerPawn>> PlayerActors;
     footballsim::PlayerInputSnapshot HumanInput;
     uint64 HumanPlayerId = 1U;
+    uint64 SelectedPassReceiverId = 0U;
     bool bRepresentationsCreated = false;
 
     UPROPERTY(VisibleAnywhere, Category = "Football Simulation")

@@ -17,6 +17,7 @@ private:
     void MoveForward(float Value);
     void MoveRight(float Value);
     void SwitchPlayerPressed();
+    void CyclePassReceiverPressed();
     void SprintPressed();
     void SprintReleased();
     void BrakePressed();
