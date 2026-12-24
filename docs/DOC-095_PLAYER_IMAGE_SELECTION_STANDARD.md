@@ -29,13 +29,14 @@
 
 ### 1B. Ngoại lệ ảnh nhóm mang tính biểu tượng
 
-Có thể chấp nhận ảnh nguồn nhiều cầu thủ khi đó là khoảnh khắc tập thể đặc biệt có giá trị lịch sử/biểu tượng cho mùa thẻ (ví dụ bộ ba MSN), theo tinh thần các bộ artwork mà mỗi cầu thủ được tách riêng từ cùng một ảnh nhóm.
+Có thể sử dụng ảnh có nhiều cầu thủ trong artwork cá nhân nếu đó là khoảnh khắc tập thể đặc biệt có giá trị lịch sử/biểu tượng (ví dụ bộ MSN Big Time của eFootball). Không bắt buộc phải xóa hết những người khác: được giữ họ trong bố cục sau khi crop, miễn cầu thủ của thẻ là chủ thể thị giác chính và những người còn lại hỗ trợ câu chuyện/khoảnh khắc.
 
 - Ảnh nhóm chỉ là master/source chung, không phải artwork cuối của từng Player Card.
-- Tách riêng từng cầu thủ thành derivative độc lập; mỗi derivative chỉ còn đúng cầu thủ mục tiêu, xóa những người còn lại và xóa toàn bộ nền.
-- Gắn quan hệ source/set chung để các cutout vẫn truy vết được cùng khoảnh khắc.
-- Mỗi cutout phải qua QA riêng theo DOC-102. Không dùng generative fill hoặc tái tạo phần cơ thể bị che.
-- Nếu không thể tách sạch một cầu thủ, chỉ loại/review derivative đó; không làm hỏng hoặc tự động loại các cutout khác đã đạt chuẩn.
+- Crop và bố cục phải tập trung rõ ràng vào cầu thủ mục tiêu; có thể giữ đồng đội/người khác nếu họ thuộc khoảnh khắc và không lấn át chủ thể.
+- Có thể giữ bối cảnh ảnh khi cần để truyền tải khoảnh khắc; xóa nền vẫn là lựa chọn ưu tiên cho artwork dạng isolated cutout, không phải điều kiện cứng cho contextual group composition.
+- Gắn quan hệ source/set chung để các artwork truy vết được cùng khoảnh khắc.
+- QA riêng từng artwork theo DOC-102: kiểm tra độ nổi bật của chủ thể, crop, tính chân thực và sự phù hợp của người hỗ trợ.
+- Không dùng generative fill hoặc tái tạo phần cơ thể bị che.
 
 ## 2. Thứ tự ưu tiên lựa chọn ảnh
 
