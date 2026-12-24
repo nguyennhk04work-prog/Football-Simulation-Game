@@ -695,7 +695,9 @@ MatchAdvanceResult advanceMatch(
     return result;
 }
 
-MatchState restartMatch(const MatchState& state, const std::uint64_t restartPlayerId) {
+MatchState restartMatch(const MatchState& state, const std::uint64_t restartPlayerId,
+                          const MatchRuntimeConfig& config) {
+    validateConfig(config);
     if (!state.pendingRestart) throw std::invalid_argument("no pending match restart");
     MatchState restarted=state;
     const auto player=std::find_if(restarted.players.begin(),restarted.players.end(),
@@ -726,6 +728,29 @@ MatchState restartMatch(const MatchState& state, const std::uint64_t restartPlay
             const double dy = opponent.motion.position.y - restart.position.y;
             if (dx * dx + dy * dy < minimumOpponentDistance * minimumOpponentDistance) {
                 throw std::invalid_argument("opponents must remain at least two metres from a throw-in");
+            }
+        }
+    } else if (restart.type == MatchRestartType::GoalKick) {
+        constexpr double goalAreaDepth = 5.5;
+        constexpr double goalAreaHalfWidth = 5.5;
+        constexpr double penaltyAreaDepth = 16.5;
+        constexpr double penaltyAreaHalfWidth = 20.16;
+        const double goalEnd = restart.position.x >= 0.0
+            ? config.pitchHalfLength : -config.pitchHalfLength;
+        const double distanceFromGoalLine = std::abs(goalEnd - restart.position.x);
+        if (distanceFromGoalLine > goalAreaDepth + 1e-9 ||
+            std::abs(restart.position.y) > goalAreaHalfWidth + 1e-9 ||
+            std::abs(restart.position.z -
+                (config.groundHeight + restarted.ball.sphere.radius)) > 1e-6) {
+            throw std::invalid_argument("goal kick must be placed inside the goal area on the ground");
+        }
+        for (const auto& opponent : restarted.players) {
+            if (opponent.teamId == restart.awardedTeamId || opponent.sentOff) continue;
+            const bool insidePenaltyArea =
+                std::abs(goalEnd - opponent.motion.position.x) < penaltyAreaDepth &&
+                std::abs(opponent.motion.position.y) < penaltyAreaHalfWidth;
+            if (insidePenaltyArea) {
+                throw std::invalid_argument("opponents must remain outside the penalty area at a goal kick");
             }
         }
     } else if (restart.type == MatchRestartType::FreeKick ||

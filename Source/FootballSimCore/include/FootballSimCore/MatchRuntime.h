@@ -156,7 +156,8 @@ struct MatchAdvanceResult {
 // for all substeps executed by this call. Player-player collision, tactical AI,
 // rules, goals and finite pitch boundaries are deliberately outside this slice.
 [[nodiscard]] MatchState resumeSecondHalf(const MatchState& state);
-[[nodiscard]] MatchState restartMatch(const MatchState& state, std::uint64_t restartPlayerId);
+[[nodiscard]] MatchState restartMatch(const MatchState& state, std::uint64_t restartPlayerId,
+                                     const MatchRuntimeConfig& config = {});
 
 [[nodiscard]] MatchAdvanceResult advanceMatch(
     const MatchState& state,

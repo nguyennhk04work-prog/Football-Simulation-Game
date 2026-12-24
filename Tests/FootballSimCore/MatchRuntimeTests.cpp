@@ -281,6 +281,29 @@ void testRestartEnforcesOpponentDistances() {
     expect(!validCornerKick.pendingRestart,"corner kick resumes when opponents respect 9.15-metre distance");
 }
 
+void testGoalKickPlacementAndPenaltyAreaRestrictions() {
+    MatchState state = makeState();
+    state.pendingRestart = MatchRestart{
+        MatchRestartType::GoalKick, 0U, {47.0, 0.0, 0.11}, 0.0, 0U
+    };
+    for (std::size_t i = 11U; i < 22U; ++i) {
+        state.players[i].motion.position = {20.0, 25.0 + static_cast<double>(i - 11U)};
+    }
+    state.players[11].motion.position = {45.0, 0.0};
+    throws([&] { (void)restartMatch(state, state.players[0].id); },
+        "goal kick rejects opponent inside penalty area");
+    state.players[11].motion.position = {30.0, 0.0};
+    const auto valid = restartMatch(state, state.players[0].id);
+    expect(!valid.pendingRestart && valid.possession.playerId == state.players[0].id,
+        "goal kick resumes when opponents are outside penalty area");
+
+    state.pendingRestart = MatchRestart{
+        MatchRestartType::GoalKick, 0U, {47.0, 8.0, 0.11}, 0.0, 0U
+    };
+    throws([&] { (void)restartMatch(state, state.players[0].id); },
+        "goal kick rejects ball placement outside goal area");
+}
+
 void testGoalAwardsKickoffAndPlayResumes() {
     MatchState state=makeState();
     state.ball.sphere.center={9.9,0.0,1.0};
@@ -461,6 +484,7 @@ int main() {
     testRuntimeGoalAndMatchFlow();
     testGoalAwardsKickoffAndPlayResumes();
     testRestartEnforcesOpponentDistances();
+    testGoalKickPlacementAndPenaltyAreaRestrictions();
     testRuntimeGoalkeeperCatchPreventsGoal();
     testFoulAwardsFreeKickAndSecondYellowSendsOff();
     testAdvantageAllowsForwardPossessionToContinue();
