@@ -47,6 +47,11 @@ int main() {
     expect(limited.error == NumericalError::ResourceLimitExceeded, "oversized alignment reports resource failure");
 
     const ResourceLimits narrowLimits{64U, 3U};
+    const auto boundaryProduct = multiplyExact({2, 0, false}, {2, 0, false}, narrowLimits);
+    expect(boundaryProduct.hasValue(), "product fitting the exact bit limit is accepted");
+    expect(boundaryProduct.value.significand == 1 && boundaryProduct.value.exponent2 == 2,
+           "boundary product is normalized without changing its value");
+
     const auto widthLimited = multiplyExact({7, 0, false}, {3, 0, false}, narrowLimits);
     expect(widthLimited.error == NumericalError::ResourceLimitExceeded, "oversized significand reports resource failure");
 
