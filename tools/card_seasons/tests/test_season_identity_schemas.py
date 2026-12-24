@@ -29,6 +29,29 @@ class SeasonIdentitySchemaTests(unittest.TestCase):
         errors = list(Draft202012Validator(schema).iter_errors(fixture))
         self.assertTrue(errors)
 
+    def test_sparse_competition_profile_is_valid(self):
+        fixture = json.loads((FIXTURE_DIR / "player_season_profile.example.json").read_text(encoding="utf-8"))
+        fixture.pop("$schemaFile")
+        fixture.pop("identity")
+        fixture.pop("purpose")
+        fixture.pop("dnaMappings")
+        fixture["scope"] = "competition"
+        fixture["competitionSeasonId"] = "competition-season-x"
+        fixture["parentSeasonProfileId"] = "parent-season-profile"
+        fixture["overrides"] = {"dnaMappings": []}
+        schema = json.loads((SCHEMA_DIR / "player_season_profile.schema.json").read_text(encoding="utf-8"))
+        Draft202012Validator(schema, format_checker=FormatChecker()).validate(fixture)
+
+    def test_competition_profile_rejects_duplicated_full_profile_fields(self):
+        fixture = json.loads((FIXTURE_DIR / "player_season_profile.example.json").read_text(encoding="utf-8"))
+        fixture.pop("$schemaFile")
+        fixture["scope"] = "competition"
+        fixture["competitionSeasonId"] = "competition-season-x"
+        fixture["parentSeasonProfileId"] = "parent-season-profile"
+        fixture["overrides"] = {}
+        schema = json.loads((SCHEMA_DIR / "player_season_profile.schema.json").read_text(encoding="utf-8"))
+        self.assertTrue(list(Draft202012Validator(schema).iter_errors(fixture)))
+
     def test_season_profile_rejects_competition_parent_fields(self):
         fixture = json.loads((FIXTURE_DIR / "player_season_profile.example.json").read_text(encoding="utf-8"))
         fixture.pop("$schemaFile")
