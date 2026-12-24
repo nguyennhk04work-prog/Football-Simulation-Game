@@ -6,6 +6,7 @@
 using footballsim::numerics::NumericalError;
 using footballsim::numerics::ResourceLimits;
 using footballsim::numerics::addExact;
+using footballsim::numerics::subtractExact;
 using footballsim::numerics::multiplyExact;
 using footballsim::numerics::normalize;
 
@@ -20,6 +21,7 @@ void expect(const bool condition, const std::string_view message) {
 }  // namespace
 
 int main() {
+    const ResourceLimits tinyLimits{4U, 64U};
     const auto normalized = normalize({-40, -7, false});
     expect(normalized.significand == -5, "normalization removes trailing binary zeros");
     expect(normalized.exponent2 == -4, "normalization transfers zeros into exponent");
@@ -63,7 +65,6 @@ int main() {
     const auto zeroProduct = multiplyExact({0, 0, true}, {2, 0, false});
     expect(zeroProduct.hasValue() && zeroProduct.value.negativeZero, "zero multiplication uses sign XOR");
 
-    const ResourceLimits tinyLimits{4U, 64U};
     const auto limited = addExact({1, 100, false}, {1, 0, false}, tinyLimits);
     expect(limited.error == NumericalError::ResourceLimitExceeded, "oversized alignment reports resource failure");
 
