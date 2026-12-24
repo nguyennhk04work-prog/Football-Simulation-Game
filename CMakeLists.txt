@@ -24,6 +24,7 @@ add_library(football_sim_core
     Source/FootballSimCore/src/BallShooting.cpp
     Source/FootballSimCore/src/BallTackle.cpp
     Source/FootballSimCore/src/BallInterception.cpp
+    Source/FootballSimCore/src/Goalkeeper.cpp
 )
 target_include_directories(football_sim_core PUBLIC
     Source/FootballSimCore/include
@@ -204,3 +205,11 @@ target_compile_options(match_runtime_tests PRIVATE
     $<$<CXX_COMPILER_ID:MSVC>:/W4;/WX>
 )
 add_test(NAME match_runtime_tests COMMAND match_runtime_tests)
+
+add_executable(goalkeeper_tests Tests/FootballSimCore/GoalkeeperTests.cpp)
+target_link_libraries(goalkeeper_tests PRIVATE football_sim_core)
+target_compile_options(goalkeeper_tests PRIVATE
+    $<$<CXX_COMPILER_ID:GNU,Clang>:-Wall;-Wextra;-Wpedantic;-Werror>
+    $<$<CXX_COMPILER_ID:MSVC>:/W4;/WX>
+)
+add_test(NAME goalkeeper_tests COMMAND goalkeeper_tests)

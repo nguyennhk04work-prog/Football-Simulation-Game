@@ -223,6 +223,37 @@ void testRuntimeDribbleCommandStartsBallCarry() {
 }
 }
 
+
+void testRuntimeGoalAndMatchFlow() {
+    MatchState state=makeState();
+    state.ball.sphere.center={9.9,0.0,1.0}; state.ball.velocity={12.0,0.0,0.0};
+    MatchRuntimeConfig cfg{}; cfg.goals.push_back({1U,10.0,1,3.66,2.44});
+    cfg.halfDurationSeconds=1.0/60.0; cfg.fullTimeSeconds=2.0/60.0;
+    auto first=advanceMatch(state,1.0/60.0,{},cfg);
+    expect(first.goalEvents.size()==1U,"goal crossing emits event");
+    expect(first.state.score.team0==1U,"goal increments correct score");
+    expect(first.state.period==MatchPeriod::HalfTime,"first half enters half-time");
+    auto paused=advanceMatch(first.state,1.0,{},cfg);
+    expect(paused.substepsExecuted==0U,"match pauses at half-time");
+    auto second=resumeSecondHalf(paused.state);
+    auto full=advanceMatch(second,1.0/60.0,{},cfg);
+    expect(full.state.period==MatchPeriod::FullTime,"second half reaches full-time");
+    expect(full.state.outcome==MatchOutcome::Team0Win,"full-time result selects winner");
+}
+void testRuntimeGoalkeeperCatchPreventsGoal() {
+    MatchState state=makeState();
+    state.ball.sphere.center={9.9,0.0,1.0}; state.ball.velocity={12.0,0.0,0.0};
+    state.players[11].motion.position={9.5,0.0};
+    MatchRuntimeConfig cfg{}; GoalMouthConfig goal{1U,10.0,1,3.66,2.44};
+    goal.goalkeeperId=state.players[11].id; goal.goalkeeper.catchRadius=1.0;
+    goal.goalkeeper.maxCatchSpeed=20.0; cfg.goals.push_back(goal);
+    auto result=advanceMatch(state,1.0/60.0,{},cfg);
+    expect(result.goalEvents.empty(),"goalkeeper catch prevents goal");
+    expect(result.goalkeeperEvents.size()==1U,"keeper emits save event");
+    expect(result.goalkeeperEvents.front().action==GoalkeeperAction::Caught,"keeper catches shot");
+    expect(result.state.possession.playerId==goal.goalkeeperId,"catch transfers possession");
+}
+
 int main() {
     testRosterValidationRequiresElevenPerTeam();
     testFixedStepAndBacklogAreDeterministic();
@@ -237,6 +268,8 @@ int main() {
     testRuntimeRejectsOpponentPassTarget();
     testRuntimeTackleWinsPossessionAndAppliesImpulse();
     testRuntimeClassifiesOpponentInterception();
+    testRuntimeGoalAndMatchFlow();
+    testRuntimeGoalkeeperCatchPreventsGoal();
     testCommandValidation();
     if (failures != 0) { std::cerr << failures << " test assertion(s) failed\n"; return 1; }
     std::cout << "Match runtime: all tests passed\n";

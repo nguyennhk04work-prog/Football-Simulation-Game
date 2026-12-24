@@ -8,6 +8,7 @@
 #include "FootballSimCore/BallShooting.h"
 #include "FootballSimCore/BallTackle.h"
 #include "FootballSimCore/BallInterception.h"
+#include "FootballSimCore/Goalkeeper.h"
 
 #include <cstddef>
 #include <cstdint>
@@ -33,6 +34,10 @@ struct MatchBallState {
     double inverseMass{1.0};
 };
 
+enum class MatchPeriod { FirstHalf, HalfTime, SecondHalf, FullTime };
+enum class MatchOutcome { Undecided, Team0Win, Draw, Team1Win };
+struct MatchScore { std::uint32_t team0{}; std::uint32_t team1{}; };
+
 struct MatchState {
     double timeSeconds{};
     double accumulatedSeconds{};
@@ -41,6 +46,9 @@ struct MatchState {
     BallPossessionState possession{};
     BallDribbleState dribbling{};
     std::optional<std::uint64_t> lastTouchPlayerId{};
+    MatchScore score{};
+    MatchPeriod period{MatchPeriod::FirstHalf};
+    MatchOutcome outcome{MatchOutcome::Undecided};
 };
 
 struct MatchPlayerCommand {
@@ -71,6 +79,8 @@ struct GoalMouthConfig {
     int crossingDirection{1};
     double halfWidth{3.66};
     double crossbarHeight{2.44};
+    std::uint64_t goalkeeperId{};
+    GoalkeeperConfig goalkeeper{};
 };
 
 struct GoalEvent {
@@ -92,8 +102,12 @@ struct MatchRuntimeConfig {
     BallDribbleConfig dribbling{};
     BallTackleConfig tackling{};
     double minimumInterceptionSpeed{3.0};
+    double halfDurationSeconds{2700.0};
+    double fullTimeSeconds{5400.0};
     std::vector<GoalMouthConfig> goals{};
 };
+
+struct GoalkeeperEvent { double timeSeconds{}; std::uint64_t goalkeeperId{}; std::uint8_t defendingTeamId{}; GoalkeeperAction action{GoalkeeperAction::Missed}; Vec3 crossingPosition{}; };
 
 struct InterceptionEvent {
     double timeSeconds{};
@@ -114,12 +128,15 @@ struct MatchAdvanceResult {
     std::vector<GoalEvent> goalEvents{};
     std::vector<BallTackleResult> tacklingEvents{};
     std::vector<InterceptionEvent> interceptionEvents{};
+    std::vector<GoalkeeperEvent> goalkeeperEvents{};
 };
 
 // Advances a validated 11-v-11 roster with deterministic fixed-step player
 // motion and ball/player/ground collision scheduling. Commands remain constant
 // for all substeps executed by this call. Player-player collision, tactical AI,
 // rules, goals and finite pitch boundaries are deliberately outside this slice.
+[[nodiscard]] MatchState resumeSecondHalf(const MatchState& state);
+
 [[nodiscard]] MatchAdvanceResult advanceMatch(
     const MatchState& state,
     double elapsedSeconds,

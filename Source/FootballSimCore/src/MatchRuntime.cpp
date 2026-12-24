@@ -30,7 +30,9 @@ void validateConfig(const MatchRuntimeConfig& config) {
         config.possession.firstTouchVelocityRetention < 0.0 ||
         config.possession.firstTouchVelocityRetention > 1.0 ||
         !std::isfinite(config.possession.ballMass) || config.possession.ballMass <= 0.0 ||
-        !std::isfinite(config.minimumInterceptionSpeed) || config.minimumInterceptionSpeed < 0.0) {
+        !std::isfinite(config.minimumInterceptionSpeed) || config.minimumInterceptionSpeed < 0.0 ||
+        !std::isfinite(config.halfDurationSeconds) || config.halfDurationSeconds <= 0.0 ||
+        !std::isfinite(config.fullTimeSeconds) || config.fullTimeSeconds <= config.halfDurationSeconds) {
         throw std::invalid_argument("match runtime configuration is invalid");
     }
     const auto& tackle = config.tackling;
@@ -49,7 +51,14 @@ void validateConfig(const MatchRuntimeConfig& config) {
         if (goal.defendingTeamId > 1U || !std::isfinite(goal.planeX) ||
             (goal.crossingDirection != -1 && goal.crossingDirection != 1) ||
             !std::isfinite(goal.halfWidth) || goal.halfWidth <= 0.0 ||
-            !std::isfinite(goal.crossbarHeight) || goal.crossbarHeight <= config.groundHeight) {
+            !std::isfinite(goal.crossbarHeight) || goal.crossbarHeight <= config.groundHeight ||
+            (goal.goalkeeperId != 0U &&
+             (!std::isfinite(goal.goalkeeper.standingReach) || goal.goalkeeper.standingReach <= 0.0 ||
+              !std::isfinite(goal.goalkeeper.diveReach) || goal.goalkeeper.diveReach < goal.goalkeeper.standingReach ||
+              !std::isfinite(goal.goalkeeper.catchRadius) || goal.goalkeeper.catchRadius <= 0.0 ||
+              !std::isfinite(goal.goalkeeper.maxCatchSpeed) || goal.goalkeeper.maxCatchSpeed <= 0.0 ||
+              !std::isfinite(goal.goalkeeper.reactionTimeSeconds) || goal.goalkeeper.reactionTimeSeconds < 0.0 ||
+              !std::isfinite(goal.goalkeeper.parrySpeed) || goal.goalkeeper.parrySpeed <= 0.0))) {
             throw std::invalid_argument("goal mouth configuration is invalid");
         }
     }
@@ -115,6 +124,10 @@ MatchAdvanceResult advanceMatch(
     validateState(initialState);
     if (!std::isfinite(elapsedSeconds) || elapsedSeconds < 0.0) {
         throw std::invalid_argument("elapsedSeconds must be finite and non-negative");
+    }
+
+    if (initialState.period == MatchPeriod::HalfTime || initialState.period == MatchPeriod::FullTime) {
+        MatchAdvanceResult stopped{}; stopped.state = initialState; return stopped;
     }
 
     std::map<std::uint64_t, MatchPlayerCommand> commandByPlayer;
@@ -348,9 +361,42 @@ MatchAdvanceResult advanceMatch(
                     if (usableHalfWidth > 0.0 && std::abs(crossing.y) <= usableHalfWidth &&
                         crossing.z >= config.groundHeight + result.state.ball.sphere.radius &&
                         crossing.z <= usableHeight) {
-                        result.goalEvents.push_back({stepStartTime + config.fixedStepSeconds * t,
-                            static_cast<std::uint8_t>(1U - goal.defendingTeamId),
-                            goal.defendingTeamId, crossing});
+                        bool saved = false;
+                        if (goal.goalkeeperId != 0U) {
+                            const auto keeper = std::find_if(result.state.players.begin(), result.state.players.end(),
+                                [&goal](const MatchPlayerState& player) {
+                                    return player.id == goal.goalkeeperId && player.teamId == goal.defendingTeamId;
+                                });
+                            if (keeper == result.state.players.end())
+                                throw std::invalid_argument("goalkeeper must belong to defending team");
+                            const auto save = resolveGoalkeeperSave({
+                                keeper->id, keeper->teamId,
+                                {goal.planeX - static_cast<double>(goal.crossingDirection) * 0.5,
+                                 keeper->motion.position.y, config.groundHeight + 1.0},
+                                crossing, result.state.ball.velocity, 1.0 / result.state.ball.inverseMass,
+                                goal.crossingDirection, goal.goalkeeper
+                            });
+                            if (save.action != GoalkeeperAction::Missed) {
+                                saved = true;
+                                result.goalkeeperEvents.push_back({stepStartTime + config.fixedStepSeconds*t,
+                                    keeper->id, keeper->teamId, save.action, crossing});
+                                result.state.ball.sphere.center = {
+                                    goal.planeX - static_cast<double>(goal.crossingDirection) *
+                                        (result.state.ball.sphere.radius + 0.02), crossing.y, crossing.z};
+                                result.state.ball.velocity = save.ballVelocity;
+                                result.state.lastTouchPlayerId = keeper->id;
+                                result.state.dribbling = {};
+                                if (save.action == GoalkeeperAction::Caught)
+                                    result.state.possession.playerId = keeper->id;
+                                else result.state.possession.playerId.reset();
+                            }
+                        }
+                        if (!saved) {
+                            result.goalEvents.push_back({stepStartTime + config.fixedStepSeconds*t,
+                                static_cast<std::uint8_t>(1U-goal.defendingTeamId),goal.defendingTeamId,crossing});
+                            if (goal.defendingTeamId == 0U) ++result.state.score.team1;
+                            else ++result.state.score.team0;
+                        }
                     }
                 }
             }
@@ -449,6 +495,16 @@ MatchAdvanceResult advanceMatch(
         }
 
         result.state.timeSeconds += config.fixedStepSeconds;
+        if (result.state.period == MatchPeriod::FirstHalf &&
+            result.state.timeSeconds >= config.halfDurationSeconds) {
+            result.state.period = MatchPeriod::HalfTime;
+        } else if (result.state.period == MatchPeriod::SecondHalf &&
+                   result.state.timeSeconds >= config.fullTimeSeconds) {
+            result.state.period = MatchPeriod::FullTime;
+            result.state.outcome = result.state.score.team0 > result.state.score.team1
+                ? MatchOutcome::Team0Win : (result.state.score.team1 > result.state.score.team0
+                    ? MatchOutcome::Team1Win : MatchOutcome::Draw);
+        }
         if (!std::isfinite(result.state.timeSeconds)) {
             throw std::overflow_error("match clock overflowed");
         }
@@ -457,6 +513,14 @@ MatchAdvanceResult advanceMatch(
     }
 
     return result;
+}
+
+MatchState resumeSecondHalf(const MatchState& state) {
+    if (state.period != MatchPeriod::HalfTime)
+        throw std::invalid_argument("second half can only resume at half-time");
+    MatchState resumed = state;
+    resumed.period = MatchPeriod::SecondHalf;
+    return resumed;
 }
 
 }  // namespace footballsim
