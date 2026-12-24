@@ -638,3 +638,13 @@
 - Ghi rõ các prototype test counts/hashes là thông tin từ handoff; source `/tmp` không có trong runtime phiên này nên chưa tái xác minh hoặc build/test lại.
 - Tạo branch `audit/unified-numerical-api-ieee-compatibility`; thay đổi chỉ gồm tài liệu, catalog và README. Không sửa runtime, không đổi DEC-028, không merge PR.
 - DOC-095 là engineering contract draft; các policy tininess/underflow và NaN arithmetic propagation vẫn chờ quyết định. Production integration bị khóa cho tới khi source được khôi phục, kiểm thử CI và contract được duyệt.
+
+
+## CHG-101 — Numerical kernel foundation implementation (2026-12-24)
+
+- Added implementation PR #54 on `feat/unified-numerical-kernel-foundation`.
+- Implemented integer-only binary64 representation decoding with raw-bit preservation, including signed zero, infinities, NaN payload, and signaling/quiet metadata.
+- Implemented arbitrary-precision canonical ExactDyadic normalization, exact addition/multiplication, signed-zero metadata, and explicit resource/allocation error classification.
+- Added dedicated CTest targets and explicit Boost dependency provisioning for Ubuntu CI.
+- Initial CI exposed two issues: Release-disabled assert checks / escaped diagnostic literal in the test, then missing Boost headers on the runner. Both were corrected; final run #729 completed Configure, Build, and CTest SUCCESS.
+- PR #54 remains OPEN/DRAFT/UNMERGED. No runtime or CCD integration. Remaining IEEE and portability gates are listed in DOC-095 section 12.
