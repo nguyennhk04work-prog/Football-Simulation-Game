@@ -8,7 +8,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 from validate_personnel_candidate_intake import validate_manager_rows, validate_player_rows
 
 MANAGER_FIELDS=["league_code","league_name","season_label","club_source_display_name","manager_source_display_name","source_record_id","source_url","source_locator","source_published_date","tenure_start_candidate","tenure_end_candidate","tenure_note","record_status","canonical_manager_id","canonical_club_id","review_note"]
-PLAYER_FIELDS=["league_code","league_name","season_label","club_source_display_name","player_source_display_name","source_record_id","source_url","source_locator","source_published_date","registration_start_candidate","registration_end_candidate","registration_status","record_status","canonical_player_id","canonical_club_id","review_note"]
+PLAYER_FIELDS=["league_code","league_name","season_label","club_source_display_name","player_source_display_name","source_record_id","source_url","source_locator","source_published_date","source_retrieved_at","source_snapshot_as_of","source_record_kind","squad_category","eligibility_basis","registration_start_candidate","registration_end_candidate","registration_status","record_status","canonical_player_id","canonical_club_id","review_note"]
 
 class PersonnelCandidateIntakeTests(unittest.TestCase):
     def write(self, root, fields, row, name):
@@ -35,12 +35,12 @@ class PersonnelCandidateIntakeTests(unittest.TestCase):
 
     def test_rejects_player_without_source_locator(self):
         with tempfile.TemporaryDirectory() as tmp:
-            row=["PL","Premier League","2026/27","Arsenal","Bukayo Saka","SRC-PL-SQUAD","https://example.org","","2026-09-03","","","Squad-listed","SOURCE_CANDIDATE_NOT_CANONICAL","","","Review"]
+            row=["PL","Premier League","2026/27","Arsenal","Bukayo Saka","SRC-PL-SQUAD","https://example.org","","2026-09-03","2026-12-24T10:00:00Z","","league_squad_list","first_team","official_squad_list","","","Squad-listed","SOURCE_CANDIDATE_NOT_CANONICAL","","","Review"]
             self.assertTrue(any("source_locator is required" in e for e in validate_player_rows(self.write(Path(tmp),PLAYER_FIELDS,row,"p.csv"))))
 
     def test_rejects_player_canonical_id(self):
         with tempfile.TemporaryDirectory() as tmp:
-            row=["PL","Premier League","2026/27","Arsenal","Bukayo Saka","SRC-PL-SQUAD","https://example.org","Squad list line 1","2026-09-03","","","Squad-listed","SOURCE_CANDIDATE_NOT_CANONICAL","player_1","","Review"]
+            row=["PL","Premier League","2026/27","Arsenal","Bukayo Saka","SRC-PL-SQUAD","https://example.org","Squad list line 1","2026-09-03","2026-12-24T10:00:00Z","","league_squad_list","first_team","official_squad_list","","","Squad-listed","SOURCE_CANDIDATE_NOT_CANONICAL","player_1","","Review"]
             self.assertTrue(any("canonical IDs must remain blank" in e for e in validate_player_rows(self.write(Path(tmp),PLAYER_FIELDS,row,"p.csv"))))
 
 if __name__=="__main__":
