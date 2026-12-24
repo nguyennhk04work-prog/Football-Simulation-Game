@@ -168,6 +168,11 @@ int main() {
         {1, BigInt(1) << 10U, false}, RoundingMode::NearestTiesToEven, exponentLimit);
     expect(oversizedExponent.error == NumericalError::ResourceLimitExceeded,
            "encoder rejects exponent beyond configured resource cap");
+    const auto zeroIgnoresExponent = encodeBinary64(
+        {0, BigInt(1) << 10000U, true}, RoundingMode::NearestTiesToEven, exponentLimit);
+    expect(zeroIgnoresExponent.hasValue() &&
+               zeroIgnoresExponent.value.bits == UINT64_C(0x8000000000000000),
+           "zero encoding ignores noncanonical exponent and preserves negative zero");
 
     return failures == 0 ? 0 : 1;
 }
