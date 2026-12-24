@@ -47,8 +47,8 @@ Latest PR65 head `e2f148fb19d85bdf14c8881e7b41d14cb455fc5f` passed Card Seasons 
 
 1. Review and merge PR63 only through the project's normal approval process; it is still an independent draft PR.
 2. Review PR64/PR65 design contracts and reconcile the duplicate DOC-116 identifier before making the documentation catalog authoritative.
-3. Integrate DOC-117 export records with the Player Season Profile contract. Define a deterministic mapping between `seasonProfileId` and PR65 `profileId`; do not silently rename source IDs.
-4. Add an adapter test that validates a real exported PSCIS record against the approved profile schema while preserving source IDs, provenance and lifecycle status.
+3. Use `PSCIS_TO_SEASON_IDENTITY_CANDIDATE_MAPPING_V1.md` as the integration boundary. DOC-117 records become review candidates, not complete PR65 profiles: the source export lacks canonical seasonId, identity/purpose/DNA claims and PR65 Evidence Record metadata.
+4. Preserve PSCIS player/profile/variant IDs as source references. Resolve canonical IDs only through an explicit steward-approved crosswalk; never auto-create an approved PR65 profile from a DOC-117 target.
 5. Run the seeded selector only against a real, source-backed export; the synthetic test fixtures and example.org links are not evidence.
 6. Acquire and review ten distinct photographs; run DOC-095 and the batch gate; render ten cards for owner inspection.
 7. Only after explicit owner approval of those ten rendered previews may scale optimization begin.
