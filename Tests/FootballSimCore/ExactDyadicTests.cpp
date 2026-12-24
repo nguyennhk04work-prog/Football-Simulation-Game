@@ -47,6 +47,13 @@ int main() {
     expect(limited.error == NumericalError::ResourceLimitExceeded, "oversized alignment reports resource failure");
 
     const ResourceLimits narrowLimits{64U, 3U};
+    const auto oversizedRightPassthrough = addExact({0, 0, false}, {8, 0, false}, narrowLimits);
+    expect(oversizedRightPassthrough.error == NumericalError::ResourceLimitExceeded,
+           "zero plus oversized significand respects significand resource limit");
+    const auto oversizedLeftPassthrough = addExact({8, 0, false}, {0, 0, false}, narrowLimits);
+    expect(oversizedLeftPassthrough.error == NumericalError::ResourceLimitExceeded,
+           "oversized significand plus zero respects significand resource limit");
+
     const auto boundaryProduct = multiplyExact({2, 0, false}, {2, 0, false}, narrowLimits);
     expect(boundaryProduct.hasValue(), "product fitting the exact bit limit is accepted");
     expect(boundaryProduct.value.significand == 1 && boundaryProduct.value.exponent2 == 2,
