@@ -4,6 +4,7 @@
 #include "FootballSimPlayerPawn.h"
 #include "Engine/World.h"
 #include "EngineUtils.h"
+#include "GameFramework/Pawn.h"
 #include "GameFramework/PlayerController.h"
 
 #include <algorithm>
@@ -81,6 +82,48 @@ void UFootballSimMatchSubsystem::SetHumanActionInput(
     HumanInput.slidingTackle = bSlidingTackle;
 }
 
+APawn* UFootballSimMatchSubsystem::SwitchHumanPlayerToNextActiveTeammate()
+{
+    if (!MatchState.IsValid() || !GetWorld() || PlayerActors.Num() != 22)
+    {
+        return nullptr;
+    }
+
+    const auto Current = std::find_if(MatchState->players.begin(), MatchState->players.end(),
+        [this](const footballsim::MatchPlayerState& Player)
+        {
+            return Player.id == HumanPlayerId && Player.teamId == 0U;
+        });
+    if (Current == MatchState->players.end())
+    {
+        return nullptr;
+    }
+
+    const std::size_t StartIndex = static_cast<std::size_t>(
+        std::distance(MatchState->players.begin(), Current));
+    for (std::size_t Offset = 1; Offset <= MatchState->players.size(); ++Offset)
+    {
+        const auto& Candidate = MatchState->players[
+            (StartIndex + Offset) % MatchState->players.size()];
+        if (Candidate.teamId != 0U || Candidate.sentOff)
+        {
+            continue;
+        }
+
+        const TWeakObjectPtr<AFootballSimPlayerPawn>* Found = PlayerActors.Find(Candidate.id);
+        AFootballSimPlayerPawn* Pawn = Found ? Found->Get() : nullptr;
+        if (!Pawn)
+        {
+            continue;
+        }
+
+        HumanPlayerId = Candidate.id;
+        HumanInput = footballsim::PlayerInputSnapshot{};
+        return Pawn;
+    }
+    return nullptr;
+}
+
 void UFootballSimMatchSubsystem::EnsurePlayerRepresentations()
 {
     if (bRepresentationsCreated || !GetWorld() || !bMatchInitialized)
@@ -142,8 +185,6 @@ void UFootballSimMatchSubsystem::SynchronizePresentation()
                                            false, nullptr, ETeleportType::TeleportPhysics);
     }
 
-    // The ball actor is a presentation proxy only. Disable its collision/physics;
-    // Core remains the sole owner of ball motion and collision resolution.
     for (TActorIterator<AFootballSimBallActor> It(GetWorld()); It; ++It)
     {
         const auto& Ball = MatchState->ball;
@@ -181,8 +222,6 @@ void UFootballSimMatchSubsystem::Tick(const float DeltaTime)
     std::vector<ControlledPlayerInput> Inputs;
     Inputs.push_back({HumanPlayerId, HumanInput});
 
-    // Preserve elapsed time across world hitches without violating the Core's
-    // per-call frame-delta validation. Each chunk advances the same retained state.
     double RemainingDelta = static_cast<double>(DeltaTime);
     while (RemainingDelta > 1.0e-9)
     {

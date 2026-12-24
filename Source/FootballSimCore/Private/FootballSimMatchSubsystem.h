@@ -7,6 +7,7 @@
 #include "FootballSimMatchSubsystem.generated.h"
 
 class AFootballSimPlayerPawn;
+class APawn;
 
 /** Owns authoritative Simulation Core state for one Unreal world. */
 UCLASS()
@@ -33,6 +34,7 @@ public:
     void SetHumanActionInput(bool bDribble, bool bPass, bool bThroughPass,
                              bool bShoot, const FVector& AimPoint,
                              bool bTackle, bool bSlidingTackle);
+    APawn* SwitchHumanPlayerToNextActiveTeammate();
 
 private:
     void BootstrapMatch();

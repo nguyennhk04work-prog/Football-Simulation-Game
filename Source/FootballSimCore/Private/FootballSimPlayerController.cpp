@@ -27,6 +27,7 @@ void AFootballSimPlayerController::SetupInputComponent()
 
     InputComponent->BindAxis(TEXT("MoveForward"), this, &AFootballSimPlayerController::MoveForward);
     InputComponent->BindAxis(TEXT("MoveRight"), this, &AFootballSimPlayerController::MoveRight);
+    InputComponent->BindAction(TEXT("SwitchPlayer"), IE_Pressed, this, &AFootballSimPlayerController::SwitchPlayerPressed);
     InputComponent->BindAction(TEXT("Sprint"), IE_Pressed, this, &AFootballSimPlayerController::SprintPressed);
     InputComponent->BindAction(TEXT("Sprint"), IE_Released, this, &AFootballSimPlayerController::SprintReleased);
     InputComponent->BindAction(TEXT("Brake"), IE_Pressed, this, &AFootballSimPlayerController::BrakePressed);
@@ -39,6 +40,30 @@ void AFootballSimPlayerController::SetupInputComponent()
     InputComponent->BindAction(TEXT("Shoot"), IE_Released, this, &AFootballSimPlayerController::ShootReleased);
     InputComponent->BindAction(TEXT("Tackle"), IE_Pressed, this, &AFootballSimPlayerController::TacklePressed);
     InputComponent->BindAction(TEXT("Tackle"), IE_Released, this, &AFootballSimPlayerController::TackleReleased);
+}
+
+void AFootballSimPlayerController::SwitchPlayerPressed()
+{
+    if (UWorld* World = GetWorld())
+    {
+        if (UFootballSimMatchSubsystem* Subsystem =
+            World->GetSubsystem<UFootballSimMatchSubsystem>())
+        {
+            if (APawn* NextPawn = Subsystem->SwitchHumanPlayerToNextActiveTeammate())
+            {
+                Possess(NextPawn);
+                MoveX = 0.0f;
+                MoveY = 0.0f;
+                bSprint = false;
+                bBrake = false;
+                bDribble = false;
+                bPass = false;
+                bShoot = false;
+                bTackle = false;
+                PublishInput();
+            }
+        }
+    }
 }
 
 void AFootballSimPlayerController::PublishInput()
