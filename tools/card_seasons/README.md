@@ -238,3 +238,20 @@ For an asset to reach `approved_for_prototype` or `imported` in `isolated_cutout
 ## Optional local segmentation mask proposal
 
 Install `requirements-artwork-ai.txt` only when local mask proposals are needed. Run `propose_artwork_mask.py` with the default `u2net_human_seg` model or another allowlisted local ONNX model. The source image is processed locally; model weights may download once and then be cached. The output is a grayscale mask proposal only, never an approved cutout. Human selection/refinement and the existing isolated-cutout validator gates remain mandatory. Do not use this tool to identify a player or erase teammates from a contextual-group composition.
+
+
+## Interactive subject-mask review V1
+
+Open `subject_mask_review.html` locally in a modern browser. Load the real source photograph and optionally a grayscale proposal from `propose_artwork_mask.py`. Use the target box as a visual guide only, then paint foreground and background strokes, undo as needed, and export a reviewed grayscale mask at the original source dimensions plus a JSON review audit. The tool is local-only and never uploads the photo, identifies a player, reconstructs anatomy or approves an asset.
+
+The edge-softness control feathers the exported mask; inspect hair, limbs, kit edges, shadows and overlaps at full resolution. For difficult edges, continue with manual specialist refinement rather than treating the browser tool as an automatic matte guarantee.
+
+## Candidate metadata sidecars
+
+After generating a derivative, create its conservative metadata sidecar:
+
+```bash
+python tools/card_seasons/write_artwork_sidecar.py --asset-root ./assets --image derivatives/player.png --asset-id player-season-001 --subject-type player --subject-id player-001 --mode isolated_cutout
+```
+
+The sidecar records decoded dimensions, file format and SHA-256, but always sets `status=candidate` and all human review flags to false. It does not approve assets. Validate with `validate_artwork_schema.py` and `validate_artwork_asset.py` before catalog use.
