@@ -1,0 +1,27 @@
+name: Card Seasons Artwork Validation
+
+on:
+  push:
+    paths:
+      - "tools/card_seasons/**"
+      - "schemas/card_seasons/**"
+      - ".github/workflows/card-seasons-artwork.yml"
+  pull_request:
+    paths:
+      - "tools/card_seasons/**"
+      - "schemas/card_seasons/**"
+      - ".github/workflows/card-seasons-artwork.yml"
+  workflow_dispatch:
+
+jobs:
+  artwork-validator:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Compile validator and tests
+        run: python -m compileall -q tools/card_seasons
+      - name: Run artwork validator unit tests
+        run: python -m unittest discover -s tools/card_seasons/tests -v
