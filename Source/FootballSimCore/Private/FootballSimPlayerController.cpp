@@ -23,6 +23,8 @@ void AFootballSimPlayerController::SetupInputComponent()
     if (!InputComponent) return;
     InputComponent->BindAxis(TEXT("MoveForward"), this, &AFootballSimPlayerController::MoveForward);
     InputComponent->BindAxis(TEXT("MoveRight"), this, &AFootballSimPlayerController::MoveRight);
+    InputComponent->BindAxis(TEXT("AimHorizontal"), this, &AFootballSimPlayerController::AimHorizontal);
+    InputComponent->BindAxis(TEXT("AimVertical"), this, &AFootballSimPlayerController::AimVertical);
     InputComponent->BindAction(TEXT("SwitchPlayer"), IE_Pressed, this, &AFootballSimPlayerController::SwitchPlayerPressed);
     InputComponent->BindAction(TEXT("CyclePassReceiver"), IE_Pressed, this, &AFootballSimPlayerController::CyclePassReceiverPressed);
     InputComponent->BindAction(TEXT("Sprint"), IE_Pressed, this, &AFootballSimPlayerController::SprintPressed);
@@ -51,6 +53,7 @@ void AFootballSimPlayerController::SwitchPlayerPressed()
             {
                 Possess(NextPawn);
                 MoveX = MoveY = 0.0f;
+                AimX = AimY = 0.0f;
                 bSprint = bBrake = bDribble = bPass = bThroughPass = false;
                 bShoot = bTackle = bSlidingTackle = false;
                 PublishInput();
@@ -73,14 +76,16 @@ void AFootballSimPlayerController::PublishInput()
         if (auto* Subsystem = World->GetSubsystem<UFootballSimMatchSubsystem>())
         {
             Subsystem->SetHumanMovementInput(MoveX, MoveY, bBrake ? 1.0f : 0.0f, bSprint);
+            Subsystem->SetHumanAimInput(AimX, AimY);
             Subsystem->SetHumanActionInput(bDribble, bPass || bThroughPass,
-                bThroughPass, bShoot, FVector(5250.0f, 0.0f, 0.0f),
-                bTackle || bSlidingTackle, bSlidingTackle);
+                bThroughPass, bShoot, bTackle || bSlidingTackle, bSlidingTackle);
         }
 }
 
 void AFootballSimPlayerController::MoveForward(float Value) { MoveY = Value; PublishInput(); }
 void AFootballSimPlayerController::MoveRight(float Value) { MoveX = Value; PublishInput(); }
+void AFootballSimPlayerController::AimHorizontal(float Value) { AimX = FMath::Clamp(Value, -1.0f, 1.0f); PublishInput(); }
+void AFootballSimPlayerController::AimVertical(float Value) { AimY = FMath::Clamp(Value, -1.0f, 1.0f); PublishInput(); }
 void AFootballSimPlayerController::SprintPressed() { bSprint = true; PublishInput(); }
 void AFootballSimPlayerController::SprintReleased() { bSprint = false; PublishInput(); }
 void AFootballSimPlayerController::BrakePressed() { bBrake = true; PublishInput(); }

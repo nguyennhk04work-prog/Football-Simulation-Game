@@ -31,9 +31,9 @@ public:
     float GetMatchTimeSeconds() const { return MatchTimeSeconds; }
 
     void SetHumanMovementInput(float MoveX, float MoveY, float Braking, bool bSprint);
+    void SetHumanAimInput(float AimX, float AimY);
     void SetHumanActionInput(bool bDribble, bool bPass, bool bThroughPass,
-                             bool bShoot, const FVector& AimPoint,
-                             bool bTackle, bool bSlidingTackle);
+                             bool bShoot, bool bTackle, bool bSlidingTackle);
     APawn* SwitchHumanPlayerToNextActiveTeammate();
     uint64 SelectNextPassReceiver();
 
@@ -50,6 +50,8 @@ private:
     footballsim::PlayerInputSnapshot HumanInput;
     uint64 HumanPlayerId = 1U;
     uint64 SelectedPassReceiverId = 0U;
+    double ShotAimX = 52.5;
+    double ShotAimY = 0.0;
     bool bRepresentationsCreated = false;
 
     UPROPERTY(VisibleAnywhere, Category = "Football Simulation")

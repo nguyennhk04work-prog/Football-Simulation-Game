@@ -16,10 +16,12 @@ Simulation Core owns authoritative player, ball, score, match time and gameplay 
 - Ground and lofted/through pass actions use the selected active teammate.
 - If no receiver has been manually selected, a valid nearest active teammate is selected automatically.
 - Standing and sliding tackle actions target the nearest active opponent.
+- Shot aim is now player-controlled on keyboard and gamepad; the target is clamped to the attacking goal corridor rather than hard-coded in the controller.
 
 ## Controls
 
 - W/A/S/D or gamepad left stick: move.
+- Arrow keys or gamepad right stick: adjust shot aim.
 - Tab / gamepad right shoulder: switch active teammate.
 - R / gamepad face top: cycle pass receiver.
 - J: ground pass to selected receiver.
@@ -30,7 +32,7 @@ Simulation Core owns authoritative player, ball, score, match time and gameplay 
 
 ## Remaining
 
-Shot aim reticle and controls, receiver indicator in HUD, animation/models/kits, pitch markings, goal nets, packaged map and runtime verification.
+Shot aim reticle/target visualization, receiver indicator in HUD, animation/models/kits, pitch markings, goal nets, packaged map and runtime verification.
 
 ## Validation
 
@@ -39,5 +41,6 @@ Shot aim reticle and controls, receiver indicator in HUD, animation/models/kits,
 - [ ] Verify switching and receiver selection in runtime.
 - [ ] Verify ground and lofted passes issue valid Core commands.
 - [ ] Verify standing and sliding tackles issue valid Core commands.
+- [ ] Verify shot aim controls change the Core shot target.
 - [ ] Verify HUD and goal notifications.
 - [ ] Run a complete human-vs-AI match.

@@ -58,6 +58,8 @@ void UFootballSimMatchSubsystem::BootstrapMatch()
     Team0Score = 0;
     Team1Score = 0;
     MatchTimeSeconds = 0.0f;
+    ShotAimX = 52.5;
+    ShotAimY = 0.0;
     SelectedPassReceiverId = FindDefaultPassReceiver();
 }
 
@@ -68,6 +70,15 @@ void UFootballSimMatchSubsystem::SetHumanMovementInput(
     HumanInput.moveY = FMath::Clamp(static_cast<double>(MoveY), -1.0, 1.0);
     HumanInput.braking = FMath::Clamp(static_cast<double>(Braking), 0.0, 1.0);
     HumanInput.sprint = bSprint;
+}
+
+void UFootballSimMatchSubsystem::SetHumanAimInput(const float AimX, const float AimY)
+{
+    // Team 0 attacks toward +X in this bootstrap match. Aim is constrained to
+    // the playable goal mouth/depth corridor, in Core metres.
+    ShotAimX = FMath::Clamp(52.5 + static_cast<double>(AimX) * 8.0, 44.5, 52.5);
+    ShotAimY = FMath::Clamp(static_cast<double>(AimY) * 30.0, -30.0, 30.0);
+    HumanInput.shotAimPoint = {ShotAimX, ShotAimY, 0.11};
 }
 
 uint64 UFootballSimMatchSubsystem::FindDefaultPassReceiver() const
@@ -127,8 +138,7 @@ uint64 UFootballSimMatchSubsystem::FindDefaultTackleTarget() const
 
 void UFootballSimMatchSubsystem::SetHumanActionInput(
     const bool bDribble, const bool bPass, const bool bThroughPass,
-    const bool bShoot, const FVector& AimPoint,
-    const bool bTackle, const bool bSlidingTackle)
+    const bool bShoot, const bool bTackle, const bool bSlidingTackle)
 {
     HumanInput.dribble = bDribble;
     HumanInput.pass = bPass;
@@ -136,7 +146,6 @@ void UFootballSimMatchSubsystem::SetHumanActionInput(
     HumanInput.passReceiverId = SelectedPassReceiverId != 0U
         ? SelectedPassReceiverId : FindDefaultPassReceiver();
     HumanInput.shoot = bShoot;
-    HumanInput.shotAimPoint = {AimPoint.X / 100.0, AimPoint.Y / 100.0, AimPoint.Z / 100.0};
     HumanInput.tackle = bTackle;
     HumanInput.tackleTargetPlayerId = FindDefaultTackleTarget();
     HumanInput.slidingTackle = bSlidingTackle;
@@ -196,7 +205,10 @@ APawn* UFootballSimMatchSubsystem::SwitchHumanPlayerToNextActiveTeammate()
 
         HumanPlayerId = Candidate.id;
         HumanInput = footballsim::PlayerInputSnapshot{};
+        ShotAimX = 52.5;
+        ShotAimY = 0.0;
         SelectedPassReceiverId = FindDefaultPassReceiver();
+        SetHumanAimInput(0.0f, 0.0f);
         return Pawn;
     }
     return nullptr;

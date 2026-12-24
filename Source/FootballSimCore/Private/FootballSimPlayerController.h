@@ -16,6 +16,8 @@ protected:
 private:
     void MoveForward(float Value);
     void MoveRight(float Value);
+    void AimHorizontal(float Value);
+    void AimVertical(float Value);
     void SwitchPlayerPressed();
     void CyclePassReceiverPressed();
     void SprintPressed();
@@ -44,5 +46,7 @@ private:
     bool bSlidingTackle = false;
     float MoveX = 0.0f;
     float MoveY = 0.0f;
+    float AimX = 0.0f;
+    float AimY = 0.0f;
     void PublishInput();
 };
