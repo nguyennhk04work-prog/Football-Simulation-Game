@@ -73,7 +73,7 @@ jobs:
           from pathlib import Path
           from PIL import Image
 
-          root = Path("msn-candidate-artifact")
+          root = Path("msn-candidate-artifact/msn-2015-candidate-binary")
           image_path = root / "msn-2015-atletico-arm-in-arm-fcbarcelona.jpg"
           manifest_path = root / "manifest.json"
           manifest = json.loads(manifest_path.read_text(encoding="utf-8"))
@@ -100,8 +100,8 @@ jobs:
           set -euo pipefail
           target="artwork/candidates/msn-2015-atletico-arm-in-arm-fcbarcelona"
           mkdir -p "$target"
-          cp msn-candidate-artifact/msn-2015-atletico-arm-in-arm-fcbarcelona.jpg "$target/"
-          cp msn-candidate-artifact/manifest.json "$target/source_manifest.json"
+          cp msn-candidate-artifact/msn-2015-candidate-binary/msn-2015-atletico-arm-in-arm-fcbarcelona.jpg "$target/"
+          cp msn-candidate-artifact/msn-2015-candidate-binary/manifest.json "$target/source_manifest.json"
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git add "$target"
