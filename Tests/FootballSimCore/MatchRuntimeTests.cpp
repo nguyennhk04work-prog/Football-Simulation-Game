@@ -200,7 +200,9 @@ int main() {
     testBallGravityAndClockAdvanceTogether();
     testRuntimeAcquiresPossessionAndEmitsFirstTouchEvent();
     testRuntimeRejectsPossessionOwnerOutsideRoster();
-    testRuntimeDribbleCommandStartsBallCarry();\n    testRuntimeExecutesShotAndDetectsGoal();\n    testRuntimeDetectsGoalCrossingAndRejectsOutsideMouth();
+    testRuntimeDribbleCommandStartsBallCarry();
+    testRuntimeExecutesShot();
+    testRuntimeDetectsGoalCrossingAndRejectsOutsideMouth();
     testRuntimeExecutesGroundPassAndClearsOwnership();
     testRuntimeRejectsOpponentPassTarget();
     testCommandValidation();
