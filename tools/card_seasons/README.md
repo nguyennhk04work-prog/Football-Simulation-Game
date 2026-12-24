@@ -26,3 +26,18 @@ Supported decoded formats: PNG, JPEG, WebP and TIFF. This stage does not perform
     python tools/card_seasons/scan_artwork_duplicates.py path/to/assets --threshold 6 --fail-on-exact
 
 The scanner reports byte-identical files using streaming SHA-256 and visually similar candidates using a 64-bit difference hash (dHash). Perceptual matches are review candidates, not automatic deletion or proof that two images depict the same moment. Exact and perceptual results are kept separate. The scanner never modifies source artwork.
+
+
+## Automatic online artwork discovery
+
+Search and stage real-photo candidates:
+
+    python tools/card_seasons/discover_artwork.py --subject "Lionel Messi" --subject-id "player-messi" --moment "2011 Champions League final" --season-label "LEG" --asset-root artwork_assets --limit 20
+
+Providers:
+- Wikimedia Commons: works without API credentials.
+- Openverse: set OPENVERSE_CLIENT_ID and OPENVERSE_CLIENT_SECRET to enable its image index.
+
+The discovery tool searches provider metadata, ranks candidates heuristically, downloads image files into an inbox, checks HTTPS/host/content type/size and fully decodes each image, then writes metadata conforming to the artwork asset schema. It deduplicates repeated result URLs within a search and records source page, photographer/license label when available, provider, query and score.
+
+IMPORTANT: ranking is not identity recognition. It cannot prove the depicted person or exact match moment. All results remain status=candidate with review flags false; they must pass DOC-095 human review before approval. No candidate is automatically promoted or imported. The tool does not scrape search-engine result pages and does not bypass provider authentication.
