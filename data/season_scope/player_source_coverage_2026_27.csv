@@ -1,0 +1,6 @@
+league_code,league_name,season_label,player_roster_source_status,source_record_id,source_url,coverage_note
+PL,Premier League,2026/27,OFFICIAL_SQUAD_SOURCE_IDENTIFIED_NOT_EXTRACTED,SRC-PL-SQUAD-LISTS-202627,https://www.premierleague.com/en/news/4706139,"Official post-window squad lists published 2026-09-03; includes first-team and U21 lists; no bulk player rows committed yet"
+LALIGA,LALIGA EA SPORTS,2026/27,PLAYER_SOURCE_DISCOVERY_REQUIRED,,, "Need official club/league roster records and dated eligibility basis"
+BL,Bundesliga,2026/27,PLAYER_SOURCE_DISCOVERY_REQUIRED,,, "Need official club/league roster records and dated eligibility basis"
+SA,Serie A Enilive,2026/27,PLAYER_SOURCE_DISCOVERY_REQUIRED,,, "Need official club/league roster records and dated eligibility basis"
+L1,Ligue 1,2026/27,PLAYER_SOURCE_DISCOVERY_REQUIRED,,, "Need official club/league roster records and dated eligibility basis"
