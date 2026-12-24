@@ -178,7 +178,8 @@ int main() {
         expect(sameCanonical(subtractExact(lhs, rhs), expectedDifference),
                "property corpus: exact subtraction matches integer oracle");
 
-        const ExactDyadic expectedProduct = normalize({BigInt(a) * BigInt(b), ea + eb, false});
+        const bool expectedProductNegativeZero = (a == 0 || b == 0) && ((a < 0) != (b < 0));
+        const ExactDyadic expectedProduct = normalize({BigInt(a) * BigInt(b), ea + eb, expectedProductNegativeZero});
         expect(sameCanonical(multiplyExact(lhs, rhs), expectedProduct),
                "property corpus: exact multiplication matches integer oracle");
 
