@@ -510,3 +510,19 @@ python tools/card_seasons/validate_player_card_batch.py \
 The gate requires exactly ten distinct player IDs, ten distinct acquired artwork binaries, source-backed season profile IDs/labels, HTTPS season/photo/event evidence, matching SHA-256 values, decodable image files, and approved identity, exact-moment and DOC-095 review states. It rejects missing entries, placeholder-only layouts, duplicate players/sources, unapproved records, path traversal, checksum mismatch and invalid image files.
 
 The current manifest intentionally has an empty `entries` list and a blocked status. The repository has presentation series tokens, but no authoritative player/season catalog suitable for selecting ten random valid combinations. Do not treat design tokens or DOC-096 UX labels as season taxonomy. The validator is a readiness gate, not a substitute for acquiring and verifying ten actual assets.
+
+
+## PSCIS player-season catalog adapter and reproducible preview selection
+
+PSCIS's approved conceptual model is Player → Player Season Profile → Card Variant → Card Inventory (DOC-011). It defines the entity boundaries, but the repository currently has no populated, source-backed player/profile/variant export. The following adapter accepts such an export without fabricating records:
+
+```bash
+python tools/card_seasons/select_pscis_preview_targets.py \
+  --input path/to/pscis_player_season_export.json \
+  --output artwork/batches/player-card-batch-001/selected_targets.json \
+  --count 10 --seed 20261224
+```
+
+Input contract: `schemas/card_seasons/pscis_player_season_export.schema.json`. The validator checks unique IDs, foreign-key integrity, verified player/profile/variant states and HTTPS evidence. The selector chooses one verified Card Variant for each of ten distinct players, using a reproducible seed. It does not infer a player's season from a series token, generate season data, or claim that a taxonomy label means a variant was actually issued.
+
+After selection, the generated targets can be passed to `discover_artwork_batch.py`. Discovered photos remain candidates and still require identity, exact-moment and DOC-095 human approval before the ten-card manifest can pass.
