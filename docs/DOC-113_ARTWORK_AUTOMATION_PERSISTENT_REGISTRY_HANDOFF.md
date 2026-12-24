@@ -1,0 +1,381 @@
+# DỰ ÁN HỒI SINH – FOOTBALL SIMULATION GAME
+# BẢN BÀN GIAO KỸ THUẬT ĐẦY ĐỦ
+## ARTWORK AUTOMATION PIPELINE – PERSISTENT REGISTRY MILESTONE
+**Ngày:** 24/12/2026
+**Phạm vi:** PR #63, tiếp tục từ PR #62 và chuỗi artwork automation V4–V9.
+
+---
+
+## 1. MỤC TIÊU KHÔNG THAY ĐỔI
+
+Xây dựng pipeline tự động hóa có thể quản lý và sản xuất hàng trăm nghìn ảnh mùa thẻ cầu thủ. Không dừng ở một renderer, một batch 10 ảnh hoặc script chạy tuần tự.
+
+Pipeline cuối cùng phải điều phối:
+1. Source discovery.
+2. Binary acquisition và xác minh file.
+3. Player identity / event verification.
+4. Taxonomy mapping.
+5. Subject detection, crop, segmentation và background removal.
+6. Quality diagnostics.
+7. Rendition generation.
+8. Template selection và card rendering.
+9. QA + manual-review routing.
+10. Asset registry, provenance và version history.
+11. Durable queue, workers, retry, checkpoint, resume, idempotency.
+12. Metrics, throughput benchmark và scale validation.
+
+Tự động hóa không có nghĩa tự động duyệt ảnh. Identity/event không chắc chắn phải chuyển manual review. Không được hy sinh độ chính xác để tăng số lượng.
+
+---
+
+## 2. REPOSITORY / BRANCH / PR
+
+Repository:
+https://github.com/nguyennhk04work-prog/Football-Simulation-Game
+
+PR #63:
+https://github.com/nguyennhk04work-prog/Football-Simulation-Game/pull/63
+
+Branch:
+`feat/player-card-batch-preview-v1`
+
+Base:
+`feat/artwork-binary-ingestion-runner-v9`
+
+Base SHA:
+`cf9a086412365cfe35e90115980e0c07bde8c650`
+
+Latest verified HEAD:
+`694ec0a14638b05df18a37e36433a2e46eb33edb`
+
+PR #63:
+- OPEN.
+- DRAFT.
+- NOT MERGED.
+- Mergeable at last PR metadata check.
+- Do not merge without explicit user instruction.
+
+PR #62:
+https://github.com/nguyennhk04work-prog/Football-Simulation-Game/pull/62
+Branch `feat/artwork-binary-ingestion-runner-v9`
+OPEN / DRAFT / NOT MERGED at previous check.
+
+---
+
+## 3. PR #63 – FILES CHANGED IN THIS MILESTONE
+
+New:
+- `tools/card_seasons/artwork_pipeline_registry.py`
+- `tools/card_seasons/tests/test_artwork_pipeline_registry.py`
+
+Updated:
+- `tools/card_seasons/README.md`
+- `.github/workflows/card-seasons-artwork.yml`
+
+Earlier PR #63 files retained:
+- `tools/card_seasons/render_player_card_batch.py`
+- `tools/card_seasons/tests/test_render_player_card_batch.py`
+- `artwork/batches/player-card-batch-001/batch_manifest.json`
+- `docs/HANDOFF_PLAYER_CARD_BATCH_PREVIEW_2026-12-24.md`
+
+---
+
+## 4. PERSISTENT REGISTRY / WORK QUEUE ADDED
+
+Module:
+`tools/card_seasons/artwork_pipeline_registry.py`
+
+Backend:
+SQLite, Python standard library.
+
+Implemented:
+- WAL journal mode.
+- FULL synchronous durability.
+- Foreign-key enforcement and busy timeout.
+- Persistent asset registry.
+- Unique source SHA-256 constraint.
+- Asset ID cannot silently switch to a different source binary.
+- Deterministic UUID5 job IDs.
+- Idempotent job enqueue keyed by asset + stage + input fingerprint.
+- Atomic worker claim using BEGIN IMMEDIATE.
+- Worker lease owner and expiry.
+- Expired lease recovery.
+- Retry with delay/backoff.
+- Max-attempt limit and terminal failure.
+- Worker ownership enforcement on completion.
+- Output JSON and error persistence.
+- Status summary.
+
+API:
+- `initialize(database)`
+- `register_asset(database, asset_id, source_sha256, metadata)`
+- `enqueue_job(database, asset_id, stage, input_fingerprint, max_attempts=5)`
+- `claim_job(database, worker_id, lease_seconds=300, now=None)`
+- `recover_expired_leases(database, now=None)`
+- `finish_job(database, job_id, worker_id, status, ...)`
+- `summary(database)`
+
+CLI:
+```bash
+python tools/card_seasons/artwork_pipeline_registry.py \
+  --db ./artwork_assets/registry.sqlite3 init
+
+python tools/card_seasons/artwork_pipeline_registry.py \
+  --db ./artwork_assets/registry.sqlite3 status
+```
+
+Critical limitation:
+This is the first durable orchestration primitive, not yet a full multi-host queue or end-to-end worker system. It does not download photos, verify player identity, segment images, select taxonomy or render cards by itself. Existing modules must be wired to these stage jobs.
+
+Fingerprint rule:
+The input fingerprint must include immutable source checksum and all processing/model/template/font/config versions that can affect output. If any dependency changes, enqueue a new job fingerprint rather than silently reusing an old output.
+
+Scale boundary:
+SQLite WAL is a single-host starting point. Multi-host worker scaling requires load tests; migrate the same job/asset contracts to a server database/durable queue if SQLite writer contention or operational requirements demand it. Do not claim 100k throughput without benchmark evidence.
+
+---
+
+## 5. REGISTRY TESTS
+
+Test file:
+`tools/card_seasons/tests/test_artwork_pipeline_registry.py`
+
+Seven tests:
+1. Asset registration idempotency and checksum uniqueness.
+2. Same asset ID cannot change source checksum.
+3. Job enqueue idempotency and exclusive claim.
+4. Expired worker lease recovery and retry.
+5. Retry backoff and attempt limit.
+6. Only lease owner may finish a job.
+7. Registry does not automatically promote review status.
+
+A first CI run exposed three test-fixture clock errors: tests supplied synthetic timestamps earlier than enqueue's persisted wall-clock timestamp. The production queue was not the cause. Tests were corrected to use a base timestamp later than enqueue time.
+
+---
+
+## 6. CI – EXACT VERIFIED RESULT
+
+Latest HEAD:
+`694ec0a14638b05df18a37e36433a2e46eb33edb`
+
+GitHub Actions workflow:
+Card Seasons Artwork Validation
+
+Run:
+`51557063808`
+
+Run URL:
+https://github.com/nguyennhk04work-prog/Football-Simulation-Game/actions/runs/51557063808
+
+Final job conclusions:
+- artwork-validator: SUCCESS.
+- card-preview-render: SUCCESS.
+- messi-card-layout-studies: SUCCESS.
+- msn-candidate-binary-probe: SKIPPED intentionally.
+
+Validator job:
+- Python compileall: PASS.
+- Artwork JSON Schema validation: PASS.
+- Unit tests: 89 tests, SUCCESS.
+- New registry tests: 7/7 PASS.
+
+Artifacts:
+1. `card-seasons-artwork-test-diagnostics`
+   - ID: `17756112835`
+   - Size: 2,806 bytes.
+   - SHA-256 digest: `7b48dc653def0a0b08cf955fbc6ca8fa4807cf52783983ef6ab55644b8845f70`
+   - Retention through 31/12/2026.
+
+2. `messi-player-card-layout-studies-v2`
+   - ID: `17755704982`
+   - Size: 3,471,290 bytes.
+   - SHA-256 digest: `1a3e7008d2e4781eb94446d947fe6efd163bf4695a0d9c7957a6e62bdcf979c4`
+   - Contains contextual and focal Messi layout studies.
+
+3. `msn-moment-player-card-preview`
+   - ID: `17755029007`
+   - Size: 1,382,488 bytes.
+   - SHA-256 digest: `aecd556b865dc5f95327c70fc92914b047a7f303a0869a750da15d7e9fac4db6`
+
+Workflow correction:
+- The original workflow restricted preview render jobs to the V9 ingestion branch, causing them to be skipped on PR #63.
+- Conditions were updated so `card-preview-render` and `messi-card-layout-studies` run on both V9 and the player-card batch branch.
+- The binary ingestion probe remains restricted to V9 to avoid re-running/pushing the candidate-ingestion process from the downstream batch PR.
+- Latest run proves both preview jobs now execute and succeed on PR #63.
+
+---
+
+## 7. EXISTING PIPELINE FOUNDATION – DO NOT REBUILD
+
+The artwork PR stack contains these modules:
+
+PR #56 – V4:
+- `discover_artwork.py`
+- `rank_artwork_candidates.py`
+- `build_artwork_contact_sheet.py`
+- `benchmark_artwork_masks.py`
+- DOC-106 / DOC-107.
+- Candidate ranking and mask benchmark are diagnostic/review aids, not identity approval.
+
+PR #57 – V5:
+- `run_artwork_pipeline.py`
+- One-command candidate-library orchestration.
+- Wikimedia Commons and optional Openverse discovery.
+- Candidate staging, contact sheet, catalog and report.
+- DOC-108.
+- All assets remain candidates.
+
+PR #58 – V6:
+- `analyze_artwork_quality.py`
+- `generate_artwork_renditions.py`
+- Quality diagnostics and alpha-safe renditions.
+- DOC-109.
+- Quality warnings are heuristic, not identity/anatomy approval.
+
+PR #59 – V7:
+- `discover_artwork_batch.py`
+- `build_artwork_source_register.py`
+- Incremental checkpoint, resume, delay/rate limit and per-target failure isolation.
+- Provenance register.
+- DOC-110.
+- CI was reported as run #51543172292, 75/75 tests PASS in PR description.
+- Real-photo library population remains pending.
+
+PR #62 – V9:
+- Binary ingestion and Git LFS bridge.
+- Candidate MSN binary renditions, SHA-256 and remote retrieval verification.
+- Duplicate scanner.
+- Preview/layout studies.
+- DOC-112.
+- Earlier full CI run #51554443403 passed four jobs on code-equivalent prior commit; do not conflate that with latest PR #62 HEAD.
+
+PR #63:
+- Generic ten-layout batch renderer.
+- Ten player-slot manifest.
+- Persistent SQLite registry/work queue primitive added in this milestone.
+
+PR #55:
+- Separate artwork discovery-quality V3 branch.
+- Do not assume it is included in PR #63 without checking dependency/merge ancestry.
+
+PR #56–59, #62 and #63 are a stacked development line; keep base/head dependencies intact. No automatic merge.
+
+---
+
+## 8. ARTWORK STANDARD – DOC-095
+
+Must follow:
+- Real photographs only.
+- Verify player and moment.
+- Prefer half/full body; avoid tight headshots.
+- Crop, cutout, background removal, color/brightness and non-distorting effects allowed.
+- Never alter identity, anatomy, real pose/moment, kit or reconstruct occluded regions.
+- Normally one main subject.
+- Iconic group exception: teammates may remain when target player is visually dominant and others provide context.
+- Isolated cutout requires actual transparent alpha, clean edges, no background residue and no lost anatomy.
+- Overlapping subjects that cannot be cleanly separated go to manual review/reject.
+- Immutable source master.
+- Derivatives linked to source with checksum and provenance.
+- No automatic approval from technical validators.
+- `approved_for_prototype` requires manual visual QA.
+- Priority: correct identity/moment > iconic image > pose > aesthetics.
+
+---
+
+## 9. VERIFIED MSN CANDIDATE
+
+Candidate ID:
+`msn-2015-atletico-arm-in-arm-fcbarcelona`
+
+Source:
+https://www.fcbarcelona.com/en/football/first-team/noticies/1103799/surez-neymar-and-messi-in-an-iconic-photograph
+
+Event:
+Barcelona 3–1 Atlético Madrid, 11 January 2015.
+
+Players:
+Suárez, Neymar, Messi.
+
+1200px:
+- JPEG RGB, 1200×750, 135,223 bytes.
+- SHA-256: `77a66aa656a0dcc5d6dffd17b549d1ce520f1555c1f1d3aef032de7fdb2cd6ba`.
+
+3200px:
+- JPEG RGB, 3200×2000, 768,117 bytes.
+- SHA-256: `9fde69ea20aa903ef4f4370d67761753a043f67f35768cf95fe7efaab13df8b2`.
+- Official resized distribution rendition, not verified camera original.
+
+Status remains:
+`candidate_not_approved`.
+
+Do not promote without DOC-095 review.
+
+---
+
+## 10. WHAT IS STILL NOT COMPLETE
+
+- Persistent registry exists but is not yet wired into every existing pipeline stage.
+- No distributed multi-host worker service.
+- No measured SQLite concurrency/100k workload.
+- No full end-to-end contract connecting target -> discovery -> binary -> verify -> processing -> rendition -> taxonomy/template -> render -> QA -> registry.
+- No proven automated player identity and historical-event verification. Search relevance is not identity proof.
+- No live batch of ten verified independent player photographs.
+- No ten-player final preview batch.
+- No verified production template/season taxonomy mapping for every card family.
+- No scale benchmark at 100, 1,000, 10,000 or 100,000 assets.
+- No cost/throughput/storage report.
+- No production deployment or Unreal integration.
+
+Do not describe the pipeline as complete or scale-ready yet.
+
+---
+
+## 11. NEXT IMPLEMENTATION ORDER
+
+1. Wire the new registry to the existing V7 batch discovery and V9 binary acquisition stages.
+2. Define one versioned job contract and state transitions per asset/stage.
+3. Ensure a worker can safely claim, heartbeat/renew, complete, retry, or route a job to manual review. Add lease renewal before long-running processing.
+4. Connect source checksum + metadata + model/processor/template version into stable fingerprints.
+5. Make the pipeline resumable after runner/process termination; avoid duplicate binary downloads and rerenders.
+6. Add a bounded local worker runner first; only then decide whether a remote queue/server database is necessary.
+7. Add end-to-end tests using fixtures and mocked source providers.
+8. Run real discovery for ten distinct players, acquire full binaries, verify metadata and render ten real previews.
+9. Add representative real-photo segmentation benchmark and DOC-095 visual review.
+10. Run 100/1k/10k scale tests, then 100k only after throughput/resource measurements.
+
+Do not create another planning-only milestone. Continue implementing the next dependency.
+
+---
+
+## 12. USER WORKING AGREEMENT
+
+- User says “kê” to continue; continue without re-asking settled requirements.
+- Do not ask the user to find or upload player photos.
+- Do not report trivial actions as milestones.
+- Do not invent metadata, season taxonomy, OVR, attributes, player positions or rarity.
+- Do not claim tests pass unless exact-head CI proves it.
+- Do not claim images are approved without manual DOC-095 review.
+- Do not claim 100k capacity without measured scale results.
+- Do not merge PRs without explicit user instruction.
+- After every substantial milestone, provide the complete handoff text in chat, not merely a GitHub link.
+
+---
+
+## 13. EXACT CURRENT STATUS
+
+| Item | Status |
+|---|---|
+| PR #63 | OPEN / DRAFT / NOT MERGED |
+| Branch | feat/player-card-batch-preview-v1 |
+| HEAD | 694ec0a14638b05df18a37e36433a2e46eb33edb |
+| CI run #51557063808 | SUCCESS: 3 jobs; binary probe intentionally skipped |
+| Unit tests | 89/89 PASS |
+| New SQLite registry | Implemented and tested |
+| Preview jobs on PR #63 | Enabled and successful |
+| MSN source candidate | Acquired, candidate_not_approved |
+| Ten independent player assets | Not yet acquired |
+| Ten real player previews | Not yet rendered |
+| End-to-end registry integration | Pending |
+| 100k scale benchmark | Pending |
+
+**NEXT ACTION:** integrate the persistent registry with the existing discovery/resume/binary acquisition stages, then run the first complete ten-player asset batch. Keep the pipeline candidate-only until identity/event and DOC-095 review gates are satisfied.
