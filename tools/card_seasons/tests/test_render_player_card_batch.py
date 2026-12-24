@@ -12,12 +12,16 @@ SPEC.loader.exec_module(RENDERER)
 
 class BatchCardRendererTests(unittest.TestCase):
     def test_all_ten_layouts_render_portrait_and_preserve_source(self):
+        self.assertEqual(len(RENDERER.LAYOUTS), 10)
+        palettes = list(RENDERER.PALETTES)
+        self.assertGreaterEqual(len(palettes), len(RENDERER.LAYOUTS))
         with tempfile.TemporaryDirectory() as temp:
             root = Path(temp)
             source = root / "source.jpg"
             Image.new("RGB", (1600, 1000), (40, 90, 130)).save(source)
             original = source.read_bytes()
-            for layout, palette in RENDERER.LAYOUTS:
+            for index, layout in enumerate(RENDERER.LAYOUTS):
+                palette = palettes[index]
                 output = root / f"{layout}.png"
                 RENDERER.render(source, output, {
                     "player_name": "TEST PLAYER",
