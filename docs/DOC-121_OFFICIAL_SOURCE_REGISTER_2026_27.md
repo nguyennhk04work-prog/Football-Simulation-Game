@@ -18,6 +18,9 @@
 | SRC-SA-CALENDAR-202627 | Serie A 2026/27 | Lega Serie A | https://images.legaseriea.it/image/private/fl_attachment/prd/blpfycdm1ozusg4otblb.pdf | Official 2026/27 calendar PDF; the opening-round fixtures and participant-logo panel identify the 20 league clubs | Discover the 20 participating clubs and official season calendar; preserve PDF page/line evidence | Player registration, individual appearances/ratings or tactical identity |
 | SRC-SA-CLUB-STATS-202627 | Serie A 2026/27 | Lega Serie A | https://www.legaseriea.it/serie-a/statistiche/clubs | Official club statistics page; on direct retrieval the selected season returned “NO DATA AVAILABLE” | Discovery only; retry later and capture timestamp if statistics become available | No 2026/27 statistics can be claimed from the current page response |
 | SRC-L1-STANDINGS-202627 | Ligue 1 2026/27 | Ligue 1 official site | https://ligue1.com/en/competitions/ligue1mcdonalds/standings?season=2026 | Official standings route labelled Season 26/27; direct retrieval returned “No data...” | Record the official endpoint and its current unavailable state; retry on a later snapshot | No club participation, standings or player data can be claimed from the current response |
+| SRC-PL-SQUAD-LISTS-202627 | Premier League 2026/27 | Premier League | https://www.premierleague.com/en/news/4706139 | Official article published 3 Sep 2026; submitted first-team squad lists plus separately listed U21 players after summer transfer window | Player roster candidate discovery; preserve first-team vs U21 categories and source locators | Current registration as of 24 Dec 2026, exact registration intervals, appearances, minutes or tactical role |
+| SRC-PL-MANAGERS-202627 | Premier League 2026/27 | Premier League | https://www.premierleague.com/en/news/4679012/who-are-the-premier-league-managers-for-202627 | Official 2026/27 manager overview published 5 Aug 2026; states all 20 managers were in place | Manager/club source-date candidate discovery and career context | Whether each remains in post at later snapshot; exact appointment day where not stated |
+| SRC-SA-MANAGERS-202627 | Serie A 2026/27 | Lega Serie A | https://www.legaseriea.it/serie-a/news/gli-allenatori-della-serie-a-enilive-2026-27 | Official manager overview published 3 Jul 2026; describes the 20-coach line-up and named appointments/continuations | Manager/club source-date candidate discovery | Whether each remains in post at later snapshot; exact tenure dates where not stated |
 
 ## 2. Retrieval observations and caution flags
 
@@ -112,3 +115,14 @@ The follow-up runs on the corrected PL source-record mapping also completed SUCC
 - Both ran on final candidate-intake commit `402ea23cf4ff0ca397a65bbb5578fbc7eddbd139`.
 
 The final tested head therefore has passing intake validation and full Card Seasons tests. The earlier 79/79 test count remains the full unit-test result from run #390; runs #392/#393 reconfirmed the final corrected source ID mapping.
+
+
+## 8. Personnel source extraction snapshot
+
+- Premier League manager overview: 20 manager/club candidate pairs from the official 5 August 2026 article.
+- Serie A manager overview: 20 manager/club candidate pairs from the official 3 July 2026 article.
+- Total manager candidate pairs committed: 40.
+- Premier League official squad-list article: identified as a source, published 3 September 2026, but player rows have not yet been ingested.
+- LALIGA, Bundesliga, Serie A and Ligue 1 player registration sources remain open discovery tasks.
+
+The 40 manager rows are source-date snapshots only. They are not asserted to be the current incumbents on 24 December 2026. Exact tenure dates are retained only where the source states them; all month-only/unknown dates remain unresolved.
