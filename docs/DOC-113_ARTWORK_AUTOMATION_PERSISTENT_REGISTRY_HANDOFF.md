@@ -591,3 +591,93 @@ Remaining:
 - Final visual QA and prototype approval.
 - Ten independent verified player assets/previews.
 - 100/1k/10k/100k throughput, storage, memory and cost benchmarks.
+
+
+---
+
+## 17. ADDENDUM – AUDITABLE HUMAN REVIEW AND APPROVAL GATE
+
+Implementation added after the quality-diagnostics milestone.
+
+Files:
+- `tools/card_seasons/artwork_pipeline_registry.py`
+- `tools/card_seasons/tests/test_artwork_pipeline_registry.py`
+
+Registry schema version:
+2
+
+New table:
+`review_decisions`
+
+Each review record captures:
+- Reviewer identifier.
+- Review timestamp.
+- Evidence references (JSON).
+- Explicit checklist (JSON).
+- Decision: approved / rejected / needs_changes.
+- Rationale.
+- Policy version.
+- Creation timestamp.
+
+New functions:
+- `submit_review(...)`
+- `review_history(database, asset_id)`
+
+Approval checklist requires explicit boolean values for:
+- player_identity
+- club_or_national_team
+- match_or_event
+- exact_moment
+- doc095_visual_quality
+- source_integrity
+
+An approved decision is refused unless all six checks are true and evidence,
+reviewer, timestamp, rationale and policy version are present.
+
+Production-gated stages:
+- rendition_generation
+- production_card_render
+- final_visual_qa
+
+Both enqueue and worker claim enforce the current asset state
+`approved_for_prototype`. If an asset is moved back to `needs_changes` or
+`rejected`, queued gated jobs cannot be claimed. The audit history is retained.
+
+Important:
+- The code records a human decision; it cannot establish whether a human actually
+  inspected the source evidence.
+- Never fabricate reviewer identities, evidence or checklist values.
+- This gate is not a replacement for DOC-095 or the human visual review.
+- Technical quality diagnostics never count as identity/event approval.
+
+Regression tests cover:
+- Production stage denied before approval.
+- Incomplete approval checklist rejected.
+- Successful review stored with evidence and policy version.
+- Production job allowed after explicit approval.
+- Worker claim rechecks current approval after a later needs_changes decision.
+
+## 18. MANDATORY USER TEST GATE BEFORE SCALE OPTIMIZATION
+
+The user explicitly requires a test milestone immediately BEFORE beginning
+optimization for automated processing at hundreds-of-thousands scale.
+
+Do not begin that scale-optimization phase until this milestone is completed:
+
+1. Generate 10 actual player-card images.
+2. Select 10 random player/season combinations from valid repository-supported
+   player and season taxonomy; do not invent season labels or player attributes.
+3. Use real, verified player photographs and DOC-095-compliant artwork.
+4. Produce 10 distinct rendered card images, not layout-only mockups or ten
+   recolors of one player.
+5. Present all 10 previews to the user for visual testing and feedback.
+6. Record which images pass/fail, requested corrections and accepted standards.
+7. Use that feedback to lock the production template and QA acceptance criteria.
+
+This is a hard sequencing gate:
+finish the 10-image user test FIRST; only then start 100k-scale optimization,
+throughput engineering and large-batch performance benchmarks.
+
+Do not mistake existing Messi/MSN layout studies for these 10 deliverables.
+Do not claim the milestone complete until ten actual player-card image files
+exist and have been shown to the user.
