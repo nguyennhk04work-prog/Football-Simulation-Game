@@ -1,7 +1,7 @@
 # DOC-009 — Danh mục tài liệu chuẩn của dự án
 
 - **Mã tài liệu:** DOC-009
-- **Phiên bản:** 1.5.36
+- **Phiên bản:** 1.5.37
 - **Trạng thái:** ĐÃ XÁC MINH
 - **Ngày cập nhật:** 2026-12-24
 - **Định nghĩa:** Danh mục tra cứu tài liệu chính thức trong kho dự án.
@@ -187,3 +187,6 @@ Các tài liệu DOC-017 đến DOC-043 là hồ sơ phân tích/kiểm thử b�
 
 
 - Thêm artwork duplicate scanner: SHA-256 exact duplicate grouping và 64-bit dHash perceptual candidate detection, báo cáo JSON, không tự xóa hoặc sửa ảnh. Có threshold và chế độ fail tùy chọn; perceptual match cần người duyệt.
+
+
+- Artwork Discovery V1: công cụ tìm ảnh tự động qua Wikimedia Commons và Openverse (OAuth credentials tùy chọn), xếp hạng metadata heuristic, tải ứng viên vào inbox, kiểm tra HTTPS/host/MIME/size/full decode, SHA-256 và ghi metadata theo artwork schema. Mọi kết quả giữ status=candidate và review flags=false; không tự xác nhận đúng cầu thủ/khoảnh khắc.
