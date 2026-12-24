@@ -179,6 +179,10 @@ def claim_job(database, worker_id, lease_seconds=300, now=None):
             SELECT * FROM jobs
             WHERE status IN ('pending','retry') AND available_at <= ?
               AND attempts < max_attempts
+              AND (stage NOT IN ('rendition_generation','production_card_render','final_visual_qa')
+                   OR EXISTS (SELECT 1 FROM assets
+                             WHERE assets.asset_id=jobs.asset_id
+                               AND assets.review_status='approved_for_prototype'))
             ORDER BY available_at, created_at, job_id LIMIT 1
         """, (now,)).fetchone()
         if row is None:
