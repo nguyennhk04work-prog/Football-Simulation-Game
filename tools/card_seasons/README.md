@@ -419,3 +419,13 @@ python tools/card_seasons/run_artwork_registry_worker.py \
 ```
 
 The current worker executes only `candidate_intake_validation` (path, checksum, full image decode and dimensions) and routes `identity_event_manual_review` to the manual-review queue. It never verifies identity/event or approves an asset. Unsupported stages fail closed. Long-running future handlers must renew their worker lease with `renew_lease`; expired leases are recovered and retried.
+
+
+The bounded registry worker also executes `quality_diagnostics` using the existing
+`analyze_artwork_quality.py` module. This stage recomputes the source checksum,
+runs deterministic photographic diagnostics, and stores the report in the job
+output. It always keeps `reviewRequired=true`, `identityVerified=false`,
+`momentVerified=false`, and `approvalGranted=false`. It is a technical
+diagnostic only; it does not select a crop, segment a player, or approve art.
+Discovery intake enqueues this diagnostic alongside the manual identity/event
+review job.
