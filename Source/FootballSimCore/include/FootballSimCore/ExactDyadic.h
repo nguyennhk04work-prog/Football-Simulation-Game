@@ -116,7 +116,7 @@ struct NumericalResult {
         }
         const std::size_t lhsBits = significandBitLength(lhs.significand);
         const std::size_t rhsBits = significandBitLength(rhs.significand);
-        if (lhsBits > limits.maxSignificandBits || rhsBits > limits.maxSignificandBits - lhsBits) {
+        if (lhsBits > limits.maxSignificandBits || rhsBits - 1U > limits.maxSignificandBits - lhsBits) {
             return {{}, NumericalError::ResourceLimitExceeded};
         }
         BigInt product = lhs.significand * rhs.significand;
