@@ -127,7 +127,7 @@ void testCommandValidation() {
 }
 void testRuntimeDribbleCommandStartsBallCarry() {
     MatchState state = makeState();
-    state.ball.sphere.center = {0.72, 0.0, 0.11};
+    state.ball.sphere.center = {0.72, 0.0, 0.5};
     state.ball.velocity = {2.0, 0.0, 0.0};
     state.players.front().motion.velocity = {2.0, 0.0};
     state.possession.playerId = state.players.front().id;
