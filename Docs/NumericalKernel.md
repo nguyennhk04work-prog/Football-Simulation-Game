@@ -68,7 +68,7 @@ The CMake test suite includes dedicated decoder, exact-dyadic, and encoder targe
 - all four rounding modes and important subnormal/normal/overflow boundaries;
 - invalid enum values and resource-limit boundaries.
 
-The CI workflow builds with C++20 and strict compiler warnings and runs the repository CTest suite. A green CI run validates only the exact commit checked out by that run.
+The CI workflow builds with C++20 and strict compiler warnings and runs the repository CTest suite. Changes to this contract document also trigger the numerical CI workflow. A green CI run validates only the exact commit checked out by that run.
 
 ## Known limitations / integration gates
 
