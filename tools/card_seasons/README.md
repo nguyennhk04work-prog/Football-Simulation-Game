@@ -255,3 +255,8 @@ python tools/card_seasons/write_artwork_sidecar.py --asset-root ./assets --image
 ```
 
 The sidecar records decoded dimensions, file format and SHA-256, but always sets `status=candidate` and all human review flags to false. It does not approve assets. Validate with `validate_artwork_schema.py` and `validate_artwork_asset.py` before catalog use.
+
+
+## Artwork Automation V2 verification
+
+GitHub Actions run #60 completed successfully: compileall passed, the Draft 2020-12 schema check passed, and all 47 artwork unit tests passed. The sidecar generator is tested against the project schema for both composition modes. This is software/regression validation only; real-photo segmentation quality and human artwork review remain outstanding.
