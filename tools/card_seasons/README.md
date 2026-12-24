@@ -480,3 +480,18 @@ python tools/card_seasons/run_artwork_registry_worker.py \
 ```
 
 The queue fingerprint binds the source SHA-256, the pinned `u2net_human_seg` model, processor version and DOC-104 policy. The worker writes a grayscale proposal under `mask_proposals/<asset-id>/` and ends the job in `manual_review`. The proposal output records source/mask checksums and explicitly states that identity is unverified, the target player is not selected, and approval is false. It never modifies the master or creates an alpha cutout. If the optional rembg/ONNX dependency is unavailable, the job is retried rather than silently skipped. A human must select/refine the subject mask using the local review tool before `process_artwork.py isolated_cutout` can be used.
+
+
+## Approval-gated production card render and final QA (DOC-115)
+
+The registry worker now connects approval -> renditions -> production card render -> final automated QA. Production rendering requires audited `approved_for_prototype` status and verified `presentation.playerName` plus `presentation.seriesLabel` in the artwork metadata. These values must come from reviewed source-of-truth evidence; the worker will not substitute IDs or invent a season label.
+
+Optional presentation fields are `clubLabel`, `subtitle`, `eventLabel`, `dateLabel`, `layout`, and `palette`. The JSON Schema restricts layout and palette to supported renderer enums.
+
+Run the worker repeatedly to process the deterministic chain:
+
+```bash
+python tools/card_seasons/run_artwork_registry_worker.py --db ./artwork_assets/registry.sqlite3 --asset-root ./artwork_assets --worker-id card-worker-01 --max-jobs 100
+```
+
+The card is written to `cards/<asset-id>/player-card.png`. Final QA verifies decode and exact 1200x1800 RGB PNG profile, then records checksum and image diagnostics. Automated QA completion does not approve identity, moment, or visual composition: `humanVisualReviewRequired=true`, `approvalGranted=false`. Human review remains mandatory.
