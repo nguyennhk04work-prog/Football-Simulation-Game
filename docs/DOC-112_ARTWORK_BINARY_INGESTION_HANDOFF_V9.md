@@ -1,7 +1,7 @@
 # DOC-112 — Artwork binary ingestion handoff (V9)
 
 - **Document ID:** DOC-112
-- **Version:** 1.11.0
+- **Version:** 1.12.0
 - **Date:** 2026-12-24
 - **Status:** 3200PX OFFICIAL RENDITION INGESTED AND REMOTE LFS VERIFIED — CANDIDATE ONLY
 - **Branch:** `feat/artwork-binary-ingestion-runner-v9`
@@ -353,3 +353,47 @@ Next visual iteration should gather owner feedback on: artwork panel size, card 
 - Preserve immutable source masters and traceable derivatives.
 - Do not claim a candidate is approved, a Getty binary acquired, or scale readiness proven without corresponding evidence.
 - Keep PR #62 open and draft unless the owner explicitly requests merge.
+
+
+## 21. Handoff refresh — latest PR head and post-handoff CI (2026-12-24 16:21 +07)
+
+### Repository state verified after DOC-112 v1.11.0
+- Repository: https://github.com/nguyennhk04work-prog/Football-Simulation-Game
+- Branch: `feat/artwork-binary-ingestion-runner-v9`
+- PR #62: https://github.com/nguyennhk04work-prog/Football-Simulation-Game/pull/62
+- Latest PR head at this verification: `51e6ac707e595edf68d7bb585a9dc7aac8b11222`.
+- PR state: OPEN / DRAFT / NOT MERGED; mergeable reported true by GitHub.
+- The earlier Section 20 head reference `f972926f6520fddb22d982ac3d9c0792b48efbc1` is now superseded by the documentation-refresh commit above.
+- DOC-112 v1.11.0 was fetched from the branch and confirmed to contain Sections 19–20, including the V3 rejection and V4 working-layout decision.
+
+### Latest CI verification on the current PR head
+- Workflow run: https://github.com/nguyennhk04work-prog/Football-Simulation-Game/actions/runs/51554443403
+- Run ID: `51554443403`; run number 196; conclusion: SUCCESS.
+- Head SHA: `51e6ac707e595edf68d7bb585a9dc7aac8b11222`.
+- All four jobs passed:
+  - `artwork-validator`
+  - `msn-candidate-binary-probe`
+  - `card-preview-render`
+  - `messi-card-layout-studies`
+- The binary probe re-downloaded and verified both official FC Barcelona LFS renditions from the remote branch; checksum checks passed.
+- Artifact `messi-player-card-layout-studies-v2`: ID `17754177942`, 3,471,290 bytes, SHA-256 digest `ea55717c938a52ffb7675d297c032d699fea033ac5d4bef06b7ec5b555e6e178`, retention through 2027-01-23.
+- The artifact was downloaded and `messi-focal.png` visually inspected again. Messi remains the clear individual subject; his head and upper body are intact, Neymar remains a supporting participant, and Suárez is outside the tighter focal crop. This reproduces the V4 working composition on the latest PR head.
+- Separate contextual-group study remains available for reference; it is not the selected individual-card composition.
+- Latest first-preview artifact: `msn-moment-player-card-preview`, ID `17754828749`, 1,382,488 bytes, SHA-256 digest `b109f4c104d6d8e5f451d1d896573e079b6255db4103493929158391c1d6892a`.
+- Getty public-preview comparison artifact: ID `17754622148`; no claim of a newly acquired Getty full-resolution binary is made.
+
+### Current decision and outstanding gates
+- V4 remains the working layout baseline; V3 remains rejected due to head clipping.
+- Candidate A remains `candidate_not_approved`. The successful latest CI and repeated visual inspection do not constitute owner approval.
+- Still outstanding: explicit DOC-095 human source/crop approval, creation of a separate traceable derivative from the immutable 3200px master, DOC-102 QA on that derivative, and PSCIS mapping to the existing player/season/card variant.
+- No generated/reconstructed player imagery has been used.
+- No Unreal integration has started.
+- The duplicate detector's BK-tree implementation is still not proven ready for 100k+ image corpora; persistent indexing, incremental resume, bounded ingestion, parallel hashing and representative benchmarks remain future work.
+
+### Handoff operating instructions
+1. Continue from PR #62 at head `51e6ac707e595edf68d7bb585a9dc7aac8b11222`; do not merge without explicit owner instruction.
+2. Treat the latest V4 focal study as the composition reference, not as approved production artwork or final crop metadata.
+3. Do not redo V1–V4 exploration unless a concrete DOC-095 issue is found. Move to the actual derivative/provenance and QA gates.
+4. Keep source masters immutable and record both source and derivative checksums.
+5. After the artwork approval gates, return to the automated discovery/ingestion pipeline with the scale target of hundreds of thousands of images. Do not claim scalability until benchmark evidence exists.
+6. PR description currently still contains an older DOC-112 v1.7.0 summary; synchronize its description before any review request, while preserving OPEN / DRAFT status.
