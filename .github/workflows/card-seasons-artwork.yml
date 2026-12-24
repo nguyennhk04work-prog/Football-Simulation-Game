@@ -94,7 +94,7 @@ jobs:
               raise SystemExit("Unexpected source host in artifact manifest")
           print(json.dumps({"sha256": digest, "sizeBytes": len(payload), "image": facts}, indent=2))
           PY
-      - name: Commit candidate source master and intake manifest
+      - name: Stage candidate source master and intake manifest
         shell: bash
         run: |
           set -euo pipefail
@@ -105,9 +105,14 @@ jobs:
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git add "$target"
-          if git diff --cached --quiet; then
-            echo "Candidate source master and manifest are already current."
-          else
+          if ! git diff --cached --quiet; then
             git commit -m "artwork: ingest MSN 2015 contextual-group candidate"
             git push origin "HEAD:refs/heads/${GITHUB_HEAD_REF}"
           fi
+      - name: Upload Git LFS object explicitly
+        shell: bash
+        run: |
+          set -euo pipefail
+          git lfs version
+          git lfs install --local
+          git lfs push origin "refs/heads/${GITHUB_HEAD_REF}"
