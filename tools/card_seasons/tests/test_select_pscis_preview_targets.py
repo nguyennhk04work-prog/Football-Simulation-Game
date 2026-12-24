@@ -15,7 +15,9 @@ def fixture():
         profiles.append({"seasonProfileId":sid,"playerId":pid,"seasonLabel":f"Season {i}",
                          "profileStatus":"verified","seasonEvidence":["https://example.org/season"]})
         variants.append({"cardVariantId":vid,"seasonProfileId":sid,"variantLabel":f"Variant {i}",
-                         "variantStatus":"verified","variantEvidence":["https://example.org/variant"]})
+                         "variantStatus":"verified","variantEvidence":["https://example.org/variant"],
+                         "artworkMomentBrief":f"Verified match moment {i}",
+                         "momentEvidence":["https://example.org/moment"]})
     return {"schemaVersion":"1.0.0","players":players,"seasonProfiles":profiles,"cardVariants":variants}
 
 
@@ -56,6 +58,19 @@ class PscisPreviewSelectorTests(unittest.TestCase):
         data["cardVariants"] = data["cardVariants"][:5]
         with self.assertRaisesRegex(ValueError, "at least 10 distinct verified players"):
             select_targets(data, 10, 1)
+
+    def test_rejects_missing_exact_moment_evidence(self):
+        data = fixture()
+        del data["cardVariants"][0]["momentEvidence"]
+        del data["cardVariants"][0]["artworkMomentBrief"]
+        errors = validate_pscis_export(data)
+        self.assertTrue(any("specific artworkMomentBrief" in x for x in errors))
+        self.assertTrue(any("momentEvidence" in x for x in errors))
+
+    def test_selected_target_carries_exact_moment_evidence(self):
+        selected = select_targets(fixture(), 10, 42)
+        self.assertTrue(all(x["moment"].startswith("Verified match moment") for x in selected))
+        self.assertTrue(all(x["momentEvidence"] == ["https://example.org/moment"] for x in selected))
 
     def test_rejects_duplicate_ids(self):
         data = fixture()
