@@ -9,3 +9,13 @@
 | DOC-112 | DOC-112_GOALKEEPER_MATCH_RESULT_M6.md | Thủ môn bắt/đẩy bóng, tỷ số, hai hiệp, nghỉ giữa hiệp và kết quả trận đấu | IMPLEMENTED — CI PASS (18/18, commit f0fe2f4) |
 | DOC-113 | DOC-113_TACTICAL_AI_M7.md | Đội hình 4-3-3, di chuyển hỗ trợ, pressing, chọn chuyền/sút/rê bóng và sinh lệnh chiến thuật | IMPLEMENTED — CI PASS (19/19, commit 2777970) |
 | DOC-114 | DOC-114_MATCH_RULES_REFEREE_M8.md | Bóng ngoài sân, ném biên, phạt góc, phát bóng lên, phạm lỗi, đá phạt, thẻ phạt, luật lợi thế và việt vị cơ bản | IMPLEMENTED CANDIDATE — FINAL HEAD CI PENDING |
+
+
+## 6. Tài liệu hoàn thiện dữ liệu mùa thẻ — 2026-12-24
+
+| Mã | Tệp | Nội dung | Trạng thái |
+|---|---|---|---|
+| DOC-119 | DOC-119_SEASON_DATA_AUTHORITY_AND_READINESS_AUDIT.md | Audit thẩm quyền, trạng thái sẵn sàng dữ liệu mùa thẻ, AUD-002 và độ phủ kỹ thuật W1; xác nhận phạm vi ưu tiên DEC-024/025 | AUDIT REPOSITORY — DOMAIN ACCEPTANCE STILL REQUIRED |
+
+Tài liệu điều phối:
+- `docs/card_seasons/SEASON_DATA_COMPLETION_MASTER_PLAN_V1.md` — kế hoạch hoàn thiện dữ liệu theo DEC-024/025; chưa phải tuyên bố dữ liệu đã được populate hoặc nghiệm thu.
