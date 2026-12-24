@@ -94,15 +94,18 @@ int main() {
         std::cerr << "Goal payload was not preserved\n";
         return 1;
     }
-    if (events[6].actorId != 3U || events[7].actorId != 3U ||
-        events[8].actorId != 3U || events[8].targetId != 4U ||
-        events[9].actorId != 9U || events[10].actorId != 10U ||
-        events[10].targetId != 3U || !events[10].flag ||
-        events[10].teamId != 1U || events[10].targetId != 10U ||
+    if (events[5].actorId != 3U ||
+        events[6].actorId != 3U ||
+        events[7].actorId != 3U || events[7].targetId != 4U ||
+        events[8].actorId != 9U ||
+        events[9].actorId != 10U || events[9].targetId != 3U ||
+        !events[9].flag ||
+        events[10].actorId.has_value() || events[10].targetId != 10U ||
+        events[10].teamId != 1U ||
         events[10].code != static_cast<int>(MatchRestartType::CornerKick) ||
         events[11].actorId != 6U || events[11].targetId != 5U ||
         events[11].teamId != 1U || !events[11].flag) {
-        std::cerr << "Action/restart actor, target or team payload was not preserved\n";
+        std::cerr << "Action/restart actor, target or team payload was not preserved\\n";
         return 1;
     }
 
