@@ -14,6 +14,7 @@ using footballsim::numerics::subtractExact;
 using footballsim::numerics::multiplyExact;
 using footballsim::numerics::fusedMultiplyAddExact;
 using footballsim::numerics::normalize;
+using footballsim::numerics::normalizeExact;
 
 namespace {
 BigInt scaleByPowerOfTwo(BigInt value, const std::size_t shift) {
@@ -38,6 +39,36 @@ int main() {
     const auto normalized = normalize({-40, -7, false});
     expect(normalized.significand == -5, "normalization removes trailing binary zeros");
     expect(normalized.exponent2 == -4, "normalization transfers zeros into exponent");
+    const ResourceLimits normalizationLimits{16U, 8U, 8U};
+    const auto boundedPositive = normalizeExact({40, -7, false}, normalizationLimits);
+    expect(boundedPositive.hasValue() && boundedPositive.value.significand == 5 &&
+               boundedPositive.value.exponent2 == -4,
+           "bounded normalization canonicalizes positive significand");
+    const auto boundedNegative = normalizeExact({-40, -7, false}, normalizationLimits);
+    expect(boundedNegative.hasValue() && boundedNegative.value.significand == -5 &&
+               boundedNegative.value.exponent2 == -4,
+           "bounded normalization canonicalizes negative significand");
+    const auto boundedNegativeZero = normalizeExact({0, 999999, true}, normalizationLimits);
+    expect(boundedNegativeZero.hasValue() && boundedNegativeZero.value.significand == 0 &&
+               boundedNegativeZero.value.exponent2 == 0 && boundedNegativeZero.value.negativeZero,
+           "bounded normalization canonicalizes zero and preserves its sign");
+    const auto boundedPositiveZero = normalizeExact({0, -999999, false}, normalizationLimits);
+    expect(boundedPositiveZero.hasValue() && !boundedPositiveZero.value.negativeZero,
+           "bounded normalization accepts zero regardless of irrelevant exponent");
+    const auto normalizationSignificandLimit = normalizeExact({256, 0, false}, normalizationLimits);
+    expect(normalizationSignificandLimit.error == NumericalError::ResourceLimitExceeded,
+           "bounded normalization rejects significand exceeding configured bit cap");
+    const auto normalizationExponentLimit = normalizeExact({1, 256, false}, normalizationLimits);
+    expect(normalizationExponentLimit.error == NumericalError::ResourceLimitExceeded,
+           "bounded normalization rejects exponent exceeding configured bit cap");
+    const ResourceLimits normalizationGrowthLimit{16U, 8U, 7U};
+    const auto normalizationExponentGrowth = normalizeExact({8, 127, false}, normalizationGrowthLimit);
+    expect(normalizationExponentGrowth.error == NumericalError::ResourceLimitExceeded,
+           "bounded normalization checks exponent growth caused by removed trailing zeros");
+    const auto normalizationExactBoundary = normalizeExact({8, 120, false}, normalizationGrowthLimit);
+    expect(normalizationExactBoundary.hasValue() && normalizationExactBoundary.value.significand == 1 &&
+               normalizationExactBoundary.value.exponent2 == 123,
+           "bounded normalization accepts canonical exponent exactly at configured bit cap");
 
     const auto sum = addExact({3, -1, false}, {1, -1, false});
     expect(sum.hasValue(), "exact addition succeeds");
