@@ -1,0 +1,69 @@
+{
+  "$schemaFile": "player_season_profile.schema.json",
+  "schemaVersion": "1.0.0",
+  "profileId": "psp-example-2007-08",
+  "playerId": "player-example-001",
+  "seasonId": "season-2007-08",
+  "scope": "season",
+  "status": "draft",
+  "identity": {
+    "teamContext": [
+      {
+        "teamId": "club-example",
+        "teamType": "club",
+        "competitionId": "competition-example",
+        "validFrom": "2007-08-01",
+        "validTo": "2008-06-30"
+      }
+    ],
+    "primaryPosition": "FW",
+    "roleLabels": [
+      "wide-forward"
+    ]
+  },
+  "purpose": {
+    "purposeKey": "historical_season",
+    "statement": "Illustrative schema fixture only; not a factual player profile or production data.",
+    "strengths": [
+      {
+        "claim": "Illustrative evidence-backed strength placeholder.",
+        "evidenceRefs": [
+          "evidence-example-1"
+        ],
+        "confidence": "provisional"
+      }
+    ],
+    "limitations": [
+      {
+        "claim": "Illustrative evidence-backed limitation placeholder.",
+        "evidenceRefs": [
+          "evidence-example-2"
+        ],
+        "confidence": "provisional"
+      }
+    ],
+    "useCases": [
+      "Illustrative tactical use case"
+    ],
+    "counterContexts": [
+      "Illustrative counter context"
+    ],
+    "nearestComparisonProfileId": "psp-example-comparison"
+  },
+  "dnaMappings": [
+    {
+      "groupKey": "movement",
+      "taxonomyVersion": "DOC-011-1.0.1",
+      "identityClaim": "Illustrative movement identity claim.",
+      "behaviorHypothesis": "Illustrative behavior hypothesis, not a gameplay modifier.",
+      "evidenceRefs": [
+        "evidence-example-1"
+      ],
+      "confidence": "provisional",
+      "reviewStatus": "draft",
+      "approvedAttributeKeys": []
+    }
+  ],
+  "provenanceBundleId": "bundle-example",
+  "dataVersion": 1
+}
