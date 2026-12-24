@@ -1,0 +1,126 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "urn:football-simulation-game:card-seasons:evidence-record:1.0.0",
+  "title": "Season Identity Evidence Record",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schemaVersion",
+    "evidenceId",
+    "subjectType",
+    "subjectId",
+    "claim",
+    "source",
+    "confidence",
+    "reviewStatus"
+  ],
+  "properties": {
+    "schemaVersion": {
+      "const": "1.0.0"
+    },
+    "evidenceId": {
+      "type": "string",
+      "minLength": 1
+    },
+    "subjectType": {
+      "enum": [
+        "player",
+        "manager",
+        "team",
+        "competition",
+        "season"
+      ]
+    },
+    "subjectId": {
+      "type": "string",
+      "minLength": 1
+    },
+    "claim": {
+      "type": "string",
+      "minLength": 5
+    },
+    "source": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "sourceType",
+        "publisher",
+        "locator",
+        "accessedAt",
+        "scopeNote"
+      ],
+      "properties": {
+        "sourceType": {
+          "enum": [
+            "official_record",
+            "match_video",
+            "tracking_data",
+            "statistics",
+            "contemporary_report",
+            "tactical_analysis",
+            "archive",
+            "other"
+          ]
+        },
+        "publisher": {
+          "type": "string",
+          "minLength": 1
+        },
+        "locator": {
+          "type": "string",
+          "minLength": 1
+        },
+        "publicationDate": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "format": "date"
+        },
+        "eventDate": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "format": "date"
+        },
+        "accessedAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "scopeNote": {
+          "type": "string",
+          "minLength": 3
+        }
+      }
+    },
+    "confidence": {
+      "enum": [
+        "verified",
+        "supported",
+        "provisional",
+        "unavailable",
+        "rejected"
+      ]
+    },
+    "reviewStatus": {
+      "enum": [
+        "unreviewed",
+        "accepted",
+        "rejected"
+      ]
+    },
+    "reviewerId": {
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "notes": {
+      "type": [
+        "string",
+        "null"
+      ]
+    }
+  }
+}
