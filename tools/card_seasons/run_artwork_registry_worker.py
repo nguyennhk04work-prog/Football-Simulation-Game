@@ -13,7 +13,12 @@ from pathlib import Path
 from PIL import Image
 import importlib.util
 
-QUALITY_SPEC = importlib.util.spec_from_file_location(\n    "analyze_artwork_quality", Path(__file__).with_name("analyze_artwork_quality.py"))\nQUALITY = importlib.util.module_from_spec(QUALITY_SPEC)\nQUALITY_SPEC.loader.exec_module(QUALITY)\n\nfrom artwork_pipeline_registry import (
+QUALITY_SPEC = importlib.util.spec_from_file_location(
+    "analyze_artwork_quality", Path(__file__).with_name("analyze_artwork_quality.py"))
+QUALITY = importlib.util.module_from_spec(QUALITY_SPEC)
+QUALITY_SPEC.loader.exec_module(QUALITY)
+
+from artwork_pipeline_registry import (
     claim_job, connect, finish_job, initialize, renew_lease,
 )
 
