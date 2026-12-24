@@ -1,7 +1,7 @@
 # DOC-009 — Danh mục tài liệu chuẩn của dự án
 
 - **Mã tài liệu:** DOC-009
-- **Phiên bản:** 1.5.40
+- **Phiên bản:** 1.5.41
 - **Trạng thái:** ĐÃ XÁC MINH
 - **Ngày cập nhật:** 2026-12-24
 - **Định nghĩa:** Danh mục tra cứu tài liệu chính thức trong kho dự án.
@@ -200,3 +200,7 @@ Các tài liệu DOC-017 đến DOC-043 là hồ sơ phân tích/kiểm thử b�
 | DOC-100 | DOC-100_ARTWORK_RENDITION_GENERATION_CONTRACT.md | Hợp đồng sinh thumbnail/card/hero không phá hủy master, crop theo focalPoint/cropRect, deterministic output và manifest checksum | IMPLEMENTED CANDIDATE — CI VALIDATION REQUIRED |
 
 - Artwork Rendition Generator V1: `tools/card_seasons/generate_artwork_renditions.py`; sinh thumbnail/card/hero, giữ master nguyên vẹn, không upscale, crop theo focal point, manifest SHA-256. Tests tại `tools/card_seasons/tests/test_generate_artwork_renditions.py`.
+
+| DOC-101 | DOC-101_BATCH_ARTWORK_DISCOVERY_AND_CATALOG.md | Batch discovery cho Player/Manager Card Targets, catalog PSCIS read-model và exact-match resolver; không substitute sai identity/variant | IMPLEMENTED CANDIDATE — CI VALIDATION REQUIRED |
+
+- Artwork Library automation V1: batch discovery JSON cho Player/Manager, read-only asset catalog, exact subject/profile/variant resolver, chỉ resolve asset approved/imported có file thực; candidate không tự được dùng. Chưa nối PSCIS database hoặc Unreal runtime.
