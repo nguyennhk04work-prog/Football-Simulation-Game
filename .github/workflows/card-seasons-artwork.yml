@@ -45,8 +45,12 @@ jobs:
   msn-candidate-binary-probe:
     if: github.event_name == 'pull_request' && github.head_ref == 'feat/artwork-binary-ingestion-runner-v9'
     runs-on: ubuntu-latest
+    permissions:
+      contents: write
     steps:
       - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.head_ref }}
       - uses: actions/setup-python@v5
         with:
           python-version: "3.12"
@@ -112,3 +116,20 @@ jobs:
           path: msn-candidate-artifact/
           if-no-files-found: error
           retention-days: 7
+      - name: Commit candidate source master and intake manifest
+        shell: bash
+        run: |
+          set -euo pipefail
+          target="artwork/candidates/msn-2015-atletico-arm-in-arm-fcbarcelona"
+          mkdir -p "$target"
+          cp msn-candidate-artifact/msn-2015-atletico-arm-in-arm-fcbarcelona.jpg "$target/"
+          cp msn-candidate-artifact/manifest.json "$target/source_manifest.json"
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add "$target"
+          if git diff --cached --quiet; then
+            echo "Candidate source master and manifest are already current."
+          else
+            git commit -m "artwork: ingest MSN 2015 contextual-group candidate"
+            git push origin "HEAD:refs/heads/${GITHUB_HEAD_REF}"
+          fi
