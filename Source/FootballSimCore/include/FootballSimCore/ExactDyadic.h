@@ -69,9 +69,15 @@ struct NumericalResult {
             return {{0, 0, lhs.negativeZero && rhs.negativeZero}, NumericalError::None};
         }
         if (lhs.significand == 0) {
+            if (significandBitLength(rhs.significand) > limits.maxSignificandBits) {
+                return {{}, NumericalError::ResourceLimitExceeded};
+            }
             return {normalize(rhs), NumericalError::None};
         }
         if (rhs.significand == 0) {
+            if (significandBitLength(lhs.significand) > limits.maxSignificandBits) {
+                return {{}, NumericalError::ResourceLimitExceeded};
+            }
             return {normalize(lhs), NumericalError::None};
         }
 
