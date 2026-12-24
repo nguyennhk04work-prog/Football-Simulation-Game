@@ -217,3 +217,6 @@ These decisions define the first delivery tranche; they do not mean the league r
 
 
 DOC-120 `docs/DOC-120_INITIAL_SEASON_DATA_SCOPE_REGISTER_V1.md` operationalizes this first tranche into an auditable inclusion/exclusion register. It is an implementation-scope draft: exact source cut-off, roster eligibility, transfer intervals, position/role vocabulary and caretaker-manager rules remain explicit unresolved fields and must not be silently defaulted.
+
+
+DOC-121 `docs/DOC-121_OFFICIAL_SOURCE_REGISTER_2026_27.md` records the official league source discovery anchors for the five DEC-024 competitions. These are dynamic discovery/provenance sources, not a verified roster dataset; every captured claim still requires timestamped evidence and review.
