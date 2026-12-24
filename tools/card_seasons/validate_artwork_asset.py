@@ -42,8 +42,8 @@ def validate(data, root):
         try:
             with path.open("rb") as f: header = f.read(32)
             dims = None
-            if header.startswith(b"\\x89PNG\\r\\n\\x1a\\n") and len(header) >= 24: dims = struct.unpack(">II", header[16:24])
-            elif header[:3] == b"\\xff\\xd8\\xff":
+            if header.startswith(b"\x89PNG\r\n\x1a\n") and len(header) >= 24: dims = struct.unpack(">II", header[16:24])
+            elif header[:3] == b"\xff\xd8\xff":
                 # JPEG dimensions are checked by the image pipeline; avoid a partial parser here.
                 warnings.append("JPEG header recognized; dimensions require image-inspection stage")
             elif header[:4] == b"RIFF" and header[8:12] == b"WEBP":
