@@ -14,7 +14,7 @@
 
 - **Domain:** sở hữu semantics và invariants của Player/Manager, Season Profile, Card Variant, Card Inventory.
 - **Application:** cung cấp query/read models và command endpoints; áp dụng SaveProfile context và quyền truy cập.
-- **Asset service/infrastructure:** resolve asset ID, availability, rights status và rendition metadata.
+- **Asset service/infrastructure:** resolve asset ID, availability, availability/source status và rendition metadata.
 - **Presentation:** render view models, điều hướng và phát command qua application boundary.
 - Presentation không đọc persistence trực tiếp, không tự join PSCIS, không tính OVR/attributes/tactical effect, không tự thay đổi ownership.
 
@@ -109,14 +109,14 @@ No direct mutation of domain object or local fake success state.
 
 Artwork is referenced by stable asset ID, not by player identity and not by a guessed filesystem path. Asset descriptor carries:
 - asset ID and revision;
-- source reference and rights state;
+- source reference and availability state;
 - subject/variant association;
 - crop focal point;
 - supported renditions;
 - import/availability state;
 - content hash.
 
-A missing, expired or restricted asset must not silently fall back to another player's photo. Use a neutral placeholder and visible unavailable state as appropriate. Player images must pass DOC-095.
+A missing or removed asset must not silently fall back to another player's photo. Use a neutral placeholder and visible unavailable state as appropriate. Player images must pass DOC-095.
 
 ## 9. State model
 
@@ -128,7 +128,7 @@ Every screen/component must explicitly handle:
 - Offline with cached data.
 - Offline without cached data.
 - Partial asset failure.
-- Rights restricted/expired.
+- Unavailable/removed.
 - Query/action error.
 - Unknown ownership.
 
