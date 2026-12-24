@@ -13,7 +13,7 @@
 - Ảnh được chọn phải khớp với cầu thủ và khoảnh khắc mà mùa thẻ/phiên bản thẻ muốn khắc họa.
 - Ưu tiên ảnh nửa thân người hoặc toàn thân người; tối đa tránh ảnh chân dung/cận mặt đơn thuần.
 - Có thể hậu kỳ phục vụ trình bày thẻ (ví dụ: crop, tách nền, cân sáng/màu và hiệu ứng nền), nhưng không làm sai lệch danh tính, giải phẫu hoặc khoảnh khắc thực tế.
-- Quyền sử dụng ảnh, likeness, trang phục, logo và các tài sản liên quan phải được xác minh riêng trước khi phát hành. Việc ảnh đạt tiêu chí thẩm mỹ không đồng nghĩa có quyền khai thác.
+- Game hiện được phát triển cho mục đích cá nhân theo phạm vi do project owner xác nhận. Kiểm tra/cấp phép quyền ảnh, likeness, trang phục, logo và tài sản liên quan không phải blocker của quy trình lựa chọn artwork hoặc prototype; project owner tự chịu trách nhiệm đánh giá và xử lý nếu phát sinh vấn đề. Không diễn giải điều này thành kết luận miễn trừ pháp lý.
 
 ## 2. Thứ tự ưu tiên lựa chọn ảnh
 
@@ -52,7 +52,7 @@ Sau khi đáp ứng các ưu tiên trên, chọn ảnh có chất lượng tổn
 3. Loại ảnh sai cầu thủ, sai sự kiện hoặc không phù hợp chủ đề trước khi so sánh thẩm mỹ.
 4. So sánh các ảnh còn lại theo thứ tự Ưu tiên 1 → 4; không đảo thứ tự.
 5. Kiểm tra khả năng crop, chất lượng hình ảnh và độ phù hợp với bố cục Player Card.
-6. Ghi nhận nguồn ảnh và xác minh quyền sử dụng trước khi đưa vào bản phát hành.
+6. Ghi nhận nguồn ảnh và thông tin truy xuất nếu có; không yêu cầu hoàn tất rights clearance như điều kiện để tiếp tục phát triển prototype cá nhân.
 
 ## 4. Quan hệ với PSCIS và quản lý asset
 
@@ -69,6 +69,6 @@ DOC-095 khóa thứ tự ưu tiên lựa chọn ảnh do project owner cung cấ
 - Ngân sách hoặc phương thức cấp phép.
 - Kích thước pixel, định dạng file hay chuẩn nén production.
 - Lịch sử phát hành hoặc taxonomy mùa thẻ.
-- Quyền sử dụng thương mại cụ thể cho từng ảnh.
+- Quyền sử dụng thương mại cụ thể cho từng ảnh (nằm ngoài phạm vi blocker của prototype cá nhân hiện tại).
 
 Các nội dung trên cần được xác minh hoặc đặc tả riêng; không được suy diễn từ việc một ảnh đáp ứng tiêu chí lựa chọn.
