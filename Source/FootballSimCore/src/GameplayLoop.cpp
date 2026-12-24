@@ -60,7 +60,7 @@ GameplayFrameResult advanceGameplayFrame(
     std::vector<std::uint64_t> controlledIds;
     controlledIds.reserve(inputs.size());
     for (const auto& entry : inputs) {
-        validateControlledPlayer(initialState, entry.playerId, humanTeamId);
+        (void)validateControlledPlayer(initialState, entry.playerId, humanTeamId);
         if (!currentInputs.emplace(entry.playerId, entry.snapshot).second) {
             throw std::invalid_argument("duplicate controlled player input");
         }
