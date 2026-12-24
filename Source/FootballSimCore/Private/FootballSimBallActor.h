@@ -7,7 +7,7 @@
 class USphereComponent;
 class UStaticMeshComponent;
 
-/** Visual/physical placeholder for the match ball; not yet simulation-authoritative. */
+/** Visual-only ball representation; transform is driven by Simulation Core. */
 UCLASS()
 class AFootballSimBallActor : public AActor
 {

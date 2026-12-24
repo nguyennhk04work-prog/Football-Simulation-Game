@@ -4,16 +4,16 @@
 
 ## Status
 
-The Unreal world subsystem owns the authoritative portable Simulation Core `MatchState` and `GameplayLoopState`. It bootstraps a deterministic 22-player roster, advances the Core fixed-step gameplay loop, accepts the local controller's movement/action snapshot, and synchronizes 22 pawn representations from Core player positions. Unreal Engine 5.9/UBT has not yet been run in this environment.
+The Unreal world subsystem owns authoritative portable Simulation Core `MatchState` and `GameplayLoopState`. It bootstraps 22 players, consumes local controller input, advances the Core fixed-step loop, and synchronizes player and ball presentation actors from Core state. Unreal Engine 5.9/UBT has not been run in this environment.
 
 ## Ownership and coordinate contract
 
 - Simulation Core owns player, ball, score, match clock and gameplay decisions.
-- Unreal Actors are presentation only; pawn floating movement is deactivated once assigned a Simulation player ID.
-- Core coordinates are metres (X/Y); Unreal presentation coordinates are centimetres (X/Y).
+- Unreal Actors are presentation only; player floating movement and ball collision/physics are disabled.
+- Core coordinates are metres; Unreal presentation coordinates are centimetres.
 - Player IDs are 1–22; ball ID is 99.
 - Local human controls player 1 on team 0. All other players remain Tactical AI controlled.
-- Actor transforms are written from Core state every subsystem tick.
+- Player and ball transforms are written from Core state each subsystem tick.
 
 ## Controls
 
@@ -32,17 +32,17 @@ Actions are edge-buffered by GameplayLoop. Through pass, target selection, slidi
 - GameMode spawns pitch, ball, two goals and PlayerStart.
 - Player Pawn provides capsule, placeholder body and follow camera.
 - Match subsystem creates a 22-player Core roster.
-- Match subsystem creates or adopts 22 pawn representations.
+- Match subsystem creates/adopts 22 pawn representations.
 - Human controller sends PlayerInputSnapshot data to Core.
-- Core fixed-step loop is advanced from world ticks.
-- Player pawn transforms are synchronized from Core state.
+- Core fixed-step loop advances from world ticks.
+- Player transforms synchronize from Core player positions and heading.
+- Ball transform synchronizes from Core ball position and velocity.
 - Score and match clock are exposed by subsystem.
 
 ## Not implemented yet
 
-- Ball Actor synchronization from MatchState.
-- Goal-mouth runtime configuration verified against actor geometry.
 - HUD, scoreboard and match clock widgets.
+- Goal event feed and presentation notifications.
 - Player selection / nearest-player switching.
 - Receiver-targeted pass UI.
 - Shot aim reticle and shot direction input.
@@ -56,6 +56,7 @@ Actions are edge-buffered by GameplayLoop. Through pass, target selection, slidi
 - [ ] Verify exactly 22 pawn representations appear.
 - [ ] Verify human movement changes Core player 1 and AI moves remaining players.
 - [ ] Verify pass, shoot, tackle, sprint and brake affect Core state.
+- [ ] Verify ball actor follows Core ball position and velocity.
 - [ ] Verify Actor transforms match Core coordinates.
 - [ ] Verify match clock and score in a HUD.
 - [ ] Run from clean clone.

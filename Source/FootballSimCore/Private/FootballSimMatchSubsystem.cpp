@@ -1,7 +1,9 @@
 #include "FootballSimMatchSubsystem.h"
 
+#include "FootballSimBallActor.h"
 #include "FootballSimPlayerPawn.h"
 #include "Engine/World.h"
+#include "EngineUtils.h"
 #include "GameFramework/PlayerController.h"
 
 #include <algorithm>
@@ -92,16 +94,12 @@ void UFootballSimMatchSubsystem::EnsurePlayerRepresentations()
         if (APlayerController* PC = It->Get())
         {
             HumanPawn = Cast<AFootballSimPlayerPawn>(PC->GetPawn());
-            if (HumanPawn)
-            {
-                break;
-            }
+            if (HumanPawn) break;
         }
     }
 
     FActorSpawnParameters Params;
     Params.SpawnCollisionHandlingOverride = ESpawnActorCollisionHandlingMethod::AlwaysSpawn;
-
     for (const auto& Player : MatchState->players)
     {
         AFootballSimPlayerPawn* Pawn = nullptr;
@@ -128,19 +126,13 @@ void UFootballSimMatchSubsystem::EnsurePlayerRepresentations()
 
 void UFootballSimMatchSubsystem::SynchronizePresentation()
 {
-    if (!MatchState.IsValid())
-    {
-        return;
-    }
+    if (!MatchState.IsValid() || !GetWorld()) return;
 
     for (const auto& Player : MatchState->players)
     {
         const TWeakObjectPtr<AFootballSimPlayerPawn>* Found = PlayerActors.Find(Player.id);
         AFootballSimPlayerPawn* Pawn = Found ? Found->Get() : nullptr;
-        if (!Pawn)
-        {
-            continue;
-        }
+        if (!Pawn) continue;
 
         const FVector Position(Player.motion.position.x * 100.0,
                                Player.motion.position.y * 100.0, 90.0);
@@ -148,6 +140,25 @@ void UFootballSimMatchSubsystem::SynchronizePresentation()
             static_cast<float>(Player.motion.headingRadians));
         Pawn->SetActorLocationAndRotation(Position, FRotator(0.0f, HeadingDegrees, 0.0f),
                                            false, nullptr, ETeleportType::TeleportPhysics);
+    }
+
+    // The ball actor is a presentation proxy only. Disable its collision/physics;
+    // Core remains the sole owner of ball motion and collision resolution.
+    for (TActorIterator<AFootballSimBallActor> It(GetWorld()); It; ++It)
+    {
+        const auto& Ball = MatchState->ball;
+        const FVector Position(Ball.sphere.center.x * 100.0,
+                               Ball.sphere.center.y * 100.0,
+                               Ball.sphere.center.z * 100.0);
+        const FVector Velocity(Ball.velocity.x, Ball.velocity.y, Ball.velocity.z);
+        FRotator Rotation = It->GetActorRotation();
+        if (!Velocity.IsNearlyZero())
+        {
+            Rotation = Velocity.Rotation();
+        }
+        It->SetActorLocationAndRotation(Position, Rotation, false, nullptr,
+                                         ETeleportType::TeleportPhysics);
+        break;
     }
 }
 

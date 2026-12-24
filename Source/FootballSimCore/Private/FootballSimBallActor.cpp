@@ -11,7 +11,8 @@ AFootballSimBallActor::AFootballSimBallActor()
     CollisionSphere = CreateDefaultSubobject<USphereComponent>(TEXT("CollisionSphere"));
     SetRootComponent(CollisionSphere);
     CollisionSphere->InitSphereRadius(22.0f);
-    CollisionSphere->SetCollisionProfileName(TEXT("PhysicsActor"));
+    // Simulation Core owns ball collision and motion; this actor is visual only.
+    CollisionSphere->SetCollisionEnabled(ECollisionEnabled::NoCollision);
     CollisionSphere->SetSimulatePhysics(false);
 
     VisualMesh = CreateDefaultSubobject<UStaticMeshComponent>(TEXT("VisualMesh"));
