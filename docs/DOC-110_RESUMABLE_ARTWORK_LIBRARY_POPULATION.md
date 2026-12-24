@@ -1,7 +1,7 @@
 # DOC-110 — Resumable Artwork Library Population and Source Register
 
 - **Version:** 1.0.0
-- **Status:** IMPLEMENTED CANDIDATE — CI #51542866903 PASS (73/73 TESTS); LIVE LIBRARY POPULATION PENDING
+- **Status:** IMPLEMENTED CANDIDATE — CI #51543172292 PASS (75/75 TESTS); LIVE LIBRARY POPULATION PENDING
 - **Depends on:** DOC-095, DOC-099, DOC-101, DOC-102, DOC-108, DOC-109.
 
 ## 1. Resumable batch discovery
