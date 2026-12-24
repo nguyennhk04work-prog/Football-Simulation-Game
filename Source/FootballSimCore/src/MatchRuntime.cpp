@@ -38,6 +38,7 @@ void validateConfig(const MatchRuntimeConfig& config) {
         !std::isfinite(config.pitchHalfWidth) || config.pitchHalfWidth <= 5.0 ||
         !std::isfinite(config.automaticYellowCardRelativeSpeed) ||
         config.automaticYellowCardRelativeSpeed <= 0.0 ||
+        !std::isfinite(config.advantageMinimumForwardSpeed) || config.advantageMinimumForwardSpeed < 0.0 ||
         (config.attackDirection[0] != -1 && config.attackDirection[0] != 1) ||
         (config.attackDirection[1] != -1 && config.attackDirection[1] != 1) ||
         config.attackDirection[0] == config.attackDirection[1]) {
@@ -298,21 +299,27 @@ MatchAdvanceResult advanceMatch(
                         ++offender.yellowCards;
                         if (offender.yellowCards >= 2U) { offender.sentOff = true; red = true; }
                     }
-                    MatchRestart restart{};
-                    restart.type = MatchRestartType::FreeKick;
-                    restart.awardedTeamId = target->teamId;
-                    restart.position = {target->motion.position.x, target->motion.position.y,
-                        config.groundHeight + result.state.ball.sphere.radius};
-                    restart.timeSeconds = stepStartTime + config.fixedStepSeconds;
-                    restart.offenderPlayerId = offender.id;
-                    result.state.pendingRestart = restart;
-                    result.state.ball.sphere.center = restart.position;
-                    result.state.ball.velocity = {};
-                    result.state.possession.playerId.reset();
-                    result.state.dribbling = {};
-                    result.restartEvents.push_back({restart, result.state.lastTouchPlayerId});
-                    result.foulEvents.push_back({restart.timeSeconds, offender.id, target->id,
-                        target->teamId, caution, red});
+                    const bool advantagePlayed = config.advantageEnabled &&
+                        static_cast<double>(config.attackDirection[target->teamId]) *
+                            target->motion.velocity.x >= config.advantageMinimumForwardSpeed;
+                    const double foulTime = stepStartTime + config.fixedStepSeconds;
+                    if (!advantagePlayed) {
+                        MatchRestart restart{};
+                        restart.type = MatchRestartType::FreeKick;
+                        restart.awardedTeamId = target->teamId;
+                        restart.position = {target->motion.position.x, target->motion.position.y,
+                            config.groundHeight + result.state.ball.sphere.radius};
+                        restart.timeSeconds = foulTime;
+                        restart.offenderPlayerId = offender.id;
+                        result.state.pendingRestart = restart;
+                        result.state.ball.sphere.center = restart.position;
+                        result.state.ball.velocity = {};
+                        result.state.possession.playerId.reset();
+                        result.state.dribbling = {};
+                        result.restartEvents.push_back({restart, result.state.lastTouchPlayerId});
+                    }
+                    result.foulEvents.push_back({foulTime, offender.id, target->id,
+                        target->teamId, caution, red, advantagePlayed});
                     foulCalled = true;
                     tackleApplied = true;
                     break;

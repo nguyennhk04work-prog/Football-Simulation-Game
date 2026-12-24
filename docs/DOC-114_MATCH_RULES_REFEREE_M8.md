@@ -17,6 +17,11 @@
 - Restart taker must belong to the awarded team; a valid restart restores possession and resumes play.
 - Goal-mouth scoring takes precedence over out-of-play classification.
 
+## Advantage
+- When the fouled player retains possession and is moving forward at or above the configured threshold, the referee records an advantage and play continues.
+- Otherwise, the foul stops play and awards a free kick.
+- Advantage is a deterministic immediate decision; delayed rollback to the foul location is not implemented.
+
 ## Basic offside
 - Evaluates the designated pass receiver at the moment the pass command is processed.
 - Uses configurable attacking direction for each team.
@@ -25,7 +30,7 @@
 - This is a basic receiver-targeted implementation; it does not yet detect interfering with play, interfering with an opponent, rebounds/deflections, or the exact kick instant between fixed steps.
 
 ## Scope limits
-This is the first referee/rules slice. Restart placement and execution are simplified: no throw-in animation or overhead legality, goal-area geometry, player-distance restrictions, advantage, complete offside involvement criteria, or kickoff-after-goal sequence. Free-kick placement is simplified and no wall-distance enforcement is implemented. The ball is placed at the restart location and possession is assigned to the valid taker.
+This is the first referee/rules slice. Restart placement and execution are simplified: no throw-in animation or overhead legality, goal-area geometry, player-distance restrictions, delayed advantage rollback, complete offside involvement criteria, or kickoff-after-goal sequence. Free-kick placement is simplified and no wall-distance enforcement is implemented. The ball is placed at the restart location and possession is assigned to the valid taker.
 
 ## Validation
 Initial M8 CI run #860 validated the first implementation commit (Configure PASS, Build PASS, CTest 19/19 PASS). Final code HEAD validation pending.

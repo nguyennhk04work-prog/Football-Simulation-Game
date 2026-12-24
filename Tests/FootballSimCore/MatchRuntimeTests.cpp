@@ -280,6 +280,25 @@ void testFoulAwardsFreeKickAndSecondYellowSendsOff() {
     expect(result.substepsExecuted==1U,"foul terminates current step without advancing stopped play");
 }
 
+void testAdvantageAllowsForwardPossessionToContinue() {
+    MatchState state=makeState();
+    state.possession.playerId=state.players[0].id;
+    state.ball.sphere.center={0.5,0.0,0.5};
+    state.players[0].motion.velocity={5.0,0.0};
+    state.players[11].motion.position={0.5,-0.7};
+    state.players[11].motion.headingRadians=1.5707963267948966;
+    MatchRuntimeConfig cfg{};
+    cfg.tackling.foulRelativeSpeed=0.1;
+    const auto result=advanceMatch(state,1.0/60.0,
+        {{state.players[11].id,{},false,false,0U,PassType::Ground,12.0,0.35,
+          false,{},ShotType::Ground,24.0,0.35,0.0,
+          true,state.players[0].id,TackleType::Standing,0.95,0.2}},cfg);
+    expect(result.foulEvents.size()==1U && result.foulEvents.front().advantagePlayed,
+        "forward-moving fouled team receives advantage");
+    expect(!result.state.pendingRestart && result.state.possession.playerId==state.players[0].id,
+        "advantage keeps play and possession live");
+}
+
 void testBasicOffsideStopsPassAndAwardsFreeKick() {
     MatchState state=makeState();
     state.possession.playerId=state.players[0].id;
@@ -355,6 +374,7 @@ int main() {
     testRuntimeGoalAndMatchFlow();
     testRuntimeGoalkeeperCatchPreventsGoal();
     testFoulAwardsFreeKickAndSecondYellowSendsOff();
+    testAdvantageAllowsForwardPossessionToContinue();
     testBasicOffsideStopsPassAndAwardsFreeKick();
     testTouchlineOutAndRestart();
     testGoalLineRestartClassification();
