@@ -250,6 +250,7 @@ def discover(subject_name, subject_id, moment, season_label, asset_root, limit=2
             download_errors.append({"title": item.get("title"), "url": item.get("imageUrl"), "error": str(exc)})
             image_path.unlink(missing_ok=True)
     report = {"query": query, "subject": subject_name, "moment": moment, "found": len(unique),
+              "hardRejected": sum(1 for x in unique if x.get("hardReject")), "queryVariants": query_variants,
               "staged": staged, "providerErrors": provider_errors, "downloadErrors": download_errors,
               "note": "Scores are search heuristics only. Candidate status is never auto-approved; verify identity and exact moment."}
     report_path = asset_root / "inbox" / batch / "discovery_report.json"
