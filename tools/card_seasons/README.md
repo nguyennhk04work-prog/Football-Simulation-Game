@@ -1,8 +1,8 @@
 # Card Seasons Artwork Validator
 
-Artwork metadata validation for the personal Card Seasons prototype.
+Artwork metadata and decoded-image validation for the personal Card Seasons prototype.
 
-## Install CI/schema dependency
+## Install
 
     python -m pip install -r tools/card_seasons/requirements-ci.txt
 
@@ -13,6 +13,8 @@ Artwork metadata validation for the personal Card Seasons prototype.
     python tools/card_seasons/validate_artwork_asset.py path/to/asset.json --asset-root path/to/assets
     python -m unittest discover -s tools/card_seasons/tests -v
 
-The JSON Schema stage checks Draft 2020-12 structure, required fields, types, enums, identifiers, and declared formats. The standard-library semantic validator additionally checks asset path containment, file presence, supported extension, PNG dimensions, crop/focal-point bounds, subject-kind consistency, checksums and review gates for approved_for_prototype / imported.
+The JSON Schema stage checks Draft 2020-12 structure, required fields, types, enums, identifiers, and declared formats. The semantic validator additionally checks path containment, file presence, extension/declared format/binary format agreement, full image decoding, dimensions, alpha/transparency, ICC-profile presence, crop/focal-point bounds, subject-kind consistency, SHA-256 and review gates for approved_for_prototype / imported.
 
-Source metadata absence is a warning, not a blocker for the personal prototype. The current image stage does not yet perform image authenticity detection, complete JPEG/WebP/TIFF dimension decoding, perceptual duplicate detection, rendition generation or Unreal import. Those remain separate pipeline stages.
+A missing ICC profile and transparency are warnings, not automatic failures. The declared colorSpace remains metadata and is not falsely inferred from an image without an embedded profile. Source metadata absence is also a warning, not a blocker for the personal prototype.
+
+Supported decoded formats: PNG, JPEG, WebP and TIFF. This stage does not perform perceptual duplicate detection, rendition generation, visual identity recognition or Unreal import.
