@@ -4,7 +4,7 @@
 namespace footballsim {
 BallShotResult applyBallShot(const BallShotInput& in) {
  constexpr double halfPi=1.57079632679489661923;
- if((in.type!=ShotType::Ground&&in.type!=ShotType::Lofted)||in.shooterId==0||!in.aimPoint.isFinite()||!in.ballPosition.isFinite()||
+ if(in.shooterId==0||!in.aimPoint.isFinite()||!in.ballPosition.isFinite()||
     !in.ballVelocity.isFinite()||!in.shooterVelocity.isFinite()||
     !std::isfinite(in.ballMass)||in.ballMass<=0||
     !std::isfinite(in.launchSpeed)||in.launchSpeed<=0||

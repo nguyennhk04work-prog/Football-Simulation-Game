@@ -32,14 +32,6 @@ void validateConfig(const MatchRuntimeConfig& config) {
         !std::isfinite(config.possession.ballMass) || config.possession.ballMass <= 0.0) {
         throw std::invalid_argument("match runtime configuration is invalid");
     }
-    for (const auto& goal : config.goals) {
-        if (goal.defendingTeamId > 1U || !std::isfinite(goal.planeX) ||
-            (goal.crossingDirection != -1 && goal.crossingDirection != 1) ||
-            !std::isfinite(goal.halfWidth) || goal.halfWidth <= 0.0 ||
-            !std::isfinite(goal.crossbarHeight) || goal.crossbarHeight <= config.groundHeight) {
-            throw std::invalid_argument("goal mouth configuration is invalid");
-        }
-    }
 }
 
 void validateState(const MatchState& state) {
@@ -111,14 +103,7 @@ MatchAdvanceResult advanceMatch(
             movement.brakingIntensity < 0.0 || movement.brakingIntensity > 1.0) {
             throw std::invalid_argument("player command contains invalid movement input");
         }
-        if (command.shotRequested && (!command.shotAimPoint.isFinite() ||
-            !std::isfinite(command.shotSpeed) || command.shotSpeed <= 0.0 ||
-            !std::isfinite(command.shotLoftAngleRadians) || command.shotLoftAngleRadians < 0.0 ||
-            command.shotLoftAngleRadians >= 1.5707963267948966 ||
-            !std::isfinite(command.shotYawErrorRadians))) {
-            throw std::invalid_argument("shot command is invalid");
-        }
-        if (command.passRequested &&
+        if (command.shotRequested && (!command.shotAimPoint.isFinite() ||\n            !std::isfinite(command.shotSpeed) || command.shotSpeed <= 0.0 ||\n            !std::isfinite(command.shotLoftAngleRadians) || command.shotLoftAngleRadians < 0.0 ||\n            command.shotLoftAngleRadians >= 1.5707963267948966 ||\n            !std::isfinite(command.shotYawErrorRadians))) {\n            throw std::invalid_argument("shot command is invalid");\n        }\n        if (command.passRequested &&
             (command.receiverId == 0U || command.receiverId == command.playerId ||
              !std::isfinite(command.passSpeed) || command.passSpeed <= 0.0 ||
              !std::isfinite(command.loftAngleRadians) || command.loftAngleRadians < 0.0 ||
@@ -184,8 +169,7 @@ MatchAdvanceResult advanceMatch(
         worldInput.staticPlane = PlaneCollider{{0.0, 0.0, 1.0}, config.groundHeight};
         worldInput.ballAcceleration = {0.0, 0.0, -config.gravityAcceleration};
 
-        const Vec3 previousBallPosition = result.state.ball.sphere.center;
-        const WorldStepResult world = stepWorld(worldInput);
+        const Vec3 previousBallPosition = result.state.ball.sphere.center;\n        const WorldStepResult world = stepWorld(worldInput);
         if (world.status != WorldStepStatus::Completed ||
             world.remainingSeconds != 0.0) {
             throw std::runtime_error("match fixed step exceeded its world contact budget");
@@ -273,7 +257,7 @@ MatchAdvanceResult advanceMatch(
         for (const auto& goal : config.goals) {
             const double startSide = (previousBallPosition.x - goal.planeX) * goal.crossingDirection;
             const double endSide = (result.state.ball.sphere.center.x - goal.planeX) * goal.crossingDirection;
-            if (startSide <= 0.0 && endSide > 0.0) {
+            if (startSide < 0.0 && endSide >= 0.0) {
                 const double denom = result.state.ball.sphere.center.x - previousBallPosition.x;
                 if (std::abs(denom) > 1e-12) {
                     const double t = (goal.planeX - previousBallPosition.x) / denom;
