@@ -14,7 +14,7 @@
 | LALIGA | Official club squad pages, e.g. https://www.laliga.com/en-GB/clubs/real-betis/squad | Dynamic club-by-club pages; capture all in-scope clubs and preserve retrieval timestamp. A sample page is not league-wide completeness. |
 | Bundesliga | DFB Data Center season-specific team squad pages, e.g. https://datencenter.dfb.de/en/competitions/bundesliga/seasons/2026-2027/teams/bayern-munich | Capture all 18 teams. Page separates trainer/interim coach and player-position groups, but youth/first-team eligibility must not be inferred from age alone. |
 | Serie A | Lega Serie A player statistics page: https://www.legaseriea.it/serie-a/statistiche/giocatori; official match reports provide dated lineups and bench lists. | At retrieval, the statistics page stated “NO DATA AVAILABLE” / player statistics unavailable. Match reports prove only match-specific lineup/bench presence, not a complete roster. |
-| Ligue 1 | Official AS Monaco 2026/27 team-photo PDF: https://www.asmonaco.com/media/2026/12/photo-officielle-as-monaco-26_27.pdf | Club-specific evidence only. Ligue1 squad-overview landing page https://ligue1.com/en/articles/squads-overview did not expose player-level roster content in retrieved page text. League-wide player source discovery remains incomplete. |
+| Ligue 1 | Official AS Monaco 2026/27 team-photo PDF: https://www.asmonaco.com/media/2026/12/photo-officielle-as-monaco-26-27.pdf | Club-specific evidence only. Ligue1 squad-overview landing page https://ligue1.com/en/articles/squads-overview did not expose player-level roster content in retrieved page text. League-wide player source discovery remains incomplete. |
 
 ## 2. Provenance fields corrected
 
