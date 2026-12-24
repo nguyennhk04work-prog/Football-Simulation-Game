@@ -148,6 +148,35 @@ void testRuntimeRejectsOpponentPassTarget() {
             {{state.players.front().id, {}, false, true, state.players[11].id}});
     }, "runtime rejects pass to opponent");
 }
+void testRuntimeExecutesShotAndDetectsGoal() {
+    MatchState state = makeState();
+    state.possession.playerId = state.players.front().id;
+    state.ball.sphere.center = {0.0, 0.0, 1.0};
+    state.ball.velocity = {0.0, 0.0, 0.0};
+    MatchRuntimeConfig config{};
+    config.goals.push_back({1U, 0.10, 1, 3.66, 2.44});
+    const auto result = advanceMatch(state, 1.0 / 60.0,
+        {{state.players.front().id, {}, false, false, 0U, PassType::Ground, 12.0, 0.35,
+          true, {10.0, 0.0, 0.0}, ShotType::Ground, 24.0, 0.35, 0.0}}, config);
+    expect(result.shootingEvents.size() == 1U, "runtime emits shot event");
+    expect(!result.state.possession.playerId, "shot releases possession");
+    expect(!result.state.dribbling.playerId, "shot ends dribbling");
+    expect(result.state.ball.velocity.x > 20.0, "shot applies launch velocity");
+}
+void testRuntimeDetectsGoalCrossingAndRejectsOutsideMouth() {
+    MatchState state = makeState();
+    state.ball.sphere.center = {0.0, 0.0, 1.0};
+    state.ball.velocity = {20.0, 0.0, 0.0};
+    MatchRuntimeConfig config{};
+    config.gravityAcceleration = 0.0;
+    config.goals.push_back({1U, 0.15, 1, 3.66, 2.44});
+    auto result = advanceMatch(state, 1.0 / 60.0, {}, config);
+    expect(result.goalEvents.size() == 1U, "runtime emits goal for valid crossing");
+    expect(result.goalEvents.front().scoringTeamId == 0U, "goal credits attacking team");
+    state.ball.sphere.center = {0.0, 5.0, 1.0};
+    result = advanceMatch(state, 1.0 / 60.0, {}, config);
+    expect(result.goalEvents.empty(), "runtime rejects ball crossing outside goal width");
+}
 void testRuntimeDribbleCommandStartsBallCarry() {
     MatchState state = makeState();
     state.ball.sphere.center = {0.72, 0.0, 0.5};
@@ -171,7 +200,7 @@ int main() {
     testBallGravityAndClockAdvanceTogether();
     testRuntimeAcquiresPossessionAndEmitsFirstTouchEvent();
     testRuntimeRejectsPossessionOwnerOutsideRoster();
-    testRuntimeDribbleCommandStartsBallCarry();
+    testRuntimeDribbleCommandStartsBallCarry();\n    testRuntimeExecutesShotAndDetectsGoal();\n    testRuntimeDetectsGoalCrossingAndRejectsOutsideMouth();
     testRuntimeExecutesGroundPassAndClearsOwnership();
     testRuntimeRejectsOpponentPassTarget();
     testCommandValidation();

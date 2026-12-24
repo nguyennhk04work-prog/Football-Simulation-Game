@@ -20,7 +20,7 @@ add_library(football_sim_core
     Source/FootballSimCore/src/MatchRuntime.cpp
     Source/FootballSimCore/src/BallPossession.cpp
     Source/FootballSimCore/src/BallDribble.cpp
-    Source/FootballSimCore/src/BallPassing.cpp
+    Source/FootballSimCore/src/BallPassing.cpp\n    Source/FootballSimCore/src/BallShooting.cpp
 )
 target_include_directories(football_sim_core PUBLIC
     Source/FootballSimCore/include
@@ -161,6 +161,16 @@ target_compile_options(ball_passing_tests PRIVATE
     $<$<CXX_COMPILER_ID:MSVC>:/W4;/WX>
 )
 add_test(NAME ball_passing_tests COMMAND ball_passing_tests)
+
+add_executable(ball_shooting_tests
+    Tests/FootballSimCore/BallShootingTests.cpp
+)
+target_link_libraries(ball_shooting_tests PRIVATE football_sim_core)
+target_compile_options(ball_shooting_tests PRIVATE
+    $<$<CXX_COMPILER_ID:GNU,Clang>:-Wall;-Wextra;-Wpedantic;-Werror>
+    $<$<CXX_COMPILER_ID:MSVC>:/W4;/WX>
+)
+add_test(NAME ball_shooting_tests COMMAND ball_shooting_tests)
 
 add_executable(match_runtime_tests
     Tests/FootballSimCore/MatchRuntimeTests.cpp

@@ -5,6 +5,7 @@
 #include "FootballSimCore/BallPossession.h"
 #include "FootballSimCore/BallDribble.h"
 #include "FootballSimCore/BallPassing.h"
+#include "FootballSimCore/BallShooting.h"
 
 #include <cstddef>
 #include <cstdint>
@@ -47,9 +48,15 @@ struct MatchPlayerCommand {
     PassType passType{PassType::Ground};
     double passSpeed{12.0};
     double loftAngleRadians{0.35};
+    bool shotRequested{};
+    Vec3 shotAimPoint{};
+    ShotType shotType{ShotType::Ground};
+    double shotSpeed{24.0};
+    double shotLoftAngleRadians{0.35};
+    double shotYawErrorRadians{};
 };
 
-struct MatchRuntimeConfig {
+struct GoalMouthConfig {\n    std::uint8_t defendingTeamId{};\n    double planeX{};\n    int crossingDirection{1};\n    double halfWidth{3.66};\n    double crossbarHeight{2.44};\n};\n\nstruct GoalEvent {\n    double timeSeconds{};\n    std::uint8_t scoringTeamId{};\n    std::uint8_t defendingTeamId{};\n    Vec3 crossingPosition{};\n};\n\nstruct MatchRuntimeConfig {
     double fixedStepSeconds{1.0 / 60.0};
     std::size_t maxSubstepsPerAdvance{8U};
     double gravityAcceleration{9.81};
@@ -58,7 +65,7 @@ struct MatchRuntimeConfig {
     double frictionCoefficient{0.2};
     std::size_t maxContactIterations{32U};
     BallPossessionConfig possession{};
-    BallDribbleConfig dribbling{};
+    BallDribbleConfig dribbling{};\n    std::vector<GoalMouthConfig> goals{};
 };
 
 struct MatchAdvanceResult {
@@ -67,7 +74,7 @@ struct MatchAdvanceResult {
     std::vector<WorldContactEvent> contactEvents{};
     std::vector<BallPossessionResult> possessionEvents{};
     std::vector<BallDribbleResult> dribblingEvents{};
-    std::vector<BallPassResult> passingEvents{};
+    std::vector<BallPassResult> passingEvents{};\n    std::vector<BallShotResult> shootingEvents{};\n    std::vector<GoalEvent> goalEvents{};
 };
 
 // Advances a validated 11-v-11 roster with deterministic fixed-step player

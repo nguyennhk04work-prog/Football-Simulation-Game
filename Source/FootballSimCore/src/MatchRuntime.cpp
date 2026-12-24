@@ -103,7 +103,7 @@ MatchAdvanceResult advanceMatch(
             movement.brakingIntensity < 0.0 || movement.brakingIntensity > 1.0) {
             throw std::invalid_argument("player command contains invalid movement input");
         }
-        if (command.passRequested &&
+        if (command.shotRequested && (!command.shotAimPoint.isFinite() ||\n            !std::isfinite(command.shotSpeed) || command.shotSpeed <= 0.0 ||\n            !std::isfinite(command.shotLoftAngleRadians) || command.shotLoftAngleRadians < 0.0 ||\n            command.shotLoftAngleRadians >= 1.5707963267948966 ||\n            !std::isfinite(command.shotYawErrorRadians))) {\n            throw std::invalid_argument("shot command is invalid");\n        }\n        if (command.passRequested &&
             (command.receiverId == 0U || command.receiverId == command.playerId ||
              !std::isfinite(command.passSpeed) || command.passSpeed <= 0.0 ||
              !std::isfinite(command.loftAngleRadians) || command.loftAngleRadians < 0.0 ||
@@ -169,7 +169,7 @@ MatchAdvanceResult advanceMatch(
         worldInput.staticPlane = PlaneCollider{{0.0, 0.0, 1.0}, config.groundHeight};
         worldInput.ballAcceleration = {0.0, 0.0, -config.gravityAcceleration};
 
-        const WorldStepResult world = stepWorld(worldInput);
+        const Vec3 previousBallPosition = result.state.ball.sphere.center;\n        const WorldStepResult world = stepWorld(worldInput);
         if (world.status != WorldStepStatus::Completed ||
             world.remainingSeconds != 0.0) {
             throw std::runtime_error("match fixed step exceeded its world contact budget");
@@ -228,6 +228,57 @@ MatchAdvanceResult advanceMatch(
             }
         }
 
+        bool shotApplied = false;
+        if (!passApplied && result.state.possession.playerId) {
+            const auto shooterCommand = commandByPlayer.find(*result.state.possession.playerId);
+            if (shooterCommand != commandByPlayer.end() && shooterCommand->second.shotRequested) {
+                const auto shooter = std::find_if(result.state.players.begin(), result.state.players.end(),
+                    [&result](const MatchPlayerState& player) {
+                        return player.id == *result.state.possession.playerId;
+                    });
+                if (shooter == result.state.players.end()) {
+                    throw std::invalid_argument("shot owner is not in the match roster");
+                }
+                const auto shot = applyBallShot({
+                    shooter->id, shooterCommand->second.shotType, shooterCommand->second.shotAimPoint,
+                    result.state.ball.sphere.center, result.state.ball.velocity,
+                    {shooter->motion.velocity.x, shooter->motion.velocity.y, 0.0},
+                    1.0 / result.state.ball.inverseMass, shooterCommand->second.shotSpeed,
+                    shooterCommand->second.shotLoftAngleRadians, shooterCommand->second.shotYawErrorRadians
+                });
+                result.state.ball.velocity = shot.ball.velocity;
+                result.state.possession.playerId.reset();
+                result.state.dribbling = {};
+                result.shootingEvents.push_back(shot);
+                shotApplied = true;
+            }
+        }
+
+        for (const auto& goal : config.goals) {
+            const double startSide = (previousBallPosition.x - goal.planeX) * goal.crossingDirection;
+            const double endSide = (result.state.ball.sphere.center.x - goal.planeX) * goal.crossingDirection;
+            if (startSide < 0.0 && endSide >= 0.0) {
+                const double denom = result.state.ball.sphere.center.x - previousBallPosition.x;
+                if (std::abs(denom) > 1e-12) {
+                    const double t = (goal.planeX - previousBallPosition.x) / denom;
+                    const Vec3 crossing{
+                        goal.planeX,
+                        previousBallPosition.y + (result.state.ball.sphere.center.y - previousBallPosition.y) * t,
+                        previousBallPosition.z + (result.state.ball.sphere.center.z - previousBallPosition.z) * t
+                    };
+                    const double usableHalfWidth = goal.halfWidth - result.state.ball.sphere.radius;
+                    const double usableHeight = goal.crossbarHeight - result.state.ball.sphere.radius;
+                    if (usableHalfWidth > 0.0 && std::abs(crossing.y) <= usableHalfWidth &&
+                        crossing.z >= config.groundHeight + result.state.ball.sphere.radius &&
+                        crossing.z <= usableHeight) {
+                        result.goalEvents.push_back({stepStartTime + config.fixedStepSeconds * t,
+                            static_cast<std::uint8_t>(1U - goal.defendingTeamId),
+                            goal.defendingTeamId, crossing});
+                    }
+                }
+            }
+        }
+
         std::vector<BallControlPlayer> controlPlayers;
         controlPlayers.reserve(result.state.players.size());
         for (const auto& player : result.state.players) {
@@ -239,7 +290,7 @@ MatchAdvanceResult advanceMatch(
         }
         BallPossessionConfig possessionConfig = config.possession;
         possessionConfig.ballMass = 1.0 / result.state.ball.inverseMass;
-        if (!passApplied) {
+        if (!passApplied && !shotApplied) {
             const auto possession = updateBallPossession({
                 result.state.possession,
                 result.state.ball.sphere.center,
