@@ -1,7 +1,7 @@
 # DOC-009 — Danh mục tài liệu chuẩn của dự án
 
 - **Mã tài liệu:** DOC-009
-- **Phiên bản:** 1.5.34
+- **Phiên bản:** 1.5.35
 - **Trạng thái:** ĐÃ XÁC MINH
 - **Ngày cập nhật:** 2026-12-24
 - **Định nghĩa:** Danh mục tra cứu tài liệu chính thức trong kho dự án.
@@ -181,3 +181,6 @@ Các tài liệu DOC-017 đến DOC-043 là hồ sơ phân tích/kiểm thử b�
 
 
 - Card Seasons Artwork Validation CI được nâng cấp: cài dependency JSON Schema cố định, kiểm tra schema Draft 2020-12 và bổ sung test metadata hợp lệ/unknown-property rejection. Semantic/file validator vẫn độc lập; CI chưa xác nhận image decoding đầy đủ, duplicate detection, rendition generation hoặc Unreal import.
+
+
+- Artwork validator mở rộng bằng Pillow để decode đầy đủ PNG/JPEG/WebP/TIFF, đối chiếu binary format và dimensions, kiểm tra integrity, alpha/transparency, ICC profile presence và SHA-256. Bổ sung test ảnh JPEG, corrupt, mislabelled, dimension mismatch và alpha. Đây chưa phải perceptual duplicate detection hoặc rendition generation.
