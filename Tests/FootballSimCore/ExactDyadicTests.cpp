@@ -237,10 +237,12 @@ int main() {
 
         const auto productExponent = ea + eb;
         const auto commonFma = productExponent < ec ? productExponent : ec;
+        BigInt expectedFmaProduct = BigInt(a) * BigInt(b);
+        expectedFmaProduct <<= static_cast<std::size_t>(productExponent - commonFma);
+        BigInt expectedFmaAddend = BigInt(c);
+        expectedFmaAddend <<= static_cast<std::size_t>(ec - commonFma);
         const ExactDyadic expectedFma = canonicalizeOracle({
-            ((BigInt(a) * BigInt(b)) << static_cast<std::size_t>(productExponent - commonFma)) +
-                (BigInt(c) << static_cast<std::size_t>(ec - commonFma)),
-            commonFma, false});
+            expectedFmaProduct + expectedFmaAddend, commonFma, false});
         expect(sameCanonical(fusedMultiplyAddExact(lhs, rhs, addend), expectedFma),
                "property corpus: exact FMA matches single-rounding integer oracle");
     }
