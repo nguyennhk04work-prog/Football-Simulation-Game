@@ -71,3 +71,24 @@ This register does not:
 - authorize image collection, mass scraping or mass artwork generation.
 
 The official URLs are discovery and provenance anchors. Only claim-level captured evidence and review can move a record from candidate to verified.
+
+
+## 6. First candidate extraction snapshot
+
+A first source-display-name extraction has been committed to:
+- `data/season_scope/club_candidates_2026_27.csv`
+- `data/season_scope/source_coverage_2026_27.csv`
+
+Current counts:
+| Competition | Candidate club rows | State |
+|---|---:|---|
+| Premier League | 20 | Extracted from official PL 2026/27 article |
+| LALIGA EA SPORTS | 20 | Extracted from official 2026/27 clubs page |
+| Bundesliga | 18 | Extracted from official 2026–2027 clubs page |
+| Serie A Enilive | 20 | Extracted from official 2026/27 calendar PDF participant panel |
+| Ligue 1 | 0 | Official season standings endpoint returned no data on direct retrieval |
+| **Total** | **78** | **Source candidates only; not canonical club records** |
+
+All 78 rows deliberately leave `canonical_club_id` blank and carry `SOURCE_CANDIDATE_NOT_CANONICAL`. Exact source display names are preserved; alias normalization, canonical ID crosswalk, temporal participation review and human approval remain outstanding.
+
+A structural intake validator is implemented at `tools/card_seasons/validate_club_candidate_intake.py`, with tests at `tools/card_seasons/tests/test_club_candidate_intake.py`. The Card Seasons workflow now validates candidate/coverage reconciliation on push and pull request when the relevant paths change. A successful CI run is still required before calling this guard verified.
