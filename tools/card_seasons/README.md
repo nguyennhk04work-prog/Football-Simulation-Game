@@ -393,3 +393,29 @@ python tools/card_seasons/register_discovered_candidates.py \
 ```
 
 The adapter re-reads each candidate sidecar, enforces asset-root path containment, recomputes the source binary SHA-256, rejects mismatches and refuses non-candidate statuses. It idempotently registers the source master and enqueues only candidate-intake validation plus manual identity/event review. It deliberately does not enqueue production rendering or approve assets. Downstream processing must be gated on explicit identity/event and DOC-095 review evidence.
+
+
+## Run bounded registry workers
+
+Run one technical-intake or manual-review routing job:
+
+```bash
+python tools/card_seasons/run_artwork_registry_worker.py \
+  --db ./artwork_assets/registry.sqlite3 \
+  --asset-root ./artwork_assets \
+  --worker-id local-worker-01 \
+  --max-jobs 1
+```
+
+Run a bounded polling worker for up to 100 jobs:
+
+```bash
+python tools/card_seasons/run_artwork_registry_worker.py \
+  --db ./artwork_assets/registry.sqlite3 \
+  --asset-root ./artwork_assets \
+  --worker-id local-worker-01 \
+  --max-jobs 100 \
+  --idle-sleep 2
+```
+
+The current worker executes only `candidate_intake_validation` (path, checksum, full image decode and dimensions) and routes `identity_event_manual_review` to the manual-review queue. It never verifies identity/event or approves an asset. Unsupported stages fail closed. Long-running future handlers must renew their worker lease with `renew_lease`; expired leases are recovered and retried.
