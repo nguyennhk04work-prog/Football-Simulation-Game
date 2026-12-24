@@ -1,7 +1,7 @@
 # DOC-009 — Danh mục tài liệu chuẩn của dự án
 
 - **Mã tài liệu:** DOC-009
-- **Phiên bản:** 1.5.43
+- **Phiên bản:** 1.5.44
 - **Trạng thái:** ĐÃ XÁC MINH
 - **Ngày cập nhật:** 2026-12-24
 - **Định nghĩa:** Danh mục tra cứu tài liệu chính thức trong kho dự án.
@@ -211,4 +211,5 @@ Các tài liệu DOC-017 đến DOC-043 là hồ sơ phân tích/kiểm thử b�
 
 
 - DOC-095 bổ sung quy tắc bắt buộc: artwork thành phẩm chỉ giữ đúng một cầu thủ/HLV, xóa hoàn toàn người khác và xóa nền thành cutout alpha; ảnh không thể tách sạch phải loại.
-- DOC-102 v1.0.0 khóa chính sách single-subject cutout cho Player/Manager Card; cần metadata cutout, kiểm tra alpha và QA trước khi approved/imported. Preview không còn hiển thị ảnh nguồn nguyên nền trực tiếp lên card.
+- DOC-102 v1.1.0 cho phép ngoại lệ ảnh nhóm mang tính biểu tượng làm source chung (ví dụ MSN), nhưng bắt buộc tách thành cutout riêng cho từng cầu thủ; mỗi cutout vẫn phải chỉ có một chủ thể, nền trong suốt và QA độc lập.
+- Ảnh nhóm không được hiển thị nguyên trạng trên individual Player Card; quan hệ source/set chung phải được lưu để giữ tính liên kết lịch sử.
