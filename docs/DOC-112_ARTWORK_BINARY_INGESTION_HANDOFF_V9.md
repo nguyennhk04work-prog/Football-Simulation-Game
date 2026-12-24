@@ -1,7 +1,7 @@
 # DOC-112 — Artwork binary ingestion handoff (V9)
 
 - **Document ID:** DOC-112
-- **Version:** 1.6.0
+- **Version:** 1.7.0
 - **Date:** 2026-12-24
 - **Status:** 3200PX OFFICIAL RENDITION INGESTED AND REMOTE LFS VERIFIED — CANDIDATE ONLY
 - **Branch:** `feat/artwork-binary-ingestion-runner-v9`
@@ -200,3 +200,30 @@ Research decision:
 - Treat Reuters/Albert Gea as alternate provenance for the same visual frame, not another composition.
 - Track Getty 461347844 as a genuinely distinct AFP group-celebration comparison lead, pending binary availability and review.
 - Existing Getty preview retrieval failure for the Lluís Gené records remains specific to those attempts; do not assume 461347844 has the same failure outcome until tested.
+
+
+## 13. New distinct comparison lead — Getty Images Sport / Alex Caparrós (461350114)
+
+A second independent Getty record for the exact Messi third-goal celebration has now been verified from its editorial page:
+
+- Getty editorial record: https://www.gettyimages.pt/detail/fotografia-de-not%C3%ADcias/luis-suarez-neymar-santos-jr-and-lionel-messi-fotografia-de-not%C3%ADcias/461350114
+- Editorial ID: 461350114.
+- Event caption: Luis Suárez, Neymar Santos Jr. and Lionel Messi celebrate after Messi scored Barcelona's third goal against Atlético Madrid at Camp Nou on 11 January 2015.
+- Photographer: Alex Caparrós / Getty Images Sport.
+- Object name: 83300528.
+- Getty catalogue maximum: 3000 × 1998 px, 3 MB. This is catalogue metadata only, not a measured downloaded binary.
+- Getty marks the image editorial-use only and rights-managed.
+- A public Getty search preview for this event shows a trio-running celebration composition distinct in pose/layout from Candidate A's arm-linked run. The exact preview-to-editorial-record pixel identity has not been independently proven; treat this as a visual comparison lead, not a validated asset.
+
+Acquisition and review state:
+- The Getty editorial page and caption were inspected directly.
+- No licensed full-resolution binary was acquired, decoded, hashed or committed.
+- No attempt was made to bypass licensing, paywall or access controls.
+- Do not use the catalogue maximum as evidence of a locally available file.
+- Track as research lead getty-461350114-alex-caparros; keep separate from AFP/Josep Lago 461347844 and Lluís Gené 461347806 / 461347786.
+- Candidate A remains the only acquired high-resolution binary and remains unapproved under DOC-095.
+
+Research decision:
+- Prioritize visual comparison of Alex Caparrós 461350114 and Josep Lago 461347844 against Candidate A if a properly licensed or otherwise authorized binary becomes available.
+- Continue searching for openly licensed / official high-resolution alternatives; do not spend time retrying inaccessible paid Getty renditions.
+- Keep source provenance, rights status and binary acquisition status as separate fields in the eventual asset registry.
