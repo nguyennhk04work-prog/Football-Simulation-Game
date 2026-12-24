@@ -16,7 +16,15 @@ void validateConfig(const MatchRuntimeConfig& config) {
         !std::isfinite(config.groundHeight) ||
         !std::isfinite(config.restitution) || config.restitution < 0.0 || config.restitution > 1.0 ||
         !std::isfinite(config.frictionCoefficient) || config.frictionCoefficient < 0.0 ||
-        config.maxContactIterations == 0U) {
+        config.maxContactIterations == 0U ||
+        !std::isfinite(config.possession.acquisitionRadius) || config.possession.acquisitionRadius <= 0.0 ||
+        !std::isfinite(config.possession.retentionRadius) ||
+        config.possession.retentionRadius < config.possession.acquisitionRadius ||
+        !std::isfinite(config.possession.maxRelativeSpeed) || config.possession.maxRelativeSpeed < 0.0 ||
+        !std::isfinite(config.possession.firstTouchVelocityRetention) ||
+        config.possession.firstTouchVelocityRetention < 0.0 ||
+        config.possession.firstTouchVelocityRetention > 1.0 ||
+        !std::isfinite(config.possession.ballMass) || config.possession.ballMass <= 0.0) {
         throw std::invalid_argument("match runtime configuration is invalid");
     }
 }
@@ -53,6 +61,9 @@ void validateState(const MatchState& state) {
             throw std::invalid_argument("match player physical state is invalid");
         }
         (void)PlayerMotionSimulator(player.movement);
+    }
+    if (state.possession.playerId && !ids.contains(*state.possession.playerId)) {
+        throw std::invalid_argument("possession owner is not in the match roster");
     }
     if (teamCounts[0] != 11U || teamCounts[1] != 11U) {
         throw std::invalid_argument("match runtime requires 11 players on each of two teams");
@@ -121,9 +132,9 @@ MatchAdvanceResult advanceMatch(
             const double radius = player.capsuleRadius;
             worldPlayers.push_back({
                 player.id,
-                {{player.motion.position.x, player.motion.position.y, radius},
+                {{player.motion.position.x, player.motion.position.y, config.groundHeight + radius},
                  {player.motion.position.x, player.motion.position.y,
-                  player.capsuleHeight - radius}, radius},
+                  config.groundHeight + player.capsuleHeight - radius}, radius},
                 {{proposed.velocity.x, proposed.velocity.y, 0.0}, player.inverseMass},
                 {static_cast<std::uint32_t>(1U << player.teamId), 0xFFFFFFFFU}
             });
@@ -165,6 +176,30 @@ MatchAdvanceResult advanceMatch(
         for (auto event : world.events) {
             event.timeSeconds += stepStartTime;
             result.contactEvents.push_back(event);
+        }
+
+        std::vector<BallControlPlayer> controlPlayers;
+        controlPlayers.reserve(result.state.players.size());
+        for (const auto& player : result.state.players) {
+            controlPlayers.push_back({
+                player.id,
+                {player.motion.position.x, player.motion.position.y, config.groundHeight},
+                {player.motion.velocity.x, player.motion.velocity.y, 0.0}
+            });
+        }
+        BallPossessionConfig possessionConfig = config.possession;
+        possessionConfig.ballMass = 1.0 / result.state.ball.inverseMass;
+        const auto possession = updateBallPossession({
+            result.state.possession,
+            result.state.ball.sphere.center,
+            result.state.ball.velocity,
+            controlPlayers,
+            possessionConfig
+        });
+        result.state.possession = possession.state;
+        result.state.ball.velocity = possession.ballVelocity;
+        if (possession.event != PossessionEventType::None) {
+            result.possessionEvents.push_back(possession);
         }
 
         result.state.timeSeconds += config.fixedStepSeconds;
