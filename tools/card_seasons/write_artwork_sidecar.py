@@ -1,0 +1,68 @@
+#!/usr/bin/env python3
+"""Create a conservative candidate metadata sidecar for a processed artwork image."""
+import argparse
+import hashlib
+import json
+import re
+from pathlib import Path
+from PIL import Image
+
+KINDS={"player":"player_photo","manager":"manager_photo","generic":"generic_artwork"}
+
+def digest(path):
+    h=hashlib.sha256()
+    with path.open("rb") as f:
+        for chunk in iter(lambda:f.read(1024*1024),b""): h.update(chunk)
+    return h.hexdigest()
+
+def main():
+    p=argparse.ArgumentParser(description=__doc__)
+    p.add_argument("--asset-root",type=Path,default=Path("."))
+    p.add_argument("--image",type=Path,required=True,help="processed derivative relative to asset root")
+    p.add_argument("--asset-id",required=True)
+    p.add_argument("--subject-type",choices=KINDS,required=True)
+    p.add_argument("--subject-id",required=True)
+    p.add_argument("--mode",choices=("isolated_cutout","contextual_group"),default="isolated_cutout")
+    p.add_argument("--source-label")
+    p.add_argument("--output",type=Path,help="sidecar path; defaults to IMAGE.metadata.json")
+    a=p.parse_args()
+    if not re.fullmatch(r"[a-z0-9][a-z0-9._-]*",a.asset_id): p.error("asset-id must be lowercase stable identifier")
+    root=a.asset_root.resolve()
+    image=(root/a.image).resolve() if not a.image.is_absolute() else a.image.resolve()
+    if not image.is_relative_to(root) or not image.is_file(): p.error("image must exist inside asset root")
+    try:
+        with Image.open(image) as im:
+            im.load(); width,height=im.size
+            ext=image.suffix.lower().lstrip(".")
+            if ext not in {"png","jpg","jpeg","webp","tif","tiff"}: p.error("unsupported image extension")
+    except Exception as exc: p.error(f"cannot decode image: {exc}")
+    rel=image.relative_to(root).as_posix()
+    metadata={
+      "schemaVersion":"1.0.0","assetId":a.asset_id,"revision":1,
+      "assetKind":KINDS[a.subject_type],
+      "subject":{"subjectType":a.subject_type,"subjectId":a.subject_id},
+      "file":{"path":rel,"format":ext,"width":width,"height":height,"colorSpace":"unknown","checksumSha256":digest(image)},
+      "composition":{"mode":a.mode,"focalPoint":{"x":0.5,"y":0.5},"cropRect":{"x":0,"y":0,"width":1,"height":1}},
+      "presentation":{"renditions":[],"backgroundTreatment":"cutout" if a.mode=="isolated_cutout" else "original"},
+      "validation":{"sourceIdentityReviewed":False,"momentReviewed":False,"doc095Reviewed":False,"visualQaPassed":False,
+                    "primarySubjectDominant":False if a.mode=="contextual_group" else None,
+                    "supportingPeopleRelevant":False if a.mode=="contextual_group" else None,
+                    "reviewNotes":"Generated automatically as candidate metadata; all human review gates remain open."},
+      "status":"candidate"
+    }
+    # Omit null-valued fields not permitted/needed by the schema.
+    if a.mode=="isolated_cutout":
+        metadata["validation"].pop("primarySubjectDominant")
+        metadata["validation"].pop("supportingPeopleRelevant")
+    if a.source_label: metadata["source"]={"sourceLabel":a.source_label}
+    output=a.output or Path(str(a.image)+".metadata.json")
+    out=(root/output).resolve() if not output.is_absolute() else output.resolve()
+    if not out.is_relative_to(root): p.error("metadata output must stay inside asset root")
+    out.parent.mkdir(parents=True,exist_ok=True)
+    out.write_text(json.dumps(metadata,indent=2,ensure_ascii=False)+"\n",encoding="utf-8")
+    print(json.dumps({"status":"candidate_metadata_created","metadata":out.relative_to(root).as_posix(),
+                      "imageSha256":metadata["file"]["checksumSha256"],"humanReviewRequired":True,
+                      "automaticApproval":False},indent=2))
+    return 0
+
+if __name__=="__main__": raise SystemExit(main())
