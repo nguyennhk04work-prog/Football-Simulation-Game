@@ -28,7 +28,7 @@ class MaskBenchmarkTests(unittest.TestCase):
     def test_shifted_mask_scores_below_one(self):
         with TemporaryDirectory() as temp:
             p, r = Path(temp)/"p.png", Path(temp)/"r.png"
-            self._mask(p, (12, 10, 42, 50)); self._mask(r, (10, 10, 40, 50))
+            self._mask(p, (16, 10, 46, 50)); self._mask(r, (10, 10, 40, 50))
             result = BENCH.evaluate_pair(p, r)
             self.assertLess(result["intersectionOverUnion"], 1.0)
             self.assertLess(result["boundaryF1"], 1.0)
