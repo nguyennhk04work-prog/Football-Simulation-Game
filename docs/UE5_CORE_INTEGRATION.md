@@ -13,8 +13,9 @@ Simulation Core owns authoritative player, ball, score, match time and gameplay 
 - Native UMG scoreboard, match clock and goal notification.
 - Player switching cycles active team-0 players, skips sent-off players and possesses the selected pawn.
 - Pass receiver selection cycles through active teammates.
+- Ground and lofted/through pass actions use the selected active teammate.
 - If no receiver has been manually selected, a valid nearest active teammate is selected automatically.
-- Standing tackle automatically targets the nearest active opponent, preventing invalid target-less tackle commands.
+- Standing and sliding tackle actions target the nearest active opponent.
 
 ## Controls
 
@@ -22,17 +23,21 @@ Simulation Core owns authoritative player, ball, score, match time and gameplay 
 - Tab / gamepad right shoulder: switch active teammate.
 - R / gamepad face top: cycle pass receiver.
 - J: ground pass to selected receiver.
-- Left Shift: sprint; Left Control: brake; E: dribble; K: shoot; L: standing tackle.
+- I: lofted through pass to selected receiver.
+- L: standing tackle.
+- O: sliding tackle.
+- Left Shift: sprint; Left Control: brake; E: dribble; K: shoot.
 
 ## Remaining
 
-Through-pass and sliding-tackle input, shot aim reticle, receiver indicator in HUD, animation/models/kits, pitch markings, goal nets, packaged map and runtime verification.
+Shot aim reticle and controls, receiver indicator in HUD, animation/models/kits, pitch markings, goal nets, packaged map and runtime verification.
 
 ## Validation
 
 - [ ] Build Development Editor target in Unreal Engine 5.9 with Boost headers.
 - [ ] Verify 22 pawn representations and AI movement.
 - [ ] Verify switching and receiver selection in runtime.
-- [ ] Verify ground pass and tackle issue valid Core commands.
+- [ ] Verify ground and lofted passes issue valid Core commands.
+- [ ] Verify standing and sliding tackles issue valid Core commands.
 - [ ] Verify HUD and goal notifications.
 - [ ] Run a complete human-vs-AI match.
