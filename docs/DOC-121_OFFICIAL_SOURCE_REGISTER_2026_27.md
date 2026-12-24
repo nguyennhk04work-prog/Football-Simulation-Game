@@ -104,3 +104,11 @@ GitHub Actions Card Seasons Artwork Validation run #390 (`51573467669`) complete
 - The five new intake tests are included in that test discovery.
 
 This verifies structural consistency and safe candidate-only status for the checked-in CSV. It does not independently verify the underlying club membership claims, canonical identities, player/manager rosters or any sporting data.
+
+
+The follow-up runs on the corrected PL source-record mapping also completed SUCCESS:
+- Card Seasons run #392 (`51573598170`) — SUCCESS.
+- Card Seasons run #393 (`51573602039`) — SUCCESS.
+- Both ran on final candidate-intake commit `402ea23cf4ff0ca397a65bbb5578fbc7eddbd139`.
+
+The final tested head therefore has passing intake validation and full Card Seasons tests. The earlier 79/79 test count remains the full unit-test result from run #390; runs #392/#393 reconfirmed the final corrected source ID mapping.
