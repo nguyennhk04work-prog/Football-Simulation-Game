@@ -252,3 +252,53 @@ def evaluate_candidate(url: str, title: str, publisher_hint: str | None = None) 
         "supportedClaimTypes": [],
         "collectionApproved": False,
     }
+
+
+class SourceDiscoveryEngine:
+    """Run injected search providers concurrently with per-provider limits and failure isolation."""
+
+    def __init__(self, providers: Sequence[SearchProvider], intake: SourceCandidateIntake,
+                 *, per_provider_concurrency: int = 2, result_limit: int = 10) -> None:
+        if per_provider_concurrency < 1 or result_limit < 1:
+            raise ValueError("discovery_limits_must_be_positive")
+        self.providers = tuple(providers)
+        self.intake = intake
+        self.per_provider_concurrency = per_provider_concurrency
+        self.result_limit = result_limit
+
+    async def discover(self, queries: Sequence[DiscoveryQuery]) -> dict[str, int]:
+        semaphores = {provider.provider_id: asyncio.Semaphore(self.per_provider_concurrency)
+                      for provider in self.providers}
+        counts = {"queries": len(queries), "provider_query_attempts": 0,
+                  "observations": 0, "invalid_results": 0, "provider_failures": 0}
+        count_lock = asyncio.Lock()
+
+        async def run_one(provider: SearchProvider, query: DiscoveryQuery) -> None:
+            async with semaphores[provider.provider_id]:
+                hits = await provider.search(query, limit=self.result_limit)
+            async with count_lock:
+                counts["provider_query_attempts"] += 1
+            accepted = []
+            for hit in hits:
+                try:
+                    normalize_candidate_url(hit.url)
+                except (TypeError, ValueError):
+                    async with count_lock:
+                        counts["invalid_results"] += 1
+                    continue
+                accepted.append(hit)
+            if accepted:
+                ids = await self.intake.ingest(provider.provider_id, query, accepted)
+                async with count_lock:
+                    counts["observations"] += len(ids)
+
+        async def isolated(provider: SearchProvider, query: DiscoveryQuery) -> None:
+            try:
+                await run_one(provider, query)
+            except Exception:
+                async with count_lock:
+                    counts["provider_failures"] += 1
+
+        await asyncio.gather(*(isolated(provider, query)
+                               for provider in self.providers for query in queries))
+        return counts
