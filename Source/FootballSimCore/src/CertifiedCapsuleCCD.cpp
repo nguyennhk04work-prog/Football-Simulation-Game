@@ -369,7 +369,7 @@ CertifiedCCDResult queryCertifiedAcceleratedSphereAgainstTranslatingCapsule(
                 NumericInterval{static_cast<long double>(durationSeconds),
                                 static_cast<long double>(durationSeconds)});
             if (!physicalLower || !physicalUpper) return uncertainResult();
-            const NumericInterval physicalTime{
+            const NumericInterval physicalTimeEnclosure{
                 physicalLower->lower, physicalUpper->upper};
 
             const auto centerStart = detail::pointIntervalVector(startCenter);
@@ -389,11 +389,11 @@ CertifiedCCDResult queryCertifiedAcceleratedSphereAgainstTranslatingCapsule(
                 *centerStart, *velocityInterval};
             const auto centerMotion = detail::propagateConstantAcceleration(
                 initialMotion.position, initialMotion.velocity,
-                *accelerationInterval, physicalTime);
+                *accelerationInterval, physicalTimeEnclosure);
             const auto capsuleStartAtContact = detail::propagateLinearPosition(
-                *capsuleStart, *capsuleVelocityInterval, physicalTime);
+                *capsuleStart, *capsuleVelocityInterval, physicalTimeEnclosure);
             const auto capsuleEndAtContact = detail::propagateLinearPosition(
-                *capsuleEnd, *capsuleVelocityInterval, physicalTime);
+                *capsuleEnd, *capsuleVelocityInterval, physicalTimeEnclosure);
             if (!centerMotion || !capsuleStartAtContact || !capsuleEndAtContact)
                 return uncertainResult();
 
