@@ -114,6 +114,27 @@ target_compile_options(interval_kinematics_tests PRIVATE
 )
 add_test(NAME interval_kinematics_tests COMMAND interval_kinematics_tests)
 
+# Independent exact-rational oracle for interval arithmetic.
+find_package(Python3 COMPONENTS Interpreter QUIET)
+if(Python3_Interpreter_FOUND)
+    add_executable(interval_arithmetic_oracle_dump
+        Tests/FootballSimCore/IntervalArithmeticOracleDump.cpp
+    )
+    target_link_libraries(interval_arithmetic_oracle_dump PRIVATE football_sim_core)
+    target_compile_options(interval_arithmetic_oracle_dump PRIVATE
+        $<$<CXX_COMPILER_ID:GNU,Clang>:-Wall;-Wextra;-Wpedantic;-Werror;-fno-fast-math;-ffp-contract=off>
+        $<$<CXX_COMPILER_ID:MSVC>:/W4;/WX;/fp:strict>
+    )
+    add_test(NAME interval_arithmetic_oracle_tests
+        COMMAND ${Python3_EXECUTABLE}
+                ${CMAKE_CURRENT_SOURCE_DIR}/Tests/FootballSimCore/IntervalArithmeticOracle.py
+                $<TARGET_FILE:interval_arithmetic_oracle_dump>
+    )
+    set_tests_properties(interval_arithmetic_oracle_tests PROPERTIES SKIP_RETURN_CODE 77)
+else()
+    message(STATUS "Python3 not found: exact-rational interval oracle test is skipped")
+endif()
+
 add_executable(football_sim_core_tests
     Tests/FootballSimCore/PlayerMotionTests.cpp
 )
