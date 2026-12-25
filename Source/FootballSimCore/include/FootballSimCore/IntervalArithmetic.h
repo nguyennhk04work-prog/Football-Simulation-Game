@@ -154,6 +154,43 @@ struct NumericInterval {
     return NumericInterval{lower, upper};
 }
 
+// Error-free residual checks are used only away from underflow/overflow.
+// When exactness cannot be established, callers retain the conservative
+// one-ULP outward expansion.
+[[nodiscard]] inline bool isNormalOrZero(long double value) noexcept {
+    return value == 0.0L || std::fpclassify(value) == FP_NORMAL;
+}
+
+[[nodiscard]] inline bool additionIsExact(
+    long double a, long double b, long double sum) noexcept {
+    if (a == 0.0L || b == 0.0L) return true;
+    if (!isNormalOrZero(a) || !isNormalOrZero(b) ||
+        !isNormalOrZero(sum)) return false;
+    const long double bVirtual = sum - a;
+    const long double aVirtual = sum - bVirtual;
+    const long double bRoundoff = b - bVirtual;
+    const long double aRoundoff = a - aVirtual;
+    return (aRoundoff + bRoundoff) == 0.0L;
+}
+
+[[nodiscard]] inline bool multiplicationIsExact(
+    long double a, long double b, long double product) noexcept {
+    if (a == 0.0L || b == 0.0L) return product == 0.0L;
+    if (!isNormalOrZero(a) || !isNormalOrZero(b) ||
+        !isNormalOrZero(product) || product == 0.0L) return false;
+    return std::fma(a, b, -product) == 0.0L;
+}
+
+[[nodiscard]] inline long double outwardLower(
+    long double value, bool exact) noexcept {
+    return exact ? value : roundDown(value);
+}
+
+[[nodiscard]] inline long double outwardUpper(
+    long double value, bool exact) noexcept {
+    return exact ? value : roundUp(value);
+}
+
 [[nodiscard]] inline std::optional<NumericInterval> outwardInterval(
     long double lower, long double upper) noexcept {
     return makeInterval(roundDown(lower), roundUp(upper));
@@ -165,7 +202,9 @@ struct NumericInterval {
     const long double lo = a.lower + b.lower;
     const long double hi = a.upper + b.upper;
     if (!std::isfinite(lo) || !std::isfinite(hi)) return std::nullopt;
-    return outwardInterval(lo, hi);
+    const bool loExact = additionIsExact(a.lower, b.lower, lo);
+    const bool hiExact = additionIsExact(a.upper, b.upper, hi);
+    return makeInterval(outwardLower(lo, loExact), outwardUpper(hi, hiExact));
 }
 
 [[nodiscard]] inline std::optional<NumericInterval> intervalSubtract(
@@ -174,7 +213,9 @@ struct NumericInterval {
     const long double lo = a.lower - b.upper;
     const long double hi = a.upper - b.lower;
     if (!std::isfinite(lo) || !std::isfinite(hi)) return std::nullopt;
-    return outwardInterval(lo, hi);
+    const bool loExact = additionIsExact(a.lower, -b.upper, lo);
+    const bool hiExact = additionIsExact(a.upper, -b.lower, hi);
+    return makeInterval(outwardLower(lo, loExact), outwardUpper(hi, hiExact));
 }
 
 [[nodiscard]] inline std::optional<NumericInterval> intervalMultiply(
@@ -191,6 +232,12 @@ struct NumericInterval {
         if (value < lo) lo = value;
         if (value > hi) hi = value;
     }
+    const bool allProductsExact =
+        multiplicationIsExact(a.lower, b.lower, products[0]) &&
+        multiplicationIsExact(a.lower, b.upper, products[1]) &&
+        multiplicationIsExact(a.upper, b.lower, products[2]) &&
+        multiplicationIsExact(a.upper, b.upper, products[3]);
+    if (allProductsExact) return makeInterval(lo, hi);
     return outwardInterval(lo, hi);
 }
 
