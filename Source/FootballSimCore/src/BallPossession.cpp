@@ -65,6 +65,7 @@ BallPossessionResult updateBallPossession(const BallPossessionInput& input) {
     const BallControlPlayer* nearest = nullptr;
     double nearestDistanceSquared = config.acquisitionRadius * config.acquisitionRadius;
     for (const auto& player : input.players) {
+        if (!player.canAcquire) continue;
         const double distance = distanceSquared(player.position, input.ballPosition);
         if (distance > nearestDistanceSquared) {
             continue;
