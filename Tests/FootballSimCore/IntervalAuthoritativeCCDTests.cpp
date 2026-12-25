@@ -22,8 +22,12 @@ IntervalAuthoritativeBodyState makeSphere() {
     };
 }
 IntervalPlaneState makeGround() {
-    return {{{{0.0L, 0.0L}, {0.0L, 0.0L}, {1.0L, 1.0L}}},
-            {0.0L, 0.0L}};
+    IntervalPlaneState plane{};
+    plane.normal.x = {0.0L, 0.0L};
+    plane.normal.y = {0.0L, 0.0L};
+    plane.normal.z = {1.0L, 1.0L};
+    plane.offset = {0.0L, 0.0L};
+    return plane;
 }
 void testCertifiedImpactKeepsIntervalState() {
     const auto result = queryIntervalSphereAgainstPlane(
