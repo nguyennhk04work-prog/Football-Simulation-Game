@@ -226,6 +226,8 @@ float UFootballSimMatchSubsystem::GetSelectedPassReceiverDistanceMeters() const
 void UFootballSimMatchSubsystem::SetHumanMovementInput(
     const float MoveX, const float MoveY, const float Braking, const bool bSprint)
 {
+    if (HumanPlayerId == 0U)
+        return;
     HumanInput.moveX = FMath::Clamp(static_cast<double>(MoveX), -1.0, 1.0);
     HumanInput.moveY = FMath::Clamp(static_cast<double>(MoveY), -1.0, 1.0);
     HumanInput.braking = FMath::Clamp(static_cast<double>(Braking), 0.0, 1.0);
@@ -234,6 +236,8 @@ void UFootballSimMatchSubsystem::SetHumanMovementInput(
 
 void UFootballSimMatchSubsystem::SetHumanAimInput(const float AimX, const float AimY)
 {
+    if (HumanPlayerId == 0U)
+        return;
     ShotAimNormalized = FVector2D(FMath::Clamp(AimX, -1.0f, 1.0f),
                                   FMath::Clamp(AimY, -1.0f, 1.0f));
     ShotAimX = FMath::Clamp(52.5 + static_cast<double>(AimX) * 8.0, 44.5, 52.5);
@@ -279,6 +283,8 @@ void UFootballSimMatchSubsystem::SetHumanActionInput(
     const bool bDribble, const bool bPass, const bool bThroughPass,
     const bool bShoot, const bool bTackle, const bool bSlidingTackle)
 {
+    if (HumanPlayerId == 0U)
+        return;
     HumanInput.dribble=bDribble; HumanInput.pass=bPass; HumanInput.throughPass=bThroughPass;
     HumanInput.passReceiverId=SelectedPassReceiverId!=0U ? SelectedPassReceiverId : FindDefaultPassReceiver();
     HumanInput.shoot=bShoot; HumanInput.tackle=bTackle;
@@ -287,7 +293,7 @@ void UFootballSimMatchSubsystem::SetHumanActionInput(
 
 uint64 UFootballSimMatchSubsystem::SelectNextPassReceiver()
 {
-    if (!MatchState.IsValid()) return 0U;
+    if (!MatchState.IsValid() || HumanPlayerId == 0U) return 0U;
     std::vector<uint64> Candidates;
     for (const auto& P : MatchState->players)
         if (P.teamId==0U && !P.sentOff && P.id!=HumanPlayerId) Candidates.push_back(P.id);
@@ -757,7 +763,9 @@ void UFootballSimMatchSubsystem::Tick(const float DeltaTime)
 
     footballsim::GameplayLoopConfig Config{}; Config.maxCatchUpSteps=8U;
     Config.maxFrameDeltaSeconds=0.25; Config.runtime.gravityAcceleration=9.81;
-    std::vector<footballsim::ControlledPlayerInput> Inputs{{HumanPlayerId,HumanInput}};
+    std::vector<footballsim::ControlledPlayerInput> Inputs;
+    if (HumanPlayerId != 0U)
+        Inputs.push_back({HumanPlayerId, HumanInput});
 
     // Queue all elapsed world time, but submit at most one bounded Core frame
     // per engine tick. The Core's own catch-up limit then caps simulation work
