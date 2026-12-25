@@ -18,3 +18,10 @@
 
 ## Validation
 Synthetic concurrency, expiry, fencing and release tests only. No live source collection or external API calls.
+
+
+## CI validation
+- Push run #? (ID `51710800250`): SUCCESS on exact code HEAD `74807703104178ddc029cdb008b3cc5f18620df5`.
+- Pull-request run #? (ID `51710808014`): SUCCESS on the same exact code HEAD.
+- Schema validation and the complete UFDIS unit-test step passed.
+- An earlier CI failure exposed a missing `run_ledger is not None` guard in the standalone runner compatibility path; fixed before the validated HEAD.
