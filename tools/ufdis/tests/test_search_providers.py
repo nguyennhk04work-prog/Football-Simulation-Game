@@ -6,7 +6,7 @@ from urllib.parse import parse_qs, urlsplit
 
 from tools.ufdis.discovery import DiscoveryQueryPlanner, DiscoveryScope
 from tools.ufdis.search_providers import (
-    BraveSearchProvider, SearchProviderConfigurationError, SearchProviderRequestError,
+    BraveSearchProvider, RetryPolicySearchProvider, SearchProviderConfigurationError, SearchProviderRequestError,
 )
 
 
@@ -72,3 +72,74 @@ class BraveSearchProviderTests(unittest.IsolatedAsyncioTestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+class FlakyProvider:
+    provider_id = "synthetic.flaky"
+
+    def __init__(self, outcomes):
+        self.outcomes = list(outcomes)
+        self.calls = 0
+
+    async def search(self, query, *, limit=10):
+        self.calls += 1
+        outcome = self.outcomes.pop(0)
+        if isinstance(outcome, Exception):
+            raise outcome
+        return outcome
+
+
+class RetryPolicyTests(unittest.IsolatedAsyncioTestCase):
+    async def test_retries_transient_failure_and_honors_retry_after_with_cap(self):
+        provider = FlakyProvider([
+            SearchProviderRequestError("rate_limited", retryable=True, status_code=429,
+                                       retry_after_seconds=99),
+            [],
+        ])
+        delays = []
+
+        async def fake_sleep(delay):
+            delays.append(delay)
+
+        query = DiscoveryQueryPlanner().plan(DiscoveryScope())[0]
+        wrapped = RetryPolicySearchProvider(provider, max_retries=2,
+            backoff_base_seconds=1, max_retry_delay_seconds=4, sleep=fake_sleep)
+        result = await wrapped.search(query)
+        self.assertEqual(result, [])
+        self.assertEqual(provider.calls, 2)
+        self.assertEqual(delays, [4])
+
+    async def test_does_not_retry_permanent_or_configuration_failure(self):
+        provider = FlakyProvider([
+            SearchProviderRequestError("bad_request", retryable=False, status_code=400),
+        ])
+        delays = []
+
+        async def fake_sleep(delay):
+            delays.append(delay)
+
+        query = DiscoveryQueryPlanner().plan(DiscoveryScope())[0]
+        wrapped = RetryPolicySearchProvider(provider, max_retries=3, sleep=fake_sleep)
+        with self.assertRaises(SearchProviderRequestError):
+            await wrapped.search(query)
+        self.assertEqual(provider.calls, 1)
+        self.assertEqual(delays, [])
+
+    async def test_exhausts_retry_budget(self):
+        provider = FlakyProvider([
+            SearchProviderRequestError("temporary", retryable=True),
+            SearchProviderRequestError("temporary", retryable=True),
+            SearchProviderRequestError("temporary", retryable=True),
+        ])
+        delays = []
+
+        async def fake_sleep(delay):
+            delays.append(delay)
+
+        query = DiscoveryQueryPlanner().plan(DiscoveryScope())[0]
+        wrapped = RetryPolicySearchProvider(provider, max_retries=2,
+            backoff_base_seconds=0.25, max_retry_delay_seconds=2, sleep=fake_sleep)
+        with self.assertRaises(SearchProviderRequestError):
+            await wrapped.search(query)
+        self.assertEqual(provider.calls, 3)
+        self.assertEqual(delays, [0.25, 0.5])
