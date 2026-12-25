@@ -7,6 +7,7 @@ import multiprocessing
 import tempfile
 import unittest
 from pathlib import Path
+from unittest.mock import patch
 
 from tools.ufdis.snapshot_store import ImmutableSnapshotStore
 from tools.ufdis.sqlite_store import SQLiteDatabase, SQLiteRunLedger
@@ -125,6 +126,21 @@ class SnapshotQuarantineV6Tests(unittest.IsolatedAsyncioTestCase):
                 "SELECT state FROM ufdis_snapshot_quarantines WHERE quarantine_id=?",
                 ("qid-unlink-crash",)).fetchone()["state"]
         self.assertEqual(state, "quarantined")
+
+    async def test_unsupported_hard_link_fails_closed_and_keeps_intent_recoverable(self):
+        with patch("tools.ufdis.snapshot_quarantine.os.link",
+                   side_effect=OSError("Operation not supported")):
+            with self.assertRaisesRegex(OSError, "Operation not supported"):
+                await self.manager.quarantine_publication(self.publication_id)
+            result = await self.manager.reconcile()
+        self.assertEqual(result, {"quarantined": 0, "deferred_or_conflicted": 1})
+        self.assertTrue(self.path.exists())
+        with self.db.connect() as db:
+            row = db.execute(
+                "SELECT state FROM ufdis_snapshot_quarantines WHERE publication_id=?",
+                (self.publication_id,)).fetchone()
+        self.assertEqual(row["state"], "prepared")
+        self.assertEqual(self.path.read_bytes(), b"corrupt payload")
 
     async def test_destination_conflict_is_never_overwritten(self):
         target = self.store.root / "quarantine" / (
