@@ -274,20 +274,70 @@ APawn* UFootballSimMatchSubsystem::SwitchHumanPlayerToNextActiveTeammate()
 
 void UFootballSimMatchSubsystem::EnsurePlayerRepresentations()
 {
-    if(bRepresentationsCreated||!GetWorld()||!bMatchInitialized) return;
-    AFootballSimPlayerPawn* HumanPawn=nullptr;
-    for(FConstPlayerControllerIterator It=GetWorld()->GetPlayerControllerIterator();It;++It)
-        if(APlayerController* PC=It->Get()){HumanPawn=Cast<AFootballSimPlayerPawn>(PC->GetPawn());if(HumanPawn)break;}
-    FActorSpawnParameters Params; Params.SpawnCollisionHandlingOverride=ESpawnActorCollisionHandlingMethod::AlwaysSpawn;
-    for(const auto& P:MatchState->players)
+    if (!GetWorld() || !bMatchInitialized || !MatchState.IsValid())
+        return;
+
+    APlayerController* LocalPlayerController = nullptr;
+    for (FConstPlayerControllerIterator It = GetWorld()->GetPlayerControllerIterator(); It; ++It)
     {
-        AFootballSimPlayerPawn* Pawn=nullptr;
-        if(P.id==HumanPlayerId&&HumanPawn) Pawn=HumanPawn;
-        else Pawn=GetWorld()->SpawnActor<AFootballSimPlayerPawn>(AFootballSimPlayerPawn::StaticClass(),
-            FVector(P.motion.position.x*100.0,P.motion.position.y*100.0,90.0),FRotator::ZeroRotator,Params);
-        if(Pawn){Pawn->SetSimulationPlayerId(P.id);PlayerActors.Add(P.id,Pawn);}
+        APlayerController* PC = It->Get();
+        if (PC && PC->IsLocalController())
+        {
+            LocalPlayerController = PC;
+            break;
+        }
     }
-    bRepresentationsCreated=PlayerActors.Num()==22;
+
+    // A local controller can be created after the world subsystem's first tick.
+    // Once all representations exist, still repair possession if that happens.
+    if (!bRepresentationsCreated)
+    {
+        AFootballSimPlayerPawn* ExistingHumanPawn = LocalPlayerController
+            ? Cast<AFootballSimPlayerPawn>(LocalPlayerController->GetPawn())
+            : nullptr;
+
+        FActorSpawnParameters Params;
+        Params.SpawnCollisionHandlingOverride = ESpawnActorCollisionHandlingMethod::AlwaysSpawn;
+
+        for (const auto& Player : MatchState->players)
+        {
+            if (const auto* Existing = PlayerActors.Find(Player.id))
+            {
+                if (Existing->IsValid())
+                    continue;
+            }
+
+            AFootballSimPlayerPawn* Pawn = nullptr;
+            if (Player.id == HumanPlayerId && ExistingHumanPawn)
+            {
+                Pawn = ExistingHumanPawn;
+            }
+            else
+            {
+                Pawn = GetWorld()->SpawnActor<AFootballSimPlayerPawn>(
+                    AFootballSimPlayerPawn::StaticClass(),
+                    FVector(Player.motion.position.x * 100.0,
+                            Player.motion.position.y * 100.0, 90.0),
+                    FRotator::ZeroRotator, Params);
+            }
+
+            if (Pawn)
+            {
+                Pawn->SetSimulationPlayerId(Player.id);
+                PlayerActors.Add(Player.id, Pawn);
+            }
+        }
+
+        bRepresentationsCreated = PlayerActors.Num() == MatchState->players.size();
+    }
+
+    if (!bRepresentationsCreated || !LocalPlayerController)
+        return;
+
+    const auto* HumanPawnEntry = PlayerActors.Find(HumanPlayerId);
+    AFootballSimPlayerPawn* HumanPawn = HumanPawnEntry ? HumanPawnEntry->Get() : nullptr;
+    if (HumanPawn && LocalPlayerController->GetPawn() != HumanPawn)
+        LocalPlayerController->Possess(HumanPawn);
 }
 
 void UFootballSimMatchSubsystem::SynchronizePresentation()
