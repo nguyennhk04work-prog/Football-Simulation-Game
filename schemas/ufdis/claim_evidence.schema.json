@@ -1,0 +1,273 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://football-simulation-game.local/schemas/ufdis/claim_evidence.schema.json",
+  "title": "UFDIS Claim and Evidence Record",
+  "description": "An atomic factual claim linked to immutable source snapshots and precise locators. Candidate states are not canonical approval.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schemaVersion",
+    "claimId",
+    "claimType",
+    "subject",
+    "scope",
+    "value",
+    "status",
+    "evidence"
+  ],
+  "properties": {
+    "schemaVersion": {
+      "const": "1.0.0"
+    },
+    "claimId": {
+      "type": "string",
+      "pattern": "^[A-Z0-9][A-Z0-9._:-]{2,127}$"
+    },
+    "claimType": {
+      "type": "string",
+      "pattern": "^[a-z][a-z0-9_]{2,63}$"
+    },
+    "subject": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "entityType",
+        "entityRef"
+      ],
+      "properties": {
+        "entityType": {
+          "enum": [
+            "player",
+            "club",
+            "manager",
+            "competition",
+            "season",
+            "team",
+            "match",
+            "venue",
+            "person",
+            "other"
+          ]
+        },
+        "entityRef": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 256
+        },
+        "canonicalEntityId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 256
+        }
+      }
+    },
+    "scope": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "countryCode": {
+          "type": "string",
+          "pattern": "^[A-Z]{2}$"
+        },
+        "competitionRef": {
+          "type": "string"
+        },
+        "seasonRef": {
+          "type": "string"
+        },
+        "clubRef": {
+          "type": "string"
+        },
+        "matchRef": {
+          "type": "string"
+        },
+        "stage": {
+          "type": "string"
+        }
+      }
+    },
+    "value": {
+      "type": [
+        "string",
+        "number",
+        "integer",
+        "boolean",
+        "object",
+        "array",
+        "null"
+      ]
+    },
+    "unit": {
+      "type": "string",
+      "maxLength": 64
+    },
+    "validTime": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "start": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "end": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "precision": {
+          "enum": [
+            "exact",
+            "day",
+            "month",
+            "season",
+            "unknown"
+          ]
+        },
+        "boundaryNote": {
+          "type": "string",
+          "maxLength": 1024
+        }
+      }
+    },
+    "sourcePublishedAt": {
+      "type": "string",
+      "format": "date-time"
+    },
+    "observedAt": {
+      "type": "string",
+      "format": "date-time"
+    },
+    "status": {
+      "enum": [
+        "source_candidate",
+        "parsed_candidate",
+        "needs_corroboration",
+        "conflict",
+        "quarantined",
+        "batch_review_ready",
+        "verified_claim_candidate",
+        "approved",
+        "rejected",
+        "superseded"
+      ]
+    },
+    "evidence": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "snapshotId",
+          "sourceId",
+          "locator",
+          "evidenceRole"
+        ],
+        "properties": {
+          "snapshotId": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 256
+          },
+          "sourceId": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 128
+          },
+          "locator": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 2048
+          },
+          "evidenceRole": {
+            "enum": [
+              "direct_support",
+              "corroboration",
+              "contradiction",
+              "context"
+            ]
+          },
+          "contentHash": {
+            "type": "string",
+            "pattern": "^[a-fA-F0-9]{64}$"
+          }
+        }
+      }
+    },
+    "verification": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "policyId": {
+          "type": "string"
+        },
+        "policyVersion": {
+          "type": "string"
+        },
+        "outcome": {
+          "enum": [
+            "not_evaluated",
+            "insufficient",
+            "supported",
+            "conflicted",
+            "rejected"
+          ]
+        },
+        "reasonCodes": {
+          "type": "array",
+          "uniqueItems": true,
+          "items": {
+            "type": "string"
+          }
+        },
+        "reviewerId": {
+          "type": "string"
+        },
+        "decidedAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "decisionReference": {
+          "type": "string"
+        }
+      }
+    },
+    "supersedesClaimId": {
+      "type": "string"
+    },
+    "recordedAt": {
+      "type": "string",
+      "format": "date-time"
+    }
+  },
+  "allOf": [
+    {
+      "if": {
+        "properties": {
+          "status": {
+            "enum": [
+              "approved",
+              "rejected"
+            ]
+          }
+        },
+        "required": [
+          "status"
+        ]
+      },
+      "then": {
+        "required": [
+          "verification"
+        ],
+        "properties": {
+          "verification": {
+            "required": [
+              "outcome",
+              "decidedAt",
+              "decisionReference"
+            ]
+          }
+        }
+      }
+    }
+  ]
+}
