@@ -480,26 +480,30 @@ MatchAdvanceResult advanceMatch(
                                 });
                             if (keeper == result.state.players.end())
                                 throw std::invalid_argument("goalkeeper must belong to defending team");
-                            const auto save = resolveGoalkeeperSave({
-                                keeper->id, keeper->teamId,
-                                {goal.planeX - static_cast<double>(goal.crossingDirection) * 0.5,
-                                 keeper->motion.position.y, config.groundHeight + 1.0},
-                                crossing, result.state.ball.velocity, 1.0 / result.state.ball.inverseMass,
-                                goal.crossingDirection, goal.goalkeeper
-                            });
-                            if (save.action != GoalkeeperAction::Missed) {
-                                saved = true;
-                                result.goalkeeperEvents.push_back({stepStartTime + config.fixedStepSeconds*t,
-                                    keeper->id, keeper->teamId, save.action, crossing});
-                                result.state.ball.sphere.center = {
-                                    goal.planeX - static_cast<double>(goal.crossingDirection) *
-                                        (result.state.ball.sphere.radius + 0.02), crossing.y, crossing.z};
-                                result.state.ball.velocity = save.ballVelocity;
-                                result.state.lastTouchPlayerId = keeper->id;
-                                result.state.dribbling = {};
-                                if (save.action == GoalkeeperAction::Caught)
-                                    result.state.possession.playerId = keeper->id;
-                                else result.state.possession.playerId.reset();
+                            // A dismissed goalkeeper remains in the roster for history,
+                            // but cannot make a save or claim the ball.
+                            if (!keeper->sentOff) {
+                                const auto save = resolveGoalkeeperSave({
+                                    keeper->id, keeper->teamId,
+                                    {goal.planeX - static_cast<double>(goal.crossingDirection) * 0.5,
+                                     keeper->motion.position.y, config.groundHeight + 1.0},
+                                    crossing, result.state.ball.velocity, 1.0 / result.state.ball.inverseMass,
+                                    goal.crossingDirection, goal.goalkeeper
+                                });
+                                if (save.action != GoalkeeperAction::Missed) {
+                                    saved = true;
+                                    result.goalkeeperEvents.push_back({stepStartTime + config.fixedStepSeconds*t,
+                                        keeper->id, keeper->teamId, save.action, crossing});
+                                    result.state.ball.sphere.center = {
+                                        goal.planeX - static_cast<double>(goal.crossingDirection) *
+                                            (result.state.ball.sphere.radius + 0.02), crossing.y, crossing.z};
+                                    result.state.ball.velocity = save.ballVelocity;
+                                    result.state.lastTouchPlayerId = keeper->id;
+                                    result.state.dribbling = {};
+                                    if (save.action == GoalkeeperAction::Caught)
+                                        result.state.possession.playerId = keeper->id;
+                                    else result.state.possession.playerId.reset();
+                                }
                             }
                         }
                         if (!saved) {
@@ -601,6 +605,7 @@ MatchAdvanceResult advanceMatch(
         std::vector<BallControlPlayer> controlPlayers;
         controlPlayers.reserve(result.state.players.size());
         for (const auto& player : result.state.players) {
+            if (player.sentOff) continue;
             controlPlayers.push_back({
                 player.id,
                 {player.motion.position.x, player.motion.position.y, config.groundHeight},
@@ -610,6 +615,16 @@ MatchAdvanceResult advanceMatch(
         BallPossessionConfig possessionConfig = config.possession;
         possessionConfig.ballMass = 1.0 / result.state.ball.inverseMass;
         if (!foulCalled && !tackleApplied && !passApplied && !shotApplied && !result.state.pendingRestart) {
+            if (result.state.possession.playerId) {
+                const auto owner = std::find_if(result.state.players.begin(), result.state.players.end(),
+                    [&result](const MatchPlayerState& player) {
+                        return player.id == *result.state.possession.playerId;
+                    });
+                if (owner != result.state.players.end() && owner->sentOff) {
+                    result.state.possession.playerId.reset();
+                    result.state.dribbling = {};
+                }
+            }
             const double incomingBallSpeed = result.state.ball.velocity.length();
             const auto possession = updateBallPossession({
                 result.state.possession,
