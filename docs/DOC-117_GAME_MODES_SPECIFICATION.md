@@ -13,7 +13,7 @@
 Tài liệu này lập bản đồ các chế độ chơi có căn cứ trong repository, phân biệt:
 1. Nguyên tắc/khả năng đã được duyệt.
 2. Định hướng có trong roadmap nhưng chưa phải mode được duyệt độc lập.
-3. Mode ứng viên cần Project Owner quyết định.
+3. Những hạng mục ngoài danh mục đã duyệt.
 4. Nội dung chưa đủ bằng chứng.
 
 Danh mục và thứ tự ưu tiên sáu mode đã được Project Owner phê duyệt theo DEC-029. Các mô tả chi tiết ngoài phạm vi đã chốt vẫn là nội dung cần đặc tả, không được tự suy diễn.
@@ -56,9 +56,9 @@ Danh mục sáu mode và thứ tự của chúng đã được duyệt theo DEC-
 - **Training / Practice:** tập điều khiển, kỹ năng và tình huống cố định.
 
 ### 4.2 Long-term progression
-- **Manager Career:** quản lý CLB qua nhiều mùa; đội hình, chuyển nhượng, hợp đồng, chấn thương, tài chính, lịch và kết quả.
 - **Player Career:** điều khiển một cầu thủ và phát triển sự nghiệp; thuộc hạng mục ưu tiên số 4 theo DEC-029, chi tiết gameplay cần đặc tả.
-- **Career/Season hiện tại:** roadmap đã nêu quản lý và mùa giải; cần xác định đây là một mode thống nhất hay nhiều mode liên kết.
+- **Manager Career:** quản lý CLB qua nhiều mùa; đội hình, chuyển nhượng, hợp đồng, chấn thương, tài chính, lịch và kết quả; thuộc hạng mục ưu tiên số 4 theo DEC-029.
+- **Career/Season orchestration:** cần xác định cấu trúc hub, tiến trình và mức độ dùng chung giữa hai hướng sự nghiệp.
 
 ### 4.3 Online extension
 - **Friend Match:** đấu trực tuyến với bạn bè, là khả năng mở rộng đã duyệt ở cấp nguyên tắc.
@@ -90,7 +90,7 @@ Career/Season cần lớp điều phối ngoài trận đấu: competition calen
 
 1. MyClub Offline sẽ mở đầu bằng hub tổng hay đi thẳng vào quản lý đội hình?
 2. Flow chọn đội, đội hình và thiết lập trận của Exhibition sẽ như thế nào?
-3. Tournament/Cup và League là mode độc lập hay chỉ là hoạt động trong Career?
+3. Tournament có những thể thức, quy mô và cấu trúc giải nào? (League độc lập chưa được duyệt.)
 4. Player Career và Manager Career dùng chung hub/tiến trình hay có flow riêng?
 5. Nội dung và lộ trình mở khóa của Training / Practice là gì?
 6. Phạm vi phiên bản và kiến trúc kết nối của Online với bạn bè sẽ được xác định thế nào, vẫn bảo đảm offline độc lập?
