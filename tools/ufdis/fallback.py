@@ -104,6 +104,13 @@ def _fallback_eligible(error: Exception) -> bool:
     return isinstance(error, SearchProviderRequestError) and error.retryable
 
 
+@dataclass(frozen=True)
+class FallbackSearchResult:
+    hits: Sequence[SearchHit]
+    selected_provider_id: str
+    attempted_provider_ids: tuple[str, ...]
+
+
 class FallbackSearchProvider:
     """Try providers in explicit priority order; each must have quota and breaker guards."""
 
@@ -126,10 +133,13 @@ class FallbackSearchProvider:
         self.ledger = ledger
         self.provider_id = provider_id
 
-    async def search(self, query: DiscoveryQuery, *, limit: int = 10) -> Sequence[SearchHit]:
+    async def search_with_provenance(self, query: DiscoveryQuery, *,
+                                     limit: int = 10) -> FallbackSearchResult:
         failures: list[tuple[str, str]] = []
+        attempted: list[str] = []
         for index, provider in enumerate(self.providers):
             provider_id = provider.provider_id
+            attempted.append(provider_id)
             self.ledger.record(self.provider_id, provider_id, query.query_id, "attempt_started")
             try:
                 hits = await provider.search(query, limit=limit)
@@ -149,5 +159,9 @@ class FallbackSearchProvider:
                     continue
                 raise AllProvidersFailed(self.provider_id, failures) from exc
             self.ledger.record(self.provider_id, provider_id, query.query_id, "succeeded")
-            return hits
+            return FallbackSearchResult(tuple(hits), provider_id, tuple(attempted))
         raise AllProvidersFailed(self.provider_id, failures)
+
+    async def search(self, query: DiscoveryQuery, *, limit: int = 10) -> Sequence[SearchHit]:
+        result = await self.search_with_provenance(query, limit=limit)
+        return result.hits
