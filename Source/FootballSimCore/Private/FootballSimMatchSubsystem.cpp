@@ -316,8 +316,15 @@ APawn* UFootballSimMatchSubsystem::SwitchHumanPlayerToNextActiveTeammate()
     EnsurePlayerRepresentations();
     const auto Current=std::find_if(MatchState->players.begin(),MatchState->players.end(),
         [this](const footballsim::MatchPlayerState& P){return P.id==HumanPlayerId&&P.teamId==0U;});
-    if(Current==MatchState->players.end()) return nullptr;
-    const std::size_t Start=static_cast<std::size_t>(std::distance(MatchState->players.begin(),Current));
+    if(HumanPlayerId != 0U && Current==MatchState->players.end()) return nullptr;
+
+    // ID zero means control was intentionally cleared after the entire human
+    // team was dismissed. If an active player is later added to the roster,
+    // restart the deterministic search from the end so the first roster
+    // entry is considered without depending on the retired player ID.
+    const std::size_t Start = HumanPlayerId == 0U
+        ? MatchState->players.size() - 1U
+        : static_cast<std::size_t>(std::distance(MatchState->players.begin(),Current));
     for(std::size_t Offset=1;Offset<=MatchState->players.size();++Offset)
     {
         const auto& P=MatchState->players[(Start+Offset)%MatchState->players.size()];
@@ -364,6 +371,20 @@ void UFootballSimMatchSubsystem::EnsurePlayerRepresentations()
     }
     if (bRemovedStaleRepresentation)
         bRepresentationsCreated = false;
+
+    // A roster may grow after initial bootstrap (for example, when a future
+    // substitution flow registers a replacement). Detect missing entries even
+    // when the original 22-player representation set was already complete.
+    for (const auto& Player : MatchState->players)
+    {
+        const auto* Existing = PlayerActors.Find(Player.id);
+        AFootballSimPlayerPawn* Pawn = Existing ? Existing->Get() : nullptr;
+        if (!Pawn || Pawn->SimulationPlayerId != Player.id)
+        {
+            bRepresentationsCreated = false;
+            break;
+        }
+    }
 
     // A local controller can be created after the world subsystem's first tick.
     // Once all representations exist, still repair possession if that happens.
@@ -705,6 +726,27 @@ void UFootballSimMatchSubsystem::Tick(const float DeltaTime)
     if(!bMatchInitialized||!MatchState.IsValid()||!LoopState.IsValid()||
        !FMath::IsFinite(DeltaTime)||DeltaTime<=0.0f) return;
     EnsurePlayerRepresentations();
+
+    // Recover automatically if a future roster update adds an eligible human
+    // player after the previous controlled player was dismissed and control
+    // was cleared (HumanPlayerId == 0).
+    if (HumanPlayerId == 0U)
+    {
+        if (APawn* RecoveredPawn = SwitchHumanPlayerToNextActiveTeammate())
+        {
+            for (FConstPlayerControllerIterator It = GetWorld()->GetPlayerControllerIterator(); It; ++It)
+            {
+                APlayerController* Controller = It->Get();
+                if (!Controller || !Controller->IsLocalController())
+                    continue;
+                Controller->Possess(RecoveredPawn);
+                if (AFootballSimPlayerController* FootballController =
+                        Cast<AFootballSimPlayerController>(Controller))
+                    FootballController->ResetGameplayInputState();
+                break;
+            }
+        }
+    }
 
     // A half-time state is a hard pause. Discard wall-clock time accumulated
     // during the break, then create and legally execute the opposite team's
