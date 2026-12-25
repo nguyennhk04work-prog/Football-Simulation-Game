@@ -474,6 +474,8 @@ void testRuntimeRejectsOpponentPassTarget() {
 }
 void testRuntimeExecutesShotAndDetectsGoal() {
     MatchState state = makeState();
+    // Keep the shooter adjacent to the ball rather than overlapping its collider.
+    state.players.front().motion.position.x = -1.0;
     state.possession.playerId = state.players.front().id;
     state.ball.sphere.center = {0.0, 0.0, 1.0};
     state.ball.velocity = {0.0, 0.0, 0.0};
@@ -977,7 +979,7 @@ void testSentOffPlayerCannotMoveOrTakeRestart() {
 int main() {
     std::cerr << "RUN testKickoffOwnershipAndSecondHalfTransition\n"; testKickoffOwnershipAndSecondHalfTransition();
     std::cerr << "RUN testMatchPeriodBoundariesDiscardHalfTimeBacklogAndFreezeFullTime\n"; testMatchPeriodBoundariesDiscardHalfTimeBacklogAndFreezeFullTime();
-    std::cerr << "RUN testFullTimeResolvesEveryMatchOutcome\n"; testFullTimeResolvesEveryMatchOutcome();
+"; testFullTimeResolvesEveryMatchOutcome();
     std::cerr << "RUN testSecondHalfRejectsPendingRestart\n"; testSecondHalfRejectsPendingRestart();
     std::cerr << "RUN testGoalsOnExactPeriodBoundaryAreCountedBeforeTheMatchStops\n"; testGoalsOnExactPeriodBoundaryAreCountedBeforeTheMatchStops();
     std::cerr << "RUN testRosterValidationRequiresElevenPerTeam\n"; testRosterValidationRequiresElevenPerTeam();
