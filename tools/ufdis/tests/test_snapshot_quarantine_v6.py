@@ -34,7 +34,7 @@ class SnapshotQuarantineV6Tests(unittest.IsolatedAsyncioTestCase):
         self.store = ImmutableSnapshotStore(self.root / "snapshots")
         await self.ledger.create_run({"runId": "RUN-Q6", "status": "running"})
         self.lease = await self.ledger.claim_task_lease(
-            "RUN-Q6", "TASK-Q6", "SRC-Q6", "worker", 0.05)
+            "RUN-Q6", "TASK-Q6", "SRC-Q6", "worker", 30)
         self.content = b"original payload that will be corrupted"
         digest = hashlib.sha256(self.content).hexdigest()
         self.path = self.store.root / digest[:2] / digest[2:]
