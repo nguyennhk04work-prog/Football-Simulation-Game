@@ -790,6 +790,11 @@ void UFootballSimMatchSubsystem::Tick(const float DeltaTime)
         if (HumanPlayerId != 0U &&
             ControlledPlayer != MatchState->players.end() && ControlledPlayer->sentOff)
         {
+            const bool bHasActiveTeammate = std::any_of(
+                MatchState->players.begin(), MatchState->players.end(),
+                [this](const footballsim::MatchPlayerState& Player)
+                { return Player.teamId == 0U && !Player.sentOff && Player.id != HumanPlayerId; });
+
             APawn* NextPawn = SwitchHumanPlayerToNextActiveTeammate();
             APlayerController* LocalController = nullptr;
             for (FConstPlayerControllerIterator It = GetWorld()->GetPlayerControllerIterator(); It; ++It)
@@ -802,19 +807,28 @@ void UFootballSimMatchSubsystem::Tick(const float DeltaTime)
                 }
             }
 
+            if (NextPawn)
+            {
+                if (LocalController)
+                    LocalController->Possess(NextPawn);
+            }
+            else
+            {
+                // A missing pawn representation is not the same as having no
+                // eligible teammate. Retry selection on the next tick, but
+                // neutralize input and release the dismissed pawn meanwhile.
+                HumanInput = footballsim::PlayerInputSnapshot{};
+                if (!bHasActiveTeammate)
+                {
+                    HumanPlayerId = 0U;
+                    SelectedPassReceiverId = 0U;
+                }
+                if (LocalController)
+                    LocalController->UnPossess();
+            }
+
             if (LocalController)
             {
-                if (NextPawn)
-                    LocalController->Possess(NextPawn);
-                else
-                {
-                    // No eligible teammate remains: stop issuing human commands.
-                    HumanPlayerId = 0U;
-                    HumanInput = footballsim::PlayerInputSnapshot{};
-                    SelectedPassReceiverId = 0U;
-                    LocalController->UnPossess();
-                }
-
                 if (AFootballSimPlayerController* FootballController =
                         Cast<AFootballSimPlayerController>(LocalController))
                     FootballController->ResetGameplayInputState();
