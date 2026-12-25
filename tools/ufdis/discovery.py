@@ -267,7 +267,8 @@ class SourceDiscoveryEngine:
     """Run governed search providers with provenance-aware intake and failure isolation."""
 
     def __init__(self, providers: Sequence[SearchProvider], intake: SourceCandidateIntake,
-                 *, per_provider_concurrency: int = 2, result_limit: int = 10) -> None:
+                 *, per_provider_concurrency: int = 2, result_limit: int = 10,
+                 provider_registry=None) -> None:
         if per_provider_concurrency < 1 or result_limit < 1:
             raise ValueError("discovery_limits_must_be_positive")
         provider_ids = [provider.provider_id for provider in providers]
@@ -277,6 +278,16 @@ class SourceDiscoveryEngine:
         self.intake = intake
         self.per_provider_concurrency = per_provider_concurrency
         self.result_limit = result_limit
+        self.provider_registry = provider_registry
+        if provider_registry is not None:
+            runtime_ids = []
+            for provider in self.providers:
+                children = getattr(provider, "providers", None)
+                if children is None:
+                    runtime_ids.append(provider.provider_id)
+                else:
+                    runtime_ids.extend(child.provider_id for child in children)
+            provider_registry.validate_runtime_providers(runtime_ids)
 
     async def discover(self, queries: Sequence[DiscoveryQuery]) -> dict:
         semaphores = {provider.provider_id: asyncio.Semaphore(self.per_provider_concurrency)
@@ -288,6 +299,7 @@ class SourceDiscoveryEngine:
             "invalid_results": 0,
             "provider_failures": 0,
             "provider_successes": 0,
+            "provider_skips": 0,
             "provider_failures_by_id": {},
             "provider_observations_by_id": {},
         }
@@ -333,8 +345,26 @@ class SourceDiscoveryEngine:
                 await add_metric("provider_observations_by_id", selected_provider_id, len(ids))
 
         async def isolated(provider: SearchProvider, query: DiscoveryQuery) -> None:
+            selected_provider = provider
+            if self.provider_registry is not None:
+                eligible = self.provider_registry.eligible_provider_ids(query)
+                children = getattr(provider, "providers", None)
+                if children is not None:
+                    selected_children = [child for child in children if child.provider_id in eligible]
+                    if not selected_children:
+                        async with count_lock:
+                            counts["provider_skips"] += 1
+                        return
+                    if len(selected_children) != len(children):
+                        selected_provider = type(provider)(
+                            selected_children, provider.ledger, provider_id=provider.provider_id
+                        )
+                elif provider.provider_id not in eligible:
+                    async with count_lock:
+                        counts["provider_skips"] += 1
+                    return
             try:
-                await run_one(provider, query)
+                await run_one(selected_provider, query)
             except Exception as exc:
                 failures = getattr(exc, "failures", None)
                 async with count_lock:
