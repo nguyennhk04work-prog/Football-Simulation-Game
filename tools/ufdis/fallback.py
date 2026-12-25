@@ -165,4 +165,4 @@ class FallbackSearchProvider:
 
     async def search(self, query: DiscoveryQuery, *, limit: int = 10) -> Sequence[SearchHit]:
         result = await self.search_with_provenance(query, limit=limit)
-        return result.hits
+        return list(result.hits)
