@@ -35,11 +35,11 @@ void testCertifiedImpactKeepsIntervalState() {
     expect(result.status == IntervalCCDStatus::Hit,
            "descending interval sphere produces a certified plane hit");
     if (result.status != IntervalCCDStatus::Hit) return;
-    expect(result.normalizedTime.lower <= 0.75L &&
-           result.normalizedTime.upper >= 0.75L,
+    expect(result.normalizedTime.lower <= 0.375L &&
+           result.normalizedTime.upper >= 0.375L,
            "TOI bracket contains the analytic impact fraction");
-    expect(result.physicalTime.lower <= 1.5L &&
-           result.physicalTime.upper >= 1.5L,
+    expect(result.physicalTime.lower <= 0.75L &&
+           result.physicalTime.upper >= 0.75L,
            "physical TOI enclosure contains analytic impact time");
     expect(result.impactState.motion.position.z.lower <= 0.5L &&
            result.impactState.motion.position.z.upper >= 0.5L,
