@@ -2,6 +2,8 @@
 from __future__ import annotations
 
 import hashlib
+import os
+import tempfile
 from pathlib import Path
 
 from .models import SnapshotDescriptor
@@ -34,21 +36,21 @@ class ImmutableSnapshotStore:
 
         if target.exists():
             existing = target.read_bytes()
-            if hashlib.sha256(existing).hexdigest() != digest:
+            if hashlib.sha256(existing).hexdigest() != digest or existing != content:
                 raise RuntimeError("snapshot_store_integrity_violation")
-            if existing != content:
-                raise RuntimeError("sha256_collision_or_corrupt_snapshot")
         else:
-            temporary = directory / (digest[2:] + ".tmp")
+            # A unique temporary file avoids stale-temp collisions after crashes.
+            fd, temporary_name = tempfile.mkstemp(prefix="ufdis-", suffix=".tmp", dir=directory)
+            temporary = Path(temporary_name)
             try:
-                with temporary.open("xb") as handle:
+                with os.fdopen(fd, "wb") as handle:
                     handle.write(content)
-                # Atomic publication on the same filesystem. If another worker
-                # wins the race, verify its object rather than replacing it.
+                    handle.flush()
+                    os.fsync(handle.fileno())
+                # Hard-link publication is atomic and never overwrites an object.
                 try:
-                    temporary.rename(target)
+                    os.link(temporary, target)
                 except FileExistsError:
-                    temporary.unlink(missing_ok=True)
                     existing = target.read_bytes()
                     if hashlib.sha256(existing).hexdigest() != digest or existing != content:
                         raise RuntimeError("snapshot_store_integrity_violation")
