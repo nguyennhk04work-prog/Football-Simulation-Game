@@ -1,0 +1,155 @@
+#include "FootballSimCore/IntervalAuthoritativeCollisionTransition.h"
+
+#include <iostream>
+#include <string_view>
+
+using namespace footballsim::detail;
+
+namespace {
+int failures = 0;
+void expect(bool condition, std::string_view message) {
+    if (!condition) {
+        ++failures;
+        std::cerr << "FAIL: " << message << '\n';
+    }
+}
+
+IntervalAuthoritativeBodyState body(
+    long double vx, NumericInterval inverseMass = {1.0L, 1.0L}) {
+    return {
+        {{{0.0L, 0.0L}, {0.0L, 0.0L}, {0.0L, 0.0L}},
+         {{vx, vx}, {0.0L, 0.0L}, {0.0L, 0.0L}}},
+        {{0.0L, 0.0L}, {0.0L, 0.0L}, {0.0L, 0.0L}},
+        inverseMass,
+        {0.25L, 0.25L}
+    };
+}
+
+void testEqualMassElasticImpactPreservesMomentum() {
+    const auto first = body(2.0L);
+    const auto second = body(0.0L);
+    const auto result = applyIntervalAuthoritativeNormalImpulse(
+        first, second,
+        {{-1.0L, -1.0L}, {0.0L, 0.0L}, {0.0L, 0.0L}},
+        {1.0L, 1.0L});
+    expect(result.status == CertifiedResponseStatus::Applied,
+           "equal-mass approaching bodies receive interval impact transition");
+    if (result.status != CertifiedResponseStatus::Applied) return;
+    expect(result.first.motion.velocity.x.contains(0.0L),
+           "first post-impact velocity encloses analytic zero");
+    expect(result.second.motion.velocity.x.contains(2.0L),
+           "second post-impact velocity encloses analytic two");
+    const auto momentum = intervalAdd(
+        result.first.motion.velocity.x, result.second.motion.velocity.x);
+    expect(momentum && momentum->contains(2.0L),
+           "two-body impact encloses conserved total momentum");
+    expect(result.first.inverseMass.lower == first.inverseMass.lower &&
+           result.second.inverseMass.upper == second.inverseMass.upper,
+           "inverse-mass enclosures remain unchanged");
+    expect(result.first.motion.position.x.lower == first.motion.position.x.lower &&
+           result.second.motion.position.x.upper == second.motion.position.x.upper,
+           "impact transition leaves positions unchanged");
+    expect(result.first.acceleration.x.lower == first.acceleration.x.lower &&
+           result.second.radius.upper == second.radius.upper,
+           "impact transition preserves acceleration and collision radius");
+}
+
+void testNonUnitContactNormalIsScaleInvariant() {
+    const auto result = applyIntervalAuthoritativeNormalImpulse(
+        body(2.0L), body(0.0L),
+        {{-2.0L, -2.0L}, {0.0L, 0.0L}, {0.0L, 0.0L}},
+        {1.0L, 1.0L});
+    expect(result.status == CertifiedResponseStatus::Applied,
+           "non-unit contact normal receives a certified impact transition");
+    if (result.status != CertifiedResponseStatus::Applied) return;
+    expect(result.first.motion.velocity.x.contains(0.0L),
+           "non-unit normal encloses first analytic post-impact velocity");
+    expect(result.second.motion.velocity.x.contains(2.0L),
+           "non-unit normal encloses second analytic post-impact velocity");
+}
+
+void testInverseMassEnclosurePreservesStaticAndDynamicCases() {
+    const auto result = applyIntervalAuthoritativeNormalImpulse(
+        body(2.0L, {0.0L, 1.0L}), body(0.0L),
+        {{-1.0L, -1.0L}, {0.0L, 0.0L}, {0.0L, 0.0L}},
+        {1.0L, 1.0L});
+    expect(result.status == CertifiedResponseStatus::Applied,
+           "nonnegative inverse-mass enclosure with positive pair sum remains valid");
+    if (result.status != CertifiedResponseStatus::Applied) return;
+    expect(result.first.motion.velocity.x.contains(-2.0L) &&
+           result.first.motion.velocity.x.contains(2.0L),
+           "first velocity encloses static and dynamic limiting cases");
+    expect(result.second.motion.velocity.x.contains(2.0L) &&
+           result.second.motion.velocity.x.contains(4.0L),
+           "second velocity encloses static and dynamic limiting cases");
+}
+
+void testImmovableSecondBodyReceivesNoVelocityChange() {
+    const auto first = body(2.0L);
+    const auto second = body(0.0L, {0.0L, 0.0L});
+    const auto result = applyIntervalAuthoritativeNormalImpulse(
+        first, second,
+        {{-1.0L, -1.0L}, {0.0L, 0.0L}, {0.0L, 0.0L}},
+        {1.0L, 1.0L});
+    expect(result.status == CertifiedResponseStatus::Applied,
+           "dynamic body may impact an exactly immovable body");
+    if (result.status != CertifiedResponseStatus::Applied) return;
+    expect(result.first.motion.velocity.x.contains(-2.0L),
+           "dynamic body velocity encloses elastic reflection");
+    expect(result.second.motion.velocity.x.contains(0.0L),
+           "immovable body velocity remains enclosed at zero");
+}
+
+void testAmbiguousApproachAndInvalidRestitutionFailClosed() {
+    auto first = body(0.0L);
+    first.motion.velocity.x = {-1.0L, 1.0L};
+    const auto ambiguous = applyIntervalAuthoritativeNormalImpulse(
+        first, body(0.0L),
+        {{-1.0L, -1.0L}, {0.0L, 0.0L}, {0.0L, 0.0L}},
+        {0.0L, 1.0L});
+    expect(ambiguous.status == CertifiedResponseStatus::Uncertain,
+           "ambiguous normal-speed sign does not select an impact branch");
+
+    const auto invalid = applyIntervalAuthoritativeNormalImpulse(
+        body(2.0L), body(0.0L),
+        {{-1.0L, -1.0L}, {0.0L, 0.0L}, {0.0L, 0.0L}},
+        {-0.1L, 0.5L});
+    expect(invalid.status == CertifiedResponseStatus::InvalidInput,
+           "restitution outside physical range is rejected");
+}
+
+void testSeparatingAndZeroNormalContactsDoNotApplyImpulse() {
+    const auto separating = applyIntervalAuthoritativeNormalImpulse(
+        body(-2.0L), body(0.0L),
+        {{-1.0L, -1.0L}, {0.0L, 0.0L}, {0.0L, 0.0L}},
+        {0.5L, 0.5L});
+    expect(separating.status == CertifiedResponseStatus::NoImpulse,
+           "proven separating motion receives no impulse");
+
+    const auto zeroNormal = applyIntervalAuthoritativeNormalImpulse(
+        body(2.0L), body(0.0L),
+        {{0.0L, 0.0L}, {0.0L, 0.0L}, {0.0L, 0.0L}},
+        {0.5L, 0.5L});
+    expect(zeroNormal.status == CertifiedResponseStatus::Uncertain,
+           "zero normal cannot certify a collision transition");
+}
+}  // namespace
+
+int main() {
+    if (!intervalEnvironmentSupported()) {
+        std::cerr << "Unsupported interval environment; refusing uncertified test execution\\n";
+        return 1;
+    }
+    testEqualMassElasticImpactPreservesMomentum();
+    testNonUnitContactNormalIsScaleInvariant();
+    testInverseMassEnclosurePreservesStaticAndDynamicCases();
+    testImmovableSecondBodyReceivesNoVelocityChange();
+    testAmbiguousApproachAndInvalidRestitutionFailClosed();
+    testSeparatingAndZeroNormalContactsDoNotApplyImpulse();
+    if (failures != 0) {
+        std::cerr << failures << " interval authoritative collision test(s) failed\\n";
+        return 1;
+    }
+    std::cout << "All interval authoritative collision transition tests passed\\n";
+    return 0;
+}

@@ -83,6 +83,8 @@ void testMatchPeriodBoundariesDiscardHalfTimeBacklogAndFreezeFullTime() {
     config.halfDurationSeconds = 0.01;
     config.fullTimeSeconds = 0.04;
 
+    // Keep the kickoff taker outside the ball's collision capsule at the centre mark.
+    state.players[0].motion.position.x = -1.0;
     const auto initialized = initializeMatch(state, 0U, config);
     const auto firstHalf = restartMatch(initialized, state.players[0].id, config);
     const auto halfTime = advanceMatch(firstHalf, 3.0 / 60.0, {}, config);
@@ -386,6 +388,8 @@ void testRuntimeClassifiesOpponentInterception() {
 }
 void testRuntimeExecutesGroundPassAndClearsOwnership() {
     MatchState state = makeState();
+    // Keep the passer outside the ball's collision capsule before the pass command.
+    state.players.front().motion.position.x = -1.0;
     state.possession.playerId = state.players.front().id;
     state.dribbling.playerId = state.players.front().id;
     state.ball.sphere.center = {0.0, 0.0, 1.0};
@@ -472,6 +476,8 @@ void testRuntimeRejectsOpponentPassTarget() {
 }
 void testRuntimeExecutesShotAndDetectsGoal() {
     MatchState state = makeState();
+    // Keep the shooter adjacent to the ball rather than overlapping its collider.
+    state.players.front().motion.position.x = -1.0;
     state.possession.playerId = state.players.front().id;
     state.ball.sphere.center = {0.0, 0.0, 1.0};
     state.ball.velocity = {0.0, 0.0, 0.0};
