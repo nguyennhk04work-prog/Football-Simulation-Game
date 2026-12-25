@@ -358,9 +358,54 @@ CertifiedCCDResult queryCertifiedAcceleratedSphereAgainstTranslatingCapsule(
                 *timeUpper > 1.0 || *timeLower > *timeUpper) {
                 return uncertainResult();
             }
+            const auto physicalLower = detail::intervalMultiply(
+                NumericInterval{static_cast<long double>(*timeLower),
+                                static_cast<long double>(*timeLower)},
+                NumericInterval{static_cast<long double>(durationSeconds),
+                                static_cast<long double>(durationSeconds)});
+            const auto physicalUpper = detail::intervalMultiply(
+                NumericInterval{static_cast<long double>(*timeUpper),
+                                static_cast<long double>(*timeUpper)},
+                NumericInterval{static_cast<long double>(durationSeconds),
+                                static_cast<long double>(durationSeconds)});
+            if (!physicalLower || !physicalUpper) return uncertainResult();
+            const NumericInterval physicalTime{
+                physicalLower->lower, physicalUpper->upper};
+
+            const auto centerStart = detail::pointIntervalVector(startCenter);
+            const auto velocityInterval = detail::pointIntervalVector(initialVelocity);
+            const auto accelerationInterval = detail::pointIntervalVector(acceleration);
+            const auto capsuleStart = detail::pointIntervalVector(startCapsule.segmentStart);
+            const auto capsuleEnd = detail::pointIntervalVector(startCapsule.segmentEnd);
+            const auto capsuleVelocityInterval = detail::pointIntervalVector(capsuleVelocity);
+            const auto capsuleRadiusInterval = detail::makeInterval(
+                static_cast<long double>(startCapsule.radius),
+                static_cast<long double>(startCapsule.radius));
+            if (!centerStart || !velocityInterval || !accelerationInterval ||
+                !capsuleStart || !capsuleEnd || !capsuleVelocityInterval ||
+                !capsuleRadiusInterval) return uncertainResult();
+
+            const detail::IntervalKinematicState initialMotion{
+                *centerStart, *velocityInterval};
+            const auto centerMotion = detail::propagateConstantAcceleration(
+                initialMotion.position, initialMotion.velocity,
+                *accelerationInterval, physicalTime);
+            const auto capsuleStartAtContact = detail::propagateLinearPosition(
+                *capsuleStart, *capsuleVelocityInterval, physicalTime);
+            const auto capsuleEndAtContact = detail::propagateLinearPosition(
+                *capsuleEnd, *capsuleVelocityInterval, physicalTime);
+            if (!centerMotion || !capsuleStartAtContact || !capsuleEndAtContact)
+                return uncertainResult();
+
+            const auto intervalGeometry = detail::encloseSphereCapsuleContactGeometry(
+                centerMotion->position, *capsuleStartAtContact, *capsuleEndAtContact,
+                *capsuleRadiusInterval);
+            if (!intervalGeometry) return uncertainResult();
+
             return {CCDQueryStatus::Hit, CertifiedSweptSphereHit{
                 *timeLower, *timeUpper,
-                ContactGeometry{normal, pointOnCapsule, 0.0}}};
+                ContactGeometry{normal, pointOnCapsule, 0.0},
+                *intervalGeometry}};
         }
         if (leftSign == 0 || (leftSign < 0 && rightSign >= 0)) {
             return uncertainResult();
