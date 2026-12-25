@@ -29,9 +29,15 @@ class ProvenanceTests(unittest.TestCase):
             asyncio.run(store.link_candidate("run-2", "SC-1"))
             asyncio.run(store.link_candidate("run-2", "SC-1"))
             asyncio.run(store.link_snapshot("run-2", "SNAP-1", "source-1"))
+            asyncio.run(store.link_snapshot("run-2", "SNAP-1", "source-2"))
             result = asyncio.run(store.get_run_provenance("run-2"))
             self.assertEqual(result["candidateIds"], ["SC-1"])
-            self.assertEqual(len(result["sourceSnapshots"]), 1)
+            self.assertEqual(len(result["sourceSnapshots"]), 2)
+            self.assertEqual({row["source_id"] for row in result["sourceSnapshots"]},
+                             {"source-1", "source-2"})
+            with store._connect() as db:
+                with self.assertRaisesRegex(sqlite3.IntegrityError, "immutable"):
+                    db.execute("DELETE FROM ufdis_run_snapshot_links WHERE run_id=?", ("run-2",))
 
     def test_invalid_attempt_identity_rejected(self):
         with tempfile.TemporaryDirectory() as tmp:
