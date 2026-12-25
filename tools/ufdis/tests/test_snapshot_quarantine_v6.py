@@ -127,6 +127,27 @@ class SnapshotQuarantineV6Tests(unittest.IsolatedAsyncioTestCase):
                 ("qid-unlink-crash",)).fetchone()["state"]
         self.assertEqual(state, "quarantined")
 
+    async def test_reconcile_retries_destination_fsync_before_source_unlink(self):
+        import os
+        target = self.store.root / "quarantine" / (
+            hashlib.sha256(self.content).hexdigest() + "." +
+            hashlib.sha256(self.publication_id.encode()).hexdigest() + ".quarantine")
+        real_fsync = os.fsync
+        with patch("tools.ufdis.snapshot_quarantine.os.fsync",
+                   side_effect=OSError("destination fsync failed")):
+            with self.assertRaisesRegex(OSError, "destination fsync failed"):
+                await self.manager.quarantine_publication(self.publication_id)
+        self.assertTrue(self.path.exists())
+        self.assertTrue(target.exists())
+        self.assertEqual(self.path.stat().st_ino, target.stat().st_ino)
+
+        with patch("tools.ufdis.snapshot_quarantine.os.fsync", wraps=real_fsync) as fsync:
+            result = await self.manager.reconcile()
+        self.assertEqual(result, {"quarantined": 1, "deferred_or_conflicted": 0})
+        self.assertGreaterEqual(fsync.call_count, 2)
+        self.assertFalse(self.path.exists())
+        self.assertEqual(target.read_bytes(), b"corrupt payload")
+
     async def test_unsupported_hard_link_fails_closed_and_keeps_intent_recoverable(self):
         with patch("tools.ufdis.snapshot_quarantine.os.link",
                    side_effect=OSError("Operation not supported")):
