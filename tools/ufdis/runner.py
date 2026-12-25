@@ -96,11 +96,38 @@ class AcquisitionRunner:
         if lease is None:
             raise RuntimeError("task_lease_already_owned")
         generation = int(lease["generation"])
+        work = asyncio.create_task(
+            self._run_claimed(adapter, request, owner_id, generation))
+        heartbeat = asyncio.create_task(
+            self._supervise_task_lease(request, owner_id, generation))
         try:
-            return await self._run_claimed(adapter, request, owner_id, generation)
+            done, _ = await asyncio.wait(
+                {work, heartbeat}, return_when=asyncio.FIRST_COMPLETED)
+            if heartbeat in done:
+                error = heartbeat.exception()
+                if error is not None:
+                    work.cancel()
+                    await asyncio.gather(work, return_exceptions=True)
+                    raise error
+                raise RuntimeError("task_lease_supervisor_stopped")
+            result = await work
+            return result
         finally:
+            heartbeat.cancel()
+            await asyncio.gather(heartbeat, return_exceptions=True)
             await self.run_ledger.release_task_lease(
                 request.run_id, request.task_id, owner_id, generation)
+
+    async def _supervise_task_lease(self, request: AcquisitionRequest,
+                                    owner_id: str, generation: int) -> None:
+        interval = max(0.01, self.task_lease_seconds / 3.0)
+        while True:
+            await asyncio.sleep(interval)
+            renewed = await self.run_ledger.heartbeat_task_lease(
+                request.run_id, request.task_id, owner_id, generation,
+                self.task_lease_seconds)
+            if not renewed:
+                raise RuntimeError("task_lease_lost")
 
     async def _renew_task_lease(self, request: AcquisitionRequest,
                                 owner_id: str, generation: int) -> None:
@@ -197,6 +224,9 @@ class AcquisitionRunner:
 
                 pages += 1
                 if page.content is not None:
+                    if self.run_ledger is not None and not await self.run_ledger.owns_task_lease(
+                        request.run_id, request.task_id, lease_owner_id, lease_generation):
+                        raise RuntimeError("task_lease_lost_before_snapshot_publication")
                     descriptor = self.snapshot_store.put(
                         source_id=request.source_id, run_id=request.run_id,
                         content=page.content, content_type=page.content_type, locator=page.locator,
