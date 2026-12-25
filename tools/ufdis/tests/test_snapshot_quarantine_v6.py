@@ -207,6 +207,83 @@ class SnapshotQuarantineV6Tests(unittest.IsolatedAsyncioTestCase):
         self.assertFalse(self.path.exists())
         self.assertEqual(target.read_bytes(), b"corrupt payload")
 
+    async def test_destination_disappearing_after_link_fsync_never_unlinks_source(self):
+        target = self.store.root / "quarantine" / (
+            hashlib.sha256(self.content).hexdigest() + "." +
+            hashlib.sha256(self.publication_id.encode()).hexdigest() + ".quarantine")
+        real_fsync_directory = self.manager._fsync_directory
+
+        def remove_destination_after_fsync(directory):
+            real_fsync_directory(directory)
+            if Path(directory) == target.parent and target.exists():
+                target.unlink()
+
+        with patch.object(self.manager, "_fsync_directory",
+                          side_effect=remove_destination_after_fsync):
+            with self.assertRaisesRegex(RuntimeError, "quarantine_destination_disappeared_or_changed"):
+                await self.manager.quarantine_publication(self.publication_id)
+        self.assertTrue(self.path.exists())
+        self.assertFalse(target.exists())
+        with self.db.connect() as db:
+            state = db.execute(
+                "SELECT state FROM ufdis_snapshot_quarantines WHERE publication_id=?",
+                (self.publication_id,)).fetchone()["state"]
+        self.assertEqual(state, "prepared")
+
+    async def test_source_unlink_failure_leaves_recoverable_hardlink(self):
+        real_unlink = Path.unlink
+        failed = {"done": False}
+
+        def fail_source_unlink(path_obj, *args, **kwargs):
+            if path_obj == self.path and not failed["done"]:
+                failed["done"] = True
+                raise PermissionError("source unlink denied")
+            return real_unlink(path_obj, *args, **kwargs)
+
+        with patch.object(Path, "unlink", fail_source_unlink):
+            with self.assertRaisesRegex(PermissionError, "source unlink denied"):
+                await self.manager.quarantine_publication(self.publication_id)
+        target = self.store.root / "quarantine" / (
+            hashlib.sha256(self.content).hexdigest() + "." +
+            hashlib.sha256(self.publication_id.encode()).hexdigest() + ".quarantine")
+        self.assertTrue(self.path.exists())
+        self.assertTrue(target.exists())
+        result = await self.manager.reconcile()
+        self.assertEqual(result, {"quarantined": 1, "deferred_or_conflicted": 0})
+        self.assertFalse(self.path.exists())
+        self.assertEqual(target.read_bytes(), b"corrupt payload")
+
+    async def test_missing_source_and_destination_remains_prepared_for_review(self):
+        with self.db.connect() as db:
+            db.execute("""INSERT INTO ufdis_snapshot_quarantines
+                (quarantine_id,publication_id,original_path,quarantine_path,
+                 expected_sha256,observed_sha256,state,created_at,updated_at)
+                VALUES(?,?,?,?,?,?,'prepared','now','now')""",
+                ("qid-both-missing", self.publication_id, str(self.path),
+                 str(self.store.root / "quarantine" / "missing.quarantine"),
+                 hashlib.sha256(self.content).hexdigest(),
+                 hashlib.sha256(b"corrupt payload").hexdigest()))
+        self.path.unlink()
+        result = await self.manager.reconcile()
+        self.assertEqual(result, {"quarantined": 0, "deferred_or_conflicted": 1})
+        with self.db.connect() as db:
+            state = db.execute(
+                "SELECT state FROM ufdis_snapshot_quarantines WHERE quarantine_id=?",
+                ("qid-both-missing",)).fetchone()["state"]
+        self.assertEqual(state, "prepared")
+
+    async def test_hard_link_permission_denied_preserves_source_and_intent(self):
+        with patch("tools.ufdis.snapshot_quarantine.os.link",
+                   side_effect=PermissionError("hard link permission denied")):
+            with self.assertRaisesRegex(PermissionError, "hard link permission denied"):
+                await self.manager.quarantine_publication(self.publication_id)
+        self.assertTrue(self.path.exists())
+        with self.db.connect() as db:
+            state = db.execute(
+                "SELECT state FROM ufdis_snapshot_quarantines WHERE publication_id=?",
+                (self.publication_id,)).fetchone()["state"]
+        self.assertEqual(state, "prepared")
+
     async def test_unsupported_hard_link_fails_closed_and_keeps_intent_recoverable(self):
         with patch("tools.ufdis.snapshot_quarantine.os.link",
                    side_effect=OSError("Operation not supported")):
