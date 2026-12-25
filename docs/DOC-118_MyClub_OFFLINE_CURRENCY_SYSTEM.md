@@ -1,9 +1,9 @@
-<!-- DOC-118 | Thiết kế hệ thống tiền tệ MyClub Offline | Phiên bản 0.1.0 | ĐỀ XUẤT THIẾT KẾ — CHỜ DUYỆT | 2026-12-25 -->
+<!-- DOC-118 | Thiết kế hệ thống tiền tệ MyClub Offline | Phiên bản 0.2.0 | ĐỀ XUẤT THIẾT KẾ — CHỜ DUYỆT | 2026-12-25 -->
 
 # DOC-118 — Thiết kế hệ thống tiền tệ MyClub Offline
 
 - **Mã tài liệu:** DOC-118
-- **Phiên bản:** 0.1.0
+- **Phiên bản:** 0.2.0
 - **Trạng thái:** ĐỀ XUẤT THIẾT KẾ — CHỜ PROJECT OWNER DUYỆT; CHƯA CÓ THÔNG SỐ CÂN BẰNG
 - **Phạm vi:** MyClub Offline — trải nghiệm xây dựng/sưu tập đội hình theo mô hình Ultimate Team, toàn bộ đối thủ do AI điều khiển.
 - **Căn cứ:** DOC-013 / DEC-017, DEC-022, DEC-023; DOC-117 / DEC-029 (đang được ghi nhận trong PR #96 Draft).
@@ -225,3 +225,74 @@ Các mã tài liệu trên là đề xuất quản lý tài liệu, chưa đư�
 ## 12. Lịch sử phiên bản
 
 - **0.1.0 — 2026-12-25:** Bản thiết kế đầu tiên; giữ nguyên ba tài nguyên đã duyệt và chuyển các chi tiết chưa có quyết định thành đề xuất chờ Project Owner xem xét. Chưa có thông số kinh tế được chốt.
+
+
+## 13. Đồng bộ với toàn bộ hệ thống chế độ chơi (bổ sung v0.2.0)
+
+DOC-118 mô tả nền tảng tiền tệ lấy MyClub Offline làm trường hợp ưu tiên đầu tiên; không được hiểu đây là một nền kinh tế biệt lập chỉ tồn tại trong MyClub. Các mode theo DEC-029 phải kết nối với cùng một khung Reward/Economy thông qua adapter theo mode, nhưng quyền sở hữu tiến trình và tài nguyên phải được xác định rõ.
+
+### 13.1 Danh mục mode bắt buộc phải được xét
+
+Thứ tự sản phẩm giữ nguyên DEC-029:
+1. MyClub Offline.
+2. Exhibition.
+3. Tournament.
+4. Player / Manager Career (bao gồm cả hai hướng Player Career và Manager Career).
+5. Online với bạn bè.
+6. Training / Practice.
+
+Không mode nào được tự ý thêm vào danh mục hoặc đổi thứ tự.
+
+### 13.2 Nguyên tắc dùng chung và ranh giới dữ liệu
+
+- Một Reward Framework dùng chung chịu trách nhiệm chuẩn hóa kết quả hoạt động, điều kiện hợp lệ, entitlement, chống nhận trùng và ghi ledger.
+- Mỗi mode cung cấp Mode Adapter để báo cáo kết quả theo hợp đồng thống nhất; adapter không tự tạo tiền hoặc tự cấp vật phẩm ngoài Reward Framework.
+- Match Runtime có thể phát kết quả trận chung, nhưng quyền nhận thưởng do mode policy quyết định. Cùng một trận không được tự động cấp nhiều bộ thưởng chỉ vì được gọi từ nhiều lớp hệ thống.
+- MyClub Wallet là ví tiến trình của MyClub Offline. Không mặc định Exhibition, Tournament, Career, Training hoặc Online with Friends được cộng GP vào ví MyClub.
+- Mọi phần thưởng liên mode (nếu được thiết kế và duyệt) phải có loại entitlement, điều kiện nhận, đích nhận, giới hạn và quy tắc save/load được chỉ rõ.
+- Career có tiến trình và dữ liệu kinh tế riêng của sự nghiệp (ví dụ ngân sách CLB/lương/thu nhập cầu thủ) nếu thiết kế mode yêu cầu; không đồng nhất chúng với Match GP, Event Tokens hoặc Scout Fragments.
+- Training / Practice mặc định phục vụ luyện tập; không tự cấp tài nguyên kinh tế lặp vô hạn. Bất kỳ phần thưởng nào cũng phải có policy và giới hạn được duyệt.
+- Online with Friends không được trở thành điều kiện để kiếm, tiêu hoặc đồng bộ tài nguyên cốt lõi của MyClub Offline. Phần online chỉ được trao quyền thưởng riêng khi có thiết kế và quyết định tương thích với DEC-015.
+- Exhibition không mặc định là nguồn farm GP. Nếu sau này muốn có tiến trình/phần thưởng, phải có chính sách eligibility riêng.
+- Tournament có thể có reward adapter riêng theo giải và vòng tiến trình, nhưng phần thưởng phải được cấp một lần theo entitlement của giải; không cấp lại bằng cách tải lại kết quả hoặc khôi phục save.
+- Sự kiện và nhiệm vụ là lớp meta-progression có thể xuất hiện trong mode phù hợp; không được coi Event là mode thứ bảy.
+
+### 13.3 Bản đồ tích hợp ban đầu — đề xuất, chưa duyệt chi tiết
+
+| Mode | Nguồn kết quả cho Reward Framework | Ví/tiến trình đích | Ranh giới cần giữ |
+|---|---|---|---|
+| MyClub Offline | Trận AI, mục tiêu MyClub, event/competition offline | MyClub Wallet, collection, MyClub progression | Hoạt động hoàn toàn offline; là ưu tiên đầu tiên |
+| Exhibition | Kết quả trận giao hữu | Mặc định không cấp MyClub currency | Không biến thành đường farm |
+| Tournament | Kết quả trận và trạng thái hoàn tất giải | Tournament progression; phần thưởng liên mode chỉ khi duyệt | Giải thưởng theo entitlement, không nhận trùng |
+| Player Career | Kết quả trận và mốc sự nghiệp cầu thủ | Player Career save/progression | Tách thu nhập/tiến trình sự nghiệp khỏi MyClub Wallet |
+| Manager Career | Kết quả trận, mùa giải, quản trị CLB | Manager Career save/economy | Tách tài chính CLB khỏi ví MyClub |
+| Online với bạn bè | Kết quả trận online được xác thực theo thiết kế online | Online profile/progression riêng nếu được duyệt | Không phụ thuộc để vận hành MyClub Offline |
+| Training / Practice | Kết quả bài tập và đánh giá kỹ năng | Training progression | Không tạo nguồn farm tài nguyên vô hạn |
+
+Bản đồ trên là hướng phân lớp để tránh xung đột; nó chưa phê duyệt bất kỳ phần thưởng, loại tiền, số lượng, giá trị hay quyền chuyển tài nguyên nào.
+
+### 13.4 Hợp đồng tích hợp tối thiểu
+
+Mỗi Mode Adapter khi được thiết kế phải cung cấp tối thiểu:
+- Mode ID và profile/save slot sở hữu kết quả.
+- Activity/Match/Competition ID ổn định.
+- Kết quả và trạng thái hoàn tất.
+- Điều kiện hợp lệ, quit/abandon/forfeit và các trường hợp bị loại.
+- Các mốc đã đạt cùng timestamp/sequence nội bộ.
+- Entitlement key duy nhất để chống cấp trùng.
+- Reward policy/catalog version được dùng để đánh giá.
+- Đích nhận thưởng (mode-local hoặc shared entitlement) và khả năng offline.
+- Trạng thái ghi save/khôi phục và cách xử lý khi giao dịch bị gián đoạn.
+
+### 13.5 Điều kiện trước khi chốt kinh tế liên mode
+
+Không được chốt số lượng thưởng, tỷ lệ, giá, giới hạn, chuyển đổi hoặc quyền dùng chung ví cho tới khi:
+1. DOC-119 định nghĩa Reward Framework dùng chung và adapter theo mode.
+2. DOC-120 định nghĩa Objectives & Missions cùng phạm vi áp dụng từng mode.
+3. Từng mode có gameplay loop và save ownership đủ rõ.
+4. Có mô phỏng exploit/farming và kiểm thử nhận thưởng trùng.
+5. Project Owner phê duyệt riêng các quyết định ảnh hưởng cân bằng hoặc quyền sở hữu tài nguyên.
+
+### 13.6 Lịch sử phiên bản
+
+- **0.2.0 — 2026-12-25:** Bổ sung nguyên tắc đồng bộ tiền tệ/phần thưởng với toàn bộ sáu mode theo DEC-029; tách ví MyClub khỏi kinh tế Career và các mode khác; quy định adapter và chống farm. Không thay đổi quyết định kinh tế đã duyệt và không chốt thông số cân bằng.
