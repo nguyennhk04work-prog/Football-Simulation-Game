@@ -282,6 +282,9 @@ MatchAdvanceResult advanceMatch(
                     tackler->teamId == target->teamId) {
                     throw std::invalid_argument("tackle must target the opposing possession owner");
                 }
+                // A dismissed player remains in the roster for identity and
+                // match history, but cannot participate in a tackle.
+                if (tackler->sentOff) continue;
                 auto tackle = attemptBallTackle({
                     tackler->id, target->id, tackler->teamId, target->teamId,
                     tackleCommand.tackleType,
