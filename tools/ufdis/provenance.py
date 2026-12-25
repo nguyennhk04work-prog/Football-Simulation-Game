@@ -48,8 +48,26 @@ class SQLiteRunProvenance:
                     snapshot_id TEXT NOT NULL,
                     source_id TEXT NOT NULL,
                     linked_at TEXT NOT NULL,
-                    PRIMARY KEY(run_id, snapshot_id)
+                    PRIMARY KEY(run_id, snapshot_id, source_id)
                 );
+                CREATE TRIGGER IF NOT EXISTS ufdis_run_provider_attempts_no_update
+                    BEFORE UPDATE ON ufdis_run_provider_attempts
+                    BEGIN SELECT RAISE(ABORT, 'run_provider_attempt_immutable'); END;
+                CREATE TRIGGER IF NOT EXISTS ufdis_run_provider_attempts_no_delete
+                    BEFORE DELETE ON ufdis_run_provider_attempts
+                    BEGIN SELECT RAISE(ABORT, 'run_provider_attempt_immutable'); END;
+                CREATE TRIGGER IF NOT EXISTS ufdis_run_candidate_links_no_update
+                    BEFORE UPDATE ON ufdis_run_candidate_links
+                    BEGIN SELECT RAISE(ABORT, 'run_candidate_link_immutable'); END;
+                CREATE TRIGGER IF NOT EXISTS ufdis_run_candidate_links_no_delete
+                    BEFORE DELETE ON ufdis_run_candidate_links
+                    BEGIN SELECT RAISE(ABORT, 'run_candidate_link_immutable'); END;
+                CREATE TRIGGER IF NOT EXISTS ufdis_run_snapshot_links_no_update
+                    BEFORE UPDATE ON ufdis_run_snapshot_links
+                    BEGIN SELECT RAISE(ABORT, 'run_snapshot_link_immutable'); END;
+                CREATE TRIGGER IF NOT EXISTS ufdis_run_snapshot_links_no_delete
+                    BEFORE DELETE ON ufdis_run_snapshot_links
+                    BEGIN SELECT RAISE(ABORT, 'run_snapshot_link_immutable'); END;
             """)
 
     def _connect(self):
