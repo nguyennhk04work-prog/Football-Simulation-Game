@@ -82,6 +82,13 @@ class SQLiteDatabase:
                 );
                 CREATE INDEX IF NOT EXISTS idx_ufdis_tasks_status ON ufdis_tasks(status);
                 CREATE INDEX IF NOT EXISTS idx_ufdis_attempts_task ON ufdis_task_attempts(run_id, task_id, attempt_number);
+                CREATE TABLE IF NOT EXISTS ufdis_task_leases (
+                    run_id TEXT NOT NULL, task_id TEXT NOT NULL, owner_id TEXT NOT NULL,
+                    lease_expires_at REAL NOT NULL, heartbeat_at REAL NOT NULL,
+                    generation INTEGER NOT NULL, PRIMARY KEY (run_id, task_id),
+                    FOREIGN KEY (run_id, task_id) REFERENCES ufdis_tasks(run_id, task_id)
+                );
+                CREATE INDEX IF NOT EXISTS idx_ufdis_task_leases_expiry ON ufdis_task_leases(lease_expires_at);
             """)
 
 
@@ -151,6 +158,81 @@ class SQLiteRunLedger:
             manifest.update(updates)
             db.execute("UPDATE ufdis_runs SET manifest_json = ?, updated_at = ? WHERE run_id = ?",
                        (json.dumps(manifest, sort_keys=True), utc_now(), run_id))
+
+
+    async def claim_task_lease(self, run_id: str, task_id: str, source_id: str,
+                               owner_id: str, lease_seconds: float) -> dict[str, Any] | None:
+        if not owner_id.strip() or lease_seconds <= 0:
+            raise ValueError("task_lease_configuration_invalid")
+        return await asyncio.to_thread(self._claim_task_lease, run_id, task_id, source_id, owner_id, lease_seconds)
+
+    def _claim_task_lease(self, run_id: str, task_id: str, source_id: str,
+                          owner_id: str, lease_seconds: float) -> dict[str, Any] | None:
+        import time
+        now = time.time()
+        with self.database.connect() as db:
+            db.execute("BEGIN IMMEDIATE")
+            task = db.execute("SELECT source_id FROM ufdis_tasks WHERE run_id=? AND task_id=?",
+                              (run_id, task_id)).fetchone()
+            if task is None:
+                db.execute("INSERT INTO ufdis_tasks(run_id,task_id,source_id,status,updated_at) VALUES(?,?,?,'claimed',?)",
+                           (run_id, task_id, source_id, utc_now()))
+            elif task["source_id"] != source_id:
+                raise ValueError("task_source_binding_conflict")
+            row = db.execute("SELECT owner_id,lease_expires_at,generation FROM ufdis_task_leases WHERE run_id=? AND task_id=?",
+                             (run_id, task_id)).fetchone()
+            if row is not None and float(row["lease_expires_at"]) > now and row["owner_id"] != owner_id:
+                return None
+            generation = 1 if row is None else int(row["generation"]) + (
+                1 if row["owner_id"] != owner_id or float(row["lease_expires_at"]) <= now else 0)
+            expires = now + lease_seconds
+            db.execute("""INSERT INTO ufdis_task_leases
+                (run_id,task_id,owner_id,lease_expires_at,heartbeat_at,generation)
+                VALUES(?,?,?,?,?,?) ON CONFLICT(run_id,task_id) DO UPDATE SET
+                owner_id=excluded.owner_id, lease_expires_at=excluded.lease_expires_at,
+                heartbeat_at=excluded.heartbeat_at, generation=excluded.generation""",
+                (run_id, task_id, owner_id, expires, now, generation))
+            db.execute("UPDATE ufdis_tasks SET status='claimed',updated_at=? WHERE run_id=? AND task_id=?",
+                       (utc_now(), run_id, task_id))
+            return {"ownerId": owner_id, "leaseExpiresAt": expires, "generation": generation}
+
+    async def heartbeat_task_lease(self, run_id: str, task_id: str, owner_id: str,
+                                   generation: int, lease_seconds: float) -> bool:
+        if lease_seconds <= 0:
+            raise ValueError("task_lease_duration_invalid")
+        return await asyncio.to_thread(self._heartbeat_task_lease, run_id, task_id, owner_id, generation, lease_seconds)
+
+    def _heartbeat_task_lease(self, run_id: str, task_id: str, owner_id: str,
+                              generation: int, lease_seconds: float) -> bool:
+        import time
+        now = time.time()
+        with self.database.connect() as db:
+            cursor = db.execute("""UPDATE ufdis_task_leases SET lease_expires_at=?,heartbeat_at=?
+                WHERE run_id=? AND task_id=? AND owner_id=? AND generation=? AND lease_expires_at>?""",
+                (now + lease_seconds, now, run_id, task_id, owner_id, generation, now))
+            return cursor.rowcount == 1
+
+    async def owns_task_lease(self, run_id: str, task_id: str, owner_id: str,
+                              generation: int) -> bool:
+        return await asyncio.to_thread(self._owns_task_lease, run_id, task_id, owner_id, generation)
+
+    def _owns_task_lease(self, run_id: str, task_id: str, owner_id: str, generation: int) -> bool:
+        import time
+        with self.database.connect() as db:
+            row = db.execute("""SELECT 1 FROM ufdis_task_leases
+                WHERE run_id=? AND task_id=? AND owner_id=? AND generation=? AND lease_expires_at>?""",
+                (run_id, task_id, owner_id, generation, time.time())).fetchone()
+            return row is not None
+
+    async def release_task_lease(self, run_id: str, task_id: str, owner_id: str,
+                                 generation: int) -> bool:
+        return await asyncio.to_thread(self._release_task_lease, run_id, task_id, owner_id, generation)
+
+    def _release_task_lease(self, run_id: str, task_id: str, owner_id: str, generation: int) -> bool:
+        with self.database.connect() as db:
+            cursor = db.execute("DELETE FROM ufdis_task_leases WHERE run_id=? AND task_id=? AND owner_id=? AND generation=?",
+                                (run_id, task_id, owner_id, generation))
+            return cursor.rowcount == 1
 
     async def start_task(self, run_id: str, task_id: str, source_id: str) -> None:
         await asyncio.to_thread(self._start_task, run_id, task_id, source_id)
