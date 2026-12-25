@@ -86,7 +86,8 @@ class FallbackTests(unittest.IsolatedAsyncioTestCase):
         self.assertEqual(result, ["secondary-result"])
         self.assertEqual(primary.calls, 0)
         self.assertEqual(secondary.calls, 1)
-        self.assertEqual(self.circuits.get_state("primary"), None)
+        self.assertEqual(self.circuits.get_state("primary")["state"], "CLOSED")
+        self.assertEqual(self.circuits.get_state("primary")["failure_count"], 0)
 
     async def test_does_not_fallback_on_permanent_provider_error(self):
         primary = Provider("primary", [SearchProviderRequestError("bad_request", retryable=False)])
