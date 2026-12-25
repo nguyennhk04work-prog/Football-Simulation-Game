@@ -54,6 +54,15 @@ class SnapshotQuarantineV6Tests(unittest.IsolatedAsyncioTestCase):
     async def asyncTearDown(self):
         self.temp.cleanup()
 
+    async def test_quarantine_directory_entries_are_fsynced_on_startup(self):
+        import os
+        fresh_root = self.root / "fresh-snapshot-root"
+        with patch("tools.ufdis.snapshot_quarantine.os.fsync", wraps=os.fsync) as fsync:
+            manager = SnapshotQuarantine(self.db, fresh_root)
+        self.assertTrue(manager.quarantine_root.is_dir())
+        # Parent entry for the snapshot root and child quarantine entry.
+        self.assertEqual(fsync.call_count, 2)
+
     async def test_quarantine_preserves_bytes_and_is_idempotent(self):
         qid = await self.manager.quarantine_publication(self.publication_id)
         target = self.store.root / "quarantine" / (
