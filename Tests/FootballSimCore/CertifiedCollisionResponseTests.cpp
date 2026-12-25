@@ -163,6 +163,38 @@ void testTwoImmovableBodiesProduceNoImpulse() {
            "two exactly immovable bodies are classified as requiring no impulse");
 }
 
+void testTwoDynamicBodiesConserveMomentumAcrossNormalImpulse() {
+    const auto result = resolveCertifiedNormalImpulse(
+        point(2.0, 0.0, 0.0), point(0.0, 0.0, 0.0), point(-1.0, 0.0, 0.0),
+        1.0, 1.0, 1.0);
+    expect(result.status == CertifiedResponseStatus::Applied,
+           "two dynamic bodies receive a certified normal impulse");
+    expect(result.firstVelocity.x.lower <= 0.0L &&
+               result.firstVelocity.x.upper >= 0.0L &&
+               result.secondVelocity.x.lower <= -2.0L &&
+               result.secondVelocity.x.upper >= -2.0L,
+           "equal-mass elastic response encloses both analytic velocities");
+    const auto momentum = intervalAdd(result.firstVelocity.x, result.secondVelocity.x);
+    expect(momentum && momentum->lower <= 0.0L && momentum->upper >= 0.0L,
+           "equal-mass response encloses conserved total x momentum");
+}
+
+void testTwoDynamicBodiesShareCertifiedFrictionResponse() {
+    const auto result = resolveCertifiedFrictionImpulse(
+        point(0.0, 2.0, 0.0), point(0.0, 0.0, 0.0), point(-1.0, 0.0, 0.0),
+        1.0, 1.0, 2.0, NumericInterval{4.0L, 4.0L});
+    expect(result.status == CertifiedResponseStatus::Applied,
+           "two dynamic bodies receive a certified tangential impulse");
+    expect(result.firstVelocity.y.lower <= 1.0L &&
+               result.firstVelocity.y.upper >= 1.0L &&
+               result.secondVelocity.y.lower <= 1.0L &&
+               result.secondVelocity.y.upper >= 1.0L,
+           "equal-mass friction response encloses both analytic tangent velocities");
+    const auto momentum = intervalAdd(result.firstVelocity.y, result.secondVelocity.y);
+    expect(momentum && momentum->lower <= 2.0L && momentum->upper >= 2.0L,
+           "friction response encloses conserved total tangent momentum");
+}
+
 void testSubnormalPositiveInverseMassIsNotMisclassifiedAsNoImpulse() {
     const double tinyInverseMass = std::numeric_limits<double>::denorm_min();
     const auto result = resolveCertifiedNormalImpulse(
@@ -182,6 +214,8 @@ int main() {
     testZeroNormalFailsClosed();
     testInvalidParametersAreRejected();
     testTwoImmovableBodiesProduceNoImpulse();
+    testTwoDynamicBodiesConserveMomentumAcrossNormalImpulse();
+    testTwoDynamicBodiesShareCertifiedFrictionResponse();
     testSubnormalPositiveInverseMassIsNotMisclassifiedAsNoImpulse();
     testCertifiedFrictionUnclampedBranch();
     testCertifiedFrictionClampedBranch();
