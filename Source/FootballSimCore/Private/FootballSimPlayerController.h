@@ -13,6 +13,10 @@ protected:
     virtual void BeginPlay() override;
     virtual void SetupInputComponent() override;
 
+public:
+    // Called when simulation-side dismissal transfers or removes human control.
+    void ResetGameplayInputState();
+
 private:
     void MoveForward(float Value);
     void MoveRight(float Value);

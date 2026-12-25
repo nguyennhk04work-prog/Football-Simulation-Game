@@ -60,6 +60,15 @@ void AFootballSimPlayerController::SwitchPlayerPressed()
             }
 }
 
+void AFootballSimPlayerController::ResetGameplayInputState()
+{
+    MoveX = MoveY = 0.0f;
+    AimX = AimY = 0.0f;
+    bSprint = bBrake = bDribble = bPass = bThroughPass = false;
+    bShoot = bTackle = bSlidingTackle = false;
+    PublishInput();
+}
+
 void AFootballSimPlayerController::CyclePassReceiverPressed()
 {
     if (UWorld* World = GetWorld())

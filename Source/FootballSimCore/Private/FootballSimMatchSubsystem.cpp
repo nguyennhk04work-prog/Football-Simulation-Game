@@ -1,6 +1,7 @@
 #include "FootballSimMatchSubsystem.h"
 #include "FootballSimBallActor.h"
 #include "FootballSimPlayerPawn.h"
+#include "FootballSimPlayerController.h"
 #include "Engine/World.h"
 #include "EngineUtils.h"
 #include "GameFramework/Pawn.h"
@@ -779,6 +780,46 @@ void UFootballSimMatchSubsystem::Tick(const float DeltaTime)
         const auto Frame=footballsim::advanceGameplayFrame(*MatchState,*LoopState,Chunk,Inputs,0U,Config);
         *MatchState=Frame.state;
         *LoopState=Frame.loopState;
+
+        // Dismissal can happen during simulation. Transfer local control in
+        // the same engine tick so no subsequent frame is driven by an ineligible player.
+        const auto ControlledPlayer = std::find_if(
+            MatchState->players.begin(), MatchState->players.end(),
+            [this](const footballsim::MatchPlayerState& Player)
+            { return Player.id == HumanPlayerId && Player.teamId == 0U; });
+        if (HumanPlayerId != 0U &&
+            ControlledPlayer != MatchState->players.end() && ControlledPlayer->sentOff)
+        {
+            APawn* NextPawn = SwitchHumanPlayerToNextActiveTeammate();
+            APlayerController* LocalController = nullptr;
+            for (FConstPlayerControllerIterator It = GetWorld()->GetPlayerControllerIterator(); It; ++It)
+            {
+                APlayerController* Candidate = It->Get();
+                if (Candidate && Candidate->IsLocalController())
+                {
+                    LocalController = Candidate;
+                    break;
+                }
+            }
+
+            if (LocalController)
+            {
+                if (NextPawn)
+                    LocalController->Possess(NextPawn);
+                else
+                {
+                    // No eligible teammate remains: stop issuing human commands.
+                    HumanPlayerId = 0U;
+                    HumanInput = footballsim::PlayerInputSnapshot{};
+                    SelectedPassReceiverId = 0U;
+                    LocalController->UnPossess();
+                }
+
+                if (AFootballSimPlayerController* FootballController =
+                        Cast<AFootballSimPlayerController>(LocalController))
+                    FootballController->ResetGameplayInputState();
+            }
+        }
         PendingWorldDeltaSeconds -= Chunk;
         if (PendingWorldDeltaSeconds < 1.0e-9)
             PendingWorldDeltaSeconds = 0.0;
