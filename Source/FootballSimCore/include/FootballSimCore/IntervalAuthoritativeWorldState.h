@@ -3,6 +3,7 @@
 #include "FootballSimCore/Collision.h"
 #include "FootballSimCore/IntervalAuthoritativeBodyState.h"
 
+#include <cmath>
 #include <cstddef>
 #include <cstdint>
 #include <optional>
@@ -48,11 +49,13 @@ struct IntervalAuthoritativeWorldInput {
 
 // Events publish only enclosures. They deliberately have no scalar time,
 // ContactGeometry, or nominal impulse fields.
+enum class IntervalWorldContactTarget { Player, StaticPlane };
+
 struct IntervalAuthoritativeWorldContactEvent {
     NumericInterval timeSeconds{};
     std::uint64_t ballId{};
     std::uint64_t otherBodyId{};
-    WorldContactTarget target{WorldContactTarget::Player};
+    IntervalWorldContactTarget target{IntervalWorldContactTarget::Player};
     std::optional<IntervalContactGeometry> capsuleContact{};
     std::optional<IntervalPlaneContactGeometry> planeContact{};
     NumericInterval normalImpulse{};
