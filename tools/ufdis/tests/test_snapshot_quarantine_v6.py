@@ -106,7 +106,7 @@ class SnapshotQuarantineV6Tests(unittest.IsolatedAsyncioTestCase):
             hashlib.sha256(self.publication_id.encode()).hexdigest() + ".quarantine")
         target.parent.mkdir(parents=True, exist_ok=True)
         target.write_bytes(b"unrelated external object")
-        with self.assertRaises(FileExistsError):
+        with self.assertRaisesRegex(RuntimeError, "quarantine_destination_integrity_conflict"):
             await self.manager.quarantine_publication(self.publication_id)
         self.assertEqual(target.read_bytes(), b"unrelated external object")
         self.assertTrue(self.path.exists())
