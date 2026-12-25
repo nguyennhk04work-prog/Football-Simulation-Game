@@ -35,6 +35,12 @@ class SQLiteProviderConfigurationStore:
                     payload_sha256 TEXT NOT NULL UNIQUE,
                     created_at TEXT NOT NULL
                 );
+                CREATE TRIGGER IF NOT EXISTS ufdis_config_snapshots_no_update
+                    BEFORE UPDATE ON ufdis_provider_config_snapshots
+                    BEGIN SELECT RAISE(ABORT, 'provider_config_snapshot_immutable'); END;
+                CREATE TRIGGER IF NOT EXISTS ufdis_config_snapshots_no_delete
+                    BEFORE DELETE ON ufdis_provider_config_snapshots
+                    BEGIN SELECT RAISE(ABORT, 'provider_config_snapshot_immutable'); END;
                 CREATE TABLE IF NOT EXISTS ufdis_provider_config_state (
                     singleton_id INTEGER PRIMARY KEY CHECK(singleton_id = 1),
                     current_snapshot_id TEXT,
@@ -159,8 +165,10 @@ class SQLiteProviderConfigurationStore:
             except sqlite3.IntegrityError as exc:
                 existing = db.execute("SELECT snapshot_id FROM ufdis_provider_run_configs WHERE run_id=?", (run_id,)).fetchone()
                 if existing and existing["snapshot_id"] == selected:
+                    db.commit()
                     return {"runId": run_id, "snapshotId": selected}
                 raise ValueError(f"run_configuration_already_bound:{run_id}") from exc
+            db.commit()
         return {"runId": run_id, "snapshotId": selected}
 
     def rollback(self, target_snapshot_id: str, *, actor: str, reason: str,
