@@ -127,10 +127,18 @@ class SnapshotQuarantine:
         result = self._finish_intent(quarantine_id)
         return f"already:{quarantine_id}" if result == "already_quarantined" else quarantine_id
 
+    @staticmethod
+    def _fsync_directory(path: Path) -> None:
+        fd = os.open(path, os.O_RDONLY)
+        try:
+            os.fsync(fd)
+        finally:
+            os.close(fd)
+
     def _finish_intent(self, quarantine_id: str) -> str:
-        # Keep the SQLite write reservation across validation, rename and state
-        # transition. Independent reconcilers serialize here: the second sees
-        # the committed terminal state and cannot report a second move.
+        # Keep the SQLite write reservation across validation, filesystem
+        # operations and state transition. Independent reconcilers serialize
+        # here: the second sees the committed terminal state.
         with self.database.connect() as db:
             db.execute("BEGIN IMMEDIATE")
             row = db.execute("SELECT * FROM ufdis_snapshot_quarantines WHERE quarantine_id=?",
@@ -147,6 +155,10 @@ class SnapshotQuarantine:
                 actual = hashlib.sha256(target.read_bytes()).hexdigest()
                 if actual != intent["observed_sha256"]:
                     raise RuntimeError("quarantine_destination_integrity_conflict")
+                # A previous attempt may have created the link but failed
+                # while fsyncing its directory. Re-establish destination-name
+                # durability before removing the source name or committing.
+                self._fsync_directory(target.parent)
                 if original.exists():
                     # A crash may occur after the exclusive hard-link creation
                     # but before unlinking the source. Only identical inode
@@ -156,11 +168,7 @@ class SnapshotQuarantine:
                     if (source_stat.st_dev, source_stat.st_ino) != (target_stat.st_dev, target_stat.st_ino):
                         raise RuntimeError("quarantine_source_and_destination_both_exist")
                     original.unlink()
-                    fd = os.open(original.parent, os.O_RDONLY)
-                    try:
-                        os.fsync(fd)
-                    finally:
-                        os.close(fd)
+                    self._fsync_directory(original.parent)
             else:
                 if not original.is_file():
                     raise FileNotFoundError("quarantine_source_and_destination_missing")
@@ -173,17 +181,9 @@ class SnapshotQuarantine:
                 # externally-created quarantine object. Both paths temporarily
                 # name the same inode until source unlink completes.
                 os.link(original, target)
-                fd = os.open(target.parent, os.O_RDONLY)
-                try:
-                    os.fsync(fd)
-                finally:
-                    os.close(fd)
+                self._fsync_directory(target.parent)
                 original.unlink()
-                fd = os.open(original.parent, os.O_RDONLY)
-                try:
-                    os.fsync(fd)
-                finally:
-                    os.close(fd)
+                self._fsync_directory(original.parent)
             db.execute("""UPDATE ufdis_snapshot_quarantines
                 SET state='quarantined',updated_at=?
                 WHERE quarantine_id=? AND state='prepared'""",
