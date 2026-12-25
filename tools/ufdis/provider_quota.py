@@ -7,6 +7,7 @@ from __future__ import annotations
 
 import asyncio
 import sqlite3
+from contextlib import contextmanager
 import time
 from dataclasses import dataclass
 from datetime import datetime, timezone
@@ -44,7 +45,7 @@ class SQLiteProviderQuotaLedger:
         self.database_path = str(database_path)
         self.clock = clock
         Path(self.database_path).parent.mkdir(parents=True, exist_ok=True)
-        with self._connect() as db:
+        with self._session() as db:
             db.executescript("""
                 CREATE TABLE IF NOT EXISTS ufdis_provider_request_attempts (
                     attempt_id INTEGER PRIMARY KEY AUTOINCREMENT,
@@ -70,6 +71,14 @@ class SQLiteProviderQuotaLedger:
         db.row_factory = sqlite3.Row
         db.execute("PRAGMA busy_timeout = 30000")
         return db
+
+    @contextmanager
+    def _session(self):
+        db = self._connect()
+        try:
+            yield db
+        finally:
+            db.close()
 
     @staticmethod
     def _window_start(now: float, kind: str) -> float:
@@ -109,8 +118,14 @@ class SQLiteProviderQuotaLedger:
                     (provider_id, start),
                 ).fetchone()["n"]
                 if int(count) >= limit:
-                    retry_at = start + (60.0 if kind == "minute" else
-                        86400.0 if kind == "day" else 32 * 86400.0)
+                    if kind == "minute":
+                        retry_at = now + 60.0
+                    elif kind == "day":
+                        retry_at = start + 86400.0
+                    else:
+                        next_year = current.year + (1 if current.month == 12 else 0)
+                        next_month = 1 if current.month == 12 else current.month + 1
+                        retry_at = datetime(next_year, next_month, 1, tzinfo=timezone.utc).timestamp()
                     raise QuotaLimitExceeded(provider_id, f"{kind}_budget_exhausted", retry_at)
             cursor = db.execute(
                 "INSERT INTO ufdis_provider_request_attempts "
@@ -150,7 +165,7 @@ class SQLiteProviderQuotaLedger:
             raise ValueError("cooldown_seconds_must_not_be_negative")
         now = self.clock()
         until = now + seconds
-        with self._connect() as db:
+        with self._session() as db:
             db.execute(
                 "INSERT INTO ufdis_provider_cooldowns(provider_id, cooldown_until, reason, updated_at) "
                 "VALUES (?, ?, ?, ?) ON CONFLICT(provider_id) DO UPDATE SET "
@@ -161,7 +176,7 @@ class SQLiteProviderQuotaLedger:
         return until
 
     def get_cooldown(self, provider_id: str) -> float | None:
-        with self._connect() as db:
+        with self._session() as db:
             row = db.execute(
                 "SELECT cooldown_until FROM ufdis_provider_cooldowns WHERE provider_id = ?",
                 (provider_id,),
@@ -169,7 +184,7 @@ class SQLiteProviderQuotaLedger:
             return None if row is None else float(row["cooldown_until"])
 
     def list_attempts(self, provider_id: str) -> list[dict[str, Any]]:
-        with self._connect() as db:
+        with self._session() as db:
             rows = db.execute(
                 "SELECT * FROM ufdis_provider_request_attempts WHERE provider_id = ? "
                 "ORDER BY attempt_id", (provider_id,),
