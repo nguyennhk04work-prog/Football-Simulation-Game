@@ -8,13 +8,13 @@ V6 adds a durable quarantine protocol for corrupt content-addressed snapshot obj
 2. The manager validates the canonical digest-derived source path and computes the observed bytes' SHA-256.
 3. In a SQLite `BEGIN IMMEDIATE` transaction it confirms the publication is corrupt, confirms no unexpired task lease exists, and inserts one durable `prepared` quarantine intent. The unique publication ID prevents duplicate intents.
 4. It creates an exclusive same-filesystem hard link at the deterministic quarantine destination (`link` fails if the destination already exists), fsyncs the destination directory, then unlinks the original name and fsyncs the source directory.
-5. It marks the intent `quarantined` only after the source name is removed.
+5. Startup fsyncs the snapshot-root parent and snapshot root after ensuring the quarantine directory exists, so a prior interrupted directory-creation durability step is retried. It marks the intent `quarantined` only after the source name is removed.
 6. If the process crashes after hard-link creation but before source unlink or state finalization, reconciliation verifies the destination hash and re-fsyncs the destination directory before any source unlink or database finalization. If source and destination both exist, it also verifies they are the same inode before safely completing the unlink. If the source name was already unlinked before the crash, it verifies the destination hash, re-fsyncs the destination directory and finalizes the database state.
 
 ## Safety properties
 - Original corrupt bytes are preserved; quarantine is not deletion.
 - The target is deterministic per publication and cannot be overwritten by a second publication intent.
-- An active task lease blocks quarantine.
+- An active task lease blocks quarantine. A prepared intent fences both owner changes and generation changes on lease reclaim, including an expired lease reclaimed by the same `owner_id`; heartbeats that retain the generation remain permitted.
 - A changed source or mismatched destination fails closed.
 - If both source and destination exist, recovery only removes the source name when both names resolve to the same device/inode and the destination matches the recorded hash; otherwise it preserves both and reports a conflict.
 - Independent processes serialize intent creation through SQLite.
@@ -30,4 +30,4 @@ V6 adds a durable quarantine protocol for corrupt content-addressed snapshot obj
 - Existing publication reconciliation and quarantine require an operator-triggered invocation; no background daemon is implied.
 
 ## Tests
-Synthetic local fixtures cover quarantine byte preservation, crash recovery after intent creation, after exclusive hard-link creation but before source unlink, after source unlink but before SQLite state commit, and recovery after a destination-directory fsync failure; destination collision without overwrite, active-lease blocking, unsupported hard links, and two independent processes racing to quarantine the same publication.
+Synthetic local fixtures cover quarantine byte preservation, crash recovery after intent creation, after exclusive hard-link creation but before source unlink, after source unlink but before SQLite state commit, and recovery after a destination-directory fsync failure; startup fsync of quarantine directory entries; destination collision without overwrite, active-lease blocking, same-owner expired-generation reclaim fencing, unsupported hard links, and two independent processes racing to quarantine the same publication.
