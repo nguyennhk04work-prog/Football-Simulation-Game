@@ -388,6 +388,8 @@ void testRuntimeClassifiesOpponentInterception() {
 }
 void testRuntimeExecutesGroundPassAndClearsOwnership() {
     MatchState state = makeState();
+    // Keep the passer outside the ball's collision capsule before the pass command.
+    state.players.front().motion.position.x = -1.0;
     state.possession.playerId = state.players.front().id;
     state.dribbling.playerId = state.players.front().id;
     state.ball.sphere.center = {0.0, 0.0, 1.0};
