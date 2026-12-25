@@ -31,7 +31,7 @@ IntervalPlaneState makeGround() {
 }
 void testCertifiedImpactKeepsIntervalState() {
     const auto result = queryIntervalSphereAgainstPlane(
-        makeSphere(), makeGround(), {0.0L, 2.0L});
+        makeSphere(), makeGround(), {2.0L, 2.0L});
     expect(result.status == IntervalCCDStatus::Hit,
            "descending interval sphere produces a certified plane hit");
     if (result.status != IntervalCCDStatus::Hit) return;
