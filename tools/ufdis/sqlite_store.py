@@ -1,0 +1,206 @@
+"""Durable SQLite persistence for UFDIS checkpoints and ingestion runs.
+
+Each operation opens its own connection so async callers can safely delegate
+blocking SQLite work to a thread. SQLite is the first local durable backend;
+production multi-host deployments will need a shared transactional database.
+"""
+from __future__ import annotations
+
+import asyncio
+import json
+import sqlite3
+from datetime import datetime, timezone
+from pathlib import Path
+from typing import Any
+
+
+def utc_now() -> str:
+    return datetime.now(timezone.utc).isoformat(timespec="seconds").replace("+00:00", "Z")
+
+
+class SQLiteDatabase:
+    def __init__(self, path: str | Path) -> None:
+        self.path = str(Path(path).resolve())
+        Path(self.path).parent.mkdir(parents=True, exist_ok=True)
+        self._initialize()
+
+    def connect(self) -> sqlite3.Connection:
+        connection = sqlite3.connect(self.path, timeout=30, isolation_level="DEFERRED")
+        connection.row_factory = sqlite3.Row
+        connection.execute("PRAGMA foreign_keys = ON")
+        connection.execute("PRAGMA busy_timeout = 30000")
+        return connection
+
+    def _initialize(self) -> None:
+        with self.connect() as db:
+            db.execute("PRAGMA journal_mode = WAL")
+            db.executescript("""
+                CREATE TABLE IF NOT EXISTS ufdis_checkpoints (
+                    checkpoint_key TEXT PRIMARY KEY,
+                    checkpoint_value TEXT NOT NULL,
+                    updated_at TEXT NOT NULL
+                );
+                CREATE TABLE IF NOT EXISTS ufdis_runs (
+                    run_id TEXT PRIMARY KEY,
+                    manifest_json TEXT NOT NULL,
+                    status TEXT NOT NULL,
+                    started_at TEXT NOT NULL,
+                    finished_at TEXT,
+                    updated_at TEXT NOT NULL
+                );
+                CREATE TABLE IF NOT EXISTS ufdis_tasks (
+                    run_id TEXT NOT NULL,
+                    task_id TEXT NOT NULL,
+                    source_id TEXT NOT NULL,
+                    status TEXT NOT NULL,
+                    attempt_count INTEGER NOT NULL DEFAULT 0,
+                    result_json TEXT,
+                    updated_at TEXT NOT NULL,
+                    PRIMARY KEY (run_id, task_id),
+                    FOREIGN KEY (run_id) REFERENCES ufdis_runs(run_id)
+                );
+                CREATE TABLE IF NOT EXISTS ufdis_task_attempts (
+                    attempt_id INTEGER PRIMARY KEY AUTOINCREMENT,
+                    run_id TEXT NOT NULL,
+                    task_id TEXT NOT NULL,
+                    attempt_number INTEGER NOT NULL,
+                    status TEXT NOT NULL,
+                    error_code TEXT,
+                    started_at TEXT NOT NULL,
+                    finished_at TEXT NOT NULL,
+                    detail_json TEXT NOT NULL,
+                    FOREIGN KEY (run_id, task_id) REFERENCES ufdis_tasks(run_id, task_id)
+                );
+                CREATE INDEX IF NOT EXISTS idx_ufdis_tasks_status ON ufdis_tasks(status);
+                CREATE INDEX IF NOT EXISTS idx_ufdis_attempts_task ON ufdis_task_attempts(run_id, task_id, attempt_number);
+            """)
+
+
+class SQLiteCheckpointStore:
+    """Implements the acquisition runner CheckpointStore contract durably."""
+
+    def __init__(self, database: SQLiteDatabase) -> None:
+        self.database = database
+
+    async def get(self, key: str) -> str | None:
+        return await asyncio.to_thread(self._get, key)
+
+    def _get(self, key: str) -> str | None:
+        with self.database.connect() as db:
+            row = db.execute(
+                "SELECT checkpoint_value FROM ufdis_checkpoints WHERE checkpoint_key = ?", (key,)
+            ).fetchone()
+            return None if row is None else str(row["checkpoint_value"])
+
+    async def set(self, key: str, value: str | None) -> None:
+        await asyncio.to_thread(self._set, key, value)
+
+    def _set(self, key: str, value: str | None) -> None:
+        with self.database.connect() as db:
+            if value is None:
+                db.execute("DELETE FROM ufdis_checkpoints WHERE checkpoint_key = ?", (key,))
+            else:
+                db.execute("""
+                    INSERT INTO ufdis_checkpoints(checkpoint_key, checkpoint_value, updated_at)
+                    VALUES (?, ?, ?)
+                    ON CONFLICT(checkpoint_key) DO UPDATE SET
+                        checkpoint_value = excluded.checkpoint_value,
+                        updated_at = excluded.updated_at
+                """, (key, value, utc_now()))
+
+
+class SQLiteRunLedger:
+    """Append-only run/attempt history plus a queryable current task projection."""
+
+    def __init__(self, database: SQLiteDatabase) -> None:
+        self.database = database
+
+    async def create_run(self, manifest: dict[str, Any]) -> None:
+        await asyncio.to_thread(self._create_run, manifest)
+
+    def _create_run(self, manifest: dict[str, Any]) -> None:
+        run_id = str(manifest["runId"])
+        status = str(manifest.get("status", "planned"))
+        now = utc_now()
+        with self.database.connect() as db:
+            db.execute("""
+                INSERT INTO ufdis_runs(run_id, manifest_json, status, started_at, updated_at)
+                VALUES (?, ?, ?, ?, ?)
+            """, (run_id, json.dumps(manifest, sort_keys=True), status, now, now))
+
+    async def start_task(self, run_id: str, task_id: str, source_id: str) -> None:
+        await asyncio.to_thread(self._start_task, run_id, task_id, source_id)
+
+    def _start_task(self, run_id: str, task_id: str, source_id: str) -> None:
+        with self.database.connect() as db:
+            db.execute("""
+                INSERT INTO ufdis_tasks(run_id, task_id, source_id, status, updated_at)
+                VALUES (?, ?, ?, 'running', ?)
+                ON CONFLICT(run_id, task_id) DO UPDATE SET
+                    status = 'running', updated_at = excluded.updated_at
+            """, (run_id, task_id, source_id, utc_now()))
+
+    async def record_attempt(
+        self, run_id: str, task_id: str, attempt_number: int, status: str,
+        *, error_code: str | None = None, detail: dict[str, Any] | None = None,
+    ) -> None:
+        await asyncio.to_thread(
+            self._record_attempt, run_id, task_id, attempt_number, status, error_code, detail or {}
+        )
+
+    def _record_attempt(self, run_id: str, task_id: str, attempt_number: int, status: str,
+                        error_code: str | None, detail: dict[str, Any]) -> None:
+        now = utc_now()
+        with self.database.connect() as db:
+            db.execute("""
+                INSERT INTO ufdis_task_attempts(
+                    run_id, task_id, attempt_number, status, error_code,
+                    started_at, finished_at, detail_json
+                ) VALUES (?, ?, ?, ?, ?, ?, ?, ?)
+            """, (run_id, task_id, attempt_number, status, error_code, now, now,
+                  json.dumps(detail, sort_keys=True)))
+            db.execute("""
+                UPDATE ufdis_tasks SET status = ?, attempt_count = MAX(attempt_count, ?), updated_at = ?
+                WHERE run_id = ? AND task_id = ?
+            """, (status, attempt_number, now, run_id, task_id))
+
+    async def finish_run(self, run_id: str, status: str, *, manifest_updates: dict[str, Any] | None = None) -> None:
+        await asyncio.to_thread(self._finish_run, run_id, status, manifest_updates or {})
+
+    def _finish_run(self, run_id: str, status: str, updates: dict[str, Any]) -> None:
+        now = utc_now()
+        with self.database.connect() as db:
+            row = db.execute("SELECT manifest_json FROM ufdis_runs WHERE run_id = ?", (run_id,)).fetchone()
+            if row is None:
+                raise KeyError(f"unknown_run:{run_id}")
+            manifest = json.loads(row["manifest_json"])
+            manifest.update(updates)
+            manifest["status"] = status
+            manifest["finishedAt"] = now
+            db.execute("""
+                UPDATE ufdis_runs SET manifest_json = ?, status = ?, finished_at = ?, updated_at = ?
+                WHERE run_id = ?
+            """, (json.dumps(manifest, sort_keys=True), status, now, now, run_id))
+
+    async def get_run(self, run_id: str) -> dict[str, Any] | None:
+        return await asyncio.to_thread(self._get_run, run_id)
+
+    def _get_run(self, run_id: str) -> dict[str, Any] | None:
+        with self.database.connect() as db:
+            row = db.execute("SELECT * FROM ufdis_runs WHERE run_id = ?", (run_id,)).fetchone()
+            if row is None:
+                return None
+            result = dict(row)
+            result["manifest"] = json.loads(result.pop("manifest_json"))
+            return result
+
+    async def list_attempts(self, run_id: str, task_id: str) -> list[dict[str, Any]]:
+        return await asyncio.to_thread(self._list_attempts, run_id, task_id)
+
+    def _list_attempts(self, run_id: str, task_id: str) -> list[dict[str, Any]]:
+        with self.database.connect() as db:
+            rows = db.execute("""
+                SELECT * FROM ufdis_task_attempts
+                WHERE run_id = ? AND task_id = ? ORDER BY attempt_number, attempt_id
+            """, (run_id, task_id)).fetchall()
+            return [dict(row) for row in rows]
