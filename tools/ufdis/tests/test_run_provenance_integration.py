@@ -11,6 +11,7 @@ from tools.ufdis.models import AcquisitionRequest, FetchStatus, PageResult
 from tools.ufdis.provenance import SQLiteRunProvenance
 from tools.ufdis.runner import AcquisitionRunner
 from tools.ufdis.snapshot_store import ImmutableSnapshotStore
+from tools.ufdis.sqlite_store import SQLiteDatabase, SQLiteRunLedger
 
 
 class ConfigBinding:
@@ -54,7 +55,9 @@ class RunProvenanceIntegrationTests(unittest.IsolatedAsyncioTestCase):
             db = str(Path(directory) / "provenance.sqlite")
             config = ConfigBinding()
             provenance = SQLiteRunProvenance(db, configuration_store=config)
+            run_ledger = SQLiteRunLedger(SQLiteDatabase(Path(directory) / "runs.sqlite"))
             run_id = "RUN-E2E-001"
+            await run_ledger.create_run({"runId": run_id, "status": "running"})
 
             query = DiscoveryQueryPlanner().plan(DiscoveryScope(
                 countries=("ENG",), competitions=("Example League",),
@@ -62,13 +65,14 @@ class RunProvenanceIntegrationTests(unittest.IsolatedAsyncioTestCase):
                 claim_types=("squad_list_membership",)))[0]
             intake = SourceCandidateIntake(str(Path(directory) / "discovery.sqlite"))
             engine = SourceDiscoveryEngine(
-                [SyntheticProvider()], intake, provenance_store=provenance)
+                [SyntheticProvider()], intake, provenance_store=provenance,
+                run_ledger=run_ledger)
             counts = await engine.discover([query], run_id=run_id)
             self.assertEqual(counts["observations"], 1)
 
             runner = AcquisitionRunner(
                 ImmutableSnapshotStore(Path(directory) / "snapshots"),
-                provenance_store=provenance, max_retries=0)
+                provenance_store=provenance, run_ledger=run_ledger, max_retries=0)
             request = AcquisitionRequest(
                 run_id, "TASK-E2E-001", "source-fixture", "publisher-fixture",
                 {"claimTypes": ["squad_list_membership"]}, "idem-e2e-001")
@@ -79,7 +83,7 @@ class RunProvenanceIntegrationTests(unittest.IsolatedAsyncioTestCase):
             # Reconstruct all storage facades to prove the persisted index survives restart.
             restarted = SQLiteRunProvenance(db, configuration_store=config)
             record = await restarted.get_run_provenance(
-                run_id, discovery_intake=intake)
+                run_id, run_ledger=run_ledger, discovery_intake=intake)
             self.assertEqual(record["configurationBinding"]["snapshot_id"],
                              "config-snapshot-test")
             self.assertEqual(len(record["providerAttempts"]), 2)
@@ -91,6 +95,9 @@ class RunProvenanceIntegrationTests(unittest.IsolatedAsyncioTestCase):
             self.assertEqual(len(record["candidates"]), 1)
             self.assertEqual(len(record["sourceSnapshots"]), 1)
             self.assertTrue(record["sourceSnapshots"][0]["snapshot_id"].startswith("sha256:"))
+            self.assertEqual(record["acquisitionRun"]["manifest"]["configurationSnapshotId"],
+                             "config-snapshot-test")
+            self.assertTrue(record["acquisitionRun"]["manifest"]["provenanceEnabled"])
 
 
 if __name__ == "__main__":
