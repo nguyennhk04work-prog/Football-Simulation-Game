@@ -81,7 +81,15 @@ class SQLiteProcessingLifecycleStore:
                     if row["state"] in {"review_pending", "review_completed"}:
                         db.commit()
                         return self._get(run_id)
-                    raise ProcessingLifecycleError("processing_stage_already_in_progress_or_failed")
+                    if row["state"] == "failed":
+                        db.execute("""UPDATE ufdis_processing_lifecycle
+                            SET state='parsing_running', updated_at=? WHERE run_id=?""",
+                            (now, run_id))
+                        self._event(db, run_id, "failed", "parsing_running", actor,
+                                    reason, {"retry": True})
+                        db.commit()
+                        return self._get(run_id)
+                    raise ProcessingLifecycleError("processing_stage_already_in_progress")
                 db.execute("""INSERT INTO ufdis_processing_lifecycle
                     (run_id,state,artifact_ids_json,metadata_json,created_at,updated_at)
                     VALUES(?,'parsing_running','[]','{}',?,?)""", (run_id, now, now))
@@ -178,7 +186,7 @@ class RunLifecycleProcessingManager:
         except Exception as exc:
             current = await self.processing_store.get(run_id)
             if current and current["state"] == "parsing_running":
-                await self.processing_store._transition(run_id, "parsing_running", "failed",
+                self.processing_store._transition(run_id, "parsing_running", "failed",
                     "system", "snapshot_parse_failed",
                     {"failureType": type(exc).__name__, "failureMessage": str(exc)})
             raise
