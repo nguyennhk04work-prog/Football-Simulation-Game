@@ -48,6 +48,8 @@ class RegistryGuardedAdapter:
         if request.source_id != self.source_id or request.publisher_id != self.publisher_id:
             raise PermissionError("request_source_binding_mismatch")
         requested_claims = request.scope.get("claimTypes", request.scope.get("claim_types", []))
+        if not isinstance(requested_claims, (list, tuple, set)):
+            raise ValueError("request_claim_types_must_be_a_collection")
         supported_claims = set(manifest.get("supportedClaimTypes", []))
         if not set(requested_claims).issubset(supported_claims):
             raise PermissionError("requested_claim_type_not_supported_by_source")
