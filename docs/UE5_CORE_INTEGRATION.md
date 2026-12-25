@@ -1,5 +1,8 @@
 # Unreal Engine 5.9 — Simulation Core Integration
 
+## Engine decision and verification status
+Unreal Engine 5.9 is the **approved prototype engine** (DEC-011; scope integrated into DEC-026). This approval is already settled and must not be reopened as a pending engine-selection question. It does not mean the engine integration has passed technical verification or that a final commercial engine decision has been made. Unity is a strategic fallback only, not the active implementation target.
+
 ## Ownership
 Simulation Core owns authoritative player, ball, score, match time and gameplay decisions. Unreal Actors and UMG are presentation only. The HUD reads subsystem getters; it does not own match state. Core coordinates are metres; Unreal presentation coordinates are centimetres.
 
@@ -28,13 +31,15 @@ Simulation Core owns authoritative player, ball, score, match time and gameplay 
 - Left Shift: sprint; Left Control: brake; E: dribble; K: shoot.
 
 ## Remaining
-Player animations/models/kits, pitch markings, goal nets, packaged map and runtime verification. Current roster IDs 1–22 and cube meshes are bootstrap placeholders, not authoritative player identities or final art assets.
+Player animations/models/kits, pitch markings, goal nets, startup map, packaged build and runtime verification. Current roster IDs 1–22 and cube meshes are bootstrap placeholders, not authoritative player identities or final art assets.
 
 ## Validation scope
-The GitHub `build-and-test` workflow validates the C++ Simulation Core. It does not establish an Unreal Engine 5.9 UBT/UHT build or visual runtime success.
+The GitHub C++ Simulation Core workflows validate the standalone C++ core only. They do not establish an Unreal Engine 5.9 UBT/UHT build, Editor build, visual runtime success or packaged build.
 
-## Validation
+## Validation checklist
 - [ ] Build Development Editor target in Unreal Engine 5.9 with Boost headers.
+- [ ] Create and save persistent `Content/Maps/FootballSimArena.umap` in UE 5.9.
+- [ ] Set `/Game/Maps/FootballSimArena` as both `EditorStartupMap` and `GameDefaultMap`.
 - [ ] Verify 22 pawn representations and AI movement.
 - [ ] Verify switching and receiver selection in runtime.
 - [ ] Verify pass/tackle/shot commands in Core.
@@ -42,11 +47,11 @@ The GitHub `build-and-test` workflow validates the C++ Simulation Core. It does 
 - [ ] Verify aim reticle and receiver indicator.
 - [ ] Verify HUD and goal notifications.
 - [ ] Run a complete human-vs-AI match.
+- [ ] Build and launch a packaged Development target from a clean output directory.
 
-## Packaging / map asset blocker
-- A recursive repository-tree audit at 776074c found no `.umap` or `.uasset` files anywhere in the repository.
-- `DefaultEngine.ini` selects `FootballSimGameMode`, but it does not define `EditorStartupMap` or `GameDefaultMap`.
-- The GameMode can spawn the pitch, ball, goals and PlayerStart once a world is running, but the repository currently has no authored startup level. Therefore a packaged, double-click-launchable game is not yet established.
-- Required editor-side milestone: create and save a persistent `Content/Maps/FootballSimArena.umap` in Unreal Engine 5.9, set it as both editor startup and game default map, then build Development Editor and a packaged Development target. Do not mark this complete from C++ Core CI.
+## Startup-map / packaging blocker
+A fresh recursive tree inspection at current repository HEAD `7a820d6f5ebe1f2fd2e3ca0dc73374d17e6a68e3` found no `.umap` or `.uasset` files. `Config/DefaultEngine.ini` currently selects `FootballSimGameMode`, but does not define `EditorStartupMap` or `GameDefaultMap`. The GameMode can spawn the pitch, ball, goals and PlayerStart once a world is running, but the repository has no authored persistent startup level. Therefore a packaged, double-click-launchable game is not established.
 
-- The current execution workspace was checked for `UnrealBuildTool`, `UnrealEditor` and `UnrealEditor-Cmd`; none is installed or discoverable. UBT/UHT and editor-side map authoring cannot be executed in this workspace. This is an environment limitation, not a successful build result.
+Required editor-side milestone: create and save the persistent arena map in Unreal Engine 5.9, configure both startup map settings, then build the Development Editor target and packaged Development target. Do not fabricate a text `.umap` file and do not mark this complete from C++ Core CI.
+
+The current execution workspace was checked for `UnrealBuildTool`, `UnrealEditor` and `UnrealEditor-Cmd`; none is installed or discoverable. UBT/UHT and editor-side map authoring cannot be executed in this workspace. This is an environment limitation, not a successful build result.
