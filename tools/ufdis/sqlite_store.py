@@ -173,6 +173,15 @@ class SQLiteRunLedger:
                 WHERE run_id = ? AND task_id = ?
             """, (status, attempt_number, now, run_id, task_id))
 
+    async def get_task_status(self, run_id: str, task_id: str) -> str | None:
+        return await asyncio.to_thread(self._get_task_status, run_id, task_id)
+
+    def _get_task_status(self, run_id: str, task_id: str) -> str | None:
+        with self.database.connect() as db:
+            row = db.execute("SELECT status FROM ufdis_tasks WHERE run_id = ? AND task_id = ?",
+                             (run_id, task_id)).fetchone()
+            return None if row is None else str(row["status"])
+
     async def finish_task(self, run_id: str, task_id: str, status: str,
                          *, result: dict[str, Any] | None = None) -> None:
         await asyncio.to_thread(self._finish_task, run_id, task_id, status, result or {})
