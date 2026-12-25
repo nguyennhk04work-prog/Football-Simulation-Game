@@ -198,9 +198,9 @@ class RunLifecycleManager:
         try:
             binding = await asyncio.to_thread(self.provenance_store.bind_run, run_id)
             snapshot_id = binding["snapshotId"]
-            await self.run_ledger.update_run_manifest(run_id, {
+            await self.run_ledger.set_run_status(run_id, "configuration_bound", manifest_updates={
                 "configurationSnapshotId": snapshot_id, "provenanceEnabled": True,
-                "status": "configuration_bound",
+                "lifecycleState": "configuration_bound",
             })
             return await self.store.transition(
                 run_id, "configuration_bound", expected_state="planned",
@@ -301,8 +301,12 @@ class RunLifecycleManager:
         current = await self.store.get(run_id)
         if current is None:
             raise KeyError(f"unknown_run:{run_id}")
-        outcome = run_outcome or (
-            "partial" if current["metadata"].get("partialResults") else "completed")
+        if run_outcome is not None:
+            outcome = run_outcome
+        elif current["state"] in {"discovery_failed", "acquisition_failed", "failed", "interrupted"}:
+            outcome = "failed"
+        else:
+            outcome = "partial" if current["metadata"].get("partialResults") else "completed"
         return await self.transition(
             run_id, "finalized", expected_state=current["state"],
             actor=actor, reason=reason, metadata={"runOutcome": outcome})
