@@ -50,15 +50,9 @@ class LeaseManagedLifecycleTests(unittest.IsolatedAsyncioTestCase):
         processing_store = SQLiteProcessingLifecycleStore(path)
         leases = SQLiteProcessingLeaseStore(path)
         manager = LeaseManagedRunLifecycleProcessingManager(
-            lifecycle,
-            processing,
-            ArtifactStore(path),
-            processing_store,
-            leases,
-            worker_id="worker-test",
-            ttl_seconds=0.3,
-            heartbeat_interval_seconds=0.05,
-        )
+            lifecycle, processing, ArtifactStore(path), processing_store, leases,
+            worker_id="worker-test", ttl_seconds=0.3,
+            heartbeat_interval_seconds=0.05)
         return manager, processing_store, leases
 
     async def test_heartbeat_keeps_lease_alive_during_snapshot_processing(self):
@@ -70,8 +64,8 @@ class LeaseManagedLifecycleTests(unittest.IsolatedAsyncioTestCase):
             self.assertEqual(result["artifact_ids"], ["ARTIFACT-1"])
             self.assertIsNotNone(processing.received_lease)
             self.assertEqual(processing.received_lease.run_id, "RUN-1")
-            with self.assertRaisesRegex(Exception, "already_held"):
-                await leases.acquire("RUN-1", "worker-second", ttl_seconds=1)
+            replacement = await leases.acquire("RUN-1", "worker-second", ttl_seconds=1)
+            self.assertEqual(replacement.generation, 2)
 
     async def test_parse_failure_is_recorded_only_while_lease_is_healthy(self):
         with tempfile.TemporaryDirectory() as root:
