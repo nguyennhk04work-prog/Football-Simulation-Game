@@ -122,6 +122,25 @@ struct WorkItem {
             return {RootIsolationStatus::Uncertain, item.domain.lower,
                     item.domain.upper, processed};
         }
+
+        // A subdivision boundary can coincide exactly with a root. A zero
+        // endpoint alone is not enough: an earlier root could exist elsewhere
+        // in this interval. If the derivative enclosure excludes zero, the
+        // polynomial is strictly monotone throughout the interval, proving
+        // that this endpoint root is the unique (and therefore earliest) root
+        // in the interval. Only exact point-zero endpoint evaluations qualify;
+        // interval evaluations that merely contain zero remain unresolved.
+        const bool exactLeftRoot =
+            leftValue->lower == 0.0L && leftValue->upper == 0.0L;
+        const bool exactRightRoot =
+            rightValue->lower == 0.0L && rightValue->upper == 0.0L;
+        if (!derivativeEnclosure->containsZero() &&
+            (exactLeftRoot || exactRightRoot)) {
+            const long double root = exactLeftRoot
+                ? item.domain.lower : item.domain.upper;
+            return {RootIsolationStatus::RootBracket, root, root, processed};
+        }
+
         if (!derivativeEnclosure->containsZero() && leftSign != 0 &&
             leftSign == rightSign) {
             continue;
