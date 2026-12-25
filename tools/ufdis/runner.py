@@ -139,6 +139,21 @@ class AcquisitionRunner:
         if not renewed:
             raise RuntimeError("task_lease_lost")
 
+    async def _persist_checkpoint(self, key: str, value: str | None,
+                                  request: AcquisitionRequest, owner_id: str,
+                                  generation: int) -> None:
+        if self.run_ledger is not None and hasattr(self.checkpoints, "set_if_lease_owned"):
+            committed = await self.checkpoints.set_if_lease_owned(
+                key, value, run_id=request.run_id, task_id=request.task_id,
+                owner_id=owner_id, generation=generation)
+            if not committed:
+                raise RuntimeError("task_lease_lost_before_checkpoint")
+            return
+        if self.run_ledger is not None and not await self.run_ledger.owns_task_lease(
+            request.run_id, request.task_id, owner_id, generation):
+            raise RuntimeError("task_lease_lost_before_checkpoint")
+        await self.checkpoints.set(key, value)
+
     async def _run_claimed(self, adapter: SourceAdapter, request: AcquisitionRequest,
                            lease_owner_id: str, lease_generation: int) -> TaskResult:
         if request.source_id != adapter.source_id or request.publisher_id != adapter.publisher_id:
@@ -243,16 +258,13 @@ class AcquisitionRunner:
                         return await self._finish_result(request, TaskResult(
                             request.task_id, FetchStatus.PERMANENT_FAILURE, tuple(snapshots),
                             pages, attempts, checkpoint, "checkpoint_did_not_advance", tuple(warnings)))
-                    if self.run_ledger is not None and not await self.run_ledger.owns_task_lease(
-                        request.run_id, request.task_id, lease_owner_id, lease_generation):
-                        raise RuntimeError("task_lease_lost_before_checkpoint")
-                    await self.checkpoints.set(checkpoint_key, page.next_checkpoint)
+                    await self._persist_checkpoint(
+                        checkpoint_key, page.next_checkpoint, request,
+                        lease_owner_id, lease_generation)
                     checkpoint = page.next_checkpoint
                 else:
-                    if self.run_ledger is not None and not await self.run_ledger.owns_task_lease(
-                        request.run_id, request.task_id, lease_owner_id, lease_generation):
-                        raise RuntimeError("task_lease_lost_before_checkpoint")
-                    await self.checkpoints.set(checkpoint_key, None)
+                    await self._persist_checkpoint(
+                        checkpoint_key, None, request, lease_owner_id, lease_generation)
 
                 if page.status == FetchStatus.PARTIAL:
                     final_status = FetchStatus.PARTIAL
