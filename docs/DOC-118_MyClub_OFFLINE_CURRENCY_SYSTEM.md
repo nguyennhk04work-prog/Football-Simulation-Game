@@ -1,9 +1,9 @@
-<!-- DOC-118 | Thiết kế hệ thống tiền tệ MyClub Offline | Phiên bản 0.2.0 | ĐỀ XUẤT THIẾT KẾ — CHỜ DUYỆT | 2026-12-25 -->
+<!-- DOC-118 | Thiết kế hệ thống tiền tệ MyClub Offline | Phiên bản 0.3.0 | ĐỀ XUẤT THIẾT KẾ — CHỜ DUYỆT | 2026-12-25 -->
 
 # DOC-118 — Thiết kế hệ thống tiền tệ MyClub Offline
 
 - **Mã tài liệu:** DOC-118
-- **Phiên bản:** 0.2.0
+- **Phiên bản:** 0.3.0
 - **Trạng thái:** ĐỀ XUẤT THIẾT KẾ — CHỜ PROJECT OWNER DUYỆT; CHƯA CÓ THÔNG SỐ CÂN BẰNG
 - **Phạm vi:** MyClub Offline — trải nghiệm xây dựng/sưu tập đội hình theo mô hình Ultimate Team, toàn bộ đối thủ do AI điều khiển.
 - **Căn cứ:** DOC-013 / DEC-017, DEC-022, DEC-023; DOC-117 / DEC-029 (đang được ghi nhận trong PR #96 Draft); Season Card System đã chốt SS theo từng năm từ 2006 đến hiện tại, TOTY và TOTS tách riêng theo từng năm.
