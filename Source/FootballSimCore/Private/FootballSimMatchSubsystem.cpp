@@ -328,7 +328,7 @@ void UFootballSimMatchSubsystem::EnsurePlayerRepresentations()
             }
         }
 
-        bRepresentationsCreated = PlayerActors.Num() == MatchState->players.size();
+        bRepresentationsCreated = PlayerActors.Num() == static_cast<int32>(MatchState->players.size());
     }
 
     if (!bRepresentationsCreated || !LocalPlayerController)
