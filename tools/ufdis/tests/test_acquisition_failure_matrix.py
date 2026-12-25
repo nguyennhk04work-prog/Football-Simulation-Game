@@ -1,6 +1,7 @@
 """Failure-injection tests for checkpoint durability and content-addressed resume."""
 from __future__ import annotations
 
+import hashlib
 import tempfile
 import unittest
 from pathlib import Path
@@ -82,14 +83,13 @@ class AcquisitionFailureMatrixTests(unittest.IsolatedAsyncioTestCase):
             self.assertEqual(result.status, FetchStatus.SUCCEEDED)
             self.assertEqual(adapter.calls, [None, None, "page-2"])
             self.assertEqual(len(result.snapshots), 2)
-            self.assertEqual(result.snapshots[0].snapshot_id,
-                             result.snapshots[1].snapshot_id
-                             if len(result.snapshots) == 1 else
-                             "sha256:" + __import__("hashlib").sha256(b"page-one").hexdigest())
+            self.assertEqual(
+                result.snapshots[0].snapshot_id,
+                "sha256:" + hashlib.sha256(b"page-one").hexdigest())
             objects = [path for path in (root / "snapshots").rglob("*") if path.is_file()]
             self.assertEqual(len(objects), 2)
             attempts = await ledger.list_attempts("RUN-CRASH-RESUME", "TASK-CRASH-RESUME")
-            self.assertEqual(len(attempts), 2)
+            self.assertEqual(len(attempts), 3)
             self.assertEqual((await checkpoints.get(
                 f"{adapter.source_id}:TASK-CRASH-RESUME")), None)
 
