@@ -56,6 +56,23 @@ void testAdditionAndSubtractionEncloseExactValues() {
            "subtraction encloses endpoint differences");
 }
 
+void testExactlyRepresentableOperationsKeepPointIntervals() {
+    const auto sum = intervalAdd({-0.5L, -0.5L}, {0.5L, 0.5L});
+    const auto difference = intervalSubtract({2.0L, 2.0L}, {0.5L, 0.5L});
+    const auto product = intervalMultiply({-4.0L, -4.0L}, {0.375L, 0.375L});
+    expect(sum && sum->lower == 0.0L && sum->upper == 0.0L,
+           "exact dyadic addition retains an exact zero enclosure");
+    expect(difference && difference->lower == 1.5L && difference->upper == 1.5L,
+           "exact dyadic subtraction retains a point enclosure");
+    expect(product && product->lower == -1.5L && product->upper == -1.5L,
+           "exact dyadic multiplication retains a point enclosure");
+
+    const auto inexact = intervalAdd({0.1L, 0.1L}, {0.2L, 0.2L});
+    expect(inexact && inexact->lower <= 0.1L + 0.2L &&
+           inexact->upper >= 0.1L + 0.2L,
+           "non-exact addition remains outward enclosed");
+}
+
 void testMultiplicationHandlesSignsAndZero() {
     const auto mixed = intervalMultiply({-2.0L, 3.0L}, {-4.0L, 5.0L});
     expect(mixed && mixed->contains(-12.0L) && mixed->contains(15.0L),
@@ -101,10 +118,12 @@ void testOutwardExpansionOverflowFailsClosed() {
     const auto multiplication = intervalMultiply({maximum, maximum}, {1.0L, 1.0L});
     const auto division = intervalDivide({maximum, maximum}, {1.0L, 1.0L});
 
-    expect(!subtraction,
-           "subtraction rejects an infinite endpoint created by outward expansion");
-    expect(!multiplication,
-           "multiplication rejects an infinite endpoint created by outward expansion");
+    expect(subtraction && subtraction->lower == maximum &&
+           subtraction->upper == maximum,
+           "exact subtraction at the finite limit needs no outward expansion");
+    expect(multiplication && multiplication->lower == maximum &&
+           multiplication->upper == maximum,
+           "exact multiplication at the finite limit needs no outward expansion");
     expect(!division,
            "division rejects an infinite endpoint created by outward expansion");
 
@@ -114,10 +133,12 @@ void testOutwardExpansionOverflowFailsClosed() {
         intervalMultiply({maximum, maximum}, {-1.0L, -1.0L});
     const auto negativeDivision =
         intervalDivide({maximum, maximum}, {-1.0L, -1.0L});
-    expect(!negativeSubtraction,
-           "subtraction rejects negative infinity created by outward expansion");
-    expect(!negativeMultiplication,
-           "multiplication rejects negative infinity created by outward expansion");
+    expect(negativeSubtraction && negativeSubtraction->lower == -maximum &&
+           negativeSubtraction->upper == -maximum,
+           "exact negative subtraction needs no outward expansion");
+    expect(negativeMultiplication && negativeMultiplication->lower == -maximum &&
+           negativeMultiplication->upper == -maximum,
+           "exact negative multiplication needs no outward expansion");
     expect(!negativeDivision,
            "division rejects negative infinity created by outward expansion");
 }
@@ -281,6 +302,7 @@ void testUnsupportedRoundingModeFailsClosed() {
 int main() {
     testConstructionRejectsInvalidBounds();
     testAdditionAndSubtractionEncloseExactValues();
+    testExactlyRepresentableOperationsKeepPointIntervals();
     testMultiplicationHandlesSignsAndZero();
     testDivisionRejectsZeroAndEnclosesQuotients();
     testSquareRootRejectsNegativeAndEnclosesBounds();
