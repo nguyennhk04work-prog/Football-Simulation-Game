@@ -60,7 +60,8 @@ class CircuitBreakerTests(unittest.IsolatedAsyncioTestCase):
         self.assertEqual(self.ledger.get_state(provider.provider_id)["state"], "OPEN")
 
     async def test_half_open_allows_only_one_concurrent_probe(self):
-        provider = Provider([SearchProviderRequestError("failure", retryable=True)])
+        provider = Provider([SearchProviderRequestError("failure", retryable=True),
+                             SearchProviderRequestError("failure", retryable=True)])
         wrapped = CircuitBreakerSearchProvider(provider, self.ledger, self.policy)
         with self.assertRaises(SearchProviderRequestError):
             await wrapped.search(self.query)
