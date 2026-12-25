@@ -137,6 +137,21 @@ class SQLiteRunLedger:
                 VALUES (?, ?, ?, ?, ?)
             """, (run_id, json.dumps(manifest, sort_keys=True), status, now, now))
 
+    async def update_run_manifest(self, run_id: str, updates: dict[str, Any]) -> None:
+        """Merge provenance/configuration references into an existing run manifest."""
+        await asyncio.to_thread(self._update_run_manifest, run_id, updates)
+
+    def _update_run_manifest(self, run_id: str, updates: dict[str, Any]) -> None:
+        with self.database.connect() as db:
+            row = db.execute("SELECT manifest_json FROM ufdis_runs WHERE run_id = ?",
+                             (run_id,)).fetchone()
+            if row is None:
+                raise KeyError(f"unknown_run:{run_id}")
+            manifest = json.loads(row["manifest_json"])
+            manifest.update(updates)
+            db.execute("UPDATE ufdis_runs SET manifest_json = ?, updated_at = ? WHERE run_id = ?",
+                       (json.dumps(manifest, sort_keys=True), utc_now(), run_id))
+
     async def start_task(self, run_id: str, task_id: str, source_id: str) -> None:
         await asyncio.to_thread(self._start_task, run_id, task_id, source_id)
 
