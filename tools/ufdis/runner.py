@@ -169,11 +169,13 @@ class AcquisitionRunner:
             except Exception as exc:  # surfaced per task; does not cancel peers
                 if self.run_ledger is not None:
                     try:
-                        await self.run_ledger.finish_task(
-                            request.run_id, request.task_id, "runner_exception",
-                            result={"errorCode": type(exc).__name__, "message": str(exc)},
-                        )
-                    except (KeyError, Exception):
+                        current_status = await self.run_ledger.get_task_status(request.run_id, request.task_id)
+                        if current_status == "running":
+                            await self.run_ledger.finish_task(
+                                request.run_id, request.task_id, "runner_exception",
+                                result={"errorCode": type(exc).__name__, "message": str(exc)},
+                            )
+                    except Exception:
                         pass
                 return exc
 
