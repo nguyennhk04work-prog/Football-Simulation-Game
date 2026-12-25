@@ -556,14 +556,14 @@ void UFootballSimMatchSubsystem::Tick(const float DeltaTime)
         }
     }
 
-    // Goal restarts are represented as kickoffs by the Core. Execute them
-    // deterministically on the next subsystem tick instead of leaving the
-    // match permanently paused on pendingRestart.
+    // Resolve any supported pending set piece deterministically before
+    // advancing simulation. Unsupported or invalid restarts remain pending
+    // and are safely paused below.
     ExecutePendingRestart();
     if (MatchState->pendingRestart)
     {
-        // Non-kickoff set pieces are not auto-resolved yet. Keep the match
-        // frozen without accumulating wall-clock or fixed-step backlog.
+        // Keep an unresolved restart frozen without accumulating wall-clock
+        // or fixed-step backlog.
         SynchronizePresentation();
         Team0Score = static_cast<int32>(MatchState->score.team0);
         Team1Score = static_cast<int32>(MatchState->score.team1);
