@@ -73,3 +73,7 @@ Synthetic tests cover:
 - Parser configuration does not approve the source; `RegistryGuardedAdapter` remains the runtime collection gate.
 - Source snapshot metadata such as adapter identity and retrieval timestamp must be supplied from the acquisition context; it is not fabricated from the raw bytes.
 - This output is a candidate/evidence layer only. Human review and separate canonical approval remain mandatory.
+
+## 8. Acquisition request binding
+
+PR69 emits a camelCase JSON wire envelope, while the current Python runner accepts the snake_case `AcquisitionRequest` dataclass. `tools/ufdis/season_request_binding.py` now performs an explicit, fail-closed shape conversion and binds the caller-supplied actual run ID. It rejects missing fields and blank run IDs. It does not select or instantiate an adapter; the caller must still use the registered adapter and `RegistryGuardedAdapter` runtime preflight.
