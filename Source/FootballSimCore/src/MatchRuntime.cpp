@@ -605,26 +605,16 @@ MatchAdvanceResult advanceMatch(
         std::vector<BallControlPlayer> controlPlayers;
         controlPlayers.reserve(result.state.players.size());
         for (const auto& player : result.state.players) {
-            if (player.sentOff) continue;
             controlPlayers.push_back({
                 player.id,
                 {player.motion.position.x, player.motion.position.y, config.groundHeight},
-                {player.motion.velocity.x, player.motion.velocity.y, 0.0}
+                {player.motion.velocity.x, player.motion.velocity.y, 0.0},
+                !player.sentOff
             });
         }
         BallPossessionConfig possessionConfig = config.possession;
         possessionConfig.ballMass = 1.0 / result.state.ball.inverseMass;
         if (!foulCalled && !tackleApplied && !passApplied && !shotApplied && !result.state.pendingRestart) {
-            if (result.state.possession.playerId) {
-                const auto owner = std::find_if(result.state.players.begin(), result.state.players.end(),
-                    [&result](const MatchPlayerState& player) {
-                        return player.id == *result.state.possession.playerId;
-                    });
-                if (owner != result.state.players.end() && owner->sentOff) {
-                    result.state.possession.playerId.reset();
-                    result.state.dribbling = {};
-                }
-            }
             const double incomingBallSpeed = result.state.ball.velocity.length();
             const auto possession = updateBallPossession({
                 result.state.possession,
