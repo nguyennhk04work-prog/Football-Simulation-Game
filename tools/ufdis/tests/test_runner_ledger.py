@@ -17,11 +17,15 @@ class Adapter:
     source_id = "SRC-LEDGER"
     publisher_id = "PUB-LEDGER"
 
+    def __init__(self):
+        self.calls = 0
+
     async def preflight(self, request):
         return None
 
     async def fetch_page(self, request, checkpoint):
-        if checkpoint is None:
+        self.calls += 1
+        if self.calls == 1:
             return PageResult(FetchStatus.RETRYABLE_FAILURE, retry_after_seconds=0, error_code="429")
         return PageResult(FetchStatus.SUCCEEDED, b"last-page", "text/plain", "page=2")
 
