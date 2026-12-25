@@ -386,6 +386,32 @@ class SQLiteRunLedger:
                 (utc_now(),run_id,task_id,generation,snapshot_id))
             return cursor.rowcount == 1
 
+    async def resolve_snapshot_publication(
+        self, publication_id: str, resolution: str,
+    ) -> bool:
+        if resolution not in {"recovered", "retry_required", "corrupt"}:
+            raise ValueError("snapshot_publication_resolution_invalid")
+        return await asyncio.to_thread(
+            self._resolve_snapshot_publication, publication_id, resolution)
+
+    def _resolve_snapshot_publication(self, publication_id: str, resolution: str) -> bool:
+        import time
+        with self.database.connect() as db:
+            db.execute("BEGIN IMMEDIATE")
+            row = db.execute("""SELECT run_id, task_id, state FROM ufdis_snapshot_publications
+                WHERE publication_id=?""", (publication_id,)).fetchone()
+            if row is None or row["state"] != "pending":
+                return False
+            active = db.execute("""SELECT 1 FROM ufdis_task_leases
+                WHERE run_id=? AND task_id=? AND lease_expires_at>?""",
+                (row["run_id"], row["task_id"], time.time())).fetchone()
+            if active is not None:
+                return False
+            cursor = db.execute("""UPDATE ufdis_snapshot_publications
+                SET state=?, updated_at=? WHERE publication_id=? AND state='pending'""",
+                (resolution, utc_now(), publication_id))
+            return cursor.rowcount == 1
+
     async def list_pending_snapshot_publications(self, run_id: str | None = None) -> list[dict[str, Any]]:
         return await asyncio.to_thread(self._list_pending_snapshot_publications, run_id)
 
