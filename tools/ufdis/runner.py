@@ -83,7 +83,12 @@ class AcquisitionRunner:
 
         # Bind the immutable provider configuration before any acquisition work.
         if self.provenance_store is not None:
-            await asyncio.to_thread(self.provenance_store.bind_run, request.run_id)
+            binding = await asyncio.to_thread(self.provenance_store.bind_run, request.run_id)
+            if self.run_ledger is not None and hasattr(self.run_ledger, "update_run_manifest"):
+                await self.run_ledger.update_run_manifest(request.run_id, {
+                    "configurationSnapshotId": binding["snapshotId"],
+                    "provenanceEnabled": True,
+                })
 
         checkpoint_key = f"{request.source_id}:{request.task_id}"
         checkpoint = await self.checkpoints.get(checkpoint_key)
