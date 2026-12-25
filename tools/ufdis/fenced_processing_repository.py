@@ -255,6 +255,8 @@ class FencedProcessingRepository:
                 event_metadata = json.loads(events[0]["metadata_json"])
                 if event_metadata.get("runOutcome") != outcome:
                     raise RuntimeError("finalized_run_event_projection_conflict")
+                if run_outcome is not None and run_outcome != outcome:
+                    raise RuntimeError("finalized_run_outcome_conflict")
                 return {"run_id": lease.run_id, "state": "finalized",
                         "run_outcome": outcome, "already_finalized": True}
 
