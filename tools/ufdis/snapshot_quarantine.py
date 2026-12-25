@@ -102,9 +102,12 @@ class SnapshotQuarantine:
             # A completed intent is a successful idempotent replay, not a new move.
             with self.database.connect() as db:
                 existing = db.execute(
-                    "SELECT state FROM ufdis_snapshot_quarantines WHERE publication_id=?",
+                    "SELECT state,observed_sha256 FROM ufdis_snapshot_quarantines WHERE publication_id=?",
                     (publication_id,)).fetchone()
             if existing is not None and existing["state"] == "quarantined" and target.is_file():
+                actual = hashlib.sha256(target.read_bytes()).hexdigest()
+                if actual != existing["observed_sha256"]:
+                    raise RuntimeError("quarantine_destination_integrity_conflict")
                 return f"already:{quarantine_id}"
             raise FileNotFoundError("corrupt_snapshot_not_present")
         observed = hashlib.sha256(original.read_bytes()).hexdigest()
