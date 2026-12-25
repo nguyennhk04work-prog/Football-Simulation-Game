@@ -50,7 +50,7 @@ def make_intent():
     }
 
 
-def make_result(run_id="RUN-001", snapshots=()):
+def make_result(snapshots=()):
     return TaskResult(
         task_id="SEASON-ABC123",
         status=FetchStatus.SUCCEEDED,
@@ -88,15 +88,14 @@ class AcquisitionToReviewTests(unittest.IsolatedAsyncioTestCase):
         self.assertEqual(result.acquisition, acquisition_result)
         self.assertEqual(result.parse_artifacts[0]["artifactId"], "PARSE-001")
 
-    async def test_empty_snapshot_result_does_not_create_parse_work(self):
+    async def test_empty_snapshot_result_skips_parse_stage(self):
         acquisition = FakeAcquisitionRunner(make_result())
         processing = FakeProcessingRunner()
         result = await execute_intent_to_review(
             acquisition, processing, make_intent(),
             run_id="RUN-001", adapter=self.adapter)
         self.assertEqual(result.parse_artifacts, ())
-        self.assertEqual(len(processing.calls), 1)
-        self.assertEqual(processing.calls[0][0].snapshots, ())
+        self.assertEqual(processing.calls, [])
 
     async def test_wrong_snapshot_run_is_rejected_by_processor(self):
         acquisition = FakeAcquisitionRunner(make_result(
