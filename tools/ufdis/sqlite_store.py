@@ -210,6 +210,25 @@ class SQLiteRunLedger:
             if cursor.rowcount != 1:
                 raise KeyError(f"unknown_task:{run_id}:{task_id}")
 
+    async def set_run_status(self, run_id: str, status: str, *,
+                             manifest_updates: dict[str, Any] | None = None) -> None:
+        """Update a nonterminal run status without setting finished_at."""
+        await asyncio.to_thread(self._set_run_status, run_id, status, manifest_updates or {})
+
+    def _set_run_status(self, run_id: str, status: str, updates: dict[str, Any]) -> None:
+        with self.database.connect() as db:
+            row = db.execute("SELECT manifest_json, finished_at FROM ufdis_runs WHERE run_id = ?",
+                             (run_id,)).fetchone()
+            if row is None:
+                raise KeyError(f"unknown_run:{run_id}")
+            if row["finished_at"] is not None:
+                raise ValueError("run_already_finalized")
+            manifest = json.loads(row["manifest_json"])
+            manifest.update(updates)
+            manifest["status"] = status
+            db.execute("UPDATE ufdis_runs SET manifest_json = ?, status = ?, updated_at = ? WHERE run_id = ?",
+                       (json.dumps(manifest, sort_keys=True), status, utc_now(), run_id))
+
     async def finish_run(self, run_id: str, status: str, *, manifest_updates: dict[str, Any] | None = None) -> None:
         await asyncio.to_thread(self._finish_run, run_id, status, manifest_updates or {})
 
