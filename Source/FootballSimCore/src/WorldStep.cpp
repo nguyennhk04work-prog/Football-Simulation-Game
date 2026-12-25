@@ -45,10 +45,12 @@ WorldStepResult stepWorld(const WorldStepInput& input) {
     if (input.staticPlane) {
         (void)sweepSphereAgainstPlane(input.ball.center, input.ball.center,
                                       input.ball.radius, *input.staticPlane);
-        const double clearance = input.staticPlane->normal.x * input.ball.center.x +
-                                 input.staticPlane->normal.y * input.ball.center.y +
-                                 input.staticPlane->normal.z * input.ball.center.z -
-                                 input.staticPlane->offset - input.ball.radius;
+        const double normalLength = input.staticPlane->normal.length();
+        const double clearance =
+            (input.staticPlane->normal.x * input.ball.center.x +
+             input.staticPlane->normal.y * input.ball.center.y +
+             input.staticPlane->normal.z * input.ball.center.z -
+             input.staticPlane->offset) / normalLength - input.ball.radius;
         const double normalVelocity =
             input.staticPlane->normal.x * input.ballBody.velocity.x +
             input.staticPlane->normal.y * input.ballBody.velocity.y +
@@ -96,20 +98,46 @@ WorldStepResult stepWorld(const WorldStepInput& input) {
         std::size_t selectedIndex = 0U;
         SweptBallPlayerContactResult selected{};
         double earliest = 2.0;
+        double earliestLower = 2.0;
+        double earliestUpper = 2.0;
         bool selectedIsPlane = false;
 
         if (input.staticPlane && !ignoredPlaneAtCurrentTime) {
-            const auto planeHit = acceleratedBall
-                ? sweepAcceleratedSphereAgainstPlane(
+            std::optional<SweptSphereHit> planeHit;
+            double planeLower = 0.0;
+            double planeUpper = 0.0;
+            if (acceleratedBall) {
+                const auto certified = queryCertifiedAcceleratedSphereAgainstPlane(
                     result.ball.center, result.ballBody.velocity, input.ballAcceleration,
                     result.remainingSeconds, result.ball.radius, *input.staticPlane
-                )
-                : sweepSphereAgainstPlane(
+                );
+                if (certified.status == CCDQueryStatus::Uncertain ||
+                    certified.status == CCDQueryStatus::InvalidInput) {
+                    result.status = WorldStepStatus::UncertainCCD;
+                    return result;
+                }
+                if (certified.status == CCDQueryStatus::Hit && certified.hit) {
+                    planeLower = certified.hit->timeLowerFraction;
+                    planeUpper = certified.hit->timeUpperFraction;
+                    const double fraction = certified.hit->timeLowerFraction +
+                        (certified.hit->timeUpperFraction -
+                         certified.hit->timeLowerFraction) * 0.5;
+                    planeHit = SweptSphereHit{fraction, certified.hit->contact};
+                }
+            } else {
+                planeHit = sweepSphereAgainstPlane(
                     result.ball.center, ballEnd, result.ball.radius, *input.staticPlane
                 );
+            }
             if (planeHit) {
+                if (!acceleratedBall) {
+                    planeLower = planeHit->timeFraction;
+                    planeUpper = planeHit->timeFraction;
+                }
                 found = true;
                 earliest = planeHit->timeFraction;
+                earliestLower = planeLower;
+                earliestUpper = planeUpper;
                 selectedIsPlane = true;
                 selected.hit = planeHit;
                 const double contactAdvance =
@@ -136,6 +164,24 @@ WorldStepResult stepWorld(const WorldStepInput& input) {
                     ? selected.frictionResponse.firstVelocity
                     : selected.normalResponse.firstVelocity;
                 selected.playerVelocity = {};
+                if (!selected.normalResponse.applied &&
+                    !selected.frictionResponse.applied) {
+                    const double separatingSpeed =
+                        impactState.velocity.x * planeHit->contact.normal.x +
+                        impactState.velocity.y * planeHit->contact.normal.y +
+                        impactState.velocity.z * planeHit->contact.normal.z;
+                    const double inwardAcceleration =
+                        input.ballAcceleration.x * planeHit->contact.normal.x +
+                        input.ballAcceleration.y * planeHit->contact.normal.y +
+                        input.ballAcceleration.z * planeHit->contact.normal.z;
+                    if (separatingSpeed <= 0.0 || inwardAcceleration < 0.0) {
+                        // Ignore a zero-time contact only when motion is proven
+                        // to leave the supporting plane. Tangential/stationary
+                        // overlap or a possible return must fail closed.
+                        result.status = WorldStepStatus::UncertainCCD;
+                        return result;
+                    }
+                }
             }
         }
 
@@ -151,12 +197,27 @@ WorldStepResult stepWorld(const WorldStepInput& input) {
                 player.body.velocity.z * result.remainingSeconds
             };
             SweptBallPlayerContactResult candidate{};
+            double candidateLower = 0.0;
+            double candidateUpper = 0.0;
             if (acceleratedBall) {
-                candidate.hit = sweepAcceleratedSphereAgainstTranslatingCapsule(
+                const auto certified = queryCertifiedAcceleratedSphereAgainstTranslatingCapsule(
                     result.ball.center, result.ballBody.velocity, input.ballAcceleration,
                     result.remainingSeconds, result.ball.radius, player.capsule,
                     player.body.velocity
                 );
+                if (certified.status == CCDQueryStatus::Uncertain ||
+                    certified.status == CCDQueryStatus::InvalidInput) {
+                    result.status = WorldStepStatus::UncertainCCD;
+                    return result;
+                }
+                if (certified.status == CCDQueryStatus::Hit && certified.hit) {
+                    candidateLower = certified.hit->timeLowerFraction;
+                    candidateUpper = certified.hit->timeUpperFraction;
+                    const double fraction = certified.hit->timeLowerFraction +
+                        (certified.hit->timeUpperFraction -
+                         certified.hit->timeLowerFraction) * 0.5;
+                    candidate.hit = SweptSphereHit{fraction, certified.hit->contact};
+                }
                 if (candidate.hit) {
                     const double contactAdvance =
                         result.remainingSeconds * candidate.hit->timeFraction;
@@ -188,14 +249,23 @@ WorldStepResult stepWorld(const WorldStepInput& input) {
                         : candidate.normalResponse.secondVelocity;
                     if (!candidate.normalResponse.applied &&
                         !candidate.frictionResponse.applied) {
+                        const double relativeNormalSpeed =
+                            (impactState.velocity.x - player.body.velocity.x) *
+                                candidate.hit->contact.normal.x +
+                            (impactState.velocity.y - player.body.velocity.y) *
+                                candidate.hit->contact.normal.y +
+                            (impactState.velocity.z - player.body.velocity.z) *
+                                candidate.hit->contact.normal.z;
                         const double inwardAcceleration =
                             input.ballAcceleration.x * candidate.hit->contact.normal.x +
                             input.ballAcceleration.y * candidate.hit->contact.normal.y +
                             input.ballAcceleration.z * candidate.hit->contact.normal.z;
-                        if (inwardAcceleration < 0.0) {
-                            throw std::invalid_argument(
-                                "accelerated world step does not yet support an unresolved resting ball-player contact under inward acceleration"
-                            );
+                        if (relativeNormalSpeed <= 0.0 || inwardAcceleration < 0.0) {
+                            // A zero-time overlap is ignored only if the pair is
+                            // strictly separating and cannot turn back during
+                            // this constant-acceleration step.
+                            result.status = WorldStepStatus::UncertainCCD;
+                            return result;
                         }
                     }
                 }
@@ -205,16 +275,59 @@ WorldStepResult stepWorld(const WorldStepInput& input) {
                     playerDisplacement, result.ballBody, player.body,
                     input.restitution, input.frictionCoefficient
                 );
+                if (candidate.hit) {
+                    candidateLower = candidate.hit->timeFraction;
+                    candidateUpper = candidate.hit->timeFraction;
+                    if (candidate.hit->timeFraction == 0.0 &&
+                        !candidate.normalResponse.applied &&
+                        !candidate.frictionResponse.applied) {
+                        const double relativeNormalSpeed =
+                            (result.ballBody.velocity.x - player.body.velocity.x) *
+                                candidate.hit->contact.normal.x +
+                            (result.ballBody.velocity.y - player.body.velocity.y) *
+                                candidate.hit->contact.normal.y +
+                            (result.ballBody.velocity.z - player.body.velocity.z) *
+                                candidate.hit->contact.normal.z;
+                        if (relativeNormalSpeed <= 0.0) {
+                            // Constant relative velocity cannot prove separation
+                            // from a tangential or stationary initial overlap.
+                            // Do not ignore it and advance through the contact.
+                            result.status = WorldStepStatus::UncertainCCD;
+                            return result;
+                        }
+                    }
+                }
             }
             if (!candidate.hit) {
                 continue;
             }
             const double time = candidate.hit->timeFraction;
-            if (!found || time < earliest ||
-                (time == earliest && !selectedIsPlane &&
-                 player.id < result.players[selectedIndex].id)) {
+            bool candidateIsEarlier = !found;
+            if (found) {
+                if (candidateUpper < earliestLower) {
+                    candidateIsEarlier = true;
+                } else if (candidateLower > earliestUpper) {
+                    candidateIsEarlier = false;
+                } else {
+                    const bool exactSameTime =
+                        candidateLower == candidateUpper &&
+                        earliestLower == earliestUpper &&
+                        candidateLower == earliestLower;
+                    if (!exactSameTime) {
+                        // Certified TOI brackets overlap: their event order is
+                        // not proven. Never sort them by midpoint.
+                        result.status = WorldStepStatus::UncertainCCD;
+                        return result;
+                    }
+                    candidateIsEarlier = !selectedIsPlane &&
+                        player.id < result.players[selectedIndex].id;
+                }
+            }
+            if (candidateIsEarlier) {
                 found = true;
                 earliest = time;
+                earliestLower = candidateLower;
+                earliestUpper = candidateUpper;
                 selectedIndex = i;
                 selected = candidate;
                 selectedIsPlane = false;
@@ -243,6 +356,17 @@ WorldStepResult stepWorld(const WorldStepInput& input) {
                 ignoredAtCurrentTime.insert(result.players[selectedIndex].id);
             }
             continue;
+        }
+
+        if (earliest == 0.0 &&
+            (selected.normalResponse.applied || selected.frictionResponse.applied) &&
+            (ignoredPlaneAtCurrentTime || !ignoredAtCurrentTime.empty())) {
+            // A response at the same simulation time can change the relative
+            // velocity of a contact that was previously ignored as separating.
+            // Its earlier separation proof is no longer valid; do not advance
+            // while skipping that contact.
+            result.status = WorldStepStatus::UncertainCCD;
+            return result;
         }
         if (processedContacts >= input.maxContactIterations) {
             result.status = WorldStepStatus::ContactIterationLimitReached;
