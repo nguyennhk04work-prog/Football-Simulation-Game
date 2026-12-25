@@ -103,6 +103,7 @@ class SQLiteProviderQuotaLedger:
             if cooldown and float(cooldown["cooldown_until"]) > now:
                 raise QuotaLimitExceeded(provider_id, f"cooldown:{cooldown['reason']}",
                                          float(cooldown["cooldown_until"]))
+            current = datetime.fromtimestamp(now, timezone.utc)
             windows = (
                 ("minute", policy.requests_per_minute),
                 ("day", policy.requests_per_day),
