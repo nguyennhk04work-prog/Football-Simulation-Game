@@ -54,6 +54,29 @@ void testEqualMassElasticImpactPreservesMomentum() {
            "impact transition preserves acceleration and collision radius");
 }
 
+void testNonUnitContactNormalIsScaleInvariant() {
+    const auto result = applyIntervalAuthoritativeNormalImpulse(
+        body(2.0L), body(0.0L),
+        {{-2.0L, -2.0L}, {0.0L, 0.0L}, {0.0L, 0.0L}},
+        {1.0L, 1.0L});
+    expect(result.status == CertifiedResponseStatus::Applied,
+           "non-unit contact normal receives a certified impact transition");
+    if (result.status != CertifiedResponseStatus::Applied) return;
+    expect(result.first.motion.velocity.x.contains(0.0L),
+           "non-unit normal encloses first analytic post-impact velocity");
+    expect(result.second.motion.velocity.x.contains(2.0L),
+           "non-unit normal encloses second analytic post-impact velocity");
+}
+
+void testUncertainInverseMassFailsClosed() {
+    const auto result = applyIntervalAuthoritativeNormalImpulse(
+        body(2.0L, {0.0L, 1.0L}), body(0.0L),
+        {{-1.0L, -1.0L}, {0.0L, 0.0L}, {0.0L, 0.0L}},
+        {1.0L, 1.0L});
+    expect(result.status == CertifiedResponseStatus::Uncertain,
+           "inverse-mass enclosure crossing zero does not select a response branch");
+}
+
 void testImmovableSecondBodyReceivesNoVelocityChange() {
     const auto first = body(2.0L);
     const auto second = body(0.0L, {0.0L, 0.0L});
@@ -111,6 +134,8 @@ int main() {
         return 1;
     }
     testEqualMassElasticImpactPreservesMomentum();
+    testNonUnitContactNormalIsScaleInvariant();
+    testUncertainInverseMassFailsClosed();
     testImmovableSecondBodyReceivesNoVelocityChange();
     testAmbiguousApproachAndInvalidRestitutionFailClosed();
     testSeparatingAndZeroNormalContactsDoNotApplyImpulse();
