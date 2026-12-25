@@ -174,10 +174,11 @@ WorldStepResult stepWorld(const WorldStepInput& input) {
                         input.ballAcceleration.x * planeHit->contact.normal.x +
                         input.ballAcceleration.y * planeHit->contact.normal.y +
                         input.ballAcceleration.z * planeHit->contact.normal.z;
-                    if (separatingSpeed <= 0.0 || inwardAcceleration < 0.0) {
-                        // Ignore a zero-time contact only when motion is proven
-                        // to leave the supporting plane. Tangential/stationary
-                        // overlap or a possible return must fail closed.
+                    if (separatingSpeed < 0.0 || inwardAcceleration < 0.0) {
+                        // A sphere exactly resting on the plane with zero normal
+                        // speed and no inward normal acceleration is a valid
+                        // persistent support state, not an unresolved impact.
+                        // Penetrating/toward-plane states still fail closed.
                         result.status = WorldStepStatus::UncertainCCD;
                         return result;
                     }
