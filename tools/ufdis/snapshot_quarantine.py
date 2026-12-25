@@ -93,6 +93,13 @@ class SnapshotQuarantine:
             item = dict(publication)
         original, target, expected, quarantine_id = self._paths(item)
         if not original.is_file():
+            # A completed intent is a successful idempotent replay, not a new move.
+            with self.database.connect() as db:
+                existing = db.execute(
+                    "SELECT state FROM ufdis_snapshot_quarantines WHERE publication_id=?",
+                    (publication_id,)).fetchone()
+            if existing is not None and existing["state"] == "quarantined" and target.is_file():
+                return f"already:{quarantine_id}"
             raise FileNotFoundError("corrupt_snapshot_not_present")
         observed = hashlib.sha256(original.read_bytes()).hexdigest()
         if observed == expected:
@@ -116,42 +123,48 @@ class SnapshotQuarantine:
                 ON CONFLICT(publication_id) DO NOTHING""",
                 (quarantine_id, publication_id, str(original), str(target),
                  expected, observed, utc_now(), utc_now()))
-        self._finish_intent(quarantine_id)
-        return quarantine_id
+        result = self._finish_intent(quarantine_id)
+        return f"already:{quarantine_id}" if result == "already_quarantined" else quarantine_id
 
     def _finish_intent(self, quarantine_id: str) -> str:
+        # Keep the SQLite write reservation across validation, rename and state
+        # transition. Independent reconcilers serialize here: the second sees
+        # the committed terminal state and cannot report a second move.
         with self.database.connect() as db:
+            db.execute("BEGIN IMMEDIATE")
             row = db.execute("SELECT * FROM ufdis_snapshot_quarantines WHERE quarantine_id=?",
                              (quarantine_id,)).fetchone()
             if row is None:
                 raise KeyError("quarantine_intent_not_found")
             intent = dict(row)
-        original, target = Path(intent["original_path"]), Path(intent["quarantine_path"])
-        if target.exists():
-            actual = hashlib.sha256(target.read_bytes()).hexdigest()
-            if actual != intent["observed_sha256"]:
-                raise RuntimeError("quarantine_destination_integrity_conflict")
-            if original.exists():
-                raise RuntimeError("quarantine_source_and_destination_both_exist")
-        else:
-            if not original.is_file():
-                raise FileNotFoundError("quarantine_source_and_destination_missing")
-            actual = hashlib.sha256(original.read_bytes()).hexdigest()
-            if actual != intent["observed_sha256"]:
-                raise RuntimeError("quarantine_source_changed")
-            target.parent.mkdir(parents=True, exist_ok=True)
-            os.rename(original, target)
-            for directory in {original.parent, target.parent}:
-                fd = os.open(directory, os.O_RDONLY)
-                try:
-                    os.fsync(fd)
-                finally:
-                    os.close(fd)
-        with self.database.connect() as db:
-            db.execute("BEGIN IMMEDIATE")
+            if intent["state"] == "quarantined":
+                return "already_quarantined"
+            if intent["state"] != "prepared":
+                raise RuntimeError("quarantine_intent_state_invalid")
+            original, target = Path(intent["original_path"]), Path(intent["quarantine_path"])
+            if target.exists():
+                actual = hashlib.sha256(target.read_bytes()).hexdigest()
+                if actual != intent["observed_sha256"]:
+                    raise RuntimeError("quarantine_destination_integrity_conflict")
+                if original.exists():
+                    raise RuntimeError("quarantine_source_and_destination_both_exist")
+            else:
+                if not original.is_file():
+                    raise FileNotFoundError("quarantine_source_and_destination_missing")
+                actual = hashlib.sha256(original.read_bytes()).hexdigest()
+                if actual != intent["observed_sha256"]:
+                    raise RuntimeError("quarantine_source_changed")
+                target.parent.mkdir(parents=True, exist_ok=True)
+                os.rename(original, target)
+                for directory in {original.parent, target.parent}:
+                    fd = os.open(directory, os.O_RDONLY)
+                    try:
+                        os.fsync(fd)
+                    finally:
+                        os.close(fd)
             db.execute("""UPDATE ufdis_snapshot_quarantines
                 SET state='quarantined',updated_at=?
-                WHERE quarantine_id=? AND state IN ('prepared','quarantined')""",
+                WHERE quarantine_id=? AND state='prepared'""",
                 (utc_now(), quarantine_id))
         return "quarantined"
 
@@ -165,8 +178,9 @@ class SnapshotQuarantine:
         counts = {"quarantined": 0, "deferred_or_conflicted": 0}
         for row in rows:
             try:
-                self._finish_intent(row["quarantine_id"])
-                counts["quarantined"] += 1
+                result = self._finish_intent(row["quarantine_id"])
+                if result == "quarantined":
+                    counts["quarantined"] += 1
             except (OSError, RuntimeError, ValueError):
                 counts["deferred_or_conflicted"] += 1
         return counts
