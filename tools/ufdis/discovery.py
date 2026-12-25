@@ -329,17 +329,24 @@ class SourceDiscoveryEngine:
                     hits = result.hits
                     selected_provider_id = result.selected_provider_id
                     attempted_provider_ids = result.attempted_provider_ids
+                    failed_provider_attempts = getattr(result, "failed_provider_attempts", ())
                 else:
                     hits = await provider.search(query, limit=self.result_limit)
                     selected_provider_id = provider.provider_id
                     attempted_provider_ids = (provider.provider_id,)
+                    failed_provider_attempts = ()
 
             if self.provenance_store is not None:
+                failed_by_id = dict(failed_provider_attempts)
                 for attempted_id in attempted_provider_ids:
+                    is_failed = attempted_id in failed_by_id
                     await self.provenance_store.record_provider_attempt(
                         run_id, attempted_id,
-                        "succeeded" if attempted_id == selected_provider_id else "attempted",
+                        "failed" if is_failed else (
+                            "succeeded" if attempted_id == selected_provider_id else "attempted"
+                        ),
                         query_id=query.query_id,
+                        error_code=failed_by_id.get(attempted_id),
                         detail={"selectedProviderId": selected_provider_id,
                                 "logicalProviderId": provider.provider_id},
                     )
