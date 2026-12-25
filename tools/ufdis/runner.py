@@ -2,6 +2,7 @@
 from __future__ import annotations
 
 import asyncio
+import hashlib
 import uuid
 from typing import Any, Protocol, Sequence
 
@@ -249,10 +250,29 @@ class AcquisitionRunner:
                     if self.run_ledger is not None and not await self.run_ledger.owns_task_lease(
                         request.run_id, request.task_id, lease_owner_id, lease_generation):
                         raise RuntimeError("task_lease_lost_before_snapshot_publication")
+                    digest = hashlib.sha256(page.content).hexdigest()
+                    snapshot_id = f"sha256:{digest}"
+                    storage_path = str(self.snapshot_store.root / digest[:2] / digest[2:])
+                    if self.run_ledger is not None and hasattr(
+                        self.run_ledger, "begin_snapshot_publication"
+                    ):
+                        intent_created = await self.run_ledger.begin_snapshot_publication(
+                            request.run_id, request.task_id, request.source_id,
+                            lease_owner_id, lease_generation, snapshot_id, storage_path)
+                        if not intent_created:
+                            raise RuntimeError("task_lease_lost_before_snapshot_intent")
                     descriptor = self.snapshot_store.put(
                         source_id=request.source_id, run_id=request.run_id,
                         content=page.content, content_type=page.content_type, locator=page.locator,
                     )
+                    if self.run_ledger is not None and hasattr(
+                        self.run_ledger, "mark_snapshot_published"
+                    ):
+                        published = await self.run_ledger.mark_snapshot_published(
+                            request.run_id, request.task_id, lease_owner_id,
+                            lease_generation, descriptor.snapshot_id)
+                        if not published:
+                            raise RuntimeError("task_lease_lost_after_snapshot_publication")
                     snapshots.append(descriptor)
                     if self.provenance_store is not None:
                         await self.provenance_store.link_snapshot(
