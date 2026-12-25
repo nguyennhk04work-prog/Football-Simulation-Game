@@ -28,3 +28,5 @@ Tài liệu điều phối:
 | DOC-125 | DOC-125_PREMIER_LEAGUE_FIRST_TEAM_SQUAD_CANDIDATE_PILOT.md | Pilot nhập 22 tên cầu thủ từ mục Arsenal first-team trong danh sách squad PL 2026/27; giữ trạng thái candidate, không xác nhận đăng ký hoặc canonical ID | CANDIDATE INTAKE — CROSSWALK AND ELIGIBILITY REVIEW PENDING |
 
 | DOC-126 | DOC-126_ARSENAL_PLAYER_IDENTITY_CROSSWALK_CANDIDATE_REVIEW.md | Đối chiếu 22 tên Arsenal với squad page, squad-number article và player profile IDs của Premier League; giữ provider IDs ở trạng thái candidate, chưa canonical | PROVIDER-NATIVE CROSSWALK CANDIDATES — INDEPENDENT CLUB REVIEW OPEN |
+
+| DOC-127 | DOC-127_PARALLEL_BULK_INGESTION_AND_EXCEPTION_REVIEW_PIPELINE_V1.md | Kiến trúc thu thập song song 5 giải, snapshot bất biến, chuẩn hóa/dò trùng theo lô, phân luồng ngoại lệ, checkpoint và báo cáo độ phủ; không tự động canonicalize | PIPELINE DESIGN + DETERMINISTIC CANDIDATE TRIAGE — LIVE SOURCE ADAPTERS NOT YET IMPLEMENTED |
