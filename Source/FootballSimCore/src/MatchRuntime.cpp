@@ -6,7 +6,6 @@
 #include <map>
 #include <set>
 #include <stdexcept>
-#include <string>
 
 namespace footballsim {
 namespace {
@@ -246,14 +245,7 @@ MatchAdvanceResult advanceMatch(
         const WorldStepResult world = stepWorld(worldInput);
         if (world.status != WorldStepStatus::Completed ||
             world.remainingSeconds != 0.0) {
-            throw std::runtime_error("match fixed step failed: status=" +
-                std::to_string(static_cast<int>(world.status)) +
-                ", matchTime=" + std::to_string(result.state.timeSeconds) +
-                ", elapsed=" + std::to_string(world.elapsedSeconds) +
-                ", remaining=" + std::to_string(world.remainingSeconds) +
-                ", contacts=" + std::to_string(world.events.size()) +
-                ", ballZ=" + std::to_string(world.ball.center.z) +
-                ", velocityZ=" + std::to_string(world.ballBody.velocity.z));
+            throw std::runtime_error("match fixed step exceeded its world contact budget");
         }
 
         const double stepStartTime = result.state.timeSeconds;
