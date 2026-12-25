@@ -428,8 +428,18 @@ bool UFootballSimMatchSubsystem::ExecutePendingRestart()
     if (Taker == MatchState->players.end())
         return false;
 
-    Taker->motion.position = {Restart.position.x, Restart.position.y};
-    Taker->motion.velocity = {};
+    // Prepare the complete restart layout on a copy. If a legal in-pitch
+    // position cannot be found, leave the authoritative state untouched and
+    // let Tick keep the match safely paused.
+    footballsim::MatchState PreparedState = *MatchState;
+    auto PreparedTaker = std::find_if(PreparedState.players.begin(), PreparedState.players.end(),
+        [TakerId = Taker->id](const footballsim::MatchPlayerState& Player)
+        { return Player.id == TakerId; });
+    if (PreparedTaker == PreparedState.players.end())
+        return false;
+
+    PreparedTaker->motion.position = {Restart.position.x, Restart.position.y};
+    PreparedTaker->motion.velocity = {};
 
     constexpr double Pi = 3.14159265358979323846;
     constexpr double CentreCircleRadius = 9.15;
@@ -437,9 +447,16 @@ bool UFootballSimMatchSubsystem::ExecutePendingRestart()
     constexpr double ThrowInClearance = 2.10;
     constexpr double PenaltyAreaDepth = 16.5;
     constexpr double PenaltyAreaHalfWidth = 20.16;
+    constexpr double PitchHalfLength = 52.5;
+    constexpr double PitchHalfWidth = 34.0;
+    constexpr double PlayerBoundaryMargin = 0.35;
+    constexpr double MinimumRelocatedPlayerSpacing = 0.75;
 
+    std::vector<std::pair<std::uint64_t, footballsim::Vec2>> Relocations;
+    Relocations.reserve(11U);
     std::size_t OpponentIndex = 0U;
-    for (auto& Player : MatchState->players)
+
+    for (auto& Player : PreparedState.players)
     {
         if (Player.teamId == AwardedTeam || Player.sentOff)
             continue;
@@ -461,18 +478,32 @@ bool UFootballSimMatchSubsystem::ExecutePendingRestart()
         case footballsim::MatchRestartType::GoalKick:
         {
             const double GoalEnd = Restart.position.x >= 0.0
-                ? 52.5 : -52.5;
+                ? PitchHalfLength : -PitchHalfLength;
+            const double InfieldSign = GoalEnd > 0.0 ? -1.0 : 1.0;
             const bool bInsidePenaltyArea =
                 std::abs(GoalEnd - Player.motion.position.x) < PenaltyAreaDepth &&
                 std::abs(Player.motion.position.y) < PenaltyAreaHalfWidth;
             bNeedsRelocation = bInsidePenaltyArea;
             if (bNeedsRelocation)
             {
-                const double InfieldSign = GoalEnd > 0.0 ? -1.0 : 1.0;
-                Player.motion.position = {
-                    GoalEnd + InfieldSign * (PenaltyAreaDepth + 0.5),
-                    (static_cast<double>(OpponentIndex % 5U) - 2.0) * 5.5
+                const double Lane = static_cast<double>(OpponentIndex % 9U) - 4.0;
+                const double DepthOffset = 0.75 + 1.5 * static_cast<double>(OpponentIndex / 9U);
+                const footballsim::Vec2 Candidate{
+                    GoalEnd + InfieldSign * (PenaltyAreaDepth + DepthOffset),
+                    Lane * 4.0
                 };
+                if (std::abs(Candidate.x) > PitchHalfLength - PlayerBoundaryMargin ||
+                    std::abs(Candidate.y) > PitchHalfWidth - PlayerBoundaryMargin)
+                    return false;
+                for (const auto& Existing : Relocations)
+                {
+                    const double Dx = Candidate.x - Existing.second.x;
+                    const double Dy = Candidate.y - Existing.second.y;
+                    if (Dx * Dx + Dy * Dy <
+                        MinimumRelocatedPlayerSpacing * MinimumRelocatedPlayerSpacing)
+                        return false;
+                }
+                Relocations.emplace_back(Player.id, Candidate);
             }
             break;
         }
@@ -485,23 +516,85 @@ bool UFootballSimMatchSubsystem::ExecutePendingRestart()
             bNeedsRelocation = Dx * Dx + Dy * Dy < RequiredRadius * RequiredRadius;
             if (bNeedsRelocation)
             {
-                const double Angle = 2.0 * Pi *
+                bool bFoundLegalCandidate = false;
+                footballsim::Vec2 BestCandidate{};
+                const double StartAngle = 2.0 * Pi *
                     (static_cast<double>(OpponentIndex) + 0.5) / 11.0;
-                Player.motion.position = {
-                    Restart.position.x + std::cos(Angle) * RequiredRadius,
-                    Restart.position.y + std::sin(Angle) * RequiredRadius
-                };
+
+                // Search a deterministic angular fan. Throw-ins are restricted
+                // to the field-side half-plane; corners to the inward quadrant.
+                for (int CandidateIndex = 0; CandidateIndex < 144; ++CandidateIndex)
+                {
+                    const double Angle = StartAngle +
+                        (2.0 * Pi * static_cast<double>(CandidateIndex) / 144.0);
+                    const double UnitX = std::cos(Angle);
+                    const double UnitY = std::sin(Angle);
+
+                    if (Restart.type == footballsim::MatchRestartType::ThrowIn)
+                    {
+                        const double InwardY = Restart.position.y >= 0.0 ? -1.0 : 1.0;
+                        if (UnitY * InwardY <= 0.05)
+                            continue;
+                    }
+                    else if (Restart.type == footballsim::MatchRestartType::CornerKick)
+                    {
+                        const double InwardX = Restart.position.x >= 0.0 ? -1.0 : 1.0;
+                        const double InwardY = Restart.position.y >= 0.0 ? -1.0 : 1.0;
+                        if (UnitX * InwardX <= 0.05 || UnitY * InwardY <= 0.05)
+                            continue;
+                    }
+
+                    const footballsim::Vec2 Candidate{
+                        Restart.position.x + UnitX * RequiredRadius,
+                        Restart.position.y + UnitY * RequiredRadius
+                    };
+                    if (std::abs(Candidate.x) > PitchHalfLength - PlayerBoundaryMargin ||
+                        std::abs(Candidate.y) > PitchHalfWidth - PlayerBoundaryMargin)
+                        continue;
+
+                    bool bOverlapsRelocation = false;
+                    for (const auto& Existing : Relocations)
+                    {
+                        const double CandidateDx = Candidate.x - Existing.second.x;
+                        const double CandidateDy = Candidate.y - Existing.second.y;
+                        if (CandidateDx * CandidateDx + CandidateDy * CandidateDy <
+                            MinimumRelocatedPlayerSpacing * MinimumRelocatedPlayerSpacing)
+                        {
+                            bOverlapsRelocation = true;
+                            break;
+                        }
+                    }
+                    if (bOverlapsRelocation)
+                        continue;
+
+                    BestCandidate = Candidate;
+                    bFoundLegalCandidate = true;
+                    break;
+                }
+
+                if (!bFoundLegalCandidate)
+                    return false;
+                Relocations.emplace_back(Player.id, BestCandidate);
             }
         }
 
-        if (bNeedsRelocation)
-            Player.motion.velocity = {};
         ++OpponentIndex;
+    }
+
+    for (const auto& Relocation : Relocations)
+    {
+        const auto Player = std::find_if(PreparedState.players.begin(), PreparedState.players.end(),
+            [&Relocation](const footballsim::MatchPlayerState& Entry)
+            { return Entry.id == Relocation.first; });
+        if (Player == PreparedState.players.end())
+            return false;
+        Player->motion.position = Relocation.second;
+        Player->motion.velocity = {};
     }
 
     try
     {
-        *MatchState = footballsim::restartMatch(*MatchState, Taker->id);
+        *MatchState = footballsim::restartMatch(PreparedState, PreparedTaker->id);
         return true;
     }
     catch (const std::exception& Error)
