@@ -158,6 +158,32 @@ class LeaseManagedRunLifecycleProcessingManager(RunLifecycleProcessingManager):
                 await self.lease_store.release(heartbeat.lease)
             raise
 
+    async def record_human_review_event(
+        self,
+        run_id: str,
+        *,
+        queue_item_id: str,
+        reviewer_id: str,
+        disposition: str,
+        note: str = "",
+    ) -> int:
+        """Record one human disposition under a short-lived run-scoped lease."""
+        lease = await self.lease_store.acquire(
+            run_id, f"reviewer:{reviewer_id}", ttl_seconds=self.ttl_seconds)
+        try:
+            return await _run_thread_to_completion(
+                self.fenced_repository.record_human_review_event,
+                lease,
+                queue_item_id=queue_item_id,
+                reviewer_id=reviewer_id,
+                disposition=disposition,
+                note=note,
+                now=_now(),
+            )
+        finally:
+            with suppress(ProcessingLeaseError):
+                await self.lease_store.release(lease)
+
     async def complete_human_review(
         self,
         run_id: str,
@@ -165,7 +191,18 @@ class LeaseManagedRunLifecycleProcessingManager(RunLifecycleProcessingManager):
         reviewer_id: str,
         reason: str,
     ) -> dict:
-        # Human review remains a separate, explicit human action. It is not
-        # performed under the processing worker lease.
-        return await super().complete_human_review(
-            run_id, reviewer_id=reviewer_id, reason=reason)
+        """Atomically validate the inbox and fence review_pending -> completed."""
+        lease = await self.lease_store.acquire(
+            run_id, f"reviewer:{reviewer_id}", ttl_seconds=self.ttl_seconds)
+        try:
+            result = await _run_thread_to_completion(
+                self.fenced_repository.complete_human_review,
+                lease,
+                reviewer_id=reviewer_id,
+                reason=reason,
+                now=_now(),
+            )
+            return await self.processing_store.get(run_id) or result
+        finally:
+            with suppress(ProcessingLeaseError):
+                await self.lease_store.release(lease)
