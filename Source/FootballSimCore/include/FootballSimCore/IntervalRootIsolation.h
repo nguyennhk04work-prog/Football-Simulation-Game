@@ -164,7 +164,9 @@ struct WorkItem {
         if (hasIntervalCoefficients && !derivativeEnclosure->containsZero() &&
             width > config.maximumBracketWidth) {
             const long double split = item.domain.lower + width * 0.5L;
-            const long double probeRadius = config.maximumBracketWidth * 0.5L;
+            // Leave representational headroom so the rounded endpoints remain strictly
+            // inside the configured maximum bracket width at nonzero normalized times.
+            const long double probeRadius = config.maximumBracketWidth * 0.25L;
             const long double probeLower = std::max(item.domain.lower, split - probeRadius);
             const long double probeUpper = std::min(item.domain.upper, split + probeRadius);
             if (probeUpper > probeLower) {
