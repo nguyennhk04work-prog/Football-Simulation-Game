@@ -77,13 +77,6 @@ class ProviderRuntimeFactory:
     def build(self, raw_providers: Sequence[Any], *, run_id: str | None = None,
               actor: str = "runtime-system",
               reason: str = "provider runtime configuration snapshot") -> FallbackSearchProvider:
-        if self.configuration_store is not None:
-            published = self.configuration_store.publish_runtime(
-                self.registry, self.quota_profiles, self.circuit_profiles,
-                actor=actor, reason=reason,
-            )
-            if run_id is not None:
-                self.configuration_store.bind_run(run_id, published["snapshotId"])
         raw_by_id = {provider.provider_id: provider for provider in raw_providers}
         if len(raw_by_id) != len(raw_providers):
             raise ValueError("runtime_provider_ids_must_be_unique")
@@ -98,4 +91,11 @@ class ProviderRuntimeFactory:
                    for policy in self.registry.policies() if policy.enabled]
         if not wrapped:
             raise ValueError("no_enabled_runtime_providers")
+        if self.configuration_store is not None:
+            published = self.configuration_store.publish_runtime(
+                self.registry, self.quota_profiles, self.circuit_profiles,
+                actor=actor, reason=reason,
+            )
+            if run_id is not None:
+                self.configuration_store.bind_run(run_id, published["snapshotId"])
         return FallbackSearchProvider(wrapped, self.fallback_ledger)
