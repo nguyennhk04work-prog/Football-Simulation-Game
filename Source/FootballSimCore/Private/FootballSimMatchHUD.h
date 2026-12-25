@@ -13,6 +13,8 @@ protected:
 private:
     UPROPERTY() TObjectPtr<UTextBlock> ScoreClockText;
     UPROPERTY() TObjectPtr<UTextBlock> GoalNotificationText;
+    UPROPERTY() TObjectPtr<UTextBlock> MatchPhaseText;
+    UPROPERTY() TObjectPtr<UTextBlock> RestartStatusText;
     UPROPERTY() TObjectPtr<UTextBlock> ReceiverIndicatorText;
     UPROPERTY() TObjectPtr<UTextBlock> AimReticleText;
     UPROPERTY() TObjectPtr<UTextBlock> ReceiverWorldMarkerText;

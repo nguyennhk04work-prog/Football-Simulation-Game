@@ -23,6 +23,23 @@ void UFootballSimMatchHUD::NativeConstruct()
     ScoreSlot->SetAnchors(FAnchors(0.5f,0.0f,0.5f,0.0f)); ScoreSlot->SetAlignment(FVector2D(0.5f,0));
     ScoreSlot->SetPosition(FVector2D(0,28)); ScoreSlot->SetSize(FVector2D(620,48));
 
+    MatchPhaseText=WidgetTree->ConstructWidget<UTextBlock>(UTextBlock::StaticClass(),TEXT("MatchPhase"));
+    MatchPhaseText->SetColorAndOpacity(FSlateColor(FLinearColor(0.9f,0.9f,0.9f)));
+    FSlateFontInfo PhaseFont=MatchPhaseText->GetFont(); PhaseFont.Size=18; MatchPhaseText->SetFont(PhaseFont);
+    MatchPhaseText->SetJustification(ETextJustify::Center);
+    UCanvasPanelSlot* PhaseSlot=Root->AddChildToCanvas(MatchPhaseText);
+    PhaseSlot->SetAnchors(FAnchors(0.5f,0.0f,0.5f,0.0f)); PhaseSlot->SetAlignment(FVector2D(0.5f,0));
+    PhaseSlot->SetPosition(FVector2D(0,76)); PhaseSlot->SetSize(FVector2D(360,30));
+
+    RestartStatusText=WidgetTree->ConstructWidget<UTextBlock>(UTextBlock::StaticClass(),TEXT("RestartStatus"));
+    RestartStatusText->SetColorAndOpacity(FSlateColor(FLinearColor(1.0f,0.82f,0.18f)));
+    FSlateFontInfo RestartFont=RestartStatusText->GetFont(); RestartFont.Size=20; RestartStatusText->SetFont(RestartFont);
+    RestartStatusText->SetJustification(ETextJustify::Center);
+    UCanvasPanelSlot* RestartSlot=Root->AddChildToCanvas(RestartStatusText);
+    RestartSlot->SetAnchors(FAnchors(0.5f,0.32f,0.5f,0.32f)); RestartSlot->SetAlignment(FVector2D(0.5f));
+    RestartSlot->SetPosition(FVector2D(0,0)); RestartSlot->SetSize(FVector2D(460,36));
+    RestartStatusText->SetVisibility(ESlateVisibility::Collapsed);
+
     GoalNotificationText=WidgetTree->ConstructWidget<UTextBlock>(UTextBlock::StaticClass(),TEXT("GoalNotification"));
     GoalNotificationText->SetText(FText::GetEmpty());
     GoalNotificationText->SetColorAndOpacity(FSlateColor(FLinearColor(1.0f,0.82f,0.18f)));
@@ -82,6 +99,15 @@ void UFootballSimMatchHUD::RefreshFromSimulation(const float DeltaTime)
     UWorld* World=GetWorld();
     UFootballSimMatchSubsystem* Match=World?World->GetSubsystem<UFootballSimMatchSubsystem>():nullptr;
     if(!Match||!Match->IsMatchInitialized()||!ScoreClockText) return;
+    if (MatchPhaseText)
+        MatchPhaseText->SetText(FText::FromString(Match->GetMatchPhaseLabel()));
+    if (RestartStatusText)
+    {
+        const FString RestartLabel = Match->GetPendingRestartLabel();
+        RestartStatusText->SetText(FText::FromString(RestartLabel));
+        RestartStatusText->SetVisibility(RestartLabel.IsEmpty()
+            ? ESlateVisibility::Collapsed : ESlateVisibility::HitTestInvisible);
+    }
     const int32 Team0=Match->GetTeam0Score(),Team1=Match->GetTeam1Score();
     const int32 Total=FMath::Max(0,FMath::FloorToInt(Match->GetMatchTimeSeconds()));
     ScoreClockText->SetText(FText::FromString(FString::Printf(

@@ -23,6 +23,37 @@ void UFootballSimMatchSubsystem::Deinitialize()
 TStatId UFootballSimMatchSubsystem::GetStatId() const
 { RETURN_QUICK_DECLARE_CYCLE_STAT(UFootballSimMatchSubsystem, STATGROUP_Tickables); }
 
+FString UFootballSimMatchSubsystem::GetMatchPhaseLabel() const
+{
+    if (!MatchState.IsValid()) return TEXT("MATCH NOT READY");
+    switch (MatchState->period)
+    {
+    case footballsim::MatchPeriod::FirstHalf: return TEXT("FIRST HALF");
+    case footballsim::MatchPeriod::HalfTime: return TEXT("HALF TIME");
+    case footballsim::MatchPeriod::SecondHalf: return TEXT("SECOND HALF");
+    case footballsim::MatchPeriod::FullTime: return TEXT("FULL TIME");
+    default: return TEXT("MATCH");
+    }
+}
+
+FString UFootballSimMatchSubsystem::GetPendingRestartLabel() const
+{
+    if (!MatchState.IsValid() || !MatchState->pendingRestart) return FString();
+    const auto& Restart = *MatchState->pendingRestart;
+    const TCHAR* Team = Restart.awardedTeamId == 0U ? TEXT("HOME") : TEXT("AWAY");
+    const TCHAR* Type = TEXT("RESTART");
+    switch (Restart.type)
+    {
+    case footballsim::MatchRestartType::Kickoff: Type = TEXT("KICK-OFF"); break;
+    case footballsim::MatchRestartType::ThrowIn: Type = TEXT("THROW-IN"); break;
+    case footballsim::MatchRestartType::CornerKick: Type = TEXT("CORNER"); break;
+    case footballsim::MatchRestartType::GoalKick: Type = TEXT("GOAL KICK"); break;
+    case footballsim::MatchRestartType::FreeKick: Type = TEXT("FREE KICK"); break;
+    default: break;
+    }
+    return FString::Printf(TEXT("%s  ·  %s"), Team, Type);
+}
+
 void UFootballSimMatchSubsystem::BootstrapMatch()
 {
     MatchState = MakeUnique<footballsim::MatchState>();
@@ -633,9 +664,30 @@ void UFootballSimMatchSubsystem::Tick(const float DeltaTime)
     // A half-time state is a hard pause. Discard wall-clock time accumulated
     // during the break, then create and legally execute the opposite team's
     // second-half kickoff before simulation resumes.
+    if (MatchState->period == footballsim::MatchPeriod::FullTime)
+    {
+        PendingWorldDeltaSeconds = 0.0;
+        SynchronizePresentation();
+        Team0Score = static_cast<int32>(MatchState->score.team0);
+        Team1Score = static_cast<int32>(MatchState->score.team1);
+        MatchTimeSeconds = static_cast<float>(MatchState->timeSeconds);
+        return;
+    }
+
     if (MatchState->period == footballsim::MatchPeriod::HalfTime)
     {
         PendingWorldDeltaSeconds = 0.0;
+        if (HalfTimePresentationRemaining <= 0.0)
+            HalfTimePresentationRemaining = 3.0;
+        HalfTimePresentationRemaining = FMath::Max(0.0, HalfTimePresentationRemaining - static_cast<double>(DeltaTime));
+        if (HalfTimePresentationRemaining > 0.0)
+        {
+            SynchronizePresentation();
+            Team0Score = static_cast<int32>(MatchState->score.team0);
+            Team1Score = static_cast<int32>(MatchState->score.team1);
+            MatchTimeSeconds = static_cast<float>(MatchState->timeSeconds);
+            return;
+        }
         *LoopState = footballsim::GameplayLoopState{};
         try
         {

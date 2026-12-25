@@ -26,6 +26,8 @@ public:
     int32 GetTeam1Score() const { return Team1Score; }
     UFUNCTION(BlueprintPure, Category = "Football Simulation")
     float GetMatchTimeSeconds() const { return MatchTimeSeconds; }
+    FString GetMatchPhaseLabel() const;
+    FString GetPendingRestartLabel() const;
     UFUNCTION(BlueprintPure, Category = "Football Simulation")
     int32 GetSelectedPassReceiverId() const { return static_cast<int32>(SelectedPassReceiverId); }
     UFUNCTION(BlueprintPure, Category = "Football Simulation")
@@ -54,6 +56,7 @@ private:
     // World time accepted by the subsystem but not yet submitted to the Core.
     // Keeping this remainder bounds per-frame work without discarding hitch time.
     double PendingWorldDeltaSeconds = 0.0;
+    double HalfTimePresentationRemaining = 0.0;
     uint64 HumanPlayerId = 1U;
     uint64 SelectedPassReceiverId = 0U;
     double ShotAimX = 52.5;
