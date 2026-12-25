@@ -32,6 +32,20 @@ void testAcceleratedPlaneImpactReturnsCertifiedBracket() {
                "plane impact bracket meets default tolerance");
         expect(std::abs(result.hit->contact.point.z) < 1e-8,
                "representative contact point lies on the plane");
+        expect(result.hit->intervalPlaneContact.has_value(),
+               "plane CCD returns interval contact geometry");
+        if (result.hit->intervalPlaneContact) {
+            const auto& geometry = *result.hit->intervalPlaneContact;
+            expect(geometry.normal.x.contains(0.0L) &&
+                   geometry.normal.y.contains(0.0L) &&
+                   geometry.normal.z.contains(1.0L),
+                   "interval plane normal encloses analytic unit normal");
+            expect(geometry.planePoint.z.contains(0.0L),
+                   "interval plane contact point encloses the plane surface");
+            expect(geometry.planePoint.x.contains(0.0L) &&
+                   geometry.planePoint.y.contains(0.0L),
+                   "interval plane contact point encloses analytic impact projection");
+        }
     }
 }
 
