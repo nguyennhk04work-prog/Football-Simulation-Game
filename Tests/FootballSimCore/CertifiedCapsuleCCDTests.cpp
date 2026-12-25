@@ -67,9 +67,12 @@ void testEndCapImpactReturnsBracket() {
             "end-cap impact publishes interval-enclosed contact geometry");
         if (result.hit->intervalContact) {
             const auto& geometry = *result.hit->intervalContact;
-            expect(geometry.normal.x.lower <= 1.0L &&
-                   geometry.normal.x.upper >= 1.0L,
-                "end-cap normal enclosure contains analytic normal");
+            expect(geometry.normal.x.lower <= 0.8L &&
+                   geometry.normal.x.upper >= 0.8L,
+                "end-cap normal enclosure contains analytic x component");
+            expect(geometry.normal.z.lower <= 0.6L &&
+                   geometry.normal.z.upper >= 0.6L,
+                "end-cap normal enclosure contains analytic z component");
             expect(geometry.capsuleSurfacePoint.x.lower <= 0.2L &&
                    geometry.capsuleSurfacePoint.x.upper >= 0.2L,
                 "end-cap surface-point enclosure contains analytic point");
