@@ -79,6 +79,38 @@ class SnapshotQuarantineV6Tests(unittest.IsolatedAsyncioTestCase):
         self.assertEqual(result["quarantined"], 1)
         self.assertTrue((self.store.root / "quarantine" / "recovered.quarantine").exists())
 
+    async def test_reconcile_recovers_crash_after_exclusive_link_before_source_unlink(self):
+        target = self.store.root / "quarantine" / "recovered-link.quarantine"
+        target.parent.mkdir(parents=True, exist_ok=True)
+        with self.db.connect() as db:
+            db.execute("""INSERT INTO ufdis_snapshot_quarantines
+                (quarantine_id,publication_id,original_path,quarantine_path,
+                 expected_sha256,observed_sha256,state,created_at,updated_at)
+                VALUES(?,?,?,?,?,?,'prepared','now','now')""",
+                ("qid-link-crash", self.publication_id, str(self.path),
+                 str(target), hashlib.sha256(self.content).hexdigest(),
+                 hashlib.sha256(b"corrupt payload").hexdigest()))
+        # Simulate process death after link() committed the target name but
+        # before unlink(original) could run.
+        import os
+        os.link(self.path, target)
+        self.assertEqual(self.path.stat().st_ino, target.stat().st_ino)
+        result = await self.manager.reconcile()
+        self.assertEqual(result["quarantined"], 1)
+        self.assertFalse(self.path.exists())
+        self.assertEqual(target.read_bytes(), b"corrupt payload")
+
+    async def test_destination_conflict_is_never_overwritten(self):
+        target = self.store.root / "quarantine" / (
+            hashlib.sha256(self.content).hexdigest() + "." +
+            hashlib.sha256(self.publication_id.encode()).hexdigest() + ".quarantine")
+        target.parent.mkdir(parents=True, exist_ok=True)
+        target.write_bytes(b"unrelated external object")
+        with self.assertRaises(FileExistsError):
+            await self.manager.quarantine_publication(self.publication_id)
+        self.assertEqual(target.read_bytes(), b"unrelated external object")
+        self.assertTrue(self.path.exists())
+
     async def test_active_lease_blocks_quarantine(self):
         replacement = await self.ledger.claim_task_lease(
             "RUN-Q6", "TASK-Q6", "SRC-Q6", "replacement", 30)
