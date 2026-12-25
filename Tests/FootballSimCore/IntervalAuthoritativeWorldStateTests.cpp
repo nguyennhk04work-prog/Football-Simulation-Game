@@ -1,8 +1,10 @@
 #include "FootballSimCore/IntervalAuthoritativeWorldState.h"
+#include "FootballSimCore/CollisionResponse.h"
 
 #include <iostream>
 #include <limits>
 #include <string_view>
+#include <type_traits>
 
 using namespace footballsim::detail;
 
