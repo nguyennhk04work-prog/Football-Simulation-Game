@@ -8,6 +8,7 @@ Within the same lease-fenced SQLite transaction, the repository:
 - validates the current run lease and review-pending lifecycle state;
 - verifies the queue item belongs to the run and its artifact is published;
 - returns the original event ID when the same key and identical disposition/note are retried;
+- allows an exact retry to return the original event ID even if the review stage completed after the original commit; new review events remain rejected after completion;
 - rejects reuse of the same key with a different disposition or note;
 - inserts a new append-only review event for a new key.
 
