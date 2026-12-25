@@ -133,7 +133,7 @@ std::optional<SweptSphereHit> sweepAcceleratedSphereAgainstTranslatingCapsule(
         return c ? std::optional<SweptSphereHit>{SweptSphereHit{0.0,*c}} : std::nullopt;
     }
     const auto initial=querySphereCapsuleContact({startCenter,movingRadius},startCapsule);
-    if (initial && initial->penetration>0.0) return SweptSphereHit{0.0,*initial};
+    bool initiallySeparating = false;
     if (initial) {
         const long double sx=static_cast<long double>(startCapsule.segmentEnd.x)-startCapsule.segmentStart.x;
         const long double sy=static_cast<long double>(startCapsule.segmentEnd.y)-startCapsule.segmentStart.y;
@@ -148,7 +148,11 @@ std::optional<SweptSphereHit> sweepAcceleratedSphereAgainstTranslatingCapsule(
             static_cast<long double>(initialVelocity.x)-capsuleVelocity.x,
             static_cast<long double>(initialVelocity.y)-capsuleVelocity.y,
             static_cast<long double>(initialVelocity.z)-capsuleVelocity.z);
-        if (approach<=0.0L) return SweptSphereHit{0.0,*initial};
+        initiallySeparating = approach > 0.0L;
+        // Initial overlap is an immediate contact only while approaching (or
+        // stationary). A separating pair may have a small residual penetration
+        // from TOI rounding; do not turn that into a second impact at t=0.
+        if (!initiallySeparating) return SweptSphereHit{0.0,*initial};
     }
 
     std::vector<long double> cuts{0.0L,1.0L};
@@ -195,7 +199,11 @@ std::optional<SweptSphereHit> sweepAcceleratedSphereAgainstTranslatingCapsule(
                 vx+2.0L*ax*u,
                 vy+2.0L*ay*u,
                 vz+2.0L*az*u);
-            if (u==0.0L && initial && initial->penetration==0.0 && radialVelocity>=0.0L) continue;
+            // Only entering roots are impacts. This also rejects the small
+            // positive-time exit root that can follow a rounded initial overlap.
+            // Zero radial velocity is retained for genuine tangential contact.
+            if (radialVelocity > 0.0L) continue;
+            if (u==0.0L && initiallySeparating) continue;
             earliest=u;
             break;
         }

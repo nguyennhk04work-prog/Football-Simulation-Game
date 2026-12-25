@@ -26,6 +26,17 @@ Saved/
 *.xcodeproj/
 *.xcworkspace/
 
+# CMake / native C++ build outputs
+/build/
+/cmake-build-*/
+/out/
+CMakeFiles/
+CMakeCache.txt
+cmake_install.cmake
+Testing/
+compile_commands.json
+*.o
+
 # OS noise
 .DS_Store
 Thumbs.db
