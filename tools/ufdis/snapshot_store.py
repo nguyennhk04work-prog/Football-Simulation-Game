@@ -20,6 +20,43 @@ class ImmutableSnapshotStore:
         self.root = Path(root).resolve()
         self.root.mkdir(parents=True, exist_ok=True)
 
+    def inspect_publication(self, storage_path: str, snapshot_id: str) -> str:
+        """Return valid, absent, or corrupt for a recorded immutable object."""
+        if not snapshot_id.startswith("sha256:"):
+            return "corrupt"
+        digest = snapshot_id.removeprefix("sha256:")
+        if len(digest) != 64 or any(ch not in "0123456789abcdef" for ch in digest):
+            return "corrupt"
+        expected = (self.root / digest[:2] / digest[2:]).resolve()
+        supplied = Path(storage_path).resolve()
+        if supplied != expected or supplied.parent.parent != self.root:
+            return "corrupt"
+        if not supplied.exists():
+            return "absent"
+        if not supplied.is_file():
+            return "corrupt"
+        try:
+            content = supplied.read_bytes()
+        except OSError:
+            return "corrupt"
+        return "valid" if hashlib.sha256(content).hexdigest() == digest else "corrupt"
+
+    async def reconcile_pending_publications(self, ledger, run_id: str | None = None) -> dict[str, int]:
+        """Resolve stale intents; active leases are deliberately left untouched."""
+        pending = await ledger.list_pending_snapshot_publications(run_id)
+        counts = {"recovered": 0, "retry_required": 0, "corrupt": 0, "deferred_active_lease": 0}
+        for item in pending:
+            inspection = self.inspect_publication(item["storage_path"], item["snapshot_id"])
+            resolution = {"valid": "recovered", "absent": "retry_required",
+                          "corrupt": "corrupt"}[inspection]
+            resolved = await ledger.resolve_snapshot_publication(
+                item["publication_id"], resolution)
+            if resolved:
+                counts[resolution] += 1
+            else:
+                counts["deferred_active_lease"] += 1
+        return counts
+
     def put(
         self,
         *,
