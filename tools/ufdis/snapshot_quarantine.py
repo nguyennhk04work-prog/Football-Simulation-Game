@@ -20,7 +20,12 @@ class SnapshotQuarantine:
         self.database = database
         self.root = Path(snapshot_root).resolve()
         self.quarantine_root = self.root / "quarantine"
+        self.root.mkdir(parents=True, exist_ok=True)
         self.quarantine_root.mkdir(parents=True, exist_ok=True)
+        # Re-fsync the parent and child directory entries on every startup.
+        # This also recovers an earlier mkdir whose parent fsync failed.
+        self._fsync_directory(self.root.parent)
+        self._fsync_directory(self.root)
         with self.database.connect() as db:
             db.execute("""
                 CREATE TABLE IF NOT EXISTS ufdis_snapshot_quarantines (
