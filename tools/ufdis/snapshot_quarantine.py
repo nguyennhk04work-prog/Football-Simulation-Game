@@ -147,7 +147,19 @@ class SnapshotQuarantine:
                 if actual != intent["observed_sha256"]:
                     raise RuntimeError("quarantine_destination_integrity_conflict")
                 if original.exists():
-                    raise RuntimeError("quarantine_source_and_destination_both_exist")
+                    # A crash may occur after the exclusive hard-link creation
+                    # but before unlinking the source. Only identical inode
+                    # identity proves this is our interrupted move.
+                    source_stat = original.stat()
+                    target_stat = target.stat()
+                    if (source_stat.st_dev, source_stat.st_ino) != (target_stat.st_dev, target_stat.st_ino):
+                        raise RuntimeError("quarantine_source_and_destination_both_exist")
+                    original.unlink()
+                    fd = os.open(original.parent, os.O_RDONLY)
+                    try:
+                        os.fsync(fd)
+                    finally:
+                        os.close(fd)
             else:
                 if not original.is_file():
                     raise FileNotFoundError("quarantine_source_and_destination_missing")
@@ -155,13 +167,22 @@ class SnapshotQuarantine:
                 if actual != intent["observed_sha256"]:
                     raise RuntimeError("quarantine_source_changed")
                 target.parent.mkdir(parents=True, exist_ok=True)
-                os.rename(original, target)
-                for directory in {original.parent, target.parent}:
-                    fd = os.open(directory, os.O_RDONLY)
-                    try:
-                        os.fsync(fd)
-                    finally:
-                        os.close(fd)
+                # link() creates the destination atomically and fails if it
+                # already exists; unlike rename(), it cannot overwrite an
+                # externally-created quarantine object. Both paths temporarily
+                # name the same inode until source unlink completes.
+                os.link(original, target)
+                fd = os.open(target.parent, os.O_RDONLY)
+                try:
+                    os.fsync(fd)
+                finally:
+                    os.close(fd)
+                original.unlink()
+                fd = os.open(original.parent, os.O_RDONLY)
+                try:
+                    os.fsync(fd)
+                finally:
+                    os.close(fd)
             db.execute("""UPDATE ufdis_snapshot_quarantines
                 SET state='quarantined',updated_at=?
                 WHERE quarantine_id=? AND state='prepared'""",
