@@ -65,7 +65,7 @@ class SnapshotQuarantineV6Tests(unittest.IsolatedAsyncioTestCase):
             "quarantined": 0, "deferred_or_conflicted": 0})
         self.assertEqual(qid, hashlib.sha256(self.publication_id.encode()).hexdigest())
 
-    async def test_reconcile_completes_crash_after_intent_before_rename(self):
+    async def test_reconcile_completes_crash_after_intent_before_link_creation(self):
         with self.db.connect() as db:
             db.execute("""INSERT INTO ufdis_snapshot_quarantines
                 (quarantine_id,publication_id,original_path,quarantine_path,
