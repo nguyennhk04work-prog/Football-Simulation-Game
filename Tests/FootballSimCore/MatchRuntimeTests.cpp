@@ -125,6 +125,46 @@ void testMatchPeriodBoundariesDiscardHalfTimeBacklogAndFreezeFullTime() {
         "full-time outcome remains stable after additional elapsed time");
 }
 
+void testFullTimeResolvesEveryMatchOutcome() {
+    const auto finishWithScore = [](const std::uint32_t team0,
+                                    const std::uint32_t team1) {
+        MatchState state = makeState();
+        MatchRuntimeConfig config{};
+        config.fixedStepSeconds = 1.0 / 60.0;
+        config.halfDurationSeconds = 0.01;
+        config.fullTimeSeconds = 0.02;
+        state.firstHalfKickoffTeamId = 0U;
+        state.period = MatchPeriod::HalfTime;
+        state.timeSeconds = config.halfDurationSeconds;
+        state.score = {team0, team1};
+        const auto secondHalf = resumeSecondHalf(state, config);
+        const auto kickoff = restartMatch(secondHalf, state.players[11].id, config);
+        const auto result = advanceMatch(kickoff, 1.0 / 60.0, {}, config);
+        expect(result.state.period == MatchPeriod::FullTime,
+            "score scenario reaches full-time");
+        return result.state.outcome;
+    };
+
+    expect(finishWithScore(2U, 1U) == MatchOutcome::Team0Win,
+        "full-time awards Team0Win when team zero leads");
+    expect(finishWithScore(1U, 2U) == MatchOutcome::Team1Win,
+        "full-time awards Team1Win when team one leads");
+    expect(finishWithScore(2U, 2U) == MatchOutcome::Draw,
+        "full-time awards Draw when scores are level");
+}
+
+void testSecondHalfRejectsPendingRestart() {
+    MatchState state = makeState();
+    MatchRuntimeConfig config{};
+    state.firstHalfKickoffTeamId = 0U;
+    state.period = MatchPeriod::HalfTime;
+    state.pendingRestart = MatchRestart{
+        MatchRestartType::Kickoff, 0U, {0.0, 0.0, 0.12}, 0.0, 0U
+    };
+    throws([&] { (void)resumeSecondHalf(state, config); },
+        "second half cannot resume while an earlier restart remains pending");
+}
+
 void testRosterValidationRequiresElevenPerTeam() {
     MatchState state = makeState();
     state.players.pop_back();
@@ -720,6 +760,8 @@ void testSentOffPlayerCannotMoveOrTakeRestart() {
 int main() {
     testKickoffOwnershipAndSecondHalfTransition();
     testMatchPeriodBoundariesDiscardHalfTimeBacklogAndFreezeFullTime();
+    testFullTimeResolvesEveryMatchOutcome();
+    testSecondHalfRejectsPendingRestart();
     testRosterValidationRequiresElevenPerTeam();
     testFixedStepAndBacklogAreDeterministic();
     testPlayerCommandAdvancesMotion();
