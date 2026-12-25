@@ -12,6 +12,7 @@ struct BallControlPlayer {
     std::uint64_t id{};
     Vec3 position{};
     Vec3 velocity{};
+    bool canAcquire{true};
 };
 
 enum class PossessionEventType {
