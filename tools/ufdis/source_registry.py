@@ -57,7 +57,7 @@ class SourceRegistry:
             """)
 
     def _validate(self, manifest: dict[str, Any]) -> None:
-        errors = sorted(self.validator.iter_errors(manifest), key=lambda e: list(e.path))
+        errors = sorted(self.validator.iter_errors(manifest), key=lambda e: tuple(str(part) for part in e.path))
         if errors:
             raise ValueError("invalid_source_manifest:" + "; ".join(e.message for e in errors))
 
