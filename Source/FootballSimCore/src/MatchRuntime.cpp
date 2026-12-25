@@ -692,7 +692,9 @@ MatchAdvanceResult advanceMatch(
     
     
         } else {
-            if (!foulCalled || result.state.pendingRestart)
+            // A rejected action can suppress possession refresh without changing
+            // ownership. Clear ownership here only when play has actually stopped.
+            if (result.state.pendingRestart)
                 result.state.possession.playerId.reset();
         }
 
