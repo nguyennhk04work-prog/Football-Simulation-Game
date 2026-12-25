@@ -268,7 +268,7 @@ class SourceDiscoveryEngine:
 
     def __init__(self, providers: Sequence[SearchProvider], intake: SourceCandidateIntake,
                  *, per_provider_concurrency: int = 2, result_limit: int = 10,
-                 provider_registry=None, provenance_store=None) -> None:
+                 provider_registry=None, provenance_store=None, run_ledger=None) -> None:
         if per_provider_concurrency < 1 or result_limit < 1:
             raise ValueError("discovery_limits_must_be_positive")
         provider_ids = [provider.provider_id for provider in providers]
@@ -280,6 +280,7 @@ class SourceDiscoveryEngine:
         self.result_limit = result_limit
         self.provider_registry = provider_registry
         self.provenance_store = provenance_store
+        self.run_ledger = run_ledger
         if provider_registry is not None:
             runtime_ids = []
             for provider in self.providers:
@@ -294,7 +295,12 @@ class SourceDiscoveryEngine:
         if self.provenance_store is not None and not (run_id and run_id.strip()):
             raise ValueError("run_id_required_for_discovery_provenance")
         if self.provenance_store is not None:
-            await asyncio.to_thread(self.provenance_store.bind_run, run_id)
+            binding = await asyncio.to_thread(self.provenance_store.bind_run, run_id)
+            if self.run_ledger is not None and hasattr(self.run_ledger, "update_run_manifest"):
+                await self.run_ledger.update_run_manifest(run_id, {
+                    "configurationSnapshotId": binding["snapshotId"],
+                    "provenanceEnabled": True,
+                })
         semaphores = {provider.provider_id: asyncio.Semaphore(self.per_provider_concurrency)
                       for provider in self.providers}
         counts = {
