@@ -89,6 +89,22 @@ class SQLiteDatabase:
                     FOREIGN KEY (run_id, task_id) REFERENCES ufdis_tasks(run_id, task_id)
                 );
                 CREATE INDEX IF NOT EXISTS idx_ufdis_task_leases_expiry ON ufdis_task_leases(lease_expires_at);
+                CREATE TABLE IF NOT EXISTS ufdis_snapshot_publications (
+                    publication_id TEXT PRIMARY KEY,
+                    run_id TEXT NOT NULL,
+                    task_id TEXT NOT NULL,
+                    source_id TEXT NOT NULL,
+                    generation INTEGER NOT NULL,
+                    snapshot_id TEXT NOT NULL,
+                    storage_path TEXT NOT NULL,
+                    state TEXT NOT NULL,
+                    created_at TEXT NOT NULL,
+                    updated_at TEXT NOT NULL,
+                    UNIQUE(run_id, task_id, generation, snapshot_id),
+                    FOREIGN KEY(run_id, task_id) REFERENCES ufdis_tasks(run_id, task_id)
+                );
+                CREATE INDEX IF NOT EXISTS idx_ufdis_snapshot_publications_state
+                    ON ufdis_snapshot_publications(state, updated_at);
             """)
 
 
@@ -309,6 +325,80 @@ class SQLiteRunLedger:
     async def finish_task(self, run_id: str, task_id: str, status: str,
                          *, result: dict[str, Any] | None = None) -> None:
         await asyncio.to_thread(self._finish_task, run_id, task_id, status, result or {})
+
+    async def begin_snapshot_publication(
+        self, run_id: str, task_id: str, source_id: str, owner_id: str,
+        generation: int, snapshot_id: str, storage_path: str,
+    ) -> bool:
+        return await asyncio.to_thread(
+            self._begin_snapshot_publication, run_id, task_id, source_id,
+            owner_id, generation, snapshot_id, storage_path)
+
+    def _begin_snapshot_publication(
+        self, run_id: str, task_id: str, source_id: str, owner_id: str,
+        generation: int, snapshot_id: str, storage_path: str,
+    ) -> bool:
+        import time
+        with self.database.connect() as db:
+            db.execute("BEGIN IMMEDIATE")
+            lease = db.execute("""SELECT 1 FROM ufdis_task_leases
+                WHERE run_id=? AND task_id=? AND owner_id=? AND generation=?
+                  AND lease_expires_at>?""",
+                (run_id, task_id, owner_id, generation, time.time())).fetchone()
+            if lease is None:
+                return False
+            now = utc_now()
+            publication_id = f"{run_id}:{task_id}:{generation}:{snapshot_id}"
+            db.execute("""INSERT INTO ufdis_snapshot_publications
+                (publication_id,run_id,task_id,source_id,generation,snapshot_id,
+                 storage_path,state,created_at,updated_at)
+                VALUES(?,?,?,?,?,?,?,'pending',?,?)
+                ON CONFLICT(run_id,task_id,generation,snapshot_id) DO NOTHING""",
+                (publication_id,run_id,task_id,source_id,generation,snapshot_id,
+                 storage_path,now,now))
+            return True
+
+    async def mark_snapshot_published(
+        self, run_id: str, task_id: str, owner_id: str, generation: int,
+        snapshot_id: str,
+    ) -> bool:
+        return await asyncio.to_thread(
+            self._mark_snapshot_published, run_id, task_id, owner_id,
+            generation, snapshot_id)
+
+    def _mark_snapshot_published(
+        self, run_id: str, task_id: str, owner_id: str, generation: int,
+        snapshot_id: str,
+    ) -> bool:
+        import time
+        with self.database.connect() as db:
+            db.execute("BEGIN IMMEDIATE")
+            lease = db.execute("""SELECT 1 FROM ufdis_task_leases
+                WHERE run_id=? AND task_id=? AND owner_id=? AND generation=?
+                  AND lease_expires_at>?""",
+                (run_id, task_id, owner_id, generation, time.time())).fetchone()
+            if lease is None:
+                return False
+            cursor = db.execute("""UPDATE ufdis_snapshot_publications
+                SET state='published', updated_at=?
+                WHERE run_id=? AND task_id=? AND generation=? AND snapshot_id=?
+                  AND state IN ('pending','published')""",
+                (utc_now(),run_id,task_id,generation,snapshot_id))
+            return cursor.rowcount == 1
+
+    async def list_pending_snapshot_publications(self, run_id: str | None = None) -> list[dict[str, Any]]:
+        return await asyncio.to_thread(self._list_pending_snapshot_publications, run_id)
+
+    def _list_pending_snapshot_publications(self, run_id: str | None) -> list[dict[str, Any]]:
+        with self.database.connect() as db:
+            if run_id is None:
+                rows = db.execute("""SELECT * FROM ufdis_snapshot_publications
+                    WHERE state='pending' ORDER BY created_at""").fetchall()
+            else:
+                rows = db.execute("""SELECT * FROM ufdis_snapshot_publications
+                    WHERE state='pending' AND run_id=? ORDER BY created_at""",
+                    (run_id,)).fetchall()
+            return [dict(row) for row in rows]
 
     async def finish_task_and_release_lease(
         self, run_id: str, task_id: str, status: str, *,
