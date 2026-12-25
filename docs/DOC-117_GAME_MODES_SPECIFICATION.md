@@ -1,10 +1,10 @@
-<!-- DOC-117 | Đặc tả chế độ chơi | Phiên bản 1.0.0 | ĐỀ XUẤT — CHƯA PHÊ DUYỆT | 2026-12-25 -->
+<!-- DOC-117 | Đặc tả chế độ chơi | Phiên bản 1.1.0 | ĐÃ DUYỆT DANH MỤC VÀ THỨ TỰ ƯU TIÊN | 2026-12-25 -->
 
 # DOC-117 — Đặc tả chế độ chơi (Game Modes Specification)
 
 - **Mã tài liệu:** DOC-117
-- **Phiên bản:** 1.0.0
-- **Trạng thái:** ĐỀ XUẤT — CHƯA PHÊ DUYỆT
+- **Phiên bản:** 1.1.0
+- **Trạng thái:** ĐÃ DUYỆT DANH MỤC VÀ THỨ TỰ ƯU TIÊN; CHI TIẾT TỪNG MODE CÒN CHỜ ĐẶC TẢ
 - **Ngày:** 2026-12-25
 - **Nguồn thẩm quyền:** QLDA-002; tài liệu đề xuất không thay thế quyết định đã duyệt.
 
@@ -134,3 +134,44 @@ Không coi tài liệu thiết kế, CI pass hoặc một trận mô phỏng C++
 ## 10. Kết luận
 
 Repository xác nhận nguyên tắc offline-first/local save, khả năng mở rộng Friend Match, và định hướng Career/Season trong roadmap. Repository chưa cung cấp danh sách mode chính thức đầy đủ. DOC-117 tạo khung phân loại và câu hỏi cần Project Owner quyết định; **chưa mode ứng viên nào được phê duyệt bởi tài liệu này**.
+
+
+## 11. Quyết định chính thức về danh mục và thứ tự ưu tiên — DEC-029
+
+**Trạng thái: ĐÃ DUYỆT bởi Project Owner — 2026-12-25.**
+
+Danh mục chế độ chơi và thứ tự ưu tiên triển khai được chốt như sau:
+
+| Ưu tiên | Chế độ chính thức | Phạm vi đã chốt |
+|---:|---|---|
+| 1 | **MyClub Offline** | Xây dựng/sưu tập đội hình MyClub và thi đấu với máy (AI); chế độ này vận hành offline |
+| 2 | **Exhibition** | Trận đấu giao hữu độc lập |
+| 3 | **Tournament** | Chế độ giải đấu |
+| 4 | **Player / Manager Career** | Hai hướng sự nghiệp: cầu thủ và quản lý |
+| 5 | **Online với bạn bè** | Thi đấu trực tuyến với bạn bè |
+| 6 | **Training / Practice** | Chế độ luyện tập |
+
+### 11.1 Ranh giới quyết định
+
+- Thứ tự trên là thứ tự ưu tiên sản phẩm/triển khai, không phải cam kết lịch phát hành hoặc ước lượng thời gian.
+- MyClub ở ưu tiên số 1 là **offline và đấu với AI**. Không được diễn giải thành MyClub online, live-service hoặc bắt buộc kết nối máy chủ.
+- Hệ thống thẻ cầu thủ, sưu tập và Box Draw đã có các quyết định kinh tế liên quan; cách tích hợp cụ thể vào MyClub cần đặc tả và không được tự ý thay đổi các quyết định kinh tế hiện hành.
+- Player Career và Manager Career đều nằm trong hạng mục ưu tiên số 4; cấu trúc giao diện, vòng lặp và mức độ dùng chung cần thiết kế tiếp.
+- Online với bạn bè giữ nguyên ranh giới DEC-015: tính năng mở rộng, không làm phần lõi offline phụ thuộc server.
+- Không tự động thêm Ranked PvP, matchmaking công khai, co-op, esports, live-service hoặc các mode khác ngoài sáu hạng mục đã chốt.
+- Các chi tiết như luật, cấu hình trận, phần thưởng, tiến trình, save schema, UI và tiêu chí nghiệm thu của từng mode vẫn cần đặc tả riêng.
+
+### 11.2 Thứ tự xây dựng cấp cao
+
+1. MyClub Offline.
+2. Exhibition.
+3. Tournament.
+4. Player / Manager Career.
+5. Online với bạn bè.
+6. Training / Practice.
+
+Các nền tảng kỹ thuật dùng chung (Match Runtime, AI, luật, dữ liệu đội hình, save/load, UI framework) có thể được xây dựng sớm khi cần thiết để hỗ trợ mode ưu tiên số 1; việc đó không làm thay đổi thứ tự ưu tiên sản phẩm.
+
+### 11.3 Lịch sử thay đổi
+
+- **1.1.0 — 2026-12-25:** Chuyển danh mục và thứ tự ưu tiên thành quyết định chính thức theo xác nhận trực tiếp của Project Owner. Thay thế trạng thái ứng viên/đang chờ quyết định trong các mục liên quan. Chi tiết triển khai vẫn mở.
