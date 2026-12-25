@@ -9,6 +9,7 @@ from __future__ import annotations
 import asyncio
 import hashlib
 import os
+import stat
 from pathlib import Path
 from typing import Any
 
@@ -22,6 +23,7 @@ class SnapshotQuarantine:
         self.quarantine_root = self.root / "quarantine"
         self.root.mkdir(parents=True, exist_ok=True)
         self.quarantine_root.mkdir(parents=True, exist_ok=True)
+        self._validate_quarantine_directory()
         # Re-fsync the parent and child directory entries on every startup.
         # This also recovers an earlier mkdir whose parent fsync failed.
         self._fsync_directory(self.root.parent)
@@ -137,6 +139,20 @@ class SnapshotQuarantine:
         result = self._finish_intent(quarantine_id)
         return f"already:{quarantine_id}" if result == "already_quarantined" else quarantine_id
 
+    def _validate_quarantine_directory(self) -> None:
+        # Never follow a pre-existing or substituted symlink as the quarantine
+        # directory. The resolved directory must remain a direct child of root.
+        try:
+            mode = self.quarantine_root.lstat().st_mode
+        except FileNotFoundError as exc:
+            raise RuntimeError("quarantine_directory_missing") from exc
+        if stat.S_ISLNK(mode) or not stat.S_ISDIR(mode):
+            raise RuntimeError("quarantine_directory_not_real_directory")
+        if self.quarantine_root.resolve() != self.quarantine_root:
+            raise RuntimeError("quarantine_directory_escaped_snapshot_root")
+        if self.quarantine_root.parent != self.root:
+            raise RuntimeError("quarantine_directory_parent_invalid")
+
     @staticmethod
     def _fsync_directory(path: Path) -> None:
         fd = os.open(path, os.O_RDONLY)
@@ -161,6 +177,9 @@ class SnapshotQuarantine:
             if intent["state"] != "prepared":
                 raise RuntimeError("quarantine_intent_state_invalid")
             original, target = Path(intent["original_path"]), Path(intent["quarantine_path"])
+            self._validate_quarantine_directory()
+            if target.parent != self.quarantine_root:
+                raise RuntimeError("quarantine_path_invalid")
             if target.is_symlink():
                 raise RuntimeError("quarantine_destination_symlink_conflict")
             if target.exists():
