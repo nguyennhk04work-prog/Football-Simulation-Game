@@ -115,6 +115,27 @@ class CircuitBreakerTests(unittest.IsolatedAsyncioTestCase):
         with self.assertRaises(SearchProviderConfigurationError): await wrapped.search(self.query)
         self.assertEqual(self.ledger.get_state(provider.provider_id)["failure_count"], 0)
 
+    async def test_cancelled_half_open_probe_releases_probe_slot(self):
+        provider = Provider([SearchProviderRequestError("failure", retryable=True)] * 2)
+        wrapped = CircuitBreakerSearchProvider(provider, self.ledger, self.policy)
+        for _ in range(2):
+            with self.assertRaises(SearchProviderRequestError):
+                await wrapped.search(self.query)
+        self.clock.now += 31
+        entered = asyncio.Event()
+        async def blocked(query, *, limit=10):
+            entered.set()
+            await asyncio.Event().wait()
+        provider.search = blocked
+        task = asyncio.create_task(wrapped.search(self.query))
+        await entered.wait()
+        task.cancel()
+        with self.assertRaises(asyncio.CancelledError):
+            await task
+        state = self.ledger.get_state(provider.provider_id)
+        self.assertEqual(state["state"], "HALF_OPEN")
+        self.assertEqual(state["probe_in_flight"], 0)
+
     async def test_state_and_event_history_survive_reopen(self):
         provider = Provider([SearchProviderRequestError("failure", retryable=True)] * 2)
         wrapped = CircuitBreakerSearchProvider(provider, self.ledger, self.policy)
