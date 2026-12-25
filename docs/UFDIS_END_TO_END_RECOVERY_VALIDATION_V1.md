@@ -33,9 +33,10 @@ The integration test terminates a child process at two important boundaries:
 
 A fresh manager replays the same snapshot after the first crash. Artifact
 identity and queue uniqueness must prevent duplicate artifacts or queue rows.
-After the second crash, a fresh manager recognizes the existing terminal event
-and synchronizes the run-ledger projection without adding another finalization
-event.
+After the review-completion crash, a fresh manager recognizes the completed
+review state without adding another completion event. After the finalization
+crash, a fresh manager recognizes the existing terminal event and synchronizes
+the run-ledger projection without adding another finalization event.
 
 The test also verifies that an expired lease generation cannot finalize after
 a replacement generation has taken ownership.
