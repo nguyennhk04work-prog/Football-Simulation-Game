@@ -222,6 +222,7 @@ Các tài liệu DOC-017 đến DOC-043 là hồ sơ phân tích/kiểm thử b�
 
 
 | DOC-105 | DOC-105_INTERACTIVE_SUBJECT_MASK_REVIEW.md | Công cụ review mask tương tác offline: target box, brush foreground/background, undo, export mask gốc và audit; sidecar metadata candidate không tự duyệt | 1.1.0 | IMPLEMENTED CANDIDATE — CI #60 PASS (47/47 TESTS); REAL-PHOTO QA PENDING |
+| DOC-106 | DOC-106_ARTWORK_DISCOVERY_QUALITY_AND_HUMAN_REVIEW_V3.md | Discovery query expansion, DOC-095-aware candidate ranking, portrait/non-photo hard rejection, contact sheet và human review workflow; contextual group vẫn được phép | 1.0.0 | IMPLEMENTED CANDIDATE — CI #51540413795 PASS (52/52 TESTS); REAL-PHOTO BENCHMARK PENDING |
 
 - Artwork Automation V2 slice: thêm `subject_mask_review.html` cho chọn/chỉnh mask thủ công offline và `write_artwork_sidecar.py` để tạo metadata sidecar candidate kèm checksum/dimensions. Tool không nhận diện cầu thủ, không tái tạo anatomy và không tự phê duyệt; CI/real-photo QA vẫn là gate riêng.
 
