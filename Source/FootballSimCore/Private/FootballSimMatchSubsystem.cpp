@@ -430,12 +430,14 @@ void UFootballSimMatchSubsystem::Tick(const float DeltaTime)
     // Queue all elapsed world time, but submit at most one bounded Core frame
     // per engine tick. The Core's own catch-up limit then caps simulation work
     // at maxCatchUpSteps; any unsubmitted time remains queued for later ticks.
-    PendingWorldDeltaSeconds += static_cast<double>(DeltaTime);
-    if (!std::isfinite(PendingWorldDeltaSeconds))
+    const double IncomingDeltaSeconds = static_cast<double>(DeltaTime);
+    if (PendingWorldDeltaSeconds >
+        std::numeric_limits<double>::max() - IncomingDeltaSeconds)
     {
         UE_LOG(LogTemp, Error, TEXT("FootballSim pending world time overflowed; preserving the previous queue."));
         return;
     }
+    PendingWorldDeltaSeconds += IncomingDeltaSeconds;
 
     const double MaxWorkSeconds = FMath::Min(
         Config.maxFrameDeltaSeconds,
