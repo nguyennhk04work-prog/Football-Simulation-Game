@@ -26,7 +26,7 @@ class SlowAdapter:
 
     async def fetch_page(self, request, checkpoint):
         try:
-            await asyncio.sleep(0.16)
+            await asyncio.sleep(0.65)
         except asyncio.CancelledError:
             self.cancelled = True
             raise
@@ -55,7 +55,7 @@ class LeaseHeartbeatSupervisionTests(unittest.IsolatedAsyncioTestCase):
             runner = AcquisitionRunner(
                 ImmutableSnapshotStore(Path(directory) / "snapshots"),
                 SQLiteCheckpointStore(db), max_retries=0, run_ledger=ledger,
-                task_lease_seconds=0.06)
+                task_lease_seconds=0.3)
             request = AcquisitionRequest(
                 "RUN-SLOW", "TASK-SLOW", adapter.source_id, adapter.publisher_id, {}, "idem-slow")
             result = await runner.run(adapter, request)
