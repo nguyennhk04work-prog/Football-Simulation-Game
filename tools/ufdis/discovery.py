@@ -268,7 +268,7 @@ class SourceDiscoveryEngine:
 
     def __init__(self, providers: Sequence[SearchProvider], intake: SourceCandidateIntake,
                  *, per_provider_concurrency: int = 2, result_limit: int = 10,
-                 provider_registry=None) -> None:
+                 provider_registry=None, provenance_store=None) -> None:
         if per_provider_concurrency < 1 or result_limit < 1:
             raise ValueError("discovery_limits_must_be_positive")
         provider_ids = [provider.provider_id for provider in providers]
@@ -279,6 +279,7 @@ class SourceDiscoveryEngine:
         self.per_provider_concurrency = per_provider_concurrency
         self.result_limit = result_limit
         self.provider_registry = provider_registry
+        self.provenance_store = provenance_store
         if provider_registry is not None:
             runtime_ids = []
             for provider in self.providers:
@@ -289,7 +290,11 @@ class SourceDiscoveryEngine:
                     runtime_ids.extend(child.provider_id for child in children)
             provider_registry.validate_runtime_providers(runtime_ids)
 
-    async def discover(self, queries: Sequence[DiscoveryQuery]) -> dict:
+    async def discover(self, queries: Sequence[DiscoveryQuery], *, run_id: str | None = None) -> dict:
+        if self.provenance_store is not None and not (run_id and run_id.strip()):
+            raise ValueError("run_id_required_for_discovery_provenance")
+        if self.provenance_store is not None:
+            await asyncio.to_thread(self.provenance_store.bind_run, run_id)
         semaphores = {provider.provider_id: asyncio.Semaphore(self.per_provider_concurrency)
                       for provider in self.providers}
         counts = {
@@ -323,6 +328,15 @@ class SourceDiscoveryEngine:
                     selected_provider_id = provider.provider_id
                     attempted_provider_ids = (provider.provider_id,)
 
+            if self.provenance_store is not None:
+                for attempted_id in attempted_provider_ids:
+                    await self.provenance_store.record_provider_attempt(
+                        run_id, attempted_id,
+                        "succeeded" if attempted_id == selected_provider_id else "attempted",
+                        query_id=query.query_id,
+                        detail={"selectedProviderId": selected_provider_id,
+                                "logicalProviderId": provider.provider_id},
+                    )
             async with count_lock:
                 counts["provider_query_attempts"] += len(attempted_provider_ids)
                 counts["provider_successes"] += 1
@@ -340,6 +354,9 @@ class SourceDiscoveryEngine:
 
             if accepted:
                 ids = await self.intake.ingest(selected_provider_id, query, accepted)
+                if self.provenance_store is not None:
+                    for candidate_id in ids:
+                        await self.provenance_store.link_candidate(run_id, candidate_id)
                 async with count_lock:
                     counts["observations"] += len(ids)
                 await add_metric("provider_observations_by_id", selected_provider_id, len(ids))
@@ -367,6 +384,23 @@ class SourceDiscoveryEngine:
                 await run_one(selected_provider, query)
             except Exception as exc:
                 failures = getattr(exc, "failures", None)
+                if self.provenance_store is not None:
+                    try:
+                        if failures:
+                            for failed_provider_id, error_type in failures:
+                                await self.provenance_store.record_provider_attempt(
+                                    run_id, failed_provider_id, "failed",
+                                    query_id=query.query_id, error_code=error_type,
+                                    detail={"logicalProviderId": provider.provider_id},
+                                )
+                        else:
+                            await self.provenance_store.record_provider_attempt(
+                                run_id, provider.provider_id, "failed",
+                                query_id=query.query_id, error_code=type(exc).__name__,
+                                detail={"logicalProviderId": provider.provider_id},
+                            )
+                    except Exception as provenance_error:
+                        raise RuntimeError("provenance_persistence_failed") from provenance_error
                 async with count_lock:
                     counts["provider_failures"] += 1
                     counts["provider_query_attempts"] += len(failures) if failures else 1
