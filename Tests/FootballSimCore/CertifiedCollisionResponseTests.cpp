@@ -171,11 +171,11 @@ void testTwoDynamicBodiesConserveMomentumAcrossNormalImpulse() {
            "two dynamic bodies receive a certified normal impulse");
     expect(result.firstVelocity.x.lower <= 0.0L &&
                result.firstVelocity.x.upper >= 0.0L &&
-               result.secondVelocity.x.lower <= -2.0L &&
-               result.secondVelocity.x.upper >= -2.0L,
+               result.secondVelocity.x.lower <= 2.0L &&
+               result.secondVelocity.x.upper >= 2.0L,
            "equal-mass elastic response encloses both analytic velocities");
     const auto momentum = intervalAdd(result.firstVelocity.x, result.secondVelocity.x);
-    expect(momentum && momentum->lower <= 0.0L && momentum->upper >= 0.0L,
+    expect(momentum && momentum->lower <= 2.0L && momentum->upper >= 2.0L,
            "equal-mass response encloses conserved total x momentum");
 }
 
