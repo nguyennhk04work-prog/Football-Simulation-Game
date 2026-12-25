@@ -329,6 +329,25 @@ void testRuntimeTackleWinsPossessionAndAppliesImpulse() {
     expect(result.state.lastTouchPlayerId == state.players[11].id,
            "successful tackler becomes last-touch player");
 }
+void testSentOffPlayerCannotExecuteTackle() {
+    MatchState state = makeState();
+    state.possession.playerId = state.players[0].id;
+    state.ball.sphere.center = {0.5, 0.0, 0.5};
+    state.players[11].motion.position = {0.5, -0.7};
+    state.players[11].motion.headingRadians = 1.5707963267948966;
+    state.players[11].yellowCards = 2U;
+    state.players[11].sentOff = true;
+
+    const auto result = advanceMatch(state, 1.0 / 60.0,
+        {{state.players[11].id, {}, false, false, 0U, PassType::Ground, 12.0, 0.35,
+          false, {}, ShotType::Ground, 24.0, 0.35, 0.0,
+          true, state.players[0].id, TackleType::Standing, 0.95, 0.2}});
+
+    expect(result.tacklingEvents.empty(),
+        "sent-off player cannot generate a tackle event");
+    expect(result.state.possession.playerId == state.players[0].id,
+        "sent-off player's tackle cannot dislodge possession");
+}
 void testOnlyOneSuccessfulTackleResolvesPerFixedStep() {
     MatchState state = makeState();
     state.possession.playerId = state.players[0].id;
@@ -882,6 +901,7 @@ int main() {
     testRuntimeExecutesGroundPassAndClearsOwnership();
     testRuntimeRejectsOpponentPassTarget();
     testRuntimeTackleWinsPossessionAndAppliesImpulse();
+    testSentOffPlayerCannotExecuteTackle();
     testOnlyOneSuccessfulTackleResolvesPerFixedStep();
     testRuntimeClassifiesOpponentInterception();
     testRuntimeGoalAndMatchFlow();
