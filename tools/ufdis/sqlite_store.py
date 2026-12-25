@@ -173,6 +173,19 @@ class SQLiteRunLedger:
                 WHERE run_id = ? AND task_id = ?
             """, (status, attempt_number, now, run_id, task_id))
 
+    async def finish_task(self, run_id: str, task_id: str, status: str,
+                         *, result: dict[str, Any] | None = None) -> None:
+        await asyncio.to_thread(self._finish_task, run_id, task_id, status, result or {})
+
+    def _finish_task(self, run_id: str, task_id: str, status: str, result: dict[str, Any]) -> None:
+        with self.database.connect() as db:
+            cursor = db.execute(
+                "UPDATE ufdis_tasks SET status = ?, result_json = ?, updated_at = ? WHERE run_id = ? AND task_id = ?",
+                (status, json.dumps(result, sort_keys=True), utc_now(), run_id, task_id),
+            )
+            if cursor.rowcount != 1:
+                raise KeyError(f"unknown_task:{run_id}:{task_id}")
+
     async def finish_run(self, run_id: str, status: str, *, manifest_updates: dict[str, Any] | None = None) -> None:
         await asyncio.to_thread(self._finish_run, run_id, status, manifest_updates or {})
 
