@@ -68,13 +68,20 @@ void testNonUnitContactNormalIsScaleInvariant() {
            "non-unit normal encloses second analytic post-impact velocity");
 }
 
-void testUncertainInverseMassFailsClosed() {
+void testInverseMassEnclosurePreservesStaticAndDynamicCases() {
     const auto result = applyIntervalAuthoritativeNormalImpulse(
         body(2.0L, {0.0L, 1.0L}), body(0.0L),
         {{-1.0L, -1.0L}, {0.0L, 0.0L}, {0.0L, 0.0L}},
         {1.0L, 1.0L});
-    expect(result.status == CertifiedResponseStatus::Uncertain,
-           "inverse-mass enclosure crossing zero does not select a response branch");
+    expect(result.status == CertifiedResponseStatus::Applied,
+           "nonnegative inverse-mass enclosure with positive pair sum remains valid");
+    if (result.status != CertifiedResponseStatus::Applied) return;
+    expect(result.first.motion.velocity.x.contains(-2.0L) &&
+           result.first.motion.velocity.x.contains(2.0L),
+           "first velocity encloses static and dynamic limiting cases");
+    expect(result.second.motion.velocity.x.contains(2.0L) &&
+           result.second.motion.velocity.x.contains(4.0L),
+           "second velocity encloses static and dynamic limiting cases");
 }
 
 void testImmovableSecondBodyReceivesNoVelocityChange() {
@@ -135,7 +142,7 @@ int main() {
     }
     testEqualMassElasticImpactPreservesMomentum();
     testNonUnitContactNormalIsScaleInvariant();
-    testUncertainInverseMassFailsClosed();
+    testInverseMassEnclosurePreservesStaticAndDynamicCases();
     testImmovableSecondBodyReceivesNoVelocityChange();
     testAmbiguousApproachAndInvalidRestitutionFailClosed();
     testSeparatingAndZeroNormalContactsDoNotApplyImpulse();
