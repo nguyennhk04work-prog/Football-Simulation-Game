@@ -329,6 +329,29 @@ void testRuntimeTackleWinsPossessionAndAppliesImpulse() {
     expect(result.state.lastTouchPlayerId == state.players[11].id,
            "successful tackler becomes last-touch player");
 }
+void testOnlyOneSuccessfulTackleResolvesPerFixedStep() {
+    MatchState state = makeState();
+    state.possession.playerId = state.players[0].id;
+    state.ball.sphere.center = {0.5, 0.0, 0.5};
+    state.players[11].motion.position = {0.5, -0.7};
+    state.players[11].motion.headingRadians = 1.5707963267948966;
+    state.players[12].motion.position = {0.5, -0.7};
+    state.players[12].motion.headingRadians = 1.5707963267948966;
+
+    const auto result = advanceMatch(state, 1.0 / 60.0, {
+        {state.players[11].id, {}, false, false, 0U, PassType::Ground, 12.0, 0.35,
+         false, {}, ShotType::Ground, 24.0, 0.35, 0.0,
+         true, state.players[0].id, TackleType::Standing, 0.95, 0.2},
+        {state.players[12].id, {}, false, false, 0U, PassType::Ground, 12.0, 0.35,
+         false, {}, ShotType::Ground, 24.0, 0.35, 0.0,
+         true, state.players[0].id, TackleType::Standing, 0.95, 0.2}
+    });
+
+    expect(result.tacklingEvents.size() == 1U,
+        "only the first successful tackle is resolved against one owner per fixed step");
+    expect(result.state.lastTouchPlayerId == state.players[11].id,
+        "stable player-ID order determines the single successful tackler");
+}
 void testRuntimeClassifiesOpponentInterception() {
     MatchState state = makeState();
     state.lastTouchPlayerId = state.players[0].id;
@@ -755,6 +778,34 @@ void testBasicOffsideStopsPassAndAwardsFreeKick() {
         "offside restart is placed at offending player position");
 }
 
+void testSentOffDefenderDoesNotCountForOffsideLine() {
+    MatchState state = makeState();
+    state.possession.playerId = state.players[0].id;
+    state.ball.sphere.center = {4.0, 0.0, 0.5};
+    state.players[0].motion.position = {3.5, 0.0};
+    state.players[1].motion.position = {4.5, 0.0};
+
+    // The two deepest active defenders are at x=5 and x=4.
+    for (std::size_t i = 11U; i < 21U; ++i) {
+        state.players[i].motion.position = {0.0, 5.0 + static_cast<double>(i - 11U)};
+    }
+    state.players[11].motion.position = {5.0, 5.0};
+    state.players[12].motion.position = {4.0, 10.0};
+
+    // A dismissed defender is still retained in the 22-slot match roster,
+    // but must not count as an opponent when determining the offside line.
+    state.players[21].motion.position = {10.0, 0.0};
+    state.players[21].yellowCards = 2U;
+    state.players[21].sentOff = true;
+
+    const auto result = advanceMatch(state, 1.0 / 60.0,
+        {{state.players[0].id, {}, false, true, state.players[1].id}});
+    expect(result.offsideEvents.size() == 1U,
+        "offside line is calculated from active defenders only");
+    expect(result.state.pendingRestart &&
+        result.state.pendingRestart->awardedTeamId == 1U,
+        "offside against active defensive line awards defending team a free kick");
+}
 void testTouchlineOutAndRestart() {
     MatchState state=makeState();
     state.ball.sphere.center={0.0,33.9,1.0};
@@ -831,6 +882,7 @@ int main() {
     testRuntimeExecutesGroundPassAndClearsOwnership();
     testRuntimeRejectsOpponentPassTarget();
     testRuntimeTackleWinsPossessionAndAppliesImpulse();
+    testOnlyOneSuccessfulTackleResolvesPerFixedStep();
     testRuntimeClassifiesOpponentInterception();
     testRuntimeGoalAndMatchFlow();
     testGoalAwardsKickoffAndPlayResumes();
@@ -845,6 +897,7 @@ int main() {
     testFoulAwardsFreeKickAndSecondYellowSendsOff();
     testAdvantageAllowsForwardPossessionToContinue();
     testBasicOffsideStopsPassAndAwardsFreeKick();
+    testSentOffDefenderDoesNotCountForOffsideLine();
     testTouchlineOutAndRestart();
     testGoalLineRestartClassification();
     testSentOffPlayerCannotMoveOrTakeRestart();
