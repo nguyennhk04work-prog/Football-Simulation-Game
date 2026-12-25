@@ -15,8 +15,10 @@ class BaseLifecycle:
         self.store = SimpleNamespace(get=self.get)
         self.state = state
         self.finalized = False
+
     async def get(self, run_id):
         return {"run_id": run_id, "state": self.state}
+
     async def finalize_run(self, run_id, **kwargs):
         self.finalized = True
         self.state = "finalized"
@@ -28,12 +30,29 @@ class FakeProcessing:
         return [{"artifactId": "PARSE-1"}, {"artifactId": "PARSE-2"}]
 
 
+class FakeCursor:
+    def __init__(self, rows):
+        self.rows = rows
+
+    def fetchall(self):
+        return self.rows
+
+
 class FakeDB:
-    def __init__(self, rows): self.rows = rows
-    def connect(self): return self
-    def __enter__(self): return self
-    def __exit__(self, *args): pass
-    def execute(self, query, args): return self.rows
+    def __init__(self, rows):
+        self.rows = rows
+
+    def connect(self):
+        return self
+
+    def __enter__(self):
+        return self
+
+    def __exit__(self, *args):
+        pass
+
+    def execute(self, query, args):
+        return FakeCursor(self.rows)
 
 
 class LifecycleProcessingTests(unittest.IsolatedAsyncioTestCase):
