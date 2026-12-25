@@ -69,6 +69,14 @@ void testInitialOverlapReturnsTimeZeroHit() {
                "initial overlap reports zero-time bracket");
         expect(result.hit->contact.penetration > 0.0,
                "initial overlap reports positive conservative penetration");
+        expect(result.hit->intervalPlaneContact.has_value(),
+               "initial overlap returns interval plane contact geometry");
+        if (result.hit->intervalPlaneContact) {
+            const auto& geometry = *result.hit->intervalPlaneContact;
+            expect(geometry.normal.z.contains(1.0L) &&
+                   geometry.planePoint.z.contains(0.0L),
+                   "initial-overlap interval geometry encloses plane normal and surface");
+        }
     }
 }
 
