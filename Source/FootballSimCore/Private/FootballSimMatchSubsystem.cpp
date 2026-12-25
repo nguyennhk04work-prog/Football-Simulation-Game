@@ -367,8 +367,34 @@ void UFootballSimMatchSubsystem::EnsurePlayerRepresentations()
 
     const auto* HumanPawnEntry = PlayerActors.Find(HumanPlayerId);
     AFootballSimPlayerPawn* HumanPawn = HumanPawnEntry ? HumanPawnEntry->Get() : nullptr;
-    if (HumanPawn && LocalPlayerController->GetPawn() != HumanPawn)
+    APawn* PreviouslyPossessedPawn = LocalPlayerController->GetPawn();
+    if (HumanPawn && PreviouslyPossessedPawn != HumanPawn)
+    {
         LocalPlayerController->Possess(HumanPawn);
+
+        // If the controller's default pawn appeared after the 22 simulation
+        // representations were created, it is not part of the authoritative
+        // roster. Retire that orphan only after possession has succeeded, and
+        // never destroy a pawn that is still registered for another player.
+        if (LocalPlayerController->GetPawn() == HumanPawn)
+        {
+            if (AFootballSimPlayerPawn* PreviousFootballPawn =
+                    Cast<AFootballSimPlayerPawn>(PreviouslyPossessedPawn))
+            {
+                bool bPreviouslyRegistered = false;
+                for (const auto& Entry : PlayerActors)
+                {
+                    if (Entry.Value.Get() == PreviousFootballPawn)
+                    {
+                        bPreviouslyRegistered = true;
+                        break;
+                    }
+                }
+                if (!bPreviouslyRegistered)
+                    PreviousFootballPawn->Destroy();
+            }
+        }
+    }
 }
 
 void UFootballSimMatchSubsystem::SynchronizePresentation()
