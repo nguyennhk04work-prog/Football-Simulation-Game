@@ -6,7 +6,7 @@
 - **Phiên bản:** 1.1.0
 - **Trạng thái:** ĐÃ DUYỆT DANH MỤC VÀ THỨ TỰ ƯU TIÊN; CHI TIẾT TỪNG MODE CÒN CHỜ ĐẶC TẢ
 - **Ngày:** 2026-12-25
-- **Nguồn thẩm quyền:** QLDA-002; tài liệu đề xuất không thay thế quyết định đã duyệt.
+- **Nguồn thẩm quyền:** QLDA-002 / DEC-029.
 
 ## 1. Mục đích và ranh giới
 
@@ -16,7 +16,7 @@ Tài liệu này lập bản đồ các chế độ chơi có căn cứ trong re
 3. Mode ứng viên cần Project Owner quyết định.
 4. Nội dung chưa đủ bằng chứng.
 
-**Không có mode mới nào được phê duyệt bởi tài liệu này.** Việc đưa một mode vào bảng ứng viên không tạo cam kết triển khai.
+Danh mục và thứ tự ưu tiên sáu mode đã được Project Owner phê duyệt theo DEC-029. Các mô tả chi tiết ngoài phạm vi đã chốt vẫn là nội dung cần đặc tả, không được tự suy diễn.
 
 ## 2. Căn cứ repository đã rà soát
 
@@ -31,22 +31,22 @@ Tài liệu này lập bản đồ các chế độ chơi có căn cứ trong re
 | Hạng mục | Phân loại hiện tại | Căn cứ / giới hạn |
 |---|---|---|
 | Offline-first và local save | ĐÃ DUYỆT | DEC-001, DEC-002; là nguyên tắc nền, không phải một mode cụ thể |
-| Online đấu bạn bè | ĐÃ DUYỆT Ở MỨC KHẢ NĂNG MỞ RỘNG | DEC-015; không xác nhận đã có gameplay, network stack hay ngày phát hành |
-| Career / Season progression | CÓ TRONG ROADMAP ĐỀ XUẤT | DOC-005 GĐ6; phạm vi mode và vòng lặp chưa được phê duyệt riêng |
+| Online với bạn bè | ĐÃ DUYỆT — ƯU TIÊN 5 | DEC-015 và DEC-029; vẫn là mở rộng, không làm lõi offline phụ thuộc server |
+| Player / Manager Career | ĐÃ DUYỆT — ƯU TIÊN 4 | DEC-029; roadmap và chi tiết mode tiếp tục được cụ thể hóa |
 | Card collection / Box Draw / Events | NGUYÊN TẮC HỆ THỐNG ĐÃ DUYỆT, CHI TIẾT CÒN MỞ | DEC-016/017/022/023; không coi là mode trận đấu |
-| National Team gameplay | CHƯA ĐƯỢC XÁC NHẬN LÀ MODE | Q-002 giữ quan hệ dữ liệu nền; gameplay đội tuyển để giai đoạn sau |
-| Exhibition / Quick Match | ỨNG VIÊN — CHƯA QUYẾT ĐỊNH | Chưa thấy quyết định chính thức |
-| Tournament / Cup | ỨNG VIÊN — CHƯA QUYẾT ĐỊNH | Chưa thấy đặc tả/decision chính thức |
-| Standalone League mode | ỨNG VIÊN — CHƯA QUYẾT ĐỊNH | Không đồng nhất với lịch thi đấu trong Career |
-| Player Career | ỨNG VIÊN — CHƯA QUYẾT ĐỊNH | Chưa thấy quyết định chính thức |
-| Manager Career độc lập | ỨNG VIÊN — CHƯA QUYẾT ĐỊNH | Có quản lý/season trong roadmap, chưa chốt cấu trúc mode |
-| Training / Practice | ỨNG VIÊN — CHƯA QUYẾT ĐỊNH | Chưa thấy quyết định chính thức |
+| National Team gameplay | CHƯA ĐƯỢC DUYỆT LÀ MODE RIÊNG | Dữ liệu đội tuyển không tự động tạo mode riêng |
+| Exhibition | ĐÃ DUYỆT — ƯU TIÊN 2 | DEC-029; chi tiết trận giao hữu cần đặc tả |
+| Tournament | ĐÃ DUYỆT — ƯU TIÊN 3 | DEC-029; thể thức và quy mô giải cần đặc tả |
+| Standalone League mode | CHƯA ĐƯỢC DUYỆT RIÊNG | Không tự suy ra League độc lập từ Tournament hoặc Career |
+| Player Career | ĐÃ DUYỆT — THUỘC ƯU TIÊN 4 | DEC-029; gameplay loop cần đặc tả |
+| Manager Career | ĐÃ DUYỆT — THUỘC ƯU TIÊN 4 | DEC-029; gameplay loop cần đặc tả |
+| Training / Practice | ĐÃ DUYỆT — ƯU TIÊN 6 | DEC-029; bài tập và hệ thống đánh giá cần đặc tả |
 | Online ranked PvP | CHƯA CÓ CĂN CỨ | DEC-015 chỉ nói đấu bạn bè; không suy rộng thành ranked matchmaking |
 | Online co-op / clubs / esports | CHƯA CÓ CĂN CỨ | Không có quyết định được tìm thấy |
 
-## 4. Đề xuất cấu trúc danh mục để Project Owner xem xét
+## 4. Phân nhóm mode đã duyệt và hệ thống liên quan
 
-Đây là cấu trúc ứng viên, không phải danh sách đã duyệt:
+Danh mục sáu mode và thứ tự của chúng đã được duyệt theo DEC-029. Các nhóm dưới đây mô tả cách phân lớp, không thay đổi thứ tự ưu tiên:
 
 ### 4.1 Match modes
 - **Quick Match / Exhibition:** trận đơn lẻ, chọn hai đội và thiết lập trận.
@@ -85,7 +85,7 @@ Các mode trận đấu nên tái sử dụng cùng Match Runtime thay vì tạo
 
 Career/Season cần lớp điều phối ngoài trận đấu: competition calendar, standings, squad registration, transfers/contracts/injuries, season progression và save migration. Không đưa các trách nhiệm này vào lõi Match Runtime.
 
-## 6. Các câu hỏi bắt buộc trước khi chốt danh mục
+## 6. Các câu hỏi thiết kế còn mở (không làm thay đổi quyết định danh mục)
 
 1. Mode đầu tiên người chơi thấy khi mở game là Quick Match, Career hay một hub?
 2. Có duyệt Quick Match/Exhibition thành mode chính thức không?
@@ -98,15 +98,9 @@ Career/Season cần lớp điều phối ngoài trận đấu: competition calen
 9. Mode nào phải hoàn toàn offline; dữ liệu nào được đồng bộ khi online?
 10. Thứ tự phát triển và tiêu chí nghiệm thu của từng mode là gì?
 
-## 7. Đề xuất thứ tự triển khai (chưa phê duyệt)
+## 7. Thứ tự ưu tiên triển khai đã duyệt
 
-1. **Playable Match Foundation:** một trận offline từ setup đến kết quả, dùng chung Match Runtime. Đây là nền tảng kỹ thuật, chưa khẳng định Quick Match là mode sản phẩm đã được duyệt.
-2. **Quick Match candidate:** nếu được duyệt, dùng để kiểm chứng vòng lặp trận đơn và UI trận đấu.
-3. **Career/Season:** chỉ sau khi Match Runtime, lịch, dữ liệu đội hình và offline save đủ ổn định.
-4. **Tournament/League:** tái sử dụng competition/calendar/result systems sau khi có quyết định phạm vi.
-5. **Collection/Events:** triển khai theo điều kiện dữ liệu, kinh tế và pháp lý; không chặn playable match.
-6. **Friend Match:** triển khai như online extension sau khi có thiết kế đồng bộ, authority, reconnect, anti-cheat và bảo đảm offline độc lập.
-7. **Player Career / Ranked / Co-op:** chỉ bắt đầu sau quyết định riêng.
+Thứ tự sản phẩm phải tuân thủ DEC-029: MyClub Offline → Exhibition → Tournament → Player / Manager Career → Online với bạn bè → Training / Practice. Các nền tảng kỹ thuật dùng chung có thể được xây dựng trước khi cần để hỗ trợ mode đang ưu tiên; không được hiểu đó là đảo thứ tự sản phẩm. Ranked PvP và co-op không nằm trong danh mục đã duyệt.
 
 ## 8. Tiêu chí nghiệm thu cho từng mode
 
@@ -125,15 +119,15 @@ Không coi tài liệu thiết kế, CI pass hoặc một trận mô phỏng C++
 
 ## 9. Quy tắc quản trị
 
-- DOC-117 là tài liệu ĐỀ XUẤT, không sửa đổi DEC hiện hành.
-- Mọi mode ứng viên phải giữ trạng thái CHƯA QUYẾT ĐỊNH cho đến khi Project Owner phê duyệt.
+- DOC-117 ghi nhận danh mục và thứ tự ưu tiên đã được duyệt theo DEC-029.
+- Các mode ngoài sáu mục được duyệt không được tự ý thêm vào phạm vi.
 - Nếu quyết định mới mâu thuẫn DEC hiện hành, phải tạo decision record mới và liên kết quyết định bị thay thế.
 - Không đưa Ranked PvP, Player Career, esports, live-service, cửa hàng online hoặc online co-op vào phạm vi chỉ dựa trên suy đoán.
 - GitHub là nguồn lưu trữ chính thức; mọi cập nhật phải có version, trạng thái và lịch sử thay đổi.
 
 ## 10. Kết luận
 
-Repository xác nhận nguyên tắc offline-first/local save, khả năng mở rộng Friend Match, và định hướng Career/Season trong roadmap. Repository chưa cung cấp danh sách mode chính thức đầy đủ. DOC-117 tạo khung phân loại và câu hỏi cần Project Owner quyết định; **chưa mode ứng viên nào được phê duyệt bởi tài liệu này**.
+Danh mục chính thức gồm sáu mode theo DEC-029. MyClub Offline là ưu tiên số 1 và phải đấu với AI khi offline. Thứ tự ưu tiên đã được duyệt; chi tiết triển khai và tiêu chí nghiệm thu của từng mode vẫn cần đặc tả riêng.
 
 
 ## 11. Quyết định chính thức về danh mục và thứ tự ưu tiên — DEC-029
