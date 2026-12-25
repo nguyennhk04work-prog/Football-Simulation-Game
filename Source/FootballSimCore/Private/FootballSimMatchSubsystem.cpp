@@ -288,6 +288,16 @@ void UFootballSimMatchSubsystem::EnsurePlayerRepresentations()
         }
     }
 
+    // Remove stale or mismatched entries before deciding whether the roster is complete.
+    // TMap::Num() alone is insufficient: a destroyed pawn can leave an invalid entry
+    // behind and permanently suppress retries after a partial spawn failure.
+    for (auto It = PlayerActors.CreateIterator(); It; ++It)
+    {
+        AFootballSimPlayerPawn* ExistingPawn = It.Value().Get();
+        if (!ExistingPawn || ExistingPawn->SimulationPlayerId != It.Key())
+            It.RemoveCurrent();
+    }
+
     // A local controller can be created after the world subsystem's first tick.
     // Once all representations exist, still repair possession if that happens.
     if (!bRepresentationsCreated)
@@ -328,7 +338,17 @@ void UFootballSimMatchSubsystem::EnsurePlayerRepresentations()
             }
         }
 
-        bRepresentationsCreated = PlayerActors.Num() == static_cast<int32>(MatchState->players.size());
+        bRepresentationsCreated = true;
+        for (const auto& Player : MatchState->players)
+        {
+            const auto* Entry = PlayerActors.Find(Player.id);
+            AFootballSimPlayerPawn* Pawn = Entry ? Entry->Get() : nullptr;
+            if (!Pawn || Pawn->SimulationPlayerId != Player.id)
+            {
+                bRepresentationsCreated = false;
+                break;
+            }
+        }
     }
 
     if (!bRepresentationsCreated || !LocalPlayerController)
