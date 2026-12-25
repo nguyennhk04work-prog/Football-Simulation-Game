@@ -174,7 +174,14 @@ WorldStepResult stepWorld(const WorldStepInput& input) {
                         input.ballAcceleration.x * planeHit->contact.normal.x +
                         input.ballAcceleration.y * planeHit->contact.normal.y +
                         input.ballAcceleration.z * planeHit->contact.normal.z;
-                    if (separatingSpeed < 0.0 || inwardAcceleration < 0.0) {
+                    const double currentClearance =
+                        (input.staticPlane->normal.x * result.ball.center.x +
+                         input.staticPlane->normal.y * result.ball.center.y +
+                         input.staticPlane->normal.z * result.ball.center.z -
+                         input.staticPlane->offset) / input.staticPlane->normal.length() -
+                        result.ball.radius;
+                    if (currentClearance < 0.0 ||
+                        separatingSpeed < 0.0 || inwardAcceleration < 0.0) {
                         // A sphere exactly resting on the plane with zero normal
                         // speed and no inward normal acceleration is a valid
                         // persistent support state, not an unresolved impact.
