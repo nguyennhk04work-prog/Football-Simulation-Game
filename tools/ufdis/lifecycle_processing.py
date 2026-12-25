@@ -201,9 +201,21 @@ class RunLifecycleProcessingManager:
             db = self.artifact_store.database
             placeholders = ",".join("?" for _ in artifact_ids)
             with db.connect() as conn:
+                published = conn.execute(f"""SELECT artifact_id, state
+                    FROM ufdis_parse_artifacts
+                    WHERE artifact_id IN ({placeholders})""", artifact_ids).fetchall()
+                published_ids = {
+                    row["artifact_id"] for row in published
+                    if row["state"] == "published"
+                }
+                if published_ids != set(artifact_ids):
+                    raise ProcessingLifecycleError("parse_artifacts_not_published")
                 rows = conn.execute(f"""SELECT q.queue_item_id,
                     EXISTS(SELECT 1 FROM ufdis_review_events e
-                           WHERE e.queue_item_id=q.queue_item_id) AS reviewed
+                           WHERE e.queue_item_id=q.queue_item_id
+                             AND e.disposition IN
+                               ('needs_more_evidence','conflict_escalated','not_actionable')
+                    ) AS reviewed
                     FROM ufdis_review_queue q
                     WHERE q.artifact_id IN ({placeholders})""", artifact_ids).fetchall()
             if any(not row["reviewed"] for row in rows):

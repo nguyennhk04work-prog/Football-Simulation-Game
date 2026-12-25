@@ -50,8 +50,9 @@ class FakeCursor:
 
 
 class FakeDB:
-    def __init__(self, rows):
+    def __init__(self, rows, artifact_rows=None):
         self.rows = rows
+        self.artifact_rows = artifact_rows or []
 
     def connect(self):
         return self
@@ -63,6 +64,8 @@ class FakeDB:
         pass
 
     def execute(self, query, args):
+        if "FROM ufdis_parse_artifacts" in query:
+            return FakeCursor(self.artifact_rows)
         return FakeCursor(self.rows)
 
 
@@ -76,7 +79,10 @@ class LifecycleProcessingTests(unittest.IsolatedAsyncioTestCase):
                 {"queue_item_id": "Q2", "reviewed": 0},
             ]
             manager = RunLifecycleProcessingManager(
-                base, FakeProcessing(), SimpleNamespace(database=FakeDB(unreviewed_rows)), store)
+                base, FakeProcessing(), SimpleNamespace(database=FakeDB(
+                    unreviewed_rows,
+                    [{"artifact_id": "PARSE-1", "state": "published"},
+                     {"artifact_id": "PARSE-2", "state": "published"}])), store)
             with self.assertRaisesRegex(ProcessingLifecycleError, "review_required"):
                 await manager.finalize_run("RUN-1", actor="operator", reason="close")
             stage = await manager.process_acquired_run("RUN-1", actor="operator")
@@ -100,7 +106,8 @@ class LifecycleProcessingTests(unittest.IsolatedAsyncioTestCase):
             store = SQLiteProcessingLifecycleStore(Path(root) / "processing.sqlite")
             processing = FailOnceProcessing()
             manager = RunLifecycleProcessingManager(
-                BaseLifecycle(), processing, SimpleNamespace(database=FakeDB([])), store)
+                BaseLifecycle(), processing, SimpleNamespace(database=FakeDB([], [
+                    {"artifact_id": "PARSE-RETRY", "state": "published"}])), store)
             with self.assertRaisesRegex(RuntimeError, "synthetic_parser_failure"):
                 await manager.process_acquired_run("RUN-RETRY", actor="operator")
             failed = await store.get("RUN-RETRY")
@@ -115,6 +122,19 @@ class LifecycleProcessingTests(unittest.IsolatedAsyncioTestCase):
                 [event["to_state"] for event in retried["events"]],
                 ["parsing_running", "failed", "parsing_running", "review_pending"],
             )
+
+
+    async def test_review_completion_rejects_missing_or_unpublished_artifacts(self):
+        with tempfile.TemporaryDirectory() as root:
+            store = SQLiteProcessingLifecycleStore(Path(root) / "processing.sqlite")
+            artifact_db = FakeDB([], [{"artifact_id": "PARSE-1", "state": "published"}])
+            manager = RunLifecycleProcessingManager(
+                BaseLifecycle(), FakeProcessing(),
+                SimpleNamespace(database=artifact_db), store)
+            await manager.process_acquired_run("RUN-MISSING", actor="operator")
+            with self.assertRaisesRegex(ProcessingLifecycleError, "parse_artifacts_not_published"):
+                await manager.complete_human_review(
+                    "RUN-MISSING", reviewer_id="reviewer", reason="check artifact integrity")
 
     async def test_wrong_base_stage_is_rejected(self):
         with tempfile.TemporaryDirectory() as root:
