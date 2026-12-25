@@ -9,19 +9,19 @@ V6 adds a durable quarantine protocol for corrupt content-addressed snapshot obj
 3. In a SQLite `BEGIN IMMEDIATE` transaction it confirms the publication is corrupt, confirms no unexpired task lease exists, and inserts one durable `prepared` quarantine intent. The unique publication ID prevents duplicate intents.
 4. It creates an exclusive same-filesystem hard link at the deterministic quarantine destination (`link` fails if the destination already exists), fsyncs the destination directory, then unlinks the original name and fsyncs the source directory.
 5. It marks the intent `quarantined` only after the source name is removed.
-6. If the process crashes after hard-link creation but before source unlink or state finalization, reconciliation verifies that source and destination are the same inode and have the recorded hash, then safely completes the unlink and state transition.
+6. If the process crashes after hard-link creation but before source unlink or state finalization, reconciliation verifies that source and destination are the same inode and have the recorded hash, then safely completes the unlink and state transition. If the source name was already unlinked before the crash, it verifies the destination hash and finalizes the database state.
 
 ## Safety properties
 - Original corrupt bytes are preserved; quarantine is not deletion.
 - The target is deterministic per publication and cannot be overwritten by a second publication intent.
 - An active task lease blocks quarantine.
 - A changed source or mismatched destination fails closed.
-- If both source and destination exist, recovery reports a conflict instead of deleting either.
+- If both source and destination exist, recovery only removes the source name when both names resolve to the same device/inode and the destination matches the recorded hash; otherwise it preserves both and reports a conflict.
 - Independent processes serialize intent creation through SQLite.
 - Repeated reconciliation is idempotent for completed intents.
 
 ## Limits and explicit non-guarantees
-- SQLite and filesystem rename are not one distributed transaction; the durable intent bridges the crash boundary.
+- SQLite and filesystem operations are not one distributed transaction; the durable intent bridges the crash boundary.
 - Same-filesystem hard-link support is required. Cross-device moves and filesystems that disallow hard links fail closed.
 - Exclusive hard-link creation prevents overwriting an existing destination. Recovery only removes a duplicate source name when source and destination are proven to be the same inode and match the recorded hash.
 - This is single-host/shared-SQLite-file coordination, not multi-host distributed locking.
@@ -30,4 +30,4 @@ V6 adds a durable quarantine protocol for corrupt content-addressed snapshot obj
 - Existing publication reconciliation and quarantine require an operator-triggered invocation; no background daemon is implied.
 
 ## Tests
-Synthetic local fixtures cover quarantine byte preservation, crash recovery after intent creation, crash recovery after exclusive hard-link creation but before source unlink, destination collision without overwrite, active-lease blocking, and two independent processes racing to quarantine the same publication.
+Synthetic local fixtures cover quarantine byte preservation, crash recovery after intent creation, after exclusive hard-link creation but before source unlink, and after source unlink but before SQLite state commit; destination collision without overwrite, active-lease blocking, and two independent processes racing to quarantine the same publication.
