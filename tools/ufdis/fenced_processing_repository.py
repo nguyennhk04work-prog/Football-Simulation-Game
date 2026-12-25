@@ -244,12 +244,17 @@ class FencedProcessingRepository:
 
             metadata = json.loads(row["metadata_json"])
             if row["state"] == "finalized":
-                event = db.execute("""SELECT event_id FROM ufdis_run_lifecycle_events
-                    WHERE run_id=? AND to_state='finalized' ORDER BY event_id LIMIT 1""",
-                    (lease.run_id,)).fetchone()
-                if event is None:
+                events = db.execute("""SELECT metadata_json FROM ufdis_run_lifecycle_events
+                    WHERE run_id=? AND to_state='finalized' ORDER BY event_id""",
+                    (lease.run_id,)).fetchall()
+                if not events:
                     raise RuntimeError("finalized_run_event_missing")
+                if len(events) != 1:
+                    raise RuntimeError("finalized_run_event_projection_conflict")
                 outcome = metadata.get("runOutcome", "completed")
+                event_metadata = json.loads(events[0]["metadata_json"])
+                if event_metadata.get("runOutcome") != outcome:
+                    raise RuntimeError("finalized_run_event_projection_conflict")
                 return {"run_id": lease.run_id, "state": "finalized",
                         "run_outcome": outcome, "already_finalized": True}
 
