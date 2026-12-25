@@ -106,7 +106,7 @@ class DiscoveryEngineTests(unittest.IsolatedAsyncioTestCase):
             ))[0]
             engine = SourceDiscoveryEngine([good, bad], intake, per_provider_concurrency=1)
             counts = await engine.discover([query])
-            self.assertEqual(counts["provider_query_attempts"], 1)
+            self.assertEqual(counts["provider_query_attempts"], 2)
             self.assertEqual(counts["observations"], 1)
             self.assertEqual(counts["provider_failures"], 1)
             self.assertEqual(len(good.calls), 1)
