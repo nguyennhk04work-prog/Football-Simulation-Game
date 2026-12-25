@@ -265,20 +265,39 @@ void testRuntimeDribbleCommandStartsBallCarry() {
 
 void testRuntimeGoalAndMatchFlow() {
     MatchState state=makeState();
-    state.ball.sphere.center={9.9,0.0,1.0}; state.ball.velocity={12.0,0.0,0.0};
-    MatchRuntimeConfig cfg{}; cfg.goals.push_back({1U,10.0,1,3.66,2.44});
-    cfg.halfDurationSeconds=1.0/60.0; cfg.fullTimeSeconds=2.0/60.0;
-    auto first=advanceMatch(state,2.0/60.0,{},cfg);
+    MatchRuntimeConfig cfg{};
+    cfg.goals.push_back({1U,10.0,1,3.66,2.44});
+    cfg.halfDurationSeconds=1.0/60.0;
+    cfg.fullTimeSeconds=2.0/60.0;
+
+    const auto initialized=initializeMatch(state,0U,cfg);
+    expect(initialized.pendingRestart &&
+        initialized.pendingRestart->awardedTeamId==0U,
+        "fresh match begins with the recorded first-half kickoff team");
+    MatchState firstHalf=restartMatch(initialized,state.players[0].id,cfg);
+    firstHalf.ball.sphere.center={9.9,0.0,1.0};
+    firstHalf.ball.velocity={12.0,0.0,0.0};
+
+    const auto first=advanceMatch(firstHalf,2.0/60.0,{},cfg);
     expect(first.substepsExecuted==1U,"simulation stops immediately at half-time");
     expect(first.goalEvents.size()==1U,"goal crossing emits event");
     expect(first.state.score.team0==1U,"goal increments correct score");
     expect(first.state.period==MatchPeriod::HalfTime,"first half enters half-time");
-    auto paused=advanceMatch(first.state,1.0,{},cfg);
+    const auto paused=advanceMatch(first.state,1.0,{},cfg);
     expect(paused.substepsExecuted==0U,"match pauses at half-time");
-    auto second=resumeSecondHalf(paused.state);
-    expect(!second.pendingRestart,
-        "goal at the half boundary does not create a redundant kickoff");
-    auto full=advanceMatch(second,1.0/60.0,{},cfg);
+
+    auto second=resumeSecondHalf(paused.state,cfg);
+    expect(second.pendingRestart &&
+        second.pendingRestart->type==MatchRestartType::Kickoff &&
+        second.pendingRestart->awardedTeamId==1U,
+        "second half creates kickoff for the team that did not start the match");
+    for(std::size_t i=0U;i<11U;++i)
+        second.players[i].motion.position={-20.0,static_cast<double>(i)*4.0};
+    second=restartMatch(second,state.players[11].id,cfg);
+    expect(!second.pendingRestart && second.possession.playerId==state.players[11].id,
+        "second-half kickoff is executable after legal player placement");
+
+    const auto full=advanceMatch(second,1.0/60.0,{},cfg);
     expect(full.state.period==MatchPeriod::FullTime,"second half reaches full-time");
     expect(full.state.outcome==MatchOutcome::Team0Win,"full-time result selects winner");
 }
