@@ -50,6 +50,9 @@ private:
     TUniquePtr<footballsim::GameplayLoopState> LoopState;
     TMap<uint64, TWeakObjectPtr<AFootballSimPlayerPawn>> PlayerActors;
     footballsim::PlayerInputSnapshot HumanInput;
+    // World time accepted by the subsystem but not yet submitted to the Core.
+    // Keeping this remainder bounds per-frame work without discarding hitch time.
+    double PendingWorldDeltaSeconds = 0.0;
     uint64 HumanPlayerId = 1U;
     uint64 SelectedPassReceiverId = 0U;
     double ShotAimX = 52.5;
