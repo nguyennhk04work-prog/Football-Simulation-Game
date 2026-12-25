@@ -74,6 +74,57 @@ void testKickoffOwnershipAndSecondHalfTransition() {
         "second-half transition cannot execute twice");
 }
 
+void testMatchPeriodBoundariesDiscardHalfTimeBacklogAndFreezeFullTime() {
+    MatchState state = makeState();
+    MatchRuntimeConfig config{};
+    config.fixedStepSeconds = 1.0 / 60.0;
+    config.maxSubstepsPerAdvance = 8U;
+    config.halfDurationSeconds = 0.01;
+    config.fullTimeSeconds = 0.04;
+
+    const auto initialized = initializeMatch(state, 0U, config);
+    const auto firstHalf = restartMatch(initialized, state.players[0].id, config);
+    const auto halfTime = advanceMatch(firstHalf, 3.0 / 60.0, {}, config);
+    expect(halfTime.substepsExecuted == 1U,
+        "first-half simulation stops immediately at halftime");
+    expect(halfTime.state.period == MatchPeriod::HalfTime,
+        "configured first-half duration enters halftime");
+    expect(halfTime.state.accumulatedSeconds > 0.0,
+        "unprocessed frame time is retained when halftime interrupts a catch-up batch");
+
+    const auto paused = advanceMatch(halfTime.state, 1.0, {}, config);
+    expect(paused.substepsExecuted == 0U,
+        "halftime does not advance simulation");
+    near(paused.state.timeSeconds, halfTime.state.timeSeconds,
+        "halftime keeps the match clock frozen");
+
+    const auto secondHalf = resumeSecondHalf(paused.state, config);
+    expect(secondHalf.period == MatchPeriod::SecondHalf,
+        "halftime resumes into the second half");
+    near(secondHalf.accumulatedSeconds, 0.0,
+        "second-half transition discards stale first-half accumulator backlog");
+    expect(secondHalf.pendingRestart &&
+        secondHalf.pendingRestart->awardedTeamId == 1U,
+        "second-half kickoff is awarded to the opposite team");
+
+    const auto kickoff = restartMatch(secondHalf, state.players[11].id, config);
+    const auto fullTime = advanceMatch(kickoff, 2.0 / 60.0, {}, config);
+    expect(fullTime.substepsExecuted == 2U,
+        "second half advances only its newly supplied fixed steps");
+    expect(fullTime.state.period == MatchPeriod::FullTime,
+        "configured full-time duration ends the match");
+    expect(fullTime.state.outcome == MatchOutcome::Draw,
+        "full-time records the correct draw outcome");
+
+    const auto frozen = advanceMatch(fullTime.state, 5.0, {}, config);
+    expect(frozen.substepsExecuted == 0U,
+        "full-time prevents any further gameplay simulation");
+    near(frozen.state.timeSeconds, fullTime.state.timeSeconds,
+        "full-time keeps the match clock frozen");
+    expect(frozen.state.outcome == MatchOutcome::Draw,
+        "full-time outcome remains stable after additional elapsed time");
+}
+
 void testRosterValidationRequiresElevenPerTeam() {
     MatchState state = makeState();
     state.players.pop_back();
@@ -668,6 +719,7 @@ void testSentOffPlayerCannotMoveOrTakeRestart() {
 }
 int main() {
     testKickoffOwnershipAndSecondHalfTransition();
+    testMatchPeriodBoundariesDiscardHalfTimeBacklogAndFreezeFullTime();
     testRosterValidationRequiresElevenPerTeam();
     testFixedStepAndBacklogAreDeterministic();
     testPlayerCommandAdvancesMotion();

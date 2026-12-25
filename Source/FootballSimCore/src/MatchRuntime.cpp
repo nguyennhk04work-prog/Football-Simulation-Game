@@ -809,6 +809,9 @@ MatchState resumeSecondHalf(const MatchState& state, const MatchRuntimeConfig& c
         throw std::invalid_argument("cannot resume second half while another restart is pending");
     MatchState resumed = state;
     resumed.period = MatchPeriod::SecondHalf;
+    // Any unprocessed first-half wall-clock backlog must not leak into the
+    // second half after the halftime break.
+    resumed.accumulatedSeconds = 0.0;
     MatchRestart kickoff{};
     kickoff.type = MatchRestartType::Kickoff;
     kickoff.awardedTeamId = static_cast<std::uint8_t>(1U - *state.firstHalfKickoffTeamId);
