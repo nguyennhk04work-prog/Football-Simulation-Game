@@ -1,0 +1,21 @@
+{
+  "$schemaFile": "evidence_record.schema.json",
+  "schemaVersion": "1.0.0",
+  "evidenceId": "evidence-example",
+  "subjectType": "player",
+  "subjectId": "player-example-001",
+  "claim": "Illustrative source claim for schema fixture only.",
+  "source": {
+    "sourceType": "official_record",
+    "publisher": "Example publisher",
+    "locator": "https://example.org/source-record",
+    "publicationDate": null,
+    "eventDate": null,
+    "accessedAt": "2026-12-24T00:00:00Z",
+    "scopeNote": "Synthetic fixture, not a real evidence source."
+  },
+  "confidence": "provisional",
+  "reviewStatus": "unreviewed",
+  "reviewerId": null,
+  "notes": "Synthetic CI fixture."
+}

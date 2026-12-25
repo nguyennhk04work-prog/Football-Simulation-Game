@@ -1,0 +1,184 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "urn:football-simulation-game:card-seasons:card-family:1.0.0",
+  "title": "Card Family Registry Entry",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schemaVersion",
+    "familyId",
+    "canonicalCode",
+    "displayName",
+    "registryStatus",
+    "identityLayer",
+    "entityScope",
+    "purposeStatement",
+    "gameplayEffectPolicy",
+    "approval"
+  ],
+  "properties": {
+    "schemaVersion": {
+      "const": "1.0.0"
+    },
+    "familyId": {
+      "type": "string",
+      "minLength": 1
+    },
+    "canonicalCode": {
+      "type": "string",
+      "pattern": "^[A-Z][A-Z0-9_]{1,15}$"
+    },
+    "displayName": {
+      "type": "string",
+      "minLength": 2
+    },
+    "registryStatus": {
+      "enum": [
+        "example_only",
+        "proposed_for_review",
+        "approved_for_release",
+        "deprecated",
+        "blocked"
+      ]
+    },
+    "identityLayer": {
+      "enum": [
+        "player_season_profile",
+        "manager_season_profile",
+        "card_variant",
+        "presentation_only"
+      ]
+    },
+    "entityScope": {
+      "enum": [
+        "player",
+        "manager",
+        "both"
+      ]
+    },
+    "purposeStatement": {
+      "type": "string",
+      "minLength": 20
+    },
+    "eligibleScopes": {
+      "type": "array",
+      "items": {
+        "enum": [
+          "season",
+          "competition",
+          "tournament",
+          "tenure",
+          "event"
+        ]
+      }
+    },
+    "eligibilityRules": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      }
+    },
+    "exclusions": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      }
+    },
+    "evidenceRequirements": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      }
+    },
+    "gameplayEffectPolicy": {
+      "const": "profile_identity_only_no_family_bonus"
+    },
+    "approval": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "decisionReference",
+        "ownerApproved"
+      ],
+      "properties": {
+        "decisionReference": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "ownerApproved": {
+          "type": "boolean"
+        },
+        "approvedAt": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "format": "date-time"
+        },
+        "reviewerId": {
+          "type": [
+            "string",
+            "null"
+          ]
+        }
+      }
+    },
+    "version": {
+      "type": "integer",
+      "minimum": 1
+    }
+  },
+  "allOf": [
+    {
+      "if": {
+        "properties": {
+          "registryStatus": {
+            "const": "approved_for_release"
+          }
+        }
+      },
+      "then": {
+        "properties": {
+          "approval": {
+            "properties": {
+              "ownerApproved": {
+                "const": true
+              },
+              "decisionReference": {
+                "type": "string",
+                "minLength": 1
+              }
+            }
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "registryStatus": {
+            "enum": [
+              "example_only",
+              "proposed_for_review",
+              "blocked",
+              "deprecated"
+            ]
+          }
+        }
+      },
+      "then": {
+        "properties": {
+          "approval": {
+            "properties": {
+              "ownerApproved": {
+                "const": false
+              }
+            }
+          }
+        }
+      }
+    }
+  ]
+}
