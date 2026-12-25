@@ -56,6 +56,23 @@ def fixtures() -> dict[str, dict]:
             "schemaVersion": "1.0.0", "candidateId": "CAND-FIXTURE-001", "entityType": "player",
             "sourceIdentity": {"sourceId": "SRC-FIXTURE-001", "sourceRecordId": "provider-player-1"},
             "displayName": "Synthetic Player", "sourceSnapshotId": "sha256:fixture", "status": "source_candidate"
+        },
+        "provider-registry.schema.json": {
+            "schemaVersion": "1.0.0",
+            "providers": [{
+                "providerId": "fixture.search",
+                "enabled": True,
+                "priority": 10,
+                "capabilities": {
+                    "countries": ["ENG"], "competitions": ["Premier League"],
+                    "seasons": ["2026/27"], "entityTypes": ["player"],
+                    "claimTypes": ["squad_list_membership"], "languages": ["en"]
+                },
+                "maxConcurrency": 2,
+                "resultLimit": 10,
+                "quotaProfileId": "fixture.quota",
+                "circuitPolicyId": "fixture.circuit"
+            }]
         }
     }
 
