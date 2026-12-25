@@ -1,0 +1,143 @@
+"""Lease-owned lifecycle orchestration for the UFDIS parse/review stage.
+
+The manager acquires one run lease, supervises renewal while parsing runs, and
+uses the same SQLite lease authority to fence lifecycle transitions. Snapshot
+processing receives the lease and must use LeaseFencedParseArtifactStore.
+"""
+from __future__ import annotations
+
+import asyncio
+from contextlib import suppress
+from typing import Any
+
+from .fenced_processing_repository import FencedProcessingRepository
+from .lifecycle_processing import (
+    ProcessingLifecycleError,
+    RunLifecycleProcessingManager,
+    _now,
+)
+from .processing_lease import (
+    ProcessingLeaseError,
+    ProcessingLeaseHeartbeat,
+    SQLiteProcessingLeaseStore,
+)
+
+
+class LeaseManagedRunLifecycleProcessingManager(RunLifecycleProcessingManager):
+    """Run parse/review under a durable lease and fenced SQLite transitions."""
+
+    def __init__(
+        self,
+        lifecycle_manager: Any,
+        processing_runner: Any,
+        artifact_store: Any,
+        processing_store: Any,
+        lease_store: SQLiteProcessingLeaseStore,
+        *,
+        worker_id: str,
+        ttl_seconds: float = 60,
+        heartbeat_interval_seconds: float | None = None,
+    ) -> None:
+        super().__init__(lifecycle_manager, processing_runner, artifact_store, processing_store)
+        if not worker_id.strip():
+            raise ValueError("processing_worker_id_required")
+        lifecycle_path = lifecycle_manager.store.database_path
+        processing_path = processing_store.path
+        artifact_path = artifact_store.database.path
+        if not (lifecycle_path == processing_path == artifact_path == lease_store.path):
+            raise ValueError("lifecycle_artifact_processing_and_lease_databases_must_match")
+        self.lease_store = lease_store
+        self.worker_id = worker_id
+        self.ttl_seconds = ttl_seconds
+        self.heartbeat_interval_seconds = heartbeat_interval_seconds
+        self.fenced_repository = FencedProcessingRepository(
+            lease_store, processing_path, artifact_path)
+
+    async def process_acquired_run(
+        self,
+        run_id: str,
+        *,
+        actor: str,
+        reason: str = "replay_persisted_snapshots",
+    ) -> dict:
+        base = await self.lifecycle.store.get(run_id)
+        if base is None or base["state"] != "acquisition_completed":
+            raise ProcessingLifecycleError("run_must_be_acquisition_completed")
+
+        lease = await self.lease_store.acquire(
+            run_id, self.worker_id, ttl_seconds=self.ttl_seconds)
+        heartbeat = ProcessingLeaseHeartbeat(
+            self.lease_store,
+            lease,
+            ttl_seconds=self.ttl_seconds,
+            interval_seconds=self.heartbeat_interval_seconds,
+        )
+        await heartbeat.start()
+        stage_started = False
+        try:
+            await asyncio.to_thread(
+                self.fenced_repository.begin_lifecycle,
+                lease,
+                actor=actor,
+                reason=reason,
+                now=_now(),
+            )
+            stage_started = True
+
+            # Parsing is synchronous. Running it in a worker thread keeps the
+            # event loop available for heartbeat renewals.
+            artifacts = await asyncio.to_thread(
+                self.processing_runner.process_persisted_run,
+                run_id=run_id,
+                lease=lease,
+            )
+            await heartbeat.assert_healthy()
+            artifact_ids = [item["artifactId"] for item in artifacts]
+            await asyncio.to_thread(
+                self.fenced_repository.transition_lifecycle,
+                lease,
+                expected_state="parsing_running",
+                target_state="review_pending",
+                actor=actor,
+                reason="snapshot_replay_and_parse_completed",
+                metadata={"artifactIds": artifact_ids},
+                now=_now(),
+            )
+            await heartbeat.stop()
+            await self.lease_store.release(heartbeat.lease)
+            return await self.processing_store.get(run_id)
+        except BaseException as exc:
+            # A failed or superseded lease must never write a failure transition.
+            if stage_started:
+                with suppress(Exception):
+                    await heartbeat.assert_healthy()
+                    await asyncio.to_thread(
+                        self.fenced_repository.transition_lifecycle,
+                        heartbeat.lease,
+                        expected_state="parsing_running",
+                        target_state="failed",
+                        actor="system",
+                        reason="snapshot_parse_failed",
+                        metadata={
+                            "failureType": type(exc).__name__,
+                            "failureMessage": str(exc),
+                        },
+                        now=_now(),
+                    )
+            with suppress(Exception):
+                await heartbeat.stop()
+            with suppress(ProcessingLeaseError):
+                await self.lease_store.release(heartbeat.lease)
+            raise
+
+    async def complete_human_review(
+        self,
+        run_id: str,
+        *,
+        reviewer_id: str,
+        reason: str,
+    ) -> dict:
+        # Human review remains a separate, explicit human action. It is not
+        # performed under the processing worker lease.
+        return await super().complete_human_review(
+            run_id, reviewer_id=reviewer_id, reason=reason)
