@@ -99,6 +99,10 @@ void testMatchPeriodBoundariesDiscardHalfTimeBacklogAndFreezeFullTime() {
         "halftime keeps the match clock frozen");
 
     const auto secondHalf = resumeSecondHalf(paused.state, config);
+    MatchState secondHalfPrepared = secondHalf;
+    for (std::size_t i = 0U; i < 11U; ++i)
+        secondHalfPrepared.players[i].motion.position =
+            {-20.0, static_cast<double>(i) * 4.0};
     expect(secondHalf.period == MatchPeriod::SecondHalf,
         "halftime resumes into the second half");
     near(secondHalf.accumulatedSeconds, 0.0,
@@ -107,7 +111,7 @@ void testMatchPeriodBoundariesDiscardHalfTimeBacklogAndFreezeFullTime() {
         secondHalf.pendingRestart->awardedTeamId == 1U,
         "second-half kickoff is awarded to the opposite team");
 
-    const auto kickoff = restartMatch(secondHalf, state.players[11].id, config);
+    const auto kickoff = restartMatch(secondHalfPrepared, state.players[11].id, config);
     const auto fullTime = advanceMatch(kickoff, 2.0 / 60.0, {}, config);
     expect(fullTime.substepsExecuted == 2U,
         "second half advances only its newly supplied fixed steps");
@@ -138,7 +142,11 @@ void testFullTimeResolvesEveryMatchOutcome() {
         state.timeSeconds = config.halfDurationSeconds;
         state.score = {team0, team1};
         const auto secondHalf = resumeSecondHalf(state, config);
-        const auto kickoff = restartMatch(secondHalf, state.players[11].id, config);
+        MatchState prepared = secondHalf;
+        for (std::size_t i = 0U; i < 11U; ++i)
+            prepared.players[i].motion.position =
+                {-20.0, static_cast<double>(i) * 4.0};
+        const auto kickoff = restartMatch(prepared, state.players[11].id, config);
         const auto result = advanceMatch(kickoff, 1.0 / 60.0, {}, config);
         expect(result.state.period == MatchPeriod::FullTime,
             "score scenario reaches full-time");
