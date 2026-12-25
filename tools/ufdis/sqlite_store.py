@@ -124,6 +124,33 @@ class SQLiteCheckpointStore:
                         updated_at = excluded.updated_at
                 """, (key, value, utc_now()))
 
+    async def set_if_lease_owned(self, key: str, value: str | None, *,
+                                 run_id: str, task_id: str, owner_id: str,
+                                 generation: int) -> bool:
+        return await asyncio.to_thread(
+            self._set_if_lease_owned, key, value, run_id, task_id, owner_id, generation)
+
+    def _set_if_lease_owned(self, key: str, value: str | None, run_id: str,
+                            task_id: str, owner_id: str, generation: int) -> bool:
+        import time
+        with self.database.connect() as db:
+            db.execute("BEGIN IMMEDIATE")
+            lease = db.execute("""SELECT 1 FROM ufdis_task_leases
+                WHERE run_id=? AND task_id=? AND owner_id=? AND generation=?
+                  AND lease_expires_at>?""",
+                (run_id, task_id, owner_id, generation, time.time())).fetchone()
+            if lease is None:
+                return False
+            if value is None:
+                db.execute("DELETE FROM ufdis_checkpoints WHERE checkpoint_key=?", (key,))
+            else:
+                db.execute("""INSERT INTO ufdis_checkpoints
+                    (checkpoint_key,checkpoint_value,updated_at) VALUES(?,?,?)
+                    ON CONFLICT(checkpoint_key) DO UPDATE SET
+                    checkpoint_value=excluded.checkpoint_value,
+                    updated_at=excluded.updated_at""", (key, value, utc_now()))
+            return True
+
 
 class SQLiteRunLedger:
     """Append-only run/attempt history plus a queryable current task projection."""
