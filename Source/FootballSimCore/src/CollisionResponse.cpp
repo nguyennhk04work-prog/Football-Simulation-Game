@@ -29,7 +29,7 @@ void validateInverseMass(double inverseMass) {
     }
 }
 
-void validateContact(const ContactGeometry& contact) {
+[[nodiscard]] ContactGeometry validateAndNormalizeContact(const ContactGeometry& contact) {
     if (!contact.normal.isFinite() || !contact.point.isFinite() ||
         !std::isfinite(contact.penetration) || contact.penetration < 0.0) {
         throw std::invalid_argument("contact geometry must be finite with non-negative penetration");
@@ -38,6 +38,16 @@ void validateContact(const ContactGeometry& contact) {
     if (!std::isfinite(normalLength) || std::abs(normalLength - 1.0) > 1e-6) {
         throw std::invalid_argument("contact normal must be unit length");
     }
+    ContactGeometry normalized = contact;
+    normalized.normal = {
+        contact.normal.x / normalLength,
+        contact.normal.y / normalLength,
+        contact.normal.z / normalLength
+    };
+    if (!normalized.normal.isFinite()) {
+        throw std::invalid_argument("contact normal cannot be normalized");
+    }
+    return normalized;
 }
 
 }  // namespace
@@ -50,7 +60,7 @@ CollisionImpulseResult resolveNormalImpulse(
 ) {
     validateInverseMass(first.inverseMass);
     validateInverseMass(second.inverseMass);
-    validateContact(contact);
+    const ContactGeometry unitContact = validateAndNormalizeContact(contact);
     if (!first.velocity.isFinite() || !second.velocity.isFinite() ||
         !std::isfinite(restitution) || restitution < 0.0 || restitution > 1.0) {
         throw std::invalid_argument("velocities must be finite and restitution must be in [0, 1]");
@@ -63,7 +73,7 @@ CollisionImpulseResult resolveNormalImpulse(
     }
 
     const Vec3 relativeVelocity = subtract(first.velocity, second.velocity);
-    const double normalSpeed = dot(relativeVelocity, contact.normal);
+    const double normalSpeed = dot(relativeVelocity, unitContact.normal);
     // A non-negative value means the pair is stationary along or separating on the normal.
     if (normalSpeed >= 0.0) {
         return result;
@@ -74,7 +84,7 @@ CollisionImpulseResult resolveNormalImpulse(
         throw std::overflow_error("normal impulse magnitude overflowed");
     }
 
-    const Vec3 impulse = multiply(contact.normal, impulseMagnitude);
+    const Vec3 impulse = multiply(unitContact.normal, impulseMagnitude);
     result.firstVelocity = add(first.velocity, multiply(impulse, first.inverseMass));
     result.secondVelocity = subtract(second.velocity, multiply(impulse, second.inverseMass));
     if (!result.firstVelocity.isFinite() || !result.secondVelocity.isFinite()) {
@@ -95,7 +105,7 @@ CollisionImpulseResult resolveFrictionImpulse(
 ) {
     validateInverseMass(first.inverseMass);
     validateInverseMass(second.inverseMass);
-    validateContact(contact);
+    const ContactGeometry unitContact = validateAndNormalizeContact(contact);
     if (!first.velocity.isFinite() || !second.velocity.isFinite() ||
         !std::isfinite(normalImpulseMagnitude) || normalImpulseMagnitude < 0.0 ||
         !std::isfinite(frictionCoefficient) || frictionCoefficient < 0.0) {
@@ -109,8 +119,8 @@ CollisionImpulseResult resolveFrictionImpulse(
     }
 
     const Vec3 relativeVelocity = subtract(first.velocity, second.velocity);
-    const double normalSpeed = dot(relativeVelocity, contact.normal);
-    const Vec3 tangentVelocity = subtract(relativeVelocity, multiply(contact.normal, normalSpeed));
+    const double normalSpeed = dot(relativeVelocity, unitContact.normal);
+    const Vec3 tangentVelocity = subtract(relativeVelocity, multiply(unitContact.normal, normalSpeed));
     const double tangentSpeed = tangentVelocity.length();
     if (!std::isfinite(tangentSpeed) || tangentSpeed <= 1e-12) {
         return result;
@@ -142,7 +152,7 @@ PositionalCorrectionResult computePositionalCorrection(
 ) {
     validateInverseMass(firstInverseMass);
     validateInverseMass(secondInverseMass);
-    validateContact(contact);
+    const ContactGeometry unitContact = validateAndNormalizeContact(contact);
     if (!std::isfinite(penetrationSlop) || penetrationSlop < 0.0 ||
         !std::isfinite(correctionPercentage) ||
         correctionPercentage < 0.0 || correctionPercentage > 1.0) {
@@ -161,8 +171,8 @@ PositionalCorrectionResult computePositionalCorrection(
     }
 
     const double correctionMagnitude = correctionPercentage * excessPenetration / inverseMassSum;
-    result.firstOffset = multiply(contact.normal, correctionMagnitude * firstInverseMass);
-    result.secondOffset = multiply(contact.normal, -correctionMagnitude * secondInverseMass);
+    result.firstOffset = multiply(unitContact.normal, correctionMagnitude * firstInverseMass);
+    result.secondOffset = multiply(unitContact.normal, -correctionMagnitude * secondInverseMass);
     if (!result.firstOffset.isFinite() || !result.secondOffset.isFinite() ||
         !std::isfinite(correctionMagnitude)) {
         throw std::overflow_error("positional correction overflowed");
