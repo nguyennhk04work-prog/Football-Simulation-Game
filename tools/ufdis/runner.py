@@ -45,6 +45,7 @@ class AcquisitionRunner:
         backoff_base_seconds: float = 0.05,
         max_retry_delay_seconds: float = 30.0,
         run_ledger: Any | None = None,
+        provenance_store: Any | None = None,
     ) -> None:
         if max_concurrency < 1 or per_publisher_concurrency < 1:
             raise ValueError("concurrency_limits_must_be_positive")
@@ -59,6 +60,7 @@ class AcquisitionRunner:
         self.backoff_base_seconds = backoff_base_seconds
         self.max_retry_delay_seconds = max_retry_delay_seconds
         self.run_ledger = run_ledger
+        self.provenance_store = provenance_store
 
     async def _finish_result(self, request: AcquisitionRequest, result: TaskResult) -> TaskResult:
         if self.run_ledger is not None:
@@ -79,6 +81,10 @@ class AcquisitionRunner:
         if request.source_id != adapter.source_id or request.publisher_id != adapter.publisher_id:
             raise ValueError("request_adapter_source_mismatch")
 
+        # Bind the immutable provider configuration before any acquisition work.
+        if self.provenance_store is not None:
+            await asyncio.to_thread(self.provenance_store.bind_run, request.run_id)
+
         checkpoint_key = f"{request.source_id}:{request.task_id}"
         checkpoint = await self.checkpoints.get(checkpoint_key)
         snapshots: list[SnapshotDescriptor] = []
@@ -97,6 +103,13 @@ class AcquisitionRunner:
                     request.run_id, request.task_id, 1, "preflight_failed",
                     error_code=type(exc).__name__, detail={"message": str(exc)},
                 )
+            if self.provenance_store is not None:
+                await self.provenance_store.record_provider_attempt(
+                    request.run_id, adapter.adapter_id, "preflight_failed",
+                    error_code=type(exc).__name__,
+                    detail={"sourceId": request.source_id, "publisherId": request.publisher_id,
+                            "message": str(exc)},
+                )
                 await self.run_ledger.finish_task(
                     request.run_id, request.task_id, "preflight_failed",
                     result={"errorCode": type(exc).__name__, "message": str(exc)},
@@ -114,6 +127,14 @@ class AcquisitionRunner:
                             error_code=page.error_code,
                             detail={"checkpoint": checkpoint, "locator": page.locator,
                                     "warnings": list(page.warnings)},
+                        )
+                    if self.provenance_store is not None:
+                        await self.provenance_store.record_provider_attempt(
+                            request.run_id, adapter.adapter_id, page.status.value,
+                            query_id=request.task_id, error_code=page.error_code,
+                            detail={"sourceId": request.source_id, "publisherId": request.publisher_id,
+                                    "attemptNumber": attempts, "checkpoint": checkpoint,
+                                    "locator": page.locator, "warnings": list(page.warnings)},
                         )
                     if page.status != FetchStatus.RETRYABLE_FAILURE:
                         break
@@ -134,10 +155,15 @@ class AcquisitionRunner:
 
                 pages += 1
                 if page.content is not None:
-                    snapshots.append(self.snapshot_store.put(
+                    descriptor = self.snapshot_store.put(
                         source_id=request.source_id, run_id=request.run_id,
                         content=page.content, content_type=page.content_type, locator=page.locator,
-                    ))
+                    )
+                    snapshots.append(descriptor)
+                    if self.provenance_store is not None:
+                        await self.provenance_store.link_snapshot(
+                            request.run_id, descriptor.snapshot_id, request.source_id
+                        )
 
                 # Persist only after the page content is durably stored.
                 if page.next_checkpoint is not None:
