@@ -17,3 +17,10 @@ The current runner has per-instance semaphores, not cross-process task leases. T
 
 ## Validation
 Tests use synthetic adapters and temporary SQLite/filesystem stores only. No live source collection or external API calls.
+
+
+## CI validation
+- Push run #166 (ID `51710512181`): SUCCESS on exact HEAD `befc67d2fc57126ffa2537c1b9fde9c5ef7b21aa`.
+- Pull-request run #167 (ID `51710518821`): SUCCESS on the same exact HEAD.
+- Both schema validation and all UFDIS unit tests passed (92 tests at this increment).
+- Earlier run #164 failed because the initial assertion expected two task-attempt rows although the interrupted first page plus the resumed two-page execution correctly produced three. The assertion was corrected to three; the exact latest HEAD passed both CI events.
