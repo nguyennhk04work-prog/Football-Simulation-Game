@@ -220,3 +220,23 @@ DOC-120 `docs/DOC-120_INITIAL_SEASON_DATA_SCOPE_REGISTER_V1.md` operationalizes 
 
 
 DOC-121 `docs/DOC-121_OFFICIAL_SOURCE_REGISTER_2026_27.md` records the official league source discovery anchors for the five DEC-024 competitions. These are dynamic discovery/provenance sources, not a verified roster dataset; every captured claim still requires timestamped evidence and review.
+
+
+## 16. Parallel and batch execution architecture — DOC-127 (2026-12-25)
+
+DOC-127 supersedes the serial execution assumption for collection and candidate triage, while preserving every evidence, approval and image gate above.
+
+- Execute five independent league workstreams concurrently: Premier League, La Liga, Bundesliga, Serie A and Ligue 1. Arsenal remains a QA pilot, not a blocker for the other four leagues.
+- Keep source-specific adapters separate. A shared manifest/run ledger records scope, cutoff, source policy, adapter version, retrieval time, snapshot hash, checkpoint, retry and failure state.
+- Preserve immutable raw snapshots separately from normalized candidates and reviewed claims. Parser corrections create new normalized outputs; changed source content creates new snapshots.
+- Normalize and deduplicate in bulk. Generate source-native identity crosswalk candidates, but never mint canonical IDs from name matching or an automated confidence score.
+- Route batch-review-ready records to sampled/stratified review; route conflicts, ambiguous identities, legal registration claims, source anomalies and material tactical claims to exception review.
+- One source failure or source-quality hold must not block unrelated leagues or clubs. Partial coverage must remain explicit; unknown denominators must be reported as UNKNOWN.
+- DOC-127's first code artifact is a deterministic JSONL snapshot-to-triage processor. It is not a live crawler and does not establish factual truth. Live source adapters require source-specific endpoint, terms, rate-limit and reproducibility checks.
+- DOC-120 unresolved cutoff and eligibility rules remain blockers for affected approval claims.
+- No change to OVR, attributes, DNA, traits, gameplay, runtime or physics. The ten genuine preview images remain blocked until data-completion acceptance; mass optimization remains blocked until the user accepts those ten previews.
+
+Implementation references:
+- `docs/DOC-127_PARALLEL_BULK_INGESTION_AND_EXCEPTION_REVIEW_PIPELINE_V1.md`
+- `tools/card_seasons/triage_bulk_source_records.py`
+- `tools/card_seasons/tests/test_bulk_source_triage.py`
