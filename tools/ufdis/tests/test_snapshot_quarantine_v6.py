@@ -54,6 +54,45 @@ class SnapshotQuarantineV6Tests(unittest.IsolatedAsyncioTestCase):
     async def asyncTearDown(self):
         self.temp.cleanup()
 
+    async def test_constructor_rejects_preexisting_symlink_quarantine_directory(self):
+        import os
+        root = self.root / "symlink-root"
+        root.mkdir()
+        outside = self.root / "outside-quarantine"
+        outside.mkdir()
+        try:
+            (root / "quarantine").symlink_to(outside, target_is_directory=True)
+        except (OSError, NotImplementedError) as exc:
+            self.skipTest(f"symlinks unavailable: {exc}")
+        with self.assertRaisesRegex(RuntimeError, "quarantine_directory_not_real_directory"):
+            SnapshotQuarantine(self.db, root)
+        self.assertEqual(list(outside.iterdir()), [])
+
+    async def test_reconcile_rejects_quarantine_directory_replaced_by_symlink(self):
+        import os
+        real_directory = self.store.root / "quarantine-real"
+        self.manager.quarantine_root.rename(real_directory)
+        outside = self.root / "outside-replacement"
+        outside.mkdir()
+        try:
+            self.manager.quarantine_root.symlink_to(outside, target_is_directory=True)
+        except (OSError, NotImplementedError) as exc:
+            real_directory.rename(self.manager.quarantine_root)
+            self.skipTest(f"symlinks unavailable: {exc}")
+        with self.db.connect() as db:
+            db.execute("""INSERT INTO ufdis_snapshot_quarantines
+                (quarantine_id,publication_id,original_path,quarantine_path,
+                 expected_sha256,observed_sha256,state,created_at,updated_at)
+                VALUES(?,?,?,?,?,?,'prepared','now','now')""",
+                ("qid-parent-symlink", self.publication_id, str(self.path),
+                 str(self.manager.quarantine_root / "escaped.quarantine"),
+                 hashlib.sha256(self.content).hexdigest(),
+                 hashlib.sha256(b"corrupt payload").hexdigest()))
+        result = await self.manager.reconcile()
+        self.assertEqual(result, {"quarantined": 0, "deferred_or_conflicted": 1})
+        self.assertTrue(self.path.exists())
+        self.assertEqual(list(outside.iterdir()), [])
+
     async def test_quarantine_directory_entries_are_fsynced_on_startup(self):
         import os
         fresh_root = self.root / "fresh-snapshot-root"
