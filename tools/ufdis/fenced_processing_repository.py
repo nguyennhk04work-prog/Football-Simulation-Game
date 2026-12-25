@@ -228,6 +228,9 @@ class FencedProcessingRepository:
         """
         if not actor.strip() or not reason.strip():
             raise ValueError("run_finalization_metadata_required")
+        allowed_outcomes = {"completed", "partial", "failed"}
+        if run_outcome is not None and run_outcome not in allowed_outcomes:
+            raise ValueError("run_outcome_invalid")
 
         allowed_from = {
             "discovery_completed", "acquisition_completed",
@@ -253,6 +256,8 @@ class FencedProcessingRepository:
                     raise RuntimeError("finalized_run_event_projection_conflict")
                 outcome = metadata.get("runOutcome", "completed")
                 event_metadata = json.loads(events[0]["metadata_json"])
+                if outcome not in allowed_outcomes:
+                    raise RuntimeError("finalized_run_event_projection_conflict")
                 if event_metadata.get("runOutcome") != outcome:
                     raise RuntimeError("finalized_run_event_projection_conflict")
                 if run_outcome is not None and run_outcome != outcome:
