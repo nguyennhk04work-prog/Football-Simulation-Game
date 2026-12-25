@@ -512,6 +512,16 @@ void UFootballSimMatchSubsystem::Tick(const float DeltaTime)
     // deterministically on the next subsystem tick instead of leaving the
     // match permanently paused on pendingRestart.
     ExecutePendingKickoff();
+    if (MatchState->pendingRestart)
+    {
+        // Non-kickoff set pieces are not auto-resolved yet. Keep the match
+        // frozen without accumulating wall-clock or fixed-step backlog.
+        SynchronizePresentation();
+        Team0Score = static_cast<int32>(MatchState->score.team0);
+        Team1Score = static_cast<int32>(MatchState->score.team1);
+        MatchTimeSeconds = static_cast<float>(MatchState->timeSeconds);
+        return;
+    }
 
     footballsim::GameplayLoopConfig Config{}; Config.maxCatchUpSteps=8U;
     Config.maxFrameDeltaSeconds=0.25; Config.runtime.gravityAcceleration=9.81;
