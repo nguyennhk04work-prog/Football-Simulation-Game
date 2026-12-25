@@ -51,8 +51,8 @@ class SnapshotQuarantine:
                     SELECT RAISE(ABORT, 'snapshot_quarantine_in_progress');
                 END;
                 CREATE TRIGGER IF NOT EXISTS ufdis_quarantine_blocks_lease_reclaim
-                BEFORE UPDATE OF owner_id ON ufdis_task_leases
-                WHEN NEW.owner_id <> OLD.owner_id
+                BEFORE UPDATE OF owner_id, generation ON ufdis_task_leases
+                WHEN (NEW.owner_id <> OLD.owner_id OR NEW.generation <> OLD.generation)
                   AND EXISTS (
                     SELECT 1 FROM ufdis_snapshot_quarantines q
                     JOIN ufdis_snapshot_publications p USING(publication_id)
