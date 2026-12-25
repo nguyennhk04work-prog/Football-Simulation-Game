@@ -409,7 +409,7 @@ class SQLiteRunLedger:
                 return False
             publication = db.execute("""SELECT 1 FROM ufdis_snapshot_publications
                 WHERE run_id=? AND task_id=? AND generation=? AND snapshot_id=?
-                  AND state='pending'""",
+                  AND state IN ('pending','published')""",
                 (run_id, task_id, generation, snapshot_id)).fetchone()
             if publication is None:
                 return False
@@ -423,7 +423,8 @@ class SQLiteRunLedger:
                     checkpoint_value=excluded.checkpoint_value,
                     updated_at=excluded.updated_at""", (checkpoint_key,checkpoint_value,now))
             db.execute("""UPDATE ufdis_snapshot_publications SET state='published', updated_at=?
-                WHERE run_id=? AND task_id=? AND generation=? AND snapshot_id=? AND state='pending'""",
+                WHERE run_id=? AND task_id=? AND generation=? AND snapshot_id=?
+                  AND state IN ('pending','published')""",
                 (now,run_id,task_id,generation,snapshot_id))
             return True
 
