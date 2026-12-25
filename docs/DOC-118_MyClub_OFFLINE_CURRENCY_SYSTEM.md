@@ -6,7 +6,7 @@
 - **Phiên bản:** 0.2.0
 - **Trạng thái:** ĐỀ XUẤT THIẾT KẾ — CHỜ PROJECT OWNER DUYỆT; CHƯA CÓ THÔNG SỐ CÂN BẰNG
 - **Phạm vi:** MyClub Offline — trải nghiệm xây dựng/sưu tập đội hình theo mô hình Ultimate Team, toàn bộ đối thủ do AI điều khiển.
-- **Căn cứ:** DOC-013 / DEC-017, DEC-022, DEC-023; DOC-117 / DEC-029 (đang được ghi nhận trong PR #96 Draft).
+- **Căn cứ:** DOC-013 / DEC-017, DEC-022, DEC-023; DOC-117 / DEC-029 (đang được ghi nhận trong PR #96 Draft); Season Card System đã chốt SS theo từng năm từ 2006 đến hiện tại, TOTY và TOTS tách riêng theo từng năm.
 - **Nguyên tắc:** Không thay thế hoặc tự sửa bất kỳ quyết định đã duyệt nào. Mọi nội dung ngoài DEC hiện hành trong tài liệu này là đề xuất, không phải quyết định.
 
 ## 1. Mục tiêu thiết kế
@@ -296,3 +296,101 @@ Không được chốt số lượng thưởng, tỷ lệ, giá, giới hạn, c
 ### 13.6 Lịch sử phiên bản
 
 - **0.2.0 — 2026-12-25:** Bổ sung nguyên tắc đồng bộ tiền tệ/phần thưởng với toàn bộ sáu mode theo DEC-029; tách ví MyClub khỏi kinh tế Career và các mode khác; quy định adapter và chống farm. Không thay đổi quyết định kinh tế đã duyệt và không chốt thông số cân bằng.
+
+
+## 14. Đồng bộ với Season Card System (bổ sung v0.3.0)
+
+### 14.1 Nguyên tắc nền tảng
+
+Currency, Rewards, Objectives/Missions và Season Card System phải dùng chung định danh dữ liệu mùa thẻ và cùng tham chiếu một nguồn dữ liệu cầu thủ/thẻ có kiểm soát. Không được xây nhiệm vụ/phần thưởng bằng cách tự tạo một biến thể thẻ không tồn tại trong Season Card catalog.
+
+Các quyết định Season Card đã chốt phải được bảo toàn:
+- SS có phạm vi từng năm từ 2006 đến hiện tại.
+- TOTY và TOTS là hai nhóm riêng biệt, phân tách theo từng năm.
+- Không gộp TOTY/TOTS thành một loại chung; không tự thay đổi phạm vi năm.
+- Việc một cầu thủ có thẻ thuộc mùa/nhóm nào phải dựa trên record đã được xác minh trong dữ liệu Season Card, không suy luận từ OVR hoặc danh tiếng cầu thủ.
+
+### 14.2 Hợp đồng định danh Season Card
+
+Mọi nhiệm vụ, phần thưởng, cửa hàng, Scout catalog hoặc entitlement có liên quan đến thẻ mùa phải tham chiếu định danh ổn định tối thiểu:
+- Player ID.
+- Season Card ID / Card Variant ID.
+- Card family/type (SS, TOTY, TOTS hoặc nhóm khác đã được phê duyệt).
+- Season year.
+- Data provenance / verification status.
+- Catalog/schema version.
+
+Các trường trên là yêu cầu hợp đồng dữ liệu; tên field triển khai cuối cùng do Architecture/Data sessions chuẩn hóa. Không dùng tên cầu thủ hiển thị làm khóa định danh duy nhất.
+
+Reward grant phải tham chiếu đúng Card ID và catalog version. Nếu record chưa xác minh, thiếu dữ liệu hoặc không còn tương thích, hệ thống phải từ chối cấp thẻ và trả lỗi có thể truy vết; không tự tạo bản thay thế.
+
+### 14.3 Liên kết Objectives & Missions với mùa thẻ
+
+Các nhóm mục tiêu có thể được thiết kế (đều là đề xuất, chưa duyệt nội dung cụ thể):
+- Collection objectives: thu thập các thẻ thuộc một năm hoặc một card family.
+- Squad objectives: xây dựng đội hình có điều kiện về mùa thẻ, nhưng phải kiểm tra đúng Card ID.
+- Match objectives: sử dụng cầu thủ/thẻ đủ điều kiện trong trận thuộc mode được chỉ định.
+- Milestone objectives: hoàn tất mốc sưu tập hoặc tiến trình theo mùa.
+- Event objectives: hoàn thành thử thách theo chủ đề Season Card đang được bật trong nội dung game.
+- Career objectives: chỉ liên kết thẻ mùa nếu Career mode có thiết kế tương ứng; không tự đưa MyClub card inventory vào Career.
+
+Mỗi objective phải khai báo:
+- Mode scope và save/profile scope.
+- Season year, card family và tập Card ID được phép (nếu có).
+- Điều kiện tính tiến trình: sở hữu, đưa vào đội hình, ra sân hay hoàn thành trận.
+- Có tính cầu thủ dự bị/đội hình phụ hay không.
+- Quy tắc khi thẻ bị quy đổi, chuyển khỏi đội hình hoặc không còn sở hữu.
+- Thời điểm khóa tiến trình và entitlement duy nhất cho phần thưởng.
+
+Không được mặc định “sở hữu thẻ” tương đương “đã sử dụng thẻ trong trận”. Các điều kiện này phải là loại objective tách biệt.
+
+### 14.4 Liên kết Rewards với Season Card
+
+Reward catalog có thể tham chiếu:
+- Season Card cụ thể đã được xác minh.
+- Vật phẩm hỗ trợ sưu tập.
+- Currency đã được cấp quyền cho mode/save tương ứng.
+- Cosmetic hoặc nội dung tiến trình không ảnh hưởng chỉ số thẻ.
+
+Mỗi reward definition cần có reward ID, mode eligibility, season/card references, quantity (nếu áp dụng), entitlement key, catalog version và quy tắc xử lý khi người chơi đã sở hữu phần thưởng đó.
+
+Với phần thưởng là Season Card:
+- Cấp đúng Card ID, không chỉ cấp tên cầu thủ.
+- Kiểm tra duplicate theo quy tắc Card ID đã định nghĩa.
+- Nếu trùng, xử lý theo duplicate policy đã được phê duyệt; không tự động đổi thành Scout Fragments nếu chưa có quyết định về tỷ lệ và quyền quy đổi.
+- Không tự chọn một mùa khác khi Card ID mục tiêu không hợp lệ.
+- Phần thưởng đã claim phải idempotent qua load, restore và xử lý lại event.
+
+### 14.5 Mùa thẻ, sự kiện và vòng đời nội dung offline
+
+- Event có thể giới thiệu mục tiêu/phần thưởng xoay quanh một Season Card year hoặc family, nhưng không tạo ra card record mới ngoài catalog.
+- Các nội dung mùa có thể được đóng gói sẵn trong bản game hoặc content update; MyClub Offline phải tiếp tục hoạt động khi không có server.
+- Nếu event có thời hạn, cần định nghĩa rõ thời gian dựa trên clock nào, hành vi khi người chơi offline qua thời hạn, và quyền claim đã đạt trước khi kết thúc.
+- Không xóa thẻ đã sở hữu chỉ vì event/mùa nội dung kết thúc.
+- Không tự đặt tỷ lệ xuất hiện, giá, số lượng thẻ phát hành, hoặc thời điểm phát hành Season Card.
+
+### 14.6 Bản đồ liên kết giữa bốn hệ thống
+
+| Hệ thống | Vai trò | Hợp đồng với Season Card |
+|---|---|---|
+| Currency / Economy | Quản lý tài nguyên và giao dịch | Chỉ chi tiêu cho nội dung Season Card khi payment policy được duyệt; ghi transaction và catalog version |
+| Rewards | Cấp entitlement/thẻ/vật phẩm | Cấp đúng Card ID và chống claim trùng |
+| Objectives / Missions | Đo tiến trình và điều kiện | Tham chiếu year, card family, Card ID và điều kiện sở hữu/sử dụng rõ ràng |
+| Season Card System | Nguồn dữ liệu chuẩn của thẻ mùa | Cung cấp định danh, metadata, trạng thái xác minh và phiên bản catalog |
+
+### 14.7 Ranh giới phê duyệt
+
+Các nội dung sau vẫn CHƯA được chốt bởi phần bổ sung này:
+- Giá/loại tiền để mở Box Draw hoặc nhận Season Card.
+- Tỷ lệ xuất hiện, xác suất, pity parameters và cấu hình pool.
+- Số lượng GP/Event Tokens/Scout Fragments thưởng từ nhiệm vụ.
+- Công thức quy đổi duplicate card sang Scout Fragments.
+- Danh sách objective, điều kiện chi tiết, giới hạn lặp và lịch mùa.
+- Quyền chuyển Season Card hoặc tài nguyên giữa các mode/save.
+- Bất kỳ OVR, attribute, gameplay modifier hoặc bonus nào của thẻ.
+
+Các thông số này cần tài liệu thiết kế và phê duyệt riêng; DOC-118 không được dùng làm căn cứ tự ý chốt chúng.
+
+### 14.8 Lịch sử phiên bản
+
+- **0.3.0 — 2026-12-25:** Bổ sung hợp đồng đồng bộ Currency, Rewards, Objectives/Missions với Season Card System; giữ nguyên SS theo từng năm từ 2006 đến hiện tại và tách TOTY/TOTS theo từng năm; yêu cầu tham chiếu Card ID đã xác minh. Không chốt giá, tỷ lệ, phần thưởng hoặc chỉ số thẻ.
