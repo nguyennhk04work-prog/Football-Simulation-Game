@@ -133,9 +133,9 @@ class SQLiteProcessingLeaseStore:
         now = self.clock()
         with self._connect() as db:
             cur = db.execute("""
-                DELETE FROM ufdis_processing_leases
+                UPDATE ufdis_processing_leases SET expires_at=0, updated_at=?
                 WHERE run_id=? AND worker_id=? AND token=? AND generation=?
                   AND expires_at>?
-            """, (lease.run_id, lease.worker_id, lease.token, lease.generation, now))
+            """, (now, lease.run_id, lease.worker_id, lease.token, lease.generation, now))
             if cur.rowcount != 1:
                 raise ProcessingLeaseError("processing_lease_lost_or_expired")
