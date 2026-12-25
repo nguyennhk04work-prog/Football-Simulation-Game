@@ -8,6 +8,7 @@ from __future__ import annotations
 import asyncio
 import json
 import sqlite3
+from contextlib import contextmanager
 from datetime import datetime, timezone
 from pathlib import Path
 from typing import Any
@@ -70,12 +71,16 @@ class SQLiteRunLifecycleStore:
                     BEGIN SELECT RAISE(ABORT, 'run_lifecycle_event_immutable'); END;
             """)
 
+    @contextmanager
     def _connect(self):
         db = sqlite3.connect(self.database_path, timeout=30, isolation_level=None)
         db.row_factory = sqlite3.Row
         db.execute("PRAGMA foreign_keys=ON")
         db.execute("PRAGMA busy_timeout=30000")
-        return db
+        try:
+            yield db
+        finally:
+            db.close()
 
     async def create(self, run_id: str, metadata: dict[str, Any] | None = None) -> dict:
         return await asyncio.to_thread(self._create, run_id, metadata or {})
@@ -127,6 +132,8 @@ class SQLiteRunLifecycleStore:
                     raise ValueError("run_lifecycle_state_conflict")
                 if to_state not in _TRANSITIONS[current]:
                     raise ValueError(f"run_lifecycle_transition_not_allowed:{current}:{to_state}")
+                if current == "interrupted" and row["resume_state"] and to_state != row["resume_state"]:
+                    raise ValueError("run_lifecycle_resume_stage_mismatch")
                 if row["configuration_snapshot_id"] and snapshot_id and row["configuration_snapshot_id"] != snapshot_id:
                     raise ValueError("run_configuration_snapshot_immutable")
                 resume_state = row["resume_state"]
