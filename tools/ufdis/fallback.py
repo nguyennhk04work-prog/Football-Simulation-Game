@@ -110,6 +110,7 @@ class FallbackSearchResult:
     hits: Sequence[SearchHit]
     selected_provider_id: str
     attempted_provider_ids: tuple[str, ...]
+    failed_provider_attempts: tuple[tuple[str, str], ...] = ()
 
 
 class FallbackSearchProvider:
@@ -160,7 +161,7 @@ class FallbackSearchProvider:
                     continue
                 raise AllProvidersFailed(self.provider_id, failures) from exc
             self.ledger.record(self.provider_id, provider_id, query.query_id, "succeeded")
-            return FallbackSearchResult(tuple(hits), provider_id, tuple(attempted))
+            return FallbackSearchResult(tuple(hits), provider_id, tuple(attempted), tuple(failures))
         raise AllProvidersFailed(self.provider_id, failures)
 
     async def search(self, query: DiscoveryQuery, *, limit: int = 10) -> Sequence[SearchHit]:
