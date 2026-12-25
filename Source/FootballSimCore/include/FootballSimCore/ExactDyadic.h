@@ -90,9 +90,9 @@ struct NumericalResult {
             }
         }
         if (value < 0.0L) significand = -significand;
-        const ExactDyadic exact{
-            std::move(significand), BigInt{exponent - digits}, false};
-        return normalizeExact(exact, limits);
+        return {ExactDyadic{
+            std::move(significand), BigInt{exponent - digits}, false},
+            NumericalError::None};
     } catch (const std::length_error&) {
         return {{}, NumericalError::ResourceLimitExceeded};
     } catch (const std::bad_alloc&) {
