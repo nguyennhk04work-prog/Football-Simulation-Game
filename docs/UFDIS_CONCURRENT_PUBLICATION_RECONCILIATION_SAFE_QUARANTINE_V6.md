@@ -15,7 +15,7 @@ V6 adds a durable quarantine protocol for corrupt content-addressed snapshot obj
 - Original corrupt bytes are preserved; quarantine is not deletion.
 - The target is deterministic per publication and cannot be overwritten by a second publication intent.
 - An active task lease blocks quarantine. A versioned prepared-intent trigger fences both owner changes and generation changes on lease reclaim (including databases that already had the earlier owner-only trigger), including an expired lease reclaimed by the same `owner_id`; heartbeats that retain the generation remain permitted.
-- A changed source, mismatched destination, or symlink at the deterministic quarantine destination fails closed; recovery never mistakes a symlink to the source for the exclusive hard link it created.
+- A changed source, mismatched destination, symlink at the deterministic quarantine destination, or symlink/non-directory quarantine root fails closed; the resolved quarantine directory must remain a direct child of the snapshot root, and this boundary is rechecked before reconciliation filesystem operations.
 - If both source and destination exist, recovery only removes the source name when both names resolve to the same device/inode and the destination matches the recorded hash; otherwise it preserves both and reports a conflict.
 - Independent processes serialize intent creation through SQLite.
 - Repeated reconciliation is idempotent for completed intents.
@@ -30,4 +30,4 @@ V6 adds a durable quarantine protocol for corrupt content-addressed snapshot obj
 - Existing publication reconciliation and quarantine require an operator-triggered invocation; no background daemon is implied.
 
 ## Tests
-Synthetic local fixtures cover quarantine byte preservation, crash recovery after intent creation, after exclusive hard-link creation but before source unlink, after source unlink but before SQLite state commit, and recovery after a destination-directory fsync failure; startup fsync of quarantine directory entries; tampered terminal-object replay rejection; symlink destination rejection; destination collision without overwrite, active-lease blocking, same-owner expired-generation reclaim fencing, unsupported hard links, and two independent processes racing to quarantine the same publication.
+Synthetic local fixtures cover quarantine byte preservation, crash recovery after intent creation, after exclusive hard-link creation but before source unlink, after source unlink but before SQLite state commit, and recovery after a destination-directory fsync failure; startup fsync of quarantine directory entries; tampered terminal-object replay rejection; symlink destination and symlinked-parent rejection; destination collision without overwrite, active-lease blocking, same-owner expired-generation reclaim fencing, unsupported hard links, and two independent processes racing to quarantine the same publication.
