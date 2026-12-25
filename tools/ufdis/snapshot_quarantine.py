@@ -81,7 +81,7 @@ class SnapshotQuarantine:
         if original != canonical or original.parent.parent != self.root:
             raise ValueError("snapshot_path_invalid")
         quarantine_id = hashlib.sha256(str(publication["publication_id"]).encode()).hexdigest()
-        target = (self.quarantine_root / f"{expected}.{quarantine_id}.quarantine").resolve()
+        target = self.quarantine_root / f"{expected}.{quarantine_id}.quarantine"
         if target.parent != self.quarantine_root:
             raise ValueError("quarantine_path_invalid")
         return original, target, expected, quarantine_id
@@ -105,6 +105,8 @@ class SnapshotQuarantine:
                     "SELECT state,observed_sha256 FROM ufdis_snapshot_quarantines WHERE publication_id=?",
                     (publication_id,)).fetchone()
             if existing is not None and existing["state"] == "quarantined" and target.is_file():
+                if target.is_symlink():
+                    raise RuntimeError("quarantine_destination_symlink_conflict")
                 actual = hashlib.sha256(target.read_bytes()).hexdigest()
                 if actual != existing["observed_sha256"]:
                     raise RuntimeError("quarantine_destination_integrity_conflict")
@@ -159,6 +161,8 @@ class SnapshotQuarantine:
             if intent["state"] != "prepared":
                 raise RuntimeError("quarantine_intent_state_invalid")
             original, target = Path(intent["original_path"]), Path(intent["quarantine_path"])
+            if target.is_symlink():
+                raise RuntimeError("quarantine_destination_symlink_conflict")
             if target.exists():
                 actual = hashlib.sha256(target.read_bytes()).hexdigest()
                 if actual != intent["observed_sha256"]:
