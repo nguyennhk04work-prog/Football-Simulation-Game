@@ -220,23 +220,106 @@ class RunLifecycleManager:
         state = await self.store.transition(
             run_id, to_state, expected_state=expected_state, actor=actor,
             reason=reason, metadata=metadata)
-        await self.run_ledger.update_run_manifest(run_id, {
-            "lifecycleState": to_state, **(metadata or {})})
-        if to_state in {"discovery_failed", "acquisition_failed", "failed"}:
-            await self.run_ledger.finish_run(run_id, to_state,
-                manifest_updates={"lifecycleState": to_state, **(metadata or {})})
-        elif to_state == "finalized":
-            await self.run_ledger.finish_run(run_id, "completed",
-                manifest_updates={"lifecycleState": to_state, **(metadata or {})})
+        updates = {"lifecycleState": to_state, **(metadata or {})}
+        if to_state == "finalized":
+            outcome = (metadata or {}).get("runOutcome", "completed")
+            await self.run_ledger.finish_run(run_id, outcome, manifest_updates=updates)
+        else:
+            await self.run_ledger.set_run_status(run_id, to_state, manifest_updates=updates)
         return state
+
+    async def _begin_stage(self, run_id: str, stage: str, *, actor: str, reason: str) -> None:
+        current = await self.store.get(run_id)
+        if current is None:
+            raise KeyError(f"unknown_run:{run_id}")
+        state = current["state"]
+        target = f"{stage}_running"
+        await self.transition(run_id, target, expected_state=state,
+                              actor=actor, reason=reason,
+                              metadata={"stage": stage})
+
+    async def execute_discovery(self, run_id: str, discovery_engine: Any,
+                                queries: Any, *, actor: str = "orchestrator") -> dict:
+        await self._begin_stage(run_id, "discovery", actor=actor, reason="discovery_stage_started")
+        try:
+            result = await discovery_engine.discover(queries, run_id=run_id)
+        except Exception as exc:
+            await self.transition(run_id, "discovery_failed",
+                                  expected_state="discovery_running", actor=actor,
+                                  reason="discovery_stage_failed",
+                                  metadata={"failureType": type(exc).__name__,
+                                            "failureMessage": str(exc)})
+            raise
+        await self.transition(run_id, "discovery_completed",
+                              expected_state="discovery_running", actor=actor,
+                              reason="discovery_stage_completed",
+                              metadata={"discoverySummary": result})
+        return result
+
+    async def execute_acquisition(self, run_id: str, acquisition_runner: Any,
+                                  jobs: Any, *, actor: str = "orchestrator") -> list:
+        await self._begin_stage(run_id, "acquisition", actor=actor,
+                                reason="acquisition_stage_started")
+        try:
+            results = await acquisition_runner.run_many(jobs)
+        except Exception as exc:
+            await self.transition(run_id, "acquisition_failed",
+                                  expected_state="acquisition_running", actor=actor,
+                                  reason="acquisition_stage_failed",
+                                  metadata={"failureType": type(exc).__name__,
+                                            "failureMessage": str(exc)})
+            raise
+        failures = []
+        partial = False
+        for index, result in enumerate(results):
+            if isinstance(result, Exception):
+                failures.append({"index": index, "errorType": type(result).__name__,
+                                 "error": str(result)})
+                continue
+            status = getattr(result.status, "value", str(result.status))
+            if status == "partial":
+                partial = True
+            elif status != "succeeded":
+                failures.append({"index": index, "status": status,
+                                 "errorCode": getattr(result, "error_code", None)})
+        if failures:
+            await self.transition(run_id, "acquisition_failed",
+                                  expected_state="acquisition_running", actor=actor,
+                                  reason="acquisition_tasks_failed",
+                                  metadata={"taskFailures": failures,
+                                            "resultCount": len(results)})
+        else:
+            await self.transition(run_id, "acquisition_completed",
+                                  expected_state="acquisition_running", actor=actor,
+                                  reason="acquisition_stage_completed",
+                                  metadata={"partialResults": partial,
+                                            "resultCount": len(results)})
+        return results
+
+    async def finalize_run(self, run_id: str, *, actor: str, reason: str,
+                           run_outcome: str | None = None) -> dict:
+        current = await self.store.get(run_id)
+        if current is None:
+            raise KeyError(f"unknown_run:{run_id}")
+        outcome = run_outcome or (
+            "partial" if current["metadata"].get("partialResults") else "completed")
+        return await self.transition(
+            run_id, "finalized", expected_state=current["state"],
+            actor=actor, reason=reason, metadata={"runOutcome": outcome})
 
     async def recover_interrupted_runs(self, *, actor: str, reason: str) -> list[dict]:
         recovered = []
         for item in await self.store.list_nonterminal():
             if item["state"] not in {"discovery_running", "acquisition_running"}:
                 continue
-            recovered.append(await self.store.transition(
+            interrupted = await self.store.transition(
                 item["run_id"], "interrupted", expected_state=item["state"],
                 actor=actor, reason=reason,
-                metadata={"recoveryRequired": True, "resumeFrom": item["state"]}))
+                metadata={"recoveryRequired": True, "resumeFrom": item["state"]})
+            await self.run_ledger.set_run_status(
+                item["run_id"], "interrupted",
+                manifest_updates={"lifecycleState": "interrupted",
+                                  "recoveryRequired": True,
+                                  "resumeFrom": item["state"]})
+            recovered.append(interrupted)
         return recovered
