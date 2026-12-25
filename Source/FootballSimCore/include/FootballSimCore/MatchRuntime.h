@@ -158,7 +158,8 @@ struct MatchAdvanceResult {
 // rules, goals and finite pitch boundaries are deliberately outside this slice.
 [[nodiscard]] MatchState initializeMatch(const MatchState& state, std::uint8_t firstHalfKickoffTeamId,
                                          const MatchRuntimeConfig& config = {});
-[[nodiscard]] MatchState resumeSecondHalf(const MatchState& state);
+[[nodiscard]] MatchState resumeSecondHalf(const MatchState& state,
+                                          const MatchRuntimeConfig& config = {});
 [[nodiscard]] MatchState restartMatch(const MatchState& state, std::uint64_t restartPlayerId,
                                      const MatchRuntimeConfig& config = {});
 

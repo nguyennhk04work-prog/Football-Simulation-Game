@@ -799,7 +799,8 @@ MatchState initializeMatch(const MatchState& state, const std::uint8_t firstHalf
     return initialized;
 }
 
-MatchState resumeSecondHalf(const MatchState& state) {
+MatchState resumeSecondHalf(const MatchState& state, const MatchRuntimeConfig& config) {
+    validateConfig(config);
     if (state.period != MatchPeriod::HalfTime)
         throw std::invalid_argument("second half can only resume at half-time");
     if (!state.firstHalfKickoffTeamId || *state.firstHalfKickoffTeamId > 1U)
@@ -811,7 +812,7 @@ MatchState resumeSecondHalf(const MatchState& state) {
     MatchRestart kickoff{};
     kickoff.type = MatchRestartType::Kickoff;
     kickoff.awardedTeamId = static_cast<std::uint8_t>(1U - *state.firstHalfKickoffTeamId);
-    kickoff.position = {0.0, 0.0, state.ball.sphere.radius + 0.01};
+    kickoff.position = {0.0, 0.0, config.groundHeight + state.ball.sphere.radius + 0.01};
     kickoff.timeSeconds = state.timeSeconds;
     resumed.pendingRestart = kickoff;
     resumed.ball.sphere.center = kickoff.position;

@@ -56,7 +56,8 @@ void testKickoffOwnershipAndSecondHalfTransition() {
     firstHalf.pendingRestart.reset();
     firstHalf.timeSeconds = config.halfDurationSeconds;
     firstHalf.period = MatchPeriod::HalfTime;
-    const auto secondHalf = resumeSecondHalf(firstHalf);
+    config.groundHeight = 2.0;
+    const auto secondHalf = resumeSecondHalf(firstHalf, config);
     expect(secondHalf.period == MatchPeriod::SecondHalf,
         "half-time transitions to second half");
     expect(secondHalf.pendingRestart &&
@@ -65,6 +66,8 @@ void testKickoffOwnershipAndSecondHalfTransition() {
         "second-half kickoff is awarded to the opposite team");
     expect(secondHalf.firstHalfKickoffTeamId == 0U,
         "second-half transition preserves first-half kickoff history");
+    near(secondHalf.pendingRestart->position.z, 2.12,
+        "second-half kickoff respects configured ground height");
     near(secondHalf.pendingRestart->timeSeconds, config.halfDurationSeconds,
         "second-half kickoff uses the current match clock");
     throws([&] { (void)resumeSecondHalf(secondHalf); },
