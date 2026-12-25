@@ -109,6 +109,15 @@ class SQLiteParseArtifactStore:
                     BEFORE DELETE ON ufdis_review_events
                     BEGIN SELECT RAISE(ABORT, 'review_event_immutable'); END;
             """)
+            # Forward-only migration; preserve existing append-only triggers.
+            columns = {row["name"] for row in db.execute(
+                "PRAGMA table_info(ufdis_review_events)").fetchall()}
+            if "idempotency_key" not in columns:
+                db.execute("ALTER TABLE ufdis_review_events ADD COLUMN idempotency_key TEXT")
+            db.execute("""CREATE UNIQUE INDEX IF NOT EXISTS
+                idx_ufdis_review_events_idempotency
+                ON ufdis_review_events(queue_item_id,reviewer_id,idempotency_key)
+                WHERE idempotency_key IS NOT NULL""")
 
     def _path_for(self, digest: str) -> Path:
         if len(digest) != 64 or any(c not in "0123456789abcdef" for c in digest):
