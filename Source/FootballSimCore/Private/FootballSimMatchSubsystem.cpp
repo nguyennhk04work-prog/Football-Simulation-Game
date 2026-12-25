@@ -252,7 +252,12 @@ uint64 UFootballSimMatchSubsystem::SelectNextPassReceiver()
 
 APawn* UFootballSimMatchSubsystem::SwitchHumanPlayerToNextActiveTeammate()
 {
-    if (!MatchState.IsValid() || !GetWorld() || PlayerActors.Num()!=22) return nullptr;
+    if (!MatchState.IsValid() || !GetWorld()) return nullptr;
+
+    // Input can arrive before the subsystem's next regular tick. Reconcile the
+    // representation map here rather than treating its raw entry count as proof
+    // that every teammate pawn is ready to possess.
+    EnsurePlayerRepresentations();
     const auto Current=std::find_if(MatchState->players.begin(),MatchState->players.end(),
         [this](const footballsim::MatchPlayerState& P){return P.id==HumanPlayerId&&P.teamId==0U;});
     if(Current==MatchState->players.end()) return nullptr;
@@ -263,7 +268,7 @@ APawn* UFootballSimMatchSubsystem::SwitchHumanPlayerToNextActiveTeammate()
         if(P.teamId!=0U||P.sentOff) continue;
         const auto* Found=PlayerActors.Find(P.id);
         AFootballSimPlayerPawn* Pawn=Found?Found->Get():nullptr;
-        if(!Pawn) continue;
+        if(!Pawn || Pawn->SimulationPlayerId != P.id) continue;
         HumanPlayerId=P.id; HumanInput=footballsim::PlayerInputSnapshot{};
         ShotAimX=52.5; ShotAimY=0.0; ShotAimNormalized=FVector2D::ZeroVector;
         SelectedPassReceiverId=FindDefaultPassReceiver(); SetHumanAimInput(0.0f,0.0f);
