@@ -16,7 +16,7 @@ void UFootballSimMatchSubsystem::Initialize(FSubsystemCollectionBase& Collection
 
 void UFootballSimMatchSubsystem::Deinitialize()
 {
-    bMatchInitialized = false; PlayerActors.Empty(); LoopState.Reset(); MatchState.Reset();
+    bMatchInitialized = false; PendingWorldDeltaSeconds = 0.0; PlayerActors.Empty(); LoopState.Reset(); MatchState.Reset();
     Super::Deinitialize();
 }
 
@@ -426,12 +426,29 @@ void UFootballSimMatchSubsystem::Tick(const float DeltaTime)
     footballsim::GameplayLoopConfig Config{}; Config.maxCatchUpSteps=8U;
     Config.maxFrameDeltaSeconds=0.25; Config.runtime.gravityAcceleration=9.81;
     std::vector<footballsim::ControlledPlayerInput> Inputs{{HumanPlayerId,HumanInput}};
-    double Remaining=static_cast<double>(DeltaTime);
-    while(Remaining>1.0e-9)
+
+    // Queue all elapsed world time, but submit at most one bounded Core frame
+    // per engine tick. The Core's own catch-up limit then caps simulation work
+    // at maxCatchUpSteps; any unsubmitted time remains queued for later ticks.
+    PendingWorldDeltaSeconds += static_cast<double>(DeltaTime);
+    if (!std::isfinite(PendingWorldDeltaSeconds))
     {
-        const double Chunk=FMath::Min(Remaining,Config.maxFrameDeltaSeconds);
+        UE_LOG(LogTemp, Error, TEXT("FootballSim pending world time overflowed; preserving the previous queue."));
+        return;
+    }
+
+    const double MaxWorkSeconds = FMath::Min(
+        Config.maxFrameDeltaSeconds,
+        Config.runtime.fixedStepSeconds * static_cast<double>(Config.maxCatchUpSteps));
+    const double Chunk = FMath::Min(PendingWorldDeltaSeconds, MaxWorkSeconds);
+    if (Chunk > 0.0)
+    {
         const auto Frame=footballsim::advanceGameplayFrame(*MatchState,*LoopState,Chunk,Inputs,0U,Config);
-        *MatchState=Frame.state; *LoopState=Frame.loopState; Remaining-=Chunk;
+        *MatchState=Frame.state;
+        *LoopState=Frame.loopState;
+        PendingWorldDeltaSeconds -= Chunk;
+        if (PendingWorldDeltaSeconds < 1.0e-9)
+            PendingWorldDeltaSeconds = 0.0;
     }
     SynchronizePresentation();
     Team0Score=static_cast<int32>(MatchState->score.team0);
