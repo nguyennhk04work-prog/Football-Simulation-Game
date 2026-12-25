@@ -150,6 +150,40 @@ struct WorkItem {
             continue;
         }
 
+        // For interval-valued coefficients, exact point-sign evaluation is
+        // unavailable. When the derivative enclosure proves strict monotonicity
+        // over this parent interval, a narrow sign-changing probe around its
+        // midpoint can certify a root without selecting scalar coefficients.
+        // Keep this path out of point-coefficient polynomials, whose exact
+        // endpoint handling is already covered above.
+        bool hasIntervalCoefficients = false;
+        for (const auto& coefficient : polynomial) {
+            hasIntervalCoefficients = hasIntervalCoefficients ||
+                coefficient.lower != coefficient.upper;
+        }
+        if (hasIntervalCoefficients && !derivativeEnclosure->containsZero() &&
+            width > config.maximumBracketWidth) {
+            const long double split = item.domain.lower + width * 0.5L;
+            const long double probeRadius = config.maximumBracketWidth * 0.5L;
+            const long double probeLower = std::max(item.domain.lower, split - probeRadius);
+            const long double probeUpper = std::min(item.domain.upper, split + probeRadius);
+            if (probeUpper > probeLower) {
+                const auto probeLeft = evaluatePolynomialInterval(
+                    polynomial, {probeLower, probeLower});
+                const auto probeRight = evaluatePolynomialInterval(
+                    polynomial, {probeUpper, probeUpper});
+                if (!probeLeft || !probeRight) {
+                    return {RootIsolationStatus::Uncertain, probeLower, probeUpper, processed};
+                }
+                const int probeLeftSign = root_isolation_detail::certifiedSign(*probeLeft);
+                const int probeRightSign = root_isolation_detail::certifiedSign(*probeRight);
+                if (probeLeftSign != 0 && probeRightSign != 0 &&
+                    probeLeftSign != probeRightSign) {
+                    return {RootIsolationStatus::RootBracket, probeLower, probeUpper, processed};
+                }
+            }
+        }
+
         if (item.depth >= config.maxDepth || width <= config.maximumBracketWidth) {
             return {RootIsolationStatus::Uncertain, item.domain.lower,
                     item.domain.upper, processed};
