@@ -30,6 +30,19 @@ void testSimpleRootReturnsNarrowBracket() {
            "reported root bracket meets requested width");
 }
 
+void testExactSubdivisionBoundaryRootIsCertified() {
+    const IntervalPolynomial p{{
+        {-0.5L, -0.5L}, {1.0L, 1.0L}, {0.0L, 0.0L},
+        {0.0L, 0.0L}, {0.0L, 0.0L}
+    }};
+    const auto result = isolateEarliestPolynomialRoot(
+        p, {0.0L, 1.0L}, {4096U, 80U, 1.0e-12L});
+    expect(result.status == RootIsolationStatus::RootBracket,
+           "exact root on a dyadic subdivision boundary is certified");
+    expect(result.lower == 0.5L && result.upper == 0.5L,
+           "monotonicity proves the exact boundary root is unique in its interval");
+}
+
 void testPositivePolynomialProvesNoRoot() {
     const IntervalPolynomial p{{
         {1.0L, 1.0L}, {0.0L, 0.0L}, {1.0L, 1.0L},
@@ -101,6 +114,7 @@ void testInvalidConfigurationIsRejected() {
 
 int main() {
     testSimpleRootReturnsNarrowBracket();
+    testExactSubdivisionBoundaryRootIsCertified();
     testPositivePolynomialProvesNoRoot();
     testTangencyReturnsUncertainNotFalseNoRoot();
     testBudgetExhaustionReturnsUncertain();
