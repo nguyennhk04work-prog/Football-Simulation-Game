@@ -11,7 +11,7 @@ class ProviderCapabilities:
     seasons: frozenset[str] = frozenset()
     entity_types: frozenset[str] = frozenset()
     claim_types: frozenset[str] = frozenset()
-    languages: frozenset[str] = frozenset({"en"})
+    languages: frozenset[str] = frozenset()
 
     def supports(self, query: DiscoveryQuery) -> bool:
         dimensions = (
