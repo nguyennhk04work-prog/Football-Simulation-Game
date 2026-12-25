@@ -32,6 +32,17 @@ void testCylinderBodyImpactReturnsBracket() {
             "body impact bracket meets requested width");
         expect(std::abs(result.hit->contact.point.x - 0.25) < 1e-8,
             "body contact point lies on capsule surface");
+        expect(result.hit->intervalContact.has_value(),
+            "body impact publishes interval-enclosed contact geometry");
+        if (result.hit->intervalContact) {
+            const auto& geometry = *result.hit->intervalContact;
+            expect(geometry.normal.x.lower <= 1.0L &&
+                   geometry.normal.x.upper >= 1.0L,
+                "body impact normal enclosure contains analytic normal");
+            expect(geometry.capsuleSurfacePoint.x.lower <= 0.25L &&
+                   geometry.capsuleSurfacePoint.x.upper >= 0.25L,
+                "body impact surface-point enclosure contains analytic point");
+        }
     }
 }
 
@@ -52,6 +63,20 @@ void testEndCapImpactReturnsBracket() {
         expect(std::abs(result.hit->contact.point.x - 0.2) < 1e-8 &&
                std::abs(result.hit->contact.point.z - 1.15) < 1e-8,
             "end-cap contact geometry lies on the spherical cap");
+        expect(result.hit->intervalContact.has_value(),
+            "end-cap impact publishes interval-enclosed contact geometry");
+        if (result.hit->intervalContact) {
+            const auto& geometry = *result.hit->intervalContact;
+            expect(geometry.normal.x.lower <= 1.0L &&
+                   geometry.normal.x.upper >= 1.0L,
+                "end-cap normal enclosure contains analytic normal");
+            expect(geometry.capsuleSurfacePoint.x.lower <= 0.2L &&
+                   geometry.capsuleSurfacePoint.x.upper >= 0.2L,
+                "end-cap surface-point enclosure contains analytic point");
+            expect(geometry.capsuleSurfacePoint.z.lower <= 1.15L &&
+                   geometry.capsuleSurfacePoint.z.upper >= 1.15L,
+                "end-cap surface-point enclosure contains analytic height");
+        }
     }
 }
 
