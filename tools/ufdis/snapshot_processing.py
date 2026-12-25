@@ -5,7 +5,7 @@ AcquisitionRunner. It never fetches, selects an adapter, or approves a source.
 """
 from __future__ import annotations
 
-from dataclasses import asdict, dataclass
+from dataclasses import dataclass
 from typing import Any
 
 from .models import SnapshotDescriptor, TaskResult
