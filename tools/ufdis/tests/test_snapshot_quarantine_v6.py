@@ -85,6 +85,25 @@ class SnapshotQuarantineV6Tests(unittest.IsolatedAsyncioTestCase):
         with self.assertRaisesRegex(RuntimeError, "active_task_lease"):
             await self.manager.quarantine_publication(self.publication_id)
 
+    async def test_prepared_quarantine_intent_fences_new_worker_claim(self):
+        with self.db.connect() as db:
+            db.execute("""INSERT INTO ufdis_snapshot_quarantines
+                (quarantine_id,publication_id,original_path,quarantine_path,
+                 expected_sha256,observed_sha256,state,created_at,updated_at)
+                VALUES(?,?,?,?,?,?,'prepared','now','now')""",
+                ("qid-fence", self.publication_id, str(self.path),
+                 str(self.store.root / "quarantine" / "fenced.quarantine"),
+                 hashlib.sha256(self.content).hexdigest(),
+                 hashlib.sha256(b"corrupt payload").hexdigest()))
+        with self.assertRaisesRegex(Exception, "snapshot_quarantine_in_progress"):
+            await self.ledger.claim_task_lease(
+                "RUN-Q6", "TASK-Q6", "SRC-Q6", "new-worker", 30)
+        result = await self.manager.reconcile()
+        self.assertEqual(result["quarantined"], 1)
+        replacement = await self.ledger.claim_task_lease(
+            "RUN-Q6", "TASK-Q6", "SRC-Q6", "new-worker", 30)
+        self.assertIsNotNone(replacement)
+
     async def test_two_processes_cannot_quarantine_twice(self):
         # The unique publication_id intent is the cross-process serialization point.
         ctx = multiprocessing.get_context("spawn")
