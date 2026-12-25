@@ -30,7 +30,7 @@ Danh mục và thứ tự ưu tiên sáu mode đã được Project Owner phê d
 
 | Hạng mục | Phân loại hiện tại | Căn cứ / giới hạn |
 |---|---|---|
-| Offline-first và local save | ĐÃ DUYỆT | DEC-001, DEC-002; là nguyên tắc nền, không phải một mode cụ thể |
+| MyClub Offline | ĐÃ DUYỆT — ƯU TIÊN 1 | DEC-029; xây dựng/sưu tập đội hình và thi đấu với AI khi offline |\n| Offline-first và local save | ĐÃ DUYỆT | DEC-001, DEC-002; là nguyên tắc nền, không phải một mode cụ thể |
 | Online với bạn bè | ĐÃ DUYỆT — ƯU TIÊN 5 | DEC-015 và DEC-029; vẫn là mở rộng, không làm lõi offline phụ thuộc server |
 | Player / Manager Career | ĐÃ DUYỆT — ƯU TIÊN 4 | DEC-029; roadmap và chi tiết mode tiếp tục được cụ thể hóa |
 | Card collection / Box Draw / Events | NGUYÊN TẮC HỆ THỐNG ĐÃ DUYỆT, CHI TIẾT CÒN MỞ | DEC-016/017/022/023; không coi là mode trận đấu |
@@ -49,14 +49,15 @@ Danh mục và thứ tự ưu tiên sáu mode đã được Project Owner phê d
 Danh mục sáu mode và thứ tự của chúng đã được duyệt theo DEC-029. Các nhóm dưới đây mô tả cách phân lớp, không thay đổi thứ tự ưu tiên:
 
 ### 4.1 Match modes
-- **Quick Match / Exhibition:** trận đơn lẻ, chọn hai đội và thiết lập trận.
+- **MyClub Offline:** mode ưu tiên số 1; xây dựng/sưu tập đội hình và thi đấu với AI khi offline.
+- **Exhibition:** trận đơn lẻ, chọn hai đội và thiết lập trận.
 - **Tournament / Cup:** giải đấu loại trực tiếp hoặc thể thức tùy chọn.
-- **League:** mùa giải theo lịch và bảng xếp hạng độc lập với Career.
+- **Standalone League:** chưa được duyệt là mode riêng; không tự suy ra từ Tournament hoặc Career.
 - **Training / Practice:** tập điều khiển, kỹ năng và tình huống cố định.
 
 ### 4.2 Long-term progression
 - **Manager Career:** quản lý CLB qua nhiều mùa; đội hình, chuyển nhượng, hợp đồng, chấn thương, tài chính, lịch và kết quả.
-- **Player Career:** điều khiển một cầu thủ và phát triển sự nghiệp. Chưa có căn cứ quyết định trong repository; cần quyết định riêng trước khi thiết kế sâu.
+- **Player Career:** điều khiển một cầu thủ và phát triển sự nghiệp; thuộc hạng mục ưu tiên số 4 theo DEC-029, chi tiết gameplay cần đặc tả.
 - **Career/Season hiện tại:** roadmap đã nêu quản lý và mùa giải; cần xác định đây là một mode thống nhất hay nhiều mode liên kết.
 
 ### 4.3 Online extension
@@ -87,13 +88,13 @@ Career/Season cần lớp điều phối ngoài trận đấu: competition calen
 
 ## 6. Các câu hỏi thiết kế còn mở (không làm thay đổi quyết định danh mục)
 
-1. Mode đầu tiên người chơi thấy khi mở game là Quick Match, Career hay một hub?
-2. Có duyệt Quick Match/Exhibition thành mode chính thức không?
+1. MyClub Offline sẽ mở đầu bằng hub tổng hay đi thẳng vào quản lý đội hình?
+2. Flow chọn đội, đội hình và thiết lập trận của Exhibition sẽ như thế nào?
 3. Tournament/Cup và League là mode độc lập hay chỉ là hoạt động trong Career?
-4. Career là Manager Career, Player Career hay chỉ Manager Career?
-5. Training có nằm trong phạm vi bản đầu tiên không?
-6. Friend Match có cần ở bản đầu tiên hay là giai đoạn mở rộng sau?
-7. Có chủ trương Ranked PvP, co-op hoặc matchmaking không? Không mặc định có.
+4. Player Career và Manager Career dùng chung hub/tiến trình hay có flow riêng?
+5. Nội dung và lộ trình mở khóa của Training / Practice là gì?
+6. Phạm vi phiên bản và kiến trúc kết nối của Online với bạn bè sẽ được xác định thế nào, vẫn bảo đảm offline độc lập?
+7. Ranked PvP, co-op và matchmaking công khai không nằm trong phạm vi đã duyệt; chỉ xem xét bằng quyết định mới.
 8. Card collection, Events và Box Draw được truy cập từ hub chung hay tích hợp theo từng mode?
 9. Mode nào phải hoàn toàn offline; dữ liệu nào được đồng bộ khi online?
 10. Thứ tự phát triển và tiêu chí nghiệm thu của từng mode là gì?
@@ -104,7 +105,7 @@ Thứ tự sản phẩm phải tuân thủ DEC-029: MyClub Offline → Exhibitio
 
 ## 8. Tiêu chí nghiệm thu cho từng mode
 
-Mỗi mode khi được duyệt phải có:
+Mỗi mode đã được duyệt phải có đặc tả chi tiết gồm:
 - Mục tiêu người chơi và core gameplay loop.
 - Entry/exit flow, setup và điều kiện kết thúc.
 - Các trạng thái, luật và trường hợp biên.
@@ -122,7 +123,7 @@ Không coi tài liệu thiết kế, CI pass hoặc một trận mô phỏng C++
 - DOC-117 ghi nhận danh mục và thứ tự ưu tiên đã được duyệt theo DEC-029.
 - Các mode ngoài sáu mục được duyệt không được tự ý thêm vào phạm vi.
 - Nếu quyết định mới mâu thuẫn DEC hiện hành, phải tạo decision record mới và liên kết quyết định bị thay thế.
-- Không đưa Ranked PvP, Player Career, esports, live-service, cửa hàng online hoặc online co-op vào phạm vi chỉ dựa trên suy đoán.
+- Không đưa Ranked PvP, esports, live-service, cửa hàng online hoặc online co-op vào phạm vi chỉ dựa trên suy đoán.
 - GitHub là nguồn lưu trữ chính thức; mọi cập nhật phải có version, trạng thái và lịch sử thay đổi.
 
 ## 10. Kết luận
