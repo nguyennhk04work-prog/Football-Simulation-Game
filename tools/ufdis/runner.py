@@ -2,7 +2,7 @@
 from __future__ import annotations
 
 import asyncio
-from typing import Protocol, Sequence
+from typing import Any, Protocol, Sequence
 
 from .adapter import SourceAdapter
 from .models import AcquisitionRequest, FetchStatus, SnapshotDescriptor, TaskResult
@@ -44,6 +44,7 @@ class AcquisitionRunner:
         max_retries: int = 3,
         backoff_base_seconds: float = 0.05,
         max_retry_delay_seconds: float = 30.0,
+        run_ledger: Any | None = None,
     ) -> None:
         if max_concurrency < 1 or per_publisher_concurrency < 1:
             raise ValueError("concurrency_limits_must_be_positive")
@@ -57,6 +58,7 @@ class AcquisitionRunner:
         self.max_retries = max_retries
         self.backoff_base_seconds = backoff_base_seconds
         self.max_retry_delay_seconds = max_retry_delay_seconds
+        self.run_ledger = run_ledger
 
     def _publisher_semaphore(self, publisher_id: str) -> asyncio.Semaphore:
         if publisher_id not in self.publisher_limits:
@@ -75,13 +77,30 @@ class AcquisitionRunner:
         warnings: list[str] = []
         final_status = FetchStatus.SUCCEEDED
 
-        await adapter.preflight(request)
+        if self.run_ledger is not None:
+            await self.run_ledger.start_task(request.run_id, request.task_id, request.source_id)
+        try:
+            await adapter.preflight(request)
+        except Exception as exc:
+            if self.run_ledger is not None:
+                await self.run_ledger.record_attempt(
+                    request.run_id, request.task_id, 1, "preflight_failed",
+                    error_code=type(exc).__name__, detail={"message": str(exc)},
+                )
+            raise
         async with self.global_limit, self._publisher_semaphore(adapter.publisher_id):
             while True:
                 page = None
                 for retry_index in range(self.max_retries + 1):
                     attempts += 1
                     page = await adapter.fetch_page(request, checkpoint)
+                    if self.run_ledger is not None:
+                        await self.run_ledger.record_attempt(
+                            request.run_id, request.task_id, attempts, page.status.value,
+                            error_code=page.error_code,
+                            detail={"checkpoint": checkpoint, "locator": page.locator,
+                                    "warnings": list(page.warnings)},
+                        )
                     if page.status != FetchStatus.RETRYABLE_FAILURE:
                         break
                     if retry_index >= self.max_retries:
