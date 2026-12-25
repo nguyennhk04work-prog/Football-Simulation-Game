@@ -37,9 +37,10 @@ target_include_directories(football_sim_core PUBLIC
     Source/FootballSimCore/include
     ${Boost_INCLUDE_DIRS}
 )
+# Certified interval/CCD arithmetic requires strict IEEE floating-point behavior.
 target_compile_options(football_sim_core PRIVATE
-    $<$<CXX_COMPILER_ID:GNU,Clang>:-Wall;-Wextra;-Wpedantic;-Werror>
-    $<$<CXX_COMPILER_ID:MSVC>:/W4;/WX>
+    $<$<CXX_COMPILER_ID:GNU,Clang>:-Wall;-Wextra;-Wpedantic;-Werror;-fno-fast-math;-ffp-contract=off>
+    $<$<CXX_COMPILER_ID:MSVC>:/W4;/WX;/fp:strict>
 )
 
 enable_testing()
