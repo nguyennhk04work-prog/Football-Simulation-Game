@@ -32,6 +32,35 @@ struct ExactDyadic {
     bool negativeZero{};
 };
 
+
+[[nodiscard]] inline std::size_t exponentBitLength(const BigInt& value) {
+    if (value == 0) return 0U;
+    const BigInt magnitude = value < 0 ? -value : value;
+    return static_cast<std::size_t>(boost::multiprecision::msb(magnitude)) + 1U;
+}
+
+[[nodiscard]] inline bool exponentWithinLimit(const BigInt& value, const ResourceLimits& limits) {
+    return exponentBitLength(value) <= limits.maxExponentBits;
+}
+
+[[nodiscard]] inline std::size_t significandBitLength(const BigInt& value) {
+    if (value == 0) {
+        return 0U;
+    }
+    const BigInt magnitude = value < 0 ? -value : value;
+    return static_cast<std::size_t>(boost::multiprecision::msb(magnitude)) + 1U;
+}
+
+template <typename T>
+struct NumericalResult {
+    T value{};
+    NumericalError error{NumericalError::None};
+
+    [[nodiscard]] bool hasValue() const noexcept {
+        return error == NumericalError::None;
+    }
+};
+
 // Converts a finite binary floating-point value to its exact dyadic form.
 // No decimal formatting or floating-point arithmetic approximation is used.
 [[nodiscard]] inline NumericalResult<ExactDyadic> fromLongDoubleExact(
@@ -70,34 +99,6 @@ struct ExactDyadic {
         return {{}, NumericalError::AllocationFailure};
     }
 }
-
-[[nodiscard]] inline std::size_t exponentBitLength(const BigInt& value) {
-    if (value == 0) return 0U;
-    const BigInt magnitude = value < 0 ? -value : value;
-    return static_cast<std::size_t>(boost::multiprecision::msb(magnitude)) + 1U;
-}
-
-[[nodiscard]] inline bool exponentWithinLimit(const BigInt& value, const ResourceLimits& limits) {
-    return exponentBitLength(value) <= limits.maxExponentBits;
-}
-
-[[nodiscard]] inline std::size_t significandBitLength(const BigInt& value) {
-    if (value == 0) {
-        return 0U;
-    }
-    const BigInt magnitude = value < 0 ? -value : value;
-    return static_cast<std::size_t>(boost::multiprecision::msb(magnitude)) + 1U;
-}
-
-template <typename T>
-struct NumericalResult {
-    T value{};
-    NumericalError error{NumericalError::None};
-
-    [[nodiscard]] bool hasValue() const noexcept {
-        return error == NumericalError::None;
-    }
-};
 
 // Resource-bounded canonicalization for callers that need an explicit
 // failure contract. The input is observed by reference so the API does not
