@@ -8,7 +8,9 @@ from __future__ import annotations
 import asyncio
 import json
 import os
-from typing import Protocol
+from datetime import datetime, timezone
+from email.utils import parsedate_to_datetime
+from typing import Awaitable, Callable, Protocol, Sequence
 from urllib.error import HTTPError, URLError
 from urllib.parse import urlencode
 from urllib.request import Request, urlopen
@@ -21,10 +23,12 @@ class SearchProviderConfigurationError(RuntimeError):
 
 
 class SearchProviderRequestError(RuntimeError):
-    def __init__(self, message: str, *, retryable: bool = False, status_code: int | None = None):
+    def __init__(self, message: str, *, retryable: bool = False, status_code: int | None = None,
+                 retry_after_seconds: float | None = None):
         super().__init__(message)
         self.retryable = retryable
         self.status_code = status_code
+        self.retry_after_seconds = retry_after_seconds
 
 
 class JsonHttpTransport(Protocol):
@@ -44,8 +48,22 @@ class UrllibJsonTransport:
                 payload = response.read()
         except HTTPError as exc:
             retryable = exc.code == 429 or 500 <= exc.code < 600
+            retry_after = None
+            raw_retry_after = exc.headers.get("Retry-After") if exc.headers else None
+            if raw_retry_after:
+                try:
+                    retry_after = max(0.0, float(raw_retry_after))
+                except ValueError:
+                    try:
+                        retry_at = parsedate_to_datetime(raw_retry_after)
+                        if retry_at.tzinfo is None:
+                            retry_at = retry_at.replace(tzinfo=timezone.utc)
+                        retry_after = max(0.0, (retry_at - datetime.now(timezone.utc)).total_seconds())
+                    except (TypeError, ValueError, OverflowError):
+                        retry_after = None
             raise SearchProviderRequestError(
-                f"brave_search_http_{exc.code}", retryable=retryable, status_code=exc.code
+                f"brave_search_http_{exc.code}", retryable=retryable,
+                status_code=exc.code, retry_after_seconds=retry_after,
             ) from exc
         except (URLError, TimeoutError) as exc:
             raise SearchProviderRequestError("brave_search_transport_error", retryable=True) from exc
@@ -105,3 +123,32 @@ class BraveSearchProvider:
                 published_at=published if isinstance(published, str) else None,
             ))
         return hits
+
+
+class RetryPolicySearchProvider:
+    """Bounded retry decorator for transient provider failures; no retries for policy/config errors."""
+
+    def __init__(self, provider, *, max_retries: int = 3, backoff_base_seconds: float = 0.5,
+                 max_retry_delay_seconds: float = 15.0,
+                 sleep: Callable[[float], Awaitable[None]] = asyncio.sleep) -> None:
+        if max_retries < 0 or backoff_base_seconds < 0 or max_retry_delay_seconds < 0:
+            raise ValueError("retry_configuration_invalid")
+        self.provider = provider
+        self.provider_id = provider.provider_id
+        self.max_retries = max_retries
+        self.backoff_base_seconds = backoff_base_seconds
+        self.max_retry_delay_seconds = max_retry_delay_seconds
+        self.sleep = sleep
+
+    async def search(self, query: DiscoveryQuery, *, limit: int = 10) -> Sequence[SearchHit]:
+        for retry_index in range(self.max_retries + 1):
+            try:
+                return await self.provider.search(query, limit=limit)
+            except SearchProviderRequestError as exc:
+                if not exc.retryable or retry_index >= self.max_retries:
+                    raise
+                delay = exc.retry_after_seconds
+                if delay is None:
+                    delay = self.backoff_base_seconds * (2 ** retry_index)
+                await self.sleep(min(max(0.0, delay), self.max_retry_delay_seconds))
+        raise AssertionError("unreachable_retry_state")
