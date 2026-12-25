@@ -60,6 +60,9 @@ class LifecycleStageIntegrationTests(unittest.IsolatedAsyncioTestCase):
             run_id = "RUN-STAGE-E2E-001"
             await manager.create_run(run_id, {"runId": run_id, "purpose": "stage integration"},
                                      actor="test", reason="create integration run")
+            bound_run = await ledger.get_run(run_id)
+            self.assertEqual(bound_run["status"], "configuration_bound")
+            self.assertIsNone(bound_run["finished_at"])
 
             query = DiscoveryQueryPlanner().plan(DiscoveryScope(
                 countries=("ENG",), competitions=("Example League",),
@@ -122,6 +125,11 @@ class LifecycleStageIntegrationTests(unittest.IsolatedAsyncioTestCase):
             self.assertEqual(state["state"], "discovery_failed")
             self.assertEqual(run["status"], "discovery_failed")
             self.assertIsNone(run["finished_at"])
+            finalized = await manager.finalize_run(
+                run_id, actor="test", reason="close failed run")
+            self.assertEqual(finalized["state"], "finalized")
+            final_run = await ledger.get_run(run_id)
+            self.assertEqual(final_run["status"], "failed")
 
 
 if __name__ == "__main__":
