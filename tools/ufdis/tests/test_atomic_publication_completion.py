@@ -60,9 +60,10 @@ class PublicationLifecycleTests(unittest.IsolatedAsyncioTestCase):
             "RUN-PUB", "TASK-PUB", "worker", self.lease["generation"]))
 
     async def test_stale_worker_cannot_complete_task_or_release_new_lease(self):
-        await asyncio.sleep(0.04)
+        await self.ledger.release_task_lease(
+            "RUN-PUB", "TASK-PUB", "worker", self.lease["generation"])
         replacement = await self.ledger.claim_task_lease(
-            "RUN-PUB", "TASK-PUB", "replacement", 30)
+            "RUN-PUB", "TASK-PUB", "SRC-PUB", "replacement", 30)
         self.assertFalse(await self.ledger.finish_task_and_release_lease(
             "RUN-PUB", "TASK-PUB", "succeeded", owner_id="worker",
             generation=self.lease["generation"], result={}))
