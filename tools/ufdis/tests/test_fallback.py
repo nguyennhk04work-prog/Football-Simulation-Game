@@ -45,8 +45,8 @@ class FallbackTests(unittest.IsolatedAsyncioTestCase):
     async def asyncTearDown(self):
         self.tmp.cleanup()
 
-    def governed(self, raw):
-        quota = QuotaGovernedSearchProvider(raw, self.quota, ProviderQuotaPolicy())
+    def governed(self, raw, quota_policy=None):
+        quota = QuotaGovernedSearchProvider(raw, self.quota, quota_policy or ProviderQuotaPolicy())
         breaker = CircuitBreakerSearchProvider(
             quota, self.circuits, CircuitBreakerPolicy(failure_threshold=1, recovery_timeout_seconds=30)
         )
@@ -79,7 +79,7 @@ class FallbackTests(unittest.IsolatedAsyncioTestCase):
 
     async def test_quota_block_falls_back_without_counting_as_provider_failure(self):
         primary = Provider("primary", [[]])
-        primary_guarded = self.governed(primary)
+        primary_guarded = self.governed(primary, ProviderQuotaPolicy(requests_per_day=1))
         await self.quota.reserve("primary", ProviderQuotaPolicy(requests_per_day=1))
         secondary = Provider("secondary", [["secondary-result"]])
         result = await self.router(primary_guarded, self.governed(secondary)).search(self.query)
