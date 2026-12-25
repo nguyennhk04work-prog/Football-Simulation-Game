@@ -53,7 +53,7 @@ class RunnerLedgerTests(unittest.IsolatedAsyncioTestCase):
             self.assertEqual([row["status"] for row in attempts], ["retryable_failure", "succeeded"])
             self.assertEqual(task["status"], "succeeded")
             self.assertEqual(task["attempt_count"], 2)
-            self.assertIn("last-page", task["result_json"])
+            self.assertIn("snapshotIds", task["result_json"])
 
 
 if __name__ == "__main__":
