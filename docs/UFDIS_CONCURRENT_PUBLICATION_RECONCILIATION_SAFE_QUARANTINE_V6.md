@@ -14,7 +14,7 @@ V6 adds a durable quarantine protocol for corrupt content-addressed snapshot obj
 ## Safety properties
 - Original corrupt bytes are preserved; quarantine is not deletion.
 - The target is deterministic per publication and cannot be overwritten by a second publication intent.
-- An active task lease blocks quarantine. A prepared intent fences both owner changes and generation changes on lease reclaim, including an expired lease reclaimed by the same `owner_id`; heartbeats that retain the generation remain permitted.
+- An active task lease blocks quarantine. A versioned prepared-intent trigger fences both owner changes and generation changes on lease reclaim (including databases that already had the earlier owner-only trigger), including an expired lease reclaimed by the same `owner_id`; heartbeats that retain the generation remain permitted.
 - A changed source or mismatched destination fails closed.
 - If both source and destination exist, recovery only removes the source name when both names resolve to the same device/inode and the destination matches the recorded hash; otherwise it preserves both and reports a conflict.
 - Independent processes serialize intent creation through SQLite.
