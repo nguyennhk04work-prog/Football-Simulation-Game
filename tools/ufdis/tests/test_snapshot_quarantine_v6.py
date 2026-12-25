@@ -75,6 +75,17 @@ class SnapshotQuarantineV6Tests(unittest.IsolatedAsyncioTestCase):
             "quarantined": 0, "deferred_or_conflicted": 0})
         self.assertEqual(qid, hashlib.sha256(self.publication_id.encode()).hexdigest())
 
+    async def test_idempotent_replay_rejects_modified_quarantined_bytes(self):
+        await self.manager.quarantine_publication(self.publication_id)
+        target = self.store.root / "quarantine" / (
+            hashlib.sha256(self.content).hexdigest() + "." +
+            hashlib.sha256(self.publication_id.encode()).hexdigest() + ".quarantine")
+        target.write_bytes(b"tampered after quarantine")
+        with self.assertRaisesRegex(RuntimeError, "quarantine_destination_integrity_conflict"):
+            await self.manager.quarantine_publication(self.publication_id)
+        self.assertTrue(target.exists())
+        self.assertEqual(target.read_bytes(), b"tampered after quarantine")
+
     async def test_reconcile_completes_crash_after_intent_before_link_creation(self):
         with self.db.connect() as db:
             db.execute("""INSERT INTO ufdis_snapshot_quarantines
