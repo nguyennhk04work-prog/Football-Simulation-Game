@@ -31,3 +31,7 @@ The runner uses this combined operation after filesystem publication. Pages with
 
 ## Tests
 Synthetic tests cover valid orphan recovery, missing object, corrupt object, active-lease deferral, atomic publication/checkpoint commit, repeated content, and stale-generation rejection.
+
+
+## Lease generation retention
+Lease release and atomic task completion now tombstone the lease row by clearing its owner and expiring it, rather than deleting the row. The generation is retained so the next claim increments the fencing token monotonically. This prevents generation reuse after a normal release/completion cycle.
