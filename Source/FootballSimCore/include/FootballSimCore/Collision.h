@@ -51,6 +51,25 @@ struct SweptSphereHit {
     ContactGeometry contact{};
 };
 
+// Explicit certified-query outcome. Uncertain must never be interpreted as NoHit.
+enum class CCDQueryStatus {
+    Hit,
+    NoHit,
+    Uncertain,
+    InvalidInput
+};
+
+struct CertifiedSweptSphereHit {
+    double timeLowerFraction{};
+    double timeUpperFraction{};
+    ContactGeometry contact{};
+};
+
+struct CertifiedCCDResult {
+    CCDQueryStatus status{CCDQueryStatus::Uncertain};
+    std::optional<CertifiedSweptSphereHit> hit{};
+};
+
 // Sweeps a sphere against a static plane over normalized time [0, 1].
 // The returned normal points from the plane toward the sphere.
 [[nodiscard]] std::optional<SweptSphereHit> sweepSphereAgainstPlane(
@@ -69,6 +88,31 @@ struct SweptSphereHit {
     double durationSeconds,
     double movingRadius,
     const PlaneCollider& plane
+);
+
+// Conservative interval-backed accelerated sphere-plane query. Time bounds are
+// normalized to [0,1]. Uncertain and InvalidInput are explicit non-hit outcomes.
+[[nodiscard]] CertifiedCCDResult queryCertifiedAcceleratedSphereAgainstPlane(
+    const Vec3& startCenter,
+    const Vec3& initialVelocity,
+    const Vec3& acceleration,
+    double durationSeconds,
+    double movingRadius,
+    const PlaneCollider& plane
+);
+
+// Conservative interval-backed accelerated sphere query against a capsule that
+// translates linearly without rotating. Time bounds are normalized to [0,1].
+// Tangencies, unresolved projection-region boundaries and exhausted budgets
+// return Uncertain; callers must not treat that status as NoHit.
+[[nodiscard]] CertifiedCCDResult queryCertifiedAcceleratedSphereAgainstTranslatingCapsule(
+    const Vec3& startCenter,
+    const Vec3& initialVelocity,
+    const Vec3& acceleration,
+    double durationSeconds,
+    double movingRadius,
+    const CapsuleCollider& startCapsule,
+    const Vec3& capsuleVelocity
 );
 
 [[nodiscard]] std::optional<SweptSphereHit> sweepSphereAgainstSphere(
