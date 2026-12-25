@@ -536,18 +536,45 @@ class SQLiteRunLedger:
         await asyncio.to_thread(self._finish_run, run_id, status, manifest_updates or {})
 
     def _finish_run(self, run_id: str, status: str, updates: dict[str, Any]) -> None:
-        now = utc_now()
         with self.database.connect() as db:
-            row = db.execute("SELECT manifest_json FROM ufdis_runs WHERE run_id = ?", (run_id,)).fetchone()
+            db.execute("BEGIN IMMEDIATE")
+            row = db.execute(
+                "SELECT manifest_json, status, finished_at FROM ufdis_runs WHERE run_id = ?",
+                (run_id,),
+            ).fetchone()
             if row is None:
                 raise KeyError(f"unknown_run:{run_id}")
+
             manifest = json.loads(row["manifest_json"])
+            finished_at = row["finished_at"]
+            if finished_at is not None:
+                # A completed ledger row is immutable. Only absent projection
+                # fields may be repaired; conflicting values are corruption.
+                expected = {"status": status, "finishedAt": finished_at, **updates}
+                for key, value in expected.items():
+                    if key in manifest and manifest[key] != value:
+                        raise ValueError("run_finalization_projection_conflict")
+                if row["status"] != status:
+                    raise ValueError("run_finalization_projection_conflict")
+                changed = False
+                for key, value in expected.items():
+                    if key not in manifest:
+                        manifest[key] = value
+                        changed = True
+                if changed:
+                    db.execute(
+                        "UPDATE ufdis_runs SET manifest_json = ?, updated_at = ? WHERE run_id = ?",
+                        (json.dumps(manifest, sort_keys=True), utc_now(), run_id),
+                    )
+                return
+
+            now = utc_now()
             manifest.update(updates)
             manifest["status"] = status
             manifest["finishedAt"] = now
             db.execute("""
                 UPDATE ufdis_runs SET manifest_json = ?, status = ?, finished_at = ?, updated_at = ?
-                WHERE run_id = ?
+                WHERE run_id = ? AND finished_at IS NULL
             """, (json.dumps(manifest, sort_keys=True), status, now, now, run_id))
 
     async def get_run(self, run_id: str) -> dict[str, Any] | None:

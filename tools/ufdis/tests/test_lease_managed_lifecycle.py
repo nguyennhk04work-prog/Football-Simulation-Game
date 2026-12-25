@@ -293,10 +293,23 @@ class LeaseManagedLifecycleTests(unittest.IsolatedAsyncioTestCase):
             class CrashOnceLedger:
                 def __init__(self):
                     self.calls = 0
+                    self.projection = None
+                async def get_run(self, run_id):
+                    return self.projection
                 async def finish_run(self, run_id, status, *, manifest_updates=None):
                     self.calls += 1
                     if self.calls == 1:
                         raise RuntimeError("simulated_crash_after_lifecycle_commit")
+                    finished_at = "2026-12-25T00:00:01Z"
+                    self.projection = {
+                        "status": status,
+                        "finished_at": finished_at,
+                        "manifest": {
+                            "status": status,
+                            "finishedAt": finished_at,
+                            **(manifest_updates or {}),
+                        },
+                    }
 
             ledger = CrashOnceLedger()
             manager.lifecycle.run_ledger = ledger
@@ -309,6 +322,11 @@ class LeaseManagedLifecycleTests(unittest.IsolatedAsyncioTestCase):
             recovered = await manager.finalize_run(
                 "RUN-FINALIZE", actor="recovery-worker", reason="reconcile finalized run")
             self.assertTrue(recovered["already_finalized"])
+            self.assertEqual(ledger.calls, 2)
+            # A further retry sees a complete ledger projection and does not
+            # rewrite it or call finish_run again.
+            await manager.finalize_run(
+                "RUN-FINALIZE", actor="recovery-worker", reason="verify stable projection")
             self.assertEqual(ledger.calls, 2)
             with sqlite3.connect(path) as db:
                 count = db.execute("""SELECT COUNT(*) FROM ufdis_run_lifecycle_events
