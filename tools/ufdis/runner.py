@@ -85,7 +85,9 @@ class AcquisitionRunner:
     async def run(self, adapter: SourceAdapter, request: AcquisitionRequest) -> TaskResult:
         if request.source_id != adapter.source_id or request.publisher_id != adapter.publisher_id:
             raise ValueError("request_adapter_source_mismatch")
-        if self.run_ledger is None or not hasattr(self.run_ledger, "claim_task_lease"):
+        if self.run_ledger is None:
+            return await self._run_claimed(adapter, request, "", 0)
+        if not hasattr(self.run_ledger, "claim_task_lease"):
             raise RuntimeError("durable_task_lease_store_required")
         owner_id = uuid.uuid4().hex
         lease = await self.run_ledger.claim_task_lease(
@@ -102,6 +104,8 @@ class AcquisitionRunner:
 
     async def _renew_task_lease(self, request: AcquisitionRequest,
                                 owner_id: str, generation: int) -> None:
+        if self.run_ledger is None:
+            return
         renewed = await self.run_ledger.heartbeat_task_lease(
             request.run_id, request.task_id, owner_id, generation,
             self.task_lease_seconds)
@@ -209,7 +213,7 @@ class AcquisitionRunner:
                         return await self._finish_result(request, TaskResult(
                             request.task_id, FetchStatus.PERMANENT_FAILURE, tuple(snapshots),
                             pages, attempts, checkpoint, "checkpoint_did_not_advance", tuple(warnings)))
-                    if not await self.run_ledger.owns_task_lease(
+                    if self.run_ledger is not None and not await self.run_ledger.owns_task_lease(
                         request.run_id, request.task_id, lease_owner_id, lease_generation):
                         raise RuntimeError("task_lease_lost_before_checkpoint")
                     await self.checkpoints.set(checkpoint_key, page.next_checkpoint)
