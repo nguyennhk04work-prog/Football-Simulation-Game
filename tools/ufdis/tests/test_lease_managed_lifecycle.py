@@ -270,6 +270,28 @@ class LeaseManagedLifecycleTests(unittest.IsolatedAsyncioTestCase):
                     lease, actor="recovery", reason="validate durable event",
                     run_outcome=None, now="2026-12-25T00:00:02Z")
 
+    async def test_finalized_retry_rejects_conflicting_requested_outcome(self):
+        with tempfile.TemporaryDirectory() as root:
+            path = Path(root) / "shared.sqlite"
+            manager, store, leases = await self._manager(root, SlowProcessing())
+            self._seed_base_finalization(path)
+            now = "2026-12-25T00:00:01Z"
+            with sqlite3.connect(path) as db:
+                db.execute("""UPDATE ufdis_run_lifecycle
+                    SET state='finalized', metadata_json=?, updated_at=?
+                    WHERE run_id='RUN-FINALIZE'""",
+                    ('{"partialResults":false,"runOutcome":"completed"}', now))
+                db.execute("""INSERT INTO ufdis_run_lifecycle_events
+                    (run_id,from_state,to_state,actor,reason,metadata_json,occurred_at)
+                    VALUES('RUN-FINALIZE','acquisition_completed','finalized',
+                           'operator','finalized','{"runOutcome":"completed"}',?)""",
+                    (now,))
+            lease = await leases.acquire("RUN-FINALIZE", "finalizer:test", ttl_seconds=2)
+            with self.assertRaisesRegex(RuntimeError, "finalized_run_outcome_conflict"):
+                manager.fenced_repository.finalize_base_run(
+                    lease, actor="recovery", reason="conflicting retry",
+                    run_outcome="failed", now="2026-12-25T00:00:02Z")
+
     async def test_finalize_requires_review_and_commits_state_with_event(self):
         with tempfile.TemporaryDirectory() as root:
             path = Path(root) / "shared.sqlite"
