@@ -206,3 +206,36 @@ class LeaseManagedRunLifecycleProcessingManager(RunLifecycleProcessingManager):
         finally:
             with suppress(ProcessingLeaseError):
                 await self.lease_store.release(lease)
+
+
+    async def finalize_run(self, run_id: str, *, actor: str, reason: str,
+                           run_outcome: str | None = None) -> dict:
+        """Finalize under the run lease, then reconcile the run-ledger projection.
+
+        If the process crashes after the fenced lifecycle transaction, a later
+        invocation observes the durable finalized event and safely retries the
+        idempotent ledger synchronization.
+        """
+        lease = await self.lease_store.acquire(
+            run_id, f"finalizer:{self.worker_id}", ttl_seconds=self.ttl_seconds)
+        try:
+            result = await _run_thread_to_completion(
+                self.fenced_repository.finalize_base_run,
+                lease,
+                actor=actor,
+                reason=reason,
+                run_outcome=run_outcome,
+                now=_now(),
+            )
+            await self.lifecycle.run_ledger.finish_run(
+                run_id,
+                result["run_outcome"],
+                manifest_updates={
+                    "lifecycleState": "finalized",
+                    "runOutcome": result["run_outcome"],
+                },
+            )
+            return result
+        finally:
+            with suppress(ProcessingLeaseError):
+                await self.lease_store.release(lease)
