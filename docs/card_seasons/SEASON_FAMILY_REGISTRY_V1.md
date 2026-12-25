@@ -1,9 +1,9 @@
-# Season Family Registry v1
+# Season Family Master Registry v1
 
-- Date: 2026-12-24
-- Status: **REVIEW DRAFT — NOT A FINAL RELEASE TAXONOMY**
-- Authority: DOC-011 (PSCIS / Player DNA framework), DOC-116 (Universal Season Identity contract)
-- Owner approval: user approved proceeding with registry design; individual family names, eligibility and release cadence are **not** silently approved.
+- Date: 2026-12-25
+- Status: **FAMILY TAXONOMY APPROVED BY OWNER — RELEASE RULES REMAIN SEPARATE**
+- Authority: explicit owner decision recorded 2026-12-25; DOC-011 (PSCIS / Player DNA framework); DOC-118 (Universal Season Identity contract).
+- Scope of approval: the six family lines and their year-grouping rules below are approved. This does not automatically approve player eligibility, individual card records, source claims, image rights, or release batches.
 
 ## 1. Purpose
 Provide one controlled register for card families and season contexts, separating Player, Player Season Profile, Card Variant and Card Inventory. A family or visual theme must never manufacture sporting ability. Every released card must resolve to an evidence-backed season identity and distinct purpose.
@@ -22,33 +22,42 @@ Provide one controlled register for card families and season contexts, separatin
 | Status | Meaning |
 |---|---|
 | framework_approved | Structural principle approved by an existing decision/document. |
-| example_only | Mentioned as an example in an approved framework; not release approval. |
-| proposed_for_review | Organizational proposal awaiting explicit owner approval. |
-| approved_for_release | Explicitly approved family with eligibility and release rules. |
+| family_taxonomy_approved | Owner has explicitly approved the family line and its high-level grouping rule; detailed eligibility and release execution remain gated. |
+| proposed_for_review | Organizational or operational rule awaiting explicit owner approval. |
+| approved_for_release | Explicitly approved release rule and eligible card batch; not implied by family taxonomy approval. |
 | deprecated | Retained for history; no new releases. |
 | blocked | Cannot proceed until a named dependency is satisfied. |
 
-No item in this draft is approved_for_release unless an existing explicit decision proves it.
+Important: family_taxonomy_approved is a documentation-level approval label. Do not map it to approved_for_release or use it to bypass source, evidence, identity, human-review, artwork or rights gates.
 
-## 4. Family register
-| Family key | Existing token/name | Intended identity scope | Current evidence/status | Approval still required |
-|---|---|---|---|---|
-| SS | SS + ending-year suffix | A player's football-season profile, e.g. SS08 = 2007–08 | example_only in DOC-011; year rule specified by DOC-116 | Complete SS release policy, eligible competitions, profile granularity and cadence. |
-| TOTS | TOTS | Team-of-the-season / season-award context | example_only in DOC-011 | Award authority, selection basis, season/league scope; decide profile vs Card Variant. |
-| UCL | UCL | UEFA Champions League competition context | example_only in DOC-011 | Edition/phase/eligibility and evidence threshold; no automatic peak implication. |
-| WC | WC | FIFA World Cup tournament context | example_only in DOC-011 | Edition, national-team context, match/roster eligibility and profile linkage. |
-| LEG | LEG | Legacy / historical identity context | example_only in DOC-011 | Historical eligibility, evidence threshold; profile scope or release wrapper. |
-| EVT | EVT | Event/release context | example_only in DOC-011 | Event ontology; sporting vs presentation-only events and identity effect. |
+## 4. Approved family register
+| Family key | Year grouping | Intended identity scope | Owner decision |
+|---|---|---|---|
+| SS | Annual season editions, beginning with SS06 and continuing through the current season. The suffix is the ending year of the football season: SS08 = 2007–08. | A player's football-season profile. | family_taxonomy_approved |
+| TOTY | Separate annual edition for each year, using the same two-digit year grouping convention as the SS line. | Team-of-the-Year award context; detailed selection/eligibility policy remains to be specified. | family_taxonomy_approved |
+| TOTS | Separate annual edition for each year, using the same two-digit year grouping convention as the SS line. | Team-of-the-Season award context; detailed selection/eligibility policy remains to be specified. | family_taxonomy_approved |
+| UCL | Separate edition for each year, using the same two-digit year grouping convention as the SS line. | UEFA Champions League competition/edition context. | family_taxonomy_approved |
+| WC | Separate edition for each actual World Cup tournament year; do not generate entries for non-World-Cup years. | World Cup tournament and national-team context. | family_taxonomy_approved |
+| LEG | One independent Legends line; not required to be divided by year. | Historical/legend identity context. | family_taxonomy_approved |
 
-These are the exact examples in DOC-011, not a complete or approved release list. This registry does not add unapproved names such as ICON, FUTURE STARS, TOTY or other families merely because design tokens/UI themes may exist. A visual token is not proof of a domain family.
+### Explicit exclusion
+- EVT is removed from the approved taxonomy. Do not create, ingest, map, or release an EVT family.
+- Event campaigns or limited-time promotions, if ever needed, must be represented as campaign/release metadata outside the six approved card families unless the owner explicitly approves a future taxonomy change.
 
-## 5. Proposed organizational grouping (review only)
-- Historical season context: SS.
-- Competition / tournament / award context: UCL, WC, TOTS.
-- Legacy / event context: LEG, EVT.
+### Year-key safeguards
+- The SS suffix always means the ending year of the football season. Example: SS08 = 2007–08.
+- For TOTY, TOTS and UCL, year suffixes identify the annual edition; the exact edition-to-season mapping must be explicit in source-backed data.
+- WC entries exist only for actual tournament years.
+- The current family taxonomy does not assert that every annual edition already has complete player data or is ready for release.
+- Year and rarity do not confer strength. No family or edition may add OVR or attributes automatically.
 
-This is a navigation aid, not a new taxonomy. Grouping must not change gameplay, profile identity or eligibility.
+## 5. Grouping and release boundary
+- Annual season line: SS.
+- Annual award lines: TOTY, TOTS.
+- Annual competition/tournament lines: UCL, WC (WC only in actual tournament years).
+- Non-annual historical line: LEG.
 
+The six lines are the complete approved family taxonomy at this decision point. This does not authorize additional families, hidden subfamilies, or an EVT replacement under another name.
 ## 6. Required family record
 Every candidate or approved family must populate:
 - family_id (stable, immutable); canonical_code; display_name.
@@ -83,4 +92,4 @@ Do not overwrite either. Before merge/release, assign a unique canonical documen
 - Automated validation rejects unknown or unapproved family codes in production data.
 
 ## 10. Change log
-- v1 (2026-12-24): Initial review registry. Captures only family examples already present in DOC-011; marks them example_only. Adds proposed grouping and records DOC-116 ID collision. No new family is approved.
+- v1 (2026-12-25): Owner-approved family taxonomy: SS, TOTY, TOTS, UCL, WC and LEG. EVT explicitly removed. Annual grouping and WC actual-tournament-year constraint recorded. Detailed eligibility, evidence, and release rules remain separate gates.
