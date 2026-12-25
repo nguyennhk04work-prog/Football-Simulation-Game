@@ -213,6 +213,16 @@ class SnapshotQuarantine:
                 # name the same inode until source unlink completes.
                 os.link(original, target)
                 self._fsync_directory(target.parent)
+                # Re-verify the newly published name after its directory
+                # fsync and before removing the only remaining source name.
+                if target.is_symlink() or not target.is_file():
+                    raise RuntimeError("quarantine_destination_disappeared_or_changed")
+                source_stat = original.stat()
+                target_stat = target.stat()
+                if (source_stat.st_dev, source_stat.st_ino) != (target_stat.st_dev, target_stat.st_ino):
+                    raise RuntimeError("quarantine_source_and_destination_inode_mismatch")
+                if hashlib.sha256(target.read_bytes()).hexdigest() != intent["observed_sha256"]:
+                    raise RuntimeError("quarantine_destination_integrity_conflict")
                 original.unlink()
                 self._fsync_directory(original.parent)
             db.execute("""UPDATE ufdis_snapshot_quarantines
