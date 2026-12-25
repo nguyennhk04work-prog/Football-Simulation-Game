@@ -96,9 +96,15 @@ encloseSphereCapsuleContactGeometry(
     IntervalVector3 axis{}, relative{};
     NumericInterval* axisOut[] = {&axis.x, &axis.y, &axis.z};
     NumericInterval* relativeOut[] = {&relative.x, &relative.y, &relative.z};
+    const bool pointCapsule =
+        start[0]->lower == end[0]->lower && start[0]->upper == end[0]->upper &&
+        start[1]->lower == end[1]->lower && start[1]->upper == end[1]->upper &&
+        start[2]->lower == end[2]->lower && start[2]->upper == end[2]->upper;
     std::optional<NumericInterval> segmentSquared = makeInterval(0.0L, 0.0L);
     for (std::size_t i = 0; i < 3; ++i) {
-        const auto d = intervalSubtract(*end[i], *start[i]);
+        const auto d = pointCapsule
+            ? makeInterval(0.0L, 0.0L)
+            : intervalSubtract(*end[i], *start[i]);
         const auto r = intervalSubtract(*center[i], *start[i]);
         if (!d || !r) return std::nullopt;
         *axisOut[i] = *d;
@@ -110,7 +116,7 @@ encloseSphereCapsuleContactGeometry(
     }
 
     NumericInterval projection{0.0L, 0.0L};
-    if (segmentSquared->upper > 0.0L) {
+    if (!pointCapsule && segmentSquared->upper > 0.0L) {
         if (segmentSquared->lower <= 0.0L) return std::nullopt;
         std::optional<NumericInterval> numerator = makeInterval(0.0L, 0.0L);
         const NumericInterval* rel[] = {&relative.x, &relative.y, &relative.z};
@@ -168,7 +174,13 @@ encloseSphereCapsuleContactGeometry(
         const auto point = offset
             ? intervalAdd(*axisPoint[i], *offset) : std::nullopt;
         if (!unit || !point) return std::nullopt;
-        *normal[i] = *unit;
+        // A normalized vector component is mathematically in [-1, 1].
+        // Intersecting with that invariant tightens dependency-inflated bounds
+        // without excluding any valid contact normal.
+        const NumericInterval boundedUnit{
+            std::max(-1.0L, unit->lower), std::min(1.0L, unit->upper)};
+        if (!boundedUnit.isValid()) return std::nullopt;
+        *normal[i] = boundedUnit;
         *surface[i] = *point;
     }
     return result;
