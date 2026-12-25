@@ -35,6 +35,8 @@ jobs:
         run: python tools/card_seasons/validate_club_candidate_intake.py data/season_scope/club_candidates_2026_27.csv data/season_scope/source_coverage_2026_27.csv
       - name: Validate 2026/27 personnel candidate intake
         run: python tools/card_seasons/validate_personnel_candidate_intake.py --managers data/season_scope/manager_tenure_candidates_2026_27.csv --players data/season_scope/player_registration_candidates_2026_27.csv
+      - name: Validate Arsenal player identity crosswalk candidates
+        run: python tools/card_seasons/validate_player_identity_crosswalk.py data/season_scope/arsenal_player_identity_crosswalk_candidates_2026_27.csv
       - name: Validate season identity schemas and fixtures
         run: python tools/card_seasons/validate_season_identity_schemas.py schemas/card_seasons tests/fixtures/card_seasons
       - name: Validate season identity cross-record bundle
