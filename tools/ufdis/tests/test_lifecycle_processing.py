@@ -60,8 +60,12 @@ class LifecycleProcessingTests(unittest.IsolatedAsyncioTestCase):
         with tempfile.TemporaryDirectory() as root:
             store = SQLiteProcessingLifecycleStore(Path(root) / "processing.sqlite")
             base = BaseLifecycle()
+            unreviewed_rows = [
+                {"queue_item_id": "Q1", "reviewed": 0},
+                {"queue_item_id": "Q2", "reviewed": 0},
+            ]
             manager = RunLifecycleProcessingManager(
-                base, FakeProcessing(), SimpleNamespace(database=FakeDB([])), store)
+                base, FakeProcessing(), SimpleNamespace(database=FakeDB(unreviewed_rows)), store)
             with self.assertRaisesRegex(ProcessingLifecycleError, "review_required"):
                 await manager.finalize_run("RUN-1", actor="operator", reason="close")
             stage = await manager.process_acquired_run("RUN-1", actor="operator")
