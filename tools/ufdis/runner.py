@@ -2,16 +2,10 @@
 from __future__ import annotations
 
 import asyncio
-from collections import defaultdict
 from typing import Protocol, Sequence
 
 from .adapter import SourceAdapter
-from .models import (
-    AcquisitionRequest,
-    FetchStatus,
-    SnapshotDescriptor,
-    TaskResult,
-)
+from .models import AcquisitionRequest, FetchStatus, SnapshotDescriptor, TaskResult
 from .snapshot_store import ImmutableSnapshotStore
 
 
@@ -49,10 +43,11 @@ class AcquisitionRunner:
         per_publisher_concurrency: int = 2,
         max_retries: int = 3,
         backoff_base_seconds: float = 0.05,
+        max_retry_delay_seconds: float = 30.0,
     ) -> None:
         if max_concurrency < 1 or per_publisher_concurrency < 1:
             raise ValueError("concurrency_limits_must_be_positive")
-        if max_retries < 0 or backoff_base_seconds < 0:
+        if max_retries < 0 or backoff_base_seconds < 0 or max_retry_delay_seconds < 0:
             raise ValueError("retry_configuration_invalid")
         self.snapshot_store = snapshot_store
         self.checkpoints = checkpoint_store or InMemoryCheckpointStore()
@@ -61,6 +56,7 @@ class AcquisitionRunner:
         self.publisher_limits: dict[str, asyncio.Semaphore] = {}
         self.max_retries = max_retries
         self.backoff_base_seconds = backoff_base_seconds
+        self.max_retry_delay_seconds = max_retry_delay_seconds
 
     def _publisher_semaphore(self, publisher_id: str) -> asyncio.Semaphore:
         if publisher_id not in self.publisher_limits:
@@ -93,35 +89,28 @@ class AcquisitionRunner:
                     delay = page.retry_after_seconds
                     if delay is None:
                         delay = self.backoff_base_seconds * (2 ** retry_index)
-                    await asyncio.sleep(max(0.0, delay))
+                    await asyncio.sleep(min(max(0.0, delay), self.max_retry_delay_seconds))
 
                 assert page is not None
                 warnings.extend(page.warnings)
                 if page.status not in (FetchStatus.SUCCEEDED, FetchStatus.PARTIAL):
                     final_status = page.status
-                    return TaskResult(
-                        request.task_id, final_status, tuple(snapshots), pages,
-                        attempts, checkpoint, page.error_code, tuple(warnings)
-                    )
+                    return TaskResult(request.task_id, final_status, tuple(snapshots), pages,
+                                      attempts, checkpoint, page.error_code, tuple(warnings))
 
                 pages += 1
                 if page.content is not None:
                     snapshots.append(self.snapshot_store.put(
-                        source_id=request.source_id,
-                        run_id=request.run_id,
-                        content=page.content,
-                        content_type=page.content_type,
-                        locator=page.locator,
+                        source_id=request.source_id, run_id=request.run_id,
+                        content=page.content, content_type=page.content_type, locator=page.locator,
                     ))
 
                 # Persist only after the page content is durably stored.
                 if page.next_checkpoint is not None:
                     if page.next_checkpoint == checkpoint:
-                        return TaskResult(
-                            request.task_id, FetchStatus.PERMANENT_FAILURE,
-                            tuple(snapshots), pages, attempts, checkpoint,
-                            "checkpoint_did_not_advance", tuple(warnings)
-                        )
+                        return TaskResult(request.task_id, FetchStatus.PERMANENT_FAILURE,
+                                          tuple(snapshots), pages, attempts, checkpoint,
+                                          "checkpoint_did_not_advance", tuple(warnings))
                     await self.checkpoints.set(checkpoint_key, page.next_checkpoint)
                     checkpoint = page.next_checkpoint
                 else:
@@ -132,10 +121,8 @@ class AcquisitionRunner:
                 if page.next_checkpoint is None:
                     break
 
-        return TaskResult(
-            request.task_id, final_status, tuple(snapshots), pages,
-            attempts, checkpoint, None, tuple(warnings)
-        )
+        return TaskResult(request.task_id, final_status, tuple(snapshots), pages,
+                          attempts, checkpoint, None, tuple(warnings))
 
     async def run_many(
         self, jobs: Sequence[tuple[SourceAdapter, AcquisitionRequest]]
