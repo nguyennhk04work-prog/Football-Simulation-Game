@@ -182,14 +182,14 @@ class LeaseManagedLifecycleTests(unittest.IsolatedAsyncioTestCase):
 
             await manager.record_human_review_event(
                 "RUN-REVIEW", queue_item_id="QUEUE-1", reviewer_id="reviewer-A",
-                disposition="needs_more_evidence", note="source evidence missing")
+                disposition="needs_more_evidence", idempotency_key="review-A1", note="source evidence missing")
             with self.assertRaisesRegex(RuntimeError, "review_queue_items_remain_unreviewed"):
                 await manager.complete_human_review(
                     "RUN-REVIEW", reviewer_id="reviewer-A", reason="one item remains")
 
             await manager.record_human_review_event(
                 "RUN-REVIEW", queue_item_id="QUEUE-2", reviewer_id="reviewer-B",
-                disposition="conflict_escalated", note="identity conflict")
+                disposition="conflict_escalated", idempotency_key="review-A2", note="identity conflict")
             completed = await manager.complete_human_review(
                 "RUN-REVIEW", reviewer_id="reviewer-A", reason="all items dispositioned")
             self.assertEqual(completed["state"], "review_completed")
@@ -197,7 +197,7 @@ class LeaseManagedLifecycleTests(unittest.IsolatedAsyncioTestCase):
             with self.assertRaisesRegex(RuntimeError, "run_not_waiting_for_review"):
                 await manager.record_human_review_event(
                     "RUN-REVIEW", queue_item_id="QUEUE-1", reviewer_id="reviewer-A",
-                    disposition="not_actionable")
+                    disposition="not_actionable", idempotency_key="review-A3")
             with sqlite3.connect(path) as db:
                 count = db.execute("SELECT COUNT(*) FROM ufdis_review_events").fetchone()[0]
             self.assertEqual(count, 2)
@@ -212,7 +212,7 @@ class LeaseManagedLifecycleTests(unittest.IsolatedAsyncioTestCase):
             with self.assertRaisesRegex(RuntimeError, "review_queue_item_not_in_run_or_unpublished"):
                 await manager.record_human_review_event(
                     "RUN-REVIEW-INVALID", queue_item_id="QUEUE-1",
-                    reviewer_id="reviewer-A", disposition="needs_more_evidence")
+                    reviewer_id="reviewer-A", disposition="needs_more_evidence", idempotency_key="review-A4")
             with self.assertRaisesRegex(RuntimeError, "parse_artifacts_not_published"):
                 await manager.complete_human_review(
                     "RUN-REVIEW-INVALID", reviewer_id="reviewer-A", reason="check publication")
