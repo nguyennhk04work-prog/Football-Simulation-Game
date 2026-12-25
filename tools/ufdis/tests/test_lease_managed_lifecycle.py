@@ -292,6 +292,41 @@ class LeaseManagedLifecycleTests(unittest.IsolatedAsyncioTestCase):
                     lease, actor="recovery", reason="conflicting retry",
                     run_outcome="failed", now="2026-12-25T00:00:02Z")
 
+    async def test_finalize_rejects_unknown_requested_run_outcome(self):
+        with tempfile.TemporaryDirectory() as root:
+            path = Path(root) / "shared.sqlite"
+            manager, store, leases = await self._manager(root, SlowProcessing())
+            self._seed_base_finalization(path)
+            with self.assertRaisesRegex(ValueError, "run_outcome_invalid"):
+                await manager.finalize_run(
+                    "RUN-FINALIZE", actor="operator", reason="invalid outcome",
+                    run_outcome="unknown")
+            with sqlite3.connect(path) as db:
+                state = db.execute(
+                    "SELECT state FROM ufdis_run_lifecycle WHERE run_id='RUN-FINALIZE'"
+                ).fetchone()[0]
+            self.assertEqual(state, "acquisition_completed")
+
+    async def test_finalize_rejects_unknown_persisted_run_outcome(self):
+        with tempfile.TemporaryDirectory() as root:
+            path = Path(root) / "shared.sqlite"
+            manager, store, leases = await self._manager(root, SlowProcessing())
+            self._seed_base_finalization(path)
+            now = "2026-12-25T00:00:01Z"
+            with sqlite3.connect(path) as db:
+                db.execute("""UPDATE ufdis_run_lifecycle
+                    SET state='finalized', metadata_json=?, updated_at=?
+                    WHERE run_id='RUN-FINALIZE'""",
+                    ('{"partialResults":false,"runOutcome":"unknown"}', now))
+                db.execute("""INSERT INTO ufdis_run_lifecycle_events
+                    (run_id,from_state,to_state,actor,reason,metadata_json,occurred_at)
+                    VALUES('RUN-FINALIZE','acquisition_completed','finalized',
+                           'operator','finalized','{"runOutcome":"unknown"}',?)""",
+                    (now,))
+            with self.assertRaisesRegex(RuntimeError, "finalized_run_event_projection_conflict"):
+                await manager.finalize_run(
+                    "RUN-FINALIZE", actor="recovery", reason="validate outcome")
+
     async def test_finalize_requires_review_and_commits_state_with_event(self):
         with tempfile.TemporaryDirectory() as root:
             path = Path(root) / "shared.sqlite"
