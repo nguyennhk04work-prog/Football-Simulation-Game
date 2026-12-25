@@ -1,5 +1,6 @@
 #include "FootballSimCore/MatchRuntime.h"
 
+#include <algorithm>
 #include <cmath>
 #include <exception>
 #include <iostream>
@@ -450,7 +451,7 @@ void testSentOffPlayerCannotAcquirePossession() {
     expect(!result.state.possession.playerId,
         "dismissed player cannot acquire a loose ball");
     expect(std::none_of(result.possessionEvents.begin(), result.possessionEvents.end(),
-        [](const BallPossessionResult& event) {
+        [](const auto& event) {
             return event.event == PossessionEventType::Acquired;
         }), "dismissed player does not generate a possession-acquired event");
 }
@@ -705,7 +706,8 @@ void testSentOffGoalkeeperCannotSave() {
     MatchState state = makeState();
     state.ball.sphere.center = {9.9, 0.0, 1.0};
     state.ball.velocity = {12.0, 0.0, 0.0};
-    state.players[11].motion.position = {9.5, 0.0};
+    // Keep the keeper within save reach but outside direct capsule contact.
+    state.players[11].motion.position = {9.5, 0.5};
     state.players[11].yellowCards = 2U;
     state.players[11].sentOff = true;
 
