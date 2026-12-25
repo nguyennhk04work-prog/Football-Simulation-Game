@@ -181,6 +181,31 @@ class SnapshotQuarantineV6Tests(unittest.IsolatedAsyncioTestCase):
         with self.assertRaisesRegex(RuntimeError, "active_task_lease"):
             await self.manager.quarantine_publication(self.publication_id)
 
+    async def test_prepared_intent_fences_expired_same_owner_generation_reclaim(self):
+        with self.db.connect() as db:
+            # Preserve the same owner identity but expire its lease. A reclaim
+            # increments generation even though owner_id does not change.
+            db.execute("""UPDATE ufdis_task_leases
+                SET owner_id='worker', lease_expires_at=0, generation=7
+                WHERE run_id='RUN-Q6' AND task_id='TASK-Q6'""")
+            db.execute("""INSERT INTO ufdis_snapshot_quarantines
+                (quarantine_id,publication_id,original_path,quarantine_path,
+                 expected_sha256,observed_sha256,state,created_at,updated_at)
+                VALUES(?,?,?,?,?,?,'prepared','now','now')""",
+                ("qid-same-owner-fence", self.publication_id, str(self.path),
+                 str(self.store.root / "quarantine" / "same-owner-fenced.quarantine"),
+                 hashlib.sha256(self.content).hexdigest(),
+                 hashlib.sha256(b"corrupt payload").hexdigest()))
+        with self.assertRaisesRegex(Exception, "snapshot_quarantine_in_progress"):
+            await self.ledger.claim_task_lease(
+                "RUN-Q6", "TASK-Q6", "SRC-Q6", "worker", 30)
+        with self.db.connect() as db:
+            lease = db.execute("""SELECT owner_id,generation,lease_expires_at
+                FROM ufdis_task_leases WHERE run_id='RUN-Q6' AND task_id='TASK-Q6'""").fetchone()
+        self.assertEqual(lease["owner_id"], "worker")
+        self.assertEqual(lease["generation"], 7)
+        self.assertEqual(lease["lease_expires_at"], 0)
+
     async def test_prepared_quarantine_intent_fences_new_worker_claim(self):
         with self.db.connect() as db:
             db.execute("""INSERT INTO ufdis_snapshot_quarantines
