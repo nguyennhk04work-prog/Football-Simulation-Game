@@ -9,7 +9,8 @@ Add a durable parsing/review gate after acquisition. This layer composes with th
 3. Parse artifacts are durably published and their review queue rows exist before the processing stage becomes `review_pending`.
 4. A human reviewer records an allowed disposition for every queue item using `SQLiteParseArtifactStore.record_review_event`.
 5. `complete_human_review` verifies every queue item belonging to the run's parse artifacts has at least one append-only review event, then records `review_completed`.
-6. `finalize_run` refuses to finalize an acquisition-completed run unless its processing stage is `review_completed`.
+6. `complete_human_review` first verifies that every recorded artifact ID exists in the parse-artifact database and is in `published` state; it then verifies every queue item has an allowed append-only disposition. Missing, unpublished or corrupt/mismatched artifact sets fail closed.
+7. `finalize_run` refuses to finalize an acquisition-completed run unless its processing stage is `review_completed`.
 
 ## Review semantics
 Review completion is an audit/workflow checkpoint, not approval. The only supported dispositions remain `needs_more_evidence`, `conflict_escalated`, and `not_actionable`. No candidate, claim, source, or entity is approved, merged, canonicalized, or exported to PSCIS.
