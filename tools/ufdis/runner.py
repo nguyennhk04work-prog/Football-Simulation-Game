@@ -67,16 +67,22 @@ class AcquisitionRunner:
             raise ValueError("task_lease_duration_invalid")
         self.task_lease_seconds = task_lease_seconds
 
-    async def _finish_result(self, request: AcquisitionRequest, result: TaskResult) -> TaskResult:
+    async def _finish_result(self, request: AcquisitionRequest, result: TaskResult,
+                             lease_owner_id: str = "", lease_generation: int = 0) -> TaskResult:
         if self.run_ledger is not None:
-            await self.run_ledger.finish_task(
-                request.run_id, request.task_id, result.status.value,
-                result={"pagesFetched": result.pages_fetched, "attempts": result.attempts,
-                        "snapshotIds": [item.snapshot_id for item in result.snapshots],
-                        "errorCode": result.error_code, "warnings": list(result.warnings)},
-            )
+            payload = {"pagesFetched": result.pages_fetched, "attempts": result.attempts,
+                       "snapshotIds": [item.snapshot_id for item in result.snapshots],
+                       "errorCode": result.error_code, "warnings": list(result.warnings)}
+            if lease_owner_id and hasattr(self.run_ledger, "finish_task_and_release_lease"):
+                committed = await self.run_ledger.finish_task_and_release_lease(
+                    request.run_id, request.task_id, result.status.value,
+                    owner_id=lease_owner_id, generation=lease_generation, result=payload)
+                if not committed:
+                    raise RuntimeError("task_lease_lost_before_completion")
+            else:
+                await self.run_ledger.finish_task(
+                    request.run_id, request.task_id, result.status.value, result=payload)
         return result
-
     def _publisher_semaphore(self, publisher_id: str) -> asyncio.Semaphore:
         if publisher_id not in self.publisher_limits:
             self.publisher_limits[publisher_id] = asyncio.Semaphore(self.publisher_limit_size)
@@ -235,7 +241,8 @@ class AcquisitionRunner:
                     final_status = page.status
                     return await self._finish_result(request, TaskResult(
                         request.task_id, final_status, tuple(snapshots), pages,
-                        attempts, checkpoint, page.error_code, tuple(warnings)))
+                        attempts, checkpoint, page.error_code, tuple(warnings)),
+                        lease_owner_id, lease_generation)
 
                 pages += 1
                 if page.content is not None:
@@ -257,7 +264,8 @@ class AcquisitionRunner:
                     if page.next_checkpoint == checkpoint:
                         return await self._finish_result(request, TaskResult(
                             request.task_id, FetchStatus.PERMANENT_FAILURE, tuple(snapshots),
-                            pages, attempts, checkpoint, "checkpoint_did_not_advance", tuple(warnings)))
+                            pages, attempts, checkpoint, "checkpoint_did_not_advance", tuple(warnings)),
+                            lease_owner_id, lease_generation)
                     await self._persist_checkpoint(
                         checkpoint_key, page.next_checkpoint, request,
                         lease_owner_id, lease_generation)
@@ -273,7 +281,8 @@ class AcquisitionRunner:
 
         return await self._finish_result(request, TaskResult(
             request.task_id, final_status, tuple(snapshots), pages,
-            attempts, checkpoint, None, tuple(warnings)))
+            attempts, checkpoint, None, tuple(warnings)),
+            lease_owner_id, lease_generation)
 
     async def run_many(
         self, jobs: Sequence[tuple[SourceAdapter, AcquisitionRequest]]
