@@ -24,3 +24,9 @@ Synthetic integration tests execute the actual SourceDiscoveryEngine and Acquisi
 - SQLite remains single-host/shared-file coordination.
 - Provider-level discovery failures are exposed in discovery metrics; they are not automatically reclassified as a thrown stage exception.
 - No distributed leases, automatic external-request replay, live football collection or production database are included.
+
+
+## CI result
+- Push run #161 (ID `51710310952`): SUCCESS on exact HEAD `314008cd91f0efa993de23ac82738d1f98f35529`.
+- Pull-request run #162 (ID `51710315105`): SUCCESS on the same exact HEAD.
+- Both schema/fixture validation and UFDIS unit-test steps passed.
