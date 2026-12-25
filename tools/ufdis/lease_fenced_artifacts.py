@@ -60,10 +60,8 @@ class LeaseFencedParseArtifactStore(SQLiteParseArtifactStore):
                     raise ParseArtifactIntegrityError("parse_artifact_identity_collision")
                 if row["content_sha256"] != digest:
                     raise ParseArtifactIntegrityError("parse_artifact_non_deterministic_output")
-                if row["state"] == "published" and self._inspect(
-                    row["storage_path"], digest, len(content)) == "valid":
-                    self._enqueue_in_transaction(db, artifact_id, payload, now)
-                    return "published"
+                # Re-publish even a prior published row. This keeps the transaction
+                # SQL-only and re-verifies the immutable file before visibility.
                 db.execute("""UPDATE ufdis_parse_artifacts SET state='prepared',
                     updated_at=? WHERE artifact_id=?""", (now, artifact_id))
             else:
@@ -75,10 +73,7 @@ class LeaseFencedParseArtifactStore(SQLiteParseArtifactStore):
                      digest, len(content), expected_path, now, now))
             return "prepared"
 
-        intent_state = self.lease_store.run_fenced_transaction(lease, persist_intent)
-        if intent_state == "published":
-            return {"artifactId": artifact_id, "contentSha256": digest,
-                    "state": "published", "idempotent": True}
+        self.lease_store.run_fenced_transaction(lease, persist_intent)
 
         published_digest, storage_path = self._publish_bytes(content)
         if published_digest != digest:
