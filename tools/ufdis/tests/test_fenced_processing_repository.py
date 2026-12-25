@@ -68,12 +68,8 @@ class FencedProcessingRepositoryTests(unittest.TestCase):
             CREATE TABLE ufdis_review_events (
                 event_id INTEGER PRIMARY KEY AUTOINCREMENT,
                 queue_item_id TEXT NOT NULL, reviewer_id TEXT NOT NULL,
-                disposition TEXT NOT NULL, note TEXT NOT NULL, recorded_at TEXT NOT NULL,
-                idempotency_key TEXT
+                disposition TEXT NOT NULL, note TEXT NOT NULL, recorded_at TEXT NOT NULL
             );
-            CREATE UNIQUE INDEX idx_ufdis_review_events_idempotency
-                ON ufdis_review_events(queue_item_id,reviewer_id,idempotency_key)
-                WHERE idempotency_key IS NOT NULL;
         """)
         db.commit()
         db.close()
