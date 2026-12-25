@@ -105,6 +105,16 @@ class FencedProcessingRepository:
             raise ValueError("review_disposition_invalid")
 
         def write(db):
+            # Ensure older databases are upgraded in the same fenced write
+            # transaction, regardless of which component initialized first.
+            columns = {row["name"] for row in db.execute(
+                "PRAGMA table_info(ufdis_review_events)").fetchall()}
+            if "idempotency_key" not in columns:
+                db.execute("ALTER TABLE ufdis_review_events ADD COLUMN idempotency_key TEXT")
+            db.execute("""CREATE UNIQUE INDEX IF NOT EXISTS
+                idx_ufdis_review_events_idempotency
+                ON ufdis_review_events(queue_item_id,reviewer_id,idempotency_key)
+                WHERE idempotency_key IS NOT NULL""")
             stage = db.execute(
                 "SELECT state,artifact_ids_json FROM ufdis_processing_lifecycle WHERE run_id=?",
                 (lease.run_id,),
