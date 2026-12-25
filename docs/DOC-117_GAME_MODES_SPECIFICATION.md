@@ -30,7 +30,8 @@ Danh mục và thứ tự ưu tiên sáu mode đã được Project Owner phê d
 
 | Hạng mục | Phân loại hiện tại | Căn cứ / giới hạn |
 |---|---|---|
-| MyClub Offline | ĐÃ DUYỆT — ƯU TIÊN 1 | DEC-029; xây dựng/sưu tập đội hình và thi đấu với AI khi offline |\n| Offline-first và local save | ĐÃ DUYỆT | DEC-001, DEC-002; là nguyên tắc nền, không phải một mode cụ thể |
+| MyClub Offline | ĐÃ DUYỆT — ƯU TIÊN 1 | DEC-029; xây dựng/sưu tập đội hình và thi đấu với AI khi offline |
+| Offline-first và local save | ĐÃ DUYỆT | DEC-001, DEC-002; là nguyên tắc nền, không phải một mode cụ thể |
 | Online với bạn bè | ĐÃ DUYỆT — ƯU TIÊN 5 | DEC-015 và DEC-029; vẫn là mở rộng, không làm lõi offline phụ thuộc server |
 | Player / Manager Career | ĐÃ DUYỆT — ƯU TIÊN 4 | DEC-029; roadmap và chi tiết mode tiếp tục được cụ thể hóa |
 | Card collection / Box Draw / Events | NGUYÊN TẮC HỆ THỐNG ĐÃ DUYỆT, CHI TIẾT CÒN MỞ | DEC-016/017/022/023; không coi là mode trận đấu |
