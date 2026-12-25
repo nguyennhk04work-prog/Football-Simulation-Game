@@ -1,0 +1,106 @@
+"""V6 durable quarantine tests, including independent-process contention."""
+from __future__ import annotations
+
+import asyncio
+import hashlib
+import multiprocessing
+import tempfile
+import unittest
+from pathlib import Path
+
+from tools.ufdis.snapshot_store import ImmutableSnapshotStore
+from tools.ufdis.sqlite_store import SQLiteDatabase, SQLiteRunLedger
+from tools.ufdis.snapshot_quarantine import SnapshotQuarantine
+
+
+def _quarantine_worker(db_path: str, root: str, publication_id: str, queue) -> None:
+    async def run():
+        manager = SnapshotQuarantine(SQLiteDatabase(db_path), root)
+        return await manager.quarantine_publication(publication_id)
+    try:
+        queue.put(("ok", asyncio.run(run())))
+    except Exception as exc:
+        queue.put(("error", str(exc)))
+
+
+class SnapshotQuarantineV6Tests(unittest.IsolatedAsyncioTestCase):
+    async def asyncSetUp(self):
+        self.temp = tempfile.TemporaryDirectory()
+        self.root = Path(self.temp.name)
+        self.db = SQLiteDatabase(self.root / "state.sqlite")
+        self.ledger = SQLiteRunLedger(self.db)
+        self.store = ImmutableSnapshotStore(self.root / "snapshots")
+        await self.ledger.create_run({"runId": "RUN-Q6", "status": "running"})
+        self.lease = await self.ledger.claim_task_lease(
+            "RUN-Q6", "TASK-Q6", "SRC-Q6", "worker", 0.05)
+        self.content = b"original payload that will be corrupted"
+        digest = hashlib.sha256(self.content).hexdigest()
+        self.path = self.store.root / digest[:2] / digest[2:]
+        self.path.parent.mkdir(parents=True, exist_ok=True)
+        self.path.write_bytes(b"corrupt payload")
+        self.publication_id = "RUN-Q6:TASK-Q6:1:sha256:" + digest
+        self.assertTrue(await self.ledger.begin_snapshot_publication(
+            "RUN-Q6", "TASK-Q6", "SRC-Q6", "worker", self.lease["generation"],
+            f"sha256:{digest}", str(self.path)))
+        await self.ledger.release_task_lease(
+            "RUN-Q6", "TASK-Q6", "worker", self.lease["generation"])
+        # Mark the intent corrupt using the public resolver after lease release.
+        self.assertTrue(await self.ledger.resolve_snapshot_publication(
+            self.publication_id, "corrupt"))
+        self.manager = SnapshotQuarantine(self.db, self.store.root)
+
+    async def asyncTearDown(self):
+        self.temp.cleanup()
+
+    async def test_quarantine_preserves_bytes_and_is_idempotent(self):
+        qid = await self.manager.quarantine_publication(self.publication_id)
+        target = self.store.root / "quarantine" / (
+            hashlib.sha256(self.content).hexdigest() + "." +
+            hashlib.sha256(self.publication_id.encode()).hexdigest() + ".quarantine")
+        self.assertTrue(target.exists())
+        self.assertEqual(target.read_bytes(), b"corrupt payload")
+        self.assertFalse(self.path.exists())
+        self.assertEqual(await self.manager.reconcile(), {
+            "quarantined": 0, "deferred_or_conflicted": 0})
+        self.assertEqual(qid, hashlib.sha256(self.publication_id.encode()).hexdigest())
+
+    async def test_reconcile_completes_crash_after_intent_before_rename(self):
+        with self.db.connect() as db:
+            db.execute("""INSERT INTO ufdis_snapshot_quarantines
+                (quarantine_id,publication_id,original_path,quarantine_path,
+                 expected_sha256,observed_sha256,state,created_at,updated_at)
+                VALUES(?,?,?,?,?,?,'prepared','now','now')""",
+                ("qid-crash", self.publication_id, str(self.path),
+                 str(self.store.root / "quarantine" / "recovered.quarantine"),
+                 hashlib.sha256(self.content).hexdigest(),
+                 hashlib.sha256(b"corrupt payload").hexdigest()))
+        result = await self.manager.reconcile()
+        self.assertEqual(result["quarantined"], 1)
+        self.assertTrue((self.store.root / "quarantine" / "recovered.quarantine").exists())
+
+    async def test_active_lease_blocks_quarantine(self):
+        replacement = await self.ledger.claim_task_lease(
+            "RUN-Q6", "TASK-Q6", "SRC-Q6", "replacement", 30)
+        self.assertIsNotNone(replacement)
+        with self.assertRaisesRegex(RuntimeError, "active_task_lease"):
+            await self.manager.quarantine_publication(self.publication_id)
+
+    async def test_two_processes_cannot_quarantine_twice(self):
+        # The unique publication_id intent is the cross-process serialization point.
+        ctx = multiprocessing.get_context("spawn")
+        queue = ctx.Queue()
+        workers = [ctx.Process(target=_quarantine_worker, args=(
+            str(self.db.path), str(self.store.root), self.publication_id, queue))
+            for _ in range(2)]
+        for worker in workers:
+            worker.start()
+        outcomes = [queue.get(timeout=20) for _ in workers]
+        for worker in workers:
+            worker.join(timeout=20)
+            self.assertEqual(worker.exitcode, 0)
+        self.assertTrue((self.store.root / "quarantine").exists())
+        self.assertEqual(sum(status == "ok" for status, _ in outcomes), 1)
+
+
+if __name__ == "__main__":
+    unittest.main()
