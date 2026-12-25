@@ -165,6 +165,7 @@ class LeaseManagedRunLifecycleProcessingManager(RunLifecycleProcessingManager):
         queue_item_id: str,
         reviewer_id: str,
         disposition: str,
+        idempotency_key: str,
         note: str = "",
     ) -> int:
         """Record one human disposition under a short-lived run-scoped lease."""
@@ -178,6 +179,7 @@ class LeaseManagedRunLifecycleProcessingManager(RunLifecycleProcessingManager):
                 reviewer_id=reviewer_id,
                 disposition=disposition,
                 note=note,
+                idempotency_key=idempotency_key,
                 now=_now(),
             )
         finally:
