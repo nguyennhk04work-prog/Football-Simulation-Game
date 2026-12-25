@@ -18,7 +18,7 @@ def _quarantine_worker(db_path: str, root: str, publication_id: str, queue) -> N
         manager = SnapshotQuarantine(SQLiteDatabase(db_path), root)
         return await manager.quarantine_publication(publication_id)
     try:
-        queue.put(("ok", asyncio.run(run())))
+        result = asyncio.run(run())\n        queue.put(("already" if result.startswith("already:") else "ok", result))
     except Exception as exc:
         queue.put(("error", str(exc)))
 
