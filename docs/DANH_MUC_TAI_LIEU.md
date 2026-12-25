@@ -9,3 +9,4 @@
 | DOC-112 | DOC-112_GOALKEEPER_MATCH_RESULT_M6.md | Thủ môn bắt/đẩy bóng, tỷ số, hai hiệp, nghỉ giữa hiệp và kết quả trận đấu | IMPLEMENTED — CI PASS (18/18, commit f0fe2f4) |
 | DOC-113 | DOC-113_TACTICAL_AI_M7.md | Đội hình 4-3-3, di chuyển hỗ trợ, pressing, chọn chuyền/sút/rê bóng và sinh lệnh chiến thuật | IMPLEMENTED — CI PASS (19/19, commit 2777970) |
 | DOC-114 | DOC-114_MATCH_RULES_REFEREE_M8.md | Bóng ngoài sân, ném biên, phạt góc, phát bóng lên, phạm lỗi, đá phạt, thẻ phạt, luật lợi thế và việt vị cơ bản | IMPLEMENTED CANDIDATE — FINAL HEAD CI PENDING |
+| DOC-116 | DOC-116_CERTIFIED_COLLISION_RESPONSE_RUNTIME_BOUNDARY.md | Ranh giới an toàn giữa interval-certified collision response và trạng thái binary64 của WorldStep; điều kiện trước khi tích hợp authoritative runtime | ENGINEERING DESIGN NOTE — IMPLEMENTATION GATE |
