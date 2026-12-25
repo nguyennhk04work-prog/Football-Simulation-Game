@@ -1,7 +1,8 @@
 """Durable, recoverable quarantine for corrupt content-addressed snapshots.
 
-Quarantine is a same-filesystem atomic rename backed by a SQLite intent.
-It preserves the corrupt bytes and never deletes the original as cleanup.
+Quarantine uses an exclusive same-filesystem hard link followed by source
+unlink, backed by a durable SQLite intent. It preserves the corrupt bytes and
+never deletes the quarantined object as cleanup.
 """
 from __future__ import annotations
 
