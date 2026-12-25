@@ -10,7 +10,7 @@ int failures = 0;
 void expect(bool condition, std::string_view message) {
     if (!condition) {
         ++failures;
-        std::cerr << "FAIL: " << message << '\\n';
+        std::cerr << "FAIL: " << message << '\n';
     }
 }
 
