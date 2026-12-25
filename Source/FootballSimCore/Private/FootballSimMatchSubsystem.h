@@ -44,7 +44,7 @@ private:
     void BootstrapMatch();
     void EnsurePlayerRepresentations();
     void SynchronizePresentation();
-    bool ExecutePendingKickoff();
+    bool ExecutePendingRestart();
     uint64 FindDefaultPassReceiver() const;
     uint64 FindDefaultTackleTarget() const;
     TUniquePtr<footballsim::MatchState> MatchState;

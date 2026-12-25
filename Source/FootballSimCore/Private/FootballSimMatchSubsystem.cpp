@@ -53,7 +53,7 @@ void UFootballSimMatchSubsystem::BootstrapMatch()
         try
         {
             *MatchState = footballsim::initializeMatch(*MatchState, 0U);
-            ExecutePendingKickoff();
+            ExecutePendingRestart();
         }
         catch (const std::exception& Error)
         {
@@ -415,39 +415,88 @@ void UFootballSimMatchSubsystem::EnsurePlayerRepresentations()
     }
 }
 
-bool UFootballSimMatchSubsystem::ExecutePendingKickoff()
+bool UFootballSimMatchSubsystem::ExecutePendingRestart()
 {
-    if (!MatchState.IsValid() || !MatchState->pendingRestart ||
-        MatchState->pendingRestart->type != footballsim::MatchRestartType::Kickoff)
+    if (!MatchState.IsValid() || !MatchState->pendingRestart)
         return false;
 
-    const std::uint8_t AwardedTeam = MatchState->pendingRestart->awardedTeamId;
+    const footballsim::MatchRestart Restart = *MatchState->pendingRestart;
+    const std::uint8_t AwardedTeam = Restart.awardedTeamId;
     const auto Taker = std::find_if(MatchState->players.begin(), MatchState->players.end(),
         [AwardedTeam](const footballsim::MatchPlayerState& Player)
         { return Player.teamId == AwardedTeam && !Player.sentOff; });
     if (Taker == MatchState->players.end())
         return false;
 
-    const auto RestartPosition = MatchState->pendingRestart->position;
-    Taker->motion.position = {RestartPosition.x, RestartPosition.y};
+    Taker->motion.position = {Restart.position.x, Restart.position.y};
     Taker->motion.velocity = {};
 
+    constexpr double Pi = 3.14159265358979323846;
     constexpr double CentreCircleRadius = 9.15;
-    constexpr double LegalClearance = 9.25;
+    constexpr double GeneralClearance = 9.25;
+    constexpr double ThrowInClearance = 2.10;
+    constexpr double PenaltyAreaDepth = 16.5;
+    constexpr double PenaltyAreaHalfWidth = 20.16;
+
+    std::size_t OpponentIndex = 0U;
     for (auto& Player : MatchState->players)
     {
         if (Player.teamId == AwardedTeam || Player.sentOff)
             continue;
-        const double Dx = Player.motion.position.x - RestartPosition.x;
-        const double Dy = Player.motion.position.y - RestartPosition.y;
-        if (Dx * Dx + Dy * Dy < CentreCircleRadius * CentreCircleRadius)
+
+        bool bNeedsRelocation = false;
+        double RequiredRadius = GeneralClearance;
+        switch (Restart.type)
         {
-            Player.motion.position = {
-                RestartPosition.x + (AwardedTeam == 0U ? LegalClearance : -LegalClearance),
-                RestartPosition.y
-            };
-            Player.motion.velocity = {};
+        case footballsim::MatchRestartType::Kickoff:
+            RequiredRadius = CentreCircleRadius + 0.10;
+            break;
+        case footballsim::MatchRestartType::ThrowIn:
+            RequiredRadius = ThrowInClearance;
+            break;
+        case footballsim::MatchRestartType::CornerKick:
+        case footballsim::MatchRestartType::FreeKick:
+            RequiredRadius = GeneralClearance;
+            break;
+        case footballsim::MatchRestartType::GoalKick:
+        {
+            const double GoalEnd = Restart.position.x >= 0.0
+                ? 52.5 : -52.5;
+            const bool bInsidePenaltyArea =
+                std::abs(GoalEnd - Player.motion.position.x) < PenaltyAreaDepth &&
+                std::abs(Player.motion.position.y) < PenaltyAreaHalfWidth;
+            bNeedsRelocation = bInsidePenaltyArea;
+            if (bNeedsRelocation)
+            {
+                const double InfieldSign = GoalEnd > 0.0 ? -1.0 : 1.0;
+                Player.motion.position = {
+                    GoalEnd + InfieldSign * (PenaltyAreaDepth + 0.5),
+                    (static_cast<double>(OpponentIndex % 5U) - 2.0) * 5.5
+                };
+            }
+            break;
         }
+        }
+
+        if (Restart.type != footballsim::MatchRestartType::GoalKick)
+        {
+            const double Dx = Player.motion.position.x - Restart.position.x;
+            const double Dy = Player.motion.position.y - Restart.position.y;
+            bNeedsRelocation = Dx * Dx + Dy * Dy < RequiredRadius * RequiredRadius;
+            if (bNeedsRelocation)
+            {
+                const double Angle = 2.0 * Pi *
+                    (static_cast<double>(OpponentIndex) + 0.5) / 11.0;
+                Player.motion.position = {
+                    Restart.position.x + std::cos(Angle) * RequiredRadius,
+                    Restart.position.y + std::sin(Angle) * RequiredRadius
+                };
+            }
+        }
+
+        if (bNeedsRelocation)
+            Player.motion.velocity = {};
+        ++OpponentIndex;
     }
 
     try
@@ -457,11 +506,10 @@ bool UFootballSimMatchSubsystem::ExecutePendingKickoff()
     }
     catch (const std::exception& Error)
     {
-        UE_LOG(LogTemp, Error, TEXT("FootballSim kickoff execution failed: %s"), UTF8_TO_TCHAR(Error.what()));
+        UE_LOG(LogTemp, Error, TEXT("FootballSim restart execution failed: %s"), UTF8_TO_TCHAR(Error.what()));
         return false;
     }
 }
-
 void UFootballSimMatchSubsystem::SynchronizePresentation()
 {
     if(!MatchState.IsValid()||!GetWorld()) return;
@@ -511,7 +559,7 @@ void UFootballSimMatchSubsystem::Tick(const float DeltaTime)
     // Goal restarts are represented as kickoffs by the Core. Execute them
     // deterministically on the next subsystem tick instead of leaving the
     // match permanently paused on pendingRestart.
-    ExecutePendingKickoff();
+    ExecutePendingRestart();
     if (MatchState->pendingRestart)
     {
         // Non-kickoff set pieces are not auto-resolved yet. Keep the match
