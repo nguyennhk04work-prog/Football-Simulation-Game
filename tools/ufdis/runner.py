@@ -219,7 +219,7 @@ class AcquisitionRunner:
                     await self.checkpoints.set(checkpoint_key, page.next_checkpoint)
                     checkpoint = page.next_checkpoint
                 else:
-                    if not await self.run_ledger.owns_task_lease(
+                    if self.run_ledger is not None and not await self.run_ledger.owns_task_lease(
                         request.run_id, request.task_id, lease_owner_id, lease_generation):
                         raise RuntimeError("task_lease_lost_before_checkpoint")
                     await self.checkpoints.set(checkpoint_key, None)
