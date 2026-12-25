@@ -20,3 +20,14 @@ A partial unique index on (queue_item_id, reviewer_id, idempotency_key) is the f
 - Idempotency does not mean that two different keys represent the same human decision; distinct keys intentionally create distinct append-only events.
 - SQLite coordination remains single-host. This does not provide multi-host or distributed transaction guarantees.
 - Review dispositions remain triage-only: needs_more_evidence, conflict_escalated, not_actionable. No approval, canonicalization, merge, or PSCIS export is introduced.
+
+## Crash/restart validation
+
+A separate OS child process commits a lease-fenced review event and then exits
+immediately after the SQLite transaction returns internally, before the manager
+can acknowledge the result. A replacement lease generation retries the same
+operation key after the first lease expires. The test verifies that the retry
+returns the original event ID and that exactly one event row exists.
+
+The repository-level test also starts from the legacy review-event schema
+without an idempotency column, exercising the in-transaction forward migration.
