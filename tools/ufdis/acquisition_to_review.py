@@ -32,14 +32,19 @@ async def execute_intent_to_review(
 
     The same guarded adapter is passed through intent binding and acquisition.
     Parsing is attempted only after AcquisitionRunner returns a TaskResult.
-    An empty snapshot result produces no parse artifacts. Parsing failures
-    propagate; callers can retry from the already-published snapshots without
-    automatically repeating source acquisition.
+    An empty snapshot result skips the processing stage entirely. Parsing
+    failures propagate; callers can retry from the already-published snapshots
+    without automatically repeating source acquisition.
     """
     acquisition = await execute_bound_intent(
         acquisition_runner, intent, run_id=run_id, adapter=adapter)
     if not isinstance(acquisition, TaskResult):
         raise TypeError("acquisition_runner_must_return_task_result")
+    if not acquisition.snapshots:
+        return AcquisitionToReviewResult(
+            acquisition=acquisition,
+            parse_artifacts=(),
+        )
     artifacts = processing_runner.process_task_result(
         acquisition, expected_run_id=run_id)
     return AcquisitionToReviewResult(
