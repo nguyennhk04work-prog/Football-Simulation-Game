@@ -39,10 +39,28 @@ void UFootballSimMatchSubsystem::BootstrapMatch()
         Player.capsuleRadius = 0.3; Player.capsuleHeight = 1.8; Player.inverseMass = 1.0;
         MatchState->players.push_back(Player);
     }
+    // The first-half kickoff owner is explicit and persisted by the Core.
+    // Put the taker on the centre mark; restart execution below enforces the
+    // opposing team's centre-circle distance before play begins.
+    if (!MatchState->players.empty())
+        MatchState->players.front().motion.position = {0.0, 0.0};
     bMatchInitialized = MatchState->players.size() == 22U;
     Team0Score = Team1Score = 0; MatchTimeSeconds = 0.0f;
     ShotAimX = 52.5; ShotAimY = 0.0; ShotAimNormalized = FVector2D::ZeroVector;
     SelectedPassReceiverId = FindDefaultPassReceiver();
+    if (bMatchInitialized)
+    {
+        try
+        {
+            *MatchState = footballsim::initializeMatch(*MatchState, 0U);
+            ExecutePendingKickoff();
+        }
+        catch (const std::exception& Error)
+        {
+            bMatchInitialized = false;
+            UE_LOG(LogTemp, Error, TEXT("FootballSim match bootstrap failed: %s"), UTF8_TO_TCHAR(Error.what()));
+        }
+    }
 }
 
 FVector UFootballSimMatchSubsystem::GetShotAimWorldPosition() const
@@ -397,6 +415,53 @@ void UFootballSimMatchSubsystem::EnsurePlayerRepresentations()
     }
 }
 
+bool UFootballSimMatchSubsystem::ExecutePendingKickoff()
+{
+    if (!MatchState.IsValid() || !MatchState->pendingRestart ||
+        MatchState->pendingRestart->type != footballsim::MatchRestartType::Kickoff)
+        return false;
+
+    const std::uint8_t AwardedTeam = MatchState->pendingRestart->awardedTeamId;
+    const auto Taker = std::find_if(MatchState->players.begin(), MatchState->players.end(),
+        [AwardedTeam](const footballsim::MatchPlayerState& Player)
+        { return Player.teamId == AwardedTeam && !Player.sentOff; });
+    if (Taker == MatchState->players.end())
+        return false;
+
+    const auto RestartPosition = MatchState->pendingRestart->position;
+    Taker->motion.position = {RestartPosition.x, RestartPosition.y};
+    Taker->motion.velocity = {};
+
+    constexpr double CentreCircleRadius = 9.15;
+    constexpr double LegalClearance = 9.25;
+    for (auto& Player : MatchState->players)
+    {
+        if (Player.teamId == AwardedTeam || Player.sentOff)
+            continue;
+        const double Dx = Player.motion.position.x - RestartPosition.x;
+        const double Dy = Player.motion.position.y - RestartPosition.y;
+        if (Dx * Dx + Dy * Dy < CentreCircleRadius * CentreCircleRadius)
+        {
+            Player.motion.position = {
+                RestartPosition.x + (AwardedTeam == 0U ? LegalClearance : -LegalClearance),
+                RestartPosition.y
+            };
+            Player.motion.velocity = {};
+        }
+    }
+
+    try
+    {
+        *MatchState = footballsim::restartMatch(*MatchState, Taker->id);
+        return true;
+    }
+    catch (const std::exception& Error)
+    {
+        UE_LOG(LogTemp, Error, TEXT("FootballSim kickoff execution failed: %s"), UTF8_TO_TCHAR(Error.what()));
+        return false;
+    }
+}
+
 void UFootballSimMatchSubsystem::SynchronizePresentation()
 {
     if(!MatchState.IsValid()||!GetWorld()) return;
@@ -423,6 +488,31 @@ void UFootballSimMatchSubsystem::Tick(const float DeltaTime)
     if(!bMatchInitialized||!MatchState.IsValid()||!LoopState.IsValid()||
        !FMath::IsFinite(DeltaTime)||DeltaTime<=0.0f) return;
     EnsurePlayerRepresentations();
+
+    // A half-time state is a hard pause. Discard wall-clock time accumulated
+    // during the break, then create and legally execute the opposite team's
+    // second-half kickoff before simulation resumes.
+    if (MatchState->period == footballsim::MatchPeriod::HalfTime)
+    {
+        PendingWorldDeltaSeconds = 0.0;
+        *LoopState = footballsim::GameplayLoopState{};
+        try
+        {
+            *MatchState = footballsim::resumeSecondHalf(*MatchState);
+        }
+        catch (const std::exception& Error)
+        {
+            UE_LOG(LogTemp, Error, TEXT("FootballSim second-half transition failed: %s"), UTF8_TO_TCHAR(Error.what()));
+            SynchronizePresentation();
+            return;
+        }
+    }
+
+    // Goal restarts are represented as kickoffs by the Core. Execute them
+    // deterministically on the next subsystem tick instead of leaving the
+    // match permanently paused on pendingRestart.
+    ExecutePendingKickoff();
+
     footballsim::GameplayLoopConfig Config{}; Config.maxCatchUpSteps=8U;
     Config.maxFrameDeltaSeconds=0.25; Config.runtime.gravityAcceleration=9.81;
     std::vector<footballsim::ControlledPlayerInput> Inputs{{HumanPlayerId,HumanInput}};
