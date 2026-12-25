@@ -255,6 +255,57 @@ enclosePhysicalToiErrorBounds(
 }
 
 
+struct IntervalPlaneContactGeometry {
+    IntervalVector3 normal{};
+    IntervalVector3 planePoint{};
+};
+
+// Encloses the unit plane normal and orthogonal projection of every center
+// represented by centerBounds onto dot(planeNormal, x) = planeOffset.
+// A non-positive norm or unsupported interval operation fails closed.
+[[nodiscard]] inline std::optional<IntervalPlaneContactGeometry>
+encloseSpherePlaneContactGeometry(
+    const IntervalVector3& centerBounds,
+    const Vec3& planeNormal,
+    double planeOffset) noexcept {
+    if (!intervalEnvironmentSupported() || !centerBounds.isValid() ||
+        !planeNormal.isFinite() || !std::isfinite(planeOffset)) return std::nullopt;
+    const auto n = pointIntervalVector(planeNormal);
+    const auto offset = makeInterval(static_cast<long double>(planeOffset),
+                                     static_cast<long double>(planeOffset));
+    if (!n || !offset) return std::nullopt;
+    const auto nx2 = intervalMultiply(n->x, n->x);
+    const auto ny2 = intervalMultiply(n->y, n->y);
+    const auto nz2 = intervalMultiply(n->z, n->z);
+    const auto xy = nx2 && ny2 ? intervalAdd(*nx2, *ny2) : std::nullopt;
+    const auto norm2 = xy && nz2 ? intervalAdd(*xy, *nz2) : std::nullopt;
+    const auto norm = norm2 ? intervalSqrt(*norm2) : std::nullopt;
+    if (!norm || norm->lower <= 0.0L) return std::nullopt;
+    const auto unitX = intervalDivide(n->x, *norm);
+    const auto unitY = intervalDivide(n->y, *norm);
+    const auto unitZ = intervalDivide(n->z, *norm);
+    if (!unitX || !unitY || !unitZ) return std::nullopt;
+    IntervalPlaneContactGeometry result{};
+    result.normal = {*unitX, *unitY, *unitZ};
+    const auto x = intervalMultiply(n->x, centerBounds.x);
+    const auto y = intervalMultiply(n->y, centerBounds.y);
+    const auto z = intervalMultiply(n->z, centerBounds.z);
+    const auto xyDot = x && y ? intervalAdd(*x, *y) : std::nullopt;
+    const auto dot = xyDot && z ? intervalAdd(*xyDot, *z) : std::nullopt;
+    const auto signedNumerator = dot ? intervalSubtract(*dot, *offset) : std::nullopt;
+    const auto scale = signedNumerator && norm2
+        ? intervalDivide(*signedNumerator, *norm2) : std::nullopt;
+    const auto dx = scale ? intervalMultiply(n->x, *scale) : std::nullopt;
+    const auto dy = scale ? intervalMultiply(n->y, *scale) : std::nullopt;
+    const auto dz = scale ? intervalMultiply(n->z, *scale) : std::nullopt;
+    const auto px = dx ? intervalSubtract(centerBounds.x, *dx) : std::nullopt;
+    const auto py = dy ? intervalSubtract(centerBounds.y, *dy) : std::nullopt;
+    const auto pz = dz ? intervalSubtract(centerBounds.z, *dz) : std::nullopt;
+    if (!px || !py || !pz) return std::nullopt;
+    result.planePoint = {*px, *py, *pz};
+    return result;
+}
+
 // Forward declaration: impact-state enclosure uses the propagation primitive below.
 [[nodiscard]] inline std::optional<IntervalKinematicState>
 propagateConstantAcceleration(
