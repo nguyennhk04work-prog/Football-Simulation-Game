@@ -34,6 +34,34 @@ class SnapshotQuarantine:
                     updated_at TEXT NOT NULL
                 )
             """)
+            # A prepared quarantine intent fences new task ownership until the
+            # filesystem move is reconciled. Heartbeats for an existing owner
+            # are not blocked by these triggers.
+            db.executescript("""
+                CREATE TRIGGER IF NOT EXISTS ufdis_quarantine_blocks_lease_insert
+                BEFORE INSERT ON ufdis_task_leases
+                WHEN EXISTS (
+                    SELECT 1 FROM ufdis_snapshot_quarantines q
+                    JOIN ufdis_snapshot_publications p USING(publication_id)
+                    WHERE p.run_id=NEW.run_id AND p.task_id=NEW.task_id
+                      AND q.state='prepared'
+                )
+                BEGIN
+                    SELECT RAISE(ABORT, 'snapshot_quarantine_in_progress');
+                END;
+                CREATE TRIGGER IF NOT EXISTS ufdis_quarantine_blocks_lease_reclaim
+                BEFORE UPDATE OF owner_id ON ufdis_task_leases
+                WHEN NEW.owner_id <> OLD.owner_id
+                  AND EXISTS (
+                    SELECT 1 FROM ufdis_snapshot_quarantines q
+                    JOIN ufdis_snapshot_publications p USING(publication_id)
+                    WHERE p.run_id=NEW.run_id AND p.task_id=NEW.task_id
+                      AND q.state='prepared'
+                )
+                BEGIN
+                    SELECT RAISE(ABORT, 'snapshot_quarantine_in_progress');
+                END;
+            """)
 
     def _paths(self, publication: dict[str, Any]) -> tuple[Path, Path, str, str]:
         snapshot_id = str(publication["snapshot_id"])
