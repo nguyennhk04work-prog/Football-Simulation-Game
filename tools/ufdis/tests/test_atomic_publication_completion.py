@@ -43,7 +43,8 @@ class PublicationLifecycleTests(unittest.IsolatedAsyncioTestCase):
         await self.ledger.begin_snapshot_publication(
             "RUN-PUB", "TASK-PUB", "SRC-PUB", "worker",
             self.lease["generation"], "sha256:ghi", "/snapshots/ghi")
-        await asyncio.sleep(0.04)
+        await self.ledger.release_task_lease(
+            "RUN-PUB", "TASK-PUB", "worker", self.lease["generation"])
         replacement = await self.ledger.claim_task_lease(
             "RUN-PUB", "TASK-PUB", "SRC-PUB", "replacement", 30)
         self.assertFalse(await self.ledger.mark_snapshot_published(
