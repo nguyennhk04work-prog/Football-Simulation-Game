@@ -2,6 +2,7 @@
 from __future__ import annotations
 
 import asyncio
+import uuid
 from typing import Any, Protocol, Sequence
 
 from .adapter import SourceAdapter
@@ -46,6 +47,7 @@ class AcquisitionRunner:
         max_retry_delay_seconds: float = 30.0,
         run_ledger: Any | None = None,
         provenance_store: Any | None = None,
+        task_lease_seconds: float = 60.0,
     ) -> None:
         if max_concurrency < 1 or per_publisher_concurrency < 1:
             raise ValueError("concurrency_limits_must_be_positive")
@@ -61,6 +63,9 @@ class AcquisitionRunner:
         self.max_retry_delay_seconds = max_retry_delay_seconds
         self.run_ledger = run_ledger
         self.provenance_store = provenance_store
+        if task_lease_seconds <= 0:
+            raise ValueError("task_lease_duration_invalid")
+        self.task_lease_seconds = task_lease_seconds
 
     async def _finish_result(self, request: AcquisitionRequest, result: TaskResult) -> TaskResult:
         if self.run_ledger is not None:
@@ -78,6 +83,33 @@ class AcquisitionRunner:
         return self.publisher_limits[publisher_id]
 
     async def run(self, adapter: SourceAdapter, request: AcquisitionRequest) -> TaskResult:
+        if request.source_id != adapter.source_id or request.publisher_id != adapter.publisher_id:
+            raise ValueError("request_adapter_source_mismatch")
+        if self.run_ledger is None or not hasattr(self.run_ledger, "claim_task_lease"):
+            raise RuntimeError("durable_task_lease_store_required")
+        owner_id = uuid.uuid4().hex
+        lease = await self.run_ledger.claim_task_lease(
+            request.run_id, request.task_id, request.source_id,
+            owner_id, self.task_lease_seconds)
+        if lease is None:
+            raise RuntimeError("task_lease_already_owned")
+        generation = int(lease["generation"])
+        try:
+            return await self._run_claimed(adapter, request, owner_id, generation)
+        finally:
+            await self.run_ledger.release_task_lease(
+                request.run_id, request.task_id, owner_id, generation)
+
+    async def _renew_task_lease(self, request: AcquisitionRequest,
+                                owner_id: str, generation: int) -> None:
+        renewed = await self.run_ledger.heartbeat_task_lease(
+            request.run_id, request.task_id, owner_id, generation,
+            self.task_lease_seconds)
+        if not renewed:
+            raise RuntimeError("task_lease_lost")
+
+    async def _run_claimed(self, adapter: SourceAdapter, request: AcquisitionRequest,
+                           lease_owner_id: str, lease_generation: int) -> TaskResult:
         if request.source_id != adapter.source_id or request.publisher_id != adapter.publisher_id:
             raise ValueError("request_adapter_source_mismatch")
 
@@ -124,6 +156,7 @@ class AcquisitionRunner:
             while True:
                 page = None
                 for retry_index in range(self.max_retries + 1):
+                    await self._renew_task_lease(request, lease_owner_id, lease_generation)
                     attempts += 1
                     page = await adapter.fetch_page(request, checkpoint)
                     if self.run_ledger is not None:
@@ -176,9 +209,15 @@ class AcquisitionRunner:
                         return await self._finish_result(request, TaskResult(
                             request.task_id, FetchStatus.PERMANENT_FAILURE, tuple(snapshots),
                             pages, attempts, checkpoint, "checkpoint_did_not_advance", tuple(warnings)))
+                    if not await self.run_ledger.owns_task_lease(
+                        request.run_id, request.task_id, lease_owner_id, lease_generation):
+                        raise RuntimeError("task_lease_lost_before_checkpoint")
                     await self.checkpoints.set(checkpoint_key, page.next_checkpoint)
                     checkpoint = page.next_checkpoint
                 else:
+                    if not await self.run_ledger.owns_task_lease(
+                        request.run_id, request.task_id, lease_owner_id, lease_generation):
+                        raise RuntimeError("task_lease_lost_before_checkpoint")
                     await self.checkpoints.set(checkpoint_key, None)
 
                 if page.status == FetchStatus.PARTIAL:
