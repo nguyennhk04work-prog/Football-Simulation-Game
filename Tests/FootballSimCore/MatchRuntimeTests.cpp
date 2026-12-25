@@ -165,6 +165,54 @@ void testSecondHalfRejectsPendingRestart() {
         "second half cannot resume while an earlier restart remains pending");
 }
 
+void testGoalsOnExactPeriodBoundaryAreCountedBeforeTheMatchStops() {
+    const auto playBoundaryGoal = [](const MatchPeriod period) {
+        MatchState state = makeState();
+        for (std::size_t i = 0U; i < 11U; ++i)
+            state.players[i].motion.position = {-20.0, static_cast<double>(i) * 4.0};
+        state.ball.sphere.center = {9.9, 0.0, 1.0};
+        state.ball.velocity = {12.0, 0.0, 0.0};
+
+        MatchRuntimeConfig config{};
+        config.gravityAcceleration = 0.0;
+        config.fixedStepSeconds = 1.0 / 60.0;
+        config.halfDurationSeconds = 0.10;
+        config.fullTimeSeconds = 0.20;
+        config.goals.push_back({1U, 10.0, 1, 3.66, 2.44});
+
+        state.period = period;
+        state.timeSeconds = period == MatchPeriod::FirstHalf
+            ? config.halfDurationSeconds - config.fixedStepSeconds
+            : config.fullTimeSeconds - config.fixedStepSeconds;
+        if (period == MatchPeriod::SecondHalf)
+            state.firstHalfKickoffTeamId = 0U;
+
+        return advanceMatch(state, config.fixedStepSeconds, {}, config);
+    };
+
+    const auto halftimeGoal = playBoundaryGoal(MatchPeriod::FirstHalf);
+    expect(halftimeGoal.goalEvents.size() == 1U,
+        "goal crossing on the final first-half step is recorded");
+    expect(halftimeGoal.state.score.team0 == 1U,
+        "final first-half goal updates the score before halftime");
+    expect(halftimeGoal.state.period == MatchPeriod::HalfTime,
+        "final first-half goal is followed by halftime");
+    expect(!halftimeGoal.state.pendingRestart,
+        "final first-half goal does not create a kickoff during halftime");
+
+    const auto fulltimeGoal = playBoundaryGoal(MatchPeriod::SecondHalf);
+    expect(fulltimeGoal.goalEvents.size() == 1U,
+        "goal crossing on the final second-half step is recorded");
+    expect(fulltimeGoal.state.score.team0 == 1U,
+        "final second-half goal updates the score before full-time");
+    expect(fulltimeGoal.state.period == MatchPeriod::FullTime,
+        "final second-half goal is followed by full-time");
+    expect(fulltimeGoal.state.outcome == MatchOutcome::Team0Win,
+        "full-time outcome includes the goal scored on its final step");
+    expect(!fulltimeGoal.state.pendingRestart,
+        "final second-half goal does not create a kickoff after full-time");
+}
+
 void testRosterValidationRequiresElevenPerTeam() {
     MatchState state = makeState();
     state.players.pop_back();
@@ -762,6 +810,7 @@ int main() {
     testMatchPeriodBoundariesDiscardHalfTimeBacklogAndFreezeFullTime();
     testFullTimeResolvesEveryMatchOutcome();
     testSecondHalfRejectsPendingRestart();
+    testGoalsOnExactPeriodBoundaryAreCountedBeforeTheMatchStops();
     testRosterValidationRequiresElevenPerTeam();
     testFixedStepAndBacklogAreDeterministic();
     testPlayerCommandAdvancesMotion();
