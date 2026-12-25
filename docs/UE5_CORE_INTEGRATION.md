@@ -42,3 +42,9 @@ The GitHub `build-and-test` workflow validates the C++ Simulation Core. It does 
 - [ ] Verify aim reticle and receiver indicator.
 - [ ] Verify HUD and goal notifications.
 - [ ] Run a complete human-vs-AI match.
+
+## Packaging / map asset blocker
+- A recursive repository-tree audit at ef123fa found no `.umap` or `.uasset` files anywhere in the repository.
+- `DefaultEngine.ini` selects `FootballSimGameMode`, but it does not define `EditorStartupMap` or `GameDefaultMap`.
+- The GameMode can spawn the pitch, ball, goals and PlayerStart once a world is running, but the repository currently has no authored startup level. Therefore a packaged, double-click-launchable game is not yet established.
+- Required editor-side milestone: create and save a persistent `Content/Maps/FootballSimArena.umap` in Unreal Engine 5.9, set it as both editor startup and game default map, then build Development Editor and a packaged Development target. Do not mark this complete from C++ Core CI.
