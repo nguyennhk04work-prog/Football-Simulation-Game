@@ -3,6 +3,8 @@
 #include <boost/multiprecision/cpp_int.hpp>
 
 #include <cstddef>
+#include <cmath>
+#include <limits>
 #include <new>
 #include <stdexcept>
 #include <utility>
@@ -29,6 +31,45 @@ struct ExactDyadic {
     BigInt exponent2{};
     bool negativeZero{};
 };
+
+// Converts a finite binary floating-point value to its exact dyadic form.
+// No decimal formatting or floating-point arithmetic approximation is used.
+[[nodiscard]] inline NumericalResult<ExactDyadic> fromLongDoubleExact(
+    long double value,
+    const ResourceLimits& limits = {}) {
+    try {
+        if (!std::isfinite(value) || std::numeric_limits<long double>::radix != 2) {
+            return {{}, NumericalError::InvalidArgument};
+        }
+        if (value == 0.0L) {
+            return {{0, 0, std::signbit(value)}, NumericalError::None};
+        }
+        constexpr int digits = std::numeric_limits<long double>::digits;
+        if (static_cast<std::size_t>(digits) > limits.maxSignificandBits) {
+            return {{}, NumericalError::ResourceLimitExceeded};
+        }
+
+        int exponent = 0;
+        long double fraction = std::frexp(std::fabs(value), &exponent);
+        BigInt significand = 0;
+        for (int bit = 0; bit < digits; ++bit) {
+            fraction *= 2.0L;
+            significand <<= 1U;
+            if (fraction >= 1.0L) {
+                ++significand;
+                fraction -= 1.0L;
+            }
+        }
+        if (value < 0.0L) significand = -significand;
+        const ExactDyadic exact{
+            std::move(significand), BigInt{exponent - digits}, false};
+        return normalizeExact(exact, limits);
+    } catch (const std::length_error&) {
+        return {{}, NumericalError::ResourceLimitExceeded};
+    } catch (const std::bad_alloc&) {
+        return {{}, NumericalError::AllocationFailure};
+    }
+}
 
 [[nodiscard]] inline std::size_t exponentBitLength(const BigInt& value) {
     if (value == 0) return 0U;
