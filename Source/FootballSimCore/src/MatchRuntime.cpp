@@ -338,6 +338,10 @@ MatchAdvanceResult advanceMatch(
                     result.state.dribbling = {};
                     result.state.lastTouchPlayerId = tackler->id;
                     tackleApplied = true;
+                    // Resolve at most one successful tackle against the same
+                    // possession owner in a fixed step. Further queued attempts
+                    // must not apply duplicate impulses to an already-won ball.
+                    break;
                 }
             }
         }
@@ -362,7 +366,7 @@ MatchAdvanceResult advanceMatch(
                 std::vector<double> opponentProgress;
                 opponentProgress.reserve(11U);
                 for (const auto& defender : result.state.players) {
-                    if (defender.teamId != receiver->teamId) {
+                    if (defender.teamId != receiver->teamId && !defender.sentOff) {
                         opponentProgress.push_back(
                             static_cast<double>(attackDirection) * defender.motion.position.x);
                     }
