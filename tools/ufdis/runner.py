@@ -238,6 +238,7 @@ class AcquisitionRunner:
 
                 assert page is not None
                 warnings.extend(page.warnings)
+                published_snapshot_id = None
                 if page.status not in (FetchStatus.SUCCEEDED, FetchStatus.PARTIAL):
                     final_status = page.status
                     return await self._finish_result(request, TaskResult(
@@ -265,14 +266,7 @@ class AcquisitionRunner:
                         source_id=request.source_id, run_id=request.run_id,
                         content=page.content, content_type=page.content_type, locator=page.locator,
                     )
-                    if self.run_ledger is not None and hasattr(
-                        self.run_ledger, "mark_snapshot_published"
-                    ):
-                        published = await self.run_ledger.mark_snapshot_published(
-                            request.run_id, request.task_id, lease_owner_id,
-                            lease_generation, descriptor.snapshot_id)
-                        if not published:
-                            raise RuntimeError("task_lease_lost_after_snapshot_publication")
+                    published_snapshot_id = descriptor.snapshot_id
                     snapshots.append(descriptor)
                     if self.provenance_store is not None:
                         await self.provenance_store.link_snapshot(
@@ -286,13 +280,32 @@ class AcquisitionRunner:
                             request.task_id, FetchStatus.PERMANENT_FAILURE, tuple(snapshots),
                             pages, attempts, checkpoint, "checkpoint_did_not_advance", tuple(warnings)),
                             lease_owner_id, lease_generation)
-                    await self._persist_checkpoint(
-                        checkpoint_key, page.next_checkpoint, request,
-                        lease_owner_id, lease_generation)
+                    if published_snapshot_id and self.run_ledger is not None and hasattr(
+                        self.run_ledger, "commit_snapshot_checkpoint"
+                    ):
+                        committed = await self.run_ledger.commit_snapshot_checkpoint(
+                            request.run_id, request.task_id, lease_owner_id,
+                            lease_generation, published_snapshot_id,
+                            checkpoint_key, page.next_checkpoint)
+                        if not committed:
+                            raise RuntimeError("snapshot_checkpoint_commit_rejected")
+                    else:
+                        await self._persist_checkpoint(
+                            checkpoint_key, page.next_checkpoint, request,
+                            lease_owner_id, lease_generation)
                     checkpoint = page.next_checkpoint
                 else:
-                    await self._persist_checkpoint(
-                        checkpoint_key, None, request, lease_owner_id, lease_generation)
+                    if published_snapshot_id and self.run_ledger is not None and hasattr(
+                        self.run_ledger, "commit_snapshot_checkpoint"
+                    ):
+                        committed = await self.run_ledger.commit_snapshot_checkpoint(
+                            request.run_id, request.task_id, lease_owner_id,
+                            lease_generation, published_snapshot_id, checkpoint_key, None)
+                        if not committed:
+                            raise RuntimeError("snapshot_checkpoint_commit_rejected")
+                    else:
+                        await self._persist_checkpoint(
+                            checkpoint_key, None, request, lease_owner_id, lease_generation)
 
                 if page.status == FetchStatus.PARTIAL:
                     final_status = FetchStatus.PARTIAL
