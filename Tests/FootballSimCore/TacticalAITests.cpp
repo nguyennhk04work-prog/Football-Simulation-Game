@@ -47,6 +47,25 @@ int main(){
  auto reversedSecondHalf=generateTacticalCommands(reversedState,reversed);
  const auto reversedSecondKeeper=std::find_if(reversedSecondHalf.commands.begin(),reversedSecondHalf.commands.end(),[](const auto& c){return c.playerId==1U;});
  expect(reversedSecondKeeper!=reversedSecondHalf.commands.end()&&reversedSecondKeeper->movement.requestedAcceleration.x<0.0,"reverses configured direction in second half");
+ // Dismissed players remain in the roster but must not receive AI actions,
+ // press assignments, support roles, or pass-target selection.
+ auto dismissedOwner=state();
+ dismissedOwner.possession.playerId=1U;
+ dismissedOwner.players[0].yellowCards=2U; dismissedOwner.players[0].sentOff=true;
+ dismissedOwner.players[11].motion.position={0.5,0.0};
+ auto dismissedOwnerAI=generateTacticalCommands(dismissedOwner);
+ const auto dismissedCarrier=std::find_if(dismissedOwnerAI.commands.begin(),dismissedOwnerAI.commands.end(),[](const auto& c){return c.playerId==1U;});
+ expect(dismissedCarrier!=dismissedOwnerAI.commands.end()&&!dismissedCarrier->passRequested&&!dismissedCarrier->shotRequested&&!dismissedCarrier->dribbleRequested,"dismissed possession owner receives no ball action");
+ expect(dismissedOwnerAI.pressingPlayers==0U&&dismissedOwnerAI.supportPlayers==0U,"dismissed possession owner does not create press or support roles");
+ auto activeCarrierState=state(); activeCarrierState.possession.playerId=1U;
+ activeCarrierState.players[1].yellowCards=2U; activeCarrierState.players[1].sentOff=true;
+ activeCarrierState.players[0].motion.position={0.0,0.0};
+ activeCarrierState.players[2].motion.position={12.0,0.0};
+ auto activeCarrierAI=generateTacticalCommands(activeCarrierState);
+ const auto activeCarrier=std::find_if(activeCarrierAI.commands.begin(),activeCarrierAI.commands.end(),[](const auto& c){return c.playerId==1U;});
+ expect(activeCarrier!=activeCarrierAI.commands.end()&&(!activeCarrier->passRequested||activeCarrier->receiverId!=2U),"AI never selects a dismissed teammate as pass receiver");
+ const auto dismissedCommand=std::find_if(activeCarrierAI.commands.begin(),activeCarrierAI.commands.end(),[](const auto& c){return c.playerId==2U;});
+ expect(dismissedCommand!=activeCarrierAI.commands.end()&&!dismissedCommand->tackleRequested&&!dismissedCommand->passRequested&&!dismissedCommand->shotRequested&&!dismissedCommand->dribbleRequested,"dismissed outfield player receives no tactical action");
  TacticalAIConfig invalid{};invalid.pitchHalfWidth=0;
  throws([&]{(void)generateTacticalCommands(s,invalid);},"rejects invalid tactical configuration");
  s.possession.playerId=999U;

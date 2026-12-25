@@ -54,12 +54,13 @@ TacticalAIResult generateTacticalCommands(const MatchState& state,const Tactical
  const MatchPlayerState* owner=nullptr;
  if(state.possession.playerId){auto it=std::find_if(state.players.begin(),state.players.end(),[&](const auto& p){return p.id==*state.possession.playerId;});if(it==state.players.end())throw std::invalid_argument("tactical possession owner missing");owner=&*it;}
  for(std::uint8_t teamId=0;teamId<2;++teamId){
-  const auto& squad=teams[teamId];const bool attacking=owner&&owner->teamId==teamId;
-  const bool defending=owner&&owner->teamId!=teamId;
+  const auto& squad=teams[teamId];const bool attacking=owner&&!owner->sentOff&&owner->teamId==teamId;
+  const bool defending=owner&&!owner->sentOff&&owner->teamId!=teamId;
   std::size_t nearestIndex=0;double nearest=1e30;
-  if(defending){for(std::size_t i=0;i<squad.size();++i){const double d=distance(squad[i]->motion.position,{owner->motion.position.x,owner->motion.position.y});if(d<nearest){nearest=d;nearestIndex=i;}}}
+  if(defending){for(std::size_t i=0;i<squad.size();++i){if(squad[i]->sentOff)continue;const double d=distance(squad[i]->motion.position,{owner->motion.position.x,owner->motion.position.y});if(d<nearest){nearest=d;nearestIndex=i;}}}
   for(std::size_t i=0;i<squad.size();++i){
    const auto& p=*squad[i];MatchPlayerCommand cmd{};cmd.playerId=p.id;
+   if(p.sentOff){out.commands.push_back(cmd);++out.playersAssigned;continue;}
    const auto slot=k433[i];
    Vec2 anchor{attack[teamId]*slot.x*c.pitchHalfLength,slot.y*c.pitchHalfWidth};
    const double blend=c.formationBlend;
@@ -87,7 +88,7 @@ TacticalAIResult generateTacticalCommands(const MatchState& state,const Tactical
     if(goalDistance<=c.shootingRange){cmd.shotRequested=true;cmd.shotAimPoint={goalX,0.0,1.0};cmd.shotSpeed=c.shotSpeed;cmd.shotType=ShotType::Ground;}
     else{
      const MatchPlayerState* receiver=nullptr;double best=-1e30;
-     for(const auto* candidate:squad){if(candidate->id==p.id)continue;
+     for(const auto* candidate:squad){if(candidate->id==p.id||candidate->sentOff)continue;
       const double progress=attack[teamId]*(candidate->motion.position.x-p.motion.position.x);
       const double d=distance(candidate->motion.position,p.motion.position);
       if(progress>2.0&&d<30.0){const double score=progress-0.22*d;if(score>best){best=score;receiver=candidate;}}
