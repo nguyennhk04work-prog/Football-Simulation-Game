@@ -30,6 +30,17 @@ class FakeProcessing:
         return [{"artifactId": "PARSE-1"}, {"artifactId": "PARSE-2"}]
 
 
+class FailOnceProcessing:
+    def __init__(self):
+        self.calls = 0
+
+    def process_persisted_run(self, *, run_id):
+        self.calls += 1
+        if self.calls == 1:
+            raise RuntimeError("synthetic_parser_failure")
+        return [{"artifactId": "PARSE-RETRY"}]
+
+
 class FakeCursor:
     def __init__(self, rows):
         self.rows = rows
@@ -83,6 +94,27 @@ class LifecycleProcessingTests(unittest.IsolatedAsyncioTestCase):
             final = await manager.finalize_run("RUN-1", actor="operator", reason="close")
             self.assertEqual(final["state"], "finalized")
             self.assertTrue(base.finalized)
+
+    async def test_failed_parse_can_be_explicitly_retried_from_persisted_snapshots(self):
+        with tempfile.TemporaryDirectory() as root:
+            store = SQLiteProcessingLifecycleStore(Path(root) / "processing.sqlite")
+            processing = FailOnceProcessing()
+            manager = RunLifecycleProcessingManager(
+                BaseLifecycle(), processing, SimpleNamespace(database=FakeDB([])), store)
+            with self.assertRaisesRegex(RuntimeError, "synthetic_parser_failure"):
+                await manager.process_acquired_run("RUN-RETRY", actor="operator")
+            failed = await store.get("RUN-RETRY")
+            self.assertEqual(failed["state"], "failed")
+            self.assertEqual(failed["events"][-1]["to_state"], "failed")
+            retried = await manager.process_acquired_run(
+                "RUN-RETRY", actor="operator", reason="explicit_operator_retry")
+            self.assertEqual(retried["state"], "review_pending")
+            self.assertEqual(retried["artifact_ids"], ["PARSE-RETRY"])
+            self.assertEqual(processing.calls, 2)
+            self.assertEqual(
+                [event["to_state"] for event in retried["events"]],
+                ["parsing_running", "failed", "parsing_running", "review_pending"],
+            )
 
     async def test_wrong_base_stage_is_rejected(self):
         with tempfile.TemporaryDirectory() as root:
