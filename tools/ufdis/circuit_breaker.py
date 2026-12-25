@@ -180,6 +180,24 @@ class SQLiteCircuitBreakerLedger:
                         next_state, failures, error)
             db.commit()
 
+    def release_cancelled_probe(self, provider_id: str) -> None:
+        """Release a half-open probe slot when its coroutine is cancelled."""
+        now = self.clock()
+        with self._session() as db:
+            db.execute("BEGIN IMMEDIATE")
+            row = db.execute(
+                "SELECT state,failure_count,probe_in_flight FROM ufdis_provider_circuits WHERE provider_id=?",
+                (provider_id,),
+            ).fetchone()
+            if row and row["state"] == "HALF_OPEN" and int(row["probe_in_flight"]):
+                db.execute(
+                    "UPDATE ufdis_provider_circuits SET probe_in_flight=0,updated_at=? WHERE provider_id=?",
+                    (now, provider_id),
+                )
+                self._event(db, provider_id, now, "recovery_probe_cancelled",
+                            "HALF_OPEN", int(row["failure_count"]))
+            db.commit()
+
     def list_events(self, provider_id: str) -> list[dict[str, Any]]:
         with self._session() as db:
             rows = db.execute(
@@ -210,6 +228,9 @@ class CircuitBreakerSearchProvider:
         await asyncio.to_thread(self.ledger.acquire, self.provider_id)
         try:
             result = await self.provider.search(query, limit=limit)
+        except asyncio.CancelledError:
+            await asyncio.to_thread(self.ledger.release_cancelled_probe, self.provider_id)
+            raise
         except (QuotaLimitExceeded, SearchProviderConfigurationError):
             raise
         except Exception as exc:
