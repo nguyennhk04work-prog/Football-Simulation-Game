@@ -1,6 +1,7 @@
 #pragma once
 
 #include "FootballSimCore/BallMotion.h"
+#include "FootballSimCore/IntervalKinematics.h"
 
 #include <cstdint>
 #include <optional>
@@ -62,7 +63,10 @@ enum class CCDQueryStatus {
 struct CertifiedSweptSphereHit {
     double timeLowerFraction{};
     double timeUpperFraction{};
+    // Nominal geometry is retained for legacy consumers only. Certified consumers
+    // must use intervalContact; absence means the geometry enclosure is unresolved.
     ContactGeometry contact{};
+    std::optional<detail::IntervalContactGeometry> intervalContact{};
 };
 
 struct CertifiedCCDResult {
