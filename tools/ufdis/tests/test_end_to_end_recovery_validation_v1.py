@@ -7,6 +7,7 @@ import multiprocessing
 import os
 import sqlite3
 import tempfile
+import time
 import unittest
 from pathlib import Path
 from types import SimpleNamespace
@@ -92,7 +93,7 @@ def _build_components(root: str, *, worker_id: str):
     lifecycle = SimpleNamespace(store=lifecycle_store, run_ledger=ledger)
     manager = LeaseManagedRunLifecycleProcessingManager(
         lifecycle, runner, artifacts, processing_store, leases,
-        worker_id=worker_id, ttl_seconds=5, heartbeat_interval_seconds=1,
+        worker_id=worker_id, ttl_seconds=0.3, heartbeat_interval_seconds=0.05,
     )
     return manager, lifecycle_store, processing_store, leases, artifacts, descriptor
 
@@ -164,6 +165,8 @@ class EndToEndRecoveryValidationTests(unittest.TestCase):
             process.join()
             self.fail(f"crash_worker_timeout:{stage}")
         self.assertEqual(process.exitcode, expected_exit, stage)
+        # The killed process cannot release its lease; allow its durable TTL to expire.
+        time.sleep(0.4)
 
     def test_end_to_end_restart_recovers_artifacts_review_and_finalization(self):
         # Kill a real child process after artifact bytes, published state and
@@ -231,7 +234,6 @@ class EndToEndRecoveryValidationTests(unittest.TestCase):
             self.root, worker_id="lease-owner-A")
         old = leases._acquire(RUN_ID, "worker-A", 0.01)
         # Expire and replace the old owner with a newer generation.
-        import time
         time.sleep(0.02)
         replacement = leases._acquire(RUN_ID, "worker-B", 5)
         self.assertGreater(replacement.generation, old.generation)
