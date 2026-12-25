@@ -12,6 +12,8 @@ add_library(football_sim_core
     Source/FootballSimCore/src/BallMotion.cpp
     Source/FootballSimCore/src/Collision.cpp
     Source/FootballSimCore/src/AcceleratedCapsuleCCD.cpp
+    Source/FootballSimCore/src/CertifiedCapsuleCCD.cpp
+    Source/FootballSimCore/src/CertifiedPlaneCCD.cpp
     Source/FootballSimCore/src/CollisionResponse.cpp
     Source/FootballSimCore/src/BallPlayerContact.cpp
     Source/FootballSimCore/src/BallInteraction.cpp
@@ -41,6 +43,77 @@ target_compile_options(football_sim_core PRIVATE
 )
 
 enable_testing()
+# Certified CCD and interval regression targets imported from PR #20.
+add_executable(certified_collision_response_tests
+    Tests/FootballSimCore/CertifiedCollisionResponseTests.cpp
+)
+target_link_libraries(certified_collision_response_tests PRIVATE football_sim_core)
+target_compile_options(certified_collision_response_tests PRIVATE
+    $<$<CXX_COMPILER_ID:GNU,Clang>:-Wall;-Wextra;-Wpedantic;-Werror;-fno-fast-math;-ffp-contract=off>
+    $<$<CXX_COMPILER_ID:MSVC>:/W4;/WX;/fp:strict>
+)
+add_test(NAME certified_collision_response_tests COMMAND certified_collision_response_tests)
+
+add_executable(certified_plane_ccd_tests
+    Tests/FootballSimCore/CertifiedPlaneCCDTests.cpp
+)
+target_link_libraries(certified_plane_ccd_tests PRIVATE football_sim_core)
+target_compile_options(certified_plane_ccd_tests PRIVATE
+    $<$<CXX_COMPILER_ID:GNU,Clang>:-Wall;-Wextra;-Wpedantic;-Werror;-fno-fast-math;-ffp-contract=off>
+    $<$<CXX_COMPILER_ID:MSVC>:/W4;/WX;/fp:strict>
+)
+add_test(NAME certified_plane_ccd_tests COMMAND certified_plane_ccd_tests)
+
+add_executable(certified_capsule_ccd_tests
+    Tests/FootballSimCore/CertifiedCapsuleCCDTests.cpp
+)
+target_link_libraries(certified_capsule_ccd_tests PRIVATE football_sim_core)
+target_compile_options(certified_capsule_ccd_tests PRIVATE
+    $<$<CXX_COMPILER_ID:GNU,Clang>:-Wall;-Wextra;-Wpedantic;-Werror;-fno-fast-math;-ffp-contract=off>
+    $<$<CXX_COMPILER_ID:MSVC>:/W4;/WX;/fp:strict>
+)
+add_test(NAME certified_capsule_ccd_tests COMMAND certified_capsule_ccd_tests)
+
+add_executable(interval_root_isolation_tests
+    Tests/FootballSimCore/IntervalRootIsolationTests.cpp
+)
+target_link_libraries(interval_root_isolation_tests PRIVATE football_sim_core)
+target_compile_options(interval_root_isolation_tests PRIVATE
+    $<$<CXX_COMPILER_ID:GNU,Clang>:-Wall;-Wextra;-Wpedantic;-Werror;-fno-fast-math;-ffp-contract=off>
+    $<$<CXX_COMPILER_ID:MSVC>:/W4;/WX;/fp:strict>
+)
+add_test(NAME interval_root_isolation_tests COMMAND interval_root_isolation_tests)
+
+add_executable(interval_polynomial_tests
+    Tests/FootballSimCore/IntervalPolynomialTests.cpp
+)
+target_link_libraries(interval_polynomial_tests PRIVATE football_sim_core)
+target_compile_options(interval_polynomial_tests PRIVATE
+    $<$<CXX_COMPILER_ID:GNU,Clang>:-Wall;-Wextra;-Wpedantic;-Werror;-fno-fast-math;-ffp-contract=off>
+    $<$<CXX_COMPILER_ID:MSVC>:/W4;/WX;/fp:strict>
+)
+add_test(NAME interval_polynomial_tests COMMAND interval_polynomial_tests)
+
+add_executable(interval_arithmetic_tests
+    Tests/FootballSimCore/IntervalArithmeticTests.cpp
+)
+target_link_libraries(interval_arithmetic_tests PRIVATE football_sim_core)
+target_compile_options(interval_arithmetic_tests PRIVATE
+    $<$<CXX_COMPILER_ID:GNU,Clang>:-Wall;-Wextra;-Wpedantic;-Werror;-fno-fast-math;-ffp-contract=off>
+    $<$<CXX_COMPILER_ID:MSVC>:/W4;/WX;/fp:strict>
+)
+add_test(NAME interval_arithmetic_tests COMMAND interval_arithmetic_tests)
+
+add_executable(interval_kinematics_tests
+    Tests/FootballSimCore/IntervalKinematicsTests.cpp
+)
+target_link_libraries(interval_kinematics_tests PRIVATE football_sim_core)
+target_compile_options(interval_kinematics_tests PRIVATE
+    $<$<CXX_COMPILER_ID:GNU,Clang>:-Wall;-Wextra;-Wpedantic;-Werror;-fno-fast-math;-ffp-contract=off>
+    $<$<CXX_COMPILER_ID:MSVC>:/W4;/WX;/fp:strict>
+)
+add_test(NAME interval_kinematics_tests COMMAND interval_kinematics_tests)
+
 add_executable(football_sim_core_tests
     Tests/FootballSimCore/PlayerMotionTests.cpp
 )
