@@ -60,6 +60,16 @@ class AcquisitionRunner:
         self.max_retry_delay_seconds = max_retry_delay_seconds
         self.run_ledger = run_ledger
 
+    async def _finish_result(self, request: AcquisitionRequest, result: TaskResult) -> TaskResult:
+        if self.run_ledger is not None:
+            await self.run_ledger.finish_task(
+                request.run_id, request.task_id, result.status.value,
+                result={"pagesFetched": result.pages_fetched, "attempts": result.attempts,
+                        "snapshotIds": [item.snapshot_id for item in result.snapshots],
+                        "errorCode": result.error_code, "warnings": list(result.warnings)},
+            )
+        return result
+
     def _publisher_semaphore(self, publisher_id: str) -> asyncio.Semaphore:
         if publisher_id not in self.publisher_limits:
             self.publisher_limits[publisher_id] = asyncio.Semaphore(self.publisher_limit_size)
@@ -86,6 +96,10 @@ class AcquisitionRunner:
                 await self.run_ledger.record_attempt(
                     request.run_id, request.task_id, 1, "preflight_failed",
                     error_code=type(exc).__name__, detail={"message": str(exc)},
+                )
+                await self.run_ledger.finish_task(
+                    request.run_id, request.task_id, "preflight_failed",
+                    result={"errorCode": type(exc).__name__, "message": str(exc)},
                 )
             raise
         async with self.global_limit, self._publisher_semaphore(adapter.publisher_id):
@@ -114,8 +128,9 @@ class AcquisitionRunner:
                 warnings.extend(page.warnings)
                 if page.status not in (FetchStatus.SUCCEEDED, FetchStatus.PARTIAL):
                     final_status = page.status
-                    return TaskResult(request.task_id, final_status, tuple(snapshots), pages,
-                                      attempts, checkpoint, page.error_code, tuple(warnings))
+                    return await self._finish_result(request, TaskResult(
+                        request.task_id, final_status, tuple(snapshots), pages,
+                        attempts, checkpoint, page.error_code, tuple(warnings)))
 
                 pages += 1
                 if page.content is not None:
@@ -127,9 +142,9 @@ class AcquisitionRunner:
                 # Persist only after the page content is durably stored.
                 if page.next_checkpoint is not None:
                     if page.next_checkpoint == checkpoint:
-                        return TaskResult(request.task_id, FetchStatus.PERMANENT_FAILURE,
-                                          tuple(snapshots), pages, attempts, checkpoint,
-                                          "checkpoint_did_not_advance", tuple(warnings))
+                        return await self._finish_result(request, TaskResult(
+                            request.task_id, FetchStatus.PERMANENT_FAILURE, tuple(snapshots),
+                            pages, attempts, checkpoint, "checkpoint_did_not_advance", tuple(warnings)))
                     await self.checkpoints.set(checkpoint_key, page.next_checkpoint)
                     checkpoint = page.next_checkpoint
                 else:
@@ -140,8 +155,9 @@ class AcquisitionRunner:
                 if page.next_checkpoint is None:
                     break
 
-        return TaskResult(request.task_id, final_status, tuple(snapshots), pages,
-                          attempts, checkpoint, None, tuple(warnings))
+        return await self._finish_result(request, TaskResult(
+            request.task_id, final_status, tuple(snapshots), pages,
+            attempts, checkpoint, None, tuple(warnings)))
 
     async def run_many(
         self, jobs: Sequence[tuple[SourceAdapter, AcquisitionRequest]]
@@ -151,6 +167,14 @@ class AcquisitionRunner:
             try:
                 return await self.run(adapter, request)
             except Exception as exc:  # surfaced per task; does not cancel peers
+                if self.run_ledger is not None:
+                    try:
+                        await self.run_ledger.finish_task(
+                            request.run_id, request.task_id, "runner_exception",
+                            result={"errorCode": type(exc).__name__, "message": str(exc)},
+                        )
+                    except (KeyError, Exception):
+                        pass
                 return exc
 
         return list(await asyncio.gather(*(guarded(a, r) for a, r in jobs)))
