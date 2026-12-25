@@ -23,6 +23,26 @@ from .processing_lease import (
 )
 
 
+async def _run_thread_to_completion(function, /, *args, **kwargs):
+    """Do not release a lease while a cancelled caller's worker thread still writes."""
+    task = asyncio.create_task(asyncio.to_thread(function, *args, **kwargs))
+    try:
+        return await asyncio.shield(task)
+    except asyncio.CancelledError:
+        # asyncio.to_thread cannot stop its underlying thread. Defer cancellation
+        # until that thread has exited, preserving lease ownership during writes.
+        while not task.done():
+            try:
+                await asyncio.shield(task)
+            except asyncio.CancelledError:
+                continue
+            except BaseException:
+                break
+        with suppress(BaseException):
+            task.result()
+        raise
+
+
 class LeaseManagedRunLifecycleProcessingManager(RunLifecycleProcessingManager):
     """Run parse/review under a durable lease and fenced SQLite transitions."""
 
@@ -64,6 +84,13 @@ class LeaseManagedRunLifecycleProcessingManager(RunLifecycleProcessingManager):
         if base is None or base["state"] != "acquisition_completed":
             raise ProcessingLifecycleError("run_must_be_acquisition_completed")
 
+        # A crash can occur after the fenced transition to review_pending but
+        # before lease release. That durable state is already complete; do not
+        # replay parsing merely to clean up an expired lease.
+        existing = await self.processing_store.get(run_id)
+        if existing is not None and existing.get("state") in {"review_pending", "review_completed"}:
+            return existing
+
         lease = await self.lease_store.acquire(
             run_id, self.worker_id, ttl_seconds=self.ttl_seconds)
         heartbeat = ProcessingLeaseHeartbeat(
@@ -73,27 +100,28 @@ class LeaseManagedRunLifecycleProcessingManager(RunLifecycleProcessingManager):
             interval_seconds=self.heartbeat_interval_seconds,
         )
         await heartbeat.start()
-        stage_started = False
+        # Set this before dispatch: cancellation may arrive after the SQLite
+        # transaction commits but before the awaiting coroutine resumes.
+        stage_started = True
         try:
-            await asyncio.to_thread(
+            await _run_thread_to_completion(
                 self.fenced_repository.begin_lifecycle,
                 lease,
                 actor=actor,
                 reason=reason,
                 now=_now(),
             )
-            stage_started = True
 
             # Parsing is synchronous. Running it in a worker thread keeps the
             # event loop available for heartbeat renewals.
-            artifacts = await asyncio.to_thread(
+            artifacts = await _run_thread_to_completion(
                 self.processing_runner.process_persisted_run,
                 run_id=run_id,
                 lease=lease,
             )
             await heartbeat.assert_healthy()
             artifact_ids = [item["artifactId"] for item in artifacts]
-            await asyncio.to_thread(
+            await _run_thread_to_completion(
                 self.fenced_repository.transition_lifecycle,
                 lease,
                 expected_state="parsing_running",
@@ -111,7 +139,7 @@ class LeaseManagedRunLifecycleProcessingManager(RunLifecycleProcessingManager):
             if stage_started:
                 with suppress(Exception):
                     await heartbeat.assert_healthy()
-                    await asyncio.to_thread(
+                    await _run_thread_to_completion(
                         self.fenced_repository.transition_lifecycle,
                         heartbeat.lease,
                         expected_state="parsing_running",
