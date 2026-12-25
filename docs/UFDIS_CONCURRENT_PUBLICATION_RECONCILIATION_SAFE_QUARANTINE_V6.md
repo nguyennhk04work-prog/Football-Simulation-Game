@@ -9,7 +9,7 @@ V6 adds a durable quarantine protocol for corrupt content-addressed snapshot obj
 3. In a SQLite `BEGIN IMMEDIATE` transaction it confirms the publication is corrupt, confirms no unexpired task lease exists, and inserts one durable `prepared` quarantine intent. The unique publication ID prevents duplicate intents.
 4. It creates an exclusive same-filesystem hard link at the deterministic quarantine destination (`link` fails if the destination already exists), fsyncs the destination directory, then unlinks the original name and fsyncs the source directory.
 5. It marks the intent `quarantined` only after the source name is removed.
-6. If the process crashes after hard-link creation but before source unlink or state finalization, reconciliation verifies that source and destination are the same inode and have the recorded hash, then safely completes the unlink and state transition. If the source name was already unlinked before the crash, it verifies the destination hash and finalizes the database state.
+6. If the process crashes after hard-link creation but before source unlink or state finalization, reconciliation verifies the destination hash and re-fsyncs the destination directory before any source unlink or database finalization. If source and destination both exist, it also verifies they are the same inode before safely completing the unlink. If the source name was already unlinked before the crash, it verifies the destination hash, re-fsyncs the destination directory and finalizes the database state.
 
 ## Safety properties
 - Original corrupt bytes are preserved; quarantine is not deletion.
@@ -30,4 +30,4 @@ V6 adds a durable quarantine protocol for corrupt content-addressed snapshot obj
 - Existing publication reconciliation and quarantine require an operator-triggered invocation; no background daemon is implied.
 
 ## Tests
-Synthetic local fixtures cover quarantine byte preservation, crash recovery after intent creation, after exclusive hard-link creation but before source unlink, and after source unlink but before SQLite state commit; destination collision without overwrite, active-lease blocking, and two independent processes racing to quarantine the same publication.
+Synthetic local fixtures cover quarantine byte preservation, crash recovery after intent creation, after exclusive hard-link creation but before source unlink, after source unlink but before SQLite state commit, and recovery after a destination-directory fsync failure; destination collision without overwrite, active-lease blocking, unsupported hard links, and two independent processes racing to quarantine the same publication.
