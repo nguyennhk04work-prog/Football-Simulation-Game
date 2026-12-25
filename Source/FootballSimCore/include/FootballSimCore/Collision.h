@@ -67,6 +67,8 @@ struct CertifiedSweptSphereHit {
     // must use intervalContact; absence means the geometry enclosure is unresolved.
     ContactGeometry contact{};
     std::optional<detail::IntervalContactGeometry> intervalContact{};
+    // Plane contact enclosure is separate from capsule feature geometry.
+    std::optional<detail::IntervalPlaneContactGeometry> intervalPlaneContact{};
 };
 
 struct CertifiedCCDResult {
