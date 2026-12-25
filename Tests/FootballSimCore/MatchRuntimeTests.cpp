@@ -398,6 +398,44 @@ void testRuntimeExecutesGroundPassAndClearsOwnership() {
     expect(!result.state.dribbling.playerId, "pass ends dribbling state");
     near(result.state.ball.velocity.y, 0.0, "runtime launches pass toward receiver");
 }
+void testSentOffPlayerCannotPassOrShoot() {
+    MatchState state = makeState();
+    state.possession.playerId = state.players[0].id;
+    state.players[0].yellowCards = 2U;
+    state.players[0].sentOff = true;
+    state.ball.sphere.center = {0.0, 0.0, 1.0};
+
+    const auto pass = advanceMatch(state, 1.0 / 60.0,
+        {{state.players[0].id, {}, false, true, state.players[1].id}});
+    expect(pass.passingEvents.empty(),
+        "sent-off possession owner cannot execute a pass");
+    expect(pass.state.possession.playerId == state.players[0].id,
+        "ignored pass does not release dismissed player's stale possession");
+
+    const auto shot = advanceMatch(state, 1.0 / 60.0,
+        {{state.players[0].id, {}, false, false, 0U, PassType::Ground, 12.0, 0.35,
+          true, {10.0, 0.0, 0.0}, ShotType::Ground, 24.0, 0.35, 0.0}});
+    expect(shot.shootingEvents.empty(),
+        "sent-off possession owner cannot execute a shot");
+    expect(shot.state.possession.playerId == state.players[0].id,
+        "ignored shot does not release dismissed player's stale possession");
+}
+
+void testActivePlayerCannotPassToSentOffTeammate() {
+    MatchState state = makeState();
+    state.possession.playerId = state.players[0].id;
+    state.players[1].yellowCards = 2U;
+    state.players[1].sentOff = true;
+    state.ball.sphere.center = {0.0, 0.0, 1.0};
+
+    const auto result = advanceMatch(state, 1.0 / 60.0,
+        {{state.players[0].id, {}, false, true, state.players[1].id}});
+    expect(result.passingEvents.empty(),
+        "active player cannot pass to a dismissed teammate");
+    expect(result.state.possession.playerId == state.players[0].id,
+        "pass to dismissed teammate is ignored without releasing possession");
+}
+
 void testRuntimeRejectsOpponentPassTarget() {
     MatchState state = makeState();
     state.possession.playerId = state.players.front().id;
@@ -902,6 +940,8 @@ int main() {
     testRuntimeRejectsOpponentPassTarget();
     testRuntimeTackleWinsPossessionAndAppliesImpulse();
     testSentOffPlayerCannotExecuteTackle();
+    testSentOffPlayerCannotPassOrShoot();
+    testActivePlayerCannotPassToSentOffTeammate();
     testOnlyOneSuccessfulTackleResolvesPerFixedStep();
     testRuntimeClassifiesOpponentInterception();
     testRuntimeGoalAndMatchFlow();

@@ -365,6 +365,11 @@ MatchAdvanceResult advanceMatch(
                     passer->teamId != receiver->teamId) {
                     throw std::invalid_argument("passer must target a teammate in the match roster");
                 }
+                // Dismissed players remain in the roster, but neither they nor
+                // dismissed teammates may participate in a live pass.
+                if (passer->sentOff || receiver->sentOff) {
+                    passApplied = true;
+                } else {
                 const int attackDirection = config.attackDirection[passer->teamId];
                 std::vector<double> opponentProgress;
                 opponentProgress.reserve(11U);
@@ -416,6 +421,7 @@ MatchAdvanceResult advanceMatch(
                 result.passingEvents.push_back(pass);
                 passApplied = true;
                 }
+                }
             }
         }
 
@@ -430,6 +436,8 @@ MatchAdvanceResult advanceMatch(
                 if (shooter == result.state.players.end()) {
                     throw std::invalid_argument("shot owner is not in the match roster");
                 }
+                // A sent-off player cannot release the ball with a shot.
+                if (!shooter->sentOff) {
                 const auto shot = applyBallShot({
                     shooter->id, shooterCommand->second.shotType, shooterCommand->second.shotAimPoint,
                     result.state.ball.sphere.center, result.state.ball.velocity,
@@ -443,6 +451,7 @@ MatchAdvanceResult advanceMatch(
                 result.state.lastTouchPlayerId = shooter->id;
                 result.shootingEvents.push_back(shot);
                 shotApplied = true;
+                }
             }
         }
 
