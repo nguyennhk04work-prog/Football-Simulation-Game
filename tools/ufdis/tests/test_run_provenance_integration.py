@@ -31,12 +31,18 @@ class ConfigBinding:
 
 class SyntheticAdapter:
     adapter_id = "fixture.adapter"
+    def __init__(self):
+        self.calls = 0
     adapter_version = "1.0"
     source_id = "source-fixture"
     publisher_id = "publisher-fixture"
     async def preflight(self, request):
         return None
     async def fetch_page(self, request, checkpoint):
+        self.calls += 1
+        if self.calls == 1:
+            return PageResult(FetchStatus.RETRYABLE_FAILURE, error_code="synthetic_503",
+                              retry_after_seconds=0)
         return PageResult(FetchStatus.SUCCEEDED, b"verified synthetic bytes",
                           "text/plain", "fixture://page/1")
 
@@ -72,7 +78,8 @@ class RunProvenanceIntegrationTests(unittest.IsolatedAsyncioTestCase):
 
             runner = AcquisitionRunner(
                 ImmutableSnapshotStore(Path(directory) / "snapshots"),
-                provenance_store=provenance, run_ledger=run_ledger, max_retries=0)
+                provenance_store=provenance, run_ledger=run_ledger,
+                max_retries=1, backoff_base_seconds=0)
             request = AcquisitionRequest(
                 run_id, "TASK-E2E-001", "source-fixture", "publisher-fixture",
                 {"claimTypes": ["squad_list_membership"]}, "idem-e2e-001")
@@ -86,11 +93,15 @@ class RunProvenanceIntegrationTests(unittest.IsolatedAsyncioTestCase):
                 run_id, run_ledger=run_ledger, discovery_intake=intake)
             self.assertEqual(record["configurationBinding"]["snapshot_id"],
                              "config-snapshot-test")
-            self.assertEqual(len(record["providerAttempts"]), 2)
+            self.assertEqual(len(record["providerAttempts"]), 3)
             self.assertEqual(record["providerAttempts"][0]["provider_id"],
                              "fixture.search")
             self.assertEqual(record["providerAttempts"][1]["provider_id"],
                              "fixture.adapter")
+            self.assertEqual(record["providerAttempts"][1]["outcome"],
+                             "retryable_failure")
+            self.assertEqual(record["providerAttempts"][2]["outcome"],
+                             "succeeded")
             self.assertEqual(len(record["candidateIds"]), 1)
             self.assertEqual(len(record["candidates"]), 1)
             self.assertEqual(len(record["sourceSnapshots"]), 1)
