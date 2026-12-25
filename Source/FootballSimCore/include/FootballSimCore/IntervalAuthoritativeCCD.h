@@ -99,7 +99,7 @@ struct IntervalPlaneCCDResult {
         NumericInterval{0.0L, 0.0L}, NumericInterval{0.0L, 0.0L}
     }};
     const auto root = isolateEarliestPolynomialRoot(
-        polynomial, {0.0L, 1.0L});
+        polynomial, {0.0L, 1.0L}, {4096U, 80U, 1.0e-12L, true});
     if (root.status == RootIsolationStatus::NoRoot) {
         result.status = IntervalCCDStatus::NoHit;
         return result;
