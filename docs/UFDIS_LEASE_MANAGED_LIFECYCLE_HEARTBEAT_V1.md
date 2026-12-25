@@ -34,8 +34,16 @@ This remains a single-host SQLite coordination design.
 
 - Existing `RunLifecycleProcessingManager` remains available for compatibility;
   callers must explicitly construct this lease-managed variant to enable fencing.
-- Human review remains a separate human action and is not performed under the worker
-  lease.
+- Human review remains a separate human action, but the lease-managed entry
+  points acquire a short-lived run-scoped reviewer lease.
+- Review disposition inserts validate `review_pending`, run membership and published
+  artifact state in the same fenced transaction as the append-only event insert.
+- Review completion validates all artifacts and queue dispositions, then changes
+  `review_pending` to `review_completed` in one fenced transaction. New dispositions
+  are rejected after completion.
+- Callers using this lease-managed manager must submit dispositions through
+  `record_human_review_event`; direct writes through lower-level legacy storage APIs
+  are outside this fencing boundary.
 - This does not fence unrelated run-ledger/provenance writes or the base lifecycle
   finalization operation.
 - No live source acquisition, source approval, claim/entity approval,
@@ -47,6 +55,6 @@ This remains a single-host SQLite coordination design.
 
 Synthetic tests cover heartbeat renewal during a slow parse, lease release after
 successful completion, failure-state recording followed by a higher-generation
-replacement lease, cancellation while a worker thread is blocked, and a new lease
-generation taking over an interrupted `parsing_running` stage while rejecting the
-old worker.
+replacement lease, cancellation while a worker thread is blocked, a new
+lease generation taking over an interrupted `parsing_running` stage while rejecting
+the old worker, and reviewer-lease fencing for disposition inserts and completion.
