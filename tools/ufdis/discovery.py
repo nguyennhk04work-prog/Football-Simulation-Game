@@ -336,9 +336,10 @@ class SourceDiscoveryEngine:
             try:
                 await run_one(provider, query)
             except Exception as exc:
+                failures = getattr(exc, "failures", None)
                 async with count_lock:
                     counts["provider_failures"] += 1
-                failures = getattr(exc, "failures", None)
+                    counts["provider_query_attempts"] += len(failures) if failures else 1
                 if failures:
                     for failed_provider_id, _error_type in failures:
                         await add_metric("provider_failures_by_id", failed_provider_id)
