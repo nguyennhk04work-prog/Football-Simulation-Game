@@ -10,6 +10,7 @@ from tools.ufdis.fallback import SQLiteFallbackEventLedger
 from tools.ufdis.provider_quota import ProviderQuotaPolicy, SQLiteProviderQuotaLedger
 from tools.ufdis.provider_registry import ProviderPolicy, ProviderRegistry
 from tools.ufdis.runtime import ProviderRuntimeFactory
+from tools.ufdis.config_audit import SQLiteProviderConfigurationStore
 
 class FakeProvider:
     def __init__(self, provider_id, *, delay=0.01, count=20):
@@ -84,6 +85,21 @@ class ProviderRuntimeTests(unittest.IsolatedAsyncioTestCase):
     async def test_build_requires_exact_enabled_runtime_provider_set(self):
         with self.assertRaisesRegex(ValueError, "runtime_provider_set_mismatch"):
             self.factory.build([])
+
+    async def test_runtime_build_publishes_and_binds_configuration_snapshot(self):
+        store = SQLiteProviderConfigurationStore(Path(self.tmp.name) / "config.sqlite")
+        factory = ProviderRuntimeFactory(
+            self.registry, quota_ledger=self.quota, circuit_ledger=self.circuit,
+            fallback_ledger=self.fallback,
+            quota_profiles={"q1": ProviderQuotaPolicy(requests_per_minute=100)},
+            circuit_profiles={"c1": CircuitBreakerPolicy()}, configuration_store=store)
+        router = factory.build([FakeProvider("synthetic.search")],
+                               run_id="run-runtime-1", actor="test-operator",
+                               reason="synthetic runtime test")
+        self.assertEqual(router.provider_id, "ufdis.fallback")
+        binding = store.run_binding("run-runtime-1")
+        self.assertIsNotNone(binding)
+        self.assertEqual(binding["snapshot_id"], store.current()["snapshotId"])
 
     async def test_build_returns_governed_fallback_router(self):
         raw = FakeProvider("synthetic.search", count=1)
