@@ -1,6 +1,7 @@
 #include "FootballSimCore/IntervalAuthoritativeBodyState.h"
 
 #include <iostream>
+#include <limits>
 #include <string_view>
 
 using namespace footballsim::detail;
