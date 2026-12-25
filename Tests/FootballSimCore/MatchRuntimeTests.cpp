@@ -437,6 +437,24 @@ void testActivePlayerCannotPassToSentOffTeammate() {
         "pass to dismissed teammate is ignored without releasing possession");
 }
 
+void testSentOffPlayerCannotAcquirePossession() {
+    MatchState state = makeState();
+    state.players[0].yellowCards = 2U;
+    state.players[0].sentOff = true;
+    for (std::size_t i = 1U; i < state.players.size(); ++i)
+        state.players[i].motion.position = {30.0 + static_cast<double>(i), 25.0};
+    state.ball.sphere.center = {0.0, 0.0, 0.5};
+    state.ball.velocity = {};
+
+    const auto result = advanceMatch(state, 1.0 / 60.0, {});
+    expect(!result.state.possession.playerId,
+        "dismissed player cannot acquire a loose ball");
+    expect(std::none_of(result.possessionEvents.begin(), result.possessionEvents.end(),
+        [](const BallPossessionResult& event) {
+            return event.event == PossessionEventType::Acquired;
+        }), "dismissed player does not generate a possession-acquired event");
+}
+
 void testRuntimeRejectsOpponentPassTarget() {
     MatchState state = makeState();
     state.possession.playerId = state.players.front().id;
@@ -681,6 +699,30 @@ void testRuntimeGoalkeeperMissAllowsGoal() {
     expect(result.goalkeeperEvents.empty(),"out-of-reach goalkeeper emits no save event");
     expect(result.goalEvents.size()==1U,"goalkeeper miss allows goal");
     expect(result.state.score.team0==1U,"goalkeeper miss credits attacking team");
+}
+
+void testSentOffGoalkeeperCannotSave() {
+    MatchState state = makeState();
+    state.ball.sphere.center = {9.9, 0.0, 1.0};
+    state.ball.velocity = {12.0, 0.0, 0.0};
+    state.players[11].motion.position = {9.5, 0.0};
+    state.players[11].yellowCards = 2U;
+    state.players[11].sentOff = true;
+
+    MatchRuntimeConfig config{};
+    GoalMouthConfig goal{1U, 10.0, 1, 3.66, 2.44};
+    goal.goalkeeperId = state.players[11].id;
+    goal.goalkeeper.catchRadius = 1.0;
+    goal.goalkeeper.maxCatchSpeed = 20.0;
+    config.goals.push_back(goal);
+
+    const auto result = advanceMatch(state, 1.0 / 60.0, {}, config);
+    expect(result.goalkeeperEvents.empty(),
+        "dismissed goalkeeper cannot emit a save event");
+    expect(result.goalEvents.size() == 1U,
+        "shot past a dismissed goalkeeper is recorded as a goal");
+    expect(result.state.score.team0 == 1U,
+        "goal past a dismissed goalkeeper credits the attacking team");
 }
 
 void testRuntimeGoalkeeperParryPreventsGoal() {
@@ -943,6 +985,7 @@ int main() {
     testSentOffPlayerCannotExecuteTackle();
     testSentOffPlayerCannotPassOrShoot();
     testActivePlayerCannotPassToSentOffTeammate();
+    testSentOffPlayerCannotAcquirePossession();
     testOnlyOneSuccessfulTackleResolvesPerFixedStep();
     testRuntimeClassifiesOpponentInterception();
     testRuntimeGoalAndMatchFlow();
@@ -952,6 +995,7 @@ int main() {
     testGoalKickPlacementAndPenaltyAreaRestrictions();
     testRuntimeGoalkeeperCatchPreventsGoal();
     testRuntimeGoalkeeperMissAllowsGoal();
+    testSentOffGoalkeeperCannotSave();
     testRuntimeGoalkeeperParryPreventsGoal();
     testParriedReboundCanBeRecoveredByOpponent();
     testGoalkeeperCanHandleRepeatedShotsInOneMatch();
