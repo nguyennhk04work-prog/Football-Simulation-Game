@@ -260,3 +260,25 @@ The sidecar records decoded dimensions, file format and SHA-256, but always sets
 ## Artwork Automation V2 verification
 
 GitHub Actions run #60 completed successfully: compileall passed, the Draft 2020-12 schema check passed, and all 47 artwork unit tests passed. The sidecar generator is tested against the project schema for both composition modes. This is software/regression validation only; real-photo segmentation quality and human artwork review remain outstanding.
+
+## Artwork Discovery Quality V3
+
+Discovery now expands each target into action/full-body, celebration/stadium, iconic-photo, and team-moment queries. Candidate triage uses DOC-095-aware subject/moment text matching, resolution, framing, pose/action and lighting keywords. Explicit portrait/headshot, avatar/non-photographic terms, and undersized images are excluded from the staged set. The ranking remains heuristic and does not verify identity or the historical moment.
+
+Build a local contact sheet after discovery:
+
+```bash
+python tools/card_seasons/build_artwork_contact_sheet.py --asset-root ./artwork_assets --output ./artwork_assets/review/contact-sheet.jpg
+```
+
+The command also writes a JSON manifest with source page URLs. It does not modify candidate metadata or approve any asset. Contextual-group photographs remain eligible; supporting people are not automatically removed. Human review under DOC-095 and the composition gates in DOC-102 remain mandatory.
+
+## Real-Photo Mask Benchmark V4
+
+Create a local JSONL manifest with `assetId`, `predictedMask`, `referenceMask`, and `category` fields, then run:
+
+```bash
+python tools/card_seasons/benchmark_artwork_masks.py --asset-root ./artwork_assets/benchmark --manifest manifest.jsonl --output benchmark-report.json --boundary-tolerance 2
+```
+
+The report includes pixel IoU/precision/recall/F1, boundary F1, foreground-area ratio, and per-category summaries. Reference mattes must be independently human-reviewed. The benchmark does not approve artwork, verify identity or moments, or certify real-photo quality until a representative dataset is populated and visually audited.
