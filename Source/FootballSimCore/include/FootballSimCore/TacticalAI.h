@@ -1,5 +1,6 @@
 #pragma once
 #include "FootballSimCore/MatchRuntime.h"
+#include <array>
 #include <cstddef>
 #include <cstdint>
 #include <vector>
@@ -20,6 +21,7 @@ struct TacticalAIConfig {
  double dribbleSpeed{7.0};
  double tackleSkill{0.65};
  double targetControl{0.55};
+ std::array<int, 2> attackDirection{{1, -1}};
 };
 struct TacticalAIResult {
  std::vector<MatchPlayerCommand> commands{};

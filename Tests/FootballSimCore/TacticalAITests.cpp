@@ -39,6 +39,14 @@ int main(){
  result=generateTacticalCommands(s);
  const auto shooter=std::find_if(result.commands.begin(),result.commands.end(),[](const auto& c){return c.playerId==1U;});
  expect(shooter!=result.commands.end()&&shooter->shotRequested,"carrier shoots inside configured shooting range");
+ TacticalAIConfig reversed{};reversed.attackDirection={{-1,1}};
+ auto reversedFirstHalf=generateTacticalCommands(state(),reversed);
+ const auto reversedKeeper=std::find_if(reversedFirstHalf.commands.begin(),reversedFirstHalf.commands.end(),[](const auto& c){return c.playerId==1U;});
+ expect(reversedKeeper!=reversedFirstHalf.commands.end()&&reversedKeeper->movement.requestedAcceleration.x>0.0,"uses configured first-half attacking direction");
+ auto reversedState=state();reversedState.period=MatchPeriod::SecondHalf;
+ auto reversedSecondHalf=generateTacticalCommands(reversedState,reversed);
+ const auto reversedSecondKeeper=std::find_if(reversedSecondHalf.commands.begin(),reversedSecondHalf.commands.end(),[](const auto& c){return c.playerId==1U;});
+ expect(reversedSecondKeeper!=reversedSecondHalf.commands.end()&&reversedSecondKeeper->movement.requestedAcceleration.x<0.0,"reverses configured direction in second half");
  TacticalAIConfig invalid{};invalid.pitchHalfWidth=0;
  throws([&]{(void)generateTacticalCommands(s,invalid);},"rejects invalid tactical configuration");
  s.possession.playerId=999U;

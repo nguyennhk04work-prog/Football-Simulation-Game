@@ -41,14 +41,16 @@ TacticalAIResult generateTacticalCommands(const MatchState& state,const Tactical
     !std::isfinite(c.dribbleSpeed)||c.dribbleSpeed<=0.0||
     !std::isfinite(c.tackleSkill)||c.tackleSkill<0.0||c.tackleSkill>1.0||
     !std::isfinite(c.targetControl)||c.targetControl<0.0||c.targetControl>1.0||
+    (c.attackDirection[0] != -1 && c.attackDirection[0] != 1) ||
+    (c.attackDirection[1] != -1 && c.attackDirection[1] != 1) ||
+    c.attackDirection[0] == c.attackDirection[1] ||
     !state.ball.sphere.center.isFinite()) throw std::invalid_argument("invalid tactical AI input");
  TacticalAIResult out{}; out.commands.reserve(22);
  std::array<std::vector<const MatchPlayerState*>,2> teams;
  for(const auto& p:state.players){if(p.teamId>1U||!p.motion.position.isFinite()||!p.motion.velocity.isFinite())throw std::invalid_argument("invalid tactical player");teams[p.teamId].push_back(&p);}
  for(auto& team:teams){if(team.size()!=11U)throw std::invalid_argument("tactical AI requires 11 players per team");std::sort(team.begin(),team.end(),[](auto a,auto b){return a->id<b->id;});}
- const int firstHalfDirection[2]={1,-1};
  const int directionSign=state.period==MatchPeriod::SecondHalf||state.period==MatchPeriod::FullTime?-1:1;
- const int attack[2]={firstHalfDirection[0]*directionSign,firstHalfDirection[1]*directionSign};
+ const int attack[2]={c.attackDirection[0]*directionSign,c.attackDirection[1]*directionSign};
  const MatchPlayerState* owner=nullptr;
  if(state.possession.playerId){auto it=std::find_if(state.players.begin(),state.players.end(),[&](const auto& p){return p.id==*state.possession.playerId;});if(it==state.players.end())throw std::invalid_argument("tactical possession owner missing");owner=&*it;}
  for(std::uint8_t teamId=0;teamId<2;++teamId){

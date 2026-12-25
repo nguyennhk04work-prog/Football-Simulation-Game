@@ -13,7 +13,9 @@ MatchAdvanceResult advanceMatchWithTacticalAI(
     const std::vector<std::uint64_t>& humanControlledPlayerIds,
     const MatchRuntimeConfig& runtimeConfig,
     const TacticalAIConfig& tacticalAIConfig) {
-    const auto aiResult = generateTacticalCommands(state, tacticalAIConfig);
+    TacticalAIConfig effectiveTacticalAIConfig = tacticalAIConfig;
+    effectiveTacticalAIConfig.attackDirection = runtimeConfig.attackDirection;
+    const auto aiResult = generateTacticalCommands(state, effectiveTacticalAIConfig);
     auto commands = aiResult.commands;
 
     std::unordered_set<std::uint64_t> controlledIds;
