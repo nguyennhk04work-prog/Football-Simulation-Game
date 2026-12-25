@@ -191,3 +191,76 @@ class FencedProcessingRepository:
                 storage_path=?,updated_at=? WHERE artifact_id=? AND content_sha256=?""",
                 (storage_path, now, artifact_id, content_sha256))
         self.leases.run_fenced_transaction(lease, write)
+
+
+    def finalize_base_run(self, lease: ProcessingLease, *, actor: str,
+                          reason: str, run_outcome: str | None,
+                          now: str) -> dict[str, Any]:
+        """Atomically finalize the base run state and append its terminal event.
+
+        The run-ledger projection is deliberately synchronized by the caller
+        after this commit; a retry can safely reconcile that projection.
+        """
+        if not actor.strip() or not reason.strip():
+            raise ValueError("run_finalization_metadata_required")
+
+        allowed_from = {
+            "discovery_completed", "acquisition_completed",
+            "discovery_failed", "acquisition_failed", "failed", "interrupted",
+        }
+
+        def write(db):
+            row = db.execute(
+                "SELECT * FROM ufdis_run_lifecycle WHERE run_id=?",
+                (lease.run_id,),
+            ).fetchone()
+            if row is None:
+                raise KeyError(f"unknown_run:{lease.run_id}")
+
+            metadata = json.loads(row["metadata_json"])
+            if row["state"] == "finalized":
+                event = db.execute("""SELECT event_id FROM ufdis_run_lifecycle_events
+                    WHERE run_id=? AND to_state='finalized' ORDER BY event_id LIMIT 1""",
+                    (lease.run_id,)).fetchone()
+                if event is None:
+                    raise RuntimeError("finalized_run_event_missing")
+                outcome = metadata.get("runOutcome", "completed")
+                return {"run_id": lease.run_id, "state": "finalized",
+                        "run_outcome": outcome, "already_finalized": True}
+
+            current = row["state"]
+            if current not in allowed_from:
+                raise RuntimeError(f"run_state_not_finalizable:{current}")
+
+            if current == "acquisition_completed":
+                processing = db.execute(
+                    "SELECT state FROM ufdis_processing_lifecycle WHERE run_id=?",
+                    (lease.run_id,),
+                ).fetchone()
+                if processing is None or processing["state"] != "review_completed":
+                    raise RuntimeError("parse_and_human_review_required_before_finalize")
+
+            if run_outcome is not None:
+                outcome = run_outcome
+            elif current in {"discovery_failed", "acquisition_failed", "failed", "interrupted"}:
+                outcome = "failed"
+            else:
+                outcome = "partial" if metadata.get("partialResults") else "completed"
+
+            event_metadata = {"runOutcome": outcome}
+            merged = {**metadata, **event_metadata}
+            cursor = db.execute("""UPDATE ufdis_run_lifecycle
+                SET state='finalized',metadata_json=?,updated_at=?
+                WHERE run_id=? AND state=?""",
+                (json.dumps(merged, sort_keys=True), now, lease.run_id, current))
+            if cursor.rowcount != 1:
+                raise RuntimeError("run_finalization_state_conflict")
+            db.execute("""INSERT INTO ufdis_run_lifecycle_events
+                (run_id,from_state,to_state,actor,reason,metadata_json,occurred_at)
+                VALUES(?,?,'finalized',?,?,?,?)""",
+                (lease.run_id, current, actor, reason,
+                 json.dumps(event_metadata, sort_keys=True), now))
+            return {"run_id": lease.run_id, "state": "finalized",
+                    "run_outcome": outcome, "already_finalized": False}
+
+        return self.leases.run_fenced_transaction(lease, write)
