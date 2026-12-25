@@ -483,6 +483,42 @@ bool UFootballSimMatchSubsystem::ExecutePendingRestart()
     constexpr double PlayerBoundaryMargin = 0.35;
     constexpr double MinimumRelocatedPlayerSpacing = 0.75;
 
+    // Candidate positions must also clear players who will remain stationary.
+    const auto IsOpponentAlreadyLegal = [&](const footballsim::MatchPlayerState& Candidate)
+    {
+        if (Candidate.teamId == AwardedTeam || Candidate.sentOff)
+            return true;
+        if (Restart.type == footballsim::MatchRestartType::GoalKick)
+        {
+            const double GoalEnd = Restart.position.x >= 0.0
+                ? PitchHalfLength : -PitchHalfLength;
+            return !(std::abs(GoalEnd - Candidate.motion.position.x) < PenaltyAreaDepth &&
+                     std::abs(Candidate.motion.position.y) < PenaltyAreaHalfWidth);
+        }
+        double RequiredDistance = GeneralClearance;
+        if (Restart.type == footballsim::MatchRestartType::Kickoff)
+            RequiredDistance = CentreCircleRadius;
+        else if (Restart.type == footballsim::MatchRestartType::ThrowIn)
+            RequiredDistance = 2.0;
+        const double Dx = Candidate.motion.position.x - Restart.position.x;
+        const double Dy = Candidate.motion.position.y - Restart.position.y;
+        return Dx * Dx + Dy * Dy >= RequiredDistance * RequiredDistance;
+    };
+    const auto HasStationaryPlayerClearance = [&](const std::uint64_t MovingPlayerId,
+                                                   const footballsim::Vec2& CandidatePosition)
+    {
+        for (const auto& ExistingPlayer : PreparedState.players)
+        {
+            if (ExistingPlayer.id == MovingPlayerId || !IsOpponentAlreadyLegal(ExistingPlayer))
+                continue;
+            const double Dx = CandidatePosition.x - ExistingPlayer.motion.position.x;
+            const double Dy = CandidatePosition.y - ExistingPlayer.motion.position.y;
+            if (Dx * Dx + Dy * Dy < MinimumRelocatedPlayerSpacing * MinimumRelocatedPlayerSpacing)
+                return false;
+        }
+        return true;
+    };
+
     std::vector<std::pair<std::uint64_t, footballsim::Vec2>> Relocations;
     Relocations.reserve(11U);
     std::size_t OpponentIndex = 0U;
@@ -524,7 +560,8 @@ bool UFootballSimMatchSubsystem::ExecutePendingRestart()
                     Lane * 4.0
                 };
                 if (std::abs(Candidate.x) > PitchHalfLength - PlayerBoundaryMargin ||
-                    std::abs(Candidate.y) > PitchHalfWidth - PlayerBoundaryMargin)
+                    std::abs(Candidate.y) > PitchHalfWidth - PlayerBoundaryMargin ||
+                    !HasStationaryPlayerClearance(Player.id, Candidate))
                     return false;
                 for (const auto& Existing : Relocations)
                 {
@@ -580,7 +617,8 @@ bool UFootballSimMatchSubsystem::ExecutePendingRestart()
                         Restart.position.y + UnitY * RequiredRadius
                     };
                     if (std::abs(Candidate.x) > PitchHalfLength - PlayerBoundaryMargin ||
-                        std::abs(Candidate.y) > PitchHalfWidth - PlayerBoundaryMargin)
+                        std::abs(Candidate.y) > PitchHalfWidth - PlayerBoundaryMargin ||
+                        !HasStationaryPlayerClearance(Player.id, Candidate))
                         continue;
 
                     bool bOverlapsRelocation = false;
