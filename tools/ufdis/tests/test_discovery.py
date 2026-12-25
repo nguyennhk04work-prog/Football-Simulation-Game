@@ -77,3 +77,50 @@ class CandidateIntakeTests(unittest.IsolatedAsyncioTestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+class FakeSearchProvider:
+    def __init__(self, provider_id, hits=None, error=False):
+        self.provider_id, self.hits, self.error = provider_id, hits or [], error
+        self.calls = []
+
+    async def search(self, query, *, limit=10):
+        self.calls.append((query.query_id, limit))
+        if self.error:
+            raise RuntimeError("synthetic provider outage")
+        return self.hits[:limit]
+
+
+class DiscoveryEngineTests(unittest.IsolatedAsyncioTestCase):
+    async def test_provider_results_are_ingested_and_failures_are_isolated(self):
+        from tools.ufdis.discovery import SourceDiscoveryEngine
+        with tempfile.TemporaryDirectory() as directory:
+            intake = SourceCandidateIntake(str(Path(directory) / "engine.sqlite3"))
+            good = FakeSearchProvider("synthetic.good", [
+                SearchHit("Official source", "https://league.example/squad", "synthetic", "League")
+            ])
+            bad = FakeSearchProvider("synthetic.bad", error=True)
+            query = DiscoveryQueryPlanner().plan(DiscoveryScope(
+                countries=("ENG",), competitions=("Example League",), seasons=("SS26",),
+                entity_types=("player",), claim_types=("squad_list_membership",)
+            ))[0]
+            engine = SourceDiscoveryEngine([good, bad], intake, per_provider_concurrency=1)
+            counts = await engine.discover([query])
+            self.assertEqual(counts["provider_query_attempts"], 1)
+            self.assertEqual(counts["observations"], 1)
+            self.assertEqual(counts["provider_failures"], 1)
+            self.assertEqual(len(good.calls), 1)
+            candidates = await intake.get_candidate(
+                (await intake.ingest("synthetic.good", query, good.hits))[0]
+            )
+            self.assertEqual(len(candidates["observations"]), 1)
+
+    async def test_empty_provider_response_is_not_a_failure(self):
+        from tools.ufdis.discovery import SourceDiscoveryEngine
+        with tempfile.TemporaryDirectory() as directory:
+            intake = SourceCandidateIntake(str(Path(directory) / "engine.sqlite3"))
+            provider = FakeSearchProvider("synthetic.empty", [])
+            query = DiscoveryQueryPlanner().plan(DiscoveryScope())[0]
+            counts = await SourceDiscoveryEngine([provider], intake).discover([query])
+            self.assertEqual(counts["provider_failures"], 0)
+            self.assertEqual(counts["observations"], 0)
