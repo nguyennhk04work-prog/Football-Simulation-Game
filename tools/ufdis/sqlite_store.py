@@ -310,6 +310,38 @@ class SQLiteRunLedger:
                          *, result: dict[str, Any] | None = None) -> None:
         await asyncio.to_thread(self._finish_task, run_id, task_id, status, result or {})
 
+    async def finish_task_and_release_lease(
+        self, run_id: str, task_id: str, status: str, *,
+        owner_id: str, generation: int, result: dict[str, Any] | None = None,
+    ) -> bool:
+        return await asyncio.to_thread(
+            self._finish_task_and_release_lease, run_id, task_id, status,
+            owner_id, generation, result or {})
+
+    def _finish_task_and_release_lease(
+        self, run_id: str, task_id: str, status: str,
+        owner_id: str, generation: int, result: dict[str, Any],
+    ) -> bool:
+        import time
+        with self.database.connect() as db:
+            db.execute("BEGIN IMMEDIATE")
+            now = time.time()
+            lease = db.execute("""SELECT 1 FROM ufdis_task_leases
+                WHERE run_id=? AND task_id=? AND owner_id=? AND generation=?
+                  AND lease_expires_at>?""",
+                (run_id, task_id, owner_id, generation, now)).fetchone()
+            if lease is None:
+                return False
+            cursor = db.execute("""UPDATE ufdis_tasks SET status=?, result_json=?, updated_at=?
+                WHERE run_id=? AND task_id=?""",
+                (status, json.dumps(result, sort_keys=True), utc_now(), run_id, task_id))
+            if cursor.rowcount != 1:
+                raise KeyError(f"unknown_task:{run_id}:{task_id}")
+            db.execute("""DELETE FROM ufdis_task_leases
+                WHERE run_id=? AND task_id=? AND owner_id=? AND generation=?""",
+                (run_id, task_id, owner_id, generation))
+            return True
+
     def _finish_task(self, run_id: str, task_id: str, status: str, result: dict[str, Any]) -> None:
         with self.database.connect() as db:
             cursor = db.execute(
