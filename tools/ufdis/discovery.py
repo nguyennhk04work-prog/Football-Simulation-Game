@@ -10,6 +10,7 @@ import hashlib
 import json
 import re
 import sqlite3
+from contextlib import contextmanager
 from dataclasses import asdict, dataclass
 from datetime import datetime, timezone
 from typing import Protocol, Sequence
@@ -167,12 +168,20 @@ class SourceCandidateIntake:
                     ON ufdis_discovery_observations(provider_id, observed_at);
             """)
 
+    @contextmanager
     def _connect(self):
         db = sqlite3.connect(self.database_path, timeout=30)
         db.row_factory = sqlite3.Row
         db.execute("PRAGMA foreign_keys = ON")
         db.execute("PRAGMA busy_timeout = 30000")
-        return db
+        try:
+            yield db
+            db.commit()
+        except Exception:
+            db.rollback()
+            raise
+        finally:
+            db.close()
 
     async def ingest(self, provider_id: str, query: DiscoveryQuery,
                      hits: Sequence[SearchHit]) -> list[str]:
