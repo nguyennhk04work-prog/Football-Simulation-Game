@@ -102,8 +102,14 @@ struct WorkItem {
                     item.domain.upper, processed};
         }
 
-        const int leftSign = root_isolation_detail::certifiedSign(*leftValue);
-        const int rightSign = root_isolation_detail::certifiedSign(*rightValue);
+        const auto exactLeftSign = evaluatePolynomialPointExactSign(
+            polynomial, item.domain.lower);
+        const auto exactRightSign = evaluatePolynomialPointExactSign(
+            polynomial, item.domain.upper);
+        const int leftSign = exactLeftSign.value_or(
+            root_isolation_detail::certifiedSign(*leftValue));
+        const int rightSign = exactRightSign.value_or(
+            root_isolation_detail::certifiedSign(*rightValue));
         const long double width = item.domain.upper - item.domain.lower;
 
         if (leftSign != 0 && rightSign != 0 && leftSign != rightSign &&
@@ -130,10 +136,8 @@ struct WorkItem {
         // that this endpoint root is the unique (and therefore earliest) root
         // in the interval. Only exact point-zero endpoint evaluations qualify;
         // interval evaluations that merely contain zero remain unresolved.
-        const bool exactLeftRoot =
-            leftValue->lower == 0.0L && leftValue->upper == 0.0L;
-        const bool exactRightRoot =
-            rightValue->lower == 0.0L && rightValue->upper == 0.0L;
+        const bool exactLeftRoot = exactLeftSign && *exactLeftSign == 0;
+        const bool exactRightRoot = exactRightSign && *exactRightSign == 0;
         if (!derivativeEnclosure->containsZero() &&
             (exactLeftRoot || exactRightRoot)) {
             const long double root = exactLeftRoot
