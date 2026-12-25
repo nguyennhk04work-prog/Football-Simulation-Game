@@ -272,9 +272,12 @@ class SQLiteRunLedger:
         return await asyncio.to_thread(self._release_task_lease, run_id, task_id, owner_id, generation)
 
     def _release_task_lease(self, run_id: str, task_id: str, owner_id: str, generation: int) -> bool:
+        import time
         with self.database.connect() as db:
-            cursor = db.execute("DELETE FROM ufdis_task_leases WHERE run_id=? AND task_id=? AND owner_id=? AND generation=?",
-                                (run_id, task_id, owner_id, generation))
+            cursor = db.execute("""UPDATE ufdis_task_leases
+                SET owner_id='', lease_expires_at=0, heartbeat_at=?
+                WHERE run_id=? AND task_id=? AND owner_id=? AND generation=?""",
+                (time.time(), run_id, task_id, owner_id, generation))
             return cursor.rowcount == 1
 
     async def start_task(self, run_id: str, task_id: str, source_id: str) -> None:
@@ -495,9 +498,10 @@ class SQLiteRunLedger:
                 (status, json.dumps(result, sort_keys=True), utc_now(), run_id, task_id))
             if cursor.rowcount != 1:
                 raise KeyError(f"unknown_task:{run_id}:{task_id}")
-            db.execute("""DELETE FROM ufdis_task_leases
+            db.execute("""UPDATE ufdis_task_leases
+                SET owner_id='', lease_expires_at=0, heartbeat_at=?
                 WHERE run_id=? AND task_id=? AND owner_id=? AND generation=?""",
-                (run_id, task_id, owner_id, generation))
+                (now, run_id, task_id, owner_id, generation))
             return True
 
     def _finish_task(self, run_id: str, task_id: str, status: str, result: dict[str, Any]) -> None:
