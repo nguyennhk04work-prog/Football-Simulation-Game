@@ -70,10 +70,6 @@ class ProcessingLeaseTests(unittest.IsolatedAsyncioTestCase):
                 await store.assert_owner(lease)
 
 
-if __name__ == "__main__":
-    unittest.main()
-
-
     async def test_fenced_transaction_rejects_stale_worker_before_write(self):
         with tempfile.TemporaryDirectory() as root:
             clock = FakeClock()
@@ -113,3 +109,7 @@ if __name__ == "__main__":
             self.assertEqual(renewed.generation, lease.generation)
             await heartbeat.stop()
             await store.assert_owner(heartbeat.lease)
+
+
+if __name__ == "__main__":
+    unittest.main()
