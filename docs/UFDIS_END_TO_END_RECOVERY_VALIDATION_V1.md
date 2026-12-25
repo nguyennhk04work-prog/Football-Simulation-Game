@@ -26,6 +26,8 @@ The integration test terminates a child process at two important boundaries:
 
 - After artifact publication and queue insertion have committed, before the
   processing lifecycle can advance from `parsing_running`.
+- After human-review completion and its lifecycle event have committed, before
+  the caller observes success or releases its lease.
 - After base lifecycle finalization and its event have committed, before the
   run-ledger projection is updated.
 
