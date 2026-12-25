@@ -1,7 +1,17 @@
 """Synthetic tests for provider capability registry and routing policy."""
+import tempfile
 import unittest
-from tools.ufdis.discovery import DiscoveryQuery
+from pathlib import Path
+from tools.ufdis.discovery import DiscoveryQuery, SearchHit, SourceCandidateIntake, SourceDiscoveryEngine
 from tools.ufdis.provider_registry import ProviderCapabilities, ProviderPolicy, ProviderRegistry
+
+class FakeProvider:
+    def __init__(self, provider_id):
+        self.provider_id = provider_id
+        self.calls = 0
+    async def search(self, query, *, limit=10):
+        self.calls += 1
+        return [SearchHit(self.provider_id, "https://example.org/" + self.provider_id)]
 
 class ProviderRegistryTests(unittest.TestCase):
     def setUp(self):
@@ -41,6 +51,26 @@ class ProviderRegistryTests(unittest.TestCase):
         exported = ProviderRegistry([ProviderPolicy("provider.a", priority=5)]).export()
         self.assertEqual(exported["schemaVersion"], "1.0.0")
         self.assertEqual(exported["providers"][0]["providerId"], "provider.a")
+
+class ProviderRegistryEngineTests(unittest.IsolatedAsyncioTestCase):
+    async def test_registry_filters_disabled_runtime_providers(self):
+        with tempfile.TemporaryDirectory() as directory:
+            first = FakeProvider("provider.allowed")
+            disabled = FakeProvider("provider.disabled")
+            registry = ProviderRegistry([
+                ProviderPolicy("provider.allowed", priority=1),
+                ProviderPolicy("provider.disabled", enabled=False, priority=0),
+            ])
+            query = DiscoveryQuery("q-engine", "query", "ENG", "Premier League",
+                "2026/27", "player", "squad_list_membership", "en")
+            summary = await SourceDiscoveryEngine(
+                [first, disabled], SourceCandidateIntake(str(Path(directory) / "intake.sqlite")),
+                provider_registry=registry,
+            ).discover([query])
+            self.assertEqual(first.calls, 1)
+            self.assertEqual(disabled.calls, 0)
+            self.assertEqual(summary["provider_successes"], 1)
+            self.assertEqual(summary["provider_skips"], 1)
 
 if __name__ == "__main__":
     unittest.main()
