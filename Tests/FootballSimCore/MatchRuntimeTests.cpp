@@ -405,7 +405,7 @@ void testSentOffPlayerCannotPassOrShoot() {
     state.players[0].yellowCards = 2U;
     state.players[0].sentOff = true;
     // Keep the ball within possession retention range while outside the owner's capsule.
-    state.ball.sphere.center = {0.7, 0.0, 1.0};
+    state.ball.sphere.center = {1.2, 0.0, 0.5};
 
     const auto pass = advanceMatch(state, 1.0 / 60.0,
         {{state.players[0].id, {}, false, true, state.players[1].id}});
@@ -428,7 +428,7 @@ void testActivePlayerCannotPassToSentOffTeammate() {
     state.possession.playerId = state.players[0].id;
     state.players[1].yellowCards = 2U;
     state.players[1].sentOff = true;
-    state.ball.sphere.center = {0.7, 0.0, 1.0};
+    state.ball.sphere.center = {1.2, 0.0, 0.5};
 
     const auto result = advanceMatch(state, 1.0 / 60.0,
         {{state.players[0].id, {}, false, true, state.players[1].id}});
