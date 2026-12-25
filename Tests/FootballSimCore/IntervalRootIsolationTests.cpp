@@ -30,6 +30,25 @@ void testSimpleRootReturnsNarrowBracket() {
            "reported root bracket meets requested width");
 }
 
+void testExactDyadicPointEvaluation() {
+    const IntervalPolynomial p{{
+        {-0.5L, -0.5L}, {1.0L, 1.0L}, {0.0L, 0.0L},
+        {0.0L, 0.0L}, {0.0L, 0.0L}
+    }};
+    const auto exactZero = evaluatePolynomialPointExactSign(p, 0.5L);
+    const auto negative = evaluatePolynomialPointExactSign(p, 0.25L);
+    const auto positive = evaluatePolynomialPointExactSign(p, 0.75L);
+    expect(exactZero && *exactZero == 0,
+           "exact dyadic Horner evaluation recognizes a mathematical zero");
+    expect(negative && *negative < 0 && positive && *positive > 0,
+           "exact dyadic Horner evaluation returns rigorous endpoint signs");
+
+    auto uncertainCoefficients = p;
+    uncertainCoefficients[0] = {-0.5L, -0.25L};
+    expect(!evaluatePolynomialPointExactSign(uncertainCoefficients, 0.5L),
+           "non-point coefficient intervals do not receive an exact point sign");
+}
+
 void testExactSubdivisionBoundaryRootIsCertified() {
     const IntervalPolynomial p{{
         {-0.5L, -0.5L}, {1.0L, 1.0L}, {0.0L, 0.0L},
@@ -114,6 +133,7 @@ void testInvalidConfigurationIsRejected() {
 
 int main() {
     testSimpleRootReturnsNarrowBracket();
+    testExactDyadicPointEvaluation();
     testExactSubdivisionBoundaryRootIsCertified();
     testPositivePolynomialProvesNoRoot();
     testTangencyReturnsUncertainNotFalseNoRoot();
