@@ -199,9 +199,17 @@ CertifiedCCDResult queryCertifiedAcceleratedSphereAgainstPlane(
         *lower < 0.0 || *upper > 1.0 || *lower > *upper) {
         return uncertain();
     }
+    const auto impactState = detail::encloseImpactStateFromToiBracket(
+        startCenter, initialVelocity, acceleration, durationSeconds,
+        root.lower, root.upper);
+    if (!impactState) return uncertain();
+    const auto intervalGeometry = detail::encloseSpherePlaneContactGeometry(
+        impactState->position, plane.normal, plane.offset);
+    if (!intervalGeometry) return uncertain();
     return {CCDQueryStatus::Hit,
             CertifiedSweptSphereHit{*lower, *upper,
-                ContactGeometry{unitNormal, point, 0.0}}};
+                ContactGeometry{unitNormal, point, 0.0},
+                std::nullopt, *intervalGeometry}};
 }
 
 }  // namespace footballsim
