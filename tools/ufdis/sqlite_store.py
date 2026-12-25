@@ -386,6 +386,47 @@ class SQLiteRunLedger:
                 (utc_now(),run_id,task_id,generation,snapshot_id))
             return cursor.rowcount == 1
 
+    async def commit_snapshot_checkpoint(
+        self, run_id: str, task_id: str, owner_id: str, generation: int,
+        snapshot_id: str, checkpoint_key: str, checkpoint_value: str | None,
+    ) -> bool:
+        return await asyncio.to_thread(
+            self._commit_snapshot_checkpoint, run_id, task_id, owner_id,
+            generation, snapshot_id, checkpoint_key, checkpoint_value)
+
+    def _commit_snapshot_checkpoint(
+        self, run_id: str, task_id: str, owner_id: str, generation: int,
+        snapshot_id: str, checkpoint_key: str, checkpoint_value: str | None,
+    ) -> bool:
+        import time
+        with self.database.connect() as db:
+            db.execute("BEGIN IMMEDIATE")
+            lease = db.execute("""SELECT 1 FROM ufdis_task_leases
+                WHERE run_id=? AND task_id=? AND owner_id=? AND generation=?
+                  AND lease_expires_at>?""",
+                (run_id, task_id, owner_id, generation, time.time())).fetchone()
+            if lease is None:
+                return False
+            publication = db.execute("""SELECT 1 FROM ufdis_snapshot_publications
+                WHERE run_id=? AND task_id=? AND generation=? AND snapshot_id=?
+                  AND state='pending'""",
+                (run_id, task_id, generation, snapshot_id)).fetchone()
+            if publication is None:
+                return False
+            now = utc_now()
+            if checkpoint_value is None:
+                db.execute("DELETE FROM ufdis_checkpoints WHERE checkpoint_key=?", (checkpoint_key,))
+            else:
+                db.execute("""INSERT INTO ufdis_checkpoints
+                    (checkpoint_key,checkpoint_value,updated_at) VALUES(?,?,?)
+                    ON CONFLICT(checkpoint_key) DO UPDATE SET
+                    checkpoint_value=excluded.checkpoint_value,
+                    updated_at=excluded.updated_at""", (checkpoint_key,checkpoint_value,now))
+            db.execute("""UPDATE ufdis_snapshot_publications SET state='published', updated_at=?
+                WHERE run_id=? AND task_id=? AND generation=? AND snapshot_id=? AND state='pending'""",
+                (now,run_id,task_id,generation,snapshot_id))
+            return True
+
     async def resolve_snapshot_publication(
         self, publication_id: str, resolution: str,
     ) -> bool:
