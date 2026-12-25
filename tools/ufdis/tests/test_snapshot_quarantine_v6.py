@@ -183,6 +183,27 @@ class SnapshotQuarantineV6Tests(unittest.IsolatedAsyncioTestCase):
         self.assertEqual(row["state"], "prepared")
         self.assertEqual(self.path.read_bytes(), b"corrupt payload")
 
+    async def test_symlink_destination_cannot_be_mistaken_for_quarantine_hardlink(self):
+        target = self.store.root / "quarantine" / "symlink-conflict.quarantine"
+        target.parent.mkdir(parents=True, exist_ok=True)
+        try:
+            target.symlink_to(self.path)
+        except (OSError, NotImplementedError) as exc:
+            self.skipTest(f"symlinks unavailable: {exc}")
+        with self.db.connect() as db:
+            db.execute("""INSERT INTO ufdis_snapshot_quarantines
+                (quarantine_id,publication_id,original_path,quarantine_path,
+                 expected_sha256,observed_sha256,state,created_at,updated_at)
+                VALUES(?,?,?,?,?,?,'prepared','now','now')""",
+                ("qid-symlink", self.publication_id, str(self.path), str(target),
+                 hashlib.sha256(self.content).hexdigest(),
+                 hashlib.sha256(b"corrupt payload").hexdigest()))
+        result = await self.manager.reconcile()
+        self.assertEqual(result, {"quarantined": 0, "deferred_or_conflicted": 1})
+        self.assertTrue(self.path.exists())
+        self.assertTrue(target.is_symlink())
+        self.assertEqual(target.read_bytes(), b"corrupt payload")
+
     async def test_destination_conflict_is_never_overwritten(self):
         target = self.store.root / "quarantine" / (
             hashlib.sha256(self.content).hexdigest() + "." +
