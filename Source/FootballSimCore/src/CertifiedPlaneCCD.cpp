@@ -78,9 +78,15 @@ using detail::NumericInterval;
     };
     if (!std::isfinite(penetration) || !point.isFinite() ||
         !unitNormal.isFinite()) return uncertain();
+    const auto centerBounds = detail::pointIntervalVector(startCenter);
+    if (!centerBounds) return uncertain();
+    const auto intervalGeometry = detail::encloseSpherePlaneContactGeometry(
+        *centerBounds, plane.normal, plane.offset);
+    if (!intervalGeometry) return uncertain();
     return {CCDQueryStatus::Hit,
             CertifiedSweptSphereHit{0.0, 0.0,
-                ContactGeometry{unitNormal, point, penetration}}};
+                ContactGeometry{unitNormal, point, penetration},
+                std::nullopt, *intervalGeometry}};
 }
 
 }  // namespace
