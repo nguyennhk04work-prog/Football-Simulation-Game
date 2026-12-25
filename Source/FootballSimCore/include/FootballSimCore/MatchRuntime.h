@@ -55,6 +55,7 @@ struct MatchState {
     MatchScore score{};
     MatchPeriod period{MatchPeriod::FirstHalf};
     MatchOutcome outcome{MatchOutcome::Undecided};
+    std::optional<std::uint8_t> firstHalfKickoffTeamId{};
     std::optional<MatchRestart> pendingRestart{};
 };
 
@@ -155,6 +156,8 @@ struct MatchAdvanceResult {
 // motion and ball/player/ground collision scheduling. Commands remain constant
 // for all substeps executed by this call. Player-player collision, tactical AI,
 // rules, goals and finite pitch boundaries are deliberately outside this slice.
+[[nodiscard]] MatchState initializeMatch(const MatchState& state, std::uint8_t firstHalfKickoffTeamId,
+                                         const MatchRuntimeConfig& config = {});
 [[nodiscard]] MatchState resumeSecondHalf(const MatchState& state);
 [[nodiscard]] MatchState restartMatch(const MatchState& state, std::uint64_t restartPlayerId,
                                      const MatchRuntimeConfig& config = {});

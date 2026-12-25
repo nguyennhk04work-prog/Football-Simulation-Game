@@ -115,7 +115,8 @@ void validateState(const MatchState& state) {
     if (state.lastTouchPlayerId && !ids.contains(*state.lastTouchPlayerId)) {
         throw std::invalid_argument("last-touch player is not in the match roster");
     }
-    if (state.pendingRestart && (state.pendingRestart->awardedTeamId > 1U || !state.pendingRestart->position.isFinite() || !std::isfinite(state.pendingRestart->timeSeconds) || state.pendingRestart->timeSeconds < 0.0)) {
+    if ((state.firstHalfKickoffTeamId && *state.firstHalfKickoffTeamId > 1U) ||
+        (state.pendingRestart && (state.pendingRestart->awardedTeamId > 1U || !state.pendingRestart->position.isFinite() || !std::isfinite(state.pendingRestart->timeSeconds) || state.pendingRestart->timeSeconds < 0.0))) {
         throw std::invalid_argument("pending restart state is invalid");
     }
     if (state.possession.playerId && !ids.contains(*state.possession.playerId)) {
@@ -775,11 +776,48 @@ MatchState restartMatch(const MatchState& state, const std::uint64_t restartPlay
     return restarted;
 }
 
+MatchState initializeMatch(const MatchState& state, const std::uint8_t firstHalfKickoffTeamId,
+                            const MatchRuntimeConfig& config) {
+    validateConfig(config);
+    validateState(state);
+    if (firstHalfKickoffTeamId > 1U || state.period != MatchPeriod::FirstHalf ||
+        state.timeSeconds != 0.0 || state.accumulatedSeconds != 0.0 ||
+        state.pendingRestart || state.firstHalfKickoffTeamId) {
+        throw std::invalid_argument("match initialization requires a fresh first-half state and a valid kickoff team");
+    }
+    MatchState initialized = state;
+    initialized.firstHalfKickoffTeamId = firstHalfKickoffTeamId;
+    MatchRestart kickoff{};
+    kickoff.type = MatchRestartType::Kickoff;
+    kickoff.awardedTeamId = firstHalfKickoffTeamId;
+    kickoff.position = {0.0, 0.0, config.groundHeight + initialized.ball.sphere.radius + 0.01};
+    initialized.pendingRestart = kickoff;
+    initialized.ball.sphere.center = kickoff.position;
+    initialized.ball.velocity = {};
+    initialized.possession.playerId.reset();
+    initialized.dribbling = {};
+    return initialized;
+}
+
 MatchState resumeSecondHalf(const MatchState& state) {
     if (state.period != MatchPeriod::HalfTime)
         throw std::invalid_argument("second half can only resume at half-time");
+    if (!state.firstHalfKickoffTeamId || *state.firstHalfKickoffTeamId > 1U)
+        throw std::invalid_argument("second half requires recorded first-half kickoff ownership");
+    if (state.pendingRestart)
+        throw std::invalid_argument("cannot resume second half while another restart is pending");
     MatchState resumed = state;
     resumed.period = MatchPeriod::SecondHalf;
+    MatchRestart kickoff{};
+    kickoff.type = MatchRestartType::Kickoff;
+    kickoff.awardedTeamId = static_cast<std::uint8_t>(1U - *state.firstHalfKickoffTeamId);
+    kickoff.position = {0.0, 0.0, state.ball.sphere.radius + 0.01};
+    kickoff.timeSeconds = state.timeSeconds;
+    resumed.pendingRestart = kickoff;
+    resumed.ball.sphere.center = kickoff.position;
+    resumed.ball.velocity = {};
+    resumed.possession.playerId.reset();
+    resumed.dribbling = {};
     return resumed;
 }
 

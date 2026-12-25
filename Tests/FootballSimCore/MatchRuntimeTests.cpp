@@ -35,6 +35,42 @@ MatchState makeState() {
     return state;
 }
 
+void testKickoffOwnershipAndSecondHalfTransition() {
+    MatchState fresh = makeState();
+    MatchRuntimeConfig config{};
+    const auto initialized = initializeMatch(fresh, 0U, config);
+    expect(initialized.firstHalfKickoffTeamId == 0U,
+        "match initialization persists first-half kickoff ownership");
+    expect(initialized.pendingRestart &&
+        initialized.pendingRestart->type == MatchRestartType::Kickoff &&
+        initialized.pendingRestart->awardedTeamId == 0U,
+        "match initialization creates first-half kickoff restart");
+    expect(!initialized.possession.playerId && !initialized.dribbling.playerId,
+        "initial kickoff clears stale ball ownership");
+    throws([&] { (void)initializeMatch(fresh, 2U, config); },
+        "match initialization rejects unknown kickoff team");
+    throws([&] { (void)resumeSecondHalf(makeState()); },
+        "second half rejects state without recorded first-half kickoff team");
+
+    MatchState firstHalf = initialized;
+    firstHalf.pendingRestart.reset();
+    firstHalf.timeSeconds = config.halfDurationSeconds;
+    firstHalf.period = MatchPeriod::HalfTime;
+    const auto secondHalf = resumeSecondHalf(firstHalf);
+    expect(secondHalf.period == MatchPeriod::SecondHalf,
+        "half-time transitions to second half");
+    expect(secondHalf.pendingRestart &&
+        secondHalf.pendingRestart->type == MatchRestartType::Kickoff &&
+        secondHalf.pendingRestart->awardedTeamId == 1U,
+        "second-half kickoff is awarded to the opposite team");
+    expect(secondHalf.firstHalfKickoffTeamId == 0U,
+        "second-half transition preserves first-half kickoff history");
+    near(secondHalf.pendingRestart->timeSeconds, config.halfDurationSeconds,
+        "second-half kickoff uses the current match clock");
+    throws([&] { (void)resumeSecondHalf(secondHalf); },
+        "second-half transition cannot execute twice");
+}
+
 void testRosterValidationRequiresElevenPerTeam() {
     MatchState state = makeState();
     state.players.pop_back();
@@ -609,6 +645,7 @@ void testSentOffPlayerCannotMoveOrTakeRestart() {
         "sent-off player cannot take a restart");
 }
 int main() {
+    testKickoffOwnershipAndSecondHalfTransition();
     testRosterValidationRequiresElevenPerTeam();
     testFixedStepAndBacklogAreDeterministic();
     testPlayerCommandAdvancesMotion();
