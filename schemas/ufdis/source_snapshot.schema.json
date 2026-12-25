@@ -1,0 +1,171 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://football-simulation-game.local/schemas/ufdis/source_snapshot.schema.json",
+  "title": "UFDIS Immutable Source Snapshot Descriptor",
+  "description": "Metadata for a captured source object. Snapshot content is immutable; descriptor metadata preserves provenance and storage constraints.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schemaVersion",
+    "snapshotId",
+    "runId",
+    "sourceId",
+    "adapterId",
+    "adapterVersion",
+    "retrievedAt",
+    "contentType",
+    "sha256",
+    "byteLength",
+    "captureMode",
+    "retentionState"
+  ],
+  "properties": {
+    "schemaVersion": {
+      "const": "1.0.0"
+    },
+    "snapshotId": {
+      "type": "string",
+      "minLength": 3,
+      "maxLength": 256
+    },
+    "runId": {
+      "type": "string",
+      "minLength": 3,
+      "maxLength": 128
+    },
+    "sourceId": {
+      "type": "string",
+      "minLength": 3,
+      "maxLength": 128
+    },
+    "adapterId": {
+      "type": "string",
+      "minLength": 3,
+      "maxLength": 128
+    },
+    "adapterVersion": {
+      "type": "string",
+      "pattern": "^[0-9]+\\.[0-9]+\\.[0-9]+$"
+    },
+    "requestedUri": {
+      "type": "string",
+      "format": "uri"
+    },
+    "finalUri": {
+      "type": "string",
+      "format": "uri"
+    },
+    "retrievedAt": {
+      "type": "string",
+      "format": "date-time"
+    },
+    "sourcePublishedAt": {
+      "type": "string",
+      "format": "date-time"
+    },
+    "sourceEffectiveAt": {
+      "type": "string",
+      "format": "date-time"
+    },
+    "contentType": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 256
+    },
+    "sha256": {
+      "type": "string",
+      "pattern": "^[a-fA-F0-9]{64}$"
+    },
+    "byteLength": {
+      "type": "integer",
+      "minimum": 0
+    },
+    "captureMode": {
+      "enum": [
+        "full_content",
+        "metadata_only",
+        "permitted_export",
+        "manual_reference"
+      ]
+    },
+    "storageUri": {
+      "type": "string",
+      "format": "uri"
+    },
+    "retentionState": {
+      "enum": [
+        "retained",
+        "reference_only",
+        "retention_restricted",
+        "pending_policy_review"
+      ]
+    },
+    "locator": {
+      "type": "string",
+      "maxLength": 2048
+    },
+    "httpStatus": {
+      "type": "integer",
+      "minimum": 100,
+      "maximum": 599
+    },
+    "etag": {
+      "type": "string",
+      "maxLength": 512
+    },
+    "lastModified": {
+      "type": "string",
+      "maxLength": 256
+    },
+    "collectionPolicyVersion": {
+      "type": "string"
+    },
+    "warnings": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      }
+    }
+  },
+  "allOf": [
+    {
+      "if": {
+        "properties": {
+          "captureMode": {
+            "const": "full_content"
+          }
+        },
+        "required": [
+          "captureMode"
+        ]
+      },
+      "then": {
+        "required": [
+          "storageUri"
+        ]
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "captureMode": {
+            "const": "metadata_only"
+          }
+        },
+        "required": [
+          "captureMode"
+        ]
+      },
+      "then": {
+        "properties": {
+          "retentionState": {
+            "enum": [
+              "reference_only",
+              "retention_restricted"
+            ]
+          }
+        }
+      }
+    }
+  ]
+}
