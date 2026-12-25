@@ -12,19 +12,16 @@ from tools.ufdis.snapshot_store import ImmutableSnapshotStore
 from tools.ufdis.sqlite_store import SQLiteCheckpointStore, SQLiteDatabase, SQLiteRunLedger
 
 
-class FlakyCheckpointStore:
-    def __init__(self, delegate):
-        self.delegate = delegate
+class FlakyCommitLedger(SQLiteRunLedger):
+    def __init__(self, database):
+        super().__init__(database)
         self.fail_once = True
 
-    async def get(self, key):
-        return await self.delegate.get(key)
-
-    async def set(self, key, value):
+    async def commit_snapshot_checkpoint(self, *args, **kwargs):
         if self.fail_once:
             self.fail_once = False
             raise OSError("simulated_crash_before_checkpoint_commit")
-        await self.delegate.set(key, value)
+        return await super().commit_snapshot_checkpoint(*args, **kwargs)
 
 
 class TwoPageAdapter:
@@ -60,9 +57,9 @@ class AcquisitionFailureMatrixTests(unittest.IsolatedAsyncioTestCase):
         with tempfile.TemporaryDirectory() as directory:
             root = Path(directory)
             db = SQLiteDatabase(root / "runs.sqlite")
-            ledger = SQLiteRunLedger(db)
+            ledger = FlakyCommitLedger(db)
             await ledger.create_run({"runId": "RUN-CRASH-RESUME", "status": "running"})
-            checkpoints = FlakyCheckpointStore(SQLiteCheckpointStore(db))
+            checkpoints = SQLiteCheckpointStore(db)
             snapshots = ImmutableSnapshotStore(root / "snapshots")
             adapter = TwoPageAdapter()
             request = AcquisitionRequest(
