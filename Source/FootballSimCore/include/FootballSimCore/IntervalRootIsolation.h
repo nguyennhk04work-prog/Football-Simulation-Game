@@ -19,6 +19,7 @@ struct RootIsolationConfig {
     std::size_t maxSubdivisions{4096};
     std::size_t maxDepth{80};
     long double maximumBracketWidth{1.0e-12L};
+    bool allowIntervalCoefficientProbe{false};
 };
 
 struct RootIsolationResult {
@@ -161,7 +162,8 @@ struct WorkItem {
             hasIntervalCoefficients = hasIntervalCoefficients ||
                 coefficient.lower != coefficient.upper;
         }
-        if (hasIntervalCoefficients && !derivativeEnclosure->containsZero() &&
+        if (config.allowIntervalCoefficientProbe && hasIntervalCoefficients &&
+            !derivativeEnclosure->containsZero() &&
             width > config.maximumBracketWidth) {
             const long double split = item.domain.lower + width * 0.5L;
             // Leave representational headroom so the rounded endpoints remain strictly
