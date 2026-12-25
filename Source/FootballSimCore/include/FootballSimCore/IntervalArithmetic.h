@@ -178,6 +178,12 @@ struct NumericInterval {
     if (a == 0.0L || b == 0.0L) return product == 0.0L;
     if (!isNormalOrZero(a) || !isNormalOrZero(b) ||
         !isNormalOrZero(product) || product == 0.0L) return false;
+    // Keep the FMA residual far enough above the subnormal floor that a
+    // non-zero exact residual cannot underflow to zero and fake exactness.
+    const int safeExponent =
+        std::numeric_limits<long double>::min_exponent +
+        std::numeric_limits<long double>::digits;
+    if (std::ilogb(std::fabs(product)) < safeExponent) return false;
     return std::fma(a, b, -product) == 0.0L;
 }
 
