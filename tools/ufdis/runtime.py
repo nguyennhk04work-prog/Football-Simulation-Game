@@ -9,6 +9,7 @@ from .discovery import DiscoveryQuery, SearchHit
 from .fallback import FallbackSearchProvider, SQLiteFallbackEventLedger
 from .provider_quota import ProviderQuotaPolicy, QuotaGovernedSearchProvider, SQLiteProviderQuotaLedger
 from .provider_registry import ProviderPolicy, ProviderRegistry
+from .config_audit import SQLiteProviderConfigurationStore
 
 
 class ProviderConcurrencyLimit:
@@ -37,6 +38,7 @@ class ProviderRuntimeFactory:
         fallback_ledger: SQLiteFallbackEventLedger,
         quota_profiles: Mapping[str, ProviderQuotaPolicy],
         circuit_profiles: Mapping[str, CircuitBreakerPolicy],
+        configuration_store: SQLiteProviderConfigurationStore | None = None,
     ) -> None:
         self.registry = registry
         self.quota_ledger = quota_ledger
@@ -44,6 +46,7 @@ class ProviderRuntimeFactory:
         self.fallback_ledger = fallback_ledger
         self.quota_profiles = dict(quota_profiles)
         self.circuit_profiles = dict(circuit_profiles)
+        self.configuration_store = configuration_store
         self._validate_profiles()
 
     def _validate_profiles(self) -> None:
@@ -71,7 +74,16 @@ class ProviderRuntimeFactory:
             circuit, max_concurrency=policy.max_concurrency, result_limit=policy.result_limit
         )
 
-    def build(self, raw_providers: Sequence[Any]) -> FallbackSearchProvider:
+    def build(self, raw_providers: Sequence[Any], *, run_id: str | None = None,
+              actor: str = "runtime-system",
+              reason: str = "provider runtime configuration snapshot") -> FallbackSearchProvider:
+        if self.configuration_store is not None:
+            published = self.configuration_store.publish_runtime(
+                self.registry, self.quota_profiles, self.circuit_profiles,
+                actor=actor, reason=reason,
+            )
+            if run_id is not None:
+                self.configuration_store.bind_run(run_id, published["snapshotId"])
         raw_by_id = {provider.provider_id: provider for provider in raw_providers}
         if len(raw_by_id) != len(raw_providers):
             raise ValueError("runtime_provider_ids_must_be_unique")
