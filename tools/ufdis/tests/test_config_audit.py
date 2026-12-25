@@ -1,4 +1,5 @@
 """Audit, immutability, optimistic concurrency and rollback tests."""
+import sqlite3
 import tempfile
 import unittest
 from pathlib import Path
@@ -66,6 +67,16 @@ class ConfigurationAuditTests(unittest.TestCase):
         self.assertEqual(self.store.get_snapshot(second["snapshotId"])["payload"]["registry"]["providers"][0]["priority"], 9)
         self.assertEqual(self.store.history()[-1]["action"], "rollback")
         self.assertEqual(self.store.current()["revision"], 3)
+
+    def test_database_rejects_snapshot_mutation(self):
+        result = self.publish()
+        with self.store._session() as db:
+            with self.assertRaisesRegex(sqlite3.IntegrityError, "immutable"):
+                db.execute("UPDATE ufdis_provider_config_snapshots SET payload_json='{}' WHERE snapshot_id=?",
+                           (result["snapshotId"],))
+            with self.assertRaisesRegex(sqlite3.IntegrityError, "immutable"):
+                db.execute("DELETE FROM ufdis_provider_config_snapshots WHERE snapshot_id=?",
+                           (result["snapshotId"],))
 
     def test_missing_snapshot_rejected(self):
         with self.assertRaisesRegex(KeyError, "unknown_configuration_snapshot"):
