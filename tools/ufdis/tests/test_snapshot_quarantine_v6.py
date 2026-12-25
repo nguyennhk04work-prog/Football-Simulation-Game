@@ -100,6 +100,32 @@ class SnapshotQuarantineV6Tests(unittest.IsolatedAsyncioTestCase):
         self.assertFalse(self.path.exists())
         self.assertEqual(target.read_bytes(), b"corrupt payload")
 
+    async def test_reconcile_recovers_crash_after_source_unlink_before_state_commit(self):
+        target = self.store.root / "quarantine" / "recovered-unlink.quarantine"
+        target.parent.mkdir(parents=True, exist_ok=True)
+        with self.db.connect() as db:
+            db.execute("""INSERT INTO ufdis_snapshot_quarantines
+                (quarantine_id,publication_id,original_path,quarantine_path,
+                 expected_sha256,observed_sha256,state,created_at,updated_at)
+                VALUES(?,?,?,?,?,?,'prepared','now','now')""",
+                ("qid-unlink-crash", self.publication_id, str(self.path),
+                 str(target), hashlib.sha256(self.content).hexdigest(),
+                 hashlib.sha256(b"corrupt payload").hexdigest()))
+        # Simulate process death after the source name is unlinked but before
+        # the SQLite transaction can commit state='quarantined'.
+        import os
+        os.link(self.path, target)
+        self.path.unlink()
+        self.assertFalse(self.path.exists())
+        self.assertEqual(target.read_bytes(), b"corrupt payload")
+        result = await self.manager.reconcile()
+        self.assertEqual(result, {"quarantined": 1, "deferred_or_conflicted": 0})
+        with self.db.connect() as db:
+            state = db.execute(
+                "SELECT state FROM ufdis_snapshot_quarantines WHERE quarantine_id=?",
+                ("qid-unlink-crash",)).fetchone()["state"]
+        self.assertEqual(state, "quarantined")
+
     async def test_destination_conflict_is_never_overwritten(self):
         target = self.store.root / "quarantine" / (
             hashlib.sha256(self.content).hexdigest() + "." +
