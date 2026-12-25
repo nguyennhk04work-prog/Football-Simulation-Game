@@ -1,12 +1,9 @@
-"""Validate the intake's explicit adapter binding before acquisition execution.
-
-The registry-guarded adapter remains the runtime approval authority. This module
-ensures the operator mapping in the PR69 intent is not silently ignored.
-"""
+"""Validate the intake's explicit adapter binding before acquisition execution."""
 from __future__ import annotations
 
 from typing import Any
 
+from .adapter import RegistryGuardedAdapter
 from .models import AcquisitionRequest
 from .season_request_binding import acquisition_request_from_intent
 
@@ -17,6 +14,8 @@ def bind_intent_to_adapter(
     run_id: str,
     adapter: Any,
 ) -> AcquisitionRequest:
+    if not isinstance(adapter, RegistryGuardedAdapter):
+        raise PermissionError("registry_guarded_adapter_required")
     if not isinstance(intent, dict):
         raise ValueError("acquisition_intent_must_be_object")
     binding = intent.get("adapterBinding")
@@ -29,14 +28,14 @@ def bind_intent_to_adapter(
         raise ValueError("acquisition_intent_adapter_id_missing")
     if not isinstance(adapter_version, str) or not adapter_version.strip():
         raise ValueError("acquisition_intent_adapter_version_missing")
-    if adapter_id.strip() != getattr(adapter, "adapter_id", None):
+    if adapter_id.strip() != adapter.adapter_id:
         raise ValueError("acquisition_intent_adapter_id_mismatch")
-    if adapter_version.strip() != getattr(adapter, "adapter_version", None):
+    if adapter_version.strip() != adapter.adapter_version:
         raise ValueError("acquisition_intent_adapter_version_mismatch")
 
     request = acquisition_request_from_intent(intent, run_id=run_id)
-    if request.source_id != getattr(adapter, "source_id", None):
+    if request.source_id != adapter.source_id:
         raise ValueError("acquisition_intent_source_binding_mismatch")
-    if request.publisher_id != getattr(adapter, "publisher_id", None):
+    if request.publisher_id != adapter.publisher_id:
         raise ValueError("acquisition_intent_publisher_binding_mismatch")
     return request
