@@ -663,6 +663,23 @@ void testAcceleratedSphereCapsuleSmallAccelerationAndLargeCoordinates() {
                          "large-coordinate capsule TOI remains correct");
 }
 
+void testAcceleratedSphereCapsuleSmallScaleSeparatedCaseIsNotAHit() {
+    const CapsuleCollider tinyCapsule{{0.0,0.0,0.0},{0.0,0.0,0.0},1e-10};
+    const auto miss = footballsim::sweepAcceleratedSphereAgainstTranslatingCapsule(
+        {1e-9,-0.5e-10,0.0}, {0.0,1e-10,0.0}, {}, 1.0, 1e-10,
+        tinyCapsule, {});
+    expect(!miss.has_value(),
+           "small-scale separated accelerated capsule query must not create a phantom hit");
+
+    const auto hit = footballsim::sweepAcceleratedSphereAgainstTranslatingCapsule(
+        {-1e-9,0.0,0.0}, {2e-9,0.0,0.0}, {}, 1.0, 1e-10,
+        tinyCapsule, {});
+    expect(hit.has_value(),
+           "small-scale genuine accelerated capsule collision must still be detected");
+    if (hit) expectNear(hit->timeFraction, 0.4,
+                        "small-scale genuine capsule impact retains the correct TOI");
+}
+
 void testAcceleratedSphereCapsuleRejectsNonFiniteAndOverflowInputs() {
     const CapsuleCollider capsule{{0.0,-2.0,0.0},{0.0,2.0,0.0},0.5};
     expectThrows([] {
@@ -715,6 +732,7 @@ int main() {
     testAcceleratedSphereCapsuleDegenerateAndInvalidCases();
     testAcceleratedSphereCapsuleInitialTouchAndLaterRecontact();
     testAcceleratedSphereCapsuleSmallAccelerationAndLargeCoordinates();
+    testAcceleratedSphereCapsuleSmallScaleSeparatedCaseIsNotAHit();
     testAcceleratedSphereCapsuleRejectsNonFiniteAndOverflowInputs();
     testMutualCollisionFiltering();
     testSphereSphereOverlapGeometry();
