@@ -405,10 +405,12 @@ void testSentOffPlayerCannotPassOrShoot() {
     state.players[0].yellowCards = 2U;
     state.players[0].sentOff = true;
     // Keep the ball within possession retention range while outside the owner's capsule.
-    state.ball.sphere.center = {1.2, 0.0, 0.5};
+    state.ball.sphere.center = {1.2, 0.0, 0.11};
+    MatchRuntimeConfig config{};
+    config.gravityAcceleration = 0.0;
 
     const auto pass = advanceMatch(state, 1.0 / 60.0,
-        {{state.players[0].id, {}, false, true, state.players[1].id}});
+        {{state.players[0].id, {}, false, true, state.players[1].id}}, config);
     expect(pass.passingEvents.empty(),
         "sent-off possession owner cannot execute a pass");
     expect(pass.state.possession.playerId == state.players[0].id,
@@ -416,7 +418,7 @@ void testSentOffPlayerCannotPassOrShoot() {
 
     const auto shot = advanceMatch(state, 1.0 / 60.0,
         {{state.players[0].id, {}, false, false, 0U, PassType::Ground, 12.0, 0.35,
-          true, {10.0, 0.0, 0.0}, ShotType::Ground, 24.0, 0.35, 0.0}});
+          true, {10.0, 0.0, 0.0}, ShotType::Ground, 24.0, 0.35, 0.0}}, config);
     expect(shot.shootingEvents.empty(),
         "sent-off possession owner cannot execute a shot");
     expect(shot.state.possession.playerId == state.players[0].id,
@@ -428,10 +430,12 @@ void testActivePlayerCannotPassToSentOffTeammate() {
     state.possession.playerId = state.players[0].id;
     state.players[1].yellowCards = 2U;
     state.players[1].sentOff = true;
-    state.ball.sphere.center = {1.2, 0.0, 0.5};
+    state.ball.sphere.center = {1.2, 0.0, 0.11};
+    MatchRuntimeConfig config{};
+    config.gravityAcceleration = 0.0;
 
     const auto result = advanceMatch(state, 1.0 / 60.0,
-        {{state.players[0].id, {}, false, true, state.players[1].id}});
+        {{state.players[0].id, {}, false, true, state.players[1].id}}, config);
     expect(result.passingEvents.empty(),
         "active player cannot pass to a dismissed teammate");
     expect(result.state.possession.playerId == state.players[0].id,
@@ -444,10 +448,12 @@ void testSentOffPlayerCannotAcquirePossession() {
     state.players[0].sentOff = true;
     for (std::size_t i = 1U; i < state.players.size(); ++i)
         state.players[i].motion.position = {30.0 + static_cast<double>(i), 25.0};
-    state.ball.sphere.center = {0.0, 0.0, 0.5};
+    state.ball.sphere.center = {0.7, 0.0, 0.11};
     state.ball.velocity = {};
+    MatchRuntimeConfig config{};
+    config.gravityAcceleration = 0.0;
 
-    const auto result = advanceMatch(state, 1.0 / 60.0, {});
+    const auto result = advanceMatch(state, 1.0 / 60.0, {}, config);
     expect(!result.state.possession.playerId,
         "dismissed player cannot acquire a loose ball");
     expect(std::none_of(result.possessionEvents.begin(), result.possessionEvents.end(),
