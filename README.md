@@ -14,14 +14,14 @@ Xây dựng game bóng đá có chiều sâu mô phỏng: diễn biến trận �
 - Mỗi mùa giải và mỗi nhiệm kỳ dẫn dắt CLB có Manager Season Profile riêng.
 - Profile HLV phản ánh triết lý chiến thuật và cách tổ chức đội bóng ở giai đoạn đó; tác động đến sơ đồ, build-up, pressing, khối phòng ngự và hành vi liên quan.
 
-## Công nghệ đề xuất
-- **Prototype engine:** Unreal Engine 5.9.
+## Công nghệ đã chốt cho prototype
+- **Prototype engine: Unreal Engine 5.9 — ĐÃ ĐƯỢC PHÊ DUYỆT.**
 - **Ngôn ngữ gameplay cốt lõi:** C++.
 - **Visual scripting / trình diễn:** Unreal Blueprints.
 - **Version control:** GitHub.
 - **Thiết kế UI và sơ đồ:** Figma.
 
-Engine được đề xuất cho prototype; quyết định khóa engine cuối cùng phụ thuộc kết quả kiểm thử chuyển động, bóng, AI và hiệu năng. Xem [Engine Comparison](docs/ENGINE_COMPARISON.md) và [ADR-0001](docs/decisions/ADR-0001-game-engine.md).
+Quyết định sử dụng Unreal Engine 5.9 cho prototype đã được phê duyệt (DEC-011; phạm vi được tích hợp vào DEC-026). Đây là quyết định engine cho giai đoạn prototype, không đồng nghĩa đã hoàn tất kiểm chứng kỹ thuật hoặc chấp nhận engine cuối cùng cho bản thương mại. Unity chỉ là phương án dự phòng chiến lược, không phải lựa chọn đang triển khai. Các bước UBT/UHT, Editor build, startup map, runtime và packaged build vẫn phải được xác minh thực tế. Không yêu cầu xác nhận lại quyết định DEC-011.
 
 ## Quản lý và nguồn thông tin chính thức
 - [Quy chế quản lý dự án](docs/QUY_CHE_QUAN_LY_DU_AN.md)
@@ -37,7 +37,6 @@ Engine được đề xuất cho prototype; quyết định khóa engine cuối 
 - [Kinh tế cày chay và Box Draw](docs/KINH_TE_BOX_DRAW.md)
 
 ## Prototype kỹ thuật
-
 - C++ simulation core độc lập engine: `Source/FootballSimCore/`.
 - Build/test nhanh bằng CMake: `cmake -S . -B build`, `cmake --build build`, `ctest --test-dir build --output-on-failure`.
 - CI build/test: [C++ Simulation Core](https://github.com/nguyennhk04work-prog/Football-Simulation-Game/actions/workflows/cpp-core-tests.yml).
