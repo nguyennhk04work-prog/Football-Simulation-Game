@@ -62,6 +62,8 @@ class ProviderQuotaTests(unittest.IsolatedAsyncioTestCase):
 
     async def test_provider_budgets_are_isolated(self):
         one, two = FakeProvider(), FakeProvider()
+        one.provider_id = 'synthetic.quota.one'
+        two.provider_id = 'synthetic.quota.two'
         governed_one = QuotaGovernedSearchProvider(
             one, self.ledger, ProviderQuotaPolicy(requests_per_day=1)
         )
@@ -109,6 +111,7 @@ class ProviderQuotaTests(unittest.IsolatedAsyncioTestCase):
         await governed.search(self.query)
         self.clock.value += 61
         await governed.search(self.query)
+        self.clock.value += 61
         with self.assertRaisesRegex(QuotaLimitExceeded, "month_budget_exhausted"):
             await governed.search(self.query)
         self.assertEqual(provider.calls, 2)
