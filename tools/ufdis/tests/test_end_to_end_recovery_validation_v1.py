@@ -133,6 +133,19 @@ def _crash_worker(root: str, stage: str) -> None:
         asyncio.run(manager.process_acquired_run(RUN_ID, actor="crash-worker"))
         raise AssertionError("crash injection did not terminate the process")
 
+    if stage == "after_review_completion_commit":
+        original = manager.fenced_repository.complete_human_review
+
+        def complete_review_then_die(*args, **kwargs):
+            result = original(*args, **kwargs)
+            os._exit(73)
+
+        manager.fenced_repository.complete_human_review = complete_review_then_die
+        asyncio.run(manager.complete_human_review(
+            RUN_ID, reviewer_id="reviewer-synthetic",
+            reason="synthetic crash after review completion"))
+        raise AssertionError("crash injection did not terminate the process")
+
     if stage == "after_finalization_commit":
         original = manager.fenced_repository.finalize_base_run
 
@@ -196,10 +209,20 @@ class EndToEndRecoveryValidationTests(unittest.TestCase):
                 disposition="needs_more_evidence",
                 note="synthetic end-to-end recovery validation"))
 
-        completed = asyncio.run(manager.complete_human_review(
-            RUN_ID, reviewer_id="reviewer-synthetic",
-            reason="all synthetic queue items dispositioned"))
-        self.assertEqual(completed["state"], "review_completed")
+        # Terminate a separate process after the review-completion transaction
+        # commits but before the caller can observe success or release its lease.
+        self._kill_at("after_review_completion_commit", 73)
+
+        # A new manager sees review_completed and must not replay parsing or
+        # append a second review-completion lifecycle event.
+        recovered_review = asyncio.run(manager.process_acquired_run(
+            RUN_ID, actor="recovery-worker"))
+        self.assertEqual(recovered_review["state"], "review_completed")
+        processing = asyncio.run(processing_store.get(RUN_ID))
+        review_completed_events = [
+            event for event in processing["events"]
+            if event["to_state"] == "review_completed"]
+        self.assertEqual(len(review_completed_events), 1)
 
         # Simulate OS process death after lifecycle state+event commit and before
         # the separate run-ledger projection is synchronized.
