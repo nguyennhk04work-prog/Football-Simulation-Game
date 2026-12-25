@@ -84,6 +84,13 @@ class LeaseManagedRunLifecycleProcessingManager(RunLifecycleProcessingManager):
         if base is None or base["state"] != "acquisition_completed":
             raise ProcessingLifecycleError("run_must_be_acquisition_completed")
 
+        # A crash can occur after the fenced transition to review_pending but
+        # before lease release. That durable state is already complete; do not
+        # replay parsing merely to clean up an expired lease.
+        existing = await self.processing_store.get(run_id)
+        if existing is not None and existing.get("state") in {"review_pending", "review_completed"}:
+            return existing
+
         lease = await self.lease_store.acquire(
             run_id, self.worker_id, ttl_seconds=self.ttl_seconds)
         heartbeat = ProcessingLeaseHeartbeat(
@@ -132,7 +139,7 @@ class LeaseManagedRunLifecycleProcessingManager(RunLifecycleProcessingManager):
             if stage_started:
                 with suppress(Exception):
                     await heartbeat.assert_healthy()
-                    await asyncio.to_thread(
+                    await _run_thread_to_completion(
                         self.fenced_repository.transition_lifecycle,
                         heartbeat.lease,
                         expected_state="parsing_running",
