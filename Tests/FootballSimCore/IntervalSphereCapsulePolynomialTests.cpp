@@ -226,7 +226,9 @@ void testNonPointIntervalImpactEnclosure() {
     const auto end = point(0.0L, 1.0L, 0.0L);
     const auto capsuleVelocity = point(0.0L, 0.0L, 0.0L);
     RootIsolationConfig config{};
-    config.maximumBracketWidth = 1.0e-8L;
+    // The input enclosure represents a family of impact times, not one exact
+    // root. Allow a bracket wide enough to contain that certified root spread.
+    config.maximumBracketWidth = 1.0e-5L;
     config.allowIntervalCoefficientProbe = true;
 
     const auto toi = queryIntervalSphereCapsuleToi(
