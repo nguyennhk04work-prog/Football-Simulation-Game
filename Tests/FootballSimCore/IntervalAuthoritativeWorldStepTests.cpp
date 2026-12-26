@@ -322,7 +322,7 @@ void testCoordinatorProcessesCertifiedCapsuleImpact() {
                 printInterval("normalZ", result.events[0].capsuleContact->normal.z);
             }
         }
-        std::cerr << '\\n';
+        std::cerr << '\n';
     }
     expect(ball && player &&
            ball->motion.velocity.x.lower > 0.0L &&
