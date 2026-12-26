@@ -99,8 +99,8 @@ struct IntervalWorldStepInput {
                 if (body.id == capsules[i].id) linkedBody = &body.body;
             }
             if (linkedBody == nullptr ||
-                !interval_world_step_detail::exactZeroVector(linkedBody->acceleration) ||
-                !interval_world_step_detail::sameIntervalVector(
+                !exactZeroVector(linkedBody->acceleration) ||
+                !sameIntervalVector(
                     capsules[i].translationVelocity,
                     linkedBody->motion.velocity)) {
                 return false;
