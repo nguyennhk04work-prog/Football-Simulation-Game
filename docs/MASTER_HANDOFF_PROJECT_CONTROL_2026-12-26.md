@@ -612,3 +612,56 @@ Before implementation, derive and test the proof conditions. A conservative firs
 5. Keep PR #111 Draft/open/unmerged. No merge or main-branch write was performed or authorized.
 
 END OF INVESTIGATION UPDATE — 2026-12-26
+
+
+---
+
+## 20. PR #111 — CI LOG CONFIRMATION & CERTIFICATE DESIGN REFINEMENT (2026-12-26, UTC+7)
+
+### 20.1 Re-verified live evidence
+- Re-read `docs/PROJECT_CONTROL_CONTINUITY_RULES.md` and the complete Master Handoff from the canonical documentation branch before continuing.
+- Live PR #111 remains OPEN / Draft / unmerged; base branch/SHA and head branch/SHA remain unchanged from section 19.2.
+- Re-fetched workflow run #1242 jobs and job logs. Job `build-and-test` (ID `160496086594`) completed with failure. Configure and Build passed; CTest failed.
+- The log explicitly reports 45/46 tests passed and only `interval_authoritative_worldstep_tests` failed, with the same five assertions listed in section 19.1. No additional failing test or compiler/build failure was present.
+- The log contains assertion output only; it does not expose post-impact adapter status, clearance bounds, capsule feature classification or interval endpoints. Therefore the adapter re-query explanation remains a source-level diagnosis consistent with the failure pattern, not yet direct runtime-branch instrumentation.
+- No source code or PR branch was changed during this investigation.
+
+### 20.2 Refined conservative certificate candidate (design only; not implemented/approved as code)
+A first sound subset can be framed as a **support-plane separation proof** tied to one resolved contact and one exact remaining horizon.
+
+Let (n) be a certified separating unit-normal enclosure oriented from the collider toward the ball after response. For each relevant collider support point (q_i), define the signed support clearance:
+[
+g_i(t)=n\cdot(p_b(t)-q_i(t))-(r_b+r_c).
+]
+For a static plane, there is one plane support offset. For a translating capsule, use both segment endpoints as support points. If both endpoint projection clearances are strictly positive, every point on the capsule axis segment is also on the positive side of that support plane; this is sufficient (though conservative) to prove Euclidean sphere-capsule separation. It avoids choosing cap-A/body/cap-B as a single representative feature and remains valid through feature transitions. It may reject many valid separating cases, which is acceptable for a fail-closed first version.
+
+For a constant certified normal and interval-bounded relative kinematics over the full remaining horizon (t\in[0,T]), maintain enclosures:
+- (g_i(0)\ge 0), with the contact boundary allowed at (t=0);
+- projected relative velocity lower bound (v_{n,i}^{lo});
+- projected relative acceleration lower bound (a_{n,i}^{lo}).
+
+A simple sufficient monotonicity condition is:
+[
+v_{n,i}^{lo}+\min(0,a_{n,i}^{lo}T)>0.
+]
+Together with (g_i(0)\ge0), this proves the lower-bound clearance increases strictly for every (t\in(0,T]), so no re-contact with that collider is possible during the certified horizon. The same proof must hold for every capsule endpoint support point. All arithmetic, dot products, normal validity and time products must use outward-safe interval operations; if the normal is not certified, the initial clearance lower bound is negative, the derivative lower bound is not strictly positive, acceleration cannot be bounded for the whole horizon, or any input is ambiguous, return Uncertain.
+
+Important restrictions:
+- This is a sufficient subset, not a complete contact solver. It cannot authorize a global tangency-to-NoHit rule.
+- A changing/rotating normal, uncertain plane orientation, capsule endpoint deformation/rotation, unbounded or time-varying acceleration without a sound enclosure, and any state/model change invalidate the certificate.
+- The certificate must bind exact ball/collider IDs, committed event identity/time enclosure, post-response body/collider state enclosures, radii/geometry, normal enclosure, motion bounds and exact remaining horizon. Any mismatch invalidates it.
+- The coordinator must still query every other eligible collider on every iteration. A certificate can discharge only its own collider query; it must never hide a new impact against another collider.
+- If a later event changes the ball state or the certified collider's state/motion, discard the certificate and re-query normally.
+- No epsilon displacement, midpoint state, scalar representative TOI, velocity-sign-only test or adapter-wide relaxation is permitted.
+
+### 20.3 Implementation gate and next actions
+1. Add diagnostic-only test output or a focused test helper that records post-impact adapter status plus the exact clearance/feature enclosures; do not alter production status semantics.
+2. Independently validate the support-plane inequalities and outward interval arithmetic against adversarial analytic cases, including acceleration reversal and re-contact before (T).
+3. Implement a coordinator-local certificate only if the proof can be represented and validated from existing authoritative interval state without reconstructing hidden scalar state.
+4. Test plane and capsule separately; for capsule require both endpoint support inequalities and preserve collider identity.
+5. Add multi-collider tests proving a certified collider does not suppress another collider's impact, plus invalidation and successive-contact tests.
+6. Run the complete test suite and record exact new HEAD/run ID. Keep PR #111 Draft/open/unmerged.
+
+This entry records a refined candidate proof and confirmed CI evidence only. It does not claim diagnostic instrumentation, implementation, passing tests or owner approval of a new architecture decision.
+
+END OF UPDATE — 2026-12-26
