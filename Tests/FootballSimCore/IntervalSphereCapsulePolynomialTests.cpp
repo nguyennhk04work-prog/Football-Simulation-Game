@@ -90,7 +90,7 @@ void testFeatureRootIsolation() {
     const auto result = isolateEarliestIntervalSphereCapsuleFeatureRoot(
         *built, {0.0L, 1.0L}, config);
     if (result.status != RootIsolationStatus::RootBracket) {
-        std::cerr << "DEBUG aggregate status=" << static_cast<int>(result.status) << '\\n';
+        std::cerr << "DEBUG aggregate status=" << static_cast<int>(result.status) << '\n';
         for (std::size_t i = 0; i < result.featureRoots.size(); ++i) {
             const auto& candidate = result.featureRoots[i];
             std::cerr << "DEBUG candidate[" << i << "] status="
@@ -98,7 +98,7 @@ void testFeatureRootIsolation() {
                       << " feature=" << static_cast<int>(candidate.feature)
                       << " bracket=[" << candidate.root.lower << ","
                       << candidate.root.upper << "] processed="
-                      << candidate.root.processedIntervals << '\\n';
+                      << candidate.root.processedIntervals << '\n';
         }
     }
     expect(result.status == RootIsolationStatus::RootBracket,
