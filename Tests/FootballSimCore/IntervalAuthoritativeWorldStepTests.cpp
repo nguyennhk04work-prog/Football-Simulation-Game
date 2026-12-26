@@ -1,5 +1,6 @@
 #include "FootballSimCore/IntervalAuthoritativeWorldStep.h"
 
+#include <cmath>
 #include <iostream>
 #include <string_view>
 
@@ -529,6 +530,7 @@ int main() {
     testCoordinatorProcessesPlaneImpactAndRemainingHorizon();
     testPlaneIntervalEventFamilyIsContainedThroughResponse();
     testPlaneIntervalEventFamilyWithIntervalDuration();
+    testPlaneIntervalEventFamilyWithNonzeroAcceleration();
     testPlaneNoRehitTokenIsOnePassAndColliderLocal();
     testPlaneRootWitnessStrictSignAndAdversarialBindings();
     testPlanePostResponseSeparationBounds();
