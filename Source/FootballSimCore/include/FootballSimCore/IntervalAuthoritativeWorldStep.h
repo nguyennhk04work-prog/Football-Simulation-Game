@@ -111,6 +111,7 @@ struct IntervalWorldStepEvent {
     std::optional<IntervalContactGeometry> capsuleContact{};
     std::optional<IntervalSpherePlaneContactGeometry> planeContact{};
     NumericInterval normalImpulse{};
+    NumericInterval absoluteTimeSeconds{};
 };
 
 struct IntervalWorldStepResult {
@@ -141,7 +142,7 @@ advanceIdentifiedBodies(
 [[nodiscard]] inline std::optional<std::vector<IntervalWorldStepCapsuleCollider>>
 advanceCapsules(
     const std::vector<IntervalWorldStepCapsuleCollider>& capsules,
-    const NumericInterval& time) noexcept {
+    const NumericInterval& time) {
     auto result = capsules;
     for (auto& collider : result) {
         const auto start = propagateLinearPosition(
@@ -268,8 +269,8 @@ stepIntervalAuthoritativeWorld(const IntervalWorldStepInput& input) {
                 result.status = IntervalWorldStepStatus::Uncertain;
                 return result;
             }
-            result.bodies = *advancedBodies;
-            result.capsules = *advancedCapsules;
+            result.bodies = std::move(*advancedBodies);
+            result.capsules = std::move(*advancedCapsules);
             result.time = {*elapsed, *zero};
             result.status = IntervalWorldStepStatus::Completed;
             return result;
@@ -369,12 +370,21 @@ stepIntervalAuthoritativeWorld(const IntervalWorldStepInput& input) {
             return result;
         }
 
-        // Atomic publication point: all participant states, moving collider
-        // endpoints, time accounting, and the event record are ready.
+        stagedEvent->absoluteTimeSeconds = advancedTime.state.elapsedSeconds;
+        // Prepare every potentially allocating object before publishing any
+        // part of the event. Vector copies/push_back may throw; those operations
+        // must happen while the authoritative result still has its old state.
+        auto stagedCapsuleCollection = std::move(*advancedCapsules);
+        auto stagedEventCollection = result.events;
+        stagedEventCollection.push_back(*stagedEvent);
+
+        // Atomic publication point. With standard allocators, moving the
+        // prepared vectors does not allocate; state, time, and event log now
+        // become visible as one committed event.
         result.bodies = std::move(stagedBodies);
-        result.capsules = *advancedCapsules;
+        result.capsules = std::move(stagedCapsuleCollection);
         result.time = advancedTime.state;
-        result.events.push_back(*stagedEvent);
+        result.events = std::move(stagedEventCollection);
         ++completedIterations;
     }
 }
