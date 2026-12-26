@@ -2871,3 +2871,10 @@ Timestamp: 2026-12-26 16:12 UTC+7. Status: CI run completed FAIL; exact failing 
 - Đã đọc trực tiếp declaration tại `Source/FootballSimCore/include/FootballSimCore/IntervalSphereCapsuleRootIsolation.h`: `IntervalSphereCapsuleRootResult` chứa mảng `featureRoots[3]`; raw TOI result giữ object này ở `rawPostSecondToi.featureRoots`. Diagnostic cần truy cập mảng lồng `rawPostSecondToi.featureRoots.featureRoots`, không phải object ngoài.
 - Đã sửa đúng hai biểu thức truy cập, giữ nguyên loop và assertions: commit `855b2d69d5441058bf1b5c31be98597b41fff141`; test blob `b396172978647bb739297dca28a6a2367360bf75`. Không sửa production, không thay fixture, không nới strict certification.
 - Fetch workflow runs ngay sau commit chưa thấy run mới; cần poll lại cho tới khi GitHub tạo PR workflow. Sau đó xác minh exact HEAD, Build/Test và lấy per-feature output để xác định root polynomial gây Uncertain. PR #111 vẫn OPEN / Draft / unmerged; PR #110 unchanged.
+
+
+## 123. PR #111 — CI #1333 đang chạy trên diagnostic fix (2026-12-26, UTC+7)
+
+- Workflow run #1333: `51951395842`, job `160623869031`, exact commit `855b2d69d5441058bf1b5c31be98597b41fff141`, event pull_request. Lần poll mới nhất: Setup và Checkout PASS; Install numerical dependency IN_PROGRESS; Configure/Build/Test PENDING.
+- Section 122 đã được cập nhật trước khi run mới xuất hiện; trạng thái “chưa thấy run” ở thời điểm ghi nhận đã được thay bằng kết quả poll này. Chưa có build/test outcome và chưa có per-feature log; không suy diễn.
+- Next: poll job 160623869031, chờ Build/Test hoàn tất, đọc từng feature root. PR #111 vẫn OPEN / Draft / unmerged; không sửa production hoặc nới certification trong khi chưa có bằng chứng.
