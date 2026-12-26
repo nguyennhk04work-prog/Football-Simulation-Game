@@ -179,6 +179,106 @@ void testCoordinatorProcessesCertifiedCapsuleImpact() {
            "post-impact capsule velocity is synchronized before re-query");
 }
 
+
+void testTwoPlaneEventFamilyContainsBothAnalyticImpactsAndResponses() {
+    IntervalWorldStepInput input{};
+    input.ballId = 1;
+    input.durationSeconds = {1.249L, 1.249L};
+    input.maxContactIterations = 8;
+
+    constexpr long double stateRadius = 1.0e-13L;
+    constexpr long double initialHeight = 2.0L;
+    constexpr long double initialVelocity = -2.0L;
+    constexpr long double firstContactHeight = 1.5L;
+    constexpr long double secondContactHeight = 2.499L;
+    constexpr long double secondRestitution = 0.5L;
+
+    auto ball = movingBody(
+        0.0L, 0.0L, initialHeight,
+        0.0L, 0.0L, initialVelocity, 0.5L);
+    ball.motion.position.z = {
+        initialHeight - stateRadius, initialHeight + stateRadius};
+    ball.motion.velocity.z = {
+        initialVelocity - stateRadius, initialVelocity + stateRadius};
+    input.bodies = {{1, ball}};
+    input.planes = {
+        {90, {point(0.0L, 0.0L, 1.0L), {1.0L, 1.0L}},
+         {1.0L, 1.0L}, {0.0L, 0.0L}},
+        {91, {point(0.0L, 0.0L, -1.0L), {-2.999L, -2.999L}},
+         {secondRestitution, secondRestitution}, {0.0L, 0.0L}}
+    };
+
+    const auto firstTime = [](long double z, long double vz) {
+        return (z - firstContactHeight) / -vz;
+    };
+    const auto secondTime = [](long double z, long double vz) {
+        return (z - 0.501L) / -vz;
+    };
+    const long double analyticFirstEarliest = firstTime(
+        initialHeight - stateRadius, initialVelocity - stateRadius);
+    const long double analyticFirstLatest = firstTime(
+        initialHeight + stateRadius, initialVelocity + stateRadius);
+    const long double analyticSecondEarliest = secondTime(
+        initialHeight - stateRadius, initialVelocity - stateRadius);
+    const long double analyticSecondLatest = secondTime(
+        initialHeight + stateRadius, initialVelocity + stateRadius);
+
+    const auto result = stepIntervalAuthoritativeWorld(input);
+    expect(result.status == IntervalWorldStepStatus::Completed,
+           "two-plane interval event family completes through both certified responses");
+    expect(result.events.size() == 2,
+           "two-plane interval family produces exactly two ordered events");
+    if (result.events.size() == 2) {
+        expect(result.events[0].candidate.otherBodyId == 90 &&
+               result.events[1].candidate.otherBodyId == 91,
+               "the first plane response causes a fresh query and resolves the second plane");
+        expect(result.events[0].absoluteTimeSeconds.contains(analyticFirstEarliest) &&
+               result.events[0].absoluteTimeSeconds.contains(analyticFirstLatest),
+               "first impact-time enclosure contains both analytic family extremes");
+        expect(result.events[1].absoluteTimeSeconds.contains(analyticSecondEarliest) &&
+               result.events[1].absoluteTimeSeconds.contains(analyticSecondLatest),
+               "second absolute impact-time enclosure contains both analytic family extremes");
+        expect(result.events[0].normalImpulse.contains(4.0L),
+               "first elastic plane impulse encloses the analytic family value");
+        expect(result.events[1].normalImpulse.contains(3.0L),
+               "second inelastic plane impulse encloses the analytic family value");
+    }
+
+    const auto committedBall = interval_world_step_detail::findBody(
+        result.bodies, 1);
+    expect(committedBall &&
+           committedBall->motion.velocity.z.contains(-1.0L - stateRadius / 2.0L) &&
+           committedBall->motion.velocity.z.contains(-1.0L + stateRadius / 2.0L),
+           "final velocity enclosure contains the complete analytic post-second-impact family");
+
+    long double analyticFinalPositionLower =
+        std::numeric_limits<long double>::infinity();
+    long double analyticFinalPositionUpper =
+        -std::numeric_limits<long double>::infinity();
+    for (const long double z : {
+             initialHeight - stateRadius, initialHeight + stateRadius}) {
+        for (const long double vz : {
+                 initialVelocity - stateRadius, initialVelocity + stateRadius}) {
+            const long double eventTime = secondTime(z, vz);
+            const long double finalPosition =
+                secondContactHeight + secondRestitution * vz *
+                    (input.durationSeconds.lower - eventTime);
+            analyticFinalPositionLower =
+                std::min(analyticFinalPositionLower, finalPosition);
+            analyticFinalPositionUpper =
+                std::max(analyticFinalPositionUpper, finalPosition);
+        }
+    }
+    expect(committedBall &&
+           committedBall->motion.position.z.contains(analyticFinalPositionLower) &&
+           committedBall->motion.position.z.contains(analyticFinalPositionUpper),
+           "final position enclosure contains all analytic corner trajectories after both impacts");
+    expect(result.time.elapsedSeconds.contains(input.durationSeconds.lower) &&
+           result.time.remainingSeconds.contains(0.0L),
+           "two-event interval family closes the complete world-time ledger");
+}
+
+
 void testPlaneRootWitnessStrictSignAndAdversarialBindings() {
     const auto sphere = movingBody(0.0L, 0.0L, 2.0L, 0.0L, 0.0L, -2.0L, 0.5L);
     const IntervalPlaneState plane{point(0.0L, 0.0L, 1.0L), {0.0L, 0.0L}};
@@ -532,6 +632,7 @@ int main() {
     testPlaneIntervalEventFamilyWithIntervalDuration();
     testPlaneIntervalEventFamilyWithNonzeroAcceleration();
     testPlaneNoRehitTokenIsOnePassAndColliderLocal();
+    testTwoPlaneEventFamilyContainsBothAnalyticImpactsAndResponses();
     testPlaneRootWitnessStrictSignAndAdversarialBindings();
     testPlanePostResponseSeparationBounds();
     testExactEndpointPlaneRootWitness();
