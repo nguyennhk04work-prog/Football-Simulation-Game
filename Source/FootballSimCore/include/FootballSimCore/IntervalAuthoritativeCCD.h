@@ -204,7 +204,7 @@ struct IntervalPlaneCCDResult {
     }};
     result.diagnosticPolynomial = polynomial;
     const auto root = isolateEarliestPolynomialRoot(
-        polynomial, {0.0L, 1.0L}, {4096U, 80U, 1.0e-12L, true});
+        polynomial, {0.0L, 1.0L}, {4096U, 80U, 1.0e-15L, true});
     result.diagnosticRootStatus = root.status;
     result.diagnosticRootBracket = {root.lower, root.upper};
     if (root.status == RootIsolationStatus::NoRoot) {
