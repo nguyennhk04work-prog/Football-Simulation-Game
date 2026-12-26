@@ -76,15 +76,6 @@ struct IntervalWorldStepPlaneCollider {
            sameIntervalExact(a.offset, b.offset);
 }
 
-[[nodiscard]] inline std::optional<NumericInterval> intervalDot(
-    const IntervalVector3& a, const IntervalVector3& b) noexcept {
-    const auto x = intervalMultiply(a.x, b.x);
-    const auto y = intervalMultiply(a.y, b.y);
-    const auto z = intervalMultiply(a.z, b.z);
-    const auto xy = x && y ? intervalAdd(*x, *y) : std::nullopt;
-    return xy && z ? intervalAdd(*xy, *z) : std::nullopt;
-}
-
 [[nodiscard]] inline bool validatePlaneRootWitness(
     const IntervalSpherePlaneRootWitness& witness,
     const IntervalContactEventCandidate& candidate,
@@ -254,6 +245,13 @@ struct IntervalWorldStepResult {
 };
 
 namespace interval_world_step_detail {
+
+// Reuse the shared certified-response dot product and expose the plane-only
+// witness validators to the coordinator's private helper namespace.
+using ::footballsim::detail::certifiesPlanePostResponseSeparation;
+using ::footballsim::detail::intervalDot;
+using ::footballsim::detail::samePlaneExact;
+using ::footballsim::detail::validatePlaneRootWitness;
 
 [[nodiscard]] inline std::optional<std::vector<IntervalIdentifiedBodyState>>
 advanceIdentifiedBodies(
