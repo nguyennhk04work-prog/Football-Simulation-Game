@@ -256,9 +256,6 @@ buildIntervalSphereCapsuleFeaturePolynomials(
     const NumericInterval* qx[] = {&q[0].x, &q[1].x, &q[2].x};
     const NumericInterval* qy[] = {&q[0].y, &q[1].y, &q[2].y};
     const NumericInterval* qz[] = {&q[0].z, &q[1].z, &q[2].z};
-    const NumericInterval* dx[] = {&segment.x};
-    const NumericInterval* dy[] = {&segment.y};
-    const NumericInterval* dz[] = {&segment.z};
     NumericInterval* crossX[] = {&qCrossD[0].x, &qCrossD[1].x, &qCrossD[2].x};
     NumericInterval* crossY[] = {&qCrossD[0].y, &qCrossD[1].y, &qCrossD[2].y};
     NumericInterval* crossZ[] = {&qCrossD[0].z, &qCrossD[1].z, &qCrossD[2].z};
