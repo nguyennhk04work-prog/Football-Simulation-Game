@@ -181,9 +181,9 @@ void testCoordinatorProcessesCertifiedCapsuleImpact() {
                         std::cerr << " verifiedFeature=" << static_cast<int>(classified);
                     }
                 }
-                std::cerr << '\\n';
+                std::cerr << '\n';
             } else {
-                std::cerr << "DIAG capsule: feature polynomial construction failed\\n";
+                std::cerr << "DIAG capsule: feature polynomial construction failed\n";
             }
             std::cerr << "DIAG capsule: worldStatus="
                       << static_cast<int>(result.status)
