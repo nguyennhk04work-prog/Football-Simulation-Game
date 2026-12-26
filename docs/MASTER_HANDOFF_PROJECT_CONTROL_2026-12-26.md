@@ -2238,3 +2238,12 @@ Timestamp: 2026-12-26 16:12 UTC+7. Status: CI run completed FAIL; exact failing 
   - Commit `b34abee6feed6a80903ed821af69ef034afb6633`; parent `3278c4fdc05de509e98aa152ab410f6c85f582b4`; tree `f17b2493b2ec4e06cfec3ed249c411e944c98b54`. Branch update used expected-head lease and source read-back verified.
 - Exact-head CI #1294: run `51929630949`, currently QUEUED at time of handoff update. No Configure/Build/CTest result yet.
 - PR #111 remains OPEN / Draft / unmerged. Next action: poll #1294. If Plane/WorldStep token regression clears, immediately investigate remaining Capsule failures; if not, use new exact-zero coefficient evidence and logs. No merge, main write or PR retarget.
+
+
+## 73. PR #111 — CI #1294 build passed; test phase running (2026-12-26, UTC+7)
+
+- Re-read Continuity Rules (blob `caa9dbcbecd40e6c4157661de5a565aeffdc57f5`) and the complete Master Handoff (pre-update blob `119d85520d2477876c35d5542f5b0c9ec8d0f8a0`) before continuing.
+- Reconciled exact production commit `b34abee6feed6a80903ed821af69ef034afb6633`; commit diff confirms the local plane-projection component multiply preserves exact `[0,0]` if either factor is exactly zero, otherwise delegates unchanged to generic outward-rounded `intervalMultiply`. Plane root bracket maximum width restored to `1e-12`.
+- Exact-head CI #1294, run `51929630949`, job `160555461649`: Configure PASS; Build PASS; Test IN_PROGRESS at latest poll. No CTest conclusion or test count is yet available. Do not report Plane witness/token regression as passed.
+- PR #111 remains OPEN / Draft / unmerged under the existing feature branch and governance. No merge, main write, retarget or force-push.
+- Next action: poll run `51929630949` until Test completes; inspect exact-head logs and determine whether the plane token assertions pass. If they pass, move immediately to the two remaining Capsule failures; if they fail, use the new test output to identify the smallest valid correction. Preserve fail-closed proof requirements and Option A.
