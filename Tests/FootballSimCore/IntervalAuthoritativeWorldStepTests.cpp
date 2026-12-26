@@ -354,6 +354,28 @@ void testPlaneRootWitnessStrictSignAndAdversarialBindings() {
            "plane witness rejects initial touching rather than relaxing generic CCD");
 }
 
+void testPlanePostResponseSeparationBounds() {
+    const IntervalPlaneState plane{point(0.0L, 0.0L, 1.0L), {0.0L, 0.0L}};
+    const auto separating = movingBody(
+        0.0L, 0.0L, 0.5L, 0.0L, 0.0L, 2.0L, 0.5L);
+    expect(interval_world_step_detail::certifiesPlanePostResponseSeparation(
+               separating, plane),
+           "strictly outward velocity with exact zero acceleration certifies separation");
+
+    const auto zeroVelocity = movingBody(
+        0.0L, 0.0L, 0.5L, 0.0L, 0.0L, 0.0L, 0.5L);
+    expect(!interval_world_step_detail::certifiesPlanePostResponseSeparation(
+               zeroVelocity, plane),
+           "zero post-response normal velocity cannot certify separation");
+
+    const auto inwardAcceleration = IntervalAuthoritativeBodyState{
+        {point(0.0L, 0.0L, 0.5L), point(0.0L, 0.0L, 2.0L)},
+        point(0.0L, 0.0L, -1.0L), {1.0L, 1.0L}, {0.5L, 0.5L}};
+    expect(!interval_world_step_detail::certifiesPlanePostResponseSeparation(
+               inwardAcceleration, plane),
+           "inward normal acceleration cannot certify separation");
+}
+
 void testExactEndpointPlaneRootWitness() {
     const IntervalPolynomial polynomial{{
         {1.0L, 1.0L}, {-1.0L, -1.0L}, {0.0L, 0.0L},
@@ -453,6 +475,7 @@ int main() {
     testCoordinatorProcessesCertifiedCapsuleImpact();
     testCoordinatorProcessesPlaneImpactAndRemainingHorizon();
     testPlaneRootWitnessStrictSignAndAdversarialBindings();
+    testPlanePostResponseSeparationBounds();
     testExactEndpointPlaneRootWitness();
     if (failures != 0) return 1;
     std::cout << "All interval authoritative WorldStep coordinator tests passed\n";
