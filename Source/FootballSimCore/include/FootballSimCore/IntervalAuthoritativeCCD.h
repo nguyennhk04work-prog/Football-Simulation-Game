@@ -180,10 +180,16 @@ struct IntervalPlaneCCDResult {
         : intervalMultiply(*velocityProjection, durationSeconds);
     const auto durationSquared = intervalMultiply(durationSeconds, durationSeconds);
     const auto half = makeInterval(0.5L, 0.5L);
-    const auto halfAcceleration = half
-        ? intervalMultiply(*accelerationProjection, *half) : std::nullopt;
-    const auto quadratic = durationSquared && halfAcceleration
-        ? intervalMultiply(*durationSquared, *halfAcceleration) : std::nullopt;
+    const bool exactZeroAccelerationProjection =
+        accelerationProjection->lower == 0.0L &&
+        accelerationProjection->upper == 0.0L;
+    const auto halfAcceleration = exactZeroAccelerationProjection
+        ? std::optional<NumericInterval>{NumericInterval{0.0L, 0.0L}}
+        : (half ? intervalMultiply(*accelerationProjection, *half) : std::nullopt);
+    const auto quadratic = exactZeroAccelerationProjection
+        ? std::optional<NumericInterval>{NumericInterval{0.0L, 0.0L}}
+        : (durationSquared && halfAcceleration
+            ? intervalMultiply(*durationSquared, *halfAcceleration) : std::nullopt);
     if (!linear || !quadratic) {
         result.status = IntervalCCDStatus::Uncertain;
         return result;
