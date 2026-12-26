@@ -414,11 +414,43 @@ void testFirstCapsuleImpactCreatesCandidateAtSecondCapsule() {
             for (std::size_t rootIndex = 0;
                  rootIndex < rawPostSecondToi.featureRoots.featureRoots.size(); ++rootIndex) {
                 const auto& featureRoot = rawPostSecondToi.featureRoots.featureRoots[rootIndex];
+                std::cerr.precision(20);
                 std::cerr << "DIAG feature-root index=" << rootIndex
                           << " feature=" << static_cast<int>(featureRoot.feature)
                           << " status=" << static_cast<int>(featureRoot.root.status)
                           << " bracket=[" << featureRoot.root.lower
-                          << "," << featureRoot.root.upper << "]\\n";
+                          << "," << featureRoot.root.upper << "]"
+                          << " processed=" << featureRoot.root.processedIntervals << '\\n';
+            }
+            const auto postPolynomials = buildIntervalSphereCapsuleFeaturePolynomials(
+                *postFirstBall, secondCapsule.segmentStart, secondCapsule.segmentEnd,
+                point(0.0L, 0.0L, 0.0L), secondCapsule.radius,
+                result.time.remainingSeconds);
+            if (postPolynomials) {
+                const auto bodyDerivative = derivativePolynomialInterval(postPolynomials->body);
+                for (std::size_t coefficientIndex = 0;
+                     coefficientIndex < postPolynomials->body.size(); ++coefficientIndex) {
+                    const auto& coefficient = postPolynomials->body[coefficientIndex];
+                    std::cerr << "DIAG body-coeff[" << coefficientIndex << "]=["
+                              << coefficient.lower << "," << coefficient.upper << "]\\n";
+                }
+                const auto& bodyRoot = rawPostSecondToi.featureRoots.featureRoots[1].root;
+                const NumericInterval bodyBracket{bodyRoot.lower, bodyRoot.upper};
+                const auto derivativeAtBracket = bodyDerivative
+                    ? evaluatePolynomialInterval(*bodyDerivative, bodyBracket)
+                    : std::nullopt;
+                const auto leftAtBracket = evaluatePolynomialInterval(
+                    postPolynomials->body, {bodyBracket.lower, bodyBracket.lower});
+                const auto rightAtBracket = evaluatePolynomialInterval(
+                    postPolynomials->body, {bodyBracket.upper, bodyBracket.upper});
+                if (derivativeAtBracket && leftAtBracket && rightAtBracket) {
+                    std::cerr << "DIAG body-derivative=[" << derivativeAtBracket->lower
+                              << "," << derivativeAtBracket->upper << "]"
+                              << " left=[" << leftAtBracket->lower << ","
+                              << leftAtBracket->upper << "] right=["
+                              << rightAtBracket->lower << "," << rightAtBracket->upper
+                              << "]\\n";
+                }
             }
         }
         std::cerr << "DIAG capsule re-query status="
