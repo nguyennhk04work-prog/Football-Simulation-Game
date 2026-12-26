@@ -67,6 +67,7 @@ struct IntervalWorldStepInput {
     std::vector<IntervalIdentifiedBodyState> bodies{};
     std::vector<IntervalWorldStepCapsuleCollider> capsules{};
     std::vector<IntervalWorldStepPlaneCollider> planes{};
+    RootIsolationConfig capsuleRootIsolationConfig{};
     std::size_t maxContactIterations{};
 
     [[nodiscard]] bool isValid() const noexcept {
@@ -237,7 +238,8 @@ stepIntervalAuthoritativeWorld(const IntervalWorldStepInput& input) {
             eligibleIds.push_back(collider.id);
             auto query = queryIntervalSphereCapsuleColliderCandidate(
                 input.ballId, collider.id, *ball, collider.capsule,
-                collider.translationVelocity, result.time.remainingSeconds);
+                collider.translationVelocity, result.time.remainingSeconds,
+                input.capsuleRootIsolationConfig);
             queryResults.push_back(query.query);
             capsuleQueries.push_back(std::move(query));
         }
