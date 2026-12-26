@@ -2456,3 +2456,23 @@ Timestamp: 2026-12-26 16:12 UTC+7. Status: CI run completed FAIL; exact failing 
 - If CI #1303 passes all 46 tests, retain diagnostics until full WorldStep and Capsule results are confirmed; then remove temporary diagnostic fields/logging in a separate cleanup commit and rerun full CI on the cleaned exact HEAD.
 - Preserve Option A, strict sign/monotonicity/initial-clearance rules, PR Draft/open/unmerged, no main write, no force-push, no retarget, no scope expansion. Standalone C++ CI is not Unreal or MatchRuntime acceptance.
 - Status: INTERVAL-NEWTON IMPLEMENTED; TEST/CI PENDING; ACCEPTANCE NOT GRANTED.
+## 89. PR #111 — CI #1303 xác nhận interval-Newton và Plane/Capsule regression (2026-12-26, UTC+7)
+
+### 89.1 Kết quả CI đã xác minh
+- Đọc lại Continuity Rules trước khi tiếp tục; SHA `caa9dbcbecd40e6c4157661de5a565aeffdc57f5`.
+- CI #1303: run `51933775384`, job `160568540844`, workflow `C++ Simulation Core`, exact feature HEAD `3cbf13b190bc5be0d3e96bd4d7265fe1b942cafb`; event `pull_request`; conclusion SUCCESS.
+- Job steps: Install numerical dependency PASS; Configure PASS; Build PASS; Test PASS; overall job SUCCESS. Đây là CI thành công trên đúng PR head, không phải kết quả của commit `f03e10a...`.
+- PR #111 live metadata xác nhận state OPEN, draft=true, merged=false; head branch `work/ccd-interval-worldstep-coordinator-20261226`, base branch `work/ccd-repeated-contact-worldstep-contract-20261226`. Workflow run cũng gắn chính xác PR #111, head SHA `3cbf13b...` và base SHA `95f5b3fabd366ce18e6f5867755a3cb45486fdd3`.
+- CI #1301 run `51933518375` trên commit `f03e10a8d7fd18bd5aa5ea6e5f4d443d46867795` là FAILURE (45/46); đây là kết quả cũ, không phải trạng thái mới nhất. Không được gộp hai kết quả thành một.
+
+### 89.2 Ý nghĩa kỹ thuật và giới hạn
+- Commit `3cbf13b...` bổ sung interval-Newton contraction cho polynomial có interval coefficients và sửa thứ tự phát hiện coefficient interval trước Newton contraction; regression test sử dụng chính enclosure Plane 91 ghi nhận trong CI #1301.
+- Cơ chế chỉ thu hẹp miền nghiệm bằng interval arithmetic; điều kiện chấp nhận vẫn yêu cầu bracket trong maximum width, đạo hàm strictly one-signed và endpoint polynomial enclosures có strict opposite signs. Không chọn coefficient đại diện, không dùng midpoint làm trạng thái mô phỏng, không nới initial clearance, strict sign, monotonicity hoặc fail-closed.
+- CI #1303 PASS xác nhận toàn bộ workflow C++ Simulation Core trên exact PR HEAD; do Test step thành công, bộ CTest của workflow không còn báo failure. Đây là bằng chứng test/CI cho nhánh C++ hiện tại, chưa phải Unreal build/runtime hay product acceptance.
+- Chưa dọn temporary diagnostics. Việc dọn phải là thay đổi riêng, sau đó chạy lại full CI trên exact cleaned HEAD; không được lấy CI #1303 làm bằng chứng cho commit cleanup tương lai.
+
+### 89.3 Governance và next action
+- Giữ PR #111 OPEN / Draft / unmerged; không merge, không sửa main, không force-push, không retarget.
+- Next: kiểm tra test output/artifacts nếu cần để xác nhận số lượng test cụ thể; sau đó rà soát và loại bỏ các trường diagnostic tạm (`diagnosticPolynomial`, `diagnosticRootStatus`, `diagnosticRootBracket` và test-side `DIAG`/precision logging) mà không thay đổi logic đã PASS. Commit cleanup riêng trên feature branch, kiểm tra diff, chờ CI exact cleaned HEAD và xác nhận lại Plane 91 + Capsule.
+- Sau cleanup CI PASS, tiếp tục các gate downstream theo handoff; không tuyên bố Unreal integration, runtime hoặc acceptance chỉ từ C++ CI.
+- Status: INTERVAL-NEWTON IMPLEMENTED; C++ BUILD/TEST CI PASS trên `3cbf13b...`; CLEANUP PENDING; ACCEPTANCE NOT GRANTED. Option A và fail-closed constraints preserved.
