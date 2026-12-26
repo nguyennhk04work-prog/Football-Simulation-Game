@@ -2615,3 +2615,22 @@ Timestamp: 2026-12-26 16:12 UTC+7. Status: CI run completed FAIL; exact failing 
 - Status: root cause of CI #1307/#1308 regression CONFIRMED as incorrect test plane offset; fixture corrected; diagnostic removed; CI on corrected exact HEAD PENDING/NOT YET VISIBLE; production code unchanged; PR #111 remains OPEN / Draft / unmerged; acceptance not granted until CI and broader review.
 
 - CI corrected-fixture: run #1309 `51935543225`, job `160574117271`, exact HEAD `b4c85c66bc107aaa734b867d982d414ce816e3d8`; status IN_PROGRESS at 2026-12-26 17:36 UTC+7. Setup and checkout PASS; dependency install running; Configure/Build/Test pending. https://github.com/nguyennhk04work-prog/Football-Simulation-Game/actions/runs/51935543225
+
+
+## 98. PR #111 — CI #1309 PASS; bổ sung regression cho interval-valued duration (2026-12-26, UTC+7)
+
+### CI #1309 đã xác minh
+- Run `51935543225` (#1309), job `160574117271`, overall SUCCESS; Configure PASS, Build PASS, Test PASS; log CTest xác nhận `100% tests passed out of 46`.
+- Workflow PR checkout dùng synthetic merge commit `b8f24e09b356c9713be42c12501c1fd844e75518` (merge feature head `b4c85c66bc107aaa734b867d982d414ce816e3d8` vào base `95f5b3fabd366ce18e6f5867755a3cb45486fdd3`). CI kiểm tra nội dung feature head qua PR merge ref; không nhầm synthetic checkout SHA với feature HEAD. PR #111 live state OPEN / Draft / unmerged.
+- Root cause đã giải quyết: plane fixture offset sai (z=0 thay vì z=1); commit `b4c85c...` sửa fixture và bỏ diagnostic. Không production code thay đổi.
+
+### Regression coverage mở rộng
+- Đọc lại toàn bộ `IntervalAuthoritativeWorldStepTests.cpp` và coordinator. Coverage: zero-duration/no-collider, invalid inventory, capsule body root, capsule impact/response/re-query, plane point-state impact, plane interval-state event family, two-plane one-pass token, witness adversarial bindings, post-response separation, exact endpoint witness.
+- Thêm `testPlaneIntervalEventFamilyWithIntervalDuration` với duration enclosure [1.0, 1.1], initial position/velocity interval family radius 1e-13, plane z=1. Oracle analytic contact-time bounds `(0.75-r)/(2+r)` và `(0.75+r)/(2-r)`; kiểm tra event enclosure chứa cả hai biên, coordinator Completed và ledger chứa cả hai horizon endpoint / remaining contains zero.
+- Test-only commit `1c7080b62555ba55e9ac3092e595932706603c5c`; file blob `808895f1045031ebcd82194a0bc2515bba2d4ff4`. No production change. CI #1310 run `51935694170`, job `160574591182`, exact feature head `1c7080b...`, queued; chưa có kết quả.
+- Chưa thêm nonzero-acceleration event-family test: sẽ xác lập oracle độc lập từ adapter polynomial trước khi viết, tránh lặp lỗi fixture/oracle. Không nới strict witness / fail-closed.
+
+### Next / governance
+- Poll CI #1310 tới conclusion; xác minh Configure/Build/Test và số test trên đúng feature HEAD.
+- Sau CI, bổ sung analytic family có acceleration khác zero nếu công thức adapter cho phép chứng nhận; tiếp đó review PR #111 scope, dependency PR #110 và Unreal/MatchRuntime evidence. C++ CI PASS không đồng nghĩa Unreal/runtime acceptance.
+- PR #111 OPEN / Draft / unmerged; preserve Option A; no merge/main write/force-push/retarget. CI #1309 PASS trên PR synthetic merge checkout; CI #1310 pending trên commit mới.
