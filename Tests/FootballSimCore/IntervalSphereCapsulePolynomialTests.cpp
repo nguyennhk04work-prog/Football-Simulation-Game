@@ -17,7 +17,7 @@ IntervalVector3 point(long double x, long double y, long double z) {
     return {{x, x}, {y, y}, {z, z}};
 }
 IntervalAuthoritativeBodyState sphere() {
-    return {{{point(2.0L, 0.0L, 0.0L), point(-2.0L, 0.0L, 0.0L)}},
+    return {{point(2.0L, 0.0L, 0.0L), point(-2.0L, 0.0L, 0.0L)},
             point(0.0L, 0.0L, 0.0L), {1.0L, 1.0L}, {0.25L, 0.25L}};
 }
 void testFeaturePolynomialConstruction() {
