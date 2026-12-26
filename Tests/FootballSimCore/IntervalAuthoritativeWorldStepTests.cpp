@@ -95,6 +95,93 @@ void testBallMustResolveExactlyOnce() {
     expect(result.status == IntervalWorldStepStatus::InvalidInput,
            "missing ball identity is rejected");
 }
+
+IntervalAuthoritativeBodyState movingBody(
+    long double x, long double y, long double z,
+    long double vx, long double vy, long double vz,
+    long double radius = 0.25L) {
+    return {{point(x, y, z), point(vx, vy, vz)},
+            point(0.0L, 0.0L, 0.0L), {1.0L, 1.0L}, {radius, radius}};
+}
+
+void testCoordinatorProcessesCertifiedCapsuleImpact() {
+    IntervalWorldStepInput input{};
+    input.ballId = 1;
+    input.durationSeconds = {1.0L, 1.0L};
+    input.maxContactIterations = 4;
+    input.bodies = {
+        {1, movingBody(2.0L, 0.0L, 0.0L, -2.0L, 0.0L, 0.0L)},
+        {7, movingBody(0.0L, 0.0L, 0.0L, 0.0L, 0.0L, 0.0L)}
+    };
+    input.capsules = {{
+        7,
+        {point(0.0L, -1.0L, 0.0L), point(0.0L, 1.0L, 0.0L),
+         {0.25L, 0.25L}},
+        point(0.0L, 0.0L, 0.0L),
+        {1.0L, 1.0L},
+        {0.0L, 0.0L}
+    }};
+
+    const auto result = stepIntervalAuthoritativeWorld(input);
+    expect(result.status == IntervalWorldStepStatus::Completed,
+           "coordinator resolves a certified moving-ball/capsule impact and finishes");
+    expect(result.events.size() == 1,
+           "capsule impact is recorded exactly once before full re-query");
+    if (result.events.size() == 1) {
+        expect(result.events[0].candidate.otherBodyId == 7 &&
+               result.events[0].capsuleContact.has_value(),
+               "capsule event preserves collider identity and contact enclosure");
+        expect(result.events[0].absoluteTimeSeconds.contains(0.75L),
+               "capsule event absolute time encloses analytic impact time");
+    }
+    const auto ball = interval_world_step_detail::findBody(result.bodies, 1);
+    const auto player = interval_world_step_detail::findBody(result.bodies, 7);
+    expect(ball && player &&
+           ball->motion.velocity.x.lower > 0.0L &&
+           player->motion.velocity.x.upper < 0.0L,
+           "dynamic capsule response reverses ball and transfers impulse to player");
+    expect(result.capsules.size() == 1 && player &&
+           sameIntervalVector(result.capsules[0].translationVelocity,
+                              player->motion.velocity),
+           "post-impact capsule velocity is synchronized before re-query");
+}
+
+void testCoordinatorProcessesPlaneImpactAndRemainingHorizon() {
+    IntervalWorldStepInput input{};
+    input.ballId = 1;
+    input.durationSeconds = {1.0L, 1.0L};
+    input.maxContactIterations = 4;
+    input.bodies = {{
+        1,
+        movingBody(0.0L, 0.0L, 2.0L, 0.0L, 0.0L, -2.0L, 0.5L)
+    }};
+    input.planes = {{
+        90,
+        {point(0.0L, 0.0L, 1.0L), {0.0L, 0.0L}},
+        {1.0L, 1.0L},
+        {0.0L, 0.0L}
+    }};
+
+    const auto result = stepIntervalAuthoritativeWorld(input);
+    expect(result.status == IntervalWorldStepStatus::Completed,
+           "coordinator resolves plane bounce and certifies the remaining horizon");
+    expect(result.events.size() == 1,
+           "plane impact is recorded once and the post-impact segment is re-queried");
+    if (result.events.size() == 1) {
+        expect(result.events[0].candidate.otherBodyId == 90 &&
+               result.events[0].planeContact.has_value(),
+               "plane event preserves static collider identity and contact frame");
+        expect(result.events[0].absoluteTimeSeconds.contains(0.75L),
+               "plane event absolute time encloses analytic impact time");
+    }
+    const auto ball = interval_world_step_detail::findBody(result.bodies, 1);
+    expect(ball && ball->motion.velocity.z.lower > 0.0L,
+           "elastic plane response leaves ball moving away from the plane");
+    expect(result.time.elapsedSeconds.contains(1.0L) &&
+           result.time.remainingSeconds.contains(0.0L),
+           "repeated-contact loop accounts for the full one-second horizon");
+}
+
 }  // namespace
 
 int main() {
@@ -103,6 +190,8 @@ int main() {
     testInvalidDuplicateColliderIdsRejected();
     testLinkedCapsuleAndDynamicBodyCompleteNoEventStep();
     testBallMustResolveExactlyOnce();
+    testCoordinatorProcessesCertifiedCapsuleImpact();
+    testCoordinatorProcessesPlaneImpactAndRemainingHorizon();
     if (failures != 0) return 1;
     std::cout << "All interval authoritative WorldStep coordinator tests passed\n";
     return 0;
