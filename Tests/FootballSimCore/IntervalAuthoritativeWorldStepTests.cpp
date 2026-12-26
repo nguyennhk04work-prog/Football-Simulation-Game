@@ -510,6 +510,64 @@ void testPlaneNoRehitTokenIsOnePassAndColliderLocal() {
                   << " candidateTime=[" << secondPlaneQuery.query.candidate.timeSeconds.lower << "," << secondPlaneQuery.query.candidate.timeSeconds.upper << "]"
                   << " witness=" << secondPlaneQuery.rootWitness.has_value()
                   << " plane90Status=" << static_cast<int>(firstPlaneQuery.query.status);
+        const auto inspectPlanePolynomial = [&](const char* label, const IntervalPlaneState& plane) {
+            const auto dot = [](const IntervalVector3& a, const IntervalVector3& b) {
+                const auto x = intervalMultiply(a.x, b.x);
+                const auto y = intervalMultiply(a.y, b.y);
+                const auto z = intervalMultiply(a.z, b.z);
+                const auto xy = x && y ? intervalAdd(*x, *y) : std::nullopt;
+                return xy && z ? intervalAdd(*xy, *z) : std::nullopt;
+            };
+            const auto nx2 = intervalMultiply(plane.normal.x, plane.normal.x);
+            const auto ny2 = intervalMultiply(plane.normal.y, plane.normal.y);
+            const auto nz2 = intervalMultiply(plane.normal.z, plane.normal.z);
+            const auto xy = nx2 && ny2 ? intervalAdd(*nx2, *ny2) : std::nullopt;
+            const auto normSquared = xy && nz2 ? intervalAdd(*xy, *nz2) : std::nullopt;
+            const auto norm = normSquared ? intervalSqrt(*normSquared) : std::nullopt;
+            const auto radiusSupport = norm ? intervalMultiply(finalBall->radius, *norm) : std::nullopt;
+            const auto positionProjection = dot(plane.normal, finalBall->motion.position);
+            const auto velocityProjection = dot(plane.normal, finalBall->motion.velocity);
+            const auto accelerationProjection = dot(plane.normal, finalBall->acceleration);
+            const auto positionMinusOffset = positionProjection
+                ? intervalSubtract(*positionProjection, plane.offset) : std::nullopt;
+            const auto clearance = positionMinusOffset && radiusSupport
+                ? intervalSubtract(*positionMinusOffset, *radiusSupport) : std::nullopt;
+            const auto linear = velocityProjection
+                ? intervalMultiply(*velocityProjection, result.time.remainingSeconds) : std::nullopt;
+            const auto durationSquared = intervalMultiply(
+                result.time.remainingSeconds, result.time.remainingSeconds);
+            const auto halfAcceleration = accelerationProjection
+                ? intervalMultiply(*accelerationProjection, {0.5L, 0.5L}) : std::nullopt;
+            const auto quadratic = durationSquared && halfAcceleration
+                ? intervalMultiply(*durationSquared, *halfAcceleration) : std::nullopt;
+            std::cerr << " POLY " << label;
+            const auto print = [&](const char* name, const std::optional<NumericInterval>& value) {
+                std::cerr << " " << name << "=";
+                if (value) std::cerr << "[" << value->lower << "," << value->upper << "]";
+                else std::cerr << "null";
+            };
+            print("clearance", clearance);
+            print("vproj", velocityProjection);
+            print("aproj", accelerationProjection);
+            print("linear", linear);
+            print("quadratic", quadratic);
+            if (clearance && linear && quadratic) {
+                const IntervalPolynomial polynomial{{*clearance, *linear, *quadratic,
+                    NumericInterval{0.0L, 0.0L}, NumericInterval{0.0L, 0.0L}}};
+                const auto derivative = derivativePolynomialInterval(polynomial);
+                const auto derivativeRange = derivative
+                    ? evaluatePolynomialInterval(*derivative, {0.0L, 1.0L}) : std::nullopt;
+                const auto root = isolateEarliestPolynomialRoot(
+                    polynomial, {0.0L, 1.0L}, {4096U, 80U, 1.0e-12L, true});
+                print("derivative01", derivativeRange);
+                std::cerr << " rootStatus=" << static_cast<int>(root.status)
+                          << " rootBracket=[" << root.lower << "," << root.upper
+                          << "] processed=" << root.processedIntervals;
+            }
+            std::cerr << '\\n';
+        };
+        inspectPlanePolynomial("plane91", input.planes[1].plane);
+        inspectPlanePolynomial("plane90", input.planes[0].plane);
     }
         expect(result.status == IntervalWorldStepStatus::Completed,
            "one-pass plane token permits the next distinct plane to resolve");
