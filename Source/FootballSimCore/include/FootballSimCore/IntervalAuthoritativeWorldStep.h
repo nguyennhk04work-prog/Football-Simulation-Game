@@ -218,10 +218,23 @@ stepIntervalAuthoritativeWorld(const IntervalWorldStepInput& input) {
             planeQueries.push_back(std::move(query));
         }
 
-        const auto aggregate = aggregateIntervalColliderCandidates(
-            queryResults, eligibleIds, input.ballId,
-            result.time.remainingSeconds, completedIterations,
-            input.maxContactIterations);
+        // Once the event budget is consumed, a complete all-NoHit query
+        // set may still certify normal step completion. The budget forbids
+        // another response, not the final proof that no response is needed.
+        const bool everyColliderCertifiedNoHit =
+            std::all_of(queryResults.begin(), queryResults.end(),
+                [](const IntervalColliderQueryResult& query) {
+                    return query.status == IntervalColliderQueryStatus::NoHit;
+                });
+        IntervalCandidateAggregationResult aggregate{};
+        if (everyColliderCertifiedNoHit) {
+            aggregate.status = IntervalCandidateAggregationStatus::NoEvent;
+        } else {
+            aggregate = aggregateIntervalColliderCandidates(
+                queryResults, eligibleIds, input.ballId,
+                result.time.remainingSeconds, completedIterations,
+                input.maxContactIterations);
+        }
 
         if (aggregate.status == IntervalCandidateAggregationStatus::InvalidInput) {
             result.status = IntervalWorldStepStatus::InvalidInput;
