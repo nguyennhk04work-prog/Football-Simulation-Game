@@ -2854,3 +2854,11 @@ Timestamp: 2026-12-26 16:12 UTC+7. Status: CI run completed FAIL; exact failing 
 - CI #1331 run 51950188249, job 160620139768, exact HEAD 1978166472..., event pull_request, PR #111. Tại lần poll: Setup/Checkout/Install/Configure PASS, Build IN_PROGRESS, Test PENDING. Chưa có output direct query.
 - Hypothesis chưa xác nhận: root isolator có thể trả Uncertain cho capsule 8 trên post-impact trajectory dù hình học dự kiến có một root; hoặc root được isolate nhưng impact/contact enclosure không được dựng. Phải chờ raw/adapter status trước khi đổi fixture hay xem production bug.
 - Next: poll #1331; dựa vào raw status/feature/bracket để khoanh vùng. Nếu root Uncertain, kiểm tra feature classification / strict isolation assumptions; nếu RootBracket nhưng adapter Uncertain, kiểm tra contact geometry enclosure. Không đổi production strictness hoặc xóa test. PR #111 OPEN / Draft / unmerged.
+
+
+## 121. PR #111 — raw capsule root isolation trả Uncertain; thêm per-feature diagnostics (2026-12-26, UTC+7)
+
+- CI #1331 run 51950188249, job 160620139768, exact head 1978166472...: Build PASS, Test FAIL (45/46). Direct query trên post-first-event state xác nhận adapter status=2 (Uncertain), raw `queryIntervalSphereCapsuleToi` status=2 (Uncertain), feature=3 (Uncertain), normalized bracket [0,0], remaining horizon [0.95,0.95], ball x=[0.5,0.5], vx=[2,2]. Vậy uncertainty phát sinh trong raw feature-root isolation, không phải response/contact adapter.
+- Đã mở rộng diagnostic để in từng `featureRoots[i]`: feature classification, RootIsolationStatus, bracket lower/upper. Mục tiêu xác định capA/body/capB equation nào gây Uncertain. Diagnostic chỉ chạy khi coordinator không Completed hoặc event count không đúng; không đổi production/test expected behavior.
+- Commit `c7bd4cd2bfa742b47dc949282035bfa258158573`; test blob `5c61b514166a088dd946fbc30f132c8447014ff0`; fetch-back xác nhận.
+- Next: poll CI trên exact diagnostic head c7bd4cd...; xem per-feature roots. Source comment trong IntervalSphereCapsuleRootIsolation ghi rõ nếu earliest root của feature polynomial nằm ngoài feature domain, solver trả Uncertain thay vì bỏ qua root đó; nếu một feature polynomial khác đang gây conservative uncertainty, cần xác định chính xác trước khi chọn fixture khác hoặc đề xuất thuật toán mới. Không thay strict policy.
