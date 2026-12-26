@@ -3345,3 +3345,32 @@ Date: 2026-12-26
 ### Governance
 
 No Unreal build/configuration action, PR merge/state change, main-branch change, or test weakening was performed. This section records a proposal and a verified CI failure; neither is an acceptance sign-off.
+
+
+## Section 157 — PR #113 mixed-inventory test: analytic-time assertion corrected
+
+Date: 2026-12-26 (UTC+7)
+
+### CI #1349 failure diagnosis
+
+- Retrieved full job log for run #1349 (run ID 51973754726; job ID 160694335495), exact tested HEAD before correction: 408adb3d1157c1141c691be34ba7fdb4ed7e8b2a.
+- Install dependency, Configure, and Build passed. CTest reported 45/46 passed; the only failing executable was `interval_authoritative_worldstep_tests`, with assertion: `mixed inventory plane event encloses the analytic impact time`.
+- Inspected the new mixed capsule/plane test. Ball center starts at z=2, velocity z=-2, static plane is z=1, and ball radius is 0.25. The sphere-plane contact occurs when its center reaches z=1.25, so the analytic time is (2.0 - 1.0 - 0.25) / 2.0 = 0.375 seconds, not 0.25 seconds. A pre-existing plane test using radius 0.5 and the same plane/trajectory independently uses t=0.25, consistent with the geometry.
+- Diagnosis: incorrect expected analytic time in the newly added test assertion. No evidence from this failure indicates a production physics defect. The capsule is at x=5 and remains a distant NoHit candidate in this scenario.
+
+### Corrective change
+
+- Updated only the new test's expected time from 0.25 to 0.375 in `Tests/FootballSimCore/IntervalAuthoritativeWorldStepTests.cpp`.
+- No production source, solver, thresholds, assertions other than the incorrect expected value, fail-closed behavior, or fixtures were changed.
+- Source update commit: `3cb336502345ce57f954be5848b6687fd6a23c7a`.
+- New file blob: `9ecdc5242141a38df154fc69abe309b6195c257b`; fetched the branch file back and verified both the corrected assertion and exact blob SHA.
+- The corrected commit is on PR #113's existing branch. A workflow run was not yet returned at the time of this handoff update; exact-head CI remains pending and no PASS is claimed.
+- PR #113 remains OPEN / Draft / unmerged. Do not merge or mark ready. If CI fails again, inspect the exact failing output before any further edit.
+
+### Unreal Gate 1B
+
+- No new Session 07 evidence has been received in this update. Gate 1B remains at the previously recorded state: complete Build Output capture method/log verification pending; no build authorized or run.
+
+### Governance
+
+No Unreal build/configuration action, PR merge/state change, main-branch change, or test weakening was performed.
