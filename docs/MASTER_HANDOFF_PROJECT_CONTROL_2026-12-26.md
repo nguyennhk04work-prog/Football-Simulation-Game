@@ -3218,3 +3218,16 @@ Timestamp: 2026-12-26 16:12 UTC+7. Status: CI run completed FAIL; exact failing 
 - **Quyết định gate:** C++ CI gate hiện PASS trên exact HEAD; theo yêu cầu người dùng, chuyển sang Unreal Gate 1 dạng chẩn đoán build. Điều này KHÔNG có nghĩa DOC-120 Section 10 coverage gaps đã được đóng; các khoảng trống audit ở Section 148 vẫn còn, và kết quả Unreal build không thay thế các test tích hợp còn thiếu.
 - Unreal Gate 1 giới hạn nghiêm ngặt: ghi lại cấu hình ban đầu; chỉ đổi Unreal Integration Tool Engine scope → Project scope nếu giao diện phiên bản hiện tại thực sự hỗ trợ; không cài lại Unreal/Visual Studio, không đổi thiết lập khác; chạy đúng một lần `Development_Editor x64`; nếu UI không có lựa chọn scope thì dừng, không tự tìm cách lách. Ghi lại kết quả build và mọi lỗi đầu tiên; hoàn nguyên thay đổi cấu hình nếu cần theo trạng thái ban đầu.
 - Chưa có quyền truy cập trực tiếp desktop/Visual Studio/Unreal Editor trong lượt này; cần người dùng thao tác theo hướng dẫn từng bước hoặc chuyển sang phiên có Computer Use/Unreal desktop access. Chưa có Unreal build result, không được ghi PASS.
+
+
+## Section 151 — Unreal Gate 1 stopped because Project-scope option is absent
+
+Date: 2026-12-26
+
+Session 07 (Unreal Engine & Match Presentation) reported that the current Visual Studio Unreal Build Tool Configuration interface does not provide an Engine-scope to Project-scope option.
+
+Project Control decision: STOP Gate 1 at this point. Do not run the planned one-time Development_Editor x64 build under the existing approval, because the approved configuration condition could not be satisfied. No configuration was changed; no extension was installed, removed, or disabled; no manual configuration edit was attempted; no Unreal build was run.
+
+Ownership remains: Session 07 performs Unreal UI/build operations only when an approved path exists; Project Control coordinates, tracks evidence, maintains the Master Handoff, and does not duplicate desktop operations. Any alternative Unreal build path or configuration change requires a new explicit decision before execution.
+
+This is a blocked/held Gate 1, not an Unreal Build PASS or FAIL. C++ Simulation Core CI #1348 remains independently PASS 46/46 on exact PR #111 HEAD; it does not establish Unreal build/runtime acceptance.
