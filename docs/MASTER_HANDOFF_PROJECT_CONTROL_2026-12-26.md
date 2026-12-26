@@ -942,3 +942,40 @@ This entry corrects the interpretation of the prior aggregate diagnostic and rec
 
 END OF UPDATE — 2026-12-26
 
+
+
+---
+
+## 29. PR #111 — CI #1249 ROOT-ISOLATION DIAGNOSIS & PROBE EXPERIMENT (2026-12-26, UTC+7)
+
+### 29.1 Exact CI #1249 result
+- Re-read Continuity Rules and the full Master Handoff before work; reconciled live PR #111 and workflow evidence.
+- PR #111 remains OPEN / Draft / unmerged. Base: `work/ccd-repeated-contact-worldstep-contract-20261226` at `95f5b3fabd366ce18e6f5867755a3cb45486fdd3`.
+- CI run #1249 / ID `51915625559` tested exact HEAD `3fddac465dde7cd47f10c1a7d9eec209398a48b0`; job `160510759065`: dependency install PASS, Configure PASS, Build PASS, CTest FAIL. 45/46 passed; only `interval_authoritative_worldstep_tests` failed.
+- Capsule direct isolation: CapA NoRoot (status 0, processed 7); Body Uncertain (status 2, bracket [0.75,0.75], processed 80); CapB NoRoot (status 0, processed 7). Thus CapB is independently ruled out for this scenario.
+- Body coefficients: c0=[15,15], c1=[-32,-32], c2=[16,16], c3/c4 are extremely narrow outward-rounding enclosures around zero. p(0)=[15,15], p(0.75) approximately [-7.63278e-17,7.1991e-17], p(1)=[-1,-1], derivative at 0.75=[-8,-8]. Exact point-sign at 0.75 unavailable because coefficient intervals are not point-valued.
+- This is consistent with a simple root at the dyadic subdivision boundary t=0.75, with strict negative derivative, but interval-valued coefficients prevent exact point-zero recognition.
+
+### 29.2 Root-isolator source diagnosis
+- Re-read `IntervalRootIsolation.h`, `IntervalPolynomial.h`, `IntervalSphereCapsuleRootIsolation.h`, and the capsule CCD caller.
+- `RootIsolationConfig::allowIntervalCoefficientProbe` defaults false. The isolator already contains a conservative probe path for interval-valued coefficients: it requires strict derivative exclusion on the candidate/probe interval and certified opposite endpoint signs. With that flag false, a boundary root whose point enclosure merely contains zero cannot be converted into a narrow certified bracket; subdivision continues until Uncertain.
+- Capsule CCD forwards its supplied config to the feature-root isolator, but current caller defaults to the config with probing disabled. This is a strong, source-supported explanation for the observed Body [0.75,0.75] uncertainty; still treat it as a hypothesis pending the controlled probe experiment below.
+- The probe path is not permission to weaken guarantees: wide coefficient uncertainty must remain Uncertain; strict monotonicity and opposite certified endpoint signs are required; earliest-time traversal and feature-domain classification remain mandatory.
+
+### 29.3 Test-only probe experiment
+- Added a second independent diagnostic call for each of CapA/Body/CapB using an otherwise default `RootIsolationConfig` with only `allowIntervalCoefficientProbe=true`.
+- It prints the probe-enabled status/bracket/processed count alongside the existing default result.
+- Test-only file: `Tests/FootballSimCore/IntervalAuthoritativeWorldStepTests.cpp`.
+- Commit: `5a60425b7ebfdf5676185847f3e390d29ff49c23`.
+- File blob after GitHub read-back: `78be4a389a108c99749374ba9f0533bc38a2acc9`.
+- No production source/header, solver semantics, adapter behavior or Option A invariants changed.
+- GitHub Actions did not yet expose a new workflow run for commit `5a60425b7ebfdf5676185847f3e390d29ff49c23`. The latest listed run remains #1249 for prior HEAD `3fddac465dde7cd47f10c1a7d9eec209398a48b0`, although the PR metadata now reports the new branch head. Do not claim the probe experiment has run.
+
+### 29.4 Next action
+1. Verify live PR head is `5a60425b7ebfdf5676185847f3e390d29ff49c23` and obtain a CI run for this exact commit; investigate why the contents-API commit did not produce a new workflow run before considering any manual trigger.
+2. Inspect probe-enabled Body output. If it returns a narrow RootBracket, independently verify the bracket's capsule feature classification and add a focused regression test. If it remains Uncertain, use the exact probe output to continue diagnosis.
+3. Only then consider enabling interval-coefficient probing for the capsule CCD call path; do not change production behavior until the experiment and regression coverage prove safety.
+4. Keep the plane post-contact separation issue separate; no global adapter weakening, epsilon nudge, midpoint state or scalar TOI.
+5. Keep PR #111 Draft/open/unmerged; no merge, main write, force-push, branch deletion or history rewrite.
+
+This entry records a CI failure, a source-supported root-isolation hypothesis and a test-only experiment awaiting CI. It does not claim the experiment ran, production behavior changed, CI passed, or owner acceptance.
