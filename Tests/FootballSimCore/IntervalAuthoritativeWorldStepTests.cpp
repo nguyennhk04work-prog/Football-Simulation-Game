@@ -411,6 +411,15 @@ void testFirstCapsuleImpactCreatesCandidateAtSecondCapsule() {
                       << "," << postFirstBall->motion.position.x.upper << "]"
                       << " ball-vx=[" << postFirstBall->motion.velocity.x.lower
                       << "," << postFirstBall->motion.velocity.x.upper << "]\\n";
+            for (std::size_t rootIndex = 0;
+                 rootIndex < rawPostSecondToi.featureRoots.size(); ++rootIndex) {
+                const auto& featureRoot = rawPostSecondToi.featureRoots[rootIndex];
+                std::cerr << "DIAG feature-root index=" << rootIndex
+                          << " feature=" << static_cast<int>(featureRoot.feature)
+                          << " status=" << static_cast<int>(featureRoot.root.status)
+                          << " bracket=[" << featureRoot.root.lower
+                          << "," << featureRoot.root.upper << "]\\n";
+            }
         }
         std::cerr << "DIAG capsule re-query status="
                   << static_cast<int>(result.status)
