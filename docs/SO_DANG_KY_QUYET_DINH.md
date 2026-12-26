@@ -1,9 +1,9 @@
 # QLDA-002 — Sổ đăng ký quyết định
 
 - **Mã tài liệu:** QLDA-002
-- **Phiên bản:** 1.0.3
+- **Phiên bản:** 1.0.4
 - **Trạng thái:** ĐÃ DUYỆT
-- **Ngày cập nhật:** 2026-12-22
+- **Ngày cập nhật:** 2026-12-25
 
 Sổ này ghi các quyết định có ảnh hưởng đến dự án. Chỉ mục có trạng thái ĐÃ DUYỆT mới là quyết định chính thức.
 
@@ -136,3 +136,26 @@ Người dùng xác nhận: “Tôi duyệt toàn bộ các đề xuất mặc �
 - **Phạm vi ảnh hưởng:** Collision query và World-Step C++; không thay đổi mô hình cầu thủ, thuộc tính Player DNA, OVR/G10, schema dữ liệu hoặc gameplay binding.
 - **Tài liệu liên quan:** DOC-092.
 - **Quyết định bị thay thế:** Không có.
+
+
+## Quyết định bổ sung — DEC-029 — 2026-12-25
+
+| Mã quyết định | Nội dung | Trạng thái | Ranh giới / điều kiện |
+|---|---|---|---|
+| DEC-029 | Chốt sáu chế độ chơi và thứ tự ưu tiên: (1) MyClub Offline đấu với AI; (2) Exhibition; (3) Tournament; (4) Player / Manager Career; (5) Online với bạn bè; (6) Training / Practice | ĐÃ DUYỆT | MyClub ưu tiên số 1 phải chơi offline và đấu với máy; không được hiểu thành MyClub online/live-service. Online với bạn bè là mở rộng, không làm lõi offline phụ thuộc server theo DEC-015. Không tự thêm Ranked PvP, matchmaking công khai, co-op, esports hoặc mode khác. Chi tiết vòng lặp, UI, save, phần thưởng và tiêu chí nghiệm thu từng mode cần đặc tả riêng. Căn cứ DOC-117 v1.1.0. Người duyệt: Project Owner; ngày 2026-12-25. |
+
+### Bản ghi chi tiết DEC-029
+- **Bối cảnh:** Danh mục chế độ chơi trong các tài liệu trước đây chưa được xác định đầy đủ; Project Owner đã trực tiếp chốt sáu hạng mục và thứ tự ưu tiên.
+- **Nội dung quyết định:**
+  1. MyClub Offline — xây dựng/sưu tập đội hình và thi đấu với máy (AI).
+  2. Exhibition.
+  3. Tournament.
+  4. Player / Manager Career.
+  5. Online với bạn bè.
+  6. Training / Practice.
+- **Trạng thái:** ĐÃ DUYỆT.
+- **Người/nguồn phê duyệt:** Project Owner, xác nhận trực tiếp trong hội thoại dự án ngày 2026-12-25.
+- **Phạm vi ảnh hưởng:** Product scope, game modes, roadmap ưu tiên, kiến trúc UI/mode orchestration và kế hoạch triển khai.
+- **Ranh giới:** Thứ tự là mức ưu tiên sản phẩm, không phải lịch phát hành. MyClub phải offline và đấu với AI. Online friend match tiếp tục tuân thủ DEC-015. Card economy/Box Draw tiếp tục tuân thủ DEC-016/017/022/023; DEC-029 không tự thay đổi công thức, xác suất hoặc phần thưởng.
+- **Tài liệu liên quan:** DOC-117 v1.1.0, DOC-001, DOC-002, DOC-005, DOC-013.
+- **Quyết định bị thay thế:** Các trạng thái “ứng viên/chưa quyết định” trước đó trong DOC-117 đối với sáu hạng mục này được thay bằng quyết định DEC-029. Không thay thế DEC-001, DEC-002 hoặc DEC-015.
