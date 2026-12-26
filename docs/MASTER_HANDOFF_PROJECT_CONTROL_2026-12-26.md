@@ -1798,3 +1798,23 @@ Adversarial:
 - Exact endpoint-root and strict-sign modes remain separate test fixtures. The zero-time isolator shortcut must be rejected by the adapter's positive-clearance / positive-root-lower-bound constraints.
 - No source changes, test changes, CI rerun, or PR metadata changes were made. This review does not authorize implementation; it completes the value-binding design check only.
 - Next action: prepare a bounded implementation proposal (files/types/functions/tests and fail-closed paths) for owner review, then implement only after explicit approval. Capsule remains separate; no capsule code may be changed as part of plane witness work.
+
+
+---
+
+## 51. PROJECT CONTROL — POST-RESPONSE PLANE WITNESS DATA-FLOW AUDIT (2026-12-26, UTC+7)
+
+### 51.1 Verified response-state behavior at PR #111 HEAD
+- Inspected `IntervalStaticPlaneContactTransaction.h`, `IntervalAuthoritativeCollisionTransition.h`, `IntervalWorldContactTransaction.h`, `IntervalWorldStateAdvance.h`, `IntervalAuthoritativeBodyState.h` and `IntervalArithmetic.h` at PR #111 HEAD `0263e207186366e74092f3bf0c44b4e08be7c811`.
+- Static-plane transaction advances the ball before response, constructs a zero-inverse-mass plane proxy, applies the full normal impulse plus Coulomb friction transition, and commits only the resulting ball body. The transition updates velocity; it does not update position, acceleration, radius or inverse mass.
+- Therefore the post-response certificate must be computed from the fully committed ball state returned by the static-plane transaction, after both normal and friction stages—not from the intermediate normal-only velocity or from the impulse magnitude/restitution.
+- The plane normal remains the fixed plane's interval normal. Compute signed post-response normal velocity as an interval dot product of that plane normal with committed ball velocity; require its lower bound strictly greater than zero. Compute signed normal acceleration from the same plane normal and committed ball acceleration; require its lower bound >= 0. Even though the current response transition preserves acceleration, recompute and validate it rather than assuming this remains true.
+- Interval world advancement uses the candidate's physical-time enclosure and constant-acceleration propagation; this widens the event state over the whole TOI bracket. A sound witness must bind the pre-impact state/polynomial/root/time lineage to the exact selected candidate and then evaluate the post-response speed/acceleration on the committed enclosure. No scalar event time or reconstructed midpoint is available or permitted.
+
+### 51.2 Minimal response-side checks and remaining caveat
+- At consumption: locate the exact selected plane collider/query; require candidate ball ID, plane ID, StaticPlane target and time interval to match the witness; require the response transaction to return Applied; locate the committed ball by ID; recompute `n·v+` and `n·a` with outward interval arithmetic; require `inf(n·v+) > 0` and `inf(n·a) >= 0`.
+- The one-shot witness may suppress only the immediate same-plane post-event query. All capsule and other-plane queries still run. If another event changes the ball, discard the witness and require a fresh query/proof.
+- The event state is an interval enclosure across the candidate bracket, not a point state at one selected time. The sufficient proof must explicitly rely on the fact that every represented physical trajectory has its own root in the certified bracket and that the committed post-response velocity enclosure contains every corresponding response outcome. Tests must challenge this enclosure/correlation boundary; if the implementation cannot justify that containment, it must remain Uncertain rather than treating the interval center or one representative time as the contact state.
+
+### 51.3 Next action
+- Combine §50's self-contained prefix-root proof with these response-side checks into a single plane-only contract and adversarial test plan. The immediate design review should focus on event-family containment across interval advancement/response, exact candidate binding, and one-shot invalidation. No source changes, tests, CI runs, or PR state changes were made. Capsule remains independent; PR #111 stays Draft/unmerged; Unreal Gate 1 remains pending the owner's authorized one local build attempt.
