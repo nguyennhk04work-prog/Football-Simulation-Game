@@ -1196,3 +1196,43 @@ This lower-bounds the projected clearance derivative over the entire horizon. Co
 4. Re-run exact-head CI and inspect full logs. Keep PR #111 Draft/open/unmerged; no merge, main write, force-push, branch deletion or history rewrite.
 
 This entry records a refined mathematical design and exact CI log reinspection only. No code change, certificate implementation, CTest pass, WorldStep acceptance or owner approval is claimed.
+
+---
+
+## 37. PR #111 — SOURCE AUDIT: CONTACT-BOUNDARY CORRELATION IS THE CRITICAL PROOF GAP (2026-12-26, UTC+7)
+
+### 37.1 Relevant source primitives inspected
+Read the exact base-branch implementations used by PR #111:
+- `IntervalAuthoritativeCCD.h` blob `c3467fd9afe27e034607d78e9239206500f705b6`.
+- `IntervalSphereCapsuleCCD.h` blob `809deaf777a420b4babb39b773462a524522be00`.
+- `IntervalSphereCapsuleRootIsolation.h` blob `10d072878eb27b8a80056e1deac9c022b4f47eda`.
+- `IntervalSphereCapsulePolynomial.h` blob `edcf9f5a2574ba9834bc9c9db11ffb5d19363c85`.
+- `IntervalKinematics.h` blob `7d309fa37e41ef04959cd73221c8280464fe9e24`.
+- `IntervalArithmetic.h` blob `68940de6ad044b2bec9c0affec4658f483137050`.
+- The capsule and plane candidate adapters and static-plane response transaction were also inspected. These are source reads only; no code changed.
+
+### 37.2 Confirmed existing fail-closed behavior
+- Plane CCD computes signed clearance as `dot(plane.normal, sphere.position) - plane.offset - sphere.radius * norm(plane.normal)`. It returns Uncertain when the initial clearance interval contains zero; only strict positive initial clearance proceeds to future root isolation.
+- Capsule CCD independently classifies the initial feature and clearance. Strict overlap is represented as an initial event, but any initial clearance interval with lower bound <= 0 that is not strict overlap returns Uncertain. The feature classifier also deliberately leaves cap/body boundaries unresolved.
+- Capsule contact geometry is built from interval segment projection, residual, distance and normalized residual; it requires a strictly positive lower bound on distance. Plane contact geometry normalizes the plane normal and derives an interval contact point.
+- Existing interval primitives include outward-rounded add/subtract/multiply/divide/sqrt, vector interval components, `intervalVectorNorm`, and constant-acceleration propagation. Therefore the arithmetic building blocks for a conservative support proof largely exist; the unresolved issue is not simply a missing vector-norm helper.
+
+### 37.3 Critical refinement to section 36 proof contract
+The sufficient condition `lower(g_i(0)) >= 0` is mathematically sound, but it is not currently established by the post-response state enclosure in the failing capsule scenario: the observed clearance remains `[-2.00001e-12, 2.00001e-12]`. Requiring the raw interval lower bound to be nonnegative would therefore correctly fail closed and would not, by itself, fix the current regression.
+
+A future certificate must not silently assert that the committed event makes the post-response interval state an exact boundary. It must supply one of:
+1. a direct outward-safe nonnegative support-clearance lower bound from the post-response state; or
+2. a separately proved event-boundary relation that retains the correlation between the certified TOI bracket, the pre-response trajectory, the selected contact geometry and the post-response state, and then proves strict outward separation for every positive time after that boundary.
+
+The second route is substantially harder: the coordinator stores interval enclosures, and naïvely treating the event bracket, propagated position and response velocity as independent can lose the correlation needed to prove the boundary. A point-time assumption, midpoint, epsilon, or tolerance that rounds a small negative lower bound up to zero is forbidden. If the event-boundary relation cannot be rigorously represented and verified, the certificate must remain unavailable and the result Uncertain.
+
+For the static plane, use the plane equation and its normal/offset directly where possible; do not assume the interval contact point independently proves it lies exactly on the plane. For the capsule, the fixed-direction endpoint-support argument remains sufficient only after both endpoint boundary relations and the common rigid-translation model are certified.
+
+### 37.4 Updated next action
+1. Design an explicit event-boundary proof object/contract that carries the selected event's time enclosure, root/contact certificate and post-response transition relation without discarding their dependencies.
+2. Determine whether current interval state/transaction types can represent that relation soundly. If not, document the limitation rather than approximating it.
+3. Build pure tests for direct-boundary certificates and for rejection of the observed small-negative clearance; separately test event-boundary correlation only if a rigorous representation is available.
+4. Do not modify generic adapters or claim the support-plane proposal resolves current tests until the boundary proof is demonstrated.
+5. Keep PR #111 Draft/open/unmerged and preserve all Option A/governance restrictions.
+
+This entry records a source audit and a stricter proof obligation. It explicitly narrows the proposed certificate; no code change, passing test, certificate implementation or acceptance is claimed.
