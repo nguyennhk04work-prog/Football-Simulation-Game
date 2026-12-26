@@ -90,11 +90,24 @@ struct IntervalPlaneCCDResult {
         return result;
     }
 
-    const auto nx2 = intervalMultiply(plane.normal.x, plane.normal.x);
-    const auto ny2 = intervalMultiply(plane.normal.y, plane.normal.y);
-    const auto nz2 = intervalMultiply(plane.normal.z, plane.normal.z);
-    const auto xy = nx2 && ny2 ? intervalAdd(*nx2, *ny2) : std::nullopt;
-    const auto normSquared = xy && nz2 ? intervalAdd(*xy, *nz2) : std::nullopt;
+    const auto squareNormalComponent = [](const NumericInterval& value)
+        -> std::optional<NumericInterval> {
+        if (value.lower == 0.0L && value.upper == 0.0L)
+            return NumericInterval{0.0L, 0.0L};
+        return intervalMultiply(value, value);
+    };
+    const auto addNormTerms = [](
+        const NumericInterval& lhs,
+        const NumericInterval& rhs) -> std::optional<NumericInterval> {
+        if (lhs.lower == 0.0L && lhs.upper == 0.0L) return rhs;
+        if (rhs.lower == 0.0L && rhs.upper == 0.0L) return lhs;
+        return intervalAdd(lhs, rhs);
+    };
+    const auto nx2 = squareNormalComponent(plane.normal.x);
+    const auto ny2 = squareNormalComponent(plane.normal.y);
+    const auto nz2 = squareNormalComponent(plane.normal.z);
+    const auto xy = nx2 && ny2 ? addNormTerms(*nx2, *ny2) : std::nullopt;
+    const auto normSquared = xy && nz2 ? addNormTerms(*xy, *nz2) : std::nullopt;
     const auto norm = normSquared ? intervalSqrt(*normSquared) : std::nullopt;
     if (!norm || norm->lower <= 0.0L) {
         result.status = IntervalCCDStatus::Uncertain;
