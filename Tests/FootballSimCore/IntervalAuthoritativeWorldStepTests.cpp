@@ -123,6 +123,30 @@ void testCoordinatorProcessesCertifiedCapsuleImpact() {
     }};
 
     const auto result = stepIntervalAuthoritativeWorld(input);
+    if (result.status != IntervalWorldStepStatus::Completed) {
+        const auto ballAfter = interval_world_step_detail::findBody(result.bodies, 1);
+        if (ballAfter && result.capsules.size() == 1) {
+            const auto postQuery = queryIntervalSphereCapsuleColliderCandidate(
+                1, result.capsules[0].id, *ballAfter, result.capsules[0].capsule,
+                result.capsules[0].translationVelocity, result.time.remainingSeconds);
+            const auto rawToi = queryIntervalSphereCapsuleToi(
+                *ballAfter, result.capsules[0].capsule.segmentStart,
+                result.capsules[0].capsule.segmentEnd,
+                result.capsules[0].translationVelocity,
+                result.capsules[0].capsule.radius, result.time.remainingSeconds);
+            std::cerr << "DIAG capsule: worldStatus="
+                      << static_cast<int>(result.status)
+                      << " events=" << result.events.size()
+                      << " elapsed=[" << result.time.elapsedSeconds.lower << ","
+                      << result.time.elapsedSeconds.upper << "] remaining=["
+                      << result.time.remainingSeconds.lower << ","
+                      << result.time.remainingSeconds.upper << "] adapterStatus="
+                      << static_cast<int>(postQuery.query.status)
+                      << " toiStatus=" << static_cast<int>(rawToi.status)
+                      << " feature=" << static_cast<int>(rawToi.feature)
+                      << " initialOverlap=" << rawToi.initialOverlap << '\\n';
+        }
+    }
     expect(result.status == IntervalWorldStepStatus::Completed,
            "coordinator resolves a certified moving-ball/capsule impact and finishes");
     expect(result.events.size() == 1,
@@ -163,6 +187,22 @@ void testCoordinatorProcessesPlaneImpactAndRemainingHorizon() {
     }};
 
     const auto result = stepIntervalAuthoritativeWorld(input);
+    if (result.status != IntervalWorldStepStatus::Completed) {
+        const auto ballAfter = interval_world_step_detail::findBody(result.bodies, 1);
+        if (ballAfter) {
+            const auto postQuery = queryIntervalSpherePlaneColliderCandidate(
+                1, input.planes[0].id, *ballAfter, input.planes[0].plane,
+                result.time.remainingSeconds);
+            std::cerr << "DIAG plane: worldStatus="
+                      << static_cast<int>(result.status)
+                      << " events=" << result.events.size()
+                      << " elapsed=[" << result.time.elapsedSeconds.lower << ","
+                      << result.time.elapsedSeconds.upper << "] remaining=["
+                      << result.time.remainingSeconds.lower << ","
+                      << result.time.remainingSeconds.upper << "] adapterStatus="
+                      << static_cast<int>(postQuery.query.status) << '\\n';
+        }
+    }
     expect(result.status == IntervalWorldStepStatus::Completed,
            "coordinator resolves plane bounce and certifies the remaining horizon");
     expect(result.events.size() == 1,
