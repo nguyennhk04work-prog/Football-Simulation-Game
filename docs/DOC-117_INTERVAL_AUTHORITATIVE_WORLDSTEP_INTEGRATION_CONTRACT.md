@@ -32,7 +32,7 @@ This is a semantic integration gap, not a CI/build failure.
 - `advanceIntervalAuthoritativeBody` propagates free-flight position and velocity while preserving the interval state.
 - `IntervalAuthoritativeCollisionTransition` applies an interval-enclosed normal impulse and now has a prototype Coulomb-friction transition for two interval body states. Static/dynamic clamp selection is fail-closed when branch enclosures overlap.
 - `CertifiedCollisionResponse` contains interval normal and friction response utilities.
-- Certified plane/capsule CCD can return TOI brackets; capsule CCD can additionally return interval contact geometry.
+- Certified sphere-plane CCD can return TOI brackets and interval impact state. Sphere-capsule currently has a conservative contact-geometry helper for proven cap/body feature regions only; it does **not** provide a capsule time-of-impact query.
 - Existing tests validate these pieces in isolation.
 
 ### 2.2 Not yet provided
@@ -86,7 +86,7 @@ The interval scheduler must also prove when two TOI brackets are ordered, disjoi
 ### Slice B — enclosure-aware CCD
 
 - [x] Prototype sphere-plane query accepting interval initial positions/velocities/accelerations and returning interval TOI plus impact-state enclosure.
-- [ ] Add interval moving-capsule query and interval contact geometry.
+- [ ] Add interval moving-capsule time-of-impact query. A sphere-capsule contact-geometry helper exists, but it is not a CCD query and is not yet connected to interval impact-time advancement.
 - Gate: analytic containment tests for plane, capsule body and end caps; ambiguous feature transitions fail closed.
 
 ### Slice C — one-contact interval transition
@@ -119,7 +119,7 @@ The interval scheduler must also prove when two TOI brackets are ordered, disjoi
 
 Do not wire the current isolated prototypes into scalar WorldStep. Do not replace the midpoint with the lower endpoint, upper endpoint, or an arbitrary tolerance. Do not claim certification based on the current scalar loop.
 
-Slice A now exists; sphere-plane CCD and isolated normal/friction response prototypes have also been added. The next code change should connect the one-contact response to certified interval TOI advancement and contact geometry, without adding a repeated-contact scheduler prematurely. If a slice cannot prove its enclosure contract, it must return uncertainty and leave authoritative state unchanged.
+Slice A now exists; sphere-plane CCD and isolated normal/friction response prototypes have also been added. The next code change should develop certified sphere-capsule TOI for provable feature regions, then connect a proven interval TOI to interval advancement and one-contact response without adding a repeated-contact scheduler prematurely. If a slice cannot prove its enclosure contract, it must return uncertainty and leave authoritative state unchanged.
 
 ## 7. Acceptance checklist
 
