@@ -363,6 +363,46 @@ void testPlaneIntervalEventFamilyIsContainedThroughResponse() {
            "the interval-family response and post-contact re-query close the full time ledger");
 }
 
+
+void testPlaneIntervalEventFamilyWithIntervalDuration() {
+    IntervalWorldStepInput input{};
+    input.ballId = 1;
+    // Every represented world has a horizon between one and 1.1 seconds.
+    // The analytic contact precedes the shortest horizon.
+    input.durationSeconds = {1.0L, 1.1L};
+    input.maxContactIterations = 4;
+    auto ball = movingBody(0.0L, 0.0L, 2.0L, 0.0L, 0.0L, -2.0L);
+    constexpr long double stateRadius = 1.0e-13L;
+    ball.motion.position.z = {2.0L - stateRadius, 2.0L + stateRadius};
+    ball.motion.velocity.z = {-2.0L - stateRadius, -2.0L + stateRadius};
+    input.bodies = {{1, ball}};
+    input.planes = {{
+        90,
+        {point(0.0L, 0.0L, 1.0L), {1.0L, 1.0L}},
+        {1.0L, 1.0L},
+        {0.0L, 0.0L}
+    }};
+
+    const auto result = stepIntervalAuthoritativeWorld(input);
+    expect(result.status == IntervalWorldStepStatus::Completed,
+           "interval event family completes across an interval-valued world horizon");
+    expect(result.events.size() == 1,
+           "interval-duration world produces one certified plane response");
+    if (result.events.size() == 1) {
+        const long double analyticEarliest =
+            (0.75L - stateRadius) / (2.0L + stateRadius);
+        const long double analyticLatest =
+            (0.75L + stateRadius) / (2.0L - stateRadius);
+        expect(result.events[0].absoluteTimeSeconds.contains(analyticEarliest) &&
+               result.events[0].absoluteTimeSeconds.contains(analyticLatest),
+               "event-time enclosure retains the analytic family across interval duration");
+    }
+    expect(result.time.elapsedSeconds.contains(1.0L) &&
+           result.time.elapsedSeconds.contains(1.1L) &&
+           result.time.remainingSeconds.contains(0.0L),
+           "interval-duration ledger closes over both requested horizon extremes");
+}
+
 void testPlaneNoRehitTokenIsOnePassAndColliderLocal() {
     IntervalWorldStepInput input{};
     // The first contact occurs at t=0.25. The second plane is positioned so
@@ -412,6 +452,7 @@ int main() {
     testCoordinatorProcessesCertifiedCapsuleImpact();
     testCoordinatorProcessesPlaneImpactAndRemainingHorizon();
     testPlaneIntervalEventFamilyIsContainedThroughResponse();
+    testPlaneIntervalEventFamilyWithIntervalDuration();
     testPlaneNoRehitTokenIsOnePassAndColliderLocal();
     testPlaneRootWitnessStrictSignAndAdversarialBindings();
     testPlanePostResponseSeparationBounds();
