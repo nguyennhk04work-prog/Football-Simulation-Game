@@ -14,6 +14,8 @@ struct IntervalSphereCapsuleFeaturePolynomials {
     IntervalPolynomial capA{};
     IntervalPolynomial body{};
     IntervalPolynomial capB{};
+    IntervalPolynomial projection{};
+    IntervalPolynomial projectionMinusSegmentLengthSquared{};
     NumericInterval segmentLengthSquared{};
 };
 
@@ -211,10 +213,16 @@ buildIntervalSphereCapsuleFeaturePolynomials(
     const auto projectionSquared = multiplyPolynomial(*qDotSegment, *qDotSegment);
     const auto body = bodyFirst && projectionSquared
         ? subtractPolynomial(*bodyFirst, *projectionSquared) : std::nullopt;
-    if (!capA || !capB || !body) return std::nullopt;
+    IntervalPolynomial segmentLengthPolynomial{};
+    for (auto& coefficient : segmentLengthPolynomial) coefficient = {0.0L, 0.0L};
+    segmentLengthPolynomial[0] = (*segmentSquaredPoly)[0];
+    const auto projectionMinusLength = subtractPolynomial(
+        *qDotSegment, segmentLengthPolynomial);
+    if (!capA || !capB || !body || !projectionMinusLength) return std::nullopt;
 
     return IntervalSphereCapsuleFeaturePolynomials{
-        *capA, *body, *capB, (*segmentSquaredPoly)[0]};
+        *capA, *body, *capB, *qDotSegment, *projectionMinusLength,
+        (*segmentSquaredPoly)[0]};
 }
 
 }  // namespace footballsim::detail
