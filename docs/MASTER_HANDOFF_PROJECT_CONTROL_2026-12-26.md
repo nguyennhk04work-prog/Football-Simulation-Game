@@ -1689,3 +1689,56 @@ Remaining design check before implementation: inspect scheduler candidate constr
 - Follow-up inspection of `IntervalPolynomial.h` confirms `evaluatePolynomialPointExactSign` returns an exact zero only for point-valued coefficients and a point argument, using bounded exact-dyadic arithmetic. If any coefficient is interval-valued or the exact arithmetic resource budget is exceeded, it returns no exact sign.
 - Therefore the plane witness should support the exact endpoint-root mode rather than discard it categorically: require point-valued polynomial coefficients, an exact-dyadic endpoint evaluation equal to zero, and a derivative enclosure excluding zero over the full root bracket. This proves a unique endpoint root for that represented polynomial. If exact sign evidence is unavailable, fail closed; do not substitute an interval that merely contains zero.
 - The strict opposite-sign mode remains available for interval-valued coefficient probes. The two root-existence modes must be tagged distinctly in the witness and tested separately. The special normalized-time-zero shortcut remains excluded by requiring strictly positive initial clearance and a strictly positive root lower bound.
+
+
+---
+
+## 50. PROJECT CONTROL — PLANE ROOT WITNESS CONTRACT / POST-RESPONSE BINDING REVIEW (2026-12-26, UTC+7)
+
+### 50.1 Exact source review
+- Re-read Continuity Rules and the full canonical handoff before continuing. Latest handoff blob before this edit: `7aad9803052273c88d1b7337ed5a1c359a43bbd2`; Continuity Rules blob remains `caa9dbcbecd40e6c4157661de5a565aeffdc57f5`.
+- Reconciled live PR #111: OPEN / Draft / unmerged; head `0263e207186366e74092f3bf0c44b4e08be7c811`; base `95f5b3fabd366ce18e6f5867755a3cb45486fdd3`. No source change or CI rerun.
+- Read current HEAD implementations of `IntervalRootIsolation.h`, `IntervalPolynomial.h`, `IntervalAuthoritativeCCD.h`, `IntervalSpherePlaneCandidateAdapter.h`, `IntervalAuthoritativeWorldStep.h`, and the static-plane contact transaction.
+
+### 50.2 Root evidence — exact distinction
+- Strict-sign mode: the returned bracket's endpoint signs must be definitely nonzero and opposite for the full interval-valued polynomial; derivative enclosure over the entire bracket must exclude zero. The isolator's interval-coefficient probe path also checks strict opposite endpoint signs and relies on a derivative enclosure over a parent interval containing that probe. A reusable witness should recompute derivative over the exact returned bracket itself.
+- Exact-endpoint mode: only `evaluatePolynomialPointExactSign` returning exact integer zero for point-valued coefficients and a point argument qualifies. The derivative enclosure over the full root bracket must exclude zero. A mere interval endpoint evaluation containing zero is not exact-root evidence.
+- The isolator's special constant-coefficient exact-zero shortcut returns a zero-time RootBracket without derivative evidence. The plane witness must reject it by requiring initial clearance strictly positive and normalized root lower bound strictly greater than zero.
+- The interval-coefficient midpoint probe returns a strict sign-changing bracket; it must be tagged as strict-sign mode, never exact-endpoint mode. Do not infer proof mode from RootBracket status or bracket width alone.
+
+### 50.3 Minimal internal witness proposal — DESIGN ONLY
+Introduce a plane-specific internal proof payload produced at the sphere/plane CCD boundary, not in the generic scheduler. Conceptual fields:
+1. Event identity: ball ID, plane ID, StaticPlane target.
+2. Geometry binding: exact plane normal/offset snapshot (or immutable plane identity plus equality check), sphere radius and pre-impact state identity/snapshot sufficient to prove the polynomial came from the queried ball/plane pair.
+3. Segment binding: original duration enclosure; normalized root bracket; physical-time enclosure computed by the same interval multiplication; require normalized lower bound > 0 and physical-time lower bound > 0.
+4. Polynomial proof: all interval coefficients of the normalized clearance polynomial; initial clearance strictly positive; root proof mode enum (StrictSignChange / ExactEndpoint); endpoint evidence (strict opposite certified signs, or exact-dyadic zero at exactly one endpoint); derivative enclosure over the entire returned bracket, excluding zero.
+5. Candidate binding: at consumption require selected ball ID, plane ID, target and time enclosure exactly equal to the witness candidate; revalidate physical-time enclosure from normalized bracket × original duration using the same interval operation. Do not widen, intersect, or substitute a nearby bracket.
+6. Response proof: after the plane transaction, calculate signed normal velocity from the committed ball velocity and the bound plane normal; require its lower bound > 0. Recompute normal acceleration from the committed ball acceleration and require its lower bound >= 0.
+7. Lifetime: one-shot token consumed only by the immediate post-commit all-collider query for that same ball/plane. Any intervening event, ball-state/velocity mutation, plane change, mismatch or failed premise invalidates it. All other colliders remain queried normally.
+
+Avoid duplicating full body state if a stable immutable query token plus explicit equality/hash-free field comparison is sufficient; however, an ID alone is not enough if the same ID can be reused with changed state. The exact implementation representation must be selected after checking existing equality/value semantics and avoiding unsound reliance on pointer identity.
+
+### 50.4 Post-response mathematical sufficiency and remaining correlation obligation
+- For each represented physical realization, the root evidence must establish a real normalized root in the retained bracket; the selected physical event-time enclosure must be derived from that same normalized bracket and duration.
+- The response transaction operates on the interval-advanced staged ball. Its post-response normal velocity enclosure must enclose every committed response represented by that transaction; require strict positive lower bound. Acceleration must be recomputed from that same committed ball and have nonnegative normal projection.
+- Under those conditions, for each realization and its own root time τ, signed clearance after response is (g(τ+s)=v_n^+s+\frac12a_ns^2), positive for all (s>0). This avoids needing an interval position enclosure to collapse to exact contact, but only if the proof explicitly preserves the relation that the committed response belongs to the same root-certified event family. The current interval-advanced state loses time correlation, so the witness must bind the exact root family and response result; do not claim that a broad post-event clearance interval itself proves contact.
+- The proof must fail closed if the response interval includes zero/negative outward speed, if acceleration may point inward, or if event/state lineage cannot be demonstrated.
+
+### 50.5 Test matrix before implementation
+Positive:
+- Strict-sign bracket, strictly outward response, nonnegative normal acceleration -> immediate same-plane post-contact query may certify NoHit.
+- Exact endpoint-root at a nonzero subdivision boundary with point-valued coefficients and exact-dyadic zero plus derivative excluding zero -> same result.
+Adversarial:
+- endpoint interval merely contains zero; exact arithmetic unavailable/budget exhausted; exact zero-time shortcut; initial clearance not strictly positive; bracket lower bound zero.
+- derivative enclosure contains zero / grazing; wrong root mode; malformed or mismatched polynomial/bracket/endpoint signs.
+- wrong ball ID, plane ID, target, plane snapshot, duration, normalized bracket or selected physical-time enclosure.
+- post-response normal velocity lower bound equals or below zero; normal acceleration lower bound below zero.
+- unrelated capsule/other-plane collision still queried; any later ball-changing event invalidates the token; arbitrary initial touching remains Uncertain.
+- Interval-coefficient probe must pass only through strict-sign evidence; no accidental acceptance as exact endpoint.
+
+### 50.6 Decision and next action
+- Project Control retains both strict-sign and exact-endpoint proof modes, with distinct tags and evidence validation. This is a DESIGN decision for the proposed proof contract, not owner approval of source implementation.
+- Scheduler lineage is already verified in §49.2; no generic scheduler changes are required or proposed.
+- Next: inspect available value/equality semantics for `NumericInterval`, vector/body/plane types and contact candidate, then finalize the smallest concrete witness struct and test seam. After that, present the bounded implementation plan for PR #111's existing feature branch. Do not modify source or run CI until the proof contract and test seam are fully specified.
+- Capsule remains independent. PR #111 remains CI-blocked (45/46 from last verified exact-head run #1254); no new CI evidence. Unreal Gate 1 remains authorized but unexecuted pending the owner's single local build attempt.
+- Governance unchanged: no merge, main write, force-push, PR retarget, or architecture change.
