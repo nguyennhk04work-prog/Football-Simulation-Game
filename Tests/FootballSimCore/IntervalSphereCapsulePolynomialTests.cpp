@@ -34,6 +34,9 @@ void testFeaturePolynomialConstruction() {
     expect(result->body[0].contains(15.0L) && result->body[1].contains(-32.0L) &&
            result->body[2].contains(16.0L),
            "body polynomial uses division-free feature clearance");
+    expect(result->projection[0].contains(2.0L) &&
+           result->projectionMinusSegmentLengthSquared[0].contains(-2.0L),
+           "projection boundary polynomials encode cap/body feature regions");
     expect(result->capB[0].contains(3.75L) && result->capB[1].contains(-8.0L) &&
            result->capB[2].contains(4.0L),
            "cap B polynomial is built from the second endpoint");
