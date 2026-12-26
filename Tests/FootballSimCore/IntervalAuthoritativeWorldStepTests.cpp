@@ -868,6 +868,60 @@ void testPlaneNoRehitTokenIsOnePassAndColliderLocal() {
            "one-pass token sequence certifies the full remaining horizon");
 }
 
+
+void testMixedCapsuleAndPlaneCandidateSetResolvesCertifiedPlaneEvent() {
+    IntervalWorldStepInput input{};
+    input.ballId = 1;
+    input.durationSeconds = {1.0L, 1.0L};
+    input.capsuleRootIsolationConfig.allowIntervalCoefficientProbe = true;
+    input.maxContactIterations = 4;
+
+    auto playerBody = movingBody(5.0L, 0.0L, 0.0L, 0.0L, 0.0L, 0.0L);
+    playerBody.inverseMass = {0.0L, 0.0L};
+    input.bodies = {
+        {1, movingBody(0.0L, 0.0L, 2.0L, 0.0L, 0.0L, -2.0L)},
+        {7, playerBody}
+    };
+    input.capsules = {{
+        7,
+        {point(5.0L, -1.0L, 0.0L), point(5.0L, 1.0L, 0.0L),
+         {0.25L, 0.25L}},
+        point(0.0L, 0.0L, 0.0L),
+        {1.0L, 1.0L},
+        {0.0L, 0.0L}
+    }};
+    input.planes = {{
+        90,
+        {point(0.0L, 0.0L, 1.0L), {1.0L, 1.0L}},
+        {1.0L, 1.0L},
+        {0.0L, 0.0L}
+    }};
+
+    const auto result = stepIntervalAuthoritativeWorld(input);
+    expect(result.status == IntervalWorldStepStatus::Completed,
+           "mixed capsule/plane inventory completes after the certified plane event");
+    expect(result.events.size() == 1,
+           "mixed inventory records only the plane hit while the distant capsule is NoHit");
+    if (result.events.size() == 1) {
+        expect(result.events[0].candidate.otherBodyId == 90 &&
+               result.events[0].candidate.target ==
+                   IntervalWorldContactTarget::StaticPlane &&
+               result.events[0].planeContact.has_value(),
+               "mixed inventory preserves the selected static-plane identity and target");
+        expect(result.events[0].absoluteTimeSeconds.contains(0.375L),
+               "mixed inventory plane event encloses the analytic impact time");
+    }
+    expect(result.capsules.size() == 1 &&
+           result.capsules[0].id == 7,
+           "mixed inventory retains the non-hit capsule after plane response");
+    const auto ball = interval_world_step_detail::findBody(result.bodies, 1);
+    expect(ball && ball->motion.velocity.z.lower > 0.0L,
+           "mixed inventory commits the plane response and certifies separation");
+    expect(result.time.elapsedSeconds.contains(1.0L) &&
+           result.time.remainingSeconds.contains(0.0L),
+           "mixed inventory re-query certifies the complete remaining horizon");
+}
+
 }  // namespace
 
 int main() {
@@ -879,6 +933,7 @@ int main() {
     testProbeCertifiesCapsuleBodyFeatureRoot();
     testCoordinatorProcessesCertifiedCapsuleImpact();
     testCoordinatorProcessesPlaneImpactAndRemainingHorizon();
+    testMixedCapsuleAndPlaneCandidateSetResolvesCertifiedPlaneEvent();
     testPlaneIntervalEventFamilyIsContainedThroughResponse();
     testPlaneIntervalEventFamilyWithIntervalDuration();
     testPlaneIntervalEventFamilyWithNonzeroAcceleration();
