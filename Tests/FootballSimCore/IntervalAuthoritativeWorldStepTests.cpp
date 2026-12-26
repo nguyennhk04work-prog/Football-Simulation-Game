@@ -420,7 +420,7 @@ void testFirstCapsuleImpactCreatesCandidateAtSecondCapsule() {
                           << " status=" << static_cast<int>(featureRoot.root.status)
                           << " bracket=[" << featureRoot.root.lower
                           << "," << featureRoot.root.upper << "]"
-                          << " processed=" << featureRoot.root.processedIntervals << '\\n';
+                          << " processed=" << featureRoot.root.processedIntervals << '\n';
             }
             const auto postPolynomials = buildIntervalSphereCapsuleFeaturePolynomials(
                 *postFirstBall, secondCapsule.segmentStart, secondCapsule.segmentEnd,
