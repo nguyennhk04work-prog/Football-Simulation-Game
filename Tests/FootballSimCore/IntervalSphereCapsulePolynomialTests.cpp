@@ -166,7 +166,7 @@ void testCapImpactEnclosures() {
     config.maximumBracketWidth = 1.0e-8L;
     config.allowIntervalCoefficientProbe = true;
 
-    const auto capAState = movingSphere(-2.0L, -1.0L, 2.0L);
+    const auto capAState = movingSphere(-2.0L, 0.0L, 2.0L);
     const auto capA = queryIntervalSphereCapsuleToi(
         capAState, start, end, capsuleVelocity, {0.25L, 0.25L},
         duration, config);
@@ -184,7 +184,7 @@ void testCapImpactEnclosures() {
                    impact.physicalTimeBracket.upper >= 0.75L,
                    "cap A physical time contains the independent analytic value");
             expect(impact.sphereAtImpact.motion.position.x.contains(-0.5L) &&
-                   impact.sphereAtImpact.motion.position.y.contains(-1.0L),
+                   impact.sphereAtImpact.motion.position.y.contains(0.0L),
                    "cap A sphere position contains the independent analytic impact");
             expect(impact.contact.normal.x.contains(-1.0L) &&
                    impact.contact.capsuleAxisPoint.y.contains(0.0L),
@@ -192,7 +192,7 @@ void testCapImpactEnclosures() {
         }
     }
 
-    const auto capBState = movingSphere(-2.0L, 3.0L, 2.0L);
+    const auto capBState = movingSphere(-2.0L, 2.0L, 2.0L);
     const auto capB = queryIntervalSphereCapsuleToi(
         capBState, start, end, capsuleVelocity, {0.25L, 0.25L},
         duration, config);
@@ -210,7 +210,7 @@ void testCapImpactEnclosures() {
                    impact.physicalTimeBracket.upper >= 0.75L,
                    "cap B physical time contains the independent analytic value");
             expect(impact.sphereAtImpact.motion.position.x.contains(-0.5L) &&
-                   impact.sphereAtImpact.motion.position.y.contains(3.0L),
+                   impact.sphereAtImpact.motion.position.y.contains(2.0L),
                    "cap B sphere position contains the independent analytic impact");
             expect(impact.contact.normal.x.contains(-1.0L) &&
                    impact.contact.capsuleAxisPoint.y.contains(2.0L),
