@@ -159,14 +159,23 @@ makeIntervalSpherePlaneContactGeometry(
     if (!ux || !uy || !uz) return std::nullopt;
 
     const IntervalVector3 unitNormal{*ux, *uy, *uz};
-    const auto contactNormal = std::optional<IntervalVector3>{unitNormal};
-    const auto radiusOffset = intervalVectorScale(unitNormal, impactSphere.radius);
-    const auto contactPoint = radiusOffset
-        ? intervalVectorSubtract(impactSphere.motion.position, *radiusOffset)
-        : std::nullopt;
-    if (!contactNormal || !contactPoint) return std::nullopt;
 
-    return IntervalSpherePlaneContactGeometry{*contactNormal, *contactPoint};
+    // Keep the vector operations local to this header: IntervalKinematics
+    // exposes interval components but intentionally has no vector arithmetic
+    // convenience layer.
+    const auto offsetX = intervalMultiply(unitNormal.x, impactSphere.radius);
+    const auto offsetY = intervalMultiply(unitNormal.y, impactSphere.radius);
+    const auto offsetZ = intervalMultiply(unitNormal.z, impactSphere.radius);
+    const auto pointX = offsetX
+        ? intervalSubtract(impactSphere.motion.position.x, *offsetX) : std::nullopt;
+    const auto pointY = offsetY
+        ? intervalSubtract(impactSphere.motion.position.y, *offsetY) : std::nullopt;
+    const auto pointZ = offsetZ
+        ? intervalSubtract(impactSphere.motion.position.z, *offsetZ) : std::nullopt;
+    if (!pointX || !pointY || !pointZ) return std::nullopt;
+
+    const IntervalVector3 contactPoint{*pointX, *pointY, *pointZ};
+    return IntervalSpherePlaneContactGeometry{unitNormal, contactPoint};
 }
 
 }  // namespace footballsim::detail
