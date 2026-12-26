@@ -80,9 +80,8 @@ void testImpactProducesConsistentlyOrientedContactGeometry() {
     const auto response = applyIntervalAuthoritativeContactTransition(
         impact.impactState, planeBody, geometry->normalFromPlaneToSphere,
         {0.5L, 0.5L}, {0.0L, 0.0L});
-    expect(response.status == CertifiedResponseStatus::NoImpulse ||
-           response.status == CertifiedResponseStatus::Applied,
-           "impact contact frame is accepted by the interval response convention");
+    expect(response.status == CertifiedResponseStatus::Applied,
+           "approaching impact applies normal response with derived contact orientation");
 }
 
 void testAmbiguousAndInvalidInputsFailClosed() {
