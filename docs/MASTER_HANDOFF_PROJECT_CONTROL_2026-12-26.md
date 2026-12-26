@@ -1853,3 +1853,40 @@ Adversarial:
 - PR #111 remains OPEN / Draft / unmerged. No main write, merge, force-push, retarget or architecture change.
 - Capsule failure remains a separate unresolved feature-domain/tangency issue. Unreal Gate 1 remains separately authorized but pending the owner's one local build attempt.
 - Next action: present this bounded implementation proposal to the owner for explicit approval. If approved, implement plane-only witness; if not, retain design-only state. No additional approval is inferred from prior approval of the overall Option A architecture.
+
+
+---
+
+## 53. PROJECT CONTROL — PLANE ROOT WITNESS IMPLEMENTATION (OWNER APPROVED; CI PENDING) (2026-12-26, UTC+7)
+
+### 53.1 Approval and implementation boundary
+- Owner explicitly approved implementation on 2026-12-26: “Tôi duyệt implementation plane witness theo phạm vi Section 52. Tiến hành.” This authorizes only the plane-witness scope in §52, on PR #111's feature branch. It does not authorize merge, main writes, PR retargeting, generic contract relaxation, capsule changes or Unreal changes.
+- Re-read Continuity Rules and full Master Handoff immediately before this update. Rules blob SHA `caa9dbcbecd40e6c4157661de5a565aeffdc57f5`; pre-update Master Handoff blob SHA `d9d144ac1c9ab1c6d063d1104b627a7e715f2037`.
+- Live PR #111: OPEN / Draft / unmerged; mergeable=true at latest metadata read; base `work/ccd-repeated-contact-worldstep-contract-20261226` at `95f5b3fabd366ce18e6f5867755a3cb45486fdd3`; head branch `work/ccd-interval-worldstep-coordinator-20261226`; exact head `2944bc40bf3741d65ba49048c2c253b5e4977337`; 40 commits, 5 changed files, +1188/-1. No merge or main write.
+
+### 53.2 Implemented on PR #111 feature branch
+- `IntervalAuthoritativeCCD.h`: plane CCD now retains a plane root witness with original interval polynomial, normalized root bracket, physical-time enclosure, original query duration, initial clearance, plane snapshot and root mode (strict sign-change or exact endpoint-root). Exact endpoint mode requires exact-dyadic point-zero evidence and point-valued coefficients. Both modes require positive initial clearance and a nonzero root.
+- Prefix monotonicity proof is self-contained and independently recomputed. A refinement was necessary to preserve the existing valid “initial normal speed zero, inward acceleration” plane-impact case: accept either a strictly negative derivative enclosure over the whole prefix, OR a derivative polynomial whose every coefficient is non-positive for normalized time (u\ge0), together with a strictly negative derivative enclosure over the isolated root bracket. This proves non-increasing clearance over the prefix and strict crossing at the root bracket; it does not rely on the isolator's discarded traversal history. Exact zero initial velocity is preserved as an exact zero linear coefficient locally in plane polynomial construction.
+- `IntervalSpherePlaneCandidateAdapter.h`: carries the witness with its exact ball ID, plane ID via query/candidate, and plane snapshot. Hit without witness fails closed.
+- `IntervalAuthoritativeWorldStep.h`: validates ball/plane/target identity, exact candidate time endpoints, exact duration binding, plane snapshot, polynomial endpoint evidence, and prefix proof. After the complete static-plane response (normal impulse plus friction), it validates committed ball (n\cdot v^+>0) and (n\cdot a\ge0); exact-zero acceleration is accepted as a mathematical zero without mistaking outward-rounding noise for inward acceleration. A one-shot token skips only the just-hit same plane on the immediate next all-collider query pass; other planes and capsules are still queried; token is consumed immediately and cannot survive a later event.
+- `Tests/FootballSimCore/IntervalAuthoritativeWorldStepTests.cpp`: added strict-sign witness and candidate/plane/prefix/initial-touching adversarial checks; exact endpoint root isolation and exact-dyadic witness checks; non-point coefficient and false endpoint rejection; post-response zero/positive/negative normal velocity and inward-acceleration checks. Existing WorldStep plane bounce test exercises one-shot post-contact re-query completion. Capsule regression remains independent.
+- Generic `IntervalPolynomial.h` was briefly touched during implementation exploration, then restored exactly; it is not part of the final PR diff. Final PR changed-file list is 5 files (CMakeLists, CCD, WorldStep, plane adapter, WorldStep tests).
+
+### 53.3 CI evidence and iteration history
+- Intermediate CI runs on incomplete/transitional commits failed during the implementation iteration; do not treat them as final-head evidence. Earlier run #1255/#1256 compiled successfully but failed tests because the first conservative prefix-derivative rule rejected the existing accelerated-from-rest plane hit and caused the plane WorldStep regression. This led to the proof-preserving non-increasing-prefix refinement above.
+- Later intermediate runs #1263 and subsequent were triggered while the validator signature and test call sites were being synchronized; they are not the final commit.
+- Latest exact PR HEAD at handoff time: `2944bc40bf3741d65ba49048c2c253b5e4977337`. Exact-head GitHub Actions run #1268, run ID `51922965577`, job `160534368997`, workflow “C++ Simulation Core”, is queued/in progress (Configure/Build/Test not yet reported complete at time of this entry). Do not claim tests pass until this exact-head run completes.
+- No local build/test was run in this session; only GitHub Actions is authoritative evidence here. No Unreal build/runtime acceptance is implied.
+
+### 53.4 Next action / acceptance gates
+1. Wait for exact-head CI run #1268. If build fails, inspect first compiler error and fix only within approved plane-witness scope. If tests fail, inspect full test output and keep fail-closed behavior; do not relax proof predicates to obtain green CI.
+2. If #1268 is stale because a later commit is pushed, run/check CI for the new exact PR HEAD and use only that as final evidence.
+3. Review one-shot behavior and all-collider preservation from tests/logs; add any missing same-plane-only and invalidation regression before declaring implementation complete.
+4. Keep PR #111 Draft/open/unmerged. Capsule failure remains separate and unresolved; do not modify capsule code in this approval.
+5. Unreal Gate 1 remains separately authorized and pending the owner's one local build attempt.
+
+### 53.5 Current status
+- Plane witness implementation: IMPLEMENTED on PR #111 feature branch, not yet CI-accepted.
+- Root proof: strict sign-change and exact endpoint modes represented; prefix proof recomputed; post-response checks and one-shot scope implemented.
+- CI: exact-head run #1268 pending at time of record; no pass claim.
+- PR #111: OPEN / Draft / unmerged. No main write, merge, force-push, branch deletion, PR retarget, global initial-touching relaxation, or capsule change.
