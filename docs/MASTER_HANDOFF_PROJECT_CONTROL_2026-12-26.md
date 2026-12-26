@@ -3066,3 +3066,11 @@ Timestamp: 2026-12-26 16:12 UTC+7. Status: CI run completed FAIL; exact failing 
 - Hai sửa đổi được commit chung trong `IntervalAuthoritativeWorldStep.h`, commit `edac82d870bbe47cc2376bd5874265eb6cbb5c78`, blob `6ef07a9043aa87f98e3d3c7357bfc62425186970`; fetch-back verified. Commit giữ lại contact-position witness intersection từ commit trước.
 - CI #1347 run `51966757429` được tạo trên exact feature HEAD `edac82d870bbe47cc2376bd5874265eb6cbb5c78`; lúc ghi nhận QUEUED. Run URL: https://github.com/nguyennhk04work-prog/Football-Simulation-Game/actions/runs/51966757429. Cần xác nhận Build/Test; mục tiêu là tất cả 46 tests PASS, bao gồm plane suites, capsule static invariance và hai-capsule repeated contact.
 - PR #111 vẫn OPEN / Draft / unmerged; PR #110 unchanged. Không merge, không thay fixture/assertion, không nới strict-sign hay bracket. Next: theo dõi CI #1347; nếu còn lỗi, đọc exact failure và diagnostic thay vì thay nhiều biến cùng lúc.
+
+
+## 142. PR #111 — CI #1347 đang build trên exact head sau khi giới hạn capsule-only (2026-12-26, UTC+7)
+
+- CI #1347 run `51966757429`, job `160672185505`, exact feature HEAD `edac82d870bbe47cc2376bd5874265eb6cbb5c78`. Setup PASS, checkout PASS, dependency install PASS, Configure PASS; Build đang chạy, Test pending. Chưa có kết luận.
+- Commit này chứa ba điều chỉnh liên quan nhau: global RootIsolationConfig trở về 1e-12; riêng IntervalWorldStepInput.capsuleRootIsolationConfig mặc định 1e-13; advanceCapsules giữ nguyên endpoint nếu translationVelocity exact-zero vector. Contact-position witness intersection ở staged ball state vẫn được giữ và có guard exact physical-time equality.
+- Fetch-back xác minh branch file blob: IntervalRootIsolation.h `ac4026aadc52a94a874593821e09edb075e1c1ad`; IntervalAuthoritativeWorldStep.h `6ef07a9043aa87f98e3d3c7357bfc62425186970`. Master Handoff hiện được append tới Section 142 và phải fetch-back verify sau mỗi update.
+- Next: poll run `51966757429` đến khi Test hoàn tất; nếu pass, xác nhận exact HEAD, CTest 46/46 và diagnostic của hai-capsule chain. Nếu fail, đọc toàn bộ FAIL/DIAG để tách lỗi bracket, state witness, static collider hoặc unrelated regression. PR #111 vẫn OPEN / Draft / unmerged; PR #110 unchanged.
