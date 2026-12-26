@@ -1,0 +1,405 @@
+# MASTER HANDOFF — PROJECT CONTROL & GAME DIRECTOR
+
+- Project: Football Simulation Game / Pitch's Legends
+- Version: 1.0.0
+- Status: HANDOFF BASELINE — compiled from repository and session evidence
+- Date: 2026-12-26 (UTC+7)
+- Repository: https://github.com/nguyennhk04work-prog/Football-Simulation-Game
+
+PURPOSE
+This is a self-contained continuity record for Session 01 and specialist workstreams. It separates approved decisions, implementation evidence, CI evidence, user-reported local environment and unresolved items. Read it before asking the project owner to repeat context or changing an approved direction.
+
+## 0. AUTHORITY AND STATUS LANGUAGE
+
+Authority order:
+1. Latest explicit project-owner approval recorded in the decision register or traceable project conversation.
+2. Current approved standards/specifications in docs/.
+3. GitHub source, branch, commit, PR and CI evidence for implementation state.
+4. Session handoffs and conversation context.
+5. Draft proposals, assumptions and research.
+
+If approved documents conflict, do not silently choose one. Record the conflict and ask the owner. Approval of a design is not proof of implementation. Passing standalone C++ CI is not proof of Unreal integration or product acceptance.
+
+Use explicit labels:
+- APPROVED: explicitly approved by project owner.
+- IMPLEMENTED: code/document exists on a named branch and commit.
+- TESTED: a named test/CI/build actually ran.
+- ACCEPTED: acceptance criteria reviewed and explicitly satisfied.
+- PROPOSED/DRAFT: not approved.
+- USER-REPORTED: supplied by owner, not independently verified.
+- UNVERIFIED: no adequate evidence.
+- DEFERRED: postponed, not cancelled.
+
+## 1. PRODUCT VISION
+
+Football Simulation Game is an offline-first, simulation-first, data-driven 3D football game for PC. The ambition is a complete football experience, not merely a physics library or technical demo.
+
+Core experience:
+- Match outcomes emerge from player capability, physical state, perception, decisions, execution, team tactics, rules and interactions.
+- Ball/player movement and contact must be coherent, explainable and testable.
+- Player and manager identity persist across seasons; seasonal profiles/cards preserve historical context.
+- Tactical systems create observable differences in build-up, pressing, defensive block, transitions and team organization.
+- Offline match play and local save/load are core requirements.
+- Animation, camera, HUD and audio present simulation state; they must not secretly decide match outcomes.
+
+Approved product reference pillars (DEC-014): simulation depth referencing PES, seasonal events/content breadth referencing FC 25, and collectible historical/season card depth referencing FO3. Inspiration only; never copy proprietary code, assets, UI or protected content.
+
+Vietnamese is the primary project and product language, except proper names and necessary technical terms.
+
+## 2. SIX ACTIVE WORK SESSIONS
+
+The original organization decision dated 2026-12-25 establishes six sessions:
+
+### 01 — PROJECT CONTROL & GAME DIRECTOR
+Central project authority:
+- Own Master Register, project status, milestones, dependencies and risk register.
+- Assign and track specialist workstreams.
+- Reconcile decisions, specifications, GitHub PRs and handoffs.
+- Prevent conflicting implementation and unauthorized scope changes.
+- Report design, implementation, testing and acceptance separately.
+- Coordinate Unreal integration and whole-product validation.
+- Obtain explicit owner approval for material product/architecture changes and PR merges.
+
+### 02 — GAME ARCHITECTURE & SYSTEM DESIGN
+- Inventory domain systems, boundaries, interfaces and dependencies.
+- Maintain domain/simulation/application/infrastructure/presentation architecture.
+- Review state ownership, event contracts, data schema, save/version/migration and engine adapters.
+- Detect duplicated logic, circular dependencies and incompatible assumptions.
+
+### 03 — FOOTBALL SIMULATION & MATCH AI
+- Ball physics, movement, contact, CCD, world-step and match runtime.
+- Player locomotion, possession, first touch, dribbling, passing, shooting, tackling and interception.
+- Individual perception/decision/action AI, team tactical AI and goalkeeper AI.
+- Football rules, referee, match clock, restarts, cards/dismissals and match outcomes.
+- Repeatable scenario tests, numerical invariants and telemetry.
+
+### 04 — FOOTBALL DATA INTELLIGENCE
+- UFDIS (Universal Football Data Intelligence System).
+- Source acquisition, source identity, provenance, parsing, validation, review and publication.
+- Snapshot/run lifecycle, retries, idempotency, leases/fencing, recovery and audit.
+- Distinguish source facts, derived values, sample data and unknowns; verify rights.
+
+### 05 — SEASON CARD & PLAYER DATABASE
+- Player/manager identity, seasonal profiles and card data.
+- SS families by year from 2006 through current year; TOTY and TOTS as separate yearly families (scope from prior project handoff; verify catalog before extension).
+- Card variants, inventory, artwork metadata/validation and player identity crosswalk.
+- Do not invent player data, OVR, likeness or rights.
+
+### 07 — UNREAL ENGINE & MATCH PRESENTATION
+- Unreal Engine 5.9 prototype environment, C++ module and project integration.
+- Build/UBT/UHT, startup map, actors, pitch/goal/ball/player representation, input/controller and HUD.
+- Blueprint assembly, animation/Motion Matching, camera, debug presentation and performance profiling.
+- Verify presentation reflects simulation state; build and test a real playable prototype.
+
+Sessions 06 (Career Mode & Club Management), 08 (Game UI/UX & Product Experience), and 09 (QA, Integration & Acceptance) were explicitly not required to open initially. Coordinate their necessary work within existing sessions for now; do not create new sessions without owner approval. A workstream is not proof a separate chat has been created.
+
+## 3. APPROVED PRODUCT DECISIONS
+
+QLDA-002 is the decision authority. Key approved decisions:
+
+- DEC-001: PC 3D football simulation, realistic match focus and offline priority.
+- DEC-002: Core match play and local progress save work offline; online is not a prerequisite.
+- DEC-003: Seasonal card systems for players and managers.
+- DEC-004: Stable long-term Manager ID.
+- DEC-005: Separate Manager Season Profile for each season and club tenure; preserve history.
+- DEC-006: Vietnamese is primary language.
+- DEC-007: Three-space governance: Project ChatGPT for work, approved docs for requirements/decisions, GitHub as official repository.
+- DEC-008: Do not change approved decisions without a proposed amendment and explicit approval.
+- DEC-009: Official documents/registers/specifications require stable IDs, definitions, versions and status.
+- DEC-011 / DEC-026: Unreal Engine 5.9 approved for prototype; C++/Blueprint/Motion Matching direction. Unity is fallback. This does not lock the final commercial engine or prove UE build/runtime success.
+- DEC-012: C++ for core simulation/domain logic; Blueprints for assembly, prototyping, debugging and presentation.
+- DEC-014: PES + FC 25 + FO3 are reference pillars only; no copying.
+- DEC-015: Online friend matches are a future extension; offline core must not depend on a server.
+- DEC-016: OVR 40–99; 99 exceptionally rare; rarity is not strength. Formula/weights/distribution are not finalized.
+- DEC-017: Free progression/no real-money purchase; no Team Color; Mini Color +3 direction approved but exact effect/stacking needs simulation.
+- DEC-018: PSCIS four layers: Player → Player Season Profile → Card Variant → Card Inventory.
+- DEC-019: Player DNA groups: Technical, Physical, Cognitive, Attacking, Defensive, Goalkeeper, Ball Interaction, Movement, Form. Sub-attributes/measurement/scoring require separate validation.
+- DEC-020: Contextual specialties/hidden traits use Bronze/Silver/Gold tiers and activate by context; not a flat OVR bonus by default.
+- DEC-021: Perception-limited player AI; scan before receiving; decisions derive from manager tactics + player DNA + situation; errors need explainable causes.
+- DEC-022: Finite Box Draw, no repeats within a box, transparent history, optional Pity. Odds/thresholds/reset rules remain to be balanced.
+- DEC-023: Match GP, Event Tokens, Scout Fragments. Sources/sinks and pacing remain to be balanced.
+- DEC-024: Prioritize verified 2026/27 data from Premier League, La Liga, Bundesliga, Serie A and Ligue 1 before ratings/DNA assignment.
+- DEC-025: SS 26/27 initializes the card system.
+- DEC-027: Keep ATTR_TECH_02 and ATTR_BALL_01 source rows/IDs; record unresolved overlap; do not score them as independent abilities until discriminant evidence exists.
+- DEC-028: Approved technical direction for accelerated ball CCD against linearly translating player capsules using relative motion, closest-point feature regions and quartic root isolation. This authorizes implementation/testing, not numerical robustness, resting-contact solver, physical calibration or gameplay acceptance.
+- DEC-029: Six modes and priority explicitly approved by owner on 2026-12-25:
+  1. MyClub Offline vs AI.
+  2. Exhibition.
+  3. Tournament.
+  4. Player Career / Manager Career.
+  5. Online with friends.
+  6. Training / Practice.
+  MyClub is offline and AI-opponent based. Do not infer ranked PvP, public matchmaking, co-op, esports or extra modes. PR #96 is the draft documentation record and remains open/unmerged; owner approval itself was explicit.
+
+Still open pending prototype/evidence/approval: DEC-013 camera/control/performance target; physics-driven vs hybrid ball model; UUIDv7 vs ULID; SQLite vs JSON/binary save; OVR formula; Mini Color stacking; Box Draw odds/Pity; AI scan/decision parameters.
+
+## 4. GAME MODES AND META-PROGRESSION
+
+DEC-029 priority is a product priority, not a release schedule.
+- MyClub Offline: squad building/collection and matches against AI; primary mode.
+- Exhibition: standalone friendly match.
+- Tournament: competition/cup; formats still need specification.
+- Player Career and Manager Career: two progression directions under priority 4; detailed loops/save ownership/season progression need specification.
+- Online friend match: extension only; offline remains independent.
+- Training/Practice: control, skill and scenario practice; avoid unlimited reward farming.
+
+Card collection, Box Draw, Events, wallet and inventory are meta-progression systems, not match modes by themselves.
+
+PR #97 DOC-118 MyClub Offline Currency System is a proposal, open draft and unmerged: resource roles/sources/sinks/values are not approved.
+PR #98 DOC-119 Shared Reward Framework is a proposal, open draft and unmerged: eligibility/idempotency/reward contracts are not implementation or approved reward amounts.
+Do not turn #97/#98 proposals into approved rules without explicit review.
+
+## 5. DATA MODEL AND PLAYER INTELLIGENCE
+
+PSCIS:
+1. Player: stable identity across career/seasons.
+2. Player Season Profile: seasonal (and where needed competition-level) verified sporting profile and attributes.
+3. Card Variant: particular released card form; does not create a new Player.
+4. Card Inventory: one owned instance in a SaveProfile; not the source of player facts.
+
+Relationships: Player 1:N PlayerSeasonProfile; Profile 1:N CardVariant; CardVariant 1:N CardInventory. Use stable opaque internal IDs; never use name, shirt number, current club or OVR as primary keys. Preserve history and version data.
+
+Player DNA:
+Nine approved groups listed in DEC-019. Attribute definitions, units, scales, measurement opportunities, evidence, provenance and source quality need rigorous definition. Missing/unknown is not zero. Match state, injury risk, seasonal baseline and physical description are separate data classes.
+
+Manager identity:
+Manager ID persists. ManagerTenure represents a specific club tenure; a return creates a new tenure. ManagerSeasonProfile describes tactics/organization for the relevant season/tenure: formation preferences, build-up, pressing, defensive block, transition and organization. Manager cards affect organization/decision policy, not just raw player-stat boosts.
+
+Data governance:
+- Every real value needs source/provenance, date, verification status and version.
+- Separate source facts, derived/inferred values, sample data and unknowns.
+- Validate identity, season, competition and club association before ratings/card generation.
+- Verify rights for likeness, kits, logos, photos and licensed material.
+- Conceptual approval is not physical schema/DDL/migration/production-import acceptance.
+
+## 6. UFDIS WORKSTREAM
+
+UFDIS is a substantial independent workstream. PRs #67–#93 describe foundations and hardening:
+- Foundation and quarantine/publication reconciliation.
+- Season data integration and snapshot parsing/claim mapping.
+- Durable parse artifact/review queue and acquisition/processing orchestration.
+- Snapshot descriptor catalog/replay.
+- Lease-managed lifecycle, heartbeat, stale-worker takeover/cancellation safety.
+- Fenced artifact publication and human review.
+- Crash-safe finalization, end-to-end recovery, review idempotency, run-ledger finalization idempotency.
+- Finalized event projection consistency and run outcome validation.
+
+These PRs were observed OPEN/DRAFT/NOT MERGED. Do not describe the whole chain as integrated into main. Verify exact PR head/base/dependencies/CI before extending. Preserve lease/fencing/idempotency/recovery: stale workers cannot publish after losing a lease; retries must not duplicate events/records/rewards; human review/finalization must be auditable.
+
+## 7. TECHNICAL ARCHITECTURE
+
+Approved principles:
+- Simulation-first: simulation state authoritative; animation/UI do not decide outcomes.
+- Engine-independent domain/simulation boundaries; engine-specific adapters.
+- Domain → Simulation → Application → Infrastructure → Presentation.
+- Domain does not depend on presentation; Simulation does not read UI; Presentation does not decide match results.
+- Offline-first local save, schema versioning and migrations.
+- Repeatable scenarios, controlled/fixed timestep where needed, logged seeds and event telemetry.
+- Player skill (execution), manager tactics (organization/choice policy), match situation (context) remain separate.
+- Players reason from valid perception/memory/information, not omniscient ground truth.
+
+Unreal direction:
+- UE 5.9 prototype approved.
+- C++ for domain, match state, rules, ball/player simulation and orchestration.
+- Blueprints for actor assembly, prototype interaction, UI/camera/debug and content iteration.
+- Animation Blueprint/Motion Matching for presentation only.
+- Chaos may be evaluated; football ball behavior must be calibrated and compared against a controlled/hybrid model.
+- Behavior Trees do not replace football tactical/domain logic.
+- Final engine choice remains evidence-based after prototype benchmarks.
+
+## 8. REPOSITORY REALITY — MAIN IS NOT THE WHOLE PROJECT
+
+Repository: https://github.com/nguyennhk04work-prog/Football-Simulation-Game
+Observed default branch main HEAD: 365f9b526024a46b726947a7cccbc7b416d5cca9.
+
+At this main HEAD, root contains CMakeLists, README, Source, Tests, data, design, docs, fixtures, schemas and tools. Main contains portable C++ core for BallMotion, PlayerMotion, Collision, CollisionResponse, BallInteraction, BallFootAction, BallPlayerContact and WorldStep, plus tests. It does NOT contain FootballSim.uproject at this main HEAD.
+
+Critical: main alone does not represent all current work. PR #61 has a large integration branch containing Unreal project/bootstrap and expanded match/gameplay runtime. Do not tell the owner the project is simply at pre-production with no Unreal integration without checking PR #61.
+
+### PR #61 — broad gameplay/runtime + Unreal integration
+https://github.com/nguyennhk04work-prog/Football-Simulation-Game/pull/61
+- OPEN, DRAFT, NOT MERGED.
+- Branch integration/gameplay-runtime-reconcile-20261224, base main.
+- Observed HEAD 615495a15ac356f9ed145169a85cb9e97fb1cbc7.
+- HEAD commit: comprehensive handoff document for 2026-12-25.
+- CI run 51750436428 SUCCESS on this exact HEAD; standalone C++ Simulation Core CI only.
+- Prior handoff reported 154 commits and 87 changed files; verify current PR metadata before relying on counts.
+- Branch includes FootballSim.uproject (EngineAssociation 5.9), Unreal module/targets/config, GameMode, pitch/goal/ball/player actors, match subsystem, input/controller integration and native HUD bootstrap.
+- Expanded runtime/gameplay scope includes fixed-step 11v11 runtime, possession, first touch, dribbling/carrying, ground/lofted passing, shooting, goal crossing, tackles/contests, foul classification, interceptions, goalkeeper catch/parry, score/period/outcome, 4-3-3 shape/support/pressing/contextual decisions, boundary exits and throw-in/corner/goal-kick/free-kick restarts, yellow cards/second-yellow dismissal, advantage and basic receiver-targeted offside, kickoff/half-time/full-time transitions.
+- Recorded fixes include dismissed-player restrictions, rejected-action possession preservation, goalkeeper dismissal behavior, tactical exclusion of sent-off players, deterministic eligible restart taker, transactional restart placement, safe input without controlled player and control recovery after roster restoration.
+- This is implementation on a PR branch, not merged code and not proof all features are accepted in UE runtime.
+
+### PR #95 — CCD with MatchRuntime
+https://github.com/nguyennhk04work-prog/Football-Simulation-Game/pull/95
+- OPEN, DRAFT, NOT MERGED.
+- Branch integration/ccd-match-runtime-v1-20261225, based on PR #61 branch.
+- Observed HEAD 8bb1a75e3db7f10ef819db80996fc89716db206b.
+- Known blocker: legacy WorldStep still consumes midpoint/scalar representative time from certified TOI bracket in parts of integration. This violates Option A end-to-end. Do not accept midpoint as authoritative state.
+
+### PRs #99–#111 — Option A CCD / WorldStep stack
+All observed OPEN, DRAFT, NOT MERGED:
+- #99 WorldStep contract, branch work/ccd-option-a-worldstep-contract-20261225, base PR #95 branch.
+- #100 interval-authoritative world state/CCD/contact prototypes, branch work/ccd-interval-world-state-slice-a-20261225, base #99.
+- #101 interval-input sphere-capsule TOI query, branch work/ccd-interval-sphere-capsule-query-20261226, base #100.
+- #102 strict interval contact event scheduler, branch work/ccd-interval-contact-scheduler-20261226, base #100 (sibling relative to #101).
+- #103 interval world time accounting, base #102.
+- #104 transactional world-state advancement, base #103.
+- #105 transactional dynamic world contact response, base #104.
+- #106 fail-closed collider candidate aggregation, base #105.
+- #107 sphere-capsule candidate adapter, base #106.
+- #108 sphere-plane candidate adapter, base #107.
+- #109 transactional static-plane contact response, base #108.
+- #110 repeated-contact WorldStep integration contract, base #109.
+- #111 repeated-contact WorldStep coordinator, base #110.
+
+PR #111:
+- Branch work/ccd-interval-worldstep-coordinator-20261226.
+- HEAD 3ca55df50d6d95f8d719add3778be8fc7f578707.
+- CI run 51911014741 observed failing after build: 45/46 tests passed; WorldStep coordinator test had five failed assertions. Not complete.
+- Branch supports one ball, translating capsule colliders linked to dynamic player bodies, static planes, complete query fan-out, strict earliest event aggregation, interval advancement, transactional contact response, time ledger, re-query after every event and fail-closed uncertainty.
+- Limits: capsule rotation/deformation/acceleration unsupported; one ball; no MatchRuntime/replay/network integration; no Unreal runtime validation.
+- Dependency risk: #101 is sibling to #102, not automatically guaranteed in #111 ancestry. Confirm sphere-capsule query is present in final stack before integrating #107/#111. Avoid casual rebase/retarget/force-push.
+- Option A invariants: no midpoint/scalar representative TOI as authoritative state; no epsilon nudge; no ID/insertion-order tie-break; overlapping/touching brackets are Uncertain; unsupported/ambiguous cases fail closed; never map uncertainty to NoHit.
+
+### PR #96–#98 — modes/economy/reward
+- #96 DEC-029 Game Modes: OPEN/DRAFT/NOT MERGED; documentation record for explicitly approved six modes.
+- #97 DOC-118 MyClub Offline Currency System: OPEN/DRAFT/NOT MERGED; design proposal, exact roles/sources/sinks/values unapproved.
+- #98 DOC-119 Shared Reward Framework: OPEN/DRAFT/NOT MERGED; architecture proposal, not implementation or approved reward amounts.
+Treat DEC-029 owner approval as real; treat draft PR as unmerged documentation vehicle.
+
+### PR #64–#67 and #94 — season/data
+- #64 universal season identity/non-linear balance contract: OPEN/DRAFT.
+- #65 season family registry and purpose matrix: OPEN/DRAFT.
+- #66 source-backed season data completion gates: OPEN/DRAFT.
+- #67 UFDIS foundation: OPEN/DRAFT.
+- #94 player identity crosswalk candidate validation: OPEN/DRAFT.
+Preserve branch dependencies and data evidence; do not assume these are in main.
+
+## 9. UNREAL ENGINE 5.9 — LAST KNOWN LOCAL ENVIRONMENT
+
+These details are USER-REPORTED in the 2026-12-25 handoff. Re-check only when a new log or owner update requires it; do not ask the owner to repeat completed setup without evidence.
+
+Reported paths:
+- Project: F:\Football-Simulation-Game
+- Engine: F:\UE_5.9
+- Project file: F:\Football-Simulation-Game\FootballSim.uproject
+
+Reported machine:
+- Windows 11 Pro 64-bit, build 26300.
+- Intel Core i5-14400F (10 cores / 16 threads).
+- NVIDIA RTX 3060, approx. 12 GB VRAM.
+- 16 GB DDR4 3000 MT/s.
+- ASUS TUF GAMING B760M-PLUS D4.
+- C: Samsung NVMe 243 GB, last reported 73.4 GB free.
+- F: HDD partition 389.8 GB, last reported 141.7 GB free.
+- Owner reported no current hardware upgrade budget and no more C: space to free. Keep steps light; do not pressure hardware purchases or repeat generic cleanup advice.
+
+Reported installed/configured:
+- Unreal Engine 5.9.0.
+- Visual Studio 2026 with Game Development with C++.
+- MSVC v14.50 x64/x86; ARM64 not required.
+- Windows SDK 10.0.26100.9457.
+- Boost 1.93.0 at F:\Libraries\boost_1_93_0; header boost/multiprecision/cpp_int.hpp.
+- BOOST_INCLUDEDIR=F:\Libraries\boost_1_93_0.
+- Owner previously confirmed Boost header check succeeded.
+
+Last reported actual Unreal build failure:
+- Visual Studio Development_Editor x64 invoked FootballSimEditor using UE 5.9 and correct .uproject.
+- UBT stopped during module-rules resolution with: “Expecting to find a type to be declared in a module rules named VisualStudioTools in UE5Rules...”; result RulesError; Build.bat exit code 8.
+- Git status process invocation also failed, but was not established as root cause.
+- Failure occurred before normal Unreal C++ compilation. No verified successful UBT/UHT/Editor build, startup map, playable runtime or packaged build was recorded in that handoff.
+- Visual Studio Integration Tool v2.8 appeared installed at Engine scope; configuration panel showed issues. Community workarounds were not verified. Diagnose from a fresh log before changing settings. Do not uninstall VS/UE or randomly alter UBT settings.
+
+Presentation/startup gaps recorded in PR #61 handoff:
+- No authored .umap or .uasset found at that audit.
+- No usable Content/Maps/FootballSimArena.umap startup level.
+- Config selected GameMode but did not define EditorStartupMap/GameDefaultMap.
+- Runtime bootstrap may spawn actors dynamically, but a real startup map still needs creation in UE Editor or valid Unreal automation.
+- Player/ball/pitch representations were placeholders at that audit; re-check latest branch before assuming unchanged.
+
+## 10. HONEST PROJECT STATUS
+
+- Product direction and six-session structure are established.
+- Significant simulation/gameplay code exists on PR #61 integration branch, not yet merged.
+- Unreal 5.9 project/bootstrap exists on PR #61 branch, but last known local Editor build was blocked by VisualStudioTools RulesError.
+- Option A CCD is being rebuilt toward certified interval-authoritative WorldStep; PR #111 currently has failing tests.
+- UFDIS, season catalog, identity crosswalk, game-mode docs and reward/economy design have substantial branch work, but many are open drafts.
+- Default branch main is behind these workstreams and does not represent all in-flight work.
+- No complete end-to-end Unreal playable-match acceptance is evidenced by the current handoff evidence.
+- Do not call the project “starting from zero”; do not call it “complete”. It is a substantial implementation/integration project with parallel unmerged workstreams and outstanding Unreal/runtime acceptance.
+
+## 11. PRIORITY ORDER FOR SESSION 01
+
+1. Preserve and understand PR #61 gameplay/Unreal integration branch and prior local UE blocker.
+2. Resolve Option A CCD/WorldStep defects in #111 without weakening certification.
+3. Reconcile #95 MatchRuntime integration with corrected Option A WorldStep.
+4. Build a dependency-aware Master Register from current PRs/branches and approved docs, not main alone.
+5. Coordinate UE 5.9 build recovery with Session 07; use one diagnostic action at a time if user-side interaction is needed.
+6. Once Editor builds: create a real startup map; verify GameMode, actor spawning, input/controller, HUD, match start/finish and repeatable scenario.
+7. Validate gameplay in actual runtime; then expand presentation/animation and benchmark 22-player scenarios.
+8. Continue UFDIS/season/data work in parallel; do not let unverified data enter gameplay.
+9. After stable match runtime, connect DEC-029 modes and reward framework according to priority; DOC-118/119 remain proposals until approved.
+10. Establish acceptance gates per system; do not invent one global progress percentage.
+
+## 12. MASTER REGISTER REQUIRED FIELDS
+
+For every workstream/system:
+- Workstream ID and owner session.
+- System/requirement IDs.
+- Owner decision/source document.
+- Status: approved, proposed, implementation, tested, accepted, deferred or blocked.
+- Repository branch, PR, base and exact HEAD SHA.
+- Dependencies and downstream consumers.
+- Tests and exact CI run/commit.
+- Unreal build/runtime evidence where relevant.
+- Known limits, risks and rejected approaches.
+- Next action and acceptance criteria.
+- Last verified timestamp.
+- Handoff link and decision needed from owner.
+
+Report by subsystem and evidence level, not one unsupported percentage.
+
+## 13. GOVERNANCE — NON-NEGOTIABLE
+
+- Do not write directly to main.
+- Do not merge any PR without explicit owner approval.
+- Keep PRs draft unless owner authorizes readiness/merge.
+- No force-push, history rewrite, branch deletion or retargeting stacked PRs without a safe approved plan.
+- Every GitHub write must specify target branch.
+- Fetch current branch HEAD before writes; use exact parent/expected SHA where possible.
+- Preserve PR #54 and unrelated protected work.
+- Do not change approved decisions silently.
+- Do not mark proposals approved because work continues.
+- Distinguish design, implementation, test, Unreal build, runtime and acceptance.
+- Never claim desktop access/build success without evidence.
+- For uncertain CCD, fail closed; never turn Uncertain into NoHit.
+- Preserve provenance and rights for real football data and likeness.
+
+## 14. HANDOFF PROTOCOL — PREVENT KNOWLEDGE LOSS
+
+Every session handoff must be self-contained and include:
+1. Project identity, vision and approved principles.
+2. Six-session organization and responsibilities.
+3. Approved decisions and unresolved decisions.
+4. Relevant architecture/system definitions.
+5. Workstream inventory and status.
+6. Exact repository, branch, PR, base and HEAD SHA.
+7. Exact tests/CI run IDs, conclusion and tested commit.
+8. Local environment only when relevant, clearly marked user-reported.
+9. Known blockers and rejected approaches with reasons.
+10. Next tasks in priority order and acceptance criteria.
+11. Explicit “do not do” list.
+12. Date/time and evidence sources.
+
+Every material project response should carry an updated handoff. If a fact is unverified, label it rather than omit uncertainty. Do not make the next session rediscover settled decisions.
+
+## 15. IMMEDIATE NEXT ACTIONS
+
+- Review this expanded handoff as Session 01 baseline.
+- Build the Master Register from current PRs/branches and approved docs.
+- Verify current PR #61 head and latest UE build status before giving local instructions.
+- Resume PR #111 from exact failing CI run and isolate five assertions.
+- Keep PRs unmerged until explicit owner approval.
+- Coordinate Sessions 02–07 against the register; do not reduce the project to CCD alone.
+
+END OF MASTER HANDOFF
