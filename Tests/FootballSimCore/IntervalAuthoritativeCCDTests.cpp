@@ -147,6 +147,28 @@ void testSphereCapsuleAmbiguityAndDegeneracyFailClosed() {
            "matching non-point endpoint intervals do not prove a degenerate capsule");
 }
 
+void testIntervalDurationUsesPhysicalTimeAndFailsClosedAtPartialHorizon() {
+    const auto allHorizonsContainImpact = queryIntervalSphereAgainstPlane(
+        makeSphere(), makeGround(), {1.0L, 1.1L});
+    expect(allHorizonsContainImpact.status == IntervalCCDStatus::Hit,
+           "physical-time CCD certifies a contact shared by every interval horizon");
+    if (allHorizonsContainImpact.status == IntervalCCDStatus::Hit) {
+        expect(allHorizonsContainImpact.physicalTime.lower <= 0.75L &&
+               allHorizonsContainImpact.physicalTime.upper >= 0.75L,
+               "physical-time interval-duration witness encloses the analytic contact");
+    }
+
+    const auto onlySomeHorizonsContainImpact = queryIntervalSphereAgainstPlane(
+        makeSphere(), makeGround(), {0.3L, 0.5L});
+    expect(onlySomeHorizonsContainImpact.status == IntervalCCDStatus::Uncertain,
+           "CCD remains uncertain when only part of the represented horizons contain contact");
+
+    const auto noHorizonContainsImpact = queryIntervalSphereAgainstPlane(
+        makeSphere(), makeGround(), {0.1L, 0.2L});
+    expect(noHorizonContainsImpact.status == IntervalCCDStatus::NoHit,
+           "CCD certifies no hit when the entire interval horizon ends before contact");
+}
+
 void testAmbiguousAndInvalidInputsFailClosed() {
     auto sphere = makeSphere();
     sphere.motion.position.z = {0.49L, 0.51L};
@@ -169,6 +191,7 @@ int main() {
     testImpactProducesConsistentlyOrientedContactGeometry();
     testSphereCapsuleContactGeometryFeatureRegions();
     testSphereCapsuleAmbiguityAndDegeneracyFailClosed();
+    testIntervalDurationUsesPhysicalTimeAndFailsClosedAtPartialHorizon();
     testAmbiguousAndInvalidInputsFailClosed();
     if (failures != 0) return 1;
     std::cout << "All interval authoritative CCD tests passed\n";
