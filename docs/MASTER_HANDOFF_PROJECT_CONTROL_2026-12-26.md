@@ -1954,3 +1954,40 @@ Adversarial:
 2. Treat the capsule failure as separate work requiring a separate approval/scope decision.
 3. Add explicit regressions for same-plane-only skip, preservation of other-collider queries, and token invalidation after a later event if current coverage is insufficient.
 4. Keep PR #111 Draft/open/unmerged until Project Control explicitly accepts the complete evidence.
+
+## 56. 2026-12-26 — Plane Witness exact point-time validation correction
+
+Timestamp: 2026-12-26 15:48 UTC+7. Status: IMPLEMENTED on PR #111; CI QUEUED; not accepted.
+
+Fresh reconciliation:
+- Continuity rules re-read; blob SHA remains `caa9dbcbecd40e6c4157661de5a565aeffdc57f5`.
+- PR #111 remains OPEN / Draft / unmerged; base remains `work/ccd-repeated-contact-worldstep-contract-20261226` at `95f5b3fabd366ce18e6f5867755a3cb45486fdd3`.
+- Feature branch `work/ccd-interval-worldstep-coordinator-20261226` advanced to exact HEAD `9883bf3bbf385b77b5de4c28c606e86a1961fff1`.
+- No merge, main write, PR retarget, or scope expansion.
+
+Diagnosis:
+- The failing assertion was the exact-dyadic endpoint witness test.
+- `validatePlaneRootWitness` recomputed normalizedTime × durationSeconds through outward-rounded `intervalMultiply`, then demanded bitwise-equal interval endpoints against `physicalTime`.
+- For exact point inputs [1,1] × [1,1], outward rounding widens the interval despite the exact dyadic product being exactly 1. This rejected a valid exact point witness.
+- This is distinct from root isolation and prefix monotonicity; no evidence indicated either proof was invalid.
+
+Implementation commit:
+- `9883bf3bbf385b77b5de4c28c606e86a1961fff1`
+- File changed: `Source/FootballSimCore/include/FootballSimCore/IntervalAuthoritativeWorldStep.h`.
+- Added `exactPointProductMatches`: for point-valued normalized time, duration and expected physical time, convert all finite values to exact dyadics, multiply with resource-bounded `multiplyExact`, normalize and compare exact dyadic values (including signed zero). For non-point inputs, retain the existing outward-interval recomputation and exact interval equality requirement.
+- Candidate event time must still exactly equal the witness physical-time interval.
+- No changes to root/prefix proof, initial-touching policy, response semantics, capsule logic, generic interval arithmetic or architecture.
+
+CI:
+- Exact HEAD `9883bf3bbf385b77b5de4c28c606e86a1961fff1`.
+- GitHub Actions run #1270, run ID `51923875994`; job `160537281027`.
+- At handoff update time: QUEUED / PENDING; no build or test result yet.
+- Prior exact-head CI #1269 at `ec8976db540bb441f244b3449f29a81318c0c983` remains Build PASS, CTest 45/46 FAIL: two capsule failures plus this endpoint-witness failure.
+- Do not claim correction passes until run #1270 completes and its logs are inspected.
+
+Next:
+1. Inspect run #1270 to completion, including exact build and CTest output.
+2. If endpoint test passes, confirm capsule regressions remain isolated; do not alter capsule scope without separate owner approval.
+3. Audit one-shot same-plane token coverage (same-plane-only immediate skip, other colliders still queried, invalidation after later event).
+4. Keep PR #111 Draft/open/unmerged. Plane Witness remains IMPLEMENTED but not ACCEPTED pending CI and review.
+
