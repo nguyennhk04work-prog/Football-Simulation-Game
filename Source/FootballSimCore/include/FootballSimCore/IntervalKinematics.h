@@ -151,6 +151,27 @@ encloseSphereCapsuleContactGeometry(
         else return std::nullopt;
     }
 
+    // Preserve exact geometry for point-valued axis-aligned capsules. If the
+    // complete projected center lies strictly inside the segment, its residual
+    // along the segment axis is mathematically zero; the two perpendicular
+    // residuals are exactly center-start. This avoids manufacturing a tiny
+    // nonzero interval from subtracting two correlated interval expressions.
+    std::size_t axisAlignedAxis = 3U;
+    bool pointEndpoints = true;
+    int differingAxes = 0;
+    for (std::size_t i = 0; i < 3; ++i) {
+        pointEndpoints = pointEndpoints &&
+            start[i]->lower == start[i]->upper &&
+            end[i]->lower == end[i]->upper;
+        if (start[i]->lower != end[i]->lower) {
+            axisAlignedAxis = i;
+            ++differingAxes;
+        }
+    }
+    if (!pointEndpoints || differingAxes != 1) axisAlignedAxis = 3U;
+    const bool axisAlignedBodyProjection = axisAlignedAxis < 3U &&
+        projection.lower > 0.0L && projection.upper < 1.0L;
+
     IntervalContactGeometry result{};
     const NumericInterval* rel[] = {&relative.x, &relative.y, &relative.z};
     const NumericInterval* seg[] = {&axis.x, &axis.y, &axis.z};
@@ -166,10 +187,19 @@ encloseSphereCapsuleContactGeometry(
     NumericInterval* residualOut[] = {&residual.x, &residual.y, &residual.z};
     for (std::size_t i = 0; i < 3; ++i) {
         const auto along = intervalMultiply(*seg[i], projection);
-        const auto axisCoordinate = along
+        auto axisCoordinate = along
             ? intervalAdd(*start[i], *along) : std::nullopt;
-        const auto separation = along
+        auto separation = along
             ? intervalSubtract(*rel[i], *along) : std::nullopt;
+        if (axisAlignedBodyProjection) {
+            if (i == axisAlignedAxis) {
+                axisCoordinate = *center[i];
+                separation = NumericInterval{0.0L, 0.0L};
+            } else {
+                axisCoordinate = *start[i];
+                separation = *rel[i];
+            }
+        }
         const auto squared = separation
             ? intervalMultiply(*separation, *separation) : std::nullopt;
         distanceSquared = squared && distanceSquared
@@ -182,8 +212,32 @@ encloseSphereCapsuleContactGeometry(
     if (!distance || distance->lower <= 0.0L) return std::nullopt;
     const NumericInterval* residuals[] = {
         &residual.x, &residual.y, &residual.z};
+    int soleResidualAxis = -1;
+    int soleResidualSign = 0;
+    bool axisAlignedResidual = true;
     for (std::size_t i = 0; i < 3; ++i) {
-        const auto unit = intervalDivide(*residuals[i], *distance);
+        if (residuals[i]->lower == 0.0L && residuals[i]->upper == 0.0L)
+            continue;
+        if (residuals[i]->lower > 0.0L || residuals[i]->upper < 0.0L) {
+            if (soleResidualAxis != -1) {
+                axisAlignedResidual = false;
+                break;
+            }
+            soleResidualAxis = static_cast<int>(i);
+            soleResidualSign = residuals[i]->lower > 0.0L ? 1 : -1;
+        } else {
+            axisAlignedResidual = false;
+            break;
+        }
+    }
+    axisAlignedResidual = axisAlignedResidual && soleResidualAxis >= 0;
+    for (std::size_t i = 0; i < 3; ++i) {
+        const auto unit = axisAlignedResidual
+            ? std::optional<NumericInterval>{i == static_cast<std::size_t>(soleResidualAxis)
+                ? NumericInterval{static_cast<long double>(soleResidualSign),
+                                  static_cast<long double>(soleResidualSign)}
+                : NumericInterval{0.0L, 0.0L}}
+            : intervalDivide(*residuals[i], *distance);
         const auto offset = unit
             ? intervalMultiply(*unit, capsuleRadius) : std::nullopt;
         const auto point = offset
