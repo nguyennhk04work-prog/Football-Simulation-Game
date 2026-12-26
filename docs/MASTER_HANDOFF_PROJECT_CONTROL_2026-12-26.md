@@ -1450,3 +1450,17 @@ Acceptance evidence at each gate must include exact commit, UE version, target/c
 - Next specialist action: obtain/inspect the owner's exact UE 5.9 build log and machine/toolchain/Boost details if a build fails; otherwise record a clean Development Editor build and proceed to saved-map/runtime verification. No user machine details were available to this session, so local build feasibility remains unverified.
 
 END SESSION 07 AUDIT ENTRY
+
+---
+
+## 43. CLARIFICATION — ORIGINAL SESSION STRUCTURE VS SECOND CHAT (2026-12-26, UTC+7)
+
+- Owner asked whether opening a second chat for Session 07 differs from the original nine-session assignment.
+- Canonical organization section 2 defines **six active specialist/coordination sessions**: 01 Project Control, 02 Game Architecture, 03 Football Simulation & Match AI, 04 Football Data Intelligence, 05 Season Card & Player Database, and 07 Unreal Engine & Match Presentation.
+- The same section explicitly lists 06 Career Mode & Club Management, 08 Game UI/UX & Product Experience, and 09 QA, Integration & Acceptance as additional workstreams that were **not required to open initially**; their necessary work was to be coordinated within the existing sessions until the owner approves opening separate chats.
+- Therefore, the current recommendation does **not** create a new role or change the original allocation. It opens/activates the already-defined Session 07 as a second concurrent chat alongside Session 01 Project Control. It is not Session 10 and does not replace or absorb Sessions 02–05.
+- Clarify terminology: the project may have nine numbered workstream/role areas (01–09, with numbering gaps/roles), but the approved initial chat setup in the canonical handoff is six sessions, not nine simultaneously required chats.
+- No workstream scope, authority, priority, product decision or governance rule is changed by this clarification. Separate chats for 06, 08 or 09 still require owner approval.
+- Status: clarification based on the canonical Master Handoff; no new owner approval requested or inferred.
+- Next: Project Control remains Session 01 and coordinates Session 07's PR #61 / UE 5.9 readiness work while other existing specialist sessions continue their assigned scopes.
+
