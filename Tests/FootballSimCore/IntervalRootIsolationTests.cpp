@@ -62,6 +62,21 @@ void testExactSubdivisionBoundaryRootIsCertified() {
            "monotonicity proves the exact boundary root is unique in its interval");
 }
 
+void testWideIntervalCoefficientRootRemainsUncertain() {
+    const IntervalPolynomial p{{
+        {-0.6L, -0.4L}, {1.0L, 1.0L}, {0.0L, 0.0L},
+        {0.0L, 0.0L}, {0.0L, 0.0L}
+    }};
+    RootIsolationConfig config{};
+    config.maxSubdivisions = 4096U;
+    config.maxDepth = 80U;
+    config.maximumBracketWidth = 1.0e-8L;
+    config.allowIntervalCoefficientProbe = true;
+    const auto result = isolateEarliestPolynomialRoot(p, {0.0L, 1.0L}, config);
+    expect(result.status == RootIsolationStatus::Uncertain,
+           "wide coefficient uncertainty cannot be collapsed into one certified root");
+}
+
 void testPositivePolynomialProvesNoRoot() {
     const IntervalPolynomial p{{
         {1.0L, 1.0L}, {0.0L, 0.0L}, {1.0L, 1.0L},
@@ -135,6 +150,7 @@ int main() {
     testSimpleRootReturnsNarrowBracket();
     testExactDyadicPointEvaluation();
     testExactSubdivisionBoundaryRootIsCertified();
+    testWideIntervalCoefficientRootRemainsUncertain();
     testPositivePolynomialProvesNoRoot();
     testTangencyReturnsUncertainNotFalseNoRoot();
     testBudgetExhaustionReturnsUncertain();
