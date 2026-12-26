@@ -303,6 +303,27 @@ void testCoordinatorProcessesCertifiedCapsuleImpact() {
     }
     const auto ball = interval_world_step_detail::findBody(result.bodies, 1);
     const auto player = interval_world_step_detail::findBody(result.bodies, 7);
+    if (ball && player && result.capsules.size() == 1) {
+        const auto printInterval = [](const char* label, const NumericInterval& value) {
+            std::cerr << " " << label << "=[" << value.lower << "," << value.upper << "]";
+        };
+        std::cerr << " DIAG capsule-response status=" << static_cast<int>(result.status)
+                  << " events=" << result.events.size();
+        printInterval("ballVx", ball->motion.velocity.x);
+        printInterval("playerVx", player->motion.velocity.x);
+        printInterval("capsuleVx", result.capsules[0].translationVelocity.x);
+        printInterval("inverseBall", ball->inverseMass);
+        printInterval("inversePlayer", player->inverseMass);
+        if (!result.events.empty()) {
+            printInterval("impulse", result.events[0].normalImpulse);
+            if (result.events[0].capsuleContact) {
+                printInterval("normalX", result.events[0].capsuleContact->normal.x);
+                printInterval("normalY", result.events[0].capsuleContact->normal.y);
+                printInterval("normalZ", result.events[0].capsuleContact->normal.z);
+            }
+        }
+        std::cerr << '\\n';
+    }
     expect(ball && player &&
            ball->motion.velocity.x.lower > 0.0L &&
            player->motion.velocity.x.upper < 0.0L,
