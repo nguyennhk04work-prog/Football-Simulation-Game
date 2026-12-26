@@ -392,7 +392,7 @@ void testPlaneIntervalEventFamilyWithIntervalDuration() {
     std::cerr << "INTERVAL_DURATION_QUERY interval="
               << static_cast<int>(intervalQuery.query.status)
               << " lower=" << static_cast<int>(lowerQuery.query.status)
-              << " upper=" << static_cast<int>(upperQuery.query.status) << '\\n';
+              << " upper=" << static_cast<int>(upperQuery.query.status) << '\n';
     const auto result = stepIntervalAuthoritativeWorld(input);
     std::cerr << "INTERVAL_DURATION_DIAG status="
               << static_cast<int>(result.status)
