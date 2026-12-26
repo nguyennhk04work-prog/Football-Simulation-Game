@@ -503,14 +503,24 @@ void testPlaneNoRehitTokenIsOnePassAndColliderLocal() {
             const auto clear = raw && rad ? intervalSubtract(*raw, *rad) : std::nullopt;
             const auto vel = intervalMultiply(pl.normal.z, ballAfter->motion.velocity.z);
             const auto lin = vel ? intervalMultiply(*vel, result.time.remainingSeconds) : std::nullopt;
-            const auto poly = clear && lin ? std::optional<IntervalPolynomial>{IntervalPolynomial{{
-                *clear, *lin, {0.0L,0.0L}, {0.0L,0.0L}, {0.0L,0.0L}}}} : std::nullopt;
+            const auto acc = intervalMultiply(pl.normal.z, ballAfter->acceleration.z);
+            const auto halfAcc = acc ? intervalMultiply(*acc, {0.5L,0.5L}) : std::nullopt;
+            const auto rem2 = intervalMultiply(result.time.remainingSeconds,
+                                               result.time.remainingSeconds);
+            const auto quad = halfAcc && rem2 ? intervalMultiply(*halfAcc, *rem2) : std::nullopt;
+            const auto poly = clear && lin && quad ? std::optional<IntervalPolynomial>{IntervalPolynomial{{
+                *clear, *lin, *quad, {0.0L,0.0L}, {0.0L,0.0L}}}} : std::nullopt;
             const auto rootDiag = poly ? isolateEarliestPolynomialRoot(
                 *poly, {0.0L,1.0L}, {4096U,80U,1.0e-12L,true}) : RootIsolationResult{};
+            const auto derivDiag = poly ? derivativePolynomialInterval(*poly) : std::nullopt;
+            const auto derivRange = derivDiag ? evaluatePolynomialInterval(*derivDiag,{0.0L,1.0L}) : std::nullopt;
             std::cerr << "DIAG poly clear=[" << (clear?clear->lower:999) << "," << (clear?clear->upper:999)
                       << "] lin=[" << (lin?lin->lower:999) << "," << (lin?lin->upper:999)
+                      << "] quad=[" << (quad?quad->lower:999) << "," << (quad?quad->upper:999)
                       << "] root=" << static_cast<int>(rootDiag.status)
+                      << " processed=" << rootDiag.processedIntervals
                       << " bracket=[" << rootDiag.lower << "," << rootDiag.upper << "]"
+                      << " deriv=[" << (derivRange?derivRange->lower:999) << "," << (derivRange?derivRange->upper:999) << "]"
                       << " prefix=" << (poly?certifiesPlanePrefixMonotonicity(*poly,{rootDiag.lower,rootDiag.upper}):false);
             std::cerr << " DIAG upper-plane query="
                       << static_cast<int>(upperQuery.query.status)
