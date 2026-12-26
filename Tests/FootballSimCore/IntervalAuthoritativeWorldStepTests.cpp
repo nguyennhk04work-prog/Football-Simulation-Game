@@ -399,6 +399,34 @@ void testFirstCapsuleImpactCreatesCandidateAtSecondCapsule() {
                 secondCapsule.segmentEnd, point(0.0L, 0.0L, 0.0L),
                 secondCapsule.radius, result.time.remainingSeconds,
                 input.capsuleRootIsolationConfig);
+            std::cerr.precision(20);
+            if (!result.events.empty() && result.events[0].capsuleContact) {
+                const auto& firstContact = *result.events[0].capsuleContact;
+                const auto& n = firstContact.normal;
+                std::cerr << "DIAG first-impact absolute-time=["
+                          << result.events[0].absoluteTimeSeconds.lower << ","
+                          << result.events[0].absoluteTimeSeconds.upper << "]"
+                          << " impulse=[" << result.events[0].normalImpulse.lower
+                          << "," << result.events[0].normalImpulse.upper << "]"
+                          << " normal-x=[" << n.x.lower << "," << n.x.upper << "]"
+                          << " normal-y=[" << n.y.lower << "," << n.y.upper << "]"
+                          << " normal-z=[" << n.z.lower << "," << n.z.upper << "]\\n";
+            }
+            std::cerr << "DIAG post-first-state"
+                      << " position-x=[" << postFirstBall->motion.position.x.lower
+                      << "," << postFirstBall->motion.position.x.upper << "]"
+                      << " position-y=[" << postFirstBall->motion.position.y.lower
+                      << "," << postFirstBall->motion.position.y.upper << "]"
+                      << " position-z=[" << postFirstBall->motion.position.z.lower
+                      << "," << postFirstBall->motion.position.z.upper << "]"
+                      << " velocity-x=[" << postFirstBall->motion.velocity.x.lower
+                      << "," << postFirstBall->motion.velocity.x.upper << "]"
+                      << " velocity-y=[" << postFirstBall->motion.velocity.y.lower
+                      << "," << postFirstBall->motion.velocity.y.upper << "]"
+                      << " velocity-z=[" << postFirstBall->motion.velocity.z.lower
+                      << "," << postFirstBall->motion.velocity.z.upper << "]"
+                      << " remaining=[" << result.time.remainingSeconds.lower
+                      << "," << result.time.remainingSeconds.upper << "]\\n";
             std::cerr << "DIAG post-second-query adapter="
                       << static_cast<int>(postSecondQuery.query.status)
                       << " raw-toi=" << static_cast<int>(rawPostSecondToi.status)
