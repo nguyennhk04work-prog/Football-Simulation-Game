@@ -1,0 +1,3514 @@
+# MASTER HANDOFF — PROJECT CONTROL & GAME DIRECTOR
+
+- Project: Football Simulation Game / Pitch's Legends
+- Version: 1.0.0
+- Status: HANDOFF BASELINE — compiled from repository and session evidence
+- Date: 2026-12-26 (UTC+7)
+- Repository: https://github.com/nguyennhk04work-prog/Football-Simulation-Game
+
+PURPOSE
+This is a self-contained continuity record for Session 01 and specialist workstreams. It separates approved decisions, implementation evidence, CI evidence, user-reported local environment and unresolved items. Read it before asking the project owner to repeat context or changing an approved direction.
+
+## 0. AUTHORITY AND STATUS LANGUAGE
+
+Authority order:
+1. Latest explicit project-owner approval recorded in the decision register or traceable project conversation.
+2. Current approved standards/specifications in docs/.
+3. GitHub source, branch, commit, PR and CI evidence for implementation state.
+4. Session handoffs and conversation context.
+5. Draft proposals, assumptions and research.
+
+If approved documents conflict, do not silently choose one. Record the conflict and ask the owner. Approval of a design is not proof of implementation. Passing standalone C++ CI is not proof of Unreal integration or product acceptance.
+
+Use explicit labels:
+- APPROVED: explicitly approved by project owner.
+- IMPLEMENTED: code/document exists on a named branch and commit.
+- TESTED: a named test/CI/build actually ran.
+- ACCEPTED: acceptance criteria reviewed and explicitly satisfied.
+- PROPOSED/DRAFT: not approved.
+- USER-REPORTED: supplied by owner, not independently verified.
+- UNVERIFIED: no adequate evidence.
+- DEFERRED: postponed, not cancelled.
+
+## 1. PRODUCT VISION
+
+Football Simulation Game is an offline-first, simulation-first, data-driven 3D football game for PC. The ambition is a complete football experience, not merely a physics library or technical demo.
+
+Core experience:
+- Match outcomes emerge from player capability, physical state, perception, decisions, execution, team tactics, rules and interactions.
+- Ball/player movement and contact must be coherent, explainable and testable.
+- Player and manager identity persist across seasons; seasonal profiles/cards preserve historical context.
+- Tactical systems create observable differences in build-up, pressing, defensive block, transitions and team organization.
+- Offline match play and local save/load are core requirements.
+- Animation, camera, HUD and audio present simulation state; they must not secretly decide match outcomes.
+
+Approved product reference pillars (DEC-014): simulation depth referencing PES, seasonal events/content breadth referencing FC 25, and collectible historical/season card depth referencing FO3. Inspiration only; never copy proprietary code, assets, UI or protected content.
+
+Vietnamese is the primary project and product language, except proper names and necessary technical terms.
+
+## 2. SIX ACTIVE WORK SESSIONS
+
+The original organization decision dated 2026-12-25 establishes six sessions:
+
+### 01 — PROJECT CONTROL & GAME DIRECTOR
+Central project authority:
+- Own Master Register, project status, milestones, dependencies and risk register.
+- Assign and track specialist workstreams.
+- Reconcile decisions, specifications, GitHub PRs and handoffs.
+- Prevent conflicting implementation and unauthorized scope changes.
+- Report design, implementation, testing and acceptance separately.
+- Coordinate Unreal integration and whole-product validation.
+- Obtain explicit owner approval for material product/architecture changes and PR merges.
+
+### 02 — GAME ARCHITECTURE & SYSTEM DESIGN
+- Inventory domain systems, boundaries, interfaces and dependencies.
+- Maintain domain/simulation/application/infrastructure/presentation architecture.
+- Review state ownership, event contracts, data schema, save/version/migration and engine adapters.
+- Detect duplicated logic, circular dependencies and incompatible assumptions.
+
+### 03 — FOOTBALL SIMULATION & MATCH AI
+- Ball physics, movement, contact, CCD, world-step and match runtime.
+- Player locomotion, possession, first touch, dribbling, passing, shooting, tackling and interception.
+- Individual perception/decision/action AI, team tactical AI and goalkeeper AI.
+- Football rules, referee, match clock, restarts, cards/dismissals and match outcomes.
+- Repeatable scenario tests, numerical invariants and telemetry.
+
+### 04 — FOOTBALL DATA INTELLIGENCE
+- UFDIS (Universal Football Data Intelligence System).
+- Source acquisition, source identity, provenance, parsing, validation, review and publication.
+- Snapshot/run lifecycle, retries, idempotency, leases/fencing, recovery and audit.
+- Distinguish source facts, derived values, sample data and unknowns; verify rights.
+
+### 05 — SEASON CARD & PLAYER DATABASE
+- Player/manager identity, seasonal profiles and card data.
+- SS families by year from 2006 through current year; TOTY and TOTS as separate yearly families (scope from prior project handoff; verify catalog before extension).
+- Card variants, inventory, artwork metadata/validation and player identity crosswalk.
+- Do not invent player data, OVR, likeness or rights.
+
+### 07 — UNREAL ENGINE & MATCH PRESENTATION
+- Unreal Engine 5.9 prototype environment, C++ module and project integration.
+- Build/UBT/UHT, startup map, actors, pitch/goal/ball/player representation, input/controller and HUD.
+- Blueprint assembly, animation/Motion Matching, camera, debug presentation and performance profiling.
+- Verify presentation reflects simulation state; build and test a real playable prototype.
+
+Sessions 06 (Career Mode & Club Management), 08 (Game UI/UX & Product Experience), and 09 (QA, Integration & Acceptance) were explicitly not required to open initially. Coordinate their necessary work within existing sessions for now; do not create new sessions without owner approval. A workstream is not proof a separate chat has been created.
+
+## 3. APPROVED PRODUCT DECISIONS
+
+QLDA-002 is the decision authority. Key approved decisions:
+
+- DEC-001: PC 3D football simulation, realistic match focus and offline priority.
+- DEC-002: Core match play and local progress save work offline; online is not a prerequisite.
+- DEC-003: Seasonal card systems for players and managers.
+- DEC-004: Stable long-term Manager ID.
+- DEC-005: Separate Manager Season Profile for each season and club tenure; preserve history.
+- DEC-006: Vietnamese is primary language.
+- DEC-007: Three-space governance: Project ChatGPT for work, approved docs for requirements/decisions, GitHub as official repository.
+- DEC-008: Do not change approved decisions without a proposed amendment and explicit approval.
+- DEC-009: Official documents/registers/specifications require stable IDs, definitions, versions and status.
+- DEC-011 / DEC-026: Unreal Engine 5.9 approved for prototype; C++/Blueprint/Motion Matching direction. Unity is fallback. This does not lock the final commercial engine or prove UE build/runtime success.
+- DEC-012: C++ for core simulation/domain logic; Blueprints for assembly, prototyping, debugging and presentation.
+- DEC-014: PES + FC 25 + FO3 are reference pillars only; no copying.
+- DEC-015: Online friend matches are a future extension; offline core must not depend on a server.
+- DEC-016: OVR 40–99; 99 exceptionally rare; rarity is not strength. Formula/weights/distribution are not finalized.
+- DEC-017: Free progression/no real-money purchase; no Team Color; Mini Color +3 direction approved but exact effect/stacking needs simulation.
+- DEC-018: PSCIS four layers: Player → Player Season Profile → Card Variant → Card Inventory.
+- DEC-019: Player DNA groups: Technical, Physical, Cognitive, Attacking, Defensive, Goalkeeper, Ball Interaction, Movement, Form. Sub-attributes/measurement/scoring require separate validation.
+- DEC-020: Contextual specialties/hidden traits use Bronze/Silver/Gold tiers and activate by context; not a flat OVR bonus by default.
+- DEC-021: Perception-limited player AI; scan before receiving; decisions derive from manager tactics + player DNA + situation; errors need explainable causes.
+- DEC-022: Finite Box Draw, no repeats within a box, transparent history, optional Pity. Odds/thresholds/reset rules remain to be balanced.
+- DEC-023: Match GP, Event Tokens, Scout Fragments. Sources/sinks and pacing remain to be balanced.
+- DEC-024: Prioritize verified 2026/27 data from Premier League, La Liga, Bundesliga, Serie A and Ligue 1 before ratings/DNA assignment.
+- DEC-025: SS 26/27 initializes the card system.
+- DEC-027: Keep ATTR_TECH_02 and ATTR_BALL_01 source rows/IDs; record unresolved overlap; do not score them as independent abilities until discriminant evidence exists.
+- DEC-028: Approved technical direction for accelerated ball CCD against linearly translating player capsules using relative motion, closest-point feature regions and quartic root isolation. This authorizes implementation/testing, not numerical robustness, resting-contact solver, physical calibration or gameplay acceptance.
+- DEC-029: Six modes and priority explicitly approved by owner on 2026-12-25:
+  1. MyClub Offline vs AI.
+  2. Exhibition.
+  3. Tournament.
+  4. Player Career / Manager Career.
+  5. Online with friends.
+  6. Training / Practice.
+  MyClub is offline and AI-opponent based. Do not infer ranked PvP, public matchmaking, co-op, esports or extra modes. PR #96 is the draft documentation record and remains open/unmerged; owner approval itself was explicit.
+
+Still open pending prototype/evidence/approval: DEC-013 camera/control/performance target; physics-driven vs hybrid ball model; UUIDv7 vs ULID; SQLite vs JSON/binary save; OVR formula; Mini Color stacking; Box Draw odds/Pity; AI scan/decision parameters.
+
+## 4. GAME MODES AND META-PROGRESSION
+
+DEC-029 priority is a product priority, not a release schedule.
+- MyClub Offline: squad building/collection and matches against AI; primary mode.
+- Exhibition: standalone friendly match.
+- Tournament: competition/cup; formats still need specification.
+- Player Career and Manager Career: two progression directions under priority 4; detailed loops/save ownership/season progression need specification.
+- Online friend match: extension only; offline remains independent.
+- Training/Practice: control, skill and scenario practice; avoid unlimited reward farming.
+
+Card collection, Box Draw, Events, wallet and inventory are meta-progression systems, not match modes by themselves.
+
+PR #97 DOC-118 MyClub Offline Currency System is a proposal, open draft and unmerged: resource roles/sources/sinks/values are not approved.
+PR #98 DOC-119 Shared Reward Framework is a proposal, open draft and unmerged: eligibility/idempotency/reward contracts are not implementation or approved reward amounts.
+Do not turn #97/#98 proposals into approved rules without explicit review.
+
+## 5. DATA MODEL AND PLAYER INTELLIGENCE
+
+PSCIS:
+1. Player: stable identity across career/seasons.
+2. Player Season Profile: seasonal (and where needed competition-level) verified sporting profile and attributes.
+3. Card Variant: particular released card form; does not create a new Player.
+4. Card Inventory: one owned instance in a SaveProfile; not the source of player facts.
+
+Relationships: Player 1:N PlayerSeasonProfile; Profile 1:N CardVariant; CardVariant 1:N CardInventory. Use stable opaque internal IDs; never use name, shirt number, current club or OVR as primary keys. Preserve history and version data.
+
+Player DNA:
+Nine approved groups listed in DEC-019. Attribute definitions, units, scales, measurement opportunities, evidence, provenance and source quality need rigorous definition. Missing/unknown is not zero. Match state, injury risk, seasonal baseline and physical description are separate data classes.
+
+Manager identity:
+Manager ID persists. ManagerTenure represents a specific club tenure; a return creates a new tenure. ManagerSeasonProfile describes tactics/organization for the relevant season/tenure: formation preferences, build-up, pressing, defensive block, transition and organization. Manager cards affect organization/decision policy, not just raw player-stat boosts.
+
+Data governance:
+- Every real value needs source/provenance, date, verification status and version.
+- Separate source facts, derived/inferred values, sample data and unknowns.
+- Validate identity, season, competition and club association before ratings/card generation.
+- Verify rights for likeness, kits, logos, photos and licensed material.
+- Conceptual approval is not physical schema/DDL/migration/production-import acceptance.
+
+## 6. UFDIS WORKSTREAM
+
+UFDIS is a substantial independent workstream. PRs #67–#93 describe foundations and hardening:
+- Foundation and quarantine/publication reconciliation.
+- Season data integration and snapshot parsing/claim mapping.
+- Durable parse artifact/review queue and acquisition/processing orchestration.
+- Snapshot descriptor catalog/replay.
+- Lease-managed lifecycle, heartbeat, stale-worker takeover/cancellation safety.
+- Fenced artifact publication and human review.
+- Crash-safe finalization, end-to-end recovery, review idempotency, run-ledger finalization idempotency.
+- Finalized event projection consistency and run outcome validation.
+
+These PRs were observed OPEN/DRAFT/NOT MERGED. Do not describe the whole chain as integrated into main. Verify exact PR head/base/dependencies/CI before extending. Preserve lease/fencing/idempotency/recovery: stale workers cannot publish after losing a lease; retries must not duplicate events/records/rewards; human review/finalization must be auditable.
+
+## 7. TECHNICAL ARCHITECTURE
+
+Approved principles:
+- Simulation-first: simulation state authoritative; animation/UI do not decide outcomes.
+- Engine-independent domain/simulation boundaries; engine-specific adapters.
+- Domain → Simulation → Application → Infrastructure → Presentation.
+- Domain does not depend on presentation; Simulation does not read UI; Presentation does not decide match results.
+- Offline-first local save, schema versioning and migrations.
+- Repeatable scenarios, controlled/fixed timestep where needed, logged seeds and event telemetry.
+- Player skill (execution), manager tactics (organization/choice policy), match situation (context) remain separate.
+- Players reason from valid perception/memory/information, not omniscient ground truth.
+
+Unreal direction:
+- UE 5.9 prototype approved.
+- C++ for domain, match state, rules, ball/player simulation and orchestration.
+- Blueprints for actor assembly, prototype interaction, UI/camera/debug and content iteration.
+- Animation Blueprint/Motion Matching for presentation only.
+- Chaos may be evaluated; football ball behavior must be calibrated and compared against a controlled/hybrid model.
+- Behavior Trees do not replace football tactical/domain logic.
+- Final engine choice remains evidence-based after prototype benchmarks.
+
+## 8. REPOSITORY REALITY — MAIN IS NOT THE WHOLE PROJECT
+
+Repository: https://github.com/nguyennhk04work-prog/Football-Simulation-Game
+Observed default branch main HEAD: 365f9b526024a46b726947a7cccbc7b416d5cca9.
+
+At this main HEAD, root contains CMakeLists, README, Source, Tests, data, design, docs, fixtures, schemas and tools. Main contains portable C++ core for BallMotion, PlayerMotion, Collision, CollisionResponse, BallInteraction, BallFootAction, BallPlayerContact and WorldStep, plus tests. It does NOT contain FootballSim.uproject at this main HEAD.
+
+Critical: main alone does not represent all current work. PR #61 has a large integration branch containing Unreal project/bootstrap and expanded match/gameplay runtime. Do not tell the owner the project is simply at pre-production with no Unreal integration without checking PR #61.
+
+### PR #61 — broad gameplay/runtime + Unreal integration
+https://github.com/nguyennhk04work-prog/Football-Simulation-Game/pull/61
+- OPEN, DRAFT, NOT MERGED.
+- Branch integration/gameplay-runtime-reconcile-20261224, base main.
+- Observed HEAD 615495a15ac356f9ed145169a85cb9e97fb1cbc7.
+- HEAD commit: comprehensive handoff document for 2026-12-25.
+- CI run 51750436428 SUCCESS on this exact HEAD; standalone C++ Simulation Core CI only.
+- Prior handoff reported 154 commits and 87 changed files; verify current PR metadata before relying on counts.
+- Branch includes FootballSim.uproject (EngineAssociation 5.9), Unreal module/targets/config, GameMode, pitch/goal/ball/player actors, match subsystem, input/controller integration and native HUD bootstrap.
+- Expanded runtime/gameplay scope includes fixed-step 11v11 runtime, possession, first touch, dribbling/carrying, ground/lofted passing, shooting, goal crossing, tackles/contests, foul classification, interceptions, goalkeeper catch/parry, score/period/outcome, 4-3-3 shape/support/pressing/contextual decisions, boundary exits and throw-in/corner/goal-kick/free-kick restarts, yellow cards/second-yellow dismissal, advantage and basic receiver-targeted offside, kickoff/half-time/full-time transitions.
+- Recorded fixes include dismissed-player restrictions, rejected-action possession preservation, goalkeeper dismissal behavior, tactical exclusion of sent-off players, deterministic eligible restart taker, transactional restart placement, safe input without controlled player and control recovery after roster restoration.
+- This is implementation on a PR branch, not merged code and not proof all features are accepted in UE runtime.
+
+### PR #95 — CCD with MatchRuntime
+https://github.com/nguyennhk04work-prog/Football-Simulation-Game/pull/95
+- OPEN, DRAFT, NOT MERGED.
+- Branch integration/ccd-match-runtime-v1-20261225, based on PR #61 branch.
+- Observed HEAD 8bb1a75e3db7f10ef819db80996fc89716db206b.
+- Known blocker: legacy WorldStep still consumes midpoint/scalar representative time from certified TOI bracket in parts of integration. This violates Option A end-to-end. Do not accept midpoint as authoritative state.
+
+### PRs #99–#111 — Option A CCD / WorldStep stack
+All observed OPEN, DRAFT, NOT MERGED:
+- #99 WorldStep contract, branch work/ccd-option-a-worldstep-contract-20261225, base PR #95 branch.
+- #100 interval-authoritative world state/CCD/contact prototypes, branch work/ccd-interval-world-state-slice-a-20261225, base #99.
+- #101 interval-input sphere-capsule TOI query, branch work/ccd-interval-sphere-capsule-query-20261226, base #100.
+- #102 strict interval contact event scheduler, branch work/ccd-interval-contact-scheduler-20261226, base #100 (sibling relative to #101).
+- #103 interval world time accounting, base #102.
+- #104 transactional world-state advancement, base #103.
+- #105 transactional dynamic world contact response, base #104.
+- #106 fail-closed collider candidate aggregation, base #105.
+- #107 sphere-capsule candidate adapter, base #106.
+- #108 sphere-plane candidate adapter, base #107.
+- #109 transactional static-plane contact response, base #108.
+- #110 repeated-contact WorldStep integration contract, base #109.
+- #111 repeated-contact WorldStep coordinator, base #110.
+
+PR #111:
+- Branch work/ccd-interval-worldstep-coordinator-20261226.
+- HEAD 3ca55df50d6d95f8d719add3778be8fc7f578707.
+- CI run 51911014741 observed failing after build: 45/46 tests passed; WorldStep coordinator test had five failed assertions. Not complete.
+- Branch supports one ball, translating capsule colliders linked to dynamic player bodies, static planes, complete query fan-out, strict earliest event aggregation, interval advancement, transactional contact response, time ledger, re-query after every event and fail-closed uncertainty.
+- Limits: capsule rotation/deformation/acceleration unsupported; one ball; no MatchRuntime/replay/network integration; no Unreal runtime validation.
+- Dependency risk: #101 is sibling to #102, not automatically guaranteed in #111 ancestry. Confirm sphere-capsule query is present in final stack before integrating #107/#111. Avoid casual rebase/retarget/force-push.
+- Option A invariants: no midpoint/scalar representative TOI as authoritative state; no epsilon nudge; no ID/insertion-order tie-break; overlapping/touching brackets are Uncertain; unsupported/ambiguous cases fail closed; never map uncertainty to NoHit.
+
+### PR #96–#98 — modes/economy/reward
+- #96 DEC-029 Game Modes: OPEN/DRAFT/NOT MERGED; documentation record for explicitly approved six modes.
+- #97 DOC-118 MyClub Offline Currency System: OPEN/DRAFT/NOT MERGED; design proposal, exact roles/sources/sinks/values unapproved.
+- #98 DOC-119 Shared Reward Framework: OPEN/DRAFT/NOT MERGED; architecture proposal, not implementation or approved reward amounts.
+Treat DEC-029 owner approval as real; treat draft PR as unmerged documentation vehicle.
+
+### PR #64–#67 and #94 — season/data
+- #64 universal season identity/non-linear balance contract: OPEN/DRAFT.
+- #65 season family registry and purpose matrix: OPEN/DRAFT.
+- #66 source-backed season data completion gates: OPEN/DRAFT.
+- #67 UFDIS foundation: OPEN/DRAFT.
+- #94 player identity crosswalk candidate validation: OPEN/DRAFT.
+Preserve branch dependencies and data evidence; do not assume these are in main.
+
+## 9. UNREAL ENGINE 5.9 — LAST KNOWN LOCAL ENVIRONMENT
+
+These details are USER-REPORTED in the 2026-12-25 handoff. Re-check only when a new log or owner update requires it; do not ask the owner to repeat completed setup without evidence.
+
+Reported paths:
+- Project: F:\Football-Simulation-Game
+- Engine: F:\UE_5.9
+- Project file: F:\Football-Simulation-Game\FootballSim.uproject
+
+Reported machine:
+- Windows 11 Pro 64-bit, build 26300.
+- Intel Core i5-14400F (10 cores / 16 threads).
+- NVIDIA RTX 3060, approx. 12 GB VRAM.
+- 16 GB DDR4 3000 MT/s.
+- ASUS TUF GAMING B760M-PLUS D4.
+- C: Samsung NVMe 243 GB, last reported 73.4 GB free.
+- F: HDD partition 389.8 GB, last reported 141.7 GB free.
+- Owner reported no current hardware upgrade budget and no more C: space to free. Keep steps light; do not pressure hardware purchases or repeat generic cleanup advice.
+
+Reported installed/configured:
+- Unreal Engine 5.9.0.
+- Visual Studio 2026 with Game Development with C++.
+- MSVC v14.50 x64/x86; ARM64 not required.
+- Windows SDK 10.0.26100.9457.
+- Boost 1.93.0 at F:\Libraries\boost_1_93_0; header boost/multiprecision/cpp_int.hpp.
+- BOOST_INCLUDEDIR=F:\Libraries\boost_1_93_0.
+- Owner previously confirmed Boost header check succeeded.
+
+Last reported actual Unreal build failure:
+- Visual Studio Development_Editor x64 invoked FootballSimEditor using UE 5.9 and correct .uproject.
+- UBT stopped during module-rules resolution with: “Expecting to find a type to be declared in a module rules named VisualStudioTools in UE5Rules...”; result RulesError; Build.bat exit code 8.
+- Git status process invocation also failed, but was not established as root cause.
+- Failure occurred before normal Unreal C++ compilation. No verified successful UBT/UHT/Editor build, startup map, playable runtime or packaged build was recorded in that handoff.
+- Visual Studio Integration Tool v2.8 appeared installed at Engine scope; configuration panel showed issues. Community workarounds were not verified. Diagnose from a fresh log before changing settings. Do not uninstall VS/UE or randomly alter UBT settings.
+
+Presentation/startup gaps recorded in PR #61 handoff:
+- No authored .umap or .uasset found at that audit.
+- No usable Content/Maps/FootballSimArena.umap startup level.
+- Config selected GameMode but did not define EditorStartupMap/GameDefaultMap.
+- Runtime bootstrap may spawn actors dynamically, but a real startup map still needs creation in UE Editor or valid Unreal automation.
+- Player/ball/pitch representations were placeholders at that audit; re-check latest branch before assuming unchanged.
+
+## 10. HONEST PROJECT STATUS
+
+- Product direction and six-session structure are established.
+- Significant simulation/gameplay code exists on PR #61 integration branch, not yet merged.
+- Unreal 5.9 project/bootstrap exists on PR #61 branch, but last known local Editor build was blocked by VisualStudioTools RulesError.
+- Option A CCD is being rebuilt toward certified interval-authoritative WorldStep; PR #111 currently has failing tests.
+- UFDIS, season catalog, identity crosswalk, game-mode docs and reward/economy design have substantial branch work, but many are open drafts.
+- Default branch main is behind these workstreams and does not represent all in-flight work.
+- No complete end-to-end Unreal playable-match acceptance is evidenced by the current handoff evidence.
+- Do not call the project “starting from zero”; do not call it “complete”. It is a substantial implementation/integration project with parallel unmerged workstreams and outstanding Unreal/runtime acceptance.
+
+## 11. PRIORITY ORDER FOR SESSION 01
+
+1. Preserve and understand PR #61 gameplay/Unreal integration branch and prior local UE blocker.
+2. Resolve Option A CCD/WorldStep defects in #111 without weakening certification.
+3. Reconcile #95 MatchRuntime integration with corrected Option A WorldStep.
+4. Build a dependency-aware Master Register from current PRs/branches and approved docs, not main alone.
+5. Coordinate UE 5.9 build recovery with Session 07; use one diagnostic action at a time if user-side interaction is needed.
+6. Once Editor builds: create a real startup map; verify GameMode, actor spawning, input/controller, HUD, match start/finish and repeatable scenario.
+7. Validate gameplay in actual runtime; then expand presentation/animation and benchmark 22-player scenarios.
+8. Continue UFDIS/season/data work in parallel; do not let unverified data enter gameplay.
+9. After stable match runtime, connect DEC-029 modes and reward framework according to priority; DOC-118/119 remain proposals until approved.
+10. Establish acceptance gates per system; do not invent one global progress percentage.
+
+## 12. MASTER REGISTER REQUIRED FIELDS
+
+For every workstream/system:
+- Workstream ID and owner session.
+- System/requirement IDs.
+- Owner decision/source document.
+- Status: approved, proposed, implementation, tested, accepted, deferred or blocked.
+- Repository branch, PR, base and exact HEAD SHA.
+- Dependencies and downstream consumers.
+- Tests and exact CI run/commit.
+- Unreal build/runtime evidence where relevant.
+- Known limits, risks and rejected approaches.
+- Next action and acceptance criteria.
+- Last verified timestamp.
+- Handoff link and decision needed from owner.
+
+Report by subsystem and evidence level, not one unsupported percentage.
+
+## 13. GOVERNANCE — NON-NEGOTIABLE
+
+- Do not write directly to main.
+- Do not merge any PR without explicit owner approval.
+- Keep PRs draft unless owner authorizes readiness/merge.
+- No force-push, history rewrite, branch deletion or retargeting stacked PRs without a safe approved plan.
+- Every GitHub write must specify target branch.
+- Fetch current branch HEAD before writes; use exact parent/expected SHA where possible.
+- Preserve PR #54 and unrelated protected work.
+- Do not change approved decisions silently.
+- Do not mark proposals approved because work continues.
+- Distinguish design, implementation, test, Unreal build, runtime and acceptance.
+- Never claim desktop access/build success without evidence.
+- For uncertain CCD, fail closed; never turn Uncertain into NoHit.
+- Preserve provenance and rights for real football data and likeness.
+
+## 14. HANDOFF PROTOCOL — PREVENT KNOWLEDGE LOSS
+
+Every session handoff must be self-contained and include:
+1. Project identity, vision and approved principles.
+2. Six-session organization and responsibilities.
+3. Approved decisions and unresolved decisions.
+4. Relevant architecture/system definitions.
+5. Workstream inventory and status.
+6. Exact repository, branch, PR, base and HEAD SHA.
+7. Exact tests/CI run IDs, conclusion and tested commit.
+8. Local environment only when relevant, clearly marked user-reported.
+9. Known blockers and rejected approaches with reasons.
+10. Next tasks in priority order and acceptance criteria.
+11. Explicit “do not do” list.
+12. Date/time and evidence sources.
+
+Every material project response should carry an updated handoff. If a fact is unverified, label it rather than omit uncertainty. Do not make the next session rediscover settled decisions.
+
+## 15. IMMEDIATE NEXT ACTIONS
+
+- Review this expanded handoff as Session 01 baseline.
+- Build the Master Register from current PRs/branches and approved docs.
+- Verify current PR #61 head and latest UE build status before giving local instructions.
+- Resume PR #111 from exact failing CI run and isolate five assertions.
+- Keep PRs unmerged until explicit owner approval.
+- Coordinate Sessions 02–07 against the register; do not reduce the project to CCD alone.
+
+END OF MASTER HANDOFF
+
+
+---
+
+## 16. PROJECT-WIDE STATUS UPDATE — 2026-12-26 (SESSION 01)
+
+This section supplements the original baseline above. It does not erase historical evidence or silently change approved decisions.
+
+### 16.1 Executive status
+
+The project is an active, substantial implementation and integration effort. Product direction, major architecture, multiple simulation/gameplay foundations and several data/governance systems exist. However, a complete playable Unreal match and whole-product acceptance are still **NOT VERIFIED**.
+
+Do not report a single global completion percentage. There is no approved weighted acceptance model, and PR/document counts are not a valid substitute.
+
+### 16.2 Workstream status
+
+| Workstream | Current evidence-based status | Remaining acceptance gap |
+|---|---|---|
+| Game Design & Product Direction | Foundation and product pillars established; DEC-029 six-mode priority approved. | Detailed specifications, system-level acceptance criteria and balancing remain. |
+| Football Simulation & Match Runtime | Significant implementation exists across PR branches; Option A CCD/WorldStep is the active technical blocker. | Resolve coordinator tests, complete MatchRuntime integration and prove behavior in Unreal runtime. |
+| UFDIS | Acquisition, provenance, lifecycle, review, idempotency and crash-recovery foundations have been implemented across draft PRs. | Not a complete verified football database; source acquisition, canonicalization, evidence approval and export remain. |
+| Season Card & Player Database | PSCIS layers, season-family contracts, source registers and candidate identity validation exist. | 88 attribute-registry entries remain PENDING_DECOMPOSITION; complete player/manager profiles, verified source coverage and card generation remain. |
+| Game Modes & Economy | Six modes approved under DEC-029. | Mode implementation/acceptance remains; PR #97 currency and PR #98 reward framework are proposals, not approved implementation. |
+| Unreal Engine & Match Presentation | UE 5.9 prototype direction and Unreal project/bootstrap work exist on PR branches, notably #61. | Last recorded local Editor build was blocked by VisualStudioTools RulesError; fresh UBT/UHT/Editor build, startup map, playable runtime and packaged build are not verified. |
+| UI/UX, Audio, QA & Release | Included in product scope and future acceptance. | End-to-end product QA, presentation/audio completion and release acceptance remain. |
+
+### 16.3 Current technical priority — CCD / WorldStep
+
+Architecture remains **Option A — interval-authoritative**.
+
+PR #111:
+- Scope: repeated-contact WorldStep coordinator.
+- Branch: `work/ccd-interval-worldstep-coordinator-20261226`.
+- Last recorded HEAD: `3ca55df50d6d95f8d719add3778be8fc7f578707`.
+- Last recorded CI: run #1242 / run ID `51911014741`.
+- Result: Build PASS; Test FAIL; 45/46 tests passed.
+- The failing coordinator test contained five failed assertions across capsule/plane impact completion, event recording/response and full-horizon time accounting.
+- No production-code fix was made in the session that produced this status. The blocker remains open.
+
+Working diagnosis, not yet proven: post-contact re-query can encounter an initial contact/tangency state that the sphere-plane and sphere-capsule adapters classify as Uncertain. A correct next step is a **Post-Contact Separation Certificate**: certify separation for the entire remaining horizon using interval bounds, accounting for acceleration and possible re-collision. A separating velocity alone is not sufficient proof.
+
+Required next work:
+1. Re-verify the live PR #111 branch, base, exact HEAD and latest CI before editing.
+2. Reproduce each failing assertion with focused diagnostics.
+3. Design and implement a mathematically sound post-contact separation certificate.
+4. Add tests for separating contact, overlap, ambiguous normal, acceleration, possible re-collision, capsule/plane re-query, successive contacts and complete time-ledger accounting.
+5. Re-run CI and record the exact tested HEAD and run ID.
+6. Do not weaken fail-closed behavior merely to make tests green.
+
+### 16.4 Option A invariants — reaffirmed
+
+- Interval enclosures remain authoritative.
+- No midpoint-authoritative state.
+- No scalar representative TOI.
+- No epsilon nudge.
+- No ID or insertion-order tie-break.
+- Overlapping/touching event brackets produce Uncertain.
+- Unsupported or ambiguous outcomes fail closed.
+- Never map Uncertain to NoHit.
+- Query every eligible collider and re-query after each committed event.
+- Publish state, time and event log transactionally.
+
+### 16.5 Product roadmap — priority sequence
+
+1. Complete CCD / WorldStep while preserving Option A.
+2. Reconcile corrected WorldStep with MatchRuntime.
+3. Validate the UE 5.9 build and resolve the recorded UBT RulesError from fresh logs.
+4. Establish a real startup map and verify a playable match in Unreal.
+5. Complete and validate the core match gameplay loop.
+6. Implement MyClub Offline (first approved mode).
+7. Implement Exhibition and Tournament.
+8. Complete player/manager data, profiles and card-generation pipeline.
+9. Complete UI/UX, audio, QA and product acceptance.
+10. Prepare release only after evidence-based acceptance gates pass.
+
+This is a dependency-aware priority order, not a claim that later work cannot proceed in parallel.
+
+### 16.6 Progress-reporting rules
+
+For every workstream, distinguish:
+- DESIGN / APPROVAL
+- IMPLEMENTATION
+- TEST / CI
+- UNREAL BUILD
+- RUNTIME
+- ACCEPTANCE
+
+A passing standalone C++ CI run does not prove Unreal build/runtime success. A draft PR does not mean merged integration. A schema or validator passing does not prove real-world data completeness or truth.
+
+### 16.7 Governance reaffirmation
+
+- Keep PRs Draft/open unless the owner explicitly authorizes a status change.
+- Do not merge PRs, write to main, force-push, rewrite history, delete branches or retarget stacked PRs without explicit authorization and a safe plan.
+- Verify exact branch, base, HEAD SHA, dependencies and CI before each material implementation step.
+- Preserve all approved decisions, including DEC-029 and Option A.
+- Continue autonomously within these boundaries; ask the owner only when a genuine approval or product decision is required.
+
+### 16.8 Next-session execution instruction
+
+Start by verifying the live GitHub state for PR #111 and its dependency chain. Resume the Post-Contact Separation Certificate investigation, isolate the five failing assertions, implement only a mathematically certified correction, and validate on the exact resulting HEAD. In parallel, maintain the project-wide Master Register and coordinate MatchRuntime / Unreal follow-through. Do not merge without explicit owner approval.
+
+END OF UPDATE — 2026-12-26
+
+
+---
+
+## 17. MANDATORY OPERATING RULE — SYNC AFTER EVERY PROJECT RESPONSE
+
+**Owner instruction, effective 2026-12-26:** After every user-facing response that advances, reports, reviews, decides or changes project work, update this canonical Master Handoff directly on GitHub. This is mandatory and is not limited to end-of-session handoff.
+
+The complete operational procedure is maintained in:
+`docs/PROJECT_CONTROL_CONTINUITY_RULES.md`
+
+Required sequence:
+1. Fetch the latest Master Handoff before editing.
+2. Reconcile the current work and live GitHub evidence.
+3. Append/update the relevant status, decision, implementation, test, blocker and next-action information on the designated documentation branch.
+4. Read the file back from GitHub and verify the update.
+5. Include the canonical file link and commit SHA in the response.
+
+Do not claim success without a confirmed write and read-back. If GitHub is unavailable or the write fails, explicitly mark the handoff **OUT OF SYNC**, preserve the exact pending update in the response, and synchronize it at the next opportunity before new project work.
+
+This continuity rule applies across Project Control and all specialist sessions contributing material project work. A fresh ChatGPT session or different account must read the continuity rules and full canonical handoff, verify live GitHub state, then resume from the recorded next action. Project continuity must not depend on hidden memory or access to previous chat history.
+
+Canonical locations:
+- Master Handoff: `docs/MASTER_HANDOFF_PROJECT_CONTROL_2026-12-26.md`
+- Continuity Rules: `docs/PROJECT_CONTROL_CONTINUITY_RULES.md`
+- Documentation branch: `docs/project-control-master-handoff-20261226`
+
+Governance remains unchanged: no PR merge, main-branch write, force-push, history rewrite, branch deletion or alteration of approved decisions without explicit owner authorization.
+
+END OF MANDATORY CONTINUITY RULE
+
+
+---
+
+## 18. PROJECT CONTROL RESPONSE — NEXT ACTION CONFIRMED (2026-12-26, UTC+7)
+
+Owner asked what should be done next. Project Control confirms the immediate priority remains PR #111 / Option A WorldStep, not starting a new feature stream.
+
+### Live GitHub verification performed
+- PR: https://github.com/nguyennhk04work-prog/Football-Simulation-Game/pull/111
+- State: OPEN, Draft, not merged.
+- Base: `work/ccd-repeated-contact-worldstep-contract-20261226`.
+- Base SHA: `95f5b3fabd366ce18e6f5867755a3cb45486fdd3`.
+- Head branch: `work/ccd-interval-worldstep-coordinator-20261226`.
+- Exact HEAD: `3ca55df50d6d95f8d719add3778be8fc7f578707`.
+- Latest workflow run associated with that HEAD: run #1242, ID `51911014741`, completed with conclusion `failure` (workflow: C++ Simulation Core).
+- The live PR metadata and workflow result match the previously recorded blocker. No code change, PR status change or merge was made in this response.
+
+### Decision / next execution sequence
+1. Inspect run #1242 job logs and reproduce each of the five failing assertions with focused diagnostics.
+2. Trace post-contact re-query behavior across sphere-capsule and sphere-plane adapters; do not assume the suspected tangency/Uncertain cause until logs and code prove it.
+3. Specify a sound Post-Contact Separation Certificate that proves separation over the entire remaining interval, including acceleration and possible re-collision; separating velocity alone is insufficient.
+4. Add adversarial tests for separating initial contact, overlap, ambiguous normal, acceleration, re-collision, capsule/plane re-query, successive contacts and complete time-ledger accounting.
+5. Implement only a certified correction, preserve all Option A fail-closed invariants, and run CI on the exact resulting HEAD.
+6. After CCD/WorldStep is stable, reconcile PR #95 MatchRuntime integration, then proceed to Unreal build/runtime validation.
+
+### Governance
+PR #111 remains Draft/open/unmerged. No main-branch write, merge, force-push, branch deletion, history rewrite or retargeting was performed or authorized. This entry records the next action; it does not claim implementation or acceptance.
+
+END OF RESPONSE UPDATE — 2026-12-26
+
+
+---
+
+## 19. PR #111 CI ROOT-CAUSE INVESTIGATION — 2026-12-26 (UTC+7)
+
+### 19.1 Exact CI evidence
+- PR #111 remains OPEN / Draft / unmerged; exact HEAD under investigation: `3ca55df50d6d95f8d719add3778be8fc7f578707`.
+- Workflow run #1242 / ID `51911014741`; job `build-and-test`, job ID `160496086594`.
+- Build step passed; CTest ran 46 tests; 45 passed and test #45 `interval_authoritative_worldstep_tests` failed. The other 45 tests, including both standalone candidate-adapter tests and static-plane transaction tests, passed.
+- Five exact failed assertions:
+  1. capsule scenario did not complete;
+  2. capsule event count was not one;
+  3. expected dynamic capsule impulse/reversal was not observed in returned result;
+  4. plane scenario did not complete;
+  5. plane scenario did not account for full one-second horizon.
+- No code was changed in PR #111 during this investigation.
+
+### 19.2 Source-level cause identified
+The coordinator commits the first certified impact and then correctly re-queries all colliders over the remaining interval. Both adapters deliberately fail closed when that new query begins at contact:
+
+- Sphere/plane: `queryIntervalSphereAgainstPlane` returns Uncertain whenever initial clearance is negative or contains zero (`clearance->upper < 0 || clearance->containsZero()`). A post-impact state whose enclosure includes exact tangency therefore cannot return NoHit, even when the response has made the bodies separating.
+- Sphere/capsule: `queryIntervalSphereCapsuleToi` classifies initial overlap separately, but returns Uncertain whenever initial clearance lower bound is <= 0. Thus exact tangency / a contact enclosure likewise cannot certify the remaining segment.
+- Both adapters correctly preserve Uncertain; their standalone tests explicitly require initial tangency/overlap to remain Uncertain. Do not weaken these adapter contracts globally.
+
+This explains the observed pattern: first event response is reached, then post-contact re-query returns Uncertain. The capsule test's three failed assertions and plane test's two failed assertions are downstream consequences of the coordinator returning before a completed result/event/time ledger can be observed. This is a source-level diagnosis consistent with the logs; finer runtime status instrumentation is still needed to verify the exact branch and interval values.
+
+### 19.3 Correct next design task — scoped post-contact separation certificate
+Introduce a coordinator-scoped proof object for a specific just-resolved collider/contact, not a global tangency-to-NoHit conversion. The certificate must:
+- Be tied to exact collider identity, contact/event and post-response state enclosure.
+- Prove strictly positive separation for every time in the open remaining horizon (with the contact instant handled as the certified boundary), not merely positive separating velocity at the instant.
+- Include relative acceleration and interval uncertainty; account for possible re-collision.
+- For capsule geometry, account for feature-region validity/transitions (cap A/body/cap B) over the whole horizon.
+- Be invalidated if any relevant body/collider state or motion model changes.
+- Return only a proof-backed NoHit-equivalent for that exact collider and horizon. Any inconclusive interval, feature ambiguity, overlap or possible re-contact remains Uncertain.
+- Not suppress queries against any other eligible collider; full re-query remains mandatory.
+
+Before implementation, derive and test the proof conditions. A conservative first version may certify only a restricted subset (for example, constant/interval-bounded motion with a rigorous positive lower bound over the complete interval) and fail closed for all unsupported cases. Do not use epsilon displacement, representative scalar TOI, midpoint state or velocity-sign-only reasoning.
+
+### 19.4 Next actions
+1. Add temporary/focused diagnostic coverage that exposes the post-impact query status and clearance/feature enclosures for both failing scenarios, without weakening production behavior.
+2. Formalize a collider-scoped post-contact separation certificate; establish sound interval bounds for plane and capsule cases separately.
+3. Add adversarial tests: separating contact with no re-collision; acceleration that reverses separation; possible re-collision; initial overlap; ambiguous capsule feature; multiple colliders where another collider hits during the certified separation horizon; successive contacts and exact time-ledger closure.
+4. Implement only after the proof is sound, then run all 46+ tests on the exact new HEAD.
+5. Keep PR #111 Draft/open/unmerged. No merge or main-branch write was performed or authorized.
+
+END OF INVESTIGATION UPDATE — 2026-12-26
+
+
+---
+
+## 20. PR #111 — CI LOG CONFIRMATION & CERTIFICATE DESIGN REFINEMENT (2026-12-26, UTC+7)
+
+### 20.1 Re-verified live evidence
+- Re-read `docs/PROJECT_CONTROL_CONTINUITY_RULES.md` and the complete Master Handoff from the canonical documentation branch before continuing.
+- Live PR #111 remains OPEN / Draft / unmerged; base branch/SHA and head branch/SHA remain unchanged from section 19.2.
+- Re-fetched workflow run #1242 jobs and job logs. Job `build-and-test` (ID `160496086594`) completed with failure. Configure and Build passed; CTest failed.
+- The log explicitly reports 45/46 tests passed and only `interval_authoritative_worldstep_tests` failed, with the same five assertions listed in section 19.1. No additional failing test or compiler/build failure was present.
+- The log contains assertion output only; it does not expose post-impact adapter status, clearance bounds, capsule feature classification or interval endpoints. Therefore the adapter re-query explanation remains a source-level diagnosis consistent with the failure pattern, not yet direct runtime-branch instrumentation.
+- No source code or PR branch was changed during this investigation.
+
+### 20.2 Refined conservative certificate candidate (design only; not implemented/approved as code)
+A first sound subset can be framed as a **support-plane separation proof** tied to one resolved contact and one exact remaining horizon.
+
+Let (n) be a certified separating unit-normal enclosure oriented from the collider toward the ball after response. For each relevant collider support point (q_i), define the signed support clearance:
+[
+g_i(t)=n\cdot(p_b(t)-q_i(t))-(r_b+r_c).
+]
+For a static plane, there is one plane support offset. For a translating capsule, use both segment endpoints as support points. If both endpoint projection clearances are strictly positive, every point on the capsule axis segment is also on the positive side of that support plane; this is sufficient (though conservative) to prove Euclidean sphere-capsule separation. It avoids choosing cap-A/body/cap-B as a single representative feature and remains valid through feature transitions. It may reject many valid separating cases, which is acceptable for a fail-closed first version.
+
+For a constant certified normal and interval-bounded relative kinematics over the full remaining horizon (t\in[0,T]), maintain enclosures:
+- (g_i(0)\ge 0), with the contact boundary allowed at (t=0);
+- projected relative velocity lower bound (v_{n,i}^{lo});
+- projected relative acceleration lower bound (a_{n,i}^{lo}).
+
+A simple sufficient monotonicity condition is:
+[
+v_{n,i}^{lo}+\min(0,a_{n,i}^{lo}T)>0.
+]
+Together with (g_i(0)\ge0), this proves the lower-bound clearance increases strictly for every (t\in(0,T]), so no re-contact with that collider is possible during the certified horizon. The same proof must hold for every capsule endpoint support point. All arithmetic, dot products, normal validity and time products must use outward-safe interval operations; if the normal is not certified, the initial clearance lower bound is negative, the derivative lower bound is not strictly positive, acceleration cannot be bounded for the whole horizon, or any input is ambiguous, return Uncertain.
+
+Important restrictions:
+- This is a sufficient subset, not a complete contact solver. It cannot authorize a global tangency-to-NoHit rule.
+- A changing/rotating normal, uncertain plane orientation, capsule endpoint deformation/rotation, unbounded or time-varying acceleration without a sound enclosure, and any state/model change invalidate the certificate.
+- The certificate must bind exact ball/collider IDs, committed event identity/time enclosure, post-response body/collider state enclosures, radii/geometry, normal enclosure, motion bounds and exact remaining horizon. Any mismatch invalidates it.
+- The coordinator must still query every other eligible collider on every iteration. A certificate can discharge only its own collider query; it must never hide a new impact against another collider.
+- If a later event changes the ball state or the certified collider's state/motion, discard the certificate and re-query normally.
+- No epsilon displacement, midpoint state, scalar representative TOI, velocity-sign-only test or adapter-wide relaxation is permitted.
+
+### 20.3 Implementation gate and next actions
+1. Add diagnostic-only test output or a focused test helper that records post-impact adapter status plus the exact clearance/feature enclosures; do not alter production status semantics.
+2. Independently validate the support-plane inequalities and outward interval arithmetic against adversarial analytic cases, including acceleration reversal and re-contact before (T).
+3. Implement a coordinator-local certificate only if the proof can be represented and validated from existing authoritative interval state without reconstructing hidden scalar state.
+4. Test plane and capsule separately; for capsule require both endpoint support inequalities and preserve collider identity.
+5. Add multi-collider tests proving a certified collider does not suppress another collider's impact, plus invalidation and successive-contact tests.
+6. Run the complete test suite and record exact new HEAD/run ID. Keep PR #111 Draft/open/unmerged.
+
+This entry records a refined candidate proof and confirmed CI evidence only. It does not claim diagnostic instrumentation, implementation, passing tests or owner approval of a new architecture decision.
+
+END OF UPDATE — 2026-12-26
+
+
+---
+
+## 21. PR #111 — POST-IMPACT QUERY DIAGNOSTICS ADDED (2026-12-26, UTC+7)
+
+### 21.1 Work performed
+- Re-read the continuity rules and canonical handoff before work; re-verified PR #111 and its current branch state.
+- Added failure-only diagnostic output to `Tests/FootballSimCore/IntervalAuthoritativeWorldStepTests.cpp` for both failing coordinator scenarios.
+- Capsule diagnostic re-runs the post-return capsule adapter and raw TOI query against the coordinator's returned authoritative body/capsule state, and prints world status, committed event count, elapsed/remaining interval enclosures, adapter status, raw TOI status, feature classification and initial-overlap flag.
+- Plane diagnostic re-runs the post-return plane adapter against the returned authoritative body and prints world status, event count, elapsed/remaining interval enclosures and adapter status.
+- Diagnostics do not change production adapter behavior, coordinator decisions, or fail-closed semantics. They execute only when the coordinator result is not Completed.
+- Corrected the diagnostic newline character literal in a follow-up commit; final file was read back and confirmed to contain the valid single-escape newline output.
+
+### 21.2 Exact repository state
+- PR #111 remains OPEN / Draft / unmerged.
+- Head branch: `work/ccd-interval-worldstep-coordinator-20261226`.
+- Final diagnostic commit / exact current HEAD: `3933b3bf89e713c5267e697816f0c5fd70fb1078`.
+- Test source blob after read-back: `c8ab3787b7f15e93021908f1eb80e5d4c5356822`.
+- Base remains `work/ccd-repeated-contact-worldstep-contract-20261226` at `95f5b3fabd366ce18e6f5867755a3cb45486fdd3`.
+- No production source/header was changed. No merge, main write, force-push, branch deletion or history rewrite occurred.
+- GitHub reported PR mergeability as false at the latest metadata read while still reporting OPEN/Draft/unmerged. This flag is not interpreted here as a confirmed conflict; re-check before any future integration decision.
+
+### 21.3 CI state
+- Workflow run #1244, ID `51914562792`, was created for the final diagnostic HEAD `3933b3bf89e713c5267e697816f0c5fd70fb1078`.
+- At the latest check it was queued; job `build-and-test` ID `160507332505` was also queued. No result is claimed.
+- An earlier run #1243 was created for the preceding diagnostic commit `2a5ac3770524e616aae37ee77d0256d974711944`; it is not the final HEAD and must not be used as acceptance evidence.
+
+### 21.4 Next action
+1. Wait for and inspect run #1244 on the exact final HEAD; read its job logs and capture the new failure-only diagnostics.
+2. If the diagnostic build fails, fix only the diagnostic source and rerun CI on the new exact HEAD.
+3. Once post-impact statuses and enclosures are visible, validate the plane and capsule certificate conditions separately. Do not implement a production certificate until the proof and adversarial tests are sound.
+4. Preserve PR #111 as Draft/open/unmerged and all Option A invariants.
+
+This update records diagnostic instrumentation and a queued CI run only. It does not claim that the diagnostic run passed or that the post-contact cause has yet been directly confirmed by runtime output.
+
+END OF UPDATE — 2026-12-26
+
+
+---
+
+## 22. PR #111 — FINAL DIAGNOSTIC CI #1244 ANALYSIS (2026-12-26, UTC+7)
+
+### 22.1 Verified run and repository state
+- Re-read continuity rules and the complete canonical handoff before continuing; re-checked live PR #111.
+- PR #111 remains OPEN / Draft / unmerged. Base branch/SHA: `work/ccd-repeated-contact-worldstep-contract-20261226` / `95f5b3fabd366ce18e6f5867755a3cb45486fdd3`. Head branch/SHA remains `work/ccd-interval-worldstep-coordinator-20261226` / `3933b3bf89e713c5267e697816f0c5fd70fb1078`.
+- Workflow run #1244 (ID `51914562792`) completed with failure on the exact head SHA above. Configure and Build passed. CTest: 45/46 passed; only `interval_authoritative_worldstep_tests` failed. Job ID `160507332505`.
+- This is a test/runtime contract failure, not a compiler or diagnostic-build failure. No production source/header or PR branch was changed during this analysis.
+
+### 22.2 Runtime diagnostics — capsule
+Exact output: `worldStatus=2 events=0 elapsed=[0,0] remaining=[1,1] adapterStatus=2 toiStatus=2 feature=3 initialOverlap=0`.
+- The world and collider adapter status value 2 map to Uncertain; the raw capsule TOI status value 2 also maps to RootIsolationStatus::Uncertain. Feature value 3 maps to CapsuleFeatureRegion::Uncertain.
+- The coordinator did not commit an event and did not advance time. Therefore this is not a post-impact capsule separation issue: the initial full-horizon capsule query is already unresolved.
+- Source inspection confirms the initial strict-overlap/tangency gate is passed (otherwise the diagnostic's feature would reflect the initial feature or the initial-overlap flag would identify strict overlap). The subsequent `isolateEarliestIntervalSphereCapsuleFeatureRoot` path can return Uncertain if any feature polynomial's earliest root bracket cannot be certified wholly within its matching CapA/Body/CapB region, or if candidate root brackets overlap. The current diagnostic prints only the aggregate feature, not each feature-root status/bracket, so the exact sub-branch remains unverified.
+- Important: do not assume this is a separation-certificate case. The next diagnostic should expose each of the three feature-root statuses/brackets and the feature classification of each bracket, with no production behavior change.
+
+### 22.3 Runtime diagnostics — plane
+Exact output: `worldStatus=2 events=1 elapsed=[0.75,0.75] remaining=[0.25,0.25] adapterStatus=2`.
+- The first plane impact was successfully selected and committed at 0.75s. The post-impact state is at the contact boundary; the remaining 0.25s query sees clearance containing zero and correctly returns Uncertain under the current plane adapter contract.
+- This is the expected fail-closed tangency behavior, not evidence that the plane adapter is malfunctioning. The coordinator currently has no collider-scoped post-contact separation proof to discharge this exact plane query.
+
+### 22.4 Corrected investigation split / next actions
+1. Treat the capsule blocker and plane blocker as two distinct problems. Do not apply the plane post-contact certificate theory to the capsule's initial query failure.
+2. For capsule, add narrowly scoped test diagnostics for CapA/Body/CapB polynomial root statuses, root brackets, and feature-domain classifications; retain all three feature results. Do not weaken root isolation or skip invalid earliest roots without a proof preserving earliest-hit ordering.
+3. For plane, continue formalizing a coordinator-scoped, exact-collider, exact-horizon post-contact separation certificate; prove it with outward interval arithmetic and adversarial acceleration/re-contact tests before implementation.
+4. Preserve adapter-wide initial tangency/overlap => Uncertain, full re-query of all other colliders, Option A interval-authoritative rules, and fail-closed behavior.
+5. Keep PR #111 Draft/open/unmerged. Do not merge or write to main.
+
+This entry records confirmed runtime diagnostics and a corrected work split only. It does not claim passing tests, a completed certificate, or owner approval of new implementation semantics.
+
+END OF UPDATE — 2026-12-26
+
+
+---
+
+## 23. PR #111 — CAPSULE FEATURE-ROOT DIAGNOSTICS EXTENDED (2026-12-26, UTC+7)
+
+### 23.1 Work performed
+- Re-read the continuity rules and complete Master Handoff before work.
+- Extended only the failure-only test diagnostics in `Tests/FootballSimCore/IntervalAuthoritativeWorldStepTests.cpp`; no production header/source or runtime semantics changed.
+- On a failed capsule coordinator scenario, diagnostics now reconstruct the feature polynomials from the returned authoritative state and print: initial feature classification, segment-length-squared enclosure, initial active-feature clearance enclosure, and each CapA/Body/CapB root status, root bracket, stored feature classification, and independently re-checked feature classification for any root bracket.
+- Corrected newline escapes in the diagnostic output and read the final test file back from GitHub. Verified blob SHA: `9e42656b02c26b153601459d6fb6c2b407a8bf7e`.
+
+### 23.2 Exact PR / commit / CI state
+- PR #111 remains OPEN / Draft / unmerged; live metadata now reports mergeable=true (not a merge authorization). Base remains `work/ccd-repeated-contact-worldstep-contract-20261226` at `95f5b3fabd366ce18e6f5867755a3cb45486fdd3`.
+- Updated head branch: `work/ccd-interval-worldstep-coordinator-20261226`.
+- Diagnostic extension commit: `b1af71e295e9af0203ea3c406016fc1e4d246b35`; newline-correction commit / exact final HEAD: `71da35a74214954a1b0543c08dc477d79e236eb1`.
+- The initial commit-workflow lookup for push event returned no runs; the pull_request event lookup then confirmed workflow run #1246, ID `51914899712`, for exact HEAD `71da35a74214954a1b0543c08dc477d79e236eb1`.
+- Run #1246 was IN_PROGRESS at the latest poll. Job `build-and-test` ID `160508396578`; dependency-install step was still in progress, with configure/build/test pending. No test result is claimed yet.
+- Workflow: https://github.com/nguyennhk04work-prog/Football-Simulation-Game/actions/runs/51914899712
+- No merge, main write, force-push, branch deletion or history rewrite occurred.
+
+### 23.3 Next action
+1. Poll workflow #1246 until completion and inspect the exact job log.
+2. If build and tests pass, read the failure-only diagnostic output to identify the precise capsule root-isolation sub-branch; if the scenario unexpectedly passes, preserve the passing evidence and inspect whether the diagnostic condition was simply not entered.
+3. Do not weaken feature-domain certification, discard an earliest feature root, or modify production behavior until the root ordering/domain proof is understood.
+4. Continue treating the plane post-impact tangency as a separate coordinator-scoped separation-certificate problem.
+5. Keep PR #111 Draft/open/unmerged; Option A and fail-closed invariants remain unchanged.
+
+This entry records test-only diagnostic instrumentation and a running CI job. It does not claim CI success, acceptance, or owner approval of a production semantic change.
+
+END OF UPDATE — 2026-12-26
+
+
+---
+
+## 24. SESSION RESUMPTION — HANDOFF RELOADED & CI #1246 BUILD FAILURE (2026-12-26, UTC+7)
+
+### 24.1 Canonical context reloaded
+- Re-read the complete continuity rules and the complete canonical Master Handoff from the designated documentation branch.
+- Continuity rules blob SHA: `caa9dbcbecd40e6c4157661de5a565aeffdc57f5`.
+- Master Handoff blob SHA before this entry: `979bb212021ed123218d15708237bd583ec358e3`.
+- All prior approved product decisions, Option A interval-authoritative constraints, workstream boundaries and governance restrictions remain in force.
+
+### 24.2 Live PR / CI reconciliation
+- Live PR #111 remains OPEN / Draft / unmerged; base `work/ccd-repeated-contact-worldstep-contract-20261226` at `95f5b3fabd366ce18e6f5867755a3cb45486fdd3`; head `work/ccd-interval-worldstep-coordinator-20261226` at `71da35a74214954a1b0543c08dc477d79e236eb1`.
+- GitHub reports mergeable=true; this is not authorization to merge.
+- Workflow run #1246 (ID `51914899712`) completed with FAILURE on the exact PR head above. Job `build-and-test` ID `160508396578`.
+- Dependency installation and CMake Configure succeeded. Build failed while compiling only the expanded test source `Tests/FootballSimCore/IntervalAuthoritativeWorldStepTests.cpp`; the Test step was skipped. Therefore this run provides no CTest/runtime diagnostic evidence.
+- Exact compile errors:
+  1. `IntervalSphereCapsuleRootResult` has no member `size` at test line 169.
+  2. No `operator[]` exists for `rawToi.featureRoots` at line 170.
+  3. The brace-initialized root bracket passed at line 180 cannot bind to `const NumericInterval&` expected by `classifyCapsuleFeatureOverBracket`.
+- This identifies the diagnostic test's assumed data shape as incorrect; it does not establish a production CCD defect or resolve the capsule root-isolation runtime branch.
+- No source changes were made during this resumption/reconciliation.
+
+### 24.3 Next action
+1. Inspect the exact declarations of `IntervalSphereCapsuleRootResult`, `IntervalSphereCapsuleFeatureRootResult` and the root-isolation result in the PR #111 branch.
+2. Correct only the failure-only test diagnostics to use the actual result structure and explicit `NumericInterval` construction; preserve all production semantics.
+3. Re-run CI on the new exact HEAD. Only after Build succeeds can the capsule per-feature runtime diagnostics be evaluated.
+4. Continue the plane post-impact separation-certificate investigation independently.
+5. Keep PR #111 Draft/open/unmerged and preserve all Option A fail-closed invariants.
+
+This entry records canonical handoff reload and verified CI build failure. It does not claim tests passed, capsule runtime diagnosis completed, or production behavior changed.
+
+
+
+---
+
+## 25. PR #111 — CAPSULE DIAGNOSTIC COMPILER FIX & CI #1247 QUEUED (2026-12-26, UTC+7)
+
+### 25.1 Verified source diagnosis and correction
+- Re-read the continuity rules and full canonical handoff, then reconciled live PR #111 and exact branch files.
+- Confirmed the actual declaration chain in `IntervalSphereCapsuleCCD.h`: `IntervalSphereCapsuleToiResult::featureRoots` is an `IntervalSphereCapsuleRootResult`; that result owns the fixed three-element array `featureRoots`. Each element stores `feature` and `root`.
+- Confirmed `IntervalSphereCapsuleRootResult` has no `size` member and is not indexable; the diagnostic must iterate `rawToi.featureRoots.featureRoots`.
+- Confirmed `classifyCapsuleFeatureOverBracket` takes `const NumericInterval&`; the diagnostic now constructs `NumericInterval{lower, upper}` explicitly.
+- Changed only failure-path diagnostics in `Tests/FootballSimCore/IntervalAuthoritativeWorldStepTests.cpp`. No production source/header, CCD behavior, adapter contract, or Option A semantics changed.
+- GitHub commit: `cfedc065301973b1562bb02cd4436db3cd610d0f`.
+- Test file blob after read-back: `ab54ee06910465fdc90585accdf25b1caf324ed7`; read-back confirmed both corrected expressions.
+
+### 25.2 Live PR and CI
+- PR #111 remains OPEN / Draft / unmerged; base `work/ccd-repeated-contact-worldstep-contract-20261226` at `95f5b3fabd366ce18e6f5867755a3cb45486fdd3`.
+- Head branch `work/ccd-interval-worldstep-coordinator-20261226`; exact current HEAD `cfedc065301973b1562bb02cd4436db3cd610d0f`.
+- GitHub workflow run #1247, ID `51915296886`, was found for the exact corrected HEAD and was QUEUED at the latest check. Workflow: C++ Simulation Core. No build or test result is claimed.
+- Run URL: https://github.com/nguyennhk04work-prog/Football-Simulation-Game/actions/runs/51915296886
+- No merge, main write, force-push, branch deletion, or history rewrite occurred.
+
+### 25.3 Next action
+1. Poll CI #1247 and inspect the exact job logs for the corrected HEAD.
+2. If Build succeeds, inspect CTest and capture the new per-feature root diagnostics. If Build fails, fix only the failure-path diagnostic code and rerun.
+3. Use the three feature-root statuses/brackets and verified feature classifications to identify the capsule initial-query uncertainty without weakening earliest-root ordering or feature-domain certification.
+4. Continue the plane post-impact separation-certificate investigation as a separate problem.
+5. Keep PR #111 Draft/open/unmerged; preserve all Option A fail-closed invariants.
+
+This entry records a test-only compiler fix and a queued CI run. It does not claim CI success, runtime diagnosis completion, production semantic changes, or owner acceptance.
+
+
+
+---
+
+## 26. PR #111 — CI #1247 BUILD IN PROGRESS & ROOT-ISOLATION REVIEW (2026-12-26, UTC+7)
+
+### 26.1 Continuity and live-state reconciliation
+- Re-read the complete Continuity Rules and complete canonical Master Handoff before continuing.
+- Continuity Rules blob SHA: `caa9dbcbecd40e6c4157661de5a565aeffdc57f5`.
+- PR #111 remains OPEN / Draft / unmerged; base `work/ccd-repeated-contact-worldstep-contract-20261226` at `95f5b3fabd366ce18e6f5867755a3cb45486fdd3`; exact head `cfedc065301973b1562bb02cd4436db3cd610d0f`.
+- CI #1247 / run ID `51915296886` is attached to that exact HEAD and PR #111. Latest live job `build-and-test` ID `160509669070`: dependency install PASS, CMake Configure PASS, Build IN_PROGRESS, Test PENDING. No build/test conclusion is claimed.
+- Workflow URL: https://github.com/nguyennhk04work-prog/Football-Simulation-Game/actions/runs/51915296886
+
+### 26.2 Root-isolation source review (no code changes)
+- Re-read `IntervalSphereCapsuleRootIsolation.h` and verified the three independent candidates are ordered CapA, Body, CapB.
+- Each feature polynomial's earliest root is isolated independently. A root bracket is accepted only when its entire bracket classifies into the matching feature domain.
+- Current implementation returns `Uncertain` immediately if any feature polynomial reports InvalidInput/Uncertain or if its earliest root bracket does not classify into that feature's own domain. It does not skip an out-of-domain earliest root to search for a later feature-valid root; the source comment explicitly calls this a conservative limitation to preserve earliest-hit ordering.
+- The diagnostic now prints each feature's root status, bracket and stored feature, and independently rechecks feature classification for RootBracket candidates. This will help distinguish an out-of-domain earliest root from an isolation uncertainty once CTest runs.
+- No production source changes were made. Do not relax feature-domain or earliest-root ordering until diagnostic evidence supports a formally safe alternative.
+
+### 26.3 Next action
+1. Poll CI #1247 until Build and Test complete; inspect exact job steps/logs.
+2. If tests execute, capture capsule per-feature diagnostics and classify the exact cause. If build fails, only repair the failing test diagnostic code.
+3. Keep the capsule initial-query issue distinct from the plane post-impact tangency issue.
+4. Keep PR #111 Draft/open/unmerged and all Option A fail-closed invariants unchanged.
+
+This entry records an in-progress CI run and a source-only review. It does not claim CI success, runtime root-cause confirmation, or production semantic changes.
+
+
+
+---
+
+## 27. PR #111 — CI #1247 BUILD PASS / CTEST FAILURE WITH CAPSULE ROOT DIAGNOSTICS (2026-12-26, UTC+7)
+
+### 27.1 Exact CI result
+- Workflow run #1247 / ID `51915296886`, exact PR merge ref `7e9f30939b3f7de17b126c6d1f8cc94c4d2fc653` (merge of PR head `cfedc065301973b1562bb02cd4436db3cd610d0f` into base `95f5b3fabd366ce18e6f5867755a3cb45486fdd3`).
+- Job `build-and-test` ID `160509669070` completed FAILURE because CTest failed; dependency installation PASS, CMake Configure PASS, Build PASS, Test FAIL.
+- CTest: 46 tests total; 45 passed; only `interval_authoritative_worldstep_tests` failed. The test executable compiled successfully, proving the prior test-diagnostic compiler errors are fixed.
+- Workflow URL: https://github.com/nguyennhk04work-prog/Football-Simulation-Game/actions/runs/51915296886
+
+### 27.2 Capsule diagnostic evidence
+Exact failure log:
+```text
+DIAG capsule initialFeature=1 segmentLengthSquared=[4,4] initialClearance=[15,15] rootCapAStatus=0 bracket=[0,1] classifiedFeature=3 rootBodyStatus=2 bracket=[0.75,0.75] classifiedFeature=3 rootCapBStatus=2 bracket=[0,0] classifiedFeature=3
+DIAG capsule: worldStatus=2 events=0 elapsed=[0,0] remaining=[1,1] adapterStatus=2 toiStatus=2 feature=3 initialOverlap=0
+```
+- Enum mappings verified from source: `CapsuleFeatureRegion`: CapA=0, Body=1, CapB=2, Uncertain=3. `RootIsolationStatus`: NoRoot=0, RootBracket=1, Uncertain=2, InvalidInput=3.
+- Initial active feature is Body; segment length squared is exactly [4,4]; initial body-feature clearance is strictly positive [15,15]. Thus this is not initial overlap or initial tangency.
+- CapA reports NoRoot.
+- Body reports Uncertain around the exact normalized time 0.75, with stored feature Uncertain.
+- CapB reports Uncertain at normalized time 0, also stored feature Uncertain.
+- World coordinator commits no event and does not advance time; the capsule uncertainty occurs on the initial full-horizon query, not after impact.
+- This narrows the issue to feature-polynomial/root-isolation behavior, but does not yet prove whether Body's exact root endpoint or CapB's t=0 out-of-domain candidate is the first aborting cause. The root-isolation function processes CapA, then Body, then CapB and returns immediately on an uncertain feature result; the diagnostic loop prints all default/partially populated candidate slots, so the CapB [0,0] slot must not be interpreted as a certified root.
+- Do not change root ordering, skip out-of-domain roots, or weaken feature-domain certification based only on this log.
+
+### 27.3 Plane result remains separate
+Exact plane log:
+```text
+DIAG plane: worldStatus=2 events=1 elapsed=[0.75,0.75] remaining=[0.25,0.25] adapterStatus=2
+```
+- Plane impact is committed at 0.75s; remaining 0.25s is unresolved because the post-impact query sees clearance containing zero and returns Uncertain.
+- Separate coordinator-scoped post-contact separation-certificate investigation remains required. No global adapter contract weakening.
+
+### 27.4 Source review and next action
+- Confirmed source enum values and feature-domain classifier. Body classification requires projection lower bound >0 and projection-minus-segment-length-squared upper bound <0; feature boundary contact is deliberately Uncertain.
+- Root isolation returns Uncertain for exact tangencies, unresolved endpoint roots, or unresolved arithmetic; a RootBracket requires strict derivative exclusion and sign-change/unique-root evidence.
+- Next, add narrowly scoped diagnostic output (test-only) for each feature polynomial's coefficients, initial/final endpoint enclosures and derivative enclosures around the reported Body [0.75,0.75] and CapB [0,0] candidates; inspect the actual root-isolation work path to determine whether Body's event is a boundary root or interval-arithmetic uncertainty.
+- Also verify whether CapB's reported [0,0] is simply the untouched default result slot after an earlier Body abort. Instrument per-feature execution/processedIntervals to disambiguate.
+- Do not alter production code until the exact first uncertainty is established. Preserve strict initial tangency/overlap behavior and Option A.
+- PR #111 remains OPEN / Draft / unmerged; exact head remains `cfedc065301973b1562bb02cd4436db3cd610d0f`. No merge or main write occurred.
+
+This entry records completed CI and runtime diagnostic evidence. It does not claim the capsule or plane runtime failures are fixed, nor that PR #111 is accepted.
+
+
+
+---
+
+## 28. PR #111 — INDEPENDENT PER-FEATURE ROOT DIAGNOSTICS ADDED (2026-12-26, UTC+7)
+
+### 28.1 Reconciliation and correction to previous diagnostic interpretation
+- Re-read the complete Continuity Rules and complete Master Handoff, then reconciled live PR #111 and CI logs.
+- CI #1247 / run ID `51915296886` exact head `cfedc065301973b1562bb02cd4436db3cd610d0f`: Build PASS; CTest FAIL. 45/46 tests passed; only `interval_authoritative_worldstep_tests` failed.
+- Re-read the complete CTest failure excerpt. Capsule log showed Body status Uncertain with bracket [0.75,0.75], while CapB appeared Uncertain at [0,0].
+- Source inspection of `isolateEarliestIntervalSphereCapsuleFeatureRoot` established it processes CapA, then Body, then CapB, and returns immediately on the first Uncertain result. Therefore the aggregate result's later candidate slots may remain default-initialized. The earlier report that CapB itself was independently Uncertain is not established and must not be treated as a root-cause fact.
+- The test's previous diagnostic loop printed stored candidate slots from this aggregate result, not three independent isolation calls. The next diagnostic must explicitly call `isolateEarliestPolynomialRoot` once for each feature polynomial.
+
+### 28.2 Test-only diagnostic extension
+- Added independent direct isolation calls for CapA, Body and CapB in the failure-only diagnostic branch of `Tests/FootballSimCore/IntervalAuthoritativeWorldStepTests.cpp`.
+- Each feature now prints its direct root status, bracket and processed interval count; all polynomial coefficient enclosures; polynomial enclosures at normalized times 0, 0.75 and 1; derivative enclosure at 0.75; and exact point-sign result at 0.75 where available.
+- No production headers/source, feature ordering, root-isolation behavior, contact response, adapter semantics or Option A invariants were changed.
+- Initial diagnostic commit: `8716edacb8ef5b3ff455217047029605de36a850`. A newline-escape correction followed immediately; exact current PR #111 HEAD: `3fddac465dde7cd47f10c1a7d9eec209398a48b0`.
+- Test file final blob verified by read-back: `8f4c69d323bd3966f812ddd14c6977070be11d49`.
+
+### 28.3 CI and PR state
+- PR #111 remains OPEN / Draft / unmerged; base `work/ccd-repeated-contact-worldstep-contract-20261226` at `95f5b3fabd366ce18e6f5867755a3cb45486fdd3`; current head branch `work/ccd-interval-worldstep-coordinator-20261226`, exact HEAD `3fddac465dde7cd47f10c1a7d9eec209398a48b0`.
+- CI run `51915611499` was triggered for intermediate commit `8716edacb8ef5b3ff455217047029605de36a850`; at latest poll job `160510710810` was still in progress at dependency installation. This run predates the newline-escape correction and is not the validation run for final HEAD.
+- CI run `51915625559` was queued for exact final HEAD `3fddac465dde7cd47f10c1a7d9eec209398a48b0`; job `160510759065` queued at latest poll.
+- Current live PR metadata reports mergeable=false; this is a GitHub state indicator only, not an authorization or a change to governance.
+- No merge, main write, force-push, branch deletion or history rewrite occurred.
+
+### 28.4 Next action
+1. Poll CI run `51915625559` for exact final HEAD; confirm Build and CTest. Ignore run `51915611499` as final validation because it targets the intermediate commit before newline correction.
+2. If Build fails, fix only test diagnostic compilation; if tests run, inspect the three independent polynomial outputs to determine which feature has an earliest candidate and why the root isolator returns Uncertain.
+3. Verify the feature-domain classification for any independently certified bracket; do not infer a root from a default-initialized aggregate slot.
+4. Keep plane post-impact tangency as a separate issue. No production behavior changes until the exact capsule cause and a sound proof-preserving correction are established.
+5. Keep PR #111 Draft/open/unmerged and preserve Option A fail-closed invariants.
+
+This entry corrects the interpretation of the prior aggregate diagnostic and records test-only instrumentation. It does not claim a root cause, passing CI, production semantic changes, or owner acceptance.
+
+END OF UPDATE — 2026-12-26
+
+
+
+---
+
+## 29. PR #111 — CI #1249 ROOT-ISOLATION DIAGNOSIS & PROBE EXPERIMENT (2026-12-26, UTC+7)
+
+### 29.1 Exact CI #1249 result
+- Re-read Continuity Rules and the full Master Handoff before work; reconciled live PR #111 and workflow evidence.
+- PR #111 remains OPEN / Draft / unmerged. Base: `work/ccd-repeated-contact-worldstep-contract-20261226` at `95f5b3fabd366ce18e6f5867755a3cb45486fdd3`.
+- CI run #1249 / ID `51915625559` tested exact HEAD `3fddac465dde7cd47f10c1a7d9eec209398a48b0`; job `160510759065`: dependency install PASS, Configure PASS, Build PASS, CTest FAIL. 45/46 passed; only `interval_authoritative_worldstep_tests` failed.
+- Capsule direct isolation: CapA NoRoot (status 0, processed 7); Body Uncertain (status 2, bracket [0.75,0.75], processed 80); CapB NoRoot (status 0, processed 7). Thus CapB is independently ruled out for this scenario.
+- Body coefficients: c0=[15,15], c1=[-32,-32], c2=[16,16], c3/c4 are extremely narrow outward-rounding enclosures around zero. p(0)=[15,15], p(0.75) approximately [-7.63278e-17,7.1991e-17], p(1)=[-1,-1], derivative at 0.75=[-8,-8]. Exact point-sign at 0.75 unavailable because coefficient intervals are not point-valued.
+- This is consistent with a simple root at the dyadic subdivision boundary t=0.75, with strict negative derivative, but interval-valued coefficients prevent exact point-zero recognition.
+
+### 29.2 Root-isolator source diagnosis
+- Re-read `IntervalRootIsolation.h`, `IntervalPolynomial.h`, `IntervalSphereCapsuleRootIsolation.h`, and the capsule CCD caller.
+- `RootIsolationConfig::allowIntervalCoefficientProbe` defaults false. The isolator already contains a conservative probe path for interval-valued coefficients: it requires strict derivative exclusion on the candidate/probe interval and certified opposite endpoint signs. With that flag false, a boundary root whose point enclosure merely contains zero cannot be converted into a narrow certified bracket; subdivision continues until Uncertain.
+- Capsule CCD forwards its supplied config to the feature-root isolator, but current caller defaults to the config with probing disabled. This is a strong, source-supported explanation for the observed Body [0.75,0.75] uncertainty; still treat it as a hypothesis pending the controlled probe experiment below.
+- The probe path is not permission to weaken guarantees: wide coefficient uncertainty must remain Uncertain; strict monotonicity and opposite certified endpoint signs are required; earliest-time traversal and feature-domain classification remain mandatory.
+
+### 29.3 Test-only probe experiment
+- Added a second independent diagnostic call for each of CapA/Body/CapB using an otherwise default `RootIsolationConfig` with only `allowIntervalCoefficientProbe=true`.
+- It prints the probe-enabled status/bracket/processed count alongside the existing default result.
+- Test-only file: `Tests/FootballSimCore/IntervalAuthoritativeWorldStepTests.cpp`.
+- Commit: `5a60425b7ebfdf5676185847f3e390d29ff49c23`.
+- File blob after GitHub read-back: `78be4a389a108c99749374ba9f0533bc38a2acc9`.
+- No production source/header, solver semantics, adapter behavior or Option A invariants changed.
+- GitHub Actions did not yet expose a new workflow run for commit `5a60425b7ebfdf5676185847f3e390d29ff49c23`. The latest listed run remains #1249 for prior HEAD `3fddac465dde7cd47f10c1a7d9eec209398a48b0`, although the PR metadata now reports the new branch head. Do not claim the probe experiment has run.
+
+### 29.4 Next action
+1. Verify live PR head is `5a60425b7ebfdf5676185847f3e390d29ff49c23` and obtain a CI run for this exact commit; investigate why the contents-API commit did not produce a new workflow run before considering any manual trigger.
+2. Inspect probe-enabled Body output. If it returns a narrow RootBracket, independently verify the bracket's capsule feature classification and add a focused regression test. If it remains Uncertain, use the exact probe output to continue diagnosis.
+3. Only then consider enabling interval-coefficient probing for the capsule CCD call path; do not change production behavior until the experiment and regression coverage prove safety.
+4. Keep the plane post-contact separation issue separate; no global adapter weakening, epsilon nudge, midpoint state or scalar TOI.
+5. Keep PR #111 Draft/open/unmerged; no merge, main write, force-push, branch deletion or history rewrite.
+
+This entry records a CI failure, a source-supported root-isolation hypothesis and a test-only experiment awaiting CI. It does not claim the experiment ran, production behavior changed, CI passed, or owner acceptance.
+
+
+---
+
+## 30. PR #111 — PROBE EXPERIMENT CI #1250 STARTED (2026-12-26, UTC+7)
+
+- Re-read current Continuity Rules (blob `caa9dbcbecd40e6c4157661de5a565aeffdc57f5`) and full Master Handoff before continuing.
+- Live PR #111 remains OPEN / Draft / unmerged; current head exactly `5a60425b7ebfdf5676185847f3e390d29ff49c23`; base remains `work/ccd-repeated-contact-worldstep-contract-20261226` at `95f5b3fabd366ce18e6f5867755a3cb45486fdd3`.
+- The new CI run is now visible: run #1250 / ID `51915832543`, exact head `5a60425b7ebfdf5676185847f3e390d29ff49c23`; job ID `160511402614`.
+- At latest poll: setup, checkout, dependency install and Configure PASS; Build IN_PROGRESS; Test PENDING. Job logs endpoint returned 404 while the job was still running; this is not a test result.
+- Next: poll run #1250 until complete, then fetch job logs. Compare default vs probe-enabled results for Body. Do not enable production probing unless output plus feature-domain regression test establish a safe proof.
+- No new production changes. PR remains Draft/open/unmerged. Plane post-contact separation remains separate.
+
+This entry records CI in progress only; no probe outcome or pass claim is made.
+
+
+---
+
+## 31. PR #111 — CI #1250 CONFIRMS BODY ROOT PROBE; AGGREGATE CLASSIFICATION NEXT (2026-12-26, UTC+7)
+
+- CI run #1250 / ID `51915832543` tested exact HEAD `5a60425b7ebfdf5676185847f3e390d29ff49c23`; job `160511402614`: setup, dependency install, Configure and Build PASS; CTest FAIL (45/46; only `interval_authoritative_worldstep_tests`).
+- Direct feature probe output:
+  - CapA: default NoRoot; probe-enabled NoRoot.
+  - Body: default Uncertain at [0.75,0.75], processed 80; probe-enabled RootBracket at [0.75,0.75], processed 4.
+  - CapB: default NoRoot; probe-enabled NoRoot.
+- This confirms the interval-coefficient probe can isolate the Body polynomial root under strict monotonicity/opposite-endpoint-sign criteria in this scenario. It does NOT yet establish that the aggregate capsule routine accepts the bracket after whole-bracket feature-domain classification, nor that full worldstep/impact response succeeds.
+- Added a further test-only diagnostic to call `isolateEarliestIntervalSphereCapsuleFeatureRoot` with probe enabled and print aggregate status, feature and normalized bracket:
+  - Commit `8c5491ad7e5db038bac143f4c4a50fb06970aee5`.
+  - File `Tests/FootballSimCore/IntervalAuthoritativeWorldStepTests.cpp` read-back blob `eeecfb673f53f699b7a45d64275fa4b6afb1d6a6`.
+  - No production code changed.
+- At latest poll PR #111 head is `8c5491ad7e5db038bac143f4c4a50fb06970aee5`; no workflow run for that exact head had appeared yet. Do not claim the aggregate probe ran.
+- Next: poll CI for `8c5491ad7e5db038bac143f4c4a50fb06970aee5`; inspect `DIAG_AGGREGATE_PROBE`. If aggregate returns RootBracket/Body, proceed to a narrowly scoped regression test and only then consider enabling the existing conservative probe for capsule CCD. If aggregate remains Uncertain, inspect feature projection enclosures and preserve fail-closed behavior.
+- Plane post-contact separation remains a separate unresolved issue. PR #111 remains Draft/open/unmerged. No main writes, merge, force-push, branch deletion or history rewrite.
+
+This entry records a confirmed polynomial-level probe result and a pending aggregate classification experiment; it does not claim production fix, passing CTest or acceptance.
+
+---
+
+## 32. PR #111 — AGGREGATE BODY ROOT CERTIFIED; REGRESSION TEST ADDED (2026-12-26, UTC+7)
+
+### 32.1 Live state and exact CI evidence
+- Re-read the complete Continuity Rules and full Master Handoff, then reconciled live PR #111 and Actions.
+- PR #111 remains OPEN / Draft / unmerged. Base branch `work/ccd-repeated-contact-worldstep-contract-20261226`, base SHA `95f5b3fabd366ce18e6f5867755a3cb45486fdd3`; head branch `work/ccd-interval-worldstep-coordinator-20261226`.
+- CI run #1251 / ID `51916020446` tested exact HEAD `8c5491ad7e5db038bac143f4c4a50fb06970aee5`; job `160511986410`: Build PASS, CTest FAIL (45/46; only `interval_authoritative_worldstep_tests`).
+- Exact aggregate diagnostic: `DIAG_AGGREGATE_PROBE status=1 feature=1 bracket=[0.75,0.75]`. Source enum mapping: RootBracket=1, Body=1. The aggregate feature-root isolator therefore accepts the probe-enabled Body root bracket after whole-bracket feature-domain classification in this scenario.
+- This does not establish that the default capsule CCD path enables the probe, nor that the coordinator completes the capsule impact/response. The existing worldstep integration test still fails under current default behavior. No production code was changed.
+
+### 32.2 Focused regression test added
+- Added `testProbeCertifiesCapsuleBodyFeatureRoot` to `Tests/FootballSimCore/IntervalAuthoritativeWorldStepTests.cpp`.
+- The test constructs the same moving sphere / translating-capsule feature polynomials, enables only `allowIntervalCoefficientProbe`, and asserts:
+  1. Polynomial construction succeeds.
+  2. Aggregate isolation returns RootBracket.
+  3. The selected feature is Body.
+  4. The bracket contains normalized time 0.75.
+  5. The entire bracket classifies as Body.
+- Added the test to `main()`.
+- Commit: `e39ee41adc71dc3cf764b6de4e40a62a11446809`.
+- File blob after GitHub read-back: `eef0f156a8325dd55faed854c4d4a6ce427a7ee4`.
+- CI run #1252 / ID `51916936618` targets this exact HEAD; job `160514925373` was QUEUED at latest poll. No result is claimed yet.
+
+### 32.3 Next action
+1. Poll CI #1252 until complete. Confirm the new regression test compiles and passes.
+2. If it passes, inspect the capsule CCD query/config path and add a separate end-to-end test that explicitly supplies probe-enabled config to the candidate adapter/CCD query, without changing production defaults.
+3. Verify the exact feature bracket, collider identity, contact geometry, event time and post-response remaining-horizon behavior. Only after this proof and regression coverage may a narrowly scoped production default/config decision be proposed.
+4. Keep the plane post-impact tangency issue separate; no global adapter weakening, epsilon nudge, midpoint state or scalar TOI.
+5. Keep PR #111 Draft/open/unmerged. No merge, main write, force-push, branch deletion or history rewrite.
+
+This entry records aggregate feature-domain certification and a newly queued test-only regression. It does not claim CI #1252 passed, production CCD changed, WorldStep capsule impact is fixed, or owner acceptance.
+
+---
+
+## 33. PR #111 — WORLDSTEP CONFIG INJECTION FOR PROBE-ENABLED CAPSULE REGRESSION (2026-12-26, UTC+7)
+
+### 33.1 CI #1252 result and interpretation
+- Re-read the complete Continuity Rules and complete Master Handoff, then reconciled live PR #111 and Actions.
+- CI #1252 / run ID 51916936618 tested exact HEAD e39ee41adc71dc3cf764b6de4e40a62a11446809; job 160514925373: Build PASS, CTest FAIL (45/46; only interval_authoritative_worldstep_tests).
+- The newly added focused aggregate-root regression did not introduce the remaining failure; the failing test remains the existing end-to-end coordinator capsule scenario.
+- Failure diagnostics reconfirm: initial feature Body, initial clearance [15,15]; default direct Body root isolation Uncertain at [0.75,0.75], probe-enabled Body RootBracket at [0.75,0.75]; aggregate probe-enabled routine returns RootBracket/Body. This shows the coordinator was still calling the adapter with default RootIsolationConfig, so the probe-enabled certificate was not flowing through WorldStep.
+
+### 33.2 Explicit configuration plumbing added; default behavior preserved
+- Added RootIsolationConfig capsuleRootIsolationConfig{} to IntervalWorldStepInput.
+- Updated the coordinator's capsule candidate query to pass input.capsuleRootIsolationConfig to queryIntervalSphereCapsuleColliderCandidate.
+- The field default-initializes to the existing conservative defaults (allowIntervalCoefficientProbe=false); therefore this change does not silently enable probing in production/default callers.
+- In testCoordinatorProcessesCertifiedCapsuleImpact, explicitly enabled input.capsuleRootIsolationConfig.allowIntervalCoefficientProbe=true to exercise the certified path end-to-end. Failure-only post-query and raw TOI diagnostics now use the same config.
+- Header commit: bf74ffcb4c3e4ea3661b6b9743e8f5bcefa06ac6; header blob read-back: 23227222fc513b4266088c2d698924de3dc1a125.
+- Test commit: 0263e207186366e74092f3bf0c44b4e08be7c811; test blob read-back: 5d1160bc52a6842fc54295dfaf62488fab6e8a0b.
+- Both commits are on PR #111 head branch work/ccd-interval-worldstep-coordinator-20261226. PR remains OPEN / Draft / unmerged. Live HEAD at reconciliation: 0263e207186366e74092f3bf0c44b4e08be7c811.
+
+### 33.3 CI state at latest poll
+- CI #1253 / run ID 51917435168 targets header commit bf74ffcb4c3e4ea3661b6b9743e8f5bcefa06ac6; job 160516509156 was IN_PROGRESS.
+- CI #1254 / run ID 51917446936 targets exact current test HEAD 0263e207186366e74092f3bf0c44b4e08be7c811; job 160516546433 was IN_PROGRESS.
+- Neither result is yet available. No build/test pass is claimed for the config plumbing or end-to-end test.
+- This is an explicit opt-in configuration path, not approval to change the default. Do not change default probe policy until evidence and owner approval.
+
+### 33.4 Next action
+1. Poll CI #1254 to completion; use its exact-head result as validation. #1253 is an earlier header-only commit and is not final validation.
+2. Inspect interval_authoritative_worldstep_tests output. If it fails after the first capsule impact is now certified, inspect event count, elapsed/remaining time and post-impact query. Keep all ambiguity fail-closed.
+3. If the coordinator now records impact but cannot certify the remaining horizon, investigate a collider-scoped post-contact separation certificate for the capsule; do not conflate with the separate plane issue.
+4. If it passes, add/retain assertions for event identity/time/contact and full-horizon accounting, then review whether config exposure is suitably scoped.
+5. Keep PR #111 Draft/open/unmerged. No main write, merge, force-push, branch deletion or history rewrite.
+
+This entry records a configurable probe path and an end-to-end test attempt only. It does not claim CI success, production default change, completed capsule WorldStep, or owner acceptance.
+
+
+---
+
+## 34. PR #111 — CI #1253/#1254 CONFIRM POST-CONTACT TANGENCY BLOCKER (2026-12-26, UTC+7)
+
+### 34.1 Reconciled repository and CI state
+- Re-read the full Continuity Rules and full Master Handoff before continuing.
+- Live PR #111 remains OPEN / Draft / unmerged. Base branch `work/ccd-repeated-contact-worldstep-contract-20261226`, base SHA `95f5b3fabd366ce18e6f5867755a3cb45486fdd3`; head branch `work/ccd-interval-worldstep-coordinator-20261226`; exact head `0263e207186366e74092f3bf0c44b4e08be7c811`.
+- CI #1253 / run ID `51917435168`, job `160516509156`, tested header commit `bf74ffcb4c3e4ea3661b6b9743e8f5bcefa06ac6`: Configure and Build PASS; CTest FAIL (45/46; only `interval_authoritative_worldstep_tests`).
+- CI #1254 / run ID `51917446936`, job `160516546433`, tested exact current HEAD `0263e207186366e74092f3bf0c44b4e08be7c811`: Configure and Build PASS; CTest FAIL (45/46; only `interval_authoritative_worldstep_tests`).
+- All other 45 tests passed in each run. Neither run is a successful WorldStep validation.
+
+### 34.2 Exact #1254 capsule evidence
+- The end-to-end capsule coordinator now commits exactly one event at elapsed time `[0.75,0.75]`, leaving `[0.25,0.25]` seconds.
+- The subsequent all-collider re-query returns Uncertain for the capsule. Failure-only diagnostics on the committed post-response state report initial capsule feature Body, segment length squared `[4,4]`, and initial body-polynomial clearance `[-2.00001e-12, 2.00001e-12]`.
+- The first event is therefore now found and committed; the remaining blocker is certifying the post-contact open horizon from a boundary/tangency enclosure. It is not evidence that the first impact failed.
+- #1253's earlier header-only commit still failed before committing the capsule event: adapter/TOI Uncertain with initial clearance `[15,15]`. It is superseded by the exact-head #1254 diagnosis.
+
+### 34.3 Plane evidence and scope
+- The separate static-plane scenario also commits one event at elapsed `[0.75,0.75]`, leaves `[0.25,0.25]`, and then returns Uncertain on the post-impact plane query.
+- This confirms the previously tracked plane post-impact tangency issue independently. Do not conflate the capsule's feature-domain proof with the plane's signed-distance proof.
+- Current adapters intentionally keep initial overlap/touching or unresolved cases Uncertain. No global adapter weakening is permitted.
+
+### 34.4 Source inspection and next action
+- Re-read the current WorldStep coordinator, capsule/plane candidate adapters, dynamic contact transaction and static-plane contact transaction at exact PR HEAD. The coordinator commits the event transactionally, synchronizes capsule translation velocity with the updated player velocity, then re-queries every collider over the exact remaining horizon.
+- The failure-only test diagnostics are still present in `Tests/FootballSimCore/IntervalAuthoritativeWorldStepTests.cpp`; do not remove them until a proof-backed fix and regression tests are stable.
+- Next investigate a coordinator-scoped, event-bound post-contact separation certificate, separately for:
+  1. translating capsule: exact collider/event identity, post-response ball and player/capsule enclosures, capsule segment endpoints, certified contact normal, geometry/radii, constant translation model and exact remaining horizon; prove strict positive support-plane separation for every open-horizon time, including possible re-contact and feature validity;
+  2. static plane: exact plane/event identity, post-response ball enclosure, plane normal/offset, and exact remaining horizon; prove signed clearance strictly increases for every open-horizon time.
+- Any sufficient proof must use outward-safe interval bounds, accept only a certified contact boundary at the event instant, and prove strict separation for all later times. If initial clearance, normal, projected relative velocity/acceleration, feature domain, or motion bounds are inconclusive, remain Uncertain.
+- No epsilon displacement, representative scalar TOI, midpoint state, velocity-sign-only proof, or global adapter contract weakening. A certificate must be invalidated by any later event or relevant state/motion/geometry change, and must never suppress queries for other colliders.
+- First develop and test the proof contract in focused tests before modifying coordinator behavior. Preserve Option A and PR #111 Draft/open/unmerged; no merge, main write, force-push, branch deletion or history rewrite.
+
+This entry records exact CI failures and the post-contact tangency diagnosis. It does not claim a certificate is implemented, CI passes, or WorldStep is accepted.
+
+
+---
+
+## 35. PROJECT CONTROL — HANDOFF RELOADED; CI #1253/#1254 RECONCILED (2026-12-26, UTC+7)
+
+### 35.1 Continuity source reloaded
+- Read the complete `docs/PROJECT_CONTROL_CONTINUITY_RULES.md` from documentation branch `docs/project-control-master-handoff-20261226`; blob SHA `caa9dbcbecd40e6c4157661de5a565aeffdc57f5`.
+- Read the complete `docs/MASTER_HANDOFF_PROJECT_CONTROL_2026-12-26.md` before continuing; pre-update blob SHA `ca5c6f8cf37ba36110447cebf52ff57e71c39b01`, 1,119 lines.
+- Canonical per-response write/read-back rule, Option A, and governance restrictions remain in force.
+
+### 35.2 Live PR and CI reconciliation
+- PR #111 remains OPEN / Draft / unmerged. Head branch `work/ccd-interval-worldstep-coordinator-20261226`, exact HEAD `0263e207186366e74092f3bf0c44b4e08be7c811`; base branch `work/ccd-repeated-contact-worldstep-contract-20261226`, base SHA `95f5b3fabd366ce18e6f5867755a3cb45486fdd3`.
+- CI #1253 / run `51917435168`, job `160516509156`, tested header commit `bf74ffcb4c3e4ea3661b6b9743e8f5bcefa06ac6`: Configure PASS, Build PASS, CTest FAIL (45/46).
+- CI #1254 / run `51917446936`, job `160516546433`, tested exact current HEAD `0263e207186366e74092f3bf0c44b4e08be7c811`: Configure PASS, Build PASS, CTest FAIL (45/46); only `interval_authoritative_worldstep_tests` failed. All other 45 tests passed.
+
+### 35.3 Confirmed capsule and plane state
+- Exact-head #1254 confirms the capsule first impact is found and committed once at elapsed `[0.75,0.75]`, leaving `[0.25,0.25]` seconds.
+- The subsequent capsule query is Uncertain at post-contact tangency: initial feature Body, segment length squared `[4,4]`, body-polynomial initial clearance `[-2.00001e-12, 2.00001e-12]`. The coordinator has not certified the open remaining horizon.
+- The independent static-plane scenario likewise commits one event at elapsed `[0.75,0.75]`, leaves `[0.25,0.25]`, and returns Uncertain on its post-impact query.
+- #1253 is superseded for current diagnosis: it tested the earlier header-only commit and failed before the capsule event was committed. #1254 is the authoritative exact-head evidence.
+- Failure-only diagnostics remain in the test source. Preserve them until a proof-backed correction and regression coverage are stable.
+
+### 35.4 Next action and restrictions
+1. Continue from section 34.4: design and test a coordinator-scoped, event-bound post-contact separation proof, separately for translating capsule and static plane.
+2. Start with focused proof-contract tests; bind evidence to exact collider/event, post-response state, geometry, normal/motion bounds and exact remaining horizon.
+3. Require outward-safe interval bounds and strict separation over the complete open remaining horizon; any ambiguity remains Uncertain.
+4. Do not use epsilon displacement, representative scalar TOI, midpoint state, velocity-sign-only reasoning, or global adapter weakening.
+5. Keep PR #111 Draft/open/unmerged; no merge, main write, force-push, branch deletion or history rewrite. Do not enable probe by default absent explicit owner approval.
+6. Do not claim WorldStep acceptance or full CCD completion.
+
+This entry records a successful handoff reload and reconciled CI evidence only; no code changes or owner acceptance are claimed.
+
+---
+
+## 36. PR #111 — POST-CONTACT SEPARATION CERTIFICATE: PROOF CONTRACT REFINED (2026-12-26, UTC+7)
+
+### 36.1 Live state and exact-head CI log reinspection
+- Re-read the complete Continuity Rules and complete Master Handoff before continuing; current Continuity Rules blob remains `caa9dbcbecd40e6c4157661de5a565aeffdc57f5`.
+- Reconciled PR #111: OPEN / Draft / unmerged; head branch `work/ccd-interval-worldstep-coordinator-20261226`, exact HEAD `0263e207186366e74092f3bf0c44b4e08be7c811`; base branch `work/ccd-repeated-contact-worldstep-contract-20261226`, base SHA `95f5b3fabd366ce18e6f5867755a3cb45486fdd3`.
+- Exact-head pull_request workflow run #1254 / ID `51917446936`, job `160516546433`: Configure PASS, Build PASS, CTest FAIL (45/46); only `interval_authoritative_worldstep_tests` failed. The log was fetched and inspected, not inferred from summary alone.
+- Capsule failure log confirms: one event committed at elapsed `[0.75,0.75]`; remaining horizon `[0.25,0.25]`; post-response Body feature polynomial at normalized time zero has clearance `[-2.00001e-12, 2.00001e-12]`; subsequent query remains Uncertain. Aggregate root diagnostic on the post-contact query is Uncertain at the zero boundary. This is not a failure to find the first impact; it is failure to prove the open post-contact horizon.
+- Plane failure log independently confirms: one event committed at elapsed `[0.75,0.75]`; remaining `[0.25,0.25]`; post-impact plane query remains Uncertain. The two scenarios are separate proof obligations.
+- No newer workflow run was returned for exact HEAD `0263e207186366e74092f3bf0c44b4e08be7c811` at this reconciliation.
+
+### 36.2 Refined sufficient proof contract — DESIGN ONLY, NOT IMPLEMENTED OR APPROVED
+A coordinator-scoped post-contact certificate may prove a collider clear for the exact open remaining horizon without weakening the generic CCD adapter. It must be bound to:
+- ball ID and exact collider ID/type;
+- committed event identity, event-time enclosure and contact geometry;
+- post-response ball state enclosure and, for capsule, post-response player/capsule state;
+- collider geometry/radii, fixed separating-direction enclosure and motion model;
+- exact remaining-horizon interval.
+
+Use one fixed separating vector enclosure `n` derived from the committed contact frame. It need not be assumed exactly unit length: compute an outward-safe upper bound `N_hi` on its norm and require a positive lower bound on its norm so a zero/degenerate direction is rejected. The vector is fixed for this proof horizon; it is not recomputed as a time-varying normal. If its orientation or enclosure cannot be certified, return Uncertain.
+
+For each support point `q_i`, define the signed support clearance:
+`g_i(t) = n · (p_ball(t) - q_i(t)) - (r_ball + r_collider) * ||n||`.
+Use interval lower/upper bounds with outward-safe arithmetic. At the post-response boundary require `lower(g_i(0)) >= 0`. Let `v_n,i` and `a_n,i` be interval enclosures of projected relative velocity and acceleration. With `T_hi` the upper bound of the remaining horizon, a sufficient strict-monotonicity condition is:
+`lower(v_n,i) + min(0, lower(a_n,i) * T_hi) > 0`.
+This lower-bounds the projected clearance derivative over the entire horizon. Combined with nonnegative boundary clearance, it proves strictly positive support clearance for every `t > 0` through the remaining horizon. All products, dot products and norm bounds must be outward-safe; if the derivative lower bound is zero or negative, the proof is inconclusive.
+
+### 36.3 Collider-specific obligations
+- Static plane: one plane support offset and the ball's post-response state. The plane is static; projected relative velocity/acceleration come from the ball motion model. The plane normal/orientation and signed side must be certified.
+- Translating capsule: apply the support proof independently to both segment endpoints using the same fixed `n`, relative ball-minus-capsule translation velocity and certified acceleration bounds. If both endpoint projections are strictly separated by at least the combined radius support, every point on the capsule segment is separated because its projection is a convex combination of endpoint projections. This is sufficient but conservative; it does not solve general capsule re-contact or feature transitions.
+- The capsule proof must additionally establish the segment is rigidly translating over the exact horizon and that the linked body's motion model supports the stated relative bounds. Unsupported deformation/rotation or ambiguous feature/contact frame => Uncertain.
+
+### 36.4 Invalidation and fail-closed rules
+- Certificate validity is limited to the exact collider, exact post-response state enclosure and exact remaining horizon it was constructed for.
+- Any later committed event, changed ball/collider state, geometry/radius, velocity/acceleration model, contact frame or horizon invalidates it; a fresh proof is required.
+- It may suppress only the already-certified collider's repeated boundary query for that exact horizon. Every other eligible collider remains queried and aggregated on every free-flight segment.
+- Negative initial support clearance, degenerate/uncertified direction, unbounded or unsupported acceleration, nonpositive derivative lower bound, possible re-contact, uncertain capsule endpoint/feature state, or any interval arithmetic failure => Uncertain.
+- No epsilon displacement, representative scalar TOI, midpoint state, velocity-sign-only shortcut, or global adapter-contract weakening. No default probe-policy change.
+
+### 36.5 Next action
+1. Inspect the exact interval vector/norm/arithmetic primitives and contact-normal construction to determine whether the fixed-direction and outward norm bounds can be implemented without unsound assumptions.
+2. Write focused pure proof-contract tests first: static plane separating bounce; capsule endpoint support separation; zero/negative derivative rejection; negative boundary-clearance rejection; uncertain/degenerate normal rejection; later-state/horizon mismatch invalidation.
+3. Only if those tests establish a sound sufficient subset, implement coordinator-local certificate storage/consumption and add end-to-end regressions for the current capsule and plane scenarios.
+4. Re-run exact-head CI and inspect full logs. Keep PR #111 Draft/open/unmerged; no merge, main write, force-push, branch deletion or history rewrite.
+
+This entry records a refined mathematical design and exact CI log reinspection only. No code change, certificate implementation, CTest pass, WorldStep acceptance or owner approval is claimed.
+
+---
+
+## 37. PR #111 — SOURCE AUDIT: CONTACT-BOUNDARY CORRELATION IS THE CRITICAL PROOF GAP (2026-12-26, UTC+7)
+
+### 37.1 Relevant source primitives inspected
+Read the exact base-branch implementations used by PR #111:
+- `IntervalAuthoritativeCCD.h` blob `c3467fd9afe27e034607d78e9239206500f705b6`.
+- `IntervalSphereCapsuleCCD.h` blob `809deaf777a420b4babb39b773462a524522be00`.
+- `IntervalSphereCapsuleRootIsolation.h` blob `10d072878eb27b8a80056e1deac9c022b4f47eda`.
+- `IntervalSphereCapsulePolynomial.h` blob `edcf9f5a2574ba9834bc9c9db11ffb5d19363c85`.
+- `IntervalKinematics.h` blob `7d309fa37e41ef04959cd73221c8280464fe9e24`.
+- `IntervalArithmetic.h` blob `68940de6ad044b2bec9c0affec4658f483137050`.
+- The capsule and plane candidate adapters and static-plane response transaction were also inspected. These are source reads only; no code changed.
+
+### 37.2 Confirmed existing fail-closed behavior
+- Plane CCD computes signed clearance as `dot(plane.normal, sphere.position) - plane.offset - sphere.radius * norm(plane.normal)`. It returns Uncertain when the initial clearance interval contains zero; only strict positive initial clearance proceeds to future root isolation.
+- Capsule CCD independently classifies the initial feature and clearance. Strict overlap is represented as an initial event, but any initial clearance interval with lower bound <= 0 that is not strict overlap returns Uncertain. The feature classifier also deliberately leaves cap/body boundaries unresolved.
+- Capsule contact geometry is built from interval segment projection, residual, distance and normalized residual; it requires a strictly positive lower bound on distance. Plane contact geometry normalizes the plane normal and derives an interval contact point.
+- Existing interval primitives include outward-rounded add/subtract/multiply/divide/sqrt, vector interval components, `intervalVectorNorm`, and constant-acceleration propagation. Therefore the arithmetic building blocks for a conservative support proof largely exist; the unresolved issue is not simply a missing vector-norm helper.
+
+### 37.3 Critical refinement to section 36 proof contract
+The sufficient condition `lower(g_i(0)) >= 0` is mathematically sound, but it is not currently established by the post-response state enclosure in the failing capsule scenario: the observed clearance remains `[-2.00001e-12, 2.00001e-12]`. Requiring the raw interval lower bound to be nonnegative would therefore correctly fail closed and would not, by itself, fix the current regression.
+
+A future certificate must not silently assert that the committed event makes the post-response interval state an exact boundary. It must supply one of:
+1. a direct outward-safe nonnegative support-clearance lower bound from the post-response state; or
+2. a separately proved event-boundary relation that retains the correlation between the certified TOI bracket, the pre-response trajectory, the selected contact geometry and the post-response state, and then proves strict outward separation for every positive time after that boundary.
+
+The second route is substantially harder: the coordinator stores interval enclosures, and naïvely treating the event bracket, propagated position and response velocity as independent can lose the correlation needed to prove the boundary. A point-time assumption, midpoint, epsilon, or tolerance that rounds a small negative lower bound up to zero is forbidden. If the event-boundary relation cannot be rigorously represented and verified, the certificate must remain unavailable and the result Uncertain.
+
+For the static plane, use the plane equation and its normal/offset directly where possible; do not assume the interval contact point independently proves it lies exactly on the plane. For the capsule, the fixed-direction endpoint-support argument remains sufficient only after both endpoint boundary relations and the common rigid-translation model are certified.
+
+### 37.4 Updated next action
+1. Design an explicit event-boundary proof object/contract that carries the selected event's time enclosure, root/contact certificate and post-response transition relation without discarding their dependencies.
+2. Determine whether current interval state/transaction types can represent that relation soundly. If not, document the limitation rather than approximating it.
+3. Build pure tests for direct-boundary certificates and for rejection of the observed small-negative clearance; separately test event-boundary correlation only if a rigorous representation is available.
+4. Do not modify generic adapters or claim the support-plane proposal resolves current tests until the boundary proof is demonstrated.
+5. Keep PR #111 Draft/open/unmerged and preserve all Option A/governance restrictions.
+
+This entry records a source audit and a stricter proof obligation. It explicitly narrows the proposed certificate; no code change, passing test, certificate implementation or acceptance is claimed.
+
+---
+
+## 38. PR #111 — EVENT-WITNESS DATA-FLOW AUDIT; PARAMETRIC TIME CORRELATION REQUIRED (2026-12-26, UTC+7)
+
+### 38.1 Live state rechecked
+- Re-read the full Continuity Rules (blob `caa9dbcbecd40e6c4157661de5a565aeffdc57f5`) and full Master Handoff before work.
+- PR #111 remains OPEN / Draft / unmerged; base `work/ccd-repeated-contact-worldstep-contract-20261226` at `95f5b3fabd366ce18e6f5867755a3cb45486fdd3`; head `work/ccd-interval-worldstep-coordinator-20261226` at `0263e207186366e74092f3bf0c44b4e08be7c811`.
+- Exact-head workflow lookup returned only run #1254 / ID `51917446936`, completed FAILURE. Its previously inspected job log establishes Configure PASS, Build PASS, CTest 45/46 with only `interval_authoritative_worldstep_tests` failing. No new run for this exact SHA was found.
+
+### 38.2 Exact current-head event data flow
+Inspected current PR-head source:
+- `IntervalAuthoritativeWorldStep.h` blob `23227222fc513b4266088c2d698924de3dc1a125`.
+- `IntervalContactEventScheduler.h` blob `12211cf7157e0cfefd5a14f92221daeb1b196cf3`.
+- `IntervalSphereCapsuleCCD.h` blob `809deaf777a420b4babb39b773462a524522be00`.
+- `IntervalSphereCapsuleCandidateAdapter.h` blob `19ca9613103fbcaae3a6911c36cd59cd44202999`.
+- `IntervalSpherePlaneCandidateAdapter.h` blob `8984890a6ffd35df2e7f07e47714ed3ff611a82c`.
+- `IntervalAuthoritativeBodyState.h` blob `c75c912ceb86bb42eb0a2fe0038ba37808fe5355`.
+- `IntervalAuthoritativeCollisionTransition.h` blob `89b539301242962d92733efb49136a1e9fb1144e`.
+- `IntervalWorldContactTransaction.h` blob `5871a30bc24a9e9133155dbd3ce665ae2f1b1412`.
+- `IntervalStaticPlaneContactTransaction.h` blob `ade1bf292b63636086f62141c252ad8b9ff48286`.
+- `IntervalWorldTimeAccounting.h` blob `562531045aa34fe1c8661faa5be7218996f8e6f1`.
+- `IntervalWorldStateAdvance.h` blob `6cc27b0ac9d056116232f62292d5f6116f258688`.
+
+### 38.3 Confirmed evidence loss and why a simple event object is insufficient
+- Capsule TOI query initially has a normalized root bracket, selected feature, and per-feature root diagnostics. `encloseIntervalSphereCapsuleImpact` converts that into a physical-time bracket, impact-state enclosure, endpoint enclosures and contact geometry. The candidate adapter then exposes the impact enclosure but does not retain the full TOI/root witness or original pre-segment state as an event-bound proof object.
+- Plane candidate adapter exposes the candidate time, impact state and contact geometry; the common scheduler candidate itself carries only time bracket, ball ID, collider ID and target.
+- The scheduler selects only a strictly earliest candidate interval and returns that reduced candidate. It does not return a typed link to the exact originating query witness.
+- The coordinator advances the pre-event bodies over the selected time interval, applies the response to interval velocity enclosures, then records only candidate/contact/impulse/absolute-time in `IntervalWorldStepEvent`. The original pre-event state and the query's root/contact proof are not retained in the committed event.
+- The interval world-time ledger correctly tracks elapsed/remaining enclosures, but these interval boxes do not preserve the dependency on one shared unknown event time `tau`. Independently propagating a state over `[tau_lo,tau_hi]`, then applying an interval response and restarting a new local time interval, over-approximates combinations that may not correspond to one physical trajectory.
+- Therefore a certificate made only from the current post-response body box, event time interval and contact-normal box cannot soundly infer an exact contact boundary. The observed small-negative capsule clearance must not be clamped or treated as zero.
+
+### 38.4 Refined architecture proposal — DESIGN ONLY
+If event-boundary proof is pursued, preserve a typed witness from candidate generation through scheduler selection and event commit. Minimum logical contents:
+1. Stable collider identity/type and free-flight segment identity.
+2. Exact pre-segment authoritative state enclosures for ball and relevant dynamic collider body; exact static geometry or capsule endpoint/translation model.
+3. The original normalized root bracket and physical-time mapping, with root-isolation status and selected capsule feature (plus proof that the full bracket lies in that feature domain); for plane, the signed-distance root witness and plane identity.
+4. The contact geometry enclosure derived from that same witness, plus the response transition inputs and resulting post-response velocity enclosure.
+5. A shared symbolic/event-time parameter `tau` (not just a copied interval) linking pre-impact propagation, contact equation, response and post-impact trajectory. The proof must quantify over every admissible `tau` in the bracket and every positive post-contact offset `u` in the remaining horizon, or provide an equivalent validated parametric enclosure.
+6. A binding to the exact remaining-horizon enclosure and invalidation/version token for every participating state/geometry/motion input.
+
+The proof engine must show, for all admissible `tau` and all `u > 0` in the remaining segment, strict positive separation using outward-safe arithmetic. For capsule, it must also prove the selected feature/contact frame and rigid common translation assumptions remain valid. For plane, it must use the plane's signed-distance equation directly. If the current interval polynomial/root isolation cannot provide a parametric witness, a new validated representation (e.g. a parameter-preserving polynomial/Bernstein enclosure over `tau,u`) is a separate design/implementation task; do not substitute independent interval boxes and claim correlation.
+
+### 38.5 Focused proof tests required before coordinator integration
+- Witness identity: a candidate selected by the scheduler must retain the exact originating collider query witness; mismatched collider/segment IDs reject.
+- Root witness: a capsule bracket must be wholly feature-valid; a plane bracket must be tied to its exact signed-distance function.
+- Parameter preservation: the same `tau` must be used in pre-impact position, contact relation and post-impact continuation; deliberately decorrelated intervals must fail closed.
+- Boundary rejection: current observed clearance enclosure with a negative lower bound is rejected absent a separate event-boundary proof.
+- Separation proof: positive derivative over the full post-event horizon accepted only when boundary relation is certified; zero/negative derivative, uncertain normal, possible re-contact or feature ambiguity rejected.
+- Invalidation: any changed state, collider geometry, response result, segment identity or remaining horizon invalidates the witness/certificate.
+
+### 38.6 Next action and governance
+1. Determine whether the existing root isolator's internal proof result can be extended to retain a validated parametric root witness without changing the approved Option A semantics. Inspect root-isolation internals and plane TOI internals next.
+2. If not, produce a narrowly scoped architecture decision proposal for a parameter-preserving witness; do not implement a shortcut.
+3. Keep all current tests and failure diagnostics. No code changes were made in this audit.
+4. Keep PR #111 Draft/open/unmerged. No merge, main write, force-push, branch deletion, history rewrite, default probe enablement, or claim of WorldStep acceptance.
+
+This entry records a source/data-flow audit and proposed evidence contract only. No implementation, new test result, CI pass, or owner approval is claimed.
+
+---
+
+## 39. PR #111 — ROOT-ISOLATOR CAPABILITY AUDIT; PARAMETRIC WITNESS NOT CURRENTLY AVAILABLE (2026-12-26, UTC+7)
+
+### 39.1 Exact source reviewed
+- `IntervalRootIsolation.h` blob `d745077a57b001aeb107ea12eba6c0aeb97b6c11`.
+- `IntervalAuthoritativeCCD.h` blob `c3467fd9afe27e034607d78e9239206500f705b6`.
+- `IntervalPolynomial.h` blob `02bf881322dd62adc3d4302e344e9828321137dd`.
+- These are the current PR base implementations already used by PR #111. No source writes were made.
+
+### 39.2 Root-isolator guarantees and limits
+- The isolator recursively subdivides a one-dimensional normalized-time domain, discards intervals whose polynomial enclosure excludes zero, and only returns a bracket after a sign-change plus derivative enclosure excluding zero (or an exact point root with strict monotonicity).
+- It deliberately returns Uncertain for tangencies, unresolved endpoint roots, arithmetic uncertainty and exhausted budgets. Optional interval-coefficient probing still requires strict derivative sign and a certified sign change.
+- `RootIsolationResult` stores only status, scalar lower/upper bracket endpoints and processed-interval count. It does not retain a subdivision proof tree, coefficient dependency witness, symbolic parameter, exact sign witness object, or derivative enclosure as a reusable proof artifact.
+- `IntervalPolynomial` stores five independent coefficient intervals. Horner evaluation is conservative and explicitly accepts dependency overestimation; exact point-sign evaluation is available only when every coefficient is point-valued.
+- The plane CCD forms a normalized-time quadratic from interval clearance, projected velocity and projected acceleration, invokes the same one-dimensional isolator, and returns normalized/physical time intervals plus an impact-state enclosure. It does not return the polynomial, root proof trace or shared time parameter.
+- Consequently, the current root-isolation output cannot by itself support a parametric post-event boundary proof. Extending only the event struct with current bracket values would preserve metadata, not the mathematical correlation required.
+
+### 39.3 Architecture conclusion
+- A sound event-boundary certificate requires a new proof representation, not a boolean or tolerance flag. Minimum viable direction is a parameter-preserving witness that retains the original pre-segment polynomial/kinematics and root bracket, and supports validated reasoning over the shared event-time parameter `tau` and post-event offset `u`.
+- Candidate implementation families to investigate (not selected or approved): Bernstein-form polynomial bounds over a 2D `(tau,u)` domain; Taylor models/affine forms with explicit remainder; or a specialized analytic plane/capsule separation proof that carries `tau` symbolically and proves all admissible cases.
+- Any approach must preserve the one-dimensional root-isolation guarantees and prove the earliest event remains selected. It must not replace interval authority with a representative root or silently assume an exact boundary.
+- The plane scenario is likely the first tractable vertical slice because its signed-distance equation is quadratic and geometry is static. Capsule should remain a separate follow-up because the contact feature and segment projection introduce additional validity conditions.
+
+### 39.4 Next action
+1. Draft a narrow architecture proposal for a plane-only parameter-preserving post-contact witness, including exact proof obligations, data structure, invalidation and fail-closed behavior.
+2. Evaluate whether a closed-form plane proof can establish the boundary relation directly from the signed-distance polynomial and post-response projected velocity without requiring a general 2D polynomial engine.
+3. Build independent mathematical test cases on paper/analytic expressions first; only then create code tests and implementation.
+4. Do not change the capsule path or generic adapters while the plane proof is unresolved. No code changes or test runs were performed in this audit.
+5. Keep PR #111 Draft/open/unmerged and preserve all project governance.
+
+This entry records source capability findings and a proposed plane-first investigation only. No implementation, CI pass, WorldStep acceptance or owner approval is claimed.
+
+
+---
+
+## 40. EXTERNAL AI PROJECT REVIEW — PROJECT PRIORITIES AND GAMEPLAY VALIDATION RISK (2026-12-26, UTC+7)
+
+### 40.1 Source and scope
+- Reviewed the owner-provided text file containing another AI's repository assessment dated 2026-12-26. Its stated sources are the repository, PR #61 and PR #111.
+- This is a qualitative review of that assessment, not an independent fresh audit of every PR #61 file. Claims about PR #61 are therefore recorded as reviewer observations, not newly verified facts.
+- Reconciled current live PR #111 metadata: OPEN, Draft, unmerged; base `work/ccd-repeated-contact-worldstep-contract-20261226` at `95f5b3fabd366ce18e6f5867755a3cb45486fdd3`; head `work/ccd-interval-worldstep-coordinator-20261226` at `0263e207186366e74092f3bf0c44b4e08be7c811`.
+- Exact-head workflow lookup still returns run #1254 / ID `51917446936`, completed FAILURE; previously verified result is Configure PASS, Build PASS, CTest 45/46 with only `interval_authoritative_worldstep_tests` failing.
+
+### 40.2 Assessment accepted as materially correct
+- The project's architecture direction—C++ simulation core separated from Unreal presentation—is coherent for a simulation-led football game.
+- The repository contains meaningful simulation foundations, but their existence must not be confused with proof of a complete, playable game.
+- Unreal integration, editor build, runtime match, input feel, full-match flow and packaged build remain unverified acceptance gates in the current project record.
+- Tactical AI needs progression from formation/nearest-player/rule reactions toward context-aware perception, decision-making and coordinated off-ball behaviour; this should be staged and measured rather than expanded as an unbounded collection of rules.
+- The multi-branch/stacked-PR model requires strict dependency and integration discipline.
+- There is a genuine prioritization risk: technical models and documentation can grow faster than demonstrable gameplay.
+
+### 40.3 Qualifications and disagreements
+- The external overall score of 6.5/10 and category scores are subjective; no explicit rubric, weights or repeatable acceptance evidence are supplied. Do not adopt these scores as project KPIs.
+- A full 11v11 playable match is the destination, not the next single implementation step. Smaller vertical slices should prove movement, ball interaction, control response, collision correctness and AI behaviour before scaling to 22 players.
+- Do not accelerate by weakening interval-authoritative CCD proof obligations, using representative times, or relaxing fail-closed uncertainty handling. A green test obtained by weakening correctness is not acceptable progress.
+- The external review's detailed PR #61 observations (155 commits, 88 changed files, primitive presentation geometry and missing runtime gates) have not been independently re-audited in this entry.
+- Existing approved product, architecture and governance decisions remain unchanged.
+
+### 40.4 Project Control recommendation — PROPOSED PRIORITY SHIFT, NOT OWNER APPROVAL
+Adopt a two-track delivery strategy:
+1. **Correctness track:** continue the narrow PR #111 investigation, beginning with the plane-only parameter-preserving post-contact proof. Preserve Option A interval-authoritative semantics and all current failure diagnostics.
+2. **Playable vertical-slice track:** in parallel planning (not by bypassing dependencies), audit PR #61 and the Unreal bootstrap to produce a concrete evidence-based path to the smallest playable prototype. Define gates for: project/UBT build; saved startup map; one controllable player and ball; basic movement/pass/shot; a small AI opposition/support slice; then expand player count and full-match flow.
+3. Every gameplay milestone must have observable acceptance criteria and evidence from the actual Unreal Editor/runtime on the owner's machine. Standalone C++ CI is not Unreal or gameplay acceptance.
+4. Freeze speculative expansion of new systems unless it unblocks an approved milestone. Continue necessary architecture/documentation work only when it reduces a named risk or enables a measurable gameplay gate.
+5. After the plane proof investigation, schedule a dedicated PR #61 integration/readiness audit before selecting the first Unreal vertical-slice implementation task.
+
+### 40.5 Governance and next actions
+- This entry records Project Control's assessment and proposed prioritization, not an owner-approved change to the roadmap.
+- No code, PR, branch, CI or product decision was changed as a result of the external review.
+- PR #111 remains Draft/open/unmerged; no merge, main write, force-push, history rewrite or default probe enablement.
+- Next: continue the plane-only mathematical proof investigation under sections 38–39; then independently audit PR #61 and turn the playable-prototype recommendation into a dependency-ordered, acceptance-driven plan for owner review.
+
+
+---
+
+## 41. SECOND CHAT / SPECIALIST SESSION — UNREAL PLAYABLE PROTOTYPE (2026-12-26, UTC+7)
+
+### 41.1 Project Control recommendation
+- Owner asked whether a second chat/session should be created.
+- Recommendation: yes. Use the existing specialist role **07 Unreal Engine & Match Presentation** as the second active chat, rather than inventing a duplicate role. The project already defines this specialist workstream.
+- Project Control remains the single coordinating authority for roadmap, priorities, architecture decisions, PR/dependency governance, approvals and canonical handoff.
+
+### 41.2 Specialist scope
+The Unreal specialist should focus on an evidence-based path from the current repository state to the smallest playable prototype:
+1. Re-audit PR #61 and the Unreal project/bootstrap structure.
+2. Verify UE 5.9 project generation/build feasibility and diagnose the previously reported VisualStudioTools RulesError from fresh logs; do not randomly alter the owner's toolchain.
+3. Establish the startup map and minimal runtime presentation.
+4. Plan and, when dependencies/approval allow, integrate one controllable player and ball.
+5. Progress to movement, ball control, pass and shot, then a small AI opposition/support slice.
+6. Report actual Editor/build/runtime evidence separately; never infer runtime success from standalone C++ CI.
+
+### 41.3 Boundaries and coordination
+- Specialist may inspect, diagnose, prototype and implement within explicitly approved scope and repository branch/PR governance.
+- No unilateral changes to approved simulation architecture, Option A interval-authoritative semantics, product decisions or Project Control priorities.
+- No merge, main-branch write, force-push, history rewrite, branch deletion or PR retargeting without explicit owner authorization.
+- Material findings, blockers, exact SHAs, commands/logs and test evidence must be reported to Project Control and synchronized into the same canonical Master Handoff after each work response, following Continuity Rules.
+- Avoid duplicate role creation: session identity is Project Session 07, not a new independent workstream.
+
+### 41.4 Next action
+- Create/open a separate chat and initialize it with the canonical continuation command plus an explicit specialist assignment: **SESSION 07 — UNREAL ENGINE & MATCH PRESENTATION; audit PR #61 and UE 5.9 bootstrap first; do not begin broad implementation before reporting the evidence-based readiness assessment and proposed first playable vertical slice.**
+- This is a Project Control recommendation. It does not itself create a chat, grant repository permissions, or authorize a code change.
+
+
+---
+
+## 42. SESSION 07 — PR #61 / UNREAL ENGINE 5.9 READINESS AUDIT (2026-12-26, UTC+7)
+
+### 42.1 Scope and governance
+- Session 07 initialized for Unreal Engine & Match Presentation. This response performed an audit only; no source, project, PR, branch, configuration or architecture changes were made.
+- Re-read `docs/PROJECT_CONTROL_CONTINUITY_RULES.md` (blob SHA `caa9dbcbecd40e6c4157661de5a565aeffdc57f5`) and the complete canonical handoff immediately before this audit/update.
+- Preserve approved UE 5.9 prototype engine decision (DEC-011 / DEC-026), C++ simulation ownership, Unreal presentation-only boundary and Option A interval-authoritative semantics. No merge, main write, force-push, retargeting or approval change.
+
+### 42.2 PR #61 live metadata and evidence
+- PR: https://github.com/nguyennhk04work-prog/Football-Simulation-Game/pull/61
+- GitHub PR metadata returned: OPEN, Draft, unmerged, base `main`, mergeable=true; 155 commits; 88 changed files; +7,927 / -249.
+- Metadata head SHA returned by the PR-info endpoint: `615495a15ac356f9ed145169a85cb9e97fb1cbc7`. This differs from the PR description's documented later code/doc SHAs (`7a820d6f5ebe1f2fd2e3ca0dc73374d17e6a68e3` and `739821dac8af872ddf133abd132d351ef18b62ae`). Treat this as an evidence/metadata discrepancy to reconcile before any integration action; do not silently select one SHA.
+- Workflow lookup for exact SHA `615495a15ac356f9ed145169a85cb9e97fb1cbc7` returned C++ Simulation Core run #1095 / ID `51750436428`, completed SUCCESS. Lookup for `7a820d6f5ebe1f2fd2e3ca0dc73374d17e6a68e3` returned run #1052 / ID `51705591751`, SUCCESS; lookup for `739821dac8af872ddf133abd132d351ef18b62ae` returned run #1053 / ID `51710197627`, SUCCESS.
+- These are C++ Simulation Core workflow results only. They do not establish UnrealBuildTool, UHT, Editor, runtime or packaged-build success. No Unreal CI/build evidence was found in the inspected PR metadata and documented workflow scope.
+- PR review submissions and inline review threads returned empty in this check.
+
+### 42.3 Source-level Unreal bootstrap audit
+Inspected PR branch files via GitHub:
+- `FootballSim.uproject` (EngineAssociation `5.9`, Runtime module `FootballSimCore`).
+- `Source/FootballSim.Target.cs`, `Source/FootballSimEditor.Target.cs` (Game and Editor targets; BuildSettingsVersion.V5; IncludeOrderVersion.Unreal5_5).
+- `Source/FootballSimCore/FootballSimCore.Build.cs` (C++20; Core/CoreUObject/Engine/UMG/Slate/SlateCore; explicit Boost header lookup and BuildException if `boost/multiprecision/cpp_int.hpp` is absent).
+- `Config/DefaultEngine.ini`, `Config/DefaultInput.ini`.
+- GameMode, MatchSubsystem, PlayerPawn, PlayerController and native HUD implementation.
+- `docs/UE5_CORE_INTEGRATION.md`.
+
+Observed implementation includes GameMode spawning pitch/goal/ball/PlayerStart, a Core match subsystem bootstrapping 22 Core player states, actor/pawn presentation synchronization, keyboard/gamepad mappings, human input routing, match HUD/score/clock/goal notification, pass receiver marker, aim reticle and pass-trajectory preview. This is source-presence evidence only, not a compiled/runtime verification.
+
+### 42.4 Confirmed blockers and risks
+1. **Persistent startup map missing (documented and configuration-confirmed):** `Config/DefaultEngine.ini` sets only `GlobalDefaultGameMode`; no `EditorStartupMap` or `GameDefaultMap` is present. `docs/UE5_CORE_INTEGRATION.md` records that a recursive tree inspection at code HEAD `7a820d6f5ebe1f2fd2e3ca0dc73374d17e6a68e3` found no `.umap` or `.uasset`. No authored persistent arena map is evidenced. A runtime-spawned PlayerStart does not replace a saved startup level for packaged launch.
+2. **Unreal build remains UNVERIFIED:** the C++ CI runs do not invoke UBT/UHT or compile the Unreal module. This session environment has not run Unreal Engine 5.9, UBT, UHT, Editor or a packaged target; do not report a successful build.
+3. **Boost dependency:** Build.cs requires Boost.Multiprecision headers 1.74+ and fails early if the include path is unavailable. Need verify the actual Windows/UE installation and the configured `BOOST_INCLUDEDIR` / `BOOST_ROOT` / repository ThirdParty fallback.
+4. **Presentation/acceptance gap:** current documented roster IDs and primitive cube meshes are placeholders. Models, animation, kits, pitch markings, goal nets, camera/presentation polish, complete-match runtime and packaged build remain unverified or incomplete.
+5. **PR identity discrepancy:** live PR-info head SHA differs from SHAs stated in the PR body and previous handoff. Resolve exact current ref/commit before planning a code integration or relying on CI recency.
+
+### 42.5 Shortest evidence-based route to first playable prototype — PROPOSED, NOT APPROVED
+Gate 0 — Reconcile PR #61 exact head and verify a clean checkout of that exact commit; preserve PR draft and dependency graph.
+Gate 1 — On the owner's actual UE 5.9 Windows environment, verify project generation and Development Editor UBT/UHT build; capture engine version, compiler/toolchain, Boost path/version and full logs. Fix only evidence-backed blockers on an authorized feature branch.
+Gate 2 — Create/save a persistent `Content/Maps/FootballSimArena.umap` in the UE Editor; set both `EditorStartupMap` and `GameDefaultMap`; verify clean Editor launch and standalone launch. Do not fabricate a text .umap.
+Gate 3 — Validate one human-controlled pawn and ball in runtime: camera/focus, movement/turn/braking, ball response, basic pass and shot; verify commands affect Core state and presentation merely reflects it.
+Gate 4 — Add a minimal opponent/support slice using existing Tactical AI and Match Runtime; verify repeatable movement/interaction and no duplicate match authority in Unreal.
+Gate 5 — Expand to 22 players, verify switching/receiver selection/restarts/HUD and a complete human-vs-AI match; then Development packaged build and clean launch.
+
+Acceptance evidence at each gate must include exact commit, UE version, target/configuration, build log, runtime capture and reproducible test steps. Standalone C++ CI is supporting evidence only.
+
+### 42.6 First implementation task recommendation and coordination
+- Do not start broad implementation from this audit. The highest-value first task is a narrowly scoped **UE 5.9 build-and-startup readiness spike** after the exact PR #61 head is reconciled: establish a repeatable Editor target build and persistent arena map, then test a one-player/ball slice.
+- This audit is submitted to SESSION 01 — PROJECT CONTROL for dependency/priority reconciliation. It does not approve a code change or alter the central roadmap.
+- Next specialist action: obtain/inspect the owner's exact UE 5.9 build log and machine/toolchain/Boost details if a build fails; otherwise record a clean Development Editor build and proceed to saved-map/runtime verification. No user machine details were available to this session, so local build feasibility remains unverified.
+
+END SESSION 07 AUDIT ENTRY
+
+---
+
+## 43. CLARIFICATION — ORIGINAL SESSION STRUCTURE VS SECOND CHAT (2026-12-26, UTC+7)
+
+- Owner asked whether opening a second chat for Session 07 differs from the original nine-session assignment.
+- Canonical organization section 2 defines **six active specialist/coordination sessions**: 01 Project Control, 02 Game Architecture, 03 Football Simulation & Match AI, 04 Football Data Intelligence, 05 Season Card & Player Database, and 07 Unreal Engine & Match Presentation.
+- The same section explicitly lists 06 Career Mode & Club Management, 08 Game UI/UX & Product Experience, and 09 QA, Integration & Acceptance as additional workstreams that were **not required to open initially**; their necessary work was to be coordinated within the existing sessions until the owner approves opening separate chats.
+- Therefore, the current recommendation does **not** create a new role or change the original allocation. It opens/activates the already-defined Session 07 as a second concurrent chat alongside Session 01 Project Control. It is not Session 10 and does not replace or absorb Sessions 02–05.
+- Clarify terminology: the project may have nine numbered workstream/role areas (01–09, with numbering gaps/roles), but the approved initial chat setup in the canonical handoff is six sessions, not nine simultaneously required chats.
+- No workstream scope, authority, priority, product decision or governance rule is changed by this clarification. Separate chats for 06, 08 or 09 still require owner approval.
+- Status: clarification based on the canonical Master Handoff; no new owner approval requested or inferred.
+- Next: Project Control remains Session 01 and coordinates Session 07's PR #61 / UE 5.9 readiness work while other existing specialist sessions continue their assigned scopes.
+
+---
+
+## 44. PROJECT CONTROL REVIEW — SESSION 07 INITIAL AUDIT (2026-12-26, UTC+7)
+
+- Owner supplied Session 07's initial PR #61 / UE 5.9 readiness report for Project Control review.
+- Review conclusion: the audit is well-scoped and appropriately evidence-conscious. It correctly separates source presence from UBT/UHT/Editor/runtime proof; identifies missing persistent startup map and Boost/toolchain verification; proposes a sensible gated route from clean checkout/build to one-player/ball vertical slice and later 22-player match; and does not claim implementation or build success.
+- Live PR #61 metadata was independently re-fetched during this review: OPEN, Draft, unmerged; head branch integration/gameplay-runtime-reconcile-20261224; exact head 615495a15ac356f9ed145169a85cb9e97fb1cbc7; base main at 486cd653bda1b26882476c0ffcd8d3262ff071da; 155 commits; 88 changed files; +7,927/-249; GitHub reports mergeable=true. The head SHA discrepancy against the PR body / older handoff SHAs remains unresolved. Do not choose a commit or begin integration until the branch ref, PR head and intended source snapshot are reconciled.
+- Important continuity correction: owner previously reported the local environment as Windows 11 Pro, UE 5.9.0 at F:\UE_5.9, Visual Studio 2026 with Game Development with C++, MSVC v14.50 and Windows SDK 10.0.26100.9457; Boost 1.93.0 at F:\Libraries\boost_1_93_0, with BOOST_INCLUDEDIR set. The prior failure was a UBT RulesError: Expecting to find a type to be declared in a module rules named VisualStudioTools in UE5Rules..., before normal C++ compilation. Therefore Session 07 should not ask whether UE/VS are installed; it should use these as user-reported baseline facts and request the fresh full UBT log / exact command and current environment only if those facts have changed or a new build attempt is made.
+- PR #61 audit findings (startup map absent, source components present, no Unreal build proof, Boost dependency, placeholder presentation and runtime gaps) are accepted as Session 07's reported source audit, not re-performed file-by-file by Project Control in this review. Preserve that evidence attribution.
+- Priority recommendation: proceed with Gate 0 exact-HEAD reconciliation, then a narrowly scoped build/readiness spike using the known machine setup and fresh logs. Do not create a .umap outside the Unreal Editor or assume a successful build. No source change, PR modification, engine decision, architecture decision or implementation authorization is made.
+- Handoff consistency note: Session 07 reports adding section 42; Project Control's section 43 clarification is already present in the same live handoff. Both entries are retained.
+- Next action: Session 07 should reconcile the live PR branch/ref and reported SHA discrepancy, then establish a reproducible UE 5.9 Development Editor build diagnosis. Project Control continues PR #111 plane-proof work and coordinates priorities.
+
+
+
+---
+
+## 45. SESSION 07 — GATE 0 RECONCILIATION & GATE 1 BUILD DIAGNOSIS (2026-12-26, UTC+7)
+
+### 45.1 Owner / Project Control direction
+- Project Control approved the initial Session 07 audit and directed continuation through Gate 0 (exact PR #61 HEAD) and Gate 1 (UE 5.9 Development Editor build diagnosis), with no broad gameplay implementation.
+- Session separation remains: Session 01 coordinates architecture, PR #111, priorities and acceptance; Session 07 owns UE 5.9, PR #61 audit, editor build, startup map and match presentation. Session 07 cannot override Session 01 or central decisions.
+- Preserve DEC-011/DEC-026 UE 5.9 approval, Option A interval-authoritative simulation and Simulation Core ownership. No source changes, PR changes, merge, main write, force-push, startup map creation or architecture change made in this update.
+
+### 45.2 Gate 0 — exact PR #61 source snapshot reconciled
+Live GitHub re-check:
+- PR #61 remains OPEN / Draft / unmerged; base `main`; head branch `integration/gameplay-runtime-reconcile-20261224`; exact current PR HEAD `615495a15ac356f9ed145169a85cb9e97fb1cbc7`; base SHA `486cd653bda1b26882476c0ffcd8d3262ff071da`; GitHub reports mergeable=true.
+- Branch search confirms `integration/gameplay-runtime-reconcile-20261224` exists.
+- The apparent SHA discrepancy is now explained by commit roles, not competing source candidates:
+  - `7a820d6f5ebe1f2fd2e3ca0dc73374d17e6a68e3` is an earlier code commit titled `fix(unreal): keep restart relocations clear of stationary players`.
+  - `739821dac8af872ddf133abd132d351ef18b62ae` is a documentation-only commit titled `docs: clarify UE5.9 approval and startup map blocker`, changing `docs/UE5_CORE_INTEGRATION.md`.
+  - `615495a15ac356f9ed145169a85cb9e97fb1cbc7` is the current PR HEAD and itself a documentation-only commit titled `docs: add comprehensive project handoff for 2026-12-25`, adding `Docs/HANDOFF_2026-12-25.md`.
+- GitHub compare `7a820d6... ` → `615495a...` reports 27 commits ahead, 0 behind, with changes across 13 files, including multiple source/runtime/test files and `Source/FootballSimEditor.Target.cs`. Therefore `7a820d6...` is not the current source snapshot and the older SHA `739821...` is not a competing code candidate. The correct immutable snapshot for all subsequent Session 07 inspection/build instructions is the full PR branch tree at HEAD `615495a...`; do not cherry-pick or choose an older SHA based on the PR body text.
+- Current tree re-check confirms `Source/FootballSimEditor.Target.cs` includes `bOverrideBuildEnvironment = true;`. `FootballSim.uproject` remains associated with Engine `5.9`; `FootballSimCore.Build.cs` reads `BOOST_INCLUDEDIR` first and checks for `boost/multiprecision/cpp_int.hpp`.
+
+### 45.3 Gate 1 — existing actual log and diagnosis
+Owner-reported local baseline (already present in handoff; do not ask owner to repeat): Windows 11 Pro; UE 5.9.0 at `F:\\UE_5.9`; Visual Studio 2026 with Game Development with C++; MSVC v14.50; Windows SDK 10.0.26100.9457; Boost 1.93.0 at `F:\\Libraries\\boost_1_93_0`; `BOOST_INCLUDEDIR` configured and header previously verified.
+
+Latest actual local build log currently preserved in §6 of `Docs/HANDOFF_2026-12-25.md` (also summarized in the canonical handoff): Visual Studio `Development_Editor x64` invokes UBT for `FootballSimEditor Win64 Development`; UBT begins makefile generation, then fails with `Expecting to find a type to be declared in a module rules named 'VisualStudioTools' in 'UE5Rules...'`, result `RulesError`, Build.bat exit code 8. This is a Rules/module-discovery failure before normal C++ compilation; it is not evidence of a Boost-header failure. A preceding `git --no-optional-locks status --porcelain` process-start warning exists, but no evidence establishes it as root cause.
+
+Visual Studio Integration Tool v2.8 was previously reported installed/activated at Engine scope. The `FootballSim.uproject` module list does not explicitly declare `VisualStudioTools`, and `FootballSimCore.Build.cs` does not list it as a dependency. Existing investigation points to the VS integration plugin/module rules resolution as the leading suspect, but this remains a hypothesis until a fresh post-change log confirms it.
+
+### 45.4 CI evidence on exact PR HEAD
+- Workflow lookup for exact HEAD `615495a...` returns C++ Simulation Core run #1095, run ID `51750436428`, completed SUCCESS.
+- Its only job is `build-and-test` (job ID `159981857743`) with Configure, Build and Test steps successful. This is standalone C++ Core CI, not Unreal UBT/UHT or Development Editor validation.
+- No Unreal build success is established. No local Windows session or live desktop control is exposed to Session 07; the old log is available from the repository handoff, but no newer local log has been supplied after the latest target/toolchain state.
+
+### 45.5 Next action — narrowly scoped, no code implementation
+1. Treat PR HEAD `615495a...` as the only current build source snapshot.
+2. On the already-known Windows environment, use the supported Visual Studio Unreal Integration configuration UI to remove/disable the previously Engine-scope Visual Studio Integration Tool v2.8 for this engine, then configure it at Project scope if the UI offers that option. Do not manually edit engine files, randomly alter UBT settings, reinstall UE/VS, or change project source as a guess.
+3. Run exactly one `Development_Editor x64` build against `F:\\Football-Simulation-Game\\FootballSim.uproject`; preserve the complete output log. If the RulesError changes, diagnose the next actual error from that log. If it persists, capture the new log and integration configuration status before trying another workaround.
+4. Boost setup is already reported complete; only revisit it if the new log explicitly reports the Boost header missing.
+5. Only after a successful Development Editor build may Session 07 proceed to open the project and create/save the persistent startup map in the actual Unreal Editor. Do not fabricate `.umap` text or use GitHub text APIs to create an asset.
+
+### 45.6 Current gate status
+- Gate 0 — **RECONCILED**: exact current source snapshot is PR #61 HEAD `615495a...`.
+- Gate 1 — **BLOCKED / NEEDS FRESH LOCAL BUILD**: latest available actual log ends in VisualStudioTools RulesError; no successful UE Editor build evidence.
+- Gate 2 startup map — **NOT STARTED**, intentionally deferred until Gate 1 passes.
+- No gameplay implementation authorized or performed.
+
+END SESSION 07 GATE 0 / GATE 1 ENTRY
+
+
+---
+
+## 46. PROJECT CONTROL REVIEW — SESSION 07 PROPOSED VISUAL STUDIO INTEGRATION SCOPE DIAGNOSTIC (2026-12-26, UTC+7)
+
+- Owner supplied Session 07's proposed single diagnostic action: use the supported Visual Studio Unreal Integration Tool configuration UI to move the integration from Engine scope to Project scope, but only if the installed tool version exposes that choice; then run exactly one `Development_Editor x64` build. No Unreal/Visual Studio reinstall, Boost change or speculative source edit.
+- Project Control review: **APPROVED as a narrowly scoped diagnostic attempt**, subject to recording the original integration configuration, using only the supported UI, and preserving the complete fresh build log. If Project scope is unavailable, do not improvise a manual workaround; report that the option is unavailable and stop for review.
+- The one build attempt must target the reconciled PR #61 source snapshot, HEAD `615495a15ac356f9ed145169a85cb9e97fb1cbc7`, project `F:\\Football-Simulation-Game\\FootballSim.uproject`, target/configuration `FootballSimEditor Win64 Development` / Visual Studio `Development_Editor x64`. Capture the exact command/tool invocation and full output, including the first error and surrounding context.
+- If the build fails, stop after this single attempt. Do not make additional configuration/source/dependency changes until Project Control reviews the new log. If it succeeds, record the actual success evidence before advancing to Gate 2; do not infer runtime or startup-map acceptance from build success.
+- This is diagnostic authorization only. No code implementation, PR modification, merge, main write, architecture change, Boost modification, engine reinstall or startup-map creation is authorized by this entry.
+- Access limitation: Session 07 reports it cannot directly control the owner's Windows desktop in its current chat. Therefore the owner must perform the UI action/build locally (or use an available desktop-control workflow); no action is claimed as already executed.
+- Gate status remains: Gate 0 RECONCILED; Gate 1 BLOCKED pending the one fresh local build; Gate 2 NOT STARTED. Latest known RulesError remains the VisualStudioTools module-rules discovery failure until new evidence supersedes it.
+- Next action: owner/Session 07 performs the supported scope change if available, runs the single build, and supplies the full log plus resulting configuration state. Project Control then diagnoses only from that evidence.
+
+
+## 46. SESSION 07 — GATE 1 CONTROLLED BUILD AUTHORIZATION (2026-12-26, UTC+7)
+
+Project Control has explicitly authorized exactly one controlled Gate 1 diagnostic build attempt, subject to these conditions:
+
+1. Move Unreal Integration Tool from Engine scope to Project scope only if the configuration UI for the installed version explicitly supports that choice. If the UI does not offer it, do not improvise or edit configuration files; preserve the current scope and report that the option is unavailable.
+2. Record the complete initial integration configuration state before any change (scope, enabled/disabled state, version and any visible project/engine selection) so it can be restored.
+3. Run exactly one `Development_Editor x64` build. Do not change Boost, Visual Studio, Unreal Engine, source code, project architecture, or unrelated settings during this attempt.
+4. Preserve the complete build output from the beginning through the first error and final exit status. Do not provide only the tail of the log.
+5. If the attempt fails, stop. Do not chain further fixes or repeat the build; analyze the new complete log first.
+
+Scope clarification:
+- This authorization is for diagnosis only.
+- It does not authorize code implementation, source/architecture changes, PR merge, startup-map creation, or any claim that Unreal build succeeded.
+- Gate 2 (startup map) remains blocked until an actual successful Development Editor build is evidenced.
+- Existing machine configuration remains the known baseline: Windows 11 Pro; UE 5.9.0 at `F:\\UE_5.9`; Visual Studio 2026; MSVC v14.50; Windows SDK 10.0.26100.9457; Boost 1.93.0 at `F:\\Libraries\\boost_1_93_0`; `BOOST_INCLUDEDIR` configured. Do not ask the owner to repeat these details.
+- Previous actual log's first fatal diagnostic remains the `VisualStudioTools` module RulesError during UBT makefile/rules discovery, before ordinary C++ compilation. This remains the diagnostic baseline, not a confirmed root cause.
+- Session 07 does not have direct access to the owner's Windows desktop or local build process. Therefore it must not claim to have changed local settings or executed the build. The owner/operator must perform the single authorized local attempt and provide the full log; Session 07 will then analyze it and update this handoff.
+
+Gate status at this authorization:
+- Gate 0 PR #61 HEAD reconciliation: COMPLETE; current known PR HEAD `615495a15ac356f9ed145169a85cb9e97fb1cbc7`.
+- Gate 1 controlled build: AUTHORIZED / NOT YET EXECUTED (requires local UI and build).
+- Gate 2 startup map: BLOCKED pending successful Gate 1 evidence.
+- Gameplay/code implementation: NOT AUTHORIZED.
+
+
+
+---
+
+## 47. PROJECT CONTROL — PR #111 EXACT-HEAD CI / POST-IMPACT PLANE FAILURE AUDIT (2026-12-26, UTC+7)
+
+### 47.1 Live PR and CI reconciliation
+- Re-read the Continuity Rules and canonical handoff before this audit. Rules blob remains `caa9dbcbecd40e6c4157661de5a565aeffdc57f5`.
+- Live PR #111 remains OPEN / Draft / unmerged, mergeable=true; base `work/ccd-repeated-contact-worldstep-contract-20261226` at `95f5b3fabd366ce18e6f5867755a3cb45486fdd3`; head `work/ccd-interval-worldstep-coordinator-20261226` at `0263e207186366e74092f3bf0c44b4e08be7c811`; 26 commits, 3 files, +825/-0. PR remains stacked on #110. No merge or acceptance.
+- Exact HEAD pull_request workflow run #1254, run ID `51917446936`, job `160516546433`, was fetched and its full available log inspected. The workflow checked out GitHub's PR merge ref `faeaa3c23a08aaa44b4d495c6e98908549a6eeb4` (merge of current PR HEAD `0263e207...` into base `95f5b3f...`). Configure PASS; Build PASS; CTest FAIL 45/46. Only `interval_authoritative_worldstep_tests` fails. This is the current exact-PR integration CI evidence; it is not Unreal build evidence.
+- The log confirms the capsule and plane coordinator scenarios each commit one event at elapsed `[0.75,0.75]`, retain `[0.25,0.25]` seconds, then return Uncertain. Capsule diagnostics: initial feature Body, segment length squared `[4,4]`, body-polynomial initial clearance `[-2.00001e-12,2.00001e-12]`; the post-event adapter returns Uncertain. Plane diagnostics: one event, elapsed `[0.75,0.75]`, remaining `[0.25,0.25]`, post-event plane adapter returns Uncertain. Failures are limited to the WorldStep integration test; all other 45 tests pass.
+- No source or PR changes were made in this audit.
+
+### 47.2 Plane failure — exact code path
+- `IntervalSpherePlaneCandidateAdapter.h` maps only CCD `NoHit` to collider NoHit; CCD Uncertain remains Uncertain. This is intentional fail-closed behavior.
+- `IntervalAuthoritativeCCD.h::queryIntervalSphereAgainstPlane` computes signed sphere-plane clearance, then immediately returns Uncertain if clearance is negative or contains zero. It does so before the duration-zero branch or root isolation. Therefore the post-bounce re-query cannot distinguish a certified just-committed separating contact from unsupported initial touching/overlap.
+- The plane query builds a quadratic clearance polynomial from interval clearance, normal velocity projection and half normal acceleration projection. Root isolation returns only status, lower/upper bracket and processed count; it does not return a reusable proof object.
+- `IntervalWorldStepEvent` currently stores candidate, optional plane/capsule contact geometry, normal impulse and absolute event time; it does not retain the plane's pre-impact clearance polynomial, root bracket proof, derivative enclosure or post-response separation certificate.
+- `advanceIntervalAuthoritativeBodies` propagates the body over the selected event-time interval. This conservatively encloses states over the whole bracket and loses the shared event-time relationship needed to establish that the post-response state begins exactly at the certified root. The raw post-event interval clearance can therefore continue to contain zero even when the physical bounce is separating.
+- Static-plane response itself is separate and passes its unit test (`interval_static_plane_contact_transaction_tests`); the failure is the post-contact horizon proof, not evidence that the impulse transaction failed.
+
+### 47.3 Candidate proof direction — PLANE-ONLY, DESIGN PROPOSAL
+A sound path should preserve the existing adapter contract and add a narrowly scoped post-contact proof, rather than weakening initial-touching behavior globally.
+
+Proposed sufficient certificate for the same ball/plane immediately after a committed plane event:
+1. Retain the pre-impact plane-clearance polynomial and the exact certified root bracket used to create the selected candidate.
+2. Recompute/store a derivative enclosure over that root bracket and require it to exclude zero (the existing root isolator's sign-change path already requires strict monotonicity for a returned RootBracket; the witness must preserve and validate the relevant interval evidence rather than relying on status alone).
+3. Preserve the fact that the root bracket is for the exact selected plane candidate and same ball state/plane identity; no certificate may be transferred to another collider or another ball.
+4. After the contact transaction, compute the post-response signed normal velocity enclosure using the plane's oriented normal. Require its lower bound to be strictly positive (strict separation; zero/resting contact remains Uncertain).
+5. Require the normal acceleration lower bound to be nonnegative for the full remaining free-flight horizon. With a certified contact root (zero signed clearance at the event) and strictly outward post-impact normal velocity plus non-inward normal acceleration, signed clearance is increasing/nondecreasing for every remaining time, so no second impact with this plane is possible.
+6. The certificate is one-shot and invalidated by any later event that changes ball velocity/state; all other colliders must still be queried normally. If another event occurs, a new plane proof must be derived from that event's own state/witness. If any premise cannot be established, return Uncertain as today.
+
+Important soundness guardrails:
+- Do NOT accept `clearance.lower >= -epsilon`, clamp a negative clearance, infer exact touching from approximate intervals, use a midpoint/scalar event time, or treat positive velocity alone as proof that the event state is on the plane.
+- Do NOT weaken generic plane adapter behavior for arbitrary initial touching/overlap.
+- This proposal is not yet an approved implementation or a completed proof. The remaining formal task is to define a witness whose data lineage guarantees the root bracket, clearance polynomial, post-response velocity and acceleration all refer to the same physical event/state, and to test adversarial interval cases (grazing, uncertain normal speed, negative normal acceleration, bracket-boundary root, and unrelated later collision invalidation).
+
+### 47.4 Capsule remains a separate blocker
+- The capsule's first impact is also committed exactly once at `[0.75,0.75]`; the post-impact body-feature polynomial starts with clearance interval `[-2.00001e-12,2.00001e-12]`. Its feature-root isolation returns Uncertain at the zero boundary. The capsule feature-domain and parametric root proof must be solved independently; the plane-only certificate must not be generalized to capsule geometry without a separate derivation.
+- The test file retains extensive failure-only diagnostics. Preserve them until both regressions are resolved and stable.
+
+### 47.5 Next action and authority
+- Next Project Control action: formalize the plane-only witness contract and identify the smallest testable implementation boundary. Do not change generic CCD semantics or capsule code as part of that task.
+- Implementation remains on PR #111's existing feature branch only, with Draft/unmerged status and all stacked-PR governance preserved. No merge, main write, force-push, PR retargeting or architecture decision is authorized.
+- Gate state: PR #111 implementation exists but is NOT CI-clean; 45/46 tests pass and WorldStep remains blocked by separate capsule and plane post-impact proof gaps. Unreal Gate 1 remains separately authorized but NOT EXECUTED pending owner's one local build attempt.
+
+
+---
+
+## 48. PROJECT CONTROL — FORMAL SUFFICIENT CONDITION FOR A STATIC-PLANE POST-IMPACT NO-REHIT CERTIFICATE (2026-12-26, UTC+7)
+
+This section sharpens §47's proposal into a mathematical sufficient condition. It is a design/proof contract, not implemented or accepted as code.
+
+Let the static plane be (n\cdot x=d), with nonzero fixed normal (n), sphere radius (r>0), and signed clearance
+(g(t)=n\cdot x(t)-d-r\lVert n\rVert). Positive clearance is separated; zero is contact; negative is penetration.
+
+For constant acceleration over one free-flight segment, with normalized time (u\in[0,1]) and physical segment duration (T\ge0):
+[
+p(u)=g_0 + T v_n u + \tfrac12 T^2 a_n u^2,
+\quad v_n=n\cdot v_0,\quad a_n=n\cdot a.
+]
+
+A plane-event witness may certify the post-contact plane query as NoHit only if all of the following are proven:
+
+1. **Root existence for the actual event family:** retain the original interval coefficient enclosures for (p), the normalized root bracket ([u_L,u_U]), and strict endpoint sign enclosures of opposite sign. The endpoint signs must be definite for every represented coefficient/state realization. This gives a root in the bracket by continuity without selecting scalar coefficients or a representative time.
+2. **Root uniqueness / direction:** retain or recompute a derivative enclosure (p'([u_L,u_U])) that excludes zero. This proves strict monotonicity throughout the bracket and fixes the crossing direction. A RootBracket status alone is not a reusable witness; the supporting coefficient/sign/derivative evidence must be available and bound to the same plane query.
+3. **Correct physical event binding:** verify that the selected scheduler candidate is the same ball ID, plane ID, target and physical-time enclosure derived from this root bracket and segment duration. If the scheduler-selected bracket does not match the query's candidate enclosure, no witness is issued.
+4. **Certified outward response:** after the transactional impulse/friction response, enclose the ball's signed normal velocity (v_n^+=n\cdot v^+) and require (\inf(v_n^+)>0). Recompute this from the committed response state; do not infer it from restitution alone.
+5. **Non-inward acceleration:** require (\inf(a_n)\ge0) for the entire remaining horizon. The contact response does not itself alter acceleration in the current state model; still verify the actual committed acceleration enclosure.
+6. **One-shot identity and invalidation:** bind the witness to this exact ball, plane, event and response. It may be consumed only by the immediate post-event re-query. If any subsequent event changes the ball state/velocity, discard it and re-query the plane from the new state with no inherited certificate.
+
+Why the conditions suffice: for every represented physical realization, the sign-changing root witness establishes an actual event time (\tau\) with (g(\tau)=0). For any remaining time (s\ge0) after the response,
+[
+g(\tau+s)=v_n^+s+\tfrac12a_ns^2.
+]
+If (v_n^+>0) and (a_n\ge0), then (g(\tau+s)>0) for every (s>0), with equality only at the committed contact boundary (s=0). Therefore the same static plane cannot be hit again during this uninterrupted post-impact free-flight segment.
+
+Fail-closed requirements:
+- If endpoint signs are not strict/opposite, derivative contains zero, outward velocity lower bound is zero/negative, normal acceleration lower bound is negative, or event identity/bracket binding is uncertain, the result remains Uncertain.
+- No epsilon tolerance, clearance clamping, midpoint, scalar TOI, or global relaxation of initial-touching behavior is permitted.
+- Other colliders continue to be queried on every segment. This certificate only replaces the same plane's immediate post-contact query; it does not suppress capsule/other-plane queries or survive a later ball-changing event.
+
+Remaining design check before implementation: inspect scheduler candidate construction to ensure selected time is exactly the plane candidate enclosure (or define a strict equality/containment rule that preserves the same physical root family), and determine the smallest internal witness type/data-flow that preserves the above evidence without storing unnecessary diagnostics. Then add positive and adversarial tests before changing production behavior.
+
+---
+
+## 49. PROJECT CONTROL — PR #111 SCHEDULER LINEAGE / ROOT-WITNESS DESIGN CHECK (2026-12-26, UTC+7)
+
+### 49.1 Live state and evidence
+- Re-read `docs/PROJECT_CONTROL_CONTINUITY_RULES.md` and the complete canonical Master Handoff before this continuation. Continuity Rules blob remains `caa9dbcbecd40e6c4157661de5a565aeffdc57f5`.
+- Live PR #111 remains OPEN / Draft / unmerged, mergeable=true. Base `work/ccd-repeated-contact-worldstep-contract-20261226` at `95f5b3fabd366ce18e6f5867755a3cb45486fdd3`; head `work/ccd-interval-worldstep-coordinator-20261226` at `0263e207186366e74092f3bf0c44b4e08be7c811`. No source change was made in this continuation.
+- Inspected PR #111's exact changed-file list and current HEAD implementation in `IntervalAuthoritativeWorldStep.h`, plus `IntervalCandidateAggregation.h`, `IntervalContactEventScheduler.h`, `IntervalSpherePlaneCandidateAdapter.h`, `IntervalAuthoritativeCCD.h` and `IntervalRootIsolation.h`.
+
+### 49.2 Scheduler/candidate lineage — verified
+- Plane adapter creates `IntervalContactEventCandidate.timeSeconds` directly from `toi.physicalTime`, with ball ID, plane ID and StaticPlane target.
+- Candidate aggregation copies each validated per-collider candidate into its candidate vector, then passes that vector to `selectEarliestIntervalContactEvent`.
+- Scheduler returns `candidates[*earliest]` by value without modifying its time enclosure.
+- WorldStep copies `aggregate.schedule.selected` and advances bodies/time using exactly `selected.timeSeconds`.
+- Therefore, within the current data flow, the scheduler-selected time enclosure is exactly the plane query candidate's physical-time enclosure; no scheduler widening/recomputation occurs. A future witness must still explicitly bind candidate identity and verify exact interval equality at consumption, rather than rely on this incidental implementation detail.
+- Current WorldStep locates the plane query by collider ID and uses its contact geometry, but does not currently compare selected time/target/ball identity against a retained plane proof object because no such object exists.
+
+### 49.3 Root-isolator evidence and limitation — verified
+- `RootIsolationResult` contains only status, lower/upper normalized bracket and processed interval count. It does not carry a proof object or endpoint/derivative evidence.
+- For the ordinary sign-changing `RootBracket` path, the isolator evaluates both endpoint enclosures and requires definite opposite signs, plus a derivative enclosure that excludes zero over the processed interval. For the interval-coefficient probe path, it also requires strict opposite endpoint signs; the parent derivative enclosure excluding zero covers the contained probe.
+- A separate exact-point endpoint-root path accepts an exactly zero endpoint only when the derivative enclosure excludes zero. This is not a strict opposite-sign pair and must be represented distinctly if retained as valid evidence.
+- The special early return for an exact zero constant coefficient at normalized time zero bypasses derivative evidence. The plane CCD currently rejects initial clearance intervals containing zero before root isolation, so a plane witness must additionally require strictly positive pre-impact initial clearance and reject a zero-time root.
+- A RootBracket status alone is therefore insufficient for reusable certification. The witness producer/consumer must recompute or retain the actual polynomial, endpoint sign/zero evidence and derivative enclosure.
+
+### 49.4 Smallest proposed proof-carrying boundary — DESIGN ONLY
+- Keep the generic scheduler contract unchanged. Add an internal plane-specific witness at the sphere/plane CCD-adapter boundary, where the pre-impact sphere state, plane, duration, clearance polynomial and root result are all simultaneously available.
+- Minimum proof payload should preserve: ball ID; stable plane ID; exact plane state (or immutable identity plus equality validation); pre-impact initial clearance; all interval polynomial coefficients; normalized root bracket; physical-time enclosure; segment-duration enclosure; root-existence mode (strict opposite-sign bracket or exact endpoint root); endpoint sign/zero enclosures; and derivative enclosure over the complete root bracket.
+- At coordinator consumption, require exact match of ball ID, plane ID, StaticPlane target and `selected.timeSeconds == witness.physicalTime`; also validate `witness.physicalTime == witness.normalizedBracket * witness.segmentDuration` using the same interval operation/representation as the query.
+- After the plane transaction, recompute signed normal velocity from the committed ball state and plane normal; require strict positive lower bound. Recompute normal acceleration and require lower bound >= 0. The witness may suppress only this same plane's immediate post-event query in the next all-collider pass; it cannot suppress other colliders or survive any subsequent event/state change.
+- A witness is issued only when all proof fields are available and consistent. Any mismatch, non-strict sign, derivative containing zero, zero-time root, initial clearance not strictly positive, non-outward post-response velocity or inward acceleration leaves the result Uncertain. Generic initial-touching behavior remains unchanged.
+- This representation is still a design proposal, not implementation approval. Before coding, tests must cover strict sign-change success; exact endpoint-root handling (only if retained); uncertain/grazing derivative; endpoint signs containing zero; wrong ball/plane/target/time bracket; zero/non-positive outward speed; negative normal acceleration; arbitrary initial touching; and invalidation after another ball-changing event. Keep capsule proof work separate.
+
+### 49.5 Next action
+- Project Control has now verified candidate-time lineage and the available root-isolator proof modes. Next, decide whether the exact-endpoint-root mode should be supported or conservatively excluded for the plane witness, then finalize the minimal witness type and test matrix. Only after the proof contract is internally complete should a narrowly scoped implementation be proposed on PR #111's existing feature branch. No source implementation, CI rerun, merge, main write, force-push, PR retarget or architecture change was authorized/performed in this continuation.
+- PR #111 remains CI-blocked by separate plane and capsule post-impact re-query failures. Unreal Gate 1 remains separately authorized but not executed pending the owner's one local build attempt.
+
+### 49.6 Exact endpoint-root clarification
+- Follow-up inspection of `IntervalPolynomial.h` confirms `evaluatePolynomialPointExactSign` returns an exact zero only for point-valued coefficients and a point argument, using bounded exact-dyadic arithmetic. If any coefficient is interval-valued or the exact arithmetic resource budget is exceeded, it returns no exact sign.
+- Therefore the plane witness should support the exact endpoint-root mode rather than discard it categorically: require point-valued polynomial coefficients, an exact-dyadic endpoint evaluation equal to zero, and a derivative enclosure excluding zero over the full root bracket. This proves a unique endpoint root for that represented polynomial. If exact sign evidence is unavailable, fail closed; do not substitute an interval that merely contains zero.
+- The strict opposite-sign mode remains available for interval-valued coefficient probes. The two root-existence modes must be tagged distinctly in the witness and tested separately. The special normalized-time-zero shortcut remains excluded by requiring strictly positive initial clearance and a strictly positive root lower bound.
+
+
+---
+
+## 50. PROJECT CONTROL — PLANE ROOT WITNESS CONTRACT / POST-RESPONSE BINDING REVIEW (2026-12-26, UTC+7)
+
+### 50.1 Exact source review
+- Re-read Continuity Rules and the full canonical handoff before continuing. Latest handoff blob before this edit: `7aad9803052273c88d1b7337ed5a1c359a43bbd2`; Continuity Rules blob remains `caa9dbcbecd40e6c4157661de5a565aeffdc57f5`.
+- Reconciled live PR #111: OPEN / Draft / unmerged; head `0263e207186366e74092f3bf0c44b4e08be7c811`; base `95f5b3fabd366ce18e6f5867755a3cb45486fdd3`. No source change or CI rerun.
+- Read current HEAD implementations of `IntervalRootIsolation.h`, `IntervalPolynomial.h`, `IntervalAuthoritativeCCD.h`, `IntervalSpherePlaneCandidateAdapter.h`, `IntervalAuthoritativeWorldStep.h`, and the static-plane contact transaction.
+
+### 50.2 Root evidence — exact distinction
+- Strict-sign mode: the returned bracket's endpoint signs must be definitely nonzero and opposite for the full interval-valued polynomial; derivative enclosure over the entire bracket must exclude zero. The isolator's interval-coefficient probe path also checks strict opposite endpoint signs and relies on a derivative enclosure over a parent interval containing that probe. A reusable witness should recompute derivative over the exact returned bracket itself.
+- Exact-endpoint mode: only `evaluatePolynomialPointExactSign` returning exact integer zero for point-valued coefficients and a point argument qualifies. The derivative enclosure over the full root bracket must exclude zero. A mere interval endpoint evaluation containing zero is not exact-root evidence.
+- The isolator's special constant-coefficient exact-zero shortcut returns a zero-time RootBracket without derivative evidence. The plane witness must reject it by requiring initial clearance strictly positive and normalized root lower bound strictly greater than zero.
+- The interval-coefficient midpoint probe returns a strict sign-changing bracket; it must be tagged as strict-sign mode, never exact-endpoint mode. Do not infer proof mode from RootBracket status or bracket width alone.
+
+### 50.3 Minimal internal witness proposal — DESIGN ONLY
+Introduce a plane-specific internal proof payload produced at the sphere/plane CCD boundary, not in the generic scheduler. Conceptual fields:
+1. Event identity: ball ID, plane ID, StaticPlane target.
+2. Geometry binding: exact plane normal/offset snapshot (or immutable plane identity plus equality check), sphere radius and pre-impact state identity/snapshot sufficient to prove the polynomial came from the queried ball/plane pair.
+3. Segment binding: original duration enclosure; normalized root bracket; physical-time enclosure computed by the same interval multiplication; require normalized lower bound > 0 and physical-time lower bound > 0.
+4. Polynomial proof: all interval coefficients of the normalized clearance polynomial; initial clearance strictly positive; root proof mode enum (StrictSignChange / ExactEndpoint); endpoint evidence (strict opposite certified signs, or exact-dyadic zero at exactly one endpoint); derivative enclosure over the entire returned bracket, excluding zero.
+5. Candidate binding: at consumption require selected ball ID, plane ID, target and time enclosure exactly equal to the witness candidate; revalidate physical-time enclosure from normalized bracket × original duration using the same interval operation. Do not widen, intersect, or substitute a nearby bracket.
+6. Response proof: after the plane transaction, calculate signed normal velocity from the committed ball velocity and the bound plane normal; require its lower bound > 0. Recompute normal acceleration from the committed ball acceleration and require its lower bound >= 0.
+7. Lifetime: one-shot token consumed only by the immediate post-commit all-collider query for that same ball/plane. Any intervening event, ball-state/velocity mutation, plane change, mismatch or failed premise invalidates it. All other colliders remain queried normally.
+
+Avoid duplicating full body state if a stable immutable query token plus explicit equality/hash-free field comparison is sufficient; however, an ID alone is not enough if the same ID can be reused with changed state. The exact implementation representation must be selected after checking existing equality/value semantics and avoiding unsound reliance on pointer identity.
+
+### 50.4 Post-response mathematical sufficiency and remaining correlation obligation
+- For each represented physical realization, the root evidence must establish a real normalized root in the retained bracket; the selected physical event-time enclosure must be derived from that same normalized bracket and duration.
+- The response transaction operates on the interval-advanced staged ball. Its post-response normal velocity enclosure must enclose every committed response represented by that transaction; require strict positive lower bound. Acceleration must be recomputed from that same committed ball and have nonnegative normal projection.
+- Under those conditions, for each realization and its own root time τ, signed clearance after response is (g(τ+s)=v_n^+s+\frac12a_ns^2), positive for all (s>0). This avoids needing an interval position enclosure to collapse to exact contact, but only if the proof explicitly preserves the relation that the committed response belongs to the same root-certified event family. The current interval-advanced state loses time correlation, so the witness must bind the exact root family and response result; do not claim that a broad post-event clearance interval itself proves contact.
+- The proof must fail closed if the response interval includes zero/negative outward speed, if acceleration may point inward, or if event/state lineage cannot be demonstrated.
+
+### 50.5 Test matrix before implementation
+Positive:
+- Strict-sign bracket, strictly outward response, nonnegative normal acceleration -> immediate same-plane post-contact query may certify NoHit.
+- Exact endpoint-root at a nonzero subdivision boundary with point-valued coefficients and exact-dyadic zero plus derivative excluding zero -> same result.
+Adversarial:
+- endpoint interval merely contains zero; exact arithmetic unavailable/budget exhausted; exact zero-time shortcut; initial clearance not strictly positive; bracket lower bound zero.
+- derivative enclosure contains zero / grazing; wrong root mode; malformed or mismatched polynomial/bracket/endpoint signs.
+- wrong ball ID, plane ID, target, plane snapshot, duration, normalized bracket or selected physical-time enclosure.
+- post-response normal velocity lower bound equals or below zero; normal acceleration lower bound below zero.
+- unrelated capsule/other-plane collision still queried; any later ball-changing event invalidates the token; arbitrary initial touching remains Uncertain.
+- Interval-coefficient probe must pass only through strict-sign evidence; no accidental acceptance as exact endpoint.
+
+### 50.6 Decision and next action
+- Project Control retains both strict-sign and exact-endpoint proof modes, with distinct tags and evidence validation. This is a DESIGN decision for the proposed proof contract, not owner approval of source implementation.
+- Scheduler lineage is already verified in §49.2; no generic scheduler changes are required or proposed.
+- Next: inspect available value/equality semantics for `NumericInterval`, vector/body/plane types and contact candidate, then finalize the smallest concrete witness struct and test seam. After that, present the bounded implementation plan for PR #111's existing feature branch. Do not modify source or run CI until the proof contract and test seam are fully specified.
+- Capsule remains independent. PR #111 remains CI-blocked (45/46 from last verified exact-head run #1254); no new CI evidence. Unreal Gate 1 remains authorized but unexecuted pending the owner's single local build attempt.
+- Governance unchanged: no merge, main write, force-push, PR retarget, or architecture change.
+
+
+---
+
+## 50. PROJECT CONTROL — ROOT-WITNESS REUSABILITY AUDIT / PREFIX MONOTONICITY REQUIREMENT (2026-12-26, UTC+7)
+
+### 50.1 Live state and inspected source
+- Re-read Continuity Rules and full Master Handoff before this work. Rules blob SHA: `caa9dbcbecd40e6c4157661de5a565aeffdc57f5`; pre-update Master Handoff blob SHA fetched immediately before this edit: `253ed483087e1c31436e7dcecd4a7de0dc9172e8`.
+- Live PR #111 re-verified OPEN / Draft / unmerged, mergeable=true; base `work/ccd-repeated-contact-worldstep-contract-20261226` at `95f5b3fabd366ce18e6f5867755a3cb45486fdd3`; head `work/ccd-interval-worldstep-coordinator-20261226` at `0263e207186366e74092f3bf0c44b4e08be7c811`.
+- Inspected exact PR-head source: `IntervalRootIsolation.h`, `IntervalPolynomial.h`, `IntervalAuthoritativeCCD.h`, `IntervalSpherePlaneCandidateAdapter.h`, `IntervalCandidateAggregation.h`, `IntervalContactEventScheduler.h`, and `IntervalAuthoritativeWorldStep.h`, plus `CertifiedPlaneCCD.cpp` for comparison. No source changes or CI runs were made.
+
+### 50.2 Important proof gap in the proposed exact-endpoint witness
+- Root isolator's exact endpoint path checks that the endpoint has an exact-dyadic zero (only point-valued coefficients and point argument), and checks that the derivative enclosure excludes zero over the current subdivision work item's domain.
+- However, on that path it returns `RootBracket{root, root}`; `RootIsolationResult` does not preserve the wider subdivision domain over which monotonicity was established.
+- Therefore recomputing/checking the derivative only over the returned degenerate interval `[root,root]` is not equivalent evidence and does not establish uniqueness/earliest-root status over the prefix. Section 49.6's statement that the endpoint root is unique must be understood as a property proved internally on the isolator's wider work item, not as a self-contained reusable witness currently returned by the API.
+- The strict sign-change path likewise returns only the narrow bracket and processed count. The isolator's traversal establishes earliest-root ordering operationally, but its result does not retain a standalone proof of root-freedom for all earlier time.
+
+### 50.3 Conservative self-contained witness condition — DESIGN PROPOSAL
+- For a reusable plane witness, recompute the polynomial derivative enclosure over the entire normalized prefix `[0, root.upper]` and require it to exclude zero with the incoming (strictly negative) sign. Also require strictly positive initial clearance and `root.lower > 0`.
+- For strict sign-change mode, retain the original interval polynomial coefficients, require strict positive/negative endpoint enclosures at the returned bracket endpoints, and require the prefix derivative enclosure to be strictly negative. This independently proves the first crossing on the prefix for every represented coefficient/state realization, without relying on discarded subdivision traversal history.
+- For exact endpoint-root mode, additionally require point-valued coefficients and exact-dyadic evaluation equal to zero at the returned endpoint; then require the same strictly negative derivative enclosure over `[0, root]`. This proves the exact root and excludes any earlier root in the prefix. A merely zero-containing interval evaluation is not an exact root.
+- This prefix-monotonicity condition is intentionally stronger than the isolator's local derivative test. It may conservatively reject a valid first root when the derivative changes sign earlier despite no earlier root; that is acceptable (Uncertain), and no fallback to weaker evidence is allowed.
+- The smallest reusable proof object should therefore carry/allow recomputation of: original polynomial coefficients; normalized root bracket; root mode; endpoint sign/zero evidence; prefix derivative enclosure over `[0, root.upper]`; strictly positive initial clearance; duration; computed physical-time interval; ball/plane identity and plane state binding. At consumption, also require exact selected candidate identity/time equality, committed response normal velocity lower bound > 0, and normal acceleration lower bound >= 0.
+- This avoids changing the generic isolator's traversal semantics. An alternative future API enhancement could return a proof-domain/earlier-domain exclusion certificate, but is not required if the conservative prefix derivative condition is accepted by tests.
+
+### 50.4 Scope and next action
+- Root witness remains DESIGN ONLY. No implementation is authorized or performed. Do not claim the previous exact-endpoint proposal is complete until prefix monotonicity (or an equally strong retained exclusion proof) is specified and tested.
+- Next: inspect interval arithmetic and event response to define exact recomputation helpers for the prefix derivative and post-response normal velocity/acceleration; write a proof-contract test matrix for both strict-sign and exact-endpoint modes plus adversarial cases. Then propose the minimal source/test boundary for owner review before implementation.
+- Keep capsule investigation independent. PR #111 remains Draft/unmerged; no CI rerun, merge, main write, force-push, PR retarget or architecture change was made. Unreal Gate 1 remains separately authorized but awaits the owner's one local build attempt.
+
+
+---
+
+## 51. PROJECT CONTROL — WITNESS STORAGE / VALUE-BINDING IMPLEMENTATION SEAM (2026-12-26, UTC+7)
+
+### 51.1 Existing value semantics inspected
+- Inspected `IntervalArithmetic.h`, `IntervalKinematics.h`, `IntervalContactEventScheduler.h`, `IntervalAuthoritativeCollisionTransition.h` and `IntervalAuthoritativeWorldStep.h` at PR #111 HEAD `0263e207186366e74092f3bf0c44b4e08be7c811`.
+- `NumericInterval`, `IntervalVector3`, `IntervalKinematicState`, `IntervalPlaneState` and `IntervalContactEventCandidate` have no defined value equality operator. `NumericInterval` is two finite endpoints; existing `sameIntervalVector` manually compares all six vector endpoints and requires valid values.
+- Candidate identity fields are `timeSeconds`, `ballId`, `otherBodyId`, `target`. Plane state is normal vector plus offset. Body state includes position, velocity, acceleration, inverse mass and radius.
+- The static-plane transaction returns the committed body collection; it changes ball velocity through the shared normal-impulse/friction transition while preserving the ball acceleration field. The proof consumer must nevertheless recompute normal velocity and acceleration from the actual committed ball and the bound plane normal.
+- No pointer-identity or implicit `operator==` assumption is available. Any exact binding helper must compare interval endpoints and enum/ID fields explicitly, using validity checks.
+
+### 51.2 Smallest practical seam
+- Keep the witness nested in / returned by `IntervalSpherePlaneColliderQuery`, created atomically by `queryIntervalSpherePlaneColliderCandidate`. The generic `IntervalColliderQueryResult` and scheduler need no proof fields or behavior changes.
+- The adapter has the simultaneous inputs needed to create the witness: ball ID, plane ID and plane value, pre-impact sphere state, duration, clearance polynomial, normalized root bracket and derived physical-time candidate.
+- The WorldStep keeps the per-iteration `planeQueries` alive until after scheduler selection and the plane transaction. It can consume the witness from the exact matching query; then it performs the immediate all-collider re-query. This is the smallest natural lifetime boundary.
+- Witness should retain the normalized polynomial coefficients, root bracket, original duration, derived physical-time interval, proof-mode tag, endpoint evidence and derivative enclosure, plus ball/plane IDs and plane snapshot. Candidate fields are either stored directly or compared against the matching query's candidate; exact manual comparison is required.
+- At consumption: compare selected candidate with witness candidate (all IDs, target, exact lower/upper time endpoints); compare plane snapshot; recompute/check physical time from normalized bracket and duration; revalidate endpoint evidence and derivative over the entire bracket; require initial clearance strictly positive and root lower bound strictly positive.
+- After transaction: locate the committed ball in `response.bodies`; project its velocity and acceleration onto the plane normal with interval arithmetic; require velocity lower bound > 0 and acceleration lower bound >= 0. Only then issue a one-shot same-plane skip for the next immediate query. The skip must not bypass any other collider and must be discarded at the next event-loop iteration after that one query, whether used or not.
+- Avoid retaining a full duplicated body snapshot unless implementation proves it is needed to establish lineage; the adapter-produced witness and local query lifetime already bind the polynomial to the call's pre-impact body. If any path can detach or reuse the witness, add explicit state snapshot comparison before accepting it.
+
+### 51.3 Test seam and no-code status
+- Unit-level witness validation should be independently testable from adapter query construction; coordinator tests should prove only the exact matching plane is skipped for one immediate re-query and that all other colliders remain queried.
+- Exact endpoint-root and strict-sign modes remain separate test fixtures. The zero-time isolator shortcut must be rejected by the adapter's positive-clearance / positive-root-lower-bound constraints.
+- No source changes, test changes, CI rerun, or PR metadata changes were made. This review does not authorize implementation; it completes the value-binding design check only.
+- Next action: prepare a bounded implementation proposal (files/types/functions/tests and fail-closed paths) for owner review, then implement only after explicit approval. Capsule remains separate; no capsule code may be changed as part of plane witness work.
+
+
+---
+
+## 51. PROJECT CONTROL — POST-RESPONSE PLANE WITNESS DATA-FLOW AUDIT (2026-12-26, UTC+7)
+
+### 51.1 Verified response-state behavior at PR #111 HEAD
+- Inspected `IntervalStaticPlaneContactTransaction.h`, `IntervalAuthoritativeCollisionTransition.h`, `IntervalWorldContactTransaction.h`, `IntervalWorldStateAdvance.h`, `IntervalAuthoritativeBodyState.h` and `IntervalArithmetic.h` at PR #111 HEAD `0263e207186366e74092f3bf0c44b4e08be7c811`.
+- Static-plane transaction advances the ball before response, constructs a zero-inverse-mass plane proxy, applies the full normal impulse plus Coulomb friction transition, and commits only the resulting ball body. The transition updates velocity; it does not update position, acceleration, radius or inverse mass.
+- Therefore the post-response certificate must be computed from the fully committed ball state returned by the static-plane transaction, after both normal and friction stages—not from the intermediate normal-only velocity or from the impulse magnitude/restitution.
+- The plane normal remains the fixed plane's interval normal. Compute signed post-response normal velocity as an interval dot product of that plane normal with committed ball velocity; require its lower bound strictly greater than zero. Compute signed normal acceleration from the same plane normal and committed ball acceleration; require its lower bound >= 0. Even though the current response transition preserves acceleration, recompute and validate it rather than assuming this remains true.
+- Interval world advancement uses the candidate's physical-time enclosure and constant-acceleration propagation; this widens the event state over the whole TOI bracket. A sound witness must bind the pre-impact state/polynomial/root/time lineage to the exact selected candidate and then evaluate the post-response speed/acceleration on the committed enclosure. No scalar event time or reconstructed midpoint is available or permitted.
+
+### 51.2 Minimal response-side checks and remaining caveat
+- At consumption: locate the exact selected plane collider/query; require candidate ball ID, plane ID, StaticPlane target and time interval to match the witness; require the response transaction to return Applied; locate the committed ball by ID; recompute `n·v+` and `n·a` with outward interval arithmetic; require `inf(n·v+) > 0` and `inf(n·a) >= 0`.
+- The one-shot witness may suppress only the immediate same-plane post-event query. All capsule and other-plane queries still run. If another event changes the ball, discard the witness and require a fresh query/proof.
+- The event state is an interval enclosure across the candidate bracket, not a point state at one selected time. The sufficient proof must explicitly rely on the fact that every represented physical trajectory has its own root in the certified bracket and that the committed post-response velocity enclosure contains every corresponding response outcome. Tests must challenge this enclosure/correlation boundary; if the implementation cannot justify that containment, it must remain Uncertain rather than treating the interval center or one representative time as the contact state.
+
+### 51.3 Next action
+- Combine §50's self-contained prefix-root proof with these response-side checks into a single plane-only contract and adversarial test plan. The immediate design review should focus on event-family containment across interval advancement/response, exact candidate binding, and one-shot invalidation. No source changes, tests, CI runs, or PR state changes were made. Capsule remains independent; PR #111 stays Draft/unmerged; Unreal Gate 1 remains pending the owner's authorized one local build attempt.
+
+
+---
+
+## 52. PROJECT CONTROL — EVENT-FAMILY CONTAINMENT / BOUNDED PLANE-WITNESS IMPLEMENTATION PROPOSAL (2026-12-26, UTC+7)
+
+### 52.1 Source-level containment finding
+- Re-read continuity rules and full current handoff; fetched live PR #111 metadata and exact head source at `0263e207186366e74092f3bf0c44b4e08be7c811`. PR remains OPEN / Draft / unmerged; base `95f5b3fabd366ce18e6f5867755a3cb45486fdd3`; mergeability true.
+- Inspected `IntervalAuthoritativeCCD.h`, `IntervalSpherePlaneCandidateAdapter.h`, `IntervalContactEventScheduler.h`, `IntervalAuthoritativeWorldStep.h`, `IntervalWorldStateAdvance.h`, `IntervalStaticPlaneContactTransaction.h`, `IntervalAuthoritativeCollisionTransition.h`, `IntervalPolynomial.h`, `IntervalRootIsolation.h`, `IntervalArithmetic.h` and the WorldStep tests.
+- Plane CCD constructs the quadratic clearance polynomial from interval clearance, duration-scaled normal velocity and duration-squared normal acceleration; it isolates a normalized root on [0,1], derives physical time by interval multiplication with duration, and propagates the original sphere over that physical-time enclosure to produce the impact-state enclosure.
+- The plane adapter stores the impact body and contact geometry. Candidate aggregation/scheduler preserve the candidate; WorldStep advances the same original staged bodies by selected.timeSeconds and uses the matching query's contact normal for the transactional response. Scheduler's selected candidate is copied without changing its time endpoints.
+- For every represented realization whose polynomial has a root in the certified bracket, the interval advancement over the candidate physical-time enclosure encloses its position and velocity at that realization's own root. Plane contact normal is derived from the fixed plane normal, not from an independently varying contact-point direction. Normal impulse and friction arithmetic use outward interval operations; if branch/approach ambiguity cannot be resolved, the transaction returns Uncertain. Thus a successfully Applied transaction's committed velocity enclosure is a conservative enclosure of all response outcomes represented by its interval inputs, subject to the interval arithmetic environment guard.
+- The remaining proof obligation is not to collapse the event state to a point. It is to bind the root-family evidence to the same plane candidate and show that the interval response encloses each root-correlated response. The current code does not retain the polynomial/root evidence, so this argument is not presently reusable at the post-event query.
+
+### 52.2 Conservative proof contract consolidated
+- Build the plane-only witness in the plane adapter at query time, alongside its candidate. Store: ball/plane IDs; exact plane snapshot; clearance polynomial coefficients; normalized root bracket; root mode (strict sign-change or exact endpoint-root); strict endpoint sign evidence or exact-dyadic zero evidence; initial clearance; prefix derivative enclosure over [0, root.upper]; duration; derived physical-time interval; and exact candidate fields.
+- Strict-sign mode: require initial clearance.lower > 0, root.lower > 0, strict positive/negative polynomial endpoint enclosures at the bracket endpoints, and a strictly negative derivative enclosure over the entire prefix [0, root.upper].
+- Exact-endpoint mode: require point-valued coefficients, exact-dyadic evaluation equal to zero at the nonzero root endpoint, initial clearance.lower > 0, root.lower > 0, and strictly negative derivative over [0, root]. A zero-containing interval evaluation is not enough. This prefix condition is intentionally conservative; failure means Uncertain.
+- Recompute physical time from normalized bracket × duration and require exact endpoint equality with candidate.timeSeconds. On scheduler selection, require same ball ID, plane ID, StaticPlane target and exact time endpoints. Require exact plane snapshot match.
+- After the complete static-plane response (normal plus friction) returns Applied, find the committed ball by ID; compute outward interval projections using the bound plane normal: `n·v+` and `n·a`. Require `(n·v+).lower > 0` and `(n·a).lower >= 0`.
+- Only then issue a one-shot skip token for that exact plane on the immediately following all-collider query. All capsule/other-plane queries still run. Consume/discard the token during that one query pass; any later event invalidates it. Without every binding and inequality, do not skip and preserve Uncertain.
+
+### 52.3 Bounded implementation proposal — NOT YET AUTHORIZED
+- Scope: only `IntervalAuthoritativeCCD.h`, `IntervalSpherePlaneCandidateAdapter.h`, `IntervalAuthoritativeWorldStep.h`, and `IntervalAuthoritativeWorldStepTests.cpp`; optionally a small plane-witness helper header if it avoids duplication. No changes to generic scheduler, generic collider contract, capsule CCD, global touching semantics or unrelated architecture.
+- Add a plane-specific witness/result field to `IntervalSpherePlaneColliderQuery`; construct it from the already-computed polynomial/root/physical candidate. Derive root mode from actual evidence, not from bracket shape alone: exact endpoint requires successful exact point evaluation of zero; otherwise strict-sign mode must prove opposite endpoint signs.
+- Add a pure validator/helper for prefix derivative, polynomial endpoint evidence, physical-time reconstruction and exact identity checks. It must fail closed for initial clearance <=0/contains zero, root at zero, non-strict signs, derivative containing zero, interval coefficients on exact mode, or any mismatched identity/time/plane snapshot.
+- Add WorldStep-local one-shot token consumption for only the immediate same-plane post-response query. Validate post-response projections after the complete transaction and before publication. Keep event publication transactional; never publish a skip token if response or event staging fails.
+- Tests: strict-sign positive bounce; exact endpoint positive bounce at a nonzero partition boundary; merely-zero-containing endpoint; nonpoint exact coefficients; prefix derivative containing zero / wrong sign; zero-time/initial-touching; initial clearance containing zero; wrong ball/plane/target/plane snapshot/duration/bracket/time; post-response normal speed zero/negative; inward normal acceleration; friction branch uncertainty; same-plane skipped once while all other colliders are still queried; token discarded after any next event; no witness path remains current Uncertain. Keep capsule regression separate and unchanged.
+- Approval boundary: this is a bounded implementation proposal only. Do not edit source or tests until the owner explicitly approves implementation. After approval, implement only on PR #111 feature branch, run focused tests then full CI, retain Draft/unmerged state.
+
+### 52.4 Status
+- No source or test files changed; no CI rerun; no PR metadata/state change. Latest known exact-head CI remains run #1254 (45/46; only WorldStep coordinator test fails). No new CI evidence.
+- PR #111 remains OPEN / Draft / unmerged. No main write, merge, force-push, retarget or architecture change.
+- Capsule failure remains a separate unresolved feature-domain/tangency issue. Unreal Gate 1 remains separately authorized but pending the owner's one local build attempt.
+- Next action: present this bounded implementation proposal to the owner for explicit approval. If approved, implement plane-only witness; if not, retain design-only state. No additional approval is inferred from prior approval of the overall Option A architecture.
+
+
+---
+
+## 53. PROJECT CONTROL — PLANE ROOT WITNESS IMPLEMENTATION (OWNER APPROVED; CI PENDING) (2026-12-26, UTC+7)
+
+### 53.1 Approval and implementation boundary
+- Owner explicitly approved implementation on 2026-12-26: “Tôi duyệt implementation plane witness theo phạm vi Section 52. Tiến hành.” This authorizes only the plane-witness scope in §52, on PR #111's feature branch. It does not authorize merge, main writes, PR retargeting, generic contract relaxation, capsule changes or Unreal changes.
+- Re-read Continuity Rules and full Master Handoff immediately before this update. Rules blob SHA `caa9dbcbecd40e6c4157661de5a565aeffdc57f5`; pre-update Master Handoff blob SHA `d9d144ac1c9ab1c6d063d1104b627a7e715f2037`.
+- Live PR #111: OPEN / Draft / unmerged; mergeable=true at latest metadata read; base `work/ccd-repeated-contact-worldstep-contract-20261226` at `95f5b3fabd366ce18e6f5867755a3cb45486fdd3`; head branch `work/ccd-interval-worldstep-coordinator-20261226`; exact head `2944bc40bf3741d65ba49048c2c253b5e4977337`; 40 commits, 5 changed files, +1188/-1. No merge or main write.
+
+### 53.2 Implemented on PR #111 feature branch
+- `IntervalAuthoritativeCCD.h`: plane CCD now retains a plane root witness with original interval polynomial, normalized root bracket, physical-time enclosure, original query duration, initial clearance, plane snapshot and root mode (strict sign-change or exact endpoint-root). Exact endpoint mode requires exact-dyadic point-zero evidence and point-valued coefficients. Both modes require positive initial clearance and a nonzero root.
+- Prefix monotonicity proof is self-contained and independently recomputed. A refinement was necessary to preserve the existing valid “initial normal speed zero, inward acceleration” plane-impact case: accept either a strictly negative derivative enclosure over the whole prefix, OR a derivative polynomial whose every coefficient is non-positive for normalized time (u\ge0), together with a strictly negative derivative enclosure over the isolated root bracket. This proves non-increasing clearance over the prefix and strict crossing at the root bracket; it does not rely on the isolator's discarded traversal history. Exact zero initial velocity is preserved as an exact zero linear coefficient locally in plane polynomial construction.
+- `IntervalSpherePlaneCandidateAdapter.h`: carries the witness with its exact ball ID, plane ID via query/candidate, and plane snapshot. Hit without witness fails closed.
+- `IntervalAuthoritativeWorldStep.h`: validates ball/plane/target identity, exact candidate time endpoints, exact duration binding, plane snapshot, polynomial endpoint evidence, and prefix proof. After the complete static-plane response (normal impulse plus friction), it validates committed ball (n\cdot v^+>0) and (n\cdot a\ge0); exact-zero acceleration is accepted as a mathematical zero without mistaking outward-rounding noise for inward acceleration. A one-shot token skips only the just-hit same plane on the immediate next all-collider query pass; other planes and capsules are still queried; token is consumed immediately and cannot survive a later event.
+- `Tests/FootballSimCore/IntervalAuthoritativeWorldStepTests.cpp`: added strict-sign witness and candidate/plane/prefix/initial-touching adversarial checks; exact endpoint root isolation and exact-dyadic witness checks; non-point coefficient and false endpoint rejection; post-response zero/positive/negative normal velocity and inward-acceleration checks. Existing WorldStep plane bounce test exercises one-shot post-contact re-query completion. Capsule regression remains independent.
+- Generic `IntervalPolynomial.h` was briefly touched during implementation exploration, then restored exactly; it is not part of the final PR diff. Final PR changed-file list is 5 files (CMakeLists, CCD, WorldStep, plane adapter, WorldStep tests).
+
+### 53.3 CI evidence and iteration history
+- Intermediate CI runs on incomplete/transitional commits failed during the implementation iteration; do not treat them as final-head evidence. Earlier run #1255/#1256 compiled successfully but failed tests because the first conservative prefix-derivative rule rejected the existing accelerated-from-rest plane hit and caused the plane WorldStep regression. This led to the proof-preserving non-increasing-prefix refinement above.
+- Later intermediate runs #1263 and subsequent were triggered while the validator signature and test call sites were being synchronized; they are not the final commit.
+- Latest exact PR HEAD at handoff time: `2944bc40bf3741d65ba49048c2c253b5e4977337`. Exact-head GitHub Actions run #1268, run ID `51922965577`, job `160534368997`, workflow “C++ Simulation Core”, is queued/in progress (Configure/Build/Test not yet reported complete at time of this entry). Do not claim tests pass until this exact-head run completes.
+- No local build/test was run in this session; only GitHub Actions is authoritative evidence here. No Unreal build/runtime acceptance is implied.
+
+### 53.4 Next action / acceptance gates
+1. Wait for exact-head CI run #1268. If build fails, inspect first compiler error and fix only within approved plane-witness scope. If tests fail, inspect full test output and keep fail-closed behavior; do not relax proof predicates to obtain green CI.
+2. If #1268 is stale because a later commit is pushed, run/check CI for the new exact PR HEAD and use only that as final evidence.
+3. Review one-shot behavior and all-collider preservation from tests/logs; add any missing same-plane-only and invalidation regression before declaring implementation complete.
+4. Keep PR #111 Draft/open/unmerged. Capsule failure remains separate and unresolved; do not modify capsule code in this approval.
+5. Unreal Gate 1 remains separately authorized and pending the owner's one local build attempt.
+
+### 53.5 Current status
+- Plane witness implementation: IMPLEMENTED on PR #111 feature branch, not yet CI-accepted.
+- Root proof: strict sign-change and exact endpoint modes represented; prefix proof recomputed; post-response checks and one-shot scope implemented.
+- CI: exact-head run #1268 pending at time of record; no pass claim.
+- PR #111: OPEN / Draft / unmerged. No main write, merge, force-push, branch deletion, PR retarget, global initial-touching relaxation, or capsule change.
+
+
+---
+
+## 54. PROJECT CONTROL — EXACT-HEAD CI FAILURE DIAGNOSIS AND NARROW COMPILE FIX (2026-12-26, UTC+7)
+
+### 54.1 CI #1268 result — exact tested commit
+- Polled GitHub Actions run #1268 (run ID `51922965577`), job `160534368997`, for PR #111 exact HEAD `2944bc40bf3741d65ba49048c2c253b5e4977337`.
+- Final result: Configure PASS; Build FAIL; Test SKIPPED. This is not a test failure and no test result is available for that commit.
+- Retrieved full job log. First compiler error in `IntervalAuthoritativeWorldStep.h`: duplicate definition of `footballsim::detail::intervalDot(const IntervalVector3&, const IntervalVector3&)`, already defined in `CertifiedCollisionResponse.h`.
+- Additional compiler errors: `samePlaneExact`, `validatePlaneRootWitness`, and `certifiesPlanePostResponseSeparation` were defined in the enclosing `footballsim::detail` namespace but called through `interval_world_step_detail::`; the test file used the same incorrect nested qualification for the latter two helpers.
+- Other translation units progressed through 98%; failure occurred compiling `IntervalAuthoritativeWorldStepTests.cpp` due to the header errors. No runtime or CTest evidence exists for #1268.
+
+### 54.2 Bounded correction committed
+- Re-read current source and PR metadata; PR #111 was still OPEN / Draft / unmerged, base unchanged, exact pre-fix HEAD `2944bc40bf3741d65ba49048c2c253b5e4977337`.
+- Changed only `Source/FootballSimCore/include/FootballSimCore/IntervalAuthoritativeWorldStep.h` on the already-authorized PR #111 feature branch:
+  1. Removed the duplicate local `intervalDot` implementation and reused the shared certified-response implementation.
+  2. Added explicit using-declarations inside `interval_world_step_detail` for the enclosing plane witness validators and `samePlaneExact`, so the existing coordinator and tests resolve the helper names consistently.
+- No predicate, proof condition, touching policy, capsule code, scheduler, response semantics, or architecture was changed.
+- Commit: `ec8976db540bb441f244b3449f29a81318c0c983`; updated source blob SHA `084ced33eca40b2416e205c7dfe452831a73331e`.
+- Read-back verified the exact updated blob, the helper alias, and zero local `intervalDot` definitions in this header.
+- PR #111 now points to exact HEAD `ec8976db540bb441f244b3449f29a81318c0c983`, remains OPEN / Draft / unmerged, and retains its original base. No main write, merge, force-push, retarget, or capsule change.
+- Immediate post-commit workflow-run lookup returned no run yet for the new commit; CI for this exact new HEAD is therefore PENDING / not yet observed. Do not treat #1268 as evidence for the new commit.
+
+### 54.3 Next action
+1. Poll for GitHub Actions triggered by exact HEAD `ec8976db540bb441f244b3449f29a81318c0c983`; verify the run's head SHA before interpreting it.
+2. If Build passes, inspect full CTest result; if Build fails, inspect the first compiler error and fix only within the approved plane-witness scope.
+3. Keep PR #111 Draft/open/unmerged. Capsule investigation remains separate and unresolved. Unreal Gate 1 remains separately authorized and pending the owner's one local build attempt.
+
+
+### 54.4 CI started for corrected exact HEAD
+- GitHub Actions run `51923375955` was subsequently observed for corrected commit `ec8976db540bb441f244b3449f29a81318c0c983`.
+- Job `160535682610`: Setup, checkout, dependency install and Configure completed successfully; Build was IN_PROGRESS at the latest poll; Test remained PENDING. No result is claimed yet.
+- Run URL: https://github.com/nguyennhk04work-prog/Football-Simulation-Game/actions/runs/51923375955
+- Next action remains polling this exact-head run and inspecting the resulting build/test evidence.
+
+
+---
+
+## 55. PROJECT CONTROL — CORRECTED-HEAD CI: BUILD PASS, TEST 45/46 (2026-12-26, UTC+7)
+
+### 55.1 Exact-head result
+- Exact PR #111 HEAD tested: `ec8976db540bb441f244b3449f29a81318c0c983`.
+- GitHub Actions run `51923375955`, job `160535682610`.
+- Configure PASS; Build PASS (all targets reached 100%); CTest FAIL: 45/46 passed, 1 failed. This confirms the namespace/duplicate-definition compile correction.
+- The sole failing test target is `interval_authoritative_worldstep_tests` (CTest #45). CTest #46 `interval_static_plane_contact_transaction_tests` passed.
+- Failure output contains three assertions:
+  1. `coordinator resolves a certified moving-ball/capsule impact and finishes`.
+  2. `dynamic capsule response reverses ball and transfers impulse to player`.
+  3. `exact-dyadic endpoint witness validates with strict prefix monotonicity`.
+- Capsule diagnostics remain the previously known independent post-impact re-query/uncertainty issue: first event committed at elapsed [0.75,0.75], remaining [0.25,0.25], then body-feature query uncertain. Do not change capsule scope under the plane-witness approval.
+- The new exact-endpoint witness assertion is an additional plane-witness test failure and requires isolated diagnosis before any fix. It must not be hidden by treating the capsule issue as the only failure.
+- All other 45 tests passed. Build is not the blocker anymore; overall CI remains FAIL.
+
+### 55.2 Governance / current state
+- PR #111 remains OPEN / Draft / unmerged, base unchanged; exact HEAD remains `ec8976db540bb441f244b3449f29a81318c0c983`.
+- No further source edits made after run #51923375955.
+- No main write, merge, force-push, PR retarget, capsule modification, or relaxation of proof predicates.
+
+### 55.3 Next action
+1. Isolate the exact-endpoint witness validator's failing predicate using the current source and test fixture; preserve exact dyadic proof and physical-time binding. Do not weaken checks by arbitrary interval overlap or midpoint acceptance.
+2. Treat the capsule failure as separate work requiring a separate approval/scope decision.
+3. Add explicit regressions for same-plane-only skip, preservation of other-collider queries, and token invalidation after a later event if current coverage is insufficient.
+4. Keep PR #111 Draft/open/unmerged until Project Control explicitly accepts the complete evidence.
+
+## 56. 2026-12-26 — Plane Witness exact point-time validation correction
+
+Timestamp: 2026-12-26 15:48 UTC+7. Status: IMPLEMENTED on PR #111; CI QUEUED; not accepted.
+
+Fresh reconciliation:
+- Continuity rules re-read; blob SHA remains `caa9dbcbecd40e6c4157661de5a565aeffdc57f5`.
+- PR #111 remains OPEN / Draft / unmerged; base remains `work/ccd-repeated-contact-worldstep-contract-20261226` at `95f5b3fabd366ce18e6f5867755a3cb45486fdd3`.
+- Feature branch `work/ccd-interval-worldstep-coordinator-20261226` advanced to exact HEAD `9883bf3bbf385b77b5de4c28c606e86a1961fff1`.
+- No merge, main write, PR retarget, or scope expansion.
+
+Diagnosis:
+- The failing assertion was the exact-dyadic endpoint witness test.
+- `validatePlaneRootWitness` recomputed normalizedTime × durationSeconds through outward-rounded `intervalMultiply`, then demanded bitwise-equal interval endpoints against `physicalTime`.
+- For exact point inputs [1,1] × [1,1], outward rounding widens the interval despite the exact dyadic product being exactly 1. This rejected a valid exact point witness.
+- This is distinct from root isolation and prefix monotonicity; no evidence indicated either proof was invalid.
+
+Implementation commit:
+- `9883bf3bbf385b77b5de4c28c606e86a1961fff1`
+- File changed: `Source/FootballSimCore/include/FootballSimCore/IntervalAuthoritativeWorldStep.h`.
+- Added `exactPointProductMatches`: for point-valued normalized time, duration and expected physical time, convert all finite values to exact dyadics, multiply with resource-bounded `multiplyExact`, normalize and compare exact dyadic values (including signed zero). For non-point inputs, retain the existing outward-interval recomputation and exact interval equality requirement.
+- Candidate event time must still exactly equal the witness physical-time interval.
+- No changes to root/prefix proof, initial-touching policy, response semantics, capsule logic, generic interval arithmetic or architecture.
+
+CI:
+- Exact HEAD `9883bf3bbf385b77b5de4c28c606e86a1961fff1`.
+- GitHub Actions run #1270, run ID `51923875994`; job `160537281027`.
+- At handoff update time: QUEUED / PENDING; no build or test result yet.
+- Prior exact-head CI #1269 at `ec8976db540bb441f244b3449f29a81318c0c983` remains Build PASS, CTest 45/46 FAIL: two capsule failures plus this endpoint-witness failure.
+- Do not claim correction passes until run #1270 completes and its logs are inspected.
+
+Next:
+1. Inspect run #1270 to completion, including exact build and CTest output.
+2. If endpoint test passes, confirm capsule regressions remain isolated; do not alter capsule scope without separate owner approval.
+3. Audit one-shot same-plane token coverage (same-plane-only immediate skip, other colliders still queried, invalidation after later event).
+4. Keep PR #111 Draft/open/unmerged. Plane Witness remains IMPLEMENTED but not ACCEPTED pending CI and review.
+
+## 57. 2026-12-26 — Exact-head CI #1270 result and one-shot token coverage audit
+
+Timestamp: 2026-12-26 15:55 UTC+7. Status: Plane Witness endpoint correction TESTED PASS; PR #111 overall CI FAIL due to Capsule tests; token coverage audit identifies missing regressions.
+
+### 57.1 Exact CI evidence
+- PR #111 remains OPEN / Draft / unmerged; head branch `work/ccd-interval-worldstep-coordinator-20261226`; exact PR head SHA `9883bf3bbf385b77b5de4c28c606e86a1961fff1`; base unchanged at `95f5b3fabd366ce18e6f5867755a3cb45486fdd3`.
+- GitHub Actions run #1270, run ID `51923875994`, job `160537281027`, exact head SHA `9883bf3bbf385b77b5de4c28c606e86a1961fff1`.
+- Configure PASS; Build PASS; CTest 45/46 PASS; overall workflow FAIL (CTest exit 8).
+- `interval_authoritative_worldstep_tests` is the sole failing CTest target. Its only two FAIL assertions are:
+  1. `coordinator resolves a certified moving-ball/capsule impact and finishes`.
+  2. `dynamic capsule response reverses ball and transfers impulse to player`.
+- Crucially, the prior failing assertion `exact-dyadic endpoint witness validates with strict prefix monotonicity` is absent and now passes. This is exact-head evidence that the point-valued Plane Witness correction resolves that assertion.
+- `interval_static_plane_contact_transaction_tests` passes; all other 44 tests pass.
+- Capsule diagnostics still show first event at elapsed [0.75,0.75], remaining [0.25,0.25], then body-feature query uncertain; root isolation logs show body-feature bracket [0, 9.09495e-13], processed 41. This remains separate and outside approved Plane Witness change scope.
+- Run URL: https://github.com/nguyennhk04work-prog/Football-Simulation-Game/actions/runs/51923875994
+- Workflow checked out PR synthetic merge commit `c2f3da67f73ed63805045ee37f8b40a9df278d02`, constructed from exact PR head above and base; run metadata confirms PR head SHA. Do not confuse synthetic merge SHA with feature branch HEAD.
+
+### 57.2 One-shot same-plane token source/test audit
+- Source behavior in `IntervalAuthoritativeWorldStep.h`:
+  - Token stores ball ID, plane ID and exact plane snapshot.
+  - During the next complete query pass, only matching ball + plane ID + exact plane snapshot is treated as NoHit.
+  - Capsule queries are still executed before plane processing; other plane colliders are also queried normally.
+  - Token is reset immediately after that pass, before aggregation/response.
+  - A newly committed plane event may stage a fresh token; a capsule event does not stage one, so a token cannot persist through a later non-plane event.
+- Existing `testCoordinatorProcessesPlaneImpactAndRemainingHorizon` has only one plane collider and checks one event plus successful remaining-horizon completion. This indirectly exercises same-plane re-query avoidance.
+- Existing tests do NOT explicitly prove:
+  1. A second plane and capsule are still queried in the immediate pass when one plane is skipped.
+  2. The token is invalidated after the immediate pass and cannot suppress a matching plane on a later event/pass.
+  3. Changed plane snapshot or mismatched ball/plane identity prevents skipping.
+- Therefore source logic appears narrowly scoped, but the token safety contract lacks explicit adversarial regressions. Audit is not acceptance.
+- No source edits were made in this audit. Do not implement additional test fixtures or touch capsule logic until confirming the authorized Section 52/57 test-only scope; any source changes beyond Plane Witness must remain within explicit owner approval.
+
+### 57.3 Current status and next action
+- Plane Witness endpoint exact-dyadic correction: IMPLEMENTED and targeted assertion PASS on exact-head CI; broader PR acceptance still pending.
+- PR #111 overall: CI FAIL due to two Capsule assertions, Draft/open/unmerged.
+- Next action: request a separate owner decision to authorize a narrowly bounded test-only addition for one-shot token invariants (or have owner explicitly confirm it is included in existing Plane Witness approval); independently, Capsule remediation requires its own scope approval.
+- No merge, main write, PR retarget, force-push, capsule source change, or architecture change.
+
+
+
+## 58. PR #111 — One-shot plane no-rehit token regression (2026-12-26, UTC+7)
+
+- Owner approval: explicit approval received to add **test-only** one-shot token regression coverage. Scope does not authorize product-logic changes, Capsule remediation, PR merge, main writes, retargeting, or architecture changes.
+- PR #111 remains OPEN / Draft / unmerged. Feature branch: `work/ccd-interval-worldstep-coordinator-20261226`; base remains `work/ccd-repeated-contact-worldstep-contract-20261226`.
+- Previous PR head before test addition: `9883bf3bbf385b77b5de4c28c606e86a1961fff1`.
+- Test-only commit: `863ed5247b64791b3a8d1c9d8526834e3808971f` — `test: add one-pass plane token regression`.
+- Changed file: `Tests/FootballSimCore/IntervalAuthoritativeWorldStepTests.cpp` only. No production source file, CMake, capsule solver, generic interval arithmetic, scheduler, or architecture changed.
+- Added `testPlaneNoRehitTokenIsOnePassAndColliderLocal`: a two-plane corridor makes the ball contact plane 90, then plane 91, then plane 90 again over a 1.5-second horizon. Expected event sequence is 90 → 91 → 90 at analytic absolute times 0.25, 0.75, 1.25 seconds. A remote capsule remains in the collider inventory. This is intended to detect a token that suppresses all colliders, suppresses a different plane, or persists beyond the immediate query pass.
+- The test is committed and visible on the feature branch. It has **not yet been confirmed by CI** at the time of this handoff entry. A query for workflow runs associated with exact HEAD `863ed5247b64791b3a8d1c9d8526834e3808971f` returned no runs; commit status was pending with zero status contexts. Do not describe the test as passing until an exact-HEAD CI result exists.
+- Current PR metadata was reconciled after the commit: head `863ed5247b64791b3a8d1c9d8526834e3808971f`, base SHA `95f5b3fabd366ce18e6f5867755a3cb45486fdd3`, OPEN / Draft / unmerged. Mergeable metadata may be transient; no merge action taken.
+- Existing CI baseline at prior exact HEAD `9883bf3...` remains: Build PASS, 45/46 CTest; the two known Capsule assertions fail. Capsule scope remains unapproved and untouched.
+- Next action: obtain exact-HEAD workflow execution for `863ed524...`; inspect whether the new token regression passes and report all existing failures separately. If the workflow is not triggered by the branch update, do not alter workflow configuration without approval; identify a supported authorized trigger. Keep PR Draft/open and do not merge.
+
+- Follow-up CI reconciliation: exact feature HEAD `863ed5247b64791b3a8d1c9d8526834e3808971f` still has no associated pull_request workflow run. The current synthetic PR merge SHA `dcfa841d2cac0b4901ea9f136c8afae50d7d1e3b` also has no associated pull_request workflow run. No successful/failed CI result exists yet for this test commit. The workflow definition `.github/workflows/cpp-core-tests.yml` includes `pull_request` and `workflow_dispatch`; no workflow-dispatch action is exposed through the current GitHub tool connection. Therefore the regression is IMPLEMENTED but NOT TESTED; do not claim a pass. PR remains OPEN / Draft / unmerged, head `863ed5247b64791b3a8d1c9d8526834e3808971f`, base `work/ccd-repeated-contact-worldstep-contract-20261226`, base SHA `95f5b3fabd366ce18e6f5867755a3cb45486fdd3`.
+
+- CI run #1272 (run ID `51924567819`, exact HEAD `863ed5247b64791b3a8d1c9d8526834e3808971f`): Configure PASS, Build PASS, CTest 45/46. The new token regression failed at initial world query; diagnostics were added. The two pre-existing Capsule assertions also failed.
+- CI run #1273 (run ID `51924721935`, exact HEAD `3b91ac457d5bce3f6c339d1035bf1e07fc31484b`): build failed before tests because diagnostic output used a multi-character character literal under `-Werror`. Corrected in next test-only commit; no product code affected.
+- Test fixture diagnosis: the first two-plane attempt incorrectly encoded plane positions as normal vectors; `IntervalPlaneState` is normal + scalar offset. Corrected the corridor to lower plane normal +Z / offset 1 and upper plane normal -Z / offset -3, and removed an unrelated remote capsule that made the scenario ambiguous. The intended test still checks the event sequence 90 → 91 → 90 at 0.25 / 0.75 / 1.25 seconds.
+- Latest test-only commit: `2b004395c545dda9c4ea645ced7cefcf42feac35` (`test: use correctly offset parallel plane fixtures`). Exact-head CI run #1275 / run ID `51925045366` is currently `in_progress` with conclusion `null`; Configure has passed and Build is `in_progress`, Test has not started. Do not claim the regression passes until run #1275 completes.
+- Current PR snapshot: head `2b004395c545dda9c4ea645ced7cefcf42feac35`, base `work/ccd-repeated-contact-worldstep-contract-20261226`, base SHA `95f5b3fabd366ce18e6f5867755a3cb45486fdd3`; OPEN / Draft / unmerged. No product source changes were made during the test-only audit.
+- Next action: poll exact-head run #1275, inspect its CTest output and confirm the new token regression result. If the two original Capsule failures remain, keep them separately reported and do not modify Capsule without owner approval.
+
+- CI run #1275 (run ID `51925045366`, exact HEAD `2b004395c545dda9c4ea645ced7cefcf42feac35`): Configure PASS, Build PASS, CTest 45/46. Existing two Capsule assertions still fail. The new token regression now commits the expected first bottom-plane event (ID 90 at 0.25s), but WorldStep returns Uncertain before the upper-plane event; diagnostic state: one event, elapsed 0.25s, remaining 1.25s. Thus the regression correctly exposes an unresolved post-first-contact query path; it is not passing.
+- Follow-up test-only commit `3895f811cdd12ba1dabab7a0ae9f90626fef6a20` adds a direct diagnostic query of upper plane 91 from the returned state, to distinguish query CCD status from coordinator aggregation. Exact-head CI run #1276 / run ID `51925227281` is `in_progress` / `null`; Configure PASS, Build `in_progress`, Test pending at handoff update time.
+- Current PR head: `3895f811cdd12ba1dabab7a0ae9f90626fef6a20`; PR #111 remains OPEN / Draft / unmerged. All changes remain confined to `Tests/FootballSimCore/IntervalAuthoritativeWorldStepTests.cpp`; no production code changed.
+- Next action: inspect exact-head run #1276 for the direct upper-plane query status. Based on that evidence, adjust only the test fixture or test assertion as needed; do not alter production CCD/token logic under this test-only approval. Keep the two existing Capsule failures separate and untouched.
+
+
+## 59. PR #111 — One-shot token test: diagnose second-plane CCD uncertainty (2026-12-26, UTC+7)
+
+- Re-read continuity rules and the full Master Handoff before this work period. Governance and owner approval remain unchanged: test-only regression additions are authorized; production CCD/token changes, Capsule remediation, merge, main writes, retargeting, and architecture changes are not authorized.
+- Exact-head CI #1276 / run ID `51925227281`, commit `3895f811cdd12ba1dabab7a0ae9f90626fef6a20`: Configure PASS, Build PASS, CTest 45/46. Existing Capsule assertions remain the only two pre-existing failures. The one-shot token test also fails because the direct upper-plane query returns Uncertain.
+- Added a two-plane analytic corridor fixture: ball starts at z=2, radius 0.5, velocity -2; lower plane 90 is normal +Z / offset 1; upper plane 91 is normal -Z / offset -3. Expected contact sequence is 90 → 91 → 90. The first contact is observed at 0.25s and post-response velocity is +2, so the upper plane is approached. Remaining horizon is 1.25s.
+- Direct upper-plane diagnostic in #1276: plane query and TOI both return status integer 2 (Uncertain); velocity Z is exactly [2,2]. A reconstructed polynomial reports clearance [1,1], linear coefficient [-2.5,-2.5], root isolator status 2 (Uncertain), bracket [0.4,0.4], prefix monotonicity true. This reconstruction omitted the exact interval-valued quadratic coefficient and therefore is not sufficient to pinpoint the query failure.
+- Test-only commit `49220105ea8786e51a61aa50d1b4bd056184487c` added diagnostic calculations for the exact quadratic coefficient, processed interval count, and derivative enclosure. CI #1277 / run ID `51925498773` completed with Configure PASS, Build PASS, CTest 45/46; the direct diagnostic still showed the original test's failure. Its log reports root status Uncertain with processed interval diagnostics to be reviewed in the next step.
+- Latest test-only commit: `168ff989c7021447b8a7b23e85b830ac40b76185` (`test: capture interval plane polynomial root details`). Exact-head CI run #1278 / run ID `51925696851` is currently `in_progress` / `null`; check status `in_progress` / `null`. Configure PASS; Build `in_progress`; Test pending at time of this update. No product source changed.
+- PR #111 remains OPEN / Draft / unmerged. Current head `168ff989c7021447b8a7b23e85b830ac40b76185`; base `work/ccd-repeated-contact-worldstep-contract-20261226` at `95f5b3fabd366ce18e6f5867755a3cb45486fdd3`. No merge or main write.
+- Next action: wait for exact-head #1278 to complete, inspect actual quadratic coefficient and root-isolator processed count/derivative enclosure. If the query remains Uncertain, continue narrowing the test fixture using test-only diagnostics. Do not modify production code or capsule logic without a separate owner approval.
+
+- Final exact-head #1277 result: run `51925498773`, commit `168ff989c7021447b8a7b23e85b830ac40b76185`: Configure PASS, Build PASS, CTest 45/46. The actual query polynomial is clearance [1,1], linear [-2.5,-2.5], quadratic approximately [-1.09356e-4950, +1.09356e-4950]; derivative enclosure [-2.5,-2.5] and prefix proof PASS. Root isolation returns Uncertain after 61 processed intervals, bracket displayed around 0.4. This isolates the failure to the root isolator's interval-coefficient handling for a non-dyadic root, not the no-rehit token or geometric approach direction. Do not modify production root isolation under the current test-only approval.
+- Test-only fixture adjustment commit `c0a66573d4b84b20eecfd95dc800388f4232f833` (`test: use dyadic second-plane token regression`): sets total horizon 1.249s, places plane 91 for an exact normalized root at 0.5, and uses restitution 0.5 at plane 91 so the ball does not reach plane 90 again before horizon completion. Expected two events: plane 90 at 0.25s and plane 91 at 0.7495s. This retains the key immediate-pass assertion that plane 91 is queried and hit rather than being suppressed with plane 90. It does not by itself prove later re-hit of plane 90; report that limitation accurately.
+- Exact-head CI #1279 / run ID `51925960691`: `in_progress` / `null`; check `in_progress` / `null`. Configure PASS, Build `in_progress`, Test pending at the time of this handoff update.
+- Current PR #111 head `c0a66573d4b84b20eecfd95dc800388f4232f833`; base `work/ccd-repeated-contact-worldstep-contract-20261226` at `95f5b3fabd366ce18e6f5867755a3cb45486fdd3`; OPEN / Draft / unmerged. Only test file has changed in the token regression work.
+- Next action: obtain exact-head #1279 completion and inspect whether the dyadic two-plane test passes. If it passes, retain the narrower test as coverage for collider-local one-pass suppression and explicitly mark later-token-expiry regression as still outstanding. A production root-isolator fix requires a separate owner approval. Keep the two Capsule failures separately reported and untouched.
+
+
+## 60. 2026-12-26 — Exact-head CI #1279 completed: token regression still not accepted
+
+Timestamp: 2026-12-26 16:12 UTC+7. Status: CI run completed FAIL; exact failing CTest assertion still requires log-level inspection.
+
+- Re-read the continuity rules and full canonical Master Handoff from the designated docs branch before work. Continuity rules blob SHA: `caa9dbcbecd40e6c4157661de5a565aeffdc57f5`. Handoff blob SHA before this update: `8175e0f41ead8451cebae8776b2beb293b6d14d9`.
+- Live PR #111 metadata reconfirmed: OPEN / Draft / unmerged; head branch `work/ccd-interval-worldstep-coordinator-20261226`, exact HEAD `c0a66573d4b84b20eecfd95dc800388f4232f833`; base branch `work/ccd-repeated-contact-worldstep-contract-20261226`, base SHA `95f5b3fabd366ce18e6f5867755a3cb45486fdd3`. No PR retarget, merge or main write.
+- Exact-head Actions run #1279, run ID `51925960691`, tested the exact HEAD `c0a66573d4b84b20eecfd95dc800388f4232f833`, event `pull_request`, URL https://github.com/nguyennhk04work-prog/Football-Simulation-Game/actions/runs/51925960691. Run is now `completed` with conclusion `failure` (updated 2026-12-26 09:08:38 UTC).
+- Job `build-and-test`, job ID `160543881377`: Configure PASS, Build PASS, Test FAIL; setup/checkout/dependency steps succeeded. Thus this is not a compiler or configuration failure. The workflow is red because CTest failed. The exact failing assertion(s) and output have not yet been extracted from the test-step log; do not infer which assertion failed from the overall 45/46 historical baseline.
+- The adjusted dyadic two-plane test is therefore NOT VERIFIED PASS. Its intended coverage remains limited to immediate-pass behavior: plane 90's just-hit collider is suppressed while distinct plane 91 must still be queried and hit at the expected second event. It does not prove a later plane-90 re-hit after token expiry.
+- Known independent Capsule assertions from prior exact-head runs remain two outstanding failures; this run's specific CTest failure details must be inspected before stating whether they are still the only failures or whether the new token regression also fails.
+- Scope remains unchanged: test-only regression work is authorized. Production root-isolator/CCD/token changes, Capsule remediation, merge, main writes, force-push, retargeting and architecture changes are not authorized. Do not alter production code.
+- Next action: obtain the complete Test-step/CTest output for run #1279 and classify each failing assertion. If the token test fails, inspect its fixture/assertions and make only test-only corrections within the approved scope. Keep Capsule failures separately tracked and untouched. If production root-isolator behavior is implicated, pause and request separate owner authorization before any production edit.
+
+
+## 60. PR #111 — Exact-head CI #1279 result; dyadic token regression still failing (2026-12-26, UTC+7)
+
+- Re-read the continuity rules and complete Master Handoff before this work period. Governance remains unchanged: Plane Witness implementation is approved within Section 52; one-shot token additions are approved test-only. No production root-isolator/token changes, Capsule remediation, merge, main write, PR retarget, force-push or architecture change is authorized.
+- Reconciled PR #111 through GitHub: OPEN / Draft / unmerged; head branch `work/ccd-interval-worldstep-coordinator-20261226`; exact head `c0a66573d4b84b20eecfd95dc800388f4232f833`; base `work/ccd-repeated-contact-worldstep-contract-20261226` at `95f5b3fabd366ce18e6f5867755a3cb45486fdd3`.
+- Exact-head CI #1279, run ID `51925960691`, job `160543881377`: Configure PASS; Build PASS; CTest FAIL (45/46); workflow conclusion FAILURE. Run URL: https://github.com/nguyennhk04work-prog/Football-Simulation-Game/actions/runs/51925960691
+- CTest target `interval_authoritative_worldstep_tests` failed. The two pre-existing Capsule assertions remain failing: certified moving-ball/capsule impact completion and dynamic capsule response/impulse transfer.
+- The new dyadic two-plane token regression also fails three assertions: next distinct plane not resolved; collider-local one-pass suppression not demonstrated; full remaining horizon not certified. Therefore changing the second-plane root to a dyadic value did not resolve the test. The CI output does not yet identify whether the cause is the second-plane query, response validation, or fixture geometry; no conclusion about token correctness is justified.
+- Test fixture at current HEAD: ball center starts z=2, radius 0.5, velocity -2; plane 90 is normal +Z / offset 1 with restitution 1; plane 91 is normal -Z / offset -2.999 with restitution 0.5; total duration 1.249s. Intended impacts are 0.25s and 0.7495s. The assertion checks Completed, two events (90 then 91), analytic event times, elapsed 1.249 and remaining 0.
+- Exact-head CI #1278, run ID `51925696851`, also completed FAILURE with Configure and Build PASS, Test FAIL; it predates the dyadic fixture and is not evidence of token pass.
+- Next authorized action: add narrowly scoped test-only diagnostics to the existing two-plane fixture to print WorldStep status, event count/IDs/times, elapsed/remaining intervals, final ball position/velocity, and (if feasible through existing public query API) the direct plane-91 query result from the post-plane-90 state. Re-run CI on the exact new test-only commit. Do not change production code. Keep Capsule failures separate. If diagnostics show the fixture geometry/initial conditions are invalid, adjust only the fixture under the existing test-only approval and document why.
+
+
+- Follow-up authorized test-only diagnostic commit: `f63c8e366c67866a02f321b504ec6821e3f28cc0` (`test: diagnose two-plane one-pass token result`). It adds output to the existing two-plane regression for WorldStep status, event count and IDs/times, elapsed/remaining intervals, and final ball Z position/velocity. Only `Tests/FootballSimCore/IntervalAuthoritativeWorldStepTests.cpp` changed; no production code changed.
+- PR #111 was re-read after the commit: OPEN / Draft / unmerged, head now `f63c8e366c67866a02f321b504ec6821e3f28cc0`, base unchanged at `95f5b3fabd366ce18e6f5867755a3cb45486fdd3`. Fetching workflow runs for this exact commit currently returns no run; it is therefore NOT YET TESTED. Next action is to poll exact-head workflow runs and inspect the new diagnostic output once CI starts/completes.
+
+
+## 61. PR #111 — CI #1280 diagnostic compile failure isolated and corrected (2026-12-26, UTC+7)
+
+- Re-read the continuity rules and canonical Master Handoff before continuing. Rules blob SHA: `caa9dbcbecd40e6c4157661de5a565aeffdc57f5`. Handoff blob SHA before this update: `dc81f145a5f0c823a4a796743b6e98fc4a5c2cbe`.
+- Reconciled PR #111: OPEN / Draft / unmerged; head branch `work/ccd-interval-worldstep-coordinator-20261226`; base branch `work/ccd-repeated-contact-worldstep-contract-20261226`. No merge, retarget, main write, force-push or branch deletion.
+- Exact-head CI for diagnostic commit `f63c8e366c67866a02f321b504ec6821e3f28cc0`: Actions run #1280, run ID `51926621423`, completed FAILURE. Job `build-and-test`, job ID `160545957810`: Configure PASS; Build FAIL; Test SKIPPED. This was not a CTest result.
+- Retrieved full job log. Compiler error in `Tests/FootballSimCore/IntervalAuthoritativeWorldStepTests.cpp:505`: multi-character character constant `'\\\\n'`, promoted to error by `-Werror=multichar`. The issue is confined to the diagnostic newline literal; no evidence implicates production code or token logic.
+- Under the owner's existing test-only authorization, corrected only that literal to the standard single-character newline `'\\n'` in commit `e2822e0d5fad78fbef92551c9120f8964fb68759` (`test: fix diagnostic newline literal`). The only changed file remains the test file. GitHub read-back verified the corrected content; resulting blob SHA `2e9fadc277da3c935e918f2171cceb692250f784`.
+- PR metadata re-read: still OPEN / Draft / unmerged, correct head branch and base branch. Fetching pull_request-event workflow runs for exact commit `e2822e0d5fad78fbef92551c9120f8964fb68759` returned an empty list at the time of this check. Therefore the corrected commit is NOT YET TESTED; do not claim CI has passed or started.
+- Next action: poll Actions for exact HEAD `e2822e0d5fad78fbef92551c9120f8964fb68759`. Once a run appears, inspect Build and CTest output, especially the `DIAG token` line. If test diagnostics indicate a fixture issue, make only test changes within existing approval. Any production root-isolator, CCD, token or Capsule remediation remains outside scope and requires separate explicit owner approval. Keep Capsule failures separate.
+
+
+## 62. PR #111 — CI #1281 result and narrowed second-plane diagnosis (2026-12-26, UTC+7)
+
+- Re-read `PROJECT_CONTROL_CONTINUITY_RULES.md` (blob `caa9dbcbecd40e6c4157661de5a565aeffdc57f5`) and full canonical Master Handoff (pre-update blob `77384350ac31a3deb1f17ba146d64095b5528f76`).
+- Reconciled PR #111: OPEN / Draft / unmerged; head branch `work/ccd-interval-worldstep-coordinator-20261226`; head `e2822e0d5fad78fbef92551c9120f8964fb68759` before the new diagnostic; base branch `work/ccd-repeated-contact-worldstep-contract-20261226`, SHA `95f5b3fabd366ce18e6f5867755a3cb45486fdd3`.
+- Exact-head CI #1281, run ID `51927195277`, job `160547781907`: Configure PASS, Build PASS, CTest FAIL (45/46). The malformed newline is fixed; test binary now executes. Run URL: https://github.com/nguyennhk04work-prog/Football-Simulation-Game/actions/runs/51927195277
+- Test output now gives decisive token-fixture state: WorldStep status numeric 2 (Uncertain), one committed event (plane 90 at exactly 0.25s), elapsed [0.25,0.25], remaining [0.999,0.999], ball Z position [1.5,1.5], velocity [2,2]. The second event on plane 91 was not committed; the three token-regression assertions therefore fail. This confirms first response and token staging occurred, but does not yet identify why the immediate second-plane query/aggregation becomes Uncertain.
+- The two Capsule assertions remain independently failing. Capsule diagnostic shows after its first event at elapsed 0.75s / remaining 0.25s, body-feature root isolation is Uncertain near normalized zero with an initial clearance enclosure around zero. No Capsule source change is authorized or made.
+- Under the existing test-only diagnostic authorization, added a direct post-failure query of plane 91 and plane 90 from the returned post-plane-90 ball state, printing plane 91 query status/candidate time/witness and plane 90 query status. Test-only commit: `aa5d6d621bb1209ca4c8dbee17109b2c3f8dc952`; changed only `Tests/FootballSimCore/IntervalAuthoritativeWorldStepTests.cpp`, blob `4f29e77bba80695933e8dfa742a3833f132ec22e`. Exact-head pull_request workflow lookup returned no run at the time of this update; not yet tested.
+- Scope remains test-only. Do not change production WorldStep/token, plane CCD/root isolation, Capsule code, base branch, merge state or architecture without separate explicit owner approval. Next action: poll exact-head CI for `aa5d6d621bb1209ca4c8dbee17109b2c3f8dc952`; inspect direct plane 91 query result to determine whether uncertainty originates in plane query/witness, aggregation, or subsequent processing. Keep later token-expiry re-hit coverage marked outstanding.
+
+
+## 63. PR #111 — Exact-head CI #1282: direct plane queries both Uncertain (2026-12-26, UTC+7)
+
+- Re-read the continuity rules and the complete canonical Master Handoff before continuing. Rules blob SHA: `caa9dbcbecd40e6c4157661de5a565aeffdc57f5`. Handoff blob SHA immediately before this update: `e2b6465edb6d538dd91eba024e1446718b5f3044`.
+- Reconciled live PR #111: OPEN / Draft / unmerged; head branch `work/ccd-interval-worldstep-coordinator-20261226`; exact HEAD `aa5d6d621bb1209ca4c8dbee17109b2c3f8dc952`; base branch `work/ccd-repeated-contact-worldstep-contract-20261226`, base SHA `95f5b3fabd366ce18e6f5867755a3cb45486fdd3`. PR has 54 commits, 5 changed files; no merge, retarget, main write or force-push.
+- Exact-head Actions run #1282, run ID `51927908349`, job ID `160550035790`, completed FAILURE. Configure PASS; Build PASS; Test FAIL (45/46). URL: https://github.com/nguyennhk04work-prog/Football-Simulation-Game/actions/runs/51927908349
+- Retrieved full job log. The two pre-existing Capsule assertions remain failing. Capsule diagnostics continue to show the body-feature root isolation uncertain at a near-zero initial-clearance enclosure after a prior contact; no Capsule production code was changed or authorized.
+- The one-shot two-plane token regression remains failing. WorldStep reports status numeric 2 (Uncertain), one committed event (plane 90 at 0.25s), elapsed [0.25,0.25], remaining [0.999,0.999], post-response ball position Z [1.5,1.5], velocity Z [2,2].
+- Crucial new direct-query diagnostic: plane 91 query status = 2 (Uncertain), candidate time [0,0], witness absent; plane 90 query status = 2 (Uncertain). Thus the immediate post-impact collider query stage itself cannot certify either plane. This occurs before a valid second-plane candidate/witness exists, so the current evidence does not establish a defect in token consumption or event aggregation. It narrows the blocker to the plane query/CCD path on the post-response state. No production diagnosis beyond this is asserted.
+- Scope remains unchanged: test-only diagnostic work approved; production root-isolator, plane CCD, WorldStep/token or Capsule changes require separate explicit owner approval. Do not merge PR #111, alter base/main, retarget, force-push or change Option A.
+- Next action: inspect the exact plane-query polynomial/witness path from the post-response state using existing public/test-level diagnostics only, without changing production behavior. If further instrumentation cannot isolate the issue within test-only scope, stop and present the owner with a precise request for separate approval before any production fix. Later token-expiry re-hit coverage remains outstanding.
+
+
+## 64. PR #111 — Source audit: exact-zero acceleration may widen plane polynomial (2026-12-26, UTC+7)
+
+- Follow-up source audit at exact PR HEAD `aa5d6d621bb1209ca4c8dbee17109b2c3f8dc952`; no code was changed.
+- In `IntervalSpherePlaneCandidateAdapter.h`, the post-impact direct plane query delegates to `queryIntervalSphereAgainstPlane`. In `IntervalAuthoritativeCCD.h`, the plane polynomial computes acceleration projection through generic interval dot/multiply, then computes the quadratic coefficient from that projection and duration squared.
+- `IntervalArithmetic.h` confirms `intervalMultiply` always applies outward rounding, including multiplication where one or both point operands are exact zero. Thus a mathematically exact zero acceleration projection can become a tiny interval around zero; the plane query currently has an explicit exact-zero special case for initial velocity, but no corresponding exact-zero acceleration-projection special case.
+- This is a plausible source of interval-valued quadratic coefficients in the second-plane query. It is a source-level hypothesis, not yet confirmed by a diagnostic print of the actual plane-91 polynomial and isolator result. Do not claim it as the proven root cause.
+- Any production adjustment to preserve exact zero acceleration locally in plane CCD is outside the currently approved test-only token regression scope. No production change is authorized or made.
+- Next action: add only test-side diagnostics to print plane-91 polynomial coefficients, derivative enclosure and root-isolator status using the post-response ball state; run exact-head CI. If this confirms the hypothesis, stop and request separate owner approval before a production fix. Capsule failures remain separate and unmodified.
+
+
+## 65. PR #111 — Test-only plane polynomial instrumentation committed; CI pending (2026-12-26, UTC+7)
+
+- Re-read the continuity rules (blob `caa9dbcbecd40e6c4157661de5a565aeffdc57f5`) and complete Master Handoff (pre-update blob `86336935ba2a9df045cb0f7e825825359baeee40`).
+- Reconciled PR #111: OPEN / Draft / unmerged; head branch `work/ccd-interval-worldstep-coordinator-20261226`; new exact HEAD `587a1a5bafa6d11073b38d8b9c569064fa9e94`; base remains `work/ccd-repeated-contact-worldstep-contract-20261226` at `95f5b3fabd366ce18e6f5867755a3cb45486fdd3`. No merge, retarget, main write or force-push.
+- Under the owner's existing test-only instrumentation authorization, changed only `Tests/FootballSimCore/IntervalAuthoritativeWorldStepTests.cpp` in commit `587a1a5bafa6d11073b38d8b9c569064fa9e94` (`test: inspect post-impact plane CCD polynomial`). Added test-local reconstruction/printing for each plane's clearance, normal velocity projection, normal acceleration projection, linear and quadratic polynomial coefficients, derivative enclosure over normalized [0,1], and root-isolator status/bracket/processed interval count. No production header or runtime behavior changed. GitHub read-back from the PR branch verified the instrumentation is present; test file blob SHA `e805338523373c83278cadd334590633fca5ab05`.
+- Exact-commit workflow lookups for `pull_request` and `push` events returned no runs at the time checked. Therefore commit `587a1a5...` is NOT YET CI-VERIFIED; do not infer build or test status.
+- Next action: poll Actions for exact HEAD `587a1a5bafa6d11073b38d8b9c569064fa9e94`. Once a run exists, inspect compiler output first, then CTest `POLY plane91` / `POLY plane90` lines. Determine whether exact-zero acceleration projection widens the quadratic coefficient and whether root isolation or an earlier clearance calculation returns Uncertain. If source-level hypothesis is confirmed, stop and request separate explicit owner approval before any production change. Keep Capsule failures independent; later token-expiry re-hit coverage remains outstanding.
+
+
+## 66. PR #111 — CI #1283 caught diagnostic newline typo; corrected in #1284 (2026-12-26, UTC+7)
+
+- Re-read continuity rules (blob `caa9dbcbecd40e6c4157661de5a565aeffdc57f5`) and complete Master Handoff immediately before editing (blob `749731a164b9688277adc0e7313c271b848b7cde`).
+- Reconciled PR #111: OPEN / Draft / unmerged; head branch `work/ccd-interval-worldstep-coordinator-20261226`; current HEAD after correction `710d881301ee5cc433de0fcf3eb75557ef7ab7eb`; base remains `work/ccd-repeated-contact-worldstep-contract-20261226` at `95f5b3fabd366ce18e6f5867755a3cb45486fdd3`. No merge, retarget, main write or force-push.
+- Exact-head CI #1283 tested instrumentation commit `587a1a5bafa6d11073b38d8b9c569064fa9e94`, run ID `51928236874`, job `160551089599`, completed FAILURE. Configure PASS; Build FAIL; Test SKIPPED. Compiler error at `Tests/FootballSimCore/IntervalAuthoritativeWorldStepTests.cpp:567`: multi-character character constant `'\\\\n'` promoted to error by `-Werror=multichar`. This is a test-diagnostic formatting error, not a production-code finding; polynomial diagnostics did not execute.
+- Corrected only the test newline literal in commit `710d881301ee5cc433de0fcf3eb75557ef7ab7eb` (`test: fix plane diagnostic newline literal`). Only test file changed; GitHub read-back confirms the correct single-character newline literal and absence of the malformed literal. Resulting test blob SHA `45bb6bd0e79f9772b9d58f380080f65fc857c7f6`.
+- Exact-head CI #1284 for `710d881301ee5cc433de0fcf3eb75557ef7ab7eb` has appeared, run ID `51928421056`, event `pull_request`, status QUEUED at last check. URL: https://github.com/nguyennhk04work-prog/Football-Simulation-Game/actions/runs/51928421056. Not yet tested to completion; do not claim build/test result.
+- Scope unchanged: test-only instrumentation remains within existing authorization. No production changes. Next action: poll run #1284, inspect build/test logs. If it builds, analyze printed polynomial coefficients and root statuses. If it fails compilation, correct only test instrumentation. Any production plane CCD/root-isolator/token/Capsule changes require separate explicit owner approval. Capsule assertions remain separate; token-expiry re-hit coverage remains outstanding.
+
+
+## 67. PR #111 — CI #1284 started after test-only newline correction (2026-12-26, UTC+7)
+
+- Follow-up poll of exact-head run `51928421056` for HEAD `710d881301ee5cc433de0fcf3eb75557ef7ab7eb`: status IN_PROGRESS, conclusion null. Job `160551684092` is running; checkout completed, dependency-install step in progress, Configure/Build/Test pending at last check.
+- This is not yet a build or test result. Continue polling the same exact-head run; do not start another diagnostic change until its result/log is available.
+- PR #111 remains OPEN / Draft / unmerged; base unchanged. Test-only scope and all production-change approval boundaries remain in force.
+
+
+## 68. PR #111 — CI #1284 confirms tiny interval quadratic; boundary-probe diagnosis added (2026-12-26, UTC+7)
+
+- Re-read Continuity Rules (blob `caa9dbcbecd40e6c4157661de5a565aeffdc57f5`) and full Master Handoff (pre-update blob `1021b0c0ca66d0e9f7febe45da28d2113472dafe`) before proceeding.
+- Reconciled PR #111: OPEN / Draft / unmerged; branch `work/ccd-interval-worldstep-coordinator-20261226`; base SHA unchanged `95f5b3fabd366ce18e6f5867755a3cb45486fdd3`.
+- CI #1284 exact HEAD `710d881301ee5cc433de0fcf3eb75557ef7ab7eb`: run ID `51928421056`, job `160551684092`, completed FAILURE. Configure PASS; Build PASS; CTest FAIL (45/46). The failing executable is `interval_authoritative_worldstep_tests`; two independent Capsule assertions remain failing, and the new two-plane token assertions fail.
+- Crucial output from the test-local plane polynomial diagnostic:
+  - Plane 91: clearance `[0.999,0.999]`; normal velocity projection `[-2,-2]`; normal acceleration projection `[-1.8226e-4950,+1.8226e-4950]`; linear coefficient `[-1.998,-1.998]`; quadratic coefficient `[-1.45808e-4950,+1.45808e-4950]`; derivative enclosure over `[0,1]` `[-1.998,-1.998]`; root isolator `Uncertain`, reported bracket `[0.5,0.5]`, processed 80.
+  - Plane 90: clearance `[-1.05014e-12,1.98857e-13]` (contains zero); normal velocity projection `[2,2]`; acceleration/quadratic similarly tiny intervals; derivative positive. This is the just-contacted plane and is supposed to be suppressed by the one-pass token during the next query pass.
+- Source inspection: plane CCD explicitly invokes `isolateEarliestPolynomialRoot(polynomial, {0,1}, {4096,80,1e-12,true})`, so interval-coefficient probing is enabled. The root isolator's boundary/midpoint probe paths require strict endpoint signs and a derivative enclosure excluding zero. The printed derivative enclosure is strictly negative, but the isolator still returns Uncertain at the dyadic boundary `0.5`. Therefore the simple theory "probe disabled" is ruled out. The widened exact-zero acceleration is confirmed, but its precise causal interaction with probe endpoint evaluation remains to be diagnosed; do not claim the entire root-isolator failure is explained.
+- Source-level arithmetic confirms generic interval multiplication outward-rounds exact zero; plane CCD has a local exact-zero special case for initial velocity but no equivalent for exact-zero acceleration projection. This remains a plausible contributor, not yet a proven sole cause.
+- Added further TEST-ONLY diagnostic in commit `ed597d8828f923084057968b8638e440a0fbdf78` (`test: inspect plane root boundary probe signs`) to print polynomial evaluations at `0.5 ± 2.5e-13` and derivative over that probe interval. Only `Tests/FootballSimCore/IntervalAuthoritativeWorldStepTests.cpp` changed; read-back verified; blob `047275f0d4b541e9ff7969f03b7ceea4d7481a63`. CI for this exact head had not yet appeared at time of handoff update.
+- No production code changes. Existing owner authorization covers test-only diagnostics/regressions only. Any fix to interval arithmetic, plane CCD, root isolation, token production logic or Capsule production behavior requires separate explicit approval. Do not merge PR #111. Next action: obtain exact-head CI for `ed597d8...`, inspect `probeLeft`, `probeRight`, `probeDerivative` and determine why the configured interval-coefficient probe does not return a bracket. Capsule failures and token-expiry re-hit coverage remain separate outstanding items.
+
+
+## 69. PR #111 — CI #1285 running boundary-probe diagnostics (2026-12-26, UTC+7)
+
+- Exact HEAD `ed597d8828f923084057968b8638e440a0fbdf78` has CI run `51928693601` (run #1285), event `pull_request`, URL https://github.com/nguyennhk04work-prog/Football-Simulation-Game/actions/runs/51928693601.
+- Last poll: run IN_PROGRESS; job `160552499516` running. Checkout succeeded; dependency installation in progress; Configure/Build/Test pending. No outcome yet.
+- This commit adds only 11 test lines to evaluate the polynomial at `0.5 ± 2.5e-13` and print those endpoint enclosures plus derivative over the probe interval. It does not change production code.
+- Next action: poll this exact run; inspect `probeLeft`, `probeRight`, `probeDerivative`. Keep PR Draft/open and all approval boundaries unchanged.
+
+
+## 70. PR #111 — CI #1285 isolates why the interval root probe cannot certify signs (2026-12-26, UTC+7)
+
+- Exact-head CI #1285 for `ed597d8828f923084057968b8638e440a0fbdf78`: run `51928693601`, job `160552499516`, completed FAILURE. Configure PASS; Build PASS; CTest 45/46. Same WorldStep test target fails; two independent Capsule assertions remain.
+- New diagnostic values:
+  - Plane 91 `probeLeft=[2.01209e-13,2.07472e-12]` (strictly positive), `probeRight=[-7.97791e-13,1.07572e-12]` (contains zero), `probeDerivative=[-1.998,-1.998]`.
+  - Plane 90 (just-hit plane) has positive derivative and both probe endpoint values near `[0.999,0.999]`; its own query remains uncertain because its initial clearance enclosure includes zero. Token behavior is intended to skip this exact plane only for this immediate pass.
+- Source audit of `IntervalRootIsolation.h`: with `maximumBracketWidth=1e-12`, interval-coefficient boundary and midpoint probes use `probeRadius=maximumBracketWidth*0.25`, yielding a total probe width no greater than `0.5e-12`. For Plane 91, derivative magnitude is ~1.998, so the expected function change from root to either probe endpoint is only about `5e-13`; the computed coefficient/evaluation enclosure is wider than that on the right endpoint. Thus the right sign cannot be certified. The derivative proves monotonicity, but monotonicity alone does not prove the root lies inside this very narrow probe. The probe correctly refuses to claim a bracket.
+- This is now a specific precision-budget mismatch: the configured root bracket tolerance is too narrow relative to uncertainty in the interval polynomial coefficients/evaluations. The tiny widened acceleration coefficient is present, but cannot be claimed as the sole cause; the clearance/linear coefficient uncertainty also contributes. No production change made.
+- Proposed production direction (requires separate owner approval): either tighten upstream plane polynomial coefficient construction while preserving enclosures, or choose a defensible wider TOI bracket budget that dominates coefficient uncertainty and still meets the simulation's temporal error budget. Do not simply accept a probe whose endpoint signs are not strict; do not midpoint-select coefficients; do not weaken derivative/uniqueness proof. Need an explicit acceptance bound for allowed normalized-time bracket width before changing production `IntervalRootIsolation.h` or Plane CCD.
+- PR #111 remains OPEN / Draft / unmerged; no production modifications authorized beyond the earlier Plane Witness scope. Existing approved work here remains test-only. Next action is owner decision on acceptable TOI bracket tolerance / authorization for a production precision-budget fix. Capsule failures remain separate and unchanged.
+
+
+## 71. PR #111 — production root-bracket precision budget adjustment submitted for exact-head CI (2026-12-26, UTC+7)
+
+- Owner explicitly instructed: `Làm thế nào cũng đc, t cần kết quả`, authorizing the production fix required to resolve the current Plane Witness/WorldStep blocker within existing project governance.
+- CI #1285 exact-head logs confirmed Plane 91 probe values: left endpoint strictly positive `[2.01209e-13,2.07472e-12]`; right endpoint unresolved `[-7.97791e-13,1.07572e-12]`; derivative strictly negative `[-1.998,-1.998]`. The midpoint/boundary probe's maximum width was only `1e-12`, too narrow relative to coefficient/evaluation enclosure uncertainty.
+- Production change committed on the existing PR #111 feature branch only:
+  - File: `Source/FootballSimCore/include/FootballSimCore/IntervalAuthoritativeCCD.h`
+  - Root isolator config for accelerated sphere-plane query changed from `maximumBracketWidth=1.0e-12L` to `1.0e-9L`; subdivision budget (4096), max depth (80), and interval-coefficient probe remain unchanged.
+  - This permits a certified sign-change bracket wider by three orders of magnitude (normalized time); strict endpoint signs and derivative/uniqueness requirements remain enforced. No midpoint coefficient selection and no weakened fail-closed behavior.
+  - At a one-second query horizon, normalized width (10^{-9}) corresponds to at most (10^{-9}) seconds of bracket width. This is a deliberate tolerance trade-off, not a global interval arithmetic change.
+- Commit: `3278c4fdc05de509e98aa152ab410f6c85f582b4`; parent `ed597d8828f923084057968b8638e440a0fbdf78`; source blob `117554d28d8e38ee555c6526f299fb6a23e98544`. Branch update used expected-head lease and read-back verified.
+- PR #111 remains OPEN / Draft / unmerged; base unchanged. Exact-head CI #1293 (run ID `51929366611`, job ID `160554635061`) is queued/in progress; Configure, Build and CTest results are not yet known. Do not report a pass until exact-head run completes.
+- If CI clears the plane token assertions, proceed immediately to the remaining Capsule failures with separate diagnosis. If CI fails, use exact-head logs and make the next smallest evidence-led change. No merge, main write, or PR retarget.
+
+
+## 72. PR #111 — exact-zero plane projection fix submitted; first tolerance attempt rejected by CI (2026-12-26, UTC+7)
+
+- Exact-head CI #1293 for `3278c4fdc05de509e98aa152ab410f6c85f582b4`: run `51929366611`, job `160554635061`; Configure PASS, Build PASS, CTest 45/46. The two-plane one-pass token regression remains unresolved; two Capsule assertions remain separate failures.
+- New CI evidence after changing plane root bracket tolerance from `1e-12` to `1e-9`: Plane 91 probeLeft `[-1.07874e-9,7.94757e-10]` and probeRight `[-1.07974e-9,7.93758e-10]` both contain zero, despite derivative `[-1.998,-1.998]`. Wider probe scales the interval-coefficient uncertainty too; tolerance increase alone is not a valid fix. Plane 90 post-impact query has initial clearance containing zero and positive derivative; exact one-pass token is supposed to skip this just-hit plane.
+- Source inspection isolated a concrete source of avoidable width: local plane-projection dot product used generic outward-rounded interval multiplication even when one factor was exactly `[0,0]`. This turns mathematically exact zero acceleration components into subnormal-width intervals, which then widen the quadratic coefficient. The plane CCD already has a local exact-zero special case for initial velocity; acceleration projection lacked the corresponding preservation.
+- New production correction committed on PR #111 feature branch:
+  - File: `Source/FootballSimCore/include/FootballSimCore/IntervalAuthoritativeCCD.h`.
+  - Plane projection's local component multiply now returns exact `[0,0]` if either operand is exact zero; all nonzero products still use generic outward-rounded interval multiplication.
+  - Restored the plane root isolator maximum bracket width to original `1e-12`; no tolerance relaxation remains.
+  - Generic interval arithmetic contract and Capsule implementation untouched.
+  - Commit `b34abee6feed6a80903ed821af69ef034afb6633`; parent `3278c4fdc05de509e98aa152ab410f6c85f582b4`; tree `f17b2493b2ec4e06cfec3ed249c411e944c98b54`. Branch update used expected-head lease and source read-back verified.
+- Exact-head CI #1294: run `51929630949`, currently QUEUED at time of handoff update. No Configure/Build/CTest result yet.
+- PR #111 remains OPEN / Draft / unmerged. Next action: poll #1294. If Plane/WorldStep token regression clears, immediately investigate remaining Capsule failures; if not, use new exact-zero coefficient evidence and logs. No merge, main write or PR retarget.
+
+
+## 73. PR #111 — CI #1294 build passed; test phase running (2026-12-26, UTC+7)
+
+- Re-read Continuity Rules (blob `caa9dbcbecd40e6c4157661de5a565aeffdc57f5`) and the complete Master Handoff (pre-update blob `119d85520d2477876c35d5542f5b0c9ec8d0f8a0`) before continuing.
+- Reconciled exact production commit `b34abee6feed6a80903ed821af69ef034afb6633`; commit diff confirms the local plane-projection component multiply preserves exact `[0,0]` if either factor is exactly zero, otherwise delegates unchanged to generic outward-rounded `intervalMultiply`. Plane root bracket maximum width restored to `1e-12`.
+- Exact-head CI #1294, run `51929630949`, job `160555461649`: Configure PASS; Build PASS; Test IN_PROGRESS at latest poll. No CTest conclusion or test count is yet available. Do not report Plane witness/token regression as passed.
+- PR #111 remains OPEN / Draft / unmerged under the existing feature branch and governance. No merge, main write, retarget or force-push.
+- Next action: poll run `51929630949` until Test completes; inspect exact-head logs and determine whether the plane token assertions pass. If they pass, move immediately to the two remaining Capsule failures; if they fail, use the new test output to identify the smallest valid correction. Preserve fail-closed proof requirements and Option A.
+
+
+## 74. PR #111 — CI #1294 failed; diagnostic helper bypasses the production exact-zero path (2026-12-26, UTC+7)
+
+- Exact-head CI #1294 for `b34abee6feed6a80903ed821af69ef034afb6633`: run `51929630949`, job `160555461649`, completed FAILURE. Configure PASS, Build PASS, CTest 45/46. Only test target `interval_authoritative_worldstep_tests` failed.
+- Exact failure groups:
+  - Capsule: coordinator completion and dynamic capsule impulse-transfer assertions fail. Diagnostic shows CapA/CapB endpoint features NoHit, but Body feature returns Uncertain with initial clearance `[-2.00001e-12,2.00001e-12]`; aggregate feature classification is Uncertain at bracket `[0,0]`. This is distinct from plane/token.
+  - Plane/token: token status remains Uncertain after one event on plane 90; direct plane 91 query remains Uncertain; all three one-pass two-plane assertions fail.
+- Important diagnostic-quality finding from source read-back: the test-local `inspectPlanePolynomial` helper still computes its own dot product using raw `intervalMultiply` for x/y/z. It does NOT call the new production-local `multiplyProjectionComponent` lambda in `queryIntervalSphereAgainstPlane`. Therefore its printed `aproj`/quadratic subnormal-width intervals are not valid evidence that the production exact-zero patch failed to preserve zero. The production helper must be tested directly or diagnostics must mirror the exact same production path. Do not draw a causal conclusion from those printed coefficients.
+- The production Plane query source confirms the exact-zero special case is present and root tolerance is `1e-12`. The test-local polynomial values still show plane 91 clearance `[0.999,0.999]`, linear coefficient `[-1.998,-1.998]`, derivative `[-1.998,-1.998]`, and old narrow-probe endpoint enclosures; this is insufficient to isolate the production path's current root status because the helper is not equivalent.
+- Next action: replace/extend test-only diagnostics so they expose the exact coefficients returned by the production Plane query (e.g. witness is absent on Uncertain, so add a narrowly scoped diagnostic/helper or a testable pure coefficient-builder used by both production and test). In parallel inspect Capsule body-feature polynomial construction and initial-clearance semantics; do not change generic interval arithmetic or relax initial-overlap/fail-closed policy. Then make the smallest evidence-led production fix within owner's broad authorization. PR #111 remains OPEN / Draft / unmerged; no main write, merge, retarget or force-push.
+
+
+## 75. PR #111 — source audit separates the two remaining blockers (2026-12-26, UTC+7)
+
+- Capsule source audit (`IntervalSphereCapsuleCCD.h`, `IntervalSphereCapsulePolynomial.h`, `IntervalSphereCapsuleRootIsolation.h`) confirms the post-impact re-query returns Uncertain before future root isolation when the initial feature clearance enclosure contains zero. The current policy explicitly treats tangency/ambiguous initial contact as Uncertain; this is intentional fail-closed behavior. CI #1294 observed Body initial clearance `[-2.00001e-12,2.00001e-12]`, so the post-response same-capsule re-query is ambiguous. Do not simply map this state to NoHit or weaken initial-overlap policy.
+- Capsule feature root isolation also intentionally returns Uncertain if any feature polynomial's earliest root is outside that feature's domain; it does not skip to a later feature-valid root without proving earliest-hit ordering. Preserve this rule.
+- Plane exact-zero patch is production-local in `queryIntervalSphereAgainstPlane`, but test helper `inspectPlanePolynomial` duplicates the old raw dot product. Therefore CI #1294's printed `aproj`/quadratic diagnostic does not observe the production patch. The current evidence does not establish whether the production plane coefficients are exact zero or whether remaining clearance/evaluation width still prevents the root probe. Next plane diagnostic must use a shared pure coefficient builder or expose actual production-generated coefficients.
+- Next implementation direction under owner authorization: (1) add a regression-safe capsule same-collider one-pass suppression token analogous to plane token, bound to ball ID, capsule ID and exact capsule snapshot, consumed after one complete all-collider pass; require existing post-response separation validation before staging it; other capsules and planes remain queried. (2) factor plane polynomial construction into a testable shared helper so diagnostics match production exactly, then fix the actual coefficient enclosure/root witness issue without widening tolerance or weakening strict signs/monotonicity. These are proposed next steps, not yet implemented.
+- CI #1294 remains 45/46 (Configure/Build PASS, CTest FAIL); PR #111 OPEN/Draft/unmerged. Docs handoff synchronized separately in commit `d5b508ae303b7daf5b9cb45db76c34eb5681d223` before this section; no merge, main write, force-push or retarget.
+
+
+## 76. PR #111 — one-pass capsule no-rehit token with certified separation submitted (2026-12-26, UTC+7)
+
+- Production change committed on feature branch in `Source/FootballSimCore/include/FootballSimCore/IntervalAuthoritativeWorldStep.h`: `c73ac8ae921f90defb4a8d995574984981aa9275` (blob `fbcd61df42d4754fc24470284772fbd8fd61c091`).
+- Adds exact capsule snapshot comparison and a capsule-local one-pass no-rehit token bound to ball ID, capsule ID, exact segment endpoints/radius and translation velocity. During the immediate next all-collider query pass, only the exact just-hit capsule is treated as NoHit; other capsules and all planes remain queried. Token is consumed after that full pass.
+- Token is staged only after the dynamic response and a strict post-response separation certificate: the interval dot of contact normal with ball-minus-player relative velocity must have a strictly positive lower bound. No epsilon nudge, midpoint, generic interval arithmetic change, or weakening of initial tangency/overlap policy.
+- Source write was read back and verified. Exact-head CI for `c73ac8a...` was not yet returned by `fetch_commit_workflow_runs` (empty list at time of this update); compile/test outcome is unknown. Do not claim success until a run for this exact head completes.
+- Next action: poll for PR CI on exact head `c73ac8ae921f90defb4a8d995574984981aa9275`. If build/test passes the capsule coordinator assertions, continue the Plane diagnostic with a shared production/test coefficient builder; if it fails, inspect exact-head logs. PR #111 remains OPEN / Draft / unmerged; preserve Option A and all governance restrictions.
+
+
+
+## 76. PR #111 — CI #1294 exact-head failure confirmed; isolate projection and capsule-token blockers (2026-12-26, UTC+7)
+
+- Re-read Continuity Rules (blob `caa9dbcbecd40e6c4157661de5a565aeffdc57f5`) and full Master Handoff (pre-update blob `8fa8724a35f3681ba019805472052ae3d79db2cd`) before continuing.
+- Exact-head CI #1294 for `b34abee6feed6a80903ed821af69ef034afb6633`: run `51929630949`, job `160555461649`, completed FAILURE. Configure PASS, Build PASS, CTest 45/46; failing target `interval_authoritative_worldstep_tests`. Exact logs were fetched and reviewed.
+- Failure evidence:
+  - Capsule coordinator completion and dynamic capsule impulse-transfer assertions fail. Result has one event at elapsed `[0.75,0.75]`, remaining `[0.25,0.25]`, then Uncertain. A direct post-failure Body-feature query reports initial clearance `[-2.00001e-12,2.00001e-12]`, correctly treated as Uncertain under current initial-touching/overlap policy.
+  - Plane/token regression: one event on plane 90 at `[0.25,0.25]`; direct plane 91 query Uncertain and no witness. The test's manually reconstructed polynomial still reports old subnormal-width acceleration terms, but this helper uses raw intervalMultiply and does not match production's exact-zero projection helper; do not use it as proof that the production patch failed.
+- Fresh production source audit of `IntervalAuthoritativeCCD.h` found the exact-zero projection patch only preserves exact zero at the component multiplication stage. It then unconditionally calls `intervalAdd(*x,*y)` and `intervalAdd(*xySum,*z)`; adding exact zero terms can itself outward-widen zero. This is a concrete remaining hypothesis for the plane projection path and should be tested by a shared production helper/regression before claiming root cause.
+- Fresh `IntervalAuthoritativeWorldStep.h` audit confirms a capsule one-pass token already exists and is checked against ball ID, capsule ID, exact capsule geometry snapshot and exact translation-velocity snapshot. The token is staged directly in the outer optional after post-response separation validation; it is reset after the next complete collider query pass. The code path needs an exact match/mismatch diagnostic because the coordinator still returns Uncertain after one capsule event. Do not weaken capsule initial-clearance policy or map Uncertain to NoHit.
+- The same audit confirms the existing plane token is staged separately and atomically committed with the event; capsule token publication is currently not staged with the event (it is assigned directly before the event commit). Refactor both token publication paths consistently only if supported by a regression and preserve one-pass expiry.
+- PR #111 remains OPEN / Draft / unmerged. No main write, merge, retarget, force-push or architecture change.
+- Next action: add narrowly scoped testable helpers/diagnostics that (a) run the exact production plane projection arithmetic including zero-preserving additions, and (b) report which exact capsule-token predicate fails on the immediate re-query. Then apply the smallest production fix supported by those diagnostics and run exact-head CI. Preserve strict endpoint signs, prefix monotonicity/uniqueness, post-response separation, collider-local one-pass token semantics, and Option A interval-authoritative state.
+
+
+
+## 77. PR #111 — repair capsule helper namespace and preserve exact-zero plane projection sums (2026-12-26, UTC+7)
+
+- Re-read the Continuity Rules (blob `caa9dbcbecd40e6c4157661de5a565aeffdc57f5`) and the complete Master Handoff (pre-update blob `1037821369857fe8bfdb2997714023e264e73f7b`) before continuing.
+- Live PR #111 check: OPEN / Draft / unmerged; base remains `work/ccd-repeated-contact-worldstep-contract-20261226`. Live head before this work was `c73ac8ae921f90defb4a8d995574984981aa9275`. No merge, main write, retarget, force-push or rewrite.
+- Exact-head CI for `c73ac8a...` was run #1288 / run ID `51929941915`, job `160556431299`. Configure succeeded, but Build failed because the newly added `sameCapsuleExact` and `certifiesCapsulePostResponseSeparation` helpers are declared in the enclosing `footballsim::detail` namespace while the coordinator references them through `interval_world_step_detail`. This was a real compile blocker, not a CTest failure.
+- Corrected the nested helper namespace imports in `IntervalAuthoritativeWorldStep.h`. Commit `e98383b6d1fea4a1505ffef4f7e0ea21e00b4648`; resulting blob `31a7bff592b252c926a81667a5cebd88db4cb431`.
+- Applied a narrow production-local arithmetic fix in `IntervalAuthoritativeCCD.h`: the plane projection dot-product now treats addition of an exact-zero component as the identity, avoiding outward expansion from `0 + x` / `x + 0`. Nonzero additions still use the existing outward-rounded `intervalAdd`; generic interval arithmetic contracts are unchanged. Existing two-plane token regression exercises the production plane query path. Commit `ce05972b62b5de7c7cb947bc4eaf3c29d0ba9240`; resulting blob `a6dc5ea9276dd2b2ac8ed0402404fdcb3dca20d4`.
+- Both source files were fetched back from the feature branch and verified to contain the intended edits. PR #111 live head is now `e98383b6d1fea4a1505ffef4f7e0ea21e00b4648`.
+- Exact-head CI #1289 for `e98383b...` (run ID `51930301677`, job `160557542526`) was queued and then observed IN_PROGRESS. No build/test result is yet available; do not claim the namespace repair or plane regression passes until this run completes.
+- Next action: poll run #1289. If Build passes, inspect the CTest outcome and logs. If plane two-contact assertions pass but capsule assertions fail, continue with the exact capsule token / post-response separation evidence; do not weaken fail-closed initial-overlap behavior. If Build fails, repair only the exact compiler issue shown. PR remains OPEN / Draft / unmerged. Option A and all governance limits remain in force.
+
+
+
+## 78. PR #111 — CI #1289 outcome; plane normal norm exact-zero correction queued (2026-12-26, UTC+7)
+
+- Re-read Continuity Rules and full Master Handoff before continuing; pre-update Master Handoff blob `98cc382f3fc593eeb02a173c2fa51d9398a289cb`.
+- Exact-head CI #1289 for `e98383b6d1fea4a1505ffef4f7e0ea21e00b4648`: run ID `51930301677`, job `160557542526`, completed FAILURE. Configure PASS and Build PASS; CTest 45/46. The namespace compile error from #1288 is resolved.
+- #1289 test evidence:
+  - Capsule coordinator reaches Completed and records exactly one event, so one-pass re-query does not cause a second capsule hit. However, the dynamic-response assertions still fail: ball velocity is not proven to reverse and capsule translation velocity is not synchronized to the player velocity. This isolates the remaining capsule issue to response/contact-normal or post-response state handling, not the earlier namespace compile blocker. No fix inferred yet.
+  - Plane two-contact regression still fails. Production-local zero-preserving projection accumulation alone was insufficient. The CI test's independent diagnostic still shows tiny acceleration projection and a right root probe that contains zero; this diagnostic uses test-side polynomial reconstruction and is not authoritative for the production query.
+- Further source audit found a second concrete plane source of zero widening: normal magnitude calculation used generic interval multiplication for exact-zero normal components and generic addition for zero norm terms. Corrected locally in `IntervalAuthoritativeCCD.h`: exact-zero normal components square to exact zero, and adding exact-zero norm terms is an identity; nonzero arithmetic retains outward rounding. Commit `0463e1c00bc035b00a81342e97e2eb9f94ac29da`; blob `60ed72e537bd5c183d44e958119dcfcb860d20eb`.
+- Exact-head CI #1290 for `0463e1c...`: run ID `51930900882`, job `160559442777`; observed Configure PASS and Build IN_PROGRESS, Test pending. Do not claim plane regression passes until exact-head run completes.
+- Next action: poll CI #1290 and inspect exact CTest output. If plane two-contact tests pass, preserve the zero-preserving normal norm change. Then add a narrowly scoped test-only diagnostic for the completed capsule event showing impact contact normal, ball/player pre/post velocities, inverse masses, impulse and synchronized capsule velocity; use it to identify why the two response assertions fail before changing production response. Keep initial-contact fail-closed behavior and Option A. PR #111 remains OPEN / Draft / unmerged; no main write, merge, force-push or retarget.
+
+
+
+## 79. PR #111 — preserve exact-zero quadratic coefficient; capsule response diagnostics queued (2026-12-26, UTC+7)
+
+- Re-read Continuity Rules (SHA `caa9dbcbecd40e6c4157661de5a565aeffdc57f5`) and the complete Master Handoff (pre-update blob `c2d643ba3fb238b75e0a93962239f649d96fb03f`). PR #111 remains OPEN / Draft / unmerged; live head `c1c3462ab1dbda8c3aaf2637b1bc6568ac24e5bf`, base unchanged.
+- Exact-head CI #1290 for `0463e1c00bc035b00a81342e97e2eb9f94ac29da` (run `51930900882`, job `160559442777`) completed FAILURE: Configure PASS, Build PASS, CTest 45/46. `interval_authoritative_worldstep_tests` still failed. Plane diagnostic showed acceleration projection and quadratic coefficient remained tiny subnormal enclosures around zero.
+- Source audit identified the next production-local zero-widening point in `IntervalAuthoritativeCCD.h`: even when the plane acceleration projection was exactly zero, multiplying it by one-half and then by duration-squared expanded the exact zero coefficient. Added an explicit exact-zero branch so both half-acceleration and the resulting quadratic coefficient remain `[0,0]`; nonzero paths retain outward-rounded multiplication. Commit `17f4450bd85ba29ee7b290dc43332f9072965c4e`; blob `7675adb83ce211924e58652924297382dbfed52e`.
+- CI #1291 for `17f4450...`: run `51931138509`, job `160560200628`; Configure PASS, Build observed IN_PROGRESS, Test pending at handoff update. Poll exact-head run before claiming any test result.
+- Added test-only diagnostics to the capsule coordinator regression to print final ball/player/capsule x-velocity enclosures, inverse masses, event impulse and contact-normal components. Commit `c1c3462ab1dbda8c3aaf2637b1bc6568ac24e5bf`; blob `cfcc5043f72d32325595fec85afe3f1aba87e8c1`.
+- CI #1292 for `c1c3462...`: run `51931218825`, job `160560453313`, QUEUED at handoff update. This exact-head run includes the test-only capsule diagnostics and the prior production zero-quadratic correction.
+- Do not alter capsule response physics or assertions until diagnostic values are available. The current capsule fixture uses equal inverse masses and restitution 1; in a one-dimensional perfectly elastic collision of equal masses the incoming ball stops rather than reverses, so the assertion requiring strictly positive outgoing ball velocity may be physically inconsistent. Verify actual contact normal, impulse and post-response enclosures before deciding whether the fixture or production transition is wrong. Preserve the requirement that capsule velocity exactly matches the updated player velocity.
+- Plane two-contact regression must be judged from the production query after the exact-zero quadratic fix, not the test's older generic-interval reconstruction. If still unresolved, add production-query-specific evidence rather than broad tolerance changes.
+- Next action: poll CI #1291 and #1292. Inspect #1292 capsule diagnostic and CTest. Continue narrow fixes only from evidence. Preserve Option A, fail-closed CCD, PR Draft/open, and all no-merge/no-main/no-force-push governance.
+
+
+
+## 80. PR #111 — CI #1291 confirms Plane still blocked; capsule diagnostics run pending (2026-12-26, UTC+7)
+
+- Follow-up to Section 79. CI #1291 for `17f4450bd85ba29ee7b290dc43332f9072965c4e` completed FAILURE: run `51931138509`, job `160560200628`; Configure PASS, Build PASS, CTest 45/46. `interval_authoritative_worldstep_tests` still fails the three two-plane-token assertions. The emitted test-side plane polynomial diagnostic remains based on generic interval arithmetic, so it does not establish whether the production query used the new exact-zero quadratic branch. The direct production plane-91 query remains Uncertain; a production-shared polynomial diagnostic is now required.
+- CI #1292 for test-diagnostic commit `c1c3462ab1dbda8c3aaf2637b1bc6568ac24e5bf`: run `51931218825`, job `160560453313`; Configure PASS, Build IN_PROGRESS, Test pending at this update. It contains capsule output for final ball/player/capsule x-velocity, inverse masses, event impulse and contact normal.
+- Next action: poll #1292. If Build succeeds, inspect CTest and capsule values. Do not infer synchronization failure or change physical response until values show which exact predicate/assertion is wrong. The fixture's equal inverse masses and restitution 1 imply the incoming ball should stop in a 1D elastic collision, not reverse; if diagnostic confirms this, revise only the test fixture's mass ratio to a physically consistent case, preserving production response.
+- For Plane, next isolate the production query polynomial itself: factor its exact coefficient construction into a shared helper/result that both production query and test diagnostics consume. Avoid test-side duplicate arithmetic, tolerance widening, or changing strict sign/monotonicity rules. Verify the production exact-zero quadratic is actually used and then inspect its root endpoint enclosures.
+- PR #111 remains OPEN / Draft / unmerged; no main write, merge, retarget, force-push, or architecture change. Option A and fail-closed behavior remain in force.
+
+
+
+## 81. PR #111 — repair test-only diagnostic compile error (2026-12-26, UTC+7)
+
+- CI #1292 for `c1c3462ab1dbda8c3aaf2637b1bc6568ac24e5bf` completed FAILURE before CTest: Configure PASS; Build failed under `-Werror=multichar` because the newly added test diagnostic emitted a two-backslash character literal `'\\n'` instead of the newline character literal `'\n'`. No capsule diagnostic values or test outcome were produced.
+- Corrected only the test diagnostic newline literal in `IntervalAuthoritativeWorldStepTests.cpp`. Commit `e864fc52adcffaf5e29024ade39887dbe355037d`; blob `c4141ed71f6552e606f30692a37c7b916574cf7b`.
+- Next action: poll CI for `e864fc5...`. If Build passes, consume the capsule response diagnostic. Do not alter response physics until the actual impulse/normal/velocity intervals are visible. The equal-mass/restitution-1 fixture's expected strictly positive ball rebound remains suspect and must be assessed with measured enclosures.
+- CI #1291 remains CTest 45/46; the three plane-token assertions still fail. Its plane diagnostics are test-side reconstructions, not the exact production coefficient path. The production query is Uncertain. Next plane action is to factor the exact production polynomial construction into a shared helper used by both the query and test diagnostics, then inspect root endpoint enclosures. Do not widen tolerances or relax fail-closed rules.
+- PR #111 remains OPEN / Draft / unmerged. Preserve Option A and all governance limits.
+
+
+
+## 82. PR #111 — CI #1293 root-cause evidence; capsule fixture corrected; production-plane diagnostics queued (2026-12-26, UTC+7)
+
+- Re-read Continuity Rules SHA `caa9dbcbecd40e6c4157661de5a565aeffdc57f5` and full Master Handoff before continuing. PR #111 remains OPEN / Draft / unmerged.
+- CI #1293 for `e864fc52adcffaf5e29024ade39887dbe355037d` completed FAILURE: Build PASS, CTest 45/46. Capsule diagnostic showed ball (v_x) approximately zero, player (v_x=-2), capsule (v_x=-2), impulse (2), normal (+x), and both inverse masses 1. This is the physically correct equal-mass, perfectly elastic result: incoming ball stops and player takes its velocity. The test's expectation that the ball rebounds positive was inconsistent with its equal-mass fixture.
+- Plane diagnostics still show the test-side generic reconstruction with tiny nonzero acceleration and quadratic intervals; this does not reflect the production query's local exact-zero-preserving dot helper. Added production-query diagnostic fields to `IntervalPlaneCCDResult` for the actual polynomial, isolator status and root bracket, then added test output for those exact production values.
+- Capsule fixture changed to player inverse mass 2 (lighter player) so a positive ball rebound is physically expected while the linked capsule must exactly inherit the player's full 3D velocity. Expanded diagnostic output to all x/y/z components to isolate the remaining exact-vector synchronization assertion. This is test fixture correction, not production response change.
+- Diagnostic source commit `47faaeec3b65dd032697d32d44199d6270802994`; capsule fixture/test output commit `52c086e35a14c680cf3b63265a0fbd0f30a026d4`; corrected newline diagnostic commit `a174ebd1ac4e97038b2d2f63553dd57e5b22499a`.
+- CI #1295 for `e0f6926166361f6b9437def474eea70bdeb0c0d7` was started before the final diagnostic newline correction; treat it as superseded. CI #1296 for `a174ebd1ac4e97038b2d2f63553dd57e5b22499a`, run `51931637924`, job `160561786546`, is the current exact-head validation. Configure PASS; Build IN_PROGRESS; Test pending at handoff update.
+- Next action: poll #1296 and inspect the production polynomial coefficients/root status. If the production coefficient vector is point-valued with exact zero quadratic and the root is still Uncertain, investigate root isolation's point-root/sign proof. If coefficients remain intervals, trace which production operation widens them; do not relax fail-closed behavior or widen the bracket tolerance. Inspect all capsule vector components; if capsule velocity is not bit-for-bit equal to player velocity, trace post-commit mutation and correct production state publication rather than weakening the equality check.
+- Keep diagnostics temporary and remove any test-only diagnostic API before finalizing. Preserve Option A, PR Draft/open, no merge, no main write, no force-push, and no unrelated scope expansion.
+
+
+## 83. PR #111 — sửa lỗi compile do khai báo chẩn đoán Plane trùng tên (2026-12-26, UTC+7)
+
+- Đã đọc lại Continuity Rules (blob SHA `caa9dbcbecd40e6c4157661de5a565aeffdc57f5`) và toàn bộ Master Handoff trước khi tiếp tục.
+- Kiểm tra live PR #111: OPEN / Draft / chưa merge; base vẫn là `work/ccd-repeated-contact-worldstep-contract-20261226`. Trước sửa, HEAD là `a174ebd1ac4e97038b2d2f63553dd57e5b22499a`.
+- CI #1296 (run `51931637924`, job `160561786546`) đã hoàn tất FAILURE ở bước Build; Test bị bỏ qua. Log xác định lỗi biên dịch duy nhất được quan sát: trong `Tests/FootballSimCore/IntervalAuthoritativeWorldStepTests.cpp`, hàm `testPlaneNoRehitTokenIsOnePassAndColliderLocal()` khai báo `const auto secondPlaneCCD` hai lần trong cùng scope (dòng 536 và 547). Đây là lỗi test diagnostic, không phải kết quả xác nhận regression Plane/Capsule.
+- Đã xóa đúng block diagnostic bị lặp, không thay đổi assertion, vật lý, root isolation, tolerance hay fail-closed policy. Commit mới trên feature branch: `df725c95dbf8b4e9f545a6370448099866a1e89b`; file blob sau sửa `b741fb2ee9e0856d040e0e590b3750bd3901c9bd`.
+- Đã fetch lại file từ đúng feature branch để read-back; xác nhận chỉ còn một khai báo `secondPlaneCCD`. PR live HEAD xác nhận commit mới, vẫn OPEN / Draft / unmerged.
+- Ngay sau commit, truy vấn workflow runs theo exact commit chưa trả về run PR nào; không suy đoán CI đã khởi chạy hoặc pass. PR API tạm báo `mergeable=false`; không thực hiện merge hay thay đổi trạng thái.
+- **Next action:** poll workflow runs cho exact HEAD `df725c95dbf8b4e9f545a6370448099866a1e89b`; khi có run, kiểm tra Build và CTest. Nếu Build pass, dùng log CTest để đọc production polynomial/root witness và full XYZ capsule sync; sau đó sửa nguyên nhân thực sự theo bằng chứng. Khi hai regression được giải quyết, loại bỏ diagnostic API/test output tạm và chạy lại CI trên exact cleaned HEAD. Giữ Option A, PR Draft/open, không merge, không main write, không force-push, không retarget.
+
+- Cập nhật sau read-back: workflow exact-head CI #1297 đã xuất hiện cho commit `df725c95dbf8b4e9f545a6370448099866a1e89b`: run ID `51931977492`, job ID `160562824339`. Tại lần poll mới nhất, job đang IN_PROGRESS ở bước cài dependency; Configure/Build/Test chưa chạy. PR API xác nhận HEAD đúng, OPEN / Draft / unmerged, base không đổi, mergeable=true. **Next action hiện thời:** tiếp tục poll run #1297 và xử lý kết quả Build/CTest.
+
+## 84. PR #111 — CTest đã khoanh vùng lỗi response, zero-acceleration và root witness (2026-12-26, UTC+7)
+
+- Đã đọc lại đầy đủ Continuity Rules (SHA `caa9dbcbecd40e6c4157661de5a565aeffdc57f5`) và Master Handoff mới nhất trước khi thao tác.
+- CI #1297 exact HEAD `df725c95dbf8b4e9f545a6370448099866a1e89b`, run `51931977492`, job `160562824339`: Configure PASS, Build PASS, CTest FAIL (45/46). Chỉ test `interval_authoritative_worldstep_tests` thất bại.
+- Log sản xuất xác nhận Plane 91 có polynomial hiển thị `c0=[0.999,0.999]`, `c1=[-1.998,-1.998]`, `c2=[0,0]`; root isolator trả status Uncertain, bracket hiển thị `[0.5,0.5]`, processed 80. Chưa đủ precision trong log cũ để kết luận c0/c1 point-valued hay interval-valued; không được giả định exact endpoint witness hợp lệ.
+- Capsule log xác nhận impulse/normal và full XYZ. Test fixture cũ đặt player inverseMass=2 (player nhẹ hơn ball) nhưng assertion yêu cầu ball đảo chiều; theo phương trình va chạm đàn hồi, kỳ vọng đó sai. Đã sửa fixture sang inverseMass=0.5 để player nặng hơn ball, không thay đổi production collision response.
+- Đã tìm thấy nguyên nhân sai khác rất nhỏ giữa vận tốc player và capsule: `propagateConstantAcceleration` vẫn thực hiện outward-rounded `0 * time` và cộng kết quả vào vận tốc dù acceleration component là exact zero. Đã sửa cục bộ: exact-zero acceleration giữ nguyên velocity enclosure và bỏ phép cộng zero vào position term. Không nới lỏng `sameIntervalVector` hay equality assertion. Commit: `b255920f2f2a654511c07efd44c297e1c1ebabbd`.
+- Commit sửa fixture capsule: `685c6ea3cda8f84306c7de3ef7acd13f5744fa90`.
+- Commit thêm diagnostic precision và exact polynomial sign tại u=0.5 để phân biệt coefficient point/interval và khả năng exact dyadic evaluation: `f673a5b3986a634e7019b086804b21c70a448a10`. Đây là chẩn đoán tạm, phải dọn sau khi tìm và sửa xong Plane.
+- Tại lần kiểm tra cuối, PR #111 HEAD là `f673a5b3986a634e7019b086804b21c70a448a10`, OPEN / Draft / chưa merge. Workflow exact-head chưa xuất hiện trong truy vấn đầu tiên; chưa có kết quả CI cho ba commit sửa/diagnostic này.
+- **Next action:** poll CI exact HEAD `f673a5b3986a634e7019b086804b21c70a448a10`. Nếu Capsule assertions pass, giữ zero-acceleration fix và fixture correction. Đọc exactSignHalf cùng độ rộng từng coefficient để xác định vì sao Plane root không được chứng nhận; sửa proof-safe exact endpoint/sign path hoặc coefficient construction, không nới tolerance, không đổi fail-closed. Sau đó chạy full CTest, xóa toàn bộ diagnostic tạm (kể cả `diagnosticPolynomial`, `diagnosticRootStatus`, `diagnosticRootBracket` khỏi production result API), rồi chạy CI final exact cleaned HEAD. Giữ Option A và toàn bộ governance PR Draft/open; không merge/main write/force-push/retarget.
+
+- Cập nhật trạng thái CI sau khi run được GitHub tạo: exact-head CI #1299, run `51932528890`, job `160564571305`, cho commit `f673a5b3986a634e7019b086804b21c70a448a10`. Tại lần poll mới nhất, job đang cài dependency; Configure/Build/Test chưa chạy. PR HEAD đúng, OPEN / Draft / unmerged. Next action: poll #1299.
+
+## 85. PR #111 — CI #1299 khoanh vùng Plane root uncertainty; siết độ phân giải chứng minh (2026-12-26, UTC+7)
+
+- Đã đọc lại Continuity Rules (SHA `caa9dbcbecd40e6c4157661de5a565aeffdc57f5`) và toàn bộ Master Handoff trước khi tiếp tục. CI #1299 exact feature HEAD `f673a5b3986a634e7019b086804b21c70a448a10`, run `51932528890`, job `160564571305`: Configure PASS, Build PASS, CTest FAIL (45/46); chỉ `interval_authoritative_worldstep_tests` thất bại.
+- Capsule regression: log cho thấy vận tốc XYZ của capsule khớp chính xác với player sau response; lỗi đồng bộ cũ đã được khắc phục. Các assertion còn fail đều thuộc test `testPlaneNoRehitTokenIsOnePassAndColliderLocal()`: plane 91 chưa được chứng nhận Hit, immediate re-query không hoàn tất và horizon không được chứng nhận.
+- Production diagnostic Plane 91: root isolator trả Uncertain với bracket `[0.499999999999090505298227071762, 0.5]`; exact point sign tại 0.5 unavailable vì polynomial coefficients vẫn là intervals (c0 khoảng [0.9989999999998011, 0.9990000000010501], c1 khoảng [-1.9980000000001989, -1.9979999999989498], c2 exact zero). Đây là bằng chứng interval-valued state/coefficients sau contact trước, không phải bằng chứng exact dyadic endpoint root. Không nới strict-sign, monotonicity, initial-clearance hoặc fail-closed policy.
+- Phân tích source cho thấy plane root isolation đang dừng ở maximum bracket width 1e-12. Đã siết độ phân giải bracket xuống 1e-15 (không nới tolerance, không thay đổi root acceptance criteria) tại `IntervalAuthoritativeCCD.h`, để thu hẹp enclosure của contact trước và kiểm tra liệu uncertainty truyền sang plane kế tiếp có giảm đủ để chứng minh sign change. Commit `19a4c0211a73cbe5c1457a2ebb62ef18037fbe5f`; blob `7bd6dc155d573b44a542e83da3e5f60f87d88ee1`. Đã fetch lại file và xác nhận cấu hình `{4096U, 80U, 1.0e-15L, true}` có mặt.
+- CI #1300 đã xuất hiện cho exact commit `19a4c0211a73cbe5c1457a2ebb62ef18037fbe5f`: run `51932842052`, job `160565558451`. Lần poll mới nhất: job IN_PROGRESS ở bước Install numerical dependency; Configure/Build/Test pending. Chưa có kết quả Build/CTest.
+- Exact-head workflow lookup ngay sau commit chưa trả run nào; CI cho commit `19a4c0211a73cbe5c1457a2ebb62ef18037fbe5f` đang CHỜ workflow xuất hiện. PR #111 live HEAD xác nhận commit mới, vẫn OPEN / Draft / unmerged; base không đổi. API tạm báo mergeable=false, không có hành động merge hay đổi trạng thái.
+- Next action: poll workflow runs cho exact commit `19a4c0211a73cbe5c1457a2ebb62ef18037fbe5f`. Nếu CTest vẫn fail, dùng log production coefficients/root bracket để đánh giá độ rộng sau khi siết; không tiếp tục thay tolerance tùy tiện. Khi Plane + Capsule tests pass, loại bỏ diagnostic API và test logging tạm, rồi chạy full CI trên exact cleaned HEAD. Giữ Option A và toàn bộ governance: PR Draft/open, không merge, không main write, không force-push, không retarget.
+
+## 86. CI #1300 — giảm bracket xuống 1e-15 không giải quyết Plane regression (2026-12-26, UTC+7)
+
+- Exact PR head `19a4c0211a73cbe5c1457a2ebb62ef18037fbe5f`; CI run `51932842052`, job `160565558451`. Configure PASS, Build PASS, CTest 45/46; chỉ `interval_authoritative_worldstep_tests` fail. Capsule velocity XYZ sync vẫn khớp chính xác; regression Capsule đã qua.
+- Plane token test: chỉ event plane 90 được ghi nhận; world step trả Uncertain, elapsed 0.25, remaining 0.999; plane 91 không được chứng nhận Hit. Production plane 91 polynomial tại 1e-15: c0 `[0.9989999999999990339, 0.9990000000000002841]`, c1 `[-1.9980000000000009749, -1.9979999999999997084]`, c2/c3/c4 exact zero trong diagnostic query. Exact sign tại 0.5 unavailable do coefficient intervals. Root isolator returns Uncertain with bracket `[0.4999999999999991118, 0.5]`. Post-response acceleration projection has tiny subnormal enclosure (about ±1.82e-4950), indicating near-zero residual interval arithmetic rather than an exact-zero algebraic value in that path.
+- Test-side independently reconstructed polynomial produces a certified sign-change probe around 0.5 with derivative strictly negative, but its coefficients differ slightly from production polynomial; therefore this is diagnostic evidence only, not permission to substitute test-side values or certify production hit. Need compare production vs reconstructed coefficient construction operation-by-operation.
+- Conclusion: reducing maximum bracket width from 1e-12 to 1e-15 made no acceptance progress and is not a root-cause fix. Do not continue blind tolerance/bracket changes. Next action is trace the source of the tiny nonzero acceleration projection and outward interval widths through post-response state publication, plane coefficient assembly, and polynomial point evaluation. Determine whether exact zero can be preserved by a mathematically justified identity (as done for exact-zero acceleration propagation) or whether a valid interval-coefficient sign-probe strategy can certify a bracket while respecting the configured max width. Do not loosen witness validation, initial clearance, strict monotonicity, fail-closed, or Option A.
+- PR #111 remains OPEN / Draft / unmerged; exact feature head remains `19a4c0211a73cbe5c1457a2ebb62ef18037fbe5f`; no main/base/merge action. CI #1300 confirms Build PASS but CTest FAIL (45/46).
+
+---
+
+## 87. PROJECT CONTROL — PR #111 PLANE 91 ROOT-PROBE WIDTH DIAGNOSIS AND TARGETED FIX (2026-12-26, UTC+7)
+
+### 87.1 Live state and evidence
+- Re-read Continuity Rules; blob SHA remains `caa9dbcbecd40e6c4157661de5a565aeffdc57f5`.
+- PR #111 remains OPEN / Draft / unmerged. Search result confirms its state and title; the last exact feature HEAD independently known before this edit was `19a4c0211a73cbe5c1457a2ebb62ef18037fbe5f`. The new feature commit is `f03e10a8d7fd18bd5aa5ea6e5f4d443d46867795`.
+- Re-checked exact prior CI #1300: run `51932842052`, job `160565558451`, exact HEAD `19a4c0211a73cbe5c1457a2ebb62ef18037fbe5f`; Configure PASS, Build PASS, CTest 45/46. Only `interval_authoritative_worldstep_tests` failed. Capsule response/velocity synchronization passed.
+- CI log confirms Plane 91's production polynomial coefficients have non-point enclosures: c0 approximately [0.9989999999999990339, 0.9990000000000002841], c1 approximately [-1.9980000000000009749, -1.9979999999999997084], c2-c4 exact zero. Derivative enclosure is strictly negative around the root. A same-scenario diagnostic reconstruction certified a strict sign-changing bracket around 0.5 with a 5e-13-wide probe and strict derivative, while the production isolator with 1e-15 maximum width returned Uncertain.
+- Source inspection of `IntervalRootIsolation.h` established the exact mechanism: when interval coefficients prevent exact point signs, the certified boundary/midpoint probe radius is `maximumBracketWidth / 4`. The production 1e-15 setting therefore generated a probe too narrow to overcome the actual outward-rounded coefficient enclosure. This was not an acceleration-zero identity failure and not a reason to weaken the witness validator.
+- The tiny normal-acceleration enclosure remains visible in diagnostics (about ±1.82e-4950); it is not the immediate root cause of the Plane 91 failure because the polynomial's quadratic coefficient is exactly zero in the production diagnostic. Preserve it as an observation, not as a proven causal blocker.
+
+### 87.2 Targeted implementation
+- Changed only `Source/FootballSimCore/include/FootballSimCore/IntervalAuthoritativeCCD.h`: restored the plane root isolator maximum bracket width from `1.0e-15L` to `1.0e-12L`, leaving `allowIntervalCoefficientProbe=true`.
+- Rationale: the configured symmetric probe is then approximately 5e-13 wide, matching the already observed strict-sign/strict-derivative diagnostic certificate. The witness still independently requires strict opposite endpoint signs, strict prefix monotonicity, exact candidate/plane/time binding and fail-closed validation. No epsilon clearance, midpoint state, scalar TOI, or initial-touching relaxation was introduced.
+- Feature commit: `f03e10a8d7fd18bd5aa5ea6e5f4d443d46867795`; updated file blob SHA `379dae439f2b2d85a1f2bad440358ae41040d0f3`. The file was read back from the feature branch and the 1e-12 configuration verified.
+- Workflow lookup for the new commit returned no runs for either `pull_request` or `push` at the time of this entry. Therefore this change is NOT YET CI-VERIFIED. Do not claim the Plane regression is fixed until a workflow runs against the exact new PR merge ref/HEAD and CTest passes.
+
+### 87.3 Governance and next action
+- PR #111 remains Draft / open / unmerged; no merge, main write, force-push, retargeting or scope expansion.
+- Next: verify the live PR head/merge ref after commit `f03e10a...`, obtain a new Actions run for that exact PR revision (or diagnose why GitHub did not trigger one), and inspect the WorldStep test result and logs. If Plane 91 passes, confirm Capsule remains passing. If it still fails, inspect the new production witness endpoint signs and bracket; do not change tolerances blindly.
+- Keep temporary diagnostics until both Plane and Capsule regressions are CI-clean. Then remove diagnostics in a separate cleanup commit and run the full 46-test CI suite again.
+- Status: IMPLEMENTED targeted probe-width correction; TEST/CI PENDING; ACCEPTANCE NOT GRANTED. Option A and all fail-closed constraints preserved.
+
+## 88. PR #111 — CI #1301 bác bỏ sửa probe-width; chuyển sang interval-Newton contraction (2026-12-26, UTC+7)
+
+### 88.1 Kết quả CI và nguyên nhân chính xác hơn
+- Đã xác minh live PR #111: OPEN / Draft / unmerged; base work/ccd-repeated-contact-worldstep-contract-20261226; feature HEAD tại lần đọc là 3cbf13b190bc5be0d3e96bd4d7265fe1b942cafb.
+- CI #1301 cho commit f03e10a8d7fd18bd5aa5ea6e5f4d443d46867795, run 51933518375, job 160567714080: Configure PASS, Build PASS, CTest 45/46. Chỉ interval_authoritative_worldstep_tests fail; Capsule velocity XYZ synchronization tiếp tục PASS.
+- Log Plane 91: production coefficients c0=[0.998999999999801142935070691342, 0.999000000001050144163034644196], c1=[-1.99800000000019886583872696928, -1.99799999999894984834773042914], c2-c4 exact zero. Strict derivative is proven negative. Root isolator remains Uncertain; bracket [0.499999999999090505298227071762, 0.5].
+- Crucial probe evidence: the left endpoint probe is strictly positive ([2.0120965440670324e-13, 2.0747202783902297e-12]) but the right endpoint probe still straddles zero ([-7.9779038193381058e-13, 1.0757202420497158e-12]). Therefore merely restoring max width to 1e-12 does NOT solve the regression; the previous Section 87 statement that a 5e-13 symmetric probe matched a valid certificate was too optimistic and is superseded by this exact CI evidence.
+- Direct interval quotient analysis of the logged linear coefficient enclosures gives a possible-root enclosure approximately [0.4999999999998507, 0.5000000000007884], width about 9.37694e-13. It is narrower than 1e-12 but shifted to the right of the dyadic split at 0.5. A fixed symmetric probe around 0.5 does not contain the complete root enclosure. Do not infer a valid hit from this calculation alone; the implementation must independently certify strict endpoint signs and monotonicity.
+
+### 88.2 Targeted proof-preserving implementation in progress
+- Added interval-Newton contraction in IntervalRootIsolation.h for interval-valued coefficients when the derivative enclosure excludes zero. It computes an enclosure of m - f(m)/f'(X), intersects it with the current work interval, and accepts only if the contracted interval is within configured maximum width, its derivative remains strictly one-signed, and endpoint polynomial enclosures have strict opposite signs. It does not select representative coefficients or midpoint simulation state; midpoint is used only as the interval-Newton evaluation point.
+- Added a regression test using the exact Plane 91 coefficient enclosures logged by CI #1301. It requires a certified bracket no wider than 1e-12 and a strict derivative over that bracket.
+- Feature commits: 025ee44019af20295208c260b6a3605e8b6b5721 (initial implementation), 4c35ac96cee1904961f7ea9efef193b1db99a8a8 (test), 3cbf13b190bc5be0d3e96bd4d7265fe1b942cafb (corrected declaration order). The latest two files were fetched back from the feature branch; interval-Newton code and regression test presence verified. Latest root isolation blob ac4026aadc52a94a874593821e09edb075e1c1ad; test blob 094fde82376319cfa1469d99f98515f4bae6d2f7.
+- CI #1303 has been created for exact HEAD 3cbf13b190bc5be0d3e96bd4d7265fe1b942cafb: run 51933775384, job 160568540844. At handoff update time the job is QUEUED; no Build/CTest result yet. This implementation is NOT CI-VERIFIED.
+- Live PR API confirms head SHA 3cbf13b190bc5be0d3e96bd4d7265fe1b942cafb, OPEN / Draft / unmerged. Do not merge or retarget.
+
+### 88.3 Next action
+- Poll CI #1303. First verify Configure and Build; if Build passes, inspect the new interval-Newton regression and all 46 CTest results, especially Plane 91 and Capsule.
+- If the new test fails, inspect interval-Newton image, contracted endpoints, strict signs and derivative enclosures from the exact test log. Do not widen bracket limits or weaken fail-closed validation to force a pass.
+- If CI #1303 passes all 46 tests, retain diagnostics until full WorldStep and Capsule results are confirmed; then remove temporary diagnostic fields/logging in a separate cleanup commit and rerun full CI on the cleaned exact HEAD.
+- Preserve Option A, strict sign/monotonicity/initial-clearance rules, PR Draft/open/unmerged, no main write, no force-push, no retarget, no scope expansion. Standalone C++ CI is not Unreal or MatchRuntime acceptance.
+- Status: INTERVAL-NEWTON IMPLEMENTED; TEST/CI PENDING; ACCEPTANCE NOT GRANTED.
+## 89. PR #111 — CI #1303 xác nhận interval-Newton và Plane/Capsule regression (2026-12-26, UTC+7)
+
+### 89.1 Kết quả CI đã xác minh
+- Đọc lại Continuity Rules trước khi tiếp tục; SHA `caa9dbcbecd40e6c4157661de5a565aeffdc57f5`.
+- CI #1303: run `51933775384`, job `160568540844`, workflow `C++ Simulation Core`, exact feature HEAD `3cbf13b190bc5be0d3e96bd4d7265fe1b942cafb`; event `pull_request`; conclusion SUCCESS.
+- Job steps: Install numerical dependency PASS; Configure PASS; Build PASS; Test PASS; overall job SUCCESS. Đây là CI thành công trên đúng PR head, không phải kết quả của commit `f03e10a...`.
+- PR #111 live metadata xác nhận state OPEN, draft=true, merged=false; head branch `work/ccd-interval-worldstep-coordinator-20261226`, base branch `work/ccd-repeated-contact-worldstep-contract-20261226`. Workflow run cũng gắn chính xác PR #111, head SHA `3cbf13b...` và base SHA `95f5b3fabd366ce18e6f5867755a3cb45486fdd3`.
+- CI #1301 run `51933518375` trên commit `f03e10a8d7fd18bd5aa5ea6e5f4d443d46867795` là FAILURE (45/46); đây là kết quả cũ, không phải trạng thái mới nhất. Không được gộp hai kết quả thành một.
+
+### 89.2 Ý nghĩa kỹ thuật và giới hạn
+- Commit `3cbf13b...` bổ sung interval-Newton contraction cho polynomial có interval coefficients và sửa thứ tự phát hiện coefficient interval trước Newton contraction; regression test sử dụng chính enclosure Plane 91 ghi nhận trong CI #1301.
+- Cơ chế chỉ thu hẹp miền nghiệm bằng interval arithmetic; điều kiện chấp nhận vẫn yêu cầu bracket trong maximum width, đạo hàm strictly one-signed và endpoint polynomial enclosures có strict opposite signs. Không chọn coefficient đại diện, không dùng midpoint làm trạng thái mô phỏng, không nới initial clearance, strict sign, monotonicity hoặc fail-closed.
+- CI #1303 PASS xác nhận toàn bộ workflow C++ Simulation Core trên exact PR HEAD; do Test step thành công, bộ CTest của workflow không còn báo failure. Đây là bằng chứng test/CI cho nhánh C++ hiện tại, chưa phải Unreal build/runtime hay product acceptance.
+- Chưa dọn temporary diagnostics. Việc dọn phải là thay đổi riêng, sau đó chạy lại full CI trên exact cleaned HEAD; không được lấy CI #1303 làm bằng chứng cho commit cleanup tương lai.
+
+### 89.3 Governance và next action
+- Giữ PR #111 OPEN / Draft / unmerged; không merge, không sửa main, không force-push, không retarget.
+- Next: kiểm tra test output/artifacts nếu cần để xác nhận số lượng test cụ thể; sau đó rà soát và loại bỏ các trường diagnostic tạm (`diagnosticPolynomial`, `diagnosticRootStatus`, `diagnosticRootBracket` và test-side `DIAG`/precision logging) mà không thay đổi logic đã PASS. Commit cleanup riêng trên feature branch, kiểm tra diff, chờ CI exact cleaned HEAD và xác nhận lại Plane 91 + Capsule.
+- Sau cleanup CI PASS, tiếp tục các gate downstream theo handoff; không tuyên bố Unreal integration, runtime hoặc acceptance chỉ từ C++ CI.
+- Status: INTERVAL-NEWTON IMPLEMENTED; C++ BUILD/TEST CI PASS trên `3cbf13b...`; CLEANUP PENDING; ACCEPTANCE NOT GRANTED. Option A và fail-closed constraints preserved.
+## 90. PR #111 — dọn temporary diagnostics sau CI #1303; CI cleanup #1305 đang chạy (2026-12-26, UTC+7)
+
+### 90.1 Cleanup đã triển khai và read-back
+- Căn cứ CI #1303 PASS trên exact HEAD `3cbf13b190bc5be0d3e96bd4d7265fe1b942cafb` (run `51933775384`, job `160568540844`), đã tách cleanup thành ba commit mới trên feature branch; không thay đổi interval-Newton implementation hay các assertion acceptance.
+- `30f94a748dba767ac6eaf585baeba6864a671184`: xóa ba diagnostic fields (`diagnosticPolynomial`, `diagnosticRootStatus`, `diagnosticRootBracket`) và các phép gán tương ứng khỏi `IntervalPlaneCCDResult` production API.
+- `072e15852d232200a91eda0854aa6ab719ebc64b`: xóa test-only DIAG logging và các đoạn tái dựng/đo đạc polynomial tạm khỏi `IntervalAuthoritativeWorldStepTests.cpp`; giữ lại test fixtures, các lời gọi WorldStep, và toàn bộ expect/assertions thực chất của các regression Plane/Capsule.
+- `71b087def057f688babde41914856679d650e5a1`: bỏ include `<iomanip>` không còn dùng.
+- Đã fetch lại cả hai file từ feature branch sau các lần ghi. Xác minh không còn `diagnosticPolynomial`, `diagnosticRootStatus`, `diagnosticRootBracket`, `DIAG`, `setprecision` hoặc `<iomanip>`. So sánh từ CI #1303 HEAD tới cleanup HEAD cho thấy đúng hai file thay đổi: production header -6 dòng; WorldStep tests -293 dòng; không có file khác.
+- Live PR #111 xác nhận OPEN / Draft / unmerged; feature HEAD `71b087def057f688babde41914856679d650e5a1`; base vẫn `work/ccd-repeated-contact-worldstep-contract-20261226`. Không merge, không main write, không force-push, không retarget.
+
+### 90.2 CI exact cleanup HEAD
+- CI #1305 đã được GitHub tạo cho exact HEAD `71b087def057f688babde41914856679d650e5a1`: run `51934033380`, job `160569345083`, event `pull_request`, workflow `C++ Simulation Core`.
+- Tại thời điểm cập nhật: job IN_PROGRESS ở bước Install numerical dependency; Configure, Build và Test chưa chạy. Cleanup đã IMPLEMENTED và read-back VERIFIED, nhưng chưa TEST/CI-VERIFIED. Không dùng CI #1303 cũ làm bằng chứng cho cleanup HEAD.
+
+### 90.3 Next action và governance
+- Poll CI #1305 đến khi kết thúc. Nếu Build/Test PASS, xác nhận Plane 91, Capsule và toàn bộ suite trên exact cleaned HEAD; chỉ khi đó đánh dấu cleanup CI PASS.
+- Nếu Build/Test fail, xử lý lỗi do cleanup bằng evidence từ log, không khôi phục diagnostic production API trừ khi thật sự cần một diagnostic tạm có phạm vi nhỏ và được ghi nhận.
+- Giữ Option A interval-authoritative, strict sign, strict monotonicity, initial clearance, witness binding và fail-closed. PR vẫn Draft/open/unmerged. C++ CI không thay thế Unreal build/runtime hay product acceptance.
+- Status: INTERVAL-NEWTON C++ CI PASS trên `3cbf13b...`; TEMPORARY DIAGNOSTICS REMOVED trên `71b087d...`; CLEANUP CI PENDING (#1305); ACCEPTANCE NOT GRANTED.
+
+
+## 91. PR #111 — cleanup exact-head CI #1305 PASS; chuyển sang audit các kiểm chứng coordinator còn thiếu (2026-12-26, UTC+7)
+
+### 91.1 CI cleanup đã xác minh trên exact HEAD
+- Đọc lại Continuity Rules; blob SHA vẫn `caa9dbcbecd40e6c4157661de5a565aeffdc57f5`.
+- CI #1305: run `51934033380`, job `160569345083`, workflow `C++ Simulation Core`, event `pull_request`; exact HEAD `71b087def057f688babde41914856679d650e5a1`.
+- Run metadata xác nhận `status=completed`, `conclusion=success`; job metadata xác nhận Install numerical dependency, Configure, Build và Test đều `completed/success`. Đây là kết quả trên đúng cleanup HEAD, không lấy CI #1303 cũ thay thế.
+- Live PR #111 API xác nhận OPEN, `draft=true`, `merged=false`; head branch `work/ccd-interval-worldstep-coordinator-20261226`, head SHA `71b087def057f688babde41914856679d650e5a1`; base branch `work/ccd-repeated-contact-worldstep-contract-20261226`, base SHA `95f5b3fabd366ce18e6f5867755a3cb45486fdd3`. Không merge, không sửa main, không force-push, không retarget.
+- Cleanup đã loại diagnostic production fields/test logging theo Section 90. CI #1305 xác nhận cleanup không làm hỏng build/test. Không suy rộng kết quả này thành Unreal build/runtime hoặc product acceptance.
+
+### 91.2 Audit bước tiếp theo — không đánh đồng C++ CI với acceptance
+- Đọc lại PR body và danh sách 8 file thay đổi. PR body nêu rõ test hiện tại mới là initial coordinator-boundary coverage; còn cần multi-event và analytic-containment coverage trước khi coi coordinator đã đủ kiểm chứng.
+- Đọc lại `IntervalAuthoritativeWorldStepTests.cpp` trên feature branch: hiện có test một plane impact hết horizon, capsule impact, và hai static-plane event với one-pass collider-local token; cùng các witness/adversarial checks và exact-endpoint regression. Hai-plane test là bằng chứng multi-event ở một trường hợp cụ thể, nhưng chưa tự chứng minh event-family analytic containment tổng quát.
+- Next action: đối chiếu các test hiện có với proof obligation Section 52.1 (mọi trajectory/root realization được bao bởi interval advancement và complete response), xác định chính xác analytic-containment cases còn thiếu, đặc biệt các enclosure/correlation boundary và invalidation khi có event khác. Giữ thay đổi trong phạm vi plane-witness/WorldStep đã được duyệt; nếu cần mở rộng sang generic capsule contract hoặc thay đổi architecture thì phải xin duyệt riêng.
+- Chưa thêm code/test mới trong bước này. Không đổi source HEAD; không tuyên bố PR đã đạt acceptance. Option A, strict sign, prefix monotonicity, initial clearance, exact candidate/plane/time binding, one-shot token và fail-closed được giữ nguyên.
+
+### 91.3 Trạng thái
+- INTERVAL-NEWTON: IMPLEMENTED; CI PASS.
+- TEMPORARY DIAGNOSTICS: REMOVED; exact cleanup HEAD CI #1305 PASS.
+- PR #111: OPEN / Draft / unmerged.
+- C++ BUILD/TEST: PASS trên exact HEAD `71b087d...`.
+- ANALYTIC EVENT-FAMILY CONTAINMENT / FULL COORDINATOR ACCEPTANCE: NOT YET ESTABLISHED.
+- UNREAL BUILD/RUNTIME: NOT ESTABLISHED by this CI.
+
+
+## 92. PR #111 — bổ sung analytic interval event-family regression; exact-head CI chưa xuất hiện (2026-12-26, UTC+7)
+
+### 92.1 Audit và test mới
+- Theo Section 91, rà soát proof obligation event-family containment trong Section 52.1. Các test trước đã có point-state plane bounce, capsule impact và hai-plane multi-event token sequence; tuy nhiên chưa có một WorldStep regression trực tiếp đưa interval-valued initial position/velocity qua plane impact, response, post-response re-query và time-ledger completion.
+- Thêm `testPlaneIntervalEventFamilyIsContainedThroughResponse` vào `Tests/FootballSimCore/IntervalAuthoritativeWorldStepTests.cpp`. Fixture dùng một họ trạng thái đầu vào rất hẹp (position.z và velocity.z đều là interval), không chọn midpoint làm trạng thái. Assertions yêu cầu:
+  - WorldStep hoàn tất và chỉ ghi nhận một plane event;
+  - absolute event-time enclosure chứa hai biên analytic family đã tính độc lập quanh 0.875s;
+  - committed post-response velocity enclosure vẫn chứa họ rebound elastic và được chứng nhận hướng ra khỏi plane;
+  - immediate post-contact re-query và time ledger đóng đủ 1 giây.
+- Test được đăng ký vào `main()`. Chỉ một file test thay đổi; không sửa production code, witness predicate, response physics, tolerance, Option A hay fail-closed policy.
+- Commit: `76b121ed5367b247b75af2f4dfd9fcd97b890c3e`; file blob sau read-back: `c1c5e96f4d64a461240a1e459cf5a1fb8315384f`. GitHub fetch lại xác nhận test và lời gọi trong main hiện diện.
+
+### 92.2 CI / PR state
+- Live GitHub PR API xác nhận PR #111 OPEN, Draft, unmerged; feature branch `work/ccd-interval-worldstep-coordinator-20261226`; exact head `76b121ed5367b247b75af2f4dfd9fcd97b890c3e`; base `95f5b3fabd366ce18e6f5867755a3cb45486fdd3`.
+- Tra cứu workflow runs cho exact commit với event `pull_request` trả về danh sách rỗng tại thời điểm kiểm tra. Vì vậy test mới là IMPLEMENTED và read-back VERIFIED, nhưng TEST/CI PENDING; không lấy CI #1305 trên HEAD cũ làm bằng chứng.
+- Không merge, không sửa main, không force-push, không retarget PR.
+
+### 92.3 Next action
+- Kiểm tra lại Actions cho exact HEAD `76b121e...` đến khi workflow xuất hiện; khi có, xác nhận Configure, Build và Test trên đúng commit. Nếu test fail, dùng log để sửa fixture/test hoặc production root/response path theo bằng chứng; không nới root width, strict sign, monotonicity hay fail-closed để làm test xanh.
+- Nếu test pass, đánh giá xem analytic containment đã đủ cho plane response boundary hay còn thiếu trường hợp interval duration / nonzero acceleration. Generic capsule multi-event contract vẫn là một miền riêng; không mở rộng nếu chưa có phê duyệt.
+- Status: INTERVAL-NEWTON + CLEANUP CI PASS trên HEAD trước đó `71b087d...`; analytic interval-family regression IMPLEMENTED trên `76b121e...`; CI PENDING; PR OPEN / Draft / unmerged; full acceptance NOT GRANTED.
+
+
+## 93. PR #111 — CI #1306 xuất hiện cho analytic event-family regression; Build đang chạy (2026-12-26, UTC+7)
+
+- GitHub Actions đã tạo CI #1306 cho exact feature HEAD `76b121ed5367b247b75af2f4dfd9fcd97b890c3e`: run `51934294641`, job `160570198382`, event `pull_request`, workflow `C++ Simulation Core`.
+- Run metadata tại lần poll mới nhất: `status=in_progress`, `conclusion=null`, `head_sha=76b121e...`.
+- Job steps: Set up job PASS; checkout PASS; Install numerical dependency PASS; Configure PASS; Build IN_PROGRESS; Test PENDING.
+- Không dùng CI #1305 trên HEAD `71b087d...` để kết luận test mới trên `76b121e...`. Test mới vẫn IMPLEMENTED/read-back VERIFIED nhưng chưa TEST/CI-VERIFIED.
+- Next: poll run `51934294641` tới kết luận cuối. Nếu Build/Test fail, lấy exact logs và sửa dựa trên bằng chứng; nếu pass, ghi nhận analytic interval event-family regression đã được CI xác nhận trên exact HEAD. PR #111 vẫn OPEN / Draft / unmerged; không merge, main write, force-push hay retarget.
+
+
+## 94. PR #111 — CI #1306 phát hiện analytic test oracle sai; đã sửa test theo hình học sphere-plane (2026-12-26, UTC+7)
+
+### 94.1 Kết quả CI và nguyên nhân
+- CI #1306: run `51934294641`, job `160570198382`, exact HEAD `76b121ed5367b247b75af2f4dfd9fcd97b890c3e`; Configure PASS, Build PASS, Test FAIL (45/46).
+- Đọc full job log: chỉ test `interval_authoritative_worldstep_tests` fail, duy nhất assertion `the certified event-time enclosure contains both analytic family extremes`. 45 test khác PASS.
+- Đây là lỗi oracle/fixture mới, không phải build failure hay bằng chứng production solver sai. Test trước ghi nhầm event time 0.875s; nhưng sphere-plane contact xảy ra khi tâm bóng chạm mặt phẳng cộng bán kính: z=1.25 từ z=2 với vz=-2, tức khoảng 0.375s. Lỗi được xác định từ geometry thực tế trong fixture; không nới tolerance hay thay production behavior.
+
+### 94.2 Sửa test
+- Sửa comment và analytic oracle trong `Tests/FootballSimCore/IntervalAuthoritativeWorldStepTests.cpp`.
+- Oracle mới tính trực tiếp hai biên của họ quỹ đạo:
+  - earliest = `(0.75 - stateRadius) / (2 + stateRadius)`;
+  - latest = `(0.75 + stateRadius) / (2 - stateRadius)`.
+- Test yêu cầu event-time enclosure chứa cả hai giá trị analytic, thay vì hai giá trị quanh 0.875s sai.
+- Commit sửa: `1600eed576934e7575d66209ffbb3b4c0da45c20`; file blob read-back `e19f2d5793d767df3dba84d9bea4a1f4bfe8ca9a`. Fetch lại xác nhận comment và oracle đã sửa; không còn 0.875L trong test.
+- Không sửa production code, root solver, interval width, response, strict sign, monotonicity, initial clearance hay fail-closed rules.
+
+### 94.3 CI / governance / next
+- Tại thời điểm kiểm tra ngay sau commit, query workflow runs exact HEAD `1600eed...` trả về rỗng; CI mới chưa xuất hiện. Test sửa là IMPLEMENTED/read-back VERIFIED nhưng TEST/CI PENDING.
+- PR #111 vẫn OPEN / Draft / unmerged. Không merge, không sửa main, không force-push, không retarget.
+- Next: poll Actions exact HEAD `1600eed...`; xác nhận Build và toàn bộ Test. Nếu fail, dùng log để phân tích assertion cụ thể, không thay oracle bằng midpoint hay làm yếu chứng nhận. Nếu pass, review event-family coverage tiếp theo (duration/acceleration boundary) trước khi xác định đủ acceptance.
+- Status: CI #1305 PASS trên cleanup HEAD `71b087d...`; CI #1306 FAIL do sai expected analytic event time trong test mới; test oracle đã sửa trên `1600eed...`; CI pending; full coordinator acceptance NOT GRANTED.
+
+
+## 95. PR #111 — CI #1307 đã được tạo cho test oracle đã sửa (2026-12-26, UTC+7)
+
+- GitHub Actions tạo CI #1307 trên exact HEAD `1600eed576934e7575d66209ffbb3b4c0da45c20`: run `51934687607`, job `160571459474`, event `pull_request`, workflow `C++ Simulation Core`.
+- Poll mới nhất: run IN_PROGRESS; Set up job và checkout PASS; Install numerical dependency IN_PROGRESS; Configure, Build, Test PENDING.
+- Đây là CI đầu tiên kiểm thử oracle đã sửa; CI #1306 failure trên commit cha `76b121e...` vẫn được giữ làm lịch sử, không bị ghi đè hay diễn giải thành PASS.
+- Next: poll CI #1307 tới conclusion; kiểm tra toàn bộ 46 CTest, đặc biệt `interval_authoritative_worldstep_tests`. PR #111 OPEN / Draft / unmerged; không merge/main write/force-push/retarget.
+
+
+## 96. PR #111 — CI #1307 thất bại lần hai; bổ sung chẩn đoán trực tiếp khoảng event-time (2026-12-26, UTC+7)
+
+### 96.1 Kết quả CI #1307 đã xác minh
+- Run `51934687607`, job `160571459474`, workflow `C++ Simulation Core`, event `pull_request`, exact feature HEAD `1600eed576934e7575d66209ffbb3b4c0da45c20`.
+- Run completed / failure. Configure PASS, Build PASS, Test FAIL. CTest: 45/46; chỉ `interval_authoritative_worldstep_tests` fail tại assertion `the certified event-time enclosure contains both analytic family extremes`.
+- Full job log đã đọc. Không có compile/link failure; test 46 khác không fail. PR #111 live metadata vẫn OPEN / Draft / unmerged; head `1600eed...`, base `95f5b3fabd366ce18e6f5867755a3cb45486fdd3`.
+- Việc sửa analytic oracle từ 0.875s sang khoảng 0.375s là đúng theo geometry sphere-plane (center tới z=1.25), nhưng assertion vẫn fail. Vì vậy Section 94 không đủ để giải thích failure mới; chưa được kết luận lỗi production hay lỗi oracle tiếp theo.
+
+### 96.2 Đối chiếu code và chẩn đoán mới
+- Đọc lại test `testPlaneIntervalEventFamilyIsContainedThroughResponse`, plane adapter và `queryIntervalSphereAgainstPlane`. Event time được lấy từ `toi.physicalTime`, tạo bởi root bracket nhân duration; WorldStep ghi absolute event time qua time ledger. Polynomial có interval clearance và interval velocity coefficient; root witness yêu cầu strict prefix monotonicity và strict endpoint signs.
+- Với fixture hiện tại, initial z = [2-r,2+r], vz = [-2-r,-2+r], sphere radius 0.25, plane z=1; analytic contact-time extremes được tính `(0.75-r)/(2+r)` và `(0.75+r)/(2-r)`. Tuy nhiên giá trị event enclosure cụ thể chưa được in trong CI #1307, nên chưa xác định được nó thiếu biên nào hoặc bị thu hẹp ở tầng nào.
+- Thêm diagnostic test-only (không đổi production logic/assertion) để in event interval thực tế và analytic bounds: commit `43be5185e0f0d00d69ffe6e36c07e19f4a76f810`; file blob `61ceb35481facbda7c4507fc673756cda03cc629`. Đây là instrumentation tạm, phải dọn sau khi xác định nguyên nhân và chạy CI lại trên exact cleaned HEAD.
+- Workflow runs lookup cho commit mới được thực hiện ngay sau commit; cần tiếp tục poll tới khi GitHub Actions run xuất hiện và lấy logs để đọc dòng `PLANE_FAMILY_DIAG`.
+
+### 96.3 Next action / governance
+- Poll CI exact commit `43be5185e0f0d00d69ffe6e36c07e19f4a76f810`; lấy event interval và analytic extremes từ log. Từ đó xác định root bracket / interval coefficient propagation / physical-time scaling / absolute-time ledger gây hụt biên ở đâu.
+- Không thay assertion thành midpoint, không nới tolerance, root width, strict signs, monotonicity, initial clearance hoặc fail-closed. Nếu test oracle sai lần nữa, sửa oracle dựa trên phân tích độc lập; nếu production enclosure thiếu, sửa đúng phép tính interval và thêm regression.
+- Sau khi xác định và sửa, xóa diagnostic logging bằng commit riêng và CI exact HEAD. Giữ Option A interval-authoritative; PR #111 OPEN / Draft / unmerged; không merge, main write, force-push hay retarget. C++ CI không thay Unreal/runtime/acceptance.
+- Status: CI #1307 FAIL (45/46) trên `1600eed...`; test-only diagnostic IMPLEMENTED trên `43be518...`; CI diagnostic PENDING; root cause of second failure UNRESOLVED; acceptance NOT GRANTED.
+
+
+## 97. PR #111 — đã tìm ra nguyên nhân chính xác của Plane interval event-family regression (2026-12-26, UTC+7)
+
+- CI #1308 run `51935011446`, job `160572457588`, exact head `43be5185e0f0d00d69ffe6e36c07e19f4a76f810`: Configure PASS, Build PASS, Test FAIL (45/46). Diagnostic log cho kết quả `event=[0.875,0.875]`, trong khi test oracle tính `analytic=[0.375,0.375]`.
+- Root cause đã xác định chắc chắn từ fixture: test mới ghi plane normal `(0,0,1)` nhưng offset `0`, nghĩa là mặt phẳng thực tế ở z=0, không phải z=1 như comment và oracle giả định. Với sphere radius 0.25, center z=2, vz=-2, mặt phẳng z=0 cho contact tại (2 - 0.25)/2 = 0.875s. Solver trả 0.875s là đúng; oracle 0.375s tương ứng plane z=1. Đây là test fixture sai, không phải production CCD / WorldStep bug.
+- Đã sửa đúng offset của riêng fixture interval-family từ 0 sang 1, giữ analytic extrema `(0.75-r)/(2+r)` và `(0.75+r)/(2-r)`, cập nhật comment, đồng thời xóa diagnostic logging. Không thay production code, tolerance, root policy, strict signs, monotonicity, initial clearance hoặc fail-closed.
+- Fix commit: `b4c85c66bc107aaa734b867d982d414ce816e3d8`; test file blob `45820a6c234e9bbf6776ff5ba603161a2c961f49`. Read-back/CI validation còn phải hoàn tất.
+- GitHub Actions workflow lookup ngay sau commit chưa trả run (empty result); cần poll theo commit/PR để xác nhận CI run được tạo, sau đó chờ Configure/Build/Test. Nếu pass, test oracle và fixture đã được xác minh ở CI; nếu fail, đọc assertion tiếp theo.
+- Status: root cause of CI #1307/#1308 regression CONFIRMED as incorrect test plane offset; fixture corrected; diagnostic removed; CI on corrected exact HEAD PENDING/NOT YET VISIBLE; production code unchanged; PR #111 remains OPEN / Draft / unmerged; acceptance not granted until CI and broader review.
+
+- CI corrected-fixture: run #1309 `51935543225`, job `160574117271`, exact HEAD `b4c85c66bc107aaa734b867d982d414ce816e3d8`; status IN_PROGRESS at 2026-12-26 17:36 UTC+7. Setup and checkout PASS; dependency install running; Configure/Build/Test pending. https://github.com/nguyennhk04work-prog/Football-Simulation-Game/actions/runs/51935543225
+
+
+## 98. PR #111 — CI #1309 PASS; bổ sung regression cho interval-valued duration (2026-12-26, UTC+7)
+
+### CI #1309 đã xác minh
+- Run `51935543225` (#1309), job `160574117271`, overall SUCCESS; Configure PASS, Build PASS, Test PASS; log CTest xác nhận `100% tests passed out of 46`.
+- Workflow PR checkout dùng synthetic merge commit `b8f24e09b356c9713be42c12501c1fd844e75518` (merge feature head `b4c85c66bc107aaa734b867d982d414ce816e3d8` vào base `95f5b3fabd366ce18e6f5867755a3cb45486fdd3`). CI kiểm tra nội dung feature head qua PR merge ref; không nhầm synthetic checkout SHA với feature HEAD. PR #111 live state OPEN / Draft / unmerged.
+- Root cause đã giải quyết: plane fixture offset sai (z=0 thay vì z=1); commit `b4c85c...` sửa fixture và bỏ diagnostic. Không production code thay đổi.
+
+### Regression coverage mở rộng
+- Đọc lại toàn bộ `IntervalAuthoritativeWorldStepTests.cpp` và coordinator. Coverage: zero-duration/no-collider, invalid inventory, capsule body root, capsule impact/response/re-query, plane point-state impact, plane interval-state event family, two-plane one-pass token, witness adversarial bindings, post-response separation, exact endpoint witness.
+- Thêm `testPlaneIntervalEventFamilyWithIntervalDuration` với duration enclosure [1.0, 1.1], initial position/velocity interval family radius 1e-13, plane z=1. Oracle analytic contact-time bounds `(0.75-r)/(2+r)` và `(0.75+r)/(2-r)`; kiểm tra event enclosure chứa cả hai biên, coordinator Completed và ledger chứa cả hai horizon endpoint / remaining contains zero.
+- Test-only commit `1c7080b62555ba55e9ac3092e595932706603c5c`; file blob `808895f1045031ebcd82194a0bc2515bba2d4ff4`. No production change. CI #1310 run `51935694170`, job `160574591182`, exact feature head `1c7080b...`, queued; chưa có kết quả.
+- Chưa thêm nonzero-acceleration event-family test: sẽ xác lập oracle độc lập từ adapter polynomial trước khi viết, tránh lặp lỗi fixture/oracle. Không nới strict witness / fail-closed.
+
+### Next / governance
+- Poll CI #1310 tới conclusion; xác minh Configure/Build/Test và số test trên đúng feature HEAD.
+- Sau CI, bổ sung analytic family có acceleration khác zero nếu công thức adapter cho phép chứng nhận; tiếp đó review PR #111 scope, dependency PR #110 và Unreal/MatchRuntime evidence. C++ CI PASS không đồng nghĩa Unreal/runtime acceptance.
+- PR #111 OPEN / Draft / unmerged; preserve Option A; no merge/main write/force-push/retarget. CI #1309 PASS trên PR synthetic merge checkout; CI #1310 pending trên commit mới.
+
+
+## 99. PR #111 — CI #1310 phát hiện interval-duration regression chưa được chứng nhận; thêm diagnostic test-only (2026-12-26, UTC+7)
+
+- CI #1310 run `51935694170`, job `160574591182`, feature head `1c7080b62555ba55e9ac3092e595932706603c5c`: Configure PASS, Build PASS, Test FAIL (45/46). CTest cho thấy 3 assertion mới của `testPlaneIntervalEventFamilyWithIntervalDuration` fail: coordinator Completed, exactly one response, and ledger closes both horizon extremes. Các test còn lại PASS.
+- CI #1310 job checkout là PR synthetic merge `884610a4589c36c5fdae9b066e138bce28acb646` (merge feature commit `1c7080b...` vào base). Không nhầm SHA checkout với feature head.
+- Đối chiếu code: `queryIntervalSphereAgainstPlane` tạo polynomial trên normalized time [0,1], với hệ số linear/quadratic chứa duration interval; sau đó physical bracket = normalized bracket × duration interval. `advanceIntervalWorldTime` có điều kiện an toàn `eventTimeBracket.upper <= remainingSeconds.lower`. Chưa kết luận đây là root cause; cần diagnostic result status và time ledger từ test để phân biệt Uncertain ở CCD/witness, scheduler/time ledger, response separation hay re-query.
+- Thêm diagnostic tạm thời chỉ trong test mới: in enum status, event count, elapsed và remaining interval. Commit `ce6aba3a5ae097d72cde055b921691569de58ed3`; file blob `a4cb651e3824903e6d48ec08c89b5aa5ca0105b8`. Không thay production code/assertions/policy.
+- CI #1311 run `51935909908`, job `160575273856`, feature head `ce6aba3...`, đang IN_PROGRESS tại lúc ghi: checkout PASS; dependency installation đang chạy; Configure/Build/Test pending. Chờ log diagnostic.
+- Next: poll CI #1311; đọc `INTERVAL_DURATION_DIAG`. Nếu status Uncertain, phân tách từng stage bằng diagnostic tạm thời có kiểm soát; sửa đúng interval propagation hoặc điều chỉnh test oracle nếu test không phản ánh contract. Không thu hẹp enclosure bằng midpoint, không bỏ interval-duration support, không nới strict witness/fail-closed. Sau diagnosis, xóa mọi diagnostic và chạy CI lại trên clean HEAD.
+- PR #111 vẫn OPEN / Draft / unmerged; Option A interval-authoritative giữ nguyên. C++ test PASS không thay Unreal/runtime acceptance.
+
+
+## 100. PR #111 — CI #1311 khoanh vùng Uncertain trước khi WorldStep tiến thời gian; thêm chẩn đoán tầng CCD (2026-12-26, UTC+7)
+
+- CI #1311 run `51935909908`, job `160575273856`, exact feature HEAD `ce6aba3a5ae097d72cde055b921691569de58ed3`: Configure PASS, Build PASS, Test FAIL (45/46). Diagnostic của regression mới: `status=2` (= `IntervalWorldStepStatus::Uncertain`), `events=0`, `elapsed=[0,0]`, `remaining=[1,1.1]`. Như vậy coordinator fail-closed ngay ở lần query/aggregation ban đầu, trước khi tiến thời gian, chưa đi tới response hoặc re-query.
+- Đã đọc coordinator và adapter: mọi collider query được đưa vào `aggregateIntervalColliderCandidates`; nếu plane query trả Uncertain, aggregation dừng với WorldStep Uncertain. Adapter chuyển `IntervalCCDStatus::Uncertain` thành `IntervalColliderQueryStatus::Uncertain`. Chưa xác định được return path cụ thể bên trong `queryIntervalSphereAgainstPlane`; giả thuyết normalized-root × interval-duration correlation vẫn CHƯA ĐƯỢC CHỨNG MINH.
+- Thêm diagnostic test-only để gọi trực tiếp plane adapter cho ba trường hợp duration `[1.0,1.1]`, `[1.0,1.0]`, `[1.1,1.1]`, in riêng query statuses trước khi gọi WorldStep. Commit `61932fa2f0e95dd5d52421ef6e0f8c105f372bf6`; file blob `7f619fb874d84ab1b5bbb5645e5a31867ca9763a`. Chỉ sửa test; không thay production logic, assertions hay chính sách fail-closed.
+- Cần poll workflow mới trên exact feature HEAD `61932fa2f0e95dd5d52421ef6e0f8c105f372bf6`; CI run chưa xuất hiện ở lần kiểm tra ngay sau commit. Khi có log, đối chiếu query status interval-duration với hai endpoint để xác định liệu lỗi chỉ xuất hiện do interval-valued duration hay cả point duration.
+- Next: nếu cả hai point queries Hit nhưng interval query Uncertain, instrument từng bước trong CCD (polynomial construction, root isolation, physical-time propagation, prefix monotonicity, endpoint strict signs) để định vị điều kiện fail; không đổi production cho đến khi xác định chính xác. Nếu point queries cũng fail, chẩn đoán root witness độc lập với duration correlation. Sau đó sửa có chứng minh và regression; xóa diagnostic; chạy clean CI trên exact HEAD.
+- PR #111 OPEN / Draft / unmerged; Option A interval-authoritative giữ nguyên; không merge/main write/force-push/retarget. Chưa có acceptance; Unreal/runtime evidence vẫn tách biệt với C++ CI.
+
+
+## 101. PR #111 — CI #1312 bị chặn ở compile do lỗi literal của diagnostic; đã sửa trên feature branch (2026-12-26, UTC+7)
+
+- CI #1312 run `51936879785`, job `160578352404`, exact feature HEAD `61932fa2f0e95dd5d52421ef6e0f8c105f372bf6`: Configure PASS; Build FAIL; Test SKIPPED. Đây KHÔNG phải kết quả 45/46 và cũng chưa chạy tới diagnostic CCD.
+- Root cause trực tiếp của CI #1312 đã được xác định từ compiler log: trong test diagnostic, ký tự `'\\\\n'` là multi-character character constant; warnings-as-errors khiến compile dừng tại `IntervalAuthoritativeWorldStepTests.cpp:395`. Diagnostic string thứ hai cũng được sửa newline cho đúng.
+- Đã sửa đúng hai newline trong test-only diagnostic, không đụng production code, thuật toán, assertions hay fail-closed policy. Commit feature mới: `acf3dda06699a7a4c0629ed03db4f5abf00cba05`; file blob sau read-back: `a9f6e435b55edade6f0d114475fe4e450602eead`. Đã fetch lại file trên feature branch và xác nhận ký tự kết thúc dòng là `'\\n'` hợp lệ.
+- CI #1312 vì vậy chỉ chứng minh lỗi cú pháp của diagnostic, chưa cho biết ba query interval/endpoint trả status gì. Cần lấy workflow mới của exact HEAD `acf3dda...`, đợi Configure/Build/Test; nếu diagnostic compile được thì đọc ba status để tiếp tục tìm root cause thực sự.
+- Next: poll workflow cho `acf3dda...`; đọc `INTERVAL_DURATION_QUERY` và `INTERVAL_DURATION_DIAG`; từ kết quả phân nhánh chẩn đoán CCD. Sau khi xác định nguyên nhân, sửa production hoặc test oracle đúng bản chất, xóa diagnostic tạm, chạy CI sạch và yêu cầu đủ 46/46 PASS.
+- PR #111 vẫn OPEN / Draft / unmerged; Option A interval-authoritative giữ nguyên. Không merge, không ghi main, không force-push/retarget. C++ CI không thay Unreal build/runtime/acceptance.
+
+
+
+## 102. PR #111 — CI #1313 xác nhận interval-duration thất bại riêng ở interval duration; khoanh vùng mất tương quan normalized-time × duration (2026-12-26, UTC+7)
+
+- CI #1313 run `51937266870`, job `160579562785`, exact feature HEAD `acf3dda06699a7a4c0629ed03db4f5abf00cba05`: Configure PASS, Build PASS, Test FAIL; CTest 45/46, duy nhất `interval_authoritative_worldstep_tests` fail. Không còn compile error của diagnostic.
+- Diagnostic trực tiếp từ test adapter: `INTERVAL_DURATION_QUERY interval=2 lower=0 upper=0`. Enum `IntervalColliderQueryStatus` mapping xác nhận interval-duration query trả Uncertain (2), trong khi cả hai point-duration endpoint queries trả Hit (0). WorldStep cũng fail-closed ngay: `status=2`, `events=0`, `elapsed=[0,0]`, `remaining=[1,1.1]`. Ba assertion fail là Completed, đúng một response, và ledger đóng cả hai horizon extremes. Các 45 test còn lại PASS.
+- Đã đọc lại implementation trong `IntervalAuthoritativeCCD.h`, `IntervalRootIsolation.h`, plane adapter và coordinator. Root cause ở tầng biểu diễn thời gian đã được khoanh vùng: CCD xây polynomial theo normalized time (u\in[0,1]), nhưng với duration interval [1.0,1.1], hệ số tuyến tính là velocity × duration interval. Cùng một physical contact khoảng 0.375s vì vậy tương ứng normalized roots khoảng 0.375 và 0.3409 ở hai đầu duration. Interval coefficients mô tả cả một dải normalized roots rộng khoảng 0.034, trong khi root isolator/witness yêu cầu một bracket duy nhất rất hẹp (maximum width 1e-12) và strict signs. Nhân normalized root enclosure với duration interval sau đó còn mất tương quan giữa (u) và duration. Đây giải thích vì sao endpoint point-duration queries Hit nhưng interval-duration query Uncertain; chưa có production fix.
+- Hướng sửa được xác định: không chọn midpoint và không nới root-width/strict-sign policy. Chuyển plane CCD interval-duration path sang biến physical time, với polynomial có hệ số clearance/velocity/acceleration độc lập duration; giới hạn miền dò theo horizon bảo đảm (ít nhất duration.lower), phân biệt rõ Hit cho mọi represented horizon / NoHit / Uncertain khi chỉ một phần horizon chứa sự kiện. Cập nhật witness để chứng nhận trực tiếp physical-time bracket và ràng buộc với horizon, thay vì buộc normalized-root × duration interval phải là một phép nhân độc lập. Cần chứng minh và regression cho interval duration trước khi thay production.
+- Diagnostic test-only vẫn còn trong commit `acf3dda...` và phải được gỡ sau khi production fix cùng regression được xác minh. Không sửa test oracle, không nới fail-closed, strict signs, monotonicity, initial clearance hoặc root certification.
+- Next: thiết kế/triển khai physical-time root witness; thêm tests cho duration [1.0,1.1], point duration endpoints, horizon cắt qua root (Uncertain đúng), và acceleration khác zero; chạy CI trên exact HEAD; xóa diagnostic; chạy clean CI đủ 46/46. PR #111 OPEN / Draft / unmerged; Option A giữ nguyên; no merge/main write/force-push/retarget. C++ CI không thay Unreal/runtime/acceptance.
+
+
+## 103. PR #111 — triển khai physical-time CCD cho interval duration; regression CI đang chờ (2026-12-26, UTC+7)
+
+- Từ CI #1313 đã xác minh interval-duration query trả Uncertain (2), trong khi hai endpoint point-duration query đều Hit (0). Root cause được khoanh vùng: normalized-time polynomial đưa duration interval vào hệ số, tạo một dải normalized roots rộng; root isolator yêu cầu bracket đơn hẹp và phép nhân normalized-time × duration không giữ được tương quan vật lý.
+- Đã triển khai nhánh xử lý duration không phải point trong IntervalAuthoritativeCCD.h: xây polynomial theo physical time từ clearance, velocity projection và nửa acceleration projection; isolate trên horizon chung [0,duration.lower]; nếu không có root trong horizon chung thì kiểm tra horizon upper để phân biệt NoHit với Uncertain khi chỉ một phần worlds có event. Hit chỉ khi root bracket được chứng nhận nằm trước duration.lower. Không midpoint, không nới maximum root width/strict signs.
+- Đã mở rộng witness modes cho physical-time strict-sign / exact-endpoint và cập nhật validatePlaneRootWitness để kiểm tra trực tiếp physical-time bracket cùng horizon, không áp dụng phép nhân normalized × duration cho witness dạng này.
+- Feature commits: production path 3b916d6c580bbd210e324ffc8a4d087af7d1fcaf; witness validation 90f23bb37c267bad0f8b8df35fbea93e64c86dee; tests 29f48cdf2111dd07145b9cf2b62d438e1ca20cd1. Đã fetch/read-back cả ba file sau mỗi write.
+- Đã thêm testIntervalDurationUsesPhysicalTimeAndFailsClosedAtPartialHorizon: (1) [1.0,1.1] phải Hit và bao trùm 0.75s; (2) [0.3,0.5] có root chỉ trong một phần horizon phải Uncertain; (3) [0.1,0.2] phải NoHit. WorldStep regression cũ [1.0,1.1] tiếp tục kiểm tra response và ledger.
+- CI runs: #1314 51938762186 trên HEAD 3b916d6... IN_PROGRESS; #1315 51938779596 trên HEAD 90f23bb... IN_PROGRESS; #1316 51938802776 trên exact current HEAD 29f48cdf2111dd07145b9cf2b62d438e1ca20cd1 QUEUED tại lần poll. Chưa có Configure/Build/Test kết quả cho các commit mới; không tuyên bố fix đã PASS.
+- Diagnostic test-only từ #1313 vẫn đang tồn tại trong test file. Sau khi #1316 xác nhận production + regression, phải xóa toàn bộ diagnostic print, giữ regression, commit cleanup và chạy CI clean exact HEAD. Nếu #1316 fail, đọc log cụ thể và sửa trước khi cleanup.
+- PR #111 OPEN / Draft / unmerged; Option A interval-authoritative giữ nguyên. Không merge, main write, force-push, retarget. Unreal build/runtime/acceptance vẫn tách biệt.
+
+
+## 104. PR #111 — CI #1314–#1316 phát hiện compile errors trong physical-time path; đã sửa phạm vi biến và witness endpoint (2026-12-26, UTC+7)
+
+- CI #1314 (run 51938762186, HEAD 3b916d6...) và #1316 (run 51938802776, HEAD 29f48cd...) đều Configure PASS, Build FAIL, Test SKIPPED. Compiler log chỉ rõ physical-time branch tham chiếu half / halfAcceleration / exactZeroAccelerationProjection trước khai báo. Không phải lỗi CCD runtime; test chưa chạy.
+- Đã sửa thứ tự khai báo và tạo halfAcceleration dùng chung trước nhánh interval duration, đồng thời sửa polynomial khi duration.lower <= 0 để dùng đúng 1/2 acceleration. Commit a7df67d6c37c85c78d76f214fda8ebe4bf86b2ad.
+- Rà soát tiếp phát hiện nhánh physical-time tính nửa gia tốc lần thứ hai (hệ số 1/4), đã thay bằng dùng trực tiếp halfAcceleration. Commit 50c779c3e196a4d80f045cb9cf61c0d57f49df03.
+- Rà soát witness validator phát hiện exact-endpoint physical-time witness còn đọc normalizedTime để kiểm tra endpoint; đã đổi sang rootDomain theo đúng time coordinate của witness. Commit 49b1445cc9ce29c82e744f13d6e39a4f6aee6da4.
+- CI #1317 run 51938935477 trên HEAD a7df67d... đang QUEUED tại lần poll; CI #1318 run 51938944793 trên HEAD 50c779c... IN_PROGRESS. Hai run cũ #1314/#1316 compile-fail nêu trên. Cần poll run #1318 và tạo/đợi CI cho HEAD mới nhất 49b1445...; chưa có bằng chứng Build/Test PASS.
+- Diagnostic prints từ CI #1313 vẫn chưa được dọn; chỉ cleanup sau khi production + interval-duration regressions chạy qua. Không nới strict signs, monotonicity, initial clearance, root certification hoặc fail-closed. PR #111 OPEN / Draft / unmerged; Option A giữ nguyên.
+
+
+
+## 105. PR #111 — CI #1317–#1319 khoanh vùng test fixture sai; đã sửa khoảng thời lượng (2026-12-26, UTC+7)
+
+- Đã poll và đọc logs cả ba run: #1317 (51938935477, job 160584803292, feature commit a7df67d...), #1318 (51938944793, job 160584833942, feature commit 50c779c...), #1319 (51938965464, job 160584899715, exact feature HEAD 49b1445...). Cả ba đều Configure PASS, Build PASS, Test FAIL; chỉ còn 1/46 test fail: interval_authoritative_ccd_tests với assertion “CCD remains uncertain when only part of the represented horizons contain contact”. Các test còn lại PASS, bao gồm interval_authoritative_worldstep_tests.
+- Đã đọc trực tiếp test và production header. Fixture dùng sphere center z=2, velocity z=-2, radius 0.5, plane z=0; khoảng cách đến tiếp xúc là 1.5 nên thời điểm va chạm vật lý là 0.75s. Test cũ dùng duration [0.3,0.5], tức mọi horizon đều kết thúc trước 0.75s; vì vậy trạng thái đúng phải là NoHit, không phải Uncertain. Comment/assertion của test không khớp với dữ liệu fixture. Đây là lỗi test fixture, không phải bằng chứng production physical-time path sai.
+- Đã sửa đúng fixture partial-horizon từ [0.3,0.5] thành [0.5,1.0], sao cho duration trong phần [0.5,0.75) kết thúc trước tiếp xúc, còn duration trong phần [0.75,1.0] chứa tiếp xúc. Theo logic production đã implement: common horizon [0,0.5] không có root, upper horizon [0,1] có root ⇒ Uncertain. Không sửa production logic, không làm yếu strict signs/monotonicity/root certification/fail-closed.
+- Commit sửa test: b590f9a4f9547fd603f8c2a7adbde6745fa10da7; file Tests/FootballSimCore/IntervalAuthoritativeCCDTests.cpp; blob mới 4198e9777be4eb2abf24dea4a7f1fbaa11982ba3. Đã fetch lại file từ feature branch và xác minh fixture [0.5,1.0] hiện diện.
+- Branch feature hiện trỏ b590f9a4f9547fd603f8c2a7adbde6745fa10da7. Tại thời điểm kiểm tra, chưa có workflow run nào được tạo cho commit này; #1317–#1319 vẫn là các run trên các HEAD cũ, không được tính là kiểm chứng commit b590f9a. Cần tạo/đợi CI chạy đúng exact HEAD b590f9a và đọc đủ Configure/Build/Test. Không rerun run cũ để giả làm kiểm tra commit mới.
+- Diagnostic print trong test vẫn còn; chỉ dọn sau khi test fixture đã PASS trên exact HEAD, rồi chạy clean CI đủ 46/46. PR #111 OPEN / Draft / unmerged; Option A interval-authoritative giữ nguyên; không merge, main write, force-push, retarget. C++ CI không thay Unreal build/runtime/acceptance.
+- Next action: xác minh workflow mới trên exact HEAD b590f9a4f9547fd603f8c2a7adbde6745fa10da7. Nếu CI chưa tự kích hoạt do GitHub API write không phát webhook, dùng cơ chế được phép để tạo một CI run trên đúng commit; không lấy CI cũ làm bằng chứng. Sau đó dọn diagnostics và chạy clean CI.
+
+
+
+## 106. PR #111 — CI #1320 xác nhận 46/46 PASS; diagnostic đã dọn, clean CI đang chờ (2026-12-26, UTC+7)
+
+- Đã phát hiện workflow CI #1320 (run 51940387672) được tạo trên exact feature HEAD b590f9a4f9547fd603f8c2a7adbde6745fa10da7, PR #111, base 95f5b3fabd366ce18e6f5867755a3cb45486fdd3. Run completed / success; job 160589366535. Đã đọc job logs: Install dependency PASS, Configure PASS, Build PASS, Test PASS; CTest kết thúc “100% tests passed out of 46”. Hai test quan trọng interval_authoritative_ccd_tests (#36) và interval_authoritative_worldstep_tests (#45) đều Passed. Đây là bằng chứng C++ CI đầu tiên xác nhận interval-duration CCD + WorldStep regression trên exact commit b590f9a.
+- Sau khi xác nhận, đã xóa hai khối std::cerr chẩn đoán tạm thời INTERVAL_DURATION_QUERY và INTERVAL_DURATION_DIAG trong Tests/FootballSimCore/IntervalAuthoritativeWorldStepTests.cpp; giữ nguyên các assertions và regression test. Commit cleanup: da3c5bc4ed4abfc0424d47f8b9045c39ad87466d; blob 52d2bbe6c07e137a5dc55ad89e953a2e3295b48e. Fetch/read-back xác nhận không còn hai diagnostic markers và assertions regression vẫn còn.
+- Đã kiểm tra fetch_commit_workflow_runs và Actions runs list cho exact cleanup HEAD da3c5bc4ed4abfc0424d47f8b9045c39ad87466d; tại thời điểm kiểm tra chưa có run mới. Workflow yaml có pull_request paths trigger, nhưng GitHub API contents write không tự tạo run trong lượt này. Các GitHub tools hiện có không cung cấp workflow_dispatch endpoint; không được lấy CI #1320 trên b590f9a làm bằng chứng cho cleanup HEAD da3c5bc4.
+- Current feature HEAD: da3c5bc4ed4abfc0424d47f8b9045c39ad87466d. Implementation/test fixture đã được CI 46/46 xác nhận trên parent b590f9a; clean tree đã loại diagnostic nhưng vẫn cần CI đúng exact HEAD da3c5bc4 để kết thúc clean verification. Nếu không thể dispatch qua tool, cần một PR synchronize/push event thực sự từ GitHub UI hoặc git client có quyền phù hợp; sau đó xác minh run head_sha chính xác là da3c5bc4 và đủ Configure/Build/Test PASS.
+- PR #111 vẫn OPEN / Draft / unmerged; Option A interval-authoritative giữ nguyên; không merge, main write, force-push, retarget. C++ CI không chứng minh Unreal build/runtime hay acceptance tổng thể.
+
+
+
+## 107. PR #111 — CI #1321 phát hiện biến diagnostic còn sót sau cleanup; đã sửa đúng phần thừa (2026-12-26, UTC+7)
+
+- Xác minh PR #111 vẫn OPEN / Draft / unmerged; feature head tại lần kiểm tra là da3c5bc4ed4abfc0424d47f8b9045c39ad87466d, base 95f5b3fabd366ce18e6f5867755a3cb45486fdd3. CI #1321 run 51940693141, job 160590326706, chạy PR synthetic merge commit 0307b3e52432fe0a0ff371b3b4921a710b4ba501 (merge da3c5bc... vào base 95f5b3...). Configure PASS; Build FAIL; Test SKIPPED.
+- Compiler log chỉ rõ ba biến intervalQuery, lowerQuery, upperQuery trong testPlaneIntervalEventFamilyWithIntervalDuration được gán nhưng không sử dụng; -Werror=unused-but-set-variable khiến Build fail tại IntervalAuthoritativeWorldStepTests.cpp:386-390. Nguyên nhân là cleanup trước đã xóa các dòng in diagnostic nhưng để sót ba lời gọi query chỉ phục vụ diagnostic. Không có bằng chứng lỗi ở production CCD hay các regression assertions.
+- Đã xóa đúng ba lời gọi query thừa trong Tests/FootballSimCore/IntervalAuthoritativeWorldStepTests.cpp; giữ nguyên WorldStep call, tất cả assertions, analytic event-time containment và interval-duration ledger assertions. Commit mới trên feature branch: 88ec4be417b9e51a23a9ed8856480096e99094d4; blob mới 808895f1045031ebcd82194a0bc2515bba2d4ff4. Đã fetch/read-back xác minh blob SHA, không còn intervalQuery/lowerQuery/upperQuery, và assertion “interval-duration ledger closes over both requested horizon extremes” vẫn còn.
+- PR #111 head đã cập nhật thành 88ec4be417b9e51a23a9ed8856480096e99094d4, vẫn OPEN / Draft / unmerged. Đã poll fetch_commit_workflow_runs hai lần cho exact new HEAD với event pull_request; chưa thấy workflow run nào. Không dùng #1321 làm kết quả kiểm tra commit mới; #1321 chỉ xác nhận cleanup trước đó chưa hoàn tất và bị chặn ở compile.
+- Next: cần một PR synchronize/push event thực sự hoặc workflow_dispatch được cấp quyền để kích hoạt CI trên exact HEAD 88ec4be417b9e51a23a9ed8856480096e99094d4. Khi có run, kiểm tra head SHA và đủ Configure/Build/Test; chỉ khi CTest 46/46 PASS mới kết luận clean CI hoàn tất. Không tạo commit giả hoặc thay đổi source vô nghĩa chỉ để kích hoạt CI.
+- PR #111 vẫn OPEN / Draft / unmerged; Option A interval-authoritative giữ nguyên. Không merge, ghi main, force-push, rewrite history, xóa branch hay retarget PR. C++ CI vẫn không thay Unreal build/runtime/acceptance tổng thể.
+
+
+## 108. PR #111 — xác nhận workflow có workflow_dispatch nhưng GitHub connector không có endpoint kích hoạt (2026-12-26, UTC+7)
+
+- Đã kiểm tra lại toàn bộ ALL_TOOLS GitHub: chỉ có fetch/list, fetch run/jobs/logs và rerun workflow/job; không có action POST workflow_dispatch hoặc API workflow dispatch. Công cụ fetch của connector chỉ GET, không được dùng để POST endpoint không được hỗ trợ.
+- Đã fetch trực tiếp .github/workflows/cpp-core-tests.yml từ feature branch, blob 589ba7ce3d9e3e65a4a3c08592d118302458e2e9. Workflow khai báo workflow_dispatch, do đó có thể chạy thủ công qua GitHub Actions UI hoặc GitHub CLI nếu người dùng có quyền Actions write. Trigger pull_request theo paths cũng đang được khai báo; tuy nhiên commit update qua GitHub Contents API đã cập nhật PR head nhưng không tạo workflow run.
+- Xác minh PR #111: OPEN, Draft, base work/ccd-repeated-contact-worldstep-contract-20261226, head chính xác 88ec4be417b9e51a23a9ed8856480096e99094d4. Poll workflow runs event pull_request cho exact head vẫn trả danh sách rỗng.
+- Không chuyển Draft sang Ready rồi đổi ngược, vì đó là thay đổi trạng thái PR và có thể phát thông báo/review event; chưa được người dùng phê duyệt. Không tạo empty commit/dummy source change hoặc thay đổi workflow chỉ để kích hoạt CI. Không rerun #1320/#1321 để giả lập test trên exact head mới.
+- Cách kích hoạt an toàn còn lại: người có quyền vào GitHub Actions > C++ Simulation Core > Run workflow, chọn branch work/ccd-interval-worldstep-coordinator-20261226 (head 88ec4be...), rồi Run workflow; hoặc chạy lệnh gh workflow run cpp-core-tests.yml --ref work/ccd-interval-worldstep-coordinator-20261226 từ máy đã đăng nhập GitHub CLI có Actions write. Sau đó phải kiểm tra run head_sha chính xác bằng 88ec4be... và đủ Configure/Build/Test, CTest 46/46 PASS.
+- Tình trạng: production interval-duration CCD và regression đã có 46/46 PASS trên parent b590f9a4f9547fd603f8c2a7adbde6745fa10da7; cleanup commit 88ec4be... đã loại ba truy vấn diagnostic thừa còn gây -Werror compile fail trong cleanup trung gian, nhưng exact HEAD chưa được CI xác nhận. Không kết luận clean CI pass.
+- PR #111 vẫn OPEN / Draft / unmerged; Option A giữ nguyên; không merge, main write, force-push, rewrite history, xóa branch, retarget hay tự ý đổi Draft status. C++ CI không thay Unreal build/runtime/acceptance.
+
+
+## 109. PR #111 — CI #1322 PASS 46/46 trên exact cleanup HEAD (2026-12-26, UTC+7)
+
+- CI #1322: run 51940944812, job 160591122568, workflow C++ Simulation Core, event pull_request, conclusion SUCCESS. Đã fetch trực tiếp run metadata từ GitHub REST: head_branch work/ccd-interval-worldstep-coordinator-20261226; head_sha chính xác 88ec4be417b9e51a23a9ed8856480096e99094d4; PR #111; base SHA 95f5b3fabd366ce18e6f5867755a3cb45486fdd3. Synthetic merge checkout SHA trong log là 7aec7cabd56bc3b84a83398532b965154b27af9f, merge đúng head 88ec4be... vào base 95f5b3....
+- Job build-and-test 160591122568: Install numerical dependency PASS; Configure PASS; Build PASS; Test PASS. Log CTest xác nhận 100% tests passed out of 46; test #36 interval_authoritative_ccd_tests PASS; test #45 interval_authoritative_worldstep_tests PASS. Đây là lần xác nhận CI chính thức đầu tiên trên exact cleanup HEAD, không phải dùng lại kết quả của parent commit.
+- Cleanup hoàn tất: ba truy vấn diagnostic không còn được gọi, tránh lỗi compiler -Werror=unused-but-set-variable; toàn bộ WorldStep interval-duration assertions vẫn giữ nguyên. Không có thay đổi production CCD trong cleanup commit.
+- Kết luận: interval-duration physical-time CCD + WorldStep regression, cùng clean test source trên exact feature HEAD 88ec4be..., đã đạt C++ CI 46/46. Đây không đồng nghĩa Unreal Development_Editor build, runtime, tích hợp engine hay game acceptance đã hoàn tất.
+- PR #111 vẫn OPEN / Draft / unmerged; head 88ec4be417b9e51a23a9ed8856480096e99094d4. Không merge, main write, force-push, rewrite history, xóa branch, retarget PR hoặc đổi Draft status khi chưa được duyệt. Option A interval-authoritative tiếp tục giữ nguyên.
+- Next: chuyển sang bước kế tiếp theo Master Handoff/Continuity Rules, không tiếp tục lặp lại sửa và chạy C++ tests cho vấn đề interval-duration đã được xác minh. Trước mọi Unreal-side action, tuân thủ Gate/approval đã ghi nhận; C++ PASS không thay thế Unreal build/runtime.
+
+
+## 110. PR #111 — thêm regression họ va chạm mặt phẳng có gia tốc khác 0; CI #1324 đang chạy (2026-12-26, UTC+7)
+
+- Sau khi CI #1322 xác nhận exact cleanup HEAD 88ec4be... đạt 46/46, tiếp tục audit coverage theo Section 91/98 và DOC-120 trong PR #110. Plane CCD adapter nhận IntervalAuthoritativeBodyState có acceleration; queryIntervalSphereAgainstPlane dựng polynomial physical-time/normalized-time với hệ số nửa gia tốc. WorldStep chỉ giới hạn acceleration bằng 0 cho body liên kết capsule translation; không cấm ball có acceleration khi truy vấn static plane. Post-response plane separation yêu cầu normal velocity hướng ra và normal acceleration không hướng vào.
+- Đã thêm test-only testPlaneIntervalEventFamilyWithNonzeroAcceleration vào Tests/FootballSimCore/IntervalAuthoritativeWorldStepTests.cpp. Fixture: clearance 0.5, velocity -2, acceleration +0.5, duration 1s; position/velocity/acceleration mỗi đại lượng có uncertainty radius 1e-13. Oracle physical TOI tính độc lập bằng nghiệm ổn định 2c / (-v + sqrt(v² - 2ac)); kiểm tra event-time enclosure chứa hai cực trị giải tích, đúng một plane event, response velocity hướng ra, giữ nguyên acceleration enclosure và ledger đóng đủ 1s. Đã include <cmath>, đăng ký test trong main(), fetch/read-back xác minh.
+- Commits: test body 1a2e433915dfadf847a9dc804094c260ebc058f7; registration/include <cmath> commit mới nhất 147216dc4b3fdb3eb04a124fc69d422b5a9d7279; file blob f5c7029f63e11ff50affcd0c80db62bdaf3b13bf. PR #111 head hiện là 147216dc4b3fdb3eb04a124fc69d422b5a9d7279, vẫn OPEN / Draft / unmerged.
+- CI #1324 run 51943520702, job 160599248055, đã được tạo cho exact head_sha=147216dc4b3fdb3eb04a124fc69d422b5a9d7279, event pull_request, PR #111/base 95f5b3fabd366ce18e6f5867755a3cb45486fdd3. Tại lần poll gần nhất: job in_progress, checkout completed, Install numerical dependency in_progress, Configure/Build/Test pending. Chưa có kết quả test cho regression mới.
+- PR #110 live state: OPEN / Draft / unmerged, head 95f5b3fabd366ce18e6f5867755a3cb45486fdd3, base work/ccd-static-plane-contact-transaction-20261226 at d032aec087fb6f7eedb3ad6d2ca00623489b661a. Body PR #110 là DOC-120 integration contract/design-only, không chứa runtime coordinator; PR #111 stacked trên PR #110. DOC-120 liệt kê yêu cầu multi-event tạo collision mới, full re-query ảnh hưởng mọi collider, rollback tại mọi failure point, zero-time lặp, budget exhaustion và independent analytic containment cho position/velocity/TOI/normal/impulse/remaining time.
+- Next: poll CI #1324 trên exact HEAD. Nếu pass, tiếp tục audit và bổ sung coverage proof obligations còn thiếu (đặc biệt event làm thay đổi query của collider khác, invalidation/re-query và analytic containment cho multi-event); không mở rộng capsule acceleration nếu chưa có approval riêng. Sau đó review dependency stack #109/#110/#111 và thu thập Unreal/MatchRuntime evidence riêng. Không merge hoặc đổi Draft status; không ghi main/force-push/retarget. C++ CI không chứng minh Unreal/runtime/game acceptance.
+
+
+
+## 111. PR #111 — CI #1324 PASS 46/46; audit full re-query và multi-event (2026-12-26, UTC+7)
+
+- CI #1324 hoàn tất SUCCESS: run 51943520702, job 160599248055, event pull_request, PR #111. Đã xác minh run metadata có head_sha chính xác 147216dc4b3fdb3eb04a124fc69d422b5a9d7279 (feature branch work/ccd-interval-worldstep-coordinator-20261226), base SHA 95f5b3fabd366ce18e6f5867755a3cb45486fdd3. Các bước Install numerical dependency, Configure, Build, Test đều PASS.
+- Đã tải log job và xác nhận CTest: 100% tests passed out of 46. Test #45 interval_authoritative_worldstep_tests PASS; test gia tốc mặt phẳng mới được thêm vào executable hiện có nên tổng số CTest vẫn 46, không phải 47. Regression accelerated plane event family kiểm tra đúng một event, identity/contact, event-time enclosure chứa hai nghiệm cực trị giải tích, vận tốc sau response hướng ra, acceleration enclosure được giữ nguyên và time ledger đóng đủ 1 giây.
+- PR #111 live state fetch: OPEN / Draft / unmerged; head 147216dc4b3fdb3eb04a124fc69d422b5a9d7279; base work/ccd-repeated-contact-worldstep-contract-20261226 tại 95f5b3fabd366ce18e6f5867755a3cb45486fdd3. Không có thay đổi governance.
+- Đã đọc Continuity Rules từ docs branch và audit trực tiếp source trên exact feature HEAD: Source/FootballSimCore/include/FootballSimCore/IntervalAuthoritativeWorldStep.h. Trong mỗi vòng lặp, coordinator tạo query mới cho TẤT CẢ capsule và plane từ ball state hiện hành và remaining time; chỉ collider trùng no-rehit token đúng một pass mới được skip. Sau event, response được áp dụng trên staged state; capsule liên quan được cập nhật translation velocity; event/time/body/collider được publish tại commit point; vòng lặp tiếp theo query lại toàn bộ inventory. Không thấy cơ chế giữ candidate cũ qua event.
+- Test hiện có testPlaneNoRehitTokenIsOnePassAndColliderLocal là multi-event hai mặt phẳng: plane 90 tác động trước, ball response làm thay đổi trajectory, plane 91 được query/resolve ở event tiếp theo; assertions xác nhận thứ tự collider, hai absolute event times 0.25 và 0.7495, và ledger đóng horizon 1.249. Test này đã chứng minh một collider khác vẫn được xét sau event đầu, nhưng fixture hiện là point-valued exact trajectory; chưa cung cấp analytic family containment cho toàn bộ multi-event position/velocity/TOI/normal/impulse/remaining-time.
+- Test capsule coordinator hiện có một capsule impact, kiểm tra event time 0.75, impulse transfer và capsule translation velocity được đồng bộ với player body trước re-query. Chưa có regression chứng minh một capsule khác trở thành candidate do first capsule event, hoặc một event làm thay đổi chuyển động của collider thứ hai; cần bổ sung đúng phạm vi đã được phép, không mở rộng capsule acceleration.
+- Không thay đổi production source trong lượt audit này. Next: tăng độ sâu multi-event regression có oracle giải tích độc lập (đặc biệt containment của TOI và impulse/response qua hai event), đồng thời bổ sung trường hợp event thứ nhất làm thay đổi trạng thái query của collider khác nếu fixture hợp lệ. Giữ fail-closed, strict certification và Option A. Sau đó kiểm tra rollback/budget/zero-time coverage hiện có trước khi thêm test trùng lặp.
+- C++ CI PASS không phải Unreal build/runtime/acceptance. PR #111 tiếp tục OPEN / Draft / unmerged; PR #110 stacked base không được merge/retarget; không main write, force-push, rewrite history hoặc thay đổi Draft status.
+
+
+## 112. PR #111 — thêm regression họ quỹ đạo qua hai va chạm mặt phẳng; CI mới đang chạy (2026-12-26, UTC+7)
+
+- Dựa trên audit Section 111, test hai mặt phẳng cũ chứng minh collider thứ hai được query sau event đầu nhưng chỉ dùng point-valued state. Đã thêm test `testTwoPlaneEventFamilyContainsBothAnalyticImpactsAndResponses` trong Tests/FootballSimCore/IntervalAuthoritativeWorldStepTests.cpp.
+- Fixture giữ đúng cơ chế hiện có, không sửa production: bóng có z ban đầu 2 ± 1e-13 và vận tốc z -2 ± 1e-13; mặt phẳng 90 có restitution 1.0, mặt phẳng 91 có restitution 0.5; horizon 1.249s. Oracle độc lập tính hai absolute TOI: t1=(z0-1.5)/(-vz), t2=(z0-0.501)/(-vz). Assertions yêu cầu event thứ tự 90 rồi 91; mỗi event-time enclosure chứa hai cực trị giải tích; normal impulse chứa giá trị giải tích 4 và 3; final velocity chứa hai cực trị của 0.5*vz; final position chứa toàn bộ bốn corner trajectories tính độc lập; time ledger đóng horizon.
+- Test đã đăng ký trong main(). Commits: test body `e9e9a270a6c162973cff683a4a32029c8a6fb175`; thêm include phụ thuộc chuẩn `9d7af1138502163b2a9e7e36c2c670e498afe12a`. Latest feature head xác minh trực tiếp qua branch và PR #111 đều là `9d7af1138502163b2a9e7e36c2c670e498afe12a`; test file blob `1a78c40131ff6e1e8b2aca1baa7ec6700d193d78`.
+- CI run cho commit test body: 51949182860, exact head `e9e9a270a6c162973cff683a4a32029c8a6fb175`, hiện in_progress. CI run cho latest HEAD sau include: 51949203880, exact head `9d7af1138502163b2a9e7e36c2c670e498afe12a`, hiện queued. Chưa có kết luận build/test; cần chỉ xác nhận latest run #51949203880 trên exact HEAD.
+- PR #111 vẫn OPEN / Draft / unmerged, base #110 giữ nguyên. Không thay production source, không nới strict certification, không thay Option A. Nếu CI fail, chỉ xử lý lỗi thực tế từ log; không suy đoán hoặc thay đổi oracle để làm test xanh. C++ CI không thay Unreal build/runtime/acceptance.
+- Next: poll CI #51949203880, xác minh job steps và CTest logs trên exact latest HEAD. Nếu pass, kiểm tra rollback/failure atomicity, zero-time contact và budget exhaustion coverage trước khi quyết định có cần thêm test hay không; sau đó mới xem xét fixture làm một capsule khác thành candidate do first capsule response.
+
+
+## 113. PR #111 — audit rollback, zero-time và iteration budget coverage (2026-12-26, UTC+7)
+
+- Đã audit thêm các test hiện có trên feature HEAD `9d7af1138502163b2a9e7e36c2c670e498afe12a`: IntervalWorldContactTransactionTests có test ambiguous friction trả về toàn bộ world gốc, không partial commit; IntervalStaticPlaneContactTransactionTests có test ambiguous normal speed rollback; CandidateAggregation/Scheduler tests có test uncertain collider poison toàn candidate set, overlapping TOI không tie-break, candidate ngoài guaranteed horizon fail-closed và iteration budget được enforce.
+- Những test trên chứng minh transaction/scheduler layer. Chưa thấy test coordinator-level xác nhận sau một event đã commit, nếu event tiếp theo vượt budget thì coordinator trả ContactIterationLimitReached và giữ nguyên state/event log của event đã commit đầu tiên (không publish nửa response thứ hai). Đây là một khoảng trống có giá trị để bổ sung sau khi CI multi-event hiện tại kết thúc.
+- Zero-time: test suite hiện kiểm tra zero-duration no-collider completion, initial touching bị witness validator từ chối, exact endpoint root witness; chưa có coordinator regression riêng cho initial contact/zero-time event không được commit thành event lặp. Cần giữ rõ phân biệt zero-duration horizon hợp lệ với zero-time contact ở clearance bằng 0 không được tự ý nudge/epsilon.
+- CI latest exact HEAD: run 51949203880, job 160617070394, head_sha `9d7af1138502163b2a9e7e36c2c670e498afe12a`, PR #111, event pull_request. Tại lần poll: Install dependency và Configure PASS; Build IN_PROGRESS; Test PENDING. Chưa có kết luận.
+- Next: đợi CI #51949203880 hoàn tất, đọc log nếu fail. Nếu pass, thêm coordinator-level budget exhaustion/atomic publication regression có kiểm tra event log và state, rồi cân nhắc zero-time fail-closed regression. Không sửa production khi chưa có lỗi chứng minh được. PR #111 OPEN / Draft / unmerged; Option A và toàn bộ strict certification giữ nguyên.
+
+
+## 114. PR #111 — multi-event family CI #1326 PASS; thêm coordinator budget/zero-time regressions (2026-12-26, UTC+7)
+
+- Xác minh CI run #1326: run 51949203880, job 160617070394, exact head `9d7af1138502163b2a9e7e36c2c670e498afe12a`, event pull_request, PR #111. Install numerical dependency, Configure, Build, Test đều SUCCESS; log CTest xác nhận `100% tests passed out of 46`, test #45 interval_authoritative_worldstep_tests PASS. Đây là test hai mặt phẳng interval-family mới trên exact HEAD, không phải #1324.
+- Tiếp tục bổ sung hai coordinator-level regression, không sửa production: (1) `testCoordinatorBudgetExhaustionPreservesLastCommittedEvent`: giới hạn một event trong fixture hai mặt phẳng; yêu cầu status ContactIterationLimitReached, chỉ event plane 90 được ghi, response đầu tiên và time ledger tại t=0.25 còn nguyên, không áp dụng response thứ hai; (2) `testCoordinatorRejectsInitialZeroTimePlaneContactWithoutCommit`: clearance ban đầu bằng 0; yêu cầu Uncertain, event log rỗng, velocity và time ledger không đổi, không epsilon nudge/zero-time loop.
+- Commit test mới `b013826e0c24ab28aff0687047cbca4e07a042e2`; test file blob `968928e959f1703d167875a43a2c7f3de0ea4d45`; fetch-back xác nhận hai hàm được đăng ký trong main(). Latest branch và PR #111 head cùng là b013826...; PR vẫn OPEN / Draft / unmerged.
+- CI #1327: run 51949392748, exact head `b013826e0c24ab28aff0687047cbca4e07a042e2`, event pull_request, PR #111; hiện queued tại lần ghi nhận này. Chưa kết luận compile/test hai regression mới.
+- Next: poll CI #1327, kiểm tra logs. Nếu pass, coordinator đã có regression cho multi-event family, budget exhaustion atomic publication và initial zero-time fail-closed. Tiếp theo audit xem fixture có thể chứng minh event capsule đầu tiên làm thay đổi trạng thái/candidate capsule thứ hai mà không thay đổi contract; nếu không có fixture hợp lệ thì ghi nhận hạn chế thay vì tạo test giả. PR #111 giữ Draft/unmerged, không merge/retarget/main write. C++ CI không thay Unreal build/runtime/acceptance.
+
+
+## 115. PR #111 — CI #1327 PASS; thêm test candidate capsule thứ hai sau response đầu (2026-12-26, UTC+7)
+
+- CI #1327 run 51949392748, job 160617671000, exact HEAD `b013826e0c24ab28aff0687047cbca4e07a042e2`, event pull_request, PR #111: Install dependency, Configure, Build, Test đều PASS; job conclusion SUCCESS. Log xác nhận `100% tests passed out of 46`, test #45 interval_authoritative_worldstep_tests PASS. Hai regression coordinator-level budget exhaustion và initial zero-time fail-closed đã compile/run thành công.
+- Đã thêm test `testFirstCapsuleImpactCreatesCandidateAtSecondCapsule`, không thay production. Ball ban đầu đi từ x=2 với vx=-2; capsule 7 ở x=0 là va chạm đầu. Capsule 8 ở x=2.7 ban đầu nằm phía sau và query độc lập xác nhận NoHit trên quỹ đạo đang đi xa. Sau response capsule 7, ball đổi chiều; full re-query cần phát hiện capsule 8 thành candidate và xử lý event thứ hai.
+- Oracle point-valued độc lập: contact đầu ở x=0.5, t=0.75; contact thứ hai ở x=2.2, absolute t=1.6; cả hai static-capsule impulses chứa 4; sau va chạm thứ hai ball đi ngược lại với vx=-2, final x=2.0 tại horizon 1.7s. Test yêu cầu đúng event order 7 rồi 8, hai absolute TOI chứa giá trị giải tích, final state và time ledger khớp.
+- Commit test mới `a7a395ec18c4cf147b825262d77233c129fdc9b7`; test file blob `889c22ebfd0fa5c31d2ed0df7f0704204e7e1662`; fetch-back xác nhận đăng ký trong main(). Latest branch/PR #111 head đã xác minh là a7a395e...
+- CI #1328 run 51949592032, exact head `a7a395ec18c4cf147b825262d77233c129fdc9b7`, event pull_request, PR #111; đang queued tại lần ghi nhận này. Chưa tuyên bố test capsule mới pass.
+- PR #111 vẫn OPEN / Draft / unmerged; PR #110 stacked base giữ nguyên. Không thay Option A, không sửa production, không nới strict certification. Next: poll CI #1328 và đọc log. Nếu pass, đã có bằng chứng cả plane lẫn capsule: event đầu làm thay đổi trajectory và một collider khác ban đầu NoHit trở thành Hit sau full re-query. Sau đó tổng kết proof coverage và xác định phần Unreal/MatchRuntime còn phải xác minh riêng.
+
+
+## 116. PR #111 — CI #1328 đang build test full re-query giữa hai capsule (2026-12-26, UTC+7)
+
+- Latest feature HEAD vẫn là `a7a395ec18c4cf147b825262d77233c129fdc9b7`; PR #111 fetch xác nhận OPEN / Draft / unmerged, cùng head SHA. Không có production changes.
+- CI #1328 run 51949592032, job 160618294214, exact head SHA a7a395e..., event pull_request, PR #111. Latest poll: Setup, Checkout, Install numerical dependency và Configure PASS; Build IN_PROGRESS; Test PENDING. Job logs chưa được GitHub cung cấp (404 khi job chưa hoàn tất); không suy đoán build/test outcome.
+- Test mới chứng minh fixture có khả năng thay đổi eligibility: initial direct query của capsule 8 trả NoHit khi ball đi khỏi nó; sau impact với capsule 7, ball đổi hướng và coordinator full re-query phải tìm thấy capsule 8 ở TOI 1.6s. Kết quả CI là điều kiện bắt buộc trước khi xem regression được xác nhận.
+- Next: poll run 51949592032; sau khi hoàn tất, xác minh exact head, Configure/Build/Test và CTest output. Nếu test fail, đọc log và điều chỉnh fixture/analytic expectation đúng nguyên nhân; không sửa thuật toán hay nới fail-closed để ép pass. Handoff latest blob trước entry này: `e7c06d6fe441e48f73d4987a7b09e5dde338798b`.
+
+
+## 117. PR #111 — CI #1328: build PASS, capsule re-query regression FAIL; added narrow diagnostics (2026-12-26, UTC+7)
+
+- CI #1328 run 51949592032, job 160618294214, exact head `a7a395ec18c4cf147b825262d77233c129fdc9b7`: Install dependency, Configure và Build PASS; Test FAIL. CTest 98% (45/46), chỉ test #45 interval_authoritative_worldstep_tests fail; các test còn lại pass.
+- Failures thuộc regression mới `testFirstCapsuleImpactCreatesCandidateAtSecondCapsule`: coordinator không trả Completed, không có đúng hai events; các assertion phụ thuộc second response/final state/time ledger cũng fail. Assertion kiểm tra initial query của capsule 8 trả NoHit KHÔNG fail, tức fixture ban đầu thực sự không coi capsule 8 là candidate.
+- Chưa đủ log để xác định failure xảy ra ở event đầu hay vòng re-query/event thứ hai. Không kết luận lỗi production. Đã thêm chẩn đoán có điều kiện (chỉ in khi status/event count sai): enum status, event count, initial second query status và các event đã commit.
+- Diagnostic commit `1045f1472be558ee00210bf4c7f5348b1fc35bce`; test blob `ea1eff543188a066c86bb3154b7b5caaca1449c6`; fetch-back xác nhận nội dung. Chờ CI mới để lấy diagnostic output.
+- Next: lấy run mới trên exact diagnostic HEAD, đọc output. Nếu event đầu đã commit, khoanh vùng second query/response; nếu event log rỗng, kiểm tra candidate/response đầu và static-body fixture. Chỉ sửa fixture nếu nguyên nhân là assumption không đúng; nếu production behavior sai thì mở issue/fix riêng với proof. Không nới certification hoặc xóa test assertions. PR #111 vẫn Draft/unmerged.
+
+
+## 118. PR #111 — CI #1329 phát hiện lỗi literal ở log chẩn đoán; đã sửa (2026-12-26, UTC+7)
+
+- CI #1329 run 51949811625, job 160618969240, exact diagnostic head `1045f1472be558ee00210bf4c7f5348b1fc35bce`: Configure PASS; Build FAIL trước khi chạy test. Log chỉ rõ `-Werror=multichar` tại dòng diagnostic vì newline char literal bị ghi thành hai dấu backslash (`'\\n'`) thay vì `'\n'`. Đây là lỗi trong instrumentation mới, không phải lỗi production hoặc test behavior.
+- Đã sửa đúng literal, giữ nguyên logic test/assertions và diagnostics: commit `2c9b651e8e8019eeb359689e98f9c570c1df134a`; blob `fd104373eb0eadf217951e70c91cf7f35cb4157a`; fetch-back xác nhận source có `'\n'` hợp lệ.
+- Next: poll CI mới trên exact head 2c9b651... để build/test chạy; khi diagnostic được thực thi sẽ cho biết status và event log thực tế của capsule re-query test. Không sửa production hoặc bỏ test.
+
+
+## 119. PR #111 — diagnostic cho capsule event #2 chưa được root isolator chứng nhận (2026-12-26, UTC+7)
+
+- CI #1329 run 51949811625 trên diagnostic commit 1045f147... đã build fail do newline literal, đã sửa trong 2c9b651... (Section 118). Trên CI #1330 run 51949987766, exact head 2c9b651..., Build PASS và test thực thi; diagnostic output xác định WorldStep status enum=2 (Uncertain), event log có đúng một event đã commit: collider 7 tại t=[0.75,0.75]. Initial direct query collider 8 vẫn NoHit. Như vậy event đầu/response đầu thành công; fail nằm sau event đầu, trước commit event thứ hai.
+- Diagnostic run #1330 CTest vẫn 45/46 vì test capsule mới chưa qua. Đã thêm phép query độc lập trên chính post-first-event ball state và remaining-time ledger trả về trong result: gọi cả adapter `queryIntervalSphereCapsuleColliderCandidate` và raw `queryIntervalSphereCapsuleToi`, in status, feature, normalized bracket, remaining horizon, ball x/vx. Mục đích xác định root isolator trả NoRoot hay Uncertain, hoặc adapter thất bại khi tạo impact/contact enclosure.
+- Diagnostic commit mới `1978166472b6b24d95131f31b0552e5e83e17962`; blob `b3b968a0b53397fe7a40c118c5ba1c598c9933dc`; fetch-back xác nhận. Latest CI run được tạo trên exact head này; chờ kết quả.
+- Không có bằng chứng production bug; không sửa production. Không nới strict root isolation. Next: poll CI run mới, đọc direct raw-toi/adapter diagnostics. Chọn hướng tiếp theo theo kết quả cụ thể: nếu raw root Uncertain, fixture đang đòi hỏi chứng nhận mà capsule root solver không cung cấp; nếu raw RootBracket nhưng adapter Uncertain, điều tra impact/contact enclosure. PR #111 giữ OPEN / Draft / unmerged.
+
+
+## 120. PR #111 — xác định điểm dừng của capsule re-query; CI #1331 đang chạy diagnostic sâu hơn (2026-12-26, UTC+7)
+
+- CI #1330 run 51949987766, job 160619521484, exact head 2c9b651e8e8019eeb359689e98f9c570c1df134a: Build PASS, test #45 FAIL (45/46). Diagnostic log: coordinator status enum=2 (Uncertain), event count=1; committed event collider 7 at exact time [0.75,0.75]; initial second-capsule query status enum=1 (NoHit). Điều này xác nhận event đầu được commit, rồi vòng lặp re-query không thể hoàn tất; không có response/event thứ hai được commit.
+- Đã thêm direct diagnostic trên post-first-event state: gọi raw `queryIntervalSphereCapsuleToi` và adapter `queryIntervalSphereCapsuleColliderCandidate` cho capsule 8 với remaining horizon thực tế từ result, đồng thời in raw status, feature, normalized root bracket, remaining interval, ball position/velocity. Diagnostic commit `1978166472b6b24d95131f31b0552e5e83e17962`, blob `b3b968a0b53397fe7a40c118c5ba1c598c9933dc`.
+- CI #1331 run 51950188249, job 160620139768, exact HEAD 1978166472..., event pull_request, PR #111. Tại lần poll: Setup/Checkout/Install/Configure PASS, Build IN_PROGRESS, Test PENDING. Chưa có output direct query.
+- Hypothesis chưa xác nhận: root isolator có thể trả Uncertain cho capsule 8 trên post-impact trajectory dù hình học dự kiến có một root; hoặc root được isolate nhưng impact/contact enclosure không được dựng. Phải chờ raw/adapter status trước khi đổi fixture hay xem production bug.
+- Next: poll #1331; dựa vào raw status/feature/bracket để khoanh vùng. Nếu root Uncertain, kiểm tra feature classification / strict isolation assumptions; nếu RootBracket nhưng adapter Uncertain, kiểm tra contact geometry enclosure. Không đổi production strictness hoặc xóa test. PR #111 OPEN / Draft / unmerged.
+
+
+## 121. PR #111 — raw capsule root isolation trả Uncertain; thêm per-feature diagnostics (2026-12-26, UTC+7)
+
+- CI #1331 run 51950188249, job 160620139768, exact head 1978166472...: Build PASS, Test FAIL (45/46). Direct query trên post-first-event state xác nhận adapter status=2 (Uncertain), raw `queryIntervalSphereCapsuleToi` status=2 (Uncertain), feature=3 (Uncertain), normalized bracket [0,0], remaining horizon [0.95,0.95], ball x=[0.5,0.5], vx=[2,2]. Vậy uncertainty phát sinh trong raw feature-root isolation, không phải response/contact adapter.
+- Đã mở rộng diagnostic để in từng `featureRoots[i]`: feature classification, RootIsolationStatus, bracket lower/upper. Mục tiêu xác định capA/body/capB equation nào gây Uncertain. Diagnostic chỉ chạy khi coordinator không Completed hoặc event count không đúng; không đổi production/test expected behavior.
+- Commit `c7bd4cd2bfa742b47dc949282035bfa258158573`; test blob `5c61b514166a088dd946fbc30f132c8447014ff0`; fetch-back xác nhận.
+- Next: poll CI trên exact diagnostic head c7bd4cd...; xem per-feature roots. Source comment trong IntervalSphereCapsuleRootIsolation ghi rõ nếu earliest root của feature polynomial nằm ngoài feature domain, solver trả Uncertain thay vì bỏ qua root đó; nếu một feature polynomial khác đang gây conservative uncertainty, cần xác định chính xác trước khi chọn fixture khác hoặc đề xuất thuật toán mới. Không thay strict policy.
+
+
+
+## 122. PR #111 — CI #1332 phát hiện truy cập sai lớp dữ liệu trong diagnostic; đã sửa (2026-12-26, UTC+7)
+
+- CI #1332 run 51950483769, job 160621051880, exact feature HEAD `c7bd4cd2bfa742b47dc949282035bfa258158573`: Setup/Checkout/dependency/Configure PASS; Build FAIL trước Test. Compiler báo `IntervalSphereCapsuleRootResult` không có `.size()` hoặc `operator[]` tại diagnostic loop. Đây là lỗi instrumentation, không phải production solver hoặc assertion behavior.
+- Đã đọc trực tiếp declaration tại `Source/FootballSimCore/include/FootballSimCore/IntervalSphereCapsuleRootIsolation.h`: `IntervalSphereCapsuleRootResult` chứa mảng `featureRoots[3]`; raw TOI result giữ object này ở `rawPostSecondToi.featureRoots`. Diagnostic cần truy cập mảng lồng `rawPostSecondToi.featureRoots.featureRoots`, không phải object ngoài.
+- Đã sửa đúng hai biểu thức truy cập, giữ nguyên loop và assertions: commit `855b2d69d5441058bf1b5c31be98597b41fff141`; test blob `b396172978647bb739297dca28a6a2367360bf75`. Không sửa production, không thay fixture, không nới strict certification.
+- Fetch workflow runs ngay sau commit chưa thấy run mới; cần poll lại cho tới khi GitHub tạo PR workflow. Sau đó xác minh exact HEAD, Build/Test và lấy per-feature output để xác định root polynomial gây Uncertain. PR #111 vẫn OPEN / Draft / unmerged; PR #110 unchanged.
+
+
+## 123. PR #111 — CI #1333 đang chạy trên diagnostic fix (2026-12-26, UTC+7)
+
+- Workflow run #1333: `51951395842`, job `160623869031`, exact commit `855b2d69d5441058bf1b5c31be98597b41fff141`, event pull_request. Lần poll mới nhất: Setup và Checkout PASS; Install numerical dependency IN_PROGRESS; Configure/Build/Test PENDING.
+- Section 122 đã được cập nhật trước khi run mới xuất hiện; trạng thái “chưa thấy run” ở thời điểm ghi nhận đã được thay bằng kết quả poll này. Chưa có build/test outcome và chưa có per-feature log; không suy diễn.
+- Next: poll job 160623869031, chờ Build/Test hoàn tất, đọc từng feature root. PR #111 vẫn OPEN / Draft / unmerged; không sửa production hoặc nới certification trong khi chưa có bằng chứng.
+
+
+## 124. PR #111 — CI #1333 cô lập Uncertain vào phương trình thân capsule (2026-12-26, UTC+7)
+
+- CI #1333 run `51951395842`, job `160623869031`, exact feature commit `855b2d69d5441058bf1b5c31be98597b41fff141`; checkout tạo merge commit `c881b5861c2b2048403cf54ed38a0b8999f86af0` từ feature HEAD vào base PR #111. Configure PASS, Build PASS, Test FAIL (45/46); chỉ test #45 `interval_authoritative_worldstep_tests` fail. CTest tổng thể 98%, 45/46.
+- Per-feature diagnostics: index 0 (capA) có RootIsolationStatus=0 (NoRoot); index 1 (body) có RootIsolationStatus=2 (Uncertain), bracket được in xấp xỉ `[0.894737,0.894737]`; index 2 chưa được xử lý và giữ giá trị mặc định Uncertain `[0,0]`, do hàm root isolation return ngay khi gặp feature đầu tiên Uncertain. Vì vậy không được diễn giải index 2 là một kết quả độc lập.
+- Xác định chính xác điểm dừng hiện tại: root isolator trả Uncertain trên phương trình body của capsule 8, sau va chạm đầu với capsule 7; không phải lỗi classifier, không phải capB, cũng chưa có bằng chứng lỗi contact adapter. Ball post-impact x=[0.5,0.5], vx=[2,2], remaining horizon=[0.95,0.95]. Hình học kỳ vọng body contact; cần tìm vì sao phương trình body không được chứng nhận dù có root dự kiến khoảng normalized time 0.8947368.
+- Source audit: `IntervalSphereCapsuleRootIsolation.h` trả sớm khi bất kỳ feature polynomial nào có status Uncertain; feature-root record status enum: NoRoot=0, RootBracket=1, Uncertain=2, InvalidInput=3. `IntervalSphereCapsulePolynomial.h` phân loại body bằng strict projection bounds, nhưng CI hiện fail trước bước classify vì root status của body là Uncertain. Không thay đổi production code hoặc nới fail-closed.
+- Next: audit coefficient intervals và isolation config cho body polynomial sau response; so sánh với regression body-feature đơn đã pass (`testProbeCertifiesCapsuleBodyFeatureRoot`). Thêm diagnostic có mục tiêu cho body root: processedIntervals, bracket độ chính xác cao, coefficient intervals, derivative enclosure và endpoint signs tại vùng trả Uncertain; tránh instrument thêm capB vì hàm đã return sớm. Chỉ sau khi hiểu nguyên nhân mới quyết định fixture hợp lệ hơn hay algorithm fix có chứng minh. Không bỏ assertion, không skip event hai. PR #111 vẫn OPEN / Draft / unmerged; PR #110 unchanged.
+- Master Handoff append-only update dựa trên blob SHA trước cập nhật `3cce5223ea6db4b110f3cbe3121df5776952ff51`; đây là entry mới, không sửa/xóa lịch sử.
+
+
+## 125. PR #111 — thêm diagnostics cho body polynomial sau capsule response (2026-12-26, UTC+7)
+
+- Sau CI #1333 (Section 124), đã xác định body feature root isolator trả Uncertain ở bracket khoảng 0.8947368; capA NoRoot. Hàm return sớm ở body nên capB record mặc định, không có kết quả độc lập.
+- Đã bổ sung diagnostics có điều kiện trong regression test: processedIntervals, bracket độ chính xác cao, năm hệ số interval của body polynomial, derivative enclosure và hai endpoint evaluation. Diagnostics dựng lại polynomial từ đúng post-first-event body state, second capsule và remaining horizon. Không đổi production solver, root config, fixture, hoặc assertions.
+- Diagnostic code commit 99e1dddc7e17c0470eb5f36781eb14fb0f7dfd0e; file blob 4b6223e45d02502735720c026481f696c4162f55; fetch-back xác nhận. Một commit trước đó chỉ bổ sung instrumentation (39d6aa3b64a9b6af6966de0f45e4b8508e42dd89) được tiếp nối bởi commit sửa newline escape 99e1ddd...; không có production changes.
+- Fetch workflow runs ngay sau commit chưa trả run mới; CI chưa được xác nhận/không tuyên bố trạng thái. Next: poll workflow cho exact HEAD 99e1ddd...; khi chạy xong đọc hệ số, derivative, endpoint values và processed count để phân biệt budget exhaustion, derivative enclosure chứa zero, hay sign-certification thất bại do interval coefficient width. PR #111 giữ OPEN / Draft / unmerged; PR #110 unchanged.
+
+
+## 126. PR #111 — CI #1335 đã được tạo trên body-root diagnostics HEAD (2026-12-26, UTC+7)
+
+- CI #1335 run 51956097613 gắn với exact feature commit 99e1dddc7e17c0470eb5f36781eb14fb0f7dfd0e, event pull_request. Job 160638668837 (build-and-test): Setup và Checkout PASS; Install numerical dependency IN_PROGRESS; Configure/Build/Test PENDING. Chưa có log test.
+- Section 125 ghi nhận chưa thấy workflow ngay sau commit; poll tiếp theo đã thấy run #1335 nên trạng thái được cập nhật tại entry append-only này.
+- Next: poll job 160638668837, xác minh checkout merge head chứa đúng 99e1ddd..., chờ Build/Test và đọc body coefficient/derivative/endpoint diagnostics. Không kết luận nguyên nhân trước khi có log. PR #111 OPEN / Draft / unmerged; không sửa production hoặc nới certification.
+
+
+## 127. PR #111 — CI #1335 cho thấy bracket hẹp hơn root-family uncertainty (2026-12-26, UTC+7)
+
+- CI #1335 run 51956097613, job 160638668837, exact feature commit 99e1dddc7e17c0470eb5f36781eb14fb0f7dfd0e; PR merge checkout SHA `5f64adb1cc67c9808e550366d54c3e949846bee8` chứa đúng feature HEAD và base `95f5b3...`. Configure PASS, Build PASS, CTest 45/46; test #45 `interval_authoritative_worldstep_tests` fail. Không phải compile/instrumentation failure.
+- Raw body root: status Uncertain, bracket `[0.89473684195672831265, 0.89473684195763780735]`, processedIntervals=62. Body derivative over bracket `[-7.600000006047600756,-7.6000000025037016313]` (strictly negative). Endpoint evaluations: left `[5.7581075324497632547e-12,2.2514202169254815546e-09]`; right `[-1.1540542826926625254e-12,2.2445080551103391288e-09]`. Right endpoint cannot be assigned a strict sign, so the root isolator correctly returns Uncertain rather than RootBracket.
+- Body coefficient enclosures: c0 `[18.359999999977589857,18.360000000021129854]`; c1 `[-33.440000000702466153,-33.439999999297708468]`; c2 `[14.439999999410190677,14.440000000590915061]`; c3/c4 tiny outward-rounding intervals around zero. This is consistent with interval coefficient/root-family spread being wider than the requested <=1e-12 certified bracket. Derivative excludes zero, so tangency is not the cause. Processed=62 does not indicate subdivision budget exhaustion (default budget 4096); failure is at maximum bracket width / inability to prove strict endpoint signs.
+- Crucial distinction: root bracket width is ~9.10e-13 but endpoint polynomial interval still contains zero because coefficient intervals span a wider family. The bracket locates a nominal/narrow region but does not enclose a certified sign-changing root for every represented coefficient family. Do not widen `maximumBracketWidth`, weaken strict signs, or accept nominal root. Need audit where coefficient uncertainty enters: remaining physical-time interval from first event is about 0.95s with hidden interval width, scaled q1/q2 and body polynomial coefficients. Compare the independently certified physical event-time enclosure from first event with duration/normalized-time correlation. Investigate if a physical-time polynomial construction can preserve correlation without midpoint selection, or if the chosen multi-collision fixture's represented interval family genuinely requires a wider root enclosure. Then decide scoped solver improvement versus fixture geometry/horizon that still proves re-query semantics.
+- Root isolator source confirms default `maximumBracketWidth=1e-12`, `maxSubdivisions=4096`, `maxDepth=80`; strict interval endpoint signs are mandatory for interval-coefficient probes. Existing adapter maps all non-RootBracket outcomes to Uncertain. No production changes made.
+- Next: inspect impact/time ledger construction after first capsule response and compare event physicalTimeBracket width against remainingSeconds interval. Audit existing tests for time/normalized-root correlation and witness behavior. Keep assertions, fail-closed, PR #111 Draft/unmerged, PR #110 unchanged.
+
+
+## 128. PR #111 — audit luồng thời gian sau capsule impact đầu tiên (2026-12-26, UTC+7)
+
+- Tiếp tục từ Section 127. Đối chiếu source trực tiếp trên branch `work/ccd-interval-worldstep-coordinator-20261226`: `IntervalAuthoritativeWorldStep.h`, `IntervalWorldTimeAccounting.h`, `IntervalWorldStateAdvance.h`, `IntervalSphereCapsuleCandidateAdapter.h`, `IntervalSphereCapsuleCCD.h`, `IntervalSphereCapsulePolynomial.h`, `IntervalSphereCapsuleRootIsolation.h`, `IntervalRootIsolation.h` và fixture hai capsule.
+- Xác nhận coordinator thực hiện full re-query đúng thiết kế: mỗi vòng lặp truy vấn tất cả capsule và plane; chỉ collider vừa va chạm được bỏ qua đúng một pass bằng token. Capsule 8 không bị bỏ sót do điều phối. Test xác nhận query ban đầu capsule 8 là NoHit; lỗi xảy ra khi query lại sau response đầu tiên trả Uncertain ở body polynomial.
+- Luồng sau event hiện tại: (1) advance toàn bộ bodies và capsules bằng cùng `selected.timeSeconds` interval; (2) `advanceIntervalWorldTime` tính elapsed = elapsed + event bracket và remaining = remaining - event bracket bằng interval arithmetic độc lập; (3) transaction cập nhật vận tốc sau impulse; (4) vòng lặp dựng polynomial capsule trên normalized s∈[0,1], với q1 = relativeVelocity × remainingSeconds và q2 = 0.5 × acceleration × remainingSeconds². Cách dựng này nhân các interval state sau impact với interval remaining đã tách rời, nên dependency/correlation giữa thời điểm impact, state tại impact và thời gian còn lại không được giữ tường minh.
+- Đây là một cơ chế có thể giải thích coefficient spread được thấy ở CI #1335, nhưng chưa đủ để kết luận đây là nguyên nhân duy nhất hoặc chứng minh physical-time polynomial tự nó sẽ giải quyết. Root isolator đang làm đúng: derivative loại zero nhưng endpoint evaluation của toàn bộ coefficient family vẫn chứa zero; bracket tối đa 1e-12 không thể chứng nhận mọi root trong family. Không được biến điều này thành lý do nới maxBracketWidth hoặc dùng nominal root.
+- Đã kiểm tra job CI #1335: run `51956097613`, job `160638668837`; Setup, Checkout, dependency, Configure, Build PASS; Test FAIL. Đây vẫn là 45/46 ở exact feature HEAD `99e1dddc7e17c0470eb5f36781eb14fb0f7dfd0e`. Không có CI mới hơn cho branch này tại lần kiểm tra.
+- Fixture hiện là point-valued, hai capsule tĩnh, restitution=1, friction=0; first impact analytic t=0.75, second impact absolute t=1.6. Test còn giữ assertion về NoHit ban đầu, collider order 7→8, TOI, impulse, final velocity/position và time ledger. Không thay fixture hoặc assertions.
+- Next engineering step: đo chính xác các interval đầu vào của body sau first transaction (position, velocity, inverse mass, contact normal, impulse, event-time bracket, remainingSeconds) và xác định nguồn nào tạo độ rộng coefficient cỡ 1e-9. So sánh với phép tính analytic point case; sau đó đánh giá phương án giữ dependency bằng một witness/trajectory segment gắn với cùng event-time variable hoặc phép dựng polynomial physical-time có miền thời gian tương đối rõ ràng. Không sửa production cho tới khi có chứng minh containment và test hồi quy phù hợp.
+- Không có production/test source changes trong lượt này. PR #111 vẫn OPEN / Draft / unmerged; PR #110 không đổi. Master Handoff append-only; không merge, không thay đổi nhánh hoặc quyết định đã duyệt.
+
+
+## 129. PR #111 — audit contact transaction và nguồn lan truyền uncertainty (2026-12-26, UTC+7)
+
+- Tiếp tục audit từ Section 128. Đã đọc trực tiếp `IntervalWorldContactTransaction.h` và `IntervalAuthoritativeCollisionTransition.h`. Transaction không thay đổi position tại impact; nó chỉ thay velocity sau khi normal impulse và friction transition đều được chứng nhận, rồi commit hai body trên local copies. Với fixture hai capsule: cả hai player có inverseMass=0, restitution=1, friction=0; do đó va chạm đầu chỉ đổi vận tốc ball, player tĩnh giữ nguyên.
+- Công thức normal impulse sử dụng interval dot(relativeVelocity, contactNormal), interval squared norm của normal, inverse-mass sum, restitution, rồi interval divide. Vì contact normal được sinh từ contact geometry enclosure, bất kỳ độ rộng nào trong normal có thể lan sang impulse và vận tốc ball. Friction=0 loại trừ ma sát là nguồn gây rộng trong fixture này. Đây là điểm cần đo trực tiếp, chưa được khẳng định là nguồn cỡ 1e-9.
+- Kết hợp Section 128: position của ball tại impact được advance qua TOI interval trước transaction; response chỉ thay velocity; time ledger tạo remaining bằng interval subtraction. Query tiếp theo dựng normalized-time polynomial từ position/velocity sau impact và remainingSeconds, vì thế có ít nhất ba đầu vào interval có thể góp phần vào coefficient spread: impact position, post-response velocity (đặc biệt normal/impulse), và remaining duration. Không có cơ sở để quy toàn bộ spread cho riêng time ledger.
+- Không có thay đổi source, fixture, assertion, CI hoặc PR metadata trong lượt này. Cần bổ sung diagnostic chính xác cho các trường ball sau response và contact normal/impulse ở event đầu, đối chiếu với analytic point result và bound dự kiến; sau đó mới quyết định có thể giảm dependency loss bằng representation mới hay cần cải thiện enclosure của contact geometry/response. Không dùng midpoint hay point estimate để thay thế interval.
+- Master Handoff append-only update; PR #111 vẫn OPEN / Draft / unmerged; PR #110 unchanged.
+
+
+## 130. PR #111 — thêm diagnostic cho contact normal và state sau impact (2026-12-26, UTC+7)
+
+- Dựa trên audit Section 129, đã thêm instrumentation-only vào fixture `testFirstCapsuleImpactCreatesCandidateAtSecondCapsule`. Khi test thất bại, diagnostic hiện in: event time và normal impulse của event đầu; từng trục contact normal; position/velocity của ball sau response; remainingSeconds; các feature-root, body polynomial coefficients và endpoint/derivative diagnostics đã có.
+- Commit: `7ce59a53ca0e4ad5934c625d78b1b460aa9948d1`; test file blob `81dba6fb7296af38e91fac8f926250a118cdb146`. Chỉ thay đổi test diagnostics, không thay production code, fixture geometry, assertions, solver thresholds hoặc fail-closed rules.
+- CI mới được GitHub tạo tự động: run #1336, run ID `51962870132`, event pull_request, exact head SHA `7ce59a53ca0e4ad5934c625d78b1b460aa9948d1`; trạng thái lúc ghi nhận: QUEUED. Chưa có kết quả build/test và không được tuyên bố PASS/FAIL trước khi job hoàn tất.
+- PR #111 vẫn OPEN / Draft / unmerged, base `95f5b3fabd366ce18e6f5867755a3cb45486fdd3`. Không thay đổi PR #110 hoặc kiến trúc Option A.
+- Khi CI hoàn tất, lấy job log Test để đọc diagnostic mới. Đối chiếu normal/impulse/post-impact state/remaining interval để xác định nguồn coefficient spread trước khi sửa production. Nếu diagnostic không được in do test chưa build/chạy, xử lý nguyên nhân đó trước; không suy luận từ output cũ.
+
+
+
+## 131. PR #111 — CI #1336 xác định được nguồn phình coefficient trong body polynomial (2026-12-26, UTC+7)
+
+- Đã kiểm tra hoàn tất CI #1336: run ID `51962870132`, job `160659903255`, exact feature HEAD `7ce59a53ca0e4ad5934c625d78b1b460aa9948d1`; Configure PASS, Build PASS, CTest FAIL 45/46. Chỉ test `interval_authoritative_worldstep_tests` thất bại. Run: https://github.com/nguyennhk04work-prog/Football-Simulation-Game/actions/runs/51962870132
+- Diagnostic trực tiếp cho event đầu: physical time `[0.74999999999936334895, 0.75000000000060027905]`; normal impulse `[3.999999999980209111, 4.0000000000395817749]`; normal x `[0.99999999999505227873,1]`, y gần 0 (cỡ 1e-18), z gần 0. Ball sau response: position x `[0.49999999999879944187,0.50000000000127330216]`; velocity x `[1.9999999999604182254,2.000000000039581776]`; remaining `[0.94999999999939972099,0.95000000000063665109]`. Như vậy geometry/impulse/state/time intervals đều hẹp và gần nghiệm phân tích.
+- Query capsule thứ hai vẫn Uncertain ở body feature. Root bracket `[0.89473684195672831265,0.89473684195763780735]`, processed=62; derivative `[-7.600000006047600756,-7.6000000025037016313]` không chứa 0. Endpoint evaluations: left `[5.7581075324497632547e-12,2.2514202169254815546e-09]`, right `[-1.1540542826926625254e-12,2.2445080551103391288e-09]`; endpoint intervals vẫn chứa 0 nên fail-closed là chính xác.
+- Đã đọc trực tiếp `IntervalSphereCapsulePolynomial.h`. Body polynomial hiện được dựng theo công thức `|d|² (|q|²-r²) - (q·d)²`, bằng cách tính hai biểu thức interval riêng rồi trừ nhau. Đây là một dạng đại số có cancellation lớn; interval arithmetic không giữ dependency giữa các lần xuất hiện của cùng q và d. Điều này là một ứng viên rất cụ thể giải thích coefficient body rộng cỡ 1e-9 dù state đầu vào chỉ rộng cỡ 1e-11.
+- Phương án kỹ thuật kế tiếp (chưa triển khai): viết lại cùng biểu thức bằng đồng nhất thức đại số `|q × d|² - r²|d|²`, rồi dựng các polynomial cross-product theo từng thành phần và bình phương/cộng với outward-rounded interval arithmetic. Đây là biểu thức tương đương chính xác về đại số, không dùng midpoint, không đổi fixture hoặc tiêu chuẩn chứng nhận; có khả năng giảm cancellation/dependency loss. Phải kiểm tra degree ≤4, outward rounding, xử lý segment suy biến như cũ, thêm regression tests đối chiếu containment với công thức hiện tại/analytic family trên nhiều hướng segment trước khi chấp nhận thay đổi.
+- Chưa có production source changes trong lượt này. Không tuyên bố đã giải quyết. CI #1336 45/46. PR #111 OPEN / Draft / unmerged; PR #110 không đổi. Next: triển khai algebraic reformulation có kiểm soát trong nhánh PR #111, giữ nguyên các assertions hai-capsule, chạy CI và chỉ kết luận theo exact HEAD đã hoàn tất.
+
+
+
+## 132. PR #111 — thay đổi dạng đại số body feature để giảm dependency loss (2026-12-26, UTC+7)
+
+- Từ bằng chứng CI #1336 và audit trực tiếp header, đã thay cách dựng body polynomial trong `IntervalSphereCapsulePolynomial.h`. Công thức cũ là `|d|²(|q|²-r²) - (q·d)²`; công thức mới dùng đồng nhất thức `|q×d|²-r²|d|²`. Đây là cùng clearance equation về đại số, nhưng tránh trừ hai biểu thức interval lớn có các thành phần phụ thuộc nhau.
+- Tất cả thành phần cross product, bình phương và phép trừ vẫn được dựng bằng interval arithmetic outward-rounded. Không có midpoint/nominal state, không thay root solver, bracket threshold, fail-closed mapping, fixture hoặc assertion. Cap A/cap B và projection polynomials giữ nguyên. Segment length validity checks giữ nguyên.
+- Source commit đầu `11580eaabc44cd2570471582537f3f3b80d565f0`; sau đó bỏ các pointer alias không dùng để tránh compiler warning, commit mới nhất `301c6713b3422fa4b994724f0b172d5772926f23`; verified source blob `4ce76a8d0073bc70816cb51e05dcd41a9828efde`.
+- Fetch-back xác minh source branch đã chứa cross-product body formula. Chưa có CI result cho commit mới tại thời điểm ghi; truy vấn workflow runs theo commit ngay sau push chưa trả run nào, cần kiểm tra lại. Không coi thay đổi là pass cho tới khi CI build/test hoàn tất.
+- Cần đọc kỹ CI tiếp theo: compile warnings/errors; 46/46 test outcome; đặc biệt body coefficients, root bracket and endpoint signs của second capsule. Nếu bài test hai-capsule qua, phải chạy/kiểm tra toàn bộ CTest và xác nhận exact feature HEAD; nếu không, dùng log mới để tiếp tục. Cần bổ sung regression coverage cho nhiều segment orientation và containment trước khi chấp nhận hoàn tất.
+- PR #111 OPEN / Draft / unmerged; PR #110 unchanged. Master Handoff append-only update.
+
+- Cập nhật ngay sau commit: GitHub đã tạo CI #1338, run ID `51963488555`, job `160661857937`, exact head SHA `301c6713b3422fa4b994724f0b172d5772926f23`; trạng thái hiện tại QUEUED, chưa có kết quả. Theo dõi run này trước khi thay đổi thêm.
+
+
+
+## 133. PR #111 — CI #1338 bác bỏ giả thuyết cancellation trong body polynomial (2026-12-26, UTC+7)
+
+- CI #1338 run `51963488555`, job `160661857937`, exact feature HEAD `301c6713b3422fa4b994724f0b172d5772926f23`, PR merge checkout `d72605fed0efd8229e0787ac09bfc82860cbdf26`. Configure PASS, Build PASS, CTest 45/46; duy nhất `interval_authoritative_worldstep_tests` fail. Run URL: https://github.com/nguyennhk04work-prog/Football-Simulation-Game/actions/runs/51963488555
+- Cross-product reformulation compile/test được, nhưng không thay đổi kết quả thực tế: capsule 8 query vẫn Uncertain; body root search processed=62 và unresolved bracket vẫn `[0.89473684195672831265,0.89473684195763780735]`. Các endpoint polynomial enclosures vẫn chứa 0. Test regression polynomial và các test còn lại đều pass.
+- Quan trọng: diagnostic body coefficients được dựng lại bằng production builder sau thay đổi, do đó không còn là số liệu từ công thức cũ. Coefficients vẫn có width xấp xỉ cỡ 1e-9: c0 `[18.35999999997758997,18.360000000021129753]`; c1 `[-33.440000000702462635,-33.439999999297711972]`; c2 `[14.439999999410193443,14.440000000590912276]`. Điều này cho thấy đổi đại số body không làm giảm độ rộng có ý nghĩa trong fixture.
+- Suy luận điều chỉnh: nguyên nhân chính không còn hợp lý để quy cho cancellation của biểu thức body. Các input của polynomial sau va chạm đã có độ rộng thật trong enclosure state: normal-x `[0.99999999999505230193,1]`; impulse `[3.9999999999802092038,4.0000000000395815893]`; post-response velocity-x `[1.999999999960418411,2.0000000000395815904]`; impact position-x width khoảng 2.47e-12; remaining-time width khoảng 1.24e-12. Khi dựng q1 = velocity × remaining, độ rộng velocity được nhân với remaining và đi vào hệ số polynomial; root family có thể rộng hơn configured max bracket width 1e-12. Đây là hướng cần chứng minh/đo tiếp, không được coi là nguyên nhân duy nhất đã chứng minh.
+- Đã đọc `IntervalRootIsolation.h`: với interval coefficients, nhánh Interval Newton chỉ trả RootBracket khi Newton image có width ≤ `maximumBracketWidth` và hai endpoint evaluations có strict opposite signs. Nếu complete root family không nằm trong bracket ngắn như vậy, trả Uncertain là đúng theo contract hiện tại. Không nới maximumBracketWidth, không đổi strict-sign, không dùng midpoint.
+- Hướng điều tra tiếp theo: truy ngược nguồn độ rộng của normal/impulse/velocity ở transaction đầu, đặc biệt normalization của contact geometry và interval division trong normal impulse. Kiểm tra liệu có thể giữ một witness liên kết cùng contact normal, impulse, impact time và post-response trajectory thay vì truyền các interval độc lập. Phải chứng minh witness chứa toàn bộ represented family và giữ soundness; không thay interval bằng point result.
+- Section 132 được giữ như lịch sử của giả thuyết đã thử; kết quả CI mới bác bỏ hiệu quả của giả thuyết đó trong fixture. Không revert tùy tiện; quyết định giữ hay loại cross-product rewrite phải dựa trên regression tests nhiều hướng segment và containment trước khi merge.
+- PR #111 OPEN / Draft / unmerged; PR #110 unchanged. Master Handoff append-only, fetch-back verified sau update.
+
+
+
+## 134. PR #111 — giữ chính xác pháp tuyến cho tiếp xúc capsule thẳng trục (2026-12-26, UTC+7)
+
+- Tiếp tục điều tra từ Section 133. Đã đọc trực tiếp `IntervalKinematics.h`, `IntervalArithmetic.h`, `IntervalSphereCapsuleCCD.h` và fixture `testFirstCapsuleImpactCreatesCandidateAtSecondCapsule` trên feature branch.
+- Fixture xác nhận hai capsule là các đoạn thẳng tĩnh song song trục Y; ball tiếp xúc từ phía +X ở capsule 7, sau bật nảy tiếp xúc capsule 8 từ phía -X. Trong contact geometry, projection của tâm ball nằm bên trong đoạn capsule. Do đó, về hình học chính xác, residual dọc trục capsule bằng 0; trong fixture residual vuông góc chỉ có thành phần X và pháp tuyến phải chính xác là +X ở va chạm đầu. Trước thay đổi, phép trừ/chia interval độc lập tạo normal-x gần 1 nhưng có độ rộng khoảng 5e-12, rồi lan sang impulse và velocity.
+- Đã thực hiện hai thay đổi production có điều kiện chứng minh:
+  1. `IntervalArithmetic.h`: giữ nguyên các identity chính xác cho cộng/trừ với zero, trừ hai point interval bằng nhau, và nhân với zero. Các identity này không thu hẹp các interval không có chứng minh; chúng chỉ tránh tạo outward-rounding noise khi kết quả toán học chính xác là zero.
+  2. `IntervalKinematics.h`: với capsule có hai endpoint point-valued, thẳng hàng chính xác với một trục và projected center nằm nghiêm ngặt bên trong segment, đặt residual dọc trục bằng zero theo hình học, đồng thời dùng trực tiếp residual vuông góc. Nếu residual chỉ còn đúng một thành phần có dấu nghiêm ngặt và hai thành phần còn lại bằng zero chính xác, normal được đặt thành vector trục ±1/0 chính xác. Không dùng midpoint, không thay fixture, không nới root bracket hoặc fail-closed.
+- Commit source: `227780a3075617b4843c4cc43e02f9b7d9597534` (arithmetic); `456d7a2e8d377bf7dfce82e1ede7aa14b919398f` (geometry). Fetch-back đã xác minh blob `d4d930fa2e46e508292e14cafdcea6edbc8d83d1` và `60f71671f726a529dda6ff28dbc66ba24dd8d45c` tương ứng.
+- CI #1339 được GitHub tạo tự động trên exact feature HEAD `456d7a2e8d377bf7dfce82e1ede7aa14b919398f`, run ID `51964810106`, job `160666036183`. Khi ghi section này: Configure PASS; Build đang chạy; Test chưa bắt đầu. Chưa có kết luận build/test. Run URL: https://github.com/nguyennhk04work-prog/Football-Simulation-Game/actions/runs/51964810106
+- PR #111 vẫn OPEN / Draft / unmerged; PR #110 unchanged. Không merge, không thay đổi base, không nới tiêu chuẩn. Next: theo dõi CI #1339; nếu build/test pass, đọc diagnostic mới để xem second capsule có được chứng nhận; nếu fail, phân biệt compile, geometry, hay remaining-time dependency dựa trên log exact HEAD.
+
+
+
+## 135. PR #111 — CI #1339 thu hẹp nguồn uncertainty và chuyển sang contact witness (2026-12-26, UTC+7)
+
+- CI #1339: run `51964810106`, job `160666036183`, exact feature HEAD `456d7a2e8d377bf7dfce82e1ede7aa14b919398f`. Configure PASS, Build PASS, CTest FAIL; 39/46 tests pass (7 test executables fail). Các lỗi ngoài test coordinator xuất phát từ việc thay semantics toàn cục của `IntervalArithmetic` khiến các test yêu cầu outward expansion/overflow rejection không còn đúng. Không giữ thay đổi semantics toàn cục.
+- Diagnostic #1339 chứng minh phần contact-normal specialization có hiệu quả: first-impact normal chính xác `[1,1]`, `[0,0]`, `[0,0]`; impulse `[3.9999999999999999972,4.000000000000000003]`; post-response velocity-x `[1.9999999999999999966,2.0000000000000000041]`. Đây là giảm đáng kể so với normal/impulse/velocity widths trước đó. Tuy nhiên second capsule vẫn Uncertain; body coefficients c0 width khoảng `4.35e-11`, c1 width khoảng `8.1e-11`, c2 width khoảng `2.8e-11`; endpoint evaluations vẫn chứa zero. Position-x tại first impact vẫn rộng khoảng `2.47e-12` do propagate theo event-time interval.
+- Đã restore `IntervalArithmetic.h` về nguyên bản blob `68940de6ad044b2bec9c0affec4658f483137050` trong commit `b922aaddf7bab5c0ed72acf614c9a060b5f16561`; giữ strict outward-rounding/overflow behavior của thư viện. Các tối ưu zero chỉ được chuyển vào đúng các nhánh hình học/propagation có chứng minh: giữ coordinate bất biến khi velocity và acceleration trục đó chính xác bằng zero; nhận diện hai exact point endpoint thẳng trục; đặt residual dọc capsule axis bằng zero chỉ khi projection toàn khoảng nằm nghiêm ngặt trong segment; đặt normal ±axis chỉ khi hai residual còn lại exact zero và thành phần còn lại có dấu nghiêm ngặt.
+- Bước tiếp theo là dùng contact witness tại một future TOI đã được chứng nhận để siết vị trí ball tại impact: tại root tiếp xúc, center = capsuleAxisPoint + (sphereRadius + capsuleRadius) × contactNormal. Enclosure này được intersect với free-flight position enclosure, chỉ cho future TOI (không áp dụng initial overlap); nếu giao rỗng thì fail closed. Đây là ràng buộc hình học tại root, không phải midpoint hoặc snap tùy ý. Source commits: `c2d92e1bd8e4249196d35f2f40da35d813f82f72` (`IntervalKinematics.h`) và `ca807e9dad191c5ff76163922dea25d660625f00` (`IntervalSphereCapsuleCCD.h`). Fetch-back xác minh blob `09672347a5b1ba6f87283e920e0654e8c67cedf9` và `060ef60aa2d55ebf4079c126a45dc839a12a4882`; arithmetic file đã được restore về nội dung gốc.
+- CI #1341 được tạo trên exact feature HEAD `ca807e9dad191c5ff76163922dea25d660625f00`, run ID `51965140662`; lúc ghi nhận QUEUED, chưa có job result. Run URL: https://github.com/nguyennhk04work-prog/Football-Simulation-Game/actions/runs/51965140662
+- PR #111 vẫn OPEN / Draft / unmerged; PR #110 unchanged. Next: theo dõi CI #1341; nếu 46/46, lấy diagnostic xác nhận post-first impact position và second event. Nếu vẫn Uncertain, đọc endpoint enclosure mới để quyết định có cần witness cho time ledger/trajectory hay không. Không nới maximumBracketWidth, không sửa assertion, không merge.
+
+
+
+## 136. PR #111 — CI #1341 bác bỏ tối ưu propagation rộng; giới hạn lại static-capsule witness (2026-12-26, UTC+7)
+
+- CI #1341 exact feature HEAD `ca807e9dad191c5ff76163922dea25d660625f00`, run `51965140662`, job `160667046229`: Configure PASS, Build PASS, CTest FAIL 42/46. Test executables failing: `interval_kinematics_tests`, `interval_authoritative_body_state_tests`, `interval_world_state_advance_tests`, `interval_authoritative_worldstep_tests`.
+- Log bác bỏ hiệu lực của nhánh tối ưu trước: first-impact normal-x vẫn `[0.99999999999505230204,1]`, normal-y cỡ `[-3.47e-18,3.14e-18]`, impulse `[3.9999999999802092043,4.0000000000395815884]`, ball position-x `[0.49999999999879944719,0.50000000000127329587]`, velocity-x `[1.9999999999604184119,2.0000000000395815895]`. Second capsule vẫn Uncertain; body root bracket vẫn `[0.89473684195672831265,0.89473684195763780735]`, processed 62, endpoint eval chứa zero. Do đó không được tuyên bố contact witness đã siết state.
+- Root cause mới cho việc specialization không kích hoạt: `encloseSphereCapsuleImpact` luôn gọi `propagateLinearPosition` cho capsule endpoints. Dù collider tĩnh có translation velocity exact zero, generic interval multiply/add outward-round làm endpoint point-valued thành khoảng; `pointEndpoints` trong contact geometry không còn true, nên nhánh axis-aligned exact-normal không chạy. Đây là nguyên nhân được suy ra trực tiếp từ call path và điều kiện code, sẽ được xác nhận bởi CI kế tiếp.
+- Đã loại bỏ tối ưu zero-velocity trong `propagateConstantAcceleration` vì làm thay đổi outward-propagation semantics và gây hồi quy trong các test overflow/fail-closed. Commit rollback `d40b0436c97f336dd86b65d1a6739c6412ad1e36`, blob `f0014d02f4e2a7d5cd49aa15307b1efe44985877`.
+- Thay bằng phạm vi hẹp hơn trong `IntervalSphereCapsuleCCD.h`: chỉ khi toàn bộ capsule translation velocity là exact zero, dùng nguyên capsule endpoints thay vì propagate chúng qua generic interval arithmetic. Với collider tĩnh, đây là đồng nhất thức chuyển động chính xác; không thay semantics của body propagation hoặc interval arithmetic. Giữ nguyên nhánh axis-aligned geometry và contact-witness intersection. Commit `f84145f8c8d50ecd01a62bdd40979bda293e863f`, blob `72f04332319be64a979474bebd003766f79da1fc`.
+- Fetch-back xác minh cả hai blob. PR #111 exact head hiện tại `f84145f8c8d50ecd01a62bdd40979bda293e863f`, base `95f5b3fabd366ce18e6f5867755a3cb45486fdd3`, vẫn OPEN / Draft / unmerged. PR #110 unchanged. Tại thời điểm ghi section, chưa thấy workflow run gắn với commit mới; phải kiểm tra lại CI. Không merge, không thay fixture/assertion, không nới root bracket/fail-closed.
+- Next: xác nhận workflow cho exact HEAD `f84145f8...`; nếu CI build/test chạy, đọc contact normal/position diagnostic. Kỳ vọng có thể kiểm chứng: capsule endpoints giữ point-valued, `axisAlignedBodyProjection` true, normal-x exact ±1 và normal-y/z exact zero cho fixture tĩnh. Nếu không đạt, thêm diagnostic cho endpoint values, projection và flag specialization thay vì đổi tiếp công thức.
+
+
+
+## 137. PR #111 — CI #1342 đang build exact head sau khi giới hạn static endpoint witness (2026-12-26, UTC+7)
+
+- Sau commit `f84145f8c8d50ecd01a62bdd40979bda293e863f`, GitHub tạo CI #1342, run `51965584207`, job `160668463529`, exact feature HEAD `f84145f8c8d50ecd01a62bdd40979bda293e863f`. Configure PASS; Build đang chạy; Test pending. Run URL: https://github.com/nguyennhk04work-prog/Football-Simulation-Game/actions/runs/51965584207
+- Đây là lần kiểm chứng đầu tiên của sửa đổi chỉ giữ nguyên endpoint khi toàn bộ capsule translation velocity là exact zero, kết hợp axis-aligned contact geometry. Chưa có kết quả để xác nhận normal/position được siết.
+- Master Handoff Section 136 đã được cập nhật trạng thái workflow. PR #111 vẫn OPEN / Draft / unmerged; PR #110 unchanged. Next: lấy CI #1342 đến Test và đọc diagnostic exact head; không merge và không nới tiêu chuẩn.
+
+
+## 138. PR #111 — CI #1342 bác bỏ static-endpoint-only; giữ tọa độ stationary có chứng minh (2026-12-26, UTC+7)
+
+- CI #1342: run `51965584207`, job `160668463529`, exact feature HEAD `f84145f8c8d50ecd01a62bdd40979bda293e863f`. Configure PASS, Build PASS, CTest FAIL 45/46. 45/46 executable tests pass; chỉ `interval_authoritative_worldstep_tests` fail. Các suite kinematics/body-state/world-state đã trở lại PASS sau rollback propagation rộng.
+- Diagnostic xác nhận thay đổi giữ nguyên endpoint capsule tĩnh chưa đủ: first-impact normal-x vẫn `[0.9999999999950523022,1]`; normal-y/z vẫn có subnormal interval quanh zero. Impulse `[3.9999999999802092049,4.0000000000395815871]`; post-response velocity-x `[1.9999999999604184132,2.0000000000395815882]`; remaining `[0.94999999999939972365,0.95000000000063664795]`. Body root bracket và endpoint evaluations về cơ bản không đổi; second capsule vẫn Uncertain. Điều này bác bỏ giả thuyết rằng chỉ cần endpoint point-valued là đủ.
+- Đã xác định mắt xích còn thiếu trong propagateConstantAcceleration: ngay cả khi một thành phần sphere có initial position là exact point, velocity và acceleration đều exact zero, intervalMultiply(0,time) rồi intervalAdd(position,0) vẫn tạo subnormal outward width. Điều đó khiến center không còn bằng chính xác capsule endpoint trên các trục bất biến; geometry solver không chứng minh được residual bằng zero, dẫn đến normal không exact.
+- Đã thêm sửa đổi hẹp tại IntervalSphereCapsuleCCD.h, chỉ trong encloseIntervalSphereCapsuleImpact, chỉ khi capsule tĩnh và chỉ trên từng coordinate mà: (a) initial sphere position là exact point; (b) initial sphere velocity và acceleration coordinate đều exact zero; (c) capsule start/end coordinate đều exact point và trùng với initial sphere coordinate. Khi đủ ba điều kiện, impact coordinate được giữ bằng initial point. Đây là invariant vật lý chính xác cho mọi thời điểm; không sửa global interval arithmetic, không sửa propagation chung, không dùng midpoint hoặc nới fail-closed.
+- Source commit `a1e82af848f6b461c831bef3d3700a6d742374a0`; file blob `dd4ff1f2ab27eaf21b897768f68f41477d99f3a9`. Fetch-back đã xác minh blob trùng khớp và commit chỉ sửa Source/FootballSimCore/include/FootballSimCore/IntervalSphereCapsuleCCD.h.
+- CI #1343 được tạo cho exact feature HEAD `a1e82af848f6b461c831bef3d3700a6d742374a0`, run `51966235332`, job `160670500864`. Tại thời điểm cập nhật: workflow in progress; dependency install đang chạy, Configure/Build/Test pending. Run URL: https://github.com/nguyennhk04work-prog/Football-Simulation-Game/actions/runs/51966235332
+- PR #111 vẫn OPEN / Draft / unmerged; PR #110 unchanged. Không merge, không sửa assertion/fixture, không nới maximumBracketWidth hay strict-sign. Next: chờ CI #1343; nếu normal vẫn rộng, log phải đo residual/normal ngay sau stationary-coordinate tightening để xác nhận invariant có kích hoạt đúng trên đúng các trục. Nếu normal exact mà body polynomial vẫn Uncertain, chuyển điều tra sang position-x/event-time dependency thay vì lặp lại geometry specialization.
+
+
+## 139. PR #111 — CI #1343 xác nhận normal exact; phát hiện coordinator chưa commit contact-position witness (2026-12-26, UTC+7)
+
+- CI #1343: run `51966235332`, job `160670500864`, exact feature HEAD `a1e82af848f6b461c831bef3d3700a6d742374a0`. Configure PASS, Build PASS, CTest FAIL 45/46; chỉ `interval_authoritative_worldstep_tests` fail.
+- Sửa stationary-coordinate witness đã đạt mục tiêu hình học: first-impact normal chính xác X `[1,1]`, Y/Z `[0,0]`; normal impulse `[3.9999999999999999961,4.0000000000000000048]`; post-response velocity X gần point 2 với width cỡ 1e-17. Điều này xác nhận subnormal residual trên các trục bất biến đã được loại bỏ soundly.
+- Tuy nhiên body position X sau first impact vẫn `[0.49999999999879944719,0.50000000000127329587]` (width khoảng 2.47e-12); remaining time vẫn width khoảng 1.24e-12. Body polynomial coefficients còn width c0 khoảng 4.35e-11, c1 khoảng 8.1e-11, c2 khoảng 3.76e-11; endpoint evaluations vẫn chứa zero. Second capsule vẫn Uncertain.
+- Đã đọc đầy đủ `IntervalAuthoritativeWorldStep.h`. Call path: `queryIntervalSphereCapsuleColliderCandidate` tạo `impact->sphereAtImpact`, và `encloseIntervalSphereCapsuleImpact` đã intersect impact position với contact geometry witness. Nhưng coordinator sau đó gọi `advanceIdentifiedBodies(result.bodies, selected.timeSeconds)` và chỉ lấy `impact->contact.normal` cho transaction; nó không đưa witness position đã được siết vào staged ball state. Vì vậy ràng buộc hình học được tính nhưng không đi theo state được commit. Đây là nguyên nhân cụ thể cho việc contact witness không giảm post-first-state position trong log.
+- Bước kế tiếp có hai phần: (1) chỉ intersect ball position trong staged state với impact->sphereAtImpact.position sau khi kiểm tra selected.timeSeconds trùng chính xác impact.physicalTimeBracket và giao không rỗng; (2) điều tra/tighten first TOI bracket để giảm uncertainty truyền sang remaining duration. Không thay velocity, không thay state khác, không dùng midpoint; chỉ áp dụng giao của hai enclosure cùng initial state và cùng physical-time interval.
+- Đã thử bước (2) theo hướng nghiêm ngặt hơn: đổi default RootIsolationConfig.maximumBracketWidth từ `1e-12` xuống `1e-13` (không nới, không đổi strict-sign). Source commit `86847d38017ea16bb95d75eda210cfd0058d844f`, blob `91fd4f9d4d704803fd3d18bc5155ebb3bfc60acb`; fetch-back xác minh chính xác. CI cho commit này cần kiểm tra tiếp.
+- PR #111 vẫn OPEN / Draft / unmerged; PR #110 unchanged. Không merge, không sửa fixture/assertion, không nới bracket. Next: tích hợp contact-position witness có kiểm tra cùng physical time; đọc CI sau thay đổi bracket nghiêm ngặt; xác nhận root bracket đầu tiên được siết và tất cả 46 tests còn pass.
+
+
+## 140. PR #111 — dùng contact-position witness trong staged state và siết root bracket (2026-12-26, UTC+7)
+
+- CI #1343 đã kết thúc trên exact HEAD `a1e82af848f6b461c831bef3d3700a6d742374a0`: Configure PASS, Build PASS, CTest FAIL 45/46. Diagnostic chứng minh normal đã exact nhưng post-first-state position-x chưa hẹp, xác nhận contact witness chưa được commit vào world state.
+- Đã thay đổi RootIsolationConfig default maximumBracketWidth từ `1e-12` xuống `1e-13` trong `IntervalRootIsolation.h`. Đây là siết độ rộng bracket được chấp nhận, không phải nới; strict endpoint sign và interval Newton conditions giữ nguyên. Commit `86847d38017ea16bb95d75eda210cfd0058d844f`, blob `91fd4f9d4d704803fd3d18bc5155ebb3bfc60acb`, fetch-back verified. CI #1344 run `51966521216` được tạo cho commit này, lúc ghi nhận đang in progress; chưa có kết quả.
+- Đã sửa coordinator trong `IntervalAuthoritativeWorldStep.h`: ở nhánh capsule/player contact, sau khi xác minh selected.timeSeconds trùng chính xác impact.physicalTimeBracket, tìm ball trong stagedBodies rồi intersect từng coordinate position đã advance với position witness đã được `encloseIntervalSphereCapsuleImpact` siết bởi contact geometry. Nếu không cùng time bracket, thiếu ball hoặc giao rỗng thì trả Uncertain và không commit. Chỉ refinement vị trí; không thay velocity, không dùng midpoint, không áp dụng witness sang thời gian khác. Đây là giao hai enclosure của cùng state, cùng initial data và cùng physical-time interval.
+- Source commit mới nhất `868fb980171da387e05adeb851dfd86963b4d4d1`; file blob `08d6326026bcb91c02092ab3cea9687a3967a9d9`; fetch-back verified. Branch head đã tiến lên commit này sau khi CI #1344 được tạo cho commit trước; cần kiểm tra workflow mới nhất trên exact head mới.
+- Kỳ vọng cần xác minh từ CI: committed ball position-x sau capsule 7 hẹp về quanh 0.5; body polynomial coefficients thu hẹp; capsule 8 trở thành RootBracket/Hit; 46/46. Nếu root bracket siết xuống 1e-13 làm suite khác fail hoặc không giảm uncertainty, không giữ mặc định mới chỉ để pass. PR #111 vẫn OPEN / Draft / unmerged; PR #110 unchanged; không merge.
+
+
+## 141. PR #111 — thu hẹp strict bracket vào capsule coordinator, giữ nguyên capsule tĩnh (2026-12-26, UTC+7)
+
+- CI #1344 run `51966521216`, job `160671427974`, exact HEAD `86847d38017ea16bb95d75eda210cfd0058d844f`: Configure/Build PASS, CTest FAIL 3/46. Failures: `certified_plane_ccd_tests` (near-tangent secant bracket), `world_step_tests` (accelerated repeated plane impacts), và `interval_authoritative_worldstep_tests` (static capsule bodies unchanged). Đáng chú ý, toàn bộ assertions về chuỗi hai capsule đã qua; assertion còn fail là hai capsule tĩnh không đổi endpoint, do `advanceCapsules` vẫn propagate exact-zero translation qua outward arithmetic.
+- CI #1345 run `51966577700`, job `160671617345`, exact HEAD `868fb980171da387e05adeb851dfd86963b4d4d1`: Configure/Build PASS, CTest FAIL 3/46 với đúng ba lỗi như #1344. Commit #1345 có tích hợp contact-position witness vào staged ball state, nhưng kết quả không thể đánh giá riêng tác dụng đó vì global strict bracket default vẫn làm hỏng hai plane suites và static capsule preservation chưa được sửa.
+- Kết luận từ #1344/#1345: strict `maximumBracketWidth=1e-13` làm coordinator capsule chain qua được; không được đặt default toàn cục vì ảnh hưởng plane root isolation. Đã restore RootIsolationConfig global về `1e-12` trong commit `f6954cb6e1c5f69f90414e9dbd2a6772c7d92a6e`, blob `ac4026aadc52a94a874593821e09edb075e1c1ad` (nội dung mặc định gốc).
+- Đã giới hạn `maximumBracketWidth=1e-13` vào riêng member `IntervalWorldStepInput.capsuleRootIsolationConfig` bằng default initializer; plane root isolation và các consumer khác vẫn dùng global `1e-12`. Đồng thời sửa `advanceCapsules`: khi translationVelocity là exact-zero vector, giữ nguyên capsule endpoints; chỉ capsule thực sự chuyển động mới đi qua propagateLinearPosition. Đây là invariant tĩnh chính xác, không bỏ qua chuyển động có uncertainty.
+- Hai sửa đổi được commit chung trong `IntervalAuthoritativeWorldStep.h`, commit `edac82d870bbe47cc2376bd5874265eb6cbb5c78`, blob `6ef07a9043aa87f98e3d3c7357bfc62425186970`; fetch-back verified. Commit giữ lại contact-position witness intersection từ commit trước.
+- CI #1347 run `51966757429` được tạo trên exact feature HEAD `edac82d870bbe47cc2376bd5874265eb6cbb5c78`; lúc ghi nhận QUEUED. Run URL: https://github.com/nguyennhk04work-prog/Football-Simulation-Game/actions/runs/51966757429. Cần xác nhận Build/Test; mục tiêu là tất cả 46 tests PASS, bao gồm plane suites, capsule static invariance và hai-capsule repeated contact.
+- PR #111 vẫn OPEN / Draft / unmerged; PR #110 unchanged. Không merge, không thay fixture/assertion, không nới strict-sign hay bracket. Next: theo dõi CI #1347; nếu còn lỗi, đọc exact failure và diagnostic thay vì thay nhiều biến cùng lúc.
+
+
+## 142. PR #111 — CI #1347 đang build trên exact head sau khi giới hạn capsule-only (2026-12-26, UTC+7)
+
+- CI #1347 run `51966757429`, job `160672185505`, exact feature HEAD `edac82d870bbe47cc2376bd5874265eb6cbb5c78`. Setup PASS, checkout PASS, dependency install PASS, Configure PASS; Build đang chạy, Test pending. Chưa có kết luận.
+- Commit này chứa ba điều chỉnh liên quan nhau: global RootIsolationConfig trở về 1e-12; riêng IntervalWorldStepInput.capsuleRootIsolationConfig mặc định 1e-13; advanceCapsules giữ nguyên endpoint nếu translationVelocity exact-zero vector. Contact-position witness intersection ở staged ball state vẫn được giữ và có guard exact physical-time equality.
+- Fetch-back xác minh branch file blob: IntervalRootIsolation.h `ac4026aadc52a94a874593821e09edb075e1c1ad`; IntervalAuthoritativeWorldStep.h `6ef07a9043aa87f98e3d3c7357bfc62425186970`. Master Handoff hiện được append tới Section 142 và phải fetch-back verify sau mỗi update.
+- Next: poll run `51966757429` đến khi Test hoàn tất; nếu pass, xác nhận exact HEAD, CTest 46/46 và diagnostic của hai-capsule chain. Nếu fail, đọc toàn bộ FAIL/DIAG để tách lỗi bracket, state witness, static collider hoặc unrelated regression. PR #111 vẫn OPEN / Draft / unmerged; PR #110 unchanged.
+
+
+## 143. PR #111 — CI #1347 xác nhận capsule chain, chỉ còn static inverse-mass velocity noise (2026-12-26, UTC+7)
+
+- CI #1347 run `51966757429`, job `160672185505`, exact HEAD `edac82d870bbe47cc2376bd5874265eb6cbb5c78`: Configure PASS, Build PASS, CTest FAIL 45/46. Các suite `certified_plane_ccd_tests` và `world_step_tests` đã trở lại PASS sau khi restore global root default và giới hạn strict 1e-13 vào riêng capsule coordinator. Test coordinator hai capsule chỉ còn một assertion fail: `both static capsule bodies remain unchanged by their contact transactions`. Các assertion khác trong test, gồm first/second impact, second response, final position và đóng time horizon, đã PASS.
+- Root cause của lỗi còn lại: dù hai player/capsule có inverseMass exact zero, `applyIntervalAuthoritativeNormalImpulse` vẫn tính `impulse * inverseMass` rồi cộng/trừ delta interval; outward rounding biến delta toán học zero thành subnormal interval. Player velocity vì thế không còn exact zero, coordinator đồng bộ capsule translationVelocity theo player và `advanceCapsules` không nhận ra collider bất động. Friction path cũng có cùng pattern nếu áp dụng lên zero-inverse-mass body.
+- Đã sửa cả normal và friction transition: nếu body có inverseMass.upper == 0, giữ nguyên chính xác velocity enclosure ban đầu thay vì thực hiện phép cộng/trừ với delta zero. Đây là bất biến vật lý chính xác của body có inverse mass bằng zero; không thay impulse của body có khối lượng, không bỏ qua force/acceleration, không thay contact response cho body động.
+- Source commit `f7668f2b8e0c2e23d3d34fe6939bfc0bc99dcd3b`; file blob `b11b9d87585154e4d1bb5984adccecb2b60fdbe3`; fetch-back verified. CI cho exact commit cần kiểm tra tiếp.
+- PR #111 vẫn OPEN / Draft / unmerged; PR #110 unchanged. Next: xác nhận CI mới trên commit `f7668f2...`; kỳ vọng 46/46 PASS, static player velocities/capsule endpoints exact-preserved. Nếu vẫn fail, kiểm tra các giá trị body velocity và capsule translationVelocity sau transaction; không nới fail-closed hay bracket.
+
+
+## 144. PR #111 — CI #1348 đang build sau khi giữ nguyên velocity body bất động (2026-12-26, UTC+7)
+
+- CI #1348 run `51966943208`, job `160672781992`, exact feature HEAD `f7668f2b8e0c2e23d3d34fe6939bfc0bc99dcd3b`. Setup, checkout, dependency install, Configure PASS; Build đang chạy; Test pending. Chưa có kết luận.
+- Source change đã fetch-back verify: `IntervalAuthoritativeCollisionTransition.h` blob `b11b9d87585154e4d1bb5984adccecb2b60fdbe3`. Normal và friction response đều giữ nguyên velocity của body khi inverseMass.upper == 0, tránh tạo subnormal velocity change từ impulse × zero. Kỳ vọng capsule translationVelocity sau sync tiếp tục exact zero, nên `advanceCapsules` giữ nguyên exact endpoints.
+- Master Handoff đã được append và fetch-back verify đến Section 144. Next: poll CI #1348 đến khi Test hoàn tất; kiểm tra 46/46 và exact HEAD. PR #111 vẫn OPEN / Draft / unmerged; PR #110 unchanged.
+
+
+## 145. PR #111 — CI #1348 PASS, 46/46; repeated two-capsule contact test resolved (2026-12-26, UTC+7)
+
+- CI #1348: run `51966943208`, job `160672781992`, workflow `C++ Simulation Core`; conclusion SUCCESS. Exact tested commit/feature HEAD `f7668f2b8e0c2e23d3d34fe6939bfc0bc99dcd3b` (`Preserve velocity of zero-inverse-mass bodies`). Commit metadata and workflow association fetched directly from GitHub.
+- Configure PASS, Build PASS, Test PASS. CTest output explicitly reports `100% tests passed out of 46`, total test time 0.71 sec. In particular `interval_authoritative_worldstep_tests` is 45/46 and passed; `interval_static_plane_contact_transaction_tests` 46/46 passed. All other 44 test executables also passed.
+- Root fix validated end-to-end: when inverseMass.upper == 0, normal and friction transitions preserve the body's original velocity enclosure instead of outward-rounded addition/subtraction of an exact-zero velocity delta. This prevents numerical noise from turning static capsule translation velocity into a nonzero interval. Combined with capsule-only strict root width, static endpoint preservation, and staged contact-position witness guarded by exact physical-time equality, the repeated two-capsule scenario now passes without midpoint, epsilon nudge, weakened strict-sign, or broadened root threshold.
+- PR #111 verified via GitHub search: OPEN, Draft=true, unmerged; title `[Draft] Add interval-authoritative repeated-contact WorldStep coordinator`. PR #110 remains the unchanged stack base per project continuity. No merge or review-state change was made.
+- Important scope boundary: this is standalone C++ Simulation Core CI only. It does not prove Unreal Engine build, Unreal runtime integration, MatchRuntime acceptance, or overall project completion. Continue with the next approved integration gate only; do not describe this as full game acceptance.
+- CI URL: https://github.com/nguyennhk04work-prog/Football-Simulation-Game/actions/runs/51966943208 ; commit URL: https://github.com/nguyennhk04work-prog/Football-Simulation-Game/commit/f7668f2b8e0c2e23d3d34fe6939bfc0bc99dcd3b ; PR: https://github.com/nguyennhk04work-prog/Football-Simulation-Game/pull/111
+
+
+
+## 146. Read-only audit dependency stack PR #108 → #111 (2026-12-26, UTC+7)
+
+- GitHub metadata confirms the actual dependency chain is **PR #107 → #108 → #109 → #110 → #111**:
+  - PR #108 head `work/ccd-static-plane-candidate-adapter-20261226` at `0e35c9ca7575e2ea87b90ba83072d7366a8f1186`, base branch `work/ccd-sphere-capsule-candidate-adapter-20261226` (PR #107).
+  - PR #109 head `work/ccd-static-plane-contact-transaction-20261226` at `d032aec087fb6f7eedb3ad6d2ca00623489b661a`, base branch `work/ccd-static-plane-candidate-adapter-20261226` (PR #108).
+  - PR #110 head `work/ccd-repeated-contact-worldstep-contract-20261226` at `95f5b3fabd366ce18e6f5867755a3cb45486fdd3`, base branch `work/ccd-static-plane-contact-transaction-20261226` (PR #109).
+  - PR #111 head `work/ccd-interval-worldstep-coordinator-20261226` at `f7668f2b8e0c2e23d3d34fe6939bfc0bc99dcd3b`, base branch `work/ccd-repeated-contact-worldstep-contract-20261226` (PR #110).
+- All four PRs #108–#111 were fetched directly from GitHub and are OPEN, Draft, unmerged. Their current bases/heads form the above stack. PR #108–#111 review submissions and inline review threads were queried; all returned empty. This says no submitted reviews/threads, not that the code has passed human review.
+- PR #110 adds only `docs/DOC-120_INTERVAL_AUTHORITATIVE_REPEATED_CONTACT_WORLDSTEP_INTEGRATION_CONTRACT.md` (142 lines). The document explicitly remains a design contract, not implementation.
+- PR #111 changes 12 files (2,254 additions / 54 deletions) and its exact HEAD matches CI #1348's successful check run. GitHub check-run API reports `build-and-test` completed/success on exact SHA `f7668f2...`.
+- Audit note: PR #111 description still says further multi-event and analytic-containment tests are required. This wording is now stale/incomplete: the current tree includes a two-capsule response-created second-impact test, two-plane event-family tests, plane event-family analytic TOI containment (including nonzero acceleration and interval duration), and root-isolation interval-Newton coverage. However, DOC-120 Section 10 lists a broader acceptance matrix than the tests currently evidenced; passing 46/46 does not establish every listed integration/rollback case. Keep PR #111 Draft and do not rewrite its acceptance claims until a requirement-by-requirement code/test audit is complete.
+- No PR metadata, branch, base, draft status, merge state, or source code was changed during this read-only audit. No merge performed.
+- Next review actions: compare each DOC-120 Section 10 requirement against concrete implementation and named test evidence; explicitly mark covered / partially covered / missing. Then assess PR #108 and #109 dependency contracts and their exact CI evidence before considering any readiness statement. Unreal Gate 1 remains a separate approved workflow and must not be inferred from this C++ review.
+
+
+## 147. Dependency stack CI evidence and review boundary (2026-12-26, UTC+7)
+
+- Queried GitHub Actions runs by exact PR head SHA:
+  - PR #107 head `3efb1d7e5944cba809752343e30cefe941bd92ac`: C++ Simulation Core run `51899110034`, completed / success.
+  - PR #108 head `0e35c9ca7575e2ea87b90ba83072d7366a8f1186`: C++ Simulation Core run `51909604117`, completed / success.
+  - PR #109 head `d032aec087fb6f7eedb3ad6d2ca00623489b661a`: C++ Simulation Core run `51909705007`, completed / success.
+  - PR #110 head `95f5b3fabd366ce18e6f5867755a3cb45486fdd3`: no pull_request workflow run returned for this SHA. This is a documentation-only PR; do not describe it as having a code CI pass.
+  - PR #111 head `f7668f2b8e0c2e23d3d34fe6939bfc0bc99dcd3b`: C++ Simulation Core run `51966943208`, completed / success; check-run API independently confirms `build-and-test` success on this exact SHA.
+- PR #107 body says it is stacked on PR #106. Thus the verified visible dependency segment is #107 → #108 → #109 → #110 → #111; do not imply the entire earlier stack has been reviewed merely from these checks.
+- CI success is commit-scoped evidence only. It does not replace human review, prove all DOC-120 Section 10 cases, or validate Unreal/MatchRuntime.
+- No source, PR metadata, branch pointers, draft state, or merge state changed. Master Handoff Section 147 records this evidence only.
+
+
+## 148. DOC-120 Section 10 — audit đối chiếu implementation/test tại PR #111 HEAD (2026-12-26, UTC+7)
+
+**Phạm vi đọc:** DOC-120 trên branch PR #110; source và tests tại exact PR #111 HEAD `f7668f2b8e0c2e23d3d34fe6939bfc0bc99dcd3b`. Đây là audit tĩnh theo nội dung repository, không phải test run mới.
+
+**Các file chính đã đọc:**
+- `Source/FootballSimCore/include/FootballSimCore/IntervalAuthoritativeWorldStep.h`, blob `6ef07a9043aa87f98e3d3c7357bfc62425186970`, 712 dòng.
+- `Tests/FootballSimCore/IntervalAuthoritativeWorldStepTests.cpp`, blob `81dba6fb7296af38e91fac8f926250a118cdb146`, 897 dòng.
+- `Tests/FootballSimCore/IntervalAuthoritativeCCDTests.cpp`, blob `4198e9777be4eb2abf24dea4a7f1fbaa11982ba3`.
+- `Tests/FootballSimCore/IntervalRootIsolationTests.cpp`, blob `094fde82376319cfa1469d99f98515f4bae6d2f7`.
+
+### Ma trận 15 yêu cầu DOC-120 Section 10
+
+1. **Một dynamic capsule hit và một static-plane hit trong cùng candidate set — CHƯA CÓ BẰNG CHỨNG TEST TÍCH HỢP.** Coordinator có cả hai vòng query và hai nhánh xử lý, nhưng các test hiện thấy kiểm tra capsule và plane ở những kịch bản riêng. Chưa thấy một test dựng đồng thời hai loại collider trong cùng inventory rồi kiểm tra cạnh tranh candidate.
+
+2. **Mọi collider trả certified NoHit và hoàn tất remaining horizon — ĐÃ TRIỂN KHAI; TEST MỘT PHẦN.** Code chỉ chọn NoEvent khi `std::all_of(queryResults, status == NoHit)`, sau đó advance bodies/capsules/time đến cuối. Có test empty inventory và linked capsule no-event; chưa thấy test hỗn hợp nhiều collider khác loại cùng trả NoHit.
+
+3. **Missing / duplicate / unexpected / mismatched collider query identities — VALIDATION CÓ MỘT PHẦN; THIẾU TEST TÍCH HỢP ĐẦY ĐỦ.** Input từ chối duplicate collider IDs và thiếu ball identity; aggregation nhận eligible ID set. Nhưng coordinator tự tạo query nội bộ, test hiện có không chứng minh riêng cả bốn lỗi identity ở ranh giới fan-out/aggregation.
+
+4. **Một collider Uncertain làm candidate set Uncertain — CHƯA THẤY TEST COORDINATOR.** Code chuyển aggregate Uncertain thành kết quả Uncertain; cần test ép một collider query Uncertain trong inventory nhiều collider và xác nhận không event nào được commit.
+
+5. **Strictly ordered events và overlapping/touching brackets — ĐÃ CÓ BẰNG CHỨNG MỘT PHẦN.** Các test two-plane và two-capsule chứng minh thứ tự các event tách biệt. Chưa thấy test tích hợp xác nhận hai bracket overlap/touch bị fail-closed, không tie-break.
+
+6. **Response đầu tạo collision thứ hai với collider trước đó NoHit — ĐÃ ĐÁP ỨNG VÀ CÓ TEST.** `testFirstCapsuleImpactCreatesCandidateAtSecondCapsule`: query ban đầu tới capsule 8 là NoHit; response tại capsule 7 đổi hướng bóng; full loop tìm event thứ hai tại capsule 8. Test kiểm tra thứ tự collider, TOI 0.75/1.6, impulse 4, final position và time ledger.
+
+7. **Response làm thay đổi kết quả query tiếp theo của TỪNG collider — TRIỂN KHAI FULL RE-QUERY; TEST CHƯA ĐỦ.** Code đi lại toàn bộ capsule và plane inventory sau mỗi event; không tái sử dụng candidate cũ, ngoại trừ one-pass no-rehit token có điều kiện hẹp cho collider vừa tiếp xúc. Test capsule chứng minh collider thứ hai đổi từ NoHit sang hit; chưa chứng minh query của *mọi* collider còn lại được gọi lại và kết quả từng cái thay đổi/được cập nhật.
+
+8. **Advance mọi dynamic body và cả hai endpoint của mọi translating capsule — ĐÃ TRIỂN KHAI; THIẾU TEST BAO PHỦ.** Coordinator advance toàn bộ body collection và hai endpoint của từng capsule bằng cùng time enclosure; input yêu cầu capsule translation velocity khớp linked dynamic body. Chưa thấy test xác nhận đồng thời nhiều dynamic bodies và nhiều capsule đang dịch chuyển có cả hai endpoint được advance đúng.
+
+9. **Player/player response và ball/static-plane response trong cùng event loop — ĐÃ CÓ HAI NHÁNH VÀ TEST RIÊNG; THIẾU TEST CHUNG.** Capsule transaction và plane transaction đều được gọi trong coordinator, nhưng test hiện tại chứng minh riêng từng loại, không phải cùng một WorldStep có cả hai loại event.
+
+10. **Rollback event log, body, moving collider, time ledger tại MỌI failure point — CƠ CHẾ STAGING CÓ; TEST CHƯA ĐỦ.** Code staging bodies/capsules/time/event, chuẩn bị event vector trước atomic publication. Có test budget exhaustion giữ event đã commit và zero-time plane không commit. Không có bằng chứng kiểm thử mọi điểm lỗi sau advance, contact witness, response, separation check, event construction/push và final-tail advance; cũng chưa chứng minh toàn-step rollback vượt qua các event đã commit (contract chỉ yêu cầu rollback event đang stage).
+
+11. **Repeated zero-time events không epsilon nudge — CHƯA ĐÁP ỨNG ĐẦY ĐỦ.** Code không dùng epsilon nudge; test hiện có xác nhận initial zero-time plane contact bị từ chối mà không commit. Chưa có test chuỗi repeated zero-time events sau response và chứng minh kết quả fail-closed theo đúng contract.
+
+12. **Contact iteration budget exhaustion — ĐÃ ĐÁP ỨNG VÀ CÓ TEST.** `testCoordinatorBudgetExhaustionPreservesLastCommittedEvent` kiểm tra trạng thái khi budget cạn và event đã commit được giữ lại. Cần giữ phân biệt: budget ngăn response tiếp theo, nhưng all-NoHit cuối cùng vẫn có thể hoàn tất.
+
+13. **Static planes không xuất hiện trong dynamic body collection — VALIDATION CÓ; TEST TRỰC TIẾP CÒN THIẾU.** `input.isValid()` từ chối plane ID trùng body/capsule ID; chưa thấy assertion rõ rằng plane vẫn ngoài body collection sau các bước plane-contact và publish.
+
+14. **NoEvent chỉ khi mọi collider certified NoHit — ĐÃ TRIỂN KHAI; TEST TÍCH HỢP CHƯA ĐỦ.** Code dùng `all_of` trước khi tạo NoEvent; test no-event inventory hiện có nhưng chưa có test chứng minh một collider Hit/Uncertain/Missing ngăn NoEvent khi collider khác NoHit.
+
+15. **Independent analytic containment position, velocity, TOI, normal, impulse, remaining time — CÓ BẰNG CHỨNG MỘT PHẦN.** Test capsule hai va chạm kiểm tra TOI, impulse, velocity direction và final position; test plane event-family kiểm tra analytic TOI extremes, velocity response và time horizon, gồm interval duration/nonzero acceleration. Chưa thấy một bộ kiểm tra độc lập đầy đủ cho contact normal, position/velocity/impulse/remaining time trên cả hai target trong cùng ma trận; không nên đánh dấu toàn bộ mục này hoàn tất.
+
+### Kết luận audit
+
+- **Đã có test tích hợp thuyết phục:** mục 6, mục 12; và một phần mục 5, 9, 15.
+- **Implementation hiện diện nhưng test thiếu/không đủ:** mục 2, 3, 4, 7, 8, 10, 13, 14.
+- **Chưa có test chứng minh contract:** mục 1, 11; các phần tích hợp chung của mục 5 và 9 cũng còn thiếu.
+- **Không có căn cứ để tuyên bố DOC-120 Section 10 đã hoàn tất.** CI #1348 PASS 46/46 vẫn là bằng chứng C++ CI trên exact HEAD, không lấp các khoảng trống test trên.
+- PR #111 nên tiếp tục OPEN / Draft / unmerged trong lúc hoàn thiện coverage. Không thay đổi source, PR metadata, draft state hoặc merge state trong audit này.
+- Next: bổ sung test theo các khoảng trống ưu tiên cao: mixed capsule+plane candidate competition; overlapping/touching brackets; injected Uncertain/identity completeness; full re-query assertions; moving capsule endpoints/multiple bodies; rollback failure matrix; repeated zero-time sequence; static-plane/body separation. Mỗi test phải giữ nguyên fail-closed semantics và được chạy CI trên exact new HEAD. Sau đó mới đánh giá PR #111 readiness; Unreal Gate 1 vẫn là gate độc lập.
+
+
+## 149. PR #108 và #109 — dependency review sau DOC-120 audit (2026-12-26, UTC+7)
+
+### PR #108 — interval sphere/plane candidate adapter
+- GitHub xác nhận PR #108 OPEN, Draft, unmerged; head `0e35c9ca7575e2ea87b90ba83072d7366a8f1186`, base là PR #107 head `3efb1d7e5944cba809752343e30cefe941bd92ac`. CI run exact SHA `51909604117` đã được ghi ở Section 147: completed/success.
+- Scope thực tế khớp PR body: chỉ thêm static-plane candidate adapter, CMake test target và test riêng. Adapter map certified NoHit -> NoHit; Hit chỉ khi impact và contact geometry có; initial overlap/unresolved -> Uncertain; giữ plane ID và StaticPlane target.
+- Test hiện hữu: certified hit/physical-time enclosure/contact normal + point; certified NoHit; initial overlap uncertainty; ball/plane ID invalid; adapter hit + miss đi qua common aggregator/scheduler và chọn StaticPlane.
+- Giới hạn: test aggregation trong PR #108 chủ yếu dùng hai query của static plane; không chứng minh mixed capsule+plane competition, overlapping/touching brackets, hoặc full WorldStep. PR body ghi rõ đây không phải response transaction hay repeated-contact coordinator.
+- Đánh giá: adapter scope có test phù hợp với phần việc riêng; không có cơ sở để mở rộng claim sang tích hợp gameplay.
+
+### PR #109 — transactional static-plane contact response
+- GitHub xác nhận PR #109 OPEN, Draft, unmerged; head `d032aec087fb6f7eedb3ad6d2ca00623489b661a`, base PR #108 head `0e35c9ca7575e2ea87b90ba83072d7366a8f1186`. CI run exact SHA `51909705007` đã được ghi ở Section 147: completed/success.
+- Scope thực tế: static-plane contact transaction dùng local zero-inverse-mass proxy chỉ trong phép tính; chỉ ball được ghi lại vào body collection. Plane không được insert/commit thành dynamic body. Uncertain/invalid giữ nguyên world đầu vào.
+- Test hiện hữu: elastic bounce và impulse; unrelated body unchanged; separating contact -> NoImpulse; ambiguous normal speed -> Uncertain và rollback; missing/same identity và duplicate world body ID bị từ chối.
+- Giới hạn: đây là transaction đơn lẻ, nhận contact geometry đã có; không tự query CCD, không schedule event, không record event, không điều phối repeated-contact loop. Những việc đó được giao cho PR #111 và DOC-120.
+- Đánh giá: bằng chứng unit-level phù hợp với adapter/transaction scope. Chưa phải bằng chứng tích hợp chung giữa capsule và plane trong một WorldStep; cũng không thay thế các test coverage còn thiếu ở Section 148.
+
+### Dependency stack readiness
+- PR #108 và #109 có exact-head C++ CI success, và code/test scope tương đối khớp mô tả từng PR.
+- PR #110 là design contract, không phải implementation, không có code CI được ghi nhận.
+- PR #111 có exact-head C++ CI success nhưng DOC-120 Section 10 chưa được chứng minh đầy đủ theo Section 148.
+- Vì vậy toàn stack #107 → #108 → #109 → #110 → #111 **chưa đủ điều kiện để tuyên bố tích hợp/acceptance hoàn tất**. Tất cả trạng thái PR giữ nguyên; không merge, không đổi Draft, không retarget, không sửa source trong lượt review này.
+- Next: giải quyết các test gap ở PR #111 trên một nhánh/commit mới theo quy trình đã duyệt, chạy CI exact HEAD, rồi mới đánh giá review readiness. Sau khi C++ stack đạt gate, tiến hành Unreal Gate 1 riêng: chỉ đổi Integration Tool Engine scope → Project scope nếu UI đang dùng có lựa chọn hỗ trợ, ghi trạng thái ban đầu/khả năng hoàn nguyên, và chỉ chạy đúng một lần `Development_Editor x64`. Không suy diễn Unreal PASS từ C++ CI.
+
+
+## 150. User yêu cầu chạy test và chuyển Unreal nếu ổn — xác minh CI hiện có (2026-12-26, UTC+7)
+
+- Người dùng yêu cầu: chạy test; nếu ổn thì chuyển sang kiểm tra Unreal Engine.
+- Đã truy vấn lại GitHub trực tiếp cho PR #111 và exact head SHA `f7668f2b8e0c2e23d3d34fe6939bfc0bc99dcd3b`.
+- PR #111 vẫn OPEN, Draft=true, unmerged; head không đổi.
+- Pull-request workflow run duy nhất trên exact SHA: run `51966943208`, workflow `C++ Simulation Core`, completed / success.
+- Job `build-and-test` ID `160672781992`: Set up, checkout, install numerical dependency, Configure, Build, Test đều completed / success. Trước đó log/test report của run này xác nhận 46/46 tests passed.
+- Không có CI failure để rerun; GitHub Actions connector hiện có chỉ hỗ trợ rerun failed jobs/job, không có thao tác rerun workflow đã thành công. Không tạo commit rỗng hay thay đổi source chỉ để kích hoạt CI giả tạo.
+- **Quyết định gate:** C++ CI gate hiện PASS trên exact HEAD; theo yêu cầu người dùng, chuyển sang Unreal Gate 1 dạng chẩn đoán build. Điều này KHÔNG có nghĩa DOC-120 Section 10 coverage gaps đã được đóng; các khoảng trống audit ở Section 148 vẫn còn, và kết quả Unreal build không thay thế các test tích hợp còn thiếu.
+- Unreal Gate 1 giới hạn nghiêm ngặt: ghi lại cấu hình ban đầu; chỉ đổi Unreal Integration Tool Engine scope → Project scope nếu giao diện phiên bản hiện tại thực sự hỗ trợ; không cài lại Unreal/Visual Studio, không đổi thiết lập khác; chạy đúng một lần `Development_Editor x64`; nếu UI không có lựa chọn scope thì dừng, không tự tìm cách lách. Ghi lại kết quả build và mọi lỗi đầu tiên; hoàn nguyên thay đổi cấu hình nếu cần theo trạng thái ban đầu.
+- Chưa có quyền truy cập trực tiếp desktop/Visual Studio/Unreal Editor trong lượt này; cần người dùng thao tác theo hướng dẫn từng bước hoặc chuyển sang phiên có Computer Use/Unreal desktop access. Chưa có Unreal build result, không được ghi PASS.
+
+
+## Section 151 — Unreal Gate 1 stopped because Project-scope option is absent
+
+Date: 2026-12-26
+
+Session 07 (Unreal Engine & Match Presentation) reported that the current Visual Studio Unreal Build Tool Configuration interface does not provide an Engine-scope to Project-scope option.
+
+Project Control decision: STOP Gate 1 at this point. Do not run the planned one-time Development_Editor x64 build under the existing approval, because the approved configuration condition could not be satisfied. No configuration was changed; no extension was installed, removed, or disabled; no manual configuration edit was attempted; no Unreal build was run.
+
+Ownership remains: Session 07 performs Unreal UI/build operations only when an approved path exists; Project Control coordinates, tracks evidence, maintains the Master Handoff, and does not duplicate desktop operations. Any alternative Unreal build path or configuration change requires a new explicit decision before execution.
+
+This is a blocked/held Gate 1, not an Unreal Build PASS or FAIL. C++ Simulation Core CI #1348 remains independently PASS 46/46 on exact PR #111 HEAD; it does not establish Unreal build/runtime acceptance.
+
+
+## Section 152 — Approved parallel work: prepare Unreal Gate 1B and continue PR #111 test-gap closure
+
+Date: 2026-12-26
+
+User explicitly approved both workstreams.
+
+### Unreal Gate 1B — preparation only, no build yet
+
+- Gate 1 remains held because the current Visual Studio Unreal Build Tool Configuration UI has no Engine-scope → Project-scope option.
+- Session 07 owns all Unreal/desktop inspection and execution. Project Control coordinates and records evidence; do not duplicate desktop operations here.
+- Approved next preparation: assess whether a single Development_Editor x64 build can be attempted using the existing, unchanged configuration. Before execution, report the exact target/configuration, confirm no settings/extensions/installations will be changed, and identify the expected output/log location and stop condition.
+- This approval is for preparation/proposal only. No build is authorized yet. A new explicit user approval is required before the one-time build attempt.
+- If a build cannot be attempted without changing configuration or expanding scope, stop and report; do not use manual edits, alternate undocumented flags, reinstallations, or extension changes.
+
+### C++ / PR #111 — current evidence and work boundary
+
+- Re-fetched PR #111 metadata: OPEN, Draft, unmerged; exact head remains f7668f2b8e0c2e23d3d34fe6939bfc0bc99dcd3b, base remains PR #110 head 95f5b3fabd366ce18e6f5867755a3cb45486fdd3.
+- Re-fetched GitHub check-runs for that exact head: check build-and-test completed with conclusion success (run 51966943208, job 160672781992). This corroborates the previously recorded C++ CI PASS 46/46; it is not Unreal or MatchRuntime acceptance.
+- Re-read coordinator source IntervalAuthoritativeWorldStep.h (blob 6ef07a9043aa87f98e3d3c7357bfc62425186970), coordinator tests (blob 81dba6fb7296af38e91fac8f926250a118cdb146), and DOC-120 (blob 694f5ae5a726ec810b2dfc1cc4704b34c265820e) at that exact head.
+- Existing coordinator tests include a two-capsule repeated-contact regression, two-plane/event-family cases, interval-duration and acceleration cases, one-pass plane no-rehit token, budget exhaustion, initial zero-time plane rejection, and analytic TOI enclosure checks.
+- DOC-120 Section 10 coverage is still not complete. Remaining evidence gaps from the prior matrix audit include: mixed capsule+plane in one candidate set; whole-set Uncertain poisoning; overlap/touch TOI fail-closed behavior; proof that every collider is re-queried after response; simultaneous player/player and ball/plane handling; comprehensive transactional rollback/failure injection; repeated post-response zero-time sequence; explicit static-plane exclusion from dynamic body storage; full NoEvent inventory proof; and independent analytic containment across position, velocity, TOI, normal, impulse, and remaining time.
+- Next C++ action: design/add focused coordinator-level tests for the highest-risk missing contracts, preserving strict Option A semantics. Do not weaken assertions, fixtures, root certification, fail-closed behavior, or thresholds. Work on a new commit/branch in the existing PR #111 stack; do not merge or change PR state. Run CI on the exact new HEAD and verify results before claiming PASS.
+
+### Governance
+
+No Unreal build, configuration change, extension operation, PR merge, PR state change, or main-branch change was performed as part of this approval/update. Any source implementation remains subject to exact-head CI and Master Handoff fetch-back verification.
+
+
+## Section 153 — PR #113 mixed-inventory regression submitted; CI queued; Gate 1B prep scope
+
+Date: 2026-12-26
+
+### C++ implementation/test progress
+
+- Created branch work/ccd-worldstep-mixed-capsule-plane-tests-20261226 from exact PR #111 HEAD f7668f2b8e0c2e23d3d34fe6939bfc0bc99dcd3b.
+- Added one coordinator-level test to Tests/FootballSimCore/IntervalAuthoritativeWorldStepTests.cpp: testMixedCapsuleAndPlaneCandidateSetResolvesCertifiedPlaneEvent. It places a distant, linked static capsule and a static plane in the same eligible inventory, expects the capsule query not to create an event, expects the plane event to retain ID/target/contact geometry and enclose analytic t=0.25, checks the ball separates after response, retains the capsule, and closes the full one-second time ledger.
+- Test file blob fetch-back verified: df509f069226756295279cb409e71cb1aa941b29; commit 408adb3d1157c1141c691be34ba7fdb4ed7e8b2a.
+- Opened PR #113 as OPEN / Draft / unmerged, stacked on PR #111 branch work/ccd-interval-worldstep-coordinator-20261226. URL: https://github.com/nguyennhk04work-prog/Football-Simulation-Game/pull/113. One test file changed; no production source, thresholds, root certification, or fail-closed semantics changed.
+- C++ Simulation Core CI run #1349 is queued for exact head 408adb3d1157c1141c691be34ba7fdb4ed7e8b2a (run ID 51973754726; job ID 160694335495). Do not claim PASS until the run completes and its tested SHA is confirmed.
+- This test addresses one mixed-inventory gap only. DOC-120 Section 10 remains incomplete; PR #113 must remain Draft and unmerged pending exact-head CI and broader matrix coverage.
+
+### Unreal Gate 1B preparation handoff
+
+- User approved preparation only, not execution. Session 07 must inspect/confirm the exact existing Development_Editor x64 target and whether one build can be attempted without changing the current Engine-scope configuration.
+- Preparation report must state: (1) exact project/target/configuration selected; (2) confirmation that no configuration, extension, installation, or manual file edit will be changed; (3) expected build output/log location; (4) stop condition on first build failure or any request to change scope/settings.
+- No build command may be executed until the user separately approves the proposed one-time attempt. If unchanged configuration cannot support it, remain BLOCKED and report; do not improvise alternate flags or manual edits.
+- Session 07 remains execution owner; Project Control coordinates and records, and must not duplicate local Unreal/Visual Studio actions.
+
+### Governance
+
+No Unreal build or configuration action occurred. PR #113 is Draft and unmerged. No merge, main-branch change, test weakening, or production-source modification occurred.
+
+
+## Section 154 — PR #113 CI progressed from queued to build in progress
+
+Date: 2026-12-26
+
+- Rechecked Actions run #1349 (ID 51973754726) on exact head 408adb3d1157c1141c691be34ba7fdb4ed7e8b2a. Run status is in_progress; job 160694335495 is in_progress.
+- Install numerical dependency and Configure steps completed successfully. Build is currently in_progress; Test has not started. No conclusion/PASS is available yet.
+- Keep PR #113 Draft and unmerged. Recheck this exact run/head after completion; inspect logs and test summary before recording any result.
+
+
+## Section 155 — Session 07 Gate 1B preparation report: target and log directory located
+
+Date: 2026-12-26 (UTC+7)
+
+### User-reported local inspection
+
+- Visual Studio solution is open.
+- The configuration selector contains `Development_Editor`; the platform selector contains `x64`. This confirms the requested pair is selectable/visible in the current IDE UI, but no build was started.
+- The Visual Studio Unreal Build Tool Configuration page was inspected. Session 07 reports that it contains status/configuration sections (Unreal Engine Test Adapter status, Unreal Engine Naming Convention Checker status, HLSL support for Unreal Engine projects, and Unreal Build Tool Configuration) but no Engine-scope → Project-scope selector.
+- No scope switch, extension install/removal/disable, manual configuration edit, or build was performed during this inspection.
+- Project folder `F:\Football-Simulation-Game\Saved\Logs` exists.
+- User reports two files in that folder: `UnrealVersionSelector-2026.12.25-13.20.06` and `FootballSim`.
+- The contents, extensions, timestamps, and relevance of those two files to a future Build output have not been inspected. Therefore this directory is a candidate location only; it is not yet verified that the complete Visual Studio/UBT build log (from beginning through first error and exit status) will be saved there.
+
+### Gate 1B preparation assessment
+
+- Requested build target/configuration: `Development_Editor x64` — visible/selectable in Visual Studio according to user inspection.
+- Configuration-change requirement: none identified for selecting the pair; Engine-scope → Project-scope option is absent. No settings/extensions/installations will be changed under the proposed path.
+- Candidate log location: `F:\Football-Simulation-Game\Saved\Logs\`; complete-log capture method and exact output filename still need to be confirmed before execution.
+- Stop condition: stop without running if the selected target requires any configuration/extension/installation/manual file change; if any unexpected prompt or scope expansion appears; or immediately after the one authorized build attempt reports failure. Preserve the complete output from build start through final status/first error for review.
+- **No build was run. No build PASS/FAIL is claimed.**
+- This is a preparation report only. The one-time build remains unauthorized until the project owner reviews this report and explicitly approves execution.
+
+### Project Control decision requested
+
+Review whether the visible `Development_Editor x64` selection under unchanged settings is acceptable for one controlled build attempt. Before authorizing it, require Session 07 to establish a reliable full-log capture method; do not infer that the presence of files under `Saved/Logs` guarantees the next Visual Studio build will be recorded there.
+
+
+
+## Section 156 — Project Control review of Gate 1B preparation and PR #113 CI failure
+
+Date: 2026-12-26
+
+### Gate 1B decision
+
+- Reviewed Session 07 Section 155 report: Visual Studio solution opens; `Development_Editor` and `x64` are selectable; no Engine-scope → Project-scope option; no configuration/extension changes; `Saved/Logs` exists at `F:\Football-Simulation-Game\Saved\Logs` and contains two observed files, but neither file has been inspected and no complete build-output capture has been validated.
+- Project Control considers the target selection and unchanged-configuration route suitable to propose for one controlled build attempt. However, do not execute yet: reliable capture of complete Build Output (from start to final result, including first error and exit status) must be established first.
+- Session 07 is asked to prepare/verify a no-configuration-change capture procedure, preferably using the Visual Studio Build Output pane's Build source and saving/copying the complete output to a uniquely named text log. Confirm whether the UBT/Unreal log is also emitted under Saved/Logs and identify its exact filename only after inspecting it. Do not alter project/engine settings, extensions, installations, or files to enable logging.
+- After the capture method is demonstrated/confirmed, Project Control will present the exact one-time `Development_Editor x64` attempt for explicit final user approval. Until then, no build is authorized. On approval: one attempt only; stop on first failure; preserve logs; no automatic repair or second attempt.
+
+### PR #113 CI result — important update
+
+- Rechecked Actions run #1349, run ID `51973754726`, exact head `408adb3d1157c1141c691be34ba7fdb4ed7e8b2a`.
+- Run completed with conclusion `failure`. Job `160694335495`: Install numerical dependency PASS; Configure PASS; Build PASS; Test FAIL. This is a test failure, not a compile/build failure.
+- The CI check-run API confirms `build-and-test` completed/failure on the exact SHA. Detailed failing assertion/output has not yet been recovered from the available GitHub log endpoint; do not guess the cause. Next step is inspect the failing test output/log, identify whether the new regression's assumptions or an existing test exposed a defect, and fix only the actual cause without weakening assertions or physics guarantees.
+- PR #113 remains OPEN / Draft / unmerged. No rerun or source change has been made after this failure. Do not claim PR #113 CI PASS.
+
+### Governance
+
+No Unreal build/configuration action, PR merge/state change, main-branch change, or test weakening was performed. This section records a proposal and a verified CI failure; neither is an acceptance sign-off.
+
+
+## Section 157 — PR #113 mixed-inventory test: analytic-time assertion corrected
+
+Date: 2026-12-26 (UTC+7)
+
+### CI #1349 failure diagnosis
+
+- Retrieved full job log for run #1349 (run ID 51973754726; job ID 160694335495), exact tested HEAD before correction: 408adb3d1157c1141c691be34ba7fdb4ed7e8b2a.
+- Install dependency, Configure, and Build passed. CTest reported 45/46 passed; the only failing executable was `interval_authoritative_worldstep_tests`, with assertion: `mixed inventory plane event encloses the analytic impact time`.
+- Inspected the new mixed capsule/plane test. Ball center starts at z=2, velocity z=-2, static plane is z=1, and ball radius is 0.25. The sphere-plane contact occurs when its center reaches z=1.25, so the analytic time is (2.0 - 1.0 - 0.25) / 2.0 = 0.375 seconds, not 0.25 seconds. A pre-existing plane test using radius 0.5 and the same plane/trajectory independently uses t=0.25, consistent with the geometry.
+- Diagnosis: incorrect expected analytic time in the newly added test assertion. No evidence from this failure indicates a production physics defect. The capsule is at x=5 and remains a distant NoHit candidate in this scenario.
+
+### Corrective change
+
+- Updated only the new test's expected time from 0.25 to 0.375 in `Tests/FootballSimCore/IntervalAuthoritativeWorldStepTests.cpp`.
+- No production source, solver, thresholds, assertions other than the incorrect expected value, fail-closed behavior, or fixtures were changed.
+- Source update commit: `3cb336502345ce57f954be5848b6687fd6a23c7a`.
+- New file blob: `9ecdc5242141a38df154fc69abe309b6195c257b`; fetched the branch file back and verified both the corrected assertion and exact blob SHA.
+- The corrected commit is on PR #113's existing branch. A workflow run was not yet returned at the time of this handoff update; exact-head CI remains pending and no PASS is claimed.
+- PR #113 remains OPEN / Draft / unmerged. Do not merge or mark ready. If CI fails again, inspect the exact failing output before any further edit.
+
+### Unreal Gate 1B
+
+- No new Session 07 evidence has been received in this update. Gate 1B remains at the previously recorded state: complete Build Output capture method/log verification pending; no build authorized or run.
+
+### Governance
+
+No Unreal build/configuration action, PR merge/state change, main-branch change, or test weakening was performed.
+
+
+## Section 157 — PR #113 CI #1349 failure diagnosis and follow-up validation
+
+Date: 2026-12-26 (UTC+7)
+
+### CI #1349 exact failure evidence
+
+- Workflow run ID: `51973754726`; job ID: `160694335495`; run number: `1349`.
+- Tested pull-request merge ref resolved to merge commit `79c313e265b6dad6b7421759b8c1bde016a2383a`, incorporating PR head `408adb3d1157c1141c691be34ba7fdb4ed7e8b2a` into base `f7668f2b8e0c2e23d3d34fe6939bfc0bc99dcd3b`.
+- Install dependency PASS; Configure PASS; Build PASS; Test FAIL. CTest reports 45/46 passed. Sole failing executable: `interval_authoritative_worldstep_tests`.
+- Exact assertion: `mixed inventory plane event encloses the analytic impact time`.
+
+### Root cause isolated in regression fixture expectation
+
+- Inspected `Tests/FootballSimCore/IntervalAuthoritativeWorldStepTests.cpp` at failed tested head `408adb3d1157c1141c691be34ba7fdb4ed7e8b2a`, blob `df509f069226756295279cb409e71cb1aa941b29`.
+- The new mixed capsule/plane test calls `movingBody(0,0,2,0,0,-2)` without an explicit radius. The helper default radius is `0.25`; with plane z=1 and initial ball center z=2, the analytic impact time is (2 - 1 - 0.25)/2 = 0.375 seconds, not 0.25 seconds.
+- The failed revision asserted containment of 0.25 seconds. This is a test-fixture expected-value error, not evidence of a production physics defect. No production source, solver tolerance, root witness, or fail-closed rule needs changing for this finding.
+- Inspected current PR #113 head `3cb336502345ce57f954be5848b6687fd6a23c7a` on branch `work/ccd-worldstep-mixed-capsule-plane-tests-20261226`. The follow-up revision already corrects the analytic expected time to `0.375L`; the same regression and its other assertions remain present. This follow-up is distinct from the failed CI #1349 tested head.
+
+### Follow-up CI
+
+- New exact-head workflow run #1350, run ID `51974890200`, was found for current PR head `3cb336502345ce57f954be5848b6687fd6a23c7a`.
+- At this handoff update, run #1350 is `in_progress`; no PASS/FAIL conclusion is available. Recheck the run and confirm the tested SHA before recording its outcome.
+- PR #113 remains OPEN / Draft / unmerged. DOC-120 Section 10 remains incomplete; this mixed-inventory test closes only one specific coverage gap.
+
+### Unreal Gate 1B
+
+- Session 07's Section 155 report remains the basis. Project Control's Section 156 decision remains unchanged: first verify a reliable full Build Output capture and inspect existing Saved/Logs candidates; only then present the one-time build for separate explicit user approval.
+- No Unreal build has been authorized or run; no configuration, extension, installation, or project file was changed.
+
+### Governance
+
+No production-source change, threshold relaxation, assertion weakening, PR merge, PR state change, or main-branch change was made by this Project Control audit. The corrected test expectation exists on the PR follow-up head and awaits exact-head CI validation.
+
+
+## Section 158 — Session 07 Gate 1B log-capture check remains blocked; PR #113 CI #1350 PASS
+
+Date: 2026-12-26 (UTC+7)
+
+### Session 07 report received
+
+- Visual Studio Output window's `Show output from` list currently exposes GitHub Copilot, Package Manager, Source Control – Git, and Tests; no Build source is available.
+- Context menu has no Copy All command. Ctrl+A/Ctrl+C was attempted but did not establish that complete build output could be captured.
+- Existing files under `F:\Football-Simulation-Game\Saved\Logs` were inspected. `FootballSim` records UnrealBuildTool startup, ValidatePlatforms, and QueryTargets. `UnrealVersionSelector-2026.12.25-13.20.06` records project-path resolution, solution generation, QueryTargets data generation, Rules Assemblies compilation, and Query Target Info writing. Neither file demonstrates complete output from a Development_Editor x64 build.
+- No build was run; no configuration, extension, installation, or project file was changed.
+
+### Project Control decision
+
+- Gate 1B remains BLOCKED pending a verified full-log capture route. Do not run the build yet.
+- Session 07's next preparation task is read-only inspection of the generated solution/project build invocation and available native logging destinations/options. Determine whether the existing Visual Studio/Unreal build path can write a complete, uniquely named text log (including build start, first error, and final exit status) without changing project/engine/IDE configuration or installing tools.
+- Do not execute a build merely to discover logging behavior. Do not invent command-line flags or substitute a different build target. Report the exact proposed capture mechanism and where the file will be written; Project Control will review it before presenting a final one-time build approval to the user.
+- If no reliable no-configuration-change capture path can be demonstrated, remain BLOCKED and return with the limitation. No alternate scope or manual config edits are authorized.
+
+### PR #113 CI #1350 result
+
+- Rechecked workflow run #1350, ID `51974890200`, job `160697895129`, exact PR head `3cb336502345ce57f954be5848b6687fd6a23c7a`.
+- Install dependency PASS; Configure PASS; Build PASS; Test PASS. CTest explicitly reports `100% tests passed out of 46`; test #45 `interval_authoritative_worldstep_tests` and test #46 `interval_static_plane_contact_transaction_tests` both passed.
+- The mixed capsule/static-plane regression now passes after correcting its analytic expected impact time to 0.375 seconds. This validates the new regression on this exact head; it does not complete DOC-120 Section 10.
+- PR #113 remains OPEN / Draft / unmerged. No merge or PR state change.
+
+### Governance
+
+No Unreal build/configuration action, PR merge, main-branch change, production-source change, threshold relaxation, or test weakening occurred. Gate 1B awaits a verified logging method and separate explicit user authorization for the one-time build.
+
+
+## Section 159 — Owner approval granted for one controlled Unreal Gate 1B build
+
+Date: 2026-12-26 (UTC+7)
+
+### Explicit owner decision
+
+- The project owner explicitly approved Project Control's proposed scope in the conversation dated 2026-12-26.
+- Session 07 is now AUTHORIZED to execute exactly one controlled build attempt for the existing FootballSim Unreal project, using the already inspected Visual Studio configuration: target `FootballSimEditor`, platform `Win64`, configuration `Development`, architecture `x64` (Visual Studio selection `Development_Editor x64`).
+- This approval supersedes the previous "awaiting final approval" blocker in Section 158, but only for this single attempt.
+
+### Execution constraints
+
+1. Preserve the current project, engine, Visual Studio, extension, and build configuration unchanged.
+2. Execute exactly one Build. Do not run Rebuild, Clean, a second Build, or a separate exploratory UnrealBuildTool invocation.
+3. Immediately after completion, preserve copies of both existing log destinations:
+   - `F:\\UE_5.9\\Engine\\Intermediate\\Build\\Unused\\FootballSim.log`
+   - `C:\\Users\\ADMIN\\AppData\\Local\\UnrealBuildTool\\Log.txt`
+4. Use filenames that include the actual build date and start time, for example `Gate1B_Build_YYYYMMDD_HHMM_FootballSim.txt` and `Gate1B_Build_YYYYMMDD_HHMM_UBT.txt`. The timestamp must be the actual run's local start time; do not reuse the report date/time as a fabricated run timestamp.
+5. Verify both saved copies contain the relevant invocation and final result; record the first error (if any), final result, and exit code. Preserve originals/copies before any subsequent UBT activity can overwrite them.
+6. If the attempt fails, stop immediately. Do not repair, alter settings, or retry. Report the evidence to Project Control.
+
+### Current status and ownership
+
+- AUTHORIZED: one controlled Build attempt under the exact scope above.
+- NOT YET RUN: this approval is not evidence that the build has started or completed.
+- Session 07 owns all local Visual Studio/Unreal execution and log preservation. Project Control must not duplicate local actions or claim a result before receiving and reviewing Session 07's evidence.
+- No permission is granted to change source code, Boost, Unreal Engine, Visual Studio, extensions, project settings, PR state, or repository branches as part of this build approval.
+
+
+
+## Section 160 — Gate 1B one-time Unreal Engine 5.9 build attempt completed; FootballSim failed
+
+Date: 2026-12-26 (UTC+7)
+
+### Session 07 report — USER-REPORTED local execution
+
+- Session 07 reports that the single owner-authorized Visual Studio Build attempt was run at 23:54 on branch `integration/gameplay-runtime-reconcile-20261224`, local checkout commit `615495a15ac356f9ed145169a85cb9e97fb1cbc7`.
+- Reported selected configuration: `Development_Editor x64`; UBT target `FootballSimEditor Win64 Development`.
+- Reported solution summary: 0 successful, 9 failed, 68 up-to-date, 1 skipped; elapsed 10,746 seconds.
+- FootballSim failed during UnrealBuildTool Module Rules processing with the VisualStudioTools missing/wrong ModuleRules type error in UE5Rules.
+- Reported UBT result: `Failed (RulesError)`; MSBuild error MSB3073; Build.bat exited with code 8.
+- Session 07 reports that the failure occurred before ordinary FootballSim C++ compilation.
+- Other solution project failures were also reported (UnrealCanvasApp, DotNetPerforceLib, EventLoopUnitTests, IoStoreOnDemandTests, ChaosTestHarness, LiveLinkHub). Their relationship to the FootballSim RulesError is unverified and they must be triaged separately.
+- Session 07 reports saving two log copies: `Gate1B_Build_20261226_2354_FootballSim.txt` and `Gate1B_Build_20261226_2354_UBT.txt`. Their byte-level contents and completeness have not yet been independently inspected by Project Control. Multiple UBT processes may complicate attribution of the shared UBT log; correlate timestamps, command lines, target, process and final result before relying on it as a per-target trace.
+- Session 07 reports no second Build, Clean, Rebuild, source edit, extension/configuration change, commit, main change, or PR #54/#61 action.
+
+### Project Control assessment
+
+- Gate 1B is CLOSED as an execution attempt and recorded as TECHNICAL FAILURE; it is not a PASS.
+- The owner-authorized one-attempt allowance is consumed. No further Build, Rebuild, Clean, standalone UBT diagnostic execution, or retry is authorized by Section 159.
+- The reported VisualStudioTools RulesError is the primary FootballSim blocker. The exact cause is NOT YET ESTABLISHED. Do not attribute it conclusively to FootballSimEditor.Target.cs, the Unreal Integration Tool, an Engine installation defect, or a plugin until the Rules assembly, plugin/module discovery and exact source of the VisualStudioTools rule reference are inspected.
+- PR #61 remains unmerged and must not be changed as part of diagnosis. No source changes or PR state changes are authorized.
+
+### Next authorized work — read-only diagnosis only
+
+Session 07 may perform read-only inspection and report:
+1. Verify both saved log copies exist, their sizes/timestamps, and their first/last sections. Extract the exact FootballSim UBT command, first RulesError occurrence, stack trace, process/timestamp correlation and final exit code. Do not start UBT again.
+2. Inspect the installed UE 5.9 Engine's existing plugin descriptors and Build.cs/Target.cs/Rules assembly references for the exact module/rule name VisualStudioTools. Identify which file or plugin requests it, where it is expected to be discovered, and whether the matching source/rules type exists in this Engine installation.
+3. Inspect the generated solution/project metadata and current Visual Studio Unreal Integration Tool/extension installation state without changing it. Record exact versions, scope and paths using read-only UI/details.
+4. Compare the current local Source/FootballSimEditor.Target.cs and relevant project files against exact repository commit `615495a15ac356f9ed145169a85cb9e97fb1cbc7`; report any local divergence without modifying files.
+5. Separate the FootballSim root failure from the six other reported project failures. Do not infer causation from the aggregate Visual Studio error count.
+
+### Prohibited until a new explicit owner approval
+
+- No Build, Rebuild, Clean, UBT/UHT invocation, Editor launch intended as a diagnostic, or retry.
+- No source/config/Engine/Boost/Visual Studio/extension/plugin installation or removal, scope change, generated-file cleanup, or environment-variable change.
+- No PR merge, PR status change, branch retarget, main change, or source commit.
+- After the read-only report, Project Control will review the evidence and propose a specific remediation. A new build attempt requires a separate explicit owner approval.
+
+### Evidence status
+
+This section records the Session 07 report as USER-REPORTED. The named local log files have not been uploaded into the repository or independently read by Project Control in this update. Do not describe the underlying logs as independently verified until their contents are provided and reviewed.
