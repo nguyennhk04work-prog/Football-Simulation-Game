@@ -1148,3 +1148,51 @@ This entry records exact CI failures and the post-contact tangency diagnosis. It
 6. Do not claim WorldStep acceptance or full CCD completion.
 
 This entry records a successful handoff reload and reconciled CI evidence only; no code changes or owner acceptance are claimed.
+
+---
+
+## 36. PR #111 — POST-CONTACT SEPARATION CERTIFICATE: PROOF CONTRACT REFINED (2026-12-26, UTC+7)
+
+### 36.1 Live state and exact-head CI log reinspection
+- Re-read the complete Continuity Rules and complete Master Handoff before continuing; current Continuity Rules blob remains `caa9dbcbecd40e6c4157661de5a565aeffdc57f5`.
+- Reconciled PR #111: OPEN / Draft / unmerged; head branch `work/ccd-interval-worldstep-coordinator-20261226`, exact HEAD `0263e207186366e74092f3bf0c44b4e08be7c811`; base branch `work/ccd-repeated-contact-worldstep-contract-20261226`, base SHA `95f5b3fabd366ce18e6f5867755a3cb45486fdd3`.
+- Exact-head pull_request workflow run #1254 / ID `51917446936`, job `160516546433`: Configure PASS, Build PASS, CTest FAIL (45/46); only `interval_authoritative_worldstep_tests` failed. The log was fetched and inspected, not inferred from summary alone.
+- Capsule failure log confirms: one event committed at elapsed `[0.75,0.75]`; remaining horizon `[0.25,0.25]`; post-response Body feature polynomial at normalized time zero has clearance `[-2.00001e-12, 2.00001e-12]`; subsequent query remains Uncertain. Aggregate root diagnostic on the post-contact query is Uncertain at the zero boundary. This is not a failure to find the first impact; it is failure to prove the open post-contact horizon.
+- Plane failure log independently confirms: one event committed at elapsed `[0.75,0.75]`; remaining `[0.25,0.25]`; post-impact plane query remains Uncertain. The two scenarios are separate proof obligations.
+- No newer workflow run was returned for exact HEAD `0263e207186366e74092f3bf0c44b4e08be7c811` at this reconciliation.
+
+### 36.2 Refined sufficient proof contract — DESIGN ONLY, NOT IMPLEMENTED OR APPROVED
+A coordinator-scoped post-contact certificate may prove a collider clear for the exact open remaining horizon without weakening the generic CCD adapter. It must be bound to:
+- ball ID and exact collider ID/type;
+- committed event identity, event-time enclosure and contact geometry;
+- post-response ball state enclosure and, for capsule, post-response player/capsule state;
+- collider geometry/radii, fixed separating-direction enclosure and motion model;
+- exact remaining-horizon interval.
+
+Use one fixed separating vector enclosure `n` derived from the committed contact frame. It need not be assumed exactly unit length: compute an outward-safe upper bound `N_hi` on its norm and require a positive lower bound on its norm so a zero/degenerate direction is rejected. The vector is fixed for this proof horizon; it is not recomputed as a time-varying normal. If its orientation or enclosure cannot be certified, return Uncertain.
+
+For each support point `q_i`, define the signed support clearance:
+`g_i(t) = n · (p_ball(t) - q_i(t)) - (r_ball + r_collider) * ||n||`.
+Use interval lower/upper bounds with outward-safe arithmetic. At the post-response boundary require `lower(g_i(0)) >= 0`. Let `v_n,i` and `a_n,i` be interval enclosures of projected relative velocity and acceleration. With `T_hi` the upper bound of the remaining horizon, a sufficient strict-monotonicity condition is:
+`lower(v_n,i) + min(0, lower(a_n,i) * T_hi) > 0`.
+This lower-bounds the projected clearance derivative over the entire horizon. Combined with nonnegative boundary clearance, it proves strictly positive support clearance for every `t > 0` through the remaining horizon. All products, dot products and norm bounds must be outward-safe; if the derivative lower bound is zero or negative, the proof is inconclusive.
+
+### 36.3 Collider-specific obligations
+- Static plane: one plane support offset and the ball's post-response state. The plane is static; projected relative velocity/acceleration come from the ball motion model. The plane normal/orientation and signed side must be certified.
+- Translating capsule: apply the support proof independently to both segment endpoints using the same fixed `n`, relative ball-minus-capsule translation velocity and certified acceleration bounds. If both endpoint projections are strictly separated by at least the combined radius support, every point on the capsule segment is separated because its projection is a convex combination of endpoint projections. This is sufficient but conservative; it does not solve general capsule re-contact or feature transitions.
+- The capsule proof must additionally establish the segment is rigidly translating over the exact horizon and that the linked body's motion model supports the stated relative bounds. Unsupported deformation/rotation or ambiguous feature/contact frame => Uncertain.
+
+### 36.4 Invalidation and fail-closed rules
+- Certificate validity is limited to the exact collider, exact post-response state enclosure and exact remaining horizon it was constructed for.
+- Any later committed event, changed ball/collider state, geometry/radius, velocity/acceleration model, contact frame or horizon invalidates it; a fresh proof is required.
+- It may suppress only the already-certified collider's repeated boundary query for that exact horizon. Every other eligible collider remains queried and aggregated on every free-flight segment.
+- Negative initial support clearance, degenerate/uncertified direction, unbounded or unsupported acceleration, nonpositive derivative lower bound, possible re-contact, uncertain capsule endpoint/feature state, or any interval arithmetic failure => Uncertain.
+- No epsilon displacement, representative scalar TOI, midpoint state, velocity-sign-only shortcut, or global adapter-contract weakening. No default probe-policy change.
+
+### 36.5 Next action
+1. Inspect the exact interval vector/norm/arithmetic primitives and contact-normal construction to determine whether the fixed-direction and outward norm bounds can be implemented without unsound assumptions.
+2. Write focused pure proof-contract tests first: static plane separating bounce; capsule endpoint support separation; zero/negative derivative rejection; negative boundary-clearance rejection; uncertain/degenerate normal rejection; later-state/horizon mismatch invalidation.
+3. Only if those tests establish a sound sufficient subset, implement coordinator-local certificate storage/consumption and add end-to-end regressions for the current capsule and plane scenarios.
+4. Re-run exact-head CI and inspect full logs. Keep PR #111 Draft/open/unmerged; no merge, main write, force-push, branch deletion or history rewrite.
+
+This entry records a refined mathematical design and exact CI log reinspection only. No code change, certificate implementation, CTest pass, WorldStep acceptance or owner approval is claimed.
