@@ -397,9 +397,13 @@ CertifiedCCDResult queryCertifiedAcceleratedSphereAgainstTranslatingCapsule(
             if (!centerMotion || !capsuleStartAtContact || !capsuleEndAtContact)
                 return uncertainResult();
 
+            const bool exactPointCapsule =
+                startCapsule.segmentStart.x == startCapsule.segmentEnd.x &&
+                startCapsule.segmentStart.y == startCapsule.segmentEnd.y &&
+                startCapsule.segmentStart.z == startCapsule.segmentEnd.z;
             const auto intervalGeometry = detail::encloseSphereCapsuleContactGeometry(
                 centerMotion->position, *capsuleStartAtContact, *capsuleEndAtContact,
-                *capsuleRadiusInterval);
+                *capsuleRadiusInterval, exactPointCapsule);
             if (!intervalGeometry) return uncertainResult();
 
             return {CCDQueryStatus::Hit, CertifiedSweptSphereHit{
