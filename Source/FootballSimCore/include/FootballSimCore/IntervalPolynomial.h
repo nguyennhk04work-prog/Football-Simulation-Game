@@ -1,6 +1,7 @@
 #pragma once
 
 #include "FootballSimCore/IntervalArithmetic.h"
+#include "FootballSimCore/ExactDyadic.h"
 
 #include <array>
 #include <optional>
@@ -8,6 +9,44 @@
 namespace footballsim::detail {
 
 using IntervalPolynomial = std::array<NumericInterval, 5>;
+
+// Exact sign evaluation for point-valued coefficients and a point argument.
+// If any coefficient is an interval rather than a point, or the bounded exact
+// arithmetic budget is exceeded, no sign is claimed.
+[[nodiscard]] inline std::optional<int> evaluatePolynomialPointExactSign(
+    const IntervalPolynomial& coefficients,
+    long double x,
+    const numerics::ResourceLimits& limits = {}) {
+    using numerics::ExactDyadic;
+    using numerics::fromLongDoubleExact;
+    using numerics::multiplyExact;
+    using numerics::addExact;
+
+    const auto exactX = fromLongDoubleExact(x, limits);
+    if (!exactX.hasValue()) return std::nullopt;
+
+    auto exactResult = fromLongDoubleExact(coefficients[4].lower, limits);
+    if (!exactResult.hasValue() ||
+        coefficients[4].lower != coefficients[4].upper) return std::nullopt;
+
+    for (int i = 3; i >= 0; --i) {
+        const auto& coefficient = coefficients[static_cast<std::size_t>(i)];
+        if (!coefficient.isValid() || coefficient.lower != coefficient.upper) {
+            return std::nullopt;
+        }
+        const auto exactCoefficient = fromLongDoubleExact(coefficient.lower, limits);
+        if (!exactCoefficient.hasValue()) return std::nullopt;
+
+        const auto product = multiplyExact(exactResult.value, exactX.value, limits);
+        if (!product.hasValue()) return std::nullopt;
+        exactResult = addExact(product.value, exactCoefficient.value, limits);
+        if (!exactResult.hasValue()) return std::nullopt;
+    }
+
+    if (exactResult.value.significand < 0) return -1;
+    if (exactResult.value.significand > 0) return 1;
+    return 0;
+}
 
 // Horner enclosure for a polynomial of degree at most four.
 // Coefficients are stored in ascending power order: c[0] + c[1]x + ... + c[4]x^4.

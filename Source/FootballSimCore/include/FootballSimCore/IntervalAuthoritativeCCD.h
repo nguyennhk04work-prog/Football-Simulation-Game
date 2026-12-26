@@ -1,0 +1,181 @@
+#pragma once
+
+#include "FootballSimCore/IntervalAuthoritativeBodyState.h"
+#include "FootballSimCore/IntervalRootIsolation.h"
+
+#include <optional>
+
+namespace footballsim::detail {
+
+struct IntervalPlaneState {
+    IntervalVector3 normal{};
+    NumericInterval offset{};
+
+    [[nodiscard]] bool isValid() const noexcept {
+        return normal.isValid() && offset.isValid();
+    }
+};
+
+enum class IntervalCCDStatus { Hit, NoHit, Uncertain, InvalidInput };
+
+struct IntervalPlaneCCDResult {
+    IntervalCCDStatus status{IntervalCCDStatus::Uncertain};
+    NumericInterval normalizedTime{};
+    NumericInterval physicalTime{};
+    IntervalAuthoritativeBodyState impactState{};
+};
+
+// Certified accelerated sphere-vs-plane query. All initial state, plane,
+// radius, and duration quantities remain intervals. A hit is returned only
+// with an isolated TOI bracket and a propagated impact-state enclosure.
+// No midpoint or scalar projection is produced; unresolved cases fail closed.
+[[nodiscard]] inline IntervalPlaneCCDResult queryIntervalSphereAgainstPlane(
+    const IntervalAuthoritativeBodyState& sphere,
+    const IntervalPlaneState& plane,
+    const NumericInterval& durationSeconds) noexcept {
+    IntervalPlaneCCDResult result{};
+    if (!intervalEnvironmentSupported() || !sphere.isValid() ||
+        !plane.isValid() || !durationSeconds.isValid() ||
+        durationSeconds.lower < 0.0L) {
+        result.status = IntervalCCDStatus::InvalidInput;
+        return result;
+    }
+
+    const auto nx2 = intervalMultiply(plane.normal.x, plane.normal.x);
+    const auto ny2 = intervalMultiply(plane.normal.y, plane.normal.y);
+    const auto nz2 = intervalMultiply(plane.normal.z, plane.normal.z);
+    const auto xy = nx2 && ny2 ? intervalAdd(*nx2, *ny2) : std::nullopt;
+    const auto normSquared = xy && nz2 ? intervalAdd(*xy, *nz2) : std::nullopt;
+    const auto norm = normSquared ? intervalSqrt(*normSquared) : std::nullopt;
+    if (!norm || norm->lower <= 0.0L) {
+        result.status = IntervalCCDStatus::Uncertain;
+        return result;
+    }
+
+    const auto dot = [](const IntervalVector3& a,
+                        const IntervalVector3& b) -> std::optional<NumericInterval> {
+        const auto x = intervalMultiply(a.x, b.x);
+        const auto y = intervalMultiply(a.y, b.y);
+        const auto z = intervalMultiply(a.z, b.z);
+        const auto xySum = x && y ? intervalAdd(*x, *y) : std::nullopt;
+        return xySum && z ? intervalAdd(*xySum, *z) : std::nullopt;
+    };
+    const auto radiusSupport = intervalMultiply(sphere.radius, *norm);
+    const auto positionProjection = dot(plane.normal, sphere.motion.position);
+    const auto velocityProjection = dot(plane.normal, sphere.motion.velocity);
+    const auto accelerationProjection = dot(plane.normal, sphere.acceleration);
+    const auto positionMinusOffset = positionProjection
+        ? intervalSubtract(*positionProjection, plane.offset) : std::nullopt;
+    const auto clearance = positionMinusOffset && radiusSupport
+        ? intervalSubtract(*positionMinusOffset, *radiusSupport) : std::nullopt;
+    if (!clearance || !velocityProjection || !accelerationProjection) {
+        result.status = IntervalCCDStatus::Uncertain;
+        return result;
+    }
+
+    if (clearance->upper < 0.0L || clearance->containsZero()) {
+        result.status = IntervalCCDStatus::Uncertain;
+        return result;
+    }
+    if (durationSeconds.upper == 0.0L) {
+        result.status = IntervalCCDStatus::NoHit;
+        return result;
+    }
+
+    const auto linear = intervalMultiply(*velocityProjection, durationSeconds);
+    const auto durationSquared = intervalMultiply(durationSeconds, durationSeconds);
+    const auto half = makeInterval(0.5L, 0.5L);
+    const auto halfAcceleration = half
+        ? intervalMultiply(*accelerationProjection, *half) : std::nullopt;
+    const auto quadratic = durationSquared && halfAcceleration
+        ? intervalMultiply(*durationSquared, *halfAcceleration) : std::nullopt;
+    if (!linear || !quadratic) {
+        result.status = IntervalCCDStatus::Uncertain;
+        return result;
+    }
+
+    const IntervalPolynomial polynomial{{
+        *clearance, *linear, *quadratic,
+        NumericInterval{0.0L, 0.0L}, NumericInterval{0.0L, 0.0L}
+    }};
+    const auto root = isolateEarliestPolynomialRoot(
+        polynomial, {0.0L, 1.0L}, {4096U, 80U, 1.0e-12L, true});
+    if (root.status == RootIsolationStatus::NoRoot) {
+        result.status = IntervalCCDStatus::NoHit;
+        return result;
+    }
+    if (root.status != RootIsolationStatus::RootBracket) {
+        result.status = IntervalCCDStatus::Uncertain;
+        return result;
+    }
+
+    const auto normalized = makeInterval(root.lower, root.upper);
+    const auto physical = normalized
+        ? intervalMultiply(*normalized, durationSeconds) : std::nullopt;
+    const auto impact = physical
+        ? advanceIntervalAuthoritativeBody(sphere, *physical) : std::nullopt;
+    if (!normalized || !physical || !impact) {
+        result.status = IntervalCCDStatus::Uncertain;
+        return result;
+    }
+
+    result.status = IntervalCCDStatus::Hit;
+    result.normalizedTime = *normalized;
+    result.physicalTime = *physical;
+    result.impactState = *impact;
+    return result;
+}
+
+
+struct IntervalSpherePlaneContactGeometry {
+    IntervalVector3 normalFromPlaneToSphere{};
+    IntervalVector3 point{};
+};
+
+// Derive the contact frame at a certified sphere-plane impact. The normal is
+// oriented from the plane (second body) toward the sphere (first body), so an
+// approaching sphere has negative relative normal speed in the impulse API.
+// The contact point and normal remain interval enclosures.
+[[nodiscard]] inline std::optional<IntervalSpherePlaneContactGeometry>
+makeIntervalSpherePlaneContactGeometry(
+    const IntervalAuthoritativeBodyState& impactSphere,
+    const IntervalPlaneState& plane) noexcept {
+    if (!intervalEnvironmentSupported() || !impactSphere.isValid() ||
+        !plane.isValid()) {
+        return std::nullopt;
+    }
+
+    const auto nx2 = intervalMultiply(plane.normal.x, plane.normal.x);
+    const auto ny2 = intervalMultiply(plane.normal.y, plane.normal.y);
+    const auto nz2 = intervalMultiply(plane.normal.z, plane.normal.z);
+    const auto xy = nx2 && ny2 ? intervalAdd(*nx2, *ny2) : std::nullopt;
+    const auto normSquared = xy && nz2 ? intervalAdd(*xy, *nz2) : std::nullopt;
+    const auto norm = normSquared ? intervalSqrt(*normSquared) : std::nullopt;
+    if (!norm || norm->lower <= 0.0L) return std::nullopt;
+
+    const auto ux = intervalDivide(plane.normal.x, *norm);
+    const auto uy = intervalDivide(plane.normal.y, *norm);
+    const auto uz = intervalDivide(plane.normal.z, *norm);
+    if (!ux || !uy || !uz) return std::nullopt;
+
+    const IntervalVector3 unitNormal{*ux, *uy, *uz};
+
+    // Keep the vector operations local to this header: IntervalKinematics
+    // exposes interval components but intentionally has no vector arithmetic
+    // convenience layer.
+    const auto offsetX = intervalMultiply(unitNormal.x, impactSphere.radius);
+    const auto offsetY = intervalMultiply(unitNormal.y, impactSphere.radius);
+    const auto offsetZ = intervalMultiply(unitNormal.z, impactSphere.radius);
+    const auto pointX = offsetX
+        ? intervalSubtract(impactSphere.motion.position.x, *offsetX) : std::nullopt;
+    const auto pointY = offsetY
+        ? intervalSubtract(impactSphere.motion.position.y, *offsetY) : std::nullopt;
+    const auto pointZ = offsetZ
+        ? intervalSubtract(impactSphere.motion.position.z, *offsetZ) : std::nullopt;
+    if (!pointX || !pointY || !pointZ) return std::nullopt;
+
+    const IntervalVector3 contactPoint{*pointX, *pointY, *pointZ};
+    return IntervalSpherePlaneContactGeometry{unitNormal, contactPoint};
+}
+
+}  // namespace footballsim::detail

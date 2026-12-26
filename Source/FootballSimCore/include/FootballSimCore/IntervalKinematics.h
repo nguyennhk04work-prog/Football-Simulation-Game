@@ -78,7 +78,8 @@ encloseSphereCapsuleContactGeometry(
     const IntervalVector3& sphereCenter,
     const IntervalVector3& capsuleStart,
     const IntervalVector3& capsuleEnd,
-    const NumericInterval& capsuleRadius) noexcept {
+    const NumericInterval& capsuleRadius,
+    bool endpointsProvenCoincident = false) noexcept {
     if (!intervalEnvironmentSupported() || !sphereCenter.isValid() ||
         !capsuleStart.isValid() || !capsuleEnd.isValid() ||
         !capsuleRadius.isValid() || capsuleRadius.lower <= 0.0L) {
@@ -96,10 +97,24 @@ encloseSphereCapsuleContactGeometry(
     IntervalVector3 axis{}, relative{};
     NumericInterval* axisOut[] = {&axis.x, &axis.y, &axis.z};
     NumericInterval* relativeOut[] = {&relative.x, &relative.y, &relative.z};
-    const bool pointCapsule =
-        start[0]->lower == end[0]->lower && start[0]->upper == end[0]->upper &&
-        start[1]->lower == end[1]->lower && start[1]->upper == end[1]->upper &&
-        start[2]->lower == end[2]->lower && start[2]->upper == end[2]->upper;
+    // Equal non-point intervals do not prove coincident endpoints: the
+    // interval box permits independent endpoint values. Treat the segment as
+    // degenerate only when all six endpoint coordinates are exact point values.
+    const bool exactPointEnclosures =
+        start[0]->lower == start[0]->upper &&
+        start[1]->lower == start[1]->upper &&
+        start[2]->lower == start[2]->upper &&
+        end[0]->lower == end[0]->upper &&
+        end[1]->lower == end[1]->upper &&
+        end[2]->lower == end[2]->upper &&
+        start[0]->lower == end[0]->lower &&
+        start[1]->lower == end[1]->lower &&
+        start[2]->lower == end[2]->lower;
+    // A caller may provide an independent proof that both endpoints share
+    // the same underlying trajectory (for example, an exactly degenerate
+    // input capsule translated by one common velocity). Equal non-point
+    // interval boxes alone are never sufficient for this opt-in.
+    const bool pointCapsule = exactPointEnclosures || endpointsProvenCoincident;
     std::optional<NumericInterval> segmentSquared = makeInterval(0.0L, 0.0L);
     for (std::size_t i = 0; i < 3; ++i) {
         const auto d = pointCapsule

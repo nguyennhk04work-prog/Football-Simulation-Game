@@ -133,6 +133,177 @@ void testSeparatingAndZeroNormalContactsDoNotApplyImpulse() {
     expect(zeroNormal.status == CertifiedResponseStatus::Uncertain,
            "zero normal cannot certify a collision transition");
 }
+
+void testIntervalContactTransitionAppliesStaticFrictionBranch() {
+    auto first = body(2.0L);
+    first.motion.velocity.y = {1.0L, 1.0L};
+    const auto result = applyIntervalAuthoritativeContactTransition(
+        first, body(0.0L),
+        {{-1.0L, -1.0L}, {0.0L, 0.0L}, {0.0L, 0.0L}},
+        {1.0L, 1.0L}, {0.5L, 0.5L});
+    expect(result.status == CertifiedResponseStatus::Applied,
+           "complete interval contact transition applies normal and static friction response");
+    if (result.status != CertifiedResponseStatus::Applied) return;
+    expect(result.first.motion.velocity.y.contains(0.5L) &&
+           result.second.motion.velocity.y.contains(0.5L),
+           "static friction branch encloses analytic tangential post-impact velocities");
+}
+
+void testIntervalContactTransitionAppliesDynamicFrictionClamp() {
+    auto first = body(2.0L);
+    first.motion.velocity.y = {10.0L, 10.0L};
+    const auto result = applyIntervalAuthoritativeContactTransition(
+        first, body(0.0L),
+        {{-1.0L, -1.0L}, {0.0L, 0.0L}, {0.0L, 0.0L}},
+        {1.0L, 1.0L}, {0.1L, 0.1L});
+    expect(result.status == CertifiedResponseStatus::Applied,
+           "complete interval contact transition applies dynamic Coulomb clamp");
+    if (result.status != CertifiedResponseStatus::Applied) return;
+    expect(result.first.motion.velocity.y.contains(9.8L) &&
+           result.second.motion.velocity.y.contains(0.2L),
+           "dynamic friction branch encloses analytic clamped velocities");
+}
+
+void testAmbiguousFrictionClampFailsWithoutPartialCommit() {
+    auto first = body(2.0L);
+    first.motion.velocity.y = {0.9L, 1.1L};
+    const auto second = body(0.0L);
+    const auto result = applyIntervalAuthoritativeContactTransition(
+        first, second,
+        {{-1.0L, -1.0L}, {0.0L, 0.0L}, {0.0L, 0.0L}},
+        {1.0L, 1.0L}, {0.25L, 0.25L});
+    expect(result.status == CertifiedResponseStatus::Uncertain,
+           "overlapping friction clamp enclosures fail closed");
+    expect(result.first.motion.velocity.x.lower == first.motion.velocity.x.lower &&
+           result.first.motion.velocity.y.upper == first.motion.velocity.y.upper &&
+           result.second.motion.velocity.x.lower == second.motion.velocity.x.lower,
+           "uncertain friction transition returns original states without partial commit");
+}
+
+
+void testFrictionResponseIsInvariantUnderBodyOrderAndNormalReversal() {
+    auto first = body(2.0L);
+    first.motion.velocity.y = {3.0L, 3.0L};
+    auto second = body(0.0L);
+    second.motion.velocity.y = {-1.0L, -1.0L};
+    const IntervalVector3 normal{{-1.0L, -1.0L}, {0.0L, 0.0L}, {0.0L, 0.0L}};
+    const IntervalVector3 reversedNormal{{1.0L, 1.0L}, {0.0L, 0.0L}, {0.0L, 0.0L}};
+
+    const auto forward = applyIntervalAuthoritativeContactTransition(
+        first, second, normal, {1.0L, 1.0L}, {0.1L, 0.1L});
+    const auto reversed = applyIntervalAuthoritativeContactTransition(
+        second, first, reversedNormal, {1.0L, 1.0L}, {0.1L, 0.1L});
+
+    expect(forward.status == CertifiedResponseStatus::Applied &&
+           reversed.status == CertifiedResponseStatus::Applied,
+           "swapping body order and reversing the contact normal preserves certified response");
+    if (forward.status != CertifiedResponseStatus::Applied ||
+        reversed.status != CertifiedResponseStatus::Applied) return;
+    expect(forward.first.motion.velocity.x.lower == reversed.second.motion.velocity.x.lower &&
+           forward.first.motion.velocity.x.upper == reversed.second.motion.velocity.x.upper &&
+           forward.second.motion.velocity.x.lower == reversed.first.motion.velocity.x.lower &&
+           forward.second.motion.velocity.x.upper == reversed.first.motion.velocity.x.upper,
+           "normal response is symmetric under body ordering");
+    expect(forward.first.motion.velocity.y.lower == reversed.second.motion.velocity.y.lower &&
+           forward.first.motion.velocity.y.upper == reversed.second.motion.velocity.y.upper &&
+           forward.second.motion.velocity.y.lower == reversed.first.motion.velocity.y.lower &&
+           forward.second.motion.velocity.y.upper == reversed.first.motion.velocity.y.upper,
+           "friction response is symmetric under body ordering");
+}
+
+std::optional<NumericInterval> squaredInterval(const NumericInterval& value) {
+    if (!value.isValid()) return std::nullopt;
+    const long double lo = value.containsZero()
+        ? 0.0L
+        : std::min(value.lower * value.lower, value.upper * value.upper);
+    const long double hi = std::max(value.lower * value.lower, value.upper * value.upper);
+    return makeInterval(std::max(0.0L, roundDown(lo)), roundUp(hi));
+}
+
+std::optional<NumericInterval> kineticEnergy(
+    const IntervalAuthoritativeBodyState& first,
+    const IntervalAuthoritativeBodyState& second) {
+    const auto one = makeInterval(1.0L, 1.0L);
+    const auto half = makeInterval(0.5L, 0.5L);
+    if (!one || !half || first.inverseMass.lower <= 0.0L ||
+        second.inverseMass.lower <= 0.0L) return std::nullopt;
+
+    const auto firstMass = intervalDivide(*one, first.inverseMass);
+    const auto secondMass = intervalDivide(*one, second.inverseMass);
+    if (!firstMass || !secondMass) return std::nullopt;
+
+    const auto bodyEnergy = [&](const IntervalAuthoritativeBodyState& body,
+                                const NumericInterval& mass)
+        -> std::optional<NumericInterval> {
+        const auto vx2 = squaredInterval(body.motion.velocity.x);
+        const auto vy2 = squaredInterval(body.motion.velocity.y);
+        const auto vz2 = squaredInterval(body.motion.velocity.z);
+        const auto xy = vx2 && vy2 ? intervalAdd(*vx2, *vy2) : std::nullopt;
+        const auto xyz = xy && vz2 ? intervalAdd(*xy, *vz2) : std::nullopt;
+        const auto massSpeed = xyz ? intervalMultiply(mass, *xyz) : std::nullopt;
+        return massSpeed ? intervalMultiply(*half, *massSpeed) : std::nullopt;
+    };
+    const auto firstEnergy = bodyEnergy(first, *firstMass);
+    const auto secondEnergy = bodyEnergy(second, *secondMass);
+    return firstEnergy && secondEnergy
+        ? intervalAdd(*firstEnergy, *secondEnergy) : std::nullopt;
+}
+
+void testElasticImpactEnclosesKineticEnergyConservation() {
+    const auto first = body(2.0L);
+    const auto second = body(0.0L);
+    const auto before = kineticEnergy(first, second);
+    const auto result = applyIntervalAuthoritativeNormalImpulse(
+        first, second,
+        {{-1.0L, -1.0L}, {0.0L, 0.0L}, {0.0L, 0.0L}},
+        {1.0L, 1.0L});
+    const auto after = result.status == CertifiedResponseStatus::Applied
+        ? kineticEnergy(result.first, result.second) : std::nullopt;
+    expect(before && after && before->lower <= after->upper &&
+           after->lower <= before->upper,
+           "elastic impact energy enclosure overlaps the pre-impact energy");
+    expect(before && after && before->contains(2.0L) &&
+           after->contains(2.0L),
+           "elastic impact enclosures contain the analytic total kinetic energy");
+}
+
+void testDynamicFrictionDoesNotIncreaseKineticEnergy() {
+    auto first = body(2.0L);
+    first.motion.velocity.y = {10.0L, 10.0L};
+    const auto second = body(0.0L);
+    const auto before = kineticEnergy(first, second);
+    const auto result = applyIntervalAuthoritativeContactTransition(
+        first, second,
+        {{-1.0L, -1.0L}, {0.0L, 0.0L}, {0.0L, 0.0L}},
+        {1.0L, 1.0L}, {0.1L, 0.1L});
+    const auto after = result.status == CertifiedResponseStatus::Applied
+        ? kineticEnergy(result.first, result.second) : std::nullopt;
+    expect(before && after && after->upper < before->lower,
+           "dynamic friction strictly decreases total kinetic energy for this point fixture");
+    expect(before && after && before->contains(52.0L) &&
+           after->contains(50.04L),
+           "friction energy enclosures contain analytic pre- and post-impact values");
+}
+
+void testZeroFrictionLeavesCertifiedNormalResponseUnchanged() {
+    auto first = body(2.0L);
+    first.motion.velocity.y = {4.0L, 4.0L};
+    const auto second = body(0.0L);
+    const auto result = applyIntervalAuthoritativeContactTransition(
+        first, second,
+        {{-1.0L, -1.0L}, {0.0L, 0.0L}, {0.0L, 0.0L}},
+        {1.0L, 1.0L}, {0.0L, 0.0L});
+    expect(result.status == CertifiedResponseStatus::Applied,
+           "zero friction coefficient retains a valid normal response");
+    if (result.status != CertifiedResponseStatus::Applied) return;
+    expect(result.first.motion.velocity.x.contains(0.0L) &&
+           result.second.motion.velocity.x.contains(2.0L),
+           "zero-friction transition still applies the normal impulse");
+    expect(result.first.motion.velocity.y.contains(4.0L) &&
+           result.second.motion.velocity.y.contains(0.0L),
+           "zero-friction transition leaves tangential velocities unchanged");
+}
+
 }  // namespace
 
 int main() {
@@ -146,6 +317,13 @@ int main() {
     testImmovableSecondBodyReceivesNoVelocityChange();
     testAmbiguousApproachAndInvalidRestitutionFailClosed();
     testSeparatingAndZeroNormalContactsDoNotApplyImpulse();
+    testIntervalContactTransitionAppliesStaticFrictionBranch();
+    testIntervalContactTransitionAppliesDynamicFrictionClamp();
+    testAmbiguousFrictionClampFailsWithoutPartialCommit();
+    testFrictionResponseIsInvariantUnderBodyOrderAndNormalReversal();
+    testElasticImpactEnclosesKineticEnergyConservation();
+    testDynamicFrictionDoesNotIncreaseKineticEnergy();
+    testZeroFrictionLeavesCertifiedNormalResponseUnchanged();
     if (failures != 0) {
         std::cerr << failures << " interval authoritative collision test(s) failed\\n";
         return 1;

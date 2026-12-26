@@ -137,6 +137,17 @@ target_compile_options(interval_authoritative_collision_transition_tests PRIVATE
 add_test(NAME interval_authoritative_collision_transition_tests
     COMMAND interval_authoritative_collision_transition_tests)
 
+add_executable(interval_authoritative_world_state_tests
+    Tests/FootballSimCore/IntervalAuthoritativeWorldStateTests.cpp
+)
+target_link_libraries(interval_authoritative_world_state_tests PRIVATE football_sim_core)
+target_compile_options(interval_authoritative_world_state_tests PRIVATE
+    $<$<CXX_COMPILER_ID:GNU,Clang>:-Wall;-Wextra;-Wpedantic;-Werror;-fno-fast-math;-ffp-contract=off>
+    $<$<CXX_COMPILER_ID:MSVC>:/W4;/WX;/fp:strict>
+)
+add_test(NAME interval_authoritative_world_state_tests
+    COMMAND interval_authoritative_world_state_tests)
+
 # Independent exact-rational oracle for interval arithmetic.
 find_package(Python3 COMPONENTS Interpreter QUIET)
 if(Python3_Interpreter_FOUND)
@@ -384,3 +395,24 @@ target_compile_options(playable_scenario_tests PRIVATE
     $<$<CXX_COMPILER_ID:MSVC>:/W4;/WX>
 )
 add_test(NAME playable_scenario_tests COMMAND playable_scenario_tests)
+
+add_executable(interval_authoritative_ccd_tests
+    Tests/FootballSimCore/IntervalAuthoritativeCCDTests.cpp
+)
+target_link_libraries(interval_authoritative_ccd_tests PRIVATE football_sim_core)
+target_compile_options(interval_authoritative_ccd_tests PRIVATE
+    $<$<CXX_COMPILER_ID:GNU,Clang>:-Wall;-Wextra;-Wpedantic;-Werror>
+    $<$<CXX_COMPILER_ID:MSVC>:/W4;/WX>
+)
+add_test(NAME interval_authoritative_ccd_tests COMMAND interval_authoritative_ccd_tests)
+
+add_executable(interval_sphere_capsule_polynomial_tests
+    Tests/FootballSimCore/IntervalSphereCapsulePolynomialTests.cpp
+)
+target_link_libraries(interval_sphere_capsule_polynomial_tests PRIVATE football_sim_core)
+target_compile_options(interval_sphere_capsule_polynomial_tests PRIVATE
+    $<$<CXX_COMPILER_ID:GNU,Clang>:-Wall;-Wextra;-Wpedantic;-Werror;-fno-fast-math;-ffp-contract=off>
+    $<$<CXX_COMPILER_ID:MSVC>:/W4;/WX;/fp:strict>
+)
+add_test(NAME interval_sphere_capsule_polynomial_tests
+    COMMAND interval_sphere_capsule_polynomial_tests)
