@@ -2603,3 +2603,13 @@ Timestamp: 2026-12-26 16:12 UTC+7. Status: CI run completed FAIL; exact failing 
 - Không thay assertion thành midpoint, không nới tolerance, root width, strict signs, monotonicity, initial clearance hoặc fail-closed. Nếu test oracle sai lần nữa, sửa oracle dựa trên phân tích độc lập; nếu production enclosure thiếu, sửa đúng phép tính interval và thêm regression.
 - Sau khi xác định và sửa, xóa diagnostic logging bằng commit riêng và CI exact HEAD. Giữ Option A interval-authoritative; PR #111 OPEN / Draft / unmerged; không merge, main write, force-push hay retarget. C++ CI không thay Unreal/runtime/acceptance.
 - Status: CI #1307 FAIL (45/46) trên `1600eed...`; test-only diagnostic IMPLEMENTED trên `43be518...`; CI diagnostic PENDING; root cause of second failure UNRESOLVED; acceptance NOT GRANTED.
+
+
+## 97. PR #111 — đã tìm ra nguyên nhân chính xác của Plane interval event-family regression (2026-12-26, UTC+7)
+
+- CI #1308 run `51935011446`, job `160572457588`, exact head `43be5185e0f0d00d69ffe6e36c07e19f4a76f810`: Configure PASS, Build PASS, Test FAIL (45/46). Diagnostic log cho kết quả `event=[0.875,0.875]`, trong khi test oracle tính `analytic=[0.375,0.375]`.
+- Root cause đã xác định chắc chắn từ fixture: test mới ghi plane normal `(0,0,1)` nhưng offset `0`, nghĩa là mặt phẳng thực tế ở z=0, không phải z=1 như comment và oracle giả định. Với sphere radius 0.25, center z=2, vz=-2, mặt phẳng z=0 cho contact tại (2 - 0.25)/2 = 0.875s. Solver trả 0.875s là đúng; oracle 0.375s tương ứng plane z=1. Đây là test fixture sai, không phải production CCD / WorldStep bug.
+- Đã sửa đúng offset của riêng fixture interval-family từ 0 sang 1, giữ analytic extrema `(0.75-r)/(2+r)` và `(0.75+r)/(2-r)`, cập nhật comment, đồng thời xóa diagnostic logging. Không thay production code, tolerance, root policy, strict signs, monotonicity, initial clearance hoặc fail-closed.
+- Fix commit: `b4c85c66bc107aaa734b867d982d414ce816e3d8`; test file blob `45820a6c234e9bbf6776ff5ba603161a2c961f49`. Read-back/CI validation còn phải hoàn tất.
+- GitHub Actions workflow lookup ngay sau commit chưa trả run (empty result); cần poll theo commit/PR để xác nhận CI run được tạo, sau đó chờ Configure/Build/Test. Nếu pass, test oracle và fixture đã được xác minh ở CI; nếu fail, đọc assertion tiếp theo.
+- Status: root cause of CI #1307/#1308 regression CONFIRMED as incorrect test plane offset; fixture corrected; diagnostic removed; CI on corrected exact HEAD PENDING/NOT YET VISIBLE; production code unchanged; PR #111 remains OPEN / Draft / unmerged; acceptance not granted until CI and broader review.
