@@ -19,6 +19,44 @@ struct IntervalSphereCapsuleFeaturePolynomials {
     NumericInterval segmentLengthSquared{};
 };
 
+enum class CapsuleFeatureRegion {
+    CapA,
+    Body,
+    CapB,
+    Uncertain
+};
+
+// Certifies one feature region over the entire normalized-time bracket.
+// Strict inequalities intentionally leave cap/body boundaries unresolved:
+// a bracket touching a feature boundary is not assigned by a representative
+// point. A non-degenerate segment must also be proven by a positive lower bound.
+[[nodiscard]] inline CapsuleFeatureRegion classifyCapsuleFeatureOverBracket(
+    const IntervalSphereCapsuleFeaturePolynomials& polynomials,
+    const NumericInterval& normalizedTimeBracket) noexcept {
+    if (!normalizedTimeBracket.isValid() ||
+        !polynomials.segmentLengthSquared.isValid() ||
+        polynomials.segmentLengthSquared.lower <= 0.0L) {
+        return CapsuleFeatureRegion::Uncertain;
+    }
+    const auto projection = evaluatePolynomialInterval(
+        polynomials.projection, normalizedTimeBracket);
+    const auto projectionMinusLength = evaluatePolynomialInterval(
+        polynomials.projectionMinusSegmentLengthSquared,
+        normalizedTimeBracket);
+    if (!projection || !projectionMinusLength) {
+        return CapsuleFeatureRegion::Uncertain;
+    }
+    if (projection->upper < 0.0L) return CapsuleFeatureRegion::CapA;
+    if (projection->lower > 0.0L &&
+        projectionMinusLength->upper < 0.0L) {
+        return CapsuleFeatureRegion::Body;
+    }
+    if (projectionMinusLength->lower > 0.0L) {
+        return CapsuleFeatureRegion::CapB;
+    }
+    return CapsuleFeatureRegion::Uncertain;
+}
+
 namespace interval_capsule_polynomial_detail {
 
 [[nodiscard]] inline bool exactZero(const NumericInterval& value) noexcept {
