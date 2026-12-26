@@ -383,12 +383,6 @@ void testPlaneIntervalEventFamilyWithIntervalDuration() {
         {0.0L, 0.0L}
     }};
 
-    const auto intervalQuery = queryIntervalSpherePlaneColliderCandidate(
-        1,  90, ball, input.planes[0].plane, input.durationSeconds);
-    const auto lowerQuery = queryIntervalSpherePlaneColliderCandidate(
-        1, 90, ball, input.planes[0].plane, {1.0L, 1.0L});
-    const auto upperQuery = queryIntervalSpherePlaneColliderCandidate(
-        1, 90, ball, input.planes[0].plane, {1.1L, 1.1L});
     const auto result = stepIntervalAuthoritativeWorld(input);
     expect(result.status == IntervalWorldStepStatus::Completed,
            "interval event family completes across an interval-valued world horizon");
