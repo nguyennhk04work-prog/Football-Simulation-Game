@@ -9,6 +9,9 @@ struct IntervalSpherePlaneColliderQuery {
     IntervalColliderQueryResult query{};
     std::optional<IntervalAuthoritativeBodyState> impact{};
     std::optional<IntervalSpherePlaneContactGeometry> contact{};
+    std::optional<IntervalSpherePlaneRootWitness> rootWitness{};
+    std::uint64_t ballId{};
+    IntervalPlaneState planeSnapshot{};
 };
 
 // Adapts the interval-input sphere/plane query to the common collider contract.
@@ -24,6 +27,8 @@ queryIntervalSpherePlaneColliderCandidate(
     const NumericInterval& durationSeconds) noexcept {
     IntervalSpherePlaneColliderQuery result{};
     result.query.colliderId = planeId;
+    result.ballId = ballId;
+    result.planeSnapshot = plane;
 
     if (!intervalEnvironmentSupported()) {
         result.query.status = IntervalColliderQueryStatus::Uncertain;
@@ -62,8 +67,13 @@ queryIntervalSpherePlaneColliderCandidate(
     result.query.candidate = {
         toi.physicalTime, ballId, planeId,
         IntervalWorldContactTarget::StaticPlane};
+    if (!toi.witness) {
+        result.query.status = IntervalColliderQueryStatus::Uncertain;
+        return result;
+    }
     result.impact = toi.impactState;
     result.contact = *contact;
+    result.rootWitness = *toi.witness;
     return result;
 }
 
