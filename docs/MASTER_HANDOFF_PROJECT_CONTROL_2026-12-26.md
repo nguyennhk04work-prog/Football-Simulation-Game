@@ -1525,3 +1525,17 @@ Visual Studio Integration Tool v2.8 was previously reported installed/activated 
 - No gameplay implementation authorized or performed.
 
 END SESSION 07 GATE 0 / GATE 1 ENTRY
+
+
+---
+
+## 46. PROJECT CONTROL REVIEW — SESSION 07 PROPOSED VISUAL STUDIO INTEGRATION SCOPE DIAGNOSTIC (2026-12-26, UTC+7)
+
+- Owner supplied Session 07's proposed single diagnostic action: use the supported Visual Studio Unreal Integration Tool configuration UI to move the integration from Engine scope to Project scope, but only if the installed tool version exposes that choice; then run exactly one `Development_Editor x64` build. No Unreal/Visual Studio reinstall, Boost change or speculative source edit.
+- Project Control review: **APPROVED as a narrowly scoped diagnostic attempt**, subject to recording the original integration configuration, using only the supported UI, and preserving the complete fresh build log. If Project scope is unavailable, do not improvise a manual workaround; report that the option is unavailable and stop for review.
+- The one build attempt must target the reconciled PR #61 source snapshot, HEAD `615495a15ac356f9ed145169a85cb9e97fb1cbc7`, project `F:\\Football-Simulation-Game\\FootballSim.uproject`, target/configuration `FootballSimEditor Win64 Development` / Visual Studio `Development_Editor x64`. Capture the exact command/tool invocation and full output, including the first error and surrounding context.
+- If the build fails, stop after this single attempt. Do not make additional configuration/source/dependency changes until Project Control reviews the new log. If it succeeds, record the actual success evidence before advancing to Gate 2; do not infer runtime or startup-map acceptance from build success.
+- This is diagnostic authorization only. No code implementation, PR modification, merge, main write, architecture change, Boost modification, engine reinstall or startup-map creation is authorized by this entry.
+- Access limitation: Session 07 reports it cannot directly control the owner's Windows desktop in its current chat. Therefore the owner must perform the UI action/build locally (or use an available desktop-control workflow); no action is claimed as already executed.
+- Gate status remains: Gate 0 RECONCILED; Gate 1 BLOCKED pending the one fresh local build; Gate 2 NOT STARTED. Latest known RulesError remains the VisualStudioTools module-rules discovery failure until new evidence supersedes it.
+- Next action: owner/Session 07 performs the supported scope change if available, runs the single build, and supplies the full log plus resulting configuration state. Project Control then diagnoses only from that evidence.
