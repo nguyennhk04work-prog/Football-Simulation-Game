@@ -1081,3 +1081,38 @@ This entry records aggregate feature-domain certification and a newly queued tes
 5. Keep PR #111 Draft/open/unmerged. No main write, merge, force-push, branch deletion or history rewrite.
 
 This entry records a configurable probe path and an end-to-end test attempt only. It does not claim CI success, production default change, completed capsule WorldStep, or owner acceptance.
+
+
+---
+
+## 34. PR #111 — CI #1253/#1254 CONFIRM POST-CONTACT TANGENCY BLOCKER (2026-12-26, UTC+7)
+
+### 34.1 Reconciled repository and CI state
+- Re-read the full Continuity Rules and full Master Handoff before continuing.
+- Live PR #111 remains OPEN / Draft / unmerged. Base branch `work/ccd-repeated-contact-worldstep-contract-20261226`, base SHA `95f5b3fabd366ce18e6f5867755a3cb45486fdd3`; head branch `work/ccd-interval-worldstep-coordinator-20261226`; exact head `0263e207186366e74092f3bf0c44b4e08be7c811`.
+- CI #1253 / run ID `51917435168`, job `160516509156`, tested header commit `bf74ffcb4c3e4ea3661b6b9743e8f5bcefa06ac6`: Configure and Build PASS; CTest FAIL (45/46; only `interval_authoritative_worldstep_tests`).
+- CI #1254 / run ID `51917446936`, job `160516546433`, tested exact current HEAD `0263e207186366e74092f3bf0c44b4e08be7c811`: Configure and Build PASS; CTest FAIL (45/46; only `interval_authoritative_worldstep_tests`).
+- All other 45 tests passed in each run. Neither run is a successful WorldStep validation.
+
+### 34.2 Exact #1254 capsule evidence
+- The end-to-end capsule coordinator now commits exactly one event at elapsed time `[0.75,0.75]`, leaving `[0.25,0.25]` seconds.
+- The subsequent all-collider re-query returns Uncertain for the capsule. Failure-only diagnostics on the committed post-response state report initial capsule feature Body, segment length squared `[4,4]`, and initial body-polynomial clearance `[-2.00001e-12, 2.00001e-12]`.
+- The first event is therefore now found and committed; the remaining blocker is certifying the post-contact open horizon from a boundary/tangency enclosure. It is not evidence that the first impact failed.
+- #1253's earlier header-only commit still failed before committing the capsule event: adapter/TOI Uncertain with initial clearance `[15,15]`. It is superseded by the exact-head #1254 diagnosis.
+
+### 34.3 Plane evidence and scope
+- The separate static-plane scenario also commits one event at elapsed `[0.75,0.75]`, leaves `[0.25,0.25]`, and then returns Uncertain on the post-impact plane query.
+- This confirms the previously tracked plane post-impact tangency issue independently. Do not conflate the capsule's feature-domain proof with the plane's signed-distance proof.
+- Current adapters intentionally keep initial overlap/touching or unresolved cases Uncertain. No global adapter weakening is permitted.
+
+### 34.4 Source inspection and next action
+- Re-read the current WorldStep coordinator, capsule/plane candidate adapters, dynamic contact transaction and static-plane contact transaction at exact PR HEAD. The coordinator commits the event transactionally, synchronizes capsule translation velocity with the updated player velocity, then re-queries every collider over the exact remaining horizon.
+- The failure-only test diagnostics are still present in `Tests/FootballSimCore/IntervalAuthoritativeWorldStepTests.cpp`; do not remove them until a proof-backed fix and regression tests are stable.
+- Next investigate a coordinator-scoped, event-bound post-contact separation certificate, separately for:
+  1. translating capsule: exact collider/event identity, post-response ball and player/capsule enclosures, capsule segment endpoints, certified contact normal, geometry/radii, constant translation model and exact remaining horizon; prove strict positive support-plane separation for every open-horizon time, including possible re-contact and feature validity;
+  2. static plane: exact plane/event identity, post-response ball enclosure, plane normal/offset, and exact remaining horizon; prove signed clearance strictly increases for every open-horizon time.
+- Any sufficient proof must use outward-safe interval bounds, accept only a certified contact boundary at the event instant, and prove strict separation for all later times. If initial clearance, normal, projected relative velocity/acceleration, feature domain, or motion bounds are inconclusive, remain Uncertain.
+- No epsilon displacement, representative scalar TOI, midpoint state, velocity-sign-only proof, or global adapter contract weakening. A certificate must be invalidated by any later event or relevant state/motion/geometry change, and must never suppress queries for other colliders.
+- First develop and test the proof contract in focused tests before modifying coordinator behavior. Preserve Option A and PR #111 Draft/open/unmerged; no merge, main write, force-push, branch deletion or history rewrite.
+
+This entry records exact CI failures and the post-contact tangency diagnosis. It does not claim a certificate is implemented, CI passes, or WorldStep is accepted.
