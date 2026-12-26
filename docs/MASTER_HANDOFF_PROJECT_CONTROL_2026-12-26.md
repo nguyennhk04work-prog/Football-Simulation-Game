@@ -2409,3 +2409,27 @@ Timestamp: 2026-12-26 16:12 UTC+7. Status: CI run completed FAIL; exact failing 
 - Test-side independently reconstructed polynomial produces a certified sign-change probe around 0.5 with derivative strictly negative, but its coefficients differ slightly from production polynomial; therefore this is diagnostic evidence only, not permission to substitute test-side values or certify production hit. Need compare production vs reconstructed coefficient construction operation-by-operation.
 - Conclusion: reducing maximum bracket width from 1e-12 to 1e-15 made no acceptance progress and is not a root-cause fix. Do not continue blind tolerance/bracket changes. Next action is trace the source of the tiny nonzero acceleration projection and outward interval widths through post-response state publication, plane coefficient assembly, and polynomial point evaluation. Determine whether exact zero can be preserved by a mathematically justified identity (as done for exact-zero acceleration propagation) or whether a valid interval-coefficient sign-probe strategy can certify a bracket while respecting the configured max width. Do not loosen witness validation, initial clearance, strict monotonicity, fail-closed, or Option A.
 - PR #111 remains OPEN / Draft / unmerged; exact feature head remains `19a4c0211a73cbe5c1457a2ebb62ef18037fbe5f`; no main/base/merge action. CI #1300 confirms Build PASS but CTest FAIL (45/46).
+
+---
+
+## 87. PROJECT CONTROL — PR #111 PLANE 91 ROOT-PROBE WIDTH DIAGNOSIS AND TARGETED FIX (2026-12-26, UTC+7)
+
+### 87.1 Live state and evidence
+- Re-read Continuity Rules; blob SHA remains `caa9dbcbecd40e6c4157661de5a565aeffdc57f5`.
+- PR #111 remains OPEN / Draft / unmerged. Search result confirms its state and title; the last exact feature HEAD independently known before this edit was `19a4c0211a73cbe5c1457a2ebb62ef18037fbe5f`. The new feature commit is `f03e10a8d7fd18bd5aa5ea6e5f4d443d46867795`.
+- Re-checked exact prior CI #1300: run `51932842052`, job `160565558451`, exact HEAD `19a4c0211a73cbe5c1457a2ebb62ef18037fbe5f`; Configure PASS, Build PASS, CTest 45/46. Only `interval_authoritative_worldstep_tests` failed. Capsule response/velocity synchronization passed.
+- CI log confirms Plane 91's production polynomial coefficients have non-point enclosures: c0 approximately [0.9989999999999990339, 0.9990000000000002841], c1 approximately [-1.9980000000000009749, -1.9979999999999997084], c2-c4 exact zero. Derivative enclosure is strictly negative around the root. A same-scenario diagnostic reconstruction certified a strict sign-changing bracket around 0.5 with a 5e-13-wide probe and strict derivative, while the production isolator with 1e-15 maximum width returned Uncertain.
+- Source inspection of `IntervalRootIsolation.h` established the exact mechanism: when interval coefficients prevent exact point signs, the certified boundary/midpoint probe radius is `maximumBracketWidth / 4`. The production 1e-15 setting therefore generated a probe too narrow to overcome the actual outward-rounded coefficient enclosure. This was not an acceleration-zero identity failure and not a reason to weaken the witness validator.
+- The tiny normal-acceleration enclosure remains visible in diagnostics (about ±1.82e-4950); it is not the immediate root cause of the Plane 91 failure because the polynomial's quadratic coefficient is exactly zero in the production diagnostic. Preserve it as an observation, not as a proven causal blocker.
+
+### 87.2 Targeted implementation
+- Changed only `Source/FootballSimCore/include/FootballSimCore/IntervalAuthoritativeCCD.h`: restored the plane root isolator maximum bracket width from `1.0e-15L` to `1.0e-12L`, leaving `allowIntervalCoefficientProbe=true`.
+- Rationale: the configured symmetric probe is then approximately 5e-13 wide, matching the already observed strict-sign/strict-derivative diagnostic certificate. The witness still independently requires strict opposite endpoint signs, strict prefix monotonicity, exact candidate/plane/time binding and fail-closed validation. No epsilon clearance, midpoint state, scalar TOI, or initial-touching relaxation was introduced.
+- Feature commit: `f03e10a8d7fd18bd5aa5ea6e5f4d443d46867795`; updated file blob SHA `379dae439f2b2d85a1f2bad440358ae41040d0f3`. The file was read back from the feature branch and the 1e-12 configuration verified.
+- Workflow lookup for the new commit returned no runs for either `pull_request` or `push` at the time of this entry. Therefore this change is NOT YET CI-VERIFIED. Do not claim the Plane regression is fixed until a workflow runs against the exact new PR merge ref/HEAD and CTest passes.
+
+### 87.3 Governance and next action
+- PR #111 remains Draft / open / unmerged; no merge, main write, force-push, retargeting or scope expansion.
+- Next: verify the live PR head/merge ref after commit `f03e10a...`, obtain a new Actions run for that exact PR revision (or diagnose why GitHub did not trigger one), and inspect the WorldStep test result and logs. If Plane 91 passes, confirm Capsule remains passing. If it still fails, inspect the new production witness endpoint signs and bracket; do not change tolerances blindly.
+- Keep temporary diagnostics until both Plane and Capsule regressions are CI-clean. Then remove diagnostics in a separate cleanup commit and run the full 46-test CI suite again.
+- Status: IMPLEMENTED targeted probe-width correction; TEST/CI PENDING; ACCEPTANCE NOT GRANTED. Option A and all fail-closed constraints preserved.
