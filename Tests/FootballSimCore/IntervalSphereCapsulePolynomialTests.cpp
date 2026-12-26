@@ -150,6 +150,75 @@ void testIntervalCapsuleImpactEnclosure() {
            "contact geometry encloses analytic normal and axis point");
 }
 
+
+IntervalAuthoritativeBodyState movingSphere(long double x, long double y,
+                                             long double vx) {
+    return {{point(x, y, 0.0L), point(vx, 0.0L, 0.0L)},
+            point(0.0L, 0.0L, 0.0L), {1.0L, 1.0L}, {0.25L, 0.25L}};
+}
+
+void testCapImpactEnclosures() {
+    const auto start = point(0.0L, 0.0L, 0.0L);
+    const auto end = point(0.0L, 2.0L, 0.0L);
+    const auto capsuleVelocity = point(0.0L, 0.0L, 0.0L);
+    const NumericInterval duration{1.0L, 1.0L};
+    RootIsolationConfig config{};
+    config.maximumBracketWidth = 1.0e-8L;
+    config.allowIntervalCoefficientProbe = true;
+
+    const auto capAState = movingSphere(-2.0L, -1.0L, 2.0L);
+    const auto capA = queryIntervalSphereCapsuleToi(
+        capAState, start, end, capsuleVelocity, {0.25L, 0.25L},
+        duration, config);
+    expect(capA.status == RootIsolationStatus::RootBracket &&
+           capA.feature == CapsuleFeatureRegion::CapA,
+           "cap A fixture identifies the first endpoint feature");
+    if (capA.status == RootIsolationStatus::RootBracket) {
+        const auto impact = encloseIntervalSphereCapsuleImpact(
+            capAState, start, end, capsuleVelocity, {0.25L, 0.25L},
+            duration, capA);
+        expect(impact.status == RootIsolationStatus::RootBracket,
+               "cap A impact geometry is enclosed");
+        if (impact.status == RootIsolationStatus::RootBracket) {
+            expect(impact.physicalTimeBracket.lower <= 0.75L &&
+                   impact.physicalTimeBracket.upper >= 0.75L,
+                   "cap A physical time contains the independent analytic value");
+            expect(impact.sphereAtImpact.motion.position.x.contains(-0.5L) &&
+                   impact.sphereAtImpact.motion.position.y.contains(-1.0L),
+                   "cap A sphere position contains the independent analytic impact");
+            expect(impact.contact.normal.x.contains(-1.0L) &&
+                   impact.capsuleAxisPoint.y.contains(0.0L),
+                   "cap A normal points away from endpoint A");
+        }
+    }
+
+    const auto capBState = movingSphere(-2.0L, 3.0L, 2.0L);
+    const auto capB = queryIntervalSphereCapsuleToi(
+        capBState, start, end, capsuleVelocity, {0.25L, 0.25L},
+        duration, config);
+    expect(capB.status == RootIsolationStatus::RootBracket &&
+           capB.feature == CapsuleFeatureRegion::CapB,
+           "cap B fixture identifies the second endpoint feature");
+    if (capB.status == RootIsolationStatus::RootBracket) {
+        const auto impact = encloseIntervalSphereCapsuleImpact(
+            capBState, start, end, capsuleVelocity, {0.25L, 0.25L},
+            duration, capB);
+        expect(impact.status == RootIsolationStatus::RootBracket,
+               "cap B impact geometry is enclosed");
+        if (impact.status == RootIsolationStatus::RootBracket) {
+            expect(impact.physicalTimeBracket.lower <= 0.75L &&
+                   impact.physicalTimeBracket.upper >= 0.75L,
+                   "cap B physical time contains the independent analytic value");
+            expect(impact.sphereAtImpact.motion.position.x.contains(-0.5L) &&
+                   impact.sphereAtImpact.motion.position.y.contains(3.0L),
+                   "cap B sphere position contains the independent analytic impact");
+            expect(impact.contact.normal.x.contains(-1.0L) &&
+                   impact.capsuleAxisPoint.y.contains(2.0L),
+                   "cap B normal points away from endpoint B");
+        }
+    }
+}
+
 void testIntervalInputsRemainEnclosures() {
     auto uncertainSphere = sphere();
     uncertainSphere.motion.position.x = {1.9L, 2.1L};
@@ -170,6 +239,7 @@ int main() {
     testWholeBracketFeatureClassification();
     testFeatureRootIsolation();
     testIntervalCapsuleImpactEnclosure();
+    testCapImpactEnclosures();
     testIntervalInputsRemainEnclosures();
     if (failures != 0) return 1;
     std::cout << "All interval sphere-capsule polynomial tests passed\n";
