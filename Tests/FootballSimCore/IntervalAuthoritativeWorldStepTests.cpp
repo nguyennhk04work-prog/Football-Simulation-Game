@@ -320,8 +320,9 @@ void testPlaneIntervalEventFamilyIsContainedThroughResponse() {
     input.maxContactIterations = 4;
     auto ball = movingBody(0.0L, 0.0L, 2.0L, 0.0L, 0.0L, -2.0L);
     // The interval state represents a family of nearby trajectories. Every
-    // member has a plane-contact time close to 0.875 seconds; the event
-    // enclosure must contain the whole family, not only its midpoint.
+    // member has a sphere-plane contact time near 0.375 seconds: the
+    // center reaches plane height + radius (1.25) from z=2 at vz=-2.
+    // The event enclosure must contain the whole family, not its midpoint.
     constexpr long double stateRadius = 1.0e-13L;
     ball.motion.position.z = {2.0L - stateRadius, 2.0L + stateRadius};
     ball.motion.velocity.z = {-2.0L - stateRadius, -2.0L + stateRadius};
@@ -342,8 +343,12 @@ void testPlaneIntervalEventFamilyIsContainedThroughResponse() {
         expect(result.events[0].candidate.otherBodyId == 90 &&
                result.events[0].planeContact.has_value(),
                "the interval event family remains bound to its queried plane");
-        expect(result.events[0].absoluteTimeSeconds.contains(0.875L - 2.0e-13L) &&
-               result.events[0].absoluteTimeSeconds.contains(0.875L + 2.0e-13L),
+        const long double analyticEarliest =
+            (0.75L - stateRadius) / (2.0L + stateRadius);
+        const long double analyticLatest =
+            (0.75L + stateRadius) / (2.0L - stateRadius);
+        expect(result.events[0].absoluteTimeSeconds.contains(analyticEarliest) &&
+               result.events[0].absoluteTimeSeconds.contains(analyticLatest),
                "the certified event-time enclosure contains both analytic family extremes");
     }
     const auto committedBall = interval_world_step_detail::findBody(result.bodies, 1);
