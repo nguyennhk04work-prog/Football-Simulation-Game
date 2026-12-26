@@ -41,6 +41,42 @@ void testFeaturePolynomialConstruction() {
            result->capB[2].contains(4.0L),
            "cap B polynomial is built from the second endpoint");
 }
+void testWholeBracketFeatureClassification() {
+    const auto built = buildIntervalSphereCapsuleFeaturePolynomials(
+        sphere(), point(0.0L, -1.0L, 0.0L), point(0.0L, 1.0L, 0.0L),
+        point(0.0L, 0.0L, 0.0L), {0.25L, 0.25L}, {1.0L, 1.0L});
+    expect(built.has_value(), "feature classification fixture is constructed");
+    if (!built) return;
+
+    auto capA = *built;
+    capA.projection[0] = {-3.0L, -2.0L};
+    expect(classifyCapsuleFeatureOverBracket(capA, {0.0L, 0.5L}) ==
+               CapsuleFeatureRegion::CapA,
+           "entire bracket strictly before segment projection is cap A");
+
+    auto body = *built;
+    expect(classifyCapsuleFeatureOverBracket(body, {0.0L, 0.5L}) ==
+               CapsuleFeatureRegion::Body,
+           "entire bracket strictly inside projection bounds is body");
+
+    auto capB = *built;
+    capB.projectionMinusSegmentLengthSquared[0] = {1.0L, 2.0L};
+    expect(classifyCapsuleFeatureOverBracket(capB, {0.0L, 0.5L}) ==
+               CapsuleFeatureRegion::CapB,
+           "entire bracket strictly beyond segment projection is cap B");
+
+    auto boundary = *built;
+    boundary.projection[0] = {0.0L, 0.0L};
+    expect(classifyCapsuleFeatureOverBracket(boundary, {0.0L, 0.5L}) ==
+               CapsuleFeatureRegion::Uncertain,
+           "bracket touching cap/body boundary remains uncertain");
+
+    auto degenerate = *built;
+    degenerate.segmentLengthSquared = {0.0L, 0.0L};
+    expect(classifyCapsuleFeatureOverBracket(degenerate, {0.0L, 0.5L}) ==
+               CapsuleFeatureRegion::Uncertain,
+           "unproven degenerate segment remains uncertain");
+}
 void testIntervalInputsRemainEnclosures() {
     auto uncertainSphere = sphere();
     uncertainSphere.motion.position.x = {1.9L, 2.1L};
@@ -58,6 +94,7 @@ void testIntervalInputsRemainEnclosures() {
 int main() {
     if (!intervalEnvironmentSupported()) return 1;
     testFeaturePolynomialConstruction();
+    testWholeBracketFeatureClassification();
     testIntervalInputsRemainEnclosures();
     if (failures != 0) return 1;
     std::cout << "All interval sphere-capsule polynomial tests passed\n";
