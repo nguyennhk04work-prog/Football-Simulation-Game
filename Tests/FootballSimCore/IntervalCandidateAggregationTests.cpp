@@ -32,7 +32,7 @@ void testCompleteQueriesSelectStrictlyEarliestCandidate() {
         hit(20, 0.2L, 0.3L), hit(30, 0.5L, 0.6L), noHit(40)
     };
     const auto result = aggregateIntervalColliderCandidates(
-        queries, 3, 1, {1.0L, 1.0L}, 0, 8);
+        queries, std::vector<std::uint64_t>{20, 30, 40}, 1, {1.0L, 1.0L}, 0, 8);
     expect(result.status == IntervalCandidateAggregationStatus::Complete,
            "complete collider query set produces a selected event");
     expect(result.schedule.status == IntervalContactScheduleStatus::Selected &&
@@ -46,7 +46,7 @@ void testAllCertifiedNoHitQueriesProveNoEvent() {
         noHit(20), noHit(30), noHit(40)
     };
     const auto result = aggregateIntervalColliderCandidates(
-        queries, 3, 1, {1.0L, 1.0L}, 0, 8);
+        queries, std::vector<std::uint64_t>{20, 30, 40}, 1, {1.0L, 1.0L}, 0, 8);
     expect(result.status == IntervalCandidateAggregationStatus::NoEvent,
            "all eligible colliders proving no hit yields NoEvent");
 }
@@ -54,7 +54,7 @@ void testAllCertifiedNoHitQueriesProveNoEvent() {
 void testMissingQueryCannotProveNoEvent() {
     const std::vector<IntervalColliderQueryResult> queries{noHit(20), noHit(30)};
     const auto result = aggregateIntervalColliderCandidates(
-        queries, 3, 1, {1.0L, 1.0L}, 0, 8);
+        queries, std::vector<std::uint64_t>{20, 30, 40}, 1, {1.0L, 1.0L}, 0, 8);
     expect(result.status == IntervalCandidateAggregationStatus::InvalidInput,
            "missing eligible collider result rejects completeness");
 }
@@ -65,9 +65,19 @@ void testUncertainColliderPoisonsEntireCandidateSet() {
         {30, IntervalColliderQueryStatus::Uncertain, {}}
     };
     const auto result = aggregateIntervalColliderCandidates(
-        queries, 2, 1, {1.0L, 1.0L}, 0, 8);
+        queries, std::vector<std::uint64_t>{20, 30}, 1, {1.0L, 1.0L}, 0, 8);
     expect(result.status == IntervalCandidateAggregationStatus::Uncertain,
            "one uncertain collider prevents selecting another candidate");
+}
+
+void testUnexpectedColliderCannotSubstituteForEligibleCollider() {
+    const std::vector<IntervalColliderQueryResult> queries{
+        noHit(20), noHit(99)
+    };
+    const auto result = aggregateIntervalColliderCandidates(
+        queries, std::vector<std::uint64_t>{20, 30}, 1, {1.0L, 1.0L}, 0, 8);
+    expect(result.status == IntervalCandidateAggregationStatus::InvalidInput,
+           "unexpected collider cannot substitute for an eligible collider");
 }
 
 void testDuplicateColliderIdsAreRejected() {
@@ -75,7 +85,7 @@ void testDuplicateColliderIdsAreRejected() {
         noHit(20), noHit(20)
     };
     const auto result = aggregateIntervalColliderCandidates(
-        queries, 2, 1, {1.0L, 1.0L}, 0, 8);
+        queries, std::vector<std::uint64_t>{20, 30}, 1, {1.0L, 1.0L}, 0, 8);
     expect(result.status == IntervalCandidateAggregationStatus::InvalidInput,
            "duplicate collider results cannot fake complete coverage");
 }
@@ -85,7 +95,7 @@ void testCandidateIdentityMustMatchQueriedCollider() {
         {20, IntervalColliderQueryStatus::Hit, candidate(30, 0.2L, 0.3L)}
     };
     const auto result = aggregateIntervalColliderCandidates(
-        queries, 1, 1, {1.0L, 1.0L}, 0, 8);
+        queries, std::vector<std::uint64_t>{20}, 1, {1.0L, 1.0L}, 0, 8);
     expect(result.status == IntervalCandidateAggregationStatus::InvalidInput,
            "candidate identity must match its queried collider");
 }
@@ -95,7 +105,7 @@ void testOverlappingCandidateBracketsRemainUncertain() {
         hit(20, 0.2L, 0.4L), hit(30, 0.3L, 0.5L)
     };
     const auto result = aggregateIntervalColliderCandidates(
-        queries, 2, 1, {1.0L, 1.0L}, 0, 8);
+        queries, std::vector<std::uint64_t>{20, 30}, 1, {1.0L, 1.0L}, 0, 8);
     expect(result.status == IntervalCandidateAggregationStatus::Uncertain,
            "overlapping TOI brackets cannot be tie-broken");
 }
@@ -103,7 +113,7 @@ void testOverlappingCandidateBracketsRemainUncertain() {
 void testIterationLimitIsPropagated() {
     const std::vector<IntervalColliderQueryResult> queries{noHit(20)};
     const auto result = aggregateIntervalColliderCandidates(
-        queries, 1, 1, {1.0L, 1.0L}, 8, 8);
+        queries, std::vector<std::uint64_t>{20}, 1, {1.0L, 1.0L}, 8, 8);
     expect(result.status ==
                IntervalCandidateAggregationStatus::ContactIterationLimitReached,
            "contact iteration budget is enforced by the scheduler");
@@ -120,6 +130,7 @@ int main() {
     testMissingQueryCannotProveNoEvent();
     testUncertainColliderPoisonsEntireCandidateSet();
     testDuplicateColliderIdsAreRejected();
+    testUnexpectedColliderCannotSubstituteForEligibleCollider();
     testCandidateIdentityMustMatchQueriedCollider();
     testOverlappingCandidateBracketsRemainUncertain();
     testIterationLimitIsPropagated();
