@@ -1397,3 +1397,56 @@ The Unreal specialist should focus on an evidence-based path from the current re
 ### 41.4 Next action
 - Create/open a separate chat and initialize it with the canonical continuation command plus an explicit specialist assignment: **SESSION 07 — UNREAL ENGINE & MATCH PRESENTATION; audit PR #61 and UE 5.9 bootstrap first; do not begin broad implementation before reporting the evidence-based readiness assessment and proposed first playable vertical slice.**
 - This is a Project Control recommendation. It does not itself create a chat, grant repository permissions, or authorize a code change.
+
+
+---
+
+## 42. SESSION 07 — PR #61 / UNREAL ENGINE 5.9 READINESS AUDIT (2026-12-26, UTC+7)
+
+### 42.1 Scope and governance
+- Session 07 initialized for Unreal Engine & Match Presentation. This response performed an audit only; no source, project, PR, branch, configuration or architecture changes were made.
+- Re-read `docs/PROJECT_CONTROL_CONTINUITY_RULES.md` (blob SHA `caa9dbcbecd40e6c4157661de5a565aeffdc57f5`) and the complete canonical handoff immediately before this audit/update.
+- Preserve approved UE 5.9 prototype engine decision (DEC-011 / DEC-026), C++ simulation ownership, Unreal presentation-only boundary and Option A interval-authoritative semantics. No merge, main write, force-push, retargeting or approval change.
+
+### 42.2 PR #61 live metadata and evidence
+- PR: https://github.com/nguyennhk04work-prog/Football-Simulation-Game/pull/61
+- GitHub PR metadata returned: OPEN, Draft, unmerged, base `main`, mergeable=true; 155 commits; 88 changed files; +7,927 / -249.
+- Metadata head SHA returned by the PR-info endpoint: `615495a15ac356f9ed145169a85cb9e97fb1cbc7`. This differs from the PR description's documented later code/doc SHAs (`7a820d6f5ebe1f2fd2e3ca0dc73374d17e6a68e3` and `739821dac8af872ddf133abd132d351ef18b62ae`). Treat this as an evidence/metadata discrepancy to reconcile before any integration action; do not silently select one SHA.
+- Workflow lookup for exact SHA `615495a15ac356f9ed145169a85cb9e97fb1cbc7` returned C++ Simulation Core run #1095 / ID `51750436428`, completed SUCCESS. Lookup for `7a820d6f5ebe1f2fd2e3ca0dc73374d17e6a68e3` returned run #1052 / ID `51705591751`, SUCCESS; lookup for `739821dac8af872ddf133abd132d351ef18b62ae` returned run #1053 / ID `51710197627`, SUCCESS.
+- These are C++ Simulation Core workflow results only. They do not establish UnrealBuildTool, UHT, Editor, runtime or packaged-build success. No Unreal CI/build evidence was found in the inspected PR metadata and documented workflow scope.
+- PR review submissions and inline review threads returned empty in this check.
+
+### 42.3 Source-level Unreal bootstrap audit
+Inspected PR branch files via GitHub:
+- `FootballSim.uproject` (EngineAssociation `5.9`, Runtime module `FootballSimCore`).
+- `Source/FootballSim.Target.cs`, `Source/FootballSimEditor.Target.cs` (Game and Editor targets; BuildSettingsVersion.V5; IncludeOrderVersion.Unreal5_5).
+- `Source/FootballSimCore/FootballSimCore.Build.cs` (C++20; Core/CoreUObject/Engine/UMG/Slate/SlateCore; explicit Boost header lookup and BuildException if `boost/multiprecision/cpp_int.hpp` is absent).
+- `Config/DefaultEngine.ini`, `Config/DefaultInput.ini`.
+- GameMode, MatchSubsystem, PlayerPawn, PlayerController and native HUD implementation.
+- `docs/UE5_CORE_INTEGRATION.md`.
+
+Observed implementation includes GameMode spawning pitch/goal/ball/PlayerStart, a Core match subsystem bootstrapping 22 Core player states, actor/pawn presentation synchronization, keyboard/gamepad mappings, human input routing, match HUD/score/clock/goal notification, pass receiver marker, aim reticle and pass-trajectory preview. This is source-presence evidence only, not a compiled/runtime verification.
+
+### 42.4 Confirmed blockers and risks
+1. **Persistent startup map missing (documented and configuration-confirmed):** `Config/DefaultEngine.ini` sets only `GlobalDefaultGameMode`; no `EditorStartupMap` or `GameDefaultMap` is present. `docs/UE5_CORE_INTEGRATION.md` records that a recursive tree inspection at code HEAD `7a820d6f5ebe1f2fd2e3ca0dc73374d17e6a68e3` found no `.umap` or `.uasset`. No authored persistent arena map is evidenced. A runtime-spawned PlayerStart does not replace a saved startup level for packaged launch.
+2. **Unreal build remains UNVERIFIED:** the C++ CI runs do not invoke UBT/UHT or compile the Unreal module. This session environment has not run Unreal Engine 5.9, UBT, UHT, Editor or a packaged target; do not report a successful build.
+3. **Boost dependency:** Build.cs requires Boost.Multiprecision headers 1.74+ and fails early if the include path is unavailable. Need verify the actual Windows/UE installation and the configured `BOOST_INCLUDEDIR` / `BOOST_ROOT` / repository ThirdParty fallback.
+4. **Presentation/acceptance gap:** current documented roster IDs and primitive cube meshes are placeholders. Models, animation, kits, pitch markings, goal nets, camera/presentation polish, complete-match runtime and packaged build remain unverified or incomplete.
+5. **PR identity discrepancy:** live PR-info head SHA differs from SHAs stated in the PR body and previous handoff. Resolve exact current ref/commit before planning a code integration or relying on CI recency.
+
+### 42.5 Shortest evidence-based route to first playable prototype — PROPOSED, NOT APPROVED
+Gate 0 — Reconcile PR #61 exact head and verify a clean checkout of that exact commit; preserve PR draft and dependency graph.
+Gate 1 — On the owner's actual UE 5.9 Windows environment, verify project generation and Development Editor UBT/UHT build; capture engine version, compiler/toolchain, Boost path/version and full logs. Fix only evidence-backed blockers on an authorized feature branch.
+Gate 2 — Create/save a persistent `Content/Maps/FootballSimArena.umap` in the UE Editor; set both `EditorStartupMap` and `GameDefaultMap`; verify clean Editor launch and standalone launch. Do not fabricate a text .umap.
+Gate 3 — Validate one human-controlled pawn and ball in runtime: camera/focus, movement/turn/braking, ball response, basic pass and shot; verify commands affect Core state and presentation merely reflects it.
+Gate 4 — Add a minimal opponent/support slice using existing Tactical AI and Match Runtime; verify repeatable movement/interaction and no duplicate match authority in Unreal.
+Gate 5 — Expand to 22 players, verify switching/receiver selection/restarts/HUD and a complete human-vs-AI match; then Development packaged build and clean launch.
+
+Acceptance evidence at each gate must include exact commit, UE version, target/configuration, build log, runtime capture and reproducible test steps. Standalone C++ CI is supporting evidence only.
+
+### 42.6 First implementation task recommendation and coordination
+- Do not start broad implementation from this audit. The highest-value first task is a narrowly scoped **UE 5.9 build-and-startup readiness spike** after the exact PR #61 head is reconciled: establish a repeatable Editor target build and persistent arena map, then test a one-player/ball slice.
+- This audit is submitted to SESSION 01 — PROJECT CONTROL for dependency/priority reconciliation. It does not approve a code change or alter the central roadmap.
+- Next specialist action: obtain/inspect the owner's exact UE 5.9 build log and machine/toolchain/Boost details if a build fails; otherwise record a clean Development Editor build and proceed to saved-map/runtime verification. No user machine details were available to this session, so local build feasibility remains unverified.
+
+END SESSION 07 AUDIT ENTRY
