@@ -245,12 +245,47 @@ buildIntervalSphereCapsuleFeaturePolynomials(
                                         : std::nullopt;
     const auto capB = qMinusDSquared
         ? subtractPolynomial(*qMinusDSquared, radiusPolynomial) : std::nullopt;
-    const auto qSquaredMinusRadius = subtractPolynomial(*qSquared, radiusPolynomial);
-    const auto bodyFirst = qSquaredMinusRadius
-        ? multiplyPolynomial(*segmentSquaredPoly, *qSquaredMinusRadius) : std::nullopt;
-    const auto projectionSquared = multiplyPolynomial(*qDotSegment, *qDotSegment);
-    const auto body = bodyFirst && projectionSquared
-        ? subtractPolynomial(*bodyFirst, *projectionSquared) : std::nullopt;
+    // The usual line-distance identity
+    //   |d|^2 (|q|^2 - r^2) - (q.d)^2
+    // is algebraically equal to
+    //   |q x d|^2 - r^2 |d|^2.
+    // Build the latter form directly: it avoids subtracting two large,
+    // strongly dependent interval expressions when q is nearly parallel to d.
+    // Every operation remains outward-rounded; no representative value is used.
+    IntervalVectorQuadratic qCrossD{};
+    const NumericInterval* qx[] = {&q[0].x, &q[1].x, &q[2].x};
+    const NumericInterval* qy[] = {&q[0].y, &q[1].y, &q[2].y};
+    const NumericInterval* qz[] = {&q[0].z, &q[1].z, &q[2].z};
+    const NumericInterval* dx[] = {&segment.x};
+    const NumericInterval* dy[] = {&segment.y};
+    const NumericInterval* dz[] = {&segment.z};
+    NumericInterval* crossX[] = {&qCrossD[0].x, &qCrossD[1].x, &qCrossD[2].x};
+    NumericInterval* crossY[] = {&qCrossD[0].y, &qCrossD[1].y, &qCrossD[2].y};
+    NumericInterval* crossZ[] = {&qCrossD[0].z, &qCrossD[1].z, &qCrossD[2].z};
+    for (std::size_t i = 0; i < 3; ++i) {
+        const auto yz = intervalMultiply(*qy[i], segment.z);
+        const auto zy = intervalMultiply(*qz[i], segment.y);
+        const auto zx = intervalMultiply(*qz[i], segment.x);
+        const auto xz = intervalMultiply(*qx[i], segment.z);
+        const auto xy = intervalMultiply(*qx[i], segment.y);
+        const auto yx = intervalMultiply(*qy[i], segment.x);
+        const auto cx = yz && zy ? intervalSubtract(*yz, *zy) : std::nullopt;
+        const auto cy = zx && xz ? intervalSubtract(*zx, *xz) : std::nullopt;
+        const auto cz = xy && yx ? intervalSubtract(*xy, *yx) : std::nullopt;
+        if (!cx || !cy || !cz) return std::nullopt;
+        *crossX[i] = *cx;
+        *crossY[i] = *cy;
+        *crossZ[i] = *cz;
+    }
+    const auto crossSquared = dotQuadratic(qCrossD, qCrossD);
+    const auto radiusTimesSegmentSquared = intervalMultiply(
+        *radiusSquared, (*segmentSquaredPoly)[0]);
+    IntervalPolynomial bodyRadiusPolynomial{};
+    for (auto& coefficient : bodyRadiusPolynomial) coefficient = {0.0L, 0.0L};
+    if (!radiusTimesSegmentSquared) return std::nullopt;
+    bodyRadiusPolynomial[0] = *radiusTimesSegmentSquared;
+    const auto body = crossSquared
+        ? subtractPolynomial(*crossSquared, bodyRadiusPolynomial) : std::nullopt;
     IntervalPolynomial segmentLengthPolynomial{};
     for (auto& coefficient : segmentLengthPolynomial) coefficient = {0.0L, 0.0L};
     segmentLengthPolynomial[0] = (*segmentSquaredPoly)[0];
