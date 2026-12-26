@@ -564,7 +564,7 @@ void testPlaneNoRehitTokenIsOnePassAndColliderLocal() {
                           << " rootBracket=[" << root.lower << "," << root.upper
                           << "] processed=" << root.processedIntervals;
             }
-            std::cerr << '\\n';
+            std::cerr << '\n';
         };
         inspectPlanePolynomial("plane91", input.planes[1].plane);
         inspectPlanePolynomial("plane90", input.planes[0].plane);
