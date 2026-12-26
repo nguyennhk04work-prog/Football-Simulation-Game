@@ -2341,3 +2341,13 @@ Timestamp: 2026-12-26 16:12 UTC+7. Status: CI run completed FAIL; exact failing 
 - Next action: poll #1292. If Build succeeds, inspect CTest and capsule values. Do not infer synchronization failure or change physical response until values show which exact predicate/assertion is wrong. The fixture's equal inverse masses and restitution 1 imply the incoming ball should stop in a 1D elastic collision, not reverse; if diagnostic confirms this, revise only the test fixture's mass ratio to a physically consistent case, preserving production response.
 - For Plane, next isolate the production query polynomial itself: factor its exact coefficient construction into a shared helper/result that both production query and test diagnostics consume. Avoid test-side duplicate arithmetic, tolerance widening, or changing strict sign/monotonicity rules. Verify the production exact-zero quadratic is actually used and then inspect its root endpoint enclosures.
 - PR #111 remains OPEN / Draft / unmerged; no main write, merge, retarget, force-push, or architecture change. Option A and fail-closed behavior remain in force.
+
+
+
+## 81. PR #111 — repair test-only diagnostic compile error (2026-12-26, UTC+7)
+
+- CI #1292 for `c1c3462ab1dbda8c3aaf2637b1bc6568ac24e5bf` completed FAILURE before CTest: Configure PASS; Build failed under `-Werror=multichar` because the newly added test diagnostic emitted a two-backslash character literal `'\\n'` instead of the newline character literal `'\n'`. No capsule diagnostic values or test outcome were produced.
+- Corrected only the test diagnostic newline literal in `IntervalAuthoritativeWorldStepTests.cpp`. Commit `e864fc52adcffaf5e29024ade39887dbe355037d`; blob `c4141ed71f6552e606f30692a37c7b916574cf7b`.
+- Next action: poll CI for `e864fc5...`. If Build passes, consume the capsule response diagnostic. Do not alter response physics until the actual impulse/normal/velocity intervals are visible. The equal-mass/restitution-1 fixture's expected strictly positive ball rebound remains suspect and must be assessed with measured enclosures.
+- CI #1291 remains CTest 45/46; the three plane-token assertions still fail. Its plane diagnostics are test-side reconstructions, not the exact production coefficient path. The production query is Uncertain. Next plane action is to factor the exact production polynomial construction into a shared helper used by both the query and test diagnostics, then inspect root endpoint enclosures. Do not widen tolerances or relax fail-closed rules.
+- PR #111 remains OPEN / Draft / unmerged. Preserve Option A and all governance limits.
