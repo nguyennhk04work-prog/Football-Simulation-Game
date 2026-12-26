@@ -128,7 +128,7 @@ struct IntervalPlaneCCDResult {
 
 
 struct IntervalSpherePlaneContactGeometry {
-    IntervalVector3 normalFromSphereToPlane{};
+    IntervalVector3 normalFromPlaneToSphere{};
     IntervalVector3 point{};
 };
 
