@@ -2433,3 +2433,26 @@ Timestamp: 2026-12-26 16:12 UTC+7. Status: CI run completed FAIL; exact failing 
 - Next: verify the live PR head/merge ref after commit `f03e10a...`, obtain a new Actions run for that exact PR revision (or diagnose why GitHub did not trigger one), and inspect the WorldStep test result and logs. If Plane 91 passes, confirm Capsule remains passing. If it still fails, inspect the new production witness endpoint signs and bracket; do not change tolerances blindly.
 - Keep temporary diagnostics until both Plane and Capsule regressions are CI-clean. Then remove diagnostics in a separate cleanup commit and run the full 46-test CI suite again.
 - Status: IMPLEMENTED targeted probe-width correction; TEST/CI PENDING; ACCEPTANCE NOT GRANTED. Option A and all fail-closed constraints preserved.
+
+## 88. PR #111 — CI #1301 bác bỏ sửa probe-width; chuyển sang interval-Newton contraction (2026-12-26, UTC+7)
+
+### 88.1 Kết quả CI và nguyên nhân chính xác hơn
+- Đã xác minh live PR #111: OPEN / Draft / unmerged; base work/ccd-repeated-contact-worldstep-contract-20261226; feature HEAD tại lần đọc là 3cbf13b190bc5be0d3e96bd4d7265fe1b942cafb.
+- CI #1301 cho commit f03e10a8d7fd18bd5aa5ea6e5f4d443d46867795, run 51933518375, job 160567714080: Configure PASS, Build PASS, CTest 45/46. Chỉ interval_authoritative_worldstep_tests fail; Capsule velocity XYZ synchronization tiếp tục PASS.
+- Log Plane 91: production coefficients c0=[0.998999999999801142935070691342, 0.999000000001050144163034644196], c1=[-1.99800000000019886583872696928, -1.99799999999894984834773042914], c2-c4 exact zero. Strict derivative is proven negative. Root isolator remains Uncertain; bracket [0.499999999999090505298227071762, 0.5].
+- Crucial probe evidence: the left endpoint probe is strictly positive ([2.0120965440670324e-13, 2.0747202783902297e-12]) but the right endpoint probe still straddles zero ([-7.9779038193381058e-13, 1.0757202420497158e-12]). Therefore merely restoring max width to 1e-12 does NOT solve the regression; the previous Section 87 statement that a 5e-13 symmetric probe matched a valid certificate was too optimistic and is superseded by this exact CI evidence.
+- Direct interval quotient analysis of the logged linear coefficient enclosures gives a possible-root enclosure approximately [0.4999999999998507, 0.5000000000007884], width about 9.37694e-13. It is narrower than 1e-12 but shifted to the right of the dyadic split at 0.5. A fixed symmetric probe around 0.5 does not contain the complete root enclosure. Do not infer a valid hit from this calculation alone; the implementation must independently certify strict endpoint signs and monotonicity.
+
+### 88.2 Targeted proof-preserving implementation in progress
+- Added interval-Newton contraction in IntervalRootIsolation.h for interval-valued coefficients when the derivative enclosure excludes zero. It computes an enclosure of m - f(m)/f'(X), intersects it with the current work interval, and accepts only if the contracted interval is within configured maximum width, its derivative remains strictly one-signed, and endpoint polynomial enclosures have strict opposite signs. It does not select representative coefficients or midpoint simulation state; midpoint is used only as the interval-Newton evaluation point.
+- Added a regression test using the exact Plane 91 coefficient enclosures logged by CI #1301. It requires a certified bracket no wider than 1e-12 and a strict derivative over that bracket.
+- Feature commits: 025ee44019af20295208c260b6a3605e8b6b5721 (initial implementation), 4c35ac96cee1904961f7ea9efef193b1db99a8a8 (test), 3cbf13b190bc5be0d3e96bd4d7265fe1b942cafb (corrected declaration order). The latest two files were fetched back from the feature branch; interval-Newton code and regression test presence verified. Latest root isolation blob ac4026aadc52a94a874593821e09edb075e1c1ad; test blob 094fde82376319cfa1469d99f98515f4bae6d2f7.
+- CI #1303 has been created for exact HEAD 3cbf13b190bc5be0d3e96bd4d7265fe1b942cafb: run 51933775384, job 160568540844. At handoff update time the job is QUEUED; no Build/CTest result yet. This implementation is NOT CI-VERIFIED.
+- Live PR API confirms head SHA 3cbf13b190bc5be0d3e96bd4d7265fe1b942cafb, OPEN / Draft / unmerged. Do not merge or retarget.
+
+### 88.3 Next action
+- Poll CI #1303. First verify Configure and Build; if Build passes, inspect the new interval-Newton regression and all 46 CTest results, especially Plane 91 and Capsule.
+- If the new test fails, inspect interval-Newton image, contracted endpoints, strict signs and derivative enclosures from the exact test log. Do not widen bracket limits or weaken fail-closed validation to force a pass.
+- If CI #1303 passes all 46 tests, retain diagnostics until full WorldStep and Capsule results are confirmed; then remove temporary diagnostic fields/logging in a separate cleanup commit and rerun full CI on the cleaned exact HEAD.
+- Preserve Option A, strict sign/monotonicity/initial-clearance rules, PR Draft/open/unmerged, no main write, no force-push, no retarget, no scope expansion. Standalone C++ CI is not Unreal or MatchRuntime acceptance.
+- Status: INTERVAL-NEWTON IMPLEMENTED; TEST/CI PENDING; ACCEPTANCE NOT GRANTED.
