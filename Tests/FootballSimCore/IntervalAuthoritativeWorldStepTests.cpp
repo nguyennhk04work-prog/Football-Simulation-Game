@@ -489,6 +489,18 @@ void testPlaneNoRehitTokenIsOnePassAndColliderLocal() {
     };
 
     const auto result = stepIntervalAuthoritativeWorld(input);
+    if (result.status != IntervalWorldStepStatus::Completed) {
+        std::cerr << "DIAG plane-token status=" << static_cast<int>(result.status)
+                  << " events=" << result.events.size()
+                  << " elapsed=[" << result.time.elapsedSeconds.lower << ","
+                  << result.time.elapsedSeconds.upper << "] remaining=["
+                  << result.time.remainingSeconds.lower << ","
+                  << result.time.remainingSeconds.upper << "] ids=";
+        for (const auto& event : result.events)
+            std::cerr << event.candidate.otherBodyId << "@"
+                      << event.absoluteTimeSeconds.lower << ",";
+        std::cerr << '\\n';
+    }
     expect(result.status == IntervalWorldStepStatus::Completed,
            "one-pass plane token permits complete all-collider re-query");
     expect(result.events.size() == 3,
