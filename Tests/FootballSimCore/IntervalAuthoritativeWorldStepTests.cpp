@@ -166,8 +166,8 @@ void testCoordinatorProcessesCertifiedCapsuleImpact() {
                     }
                 }
                 const std::array<const char*, 3> featureNames{"CapA", "Body", "CapB"};
-                for (std::size_t i = 0; i < rawToi.featureRoots.size(); ++i) {
-                    const auto& featureRoot = rawToi.featureRoots[i];
+                for (std::size_t i = 0; i < rawToi.featureRoots.featureRoots.size(); ++i) {
+                    const auto& featureRoot = rawToi.featureRoots.featureRoots[i];
                     std::cerr << " root" << featureNames[i]
                               << "Status=" << static_cast<int>(featureRoot.root.status)
                               << " bracket=[" << featureRoot.root.lower << ","
@@ -177,7 +177,7 @@ void testCoordinatorProcessesCertifiedCapsuleImpact() {
                     if (featureRoot.root.status == RootIsolationStatus::RootBracket) {
                         const auto classified = classifyCapsuleFeatureOverBracket(
                             *featurePolynomials,
-                            {featureRoot.root.lower, featureRoot.root.upper});
+                            NumericInterval{featureRoot.root.lower, featureRoot.root.upper});
                         std::cerr << " verifiedFeature=" << static_cast<int>(classified);
                     }
                 }
