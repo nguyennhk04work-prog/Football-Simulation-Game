@@ -180,6 +180,56 @@ void testAmbiguousFrictionClampFailsWithoutPartialCommit() {
            "uncertain friction transition returns original states without partial commit");
 }
 
+
+void testFrictionResponseIsInvariantUnderBodyOrderAndNormalReversal() {
+    auto first = body(2.0L);
+    first.motion.velocity.y = {3.0L, 3.0L};
+    auto second = body(0.0L);
+    second.motion.velocity.y = {-1.0L, -1.0L};
+    const IntervalVector3 normal{{-1.0L, -1.0L}, {0.0L, 0.0L}, {0.0L, 0.0L}};
+    const IntervalVector3 reversedNormal{{1.0L, 1.0L}, {0.0L, 0.0L}, {0.0L, 0.0L}};
+
+    const auto forward = applyIntervalAuthoritativeContactTransition(
+        first, second, normal, {1.0L, 1.0L}, {0.1L, 0.1L});
+    const auto reversed = applyIntervalAuthoritativeContactTransition(
+        second, first, reversedNormal, {1.0L, 1.0L}, {0.1L, 0.1L});
+
+    expect(forward.status == CertifiedResponseStatus::Applied &&
+           reversed.status == CertifiedResponseStatus::Applied,
+           "swapping body order and reversing the contact normal preserves certified response");
+    if (forward.status != CertifiedResponseStatus::Applied ||
+        reversed.status != CertifiedResponseStatus::Applied) return;
+    expect(forward.first.motion.velocity.x.lower == reversed.second.motion.velocity.x.lower &&
+           forward.first.motion.velocity.x.upper == reversed.second.motion.velocity.x.upper &&
+           forward.second.motion.velocity.x.lower == reversed.first.motion.velocity.x.lower &&
+           forward.second.motion.velocity.x.upper == reversed.first.motion.velocity.x.upper,
+           "normal response is symmetric under body ordering");
+    expect(forward.first.motion.velocity.y.lower == reversed.second.motion.velocity.y.lower &&
+           forward.first.motion.velocity.y.upper == reversed.second.motion.velocity.y.upper &&
+           forward.second.motion.velocity.y.lower == reversed.first.motion.velocity.y.lower &&
+           forward.second.motion.velocity.y.upper == reversed.first.motion.velocity.y.upper,
+           "friction response is symmetric under body ordering");
+}
+
+void testZeroFrictionLeavesCertifiedNormalResponseUnchanged() {
+    auto first = body(2.0L);
+    first.motion.velocity.y = {4.0L, 4.0L};
+    const auto second = body(0.0L);
+    const auto result = applyIntervalAuthoritativeContactTransition(
+        first, second,
+        {{-1.0L, -1.0L}, {0.0L, 0.0L}, {0.0L, 0.0L}},
+        {1.0L, 1.0L}, {0.0L, 0.0L});
+    expect(result.status == CertifiedResponseStatus::Applied,
+           "zero friction coefficient retains a valid normal response");
+    if (result.status != CertifiedResponseStatus::Applied) return;
+    expect(result.first.motion.velocity.x.contains(0.0L) &&
+           result.second.motion.velocity.x.contains(2.0L),
+           "zero-friction transition still applies the normal impulse");
+    expect(result.first.motion.velocity.y.contains(4.0L) &&
+           result.second.motion.velocity.y.contains(0.0L),
+           "zero-friction transition leaves tangential velocities unchanged");
+}
+
 }  // namespace
 
 int main() {
@@ -196,6 +246,8 @@ int main() {
     testIntervalContactTransitionAppliesStaticFrictionBranch();
     testIntervalContactTransitionAppliesDynamicFrictionClamp();
     testAmbiguousFrictionClampFailsWithoutPartialCommit();
+    testFrictionResponseIsInvariantUnderBodyOrderAndNormalReversal();
+    testZeroFrictionLeavesCertifiedNormalResponseUnchanged();
     if (failures != 0) {
         std::cerr << failures << " interval authoritative collision test(s) failed\\n";
         return 1;
