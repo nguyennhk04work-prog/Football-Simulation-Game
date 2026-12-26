@@ -1539,3 +1539,29 @@ END SESSION 07 GATE 0 / GATE 1 ENTRY
 - Access limitation: Session 07 reports it cannot directly control the owner's Windows desktop in its current chat. Therefore the owner must perform the UI action/build locally (or use an available desktop-control workflow); no action is claimed as already executed.
 - Gate status remains: Gate 0 RECONCILED; Gate 1 BLOCKED pending the one fresh local build; Gate 2 NOT STARTED. Latest known RulesError remains the VisualStudioTools module-rules discovery failure until new evidence supersedes it.
 - Next action: owner/Session 07 performs the supported scope change if available, runs the single build, and supplies the full log plus resulting configuration state. Project Control then diagnoses only from that evidence.
+
+
+## 46. SESSION 07 — GATE 1 CONTROLLED BUILD AUTHORIZATION (2026-12-26, UTC+7)
+
+Project Control has explicitly authorized exactly one controlled Gate 1 diagnostic build attempt, subject to these conditions:
+
+1. Move Unreal Integration Tool from Engine scope to Project scope only if the configuration UI for the installed version explicitly supports that choice. If the UI does not offer it, do not improvise or edit configuration files; preserve the current scope and report that the option is unavailable.
+2. Record the complete initial integration configuration state before any change (scope, enabled/disabled state, version and any visible project/engine selection) so it can be restored.
+3. Run exactly one `Development_Editor x64` build. Do not change Boost, Visual Studio, Unreal Engine, source code, project architecture, or unrelated settings during this attempt.
+4. Preserve the complete build output from the beginning through the first error and final exit status. Do not provide only the tail of the log.
+5. If the attempt fails, stop. Do not chain further fixes or repeat the build; analyze the new complete log first.
+
+Scope clarification:
+- This authorization is for diagnosis only.
+- It does not authorize code implementation, source/architecture changes, PR merge, startup-map creation, or any claim that Unreal build succeeded.
+- Gate 2 (startup map) remains blocked until an actual successful Development Editor build is evidenced.
+- Existing machine configuration remains the known baseline: Windows 11 Pro; UE 5.9.0 at `F:\\UE_5.9`; Visual Studio 2026; MSVC v14.50; Windows SDK 10.0.26100.9457; Boost 1.93.0 at `F:\\Libraries\\boost_1_93_0`; `BOOST_INCLUDEDIR` configured. Do not ask the owner to repeat these details.
+- Previous actual log's first fatal diagnostic remains the `VisualStudioTools` module RulesError during UBT makefile/rules discovery, before ordinary C++ compilation. This remains the diagnostic baseline, not a confirmed root cause.
+- Session 07 does not have direct access to the owner's Windows desktop or local build process. Therefore it must not claim to have changed local settings or executed the build. The owner/operator must perform the single authorized local attempt and provide the full log; Session 07 will then analyze it and update this handoff.
+
+Gate status at this authorization:
+- Gate 0 PR #61 HEAD reconciliation: COMPLETE; current known PR HEAD `615495a15ac356f9ed145169a85cb9e97fb1cbc7`.
+- Gate 1 controlled build: AUTHORIZED / NOT YET EXECUTED (requires local UI and build).
+- Gate 2 startup map: BLOCKED pending successful Gate 1 evidence.
+- Gameplay/code implementation: NOT AUTHORIZED.
+
