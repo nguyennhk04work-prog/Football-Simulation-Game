@@ -503,7 +503,15 @@ void testPlaneNoRehitTokenIsOnePassAndColliderLocal() {
                   << finalBall->motion.velocity.z.upper << "]";
     }
     std::cerr << '\n';
-    expect(result.status == IntervalWorldStepStatus::Completed,
+    if (finalBall) {
+        const auto secondPlaneQuery = queryIntervalSpherePlaneColliderCandidate(1, 91, *finalBall, input.planes[1].plane, result.time.remainingSeconds);
+        const auto firstPlaneQuery = queryIntervalSpherePlaneColliderCandidate(1, 90, *finalBall, input.planes[0].plane, result.time.remainingSeconds);
+        std::cerr << " DIAG directPlane91 status=" << static_cast<int>(secondPlaneQuery.query.status)
+                  << " candidateTime=[" << secondPlaneQuery.query.candidate.timeSeconds.lower << "," << secondPlaneQuery.query.candidate.timeSeconds.upper << "]"
+                  << " witness=" << secondPlaneQuery.rootWitness.has_value()
+                  << " plane90Status=" << static_cast<int>(firstPlaneQuery.query.status);
+    }
+        expect(result.status == IntervalWorldStepStatus::Completed,
            "one-pass plane token permits the next distinct plane to resolve");
     expect(result.events.size() == 2,
            "the immediate re-query skips only the just-hit plane and resolves the other plane");
