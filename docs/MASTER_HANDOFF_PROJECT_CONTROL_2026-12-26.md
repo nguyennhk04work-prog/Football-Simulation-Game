@@ -904,5 +904,41 @@ DIAG plane: worldStatus=2 events=1 elapsed=[0.75,0.75] remaining=[0.25,0.25] ada
 
 This entry records completed CI and runtime diagnostic evidence. It does not claim the capsule or plane runtime failures are fixed, nor that PR #111 is accepted.
 
+
+
+---
+
+## 28. PR #111 — INDEPENDENT PER-FEATURE ROOT DIAGNOSTICS ADDED (2026-12-26, UTC+7)
+
+### 28.1 Reconciliation and correction to previous diagnostic interpretation
+- Re-read the complete Continuity Rules and complete Master Handoff, then reconciled live PR #111 and CI logs.
+- CI #1247 / run ID `51915296886` exact head `cfedc065301973b1562bb02cd4436db3cd610d0f`: Build PASS; CTest FAIL. 45/46 tests passed; only `interval_authoritative_worldstep_tests` failed.
+- Re-read the complete CTest failure excerpt. Capsule log showed Body status Uncertain with bracket [0.75,0.75], while CapB appeared Uncertain at [0,0].
+- Source inspection of `isolateEarliestIntervalSphereCapsuleFeatureRoot` established it processes CapA, then Body, then CapB, and returns immediately on the first Uncertain result. Therefore the aggregate result's later candidate slots may remain default-initialized. The earlier report that CapB itself was independently Uncertain is not established and must not be treated as a root-cause fact.
+- The test's previous diagnostic loop printed stored candidate slots from this aggregate result, not three independent isolation calls. The next diagnostic must explicitly call `isolateEarliestPolynomialRoot` once for each feature polynomial.
+
+### 28.2 Test-only diagnostic extension
+- Added independent direct isolation calls for CapA, Body and CapB in the failure-only diagnostic branch of `Tests/FootballSimCore/IntervalAuthoritativeWorldStepTests.cpp`.
+- Each feature now prints its direct root status, bracket and processed interval count; all polynomial coefficient enclosures; polynomial enclosures at normalized times 0, 0.75 and 1; derivative enclosure at 0.75; and exact point-sign result at 0.75 where available.
+- No production headers/source, feature ordering, root-isolation behavior, contact response, adapter semantics or Option A invariants were changed.
+- Initial diagnostic commit: `8716edacb8ef5b3ff455217047029605de36a850`. A newline-escape correction followed immediately; exact current PR #111 HEAD: `3fddac465dde7cd47f10c1a7d9eec209398a48b0`.
+- Test file final blob verified by read-back: `8f4c69d323bd3966f812ddd14c6977070be11d49`.
+
+### 28.3 CI and PR state
+- PR #111 remains OPEN / Draft / unmerged; base `work/ccd-repeated-contact-worldstep-contract-20261226` at `95f5b3fabd366ce18e6f5867755a3cb45486fdd3`; current head branch `work/ccd-interval-worldstep-coordinator-20261226`, exact HEAD `3fddac465dde7cd47f10c1a7d9eec209398a48b0`.
+- CI run `51915611499` was triggered for intermediate commit `8716edacb8ef5b3ff455217047029605de36a850`; at latest poll job `160510710810` was still in progress at dependency installation. This run predates the newline-escape correction and is not the validation run for final HEAD.
+- CI run `51915625559` was queued for exact final HEAD `3fddac465dde7cd47f10c1a7d9eec209398a48b0`; job `160510759065` queued at latest poll.
+- Current live PR metadata reports mergeable=false; this is a GitHub state indicator only, not an authorization or a change to governance.
+- No merge, main write, force-push, branch deletion or history rewrite occurred.
+
+### 28.4 Next action
+1. Poll CI run `51915625559` for exact final HEAD; confirm Build and CTest. Ignore run `51915611499` as final validation because it targets the intermediate commit before newline correction.
+2. If Build fails, fix only test diagnostic compilation; if tests run, inspect the three independent polynomial outputs to determine which feature has an earliest candidate and why the root isolator returns Uncertain.
+3. Verify the feature-domain classification for any independently certified bracket; do not infer a root from a default-initialized aggregate slot.
+4. Keep plane post-impact tangency as a separate issue. No production behavior changes until the exact capsule cause and a sound proof-preserving correction are established.
+5. Keep PR #111 Draft/open/unmerged and preserve Option A fail-closed invariants.
+
+This entry corrects the interpretation of the prior aggregate diagnostic and records test-only instrumentation. It does not claim a root cause, passing CI, production semantic changes, or owner acceptance.
+
 END OF UPDATE — 2026-12-26
 
