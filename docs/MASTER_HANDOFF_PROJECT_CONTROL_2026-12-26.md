@@ -831,5 +831,33 @@ This entry records canonical handoff reload and verified CI build failure. It do
 
 This entry records a test-only compiler fix and a queued CI run. It does not claim CI success, runtime diagnosis completion, production semantic changes, or owner acceptance.
 
+
+
+---
+
+## 26. PR #111 — CI #1247 BUILD IN PROGRESS & ROOT-ISOLATION REVIEW (2026-12-26, UTC+7)
+
+### 26.1 Continuity and live-state reconciliation
+- Re-read the complete Continuity Rules and complete canonical Master Handoff before continuing.
+- Continuity Rules blob SHA: `caa9dbcbecd40e6c4157661de5a565aeffdc57f5`.
+- PR #111 remains OPEN / Draft / unmerged; base `work/ccd-repeated-contact-worldstep-contract-20261226` at `95f5b3fabd366ce18e6f5867755a3cb45486fdd3`; exact head `cfedc065301973b1562bb02cd4436db3cd610d0f`.
+- CI #1247 / run ID `51915296886` is attached to that exact HEAD and PR #111. Latest live job `build-and-test` ID `160509669070`: dependency install PASS, CMake Configure PASS, Build IN_PROGRESS, Test PENDING. No build/test conclusion is claimed.
+- Workflow URL: https://github.com/nguyennhk04work-prog/Football-Simulation-Game/actions/runs/51915296886
+
+### 26.2 Root-isolation source review (no code changes)
+- Re-read `IntervalSphereCapsuleRootIsolation.h` and verified the three independent candidates are ordered CapA, Body, CapB.
+- Each feature polynomial's earliest root is isolated independently. A root bracket is accepted only when its entire bracket classifies into the matching feature domain.
+- Current implementation returns `Uncertain` immediately if any feature polynomial reports InvalidInput/Uncertain or if its earliest root bracket does not classify into that feature's own domain. It does not skip an out-of-domain earliest root to search for a later feature-valid root; the source comment explicitly calls this a conservative limitation to preserve earliest-hit ordering.
+- The diagnostic now prints each feature's root status, bracket and stored feature, and independently rechecks feature classification for RootBracket candidates. This will help distinguish an out-of-domain earliest root from an isolation uncertainty once CTest runs.
+- No production source changes were made. Do not relax feature-domain or earliest-root ordering until diagnostic evidence supports a formally safe alternative.
+
+### 26.3 Next action
+1. Poll CI #1247 until Build and Test complete; inspect exact job steps/logs.
+2. If tests execute, capture capsule per-feature diagnostics and classify the exact cause. If build fails, only repair the failing test diagnostic code.
+3. Keep the capsule initial-query issue distinct from the plane post-impact tangency issue.
+4. Keep PR #111 Draft/open/unmerged and all Option A fail-closed invariants unchanged.
+
+This entry records an in-progress CI run and a source-only review. It does not claim CI success, runtime root-cause confirmation, or production semantic changes.
+
 END OF UPDATE — 2026-12-26
 
