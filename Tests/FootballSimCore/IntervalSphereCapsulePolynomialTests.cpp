@@ -1,4 +1,4 @@
-#include "FootballSimCore/IntervalSphereCapsulePolynomial.h"
+#include "FootballSimCore/IntervalSphereCapsuleRootIsolation.h"
 
 #include <iostream>
 #include <string_view>
@@ -77,6 +77,31 @@ void testWholeBracketFeatureClassification() {
                CapsuleFeatureRegion::Uncertain,
            "unproven degenerate segment remains uncertain");
 }
+
+void testFeatureRootIsolation() {
+    const auto built = buildIntervalSphereCapsuleFeaturePolynomials(
+        sphere(), point(0.0L, -1.0L, 0.0L), point(0.0L, 1.0L, 0.0L),
+        point(0.0L, 0.0L, 0.0L), {0.25L, 0.25L}, {1.0L, 1.0L});
+    expect(built.has_value(), "root isolation fixture is constructed");
+    if (!built) return;
+
+    RootIsolationConfig config{};
+    config.maximumBracketWidth = 1.0e-8L;
+    const auto result = isolateEarliestIntervalSphereCapsuleFeatureRoot(
+        *built, {0.0L, 1.0L}, config);
+    expect(result.status == RootIsolationStatus::RootBracket,
+           "feature root aggregation certifies the earliest body root");
+    if (result.status != RootIsolationStatus::RootBracket) return;
+    expect(result.feature == CapsuleFeatureRegion::Body,
+           "earliest certified feature is the capsule body");
+    expect(result.normalizedTimeBracket.lower <= 0.75L &&
+           result.normalizedTimeBracket.upper >= 0.75L,
+           "body impact bracket encloses analytic normalized time 0.75");
+    expect(result.normalizedTimeBracket.upper -
+               result.normalizedTimeBracket.lower <= config.maximumBracketWidth,
+           "body impact bracket respects configured width");
+}
+
 void testIntervalInputsRemainEnclosures() {
     auto uncertainSphere = sphere();
     uncertainSphere.motion.position.x = {1.9L, 2.1L};
@@ -95,6 +120,7 @@ int main() {
     if (!intervalEnvironmentSupported()) return 1;
     testFeaturePolynomialConstruction();
     testWholeBracketFeatureClassification();
+    testFeatureRootIsolation();
     testIntervalInputsRemainEnclosures();
     if (failures != 0) return 1;
     std::cout << "All interval sphere-capsule polynomial tests passed\n";
