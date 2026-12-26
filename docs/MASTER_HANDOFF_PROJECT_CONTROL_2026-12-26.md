@@ -2896,3 +2896,10 @@ Timestamp: 2026-12-26 16:12 UTC+7. Status: CI run completed FAIL; exact failing 
 - Đã bổ sung diagnostics có điều kiện trong regression test: processedIntervals, bracket độ chính xác cao, năm hệ số interval của body polynomial, derivative enclosure và hai endpoint evaluation. Diagnostics dựng lại polynomial từ đúng post-first-event body state, second capsule và remaining horizon. Không đổi production solver, root config, fixture, hoặc assertions.
 - Diagnostic code commit 99e1dddc7e17c0470eb5f36781eb14fb0f7dfd0e; file blob 4b6223e45d02502735720c026481f696c4162f55; fetch-back xác nhận. Một commit trước đó chỉ bổ sung instrumentation (39d6aa3b64a9b6af6966de0f45e4b8508e42dd89) được tiếp nối bởi commit sửa newline escape 99e1ddd...; không có production changes.
 - Fetch workflow runs ngay sau commit chưa trả run mới; CI chưa được xác nhận/không tuyên bố trạng thái. Next: poll workflow cho exact HEAD 99e1ddd...; khi chạy xong đọc hệ số, derivative, endpoint values và processed count để phân biệt budget exhaustion, derivative enclosure chứa zero, hay sign-certification thất bại do interval coefficient width. PR #111 giữ OPEN / Draft / unmerged; PR #110 unchanged.
+
+
+## 126. PR #111 — CI #1335 đã được tạo trên body-root diagnostics HEAD (2026-12-26, UTC+7)
+
+- CI #1335 run 51956097613 gắn với exact feature commit 99e1dddc7e17c0470eb5f36781eb14fb0f7dfd0e, event pull_request. Job 160638668837 (build-and-test): Setup và Checkout PASS; Install numerical dependency IN_PROGRESS; Configure/Build/Test PENDING. Chưa có log test.
+- Section 125 ghi nhận chưa thấy workflow ngay sau commit; poll tiếp theo đã thấy run #1335 nên trạng thái được cập nhật tại entry append-only này.
+- Next: poll job 160638668837, xác minh checkout merge head chứa đúng 99e1ddd..., chờ Build/Test và đọc body coefficient/derivative/endpoint diagnostics. Không kết luận nguyên nhân trước khi có log. PR #111 OPEN / Draft / unmerged; không sửa production hoặc nới certification.
