@@ -62,6 +62,28 @@ void testInvalidDuplicateColliderIdsRejected() {
            "invalid world inventory cannot publish contact events");
 }
 
+void testLinkedCapsuleAndDynamicBodyCompleteNoEventStep() {
+    IntervalWorldStepInput input{};
+    input.ballId = 1;
+    input.durationSeconds = {0.0L, 0.0L};
+    input.bodies = {{1, stationaryBody()}, {7, stationaryBody()}};
+    input.maxContactIterations = 4;
+    input.capsules = {{
+        7,
+        {point(2.0L, -1.0L, 0.0L), point(2.0L, 1.0L, 0.0L),
+         {0.5L, 0.5L}},
+        point(0.0L, 0.0L, 0.0L),
+        {0.5L, 0.5L},
+        {0.0L, 0.0L}
+    }};
+
+    const auto result = stepIntervalAuthoritativeWorld(input);
+    expect(result.status == IntervalWorldStepStatus::Completed,
+           "linked dynamic capsule with matching constant body motion completes");
+    expect(result.capsules.size() == 1 && result.events.empty(),
+           "capsule is retained and no unsupported event is invented");
+}
+
 void testBallMustResolveExactlyOnce() {
     IntervalWorldStepInput input{};
     input.ballId = 1;
@@ -79,6 +101,7 @@ int main() {
     if (!intervalEnvironmentSupported()) return 1;
     testEmptyColliderInventoryCompletesZeroDurationStep();
     testInvalidDuplicateColliderIdsRejected();
+    testLinkedCapsuleAndDynamicBodyCompleteNoEventStep();
     testBallMustResolveExactlyOnce();
     if (failures != 0) return 1;
     std::cout << "All interval authoritative WorldStep coordinator tests passed\n";
