@@ -133,25 +133,36 @@ struct IntervalWorldStepPlaneCollider {
         !witness.physicalTime.isValid() ||
         witness.initialClearance.lower <= 0.0L) return false;
 
-    if (!exactPointProductMatches(
-            witness.normalizedTime, witness.durationSeconds,
-            witness.physicalTime) ||
-        !sameIntervalExact(candidate.timeSeconds, witness.physicalTime)) {
+    const bool physicalTimeWitness =
+        witness.mode == IntervalPlaneRootWitnessMode::PhysicalTimeStrictSignChange ||
+        witness.mode == IntervalPlaneRootWitnessMode::PhysicalTimeExactEndpointRoot;
+    const NumericInterval rootDomain = physicalTimeWitness
+        ? witness.physicalTime : witness.normalizedTime;
+    if (physicalTimeWitness) {
+        // A physical-time root must occur before the shortest represented
+        // horizon, so every world in the duration family contains the event.
+        if (witness.physicalTime.upper > queryDuration.lower ||
+            !sameIntervalExact(candidate.timeSeconds, witness.physicalTime)) {
+            return false;
+        }
+    } else if (!exactPointProductMatches(
+                   witness.normalizedTime, witness.durationSeconds,
+                   witness.physicalTime) ||
+               !sameIntervalExact(candidate.timeSeconds, witness.physicalTime)) {
         return false;
     }
 
     if (!certifiesPlanePrefixMonotonicity(
-            witness.polynomial, witness.normalizedTime)) return false;
+            witness.polynomial, rootDomain)) return false;
 
     const auto left = evaluatePolynomialInterval(
-        witness.polynomial,
-        {witness.normalizedTime.lower, witness.normalizedTime.lower});
+        witness.polynomial, {rootDomain.lower, rootDomain.lower});
     const auto right = evaluatePolynomialInterval(
-        witness.polynomial,
-        {witness.normalizedTime.upper, witness.normalizedTime.upper});
+        witness.polynomial, {rootDomain.upper, rootDomain.upper});
     if (!left || !right) return false;
 
-    if (witness.mode == IntervalPlaneRootWitnessMode::ExactEndpointRoot) {
+    if (witness.mode == IntervalPlaneRootWitnessMode::ExactEndpointRoot ||
+        witness.mode == IntervalPlaneRootWitnessMode::PhysicalTimeExactEndpointRoot) {
         if (witness.normalizedTime.lower != witness.normalizedTime.upper)
             return false;
         for (const auto& coefficient : witness.polynomial)
