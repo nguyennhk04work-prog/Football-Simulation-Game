@@ -1014,3 +1014,36 @@ This entry records CI in progress only; no probe outcome or pass claim is made.
 - Plane post-contact separation remains a separate unresolved issue. PR #111 remains Draft/open/unmerged. No main writes, merge, force-push, branch deletion or history rewrite.
 
 This entry records a confirmed polynomial-level probe result and a pending aggregate classification experiment; it does not claim production fix, passing CTest or acceptance.
+
+---
+
+## 32. PR #111 — AGGREGATE BODY ROOT CERTIFIED; REGRESSION TEST ADDED (2026-12-26, UTC+7)
+
+### 32.1 Live state and exact CI evidence
+- Re-read the complete Continuity Rules and full Master Handoff, then reconciled live PR #111 and Actions.
+- PR #111 remains OPEN / Draft / unmerged. Base branch `work/ccd-repeated-contact-worldstep-contract-20261226`, base SHA `95f5b3fabd366ce18e6f5867755a3cb45486fdd3`; head branch `work/ccd-interval-worldstep-coordinator-20261226`.
+- CI run #1251 / ID `51916020446` tested exact HEAD `8c5491ad7e5db038bac143f4c4a50fb06970aee5`; job `160511986410`: Build PASS, CTest FAIL (45/46; only `interval_authoritative_worldstep_tests`).
+- Exact aggregate diagnostic: `DIAG_AGGREGATE_PROBE status=1 feature=1 bracket=[0.75,0.75]`. Source enum mapping: RootBracket=1, Body=1. The aggregate feature-root isolator therefore accepts the probe-enabled Body root bracket after whole-bracket feature-domain classification in this scenario.
+- This does not establish that the default capsule CCD path enables the probe, nor that the coordinator completes the capsule impact/response. The existing worldstep integration test still fails under current default behavior. No production code was changed.
+
+### 32.2 Focused regression test added
+- Added `testProbeCertifiesCapsuleBodyFeatureRoot` to `Tests/FootballSimCore/IntervalAuthoritativeWorldStepTests.cpp`.
+- The test constructs the same moving sphere / translating-capsule feature polynomials, enables only `allowIntervalCoefficientProbe`, and asserts:
+  1. Polynomial construction succeeds.
+  2. Aggregate isolation returns RootBracket.
+  3. The selected feature is Body.
+  4. The bracket contains normalized time 0.75.
+  5. The entire bracket classifies as Body.
+- Added the test to `main()`.
+- Commit: `e39ee41adc71dc3cf764b6de4e40a62a11446809`.
+- File blob after GitHub read-back: `eef0f156a8325dd55faed854c4d4a6ce427a7ee4`.
+- CI run #1252 / ID `51916936618` targets this exact HEAD; job `160514925373` was QUEUED at latest poll. No result is claimed yet.
+
+### 32.3 Next action
+1. Poll CI #1252 until complete. Confirm the new regression test compiles and passes.
+2. If it passes, inspect the capsule CCD query/config path and add a separate end-to-end test that explicitly supplies probe-enabled config to the candidate adapter/CCD query, without changing production defaults.
+3. Verify the exact feature bracket, collider identity, contact geometry, event time and post-response remaining-horizon behavior. Only after this proof and regression coverage may a narrowly scoped production default/config decision be proposed.
+4. Keep the plane post-impact tangency issue separate; no global adapter weakening, epsilon nudge, midpoint state or scalar TOI.
+5. Keep PR #111 Draft/open/unmerged. No merge, main write, force-push, branch deletion or history rewrite.
+
+This entry records aggregate feature-domain certification and a newly queued test-only regression. It does not claim CI #1252 passed, production CCD changed, WorldStep capsule impact is fixed, or owner acceptance.
