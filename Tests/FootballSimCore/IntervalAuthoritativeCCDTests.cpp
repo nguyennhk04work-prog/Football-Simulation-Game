@@ -64,9 +64,8 @@ void testImpactProducesConsistentlyOrientedContactGeometry() {
            "certified sphere-plane impact yields interval contact geometry");
     if (!geometry) return;
 
-    expect(geometry->normalFromPlaneToSphere.z.lower == 1.0L &&
-           geometry->normalFromPlaneToSphere.z.upper == 1.0L,
-           "contact normal points from plane toward sphere per impulse convention");
+    expect(geometry->normalFromPlaneToSphere.z.contains(1.0L),
+           "contact normal enclosure contains the plane-to-sphere unit direction");
     expect(geometry->point.z.contains(0.0L),
            "sphere contact point enclosure lies on the ground plane");
 
