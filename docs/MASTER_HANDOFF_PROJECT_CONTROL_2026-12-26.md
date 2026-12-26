@@ -2551,3 +2551,26 @@ Timestamp: 2026-12-26 16:12 UTC+7. Status: CI run completed FAIL; exact failing 
 - Job steps: Set up job PASS; checkout PASS; Install numerical dependency PASS; Configure PASS; Build IN_PROGRESS; Test PENDING.
 - Không dùng CI #1305 trên HEAD `71b087d...` để kết luận test mới trên `76b121e...`. Test mới vẫn IMPLEMENTED/read-back VERIFIED nhưng chưa TEST/CI-VERIFIED.
 - Next: poll run `51934294641` tới kết luận cuối. Nếu Build/Test fail, lấy exact logs và sửa dựa trên bằng chứng; nếu pass, ghi nhận analytic interval event-family regression đã được CI xác nhận trên exact HEAD. PR #111 vẫn OPEN / Draft / unmerged; không merge, main write, force-push hay retarget.
+
+
+## 94. PR #111 — CI #1306 phát hiện analytic test oracle sai; đã sửa test theo hình học sphere-plane (2026-12-26, UTC+7)
+
+### 94.1 Kết quả CI và nguyên nhân
+- CI #1306: run `51934294641`, job `160570198382`, exact HEAD `76b121ed5367b247b75af2f4dfd9fcd97b890c3e`; Configure PASS, Build PASS, Test FAIL (45/46).
+- Đọc full job log: chỉ test `interval_authoritative_worldstep_tests` fail, duy nhất assertion `the certified event-time enclosure contains both analytic family extremes`. 45 test khác PASS.
+- Đây là lỗi oracle/fixture mới, không phải build failure hay bằng chứng production solver sai. Test trước ghi nhầm event time 0.875s; nhưng sphere-plane contact xảy ra khi tâm bóng chạm mặt phẳng cộng bán kính: z=1.25 từ z=2 với vz=-2, tức khoảng 0.375s. Lỗi được xác định từ geometry thực tế trong fixture; không nới tolerance hay thay production behavior.
+
+### 94.2 Sửa test
+- Sửa comment và analytic oracle trong `Tests/FootballSimCore/IntervalAuthoritativeWorldStepTests.cpp`.
+- Oracle mới tính trực tiếp hai biên của họ quỹ đạo:
+  - earliest = `(0.75 - stateRadius) / (2 + stateRadius)`;
+  - latest = `(0.75 + stateRadius) / (2 - stateRadius)`.
+- Test yêu cầu event-time enclosure chứa cả hai giá trị analytic, thay vì hai giá trị quanh 0.875s sai.
+- Commit sửa: `1600eed576934e7575d66209ffbb3b4c0da45c20`; file blob read-back `e19f2d5793d767df3dba84d9bea4a1f4bfe8ca9a`. Fetch lại xác nhận comment và oracle đã sửa; không còn 0.875L trong test.
+- Không sửa production code, root solver, interval width, response, strict sign, monotonicity, initial clearance hay fail-closed rules.
+
+### 94.3 CI / governance / next
+- Tại thời điểm kiểm tra ngay sau commit, query workflow runs exact HEAD `1600eed...` trả về rỗng; CI mới chưa xuất hiện. Test sửa là IMPLEMENTED/read-back VERIFIED nhưng TEST/CI PENDING.
+- PR #111 vẫn OPEN / Draft / unmerged. Không merge, không sửa main, không force-push, không retarget.
+- Next: poll Actions exact HEAD `1600eed...`; xác nhận Build và toàn bộ Test. Nếu fail, dùng log để phân tích assertion cụ thể, không thay oracle bằng midpoint hay làm yếu chứng nhận. Nếu pass, review event-family coverage tiếp theo (duration/acceleration boundary) trước khi xác định đủ acceptance.
+- Status: CI #1305 PASS trên cleanup HEAD `71b087d...`; CI #1306 FAIL do sai expected analytic event time trong test mới; test oracle đã sửa trên `1600eed...`; CI pending; full coordinator acceptance NOT GRANTED.
