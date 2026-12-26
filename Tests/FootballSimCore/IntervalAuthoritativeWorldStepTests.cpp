@@ -140,7 +140,7 @@ void testCoordinatorProcessesCertifiedCapsuleImpact() {
     input.capsuleRootIsolationConfig.allowIntervalCoefficientProbe = true;
     input.maxContactIterations = 4;
     auto playerBody = movingBody(0.0L, 0.0L, 0.0L, 0.0L, 0.0L, 0.0L);
-    playerBody.inverseMass = {2.0L, 2.0L};
+    playerBody.inverseMass = {0.5L, 0.5L};
     input.bodies = {
         {1, movingBody(2.0L, 0.0L, 0.0L, -2.0L, 0.0L, 0.0L)},
         {7, playerBody}
