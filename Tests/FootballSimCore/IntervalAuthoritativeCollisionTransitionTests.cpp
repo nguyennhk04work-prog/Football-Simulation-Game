@@ -133,6 +133,53 @@ void testSeparatingAndZeroNormalContactsDoNotApplyImpulse() {
     expect(zeroNormal.status == CertifiedResponseStatus::Uncertain,
            "zero normal cannot certify a collision transition");
 }
+
+void testIntervalContactTransitionAppliesStaticFrictionBranch() {
+    auto first = body(2.0L);
+    first.motion.velocity.y = {1.0L, 1.0L};
+    const auto result = applyIntervalAuthoritativeContactTransition(
+        first, body(0.0L),
+        {{-1.0L, -1.0L}, {0.0L, 0.0L}, {0.0L, 0.0L}},
+        {1.0L, 1.0L}, {0.5L, 0.5L});
+    expect(result.status == CertifiedResponseStatus::Applied,
+           "complete interval contact transition applies normal and static friction response");
+    if (result.status != CertifiedResponseStatus::Applied) return;
+    expect(result.first.motion.velocity.y.contains(0.5L) &&
+           result.second.motion.velocity.y.contains(0.5L),
+           "static friction branch encloses analytic tangential post-impact velocities");
+}
+
+void testIntervalContactTransitionAppliesDynamicFrictionClamp() {
+    auto first = body(2.0L);
+    first.motion.velocity.y = {10.0L, 10.0L};
+    const auto result = applyIntervalAuthoritativeContactTransition(
+        first, body(0.0L),
+        {{-1.0L, -1.0L}, {0.0L, 0.0L}, {0.0L, 0.0L}},
+        {1.0L, 1.0L}, {0.1L, 0.1L});
+    expect(result.status == CertifiedResponseStatus::Applied,
+           "complete interval contact transition applies dynamic Coulomb clamp");
+    if (result.status != CertifiedResponseStatus::Applied) return;
+    expect(result.first.motion.velocity.y.contains(9.8L) &&
+           result.second.motion.velocity.y.contains(0.2L),
+           "dynamic friction branch encloses analytic clamped velocities");
+}
+
+void testAmbiguousFrictionClampFailsWithoutPartialCommit() {
+    auto first = body(2.0L);
+    first.motion.velocity.y = {0.9L, 1.1L};
+    const auto second = body(0.0L);
+    const auto result = applyIntervalAuthoritativeContactTransition(
+        first, second,
+        {{-1.0L, -1.0L}, {0.0L, 0.0L}, {0.0L, 0.0L}},
+        {1.0L, 1.0L}, {0.5L, 0.5L});
+    expect(result.status == CertifiedResponseStatus::Uncertain,
+           "overlapping friction clamp enclosures fail closed");
+    expect(result.first.motion.velocity.x.lower == first.motion.velocity.x.lower &&
+           result.first.motion.velocity.y.upper == first.motion.velocity.y.upper &&
+           result.second.motion.velocity.x.lower == second.motion.velocity.x.lower,
+           "uncertain friction transition returns original states without partial commit");
+}
+
 }  // namespace
 
 int main() {
@@ -146,6 +193,9 @@ int main() {
     testImmovableSecondBodyReceivesNoVelocityChange();
     testAmbiguousApproachAndInvalidRestitutionFailClosed();
     testSeparatingAndZeroNormalContactsDoNotApplyImpulse();
+    testIntervalContactTransitionAppliesStaticFrictionBranch();
+    testIntervalContactTransitionAppliesDynamicFrictionClamp();
+    testAmbiguousFrictionClampFailsWithoutPartialCommit();
     if (failures != 0) {
         std::cerr << failures << " interval authoritative collision test(s) failed\\n";
         return 1;
