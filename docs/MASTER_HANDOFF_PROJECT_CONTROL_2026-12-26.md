@@ -1771,3 +1771,30 @@ Adversarial:
 - Root witness remains DESIGN ONLY. No implementation is authorized or performed. Do not claim the previous exact-endpoint proposal is complete until prefix monotonicity (or an equally strong retained exclusion proof) is specified and tested.
 - Next: inspect interval arithmetic and event response to define exact recomputation helpers for the prefix derivative and post-response normal velocity/acceleration; write a proof-contract test matrix for both strict-sign and exact-endpoint modes plus adversarial cases. Then propose the minimal source/test boundary for owner review before implementation.
 - Keep capsule investigation independent. PR #111 remains Draft/unmerged; no CI rerun, merge, main write, force-push, PR retarget or architecture change was made. Unreal Gate 1 remains separately authorized but awaits the owner's one local build attempt.
+
+
+---
+
+## 51. PROJECT CONTROL — WITNESS STORAGE / VALUE-BINDING IMPLEMENTATION SEAM (2026-12-26, UTC+7)
+
+### 51.1 Existing value semantics inspected
+- Inspected `IntervalArithmetic.h`, `IntervalKinematics.h`, `IntervalContactEventScheduler.h`, `IntervalAuthoritativeCollisionTransition.h` and `IntervalAuthoritativeWorldStep.h` at PR #111 HEAD `0263e207186366e74092f3bf0c44b4e08be7c811`.
+- `NumericInterval`, `IntervalVector3`, `IntervalKinematicState`, `IntervalPlaneState` and `IntervalContactEventCandidate` have no defined value equality operator. `NumericInterval` is two finite endpoints; existing `sameIntervalVector` manually compares all six vector endpoints and requires valid values.
+- Candidate identity fields are `timeSeconds`, `ballId`, `otherBodyId`, `target`. Plane state is normal vector plus offset. Body state includes position, velocity, acceleration, inverse mass and radius.
+- The static-plane transaction returns the committed body collection; it changes ball velocity through the shared normal-impulse/friction transition while preserving the ball acceleration field. The proof consumer must nevertheless recompute normal velocity and acceleration from the actual committed ball and the bound plane normal.
+- No pointer-identity or implicit `operator==` assumption is available. Any exact binding helper must compare interval endpoints and enum/ID fields explicitly, using validity checks.
+
+### 51.2 Smallest practical seam
+- Keep the witness nested in / returned by `IntervalSpherePlaneColliderQuery`, created atomically by `queryIntervalSpherePlaneColliderCandidate`. The generic `IntervalColliderQueryResult` and scheduler need no proof fields or behavior changes.
+- The adapter has the simultaneous inputs needed to create the witness: ball ID, plane ID and plane value, pre-impact sphere state, duration, clearance polynomial, normalized root bracket and derived physical-time candidate.
+- The WorldStep keeps the per-iteration `planeQueries` alive until after scheduler selection and the plane transaction. It can consume the witness from the exact matching query; then it performs the immediate all-collider re-query. This is the smallest natural lifetime boundary.
+- Witness should retain the normalized polynomial coefficients, root bracket, original duration, derived physical-time interval, proof-mode tag, endpoint evidence and derivative enclosure, plus ball/plane IDs and plane snapshot. Candidate fields are either stored directly or compared against the matching query's candidate; exact manual comparison is required.
+- At consumption: compare selected candidate with witness candidate (all IDs, target, exact lower/upper time endpoints); compare plane snapshot; recompute/check physical time from normalized bracket and duration; revalidate endpoint evidence and derivative over the entire bracket; require initial clearance strictly positive and root lower bound strictly positive.
+- After transaction: locate the committed ball in `response.bodies`; project its velocity and acceleration onto the plane normal with interval arithmetic; require velocity lower bound > 0 and acceleration lower bound >= 0. Only then issue a one-shot same-plane skip for the next immediate query. The skip must not bypass any other collider and must be discarded at the next event-loop iteration after that one query, whether used or not.
+- Avoid retaining a full duplicated body snapshot unless implementation proves it is needed to establish lineage; the adapter-produced witness and local query lifetime already bind the polynomial to the call's pre-impact body. If any path can detach or reuse the witness, add explicit state snapshot comparison before accepting it.
+
+### 51.3 Test seam and no-code status
+- Unit-level witness validation should be independently testable from adapter query construction; coordinator tests should prove only the exact matching plane is skipped for one immediate re-query and that all other colliders remain queried.
+- Exact endpoint-root and strict-sign modes remain separate test fixtures. The zero-time isolator shortcut must be rejected by the adapter's positive-clearance / positive-root-lower-bound constraints.
+- No source changes, test changes, CI rerun, or PR metadata changes were made. This review does not authorize implementation; it completes the value-binding design check only.
+- Next action: prepare a bounded implementation proposal (files/types/functions/tests and fail-closed paths) for owner review, then implement only after explicit approval. Capsule remains separate; no capsule code may be changed as part of plane witness work.
