@@ -559,6 +559,17 @@ void testPlaneNoRehitTokenIsOnePassAndColliderLocal() {
                     ? evaluatePolynomialInterval(*derivative, {0.0L, 1.0L}) : std::nullopt;
                 const auto root = isolateEarliestPolynomialRoot(
                     polynomial, {0.0L, 1.0L}, {4096U, 80U, 1.0e-12L, true});
+                const NumericInterval probeDomain{
+                    0.5L - 2.5e-13L, 0.5L + 2.5e-13L};
+                const auto probeLeft = evaluatePolynomialInterval(
+                    polynomial, {probeDomain.lower, probeDomain.lower});
+                const auto probeRight = evaluatePolynomialInterval(
+                    polynomial, {probeDomain.upper, probeDomain.upper});
+                const auto probeDerivative = derivative
+                    ? evaluatePolynomialInterval(*derivative, probeDomain) : std::nullopt;
+                print("probeLeft", probeLeft);
+                print("probeRight", probeRight);
+                print("probeDerivative", probeDerivative);
                 print("derivative01", derivativeRange);
                 std::cerr << " rootStatus=" << static_cast<int>(root.status)
                           << " rootBracket=[" << root.lower << "," << root.upper
