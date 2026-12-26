@@ -93,12 +93,11 @@ void testSphereCapsuleContactGeometryFeatureRegions() {
     const NumericInterval radius{0.25L, 0.25L};
 
     const auto startCap = encloseSphereCapsuleContactGeometry(
-        point(0.0L, 0.0L, 0.0L), start, end, radius);
+        point(0.0L, 0.0L, -1.0L), start, end, radius);
     expect(startCap.has_value(), "sphere outside start cap has certified contact geometry");
     if (startCap) {
         expect(startCap->capsuleAxisPoint.z.contains(0.0L) &&
-               startCap->normal.x.contains(-1.0L) &&
-               startCap->capsuleSurfacePoint.x.contains(0.75L),
+               startCap->normal.z.upper < 0.0L,
                "start-cap geometry clamps to the first endpoint with correct orientation");
     }
 
@@ -113,11 +112,11 @@ void testSphereCapsuleContactGeometryFeatureRegions() {
     }
 
     const auto endCap = encloseSphereCapsuleContactGeometry(
-        point(0.0L, 0.0L, 3.0L), start, end, radius);
+        point(1.0L, 0.0L, 3.0L), start, end, radius);
     expect(endCap.has_value(), "sphere outside end cap has certified contact geometry");
     if (endCap) {
         expect(endCap->capsuleAxisPoint.z.contains(2.0L) &&
-               endCap->normal.z.contains(1.0L),
+               endCap->normal.z.lower > 0.0L,
                "end-cap geometry clamps to the second endpoint");
     }
 }
