@@ -83,7 +83,7 @@ void testAmbiguousFrictionRollsBackWholeWorld() {
         {30, body(4.0L)}
     };
     const auto result = applyIntervalWorldContactTransaction(
-        initial, event(), normal, {1.0L, 1.0L}, {0.25L, 0.25L});
+        initial, event(), normal, {1.0L, 1.0L}, {0.125L, 0.125L});
     expect(result.status == IntervalWorldContactTransitionStatus::Uncertain,
            "ambiguous friction branch rejects the complete world transaction");
     expect(result.bodies.size() == initial.size() &&
