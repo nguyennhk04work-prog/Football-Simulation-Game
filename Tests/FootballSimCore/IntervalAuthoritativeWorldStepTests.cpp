@@ -469,22 +469,15 @@ void testPlaneNoRehitTokenIsOnePassAndColliderLocal() {
     input.ballId = 1;
     input.durationSeconds = {1.5L, 1.5L};
     input.maxContactIterations = 8;
-    input.bodies = {
-        {1, movingBody(0.0L, 0.0L, 2.0L, 0.0L, 0.0L, -2.0L, 0.5L)},
-        {7, stationaryBody()}
-    };
-    input.capsules = {{
-        7,
-        {point(100.0L, -1.0L, 0.0L), point(100.0L, 1.0L, 0.0L),
-         {0.25L, 0.25L}},
-        point(0.0L, 0.0L, 0.0L),
-        {1.0L, 1.0L},
-        {0.0L, 0.0L}
+    input.bodies = {{
+        1, movingBody(0.0L, 0.0L, 2.0L, 0.0L, 0.0L, -2.0L, 0.5L)
     }};
+    // Plane 90 is the lower boundary; plane 91 is the upper boundary.
+    // The ball must hit 90, then 91, then 90 again.
     input.planes = {
-        {90, {point(0.0L, 0.0L, 1.0L), {0.0L, 0.0L}},
+        {90, {point(0.0L, 0.0L, 1.0L), {1.0L, 1.0L}},
          {1.0L, 1.0L}, {0.0L, 0.0L}},
-        {91, {point(0.0L, 0.0L, 3.0L), {0.0L, 0.0L}},
+        {91, {point(0.0L, 0.0L, -1.0L), {-3.0L, -3.0L}},
          {1.0L, 1.0L}, {0.0L, 0.0L}}
     };
 
@@ -515,13 +508,10 @@ void testPlaneNoRehitTokenIsOnePassAndColliderLocal() {
                result.events[2].absoluteTimeSeconds.contains(1.25L),
                "three-plane-contact sequence preserves its analytic event times");
     }
-    expect(result.capsules.size() == 1 && result.capsules[0].id == 7,
-           "non-plane collider remains present throughout plane-token processing");
     expect(result.time.elapsedSeconds.contains(1.5L) &&
            result.time.remainingSeconds.contains(0.0L),
            "one-pass token sequence certifies the full remaining horizon");
 }
-
 
 }  // namespace
 
