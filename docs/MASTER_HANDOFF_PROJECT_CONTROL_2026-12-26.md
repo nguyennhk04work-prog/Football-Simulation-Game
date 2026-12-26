@@ -2542,3 +2542,12 @@ Timestamp: 2026-12-26 16:12 UTC+7. Status: CI run completed FAIL; exact failing 
 - Kiểm tra lại Actions cho exact HEAD `76b121e...` đến khi workflow xuất hiện; khi có, xác nhận Configure, Build và Test trên đúng commit. Nếu test fail, dùng log để sửa fixture/test hoặc production root/response path theo bằng chứng; không nới root width, strict sign, monotonicity hay fail-closed để làm test xanh.
 - Nếu test pass, đánh giá xem analytic containment đã đủ cho plane response boundary hay còn thiếu trường hợp interval duration / nonzero acceleration. Generic capsule multi-event contract vẫn là một miền riêng; không mở rộng nếu chưa có phê duyệt.
 - Status: INTERVAL-NEWTON + CLEANUP CI PASS trên HEAD trước đó `71b087d...`; analytic interval-family regression IMPLEMENTED trên `76b121e...`; CI PENDING; PR OPEN / Draft / unmerged; full acceptance NOT GRANTED.
+
+
+## 93. PR #111 — CI #1306 xuất hiện cho analytic event-family regression; Build đang chạy (2026-12-26, UTC+7)
+
+- GitHub Actions đã tạo CI #1306 cho exact feature HEAD `76b121ed5367b247b75af2f4dfd9fcd97b890c3e`: run `51934294641`, job `160570198382`, event `pull_request`, workflow `C++ Simulation Core`.
+- Run metadata tại lần poll mới nhất: `status=in_progress`, `conclusion=null`, `head_sha=76b121e...`.
+- Job steps: Set up job PASS; checkout PASS; Install numerical dependency PASS; Configure PASS; Build IN_PROGRESS; Test PENDING.
+- Không dùng CI #1305 trên HEAD `71b087d...` để kết luận test mới trên `76b121e...`. Test mới vẫn IMPLEMENTED/read-back VERIFIED nhưng chưa TEST/CI-VERIFIED.
+- Next: poll run `51934294641` tới kết luận cuối. Nếu Build/Test fail, lấy exact logs và sửa dựa trên bằng chứng; nếu pass, ghi nhận analytic interval event-family regression đã được CI xác nhận trên exact HEAD. PR #111 vẫn OPEN / Draft / unmerged; không merge, main write, force-push hay retarget.
