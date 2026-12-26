@@ -1367,3 +1367,33 @@ Adopt a two-track delivery strategy:
 - No code, PR, branch, CI or product decision was changed as a result of the external review.
 - PR #111 remains Draft/open/unmerged; no merge, main write, force-push, history rewrite or default probe enablement.
 - Next: continue the plane-only mathematical proof investigation under sections 38–39; then independently audit PR #61 and turn the playable-prototype recommendation into a dependency-ordered, acceptance-driven plan for owner review.
+
+
+---
+
+## 41. SECOND CHAT / SPECIALIST SESSION — UNREAL PLAYABLE PROTOTYPE (2026-12-26, UTC+7)
+
+### 41.1 Project Control recommendation
+- Owner asked whether a second chat/session should be created.
+- Recommendation: yes. Use the existing specialist role **07 Unreal Engine & Match Presentation** as the second active chat, rather than inventing a duplicate role. The project already defines this specialist workstream.
+- Project Control remains the single coordinating authority for roadmap, priorities, architecture decisions, PR/dependency governance, approvals and canonical handoff.
+
+### 41.2 Specialist scope
+The Unreal specialist should focus on an evidence-based path from the current repository state to the smallest playable prototype:
+1. Re-audit PR #61 and the Unreal project/bootstrap structure.
+2. Verify UE 5.9 project generation/build feasibility and diagnose the previously reported VisualStudioTools RulesError from fresh logs; do not randomly alter the owner's toolchain.
+3. Establish the startup map and minimal runtime presentation.
+4. Plan and, when dependencies/approval allow, integrate one controllable player and ball.
+5. Progress to movement, ball control, pass and shot, then a small AI opposition/support slice.
+6. Report actual Editor/build/runtime evidence separately; never infer runtime success from standalone C++ CI.
+
+### 41.3 Boundaries and coordination
+- Specialist may inspect, diagnose, prototype and implement within explicitly approved scope and repository branch/PR governance.
+- No unilateral changes to approved simulation architecture, Option A interval-authoritative semantics, product decisions or Project Control priorities.
+- No merge, main-branch write, force-push, history rewrite, branch deletion or PR retargeting without explicit owner authorization.
+- Material findings, blockers, exact SHAs, commands/logs and test evidence must be reported to Project Control and synchronized into the same canonical Master Handoff after each work response, following Continuity Rules.
+- Avoid duplicate role creation: session identity is Project Session 07, not a new independent workstream.
+
+### 41.4 Next action
+- Create/open a separate chat and initialize it with the canonical continuation command plus an explicit specialist assignment: **SESSION 07 — UNREAL ENGINE & MATCH PRESENTATION; audit PR #61 and UE 5.9 bootstrap first; do not begin broad implementation before reporting the evidence-based readiness assessment and proposed first playable vertical slice.**
+- This is a Project Control recommendation. It does not itself create a chat, grant repository permissions, or authorize a code change.
