@@ -2476,3 +2476,22 @@ Timestamp: 2026-12-26 16:12 UTC+7. Status: CI run completed FAIL; exact failing 
 - Next: kiểm tra test output/artifacts nếu cần để xác nhận số lượng test cụ thể; sau đó rà soát và loại bỏ các trường diagnostic tạm (`diagnosticPolynomial`, `diagnosticRootStatus`, `diagnosticRootBracket` và test-side `DIAG`/precision logging) mà không thay đổi logic đã PASS. Commit cleanup riêng trên feature branch, kiểm tra diff, chờ CI exact cleaned HEAD và xác nhận lại Plane 91 + Capsule.
 - Sau cleanup CI PASS, tiếp tục các gate downstream theo handoff; không tuyên bố Unreal integration, runtime hoặc acceptance chỉ từ C++ CI.
 - Status: INTERVAL-NEWTON IMPLEMENTED; C++ BUILD/TEST CI PASS trên `3cbf13b...`; CLEANUP PENDING; ACCEPTANCE NOT GRANTED. Option A và fail-closed constraints preserved.
+## 90. PR #111 — dọn temporary diagnostics sau CI #1303; CI cleanup #1305 đang chạy (2026-12-26, UTC+7)
+
+### 90.1 Cleanup đã triển khai và read-back
+- Căn cứ CI #1303 PASS trên exact HEAD `3cbf13b190bc5be0d3e96bd4d7265fe1b942cafb` (run `51933775384`, job `160568540844`), đã tách cleanup thành ba commit mới trên feature branch; không thay đổi interval-Newton implementation hay các assertion acceptance.
+- `30f94a748dba767ac6eaf585baeba6864a671184`: xóa ba diagnostic fields (`diagnosticPolynomial`, `diagnosticRootStatus`, `diagnosticRootBracket`) và các phép gán tương ứng khỏi `IntervalPlaneCCDResult` production API.
+- `072e15852d232200a91eda0854aa6ab719ebc64b`: xóa test-only DIAG logging và các đoạn tái dựng/đo đạc polynomial tạm khỏi `IntervalAuthoritativeWorldStepTests.cpp`; giữ lại test fixtures, các lời gọi WorldStep, và toàn bộ expect/assertions thực chất của các regression Plane/Capsule.
+- `71b087def057f688babde41914856679d650e5a1`: bỏ include `<iomanip>` không còn dùng.
+- Đã fetch lại cả hai file từ feature branch sau các lần ghi. Xác minh không còn `diagnosticPolynomial`, `diagnosticRootStatus`, `diagnosticRootBracket`, `DIAG`, `setprecision` hoặc `<iomanip>`. So sánh từ CI #1303 HEAD tới cleanup HEAD cho thấy đúng hai file thay đổi: production header -6 dòng; WorldStep tests -293 dòng; không có file khác.
+- Live PR #111 xác nhận OPEN / Draft / unmerged; feature HEAD `71b087def057f688babde41914856679d650e5a1`; base vẫn `work/ccd-repeated-contact-worldstep-contract-20261226`. Không merge, không main write, không force-push, không retarget.
+
+### 90.2 CI exact cleanup HEAD
+- CI #1305 đã được GitHub tạo cho exact HEAD `71b087def057f688babde41914856679d650e5a1`: run `51934033380`, job `160569345083`, event `pull_request`, workflow `C++ Simulation Core`.
+- Tại thời điểm cập nhật: job IN_PROGRESS ở bước Install numerical dependency; Configure, Build và Test chưa chạy. Cleanup đã IMPLEMENTED và read-back VERIFIED, nhưng chưa TEST/CI-VERIFIED. Không dùng CI #1303 cũ làm bằng chứng cho cleanup HEAD.
+
+### 90.3 Next action và governance
+- Poll CI #1305 đến khi kết thúc. Nếu Build/Test PASS, xác nhận Plane 91, Capsule và toàn bộ suite trên exact cleaned HEAD; chỉ khi đó đánh dấu cleanup CI PASS.
+- Nếu Build/Test fail, xử lý lỗi do cleanup bằng evidence từ log, không khôi phục diagnostic production API trừ khi thật sự cần một diagnostic tạm có phạm vi nhỏ và được ghi nhận.
+- Giữ Option A interval-authoritative, strict sign, strict monotonicity, initial clearance, witness binding và fail-closed. PR vẫn Draft/open/unmerged. C++ CI không thay thế Unreal build/runtime hay product acceptance.
+- Status: INTERVAL-NEWTON C++ CI PASS trên `3cbf13b...`; TEMPORARY DIAGNOSTICS REMOVED trên `71b087d...`; CLEANUP CI PENDING (#1305); ACCEPTANCE NOT GRANTED.
