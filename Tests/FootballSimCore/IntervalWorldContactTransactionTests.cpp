@@ -75,8 +75,10 @@ void testStaticSecondBodyRemainsImmovable() {
 }
 
 void testAmbiguousFrictionRollsBackWholeWorld() {
+    auto uncertainTangent = body(2.0L, 0.5L);
+    uncertainTangent.motion.velocity.y = {0.49L, 0.51L};
     const std::vector<IntervalIdentifiedBodyState> initial{
-        {10, body(2.0L, 0.9L)},
+        {10, uncertainTangent},
         {20, body(0.0L)},
         {30, body(4.0L)}
     };
