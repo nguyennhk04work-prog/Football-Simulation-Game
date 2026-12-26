@@ -3116,3 +3116,16 @@ Timestamp: 2026-12-26 16:12 UTC+7. Status: CI run completed FAIL; exact failing 
 - Audit note: PR #111 description still says further multi-event and analytic-containment tests are required. This wording is now stale/incomplete: the current tree includes a two-capsule response-created second-impact test, two-plane event-family tests, plane event-family analytic TOI containment (including nonzero acceleration and interval duration), and root-isolation interval-Newton coverage. However, DOC-120 Section 10 lists a broader acceptance matrix than the tests currently evidenced; passing 46/46 does not establish every listed integration/rollback case. Keep PR #111 Draft and do not rewrite its acceptance claims until a requirement-by-requirement code/test audit is complete.
 - No PR metadata, branch, base, draft status, merge state, or source code was changed during this read-only audit. No merge performed.
 - Next review actions: compare each DOC-120 Section 10 requirement against concrete implementation and named test evidence; explicitly mark covered / partially covered / missing. Then assess PR #108 and #109 dependency contracts and their exact CI evidence before considering any readiness statement. Unreal Gate 1 remains a separate approved workflow and must not be inferred from this C++ review.
+
+
+## 147. Dependency stack CI evidence and review boundary (2026-12-26, UTC+7)
+
+- Queried GitHub Actions runs by exact PR head SHA:
+  - PR #107 head `3efb1d7e5944cba809752343e30cefe941bd92ac`: C++ Simulation Core run `51899110034`, completed / success.
+  - PR #108 head `0e35c9ca7575e2ea87b90ba83072d7366a8f1186`: C++ Simulation Core run `51909604117`, completed / success.
+  - PR #109 head `d032aec087fb6f7eedb3ad6d2ca00623489b661a`: C++ Simulation Core run `51909705007`, completed / success.
+  - PR #110 head `95f5b3fabd366ce18e6f5867755a3cb45486fdd3`: no pull_request workflow run returned for this SHA. This is a documentation-only PR; do not describe it as having a code CI pass.
+  - PR #111 head `f7668f2b8e0c2e23d3d34fe6939bfc0bc99dcd3b`: C++ Simulation Core run `51966943208`, completed / success; check-run API independently confirms `build-and-test` success on this exact SHA.
+- PR #107 body says it is stacked on PR #106. Thus the verified visible dependency segment is #107 → #108 → #109 → #110 → #111; do not imply the entire earlier stack has been reviewed merely from these checks.
+- CI success is commit-scoped evidence only. It does not replace human review, prove all DOC-120 Section 10 cases, or validate Unreal/MatchRuntime.
+- No source, PR metadata, branch pointers, draft state, or merge state changed. Master Handoff Section 147 records this evidence only.
