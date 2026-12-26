@@ -800,4 +800,36 @@ END OF UPDATE — 2026-12-26
 
 This entry records canonical handoff reload and verified CI build failure. It does not claim tests passed, capsule runtime diagnosis completed, or production behavior changed.
 
+
+
+---
+
+## 25. PR #111 — CAPSULE DIAGNOSTIC COMPILER FIX & CI #1247 QUEUED (2026-12-26, UTC+7)
+
+### 25.1 Verified source diagnosis and correction
+- Re-read the continuity rules and full canonical handoff, then reconciled live PR #111 and exact branch files.
+- Confirmed the actual declaration chain in `IntervalSphereCapsuleCCD.h`: `IntervalSphereCapsuleToiResult::featureRoots` is an `IntervalSphereCapsuleRootResult`; that result owns the fixed three-element array `featureRoots`. Each element stores `feature` and `root`.
+- Confirmed `IntervalSphereCapsuleRootResult` has no `size` member and is not indexable; the diagnostic must iterate `rawToi.featureRoots.featureRoots`.
+- Confirmed `classifyCapsuleFeatureOverBracket` takes `const NumericInterval&`; the diagnostic now constructs `NumericInterval{lower, upper}` explicitly.
+- Changed only failure-path diagnostics in `Tests/FootballSimCore/IntervalAuthoritativeWorldStepTests.cpp`. No production source/header, CCD behavior, adapter contract, or Option A semantics changed.
+- GitHub commit: `cfedc065301973b1562bb02cd4436db3cd610d0f`.
+- Test file blob after read-back: `ab54ee06910465fdc90585accdf25b1caf324ed7`; read-back confirmed both corrected expressions.
+
+### 25.2 Live PR and CI
+- PR #111 remains OPEN / Draft / unmerged; base `work/ccd-repeated-contact-worldstep-contract-20261226` at `95f5b3fabd366ce18e6f5867755a3cb45486fdd3`.
+- Head branch `work/ccd-interval-worldstep-coordinator-20261226`; exact current HEAD `cfedc065301973b1562bb02cd4436db3cd610d0f`.
+- GitHub workflow run #1247, ID `51915296886`, was found for the exact corrected HEAD and was QUEUED at the latest check. Workflow: C++ Simulation Core. No build or test result is claimed.
+- Run URL: https://github.com/nguyennhk04work-prog/Football-Simulation-Game/actions/runs/51915296886
+- No merge, main write, force-push, branch deletion, or history rewrite occurred.
+
+### 25.3 Next action
+1. Poll CI #1247 and inspect the exact job logs for the corrected HEAD.
+2. If Build succeeds, inspect CTest and capture the new per-feature root diagnostics. If Build fails, fix only the failure-path diagnostic code and rerun.
+3. Use the three feature-root statuses/brackets and verified feature classifications to identify the capsule initial-query uncertainty without weakening earliest-root ordering or feature-domain certification.
+4. Continue the plane post-impact separation-certificate investigation as a separate problem.
+5. Keep PR #111 Draft/open/unmerged; preserve all Option A fail-closed invariants.
+
+This entry records a test-only compiler fix and a queued CI run. It does not claim CI success, runtime diagnosis completion, production semantic changes, or owner acceptance.
+
 END OF UPDATE — 2026-12-26
+
