@@ -473,7 +473,7 @@ int main() {
     testBallMustResolveExactlyOnce();
     testProbeCertifiesCapsuleBodyFeatureRoot();
     testCoordinatorProcessesCertifiedCapsuleImpact();
-    testCoordinatorProcessesPlaneImpactAndRemainingHorizon();
+    testCoordinatorProcessesPlaneImpactAndRemainingHorizon();\n    testPlaneNoRehitTokenIsOnePassAndColliderLocal();
     testPlaneRootWitnessStrictSignAndAdversarialBindings();
     testPlanePostResponseSeparationBounds();
     testExactEndpointPlaneRootWitness();
