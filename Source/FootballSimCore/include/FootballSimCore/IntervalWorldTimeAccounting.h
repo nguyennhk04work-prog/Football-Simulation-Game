@@ -64,14 +64,19 @@ advanceIntervalWorldTime(
         result.status = IntervalWorldTimeStatus::Uncertain;
         return result;
     }
+    // Both exact operands are nonnegative, so a negative lower endpoint
+    // can only be an outward-rounding artifact. Clamp that endpoint while
+    // retaining the computed upper enclosure.
+    const auto nonnegativeElapsed = makeInterval(
+        std::max(0.0L, elapsed->lower), elapsed->upper);
     const auto nonnegativeRemaining = makeInterval(
         std::max(0.0L, remaining->lower), remaining->upper);
-    if (!nonnegativeRemaining) {
+    if (!nonnegativeElapsed || !nonnegativeRemaining) {
         result.status = IntervalWorldTimeStatus::Uncertain;
         return result;
     }
 
-    const IntervalWorldTimeState next{*elapsed, *nonnegativeRemaining};
+    const IntervalWorldTimeState next{*nonnegativeElapsed, *nonnegativeRemaining};
     if (!next.isValid()) {
         result.status = IntervalWorldTimeStatus::Uncertain;
         return result;
