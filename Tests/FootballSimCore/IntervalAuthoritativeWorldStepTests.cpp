@@ -463,6 +463,54 @@ void testCoordinatorProcessesPlaneImpactAndRemainingHorizon() {
            "repeated-contact loop accounts for the full one-second horizon");
 }
 
+
+void testPlaneNoRehitTokenIsOnePassAndColliderLocal() {
+    IntervalWorldStepInput input{};
+    input.ballId = 1;
+    input.durationSeconds = {1.5L, 1.5L};
+    input.maxContactIterations = 8;
+    input.bodies = {
+        {1, movingBody(0.0L, 0.0L, 2.0L, 0.0L, 0.0L, -2.0L, 0.5L)},
+        {7, stationaryBody()}
+    };
+    input.capsules = {{
+        7,
+        {point(100.0L, -1.0L, 0.0L), point(100.0L, 1.0L, 0.0L),
+         {0.25L, 0.25L}},
+        point(0.0L, 0.0L, 0.0L),
+        {1.0L, 1.0L},
+        {0.0L, 0.0L}
+    }};
+    input.planes = {
+        {90, {point(0.0L, 0.0L, 1.0L), {0.0L, 0.0L}},
+         {1.0L, 1.0L}, {0.0L, 0.0L}},
+        {91, {point(0.0L, 0.0L, 3.0L), {0.0L, 0.0L}},
+         {1.0L, 1.0L}, {0.0L, 0.0L}}
+    };
+
+    const auto result = stepIntervalAuthoritativeWorld(input);
+    expect(result.status == IntervalWorldStepStatus::Completed,
+           "one-pass plane token permits complete all-collider re-query");
+    expect(result.events.size() == 3,
+           "both planes remain eligible and the lower plane can be hit again");
+    if (result.events.size() == 3) {
+        expect(result.events[0].candidate.otherBodyId == 90 &&
+               result.events[1].candidate.otherBodyId == 91 &&
+               result.events[2].candidate.otherBodyId == 90,
+               "token skips only the just-hit plane for one pass, not other planes or later passes");
+        expect(result.events[0].absoluteTimeSeconds.contains(0.25L) &&
+               result.events[1].absoluteTimeSeconds.contains(0.75L) &&
+               result.events[2].absoluteTimeSeconds.contains(1.25L),
+               "three-plane-contact sequence preserves its analytic event times");
+    }
+    expect(result.capsules.size() == 1 && result.capsules[0].id == 7,
+           "non-plane collider remains present throughout plane-token processing");
+    expect(result.time.elapsedSeconds.contains(1.5L) &&
+           result.time.remainingSeconds.contains(0.0L),
+           "one-pass token sequence certifies the full remaining horizon");
+}
+
+
 }  // namespace
 
 int main() {
@@ -473,7 +521,8 @@ int main() {
     testBallMustResolveExactlyOnce();
     testProbeCertifiesCapsuleBodyFeatureRoot();
     testCoordinatorProcessesCertifiedCapsuleImpact();
-    testCoordinatorProcessesPlaneImpactAndRemainingHorizon();\n    testPlaneNoRehitTokenIsOnePassAndColliderLocal();
+    testCoordinatorProcessesPlaneImpactAndRemainingHorizon();
+    testPlaneNoRehitTokenIsOnePassAndColliderLocal();
     testPlaneRootWitnessStrictSignAndAdversarialBindings();
     testPlanePostResponseSeparationBounds();
     testExactEndpointPlaneRootWitness();
