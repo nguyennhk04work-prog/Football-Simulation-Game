@@ -1742,3 +1742,32 @@ Adversarial:
 - Next: inspect available value/equality semantics for `NumericInterval`, vector/body/plane types and contact candidate, then finalize the smallest concrete witness struct and test seam. After that, present the bounded implementation plan for PR #111's existing feature branch. Do not modify source or run CI until the proof contract and test seam are fully specified.
 - Capsule remains independent. PR #111 remains CI-blocked (45/46 from last verified exact-head run #1254); no new CI evidence. Unreal Gate 1 remains authorized but unexecuted pending the owner's single local build attempt.
 - Governance unchanged: no merge, main write, force-push, PR retarget, or architecture change.
+
+
+---
+
+## 50. PROJECT CONTROL — ROOT-WITNESS REUSABILITY AUDIT / PREFIX MONOTONICITY REQUIREMENT (2026-12-26, UTC+7)
+
+### 50.1 Live state and inspected source
+- Re-read Continuity Rules and full Master Handoff before this work. Rules blob SHA: `caa9dbcbecd40e6c4157661de5a565aeffdc57f5`; pre-update Master Handoff blob SHA fetched immediately before this edit: `253ed483087e1c31436e7dcecd4a7de0dc9172e8`.
+- Live PR #111 re-verified OPEN / Draft / unmerged, mergeable=true; base `work/ccd-repeated-contact-worldstep-contract-20261226` at `95f5b3fabd366ce18e6f5867755a3cb45486fdd3`; head `work/ccd-interval-worldstep-coordinator-20261226` at `0263e207186366e74092f3bf0c44b4e08be7c811`.
+- Inspected exact PR-head source: `IntervalRootIsolation.h`, `IntervalPolynomial.h`, `IntervalAuthoritativeCCD.h`, `IntervalSpherePlaneCandidateAdapter.h`, `IntervalCandidateAggregation.h`, `IntervalContactEventScheduler.h`, and `IntervalAuthoritativeWorldStep.h`, plus `CertifiedPlaneCCD.cpp` for comparison. No source changes or CI runs were made.
+
+### 50.2 Important proof gap in the proposed exact-endpoint witness
+- Root isolator's exact endpoint path checks that the endpoint has an exact-dyadic zero (only point-valued coefficients and point argument), and checks that the derivative enclosure excludes zero over the current subdivision work item's domain.
+- However, on that path it returns `RootBracket{root, root}`; `RootIsolationResult` does not preserve the wider subdivision domain over which monotonicity was established.
+- Therefore recomputing/checking the derivative only over the returned degenerate interval `[root,root]` is not equivalent evidence and does not establish uniqueness/earliest-root status over the prefix. Section 49.6's statement that the endpoint root is unique must be understood as a property proved internally on the isolator's wider work item, not as a self-contained reusable witness currently returned by the API.
+- The strict sign-change path likewise returns only the narrow bracket and processed count. The isolator's traversal establishes earliest-root ordering operationally, but its result does not retain a standalone proof of root-freedom for all earlier time.
+
+### 50.3 Conservative self-contained witness condition — DESIGN PROPOSAL
+- For a reusable plane witness, recompute the polynomial derivative enclosure over the entire normalized prefix `[0, root.upper]` and require it to exclude zero with the incoming (strictly negative) sign. Also require strictly positive initial clearance and `root.lower > 0`.
+- For strict sign-change mode, retain the original interval polynomial coefficients, require strict positive/negative endpoint enclosures at the returned bracket endpoints, and require the prefix derivative enclosure to be strictly negative. This independently proves the first crossing on the prefix for every represented coefficient/state realization, without relying on discarded subdivision traversal history.
+- For exact endpoint-root mode, additionally require point-valued coefficients and exact-dyadic evaluation equal to zero at the returned endpoint; then require the same strictly negative derivative enclosure over `[0, root]`. This proves the exact root and excludes any earlier root in the prefix. A merely zero-containing interval evaluation is not an exact root.
+- This prefix-monotonicity condition is intentionally stronger than the isolator's local derivative test. It may conservatively reject a valid first root when the derivative changes sign earlier despite no earlier root; that is acceptable (Uncertain), and no fallback to weaker evidence is allowed.
+- The smallest reusable proof object should therefore carry/allow recomputation of: original polynomial coefficients; normalized root bracket; root mode; endpoint sign/zero evidence; prefix derivative enclosure over `[0, root.upper]`; strictly positive initial clearance; duration; computed physical-time interval; ball/plane identity and plane state binding. At consumption, also require exact selected candidate identity/time equality, committed response normal velocity lower bound > 0, and normal acceleration lower bound >= 0.
+- This avoids changing the generic isolator's traversal semantics. An alternative future API enhancement could return a proof-domain/earlier-domain exclusion certificate, but is not required if the conservative prefix derivative condition is accepted by tests.
+
+### 50.4 Scope and next action
+- Root witness remains DESIGN ONLY. No implementation is authorized or performed. Do not claim the previous exact-endpoint proposal is complete until prefix monotonicity (or an equally strong retained exclusion proof) is specified and tested.
+- Next: inspect interval arithmetic and event response to define exact recomputation helpers for the prefix derivative and post-response normal velocity/acceleration; write a proof-contract test matrix for both strict-sign and exact-endpoint modes plus adversarial cases. Then propose the minimal source/test boundary for owner review before implementation.
+- Keep capsule investigation independent. PR #111 remains Draft/unmerged; no CI rerun, merge, main write, force-push, PR retarget or architecture change was made. Unreal Gate 1 remains separately authorized but awaits the owner's one local build attempt.
