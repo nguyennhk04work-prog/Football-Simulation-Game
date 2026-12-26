@@ -25,9 +25,24 @@ enum class IntervalPlaneRootWitnessMode { StrictSignChange, ExactEndpointRoot };
     const NumericInterval& rootBracket) noexcept {
     if (!rootBracket.isValid() || rootBracket.lower <= 0.0L ||
         rootBracket.upper > 1.0L) return false;
-    const auto derivative = derivativePolynomialInterval(polynomial);
-    if (!derivative) return false;
-    const auto prefix = evaluatePolynomialInterval(*derivative,
+    IntervalPolynomial derivative{};
+    derivative[0] = {0.0L, 0.0L};
+    for (std::size_t i = 1; i < polynomial.size(); ++i) {
+        // Multiplication by an integer preserves an exact zero coefficient.
+        // Keep that fact exact locally rather than broadening the generic
+        // polynomial arithmetic contract.
+        if (polynomial[i].lower == 0.0L &&
+            polynomial[i].upper == 0.0L) {
+            derivative[i - 1] = {0.0L, 0.0L};
+            continue;
+        }
+        const NumericInterval multiplier{
+            static_cast<long double>(i), static_cast<long double>(i)};
+        const auto scaled = intervalMultiply(polynomial[i], multiplier);
+        if (!scaled) return false;
+        derivative[i - 1] = *scaled;
+    }
+    const auto prefix = evaluatePolynomialInterval(derivative,
         {0.0L, rootBracket.upper});
     if (!prefix) return false;
     if (prefix->upper < 0.0L) return true;
@@ -35,9 +50,9 @@ enum class IntervalPlaneRootWitnessMode { StrictSignChange, ExactEndpointRoot };
     // A non-positive derivative polynomial on x >= 0 is also a valid
     // monotonicity proof. Require strict negativity over the isolated root
     // bracket so the crossing itself remains unique.
-    for (const auto& coefficient : *derivative)
+    for (const auto& coefficient : derivative)
         if (coefficient.upper > 0.0L) return false;
-    const auto local = evaluatePolynomialInterval(*derivative, rootBracket);
+    const auto local = evaluatePolynomialInterval(derivative, rootBracket);
     return local && local->upper < 0.0L;
 }
 
