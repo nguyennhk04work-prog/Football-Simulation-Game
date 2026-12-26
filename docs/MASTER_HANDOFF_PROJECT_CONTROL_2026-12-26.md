@@ -2519,3 +2519,26 @@ Timestamp: 2026-12-26 16:12 UTC+7. Status: CI run completed FAIL; exact failing 
 - C++ BUILD/TEST: PASS trên exact HEAD `71b087d...`.
 - ANALYTIC EVENT-FAMILY CONTAINMENT / FULL COORDINATOR ACCEPTANCE: NOT YET ESTABLISHED.
 - UNREAL BUILD/RUNTIME: NOT ESTABLISHED by this CI.
+
+
+## 92. PR #111 — bổ sung analytic interval event-family regression; exact-head CI chưa xuất hiện (2026-12-26, UTC+7)
+
+### 92.1 Audit và test mới
+- Theo Section 91, rà soát proof obligation event-family containment trong Section 52.1. Các test trước đã có point-state plane bounce, capsule impact và hai-plane multi-event token sequence; tuy nhiên chưa có một WorldStep regression trực tiếp đưa interval-valued initial position/velocity qua plane impact, response, post-response re-query và time-ledger completion.
+- Thêm `testPlaneIntervalEventFamilyIsContainedThroughResponse` vào `Tests/FootballSimCore/IntervalAuthoritativeWorldStepTests.cpp`. Fixture dùng một họ trạng thái đầu vào rất hẹp (position.z và velocity.z đều là interval), không chọn midpoint làm trạng thái. Assertions yêu cầu:
+  - WorldStep hoàn tất và chỉ ghi nhận một plane event;
+  - absolute event-time enclosure chứa hai biên analytic family đã tính độc lập quanh 0.875s;
+  - committed post-response velocity enclosure vẫn chứa họ rebound elastic và được chứng nhận hướng ra khỏi plane;
+  - immediate post-contact re-query và time ledger đóng đủ 1 giây.
+- Test được đăng ký vào `main()`. Chỉ một file test thay đổi; không sửa production code, witness predicate, response physics, tolerance, Option A hay fail-closed policy.
+- Commit: `76b121ed5367b247b75af2f4dfd9fcd97b890c3e`; file blob sau read-back: `c1c5e96f4d64a461240a1e459cf5a1fb8315384f`. GitHub fetch lại xác nhận test và lời gọi trong main hiện diện.
+
+### 92.2 CI / PR state
+- Live GitHub PR API xác nhận PR #111 OPEN, Draft, unmerged; feature branch `work/ccd-interval-worldstep-coordinator-20261226`; exact head `76b121ed5367b247b75af2f4dfd9fcd97b890c3e`; base `95f5b3fabd366ce18e6f5867755a3cb45486fdd3`.
+- Tra cứu workflow runs cho exact commit với event `pull_request` trả về danh sách rỗng tại thời điểm kiểm tra. Vì vậy test mới là IMPLEMENTED và read-back VERIFIED, nhưng TEST/CI PENDING; không lấy CI #1305 trên HEAD cũ làm bằng chứng.
+- Không merge, không sửa main, không force-push, không retarget PR.
+
+### 92.3 Next action
+- Kiểm tra lại Actions cho exact HEAD `76b121e...` đến khi workflow xuất hiện; khi có, xác nhận Configure, Build và Test trên đúng commit. Nếu test fail, dùng log để sửa fixture/test hoặc production root/response path theo bằng chứng; không nới root width, strict sign, monotonicity hay fail-closed để làm test xanh.
+- Nếu test pass, đánh giá xem analytic containment đã đủ cho plane response boundary hay còn thiếu trường hợp interval duration / nonzero acceleration. Generic capsule multi-event contract vẫn là một miền riêng; không mở rộng nếu chưa có phê duyệt.
+- Status: INTERVAL-NEWTON + CLEANUP CI PASS trên HEAD trước đó `71b087d...`; analytic interval-family regression IMPLEMENTED trên `76b121e...`; CI PENDING; PR OPEN / Draft / unmerged; full acceptance NOT GRANTED.
