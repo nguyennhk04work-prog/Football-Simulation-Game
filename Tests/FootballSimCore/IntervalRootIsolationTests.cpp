@@ -77,6 +77,30 @@ void testWideIntervalCoefficientRootRemainsUncertain() {
            "wide coefficient uncertainty cannot be collapsed into one certified root");
 }
 
+void testIntervalNewtonContractsUncertainCoefficientRoot() {
+    const IntervalPolynomial p{{
+        {0.998999999999801142935070691342L,
+         0.999000000001050144163034644196L},
+        {-1.99800000000019886583872696928L,
+         -1.99799999999894984834773042914L},
+        {0.0L, 0.0L}, {0.0L, 0.0L}, {0.0L, 0.0L}
+    }};
+    RootIsolationConfig config{};
+    config.maximumBracketWidth = 1.0e-12L;
+    config.allowIntervalCoefficientProbe = true;
+    const auto result = isolateEarliestPolynomialRoot(p, {0.0L, 1.0L}, config);
+    expect(result.status == RootIsolationStatus::RootBracket,
+           "interval Newton contracts the Plane 91 coefficient enclosure to a certified bracket");
+    expect(result.upper - result.lower <= config.maximumBracketWidth,
+           "interval Newton result respects the configured maximum bracket width");
+    const auto derivative = derivativePolynomialInterval(p);
+    const auto derivativeOnBracket = derivative
+        ? evaluatePolynomialInterval(*derivative, {result.lower, result.upper})
+        : std::nullopt;
+    expect(derivativeOnBracket && !derivativeOnBracket->containsZero(),
+           "contracted interval-Newton bracket retains strict monotonicity");
+}
+
 void testSignChangeWithoutMonotonicityRemainsUncertain() {
     // Three distinct roots lie in one candidate interval. Opposite endpoint
     // signs prove existence, but cannot identify the earliest root.
@@ -167,6 +191,7 @@ int main() {
     testExactDyadicPointEvaluation();
     testExactSubdivisionBoundaryRootIsCertified();
     testWideIntervalCoefficientRootRemainsUncertain();
+    testIntervalNewtonContractsUncertainCoefficientRoot();
     testSignChangeWithoutMonotonicityRemainsUncertain();
     testPositivePolynomialProvesNoRoot();
     testTangencyReturnsUncertainNotFalseNoRoot();

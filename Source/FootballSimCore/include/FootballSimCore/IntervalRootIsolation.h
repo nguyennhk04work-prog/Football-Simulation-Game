@@ -113,6 +113,12 @@ struct WorkItem {
             root_isolation_detail::certifiedSign(*rightValue));
         const long double width = item.domain.upper - item.domain.lower;
 
+        bool hasIntervalCoefficients = false;
+        for (const auto& coefficient : polynomial) {
+            hasIntervalCoefficients = hasIntervalCoefficients ||
+                coefficient.lower != coefficient.upper;
+        }
+
         const auto derivative = derivativePolynomialInterval(polynomial);
         if (!derivative) {
             return {RootIsolationStatus::Uncertain, item.domain.lower,
@@ -122,6 +128,53 @@ struct WorkItem {
         if (!derivativeEnclosure) {
             return {RootIsolationStatus::Uncertain, item.domain.lower,
                     item.domain.upper, processed};
+        }
+
+        // Interval Newton contracts the complete root set for interval-valued
+        // coefficients without selecting representative coefficients. When
+        // the derivative enclosure excludes zero, every root in this parent
+        // interval must lie in m - f(m)/f'(X). A strict endpoint sign change
+        // on the contracted interval then certifies the unique root while
+        // retaining the full coefficient uncertainty.
+        if (config.allowIntervalCoefficientProbe &&
+            !derivativeEnclosure->containsZero() &&
+            hasIntervalCoefficients) {
+            const long double midpoint =
+                item.domain.lower + (item.domain.upper - item.domain.lower) * 0.5L;
+            const auto midpointValue = evaluatePolynomialInterval(
+                polynomial, {midpoint, midpoint});
+            const auto newtonQuotient = midpointValue
+                ? intervalDivide(*midpointValue, *derivativeEnclosure)
+                : std::nullopt;
+            const auto newtonImage = newtonQuotient
+                ? intervalSubtract({midpoint, midpoint}, *newtonQuotient)
+                : std::nullopt;
+            if (newtonImage) {
+                const NumericInterval contracted{
+                    std::max(item.domain.lower, newtonImage->lower),
+                    std::min(item.domain.upper, newtonImage->upper)};
+                if (contracted.isValid() &&
+                    contracted.upper - contracted.lower <= config.maximumBracketWidth) {
+                    const auto contractedDerivative = evaluatePolynomialInterval(
+                        *derivative, contracted);
+                    const auto contractedLeft = evaluatePolynomialInterval(
+                        polynomial, {contracted.lower, contracted.lower});
+                    const auto contractedRight = evaluatePolynomialInterval(
+                        polynomial, {contracted.upper, contracted.upper});
+                    if (contractedDerivative && !contractedDerivative->containsZero() &&
+                        contractedLeft && contractedRight) {
+                        const int contractedLeftSign =
+                            root_isolation_detail::certifiedSign(*contractedLeft);
+                        const int contractedRightSign =
+                            root_isolation_detail::certifiedSign(*contractedRight);
+                        if (contractedLeftSign != 0 && contractedRightSign != 0 &&
+                            contractedLeftSign != contractedRightSign) {
+                            return {RootIsolationStatus::RootBracket,
+                                contracted.lower, contracted.upper, processed};
+                        }
+                    }
+                }
+            }
         }
 
         // A subdivision boundary can coincide exactly with a root. A zero
@@ -163,11 +216,6 @@ struct WorkItem {
         // probe symmetrically across either subdivision boundary. The probe
         // may span the adjacent work item, but remains inside the caller's
         // domain and is itself a certified sign-changing root bracket.
-        bool hasIntervalCoefficients = false;
-        for (const auto& coefficient : polynomial) {
-            hasIntervalCoefficients = hasIntervalCoefficients ||
-                coefficient.lower != coefficient.upper;
-        }
         if (config.allowIntervalCoefficientProbe && hasIntervalCoefficients &&
             !derivativeEnclosure->containsZero()) {
             const long double probeRadius = config.maximumBracketWidth * 0.25L;

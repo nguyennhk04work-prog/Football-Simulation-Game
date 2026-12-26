@@ -120,7 +120,13 @@ encloseSphereCapsuleContactGeometry(
         const auto d = pointCapsule
             ? makeInterval(0.0L, 0.0L)
             : intervalSubtract(*end[i], *start[i]);
-        const auto r = intervalSubtract(*center[i], *start[i]);
+        const bool sameExactCoordinate =
+            center[i]->lower == center[i]->upper &&
+            start[i]->lower == start[i]->upper &&
+            center[i]->lower == start[i]->lower;
+        const auto r = sameExactCoordinate
+            ? std::optional<NumericInterval>{NumericInterval{0.0L, 0.0L}}
+            : intervalSubtract(*center[i], *start[i]);
         if (!d || !r) return std::nullopt;
         *axisOut[i] = *d;
         *relativeOut[i] = *r;
@@ -151,6 +157,27 @@ encloseSphereCapsuleContactGeometry(
         else return std::nullopt;
     }
 
+    // Preserve exact geometry for point-valued axis-aligned capsules. If the
+    // complete projected center lies strictly inside the segment, its residual
+    // along the segment axis is mathematically zero; the two perpendicular
+    // residuals are exactly center-start. This avoids manufacturing a tiny
+    // nonzero interval from subtracting two correlated interval expressions.
+    std::size_t axisAlignedAxis = 3U;
+    bool pointEndpoints = true;
+    int differingAxes = 0;
+    for (std::size_t i = 0; i < 3; ++i) {
+        pointEndpoints = pointEndpoints &&
+            start[i]->lower == start[i]->upper &&
+            end[i]->lower == end[i]->upper;
+        if (start[i]->lower != end[i]->lower) {
+            axisAlignedAxis = i;
+            ++differingAxes;
+        }
+    }
+    if (!pointEndpoints || differingAxes != 1) axisAlignedAxis = 3U;
+    const bool axisAlignedBodyProjection = axisAlignedAxis < 3U &&
+        projection.lower > 0.0L && projection.upper < 1.0L;
+
     IntervalContactGeometry result{};
     const NumericInterval* rel[] = {&relative.x, &relative.y, &relative.z};
     const NumericInterval* seg[] = {&axis.x, &axis.y, &axis.z};
@@ -166,14 +193,38 @@ encloseSphereCapsuleContactGeometry(
     NumericInterval* residualOut[] = {&residual.x, &residual.y, &residual.z};
     for (std::size_t i = 0; i < 3; ++i) {
         const auto along = intervalMultiply(*seg[i], projection);
-        const auto axisCoordinate = along
+        auto axisCoordinate = along
             ? intervalAdd(*start[i], *along) : std::nullopt;
-        const auto separation = along
+        auto separation = along
             ? intervalSubtract(*rel[i], *along) : std::nullopt;
-        const auto squared = separation
-            ? intervalMultiply(*separation, *separation) : std::nullopt;
-        distanceSquared = squared && distanceSquared
-            ? intervalAdd(*distanceSquared, *squared) : std::nullopt;
+        if (axisAlignedBodyProjection) {
+            if (i == axisAlignedAxis) {
+                axisCoordinate = *center[i];
+                separation = NumericInterval{0.0L, 0.0L};
+            } else {
+                axisCoordinate = *start[i];
+                separation = *rel[i];
+            }
+        }
+        const bool exactZeroSeparation = separation &&
+            separation->lower == 0.0L && separation->upper == 0.0L;
+        const auto squared = exactZeroSeparation
+            ? std::optional<NumericInterval>{NumericInterval{0.0L, 0.0L}}
+            : (separation
+                ? intervalMultiply(*separation, *separation) : std::nullopt);
+        if (squared && distanceSquared) {
+            const bool exactZeroSum = distanceSquared->lower == 0.0L &&
+                                      distanceSquared->upper == 0.0L;
+            if (exactZeroSeparation) {
+                // Adding a proven zero component does not change the sum.
+            } else if (exactZeroSum) {
+                distanceSquared = *squared;
+            } else {
+                distanceSquared = intervalAdd(*distanceSquared, *squared);
+            }
+        } else {
+            distanceSquared = std::nullopt;
+        }
         if (!axisCoordinate || !separation || !distanceSquared) return std::nullopt;
         *axisPoint[i] = *axisCoordinate;
         *residualOut[i] = *separation;
@@ -182,8 +233,32 @@ encloseSphereCapsuleContactGeometry(
     if (!distance || distance->lower <= 0.0L) return std::nullopt;
     const NumericInterval* residuals[] = {
         &residual.x, &residual.y, &residual.z};
+    int soleResidualAxis = -1;
+    int soleResidualSign = 0;
+    bool axisAlignedResidual = true;
     for (std::size_t i = 0; i < 3; ++i) {
-        const auto unit = intervalDivide(*residuals[i], *distance);
+        if (residuals[i]->lower == 0.0L && residuals[i]->upper == 0.0L)
+            continue;
+        if (residuals[i]->lower > 0.0L || residuals[i]->upper < 0.0L) {
+            if (soleResidualAxis != -1) {
+                axisAlignedResidual = false;
+                break;
+            }
+            soleResidualAxis = static_cast<int>(i);
+            soleResidualSign = residuals[i]->lower > 0.0L ? 1 : -1;
+        } else {
+            axisAlignedResidual = false;
+            break;
+        }
+    }
+    axisAlignedResidual = axisAlignedResidual && soleResidualAxis >= 0;
+    for (std::size_t i = 0; i < 3; ++i) {
+        const auto unit = axisAlignedResidual
+            ? std::optional<NumericInterval>{i == static_cast<std::size_t>(soleResidualAxis)
+                ? NumericInterval{static_cast<long double>(soleResidualSign),
+                                  static_cast<long double>(soleResidualSign)}
+                : NumericInterval{0.0L, 0.0L}}
+            : intervalDivide(*residuals[i], *distance);
         const auto offset = unit
             ? intervalMultiply(*unit, capsuleRadius) : std::nullopt;
         const auto point = offset
@@ -406,16 +481,26 @@ propagateConstantAcceleration(
 
     for (std::size_t i = 0; i < 3; ++i) {
         const auto velocityTime = intervalMultiply(*velocities[i], time);
-        const auto accelerationTimeSquared =
-            intervalMultiply(*accelerations[i], *halfTimeSquared);
+        const bool exactZeroAcceleration =
+            accelerations[i]->lower == 0.0L &&
+            accelerations[i]->upper == 0.0L;
+        const auto accelerationTimeSquared = exactZeroAcceleration
+            ? std::optional<NumericInterval>{NumericInterval{0.0L, 0.0L}}
+            : intervalMultiply(*accelerations[i], *halfTimeSquared);
         const auto positionWithVelocity = velocityTime
             ? intervalAdd(*positions[i], *velocityTime) : std::nullopt;
         const auto position = positionWithVelocity && accelerationTimeSquared
-            ? intervalAdd(*positionWithVelocity, *accelerationTimeSquared)
+            ? (exactZeroAcceleration
+                ? positionWithVelocity
+                : intervalAdd(*positionWithVelocity, *accelerationTimeSquared))
             : std::nullopt;
-        const auto accelerationTime = intervalMultiply(*accelerations[i], time);
-        const auto velocity = accelerationTime
-            ? intervalAdd(*velocities[i], *accelerationTime) : std::nullopt;
+        const auto accelerationTime = exactZeroAcceleration
+            ? std::optional<NumericInterval>{NumericInterval{0.0L, 0.0L}}
+            : intervalMultiply(*accelerations[i], time);
+        const auto velocity = exactZeroAcceleration
+            ? std::optional<NumericInterval>{*velocities[i]}
+            : (accelerationTime
+                ? intervalAdd(*velocities[i], *accelerationTime) : std::nullopt);
         if (!position || !velocity) return std::nullopt;
         *outputPositions[i] = *position;
         *outputVelocities[i] = *velocity;

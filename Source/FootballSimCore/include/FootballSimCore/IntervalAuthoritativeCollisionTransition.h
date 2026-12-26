@@ -86,10 +86,14 @@ applyIntervalAuthoritativeNormalImpulse(
         ? intervalVectorScale(contactNormal, *firstScale) : std::nullopt;
     const auto secondDelta = secondScale
         ? intervalVectorScale(contactNormal, *secondScale) : std::nullopt;
-    const auto firstVelocity = firstDelta
-        ? intervalVectorAdd(first.motion.velocity, *firstDelta) : std::nullopt;
-    const auto secondVelocity = secondDelta
-        ? intervalVectorSubtract(second.motion.velocity, *secondDelta) : std::nullopt;
+    const auto firstVelocity = first.inverseMass.upper == 0.0L
+        ? std::optional<IntervalVector3>{first.motion.velocity}
+        : (firstDelta
+            ? intervalVectorAdd(first.motion.velocity, *firstDelta) : std::nullopt);
+    const auto secondVelocity = second.inverseMass.upper == 0.0L
+        ? std::optional<IntervalVector3>{second.motion.velocity}
+        : (secondDelta
+            ? intervalVectorSubtract(second.motion.velocity, *secondDelta) : std::nullopt);
     if (!firstVelocity || !secondVelocity) {
         result.status = CertifiedResponseStatus::Uncertain;
         return result;
@@ -204,10 +208,14 @@ applyIntervalAuthoritativeFrictionImpulse(
         ? intervalVectorScale(*tangent, *firstScale) : std::nullopt;
     const auto secondDelta = secondScale
         ? intervalVectorScale(*tangent, *secondScale) : std::nullopt;
-    const auto firstVelocity = firstDelta
-        ? intervalVectorAdd(first.motion.velocity, *firstDelta) : std::nullopt;
-    const auto secondVelocity = secondDelta
-        ? intervalVectorSubtract(second.motion.velocity, *secondDelta) : std::nullopt;
+    const auto firstVelocity = first.inverseMass.upper == 0.0L
+        ? std::optional<IntervalVector3>{first.motion.velocity}
+        : (firstDelta
+            ? intervalVectorAdd(first.motion.velocity, *firstDelta) : std::nullopt);
+    const auto secondVelocity = second.inverseMass.upper == 0.0L
+        ? std::optional<IntervalVector3>{second.motion.velocity}
+        : (secondDelta
+            ? intervalVectorSubtract(second.motion.velocity, *secondDelta) : std::nullopt);
     if (!impulse || !scale || !firstVelocity || !secondVelocity ||
         impulse->lower < 0.0L) {
         result.status = CertifiedResponseStatus::Uncertain;
