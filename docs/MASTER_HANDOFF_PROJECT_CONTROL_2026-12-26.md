@@ -3438,3 +3438,33 @@ Date: 2026-12-26 (UTC+7)
 ### Governance
 
 No Unreal build/configuration action, PR merge, main-branch change, production-source change, threshold relaxation, or test weakening occurred. Gate 1B awaits a verified logging method and separate explicit user authorization for the one-time build.
+
+
+## Section 159 — Owner approval granted for one controlled Unreal Gate 1B build
+
+Date: 2026-12-26 (UTC+7)
+
+### Explicit owner decision
+
+- The project owner explicitly approved Project Control's proposed scope in the conversation dated 2026-12-26.
+- Session 07 is now AUTHORIZED to execute exactly one controlled build attempt for the existing FootballSim Unreal project, using the already inspected Visual Studio configuration: target `FootballSimEditor`, platform `Win64`, configuration `Development`, architecture `x64` (Visual Studio selection `Development_Editor x64`).
+- This approval supersedes the previous "awaiting final approval" blocker in Section 158, but only for this single attempt.
+
+### Execution constraints
+
+1. Preserve the current project, engine, Visual Studio, extension, and build configuration unchanged.
+2. Execute exactly one Build. Do not run Rebuild, Clean, a second Build, or a separate exploratory UnrealBuildTool invocation.
+3. Immediately after completion, preserve copies of both existing log destinations:
+   - `F:\\UE_5.9\\Engine\\Intermediate\\Build\\Unused\\FootballSim.log`
+   - `C:\\Users\\ADMIN\\AppData\\Local\\UnrealBuildTool\\Log.txt`
+4. Use filenames that include the actual build date and start time, for example `Gate1B_Build_YYYYMMDD_HHMM_FootballSim.txt` and `Gate1B_Build_YYYYMMDD_HHMM_UBT.txt`. The timestamp must be the actual run's local start time; do not reuse the report date/time as a fabricated run timestamp.
+5. Verify both saved copies contain the relevant invocation and final result; record the first error (if any), final result, and exit code. Preserve originals/copies before any subsequent UBT activity can overwrite them.
+6. If the attempt fails, stop immediately. Do not repair, alter settings, or retry. Report the evidence to Project Control.
+
+### Current status and ownership
+
+- AUTHORIZED: one controlled Build attempt under the exact scope above.
+- NOT YET RUN: this approval is not evidence that the build has started or completed.
+- Session 07 owns all local Visual Studio/Unreal execution and log preservation. Project Control must not duplicate local actions or claim a result before receiving and reviewing Session 07's evidence.
+- No permission is granted to change source code, Boost, Unreal Engine, Visual Studio, extensions, project settings, PR state, or repository branches as part of this build approval.
+
