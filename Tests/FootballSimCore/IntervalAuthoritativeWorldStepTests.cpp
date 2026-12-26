@@ -544,6 +544,17 @@ void testPlaneNoRehitTokenIsOnePassAndColliderLocal() {
                 std::cerr << " c" << ci << "=[" << p[ci].lower << "," << p[ci].upper << "]";
             std::cerr << '\\n';
         }
+        const auto secondPlaneCCD = queryIntervalSphereAgainstPlane(*finalBall, input.planes[1].plane, result.time.remainingSeconds);
+        if (secondPlaneCCD.diagnosticPolynomial) {
+            const auto& p = *secondPlaneCCD.diagnosticPolynomial;
+            std::cerr << " PROD plane91 status=" << static_cast<int>(secondPlaneCCD.status)
+                      << " rootStatus=" << static_cast<int>(secondPlaneCCD.diagnosticRootStatus)
+                      << " bracket=[" << secondPlaneCCD.diagnosticRootBracket.lower << ","
+                      << secondPlaneCCD.diagnosticRootBracket.upper << "]";
+            for (std::size_t ci = 0; ci < p.size(); ++ci)
+                std::cerr << " c" << ci << "=[" << p[ci].lower << "," << p[ci].upper << "]";
+            std::cerr << '\n';
+        }
         const auto secondPlaneQuery = queryIntervalSpherePlaneColliderCandidate(1, 91, *finalBall, input.planes[1].plane, result.time.remainingSeconds);
         const auto firstPlaneQuery = queryIntervalSpherePlaneColliderCandidate(1, 90, *finalBall, input.planes[0].plane, result.time.remainingSeconds);
         std::cerr << " DIAG directPlane91 status=" << static_cast<int>(secondPlaneQuery.query.status)
