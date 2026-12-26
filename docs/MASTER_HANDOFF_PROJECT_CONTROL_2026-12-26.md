@@ -3100,3 +3100,19 @@ Timestamp: 2026-12-26 16:12 UTC+7. Status: CI run completed FAIL; exact failing 
 - PR #111 verified via GitHub search: OPEN, Draft=true, unmerged; title `[Draft] Add interval-authoritative repeated-contact WorldStep coordinator`. PR #110 remains the unchanged stack base per project continuity. No merge or review-state change was made.
 - Important scope boundary: this is standalone C++ Simulation Core CI only. It does not prove Unreal Engine build, Unreal runtime integration, MatchRuntime acceptance, or overall project completion. Continue with the next approved integration gate only; do not describe this as full game acceptance.
 - CI URL: https://github.com/nguyennhk04work-prog/Football-Simulation-Game/actions/runs/51966943208 ; commit URL: https://github.com/nguyennhk04work-prog/Football-Simulation-Game/commit/f7668f2b8e0c2e23d3d34fe6939bfc0bc99dcd3b ; PR: https://github.com/nguyennhk04work-prog/Football-Simulation-Game/pull/111
+
+
+
+## 146. Read-only audit dependency stack PR #108 → #111 (2026-12-26, UTC+7)
+
+- GitHub metadata confirms the actual dependency chain is **PR #107 → #108 → #109 → #110 → #111**:
+  - PR #108 head `work/ccd-static-plane-candidate-adapter-20261226` at `0e35c9ca7575e2ea87b90ba83072d7366a8f1186`, base branch `work/ccd-sphere-capsule-candidate-adapter-20261226` (PR #107).
+  - PR #109 head `work/ccd-static-plane-contact-transaction-20261226` at `d032aec087fb6f7eedb3ad6d2ca00623489b661a`, base branch `work/ccd-static-plane-candidate-adapter-20261226` (PR #108).
+  - PR #110 head `work/ccd-repeated-contact-worldstep-contract-20261226` at `95f5b3fabd366ce18e6f5867755a3cb45486fdd3`, base branch `work/ccd-static-plane-contact-transaction-20261226` (PR #109).
+  - PR #111 head `work/ccd-interval-worldstep-coordinator-20261226` at `f7668f2b8e0c2e23d3d34fe6939bfc0bc99dcd3b`, base branch `work/ccd-repeated-contact-worldstep-contract-20261226` (PR #110).
+- All four PRs #108–#111 were fetched directly from GitHub and are OPEN, Draft, unmerged. Their current bases/heads form the above stack. PR #108–#111 review submissions and inline review threads were queried; all returned empty. This says no submitted reviews/threads, not that the code has passed human review.
+- PR #110 adds only `docs/DOC-120_INTERVAL_AUTHORITATIVE_REPEATED_CONTACT_WORLDSTEP_INTEGRATION_CONTRACT.md` (142 lines). The document explicitly remains a design contract, not implementation.
+- PR #111 changes 12 files (2,254 additions / 54 deletions) and its exact HEAD matches CI #1348's successful check run. GitHub check-run API reports `build-and-test` completed/success on exact SHA `f7668f2...`.
+- Audit note: PR #111 description still says further multi-event and analytic-containment tests are required. This wording is now stale/incomplete: the current tree includes a two-capsule response-created second-impact test, two-plane event-family tests, plane event-family analytic TOI containment (including nonzero acceleration and interval duration), and root-isolation interval-Newton coverage. However, DOC-120 Section 10 lists a broader acceptance matrix than the tests currently evidenced; passing 46/46 does not establish every listed integration/rollback case. Keep PR #111 Draft and do not rewrite its acceptance claims until a requirement-by-requirement code/test audit is complete.
+- No PR metadata, branch, base, draft status, merge state, or source code was changed during this read-only audit. No merge performed.
+- Next review actions: compare each DOC-120 Section 10 requirement against concrete implementation and named test evidence; explicitly mark covered / partially covered / missing. Then assess PR #108 and #109 dependency contracts and their exact CI evidence before considering any readiness statement. Unreal Gate 1 remains a separate approved workflow and must not be inferred from this C++ review.
