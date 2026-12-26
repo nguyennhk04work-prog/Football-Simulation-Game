@@ -1648,3 +1648,39 @@ Fail-closed requirements:
 - Other colliders continue to be queried on every segment. This certificate only replaces the same plane's immediate post-contact query; it does not suppress capsule/other-plane queries or survive a later ball-changing event.
 
 Remaining design check before implementation: inspect scheduler candidate construction to ensure selected time is exactly the plane candidate enclosure (or define a strict equality/containment rule that preserves the same physical root family), and determine the smallest internal witness type/data-flow that preserves the above evidence without storing unnecessary diagnostics. Then add positive and adversarial tests before changing production behavior.
+
+---
+
+## 49. PROJECT CONTROL — PR #111 SCHEDULER LINEAGE / ROOT-WITNESS DESIGN CHECK (2026-12-26, UTC+7)
+
+### 49.1 Live state and evidence
+- Re-read `docs/PROJECT_CONTROL_CONTINUITY_RULES.md` and the complete canonical Master Handoff before this continuation. Continuity Rules blob remains `caa9dbcbecd40e6c4157661de5a565aeffdc57f5`.
+- Live PR #111 remains OPEN / Draft / unmerged, mergeable=true. Base `work/ccd-repeated-contact-worldstep-contract-20261226` at `95f5b3fabd366ce18e6f5867755a3cb45486fdd3`; head `work/ccd-interval-worldstep-coordinator-20261226` at `0263e207186366e74092f3bf0c44b4e08be7c811`. No source change was made in this continuation.
+- Inspected PR #111's exact changed-file list and current HEAD implementation in `IntervalAuthoritativeWorldStep.h`, plus `IntervalCandidateAggregation.h`, `IntervalContactEventScheduler.h`, `IntervalSpherePlaneCandidateAdapter.h`, `IntervalAuthoritativeCCD.h` and `IntervalRootIsolation.h`.
+
+### 49.2 Scheduler/candidate lineage — verified
+- Plane adapter creates `IntervalContactEventCandidate.timeSeconds` directly from `toi.physicalTime`, with ball ID, plane ID and StaticPlane target.
+- Candidate aggregation copies each validated per-collider candidate into its candidate vector, then passes that vector to `selectEarliestIntervalContactEvent`.
+- Scheduler returns `candidates[*earliest]` by value without modifying its time enclosure.
+- WorldStep copies `aggregate.schedule.selected` and advances bodies/time using exactly `selected.timeSeconds`.
+- Therefore, within the current data flow, the scheduler-selected time enclosure is exactly the plane query candidate's physical-time enclosure; no scheduler widening/recomputation occurs. A future witness must still explicitly bind candidate identity and verify exact interval equality at consumption, rather than rely on this incidental implementation detail.
+- Current WorldStep locates the plane query by collider ID and uses its contact geometry, but does not currently compare selected time/target/ball identity against a retained plane proof object because no such object exists.
+
+### 49.3 Root-isolator evidence and limitation — verified
+- `RootIsolationResult` contains only status, lower/upper normalized bracket and processed interval count. It does not carry a proof object or endpoint/derivative evidence.
+- For the ordinary sign-changing `RootBracket` path, the isolator evaluates both endpoint enclosures and requires definite opposite signs, plus a derivative enclosure that excludes zero over the processed interval. For the interval-coefficient probe path, it also requires strict opposite endpoint signs; the parent derivative enclosure excluding zero covers the contained probe.
+- A separate exact-point endpoint-root path accepts an exactly zero endpoint only when the derivative enclosure excludes zero. This is not a strict opposite-sign pair and must be represented distinctly if retained as valid evidence.
+- The special early return for an exact zero constant coefficient at normalized time zero bypasses derivative evidence. The plane CCD currently rejects initial clearance intervals containing zero before root isolation, so a plane witness must additionally require strictly positive pre-impact initial clearance and reject a zero-time root.
+- A RootBracket status alone is therefore insufficient for reusable certification. The witness producer/consumer must recompute or retain the actual polynomial, endpoint sign/zero evidence and derivative enclosure.
+
+### 49.4 Smallest proposed proof-carrying boundary — DESIGN ONLY
+- Keep the generic scheduler contract unchanged. Add an internal plane-specific witness at the sphere/plane CCD-adapter boundary, where the pre-impact sphere state, plane, duration, clearance polynomial and root result are all simultaneously available.
+- Minimum proof payload should preserve: ball ID; stable plane ID; exact plane state (or immutable identity plus equality validation); pre-impact initial clearance; all interval polynomial coefficients; normalized root bracket; physical-time enclosure; segment-duration enclosure; root-existence mode (strict opposite-sign bracket or exact endpoint root); endpoint sign/zero enclosures; and derivative enclosure over the complete root bracket.
+- At coordinator consumption, require exact match of ball ID, plane ID, StaticPlane target and `selected.timeSeconds == witness.physicalTime`; also validate `witness.physicalTime == witness.normalizedBracket * witness.segmentDuration` using the same interval operation/representation as the query.
+- After the plane transaction, recompute signed normal velocity from the committed ball state and plane normal; require strict positive lower bound. Recompute normal acceleration and require lower bound >= 0. The witness may suppress only this same plane's immediate post-event query in the next all-collider pass; it cannot suppress other colliders or survive any subsequent event/state change.
+- A witness is issued only when all proof fields are available and consistent. Any mismatch, non-strict sign, derivative containing zero, zero-time root, initial clearance not strictly positive, non-outward post-response velocity or inward acceleration leaves the result Uncertain. Generic initial-touching behavior remains unchanged.
+- This representation is still a design proposal, not implementation approval. Before coding, tests must cover strict sign-change success; exact endpoint-root handling (only if retained); uncertain/grazing derivative; endpoint signs containing zero; wrong ball/plane/target/time bracket; zero/non-positive outward speed; negative normal acceleration; arbitrary initial touching; and invalidation after another ball-changing event. Keep capsule proof work separate.
+
+### 49.5 Next action
+- Project Control has now verified candidate-time lineage and the available root-isolator proof modes. Next, decide whether the exact-endpoint-root mode should be supported or conservatively excluded for the plane witness, then finalize the minimal witness type and test matrix. Only after the proof contract is internally complete should a narrowly scoped implementation be proposed on PR #111's existing feature branch. No source implementation, CI rerun, merge, main write, force-push, PR retarget or architecture change was authorized/performed in this continuation.
+- PR #111 remains CI-blocked by separate plane and capsule post-impact re-query failures. Unreal Gate 1 remains separately authorized but not executed pending the owner's one local build attempt.
