@@ -1890,3 +1890,31 @@ Adversarial:
 - Root proof: strict sign-change and exact endpoint modes represented; prefix proof recomputed; post-response checks and one-shot scope implemented.
 - CI: exact-head run #1268 pending at time of record; no pass claim.
 - PR #111: OPEN / Draft / unmerged. No main write, merge, force-push, branch deletion, PR retarget, global initial-touching relaxation, or capsule change.
+
+
+---
+
+## 54. PROJECT CONTROL — EXACT-HEAD CI FAILURE DIAGNOSIS AND NARROW COMPILE FIX (2026-12-26, UTC+7)
+
+### 54.1 CI #1268 result — exact tested commit
+- Polled GitHub Actions run #1268 (run ID `51922965577`), job `160534368997`, for PR #111 exact HEAD `2944bc40bf3741d65ba49048c2c253b5e4977337`.
+- Final result: Configure PASS; Build FAIL; Test SKIPPED. This is not a test failure and no test result is available for that commit.
+- Retrieved full job log. First compiler error in `IntervalAuthoritativeWorldStep.h`: duplicate definition of `footballsim::detail::intervalDot(const IntervalVector3&, const IntervalVector3&)`, already defined in `CertifiedCollisionResponse.h`.
+- Additional compiler errors: `samePlaneExact`, `validatePlaneRootWitness`, and `certifiesPlanePostResponseSeparation` were defined in the enclosing `footballsim::detail` namespace but called through `interval_world_step_detail::`; the test file used the same incorrect nested qualification for the latter two helpers.
+- Other translation units progressed through 98%; failure occurred compiling `IntervalAuthoritativeWorldStepTests.cpp` due to the header errors. No runtime or CTest evidence exists for #1268.
+
+### 54.2 Bounded correction committed
+- Re-read current source and PR metadata; PR #111 was still OPEN / Draft / unmerged, base unchanged, exact pre-fix HEAD `2944bc40bf3741d65ba49048c2c253b5e4977337`.
+- Changed only `Source/FootballSimCore/include/FootballSimCore/IntervalAuthoritativeWorldStep.h` on the already-authorized PR #111 feature branch:
+  1. Removed the duplicate local `intervalDot` implementation and reused the shared certified-response implementation.
+  2. Added explicit using-declarations inside `interval_world_step_detail` for the enclosing plane witness validators and `samePlaneExact`, so the existing coordinator and tests resolve the helper names consistently.
+- No predicate, proof condition, touching policy, capsule code, scheduler, response semantics, or architecture was changed.
+- Commit: `ec8976db540bb441f244b3449f29a81318c0c983`; updated source blob SHA `084ced33eca40b2416e205c7dfe452831a73331e`.
+- Read-back verified the exact updated blob, the helper alias, and zero local `intervalDot` definitions in this header.
+- PR #111 now points to exact HEAD `ec8976db540bb441f244b3449f29a81318c0c983`, remains OPEN / Draft / unmerged, and retains its original base. No main write, merge, force-push, retarget, or capsule change.
+- Immediate post-commit workflow-run lookup returned no run yet for the new commit; CI for this exact new HEAD is therefore PENDING / not yet observed. Do not treat #1268 as evidence for the new commit.
+
+### 54.3 Next action
+1. Poll for GitHub Actions triggered by exact HEAD `ec8976db540bb441f244b3449f29a81318c0c983`; verify the run's head SHA before interpreting it.
+2. If Build passes, inspect full CTest result; if Build fails, inspect the first compiler error and fix only within the approved plane-witness scope.
+3. Keep PR #111 Draft/open/unmerged. Capsule investigation remains separate and unresolved. Unreal Gate 1 remains separately authorized and pending the owner's one local build attempt.
