@@ -908,7 +908,7 @@ void testMixedCapsuleAndPlaneCandidateSetResolvesCertifiedPlaneEvent() {
                    IntervalWorldContactTarget::StaticPlane &&
                result.events[0].planeContact.has_value(),
                "mixed inventory preserves the selected static-plane identity and target");
-        expect(result.events[0].absoluteTimeSeconds.contains(0.25L),
+        expect(result.events[0].absoluteTimeSeconds.contains(0.375L),
                "mixed inventory plane event encloses the analytic impact time");
     }
     expect(result.capsules.size() == 1 &&
