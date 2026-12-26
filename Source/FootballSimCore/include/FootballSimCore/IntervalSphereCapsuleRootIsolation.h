@@ -20,15 +20,14 @@ struct IntervalSphereCapsuleRootResult {
     std::array<IntervalSphereCapsuleFeatureRoot, 3> featureRoots{};
 };
 
-// Isolates the earliest root of each feature clearance polynomial, then accepts
-// a candidate only when its complete bracket is certified to belong to that
-// same geometric feature. Candidate ordering must be strict: overlapping
-// brackets cannot establish a unique earliest impact and therefore fail closed.
+// Each feature polynomial is isolated independently. A candidate is accepted
+// only if its entire root bracket belongs to the matching capsule feature.
+// Overlapping candidate brackets cannot establish a unique earliest impact.
 //
-// This deliberately conservative first slice does not skip a root that lies
-// outside its feature domain: doing so would require proving that no later root
-// in that same polynomial is the first valid feature event. Such a case returns
-// Uncertain rather than incorrectly reporting NoHit or selecting a later root.
+// Conservative limitation: if a feature polynomial's earliest root is outside
+// that feature's domain, this function returns Uncertain. It does not skip that
+// root to search for a later feature-valid root without a proof that doing so
+// preserves earliest-hit ordering.
 [[nodiscard]] inline IntervalSphereCapsuleRootResult
 isolateEarliestIntervalSphereCapsuleFeatureRoot(
     const IntervalSphereCapsuleFeaturePolynomials& polynomials,
@@ -48,68 +47,24 @@ isolateEarliestIntervalSphereCapsuleFeatureRoot(
         CapsuleFeatureRegion::CapA, CapsuleFeatureRegion::Body,
         CapsuleFeatureRegion::CapB};
 
-    std::optional<std::size_t> earliestIndex;
-    for (std::size_t i = 0; i < equations.size(); ++i) {
-        auto root = isolateEarliestPolynomialRoot(*equations[i],
-                                                   normalizedDomain, config);
-        const auto feature = root.status == RootIsolationStatus::RootBracket
-            ? classifyCapsuleFeatureOverBracket(
-                  polynomials, {root.lower, root.upper})
-            : CapsuleFeatureRegion::Uncertain;
-        // Store the actual classification as well as the isolated bracket so
-        // callers/tests can inspect why a feature candidate was rejected.
-        IntervalSphereCapsuleFeatureRoot candidate{feature, root};
-        if (root.status == RootIsolationStatus::InvalidInput) {
-            IntervalSphereCapsuleRootResult result{};
-            result.status = RootIsolationStatus::InvalidInput;
-            result.featureRoots[i] = candidate;
-            return result;
-        }
-        if (root.status == RootIsolationStatus::Uncertain) {
-            IntervalSphereCapsuleRootResult result{};
-            result.status = RootIsolationStatus::Uncertain;
-            result.featureRoots[i] = candidate;
-            return result;
-        }
-        if (root.status == RootIsolationStatus::NoRoot) continue;
-        if (feature != expectedFeatures[i]) {
-            IntervalSphereCapsuleRootResult result{};
-            result.status = RootIsolationStatus::Uncertain;
-            result.featureRoots[i] = candidate;
-            return result;
-        }
-
-        IntervalSphereCapsuleRootResult result{};
-        result.featureRoots[i] = candidate;
-        if (!earliestIndex) {
-            earliestIndex = i;
-            result.status = RootIsolationStatus::RootBracket;
-            result.feature = expectedFeatures[i];
-            result.normalizedTimeBracket = {root.lower, root.upper};
-        } else {
-            // The full implementation below is completed after collecting all
-            // feature candidates; this branch is intentionally not used to
-            // infer order from bracket midpoints.
-            (void)earliestIndex;
-        }
-    }
-
-    // Re-run only the compact ordering pass over the recorded roots. No scalar
-    // representative or midpoint participates in the ordering decision.
     std::array<IntervalSphereCapsuleFeatureRoot, 3> candidates{};
     for (std::size_t i = 0; i < equations.size(); ++i) {
-        const auto root = isolateEarliestPolynomialRoot(*equations[i],
-                                                        normalizedDomain, config);
-        if (root.status == RootIsolationStatus::Uncertain ||
-            root.status == RootIsolationStatus::InvalidInput) {
+        const auto root = isolateEarliestPolynomialRoot(
+            *equations[i], normalizedDomain, config);
+        if (root.status == RootIsolationStatus::InvalidInput ||
+            root.status == RootIsolationStatus::Uncertain) {
+            candidates[i] = {CapsuleFeatureRegion::Uncertain, root};
             return {root.status, CapsuleFeatureRegion::Uncertain, {}, candidates};
         }
-        const auto feature = root.status == RootIsolationStatus::RootBracket
-            ? classifyCapsuleFeatureOverBracket(polynomials, {root.lower, root.upper})
-            : CapsuleFeatureRegion::Uncertain;
+        if (root.status == RootIsolationStatus::NoRoot) {
+            candidates[i] = {CapsuleFeatureRegion::Uncertain, root};
+            continue;
+        }
+
+        const auto feature = classifyCapsuleFeatureOverBracket(
+            polynomials, {root.lower, root.upper});
         candidates[i] = {feature, root};
-        if (root.status == RootIsolationStatus::RootBracket &&
-            feature != expectedFeatures[i]) {
+        if (feature != expectedFeatures[i]) {
             return {RootIsolationStatus::Uncertain,
                     CapsuleFeatureRegion::Uncertain, {}, candidates};
         }
