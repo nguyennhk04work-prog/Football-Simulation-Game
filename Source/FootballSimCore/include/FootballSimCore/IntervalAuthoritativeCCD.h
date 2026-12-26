@@ -18,11 +18,24 @@ struct IntervalPlaneState {
 
 enum class IntervalCCDStatus { Hit, NoHit, Uncertain, InvalidInput };
 
+enum class IntervalPlaneRootWitnessMode { StrictSignChange, ExactEndpointRoot };
+
+struct IntervalSpherePlaneRootWitness {
+    IntervalPolynomial polynomial{};
+    NumericInterval normalizedTime{};
+    NumericInterval physicalTime{};
+    NumericInterval durationSeconds{};
+    NumericInterval initialClearance{};
+    IntervalPlaneState plane{};
+    IntervalPlaneRootWitnessMode mode{IntervalPlaneRootWitnessMode::StrictSignChange};
+};
+
 struct IntervalPlaneCCDResult {
     IntervalCCDStatus status{IntervalCCDStatus::Uncertain};
     NumericInterval normalizedTime{};
     NumericInterval physicalTime{};
     IntervalAuthoritativeBodyState impactState{};
+    std::optional<IntervalSpherePlaneRootWitness> witness{};
 };
 
 // Certified accelerated sphere-vs-plane query. All initial state, plane,
@@ -119,10 +132,69 @@ struct IntervalPlaneCCDResult {
         return result;
     }
 
+    // Build a self-contained root witness. The isolator's traversal history is
+    // not retained in RootIsolationResult, so independently prove strict
+    // monotonicity over the entire prefix from t=0 through the root bracket.
+    if (clearance->lower <= 0.0L || root.lower <= 0.0L ||
+        root.upper < root.lower || root.upper > 1.0L) {
+        result.status = IntervalCCDStatus::Uncertain;
+        return result;
+    }
+    const auto derivative = derivativePolynomialInterval(polynomial);
+    const auto prefixDerivative = derivative
+        ? evaluatePolynomialInterval(*derivative, {0.0L, root.upper})
+        : std::nullopt;
+    if (!prefixDerivative || prefixDerivative->upper >= 0.0L) {
+        result.status = IntervalCCDStatus::Uncertain;
+        return result;
+    }
+
+    IntervalPlaneRootWitnessMode witnessMode =
+        IntervalPlaneRootWitnessMode::StrictSignChange;
+    const auto leftValue = evaluatePolynomialInterval(
+        polynomial, {root.lower, root.lower});
+    const auto rightValue = evaluatePolynomialInterval(
+        polynomial, {root.upper, root.upper});
+    if (!leftValue || !rightValue) {
+        result.status = IntervalCCDStatus::Uncertain;
+        return result;
+    }
+    const auto exactLeft = evaluatePolynomialPointExactSign(polynomial, root.lower);
+    const auto exactRight = evaluatePolynomialPointExactSign(polynomial, root.upper);
+    const bool exactEndpoint = root.lower == root.upper
+        ? ((exactLeft && *exactLeft == 0) || (exactRight && *exactRight == 0))
+        : false;
+    if (exactEndpoint) {
+        bool pointCoefficients = true;
+        for (const auto& coefficient : polynomial)
+            pointCoefficients = pointCoefficients &&
+                coefficient.lower == coefficient.upper;
+        if (!pointCoefficients) {
+            result.status = IntervalCCDStatus::Uncertain;
+            return result;
+        }
+        witnessMode = IntervalPlaneRootWitnessMode::ExactEndpointRoot;
+    } else {
+        const auto strictSign = [](const NumericInterval& value) {
+            if (value.upper < 0.0L) return -1;
+            if (value.lower > 0.0L) return 1;
+            return 0;
+        };
+        const int leftSign = strictSign(*leftValue);
+        const int rightSign = strictSign(*rightValue);
+        if (leftSign == 0 || rightSign == 0 || leftSign == rightSign) {
+            result.status = IntervalCCDStatus::Uncertain;
+            return result;
+        }
+    }
+
     result.status = IntervalCCDStatus::Hit;
     result.normalizedTime = *normalized;
     result.physicalTime = *physical;
     result.impactState = *impact;
+    result.witness = IntervalSpherePlaneRootWitness{
+        polynomial, *normalized, *physical, durationSeconds, *clearance,
+        plane, witnessMode};
     return result;
 }
 
