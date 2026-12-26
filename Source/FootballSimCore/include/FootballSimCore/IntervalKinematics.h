@@ -480,22 +480,15 @@ propagateConstantAcceleration(
     outputVelocities[2] = &result.velocity.z;
 
     for (std::size_t i = 0; i < 3; ++i) {
-        const bool exactZeroVelocity =
-            velocities[i]->lower == 0.0L &&
-            velocities[i]->upper == 0.0L;
-        const auto velocityTime = exactZeroVelocity
-            ? std::optional<NumericInterval>{NumericInterval{0.0L, 0.0L}}
-            : intervalMultiply(*velocities[i], time);
+        const auto velocityTime = intervalMultiply(*velocities[i], time);
         const bool exactZeroAcceleration =
             accelerations[i]->lower == 0.0L &&
             accelerations[i]->upper == 0.0L;
         const auto accelerationTimeSquared = exactZeroAcceleration
             ? std::optional<NumericInterval>{NumericInterval{0.0L, 0.0L}}
             : intervalMultiply(*accelerations[i], *halfTimeSquared);
-        const auto positionWithVelocity = exactZeroVelocity
-            ? std::optional<NumericInterval>{*positions[i]}
-            : (velocityTime
-                ? intervalAdd(*positions[i], *velocityTime) : std::nullopt);
+        const auto positionWithVelocity = velocityTime
+            ? intervalAdd(*positions[i], *velocityTime) : std::nullopt;
         const auto position = positionWithVelocity && accelerationTimeSquared
             ? (exactZeroAcceleration
                 ? positionWithVelocity
