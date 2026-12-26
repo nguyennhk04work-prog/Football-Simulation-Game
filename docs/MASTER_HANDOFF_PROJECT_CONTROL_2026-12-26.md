@@ -2495,3 +2495,27 @@ Timestamp: 2026-12-26 16:12 UTC+7. Status: CI run completed FAIL; exact failing 
 - Nếu Build/Test fail, xử lý lỗi do cleanup bằng evidence từ log, không khôi phục diagnostic production API trừ khi thật sự cần một diagnostic tạm có phạm vi nhỏ và được ghi nhận.
 - Giữ Option A interval-authoritative, strict sign, strict monotonicity, initial clearance, witness binding và fail-closed. PR vẫn Draft/open/unmerged. C++ CI không thay thế Unreal build/runtime hay product acceptance.
 - Status: INTERVAL-NEWTON C++ CI PASS trên `3cbf13b...`; TEMPORARY DIAGNOSTICS REMOVED trên `71b087d...`; CLEANUP CI PENDING (#1305); ACCEPTANCE NOT GRANTED.
+
+
+## 91. PR #111 — cleanup exact-head CI #1305 PASS; chuyển sang audit các kiểm chứng coordinator còn thiếu (2026-12-26, UTC+7)
+
+### 91.1 CI cleanup đã xác minh trên exact HEAD
+- Đọc lại Continuity Rules; blob SHA vẫn `caa9dbcbecd40e6c4157661de5a565aeffdc57f5`.
+- CI #1305: run `51934033380`, job `160569345083`, workflow `C++ Simulation Core`, event `pull_request`; exact HEAD `71b087def057f688babde41914856679d650e5a1`.
+- Run metadata xác nhận `status=completed`, `conclusion=success`; job metadata xác nhận Install numerical dependency, Configure, Build và Test đều `completed/success`. Đây là kết quả trên đúng cleanup HEAD, không lấy CI #1303 cũ thay thế.
+- Live PR #111 API xác nhận OPEN, `draft=true`, `merged=false`; head branch `work/ccd-interval-worldstep-coordinator-20261226`, head SHA `71b087def057f688babde41914856679d650e5a1`; base branch `work/ccd-repeated-contact-worldstep-contract-20261226`, base SHA `95f5b3fabd366ce18e6f5867755a3cb45486fdd3`. Không merge, không sửa main, không force-push, không retarget.
+- Cleanup đã loại diagnostic production fields/test logging theo Section 90. CI #1305 xác nhận cleanup không làm hỏng build/test. Không suy rộng kết quả này thành Unreal build/runtime hoặc product acceptance.
+
+### 91.2 Audit bước tiếp theo — không đánh đồng C++ CI với acceptance
+- Đọc lại PR body và danh sách 8 file thay đổi. PR body nêu rõ test hiện tại mới là initial coordinator-boundary coverage; còn cần multi-event và analytic-containment coverage trước khi coi coordinator đã đủ kiểm chứng.
+- Đọc lại `IntervalAuthoritativeWorldStepTests.cpp` trên feature branch: hiện có test một plane impact hết horizon, capsule impact, và hai static-plane event với one-pass collider-local token; cùng các witness/adversarial checks và exact-endpoint regression. Hai-plane test là bằng chứng multi-event ở một trường hợp cụ thể, nhưng chưa tự chứng minh event-family analytic containment tổng quát.
+- Next action: đối chiếu các test hiện có với proof obligation Section 52.1 (mọi trajectory/root realization được bao bởi interval advancement và complete response), xác định chính xác analytic-containment cases còn thiếu, đặc biệt các enclosure/correlation boundary và invalidation khi có event khác. Giữ thay đổi trong phạm vi plane-witness/WorldStep đã được duyệt; nếu cần mở rộng sang generic capsule contract hoặc thay đổi architecture thì phải xin duyệt riêng.
+- Chưa thêm code/test mới trong bước này. Không đổi source HEAD; không tuyên bố PR đã đạt acceptance. Option A, strict sign, prefix monotonicity, initial clearance, exact candidate/plane/time binding, one-shot token và fail-closed được giữ nguyên.
+
+### 91.3 Trạng thái
+- INTERVAL-NEWTON: IMPLEMENTED; CI PASS.
+- TEMPORARY DIAGNOSTICS: REMOVED; exact cleanup HEAD CI #1305 PASS.
+- PR #111: OPEN / Draft / unmerged.
+- C++ BUILD/TEST: PASS trên exact HEAD `71b087d...`.
+- ANALYTIC EVENT-FAMILY CONTAINMENT / FULL COORDINATOR ACCEPTANCE: NOT YET ESTABLISHED.
+- UNREAL BUILD/RUNTIME: NOT ESTABLISHED by this CI.
