@@ -77,6 +77,22 @@ void testWideIntervalCoefficientRootRemainsUncertain() {
            "wide coefficient uncertainty cannot be collapsed into one certified root");
 }
 
+void testSignChangeWithoutMonotonicityRemainsUncertain() {
+    // Three distinct roots lie in one candidate interval. Opposite endpoint
+    // signs prove existence, but cannot identify the earliest root.
+    const IntervalPolynomial p{{
+        {-0.12495L, -0.12495L}, {0.7499L, 0.7499L},
+        {-1.5L, -1.5L}, {1.0L, 1.0L}, {0.0L, 0.0L}
+    }};
+    RootIsolationConfig config{};
+    config.maxSubdivisions = 4096U;
+    config.maxDepth = 80U;
+    config.maximumBracketWidth = 2.0L;
+    const auto result = isolateEarliestPolynomialRoot(p, {0.0L, 1.0L}, config);
+    expect(result.status == RootIsolationStatus::Uncertain,
+           "endpoint sign change without strict monotonicity cannot certify earliest root");
+}
+
 void testPositivePolynomialProvesNoRoot() {
     const IntervalPolynomial p{{
         {1.0L, 1.0L}, {0.0L, 0.0L}, {1.0L, 1.0L},
@@ -151,6 +167,7 @@ int main() {
     testExactDyadicPointEvaluation();
     testExactSubdivisionBoundaryRootIsCertified();
     testWideIntervalCoefficientRootRemainsUncertain();
+    testSignChangeWithoutMonotonicityRemainsUncertain();
     testPositivePolynomialProvesNoRoot();
     testTangencyReturnsUncertainNotFalseNoRoot();
     testBudgetExhaustionReturnsUncertain();
