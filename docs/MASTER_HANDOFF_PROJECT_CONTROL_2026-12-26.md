@@ -2582,3 +2582,24 @@ Timestamp: 2026-12-26 16:12 UTC+7. Status: CI run completed FAIL; exact failing 
 - Poll mới nhất: run IN_PROGRESS; Set up job và checkout PASS; Install numerical dependency IN_PROGRESS; Configure, Build, Test PENDING.
 - Đây là CI đầu tiên kiểm thử oracle đã sửa; CI #1306 failure trên commit cha `76b121e...` vẫn được giữ làm lịch sử, không bị ghi đè hay diễn giải thành PASS.
 - Next: poll CI #1307 tới conclusion; kiểm tra toàn bộ 46 CTest, đặc biệt `interval_authoritative_worldstep_tests`. PR #111 OPEN / Draft / unmerged; không merge/main write/force-push/retarget.
+
+
+## 96. PR #111 — CI #1307 thất bại lần hai; bổ sung chẩn đoán trực tiếp khoảng event-time (2026-12-26, UTC+7)
+
+### 96.1 Kết quả CI #1307 đã xác minh
+- Run `51934687607`, job `160571459474`, workflow `C++ Simulation Core`, event `pull_request`, exact feature HEAD `1600eed576934e7575d66209ffbb3b4c0da45c20`.
+- Run completed / failure. Configure PASS, Build PASS, Test FAIL. CTest: 45/46; chỉ `interval_authoritative_worldstep_tests` fail tại assertion `the certified event-time enclosure contains both analytic family extremes`.
+- Full job log đã đọc. Không có compile/link failure; test 46 khác không fail. PR #111 live metadata vẫn OPEN / Draft / unmerged; head `1600eed...`, base `95f5b3fabd366ce18e6f5867755a3cb45486fdd3`.
+- Việc sửa analytic oracle từ 0.875s sang khoảng 0.375s là đúng theo geometry sphere-plane (center tới z=1.25), nhưng assertion vẫn fail. Vì vậy Section 94 không đủ để giải thích failure mới; chưa được kết luận lỗi production hay lỗi oracle tiếp theo.
+
+### 96.2 Đối chiếu code và chẩn đoán mới
+- Đọc lại test `testPlaneIntervalEventFamilyIsContainedThroughResponse`, plane adapter và `queryIntervalSphereAgainstPlane`. Event time được lấy từ `toi.physicalTime`, tạo bởi root bracket nhân duration; WorldStep ghi absolute event time qua time ledger. Polynomial có interval clearance và interval velocity coefficient; root witness yêu cầu strict prefix monotonicity và strict endpoint signs.
+- Với fixture hiện tại, initial z = [2-r,2+r], vz = [-2-r,-2+r], sphere radius 0.25, plane z=1; analytic contact-time extremes được tính `(0.75-r)/(2+r)` và `(0.75+r)/(2-r)`. Tuy nhiên giá trị event enclosure cụ thể chưa được in trong CI #1307, nên chưa xác định được nó thiếu biên nào hoặc bị thu hẹp ở tầng nào.
+- Thêm diagnostic test-only (không đổi production logic/assertion) để in event interval thực tế và analytic bounds: commit `43be5185e0f0d00d69ffe6e36c07e19f4a76f810`; file blob `61ceb35481facbda7c4507fc673756cda03cc629`. Đây là instrumentation tạm, phải dọn sau khi xác định nguyên nhân và chạy CI lại trên exact cleaned HEAD.
+- Workflow runs lookup cho commit mới được thực hiện ngay sau commit; cần tiếp tục poll tới khi GitHub Actions run xuất hiện và lấy logs để đọc dòng `PLANE_FAMILY_DIAG`.
+
+### 96.3 Next action / governance
+- Poll CI exact commit `43be5185e0f0d00d69ffe6e36c07e19f4a76f810`; lấy event interval và analytic extremes từ log. Từ đó xác định root bracket / interval coefficient propagation / physical-time scaling / absolute-time ledger gây hụt biên ở đâu.
+- Không thay assertion thành midpoint, không nới tolerance, root width, strict signs, monotonicity, initial clearance hoặc fail-closed. Nếu test oracle sai lần nữa, sửa oracle dựa trên phân tích độc lập; nếu production enclosure thiếu, sửa đúng phép tính interval và thêm regression.
+- Sau khi xác định và sửa, xóa diagnostic logging bằng commit riêng và CI exact HEAD. Giữ Option A interval-authoritative; PR #111 OPEN / Draft / unmerged; không merge, main write, force-push hay retarget. C++ CI không thay Unreal/runtime/acceptance.
+- Status: CI #1307 FAIL (45/46) trên `1600eed...`; test-only diagnostic IMPLEMENTED trên `43be518...`; CI diagnostic PENDING; root cause of second failure UNRESOLVED; acceptance NOT GRANTED.
