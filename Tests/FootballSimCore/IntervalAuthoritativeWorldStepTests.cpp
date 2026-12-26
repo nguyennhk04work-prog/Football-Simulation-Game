@@ -1,6 +1,7 @@
 #include "FootballSimCore/IntervalAuthoritativeWorldStep.h"
 
 #include <iostream>
+#include <iomanip>
 #include <string_view>
 
 using namespace footballsim::detail;
@@ -536,10 +537,15 @@ void testPlaneNoRehitTokenIsOnePassAndColliderLocal() {
         const auto secondPlaneCCD = queryIntervalSphereAgainstPlane(*finalBall, input.planes[1].plane, result.time.remainingSeconds);
         if (secondPlaneCCD.diagnosticPolynomial) {
             const auto& p = *secondPlaneCCD.diagnosticPolynomial;
-            std::cerr << " PROD plane91 status=" << static_cast<int>(secondPlaneCCD.status)
+            std::cerr << std::setprecision(30)
+                      << " PROD plane91 status=" << static_cast<int>(secondPlaneCCD.status)
                       << " rootStatus=" << static_cast<int>(secondPlaneCCD.diagnosticRootStatus)
                       << " bracket=[" << secondPlaneCCD.diagnosticRootBracket.lower << ","
-                      << secondPlaneCCD.diagnosticRootBracket.upper << "]";
+                      << secondPlaneCCD.diagnosticRootBracket.upper << "]"
+                      << " exactSignHalf=";
+            const auto exactHalfSign = evaluatePolynomialPointExactSign(p, 0.5L);
+            if (exactHalfSign) std::cerr << *exactHalfSign;
+            else std::cerr << "unavailable";
             for (std::size_t ci = 0; ci < p.size(); ++ci)
                 std::cerr << " c" << ci << "=[" << p[ci].lower << "," << p[ci].upper << "]";
             std::cerr << '\n';
