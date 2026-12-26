@@ -2934,3 +2934,12 @@ Timestamp: 2026-12-26 16:12 UTC+7. Status: CI run completed FAIL; exact failing 
 - Kết hợp Section 128: position của ball tại impact được advance qua TOI interval trước transaction; response chỉ thay velocity; time ledger tạo remaining bằng interval subtraction. Query tiếp theo dựng normalized-time polynomial từ position/velocity sau impact và remainingSeconds, vì thế có ít nhất ba đầu vào interval có thể góp phần vào coefficient spread: impact position, post-response velocity (đặc biệt normal/impulse), và remaining duration. Không có cơ sở để quy toàn bộ spread cho riêng time ledger.
 - Không có thay đổi source, fixture, assertion, CI hoặc PR metadata trong lượt này. Cần bổ sung diagnostic chính xác cho các trường ball sau response và contact normal/impulse ở event đầu, đối chiếu với analytic point result và bound dự kiến; sau đó mới quyết định có thể giảm dependency loss bằng representation mới hay cần cải thiện enclosure của contact geometry/response. Không dùng midpoint hay point estimate để thay thế interval.
 - Master Handoff append-only update; PR #111 vẫn OPEN / Draft / unmerged; PR #110 unchanged.
+
+
+## 130. PR #111 — thêm diagnostic cho contact normal và state sau impact (2026-12-26, UTC+7)
+
+- Dựa trên audit Section 129, đã thêm instrumentation-only vào fixture `testFirstCapsuleImpactCreatesCandidateAtSecondCapsule`. Khi test thất bại, diagnostic hiện in: event time và normal impulse của event đầu; từng trục contact normal; position/velocity của ball sau response; remainingSeconds; các feature-root, body polynomial coefficients và endpoint/derivative diagnostics đã có.
+- Commit: `7ce59a53ca0e4ad5934c625d78b1b460aa9948d1`; test file blob `81dba6fb7296af38e91fac8f926250a118cdb146`. Chỉ thay đổi test diagnostics, không thay production code, fixture geometry, assertions, solver thresholds hoặc fail-closed rules.
+- CI mới được GitHub tạo tự động: run #1336, run ID `51962870132`, event pull_request, exact head SHA `7ce59a53ca0e4ad5934c625d78b1b460aa9948d1`; trạng thái lúc ghi nhận: QUEUED. Chưa có kết quả build/test và không được tuyên bố PASS/FAIL trước khi job hoàn tất.
+- PR #111 vẫn OPEN / Draft / unmerged, base `95f5b3fabd366ce18e6f5867755a3cb45486fdd3`. Không thay đổi PR #110 hoặc kiến trúc Option A.
+- Khi CI hoàn tất, lấy job log Test để đọc diagnostic mới. Đối chiếu normal/impulse/post-impact state/remaining interval để xác định nguồn coefficient spread trước khi sửa production. Nếu diagnostic không được in do test chưa build/chạy, xử lý nguyên nhân đó trước; không suy luận từ output cũ.
