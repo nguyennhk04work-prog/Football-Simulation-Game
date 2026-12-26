@@ -113,12 +113,6 @@ struct WorkItem {
             root_isolation_detail::certifiedSign(*rightValue));
         const long double width = item.domain.upper - item.domain.lower;
 
-        if (leftSign != 0 && rightSign != 0 && leftSign != rightSign &&
-            width <= config.maximumBracketWidth) {
-            return {RootIsolationStatus::RootBracket, item.domain.lower,
-                    item.domain.upper, processed};
-        }
-
         const auto derivative = derivativePolynomialInterval(polynomial);
         if (!derivative) {
             return {RootIsolationStatus::Uncertain, item.domain.lower,
@@ -139,6 +133,18 @@ struct WorkItem {
         // interval evaluations that merely contain zero remain unresolved.
         const bool exactLeftRoot = exactLeftSign && *exactLeftSign == 0;
         const bool exactRightRoot = exactRightSign && *exactRightSign == 0;
+        // A sign change proves existence, but not uniqueness: a narrow
+        // interval can still contain multiple roots. Require a derivative
+        // enclosure that excludes zero before returning a certified bracket,
+        // so the bracket contains exactly one root and cannot hide an earlier
+        // crossing.
+        if (!derivativeEnclosure->containsZero() &&
+            leftSign != 0 && rightSign != 0 && leftSign != rightSign &&
+            width <= config.maximumBracketWidth) {
+            return {RootIsolationStatus::RootBracket, item.domain.lower,
+                    item.domain.upper, processed};
+        }
+
         if (!derivativeEnclosure->containsZero() &&
             (exactLeftRoot || exactRightRoot)) {
             const long double root = exactLeftRoot
