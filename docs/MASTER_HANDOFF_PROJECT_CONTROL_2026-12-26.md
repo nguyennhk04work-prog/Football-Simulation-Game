@@ -2830,3 +2830,10 @@ Timestamp: 2026-12-26 16:12 UTC+7. Status: CI run completed FAIL; exact failing 
 - Chưa đủ log để xác định failure xảy ra ở event đầu hay vòng re-query/event thứ hai. Không kết luận lỗi production. Đã thêm chẩn đoán có điều kiện (chỉ in khi status/event count sai): enum status, event count, initial second query status và các event đã commit.
 - Diagnostic commit `1045f1472be558ee00210bf4c7f5348b1fc35bce`; test blob `ea1eff543188a066c86bb3154b7b5caaca1449c6`; fetch-back xác nhận nội dung. Chờ CI mới để lấy diagnostic output.
 - Next: lấy run mới trên exact diagnostic HEAD, đọc output. Nếu event đầu đã commit, khoanh vùng second query/response; nếu event log rỗng, kiểm tra candidate/response đầu và static-body fixture. Chỉ sửa fixture nếu nguyên nhân là assumption không đúng; nếu production behavior sai thì mở issue/fix riêng với proof. Không nới certification hoặc xóa test assertions. PR #111 vẫn Draft/unmerged.
+
+
+## 118. PR #111 — CI #1329 phát hiện lỗi literal ở log chẩn đoán; đã sửa (2026-12-26, UTC+7)
+
+- CI #1329 run 51949811625, job 160618969240, exact diagnostic head `1045f1472be558ee00210bf4c7f5348b1fc35bce`: Configure PASS; Build FAIL trước khi chạy test. Log chỉ rõ `-Werror=multichar` tại dòng diagnostic vì newline char literal bị ghi thành hai dấu backslash (`'\\n'`) thay vì `'\n'`. Đây là lỗi trong instrumentation mới, không phải lỗi production hoặc test behavior.
+- Đã sửa đúng literal, giữ nguyên logic test/assertions và diagnostics: commit `2c9b651e8e8019eeb359689e98f9c570c1df134a`; blob `fd104373eb0eadf217951e70c91cf7f35cb4157a`; fetch-back xác nhận source có `'\n'` hợp lệ.
+- Next: poll CI mới trên exact head 2c9b651... để build/test chạy; khi diagnostic được thực thi sẽ cho biết status và event log thực tế của capsule re-query test. Không sửa production hoặc bỏ test.
