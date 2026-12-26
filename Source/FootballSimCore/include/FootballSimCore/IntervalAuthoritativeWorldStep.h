@@ -163,12 +163,12 @@ struct IntervalWorldStepPlaneCollider {
 
     if (witness.mode == IntervalPlaneRootWitnessMode::ExactEndpointRoot ||
         witness.mode == IntervalPlaneRootWitnessMode::PhysicalTimeExactEndpointRoot) {
-        if (witness.normalizedTime.lower != witness.normalizedTime.upper)
+        if (rootDomain.lower != rootDomain.upper)
             return false;
         for (const auto& coefficient : witness.polynomial)
             if (coefficient.lower != coefficient.upper) return false;
         const auto exact = evaluatePolynomialPointExactSign(
-            witness.polynomial, witness.normalizedTime.lower);
+            witness.polynomial, rootDomain.lower);
         return exact && *exact == 0;
     }
 
