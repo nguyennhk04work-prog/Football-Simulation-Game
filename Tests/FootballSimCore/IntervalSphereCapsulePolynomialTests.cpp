@@ -1,4 +1,4 @@
-#include "FootballSimCore/IntervalSphereCapsuleRootIsolation.h"
+#include "FootballSimCore/IntervalSphereCapsuleCCD.h"
 
 #include <iostream>
 #include <string_view>
@@ -115,6 +115,170 @@ void testFeatureRootIsolation() {
            "body impact bracket respects configured width");
 }
 
+
+void testIntervalCapsuleImpactEnclosure() {
+    const auto start = point(0.0L, -1.0L, 0.0L);
+    const auto end = point(0.0L, 1.0L, 0.0L);
+    const auto capsuleVelocity = point(0.0L, 0.0L, 0.0L);
+    const NumericInterval duration{1.0L, 1.0L};
+    RootIsolationConfig config{};
+    config.maximumBracketWidth = 1.0e-8L;
+    config.allowIntervalCoefficientProbe = true;
+    const auto toi = queryIntervalSphereCapsuleToi(
+        sphere(), start, end, capsuleVelocity, {0.25L, 0.25L},
+        duration, config);
+    expect(toi.status == RootIsolationStatus::RootBracket,
+           "impact enclosure fixture obtains a certified TOI bracket");
+    if (toi.status != RootIsolationStatus::RootBracket) return;
+    const auto impact = encloseIntervalSphereCapsuleImpact(
+        sphere(), start, end, capsuleVelocity, {0.25L, 0.25L},
+        duration, toi);
+    expect(impact.status == RootIsolationStatus::RootBracket,
+           "impact enclosure propagates sphere and capsule without scalar time");
+    if (impact.status != RootIsolationStatus::RootBracket) return;
+    expect(impact.physicalTimeBracket.lower <= 0.75L &&
+           impact.physicalTimeBracket.upper >= 0.75L,
+           "physical impact time encloses analytic time");
+    expect(impact.sphereAtImpact.motion.position.x.contains(0.5L) &&
+           impact.sphereAtImpact.motion.velocity.x.contains(-2.0L),
+           "sphere impact position and velocity enclose analytic state");
+    expect(impact.capsuleStartAtImpact.y.contains(-1.0L) &&
+           impact.capsuleEndAtImpact.y.contains(1.0L),
+           "both capsule endpoints are propagated to impact");
+    expect(impact.contact.normal.x.contains(1.0L) &&
+           impact.contact.capsuleAxisPoint.x.contains(0.0L),
+           "contact geometry encloses analytic normal and axis point");
+}
+
+
+IntervalAuthoritativeBodyState movingSphere(long double x, long double y,
+                                             long double vx) {
+    return {{point(x, y, 0.0L), point(vx, 0.0L, 0.0L)},
+            point(0.0L, 0.0L, 0.0L), {1.0L, 1.0L}, {0.25L, 0.25L}};
+}
+
+void testCapImpactEnclosures() {
+    const auto start = point(0.0L, 0.0L, 0.0L);
+    const auto end = point(0.0L, 2.0L, 0.0L);
+    const auto capsuleVelocity = point(0.0L, 0.0L, 0.0L);
+    const NumericInterval duration{1.0L, 1.0L};
+    RootIsolationConfig config{};
+    config.maximumBracketWidth = 1.0e-8L;
+    config.allowIntervalCoefficientProbe = true;
+
+    const auto capAState = movingSphere(-1.9L, -0.3L, 2.0L);
+    const auto capA = queryIntervalSphereCapsuleToi(
+        capAState, start, end, capsuleVelocity, {0.25L, 0.25L},
+        duration, config);
+    expect(capA.status == RootIsolationStatus::RootBracket &&
+           capA.feature == CapsuleFeatureRegion::CapA,
+           "cap A fixture identifies the first endpoint feature");
+    if (capA.status == RootIsolationStatus::RootBracket) {
+        const auto impact = encloseIntervalSphereCapsuleImpact(
+            capAState, start, end, capsuleVelocity, {0.25L, 0.25L},
+            duration, capA);
+        expect(impact.status == RootIsolationStatus::RootBracket,
+               "cap A impact geometry is enclosed");
+        if (impact.status == RootIsolationStatus::RootBracket) {
+            expect(impact.physicalTimeBracket.lower <= 0.75L &&
+                   impact.physicalTimeBracket.upper >= 0.75L,
+                   "cap A physical time contains the independent analytic value");
+            expect(impact.sphereAtImpact.motion.position.x.contains(-0.4L) &&
+                   impact.sphereAtImpact.motion.position.y.contains(-0.3L),
+                   "cap A sphere position contains the independent analytic impact");
+            expect(impact.contact.normal.x.contains(-0.8L) &&
+                   impact.contact.capsuleAxisPoint.y.contains(0.0L),
+                   "cap A normal points away from endpoint A");
+        }
+    }
+
+    const auto capBState = movingSphere(-1.9L, 2.3L, 2.0L);
+    const auto capB = queryIntervalSphereCapsuleToi(
+        capBState, start, end, capsuleVelocity, {0.25L, 0.25L},
+        duration, config);
+    expect(capB.status == RootIsolationStatus::RootBracket &&
+           capB.feature == CapsuleFeatureRegion::CapB,
+           "cap B fixture identifies the second endpoint feature");
+    if (capB.status == RootIsolationStatus::RootBracket) {
+        const auto impact = encloseIntervalSphereCapsuleImpact(
+            capBState, start, end, capsuleVelocity, {0.25L, 0.25L},
+            duration, capB);
+        expect(impact.status == RootIsolationStatus::RootBracket,
+               "cap B impact geometry is enclosed");
+        if (impact.status == RootIsolationStatus::RootBracket) {
+            expect(impact.physicalTimeBracket.lower <= 0.75L &&
+                   impact.physicalTimeBracket.upper >= 0.75L,
+                   "cap B physical time contains the independent analytic value");
+            expect(impact.sphereAtImpact.motion.position.x.contains(-0.4L) &&
+                   impact.sphereAtImpact.motion.position.y.contains(2.3L),
+                   "cap B sphere position contains the independent analytic impact");
+            expect(impact.contact.normal.x.contains(-0.8L) &&
+                   impact.contact.capsuleAxisPoint.y.contains(2.0L),
+                   "cap B normal points away from endpoint B");
+        }
+    }
+}
+
+void testNonPointIntervalImpactEnclosure() {
+    auto uncertainSphere = sphere();
+    uncertainSphere.motion.position.y = {-1.0e-6L, 1.0e-6L};
+    const auto start = point(0.0L, -1.0L, 0.0L);
+    const auto end = point(0.0L, 1.0L, 0.0L);
+    const auto capsuleVelocity = point(0.0L, 0.0L, 0.0L);
+    RootIsolationConfig config{};
+    // The input enclosure represents a family of impact times, not one exact
+    // root. Allow a bracket wide enough to contain that certified root spread.
+    config.maximumBracketWidth = 1.0e-5L;
+    config.allowIntervalCoefficientProbe = true;
+
+    const auto toi = queryIntervalSphereCapsuleToi(
+        uncertainSphere, start, end, capsuleVelocity, {0.25L, 0.25L},
+        {1.0L, 1.0L}, config);
+    expect(toi.status == RootIsolationStatus::RootBracket,
+           "small non-point position enclosure retains a certified impact");
+    if (toi.status != RootIsolationStatus::RootBracket) return;
+    expect(toi.normalizedTimeBracket.lower <= 0.75L &&
+           toi.normalizedTimeBracket.upper >= 0.75L,
+           "non-point TOI bracket contains the nominal analytic impact");
+
+    const auto impact = encloseIntervalSphereCapsuleImpact(
+        uncertainSphere, start, end, capsuleVelocity, {0.25L, 0.25L},
+        {1.0L, 1.0L}, toi);
+    expect(impact.status == RootIsolationStatus::RootBracket,
+           "non-point impact state and contact geometry remain enclosed");
+    if (impact.status == RootIsolationStatus::RootBracket) {
+        expect(impact.sphereAtImpact.motion.position.y.lower <= -1.0e-6L &&
+               impact.sphereAtImpact.motion.position.y.upper >= 1.0e-6L,
+               "impact position preserves the full initial y enclosure");
+        expect(impact.contact.normal.y.lower <= -1.0e-6L &&
+               impact.contact.normal.y.upper >= 1.0e-6L,
+               "impact normal preserves uncertainty in the contact direction");
+    }
+}
+
+void testQueryFailsClosedForInitialTangencyAndFeatureBoundary() {
+    const auto start = point(0.0L, -1.0L, 0.0L);
+    const auto end = point(0.0L, 1.0L, 0.0L);
+    const auto stationaryCapsule = point(0.0L, 0.0L, 0.0L);
+    RootIsolationConfig config{};
+    config.maximumBracketWidth = 1.0e-8L;
+    config.allowIntervalCoefficientProbe = true;
+
+    auto tangent = movingSphere(0.5L, 0.0L, -1.0L);
+    const auto tangentResult = queryIntervalSphereCapsuleToi(
+        tangent, start, end, stationaryCapsule, {0.25L, 0.25L},
+        {1.0L, 1.0L}, config);
+    expect(tangentResult.status == RootIsolationStatus::Uncertain,
+           "initial tangency is not silently classified as hit or no-hit");
+
+    auto boundary = movingSphere(2.0L, -1.0L, -1.0L);
+    const auto boundaryResult = queryIntervalSphereCapsuleToi(
+        boundary, start, end, stationaryCapsule, {0.25L, 0.25L},
+        {1.0L, 1.0L}, config);
+    expect(boundaryResult.status == RootIsolationStatus::Uncertain,
+           "initial cap/body feature boundary remains unresolved");
+}
+
 void testIntervalInputsRemainEnclosures() {
     auto uncertainSphere = sphere();
     uncertainSphere.motion.position.x = {1.9L, 2.1L};
@@ -134,6 +298,10 @@ int main() {
     testFeaturePolynomialConstruction();
     testWholeBracketFeatureClassification();
     testFeatureRootIsolation();
+    testIntervalCapsuleImpactEnclosure();
+    testCapImpactEnclosures();
+    testNonPointIntervalImpactEnclosure();
+    testQueryFailsClosedForInitialTangencyAndFeatureBoundary();
     testIntervalInputsRemainEnclosures();
     if (failures != 0) return 1;
     std::cout << "All interval sphere-capsule polynomial tests passed\n";
