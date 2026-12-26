@@ -26,7 +26,6 @@ struct IntervalWorldContactTransitionResult {
         IntervalWorldContactTransitionStatus::InvalidInput};
     std::vector<IntervalIdentifiedBodyState> bodies{};
     NumericInterval normalImpulse{0.0L, 0.0L};
-    NumericInterval frictionImpulse{0.0L, 0.0L};
 };
 
 // Applies one already-selected dynamic-body contact to an identified world
@@ -97,7 +96,6 @@ applyIntervalWorldContactTransaction(
     committed[secondIndex].body = transition.second;
     result.bodies = std::move(committed);
     result.normalImpulse = transition.impulseMagnitude;
-    result.frictionImpulse = {0.0L, 0.0L};
     result.status = IntervalWorldContactTransitionStatus::Applied;
     return result;
 }
