@@ -187,7 +187,7 @@ void testCapImpactEnclosures() {
                    impact.sphereAtImpact.motion.position.y.contains(-1.0L),
                    "cap A sphere position contains the independent analytic impact");
             expect(impact.contact.normal.x.contains(-1.0L) &&
-                   impact.capsuleAxisPoint.y.contains(0.0L),
+                   impact.contact.capsuleAxisPoint.y.contains(0.0L),
                    "cap A normal points away from endpoint A");
         }
     }
@@ -213,7 +213,7 @@ void testCapImpactEnclosures() {
                    impact.sphereAtImpact.motion.position.y.contains(3.0L),
                    "cap B sphere position contains the independent analytic impact");
             expect(impact.contact.normal.x.contains(-1.0L) &&
-                   impact.capsuleAxisPoint.y.contains(2.0L),
+                   impact.contact.capsuleAxisPoint.y.contains(2.0L),
                    "cap B normal points away from endpoint B");
         }
     }
