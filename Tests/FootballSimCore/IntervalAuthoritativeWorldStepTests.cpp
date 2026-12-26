@@ -134,6 +134,57 @@ void testCoordinatorProcessesCertifiedCapsuleImpact() {
                 result.capsules[0].capsule.segmentEnd,
                 result.capsules[0].translationVelocity,
                 result.capsules[0].capsule.radius, result.time.remainingSeconds);
+            const auto featurePolynomials = buildIntervalSphereCapsuleFeaturePolynomials(
+                *ballAfter, result.capsules[0].capsule.segmentStart,
+                result.capsules[0].capsule.segmentEnd,
+                result.capsules[0].translationVelocity,
+                result.capsules[0].capsule.radius, result.time.remainingSeconds);
+            if (featurePolynomials) {
+                const NumericInterval initialTime{0.0L, 0.0L};
+                std::cerr << "DIAG capsule initialFeature="
+                          << static_cast<int>(classifyCapsuleFeatureOverBracket(
+                                 *featurePolynomials, initialTime))
+                          << " segmentLengthSquared=["
+                          << featurePolynomials->segmentLengthSquared.lower << ","
+                          << featurePolynomials->segmentLengthSquared.upper << "]";
+                const auto initialFeature = classifyCapsuleFeatureOverBracket(
+                    *featurePolynomials, initialTime);
+                const IntervalPolynomial* initialEquation = nullptr;
+                switch (initialFeature) {
+                    case CapsuleFeatureRegion::CapA: initialEquation = &featurePolynomials->capA; break;
+                    case CapsuleFeatureRegion::Body: initialEquation = &featurePolynomials->body; break;
+                    case CapsuleFeatureRegion::CapB: initialEquation = &featurePolynomials->capB; break;
+                    case CapsuleFeatureRegion::Uncertain: break;
+                }
+                if (initialEquation != nullptr) {
+                    const auto initialClearance = evaluatePolynomialInterval(
+                        *initialEquation, initialTime);
+                    if (initialClearance) {
+                        std::cerr << " initialClearance=["
+                                  << initialClearance->lower << ","
+                                  << initialClearance->upper << "]";
+                    }
+                }
+                const std::array<const char*, 3> featureNames{"CapA", "Body", "CapB"};
+                for (std::size_t i = 0; i < rawToi.featureRoots.size(); ++i) {
+                    const auto& featureRoot = rawToi.featureRoots[i];
+                    std::cerr << " root" << featureNames[i]
+                              << "Status=" << static_cast<int>(featureRoot.root.status)
+                              << " bracket=[" << featureRoot.root.lower << ","
+                              << featureRoot.root.upper << "]"
+                              << " classifiedFeature="
+                              << static_cast<int>(featureRoot.feature);
+                    if (featureRoot.root.status == RootIsolationStatus::RootBracket) {
+                        const auto classified = classifyCapsuleFeatureOverBracket(
+                            *featurePolynomials,
+                            {featureRoot.root.lower, featureRoot.root.upper});
+                        std::cerr << " verifiedFeature=" << static_cast<int>(classified);
+                    }
+                }
+                std::cerr << '\\n';
+            } else {
+                std::cerr << "DIAG capsule: feature polynomial construction failed\\n";
+            }
             std::cerr << "DIAG capsule: worldStatus="
                       << static_cast<int>(result.status)
                       << " events=" << result.events.size()
