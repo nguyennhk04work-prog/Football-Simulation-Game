@@ -199,10 +199,7 @@ struct IntervalPlaneCCDResult {
             return result;
         }
 
-        const auto physicalHalfAcceleration = exactZeroAccelerationProjection
-            ? std::optional<NumericInterval>{NumericInterval{0.0L, 0.0L}}
-            : (halfAcceleration ? intervalMultiply(*accelerationProjection, *half)
-                                : std::nullopt);
+        const auto physicalHalfAcceleration = halfAcceleration;
         if (!physicalHalfAcceleration) {
             result.status = IntervalCCDStatus::Uncertain;
             return result;
