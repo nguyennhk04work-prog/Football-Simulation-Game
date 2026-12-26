@@ -120,7 +120,13 @@ encloseSphereCapsuleContactGeometry(
         const auto d = pointCapsule
             ? makeInterval(0.0L, 0.0L)
             : intervalSubtract(*end[i], *start[i]);
-        const auto r = intervalSubtract(*center[i], *start[i]);
+        const bool sameExactCoordinate =
+            center[i]->lower == center[i]->upper &&
+            start[i]->lower == start[i]->upper &&
+            center[i]->lower == start[i]->lower;
+        const auto r = sameExactCoordinate
+            ? std::optional<NumericInterval>{NumericInterval{0.0L, 0.0L}}
+            : intervalSubtract(*center[i], *start[i]);
         if (!d || !r) return std::nullopt;
         *axisOut[i] = *d;
         *relativeOut[i] = *r;
@@ -200,10 +206,25 @@ encloseSphereCapsuleContactGeometry(
                 separation = *rel[i];
             }
         }
-        const auto squared = separation
-            ? intervalMultiply(*separation, *separation) : std::nullopt;
-        distanceSquared = squared && distanceSquared
-            ? intervalAdd(*distanceSquared, *squared) : std::nullopt;
+        const bool exactZeroSeparation = separation &&
+            separation->lower == 0.0L && separation->upper == 0.0L;
+        const auto squared = exactZeroSeparation
+            ? std::optional<NumericInterval>{NumericInterval{0.0L, 0.0L}}
+            : (separation
+                ? intervalMultiply(*separation, *separation) : std::nullopt);
+        if (squared && distanceSquared) {
+            const bool exactZeroSum = distanceSquared->lower == 0.0L &&
+                                      distanceSquared->upper == 0.0L;
+            if (exactZeroSeparation) {
+                // Adding a proven zero component does not change the sum.
+            } else if (exactZeroSum) {
+                distanceSquared = *squared;
+            } else {
+                distanceSquared = intervalAdd(*distanceSquared, *squared);
+            }
+        } else {
+            distanceSquared = std::nullopt;
+        }
         if (!axisCoordinate || !separation || !distanceSquared) return std::nullopt;
         *axisPoint[i] = *axisCoordinate;
         *residualOut[i] = *separation;
@@ -459,15 +480,22 @@ propagateConstantAcceleration(
     outputVelocities[2] = &result.velocity.z;
 
     for (std::size_t i = 0; i < 3; ++i) {
-        const auto velocityTime = intervalMultiply(*velocities[i], time);
+        const bool exactZeroVelocity =
+            velocities[i]->lower == 0.0L &&
+            velocities[i]->upper == 0.0L;
+        const auto velocityTime = exactZeroVelocity
+            ? std::optional<NumericInterval>{NumericInterval{0.0L, 0.0L}}
+            : intervalMultiply(*velocities[i], time);
         const bool exactZeroAcceleration =
             accelerations[i]->lower == 0.0L &&
             accelerations[i]->upper == 0.0L;
         const auto accelerationTimeSquared = exactZeroAcceleration
             ? std::optional<NumericInterval>{NumericInterval{0.0L, 0.0L}}
             : intervalMultiply(*accelerations[i], *halfTimeSquared);
-        const auto positionWithVelocity = velocityTime
-            ? intervalAdd(*positions[i], *velocityTime) : std::nullopt;
+        const auto positionWithVelocity = exactZeroVelocity
+            ? std::optional<NumericInterval>{*positions[i]}
+            : (velocityTime
+                ? intervalAdd(*positions[i], *velocityTime) : std::nullopt);
         const auto position = positionWithVelocity && accelerationTimeSquared
             ? (exactZeroAcceleration
                 ? positionWithVelocity
