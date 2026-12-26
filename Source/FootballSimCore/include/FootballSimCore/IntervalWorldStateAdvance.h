@@ -24,7 +24,7 @@ struct IntervalWorldAdvanceResult {
 [[nodiscard]] inline IntervalWorldAdvanceResult
 advanceIntervalAuthoritativeBodies(
     const std::vector<IntervalAuthoritativeBodyState>& bodies,
-    const NumericInterval& physicalTime) noexcept {
+    const NumericInterval& physicalTime) {
     IntervalWorldAdvanceResult result{};
     result.bodies = bodies;
 
