@@ -90,7 +90,8 @@ struct IntervalWorldStepPlaneCollider {
     const IntervalContactEventCandidate& candidate,
     std::uint64_t ballId,
     std::uint64_t planeId,
-    const IntervalPlaneState& plane) noexcept {
+    const IntervalPlaneState& plane,
+    const NumericInterval& queryDuration) noexcept {
     if (!candidate.isValid() || candidate.ballId != ballId ||
         candidate.otherBodyId != planeId ||
         candidate.target != IntervalWorldContactTarget::StaticPlane ||
@@ -100,6 +101,7 @@ struct IntervalWorldStepPlaneCollider {
         witness.normalizedTime.upper > 1.0L ||
         !witness.durationSeconds.isValid() ||
         witness.durationSeconds.lower < 0.0L ||
+        !sameIntervalExact(witness.durationSeconds, queryDuration) ||
         !witness.physicalTime.isValid() ||
         witness.initialClearance.lower <= 0.0L) return false;
 
@@ -499,10 +501,13 @@ stepIntervalAuthoritativeWorld(const IntervalWorldStepInput& input) {
                 return nullptr;
             }();
             if (!queryIt || !colliderIt || !queryIt->contact ||
-                !queryIt->rootWitness ||
+                !queryIt->rootWitness || queryIt->ballId != input.ballId ||
+                !interval_world_step_detail::samePlaneExact(
+                    queryIt->planeSnapshot, colliderIt->plane) ||
                 !interval_world_step_detail::validatePlaneRootWitness(
                     *queryIt->rootWitness, selected, input.ballId,
-                    selected.otherBodyId, colliderIt->plane)) {
+                    selected.otherBodyId, colliderIt->plane,
+                    result.time.remainingSeconds)) {
                 result.status = IntervalWorldStepStatus::Uncertain;
                 return result;
             }
