@@ -217,6 +217,15 @@ void testCoordinatorProcessesCertifiedCapsuleImpact() {
                     else std::cerr << "UNAVAILABLE";
                     std::cerr << '\n';
                 }
+                RootIsolationConfig aggregateProbeConfig{};
+                aggregateProbeConfig.allowIntervalCoefficientProbe = true;
+                const auto aggregateProbe = isolateEarliestIntervalSphereCapsuleFeatureRoot(
+                    *featurePolynomials, {0.0L, 1.0L}, aggregateProbeConfig);
+                std::cerr << " DIAG_AGGREGATE_PROBE status="
+                          << static_cast<int>(aggregateProbe.status)
+                          << " feature=" << static_cast<int>(aggregateProbe.feature)
+                          << " bracket=[" << aggregateProbe.normalizedTimeBracket.lower
+                          << "," << aggregateProbe.normalizedTimeBracket.upper << "]\\n";
                 for (std::size_t i = 0; i < rawToi.featureRoots.featureRoots.size(); ++i) {
                     const auto& featureRoot = rawToi.featureRoots.featureRoots[i];
                     std::cerr << " root" << featureNames[i]
