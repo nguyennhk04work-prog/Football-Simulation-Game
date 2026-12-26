@@ -979,3 +979,17 @@ END OF UPDATE — 2026-12-26
 5. Keep PR #111 Draft/open/unmerged; no merge, main write, force-push, branch deletion or history rewrite.
 
 This entry records a CI failure, a source-supported root-isolation hypothesis and a test-only experiment awaiting CI. It does not claim the experiment ran, production behavior changed, CI passed, or owner acceptance.
+
+
+---
+
+## 30. PR #111 — PROBE EXPERIMENT CI #1250 STARTED (2026-12-26, UTC+7)
+
+- Re-read current Continuity Rules (blob `caa9dbcbecd40e6c4157661de5a565aeffdc57f5`) and full Master Handoff before continuing.
+- Live PR #111 remains OPEN / Draft / unmerged; current head exactly `5a60425b7ebfdf5676185847f3e390d29ff49c23`; base remains `work/ccd-repeated-contact-worldstep-contract-20261226` at `95f5b3fabd366ce18e6f5867755a3cb45486fdd3`.
+- The new CI run is now visible: run #1250 / ID `51915832543`, exact head `5a60425b7ebfdf5676185847f3e390d29ff49c23`; job ID `160511402614`.
+- At latest poll: setup, checkout, dependency install and Configure PASS; Build IN_PROGRESS; Test PENDING. Job logs endpoint returned 404 while the job was still running; this is not a test result.
+- Next: poll run #1250 until complete, then fetch job logs. Compare default vs probe-enabled results for Body. Do not enable production probing unless output plus feature-domain regression test establish a safe proof.
+- No new production changes. PR remains Draft/open/unmerged. Plane post-contact separation remains separate.
+
+This entry records CI in progress only; no probe outcome or pass claim is made.
