@@ -20,6 +20,27 @@ enum class IntervalCCDStatus { Hit, NoHit, Uncertain, InvalidInput };
 
 enum class IntervalPlaneRootWitnessMode { StrictSignChange, ExactEndpointRoot };
 
+[[nodiscard]] inline bool certifiesPlanePrefixMonotonicity(
+    const IntervalPolynomial& polynomial,
+    const NumericInterval& rootBracket) noexcept {
+    if (!rootBracket.isValid() || rootBracket.lower <= 0.0L ||
+        rootBracket.upper > 1.0L) return false;
+    const auto derivative = derivativePolynomialInterval(polynomial);
+    if (!derivative) return false;
+    const auto prefix = evaluatePolynomialInterval(*derivative,
+        {0.0L, rootBracket.upper});
+    if (!prefix) return false;
+    if (prefix->upper < 0.0L) return true;
+
+    // A non-positive derivative polynomial on x >= 0 is also a valid
+    // monotonicity proof. Require strict negativity over the isolated root
+    // bracket so the crossing itself remains unique.
+    for (const auto& coefficient : *derivative)
+        if (coefficient.upper > 0.0L) return false;
+    const auto local = evaluatePolynomialInterval(*derivative, rootBracket);
+    return local && local->upper < 0.0L;
+}
+
 struct IntervalSpherePlaneRootWitness {
     IntervalPolynomial polynomial{};
     NumericInterval normalizedTime{};
@@ -95,7 +116,16 @@ struct IntervalPlaneCCDResult {
         return result;
     }
 
-    const auto linear = intervalMultiply(*velocityProjection, durationSeconds);
+    const bool exactZeroInitialVelocity =
+        sphere.motion.velocity.x.lower == 0.0L &&
+        sphere.motion.velocity.x.upper == 0.0L &&
+        sphere.motion.velocity.y.lower == 0.0L &&
+        sphere.motion.velocity.y.upper == 0.0L &&
+        sphere.motion.velocity.z.lower == 0.0L &&
+        sphere.motion.velocity.z.upper == 0.0L;
+    const auto linear = exactZeroInitialVelocity
+        ? std::optional<NumericInterval>{NumericInterval{0.0L, 0.0L}}
+        : intervalMultiply(*velocityProjection, durationSeconds);
     const auto durationSquared = intervalMultiply(durationSeconds, durationSeconds);
     const auto half = makeInterval(0.5L, 0.5L);
     const auto halfAcceleration = half
@@ -140,11 +170,8 @@ struct IntervalPlaneCCDResult {
         result.status = IntervalCCDStatus::Uncertain;
         return result;
     }
-    const auto derivative = derivativePolynomialInterval(polynomial);
-    const auto prefixDerivative = derivative
-        ? evaluatePolynomialInterval(*derivative, {0.0L, root.upper})
-        : std::nullopt;
-    if (!prefixDerivative || prefixDerivative->upper >= 0.0L) {
+    if (!certifiesPlanePrefixMonotonicity(
+            polynomial, {root.lower, root.upper})) {
         result.status = IntervalCCDStatus::Uncertain;
         return result;
     }
