@@ -115,11 +115,23 @@ struct IntervalPlaneCCDResult {
             }
             return intervalMultiply(lhs, rhs);
         };
+        const auto addProjectionTerms = [](
+            const NumericInterval& lhs,
+            const NumericInterval& rhs) -> std::optional<NumericInterval> {
+            const auto isExactZero = [](const NumericInterval& value) {
+                return value.lower == 0.0L && value.upper == 0.0L;
+            };
+            // Adding an exact zero is an identity operation. Avoid expanding
+            // an otherwise exact projection through outward rounding at 0 + x.
+            if (isExactZero(lhs)) return rhs;
+            if (isExactZero(rhs)) return lhs;
+            return intervalAdd(lhs, rhs);
+        };
         const auto x = multiplyProjectionComponent(a.x, b.x);
         const auto y = multiplyProjectionComponent(a.y, b.y);
         const auto z = multiplyProjectionComponent(a.z, b.z);
-        const auto xySum = x && y ? intervalAdd(*x, *y) : std::nullopt;
-        return xySum && z ? intervalAdd(*xySum, *z) : std::nullopt;
+        const auto xySum = x && y ? addProjectionTerms(*x, *y) : std::nullopt;
+        return xySum && z ? addProjectionTerms(*xySum, *z) : std::nullopt;
     };
     const auto radiusSupport = intervalMultiply(sphere.radius, *norm);
     const auto positionProjection = dot(plane.normal, sphere.motion.position);
