@@ -3,7 +3,7 @@
 - **Code:** DOC-117
 - **Version:** 0.1.0
 - **Date:** 2026-12-25
-- **Status:** TECHNICAL AUDIT / IMPLEMENTATION PLAN — NOT IMPLEMENTED
+- **Status:** TECHNICAL AUDIT / IMPLEMENTATION IN PROGRESS — SLICES A AND PARTIAL B/C PROTOTYPED
 - **Parent:** DOC-116
 - **Target:** PR #95, branch `integration/ccd-match-runtime-v1-20261225`
 - **Decision:** Continue with Option A. Do not introduce a midpoint or an unapproved bounded-error conversion.
@@ -30,7 +30,7 @@ This is a semantic integration gap, not a CI/build failure.
 
 - `IntervalAuthoritativeBodyState` encloses position, velocity, acceleration, inverse mass and radius.
 - `advanceIntervalAuthoritativeBody` propagates free-flight position and velocity while preserving the interval state.
-- `IntervalAuthoritativeCollisionTransition` applies a single interval-enclosed normal impulse to two interval body states.
+- `IntervalAuthoritativeCollisionTransition` applies an interval-enclosed normal impulse and now has a prototype Coulomb-friction transition for two interval body states. Static/dynamic clamp selection is fail-closed when branch enclosures overlap.
 - `CertifiedCollisionResponse` contains interval normal and friction response utilities.
 - Certified plane/capsule CCD can return TOI brackets; capsule CCD can additionally return interval contact geometry.
 - Existing tests validate these pieces in isolation.
@@ -78,21 +78,23 @@ The interval scheduler must also prove when two TOI brackets are ordered, disjoi
 
 ### Slice A — API contract and state model
 
-- Add interval-authoritative body, player/capsule, world input, event and result types.
-- Keep the legacy scalar WorldStep API unchanged.
-- Add tests proving no scalar nominal projection is accepted as authoritative input.
-- Gate: types compile and invalid/unbounded intervals fail closed.
+- [x] Add interval-authoritative body, player/capsule, world input, event and result types.
+- [x] Keep the legacy scalar WorldStep API unchanged.
+- [x] Add tests proving no scalar nominal projection is accepted as authoritative input.
+- [x] Gate: types compile and invalid/unbounded intervals fail closed.
 
 ### Slice B — enclosure-aware CCD
 
-- Add CCD query entry points that accept interval initial positions/velocities/accelerations and interval moving-capsule geometry.
-- Return interval TOI and interval contact geometry.
+- [x] Prototype sphere-plane query accepting interval initial positions/velocities/accelerations and returning interval TOI plus impact-state enclosure.
+- [ ] Add interval moving-capsule query and interval contact geometry.
 - Gate: analytic containment tests for plane, capsule body and end caps; ambiguous feature transitions fail closed.
 
 ### Slice C — one-contact interval transition
 
-- Integrate interval time advancement and interval contact geometry with interval normal and friction response.
-- Define the exact contact-normal orientation convention and test both body orderings.
+- [x] Prototype interval two-body normal impulse response.
+- [x] Add interval Coulomb friction prototype with certified static/dynamic clamp selection and fail-closed ambiguity.
+- [ ] Integrate interval time advancement and interval contact geometry with the response.
+- [ ] Define and test contact-normal orientation for both body orderings.
 - Gate: momentum enclosure, response branch proof, static/dynamic mass cases, ambiguous approach and friction clamp tests.
 
 ### Slice D — repeated contacts and scheduling
@@ -117,7 +119,7 @@ The interval scheduler must also prove when two TOI brackets are ordered, disjoi
 
 Do not wire the current isolated prototypes into scalar WorldStep. Do not replace the midpoint with the lower endpoint, upper endpoint, or an arbitrary tolerance. Do not claim certification based on the current scalar loop.
 
-The next code change should begin with Slice A as a separate interval-authoritative API, followed by enclosure-aware CCD. If a slice cannot prove its enclosure contract, it must return uncertainty and leave authoritative state unchanged.
+Slice A now exists; sphere-plane CCD and isolated normal/friction response prototypes have also been added. The next code change should connect the one-contact response to certified interval TOI advancement and contact geometry, without adding a repeated-contact scheduler prematurely. If a slice cannot prove its enclosure contract, it must return uncertainty and leave authoritative state unchanged.
 
 ## 7. Acceptance checklist
 
