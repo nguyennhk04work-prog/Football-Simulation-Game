@@ -499,7 +499,7 @@ void testPlaneNoRehitTokenIsOnePassAndColliderLocal() {
         for (const auto& event : result.events)
             std::cerr << event.candidate.otherBodyId << "@"
                       << event.absoluteTimeSeconds.lower << ",";
-        std::cerr << '\\n';
+        std::cerr << '\n';
     }
     expect(result.status == IntervalWorldStepStatus::Completed,
            "one-pass plane token permits complete all-collider re-query");
