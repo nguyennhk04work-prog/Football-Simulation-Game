@@ -133,6 +133,44 @@ encloseIntervalSphereCapsuleImpact(
         capsuleTranslationVelocity.y.upper == 0.0L &&
         capsuleTranslationVelocity.z.lower == 0.0L &&
         capsuleTranslationVelocity.z.upper == 0.0L;
+    // Preserve exact shared coordinates when both the sphere and a static
+    // capsule are provably stationary on an axis. Interval multiplication of
+    // exact zero by a time bracket can otherwise introduce subnormal outward
+    // rounding, hiding an exact axial contact normal from the geometry solver.
+    if (sphereAtImpact && capsuleIsStatic) {
+        NumericInterval* impactPosition[] = {
+            &sphereAtImpact->motion.position.x,
+            &sphereAtImpact->motion.position.y,
+            &sphereAtImpact->motion.position.z};
+        const NumericInterval* initialPosition[] = {
+            &sphere.motion.position.x, &sphere.motion.position.y,
+            &sphere.motion.position.z};
+        const NumericInterval* initialVelocity[] = {
+            &sphere.motion.velocity.x, &sphere.motion.velocity.y,
+            &sphere.motion.velocity.z};
+        const NumericInterval* initialAcceleration[] = {
+            &sphere.acceleration.x, &sphere.acceleration.y,
+            &sphere.acceleration.z};
+        const NumericInterval* start[] = {
+            &capsuleStart.x, &capsuleStart.y, &capsuleStart.z};
+        const NumericInterval* end[] = {
+            &capsuleEnd.x, &capsuleEnd.y, &capsuleEnd.z};
+        for (std::size_t i = 0; i < 3; ++i) {
+            const bool stationaryCoordinate =
+                initialVelocity[i]->lower == 0.0L &&
+                initialVelocity[i]->upper == 0.0L &&
+                initialAcceleration[i]->lower == 0.0L &&
+                initialAcceleration[i]->upper == 0.0L;
+            const bool sharedExactCoordinate =
+                initialPosition[i]->lower == initialPosition[i]->upper &&
+                start[i]->lower == start[i]->upper &&
+                end[i]->lower == end[i]->upper &&
+                initialPosition[i]->lower == start[i]->lower &&
+                initialPosition[i]->lower == end[i]->lower;
+            if (stationaryCoordinate && sharedExactCoordinate)
+                *impactPosition[i] = *initialPosition[i];
+        }
+    }
     const auto startAtImpact = capsuleIsStatic
         ? std::optional<IntervalVector3>{capsuleStart}
         : propagateLinearPosition(
