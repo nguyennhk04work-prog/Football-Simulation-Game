@@ -45,6 +45,22 @@ struct IntervalWorldStepPlaneCollider {
     }
 };
 
+[[nodiscard]] inline bool sameIntervalVector(
+    const IntervalVector3& left, const IntervalVector3& right) noexcept {
+    return left.isValid() && right.isValid() &&
+           left.x.lower == right.x.lower && left.x.upper == right.x.upper &&
+           left.y.lower == right.y.lower && left.y.upper == right.y.upper &&
+           left.z.lower == right.z.lower && left.z.upper == right.z.upper;
+}
+
+[[nodiscard]] inline bool exactZeroVector(
+    const IntervalVector3& value) noexcept {
+    return value.isValid() &&
+           value.x.lower == 0.0L && value.x.upper == 0.0L &&
+           value.y.lower == 0.0L && value.y.upper == 0.0L &&
+           value.z.lower == 0.0L && value.z.upper == 0.0L;
+}
+
 struct IntervalWorldStepInput {
     std::uint64_t ballId{};
     NumericInterval durationSeconds{};
@@ -78,6 +94,15 @@ struct IntervalWorldStepInput {
                 if (body.id == capsules[i].id) ++matchingDynamicBodies;
             }
             if (matchingDynamicBodies != 1) return false;
+            const auto linkedBody = interval_world_step_detail::findBody(
+                bodies, capsules[i].id);
+            if (!linkedBody ||
+                !interval_world_step_detail::exactZeroVector(linkedBody->acceleration) ||
+                !interval_world_step_detail::sameIntervalVector(
+                    capsules[i].translationVelocity,
+                    linkedBody->motion.velocity)) {
+                return false;
+            }
             for (std::size_t j = 0; j < i; ++j) {
                 if (capsules[i].id == capsules[j].id) return false;
             }
@@ -298,6 +323,7 @@ stepIntervalAuthoritativeWorld(const IntervalWorldStepInput& input) {
         }
 
         auto stagedBodies = *advancedBodies;
+        auto stagedCapsuleCollection = *advancedCapsules;
         std::optional<IntervalWorldStepEvent> stagedEvent;
 
         if (selected.target == IntervalWorldContactTarget::Player) {
@@ -327,6 +353,16 @@ stepIntervalAuthoritativeWorld(const IntervalWorldStepInput& input) {
                 return result;
             }
             stagedBodies = response.bodies;
+            const auto updatedPlayer = interval_world_step_detail::findBody(
+                stagedBodies, selected.otherBodyId);
+            if (!updatedPlayer) {
+                result.status = IntervalWorldStepStatus::InvalidInput;
+                return result;
+            }
+            for (auto& capsule : stagedCapsuleCollection) {
+                if (capsule.id == selected.otherBodyId)
+                    capsule.translationVelocity = updatedPlayer->motion.velocity;
+            }
             stagedEvent = IntervalWorldStepEvent{
                 selected, queryIt->impact->contact, std::nullopt,
                 response.normalImpulse};
@@ -374,7 +410,6 @@ stepIntervalAuthoritativeWorld(const IntervalWorldStepInput& input) {
         // Prepare every potentially allocating object before publishing any
         // part of the event. Vector copies/push_back may throw; those operations
         // must happen while the authoritative result still has its old state.
-        auto stagedCapsuleCollection = std::move(*advancedCapsules);
         auto stagedEventCollection = result.events;
         stagedEventCollection.push_back(*stagedEvent);
 
