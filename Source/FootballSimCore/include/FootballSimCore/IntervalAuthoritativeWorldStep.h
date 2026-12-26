@@ -76,6 +76,35 @@ struct IntervalWorldStepPlaneCollider {
            sameIntervalExact(a.offset, b.offset);
 }
 
+[[nodiscard]] inline bool exactPointProductMatches(
+    const NumericInterval& lhs,
+    const NumericInterval& rhs,
+    const NumericInterval& expected) noexcept {
+    if (!lhs.isValid() || !rhs.isValid() || !expected.isValid()) return false;
+    if (lhs.lower == lhs.upper && rhs.lower == rhs.upper &&
+        expected.lower == expected.upper) {
+        using numerics::fromLongDoubleExact;
+        using numerics::multiplyExact;
+        using numerics::normalizeExact;
+        const auto exactLhs = fromLongDoubleExact(lhs.lower);
+        const auto exactRhs = fromLongDoubleExact(rhs.lower);
+        const auto exactExpected = fromLongDoubleExact(expected.lower);
+        if (!exactLhs.hasValue() || !exactRhs.hasValue() ||
+            !exactExpected.hasValue()) return false;
+        const auto exactProduct = multiplyExact(exactLhs.value, exactRhs.value);
+        if (!exactProduct.hasValue()) return false;
+        const auto normalizedProduct = normalizeExact(exactProduct.value);
+        const auto normalizedExpected = normalizeExact(exactExpected.value);
+        return normalizedProduct.hasValue() && normalizedExpected.hasValue() &&
+            normalizedProduct.value.significand == normalizedExpected.value.significand &&
+            normalizedProduct.value.exponent2 == normalizedExpected.value.exponent2 &&
+            (normalizedProduct.value.significand != 0 ||
+             normalizedProduct.value.negativeZero == normalizedExpected.value.negativeZero);
+    }
+    const auto enclosure = intervalMultiply(lhs, rhs);
+    return enclosure && sameIntervalExact(*enclosure, expected);
+}
+
 [[nodiscard]] inline bool validatePlaneRootWitness(
     const IntervalSpherePlaneRootWitness& witness,
     const IntervalContactEventCandidate& candidate,
@@ -96,10 +125,9 @@ struct IntervalWorldStepPlaneCollider {
         !witness.physicalTime.isValid() ||
         witness.initialClearance.lower <= 0.0L) return false;
 
-    const auto recomputedPhysical = intervalMultiply(
-        witness.normalizedTime, witness.durationSeconds);
-    if (!recomputedPhysical ||
-        !sameIntervalExact(*recomputedPhysical, witness.physicalTime) ||
+    if (!exactPointProductMatches(
+            witness.normalizedTime, witness.durationSeconds,
+            witness.physicalTime) ||
         !sameIntervalExact(candidate.timeSeconds, witness.physicalTime)) {
         return false;
     }
