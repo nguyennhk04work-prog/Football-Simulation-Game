@@ -111,12 +111,8 @@ struct IntervalWorldStepPlaneCollider {
         return false;
     }
 
-    const auto derivative = derivativePolynomialInterval(witness.polynomial);
-    const auto prefixDerivative = derivative
-        ? evaluatePolynomialInterval(*derivative,
-            {0.0L, witness.normalizedTime.upper})
-        : std::nullopt;
-    if (!prefixDerivative || prefixDerivative->upper >= 0.0L) return false;
+    if (!certifiesPlanePrefixMonotonicity(
+            witness.polynomial, witness.normalizedTime)) return false;
 
     const auto left = evaluatePolynomialInterval(
         witness.polynomial,
