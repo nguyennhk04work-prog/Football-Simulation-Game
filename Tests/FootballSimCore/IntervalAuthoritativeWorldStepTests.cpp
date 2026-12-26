@@ -104,6 +104,35 @@ IntervalAuthoritativeBodyState movingBody(
             point(0.0L, 0.0L, 0.0L), {1.0L, 1.0L}, {radius, radius}};
 }
 
+void testProbeCertifiesCapsuleBodyFeatureRoot() {
+    const auto sphere = movingBody(2.0L, 0.0L, 0.0L, -2.0L, 0.0L, 0.0L);
+    const auto polynomials = buildIntervalSphereCapsuleFeaturePolynomials(
+        sphere,
+        point(0.0L, -1.0L, 0.0L),
+        point(0.0L, 1.0L, 0.0L),
+        point(0.0L, 0.0L, 0.0L),
+        {0.25L, 0.25L},
+        {1.0L, 1.0L});
+    expect(polynomials.has_value(),
+           "capsule body-root regression builds valid feature polynomials");
+    if (!polynomials) return;
+
+    RootIsolationConfig config{};
+    config.allowIntervalCoefficientProbe = true;
+    const auto root = isolateEarliestIntervalSphereCapsuleFeatureRoot(
+        *polynomials, {0.0L, 1.0L}, config);
+    expect(root.status == RootIsolationStatus::RootBracket,
+           "interval coefficient probe certifies the aggregate capsule root");
+    expect(root.feature == CapsuleFeatureRegion::Body,
+           "certified aggregate capsule root belongs to the body feature");
+    expect(root.normalizedTimeBracket.contains(0.75L),
+           "certified body root bracket encloses the analytic normalized time");
+    expect(classifyCapsuleFeatureOverBracket(
+               *polynomials, root.normalizedTimeBracket) ==
+               CapsuleFeatureRegion::Body,
+           "the complete certified root bracket remains inside the body feature");
+}
+
 void testCoordinatorProcessesCertifiedCapsuleImpact() {
     IntervalWorldStepInput input{};
     input.ballId = 1;
@@ -341,6 +370,7 @@ int main() {
     testInvalidDuplicateColliderIdsRejected();
     testLinkedCapsuleAndDynamicBodyCompleteNoEventStep();
     testBallMustResolveExactlyOnce();
+    testProbeCertifiesCapsuleBodyFeatureRoot();
     testCoordinatorProcessesCertifiedCapsuleImpact();
     testCoordinatorProcessesPlaneImpactAndRemainingHorizon();
     if (failures != 0) return 1;
