@@ -1925,3 +1925,32 @@ Adversarial:
 - Job `160535682610`: Setup, checkout, dependency install and Configure completed successfully; Build was IN_PROGRESS at the latest poll; Test remained PENDING. No result is claimed yet.
 - Run URL: https://github.com/nguyennhk04work-prog/Football-Simulation-Game/actions/runs/51923375955
 - Next action remains polling this exact-head run and inspecting the resulting build/test evidence.
+
+
+---
+
+## 55. PROJECT CONTROL — CORRECTED-HEAD CI: BUILD PASS, TEST 45/46 (2026-12-26, UTC+7)
+
+### 55.1 Exact-head result
+- Exact PR #111 HEAD tested: `ec8976db540bb441f244b3449f29a81318c0c983`.
+- GitHub Actions run `51923375955`, job `160535682610`.
+- Configure PASS; Build PASS (all targets reached 100%); CTest FAIL: 45/46 passed, 1 failed. This confirms the namespace/duplicate-definition compile correction.
+- The sole failing test target is `interval_authoritative_worldstep_tests` (CTest #45). CTest #46 `interval_static_plane_contact_transaction_tests` passed.
+- Failure output contains three assertions:
+  1. `coordinator resolves a certified moving-ball/capsule impact and finishes`.
+  2. `dynamic capsule response reverses ball and transfers impulse to player`.
+  3. `exact-dyadic endpoint witness validates with strict prefix monotonicity`.
+- Capsule diagnostics remain the previously known independent post-impact re-query/uncertainty issue: first event committed at elapsed [0.75,0.75], remaining [0.25,0.25], then body-feature query uncertain. Do not change capsule scope under the plane-witness approval.
+- The new exact-endpoint witness assertion is an additional plane-witness test failure and requires isolated diagnosis before any fix. It must not be hidden by treating the capsule issue as the only failure.
+- All other 45 tests passed. Build is not the blocker anymore; overall CI remains FAIL.
+
+### 55.2 Governance / current state
+- PR #111 remains OPEN / Draft / unmerged, base unchanged; exact HEAD remains `ec8976db540bb441f244b3449f29a81318c0c983`.
+- No further source edits made after run #51923375955.
+- No main write, merge, force-push, PR retarget, capsule modification, or relaxation of proof predicates.
+
+### 55.3 Next action
+1. Isolate the exact-endpoint witness validator's failing predicate using the current source and test fixture; preserve exact dyadic proof and physical-time binding. Do not weaken checks by arbitrary interval overlap or midpoint acceptance.
+2. Treat the capsule failure as separate work requiring a separate approval/scope decision.
+3. Add explicit regressions for same-plane-only skip, preservation of other-collider queries, and token invalidation after a later event if current coverage is insufficient.
+4. Keep PR #111 Draft/open/unmerged until Project Control explicitly accepts the complete evidence.
