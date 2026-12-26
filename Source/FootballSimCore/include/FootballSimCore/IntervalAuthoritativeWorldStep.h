@@ -61,6 +61,97 @@ struct IntervalWorldStepPlaneCollider {
            value.z.lower == 0.0L && value.z.upper == 0.0L;
 }
 
+[[nodiscard]] inline bool sameIntervalExact(
+    const NumericInterval& a, const NumericInterval& b) noexcept {
+    return a.isValid() && b.isValid() &&
+           a.lower == b.lower && a.upper == b.upper;
+}
+
+[[nodiscard]] inline bool samePlaneExact(
+    const IntervalPlaneState& a, const IntervalPlaneState& b) noexcept {
+    return a.isValid() && b.isValid() &&
+           sameIntervalExact(a.normal.x, b.normal.x) &&
+           sameIntervalExact(a.normal.y, b.normal.y) &&
+           sameIntervalExact(a.normal.z, b.normal.z) &&
+           sameIntervalExact(a.offset, b.offset);
+}
+
+[[nodiscard]] inline std::optional<NumericInterval> intervalDot(
+    const IntervalVector3& a, const IntervalVector3& b) noexcept {
+    const auto x = intervalMultiply(a.x, b.x);
+    const auto y = intervalMultiply(a.y, b.y);
+    const auto z = intervalMultiply(a.z, b.z);
+    const auto xy = x && y ? intervalAdd(*x, *y) : std::nullopt;
+    return xy && z ? intervalAdd(*xy, *z) : std::nullopt;
+}
+
+[[nodiscard]] inline bool validatePlaneRootWitness(
+    const IntervalSpherePlaneRootWitness& witness,
+    const IntervalContactEventCandidate& candidate,
+    std::uint64_t ballId,
+    std::uint64_t planeId,
+    const IntervalPlaneState& plane) noexcept {
+    if (!candidate.isValid() || candidate.ballId != ballId ||
+        candidate.otherBodyId != planeId ||
+        candidate.target != IntervalWorldContactTarget::StaticPlane ||
+        !samePlaneExact(witness.plane, plane) ||
+        !witness.normalizedTime.isValid() ||
+        witness.normalizedTime.lower <= 0.0L ||
+        witness.normalizedTime.upper > 1.0L ||
+        !witness.durationSeconds.isValid() ||
+        witness.durationSeconds.lower < 0.0L ||
+        !witness.physicalTime.isValid() ||
+        witness.initialClearance.lower <= 0.0L) return false;
+
+    const auto recomputedPhysical = intervalMultiply(
+        witness.normalizedTime, witness.durationSeconds);
+    if (!recomputedPhysical ||
+        !sameIntervalExact(*recomputedPhysical, witness.physicalTime) ||
+        !sameIntervalExact(candidate.timeSeconds, witness.physicalTime)) {
+        return false;
+    }
+
+    const auto derivative = derivativePolynomialInterval(witness.polynomial);
+    const auto prefixDerivative = derivative
+        ? evaluatePolynomialInterval(*derivative,
+            {0.0L, witness.normalizedTime.upper})
+        : std::nullopt;
+    if (!prefixDerivative || prefixDerivative->upper >= 0.0L) return false;
+
+    const auto left = evaluatePolynomialInterval(
+        witness.polynomial,
+        {witness.normalizedTime.lower, witness.normalizedTime.lower});
+    const auto right = evaluatePolynomialInterval(
+        witness.polynomial,
+        {witness.normalizedTime.upper, witness.normalizedTime.upper});
+    if (!left || !right) return false;
+
+    if (witness.mode == IntervalPlaneRootWitnessMode::ExactEndpointRoot) {
+        if (witness.normalizedTime.lower != witness.normalizedTime.upper)
+            return false;
+        for (const auto& coefficient : witness.polynomial)
+            if (coefficient.lower != coefficient.upper) return false;
+        const auto exact = evaluatePolynomialPointExactSign(
+            witness.polynomial, witness.normalizedTime.lower);
+        return exact && *exact == 0;
+    }
+
+    const auto sign = [](const NumericInterval& value) {
+        if (value.upper < 0.0L) return -1;
+        if (value.lower > 0.0L) return 1;
+        return 0;
+    };
+    const int leftSign = sign(*left);
+    const int rightSign = sign(*right);
+    return leftSign != 0 && rightSign != 0 && leftSign != rightSign;
+}
+
+struct IntervalPlaneNoRehitToken {
+    std::uint64_t ballId{};
+    std::uint64_t planeId{};
+    IntervalPlaneState plane{};
+};
+
 struct IntervalWorldStepInput {
     std::uint64_t ballId{};
     NumericInterval durationSeconds{};
@@ -217,6 +308,7 @@ stepIntervalAuthoritativeWorld(const IntervalWorldStepInput& input) {
     result.time = *initialTime;
 
     std::size_t completedIterations = 0;
+    std::optional<IntervalPlaneNoRehitToken> planeNoRehitToken;
     while (true) {
         const auto ball = interval_world_step_detail::findBody(
             result.bodies, input.ballId);
@@ -245,12 +337,26 @@ stepIntervalAuthoritativeWorld(const IntervalWorldStepInput& input) {
         }
         for (const auto& collider : input.planes) {
             eligibleIds.push_back(collider.id);
+            if (planeNoRehitToken &&
+                planeNoRehitToken->ballId == input.ballId &&
+                planeNoRehitToken->planeId == collider.id &&
+                interval_world_step_detail::samePlaneExact(
+                    planeNoRehitToken->plane, collider.plane)) {
+                IntervalSpherePlaneColliderQuery skipped{};
+                skipped.query.colliderId = collider.id;
+                skipped.query.status = IntervalColliderQueryStatus::NoHit;
+                planeQueries.push_back(std::move(skipped));
+                queryResults.push_back(planeQueries.back().query);
+                continue;
+            }
             auto query = queryIntervalSpherePlaneColliderCandidate(
                 input.ballId, collider.id, *ball, collider.plane,
                 result.time.remainingSeconds);
             queryResults.push_back(query.query);
             planeQueries.push_back(std::move(query));
         }
+        // A token is valid for exactly this immediate all-collider query pass.
+        planeNoRehitToken.reset();
 
         // Once the event budget is consumed, a complete all-NoHit query
         // set may still certify normal step completion. The budget forbids
@@ -329,6 +435,7 @@ stepIntervalAuthoritativeWorld(const IntervalWorldStepInput& input) {
         auto stagedBodies = *advancedBodies;
         auto stagedCapsuleCollection = *advancedCapsules;
         std::optional<IntervalWorldStepEvent> stagedEvent;
+        std::optional<IntervalPlaneNoRehitToken> stagedPlaneNoRehitToken;
 
         if (selected.target == IntervalWorldContactTarget::Player) {
             const auto queryIt = [&]() -> const IntervalSphereCapsuleColliderQuery* {
@@ -381,7 +488,11 @@ stepIntervalAuthoritativeWorld(const IntervalWorldStepInput& input) {
                     if (collider.id == selected.otherBodyId) return &collider;
                 return nullptr;
             }();
-            if (!queryIt || !colliderIt || !queryIt->contact) {
+            if (!queryIt || !colliderIt || !queryIt->contact ||
+                !queryIt->rootWitness ||
+                !interval_world_step_detail::validatePlaneRootWitness(
+                    *queryIt->rootWitness, selected, input.ballId,
+                    selected.otherBodyId, colliderIt->plane)) {
                 result.status = IntervalWorldStepStatus::Uncertain;
                 return result;
             }
@@ -397,6 +508,25 @@ stepIntervalAuthoritativeWorld(const IntervalWorldStepInput& input) {
                 return result;
             }
             stagedBodies = response.bodies;
+            const auto committedBall = interval_world_step_detail::findBody(
+                stagedBodies, input.ballId);
+            const auto postNormalVelocity = committedBall
+                ? interval_world_step_detail::intervalDot(
+                    colliderIt->plane.normal, committedBall->motion.velocity)
+                : std::nullopt;
+            const auto postNormalAcceleration = committedBall
+                ? interval_world_step_detail::intervalDot(
+                    colliderIt->plane.normal, committedBall->acceleration)
+                : std::nullopt;
+            if (!committedBall || !postNormalVelocity ||
+                !postNormalAcceleration ||
+                postNormalVelocity->lower <= 0.0L ||
+                postNormalAcceleration->lower < 0.0L) {
+                result.status = IntervalWorldStepStatus::Uncertain;
+                return result;
+            }
+            stagedPlaneNoRehitToken = IntervalPlaneNoRehitToken{
+                input.ballId, selected.otherBodyId, colliderIt->plane};
             stagedEvent = IntervalWorldStepEvent{
                 selected, std::nullopt, queryIt->contact,
                 response.normalImpulse};
@@ -424,6 +554,7 @@ stepIntervalAuthoritativeWorld(const IntervalWorldStepInput& input) {
         result.capsules = std::move(stagedCapsuleCollection);
         result.time = advancedTime.state;
         result.events = std::move(stagedEventCollection);
+        planeNoRehitToken = std::move(stagedPlaneNoRehitToken);
         ++completedIterations;
     }
 }
