@@ -482,3 +482,14 @@ target_compile_options(interval_world_state_advance_tests PRIVATE
 )
 add_test(NAME interval_world_state_advance_tests
     COMMAND interval_world_state_advance_tests)
+
+add_executable(interval_sphere_plane_candidate_adapter_tests
+    Tests/FootballSimCore/IntervalSpherePlaneCandidateAdapterTests.cpp
+)
+target_link_libraries(interval_sphere_plane_candidate_adapter_tests PRIVATE football_sim_core)
+target_compile_options(interval_sphere_plane_candidate_adapter_tests PRIVATE
+    $<$<CXX_COMPILER_ID:GNU,Clang>:-Wall;-Wextra;-Wpedantic;-Werror;-fno-fast-math;-ffp-contract=off>
+    $<$<CXX_COMPILER_ID:MSVC>:/W4;/WX;/fp:strict>
+)
+add_test(NAME interval_sphere_plane_candidate_adapter_tests
+    COMMAND interval_sphere_plane_candidate_adapter_tests)
