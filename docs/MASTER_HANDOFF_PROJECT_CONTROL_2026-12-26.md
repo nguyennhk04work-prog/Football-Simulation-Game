@@ -1565,3 +1565,48 @@ Gate status at this authorization:
 - Gate 2 startup map: BLOCKED pending successful Gate 1 evidence.
 - Gameplay/code implementation: NOT AUTHORIZED.
 
+
+
+---
+
+## 47. PROJECT CONTROL — PR #111 EXACT-HEAD CI / POST-IMPACT PLANE FAILURE AUDIT (2026-12-26, UTC+7)
+
+### 47.1 Live PR and CI reconciliation
+- Re-read the Continuity Rules and canonical handoff before this audit. Rules blob remains `caa9dbcbecd40e6c4157661de5a565aeffdc57f5`.
+- Live PR #111 remains OPEN / Draft / unmerged, mergeable=true; base `work/ccd-repeated-contact-worldstep-contract-20261226` at `95f5b3fabd366ce18e6f5867755a3cb45486fdd3`; head `work/ccd-interval-worldstep-coordinator-20261226` at `0263e207186366e74092f3bf0c44b4e08be7c811`; 26 commits, 3 files, +825/-0. PR remains stacked on #110. No merge or acceptance.
+- Exact HEAD pull_request workflow run #1254, run ID `51917446936`, job `160516546433`, was fetched and its full available log inspected. The workflow checked out GitHub's PR merge ref `faeaa3c23a08aaa44b4d495c6e98908549a6eeb4` (merge of current PR HEAD `0263e207...` into base `95f5b3f...`). Configure PASS; Build PASS; CTest FAIL 45/46. Only `interval_authoritative_worldstep_tests` fails. This is the current exact-PR integration CI evidence; it is not Unreal build evidence.
+- The log confirms the capsule and plane coordinator scenarios each commit one event at elapsed `[0.75,0.75]`, retain `[0.25,0.25]` seconds, then return Uncertain. Capsule diagnostics: initial feature Body, segment length squared `[4,4]`, body-polynomial initial clearance `[-2.00001e-12,2.00001e-12]`; the post-event adapter returns Uncertain. Plane diagnostics: one event, elapsed `[0.75,0.75]`, remaining `[0.25,0.25]`, post-event plane adapter returns Uncertain. Failures are limited to the WorldStep integration test; all other 45 tests pass.
+- No source or PR changes were made in this audit.
+
+### 47.2 Plane failure — exact code path
+- `IntervalSpherePlaneCandidateAdapter.h` maps only CCD `NoHit` to collider NoHit; CCD Uncertain remains Uncertain. This is intentional fail-closed behavior.
+- `IntervalAuthoritativeCCD.h::queryIntervalSphereAgainstPlane` computes signed sphere-plane clearance, then immediately returns Uncertain if clearance is negative or contains zero. It does so before the duration-zero branch or root isolation. Therefore the post-bounce re-query cannot distinguish a certified just-committed separating contact from unsupported initial touching/overlap.
+- The plane query builds a quadratic clearance polynomial from interval clearance, normal velocity projection and half normal acceleration projection. Root isolation returns only status, lower/upper bracket and processed count; it does not return a reusable proof object.
+- `IntervalWorldStepEvent` currently stores candidate, optional plane/capsule contact geometry, normal impulse and absolute event time; it does not retain the plane's pre-impact clearance polynomial, root bracket proof, derivative enclosure or post-response separation certificate.
+- `advanceIntervalAuthoritativeBodies` propagates the body over the selected event-time interval. This conservatively encloses states over the whole bracket and loses the shared event-time relationship needed to establish that the post-response state begins exactly at the certified root. The raw post-event interval clearance can therefore continue to contain zero even when the physical bounce is separating.
+- Static-plane response itself is separate and passes its unit test (`interval_static_plane_contact_transaction_tests`); the failure is the post-contact horizon proof, not evidence that the impulse transaction failed.
+
+### 47.3 Candidate proof direction — PLANE-ONLY, DESIGN PROPOSAL
+A sound path should preserve the existing adapter contract and add a narrowly scoped post-contact proof, rather than weakening initial-touching behavior globally.
+
+Proposed sufficient certificate for the same ball/plane immediately after a committed plane event:
+1. Retain the pre-impact plane-clearance polynomial and the exact certified root bracket used to create the selected candidate.
+2. Recompute/store a derivative enclosure over that root bracket and require it to exclude zero (the existing root isolator's sign-change path already requires strict monotonicity for a returned RootBracket; the witness must preserve and validate the relevant interval evidence rather than relying on status alone).
+3. Preserve the fact that the root bracket is for the exact selected plane candidate and same ball state/plane identity; no certificate may be transferred to another collider or another ball.
+4. After the contact transaction, compute the post-response signed normal velocity enclosure using the plane's oriented normal. Require its lower bound to be strictly positive (strict separation; zero/resting contact remains Uncertain).
+5. Require the normal acceleration lower bound to be nonnegative for the full remaining free-flight horizon. With a certified contact root (zero signed clearance at the event) and strictly outward post-impact normal velocity plus non-inward normal acceleration, signed clearance is increasing/nondecreasing for every remaining time, so no second impact with this plane is possible.
+6. The certificate is one-shot and invalidated by any later event that changes ball velocity/state; all other colliders must still be queried normally. If another event occurs, a new plane proof must be derived from that event's own state/witness. If any premise cannot be established, return Uncertain as today.
+
+Important soundness guardrails:
+- Do NOT accept `clearance.lower >= -epsilon`, clamp a negative clearance, infer exact touching from approximate intervals, use a midpoint/scalar event time, or treat positive velocity alone as proof that the event state is on the plane.
+- Do NOT weaken generic plane adapter behavior for arbitrary initial touching/overlap.
+- This proposal is not yet an approved implementation or a completed proof. The remaining formal task is to define a witness whose data lineage guarantees the root bracket, clearance polynomial, post-response velocity and acceleration all refer to the same physical event/state, and to test adversarial interval cases (grazing, uncertain normal speed, negative normal acceleration, bracket-boundary root, and unrelated later collision invalidation).
+
+### 47.4 Capsule remains a separate blocker
+- The capsule's first impact is also committed exactly once at `[0.75,0.75]`; the post-impact body-feature polynomial starts with clearance interval `[-2.00001e-12,2.00001e-12]`. Its feature-root isolation returns Uncertain at the zero boundary. The capsule feature-domain and parametric root proof must be solved independently; the plane-only certificate must not be generalized to capsule geometry without a separate derivation.
+- The test file retains extensive failure-only diagnostics. Preserve them until both regressions are resolved and stable.
+
+### 47.5 Next action and authority
+- Next Project Control action: formalize the plane-only witness contract and identify the smallest testable implementation boundary. Do not change generic CCD semantics or capsule code as part of that task.
+- Implementation remains on PR #111's existing feature branch only, with Draft/unmerged status and all stacked-PR governance preserved. No merge, main write, force-push, PR retargeting or architecture decision is authorized.
+- Gate state: PR #111 implementation exists but is NOT CI-clean; 45/46 tests pass and WorldStep remains blocked by separate capsule and plane post-impact proof gaps. Unreal Gate 1 remains separately authorized but NOT EXECUTED pending owner's one local build attempt.
