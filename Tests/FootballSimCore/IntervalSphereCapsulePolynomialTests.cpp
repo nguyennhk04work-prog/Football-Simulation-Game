@@ -87,6 +87,7 @@ void testFeatureRootIsolation() {
 
     RootIsolationConfig config{};
     config.maximumBracketWidth = 1.0e-8L;
+    config.allowIntervalCoefficientProbe = true;
     const auto result = isolateEarliestIntervalSphereCapsuleFeatureRoot(
         *built, {0.0L, 1.0L}, config);
     if (result.status != RootIsolationStatus::RootBracket) {
