@@ -2189,3 +2189,11 @@ Timestamp: 2026-12-26 16:12 UTC+7. Status: CI run completed FAIL; exact failing 
 - Source-level arithmetic confirms generic interval multiplication outward-rounds exact zero; plane CCD has a local exact-zero special case for initial velocity but no equivalent for exact-zero acceleration projection. This remains a plausible contributor, not yet a proven sole cause.
 - Added further TEST-ONLY diagnostic in commit `ed597d8828f923084057968b8638e440a0fbdf78` (`test: inspect plane root boundary probe signs`) to print polynomial evaluations at `0.5 ± 2.5e-13` and derivative over that probe interval. Only `Tests/FootballSimCore/IntervalAuthoritativeWorldStepTests.cpp` changed; read-back verified; blob `047275f0d4b541e9ff7969f03b7ceea4d7481a63`. CI for this exact head had not yet appeared at time of handoff update.
 - No production code changes. Existing owner authorization covers test-only diagnostics/regressions only. Any fix to interval arithmetic, plane CCD, root isolation, token production logic or Capsule production behavior requires separate explicit approval. Do not merge PR #111. Next action: obtain exact-head CI for `ed597d8...`, inspect `probeLeft`, `probeRight`, `probeDerivative` and determine why the configured interval-coefficient probe does not return a bracket. Capsule failures and token-expiry re-hit coverage remain separate outstanding items.
+
+
+## 69. PR #111 — CI #1285 running boundary-probe diagnostics (2026-12-26, UTC+7)
+
+- Exact HEAD `ed597d8828f923084057968b8638e440a0fbdf78` has CI run `51928693601` (run #1285), event `pull_request`, URL https://github.com/nguyennhk04work-prog/Football-Simulation-Game/actions/runs/51928693601.
+- Last poll: run IN_PROGRESS; job `160552499516` running. Checkout succeeded; dependency installation in progress; Configure/Build/Test pending. No outcome yet.
+- This commit adds only 11 test lines to evaluate the polynomial at `0.5 ± 2.5e-13` and print those endpoint enclosures plus derivative over the probe interval. It does not change production code.
+- Next action: poll this exact run; inspect `probeLeft`, `probeRight`, `probeDerivative`. Keep PR Draft/open and all approval boundaries unchanged.
