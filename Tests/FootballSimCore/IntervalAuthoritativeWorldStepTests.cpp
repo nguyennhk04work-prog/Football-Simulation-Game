@@ -313,6 +313,51 @@ void testCoordinatorProcessesPlaneImpactAndRemainingHorizon() {
 }
 
 
+void testPlaneIntervalEventFamilyIsContainedThroughResponse() {
+    IntervalWorldStepInput input{};
+    input.ballId = 1;
+    input.durationSeconds = {1.0L, 1.0L};
+    input.maxContactIterations = 4;
+    auto ball = movingBody(0.0L, 0.0L, 2.0L, 0.0L, 0.0L, -2.0L);
+    // The interval state represents a family of nearby trajectories. Every
+    // member has a plane-contact time close to 0.875 seconds; the event
+    // enclosure must contain the whole family, not only its midpoint.
+    constexpr long double stateRadius = 1.0e-13L;
+    ball.motion.position.z = {2.0L - stateRadius, 2.0L + stateRadius};
+    ball.motion.velocity.z = {-2.0L - stateRadius, -2.0L + stateRadius};
+    input.bodies = {{1, ball}};
+    input.planes = {{
+        90,
+        {point(0.0L, 0.0L, 1.0L), {0.0L, 0.0L}},
+        {1.0L, 1.0L},
+        {0.0L, 0.0L}
+    }};
+
+    const auto result = stepIntervalAuthoritativeWorld(input);
+    expect(result.status == IntervalWorldStepStatus::Completed,
+           "interval-valued plane event family completes without selecting a representative state");
+    expect(result.events.size() == 1,
+           "the interval event family produces exactly one plane response");
+    if (result.events.size() == 1) {
+        expect(result.events[0].candidate.otherBodyId == 90 &&
+               result.events[0].planeContact.has_value(),
+               "the interval event family remains bound to its queried plane");
+        expect(result.events[0].absoluteTimeSeconds.contains(0.875L - 2.0e-13L) &&
+               result.events[0].absoluteTimeSeconds.contains(0.875L + 2.0e-13L),
+               "the certified event-time enclosure contains both analytic family extremes");
+    }
+    const auto committedBall = interval_world_step_detail::findBody(result.bodies, 1);
+    expect(committedBall && committedBall->motion.velocity.z.lower > 0.0L,
+           "the complete interval response family is certified moving away from the plane");
+    expect(committedBall &&
+           committedBall->motion.velocity.z.lower <= 2.0L - stateRadius &&
+           committedBall->motion.velocity.z.upper >= 2.0L + stateRadius,
+           "the committed response enclosure contains the analytic elastic rebound family");
+    expect(result.time.elapsedSeconds.contains(1.0L) &&
+           result.time.remainingSeconds.contains(0.0L),
+           "the interval-family response and post-contact re-query close the full time ledger");
+}
+
 void testPlaneNoRehitTokenIsOnePassAndColliderLocal() {
     IntervalWorldStepInput input{};
     // The first contact occurs at t=0.25. The second plane is positioned so
@@ -361,6 +406,7 @@ int main() {
     testProbeCertifiesCapsuleBodyFeatureRoot();
     testCoordinatorProcessesCertifiedCapsuleImpact();
     testCoordinatorProcessesPlaneImpactAndRemainingHorizon();
+    testPlaneIntervalEventFamilyIsContainedThroughResponse();
     testPlaneNoRehitTokenIsOnePassAndColliderLocal();
     testPlaneRootWitnessStrictSignAndAdversarialBindings();
     testPlanePostResponseSeparationBounds();
