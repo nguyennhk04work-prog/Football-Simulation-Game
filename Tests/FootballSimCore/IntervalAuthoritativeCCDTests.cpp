@@ -136,6 +136,15 @@ void testSphereCapsuleAmbiguityAndDegeneracyFailClosed() {
     expect(!encloseSphereCapsuleContactGeometry(
                point(0.0L, 0.0L, 0.0L), start, end, {0.0L, 0.25L}),
            "capsule radius enclosure touching zero is rejected");
+
+    const IntervalVector3 uncertainStart{
+        {-0.1L, 0.1L}, {0.0L, 0.0L}, {0.0L, 0.0L}};
+    const IntervalVector3 uncertainEnd{
+        {-0.1L, 0.1L}, {0.0L, 0.0L}, {0.0L, 0.0L}};
+    expect(!encloseSphereCapsuleContactGeometry(
+               point(1.0L, 0.0L, 0.0L), uncertainStart, uncertainEnd,
+               {0.25L, 0.25L}),
+           "matching non-point endpoint intervals do not prove a degenerate capsule");
 }
 
 void testAmbiguousAndInvalidInputsFailClosed() {
