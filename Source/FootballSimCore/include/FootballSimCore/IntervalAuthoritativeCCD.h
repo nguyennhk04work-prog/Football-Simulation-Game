@@ -18,7 +18,7 @@ struct IntervalPlaneState {
 
 enum class IntervalCCDStatus { Hit, NoHit, Uncertain, InvalidInput };
 
-enum class IntervalPlaneRootWitnessMode { StrictSignChange, ExactEndpointRoot };
+enum class IntervalPlaneRootWitnessMode { StrictSignChange, ExactEndpointRoot, PhysicalTimeStrictSignChange, PhysicalTimeExactEndpointRoot };
 
 [[nodiscard]] inline bool certifiesPlanePrefixMonotonicity(
     const IntervalPolynomial& polynomial,
@@ -165,6 +165,115 @@ struct IntervalPlaneCCDResult {
     }
     if (durationSeconds.upper == 0.0L) {
         result.status = IntervalCCDStatus::NoHit;
+        return result;
+    }
+
+    // When the requested horizon is an interval, solve directly in physical
+    // time. Normalizing by an interval duration makes one physical root appear
+    // as a wide family of normalized roots and destroys the u*duration
+    // correlation needed to reconstruct a tight physical event enclosure.
+    if (durationSeconds.lower != durationSeconds.upper) {
+        if (durationSeconds.lower <= 0.0L) {
+            const IntervalPolynomial physicalPolynomial{{
+                *clearance, *velocityProjection,
+                *accelerationProjection, NumericInterval{0.0L, 0.0L},
+                NumericInterval{0.0L, 0.0L}
+            }};
+            const auto possible = isolateEarliestPolynomialRoot(
+                physicalPolynomial, {0.0L, durationSeconds.upper},
+                {4096U, 80U, 1.0e-12L, true});
+            result.status = possible.status == RootIsolationStatus::NoRoot
+                ? IntervalCCDStatus::NoHit : IntervalCCDStatus::Uncertain;
+            return result;
+        }
+
+        const auto physicalHalfAcceleration = exactZeroAccelerationProjection
+            ? std::optional<NumericInterval>{NumericInterval{0.0L, 0.0L}}
+            : (halfAcceleration ? intervalMultiply(*accelerationProjection, *half)
+                                : std::nullopt);
+        if (!physicalHalfAcceleration) {
+            result.status = IntervalCCDStatus::Uncertain;
+            return result;
+        }
+        const IntervalPolynomial physicalPolynomial{{
+            *clearance, *velocityProjection, *physicalHalfAcceleration,
+            NumericInterval{0.0L, 0.0L}, NumericInterval{0.0L, 0.0L}
+        }};
+        const RootIsolationConfig physicalConfig{
+            4096U, 80U, 1.0e-12L, true};
+        const auto root = isolateEarliestPolynomialRoot(
+            physicalPolynomial, {0.0L, durationSeconds.lower}, physicalConfig);
+        if (root.status == RootIsolationStatus::NoRoot) {
+            const auto possibleLaterRoot = isolateEarliestPolynomialRoot(
+                physicalPolynomial, {0.0L, durationSeconds.upper}, physicalConfig);
+            result.status = possibleLaterRoot.status == RootIsolationStatus::NoRoot
+                ? IntervalCCDStatus::NoHit : IntervalCCDStatus::Uncertain;
+            return result;
+        }
+        if (root.status != RootIsolationStatus::RootBracket ||
+            clearance->lower <= 0.0L || root.lower <= 0.0L ||
+            root.upper < root.lower || root.upper > durationSeconds.lower) {
+            result.status = IntervalCCDStatus::Uncertain;
+            return result;
+        }
+        const NumericInterval physicalTime{root.lower, root.upper};
+        if (!certifiesPlanePrefixMonotonicity(physicalPolynomial, physicalTime)) {
+            result.status = IntervalCCDStatus::Uncertain;
+            return result;
+        }
+        const auto leftValue = evaluatePolynomialInterval(
+            physicalPolynomial, {root.lower, root.lower});
+        const auto rightValue = evaluatePolynomialInterval(
+            physicalPolynomial, {root.upper, root.upper});
+        if (!leftValue || !rightValue) {
+            result.status = IntervalCCDStatus::Uncertain;
+            return result;
+        }
+        const auto exactLeft = evaluatePolynomialPointExactSign(
+            physicalPolynomial, root.lower);
+        const auto exactRight = evaluatePolynomialPointExactSign(
+            physicalPolynomial, root.upper);
+        const bool exactEndpoint = root.lower == root.upper &&
+            ((exactLeft && *exactLeft == 0) || (exactRight && *exactRight == 0));
+        IntervalPlaneRootWitnessMode physicalWitnessMode =
+            IntervalPlaneRootWitnessMode::PhysicalTimeStrictSignChange;
+        if (exactEndpoint) {
+            bool pointCoefficients = true;
+            for (const auto& coefficient : physicalPolynomial)
+                pointCoefficients = pointCoefficients &&
+                    coefficient.lower == coefficient.upper;
+            if (!pointCoefficients) {
+                result.status = IntervalCCDStatus::Uncertain;
+                return result;
+            }
+            physicalWitnessMode =
+                IntervalPlaneRootWitnessMode::PhysicalTimeExactEndpointRoot;
+        } else {
+            const auto strictSign = [](const NumericInterval& value) {
+                if (value.upper < 0.0L) return -1;
+                if (value.lower > 0.0L) return 1;
+                return 0;
+            };
+            const int leftSign = strictSign(*leftValue);
+            const int rightSign = strictSign(*rightValue);
+            if (leftSign == 0 || rightSign == 0 || leftSign == rightSign) {
+                result.status = IntervalCCDStatus::Uncertain;
+                return result;
+            }
+        }
+        const auto impact = advanceIntervalAuthoritativeBody(sphere, physicalTime);
+        const auto normalized = intervalDivide(physicalTime, durationSeconds);
+        if (!impact || !normalized) {
+            result.status = IntervalCCDStatus::Uncertain;
+            return result;
+        }
+        result.status = IntervalCCDStatus::Hit;
+        result.normalizedTime = *normalized;
+        result.physicalTime = physicalTime;
+        result.impactState = *impact;
+        result.witness = IntervalSpherePlaneRootWitness{
+            physicalPolynomial, *normalized, physicalTime, durationSeconds,
+            *clearance, plane, physicalWitnessMode};
         return result;
     }
 
