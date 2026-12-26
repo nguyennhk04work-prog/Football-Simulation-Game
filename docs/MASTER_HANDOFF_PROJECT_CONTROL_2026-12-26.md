@@ -2862,3 +2862,12 @@ Timestamp: 2026-12-26 16:12 UTC+7. Status: CI run completed FAIL; exact failing 
 - Đã mở rộng diagnostic để in từng `featureRoots[i]`: feature classification, RootIsolationStatus, bracket lower/upper. Mục tiêu xác định capA/body/capB equation nào gây Uncertain. Diagnostic chỉ chạy khi coordinator không Completed hoặc event count không đúng; không đổi production/test expected behavior.
 - Commit `c7bd4cd2bfa742b47dc949282035bfa258158573`; test blob `5c61b514166a088dd946fbc30f132c8447014ff0`; fetch-back xác nhận.
 - Next: poll CI trên exact diagnostic head c7bd4cd...; xem per-feature roots. Source comment trong IntervalSphereCapsuleRootIsolation ghi rõ nếu earliest root của feature polynomial nằm ngoài feature domain, solver trả Uncertain thay vì bỏ qua root đó; nếu một feature polynomial khác đang gây conservative uncertainty, cần xác định chính xác trước khi chọn fixture khác hoặc đề xuất thuật toán mới. Không thay strict policy.
+
+
+
+## 122. PR #111 — CI #1332 phát hiện truy cập sai lớp dữ liệu trong diagnostic; đã sửa (2026-12-26, UTC+7)
+
+- CI #1332 run 51950483769, job 160621051880, exact feature HEAD `c7bd4cd2bfa742b47dc949282035bfa258158573`: Setup/Checkout/dependency/Configure PASS; Build FAIL trước Test. Compiler báo `IntervalSphereCapsuleRootResult` không có `.size()` hoặc `operator[]` tại diagnostic loop. Đây là lỗi instrumentation, không phải production solver hoặc assertion behavior.
+- Đã đọc trực tiếp declaration tại `Source/FootballSimCore/include/FootballSimCore/IntervalSphereCapsuleRootIsolation.h`: `IntervalSphereCapsuleRootResult` chứa mảng `featureRoots[3]`; raw TOI result giữ object này ở `rawPostSecondToi.featureRoots`. Diagnostic cần truy cập mảng lồng `rawPostSecondToi.featureRoots.featureRoots`, không phải object ngoài.
+- Đã sửa đúng hai biểu thức truy cập, giữ nguyên loop và assertions: commit `855b2d69d5441058bf1b5c31be98597b41fff141`; test blob `b396172978647bb739297dca28a6a2367360bf75`. Không sửa production, không thay fixture, không nới strict certification.
+- Fetch workflow runs ngay sau commit chưa thấy run mới; cần poll lại cho tới khi GitHub tạo PR workflow. Sau đó xác minh exact HEAD, Build/Test và lấy per-feature output để xác định root polynomial gây Uncertain. PR #111 vẫn OPEN / Draft / unmerged; PR #110 unchanged.
