@@ -736,3 +736,34 @@ Exact output: `worldStatus=2 events=1 elapsed=[0.75,0.75] remaining=[0.25,0.25] 
 This entry records confirmed runtime diagnostics and a corrected work split only. It does not claim passing tests, a completed certificate, or owner approval of new implementation semantics.
 
 END OF UPDATE — 2026-12-26
+
+
+---
+
+## 23. PR #111 — CAPSULE FEATURE-ROOT DIAGNOSTICS EXTENDED (2026-12-26, UTC+7)
+
+### 23.1 Work performed
+- Re-read the continuity rules and complete Master Handoff before work.
+- Extended only the failure-only test diagnostics in `Tests/FootballSimCore/IntervalAuthoritativeWorldStepTests.cpp`; no production header/source or runtime semantics changed.
+- On a failed capsule coordinator scenario, diagnostics now reconstruct the feature polynomials from the returned authoritative state and print: initial feature classification, segment-length-squared enclosure, initial active-feature clearance enclosure, and each CapA/Body/CapB root status, root bracket, stored feature classification, and independently re-checked feature classification for any root bracket.
+- Corrected newline escapes in the diagnostic output and read the final test file back from GitHub. Verified blob SHA: `9e42656b02c26b153601459d6fb6c2b407a8bf7e`.
+
+### 23.2 Exact PR / commit / CI state
+- PR #111 remains OPEN / Draft / unmerged; live metadata now reports mergeable=true (not a merge authorization). Base remains `work/ccd-repeated-contact-worldstep-contract-20261226` at `95f5b3fabd366ce18e6f5867755a3cb45486fdd3`.
+- Updated head branch: `work/ccd-interval-worldstep-coordinator-20261226`.
+- Diagnostic extension commit: `b1af71e295e9af0203ea3c406016fc1e4d246b35`; newline-correction commit / exact final HEAD: `71da35a74214954a1b0543c08dc477d79e236eb1`.
+- The initial commit-workflow lookup for push event returned no runs; the pull_request event lookup then confirmed workflow run #1246, ID `51914899712`, for exact HEAD `71da35a74214954a1b0543c08dc477d79e236eb1`.
+- Run #1246 was IN_PROGRESS at the latest poll. Job `build-and-test` ID `160508396578`; dependency-install step was still in progress, with configure/build/test pending. No test result is claimed yet.
+- Workflow: https://github.com/nguyennhk04work-prog/Football-Simulation-Game/actions/runs/51914899712
+- No merge, main write, force-push, branch deletion or history rewrite occurred.
+
+### 23.3 Next action
+1. Poll workflow #1246 until completion and inspect the exact job log.
+2. If build and tests pass, read the failure-only diagnostic output to identify the precise capsule root-isolation sub-branch; if the scenario unexpectedly passes, preserve the passing evidence and inspect whether the diagnostic condition was simply not entered.
+3. Do not weaken feature-domain certification, discard an earliest feature root, or modify production behavior until the root ordering/domain proof is understood.
+4. Continue treating the plane post-impact tangency as a separate coordinator-scoped separation-certificate problem.
+5. Keep PR #111 Draft/open/unmerged; Option A and fail-closed invariants remain unchanged.
+
+This entry records test-only diagnostic instrumentation and a running CI job. It does not claim CI success, acceptance, or owner approval of a production semantic change.
+
+END OF UPDATE — 2026-12-26
