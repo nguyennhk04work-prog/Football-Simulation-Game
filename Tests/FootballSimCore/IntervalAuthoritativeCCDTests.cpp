@@ -64,8 +64,8 @@ void testImpactProducesConsistentlyOrientedContactGeometry() {
            "certified sphere-plane impact yields interval contact geometry");
     if (!geometry) return;
 
-    expect(geometry->normalFromSphereToPlane.z.lower == 1.0L &&
-           geometry->normalFromSphereToPlane.z.upper == 1.0L,
+    expect(geometry->normalFromPlaneToSphere.z.lower == 1.0L &&
+           geometry->normalFromPlaneToSphere.z.upper == 1.0L,
            "contact normal points from plane toward sphere per impulse convention");
     expect(geometry->point.z.contains(0.0L),
            "sphere contact point enclosure lies on the ground plane");
@@ -78,7 +78,7 @@ void testImpactProducesConsistentlyOrientedContactGeometry() {
     planeBody.radius = {0.5L, 0.5L};
 
     const auto response = applyIntervalAuthoritativeContactTransition(
-        impact.impactState, planeBody, geometry->normalFromSphereToPlane,
+        impact.impactState, planeBody, geometry->normalFromPlaneToSphere,
         {0.5L, 0.5L}, {0.0L, 0.0L});
     expect(response.status == CertifiedResponseStatus::NoImpulse ||
            response.status == CertifiedResponseStatus::Applied,
