@@ -3408,3 +3408,33 @@ Date: 2026-12-26 (UTC+7)
 ### Governance
 
 No production-source change, threshold relaxation, assertion weakening, PR merge, PR state change, or main-branch change was made by this Project Control audit. The corrected test expectation exists on the PR follow-up head and awaits exact-head CI validation.
+
+
+## Section 158 — Session 07 Gate 1B log-capture check remains blocked; PR #113 CI #1350 PASS
+
+Date: 2026-12-26 (UTC+7)
+
+### Session 07 report received
+
+- Visual Studio Output window's `Show output from` list currently exposes GitHub Copilot, Package Manager, Source Control – Git, and Tests; no Build source is available.
+- Context menu has no Copy All command. Ctrl+A/Ctrl+C was attempted but did not establish that complete build output could be captured.
+- Existing files under `F:\Football-Simulation-Game\Saved\Logs` were inspected. `FootballSim` records UnrealBuildTool startup, ValidatePlatforms, and QueryTargets. `UnrealVersionSelector-2026.12.25-13.20.06` records project-path resolution, solution generation, QueryTargets data generation, Rules Assemblies compilation, and Query Target Info writing. Neither file demonstrates complete output from a Development_Editor x64 build.
+- No build was run; no configuration, extension, installation, or project file was changed.
+
+### Project Control decision
+
+- Gate 1B remains BLOCKED pending a verified full-log capture route. Do not run the build yet.
+- Session 07's next preparation task is read-only inspection of the generated solution/project build invocation and available native logging destinations/options. Determine whether the existing Visual Studio/Unreal build path can write a complete, uniquely named text log (including build start, first error, and final exit status) without changing project/engine/IDE configuration or installing tools.
+- Do not execute a build merely to discover logging behavior. Do not invent command-line flags or substitute a different build target. Report the exact proposed capture mechanism and where the file will be written; Project Control will review it before presenting a final one-time build approval to the user.
+- If no reliable no-configuration-change capture path can be demonstrated, remain BLOCKED and return with the limitation. No alternate scope or manual config edits are authorized.
+
+### PR #113 CI #1350 result
+
+- Rechecked workflow run #1350, ID `51974890200`, job `160697895129`, exact PR head `3cb336502345ce57f954be5848b6687fd6a23c7a`.
+- Install dependency PASS; Configure PASS; Build PASS; Test PASS. CTest explicitly reports `100% tests passed out of 46`; test #45 `interval_authoritative_worldstep_tests` and test #46 `interval_static_plane_contact_transaction_tests` both passed.
+- The mixed capsule/static-plane regression now passes after correcting its analytic expected impact time to 0.375 seconds. This validates the new regression on this exact head; it does not complete DOC-120 Section 10.
+- PR #113 remains OPEN / Draft / unmerged. No merge or PR state change.
+
+### Governance
+
+No Unreal build/configuration action, PR merge, main-branch change, production-source change, threshold relaxation, or test weakening occurred. Gate 1B awaits a verified logging method and separate explicit user authorization for the one-time build.
