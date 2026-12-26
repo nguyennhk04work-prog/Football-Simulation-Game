@@ -43,7 +43,7 @@ void testCertifiedPlaneHitBecomesStaticPlaneCandidate() {
     expect(result.impact.has_value() && result.contact.has_value(),
            "Hit carries impact state and plane contact geometry");
     if (result.contact) {
-        expect(result.contact->normal.z.contains(1.0L),
+        expect(result.contact->normalFromPlaneToSphere.z.contains(1.0L),
                "plane contact normal encloses the upward unit normal");
         expect(result.contact->point.z.contains(0.0L),
                "plane contact point encloses the plane surface");
