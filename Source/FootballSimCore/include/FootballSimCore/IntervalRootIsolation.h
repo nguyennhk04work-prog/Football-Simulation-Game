@@ -18,7 +18,7 @@ enum class RootIsolationStatus {
 struct RootIsolationConfig {
     std::size_t maxSubdivisions{4096};
     std::size_t maxDepth{80};
-    long double maximumBracketWidth{1.0e-13L};
+    long double maximumBracketWidth{1.0e-12L};
     bool allowIntervalCoefficientProbe{false};
 };
 
