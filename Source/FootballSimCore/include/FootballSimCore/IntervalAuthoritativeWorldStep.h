@@ -152,6 +152,20 @@ struct IntervalPlaneNoRehitToken {
     IntervalPlaneState plane{};
 };
 
+[[nodiscard]] inline bool certifiesPlanePostResponseSeparation(
+    const IntervalAuthoritativeBodyState& ball,
+    const IntervalPlaneState& plane) noexcept {
+    if (!ball.isValid() || !plane.isValid()) return false;
+    const auto normalVelocity = intervalDot(plane.normal, ball.motion.velocity);
+    const auto normalAcceleration = intervalDot(plane.normal, ball.acceleration);
+    if (!normalVelocity || !normalAcceleration ||
+        normalVelocity->lower <= 0.0L) return false;
+    // Exact zero acceleration is a stronger certificate than the outward
+    // rounded dot-product enclosure, whose zero endpoint expands by one ULP.
+    if (exactZeroVector(ball.acceleration)) return true;
+    return normalAcceleration->lower >= 0.0L;
+}
+
 struct IntervalWorldStepInput {
     std::uint64_t ballId{};
     NumericInterval durationSeconds{};
@@ -510,18 +524,9 @@ stepIntervalAuthoritativeWorld(const IntervalWorldStepInput& input) {
             stagedBodies = response.bodies;
             const auto committedBall = interval_world_step_detail::findBody(
                 stagedBodies, input.ballId);
-            const auto postNormalVelocity = committedBall
-                ? interval_world_step_detail::intervalDot(
-                    colliderIt->plane.normal, committedBall->motion.velocity)
-                : std::nullopt;
-            const auto postNormalAcceleration = committedBall
-                ? interval_world_step_detail::intervalDot(
-                    colliderIt->plane.normal, committedBall->acceleration)
-                : std::nullopt;
-            if (!committedBall || !postNormalVelocity ||
-                !postNormalAcceleration ||
-                postNormalVelocity->lower <= 0.0L ||
-                postNormalAcceleration->lower < 0.0L) {
+            if (!committedBall ||
+                !interval_world_step_detail::certifiesPlanePostResponseSeparation(
+                    *committedBall, colliderIt->plane)) {
                 result.status = IntervalWorldStepStatus::Uncertain;
                 return result;
             }
