@@ -151,17 +151,57 @@ struct WorkItem {
             continue;
         }
 
+        // Outward-rounded coefficient construction can make an exact
+        // subdivision-boundary root appear as an interval containing zero,
+        // rather than an exact point root. If strict monotonicity is proven,
+        // probe symmetrically across either subdivision boundary. The probe
+        // may span the adjacent work item, but remains inside the caller's
+        // domain and is itself a certified sign-changing root bracket.
+        bool hasIntervalCoefficients = false;
+        for (const auto& coefficient : polynomial) {
+            hasIntervalCoefficients = hasIntervalCoefficients ||
+                coefficient.lower != coefficient.upper;
+        }
+        if (config.allowIntervalCoefficientProbe && hasIntervalCoefficients &&
+            !derivativeEnclosure->containsZero()) {
+            const long double probeRadius = config.maximumBracketWidth * 0.25L;
+            const auto tryBoundaryProbe = [&](long double boundary)
+                -> std::optional<RootIsolationResult> {
+                const long double probeLower = std::max(domain.lower, boundary - probeRadius);
+                const long double probeUpper = std::min(domain.upper, boundary + probeRadius);
+                if (!(probeUpper > probeLower) ||
+                    probeUpper - probeLower > config.maximumBracketWidth) {
+                    return std::nullopt;
+                }
+                const auto probeDerivative = evaluatePolynomialInterval(
+                    *derivative, {probeLower, probeUpper});
+                if (!probeDerivative || probeDerivative->containsZero()) {
+                    return std::nullopt;
+                }
+                const auto probeLeft = evaluatePolynomialInterval(
+                    polynomial, {probeLower, probeLower});
+                const auto probeRight = evaluatePolynomialInterval(
+                    polynomial, {probeUpper, probeUpper});
+                if (!probeLeft || !probeRight) return std::nullopt;
+                const int probeLeftSign = root_isolation_detail::certifiedSign(*probeLeft);
+                const int probeRightSign = root_isolation_detail::certifiedSign(*probeRight);
+                if (probeLeftSign == 0 || probeRightSign == 0 ||
+                    probeLeftSign == probeRightSign) {
+                    return std::nullopt;
+                }
+                return RootIsolationResult{RootIsolationStatus::RootBracket,
+                    probeLower, probeUpper, processed};
+            };
+            if (const auto root = tryBoundaryProbe(item.domain.lower)) return *root;
+            if (const auto root = tryBoundaryProbe(item.domain.upper)) return *root;
+        }
+
         // For interval-valued coefficients, exact point-sign evaluation is
         // unavailable. When the derivative enclosure proves strict monotonicity
         // over this parent interval, a narrow sign-changing probe around its
         // midpoint can certify a root without selecting scalar coefficients.
         // Keep this path out of point-coefficient polynomials, whose exact
         // endpoint handling is already covered above.
-        bool hasIntervalCoefficients = false;
-        for (const auto& coefficient : polynomial) {
-            hasIntervalCoefficients = hasIntervalCoefficients ||
-                coefficient.lower != coefficient.upper;
-        }
         if (config.allowIntervalCoefficientProbe && hasIntervalCoefficients &&
             !derivativeEnclosure->containsZero() &&
             width > config.maximumBracketWidth) {
