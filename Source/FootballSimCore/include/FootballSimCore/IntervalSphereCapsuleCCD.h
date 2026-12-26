@@ -126,10 +126,21 @@ encloseIntervalSphereCapsuleImpact(
         return {RootIsolationStatus::Uncertain};
     auto sphereAtImpact =
         advanceIntervalAuthoritativeBody(sphere, *physicalTime);
-    const auto startAtImpact = propagateLinearPosition(
-        capsuleStart, capsuleTranslationVelocity, *physicalTime);
-    const auto endAtImpact = propagateLinearPosition(
-        capsuleEnd, capsuleTranslationVelocity, *physicalTime);
+    const bool capsuleIsStatic =
+        capsuleTranslationVelocity.x.lower == 0.0L &&
+        capsuleTranslationVelocity.x.upper == 0.0L &&
+        capsuleTranslationVelocity.y.lower == 0.0L &&
+        capsuleTranslationVelocity.y.upper == 0.0L &&
+        capsuleTranslationVelocity.z.lower == 0.0L &&
+        capsuleTranslationVelocity.z.upper == 0.0L;
+    const auto startAtImpact = capsuleIsStatic
+        ? std::optional<IntervalVector3>{capsuleStart}
+        : propagateLinearPosition(
+            capsuleStart, capsuleTranslationVelocity, *physicalTime);
+    const auto endAtImpact = capsuleIsStatic
+        ? std::optional<IntervalVector3>{capsuleEnd}
+        : propagateLinearPosition(
+            capsuleEnd, capsuleTranslationVelocity, *physicalTime);
     if (!sphereAtImpact || !startAtImpact || !endAtImpact)
         return {RootIsolationStatus::Uncertain};
     const auto contact = encloseSphereCapsuleContactGeometry(
