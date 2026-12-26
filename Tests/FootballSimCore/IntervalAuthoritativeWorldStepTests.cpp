@@ -391,7 +391,7 @@ void testFirstCapsuleImpactCreatesCandidateAtSecondCapsule() {
                   << static_cast<int>(result.status)
                   << " events=" << result.events.size()
                   << " initialSecondQuery="
-                  << static_cast<int>(initialSecondQuery.query.status) << '\\n';
+                  << static_cast<int>(initialSecondQuery.query.status) << '\n';
         for (const auto& event : result.events) {
             std::cerr << "DIAG committed collider=" << event.candidate.otherBodyId
                       << " time=[" << event.absoluteTimeSeconds.lower
