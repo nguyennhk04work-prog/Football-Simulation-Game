@@ -2613,3 +2613,5 @@ Timestamp: 2026-12-26 16:12 UTC+7. Status: CI run completed FAIL; exact failing 
 - Fix commit: `b4c85c66bc107aaa734b867d982d414ce816e3d8`; test file blob `45820a6c234e9bbf6776ff5ba603161a2c961f49`. Read-back/CI validation còn phải hoàn tất.
 - GitHub Actions workflow lookup ngay sau commit chưa trả run (empty result); cần poll theo commit/PR để xác nhận CI run được tạo, sau đó chờ Configure/Build/Test. Nếu pass, test oracle và fixture đã được xác minh ở CI; nếu fail, đọc assertion tiếp theo.
 - Status: root cause of CI #1307/#1308 regression CONFIRMED as incorrect test plane offset; fixture corrected; diagnostic removed; CI on corrected exact HEAD PENDING/NOT YET VISIBLE; production code unchanged; PR #111 remains OPEN / Draft / unmerged; acceptance not granted until CI and broader review.
+
+- CI corrected-fixture: run #1309 `51935543225`, job `160574117271`, exact HEAD `b4c85c66bc107aaa734b867d982d414ce816e3d8`; status IN_PROGRESS at 2026-12-26 17:36 UTC+7. Setup and checkout PASS; dependency install running; Configure/Build/Test pending. https://github.com/nguyennhk04work-prog/Football-Simulation-Game/actions/runs/51935543225
