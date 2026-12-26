@@ -6,9 +6,11 @@
 #include "FootballSimCore/IntervalWorldStateAdvance.h"
 #include "FootballSimCore/IntervalWorldTimeAccounting.h"
 
+#include <algorithm>
 #include <cstddef>
 #include <cstdint>
 #include <optional>
+#include <utility>
 #include <vector>
 
 namespace footballsim::detail {
