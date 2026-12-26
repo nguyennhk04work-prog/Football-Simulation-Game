@@ -319,9 +319,9 @@ void testPlaneIntervalEventFamilyIsContainedThroughResponse() {
     input.durationSeconds = {1.0L, 1.0L};
     input.maxContactIterations = 4;
     auto ball = movingBody(0.0L, 0.0L, 2.0L, 0.0L, 0.0L, -2.0L);
-    // The interval state represents a family of nearby trajectories. Every
-    // member has a sphere-plane contact time near 0.375 seconds: the
-    // center reaches plane height + radius (1.25) from z=2 at vz=-2.
+    // The interval state represents a family of nearby trajectories. The
+    // plane is z=1 and every member contacts near 0.375 seconds: the center
+    // reaches plane height + radius (1.25) from z=2 at vz=-2.
     // The event enclosure must contain the whole family, not its midpoint.
     constexpr long double stateRadius = 1.0e-13L;
     ball.motion.position.z = {2.0L - stateRadius, 2.0L + stateRadius};
@@ -329,7 +329,7 @@ void testPlaneIntervalEventFamilyIsContainedThroughResponse() {
     input.bodies = {{1, ball}};
     input.planes = {{
         90,
-        {point(0.0L, 0.0L, 1.0L), {0.0L, 0.0L}},
+        {point(0.0L, 0.0L, 1.0L), {1.0L, 1.0L}},
         {1.0L, 1.0L},
         {0.0L, 0.0L}
     }};
@@ -347,10 +347,6 @@ void testPlaneIntervalEventFamilyIsContainedThroughResponse() {
             (0.75L - stateRadius) / (2.0L + stateRadius);
         const long double analyticLatest =
             (0.75L + stateRadius) / (2.0L - stateRadius);
-        std::cerr << "PLANE_FAMILY_DIAG event=[" 
-                  << result.events[0].absoluteTimeSeconds.lower << ","
-                  << result.events[0].absoluteTimeSeconds.upper << "] analytic=["
-                  << analyticEarliest << "," << analyticLatest << "]\\n";
         expect(result.events[0].absoluteTimeSeconds.contains(analyticEarliest) &&
                result.events[0].absoluteTimeSeconds.contains(analyticLatest),
                "the certified event-time enclosure contains both analytic family extremes");
