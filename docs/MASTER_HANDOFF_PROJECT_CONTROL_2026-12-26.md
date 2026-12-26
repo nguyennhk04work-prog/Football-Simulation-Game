@@ -1116,3 +1116,35 @@ This entry records a configurable probe path and an end-to-end test attempt only
 - First develop and test the proof contract in focused tests before modifying coordinator behavior. Preserve Option A and PR #111 Draft/open/unmerged; no merge, main write, force-push, branch deletion or history rewrite.
 
 This entry records exact CI failures and the post-contact tangency diagnosis. It does not claim a certificate is implemented, CI passes, or WorldStep is accepted.
+
+
+---
+
+## 35. PROJECT CONTROL — HANDOFF RELOADED; CI #1253/#1254 RECONCILED (2026-12-26, UTC+7)
+
+### 35.1 Continuity source reloaded
+- Read the complete `docs/PROJECT_CONTROL_CONTINUITY_RULES.md` from documentation branch `docs/project-control-master-handoff-20261226`; blob SHA `caa9dbcbecd40e6c4157661de5a565aeffdc57f5`.
+- Read the complete `docs/MASTER_HANDOFF_PROJECT_CONTROL_2026-12-26.md` before continuing; pre-update blob SHA `ca5c6f8cf37ba36110447cebf52ff57e71c39b01`, 1,119 lines.
+- Canonical per-response write/read-back rule, Option A, and governance restrictions remain in force.
+
+### 35.2 Live PR and CI reconciliation
+- PR #111 remains OPEN / Draft / unmerged. Head branch `work/ccd-interval-worldstep-coordinator-20261226`, exact HEAD `0263e207186366e74092f3bf0c44b4e08be7c811`; base branch `work/ccd-repeated-contact-worldstep-contract-20261226`, base SHA `95f5b3fabd366ce18e6f5867755a3cb45486fdd3`.
+- CI #1253 / run `51917435168`, job `160516509156`, tested header commit `bf74ffcb4c3e4ea3661b6b9743e8f5bcefa06ac6`: Configure PASS, Build PASS, CTest FAIL (45/46).
+- CI #1254 / run `51917446936`, job `160516546433`, tested exact current HEAD `0263e207186366e74092f3bf0c44b4e08be7c811`: Configure PASS, Build PASS, CTest FAIL (45/46); only `interval_authoritative_worldstep_tests` failed. All other 45 tests passed.
+
+### 35.3 Confirmed capsule and plane state
+- Exact-head #1254 confirms the capsule first impact is found and committed once at elapsed `[0.75,0.75]`, leaving `[0.25,0.25]` seconds.
+- The subsequent capsule query is Uncertain at post-contact tangency: initial feature Body, segment length squared `[4,4]`, body-polynomial initial clearance `[-2.00001e-12, 2.00001e-12]`. The coordinator has not certified the open remaining horizon.
+- The independent static-plane scenario likewise commits one event at elapsed `[0.75,0.75]`, leaves `[0.25,0.25]`, and returns Uncertain on its post-impact query.
+- #1253 is superseded for current diagnosis: it tested the earlier header-only commit and failed before the capsule event was committed. #1254 is the authoritative exact-head evidence.
+- Failure-only diagnostics remain in the test source. Preserve them until a proof-backed correction and regression coverage are stable.
+
+### 35.4 Next action and restrictions
+1. Continue from section 34.4: design and test a coordinator-scoped, event-bound post-contact separation proof, separately for translating capsule and static plane.
+2. Start with focused proof-contract tests; bind evidence to exact collider/event, post-response state, geometry, normal/motion bounds and exact remaining horizon.
+3. Require outward-safe interval bounds and strict separation over the complete open remaining horizon; any ambiguity remains Uncertain.
+4. Do not use epsilon displacement, representative scalar TOI, midpoint state, velocity-sign-only reasoning, or global adapter weakening.
+5. Keep PR #111 Draft/open/unmerged; no merge, main write, force-push, branch deletion or history rewrite. Do not enable probe by default absent explicit owner approval.
+6. Do not claim WorldStep acceptance or full CCD completion.
+
+This entry records a successful handoff reload and reconciled CI evidence only; no code changes or owner acceptance are claimed.
