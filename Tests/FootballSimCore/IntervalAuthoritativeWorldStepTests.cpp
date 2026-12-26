@@ -484,6 +484,25 @@ void testPlaneNoRehitTokenIsOnePassAndColliderLocal() {
     };
 
     const auto result = stepIntervalAuthoritativeWorld(input);
+    std::cerr << "DIAG token status=" << static_cast<int>(result.status)
+              << " events=" << result.events.size()
+              << " elapsed=[" << result.time.elapsedSeconds.lower << ","
+              << result.time.elapsedSeconds.upper << "] remaining=["
+              << result.time.remainingSeconds.lower << ","
+              << result.time.remainingSeconds.upper << "]";
+    for (const auto& event : result.events) {
+        std::cerr << " event{id=" << event.candidate.otherBodyId
+                  << ",time=[" << event.absoluteTimeSeconds.lower << ","
+                  << event.absoluteTimeSeconds.upper << "]}";
+    }
+    const auto finalBall = interval_world_step_detail::findBody(result.bodies, 1);
+    if (finalBall) {
+        std::cerr << " ballPosZ=[" << finalBall->motion.position.z.lower << ","
+                  << finalBall->motion.position.z.upper << "] ballVelZ=["
+                  << finalBall->motion.velocity.z.lower << ","
+                  << finalBall->motion.velocity.z.upper << "]";
+    }
+    std::cerr << '\\n';
     expect(result.status == IntervalWorldStepStatus::Completed,
            "one-pass plane token permits the next distinct plane to resolve");
     expect(result.events.size() == 2,
