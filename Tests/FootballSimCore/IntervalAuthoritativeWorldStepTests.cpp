@@ -207,7 +207,7 @@ void testCoordinatorProcessesCertifiedCapsuleImpact() {
                     std::cerr << " exactSign075=";
                     if (exact075) std::cerr << *exact075;
                     else std::cerr << "UNAVAILABLE";
-                    std::cerr << '\\n';
+                    std::cerr << '\n';
                 }
                 for (std::size_t i = 0; i < rawToi.featureRoots.featureRoots.size(); ++i) {
                     const auto& featureRoot = rawToi.featureRoots.featureRoots[i];
