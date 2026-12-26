@@ -2,6 +2,7 @@
 
 #include "FootballSimCore/IntervalAuthoritativeBodyState.h"
 
+#include <utility>
 #include <vector>
 
 namespace footballsim::detail {
