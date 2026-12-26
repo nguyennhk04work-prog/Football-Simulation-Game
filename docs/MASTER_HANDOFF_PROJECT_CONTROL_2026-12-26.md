@@ -3231,3 +3231,31 @@ Project Control decision: STOP Gate 1 at this point. Do not run the planned one-
 Ownership remains: Session 07 performs Unreal UI/build operations only when an approved path exists; Project Control coordinates, tracks evidence, maintains the Master Handoff, and does not duplicate desktop operations. Any alternative Unreal build path or configuration change requires a new explicit decision before execution.
 
 This is a blocked/held Gate 1, not an Unreal Build PASS or FAIL. C++ Simulation Core CI #1348 remains independently PASS 46/46 on exact PR #111 HEAD; it does not establish Unreal build/runtime acceptance.
+
+
+## Section 152 — Approved parallel work: prepare Unreal Gate 1B and continue PR #111 test-gap closure
+
+Date: 2026-12-26
+
+User explicitly approved both workstreams.
+
+### Unreal Gate 1B — preparation only, no build yet
+
+- Gate 1 remains held because the current Visual Studio Unreal Build Tool Configuration UI has no Engine-scope → Project-scope option.
+- Session 07 owns all Unreal/desktop inspection and execution. Project Control coordinates and records evidence; do not duplicate desktop operations here.
+- Approved next preparation: assess whether a single Development_Editor x64 build can be attempted using the existing, unchanged configuration. Before execution, report the exact target/configuration, confirm no settings/extensions/installations will be changed, and identify the expected output/log location and stop condition.
+- This approval is for preparation/proposal only. No build is authorized yet. A new explicit user approval is required before the one-time build attempt.
+- If a build cannot be attempted without changing configuration or expanding scope, stop and report; do not use manual edits, alternate undocumented flags, reinstallations, or extension changes.
+
+### C++ / PR #111 — current evidence and work boundary
+
+- Re-fetched PR #111 metadata: OPEN, Draft, unmerged; exact head remains f7668f2b8e0c2e23d3d34fe6939bfc0bc99dcd3b, base remains PR #110 head 95f5b3fabd366ce18e6f5867755a3cb45486fdd3.
+- Re-fetched GitHub check-runs for that exact head: check build-and-test completed with conclusion success (run 51966943208, job 160672781992). This corroborates the previously recorded C++ CI PASS 46/46; it is not Unreal or MatchRuntime acceptance.
+- Re-read coordinator source IntervalAuthoritativeWorldStep.h (blob 6ef07a9043aa87f98e3d3c7357bfc62425186970), coordinator tests (blob 81dba6fb7296af38e91fac8f926250a118cdb146), and DOC-120 (blob 694f5ae5a726ec810b2dfc1cc4704b34c265820e) at that exact head.
+- Existing coordinator tests include a two-capsule repeated-contact regression, two-plane/event-family cases, interval-duration and acceleration cases, one-pass plane no-rehit token, budget exhaustion, initial zero-time plane rejection, and analytic TOI enclosure checks.
+- DOC-120 Section 10 coverage is still not complete. Remaining evidence gaps from the prior matrix audit include: mixed capsule+plane in one candidate set; whole-set Uncertain poisoning; overlap/touch TOI fail-closed behavior; proof that every collider is re-queried after response; simultaneous player/player and ball/plane handling; comprehensive transactional rollback/failure injection; repeated post-response zero-time sequence; explicit static-plane exclusion from dynamic body storage; full NoEvent inventory proof; and independent analytic containment across position, velocity, TOI, normal, impulse, and remaining time.
+- Next C++ action: design/add focused coordinator-level tests for the highest-risk missing contracts, preserving strict Option A semantics. Do not weaken assertions, fixtures, root certification, fail-closed behavior, or thresholds. Work on a new commit/branch in the existing PR #111 stack; do not merge or change PR state. Run CI on the exact new HEAD and verify results before claiming PASS.
+
+### Governance
+
+No Unreal build, configuration change, extension operation, PR merge, PR state change, or main-branch change was performed as part of this approval/update. Any source implementation remains subject to exact-head CI and Master Handoff fetch-back verification.
