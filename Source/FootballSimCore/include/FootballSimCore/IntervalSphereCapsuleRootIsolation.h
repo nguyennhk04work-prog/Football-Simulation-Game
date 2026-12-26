@@ -48,7 +48,27 @@ isolateEarliestIntervalSphereCapsuleFeatureRoot(
         CapsuleFeatureRegion::CapB};
 
     std::array<IntervalSphereCapsuleFeatureRoot, 3> candidates{};
+
+    // If the complete search domain is proven to remain in one capsule
+    // feature, roots of the other feature equations are geometrically
+    // irrelevant. In particular, the body clearance polynomial can have
+    // algebraic roots while the sphere is beyond an endpoint; those roots
+    // must not make a valid cap impact uncertain. Restricting the search this
+    // way is sound because the feature classifier covers the entire domain.
+    const CapsuleFeatureRegion domainFeature =
+        classifyCapsuleFeatureOverBracket(polynomials, normalizedDomain);
+    const bool domainHasOneFeature =
+        domainFeature != CapsuleFeatureRegion::Uncertain;
+
     for (std::size_t i = 0; i < equations.size(); ++i) {
+        if (domainHasOneFeature && expectedFeatures[i] != domainFeature) {
+            RootIsolationResult irrelevant{};
+            irrelevant.status = RootIsolationStatus::NoRoot;
+            irrelevant.lower = normalizedDomain.lower;
+            irrelevant.upper = normalizedDomain.upper;
+            candidates[i] = {CapsuleFeatureRegion::Uncertain, irrelevant};
+            continue;
+        }
         const auto root = isolateEarliestPolynomialRoot(
             *equations[i], normalizedDomain, config);
         if (root.status == RootIsolationStatus::InvalidInput ||
