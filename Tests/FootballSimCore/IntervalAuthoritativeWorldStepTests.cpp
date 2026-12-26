@@ -139,9 +139,11 @@ void testCoordinatorProcessesCertifiedCapsuleImpact() {
     input.durationSeconds = {1.0L, 1.0L};
     input.capsuleRootIsolationConfig.allowIntervalCoefficientProbe = true;
     input.maxContactIterations = 4;
+    auto playerBody = movingBody(0.0L, 0.0L, 0.0L, 0.0L, 0.0L, 0.0L);
+    playerBody.inverseMass = {2.0L, 2.0L};
     input.bodies = {
         {1, movingBody(2.0L, 0.0L, 0.0L, -2.0L, 0.0L, 0.0L)},
-        {7, movingBody(0.0L, 0.0L, 0.0L, 0.0L, 0.0L, 0.0L)}
+        {7, playerBody}
     };
     input.capsules = {{
         7,
@@ -310,8 +312,14 @@ void testCoordinatorProcessesCertifiedCapsuleImpact() {
         std::cerr << " DIAG capsule-response status=" << static_cast<int>(result.status)
                   << " events=" << result.events.size();
         printInterval("ballVx", ball->motion.velocity.x);
+        printInterval("ballVy", ball->motion.velocity.y);
+        printInterval("ballVz", ball->motion.velocity.z);
         printInterval("playerVx", player->motion.velocity.x);
+        printInterval("playerVy", player->motion.velocity.y);
+        printInterval("playerVz", player->motion.velocity.z);
         printInterval("capsuleVx", result.capsules[0].translationVelocity.x);
+        printInterval("capsuleVy", result.capsules[0].translationVelocity.y);
+        printInterval("capsuleVz", result.capsules[0].translationVelocity.z);
         printInterval("inverseBall", ball->inverseMass);
         printInterval("inversePlayer", player->inverseMass);
         if (!result.events.empty()) {
@@ -525,6 +533,17 @@ void testPlaneNoRehitTokenIsOnePassAndColliderLocal() {
     }
     std::cerr << '\n';
     if (finalBall) {
+        const auto secondPlaneCCD = queryIntervalSphereAgainstPlane(*finalBall, input.planes[1].plane, result.time.remainingSeconds);
+        if (secondPlaneCCD.diagnosticPolynomial) {
+            const auto& p = *secondPlaneCCD.diagnosticPolynomial;
+            std::cerr << " PROD plane91 status=" << static_cast<int>(secondPlaneCCD.status)
+                      << " rootStatus=" << static_cast<int>(secondPlaneCCD.diagnosticRootStatus)
+                      << " bracket=[" << secondPlaneCCD.diagnosticRootBracket.lower << ","
+                      << secondPlaneCCD.diagnosticRootBracket.upper << "]";
+            for (std::size_t ci = 0; ci < p.size(); ++ci)
+                std::cerr << " c" << ci << "=[" << p[ci].lower << "," << p[ci].upper << "]";
+            std::cerr << '\\n';
+        }
         const auto secondPlaneQuery = queryIntervalSpherePlaneColliderCandidate(1, 91, *finalBall, input.planes[1].plane, result.time.remainingSeconds);
         const auto firstPlaneQuery = queryIntervalSpherePlaneColliderCandidate(1, 90, *finalBall, input.planes[0].plane, result.time.remainingSeconds);
         std::cerr << " DIAG directPlane91 status=" << static_cast<int>(secondPlaneQuery.query.status)
