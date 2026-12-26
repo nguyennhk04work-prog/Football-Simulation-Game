@@ -344,6 +344,85 @@ void testCoordinatorRejectsInitialZeroTimePlaneContactWithoutCommit() {
 }
 
 
+
+void testFirstCapsuleImpactCreatesCandidateAtSecondCapsule() {
+    IntervalWorldStepInput input{};
+    input.ballId = 1;
+    input.durationSeconds = {1.7L, 1.7L};
+    input.capsuleRootIsolationConfig.allowIntervalCoefficientProbe = true;
+    input.maxContactIterations = 4;
+
+    auto firstPlayer = movingBody(0.0L, 0.0L, 0.0L, 0.0L, 0.0L, 0.0L);
+    firstPlayer.inverseMass = {0.0L, 0.0L};
+    auto secondPlayer = movingBody(2.7L, 0.0L, 0.0L, 0.0L, 0.0L, 0.0L);
+    secondPlayer.inverseMass = {0.0L, 0.0L};
+    const auto firstCapsule = IntervalCapsuleState{
+        point(0.0L, -1.0L, 0.0L),
+        point(0.0L, 1.0L, 0.0L),
+        {0.25L, 0.25L}};
+    const auto secondCapsule = IntervalCapsuleState{
+        point(2.7L, -1.0L, 0.0L),
+        point(2.7L, 1.0L, 0.0L),
+        {0.25L, 0.25L}};
+
+    input.bodies = {
+        {1, movingBody(2.0L, 0.0L, 0.0L, -2.0L, 0.0L, 0.0L)},
+        {7, firstPlayer},
+        {8, secondPlayer}
+    };
+    input.capsules = {
+        {7, firstCapsule, point(0.0L, 0.0L, 0.0L),
+         {1.0L, 1.0L}, {0.0L, 0.0L}},
+        {8, secondCapsule, point(0.0L, 0.0L, 0.0L),
+         {1.0L, 1.0L}, {0.0L, 0.0L}}
+    };
+
+    const auto initialSecondQuery = queryIntervalSphereCapsuleColliderCandidate(
+        1, 8, input.bodies[0].body, secondCapsule,
+        point(0.0L, 0.0L, 0.0L), input.durationSeconds,
+        input.capsuleRootIsolationConfig);
+    expect(initialSecondQuery.query.status == IntervalColliderQueryStatus::NoHit,
+           "second capsule is not a candidate on the initial incoming trajectory");
+
+    const auto result = stepIntervalAuthoritativeWorld(input);
+    expect(result.status == IntervalWorldStepStatus::Completed,
+           "first capsule response is followed by a certified second-capsule impact");
+    expect(result.events.size() == 2,
+           "the changed ball trajectory creates exactly one later candidate at capsule two");
+    if (result.events.size() == 2) {
+        expect(result.events[0].candidate.otherBodyId == 7 &&
+               result.events[1].candidate.otherBodyId == 8,
+               "the coordinator re-queries the full collider set and selects capsule two second");
+        expect(result.events[0].absoluteTimeSeconds.contains(0.75L) &&
+               result.events[1].absoluteTimeSeconds.contains(1.6L),
+               "both capsule event-time enclosures contain the independent analytic TOIs");
+        expect(result.events[0].normalImpulse.contains(4.0L) &&
+               result.events[1].normalImpulse.contains(4.0L),
+               "both static-capsule responses enclose their analytic impulse");
+    }
+
+    const auto committedBall = interval_world_step_detail::findBody(
+        result.bodies, 1);
+    const auto committedFirstPlayer = interval_world_step_detail::findBody(
+        result.bodies, 7);
+    const auto committedSecondPlayer = interval_world_step_detail::findBody(
+        result.bodies, 8);
+    expect(committedBall &&
+           committedBall->motion.velocity.x.upper < 0.0L &&
+           committedBall->motion.velocity.x.contains(-2.0L),
+           "the second response reverses the ball back toward capsule one");
+    expect(committedBall && committedBall->motion.position.x.contains(2.0L),
+           "the final position contains the analytic post-second-impact location");
+    expect(committedFirstPlayer && committedSecondPlayer &&
+           exactZeroVector(committedFirstPlayer->motion.velocity) &&
+           exactZeroVector(committedSecondPlayer->motion.velocity),
+           "both static capsule bodies remain unchanged by their contact transactions");
+    expect(result.time.elapsedSeconds.contains(1.7L) &&
+           result.time.remainingSeconds.contains(0.0L),
+           "the two-capsule re-query sequence closes the complete 1.7-second horizon");
+}
+
+
 void testPlaneRootWitnessStrictSignAndAdversarialBindings() {
     const auto sphere = movingBody(0.0L, 0.0L, 2.0L, 0.0L, 0.0L, -2.0L, 0.5L);
     const IntervalPlaneState plane{point(0.0L, 0.0L, 1.0L), {0.0L, 0.0L}};
@@ -700,6 +779,7 @@ int main() {
     testTwoPlaneEventFamilyContainsBothAnalyticImpactsAndResponses();
     testCoordinatorBudgetExhaustionPreservesLastCommittedEvent();
     testCoordinatorRejectsInitialZeroTimePlaneContactWithoutCommit();
+    testFirstCapsuleImpactCreatesCandidateAtSecondCapsule();
     testPlaneRootWitnessStrictSignAndAdversarialBindings();
     testPlanePostResponseSeparationBounds();
     testExactEndpointPlaneRootWitness();
