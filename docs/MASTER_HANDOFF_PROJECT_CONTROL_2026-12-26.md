@@ -3374,3 +3374,37 @@ Date: 2026-12-26 (UTC+7)
 ### Governance
 
 No Unreal build/configuration action, PR merge/state change, main-branch change, or test weakening was performed.
+
+
+## Section 157 — PR #113 CI #1349 failure diagnosis and follow-up validation
+
+Date: 2026-12-26 (UTC+7)
+
+### CI #1349 exact failure evidence
+
+- Workflow run ID: `51973754726`; job ID: `160694335495`; run number: `1349`.
+- Tested pull-request merge ref resolved to merge commit `79c313e265b6dad6b7421759b8c1bde016a2383a`, incorporating PR head `408adb3d1157c1141c691be34ba7fdb4ed7e8b2a` into base `f7668f2b8e0c2e23d3d34fe6939bfc0bc99dcd3b`.
+- Install dependency PASS; Configure PASS; Build PASS; Test FAIL. CTest reports 45/46 passed. Sole failing executable: `interval_authoritative_worldstep_tests`.
+- Exact assertion: `mixed inventory plane event encloses the analytic impact time`.
+
+### Root cause isolated in regression fixture expectation
+
+- Inspected `Tests/FootballSimCore/IntervalAuthoritativeWorldStepTests.cpp` at failed tested head `408adb3d1157c1141c691be34ba7fdb4ed7e8b2a`, blob `df509f069226756295279cb409e71cb1aa941b29`.
+- The new mixed capsule/plane test calls `movingBody(0,0,2,0,0,-2)` without an explicit radius. The helper default radius is `0.25`; with plane z=1 and initial ball center z=2, the analytic impact time is (2 - 1 - 0.25)/2 = 0.375 seconds, not 0.25 seconds.
+- The failed revision asserted containment of 0.25 seconds. This is a test-fixture expected-value error, not evidence of a production physics defect. No production source, solver tolerance, root witness, or fail-closed rule needs changing for this finding.
+- Inspected current PR #113 head `3cb336502345ce57f954be5848b6687fd6a23c7a` on branch `work/ccd-worldstep-mixed-capsule-plane-tests-20261226`. The follow-up revision already corrects the analytic expected time to `0.375L`; the same regression and its other assertions remain present. This follow-up is distinct from the failed CI #1349 tested head.
+
+### Follow-up CI
+
+- New exact-head workflow run #1350, run ID `51974890200`, was found for current PR head `3cb336502345ce57f954be5848b6687fd6a23c7a`.
+- At this handoff update, run #1350 is `in_progress`; no PASS/FAIL conclusion is available. Recheck the run and confirm the tested SHA before recording its outcome.
+- PR #113 remains OPEN / Draft / unmerged. DOC-120 Section 10 remains incomplete; this mixed-inventory test closes only one specific coverage gap.
+
+### Unreal Gate 1B
+
+- Session 07's Section 155 report remains the basis. Project Control's Section 156 decision remains unchanged: first verify a reliable full Build Output capture and inspect existing Saved/Logs candidates; only then present the one-time build for separate explicit user approval.
+- No Unreal build has been authorized or run; no configuration, extension, installation, or project file was changed.
+
+### Governance
+
+No production-source change, threshold relaxation, assertion weakening, PR merge, PR state change, or main-branch change was made by this Project Control audit. The corrected test expectation exists on the PR follow-up head and awaits exact-head CI validation.
