@@ -1,7 +1,6 @@
 #include "FootballSimCore/IntervalAuthoritativeWorldStep.h"
 
 #include <iostream>
-#include <iomanip>
 #include <string_view>
 
 using namespace footballsim::detail;
