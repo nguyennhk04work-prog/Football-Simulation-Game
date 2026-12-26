@@ -166,6 +166,49 @@ void testCoordinatorProcessesCertifiedCapsuleImpact() {
                     }
                 }
                 const std::array<const char*, 3> featureNames{"CapA", "Body", "CapB"};
+                const std::array<const IntervalPolynomial*, 3> equations{
+                    &featurePolynomials->capA, &featurePolynomials->body,
+                    &featurePolynomials->capB};
+                for (std::size_t i = 0; i < equations.size(); ++i) {
+                    const auto directRoot = isolateEarliestPolynomialRoot(
+                        *equations[i], {0.0L, 1.0L});
+                    const auto derivative = derivativePolynomialInterval(*equations[i]);
+                    const auto atZero = evaluatePolynomialInterval(
+                        *equations[i], {0.0L, 0.0L});
+                    const auto atThreeQuarters = evaluatePolynomialInterval(
+                        *equations[i], {0.75L, 0.75L});
+                    const auto atOne = evaluatePolynomialInterval(
+                        *equations[i], {1.0L, 1.0L});
+                    const auto derivativeAtThreeQuarters = derivative
+                        ? evaluatePolynomialInterval(*derivative, {0.75L, 0.75L})
+                        : std::nullopt;
+                    std::cerr << " DIAG_DIRECT " << featureNames[i]
+                              << " status=" << static_cast<int>(directRoot.status)
+                              << " bracket=[" << directRoot.lower << ","
+                              << directRoot.upper << "] processed="
+                              << directRoot.processedIntervals << " coefficients=";
+                    for (const auto& coefficient : *equations[i]) {
+                        std::cerr << "[" << coefficient.lower << ","
+                                  << coefficient.upper << "]";
+                    }
+                    const auto printEnclosure = [](const char* name,
+                        const std::optional<NumericInterval>& value) {
+                        std::cerr << " " << name << "=";
+                        if (value) std::cerr << "[" << value->lower << ","
+                                             << value->upper << "]";
+                        else std::cerr << "INVALID";
+                    };
+                    printEnclosure("p0", atZero);
+                    printEnclosure("p075", atThreeQuarters);
+                    printEnclosure("p1", atOne);
+                    printEnclosure("dp075", derivativeAtThreeQuarters);
+                    const auto exact075 = evaluatePolynomialPointExactSign(
+                        *equations[i], 0.75L);
+                    std::cerr << " exactSign075=";
+                    if (exact075) std::cerr << *exact075;
+                    else std::cerr << "UNAVAILABLE";
+                    std::cerr << '\\n';
+                }
                 for (std::size_t i = 0; i < rawToi.featureRoots.featureRoots.size(); ++i) {
                     const auto& featureRoot = rawToi.featureRoots.featureRoots[i];
                     std::cerr << " root" << featureNames[i]
