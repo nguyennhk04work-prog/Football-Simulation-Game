@@ -162,8 +162,6 @@ struct NumericInterval {
 [[nodiscard]] inline std::optional<NumericInterval> intervalAdd(
     const NumericInterval& a, const NumericInterval& b) noexcept {
     if (!intervalEnvironmentSupported() || !a.isValid() || !b.isValid()) return std::nullopt;
-    if (a.lower == 0.0L && a.upper == 0.0L) return b;
-    if (b.lower == 0.0L && b.upper == 0.0L) return a;
     const long double lo = a.lower + b.lower;
     const long double hi = a.upper + b.upper;
     if (!std::isfinite(lo) || !std::isfinite(hi)) return std::nullopt;
@@ -173,11 +171,6 @@ struct NumericInterval {
 [[nodiscard]] inline std::optional<NumericInterval> intervalSubtract(
     const NumericInterval& a, const NumericInterval& b) noexcept {
     if (!intervalEnvironmentSupported() || !a.isValid() || !b.isValid()) return std::nullopt;
-    if (b.lower == 0.0L && b.upper == 0.0L) return a;
-    if (a.lower == 0.0L && a.upper == 0.0L)
-        return NumericInterval{-b.upper, -b.lower};
-    if (a.lower == a.upper && b.lower == b.upper && a.lower == b.lower)
-        return NumericInterval{0.0L, 0.0L};
     const long double lo = a.lower - b.upper;
     const long double hi = a.upper - b.lower;
     if (!std::isfinite(lo) || !std::isfinite(hi)) return std::nullopt;
@@ -187,9 +180,6 @@ struct NumericInterval {
 [[nodiscard]] inline std::optional<NumericInterval> intervalMultiply(
     const NumericInterval& a, const NumericInterval& b) noexcept {
     if (!intervalEnvironmentSupported() || !a.isValid() || !b.isValid()) return std::nullopt;
-    if ((a.lower == 0.0L && a.upper == 0.0L) ||
-        (b.lower == 0.0L && b.upper == 0.0L))
-        return NumericInterval{0.0L, 0.0L};
     const long double products[] = {
         a.lower * b.lower, a.lower * b.upper,
         a.upper * b.lower, a.upper * b.upper
