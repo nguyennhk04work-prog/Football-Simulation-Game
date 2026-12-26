@@ -2688,3 +2688,13 @@ Timestamp: 2026-12-26 16:12 UTC+7. Status: CI run completed FAIL; exact failing 
 - CI runs: #1314 51938762186 trên HEAD 3b916d6... IN_PROGRESS; #1315 51938779596 trên HEAD 90f23bb... IN_PROGRESS; #1316 51938802776 trên exact current HEAD 29f48cdf2111dd07145b9cf2b62d438e1ca20cd1 QUEUED tại lần poll. Chưa có Configure/Build/Test kết quả cho các commit mới; không tuyên bố fix đã PASS.
 - Diagnostic test-only từ #1313 vẫn đang tồn tại trong test file. Sau khi #1316 xác nhận production + regression, phải xóa toàn bộ diagnostic print, giữ regression, commit cleanup và chạy CI clean exact HEAD. Nếu #1316 fail, đọc log cụ thể và sửa trước khi cleanup.
 - PR #111 OPEN / Draft / unmerged; Option A interval-authoritative giữ nguyên. Không merge, main write, force-push, retarget. Unreal build/runtime/acceptance vẫn tách biệt.
+
+
+## 104. PR #111 — CI #1314–#1316 phát hiện compile errors trong physical-time path; đã sửa phạm vi biến và witness endpoint (2026-12-26, UTC+7)
+
+- CI #1314 (run 51938762186, HEAD 3b916d6...) và #1316 (run 51938802776, HEAD 29f48cd...) đều Configure PASS, Build FAIL, Test SKIPPED. Compiler log chỉ rõ physical-time branch tham chiếu half / halfAcceleration / exactZeroAccelerationProjection trước khai báo. Không phải lỗi CCD runtime; test chưa chạy.
+- Đã sửa thứ tự khai báo và tạo halfAcceleration dùng chung trước nhánh interval duration, đồng thời sửa polynomial khi duration.lower <= 0 để dùng đúng 1/2 acceleration. Commit a7df67d6c37c85c78d76f214fda8ebe4bf86b2ad.
+- Rà soát tiếp phát hiện nhánh physical-time tính nửa gia tốc lần thứ hai (hệ số 1/4), đã thay bằng dùng trực tiếp halfAcceleration. Commit 50c779c3e196a4d80f045cb9cf61c0d57f49df03.
+- Rà soát witness validator phát hiện exact-endpoint physical-time witness còn đọc normalizedTime để kiểm tra endpoint; đã đổi sang rootDomain theo đúng time coordinate của witness. Commit 49b1445cc9ce29c82e744f13d6e39a4f6aee6da4.
+- CI #1317 run 51938935477 trên HEAD a7df67d... đang QUEUED tại lần poll; CI #1318 run 51938944793 trên HEAD 50c779c... IN_PROGRESS. Hai run cũ #1314/#1316 compile-fail nêu trên. Cần poll run #1318 và tạo/đợi CI cho HEAD mới nhất 49b1445...; chưa có bằng chứng Build/Test PASS.
+- Diagnostic prints từ CI #1313 vẫn chưa được dọn; chỉ cleanup sau khi production + interval-duration regressions chạy qua. Không nới strict signs, monotonicity, initial clearance, root certification hoặc fail-closed. PR #111 OPEN / Draft / unmerged; Option A giữ nguyên.
