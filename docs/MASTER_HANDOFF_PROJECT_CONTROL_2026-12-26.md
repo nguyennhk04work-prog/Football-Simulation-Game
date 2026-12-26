@@ -505,3 +505,33 @@ A passing standalone C++ CI run does not prove Unreal build/runtime success. A d
 Start by verifying the live GitHub state for PR #111 and its dependency chain. Resume the Post-Contact Separation Certificate investigation, isolate the five failing assertions, implement only a mathematically certified correction, and validate on the exact resulting HEAD. In parallel, maintain the project-wide Master Register and coordinate MatchRuntime / Unreal follow-through. Do not merge without explicit owner approval.
 
 END OF UPDATE — 2026-12-26
+
+
+---
+
+## 17. MANDATORY OPERATING RULE — SYNC AFTER EVERY PROJECT RESPONSE
+
+**Owner instruction, effective 2026-12-26:** After every user-facing response that advances, reports, reviews, decides or changes project work, update this canonical Master Handoff directly on GitHub. This is mandatory and is not limited to end-of-session handoff.
+
+The complete operational procedure is maintained in:
+`docs/PROJECT_CONTROL_CONTINUITY_RULES.md`
+
+Required sequence:
+1. Fetch the latest Master Handoff before editing.
+2. Reconcile the current work and live GitHub evidence.
+3. Append/update the relevant status, decision, implementation, test, blocker and next-action information on the designated documentation branch.
+4. Read the file back from GitHub and verify the update.
+5. Include the canonical file link and commit SHA in the response.
+
+Do not claim success without a confirmed write and read-back. If GitHub is unavailable or the write fails, explicitly mark the handoff **OUT OF SYNC**, preserve the exact pending update in the response, and synchronize it at the next opportunity before new project work.
+
+This continuity rule applies across Project Control and all specialist sessions contributing material project work. A fresh ChatGPT session or different account must read the continuity rules and full canonical handoff, verify live GitHub state, then resume from the recorded next action. Project continuity must not depend on hidden memory or access to previous chat history.
+
+Canonical locations:
+- Master Handoff: `docs/MASTER_HANDOFF_PROJECT_CONTROL_2026-12-26.md`
+- Continuity Rules: `docs/PROJECT_CONTROL_CONTINUITY_RULES.md`
+- Documentation branch: `docs/project-control-master-handoff-20261226`
+
+Governance remains unchanged: no PR merge, main-branch write, force-push, history rewrite, branch deletion or alteration of approved decisions without explicit owner authorization.
+
+END OF MANDATORY CONTINUITY RULE
