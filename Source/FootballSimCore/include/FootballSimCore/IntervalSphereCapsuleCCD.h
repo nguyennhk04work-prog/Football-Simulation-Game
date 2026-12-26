@@ -124,7 +124,7 @@ encloseIntervalSphereCapsuleImpact(
         toi.normalizedTimeBracket, durationSeconds);
     if (!physicalTime || physicalTime->lower < 0.0L)
         return {RootIsolationStatus::Uncertain};
-    const auto sphereAtImpact =
+    auto sphereAtImpact =
         advanceIntervalAuthoritativeBody(sphere, *physicalTime);
     const auto startAtImpact = propagateLinearPosition(
         capsuleStart, capsuleTranslationVelocity, *physicalTime);
@@ -136,6 +136,39 @@ encloseIntervalSphereCapsuleImpact(
         sphereAtImpact->motion.position, *startAtImpact, *endAtImpact,
         capsuleRadius);
     if (!contact) return {RootIsolationStatus::Uncertain};
+
+    // At a certified future TOI root, the sphere center lies on the capsule
+    // surface along the enclosed contact normal. Intersect that geometric
+    // witness with the free-flight enclosure to retain the contact constraint
+    // instead of carrying the wider independent time-propagated position.
+    // Initial overlap is excluded: an overlapping initial state is not a
+    // surface-equality witness.
+    if (!toi.initialOverlap) {
+        const auto combinedRadius = intervalAdd(sphere.radius, capsuleRadius);
+        if (!combinedRadius) return {RootIsolationStatus::Uncertain};
+        NumericInterval* centerBounds[] = {
+            &sphereAtImpact->motion.position.x,
+            &sphereAtImpact->motion.position.y,
+            &sphereAtImpact->motion.position.z};
+        const NumericInterval* axisPoint[] = {
+            &contact->capsuleAxisPoint.x,
+            &contact->capsuleAxisPoint.y,
+            &contact->capsuleAxisPoint.z};
+        const NumericInterval* normal[] = {
+            &contact->normal.x, &contact->normal.y, &contact->normal.z};
+        for (std::size_t i = 0; i < 3; ++i) {
+            const auto offset = intervalMultiply(*combinedRadius, *normal[i]);
+            const auto geometricCenter = offset
+                ? intervalAdd(*axisPoint[i], *offset) : std::nullopt;
+            if (!geometricCenter) return {RootIsolationStatus::Uncertain};
+            const long double lower = std::max(
+                centerBounds[i]->lower, geometricCenter->lower);
+            const long double upper = std::min(
+                centerBounds[i]->upper, geometricCenter->upper);
+            if (lower > upper) return {RootIsolationStatus::Uncertain};
+            *centerBounds[i] = {lower, upper};
+        }
+    }
     return {RootIsolationStatus::RootBracket, *physicalTime,
             *sphereAtImpact, *startAtImpact, *endAtImpact, *contact};
 }
