@@ -126,4 +126,49 @@ struct IntervalPlaneCCDResult {
     return result;
 }
 
+
+struct IntervalSpherePlaneContactGeometry {
+    IntervalVector3 normalFromSphereToPlane{};
+    IntervalVector3 point{};
+};
+
+// Derive the contact frame at a certified sphere-plane impact. The normal is
+// oriented from the sphere (first body) toward the plane (second body), which
+// matches applyIntervalAuthoritativeNormalImpulse's approaching convention.
+// The contact point and normal remain interval enclosures.
+[[nodiscard]] inline std::optional<IntervalSpherePlaneContactGeometry>
+makeIntervalSpherePlaneContactGeometry(
+    const IntervalAuthoritativeBodyState& impactSphere,
+    const IntervalPlaneState& plane) noexcept {
+    if (!intervalEnvironmentSupported() || !impactSphere.isValid() ||
+        !plane.isValid()) {
+        return std::nullopt;
+    }
+
+    const auto nx2 = intervalMultiply(plane.normal.x, plane.normal.x);
+    const auto ny2 = intervalMultiply(plane.normal.y, plane.normal.y);
+    const auto nz2 = intervalMultiply(plane.normal.z, plane.normal.z);
+    const auto xy = nx2 && ny2 ? intervalAdd(*nx2, *ny2) : std::nullopt;
+    const auto normSquared = xy && nz2 ? intervalAdd(*xy, *nz2) : std::nullopt;
+    const auto norm = normSquared ? intervalSqrt(*normSquared) : std::nullopt;
+    if (!norm || norm->lower <= 0.0L) return std::nullopt;
+
+    const auto ux = intervalDivide(plane.normal.x, *norm);
+    const auto uy = intervalDivide(plane.normal.y, *norm);
+    const auto uz = intervalDivide(plane.normal.z, *norm);
+    if (!ux || !uy || !uz) return std::nullopt;
+
+    const IntervalVector3 unitNormal{*ux, *uy, *uz};
+    const auto minusOne = makeInterval(-1.0L, -1.0L);
+    const auto contactNormal = minusOne
+        ? intervalVectorScale(unitNormal, *minusOne) : std::nullopt;
+    const auto radiusOffset = intervalVectorScale(unitNormal, impactSphere.radius);
+    const auto contactPoint = radiusOffset
+        ? intervalVectorSubtract(impactSphere.motion.position, *radiusOffset)
+        : std::nullopt;
+    if (!contactNormal || !contactPoint) return std::nullopt;
+
+    return IntervalSpherePlaneContactGeometry{*contactNormal, *contactPoint};
+}
+
 }  // namespace footballsim::detail
