@@ -387,6 +387,31 @@ void testFirstCapsuleImpactCreatesCandidateAtSecondCapsule() {
     const auto result = stepIntervalAuthoritativeWorld(input);
     if (result.status != IntervalWorldStepStatus::Completed ||
         result.events.size() != 2) {
+        const auto postFirstBall = interval_world_step_detail::findBody(
+            result.bodies, 1);
+        if (postFirstBall) {
+            const auto postSecondQuery = queryIntervalSphereCapsuleColliderCandidate(
+                1, 8, *postFirstBall, secondCapsule,
+                point(0.0L, 0.0L, 0.0L), result.time.remainingSeconds,
+                input.capsuleRootIsolationConfig);
+            const auto rawPostSecondToi = queryIntervalSphereCapsuleToi(
+                *postFirstBall, secondCapsule.segmentStart,
+                secondCapsule.segmentEnd, point(0.0L, 0.0L, 0.0L),
+                secondCapsule.radius, result.time.remainingSeconds,
+                input.capsuleRootIsolationConfig);
+            std::cerr << "DIAG post-second-query adapter="
+                      << static_cast<int>(postSecondQuery.query.status)
+                      << " raw-toi=" << static_cast<int>(rawPostSecondToi.status)
+                      << " feature=" << static_cast<int>(rawPostSecondToi.feature)
+                      << " bracket=[" << rawPostSecondToi.normalizedTimeBracket.lower
+                      << "," << rawPostSecondToi.normalizedTimeBracket.upper << "]"
+                      << " remaining=[" << result.time.remainingSeconds.lower
+                      << "," << result.time.remainingSeconds.upper << "]"
+                      << " ball-x=[" << postFirstBall->motion.position.x.lower
+                      << "," << postFirstBall->motion.position.x.upper << "]"
+                      << " ball-vx=[" << postFirstBall->motion.velocity.x.lower
+                      << "," << postFirstBall->motion.velocity.x.upper << "]\\n";
+        }
         std::cerr << "DIAG capsule re-query status="
                   << static_cast<int>(result.status)
                   << " events=" << result.events.size()
