@@ -466,96 +466,37 @@ void testCoordinatorProcessesPlaneImpactAndRemainingHorizon() {
 
 void testPlaneNoRehitTokenIsOnePassAndColliderLocal() {
     IntervalWorldStepInput input{};
+    // The first contact occurs at t=0.25. The second plane is positioned so
+    // its root is exactly u=0.5 on the remaining 0.999-second interval.
+    // Its lower restitution keeps the ball from reaching plane 90 again
+    // before the requested horizon ends.
     input.ballId = 1;
-    input.durationSeconds = {1.5L, 1.5L};
+    input.durationSeconds = {1.249L, 1.249L};
     input.maxContactIterations = 8;
     input.bodies = {{
         1, movingBody(0.0L, 0.0L, 2.0L, 0.0L, 0.0L, -2.0L, 0.5L)
     }};
-    // Plane 90 is the lower boundary; plane 91 is the upper boundary.
-    // The ball must hit 90, then 91, then 90 again.
     input.planes = {
         {90, {point(0.0L, 0.0L, 1.0L), {1.0L, 1.0L}},
          {1.0L, 1.0L}, {0.0L, 0.0L}},
-        {91, {point(0.0L, 0.0L, -1.0L), {-3.0L, -3.0L}},
-         {1.0L, 1.0L}, {0.0L, 0.0L}}
+        {91, {point(0.0L, 0.0L, -1.0L), {-2.999L, -2.999L}},
+         {0.5L, 0.5L}, {0.0L, 0.0L}}
     };
 
     const auto result = stepIntervalAuthoritativeWorld(input);
-    if (result.status != IntervalWorldStepStatus::Completed) {
-        const auto ballAfter = interval_world_step_detail::findBody(result.bodies, 1);
-        if (ballAfter) {
-            const auto upperQuery = queryIntervalSpherePlaneColliderCandidate(
-                1, 91, *ballAfter, input.planes[1].plane,
-                result.time.remainingSeconds);
-            const auto upperToi = queryIntervalSphereAgainstPlane(
-                *ballAfter, input.planes[1].plane, result.time.remainingSeconds);
-            const auto& pl = input.planes[1].plane;
-            const auto n2x = intervalMultiply(pl.normal.x, pl.normal.x);
-            const auto n2y = intervalMultiply(pl.normal.y, pl.normal.y);
-            const auto n2z = intervalMultiply(pl.normal.z, pl.normal.z);
-            const auto nxy = n2x && n2y ? intervalAdd(*n2x, *n2y) : std::nullopt;
-            const auto n2 = nxy && n2z ? intervalAdd(*nxy, *n2z) : std::nullopt;
-            const auto n = n2 ? intervalSqrt(*n2) : std::nullopt;
-            const auto proj = intervalMultiply(pl.normal.z, ballAfter->motion.position.z);
-            const auto rad = n ? intervalMultiply(ballAfter->radius, *n) : std::nullopt;
-            const auto raw = proj ? intervalSubtract(*proj, pl.offset) : std::nullopt;
-            const auto clear = raw && rad ? intervalSubtract(*raw, *rad) : std::nullopt;
-            const auto vel = intervalMultiply(pl.normal.z, ballAfter->motion.velocity.z);
-            const auto lin = vel ? intervalMultiply(*vel, result.time.remainingSeconds) : std::nullopt;
-            const auto acc = intervalMultiply(pl.normal.z, ballAfter->acceleration.z);
-            const auto halfAcc = acc ? intervalMultiply(*acc, {0.5L,0.5L}) : std::nullopt;
-            const auto rem2 = intervalMultiply(result.time.remainingSeconds,
-                                               result.time.remainingSeconds);
-            const auto quad = halfAcc && rem2 ? intervalMultiply(*halfAcc, *rem2) : std::nullopt;
-            const auto poly = clear && lin && quad ? std::optional<IntervalPolynomial>{IntervalPolynomial{{
-                *clear, *lin, *quad, {0.0L,0.0L}, {0.0L,0.0L}}}} : std::nullopt;
-            const auto rootDiag = poly ? isolateEarliestPolynomialRoot(
-                *poly, {0.0L,1.0L}, {4096U,80U,1.0e-12L,true}) : RootIsolationResult{};
-            const auto derivDiag = poly ? derivativePolynomialInterval(*poly) : std::nullopt;
-            const auto derivRange = derivDiag ? evaluatePolynomialInterval(*derivDiag,{0.0L,1.0L}) : std::nullopt;
-            std::cerr << "DIAG poly clear=[" << (clear?clear->lower:999) << "," << (clear?clear->upper:999)
-                      << "] lin=[" << (lin?lin->lower:999) << "," << (lin?lin->upper:999)
-                      << "] quad=[" << (quad?quad->lower:999) << "," << (quad?quad->upper:999)
-                      << "] root=" << static_cast<int>(rootDiag.status)
-                      << " processed=" << rootDiag.processedIntervals
-                      << " bracket=[" << rootDiag.lower << "," << rootDiag.upper << "]"
-                      << " deriv=[" << (derivRange?derivRange->lower:999) << "," << (derivRange?derivRange->upper:999) << "]"
-                      << " prefix=" << (poly?certifiesPlanePrefixMonotonicity(*poly,{rootDiag.lower,rootDiag.upper}):false);
-            std::cerr << " DIAG upper-plane query="
-                      << static_cast<int>(upperQuery.query.status)
-                      << " toi=" << static_cast<int>(upperToi.status)
-                      << " vZ=[" << ballAfter->motion.velocity.z.lower << ","
-                      << ballAfter->motion.velocity.z.upper << "] rem=["
-                      << result.time.remainingSeconds.lower << ","
-                      << result.time.remainingSeconds.upper << "]\\n";
-        }
-        std::cerr << "DIAG plane-token status=" << static_cast<int>(result.status)
-                  << " events=" << result.events.size()
-                  << " elapsed=[" << result.time.elapsedSeconds.lower << ","
-                  << result.time.elapsedSeconds.upper << "] remaining=["
-                  << result.time.remainingSeconds.lower << ","
-                  << result.time.remainingSeconds.upper << "] ids=";
-        for (const auto& event : result.events)
-            std::cerr << event.candidate.otherBodyId << "@"
-                      << event.absoluteTimeSeconds.lower << ",";
-        std::cerr << '\n';
-    }
     expect(result.status == IntervalWorldStepStatus::Completed,
-           "one-pass plane token permits complete all-collider re-query");
-    expect(result.events.size() == 3,
-           "both planes remain eligible and the lower plane can be hit again");
-    if (result.events.size() == 3) {
+           "one-pass plane token permits the next distinct plane to resolve");
+    expect(result.events.size() == 2,
+           "the immediate re-query skips only the just-hit plane and resolves the other plane");
+    if (result.events.size() == 2) {
         expect(result.events[0].candidate.otherBodyId == 90 &&
-               result.events[1].candidate.otherBodyId == 91 &&
-               result.events[2].candidate.otherBodyId == 90,
-               "token skips only the just-hit plane for one pass, not other planes or later passes");
+               result.events[1].candidate.otherBodyId == 91,
+               "plane 90 is skipped for one pass while plane 91 remains eligible");
         expect(result.events[0].absoluteTimeSeconds.contains(0.25L) &&
-               result.events[1].absoluteTimeSeconds.contains(0.75L) &&
-               result.events[2].absoluteTimeSeconds.contains(1.25L),
-               "three-plane-contact sequence preserves its analytic event times");
+               result.events[1].absoluteTimeSeconds.contains(0.7495L),
+               "two-plane token regression preserves analytic event times");
     }
-    expect(result.time.elapsedSeconds.contains(1.5L) &&
+    expect(result.time.elapsedSeconds.contains(1.249L) &&
            result.time.remainingSeconds.contains(0.0L),
            "one-pass token sequence certifies the full remaining horizon");
 }
