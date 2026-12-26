@@ -403,6 +403,82 @@ void testPlaneIntervalEventFamilyWithIntervalDuration() {
            "interval-duration ledger closes over both requested horizon extremes");
 }
 
+void testPlaneIntervalEventFamilyWithNonzeroAcceleration() {
+    IntervalWorldStepInput input{};
+    input.ballId = 1;
+    input.durationSeconds = {1.0L, 1.0L};
+    input.maxContactIterations = 4;
+
+    constexpr long double stateRadius = 1.0e-13L;
+    constexpr long double planeHeight = 1.0L;
+    constexpr long double sphereRadius = 0.5L;
+    constexpr long double initialHeight = 2.0L;
+    constexpr long double initialVelocity = -2.0L;
+    constexpr long double initialAcceleration = 0.5L;
+
+    auto ball = movingBody(
+        0.0L, 0.0L, initialHeight,
+        0.0L, 0.0L, initialVelocity, sphereRadius);
+    ball.motion.position.z = {
+        initialHeight - stateRadius, initialHeight + stateRadius};
+    ball.motion.velocity.z = {
+        initialVelocity - stateRadius, initialVelocity + stateRadius};
+    ball.acceleration.z = {
+        initialAcceleration - stateRadius,
+        initialAcceleration + stateRadius};
+    input.bodies = {{1, ball}};
+    input.planes = {{
+        90,
+        {point(0.0L, 0.0L, planeHeight), {1.0L, 1.0L}},
+        {1.0L, 1.0L},
+        {0.0L, 0.0L}
+    }};
+
+    const auto rootTime = [](long double clearance,
+                             long double velocity,
+                             long double acceleration) {
+        const long double discriminant =
+            velocity * velocity - 2.0L * acceleration * clearance;
+        return 2.0L * clearance /
+            (-velocity + std::sqrt(discriminant));
+    };
+    const long double baseClearance =
+        initialHeight - planeHeight - sphereRadius;
+    const long double analyticEarliest = rootTime(
+        baseClearance - stateRadius,
+        initialVelocity - stateRadius,
+        initialAcceleration - stateRadius);
+    const long double analyticLatest = rootTime(
+        baseClearance + stateRadius,
+        initialVelocity + stateRadius,
+        initialAcceleration + stateRadius);
+
+    const auto result = stepIntervalAuthoritativeWorld(input);
+    expect(result.status == IntervalWorldStepStatus::Completed,
+           "nonzero-acceleration plane event family completes without selecting a representative state");
+    expect(result.events.size() == 1,
+           "nonzero-acceleration interval family produces exactly one plane response");
+    if (result.events.size() == 1) {
+        expect(result.events[0].candidate.otherBodyId == 90 &&
+               result.events[0].planeContact.has_value(),
+               "accelerated event remains bound to its queried static plane");
+        expect(result.events[0].absoluteTimeSeconds.contains(analyticEarliest) &&
+               result.events[0].absoluteTimeSeconds.contains(analyticLatest),
+               "accelerated event-time enclosure contains both analytic family extremes");
+    }
+    const auto committedBall = interval_world_step_detail::findBody(
+        result.bodies, 1);
+    expect(committedBall && committedBall->motion.velocity.z.lower > 0.0L,
+           "accelerated plane response certifies the ball moving away after impact");
+    expect(committedBall &&
+           committedBall->acceleration.z.lower <= initialAcceleration - stateRadius &&
+           committedBall->acceleration.z.upper >= initialAcceleration + stateRadius,
+           "accelerated event preserves the complete acceleration enclosure");
+    expect(result.time.elapsedSeconds.contains(1.0L) &&
+           result.time.remainingSeconds.contains(0.0L),
+           "accelerated interval response and re-query close the full time ledger");
+}
+
 void testPlaneNoRehitTokenIsOnePassAndColliderLocal() {
     IntervalWorldStepInput input{};
     // The first contact occurs at t=0.25. The second plane is positioned so
