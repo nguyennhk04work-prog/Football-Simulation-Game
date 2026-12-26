@@ -76,6 +76,14 @@ struct IntervalWorldStepPlaneCollider {
            sameIntervalExact(a.offset, b.offset);
 }
 
+[[nodiscard]] inline bool sameCapsuleExact(
+    const IntervalCapsuleState& a, const IntervalCapsuleState& b) noexcept {
+    return a.isValid() && b.isValid() &&
+           sameIntervalVector(a.segmentStart, b.segmentStart) &&
+           sameIntervalVector(a.segmentEnd, b.segmentEnd) &&
+           sameIntervalExact(a.radius, b.radius);
+}
+
 [[nodiscard]] inline bool exactPointProductMatches(
     const NumericInterval& lhs,
     const NumericInterval& rhs,
@@ -168,6 +176,31 @@ struct IntervalPlaneNoRehitToken {
     std::uint64_t planeId{};
     IntervalPlaneState plane{};
 };
+
+struct IntervalCapsuleNoRehitToken {
+    std::uint64_t ballId{};
+    std::uint64_t capsuleId{};
+    IntervalCapsuleState capsule{};
+    IntervalVector3 translationVelocity{};
+};
+
+[[nodiscard]] inline bool certifiesCapsulePostResponseSeparation(
+    const IntervalAuthoritativeBodyState& ball,
+    const IntervalAuthoritativeBodyState& player,
+    const IntervalVector3& contactNormal) noexcept {
+    if (!ball.isValid() || !player.isValid() || !contactNormal.isValid())
+        return false;
+    const auto relativeX = intervalSubtract(
+        ball.motion.velocity.x, player.motion.velocity.x);
+    const auto relativeY = intervalSubtract(
+        ball.motion.velocity.y, player.motion.velocity.y);
+    const auto relativeZ = intervalSubtract(
+        ball.motion.velocity.z, player.motion.velocity.z);
+    if (!relativeX || !relativeY || !relativeZ) return false;
+    const auto separatingSpeed = intervalDot(
+        contactNormal, IntervalVector3{*relativeX, *relativeY, *relativeZ});
+    return separatingSpeed && separatingSpeed->lower > 0.0L;
+}
 
 [[nodiscard]] inline bool certifiesPlanePostResponseSeparation(
     const IntervalAuthoritativeBodyState& ball,
@@ -347,6 +380,7 @@ stepIntervalAuthoritativeWorld(const IntervalWorldStepInput& input) {
 
     std::size_t completedIterations = 0;
     std::optional<IntervalPlaneNoRehitToken> planeNoRehitToken;
+    std::optional<IntervalCapsuleNoRehitToken> capsuleNoRehitToken;
     while (true) {
         const auto ball = interval_world_step_detail::findBody(
             result.bodies, input.ballId);
@@ -366,6 +400,20 @@ stepIntervalAuthoritativeWorld(const IntervalWorldStepInput& input) {
 
         for (const auto& collider : result.capsules) {
             eligibleIds.push_back(collider.id);
+            if (capsuleNoRehitToken &&
+                capsuleNoRehitToken->ballId == input.ballId &&
+                capsuleNoRehitToken->capsuleId == collider.id &&
+                interval_world_step_detail::sameCapsuleExact(
+                    capsuleNoRehitToken->capsule, collider.capsule) &&
+                sameIntervalVector(capsuleNoRehitToken->translationVelocity,
+                                   collider.translationVelocity)) {
+                IntervalSphereCapsuleColliderQuery skipped{};
+                skipped.query.colliderId = collider.id;
+                skipped.query.status = IntervalColliderQueryStatus::NoHit;
+                capsuleQueries.push_back(std::move(skipped));
+                queryResults.push_back(capsuleQueries.back().query);
+                continue;
+            }
             auto query = queryIntervalSphereCapsuleColliderCandidate(
                 input.ballId, collider.id, *ball, collider.capsule,
                 collider.translationVelocity, result.time.remainingSeconds,
@@ -393,8 +441,9 @@ stepIntervalAuthoritativeWorld(const IntervalWorldStepInput& input) {
             queryResults.push_back(query.query);
             planeQueries.push_back(std::move(query));
         }
-        // A token is valid for exactly this immediate all-collider query pass.
+        // Tokens are valid for exactly this immediate all-collider query pass.
         planeNoRehitToken.reset();
+        capsuleNoRehitToken.reset();
 
         // Once the event budget is consumed, a complete all-NoHit query
         // set may still certify normal step completion. The budget forbids
@@ -504,13 +553,25 @@ stepIntervalAuthoritativeWorld(const IntervalWorldStepInput& input) {
             stagedBodies = response.bodies;
             const auto updatedPlayer = interval_world_step_detail::findBody(
                 stagedBodies, selected.otherBodyId);
-            if (!updatedPlayer) {
-                result.status = IntervalWorldStepStatus::InvalidInput;
+            const auto updatedBall = interval_world_step_detail::findBody(
+                stagedBodies, input.ballId);
+            if (!updatedPlayer || !updatedBall ||
+                !interval_world_step_detail::certifiesCapsulePostResponseSeparation(
+                    *updatedBall, *updatedPlayer, queryIt->impact->contact.normal)) {
+                result.status = IntervalWorldStepStatus::Uncertain;
                 return result;
             }
             for (auto& capsule : stagedCapsuleCollection) {
                 if (capsule.id == selected.otherBodyId)
                     capsule.translationVelocity = updatedPlayer->motion.velocity;
+            }
+            for (const auto& capsule : stagedCapsuleCollection) {
+                if (capsule.id == selected.otherBodyId) {
+                    capsuleNoRehitToken = IntervalCapsuleNoRehitToken{
+                        input.ballId, selected.otherBodyId,
+                        capsule.capsule, capsule.translationVelocity};
+                    break;
+                }
             }
             stagedEvent = IntervalWorldStepEvent{
                 selected, queryIt->impact->contact, std::nullopt,
