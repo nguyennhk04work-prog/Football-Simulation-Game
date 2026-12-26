@@ -28,7 +28,7 @@ queryIntervalSphereCapsuleToi(
     const IntervalVector3& capsuleTranslationVelocity,
     const NumericInterval& capsuleRadius,
     const NumericInterval& durationSeconds,
-    const RootIsolationConfig& config = {}) noexcept {
+    const RootIsolationConfig& config = {}) {
     if (!intervalEnvironmentSupported()) {
         return {RootIsolationStatus::Uncertain};
     }
