@@ -483,6 +483,21 @@ void testPlaneNoRehitTokenIsOnePassAndColliderLocal() {
 
     const auto result = stepIntervalAuthoritativeWorld(input);
     if (result.status != IntervalWorldStepStatus::Completed) {
+        const auto ballAfter = interval_world_step_detail::findBody(result.bodies, 1);
+        if (ballAfter) {
+            const auto upperQuery = queryIntervalSpherePlaneColliderCandidate(
+                1, 91, *ballAfter, input.planes[1].plane,
+                result.time.remainingSeconds);
+            const auto upperToi = queryIntervalSphereAgainstPlane(
+                *ballAfter, input.planes[1].plane, result.time.remainingSeconds);
+            std::cerr << "DIAG upper-plane query="
+                      << static_cast<int>(upperQuery.query.status)
+                      << " toi=" << static_cast<int>(upperToi.status)
+                      << " vZ=[" << ballAfter->motion.velocity.z.lower << ","
+                      << ballAfter->motion.velocity.z.upper << "] rem=["
+                      << result.time.remainingSeconds.lower << ","
+                      << result.time.remainingSeconds.upper << "]\\n";
+        }
         std::cerr << "DIAG plane-token status=" << static_cast<int>(result.status)
                   << " events=" << result.events.size()
                   << " elapsed=[" << result.time.elapsedSeconds.lower << ","
