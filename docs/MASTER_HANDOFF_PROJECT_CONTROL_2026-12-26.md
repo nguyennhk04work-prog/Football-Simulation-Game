@@ -665,3 +665,40 @@ Important restrictions:
 This entry records a refined candidate proof and confirmed CI evidence only. It does not claim diagnostic instrumentation, implementation, passing tests or owner approval of a new architecture decision.
 
 END OF UPDATE — 2026-12-26
+
+
+---
+
+## 21. PR #111 — POST-IMPACT QUERY DIAGNOSTICS ADDED (2026-12-26, UTC+7)
+
+### 21.1 Work performed
+- Re-read the continuity rules and canonical handoff before work; re-verified PR #111 and its current branch state.
+- Added failure-only diagnostic output to `Tests/FootballSimCore/IntervalAuthoritativeWorldStepTests.cpp` for both failing coordinator scenarios.
+- Capsule diagnostic re-runs the post-return capsule adapter and raw TOI query against the coordinator's returned authoritative body/capsule state, and prints world status, committed event count, elapsed/remaining interval enclosures, adapter status, raw TOI status, feature classification and initial-overlap flag.
+- Plane diagnostic re-runs the post-return plane adapter against the returned authoritative body and prints world status, event count, elapsed/remaining interval enclosures and adapter status.
+- Diagnostics do not change production adapter behavior, coordinator decisions, or fail-closed semantics. They execute only when the coordinator result is not Completed.
+- Corrected the diagnostic newline character literal in a follow-up commit; final file was read back and confirmed to contain the valid single-escape newline output.
+
+### 21.2 Exact repository state
+- PR #111 remains OPEN / Draft / unmerged.
+- Head branch: `work/ccd-interval-worldstep-coordinator-20261226`.
+- Final diagnostic commit / exact current HEAD: `3933b3bf89e713c5267e697816f0c5fd70fb1078`.
+- Test source blob after read-back: `c8ab3787b7f15e93021908f1eb80e5d4c5356822`.
+- Base remains `work/ccd-repeated-contact-worldstep-contract-20261226` at `95f5b3fabd366ce18e6f5867755a3cb45486fdd3`.
+- No production source/header was changed. No merge, main write, force-push, branch deletion or history rewrite occurred.
+- GitHub reported PR mergeability as false at the latest metadata read while still reporting OPEN/Draft/unmerged. This flag is not interpreted here as a confirmed conflict; re-check before any future integration decision.
+
+### 21.3 CI state
+- Workflow run #1244, ID `51914562792`, was created for the final diagnostic HEAD `3933b3bf89e713c5267e697816f0c5fd70fb1078`.
+- At the latest check it was queued; job `build-and-test` ID `160507332505` was also queued. No result is claimed.
+- An earlier run #1243 was created for the preceding diagnostic commit `2a5ac3770524e616aae37ee77d0256d974711944`; it is not the final HEAD and must not be used as acceptance evidence.
+
+### 21.4 Next action
+1. Wait for and inspect run #1244 on the exact final HEAD; read its job logs and capture the new failure-only diagnostics.
+2. If the diagnostic build fails, fix only the diagnostic source and rerun CI on the new exact HEAD.
+3. Once post-impact statuses and enclosures are visible, validate the plane and capsule certificate conditions separately. Do not implement a production certificate until the proof and adversarial tests are sound.
+4. Preserve PR #111 as Draft/open/unmerged and all Option A invariants.
+
+This update records diagnostic instrumentation and a queued CI run only. It does not claim that the diagnostic run passed or that the post-contact cause has yet been directly confirmed by runtime output.
+
+END OF UPDATE — 2026-12-26
