@@ -94,9 +94,11 @@ struct IntervalWorldStepInput {
                 if (body.id == capsules[i].id) ++matchingDynamicBodies;
             }
             if (matchingDynamicBodies != 1) return false;
-            const auto linkedBody = interval_world_step_detail::findBody(
-                bodies, capsules[i].id);
-            if (!linkedBody ||
+            const IntervalAuthoritativeBodyState* linkedBody = nullptr;
+            for (const auto& body : bodies) {
+                if (body.id == capsules[i].id) linkedBody = &body.body;
+            }
+            if (linkedBody == nullptr ||
                 !interval_world_step_detail::exactZeroVector(linkedBody->acceleration) ||
                 !interval_world_step_detail::sameIntervalVector(
                     capsules[i].translationVelocity,
