@@ -1327,3 +1327,43 @@ This entry records a source/data-flow audit and proposed evidence contract only.
 5. Keep PR #111 Draft/open/unmerged and preserve all project governance.
 
 This entry records source capability findings and a proposed plane-first investigation only. No implementation, CI pass, WorldStep acceptance or owner approval is claimed.
+
+
+---
+
+## 40. EXTERNAL AI PROJECT REVIEW — PROJECT PRIORITIES AND GAMEPLAY VALIDATION RISK (2026-12-26, UTC+7)
+
+### 40.1 Source and scope
+- Reviewed the owner-provided text file containing another AI's repository assessment dated 2026-12-26. Its stated sources are the repository, PR #61 and PR #111.
+- This is a qualitative review of that assessment, not an independent fresh audit of every PR #61 file. Claims about PR #61 are therefore recorded as reviewer observations, not newly verified facts.
+- Reconciled current live PR #111 metadata: OPEN, Draft, unmerged; base `work/ccd-repeated-contact-worldstep-contract-20261226` at `95f5b3fabd366ce18e6f5867755a3cb45486fdd3`; head `work/ccd-interval-worldstep-coordinator-20261226` at `0263e207186366e74092f3bf0c44b4e08be7c811`.
+- Exact-head workflow lookup still returns run #1254 / ID `51917446936`, completed FAILURE; previously verified result is Configure PASS, Build PASS, CTest 45/46 with only `interval_authoritative_worldstep_tests` failing.
+
+### 40.2 Assessment accepted as materially correct
+- The project's architecture direction—C++ simulation core separated from Unreal presentation—is coherent for a simulation-led football game.
+- The repository contains meaningful simulation foundations, but their existence must not be confused with proof of a complete, playable game.
+- Unreal integration, editor build, runtime match, input feel, full-match flow and packaged build remain unverified acceptance gates in the current project record.
+- Tactical AI needs progression from formation/nearest-player/rule reactions toward context-aware perception, decision-making and coordinated off-ball behaviour; this should be staged and measured rather than expanded as an unbounded collection of rules.
+- The multi-branch/stacked-PR model requires strict dependency and integration discipline.
+- There is a genuine prioritization risk: technical models and documentation can grow faster than demonstrable gameplay.
+
+### 40.3 Qualifications and disagreements
+- The external overall score of 6.5/10 and category scores are subjective; no explicit rubric, weights or repeatable acceptance evidence are supplied. Do not adopt these scores as project KPIs.
+- A full 11v11 playable match is the destination, not the next single implementation step. Smaller vertical slices should prove movement, ball interaction, control response, collision correctness and AI behaviour before scaling to 22 players.
+- Do not accelerate by weakening interval-authoritative CCD proof obligations, using representative times, or relaxing fail-closed uncertainty handling. A green test obtained by weakening correctness is not acceptable progress.
+- The external review's detailed PR #61 observations (155 commits, 88 changed files, primitive presentation geometry and missing runtime gates) have not been independently re-audited in this entry.
+- Existing approved product, architecture and governance decisions remain unchanged.
+
+### 40.4 Project Control recommendation — PROPOSED PRIORITY SHIFT, NOT OWNER APPROVAL
+Adopt a two-track delivery strategy:
+1. **Correctness track:** continue the narrow PR #111 investigation, beginning with the plane-only parameter-preserving post-contact proof. Preserve Option A interval-authoritative semantics and all current failure diagnostics.
+2. **Playable vertical-slice track:** in parallel planning (not by bypassing dependencies), audit PR #61 and the Unreal bootstrap to produce a concrete evidence-based path to the smallest playable prototype. Define gates for: project/UBT build; saved startup map; one controllable player and ball; basic movement/pass/shot; a small AI opposition/support slice; then expand player count and full-match flow.
+3. Every gameplay milestone must have observable acceptance criteria and evidence from the actual Unreal Editor/runtime on the owner's machine. Standalone C++ CI is not Unreal or gameplay acceptance.
+4. Freeze speculative expansion of new systems unless it unblocks an approved milestone. Continue necessary architecture/documentation work only when it reduces a named risk or enables a measurable gameplay gate.
+5. After the plane proof investigation, schedule a dedicated PR #61 integration/readiness audit before selecting the first Unreal vertical-slice implementation task.
+
+### 40.5 Governance and next actions
+- This entry records Project Control's assessment and proposed prioritization, not an owner-approved change to the roadmap.
+- No code, PR, branch, CI or product decision was changed as a result of the external review.
+- PR #111 remains Draft/open/unmerged; no merge, main write, force-push, history rewrite or default probe enablement.
+- Next: continue the plane-only mathematical proof investigation under sections 38–39; then independently audit PR #61 and turn the playable-prototype recommendation into a dependency-ordered, acceptance-driven plan for owner review.
