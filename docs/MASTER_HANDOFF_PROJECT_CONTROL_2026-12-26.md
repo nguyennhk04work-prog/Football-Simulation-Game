@@ -859,5 +859,50 @@ This entry records a test-only compiler fix and a queued CI run. It does not cla
 
 This entry records an in-progress CI run and a source-only review. It does not claim CI success, runtime root-cause confirmation, or production semantic changes.
 
+
+
+---
+
+## 27. PR #111 — CI #1247 BUILD PASS / CTEST FAILURE WITH CAPSULE ROOT DIAGNOSTICS (2026-12-26, UTC+7)
+
+### 27.1 Exact CI result
+- Workflow run #1247 / ID `51915296886`, exact PR merge ref `7e9f30939b3f7de17b126c6d1f8cc94c4d2fc653` (merge of PR head `cfedc065301973b1562bb02cd4436db3cd610d0f` into base `95f5b3fabd366ce18e6f5867755a3cb45486fdd3`).
+- Job `build-and-test` ID `160509669070` completed FAILURE because CTest failed; dependency installation PASS, CMake Configure PASS, Build PASS, Test FAIL.
+- CTest: 46 tests total; 45 passed; only `interval_authoritative_worldstep_tests` failed. The test executable compiled successfully, proving the prior test-diagnostic compiler errors are fixed.
+- Workflow URL: https://github.com/nguyennhk04work-prog/Football-Simulation-Game/actions/runs/51915296886
+
+### 27.2 Capsule diagnostic evidence
+Exact failure log:
+```text
+DIAG capsule initialFeature=1 segmentLengthSquared=[4,4] initialClearance=[15,15] rootCapAStatus=0 bracket=[0,1] classifiedFeature=3 rootBodyStatus=2 bracket=[0.75,0.75] classifiedFeature=3 rootCapBStatus=2 bracket=[0,0] classifiedFeature=3
+DIAG capsule: worldStatus=2 events=0 elapsed=[0,0] remaining=[1,1] adapterStatus=2 toiStatus=2 feature=3 initialOverlap=0
+```
+- Enum mappings verified from source: `CapsuleFeatureRegion`: CapA=0, Body=1, CapB=2, Uncertain=3. `RootIsolationStatus`: NoRoot=0, RootBracket=1, Uncertain=2, InvalidInput=3.
+- Initial active feature is Body; segment length squared is exactly [4,4]; initial body-feature clearance is strictly positive [15,15]. Thus this is not initial overlap or initial tangency.
+- CapA reports NoRoot.
+- Body reports Uncertain around the exact normalized time 0.75, with stored feature Uncertain.
+- CapB reports Uncertain at normalized time 0, also stored feature Uncertain.
+- World coordinator commits no event and does not advance time; the capsule uncertainty occurs on the initial full-horizon query, not after impact.
+- This narrows the issue to feature-polynomial/root-isolation behavior, but does not yet prove whether Body's exact root endpoint or CapB's t=0 out-of-domain candidate is the first aborting cause. The root-isolation function processes CapA, then Body, then CapB and returns immediately on an uncertain feature result; the diagnostic loop prints all default/partially populated candidate slots, so the CapB [0,0] slot must not be interpreted as a certified root.
+- Do not change root ordering, skip out-of-domain roots, or weaken feature-domain certification based only on this log.
+
+### 27.3 Plane result remains separate
+Exact plane log:
+```text
+DIAG plane: worldStatus=2 events=1 elapsed=[0.75,0.75] remaining=[0.25,0.25] adapterStatus=2
+```
+- Plane impact is committed at 0.75s; remaining 0.25s is unresolved because the post-impact query sees clearance containing zero and returns Uncertain.
+- Separate coordinator-scoped post-contact separation-certificate investigation remains required. No global adapter contract weakening.
+
+### 27.4 Source review and next action
+- Confirmed source enum values and feature-domain classifier. Body classification requires projection lower bound >0 and projection-minus-segment-length-squared upper bound <0; feature boundary contact is deliberately Uncertain.
+- Root isolation returns Uncertain for exact tangencies, unresolved endpoint roots, or unresolved arithmetic; a RootBracket requires strict derivative exclusion and sign-change/unique-root evidence.
+- Next, add narrowly scoped diagnostic output (test-only) for each feature polynomial's coefficients, initial/final endpoint enclosures and derivative enclosures around the reported Body [0.75,0.75] and CapB [0,0] candidates; inspect the actual root-isolation work path to determine whether Body's event is a boundary root or interval-arithmetic uncertainty.
+- Also verify whether CapB's reported [0,0] is simply the untouched default result slot after an earlier Body abort. Instrument per-feature execution/processedIntervals to disambiguate.
+- Do not alter production code until the exact first uncertainty is established. Preserve strict initial tangency/overlap behavior and Option A.
+- PR #111 remains OPEN / Draft / unmerged; exact head remains `cfedc065301973b1562bb02cd4436db3cd610d0f`. No merge or main write occurred.
+
+This entry records completed CI and runtime diagnostic evidence. It does not claim the capsule or plane runtime failures are fixed, nor that PR #111 is accepted.
+
 END OF UPDATE — 2026-12-26
 
