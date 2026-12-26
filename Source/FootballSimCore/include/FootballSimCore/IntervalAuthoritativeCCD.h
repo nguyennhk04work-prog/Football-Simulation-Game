@@ -72,6 +72,9 @@ struct IntervalPlaneCCDResult {
     NumericInterval physicalTime{};
     IntervalAuthoritativeBodyState impactState{};
     std::optional<IntervalSpherePlaneRootWitness> witness{};
+    std::optional<IntervalPolynomial> diagnosticPolynomial{};
+    RootIsolationStatus diagnosticRootStatus{RootIsolationStatus::Uncertain};
+    NumericInterval diagnosticRootBracket{};
 };
 
 // Certified accelerated sphere-vs-plane query. All initial state, plane,
@@ -199,8 +202,11 @@ struct IntervalPlaneCCDResult {
         *clearance, *linear, *quadratic,
         NumericInterval{0.0L, 0.0L}, NumericInterval{0.0L, 0.0L}
     }};
+    result.diagnosticPolynomial = polynomial;
     const auto root = isolateEarliestPolynomialRoot(
         polynomial, {0.0L, 1.0L}, {4096U, 80U, 1.0e-12L, true});
+    result.diagnosticRootStatus = root.status;
+    result.diagnosticRootBracket = {root.lower, root.upper};
     if (root.status == RootIsolationStatus::NoRoot) {
         result.status = IntervalCCDStatus::NoHit;
         return result;
