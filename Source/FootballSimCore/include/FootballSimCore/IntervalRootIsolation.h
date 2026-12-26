@@ -113,6 +113,12 @@ struct WorkItem {
             root_isolation_detail::certifiedSign(*rightValue));
         const long double width = item.domain.upper - item.domain.lower;
 
+        bool hasIntervalCoefficients = false;
+        for (const auto& coefficient : polynomial) {
+            hasIntervalCoefficients = hasIntervalCoefficients ||
+                coefficient.lower != coefficient.upper;
+        }
+
         const auto derivative = derivativePolynomialInterval(polynomial);
         if (!derivative) {
             return {RootIsolationStatus::Uncertain, item.domain.lower,
@@ -210,11 +216,6 @@ struct WorkItem {
         // probe symmetrically across either subdivision boundary. The probe
         // may span the adjacent work item, but remains inside the caller's
         // domain and is itself a certified sign-changing root bracket.
-        bool hasIntervalCoefficients = false;
-        for (const auto& coefficient : polynomial) {
-            hasIntervalCoefficients = hasIntervalCoefficients ||
-                coefficient.lower != coefficient.upper;
-        }
         if (config.allowIntervalCoefficientProbe && hasIntervalCoefficients &&
             !derivativeEnclosure->containsZero()) {
             const long double probeRadius = config.maximumBracketWidth * 0.25L;
