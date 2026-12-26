@@ -1294,3 +1294,36 @@ The proof engine must show, for all admissible `tau` and all `u > 0` in the rema
 4. Keep PR #111 Draft/open/unmerged. No merge, main write, force-push, branch deletion, history rewrite, default probe enablement, or claim of WorldStep acceptance.
 
 This entry records a source/data-flow audit and proposed evidence contract only. No implementation, new test result, CI pass, or owner approval is claimed.
+
+---
+
+## 39. PR #111 — ROOT-ISOLATOR CAPABILITY AUDIT; PARAMETRIC WITNESS NOT CURRENTLY AVAILABLE (2026-12-26, UTC+7)
+
+### 39.1 Exact source reviewed
+- `IntervalRootIsolation.h` blob `d745077a57b001aeb107ea12eba6c0aeb97b6c11`.
+- `IntervalAuthoritativeCCD.h` blob `c3467fd9afe27e034607d78e9239206500f705b6`.
+- `IntervalPolynomial.h` blob `02bf881322dd62adc3d4302e344e9828321137dd`.
+- These are the current PR base implementations already used by PR #111. No source writes were made.
+
+### 39.2 Root-isolator guarantees and limits
+- The isolator recursively subdivides a one-dimensional normalized-time domain, discards intervals whose polynomial enclosure excludes zero, and only returns a bracket after a sign-change plus derivative enclosure excluding zero (or an exact point root with strict monotonicity).
+- It deliberately returns Uncertain for tangencies, unresolved endpoint roots, arithmetic uncertainty and exhausted budgets. Optional interval-coefficient probing still requires strict derivative sign and a certified sign change.
+- `RootIsolationResult` stores only status, scalar lower/upper bracket endpoints and processed-interval count. It does not retain a subdivision proof tree, coefficient dependency witness, symbolic parameter, exact sign witness object, or derivative enclosure as a reusable proof artifact.
+- `IntervalPolynomial` stores five independent coefficient intervals. Horner evaluation is conservative and explicitly accepts dependency overestimation; exact point-sign evaluation is available only when every coefficient is point-valued.
+- The plane CCD forms a normalized-time quadratic from interval clearance, projected velocity and projected acceleration, invokes the same one-dimensional isolator, and returns normalized/physical time intervals plus an impact-state enclosure. It does not return the polynomial, root proof trace or shared time parameter.
+- Consequently, the current root-isolation output cannot by itself support a parametric post-event boundary proof. Extending only the event struct with current bracket values would preserve metadata, not the mathematical correlation required.
+
+### 39.3 Architecture conclusion
+- A sound event-boundary certificate requires a new proof representation, not a boolean or tolerance flag. Minimum viable direction is a parameter-preserving witness that retains the original pre-segment polynomial/kinematics and root bracket, and supports validated reasoning over the shared event-time parameter `tau` and post-event offset `u`.
+- Candidate implementation families to investigate (not selected or approved): Bernstein-form polynomial bounds over a 2D `(tau,u)` domain; Taylor models/affine forms with explicit remainder; or a specialized analytic plane/capsule separation proof that carries `tau` symbolically and proves all admissible cases.
+- Any approach must preserve the one-dimensional root-isolation guarantees and prove the earliest event remains selected. It must not replace interval authority with a representative root or silently assume an exact boundary.
+- The plane scenario is likely the first tractable vertical slice because its signed-distance equation is quadratic and geometry is static. Capsule should remain a separate follow-up because the contact feature and segment projection introduce additional validity conditions.
+
+### 39.4 Next action
+1. Draft a narrow architecture proposal for a plane-only parameter-preserving post-contact witness, including exact proof obligations, data structure, invalidation and fail-closed behavior.
+2. Evaluate whether a closed-form plane proof can establish the boundary relation directly from the signed-distance polynomial and post-response projected velocity without requiring a general 2D polynomial engine.
+3. Build independent mathematical test cases on paper/analytic expressions first; only then create code tests and implementation.
+4. Do not change the capsule path or generic adapters while the plane proof is unresolved. No code changes or test runs were performed in this audit.
+5. Keep PR #111 Draft/open/unmerged and preserve all project governance.
+
+This entry records source capability findings and a proposed plane-first investigation only. No implementation, CI pass, WorldStep acceptance or owner approval is claimed.
