@@ -2634,3 +2634,14 @@ Timestamp: 2026-12-26 16:12 UTC+7. Status: CI run completed FAIL; exact failing 
 - Poll CI #1310 tới conclusion; xác minh Configure/Build/Test và số test trên đúng feature HEAD.
 - Sau CI, bổ sung analytic family có acceleration khác zero nếu công thức adapter cho phép chứng nhận; tiếp đó review PR #111 scope, dependency PR #110 và Unreal/MatchRuntime evidence. C++ CI PASS không đồng nghĩa Unreal/runtime acceptance.
 - PR #111 OPEN / Draft / unmerged; preserve Option A; no merge/main write/force-push/retarget. CI #1309 PASS trên PR synthetic merge checkout; CI #1310 pending trên commit mới.
+
+
+## 99. PR #111 — CI #1310 phát hiện interval-duration regression chưa được chứng nhận; thêm diagnostic test-only (2026-12-26, UTC+7)
+
+- CI #1310 run `51935694170`, job `160574591182`, feature head `1c7080b62555ba55e9ac3092e595932706603c5c`: Configure PASS, Build PASS, Test FAIL (45/46). CTest cho thấy 3 assertion mới của `testPlaneIntervalEventFamilyWithIntervalDuration` fail: coordinator Completed, exactly one response, and ledger closes both horizon extremes. Các test còn lại PASS.
+- CI #1310 job checkout là PR synthetic merge `884610a4589c36c5fdae9b066e138bce28acb646` (merge feature commit `1c7080b...` vào base). Không nhầm SHA checkout với feature head.
+- Đối chiếu code: `queryIntervalSphereAgainstPlane` tạo polynomial trên normalized time [0,1], với hệ số linear/quadratic chứa duration interval; sau đó physical bracket = normalized bracket × duration interval. `advanceIntervalWorldTime` có điều kiện an toàn `eventTimeBracket.upper <= remainingSeconds.lower`. Chưa kết luận đây là root cause; cần diagnostic result status và time ledger từ test để phân biệt Uncertain ở CCD/witness, scheduler/time ledger, response separation hay re-query.
+- Thêm diagnostic tạm thời chỉ trong test mới: in enum status, event count, elapsed và remaining interval. Commit `ce6aba3a5ae097d72cde055b921691569de58ed3`; file blob `a4cb651e3824903e6d48ec08c89b5aa5ca0105b8`. Không thay production code/assertions/policy.
+- CI #1311 run `51935909908`, job `160575273856`, feature head `ce6aba3...`, đang IN_PROGRESS tại lúc ghi: checkout PASS; dependency installation đang chạy; Configure/Build/Test pending. Chờ log diagnostic.
+- Next: poll CI #1311; đọc `INTERVAL_DURATION_DIAG`. Nếu status Uncertain, phân tách từng stage bằng diagnostic tạm thời có kiểm soát; sửa đúng interval propagation hoặc điều chỉnh test oracle nếu test không phản ánh contract. Không thu hẹp enclosure bằng midpoint, không bỏ interval-duration support, không nới strict witness/fail-closed. Sau diagnosis, xóa mọi diagnostic và chạy CI lại trên clean HEAD.
+- PR #111 vẫn OPEN / Draft / unmerged; Option A interval-authoritative giữ nguyên. C++ test PASS không thay Unreal/runtime acceptance.
