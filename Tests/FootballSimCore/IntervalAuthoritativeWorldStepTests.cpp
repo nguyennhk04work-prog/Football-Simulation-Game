@@ -385,6 +385,19 @@ void testFirstCapsuleImpactCreatesCandidateAtSecondCapsule() {
            "second capsule is not a candidate on the initial incoming trajectory");
 
     const auto result = stepIntervalAuthoritativeWorld(input);
+    if (result.status != IntervalWorldStepStatus::Completed ||
+        result.events.size() != 2) {
+        std::cerr << "DIAG capsule re-query status="
+                  << static_cast<int>(result.status)
+                  << " events=" << result.events.size()
+                  << " initialSecondQuery="
+                  << static_cast<int>(initialSecondQuery.query.status) << '\\n';
+        for (const auto& event : result.events) {
+            std::cerr << "DIAG committed collider=" << event.candidate.otherBodyId
+                      << " time=[" << event.absoluteTimeSeconds.lower
+                      << "," << event.absoluteTimeSeconds.upper << "]\\n";
+        }
+    }
     expect(result.status == IntervalWorldStepStatus::Completed,
            "first capsule response is followed by a certified second-capsule impact");
     expect(result.events.size() == 2,
