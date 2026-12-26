@@ -69,6 +69,11 @@ using IntervalPolynomial = std::array<NumericInterval, 5>;
     IntervalPolynomial derivative{};
     derivative[0] = {0.0L, 0.0L};
     for (std::size_t i = 1; i < coefficients.size(); ++i) {
+        if (coefficients[i].lower == 0.0L &&
+            coefficients[i].upper == 0.0L) {
+            derivative[i - 1] = {0.0L, 0.0L};
+            continue;
+        }
         const NumericInterval multiplier{static_cast<long double>(i),
                                          static_cast<long double>(i)};
         const auto scaled = intervalMultiply(coefficients[i], multiplier);
