@@ -702,3 +702,37 @@ END OF UPDATE — 2026-12-26
 This update records diagnostic instrumentation and a queued CI run only. It does not claim that the diagnostic run passed or that the post-contact cause has yet been directly confirmed by runtime output.
 
 END OF UPDATE — 2026-12-26
+
+
+---
+
+## 22. PR #111 — FINAL DIAGNOSTIC CI #1244 ANALYSIS (2026-12-26, UTC+7)
+
+### 22.1 Verified run and repository state
+- Re-read continuity rules and the complete canonical handoff before continuing; re-checked live PR #111.
+- PR #111 remains OPEN / Draft / unmerged. Base branch/SHA: `work/ccd-repeated-contact-worldstep-contract-20261226` / `95f5b3fabd366ce18e6f5867755a3cb45486fdd3`. Head branch/SHA remains `work/ccd-interval-worldstep-coordinator-20261226` / `3933b3bf89e713c5267e697816f0c5fd70fb1078`.
+- Workflow run #1244 (ID `51914562792`) completed with failure on the exact head SHA above. Configure and Build passed. CTest: 45/46 passed; only `interval_authoritative_worldstep_tests` failed. Job ID `160507332505`.
+- This is a test/runtime contract failure, not a compiler or diagnostic-build failure. No production source/header or PR branch was changed during this analysis.
+
+### 22.2 Runtime diagnostics — capsule
+Exact output: `worldStatus=2 events=0 elapsed=[0,0] remaining=[1,1] adapterStatus=2 toiStatus=2 feature=3 initialOverlap=0`.
+- The world and collider adapter status value 2 map to Uncertain; the raw capsule TOI status value 2 also maps to RootIsolationStatus::Uncertain. Feature value 3 maps to CapsuleFeatureRegion::Uncertain.
+- The coordinator did not commit an event and did not advance time. Therefore this is not a post-impact capsule separation issue: the initial full-horizon capsule query is already unresolved.
+- Source inspection confirms the initial strict-overlap/tangency gate is passed (otherwise the diagnostic's feature would reflect the initial feature or the initial-overlap flag would identify strict overlap). The subsequent `isolateEarliestIntervalSphereCapsuleFeatureRoot` path can return Uncertain if any feature polynomial's earliest root bracket cannot be certified wholly within its matching CapA/Body/CapB region, or if candidate root brackets overlap. The current diagnostic prints only the aggregate feature, not each feature-root status/bracket, so the exact sub-branch remains unverified.
+- Important: do not assume this is a separation-certificate case. The next diagnostic should expose each of the three feature-root statuses/brackets and the feature classification of each bracket, with no production behavior change.
+
+### 22.3 Runtime diagnostics — plane
+Exact output: `worldStatus=2 events=1 elapsed=[0.75,0.75] remaining=[0.25,0.25] adapterStatus=2`.
+- The first plane impact was successfully selected and committed at 0.75s. The post-impact state is at the contact boundary; the remaining 0.25s query sees clearance containing zero and correctly returns Uncertain under the current plane adapter contract.
+- This is the expected fail-closed tangency behavior, not evidence that the plane adapter is malfunctioning. The coordinator currently has no collider-scoped post-contact separation proof to discharge this exact plane query.
+
+### 22.4 Corrected investigation split / next actions
+1. Treat the capsule blocker and plane blocker as two distinct problems. Do not apply the plane post-contact certificate theory to the capsule's initial query failure.
+2. For capsule, add narrowly scoped test diagnostics for CapA/Body/CapB polynomial root statuses, root brackets, and feature-domain classifications; retain all three feature results. Do not weaken root isolation or skip invalid earliest roots without a proof preserving earliest-hit ordering.
+3. For plane, continue formalizing a coordinator-scoped, exact-collider, exact-horizon post-contact separation certificate; prove it with outward interval arithmetic and adversarial acceleration/re-contact tests before implementation.
+4. Preserve adapter-wide initial tangency/overlap => Uncertain, full re-query of all other colliders, Option A interval-authoritative rules, and fail-closed behavior.
+5. Keep PR #111 Draft/open/unmerged. Do not merge or write to main.
+
+This entry records confirmed runtime diagnostics and a corrected work split only. It does not claim passing tests, a completed certificate, or owner approval of new implementation semantics.
+
+END OF UPDATE — 2026-12-26
