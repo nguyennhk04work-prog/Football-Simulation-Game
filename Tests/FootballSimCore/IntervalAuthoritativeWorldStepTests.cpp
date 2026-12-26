@@ -383,6 +383,16 @@ void testPlaneIntervalEventFamilyWithIntervalDuration() {
         {0.0L, 0.0L}
     }};
 
+    const auto intervalQuery = queryIntervalSpherePlaneColliderCandidate(
+        1,  90, ball, input.planes[0].plane, input.durationSeconds);
+    const auto lowerQuery = queryIntervalSpherePlaneColliderCandidate(
+        1, 90, ball, input.planes[0].plane, {1.0L, 1.0L});
+    const auto upperQuery = queryIntervalSpherePlaneColliderCandidate(
+        1, 90, ball, input.planes[0].plane, {1.1L, 1.1L});
+    std::cerr << "INTERVAL_DURATION_QUERY interval="
+              << static_cast<int>(intervalQuery.query.status)
+              << " lower=" << static_cast<int>(lowerQuery.query.status)
+              << " upper=" << static_cast<int>(upperQuery.query.status) << '\\n';
     const auto result = stepIntervalAuthoritativeWorld(input);
     std::cerr << "INTERVAL_DURATION_DIAG status="
               << static_cast<int>(result.status)
