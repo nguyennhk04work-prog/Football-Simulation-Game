@@ -338,7 +338,7 @@ void testPlaneRootWitnessStrictSignAndAdversarialBindings() {
     auto wrongPlane = plane;
     wrongPlane.offset = {0.1L, 0.1L};
     expect(!interval_world_step_detail::validatePlaneRootWitness(
-               witness, candidate, 1, 90, wrongPlane),
+               witness, candidate, 1, 90, wrongPlane, {1.0L, 1.0L}),
            "plane witness rejects a changed plane snapshot");
 
     auto wrongDerivative = witness;
