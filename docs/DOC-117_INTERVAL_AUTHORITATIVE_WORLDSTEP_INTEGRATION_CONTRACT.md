@@ -32,13 +32,13 @@ This is a semantic integration gap, not a CI/build failure.
 - `advanceIntervalAuthoritativeBody` propagates free-flight position and velocity while preserving the interval state.
 - `IntervalAuthoritativeCollisionTransition` applies an interval-enclosed normal impulse and now has a prototype Coulomb-friction transition for two interval body states. Static/dynamic clamp selection is fail-closed when branch enclosures overlap.
 - `CertifiedCollisionResponse` contains interval normal and friction response utilities.
-- Certified sphere-plane CCD can return TOI brackets and interval impact state. Sphere-capsule currently has a conservative contact-geometry helper for proven cap/body feature regions only; it does **not** provide a capsule time-of-impact query.
+- Certified sphere-plane CCD can return TOI brackets and interval impact state. A separate `queryCertifiedAcceleratedSphereAgainstTranslatingCapsule` query also exists, but it accepts scalar initial body/capsule state and returns a legacy scalar contact representation alongside an interval TOI bracket and optional interval geometry. It is therefore a scalar-input / interval-hybrid query, **not** an interval-authoritative capsule CCD boundary. The newer `encloseSphereCapsuleContactGeometry` helper encloses contact geometry only for proven cap/body feature regions; it does not itself find TOI.
 - Existing tests validate these pieces in isolation.
 
 ### 2.2 Not yet provided
 
 1. **No interval-authoritative WorldStep state.** `WorldStepInput/Result` and `WorldPlayerBody` still expose scalar `Vec3`, scalar velocities and scalar capsule endpoints.
-2. **No interval CCD input boundary.** The current certified CCD query entry points accept scalar initial state and scalar acceleration/velocity. A prior interval state cannot be fed into the next query without an enclosure-aware query API.
+2. **No interval CCD input boundary.** The current certified sphere-plane and sphere-capsule query entry points accept scalar initial state and scalar acceleration/velocity. The capsule query can produce a TOI bracket, but it also computes a representative scalar contact geometry; a prior interval state cannot be fed into the next query without an enclosure-aware query API.
 3. **No interval contact scheduler.** Event ordering currently uses TOI bounds for conservative ordering, but the selected operational contact time is still a scalar representative.
 4. **No complete interval contact transition.** The isolated body transition covers normal impulse only. It does not perform friction, positional correction, capsule/player state transition, or chained contact propagation.
 5. **No interval event/result contract.** `WorldContactEvent` and `WorldStepResult` publish scalar times, contact geometry and body state. A nominal view may be useful for presentation, but cannot be fed back into authoritative simulation.
@@ -86,7 +86,7 @@ The interval scheduler must also prove when two TOI brackets are ordered, disjoi
 ### Slice B — enclosure-aware CCD
 
 - [x] Prototype sphere-plane query accepting interval initial positions/velocities/accelerations and returning interval TOI plus impact-state enclosure.
-- [ ] Add interval moving-capsule time-of-impact query. A sphere-capsule contact-geometry helper exists, but it is not a CCD query and is not yet connected to interval impact-time advancement.
+- [ ] Add interval moving-capsule time-of-impact query accepting interval-authoritative sphere and capsule state. The existing scalar-input certified capsule query is not sufficient: it retains a scalar contact projection/normal/point, and its interval geometry helper is not a replacement for interval-input TOI.
 - Gate: analytic containment tests for plane, capsule body and end caps; ambiguous feature transitions fail closed.
 
 ### Slice C — one-contact interval transition
@@ -119,7 +119,7 @@ The interval scheduler must also prove when two TOI brackets are ordered, disjoi
 
 Do not wire the current isolated prototypes into scalar WorldStep. Do not replace the midpoint with the lower endpoint, upper endpoint, or an arbitrary tolerance. Do not claim certification based on the current scalar loop.
 
-Slice A now exists; sphere-plane CCD and isolated normal/friction response prototypes have also been added. The next code change should develop certified sphere-capsule TOI for provable feature regions, then connect a proven interval TOI to interval advancement and one-contact response without adding a repeated-contact scheduler prematurely. If a slice cannot prove its enclosure contract, it must return uncertainty and leave authoritative state unchanged.
+Slice A now exists; sphere-plane interval-input CCD, a scalar-input certified capsule TOI query with interval TOI bracketing, sphere-capsule interval contact geometry, and isolated normal/friction response prototypes have also been added. The next code change should develop interval-input sphere-capsule TOI for provable feature regions, then connect a proven interval TOI to interval advancement and one-contact response without adding a repeated-contact scheduler prematurely. If a slice cannot prove its enclosure contract, it must return uncertainty and leave authoritative state unchanged.
 
 ## 7. Acceptance checklist
 
