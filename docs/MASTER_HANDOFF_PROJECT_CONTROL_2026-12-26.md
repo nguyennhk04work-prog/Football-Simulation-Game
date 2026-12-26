@@ -1236,3 +1236,61 @@ For the static plane, use the plane equation and its normal/offset directly wher
 5. Keep PR #111 Draft/open/unmerged and preserve all Option A/governance restrictions.
 
 This entry records a source audit and a stricter proof obligation. It explicitly narrows the proposed certificate; no code change, passing test, certificate implementation or acceptance is claimed.
+
+---
+
+## 38. PR #111 — EVENT-WITNESS DATA-FLOW AUDIT; PARAMETRIC TIME CORRELATION REQUIRED (2026-12-26, UTC+7)
+
+### 38.1 Live state rechecked
+- Re-read the full Continuity Rules (blob `caa9dbcbecd40e6c4157661de5a565aeffdc57f5`) and full Master Handoff before work.
+- PR #111 remains OPEN / Draft / unmerged; base `work/ccd-repeated-contact-worldstep-contract-20261226` at `95f5b3fabd366ce18e6f5867755a3cb45486fdd3`; head `work/ccd-interval-worldstep-coordinator-20261226` at `0263e207186366e74092f3bf0c44b4e08be7c811`.
+- Exact-head workflow lookup returned only run #1254 / ID `51917446936`, completed FAILURE. Its previously inspected job log establishes Configure PASS, Build PASS, CTest 45/46 with only `interval_authoritative_worldstep_tests` failing. No new run for this exact SHA was found.
+
+### 38.2 Exact current-head event data flow
+Inspected current PR-head source:
+- `IntervalAuthoritativeWorldStep.h` blob `23227222fc513b4266088c2d698924de3dc1a125`.
+- `IntervalContactEventScheduler.h` blob `12211cf7157e0cfefd5a14f92221daeb1b196cf3`.
+- `IntervalSphereCapsuleCCD.h` blob `809deaf777a420b4babb39b773462a524522be00`.
+- `IntervalSphereCapsuleCandidateAdapter.h` blob `19ca9613103fbcaae3a6911c36cd59cd44202999`.
+- `IntervalSpherePlaneCandidateAdapter.h` blob `8984890a6ffd35df2e7f07e47714ed3ff611a82c`.
+- `IntervalAuthoritativeBodyState.h` blob `c75c912ceb86bb42eb0a2fe0038ba37808fe5355`.
+- `IntervalAuthoritativeCollisionTransition.h` blob `89b539301242962d92733efb49136a1e9fb1144e`.
+- `IntervalWorldContactTransaction.h` blob `5871a30bc24a9e9133155dbd3ce665ae2f1b1412`.
+- `IntervalStaticPlaneContactTransaction.h` blob `ade1bf292b63636086f62141c252ad8b9ff48286`.
+- `IntervalWorldTimeAccounting.h` blob `562531045aa34fe1c8661faa5be7218996f8e6f1`.
+- `IntervalWorldStateAdvance.h` blob `6cc27b0ac9d056116232f62292d5f6116f258688`.
+
+### 38.3 Confirmed evidence loss and why a simple event object is insufficient
+- Capsule TOI query initially has a normalized root bracket, selected feature, and per-feature root diagnostics. `encloseIntervalSphereCapsuleImpact` converts that into a physical-time bracket, impact-state enclosure, endpoint enclosures and contact geometry. The candidate adapter then exposes the impact enclosure but does not retain the full TOI/root witness or original pre-segment state as an event-bound proof object.
+- Plane candidate adapter exposes the candidate time, impact state and contact geometry; the common scheduler candidate itself carries only time bracket, ball ID, collider ID and target.
+- The scheduler selects only a strictly earliest candidate interval and returns that reduced candidate. It does not return a typed link to the exact originating query witness.
+- The coordinator advances the pre-event bodies over the selected time interval, applies the response to interval velocity enclosures, then records only candidate/contact/impulse/absolute-time in `IntervalWorldStepEvent`. The original pre-event state and the query's root/contact proof are not retained in the committed event.
+- The interval world-time ledger correctly tracks elapsed/remaining enclosures, but these interval boxes do not preserve the dependency on one shared unknown event time `tau`. Independently propagating a state over `[tau_lo,tau_hi]`, then applying an interval response and restarting a new local time interval, over-approximates combinations that may not correspond to one physical trajectory.
+- Therefore a certificate made only from the current post-response body box, event time interval and contact-normal box cannot soundly infer an exact contact boundary. The observed small-negative capsule clearance must not be clamped or treated as zero.
+
+### 38.4 Refined architecture proposal — DESIGN ONLY
+If event-boundary proof is pursued, preserve a typed witness from candidate generation through scheduler selection and event commit. Minimum logical contents:
+1. Stable collider identity/type and free-flight segment identity.
+2. Exact pre-segment authoritative state enclosures for ball and relevant dynamic collider body; exact static geometry or capsule endpoint/translation model.
+3. The original normalized root bracket and physical-time mapping, with root-isolation status and selected capsule feature (plus proof that the full bracket lies in that feature domain); for plane, the signed-distance root witness and plane identity.
+4. The contact geometry enclosure derived from that same witness, plus the response transition inputs and resulting post-response velocity enclosure.
+5. A shared symbolic/event-time parameter `tau` (not just a copied interval) linking pre-impact propagation, contact equation, response and post-impact trajectory. The proof must quantify over every admissible `tau` in the bracket and every positive post-contact offset `u` in the remaining horizon, or provide an equivalent validated parametric enclosure.
+6. A binding to the exact remaining-horizon enclosure and invalidation/version token for every participating state/geometry/motion input.
+
+The proof engine must show, for all admissible `tau` and all `u > 0` in the remaining segment, strict positive separation using outward-safe arithmetic. For capsule, it must also prove the selected feature/contact frame and rigid common translation assumptions remain valid. For plane, it must use the plane's signed-distance equation directly. If the current interval polynomial/root isolation cannot provide a parametric witness, a new validated representation (e.g. a parameter-preserving polynomial/Bernstein enclosure over `tau,u`) is a separate design/implementation task; do not substitute independent interval boxes and claim correlation.
+
+### 38.5 Focused proof tests required before coordinator integration
+- Witness identity: a candidate selected by the scheduler must retain the exact originating collider query witness; mismatched collider/segment IDs reject.
+- Root witness: a capsule bracket must be wholly feature-valid; a plane bracket must be tied to its exact signed-distance function.
+- Parameter preservation: the same `tau` must be used in pre-impact position, contact relation and post-impact continuation; deliberately decorrelated intervals must fail closed.
+- Boundary rejection: current observed clearance enclosure with a negative lower bound is rejected absent a separate event-boundary proof.
+- Separation proof: positive derivative over the full post-event horizon accepted only when boundary relation is certified; zero/negative derivative, uncertain normal, possible re-contact or feature ambiguity rejected.
+- Invalidation: any changed state, collider geometry, response result, segment identity or remaining horizon invalidates the witness/certificate.
+
+### 38.6 Next action and governance
+1. Determine whether the existing root isolator's internal proof result can be extended to retain a validated parametric root witness without changing the approved Option A semantics. Inspect root-isolation internals and plane TOI internals next.
+2. If not, produce a narrowly scoped architecture decision proposal for a parameter-preserving witness; do not implement a shortcut.
+3. Keep all current tests and failure diagnostics. No code changes were made in this audit.
+4. Keep PR #111 Draft/open/unmerged. No merge, main write, force-push, branch deletion, history rewrite, default probe enablement, or claim of WorldStep acceptance.
+
+This entry records a source/data-flow audit and proposed evidence contract only. No implementation, new test result, CI pass, or owner approval is claimed.
