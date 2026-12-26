@@ -2574,3 +2574,11 @@ Timestamp: 2026-12-26 16:12 UTC+7. Status: CI run completed FAIL; exact failing 
 - PR #111 vẫn OPEN / Draft / unmerged. Không merge, không sửa main, không force-push, không retarget.
 - Next: poll Actions exact HEAD `1600eed...`; xác nhận Build và toàn bộ Test. Nếu fail, dùng log để phân tích assertion cụ thể, không thay oracle bằng midpoint hay làm yếu chứng nhận. Nếu pass, review event-family coverage tiếp theo (duration/acceleration boundary) trước khi xác định đủ acceptance.
 - Status: CI #1305 PASS trên cleanup HEAD `71b087d...`; CI #1306 FAIL do sai expected analytic event time trong test mới; test oracle đã sửa trên `1600eed...`; CI pending; full coordinator acceptance NOT GRANTED.
+
+
+## 95. PR #111 — CI #1307 đã được tạo cho test oracle đã sửa (2026-12-26, UTC+7)
+
+- GitHub Actions tạo CI #1307 trên exact HEAD `1600eed576934e7575d66209ffbb3b4c0da45c20`: run `51934687607`, job `160571459474`, event `pull_request`, workflow `C++ Simulation Core`.
+- Poll mới nhất: run IN_PROGRESS; Set up job và checkout PASS; Install numerical dependency IN_PROGRESS; Configure, Build, Test PENDING.
+- Đây là CI đầu tiên kiểm thử oracle đã sửa; CI #1306 failure trên commit cha `76b121e...` vẫn được giữ làm lịch sử, không bị ghi đè hay diễn giải thành PASS.
+- Next: poll CI #1307 tới conclusion; kiểm tra toàn bộ 46 CTest, đặc biệt `interval_authoritative_worldstep_tests`. PR #111 OPEN / Draft / unmerged; không merge/main write/force-push/retarget.
