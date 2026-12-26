@@ -1,4 +1,4 @@
-#include "FootballSimCore/IntervalSphereCapsuleRootIsolation.h"
+#include "FootballSimCore/IntervalSphereCapsuleCCD.h"
 
 #include <iostream>
 #include <string_view>
