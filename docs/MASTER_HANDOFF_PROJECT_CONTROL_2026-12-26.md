@@ -3468,3 +3468,47 @@ Date: 2026-12-26 (UTC+7)
 - Session 07 owns all local Visual Studio/Unreal execution and log preservation. Project Control must not duplicate local actions or claim a result before receiving and reviewing Session 07's evidence.
 - No permission is granted to change source code, Boost, Unreal Engine, Visual Studio, extensions, project settings, PR state, or repository branches as part of this build approval.
 
+
+
+## Section 160 — Gate 1B one-time Unreal Engine 5.9 build attempt completed; FootballSim failed
+
+Date: 2026-12-26 (UTC+7)
+
+### Session 07 report — USER-REPORTED local execution
+
+- Session 07 reports that the single owner-authorized Visual Studio Build attempt was run at 23:54 on branch `integration/gameplay-runtime-reconcile-20261224`, local checkout commit `615495a15ac356f9ed145169a85cb9e97fb1cbc7`.
+- Reported selected configuration: `Development_Editor x64`; UBT target `FootballSimEditor Win64 Development`.
+- Reported solution summary: 0 successful, 9 failed, 68 up-to-date, 1 skipped; elapsed 10,746 seconds.
+- FootballSim failed during UnrealBuildTool Module Rules processing with the VisualStudioTools missing/wrong ModuleRules type error in UE5Rules.
+- Reported UBT result: `Failed (RulesError)`; MSBuild error MSB3073; Build.bat exited with code 8.
+- Session 07 reports that the failure occurred before ordinary FootballSim C++ compilation.
+- Other solution project failures were also reported (UnrealCanvasApp, DotNetPerforceLib, EventLoopUnitTests, IoStoreOnDemandTests, ChaosTestHarness, LiveLinkHub). Their relationship to the FootballSim RulesError is unverified and they must be triaged separately.
+- Session 07 reports saving two log copies: `Gate1B_Build_20261226_2354_FootballSim.txt` and `Gate1B_Build_20261226_2354_UBT.txt`. Their byte-level contents and completeness have not yet been independently inspected by Project Control. Multiple UBT processes may complicate attribution of the shared UBT log; correlate timestamps, command lines, target, process and final result before relying on it as a per-target trace.
+- Session 07 reports no second Build, Clean, Rebuild, source edit, extension/configuration change, commit, main change, or PR #54/#61 action.
+
+### Project Control assessment
+
+- Gate 1B is CLOSED as an execution attempt and recorded as TECHNICAL FAILURE; it is not a PASS.
+- The owner-authorized one-attempt allowance is consumed. No further Build, Rebuild, Clean, standalone UBT diagnostic execution, or retry is authorized by Section 159.
+- The reported VisualStudioTools RulesError is the primary FootballSim blocker. The exact cause is NOT YET ESTABLISHED. Do not attribute it conclusively to FootballSimEditor.Target.cs, the Unreal Integration Tool, an Engine installation defect, or a plugin until the Rules assembly, plugin/module discovery and exact source of the VisualStudioTools rule reference are inspected.
+- PR #61 remains unmerged and must not be changed as part of diagnosis. No source changes or PR state changes are authorized.
+
+### Next authorized work — read-only diagnosis only
+
+Session 07 may perform read-only inspection and report:
+1. Verify both saved log copies exist, their sizes/timestamps, and their first/last sections. Extract the exact FootballSim UBT command, first RulesError occurrence, stack trace, process/timestamp correlation and final exit code. Do not start UBT again.
+2. Inspect the installed UE 5.9 Engine's existing plugin descriptors and Build.cs/Target.cs/Rules assembly references for the exact module/rule name VisualStudioTools. Identify which file or plugin requests it, where it is expected to be discovered, and whether the matching source/rules type exists in this Engine installation.
+3. Inspect the generated solution/project metadata and current Visual Studio Unreal Integration Tool/extension installation state without changing it. Record exact versions, scope and paths using read-only UI/details.
+4. Compare the current local Source/FootballSimEditor.Target.cs and relevant project files against exact repository commit `615495a15ac356f9ed145169a85cb9e97fb1cbc7`; report any local divergence without modifying files.
+5. Separate the FootballSim root failure from the six other reported project failures. Do not infer causation from the aggregate Visual Studio error count.
+
+### Prohibited until a new explicit owner approval
+
+- No Build, Rebuild, Clean, UBT/UHT invocation, Editor launch intended as a diagnostic, or retry.
+- No source/config/Engine/Boost/Visual Studio/extension/plugin installation or removal, scope change, generated-file cleanup, or environment-variable change.
+- No PR merge, PR status change, branch retarget, main change, or source commit.
+- After the read-only report, Project Control will review the evidence and propose a specific remediation. A new build attempt requires a separate explicit owner approval.
+
+### Evidence status
+
+This section records the Session 07 report as USER-REPORTED. The named local log files have not been uploaded into the repository or independently read by Project Control in this update. Do not describe the underlying logs as independently verified until their contents are provided and reviewed.
