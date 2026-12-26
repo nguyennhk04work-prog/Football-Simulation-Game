@@ -3181,3 +3181,27 @@ Timestamp: 2026-12-26 16:12 UTC+7. Status: CI run completed FAIL; exact failing 
 - **Không có căn cứ để tuyên bố DOC-120 Section 10 đã hoàn tất.** CI #1348 PASS 46/46 vẫn là bằng chứng C++ CI trên exact HEAD, không lấp các khoảng trống test trên.
 - PR #111 nên tiếp tục OPEN / Draft / unmerged trong lúc hoàn thiện coverage. Không thay đổi source, PR metadata, draft state hoặc merge state trong audit này.
 - Next: bổ sung test theo các khoảng trống ưu tiên cao: mixed capsule+plane candidate competition; overlapping/touching brackets; injected Uncertain/identity completeness; full re-query assertions; moving capsule endpoints/multiple bodies; rollback failure matrix; repeated zero-time sequence; static-plane/body separation. Mỗi test phải giữ nguyên fail-closed semantics và được chạy CI trên exact new HEAD. Sau đó mới đánh giá PR #111 readiness; Unreal Gate 1 vẫn là gate độc lập.
+
+
+## 149. PR #108 và #109 — dependency review sau DOC-120 audit (2026-12-26, UTC+7)
+
+### PR #108 — interval sphere/plane candidate adapter
+- GitHub xác nhận PR #108 OPEN, Draft, unmerged; head `0e35c9ca7575e2ea87b90ba83072d7366a8f1186`, base là PR #107 head `3efb1d7e5944cba809752343e30cefe941bd92ac`. CI run exact SHA `51909604117` đã được ghi ở Section 147: completed/success.
+- Scope thực tế khớp PR body: chỉ thêm static-plane candidate adapter, CMake test target và test riêng. Adapter map certified NoHit -> NoHit; Hit chỉ khi impact và contact geometry có; initial overlap/unresolved -> Uncertain; giữ plane ID và StaticPlane target.
+- Test hiện hữu: certified hit/physical-time enclosure/contact normal + point; certified NoHit; initial overlap uncertainty; ball/plane ID invalid; adapter hit + miss đi qua common aggregator/scheduler và chọn StaticPlane.
+- Giới hạn: test aggregation trong PR #108 chủ yếu dùng hai query của static plane; không chứng minh mixed capsule+plane competition, overlapping/touching brackets, hoặc full WorldStep. PR body ghi rõ đây không phải response transaction hay repeated-contact coordinator.
+- Đánh giá: adapter scope có test phù hợp với phần việc riêng; không có cơ sở để mở rộng claim sang tích hợp gameplay.
+
+### PR #109 — transactional static-plane contact response
+- GitHub xác nhận PR #109 OPEN, Draft, unmerged; head `d032aec087fb6f7eedb3ad6d2ca00623489b661a`, base PR #108 head `0e35c9ca7575e2ea87b90ba83072d7366a8f1186`. CI run exact SHA `51909705007` đã được ghi ở Section 147: completed/success.
+- Scope thực tế: static-plane contact transaction dùng local zero-inverse-mass proxy chỉ trong phép tính; chỉ ball được ghi lại vào body collection. Plane không được insert/commit thành dynamic body. Uncertain/invalid giữ nguyên world đầu vào.
+- Test hiện hữu: elastic bounce và impulse; unrelated body unchanged; separating contact -> NoImpulse; ambiguous normal speed -> Uncertain và rollback; missing/same identity và duplicate world body ID bị từ chối.
+- Giới hạn: đây là transaction đơn lẻ, nhận contact geometry đã có; không tự query CCD, không schedule event, không record event, không điều phối repeated-contact loop. Những việc đó được giao cho PR #111 và DOC-120.
+- Đánh giá: bằng chứng unit-level phù hợp với adapter/transaction scope. Chưa phải bằng chứng tích hợp chung giữa capsule và plane trong một WorldStep; cũng không thay thế các test coverage còn thiếu ở Section 148.
+
+### Dependency stack readiness
+- PR #108 và #109 có exact-head C++ CI success, và code/test scope tương đối khớp mô tả từng PR.
+- PR #110 là design contract, không phải implementation, không có code CI được ghi nhận.
+- PR #111 có exact-head C++ CI success nhưng DOC-120 Section 10 chưa được chứng minh đầy đủ theo Section 148.
+- Vì vậy toàn stack #107 → #108 → #109 → #110 → #111 **chưa đủ điều kiện để tuyên bố tích hợp/acceptance hoàn tất**. Tất cả trạng thái PR giữ nguyên; không merge, không đổi Draft, không retarget, không sửa source trong lượt review này.
+- Next: giải quyết các test gap ở PR #111 trên một nhánh/commit mới theo quy trình đã duyệt, chạy CI exact HEAD, rồi mới đánh giá review readiness. Sau khi C++ stack đạt gate, tiến hành Unreal Gate 1 riêng: chỉ đổi Integration Tool Engine scope → Project scope nếu UI đang dùng có lựa chọn hỗ trợ, ghi trạng thái ban đầu/khả năng hoàn nguyên, và chỉ chạy đúng một lần `Development_Editor x64`. Không suy diễn Unreal PASS từ C++ CI.
