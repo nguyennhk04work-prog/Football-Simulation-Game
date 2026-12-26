@@ -1,0 +1,143 @@
+#pragma once
+
+#include "FootballSimCore/IntervalSphereCapsuleRootIsolation.h"
+
+namespace footballsim::detail {
+
+struct IntervalSphereCapsuleToiResult {
+    RootIsolationStatus status{RootIsolationStatus::Uncertain};
+    CapsuleFeatureRegion feature{CapsuleFeatureRegion::Uncertain};
+    NumericInterval normalizedTimeBracket{};
+    bool initialOverlap{false};
+    IntervalSphereCapsuleRootResult featureRoots{};
+};
+
+// Interval-input sphere-versus-translating-capsule TOI query. The capsule
+// endpoints share one translation velocity; rotation, deformation and
+// independent endpoint motion are outside this query's supported model.
+//
+// Initial state is classified independently before searching future roots:
+// strict separation proceeds to root isolation, strict overlap reports t=0,
+// while tangency or a feature-boundary ambiguity fails closed as Uncertain.
+// Every future candidate retains its certified normalized-time bracket.
+[[nodiscard]] inline IntervalSphereCapsuleToiResult
+queryIntervalSphereCapsuleToi(
+    const IntervalAuthoritativeBodyState& sphere,
+    const IntervalVector3& capsuleStart,
+    const IntervalVector3& capsuleEnd,
+    const IntervalVector3& capsuleTranslationVelocity,
+    const NumericInterval& capsuleRadius,
+    const NumericInterval& durationSeconds,
+    const RootIsolationConfig& config = {}) {
+    if (!intervalEnvironmentSupported()) {
+        return {RootIsolationStatus::Uncertain};
+    }
+    if (!sphere.isValid() || !capsuleStart.isValid() ||
+        !capsuleEnd.isValid() || !capsuleTranslationVelocity.isValid() ||
+        !capsuleRadius.isValid() || capsuleRadius.lower <= 0.0L ||
+        !durationSeconds.isValid() || durationSeconds.lower < 0.0L) {
+        return {RootIsolationStatus::InvalidInput};
+    }
+
+    const auto polynomials = buildIntervalSphereCapsuleFeaturePolynomials(
+        sphere, capsuleStart, capsuleEnd, capsuleTranslationVelocity,
+        capsuleRadius, durationSeconds);
+    if (!polynomials) return {RootIsolationStatus::Uncertain};
+    if (polynomials->segmentLengthSquared.lower <= 0.0L) {
+        return {RootIsolationStatus::Uncertain};
+    }
+
+    const NumericInterval initialTime{0.0L, 0.0L};
+    const CapsuleFeatureRegion initialFeature =
+        classifyCapsuleFeatureOverBracket(*polynomials, initialTime);
+    if (initialFeature == CapsuleFeatureRegion::Uncertain) {
+        return {RootIsolationStatus::Uncertain};
+    }
+
+    const IntervalPolynomial* initialEquation = nullptr;
+    switch (initialFeature) {
+        case CapsuleFeatureRegion::CapA: initialEquation = &polynomials->capA; break;
+        case CapsuleFeatureRegion::Body: initialEquation = &polynomials->body; break;
+        case CapsuleFeatureRegion::CapB: initialEquation = &polynomials->capB; break;
+        case CapsuleFeatureRegion::Uncertain: break;
+    }
+    if (initialEquation == nullptr) return {RootIsolationStatus::Uncertain};
+
+    const auto initialClearance =
+        evaluatePolynomialInterval(*initialEquation, initialTime);
+    if (!initialClearance) return {RootIsolationStatus::Uncertain};
+    if (initialClearance->upper < 0.0L) {
+        IntervalSphereCapsuleRootResult roots{};
+        roots.status = RootIsolationStatus::RootBracket;
+        roots.feature = initialFeature;
+        roots.normalizedTimeBracket = initialTime;
+        return {RootIsolationStatus::RootBracket, initialFeature,
+                initialTime, true, roots};
+    }
+    if (initialClearance->lower <= 0.0L) {
+        return {RootIsolationStatus::Uncertain};
+    }
+
+    const auto roots = isolateEarliestIntervalSphereCapsuleFeatureRoot(
+        *polynomials, {0.0L, 1.0L}, config);
+    if (roots.status != RootIsolationStatus::RootBracket) {
+        return {roots.status, CapsuleFeatureRegion::Uncertain,
+                roots.normalizedTimeBracket, false, roots};
+    }
+    return {RootIsolationStatus::RootBracket, roots.feature,
+            roots.normalizedTimeBracket, false, roots};
+}
+
+
+struct IntervalSphereCapsuleImpactEnclosure {
+    RootIsolationStatus status{RootIsolationStatus::Uncertain};
+    NumericInterval physicalTimeBracket{};
+    IntervalAuthoritativeBodyState sphereAtImpact{};
+    IntervalVector3 capsuleStartAtImpact{};
+    IntervalVector3 capsuleEndAtImpact{};
+    IntervalContactGeometry contact{};
+};
+
+// Propagates all participants over the complete certified TOI bracket.
+// No representative time is selected; unresolved contact geometry fails closed.
+[[nodiscard]] inline IntervalSphereCapsuleImpactEnclosure
+encloseIntervalSphereCapsuleImpact(
+    const IntervalAuthoritativeBodyState& sphere,
+    const IntervalVector3& capsuleStart,
+    const IntervalVector3& capsuleEnd,
+    const IntervalVector3& capsuleTranslationVelocity,
+    const NumericInterval& capsuleRadius,
+    const NumericInterval& durationSeconds,
+    const IntervalSphereCapsuleToiResult& toi) noexcept {
+    if (toi.status != RootIsolationStatus::RootBracket ||
+        toi.feature == CapsuleFeatureRegion::Uncertain ||
+        !sphere.isValid() || !capsuleStart.isValid() ||
+        !capsuleEnd.isValid() || !capsuleTranslationVelocity.isValid() ||
+        !capsuleRadius.isValid() || capsuleRadius.lower <= 0.0L ||
+        !durationSeconds.isValid() || durationSeconds.lower < 0.0L ||
+        !toi.normalizedTimeBracket.isValid() ||
+        toi.normalizedTimeBracket.lower < 0.0L ||
+        toi.normalizedTimeBracket.upper > 1.0L) {
+        return {RootIsolationStatus::Uncertain};
+    }
+    const auto physicalTime = intervalMultiply(
+        toi.normalizedTimeBracket, durationSeconds);
+    if (!physicalTime || physicalTime->lower < 0.0L)
+        return {RootIsolationStatus::Uncertain};
+    const auto sphereAtImpact =
+        advanceIntervalAuthoritativeBody(sphere, *physicalTime);
+    const auto startAtImpact = propagateLinearPosition(
+        capsuleStart, capsuleTranslationVelocity, *physicalTime);
+    const auto endAtImpact = propagateLinearPosition(
+        capsuleEnd, capsuleTranslationVelocity, *physicalTime);
+    if (!sphereAtImpact || !startAtImpact || !endAtImpact)
+        return {RootIsolationStatus::Uncertain};
+    const auto contact = encloseSphereCapsuleContactGeometry(
+        sphereAtImpact->motion.position, *startAtImpact, *endAtImpact,
+        capsuleRadius);
+    if (!contact) return {RootIsolationStatus::Uncertain};
+    return {RootIsolationStatus::RootBracket, *physicalTime,
+            *sphereAtImpact, *startAtImpact, *endAtImpact, *contact};
+}
+
+}  // namespace footballsim::detail
