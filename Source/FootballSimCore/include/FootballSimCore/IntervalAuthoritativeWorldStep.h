@@ -233,7 +233,11 @@ struct IntervalWorldStepInput {
     std::vector<IntervalIdentifiedBodyState> bodies{};
     std::vector<IntervalWorldStepCapsuleCollider> capsules{};
     std::vector<IntervalWorldStepPlaneCollider> planes{};
-    RootIsolationConfig capsuleRootIsolationConfig{};
+    RootIsolationConfig capsuleRootIsolationConfig = [] {
+        RootIsolationConfig config{};
+        config.maximumBracketWidth = 1.0e-13L;
+        return config;
+    }();
     std::size_t maxContactIterations{};
 
     [[nodiscard]] bool isValid() const noexcept {
@@ -348,6 +352,9 @@ advanceCapsules(
     const NumericInterval& time) {
     auto result = capsules;
     for (auto& collider : result) {
+        // A capsule with an exact zero translation vector is invariant over
+        // every physical-time interval; retain its exact endpoint enclosures.
+        if (exactZeroVector(collider.translationVelocity)) continue;
         const auto start = propagateLinearPosition(
             collider.capsule.segmentStart, collider.translationVelocity, time);
         const auto end = propagateLinearPosition(
