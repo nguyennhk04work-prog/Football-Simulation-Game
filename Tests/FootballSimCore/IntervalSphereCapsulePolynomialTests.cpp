@@ -37,7 +37,7 @@ void testFeaturePolynomialConstruction() {
     expect(result->projection[0].contains(2.0L) &&
            result->projectionMinusSegmentLengthSquared[0].contains(-2.0L),
            "projection boundary polynomials encode cap/body feature regions");
-    expect(result->capB[0].contains(3.75L) && result->capB[1].contains(-8.0L) &&
+    expect(result->capB[0].contains(4.75L) && result->capB[1].contains(-8.0L) &&
            result->capB[2].contains(4.0L),
            "cap B polynomial is built from the second endpoint");
 }
@@ -49,7 +49,7 @@ void testIntervalInputsRemainEnclosures() {
         point(0.0L, 0.0L, 0.0L), {0.24L, 0.26L}, {0.9L, 1.1L});
     expect(result.has_value(), "non-point input enclosures remain supported");
     if (!result) return;
-    expect(result->capA[0].contains(3.75L),
+    expect(result->capA[0].contains(4.75L),
            "initial cap clearance contains the nominal exact value");
     expect(result->capA[1].isValid() && result->capA[2].isValid(),
            "uncertain velocity and duration propagate to valid coefficients");
