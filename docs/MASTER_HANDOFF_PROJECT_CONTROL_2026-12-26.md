@@ -1610,3 +1610,41 @@ Important soundness guardrails:
 - Next Project Control action: formalize the plane-only witness contract and identify the smallest testable implementation boundary. Do not change generic CCD semantics or capsule code as part of that task.
 - Implementation remains on PR #111's existing feature branch only, with Draft/unmerged status and all stacked-PR governance preserved. No merge, main write, force-push, PR retargeting or architecture decision is authorized.
 - Gate state: PR #111 implementation exists but is NOT CI-clean; 45/46 tests pass and WorldStep remains blocked by separate capsule and plane post-impact proof gaps. Unreal Gate 1 remains separately authorized but NOT EXECUTED pending owner's one local build attempt.
+
+
+---
+
+## 48. PROJECT CONTROL — FORMAL SUFFICIENT CONDITION FOR A STATIC-PLANE POST-IMPACT NO-REHIT CERTIFICATE (2026-12-26, UTC+7)
+
+This section sharpens §47's proposal into a mathematical sufficient condition. It is a design/proof contract, not implemented or accepted as code.
+
+Let the static plane be (n\cdot x=d), with nonzero fixed normal (n), sphere radius (r>0), and signed clearance
+(g(t)=n\cdot x(t)-d-r\lVert n\rVert). Positive clearance is separated; zero is contact; negative is penetration.
+
+For constant acceleration over one free-flight segment, with normalized time (u\in[0,1]) and physical segment duration (T\ge0):
+[
+p(u)=g_0 + T v_n u + \tfrac12 T^2 a_n u^2,
+\quad v_n=n\cdot v_0,\quad a_n=n\cdot a.
+]
+
+A plane-event witness may certify the post-contact plane query as NoHit only if all of the following are proven:
+
+1. **Root existence for the actual event family:** retain the original interval coefficient enclosures for (p), the normalized root bracket ([u_L,u_U]), and strict endpoint sign enclosures of opposite sign. The endpoint signs must be definite for every represented coefficient/state realization. This gives a root in the bracket by continuity without selecting scalar coefficients or a representative time.
+2. **Root uniqueness / direction:** retain or recompute a derivative enclosure (p'([u_L,u_U])) that excludes zero. This proves strict monotonicity throughout the bracket and fixes the crossing direction. A RootBracket status alone is not a reusable witness; the supporting coefficient/sign/derivative evidence must be available and bound to the same plane query.
+3. **Correct physical event binding:** verify that the selected scheduler candidate is the same ball ID, plane ID, target and physical-time enclosure derived from this root bracket and segment duration. If the scheduler-selected bracket does not match the query's candidate enclosure, no witness is issued.
+4. **Certified outward response:** after the transactional impulse/friction response, enclose the ball's signed normal velocity (v_n^+=n\cdot v^+) and require (\inf(v_n^+)>0). Recompute this from the committed response state; do not infer it from restitution alone.
+5. **Non-inward acceleration:** require (\inf(a_n)\ge0) for the entire remaining horizon. The contact response does not itself alter acceleration in the current state model; still verify the actual committed acceleration enclosure.
+6. **One-shot identity and invalidation:** bind the witness to this exact ball, plane, event and response. It may be consumed only by the immediate post-event re-query. If any subsequent event changes the ball state/velocity, discard it and re-query the plane from the new state with no inherited certificate.
+
+Why the conditions suffice: for every represented physical realization, the sign-changing root witness establishes an actual event time (\tau\) with (g(\tau)=0). For any remaining time (s\ge0) after the response,
+[
+g(\tau+s)=v_n^+s+\tfrac12a_ns^2.
+]
+If (v_n^+>0) and (a_n\ge0), then (g(\tau+s)>0) for every (s>0), with equality only at the committed contact boundary (s=0). Therefore the same static plane cannot be hit again during this uninterrupted post-impact free-flight segment.
+
+Fail-closed requirements:
+- If endpoint signs are not strict/opposite, derivative contains zero, outward velocity lower bound is zero/negative, normal acceleration lower bound is negative, or event identity/bracket binding is uncertain, the result remains Uncertain.
+- No epsilon tolerance, clearance clamping, midpoint, scalar TOI, or global relaxation of initial-touching behavior is permitted.
+- Other colliders continue to be queried on every segment. This certificate only replaces the same plane's immediate post-contact query; it does not suppress capsule/other-plane queries or survive a later ball-changing event.
+
+Remaining design check before implementation: inspect scheduler candidate construction to ensure selected time is exactly the plane candidate enclosure (or define a strict equality/containment rule that preserves the same physical root family), and determine the smallest internal witness type/data-flow that preserves the above evidence without storing unnecessary diagnostics. Then add positive and adversarial tests before changing production behavior.
