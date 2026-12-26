@@ -313,6 +313,82 @@ void testCoordinatorProcessesCertifiedCapsuleImpact() {
            "post-impact capsule velocity is synchronized before re-query");
 }
 
+void testPlaneRootWitnessStrictSignAndAdversarialBindings() {
+    const auto sphere = movingBody(0.0L, 0.0L, 2.0L, 0.0L, 0.0L, -2.0L, 0.5L);
+    const IntervalPlaneState plane{point(0.0L, 0.0L, 1.0L), {0.0L, 0.0L}};
+    const auto query = queryIntervalSpherePlaneColliderCandidate(
+        1, 90, sphere, plane, {1.0L, 1.0L});
+    expect(query.query.status == IntervalColliderQueryStatus::Hit &&
+           query.rootWitness.has_value(),
+           "plane adapter carries a self-contained strict-sign root witness");
+    if (!query.rootWitness) return;
+
+    const auto& witness = *query.rootWitness;
+    const auto candidate = query.query.candidate;
+    expect(interval_world_step_detail::validatePlaneRootWitness(
+               witness, candidate, 1, 90, plane),
+           "strict-sign plane witness validates against its exact candidate");
+
+    auto wrongTime = candidate;
+    wrongTime.timeSeconds = {0.70L, 0.70L};
+    expect(!interval_world_step_detail::validatePlaneRootWitness(
+               witness, wrongTime, 1, 90, plane),
+           "plane witness rejects a candidate with a different time enclosure");
+
+    auto wrongPlane = plane;
+    wrongPlane.offset = {0.1L, 0.1L};
+    expect(!interval_world_step_detail::validatePlaneRootWitness(
+               witness, candidate, 1, 90, wrongPlane),
+           "plane witness rejects a changed plane snapshot");
+
+    auto wrongDerivative = witness;
+    wrongDerivative.polynomial[1] = {2.0L, 2.0L};
+    expect(!interval_world_step_detail::validatePlaneRootWitness(
+               wrongDerivative, candidate, 1, 90, plane),
+           "plane witness rejects a prefix derivative with the wrong sign");
+
+    auto touchingStart = witness;
+    touchingStart.initialClearance = {0.0L, 0.0L};
+    expect(!interval_world_step_detail::validatePlaneRootWitness(
+               touchingStart, candidate, 1, 90, plane),
+           "plane witness rejects initial touching rather than relaxing generic CCD");
+}
+
+void testExactEndpointPlaneRootWitness() {
+    const IntervalPolynomial polynomial{{
+        {1.0L, 1.0L}, {-1.0L, -1.0L}, {0.0L, 0.0L},
+        {0.0L, 0.0L}, {0.0L, 0.0L}
+    }};
+    const auto isolated = isolateEarliestPolynomialRoot(
+        polynomial, {0.0L, 1.0L});
+    expect(isolated.status == RootIsolationStatus::RootBracket &&
+           isolated.lower == 1.0L && isolated.upper == 1.0L,
+           "root isolator preserves an exact right-endpoint root");
+
+    const IntervalPlaneState plane{point(0.0L, 0.0L, 1.0L), {0.0L, 0.0L}};
+    const IntervalSpherePlaneRootWitness witness{
+        polynomial, {1.0L, 1.0L}, {1.0L, 1.0L}, {1.0L, 1.0L},
+        {1.0L, 1.0L}, plane,
+        IntervalPlaneRootWitnessMode::ExactEndpointRoot};
+    const IntervalContactEventCandidate candidate{
+        {1.0L, 1.0L}, 1, 90, IntervalWorldContactTarget::StaticPlane};
+    expect(interval_world_step_detail::validatePlaneRootWitness(
+               witness, candidate, 1, 90, plane),
+           "exact-dyadic endpoint witness validates with strict prefix monotonicity");
+
+    auto intervalCoefficient = witness;
+    intervalCoefficient.polynomial[1] = {-1.0L, -0.999L};
+    expect(!interval_world_step_detail::validatePlaneRootWitness(
+               intervalCoefficient, candidate, 1, 90, plane),
+           "exact-endpoint mode rejects non-point polynomial coefficients");
+
+    auto falseEndpoint = witness;
+    falseEndpoint.polynomial[0] = {1.0L, 1.0001L};
+    expect(!interval_world_step_detail::validatePlaneRootWitness(
+               falseEndpoint, candidate, 1, 90, plane),
+           "exact-endpoint mode rejects a point that is not an exact dyadic root");
+}
+
 void testCoordinatorProcessesPlaneImpactAndRemainingHorizon() {
     IntervalWorldStepInput input{};
     input.ballId = 1;
@@ -376,6 +452,8 @@ int main() {
     testProbeCertifiesCapsuleBodyFeatureRoot();
     testCoordinatorProcessesCertifiedCapsuleImpact();
     testCoordinatorProcessesPlaneImpactAndRemainingHorizon();
+    testPlaneRootWitnessStrictSignAndAdversarialBindings();
+    testExactEndpointPlaneRootWitness();
     if (failures != 0) return 1;
     std::cout << "All interval authoritative WorldStep coordinator tests passed\n";
     return 0;
