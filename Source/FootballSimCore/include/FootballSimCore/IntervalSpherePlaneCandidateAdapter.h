@@ -25,6 +25,10 @@ queryIntervalSpherePlaneColliderCandidate(
     IntervalSpherePlaneColliderQuery result{};
     result.query.colliderId = planeId;
 
+    if (!intervalEnvironmentSupported()) {
+        result.query.status = IntervalColliderQueryStatus::Uncertain;
+        return result;
+    }
     if (ballId == planeId || !sphere.isValid() || !plane.isValid() ||
         !durationSeconds.isValid() || durationSeconds.lower < 0.0L) {
         result.query.status = IntervalColliderQueryStatus::InvalidInput;
