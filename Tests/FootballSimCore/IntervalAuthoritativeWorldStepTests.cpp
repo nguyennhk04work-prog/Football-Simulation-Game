@@ -137,6 +137,7 @@ void testCoordinatorProcessesCertifiedCapsuleImpact() {
     IntervalWorldStepInput input{};
     input.ballId = 1;
     input.durationSeconds = {1.0L, 1.0L};
+    input.capsuleRootIsolationConfig.allowIntervalCoefficientProbe = true;
     input.maxContactIterations = 4;
     input.bodies = {
         {1, movingBody(2.0L, 0.0L, 0.0L, -2.0L, 0.0L, 0.0L)},
@@ -157,12 +158,14 @@ void testCoordinatorProcessesCertifiedCapsuleImpact() {
         if (ballAfter && result.capsules.size() == 1) {
             const auto postQuery = queryIntervalSphereCapsuleColliderCandidate(
                 1, result.capsules[0].id, *ballAfter, result.capsules[0].capsule,
-                result.capsules[0].translationVelocity, result.time.remainingSeconds);
+                result.capsules[0].translationVelocity, result.time.remainingSeconds,
+                input.capsuleRootIsolationConfig);
             const auto rawToi = queryIntervalSphereCapsuleToi(
                 *ballAfter, result.capsules[0].capsule.segmentStart,
                 result.capsules[0].capsule.segmentEnd,
                 result.capsules[0].translationVelocity,
-                result.capsules[0].capsule.radius, result.time.remainingSeconds);
+                result.capsules[0].capsule.radius, result.time.remainingSeconds,
+                input.capsuleRootIsolationConfig);
             const auto featurePolynomials = buildIntervalSphereCapsuleFeaturePolynomials(
                 *ballAfter, result.capsules[0].capsule.segmentStart,
                 result.capsules[0].capsule.segmentEnd,
