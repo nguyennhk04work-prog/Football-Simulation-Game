@@ -19,18 +19,28 @@ struct IntervalSphereCapsuleFeaturePolynomials {
 
 namespace interval_capsule_polynomial_detail {
 
+[[nodiscard]] inline bool exactZero(const NumericInterval& value) noexcept {
+    return value.lower == 0.0L && value.upper == 0.0L;
+}
+
 [[nodiscard]] inline std::optional<NumericInterval> add(
     const NumericInterval& a, const NumericInterval& b) noexcept {
+    if (exactZero(a)) return b;
+    if (exactZero(b)) return a;
     return intervalAdd(a, b);
 }
 
 [[nodiscard]] inline std::optional<NumericInterval> subtract(
     const NumericInterval& a, const NumericInterval& b) noexcept {
+    if (exactZero(b)) return a;
+    if (exactZero(a) && b.isValid())
+        return NumericInterval{-b.upper, -b.lower};
     return intervalSubtract(a, b);
 }
 
 [[nodiscard]] inline std::optional<NumericInterval> multiply(
     const NumericInterval& a, const NumericInterval& b) noexcept {
+    if (exactZero(a) || exactZero(b)) return NumericInterval{0.0L, 0.0L};
     return intervalMultiply(a, b);
 }
 
@@ -62,12 +72,8 @@ namespace interval_capsule_polynomial_detail {
     for (auto& coefficient : result) coefficient = {0.0L, 0.0L};
     for (std::size_t i = 0; i < a.size(); ++i) {
         for (std::size_t j = 0; j < b.size(); ++j) {
-            if (i + j >= result.size()) {
-                if (a[i].lower != 0.0L || a[i].upper != 0.0L) {
-                    if (b[j].lower != 0.0L || b[j].upper != 0.0L) return std::nullopt;
-                }
-                continue;
-            }
+            if (exactZero(a[i]) || exactZero(b[j])) continue;
+            if (i + j >= result.size()) return std::nullopt;
             const auto product = multiply(a[i], b[j]);
             const auto sum = product ? add(result[i + j], *product) : std::nullopt;
             if (!sum) return std::nullopt;
@@ -97,6 +103,7 @@ namespace interval_capsule_polynomial_detail {
     for (std::size_t axis = 0; axis < 3; ++axis) {
         for (std::size_t i = 0; i < 3; ++i) {
             for (std::size_t j = 0; j < 3; ++j) {
+                if (exactZero(*ac[i][axis]) || exactZero(*bc[j][axis])) continue;
                 const auto product = multiply(*ac[i][axis], *bc[j][axis]);
                 const auto sum = product
                     ? add(result[i + j], *product) : std::nullopt;
