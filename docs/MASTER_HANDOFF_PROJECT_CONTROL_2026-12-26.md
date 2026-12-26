@@ -3129,3 +3129,55 @@ Timestamp: 2026-12-26 16:12 UTC+7. Status: CI run completed FAIL; exact failing 
 - PR #107 body says it is stacked on PR #106. Thus the verified visible dependency segment is #107 → #108 → #109 → #110 → #111; do not imply the entire earlier stack has been reviewed merely from these checks.
 - CI success is commit-scoped evidence only. It does not replace human review, prove all DOC-120 Section 10 cases, or validate Unreal/MatchRuntime.
 - No source, PR metadata, branch pointers, draft state, or merge state changed. Master Handoff Section 147 records this evidence only.
+
+
+## 148. DOC-120 Section 10 — audit đối chiếu implementation/test tại PR #111 HEAD (2026-12-26, UTC+7)
+
+**Phạm vi đọc:** DOC-120 trên branch PR #110; source và tests tại exact PR #111 HEAD `f7668f2b8e0c2e23d3d34fe6939bfc0bc99dcd3b`. Đây là audit tĩnh theo nội dung repository, không phải test run mới.
+
+**Các file chính đã đọc:**
+- `Source/FootballSimCore/include/FootballSimCore/IntervalAuthoritativeWorldStep.h`, blob `6ef07a9043aa87f98e3d3c7357bfc62425186970`, 712 dòng.
+- `Tests/FootballSimCore/IntervalAuthoritativeWorldStepTests.cpp`, blob `81dba6fb7296af38e91fac8f926250a118cdb146`, 897 dòng.
+- `Tests/FootballSimCore/IntervalAuthoritativeCCDTests.cpp`, blob `4198e9777be4eb2abf24dea4a7f1fbaa11982ba3`.
+- `Tests/FootballSimCore/IntervalRootIsolationTests.cpp`, blob `094fde82376319cfa1469d99f98515f4bae6d2f7`.
+
+### Ma trận 15 yêu cầu DOC-120 Section 10
+
+1. **Một dynamic capsule hit và một static-plane hit trong cùng candidate set — CHƯA CÓ BẰNG CHỨNG TEST TÍCH HỢP.** Coordinator có cả hai vòng query và hai nhánh xử lý, nhưng các test hiện thấy kiểm tra capsule và plane ở những kịch bản riêng. Chưa thấy một test dựng đồng thời hai loại collider trong cùng inventory rồi kiểm tra cạnh tranh candidate.
+
+2. **Mọi collider trả certified NoHit và hoàn tất remaining horizon — ĐÃ TRIỂN KHAI; TEST MỘT PHẦN.** Code chỉ chọn NoEvent khi `std::all_of(queryResults, status == NoHit)`, sau đó advance bodies/capsules/time đến cuối. Có test empty inventory và linked capsule no-event; chưa thấy test hỗn hợp nhiều collider khác loại cùng trả NoHit.
+
+3. **Missing / duplicate / unexpected / mismatched collider query identities — VALIDATION CÓ MỘT PHẦN; THIẾU TEST TÍCH HỢP ĐẦY ĐỦ.** Input từ chối duplicate collider IDs và thiếu ball identity; aggregation nhận eligible ID set. Nhưng coordinator tự tạo query nội bộ, test hiện có không chứng minh riêng cả bốn lỗi identity ở ranh giới fan-out/aggregation.
+
+4. **Một collider Uncertain làm candidate set Uncertain — CHƯA THẤY TEST COORDINATOR.** Code chuyển aggregate Uncertain thành kết quả Uncertain; cần test ép một collider query Uncertain trong inventory nhiều collider và xác nhận không event nào được commit.
+
+5. **Strictly ordered events và overlapping/touching brackets — ĐÃ CÓ BẰNG CHỨNG MỘT PHẦN.** Các test two-plane và two-capsule chứng minh thứ tự các event tách biệt. Chưa thấy test tích hợp xác nhận hai bracket overlap/touch bị fail-closed, không tie-break.
+
+6. **Response đầu tạo collision thứ hai với collider trước đó NoHit — ĐÃ ĐÁP ỨNG VÀ CÓ TEST.** `testFirstCapsuleImpactCreatesCandidateAtSecondCapsule`: query ban đầu tới capsule 8 là NoHit; response tại capsule 7 đổi hướng bóng; full loop tìm event thứ hai tại capsule 8. Test kiểm tra thứ tự collider, TOI 0.75/1.6, impulse 4, final position và time ledger.
+
+7. **Response làm thay đổi kết quả query tiếp theo của TỪNG collider — TRIỂN KHAI FULL RE-QUERY; TEST CHƯA ĐỦ.** Code đi lại toàn bộ capsule và plane inventory sau mỗi event; không tái sử dụng candidate cũ, ngoại trừ one-pass no-rehit token có điều kiện hẹp cho collider vừa tiếp xúc. Test capsule chứng minh collider thứ hai đổi từ NoHit sang hit; chưa chứng minh query của *mọi* collider còn lại được gọi lại và kết quả từng cái thay đổi/được cập nhật.
+
+8. **Advance mọi dynamic body và cả hai endpoint của mọi translating capsule — ĐÃ TRIỂN KHAI; THIẾU TEST BAO PHỦ.** Coordinator advance toàn bộ body collection và hai endpoint của từng capsule bằng cùng time enclosure; input yêu cầu capsule translation velocity khớp linked dynamic body. Chưa thấy test xác nhận đồng thời nhiều dynamic bodies và nhiều capsule đang dịch chuyển có cả hai endpoint được advance đúng.
+
+9. **Player/player response và ball/static-plane response trong cùng event loop — ĐÃ CÓ HAI NHÁNH VÀ TEST RIÊNG; THIẾU TEST CHUNG.** Capsule transaction và plane transaction đều được gọi trong coordinator, nhưng test hiện tại chứng minh riêng từng loại, không phải cùng một WorldStep có cả hai loại event.
+
+10. **Rollback event log, body, moving collider, time ledger tại MỌI failure point — CƠ CHẾ STAGING CÓ; TEST CHƯA ĐỦ.** Code staging bodies/capsules/time/event, chuẩn bị event vector trước atomic publication. Có test budget exhaustion giữ event đã commit và zero-time plane không commit. Không có bằng chứng kiểm thử mọi điểm lỗi sau advance, contact witness, response, separation check, event construction/push và final-tail advance; cũng chưa chứng minh toàn-step rollback vượt qua các event đã commit (contract chỉ yêu cầu rollback event đang stage).
+
+11. **Repeated zero-time events không epsilon nudge — CHƯA ĐÁP ỨNG ĐẦY ĐỦ.** Code không dùng epsilon nudge; test hiện có xác nhận initial zero-time plane contact bị từ chối mà không commit. Chưa có test chuỗi repeated zero-time events sau response và chứng minh kết quả fail-closed theo đúng contract.
+
+12. **Contact iteration budget exhaustion — ĐÃ ĐÁP ỨNG VÀ CÓ TEST.** `testCoordinatorBudgetExhaustionPreservesLastCommittedEvent` kiểm tra trạng thái khi budget cạn và event đã commit được giữ lại. Cần giữ phân biệt: budget ngăn response tiếp theo, nhưng all-NoHit cuối cùng vẫn có thể hoàn tất.
+
+13. **Static planes không xuất hiện trong dynamic body collection — VALIDATION CÓ; TEST TRỰC TIẾP CÒN THIẾU.** `input.isValid()` từ chối plane ID trùng body/capsule ID; chưa thấy assertion rõ rằng plane vẫn ngoài body collection sau các bước plane-contact và publish.
+
+14. **NoEvent chỉ khi mọi collider certified NoHit — ĐÃ TRIỂN KHAI; TEST TÍCH HỢP CHƯA ĐỦ.** Code dùng `all_of` trước khi tạo NoEvent; test no-event inventory hiện có nhưng chưa có test chứng minh một collider Hit/Uncertain/Missing ngăn NoEvent khi collider khác NoHit.
+
+15. **Independent analytic containment position, velocity, TOI, normal, impulse, remaining time — CÓ BẰNG CHỨNG MỘT PHẦN.** Test capsule hai va chạm kiểm tra TOI, impulse, velocity direction và final position; test plane event-family kiểm tra analytic TOI extremes, velocity response và time horizon, gồm interval duration/nonzero acceleration. Chưa thấy một bộ kiểm tra độc lập đầy đủ cho contact normal, position/velocity/impulse/remaining time trên cả hai target trong cùng ma trận; không nên đánh dấu toàn bộ mục này hoàn tất.
+
+### Kết luận audit
+
+- **Đã có test tích hợp thuyết phục:** mục 6, mục 12; và một phần mục 5, 9, 15.
+- **Implementation hiện diện nhưng test thiếu/không đủ:** mục 2, 3, 4, 7, 8, 10, 13, 14.
+- **Chưa có test chứng minh contract:** mục 1, 11; các phần tích hợp chung của mục 5 và 9 cũng còn thiếu.
+- **Không có căn cứ để tuyên bố DOC-120 Section 10 đã hoàn tất.** CI #1348 PASS 46/46 vẫn là bằng chứng C++ CI trên exact HEAD, không lấp các khoảng trống test trên.
+- PR #111 nên tiếp tục OPEN / Draft / unmerged trong lúc hoàn thiện coverage. Không thay đổi source, PR metadata, draft state hoặc merge state trong audit này.
+- Next: bổ sung test theo các khoảng trống ưu tiên cao: mixed capsule+plane candidate competition; overlapping/touching brackets; injected Uncertain/identity completeness; full re-query assertions; moving capsule endpoints/multiple bodies; rollback failure matrix; repeated zero-time sequence; static-plane/body separation. Mỗi test phải giữ nguyên fail-closed semantics và được chạy CI trên exact new HEAD. Sau đó mới đánh giá PR #111 readiness; Unreal Gate 1 vẫn là gate độc lập.
