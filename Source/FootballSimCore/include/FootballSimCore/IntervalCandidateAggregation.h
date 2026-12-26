@@ -41,8 +41,8 @@ struct IntervalCandidateAggregationResult {
 
 // Converts per-collider certified query outcomes into the only candidate set
 // that may be passed to the scheduler. The caller supplies the eligible
-// collider count independently; duplicate, missing, unknown, or malformed
-// query results cannot be mistaken for a complete set.
+// exact eligible ID set independently; duplicate, missing, unknown, or
+// malformed query results cannot be mistaken for a complete set.
 [[nodiscard]] inline IntervalCandidateAggregationResult
 aggregateIntervalColliderCandidates(
     const std::vector<IntervalColliderQueryResult>& queryResults,
@@ -50,7 +50,7 @@ aggregateIntervalColliderCandidates(
     std::uint64_t ballId,
     const NumericInterval& remainingSeconds,
     std::size_t completedContactIterations,
-    std::size_t maxContactIterations) noexcept {
+    std::size_t maxContactIterations) {
     IntervalCandidateAggregationResult result{};
     if (!intervalEnvironmentSupported() || !remainingSeconds.isValid() ||
         remainingSeconds.lower < 0.0L || eligibleColliderIds.size() != queryResults.size() ||
