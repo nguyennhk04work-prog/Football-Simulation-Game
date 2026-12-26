@@ -3259,3 +3259,28 @@ User explicitly approved both workstreams.
 ### Governance
 
 No Unreal build, configuration change, extension operation, PR merge, PR state change, or main-branch change was performed as part of this approval/update. Any source implementation remains subject to exact-head CI and Master Handoff fetch-back verification.
+
+
+## Section 153 — PR #113 mixed-inventory regression submitted; CI queued; Gate 1B prep scope
+
+Date: 2026-12-26
+
+### C++ implementation/test progress
+
+- Created branch work/ccd-worldstep-mixed-capsule-plane-tests-20261226 from exact PR #111 HEAD f7668f2b8e0c2e23d3d34fe6939bfc0bc99dcd3b.
+- Added one coordinator-level test to Tests/FootballSimCore/IntervalAuthoritativeWorldStepTests.cpp: testMixedCapsuleAndPlaneCandidateSetResolvesCertifiedPlaneEvent. It places a distant, linked static capsule and a static plane in the same eligible inventory, expects the capsule query not to create an event, expects the plane event to retain ID/target/contact geometry and enclose analytic t=0.25, checks the ball separates after response, retains the capsule, and closes the full one-second time ledger.
+- Test file blob fetch-back verified: df509f069226756295279cb409e71cb1aa941b29; commit 408adb3d1157c1141c691be34ba7fdb4ed7e8b2a.
+- Opened PR #113 as OPEN / Draft / unmerged, stacked on PR #111 branch work/ccd-interval-worldstep-coordinator-20261226. URL: https://github.com/nguyennhk04work-prog/Football-Simulation-Game/pull/113. One test file changed; no production source, thresholds, root certification, or fail-closed semantics changed.
+- C++ Simulation Core CI run #1349 is queued for exact head 408adb3d1157c1141c691be34ba7fdb4ed7e8b2a (run ID 51973754726; job ID 160694335495). Do not claim PASS until the run completes and its tested SHA is confirmed.
+- This test addresses one mixed-inventory gap only. DOC-120 Section 10 remains incomplete; PR #113 must remain Draft and unmerged pending exact-head CI and broader matrix coverage.
+
+### Unreal Gate 1B preparation handoff
+
+- User approved preparation only, not execution. Session 07 must inspect/confirm the exact existing Development_Editor x64 target and whether one build can be attempted without changing the current Engine-scope configuration.
+- Preparation report must state: (1) exact project/target/configuration selected; (2) confirmation that no configuration, extension, installation, or manual file edit will be changed; (3) expected build output/log location; (4) stop condition on first build failure or any request to change scope/settings.
+- No build command may be executed until the user separately approves the proposed one-time attempt. If unchanged configuration cannot support it, remain BLOCKED and report; do not improvise alternate flags or manual edits.
+- Session 07 remains execution owner; Project Control coordinates and records, and must not duplicate local Unreal/Visual Studio actions.
+
+### Governance
+
+No Unreal build or configuration action occurred. PR #113 is Draft and unmerged. No merge, main-branch change, test weakening, or production-source modification occurred.
