@@ -144,7 +144,7 @@ void testCoordinatorProcessesCertifiedCapsuleImpact() {
                       << static_cast<int>(postQuery.query.status)
                       << " toiStatus=" << static_cast<int>(rawToi.status)
                       << " feature=" << static_cast<int>(rawToi.feature)
-                      << " initialOverlap=" << rawToi.initialOverlap << '\\n';
+                      << " initialOverlap=" << rawToi.initialOverlap << '\n';
         }
     }
     expect(result.status == IntervalWorldStepStatus::Completed,
@@ -200,7 +200,7 @@ void testCoordinatorProcessesPlaneImpactAndRemainingHorizon() {
                       << result.time.elapsedSeconds.upper << "] remaining=["
                       << result.time.remainingSeconds.lower << ","
                       << result.time.remainingSeconds.upper << "] adapterStatus="
-                      << static_cast<int>(postQuery.query.status) << '\\n';
+                      << static_cast<int>(postQuery.query.status) << '\n';
         }
     }
     expect(result.status == IntervalWorldStepStatus::Completed,
