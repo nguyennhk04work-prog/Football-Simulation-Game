@@ -549,9 +549,45 @@ stepIntervalAuthoritativeWorld(const IntervalWorldStepInput& input) {
                 return nullptr;
             }();
             if (!queryIt || !colliderIt || !queryIt->impact ||
-                !queryIt->impact->contact.normal.isValid()) {
+                !queryIt->impact->contact.normal.isValid() ||
+                !sameIntervalExact(
+                    selected.timeSeconds, queryIt->impact->physicalTimeBracket)) {
                 result.status = IntervalWorldStepStatus::Uncertain;
                 return result;
+            }
+            // The impact enclosure carries a certified contact-position
+            // witness intersected with the free-flight position enclosure.
+            // Reuse that refinement in the state being committed, but only
+            // after proving it refers to the exact same physical-time bracket.
+            std::size_t ballIndex = stagedBodies.size();
+            for (std::size_t i = 0; i < stagedBodies.size(); ++i) {
+                if (stagedBodies[i].id == input.ballId) {
+                    ballIndex = i;
+                    break;
+                }
+            }
+            if (ballIndex == stagedBodies.size()) {
+                result.status = IntervalWorldStepStatus::InvalidInput;
+                return result;
+            }
+            NumericInterval* stagedPosition[] = {
+                &stagedBodies[ballIndex].body.motion.position.x,
+                &stagedBodies[ballIndex].body.motion.position.y,
+                &stagedBodies[ballIndex].body.motion.position.z};
+            const NumericInterval* witnessedPosition[] = {
+                &queryIt->impact->sphereAtImpact.motion.position.x,
+                &queryIt->impact->sphereAtImpact.motion.position.y,
+                &queryIt->impact->sphereAtImpact.motion.position.z};
+            for (std::size_t i = 0; i < 3; ++i) {
+                const long double lower = std::max(
+                    stagedPosition[i]->lower, witnessedPosition[i]->lower);
+                const long double upper = std::min(
+                    stagedPosition[i]->upper, witnessedPosition[i]->upper);
+                if (lower > upper) {
+                    result.status = IntervalWorldStepStatus::Uncertain;
+                    return result;
+                }
+                *stagedPosition[i] = {lower, upper};
             }
             const auto response = applyIntervalWorldContactTransaction(
                 stagedBodies, selected, queryIt->impact->contact.normal,
