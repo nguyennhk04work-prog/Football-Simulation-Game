@@ -71,9 +71,11 @@ struct IntervalWorldStepInput {
         for (std::size_t i = 0; i < capsules.size(); ++i) {
             if (capsules[i].id == 0 || capsules[i].id == ballId ||
                 !capsules[i].isValid()) return false;
+            std::size_t matchingDynamicBodies = 0;
             for (const auto& body : bodies) {
-                if (body.id == capsules[i].id) return false;
+                if (body.id == capsules[i].id) ++matchingDynamicBodies;
             }
+            if (matchingDynamicBodies != 1) return false;
             for (std::size_t j = 0; j < i; ++j) {
                 if (capsules[i].id == capsules[j].id) return false;
             }
