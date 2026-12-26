@@ -403,3 +403,105 @@ Every material project response should carry an updated handoff. If a fact is un
 - Coordinate Sessions 02–07 against the register; do not reduce the project to CCD alone.
 
 END OF MASTER HANDOFF
+
+
+---
+
+## 16. PROJECT-WIDE STATUS UPDATE — 2026-12-26 (SESSION 01)
+
+This section supplements the original baseline above. It does not erase historical evidence or silently change approved decisions.
+
+### 16.1 Executive status
+
+The project is an active, substantial implementation and integration effort. Product direction, major architecture, multiple simulation/gameplay foundations and several data/governance systems exist. However, a complete playable Unreal match and whole-product acceptance are still **NOT VERIFIED**.
+
+Do not report a single global completion percentage. There is no approved weighted acceptance model, and PR/document counts are not a valid substitute.
+
+### 16.2 Workstream status
+
+| Workstream | Current evidence-based status | Remaining acceptance gap |
+|---|---|---|
+| Game Design & Product Direction | Foundation and product pillars established; DEC-029 six-mode priority approved. | Detailed specifications, system-level acceptance criteria and balancing remain. |
+| Football Simulation & Match Runtime | Significant implementation exists across PR branches; Option A CCD/WorldStep is the active technical blocker. | Resolve coordinator tests, complete MatchRuntime integration and prove behavior in Unreal runtime. |
+| UFDIS | Acquisition, provenance, lifecycle, review, idempotency and crash-recovery foundations have been implemented across draft PRs. | Not a complete verified football database; source acquisition, canonicalization, evidence approval and export remain. |
+| Season Card & Player Database | PSCIS layers, season-family contracts, source registers and candidate identity validation exist. | 88 attribute-registry entries remain PENDING_DECOMPOSITION; complete player/manager profiles, verified source coverage and card generation remain. |
+| Game Modes & Economy | Six modes approved under DEC-029. | Mode implementation/acceptance remains; PR #97 currency and PR #98 reward framework are proposals, not approved implementation. |
+| Unreal Engine & Match Presentation | UE 5.9 prototype direction and Unreal project/bootstrap work exist on PR branches, notably #61. | Last recorded local Editor build was blocked by VisualStudioTools RulesError; fresh UBT/UHT/Editor build, startup map, playable runtime and packaged build are not verified. |
+| UI/UX, Audio, QA & Release | Included in product scope and future acceptance. | End-to-end product QA, presentation/audio completion and release acceptance remain. |
+
+### 16.3 Current technical priority — CCD / WorldStep
+
+Architecture remains **Option A — interval-authoritative**.
+
+PR #111:
+- Scope: repeated-contact WorldStep coordinator.
+- Branch: `work/ccd-interval-worldstep-coordinator-20261226`.
+- Last recorded HEAD: `3ca55df50d6d95f8d719add3778be8fc7f578707`.
+- Last recorded CI: run #1242 / run ID `51911014741`.
+- Result: Build PASS; Test FAIL; 45/46 tests passed.
+- The failing coordinator test contained five failed assertions across capsule/plane impact completion, event recording/response and full-horizon time accounting.
+- No production-code fix was made in the session that produced this status. The blocker remains open.
+
+Working diagnosis, not yet proven: post-contact re-query can encounter an initial contact/tangency state that the sphere-plane and sphere-capsule adapters classify as Uncertain. A correct next step is a **Post-Contact Separation Certificate**: certify separation for the entire remaining horizon using interval bounds, accounting for acceleration and possible re-collision. A separating velocity alone is not sufficient proof.
+
+Required next work:
+1. Re-verify the live PR #111 branch, base, exact HEAD and latest CI before editing.
+2. Reproduce each failing assertion with focused diagnostics.
+3. Design and implement a mathematically sound post-contact separation certificate.
+4. Add tests for separating contact, overlap, ambiguous normal, acceleration, possible re-collision, capsule/plane re-query, successive contacts and complete time-ledger accounting.
+5. Re-run CI and record the exact tested HEAD and run ID.
+6. Do not weaken fail-closed behavior merely to make tests green.
+
+### 16.4 Option A invariants — reaffirmed
+
+- Interval enclosures remain authoritative.
+- No midpoint-authoritative state.
+- No scalar representative TOI.
+- No epsilon nudge.
+- No ID or insertion-order tie-break.
+- Overlapping/touching event brackets produce Uncertain.
+- Unsupported or ambiguous outcomes fail closed.
+- Never map Uncertain to NoHit.
+- Query every eligible collider and re-query after each committed event.
+- Publish state, time and event log transactionally.
+
+### 16.5 Product roadmap — priority sequence
+
+1. Complete CCD / WorldStep while preserving Option A.
+2. Reconcile corrected WorldStep with MatchRuntime.
+3. Validate the UE 5.9 build and resolve the recorded UBT RulesError from fresh logs.
+4. Establish a real startup map and verify a playable match in Unreal.
+5. Complete and validate the core match gameplay loop.
+6. Implement MyClub Offline (first approved mode).
+7. Implement Exhibition and Tournament.
+8. Complete player/manager data, profiles and card-generation pipeline.
+9. Complete UI/UX, audio, QA and product acceptance.
+10. Prepare release only after evidence-based acceptance gates pass.
+
+This is a dependency-aware priority order, not a claim that later work cannot proceed in parallel.
+
+### 16.6 Progress-reporting rules
+
+For every workstream, distinguish:
+- DESIGN / APPROVAL
+- IMPLEMENTATION
+- TEST / CI
+- UNREAL BUILD
+- RUNTIME
+- ACCEPTANCE
+
+A passing standalone C++ CI run does not prove Unreal build/runtime success. A draft PR does not mean merged integration. A schema or validator passing does not prove real-world data completeness or truth.
+
+### 16.7 Governance reaffirmation
+
+- Keep PRs Draft/open unless the owner explicitly authorizes a status change.
+- Do not merge PRs, write to main, force-push, rewrite history, delete branches or retarget stacked PRs without explicit authorization and a safe plan.
+- Verify exact branch, base, HEAD SHA, dependencies and CI before each material implementation step.
+- Preserve all approved decisions, including DEC-029 and Option A.
+- Continue autonomously within these boundaries; ask the owner only when a genuine approval or product decision is required.
+
+### 16.8 Next-session execution instruction
+
+Start by verifying the live GitHub state for PR #111 and its dependency chain. Resume the Post-Contact Separation Certificate investigation, isolate the five failing assertions, implement only a mathematically certified correction, and validate on the exact resulting HEAD. In parallel, maintain the project-wide Master Register and coordinate MatchRuntime / Unreal follow-through. Do not merge without explicit owner approval.
+
+END OF UPDATE — 2026-12-26
