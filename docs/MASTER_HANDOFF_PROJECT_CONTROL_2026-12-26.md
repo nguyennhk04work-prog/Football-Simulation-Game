@@ -767,3 +767,37 @@ END OF UPDATE — 2026-12-26
 This entry records test-only diagnostic instrumentation and a running CI job. It does not claim CI success, acceptance, or owner approval of a production semantic change.
 
 END OF UPDATE — 2026-12-26
+
+
+---
+
+## 24. SESSION RESUMPTION — HANDOFF RELOADED & CI #1246 BUILD FAILURE (2026-12-26, UTC+7)
+
+### 24.1 Canonical context reloaded
+- Re-read the complete continuity rules and the complete canonical Master Handoff from the designated documentation branch.
+- Continuity rules blob SHA: `caa9dbcbecd40e6c4157661de5a565aeffdc57f5`.
+- Master Handoff blob SHA before this entry: `979bb212021ed123218d15708237bd583ec358e3`.
+- All prior approved product decisions, Option A interval-authoritative constraints, workstream boundaries and governance restrictions remain in force.
+
+### 24.2 Live PR / CI reconciliation
+- Live PR #111 remains OPEN / Draft / unmerged; base `work/ccd-repeated-contact-worldstep-contract-20261226` at `95f5b3fabd366ce18e6f5867755a3cb45486fdd3`; head `work/ccd-interval-worldstep-coordinator-20261226` at `71da35a74214954a1b0543c08dc477d79e236eb1`.
+- GitHub reports mergeable=true; this is not authorization to merge.
+- Workflow run #1246 (ID `51914899712`) completed with FAILURE on the exact PR head above. Job `build-and-test` ID `160508396578`.
+- Dependency installation and CMake Configure succeeded. Build failed while compiling only the expanded test source `Tests/FootballSimCore/IntervalAuthoritativeWorldStepTests.cpp`; the Test step was skipped. Therefore this run provides no CTest/runtime diagnostic evidence.
+- Exact compile errors:
+  1. `IntervalSphereCapsuleRootResult` has no member `size` at test line 169.
+  2. No `operator[]` exists for `rawToi.featureRoots` at line 170.
+  3. The brace-initialized root bracket passed at line 180 cannot bind to `const NumericInterval&` expected by `classifyCapsuleFeatureOverBracket`.
+- This identifies the diagnostic test's assumed data shape as incorrect; it does not establish a production CCD defect or resolve the capsule root-isolation runtime branch.
+- No source changes were made during this resumption/reconciliation.
+
+### 24.3 Next action
+1. Inspect the exact declarations of `IntervalSphereCapsuleRootResult`, `IntervalSphereCapsuleFeatureRootResult` and the root-isolation result in the PR #111 branch.
+2. Correct only the failure-only test diagnostics to use the actual result structure and explicit `NumericInterval` construction; preserve all production semantics.
+3. Re-run CI on the new exact HEAD. Only after Build succeeds can the capsule per-feature runtime diagnostics be evaluated.
+4. Continue the plane post-impact separation-certificate investigation independently.
+5. Keep PR #111 Draft/open/unmerged and preserve all Option A fail-closed invariants.
+
+This entry records canonical handoff reload and verified CI build failure. It does not claim tests passed, capsule runtime diagnosis completed, or production behavior changed.
+
+END OF UPDATE — 2026-12-26
