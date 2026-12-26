@@ -326,13 +326,13 @@ void testPlaneRootWitnessStrictSignAndAdversarialBindings() {
     const auto& witness = *query.rootWitness;
     const auto candidate = query.query.candidate;
     expect(interval_world_step_detail::validatePlaneRootWitness(
-               witness, candidate, 1, 90, plane),
+               witness, candidate, 1, 90, plane, {1.0L, 1.0L}),
            "strict-sign plane witness validates against its exact candidate");
 
     auto wrongTime = candidate;
     wrongTime.timeSeconds = {0.70L, 0.70L};
     expect(!interval_world_step_detail::validatePlaneRootWitness(
-               witness, wrongTime, 1, 90, plane),
+               witness, wrongTime, 1, 90, plane, {1.0L, 1.0L}),
            "plane witness rejects a candidate with a different time enclosure");
 
     auto wrongPlane = plane;
@@ -344,13 +344,13 @@ void testPlaneRootWitnessStrictSignAndAdversarialBindings() {
     auto wrongDerivative = witness;
     wrongDerivative.polynomial[1] = {2.0L, 2.0L};
     expect(!interval_world_step_detail::validatePlaneRootWitness(
-               wrongDerivative, candidate, 1, 90, plane),
+               wrongDerivative, candidate, 1, 90, plane, {1.0L, 1.0L}),
            "plane witness rejects a prefix derivative with the wrong sign");
 
     auto touchingStart = witness;
     touchingStart.initialClearance = {0.0L, 0.0L};
     expect(!interval_world_step_detail::validatePlaneRootWitness(
-               touchingStart, candidate, 1, 90, plane),
+               touchingStart, candidate, 1, 90, plane, {1.0L, 1.0L}),
            "plane witness rejects initial touching rather than relaxing generic CCD");
 }
 
@@ -395,19 +395,19 @@ void testExactEndpointPlaneRootWitness() {
     const IntervalContactEventCandidate candidate{
         {1.0L, 1.0L}, 1, 90, IntervalWorldContactTarget::StaticPlane};
     expect(interval_world_step_detail::validatePlaneRootWitness(
-               witness, candidate, 1, 90, plane),
+               witness, candidate, 1, 90, plane, {1.0L, 1.0L}),
            "exact-dyadic endpoint witness validates with strict prefix monotonicity");
 
     auto intervalCoefficient = witness;
     intervalCoefficient.polynomial[1] = {-1.0L, -0.999L};
     expect(!interval_world_step_detail::validatePlaneRootWitness(
-               intervalCoefficient, candidate, 1, 90, plane),
+               intervalCoefficient, candidate, 1, 90, plane, {1.0L, 1.0L}),
            "exact-endpoint mode rejects non-point polynomial coefficients");
 
     auto falseEndpoint = witness;
     falseEndpoint.polynomial[0] = {1.0L, 1.0001L};
     expect(!interval_world_step_detail::validatePlaneRootWitness(
-               falseEndpoint, candidate, 1, 90, plane),
+               falseEndpoint, candidate, 1, 90, plane, {1.0L, 1.0L}),
            "exact-endpoint mode rejects a point that is not an exact dyadic root");
 }
 
