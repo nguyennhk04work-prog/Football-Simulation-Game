@@ -502,7 +502,7 @@ void testPlaneNoRehitTokenIsOnePassAndColliderLocal() {
                   << finalBall->motion.velocity.z.lower << ","
                   << finalBall->motion.velocity.z.upper << "]";
     }
-    std::cerr << '\\n';
+    std::cerr << '\n';
     expect(result.status == IntervalWorldStepStatus::Completed,
            "one-pass plane token permits the next distinct plane to resolve");
     expect(result.events.size() == 2,
