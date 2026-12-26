@@ -103,9 +103,21 @@ struct IntervalPlaneCCDResult {
 
     const auto dot = [](const IntervalVector3& a,
                         const IntervalVector3& b) -> std::optional<NumericInterval> {
-        const auto x = intervalMultiply(a.x, b.x);
-        const auto y = intervalMultiply(a.y, b.y);
-        const auto z = intervalMultiply(a.z, b.z);
+        // Exact zero in either factor makes the component product exactly zero.
+        // Preserve this algebraic fact locally for plane projections instead
+        // of widening zero through the generic outward-rounded multiply.
+        const auto multiplyProjectionComponent = [](
+            const NumericInterval& lhs,
+            const NumericInterval& rhs) -> std::optional<NumericInterval> {
+            if ((lhs.lower == 0.0L && lhs.upper == 0.0L) ||
+                (rhs.lower == 0.0L && rhs.upper == 0.0L)) {
+                return NumericInterval{0.0L, 0.0L};
+            }
+            return intervalMultiply(lhs, rhs);
+        };
+        const auto x = multiplyProjectionComponent(a.x, b.x);
+        const auto y = multiplyProjectionComponent(a.y, b.y);
+        const auto z = multiplyProjectionComponent(a.z, b.z);
         const auto xySum = x && y ? intervalAdd(*x, *y) : std::nullopt;
         return xySum && z ? intervalAdd(*xySum, *z) : std::nullopt;
     };
@@ -157,7 +169,7 @@ struct IntervalPlaneCCDResult {
         NumericInterval{0.0L, 0.0L}, NumericInterval{0.0L, 0.0L}
     }};
     const auto root = isolateEarliestPolynomialRoot(
-        polynomial, {0.0L, 1.0L}, {4096U, 80U, 1.0e-9L, true});
+        polynomial, {0.0L, 1.0L}, {4096U, 80U, 1.0e-12L, true});
     if (root.status == RootIsolationStatus::NoRoot) {
         result.status = IntervalCCDStatus::NoHit;
         return result;
