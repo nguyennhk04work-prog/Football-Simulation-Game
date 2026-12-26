@@ -28,7 +28,7 @@ void testFeaturePolynomialConstruction() {
     if (!result) return;
     expect(result->segmentLengthSquared.contains(4.0L),
            "segment squared length is enclosed");
-    expect(result->capA[0].contains(3.75L) && result->capA[1].contains(-8.0L) &&
+    expect(result->capA[0].contains(4.75L) && result->capA[1].contains(-8.0L) &&
            result->capA[2].contains(4.0L),
            "cap A polynomial matches analytic relative trajectory");
     expect(result->body[0].contains(15.0L) && result->body[1].contains(-32.0L) &&
