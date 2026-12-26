@@ -993,3 +993,24 @@ This entry records a CI failure, a source-supported root-isolation hypothesis an
 - No new production changes. PR remains Draft/open/unmerged. Plane post-contact separation remains separate.
 
 This entry records CI in progress only; no probe outcome or pass claim is made.
+
+
+---
+
+## 31. PR #111 — CI #1250 CONFIRMS BODY ROOT PROBE; AGGREGATE CLASSIFICATION NEXT (2026-12-26, UTC+7)
+
+- CI run #1250 / ID `51915832543` tested exact HEAD `5a60425b7ebfdf5676185847f3e390d29ff49c23`; job `160511402614`: setup, dependency install, Configure and Build PASS; CTest FAIL (45/46; only `interval_authoritative_worldstep_tests`).
+- Direct feature probe output:
+  - CapA: default NoRoot; probe-enabled NoRoot.
+  - Body: default Uncertain at [0.75,0.75], processed 80; probe-enabled RootBracket at [0.75,0.75], processed 4.
+  - CapB: default NoRoot; probe-enabled NoRoot.
+- This confirms the interval-coefficient probe can isolate the Body polynomial root under strict monotonicity/opposite-endpoint-sign criteria in this scenario. It does NOT yet establish that the aggregate capsule routine accepts the bracket after whole-bracket feature-domain classification, nor that full worldstep/impact response succeeds.
+- Added a further test-only diagnostic to call `isolateEarliestIntervalSphereCapsuleFeatureRoot` with probe enabled and print aggregate status, feature and normalized bracket:
+  - Commit `8c5491ad7e5db038bac143f4c4a50fb06970aee5`.
+  - File `Tests/FootballSimCore/IntervalAuthoritativeWorldStepTests.cpp` read-back blob `eeecfb673f53f699b7a45d64275fa4b6afb1d6a6`.
+  - No production code changed.
+- At latest poll PR #111 head is `8c5491ad7e5db038bac143f4c4a50fb06970aee5`; no workflow run for that exact head had appeared yet. Do not claim the aggregate probe ran.
+- Next: poll CI for `8c5491ad7e5db038bac143f4c4a50fb06970aee5`; inspect `DIAG_AGGREGATE_PROBE`. If aggregate returns RootBracket/Body, proceed to a narrowly scoped regression test and only then consider enabling the existing conservative probe for capsule CCD. If aggregate remains Uncertain, inspect feature projection enclosures and preserve fail-closed behavior.
+- Plane post-contact separation remains a separate unresolved issue. PR #111 remains Draft/open/unmerged. No main writes, merge, force-push, branch deletion or history rewrite.
+
+This entry records a confirmed polynomial-level probe result and a pending aggregate classification experiment; it does not claim production fix, passing CTest or acceptance.
