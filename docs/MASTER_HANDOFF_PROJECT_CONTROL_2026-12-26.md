@@ -1047,3 +1047,37 @@ This entry records a confirmed polynomial-level probe result and a pending aggre
 5. Keep PR #111 Draft/open/unmerged. No merge, main write, force-push, branch deletion or history rewrite.
 
 This entry records aggregate feature-domain certification and a newly queued test-only regression. It does not claim CI #1252 passed, production CCD changed, WorldStep capsule impact is fixed, or owner acceptance.
+
+---
+
+## 33. PR #111 — WORLDSTEP CONFIG INJECTION FOR PROBE-ENABLED CAPSULE REGRESSION (2026-12-26, UTC+7)
+
+### 33.1 CI #1252 result and interpretation
+- Re-read the complete Continuity Rules and complete Master Handoff, then reconciled live PR #111 and Actions.
+- CI #1252 / run ID 51916936618 tested exact HEAD e39ee41adc71dc3cf764b6de4e40a62a11446809; job 160514925373: Build PASS, CTest FAIL (45/46; only interval_authoritative_worldstep_tests).
+- The newly added focused aggregate-root regression did not introduce the remaining failure; the failing test remains the existing end-to-end coordinator capsule scenario.
+- Failure diagnostics reconfirm: initial feature Body, initial clearance [15,15]; default direct Body root isolation Uncertain at [0.75,0.75], probe-enabled Body RootBracket at [0.75,0.75]; aggregate probe-enabled routine returns RootBracket/Body. This shows the coordinator was still calling the adapter with default RootIsolationConfig, so the probe-enabled certificate was not flowing through WorldStep.
+
+### 33.2 Explicit configuration plumbing added; default behavior preserved
+- Added RootIsolationConfig capsuleRootIsolationConfig{} to IntervalWorldStepInput.
+- Updated the coordinator's capsule candidate query to pass input.capsuleRootIsolationConfig to queryIntervalSphereCapsuleColliderCandidate.
+- The field default-initializes to the existing conservative defaults (allowIntervalCoefficientProbe=false); therefore this change does not silently enable probing in production/default callers.
+- In testCoordinatorProcessesCertifiedCapsuleImpact, explicitly enabled input.capsuleRootIsolationConfig.allowIntervalCoefficientProbe=true to exercise the certified path end-to-end. Failure-only post-query and raw TOI diagnostics now use the same config.
+- Header commit: bf74ffcb4c3e4ea3661b6b9743e8f5bcefa06ac6; header blob read-back: 23227222fc513b4266088c2d698924de3dc1a125.
+- Test commit: 0263e207186366e74092f3bf0c44b4e08be7c811; test blob read-back: 5d1160bc52a6842fc54295dfaf62488fab6e8a0b.
+- Both commits are on PR #111 head branch work/ccd-interval-worldstep-coordinator-20261226. PR remains OPEN / Draft / unmerged. Live HEAD at reconciliation: 0263e207186366e74092f3bf0c44b4e08be7c811.
+
+### 33.3 CI state at latest poll
+- CI #1253 / run ID 51917435168 targets header commit bf74ffcb4c3e4ea3661b6b9743e8f5bcefa06ac6; job 160516509156 was IN_PROGRESS.
+- CI #1254 / run ID 51917446936 targets exact current test HEAD 0263e207186366e74092f3bf0c44b4e08be7c811; job 160516546433 was IN_PROGRESS.
+- Neither result is yet available. No build/test pass is claimed for the config plumbing or end-to-end test.
+- This is an explicit opt-in configuration path, not approval to change the default. Do not change default probe policy until evidence and owner approval.
+
+### 33.4 Next action
+1. Poll CI #1254 to completion; use its exact-head result as validation. #1253 is an earlier header-only commit and is not final validation.
+2. Inspect interval_authoritative_worldstep_tests output. If it fails after the first capsule impact is now certified, inspect event count, elapsed/remaining time and post-impact query. Keep all ambiguity fail-closed.
+3. If the coordinator now records impact but cannot certify the remaining horizon, investigate a collider-scoped post-contact separation certificate for the capsule; do not conflate with the separate plane issue.
+4. If it passes, add/retain assertions for event identity/time/contact and full-horizon accounting, then review whether config exposure is suitably scoped.
+5. Keep PR #111 Draft/open/unmerged. No main write, merge, force-push, branch deletion or history rewrite.
+
+This entry records a configurable probe path and an end-to-end test attempt only. It does not claim CI success, production default change, completed capsule WorldStep, or owner acceptance.
