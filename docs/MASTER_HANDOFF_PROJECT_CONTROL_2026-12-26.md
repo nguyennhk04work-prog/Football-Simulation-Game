@@ -565,3 +565,50 @@ Owner asked what should be done next. Project Control confirms the immediate pri
 PR #111 remains Draft/open/unmerged. No main-branch write, merge, force-push, branch deletion, history rewrite or retargeting was performed or authorized. This entry records the next action; it does not claim implementation or acceptance.
 
 END OF RESPONSE UPDATE — 2026-12-26
+
+
+---
+
+## 19. PR #111 CI ROOT-CAUSE INVESTIGATION — 2026-12-26 (UTC+7)
+
+### 19.1 Exact CI evidence
+- PR #111 remains OPEN / Draft / unmerged; exact HEAD under investigation: `3ca55df50d6d95f8d719add3778be8fc7f578707`.
+- Workflow run #1242 / ID `51911014741`; job `build-and-test`, job ID `160496086594`.
+- Build step passed; CTest ran 46 tests; 45 passed and test #45 `interval_authoritative_worldstep_tests` failed. The other 45 tests, including both standalone candidate-adapter tests and static-plane transaction tests, passed.
+- Five exact failed assertions:
+  1. capsule scenario did not complete;
+  2. capsule event count was not one;
+  3. expected dynamic capsule impulse/reversal was not observed in returned result;
+  4. plane scenario did not complete;
+  5. plane scenario did not account for full one-second horizon.
+- No code was changed in PR #111 during this investigation.
+
+### 19.2 Source-level cause identified
+The coordinator commits the first certified impact and then correctly re-queries all colliders over the remaining interval. Both adapters deliberately fail closed when that new query begins at contact:
+
+- Sphere/plane: `queryIntervalSphereAgainstPlane` returns Uncertain whenever initial clearance is negative or contains zero (`clearance->upper < 0 || clearance->containsZero()`). A post-impact state whose enclosure includes exact tangency therefore cannot return NoHit, even when the response has made the bodies separating.
+- Sphere/capsule: `queryIntervalSphereCapsuleToi` classifies initial overlap separately, but returns Uncertain whenever initial clearance lower bound is <= 0. Thus exact tangency / a contact enclosure likewise cannot certify the remaining segment.
+- Both adapters correctly preserve Uncertain; their standalone tests explicitly require initial tangency/overlap to remain Uncertain. Do not weaken these adapter contracts globally.
+
+This explains the observed pattern: first event response is reached, then post-contact re-query returns Uncertain. The capsule test's three failed assertions and plane test's two failed assertions are downstream consequences of the coordinator returning before a completed result/event/time ledger can be observed. This is a source-level diagnosis consistent with the logs; finer runtime status instrumentation is still needed to verify the exact branch and interval values.
+
+### 19.3 Correct next design task — scoped post-contact separation certificate
+Introduce a coordinator-scoped proof object for a specific just-resolved collider/contact, not a global tangency-to-NoHit conversion. The certificate must:
+- Be tied to exact collider identity, contact/event and post-response state enclosure.
+- Prove strictly positive separation for every time in the open remaining horizon (with the contact instant handled as the certified boundary), not merely positive separating velocity at the instant.
+- Include relative acceleration and interval uncertainty; account for possible re-collision.
+- For capsule geometry, account for feature-region validity/transitions (cap A/body/cap B) over the whole horizon.
+- Be invalidated if any relevant body/collider state or motion model changes.
+- Return only a proof-backed NoHit-equivalent for that exact collider and horizon. Any inconclusive interval, feature ambiguity, overlap or possible re-contact remains Uncertain.
+- Not suppress queries against any other eligible collider; full re-query remains mandatory.
+
+Before implementation, derive and test the proof conditions. A conservative first version may certify only a restricted subset (for example, constant/interval-bounded motion with a rigorous positive lower bound over the complete interval) and fail closed for all unsupported cases. Do not use epsilon displacement, representative scalar TOI, midpoint state or velocity-sign-only reasoning.
+
+### 19.4 Next actions
+1. Add temporary/focused diagnostic coverage that exposes the post-impact query status and clearance/feature enclosures for both failing scenarios, without weakening production behavior.
+2. Formalize a collider-scoped post-contact separation certificate; establish sound interval bounds for plane and capsule cases separately.
+3. Add adversarial tests: separating contact with no re-collision; acceleration that reverses separation; possible re-collision; initial overlap; ambiguous capsule feature; multiple colliders where another collider hits during the certified separation horizon; successive contacts and exact time-ledger closure.
+4. Implement only after the proof is sound, then run all 46+ tests on the exact new HEAD.
+5. Keep PR #111 Draft/open/unmerged. No merge or main-branch write was performed or authorized.
+
+END OF INVESTIGATION UPDATE — 2026-12-26
