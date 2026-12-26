@@ -406,16 +406,26 @@ propagateConstantAcceleration(
 
     for (std::size_t i = 0; i < 3; ++i) {
         const auto velocityTime = intervalMultiply(*velocities[i], time);
-        const auto accelerationTimeSquared =
-            intervalMultiply(*accelerations[i], *halfTimeSquared);
+        const bool exactZeroAcceleration =
+            accelerations[i]->lower == 0.0L &&
+            accelerations[i]->upper == 0.0L;
+        const auto accelerationTimeSquared = exactZeroAcceleration
+            ? std::optional<NumericInterval>{NumericInterval{0.0L, 0.0L}}
+            : intervalMultiply(*accelerations[i], *halfTimeSquared);
         const auto positionWithVelocity = velocityTime
             ? intervalAdd(*positions[i], *velocityTime) : std::nullopt;
         const auto position = positionWithVelocity && accelerationTimeSquared
-            ? intervalAdd(*positionWithVelocity, *accelerationTimeSquared)
+            ? (exactZeroAcceleration
+                ? positionWithVelocity
+                : intervalAdd(*positionWithVelocity, *accelerationTimeSquared))
             : std::nullopt;
-        const auto accelerationTime = intervalMultiply(*accelerations[i], time);
-        const auto velocity = accelerationTime
-            ? intervalAdd(*velocities[i], *accelerationTime) : std::nullopt;
+        const auto accelerationTime = exactZeroAcceleration
+            ? std::optional<NumericInterval>{NumericInterval{0.0L, 0.0L}}
+            : intervalMultiply(*accelerations[i], time);
+        const auto velocity = exactZeroAcceleration
+            ? std::optional<NumericInterval>{*velocities[i]}
+            : (accelerationTime
+                ? intervalAdd(*velocities[i], *accelerationTime) : std::nullopt);
         if (!position || !velocity) return std::nullopt;
         *outputPositions[i] = *position;
         *outputVelocities[i] = *velocity;
