@@ -3322,3 +3322,26 @@ Date: 2026-12-26 (UTC+7)
 
 Review whether the visible `Development_Editor x64` selection under unchanged settings is acceptable for one controlled build attempt. Before authorizing it, require Session 07 to establish a reliable full-log capture method; do not infer that the presence of files under `Saved/Logs` guarantees the next Visual Studio build will be recorded there.
 
+
+
+## Section 156 — Project Control review of Gate 1B preparation and PR #113 CI failure
+
+Date: 2026-12-26
+
+### Gate 1B decision
+
+- Reviewed Session 07 Section 155 report: Visual Studio solution opens; `Development_Editor` and `x64` are selectable; no Engine-scope → Project-scope option; no configuration/extension changes; `Saved/Logs` exists at `F:\Football-Simulation-Game\Saved\Logs` and contains two observed files, but neither file has been inspected and no complete build-output capture has been validated.
+- Project Control considers the target selection and unchanged-configuration route suitable to propose for one controlled build attempt. However, do not execute yet: reliable capture of complete Build Output (from start to final result, including first error and exit status) must be established first.
+- Session 07 is asked to prepare/verify a no-configuration-change capture procedure, preferably using the Visual Studio Build Output pane's Build source and saving/copying the complete output to a uniquely named text log. Confirm whether the UBT/Unreal log is also emitted under Saved/Logs and identify its exact filename only after inspecting it. Do not alter project/engine settings, extensions, installations, or files to enable logging.
+- After the capture method is demonstrated/confirmed, Project Control will present the exact one-time `Development_Editor x64` attempt for explicit final user approval. Until then, no build is authorized. On approval: one attempt only; stop on first failure; preserve logs; no automatic repair or second attempt.
+
+### PR #113 CI result — important update
+
+- Rechecked Actions run #1349, run ID `51973754726`, exact head `408adb3d1157c1141c691be34ba7fdb4ed7e8b2a`.
+- Run completed with conclusion `failure`. Job `160694335495`: Install numerical dependency PASS; Configure PASS; Build PASS; Test FAIL. This is a test failure, not a compile/build failure.
+- The CI check-run API confirms `build-and-test` completed/failure on the exact SHA. Detailed failing assertion/output has not yet been recovered from the available GitHub log endpoint; do not guess the cause. Next step is inspect the failing test output/log, identify whether the new regression's assumptions or an existing test exposed a defect, and fix only the actual cause without weakening assertions or physics guarantees.
+- PR #113 remains OPEN / Draft / unmerged. No rerun or source change has been made after this failure. Do not claim PR #113 CI PASS.
+
+### Governance
+
+No Unreal build/configuration action, PR merge/state change, main-branch change, or test weakening was performed. This section records a proposal and a verified CI failure; neither is an acceptance sign-off.
