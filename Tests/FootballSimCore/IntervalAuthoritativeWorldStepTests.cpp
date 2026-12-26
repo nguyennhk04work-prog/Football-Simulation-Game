@@ -384,6 +384,13 @@ void testPlaneIntervalEventFamilyWithIntervalDuration() {
     }};
 
     const auto result = stepIntervalAuthoritativeWorld(input);
+    std::cerr << "INTERVAL_DURATION_DIAG status="
+              << static_cast<int>(result.status)
+              << " events=" << result.events.size()
+              << " elapsed=[" << result.time.elapsedSeconds.lower << ","
+              << result.time.elapsedSeconds.upper << "] remaining=["
+              << result.time.remainingSeconds.lower << ","
+              << result.time.remainingSeconds.upper << "]\\n";
     expect(result.status == IntervalWorldStepStatus::Completed,
            "interval event family completes across an interval-valued world horizon");
     expect(result.events.size() == 1,
