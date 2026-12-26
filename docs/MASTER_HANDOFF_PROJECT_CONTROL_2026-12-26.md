@@ -3083,3 +3083,10 @@ Timestamp: 2026-12-26 16:12 UTC+7. Status: CI run completed FAIL; exact failing 
 - Đã sửa cả normal và friction transition: nếu body có inverseMass.upper == 0, giữ nguyên chính xác velocity enclosure ban đầu thay vì thực hiện phép cộng/trừ với delta zero. Đây là bất biến vật lý chính xác của body có inverse mass bằng zero; không thay impulse của body có khối lượng, không bỏ qua force/acceleration, không thay contact response cho body động.
 - Source commit `f7668f2b8e0c2e23d3d34fe6939bfc0bc99dcd3b`; file blob `b11b9d87585154e4d1bb5984adccecb2b60fdbe3`; fetch-back verified. CI cho exact commit cần kiểm tra tiếp.
 - PR #111 vẫn OPEN / Draft / unmerged; PR #110 unchanged. Next: xác nhận CI mới trên commit `f7668f2...`; kỳ vọng 46/46 PASS, static player velocities/capsule endpoints exact-preserved. Nếu vẫn fail, kiểm tra các giá trị body velocity và capsule translationVelocity sau transaction; không nới fail-closed hay bracket.
+
+
+## 144. PR #111 — CI #1348 đang build sau khi giữ nguyên velocity body bất động (2026-12-26, UTC+7)
+
+- CI #1348 run `51966943208`, job `160672781992`, exact feature HEAD `f7668f2b8e0c2e23d3d34fe6939bfc0bc99dcd3b`. Setup, checkout, dependency install, Configure PASS; Build đang chạy; Test pending. Chưa có kết luận.
+- Source change đã fetch-back verify: `IntervalAuthoritativeCollisionTransition.h` blob `b11b9d87585154e4d1bb5984adccecb2b60fdbe3`. Normal và friction response đều giữ nguyên velocity của body khi inverseMass.upper == 0, tránh tạo subnormal velocity change từ impulse × zero. Kỳ vọng capsule translationVelocity sau sync tiếp tục exact zero, nên `advanceCapsules` giữ nguyên exact endpoints.
+- Master Handoff đã được append và fetch-back verify đến Section 144. Next: poll CI #1348 đến khi Test hoàn tất; kiểm tra 46/46 và exact HEAD. PR #111 vẫn OPEN / Draft / unmerged; PR #110 unchanged.
