@@ -535,3 +535,33 @@ Canonical locations:
 Governance remains unchanged: no PR merge, main-branch write, force-push, history rewrite, branch deletion or alteration of approved decisions without explicit owner authorization.
 
 END OF MANDATORY CONTINUITY RULE
+
+
+---
+
+## 18. PROJECT CONTROL RESPONSE — NEXT ACTION CONFIRMED (2026-12-26, UTC+7)
+
+Owner asked what should be done next. Project Control confirms the immediate priority remains PR #111 / Option A WorldStep, not starting a new feature stream.
+
+### Live GitHub verification performed
+- PR: https://github.com/nguyennhk04work-prog/Football-Simulation-Game/pull/111
+- State: OPEN, Draft, not merged.
+- Base: `work/ccd-repeated-contact-worldstep-contract-20261226`.
+- Base SHA: `95f5b3fabd366ce18e6f5867755a3cb45486fdd3`.
+- Head branch: `work/ccd-interval-worldstep-coordinator-20261226`.
+- Exact HEAD: `3ca55df50d6d95f8d719add3778be8fc7f578707`.
+- Latest workflow run associated with that HEAD: run #1242, ID `51911014741`, completed with conclusion `failure` (workflow: C++ Simulation Core).
+- The live PR metadata and workflow result match the previously recorded blocker. No code change, PR status change or merge was made in this response.
+
+### Decision / next execution sequence
+1. Inspect run #1242 job logs and reproduce each of the five failing assertions with focused diagnostics.
+2. Trace post-contact re-query behavior across sphere-capsule and sphere-plane adapters; do not assume the suspected tangency/Uncertain cause until logs and code prove it.
+3. Specify a sound Post-Contact Separation Certificate that proves separation over the entire remaining interval, including acceleration and possible re-collision; separating velocity alone is insufficient.
+4. Add adversarial tests for separating initial contact, overlap, ambiguous normal, acceleration, re-collision, capsule/plane re-query, successive contacts and complete time-ledger accounting.
+5. Implement only a certified correction, preserve all Option A fail-closed invariants, and run CI on the exact resulting HEAD.
+6. After CCD/WorldStep is stable, reconcile PR #95 MatchRuntime integration, then proceed to Unreal build/runtime validation.
+
+### Governance
+PR #111 remains Draft/open/unmerged. No main-branch write, merge, force-push, branch deletion, history rewrite or retargeting was performed or authorized. This entry records the next action; it does not claim implementation or acceptance.
+
+END OF RESPONSE UPDATE — 2026-12-26
