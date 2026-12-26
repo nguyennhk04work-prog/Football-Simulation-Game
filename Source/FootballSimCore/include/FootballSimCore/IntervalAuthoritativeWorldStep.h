@@ -309,8 +309,10 @@ namespace interval_world_step_detail {
 
 // Reuse the shared certified-response dot product and expose the plane-only
 // witness validators to the coordinator's private helper namespace.
+using ::footballsim::detail::certifiesCapsulePostResponseSeparation;
 using ::footballsim::detail::certifiesPlanePostResponseSeparation;
 using ::footballsim::detail::intervalDot;
+using ::footballsim::detail::sameCapsuleExact;
 using ::footballsim::detail::samePlaneExact;
 using ::footballsim::detail::validatePlaneRootWitness;
 
