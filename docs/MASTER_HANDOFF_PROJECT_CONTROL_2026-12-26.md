@@ -2223,3 +2223,18 @@ Timestamp: 2026-12-26 16:12 UTC+7. Status: CI run completed FAIL; exact failing 
 - Commit: `3278c4fdc05de509e98aa152ab410f6c85f582b4`; parent `ed597d8828f923084057968b8638e440a0fbdf78`; source blob `117554d28d8e38ee555c6526f299fb6a23e98544`. Branch update used expected-head lease and read-back verified.
 - PR #111 remains OPEN / Draft / unmerged; base unchanged. Exact-head CI #1293 (run ID `51929366611`, job ID `160554635061`) is queued/in progress; Configure, Build and CTest results are not yet known. Do not report a pass until exact-head run completes.
 - If CI clears the plane token assertions, proceed immediately to the remaining Capsule failures with separate diagnosis. If CI fails, use exact-head logs and make the next smallest evidence-led change. No merge, main write, or PR retarget.
+
+
+## 72. PR #111 — exact-zero plane projection fix submitted; first tolerance attempt rejected by CI (2026-12-26, UTC+7)
+
+- Exact-head CI #1293 for `3278c4fdc05de509e98aa152ab410f6c85f582b4`: run `51929366611`, job `160554635061`; Configure PASS, Build PASS, CTest 45/46. The two-plane one-pass token regression remains unresolved; two Capsule assertions remain separate failures.
+- New CI evidence after changing plane root bracket tolerance from `1e-12` to `1e-9`: Plane 91 probeLeft `[-1.07874e-9,7.94757e-10]` and probeRight `[-1.07974e-9,7.93758e-10]` both contain zero, despite derivative `[-1.998,-1.998]`. Wider probe scales the interval-coefficient uncertainty too; tolerance increase alone is not a valid fix. Plane 90 post-impact query has initial clearance containing zero and positive derivative; exact one-pass token is supposed to skip this just-hit plane.
+- Source inspection isolated a concrete source of avoidable width: local plane-projection dot product used generic outward-rounded interval multiplication even when one factor was exactly `[0,0]`. This turns mathematically exact zero acceleration components into subnormal-width intervals, which then widen the quadratic coefficient. The plane CCD already has a local exact-zero special case for initial velocity; acceleration projection lacked the corresponding preservation.
+- New production correction committed on PR #111 feature branch:
+  - File: `Source/FootballSimCore/include/FootballSimCore/IntervalAuthoritativeCCD.h`.
+  - Plane projection's local component multiply now returns exact `[0,0]` if either operand is exact zero; all nonzero products still use generic outward-rounded interval multiplication.
+  - Restored the plane root isolator maximum bracket width to original `1e-12`; no tolerance relaxation remains.
+  - Generic interval arithmetic contract and Capsule implementation untouched.
+  - Commit `b34abee6feed6a80903ed821af69ef034afb6633`; parent `3278c4fdc05de509e98aa152ab410f6c85f582b4`; tree `f17b2493b2ec4e06cfec3ed249c411e944c98b54`. Branch update used expected-head lease and source read-back verified.
+- Exact-head CI #1294: run `51929630949`, currently QUEUED at time of handoff update. No Configure/Build/CTest result yet.
+- PR #111 remains OPEN / Draft / unmerged. Next action: poll #1294. If Plane/WorldStep token regression clears, immediately investigate remaining Capsule failures; if not, use new exact-zero coefficient evidence and logs. No merge, main write or PR retarget.
