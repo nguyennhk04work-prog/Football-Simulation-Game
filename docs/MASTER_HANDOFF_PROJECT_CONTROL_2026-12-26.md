@@ -1991,3 +1991,41 @@ Next:
 3. Audit one-shot same-plane token coverage (same-plane-only immediate skip, other colliders still queried, invalidation after later event).
 4. Keep PR #111 Draft/open/unmerged. Plane Witness remains IMPLEMENTED but not ACCEPTED pending CI and review.
 
+## 57. 2026-12-26 — Exact-head CI #1270 result and one-shot token coverage audit
+
+Timestamp: 2026-12-26 15:55 UTC+7. Status: Plane Witness endpoint correction TESTED PASS; PR #111 overall CI FAIL due to Capsule tests; token coverage audit identifies missing regressions.
+
+### 57.1 Exact CI evidence
+- PR #111 remains OPEN / Draft / unmerged; head branch `work/ccd-interval-worldstep-coordinator-20261226`; exact PR head SHA `9883bf3bbf385b77b5de4c28c606e86a1961fff1`; base unchanged at `95f5b3fabd366ce18e6f5867755a3cb45486fdd3`.
+- GitHub Actions run #1270, run ID `51923875994`, job `160537281027`, exact head SHA `9883bf3bbf385b77b5de4c28c606e86a1961fff1`.
+- Configure PASS; Build PASS; CTest 45/46 PASS; overall workflow FAIL (CTest exit 8).
+- `interval_authoritative_worldstep_tests` is the sole failing CTest target. Its only two FAIL assertions are:
+  1. `coordinator resolves a certified moving-ball/capsule impact and finishes`.
+  2. `dynamic capsule response reverses ball and transfers impulse to player`.
+- Crucially, the prior failing assertion `exact-dyadic endpoint witness validates with strict prefix monotonicity` is absent and now passes. This is exact-head evidence that the point-valued Plane Witness correction resolves that assertion.
+- `interval_static_plane_contact_transaction_tests` passes; all other 44 tests pass.
+- Capsule diagnostics still show first event at elapsed [0.75,0.75], remaining [0.25,0.25], then body-feature query uncertain; root isolation logs show body-feature bracket [0, 9.09495e-13], processed 41. This remains separate and outside approved Plane Witness change scope.
+- Run URL: https://github.com/nguyennhk04work-prog/Football-Simulation-Game/actions/runs/51923875994
+- Workflow checked out PR synthetic merge commit `c2f3da67f73ed63805045ee37f8b40a9df278d02`, constructed from exact PR head above and base; run metadata confirms PR head SHA. Do not confuse synthetic merge SHA with feature branch HEAD.
+
+### 57.2 One-shot same-plane token source/test audit
+- Source behavior in `IntervalAuthoritativeWorldStep.h`:
+  - Token stores ball ID, plane ID and exact plane snapshot.
+  - During the next complete query pass, only matching ball + plane ID + exact plane snapshot is treated as NoHit.
+  - Capsule queries are still executed before plane processing; other plane colliders are also queried normally.
+  - Token is reset immediately after that pass, before aggregation/response.
+  - A newly committed plane event may stage a fresh token; a capsule event does not stage one, so a token cannot persist through a later non-plane event.
+- Existing `testCoordinatorProcessesPlaneImpactAndRemainingHorizon` has only one plane collider and checks one event plus successful remaining-horizon completion. This indirectly exercises same-plane re-query avoidance.
+- Existing tests do NOT explicitly prove:
+  1. A second plane and capsule are still queried in the immediate pass when one plane is skipped.
+  2. The token is invalidated after the immediate pass and cannot suppress a matching plane on a later event/pass.
+  3. Changed plane snapshot or mismatched ball/plane identity prevents skipping.
+- Therefore source logic appears narrowly scoped, but the token safety contract lacks explicit adversarial regressions. Audit is not acceptance.
+- No source edits were made in this audit. Do not implement additional test fixtures or touch capsule logic until confirming the authorized Section 52/57 test-only scope; any source changes beyond Plane Witness must remain within explicit owner approval.
+
+### 57.3 Current status and next action
+- Plane Witness endpoint exact-dyadic correction: IMPLEMENTED and targeted assertion PASS on exact-head CI; broader PR acceptance still pending.
+- PR #111 overall: CI FAIL due to two Capsule assertions, Draft/open/unmerged.
+- Next action: request a separate owner decision to authorize a narrowly bounded test-only addition for one-shot token invariants (or have owner explicitly confirm it is included in existing Plane Witness approval); independently, Capsule remediation requires its own scope approval.
+- No merge, main write, PR retarget, force-push, capsule source change, or architecture change.
+
