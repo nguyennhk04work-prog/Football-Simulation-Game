@@ -2813,3 +2813,11 @@ Timestamp: 2026-12-26 16:12 UTC+7. Status: CI run completed FAIL; exact failing 
 - Commit test mới `a7a395ec18c4cf147b825262d77233c129fdc9b7`; test file blob `889c22ebfd0fa5c31d2ed0df7f0704204e7e1662`; fetch-back xác nhận đăng ký trong main(). Latest branch/PR #111 head đã xác minh là a7a395e...
 - CI #1328 run 51949592032, exact head `a7a395ec18c4cf147b825262d77233c129fdc9b7`, event pull_request, PR #111; đang queued tại lần ghi nhận này. Chưa tuyên bố test capsule mới pass.
 - PR #111 vẫn OPEN / Draft / unmerged; PR #110 stacked base giữ nguyên. Không thay Option A, không sửa production, không nới strict certification. Next: poll CI #1328 và đọc log. Nếu pass, đã có bằng chứng cả plane lẫn capsule: event đầu làm thay đổi trajectory và một collider khác ban đầu NoHit trở thành Hit sau full re-query. Sau đó tổng kết proof coverage và xác định phần Unreal/MatchRuntime còn phải xác minh riêng.
+
+
+## 116. PR #111 — CI #1328 đang build test full re-query giữa hai capsule (2026-12-26, UTC+7)
+
+- Latest feature HEAD vẫn là `a7a395ec18c4cf147b825262d77233c129fdc9b7`; PR #111 fetch xác nhận OPEN / Draft / unmerged, cùng head SHA. Không có production changes.
+- CI #1328 run 51949592032, job 160618294214, exact head SHA a7a395e..., event pull_request, PR #111. Latest poll: Setup, Checkout, Install numerical dependency và Configure PASS; Build IN_PROGRESS; Test PENDING. Job logs chưa được GitHub cung cấp (404 khi job chưa hoàn tất); không suy đoán build/test outcome.
+- Test mới chứng minh fixture có khả năng thay đổi eligibility: initial direct query của capsule 8 trả NoHit khi ball đi khỏi nó; sau impact với capsule 7, ball đổi hướng và coordinator full re-query phải tìm thấy capsule 8 ở TOI 1.6s. Kết quả CI là điều kiện bắt buộc trước khi xem regression được xác nhận.
+- Next: poll run 51949592032; sau khi hoàn tất, xác minh exact head, Configure/Build/Test và CTest output. Nếu test fail, đọc log và điều chỉnh fixture/analytic expectation đúng nguyên nhân; không sửa thuật toán hay nới fail-closed để ép pass. Handoff latest blob trước entry này: `e7c06d6fe441e48f73d4987a7b09e5dde338798b`.
