@@ -133,8 +133,8 @@ struct IntervalSpherePlaneContactGeometry {
 };
 
 // Derive the contact frame at a certified sphere-plane impact. The normal is
-// oriented from the sphere (first body) toward the plane (second body), which
-// matches applyIntervalAuthoritativeNormalImpulse's approaching convention.
+// oriented from the plane (second body) toward the sphere (first body), so an
+// approaching sphere has negative relative normal speed in the impulse API.
 // The contact point and normal remain interval enclosures.
 [[nodiscard]] inline std::optional<IntervalSpherePlaneContactGeometry>
 makeIntervalSpherePlaneContactGeometry(
@@ -159,9 +159,7 @@ makeIntervalSpherePlaneContactGeometry(
     if (!ux || !uy || !uz) return std::nullopt;
 
     const IntervalVector3 unitNormal{*ux, *uy, *uz};
-    const auto minusOne = makeInterval(-1.0L, -1.0L);
-    const auto contactNormal = minusOne
-        ? intervalVectorScale(unitNormal, *minusOne) : std::nullopt;
+    const auto contactNormal = std::optional<IntervalVector3>{unitNormal};
     const auto radiusOffset = intervalVectorScale(unitNormal, impactSphere.radius);
     const auto contactPoint = radiusOffset
         ? intervalVectorSubtract(impactSphere.motion.position, *radiusOffset)
