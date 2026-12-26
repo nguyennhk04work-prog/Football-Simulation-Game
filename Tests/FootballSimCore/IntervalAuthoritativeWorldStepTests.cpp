@@ -282,6 +282,68 @@ void testTwoPlaneEventFamilyContainsBothAnalyticImpactsAndResponses() {
 }
 
 
+
+void testCoordinatorBudgetExhaustionPreservesLastCommittedEvent() {
+    IntervalWorldStepInput input{};
+    input.ballId = 1;
+    input.durationSeconds = {1.249L, 1.249L};
+    input.maxContactIterations = 1;
+    input.bodies = {{
+        1, movingBody(0.0L, 0.0L, 2.0L, 0.0L, 0.0L, -2.0L, 0.5L)
+    }};
+    input.planes = {
+        {90, {point(0.0L, 0.0L, 1.0L), {1.0L, 1.0L}},
+         {1.0L, 1.0L}, {0.0L, 0.0L}},
+        {91, {point(0.0L, 0.0L, -1.0L), {-2.999L, -2.999L}},
+         {0.5L, 0.5L}, {0.0L, 0.0L}}
+    };
+
+    const auto result = stepIntervalAuthoritativeWorld(input);
+    expect(result.status ==
+               IntervalWorldStepStatus::ContactIterationLimitReached,
+           "coordinator reports budget exhaustion when a second event remains");
+    expect(result.events.size() == 1 &&
+           result.events[0].candidate.otherBodyId == 90,
+           "budget exhaustion retains exactly the first fully committed event");
+    const auto committedBall = interval_world_step_detail::findBody(
+        result.bodies, 1);
+    expect(committedBall && committedBall->motion.velocity.z.lower > 0.0L,
+           "budget exhaustion preserves the first response and does not apply the second");
+    expect(result.time.elapsedSeconds.contains(0.25L) &&
+           result.time.remainingSeconds.contains(0.999L),
+           "budget exhaustion preserves the time ledger at the last committed event");
+}
+
+void testCoordinatorRejectsInitialZeroTimePlaneContactWithoutCommit() {
+    IntervalWorldStepInput input{};
+    input.ballId = 1;
+    input.durationSeconds = {1.0L, 1.0L};
+    input.maxContactIterations = 4;
+    input.bodies = {{
+        1, movingBody(0.0L, 0.0L, 1.5L, 0.0L, 0.0L, -2.0L, 0.5L)
+    }};
+    input.planes = {{
+        90,
+        {point(0.0L, 0.0L, 1.0L), {1.0L, 1.0L}},
+        {1.0L, 1.0L},
+        {0.0L, 0.0L}
+    }};
+
+    const auto result = stepIntervalAuthoritativeWorld(input);
+    expect(result.status == IntervalWorldStepStatus::Uncertain,
+           "initial zero-clearance contact fails closed rather than creating a zero-time event");
+    expect(result.events.empty(),
+           "initial touching cannot publish a repeated zero-time contact");
+    const auto returnedBall = interval_world_step_detail::findBody(
+        result.bodies, 1);
+    expect(returnedBall && returnedBall->motion.velocity.z.contains(-2.0L),
+           "zero-time uncertainty leaves the incoming body state unchanged");
+    expect(result.time.elapsedSeconds.contains(0.0L) &&
+           result.time.remainingSeconds.contains(1.0L),
+           "zero-time uncertainty leaves the original time ledger unchanged");
+}
+
+
 void testPlaneRootWitnessStrictSignAndAdversarialBindings() {
     const auto sphere = movingBody(0.0L, 0.0L, 2.0L, 0.0L, 0.0L, -2.0L, 0.5L);
     const IntervalPlaneState plane{point(0.0L, 0.0L, 1.0L), {0.0L, 0.0L}};
@@ -636,6 +698,8 @@ int main() {
     testPlaneIntervalEventFamilyWithNonzeroAcceleration();
     testPlaneNoRehitTokenIsOnePassAndColliderLocal();
     testTwoPlaneEventFamilyContainsBothAnalyticImpactsAndResponses();
+    testCoordinatorBudgetExhaustionPreservesLastCommittedEvent();
+    testCoordinatorRejectsInitialZeroTimePlaneContactWithoutCommit();
     testPlaneRootWitnessStrictSignAndAdversarialBindings();
     testPlanePostResponseSeparationBounds();
     testExactEndpointPlaneRootWitness();
