@@ -3016,3 +3016,11 @@ Timestamp: 2026-12-26 16:12 UTC+7. Status: CI run completed FAIL; exact failing 
 - Thay bằng phạm vi hẹp hơn trong `IntervalSphereCapsuleCCD.h`: chỉ khi toàn bộ capsule translation velocity là exact zero, dùng nguyên capsule endpoints thay vì propagate chúng qua generic interval arithmetic. Với collider tĩnh, đây là đồng nhất thức chuyển động chính xác; không thay semantics của body propagation hoặc interval arithmetic. Giữ nguyên nhánh axis-aligned geometry và contact-witness intersection. Commit `f84145f8c8d50ecd01a62bdd40979bda293e863f`, blob `72f04332319be64a979474bebd003766f79da1fc`.
 - Fetch-back xác minh cả hai blob. PR #111 exact head hiện tại `f84145f8c8d50ecd01a62bdd40979bda293e863f`, base `95f5b3fabd366ce18e6f5867755a3cb45486fdd3`, vẫn OPEN / Draft / unmerged. PR #110 unchanged. Tại thời điểm ghi section, chưa thấy workflow run gắn với commit mới; phải kiểm tra lại CI. Không merge, không thay fixture/assertion, không nới root bracket/fail-closed.
 - Next: xác nhận workflow cho exact HEAD `f84145f8...`; nếu CI build/test chạy, đọc contact normal/position diagnostic. Kỳ vọng có thể kiểm chứng: capsule endpoints giữ point-valued, `axisAlignedBodyProjection` true, normal-x exact ±1 và normal-y/z exact zero cho fixture tĩnh. Nếu không đạt, thêm diagnostic cho endpoint values, projection và flag specialization thay vì đổi tiếp công thức.
+
+
+
+## 137. PR #111 — CI #1342 đang build exact head sau khi giới hạn static endpoint witness (2026-12-26, UTC+7)
+
+- Sau commit `f84145f8c8d50ecd01a62bdd40979bda293e863f`, GitHub tạo CI #1342, run `51965584207`, job `160668463529`, exact feature HEAD `f84145f8c8d50ecd01a62bdd40979bda293e863f`. Configure PASS; Build đang chạy; Test pending. Run URL: https://github.com/nguyennhk04work-prog/Football-Simulation-Game/actions/runs/51965584207
+- Đây là lần kiểm chứng đầu tiên của sửa đổi chỉ giữ nguyên endpoint khi toàn bộ capsule translation velocity là exact zero, kết hợp axis-aligned contact geometry. Chưa có kết quả để xác nhận normal/position được siết.
+- Master Handoff Section 136 đã được cập nhật trạng thái workflow. PR #111 vẫn OPEN / Draft / unmerged; PR #110 unchanged. Next: lấy CI #1342 đến Test và đọc diagnostic exact head; không merge và không nới tiêu chuẩn.
