@@ -159,7 +159,7 @@ void testIntervalDurationUsesPhysicalTimeAndFailsClosedAtPartialHorizon() {
     }
 
     const auto onlySomeHorizonsContainImpact = queryIntervalSphereAgainstPlane(
-        makeSphere(), makeGround(), {0.3L, 0.5L});
+        makeSphere(), makeGround(), {0.5L, 1.0L});
     expect(onlySomeHorizonsContainImpact.status == IntervalCCDStatus::Uncertain,
            "CCD remains uncertain when only part of the represented horizons contain contact");
 
