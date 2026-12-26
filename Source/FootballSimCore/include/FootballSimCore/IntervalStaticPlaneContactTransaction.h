@@ -2,6 +2,7 @@
 
 #include "FootballSimCore/IntervalSpherePlaneCandidateAdapter.h"
 #include "FootballSimCore/IntervalAuthoritativeCollisionTransition.h"
+#include "FootballSimCore/IntervalWorldContactTransaction.h"
 
 #include <cstddef>
 #include <cstdint>
