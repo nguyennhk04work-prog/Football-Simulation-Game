@@ -115,6 +115,41 @@ void testFeatureRootIsolation() {
            "body impact bracket respects configured width");
 }
 
+
+void testIntervalCapsuleImpactEnclosure() {
+    const auto start = point(0.0L, -1.0L, 0.0L);
+    const auto end = point(0.0L, 1.0L, 0.0L);
+    const auto capsuleVelocity = point(0.0L, 0.0L, 0.0L);
+    const NumericInterval duration{1.0L, 1.0L};
+    RootIsolationConfig config{};
+    config.maximumBracketWidth = 1.0e-8L;
+    config.allowIntervalCoefficientProbe = true;
+    const auto toi = queryIntervalSphereCapsuleToi(
+        sphere(), start, end, capsuleVelocity, {0.25L, 0.25L},
+        duration, config);
+    expect(toi.status == RootIsolationStatus::RootBracket,
+           "impact enclosure fixture obtains a certified TOI bracket");
+    if (toi.status != RootIsolationStatus::RootBracket) return;
+    const auto impact = encloseIntervalSphereCapsuleImpact(
+        sphere(), start, end, capsuleVelocity, {0.25L, 0.25L},
+        duration, toi);
+    expect(impact.status == RootIsolationStatus::RootBracket,
+           "impact enclosure propagates sphere and capsule without scalar time");
+    if (impact.status != RootIsolationStatus::RootBracket) return;
+    expect(impact.physicalTimeBracket.lower <= 0.75L &&
+           impact.physicalTimeBracket.upper >= 0.75L,
+           "physical impact time encloses analytic time");
+    expect(impact.sphereAtImpact.motion.position.x.contains(0.5L) &&
+           impact.sphereAtImpact.motion.velocity.x.contains(-2.0L),
+           "sphere impact position and velocity enclose analytic state");
+    expect(impact.capsuleStartAtImpact.y.contains(-1.0L) &&
+           impact.capsuleEndAtImpact.y.contains(1.0L),
+           "both capsule endpoints are propagated to impact");
+    expect(impact.contact.normal.x.contains(1.0L) &&
+           impact.contact.capsuleAxisPoint.x.contains(0.0L),
+           "contact geometry encloses analytic normal and axis point");
+}
+
 void testIntervalInputsRemainEnclosures() {
     auto uncertainSphere = sphere();
     uncertainSphere.motion.position.x = {1.9L, 2.1L};
@@ -134,6 +169,7 @@ int main() {
     testFeaturePolynomialConstruction();
     testWholeBracketFeatureClassification();
     testFeatureRootIsolation();
+    testIntervalCapsuleImpactEnclosure();
     testIntervalInputsRemainEnclosures();
     if (failures != 0) return 1;
     std::cout << "All interval sphere-capsule polynomial tests passed\n";
