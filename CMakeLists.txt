@@ -493,3 +493,14 @@ target_compile_options(interval_sphere_plane_candidate_adapter_tests PRIVATE
 )
 add_test(NAME interval_sphere_plane_candidate_adapter_tests
     COMMAND interval_sphere_plane_candidate_adapter_tests)
+
+add_executable(interval_static_plane_contact_transaction_tests
+    Tests/FootballSimCore/IntervalStaticPlaneContactTransactionTests.cpp
+)
+target_link_libraries(interval_static_plane_contact_transaction_tests PRIVATE football_sim_core)
+target_compile_options(interval_static_plane_contact_transaction_tests PRIVATE
+    $<$<CXX_COMPILER_ID:GNU,Clang>:-Wall;-Wextra;-Wpedantic;-Werror;-fno-fast-math;-ffp-contract=off>
+    $<$<CXX_COMPILER_ID:MSVC>:/W4;/WX;/fp:strict>
+)
+add_test(NAME interval_static_plane_contact_transaction_tests
+    COMMAND interval_static_plane_contact_transaction_tests)
