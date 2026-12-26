@@ -3205,3 +3205,16 @@ Timestamp: 2026-12-26 16:12 UTC+7. Status: CI run completed FAIL; exact failing 
 - PR #111 có exact-head C++ CI success nhưng DOC-120 Section 10 chưa được chứng minh đầy đủ theo Section 148.
 - Vì vậy toàn stack #107 → #108 → #109 → #110 → #111 **chưa đủ điều kiện để tuyên bố tích hợp/acceptance hoàn tất**. Tất cả trạng thái PR giữ nguyên; không merge, không đổi Draft, không retarget, không sửa source trong lượt review này.
 - Next: giải quyết các test gap ở PR #111 trên một nhánh/commit mới theo quy trình đã duyệt, chạy CI exact HEAD, rồi mới đánh giá review readiness. Sau khi C++ stack đạt gate, tiến hành Unreal Gate 1 riêng: chỉ đổi Integration Tool Engine scope → Project scope nếu UI đang dùng có lựa chọn hỗ trợ, ghi trạng thái ban đầu/khả năng hoàn nguyên, và chỉ chạy đúng một lần `Development_Editor x64`. Không suy diễn Unreal PASS từ C++ CI.
+
+
+## 150. User yêu cầu chạy test và chuyển Unreal nếu ổn — xác minh CI hiện có (2026-12-26, UTC+7)
+
+- Người dùng yêu cầu: chạy test; nếu ổn thì chuyển sang kiểm tra Unreal Engine.
+- Đã truy vấn lại GitHub trực tiếp cho PR #111 và exact head SHA `f7668f2b8e0c2e23d3d34fe6939bfc0bc99dcd3b`.
+- PR #111 vẫn OPEN, Draft=true, unmerged; head không đổi.
+- Pull-request workflow run duy nhất trên exact SHA: run `51966943208`, workflow `C++ Simulation Core`, completed / success.
+- Job `build-and-test` ID `160672781992`: Set up, checkout, install numerical dependency, Configure, Build, Test đều completed / success. Trước đó log/test report của run này xác nhận 46/46 tests passed.
+- Không có CI failure để rerun; GitHub Actions connector hiện có chỉ hỗ trợ rerun failed jobs/job, không có thao tác rerun workflow đã thành công. Không tạo commit rỗng hay thay đổi source chỉ để kích hoạt CI giả tạo.
+- **Quyết định gate:** C++ CI gate hiện PASS trên exact HEAD; theo yêu cầu người dùng, chuyển sang Unreal Gate 1 dạng chẩn đoán build. Điều này KHÔNG có nghĩa DOC-120 Section 10 coverage gaps đã được đóng; các khoảng trống audit ở Section 148 vẫn còn, và kết quả Unreal build không thay thế các test tích hợp còn thiếu.
+- Unreal Gate 1 giới hạn nghiêm ngặt: ghi lại cấu hình ban đầu; chỉ đổi Unreal Integration Tool Engine scope → Project scope nếu giao diện phiên bản hiện tại thực sự hỗ trợ; không cài lại Unreal/Visual Studio, không đổi thiết lập khác; chạy đúng một lần `Development_Editor x64`; nếu UI không có lựa chọn scope thì dừng, không tự tìm cách lách. Ghi lại kết quả build và mọi lỗi đầu tiên; hoàn nguyên thay đổi cấu hình nếu cần theo trạng thái ban đầu.
+- Chưa có quyền truy cập trực tiếp desktop/Visual Studio/Unreal Editor trong lượt này; cần người dùng thao tác theo hướng dẫn từng bước hoặc chuyển sang phiên có Computer Use/Unreal desktop access. Chưa có Unreal build result, không được ghi PASS.
