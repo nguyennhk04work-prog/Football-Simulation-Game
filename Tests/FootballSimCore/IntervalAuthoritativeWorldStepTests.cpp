@@ -490,7 +490,29 @@ void testPlaneNoRehitTokenIsOnePassAndColliderLocal() {
                 result.time.remainingSeconds);
             const auto upperToi = queryIntervalSphereAgainstPlane(
                 *ballAfter, input.planes[1].plane, result.time.remainingSeconds);
-            std::cerr << "DIAG upper-plane query="
+            const auto& pl = input.planes[1].plane;
+            const auto n2x = intervalMultiply(pl.normal.x, pl.normal.x);
+            const auto n2y = intervalMultiply(pl.normal.y, pl.normal.y);
+            const auto n2z = intervalMultiply(pl.normal.z, pl.normal.z);
+            const auto nxy = n2x && n2y ? intervalAdd(*n2x, *n2y) : std::nullopt;
+            const auto n2 = nxy && n2z ? intervalAdd(*nxy, *n2z) : std::nullopt;
+            const auto n = n2 ? intervalSqrt(*n2) : std::nullopt;
+            const auto proj = intervalMultiply(pl.normal.z, ballAfter->motion.position.z);
+            const auto rad = n ? intervalMultiply(ballAfter->radius, *n) : std::nullopt;
+            const auto raw = proj ? intervalSubtract(*proj, pl.offset) : std::nullopt;
+            const auto clear = raw && rad ? intervalSubtract(*raw, *rad) : std::nullopt;
+            const auto vel = intervalMultiply(pl.normal.z, ballAfter->motion.velocity.z);
+            const auto lin = vel ? intervalMultiply(*vel, result.time.remainingSeconds) : std::nullopt;
+            const auto poly = clear && lin ? std::optional<IntervalPolynomial>{IntervalPolynomial{{
+                *clear, *lin, {0.0L,0.0L}, {0.0L,0.0L}, {0.0L,0.0L}}}} : std::nullopt;
+            const auto rootDiag = poly ? isolateEarliestPolynomialRoot(
+                *poly, {0.0L,1.0L}, {4096U,80U,1.0e-12L,true}) : RootIsolationResult{};
+            std::cerr << "DIAG poly clear=[" << (clear?clear->lower:999) << "," << (clear?clear->upper:999)
+                      << "] lin=[" << (lin?lin->lower:999) << "," << (lin?lin->upper:999)
+                      << "] root=" << static_cast<int>(rootDiag.status)
+                      << " bracket=[" << rootDiag.lower << "," << rootDiag.upper << "]"
+                      << " prefix=" << (poly?certifiesPlanePrefixMonotonicity(*poly,{rootDiag.lower,rootDiag.upper}):false);
+            std::cerr << " DIAG upper-plane query="
                       << static_cast<int>(upperQuery.query.status)
                       << " toi=" << static_cast<int>(upperToi.status)
                       << " vZ=[" << ballAfter->motion.velocity.z.lower << ","
