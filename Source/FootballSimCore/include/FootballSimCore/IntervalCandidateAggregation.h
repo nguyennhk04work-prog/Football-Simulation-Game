@@ -46,22 +46,39 @@ struct IntervalCandidateAggregationResult {
 [[nodiscard]] inline IntervalCandidateAggregationResult
 aggregateIntervalColliderCandidates(
     const std::vector<IntervalColliderQueryResult>& queryResults,
-    std::size_t eligibleColliderCount,
+    const std::vector<std::uint64_t>& eligibleColliderIds,
     std::uint64_t ballId,
     const NumericInterval& remainingSeconds,
     std::size_t completedContactIterations,
     std::size_t maxContactIterations) noexcept {
     IntervalCandidateAggregationResult result{};
     if (!intervalEnvironmentSupported() || !remainingSeconds.isValid() ||
-        remainingSeconds.lower < 0.0L || eligibleColliderCount != queryResults.size() ||
+        remainingSeconds.lower < 0.0L || eligibleColliderIds.size() != queryResults.size() ||
         completedContactIterations > maxContactIterations) {
         result.status = IntervalCandidateAggregationStatus::InvalidInput;
         return result;
     }
 
+    for (std::size_t i = 0; i < eligibleColliderIds.size(); ++i) {
+        if (eligibleColliderIds[i] == ballId) {
+            result.status = IntervalCandidateAggregationStatus::InvalidInput;
+            return result;
+        }
+        for (std::size_t j = 0; j < i; ++j) {
+            if (eligibleColliderIds[j] == eligibleColliderIds[i]) {
+                result.status = IntervalCandidateAggregationStatus::InvalidInput;
+                return result;
+            }
+        }
+    }
+
     for (std::size_t i = 0; i < queryResults.size(); ++i) {
         const auto& query = queryResults[i];
-        if (query.colliderId == ballId) {
+        bool isEligible = false;
+        for (const auto eligibleId : eligibleColliderIds) {
+            if (eligibleId == query.colliderId) isEligible = true;
+        }
+        if (!isEligible || query.colliderId == ballId) {
             result.status = IntervalCandidateAggregationStatus::InvalidInput;
             return result;
         }
