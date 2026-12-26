@@ -542,7 +542,7 @@ void testPlaneNoRehitTokenIsOnePassAndColliderLocal() {
                       << secondPlaneCCD.diagnosticRootBracket.upper << "]";
             for (std::size_t ci = 0; ci < p.size(); ++ci)
                 std::cerr << " c" << ci << "=[" << p[ci].lower << "," << p[ci].upper << "]";
-            std::cerr << '\\n';
+            std::cerr << '\n';
         }
         const auto secondPlaneCCD = queryIntervalSphereAgainstPlane(*finalBall, input.planes[1].plane, result.time.remainingSeconds);
         if (secondPlaneCCD.diagnosticPolynomial) {
