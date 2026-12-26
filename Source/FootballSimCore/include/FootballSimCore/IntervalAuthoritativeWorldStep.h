@@ -1,0 +1,365 @@
+#pragma once
+
+#include "FootballSimCore/IntervalSphereCapsuleCandidateAdapter.h"
+#include "FootballSimCore/IntervalSpherePlaneCandidateAdapter.h"
+#include "FootballSimCore/IntervalStaticPlaneContactTransaction.h"
+#include "FootballSimCore/IntervalWorldStateAdvance.h"
+#include "FootballSimCore/IntervalWorldTimeAccounting.h"
+
+#include <cstddef>
+#include <cstdint>
+#include <optional>
+#include <vector>
+
+namespace footballsim::detail {
+
+struct IntervalWorldStepCapsuleCollider {
+    std::uint64_t id{};
+    IntervalCapsuleState capsule{};
+    IntervalVector3 translationVelocity{};
+    NumericInterval restitution{};
+    NumericInterval frictionCoefficient{};
+
+    [[nodiscard]] bool isValid() const noexcept {
+        return capsule.isValid() && translationVelocity.isValid() &&
+               restitution.isValid() && restitution.lower >= 0.0L &&
+               restitution.upper <= 1.0L &&
+               frictionCoefficient.isValid() &&
+               frictionCoefficient.lower >= 0.0L;
+    }
+};
+
+struct IntervalWorldStepPlaneCollider {
+    std::uint64_t id{};
+    IntervalPlaneState plane{};
+    NumericInterval restitution{};
+    NumericInterval frictionCoefficient{};
+
+    [[nodiscard]] bool isValid() const noexcept {
+        return plane.isValid() && restitution.isValid() &&
+               restitution.lower >= 0.0L && restitution.upper <= 1.0L &&
+               frictionCoefficient.isValid() &&
+               frictionCoefficient.lower >= 0.0L;
+    }
+};
+
+struct IntervalWorldStepInput {
+    std::uint64_t ballId{};
+    NumericInterval durationSeconds{};
+    std::vector<IntervalIdentifiedBodyState> bodies{};
+    std::vector<IntervalWorldStepCapsuleCollider> capsules{};
+    std::vector<IntervalWorldStepPlaneCollider> planes{};
+    std::size_t maxContactIterations{};
+
+    [[nodiscard]] bool isValid() const noexcept {
+        if (!intervalEnvironmentSupported() || ballId == 0 ||
+            !durationSeconds.isValid() || durationSeconds.lower < 0.0L ||
+            maxContactIterations == 0 || bodies.empty()) {
+            return false;
+        }
+
+        std::size_t ballCount = 0;
+        for (std::size_t i = 0; i < bodies.size(); ++i) {
+            if (bodies[i].id == 0 || !bodies[i].body.isValid()) return false;
+            if (bodies[i].id == ballId) ++ballCount;
+            for (std::size_t j = 0; j < i; ++j) {
+                if (bodies[i].id == bodies[j].id) return false;
+            }
+        }
+        if (ballCount != 1) return false;
+
+        for (std::size_t i = 0; i < capsules.size(); ++i) {
+            if (capsules[i].id == 0 || capsules[i].id == ballId ||
+                !capsules[i].isValid()) return false;
+            for (const auto& body : bodies) {
+                if (body.id == capsules[i].id) return false;
+            }
+            for (std::size_t j = 0; j < i; ++j) {
+                if (capsules[i].id == capsules[j].id) return false;
+            }
+        }
+        for (std::size_t i = 0; i < planes.size(); ++i) {
+            if (planes[i].id == 0 || planes[i].id == ballId ||
+                !planes[i].isValid()) return false;
+            for (const auto& body : bodies) {
+                if (body.id == planes[i].id) return false;
+            }
+            for (const auto& capsule : capsules) {
+                if (capsule.id == planes[i].id) return false;
+            }
+            for (std::size_t j = 0; j < i; ++j) {
+                if (planes[i].id == planes[j].id) return false;
+            }
+        }
+        return true;
+    }
+};
+
+enum class IntervalWorldStepStatus {
+    Completed,
+    InvalidInput,
+    Uncertain,
+    ContactIterationLimitReached
+};
+
+struct IntervalWorldStepEvent {
+    IntervalContactEventCandidate candidate{};
+    std::optional<IntervalContactGeometry> capsuleContact{};
+    std::optional<IntervalSpherePlaneContactGeometry> planeContact{};
+    NumericInterval normalImpulse{};
+};
+
+struct IntervalWorldStepResult {
+    IntervalWorldStepStatus status{IntervalWorldStepStatus::InvalidInput};
+    std::vector<IntervalIdentifiedBodyState> bodies{};
+    std::vector<IntervalWorldStepCapsuleCollider> capsules{};
+    IntervalWorldTimeState time{};
+    std::vector<IntervalWorldStepEvent> events{};
+};
+
+namespace interval_world_step_detail {
+
+[[nodiscard]] inline std::optional<std::vector<IntervalIdentifiedBodyState>>
+advanceIdentifiedBodies(
+    const std::vector<IntervalIdentifiedBodyState>& bodies,
+    const NumericInterval& time) {
+    std::vector<IntervalAuthoritativeBodyState> plain;
+    plain.reserve(bodies.size());
+    for (const auto& body : bodies) plain.push_back(body.body);
+    const auto advanced = advanceIntervalAuthoritativeBodies(plain, time);
+    if (advanced.status != IntervalWorldAdvanceStatus::Advanced) return std::nullopt;
+    auto result = bodies;
+    for (std::size_t i = 0; i < result.size(); ++i)
+        result[i].body = advanced.bodies[i];
+    return result;
+}
+
+[[nodiscard]] inline std::optional<std::vector<IntervalWorldStepCapsuleCollider>>
+advanceCapsules(
+    const std::vector<IntervalWorldStepCapsuleCollider>& capsules,
+    const NumericInterval& time) noexcept {
+    auto result = capsules;
+    for (auto& collider : result) {
+        const auto start = propagateLinearPosition(
+            collider.capsule.segmentStart, collider.translationVelocity, time);
+        const auto end = propagateLinearPosition(
+            collider.capsule.segmentEnd, collider.translationVelocity, time);
+        if (!start || !end) return std::nullopt;
+        collider.capsule.segmentStart = *start;
+        collider.capsule.segmentEnd = *end;
+    }
+    return result;
+}
+
+[[nodiscard]] inline std::optional<IntervalAuthoritativeBodyState>
+findBody(const std::vector<IntervalIdentifiedBodyState>& bodies,
+         std::uint64_t id) noexcept {
+    for (const auto& body : bodies)
+        if (body.id == id) return body.body;
+    return std::nullopt;
+}
+
+}  // namespace interval_world_step_detail
+
+// Interval-authoritative repeated-contact coordinator for one ball, translating
+// capsule colliders, and static planes. Each free-flight segment queries every
+// eligible collider. Event state, collider state, time, and event log are
+// published together only after the selected contact response succeeds.
+// No scalar representative time, midpoint, epsilon nudge, or tie-break is used.
+[[nodiscard]] inline IntervalWorldStepResult
+stepIntervalAuthoritativeWorld(const IntervalWorldStepInput& input) {
+    IntervalWorldStepResult result{};
+    result.bodies = input.bodies;
+    result.capsules = input.capsules;
+
+    if (!input.isValid()) {
+        result.status = IntervalWorldStepStatus::InvalidInput;
+        return result;
+    }
+    const auto initialTime = makeIntervalWorldTimeState(input.durationSeconds);
+    if (!initialTime) {
+        result.status = IntervalWorldStepStatus::InvalidInput;
+        return result;
+    }
+    result.time = *initialTime;
+
+    std::size_t completedIterations = 0;
+    while (true) {
+        const auto ball = interval_world_step_detail::findBody(
+            result.bodies, input.ballId);
+        if (!ball) {
+            result.status = IntervalWorldStepStatus::InvalidInput;
+            return result;
+        }
+
+        std::vector<std::uint64_t> eligibleIds;
+        std::vector<IntervalColliderQueryResult> queryResults;
+        std::vector<IntervalSphereCapsuleColliderQuery> capsuleQueries;
+        std::vector<IntervalSpherePlaneColliderQuery> planeQueries;
+        eligibleIds.reserve(result.capsules.size() + input.planes.size());
+        queryResults.reserve(eligibleIds.capacity());
+        capsuleQueries.reserve(result.capsules.size());
+        planeQueries.reserve(input.planes.size());
+
+        for (const auto& collider : result.capsules) {
+            eligibleIds.push_back(collider.id);
+            auto query = queryIntervalSphereCapsuleColliderCandidate(
+                input.ballId, collider.id, *ball, collider.capsule,
+                collider.translationVelocity, result.time.remainingSeconds);
+            queryResults.push_back(query.query);
+            capsuleQueries.push_back(std::move(query));
+        }
+        for (const auto& collider : input.planes) {
+            eligibleIds.push_back(collider.id);
+            auto query = queryIntervalSpherePlaneColliderCandidate(
+                input.ballId, collider.id, *ball, collider.plane,
+                result.time.remainingSeconds);
+            queryResults.push_back(query.query);
+            planeQueries.push_back(std::move(query));
+        }
+
+        const auto aggregate = aggregateIntervalColliderCandidates(
+            queryResults, eligibleIds, input.ballId,
+            result.time.remainingSeconds, completedIterations,
+            input.maxContactIterations);
+
+        if (aggregate.status == IntervalCandidateAggregationStatus::InvalidInput) {
+            result.status = IntervalWorldStepStatus::InvalidInput;
+            return result;
+        }
+        if (aggregate.status == IntervalCandidateAggregationStatus::Uncertain) {
+            result.status = IntervalWorldStepStatus::Uncertain;
+            return result;
+        }
+        if (aggregate.status ==
+            IntervalCandidateAggregationStatus::ContactIterationLimitReached) {
+            result.status = IntervalWorldStepStatus::ContactIterationLimitReached;
+            return result;
+        }
+
+        if (aggregate.status == IntervalCandidateAggregationStatus::NoEvent) {
+            const auto advancedBodies =
+                interval_world_step_detail::advanceIdentifiedBodies(
+                    result.bodies, result.time.remainingSeconds);
+            const auto advancedCapsules =
+                interval_world_step_detail::advanceCapsules(
+                    result.capsules, result.time.remainingSeconds);
+            const auto elapsed = intervalAdd(
+                result.time.elapsedSeconds, result.time.remainingSeconds);
+            const auto zero = makeInterval(0.0L, 0.0L);
+            if (!advancedBodies || !advancedCapsules || !elapsed || !zero) {
+                result.status = IntervalWorldStepStatus::Uncertain;
+                return result;
+            }
+            result.bodies = *advancedBodies;
+            result.capsules = *advancedCapsules;
+            result.time = {*elapsed, *zero};
+            result.status = IntervalWorldStepStatus::Completed;
+            return result;
+        }
+
+        if (aggregate.status != IntervalCandidateAggregationStatus::Complete ||
+            !aggregate.schedule.selected) {
+            result.status = IntervalWorldStepStatus::Uncertain;
+            return result;
+        }
+        const auto selected = *aggregate.schedule.selected;
+
+        const auto advancedBodies =
+            interval_world_step_detail::advanceIdentifiedBodies(
+                result.bodies, selected.timeSeconds);
+        const auto advancedCapsules =
+            interval_world_step_detail::advanceCapsules(
+                result.capsules, selected.timeSeconds);
+        const auto advancedTime = advanceIntervalWorldTime(
+            result.time, selected.timeSeconds);
+        if (!advancedBodies || !advancedCapsules ||
+            advancedTime.status != IntervalWorldTimeStatus::Advanced) {
+            result.status = IntervalWorldStepStatus::Uncertain;
+            return result;
+        }
+
+        auto stagedBodies = *advancedBodies;
+        std::optional<IntervalWorldStepEvent> stagedEvent;
+
+        if (selected.target == IntervalWorldContactTarget::Player) {
+            const auto queryIt = [&]() -> const IntervalSphereCapsuleColliderQuery* {
+                for (const auto& query : capsuleQueries)
+                    if (query.query.colliderId == selected.otherBodyId) return &query;
+                return nullptr;
+            }();
+            const auto colliderIt = [&]() -> const IntervalWorldStepCapsuleCollider* {
+                for (const auto& collider : result.capsules)
+                    if (collider.id == selected.otherBodyId) return &collider;
+                return nullptr;
+            }();
+            if (!queryIt || !colliderIt || !queryIt->impact ||
+                !queryIt->impact->contact.normal.isValid()) {
+                result.status = IntervalWorldStepStatus::Uncertain;
+                return result;
+            }
+            const auto response = applyIntervalWorldContactTransaction(
+                stagedBodies, selected, queryIt->impact->contact.normal,
+                colliderIt->restitution, colliderIt->frictionCoefficient);
+            if (response.status != IntervalWorldContactTransitionStatus::Applied) {
+                result.status = response.status ==
+                    IntervalWorldContactTransitionStatus::InvalidInput
+                    ? IntervalWorldStepStatus::InvalidInput
+                    : IntervalWorldStepStatus::Uncertain;
+                return result;
+            }
+            stagedBodies = response.bodies;
+            stagedEvent = IntervalWorldStepEvent{
+                selected, queryIt->impact->contact, std::nullopt,
+                response.normalImpulse};
+        } else if (selected.target == IntervalWorldContactTarget::StaticPlane) {
+            const auto queryIt = [&]() -> const IntervalSpherePlaneColliderQuery* {
+                for (const auto& query : planeQueries)
+                    if (query.query.colliderId == selected.otherBodyId) return &query;
+                return nullptr;
+            }();
+            const auto colliderIt = [&]() -> const IntervalWorldStepPlaneCollider* {
+                for (const auto& collider : input.planes)
+                    if (collider.id == selected.otherBodyId) return &collider;
+                return nullptr;
+            }();
+            if (!queryIt || !colliderIt || !queryIt->contact) {
+                result.status = IntervalWorldStepStatus::Uncertain;
+                return result;
+            }
+            const auto response = applyIntervalStaticPlaneContactTransaction(
+                stagedBodies, input.ballId, selected.otherBodyId,
+                *queryIt->contact, colliderIt->restitution,
+                colliderIt->frictionCoefficient);
+            if (response.status != IntervalStaticPlaneContactStatus::Applied) {
+                result.status = response.status ==
+                    IntervalStaticPlaneContactStatus::InvalidInput
+                    ? IntervalWorldStepStatus::InvalidInput
+                    : IntervalWorldStepStatus::Uncertain;
+                return result;
+            }
+            stagedBodies = response.bodies;
+            stagedEvent = IntervalWorldStepEvent{
+                selected, std::nullopt, queryIt->contact,
+                response.normalImpulse};
+        } else {
+            result.status = IntervalWorldStepStatus::InvalidInput;
+            return result;
+        }
+
+        if (!stagedEvent) {
+            result.status = IntervalWorldStepStatus::Uncertain;
+            return result;
+        }
+
+        // Atomic publication point: all participant states, moving collider
+        // endpoints, time accounting, and the event record are ready.
+        result.bodies = std::move(stagedBodies);
+        result.capsules = *advancedCapsules;
+        result.time = advancedTime.state;
+        result.events.push_back(*stagedEvent);
+        ++completedIterations;
+    }
+}
+
+}  // namespace footballsim::detail
