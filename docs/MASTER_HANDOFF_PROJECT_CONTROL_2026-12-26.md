@@ -2965,3 +2965,5 @@ Timestamp: 2026-12-26 16:12 UTC+7. Status: CI run completed FAIL; exact failing 
 - Fetch-back xác minh source branch đã chứa cross-product body formula. Chưa có CI result cho commit mới tại thời điểm ghi; truy vấn workflow runs theo commit ngay sau push chưa trả run nào, cần kiểm tra lại. Không coi thay đổi là pass cho tới khi CI build/test hoàn tất.
 - Cần đọc kỹ CI tiếp theo: compile warnings/errors; 46/46 test outcome; đặc biệt body coefficients, root bracket and endpoint signs của second capsule. Nếu bài test hai-capsule qua, phải chạy/kiểm tra toàn bộ CTest và xác nhận exact feature HEAD; nếu không, dùng log mới để tiếp tục. Cần bổ sung regression coverage cho nhiều segment orientation và containment trước khi chấp nhận hoàn tất.
 - PR #111 OPEN / Draft / unmerged; PR #110 unchanged. Master Handoff append-only update.
+
+- Cập nhật ngay sau commit: GitHub đã tạo CI #1338, run ID `51963488555`, job `160661857937`, exact head SHA `301c6713b3422fa4b994724f0b172d5772926f23`; trạng thái hiện tại QUEUED, chưa có kết quả. Theo dõi run này trước khi thay đổi thêm.
