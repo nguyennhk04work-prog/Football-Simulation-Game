@@ -347,6 +347,10 @@ void testPlaneIntervalEventFamilyIsContainedThroughResponse() {
             (0.75L - stateRadius) / (2.0L + stateRadius);
         const long double analyticLatest =
             (0.75L + stateRadius) / (2.0L - stateRadius);
+        std::cerr << "PLANE_FAMILY_DIAG event=[" 
+                  << result.events[0].absoluteTimeSeconds.lower << ","
+                  << result.events[0].absoluteTimeSeconds.upper << "] analytic=["
+                  << analyticEarliest << "," << analyticLatest << "]\\n";
         expect(result.events[0].absoluteTimeSeconds.contains(analyticEarliest) &&
                result.events[0].absoluteTimeSeconds.contains(analyticLatest),
                "the certified event-time enclosure contains both analytic family extremes");
