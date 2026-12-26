@@ -24,7 +24,7 @@ queryIntervalSphereCapsuleColliderCandidate(
     const IntervalCapsuleState& capsule,
     const IntervalVector3& capsuleTranslationVelocity,
     const NumericInterval& durationSeconds,
-    const RootIsolationConfig& config = {}) noexcept {
+    const RootIsolationConfig& config = {}) {
     IntervalSphereCapsuleColliderQuery result{};
     result.query.colliderId = colliderId;
 
