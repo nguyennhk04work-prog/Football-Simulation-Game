@@ -171,7 +171,7 @@ void testAmbiguousFrictionClampFailsWithoutPartialCommit() {
     const auto result = applyIntervalAuthoritativeContactTransition(
         first, second,
         {{-1.0L, -1.0L}, {0.0L, 0.0L}, {0.0L, 0.0L}},
-        {1.0L, 1.0L}, {0.5L, 0.5L});
+        {1.0L, 1.0L}, {0.25L, 0.25L});
     expect(result.status == CertifiedResponseStatus::Uncertain,
            "overlapping friction clamp enclosures fail closed");
     expect(result.first.motion.velocity.x.lower == first.motion.velocity.x.lower &&
