@@ -11,7 +11,7 @@ int failures = 0;
 void expect(bool condition, std::string_view message) {
     if (!condition) {
         ++failures;
-        std::cerr << "FAIL: " << message << '\\n';
+        std::cerr << "FAIL: " << message << '\n';
     }
 }
 
@@ -89,7 +89,7 @@ void testInvalidAndOverflowingInputsFailClosed() {
 
 int main() {
     if (!intervalEnvironmentSupported()) {
-        std::cerr << "Unsupported interval environment; refusing uncertified test execution\\n";
+        std::cerr << "Unsupported interval environment; refusing uncertified test execution\n";
         return 1;
     }
     testAdvancesElapsedAndRemainingEnclosures();
@@ -97,6 +97,6 @@ int main() {
     testEventBeyondGuaranteedHorizonIsUncertainAndTransactional();
     testInvalidAndOverflowingInputsFailClosed();
     if (failures != 0) return 1;
-    std::cout << "All interval world-time accounting tests passed\\n";
+    std::cout << "All interval world-time accounting tests passed\n";
     return 0;
 }
