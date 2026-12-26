@@ -172,6 +172,10 @@ void testCoordinatorProcessesCertifiedCapsuleImpact() {
                 for (std::size_t i = 0; i < equations.size(); ++i) {
                     const auto directRoot = isolateEarliestPolynomialRoot(
                         *equations[i], {0.0L, 1.0L});
+                    RootIsolationConfig probeConfig{};
+                    probeConfig.allowIntervalCoefficientProbe = true;
+                    const auto probeRoot = isolateEarliestPolynomialRoot(
+                        *equations[i], {0.0L, 1.0L}, probeConfig);
                     const auto derivative = derivativePolynomialInterval(*equations[i]);
                     const auto atZero = evaluatePolynomialInterval(
                         *equations[i], {0.0L, 0.0L});
@@ -186,7 +190,11 @@ void testCoordinatorProcessesCertifiedCapsuleImpact() {
                               << " status=" << static_cast<int>(directRoot.status)
                               << " bracket=[" << directRoot.lower << ","
                               << directRoot.upper << "] processed="
-                              << directRoot.processedIntervals << " coefficients=";
+                              << directRoot.processedIntervals
+                              << " probeEnabledStatus=" << static_cast<int>(probeRoot.status)
+                              << " probeBracket=[" << probeRoot.lower << ","
+                              << probeRoot.upper << "] probeProcessed="
+                              << probeRoot.processedIntervals << " coefficients=";
                     for (const auto& coefficient : *equations[i]) {
                         std::cerr << "[" << coefficient.lower << ","
                                   << coefficient.upper << "]";
