@@ -2029,3 +2029,17 @@ Timestamp: 2026-12-26 15:55 UTC+7. Status: Plane Witness endpoint correction TES
 - Next action: request a separate owner decision to authorize a narrowly bounded test-only addition for one-shot token invariants (or have owner explicitly confirm it is included in existing Plane Witness approval); independently, Capsule remediation requires its own scope approval.
 - No merge, main write, PR retarget, force-push, capsule source change, or architecture change.
 
+
+
+## 58. PR #111 — One-shot plane no-rehit token regression (2026-12-26, UTC+7)
+
+- Owner approval: explicit approval received to add **test-only** one-shot token regression coverage. Scope does not authorize product-logic changes, Capsule remediation, PR merge, main writes, retargeting, or architecture changes.
+- PR #111 remains OPEN / Draft / unmerged. Feature branch: `work/ccd-interval-worldstep-coordinator-20261226`; base remains `work/ccd-repeated-contact-worldstep-contract-20261226`.
+- Previous PR head before test addition: `9883bf3bbf385b77b5de4c28c606e86a1961fff1`.
+- Test-only commit: `863ed5247b64791b3a8d1c9d8526834e3808971f` — `test: add one-pass plane token regression`.
+- Changed file: `Tests/FootballSimCore/IntervalAuthoritativeWorldStepTests.cpp` only. No production source file, CMake, capsule solver, generic interval arithmetic, scheduler, or architecture changed.
+- Added `testPlaneNoRehitTokenIsOnePassAndColliderLocal`: a two-plane corridor makes the ball contact plane 90, then plane 91, then plane 90 again over a 1.5-second horizon. Expected event sequence is 90 → 91 → 90 at analytic absolute times 0.25, 0.75, 1.25 seconds. A remote capsule remains in the collider inventory. This is intended to detect a token that suppresses all colliders, suppresses a different plane, or persists beyond the immediate query pass.
+- The test is committed and visible on the feature branch. It has **not yet been confirmed by CI** at the time of this handoff entry. A query for workflow runs associated with exact HEAD `863ed5247b64791b3a8d1c9d8526834e3808971f` returned no runs; commit status was pending with zero status contexts. Do not describe the test as passing until an exact-HEAD CI result exists.
+- Current PR metadata was reconciled after the commit: head `863ed5247b64791b3a8d1c9d8526834e3808971f`, base SHA `95f5b3fabd366ce18e6f5867755a3cb45486fdd3`, OPEN / Draft / unmerged. Mergeable metadata may be transient; no merge action taken.
+- Existing CI baseline at prior exact HEAD `9883bf3...` remains: Build PASS, 45/46 CTest; the two known Capsule assertions fail. Capsule scope remains unapproved and untouched.
+- Next action: obtain exact-HEAD workflow execution for `863ed524...`; inspect whether the new token regression passes and report all existing failures separately. If the workflow is not triggered by the branch update, do not alter workflow configuration without approval; identify a supported authorized trigger. Keep PR Draft/open and do not merge.
