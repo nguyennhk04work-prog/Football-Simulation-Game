@@ -3692,3 +3692,34 @@ Option C: NOT PREFERRED.
 Drive F capacity: NOT YET MEASURED.
 Remediation / source acquisition / BuildGraph / migration / FootballSim Build: NOT AUTHORIZED.
 Gate 1B: FAILED — CLOSED.
+
+
+## Section 165 — READ-ONLY drive F capacity measurement received
+
+Date: 2026-12-27 (UTC+7)
+
+### Session 07 report — USER-REPORTED local measurement
+
+- Session 07 reports the one authorized read-only command completed and no further operations were performed.
+- Drive F: filesystem NTFS; total capacity 380.6 GiB; free capacity 102.6 GiB; used capacity 278.0 GiB.
+- Session 07 reports Engine and Project unchanged; Rules DLLs and manifests preserved; no Build, UBT, or UHT executed.
+- The measurement is accepted as the reported capacity snapshot. Project Control has not independently queried the user's local volume.
+
+### Project Control assessment
+
+- 102.6 GiB free is useful planning evidence but does NOT establish that Option A fits.
+- Required capacity remains unknown for source checkout, BuildGraph workspace, intermediate/compiler outputs, Installed Build package, plugin/prerequisite components, temporary files, verification artifacts and backup.
+- Do not infer a reliable total or a safety margin from current free space alone.
+- Do not create a staging directory or perform a trial download/build to estimate capacity.
+
+### Decision
+
+- READ-ONLY capacity measurement: COMPLETED — ACCEPTED AS USER-REPORTED.
+- Option A: CONDITIONALLY ACCEPTED — PLAN ONLY; storage feasibility UNCONFIRMED.
+- No further local operation is authorized by this section.
+- No source acquisition, staging creation, BuildGraph, UBT/UHT, Build, Editor launch, Engine/Project/Registry/Visual Studio change, or Git/PR/main action is authorized.
+- Gate 1B remains FAILED — CLOSED. Remediation and any new FootballSim Build remain NOT AUTHORIZED.
+
+### Next decision point
+
+Project Control will not request further local work until a defensible, revision-specific storage estimate and the remaining source-revision/plugin-inclusion feasibility evidence are available. Any new read-only inspection must be separately scoped and approved.
