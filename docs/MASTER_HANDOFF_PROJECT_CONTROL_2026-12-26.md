@@ -3512,3 +3512,38 @@ Session 07 may perform read-only inspection and report:
 ### Evidence status
 
 This section records the Session 07 report as USER-REPORTED. The named local log files have not been uploaded into the repository or independently read by Project Control in this update. Do not describe the underlying logs as independently verified until their contents are provided and reviewed.
+
+
+## Section 161 — Project Control approves continued read-only investigation of VisualStudioTools RulesError
+
+Date: 2026-12-27 (UTC+7)
+
+### Session 07 report received — USER-REPORTED local investigation
+
+- Session 07 confirms the single authorized Gate 1B attempt failed for target `FootballSimEditor` during UBT Module Rules processing.
+- Direct error: UBT expected a Module Rules type named `VisualStudioTools` in `UE5Rules`, but could not find a matching type deriving from UnrealBuildTool's `ModuleRules`. Result: `Failed (RulesError)`; Build.bat exit code 8.
+- Session 07 reports no direct `VisualStudioTools` declaration in `FootballSim.uproject`, `FootballSimCore.Build.cs`, or the repository search performed. The Engine/plugin installation may still contain the reference.
+- Visual Studio Installed Extensions reportedly contains ML.NET Model Builder 2022 18.0.0.26, NuGet MCP Server 1.4.3.33, and RARE Test Adapter for Unreal Engine 18.13.1095.40849. Unreal Visual Studio Integration Tool was not found in that Installed list. This does not establish whether the Integration Tool exists elsewhere or whether it caused the RulesError.
+- Session 07 reports no FootballSim-specific stack trace in the inspected logs; the 23:54:10 UBT log was attributed to LiveLinkHub, not FootballSim. The other solution project failures remain separate/unresolved; EventLoopUnitTests, IoStoreOnDemandTests and ChaosTestHarness lack individual logs in the report.
+- Session 07 identifies prior source commit `a73892cb...` as the relevant code baseline, while the owner-confirmed local checkout commit was `615495a15ac356f9ed145169a85cb9e97fb1cbc7`. Full local-vs-GitHub checkout comparison has not been independently completed.
+
+### Project Control decision — READ-ONLY investigation approved
+
+- APPROVED: one further read-only investigation on the user's existing Unreal Engine 5.9 installation, limited to identifying the exact source of the `VisualStudioTools` module/rules reference and checking whether the matching ModuleRules type exists in the installed Engine/plugin files.
+- The investigation may search existing Engine plugin directories and descriptors, inspect relevant `.Build.cs`, `.uplugin`, `.Target.cs`, Rules assembly metadata and generated solution metadata, and inspect existing Visual Studio extension installation details through read-only UI/file metadata.
+- The investigation must identify the exact requesting file/plugin/module, exact reference location, expected rules assembly/discovery path, and whether the matching source/type is present or absent. If the reference cannot be found, report the searched roots, file types, search method and limitations; do not infer a cause.
+- Compare the relevant local project files with repository commit `a73892cb...` and/or the owner-confirmed commit `615495a15ac356f9ed145169a85cb9e97fb1cbc7`, explicitly naming which commit each comparison uses. Do not assume the two commits are interchangeable.
+- Keep the six other solution project failures separate from the FootballSim RulesError. Do not claim they share a cause.
+
+### Hard limits — no repair and no execution
+
+- NO Build, Rebuild, Clean, UBT, UHT, Unreal Editor launch, or any command that triggers project generation, rules compilation, target discovery or build execution.
+- NO source, project, Engine, plugin, extension, Visual Studio, Boost, environment-variable or generated-file changes.
+- NO extension installation/removal, enable/disable, scope change, or manual configuration edits.
+- NO Git commit, PR creation/update/merge/state change, branch retarget, or main-branch change.
+- The single Gate 1B build authorization in Section 159 remains consumed. This Section 161 does not authorize another build or any repair.
+- Any proposed remediation must be returned to Project Control with exact evidence and await a separate explicit owner decision before changes or another Build.
+
+### Status
+
+Gate 1B remains FAILED and CLOSED. Root cause remains UNRESOLVED pending the approved read-only investigation. No repair is approved.
