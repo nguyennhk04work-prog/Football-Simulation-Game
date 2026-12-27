@@ -3547,3 +3547,54 @@ Date: 2026-12-27 (UTC+7)
 ### Status
 
 Gate 1B remains FAILED and CLOSED. Root cause remains UNRESOLVED pending the approved read-only investigation. No repair is approved.
+
+
+## Section 162 — Gate 1B Rules Assembly investigation: second read-only phase approved
+
+Date: 2026-12-27 (UTC+7)
+
+### Session 07 second read-only report — USER-REPORTED findings
+
+- The Engine installation contains `F:\\UE_5.9\\Engine\\Plugins\\VisualStudioTools\\VisualStudioTools.uplugin`, `Source\\VisualStudioTools\\VisualStudioTools.Build.cs`, its header, and reported plugin DLLs. The descriptor reports plugin version 2.8, EngineVersion 5.9.0, Installed=true, and an Editor/Win64 module named `VisualStudioTools`.
+- The Build.cs declares `public class VisualStudioTools : ModuleRules`; its filename and class name match the descriptor module name.
+- Generated `UE5Rules.csproj` reportedly includes `VisualStudioTools.Build.cs` as a Compile item at line 1943. This proves inclusion in the generated project file, not successful compilation or presence of the type in a particular output assembly.
+- Two local `UE5Rules.dll` files were found and reportedly have different SHA256 values:
+  - `Engine\\Intermediate\\Build\\BuildRules\\UE5Rules.dll`: `F1513F27377E6DFC599B6AA71378AF36CEB4850E51A5990761BEB305391B5DF9`.
+  - `Engine\\Intermediate\\Build\\BuildRulesProjects\\UE5Rules\\bin\\Development\\net10.0\\UE5Rules.dll`: `F899C490572DCA8782339C58FC776A9247CC023A1DA30EBC4FE193895EBCE48E`.
+- The reported creation times differ (25/12/2026 11:13 and 26/12/2026 23:48 respectively). Hash/time differences establish distinct files, not corruption or which one was loaded by the failed FootballSim invocation.
+- Existing UBT log contains `Skipping ... BuildRules\\UE5Rules.dll: File is installed` and currently identifies a LiveLinkHub target, not FootballSim. It cannot establish which assembly was loaded during the failed FootballSim attempt.
+- Reflection inspection from PowerShell failed to load .NET 10 / UnrealBuildTool dependencies. This is an inconclusive inspection-method failure, not evidence that either DLL is corrupt or lacks the type.
+- Repository inspection reportedly found no direct VisualStudioTools declaration in FootballSim project/target/core Build.cs files. No full local Engine-vs-pristine-UE-5.9 comparison has been performed.
+- Root cause remains unresolved. All local findings above are recorded as USER-REPORTED; Project Control has not independently accessed the user's Engine filesystem.
+
+### Project Control assessment
+
+- The simple hypotheses “plugin absent”, “module descriptor absent”, “Build.cs absent”, and “Build.cs omitted from generated UE5Rules.csproj” are not supported by the new report.
+- The two different Rules DLL hashes are a high-priority lead, but are not proof of a stale, corrupt, or incorrect assembly.
+- The generated project Compile item is not proof that the class was compiled into either DLL.
+- The current UBT log is not attributable to the failed FootballSim target. The exact assembly used in that historical invocation may be impossible to prove retrospectively unless a contemporaneous diagnostic log or build artifact recorded its path.
+- Do not treat PowerShell ReflectionTypeLoadException as a UBT failure or as evidence of a damaged DLL.
+
+### Project Control decision — second READ-ONLY phase approved
+
+APPROVED: continue read-only investigation, limited to the following:
+
+1. Establish the UBT Rules assembly resolution path from existing Engine/UBT source, configuration and generated metadata without invoking UBT. Determine the intended distinction between the installed Engine Rules assembly under `Intermediate\\Build\\BuildRules` and the generated Rules project output under `Intermediate\\Build\\BuildRulesProjects`. Do not assume the path selected for one target applies to the historical FootballSim invocation without evidence.
+2. Inspect assembly metadata using an already-installed, compatible read-only metadata tool (for example, an existing IL disassembler or metadata inspection utility) if available. Record the assembly identity, target framework/runtime metadata, referenced assemblies, and whether the fully qualified type `VisualStudioTools` is present in EACH DLL. Do not install tools or attempt to force-load dependencies through an incompatible PowerShell runtime.
+3. Trace the generated `UE5Rules.csproj` inputs and existing build outputs: compile item, output path, timestamps, associated `obj` metadata, and any existing compiler response/build logs. Do not regenerate, compile, clean, or alter these files.
+4. Determine whether the two DLLs correspond to distinct intended build contexts/configurations or whether there is evidence of stale/mismatched output. State evidence and uncertainty separately.
+5. Recover the historical FootballSim assembly path only if a preserved contemporaneous log/artifact explicitly records it. If not available, mark it UNRECOVERABLE from current evidence; do not infer it from the later LiveLinkHub log.
+6. Compare the local Engine installation against an independently available UE 5.9 baseline only if a second local installation or existing trusted manifest/file inventory is already available. Do not run Launcher Verify, repair, reinstall, download, or modify Engine files.
+7. Keep Visual Studio Integration Tool installation status as a separate question. The presence of the Engine plugin does not prove the IDE extension is installed, and the missing entry in Manage Extensions does not prove the Engine plugin is absent or establish causation.
+
+### Hard limits — unchanged
+
+- NO Build, Rebuild, Clean, UBT, UHT, Unreal Editor launch, project generation, rules compilation, target discovery or command that triggers any of these.
+- NO deletion, renaming, copying over, regeneration or modification of either Rules DLL, generated project files, intermediate files, plugin files, Engine files, project files, environment variables or Visual Studio configuration.
+- NO tool installation, extension installation/removal/enable/disable, scope changes, Engine verification/repair/reinstall, or downloads.
+- NO source edits, commits, PR operations, merges, branch retargeting or main changes.
+- No remediation or new Build is approved. Any repair proposal must identify exact files, expected effects, rollback approach and verification plan, then await separate explicit owner approval.
+
+### Status
+
+Gate 1B remains FAILED and CLOSED. The investigation is approved to continue read-only only. The historical FootballSim RulesError root cause remains UNRESOLVED; no repair and no further Build are authorized.
