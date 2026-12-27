@@ -3643,3 +3643,52 @@ READ-ONLY Round 2: COMPLETED — ACCEPTED.
 Root cause: NOT CONFIRMED.
 Historical FootballSim Rules assembly: UNRECOVERABLE.
 Remediation / new Build: NOT AUTHORIZED.
+
+
+## Section 164 — Option A feasibility addendum reviewed; one read-only staging-capacity check authorized
+
+Date: 2026-12-27 (UTC+7)
+
+### Session 07 Addendum — USER-REPORTED assessment
+
+- Session 07 completed the Option A feasibility addendum in PLAN ONLY scope. No staging folder was created, no source was downloaded, no BuildGraph/UBT/UHT/Build/Editor was run, and no Engine, Project, Visual Studio, or Git state was changed.
+- Option A (a separate official UE 5.9 Installed Build) remains the preferred direction, conditionally feasible. Option B (a separate Source Build) remains fallback. Option C (directly replacing Rules DLLs in the current Installed Engine) is not preferred.
+- The current Engine's exact source revision/changelist remains unknown. EngineVersion 5.9.0 and manifest source-root path do not establish the exact revision or an equivalent official source checkout. No substitute revision is proposed.
+- Epic documentation supports BuildGraph and Engine/Build/InstalledEngineBuild.xml as the official Installed Build process, but the exact script/filter conditions and VisualStudioTools plugin inclusion behavior have not been verified against the matching source revision.
+- UBT Rules Assembly source collection and InstalledEngineFilters package inclusion are separate mechanisms. A plugin appearing in a generated UE5Rules.csproj does not prove that the type is present in the installed Rules DLL; package filters do not by themselves prove Build.cs inclusion.
+- Staging path proposed: F:\\UE_5.9_Remediation\\ with separate Source, BuildWorkspace, LocalBuilds, Verification and Backup areas. This is a proposal only; no directory exists by authorization.
+- Free space on drive F: has not been measured. Source, intermediate, package, backup and temporary capacity requirements remain unquantified.
+- Project migration must be tested on a separate project copy. FootballSim.uproject and the current Engine association must remain unchanged until separately approved.
+- A compatible preinstalled assembly metadata inspection tool has not yet been identified. The prior PowerShell Reflection failure remains inconclusive; no new tool is to be installed.
+- Session 07 proposed separate authorization gates for source acquisition, Installed Build generation, package verification, project association, and one later FootballSimEditor Build.
+
+### Project Control review
+
+- Addendum is ACCEPTED as a feasibility assessment, not as proof that Option A will resolve the RulesError.
+- Option A remains CONDITIONALLY ACCEPTED as the preferred plan; Option B remains fallback; Option C remains excluded from the preferred path.
+- Exact source revision, plugin inclusion, staging capacity, independent project association, and compatible type-verification tooling remain unresolved.
+- No remediation, source acquisition, staging creation, BuildGraph, UBT/UHT, Engine/Project modification, migration, or Build is authorized.
+- Gate 1B remains FAILED — CLOSED. The one-time Build authorization remains consumed.
+
+### Narrow authorization — READ-ONLY drive capacity check
+
+Session 07 is authorized to execute exactly this read-only PowerShell command once:
+
+```powershell
+Get-Volume -DriveLetter F | Select-Object DriveLetter,FileSystem,Size,SizeRemaining
+```
+
+Limits:
+- Read volume metadata only; no file or directory creation.
+- Do not download source, create staging, invoke BuildGraph/UBT/UHT/Build, or launch the Editor.
+- Do not change Engine, Project, Visual Studio, environment, registry, Git, branches, PRs, or main.
+- Return the exact output to Project Control, then stop. Further metadata inspection requires a separate decision if needed.
+
+### Status
+
+Option A: CONDITIONALLY ACCEPTED — PLAN ONLY.
+Option B: FALLBACK.
+Option C: NOT PREFERRED.
+Drive F capacity: NOT YET MEASURED.
+Remediation / source acquisition / BuildGraph / migration / FootballSim Build: NOT AUTHORIZED.
+Gate 1B: FAILED — CLOSED.
