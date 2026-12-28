@@ -4239,3 +4239,26 @@ Post-v2.8 upstream compatibility fix: REPORTED MERGED; exact commit and UE5.9 co
 Installed local plugin exact payload identity: NOT VERIFIED.
 Option A: CONDITIONAL PLAN ONLY — NOT APPROVED FOR EXECUTION.
 Gate 1B: FAILED — CLOSED.
+## Section 178 — Exact Microsoft UE5.8 compatibility-fix commit identified
+
+Date: 2026-12-28 (UTC+7)
+
+- GitHub commit search identified the Microsoft upstream fix commit: 210da975ec7dddcb05082890bd98987bef0ef08d, message: Fix VisualStudioTools compilation for UE5.8 target, authored 2026-07-18.
+- The merge commit is eaa20e73d1ba2f5ffa5c32cea063e3213c68ed98, dated 2026-09-21, merge PR #70 from theRTC204/fix/ue58-compat. GitHub reports a verified signature for the merge commit.
+- The GitHub compare endpoint shows the fix is six commits ahead of the v2.8 release pin f4d0df48bc327827b3827ffbe798c11bc0a97fd8, with that v2.8 commit as merge base. The merge changes exactly one line in Source/VisualStudioTools/Private/VisualStudioToolsBlueprintBreakpointExtension.cpp: replaces include BlueprintGraphClasses.h with K2Node_CallFunction.h.
+- Therefore the precise compatibility change is now pinned and its scope is narrow. It addresses a plugin C++ include/build issue; it does not change VisualStudioTools.Build.cs or establish inclusion of the VisualStudioTools ModuleRules class in an Installed Engine's UE5Rules.dll.
+- This source fix postdates the v2.8 release tag. The local plugin reports VersionName 2.8, but the local source file's include line/hash has not been read in this session and no local read is currently authorized. We cannot claim whether the installed local payload includes the fix.
+- The commit message specifically targets UE 5.8. It is not yet proof of complete compatibility with UE 5.9 CL 61469031. Need inspect surrounding plugin source/API changes and validate the selected pin against UE 5.9 before any source integration.
+
+### Decision
+
+- For plan design, retain both candidate source pins as distinct: v2.8 release f4d0df48bc327827b3827ffbe798c11bc0a97fd8, and post-release UE5.8 fix merge eaa20e73d1ba2f5ffa5c32cea063e3213c68ed98.
+- Do not use the v2.8 release pin as an assumed UE5.9-compatible source package without validation.
+- Do not use the post-release merge pin as an assumed UE5.9-compatible package without validation.
+- No local inspection, source acquisition, staging, Engine/Project modification, BuildGraph, UBT/UHT, compile, or FootballSim Build is authorized.
+
+Exact fix commit: IDENTIFIED.
+Exact fix diff: ONE INCLUDE REPLACEMENT.
+UE 5.9 compatibility: NOT YET ESTABLISHED.
+Local plugin payload includes fix: UNKNOWN.
+Gate 1B: FAILED — CLOSED; Option A remains PLAN ONLY.
