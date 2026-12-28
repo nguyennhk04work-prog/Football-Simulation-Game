@@ -4900,3 +4900,66 @@ The `-NoIntelliSense` candidate must not be described as bypassing all Engine Ru
 **Engine Rules Assembly construction:** STILL OCCURS.  
 **Historical Generate Project Files failure stage:** UNRECOVERABLE / NOT ESTABLISHED.  
 **Gate 1B:** FAILED — CLOSED.
+
+
+## Section 195 — Session 07 execution runbook for Option D (PLAN ONLY; no local authorization)
+
+**Date:** 2026-12-28  
+**Owner:** Project Control  
+**Recipient:** Session 07 — Unreal Engine & Match Presentation  
+**Purpose:** Prepare a controlled, disposable-copy experiment for Project-scope shadowing without touching the original Engine or project.
+
+### A. Non-negotiable invariants
+
+- Preserve original Engine `F:\UE_5.9` and original project `F:\Football-Simulation-Game` byte-for-byte; do not change `.uproject`, Engine association, plugin files, Engine intermediates, Rules DLLs, Visual Studio settings, or Git working tree.
+- Do not reuse the consumed Gate 1B authorization. Gate 1B remains FAILED/CLOSED.
+- No BuildGraph, UBT, UHT, Generate Project Files, Editor launch, Build, Rebuild, Clean, or plugin installation is authorized by this runbook.
+- No PR, branch, commit, merge, main, or source repository changes.
+- Stop on unexpected path resolution, existing destination collision, insufficient disk, missing exact plugin source, or any indication that a command would target the original project/Engine.
+- Report evidence and exact paths; do not describe a proposed step as completed.
+
+### B. Required evidence before requesting any execution gate
+
+1. Read-only record the original project identity: `.uproject` path, project folder, current Git branch/HEAD and dirty status (if available), and a file inventory/hash of the project descriptor and relevant plugin directories. Do not modify or stage files.
+2. Read-only record Engine identity from `F:\UE_5.9\Engine\Build\Build.version`: CL must match the owner-reported `61469031`; record EngineVersion, BranchName and BuildId. If CL differs, stop and return to Project Control.
+3. Confirm available free space on the intended staging volume and estimate copy size from actual folder sizes. Do not create the staging directory yet.
+4. Confirm the exact pinned Microsoft source commit `eaa20e73d1ba2f5ffa5c32cea063e3213c68ed98` can be obtained and its repository/commit identity verified. Do not substitute the v2.8 tag or floating `main`. Do not download or install before a separate source-acquisition approval.
+5. Identify the current solution/project-generation entry point and whether an existing `.sln` can be used for a direct target build without regenerating project files. Read-only inspection only.
+
+### C. Proposed disposable layout (not created)
+
+Use a clearly separate root, subject to disk/path confirmation, e.g. `F:\PL_OptionD_Test\`:
+
+- `ProjectCopy\` — complete working copy of FootballSim, preserving the original project content and Git metadata only if needed for diagnosis; never point operations back to the original.
+- `PluginSource\vc-ue-extensions\` — exact pinned Microsoft source checkout, stored separately before copying only the required plugin directory into the disposable project's `Plugins` folder.
+- `Evidence\` — before/after inventories, hashes, logs, command lines and results.
+
+Do not place the test plugin under `F:\UE_5.9\Engine\Plugins`. Do not overwrite or reuse an existing Project plugin with the same name; if one exists in the project copy, stop and report before any replacement.
+
+### D. Execution gates — each requires separate owner approval
+
+**Gate 0 — Create isolated copies (copy-only).** After approval, create the staging root, copy the project to `ProjectCopy`, verify the copied `.uproject` and key source/config files by hash, and verify the original hashes remain unchanged. No plugin source download, descriptor edits, project generation or build.
+
+**Gate 1 — Acquire and stage pinned plugin source.** After separate approval, obtain exact commit `eaa20e73d1ba2f5ffa5c32cea063e3213c68ed98`, verify commit SHA and relevant file hashes against the public repository, then place the plugin only in `ProjectCopy/Plugins/VisualStudioTools` (or the exact plugin folder name established by its descriptor). Confirm both module Build.cs files and `.uplugin` are present. Do not enable/change descriptor entries unless a later approval explicitly includes that exact edit.
+
+**Gate 2 — Direct project target test.** After separate approval, use the already-existing generated solution if viable; otherwise stop and request a separate project-generation gate. Run exactly one approved target/configuration/platform command against the disposable `.uproject`, with explicit absolute paths. Capture full command, stdout/stderr, UBT log, exit code, first causal error and final result. This gate tests Project Rules Assembly shadow selection and plugin compilation; it does not validate Generate Project Files. Stop on first failure; no retry or repair.
+
+**Gate 3 — Generate Project Files test.** Separate approval required. First decide whether reduced IntelliSense is acceptable. If not, do not use `-NoIntelliSense`; report that Project-scope shadow alone is not established to solve Engine-target IntelliSense processing. If accepted, test only on the disposable project using the exact supported generator entry point and `-NoIntelliSense`; capture command/logs and disclose that IntelliSense metadata is reduced. Do not assume the argument is forwarded by Windows Explorer shell integration; establish the actual invocation mechanism before execution. One attempt only unless separately approved.
+
+**Gate 4 — Acceptance review.** Project Control reviews the evidence. A successful direct target build does not imply Gate 3 passed; successful project-file generation with `-NoIntelliSense` does not imply full IntelliSense support. No promotion to original project/Engine without a new written plan and explicit approval.
+
+### E. Mandatory report format from Session 07
+
+For each gate report: `APPROVED SCOPE`, `ACTUAL ACTION`, `EXACT PATHS`, `EXACT COMMAND`, `START/END TIME`, `EXIT CODE`, `FIRST ERROR`, `FINAL RESULT`, `LOG LOCATIONS`, `BEFORE/AFTER HASH CHECK`, `ORIGINAL ENGINE/PROJECT UNCHANGED?`, `DEVIATIONS`, `STOP/CONTINUE RECOMMENDATION`. Distinguish directly observed local evidence from assumptions.
+
+### Current authorization state
+
+- This section authorizes planning and read-only preflight evidence gathering only.
+- Gate 0 copy creation: NOT AUTHORIZED.
+- Gate 1 plugin source acquisition/copy: NOT AUTHORIZED.
+- Gate 2 direct target Build: NOT AUTHORIZED.
+- Gate 3 Generate Project Files: NOT AUTHORIZED.
+- Gate 4 promotion to original Engine/project: NOT AUTHORIZED.
+
+**Option D:** SELECTED AS THE EXPERIMENTAL DIRECTION; NOT IMPLEMENTED.  
+**Gate 1B:** FAILED/CLOSED; its one-time Build authorization remains consumed.
