@@ -3931,3 +3931,34 @@ Storage feasibility: UNVERIFIED.
 Project association/migration: NOT TESTED; no live project change.
 Remediation / source acquisition / BuildGraph / Engine build / FootballSim Build: NOT AUTHORIZED.
 Gate 1B: FAILED — CLOSED.
+
+
+## Section 171 — UE 5.9 plugin Rules source documentation cross-check
+
+Date: 2026-12-28 (UTC+7)
+
+### Additional Epic documentation review
+
+- Epic's UE 5.9 Plugins documentation states that plugins containing Source folders and `.Build.cs` files are added to generated project files, and that plugin code is automatically compiled by UBT when compiling the game project.
+- Epic's UE 5.9 Module Properties documentation states that each `.Build.cs` declares a class deriving from `ModuleRules`; UBT compiles these files and constructs the rules objects to determine the compile environment.
+- These statements explain the normal plugin/module rules mechanism. They do NOT establish that the current installed Engine's precompiled `UE5Rules.dll` contains the `VisualStudioTools` type, nor that the matching Installed Build pipeline includes this particular plugin Rules source in its Engine Rules Assembly. That remains a required verification gate.
+- Public sources:
+  - Epic, Plugins in Unreal Engine (UE 5.9): https://dev.epicgames.com/documentation/unreal-engine/plugins-in-unreal-engine?application_version=5.9
+  - Epic, Module Properties (UE 5.9): https://dev.epicgames.com/documentation/unreal-engine/module-properties-in-unreal-engine?application_version=5.9
+
+### Feasibility conclusion
+
+- Public documentation confirms the official Installed Build workflow and general plugin Rules compilation behavior, but does not identify the exact source changelist/commit corresponding to the user's existing Installed Engine.
+- The current evidence does not permit a defensible exact-revision storage estimate or a guarantee that `VisualStudioTools` will enter the generated Engine Rules Assembly.
+- Therefore Option A cannot advance from PLAN ONLY to execution approval yet. Do not acquire a generic `5.9` source snapshot and assume it matches the existing Engine or will resolve the error.
+- The safe next gate is to establish the intended source provenance/revision and a version-specific storage estimate before any source download or staging operation. If the exact revision cannot be established, Project Control must explicitly decide whether a clean official UE 5.9 release source tree is acceptable as a separate Engine baseline; it must not be described as an exact reproduction of the current Launcher/Installed Engine.
+- No local operation is authorized by this documentation review.
+
+### Status
+
+General plugin Rules mechanism: DOCUMENTED.
+VisualStudioTools type in a generated Installed Engine Rules Assembly: UNVERIFIED.
+Exact matching UE 5.9 source revision: UNRESOLVED.
+Version-specific storage estimate: UNAVAILABLE.
+Option A: CONDITIONAL PLAN ONLY — NOT APPROVED FOR EXECUTION.
+Gate 1B: FAILED — CLOSED.
