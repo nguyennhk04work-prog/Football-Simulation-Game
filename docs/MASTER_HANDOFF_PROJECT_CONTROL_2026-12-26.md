@@ -5940,3 +5940,38 @@ This owner report is evidence that the coordination requests were issued, but it
 - Level 2 automation and Level 3 orchestration: **NOT AUTHORIZED**.
 
 Session 01 next reconciles each incoming specialist report against the five registers, records exact evidence and updates only affected dependencies/interfaces. No new session is created and no implementation authority is implied.
+
+
+---
+
+## 212. Session 01 — Career Mode & Club Management requirements draft (2026-12-28, UTC+7)
+
+**Status: DRAFT CREATED / PROPOSED; NOT OWNER-APPROVED; NO IMPLEMENTATION AUTHORIZED.**
+
+Session 01 prepared:
+- `docs/CAREER_MODE_CLUB_MANAGEMENT_REQUIREMENTS_DRAFT_2026-12-28.md`
+- Commit: `3e58bc008408c155b7a50c8f70993e59200fa222`
+- URL: https://github.com/nguyennhk04work-prog/Football-Simulation-Game/blob/docs/project-control-master-handoff-20261226/docs/CAREER_MODE_CLUB_MANAGEMENT_REQUIREMENTS_DRAFT_2026-12-28.md
+
+### Evidence basis reviewed
+- DOC-002 `docs/GAMEPLAY_SYSTEMS.md`, version 1.0.2, proposal baseline; especially Manager ID / Manager Season Profile and separation of simulation/presentation.
+- DOC-004 `docs/DATA_MODEL.md`, version 1.0.5, approved conceptual baseline; stable opaque IDs, Player/Manager/Club/Competition/Season/Match, ManagerTenure, ManagerSeasonProfile, PSCIS, SaveProfile and historical/versioning principles.
+- DOC-005 `docs/ROADMAP.md`, version 1.1.12, proposal; Career/Season appears as a proposed roadmap stage, not a committed schedule.
+- DOC-007 `docs/PROTOTYPE_PLAN.md`, version 1.0.1, proposal; Career is explicitly outside the first Unreal prototype.
+- Existing Master Handoff decisions DEC-001/002/004/005/015/018/029 and Section 199 workstream plan.
+- `docs/PROJECT_CONTROL_CONTINUITY_RULES.md` for the required synchronization workflow.
+
+### Draft contents
+The draft separates approved baseline from proposed requirements and open decisions. It covers Player Career, Manager Career, Club Management, SaveProfile, season lifecycle, competition/fixtures, squad/registration, transfers, injury/suspension availability, manager tenure, match/career history, versioned save migration, dependencies, risks and proposed acceptance scenarios.
+
+It deliberately does not invent squad limits, league rules, transfer fees/wages, contract mechanics, injury durations, season calendar rules, career progression/rewards or physical schema. It does not change DEC-029 priority or authorize economy/Box Draw work.
+
+### Cross-session dependencies
+- Session 02: CareerContext/SaveProfile and season/competition/fixture/squad/registration/save-migration contracts.
+- Session 03: authoritative match result, match events and rules affecting availability/fixtures.
+- Session 05: stable Player/Manager identity, seasonal profiles and ManagerTenure/Profile references.
+- Session 04: provenance/validation/rights for imported club, competition, season, roster and transfer facts.
+- Session 07: no current dependency; technical HOLD unchanged.
+
+### Current disposition / next action
+This is a requirements draft for review, not an approved product specification. Session 01 will reconcile it with incoming specialist evidence and prepare an owner-review package. Any new product rules or changes to locked decisions require explicit owner approval. No feature implementation, test, Unreal build, runtime or acceptance is claimed.
