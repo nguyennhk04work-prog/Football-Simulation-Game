@@ -5532,3 +5532,67 @@ If read-only local preflight is not separately authorized, stop here and request
 **Gate 0 readiness:** NOT READY — PREFLIGHT GAPS REMAIN.  
 **Gate 0 execution:** NOT AUTHORIZED.  
 **Option D:** SELECTED EXPERIMENTAL DIRECTION — NO COPY OR TEST PERFORMED.
+
+
+## Section 206 — Session 05 initial logical proposal skeleton (DRAFT / NOT APPROVED)
+
+**Date:** 2026-12-28 (UTC+7)  
+**Owner:** Session 05  
+**Status:** K2 SKELETON STARTED; REQUIRES SESSION 02/03/04 CROSS-REVIEW AND OWNER DECISIONS.
+
+### A. Proposed logical entity groups
+
+1. **Identity:** Player; Manager; PlayerSourceIdentity / ManagerSourceIdentity (source-system crosswalk records); IdentityEvidence; IdentityResolutionAudit. Canonical internal IDs remain opaque and stable. Source IDs are namespaced by source/provider and never promoted to canonical IDs without a resolution record.
+2. **Seasonal domain:** Season; Competition; Club; PlayerSeasonProfile; PlayerCompetitionProfile (sparse delta/override only); ManagerTenure; ManagerSeasonProfile. Player/Manager identity survives season, club and tenure changes. Manager returning to a club creates a new tenure; a manager may require multiple concurrent tenures/profiles if source evidence and owner policy support multi-team seasons (open rule, not assumed unique per manager/season).
+3. **DNA dictionary and values:** AttributeDefinition (stable attribute_id); AttributeDefinitionVersion (immutable operational definition); MeasurementContractVersion / MeasureComponent (only after domain approval); PlayerAttributeValue (season baseline, definition-version-bound); AttributeEvidence / ProvenanceRecord. Raw observation, normalized estimate, confidence/uncertainty and missingness remain distinct. No value is invented when absent.
+4. **Specialized profile/state:** PlayerFootAbilityOverride (sparse foot × action); PlayerBodyProfile / LocomotionProfile (descriptive only); MatchState (time-scoped runtime state); InjuryRiskProfile (probability by type/horizon/exposure/model version); AttributeGameplayBinding (versioned, gated, default off). These are not interchangeable with baseline ability.
+5. **Card lifecycle:** CardVariant; CardInventory; SaveProfile. CardVariant has exactly one subject profile reference: PlayerSeasonProfile XOR ManagerSeasonProfile. Each CardInventory instance belongs to exactly one SaveProfile and references exactly one CardVariant. Multiple instances are allowed unless a separately approved product rule restricts them.
+6. **Presentation assets:** ArtworkAsset; ArtworkRevision; ArtworkRendition; ArtworkSubjectLink / validation review. Asset identity and file checksum are separate from Player/Manager identity; an asset may link to a season profile and/or variant. Artwork and presentation metadata never become simulation inputs by implication.
+
+### B. Lifecycle proposal
+
+- Identity is created/resolved independently from seasonal facts; corrections use audited merge/split events, never silent ID reuse.
+- Seasonal profiles are versioned snapshots for a defined season scope. Historical versions are retained; a new season or corrected source does not mutate an already published card/inventory instance silently.
+- Competition-specific differences are sparse overrides linked to the season baseline and must declare definition/version compatibility; absent override falls back to baseline only under an explicit compatible-version rule.
+- CardVariant is a content/catalog definition derived from one seasonal profile; release/withdrawal state is distinct from ownership.
+- CardInventory records each owned instance and its SaveProfile, acquisition source/time and lifecycle status. Ownership commands go through application/domain rules, not presentation writes.
+- Artwork master is immutable; revisions/renditions are separate and trace to source and subject. Asset availability/review state is not a card ownership state.
+
+### C. Attribute dictionary template — proposed fields
+
+attribute_id, group_id, canonical_name, definition_version, operational_definition, in_scope, out_of_scope, near_neighbor_boundary, data_class, storage_layer, raw_measure_components, measure_shape, raw_value_type, unit_code, dimension, raw_direction, score_direction (only if approved), numerator, denominator/opportunity_rule, event_window, scenario/protocol_ref, context_controls, source/evidence_ref, provenance_requirements, missingness_states, confidence/uncertainty_method, normalization_method/version, validation_rules, acceptance_evidence, consumer/subsystem_ref, runtime_binding_status, ovr_policy, effective_from/to, review_status, decision_ref.
+
+No unit, score direction, measure ID, normalization anchor, OVR weight or consumer permission is to be inferred from a label or display scale. MISSING, UNKNOWN, NOT_ASSESSED, NOT_APPLICABLE, CENSORED and a genuine numeric zero must remain distinguishable where the measurement contract requires them.
+
+### D. Initial invariant/test candidates
+
+- Stable identity ID is immutable and never reused; source IDs are unique only within declared provider/namespace.
+- A crosswalk source record maps to at most one active canonical identity per effective-time interval; conflicting candidates require quarantine/manual resolution, not fuzzy auto-merge.
+- Merge/split requires actor, timestamp, evidence, reason, old/new IDs and reversible audit trail; historical references are not rewritten silently.
+- PlayerSeasonProfile references one Player and one approved season scope; competition profiles reference the same Player and parent season profile.
+- ManagerTenure references one Manager and Club with valid start/end interval; a return is a new tenure; overlap policy remains open for multi-team cases.
+- AttributeDefinitionVersion is immutable; every value references an exact version.
+- Value status and payload are consistent; missing/unknown states cannot carry fabricated numeric zero; raw and normalized values are not conflated.
+- Every value/measurement has required provenance, protocol/method version and time semantics; invalid or unavailable source is explicit.
+- Competition overrides are sparse, same-player/same-season, version-compatible and fall back only by declared rule.
+- MatchState is match/time scoped and cannot write back to PlayerSeasonProfile; InjuryRiskProfile requires probability bounds, risk type, horizon, exposure unit and model version.
+- Foot override is limited to LEFT/RIGHT and declared action; no blanket duplication of all attributes.
+- CardVariant subject references obey XOR; referenced profile type matches card subject type.
+- CardInventory references one CardVariant and one SaveProfile; inventory instance ID is unique; duplicate variant instances remain legal absent an approved restriction.
+- ArtworkAsset subject mapping must resolve to the correct identity/profile/variant; asset ID/revision/checksum consistency is enforced; unavailable artwork cannot substitute another subject.
+- Gameplay binding must reference approved attribute/definition/consumer contract and pass explicit gate; default is disabled; composite hold per DEC-027 is enforced.
+
+These are proposal candidates, not approved physical constraints or production tests. They require mapping to Session 02 contracts and test ownership before implementation.
+
+### E. Explicit unresolved decisions
+
+- Season-only vs season+competition profile uniqueness and snapshot correction policy.
+- ManagerSeasonProfile cardinality when a manager leads multiple clubs/teams in one season; tenure overlap and caretaker/interim semantics.
+- Identity resolution thresholds, authoritative-source precedence, and merge/split approval authority.
+- Whether a PlayerAttributeValue represents one canonical season estimate or multiple evidence observations plus a derived estimate; recommend separate observation/evidence from published estimate.
+- Attribute/measurement registry authority and version migration after DOC-016 discrepancy and workbook V2.2 absence.
+- CardVariant release status, uniqueness, duplicate ownership, transfer/consume/discard and acquisition provenance.
+- Artwork source metadata minimums and separation from any future commercial/legal rights ledger.
+- Session 02 contract for save boundaries, offline slot isolation, persistence and migration; Session 04 provenance envelope; Session 03 consumer semantics.
+
+No DDL, SQL type, physical key strategy, index, runtime binding, OVR formula or real-player data is approved by this draft.
