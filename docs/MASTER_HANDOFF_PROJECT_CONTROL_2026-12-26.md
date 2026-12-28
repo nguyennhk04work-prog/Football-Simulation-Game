@@ -5136,3 +5136,41 @@ The parallel-work plan must therefore assign work to the existing sessions, not 
 The continuity rule applies to specialist sessions: material results must be synchronized to this same canonical Master Handoff, directly only when authorized, otherwise supplied precisely to Session 01 for commit. Do not create competing handoffs or edit the same canonical document concurrently.
 
 **Correction:** The previous suggestion to open Sessions 08/04/05/06 as separate chats is withdrawn where it conflicts with the approved register. Continue using the six existing sessions and their approved scopes.
+
+
+## Section 199 — Parallel development execution plan using the approved six-session register
+
+**Date:** 2026-12-28 (UTC+7)  
+**Owner:** Session 01 — Project Control & Game Director  
+**Status:** COORDINATION PLAN; design/research only unless a separate existing authorization applies.
+
+### A. Organization and boundaries
+
+Use only the six approved sessions: 01, 02, 03, 04, 05 and 07. Do not create Sessions 06, 08 or 09. Session 01 coordinates dependencies, review and integration. Sessions 02–05 may advance in parallel within their established scopes. Session 07 remains under all existing local Unreal/VSS HOLD restrictions; non-invasive design review does not authorize local Project/Engine/Git operations.
+
+### B. First work package by session
+
+- **02 — Game Architecture & System Design:** review system boundaries, interfaces, authoritative state/events, data contracts, save/version/migration rules and Unreal adapter boundaries. Deliverable: Architecture & Interface Gap Report, identifying canonical contracts, consumers, dependencies, unresolved decisions and compatibility risks.
+- **03 — Football Simulation & Match AI:** prepare the AI Perception Scenario & Telemetry Specification linked to DOC-012 / DEC-021; separately inventory gameplay simulation and rules/referee requirements. Deliverable: scenario matrix with setup, legitimate/forbidden observations, expected qualitative behavior, telemetry, failure cases and acceptance evidence. Do not invent numeric thresholds pending prototype evidence.
+- **04 — Football Data Intelligence:** review UFDIS source acquisition, provenance, parsing, validation, publication, run lifecycle, recovery and audit. Deliverable: UFDIS Pipeline & Data Quality Gap Report, including source-to-output lineage, failure/retry behavior, quality checks and unresolved policy decisions.
+- **05 — Season Card & Player Database:** review player/manager identity, seasonal profiles, identity crosswalk, card families/variants, inventory and artwork metadata. Deliverable: Player Data & Season Card Schema Proposal, preserving stable identity vs season-specific profile boundaries and marking unapproved physical schema choices as open.
+- **01 — Project Control:** coordinate Career Mode / Club Management requirements with Session 02, including season lifecycle, squads, fixtures, manager tenure, transfers, injuries, offline saves and migration. This does not create Session 06 or approve economy/monetization design.
+- **07 — Unreal Engine & Match Presentation:** remain HOLD for VSS, copying, plugin acquisition, local Project/Engine/Git changes, Generate Project Files, UBT/UHT, BuildGraph, Build and Editor operations. Only non-invasive presentation/system design review may proceed if it does not conflict with existing stop instructions.
+
+### C. Dependency order and parallelism
+
+1. Sessions 02, 03, 04 and 05 start with independent document/evidence reviews in parallel; no implementation is implied.
+2. Session 02 publishes a draft contract map early. Session 03 uses it for simulation/event boundaries; Sessions 04 and 05 coordinate source provenance and player identity/crosswalk boundaries without allowing either to redefine the other's ownership.
+3. Session 03, 04 and 05 complete their domain specifications in parallel, recording unresolved cross-domain dependencies rather than blocking on every open question.
+4. Session 01 integrates Career requirements and cross-session findings, checks contradictions against approved decisions and canonical docs, and submits any new product decisions for owner approval.
+5. Session 07's technical track remains separately gated. Product design progress must not be represented as Unreal integration, playable runtime, test/CI PASS or acceptance.
+
+### D. Handoff and collision controls
+
+Each specialist reports objective, source documents/decision IDs, evidence vs assumptions, proposed changes, edge cases, dependencies, risks, acceptance evidence and unresolved decisions to Session 01. Do not edit the same canonical document concurrently or create competing handoffs. Project Control reconciles specialist outputs before updating canonical documents. Any implementation, repository feature-branch change, data import or local execution must follow its own existing authorization and review path. Do not weaken fail-closed or acceptance gates.
+
+### E. Immediate next action
+
+Issue the first work package to Sessions 02, 03, 04 and 05; ask each to begin with a read-only review of its canonical documents and return the specified draft report. Session 01 concurrently coordinates the Career requirements outline. Keep Session 07's technical HOLD unchanged.
+
+**Decision:** Parallel design/research work proceeds through the existing approved sessions. First outputs are independent gap reports and specifications; integration and approval remain centralized in Session 01.
