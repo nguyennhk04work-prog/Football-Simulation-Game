@@ -5260,3 +5260,57 @@ The project owner confirms that four new working sessions have been created for 
 
 ### Next action
 As reports arrive, record each session's actual deliverable, source/decision references, evidence vs proposal, dependencies, unresolved decisions and next step. Do not mark any workstream complete based solely on launch or assignment.
+
+
+
+## Section 203 — Workstream control plan and Session 01 technical recovery focus
+
+**Date:** 2026-12-28 (UTC+7)  
+**Owner:** Session 01 — Project Control & Game Director  
+**Status:** CONTROL PLAN SET; specialist execution remains pending evidence.
+
+### A. Workstream control matrix
+
+| Session | Mission / scope | Required deliverables | Control gate |
+|---|---|---|---|
+| 01 — Project Control | Career Mode / Club Management requirements; cross-session coordination; technical issue register and integration | Career Mode Requirements; Integration & Decision Log; Technical Issue Register | Maintain owner decisions, dependencies, evidence and next action; integrate only reviewed outputs |
+| 02 — Architecture | System boundaries, authoritative state, interfaces, data/event contracts, offline save/version/migration, Unreal adapters | Architecture & Interface Gap Report; Responsibility Map; draft Contract Catalogue; Dependency Register | Early architecture/contract map first, then complete gap report |
+| 03 — Simulation & Match AI | AI perception, scenario/telemetry, match rules and referee requirements | Perception Scenario Matrix; Telemetry Specification; Match Rules & Referee Requirements Matrix | Preserve DEC-021; distinguish approved principles from unvalidated parameters |
+| 04 — Football Data Intelligence | UFDIS acquisition-to-publication lifecycle, provenance, parsing, normalization, validation, audit, retry/recovery | UFDIS Pipeline & Data Quality Gap Report; Provenance/Validation Proposal; Failure & Recovery Matrix | Locate canonical UFDIS sources; no guessed document names or data import |
+| 05 — Player Data & Season Card | PSCIS logical model, Player/Manager identity and seasonal profiles, DNA dictionary, card lifecycle, crosswalk, rights metadata | Player Data & Season Card Schema Proposal; Attribute Dictionary Template; Invariant/Test Matrix | Preserve approved entity boundaries and DEC-027; no physical schema or gameplay binding assumptions |
+| 07 — Unreal & Match Presentation | Design-only camera/HUD/animation/replay/broadcast and telemetry dependency review | Match Presentation Design Review; Camera/HUD State Map; Presentation Dependency List | Design-only; all technical HOLD restrictions remain active |
+
+### B. Common review gates
+
+- **K0 — Baseline:** identify canonical sources, versions, decision IDs and scope.
+- **K1 — Gap report:** enumerate issues with evidence, impact, severity and dependencies.
+- **K2 — Proposal:** provide a traceable proposal; label approved facts, assumptions, options and decisions still requiring owner approval.
+- **K3 — Cross-review:** check contract compatibility and contradictions with dependent sessions.
+- **K4 — Integration:** Session 01 reconciles outputs, updates decision/dependency registers and escalates owner decisions.
+
+A session is not complete merely because it has started or submitted a status message. Completion requires the named deliverable, source traceability, evidence/proposal separation, unresolved items and next action. Specialist sessions return drafts to Session 01; no parallel edits to canonical documents unless separately authorized.
+
+### C. Dependency and reporting cadence
+
+1. Session 02 sends its preliminary responsibility/contract/dependency map to Sessions 01, 03, 04 and 05 as soon as it is supportable.
+2. Sessions 03, 04 and 05 continue independent domain analysis in parallel and record unresolved architecture dependencies rather than waiting for every answer.
+3. Session 07 may complete only its non-invasive design review; it must not perform VSS, copy, plugin, local Project/Engine/Git, Generate Project Files, UBT/UHT, BuildGraph, Build, Editor or runtime actions.
+4. Each specialist report to Session 01 must state: status; sources/versions/decision IDs; deliverable links or complete content; evidence vs inference vs proposal; dependencies; risks; owner decisions; next action.
+5. Session 01 maintains a single tracker with per-session states: NOT STARTED / BASELINE REVIEW / DRAFT IN PROGRESS / SUBMITTED / CROSS-REVIEW / INTEGRATED. Status changes require an actual report or artifact.
+
+### D. Session 01 returns to legacy technical issue recovery
+
+Session 01 will resume the previously open Unreal technical blocker as a separate controlled track, without displacing workstream integration:
+
+- **First technical target:** diagnose the prior UE 5.9 Development_Editor RulesError concerning the `VisualStudioTools` module/rules assembly and establish a source-backed remediation proposal.
+- **Separate issues:** record the other previously observed Unreal build errors independently; do not assume they share the same root cause.
+- **Evidence-first:** distinguish known facts, hypotheses, source-level analysis, proposed options and actions that have actually been tested. Do not claim the blocker fixed without a newly authorized exact-HEAD validation.
+- **Current authorization boundary:** Gate 1B remains FAILED/CLOSED and its one-time build authorization is consumed. No build retry, UBT/UHT, BuildGraph, Generate Project Files, Editor/runtime operation, plugin install/configuration, local Project/Engine/Git modification or replacement of Rules DLL is authorized.
+- **VSS remains STOPPED:** no further VSS queries or operations, shadow creation/read/exposure/deletion, shadow-storage changes, service changes, Robocopy or Project/Engine copy. Gate A evidence remains insufficient; Gate B failed; Gate C and snapshot creation are not approved.
+- **Preservation:** keep the existing Project and Engine paths and dirty Git working tree unchanged. Any future test or remediation requiring local mutation must first receive explicit owner authorization with scope, rollback and evidence plan.
+
+### E. Next actions
+
+- Sessions 02–05 and 07: execute their assigned deliverables and return evidence-backed reports to Session 01.
+- Session 01: maintain the tracker; start read-only/source-level analysis of the VisualStudioTools RulesError and keep other legacy blockers separately registered; continue Career Mode requirements and cross-session integration.
+- No PR merge, main change, local technical operation or acceptance claim is authorized by this control plan.
