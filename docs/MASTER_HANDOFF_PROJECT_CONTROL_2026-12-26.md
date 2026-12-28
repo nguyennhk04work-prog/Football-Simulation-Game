@@ -4572,3 +4572,45 @@ Gate 1B: FAILED — CLOSED. Option A: PLAN ONLY — NOT APPROVED FOR EXECUTION.
 **Gate 1B:** FAILED — CLOSED.  
 **Option D:** CANDIDATE — REQUIRES SEPARATE TEST ENGINE — NOT APPROVED.  
 **Option A/B:** PLAN ONLY — NOT APPROVED.
+
+
+## Section 187 — Rules Assembly order: primary documentation and exact-revision evidence boundary
+
+**Date:** 2026-12-28  
+**Owner:** Project Control  
+**Mode:** Public-source research and documentation only.
+
+### Findings
+
+- Epic UE 5.9 Plugins documentation states that UBT discovers plugin descriptors in Engine and Project plugin search paths; plugin descriptors are discovered automatically by UBT. It also states that project plugins with Source/.Build.cs are compiled when compiling the game project.
+- The same Epic documentation defines a strict dependency hierarchy: Engine modules/plugins are higher-level than Project modules/plugins; Engine modules cannot depend on Project modules. This supports treating Engine and Project plugin discovery as separate scopes, not interchangeable locations.
+- An Epic Community UE 5.8.4 build log shows the following UBT timeline in one real run: EngineRulesPlugins, EngineRulesFetchDirs, EngineRulesAssembly, ProgramRulesAssembly, ProjectRulesAssembly, then CreateTargetRules. This is strong runtime-log evidence that Engine Rules Assembly initialization precedes Project Rules Assembly in that reported run. It is not a source-code proof for UE 5.9 CL 61469031.
+- Another Epic Community stack trace shows CreateProjectRulesAssembly() being invoked through project-file generation, but it does not by itself establish Engine-vs-Project order.
+- A direct fetch of the pinned Epic UE 5.9 CL 61469031 RulesCompiler.cs from the public GitHub endpoints attempted in this research was unavailable (404). Therefore exact-revision source-level confirmation remains OPEN. Do not claim that the exact CL source was re-read in this round.
+- Epic's public UE 5.9 docs establish plugin discovery paths and project plugin compilation, but do not specify the exact Rules Assembly DLL filenames/output paths or prove the full ordering for CL 61469031.
+
+### Consequence for Option D
+
+- The user's correction is accepted: placing a second VisualStudioTools copy under Project/Plugins while leaving the Engine-scope copy active is not a valid isolation test. If Engine Rules Assembly fails first, UBT may never reach Project Rules Assembly.
+- A valid Option D experiment must run against a separate test Engine context in which the Engine-scope VisualStudioTools descriptor is absent from UBT's discovered Engine plugin set, while exactly one pinned plugin copy is discoverable under the disposable Project/Plugins directory.
+- The existing F:\\UE_5.9 Engine plugin must not be renamed, deleted, moved, disabled, or otherwise changed. The live FootballSim project must not be edited.
+- A separate test Engine context is a prerequisite, not an approved action. No Engine source acquisition, Engine installation/copy, project copy, plugin copy, project descriptor change, project generation, UBT/UHT, Editor launch, or Build is authorized.
+
+### Next documentary gate
+
+1. Obtain an accessible copy of the exact UE 5.9 CL 61469031 RulesCompiler.cs and RulesAssembly.cs from an authoritative source, or a trusted local source snapshot already available without executing UBT.
+2. Verify CreateEngineRulesAssembly() and CreateProjectRulesAssembly() call order and the exact output assembly paths for Engine and Project scopes.
+3. Trace how Engine plugins are enumerated and how project plugin .Build.cs files are assigned to the Project Rules Assembly.
+4. Only after this source-level trace, decide whether Option D is technically viable on a separate Engine baseline or whether Option A must be revisited.
+
+### Decision
+
+- User's Option D isolation correction is technically well-founded and incorporated.
+- Engine Rules Assembly before Project Rules Assembly is supported by an Epic Community UBT log and is consistent with the known UBT architecture; exact UE 5.9 CL 61469031 source-level proof remains pending.
+- Option D remains CANDIDATE — separate test Engine required — NOT APPROVED.
+- Option A remains conditional fallback; no source acquisition or build authorization.
+- Gate 1B remains FAILED/CLOSED.
+
+**Gate 1B:** FAILED — CLOSED.  
+**Option D:** CANDIDATE — SEPARATE TEST ENGINE REQUIRED — NOT APPROVED.  
+**Option A/B:** PLAN ONLY — NOT APPROVED.
