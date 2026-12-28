@@ -12,7 +12,7 @@ AFootballSimGoalFrameActor::AFootballSimGoalFrameActor()
 
     static ConstructorHelpers::FObjectFinder<UStaticMesh> CubeMesh(
         TEXT("/Engine/BasicShapes/Cube.Cube"));
-    const auto MakeBar = [this, &CubeMesh](const TCHAR* Name, const FVector& Location,
+    const auto MakeBar = [this](const TCHAR* Name, const FVector& Location,
                                            const FVector& Scale) -> UStaticMeshComponent*
     {
         UStaticMeshComponent* Part = CreateDefaultSubobject<UStaticMeshComponent>(Name);
