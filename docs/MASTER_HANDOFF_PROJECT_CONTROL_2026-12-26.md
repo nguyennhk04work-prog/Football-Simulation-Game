@@ -4694,3 +4694,45 @@ Gate 1B: FAILED — CLOSED. Option A: PLAN ONLY — NOT APPROVED FOR EXECUTION.
 **Gate 1B:** FAILED — CLOSED.  
 **Option D:** SOURCE-LEVEL PREREQUISITE CONFIRMED — SEPARATE TEST ENGINE REQUIRED — NOT APPROVED.  
 **Option A/B:** PLAN ONLY — NOT APPROVED.
+
+
+## Section 190 — Marketplace Rules Assembly isolation is conditional, not a standalone fix
+
+**Date:** 2026-12-28  
+**Owner:** Project Control  
+**Mode:** Pinned UE 5.9 source inspection and reconciliation with previously recorded local evidence; no local operations.
+
+### Exact UE 5.9 CL 61469031 source findings
+
+- `RulesCompiler.cs` at pinned Epic commit `7b39cf63171ea29a66955ed5fb61c9861cf92a9f`, blob `62f14ae07a18d1062a95bc2216e0e0e6fa83b030`, enumerates Engine plugins and partitions those under `<Engine>/Plugins/Marketplace` into `MarketplacePlugins` (lines 80–95).
+- UBT creates the ordinary Engine Rules Assembly first using `EnginePlugins` at line 97.
+- Only after that does it create `MarketplaceRules.dll` through `CreateMarketplaceRulesAssembly(...)` at lines 99–102.
+- `CreateMarketplaceRulesAssembly()` creates a Marketplace scope whose parent is the Engine scope and outputs `<Engine>/Intermediate/Build/BuildRules/MarketplaceRules.dll` (lines 243–273). Marketplace plugin Build.cs files are assigned to this Marketplace assembly, not ordinary `UE5Rules.dll`.
+- Therefore Marketplace placement can isolate the plugin's ModuleRules type from ordinary UE5Rules source collection, but it does not eliminate the prerequisite that the ordinary Engine Rules Assembly must first be created successfully.
+
+### Installed Engine complication
+
+- In the same pinned source, `CreateMarketplaceRulesAssembly()` receives `bReadOnly = Unreal.IsEngineInstalled() || bUsePrecompiled`, just like the Engine Rules Assembly.
+- Previously recorded Session 07 read-only findings establish that `F:\\UE_5.9\\Engine\\Build\\InstalledBuild.txt` exists and contains `UE5_9`; UBT's `IsFileInstalled()` classifies files under EngineDirectory as installed when that marker exists.
+- Previously recorded Session 07 evidence from `DynamicCompilation.cs` shows `RequiresCompilation()` returns false immediately for an installed output path and logs `Skipping ...: File is installed`, before checking whether the output DLL exists or whether its manifest/source list is current.
+- Thus a newly introduced Marketplace plugin on the current Installed Engine may still fail to produce a fresh `MarketplaceRules.dll`: UBT may skip dynamic compilation because the output path is classified as installed. This is a source-based risk inference; the actual local existence/content of `MarketplaceRules.dll` has not been inspected under current authorization.
+- If a valid matching precompiled MarketplaceRules.dll already exists and contains the plugin rules type, Marketplace placement may work. No evidence currently establishes that such a matching assembly exists in the local Engine.
+
+### Decision impact
+
+- Marketplace placement is not a safe workaround to attempt in the current Installed Engine and is not approved.
+- A separate test Engine context would need to satisfy both conditions: (1) ordinary Engine Rules Assembly is generated without VisualStudioTools in its ordinary Engine plugin set; and (2) MarketplaceRules.dll can actually be compiled or is already verified to contain the exact plugin rules type. Merely placing the plugin under Marketplace in the existing Installed Engine does not establish either condition.
+- Option D (Project scope) still requires separate test Engine isolation because Project Rules Assembly has Engine Rules Assembly as parent.
+- Option A (fresh Installed Build with plugin source integrated before Rules Assembly generation) remains a conditional fallback; no source acquisition or Build is authorized.
+
+### Evidence boundaries and authorization
+
+- Confirmed from pinned source: Marketplace plugin partition, ordinary Engine assembly first, Marketplace assembly parent relationship and output path.
+- Reconciled from prior user-reported local evidence: InstalledBuild marker, `IsFileInstalled` behavior, dynamic compilation skip behavior.
+- Unknown: whether local `MarketplaceRules.dll` exists, its hash/type inventory, whether a matching plugin rules type is present, and exact historical FootballSim load path.
+- No local file inspection, plugin movement, copy/delete/rename, Engine or project modification, source acquisition, BuildGraph, UBT/UHT, Editor launch, compilation, or FootballSim build is authorized.
+
+**Gate 1B:** FAILED — CLOSED.  
+**Marketplace placement:** CONDITIONAL TECHNICAL PATH — NOT A FIX BY ITSELF — NOT APPROVED.  
+**Option D:** SEPARATE TEST ENGINE REQUIRED — NOT APPROVED.  
+**Option A/B:** PLAN ONLY — NOT APPROVED.
