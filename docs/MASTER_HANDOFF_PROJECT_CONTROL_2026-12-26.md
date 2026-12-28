@@ -6032,3 +6032,25 @@ Each session reports: (i) actual artifact and revision, (ii) VERIFIED/PROVISIONA
 ### D. No authority change
 
 This work allocation does not create Sessions 06/08/09, change DEC-029 priorities, approve new Career rules, freeze provisional interfaces, authorize Level 2/3 automation, lift Session 07 technical HOLD, or authorize any local Project/Engine/Git/VSS/plugin/build/Editor/runtime action.
+
+
+---
+
+## 215. Owner direction — Unreal technical recovery takes priority; Career deferred (2026-12-28, UTC+7)
+
+**Status: OWNER-DIRECTED PRIORITY UPDATE.**
+
+The owner directed Session 01 to return focus to the existing Unreal technical blocker first and defer Career Mode development until later.
+
+### Priority adjustment
+1. **P1 — Unreal technical recovery:** Session 07 remains the specialist owner for Unreal/UBT investigation and technical remediation proposal; Session 01 coordinates, tracks evidence, dependencies and approval gates.
+2. **Parallel design-only — Camera & Match Presentation:** remains within Session 07 scope and continues only where it does not require restricted local Engine/Project operations.
+3. **Deferred — Career Mode & Club Management:** Session 01 pauses new Career requirements expansion and feature-planning work. Preserve the existing requirements draft and its history; do not delete or invalidate it. Resume when the owner reprioritizes.
+
+### Current blocker and allowed next step
+The previously recorded UBT RulesError concerning VisualStudioTools remains the target issue, but its current root cause is not established by this priority decision. Session 07 may review already available logs, repository documentation and existing evidence read-only; prepare a reproducible diagnosis, distinguish verified facts from hypotheses, and submit a narrowly scoped remediation/authorization request.
+
+### Technical HOLD remains in force
+This priority update does **not** authorize VSS, local Project/Engine/Git working-copy changes, plugin download/install/configuration, copying/staging, project generation, UBT/UHT, BuildGraph, build/clean/rebuild, Editor launch or runtime tests. No Engine or Project modification is authorized. A separate explicit owner authorization with exact scope and allowed operations is required before any restricted action.
+
+No successful Unreal build, Editor launch, runtime or acceptance is claimed. Session 01 must keep design, diagnosis, authorization, implementation, build, runtime and acceptance statuses separate.
