@@ -3832,3 +3832,41 @@ LLVM Clang version: PENDING Session 07 report.
 All other local operations: NOT AUTHORIZED.
 Gate 1B: FAILED — CLOSED.
 New Unreal Build / remediation: NOT AUTHORIZED.
+
+
+## Section 169 — READ-ONLY .NET SDK and LLVM Clang checks completed
+
+Date: 2026-12-28 (UTC+7)
+
+### Session 07 report — USER-REPORTED local findings
+
+- Session 07 reports that both checks authorized by Section 168 were completed, with no configuration or software changes, and Session 07 stopped afterward as required.
+- .NET SDK:
+  - One SDK version was listed: `11.0.101`.
+  - Reported installation directory: `C:\\Program Files\\dotnet\\sdk`.
+  - No .NET 10 SDK was reported in the SDK listing.
+- LLVM Clang:
+  - `Get-Command clang` did not find a command.
+  - `C:\\Program Files\\LLVM\\bin\\clang.exe` was not found.
+  - `C:\\Program Files (x86)\\LLVM\\bin\\clang.exe` was not found.
+  - The searched common Visual Studio 2026 LLVM locations did not contain `clang.exe`.
+  - The search scope was limited; complete absence of LLVM Clang on the machine is NOT established.
+- These are USER-REPORTED local results. Project Control has not independently queried the machine.
+
+### Project Control assessment
+
+- Epic UE 5.9 documentation identifies .NET 10.0 for the Visual Studio 2026 toolchain. The reported SDK 11.0.101 is not the documented .NET 10 SDK version, so the local SDK inventory is NOT CONFIRMED as aligned with the UE 5.9 reference setup.
+- This version mismatch alone does not establish that SDK 11 is incompatible with every UE 5.9 operation, nor does it establish the cause of the historical `VisualStudioTools – RulesError`. No causal link is proven.
+- Epic's UE 5.9 Visual Studio setup documentation identifies LLVM Clang 18.1.8 as the minimum and 20.1.8 as preferred. Because no executable was found in the searched locations, the installed Clang version remains NOT VERIFIED. Do not state that Clang is certainly absent from the entire machine.
+- The earlier Installer checkbox for the C++ Clang component (Section 166) is not proof that a usable `clang.exe` is installed or discoverable.
+- No installation, removal, configuration change, PATH edit, or further local search is authorized by this report.
+
+### Decision and status
+
+- Section 168's two READ-ONLY checks: COMPLETED — ACCEPTED AS USER-REPORTED.
+- .NET SDK 11.0.101: REPORTED; not the .NET 10 version specified in the UE 5.9 reference documentation; compatibility/cause NOT DETERMINED.
+- LLVM Clang: NOT FOUND in searched locations; global absence NOT ESTABLISHED; version NOT VERIFIED.
+- Session 07: STOPPED after the two authorized checks, as required.
+- No further local checks, installs, removals, configuration changes, UBT/UHT/BuildGraph/Build/Editor operations, or remediation are authorized.
+- Gate 1B remains FAILED — CLOSED. Its one-time Build authorization remains consumed. The `VisualStudioTools – RulesError` root cause remains UNCONFIRMED.
+- Any next local action requires a new, narrowly scoped Project Control proposal and explicit owner approval.
