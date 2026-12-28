@@ -9,6 +9,8 @@ public class FootballSimCore : ModuleRules
         PCHUsage = PCHUsageMode.UseExplicitOrSharedPCHs;
         CppStandard = CppStandardVersion.Cpp20;
         bEnableExceptions = true;
+        // Keep anonymous-namespace helpers isolated per translation unit.
+        bUseUnity = false;
 
         PublicDependencyModuleNames.AddRange(new string[]
         {
