@@ -6410,3 +6410,34 @@ Read-only source inspection on branch `integration/ccd-match-runtime-v1-20261225
 
 ### Next gate
 Continue with read-only inspection of the exact WorldStep implementation, its contact-iteration budget and the MatchRuntime input/configuration that reaches it. Do not rerun Play, rebuild, edit source/configuration or change PR state until the evidence is reviewed and the owner explicitly approves a bounded remediation/test plan.
+
+
+---
+
+## 228. Read-only WorldStep diagnosis — generic crash guard masks two distinct failure statuses (2026-12-28, UTC+7)
+
+**Status: READ-ONLY SOURCE REVIEW COMPLETE / FAILURE CLASS NARROWED / LIKELY INITIAL BALL–KICKER OVERLAP IDENTIFIED AS HYPOTHESIS / NO CODE OR PROJECT CHANGES.**
+
+Reviewed branch `integration/ccd-match-runtime-v1-20261225` at the source files below:
+- `Source/FootballSimCore/src/WorldStep.cpp` (blob `b0d7f1bea7b108f05f217ad823b3010bc46f9bb2`).
+- `Source/FootballSimCore/include/FootballSimCore/WorldStep.h`.
+- `Source/FootballSimCore/src/MatchRuntime.cpp` (blob `94accee8c2069f111f716832ad5c209044528974`).
+- `Source/FootballSimCore/include/FootballSimCore/MatchRuntime.h`.
+- `Source/FootballSimCore/Private/FootballSimMatchSubsystem.cpp`.
+
+### Confirmed code facts
+1. `MatchRuntime.cpp:245-248` calls `stepWorld(worldInput)` and throws the same text, `match fixed step exceeded its world contact budget`, for either `WorldStepStatus != Completed` **or** `remainingSeconds != 0.0`.
+2. `WorldStepStatus` has three values: `Completed`, `ContactIterationLimitReached`, and `UncertainCCD`. Therefore the observed exception text does **not** prove that the numeric contact-iteration budget was exhausted; it also masks an UncertainCCD return.
+3. `WorldStep.cpp:379-381` is the explicit 32-contact-budget path (default `MatchRuntimeConfig.maxContactIterations = 32`). Other branches return `UncertainCCD` directly when a certified CCD query is uncertain/invalid, when a zero-time overlap cannot be safely classified, or when same-time contact ordering/response cannot be proven.
+4. `FootballSimMatchSubsystem.cpp:62-79` bootstraps the ball at `(0,0,0.11)`, radius `0.11`, places player ID 1 at the center mark `(0,0)`, and uses a player capsule radius `0.3`, height `1.8`. `initializeMatch` then moves the ball to kickoff position `(0,0, groundHeight + radius + 0.01)`; `ExecutePendingRestart` keeps the taker at the center mark.
+5. `MatchRuntime.cpp:220-228` converts each player into a vertical capsule whose segment starts at `groundHeight + capsuleRadius`; for the center taker this is directly above the same XY point as the kickoff ball. The ball sphere and taker capsule therefore geometrically overlap at kickoff (vertical separation is about 0.08 m, versus combined radii 0.41 m).
+
+### Diagnostic interpretation (not yet proven by crash-specific status telemetry)
+The center-mark ball/taker capsule overlap is a strong candidate for the first-step failure. In the accelerated-ball branch, WorldStep deliberately fails closed on unresolved zero-time overlap/CCD states rather than advancing through them. This could produce `UncertainCCD`, which MatchRuntime currently reports with the misleading generic “contact budget” exception. However, the supplied CrashReportClient stack contains no WorldStep status value, so it cannot distinguish `UncertainCCD` from `ContactIterationLimitReached`. Do not mark this hypothesis as confirmed root cause.
+
+### Current status and next gate
+- Runtime remains **CRASH / NOT PASS**.
+- Failure path is MatchRuntime → WorldStep; precise returned status at crash remains unknown.
+- Likely kickoff ball–taker capsule initial overlap needs targeted confirmation.
+- No source, project, map, asset, Engine, plugin, Git or PR state was modified in this read-only review.
+- Next remediation proposal should first make the failure observable (preserve/report the actual WorldStepStatus and relevant initial contact details), then address kickoff spawn/contact geometry based on evidence. Any code change, build or rerun requires separate explicit owner approval.
