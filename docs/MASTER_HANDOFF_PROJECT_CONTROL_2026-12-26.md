@@ -4529,3 +4529,46 @@ Gate 1B: FAILED — CLOSED. Option A: PLAN ONLY — NOT APPROVED FOR EXECUTION.
 **Engine Marketplace path:** CANDIDATE — NOT APPROVED.  
 **Disable-integration path:** DIAGNOSTIC CANDIDATE — NOT APPROVED.  
 **Option A/B:** PLAN ONLY — NOT APPROVED.
+
+
+## Section 186 — UBT assembly order changes the safety requirements for Project-scope workaround
+
+**Date:** 2026-12-28  
+**Owner:** Project Control  
+**Mode:** Public-source technical review and documentation only.
+
+### New technical finding
+
+- Epic UE 5.9 Plugins documentation confirms project plugins with Source and .Build.cs are compiled by UBT when compiling the game project; project plugins are discovered from the project's Plugins directory. This establishes project-plugin participation in the project build, but the docs do not specify the exact Rules Assembly DLL path/name.
+- An Epic Developer Community UE 5.4.3 troubleshooting log includes a stack trace showing RulesCompiler.CreateEngineRulesAssembly(...) before RulesCompiler.CreateProjectRulesAssembly(...) during project-file generation. This is community-posted diagnostic evidence, not a source-code audit of the exact UE 5.9 CL 61469031, but it illustrates the ordering risk.
+- A separate technical explanation of UBT plugin rules assembly behavior describes project plugin .Build.cs files being compiled together into a Project Rules Assembly. This is secondary/community documentation, not an Epic primary source.
+- Therefore Project-scope placement can plausibly move the plugin's rules source into project context, but it does not automatically bypass a failing Engine Rules Assembly if the same plugin remains active under Engine/Plugins. UBT may fail while constructing Engine Rules Assembly before it reaches Project Rules Assembly.
+- The exact UE 5.9 CL 61469031 behavior and output assembly path still require source-level confirmation or a controlled trace. Do not present the project assembly path/name as proven from current public docs alone.
+
+### Revised implications
+
+1. A valid Project-scope experiment must ensure the Engine-scope VisualStudioTools plugin is not discovered/loaded by the test Engine, while the project-scope plugin is discovered for the disposable project.
+2. Merely copying a second plugin directory into a project's Plugins folder while leaving the same Engine plugin active is not a valid isolation strategy. It risks duplicate plugin/module rules and still leaves the original Engine RulesError path intact.
+3. Do not rename, delete, move, disable, or otherwise alter F:\UE_5.9\Engine\Plugins\VisualStudioTools or any current Engine files.
+4. A safe experiment therefore needs a separate test Engine context without the Engine-level Microsoft plugin (for example, an independent clean Engine installation/workspace) plus a disposable project copy with the plugin at Project scope. That test context itself requires storage feasibility and explicit approval; no such Engine or copy is currently authorized or created.
+5. If an independent Engine context cannot be made available, Project-scope testing is not presently safe under the no-touch-current-Engine constraint. Reassess Option A/B or seek a separately approved disposable Engine strategy rather than attempting a shortcut.
+
+### Required verification sequence
+
+- Verify from the exact UE 5.9 source revision which rules files are collected into Engine Rules Assembly and Project Rules Assembly, and their output paths.
+- Confirm test Engine plugin discovery excludes the Engine-scope VisualStudioTools descriptor.
+- Confirm project plugin discovery includes exactly one project-scope VisualStudioTools descriptor and both expected Build.cs files.
+- Capture the UBT log identifying Engine Rules Assembly creation, Project Rules Assembly creation, output DLL paths, manifest inputs, and any compile/load errors.
+- Verify the type exists in the exact assembly that UBT loads for the project.
+- Only after rules discovery succeeds may the plugin's C++ compilation be evaluated.
+
+### Decision
+
+- Option D is technically plausible but has a stricter isolation requirement than previously stated.
+- A project plugin copy alongside the still-active Engine plugin is not approved and is not recommended as a test.
+- No local operation, Engine modification, plugin movement/copy/deletion, project descriptor edit, project generation, UBT/UHT, Editor launch, or Build is authorized.
+- Gate 1B remains FAILED/CLOSED. Options A/B/D remain planning candidates only.
+
+**Gate 1B:** FAILED — CLOSED.  
+**Option D:** CANDIDATE — REQUIRES SEPARATE TEST ENGINE — NOT APPROVED.  
+**Option A/B:** PLAN ONLY — NOT APPROVED.
