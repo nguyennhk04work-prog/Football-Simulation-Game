@@ -4872,3 +4872,31 @@ The `VisualStudioTools` Build.cs declares `VisualStudioTools : ModuleRules`, use
 **Default Generate Project Files with IntelliSense:** ENGINE RULES PATH REMAINS — PROJECT DUPLICATE ALONE NOT PROVEN SUFFICIENT.  
 **`-NoIntelliSense` mitigation:** SOURCE-SUPPORTED CANDIDATE — NOT TESTED; reduces IntelliSense metadata.  
 **Gate 1B:** FAILED — CLOSED.
+
+
+## Section 194 — Refined `-NoIntelliSense` boundary: Engine Rules Assembly is still constructed, but module enumeration is skipped
+
+**Date:** 2026-12-28  
+**Owner:** Project Control  
+**Mode:** Exact UE 5.9 CL 61469031 source re-read; no local operations.
+
+### Important precision added to Section 193
+
+The `-NoIntelliSense` candidate must not be described as bypassing all Engine Rules Assembly work:
+
+- `ProjectFileGenerator.AddProjectsForAllTargets()` unconditionally constructs `EngineRulesAssembly = RulesCompiler.CreateEngineRulesAssembly(...)` and uses it for Engine targets that have no matching game project (`ProjectFileGenerator.cs`, lines ~3383–3491).
+- `-NoIntelliSense` disables `GenerateIntelliSenseData()` via `bGenerateIntelliSenseData = false` (argument parsing around lines ~1953–1959). That method contains the later `RulesCompiler.CreateTargetRulesAssembly(...)`, `UEBuildTarget.Create(...)`, and module/compile-environment processing path (around lines ~2585–2675).
+- `RulesAssembly` construction itself does not eagerly resolve every plugin module's `ModuleRules` type (Section 191). The potential missing-type failure is encountered when a target asks the relevant RulesAssembly to create/resolve the module rules type.
+- Therefore, source flow supports a narrower statement: `-NoIntelliSense` may avoid the Engine-target module enumeration path that would otherwise resolve `VisualStudioTools`, while it does **not** eliminate Engine Rules Assembly construction or every Engine target Rules operation.
+- The exact failure point in the historical local Generate Project Files invocation is not available. It is not yet proven that the original user-visible failure arose specifically in IntelliSense module enumeration.
+
+### Experiment guardrails
+
+- Do not run `GenerateProjectFiles.bat` with `-NoIntelliSense` on the original project or Engine as a diagnostic.
+- A future test must use an independently approved disposable project copy and explicitly record the exact UBT arguments, Engine/project paths, generated output paths, logs and resulting IntelliSense limitations.
+- If the invocation fails before IntelliSense generation, stop; do not escalate to BuildGraph, Engine DLL replacement, or additional builds without a new approval.
+
+**`-NoIntelliSense`:** SOURCE-SUPPORTED MITIGATION CANDIDATE WITH NARROWER SCOPE — NOT TESTED.  
+**Engine Rules Assembly construction:** STILL OCCURS.  
+**Historical Generate Project Files failure stage:** UNRECOVERABLE / NOT ESTABLISHED.  
+**Gate 1B:** FAILED — CLOSED.
