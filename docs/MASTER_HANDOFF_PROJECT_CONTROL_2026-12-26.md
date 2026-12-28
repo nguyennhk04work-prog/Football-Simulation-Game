@@ -4341,3 +4341,41 @@ Generated UHT header packaging caveat: COMMUNITY-REPORTED FOR UE 5.8.
 Historical FootballSim loaded Rules DLL: UNRECOVERABLE.
 Option A: CONDITIONAL PLAN ONLY — NOT APPROVED FOR EXECUTION.
 Gate 1B: FAILED — CLOSED.
+## Section 181 — Rules source discovery and verification gates for a future Engine workspace
+
+Date: 2026-12-28 (UTC+7)
+
+### Confirmed build-system principles
+
+- Epic UE 5.9 Module Properties documentation states that each `.Build.cs` declares a class deriving from `ModuleRules`, and UBT compiles those C# files and constructs the rules objects. This confirms that a plugin's `.Build.cs` is executable build-rule source, not merely IDE metadata.
+- Epic UE 5.9 UBT documentation describes UBT as the build orchestrator and each module's `.Build.cs` as the source of module build configuration.
+- Epic UE 5.9 project-file documentation explicitly distinguishes generated IDE project files from the actual UBT build inputs: UBT locates source through module and target build files; project/solution files are not required for compilation.
+- Therefore, the presence of `VisualStudioTools.Build.cs` in a generated `.csproj` is useful evidence that the generated rules-project input set included the file, but it is not by itself proof that the installed `BuildRules/UE5Rules.dll` was rebuilt from that input set or contains the resulting type.
+
+### Case-specific evidence reconciliation
+
+- Session 07 reported that the generated `UE5Rules.csproj` includes `VisualStudioTools.Build.cs` and `VisualStudioBlueprintDebuggerHelper.Build.cs` as Compile items.
+- Session 07 also reported that the installed `UE5RulesManifest.json` source list did not include either plugin rules file, and that the installed `BuildRules/UE5Rules.dll` was skipped as an installed file in a UBT log for LiveLinkHub.
+- These observations are consistent with a stale/prebuilt installed rules assembly being reused after the separately distributed Microsoft plugin was added to Engine/Plugins. They do not conclusively prove it: the historical FootballSim Rules Assembly path and the exact assembly loaded during that failure are unrecoverable.
+- The generated `.csproj` and installed manifest may represent different generation moments or different build contexts. Do not assume they describe the same assembly input set.
+
+### Future verification protocol — no execution authorized
+
+Before any Engine build is considered, a separately authorized verification package must establish all of the following:
+
+1. **Source inventory:** exact Epic Engine source commit/CL and exact Microsoft plugin source commit; record plugin descriptor, both `.Build.cs` files, and all source modifications.
+2. **Discovery input:** inspect the matching UBT source and generated rules source manifest/project to prove both plugin `.Build.cs` files are included in the Engine Rules Assembly input set.
+3. **Compilation output:** inspect the actual resulting `UE5Rules.dll` with a compatible, already-installed metadata tool; prove the fully qualified `VisualStudioTools` type exists and derives from the exact `UnrealBuildTool.ModuleRules` assembly identity. Do not use the previous incompatible PowerShell reflection approach.
+4. **Assembly provenance:** record DLL path, hash, assembly identity, target framework/runtime metadata, referenced assemblies, timestamp, and the manifest/project inputs that produced it.
+5. **Installed package:** separately verify the final package contains the plugin descriptor, required plugin binaries/source, runtime dependencies, and required UHT-generated headers. Package filters are not a substitute for rules-source discovery.
+6. **Project association:** only on a disposable copy, prove the project can select the candidate Engine without changing the live `FootballSim.uproject`, registry association, or current `F:\UE_5.9` installation.
+7. **Game target test:** only after gates 1–6 pass and a new explicit owner authorization, request one separately scoped `FootballSimEditor Win64 Development x64` build. This is not included in any prior build authorization.
+
+### Decision
+
+- The leading hypothesis remains that the installed Engine Rules Assembly predates the separately installed Microsoft plugin, but this is a hypothesis supported by multiple observations, not a proven historical cause.
+- The clean Engine workspace must integrate the pinned Microsoft plugin source before Rules Assembly generation, not merely copy a prebuilt plugin package into an already-installed Engine.
+- Option A remains conditional plan only. Option B remains fallback. Option C (direct replacement of current installed Rules DLL) remains rejected/not preferred.
+- No local inspection, source acquisition, staging, Engine/Project modification, BuildGraph, UBT/UHT, compilation, or FootballSim Build is authorized.
+
+Gate 1B: FAILED — CLOSED. Option A: PLAN ONLY — NOT APPROVED FOR EXECUTION.
