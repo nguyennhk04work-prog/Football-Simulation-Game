@@ -5394,3 +5394,52 @@ This explains the exact assembly name in the error and is consistent with the ea
 - Microsoft PR #70 (UE 5.8 generated-header compatibility fix): https://github.com/microsoft/vc-ue-extensions/pull/70
 
 **Next action:** continue read-only analysis of the Installed Build RulesAssembly lifecycle and exact UE 5.9 project-vs-engine plugin selection. No local remediation is executed or claimed.
+
+
+## Section 205 — Reconciliation of Session 07's prior UE 5.9 investigation; restore exact continuation point
+
+**Date:** 2026-12-28 (UTC+7)  
+**Owner:** Session 01 — Project Control & Game Director  
+**Status:** PRIOR SESSION 07 RESEARCH RE-READ; no new local operation; all holds preserved.
+
+### A. Correction to Session 01's immediately preceding response
+
+Session 01 previously repeated basic inspection of the Microsoft v2.8 plugin descriptor/Build.cs and described Project-scope override as the preferred next path without first reconciling Session 07's much deeper Sections 184–195. That response was incomplete and its recommendation overstated the current state. The v2.8 name/class match was already known and does not move the investigation forward. This section restores the actual continuation point; it does not erase prior history.
+
+### B. What Session 07 had already established
+
+1. **Sections 184–188 — evidence qualification and UBT scope:** Community reports show similar VisualStudioTools RulesError and inconsistent workarounds; they are not authoritative proof. Session 07 corrected the earlier simplistic assumption that a Project plugin copy necessarily bypasses Engine rules. It separated UBT session ordering from per-target Rules Assembly selection and required exact UE 5.9 source inspection.
+2. **Section 189 — exact UE 5.9 source pin:** Epic source commit `7b39cf63171ea29a66955ed5fb61c9861cf92a9f` maps to CL 61469031. Exact `RulesCompiler.cs` and `ProjectFileGenerator.cs` were inspected. Engine Rules Assembly is created as the parent before Project Rules Assembly; the ordinary Engine Rules DLL path is `<EngineRoot>/Intermediate/Build/BuildRules/UE5Rules.dll`; Project Rules DLL path is `<ProjectRoot>/Intermediate/Build/BuildRules/<ProjectFileBaseName>ModuleRules.dll`. This alone does not prove eager type resolution.
+3. **Section 190 — Marketplace route:** Marketplace plugins are assigned to a separate `MarketplaceRules.dll`, but ordinary Engine Rules Assembly is created first. On an Installed Engine, dynamic compilation may be skipped for installed output paths. Local MarketplaceRules.dll existence/content was not inspected. Marketplace placement is therefore conditional, not a standalone fix.
+4. **Section 191 — direct project-target shadowing:** Exact `RulesAssembly.cs`, `Plugins.cs` and `UEBuildTarget.cs` inspection refined Section 189. RulesAssembly construction does not eagerly resolve every plugin module type. For a direct project target, Project plugin priority outranks Engine plugin on a same-name collision; the Project Rules Assembly's local module mapping takes precedence over the parent. Therefore Project-scope shadowing is a source-supported candidate for a direct FootballSimEditor target, but is untested and does not prove the historical failed invocation selected that path.
+5. **Sections 193–194 — Generate Project Files is a separate gate:** Default project-file generation can enumerate Engine targets using Engine Rules Assembly without the Project child override. `-NoIntelliSense` may skip the later Engine-target IntelliSense module enumeration path, but it does not skip Engine Rules Assembly construction or all Engine rules work. It reduces IntelliSense metadata and is only an untested mitigation candidate. The exact stage of the historical local Generate Project Files failure is not established.
+6. **Section 192 — source candidate:** Microsoft commit `eaa20e73d1ba2f5ffa5c32cea063e3213c68ed98` is the post-v2.8 UE5.8 header-fix pin; it changes the relevant include, while the plugin descriptor and both Build.cs files remain identical to v2.8. UE 5.9 CL 61469031 C++ compatibility is still unverified. The v2.8 tag alone does not prove local plugin payload identity.
+7. **Section 195 — Option D runbook:** Option D was selected as the experimental direction, but only a plan exists. Its required isolated layout, pinned source, hash evidence, one-attempt gates and exact report format are documented. Gate 0 copy, Gate 1 source acquisition/copy, Gate 2 direct target build, Gate 3 project-file generation and Gate 4 promotion each require separate owner approval. None is authorized.
+8. **Section 196 — VSS:** Session 07's earlier read-only findings were reconciled. VSS remains STOPPED; snapshot feasibility and application-consistency are not established. No further VSS query or operation is permitted.
+
+### C. Exact current position
+
+| Item | Current state |
+|---|---|
+| Root cause of original RulesError | Strongly suspected stale/missing plugin ModuleRules type in Installed Engine Rules Assembly, but historical loaded DLL/path is not proven |
+| Exact UE 5.9 UBT source analysis | Completed through pinned CL 61469031 source for RulesCompiler, RulesAssembly, Plugins, UEBuildTarget and ProjectFileGenerator |
+| Direct FootballSimEditor Project-scope shadow | Source-supported candidate; not tested |
+| Default Generate Project Files with IntelliSense | Project-scope duplicate alone not proven sufficient; separate Engine-target path remains |
+| `-NoIntelliSense` | Narrow source-supported mitigation candidate; not tested; reduced IntelliSense metadata |
+| Marketplace placement | Conditional path; not approved and not established for current Installed Engine |
+| Microsoft plugin source | Candidate commit `eaa20e73...`; UE 5.9 C++ compatibility unverified |
+| Option D runbook | Prepared in Section 195; plan only |
+| Gate 1B | FAILED/CLOSED; one-time build authorization consumed |
+| VSS / copy / local project-engine changes | STOPPED / NOT AUTHORIZED |
+
+### D. Correct continuation sequence for Session 01
+
+1. Do not repeat generic plugin descriptor/Build.cs inspection; it is already complete.
+2. Reconcile the actual historical failing command/log, if that evidence already exists in the repository or prior handoff, against the exact UE 5.9 source call paths. Do not ask the owner to repeat evidence already recorded.
+3. Review the Session 07 Section 195 runbook for any read-only preflight evidence already gathered. Clearly separate completed read-only evidence from the unapproved copy/build gates.
+4. If the runbook's read-only prerequisites are complete, prepare a decision-ready approval request for Gate 0 only, stating exact storage estimate, destination, copy scope, hash/rollback evidence and the fact that no plugin source acquisition or build is included. Do not create the copy before approval.
+5. Keep Gate 1, Gate 2, Gate 3 and Gate 4 separate. A Gate 2 success cannot imply Gate 3 success; `-NoIntelliSense` trade-off requires explicit acceptance.
+6. Keep Option A (fresh UE 5.9 Installed Build with plugin source integrated before Rules Assembly generation) as a higher-cost fallback; Option B source Engine build is further fallback; Option C installed Rules DLL replacement remains rejected/not preferred.
+7. No local action, VSS operation, copy, plugin acquisition, project/Engine modification, Generate Project Files, UBT/UHT, BuildGraph, Build, Editor/runtime test or Gate 1B retry is authorized by this reconciliation.
+
+**Next action:** establish whether the read-only preflight evidence in Section 195 has already been completed and whether Gate 0 can be presented for owner approval. Do not restart the technical investigation from the v2.8 Build.cs check.
