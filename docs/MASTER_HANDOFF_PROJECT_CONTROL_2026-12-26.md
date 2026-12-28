@@ -4116,3 +4116,52 @@ Historical FootballSim-loaded DLL: UNRECOVERABLE.
 Root-cause explanation: STRONG HYPOTHESIS, NOT PROVEN.
 Option A: CONDITIONAL PLAN ONLY — NOT APPROVED FOR EXECUTION.
 Gate 1B: FAILED — CLOSED.
+
+
+## Section 175 — Microsoft VisualStudioTools 2.8 provenance and Engine Rules integration
+
+Date: 2026-12-28 (UTC+7)
+
+### Official plugin source and version match
+
+- Identified the upstream project as `microsoft/vc-ue-extensions`, described by Microsoft as the Unreal Engine plugin for Visual Studio.
+- At upstream commit `f4d0df48bc327827b3827ffbe798c11bc0a97fd8`, commit message is `Update VersionName from '2.7' to '2.8' (#66)`, dated 2026-03-24.
+- The exact upstream `VisualStudioTools.uplugin` at that commit has `VersionName: 2.8`, `FriendlyName: Visual Studio Integration Tools`, `MarketplaceURL: com.epicgames.launcher://ue/marketplace/product/362651520df94e4fa65492dbcba44ae2`, and declares the `VisualStudioTools` and `VisualStudioBlueprintDebuggerHelper` Editor modules.
+- The current local Session 07 report independently states the Engine plugin descriptor also has VersionName 2.8 and the same Marketplace product identity. This strongly identifies the local plugin as the Microsoft Visual Studio Integration Tools Marketplace distribution. Exact local package/source-file identity is not established because local file hashes were not compared to upstream package contents.
+- Upstream Build.cs at this commit declares `public class VisualStudioTools : ModuleRules`; source blob SHA `541557757d45bb4fe136e972ba01e66f22189699`.
+- Upstream README explicitly says the plugin can be installed in Engine or Project scope. The Marketplace Readme describes installing it through Epic Games Launcher using “Install to Engine”; source-build users may install manually.
+- Microsoft Learn distinguishes the Visual Studio IDE component from the Unreal Engine plugin. The IDE component is installed in Visual Studio; the Unreal Engine plugin is a separate artifact installed to the Engine or Project. Therefore absence of an extension in VS Manage Extensions does not imply the Engine plugin is absent or invalid.
+
+### Upstream packaging/build mechanism
+
+- Upstream `build.proj` at commit `f4d0df48bc327827b3827ffbe798c11bc0a97fd8` invokes:
+  `RunUAT.bat BuildPlugin -Plugin=<VisualStudioTools.uplugin> -TargetPlatforms=Win64 -Package=<OutputPath> -Unversioned`.
+- Upstream `Scripts/Package-Plugin.ps1` runs MSBuild with the Engine path, adds `EnabledByDefault=true` to the packaged descriptor, and creates a Marketplace ZIP named by plugin version and Engine version.
+- These are packaging/build instructions, not proof of the exact installation operation performed on this local machine.
+- Upstream Marketplace Readme states the plugin is distributed through Epic Games Launcher and can be installed to an Engine version. This matches the local descriptor's Marketplace product identity and Installed=true state reported by Session 07.
+
+### Combined root-cause analysis
+
+- Epic UBT source at the pinned UE 5.9 CL commit discovers Engine plugins, finds their `Source/*.Build.cs` module rules, and normally compiles those into `Engine/Intermediate/Build/BuildRules/UE5Rules.dll`.
+- Local Session 07 evidence: Engine is marked Installed; UBT's installed-file check skipped the existing `BuildRules/UE5Rules.dll`; local VisualStudioTools plugin is present and the generated `UE5Rules.csproj` lists its Build.cs as a Compile input; installed `UE5RulesManifest.json` reportedly does not list the plugin's Rules source.
+- This gives a coherent mechanism: the Marketplace plugin was installed into an already Installed Engine after its precompiled Engine Rules Assembly was created. The generated project metadata can see the new plugin source, but normal UBT build resolution treats the existing Engine Rules DLL as installed/read-only and reuses it rather than compiling the new Rules type into it. UBT then cannot resolve `VisualStudioTools` from the loaded `UE5Rules` assembly and emits the observed RulesError.
+- This is now the LEADING ROOT-CAUSE HYPOTHESIS with direct supporting evidence for each mechanism. It is not fully proven: the exact historical FootballSim-loaded DLL remains unrecoverable and no successful compatible type inspection of that DLL has been completed. Do not describe it as confirmed root cause.
+
+### Remediation implications
+
+- Do NOT rebuild the existing `UE5Rules.dll` in place as an ad hoc fix.
+- Do NOT assume creating a clean Installed Build from Epic source alone will include VisualStudioTools, because the plugin is a separately distributed Microsoft Marketplace artifact and is absent from the pinned Epic source tree.
+- A valid Option A package must explicitly integrate the matching Microsoft VisualStudioTools plugin source into the Engine Rules Assembly generation before the final Engine is marked/treated as Installed, and must verify the type exists in the final `UE5Rules.dll`, alongside plugin binaries and descriptor.
+- The exact compatible Microsoft plugin source/package for UE 5.9 must be pinned. The upstream 2.8 commit is identified, but the Marketplace binary package may contain generated binaries/metadata not identical to a raw repository checkout.
+- Need establish whether the pinned upstream 2.8 source is compatible with UE 5.9 CL 61469031 and whether its plugin Build.cs can be included in the Installed Build's Engine Rules Assembly in a reproducible pipeline. No source download, package install, BuildGraph, UBT/UHT, compile, Engine/project change, registry change or FootballSim Build is authorized.
+- Keep VS IDE component status separate. User previously reported VS 2026 and relevant workloads/components selected; those facts do not establish the Engine plugin's Rules type in the precompiled Engine Rules DLL.
+
+### Status
+
+Microsoft plugin provenance: STRONGLY IDENTIFIED — `microsoft/vc-ue-extensions`, upstream 2.8 commit `f4d0df48bc327827b3827ffbe798c11bc0a97fd8`.
+Local package exact content identity: NOT VERIFIED.
+Plugin's separate Marketplace distribution / Engine install path: VERIFIED FROM MICROSOFT DOCUMENTATION.
+Installed Engine Rules DLL contains `VisualStudioTools`: UNVERIFIED.
+Leading root-cause hypothesis: Marketplace plugin installed after precompiled Installed Engine Rules Assembly; STRONG, NOT PROVEN.
+Option A: CONDITIONAL PLAN ONLY — NOT APPROVED FOR EXECUTION.
+Gate 1B: FAILED — CLOSED.
