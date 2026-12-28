@@ -5716,3 +5716,37 @@ The workbook design does not fabricate 88 row definitions. Until the authoritati
 - K2: LOGICAL SCHEMA, RELATIONSHIP, ATTRIBUTE TEMPLATE AND TEST MATRIX DRAFTED; NOT APPROVED.
 - K3: NOT STARTED — awaiting Sessions 02/03/04 review.
 - K4: NOT STARTED — Session 01 integration/owner decisions pending.
+
+
+## 208. Option D preflight transcript received — report content still missing
+
+**Date:** 2026-12-28  
+**Owner evidence:** PowerShell console transcript attached in the Project Control conversation.
+
+### Observed execution
+
+- The owner pasted the Option D read-only preflight script into an interactive PowerShell prompt rather than executing it as one complete script file/block.
+- Two standalone `else` statements failed:
+  - Project descriptor check: console lines 125–132, `else : The term 'else' is not recognized`.
+  - F: drive check: console lines 224–230, same error.
+- The script continued after both errors, reached its completion output, and reported saving `OptionD_Preflight_Report.txt` to `C:\Users\ADMIN\Desktop\OptionD_Preflight_Report.txt`.
+- The transcript does not include the contents of that report. It therefore does not establish the actual Git HEAD/branch/status, descriptor/plugin hashes, Engine version/marker contents, destination existence, disk free space, project size, or solution inventory.
+- The two failed `else` branches mean the report may omit the corresponding fallback messages. This does not by itself establish project/engine modification.
+- The script's stated scope was read-only evidence collection; the visible transcript shows no copy, project/engine edit, VSS action, plugin installation/configuration, project generation, UBT/UHT, or build command.
+
+### Gate decision
+
+- **Gate 0: NOT READY / NOT AUTHORIZED.** A completion banner and report path are not a substitute for report contents.
+- **Gate 1B: remains FAILED/CLOSED; no retry.**
+- No copy, destination creation, plugin acquisition/placement, descriptor edit, project generation, build, Editor/runtime test, or VSS operation is authorized by this transcript.
+- Preserve the original Project and Engine exactly as before. Do not infer any new local state from the console banner.
+
+### Required next evidence
+
+Obtain and inspect the actual `OptionD_Preflight_Report.txt` contents. If the report cannot be supplied, rerun the preflight as one complete script (not line-by-line interactive input), then provide the generated report. After reviewing it, Project Control may assess Gate 0 readiness and recommend whether to request a separate explicit owner approval. Gate 0 readiness is not itself execution authorization.
+
+### Classification
+
+**Observed:** two PowerShell `else` errors; script continued; report path printed.  
+**Not yet evidenced:** report values and all local-state conclusions.  
+**Decision:** hold; no gate advancement.
