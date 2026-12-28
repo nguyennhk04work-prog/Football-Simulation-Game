@@ -3723,3 +3723,39 @@ Date: 2026-12-27 (UTC+7)
 ### Next decision point
 
 Project Control will not request further local work until a defensible, revision-specific storage estimate and the remaining source-revision/plugin-inclusion feasibility evidence are available. Any new read-only inspection must be separately scoped and approved.
+
+
+## Section 166 — Visual Studio 2026 component inventory received
+
+Date: 2026-12-28 (UTC+7)
+
+### User-reported local state
+
+- Visual Studio 2026 is installed and currently in use.
+- Reported IDE version: 18.13.2; reported build: 59910168.
+- In Visual Studio Installer, the user reports these selections are checked:
+  - Desktop development with C++ workload.
+  - Game development with C++ workload.
+  - MSVC v14.50 toolset.
+  - Windows 11 SDK 10.0.26100.9457.
+  - .NET SDK (exact SDK version not yet identified).
+  - .NET 10 Runtime.
+  - C++ Clang compiler for Windows.
+- These are USER-REPORTED Installer selections. Project Control has not independently inspected the local machine, compiler binaries, installed SDK paths, or build environment.
+
+### Project Control assessment
+
+- The reported selections are a useful preliminary inventory for UE 5.9 development with Visual Studio 2026.
+- This inventory does not prove that UBT discovers or uses the selected MSVC/SDK/.NET components, and does not prove that an Unreal target builds.
+- The exact .NET SDK version remains unverified; the user only confirmed a generic `.NET SDK` component is checked. Do not equate that with a verified .NET 10 SDK installation.
+- The inventory does not resolve the prior `VisualStudioTools – RulesError`. That investigation concerns Unreal Engine Rules Assembly/plugin discovery and remains separate from IDE workload selection.
+- No further Installer changes are requested. Do not install/uninstall components, rebuild Rules assemblies, run UBT/UHT, launch the Editor, or run another Build under this record.
+
+### Status
+
+Visual Studio 2026: INSTALLED / IN USE — USER-REPORTED.
+Reported version/build: 18.13.2 / 59910168.
+Installer component inventory: PRELIMINARILY CONFIRMED BY USER; not independently verified.
+UE 5.9 toolchain discovery/build: NOT VERIFIED.
+Gate 1B RulesError: UNRESOLVED; Gate 1B remains FAILED — CLOSED.
+New Unreal Build / remediation: NOT AUTHORIZED.
