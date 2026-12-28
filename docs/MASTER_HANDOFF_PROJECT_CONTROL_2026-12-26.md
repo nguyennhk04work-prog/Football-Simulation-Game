@@ -5210,3 +5210,37 @@ All sessions use the report format in the common handoff: scope, canonical sourc
 - Master Handoff updated using the latest fetched blob SHA; fetch-back verification required before reporting success.
 
 **Next action:** Owner uses the common handoff link to assign the respective section to existing Sessions 02, 03, 04, 05 and 07. Session 01 receives each report and performs integration. No new sessions are opened.
+
+
+## Section 201 — Session 05 workstream accepted and baseline review started
+
+**Date:** 2026-12-28 (UTC+7)  
+**Owner:** Session 05 — Season Card & Player Database  
+**Status:** READ-ONLY BASELINE REVIEW STARTED; no schema implementation or canonical domain-document edits.
+
+### A. Assignment accepted
+
+Session 05 accepts the common assignment in `docs/PARALLEL_WORKSTREAM_HANDOFF_2026-12-28.md`. Scope: logical Player Data & Season Card Schema Proposal; PSCIS entity/lifecycle boundaries; Player DNA attribute-dictionary template and open-definition register; identity crosswalk, duplicate-resolution, provenance and invariant proposals; relevant Manager identity/profile/tenure boundaries; card-artwork metadata and rights separation. Coordination points: Session 02 (architecture/contracts), Session 04 (source provenance/identity crosswalk), Session 03 (DNA consumption semantics). All outputs remain draft/proposal until reviewed and approved.
+
+### B. Canonical sources read in this kickoff
+
+- `docs/PROJECT_CONTROL_CONTINUITY_RULES.md`: mandatory continuity and GitHub synchronization rules; specialists supply precise material to Session 01 unless directly authorized to edit canonical files.
+- `docs/PSCIS_PLAYER_DNA.md` (DOC-011 v1.0.1): DEC-018 four-layer PSCIS; DEC-019 nine-group Player DNA taxonomy; DEC-020 Bronze/Silver/Gold specialty tiers; detailed attributes and quantitative effects remain open.
+- `docs/DATA_MODEL.md` (DOC-004 v1.0.5): opaque stable internal IDs; player identity separated from season profile; shared CardVariant with XOR player/manager season-profile reference; CardInventory belongs to one SaveProfile; physical schema choices remain open.
+- `docs/AI_NHAN_THUC_CAU_THU.md` (DOC-012 v1.0.1): Player DNA is one input to perception/decision/action; runtime MatchState and causal errors must not be conflated with season baseline.
+- `docs/SO_DANG_KY_QUYET_DINH.md` (QLDA-002 v1.0.3): DEC-018 through DEC-020 approved; DEC-024 prioritizes verified data for five named leagues in 2026/27; DEC-025 establishes SS 26/27 as the initial card season; DEC-027 preserves unresolved overlap between ATTR_TECH_02 and ATTR_BALL_01 without independent scoring until evidence.
+- Common workstream handoff and Master Handoff Sections 198–200.
+
+### C. Initial baseline constraints recorded
+
+1. Preserve the chain Player identity → Player Season Profile → Card Variant → Card Inventory; do not merge these entities or make card issuance create a new Player.
+2. Keep Player and Manager identities stable; season/competition profiles and Manager Tenure are separately identified historical records.
+3. Keep the shared CardVariant player/manager target XOR invariant and SaveProfile ownership of each inventory instance.
+4. Treat the nine DNA groups as approved taxonomy only. Attribute definitions, units/scales, source/evidence, missingness, confidence, versioning and measurement semantics need explicit dictionary entries.
+5. DOC-004 records AUD-002 logical additions through workbook V2.1: PlayerSeasonProfile/PlayerAttributeValue baseline; sparse PlayerCompetitionProfile deltas; MatchState runtime values; separate InjuryRiskProfile; sparse foot/action overrides; evidence/provenance entities; gameplay bindings default-off pending gates. The 88-attribute mapping and sheets 36–38 are referenced but have not yet been independently inspected in this kickoff.
+6. DEC-027 must be preserved: ATTR_TECH_02 and ATTR_BALL_01 remain distinct source rows with unresolved overlap; no independent score/gameplay binding until controlled evidence.
+7. No UUIDv7/ULID choice, SQL types, indexes, DDL, OVR formula, attribute weights, production schema, real-player data import or unverified likeness rights are authorized by this assignment.
+
+### D. Next action
+
+Continue read-only inspection of the latest Master Handoff and the referenced AUD-002/DOC-016 workbooks and related decision evidence; then produce the logical entity/relationship and lifecycle proposal, attribute dictionary template, identity-resolution/provenance rules, invariant/test matrix, dependency register and unresolved-decision list. Send the complete draft to Session 01 for reconciliation; do not edit canonical domain documents concurrently.
