@@ -4963,3 +4963,68 @@ For each gate report: `APPROVED SCOPE`, `ACTUAL ACTION`, `EXACT PATHS`, `EXACT C
 
 **Option D:** SELECTED AS THE EXPERIMENTAL DIRECTION; NOT IMPLEMENTED.  
 **Gate 1B:** FAILED/CLOSED; its one-time Build authorization remains consumed.
+
+
+## Section 196 — VSS discovery outcome and evidence-based feasibility review (HOLD; no further local actions)
+
+**Date:** 2026-12-28  
+**Owner:** Project Control  
+**Scope:** Reconcile Session 07's partial VSS read-only discovery with Microsoft documentation. Research only; no local commands, snapshot operations, configuration changes, or project/Engine/Git changes.
+
+### A. Session 07 evidence received
+
+- Windows 11 Pro, build 26300, 64-bit.
+- Volume F: is NTFS and Healthy; free space reported as 110,253,936,640 bytes (~102.67 GiB).
+- VSS service and swprv were reported Stopped / Manual in the earlier read-only discovery. This is an observed service state only; it is not by itself evidence that VSS is broken.
+- Registered provider: Microsoft Software Shadow Copy Provider 1.0, type System.
+- Ten VSS writers were listed: eight Stable and two Waiting for completion; no Last error was reported.
+- The two Waiting for completion writers were MSSearch Service Writer and WMI Writer.
+- `vssadmin list shadowstorage /for=F:` returned “No items found that satisfy the query.”
+- By explicit stop instruction, `vssadmin list shadows` was not run. Existing shadow copies therefore remain UNKNOWN.
+- No Visual Studio-specific writer appeared in the reported writer list. This does not establish that no other application writer exists outside the report, but there is no evidence of a Visual Studio writer participating in this machine's VSS writer set.
+
+### B. Documentation findings
+
+1. Microsoft documents that a shadow-storage association links the source volume to the volume that stores its diff area. The empty result for F: establishes only that this query found no matching association; it does not prove snapshot creation is impossible. No association is to be added or resized under this section.
+2. Microsoft VSS documentation identifies both Stable and Waiting for completion as writer states that can be considered stable and ready for the next backup. Accordingly, the reported two Waiting for completion writers, with Last error absent, are not independently a VSS failure.
+3. VSS writers make their own persistent application data quiescent and stable for backup. Microsoft states that when no applicable writers participate, a shadow copy can still be created, but the data is crash-consistent. Since no Visual Studio writer was reported, application-consistency for Visual Studio's in-memory/editor-managed state cannot be claimed. A filesystem snapshot alone must not be represented as a Visual Studio-aware backup.
+4. A VSS requester is an application using the VSS API, notably IVssBackupComponents, to coordinate writers and request/manage shadow copies. A proper requester workflow is therefore required; a command that merely exposes a volume snapshot is not a substitute for writer coordination.
+5. Microsoft documents DiskShadow as available only on Windows Server, not Windows client. The target machine is Windows 11 Pro, so DiskShadow must not be proposed as the local requester path. A purpose-built VSS API requester would be the technically relevant class of tool, but no requester is selected, installed, or authorized.
+6. Microsoft documentation describes diff-area minimum sizing and management, but the current report does not provide enough evidence to select a safe storage configuration or estimate snapshot retention. The reported 102.67 GiB free space is not proof that a snapshot of the project volume will fit safely; changed blocks on the volume and the duration of the snapshot matter.
+
+### C. Current technical conclusion
+
+- VSS is NOT proven unavailable.
+- VSS snapshot feasibility on F: is NOT yet established.
+- Application-consistency for Visual Studio is NOT established and must not be promised.
+- Crash-consistent snapshot semantics are the conservative assumption if no relevant Visual Studio writer participates.
+- Shadow Storage configuration and existing snapshots remain unknown/incompletely inspected.
+- The absence of a matching F: association is an information gap, not authorization to create one.
+- The existing live-project Gate B failure remains unchanged. VSS research does not convert Gate B to PASS and does not authorize bypassing the failed manifest by excluding `.vs` or `.suo`.
+
+### D. Corrected tooling note
+
+Do not propose DiskShadow for this Windows 11 client. If VSS is reconsidered later, Project Control must first evaluate a documented requester using the Windows VSS API and define its exact behavior: writer participation, snapshot context, source volume, diff-area handling, snapshot exposure/read-only access, cleanup, error handling, and evidence capture. Tool availability and Windows build compatibility must be verified before any installation or execution.
+
+### E. Authorization and stop conditions
+
+- VSS operations: HOLD / STOPPED.
+- No `vssadmin list shadows`, no further VSS query, no requester invocation, no snapshot create/read/expose/delete, no shadow-storage add/resize, no service start/stop, no registry changes, and no tool installation.
+- No Robocopy, copy staging, project/Engine/Git modification, Generate Project Files, UBT/UHT, BuildGraph, Build, or Editor launch.
+- Gate A: insufficient evidence.
+- Gate B: FAILED.
+- Gate C: NOT APPROVED.
+- Snapshot creation: NOT APPROVED.
+- Existing shadow copies: UNKNOWN.
+
+**Decision:** Research-only continuation completed. Preserve all current holds. Any future local VSS action requires a new, explicit, narrowly scoped owner approval after the requester design and storage-risk assessment are documented.
+
+### Public Microsoft references
+
+- Requesters: https://learn.microsoft.com/en-us/windows/win32/vss/requestors
+- Writers: https://learn.microsoft.com/en-us/windows/desktop/VSS/writers
+- Determining Writer Status: https://learn.microsoft.com/en-us/windows/win32/vss/determining-writer-status
+- VShadow writer-state notes: https://learn.microsoft.com/en-us/windows/win32/vss/vshadow-tool-and-sample
+- VSS service overview / DiskShadow platform availability: https://learn.microsoft.com/windows-server/storage/file-server/volume-shadow-copy-service
+- vssadmin list shadowstorage: https://learn.microsoft.com/en-us/windows-server/administration/windows-commands/vssadmin-list-shadowstorage
+- VSS diff-area minimum size: https://learn.microsoft.com/en-us/windows/win32/backup/registry-keys-for-backup-and-restore
