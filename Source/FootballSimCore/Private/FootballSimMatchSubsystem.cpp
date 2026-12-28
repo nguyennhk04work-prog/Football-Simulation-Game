@@ -498,6 +498,15 @@ bool UFootballSimMatchSubsystem::ExecutePendingRestart()
         return false;
 
     PreparedTaker->motion.position = {Restart.position.x, Restart.position.y};
+    if (Restart.type == footballsim::MatchRestartType::Kickoff)
+    {
+        // Keep the kickoff taker's capsule clear of the ball at the first
+        // WorldStep. Team 0 attacks +X; team 1 attacks -X.
+        const double ContactClearance =
+            PreparedTaker->capsuleRadius + MatchState->ball.sphere.radius + 0.10;
+        const double BehindBallDirection = PreparedTaker->teamId == 0U ? -1.0 : 1.0;
+        PreparedTaker->motion.position.x += BehindBallDirection * ContactClearance;
+    }
     PreparedTaker->motion.velocity = {};
 
     constexpr double Pi = 3.14159265358979323846;
