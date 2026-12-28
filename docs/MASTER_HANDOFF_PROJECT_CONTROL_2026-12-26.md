@@ -6097,3 +6097,39 @@ Session 07 owns the specialist investigation. Using only existing logs/evidence 
 - Career Mode remains deferred under Section 215.
 
 This section records a diagnostic handoff and does not claim that the blocker is fixed, that the plugin is definitively responsible, or that any Unreal build/test/runtime gate has passed.
+
+
+---
+
+## 217. Session 01 — Public evidence narrows VisualStudioTools investigation (2026-12-28, UTC+7)
+
+**Status: STRONG CORROBORATING EVIDENCE / LOCAL ROOT CAUSE STILL UNVERIFIED / NO REMEDIATION AUTHORIZED.**
+
+Public evidence reviewed after the repository audit:
+
+- Microsoft’s `vc-ue-extensions` repository contains `VisualStudioTools.Build.cs`, declaring `public class VisualStudioTools : ModuleRules`; its plugin descriptor declares a `VisualStudioTools` Editor module and identifies version 2.8. This confirms the module is supplied by Microsoft's Visual Studio Unreal integration plugin, not by this project's `FootballSimCore` module.
+- Epic Developer Community reports document the same exact RulesError after enabling/installing Visual Studio Integration Tool. Reported workarounds include installing the plugin under the project's `Plugins` directory, placing the Engine plugin under `Engine/Plugins/Marketplace`, or removing/disabling the integration plugin. These are community reports across different UE versions/configurations, not an official guaranteed UE 5.9 fix.
+- This aligns with the existing user-reported Engine-scope Visual Studio Integration Tool v2.8 and the absence of any `VisualStudioTools` dependency in this project's module rules or explicit plugin entry in `FootballSim.uproject`.
+
+Sources:
+- Microsoft plugin module rules: https://github.com/microsoft/vc-ue-extensions/blob/main/Source/VisualStudioTools/VisualStudioTools.Build.cs
+- Microsoft plugin descriptor (version 2.8): https://github.com/microsoft/vc-ue-extensions/blob/main/VisualStudioTools.uplugin
+- Epic Community exact-error report and Marketplace workaround: https://forums.unrealengine.com/t/vs2022-integration-tool-error/2463105
+- Epic Community report of Engine-scope installation failure: https://forums.unrealengine.com/t/visualstudiotools-plugin-not-detected-when-installed-to-engine/2674089
+- Epic Community report of removal from project descriptor: https://forums.unrealengine.com/t/ue5-1-expecting-to-find-a-type-to-be-declared-in-a-module-rules-named/741811
+
+### Updated diagnosis
+
+The most likely fault domain is the Visual Studio Integration Tool plugin's installation/registration scope or UBT discovery of its `VisualStudioTools` module rules. This is a **PROVISIONAL hypothesis with strong corroboration**, not a verified local root cause: no current plugin filesystem path, descriptor state, generated project metadata or UBT diagnostic trace has been inspected locally.
+
+The recorded Git process warning remains a separate, unproven issue and is not the reported fatal RulesError.
+
+### Narrow proposed remediation — pending explicit owner authorization
+
+Preferred low-risk sequence for Session 07 to assess:
+1. Use the supported Visual Studio Unreal Integration Configuration UI to inspect the current Engine-scope v2.8 registration and available Project-scope option.
+2. If supported, propose removing the Engine-scope registration and enabling the integration at Project scope for this project, preserving the ability to reverse through the same UI.
+3. Only if that supported scope correction is unavailable or fails, propose a separate, exact plugin-location workaround with backup/rollback; do not manually move/copy/delete plugin folders without authorization.
+4. After the owner authorizes the exact operation, perform only one `Development_Editor x64` build and capture the complete new log. Stop and reassess if the error changes.
+
+No local inspection, plugin change, project descriptor edit, copy/move, regeneration, build or runtime operation was performed by Session 01. Technical HOLD remains active. The owner must explicitly authorize any local operation; priority to fix the bug is not itself authorization.
