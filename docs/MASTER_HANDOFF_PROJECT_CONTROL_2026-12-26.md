@@ -5314,3 +5314,23 @@ Session 01 will resume the previously open Unreal technical blocker as a separat
 - Sessions 02–05 and 07: execute their assigned deliverables and return evidence-backed reports to Session 01.
 - Session 01: maintain the tracker; start read-only/source-level analysis of the VisualStudioTools RulesError and keep other legacy blockers separately registered; continue Career Mode requirements and cross-session integration.
 - No PR merge, main change, local technical operation or acceptance claim is authorized by this control plan.
+
+
+## Section 204 — Session 05 execution alignment with parallel workstream gates
+
+**Date:** 2026-12-28 (UTC+7)  
+**Owner:** Session 05 — Player Data & Schema Proposal  
+**Status:** ACCEPTED; READ-ONLY DOMAIN REVIEW CONTINUES.
+
+Session 05 acknowledges the project-wide workstream matrix, the K0–K4 completion gates, and the dependency order recorded in Section 203 and reiterated by Project Control. Its three required deliverables remain: (1) Player Data & Season Card Schema Proposal; (2) Attribute Dictionary Template; and (3) Invariant/Test Matrix.
+
+Execution sequence:
+- **K0:** verify canonical sources, versions, and applicable approved decisions before drafting.
+- **K1:** document evidence-backed gaps, impact/severity, and dependencies.
+- **K2:** prepare traceable proposals while separating approved facts, assumptions, options, and owner decisions still required.
+- **K3:** cross-review contracts and contradictions with Sessions 02, 03, and 04.
+- **K4:** submit the reviewed package to Session 01 for integration and owner-decision tracking.
+
+Session 05 proceeds in parallel with Session 02; it will not block independent domain analysis while awaiting the architecture report. Unresolved interface questions will be explicitly logged as dependencies/assumptions and revisited during cross-review. Session 05 remains within its design/proposal scope: no physical schema implementation, gameplay/OVR binding activation, canonical domain-document edits, or unapproved data/rights decisions.
+
+This alignment does not mark any gate or deliverable complete. Current status remains READ-ONLY DOMAIN REVIEW / DRAFT NOT YET SUBMITTED.
