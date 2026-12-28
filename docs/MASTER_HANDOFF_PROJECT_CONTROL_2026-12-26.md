@@ -6365,3 +6365,23 @@ The owner explicitly approved creating exactly one Unreal Level named `LV_MatchT
 
 ### Validation boundary
 Creating the Level is not a runtime PASS. A Play smoke test may be attempted only after the Level is saved and the existing GameMode is confirmed without changing project configuration. Report observed results precisely; gameplay acceptance remains separate.
+
+
+---
+
+## 226. Match Test Level first Play — scene spawned, then crash (2026-12-28, UTC+7)
+
+**Status: USER-REPORTED PARTIAL RUNTIME OBSERVATION / CRASH / NOT PASS.**
+
+The owner created and saved the single approved Level `Content/Maps/LV_MatchTest.umap` through Unreal Editor UI. World Settings showed `GameMode Override = None`; no override was changed. On the first Play attempt, the owner reports that the football pitch, ball and two goal frames appeared, but the game then crashed.
+
+### Evidence boundary
+- The scene appearing is consistent with the configured project default `FootballSimGameMode` being invoked and its pitch/ball/goal spawning code running.
+- This does not establish successful MatchRuntime initialization, stable runtime, correct player presentation, gameplay correctness or acceptance.
+- Crash message, call stack and log have not yet been collected; root cause is UNKNOWN.
+- Record as PARTIAL OBSERVATION followed by CRASH; runtime smoke test NOT PASS.
+
+### Immediate handling
+- Stop further Play attempts and do not rebuild or modify source/config/assets.
+- Collect the exact crash dialog text and/or Unreal crash report/log evidence for diagnosis.
+- Any remediation or additional test requires review and, where scope expands, explicit owner approval.
