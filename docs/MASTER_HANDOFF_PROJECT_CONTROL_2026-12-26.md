@@ -3759,3 +3759,40 @@ Installer component inventory: PRELIMINARILY CONFIRMED BY USER; not independentl
 UE 5.9 toolchain discovery/build: NOT VERIFIED.
 Gate 1B RulesError: UNRESOLVED; Gate 1B remains FAILED — CLOSED.
 New Unreal Build / remediation: NOT AUTHORIZED.
+
+
+## Section 167 — UE 5.9 / Visual Studio 2026 compatibility review
+
+Date: 2026-12-28 (UTC+7)
+
+### Public Epic documentation review
+
+- Epic UE 5.9 Release Notes specify Windows recommended Visual Studio 2026; minimum Visual Studio 2022 v17.14 or newer; recommended MSVC 14.50; default Windows SDK 10.0.26100.0; and .NET 10.0 for Visual Studio 2026.
+- Epic Setting Up Visual Studio compatibility table specifies UE 5.9 with Visual Studio 2026 18.0 or later. It specifically directs Visual Studio 2026 18.10+ users to add the v14.50 LTSC toolset component `Microsoft.VisualStudio.Component.VC.14.50.18.0.x86.x64`.
+- The same Epic setup page lists MSVC 14.44.35211 or later as minimum, 14.50.35723 or later as recommended, and Windows SDK 10.0.22621.0 as minimum / 10.0.26100 or newer as recommended. It lists LLVM Clang 18.1.8 minimum and 20.1.8 preferred.
+- Sources reviewed: Epic UE 5.9 Release Notes; Epic Setting Up Visual Studio Development Environment for C++ Projects in Unreal Engine (UE 5.9 documentation).
+
+### Comparison with USER-REPORTED local state
+
+- Visual Studio 2026 version 18.13.2 / build 59910168 is above Epic's stated 18.0 minimum and 18.10 threshold.
+- User reports MSVC v14.50 selected, Windows SDK 10.0.26100.9457 selected, .NET SDK selected, .NET 10 Runtime selected, C++ Clang selected, and both Desktop development with C++ and Game development with C++ workloads selected.
+- On reported component selections, the VS/SDK/MSVC setup is directionally aligned with UE 5.9 recommendations. The exact installed .NET SDK version and Clang version remain unverified. The selected Clang component alone does not establish the installed LLVM version.
+- This comparison uses user-reported Installer selections; Project Control has not independently inspected the local machine or compiler binaries.
+
+### Project Control assessment
+
+- Keep Visual Studio 2026. Do not downgrade, uninstall, reinstall, or add Visual Studio 2022 for this general Windows development path.
+- No further Visual Studio Installer changes are presently justified by the evidence.
+- A read-only verification of installed .NET SDK and Clang versions may be considered as a separate narrowly scoped local task. It must not invoke UBT, UHT, BuildGraph, Build, Editor, or change installed components.
+- Correct IDE/toolchain versions do not establish that UBT discovers them, and do not address the prior `VisualStudioTools – RulesError` by themselves.
+- The RulesError remains a separate Engine Rules Assembly/plugin-discovery investigation. Gate 1B remains FAILED — CLOSED; its one-time Build authorization remains consumed.
+- Section 165's stop condition remains in force: no further local operation is authorized merely by this compatibility review. Any new read-only local check requires a separately scoped authorization.
+
+### Status
+
+Visual Studio 2026 compatibility with UE 5.9: DOCUMENTED AS SUPPORTED.
+User-reported VS/MSVC/SDK selections: PRELIMINARILY ALIGNED.
+Exact .NET SDK / Clang versions: NOT VERIFIED.
+UBT toolchain discovery: NOT VERIFIED.
+VisualStudioTools RulesError: UNRESOLVED.
+New Unreal Build / remediation: NOT AUTHORIZED.
