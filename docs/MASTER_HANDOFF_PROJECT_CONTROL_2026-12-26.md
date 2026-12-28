@@ -6202,3 +6202,40 @@ The base class `UTickableWorldSubsystem`, all declarations, and all other file c
 - If the error changes or another blocker appears, stop and diagnose; do not make additional source edits or run another build without separate owner approval.
 - This does not authorize merge, branch promotion, unrelated file edits, clean/rebuild, packaging, Editor runtime or acceptance.
 - No successful Unreal build/runtime/acceptance is claimed at this point.
+
+
+---
+
+## 220. PR #95 — second local Unreal build exposes C++ unity-build collisions (2026-12-28, UTC+7)
+
+**Status: HEADER INCLUDE BLOCKER CLEARED IN THIS ATTEMPT / UNREAL BUILD FAILED DURING C++ COMPILATION / FURTHER SOURCE CHANGES NOT YET AUTHORIZED.**
+
+### Owner-provided local build evidence
+
+After the owner fetched/pulled commit `548c416b6755267eb97d66f7d607b1576f52f14a` and performed the single authorized `Development_Editor x64` build:
+- UBT resolved the UE 5.9 project and toolchain; UnrealHeaderTool completed successfully.
+- The previous fatal missing-header error for `Subsystems/TickableWorldSubsystem.h` did not recur.
+- C++ compilation then failed in `Module.FootballSimCore.cpp` with errors including duplicate anonymous-namespace helper definitions across source files: `finite` (`BallMotion.cpp` / `BallInteraction.cpp`), `distanceSquared` (`BallPossession.cpp` / `BallDribble.cpp`), `dot` and `subtract` (`Collision.cpp` / `CollisionResponse.cpp`), and `addScaled` (`Collision.cpp` / `WorldStep.cpp`).
+- The log also reports C3495 in `FootballSimGoalFrameActor.cpp`: a reference capture of function-local static `CubeMesh` is invalid.
+- Numerous subsequent C4551/C2264 diagnostics appear downstream of the helper-name collisions; do not treat each as an independent root cause without rechecking after the primary issue is addressed.
+- The log notes that UBT attempted to use Git status for adaptive non-unity compilation but could not start the Git process. The actual compile command compiled a generated `Module.FootballSimCore.cpp` unity translation unit. This strongly supports, but does not by itself conclusively prove, unity-build concatenation as the cause of anonymous-namespace collisions.
+
+### Read-only GitHub review by Session 01
+
+On branch `integration/ccd-match-runtime-v1-20261225`, Session 01 fetched the affected source files and confirmed:
+- The listed helpers are defined in anonymous namespaces in their respective `.cpp` files, with repeated helper names across different files.
+- `FootballSimCore.Build.cs` currently does not explicitly disable unity builds.
+- `FootballSimGoalFrameActor.cpp` declares `CubeMesh` as a function-local `static` object and captures it by reference in `[this, &CubeMesh]`; this capture should be removed or otherwise corrected while preserving intended constructor behavior.
+
+### Proposed remediation for owner review — NOT IMPLEMENTED
+
+1. Evaluate setting `bUseUnity = false;` for `FootballSimCore` in its module rules, so each translation unit compiles independently and its anonymous-namespace helpers remain isolated. Confirm the effect and any build-cost trade-off before applying.
+2. Correct the `MakeBar` lambda capture in `FootballSimGoalFrameActor.cpp` so it captures only `this`; a function-local static variable does not need to be captured to be referenced from the lambda.
+3. Make no other source edits based solely on cascading diagnostics. Reassess the compiler output after the owner explicitly authorizes a bounded patch and a new build.
+
+### Gate and restrictions
+
+- The previous one-line header patch remains implemented and fetch-back verified under Section 219.
+- This new build result is FAILED; no Unreal Editor launch, runtime, packaging or acceptance is demonstrated.
+- The one-build authorization in Section 219 has been consumed. It does not authorize the proposed additional edits or another build.
+- No source changes, PR metadata changes, merge, branch promotion or local operations were performed for this diagnosis. Obtain separate explicit owner authorization before implementing any proposed remediation or attempting another build.
