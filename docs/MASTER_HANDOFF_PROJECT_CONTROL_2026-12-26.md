@@ -5443,3 +5443,39 @@ Session 01 previously repeated basic inspection of the Microsoft v2.8 plugin des
 7. No local action, VSS operation, copy, plugin acquisition, project/Engine modification, Generate Project Files, UBT/UHT, BuildGraph, Build, Editor/runtime test or Gate 1B retry is authorized by this reconciliation.
 
 **Next action:** establish whether the read-only preflight evidence in Section 195 has already been completed and whether Gate 0 can be presented for owner approval. Do not restart the technical investigation from the v2.8 Build.cs check.
+
+
+## Section 205 — Session 05 K0 baseline verification and initial K1 findings
+
+**Date:** 2026-12-28 (UTC+7)  
+**Owner:** Session 05 — Player Data & Schema Proposal  
+**Status:** K0 DOCUMENT BASELINE VERIFIED WITH SOURCE-ARTIFACT CAVEAT; K1 INITIAL GAP REGISTER OPEN.
+
+### K0 — canonical sources and approved decisions verified
+
+Read-only review on `docs/project-control-master-handoff-20261226` verified:
+- DOC-003 `docs/TECHNICAL_ARCHITECTURE.md` v1.0.3; DOC-004 `docs/DATA_MODEL.md` v1.0.5; DOC-011 `docs/PSCIS_PLAYER_DNA.md` v1.0.1; DOC-012 `docs/AI_NHAN_THUC_CAU_THU.md` v1.0.1; QLDA-002 `docs/SO_DANG_KY_QUYET_DINH.md` v1.0.3.
+- Assignment and gates: `docs/PARALLEL_WORKSTREAM_HANDOFF_2026-12-28.md` §5 and the common K0–K4 plan in Master Handoff §203.
+- AUD-002 source review: `docs/AUD_002_RA_SOAT_TU_DIEN_THUOC_TINH_PLAYER_DNA.md` (DOC-016; front-matter says v1.14.0 while document metadata says v1.13.0, a version-label discrepancy to reconcile); DOC-017 through DOC-059 and DOC-067 through DOC-074 were reviewed for coverage, measurement, overlap, validator and typed-extension status.
+- Artwork/presentation boundary: DOC-095 v1.0.0, DOC-096 v1.0.0, DOC-097 v1.0.0, DOC-098 v1.0.0 and DOC-099 v1.1.0.
+
+Approved baseline preserved: DEC-018 PSCIS four layers; DEC-019 nine Player DNA groups; DEC-020 Bronze/Silver/Gold specialty principle; DEC-021 perception-limited AI; DEC-024 five-league 2026/27 data-verification priority; DEC-025 SS 26/27 initial card season; DEC-027 interim hold for separate scoring/binding of ATTR_TECH_02 and ATTR_BALL_01. DEC-003/004/005 govern Manager identity, Manager Season Profile and Manager Tenure. DOC-004 Q-001..Q-007 remain conceptual approval only; physical key/type/index/DDL/migration decisions remain open.
+
+### Source-artifact caveat
+
+Repository directory inspection found DOC-016 and the supporting DOC-017..074 reports plus machine-readable CSV staging/backlog files, but did not find the referenced AUD-002 V2.1/V2.2 XLSX binary or an independently accessible DOC-016 workbook attachment in this branch. DOC-017/049 record prior direct structural inspection of V2.1; DOC-058/072 explicitly state that V2.2 binary was not independently re-opened. Accordingly, Session 05 treats the documentary audit as evidence of prior inspection, not as a fresh binary re-audit. The CSV registry is staging-only, not a substitute for the workbook. The DOC-016 front-matter version mismatch is also recorded for reconciliation.
+
+### K1 — initial evidence-backed gaps
+
+1. **PSCIS logical-to-physical boundary:** four-layer model and conceptual storage mapping exist, but production PK/FK/check/unique/index/DDL, migration, import and DB integration/concurrency evidence remain absent. Impact: high; dependency: Session 02 architecture/persistence contracts.
+2. **Player DNA contract readiness:** 88/88 source IDs/mapping/trace align structurally, but DOC-017/049 report only six pilot validators (6/88), 0/88 empirical validation, and no production DDL. DOC-019 identifies 53/88 generic/underspecified measurement rows. Impact: high; dependencies: Sessions 03 (consumer semantics) and 04 (provenance/validation).
+3. **Measurement component authority:** DOC-018 registry remains staging, not a validated contract; do not mint formal measure IDs from generic descriptions. DOC-035..049 are candidate construct-boundary reviews, not empirical approval. Impact: high; dependency: domain/measurement review and Session 03.
+4. **TECH_02/BALL_01:** preserve DEC-027 hold; no split/merge/reclassification, separate score, OVR contribution or gameplay binding without new controlled evidence and owner approval. Impact: critical for first-touch data semantics; dependencies: Session 03 and measurement review.
+5. **Manager lifecycle:** identity, tenure and season-profile entities are conceptually approved, but multi-club same-season handling, profile-to-tenure cardinality, temporal overlap and detailed tactical-profile dictionary remain open. Impact: medium-high; dependency: Session 02 contracts and Session 01 Career/Club Management.
+6. **Card ownership/lifecycle:** CardVariant shared Player/Manager model with profile-reference XOR and CardInventory ownership by exactly one SaveProfile are conceptual constraints; duplicate handling, acquisition provenance, status transitions, transfer/consume/discard and uniqueness semantics are not fully specified. Impact: high; dependencies: Session 02 save/application boundaries and Session 01 economy/Career integration.
+7. **Artwork metadata vs rights:** DOC-095 and DOC-099 define presentation asset identity/provenance and prototype review rules; artwork is not player identity or simulation data. Keep source/provenance metadata separate from any legal/licensing decision. DOC-099 states no rights-clearance gate for the current personal prototype; do not reinterpret that as a legal conclusion or invent licensing fields as blockers. Impact: medium; dependency: Session 02 asset-service boundary.
+8. **Version/source governance:** DOC-016 header version mismatch and absent current XLSX binary prevent a clean source-version lock for every measurement row. Impact: medium-high; dependency: Session 04/source artifact custody and Project Control.
+
+### Next action
+
+Continue K1 by converting the above into a severity/evidence/dependency register, then draft the logical schema and lifecycle tables, attribute dictionary template, identity crosswalk/duplicate-resolution proposal and invariant/test matrix. Keep all proposed details explicitly unapproved. Request the canonical AUD-002 V2.2 workbook (and the authoritative DOC-016 version decision) from Session 01 if direct row-level re-audit is required. No canonical domain document or workbook has been modified.
