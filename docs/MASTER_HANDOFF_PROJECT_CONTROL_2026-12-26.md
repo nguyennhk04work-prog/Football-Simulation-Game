@@ -4299,3 +4299,45 @@ UE 5.9 BlueprintGraph class family: DOCUMENTED.
 Complete UE 5.9 CL 61469031 plugin compatibility: NOT VERIFIED.
 Rules Assembly remediation: SEPARATE, NOT RESOLVED.
 Option A: CONDITIONAL PLAN ONLY. Gate 1B: FAILED — CLOSED.
+## Section 180 — Separate Installed Build package filters from UBT Rules Assembly source discovery
+
+Date: 2026-12-28 (UTC+7)
+
+### Official UE 5.9 documentation findings
+
+- Epic's UE 5.9 Installed Build Reference Guide identifies Engine/Build/InstalledEngineBuild.xml as the BuildGraph script used to create an Installed Build.
+- The same guide states that RuntimeDependencies declared in module Build.cs files are automatically collated for Installed Build packaging, while additional required files and exclusion patterns are handled by Engine/Build/InstalledEngineFilters.xml.
+- This establishes the role of InstalledEngineFilters.xml as a package file inclusion/exclusion mechanism. It does not establish that adding a plugin's Build.cs source or a .uplugin descriptor to the package filters causes UBT to compile that Build.cs into UE5Rules.dll.
+- Epic's Create an Installed Build guide describes the operation as a substantial BuildGraph process that invokes the Installed Build workflow; it is not a read-only or single-target repair.
+
+### Specific VisualStudioTools packaging caveat
+
+- An Epic Developer Community UE 5.8 report dated 2026-07-31 documents missing UHT-generated *Classes.h files in Installed Build output, including BlueprintGraphClasses.h referenced by VisualStudioTools. The report says explicit InstalledEngineFilters.xml patterns can include such generated files, while also noting that this may mask the underlying cause.
+- This is a distinct failure mode from the FootballSim RulesError. Missing generated C++ headers can cause plugin C++ compilation to fail after rules discovery; a missing VisualStudioTools ModuleRules type in UE5Rules.dll prevents UBT from resolving the plugin's rules class earlier in the rules-assembly phase.
+- Do not treat a filter entry for BlueprintGraphClasses.h as a fix for the missing ModuleRules type, and do not treat adding VisualStudioTools.Build.cs to a package filter as proof that it entered the Rules Assembly.
+
+### Rules Assembly evidence boundary
+
+- Existing local evidence, as reported by Session 07, says the generated UE5Rules.csproj listed VisualStudioTools.Build.cs as a Compile item, while the installed UE5RulesManifest.json source list did not list VisualStudioTools or VisualStudioBlueprintDebuggerHelper.
+- The current local Engine is marked Installed, and the contemporaneous UBT log for LiveLinkHub recorded that the installed UE5Rules.dll was skipped as an installed file. That log is not from FootballSim and cannot identify the exact DLL loaded in the failed FootballSim attempt.
+- Historical FootballSim Rules Assembly path remains UNRECOVERABLE. It is therefore not established whether the failure used the installed BuildRules UE5Rules.dll or another generated Rules Assembly output.
+- The pinned Epic source commit is identified as CL 61469031, but the EpicGames/UnrealEngine source files at that private-access commit were not retrievable through the current GitHub connection during this research turn. Do not claim direct reinspection of its exact InstalledEngineBuild.xml, InstalledEngineFilters.xml, or RulesCompiler.cs in this turn.
+
+### Revised plan implications
+
+1. Treat Rules source discovery/compilation, Installed Build package inclusion, and generated UHT header packaging as three separate verification gates.
+2. For a future clean Engine source workspace, prove that the Microsoft plugin's two .Build.cs files are discovered and compiled into the intended UE5Rules assembly before packaging.
+3. Separately prove that the final Installed Build contains the plugin descriptor, required source or precompiled plugin binaries, runtime dependencies, and any required generated UHT headers.
+4. Verify the final UE5Rules.dll actually contains the fully qualified VisualStudioTools ModuleRules type and references the expected UnrealBuildTool identity; verify manifest and package contents independently.
+5. Do not assume a change to InstalledEngineFilters.xml alone can create a missing rules type.
+
+### Authorization and status
+
+No local inspection, source acquisition, staging, Engine/Project modification, BuildGraph, UBT/UHT, compilation, or FootballSim Build is authorized by this research.
+
+Rules Assembly source discovery: NOT YET PROVEN FOR THE PINNED UE 5.9 SOURCE.
+Installed Build package filters: ROLE DOCUMENTED; EXACT PINNED XML NOT REINSPECTED.
+Generated UHT header packaging caveat: COMMUNITY-REPORTED FOR UE 5.8.
+Historical FootballSim loaded Rules DLL: UNRECOVERABLE.
+Option A: CONDITIONAL PLAN ONLY — NOT APPROVED FOR EXECUTION.
+Gate 1B: FAILED — CLOSED.
