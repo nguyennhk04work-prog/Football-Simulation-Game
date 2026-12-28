@@ -171,3 +171,18 @@ This section clarifies ownership so work does not overlap or leave camera/presen
 - Session 01 integrates reports and escalates owner-reserved decisions; it does not take over Session 02 architecture or Session 07 camera implementation.
 
 All sessions should use the reporting format in Section 3 and identify the exact artifact/revision and next action. Pending reports remain pending; this assignment is not evidence of completion.
+
+
+---
+
+## 9. Owner priority update — Unreal technical recovery first; Career deferred (2026-12-28)
+
+The owner has directed Session 01 to prioritize the existing Unreal technical blocker and defer new Career Mode & Club Management development work.
+
+1. **P1 — Session 07:** Unreal/UBT technical investigation and a narrowly scoped remediation proposal. Session 01 coordinates and maintains the technical issue/evidence/approval register.
+2. **Parallel design-only — Session 07:** Camera and Match Presentation remain active Session 07 responsibilities where work can proceed without restricted local operations.
+3. **Deferred — Session 01:** Pause new Career requirements expansion and feature planning. Preserve the existing Career requirements draft; do not delete or treat it as approved.
+
+The known VisualStudioTools UBT RulesError is the investigation target; root cause remains unverified. Session 07 may perform read-only review of existing logs and evidence and prepare an authorization request.
+
+**Technical HOLD is unchanged.** This priority update does not authorize local Project/Engine/Git changes, VSS, plugin operations, copy/staging, project generation, UBT/UHT, BuildGraph, build, Editor launch or runtime testing. Any such work requires separate explicit owner authorization with a defined scope. No build/runtime success is implied.
