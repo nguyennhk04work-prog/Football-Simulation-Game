@@ -4165,3 +4165,48 @@ Installed Engine Rules DLL contains `VisualStudioTools`: UNVERIFIED.
 Leading root-cause hypothesis: Marketplace plugin installed after precompiled Installed Engine Rules Assembly; STRONG, NOT PROVEN.
 Option A: CONDITIONAL PLAN ONLY — NOT APPROVED FOR EXECUTION.
 Gate 1B: FAILED — CLOSED.
+
+
+## Section 176 — Microsoft BuildPlugin package versus Engine Rules Assembly; remediation design correction
+
+Date: 2026-12-28 (UTC+7)
+
+### Pinned Microsoft 2.8 source findings
+
+- Reviewed Microsoft `microsoft/vc-ue-extensions` at upstream commit `f4d0df48bc327827b3827ffbe798c11bc0a97fd8`.
+- `build.proj` invokes:
+  `RunUAT.bat BuildPlugin -Plugin=<VisualStudioTools.uplugin> -TargetPlatforms=Win64 -Package=<OutputPath> -Unversioned`.
+- `Scripts/Package-Plugin.ps1` invokes MSBuild with that BuildPlugin target, then sets `EnabledByDefault=true`, copies Config, and zips package contents while excluding Binaries and Intermediate from the zip's top-level selection.
+- This is a plugin-package build pipeline. It does not invoke the Engine's `InstalledEngineBuild.xml`, and does not itself establish that the destination Engine's precompiled `UE5Rules.dll` has been regenerated to include the `VisualStudioTools` ModuleRules type.
+- Pinned Microsoft README states a plugin may be installed in Engine or Project scope; for Engine scope it places the built plugin under `Engine/Plugins` and then instructs the user to rebuild the game project. Marketplace Readme separately documents Epic Games Launcher “Install to Engine” or manual source-distribution installation.
+- The plugin source has `Source/VisualStudioTools/VisualStudioTools.Build.cs` and a second module Rules file for `VisualStudioBlueprintDebuggerHelper`. The descriptor declares both Editor modules. The plugin is separately distributed, not part of the pinned Epic UE 5.9 source snapshot.
+- These sources establish Microsoft's supported packaging and installation paths, but do not document a mechanism that refreshes an already-installed Engine's precompiled Engine Rules Assembly.
+
+### Consequence for the current failure
+
+- The current leading hypothesis remains consistent with the evidence: VisualStudioTools was installed as a separately distributed Engine plugin after the Installed Engine's Engine Rules Assembly was produced; UBT sees the Engine as Installed and skips rebuilding the installed `UE5Rules.dll`; the Rules type is consequently unavailable to the assembly that UBT uses.
+- A separate public Epic Developer Community report for Fab plugin 0.0.22 describes the same failure pattern on Launcher/Installed Engines: newly added plugin module Rules file absent from `UE5RulesManifest.json`, UBT skips installed `UE5Rules.dll`, and emits the same “Expecting to find a type ... in UE5Rules” RulesError. This is corroborating precedent, not proof about this local installation.
+- Important correction: “Install the plugin at Engine scope and rebuild the game project” is Microsoft's general supported workflow, but it is not sufficient evidence that this particular Installed Engine can absorb a newly added ModuleRules type into its precompiled `UE5Rules.dll`. Do not repeat the old one-build test or treat a simple plugin reinstall as a fix.
+- A clean Epic Installed Build created without Microsoft plugin source would still omit this separately distributed plugin's Rules source. Option A must be revised to include the pinned compatible Microsoft plugin source in the Engine source tree before the Engine Rules Assembly is generated, and must verify the final package contains (a) the plugin descriptor/source/binaries as required and (b) the `VisualStudioTools` type in the final `UE5Rules.dll` / matching manifest.
+- The final Engine package must be checked for licensing/distribution compliance and for whether the plugin's own precompiled binaries are compatible with the exact UE 5.9 CL. The Microsoft upstream 2.8 source commit is identified, but the Marketplace binary package and exact local plugin payload have not been hash-matched.
+
+### Revised remediation design — plan only
+
+1. Preserve `F:\UE_5.9` and `F:\Football-Simulation-Game` unchanged.
+2. Use a separate clean UE 5.9 source workspace only after source revision/provenance and storage feasibility gates are approved.
+3. Integrate the pinned Microsoft 2.8 plugin source under the source Engine's `Engine/Plugins` before any Installed Build / Engine Rules Assembly generation. Do not merely copy it into the final Installed Engine after packaging.
+4. Inspect the exact revision's `InstalledEngineBuild.xml`, `InstalledEngineFilters.xml`, UBT Rules source collection, and generated manifest to verify plugin source is discovered and retained. Package filters and Rules Assembly source collection are separate gates.
+5. BuildGraph / UBT compilation, Installed Build creation, verification, Engine registration, project association, and any later FootballSimEditor build remain separate owner-approval gates. The previous one-time Gate 1B build authorization is consumed; no build or remediation is authorized here.
+6. Before any build, prepare an exact plugin-source pin, source revision, required storage estimate, package inclusion list, rollback/stop conditions, and a compatible read-only method to verify the final Rules DLL type and assembly dependencies.
+7. Do not modify the old Engine's DLL, manifests, plugin files, VS configuration, project association, or repository branches as a workaround.
+
+### Status
+
+Microsoft 2.8 BuildPlugin package workflow: VERIFIED FROM PINNED UPSTREAM SOURCE.
+Microsoft Marketplace Engine-install path: VERIFIED FROM PINNED UPSTREAM SOURCE.
+BuildPlugin alone refreshes Installed Engine UE5Rules.dll: NOT ESTABLISHED; do not assume.
+Installed Engine post-install RulesError pattern: CORROBORATED by a separate Epic community report; local historical DLL still not identified.
+Leading root-cause hypothesis: STRONG, NOT PROVEN.
+Revised Option A: CONDITIONAL PLAN ONLY — must integrate Microsoft plugin source before Engine Rules Assembly generation.
+Source acquisition, staging, BuildGraph, UBT/UHT, Engine build, project association, and FootballSim Build: NOT AUTHORIZED.
+Gate 1B: FAILED — CLOSED.
