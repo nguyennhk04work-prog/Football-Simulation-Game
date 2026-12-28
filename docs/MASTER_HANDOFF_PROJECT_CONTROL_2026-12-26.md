@@ -6291,3 +6291,29 @@ The owner confirmed that the single subsequent Unreal build completed successful
 
 ### Next gate
 Stop after the one authorized build. The next useful validation is a separately scoped Editor/runtime smoke test, but it requires explicit owner approval before proceeding. Preserve the exact build log if available for later evidence review.
+
+
+---
+
+## 223. Owner approval — bounded PR #95 Unreal Editor/runtime smoke test (2026-12-28, UTC+7)
+
+**Status: OWNER APPROVAL RECEIVED / EDITOR-RUNTIME SMOKE TEST AUTHORIZED / NOT YET EXECUTED.**
+
+The owner explicitly approved proceeding from the owner-reported successful Unreal Development_Editor build to a bounded Editor/runtime smoke test for PR #95.
+
+### Authorized scope
+1. Open the existing project `F:\Football-Simulation-Game\FootballSim.uproject` in Unreal Engine 5.9 using the already-built local working copy of branch `integration/ccd-match-runtime-v1-20261225`.
+2. Verify whether the Editor opens without a module rebuild prompt, fatal error or immediate crash.
+3. If the Editor opens normally, perform only a basic, non-destructive runtime smoke test of the currently available match setup: use the existing project/map and existing Play controls; observe whether the match world starts and whether the visible match/runtime initializes.
+4. Capture the exact visible outcome or log/error and stop for review.
+
+### Exclusions and stop conditions
+- Do not modify source, project settings, maps, assets, plugins, Engine files or Git state.
+- Do not generate/regenerate project files, clean/rebuild, package, benchmark, run automated suites or attempt a second build.
+- Do not create a new map or configure a startup map as part of this test.
+- If Unreal requests a rebuild, reports missing modules, presents an unexpected setup/configuration prompt, or fails to open, stop and report the exact message; do not approve rebuild or improvise a fix under this authorization.
+- If no usable match map/setup is present, stop and report that runtime execution is blocked by missing setup; do not create one.
+- Do not interpret Editor launch alone as runtime PASS. Do not claim gameplay, simulation correctness or product acceptance from a basic smoke test.
+- No PR merge, draft/status/base change or branch promotion is authorized.
+
+This approval is limited to the above smoke test. Any remediation or broader validation requires a separate owner decision.
