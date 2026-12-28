@@ -5997,3 +5997,38 @@ Session 01's next work remains requirements refinement, business-rule/open-decis
 
 This clarification does not approve any new gameplay rules, alter existing decisions, authorize implementation, or lift the Session 07 technical HOLD.
 
+
+
+---
+
+## 214. Owner-directed workstream allocation and priority clarification (2026-12-28, UTC+7)
+
+**Status: SESSION 01 WORK ALLOCATION / COORDINATION INSTRUCTION.**  
+**Authority:** Session 01 delegated coordination responsibility under Master Handoff §§2, 210–213. This allocation does not change owner-approved product decisions or grant technical execution authority.
+
+### A. Workstream ownership — no duplicated ownership
+
+| Session | Primary ownership | Concrete deliverables / next work | Explicit boundary |
+|---|---|---|---|
+| 01 — Project Control & Game Director | Product direction, Career Mode & Club Management business requirements, cross-session integration and project control | Refine Career requirements draft; prioritize user-facing loops and unresolved business rules; maintain five registers, risk/technical issue tracking, dependency triage and owner-review package | Does not author Session 02 architecture/domain/lifecycle contracts; does not implement Unreal or camera |
+| 02 — Game Architecture & System Design | System boundaries, domain model, lifecycle, interfaces, persistence and integration architecture | Architecture & Interface Gap Report; producer/consumer ownership map; resolve conceptual contracts for Match State/Events, Career/Season/Competition/Squad, SaveProfile and migration; identify what is safe to leave provisional | Does not decide product/business rules on behalf of Session 01 or owner |
+| 03 — Football Simulation & Match AI | Authoritative football simulation, player/team AI, match rules and match event semantics | Perception scenarios/telemetry; Match Rules & Referee Requirements Matrix; define authoritative match states/events/results needed by architecture and presentation | Presentation, animation, camera and HUD must not own match outcomes |
+| 04 — Football Data Intelligence | UFDIS and external football-data provenance, validation, review and publication | Pipeline/data-quality gap report; provenance and validation contract proposal; failure/recovery matrix; source-rights and unknown-data register | Does not invent player facts or own player/card identity schema |
+| 05 — Season Card & Player Database | Player/manager identity, seasonal profiles, Player DNA and card data | Logical PSCIS/schema proposal; attribute dictionary; identity crosswalk; invariants and test matrix; resolve data dependencies with 03/04 | No invented real-player ratings, final OVR formula or physical DB implementation without approval |
+| 07 — Unreal Engine & Match Presentation | Unreal integration and match presentation, including camera, animation, player/ball/pitch/goal representation, input/controller, HUD, Blueprint assembly and profiling | Match Presentation Design Review; camera requirements/design package (camera modes, follow/target rules, framing, transitions, event response, spectator/replay considerations as applicable); presentation-to-simulation dependency list; technical issue evidence package for the existing UBT blocker | Camera is explicitly Session 07 scope. Session 07 does not decide simulation outcomes. Existing technical HOLD remains: design/read-only work only; no local Engine/Project/Git/plugin/build/Editor/runtime actions |
+
+### B. Priority and sequencing — parallel work, explicit gates
+
+1. **Continue all six workstreams in parallel within their authorized scope.** Do not pause Career requirements merely because Unreal has a technical blocker; do not let Career requirements displace Session 07 camera/presentation design.
+2. **Near-term critical path for integration:** obtain architecture and simulation contracts from 02/03, align identity/data contracts from 04/05, and have 07 map presentation/camera needs against those contracts. Session 01 integrates and escalates conflicts.
+3. **Career track:** Session 01 refines business requirements in parallel; Session 02 may translate only reviewed/approved requirements into domain/lifecycle/interface design. Career is not a prerequisite for the first match-presentation prototype unless a specific dependency is evidenced.
+4. **Unreal technical recovery:** Session 07 owns specialist diagnosis and technical evidence; Session 01 tracks and coordinates. Because the technical HOLD is still active, Session 07 may review existing logs and prepare a proposed remediation/authorization request only. No remediation or local operation is authorized by this allocation.
+5. **Camera delivery:** Session 07 must return a design-only camera package now, independent of whether the UBT blocker is resolved. Implementation and runtime validation remain gated by explicit technical authorization and a successful supported build path.
+
+### C. Required reporting from each session
+
+Each session reports: (i) actual artifact and revision, (ii) VERIFIED/PROVISIONAL/BLOCKED/PROPOSED/APPROVED status, (iii) exact evidence, (iv) top dependencies and provider/requester, (v) risks/open decisions, and (vi) one next action. Session 07 additionally separates camera design from technical recovery and clearly labels all implementation/runtime claims as UNVERIFIED until evidence exists.
+
+### D. No authority change
+
+This work allocation does not create Sessions 06/08/09, change DEC-029 priorities, approve new Career rules, freeze provisional interfaces, authorize Level 2/3 automation, lift Session 07 technical HOLD, or authorize any local Project/Engine/Git/VSS/plugin/build/Editor/runtime action.
