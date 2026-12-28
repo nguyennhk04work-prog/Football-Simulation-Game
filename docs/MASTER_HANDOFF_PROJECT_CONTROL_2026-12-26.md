@@ -5334,3 +5334,63 @@ Execution sequence:
 Session 05 proceeds in parallel with Session 02; it will not block independent domain analysis while awaiting the architecture report. Unresolved interface questions will be explicitly logged as dependencies/assumptions and revisited during cross-review. Session 05 remains within its design/proposal scope: no physical schema implementation, gameplay/OVR binding activation, canonical domain-document edits, or unapproved data/rights decisions.
 
 This alignment does not mark any gate or deliverable complete. Current status remains READ-ONLY DOMAIN REVIEW / DRAFT NOT YET SUBMITTED.
+
+
+## Section 204 — UE 5.9 VisualStudioTools RulesError: source-level diagnosis
+
+**Date:** 2026-12-28 (UTC+7)  
+**Owner:** Session 01 — Project Control & Game Director  
+**Status:** READ-ONLY SOURCE ANALYSIS; root-cause hypothesis high-confidence but not yet locally verified; no remediation or build authorized.
+
+### A. Confirmed source facts
+
+1. The prior one-time UE 5.9 Development_Editor attempt stopped at a UBT RulesError before normal FootballSim C++ compilation. Exact message: UBT expected a module rules type named `VisualStudioTools` in `UE5Rules`.
+2. Microsoft `vc-ue-extensions` tag/commit `f4d0df48bc327827b3827ffbe798c11bc0a97fd8` (v2.8) was inspected directly:
+   - `VisualStudioTools.uplugin` declares module name `VisualStudioTools`, Type `Editor`, Win64.
+   - `Source/VisualStudioTools/VisualStudioTools.Build.cs` declares `public class VisualStudioTools : ModuleRules`.
+   - The module descriptor name and ModuleRules class name therefore match in this exact source.
+   - v2.8 descriptor says `Installed: false`, `EnabledByDefault: true`, `bExplicitlyLoaded: true`.
+3. Microsoft troubleshooting documentation describes the plugin's purpose as Visual Studio invoking the plugin through Unreal Editor commandlet mode; it documents the Editor target and plugin enablement requirements. It does not identify the current RulesError as a Visual Studio component-installation problem.
+4. Epic UE 5.9 documentation says modules are declared by `.Build.cs` classes deriving from `ModuleRules`; project plugins with source/`.Build.cs` are compiled by UBT as game-project dependencies.
+5. The fetched committed `FootballSim.uproject` on `integration/gameplay-runtime-reconcile-20261224` (blob `2f77459d116b56cf12bb45af3f1acfbbebaacbd4`) does not contain a Plugins reference. This is the repository-tracked file at that ref only; the owner's local working copy was previously reported as modified to enable VisualStudioTools and must remain untouched. Do not treat the fetched committed version as proof of the current dirty local file.
+
+### B. Leading root-cause hypothesis
+
+**High-confidence hypothesis, not yet proven by direct inspection of the local Rules DLL/manifest:** the plugin is discovered as an Engine plugin under `F:\UE_5.9\Engine\Plugins\VisualStudioTools`, so UBT attempts to resolve its `Build.cs` type through the Engine Rules Assembly (`UE5Rules`). The Engine is an Installed Build. Prior evidence says UBT skipped recompilation of the installed `UE5Rules.dll` ("File is installed"), while the plugin's Build.cs being listed in a generated project file does not prove the compiled `UE5Rules.dll` contains the class. If the precompiled Engine Rules Assembly/manifest predates this externally added plugin, UBT cannot instantiate `VisualStudioTools : ModuleRules` and emits the observed RulesError.
+
+This explains the exact assembly name in the error and is consistent with the earlier source-level observation that the Engine plugin's Build.cs appeared in generated `UE5Rules.csproj` but actual inclusion in the compiled DLL was not established.
+
+### C. Candidate remediation paths — analysis only
+
+- **D — project-scope plugin override (preferred low-impact candidate for a future isolated test):** place a complete v2.8 plugin source copy under the project's `Plugins/VisualStudioTools` so UBT discovers it at project scope and compiles its rules with project rules, while the project plugin overrides the same-name Engine plugin. Epic documents project plugin source compilation; community reports document same-name project plugin precedence. This remains untested for this exact UE 5.9 / VisualStudioTools combination. Do not copy or edit local files until explicitly authorized. Validate the full plugin descriptor, all modules, plugin dependencies, target platform restrictions, and which physical plugin path UBT actually selected.
+- **A — clean UE 5.9 Installed Build with the plugin included when building the Engine:** structurally correct Engine-scope solution, but materially more expensive; plan-only and not authorized.
+- **B — full source Engine build:** fallback if Installed Build cannot be produced; plan-only and not authorized.
+- **C — replace/patch installed Engine Rules DLL:** not preferred; high integrity/rollback risk and not authorized.
+- Do not assume changing `Installed` in the plugin descriptor, renaming module/class, disabling the plugin, moving it to Marketplace, or deleting the Engine copy is a safe fix without source evidence and a controlled test.
+
+### D. Remaining verification gaps
+
+1. Directly inspect `UE5RulesManifest.json` and the actual `UE5Rules.dll` to establish whether the `VisualStudioTools` Build.cs source/class is absent; this has not been verified.
+2. Establish exactly which plugin descriptor path UBT selected in the failed run and whether the Engine plugin was the selected copy.
+3. Verify the project-scope override behavior for this exact UE 5.9 Installed Build without changing the live Project/Engine.
+4. After the RulesError is cleared, separately test whether v2.8's C++ source compiles against this UE 5.9 build. PR #70 only describes a fix for UE 5.8's removed generated-header include; it does not certify the full UE 5.9 compatibility matrix.
+5. Keep other previously observed build errors (UnrealCanvasApp, unsupported test modules, LiveLinkHub Access denied) as separate issues; no common root cause established.
+
+### E. Authorization and preservation
+
+- Gate 1B remains FAILED/CLOSED; the prior one-time build authorization is consumed. No retry.
+- VSS remains STOPPED. No VSS query or snapshot operation, Project/Engine copy, Robocopy, plugin download/install/configuration, local Project/Engine/Git change, Generate Project Files, UBT/UHT, BuildGraph, Build, Editor or runtime operation.
+- Preserve current dirty working tree and the local modified `FootballSim.uproject`; do not restore, clean, stash, overwrite or commit it.
+- Any future isolated project-scope test or Installed Build work requires explicit owner authorization, exact scope, separate test location, rollback plan and evidence requirements.
+
+### F. Source references reviewed
+
+- Microsoft v2.8 source tag: https://github.com/microsoft/vc-ue-extensions/tree/f4d0df48bc327827b3827ffbe798c11bc0a97fd8
+- Microsoft v2.8 `VisualStudioTools.Build.cs`: https://github.com/microsoft/vc-ue-extensions/blob/f4d0df48bc327827b3827ffbe798c11bc0a97fd8/Source/VisualStudioTools/VisualStudioTools.Build.cs
+- Microsoft v2.8 plugin descriptor: https://github.com/microsoft/vc-ue-extensions/blob/f4d0df48bc327827b3827ffbe798c11bc0a97fd8/VisualStudioTools.uplugin
+- Microsoft troubleshooting: https://github.com/microsoft/vc-ue-extensions/blob/f4d0df48bc327827b3827ffbe798c11bc0a97fd8/Docs/Troubleshooting.md
+- Epic UE 5.9 plugin documentation: https://dev.epicgames.com/documentation/unreal-engine/plugins-in-unreal-engine?application_version=5.9
+- Epic UE 5.9 module properties: https://dev.epicgames.com/documentation/unreal-engine/module-properties-in-unreal-engine?application_version=5.9
+- Microsoft PR #70 (UE 5.8 generated-header compatibility fix): https://github.com/microsoft/vc-ue-extensions/pull/70
+
+**Next action:** continue read-only analysis of the Installed Build RulesAssembly lifecycle and exact UE 5.9 project-vs-engine plugin selection. No local remediation is executed or claimed.
