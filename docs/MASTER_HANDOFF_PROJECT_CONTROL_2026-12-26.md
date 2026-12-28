@@ -3870,3 +3870,64 @@ Date: 2026-12-28 (UTC+7)
 - No further local checks, installs, removals, configuration changes, UBT/UHT/BuildGraph/Build/Editor operations, or remediation are authorized.
 - Gate 1B remains FAILED — CLOSED. Its one-time Build authorization remains consumed. The `VisualStudioTools – RulesError` root cause remains UNCONFIRMED.
 - Any next local action requires a new, narrowly scoped Project Control proposal and explicit owner approval.
+
+
+## Section 170 — Project Control review: Option A technical feasibility and next gates
+
+Date: 2026-12-28 (UTC+7)
+
+### Owner authorization and scope
+
+- The project owner approved Project Control to proceed with the next-step evaluation.
+- This review was limited to public Epic documentation and existing project handoff evidence. No Session 07 local operation was requested or performed by Project Control.
+- No source was acquired, no staging directory was created, and no Engine, Project, Visual Studio, registry, environment, or Git product branch was changed.
+
+### Epic documentation findings
+
+- Epic's UE 5.9 Installed Build Reference Guide describes an Installed Build as a packaged, precompiled Engine distribution and identifies BuildGraph with `Engine/Build/InstalledEngineBuild.xml` as the official creation process. A Source Build is the input to that process.
+- Epic's UE 5.9 BuildGraph documentation confirms that BuildGraph executes graph nodes and integrates with UnrealBuildTool, AutomationTool and the Editor. Therefore, generating an Installed Build is a substantial Engine build workflow, not a read-only repair or a narrow Rules DLL refresh.
+- Epic's Installed Build Reference Guide states that module `RuntimeDependencies` contribute files to the package and that `InstalledEngineFilters.xml` controls additional included/excluded package files. This is package-content control; it is not evidence that a plugin's `Build.cs` type was compiled into `UE5Rules.dll`.
+- Epic's Installed Build documentation explains that a non-Launcher Installed Build can be registered through a shared identifier in the Windows registry, and that a foreign project's `EngineAssociation` identifies its Engine. Opening an unassociated project may prompt for an Engine and update the `.uproject`. Therefore, project association is a separate state-changing gate and must be tested on a copy, not the live FootballSim project.
+- Public sources reviewed:
+  - Epic, Installed Build Reference Guide (UE 5.9): https://dev.epicgames.com/documentation/unreal-engine/installed-build-reference-guide-for-unreal-engine?application_version=5.9
+  - Epic, How to Use BuildGraph (UE 5.9): https://dev.epicgames.com/documentation/unreal-engine/how-to-use-buildgraph-for-unreal-engine?lang=en-US
+  - Epic, BuildGraph (UE 5.9): https://dev.epicgames.com/documentation/unreal-engine/buildgraph-for-unreal-engine?lang=en-US
+  - Epic, Create an Installed Build (UE 5.9): https://dev.epicgames.com/documentation/unreal-engine/create-an-installed-build-of-unreal-engine?application_version=5.9
+  - Epic, Building Unreal Engine from Source (UE 5.9): https://dev.epicgames.com/documentation/unreal-engine/building-unreal-engine-from-source?application_version=5.9
+
+### Cross-check against current evidence
+
+- The current local Engine's exact source revision/changelist remains unknown. The reported EngineVersion 5.9.0 and manifest source-root path do not identify an exact source commit or Perforce changelist.
+- The existing local `UE5Rules.csproj` reportedly lists the VisualStudioTools Build.cs files, while the installed Rules manifest reportedly does not. This discrepancy is a lead, not proof of the final DLL's compiled type contents.
+- The historical FootballSim invocation's exact Rules DLL remains UNRECOVERABLE. The previously inspected UBT skip log belongs to LiveLinkHub, not FootballSim.
+- Neither the official Installed Build documentation nor the available local evidence establishes that the relevant VisualStudioTools plugin is included in the Rules Assembly for the matching UE 5.9 source revision. That must be verified from the exact source revision and then from the generated assembly before Option A can be considered technically validated.
+- The existing drive F measurement (102.6 GiB free) is USER-REPORTED and insufficient to establish storage feasibility. No revision-specific estimate exists for source checkout, BuildGraph intermediates, Engine package, temporary outputs and safety margin.
+- The reported .NET SDK 11.0.101 is not the .NET 10.0 version identified by Epic's UE 5.9 Visual Studio 2026 guidance. This mismatch is not proven to cause the RulesError and does not, by itself, justify changing installed components.
+- LLVM Clang remains NOT VERIFIED because the limited search did not find the executable; global absence is not established. No Clang installation is authorized or presently justified by this RulesError investigation.
+
+### Project Control decision
+
+- Option A remains the preferred direction only as a CONDITIONAL PLAN. It is NOT YET APPROVED FOR EXECUTION and is not proven to resolve the RulesError.
+- Option B (separate Source Build) remains fallback if a clean, exact UE 5.9 source revision and reproducible Rules Assembly path cannot be established for Option A.
+- Option C (directly replacing Rules DLLs/manifests in the current Installed Engine) remains NOT PREFERRED and is excluded from the current path.
+- The next decision gate is documentary/source feasibility only: establish a reproducible UE 5.9 source revision and verify, from that exact revision, the plugin's eligibility for the Rules Assembly. Separately establish a defensible storage estimate. No local action is required for this gate unless a later proposal specifies and receives approval for a narrowly scoped inspection.
+- If those prerequisites cannot be proven without touching the current Engine, stop and reassess Option B rather than improvising against the current Installed Engine.
+
+### Authorization boundaries and status
+
+- This review does NOT authorize source acquisition/download, directory creation, BuildGraph, UBT, UHT, Engine compilation, Rules Assembly generation, package generation, registry edits, project association changes, Editor launch, or any FootballSim Build.
+- Any future source acquisition, Installed Build generation, package/type verification, project-copy association test, and FootballSimEditor Build must each have a separate explicit authorization with scope, impact, rollback and stop conditions.
+- The live FootballSim project and current `F:\\UE_5.9` Engine must remain unchanged.
+- Gate 1B remains FAILED — CLOSED. Its one-time Build authorization remains consumed. The historical `VisualStudioTools – RulesError` root cause remains UNCONFIRMED.
+
+### Status
+
+Option A: CONDITIONALLY ACCEPTED — PLAN ONLY; technical feasibility not yet proven.
+Option B: FALLBACK.
+Option C: NOT PREFERRED.
+Source revision: UNRESOLVED.
+Rules Assembly plugin inclusion: UNVERIFIED.
+Storage feasibility: UNVERIFIED.
+Project association/migration: NOT TESTED; no live project change.
+Remediation / source acquisition / BuildGraph / Engine build / FootballSim Build: NOT AUTHORIZED.
+Gate 1B: FAILED — CLOSED.
