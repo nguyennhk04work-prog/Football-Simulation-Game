@@ -245,7 +245,10 @@ MatchAdvanceResult advanceMatch(
         const WorldStepResult world = stepWorld(worldInput);
         if (world.status != WorldStepStatus::Completed ||
             world.remainingSeconds != 0.0) {
-            throw std::runtime_error("match fixed step exceeded its world contact budget");
+            throw std::runtime_error(
+                "match WorldStep failed: status=" +
+                std::to_string(static_cast<int>(world.status)) +
+                ", remainingSeconds=" + std::to_string(world.remainingSeconds));
         }
 
         const double stepStartTime = result.state.timeSeconds;
