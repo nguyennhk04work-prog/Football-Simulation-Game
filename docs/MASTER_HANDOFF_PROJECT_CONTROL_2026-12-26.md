@@ -5809,3 +5809,78 @@ If further evidence is required, perform only a narrowly scoped read-only Git id
 **Verified:** paths/existence, plugin placement, listed SHA256 values, UE version/changelist, marker text in this report, disk capacity, recursive Project size/count, solution filenames.  
 **Incomplete:** Git state, solution viability, exact Rules assembly state, copy manifest/method, marker discrepancy reconciliation.  
 **Decision:** hold; no gate advancement.
+
+
+## 210. Owner approval — Project Control Hub and cross-workstream dependency governance
+
+**Date:** 2026-12-28  
+**Approval:** Owner replied “Duyệt” to the proposed coordination model.
+
+### Approved operating model
+
+Session 01 — Project Control & Game Director is designated the central **Project Director / Integration Manager** for cross-workstream coordination. It is not expected to perform every specialist task. Existing approved workstreams remain unchanged: Sessions 02, 03, 04, 05 and 07. No new session is created by this approval.
+
+Specialist sessions may continue their scoped work while upstream inputs are incomplete, provided they clearly distinguish verified facts from provisional assumptions and do not present proposals as approved decisions.
+
+### Approved status vocabulary
+
+Use these labels consistently in workstream reports and dependency records:
+
+- `VERIFIED` — supported by identified source/evidence.
+- `PROVISIONAL` — temporary working assumption; explicitly non-authoritative and replaceable.
+- `BLOCKED` — work cannot safely proceed without a named input or decision.
+- `PROPOSED` — recommendation awaiting review/approval.
+- `APPROVED` — formally approved by the authorized decision owner, with decision reference.
+
+A specialist session's agreement with another specialist does not, by itself, confer `APPROVED` status.
+
+### Approved dependency-handling rules
+
+Every cross-session dependency should identify:
+- requesting workstream and providing workstream;
+- exact required input/interface/decision;
+- purpose and affected deliverable;
+- current status and evidence/source;
+- whether a provisional substitute is safe;
+- impact/priority and next action;
+- responsible owner and expected review point, where known.
+
+When safe, the requesting session should document the missing fields, define a clearly marked provisional contract/assumption, and continue independent work. It must not invent authoritative data, silently freeze an interface, or conceal unresolved dependencies. Use `BLOCKED` only where proceeding would create unsafe or materially misleading work.
+
+### Approved central registers / shared artifacts
+
+Establish and maintain these coordination artifacts in the existing Project Control documentation stream:
+
+1. `WORKSTREAM_STATUS` — current status, deliverables, evidence and next action for each existing session.
+2. `DEPENDENCY_REGISTER` — cross-session requests, providers, status, impact and disposition.
+3. `DECISION_REGISTER` — proposed, pending and approved decisions with authority and references.
+4. `INTERFACE_CONTRACTS` — shared data/interface contracts, version/status and affected consumers.
+5. `INTEGRATION_QUEUE` — items requiring Session 01 triage, reconciliation or owner escalation.
+
+The canonical Master Handoff remains the top-level project continuity record. These registers may initially be maintained as sections/appendices within existing canonical Project Control documents; do not create redundant competing sources of truth.
+
+### Authority boundaries
+
+- Specialist sessions: research, design, draft, challenge and recommend within their assigned scope.
+- Cross-session collaboration: exchange evidence, identify incompatibilities and propose shared contracts; no unilateral authority to approve project-wide decisions.
+- Session 01: triage dependencies, integrate outputs, resolve issues within delegated authority, maintain registers and escalate owner-level decisions.
+- Owner: approves decisions reserved to the owner, changes to locked decisions, scope/authority changes and other matters outside Session 01's delegated authority.
+
+Preserve existing approval gates and technical HOLD restrictions. This governance approval does not authorize any Unreal Engine, Project, Git working-copy, VSS, build, plugin, copy, or runtime operation.
+
+### Rollout sequence
+
+- **Level 1 — Shared-document coordination: APPROVED TO START.** Apply common report format, status vocabulary and registers across existing sessions.
+- **Level 2 — Automated coordination: APPROVED AS A FUTURE DESIGN DIRECTION, NOT YET AN IMPLEMENTATION AUTHORIZATION.** GitHub may serve as the shared record; automation must be separately scoped and reviewed before enabling writes, scheduled actions or cross-session dispatch.
+- **Level 3 — Multi-agent orchestration: NOT APPROVED FOR IMPLEMENTATION.** Revisit only after Level 1/2 governance proves stable and a separate design/approval is obtained.
+
+### Immediate Project Control actions
+
+Session 01 will:
+1. Publish a concise common workstream update/dependency report template.
+2. Create the initial status and dependency/decision/integration registers from currently evidenced project records.
+3. Ask each existing specialist session to report current deliverables, dependencies and provisional assumptions using the approved vocabulary.
+4. Reconcile incoming reports and circulate only the relevant interface/dependency updates to affected sessions.
+5. Keep all specialist deliverables as drafts until the applicable review/approval gate is satisfied.
+
+No specialist workstream is declared complete merely by this coordination approval.
