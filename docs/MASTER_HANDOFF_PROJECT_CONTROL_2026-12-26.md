@@ -4736,3 +4736,52 @@ Gate 1B: FAILED — CLOSED. Option A: PLAN ONLY — NOT APPROVED FOR EXECUTION.
 **Marketplace placement:** CONDITIONAL TECHNICAL PATH — NOT A FIX BY ITSELF — NOT APPROVED.  
 **Option D:** SEPARATE TEST ENGINE REQUIRED — NOT APPROVED.  
 **Option A/B:** PLAN ONLY — NOT APPROVED.
+
+
+## Section 191 — Project-scope duplicate plugin can shadow Engine plugin for project targets; separate Engine is not yet proven mandatory
+
+**Date:** 2026-12-28  
+**Owner:** Project Control  
+**Mode:** Exact UE 5.9 CL 61469031 pinned source trace; no local operations. This section qualifies the stronger conclusion in Sections 186/189.
+
+### Exact source evidence
+
+Pinned Epic commit: `7b39cf63171ea29a66955ed5fb61c9861cf92a9f`.
+
+1. `RulesCompiler.cs` blob `62f14ae07a18d1062a95bc2216e0e0e6fa83b030`:
+   - `CreateProjectRulesAssembly()` calls `CreateEngineRulesAssembly()` to construct the parent (line 298), then discovers Project plugins (lines 326–336), and constructs the Project Rules Assembly (lines 389–399).
+   - This establishes parent-first construction, but not eager validation of every module's rules type.
+2. `RulesAssembly.cs` blob `a449147437a6b703d4c658a55b671e99b53b4375`:
+   - Constructor compiles/loads the assembly and builds the module-name map (lines 176–213); it does not eagerly call `GetModuleRulesTypeInternal()` for every module.
+   - `CreateModuleRules()` checks the current assembly's `ModuleNameToModuleFile` first; it delegates to `Parent.CreateModuleRules()` only if the module name is absent locally (lines 496–511).
+   - The missing-type RulesError is thrown only when the selected assembly is asked to create that module's rules object and its compiled assembly does not contain the class (lines 551–556).
+   - `EnumeratePluginsInternal()` returns child plugins followed by parent plugins (lines 1054–1063).
+3. `Plugins.cs` blob `944d484dc225a58455dcd032b5321aa3ac851010`:
+   - `PluginType` order is Engine < Project < External < Mod; source comment explicitly says higher-valued types take precedence on name collisions (lines 32–56).
+   - `ToFilteredDictionary()` selects a Project plugin over an Engine plugin with the same name (lines 275–301).
+   - `FilterPlugins()` uses this filtered dictionary (lines 304–314).
+4. `UEBuildTarget.cs` blob `4701df47f62f5c091b860265b133027bb41ae2a4`:
+   - A project target gets its `RulesAssembly` from `RulesCompiler.CreateTargetRulesAssembly(Descriptor.ProjectFile, ...)` (lines 1376–1393), which chooses the Project Rules Assembly for a non-null project file.
+   - Plugin module enumeration uses `RulesAssembly.EnumeratePlugins().Select(x => x.ChoiceVersion)` (lines 5606–5609), so the Project plugin wins over the Engine plugin of the same name.
+   - Module rules type lookup uses the target's RulesAssembly (line 5651); module creation calls `RulesAssembly.CreateModuleRules()` (line 5687 and helper around 7385–7388).
+
+### Revised technical interpretation
+
+- The Engine Rules Assembly is indeed constructed first and becomes the Project assembly's parent. However, the constructor does not eagerly fail merely because the Engine DLL lacks the `VisualStudioTools` class.
+- For a normal project target, UBT uses the Project Rules Assembly. If a same-named `VisualStudioTools` plugin is present under `Project/Plugins`, the Project plugin has higher plugin-type priority, its module Build.cs is included in the Project Rules Assembly, and the child assembly's local module mapping takes precedence over the parent mapping.
+- Therefore, a Project-scope copy may be able to shadow the Engine-scope plugin for the FootballSim project target, despite parent-first assembly construction. This is a source-supported workaround hypothesis, not a tested result.
+- This does not guarantee Generate Project Files succeeds: project-file generation may separately enumerate Engine/Program targets that use Engine/Program Rules Assemblies without the Project child override. That path must be assessed separately from direct `FootballSimEditor` target construction.
+- It also does not prove the exact RulesError invocation in the historical local build used the project child assembly. Historical FootballSim UBT trace/loaded assembly path remains unrecoverable.
+
+### Revised decision / next safe gate
+
+- Downgrade “separate test Engine required for every Project-scope test” from confirmed to **not proven**.
+- Promote a disposable-project Project-scope shadow test as a plausible, lower-cost candidate, subject to exact plugin source pin, project plugin descriptor, source compatibility, and target path validation.
+- Any experiment must use a disposable copy of FootballSim and a separate Project/Plugins copy of the plugin; do not touch the live project or Engine plugin.
+- Before any experiment, obtain separate owner approval for creating the disposable copy, adding the plugin to that copy, generating project files (if needed), and a single scoped target Build. These are distinct permissions; none is granted here.
+- No local copy, plugin install, descriptor edit, project generation, UBT/UHT, Editor launch, Build, or Engine modification is authorized.
+
+**Gate 1B:** FAILED — CLOSED.  
+**Project-scope shadowing:** SOURCE-SUPPORTED CANDIDATE — NOT TESTED — NOT APPROVED.  
+**Separate test Engine:** NOT PROVEN MANDATORY FOR A DIRECT PROJECT TARGET; may still be required for Engine/Program target workflows.  
+**Option A/B:** PLAN ONLY — NOT APPROVED.
