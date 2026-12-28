@@ -3796,3 +3796,39 @@ Exact .NET SDK / Clang versions: NOT VERIFIED.
 UBT toolchain discovery: NOT VERIFIED.
 VisualStudioTools RulesError: UNRESOLVED.
 New Unreal Build / remediation: NOT AUTHORIZED.
+
+
+## Section 168 — Narrow READ-ONLY .NET SDK and LLVM Clang version check authorized
+
+Date: 2026-12-28 (UTC+7)
+
+### Owner approval
+
+- Project owner explicitly approved Session 07 to perform one narrowly scoped READ-ONLY local check of exactly two installed tool versions:
+  1. Actual installed .NET SDK version(s).
+  2. Actual installed LLVM Clang version.
+- This authorization is limited to version discovery using existing local command-line metadata/version reporting. No installation, removal, modification, configuration change, or repair is authorized.
+
+### Required execution boundaries
+
+- Read-only queries only; capture exact command(s) and complete relevant output.
+- Do not invoke UnrealBuildTool (UBT), UnrealHeaderTool (UHT), BuildGraph, Build, Rebuild, Clean, or launch Unreal Editor.
+- Do not compile, generate project files, restore packages, download files, or install tools.
+- Do not change Visual Studio Installer selections, environment variables, PATH, registry, Engine, Project, generated/intermediate files, Git branches, commits, PRs, or main.
+- Do not inspect unrelated components or expand scope. If the installed version cannot be identified with already available commands, report NOT VERIFIED and stop; do not install a tool or try a workaround.
+- After the two version checks, return exact output and stop. Further local work requires separate approval.
+
+### Project Control assessment
+
+- The purpose is to replace the user's preliminary Installer component selections with exact version evidence for .NET SDK and LLVM Clang.
+- This check does not test UBT discovery, compile any Unreal target, resolve the VisualStudioTools RulesError, or reopen Gate 1B.
+- Gate 1B remains FAILED — CLOSED. The previous one-time Build authorization remains consumed. No new Unreal Build or remediation is authorized.
+
+### Status
+
+Owner approval: GRANTED — narrow READ-ONLY version checks only.
+.NET SDK version: PENDING Session 07 report.
+LLVM Clang version: PENDING Session 07 report.
+All other local operations: NOT AUTHORIZED.
+Gate 1B: FAILED — CLOSED.
+New Unreal Build / remediation: NOT AUTHORIZED.
