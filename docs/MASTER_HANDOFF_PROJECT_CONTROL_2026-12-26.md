@@ -6239,3 +6239,26 @@ On branch `integration/ccd-match-runtime-v1-20261225`, Session 01 fetched the af
 - This new build result is FAILED; no Unreal Editor launch, runtime, packaging or acceptance is demonstrated.
 - The one-build authorization in Section 219 has been consumed. It does not authorize the proposed additional edits or another build.
 - No source changes, PR metadata changes, merge, branch promotion or local operations were performed for this diagnosis. Obtain separate explicit owner authorization before implementing any proposed remediation or attempting another build.
+
+
+---
+
+## 221. Owner-approved PR #95 C++ unity/lambda remediation (2026-12-28, UTC+7)
+
+**Status: TWO NARROW SOURCE FIXES IMPLEMENTED ON PR #95 / FETCH-BACK VERIFIED / LOCAL BUILD NOT YET RUN.**
+
+The owner explicitly approved the two proposed changes from Section 220, limited to the PR #95 branch `integration/ccd-match-runtime-v1-20261225`:
+
+1. `Source/FootballSimCore/FootballSimCore.Build.cs`: added `bUseUnity = false;` with a short explanatory comment, to compile the module's source files as separate translation units and prevent anonymous-namespace helper collisions introduced by unity amalgamation.
+2. `Source/FootballSimCore/Private/FootballSimGoalFrameActor.cpp`: changed the lambda capture from `[this, &CubeMesh]` to `[this]`. `CubeMesh` is a function-local static object and does not need to be captured.
+
+### GitHub implementation and verification
+
+- Build.cs commit: `5b423f7400cffbe00b1c0de349141763e126afb3`; blob: `69a21b7c8d83e2666860bbfa158eefd9710299d1`.
+- GoalFrameActor commit: `db375d8ff561863e2d5cf0ea84ed5da57338a7b2`; blob: `c119e2f40e298ffbb2087cd339254e530e84061d`.
+- Both files were fetched back from the target branch after writes. The Build.cs contains `bUseUnity = false;`; the lambda uses `[this]` and no longer captures `CubeMesh` by reference.
+- These are two sequential commits; no other source files, PR metadata, base branch, merge state or branch settings were changed.
+
+### Next gate and restrictions
+
+The owner must fetch/pull the latest PR #95 branch before any local build. Then exactly one new Unreal `Development_Editor x64` build is authorized under this approval. Capture and inspect its actual log, then stop. Do not run clean/rebuild, a second build, Editor/runtime/packaging tests, or make further source changes without separate explicit owner approval. This section does not claim Unreal Build PASS, runtime PASS or acceptance.
