@@ -5174,3 +5174,39 @@ Each specialist reports objective, source documents/decision IDs, evidence vs as
 Issue the first work package to Sessions 02, 03, 04 and 05; ask each to begin with a read-only review of its canonical documents and return the specified draft report. Session 01 concurrently coordinates the Career requirements outline. Keep Session 07's technical HOLD unchanged.
 
 **Decision:** Parallel design/research work proceeds through the existing approved sessions. First outputs are independent gap reports and specifications; integration and approval remain centralized in Session 01.
+
+
+## Section 200 — Common assignment handoff issued for Sessions 02–05 and restricted Session 07
+
+**Date:** 2026-12-28 (UTC+7)  
+**Owner:** Session 01 — Project Control & Game Director  
+**Status:** ASSIGNMENT PACKAGE PUBLISHED; design/research only. No implementation or local technical authorization added.
+
+### A. Common handoff document
+
+Published `docs/PARALLEL_WORKSTREAM_HANDOFF_2026-12-28.md` on the approved documentation branch. It is the common, copy-ready assignment package for Sessions 02, 03, 04, 05 and 07. It contains each session's mission, canonical reading list, scoped tasks, deliverables, boundaries/prohibitions, dependencies, reporting format and start sequence.
+
+### B. Assignment summary
+
+- **Session 02 — Game Architecture & System Design:** Architecture & Interface Gap Report; system responsibility map; draft state/event/data contract catalogue; dependency and compatibility risk register. Coordinate contract boundaries with 03, 04 and 05.
+- **Session 03 — Football Simulation & Match AI:** AI Perception Scenario & Telemetry Specification linked to DOC-012 / DEC-021; Match Rules & Referee Requirements Matrix; qualitative scenario/acceptance evidence. No invented numeric perception or AI parameters.
+- **Session 04 — Football Data Intelligence:** UFDIS Pipeline & Data Quality Gap Report; source-to-publication lifecycle; provenance/validation proposal; failure/recovery and audit checklist. Locate canonical UFDIS documents from repository index; no guessed filenames or data import.
+- **Session 05 — Season Card & Player Database:** logical Player Data & Season Card Schema Proposal; PSCIS entity/lifecycle map; Player DNA attribute dictionary template; identity crosswalk and invariant proposal. Preserve stable identity / seasonal profile / card variant / inventory boundaries.
+- **Session 07 — Unreal Engine & Match Presentation:** design-only Match Presentation Design Review may proceed if non-invasive. VSS, copy, plugin acquisition, local Project/Engine/Git changes, Generate Project Files, UBT/UHT, BuildGraph, Build, Editor and runtime operations remain HOLD / prohibited absent new explicit owner authorization.
+- **Session 01:** Career Mode / Club Management requirements coordination, dependency resolution, cross-session review and canonical integration.
+
+### C. Execution order
+
+Sessions 02–05 start independent read-only reviews in parallel. Session 02 sends an early contract/dependency map. Sessions 03–05 continue domain specifications while recording unresolved dependencies. Session 07 remains technically held. Session 01 consolidates all outputs and raises new decisions for owner approval.
+
+### D. Reporting and governance
+
+All sessions use the report format in the common handoff: scope, canonical sources, evidence vs inference vs proposal, actual deliverables, dependencies, risks, owner decisions and next action. Specialists return material to Session 01; do not concurrently edit canonical documents or create competing handoffs. This package does not authorize production code, feature-branch changes, data import, local operations, PR merge, main changes, Unreal build/runtime or acceptance. Existing fail-closed and evidence gates remain intact.
+
+### E. GitHub publication evidence
+
+- Common handoff path: `docs/PARALLEL_WORKSTREAM_HANDOFF_2026-12-28.md`.
+- Common handoff creation commit: `9687bd1431aa30cbe3381d192bea6950866238fd`.
+- Master Handoff updated using the latest fetched blob SHA; fetch-back verification required before reporting success.
+
+**Next action:** Owner uses the common handoff link to assign the respective section to existing Sessions 02, 03, 04, 05 and 07. Session 01 receives each report and performs integration. No new sessions are opened.
