@@ -4262,3 +4262,40 @@ Exact fix diff: ONE INCLUDE REPLACEMENT.
 UE 5.9 compatibility: NOT YET ESTABLISHED.
 Local plugin payload includes fix: UNKNOWN.
 Gate 1B: FAILED — CLOSED; Option A remains PLAN ONLY.
+## Section 179 — UE 5.9 API evidence for Microsoft's VisualStudioTools include fix
+
+Date: 2026-12-28 (UTC+7)
+
+### Pinned Microsoft source inspection
+
+- Read Microsoft vc-ue-extensions at merge commit eaa20e73d1ba2f5ffa5c32cea063e3213c68ed98.
+- Source/VisualStudioTools/Private/VisualStudioToolsBlueprintBreakpointExtension.cpp includes K2Node_CallFunction.h and uses UK2Node_CallFunction::GetTargetFunction() in the implementation.
+- VisualStudioTools.Build.cs lists BlueprintGraph in PrivateDependencyModuleNames, so the replacement header's owning module is already declared as a private dependency in this pinned source.
+- The merge changes the include from BlueprintGraphClasses.h to K2Node_CallFunction.h; it does not change the Build.cs dependency list, plugin descriptor, or ModuleRules class declaration.
+- The merge pin's VisualStudioTools.uplugin still identifies VersionName 2.8 and declares VisualStudioTools and VisualStudioBlueprintDebuggerHelper Editor modules.
+
+### UE 5.9 API cross-check
+
+- Epic's UE 5.9 API documentation for UK2Node_AddComponent identifies UK2Node_CallFunction as its base class in the BlueprintGraph module. This confirms that the class family remains part of the UE 5.9 API surface.
+- Epic's UE 5.9 API documentation also lists other BlueprintGraph types deriving from UK2Node_CallFunction. The public 5.9 API pages do not, by themselves, prove the exact physical header contents in the local Engine installation or compile the complete Microsoft plugin.
+- Epic's UE 5.8 API documentation explicitly gives the include path K2Node_CallFunction.h for UK2Node_CallFunction. The UE 5.9 API confirms the class hierarchy remains present, but this research did not obtain an exact 5.9 page for UK2Node_CallFunction itself.
+- Therefore the include replacement is strongly plausible for UE 5.9 and the BlueprintGraph dependency is already present. Full plugin compatibility with UE 5.9 CL 61469031 remains UNVERIFIED; other plugin APIs, compiler behavior, and the exact local payload remain outside this source-level check.
+
+### Separate issue boundaries
+
+- This API/include fix addresses a plugin C++ header compilation issue.
+- The original FootballSim RulesError concerns UBT resolving a ModuleRules type in UE5Rules. Fixing the C++ include does not regenerate or populate the Installed Engine's precompiled UE5Rules.dll.
+- The Rules Assembly source-discovery and Installed Build package-inclusion gates remain separate and must both be proven for any revised Option A.
+
+### Decision
+
+- Keep merge commit eaa20e73d1ba2f5ffa5c32cea063e3213c68ed98 as the better source candidate than the v2.8 release tag for the specific UE5.8 include defect, but do not yet designate it as UE 5.9-certified.
+- Do not change the existing local plugin or project and do not use Project-scope installation as an unapproved workaround.
+- No local inspection, source acquisition, staging, Engine/Project modification, BuildGraph, UBT/UHT, compile, or FootballSim Build is authorized.
+
+Microsoft include fix: SOURCE-VERIFIED.
+BlueprintGraph Build.cs dependency: PRESENT.
+UE 5.9 BlueprintGraph class family: DOCUMENTED.
+Complete UE 5.9 CL 61469031 plugin compatibility: NOT VERIFIED.
+Rules Assembly remediation: SEPARATE, NOT RESOLVED.
+Option A: CONDITIONAL PLAN ONLY. Gate 1B: FAILED — CLOSED.
