@@ -6385,3 +6385,28 @@ The owner created and saved the single approved Level `Content/Maps/LV_MatchTest
 - Stop further Play attempts and do not rebuild or modify source/config/assets.
 - Collect the exact crash dialog text and/or Unreal crash report/log evidence for diagnosis.
 - Any remediation or additional test requires review and, where scope expands, explicit owner approval.
+
+
+---
+
+## 227. CrashReportClient stack trace identifies MatchRuntime world-contact-budget exception (2026-12-28, UTC+7)
+
+**Status: CRASH STACK TRACE USER-PROVIDED / FAILURE PATH IDENTIFIED / ROOT CAUSE NOT YET FULLY DIAGNOSED / NO REMEDIATION AUTHORIZED.**
+
+The owner supplied the tail of `%LOCALAPPDATA%\\CrashReportClient\\Saved\\Logs\\CrashReportClient.log` from the Play crash. The relevant stack frames are:
+- `footballsim::advanceMatch()` — `Source/FootballSimCore/src/MatchRuntime.cpp:248`.
+- `footballsim::advanceMatchWithTacticalAI()` — `Source/FootballSimCore/src/MatchController.cpp:62`.
+- `footballsim::advanceGameplayFrame()` — `Source/FootballSimCore/src/GameplayLoop.cpp:142`.
+- `UFootballSimMatchSubsystem::Tick()` — `Source/FootballSimCore/Private/FootballSimMatchSubsystem.cpp:830`.
+
+Read-only source inspection on branch `integration/ccd-match-runtime-v1-20261225` confirms MatchRuntime.cpp line 248 throws `std::runtime_error("match fixed step exceeded its world contact budget")` when `stepWorld(worldInput)` does not return `WorldStepStatus::Completed` or reports nonzero `remainingSeconds`. The stack therefore identifies the thrown failure path as the match fixed-step world-contact-budget guard. It does not yet identify why WorldStep exhausted/failed its contact budget, nor prove whether the underlying cause is configuration, collision geometry/state, algorithm behavior or another defect.
+
+### Result and boundary
+- The first Play attempt remains **CRASH / RUNTIME NOT PASS**.
+- The project visibly spawned pitch, ball and two goal frames before the crash (owner-reported; see Section 226).
+- The crash stack narrows the failure to the MatchRuntime → WorldStep fixed-step path; it does not establish a complete root-cause diagnosis.
+- The CrashReportClient warning that it could not open a source file is not treated as the cause; the stack still identifies the compiled module and source line.
+- No code, project configuration, map, assets, Engine, plugin, Git or PR state was changed during this diagnosis.
+
+### Next gate
+Continue with read-only inspection of the exact WorldStep implementation, its contact-iteration budget and the MatchRuntime input/configuration that reaches it. Do not rerun Play, rebuild, edit source/configuration or change PR state until the evidence is reviewed and the owner explicitly approves a bounded remediation/test plan.
