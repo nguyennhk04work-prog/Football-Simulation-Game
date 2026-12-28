@@ -6262,3 +6262,32 @@ The owner explicitly approved the two proposed changes from Section 220, limited
 ### Next gate and restrictions
 
 The owner must fetch/pull the latest PR #95 branch before any local build. Then exactly one new Unreal `Development_Editor x64` build is authorized under this approval. Capture and inspect its actual log, then stop. Do not run clean/rebuild, a second build, Editor/runtime/packaging tests, or make further source changes without separate explicit owner approval. This section does not claim Unreal Build PASS, runtime PASS or acceptance.
+
+
+---
+
+## 222. Owner-reported Unreal Development_Editor build success on PR #95 (2026-12-28, UTC+7)
+
+**Status: USER-REPORTED UNREAL BUILD SUCCESS / EDITOR RUNTIME AND ACCEPTANCE NOT YET VERIFIED.**
+
+The owner confirmed that the single subsequent Unreal build completed successfully after pulling the latest PR #95 branch updates.
+
+### Build context
+- PR: #95 — Integrate certified CCD with MatchRuntime.
+- Branch: `integration/ccd-match-runtime-v1-20261225`.
+- Relevant source commits pulled before the build:
+  - `548c416b6755267eb97d66f7d607b1576f52f14a` — replace the unavailable TickableWorldSubsystem header include with `Subsystems/WorldSubsystem.h`.
+  - `5b423f7400cffbe00b1c0de349141763e126afb3` — disable unity build for FootballSimCore using `bUseUnity = false;`.
+  - `db375d8ff561863e2d5cf0ea84ed5da57338a7b2` — remove the invalid reference capture of function-local static `CubeMesh`.
+- Owner statement: “thành công r” (build successful).
+- The build is recorded as **USER-REPORTED PASS**. No build log or exact final target/exit-code evidence was supplied in this confirmation, so Session 01 has not independently verified the build output.
+
+### Status boundary
+- Unreal Development_Editor build: **USER-REPORTED PASS**.
+- Unreal Editor launch/startup: **NOT YET VERIFIED**.
+- Match runtime/gameplay behavior: **NOT YET VERIFIED**.
+- Packaging, performance and product acceptance: **NOT TESTED / NOT ACCEPTED**.
+- PR #95 remains subject to its existing review/governance state. This build result does not authorize merge, PR status changes, branch promotion or additional source edits.
+
+### Next gate
+Stop after the one authorized build. The next useful validation is a separately scoped Editor/runtime smoke test, but it requires explicit owner approval before proceeding. Preserve the exact build log if available for later evidence review.
