@@ -5884,3 +5884,24 @@ Session 01 will:
 5. Keep all specialist deliverables as drafts until the applicable review/approval gate is satisfied.
 
 No specialist workstream is declared complete merely by this coordination approval.
+
+
+---
+
+## 211. Level 1 Project Control Hub rollout — workstream coordination update (2026-12-28)
+
+**Status: IMPLEMENTED AS SHARED DOCUMENTATION; specialist acknowledgements and reports PENDING.**
+
+Following owner approval in Section 210, Session 01 published the operational coordination update:
+- `docs/PROJECT_CONTROL_WORKSTREAM_COORDINATION_UPDATE_2026-12-28.md`
+- Commit: `750bb44a49413d09aa7a81be2951cf4810ce221f`
+- URL: https://github.com/nguyennhk04work-prog/Football-Simulation-Game/blob/docs/project-control-master-handoff-20261226/docs/PROJECT_CONTROL_WORKSTREAM_COORDINATION_UPDATE_2026-12-28.md
+
+The update applies to existing Sessions 01, 02, 03, 04, 05 and 07. It operationalizes the approved status vocabulary, common report format, dependency-handling rules and authority boundaries. It establishes initial baseline tables for WORKSTREAM_STATUS, DEPENDENCY_REGISTER, DECISION_REGISTER, INTERFACE_CONTRACTS and INTEGRATION_QUEUE.
+
+**Important status qualification:** initial specialist statuses are assignment/pending-report states based on the existing handoff, not verified claims of progress or completion. Initial cross-session dependencies and interface contracts are provisional coordination entries, not frozen or approved implementation interfaces. Specialist acknowledgements, current deliverables and evidence have not yet been received through this update.
+
+Session 02/03/04/05/07 are requested to report current artifacts, evidence, dependencies and provisional assumptions in their respective sessions using the new format. Session 01 will reconcile the responses and update the registers. No new sessions are created.
+
+**Technical restrictions unchanged:** Session 07 remains design-only; all VSS, local Project/Engine/Git working-copy, plugin, copy/staging, project-generation, build and runtime restrictions remain in force. Option D remains on HOLD. Level 1 documentation rollout does not authorize Level 2 automation or Level 3 orchestration.
+
