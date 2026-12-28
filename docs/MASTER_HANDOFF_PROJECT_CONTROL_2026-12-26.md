@@ -5479,3 +5479,56 @@ Repository directory inspection found DOC-016 and the supporting DOC-017..074 re
 ### Next action
 
 Continue K1 by converting the above into a severity/evidence/dependency register, then draft the logical schema and lifecycle tables, attribute dictionary template, identity crosswalk/duplicate-resolution proposal and invariant/test matrix. Keep all proposed details explicitly unapproved. Request the canonical AUD-002 V2.2 workbook (and the authoritative DOC-016 version decision) from Session 01 if direct row-level re-audit is required. No canonical domain document or workbook has been modified.
+
+## Section 206 — Option D Gate 0 preflight readiness assessment
+
+**Date:** 2026-12-28 (UTC+7)  
+**Owner:** Session 01 — Project Control & Game Director  
+**Mode:** GitHub handoff review and evidence reconciliation only; no local inspection or file operation.
+
+### A. Assessment result
+
+**Gate 0 is NOT READY for an execution approval request yet.** Section 195 defines the preflight evidence required before Gate 0. The current canonical handoff contains some historical identity/capacity facts, but not a complete, current, auditable preflight package. No Gate 0 copy authorization is inferred.
+
+### B. Preflight checklist
+
+| Required evidence from Section 195 | Evidence currently recorded | Assessment |
+|---|---|---|
+| Original project path and project identity | F:\\Football-Simulation-Game; prior record says dirty working tree | Known historically; no fresh preflight snapshot |
+| Git branch, exact HEAD and dirty status | Branch integration/gameplay-runtime-reconcile-20261224; HEAD 615495a15ac356f9ed145169a85cb9e97fb1cbc7; dirty status and untracked files recorded | Useful baseline, but must be confirmed current before copy |
+| Project descriptor and relevant plugin-directory inventory/hash | Local FootballSim.uproject previously reported modified; no complete Gate 0 before-hash inventory in Sections 195–205 | Missing |
+| Engine identity from F:\\UE_5.9\\Engine\\Build\\Build.version | UE 5.9.0 / CL 61469031 / Installed Build marker UE5_9 recorded in prior Gate 0 discovery | Historical evidence; exact Build.version fields and current hash not reproduced in Section 195 |
+| Destination-volume free space | F: previously reported 110,253,936,640 bytes (~102.67 GiB) free | Historical only; no fresh measurement |
+| Actual project folder size and copy estimate | Prior Gate 0 record reports project approximately 971.5 MiB | Historical estimate; exclusions/inclusions and current size not reconciled |
+| Exact Microsoft source commit identity | Candidate eaa20e73d1ba2f5ffa5c32cea063e3213c68ed98 reviewed and pinned in Sections 192/183 | Source identity established; acquisition is Gate 1, not part of Gate 0 |
+| Existing solution/project-generation entry point | Prior local notes mention .slnx and .sln/generation uncertainty; no verified read-only determination whether an existing solution can support Gate 2 without generation | Missing |
+| Destination collision check | Proposed root F:\\PL_OptionD_Test\\ only; no confirmation that it is absent | Missing; do not create or overwrite |
+
+### C. Scope and storage interpretation
+
+- Gate 0 is project-copy-only. It must not include plugin source acquisition, plugin placement, descriptor edits, project generation, UBT/UHT or Build.
+- The reported project size (~971.5 MiB) is much smaller than the reported free space (~102.67 GiB), so a project-only copy appears plausible by rough arithmetic. This is not an execution-grade capacity guarantee because the measurements are historical, the exact copy scope (including .git, .vs, untracked files and generated artifacts) is not reconciled, and the destination may have changed.
+- The large Installed Build / source Engine storage concerns in Sections 182–183 apply to Options A/B, not directly to the Gate 0 project-only copy. Do not conflate the two budgets.
+- Gate 0 must preserve the dirty working tree exactly in the copy; no clean checkout, reset, stash, restore, or selective omission of .vs/.suo is permitted by this runbook. If the copy method cannot preserve all relevant source and metadata safely, stop and revise the runbook before approval.
+
+### D. Authorization reconciliation
+
+- Section 195 permits planning and read-only preflight evidence gathering only, with each execution gate separately approved.
+- Later stop instructions and Sections 196/203 preserve the broader HOLD: no VSS, snapshot, copy, Robocopy, Project/Engine/Git modification, plugin acquisition, project generation, UBT/UHT, BuildGraph, Build, Editor or runtime operation.
+- This assessment is based on existing GitHub records only. It does not perform or authorize fresh local inspection.
+- Gate 0 copy creation remains NOT AUTHORIZED. Gate 1 plugin source acquisition/copy remains NOT AUTHORIZED. Gates 2 and 3 remain NOT AUTHORIZED. Gate 1B remains FAILED/CLOSED and cannot be reused.
+
+### E. Next decision-ready step
+
+Before asking the owner to approve Gate 0, obtain a narrowly scoped, read-only preflight report through an explicitly authorized channel, covering only:
+1. Current project path, branch/HEAD/dirty status, descriptor hash and relevant plugin inventory/hash.
+2. Current Engine Build.version fields and marker identity.
+3. Current destination-volume free space, actual project-copy scope size, and whether F:\\PL_OptionD_Test\\ already exists.
+4. Whether an existing solution can be used for a direct target test without Generate Project Files; inspect paths only, do not launch tools.
+5. Exact proposed copy method and verification manifest, including preservation of dirty/untracked files and original before/after hashes.
+
+If read-only local preflight is not separately authorized, stop here and request only that limited authorization; do not jump to Gate 0 execution.
+
+**Gate 0 readiness:** NOT READY — PREFLIGHT GAPS REMAIN.  
+**Gate 0 execution:** NOT AUTHORIZED.  
+**Option D:** SELECTED EXPERIMENTAL DIRECTION — NO COPY OR TEST PERFORMED.
