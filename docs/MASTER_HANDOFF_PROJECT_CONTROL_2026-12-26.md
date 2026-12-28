@@ -5612,3 +5612,107 @@ No DDL, SQL type, physical key strategy, index, runtime binding, OVR formula or 
 **Current decision:** Gate 0 remains **NOT READY / NOT AUTHORIZED** pending a clean script execution and review of its actual output. Script re-posting is not preflight evidence. Gate 1B remains FAILED/CLOSED; no retry.
 
 **Next action:** provide the actual PowerShell report output (or authorize a fresh, cleanly formatted script to be supplied); Session 01 will compare it against Section 206's evidence requirements and issue a Gate 0 readiness recommendation. No execution approval is implied.
+
+
+## Section 207 — Session 05 detailed relationship, identity and validation proposal
+
+**Date:** 2026-12-28 (UTC+7)  
+**Owner:** Session 05  
+**Status:** DRAFT FOR CROSS-REVIEW; NO PHYSICAL IMPLEMENTATION AUTHORIZED.
+
+### A. Relationship/cardinality proposal
+
+| Parent → child | Proposed cardinality | Required relationship rule | Status |
+|---|---|---|---|
+| Player → PlayerSeasonProfile | 1:N | One profile per approved player/season scope; exact uniqueness scope awaits decision | Existing concept + scope open |
+| PlayerSeasonProfile → PlayerCompetitionProfile | 1:N | Child must reference same Player and season; store sparse differences only | Existing concept |
+| Manager → ManagerTenure | 1:N | Each tenure binds one Manager and one Club with valid interval; return creates new tenure | Concept + edge cases open |
+| Manager → ManagerSeasonProfile | 1:N | Profile references Manager and declared season/tenure scope; multiple-team rule open | Concept + cardinality open |
+| Season Profile → CardVariant | 1:N | Variant is derived from exactly one profile of the matching subject type | Existing PSCIS concept |
+| CardVariant → CardInventory | 1:N | Each owned instance references one variant | Existing PSCIS concept |
+| SaveProfile → CardInventory | 1:N | Each inventory instance belongs to exactly one save slot | Existing data-model concept |
+| AttributeDefinition → AttributeDefinitionVersion | 1:N | Definition versions immutable and addressable | Proposal |
+| AttributeDefinitionVersion → PlayerAttributeValue | 1:N | Value binds to exact version; no implicit reinterpretation | Proposal |
+| PlayerAttributeValue → AttributeEvidence | 1:N | A published value may cite multiple evidence records; observation-vs-estimate separation remains to decide | Proposal |
+| ArtworkAsset → ArtworkRevision → ArtworkRendition | 1:N / 1:N | Immutable source/revision lineage; rendition has reproducible checksum/format metadata | Presentation proposal |
+
+### B. Identity crosswalk and duplicate-resolution protocol
+
+**Crosswalk record proposal:** `source_identity_id`, `entity_type`, `provider_id`, `provider_dataset`, `provider_record_id`, `provider_record_version`, `canonical_entity_id`, `valid_from`, `valid_to`, `observed_at`, `source_updated_at`, `mapping_status`, `match_method`, `match_confidence`, `evidence_refs`, `resolution_case_id`, `resolved_by`, `resolved_at`, `supersedes_id`.
+
+**Resolution states:** `UNSEEN` → `CANDIDATE` → `VERIFIED` → `ACTIVE`; exceptional terminal/review states: `REJECTED`, `QUARANTINED`, `SUPERSEDED`. State names are proposal vocabulary, not approved enum values.
+
+**Matching policy:**
+1. Exact provider + dataset + stable provider record ID is a strong source key, but only within that namespace and provider version policy.
+2. Secondary evidence may include date of birth, nationality, position, historical clubs/competition, and corroborated external IDs; each field must retain source and effective date. Names, shirt numbers and current club are weak/contextual evidence, never standalone keys.
+3. Fuzzy/name similarity may generate candidates only. It must not auto-merge identities or overwrite a verified crosswalk.
+4. Conflicting stable IDs, implausible temporal overlaps, or contradictory biographical evidence route to quarantine/manual review.
+5. A merge preserves losing IDs as tombstoned aliases with an auditable redirect; a split creates new canonical IDs and explicit time/source-scoped reassignment. Never reuse an old ID or silently rewrite historical card/inventory references.
+6. Every resolution action records evidence, rationale, actor/system, timestamp, policy version and before/after mapping. Re-run/idempotency must not create duplicate active crosswalk rows.
+
+**Open authority question:** Session 04 should propose provider precedence and evidence quality tiers; Session 01/owner must approve the human/system authority and merge/split policy. No universal confidence threshold is set here.
+
+### C. Invariant and test matrix (proposal)
+
+| ID | Invariant / expected behavior | Positive test | Negative / edge test | Priority / owner dependency |
+|---|---|---|---|---|
+| ID-01 | Canonical IDs immutable and never reused | Rename/reassign source metadata without changing canonical ID | Attempt ID reuse after retirement is rejected | P0; 02 |
+| ID-02 | Provider record key namespaced | Same provider_record_id in two providers creates separate source identities | Duplicate key inside same provider/dataset/version scope is rejected or quarantined | P0; 04 |
+| ID-03 | No fuzzy auto-merge | Similar names create candidate only | Two distinct players with same name remain distinct | P0; 04 |
+| ID-04 | Crosswalk active mapping unambiguous over effective time | Sequential mapping with non-overlapping validity succeeds | Two active canonical mappings for same source key/time fail | P0; 02/04 |
+| ID-05 | Merge/split fully audited | Valid merge retains redirect and evidence | Merge without actor/reason/evidence is rejected | P0; 01/04 |
+| PS-01 | Season profile belongs to one Player and season scope | Valid player-season profile accepted | Missing parent or duplicate under approved uniqueness scope rejected | P0; 02 |
+| PS-02 | Competition profile parent consistency | Same-player/same-season sparse delta accepted | Cross-player or cross-season parent rejected | P0; 02 |
+| MG-01 | Tenure interval valid | Start before end; new tenure after return accepted | End before start rejected; overlapping same-club tenure flagged | P1; 01/02 |
+| MG-02 | Multi-team manager edge case explicit | Concurrent tenures processed according to approved policy | Unapproved uniqueness constraint must not discard legitimate concurrent role | P1; 01/02 |
+| DNA-01 | Definition version immutable | New definition creates new version | In-place edit of published definition version rejected | P0; 04 |
+| DNA-02 | Value/status/payload coherent | Numeric zero with status OBSERVED accepted when evidenced | MISSING/UNKNOWN with fabricated numeric zero rejected | P0; 04 |
+| DNA-03 | Raw vs normalized distinct | Raw observation and normalized estimate coexist with method version | Normalized score overwrites raw measurement rejected | P0; 03/04 |
+| DNA-04 | Provenance complete | Value with source, timestamp, method and evidence accepted | Required provenance absent or source withdrawn is flagged/quarantined | P0; 04 |
+| DNA-05 | Measurement opportunity/window explicit | Rate includes numerator, denominator and window | Rate with zero/unknown denominator cannot be treated as 0% | P0; 03/04 |
+| DNA-06 | DEC-027 composite hold | TECH_02 and BALL_01 remain separately represented but unscored/unbound | Attempt to publish independent score/OVR/gameplay binding without new approval fails | P0; owner/03 |
+| DNA-07 | Competition delta sparse and compatible | Valid same-season delta resolves against baseline | Definition-version mismatch or cross-season delta rejected | P1; 02/04 |
+| RT-01 | MatchState time scoped | State attached to match/player/time sequence | Out-of-order or duplicate event cannot corrupt season baseline | P0; 03 |
+| RT-02 | Injury risk is prediction, not injury fact | Risk carries type/horizon/exposure/model version | Probability outside [0,1] or missing horizon rejected | P1; 03 |
+| FT-01 | Foot override sparse | LEFT/RIGHT + declared action override resolves; absent override fallback follows approved rule | Invalid foot/action or blanket duplicate 88 values rejected | P1; 03 |
+| CARD-01 | CardVariant subject XOR | Player profile reference only or manager profile reference only accepted | Both null or both populated rejected | P0; 02 |
+| CARD-02 | Subject/profile type consistent | Player card references player profile | Player card referencing manager profile rejected | P0; 02 |
+| CARD-03 | Inventory slot ownership singular | One inventory instance linked to one variant and one SaveProfile | Missing or multiple SaveProfile owners rejected | P0; 01/02 |
+| CARD-04 | Inventory lifecycle audited | Acquisition/status transition records source and event | Untracked transfer/consume/discard mutation rejected | P1; 01/02 |
+| CARD-05 | Duplicate variant policy explicit | Multiple instances permitted under current conceptual baseline | Deduplication must not destroy distinct owned instances absent approved rule | P1; 01 |
+| ART-01 | Artwork lineage and subject correctness | Revision/rendition checksum and subject link resolve | Wrong-player asset or broken lineage is rejected/quarantined | P1; 02/07 |
+| ART-02 | Artwork separate from simulation/rights | Presentation can fail independently of player data | Asset status cannot change DNA/OVR; prototype review cannot be treated as legal clearance | P1; 02/07 |
+| SAVE-01 | SaveProfile isolation | Two slots own separate inventories | Cross-slot mutation/read leakage fails | P0; 01/02 |
+| MIG-01 | Version migration preserves semantics | Migration maps old definition/version with explicit transform | Silent reinterpretation or lossy missingness collapse fails | P0; 02/04 |
+
+P0/P1 are proposed triage priorities only. The matrix is a test-design artifact, not evidence that tests have run or passed. Production DB integration, transaction/concurrency, offline-save recovery and migration tests remain unexecuted.
+
+### D. Attribute dictionary workbook/tab design proposal
+
+- `README_AND_VERSION`: purpose, owner, source artifact, schema version, decision refs, status legend and change log.
+- `ATTRIBUTE_MASTER`: one row per stable attribute ID; group, canonical name, lifecycle/status and related IDs.
+- `ATTRIBUTE_DEFINITION_VERSION`: immutable versioned operational definition, scope, exclusions, near-neighbor boundary, effective dates and reviewer decision.
+- `MEASUREMENT_CONTRACT`: component/measure shape, raw type/unit/dimension, numerator/denominator, opportunity, time window, context controls, protocol and aggregation semantics.
+- `VALUE_AND_NORMALIZATION`: raw vs normalized semantics, allowed ranges, direction only when evidenced, transformation/version and missingness behavior.
+- `PROVENANCE_AND_EVIDENCE`: source/provider, source record, capture/updated dates, evidence URI/ref, confidence/uncertainty, rights/status if applicable and source withdrawal behavior.
+- `VALIDATION_AND_FIXTURES`: rule ID, severity, positive/negative fixtures, expected result, validator implementation status and CI evidence link.
+- `CONSUMER_BINDINGS`: consuming subsystem, semantic contract, runtime binding gate, OVR status and approval reference; default OFF.
+- `CROSS_ATTRIBUTE_REVIEW`: overlap hypotheses, discriminant evidence, controlled test, ablation/incremental validity and owner disposition.
+- `CHANGELOG_AND_DECISIONS`: change request, before/after version, rationale, reviewers, decision ID and effective date.
+
+The workbook design does not fabricate 88 row definitions. Until the authoritative V2.2 workbook and its version authority are supplied, row-level values remain source-controlled and unresolved fields remain explicitly blank/OPEN rather than guessed.
+
+### E. Cross-session review requests
+
+- **Session 02:** validate entity boundaries, ownership, save-slot isolation, identity references, versioning and contract shapes; identify contradictions with DOC-003/004.
+- **Session 03:** validate MatchState separation, Player DNA consumer semantics, foot override, risk profile and gameplay binding gates; preserve DEC-027.
+- **Session 04:** validate source namespace, provenance envelope, evidence/missingness semantics, source withdrawal, duplicate resolution and validator ownership.
+- **Session 01:** decide manager multi-tenure policy, card inventory lifecycle/economy semantics, identity merge authority, source workbook/version custody and owner decisions required.
+
+### F. Gate assessment
+
+- K0: DOCUMENT BASELINE VERIFIED; workbook binary/version discrepancy caveat remains open.
+- K1: INITIAL GAP REGISTER IDENTIFIED; detailed gap/evidence/dependency register now drafted, but cross-session evidence review remains.
+- K2: LOGICAL SCHEMA, RELATIONSHIP, ATTRIBUTE TEMPLATE AND TEST MATRIX DRAFTED; NOT APPROVED.
+- K3: NOT STARTED — awaiting Sessions 02/03/04 review.
+- K4: NOT STARTED — Session 01 integration/owner decisions pending.
