@@ -5905,3 +5905,38 @@ Session 02/03/04/05/07 are requested to report current artifacts, evidence, depe
 
 **Technical restrictions unchanged:** Session 07 remains design-only; all VSS, local Project/Engine/Git working-copy, plugin, copy/staging, project-generation, build and runtime restrictions remain in force. Option D remains on HOLD. Level 1 documentation rollout does not authorize Level 2 automation or Level 3 orchestration.
 
+
+
+---
+
+## 212. Owner-reported confirmation — Project Control Hub rollout destinations (2026-12-28)
+
+**Source:** Owner report in Session 01 conversation.  
+**Status:** OWNER-REPORTED; repository evidence independently checked in this turn.
+
+The owner reports that the Project Control Hub update has been brought to Sessions 02, 03, 04, 05 and 07, with Session 01 retained as the coordination lead. The reported requests align with the workstream instructions recorded in Section 211:
+- Session 02: early architecture, responsibility and interface/dependency map.
+- Session 03: Perception, Telemetry and Match Rules; identify dependencies with Sessions 02 and 05.
+- Session 04: UFDIS, provenance, validation and failure/recovery; coordinate with Sessions 02 and 05.
+- Session 05: PSCIS, Player DNA, identity crosswalk and invariants; coordinate with Sessions 02, 03 and 04.
+- Session 07: Match Presentation Design Review; technical HOLD remains absolute.
+
+The owner also reports that the common status vocabulary and reporting requirements were communicated: VERIFIED, PROVISIONAL, BLOCKED, PROPOSED and APPROVED; actual deliverables/evidence, dependencies, assumptions and next actions must be reported; proposals must not be promoted to approvals; safe independent work should continue without waiting for dependencies; Project Control documentation remains centralized through Session 01.
+
+### Repository verification
+
+- Master Handoff Section 211 is present on branch `docs/project-control-master-handoff-20261226`.
+- Commit `f8c5fe9c645a41631842f1a2760ae71380aac656` was fetched and its diff confirms the Section 211 addition.
+- `docs/PROJECT_CONTROL_WORKSTREAM_COORDINATION_UPDATE_2026-12-28.md` exists on the same branch; its fetched blob SHA at verification was `8f3ead8fb03a6d93d984684df7708d43091e2128`.
+- Section 211 identifies the coordination document's publication commit as `750bb44a49413d09aa7a81be2951cf4810ce221f`; commit `f8c5fe9c645a41631842f1a2760ae71380aac656` records the corresponding Master Handoff update. These are distinct commits and are not interchangeable.
+
+### Status qualification and next action
+
+This owner report is evidence that the coordination requests were issued, but it does not include the specialist sessions' actual acknowledgements or deliverable contents. Therefore:
+- Hub rollout: **VERIFIED as shared documentation**.
+- Delivery to all five specialist sessions: **OWNER-REPORTED**; no independent per-session acknowledgement is attached here.
+- Specialist deliverables/reviews: **PENDING EVIDENCE**; do not mark K3 complete or any specialist workstream complete.
+- Session 07 technical HOLD and Option D HOLD: **UNCHANGED**.
+- Level 2 automation and Level 3 orchestration: **NOT AUTHORIZED**.
+
+Session 01 next reconciles each incoming specialist report against the five registers, records exact evidence and updates only affected dependencies/interfaces. No new session is created and no implementation authority is implied.
