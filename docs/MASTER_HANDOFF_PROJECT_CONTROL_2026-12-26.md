@@ -4062,3 +4062,57 @@ BuildId: NOT PROVIDED / UNKNOWN.
 VisualStudioTools Rules Assembly inclusion: UNVERIFIED.
 Option A: CONDITIONAL PLAN ONLY — NOT APPROVED FOR EXECUTION.
 Gate 1B: FAILED — CLOSED.
+
+
+## Section 174 — UE 5.9 CL 61469031 public commit mapping and Rules Assembly source mechanism
+
+Date: 2026-12-28 (UTC+7)
+
+### Exact public Git commit evidence
+
+- GitHub commit search in the official public repository `UnrealEngine/UnrealEngine` returned:
+  - Commit: `7b39cf63171ea29a66955ed5fb61c9861cf92a9f`
+  - Commit message explicitly contains: `[CL 61469031 by Ryan Hummer in 5.9 branch]`
+  - Commit date: 2026-12-08 19:16:34 -0500.
+  - Commit URL: https://github.com/UnrealEngine/UnrealEngine/commit/7b39cf63171ea29a66955ed5fb61c9861cf92a9f
+- This is direct public evidence linking the reported local CL 61469031 to a Git commit in the official UE repository. It resolves the previous uncertainty about whether any public mapping could be found.
+- Important metadata nuance: the pinned commit's public `Engine/Build/Build.version` reports UE 5.9.0 but `Changelist: 0`, `BranchName: UE5`, and `IsPromotedBuild: 0`. This differs from the user's reported installed Build.version tuple. The commit message is the explicit CL mapping evidence; do not use the normalized public Build.version file to claim that every metadata field matches the installed binary distribution.
+- Exact source commit candidate for the CL: ESTABLISHED by explicit commit message. Full binary/package identity with the installed Launcher Engine: NOT ESTABLISHED.
+
+### Rules Compiler mechanism at the pinned commit
+
+- Retrieved `Engine/Source/Programs/UnrealBuildTool/Configuration/Rules/RulesCompiler.cs` from the exact commit above.
+- `CreateEngineRulesAssembly()` calls `Plugins.ReadEnginePlugins(Unreal.EngineDirectory)` to enumerate Engine plugins, separates Marketplace plugins, then passes the regular Engine plugin list into `CreateEngineRulesAssemblyInternal()`.
+- `CreateEngineRulesAssemblyInternal()` calls `FindModuleRulesForPlugins()`, which searches each enumerated Engine plugin's `Source` directory for module Rules files and adds those files to the Engine Rules Assembly's module-file map.
+- The Engine Rules Assembly output path is explicitly:
+  `Engine/Intermediate/Build/BuildRules/UE5Rules.dll`.
+- The same code sets the assembly read-only when `Unreal.IsEngineInstalled() || bUsePrecompiled` is true. Prior local evidence reports `InstalledBuild.txt` exists and UBT's installed-file check skips rebuilding the existing Rules DLL.
+- This establishes the normal source mechanism: a plugin discovered as an Engine plugin, with a Source directory containing its `.Build.cs`, is included as an input to the Engine Rules Assembly. The Installed Build file filters are package filters; they do not define this Rules source-discovery mechanism.
+
+### Cross-check with the local Session 07 evidence
+
+- Session 07 previously reported that the current local Engine contains `F:\\UE_5.9\\Engine\\Plugins\\VisualStudioTools\\VisualStudioTools.uplugin` and `Source\\VisualStudioTools\\VisualStudioTools.Build.cs`, and that the generated `UE5Rules.csproj` lists the Build.cs file as a Compile item.
+- Session 07 also reported that the installed `UE5RulesManifest.json` does not list either VisualStudioTools Rules source file.
+- A read of the pinned public commit's Git tree and path checks did not find an `Engine/Plugins/VisualStudioTools` directory at that commit. This is consistent with the plugin being added to the local Engine distribution separately from the public source snapshot, but does not establish who/what installed it or the exact installation time.
+- Combined with the installed marker and the reported skip of the installed `UE5Rules.dll`, the leading explanation is now materially stronger: the precompiled installed Rules Assembly may have been produced before or without this separately present plugin's Rules source, while the current generated Rules project sees the added plugin. A project build then asks the parent Engine Rules Assembly for `VisualStudioTools`, but the loaded installed DLL may not contain that type.
+- This remains a STRONG HYPOTHESIS, not a proven reconstruction of the historical FootballSim process: the exact DLL loaded by the failed FootballSim invocation remains unrecoverable, and no compatible metadata inspection of the DLL's contained types has yet succeeded.
+
+### Consequences for Option A
+
+- The exact source commit associated with CL 61469031 is now identified, so the earlier source-lineage gate is substantially resolved.
+- A clean source checkout at `7b39cf63171ea29a66955ed5fb61c9861cf92a9f` would be a defensible source baseline for that CL. However, because the VisualStudioTools plugin path is absent from that public commit, building an Installed Engine from this source alone is NOT sufficient to guarantee the plugin's Rules type will be present.
+- Before Option A can be approved for execution, the plugin's provenance/source must be established and a controlled way to include its Rules source in the Engine Rules Assembly must be demonstrated from the exact pinned source. Do not assume copying the plugin into a clean source tree is enough without confirming plugin discovery, build/package integration and resulting assembly type.
+- The pinned `InstalledEngineBuild.xml` includes `InstalledEngineFilters.xml` for package file selection. That filter is not a substitute for proving Rules Assembly source inclusion.
+- No source download, directory creation, BuildGraph, UBT/UHT, compilation, Engine/project modification, registry change, project association, or FootballSim Build is authorized by this research.
+
+### Status
+
+CL 61469031 → public Git commit: ESTABLISHED — `7b39cf63171ea29a66955ed5fb61c9861cf92a9f` (explicit commit-message mapping).
+Installed binary/package identity with this source commit: NOT ESTABLISHED.
+VisualStudioTools in the pinned public source tree: NOT FOUND at the checked path/tree.
+Rules Compiler normal Engine-plugin source discovery: VERIFIED FROM PINNED SOURCE.
+Installed UE5Rules.dll contains VisualStudioTools type: UNVERIFIED.
+Historical FootballSim-loaded DLL: UNRECOVERABLE.
+Root-cause explanation: STRONG HYPOTHESIS, NOT PROVEN.
+Option A: CONDITIONAL PLAN ONLY — NOT APPROVED FOR EXECUTION.
+Gate 1B: FAILED — CLOSED.
