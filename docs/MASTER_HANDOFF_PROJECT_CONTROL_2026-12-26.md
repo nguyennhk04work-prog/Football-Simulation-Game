@@ -5028,3 +5028,81 @@ Do not propose DiskShadow for this Windows 11 client. If VSS is reconsidered lat
 - VSS service overview / DiskShadow platform availability: https://learn.microsoft.com/windows-server/storage/file-server/volume-shadow-copy-service
 - vssadmin list shadowstorage: https://learn.microsoft.com/en-us/windows-server/administration/windows-commands/vssadmin-list-shadowstorage
 - VSS diff-area minimum size: https://learn.microsoft.com/en-us/windows/win32/backup/registry-keys-for-backup-and-restore
+
+
+## Section 197 — Parallel product-development workstream while Unreal/VSS is on HOLD
+
+**Date:** 2026-12-28 (UTC+7)  
+**Owner:** Project Control  
+**Status:** WORKSTREAM PLAN / PROPOSAL; no new product requirement or implementation authorization.
+
+### A. Decision boundary
+
+The VSS / Gate B / Unreal environment workstream remains blocked/held as recorded in Section 196 and the preceding Gate 1B / Option D sections. This hold does not require the entire product-design effort to stop.
+
+Parallel work is permitted only where it does not require touching the original local Project or Engine, running Unreal/UBT/UHT/BuildGraph/Build, copying files, changing Git working trees, or weakening any acceptance gate. Work may include research, requirements analysis, system specifications, data contracts, scenario matrices, acceptance criteria, and documentation drafts. Any code implementation, repository feature branch changes, data import, or local execution must follow its own existing authorization and review path.
+
+### B. Canonical product baseline reviewed
+
+Project Control re-read the repository README and the following canonical documents:
+- `docs/ROADMAP.md` (DOC-005 v1.1.12, PROPOSAL)
+- `docs/GAMEPLAY_SYSTEMS.md` (DOC-002 v1.0.2, baseline design)
+- `docs/TECHNICAL_ARCHITECTURE.md` (DOC-003 v1.0.3)
+- `docs/PROTOTYPE_PLAN.md` (DOC-007 v1.0.1, PROPOSAL)
+- `docs/AI_NHAN_THUC_CAU_THU.md` (DOC-012 v1.0.1)
+- `docs/PSCIS_PLAYER_DNA.md` (DOC-011 v1.0.1)
+- `docs/DATA_MODEL.md` (DOC-004 v1.0.5)
+- `docs/QUY_CHE_QUAN_LY_DU_AN.md` (QLDA-001)
+- `docs/SO_DANG_KY_QUYET_DINH.md` (QLDA-002)
+
+Confirmed product constraints relevant to parallel work:
+- Offline-first, simulation-first; presentation does not decide match outcomes.
+- Domain/Simulation remain separated from Unreal Presentation through adapters.
+- Player and Manager identities remain stable; seasonal profiles are separate.
+- PSCIS four-layer model and nine Player DNA groups are approved at concept/taxonomy level; physical schema and detailed attribute definitions remain open.
+- DEC-021 approves perception-limited player AI, scanning, decisions from manager tactics + Player DNA + situation, and causally grounded errors. Algorithms, thresholds, scan frequency/range and benchmarks remain pending prototype.
+- The project remains pre-production. C++ simulation-core slices and CI are not a playable match or Unreal integration.
+
+### C. Recommended parallel portfolio
+
+**Track A — Platform preservation and Unreal recovery (existing blocked track):**
+Continue only approved research and evidence review. VSS remains STOPPED. No snapshot, copy, plugin acquisition, Generate Project Files, UBT/UHT or Build without separate approval.
+
+**Track B — AI Perception design (recommended first product track):**
+Use approved DEC-021 / DOC-012 to prepare a prototype-independent scenario matrix and telemetry contract. Do not invent numeric thresholds or claim implementation. Candidate scenarios:
+1. Occluded opponent: player must not react to an opponent outside valid perception unless a valid teammate communication/event supplies the information.
+2. Pre-reception scan: a scan updates memory and can improve a subsequent decision when there is enough time and a useful view.
+3. Body orientation / line of sight: turning, view cone and obstruction change which observations can be acquired; do not assume omniscient awareness.
+4. Stale memory: previously observed objects may move; estimates must become uncertain/stale rather than silently remain exact.
+5. Valid teammate information: shared information must carry source, timestamp/age and confidence; invalid or stale reports must not become ground truth.
+6. Perception/decision latency: delayed observation can produce a reasonable but outdated action; separate perception delay from prediction, choice and execution error.
+7. Reproducibility: record scenario ID, seed, input state, observations, belief updates, chosen action, confidence and outcome so the same case can be replayed sufficiently for debugging.
+
+For each scenario, the draft should specify setup, what the player can legitimately observe, forbidden information, expected qualitative behavior, telemetry, failure examples and acceptance evidence. Numeric FOV, scan intervals, memory decay, confidence thresholds and scoring weights remain unset until prototype measurements.
+
+**Track C — Data foundation review:**
+Prepare a gap/constraint review for PSCIS and Player DNA: identity/profile/variant/inventory boundaries, versioning, provenance, missingness, evidence, and migration invariants. Do not select UUIDv7 vs ULID, database technology, physical SQL types or gameplay weights without evidence/approval.
+
+**Track D — Match rules and referee design:**
+Build a requirements matrix for match clock, ball in/out, goals, offside, fouls, advantage, cards, penalties, restarts and stoppage time. Separate rule facts from implementation decisions; defer edge-case adjudication to a documented rules baseline.
+
+**Track E — Match Presentation design:**
+Specify camera states, replay triggers, HUD information hierarchy, animation-to-simulation synchronization and broadcast transitions. Enforce that presentation consumes authoritative simulation events and cannot alter simulation outcomes.
+
+**Track F — Career/offline progression design:**
+Define SaveProfile slots, season lifecycle, squad registration, fixtures, manager tenure, transfer/injury history and versioned save/migration requirements. Keep card economy and Box Draw behind their approved design/economic gates.
+
+### D. Parallelization and collision controls
+
+- One product-design workstream may advance at a time in this Project Control session; other tracks remain queued unless a specialist session is assigned.
+- Prefer AI Perception design first because its high-level principles are already approved and the remaining work can be expressed as measurable scenarios without an Unreal build.
+- Do not edit the same canonical document from multiple sessions concurrently. Project Control reconciles specialist outputs before updating canonical documents.
+- Design artifacts are proposals until owner approval; documentation does not mean implementation or acceptance.
+- C++ Simulation Core implementation and PR work remain governed by their own branch/PR/CI evidence and DOC-120 coverage. Do not use this parallel plan to imply new code authorization or completion.
+- Any Unreal-dependent experiment must use the separately approved disposable-copy gates in Section 195.
+
+### E. Next proposed deliverable
+
+Prepare **AI Perception Scenario & Telemetry Specification — draft**, linked to DOC-012 / DEC-021, with the seven scenario families above, qualitative acceptance criteria, required logs and explicit unresolved parameters. Keep it as a draft for owner review; do not modify production code or the original Project.
+
+**Decision:** Parallel design work is recommended and may proceed as research/specification. First priority is AI Perception scenario design. Implementation and local operations remain separately gated.
