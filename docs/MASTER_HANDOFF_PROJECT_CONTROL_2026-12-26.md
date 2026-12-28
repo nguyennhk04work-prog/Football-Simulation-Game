@@ -4485,3 +4485,47 @@ Gate 1B: FAILED — CLOSED. Option A: PLAN ONLY — NOT APPROVED FOR EXECUTION.
 **Project-scope plugin path:** CANDIDATE ONLY — NOT APPROVED FOR EXECUTION.  
 **Option B:** FALLBACK PLAN ONLY.  
 **Option C:** NOT PREFERRED.
+
+
+## Section 185 — Corrected VisualStudioTools workaround evidence and isolated test design
+
+**Date:** 2026-12-28  
+**Owner:** Project Control  
+**Mode:** Public-source review and documentation only.
+
+### Correction to Section 184
+
+- The Epic Developer Community thread \`vs2022 integration tool error\` (opened 2025-04-18) reports the exact RulesError. A reply dated 2026-01-20 describes uninstalling the integration from the Engine, installing it to the Project, then reopening the project so the plugin can rebuild. This is an individual UE 5.7.1 / VS 2022 report, not official Microsoft/Epic guidance and not a verified UE 5.9 result.
+- The same thread's earlier reply recommends copying the plugin into \`Engine/Plugins/Marketplace\`, and if that fails removing the plugin entry from \`.uproject\`. A separate UE5.1 community thread reports that Marketplace-folder placement worked for one user, while other users report Project-scope placement or removing the \`.uproject\` entry. Results are inconsistent and context-dependent.
+- Therefore Section 184's phrase “Project-scope plugin placement” must be read as a candidate workaround only, not a proven or generally recommended fix. The reports do not establish whether the operative factor is plugin discovery, Marketplace categorization, duplicate Engine/Project plugin resolution, generated rules assembly context, or stale binaries.
+- Microsoft's own troubleshooting page documents plugin enablement requirements and Editor-target use, but does not prescribe any fix for the \`UE5Rules\` ModuleRules error.
+
+### Candidate paths to compare — no execution authorized
+
+1. **Project-scope isolated copy:** On a disposable copy of FootballSim, use a pinned Microsoft plugin source and project-local plugin directory; avoid duplicate active copies with the same plugin name. Determine the exact plugin enablement state and verify which Rules Assembly UBT loads. This requires an explicit separate approval before any file copy, descriptor edit, project generation or build.
+2. **Engine Marketplace-folder placement:** Community users report moving the plugin under \`Engine/Plugins/Marketplace\`. This still changes the Engine and is not safe to try against \`F:\\UE_5.9\` under current authorization. It is not established whether this path would refresh or bypass the existing installed Rules DLL.
+3. **Disable/remove integration for a diagnostic copy:** Community users report removing the VisualStudioTools plugin entry or uninstalling the integration from Engine scope. This may remove Visual Studio Code Lens/test-discovery functionality and does not establish that the underlying Engine Rules Assembly is repaired. Only consider on a disposable project copy with explicit approval.
+4. **Fresh Engine workspace (Option A/B):** Retain as fallback if project-scope/isolated plugin discovery cannot be demonstrated without changing the installed Engine.
+
+### Required proof for any future isolated experiment
+
+- Start from an immutable copy of the project at a recorded Git commit; do not alter live \`F:\\Football-Simulation-Game\`.
+- Record the Engine path/Build.version, plugin source commit, descriptor and enablement state.
+- Ensure there is only one active VisualStudioTools plugin candidate in the test context, or explicitly document how UBT resolves duplicates.
+- Capture the exact UBT command/log and identify the Rules Assembly path and manifest used by the test.
+- Verify the fully-qualified \`VisualStudioTools\` ModuleRules type in the assembly UBT actually loads, or otherwise provide a clear successful rules-resolution trace.
+- Only then evaluate C++ build success. A successful plugin compile alone is not enough if the original RulesError was not directly resolved.
+- Keep all results confined to the disposable copy; no project association, Engine registration, live project edit, or main-branch change.
+
+### Decision
+
+- No workaround has been proven safe for the live project.
+- Project-scope, Engine Marketplace-folder placement, and disabling integration are three distinct candidate experiments; do not conflate them.
+- No local file operation, plugin movement/copy/deletion, descriptor change, project generation, UBT/UHT, Editor launch, build, or Engine modification is authorized.
+- Gate 1B remains FAILED/CLOSED. Option A/B remain plans only.
+
+**Gate 1B:** FAILED — CLOSED.  
+**Project-scope path:** CANDIDATE — NOT APPROVED.  
+**Engine Marketplace path:** CANDIDATE — NOT APPROVED.  
+**Disable-integration path:** DIAGNOSTIC CANDIDATE — NOT APPROVED.  
+**Option A/B:** PLAN ONLY — NOT APPROVED.
