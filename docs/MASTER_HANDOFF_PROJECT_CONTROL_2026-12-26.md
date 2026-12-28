@@ -3997,3 +3997,68 @@ Date: 2026-12-28 (UTC+7)
 - If approved and the metadata is insufficient to identify a reliable source lineage, stop and ask the owner to decide whether a clean official UE 5.9 release source tree is acceptable as a separate Engine baseline.
 - Option A remains CONDITIONAL PLAN ONLY. Option B remains fallback. Option C remains NOT PREFERRED.
 - Gate 1B remains FAILED — CLOSED; no new Unreal Build or remediation is authorized.
+
+
+## Section 173 — Existing UE 5.9 Build.version evidence and source-lineage assessment
+
+Date: 2026-12-28 (UTC+7)
+
+### Session 07 READ-ONLY result — USER-REPORTED
+
+The owner supplied the result of the exact one-file READ-ONLY inspection authorized after Section 172. Session 07 reports it completed and stopped without further local work.
+
+File: `F:\\UE_5.9\\Engine\\Build\\Build.version`
+
+| Field | Reported value |
+|---|---|
+| MajorVersion | 5 |
+| MinorVersion | 9 |
+| PatchVersion | 0 |
+| Changelist | 61469031 |
+| CompatibleChangelist | 0 |
+| IsLicenseeVersion | 0 |
+| IsPromotedBuild | 1 |
+| BranchName | `++UE5+Release-5.9` |
+| BuildId | Not included in the supplied report; UNKNOWN |
+
+These are USER-REPORTED local findings, not independently queried by Project Control. Do not infer the missing BuildId.
+
+### Epic documentation cross-check
+
+- Epic UE 5.9 versioning documentation confirms that Engine version metadata is read from `Engine/Build/Build.version`.
+- It states that `Changelist` may be manually defined or set by build systems; `BranchName` is descriptive and does not itself affect compatibility; `CompatibleChangelist=0` is common for local builds, while public binary builds often use a nonzero compatibility floor; and `IsLicenseeVersion` / `IsPromotedBuild` have distinct meanings.
+- Epic's UE 5.9 GitHub source repository is public. Its `release` branch represents the current official release, whereas `ue5-main` is active development and may be ahead or unstable.
+- Epic's Issues site explains that internal Perforce CLs are sometimes mapped to GitHub SHAs, but that mapping is not always possible. Therefore, Perforce CL 61469031 must not be presented as a Git commit or assumed to map to a particular public Git SHA.
+- Public evidence:
+  - https://dev.epicgames.com/documentation/unreal-engine/versioning-of-assets-and-packages-in-unreal-engine?application_version=5.9
+  - https://dev.epicgames.com/documentation/unreal-engine/downloading-source-code-in-unreal-engine?lang=en-US
+  - https://issues.unrealengine.com/about
+  - https://github.com/UnrealEngine/UnrealEngine
+
+### Project Control assessment
+
+- The reported values establish a substantially more specific source lineage: UE 5.9.0, Epic release branch `++UE5+Release-5.9`, Perforce changelist 61469031, promoted build, non-licensee build.
+- They do NOT establish an exact Git commit corresponding to CL 61469031. Public GitHub's moving `release` branch is not an immutable exact-match snapshot. The repository's UE 5.9 source history must be examined for a reliable CL-to-commit mapping before claiming exact reproduction.
+- `CompatibleChangelist=0` does not contradict the reported promoted status by itself; Epic documentation treats these as separate fields. Do not alter either value.
+- The missing BuildId is a remaining metadata gap. It matters to module binary compatibility, but it does not by itself identify the source commit.
+- A publicly surfaced Epic forum report independently displays Engine Version `5.9.0-61469031+++UE5+Release-5.9`, consistent with the supplied version tuple. This is corroborative context, not an official source-revision mapping and not proof that it is the same local installation.
+- This result makes a clean official UE 5.9 `release` source tree a plausible separate baseline for Option A, but not an exact reconstruction of the installed build unless the changelist mapping and plugin Rules inclusion are proven.
+- No source download, staging directory creation, storage estimate, BuildGraph, UBT/UHT, Engine build, project association, or FootballSim Build is authorized by this result.
+
+### Decision and next gate
+
+- Option A remains the preferred conditional direction, but execution is NOT APPROVED.
+- Option B remains fallback; Option C remains not preferred.
+- Next documentary gate: inspect the public UE 5.9 release branch history and metadata for an explicit mapping to CL 61469031, and inspect the matching revision's Installed Build scripts / Rules source collection to determine whether VisualStudioTools Build.cs is included in the Engine Rules Assembly. If no reliable mapping exists, label the proposed source tree as a separate official UE 5.9 release baseline, not an exact replica.
+- Before any source acquisition, prepare a defensible storage estimate and obtain separate owner approval. The existing 102.6 GiB free-space report remains USER-REPORTED and insufficient by itself.
+- Session 07's latest authorization is complete and consumed. No further local checks are authorized by this section.
+
+### Status
+
+Build.version read: COMPLETED — USER-REPORTED.
+UE lineage: UE 5.9.0 / Epic Release-5.9 / CL 61469031.
+Exact public Git commit mapping: UNVERIFIED.
+BuildId: NOT PROVIDED / UNKNOWN.
+VisualStudioTools Rules Assembly inclusion: UNVERIFIED.
+Option A: CONDITIONAL PLAN ONLY — NOT APPROVED FOR EXECUTION.
+Gate 1B: FAILED — CLOSED.
