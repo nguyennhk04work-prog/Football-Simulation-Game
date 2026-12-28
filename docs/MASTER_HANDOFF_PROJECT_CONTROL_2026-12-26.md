@@ -5975,3 +5975,25 @@ It deliberately does not invent squad limits, league rules, transfer fees/wages,
 
 ### Current disposition / next action
 This is a requirements draft for review, not an approved product specification. Session 01 will reconcile it with incoming specialist evidence and prepare an owner-review package. Any new product rules or changes to locked decisions require explicit owner approval. No feature implementation, test, Unreal build, runtime or acceptance is claimed.
+
+
+---
+
+## 213. Session 01 — Career Mode responsibility boundary clarification (2026-12-28, UTC+7)
+
+**Status: SESSION SCOPE CLARIFICATION / GOVERNANCE RECORD.**
+
+The owner reiterated the division of responsibility for Career Mode & Club Management:
+
+- **Session 01 — Project Control & Game Director:** owns the product/business requirements, gameplay direction, prioritization within delegated authority, cross-workstream coordination, integration, decision tracking and owner-review package for Career Mode & Club Management.
+- **Session 02 — Game Architecture & System Design:** receives the approved/owner-reviewed business requirements and is responsible for translating them into architecture, domain model, lifecycle design and interface contracts.
+- Sessions 03, 04, 05 and 07 contribute specialist inputs within their existing scopes; they do not take over Session 01's product ownership.
+
+### Corrective scope boundary
+
+The Career Mode requirements draft created by Session 01 remains within Session 01's responsibility. A separate **Career Mode Domain & Lifecycle Map** authored as an architecture/domain design deliverable would cross into Session 02's scope. Session 01 must therefore not proceed with that artifact as its own deliverable.
+
+Session 01's next work remains requirements refinement, business-rule/open-decision identification, dependency reconciliation, prioritization and integration/owner review. Session 02 may independently produce the domain/lifecycle and interface artifacts when it receives the requirements and follows the approved dependency-handling rules.
+
+This clarification does not approve any new gameplay rules, alter existing decisions, authorize implementation, or lift the Session 07 technical HOLD.
+
