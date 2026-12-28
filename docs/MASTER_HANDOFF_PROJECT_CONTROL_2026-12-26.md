@@ -4614,3 +4614,41 @@ Gate 1B: FAILED — CLOSED. Option A: PLAN ONLY — NOT APPROVED FOR EXECUTION.
 **Gate 1B:** FAILED — CLOSED.  
 **Option D:** CANDIDATE — SEPARATE TEST ENGINE REQUIRED — NOT APPROVED.  
 **Option A/B:** PLAN ONLY — NOT APPROVED.
+
+
+## Section 188 — Distinguish UBT session timeline from per-target Rules Assembly selection
+
+**Date:** 2026-12-28  
+**Owner:** Project Control  
+**Mode:** Public-source research and documentation only.
+
+### New distinction
+
+- An Epic Community UE 5.8.4 UBT log records a session timeline in this order: EngineRulesPlugins, EngineRulesFetchDirs, EngineRulesAssembly, ProgramRulesAssembly, ProjectRulesAssembly, CreateTargetRules. This proves that order in that specific run, not necessarily for every target invocation or every UBT mode.
+- A publicly indexed excerpt of `CreateTargetRulesAssembly(ProjectFile, ...)` shows a branch: if `ProjectFile != null`, call `CreateProjectRulesAssembly(...)`; otherwise call `CreateEngineRulesAssembly(...)`, with an optional Enterprise fallback. This is an older/community-reproduced source excerpt, not verified against UE 5.9 CL 61469031. It demonstrates why the session timeline must not be generalized into a universal per-target call order.
+- Epic UE 5.9 documentation confirms that plugin descriptors are discovered from Engine and Project plugin search paths; project plugins containing Source/.Build.cs are compiled by UBT as dependencies of the game project. It does not disclose exact Rules Assembly construction calls or output DLL names.
+- Epic UE 5.9 docs also state the dependency hierarchy: Project modules may depend on Engine modules, but Engine modules cannot depend on Project modules. This supports separate scopes but does not identify which exact RulesAssembly instance compiles a given plugin Build.cs in CL 61469031.
+
+### Implications for the investigation
+
+- The observed UE 5.8.4 timeline remains a warning that Engine Rules Assembly initialization can precede Project Rules Assembly during a project-generation/build session.
+- It is not yet proven that every FootballSimEditor invocation must first create Engine Rules Assembly before creating Project Rules Assembly. That depends on the actual UE 5.9 call path and any prior Engine-target enumeration within the selected mode.
+- Option D remains unsafe if the Engine-scope plugin is still discoverable and the actual invocation attempts to construct Engine Rules Assembly before reaching the Project Rules Assembly. The duplicate Project plugin copy alone cannot be relied on to bypass that failure.
+- The test Engine isolation requirement remains unchanged until exact CL source proves otherwise: do not touch the current Engine plugin or live project.
+
+### Exact-revision research status
+
+- Exact UE 5.9 CL 61469031 `RulesCompiler.cs` and `RulesAssembly.cs` have not yet been obtained from an authoritative, accessible source in this research round.
+- The previously identified Git commit mapping to CL 61469031 remains known, but public source retrieval at the expected Epic GitHub raw paths returned 404. Do not claim source-level verification from that failed retrieval.
+- Next research must obtain the exact source through an authorized/accessible repository endpoint or other trusted existing source snapshot, then trace separately: (a) project-file generation target enumeration, (b) project Editor target construction, (c) Engine plugin collection, (d) Project plugin collection, (e) parent RulesAssembly relationship, and (f) actual assembly output paths.
+
+### Decision
+
+- Corrected the prior blanket wording: Engine-before-Project is confirmed for the cited UBT session log, but not proven as a universal per-target call sequence for UE 5.9 CL 61469031.
+- Option D remains a candidate requiring isolation from the Engine-scope plugin unless exact source analysis demonstrates a safe project-only path.
+- No local inspection, file operation, plugin movement/copy/deletion, project edit, project generation, UBT/UHT, Editor launch, Build, source acquisition, or Engine modification is authorized.
+- Gate 1B remains FAILED/CLOSED. Option A/B/D remain plans only.
+
+**Gate 1B:** FAILED — CLOSED.  
+**Option D:** CANDIDATE — EXACT UBT PATH NOT YET PROVEN — NOT APPROVED.  
+**Option A/B:** PLAN ONLY — NOT APPROVED.
