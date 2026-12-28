@@ -4785,3 +4785,45 @@ Pinned Epic commit: `7b39cf63171ea29a66955ed5fb61c9861cf92a9f`.
 **Project-scope shadowing:** SOURCE-SUPPORTED CANDIDATE — NOT TESTED — NOT APPROVED.  
 **Separate test Engine:** NOT PROVEN MANDATORY FOR A DIRECT PROJECT TARGET; may still be required for Engine/Program target workflows.  
 **Option A/B:** PLAN ONLY — NOT APPROVED.
+
+
+## Section 192 — Microsoft plugin candidate pin after UE5.8 include fix; UE5.9 compatibility remains unverified
+
+**Date:** 2026-12-28  
+**Owner:** Project Control  
+**Mode:** Pinned upstream repository inspection only; no local operations.
+
+### Upstream source pin
+
+- Repository: `microsoft/vc-ue-extensions`.
+- Current `main` was compared with merge commit `eaa20e73d1ba2f5ffa5c32cea063e3213c68ed98`; GitHub compare reports `identical`, ahead 0, behind 0.
+- Merge commit title: `Fix VisualStudioTools compilation for UE5.8 target`, PR #70, merged 2026-09-21; commit diff changes one include in `Source/VisualStudioTools/Private/VisualStudioToolsBlueprintBreakpointExtension.cpp` from `BlueprintGraphClasses.h` to `K2Node_CallFunction.h`.
+- v2.8 release tag pin: `f4d0df48bc327827b3827ffbe798c11bc0a97fd8`.
+- `eaa20e73...` is a post-v2.8 source pin, not the v2.8 tag. Current upstream main is exactly that post-fix pin as of this inspection.
+
+### File-level comparison v2.8 vs post-fix pin
+
+The following blobs are identical at v2.8 and `eaa20e73...`:
+- `Source/VisualStudioTools/VisualStudioTools.Build.cs`: `541557757d45bb4fe136e972ba01e66f22189699`.
+- `Source/VisualStudioBlueprintDebuggerHelper/VisualStudioBlueprintDebuggerHelper.Build.cs`: `260b324adec8df8d3e420af8e76973601fee875d`.
+- `VisualStudioTools.uplugin`: `7ae3561efde51e6c2845b1763b09e88e56e7c5dd`.
+
+The `VisualStudioTools` Build.cs declares `VisualStudioTools : ModuleRules`, uses `BlueprintGraph` as a private dependency, and uses the `UE_5_6_OR_LATER` macro to select the warning-setting API. The descriptor declares two Editor modules (`VisualStudioTools`, `VisualStudioBlueprintDebuggerHelper`) and supports Win64. These files being unchanged means the post-v2.8 fix is a narrow C++ header correction, not a change to the ModuleRules declaration or plugin module structure.
+
+### Compatibility assessment for UE 5.9 CL 61469031
+
+- The post-v2.8 fix replaces an include of `BlueprintGraphClasses.h` with `K2Node_CallFunction.h`; this directly addresses the reported UE5.8 header compilation issue.
+- The fix commit is explicitly titled for UE5.8. Microsoft README says the plugin source has been tested with UE 4.27 and 5.0+, but does not publish a tested UE5.9/CL61469031 matrix.
+- UE5.9 API documentation references `UK2Node_CallFunction`, and the plugin Build.cs already declares `BlueprintGraph`; this makes the include/dependency pairing plausible for UE5.9, but is not a compile test against the exact engine revision.
+- No source evidence proves all plugin C++ APIs compile against UE5.9 CL 61469031. No source evidence proves prebuilt plugin binaries are compatible with this Engine.
+- User-reported local plugin `VersionName 2.8` does not identify whether its source payload includes post-v2.8 commit `eaa20e73...`; version string and Marketplace ID are unchanged. Local include hash/source revision remains unknown.
+
+### Recommended candidate and limits
+
+- If a disposable Project-scope shadow experiment is later authorized, the best source candidate to evaluate is pinned Microsoft commit `eaa20e73d1ba2f5ffa5c32cea063e3213c68ed98` (the post-v2.8 UE5.8 header fix), not blindly the v2.8 tag.
+- This is a candidate for compatibility testing, not an approved installation and not a claim of UE5.9 support. The experiment must separately verify Rules assembly shadow selection and compile the plugin against exact UE 5.9 CL 61469031.
+- No source acquisition, plugin copy/install, project copy, descriptor change, project generation, UBT/UHT, Editor launch, Build, or Engine modification is authorized.
+
+**Plugin source candidate:** `eaa20e73d1ba2f5ffa5c32cea063e3213c68ed98` — POST-v2.8 UE5.8 include fix — UE5.9 compatibility UNVERIFIED.  
+**Project-scope shadowing:** SOURCE-SUPPORTED CANDIDATE — NOT TESTED.  
+**Gate 1B:** FAILED — CLOSED.
