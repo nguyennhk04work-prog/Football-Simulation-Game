@@ -6339,3 +6339,29 @@ During the bounded smoke test authorized in Section 223, the owner reported:
 Session 01 stopped the smoke test as required. No map was created, no startup map or project setting was changed, and no source/assets/plugins/Engine/Git state was modified. No further local operation is authorized by this result. A separate owner decision is required before any work to identify or prepare a match map/setup.
 
 PR #95 remains governed by its existing state; this section does not authorize or perform any PR metadata change, merge or branch promotion.
+
+
+---
+
+## 225. Owner approval — create one minimal Match Test Level (2026-12-28, UTC+7)
+
+**Status: APPROVED SCOPE / USER-GUIDED EDITOR ACTION NOT YET COMPLETED.**
+
+The owner explicitly approved creating exactly one Unreal Level named `LV_MatchTest` to enable a bounded first MatchRuntime smoke test after the existing Editor launch succeeded but no match map was visible.
+
+### Approved scope
+- Create a new folder `Content/Maps` if it does not already exist.
+- Create and save exactly one Level: `Content/Maps/LV_MatchTest.umap`.
+- Keep the Level otherwise minimal/empty; rely on the existing `FootballSimGameMode` configured as `GlobalDefaultGameMode` in `Config/DefaultEngine.ini` to spawn the pitch, ball, goals and PlayerStart at runtime, and on the existing MatchSubsystem bootstrap to initialize match state.
+- Use Unreal Editor UI, with the owner carrying out the guided steps.
+
+### Explicit exclusions
+- No C++ or Build.cs edits; no Engine/plugin changes; no existing map edits/deletions.
+- Do not change project startup-map configuration, project settings, input settings or GameMode configuration.
+- Do not run another build, regenerate project files, clean, package, benchmark or run automated suites.
+- Do not commit/push generated map assets or change Git/PR state as part of this approval.
+- If the folder or Level already exists, do not overwrite it; stop and report.
+- After creating the Level, separately confirm the World Settings/GameMode actually resolve as expected before Play. If setup requires changing project configuration or source, stop and seek new approval.
+
+### Validation boundary
+Creating the Level is not a runtime PASS. A Play smoke test may be attempted only after the Level is saved and the existing GameMode is confirmed without changing project configuration. Report observed results precisely; gameplay acceptance remains separate.
