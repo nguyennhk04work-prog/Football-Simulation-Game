@@ -4827,3 +4827,48 @@ The `VisualStudioTools` Build.cs declares `VisualStudioTools : ModuleRules`, use
 **Plugin source candidate:** `eaa20e73d1ba2f5ffa5c32cea063e3213c68ed98` — POST-v2.8 UE5.8 include fix — UE5.9 compatibility UNVERIFIED.  
 **Project-scope shadowing:** SOURCE-SUPPORTED CANDIDATE — NOT TESTED.  
 **Gate 1B:** FAILED — CLOSED.
+
+
+## Section 193 — Project-file generation has a separate Engine Rules path; `-NoIntelliSense` is a source-supported mitigation candidate
+
+**Date:** 2026-12-28  
+**Owner:** Project Control  
+**Mode:** Exact UE 5.9 CL 61469031 source inspection only; no local operations.
+
+### Pinned source and relevant code
+
+- Epic source commit: `7b39cf63171ea29a66955ed5fb61c9861cf92a9f` (`[CL 61469031 by Ryan Hummer in 5.9 branch]`).
+- `ProjectFileGenerator.cs`, blob `ff0e8ed8a7547d6d8d6b270529fe6bd3c51b8038`.
+- `UEBuildTarget.cs`, blob `4701df47f62f5c091b860265b133027bb41ae2a4`.
+- `Plugins.cs` was inspected in the same pinned source; it reads Engine plugins and Project plugins separately and filters duplicate plugin names by plugin type precedence (Project outranks Engine), consistent with Section 191.
+
+### Direct project target vs Generate Project Files
+
+1. Direct project target path remains the Section 191 result: a project target obtains a Project Rules Assembly; the Project-scope plugin duplicate is selected over the Engine plugin and local module mapping can shadow the parent mapping. This is a source-supported candidate, not a local test result.
+2. Generate Project Files is materially different:
+   - `ProjectFileGenerator.GenerateIntelliSenseData()` defaults to running when IntelliSense data is enabled and there are eligible targets.
+   - `AddProjectsForAllTargets()` starts with `RulesCompiler.CreateEngineRulesAssembly(...)` and uses that Engine Rules Assembly for targets whose Target.cs files are under the Engine directory (lines ~3383–3491).
+   - For an installed Engine that still contains Engine source, `ConfigureProjectFileGeneration()` sets `bIncludeEngineSource = true` (`bInstalledEngineWithSource` checks whether `Engine/Source` exists; lines ~2017–2038).
+   - The Engine Editor target is added to IntelliSense target processing (lines ~1489–1494). `GenerateIntelliSenseData()` creates a `UEBuildTarget` for each supported IntelliSense target (lines ~2653–2667). `UEBuildTarget` enumerates plugins from that target's Rules Assembly and resolves each compiled plugin module's Rules type using the same Rules Assembly (lines ~5606–5687).
+   - The Engine target has no FootballSim Project Rules Assembly child, so a project-scope duplicate cannot shadow the Engine plugin in that Engine-target path.
+3. Therefore, when generating project files with the default IntelliSense path on an Installed Engine that retains Engine source, the Engine Rules Assembly can still be asked to resolve `VisualStudioTools`. A Project-scope duplicate alone is not established as sufficient for the full Generate Project Files workflow.
+
+### `-NoIntelliSense` finding
+
+- `ProjectFileGenerator.ConfigureProjectFileGeneration()` recognizes `-NOINTELLISENSE` and sets `bGenerateIntelliSenseData = false` (lines ~1953–1959).
+- `GenerateIntelliSenseData()` then skips its `UEBuildTarget.Create(...)` / module enumeration and compile-environment simulation path.
+- This is a source-supported candidate to avoid the separate Engine-target module Rules lookup during project-file generation while retaining project-file generation itself. It is not yet demonstrated end-to-end on this Engine installation; other project-generation stages still run and must be checked against the exact target invocation.
+- `-NoIntelliSense` reduces generated IntelliSense metadata and is not equivalent to a normal full-featured project generation. Any future use must be explicitly disclosed and separately accepted.
+
+### Updated experiment design and decision
+
+- Keep two independent validation gates:
+  A. Direct `FootballSimEditor` target Build using Project-scope duplicate plugin (tests shadowing + plugin compile).
+  B. Generate Project Files using a separately approved invocation. If preserving full IntelliSense is required, a Project-scope duplicate alone may not cover Engine targets; investigate a separate Engine-side remediation or another supported isolation method. If reduced IntelliSense is acceptable, `-NoIntelliSense` is a candidate to test on a disposable project copy.
+- Do not claim Option D solves Visual Studio Solution generation until Gate B passes.
+- No `.uproject`/Engine association change, plugin copy, project generation, UBT/UHT, Editor launch, Build, source acquisition, or other local operation is authorized.
+
+**Direct project target shadow:** SOURCE-SUPPORTED CANDIDATE — NOT TESTED.  
+**Default Generate Project Files with IntelliSense:** ENGINE RULES PATH REMAINS — PROJECT DUPLICATE ALONE NOT PROVEN SUFFICIENT.  
+**`-NoIntelliSense` mitigation:** SOURCE-SUPPORTED CANDIDATE — NOT TESTED; reduces IntelliSense metadata.  
+**Gate 1B:** FAILED — CLOSED.
