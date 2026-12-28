@@ -4652,3 +4652,45 @@ Gate 1B: FAILED — CLOSED. Option A: PLAN ONLY — NOT APPROVED FOR EXECUTION.
 **Gate 1B:** FAILED — CLOSED.  
 **Option D:** CANDIDATE — EXACT UBT PATH NOT YET PROVEN — NOT APPROVED.  
 **Option A/B:** PLAN ONLY — NOT APPROVED.
+
+
+## Section 189 — Exact UE 5.9 CL 61469031 RulesCompiler source confirms parent-first dependency
+
+**Date:** 2026-12-28  
+**Owner:** Project Control  
+**Mode:** Pinned public source inspection only; no local operations.
+
+### Exact source pin and files
+
+- Epic public UnrealEngine/UnrealEngine commit: `7b39cf63171ea29a66955ed5fb61c9861cf92a9f`, previously mapped to UE 5.9 CL 61469031.
+- `Engine/Source/Programs/UnrealBuildTool/Configuration/Rules/RulesCompiler.cs`, blob `62f14ae07a18d1062a95bc2216e0e0e6fa83b030`.
+- `Engine/Source/Programs/UnrealBuildTool/ProjectFiles/ProjectFileGenerator.cs`, blob `ff0e8ed8a7547d6d8d6b270529fe6bd3c51b8038`.
+- Exact source files were retrieved successfully from the pinned commit in this round; prior 404 was due to using the wrong repository path/endpoint, not absence of source.
+
+### Direct source findings
+
+1. `RulesCompiler.CreateEngineRulesAssembly()` lines 71–105 calls `Plugins.ReadEnginePlugins(Unreal.EngineDirectory)` at lines 85–95. Non-Marketplace Engine plugins are collected into `EnginePlugins`; the method then calls `CreateEngineRulesAssemblyInternal(...)` at line 97. This means the Engine-scope VisualStudioTools plugin under the normal Engine/Plugins path participates in Engine Rules Assembly discovery.
+2. `CreateEngineRulesAssemblyInternal()` lines 195–200 constructs the Engine Rules DLL at `<EngineRoot>/Intermediate/Build/BuildRules/UE5Rules.dll` (AssemblyPrefix `UE5`, from `ProjectFileGenerator.EngineRulesAssemblyName`).
+3. `CreateProjectRulesAssembly()` lines 285–401 first creates its parent by calling `CreateEngineRulesAssembly(...)` at line 298. Only after that returns does it begin Project Rules Assembly creation and project plugin discovery.
+4. Project plugins are enumerated separately by `Plugins.ReadProjectPlugins(MainProjectDirectory)` at line 328, plus any `AdditionalPluginDirectories` at lines 330–336.
+5. The Project Rules DLL path is `<ProjectRoot>/Intermediate/Build/BuildRules/<ProjectFileBaseName>ModuleRules.dll` at line 391. If project module/target files or project plugins exist, a child RulesAssembly is constructed at lines 392–399 with `Parent: Parent`; otherwise the Project Rules Assembly resolves to the parent Engine assembly.
+6. `ProjectFileGenerator.cs` lines 1765–1774 independently confirms Generate Project Files compiles Engine Rules Assembly first, then iterates game projects and calls CreateProjectRulesAssembly. Its target discovery path around lines 3383 onward also explicitly creates Engine Rules Assembly before project-target processing.
+
+### Technical conclusion
+
+- For the exact UE 5.9 CL 61469031 source pin, Project Rules Assembly construction unconditionally obtains the Engine Rules Assembly as its parent before collecting Project plugins. The user's concern is confirmed at source level, not merely inferred from a UE 5.8 log.
+- Therefore adding VisualStudioTools only under Project/Plugins while leaving the same failing Engine-scope plugin discoverable cannot bypass the Engine Rules Assembly failure. The parent assembly must be created first.
+- A valid Option D test requires a separate test Engine context where the problematic Engine-scope VisualStudioTools plugin is not discovered, while the pinned plugin is present only in the disposable Project/Plugins location.
+- The Engine Rules DLL path and Project Rules DLL path are now source-confirmed. The source does not prove which DLL was historically loaded in the failed local FootballSim run; that remains unrecoverable from current evidence.
+- This source trace does not yet establish whether Marketplace-folder placement would isolate plugin rules into `MarketplaceRules.dll` sufficiently to avoid the original Engine Rules error; this is a separate path and must not be assumed safe without further source analysis.
+
+### Authorization and decision
+
+- Option D's separate test Engine prerequisite is CONFIRMED.
+- Do not alter `F:\\UE_5.9`, its Engine plugin, or the live FootballSim project.
+- No source acquisition, Engine copy/install, project copy, plugin copy, project descriptor edit, project generation, UBT/UHT, Editor launch, or Build is authorized.
+- Gate 1B remains FAILED/CLOSED. Option D is still a candidate only; Option A remains fallback planning only.
+
+**Gate 1B:** FAILED — CLOSED.  
+**Option D:** SOURCE-LEVEL PREREQUISITE CONFIRMED — SEPARATE TEST ENGINE REQUIRED — NOT APPROVED.  
+**Option A/B:** PLAN ONLY — NOT APPROVED.
