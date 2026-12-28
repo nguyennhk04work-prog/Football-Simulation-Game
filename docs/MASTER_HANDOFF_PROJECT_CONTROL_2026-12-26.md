@@ -6133,3 +6133,35 @@ Preferred low-risk sequence for Session 07 to assess:
 4. After the owner authorizes the exact operation, perform only one `Development_Editor x64` build and capture the complete new log. Stop and reassess if the error changes.
 
 No local inspection, plugin change, project descriptor edit, copy/move, regeneration, build or runtime operation was performed by Session 01. Technical HOLD remains active. The owner must explicitly authorize any local operation; priority to fix the bug is not itself authorization.
+
+
+---
+
+## 218. Owner authorization and Session 01-led Unreal recovery (2026-12-28, UTC+7)
+
+**Status: NARROW OWNER AUTHORIZATION RECEIVED / EXECUTION PENDING USER AT PC.**
+
+The owner explicitly authorized Session 01 to guide the following bounded recovery attempt. This work is reassigned to Session 01 and is no longer delegated to Session 07, which remains focused on Camera & Match Presentation.
+
+### Authorized scope
+
+1. Guide the owner through the official Visual Studio Unreal Integration Configuration UI.
+2. Inspect the current Visual Studio Integration Tool v2.8 installation/registration scope.
+3. If the UI supports it, remove the Engine-scope integration registration and enable/configure Project scope for `F:\Football-Simulation-Game`.
+4. After that scope change, guide exactly one `Development_Editor x64` build and inspect the resulting log.
+5. Stop after that one build attempt and reassess based on its actual output.
+
+### Explicit exclusions / unchanged HOLD
+
+- No manual plugin folder move/copy/delete.
+- No uninstall/reinstall of Visual Studio or Unreal Engine.
+- No unrelated Engine or Project changes, source-code edits, descriptor edits, Git changes, project regeneration unless the official UI explicitly requires it and the owner separately approves that exact step.
+- No repeated builds, clean/rebuild, UBT/UHT command-line experiments, Editor launch, runtime or packaging tests under this authorization.
+- If the official UI does not expose a supported Project-scope option, stop and report the available choices; do not improvise a filesystem workaround.
+- Original Engine `F:\UE_5.9` and Project `F:\Football-Simulation-Game` remain protected outside the precise authorized integration-scope change.
+
+### Execution and evidence
+
+Session 01 provides one action at a time. Owner performs the UI interaction and reports/shares what appears. Do not claim any change or build result until the owner confirms it and the actual build log is reviewed. If the error changes, stop and diagnose before any further action.
+
+This authorization is specific to the scope above. It does not authorize Session 07 or any other workstream to perform local operations. Camera work remains with Session 07. Career Mode remains deferred.
