@@ -4210,3 +4210,32 @@ Leading root-cause hypothesis: STRONG, NOT PROVEN.
 Revised Option A: CONDITIONAL PLAN ONLY — must integrate Microsoft plugin source before Engine Rules Assembly generation.
 Source acquisition, staging, BuildGraph, UBT/UHT, Engine build, project association, and FootballSim Build: NOT AUTHORIZED.
 Gate 1B: FAILED — CLOSED.
+
+## Section 177 — Microsoft VisualStudioTools 2.8 / UE 5.8+ compatibility caveat
+
+Date: 2026-12-28 (UTC+7)
+
+### New public evidence
+
+- Microsoft's GitHub Releases page identifies the upstream v2.8 release with short commit f4d0df4; its release notes describe a version bump to 2.8 and other changes. This matches the full upstream commit pin already recorded in Section 176 (f4d0df48bc327827b3827ffbe798c11bc0a97fd8).
+- An Epic Developer Community report dated 2026-06-22 documents a UE 5.8 user offered VisualStudioTools plugin version 2.8 and encountering a compile error because VisualStudioToolsBlueprintBreakpointExtension.cpp includes BlueprintGraphClasses.h. The user-reported workaround was to install at Project scope and replace that include with K2Node_CallFunction.h; this is community evidence, not an official Microsoft remediation.
+- A follow-up in the same Epic thread dated 2026-08-13 reports a Microsoft upstream change titled Fix VisualStudioTools compilation for UE5.8 target had been merged to the repository's main branch. A later third-party technical article (updated November 2026) states that the September 2026 source change is not present in the v2.8 release tag. Treat the latter as secondary corroboration, not authoritative release engineering evidence.
+- Microsoft upstream v2.8 is therefore not automatically a safe source pin for UE 5.9 merely because its plugin descriptor says VersionName 2.8 or because the installed plugin reports the same version. Need inspect the exact later compatibility-fix commit and its parent/release history, then verify whether it supports UE 5.9 specifically. Do not silently substitute current main for the Marketplace payload or assume backward compatibility.
+- The compatibility caveat is separate from the Rules Assembly issue: fixing a C++ include may resolve a plugin compilation error but does not prove that the VisualStudioTools ModuleRules type is present in the Installed Engine's precompiled UE5Rules.dll.
+
+### Remediation plan update
+
+1. Pin the exact Microsoft source commit containing the UE5.8 compatibility fix, and inspect its diff and version history.
+2. Determine from source changes whether that commit is compatible with UE 5.9 CL 61469031; version-name 2.8 alone is insufficient.
+3. Keep the Marketplace package, upstream v2.8 tag, and post-v2.8 main-branch source as three distinct artifacts until hashes/content are matched.
+4. Include the selected compatible source in the separate Engine source workspace before Rules Assembly generation only after the compatibility and licensing gates pass.
+5. Do not modify the existing Engine plugin or project to try the community workaround; no local operation or build is authorized.
+
+### Status
+
+Microsoft v2.8 release pin: IDENTIFIED.
+UE5.8 compile-compatibility issue affecting a v2.8-distributed plugin: COMMUNITY-REPORTED.
+Post-v2.8 upstream compatibility fix: REPORTED MERGED; exact commit and UE5.9 compatibility still to be verified.
+Installed local plugin exact payload identity: NOT VERIFIED.
+Option A: CONDITIONAL PLAN ONLY — NOT APPROVED FOR EXECUTION.
+Gate 1B: FAILED — CLOSED.
