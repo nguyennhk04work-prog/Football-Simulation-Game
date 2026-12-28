@@ -5106,3 +5106,33 @@ Define SaveProfile slots, season lifecycle, squad registration, fixtures, manage
 Prepare **AI Perception Scenario & Telemetry Specification — draft**, linked to DOC-012 / DEC-021, with the seven scenario families above, qualitative acceptance criteria, required logs and explicit unresolved parameters. Keep it as a draft for owner review; do not modify production code or the original Project.
 
 **Decision:** Parallel design work is recommended and may proceed as research/specification. First priority is AI Perception scenario design. Implementation and local operations remain separately gated.
+
+
+## Section 198 — Correction: use the existing six-session organization; no new specialist sessions
+
+**Date:** 2026-12-28 (UTC+7)  
+**Status:** GOVERNANCE CORRECTION; no session creation or scope expansion approved.
+
+Project Control re-read `docs/PROJECT_CONTROL_CONTINUITY_RULES.md` and the complete canonical Master Handoff, especially Section 2. The prior reply incorrectly proposed creating new sessions 08 and 09 and presented workstream names that did not match the approved session register. That proposal is withdrawn.
+
+The existing organization decision dated 2026-12-25 establishes these six sessions:
+- **01 — Project Control & Game Director:** central authority, assignment, dependency/risk control, reconciliation and acceptance coordination.
+- **02 — Game Architecture & System Design:** system boundaries, interfaces, architecture, state/event/data contracts, save/version/migration and engine adapters.
+- **03 — Football Simulation & Match AI:** ball/player simulation, match runtime, individual/team/goalkeeper AI, football rules/referee, scenarios and telemetry.
+- **04 — Football Data Intelligence:** UFDIS, source acquisition/provenance, parsing, validation, publication, run lifecycle, recovery and audit.
+- **05 — Season Card & Player Database:** player/manager identity, seasonal profiles, card families/variants, inventory, artwork metadata and identity crosswalk.
+- **07 — Unreal Engine & Match Presentation:** UE 5.9 environment/integration, build pipeline, actors, pitch/goal/ball/player representation, Blueprint, animation, camera, HUD and profiling.
+
+Sessions **06 — Career Mode & Club Management**, **08 — Game UI/UX & Product Experience**, and **09 — QA, Integration & Acceptance** were explicitly not required to open initially. Their necessary work must be coordinated within the existing sessions for now. Do not create additional sessions or imply a separate chat exists without explicit owner approval.
+
+The parallel-work plan must therefore assign work to the existing sessions, not invent new session numbers:
+- AI Perception / match AI → Session 03, coordinated with Session 02 for architecture contracts.
+- PSCIS / Player DNA / player-card data boundaries → Session 05, coordinated with Session 02; UFDIS ingestion/provenance → Session 04.
+- Match rules/referee → Session 03.
+- Match Presentation / Unreal integration → Session 07, with Session 02 architecture coordination; current local Unreal/VSS gates remain HOLD.
+- Career Mode / Club Management → requirements and domain design coordinated through Sessions 01 and 02 until the owner authorizes opening Session 06.
+- QA and acceptance requirements → coordinated by Session 01 and the relevant specialist; no new Session 09.
+
+The continuity rule applies to specialist sessions: material results must be synchronized to this same canonical Master Handoff, directly only when authorized, otherwise supplied precisely to Session 01 for commit. Do not create competing handoffs or edit the same canonical document concurrently.
+
+**Correction:** The previous suggestion to open Sessions 08/04/05/06 as separate chats is withdrawn where it conflicts with the approved register. Continue using the six existing sessions and their approved scopes.
