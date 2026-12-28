@@ -3962,3 +3962,38 @@ Exact matching UE 5.9 source revision: UNRESOLVED.
 Version-specific storage estimate: UNAVAILABLE.
 Option A: CONDITIONAL PLAN ONLY — NOT APPROVED FOR EXECUTION.
 Gate 1B: FAILED — CLOSED.
+
+
+## Section 172 — UE 5.9 source provenance identification research
+
+Date: 2026-12-28 (UTC+7)
+
+### Epic documentation findings
+
+- Epic's UE 5.9 versioning documentation states that `Engine/Build/Build.version` is the authoritative file for the build's version metadata.
+- Relevant fields include `MajorVersion`, `MinorVersion`, `PatchVersion`, `Changelist`, `CompatibleChangelist`, `IsLicenseeVersion`, `IsPromotedBuild`, `BranchName`, and `BuildId`.
+- Epic documents `Changelist` as the build's source changelist; `BranchName` identifies the source branch; `BuildId` tags Engine/modules for binary compatibility. `BranchName` alone is descriptive and does not establish binary compatibility.
+- Epic states that UE 5.9 and later source is available from the public Unreal Engine GitHub repository. Its source-code documentation distinguishes the official `release` branch (current official release) from `ue5-main` (active development, potentially ahead/unstable). A moving branch is not an immutable source revision.
+- Epic's release announcement confirms UE 5.9 became available on Launcher and GitHub on 2026-12-10.
+- Public sources:
+  - Epic, Versioning of Assets and Packages (UE 5.9): https://dev.epicgames.com/documentation/unreal-engine/versioning-of-assets-and-packages-in-unreal-engine?application_version=5.9
+  - Epic, FBuildVersion API (UE 5.9): https://dev.epicgames.com/documentation/en-us/unreal-engine/API/Runtime/Core/FBuildVersion
+  - Epic, Source Code Access on GitHub: https://www.unrealengine.com/ue-on-github
+  - Epic, Downloading Source Code (UE 5.9): https://dev.epicgames.com/documentation/unreal-engine/downloading-source-code-in-unreal-engine
+  - Epic, UE 5.9 Released (2026-12-10): https://forums.unrealengine.com/t/unreal-engine-5-9-released/2880274
+
+### Project Control assessment
+
+- The existing Engine's reported `EngineVersion 5.9.0` and InstalledBuild marker `UE_5.9` are insufficient to identify its exact source revision.
+- A read-only inspection of the existing `F:\\UE_5.9\\Engine\\Build\\Build.version` could provide the next evidence: changelist, compatible changelist, branch, build ID and promotion/licensee flags. It must not run UBT/UHT or alter any file.
+- Even with those fields, an exact Git commit match is not automatic: Epic's Perforce changelist and public Git commit are different identifiers unless a reliable mapping is established. The values can still identify the intended branch/build lineage and help determine whether the official UE 5.9 release branch is an acceptable separate baseline.
+- No source should be downloaded and no staging directory should be created until the owner reviews that metadata and separately approves source acquisition.
+- This research does not establish a version-specific disk estimate or prove VisualStudioTools Rules Assembly inclusion.
+
+### Authorization and status
+
+- This section records public documentation research only; it does not authorize local inspection or any other local operation.
+- Next proposed gate: one narrowly scoped READ-ONLY query of the existing Engine `Build.version` file only, with exact output returned to Project Control. No other files, directories, registry, environment, Git, UBT/UHT, BuildGraph, Build, Editor, or configuration changes.
+- If approved and the metadata is insufficient to identify a reliable source lineage, stop and ask the owner to decide whether a clean official UE 5.9 release source tree is acceptable as a separate Engine baseline.
+- Option A remains CONDITIONAL PLAN ONLY. Option B remains fallback. Option C remains NOT PREFERRED.
+- Gate 1B remains FAILED — CLOSED; no new Unreal Build or remediation is authorized.
