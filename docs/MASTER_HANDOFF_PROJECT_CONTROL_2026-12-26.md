@@ -6441,3 +6441,33 @@ The center-mark ball/taker capsule overlap is a strong candidate for the first-s
 - Likely kickoff ball–taker capsule initial overlap needs targeted confirmation.
 - No source, project, map, asset, Engine, plugin, Git or PR state was modified in this read-only review.
 - Next remediation proposal should first make the failure observable (preserve/report the actual WorldStepStatus and relevant initial contact details), then address kickoff spawn/contact geometry based on evidence. Any code change, build or rerun requires separate explicit owner approval.
+
+
+---
+
+## 229. Owner-approved kickoff overlap remediation and WorldStep status diagnostics (2026-12-28, UTC+7)
+
+**Status: TWO SOURCE CHANGES COMMITTED TO PR #95 BRANCH / FETCH-BACK VERIFIED / NO BUILD OR RUNTIME RETEST YET.**
+
+Owner approved the proposed sequence: expose the precise WorldStep failure status, correct kickoff taker/ball starting overlap, then request one Unreal build and a controlled retest.
+
+Branch: `integration/ccd-match-runtime-v1-20261225` (PR #95; no PR metadata or merge-state changes).
+
+### Exact changes
+1. `Source/FootballSimCore/src/MatchRuntime.cpp`
+   - Replaced the generic `match fixed step exceeded its world contact budget` exception with a diagnostic including the numeric `WorldStepStatus` enum value and `remainingSeconds`.
+   - Commit: `0cb07e98864c8adc304b70ccf2d8348e833f1e78`.
+   - Blob after fetch-back: `078ae39e09223c4549119f974e971e95000c09a8`.
+2. `Source/FootballSimCore/Private/FootballSimMatchSubsystem.cpp`
+   - At restart preparation, kickoff taker is placed behind the centre ball instead of directly on top of it. Clearance is calculated as taker capsule radius + ball radius + 0.10 m. Team 0 is offset toward -X and team 1 toward +X, consistent with the project's default attack directions. Non-kickoff restart positioning is unchanged.
+   - Commit: `866ee06232ae2b115b36bca5ea0468b4f0fa6054`.
+   - Blob after fetch-back: `390c7a64969e0937360dac9ef33dcd0feccd182d`.
+
+Both changes were applied only to the approved PR #95 branch and each file was fetched back to verify the exact new content. The initial-overlap explanation remains a source-based hypothesis until the new build and runtime result confirm or reject it. The diagnostic currently reports the enum as a numeric value (0=Completed, 1=ContactIterationLimitReached, 2=UncertainCCD), plus remaining time.
+
+### Validation gate / restrictions
+- No Unreal build has been run for these two commits.
+- No Play/runtime retest has been run; previous runtime status remains CRASH / NOT PASS.
+- User must fetch/pull the latest branch and perform exactly one Unreal Development_Editor x64 build only after the next instruction.
+- If build succeeds, a separate controlled Play retest may be authorized; if it fails, stop and capture the exact compiler/build message.
+- No source/project/map/asset/Engine/plugin changes beyond the two listed edits; no PR status/base/merge changes; no push or merge beyond the direct commits already made to the approved branch.
