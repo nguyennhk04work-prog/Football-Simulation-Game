@@ -146,3 +146,28 @@ No contract above is frozen or approved as an implementation interface.
 ## 7. Immediate request to specialist sessions
 
 Sessions 02, 03, 04, 05 and 07: reply in your respective session using the report format in Section 3. First return your current status, actual artifacts/evidence already produced, top dependencies and provisional assumptions. Do not restart work already completed; identify its exact source and current revision. Session 01 will consolidate the replies into the registers and issue targeted follow-up only where needed.
+
+
+---
+
+## 8. Clarified workstream allocation and immediate work packages (2026-12-28)
+
+This section clarifies ownership so work does not overlap or leave camera/presentation unassigned. It implements Master Handoff §214; it does not change approval gates.
+
+| Session | Owns | Immediate work package |
+|---|---|---|
+| 01 | Career Mode & Club Management business requirements; project control and integration | Refine Career requirements, business-rule/open-decision list, dependency and decision registers, integration triage |
+| 02 | Architecture, domain/lifecycle design, interface contracts, persistence/migration | Architecture & Interface Gap Report; map Career/Season/Match/SaveProfile contracts and ownership after requirements review |
+| 03 | Match simulation, AI, rules, authoritative events/results | Perception/Telemetry specification; Match Rules & Referee matrix; define events/states consumed by 02 and 07 |
+| 04 | UFDIS, data provenance, validation, publication and recovery | Pipeline/data-quality report; provenance/validation proposal; failure/recovery matrix |
+| 05 | Player/Manager identity, seasonal profiles, PSCIS, Player DNA and cards | Logical schema proposal; attribute dictionary; identity crosswalk; invariants/test matrix |
+| 07 | Unreal integration and match presentation, explicitly including camera | Design-only camera package and Match Presentation Design Review; map camera/HUD/animation dependencies to 02/03; document UBT blocker and proposed gated recovery |
+
+### Immediate priority rules
+- All authorized design/requirements tracks continue in parallel; Career requirements are not paused by the Unreal blocker.
+- Session 07 camera and presentation design is an active deliverable, not deferred behind Career work or silently reassigned.
+- Session 07 owns Unreal technical diagnosis/remediation proposals; Session 01 coordinates and tracks but does not replace the specialist.
+- Technical HOLD remains absolute. Session 07 may perform design/read-only evidence review only. No local changes, VSS, plugin operations, project generation, build, Editor launch or runtime test is authorized.
+- Session 01 integrates reports and escalates owner-reserved decisions; it does not take over Session 02 architecture or Session 07 camera implementation.
+
+All sessions should use the reporting format in Section 3 and identify the exact artifact/revision and next action. Pending reports remain pending; this assignment is not evidence of completion.
