@@ -6165,3 +6165,40 @@ The owner explicitly authorized Session 01 to guide the following bounded recove
 Session 01 provides one action at a time. Owner performs the UI interaction and reports/shares what appears. Do not claim any change or build result until the owner confirms it and the actual build log is reviewed. If the error changes, stop and diagnose before any further action.
 
 This authorization is specific to the scope above. It does not authorize Session 07 or any other workstream to perform local operations. Camera work remains with Session 07. Career Mode remains deferred.
+
+
+---
+
+## 219. Owner authorization — one-line UE 5.9 header correction on PR #95 (2026-12-28, UTC+7)
+
+**Status: OWNER AUTHORIZATION RECEIVED / GITHUB PATCH IMPLEMENTED AND FETCH-BACK VERIFIED / LOCAL UNREAL BUILD PENDING.**
+
+The owner authorized exactly one source-line correction and one subsequent Unreal build attempt after the prior `OtherCompilationError`.
+
+### Evidence and diagnosis
+- The prior local Unreal Editor build reached UHT and began C++ compilation, then failed at `Source/FootballSimCore/Private/FootballSimMatchSubsystem.h` with fatal C1083 for `Subsystems/TickableWorldSubsystem.h`.
+- On PR #95 head branch `integration/ccd-match-runtime-v1-20261225`, the header contained that include while `FootballSimCore.Build.cs` already declared the `Engine` module.
+- PR #95 is OPEN / DRAFT / NOT MERGED; its head before this patch was `8bb1a75e3db7f10ef819db80996fc89716db206b`.
+
+### Exact authorized change
+Only this include was changed:
+- Before: `#include "Subsystems/TickableWorldSubsystem.h"`
+- After: `#include "Subsystems/WorldSubsystem.h"`
+
+The base class `UTickableWorldSubsystem`, all declarations, and all other file contents were preserved.
+
+### GitHub implementation evidence
+- Branch: `integration/ccd-match-runtime-v1-20261225`
+- File: `Source/FootballSimCore/Private/FootballSimMatchSubsystem.h`
+- Commit: `548c416b6755267eb97d66f7d607b1576f52f14a`
+- New blob SHA: `a156c6825900c88676041e49bb47b8d58cfd35f9`
+- GitHub fetch-back confirmed the new include is present and the old include is absent.
+- File URL: https://github.com/nguyennhk04work-prog/Football-Simulation-Game/blob/integration/ccd-match-runtime-v1-20261225/Source/FootballSimCore/Private/FootballSimMatchSubsystem.h
+
+### Remaining execution gate
+- The GitHub source correction is IMPLEMENTED and VERIFIED by fetch-back.
+- The owner must fetch/pull this branch update into the local working copy before the next build.
+- Exactly one subsequent Unreal `Development_Editor x64` build attempt is authorized. Inspect the actual log and stop after that attempt.
+- If the error changes or another blocker appears, stop and diagnose; do not make additional source edits or run another build without separate owner approval.
+- This does not authorize merge, branch promotion, unrelated file edits, clean/rebuild, packaging, Editor runtime or acceptance.
+- No successful Unreal build/runtime/acceptance is claimed at this point.
