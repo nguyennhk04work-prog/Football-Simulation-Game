@@ -4451,3 +4451,37 @@ Gate 1B: FAILED — CLOSED. Option A: PLAN ONLY — NOT APPROVED FOR EXECUTION.
 **Option A:** PLAN ONLY — NOT APPROVED FOR EXECUTION.  
 **Option B:** FALLBACK PLAN ONLY.  
 **Option C:** NOT PREFERRED.
+
+
+## Section 184 — Community precedent for VisualStudioTools RulesError and safe interpretation
+
+**Date:** 2026-12-28  
+**Owner:** Project Control  
+**Mode:** Public-source research only. No local changes or remediation authorized.
+
+### New corroborating reports
+
+- Epic Developer Community thread “VisualStudioTools Plugin Not Detected When Installed to Engine” (UE 5.5.4, 2025-11-12) reports the same missing VisualStudioTools type in UE5Rules error when the plugin was installed at Engine scope. The reporter says moving/copying the plugin into the project Plugins directory allowed the build to run.
+- Epic Developer Community thread “vs2022 integration tool error” (2025-04-18; later replies through 2026) reports the same RulesError and discusses both Engine-level vs Project-level placement and removing the VisualStudioTools integration/plugin as possible workarounds. Reports are user experiences, not official diagnosis.
+- A separate UE 5.7 / Visual Studio 2026 discussion (2025-11-27) reports the same error. This shows the error is not unique to the current UE 5.9 installation, but does not prove the same root cause across versions.
+- Microsoft README at the pinned upstream source says the plugin can be installed at Engine or Game-project scope, and recommends Engine scope when multiple projects share an Engine. It also says its source/instructions were tested on UE 4.27 and UE 5.0+, but does not explicitly certify the exact UE 5.9 CL 61469031.
+
+### Interpretation
+
+- These reports support a plausible alternative remediation path: evaluate Project-scope plugin placement so its ModuleRules are discovered in project context rather than relying on the prebuilt Installed Engine Rules Assembly.
+- This is only a hypothesis/possible workaround. Community reports do not prove it is safe for FootballSim, do not prove which rules assembly UBT would load for this project, and do not establish that it preserves the approved project/plugin configuration.
+- It must not be attempted on the live project without a separately approved, isolated-copy test plan. Do not copy/move/delete/disable the Engine plugin, edit FootballSim.uproject, regenerate project files, or launch/build anything under current authorization.
+- This alternative does not replace the Engine-workspace plan; it is a potentially smaller-scope diagnostic/remediation branch that should be compared against Option A before any future execution approval.
+
+### Decision update
+
+- Leading historical hypothesis remains that the Engine-level Microsoft plugin was added after the Installed Engine Rules Assembly was generated and the installed rules assembly was reused. Still not proven for the historical FootballSim build.
+- Project-scope plugin placement is now a documented candidate alternative, not an approved action.
+- Before any implementation, design a disposable project-copy experiment with exact plugin source pin, exact Engine association, plugin descriptor state, and an explicit way to verify which Rules Assembly resolves the class. It must not touch the live FootballSim project or current Engine.
+- Gate 1B remains FAILED/CLOSED. No local checks, plugin movement, project edits, source acquisition, BuildGraph, UBT/UHT, compilation, Editor launch, or FootballSim build is authorized.
+
+**Gate 1B:** FAILED — CLOSED.  
+**Option A:** PLAN ONLY — NOT APPROVED FOR EXECUTION.  
+**Project-scope plugin path:** CANDIDATE ONLY — NOT APPROVED FOR EXECUTION.  
+**Option B:** FALLBACK PLAN ONLY.  
+**Option C:** NOT PREFERRED.
