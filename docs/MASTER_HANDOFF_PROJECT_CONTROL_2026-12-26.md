@@ -4379,3 +4379,36 @@ Before any Engine build is considered, a separately authorized verification pack
 - No local inspection, source acquisition, staging, Engine/Project modification, BuildGraph, UBT/UHT, compilation, or FootballSim Build is authorized.
 
 Gate 1B: FAILED — CLOSED. Option A: PLAN ONLY — NOT APPROVED FOR EXECUTION.
+
+## Section 182 — Option A/B storage feasibility and Microsoft plugin compatibility limits
+
+**Date:** 2026-12-28  
+**Owner:** Project Control  
+**Mode:** Public-documentation research and handoff update only. No local-machine operations.
+
+### Microsoft Visual Studio Tools plugin
+
+- The Microsoft repository README states the plugin is intended for Engine or Game-project source trees, describes building it against an Engine path, placing the built plugin under Engine/Plugins or Project/Plugins, and rebuilding the game project. It describes testing against UE 4.27 and UE 5.0+, but does not certify every UE 5.9 patch/revision or the exact Epic CL 61469031.
+- The README's general Engine-install workflow does not establish that adding the plugin to an already-installed Engine regenerates that Engine's precompiled BuildRules/UE5Rules.dll. This remains distinct from building the plugin binaries and rebuilding a game target.
+- Therefore the Microsoft post-v2.8 fix pin previously identified (eaa20e73d1ba2f5ffa5c32cea063e3213c68ed98) remains a candidate source pin, not a fully certified UE 5.9-compatible release. The narrow BlueprintGraph include correction is not a substitute for the separate Rules Assembly type-presence verification.
+- Public source: Microsoft vc-ue-extensions README, https://github.com/microsoft/vc-ue-extensions (reviewed 2026-12-28).
+
+### Storage feasibility
+
+- Epic UE 5.9 Installed Build documentation confirms this is a substantial packaging workflow: compile the Engine with tools and Editor, run tests, and deploy the Installed Build. The documented script enables multiple target platforms by default; HostPlatformOnly is an available narrowing option. Standalone DDC is enabled by default and can be disabled when not required.
+- Epic documentation does not publish a reliable numeric disk-space estimate for this exact UE 5.9 source revision, plugin pin, Windows-only configuration, and proposed workspace layout.
+- A third-party historical UE5 Installed Build account reports a source workspace growing to roughly 500 GB and output around 200 GB. This is anecdotal, older, and not an authoritative UE 5.9 sizing basis; it must not be presented as the expected size for this project.
+- Session 07 previously reported 102.6 GiB free on F:. This remains user-reported and was not rechecked. The available evidence is insufficient to conclude that Option A fits, and insufficient to prove a precise minimum. Do not create a staging directory or start acquisition/build on the strength of this free-space figure.
+- Option B (source Engine build) does not eliminate the large source/intermediate/build footprint; it avoids packaging a full Installed Build but still requires a substantial Engine source workspace and compilation. No reliable project-specific numeric estimate has been established for either option.
+
+### Decision and next gate
+
+- Option A remains the preferred technical direction only conditionally; Option B remains a fallback, not a low-storage workaround; Option C remains rejected/not preferred.
+- Before any source acquisition or staging, produce a defensible, revision- and target-specific storage budget covering source checkout, intermediates, compiler outputs, DDC, package/output, temporary space, and safety margin. The budget must distinguish authoritative measurements from estimates and must not assume the historical anecdote is a requirement.
+- Also confirm the exact Microsoft plugin source pin is suitable for the pinned Epic UE 5.9 source revision. If compatibility cannot be demonstrated, stop and treat it as an unresolved dependency rather than guessing.
+- No source download, staging folder creation, BuildGraph, UBT/UHT, Engine build, plugin build, project association, FootballSim build, or local inspection is authorized by this section.
+
+**Gate 1B:** FAILED — CLOSED.  
+**Option A:** PLAN ONLY — NOT APPROVED FOR EXECUTION.  
+**Option B:** FALLBACK PLAN ONLY.  
+**Option C:** NOT PREFERRED.
