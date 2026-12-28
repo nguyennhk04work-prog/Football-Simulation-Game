@@ -4412,3 +4412,42 @@ Gate 1B: FAILED — CLOSED. Option A: PLAN ONLY — NOT APPROVED FOR EXECUTION.
 **Option A:** PLAN ONLY — NOT APPROVED FOR EXECUTION.  
 **Option B:** FALLBACK PLAN ONLY.  
 **Option C:** NOT PREFERRED.
+
+
+## Section 183 — Microsoft upstream pin and storage gate reassessment
+
+**Date:** 2026-12-28  
+**Owner:** Project Control  
+**Mode:** Public source/documentation research and handoff update only.
+
+### Microsoft plugin upstream status
+
+- Queried the Microsoft `vc-ue-extensions` public repository at the time of this review. Its protected `main` branch points to `eaa20e73d1ba2f5ffa5c32cea063e3213c68ed98`; GitHub compare reports that same commit as the merge base for `eaa20e73...main`, i.e. no commits ahead of this pin at review time.
+- The commit is the merge of PR #70, titled “Fix VisualStudioTools compilation for UE5.8 target”, dated 2026-09-21. Its signature is GitHub-verified.
+- The Microsoft README at this pin says the plugin source was tested with UE 4.27 and UE 5.0+, and instructs users to build the plugin against an Engine path, install it at Engine or Project scope, and rebuild the game project. It does not explicitly certify UE 5.9 / Epic CL 61469031.
+- The pinned `VisualStudioTools.Build.cs` declares `VisualStudioTools : ModuleRules` and lists `BlueprintGraph` as a private dependency. This supports the source-level structure already reviewed, but does not establish that a specific UE 5.9 compiler/API set successfully builds all plugin code.
+- The candidate pin is therefore the latest public Microsoft upstream state found, and preferable to the v2.8 release tag for evaluation because it contains the UE5.8 include fix. It is still **NOT CERTIFIED** for the exact UE 5.9 Engine revision. No newer upstream commit was available to resolve this uncertainty.
+- Sources: https://github.com/microsoft/vc-ue-extensions/tree/main ; https://github.com/microsoft/vc-ue-extensions/commit/eaa20e73d1ba2f5ffa5c32cea063e3213c68ed98 ; https://github.com/microsoft/vc-ue-extensions/releases/tag/v2.8
+
+### Storage and build-scope reassessment
+
+- Epic UE 5.9 Installed Build documentation confirms the process compiles the Engine, tools and Editor, runs tests, and deploys a standalone package. Its defaults include multiple platform targets and a standalone DDC; options exist to restrict to the host platform and disable DDC. These options can reduce work and output, but do not supply a numeric disk budget.
+- Epic's example Installed Build command itself includes a clean BuildGraph workflow. It is not a narrow repair of one Rules DLL and must be separately authorized.
+- A third-party UE5 Installed Build report describes approximately 500 GB source/workspace growth plus approximately 200 GB output. This is historical anecdotal evidence, not an authoritative estimate for UE 5.9 or this exact Windows-only configuration. It is a strong warning against treating 102.6 GiB free on F: as adequate, but must not be used as an exact forecast.
+- Epic's UE 5.9 source-build documentation explains the source-build workflow but provides no reliable numeric storage estimate for this project. Option B therefore cannot be represented as a guaranteed low-disk alternative to Option A.
+- Epic Launcher installation UI may show required space for selected prebuilt components; that value is not a valid substitute for source-build peak space, intermediate files, BuildGraph workspace, and final package.
+
+### Decision
+
+- Microsoft pin `eaa20e73...`: latest public upstream candidate found; UE 5.9 compatibility remains unverified.
+- Option A: still conditional preferred direction, but **storage feasibility not established**.
+- Option B: fallback only; storage feasibility not established.
+- Option C: direct replacement of the current installed Rules DLL remains not preferred.
+- The reported 102.6 GiB free on F: is not accepted as sufficient. Do not download source, create staging, or start BuildGraph/UBT/UHT/Engine compilation on that basis.
+- Next gate must be a non-destructive, documented capacity plan using exact component selection and a conservative peak-space budget. If no suitable separate volume is available, stop and reassess rather than trying to squeeze the build into F:.
+- No local operations, source acquisition, staging, BuildGraph, UBT/UHT, compilation, project association, or FootballSim build are authorized.
+
+**Gate 1B:** FAILED — CLOSED.  
+**Option A:** PLAN ONLY — NOT APPROVED FOR EXECUTION.  
+**Option B:** FALLBACK PLAN ONLY.  
+**Option C:** NOT PREFERRED.
