@@ -5750,3 +5750,62 @@ Obtain and inspect the actual `OptionD_Preflight_Report.txt` contents. If the re
 **Observed:** two PowerShell `else` errors; script continued; report path printed.  
 **Not yet evidenced:** report values and all local-state conclusions.  
 **Decision:** hold; no gate advancement.
+
+
+## 209. Option D read-only preflight report reviewed — Git identity incomplete; hold remains
+
+**Date:** 2026-12-28  
+**Evidence:** Owner supplied the full text of `OptionD_Preflight_Report.txt` generated at 2026-12-28 16:14:49.5958125 +07:00 on `DESKTOP-10SMUT1` as user `ADMIN`.
+
+### Verified from the supplied report
+
+- Project `F:\Football-Simulation-Game` exists; Engine `F:\UE_5.9` exists.
+- Proposed target `F:\PL_OptionD_Test` did not exist at report time.
+- Project-level `F:\Football-Simulation-Game\Plugins` does not exist.
+- Engine-level `F:\UE_5.9\Engine\Plugins\VisualStudioTools` exists and contains:
+  - `VisualStudioTools.uplugin`
+  - `Source\VisualStudioTools\VisualStudioTools.Build.cs`
+  - `Source\VisualStudioBlueprintDebuggerHelper\VisualStudioBlueprintDebuggerHelper.Build.cs`
+- SHA256 values reported:
+  - `FootballSim.uproject`: `CE52BA34111CB805E6AB7B0278404093B6973101F4FCF598240886D2B8ABAEA8`
+  - `VisualStudioBlueprintDebuggerHelper.Build.cs`: `DC4194E22DA7E61C8AE0D5CFFB6B98610AF47E0F79C4C8577AAF8363F0AC73D2`
+  - `VisualStudioTools.Build.cs`: `10314624E7E7A4088F9053D566C81855F8B2157DD067E6793403F6D14FCFE6F7`
+  - `VisualStudioTools.uplugin`: `3DB122777DE4662A72D85EA5D3279E6EC6F44380D0C64FE94D3FEBA7B5853C4B`
+- Engine `Build.version` exists and reports UE 5.9.0, changelist 61469031, branch `++UE5+Release-5.9`; SHA256 `1965DACF6D9F44B2D72E594DB5DBC3441625F7A8A0EC996FFCA9CA4E90BAE624`.
+- `InstalledBuild.txt` exists and its current report content is exactly `UE_5.9`. This differs from earlier historical notes that recorded `UE5_9`; preserve this discrepancy as unresolved rather than normalizing either value.
+- F: free space: 110,253,936,640 bytes (102.682 GiB); used: 298,446,381,056 bytes.
+- Project recursive inventory: 1,018,852,677 bytes (0.949 GiB), 630 files, zero enumeration errors.
+- Four root-level solution files were found:
+  - `Automation_FootballSim.sln` (53,555 bytes)
+  - `Automation_FootballSim.slnx` (6,491 bytes)
+  - `FootballSim.sln` (252,283 bytes)
+  - `FootballSim.slnx` (21,967 bytes)
+- Report states no copy/directory creation, Project/Engine modification, Git commit/branch modification, VSS operation, Unreal project generation/build, or plugin installation/configuration was performed.
+
+### Incomplete or unresolved evidence
+
+- Every Git query returned `GIT EXECUTABLE NOT FOUND`. Therefore this report does not establish current HEAD, branch, dirty/staged/untracked state, or whether the Project's Git identity matches the previously recorded state.
+- The preflight script's fallback path was `...\TeamFoundation\Git\cmd\git.exe`, while the previously identified executable path was `...\TeamFoundation\Team Explorer\Git\cmd\git.exe`. This is a script path-discovery omission, not evidence that the repository is missing.
+- The report lists solution files but does not inspect their contents, project configuration mappings, or whether they can support a direct target build without project generation.
+- The report hashes relevant plugin descriptors/Build.cs files but does not include their contents, exact plugin source revision, Rules DLL/manifest identity, or full Engine plugin inventory.
+- InstalledBuild marker discrepancy (`UE_5.9` current report vs historical `UE5_9`) remains open and should be rechecked read-only if needed.
+- The reported free space and project size are useful capacity observations only; they do not establish the final copy scope, overhead, verification method, or preservation of every dirty/untracked item.
+
+### Gate decision
+
+- **Read-only preflight: PARTIALLY COMPLETE.**
+- **Gate 0: NOT READY / NOT AUTHORIZED for copy.** Git identity/state and remaining copy-scope/evidence design are not yet established.
+- **Gate 1B: remains FAILED/CLOSED; no retry.**
+- No copy, target creation, plugin acquisition/placement, descriptor edit, project generation, UBT/UHT, BuildGraph, build, Editor/runtime test, VSS operation, or original Project/Engine modification is authorized.
+- The existing solution inventory is promising but does not itself authorize or prove a direct build route.
+- Preserve the original Project and Engine byte-for-byte. Do not use this report to infer that a safe copy has already been made.
+
+### Next controlled action
+
+If further evidence is required, perform only a narrowly scoped read-only Git identity/status check using the exact previously identified Git executable path, and separately reconcile the InstalledBuild marker value without changing it. Then finalize the copy scope, collision policy, copy method, verification manifest, and before/after preservation evidence plan for owner review. Any actual copy still requires explicit owner approval after Gate 0 readiness is established.
+
+### Classification
+
+**Verified:** paths/existence, plugin placement, listed SHA256 values, UE version/changelist, marker text in this report, disk capacity, recursive Project size/count, solution filenames.  
+**Incomplete:** Git state, solution viability, exact Rules assembly state, copy manifest/method, marker discrepancy reconciliation.  
+**Decision:** hold; no gate advancement.
