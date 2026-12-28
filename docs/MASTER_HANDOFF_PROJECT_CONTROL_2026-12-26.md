@@ -6317,3 +6317,25 @@ The owner explicitly approved proceeding from the owner-reported successful Unre
 - No PR merge, draft/status/base change or branch promotion is authorized.
 
 This approval is limited to the above smoke test. Any remediation or broader validation requires a separate owner decision.
+
+
+---
+
+## 224. Owner-reported Editor launch PASS; runtime smoke test blocked by no existing match map (2026-12-28, UTC+7)
+
+**Status: EDITOR LAUNCH USER-REPORTED PASS / RUNTIME SMOKE TEST BLOCKED / NO PROJECT CHANGES.**
+
+During the bounded smoke test authorized in Section 223, the owner reported:
+- The existing `F:\Football-Simulation-Game\FootballSim.uproject` opened normally in Unreal Editor.
+- When asked whether the current Editor view showed a football pitch or match map, the owner answered “không” (no).
+
+### Result and boundary
+- Unreal Editor launch: **USER-REPORTED PASS**.
+- Existing usable match map/setup: **NOT PRESENT IN THE CURRENT EDITOR VIEW / NOT ESTABLISHED**.
+- Runtime smoke test: **BLOCKED / NOT RUN**. No Play test was attempted because the authorized procedure required stopping if no usable match map/setup was present.
+- Gameplay/simulation correctness, packaging, performance and product acceptance: **NOT TESTED / NOT ACCEPTED**.
+
+### Stop action
+Session 01 stopped the smoke test as required. No map was created, no startup map or project setting was changed, and no source/assets/plugins/Engine/Git state was modified. No further local operation is authorized by this result. A separate owner decision is required before any work to identify or prepare a match map/setup.
+
+PR #95 remains governed by its existing state; this section does not authorize or perform any PR metadata change, merge or branch promotion.
