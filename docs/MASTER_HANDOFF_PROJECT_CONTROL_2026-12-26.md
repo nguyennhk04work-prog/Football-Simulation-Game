@@ -5596,3 +5596,19 @@ These are proposal candidates, not approved physical constraints or production t
 - Session 02 contract for save boundaries, offline slot isolation, persistence and migration; Session 04 provenance envelope; Session 03 consumer semantics.
 
 No DDL, SQL type, physical key strategy, index, runtime binding, OVR formula or real-player data is approved by this draft.
+
+
+## Section 207 — Option D read-only preflight execution status (AWAITING OWNER-SIDE OUTPUT)
+
+**Date:** 2026-12-28 (UTC+7)  
+**Owner:** Session 01 — Project Control  
+**Status:** SCRIPT PROVIDED; LOCAL PREFLIGHT NOT EXECUTED OR VERIFIED IN THIS CHAT.
+
+- Session 01 supplied a proposed PowerShell read-only preflight to collect current Project identity/Git state, descriptor and relevant plugin hashes, Engine Build.version/InstalledBuild marker, F: capacity, Option D destination existence, project size, and root solution-file inventory.
+- The owner re-posted the script text but did not provide a PowerShell execution transcript or the generated `OptionD_Preflight_Report.txt`. The re-posted text contains chat-formatting artifacts (literal backslashes/escaped characters and embedded Markdown fences) and must not be assumed executable as pasted.
+- This chat has no access to the owner's local `F:\` filesystem and cannot launch PowerShell on the owner's machine. No local Project/Engine/Git/VSS action was performed by Session 01.
+- No copy, destination creation, plugin acquisition/placement, descriptor edit, project generation, UBT/UHT, BuildGraph, build, Editor/runtime test, or VSS operation is authorized or reported.
+
+**Current decision:** Gate 0 remains **NOT READY / NOT AUTHORIZED** pending a clean script execution and review of its actual output. Script re-posting is not preflight evidence. Gate 1B remains FAILED/CLOSED; no retry.
+
+**Next action:** provide the actual PowerShell report output (or authorize a fresh, cleanly formatted script to be supplied); Session 01 will compare it against Section 206's evidence requirements and issue a Gate 0 readiness recommendation. No execution approval is implied.
