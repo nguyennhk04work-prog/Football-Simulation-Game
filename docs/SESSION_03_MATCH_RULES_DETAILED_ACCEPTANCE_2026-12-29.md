@@ -1028,6 +1028,11 @@ The 2026/27 edition takes effect on 1 July 2026; competitions starting before th
 | ‘Only the captain’ protocol compulsory for all competitions from 1 July 2027 | Law 5 guidelines / IFAB decision | No dedicated case in 75-case set | TRANSITIONAL / FUTURE EFFECTIVE DATE | Not a mandatory 2026/27-season behavior before its stated date. Add LAW26-27-012 as a date-gated configuration test; do not activate early absent approved earlier adoption. |
 | Minimum seven players and exceptions for temporary dismissal / temporary substitution and off-field treatment protocols | Law 3 (current 2026/27 text) | ABN-003, SUB-006, SUB-009 | BASELINE LAW with explicit exceptions | ABN-003 must not apply a naive fixed threshold while an IFAB-stated temporary exception is active. Add LAW26-27-013 to verify threshold plus exceptions and competition consequence. |
 | Law 12 disciplinary text: removed former automatic-caution examples for feigning throw-in, delaying exit for substitution and ordinary excessive restart delay wording; clarified excessive-delay caution cases; no caution for unsuccessful handball attempt to prevent goal when advantage is played | Law 12 | CARD-006, TI-005, SUB-006, ADV-002/004 | BASELINE LAW | Broad cases need explicit current-text negative/positive assertions. LAW26-27-008 covers the handball-advantage sanction; LAW26-27-014 covers delay-of-restart classification and stale-rule rejection. |
+| Competition option: sending-off for covering the mouth while communicating with an opponent in a provocative, derisory or inflammatory manner/situation | Law 12 | CARD / disciplinary cases | COMPETITION OPTION (additional change approved 28 April 2026) | No universal send-off; add LAW26-27-016 and gate by explicit competition adoption. |
+| Competition option: sending-off for leaving the field in protest or instructing/encouraging players to leave in protest at a referee decision (including continuation/restart after review); team official instruction/encouragement also in scope | Law 12 | ABN / disciplinary cases | COMPETITION OPTION (additional change approved 28 April 2026) | No universal send-off; add LAW26-27-015 and gate by explicit competition adoption. |
+| Abandoned match replay default; competition rules/organisers may determine otherwise; team responsible for abandonment due to fewer than seven players will in principle forfeit, subject to competition regulations | Law 7 | ABN-002, ABN-003 | BASELINE LAW with competition override | Existing generic abandonment case needs explicit replay default and responsible-team consequence; add LAW26-27-017. |
+| Multiple substitutions during same stoppage: ten-second exit window measured from the last substitution indicated; safety/security/injury exception | Law 3 / time-limited substitution protocol | SUB-004, SUB-006 | BASELINE LAW after applicable adoption, with stated exceptions | Add LAW26-27-018 to avoid applying the timer independently from each board/signal. |
+| Injury exit exception where injury results from physical offence punished by YC/RC; specified Law 5 cases may remain after assessment/treatment | Law 5 / off-field treatment protocol | SUB-009 | BASELINE LAW with explicit exceptions | Add LAW26-27-019 to prevent universal forced exit/one-minute absence where exception applies. |
 | Cooling-off periods and other continuing trials | IFAB Circular No. 32, “Other matters” | None | TRIAL / NOT A UNIVERSAL RULE | Explicitly out of baseline implementation unless a later approved competition/ruleset adopts a trial. Do not add as universal match rule. |
 
 ### 21.3 Supplemental logical assertion records
@@ -1037,7 +1042,7 @@ The following records close the static coverage gaps identified above. They are 
 #### LAW26-27-001 — Safe covered accessory
 - **Fixture:** Ruleset identifies the 2026/27 edition; player wears a non-dangerous accessory that is safely and securely covered. Include a paired unsafe/uncovered or dangerous case.
 - **Stimulus:** Equipment inspection and referee decision.
-- **PASS:** Safe, securely covered, non-dangerous accessory is not rejected solely because it is an accessory; unsafe/dangerous or inadequately covered item follows the applicable Law 4 decision.
+- **PASS:** Safe, securely covered, non-dangerous accessory is not rejected solely because it is an accessory; a dangerous item must be removed and cannot be made permissible by taping or covering it.
 - **FAIL:** All accessories are categorically rejected, or an unsafe item is accepted without the required assessment.
 - **Evidence:** Ruleset version, equipment classification, safety/cover assessment, decision and player participation state.
 - **BLOCKED:** Safety classification or competition-specific equipment rule is not supplied.
@@ -1118,7 +1123,7 @@ The following records close the static coverage gaps identified above. They are 
 #### LAW26-27-010 — Optional official body-camera evidence
 - **Fixture:** Paired rulesets with body-camera option disabled/enabled; enabled case identifies which match officials are equipped and who controls footage.
 - **Stimulus:** Referee evidence review requests footage.
-- **PASS:** Footage is available only when the competition provides/authorizes it; provenance, official/source identity and access control are retained.
+- **PASS:** Footage is available only when the competition organiser supplies the cameras and controls the footage; provenance and access control are retained. Microphone audio is not used to broadcast VAR communications; appropriate authorities may use footage/sound for disciplinary matters.
 - **FAIL:** The engine assumes every competition has body-camera footage or treats unprovided footage as evidence.
 - **Evidence:** Competition option, equipment assignment, footage provenance, access/decision trace.
 - **BLOCKED:** Competition option or footage controller is undefined.
@@ -1175,3 +1180,50 @@ Official source references:
 - **Evidence:** Exact conduct classification, restart/protocol state, current law version, referee rationale and disciplinary decision.
 - **BLOCKED:** The conduct taxonomy or applicable competition protocol is not defined.
 - **INCONCLUSIVE:** Evidence cannot distinguish excessive delay from ordinary setup time.
+
+
+
+#### LAW26-27-015 — Optional protest walk-off / encouragement sending-off
+- **Fixture:** Competition option explicitly disabled/enabled. Include a player leaving in protest at a referee decision; a player/substitute/team official instructing or encouraging players to leave in protest, including after a decision to continue/restart following review.
+- **Stimulus:** Referee applies the selected Law 12 competition option.
+- **PASS:** When enabled, the defined protest conduct triggers the prescribed sending-off scope, including team-official instruction/encouragement even if players do not leave where the current text so provides. When disabled, the engine does not invent this optional offence, while other independently applicable misconduct laws remain available.
+- **FAIL:** Option is treated as universally enabled/disabled, or the actor scope and conduct are collapsed.
+- **Evidence:** Competition option, actor role, conduct/communication evidence, referee decision and disciplinary state.
+- **BLOCKED:** Competition adoption or actor-role authority is unresolved.
+- **INCONCLUSIVE:** Evidence cannot distinguish protest instruction from unrelated player movement/communication.
+
+#### LAW26-27-016 — Optional provocative mouth-covering sending-off
+- **Fixture:** Competition option enabled/disabled; controlled cases distinguish covering the mouth while communicating with an opponent in a provocative, derisory or inflammatory manner/situation from ordinary communication or unrelated mouth covering.
+- **Stimulus:** Referee evaluates the Law 12 optional sending-off offence.
+- **PASS:** The offence is applied only when the competition has adopted the option and the specified communication/context is established; it is not triggered by mouth covering alone.
+- **FAIL:** Any mouth covering is automatically a sending-off, or the option is ignored when enabled and its conditions are met.
+- **Evidence:** Option flag, participant role, communication context, conduct evidence and disciplinary decision.
+- **BLOCKED:** Competition option or evidence standard is not defined.
+- **INCONCLUSIVE:** Available evidence cannot establish the communication context.
+
+#### LAW26-27-017 — Abandonment replay default and responsible-team consequence
+- **Fixture:** Abandoned match where no competition override is supplied; paired cases where competition regulations specify a different outcome; include a responsible team causing abandonment because it has fewer than seven players.
+- **Stimulus:** Resolve post-abandonment competition outcome.
+- **PASS:** Default disposition is replay unless competition rules/organisers determine otherwise. Where a team is responsible for abandonment because it has fewer than seven players, the team is in principle forfeited subject to competition regulations.
+- **FAIL:** The engine always awards a generic result, always replays despite a valid competition override, or ignores the responsible-team/fewer-than-seven provision.
+- **Evidence:** Abandonment reason, responsible actor/team, player count and exception status, competition regulation and final disposition.
+- **BLOCKED:** Competition abandonment regulation or responsibility finding is unresolved.
+- **INCONCLUSIVE:** Evidence cannot establish responsibility or the relevant player-count state.
+
+#### LAW26-27-018 — Multiple substitutions in one stoppage
+- **Fixture:** Two or more substitutions are signalled during the same stoppage; vary the time the final substitution is indicated and include a safety/security/injury reason preventing timely exit.
+- **Stimulus:** Evaluate the ten-second exit window and substitute-entry restriction.
+- **PASS:** All outgoing players' ten-second exit window is measured from the last substitution indicated in that stoppage. If a player fails to leave within the allowed time without a stated exception, the substitute-entry restriction follows the one-minute running-clock/first-stoppage rule; safety/security/injury exception is handled as specified.
+- **FAIL:** Each outgoing player receives an independent ten-second window from their own signal, or the substitute enters contrary to the protocol.
+- **Evidence:** Substitution signal sequence, last-signal identity/time, restart time, running-clock evidence, exception reason and entry authorization.
+- **BLOCKED:** Authoritative signal/clock ordering or exception classification is unresolved.
+- **INCONCLUSIVE:** The signal sequence or elapsed running-clock evidence is incomplete.
+
+#### LAW26-27-019 — Off-field injury protocol exception
+- **Fixture:** Player receives treatment/assessment or causes play to stop due to injury; paired case where injury results from a physical offence punished by YC/RC, and other Law 5 exceptions that do not require leaving.
+- **Stimulus:** Referee resolves whether the player must leave/remain off for one minute after restart.
+- **PASS:** General one-minute running-clock exit rule is applied where required; the stated physical-offence YC/RC exception and other applicable Law 5 exceptions are not incorrectly forced through the general exit rule.
+- **FAIL:** Every injured player is forced off regardless of exception, or an exception is applied without satisfying its conditions.
+- **Evidence:** Injury cause, offence/sanction, treatment/assessment status, restart and running-clock state, exception basis.
+- **BLOCKED:** Injury/offence classification or clock authority is unresolved.
+- **INCONCLUSIVE:** Available evidence cannot establish whether the exception applies.
