@@ -11,7 +11,7 @@ APPROVED_STATES = {"approved_for_prototype", "imported"}
 def build_catalog(asset_root):
     root = Path(asset_root).resolve()
     records, errors, seen = [], [], {}
-    for metadata_path in sorted(root.rglob("metadata.json")):
+    # Accept both the original directory convention (metadata.json) and the\n    # sidecar convention emitted by write_artwork_sidecar.py (*.metadata.json).\n    metadata_paths = set(root.rglob("metadata.json")) | set(root.rglob("*.metadata.json"))\n    for metadata_path in sorted(metadata_paths):
         try:
             data = json.loads(metadata_path.read_text(encoding="utf-8"))
             asset_id = data["assetId"]

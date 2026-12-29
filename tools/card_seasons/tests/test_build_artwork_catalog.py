@@ -31,6 +31,32 @@ class ArtworkCatalogTests(unittest.TestCase):
             self.assertEqual(catalog["assetCount"], 1)
             self.assertEqual(CATALOG.search_catalog(catalog, subject_id="player-1")[0]["cardVariantId"], "variant-a")
 
+
+    def test_catalog_discovers_sidecars_emitted_by_writer(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            folder = root / "inbox" / "asset-sidecar"
+            folder.mkdir(parents=True)
+            (folder / "player.png").write_bytes(b"image")
+            metadata = {"assetId": "asset-sidecar", "revision": 1, "assetKind": "player_photo",
+                        "subject": {"subjectType": "player", "subjectId": "player-2",
+                                    "seasonProfileId": "profile-b", "cardVariantId": "variant-b"},
+                        "status": "candidate", "file": {"path": "inbox/asset-sidecar/player.png"},
+                        "presentation": {"renditions": ["thumbnail"]}}
+            (folder / "player.png.metadata.json").write_text(json.dumps(metadata))
+            catalog = CATALOG.build_catalog(root)
+            self.assertEqual(catalog["assetCount"], 1)
+            self.assertEqual(catalog["assets"][0]["assetId"], "asset-sidecar")
+            self.assertEqual(catalog["assets"][0]["subjectId"], "player-2")
+
+    def test_catalog_keeps_legacy_metadata_filename_support(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            self.write_asset(root, "asset-legacy", "player-3")
+            catalog = CATALOG.build_catalog(root)
+            self.assertEqual(catalog["assetCount"], 1)
+            self.assertEqual(catalog["assets"][0]["assetId"], "asset-legacy")
+
     def test_resolver_never_selects_candidate(self):
         with tempfile.TemporaryDirectory() as tmp:
             root = Path(tmp)
