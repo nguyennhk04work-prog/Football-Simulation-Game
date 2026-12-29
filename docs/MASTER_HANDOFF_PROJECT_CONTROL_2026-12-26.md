@@ -8326,3 +8326,13 @@ The following PRs were merged only into their declared intermediate feature bran
 - Test coverage includes roster/team validation, deterministic backlog draining, player command motion, gravity/clock advancement, possession acquisition/first-touch event, subnormal positive inverse mass, invalid possession owner, duplicate/unknown player commands and invalid elapsed/input values.
 - This remains a foundational runtime slice, not a complete football simulation: player-player collision, tactical AI, football rules, goals and finite pitch boundaries are explicitly outside scope. Clock/backlog extreme-boundary behavior, multi-substep event sequencing and later-reimpact/collision coverage remain candidates for further hardening. Prototype possession thresholds/mass are not approved gameplay calibration.
 - Standalone C++ CI does not establish gameplay calibration, full simulation acceptance, Unreal build/runtime or product acceptance. Unreal technical HOLD remains absolute; no Unreal build, Play, runtime test, or Unreal source/project/config modification was performed. Career remains DEFERRED.
+
+
+## 302. Resting-ball ground support across fixed steps (2026-12-29)
+
+- PR #167 selectively ported a resting-contact correction to MatchRuntime: when the ball is already supported at the configured pitch ground with near-zero vertical velocity, inward gravity is suppressed for that step; gravity resumes after the ball leaves the support condition.
+- Added a regression spanning consecutive fixed steps and verifies the match clock continues while the ball remains supported. The change does not claim a general persistent-contact solver; it is a narrow guard for the current MatchRuntime/WorldStep integration.
+- PR #167 exact head: `3a5f5ed3fe7e83a3921cf40ba5d4c1c89c7379d4`. Exact-head C++ Simulation Core workflow run **52502396930 SUCCESS**: Ubuntu/GCC Configure, Build and Test PASS; Ubuntu/Clang Configure, Build and Test PASS; Windows/MSVC Configure, Build and Test PASS.
+- GitHub confirmed PR #167 open, exact head unchanged, `mergeable=true`; squash merge succeeded as **58c49ebc1f6a74951c83c5f49ec8224d536c987b**. PR is now CLOSED/MERGED and `main` was verified at that merge commit.
+- The older proposal's inverse-mass reciprocal assignment was deliberately excluded; explicit possession mass remains in use, preserving the subnormal inverse-mass protection integrated with PR #165.
+- This does not establish general CCD/resting-contact acceptance, gameplay calibration, complete match simulation, Unreal build/runtime or product acceptance. Unreal technical HOLD remains absolute; no Unreal build, Play, runtime test or Unreal source/project/config modification was performed. Career remains DEFERRED.
