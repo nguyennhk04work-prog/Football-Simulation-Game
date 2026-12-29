@@ -69,6 +69,8 @@ def generate(metadata_path, asset_root, output_root=None, presets=None, quality=
     asset_id = metadata.get("assetId")
     if not isinstance(asset_id, str) or not asset_id:
         raise ValueError("metadata is missing assetId")
+    if asset_id in {".", ".."} or "/" in asset_id or chr(92) in asset_id:
+        raise ValueError("assetId must be a single safe path component")
     revision = metadata.get("revision", 1)
     if type(revision) is not int or revision < 1:
         raise ValueError("metadata revision must be a positive integer")
@@ -86,19 +88,33 @@ def generate(metadata_path, asset_root, output_root=None, presets=None, quality=
         raise ValueError(f"master image cannot be decoded: {exc}") from exc
     rect, focal = normalized_crop(metadata)
     selected = presets or PRESETS
-    outputs = []
+    if not isinstance(selected, dict) or not selected:
+        raise ValueError("presets must be a non-empty mapping")
+    destinations = []
+    manifest_destination = (output_root / asset_id / f"revision-{revision}" / "rendition_manifest.json").resolve()
     for name, bounds in selected.items():
         if name not in PRESETS:
             raise ValueError(f"unsupported rendition preset: {name}")
+        destination = (output_root / asset_id / f"revision-{revision}" / f"{name}.jpg").resolve()
+        if output_root != destination and output_root not in destination.parents:
+            raise ValueError("rendition output path escapes output root")
+        if destination == source or manifest_destination == source:
+            raise ValueError("rendition output must not overwrite the source image")
+        if destination.exists() or manifest_destination.exists():
+            raise FileExistsError("rendition output or manifest already exists; refusing to overwrite")
+        if not isinstance(bounds, (tuple, list)) or len(bounds) != 2:
+            raise ValueError("rendition dimensions must contain width and height")
         target_width, target_height = bounds
-        if target_width <= 0 or target_height <= 0:
-            raise ValueError("rendition dimensions must be positive")
+        if type(target_width) is not int or type(target_height) is not int or target_width <= 0 or target_height <= 0:
+            raise ValueError("rendition dimensions must be positive integers")
+        destinations.append((name, target_width, target_height, destination))
+    outputs = []
+    for name, target_width, target_height, destination in destinations:
         cropped = crop_to_aspect(master, rect, focal, target_width / target_height)
         # Never upscale beyond the available cropped source pixels.
         scale = min(1.0, target_width / cropped.width, target_height / cropped.height)
         size = (max(1, round(cropped.width * scale)), max(1, round(cropped.height * scale)))
         rendered = cropped.resize(size, Image.Resampling.LANCZOS)
-        destination = output_root / asset_id / f"revision-{revision}" / f"{name}.jpg"
         destination.parent.mkdir(parents=True, exist_ok=True)
         rendered.save(destination, format="JPEG", quality=quality, optimize=False, progressive=False, subsampling=0)
         outputs.append({
@@ -121,7 +137,8 @@ def generate(metadata_path, asset_root, output_root=None, presets=None, quality=
         "renditions": outputs,
     }
     manifest_path = output_root / asset_id / f"revision-{revision}" / "rendition_manifest.json"
-    manifest_path.write_text(json.dumps(manifest, indent=2, ensure_ascii=False) + "\n", encoding="utf-8")
+    with manifest_path.open("x", encoding="utf-8") as stream:
+        stream.write(json.dumps(manifest, indent=2, ensure_ascii=False) + "\n")
     return manifest
 
 
