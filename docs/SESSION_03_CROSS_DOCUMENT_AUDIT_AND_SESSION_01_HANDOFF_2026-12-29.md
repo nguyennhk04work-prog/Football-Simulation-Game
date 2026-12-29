@@ -207,3 +207,10 @@ This closes the prior documentation-only gap identified in S03-DOC-011 §8H for 
 S03-DOC-002 §20 records a static audit of all 75 expanded Match Rules scenarios. Each contains Setup, World State, Evidence, Events, Expected, Forbidden, Telemetry and PASS labels. The new overlay defines per-scenario PASS/FAIL/BLOCKED/INCONCLUSIVE semantics, state-transition checkpoints and competition ruleset applicability gating.
 
 This closes the structural audit and logical verdict/state-transition design work that can be completed independently. It does not constitute legal approval, implementation, CI/runtime execution or acceptance. All 75 scenarios remain PROPOSED / NOT RUN; Session 02/04 and Session 01 ownership boundaries remain intact. Verification is recorded in S03-DOC-011 §8K.
+
+
+## 1S. Adversarial suite assertion records expanded
+
+S03-DOC-005 §5A now contains logical assertion records for all 29 adversarial cases across AI knowledge isolation, action/team coordination, referee/rule integrity and presentation isolation. Each record has source-derived fixture, stimulus, PASS/FAIL oracle and evidence, plus explicit BLOCKED/INCONCLUSIVE handling. Any source case lacking a distinct setup/oracle/evidence statement is left as an explicit owner clarification gap rather than filled with invented semantics.
+
+All 29 remain PROPOSED / NOT RUN. This is documentation/test-design completion only; implementation hooks, owner contracts and runtime evidence remain pending. Verification is recorded in S03-DOC-011 §8L.
