@@ -58,8 +58,14 @@ def main():
     output=a.output or Path(str(a.image)+".metadata.json")
     out=(root/output).resolve() if not output.is_absolute() else output.resolve()
     if not out.is_relative_to(root): p.error("metadata output must stay inside asset root")
+    if out == image: p.error("metadata output must not overwrite the source image")
     out.parent.mkdir(parents=True,exist_ok=True)
-    out.write_text(json.dumps(metadata,indent=2,ensure_ascii=False)+"\n",encoding="utf-8")
+    try:
+        # Exclusive creation prevents reruns from replacing human review decisions.
+        with out.open("x", encoding="utf-8") as stream:
+            stream.write(json.dumps(metadata,indent=2,ensure_ascii=False)+"\n")
+    except FileExistsError:
+        p.error("metadata output already exists; refusing to overwrite existing sidecar")
     print(json.dumps({"status":"candidate_metadata_created","metadata":out.relative_to(root).as_posix(),
                       "imageSha256":metadata["file"]["checksumSha256"],"humanReviewRequired":True,
                       "automaticApproval":False},indent=2))
