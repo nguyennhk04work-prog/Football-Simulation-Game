@@ -7744,3 +7744,35 @@ The integrated baseline is logical/design-level. It does not freeze physical sch
 - No specialist branch merge, rebase, cherry-pick, retarget or PR-state change is authorized.
 
 **Result:** Session 01 has completed the first evidence-backed cross-domain logical integration baseline. Remaining owner-reserved decisions and execution evidence are explicitly isolated in the linked document rather than left as unstructured inter-session questions.
+
+
+## 278. SESSION 01 — CROSS-DOMAIN INTEGRATION CONTRACTS v0.2 (2026-12-29, UTC+7)
+
+**Deliverable:** `docs/SESSION_01_CROSS_DOMAIN_INTEGRATION_CONTRACTS_v0.2_2026-12-29.md`  
+**Commit:** `7a6829c452120e8f55183f02f5794f031ba6e5da`  
+**Fetch-back blob:** `658d2f49283f198493b1540c14bf54a981231097`  
+**Status:** PROPOSED integration working contract; evidence-reconciled, not owner-approved.
+
+### 278.1 Work completed
+1. Deepened the UFDIS-to-PSCIS claim/evidence-to-seasonal-profile-to-match-pinned-input lifecycle, including conflict, authority, identity, missingness, temporal precision and correction treatment.
+2. Defined the safe semantic correction rule: preserve prior evidence/revisions, mark dependent outputs stale, reassess and republish only through the approved gate. The dependency graph and transaction implementation remain unresolved.
+3. Connected the approved nine-group Player DNA taxonomy boundary to AI/perception consumption without inventing child attributes, numeric scales, weights, OVR or defaults.
+4. Expanded the Match Domain Event-to-Presentation read-model contract for duplicate, stale, reordered, corrected, withdrawn and gap conditions; included stable identity/actor binding and replay without simulation rerun.
+5. Added 24 cross-domain verification scenarios INT-001–INT-024. All are test designs and remain NOT_RUN.
+6. Preserved UFDIS operational evidence gates RB-01..RB-03 and the bounded Session 05 artwork staging/filesystem audit scope.
+7. Consolidated owner-reserved decisions and exact stop conditions.
+
+### 278.2 Evidence boundary
+Reconciled S02 handoff blob `aa7278217f64433b63046bc2c2e047edd53d9e27`; S03 handoff blob `7de4a04510884b1cc1acdcc52ef252eee4a8e9f6`; S04 handoff blob `e176f08abcebb11f3e31f99e4de0c6bf0af46805`; S07 handoff blob `f9f7fcef98d41f67fef7cbc8d58f14c2bd90d5b6`; and S05 Master Handoff §§260–274 / PR #125 head `ea254ae29bc536aae3295344891300787a05a88a`.
+
+This was a report-level reconciliation, not a synchronized full-source checkout. Targeted GitHub code-search queries returned no indexed results and therefore were not treated as proof of absence. No tests were executed by this pass. No source implementation, canonical schema, PR state, main branch, or Unreal project was changed.
+
+### 278.3 Status and restrictions
+- UFDIS RB-01 coordinated backup/restore, RB-02 migration/rollback and RB-03 RBAC remain BLOCKED pending execution evidence; all RB items remain proposals, not approved release policy.
+- UFDIS baseline counts (40 test modules/216 method names; 88 attributes; 14 covered/74 uncovered; 0/88 empirical validation) remain historical to PR #93 HEAD, not fresh current-state claims.
+- PSCIS publication, identity adjudication, Player DNA child-field/AI mapping, DEC-02-01..03, IFAB competition applicability, VAR, abandonment/result disposition, camera API, performance budgets and artwork rights/approval remain unresolved at their respective authorities.
+- Session 07 camera package remains incomplete against §214.
+- Unreal technical HOLD remains active; Career remains deferred.
+- No specialist branch merge/rebase/cherry-pick/retarget, PR state change, main write or Unreal operation was performed.
+
+**Result:** v0.2 is the current integrated logical working contract and test-design reference for the next Session 01 evidence audits. It does not constitute implementation, approval, runtime verification or product acceptance.
