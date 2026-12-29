@@ -32,7 +32,6 @@ void validateConfig(const MatchRuntimeConfig& config) {
     }
 }
 
-
 [[nodiscard]] bool ballIsRestingOnGround(const MatchBallState& ball, double groundHeight) {
     const double clearance = ball.sphere.center.z - ball.sphere.radius - groundHeight;
     const double scale = std::max({
@@ -82,8 +81,13 @@ void validateState(const MatchState& state) {
         }
         (void)PlayerMotionSimulator(player.movement);
     }
-    if (state.possession.playerId && !ids.contains(*state.possession.playerId)) {
-        throw std::invalid_argument("possession owner is not in the match roster");
+    if (state.possession.playerId) {
+        const auto ownerId = *state.possession.playerId;
+        const bool ownerExists = std::any_of(state.players.begin(), state.players.end(),
+            [ownerId](const MatchPlayerState& player) { return player.id == ownerId; });
+        if (!ownerExists) {
+            throw std::invalid_argument("possession owner is not in the match roster");
+        }
     }
     if (teamCounts[0] != 11U || teamCounts[1] != 11U) {
         throw std::invalid_argument("match runtime requires 11 players on each of two teams");
