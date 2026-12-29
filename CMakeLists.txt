@@ -13,6 +13,7 @@ add_library(football_sim_core
     Source/FootballSimCore/src/CollisionResponse.cpp
     Source/FootballSimCore/src/BallPlayerContact.cpp
     Source/FootballSimCore/src/BallInteraction.cpp
+    Source/FootballSimCore/src/BallPossession.cpp
     Source/FootballSimCore/src/BallFootAction.cpp
     Source/FootballSimCore/src/WorldStep.cpp
     Source/FootballSimCore/src/MatchCore.cpp
@@ -146,3 +147,13 @@ target_compile_options(binary64_encoder_tests PRIVATE
     $<$<CXX_COMPILER_ID:MSVC>:/W4;/WX>
 )
 add_test(NAME binary64_encoder_tests COMMAND binary64_encoder_tests)
+
+add_executable(ball_possession_tests
+    Tests/FootballSimCore/BallPossessionTests.cpp
+)
+target_link_libraries(ball_possession_tests PRIVATE football_sim_core)
+target_compile_options(ball_possession_tests PRIVATE
+    $<$<CXX_COMPILER_ID:GNU,Clang>:-Wall;-Wextra;-Wpedantic;-Werror>
+    $<$<CXX_COMPILER_ID:MSVC>:/W4;/WX>
+)
+add_test(NAME ball_possession_tests COMMAND ball_possession_tests)
