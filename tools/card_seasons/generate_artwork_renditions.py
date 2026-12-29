@@ -67,8 +67,11 @@ def generate(metadata_path, asset_root, output_root=None, presets=None, quality=
     output_root = Path(output_root).resolve() if output_root else asset_root / "renditions"
     metadata = json.loads(metadata_path.read_text(encoding="utf-8"))
     asset_id = metadata.get("assetId")
-    if not asset_id:
+    if not isinstance(asset_id, str) or not asset_id:
         raise ValueError("metadata is missing assetId")
+    revision = metadata.get("revision", 1)
+    if type(revision) is not int or revision < 1:
+        raise ValueError("metadata revision must be a positive integer")
     source_rel = Path(metadata["file"]["path"])
     source = (asset_root / source_rel).resolve()
     if source != asset_root and asset_root not in source.parents:
@@ -95,7 +98,7 @@ def generate(metadata_path, asset_root, output_root=None, presets=None, quality=
         scale = min(1.0, target_width / cropped.width, target_height / cropped.height)
         size = (max(1, round(cropped.width * scale)), max(1, round(cropped.height * scale)))
         rendered = cropped.resize(size, Image.Resampling.LANCZOS)
-        destination = output_root / asset_id / f"{name}.jpg"
+        destination = output_root / asset_id / f"revision-{revision}" / f"{name}.jpg"
         destination.parent.mkdir(parents=True, exist_ok=True)
         rendered.save(destination, format="JPEG", quality=quality, optimize=False, progressive=False, subsampling=0)
         outputs.append({
@@ -108,6 +111,7 @@ def generate(metadata_path, asset_root, output_root=None, presets=None, quality=
         })
     manifest = {
         "assetId": asset_id,
+        "revision": revision,
         "sourcePath": source.relative_to(asset_root).as_posix(),
         "sourceChecksumSha256": sha256_file(source),
         "sourcePreserved": True,
@@ -116,7 +120,7 @@ def generate(metadata_path, asset_root, output_root=None, presets=None, quality=
         "quality": quality,
         "renditions": outputs,
     }
-    manifest_path = output_root / asset_id / "rendition_manifest.json"
+    manifest_path = output_root / asset_id / f"revision-{revision}" / "rendition_manifest.json"
     manifest_path.write_text(json.dumps(manifest, indent=2, ensure_ascii=False) + "\n", encoding="utf-8")
     return manifest
 
