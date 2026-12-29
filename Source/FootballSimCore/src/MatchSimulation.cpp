@@ -556,6 +556,68 @@ PlayerDecision MatchSimulation::decisionForPlayer(
     return decidePlayerAction(context, perceptionForPlayer(playerId, perceptionConfig));
 }
 
+
+PlayerDecisionExecutionResult MatchSimulation::executePlayerDecision(
+    std::uint64_t playerId,
+    const PlayerPerceptionConfig& perceptionConfig,
+    Vec2 supportPosition,
+    const PlayerDecisionExecutionConfig& executionConfig
+) {
+    if (!std::isfinite(executionConfig.arrivalRadius) ||
+        executionConfig.arrivalRadius < 0.0 ||
+        !std::isfinite(executionConfig.brakingDistance) ||
+        executionConfig.brakingDistance < executionConfig.arrivalRadius) {
+        throw std::invalid_argument("player decision execution distances are invalid");
+    }
+
+    const auto runtime = std::find_if(
+        playerMotion_.begin(), playerMotion_.end(),
+        [&](const PlayerMotionRuntime& value) { return value.playerId == playerId; }
+    );
+    if (runtime == playerMotion_.end()) {
+        throw std::out_of_range("decision execution requires a configured player motion controller");
+    }
+
+    const PlayerDecision decision =
+        decisionForPlayer(playerId, perceptionConfig, supportPosition);
+    const Vec2 displacement{
+        decision.targetPosition.x - runtime->state.position.x,
+        decision.targetPosition.y - runtime->state.position.y
+    };
+    if (!displacement.isFinite()) {
+        throw std::invalid_argument("player decision displacement is not finite");
+    }
+    const double distance = std::hypot(displacement.x, displacement.y);
+    if (!std::isfinite(distance)) {
+        throw std::invalid_argument("player decision target distance overflowed");
+    }
+
+    MovementInput movementInput{};
+    if (distance <= executionConfig.arrivalRadius) {
+        movementInput.brakingIntensity = 1.0;
+    } else {
+        movementInput.desiredHeadingRadians = std::atan2(displacement.y, displacement.x);
+        if (distance <= executionConfig.brakingDistance) {
+            const double brakingRange =
+                executionConfig.brakingDistance - executionConfig.arrivalRadius;
+            movementInput.brakingIntensity = brakingRange > 0.0
+                ? std::clamp(
+                    (executionConfig.brakingDistance - distance) / brakingRange,
+                    0.0, 1.0)
+                : 1.0;
+        } else {
+            const double acceleration = runtime->movement.maxAcceleration;
+            movementInput.requestedAcceleration = {
+                displacement.x / distance * acceleration,
+                displacement.y / distance * acceleration
+            };
+        }
+    }
+
+    setPlayerMovementInput(playerId, movementInput);
+    return {decision, movementInput};
+}
+
 const MatchState& MatchSimulation::matchState() const noexcept {
     return match_.state();
 }

@@ -55,6 +55,17 @@ enum class MatchSimulationTickStatus {
     ProgressInvariantViolation
 };
 
+struct PlayerDecisionExecutionConfig {
+    // Caller-calibrated world-unit distances; no default player scale is assumed.
+    double arrivalRadius{};
+    double brakingDistance{};
+};
+
+struct PlayerDecisionExecutionResult {
+    PlayerDecision decision{};
+    MovementInput movementInput{};
+};
+
 struct BallPossessionEvent {
     // Commit-boundary time from the beginning of the current tick; not exact impact time.
     double timeSeconds{};
@@ -100,6 +111,12 @@ public:
         const PlayerPerceptionConfig& perceptionConfig,
         Vec2 supportPosition
     ) const;
+    [[nodiscard]] PlayerDecisionExecutionResult executePlayerDecision(
+        std::uint64_t playerId,
+        const PlayerPerceptionConfig& perceptionConfig,
+        Vec2 supportPosition,
+        const PlayerDecisionExecutionConfig& executionConfig
+    );
 
 private:
     struct PlayerMotionRuntime {
