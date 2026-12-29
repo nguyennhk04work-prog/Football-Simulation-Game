@@ -222,3 +222,75 @@ Scope and limitations:
 4. Where those dependencies are unresolved, the assertion may be design-specified but must remain BLOCKED for cross-system acceptance.
 
 Result: **independent documentation improvement completed; full assertion-by-assertion conformance audit remains open.** No physical schema, implementation, CI, Unreal build, runtime or acceptance claim is made.
+
+
+## 8G. Row-by-row assertion observability audit — EDI / EVT / XSYS
+
+A static, scenario-by-scenario review was completed against the §6A assertion-completeness gate. The audit checks whether each scenario visibly supplies (a) setup/stimulus, (b) expected and forbidden outcome, (c) concrete evidence/telemetry, and (d) independently evaluable PASS/FAIL/BLOCKED/INCONCLUSIVE conditions and an observation path.
+
+Status legend:
+- **PARTIAL:** useful scenario intent and evidence categories exist, but the case is not yet a §6A-complete assertion record.
+- **BLOCKED dependency:** the cross-system oracle cannot be finalized until the named owner contract/ruleset is supplied.
+- This is documentation status only. None of these rows is an execution verdict.
+
+### EDI-001..012
+
+| Case | Existing observable basis | Main assertion-completeness gap / owner dependency |
+|---|---|---|
+| EDI-001 | Duplicate observation; repeated evidence; KNOW-01/REF-02/EVT-01 | Separate duplicate observation from duplicate authoritative commit; define the collector/application observation and explicit no-extra-effect FAIL oracle. **PARTIAL;** Session 02/04 contracts. |
+| EDI-002 | Repeated committed notification; state application; duplicate receipt | Name the authoritative state delta and per-consumer applied-state evidence; distinguish receipt count from mutation count. **PARTIAL;** Session 02 event/state contract. |
+| EDI-003 | Delayed evidence; historical reference moment; provenance | Identify the legal reference-time evidence and distinguish event, observation, receipt and decision contexts; explicit historical-position FAIL oracle. **PARTIAL/BLOCKED;** Sessions 02/04. |
+| EDI-004 | Reordered related notifications; stale overwrite/restart forbidden | Define the observable consumer state/cursor or reconciliation result without prescribing transport; explicit acceptable defer/reconcile outcomes. **PARTIAL/BLOCKED;** Sessions 02/07. |
+| EDI-005 | Missing predecessor; gap detection; no fabricated event | Specify observable gap/incomplete-state indication and the evidence that proves no fabricated transition occurred. **PARTIAL/BLOCKED;** Sessions 02/07. |
+| EDI-006 | Stale snapshot; score/clock/sanction/restart rollback forbidden | Define compared authoritative base/current state and stale rejection/reconciliation evidence; avoid assuming a version mechanism. **PARTIAL/BLOCKED;** Sessions 02/07. |
+| EDI-007 | Correction after consumer application; original lineage and state reconciliation | Separate original commit, correction authority, effective state delta and consumer acknowledgement; assert one effective reconciliation. **PARTIAL/BLOCKED;** Sessions 02/04/07. |
+| EDI-008 | Correction before original notification; missing lineage/context | Define the observable deferred/unresolved state and later reconciliation proof; distinguish defer from silent discard. **PARTIAL/BLOCKED;** Sessions 02/07. |
+| EDI-009 | Concurrent incident at period boundary; clock/ruleset evidence | Define the competing candidate set and exact legal reference evidence; PASS cannot be fixed until clock and competition policy are known. **PARTIAL/BLOCKED;** Sessions 02/04. |
+| EDI-010 | Overlapping contact/control/offence evidence; incompatible outcomes forbidden | Define which state dimensions are mutually exclusive under the approved model and how distinct incidents remain separately observable. **PARTIAL/BLOCKED;** Sessions 02/04. |
+| EDI-011 | Replay trace with duplicate/delay/reorder; declared replay scope | Identify the authoritative replay comparison output and distinguish delivery-attempt history from reconstructed gameplay history. **PARTIAL/BLOCKED;** Session 02. |
+| EDI-012 | Replay around correction; consumer snapshots; preserved lineage | Define convergence comparison point, correction lineage evidence and divergence verdict within the actual replay guarantee. **PARTIAL/BLOCKED;** Sessions 02/07. |
+
+### EVT-001..012
+
+| Case | Existing observable basis | Main assertion-completeness gap / owner dependency |
+|---|---|---|
+| EVT-001 | Event identity/lineage, application history, before/after state | Define one effective mutation observation per logical cause and a distinct duplicate-receipt diagnostic; **PARTIAL/BLOCKED**, Session 02. |
+| EVT-002 | Evidence provenance, temporal context, candidate/decision history | Separate what referee may later evaluate from what an agent knew at the earlier moment; **PARTIAL/BLOCKED**, Sessions 02/04. |
+| EVT-003 | Causal links, consumer snapshots, reconciliation result | Define an observable non-regression and gap/reconcile outcome without assuming buffering policy; **PARTIAL/BLOCKED**, Sessions 02/07. |
+| EVT-004 | Authoritative state reference, consumer applied-state reference, resync trace | Make stale projection observable and prove simulation state is unchanged by consumer staleness; **PARTIAL/BLOCKED**, Sessions 02/07. |
+| EVT-005 | Original/corrected decision, lineage, state delta, consumer correction | Define authority/reason evidence and assert exactly one effective current state while original remains inspectable; **PARTIAL/BLOCKED**, Sessions 02/04/07. |
+| EVT-006 | Replay manifest, build/ruleset identity, lineage comparison | Define comparison scope and acceptable divergence report; no cross-platform identity assumption; **PARTIAL/BLOCKED**, Session 02. |
+| EVT-007 | Request identity, correction lineage, state assertions | Separate duplicate request receipt from correction execution and assert no second state delta; **PARTIAL/BLOCKED**, Sessions 02/07. |
+| EVT-008 | Consumer before/after projection, correction and resync trace | Define observable superseded/current projection and prove consumer did not originate simulation mutation; **PARTIAL/BLOCKED**, Sessions 02/07. |
+| EVT-009 | Incident identities, causal relations, state deltas, rationale | Need explicit per-incident outcome plus protected-state checks; avoid implicit global lock/order; **PARTIAL/BLOCKED**, Sessions 02/04. |
+| EVT-010 | Shared-state ownership, preconditions, resolution lineage | Define candidate winner/supersession evidence and forbidden simultaneous committed state as explicit oracle; **PARTIAL/BLOCKED**, Sessions 02/04. |
+| EVT-011 | Clock authority, incident evidence, ruleset, period transition | PASS/FAIL depends on law-specific period-end continuation and authoritative clock evidence; **PARTIAL/BLOCKED**, Sessions 02/04. |
+| EVT-012 | Original/corrected state, consumer checkpoints, replay comparison | Define one authoritative post-correction reference and consumer/replay comparison; **PARTIAL/BLOCKED**, Sessions 02/07. |
+
+### XSYS-001..012
+
+| Case | Existing observable basis | Main assertion-completeness gap / owner dependency |
+|---|---|---|
+| XSYS-001 | Observation provenance, scan, candidates, execution, trajectory, possession | Define per-actor admissible Knowledge snapshot and concrete control oracle; scan/visibility tuning remains open. **PARTIAL/BLOCKED**, Sessions 02/05. |
+| XSYS-002 | Contact/control, challenge, candidate incident, rule rationale | Separate control change from offence decision with explicit evidence for both and ruleset-specific foul oracle. **PARTIAL/BLOCKED**, Sessions 02/04. |
+| XSYS-003 | Reference moment, evidence times, candidate, involvement, decision time | Define admissible evidence for involvement and historical position; legal interpretation/ruleset and clock remain dependencies. **PARTIAL/BLOCKED**, Sessions 02/04. |
+| XSYS-004 | Foul evidence, advantage lifecycle, possession, resolution/restart | Define observable criteria for advantage materialization and lawful return to offence; **PARTIAL/BLOCKED**, Sessions 02/04. |
+| XSYS-005 | Message provenance/freshness, roles, action requests/results, possession | Define each participant's Knowledge boundary and evidence of completed physical recovery; DNA/team semantics remain dependent. **PARTIAL/BLOCKED**, Sessions 02/05. |
+| XSYS-006 | Keeper observation, execution, ball control, interaction and rule trace | Define control evidence independently of animation and competition-specific goalkeeper/offence interpretation; **PARTIAL/BLOCKED**, Sessions 02/04/05. |
+| XSYS-007 | Ball crossing/touch evidence, candidate/confirmation, score before/after | Define admissible full-crossing evidence and score commit owner; avoid inferring a sensor or geometry threshold. **PARTIAL/BLOCKED**, Sessions 02/04. |
+| XSYS-008 | Incident lineage, evidence completeness, ruleset, rationale, score/restart | Define the validity dependency between prior offence and goal decision, including unknown/incomplete evidence outcomes. **PARTIAL/BLOCKED**, Sessions 02/04. |
+| XSYS-009 | Award/restart, setup positions, kick outcome, retake rationale | Define applicable encroachment/outcome branch and the evidence needed for each; competition options remain open. **PARTIAL/BLOCKED**, Sessions 02/04. |
+| XSYS-010 | Original/corrected decision, review eligibility, evidence, delta, consumer acknowledgement | Define who authorizes review and exact post-correction state/consumer oracle; **PARTIAL/BLOCKED**, Sessions 01/02/04/07. |
+| XSYS-011 | Clock snapshot, causal ordering, incident reference, ruleset | Define law-specific period-end treatment and reference-time authority; **PARTIAL/BLOCKED**, Sessions 02/04. |
+| XSYS-012 | Event lineage, consumer version/acknowledgement, snapshot/hash, checkpoint | Define supported replay equivalence and consumer convergence evidence; hash is optional only if implementation provides it. **PARTIAL/BLOCKED**, Sessions 02/07. |
+
+### Aggregate result and required next pass
+
+- Cases reviewed: **36/36** (12 EDI + 12 EVT + 12 XSYS).
+- Cases that can be labelled fully §6A-complete from current documents: **0/36**.
+- Cases with meaningful setup/expected-or-forbidden behavior and at least one evidence/telemetry category: **36/36**.
+- Cases still requiring explicit per-assertion PASS/FAIL/BLOCKED/INCONCLUSIVE criteria and concrete observation references: **36/36**.
+- Cross-system acceptance remains blocked wherever the owner contract or competition policy listed above is unresolved.
+
+This does **not** mean 36 scenarios are defective or unusable. It means their current authored form is a scenario-level test design, not yet a fully instantiated assertion record. The next independent improvement is to instantiate §6A assertion records for the highest-value cases using only logical observations already named in the documents, while leaving physical field paths and owner-specific semantics UNRESOLVED. No scenario is promoted to PASS or ACCEPTED.
+
