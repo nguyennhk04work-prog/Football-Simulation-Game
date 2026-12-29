@@ -1,0 +1,6 @@
+"league_code","league_name","season_label","source_record_id","source_url","direct_retrieval_status","usable_club_records","notes"
+"PL","Premier League","2026/27","SRC-PL-CLUBS-202627","https://www.premierleague.com/en/clubs","USABLE_OFFICIAL_CLUB_LIST","20","Cross-check against official PL article; no canonical IDs assigned"
+"LALIGA","LALIGA EA SPORTS","2026/27","SRC-LALIGA-CLUBS-202627","https://www.laliga.com/en-US/laliga-easports/clubs","USABLE_OFFICIAL_CLUB_LIST","20","Official page explicitly labels Teams 2026/27; no canonical IDs assigned"
+"BL","Bundesliga","2026/27","SRC-BL-CLUBS-202627","https://www.bundesliga.com/en/bundesliga/clubs","USABLE_OFFICIAL_CLUB_LIST","18","Official page explicitly labels Clubs 2026-2027; no canonical IDs assigned"
+"SA","Serie A Enilive","2026/27","SRC-SA-CALENDAR-202627","https://images.legaseriea.it/image/private/fl_attachment/prd/blpfycdm1ozusg4otblb.pdf","USABLE_OFFICIAL_CALENDAR_AND_PARTICIPANT_PANEL","20","Official calendar PDF identifies 20 participating clubs; statistics endpoint currently no data"
+"L1","Ligue 1","2026/27","SRC-L1-STANDINGS-202627","https://ligue1.com/en/competitions/ligue1mcdonalds/standings?season=2026","OFFICIAL_ENDPOINT_NO_DATA","0","Direct page response says no data for selected season; do not extract generic footer club logos"

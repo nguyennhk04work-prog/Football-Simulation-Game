@@ -1,0 +1,415 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "urn:football-simulation-game:card-seasons:player-season-profile:1.0.0",
+  "title": "Player Season Profile",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schemaVersion",
+    "profileId",
+    "playerId",
+    "seasonId",
+    "scope",
+    "status",
+    "provenanceBundleId",
+    "dataVersion"
+  ],
+  "properties": {
+    "schemaVersion": {
+      "const": "1.0.0"
+    },
+    "profileId": {
+      "$ref": "#/$defs/id"
+    },
+    "playerId": {
+      "$ref": "#/$defs/id"
+    },
+    "seasonId": {
+      "$ref": "#/$defs/id"
+    },
+    "scope": {
+      "enum": [
+        "season",
+        "competition"
+      ]
+    },
+    "competitionSeasonId": {
+      "$ref": "#/$defs/id"
+    },
+    "parentSeasonProfileId": {
+      "$ref": "#/$defs/id"
+    },
+    "status": {
+      "enum": [
+        "draft",
+        "evidence_review",
+        "approved",
+        "rejected",
+        "superseded"
+      ]
+    },
+    "identity": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "teamContext",
+        "roleLabels"
+      ],
+      "properties": {
+        "teamContext": {
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "teamId",
+              "teamType"
+            ],
+            "properties": {
+              "teamId": {
+                "$ref": "#/$defs/id"
+              },
+              "teamType": {
+                "enum": [
+                  "club",
+                  "national_team"
+                ]
+              },
+              "competitionId": {
+                "$ref": "#/$defs/id"
+              },
+              "validFrom": {
+                "type": "string",
+                "format": "date"
+              },
+              "validTo": {
+                "type": "string",
+                "format": "date"
+              }
+            }
+          }
+        },
+        "primaryPosition": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "roleLabels": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "minLength": 1
+          },
+          "uniqueItems": true
+        }
+      }
+    },
+    "purpose": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "purposeKey",
+        "statement",
+        "strengths",
+        "limitations",
+        "useCases",
+        "counterContexts",
+        "nearestComparisonProfileId"
+      ],
+      "properties": {
+        "purposeKey": {
+          "enum": [
+            "historical_season",
+            "career_phase",
+            "national_team_tournament",
+            "breakthrough",
+            "peak_period",
+            "veteran_or_late_career",
+            "special_role"
+          ]
+        },
+        "statement": {
+          "type": "string",
+          "minLength": 20
+        },
+        "strengths": {
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "$ref": "#/$defs/claim"
+          }
+        },
+        "limitations": {
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "$ref": "#/$defs/claim"
+          }
+        },
+        "useCases": {
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "type": "string",
+            "minLength": 3
+          }
+        },
+        "counterContexts": {
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "type": "string",
+            "minLength": 3
+          }
+        },
+        "nearestComparisonProfileId": {
+          "$ref": "#/$defs/id"
+        }
+      }
+    },
+    "dnaMappings": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "groupKey",
+          "taxonomyVersion",
+          "identityClaim",
+          "behaviorHypothesis",
+          "evidenceRefs",
+          "confidence",
+          "reviewStatus"
+        ],
+        "properties": {
+          "groupKey": {
+            "enum": [
+              "technical",
+              "physical",
+              "cognitive",
+              "attacking",
+              "defensive",
+              "goalkeeping",
+              "ball_interaction",
+              "movement",
+              "form"
+            ]
+          },
+          "taxonomyVersion": {
+            "type": "string",
+            "minLength": 1
+          },
+          "attributeCatalogVersion": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "approvedAttributeKeys": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "uniqueItems": true
+          },
+          "identityClaim": {
+            "type": "string",
+            "minLength": 5
+          },
+          "behaviorHypothesis": {
+            "type": "string",
+            "minLength": 5
+          },
+          "evidenceRefs": {
+            "type": "array",
+            "items": {
+              "$ref": "#/$defs/id"
+            },
+            "minItems": 1
+          },
+          "confidence": {
+            "enum": [
+              "verified",
+              "supported",
+              "provisional",
+              "unavailable",
+              "rejected"
+            ]
+          },
+          "reviewStatus": {
+            "enum": [
+              "draft",
+              "review",
+              "accepted",
+              "rejected"
+            ]
+          },
+          "strengthContext": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "limitationContext": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "counterContext": {
+            "type": [
+              "string",
+              "null"
+            ]
+          }
+        }
+      }
+    },
+    "provenanceBundleId": {
+      "$ref": "#/$defs/id"
+    },
+    "dataVersion": {
+      "type": "integer",
+      "minimum": 1
+    },
+    "createdAt": {
+      "type": "string",
+      "format": "date-time"
+    },
+    "updatedAt": {
+      "type": "string",
+      "format": "date-time"
+    },
+    "overrides": {
+      "$ref": "#/$defs/competitionOverrides"
+    }
+  },
+  "allOf": [
+    {
+      "if": {
+        "properties": {
+          "scope": {
+            "const": "season"
+          }
+        }
+      },
+      "then": {
+        "required": [
+          "identity",
+          "purpose",
+          "dnaMappings"
+        ],
+        "not": {
+          "anyOf": [
+            {
+              "required": [
+                "competitionSeasonId"
+              ]
+            },
+            {
+              "required": [
+                "parentSeasonProfileId"
+              ]
+            },
+            {
+              "required": [
+                "overrides"
+              ]
+            }
+          ]
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "scope": {
+            "const": "competition"
+          }
+        }
+      },
+      "then": {
+        "required": [
+          "competitionSeasonId",
+          "parentSeasonProfileId",
+          "overrides"
+        ],
+        "not": {
+          "anyOf": [
+            {
+              "required": [
+                "identity"
+              ]
+            },
+            {
+              "required": [
+                "purpose"
+              ]
+            },
+            {
+              "required": [
+                "dnaMappings"
+              ]
+            }
+          ]
+        }
+      }
+    }
+  ],
+  "$defs": {
+    "id": {
+      "type": "string",
+      "minLength": 1,
+      "pattern": "^[A-Za-z0-9][A-Za-z0-9._:-]*$"
+    },
+    "claim": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "claim",
+        "evidenceRefs",
+        "confidence"
+      ],
+      "properties": {
+        "claim": {
+          "type": "string",
+          "minLength": 5
+        },
+        "evidenceRefs": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/id"
+          },
+          "minItems": 1
+        },
+        "confidence": {
+          "enum": [
+            "verified",
+            "supported",
+            "provisional",
+            "unavailable",
+            "rejected"
+          ]
+        }
+      }
+    },
+    "competitionOverrides": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "identity": {
+          "$ref": "#/properties/identity"
+        },
+        "purpose": {
+          "$ref": "#/properties/purpose"
+        },
+        "dnaMappings": {
+          "$ref": "#/properties/dnaMappings"
+        }
+      },
+      "minProperties": 1
+    }
+  }
+}

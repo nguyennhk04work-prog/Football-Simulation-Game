@@ -1,0 +1,13 @@
+[
+  {
+    "profileId": "bundle-player-season",
+    "playerId": "player-fixture",
+    "seasonId": "season-fixture",
+    "scope": "season",
+    "purpose": {
+      "strengths": [],
+      "limitations": []
+    },
+    "dnaMappings": []
+  }
+]

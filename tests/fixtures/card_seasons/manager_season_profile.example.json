@@ -1,0 +1,83 @@
+{
+  "$schemaFile": "manager_season_profile.schema.json",
+  "schemaVersion": "1.0.0",
+  "managerSeasonProfileId": "msp-example",
+  "managerId": "manager-example",
+  "seasonId": "season-example",
+  "managerTenureId": "tenure-example",
+  "teamId": "club-example",
+  "scope": "season",
+  "status": "draft",
+  "tacticalIdentity": {
+    "philosophy": "Illustrative tactical philosophy only; no gameplay modifier.",
+    "formations": [
+      "4-3-3"
+    ],
+    "buildUp": {
+      "description": "Illustrative build-up description.",
+      "evidenceRefs": [
+        "evidence-manager-1"
+      ],
+      "confidence": "provisional"
+    },
+    "pressing": {
+      "description": "Illustrative pressing description.",
+      "evidenceRefs": [
+        "evidence-manager-1"
+      ],
+      "confidence": "provisional"
+    },
+    "defensiveBlock": {
+      "description": "Illustrative block description.",
+      "evidenceRefs": [
+        "evidence-manager-1"
+      ],
+      "confidence": "provisional"
+    },
+    "transitions": {
+      "description": "Illustrative transition description.",
+      "evidenceRefs": [
+        "evidence-manager-1"
+      ],
+      "confidence": "provisional"
+    },
+    "organization": {
+      "description": "Illustrative organization description.",
+      "evidenceRefs": [
+        "evidence-manager-1"
+      ],
+      "confidence": "provisional"
+    },
+    "adaptation": {
+      "description": "Illustrative adaptation description.",
+      "evidenceRefs": [
+        "evidence-manager-1"
+      ],
+      "confidence": "provisional"
+    },
+    "strengths": [
+      {
+        "description": "Illustrative strength claim.",
+        "evidenceRefs": [
+          "evidence-manager-1"
+        ],
+        "confidence": "provisional"
+      }
+    ],
+    "vulnerabilities": [
+      {
+        "description": "Illustrative vulnerability claim.",
+        "evidenceRefs": [
+          "evidence-manager-1"
+        ],
+        "confidence": "provisional"
+      }
+    ]
+  },
+  "purpose": "Illustrative manager profile fixture, not a factual managerial assessment.",
+  "evidenceRefs": [
+    "evidence-manager-1"
+  ],
+  "provenanceBundleId": "bundle-manager-example",
+  "dataVersion": 1
+}
