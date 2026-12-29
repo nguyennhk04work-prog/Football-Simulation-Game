@@ -39,6 +39,7 @@ Provide one navigation and traceability point for Session 03 deliverables. This 
 | S03-DOC-013 | `SESSION_03_INTEGRATED_TEST_FIXTURE_AND_EVIDENCE_BUNDLE_STANDARD_2026-12-29.md` | Logical fixture manifest, execution phases, assertion catalogue and evidence bundle template | PROPOSED |
 | S03-DOC-014 | `SESSION_03_EVENT_DELIVERY_ORDERING_CORRECTION_ACCEPTANCE_2026-12-29.md` | 12 logical tests for duplicate, delayed, reordered, stale, concurrent and corrected event delivery/replay | PROPOSED |
 | S03-DOC-015 | `SESSION_03_INTEGRATED_TEST_FIXTURE_AND_EVENT_INTEGRITY_ACCEPTANCE_2026-12-29.md` | Supplemental before/after state assertions and integrated fixture/event integrity acceptance cases EVT-001..012 | PROPOSED |
+| S03-DOC-016 | `SESSION_03_SESSION_02_INTEGRATION_CONTRACT_REVIEW_CHECKLIST_2026-12-29.md` | 19 owner-review questions mapping Session 03 acceptance needs to Session 02 state, event, clock, replay and testability contracts | PROPOSED |
 
 ## 4. Requirements traceability
 
@@ -69,7 +70,8 @@ Provide one navigation and traceability point for Session 03 deliverables. This 
 | Integrated cross-system behavior | DEC-021 / DOC-012 / DOC-002 / DOC-003 | Cross-System Interaction Acceptance §§2–4 | XSYS-001..012 | Sessions 02/04/05/07; Session 01 review |\n| Integrated fixture and evidence quality | DOC-003 / Session 03 acceptance suites | Integrated Test Fixture & Evidence Bundle Standard §§2–7 | STATE/KNOW/AI/REF/EVT/PRES/REP assertions | Session 02 contract mapping; Session 01 adoption |\n| Event delivery/order/correction integrity | DOC-003 / Event Semantics / XSYS | Event Delivery, Ordering & Correction Acceptance §§1–7 | EDI-001..012 | Sessions 02/04/07; Session 01 review |
 | Failure containment and recovery | DOC-003 / DOC-012 | Failure Mode & Recovery §§2–9 | FMR-001..030; FMR-T01..T16 | Sessions 01/02/04/05/07 |
 | Verification evidence quality | Project Control status vocabulary; DOC-003 | Prototype Verification Plan §§2–10 | V0–V5 evidence and exit criteria | Session 01 acceptance authority; subsystem owners |
-| Cross-document consistency | Session 03 deliverable set | Documentation Consistency Audit §§2–7 | Unique scenario ID checks; invariant and dependency review | Session 01 and specialist owner review |\n| Integrated fixture and event integrity | DEC-003 / DOC-003; logical event lifecycle proposal | Integrated Test Fixture & Event Integrity Acceptance §§2–9 | XSYS fixture record; EVT-001..012; state-before/after and correction lineage assertions | Sessions 02/04/05/07; Session 01 review; executable harness evidence |
+| Session 02 integration contract review | DEC-003 / DOC-003; Issues #114; Session 03 acceptance dependencies | Session 02 Integration Contract Review Checklist §§2–7 | S02-S03-01..19 | Session 02 owner response with source/decision references |
+| Cross-document consistency | Session 03 deliverable set | Documentation Consistency Audit §§2–8 | Unique scenario ID checks; invariant and dependency review | Session 01 and specialist owner review |\n| Integrated fixture and event integrity | DEC-003 / DOC-003; logical event lifecycle proposal | Integrated Test Fixture & Event Integrity Acceptance §§2–9 | XSYS fixture record; EVT-001..012; state-before/after and correction lineage assertions | Sessions 02/04/05/07; Session 01 review; executable harness evidence |
 
 ## 5. Event semantic lifecycle
 
