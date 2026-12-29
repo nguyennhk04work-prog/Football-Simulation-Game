@@ -7341,3 +7341,17 @@ Obtain owner decisions D1–D10. Only after the field dictionary/state truth tab
 - PR #120 updated head: `124463d1f5cf6a0fec92f97faee9cbe7f434a71c`; OPEN / DRAFT / NOT MERGED.
 - Latest-head Card Seasons Artwork Validation run #52452604564 completed **SUCCESS** on exact head `124463d1f5cf6a0fec92f97faee9cbe7f434a71c`.
 - Existing revision identity, duplicate-pair, and highest-approved-revision behavior remains in the same PR. No schema, approval policy, identity/rights decision, PSCIS, runtime or Unreal changes.
+
+
+## 259. SESSION 05 — RENDITION OUTPUT OVERWRITE AND PATH SAFETY (2026-12-29)
+
+- Continued audit of the revision-isolated rendition generator in PR #121. Found that rerunning the same asset/revision wrote over existing rendition JPEGs and the manifest; an unsafe `assetId` containing path separators could also escape the intended per-asset output directory.
+- Extended PR #121:
+  - Require `assetId` to be one safe path component.
+  - Preflight every requested rendition path and manifest before writing any rendition; reject path escape, source-image collision, and existing output/manifest.
+  - Use exclusive file creation for rendition images and manifest to prevent overwrite races.
+  - Validate preset mapping and positive integer dimensions before writing.
+  - Add tests that reruns preserve existing rendition/manifest bytes and path-traversal IDs are rejected.
+- PR #121 updated head: `74f73515fff52a83adefb875d23229be5cfec631`; OPEN / DRAFT / NOT MERGED.
+- Latest-head Card Seasons Artwork Validation runs #52453270917 and #52453263103 were QUEUED/IN_PROGRESS at handoff update time; verify exact-head conclusions before claiming success.
+- No crop algorithm, artwork approval, identity, rights, schema, PSCIS, runtime or Unreal behavior changed.
