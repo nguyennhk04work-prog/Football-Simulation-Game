@@ -211,5 +211,37 @@ class ArtworkValidatorTests(unittest.TestCase):
                 self.assertTrue(any(expected in error for error in errors), errors)
 
 
+
+    def test_geometry_rejects_boolean_values_for_all_coordinates(self):
+        from copy import deepcopy
+        cases = [
+            ("focalPoint", "x"), ("focalPoint", "y"),
+            ("cropRect", "x"), ("cropRect", "y"),
+            ("cropRect", "width"), ("cropRect", "height"),
+        ]
+        for group, axis in cases:
+            with self.subTest(group=group, axis=axis):
+                data = deepcopy(self.data)
+                data["composition"][group][axis] = True
+                errors, _ = VALIDATOR.validate(data, self.root)
+                self.assertTrue(any(f"{group}.{axis} must be a finite number" in e for e in errors), errors)
+
+    def test_geometry_rejects_non_finite_values(self):
+        from copy import deepcopy
+        cases = [
+            ("focalPoint", "x", float("nan")),
+            ("focalPoint", "y", float("inf")),
+            ("cropRect", "x", float("-inf")),
+            ("cropRect", "y", float("nan")),
+            ("cropRect", "width", float("inf")),
+            ("cropRect", "height", float("nan")),
+        ]
+        for group, axis, value in cases:
+            with self.subTest(group=group, axis=axis, value=value):
+                data = deepcopy(self.data)
+                data["composition"][group][axis] = value
+                errors, _ = VALIDATOR.validate(data, self.root)
+                self.assertTrue(any(f"{group}.{axis} must be a finite number" in e for e in errors), errors)
+
 if __name__ == "__main__":
     unittest.main()
