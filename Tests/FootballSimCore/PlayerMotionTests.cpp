@@ -194,6 +194,35 @@ void testInvalidInputsAreRejected() {
     }, "non-finite desired heading is rejected");
 }
 
+
+void testHeadingRelativeAccelerationIsOptIn() {
+    constexpr double halfPi = 1.57079632679489661923;
+    const PlayerMotionSimulator simulator({10.0, 20.0, 0.0, 0.0, true});
+    const auto next = simulator.step(
+        {{0.0, 0.0}, {0.0, 0.0}, halfPi},
+        {{2.0, 0.0}},
+        0.5
+    );
+    expectNear(next.velocity.x, 0.0, "heading-relative forward acceleration has no world-x component at pi/2");
+    expectNear(next.velocity.y, 1.0, "heading-relative forward acceleration follows player heading");
+}
+
+void testNaturalDecelerationIsConfigurableAndCannotReverse() {
+    const PlayerMotionSimulator simulator({0.0, 20.0, 0.0, 0.0, false, 2.0});
+    const auto slowed = simulator.step(
+        {{0.0, 0.0}, {3.0, 4.0}},
+        {},
+        0.5
+    );
+    expectNear(slowed.velocity.length(), 4.0, "natural deceleration reduces speed by rate times dt");
+    const auto stopped = simulator.step(
+        {{0.0, 0.0}, {0.5, 0.0}},
+        {},
+        1.0
+    );
+    expectNear(stopped.velocity.length(), 0.0, "natural deceleration clamps speed at zero");
+}
+
 }  // namespace
 
 int main() {
@@ -209,6 +238,8 @@ int main() {
     testHeadingUsesShortestAngularPath();
     testHeadingRespectsTurnRateLimit();
     testHeadingRemainsWhenNoTargetIsProvided();
+    testHeadingRelativeAccelerationIsOptIn();
+    testNaturalDecelerationIsConfigurableAndCannotReverse();
     testInvalidInputsAreRejected();
 
     if (failures != 0) {
