@@ -74,6 +74,52 @@ class ArtworkDiscoveryTests(unittest.TestCase):
     def test_slug_is_stable_and_safe(self):
         self.assertEqual(DISCOVERY.slug("../Lionel Messi"), "lionel-messi")
 
+    def test_rerun_preserves_existing_reviewed_candidate(self):
+        import json
+        with tempfile.TemporaryDirectory() as tmp:
+            def fake_commons(query, limit):
+                return [{
+                    "provider": "wikimedia_commons",
+                    "title": "Lionel Messi 2011",
+                    "pageUrl": "https://commons.wikimedia.org/wiki/File:X",
+                    "imageUrl": "https://upload.wikimedia.org/review-preservation.jpg",
+                    "width": 120, "height": 180, "photographer": None,
+                    "license": "CC", "description": "Barcelona"
+                }]
+            def fake_download(url, path):
+                path.parent.mkdir(parents=True, exist_ok=True)
+                path.write_bytes(b"fake-image")
+                return {"format": "jpeg", "extension": ".jpg", "width": 120, "height": 180,
+                        "sha256": "a" * 64, "bytes": 10}
+            original = DISCOVERY.download_image
+            DISCOVERY.download_image = fake_download
+            try:
+                first = DISCOVERY.discover("Lionel Messi", "player-messi", "2011", "LEG",
+                                           Path(tmp), providers=("commons",),
+                                           commons_fn=fake_commons, openverse_fn=lambda q, n: [])
+                metadata_path = Path(first["staged"][0]["metadata"])
+                image_path = Path(first["staged"][0]["path"])
+                metadata = json.loads(metadata_path.read_text())
+                metadata["status"] = "reviewed"
+                metadata["validation"]["sourceIdentityReviewed"] = True
+                metadata["validation"]["reviewNotes"] = "Human review record"
+                metadata_path.write_text(json.dumps(metadata))
+                image_before = (Path(tmp) / image_path).read_bytes()
+
+                second = DISCOVERY.discover("Lionel Messi", "player-messi", "2011", "LEG",
+                                            Path(tmp), providers=("commons",),
+                                            commons_fn=fake_commons, openverse_fn=lambda q, n: [])
+            finally:
+                DISCOVERY.download_image = original
+
+            preserved = json.loads(metadata_path.read_text())
+            self.assertEqual(second["staged"], [])
+            self.assertEqual(len(second["skippedExisting"]), 1)
+            self.assertEqual(preserved["status"], "reviewed")
+            self.assertTrue(preserved["validation"]["sourceIdentityReviewed"])
+            self.assertEqual(preserved["validation"]["reviewNotes"], "Human review record")
+            self.assertEqual((Path(tmp) / image_path).read_bytes(), image_before)
+
 
 if __name__ == "__main__":
     unittest.main()
