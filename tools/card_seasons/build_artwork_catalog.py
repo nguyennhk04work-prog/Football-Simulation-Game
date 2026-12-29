@@ -45,7 +45,7 @@ def build_catalog(asset_root):
         except Exception as exc:
             errors.append({"path": str(metadata_path), "error": str(exc)})
     records.sort(key=lambda item: (item["subjectType"] or "", item["subjectId"] or "",
-                                  item["cardVariantId"] or "", item["assetId"]))
+                                  item["cardVariantId"] or "", item["assetId"], item["revision"]))
     return {"catalogVersion": "1.0.0", "assetRoot": ".", "assetCount": len(records),
             "errorCount": len(errors), "assets": records, "errors": errors}
 
