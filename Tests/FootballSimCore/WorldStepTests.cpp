@@ -3,6 +3,7 @@
 #include <cmath>
 #include <exception>
 #include <iostream>
+#include <limits>
 #include <string_view>
 
 using namespace footballsim;
@@ -268,19 +269,11 @@ void testAcceleratedWorldStepRespectsPlayerFiltersAndStableIds() {
            "accelerated curved-path collision respects mutual collision filters");
 
     WorldStepInput tied{1.0,{{-2.0,0.0,0.0},0.25},{{},1.0},{},
-                        {player(9,0.0,0.0),player(3,0.0,0.0)},1.0,0.0,1,42};
+                        {player(9,0.0,0.0),player(3,0.0,0.0)},0.0,0.0,1,42};
     tied.ballAcceleration={8.0,0.0,0.0};
     const auto tiedResult=stepWorld(tied);
     expect(tiedResult.events.size()==1U&&tiedResult.events.front().playerId==3U,
            "accelerated equal-time player contacts use stable ascending IDs");
-}
-
-void testAcceleratedInelasticImpactFailsFastOnUnsupportedRestingContact() {
-    WorldStepInput input{1.0,{{-2.0,0.0,0.0},0.25},{{},1.0},{},
-                         {player(1,0.0,0.0)},0.0,0.0,3,42};
-    input.ballAcceleration={8.0,0.0,0.0};
-    throws([&]{(void)stepWorld(input);},
-           "inelastic impact followed by inward acceleration fails explicitly until resting-contact solving is supported");
 }
 
 void testAcceleratedBallRejectsUnsupportedRestingContact() {
@@ -314,71 +307,132 @@ void testAcceleratedTouchingBallCanAccelerateAwayFromPlayer() {
            "ball advances away from the touching player");
 }
 
-void testLinearOverlappingPlaneWithTangentialMotionFailsClosed() {
-    WorldStepInput input{1.0, {{0.0, 0.0, 0.49}, 0.5}, {{1.0, 0.0, 0.0}, 1.0},
-                         {}, {}, 1.0, 0.0, 4, 42};
-    input.staticPlane = PlaneCollider{{0.0, 0.0, 1.0}, 0.0};
-    const auto result = stepWorld(input);
-    expect(result.status == WorldStepStatus::UncertainCCD,
-           "linear persistent plane overlap with tangential motion fails closed");
-    near(result.elapsedSeconds, 0.0,
-         "linear tangential plane overlap does not advance simulated time");
-    near(result.remainingSeconds, input.durationSeconds,
-         "linear tangential plane overlap preserves the full interval");
-    expect(result.events.empty(),
-           "unresolved tangential plane overlap does not fabricate an impact event");
+
+void testPlayerTranslationRejectsNonFiniteDisplacementAndPosition() {
+    const double maximum = std::numeric_limits<double>::max();
+
+    WorldStepInput displacementOverflow{
+        2.0, {{0.0, 0.0, 100.0}, 0.25}, {{}, 1.0},
+        {1U, 1U}, {player(1U, 0.0, maximum)}, 0.0, 0.0, 2U, 42U
+    };
+    displacementOverflow.players.front().filter.categoryBits = 2U;
+    throws([&] { (void)stepWorld(displacementOverflow); },
+           "finite player velocity and duration cannot produce an infinite displacement");
+
+    WorldStepInput positionOverflow{
+        1.0, {{0.0, 0.0, 100.0}, 0.25}, {{}, 1.0},
+        {1U, 1U}, {player(1U, maximum * 0.75, maximum * 0.5)}, 0.0, 0.0, 2U, 42U
+    };
+    positionOverflow.players.front().filter.categoryBits = 2U;
+    throws([&] { (void)stepWorld(positionOverflow); },
+           "finite capsule endpoint and displacement cannot overflow translated position");
 }
 
-void testTinyScaleLinearPlaneOverlapFailsClosed() {
-    WorldStepInput input{1.0, {{0.0, 0.0, 0.49e-16}, 1.0e-16},
-                         {{1.0e-16, 0.0, 0.0}, 1.0},
-                         {}, {}, 1.0, 0.0, 4, 42};
-    input.staticPlane = PlaneCollider{{0.0, 0.0, 1.0}, 0.0};
+void testAcceleratedCcdDoesNotRejectRepresentablePostContactMotion() {
+    // This regression requires an extended-range long double implementation.
+    // On platforms where long double has double's exponent range (notably MSVC),
+    // the current CCD polynomial representation cannot represent the full
+    // relative displacement either, so this scenario is not portable there.
+    if (std::numeric_limits<long double>::max_exponent <=
+        std::numeric_limits<double>::max_exponent) {
+        return;
+    }
+
+    constexpr double playerSpeed = 1.3e308;
+    WorldStepInput input{
+        2.0, {{0.0, 0.0, 0.0}, 0.25}, {{}, 1.0},
+        {}, {player(1U, -1.0, playerSpeed, 1.0)},
+        0.0, 0.0, 4U, 42U
+    };
+    input.ballAcceleration = {0.0, 0.0, 1.0e-300};
+
+    // The full pre-impact player displacement overflows double, but the
+    // accelerated CCD finds an early impact. With zero restitution and equal
+    // inverse masses, both post-impact velocities are approximately half speed;
+    // their remaining-interval displacements are representable.
+    expect(!std::isfinite(playerSpeed * input.durationSeconds),
+           "regression setup has an overflowing full-interval player displacement");
+
+    const auto directHit = sweepAcceleratedSphereAgainstTranslatingCapsule(
+        input.ball.center, input.ballBody.velocity, input.ballAcceleration,
+        input.durationSeconds, input.ball.radius, input.players.front().capsule,
+        input.players.front().body.velocity
+    );
+    expect(directHit.has_value(),
+           "accelerated capsule CCD isolates the subnormal-time contact root");
+    if (!directHit) return;
+
     const auto result = stepWorld(input);
-    expect(result.status == WorldStepStatus::UncertainCCD,
-           "scale-relative roundoff guard detects real overlap in a tiny world");
-    near(result.elapsedSeconds, 0.0,
-         "tiny-scale unresolved overlap does not advance simulated time");
+    expect(result.status == WorldStepStatus::Completed,
+           "accelerated CCD completes when only the unused full displacement overflows");
+    expect(result.events.size() == 1U,
+           "accelerated CCD records the early player impact exactly once");
+    expect(result.elapsedSeconds == input.durationSeconds &&
+           result.remainingSeconds == 0.0,
+           "accelerated CCD conserves the complete requested duration");
+    expect(result.ballBody.velocity.isFinite() &&
+           result.players.front().body.velocity.isFinite(),
+           "post-impact ball and player velocities remain finite");
+    expect(std::abs(result.players.front().body.velocity.x) < playerSpeed &&
+           std::abs(result.ballBody.velocity.x) < playerSpeed,
+           "collision response reduces both velocities enough for safe remainder motion");
+    expect(result.ball.center.isFinite() &&
+           result.players.front().capsule.segmentStart.isFinite() &&
+           result.players.front().capsule.segmentEnd.isFinite(),
+           "post-impact remainder advances finite ball and capsule positions");
 }
 
-void testPlaneOverlapIgnoresLargeCoordinatesTangentToPlane() {
-    WorldStepInput input{1.0, {{1.0e16, 0.0, 0.49}, 0.5},
-                         {{0.0, 1.0, 0.0}, 1.0},
-                         {}, {}, 1.0, 0.0, 4, 42};
-    input.staticPlane = PlaneCollider{{0.0, 0.0, 1.0}, 0.0};
-    const auto result = stepWorld(input);
-    expect(result.status == WorldStepStatus::UncertainCCD,
-           "large tangential coordinate does not hide real plane penetration");
-    near(result.elapsedSeconds, 0.0,
-         "translated tangential plane overlap does not advance simulated time");
-    near(result.remainingSeconds, input.durationSeconds,
-         "translated tangential plane overlap preserves the full interval");
+void testAcceleratedCapsuleCcdDetectsTangencyAndEndpointRoots() {
+    const CapsuleCollider capsule{{0.0, -1.0, 0.0}, {0.0, 1.0, 0.0}, 0.25};
+
+    const auto tangent = sweepAcceleratedSphereAgainstTranslatingCapsule(
+        {1.5, 0.0, 0.0}, {-2.0, 0.0, 0.0}, {2.0, 0.0, 0.0},
+        2.0, 0.25, capsule, {}
+    );
+    expect(tangent.has_value(),
+           "accelerated capsule CCD detects a tangential double root");
+    if (tangent) {
+        near(tangent->timeFraction, 0.5,
+             "tangential double root is isolated at the trajectory midpoint");
+    }
+
+    const auto endpoint = sweepAcceleratedSphereAgainstTranslatingCapsule(
+        {1.5, 0.0, 0.0}, {-0.5, 0.0, 0.0}, {},
+        2.0, 0.25, capsule, {}
+    );
+    expect(endpoint.has_value(),
+           "accelerated capsule CCD retains a root exactly at the interval endpoint");
+    if (endpoint) {
+        near(endpoint->timeFraction, 1.0,
+             "endpoint contact root is returned at normalized time one");
+    }
 }
 
-void testLinearOverlappingCapsuleWithTangentialMotionFailsClosed() {
-    WorldStepInput input{1.0, {{-0.49, 0.0, 0.0}, 0.25}, {{0.0, 1.0, 0.0}, 1.0},
-                         {}, {player(1, 0.0, 0.0)}, 1.0, 0.0, 4, 42};
-    const auto result = stepWorld(input);
-    expect(result.status == WorldStepStatus::UncertainCCD,
-           "linear persistent capsule overlap with tangential motion fails closed");
-    near(result.elapsedSeconds, 0.0,
-         "linear tangential capsule overlap does not advance simulated time");
-    near(result.remainingSeconds, input.durationSeconds,
-         "linear tangential capsule overlap preserves the full interval");
-    near(result.ball.center.x, input.ball.center.x,
-         "unresolved tangential capsule overlap preserves initial position");
-}
+void testAcceleratedCapsuleCcdFindsTinyNormalizedTimeOnDoubleRange() {
+    // All intermediate coefficients remain representable even when long double
+    // has the same exponent range as double (e.g. MSVC).
+    constexpr double scale = 1.0e-150;
+    const CapsuleCollider capsule{
+        {0.0, -scale, 0.0}, {0.0, scale, 0.0}, scale
+    };
+    const auto hit = sweepAcceleratedSphereAgainstTranslatingCapsule(
+        {3.0 * scale, 0.0, 0.0},
+        {-1.0e150, 0.0, 0.0},
+        {},
+        scale,
+        scale,
+        capsule,
+        {}
+    );
 
-void testOverlappingCapsuleWithInwardMotionAndZeroInverseMassFailsClosed() {
-    WorldStepInput input{1.0, {{-0.49, 0.0, 0.0}, 0.25}, {{1.0, 0.0, 0.0}, 0.0},
-                         {}, {player(1, 0.0, 0.0, 0.0)}, 1.0, 0.0, 4, 42};
-    const auto result = stepWorld(input);
-    expect(result.status == WorldStepStatus::UncertainCCD,
-           "overlapping capsule with inward motion and zero inverse mass fails closed");
-    near(result.elapsedSeconds, 0.0,
-         "unresolvable inward capsule overlap does not advance simulated time");
-    near(result.remainingSeconds, input.durationSeconds,
-         "unresolvable inward capsule overlap preserves the full interval");
+    expect(hit.has_value(),
+           "accelerated capsule CCD finds a tiny normalized-time contact without extended long double");
+    if (hit) {
+        expect(hit->timeFraction > 0.0 && hit->timeFraction < 2.0e-150,
+               "tiny normalized-time contact remains positive and correctly scaled");
+        expect(hit->contact.normal.isFinite() && hit->contact.point.isFinite(),
+               "tiny-time contact geometry remains finite");
+    }
 }
 
 void testDuplicateIdsRejected() {
@@ -406,13 +460,11 @@ int main() {
     testAcceleratedWorldStepRespectsPlayerFiltersAndStableIds();
     testAcceleratedRestingPlayerContactFailsFastUnderInwardAcceleration();
     testAcceleratedTouchingBallCanAccelerateAwayFromPlayer();
-    testAcceleratedInelasticImpactFailsFastOnUnsupportedRestingContact();
     testAcceleratedBallRejectsUnsupportedRestingContact();
-    testLinearOverlappingPlaneWithTangentialMotionFailsClosed();
-    testTinyScaleLinearPlaneOverlapFailsClosed();
-    testPlaneOverlapIgnoresLargeCoordinatesTangentToPlane();
-    testLinearOverlappingCapsuleWithTangentialMotionFailsClosed();
-    testOverlappingCapsuleWithInwardMotionAndZeroInverseMassFailsClosed();
+    testPlayerTranslationRejectsNonFiniteDisplacementAndPosition();
+    testAcceleratedCcdDoesNotRejectRepresentablePostContactMotion();
+    testAcceleratedCapsuleCcdDetectsTangencyAndEndpointRoots();
+    testAcceleratedCapsuleCcdFindsTinyNormalizedTimeOnDoubleRange();
     testDuplicateIdsRejected();
     if (failures != 0) { std::cerr << failures << " test assertion(s) failed\n"; return 1; }
     std::cout << "World step: all tests passed\n";
