@@ -517,10 +517,67 @@ void testCoupledSupportRejectsNoEffectiveMassAndConflictingTargetState() {
            "features sharing a target must agree on external acceleration snapshot");
 }
 
+
+void testMultiBodyImpactConservesClosedSystemMomentumAndDissipatesEnergy() {
+    const CollisionBodyState ball{{-3.0, -4.0, 2.0}, 0.5}; // mass = 2 kg
+    const auto xTarget = constraint(101U, {1.0, 0.0, 0.0}, {}, 1.0); // mass = 1 kg
+    const auto yTarget = constraint(202U, {0.0, 1.0, 0.0}, {}, 0.5); // mass = 2 kg
+    const std::vector<NormalManifoldConstraint> contacts{xTarget, yTarget};
+
+    const auto result = solveNormalImpactManifold(ball, contacts, 0.0, 16U, 1e-10);
+    expect(result.status == ManifoldSolveStatus::Converged,
+           "orthogonal two-target dynamic impact manifold converges");
+    expect(result.targetVelocities.size() == 2U &&
+               result.accumulatedNormalImpulses.size() == 2U,
+           "multi-body result returns one velocity and impulse per target contact");
+    if (result.targetVelocities.size() != 2U ||
+        result.accumulatedNormalImpulses.size() != 2U) return;
+
+    const double beforeMomentumX = 2.0 * ball.velocity.x;
+    const double beforeMomentumY = 2.0 * ball.velocity.y;
+    const double beforeMomentumZ = 2.0 * ball.velocity.z;
+    const double afterMomentumX = 2.0 * result.ballVelocity.x +
+                                  1.0 * result.targetVelocities[0].x +
+                                  2.0 * result.targetVelocities[1].x;
+    const double afterMomentumY = 2.0 * result.ballVelocity.y +
+                                  1.0 * result.targetVelocities[0].y +
+                                  2.0 * result.targetVelocities[1].y;
+    const double afterMomentumZ = 2.0 * result.ballVelocity.z +
+                                  1.0 * result.targetVelocities[0].z +
+                                  2.0 * result.targetVelocities[1].z;
+    expect(close(afterMomentumX, beforeMomentumX),
+           "closed ball-plus-two-target system conserves x momentum");
+    expect(close(afterMomentumY, beforeMomentumY),
+           "closed ball-plus-two-target system conserves y momentum");
+    expect(close(afterMomentumZ, beforeMomentumZ),
+           "closed ball-plus-two-target system conserves z momentum");
+
+    const double energyBefore =
+        0.5 * 2.0 * (ball.velocity.x * ball.velocity.x +
+                     ball.velocity.y * ball.velocity.y +
+                     ball.velocity.z * ball.velocity.z);
+    const double energyAfter =
+        0.5 * 2.0 * (result.ballVelocity.x * result.ballVelocity.x +
+                     result.ballVelocity.y * result.ballVelocity.y +
+                     result.ballVelocity.z * result.ballVelocity.z) +
+        0.5 * 1.0 * (result.targetVelocities[0].x * result.targetVelocities[0].x +
+                     result.targetVelocities[0].y * result.targetVelocities[0].y +
+                     result.targetVelocities[0].z * result.targetVelocities[0].z) +
+        0.5 * 2.0 * (result.targetVelocities[1].x * result.targetVelocities[1].x +
+                     result.targetVelocities[1].y * result.targetVelocities[1].y +
+                     result.targetVelocities[1].z * result.targetVelocities[1].z);
+    expect(energyAfter <= energyBefore + 1e-9,
+           "zero-restitution closed multi-body impact does not create kinetic energy");
+    expect(result.accumulatedNormalImpulses[0] >= 0.0 &&
+               result.accumulatedNormalImpulses[1] >= 0.0,
+           "unilateral manifold impulses remain non-negative");
+}
+
 }  // namespace
 
 int main() {
     testOrthogonalImpactContactsConverge();
+    testMultiBodyImpactConservesClosedSystemMomentumAndDissipatesEnergy();
     testImpactRestitutionIsAppliedOnce();
     testDynamicTargetReceivesOppositeImpulse();
     testInputPermutationDoesNotChangeSolution();
