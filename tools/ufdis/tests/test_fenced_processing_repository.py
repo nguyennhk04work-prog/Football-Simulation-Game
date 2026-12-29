@@ -128,6 +128,40 @@ class FencedProcessingRepositoryTests(unittest.TestCase):
                 count = db.execute("SELECT COUNT(*) FROM ufdis_review_events").fetchone()[0]
             self.assertEqual(count, 1)
 
+    def test_exact_review_retry_remains_replayable_after_stage_completion(self):
+        with tempfile.TemporaryDirectory() as root:
+            path = str(Path(root) / "shared.sqlite")
+            self._schema(path)
+            clock = FakeClock()
+            leases = SQLiteProcessingLeaseStore(path, clock=clock)
+            repo = FencedProcessingRepository(leases, path, path)
+            with sqlite3.connect(path) as db:
+                db.execute("""INSERT INTO ufdis_processing_lifecycle
+                    VALUES('RUN-REVIEW-DONE','review_completed','["A1"]','{}','t0','t1')""")
+                db.execute("""INSERT INTO ufdis_parse_artifacts
+                    VALUES('A1','digest','/tmp/a1','published','t0')""")
+                db.execute("INSERT INTO ufdis_review_queue VALUES('Q-DONE','A1')")
+                # Simulate the durable event whose acknowledgement was lost.
+                db.execute("""ALTER TABLE ufdis_review_events
+                    ADD COLUMN idempotency_key TEXT""")
+                db.execute("""INSERT INTO ufdis_review_events
+                    (queue_item_id,reviewer_id,disposition,note,recorded_at,idempotency_key)
+                    VALUES('Q-DONE','alice','needs_more_evidence','check source','t1','review-op-done')""")
+            lease = leases._acquire("RUN-REVIEW-DONE", "reviewer:alice", 30)
+            replay = repo.record_human_review_event(
+                lease, queue_item_id="Q-DONE", reviewer_id="alice",
+                disposition="needs_more_evidence", note="check source",
+                idempotency_key="review-op-done", now="t2")
+            self.assertEqual(replay, 1)
+            with self.assertRaisesRegex(RuntimeError, "run_not_waiting_for_review"):
+                repo.record_human_review_event(
+                    lease, queue_item_id="Q-DONE", reviewer_id="alice",
+                    disposition="not_actionable", note="new decision",
+                    idempotency_key="new-review-op", now="t3")
+            with sqlite3.connect(path) as db:
+                count = db.execute("SELECT COUNT(*) FROM ufdis_review_events").fetchone()[0]
+            self.assertEqual(count, 1)
+
     def test_process_crash_after_review_commit_retries_without_duplicate(self):
         with tempfile.TemporaryDirectory() as root:
             path = str(Path(root) / "shared.sqlite")

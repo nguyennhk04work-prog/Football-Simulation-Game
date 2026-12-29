@@ -119,7 +119,7 @@ class FencedProcessingRepository:
                 "SELECT state,artifact_ids_json FROM ufdis_processing_lifecycle WHERE run_id=?",
                 (lease.run_id,),
             ).fetchone()
-            if stage is None or stage["state"] != "review_pending":
+            if stage is None or stage["state"] not in {"review_pending", "review_completed"}:
                 raise RuntimeError("run_not_waiting_for_review")
             artifact_ids = json.loads(stage["artifact_ids_json"])
             if not artifact_ids:
@@ -139,7 +139,11 @@ class FencedProcessingRepository:
             if existing is not None:
                 if (existing["disposition"], existing["note"]) != (disposition, note):
                     raise RuntimeError("review_idempotency_key_payload_conflict")
+                # A committed operation must remain replayable even if another
+                # request completed the review stage before this retry arrived.
                 return int(existing["event_id"])
+            if stage["state"] != "review_pending":
+                raise RuntimeError("run_not_waiting_for_review")
             cursor = db.execute("""INSERT INTO ufdis_review_events
                 (queue_item_id,reviewer_id,disposition,note,recorded_at,idempotency_key)
                 VALUES(?,?,?,?,?,?)""",
