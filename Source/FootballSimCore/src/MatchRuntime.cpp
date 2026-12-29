@@ -4,7 +4,6 @@
 #include <cmath>
 #include <cstdint>
 #include <limits>
-#include <set>
 #include <stdexcept>
 #include <utility>
 
@@ -33,7 +32,6 @@ void validateConfig(const MatchRuntimeConfig& config) {
     }
 }
 
-
 [[nodiscard]] bool ballIsRestingOnGround(const MatchBallState& ball, double groundHeight) {
     const double clearance = ball.sphere.center.z - ball.sphere.radius - groundHeight;
     const double scale = std::max({
@@ -61,12 +59,16 @@ void validateState(const MatchState& state) {
         throw std::invalid_argument("match ball state is invalid");
     }
 
-    std::set<std::uint64_t> ids;
     std::size_t teamCounts[2]{};
-    for (const auto& player : state.players) {
-        if (player.id == 0U || player.id == state.ball.id || !ids.insert(player.id).second ||
-            player.teamId > 1U) {
+    for (std::size_t i = 0; i < state.players.size(); ++i) {
+        const auto& player = state.players[i];
+        if (player.id == 0U || player.id == state.ball.id || player.teamId > 1U) {
             throw std::invalid_argument("match player identity or team assignment is invalid");
+        }
+        for (std::size_t previous = 0; previous < i; ++previous) {
+            if (state.players[previous].id == player.id) {
+                throw std::invalid_argument("match player identity or team assignment is invalid");
+            }
         }
         ++teamCounts[player.teamId];
         if (!player.motion.position.isFinite() || !player.motion.velocity.isFinite() ||
@@ -79,8 +81,13 @@ void validateState(const MatchState& state) {
         }
         (void)PlayerMotionSimulator(player.movement);
     }
-    if (state.possession.playerId && !ids.contains(*state.possession.playerId)) {
-        throw std::invalid_argument("possession owner is not in the match roster");
+    if (state.possession.playerId) {
+        const auto ownerId = *state.possession.playerId;
+        const bool ownerExists = std::any_of(state.players.begin(), state.players.end(),
+            [ownerId](const MatchPlayerState& player) { return player.id == ownerId; });
+        if (!ownerExists) {
+            throw std::invalid_argument("possession owner is not in the match roster");
+        }
     }
     if (teamCounts[0] != 11U || teamCounts[1] != 11U) {
         throw std::invalid_argument("match runtime requires 11 players on each of two teams");
