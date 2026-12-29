@@ -8121,3 +8121,28 @@ The following 27 PRs were squash-merged in dependency order, each after confirmi
 - After the above mutations, GitHub returned **66 OPEN PRs** (page 1 of the live `state=open` listing contained all 66). This is a live repository count at the time of this entry, not a claim that all 66 are independent work items.
 - Issues #114 and #115 remain closed under §286.1–286.2; no new issue closure was made in this execution.
 - No force push, history rewrite or branch retargeting was performed. **Process deviation:** Session 01 appended §288 through the GitHub contents API directly on `main` (commit `c762d1e4fbac9c053facc547900755362a3a3ae1`) instead of the preferred branch-plus-PR handoff path. The change is append-only; future Master Handoff edits will return to branch-plus-PR.
+
+
+
+## 289. SESSION 01 — MAINLINE CLOSEOUT: DEC-029 AND ROUNDED CCD FIX (2026-12-29, UTC+7)
+
+### 289.1 DEC-029 formalized in the official decision register
+- **PR #96** merged to `main` as `eaf4887d913a1fefe57715d4bf1005c60bae26de` after confirming it was a clean, two-file documentation change.
+- It adds DOC-117 v1.1.0 and DEC-029 to `docs/SO_DANG_KY_QUYET_DINH.md` (QLDA-002 v1.0.4).
+- DEC-029 records the Project Owner's explicit approval dated 2026-12-25 of the six-mode list and priority: MyClub Offline (AI-only, offline) → Exhibition → Tournament → Player/Manager Career → Online with friends → Training/Practice.
+- Ranked PvP, public matchmaking, co-op, esports and additional modes remain outside the approved list. Detailed mode loops, economy values, UI, save schemas and acceptance criteria are not automatically approved by DEC-029.
+- This corrects earlier triage wording that had grouped #96 with unapproved proposals. **#97 (MyClub currency) and #98 (shared Reward Framework) remain proposals**; their own PR bodies explicitly keep new mechanics pending Project Owner approval.
+
+### 289.2 Rounded separating-contact fix restored on current main
+- Original **PR #33** encountered merge conflicts after other mainline physics fixes. Session 01 did not force-push or bypass the conflict.
+- Recreated its non-conflicting functional correction and regression coverage against current `main` in **PR #138**, branch `session01/rounded-separating-contact-rebased-20261229`.
+- PR #138 exact head `8d7be5d05c2a198b6ddd651160c3be9e4f076ac7`; C++ Simulation Core run `52479610568` SUCCESS; squash merge `87441e92e8da7f88e9c5da91d64930133bbbc72c`.
+- The change treats an initial rounded overlap as an immediate contact only while approaching/stationary, rejects separating/exit roots as new impacts, and retains later re-contact detection. Regression tests include tiny rounded overlap and the unsupported inelastic resting-contact guard.
+- **PR #33** closed as superseded after #138 merged; closing comment `8179175540`. Original history retained.
+
+### 289.3 Current live backlog and remaining hold boundaries
+- GitHub live `state=open` listing now returns **64 OPEN PRs** (all on page 1; page 2 empty) after the preceding integrations.
+- **Issues #114 and #115 remain CLOSED**, with the Session 01 integrated contracts recorded in §286.1–286.2.
+- Unreal technical HOLD remains unchanged. No Unreal build, Play, runtime test, source/project/config change or acceptance activity was performed.
+- PR #34–#61 and #95–#113, the remaining CCD/WorldStep and match-runtime chains, and #97–#98 remain under separate scope/dependency/approval review. C++ CI does not establish Unreal build/runtime acceptance.
+- UFDIS PRs #67–#93 are integrated only in their intended feature/data branch chain, not promoted to `main`; RB-01 backup/restore, RB-02 migration/rollback and RB-03 RBAC remain BLOCKED as recorded in §288.1.
