@@ -143,9 +143,9 @@ PROPOSED — WORKSTREAM INDEX. It is a navigation/traceability aid, not an appro
 
 | Requirement/source family | Scenario/assertion coverage | Status | Owner dependency |
 |---|---|---|---|
-| IFAB 2026/27 Law Changes (July 2026) and Circular No. 32 | LAW26-27-001..013 in Match Rules Detailed Acceptance §21 | PROPOSED / NOT RUN | Session 04 ruleset provenance; Session 01 competition policy; Session 02 state/clock ownership |
+| IFAB 2026/27 Law Changes (July 2026) and Circular No. 32 | LAW26-27-001..019 in Match Rules Detailed Acceptance §21 | PROPOSED / NOT RUN | Session 04 ruleset provenance; Session 01 competition policy; Session 02 state/clock ownership |
 
-The 13 amendment-specific assertions are supplemental to the 75-case Match Rules suite and are not included in its 75 count. Classification distinguishes baseline law, conditional format, competition option, future effective date and trial-only matters. No approval or execution is implied.
+The 19 amendment-specific assertions are supplemental to the 75-case Match Rules suite and are not included in its 75 count. Classification distinguishes baseline law, conditional format, competition option, future effective date and trial-only matters. No approval or execution is implied.
 
 
 
@@ -159,3 +159,6 @@ The 13 amendment-specific assertions are supplemental to the 75-case Match Rules
 ## 10. IFAB 2026/27 source-to-scenario crosswalk
 
 S03-DOC-019 maps 75/75 Match Rules scenario IDs to their primary IFAB Law/protocol family and separates baseline law, referee discretion, competition configuration, official guidance, technology/VAR options and system-integrity checks. It corrects the default minimum-player framing to Law 3's seven-player baseline plus sourced IFAB-permitted category modifications; the explicit Law 3 exclusions for temporary dismissals and one-minute periods under the two named protocols are applied narrowly, and records the 2026/27 countdown, substitution, injury, referee-positioning and VAR applicability boundaries. The mapping is PROPOSED / NOT LEGAL APPROVAL / NOT RUN; Session 04 must confirm the selected competition ruleset and effective date.
+
+
+| Match Rules PASS-oracle strengthening | 56 of 75 scenario PASS statements | S03-DOC-004 scenario records | PASS criteria now bind to observable evidence, authoritative state transitions, negative behavior and replay/idempotency where relevant | PROPOSED / NOT RUN |
