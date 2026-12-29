@@ -8283,3 +8283,14 @@ The following PRs were merged only into their declared intermediate feature bran
 - PR #53 remains open with the broader DOC-095 audit and ExactDyadic content not yet integrated; its historical exact-head CI run 51512622217 failed.
 - PR #54 remains open and unpromoted; it combines ExactDyadic, encoder, MatchRuntime, BallPossession and workflow changes. No exact-head successful CI was found for its head `a278b5e55e624587629ea9a80aea3428c2e7ef36`.
 - No numerical gameplay calibration, simulation acceptance or Unreal build/runtime acceptance is implied.
+
+
+## 298. ExactDyadic bounded arithmetic isolated integration and CI repair (2026-12-29)
+
+- PR #155 selectively integrated bounded ExactDyadic arithmetic and its independent tests onto current `main`, excluding the Binary64 encoder, MatchRuntime and BallPossession changes from the broader numerical proposal PR #54.
+- PR #156 repaired the Windows vcpkg/Boost manifest integration, including use of the active vcpkg root, manifest baseline and explicit header propagation to the ExactDyadic test target. PR #156 merged into the PR #155 integration branch; its tested tree was retained unchanged for the final PR #155 head.
+- **PR #155** final exact head: `9daba6cf3df0bf98bba356abaec28aacf860014e`. Exact-head C++ CI run **52493450345 SUCCESS**; all three check runs passed on that exact SHA: Ubuntu/GCC, Ubuntu/Clang and Windows/MSVC. GitHub reported mergeable=true and mergeable_state=clean before merge.
+- **PR #155** merged to `main` as `d69baf35fa52fa43e8ea92af8fe2bdeb2e20ec2e`.
+- The integrated scope consists of `ExactDyadic.h`, `ExactDyadicTests.cpp`, CMake test registration and the required C++ CI/vcpkg manifest configuration. The bounded arithmetic tests include independent integer-oracle comparisons; CI validates the standalone C++ test suite only.
+- The Binary64 encoder, MatchRuntime and BallPossession remain excluded and require separate contract/code review and exact-head CI. No numerical gameplay calibration, full simulation acceptance, Unreal build/runtime acceptance or product acceptance is implied.
+- Unreal technical HOLD remains absolute; no Unreal build, Play, runtime test, or Unreal source/project/config modification was performed. Career remains DEFERRED.
