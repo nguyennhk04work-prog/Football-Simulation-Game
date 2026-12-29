@@ -1,0 +1,461 @@
+#include "FootballSimCore/ContactManifold.h"
+
+#include <cmath>
+#include <iostream>
+#include <vector>
+
+using namespace footballsim;
+
+namespace {
+int failures = 0;
+
+void expect(bool condition, const char* message) {
+    if (!condition) {
+        ++failures;
+        std::cerr << "FAIL: " << message << '\n';
+    }
+}
+
+bool close(double a, double b, double tolerance = 1e-9) {
+    return std::abs(a - b) <= tolerance;
+}
+
+NormalManifoldConstraint constraint(std::uint64_t id, Vec3 normal,
+                                    Vec3 targetVelocity = {},
+                                    double targetInverseMass = 0.0) {
+    return {ManifoldTargetKind::PlayerCapsule, id, 0U,
+            ContactGeometry{normal, {}, 0.0},
+            CollisionBodyState{targetVelocity, targetInverseMass}};
+}
+
+void testOrthogonalImpactContactsConverge() {
+    const CollisionBodyState ball{{-3.0, -4.0, 2.0}, 1.0};
+    const std::vector<NormalManifoldConstraint> contacts{
+        constraint(2U, {0.0, 1.0, 0.0}),
+        constraint(1U, {1.0, 0.0, 0.0})};
+    const auto result = solveNormalImpactManifold(ball, contacts, 0.0, 16U, 1e-10);
+    expect(result.status == ManifoldSolveStatus::Converged,
+           "orthogonal impact manifold converges");
+    expect(close(result.ballVelocity.x, 0.0) && close(result.ballVelocity.y, 0.0) &&
+               close(result.ballVelocity.z, 2.0),
+           "orthogonal constraints remove only inward normal velocity");
+    expect(result.accumulatedNormalImpulses.size() == 2U,
+           "manifold reports one accumulated impulse per input constraint");
+}
+
+void testImpactRestitutionIsAppliedOnce() {
+    const CollisionBodyState ball{{-5.0, 0.0, 0.0}, 1.0};
+    const std::vector<NormalManifoldConstraint> contacts{
+        constraint(7U, {1.0, 0.0, 0.0})};
+    const auto result = solveNormalImpactManifold(ball, contacts, 0.5, 8U, 1e-10);
+    expect(result.status == ManifoldSolveStatus::Converged,
+           "single-contact restitution solve converges");
+    expect(close(result.ballVelocity.x, 2.5),
+           "impact restitution target is based on pre-solve incoming velocity");
+}
+
+void testDynamicTargetReceivesOppositeImpulse() {
+    const CollisionBodyState ball{{-2.0, 0.0, 0.0}, 1.0};
+    const std::vector<NormalManifoldConstraint> contacts{
+        constraint(3U, {1.0, 0.0, 0.0}, {}, 1.0)};
+    const auto result = solveNormalImpactManifold(ball, contacts, 0.0, 8U, 1e-10);
+    expect(result.status == ManifoldSolveStatus::Converged,
+           "dynamic target impact converges");
+    expect(close(result.ballVelocity.x, -1.0) &&
+               close(result.targetVelocities.front().x, -1.0),
+           "equal-mass target receives equal and opposite velocity change");
+}
+
+void testMultipleFeaturesShareOneDynamicTargetState() {
+    const CollisionBodyState ball{{-2.0, -4.0, 0.0}, 1.0};
+    auto xContact = constraint(42U, {1.0, 0.0, 0.0}, {}, 1.0);
+    auto yContact = constraint(42U, {0.0, 1.0, 0.0}, {}, 1.0);
+    xContact.featureId = 1U;
+    yContact.featureId = 2U;
+    const auto result = solveNormalImpactManifold(
+        ball, {xContact, yContact}, 0.0, 16U, 1e-10);
+    expect(result.status == ManifoldSolveStatus::Converged,
+           "multiple features on one dynamic target converge");
+    expect(result.targetVelocities.size() == 2U &&
+               close(result.targetVelocities[0].x, -1.0) &&
+               close(result.targetVelocities[0].y, -2.0) &&
+               close(result.targetVelocities[1].x, -1.0) &&
+               close(result.targetVelocities[1].y, -2.0),
+           "all features expose the same accumulated target-body velocity");
+    expect(close(result.ballVelocity.x, -1.0) &&
+               close(result.ballVelocity.y, -2.0),
+           "shared target state couples impulses across its contact features");
+}
+
+void testSharedTargetSolutionIsPermutationInvariant() {
+    const CollisionBodyState ball{{-2.0, -4.0, 0.0}, 1.0};
+    auto xContact = constraint(42U, {1.0, 0.0, 0.0}, {}, 1.0);
+    auto yContact = constraint(42U, {0.0, 1.0, 0.0}, {}, 1.0);
+    xContact.featureId = 1U;
+    yContact.featureId = 2U;
+
+    const auto forward = solveNormalImpactManifold(
+        ball, {xContact, yContact}, 0.0, 16U, 1e-10);
+    const auto reversed = solveNormalImpactManifold(
+        ball, {yContact, xContact}, 0.0, 16U, 1e-10);
+    expect(forward.status == ManifoldSolveStatus::Converged &&
+               reversed.status == ManifoldSolveStatus::Converged,
+           "permuted features on one shared target both converge");
+    expect(close(forward.ballVelocity.x, reversed.ballVelocity.x) &&
+               close(forward.ballVelocity.y, reversed.ballVelocity.y) &&
+               close(forward.ballVelocity.z, reversed.ballVelocity.z),
+           "shared-target solution is invariant to input feature order");
+    expect(forward.targetVelocities.size() == 2U &&
+               reversed.targetVelocities.size() == 2U &&
+               close(forward.targetVelocities[0].x, reversed.targetVelocities[1].x) &&
+               close(forward.targetVelocities[0].y, reversed.targetVelocities[1].y) &&
+               close(forward.targetVelocities[1].x, reversed.targetVelocities[0].x) &&
+               close(forward.targetVelocities[1].y, reversed.targetVelocities[0].y),
+           "target velocities remain aligned with each input feature after permutation");
+}
+
+void testSolverDoesNotConvergeWithActiveConstraintOverspeed() {
+    const CollisionBodyState ball{{4.99899712, 0.02972545, 0.0}, 1.0};
+    auto first = constraint(91U, {-0.3170370370725296, -0.9484131573972766, 0.0}, {}, 1.0);
+    auto second = constraint(91U, {-0.0893436977420391, -0.9960008552575541, 0.0}, {}, 1.0);
+    auto third = constraint(91U, {-0.7057771366192552, -0.7084339301766432, 0.0}, {}, 1.0);
+    first.featureId = 1U;
+    second.featureId = 2U;
+    third.featureId = 3U;
+
+    const auto result = solveNormalImpactManifold(
+        ball, {first, second, third}, 0.0, 1U, 1e-9);
+    expect(result.status == ManifoldSolveStatus::IterationLimit,
+           "active constraints above restitution target prevent false convergence");
+    expect(result.maxConstraintResidual > 1e-3,
+           "residual includes active-impulse equality violation");
+}
+
+void testSameTargetRejectsInconsistentInitialBodyState() {
+    auto first = constraint(77U, {1.0, 0.0, 0.0}, {}, 1.0);
+    auto second = constraint(77U, {0.0, 1.0, 0.0}, {0.0, 1.0, 0.0}, 1.0);
+    first.featureId = 1U;
+    second.featureId = 2U;
+    const auto result = solveNormalImpactManifold(
+        {{-1.0, -1.0, 0.0}, 1.0}, {first, second}, 0.0, 8U, 1e-10);
+    expect(result.status == ManifoldSolveStatus::InvalidInput,
+           "same target identity with conflicting initial states is rejected");
+}
+
+void testInputPermutationDoesNotChangeSolution() {
+    const CollisionBodyState ball{{-3.0, -4.0, 0.0}, 1.0};
+    const auto a = constraint(10U, {1.0, 0.0, 0.0});
+    const auto b = constraint(20U, {0.0, 1.0, 0.0});
+    const auto first = solveNormalImpactManifold(ball, {a, b}, 0.0, 16U, 1e-10);
+    const auto second = solveNormalImpactManifold(ball, {b, a}, 0.0, 16U, 1e-10);
+    expect(first.status == ManifoldSolveStatus::Converged &&
+               second.status == ManifoldSolveStatus::Converged,
+           "permuted manifolds both converge");
+    expect(close(first.ballVelocity.x, second.ballVelocity.x) &&
+               close(first.ballVelocity.y, second.ballVelocity.y) &&
+               close(first.ballVelocity.z, second.ballVelocity.z),
+           "stable target ordering makes solution independent of input order");
+}
+
+void testObliqueManifoldReplayIsBitwiseDeterministic() {
+    const CollisionBodyState ball{{-3.0, -4.0, -2.0}, 1.0};
+    const auto a = constraint(11U, {1.0, 0.0, 0.0});
+    const auto b = constraint(22U, {0.5, 0.8660254037844386, 0.0});
+    const auto c = constraint(33U, {0.0, 0.0, 1.0});
+
+    const auto first = solveNormalImpactManifold(ball, {a, b, c}, 0.0, 128U, 1e-10);
+    const auto replay = solveNormalImpactManifold(ball, {a, b, c}, 0.0, 128U, 1e-10);
+    const auto permuted = solveNormalImpactManifold(ball, {c, a, b}, 0.0, 128U, 1e-10);
+
+    expect(first.status == ManifoldSolveStatus::Converged &&
+               replay.status == ManifoldSolveStatus::Converged &&
+               permuted.status == ManifoldSolveStatus::Converged,
+           "oblique manifold converges on repeated and permuted runs");
+    expect(first.iterations == replay.iterations &&
+               first.maxConstraintResidual == replay.maxConstraintResidual &&
+               first.ballVelocity.x == replay.ballVelocity.x &&
+               first.ballVelocity.y == replay.ballVelocity.y &&
+               first.ballVelocity.z == replay.ballVelocity.z &&
+               first.accumulatedNormalImpulses == replay.accumulatedNormalImpulses,
+           "identical manifold replay is bitwise deterministic");
+    expect(first.iterations == permuted.iterations &&
+               first.maxConstraintResidual == permuted.maxConstraintResidual &&
+               first.ballVelocity.x == permuted.ballVelocity.x &&
+               first.ballVelocity.y == permuted.ballVelocity.y &&
+               first.ballVelocity.z == permuted.ballVelocity.z,
+           "stable contact identity ordering makes oblique solve permutation deterministic");
+    expect(first.accumulatedNormalImpulses.size() == 3U &&
+               permuted.accumulatedNormalImpulses.size() == 3U &&
+               first.accumulatedNormalImpulses[0] == permuted.accumulatedNormalImpulses[1] &&
+               first.accumulatedNormalImpulses[1] == permuted.accumulatedNormalImpulses[2] &&
+               first.accumulatedNormalImpulses[2] == permuted.accumulatedNormalImpulses[0],
+           "permuted replay keeps impulses aligned with original contact identities");
+}
+
+void testSupportAccelerationCancelsInwardGravity() {
+    const std::vector<ContactGeometry> contacts{
+        {{0.0, 0.0, 1.0}, {}, 0.0}};
+    const auto result = solveStaticSupportAcceleration(
+        {0.0, 0.0, -9.81}, contacts, 8U, 1e-10);
+    expect(result.status == ManifoldSolveStatus::Converged,
+           "single static support acceleration converges");
+    expect(close(result.acceleration.z, 0.0),
+           "static support cancels inward acceleration");
+}
+
+void testSupportAccelerationHandlesMultipleNormals() {
+    const std::vector<ContactGeometry> contacts{
+        {{1.0, 0.0, 0.0}, {}, 0.0},
+        {{0.0, 1.0, 0.0}, {}, 0.0}};
+    const auto result = solveStaticSupportAcceleration(
+        {-4.0, -7.0, -3.0}, contacts, 8U, 1e-10);
+    expect(result.status == ManifoldSolveStatus::Converged,
+           "multi-normal support acceleration converges");
+    expect(close(result.acceleration.x, 0.0) &&
+               close(result.acceleration.y, 0.0) &&
+               close(result.acceleration.z, -3.0),
+           "support manifold projects only constrained acceleration components");
+}
+
+void testSeparatingAccelerationIsUnchanged() {
+    const std::vector<ContactGeometry> contacts{
+        {{0.0, 0.0, 1.0}, {}, 0.0}};
+    const auto result = solveStaticSupportAcceleration(
+        {0.0, 0.0, 3.0}, contacts, 8U, 1e-10);
+    expect(result.status == ManifoldSolveStatus::Converged &&
+               close(result.acceleration.z, 3.0),
+           "outward acceleration is not damped by support solver");
+}
+
+
+void testSharedEventTimeSelectionIsDeterministic() {
+    const auto first = selectSharedContactEventTime(numeric::Interval::bounds(0.2, 0.4));
+    const auto second = selectSharedContactEventTime(numeric::Interval::bounds(0.2, 0.4));
+    expect(first.status == SharedEventTimeStatus::Selected &&
+               close(first.timeFraction, 0.3) &&
+               first.timeFraction == second.timeFraction,
+           "shared event time selects a deterministic common-intersection midpoint");
+
+    const auto singleton = selectSharedContactEventTime(
+        numeric::Interval::bounds(0.25, 0.25));
+    expect(singleton.status == SharedEventTimeStatus::Selected &&
+               close(singleton.timeFraction, 0.25),
+           "singleton common intersection selects its only time");
+}
+
+void testSharedEventTimeRejectsInvalidIntersection() {
+    const auto outside = selectSharedContactEventTime(
+        numeric::Interval::bounds(-0.1, 0.2));
+    const auto invalid = selectSharedContactEventTime(numeric::Interval::invalid());
+    expect(outside.status == SharedEventTimeStatus::InvalidInput &&
+               invalid.status == SharedEventTimeStatus::InvalidInput,
+           "invalid or out-of-range common intersection is rejected");
+}
+
+
+CertifiedContactGeometryTolerances sharedGeometryTolerances() {
+    return {1e-5, 1e-5, 1e-5, 1e-8};
+}
+
+SharedGeometryCandidate sharedGeometryCandidate(
+    std::uint64_t id, double x, numeric::Interval time) {
+    return {ManifoldTargetKind::PlayerCapsule, id, 0U,
+            CapsuleCollider{{x, -2.0, 0.0}, {x, 2.0, 0.0}, 0.5},
+            {}, time};
+}
+
+void testSharedGeometryManifoldCertifiesAllContactsAtOneTime() {
+    const std::vector<SharedGeometryCandidate> candidates{
+        sharedGeometryCandidate(2U, 0.0, numeric::Interval::bounds(0.2, 0.4)),
+        sharedGeometryCandidate(1U, 0.0, numeric::Interval::bounds(0.3, 0.5))};
+    const auto result = certifySharedContactGeometryManifold(
+        {-1.0, 0.0, 0.0}, {}, {}, 1.0, 0.5, candidates, 0.5,
+        sharedGeometryTolerances());
+
+    expect(result.status == SharedGeometryManifoldStatus::Certified &&
+               result.contacts.size() == 2U,
+           "all contacts in common TOI cluster certify atomically");
+    expect(close(result.sharedTimeFraction, 0.35) &&
+               result.contacts[0].geometry.eventTimeFraction.lower() == 0.35 &&
+               result.contacts[0].geometry.eventTimeFraction.upper() == 0.35 &&
+               result.contacts[1].geometry.eventTimeFraction.lower() == 0.35 &&
+               result.contacts[1].geometry.eventTimeFraction.upper() == 0.35,
+           "every geometry enclosure uses the exact same selected event time");
+    expect(result.contacts[0].targetId == 1U && result.contacts[1].targetId == 2U,
+           "certified contacts are returned in stable identity order");
+}
+
+void testSharedGeometryManifoldRejectsWholeClusterOnOneBadContact() {
+    const std::vector<SharedGeometryCandidate> candidates{
+        sharedGeometryCandidate(1U, 0.0, numeric::Interval::bounds(0.2, 0.4)),
+        sharedGeometryCandidate(2U, 0.01, numeric::Interval::bounds(0.3, 0.5))};
+    const auto result = certifySharedContactGeometryManifold(
+        {-1.0, 0.0, 0.0}, {}, {}, 1.0, 0.5, candidates, 0.5,
+        sharedGeometryTolerances());
+
+    expect(result.status == SharedGeometryManifoldStatus::Uncertain &&
+               result.contacts.empty(),
+           "one residual failure rejects the entire manifold without partial contacts");
+}
+
+void testSharedGeometryManifoldRejectsMissingCommonTime() {
+    const std::vector<SharedGeometryCandidate> candidates{
+        sharedGeometryCandidate(1U, 0.0, numeric::Interval::bounds(0.0, 0.6)),
+        sharedGeometryCandidate(2U, 0.0, numeric::Interval::bounds(0.4, 1.0)),
+        sharedGeometryCandidate(3U, 0.0, numeric::Interval::bounds(0.8, 1.0))};
+    const auto result = certifySharedContactGeometryManifold(
+        {-1.0, 0.0, 0.0}, {}, {}, 1.0, 0.5, candidates, 1.0,
+        sharedGeometryTolerances());
+
+    expect(result.status == SharedGeometryManifoldStatus::Uncertain &&
+               result.contacts.empty(),
+           "pairwise-overlapping candidate intervals without a common intersection are rejected");
+}
+
+void testSharedGeometryManifoldRejectsInvalidGeometryInput() {
+    auto bad = sharedGeometryCandidate(
+        1U, 0.0, numeric::Interval::bounds(0.2, 0.4));
+    bad.capsuleAtStart.radius = -1.0;
+    const auto result = certifySharedContactGeometryManifold(
+        {-1.0, 0.0, 0.0}, {}, {}, 1.0, 0.5, {bad}, 0.5,
+        sharedGeometryTolerances());
+    expect(result.status == SharedGeometryManifoldStatus::InvalidInput &&
+               result.contacts.empty(),
+           "invalid candidate geometry fails closed");
+}
+
+void testSharedGeometryManifoldRejectsUnsupportedTargetKind() {
+    auto unsupported = sharedGeometryCandidate(
+        1U, 0.0, numeric::Interval::bounds(0.2, 0.4));
+    unsupported.targetKind = ManifoldTargetKind::StaticPlane;
+    const auto result = certifySharedContactGeometryManifold(
+        {-1.0, 0.0, 0.0}, {}, {}, 1.0, 0.5, {unsupported}, 0.5,
+        sharedGeometryTolerances());
+    expect(result.status == SharedGeometryManifoldStatus::InvalidInput &&
+               result.contacts.empty(),
+           "capsule-only geometry coordinator rejects unsupported target kinds");
+}
+
+void testEarliestTOIClusterRequiresCommonIntersection() {
+    const std::vector<ContactTimeCandidate> candidates{
+        {ManifoldTargetKind::PlayerCapsule, 2U, 0U, numeric::Interval::bounds(0.2, 0.2000000002)},
+        {ManifoldTargetKind::StaticPlane, 0U, 0U, numeric::Interval::bounds(0.2000000001, 0.2000000003)}};
+    const auto result = clusterEarliestContactTimes(candidates, 1e-9);
+    expect(result.status == TimeClusterStatus::Clustered &&
+               result.candidateIndices.size() == 2U,
+           "overlapping TOI brackets with common intersection form one manifold");
+    expect(result.commonIntersection.contains(0.20000000015),
+           "cluster preserves common TOI intersection");
+}
+
+void testPairwiseOverlapWithoutCommonIntersectionFailsClosed() {
+    const std::vector<ContactTimeCandidate> candidates{
+        {ManifoldTargetKind::PlayerCapsule, 1U, 0U, numeric::Interval::bounds(0.0, 0.6)},
+        {ManifoldTargetKind::PlayerCapsule, 2U, 0U, numeric::Interval::bounds(0.4, 1.0)},
+        {ManifoldTargetKind::PlayerCapsule, 3U, 0U, numeric::Interval::bounds(0.8, 1.0)}};
+    const auto result = clusterEarliestContactTimes(candidates, 1.0);
+    expect(result.status == TimeClusterStatus::Uncertain &&
+               result.candidateIndices.empty(),
+           "pairwise-overlapping brackets without a common intersection are uncertain");
+}
+
+void testTOIHullWidthLimitFailsClosed() {
+    const std::vector<ContactTimeCandidate> candidates{
+        {ManifoldTargetKind::PlayerCapsule, 1U, 0U, numeric::Interval::bounds(0.1, 0.5)},
+        {ManifoldTargetKind::PlayerCapsule, 2U, 0U, numeric::Interval::bounds(0.4, 0.8)}};
+    const auto result = clusterEarliestContactTimes(candidates, 0.5);
+    expect(result.status == TimeClusterStatus::Uncertain,
+           "common intersection does not override excessive temporal hull width");
+}
+
+void testSeparatedLaterTOIIsNotAddedToEarliestCluster() {
+    const std::vector<ContactTimeCandidate> candidates{
+        {ManifoldTargetKind::PlayerCapsule, 9U, 0U, numeric::Interval::bounds(0.1, 0.1000000002)},
+        {ManifoldTargetKind::PlayerCapsule, 2U, 0U, numeric::Interval::bounds(0.3, 0.3000000002)}};
+    const auto result = clusterEarliestContactTimes(candidates, 1e-9);
+    expect(result.status == TimeClusterStatus::Clustered &&
+               result.candidateIndices.size() == 1U &&
+               candidates[result.candidateIndices.front()].targetId == 9U,
+           "later disjoint TOI remains outside earliest contact manifold");
+}
+
+void testDuplicateStableContactIdentityIsRejected() {
+    const CollisionBodyState ball{{-2.0, -1.0, 0.0}, 1.0};
+    const auto duplicateA = constraint(5U, {1.0, 0.0, 0.0});
+    const auto duplicateB = constraint(5U, {0.0, 1.0, 0.0});
+    const auto solve = solveNormalImpactManifold(
+        ball, {duplicateA, duplicateB}, 0.0, 8U, 1e-10);
+    expect(solve.status == ManifoldSolveStatus::InvalidInput,
+           "duplicate stable contact identities are rejected by the PGS solver");
+
+    const std::vector<ContactTimeCandidate> duplicateCandidates{
+        {ManifoldTargetKind::PlayerCapsule, 5U, 0U,
+         numeric::Interval::bounds(0.2, 0.2000000001)},
+        {ManifoldTargetKind::PlayerCapsule, 5U, 0U,
+         numeric::Interval::bounds(0.2, 0.2000000001)}};
+    const auto cluster = clusterEarliestContactTimes(duplicateCandidates, 1e-8);
+    expect(cluster.status == TimeClusterStatus::InvalidInput &&
+               cluster.candidateIndices.empty(),
+           "duplicate stable candidate identities are rejected by TOI clustering");
+}
+
+void testInvalidTargetKindIsRejectedAtSolverBoundaries() {
+    auto invalidConstraint = constraint(12U, {1.0, 0.0, 0.0});
+    invalidConstraint.targetKind = static_cast<ManifoldTargetKind>(255U);
+    const auto solve = solveNormalImpactManifold(
+        {{-1.0, 0.0, 0.0}, 1.0}, {invalidConstraint}, 0.0, 8U, 1e-10);
+    expect(solve.status == ManifoldSolveStatus::InvalidInput,
+           "PGS rejects target kinds outside the declared enum");
+
+    const std::vector<ContactTimeCandidate> invalidCandidates{
+        {static_cast<ManifoldTargetKind>(255U), 12U, 0U,
+         numeric::Interval::bounds(0.2, 0.2000000001)}};
+    const auto cluster = clusterEarliestContactTimes(invalidCandidates, 1e-8);
+    expect(cluster.status == TimeClusterStatus::InvalidInput &&
+               cluster.candidateIndices.empty(),
+           "TOI clustering rejects target kinds outside the declared enum");
+}
+
+void testInvalidAndZeroBudgetInputsFailClosed() {
+    const auto invalid = solveStaticSupportAcceleration(
+        {0.0, 0.0, -1.0}, {{{0.0, 0.0, 2.0}, {}, 0.0}}, 8U, 1e-10);
+    expect(invalid.status == ManifoldSolveStatus::InvalidInput,
+           "non-unit contact normal is rejected");
+    const auto noBudget = solveStaticSupportAcceleration(
+        {0.0, 0.0, -1.0}, {{{0.0, 0.0, 1.0}, {}, 0.0}}, 0U, 1e-10);
+    expect(noBudget.status == ManifoldSolveStatus::InvalidInput,
+           "zero solver budget is rejected");
+}
+}  // namespace
+
+int main() {
+    testOrthogonalImpactContactsConverge();
+    testImpactRestitutionIsAppliedOnce();
+    testDynamicTargetReceivesOppositeImpulse();
+    testInputPermutationDoesNotChangeSolution();
+    testMultipleFeaturesShareOneDynamicTargetState();
+    testSharedTargetSolutionIsPermutationInvariant();
+    testSolverDoesNotConvergeWithActiveConstraintOverspeed();
+    testSameTargetRejectsInconsistentInitialBodyState();
+    testObliqueManifoldReplayIsBitwiseDeterministic();
+    testSupportAccelerationCancelsInwardGravity();
+    testSupportAccelerationHandlesMultipleNormals();
+    testSeparatingAccelerationIsUnchanged();
+    testInvalidAndZeroBudgetInputsFailClosed();
+    testInvalidTargetKindIsRejectedAtSolverBoundaries();
+    testSharedEventTimeSelectionIsDeterministic();
+    testSharedEventTimeRejectsInvalidIntersection();
+    testSharedGeometryManifoldCertifiesAllContactsAtOneTime();
+    testSharedGeometryManifoldRejectsWholeClusterOnOneBadContact();
+    testSharedGeometryManifoldRejectsMissingCommonTime();
+    testSharedGeometryManifoldRejectsInvalidGeometryInput();
+    testSharedGeometryManifoldRejectsUnsupportedTargetKind();
+    testEarliestTOIClusterRequiresCommonIntersection();
+    testPairwiseOverlapWithoutCommonIntersectionFailsClosed();
+    testTOIHullWidthLimitFailsClosed();
+    testSeparatedLaterTOIIsNotAddedToEarliestCluster();
+    testDuplicateStableContactIdentityIsRejected();
+    if (failures != 0) return 1;
+    std::cout << "Contact manifold: all tests passed\n";
+    return 0;
+}

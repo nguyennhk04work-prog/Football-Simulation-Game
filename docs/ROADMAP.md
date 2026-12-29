@@ -333,3 +333,104 @@ Giai đoạn nền dữ liệu đã có baseline khái niệm và bản nháp á
 - Tạo DOC-094 đề xuất tách impact response khỏi resting/support constraints; deterministic PGS với accumulated normal multipliers, residual check và iteration cap; clustering manifold chỉ khi TOI intervals thỏa điều kiện intersection/hull width.
 - Giai đoạn đầu đề xuất chỉ giải normal support constraints; friction impact giữ nguyên, static friction/rolling/spin để sau.
 - **Trạng thái:** PROPOSAL — CHỜ PROJECT OWNER DUYỆT; chưa thay đổi runtime/World-Step.
+
+## DOC-094 — Project owner duyệt hướng và Phase 1 implementation (2026-12-22)
+
+- DEC-030 ghi nhận năm nguyên tắc DOC-094 được duyệt: tách impact/resting support; deterministic PGS; clustering theo TOI brackets; normal support trước; không warm-start qua World-Step.
+- Phase 1 thêm PGS normal-impact manifold solver và static-support acceleration projection với residual/iteration cap/fail-closed.
+- Bổ sung test độc lập cho multi-contact, restitution-once, dynamic target, deterministic ordering và multi-normal support.
+- World-Step có hỗ trợ thử nghiệm narrow-scope cho bóng resting trên static infinite plane, không có player bodies.
+- CI #162 SUCCESS: Ubuntu/GCC, Ubuntu/Clang và Windows/MSVC; mỗi job warning-as-error Build + 10/10 CTest PASS.
+- **Giới hạn:** chưa tích hợp impact manifold vào World-Step; chưa TOI bracket clustering; chưa hỗ trợ persistent capsule support/dynamic support acceleration.
+
+## DOC-094 — Phase 2: TOI interval clustering foundation (2026-12-22)
+
+- Thêm helper chọn earliest certified contact cluster theo common intersection và temporal hull width.
+- Overlap theo từng cặp nhưng không có giao chung, hoặc hull quá rộng, trả Uncertain; candidate muộn không bị gom vào cluster đầu.
+- Thêm test cases cho bốn tình huống cluster.
+- CI #165 SUCCESS trên GCC/Clang/MSVC; mỗi job warning-as-error Build và 10/10 CTest PASS.
+- Helper chưa tích hợp vào World-Step.
+
+
+## DOC-094 — World-Step integration readiness review (CI #169/#170, 2026-12-22)
+
+- CI #169 SUCCESS on GCC/Clang/MSVC after adding rejection tests for duplicate stable contact identities.
+- CI #170 SUCCESS on GCC/Clang/MSVC after normalizing accelerated World-Step impact-state integration to use the active acceleration value consistently.
+- Code review confirms the TOI clustering helper and PGS manifold solver remain standalone foundations; World-Step still fails closed on overlapping accelerated TOI intervals and processes only one selected impact.
+- Next integration gate: preserve all certified candidate brackets, form the earliest cluster, reconstruct/validate contact geometry at a shared event time, then solve the normal impact manifold. Multi-contact friction must remain disabled/fail-closed until a coupled solver is implemented. Persistent capsule support and moving-normal re-query remain open.
+- PR #3 remains Draft and retains DOC-093 as its base dependency.
+
+
+## CI verification follow-up — 2026-12-22
+
+- CI #171 SUCCESS: GCC, Clang and MSVC; validates the active-acceleration consistency fix in World-Step.
+- CI #172 SUCCESS: GCC, Clang and MSVC; validates the documentation/catalogue synchronization commit.
+- These runs confirm build/test health for their respective commits only. They do not close the outstanding World-Step TOI-cluster/PGS manifold integration gate, and do not constitute empirical or production physics certification.
+
+
+### DOC-094 Phase 3 safety gate — shared-time contact geometry
+
+TOI brackets with a common intersection are not proof of identical physical roots. Before PGS can be wired into World-Step, the coordinator must choose one event-time policy, reconstruct every contact at that same time, and bound geometry/normal error from the certified brackets and motion bounds. If this cannot be established within a documented geometric tolerance, World-Step must return NumericalUncertainty without applying impulses or consuming the uncertain interval. Multi-contact friction remains fail-closed until a coupled friction solver exists.
+
+
+### DOC-094: prerequisite trước khi tích hợp manifold vào World-Step
+
+Rà soát source xác nhận TOI interval được chứng nhận, nhưng `CertifiedCcdHit::contact` hiện chỉ là hình học đại diện tại midpoint; API chưa chứng nhận bao ngoài cho contact point/normal. `querySphereCapsuleContact()` chỉ kiểm tra tiếp xúc tại một thời điểm và không cung cấp enclosure hình học, đặc biệt không đủ cho cấu hình gần suy biến. Vì vậy chưa được lấy midpoint chung rồi ghép các geometry midpoint riêng thành manifold. Bước kế tiếp bắt buộc là xây dựng certified contact-geometry enclosure, chọn một shared event time trong common intersection, tái dựng mọi pose tại cùng thời điểm và fail-closed nếu không đạt geometric tolerance. Trong lúc đó accelerated World-Step tiếp tục trả NumericalUncertainty khi TOI brackets chồng lấn.
+
+
+## DOC-095 — Certified contact geometry enclosure design (2026-12-22)
+
+- Added DOC-095 as the implementation contract for interval enclosures of contact point/normal, shared-event residual and temporal-to-spatial uncertainty for sphere versus translating capsule.
+- Tolerances remain open pending unit-aware calibration; no arbitrary production thresholds are introduced.
+- This is a design handoff, not an implementation or certification claim. Accelerated overlapping TOI candidates continue to fail closed until enclosure code, tests and three-toolchain CI pass.
+
+
+## DOC-095 — Phase 1 enclosure primitive implementation (2026-12-22)
+
+- Added a standalone certified sphere-versus-translating-capsule contact-geometry enclosure API and implementation using the existing outward-rounded interval arithmetic.
+- Enclosure includes contact point, normal, signed separation and conservative point/normal deviation bounds over one caller-supplied shared event-time interval.
+- Added dedicated tests for static and moving geometry, broad brackets, degenerate capsule, near-axis ambiguity, strict tolerance and invalid inputs.
+- CI run 51079419632 SUCCESS: GCC, Clang and MSVC all Build PASS and 11/11 CTest PASS, including the dedicated geometry-enclosure target.
+- Not integrated into World-Step; no multi-contact TOI clustering or production certification is claimed.
+
+
+### DOC-095 Phase 1 verification update (2026-12-22)
+
+- Added an independent signed-separation residual tolerance; a common-time geometry enclosure is not certified merely because its point and normal widths are small.
+- Added endpoint/clamp-transition and acceleration-width regression cases.
+- CI #51079419632 SUCCESS on GCC, Clang and MSVC; all three Build PASS and 11/11 CTest PASS.
+- Phase 1 is verified as a standalone primitive only. The World-Step integration gate, multi-contact cluster coordinator and production tolerance calibration remain open.
+
+
+## DOC-094 Phase 3 — shared event-time selector foundation (2026-12-22)
+
+- Added deterministic `selectSharedContactEventTime()`: midpoint of the common TOI intersection, with invalid/range checks and singleton support.
+- Added regression tests for deterministic repeatability and invalid intervals.
+- This helper does not certify contact geometry and is not wired into World-Step. Each candidate must still pass DOC-095 point/normal/residual enclosure at the same selected time before a manifold may be solved.
+- Three-toolchain verification for this latest helper/test change is pending; do not treat the earlier DOC-095 Phase 1 CI result as covering this new helper.
+
+
+## DOC-095 Phase 2 — atomic shared-time geometry coordinator (2026-12-22)
+
+- Added standalone coordinator that clusters earliest TOI candidates, chooses one common event time and certifies every sphere/capsule contact enclosure at that same time.
+- All-or-nothing result: any uncertain/invalid contact clears the contact list and rejects the whole candidate manifold.
+- Added tests for shared-time identity, stable ordering, all-contact success, one-contact residual failure, no common intersection and invalid geometry.
+- Not integrated into World-Step; no impulse application, friction coupling or runtime multi-contact activation.
+- Three-toolchain CI for the newest coordinator/tests is pending.
+
+
+## DOC-095 Phase 2 — atomic shared-time geometry coordinator (2026-12-22)
+
+- **Đã triển khai độc lập:** gom cụm TOI sớm nhất, chọn thời điểm chung xác định và chứng nhận hình học sphere-capsule của mọi candidate tại cùng thời điểm.
+- **Nguyên tắc:** all-or-nothing; một contact không đạt thì danh sách kết quả bị xóa và toàn cụm trả uncertainty/invalid, không áp dụng impulse.
+- **Hardening bổ sung:** coordinator chỉ hỗ trợ PlayerCapsule; StaticPlane bị từ chối cho tới khi có mô hình hình học và enclosure riêng.
+- **Kiểm thử:** baseline commit `5db58e8cb7c7ba9c093b5ee18721febc3468512e` đã qua GCC/Clang/MSVC, 11/11 CTest mỗi toolchain. Guard loại mục tiêu không hỗ trợ là thay đổi mới, đang chờ CI.
+- **Chưa hoàn thành:** chưa nối coordinator hoặc PGS vào World-Step; chưa có persistent capsule support hay coupled multi-contact friction.
+
+
+## DOC-094 PGS shared target-state hardening (2026-12-22)
+
+- **Đã triển khai:** các feature contact cùng `(targetKind, targetId)` dùng chung một vận tốc mục tiêu tích lũy trong mọi vòng lặp PGS; impulse vẫn được lưu riêng theo feature.
+- **Fail-closed:** nếu cùng identity nhưng snapshot vận tốc hoặc inverse mass ban đầu không khớp chính xác, solver trả InvalidInput.
+- **Regression tests:** hai tiếp xúc trực giao cùng tác động lên một mục tiêu động; snapshot mâu thuẫn bị từ chối.
+- **Giới hạn:** solver vẫn chỉ có xung lực pháp tuyến, không ma sát, không phản hồi góc, không persistent contact và chưa tích hợp World-Step. CI mới đang chờ.

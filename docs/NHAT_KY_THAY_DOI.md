@@ -579,3 +579,71 @@
 - Added explicit rejection for accelerated steps containing players and for initially resting contact under inward acceleration; curved ball-player CCD and a resting-contact constraint solver are not available yet.
 - Regression covers two impacts in one step, time conservation, impact-time impulse and unsupported-input guards.
 - CI #98 caught a final-position regression; corrected contact-time response. CI #99 SUCCESS: Configure, warning-as-error Build and 7/7 CTest suites PASS.
+
+
+## CHG-173 — Contact manifold replay and certified geometry regression hardening (2026-12-22)
+
+- Added a 101-sample independent reconstruction regression for sphere-versus-translating-capsule contact surface points and normals across the certified time interval. Corrected the test's floating comparison condition after CI #218; production enclosure code and caller tolerances were not changed.
+- Added an oblique three-contact PGS regression for bitwise-identical repeated replay, input permutation invariance, stable iteration/residual and input-aligned accumulated impulses.
+- CI #219 (run 51091627888) SUCCESS: GCC, Clang and MSVC. CI #220 (run 51092435510) SUCCESS: GCC, Clang and MSVC.
+- Test evidence only; no production solver semantics, World-Step scheduling, physics constants, player attributes, calibration or gameplay behavior changed. World-Step multi-contact integration remains open.
+
+
+## CHG-174 — DOC-096 World-Step certified multi-contact adapter proposal (2026-12-22)
+
+- Added DOC-096 defining a transactional integration contract for accelerated multi-player contact clusters: gather without mutation, certify TOI cluster and shared-time geometry, solve normal PGS, then commit atomically.
+- The proposal keeps mixed static-plane/player clusters fail-closed, disables multi-contact friction, preserves existing single-contact/non-accelerated paths, and requires caller-supplied tolerances rather than inventing product tuning values.
+- Documentation only. No World-Step production code or runtime behavior changed. The proposal awaits explicit Project Owner approval before implementation.
+
+
+## CHG-175 — DOC-096 Phase-1 accelerated multi-player World-Step adapter (2026-12-22)
+
+- Project Owner duyệt DOC-096; bổ sung WorldStepManifoldConfig để caller cung cấp temporal hull width, geometry tolerances, PGS iteration budget và residual tolerance. Không thêm default vật lý.
+- Nối adapter vào accelerated World-Step: gather certified player/plane TOI không mutate; earliest-cluster gate; từ chối mixed plane/player; shared-time geometry enclosure; normal-only PGS; atomic commit; phát event theo stable target identity với cùng absolute time bracket.
+- Multi-contact friction bị tắt; single-contact và non-accelerated paths giữ nguyên. Thiếu manifold config không bật adapter.
+- Bổ sung kiểm thử hai cầu thủ đồng thời, ba cầu thủ đồng thời, permutation invariance, geometry failure không commit, mixed static-plane/player cluster fail-closed, hai dynamic player với normal xiên khác nhau, PGS không hội tụ và contact budget không đủ. Phát hiện và sửa việc zero-time manifold không impulse có thể phát lại event trùng sau commit; hiện nhóm contact đó được bỏ qua ở thời điểm hiện tại mà không tạo event/advance time.
+- Fixture simultaneous cluster được đặt tại một shared TOI thực sự; fixture mixed plane/player được chỉnh lại để hai bề mặt tiếp xúc cùng thời điểm.
+- GitHub Actions [run 51094280389](https://github.com/nguyennhk04work-prog/Football-Simulation-Game/actions/runs/51094280389) SUCCESS: GCC, Clang, MSVC và 11/11 CTest suites.
+- GitHub Actions [run 51095178623](https://github.com/nguyennhk04work-prog/Football-Simulation-Game/actions/runs/51095178623) SUCCESS trên commit 6ac22db1fea9c202ec1d86065d3cbf2c2ac05978: GCC, Clang, MSVC và 11/11 CTest suites.
+- GitHub Actions [run 51096408548](https://github.com/nguyennhk04work-prog/Football-Simulation-Game/actions/runs/51096408548) SUCCESS trên commit d3e6490c6f6be6b44513aba3c486593eb3a41e6f: GCC, Clang, MSVC và 11/11 CTest suites, gồm cả oblique dynamic manifold và zero-time duplicate-event guard.
+- GitHub Actions [run 51096903181](https://github.com/nguyennhk04work-prog/Football-Simulation-Game/actions/runs/51096903181) SUCCESS trên commit 46206b4d2296d07ccefe730055144bd7f12ce4e4: GCC, Clang, MSVC và 11/11 CTest suites; xác nhận solver failure/contact-budget rejection không commit trạng thái một phần.
+- GitHub Actions [run 51097324439](https://github.com/nguyennhk04work-prog/Football-Simulation-Game/actions/runs/51097324439) SUCCESS trên commit 7554a020783fd624a44747bcdba56bfd859195d0: GCC, Clang, MSVC và 11/11 CTest suites; bổ sung regression ba cầu thủ cùng tác động bóng.
+- GitHub Actions [run 51097724705](https://github.com/nguyennhk04work-prog/Football-Simulation-Game/actions/runs/51097724705) SUCCESS trên commit 5f78690bf32dda3825830cbc19468b0407eac27a: GCC, Clang, MSVC và 11/11 CTest suites; hoàn thiện pre-commit zero-time suppression để cả thao tác cập nhật tập ignored-contact cũng diễn ra trước world-state commit.
+- Chưa phải gameplay/production acceptance; mixed plane/player vẫn fail-closed, friction manifold, persistent support, world-scale tuning và calibration tiếp tục mở.
+
+
+## CHG-176 — DOC-097 Certified persistent capsule support proposal (2026-12-22)
+
+- Cập nhật DOC-094: DOC-096 phase 1 đã tích hợp accelerated impact manifold vào World-Step; các khoảng trống còn lại là persistent capsule support, multi-contact friction và gameplay calibration.
+- Tạo DOC-097 đề xuất persistent support cho bóng gia tốc với prescribed translating player capsules. Phase đầu giới hạn inverseMass = 0, không xoay, không multi-contact friction; dynamic player support và mixed plane/player support tiếp tục fail-closed.
+- Quy trình đề xuất: gather support snapshot → certified geometry enclosure → support acceleration projection → certify proposed interval → atomic commit → re-query. Mọi geometry/solver/time tolerance phải do caller cung cấp; không tự thêm default tuning.
+- DOC-097 đang chờ Project Owner duyệt; chưa có runtime code hoặc behavior change cho persistent capsule support.
+
+
+## CHG-177 — DOC-097 persistent player support phase 1 (2026-12-22)
+
+- Project Owner duyệt phạm vi DOC-097: chỉ prescribed translating player capsules có `inverseMass == 0`; không dynamic support, multi-contact friction, positional correction hoặc angular response.
+- Thêm `WorldStepPersistentSupportConfig` với max support interval, relative normal-speed tolerance, certified geometry tolerances, solver residual tolerance và iteration budget do caller cung cấp.
+- Nối persistent support vào `stepWorld`: gather initial contacts → certify initial geometry/normal speed → solve support acceleration trên toàn normal set → certify toàn proposed interval trong capsule reference frame → atomic commit ball/capsule/time. Không phát impact event cho resting support.
+- Fail-closed cho dynamic player support khi cần lực đỡ, mixed plane/player support, geometry enclosure failure, solver non-convergence và contact-budget exhaustion; các trường hợp này không commit trạng thái/thời gian của interval đang xét.
+- Bổ sung regression cho support đơn, prescribed capsule translation, multi-support, dynamic/mixed rejection, geometry failure, solver failure và contact budget.
+- GitHub Actions [run 51100671211](https://github.com/nguyennhk04work-prog/Football-Simulation-Game/actions/runs/51100671211) SUCCESS trên commit `3f91138ee97fb05f50e62aac05abda13309fa2a6`: GCC, Clang, MSVC; 11/11 CTest suites pass.
+- Phần chưa làm: dynamic player acceleration/reaction, multi-contact friction, capsule rotation/angular response, positional correction và gameplay calibration.
+
+
+## CHG-178 — Persistent support fail-closed refinements (2026-12-22)
+
+- Làm chặt gate cho manifold có nhiều target đang touching: nếu bất kỳ target đồng thời nào không thuộc kinematic resting-support scope thì không commit support interval.
+- Mixed static-plane/player support được fail-closed cả khi plane đang có inward normal velocity hoặc inward acceleration; không chỉ xét trường hợp resting velocity.
+- Initial separating touch không được gán support acceleration. Nếu accelerated CCD chưa chứng nhận được chuyển động tách ra, World-Step giữ nguyên trạng thái/thời gian và trả NumericalUncertainty.
+- Giữ chứng nhận proposed interval trong capsule reference frame để tránh interval dependency widening với ball/target cùng vận tốc.
+- GitHub Actions [run 51101664533](https://github.com/nguyennhk04work-prog/Football-Simulation-Game/actions/runs/51101664533) SUCCESS trên commit `e041110dc63e3018046724848750d3d06e6e65b4`: GCC, Clang, MSVC; 11/11 CTest suites pass.
+
+
+## CHG-179 — DOC-098 coupled dynamic support proposal (2026-12-22)
+
+- Tạo DOC-098 để thiết kế persistent support cho dynamic player mà không coi cầu thủ như vật cản bất động.
+- Đề xuất coupled unilateral normal acceleration solver: support force tác động đồng thời lên ball và player theo inverse mass, giữ external player acceleration do caller cung cấp và kiểm tra momentum change của internal support force.
+- Đề xuất mở rộng certified geometry sang capsule translational acceleration và relative acceleration frame; atomic commit toàn bộ body state/time.
+- Friction, positional correction, angular response và articulated/animation reaction tiếp tục ngoài phạm vi.
+- DOC-098 đang chờ Project Owner duyệt; chưa có runtime implementation hoặc behavior change cho dynamic player support.

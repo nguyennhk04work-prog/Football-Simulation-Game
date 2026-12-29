@@ -1119,3 +1119,44 @@ Trước khi thay đổi nội dung đã duyệt, kiểm tra sổ quyết địn
 - Tạo DOC-094 đề xuất tách impact response và persistent support constraints; deterministic PGS trên accumulated normal multipliers; clustering candidate TOI theo common interval/hull width; residual check và iteration cap.
 - Giai đoạn đầu chỉ giải normal support; static friction, rolling, spin và manifold mở rộng chưa nằm trong scope.
 - **Trạng thái:** PROPOSAL — CHỜ PROJECT OWNER DUYỆT; không thay đổi runtime.
+
+## 11.21 DOC-094 — phê duyệt và triển khai Phase 1 (2026-12-22)
+
+- Project owner duyệt hướng DOC-094; DEC-030 đã được ghi sổ.
+- Thêm deterministic PGS normal-impact manifold solver: stable ordering theo target kind/ID/feature, accumulated impulse, restitution target từ pre-solve velocity, residual và iteration cap.
+- Thêm static-support acceleration projection cho nhiều normal cố định/constant-velocity; tách riêng khỏi impact impulse.
+- Thêm test suite cho simultaneous orthogonal impacts, restitution, dynamic target, permutation determinism, multi-normal support và invalid inputs.
+- World-Step hỗ trợ thử nghiệm narrow-scope cho ball resting trên static infinite plane khi không có player bodies.
+- CI #162 SUCCESS trên Ubuntu/GCC, Ubuntu/Clang và Windows/MSVC; cả ba warning-as-error Build và 10/10 CTest PASS.
+- **Giới hạn:** impact manifold chưa tích hợp World-Step; chưa TOI interval clustering; chưa persistent capsule support hoặc dynamic support acceleration. Không coi là hoàn tất DOC-094 hay production-ready.
+
+## 11.22 DOC-094 — Phase 2 TOI clustering foundation (2026-12-22)
+
+- Thêm `clusterEarliestContactTimes()` để tạo earliest manifold cluster từ certified TOI brackets; giữ common intersection và temporal hull.
+- Pairwise overlap nhưng không có common intersection, hull quá rộng hoặc bracket invalid đều fail-closed; candidate sau không được gom nhầm.
+- Thêm kiểm thử common intersection, empty common intersection, hull-width limit và later separated candidate.
+- **CI #165 SUCCESS** trên GCC/Clang/MSVC; mỗi job warning-as-error Build và 10/10 CTest PASS. Helper chưa được tích hợp vào World-Step, chưa có end-to-end manifold claim.
+
+
+## 11.23 DOC-094 — World-Step integration readiness review (CI #169/#170, 2026-12-22)
+
+- CI #169 SUCCESS trên GCC/Clang/MSVC: bổ sung kiểm thử từ chối duplicate stable contact identity trong PGS và TOI clustering.
+- CI #170 SUCCESS trên GCC/Clang/MSVC: chuẩn hóa việc dùng active acceleration nhất quán khi tính trạng thái bóng tại TOI trong World-Step.
+- Review xác nhận TOI clustering helper và PGS solver vẫn chưa được gọi từ World-Step. Khi accelerated TOI intervals chồng lấn, World-Step vẫn fail-closed; mỗi vòng vẫn chỉ resolve một contact được chọn.
+- Cổng tích hợp tiếp theo: giữ toàn bộ certified candidate brackets, tạo earliest cluster, tái dựng/kiểm tra contact geometry tại một event time chung, rồi mới giải normal impact manifold. Friction nhiều contact phải fail-closed cho tới khi có solver coupled; persistent capsule support và moving-normal re-query vẫn mở.
+- PR #3 vẫn Draft, base phụ thuộc DOC-093; không merge và không tuyên bố production-ready.
+
+
+## CI verification follow-up — 2026-12-22
+
+- CI #171 SUCCESS: GCC, Clang and MSVC; validates the active-acceleration consistency fix in World-Step.
+- CI #172 SUCCESS: GCC, Clang and MSVC; validates the documentation/catalogue synchronization commit.
+- These runs confirm build/test health for their respective commits only. They do not close the outstanding World-Step TOI-cluster/PGS manifold integration gate, and do not constitute empirical or production physics certification.
+
+
+## Cập nhật DOC-094 — 2026-12-22
+
+- CI #173 và #174: SUCCESS trên GCC, Clang, MSVC.
+- CI #175: GCC và Clang SUCCESS; MSVC đang build tại thời điểm cập nhật.
+- Rà soát tích hợp xác định blocker: certified TOI interval hiện chưa đi kèm certified enclosure cho contact point/normal; geometry trong `CertifiedCcdHit` chỉ là mẫu đại diện tại midpoint. API query contact hiện tại cũng không chứng nhận sai số hình học trên khoảng thời gian.
+- Do đó chưa tích hợp PGS manifold vào accelerated World-Step. Yêu cầu tiếp theo: certified geometry enclosure, tái dựng tất cả contact tại một shared event time, kiểm tra tolerance và fail-closed nếu không chứng minh được. PR #3 tiếp tục Draft, chưa merge; DOC-094 chưa hoàn tất và chưa có chứng nhận vật lý production.
