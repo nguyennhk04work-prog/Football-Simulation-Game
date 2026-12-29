@@ -184,3 +184,12 @@ This table expands shorthand ranges into explicit IDs and uses the authoritative
 | RULE-016 | Referee Positioning | Referee evidence acquisition and reconciliation | REF-POS-001..006; observation and evidence access |
 
 RULE-009..012 share the generic restart state lifecycle in §4, but their subtype-specific eligibility and execution oracles remain separate as mapped above. This preserves a single lifecycle model without collapsing distinct legal restart conditions.
+
+
+### 7.3 Detailed-suite scope and complete RULE-001..016 coverage boundary
+
+The 75-case IFAB crosswalk is the expanded **supplemental Match Rules suite**, not the entire Session 03 referee/rules inventory. It covers the detailed families CLK-001..006, BAL-001..006, CARD-001..008, FK-001..006, TI-001..006, CG-001..008, KO-001..005, SUB-001..009, ABN-001..006, REF-POS-001..006, ADV-001..006 and VAR-011..013. The core Referee Decision Specification separately owns GOAL-001..010, OFF-001..009, FOU-001..012, PEN-001..012 and VAR-001..010. The LAW26-27-001..019 source-amendment assertions are a third, supplemental layer and are not part of either scenario count unless explicitly cross-referenced.
+
+Static reconciliation on the current draft branch found 75/75 unique detailed-suite IDs, 75/75 matching rows in S03-DOC-019, exactly one primary RULE mapping per row, and no missing/orphan IDs. The complete rule-group table in §7.2 contains RULE-001..016 (16/16); the fact that the 75-row detailed supplement does not itself contain dedicated GOAL/OFF/FOU/PEN families is therefore a scope split, not a coverage omission. RULE-015 is intentionally split between core VAR-001..010 and detailed supplement VAR-011..013. RULE-009..012 retain distinct subtype oracles while sharing the generic restart lifecycle.
+
+This is static documentation reconciliation only. It does not prove legal correctness, implementation, execution, CI, runtime behavior or owner acceptance; all linked suites remain PROPOSED / NOT RUN.
