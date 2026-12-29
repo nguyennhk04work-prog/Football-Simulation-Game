@@ -98,7 +98,7 @@ PlayerMotionState PlayerMotionSimulator::step(
     double deceleration = 0.0;
     if (input.brakingIntensity > 0.0) {
         deceleration = config_.maxBrakingDeceleration * input.brakingIntensity;
-    } else if (input.requestedAcceleration.length() == 0.0) {
+    } else if (acceleration.length() == 0.0) {
         deceleration = config_.naturalDeceleration;
     }
     if (deceleration > 0.0 && speedBeforeDeceleration > 0.0) {
