@@ -303,3 +303,8 @@ A source-level check of the official IFAB 2026/27 Law 12 page corrected LAW26-27
 ## 1AH. Final post-correction structural check
 
 A fresh fetch after the Law 3 and Law 12 amendments verified 75/75 unique Match Rules scenarios with all eight required structural fields and 19/19 unique amendment assertions with all seven logical assertion fields. LAW26-27-014 now reflects the current Law 12 excessive-delay caution examples; the five-second countdown remains a separate protocol whose expiry alone does not create an automatic caution. Documentation/source verification only; no legal approval, implementation, CI, runtime, Unreal test or acceptance is claimed.
+
+
+## 1AI. Match Rules PASS-oracle specificity improvement
+
+S03-DOC-004 was reviewed for PASS statements that named an outcome without specifying how the harness would prove it. Fifty-six of 75 scenario PASS clauses were rewritten to identify observable evidence/provenance and the authoritative state transition, rule/configuration basis, negative condition, replay/idempotency or uncertainty treatment relevant to that scenario. The other 19 were retained where sufficiently specific or dependent on unapproved parameters. No numeric tolerances, event schemas, owner contracts or runtime outcomes were invented. All 75 remain PROPOSED / NOT RUN; this is a documentation-quality improvement for Session 01 review, not implementation acceptance.
