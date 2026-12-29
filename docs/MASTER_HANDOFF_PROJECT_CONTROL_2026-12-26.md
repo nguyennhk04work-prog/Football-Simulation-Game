@@ -7273,9 +7273,9 @@ Obtain owner decisions D1–D10. Only after the field dictionary/state truth tab
 - Review of `process_artwork.py` found both contextual crop and isolated cutout wrote directly to the requested output path without checking whether it already existed. If the output resolved to the source image, the tool could overwrite the original. Isolated cutout could similarly overwrite the reviewed mask.
 - Isolated repair on branch `session05/artwork-processing-no-overwrite-20261229`, based on `main` at `4ff35494ca047d6b023bcd8b50dfc407c20e8064`:
   - Refuse existing output paths for both processing modes.
-  - Refuse output path equal to source image.
-  - Refuse isolated-cutout output path equal to reviewed mask.
-  - Add regression tests verifying existing output/source/mask bytes remain unchanged.
+  - Refuse output path equal to source image; isolated cutout also refuses output equal to reviewed mask.
+  - Require contextual crop output suffix `.png` or `.webp` and encode to the matching binary format; require isolated cutout `.png` to match its PNG encoding. This closes a second defect where any non-PNG contextual suffix was written as WebP bytes and cutout always wrote PNG regardless of suffix.
+  - Add regression tests verifying existing output/source/mask bytes remain unchanged and mislabeled output extensions are rejected.
 - PR #124: https://github.com/nguyennhk04work-prog/Football-Simulation-Game/pull/124; two files changed; head `2b9b46c00040bdbba1e1db1d56f2b07fa54966ac`; OPEN / DRAFT / NOT MERGED.
-- CI had not yet appeared at handoff update; validation PENDING.
+- Latest head after extension validation fix: `13360312ca27b853c3e385872104de29c52628f7`; latest-head CI had not yet appeared at handoff update; validation PENDING.
 - No image crop/mask algorithm, review policy, metadata schema, identity, rights, runtime or Unreal behavior changed.
