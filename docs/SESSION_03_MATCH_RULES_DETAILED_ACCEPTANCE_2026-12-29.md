@@ -240,14 +240,14 @@ Do not hard-code these as universal constants in the Match Rules engine.
 - **PASS:** One offence, one lawful sanction resolution.
 
 ### CARD-007 — Player sent off and team player-count threshold
-- **Setup:** Sending-off reduces a team to the configured minimum threshold or below.
-- **World State:** Active-player count is authoritative.
-- **Evidence:** Dismissal and roster state.
-- **Events:** PlayerSentOff → player-count evaluation → continue/abandonment policy.
-- **Expected:** Apply Laws and competition rules for minimum players and match continuation.
-- **Forbidden:** Presentation deciding whether match continues.
-- **Telemetry:** Active-player counts, threshold source, decision.
-- **PASS:** Match continuation decision cites configured ruleset.
+- **Setup:** Sending-off changes a team's active-player count around the applicable minimum-player floor.
+- **World State:** Active-player eligibility and any temporary exception/protocol state are authoritative.
+- **Evidence:** Dismissal, roster state, match format and sourced ruleset/modification.
+- **Events:** PlayerSentOff → player-count evaluation → continue/stop/no-resume decision.
+- **Expected:** Apply the Law 3 baseline minimum of seven players, unless an IFAB-permitted category modification or exact temporary exception applies; competition rules determine the applicable consequence where delegated.
+- **Forbidden:** Treating an arbitrary competition-configured threshold as the default Law, or letting Presentation decide whether play continues.
+- **Telemetry:** Active-player counts, temporary status, source clause/modification, decision.
+- **PASS:** Match continuation decision cites the adopted Law 3 text and any permitted modification/exception.
 
 ### CARD-008 — Card decision near match completion
 - **Setup:** Misconduct occurs during a stoppage or near period end.
@@ -636,10 +636,10 @@ Do not hard-code these as universal constants in the Match Rules engine.
 - **World State:** Active player count is authoritative and timestamped.
 - **Evidence:** Dismissals, injuries, departures and applicable law.
 - **Events:** PlayerUnavailable/PlayerSentOff → player-count evaluation → continue/stop decision.
-- **Expected:** Apply minimum-player law and competition policy, including timing constraints on when play must stop or may not resume.
-- **Forbidden:** Inferring active-player count from visual visibility.
-- **Telemetry:** Team counts, reason, rule source, decision.
-- **PASS:** Continuation decision follows the authoritative roster and applicable law.
+- **Expected:** Apply the Law 3 baseline minimum of seven players; where a team deliberately leaves the field, preserve the specific rule that play need not stop immediately but must not resume after the ball goes out if the team remains below the minimum. Apply only sourced IFAB-permitted category modifications and exact temporary exceptions; competition regulations govern delegated result/forfeit consequences.
+- **Forbidden:** Treating the minimum as an arbitrary competition slider, inferring active-player count from visual visibility, or applying a temporary exception outside its stated scope.
+- **Telemetry:** Team counts, deliberate-departure state, temporary protocol/exception, rule source, competition consequence and decision.
+- **PASS:** Continuation decision follows Law 3 and the adopted, permitted modification/exception with traceable provenance.
 
 ### ABN-004 — External interference or safety incident
 - **Setup:** External agent, environment or safety incident interrupts match.
@@ -1227,3 +1227,10 @@ Official source references:
 - **Evidence:** Injury cause, offence/sanction, treatment/assessment status, restart and running-clock state, exception basis.
 - **BLOCKED:** Injury/offence classification or clock authority is unresolved.
 - **INCONCLUSIVE:** Available evidence cannot establish whether the exception applies.
+
+
+## 22. IFAB 2026/27 source-to-scenario crosswalk
+
+S03-DOC-019 maps all 75 scenario headings in this document individually to the primary IFAB 2026/27 Law/protocol family and classifies each as baseline law, referee discretion, competition configuration, official guidance, technology option or system integrity. The crosswalk records the seven-player baseline and its exact exceptions, five-second throw-in/goal-kick countdown gates, substitution/injury protocol separation, positioning-guidance limits and VAR approval/option boundaries.
+
+This is source traceability only. It does not replace the official Law text, select a competition ruleset or establish legal approval. All 75 scenarios remain PROPOSED / NOT RUN; see `SESSION_03_IFAB_2026_27_SOURCE_TO_SCENARIO_CROSSWALK_2026-12-29.md`.
