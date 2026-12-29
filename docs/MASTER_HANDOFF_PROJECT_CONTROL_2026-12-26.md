@@ -7317,3 +7317,17 @@ Obtain owner decisions D1–D10. Only after the field dictionary/state truth tab
 - The last observed Editor launch was user-reported successful; the subsequent Play attempt showed pitch, ball and goal frames before a crash. Crash stack implicated the WorldStep path, but exact WorldStep status/root cause was not captured.
 - Resume Unreal testing only after a new explicit owner instruction. This pause does not cancel prior approved changes or establish a fix/acceptance.
 
+
+
+## 257. SESSION 05 — BATCH DISCOVERY TYPE GUARDS AND REPORT PRESERVATION (2026-12-29)
+
+- Continued review of `discover_artwork_batch.py` found two independent gaps beyond PR #122's non-object target guard:
+  - A JSON object with non-string `subjectType` (for example an array) could raise `TypeError` during set membership instead of producing a per-target validation error.
+  - CLI batch runs wrote to the fixed `batch_discovery_report.json`, overwriting the prior run report.
+- Extended existing PR #122 rather than creating an overlapping PR:
+  - Validate `subjectType` type before checking allowed values.
+  - Write reports under unique UTC timestamped filenames using exclusive creation, preserving previous reports and preventing collision overwrite.
+  - Add regression tests for malformed subject type and two independently retained batch reports.
+- PR #122 updated head: `b60a2204f3b277618829b04e214d0c8d4634f847`; OPEN / DRAFT / NOT MERGED.
+- Latest-head Card Seasons Artwork Validation runs #52452399604 and #52452395685 were IN_PROGRESS/QUEUED at handoff update time; verify final conclusion before claiming validation success.
+- Scope remains batch input/report handling only; no ranking, identity, rights, approval, schema, PSCIS, runtime or Unreal changes.
