@@ -6915,3 +6915,31 @@ Every proposed W1 contract must:
 DOC-057 remains CANDIDATE GAP-RESOLUTION — DOMAIN/MEASUREMENT REVIEW REQUIRED. This section is a GitHub-derived review index and remediation queue, not a replacement DOC-057, not a source-definition change and not a domain approval. The next safe deliverable is a separately marked DOC-057 revision proposal that resolves the 12 non-blocked candidate IDs while preserving the TECH_02/BALL_01 hold. The canonical DOC-057, DOC-058, DOC-059, workbook registry and source definitions remain unchanged.
 
 No workbook binary, canonical domain document, attribute registry, validator, schema, source code, PR state or runtime state was modified in this review.
+
+
+---
+
+## 237. Session 05 — DOC-060 W1 revision proposal created (2026-12-29, UTC+7)
+
+**Status: PROPOSED — DOMAIN REVIEW REQUIRED — NOT APPROVED.**
+
+### New GitHub document
+- Path: `docs/DOC-060_AUD002_W1_REVISION_PROPOSAL.md`
+- Document: DOC-060, version 0.1.0.
+- Commit creating DOC-060: `4a97a4a2f5730a52b6d71dabc2bb8f80daa1b814`.
+- Blob SHA verified by fetch-back: `f6f1b9784409fbc4f86c548165ce5d78834c5e87`.
+- Scope: 12 non-blocked IDs — TECH_08, TECH_09, TECH_11, ATTACK_02, ATTACK_05, GK_03, TECH_03, PHY_03, DEF_01, TECH_04, ATTACK_01, BALL_03.
+- DOC-060 contains candidate sampling units, event boundaries, observables, eligibility/exclusion rules, context controls, construct boundaries, fixture expectations and open domain-review items for all 12 IDs.
+
+### Governance preserved
+- DOC-057 remains the canonical candidate document; DOC-060 is a separate proposal and does not replace it.
+- DOC-058 findings remain active.
+- DOC-059 / DEC-027 Option C remains controlling for TECH_02/BALL_01; both source rows/IDs remain unchanged and independent scoring stays disabled.
+- PHY_02 and ATTACK_04 remain outside this queue under DOC-056's recorded corrections.
+- GitHub remains the official source of truth. Uploaded AUD-002 V2.2 workbook is not canonical while its exact binary/provenance is not committed and verified in the repository.
+
+### Non-authorizations
+No source definition, registry, workbook, schema, validator, formal measure ID, normalized score, OVR/G10, runtime binding, import pipeline or production database was changed. No empirical validation or implementation is claimed.
+
+### Verification
+DOC-060 was fetched back from the official branch. Verified 12 target IDs are present and status remains PROPOSED / NOT APPROVED. This handoff section records the proposal; it does not approve it.
