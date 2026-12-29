@@ -7703,3 +7703,44 @@ Session 01 is the sole cross-session router. Every item must have a requester, p
 No interface, policy, schema, release blocker, identity merge or artwork approval is approved by this routing action. Specialist branches remain separate; no merge/rebase/cherry-pick/retarget or PR-state change is authorized. main remains protected. Unreal technical testing/operations remain on HOLD. Career remains DEFERRED.
 
 **Acceptance of this coordination update:** routing matrix established and fetch-back verified; provider responses, downstream acknowledgements and owner decisions remain OPEN until evidence is received.
+
+
+## 277. SESSION 01 — CROSS-DOMAIN INTEGRATION CONTRACTS v0.1 (2026-12-29, UTC+7)
+
+**Deliverable:** `docs/SESSION_01_CROSS_DOMAIN_INTEGRATION_CONTRACTS_v0.1_2026-12-29.md`  
+**Commit:** `c1242613a51424c3b87071bd9ad5d1724663afbe`  
+**Fetch-back blob:** `296f348599435069c6f913e72ea65335cd791ed0`  
+**Status:** PROPOSED INTEGRATION BASELINE — evidence-reconciled; not owner-approved, not implementation.
+
+Session 01 has directly synthesized the current repository-backed handoffs from Sessions 02/03/04/05/07 into one logical cross-domain contract. This is execution of the integration work, not merely a routing list.
+
+### 277.1 Integrated work completed
+
+1. Established the specialist ownership and non-ownership map across architecture, match simulation/rules, UFDIS, PSCIS/player data and presentation.
+2. Separated external source IDs, canonical player/manager identity, seasonal profile, Player DNA, UFDIS claim/evidence, MatchState, Match Domain Event, MatchResult, presentation projection and Save/Progression commit.
+3. Defined the conceptual data lineage from governed source acquisition through evidence/identity/profile, approved publication and match-pinned data to authoritative simulation and read-only presentation.
+4. Reconciled SimulationEvent, MatchDomainEvent, TelemetryEvent and PresentationEvent as distinct classes.
+5. Set minimum consumer safety requirements for duplicate, stale, reordered and corrected events without freezing payloads, IDs, sequence scope or transport.
+6. Integrated player identity/profile-to-actor constraints and no-fabrication/missingness handling.
+7. Integrated UFDIS-to-PSCIS candidate/publication/correction boundary and the need for downstream invalidation/reassessment.
+8. Integrated presentation read-only, replay-no-simulation-rerun, camera arbitration, target-loss and failure-isolation requirements.
+9. Consolidated cross-domain failure/recovery behaviors and a 15-row design-level integration verification matrix.
+
+### 277.2 Evidence and limits
+
+The synthesis is grounded in S02 handoff blob `aa7278217f64433b63046bc2c2e047edd53d9e27`; S03 handoff blob `7de4a04510884b1cc1acdcc52ef252eee4a8e9f6` and index blob `5069fd81aed4de12c989f4fcbbd48cd6266109c2`; S04 handoff blob `e176f08abcebb11f3e31f99e4de0c6bf0af46805`; Session 05 Master Handoff §§260–274 / PR #125 exact head `ea254ae29bc536aae3295344891300787a05a88a`; and S07 handoff blob `f9f7fcef98d41f67fef7cbc8d58f14c2bd90d5b6`.
+
+The integrated baseline is logical/design-level. It does not freeze physical schemas, event payloads/IDs/order guarantees, publication transaction implementation, Save ownership, WorldStep/MatchState atomicity, MatchResult correction after Career application, or performance budgets. It does not approve VAR, abandonment/result disposition, artwork rights/approval/activation or canonical PSCIS publication.
+
+### 277.3 Current disposition
+
+- Integrated ownership and semantic boundaries: documented as PROPOSED coordination baseline; source-aligned design principles are identified separately.
+- PSCIS layers and nine Player DNA groups: referenced as existing approved baseline per DEC-018/019/020; no child fields/weights invented.
+- UFDIS empirical validation: 0/88 in the inspected baseline; 74/88 not covered by the inspected W1 matrix. These are dated baseline findings, not universal current-state claims.
+- UFDIS RB-01..RB-03 remain proposed P0 blockers requiring representative backup/restore, migration/rollback and RBAC execution evidence.
+- S07 camera package remains incomplete against §214.
+- No tests are newly claimed executed; no runtime/Unreal acceptance is claimed.
+- Unreal technical HOLD remains active; Career remains DEFERRED.
+- No specialist branch merge, rebase, cherry-pick, retarget or PR-state change is authorized.
+
+**Result:** Session 01 has completed the first evidence-backed cross-domain logical integration baseline. Remaining owner-reserved decisions and execution evidence are explicitly isolated in the linked document rather than left as unstructured inter-session questions.
