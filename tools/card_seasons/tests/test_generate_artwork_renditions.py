@@ -131,5 +131,24 @@ class ArtworkRenditionTests(unittest.TestCase):
                 RENDITIONS.generate(metadata, root)
 
 
+    def test_rejects_malformed_crop_metadata_types_and_non_finite_values(self):
+        cases = [
+            (None, "composition must be an object"),
+            ({"cropRect": []}, "cropRect must be an object"),
+            ({"cropRect": {"x": float("nan"), "y": 0, "width": 1, "height": 1}},
+             "cropRect must contain finite numeric"),
+            ({"focalPoint": {"x": True, "y": 0.5}}, "focalPoint must contain finite numeric"),
+        ]
+        for composition, expected in cases:
+            with self.subTest(expected=expected), tempfile.TemporaryDirectory() as tmp:
+                root = Path(tmp)
+                _, metadata = self.make_asset(root)
+                data = json.loads(metadata.read_text())
+                data["composition"] = composition
+                metadata.write_text(json.dumps(data))
+                with self.assertRaisesRegex(ValueError, expected):
+                    RENDITIONS.generate(metadata, root)
+
+
 if __name__ == "__main__":
     unittest.main()
