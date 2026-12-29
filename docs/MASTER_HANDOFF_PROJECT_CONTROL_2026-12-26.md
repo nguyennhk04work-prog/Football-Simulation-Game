@@ -7521,3 +7521,13 @@ Obtain owner decisions D1–D10. Only after the field dictionary/state truth tab
 - PR #121 latest head: cb07ca9dfa7212d50080e08b5645d823dac5373a. Generator commit a2252cf529fd251789681dcac415a0b380c41992; test commit cb07ca9dfa7212d50080e08b5645d823dac5373a. Fetch-back verified generator blob c3f793451685a0efb06fca078a3e71016e4660b2 and test blob c23779ae484a6b66c06d07397e118c4959abe6f8.
 - Latest-head CI verified on exact head cb07ca9dfa7212d50080e08b5645d823dac5373a: run #52465985107 (pull_request) SUCCESS and run #52465981787 (push) SUCCESS.
 - PR #121 remains OPEN / DRAFT / NOT MERGED. No main modification, merge, catalog integration convention, approval/identity/rights change, production activation or Unreal test.
+
+
+## 272. SESSION 05 — ARTWORK VALIDATOR STRICT GEOMETRY NUMBERS (2026-12-29)
+
+- Independent review of PR #125 found that Python `isinstance(value, (int, float))` accepts booleans because `bool` subclasses `int`. This allowed JSON `true` / `false` to pass as focal-point or crop geometry values.
+- Updated `tools/card_seasons/validate_artwork_asset.py` to accept only exact `int` / `float` types (excluding booleans) and require finite values via `math.isfinite` for all focal-point and crop-rectangle coordinates/dimensions. Existing normalized range and crop-bound checks remain.
+- Added regression tests covering boolean values for all six geometry fields and NaN / positive infinity / negative infinity across focal-point and crop-rectangle fields.
+- PR #125 latest head: `ea254ae29bc536aae3295344891300787a05a88d`. Validator blob `15f13d0f953a1d435c558a2103aec576cb443a04`; test blob `c60de2c96d15c3443beec45caab3b36cc8bc0fc6`. Both files fetched back from the exact commit and verified.
+- Exact-head CI: run #52466653293 (push) SUCCESS. Pull-request event lookup returned no run for this head at verification time; do not infer a PR-event result.
+- PR #125 remains OPEN / DRAFT / NOT MERGED. No merge, main modification, approval-state change, artwork identity/rights decision, production activation or Unreal test.
