@@ -30,10 +30,10 @@ The latest additions create deliberate overlap between the fixture/evidence stan
 | S03-DOC-003 | Referee Decision & Acceptance | Five-layer referee decision model and rule-family acceptance |
 | S03-DOC-004 | Match Rules Detailed Acceptance | 75 scenario headings; unique within document |
 | S03-DOC-005 | Cross-document Audit & Session 01 Handoff | Owner dependencies and handoff |
-| S03-DOC-006 | Deliverable Index & Requirements Traceability | S03-DOC-001..018 registered |
+| S03-DOC-006 | Deliverable Index & Requirements Traceability | S03-DOC-001..019 registered |
 | S03-DOC-007 | Adversarial Cross-System Integrity | 29 scenario headings; unique within document |
 | S03-DOC-008 | Match Rules Event-State Traceability | RULE-001..016 mapping and transition guards |
-| S03-DOC-009 | Failure Mode & Recovery | 30 failure modes and 16 recovery tests declared |
+| S03-DOC-009 | Failure Mode & Recovery | 30 failure modes and 25 recovery tests declared |
 | S03-DOC-010 | Prototype Verification & Evidence Plan | V0–V5 verification levels; defect classes, severity, evidence record and closure gates |
 | S03-DOC-011 | Documentation Consistency & Coverage Audit | This static audit |
 | S03-DOC-012 | Cross-System Interaction Acceptance | XSYS-001..012; 12 scenario headings |
@@ -491,3 +491,12 @@ Static registration update: S03-DOC-019 is now registered as the IFAB 2026/27 so
 A line-level check of the official 2026/27 Law 3 text confirms the baseline: a match may not start or continue with fewer than seven players; where players deliberately leave, the referee need not stop play immediately, but play must not resume after the ball goes out while the team remains below seven. The same Law permits defined category modifications for youth, veterans, disability and grassroots football.
 
 The Law 3 minimum-player clause does **not** state a blanket exemption for temporary dismissal, delayed substitute entry or off-field injury. Those protocols contain their own conditions/exceptions, but this audit will not infer that they override the seven-player floor. S03-DOC-004 §21.3 LAW26-27-013 and S03-DOC-019 §5.3 now mark the interaction as requiring authoritative interpretation/ruleset confirmation. This is an explicit BLOCKED legal-applicability question, not a failed scenario and not an invented rule.
+
+
+## 8X. Current 19-document inventory and final crosswalk verification
+
+A fresh GitHub fetch verified all **19/19** registered Session 03 Markdown deliverables exist on the current draft branch and contain substantive content. This is a current inventory check; the earlier 18-document scans in §§8A–8Q are retained as historical audit snapshots from before S03-DOC-019 was created.
+
+The IFAB source-to-scenario crosswalk was fetched again after its last edit. It contains **75 row records and 75 unique scenario IDs**. Its restart mapping matches S03-DOC-018 §7.2: CG-001..008 → RULE-011 and KO-001..005 → RULE-012. The Match Rules source was also fetched after the wording changes: TI-005/CG-005 are framed as five-second countdowns for unfair/deliberate delay, not competition opt-ins; CARD-007/ABN-003 use the Law 3 seven-player baseline; LAW26-27-013 no longer invents a general temporary-state exemption.
+
+This check confirms document existence and source-text alignment only. It does not establish legal approval, owner acceptance, implementation, CI, runtime or Unreal evidence. All 75 scenarios, 19 amendment assertions and S03-DOC-019 remain PROPOSED / NOT RUN; the temporary-state interaction under the Law 3 minimum remains BLOCKED pending authoritative interpretation.
