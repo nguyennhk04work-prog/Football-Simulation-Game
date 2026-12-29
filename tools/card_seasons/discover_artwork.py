@@ -201,7 +201,7 @@ def discover(subject_name, subject_id, moment, season_label, asset_root, limit=2
             item["score"] = candidate_score(item, subject_name, moment)
             unique.append(item)
     unique.sort(key=lambda item: item["score"], reverse=True)
-    staged, download_errors = [], []
+    staged, download_errors, skipped_existing = [], [], []
     batch = slug(subject_id)
     for index, item in enumerate(unique[:limit], 1):
         candidate_id = f"{batch}-{index:03d}-{hashlib.sha1(item['imageUrl'].encode()).hexdigest()[:8]}"
@@ -210,6 +210,16 @@ def discover(subject_name, subject_id, moment, season_label, asset_root, limit=2
             ext = ".img"
         candidate_dir = asset_root / "inbox" / batch / candidate_id
         image_path = candidate_dir / ("original" + ext)
+        metadata_path = candidate_dir / "metadata.json"
+        # A prior metadata sidecar may contain human review or approval decisions.
+        # Never overwrite an existing candidate record or its source image on rerun.
+        if metadata_path.exists() or image_path.exists():
+            skipped_existing.append({
+                "assetId": candidate_id,
+                "metadata": str(metadata_path) if metadata_path.exists() else None,
+                "reason": "candidate metadata or source image already exists; manual review/provenance preserved",
+            })
+            continue
         try:
             facts = download_image(item["imageUrl"], image_path)
             if image_path.suffix == ".img":
@@ -243,14 +253,15 @@ def discover(subject_name, subject_id, moment, season_label, asset_root, limit=2
                               "description": item.get("description"), "licenseLabel": item.get("license")}
             }
             candidate_dir.mkdir(parents=True, exist_ok=True)
-            (candidate_dir / "metadata.json").write_text(json.dumps(metadata, indent=2, ensure_ascii=False) + "\n", encoding="utf-8")
-            staged.append({"assetId": candidate_id, "path": relative_path, "metadata": str(candidate_dir / "metadata.json"),
+            metadata_path.write_text(json.dumps(metadata, indent=2, ensure_ascii=False) + "\n", encoding="utf-8")
+            staged.append({"assetId": candidate_id, "path": relative_path, "metadata": str(metadata_path),
                            "score": item["score"], "title": item.get("title"), "provider": item.get("provider")})
         except Exception as exc:
             download_errors.append({"title": item.get("title"), "url": item.get("imageUrl"), "error": str(exc)})
             image_path.unlink(missing_ok=True)
     report = {"query": query, "subject": subject_name, "moment": moment, "found": len(unique),
-              "staged": staged, "providerErrors": provider_errors, "downloadErrors": download_errors,
+              "staged": staged, "skippedExisting": skipped_existing,
+              "providerErrors": provider_errors, "downloadErrors": download_errors,
               "note": "Scores are search heuristics only. Candidate status is never auto-approved; verify identity and exact moment."}
     report_path = asset_root / "inbox" / batch / "discovery_report.json"
     report_path.parent.mkdir(parents=True, exist_ok=True)
