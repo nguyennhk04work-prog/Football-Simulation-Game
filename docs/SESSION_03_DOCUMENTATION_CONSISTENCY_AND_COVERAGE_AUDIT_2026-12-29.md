@@ -438,7 +438,7 @@ S03-DOC-006 now reports 25 recovery acceptance scenarios. This is traceability c
 - **Verification readiness:** S03-DOC-008 §10A adds a suite-level inventory and V0 static-review checklist plus V1–V5 promotion gates. It explicitly marks the inventories as overlapping/non-additive and preserves all execution levels as NOT RUN.
 - **Index:** S03-DOC-006 now indexes RULE-016 oracle coverage and the EINT-01/02 invariant namespace.
 
-The audit is static and limited to the 18 registered Session 03 deliverables. It does not certify semantic correctness of owner contracts, implementation, CI, Unreal build or runtime acceptance.
+The audit is static and limited to the 19 registered Session 03 deliverables. It does not certify semantic correctness of owner contracts, implementation, CI, Unreal build or runtime acceptance.
 
 
 ## 8R. Explicit Match Rules oracle crosswalk completion
@@ -481,3 +481,6 @@ The audit identified a wording risk in CARD-007 and ABN-003: “configured minim
 The crosswalk also distinguishes: (a) five-second countdown only for unfair/deliberate delay in TI-005/CG-005; (b) competition-sourced substitution limits and separate injury protocol exceptions; (c) practical referee-positioning guidance from mandatory match-state law; (d) approved VAR deployment from the competition-option corner review; and (e) event idempotency/replay/correction requirements from IFAB legal clauses.
 
 Verification scope: source-text extraction and documentation comparison only. It does not prove semantic legal correctness of every detailed oracle, run any scenario, approve a competition's ruleset, or replace Session 04 review. S03-DOC-019 and all 75 scenarios remain PROPOSED / NOT RUN. Official source: IFAB Laws of the Game 2026/27, effective 1 July 2026; https://downloads.theifab.com/downloads/laws-of-the-game-202627-double-pages?l=en.
+
+
+Static registration update: S03-DOC-019 is now registered as the IFAB 2026/27 source-to-scenario crosswalk. The registered Session 03 package count is 19 documents; the crosswalk extraction itself is 75/75 unique scenario IDs. The row-level RULE mapping was checked against S03-DOC-018 §7.2 and aligned: CG-001..008 → RULE-011; KO-001..005 → RULE-012.
