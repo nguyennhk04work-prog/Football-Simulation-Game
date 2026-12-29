@@ -7214,3 +7214,18 @@ Obtain owner decisions D1–D10. Only after the field dictionary/state truth tab
 - CI run #52432630905 was QUEUED at the time of this handoff update; validation remains PENDING. No approval state, PSCIS schema, artwork rights policy, runtime integration or Unreal asset binding changed.
 
 - **Final validation:** CI run #52432630905 completed SUCCESS on PR #119 head `d0653e6601c1f07a971b331d6290fdbcd112a235`. Python compile, artwork JSON Schema validation, and the artwork unit-test suite all passed. This verifies automated software behavior against repository fixtures only; it does not certify real-photo identity/moment review or artwork approval. PR #119 remains OPEN / DRAFT / NOT MERGED pending review.
+
+
+## 250. SESSION 05 — ARTWORK CATALOG REVISION INDEX CONSISTENCY (2026-12-29)
+
+- Independent code review found that the catalog treated `assetId` as globally unique and rejected any repeated ID, while artwork metadata and the sidecar writer support explicit positive `revision` values and the resolver already prefers the highest revision. As a result, multiple revisions of the same logical artwork could not coexist in the catalog; the revision-selection behavior could not be exercised.
+- Isolated repair on branch `session05/artwork-catalog-revision-index-20261229`, based on `main` at `4ff35494ca047d6b023bcd8b50dfc407c20e8064`:
+  - Catalog identity is now the pair `(assetId, revision)`.
+  - Duplicate pairs are reported as catalog errors; distinct revisions of one asset are retained.
+  - Revisions must be positive integers (booleans and other types rejected).
+  - Catalog ordering includes revision for deterministic output.
+  - Added regression tests for multiple revisions, latest-approved-revision selection, duplicate pairs, and invalid revisions.
+- PR #120: https://github.com/nguyennhk04work-prog/Football-Simulation-Game/pull/120; exactly 2 files changed; base `main`; head `31c5bfb5ed5dfe8eb38deea5491abb2387d8acec`. Status OPEN / DRAFT / NOT MERGED.
+- Fetch-back and PR diff inspection confirm only `tools/card_seasons/build_artwork_catalog.py` and `tools/card_seasons/tests/test_build_artwork_catalog.py` changed. Compare against main: 3 commits ahead, 0 behind.
+- Card Seasons Artwork Validation run #52436395022 was QUEUED at the time of this update. CI validation is PENDING; do not treat this repair as test-passed until the run completes.
+- No PSCIS schema, identity/variant decision, artwork approval, rights, scoring, production runtime or Unreal integration changed. Candidate and human-review gates remain unchanged.
