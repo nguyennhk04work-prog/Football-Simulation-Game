@@ -4,7 +4,7 @@
 - Status: PROPOSED — STATIC DOCUMENT REVIEW
 - Compared branch: `docs/session-03-referee-specification-draft-20261229`
 - Canonical comparison base: `docs/project-control-master-handoff-20261226`
-- Scope: ten Session 03 Markdown deliverables present on the draft branch.
+- Scope: eleven Session 03 Markdown deliverables present on the draft branch.
 - Method: fetch current branch files, inspect headings/tables/status language, compare scenario IDs and cross-references. No source code, build or runtime execution.
 
 ## 1. Executive result
@@ -74,13 +74,13 @@ Static ID checks do not prove that scenario setup, expected outcomes or assertio
 
 A fresh comparison against `docs/project-control-master-handoff-20261226` reports:
 - Status: DIVERGED.
-- Ahead: 23 commits.
-- Behind: 30 commits.
-- Session 03 files in the comparison: 10.
+- Ahead: 26 commits.
+- Behind: 32 commits.
+- Session 03 files in the comparison: 11.
 
 The comparison does not authorize merge. Before any PR/merge:
 1. Refresh the latest canonical branch.
-2. Rebase or cherry-pick the ten Session 03 documents onto that base in a controlled review branch.
+2. Rebase or cherry-pick the eleven Session 03 documents onto that base in a controlled review branch.
 3. Re-fetch and compare all inherited source baselines.
 4. Re-run static ID, reference, section and cross-document checks.
 5. Obtain Session 01 review and required specialist-owner approvals.
