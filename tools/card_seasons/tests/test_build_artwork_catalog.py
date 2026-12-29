@@ -109,6 +109,20 @@ class ArtworkCatalogTests(unittest.TestCase):
             self.assertEqual(result["state"], "available")
             self.assertEqual(result["asset"]["revision"], 2)
 
+    def test_invalid_metadata_does_not_reserve_asset_revision_key(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            self.write_asset(root, "asset-a", "player-1", revision=1, folder_name="a-invalid")
+            invalid_path = root / "inbox" / "a-invalid" / "metadata.json"
+            invalid = json.loads(invalid_path.read_text())
+            invalid["subject"] = []
+            invalid_path.write_text(json.dumps(invalid))
+            self.write_asset(root, "asset-a", "player-1", revision=1, folder_name="z-valid")
+            catalog = CATALOG.build_catalog(root)
+            self.assertEqual(catalog["assetCount"], 1)
+            self.assertEqual(catalog["errorCount"], 1)
+            self.assertEqual(catalog["assets"][0]["metadataPath"], "inbox/z-valid/metadata.json")
+
     def test_catalog_rejects_duplicate_asset_revision_pair(self):
         with tempfile.TemporaryDirectory() as tmp:
             root = Path(tmp)
