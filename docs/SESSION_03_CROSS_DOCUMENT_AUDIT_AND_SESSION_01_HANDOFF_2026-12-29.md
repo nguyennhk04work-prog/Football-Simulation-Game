@@ -46,7 +46,12 @@ This plan separates static specification quality from executable test, integrati
 
 ## 1E. Static consistency and coverage audit completed
 
-11. `SESSION_03_DOCUMENTATION_CONSISTENCY_AND_COVERAGE_AUDIT_2026-12-29.md` — fetched and inspected all ten branch deliverables; checked scenario heading counts/uniqueness for the 75 Match Rules scenarios and 29 adversarial scenarios; reviewed cross-document invariants and recorded maintenance corrections. Static review only, not runtime verification.
+11. `SESSION_03_DOCUMENTATION_CONSISTENCY_AND_COVERAGE_AUDIT_2026-12-29.md` — static review of the Session 03 deliverables, scenario ID counts/uniqueness and cross-document invariants. Static review only, not runtime verification.
+12. `SESSION_03_CROSS_SYSTEM_INTERACTION_ACCEPTANCE_2026-12-29.md` — 12 integrated scenarios joining AI Perception/Decision/Execution, Possession, Referee, Match State, VAR correction, replay and Presentation. All are PROPOSED / NOT RUN.
+
+## 1F. Integrated cross-system acceptance completed
+
+12. `SESSION_03_CROSS_SYSTEM_INTERACTION_ACCEPTANCE_2026-12-29.md` adds XSYS-001..012 for pass/possession contests, tackle/foul evaluation, offside involvement, advantage, team pressing, goalkeeper claims, goal validation, penalty/retake, VAR correction, period-end ordering and replay/consumer resynchronization. The suite is logical test design only and leaves physical contracts with Sessions 02/04/05/07.
 
 ## 2. Consistency checks
 
@@ -127,4 +132,4 @@ No merge to the canonical branch is requested by this document. No approval is i
 
 ## 8. Status
 
-**PROPOSED — FOR SESSION 01 REVIEW.** The specialist package is documented on this draft branch. Canonical Project Control remains unchanged. Implementation and acceptance evidence are still outstanding.
+**PROPOSED — FOR SESSION 01 REVIEW.** The specialist package, including the integrated XSYS acceptance suite, is documented on this draft branch. Canonical Project Control remains unchanged. Implementation and acceptance evidence are still outstanding.
