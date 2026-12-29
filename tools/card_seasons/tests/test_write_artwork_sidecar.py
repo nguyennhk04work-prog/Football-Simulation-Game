@@ -44,6 +44,35 @@ class SidecarTests(unittest.TestCase):
                 self.assertEqual(metadata["status"],"candidate")
                 self.assertFalse(metadata["validation"]["visualQaPassed"])
 
+
+    def test_refuses_to_overwrite_existing_review_sidecar(self):
+        with tempfile.TemporaryDirectory() as td:
+            root=Path(td)
+            Image.new("RGBA",(32,48),(10,20,30,255)).save(root/"player.png")
+            sidecar=root/"player.png.metadata.json"
+            original=b'{"status":"approved_for_prototype","reviewNotes":"human review preserved"}\\n'
+            sidecar.write_bytes(original)
+            import sys
+            from unittest.mock import patch
+            args=["tool","--asset-root",str(root),"--image","player.png","--asset-id","player-season-a",
+                  "--subject-type","player","--subject-id","player-001"]
+            with patch.object(sys,"argv",args):
+                with self.assertRaises(SystemExit): TOOL.main()
+            self.assertEqual(sidecar.read_bytes(),original)
+
+    def test_refuses_metadata_output_equal_to_source_image(self):
+        with tempfile.TemporaryDirectory() as td:
+            root=Path(td)
+            Image.new("RGB",(12,16),(10,20,30)).save(root/"player.png")
+            original=(root/"player.png").read_bytes()
+            import sys
+            from unittest.mock import patch
+            args=["tool","--asset-root",str(root),"--image","player.png","--asset-id","player-season-a",
+                  "--subject-type","player","--subject-id","player-001","--output","player.png"]
+            with patch.object(sys,"argv",args):
+                with self.assertRaises(SystemExit): TOOL.main()
+            self.assertEqual((root/"player.png").read_bytes(),original)
+
     def test_rejects_path_escape(self):
         with tempfile.TemporaryDirectory() as td:
             root=Path(td);outside=root.parent/"outside.png";Image.new("RGB",(2,2)).save(outside)
