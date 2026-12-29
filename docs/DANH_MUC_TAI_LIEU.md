@@ -1,7 +1,7 @@
 # DOC-009 — Danh mục tài liệu chuẩn của dự án
 
 - **Mã tài liệu:** DOC-009
-- **Phiên bản:** 1.5.51
+- **Phiên bản:** 1.5.52
 - **Trạng thái:** ĐÃ XÁC MINH
 - **Ngày cập nhật:** 2026-12-29
 - **Định nghĩa:** Danh mục tra cứu tài liệu chính thức trong kho dự án.
@@ -228,6 +228,7 @@ Các tài liệu DOC-017 đến DOC-043 là hồ sơ phân tích/kiểm thử b�
 | DOC-112 | DOC-112_BALL_POSSESSION_FIRST_TOUCH_FOUNDATION.md | Hợp đồng BallPossession: ownership, acquisition/retention/release, stable-ID tie-break, relative-speed gate và first-touch response | 1.0.0 | IMPLEMENTED PROTOTYPE — C++ CI GCC/CLANG/MSVC PASS; CALIBRATION/GAMEPLAY VALIDATION OPEN |
 | DOC-113 | DOC-113_EXACT_NUMERICAL_KERNEL_FOUNDATION.md | Binary64 decoder, bounded ExactDyadic arithmetic và integer-only Binary64 encoder; giới hạn tài nguyên và ranh giới IEEE-754 | 1.0.0 | IMPLEMENTED NUMERICAL FOUNDATION — GCC/CLANG/MSVC CI PASS; BROAD SIMULATION INTEGRATION OPEN |
 | DOC-129 | DOC-129_UNIFIED_NUMERICAL_API_COMPATIBILITY_AUDIT.md | Kiểm toán ranh giới Unified Numerical API: exact dyadic, Binary64 decode/encode, rounding/status/resource errors, NaN và các gate tương thích còn mở | 1.0.0 | ENGINEERING AUDIT — IMPLEMENTED SUBSET VERIFIED; FULL IEEE-754 COMPATIBILITY/BROAD INTEGRATION NOT CLAIMED |
+| DOC-130 | DOC-130_AUD002_V2_2_WORKBOOK_INTEGRITY_CHECK.md | Kiểm tra định danh artifact và toàn vẹn cấu trúc workbook AUD-002 V2.2; đối chiếu 88 ID, ma trận đo, mapping và traceability; ghi nhận checksum | 1.0.0 | ATTACHMENT STRUCTURAL CHECK VERIFIED; EMPIRICAL/DB VALIDATION NOT PERFORMED |
 
 - Artwork Automation V2 slice: thêm `subject_mask_review.html` cho chọn/chỉnh mask thủ công offline và `write_artwork_sidecar.py` để tạo metadata sidecar candidate kèm checksum/dimensions. Tool không nhận diện cầu thủ, không tái tạo anatomy và không tự phê duyệt; CI/real-photo QA vẫn là gate riêng.
 

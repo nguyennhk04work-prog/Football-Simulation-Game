@@ -37,6 +37,7 @@ Engine được đề xuất cho prototype; quyết định khóa engine cuối 
 - [Kinh tế cày chay và Box Draw](docs/KINH_TE_BOX_DRAW.md)
 
 - [Unified Numerical API Compatibility Audit — DOC-129](docs/DOC-129_UNIFIED_NUMERICAL_API_COMPATIBILITY_AUDIT.md)
+- [AUD-002 V2.2 Workbook Integrity Check — DOC-130](docs/DOC-130_AUD002_V2_2_WORKBOOK_INTEGRITY_CHECK.md)
 
 ## Prototype kỹ thuật
 
