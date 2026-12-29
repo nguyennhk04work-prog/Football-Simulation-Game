@@ -308,3 +308,8 @@ A fresh fetch after the Law 3 and Law 12 amendments verified 75/75 unique Match 
 ## 1AI. Match Rules PASS-oracle specificity improvement
 
 S03-DOC-004 was reviewed for PASS statements that named an outcome without specifying how the harness would prove it. Seventy of 75 scenario PASS clauses were rewritten to identify observable evidence/provenance and the authoritative state transition, rule/configuration basis, negative condition, replay/idempotency or uncertainty treatment relevant to that scenario. The other five were retained where sufficiently specific or dependent on unapproved parameters. A subsequent pass also strengthened protocol/correction oracles for TI-005, CG-005/006/007/008, SUB-008, ABN-005/006, REF-POS-003, ADV-003/006 and VAR-011/012/013. No numeric tolerances, event schemas, owner contracts or runtime outcomes were invented. All 75 remain PROPOSED / NOT RUN; this is a documentation-quality improvement for Session 01 review, not implementation acceptance.
+
+
+## 1AJ. Detailed Match Rules suite scope reconciliation
+
+S03-DOC-004, S03-DOC-008 §7.2 and S03-DOC-019 were reconciled to prevent a false “75 equals all referee scenarios” interpretation. The expanded supplement has 75/75 unique IDs and S03-DOC-019 has 75/75 corresponding rows, one primary rule mapping per row, with no missing/orphan IDs. The complete RULE-001..016 mapping is 16/16. GOAL/OFF/FOU/PEN and VAR-001..010 remain in the core Referee Decision Specification; VAR-011..013 are in the detailed supplement; LAW26-27-001..019 are separate amendment assertions. This is a deliberate suite boundary, not a missing-ID defect. No legal approval, implementation, CI, runtime or acceptance is implied; all remain PROPOSED / NOT RUN.
