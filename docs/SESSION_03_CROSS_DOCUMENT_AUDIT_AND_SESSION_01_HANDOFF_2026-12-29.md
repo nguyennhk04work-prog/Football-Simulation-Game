@@ -25,6 +25,13 @@ The following two Session 03 documents were added after the initial referee-focu
 
 These close the documentation gap between the approved DOC-012 principles and the referee/match-rules acceptance package without waiting for Sessions 02/05. Shared state ownership, replay/clock contracts and approved Player DNA stage mapping remain explicitly open.
 
+## 1B. Further independent work completed
+
+5. `SESSION_03_ADVERSARIAL_CROSS_SYSTEM_INTEGRITY_ACCEPTANCE_2026-12-29.md` — adversarial negative and cross-system tests covering Agent Knowledge leakage, message trust/freshness, action lifecycle, concurrent referee incidents, idempotency, VAR correction and Presentation isolation.
+6. `SESSION_03_MATCH_RULES_EVENT_STATE_TRACEABILITY_2026-12-29.md` — RULE-001..016 mapped to evidence, decision boundary, logical events, state effects and scenario families; includes transition guards and evidence completeness checklist.
+
+These additions remain logical/test-design proposals. They do not close the Session 02/04/05/07/01 ownership dependencies.
+
 ## 2. Consistency checks
 
 | Check | Result | Notes |
