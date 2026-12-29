@@ -150,3 +150,10 @@ The matrix is a test-design aid, not an implementation contract. Where Session 0
 S03-DOC-010 now supplements its S0–S3/Unknown severity proposal with a defect-class taxonomy covering Knowledge leakage, Perception, Assessment/Prediction, Decision, Execution, State Authority, Rule Evaluation, Event Integrity, Correction Reconciliation, Recovery, Replay, Presentation Isolation, Observability and Configuration Compatibility. It adds a required defect record and closure gates distinguishing FIXED from REGRESSION_VERIFIED and CLOSED.
 
 These are proposed Session 03 verification conventions. Project-wide triage priority, issue workflow and risk acceptance remain subject to Session 01 authority. No project defect has been triaged, fixed or closed by this documentation update.
+
+
+## 1K. Structured ID-marker and range scan
+
+The static documentation audit was extended beyond heading-only checks. A syntax-based scan of all 18 registered deliverables recognized 356 ID-marker occurrences across headings, table first cells and structured list items, representing 293 distinct ID strings. It expanded 111 range expressions while preserving each source family's digit width; every expanded member had a matching marker somewhere in the package.
+
+This does not establish 293 authoritative definitions or prove unique ownership: repeated markers include index, traceability and crosswalk references. The audit explicitly records this limitation and recommends a family-aware registry separating canonical definition locations from references and aliases. No ID was renamed, retired or reassigned. The updated static audit remains PROPOSED and does not claim semantic, CI, runtime or specialist acceptance.
