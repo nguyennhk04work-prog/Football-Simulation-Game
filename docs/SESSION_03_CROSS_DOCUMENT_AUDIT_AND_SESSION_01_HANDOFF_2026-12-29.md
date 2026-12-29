@@ -59,6 +59,10 @@ This plan separates static specification quality from executable test, integrati
 
 The Deliverable Index and traceability table now register S03-DOC-013 and the integrated fixture/event-integrity requirement family.
 
+## 1H. Fixture, evidence and event integrity suites
+
+The branch also contains three related specialist deliverables: S03-DOC-013 (Integrated Test Fixture & Evidence Bundle Standard), S03-DOC-014 (Event Delivery, Ordering & Correction Integrity Acceptance, EDI-001..012), and S03-DOC-015 (supplemental Integrated Test Fixture & Event Integrity Acceptance, EVT-001..012). They standardize logical fixture/evidence capture and test duplicate, delayed, reordered, stale, concurrent and corrected-event behavior. Their overlap is intentional but must be consolidated during cross-session review; none defines physical transport, event schema, clock, ordering guarantee or replay implementation. All remain PROPOSED / NOT RUN.
+
 ## 2. Consistency checks
 
 | Check | Result | Notes |
@@ -114,7 +118,7 @@ Session 04, Session 07 and Session 01 dependencies remain open as listed in the 
 
 Compared with `docs/project-control-master-handoff-20261226`, this draft branch is **DIVERGED** at the latest comparison. Exact ahead/behind counts are deliberately not frozen here because the canonical branch may advance; re-run comparison immediately before any PR/merge. The four checked baseline files DOC-012, DOC-002, DOC-003 and QLDA-002 have identical blob SHAs between the draft branch and canonical Project Control branch. This does not establish that every inherited file is current.
 
-**Merge instruction:** do not merge this branch directly. Before any PR/merge, refresh/rebase or cherry-pick the thirteen Session 03 Markdown documents onto the current canonical branch, then re-run conflict and source-baseline checks. This handoff makes no rebase or canonical mutation.
+**Merge instruction:** do not merge this branch directly. Before any PR/merge, refresh/rebase or cherry-pick the fifteen Session 03 Markdown documents onto the current canonical branch, then re-run conflict and source-baseline checks. This handoff makes no rebase or canonical mutation.
 
 ## 6. Known limits and risks
 
@@ -138,7 +142,7 @@ No merge to the canonical branch is requested by this document. No approval is i
 
 ## 8. Status
 
-**PROPOSED — FOR SESSION 01 REVIEW.** The specialist package, including the integrated XSYS acceptance suite and EVT fixture/event-integrity suite, is documented on this draft branch. Canonical Project Control remains unchanged. Implementation and acceptance evidence are still outstanding.
+**PROPOSED — FOR SESSION 01 REVIEW.** The specialist package, including the integrated XSYS acceptance suite, fixture/evidence standard, EDI suite and supplemental EVT suite, is documented on this draft branch. Canonical Project Control remains unchanged. Implementation and acceptance evidence are still outstanding.
 
 
 ## 1G. Fixture/evidence and event-integrity suites completed
