@@ -567,6 +567,45 @@ void testControlledTickStopsWhenRemainingTimeCannotRepresentSubstepProgress() {
          "progress invariant failure does not commit candidate player movement");
 }
 
+
+void testMatchSimulationBuildsPerceptionFromCommittedWorldAndTeamState() {
+    MatchSimulationConfig config{};
+    config.match.halfDurationSeconds = 2.0;
+    config.restitution = 0.0;
+    config.frictionCoefficient = 0.0;
+    config.maxContactIterations = 8U;
+    config.playerMotionControllers = {
+        {100U, {0.0, 2.0, 2.0, 2.0}, 1.5707963267948966, {}}
+    };
+
+    MatchSimulationInitialState initial{};
+    initial.ball = {{3.0, 0.0, 0.0}, 0.1};
+    initial.ballBody = {{0.0, 1.0, 0.0}, 1.0};
+    initial.players = {
+        {100U, {{0.0, -0.5, 0.0}, {0.0, 0.5, 1.0}, 0.2}, {{}, 1.0}, {}, 1U},
+        {101U, {{2.0, -0.5, 0.0}, {2.0, 0.5, 1.0}, 0.2}, {{}, 1.0}, {}, 1U},
+        {201U, {{0.0, 2.5, 0.0}, {0.0, 3.5, 1.0}, 0.2}, {{}, 1.0}, {}, 2U}
+    };
+
+    MatchSimulation simulation(config, initial);
+    const auto perception = simulation.perceptionForPlayer(100U, {10.0, 3.1415926535897932});
+    expect(perception.ball.has_value(),
+           "integrated perception sees the ball from committed match state");
+    if (perception.ball) {
+        near(perception.ball->distance, 3.0, "integrated perception uses authoritative ball position");
+        near(perception.ball->bearingRadians, -1.5707963267948966,
+             "integrated perception uses controlled player's heading");
+        near(perception.ball->relativeVelocity.y, 1.0,
+             "integrated perception uses authoritative ball velocity");
+    }
+    expect(perception.nearestTeammate && perception.nearestTeammate->playerId == 101U,
+           "integrated perception identifies nearest teammate from team IDs");
+    expect(perception.nearestOpponent && perception.nearestOpponent->playerId == 201U,
+           "integrated perception identifies nearest opponent from team IDs");
+    throws([&] { (void)simulation.perceptionForPlayer(999U, {10.0, 3.1415926535897932}); },
+           "integrated perception rejects unknown observer IDs");
+}
+
 int main() {
     testTickIntegratesWorldAndMatchClockTogether();
     testSecondHalfContinuesWorldAndMatchClock();
@@ -584,6 +623,7 @@ int main() {
     testControlledTickStopsAtConfiguredWorkBudgetAndPreservesCommittedProgress();
     testControlledTickRejectsZeroWorkBudget();
     testControlledTickStopsWhenRemainingTimeCannotRepresentSubstepProgress();
+    testMatchSimulationBuildsPerceptionFromCommittedWorldAndTeamState();
     if (failures != 0) {
         std::cerr << failures << " test assertion(s) failed\n";
         return 1;

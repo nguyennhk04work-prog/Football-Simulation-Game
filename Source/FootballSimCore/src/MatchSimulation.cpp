@@ -336,6 +336,56 @@ void MatchSimulation::setPlayerMovementInput(std::uint64_t playerId, MovementInp
     runtime->input = input;
 }
 
+
+PlayerPerceptionSnapshot MatchSimulation::perceptionForPlayer(
+    std::uint64_t playerId,
+    const PlayerPerceptionConfig& perceptionConfig
+) const {
+    const auto observer = std::find_if(
+        players_.begin(), players_.end(),
+        [&](const WorldPlayerBody& player) { return player.id == playerId; }
+    );
+    if (observer == players_.end()) {
+        throw std::out_of_range("perception requested for an unknown player");
+    }
+
+    PlayerMotionState observerMotion{};
+    const auto runtime = std::find_if(
+        playerMotion_.begin(), playerMotion_.end(),
+        [&](const PlayerMotionRuntime& value) { return value.playerId == playerId; }
+    );
+    if (runtime != playerMotion_.end()) {
+        observerMotion = runtime->state;
+    } else {
+        observerMotion.position = planarPosition(observer->capsule);
+        observerMotion.velocity = planarVelocity(observer->body);
+        // WorldPlayerBody has no facing field when no PlayerMotion controller exists.
+        // Zero radians (+X) is the documented neutral fallback.
+        observerMotion.headingRadians = 0.0;
+    }
+
+    PlayerPerceptionInput input{};
+    input.playerId = observer->id;
+    input.teamId = observer->teamId;
+    input.motion = observerMotion;
+    input.ballPosition = ball_.center;
+    input.ballVelocity = ballBody_.velocity;
+    input.players.reserve(players_.size() > 0U ? players_.size() - 1U : 0U);
+    for (const auto& player : players_) {
+        if (player.id == playerId) {
+            continue;
+        }
+        input.players.push_back({
+            player.id,
+            player.teamId,
+            planarPosition(player.capsule),
+            planarVelocity(player.body)
+        });
+    }
+
+    return footballsim::perceivePlayer(perceptionConfig, input);
+}
+
 const MatchState& MatchSimulation::matchState() const noexcept {
     return match_.state();
 }
