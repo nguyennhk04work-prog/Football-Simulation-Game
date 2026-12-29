@@ -16,6 +16,14 @@ Current deliverables on this branch:
 
 The two documents retain PROPOSED / NOT APPROVED status. No Unreal, runtime, CI, code or canonical Project Control changes are included.
 
+## 1A. Additional independent deliverables completed
+
+The following two Session 03 documents were added after the initial referee-focused audit:
+3. `SESSION_03_GAMEPLAY_EVENT_SEMANTICS_AND_TRACEABILITY_2026-12-29.md` — logical semantic classes, lifecycle vocabulary, authority boundaries, Agent Knowledge safety and event integrity rules. No physical schema/API is frozen.
+4. `SESSION_03_AI_PERCEPTION_AND_MATCH_AI_SCENARIO_ACCEPTANCE_2026-12-29.md` — 12 Perception scenarios, 10 Team AI scenarios, 8 cross-scenario integrity tests, conceptual telemetry and acceptance gates. No tuning parameters are set.
+
+These close the documentation gap between the approved DOC-012 principles and the referee/match-rules acceptance package without waiting for Sessions 02/05. Shared state ownership, replay/clock contracts and approved Player DNA stage mapping remain explicitly open.
+
 ## 2. Consistency checks
 
 | Check | Result | Notes |
@@ -74,7 +82,7 @@ Session 04, Session 07 and Session 01 dependencies remain open as listed in the 
 3. Ruleset-specific choices (VAR scope, competition format, substitution rules, abandonment/result policy) must not be treated as universal defaults.
 4. Some 2026/27 protocols need target-competition applicability review; this document is not a substitute for selecting the actual competition ruleset.
 5. No scenario has been run in an automated harness, CI, Unreal or runtime.
-6. A full event-catalog reconciliation is pending confirmation of the canonical/branch path for the Session 03 event specification. Do not invent a filename or treat an absent path as proof that the artifact does not exist elsewhere in the repository.
+6. The logical event semantics proposal is now present on this branch. Reconciliation with Session 02's authoritative physical event/state contract remains pending; do not treat the logical names as approved event IDs or API schema.
 
 ## 7. Recommended Session 01 decision
 
