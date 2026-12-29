@@ -88,9 +88,12 @@ class V050ScenarioFixtureTests(unittest.TestCase):
                 self.assertNotIn("PHY03", json.dumps(item))
                 if n == 3:
                     self.assertEqual(1, len(ext["non_cue_opportunities"]))
-                    self.assertNotEqual(
+                    self.assertIn(
                         ext["non_cue_opportunities"][0]["event_id"],
-                        item["events"][0]["event_id"] if item["events"][0]["event_type"] == "DEFENSIVE_RUNNER_CUE" else None,
+                        {event["event_id"] for event in item["events"]},
+                    )
+                    self.assertFalse(
+                        any(event["event_type"] == "DEFENSIVE_RUNNER_CUE" for event in item["events"])
                     )
                 if n == 5:
                     refs = ext["detection_responses"][0]["evidence_refs"]
