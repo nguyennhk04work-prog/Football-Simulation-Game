@@ -190,3 +190,14 @@ Interpretation and limitations:
 6. All deliverables retain their existing PROPOSED / REVIEW_PENDING status. No PASS, implementation, CI, runtime or acceptance status is inferred.
 
 Recommended follow-up: maintain a family-aware registry with separate fields for canonical definition location, aliases, references, range membership and owner approval. Session 01 and specialist owners must review any proposed ID retirement, reassignment or renumbering before it is applied.
+
+
+## 8E. Referee scenario range reconciliation
+
+A cross-check between the Referee Decision & Acceptance Specification, the Detailed Match Rules Acceptance document and the deliverable traceability index found two stale ranges in the Referee rule-to-scenario coverage table:
+- RULE-013 Substitution listed SUB-001..008, while the detailed acceptance document and index include SUB-009 (off-field treatment and assessment protocol).
+- RULE-015 VAR listed VAR-001..010, while the same specification's VAR supplement and index include VAR-011..013.
+
+The Referee coverage table has been corrected to SUB-001..009 and VAR-001..013. The VAR row now explicitly distinguishes base VAR cases 001..010 from supplemental cases 011..013, whose applicability depends on competition options and effective rules. This is a traceability range correction only; it does not assert that all VAR options are enabled in every competition or that any scenario has passed.
+
+The Detailed Match Rules Acceptance total remains 75 scenarios. A heading-level recount across its 12 scenario groups confirms 75 unique scenario headings; the earlier 75 total was not changed. The correction therefore concerns the two stale cross-document range references, not the scenario count.
