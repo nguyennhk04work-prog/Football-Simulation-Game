@@ -1,0 +1,269 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://football-simulation-game.local/schemas/ufdis/source_manifest.schema.json",
+  "title": "UFDIS Source Manifest",
+  "description": "A versioned declaration of a source publisher, access policy, supported claims and adapter capabilities. Registration does not imply factual approval.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schemaVersion",
+    "sourceId",
+    "publisher",
+    "sourceKind",
+    "authorityClass",
+    "baseUri",
+    "supportedClaimTypes",
+    "accessPolicy",
+    "adapter",
+    "status"
+  ],
+  "properties": {
+    "schemaVersion": {
+      "const": "1.0.0"
+    },
+    "sourceId": {
+      "type": "string",
+      "pattern": "^[A-Z0-9][A-Z0-9._:-]{2,127}$"
+    },
+    "publisher": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "publisherId",
+        "displayName"
+      ],
+      "properties": {
+        "publisherId": {
+          "type": "string",
+          "minLength": 2,
+          "maxLength": 128
+        },
+        "displayName": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 256
+        },
+        "countryCode": {
+          "type": "string",
+          "pattern": "^[A-Z]{2}$"
+        }
+      }
+    },
+    "sourceKind": {
+      "enum": [
+        "official_api",
+        "official_feed",
+        "official_download",
+        "official_web_page",
+        "federation_record",
+        "club_record",
+        "statistics_provider",
+        "archive",
+        "other"
+      ]
+    },
+    "authorityClass": {
+      "enum": [
+        "governing_body",
+        "league",
+        "club",
+        "federation",
+        "official_competition",
+        "statistics_provider",
+        "reputable_media",
+        "archive",
+        "community",
+        "unknown"
+      ]
+    },
+    "baseUri": {
+      "type": "string",
+      "format": "uri",
+      "pattern": "^https://"
+    },
+    "geographicScope": {
+      "type": "array",
+      "items": {
+        "type": "string",
+        "minLength": 2
+      },
+      "uniqueItems": true
+    },
+    "competitionScope": {
+      "type": "array",
+      "items": {
+        "type": "string",
+        "minLength": 1
+      },
+      "uniqueItems": true
+    },
+    "seasonScope": {
+      "type": "array",
+      "items": {
+        "type": "string",
+        "minLength": 1
+      },
+      "uniqueItems": true
+    },
+    "supportedClaimTypes": {
+      "type": "array",
+      "minItems": 1,
+      "uniqueItems": true,
+      "items": {
+        "type": "string",
+        "pattern": "^[a-z][a-z0-9_]{2,63}$"
+      }
+    },
+    "accessPolicy": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "reviewStatus",
+        "collectionMethod",
+        "termsReviewed",
+        "robotsReviewed",
+        "rateLimitPolicy"
+      ],
+      "properties": {
+        "reviewStatus": {
+          "enum": [
+            "pending_review",
+            "approved",
+            "restricted",
+            "rejected"
+          ]
+        },
+        "collectionMethod": {
+          "enum": [
+            "documented_api",
+            "official_feed",
+            "download",
+            "public_page",
+            "manual_capture",
+            "other"
+          ]
+        },
+        "termsReviewed": {
+          "type": "boolean"
+        },
+        "robotsReviewed": {
+          "type": "boolean"
+        },
+        "authenticationRequired": {
+          "type": "boolean"
+        },
+        "rateLimitPolicy": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 2048
+        },
+        "retentionPolicy": {
+          "type": "string",
+          "maxLength": 2048
+        },
+        "reviewedAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "reviewedBy": {
+          "type": "string",
+          "maxLength": 128
+        },
+        "policyReference": {
+          "type": "string",
+          "format": "uri"
+        }
+      }
+    },
+    "adapter": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "adapterId",
+        "version",
+        "capabilities"
+      ],
+      "properties": {
+        "adapterId": {
+          "type": "string",
+          "pattern": "^[a-z][a-z0-9_.-]{2,127}$"
+        },
+        "version": {
+          "type": "string",
+          "pattern": "^[0-9]+\\.[0-9]+\\.[0-9]+$"
+        },
+        "capabilities": {
+          "type": "array",
+          "uniqueItems": true,
+          "items": {
+            "enum": [
+              "pagination",
+              "cursor_checkpoint",
+              "incremental_fetch",
+              "snapshot_capture",
+              "structured_export",
+              "html_parse",
+              "api_parse",
+              "historical_lookup"
+            ]
+          }
+        },
+        "maxConcurrency": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 100
+        },
+        "freshnessHours": {
+          "type": "integer",
+          "minimum": 1
+        }
+      }
+    },
+    "status": {
+      "enum": [
+        "discovered",
+        "access_review",
+        "approved_for_collection",
+        "restricted",
+        "rejected",
+        "degraded",
+        "unavailable"
+      ]
+    },
+    "notes": {
+      "type": "string",
+      "maxLength": 4096
+    }
+  },
+  "allOf": [
+    {
+      "if": {
+        "properties": {
+          "status": {
+            "const": "approved_for_collection"
+          }
+        },
+        "required": [
+          "status"
+        ]
+      },
+      "then": {
+        "properties": {
+          "accessPolicy": {
+            "properties": {
+              "reviewStatus": {
+                "const": "approved"
+              },
+              "termsReviewed": {
+                "const": true
+              },
+              "robotsReviewed": {
+                "const": true
+              }
+            }
+          }
+        }
+      }
+    }
+  ]
+}

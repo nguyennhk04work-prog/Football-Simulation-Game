@@ -1,0 +1,224 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://football-simulation-game.local/schemas/ufdis/entity_candidate.schema.json",
+  "title": "UFDIS Entity Candidate",
+  "description": "A source-derived candidate identity. It is not a canonical entity and must not be automatically merged.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schemaVersion",
+    "candidateId",
+    "entityType",
+    "sourceIdentity",
+    "displayName",
+    "sourceSnapshotId",
+    "status"
+  ],
+  "properties": {
+    "schemaVersion": {
+      "const": "1.0.0"
+    },
+    "candidateId": {
+      "type": "string",
+      "pattern": "^[A-Z0-9][A-Z0-9._:-]{2,127}$"
+    },
+    "entityType": {
+      "enum": [
+        "player",
+        "club",
+        "manager",
+        "competition",
+        "season",
+        "team",
+        "match",
+        "venue",
+        "person",
+        "other"
+      ]
+    },
+    "sourceIdentity": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "sourceId",
+        "sourceRecordId"
+      ],
+      "properties": {
+        "sourceId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128
+        },
+        "sourceRecordId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 256
+        },
+        "profileUri": {
+          "type": "string",
+          "format": "uri"
+        },
+        "providerNamespace": {
+          "type": "string",
+          "maxLength": 128
+        }
+      }
+    },
+    "displayName": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 512
+    },
+    "normalizedName": {
+      "type": "string",
+      "maxLength": 512
+    },
+    "aliases": {
+      "type": "array",
+      "uniqueItems": true,
+      "items": {
+        "type": "string",
+        "minLength": 1,
+        "maxLength": 512
+      }
+    },
+    "context": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "countryCode": {
+          "type": "string",
+          "pattern": "^[A-Z]{2}$"
+        },
+        "competitionRef": {
+          "type": "string"
+        },
+        "seasonRef": {
+          "type": "string"
+        },
+        "clubRef": {
+          "type": "string"
+        },
+        "birthDateCandidate": {
+          "type": "string",
+          "format": "date"
+        },
+        "nationalityCandidates": {
+          "type": "array",
+          "uniqueItems": true,
+          "items": {
+            "type": "string"
+          }
+        }
+      }
+    },
+    "sourceSnapshotId": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 256
+    },
+    "matchCandidates": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "candidateEntityRef",
+          "matchMethod",
+          "signals",
+          "reviewStatus"
+        ],
+        "properties": {
+          "candidateEntityRef": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 256
+          },
+          "matchMethod": {
+            "enum": [
+              "provider_id",
+              "official_profile_uri",
+              "exact_name_context",
+              "alias_context",
+              "human_proposed"
+            ]
+          },
+          "signals": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "reviewStatus": {
+            "enum": [
+              "unreviewed",
+              "needs_review",
+              "accepted",
+              "rejected"
+            ]
+          }
+        }
+      }
+    },
+    "status": {
+      "enum": [
+        "source_candidate",
+        "parsed_candidate",
+        "needs_review",
+        "conflict",
+        "quarantined",
+        "approved_crosswalk",
+        "rejected",
+        "superseded"
+      ]
+    },
+    "canonicalEntityId": {
+      "type": "string",
+      "description": "Must remain absent until a separately governed canonicalization decision is approved."
+    },
+    "createdAt": {
+      "type": "string",
+      "format": "date-time"
+    }
+  },
+  "allOf": [
+    {
+      "if": {
+        "properties": {
+          "status": {
+            "not": {
+              "const": "approved_crosswalk"
+            }
+          }
+        },
+        "required": [
+          "status"
+        ]
+      },
+      "then": {
+        "not": {
+          "required": [
+            "canonicalEntityId"
+          ]
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "status": {
+            "const": "approved_crosswalk"
+          }
+        },
+        "required": [
+          "status"
+        ]
+      },
+      "then": {
+        "required": [
+          "canonicalEntityId"
+        ]
+      }
+    }
+  ]
+}
