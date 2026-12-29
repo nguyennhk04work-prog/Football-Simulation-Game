@@ -7355,3 +7355,15 @@ Obtain owner decisions D1–D10. Only after the field dictionary/state truth tab
 - PR #121 updated head: `74f73515fff52a83adefb875d23229be5cfec631`; OPEN / DRAFT / NOT MERGED.
 - Initial latest-head runs #52453270917 and #52453263103 failed because the pre-existing determinism test reran into the same output directory, now intentionally protected against overwrite. Updated the test to compare identical output across separate output roots. On updated exact head `cdcf8d724b99df13bb113e1a93300881c79bf2a0`, runs #52453389636 and #52453396217 both completed **SUCCESS** on exact head `cdcf8d724b99df13bb113e1a93300881c79bf2a0`. Further crop metadata type/finite-value guards and regression tests were added afterward; current head is `08a4f45d226b5688d2bf7b32aa467cb78aad1620`; latest-head Card Seasons Artwork Validation runs #52453576080 and #52453570906 both completed **SUCCESS** on that exact SHA.
 - No crop algorithm, artwork approval, identity, rights, schema, PSCIS, runtime or Unreal behavior changed.
+
+
+## 260. SESSION 05 — DUPLICATE SCANNER SYMLINK ROOT BOUNDARY (2026-12-29)
+
+- Independent review of `scan_artwork_duplicates.py` found that `Path.is_file()` follows image-file symlinks. A symlink located under the selected artwork root could therefore cause the scanner to hash and decode an image whose resolved target is outside that root.
+- Isolated repair on branch `session05/duplicate-scanner-symlink-boundary-20261229`, based on `main` at `4ff35494ca047d6b023bcd8b50dfc407c20e8064`:
+  - Resolve each discovered image path before reading it.
+  - Reject resolved targets outside the resolved artwork root and record a per-file error rather than reading external content.
+  - Add a regression test with an image symlink pointing outside the root; skip only when the platform does not permit symlink creation.
+- PR #130: https://github.com/nguyennhk04work-prog/Football-Simulation-Game/pull/130; two files changed; head `40ed1b5470e1b10142a97308bedd2d08f24356eb`; OPEN / DRAFT / NOT MERGED.
+- Card Seasons Artwork Validation run #52453893114 was observed **QUEUED** on the exact PR head at handoff update time. Do not report CI success until a completed run on this exact head is verified.
+- No artwork files are modified by the scanner; no identity, rights, approval, schema, PSCIS, runtime or Unreal behavior changed.
