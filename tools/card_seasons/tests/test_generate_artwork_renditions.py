@@ -134,6 +134,14 @@ class ArtworkRenditionTests(unittest.TestCase):
             self.assertFalse((asset_output / "revision-1").exists())
             self.assertEqual(list(asset_output.glob(".revision-1.*.tmp")), [])
 
+    def test_rejects_invalid_quality_at_generation_api_boundary(self):
+        for quality in (69, 101, True, 92.5):
+            with self.subTest(quality=quality), tempfile.TemporaryDirectory() as tmp:
+                root = Path(tmp)
+                _, metadata = self.make_asset(root)
+                with self.assertRaisesRegex(ValueError, "quality must be an integer between 70 and 100"):
+                    RENDITIONS.generate(metadata, root, quality=quality)
+
     def test_rejects_invalid_revision(self):
         with tempfile.TemporaryDirectory() as tmp:
             root = Path(tmp)
