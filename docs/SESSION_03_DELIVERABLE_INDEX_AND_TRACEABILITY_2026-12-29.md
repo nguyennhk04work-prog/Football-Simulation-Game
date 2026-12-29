@@ -32,6 +32,7 @@ Provide one navigation and traceability point for Session 03 deliverables. This 
 | S03-DOC-006 | `SESSION_03_DELIVERABLE_INDEX_AND_TRACEABILITY_2026-12-29.md` | This index | PROPOSED |
 | S03-DOC-007 | `SESSION_03_ADVERSARIAL_CROSS_SYSTEM_INTEGRITY_ACCEPTANCE_2026-12-29.md` | 10 AI adversarial + 6 action/team + 10 referee/match + 3 presentation isolation tests; 12 cross-system gates | PROPOSED |
 | S03-DOC-008 | `SESSION_03_MATCH_RULES_EVENT_STATE_TRACEABILITY_2026-12-29.md` | RULE-001..016 evidence/decision/event/state traceability and transition guards | PROPOSED |
+| S03-DOC-009 | `SESSION_03_FAILURE_MODE_AND_RECOVERY_SPEC_2026-12-29.md` | 30 failure modes, subsystem recovery policies, 16 recovery acceptance tests and unresolved operational parameters | PROPOSED |
 
 ## 4. Requirements traceability
 
