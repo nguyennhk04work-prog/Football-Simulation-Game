@@ -3,6 +3,7 @@
 import argparse
 import hashlib
 import json
+import math
 import re
 import sys
 from pathlib import Path
@@ -49,7 +50,7 @@ def validate(data, root):
     aid = data.get("assetId")
     need(isinstance(aid, str) and re.fullmatch(r"[a-z0-9][a-z0-9._-]*", aid or "") is not None, "assetId must be a stable lowercase identifier")
     need(type(data.get("revision")) is int and data.get("revision", 0) >= 1, "revision must be an integer >= 1")
-    need(data.get("assetKind") in ALLOWED_KINDS, "unsupported assetKind")
+    need(isinstance(data.get("assetKind"), str) and data.get("assetKind") in ALLOWED_KINDS, "unsupported assetKind")
     subject = data.get("subject") if isinstance(data.get("subject"), dict) else {}
     kind = data.get("assetKind")
     expected = "player" if kind == "player_photo" else "manager" if kind == "manager_photo" else "generic"
@@ -79,8 +80,12 @@ def validate(data, root):
         except (OSError, ValueError, UnidentifiedImageError, Image.DecompressionBombError) as exc:
             errors.append(f"image cannot be fully decoded or is unsafe: {exc}")
         actual = hashlib.sha256(path.read_bytes()).hexdigest()
-        if file_data.get("checksumSha256"):
-            need(file_data["checksumSha256"].lower() == actual, "checksumSha256 does not match file")
+        checksum = file_data.get("checksumSha256")
+        if checksum is not None:
+            valid_checksum = isinstance(checksum, str) and re.fullmatch(r"[0-9a-fA-F]{64}", checksum) is not None
+            need(valid_checksum, "checksumSha256 must be a 64-character hexadecimal string")
+            if valid_checksum:
+                need(checksum.lower() == actual, "checksumSha256 does not match file")
         else:
             warnings.append("checksumSha256 absent; calculated checksum: " + actual)
     else:
@@ -88,20 +93,30 @@ def validate(data, root):
 
     comp = data.get("composition") if isinstance(data.get("composition"), dict) else {}
     composition_mode = comp.get("mode", "isolated_cutout")
-    need(composition_mode in {"isolated_cutout", "contextual_group"},
+    need(isinstance(composition_mode, str) and composition_mode in {"isolated_cutout", "contextual_group"},
          "composition.mode must be isolated_cutout or contextual_group")
     fp = comp.get("focalPoint") if isinstance(comp.get("focalPoint"), dict) else {}
     rect = comp.get("cropRect") if isinstance(comp.get("cropRect"), dict) else {}
+    def is_finite_number(value):
+        return type(value) in (int, float) and math.isfinite(value)
+
     for axis in ("x", "y"):
-        need(isinstance(fp.get(axis), (int, float)) and 0 <= fp[axis] <= 1, f"focalPoint.{axis} must be in [0,1]")
-        need(isinstance(rect.get(axis), (int, float)) and 0 <= rect[axis] <= 1, f"cropRect.{axis} must be in [0,1]")
+        value = fp.get(axis)
+        need(is_finite_number(value) and 0 <= value <= 1,
+             f"focalPoint.{axis} must be a finite number in [0,1]")
+        value = rect.get(axis)
+        need(is_finite_number(value) and 0 <= value <= 1,
+             f"cropRect.{axis} must be a finite number in [0,1]")
     for axis in ("width", "height"):
-        need(isinstance(rect.get(axis), (int, float)) and 0 < rect[axis] <= 1, f"cropRect.{axis} must be in (0,1]")
-    if all(isinstance(rect.get(k), (int, float)) for k in ("x", "y", "width", "height")):
-        need(rect["x"] + rect["width"] <= 1 and rect["y"] + rect["height"] <= 1, "cropRect exceeds image bounds")
-    need(data.get("status") in ALLOWED_STATUS, "unsupported status")
+        value = rect.get(axis)
+        need(is_finite_number(value) and 0 < value <= 1,
+             f"cropRect.{axis} must be a finite number in (0,1]")
+    if all(is_finite_number(rect.get(k)) for k in ("x", "y", "width", "height")):
+        need(rect["x"] + rect["width"] <= 1 and rect["y"] + rect["height"] <= 1,
+             "cropRect exceeds image bounds")
+    need(isinstance(data.get("status"), str) and data.get("status") in ALLOWED_STATUS, "unsupported status")
     val = data.get("validation") if isinstance(data.get("validation"), dict) else {}
-    if data.get("status") in {"approved_for_prototype", "imported"}:
+    if isinstance(data.get("status"), str) and data.get("status") in {"approved_for_prototype", "imported"}:
         for field in ("sourceIdentityReviewed", "momentReviewed", "doc095Reviewed", "visualQaPassed"):
             need(val.get(field) is True, f"{data['status']} requires validation.{field}=true")
         if composition_mode == "contextual_group":

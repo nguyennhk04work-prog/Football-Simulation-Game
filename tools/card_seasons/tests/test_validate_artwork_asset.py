@@ -190,6 +190,58 @@ class ArtworkValidatorTests(unittest.TestCase):
         self.assertEqual(errors, [])
         self.assertTrue(any("transparency" in x for x in warnings))
 
+    def test_malformed_enum_and_checksum_types_return_validation_errors(self):
+        from copy import deepcopy
+        cases = [
+            ("assetKind", ["player_photo"], "unsupported assetKind"),
+            ("status", ["candidate"], "unsupported status"),
+            ("composition.mode", ["isolated_cutout"], "composition.mode"),
+            ("file.checksumSha256", 123, "checksumSha256 must be a 64-character hexadecimal string"),
+        ]
+        for field, value, expected in cases:
+            with self.subTest(field=field):
+                data = deepcopy(self.data)
+                if field == "composition.mode":
+                    data["composition"]["mode"] = value
+                elif field == "file.checksumSha256":
+                    data["file"]["checksumSha256"] = value
+                else:
+                    data[field] = value
+                errors, _ = VALIDATOR.validate(data, self.root)
+                self.assertTrue(any(expected in error for error in errors), errors)
+
+
+
+    def test_geometry_rejects_boolean_values_for_all_coordinates(self):
+        from copy import deepcopy
+        cases = [
+            ("focalPoint", "x"), ("focalPoint", "y"),
+            ("cropRect", "x"), ("cropRect", "y"),
+            ("cropRect", "width"), ("cropRect", "height"),
+        ]
+        for group, axis in cases:
+            with self.subTest(group=group, axis=axis):
+                data = deepcopy(self.data)
+                data["composition"][group][axis] = True
+                errors, _ = VALIDATOR.validate(data, self.root)
+                self.assertTrue(any(f"{group}.{axis} must be a finite number" in e for e in errors), errors)
+
+    def test_geometry_rejects_non_finite_values(self):
+        from copy import deepcopy
+        cases = [
+            ("focalPoint", "x", float("nan")),
+            ("focalPoint", "y", float("inf")),
+            ("cropRect", "x", float("-inf")),
+            ("cropRect", "y", float("nan")),
+            ("cropRect", "width", float("inf")),
+            ("cropRect", "height", float("nan")),
+        ]
+        for group, axis, value in cases:
+            with self.subTest(group=group, axis=axis, value=value):
+                data = deepcopy(self.data)
+                data["composition"][group][axis] = value
+                errors, _ = VALIDATOR.validate(data, self.root)
+                self.assertTrue(any(f"{group}.{axis} must be a finite number" in e for e in errors), errors)
 
 if __name__ == "__main__":
     unittest.main()
