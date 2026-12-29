@@ -7039,3 +7039,21 @@ Correct DEF_01 draft fixture traceability and typed cognition evidence before co
 
 ### Next safe action
 Run the isolated v0.5 draft schema + semantic test suite through an authorized PR or workflow route. Keep DEF_01 BLOCKED until DOC-069 typed visibility evidence, cue taxonomy, onset, false-alarm exposure and anti-hindsight requirements are resolved and validated.
+
+
+---
+
+## 241. Session 05 — Isolated DEF_01 draft fixture CI validation (2026-12-29, UTC+7)
+
+**Status: DRAFT PR OPEN — CI QUEUED — NO TEST CONCLUSION — NOT MERGED.**
+
+- Compared official working branch `docs/project-control-master-handoff-20261226` against `main`: branch was 269 commits ahead and 1 behind. Avoided opening a PR from the full project-control branch.
+- Created clean validation branch from `main`: `session05/def01-fixture-validation-20261229`.
+- Staged only five additive repaired DEF_01 v0.5 draft fixtures and the focused test update (6 changed files total; no schema/validator changes).
+- Opened draft PR [#116](https://github.com/nguyennhk04work-prog/Football-Simulation-Game/pull/116), base `main`, head commit `f1e470be1ad26e188b586cd8b9bb8298ae90f515`.
+- GitHub Actions run [#52427054761](https://github.com/nguyennhk04work-prog/Football-Simulation-Game/actions/runs/52427054761) was observed **QUEUED**; no PASS/FAIL conclusion available at last check.
+- PR remains DRAFT and OPEN. It was not merged. This is an isolated CI validation path only; no production promotion or domain approval.
+- DOC-076 updated to record PR and CI state. DOC-076 update commit: `6a60dc9630e099bf57aae4c05558b66948d862bb`.
+
+### Next step
+Poll workflow run #52427054761. If it fails, inspect job logs and repair only the isolated validation branch/PR; do not merge. If it passes, record the limited v0.5 draft schema/semantic test evidence, while keeping DEF_01 domain status BLOCKED pending DOC-069 contract resolution.
