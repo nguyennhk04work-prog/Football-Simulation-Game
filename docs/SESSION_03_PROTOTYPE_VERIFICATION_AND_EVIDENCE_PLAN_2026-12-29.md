@@ -112,6 +112,61 @@ These statuses apply to test executions, not merely to specification documents.
 
 Severity is a proposal; project-wide defect triage policy remains with Session 01.
 
+ 
+### 7.1 Defect classification (proposed)
+
+Severity describes impact; defect class describes the failed boundary. Do not infer severity from the subsystem name alone. A Presentation defect can be S0 if it mutates authoritative state; an AI defect can be S3 if it affects only non-authoritative diagnostics.
+
+| Class | Meaning | Typical evidence to inspect |
+|---|---|---|
+| KNOWLEDGE_LEAKAGE | Agent receives unavailable, stale-as-current, private or harness-only information | Per-agent Knowledge snapshot, source/provenance, access path |
+| PERCEPTION | Valid observable fact is missed, misclassified or assigned incorrect freshness | Observation input, visibility/occlusion context, perception output |
+| ASSESSMENT_PREDICTION | Situation or future outcome is incorrectly inferred or uncertainty is lost | Assessment/prediction trace and later authoritative evidence |
+| DECISION | Action/rule choice violates policy despite valid inputs | Candidate set, policy/ruleset context, selected decision |
+| EXECUTION | Requested action is rejected, partial or physically different from claimed completion | Request/acknowledgement/execution/outcome chain |
+| STATE_AUTHORITY | Unauthorized writer or invalid transition changes authoritative match state | Owner identity, pre/post state, transition cause |
+| RULE_EVALUATION | Evidence, law, exception, identity or ruleset is evaluated incorrectly | Evidence set, ruleset provenance, decision rationale |
+| EVENT_INTEGRITY | Duplicate, missing, delayed, reordered or misattributed event causes an invalid effect | Event lineage, causal links, consumer application history |
+| CORRECTION_RECONCILIATION | Authorized correction is lost, duplicated, erased or not reconciled | Original/corrected decisions, state delta, consumer convergence |
+| RECOVERY | Failure is not contained or recovery invents state/knowledge | Failure lifecycle, containment evidence, recovery before/after |
+| REPLAY_REPRODUCIBILITY | Replay differs outside the declared guarantee or is judged against an unsupported guarantee | Inputs, build/config, checkpoint, declared replay scope |
+| PRESENTATION_ISOLATION | Consumer/rendering feedback mutates gameplay or displays stale state as authoritative | Authoritative state reference, consumer projection/cursor |
+| OBSERVABILITY | Required evidence is absent, contradictory or not attributable | Trace completeness, timestamps/provenance, evidence pointers |
+| CONFIGURATION_COMPATIBILITY | Incompatible ruleset/build/contract configuration is accepted | Version/config identity and compatibility decision |
+
+One defect may have multiple contributing classes. Record one primary class for triage and optional contributing classes; do not create duplicate defects for one causal failure chain unless independently actionable failures are demonstrated.
+
+### 7.2 Required defect record
+
+Every defect record should contain:
+- unique defect reference and affected test/scenario/assertion IDs;
+- primary class and contributing classes;
+- severity S0–S3 or Unknown, with impact rationale;
+- observed vs expected behavior and exact violated oracle;
+- authoritative before/after state evidence, where state is involved;
+- agent Knowledge and provenance evidence, where AI is involved;
+- event/decision/action causal chain and relevant ruleset/configuration;
+- reproduction fixture, commit/build/runtime identity and replay scope;
+- containment/workaround status and affected scope;
+- owner, triage decision, linked fix/change and regression tests;
+- closure evidence and reviewer/acceptance authority.
+
+If the evidence is insufficient to classify impact, use **Unknown** and keep the defect open for evidence gathering. Do not downgrade severity merely because a reproduction is intermittent or difficult.
+
+### 7.3 Defect lifecycle and closure gates
+
+Logical lifecycle: **OPEN → TRIAGED → CONTAINED (if required) → FIXED → REGRESSION_VERIFIED → CLOSED**. A defect may instead be **DEFERRED** or **ACCEPTED_RISK** only with an explicit authorized decision and scope. These are workflow labels, not a required issue-tracker state machine.
+
+- **OPEN:** symptom and initial evidence recorded; severity may be Unknown.
+- **TRIAGED:** primary class, impact, owner and priority/urgency are recorded.
+- **CONTAINED:** unsafe effect is prevented or affected feature/scope is isolated; containment is not a fix.
+- **FIXED:** change reference exists; this alone does not prove the defect is resolved.
+- **REGRESSION_VERIFIED:** original failing assertion and relevant neighboring negative/regression cases pass on a named build/config with evidence.
+- **CLOSED:** authorized reviewer accepts closure evidence.
+- **DEFERRED / ACCEPTED_RISK:** explicit owner, rationale, residual impact and revisit condition are recorded.
+
+A defect is not CLOSED solely because a code change merged, a test was skipped, a visible outcome looks correct, or the original scenario no longer reproduces without a controlled fixture.
+
 ## 8. Exit criteria for Session 03 prototype verification
 
 The specification can move from design to prototype verification only when:
