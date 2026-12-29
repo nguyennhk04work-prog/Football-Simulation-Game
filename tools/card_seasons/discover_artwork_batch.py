@@ -84,8 +84,21 @@ def write_batch_report(asset_root, report):
     report_dir.mkdir(parents=True, exist_ok=True)
     run_id = datetime.datetime.now(datetime.timezone.utc).strftime("%Y%m%dT%H%M%S%fZ")
     report_path = report_dir / f"batch_discovery_report_{run_id}.json"
-    with report_path.open("x", encoding="utf-8") as stream:
-        stream.write(json.dumps(report, indent=2, ensure_ascii=False) + "\n")
+    temporary = None
+    try:
+        with tempfile.NamedTemporaryFile(
+            mode="w", encoding="utf-8", dir=report_dir,
+            prefix=f".{report_path.name}.", suffix=".tmp", delete=False,
+        ) as stream:
+            temporary = Path(stream.name)
+            stream.write(json.dumps(report, indent=2, ensure_ascii=False) + "\n")
+            stream.flush()
+            os.fsync(stream.fileno())
+        # Atomic exclusive publication: no partial report and no replacement on collision.
+        os.link(temporary, report_path)
+    finally:
+        if temporary is not None:
+            temporary.unlink(missing_ok=True)
     return report_path
 
 def main():
