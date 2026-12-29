@@ -8337,3 +8337,13 @@ The following PRs were merged only into their declared intermediate feature bran
 - The change does not add a persistent-contact solver; it is a narrow MatchRuntime guard for the currently supported static ground plane. Further physical-contact modeling and calibration remain separate work.
 - PR #54 remains open/unmerged as a whole. Its remaining CCD/Collision/WorldStep changes must be reviewed and selectively rebuilt; no wholesale merge is authorized by this closeout.
 - Unreal technical HOLD remains absolute; no Unreal build, Play, runtime test, or Unreal source/project/config modification was performed. Career remains DEFERRED.
+
+
+## 302. Resting-ball ground support across fixed steps (2026-12-29)
+
+- PR #167 selectively ported a resting-contact correction to MatchRuntime: when the ball is already supported at the configured pitch ground with near-zero vertical velocity, inward gravity is suppressed for that step; gravity resumes after the ball leaves the support condition.
+- Added a regression spanning consecutive fixed steps and verifies the match clock continues while the ball remains supported. This is a narrow guard for the current MatchRuntime/WorldStep integration, not a general persistent-contact solver.
+- PR #167 exact head: `3a5f5ed3fe7e83a3921cf40ba5d4c1c89c7379d4`. Exact-head C++ Simulation Core workflow run **52502396930 SUCCESS**: Ubuntu/GCC, Ubuntu/Clang and Windows/MSVC Configure, Build and Test all PASS.
+- PR #167 was verified open, exact head unchanged and mergeable before squash merge to `main` as **58c49ebc1f6a74951c83c5f49ec8224d536c987b**; GitHub subsequently confirmed CLOSED/MERGED and `main` at that merge commit.
+- The older proposal's inverse-mass reciprocal assignment was deliberately excluded; explicit possession mass remains in use, preserving the subnormal inverse-mass protection integrated with PR #165.
+- This does not establish general CCD/resting-contact acceptance, gameplay calibration, complete match simulation, Unreal build/runtime or product acceptance. Unreal technical HOLD remains absolute; no Unreal build, Play, runtime test or Unreal source/project/config modification was performed. Career remains DEFERRED.
