@@ -20,7 +20,7 @@ struct PlayerMotionState {
 };
 
 struct MovementInput {
-    // World-space acceleration request from the control/decision layer.
+    // Acceleration request in world space unless MovementConfig enables local-space input.
     // This is not a player attribute or a directly applied velocity.
     Vec2 requestedAcceleration{};
     std::optional<double> desiredHeadingRadians{};
@@ -34,6 +34,12 @@ struct MovementConfig {
     double maxSpeed{};
     double maxTurnRateRadiansPerSecond{};
     double maxBrakingDeceleration{};
+    // Optional local-control mode: rotate requestedAcceleration by current heading.
+    // False preserves the original world-space input contract.
+    bool accelerationUsesHeading{false};
+    // Passive speed loss in m/s^2 when no acceleration or active braking is requested.
+    // Zero preserves momentum and existing behavior.
+    double naturalDeceleration{0.0};
 };
 
 class PlayerMotionSimulator {
