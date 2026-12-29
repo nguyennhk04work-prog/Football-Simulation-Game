@@ -7004,3 +7004,38 @@ This section is a handoff record only. Fetch-back verification of DOC-061 and th
 
 ### Next safe action
 Correct DEF_01 draft fixture traceability and typed cognition evidence before counting DA fixtures as coverage. Keep TECH_03 and PHY_03 candidate-only pending explicit domain decisions. Do not interpret the instruction to continue as domain approval.
+
+
+---
+
+## 240. Session 05 — DEF_01 draft fixture traceability repair (2026-12-29, UTC+7)
+
+**Status: ADDITIVE DRAFT ENGINEERING REPAIR — VALIDATION PENDING — NOT DOMAIN OR PRODUCTION APPROVED.**
+
+### GitHub baseline and repair
+- Re-read DOC-069, DOC-073, the v0.5.0 draft JSON Schema, draft semantic validator, existing DA-01..DA-05 fixtures and isolated v0.5 scenario tests.
+- Preserved all five original DA-01..DA-05 draft files unchanged as audit evidence.
+- Added five traceability-repaired fixtures under `fixtures/aud002_w1/v050_draft/def_01/repaired/`.
+- Added `test_defensive_awareness_traceability_repaired_rows` to `tools/measurement_contract/w1/tests/test_v050_scenario_fixtures.py`.
+- Added review record `docs/DOC-076_AUD002_DEF01_DRAFT_FIXTURE_TRACEABILITY_REPAIR.md`.
+
+### Repair disposition
+- Removed PHY_03/AGILITY task, episode, rule, stabilization denominator, endpoints, assertions and measurement dictionary references from the five new fixtures.
+- All five use DEF_01-only identity, DEF01 synthetic task/episode IDs, UNKNOWN eligibility, UNRESOLVED assessment and empty denominator memberships.
+- DA-03 now uses a distinct non-cue exposure event and no cue event; false-alarm exposure remains unresolved.
+- DA-05 keeps the later goal event separate and out of detection/visibility evidence; no NOT_DETECTED label is asserted.
+- Visibility, cue taxonomy, detection and non-cue adjudication remain unresolved. No domain truth is inferred.
+
+### Verification boundary
+- Fetch-back confirmed all five JSON files parse, contain only ATTR_DEF_01, contain no PHY03 text, and preserve UNKNOWN/UNRESOLVED with empty denominators.
+- The new isolated draft test method was fetched back and confirmed present.
+- **Schema/semantic execution and CI were NOT RUN.** Measurement-contract workflow only auto-runs on main pushes or PRs; no PR was opened and no production CLI test was executed.
+- No schema, production validator/CLI, source definition, registry, scoring, OVR/G10 or runtime binding changed.
+
+### References and commits
+- DOC-076 creation commit: `c41718f4d0d312ed8127d23f19b341c038f875ef`
+- Test update commit: `b6af7fa69aee1ef276dea84acb002e0736572cd6`
+- Five fixture commits: `766583ef607c11b2be75919ffd42ad1fca8e80a9`, `7ceb66f7038ef4ca98370f07033a2808f919bf76`, `e41b6cf238d69bfb279e564ae6313f6bda8d3b4b`, `d727e9e21bed325cc951ae55c9c0b896203a1dda`, `dd3c5615fdca3447c4c86b9f379ba1d5ea1054ad`.
+
+### Next safe action
+Run the isolated v0.5 draft schema + semantic test suite through an authorized PR or workflow route. Keep DEF_01 BLOCKED until DOC-069 typed visibility evidence, cue taxonomy, onset, false-alarm exposure and anti-hindsight requirements are resolved and validated.
