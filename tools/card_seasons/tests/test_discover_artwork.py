@@ -63,6 +63,70 @@ class ArtworkDiscoveryTests(unittest.TestCase):
             spec.loader.exec_module(schema_check)
             self.assertEqual(schema_check.validate_schema(schema_path, Path(report["staged"][0]["metadata"])), [])
 
+    def test_download_refuses_existing_destination_without_overwriting(self):
+        class Response:
+            headers = {"Content-Type": "image/jpeg"}
+            def __enter__(self): return self
+            def __exit__(self, *args): return False
+            def geturl(self): return "https://upload.wikimedia.org/image.jpg"
+            def read(self, size): return b"replacement-bytes"
+        with tempfile.TemporaryDirectory() as tmp:
+            destination = Path(tmp) / "original.jpg"
+            destination.write_bytes(b"human-or-prior-run-bytes")
+            with self.assertRaises(FileExistsError):
+                DISCOVERY.download_image(
+                    "https://upload.wikimedia.org/image.jpg", destination,
+                    opener=lambda request, timeout: Response()
+                )
+            self.assertEqual(destination.read_bytes(), b"human-or-prior-run-bytes")
+
+    def test_exclusive_json_writer_preserves_existing_sidecar(self):
+        import json
+        with tempfile.TemporaryDirectory() as tmp:
+            destination = Path(tmp) / "metadata.json"
+            original = b'{"status":"human-reviewed"}'
+            destination.write_bytes(original)
+            with self.assertRaises(FileExistsError):
+                DISCOVERY.write_json_exclusive(destination, {"status": "candidate"})
+            self.assertEqual(destination.read_bytes(), original)
+            self.assertEqual(list(Path(tmp).glob(".metadata.json.*.tmp")), [])
+
+    def test_candidate_collision_does_not_delete_other_runs_image_or_metadata(self):
+        import json
+        from unittest.mock import patch
+        with tempfile.TemporaryDirectory() as tmp:
+            def fake_commons(query, limit):
+                return [{
+                    "provider": "wikimedia_commons", "title": "Lionel Messi 2011",
+                    "pageUrl": "https://commons.wikimedia.org/wiki/File:X",
+                    "imageUrl": "https://upload.wikimedia.org/collision.jpg",
+                    "width": 120, "height": 180, "photographer": None,
+                    "license": "CC", "description": "Barcelona"
+                }]
+            def fake_download(url, path):
+                path.parent.mkdir(parents=True, exist_ok=True)
+                with path.open("xb") as stream:
+                    stream.write(b"this-run-image")
+                return {"format": "jpeg", "extension": ".jpg", "width": 120, "height": 180,
+                        "sha256": "a" * 64, "bytes": 14}
+            def collide(path, payload):
+                path.write_bytes(b'{"status":"concurrent-human-review"}')
+                raise FileExistsError("concurrent sidecar publication")
+            with patch.object(DISCOVERY, "download_image", side_effect=fake_download), \
+                 patch.object(DISCOVERY, "write_json_exclusive", side_effect=collide):
+                report = DISCOVERY.discover(
+                    "Lionel Messi", "player-messi", "2011", "LEG", Path(tmp),
+                    providers=("commons",), commons_fn=fake_commons,
+                    openverse_fn=lambda q, n: []
+                )
+            candidate_dir = Path(tmp) / "inbox" / "player-messi"
+            metadata_files = list(candidate_dir.glob("*/metadata.json"))
+            image_files = list(candidate_dir.glob("*/original.jpg"))
+            self.assertEqual(len(metadata_files), 1)
+            self.assertEqual(metadata_files[0].read_bytes(), b'{"status":"concurrent-human-review"}')
+            self.assertEqual(image_files, [])
+            self.assertEqual(len(report["downloadErrors"]), 1)
+
     def test_non_https_download_url_rejected(self):
         with self.assertRaises(ValueError):
             DISCOVERY.download_image("http://example.com/a.jpg", Path("unused.jpg"))
