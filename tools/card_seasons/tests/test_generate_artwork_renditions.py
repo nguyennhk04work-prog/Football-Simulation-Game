@@ -42,6 +42,24 @@ class ArtworkRenditionTests(unittest.TestCase):
             for item in manifest["renditions"]:
                 self.assertTrue((root / "renditions" / item["path"]).is_file())
 
+    def test_manifest_checksum_matches_decoded_source_snapshot_if_master_changes_mid_run(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            source, metadata = self.make_asset(root)
+            original_bytes = source.read_bytes()
+            original_checksum = hashlib.sha256(original_bytes).hexdigest()
+            original_crop = RENDITIONS.crop_to_aspect
+
+            def mutate_source_after_decode(*args, **kwargs):
+                result = original_crop(*args, **kwargs)
+                Image.new("RGB", (1200, 1800), (200, 10, 30)).save(source)
+                return result
+
+            with patch.object(RENDITIONS, "crop_to_aspect", side_effect=mutate_source_after_decode):
+                manifest = RENDITIONS.generate(metadata, root)
+            self.assertEqual(manifest["sourceChecksumSha256"], original_checksum)
+            self.assertNotEqual(hashlib.sha256(source.read_bytes()).hexdigest(), manifest["sourceChecksumSha256"])
+
     def test_output_is_deterministic_across_independent_output_roots(self):
         with tempfile.TemporaryDirectory() as tmp:
             root = Path(tmp)
