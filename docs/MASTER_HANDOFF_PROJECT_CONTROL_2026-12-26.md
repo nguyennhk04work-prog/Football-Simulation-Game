@@ -7251,5 +7251,5 @@ Obtain owner decisions D1–D10. Only after the field dictionary/state truth tab
   - Malformed rows are recorded as per-item errors and the batch continues.
   - Added regression coverage for null, string and numeric rows followed by a valid target.
 - PR #122: https://github.com/nguyennhk04work-prog/Football-Simulation-Game/pull/122; two files changed; head `17195d35ccbb7133df70c04ce3f012b19e03a545`; OPEN / DRAFT / NOT MERGED.
-- CI had not yet appeared for PR #122 at handoff update; validation PENDING.
+- **Final validation:** Card Seasons Artwork Validation run #52436705629 completed SUCCESS on PR #122 head `17195d35ccbb7133df70c04ce3f012b19e03a545`. Automated CI passed; this is input-handling regression evidence, not image-source or rights approval.
 - No discovery query/ranking, source/license, identity, candidate/approval, schema, runtime or Unreal behavior changed.
