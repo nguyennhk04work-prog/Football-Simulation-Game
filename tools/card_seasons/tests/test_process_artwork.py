@@ -81,6 +81,20 @@ class ArtworkProcessorTests(unittest.TestCase):
             PROCESSOR.process_cutout(self.root / "source.png", self.root / "mask.png", self.root / "mask.png")
         self.assertEqual((self.root / "mask.png").read_bytes(), original)
 
+    def test_contextual_crop_rejects_mismatched_output_extension(self):
+        with self.assertRaisesRegex(ValueError, "extension must be .png or .webp"):
+            PROCESSOR.process_contextual(self.root / "source.png", self.root / "crop.jpg", (0.1, 0.1, 0.5, 0.5))
+
+    def test_contextual_crop_writes_webp_for_webp_extension(self):
+        output = self.root / "crop.webp"
+        PROCESSOR.process_contextual(self.root / "source.png", output, (0.1, 0.1, 0.5, 0.5))
+        with Image.open(output) as image:
+            self.assertEqual(image.format, "WEBP")
+
+    def test_cutout_rejects_non_png_output_extension(self):
+        with self.assertRaisesRegex(ValueError, "extension must be .png"):
+            PROCESSOR.process_cutout(self.root / "source.png", self.root / "mask.png", self.root / "cutout.jpg")
+
 
 if __name__ == '__main__':
     unittest.main()
