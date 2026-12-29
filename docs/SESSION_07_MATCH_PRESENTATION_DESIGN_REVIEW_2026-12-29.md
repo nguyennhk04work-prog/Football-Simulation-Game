@@ -256,3 +256,22 @@ Session 01 reviews this report and reconciles it with the latest canonical domai
 ---
 
 **End of specialist handoff — S07-DR-001**
+
+
+## 12. Project Control update observed during final verification
+
+After the report branch and draft PR were created, the designated Project Control branch advanced. Final verification fetched:
+- Current Project Control branch HEAD: `993c28fc621bef04320b94e623612e3bd1d40c47`.
+- Latest Master Handoff blob SHA: `563291431320ff9a3540a8953c9c9968537118aa`.
+- New entry: Master Handoff §257, **SESSION 01 — OWNER PAUSE OF UNREAL ENGINE TESTING (2026-12-29, UTC+7)**.
+
+Section 257 records an owner-directed pause effective immediately:
+- No further Unreal Pull, Build, Play, runtime smoke test, crash reproduction, or validation request/action is authorized.
+- No further source, project, asset, Engine, plugin or Unreal configuration changes as part of the paused test effort.
+- PR #95 and its branch/metadata must be preserved; no merge, close, retarget or draft-state change.
+- The latest two approved source changes on PR #95 remain unverified by build/runtime.
+- Resume Unreal testing only after a new explicit owner instruction.
+
+**Effect on this report:** the owner pause is stricter and more specific than the general design/technical HOLD. Session 07 must not request or perform any Unreal test action. Design-only documentation work remains subject to the restricted Session 07 assignment and the no-canonical-edit boundary. Session 01 should include §257 in its current status reconciliation and must not treat this report/PR as permission to resume Unreal testing.
+
+The report's original source SHA/branch HEAD in §2 records the source snapshot used at initial review. The values above record the later state observed during final verification; they do not overwrite the historical review snapshot.
