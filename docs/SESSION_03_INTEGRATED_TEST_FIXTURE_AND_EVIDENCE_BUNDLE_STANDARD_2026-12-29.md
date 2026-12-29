@@ -99,6 +99,39 @@ For XSYS-001..012, attach:
 - [ ] Assertion-by-assertion result and defect references.
 - [ ] Build/config/harness identity and replay limitations.
 
+## 6A. Assertion completeness gate (proposed)
+
+Before an individual assertion can receive PASS or FAIL, its test record must make the decision mechanically or manually reviewable without relying on an unstated assumption. Record one row per assertion, with these fields:
+
+| Field | Required statement |
+|---|---|
+| Assertion identity | Stable assertion ID or scenario-local key, linked to requirement and scenario |
+| Applicability | Applicable / Not Applicable, with reason; do not silently omit a relevant gate |
+| Preconditions | Initial state, required capabilities and evidence that must exist before stimulus |
+| Stimulus | Controlled input/action/event and the point at which it is applied |
+| Authority | Expected state owner/decision authority, or UNRESOLVED if the contract is not approved |
+| Oracle | Exact expected fact or invariant, including permitted delta and protected dimensions |
+| Observation | Concrete state field, trace, event lineage or consumer observation used to evaluate the oracle |
+| Evidence pointer | Fixture/run/build identity plus stable log, trace, snapshot or report reference |
+| PASS condition | Positive condition that must all be true for this assertion to pass |
+| FAIL condition | Observable contradiction that is sufficient to fail the assertion |
+| BLOCKED condition | Missing owner contract, harness capability, ruleset input or required evidence that prevents evaluation |
+| INCONCLUSIVE condition | Evidence exists but cannot distinguish PASS from FAIL |
+| Dependency/scope | Owner contract/version and any limitation on harness-only versus cross-system acceptance |
+
+Decision rules:
+
+1. **No observable oracle, no PASS.** A statement such as "behaves correctly" or "converges" is insufficient unless the record identifies what is observed and what constitutes convergence.
+2. **Expected/forbidden prose is not automatically a verdict.** Convert each material expected and forbidden outcome into explicit PASS/FAIL conditions or identify it as explanatory only.
+3. **Evaluate protected state as well as target state.** A correct target value does not pass if a forbidden side effect occurred.
+4. **Unknown remains unknown.** Missing evidence is BLOCKED or INCONCLUSIVE according to cause; it is not a passing negative assertion.
+5. **Keep verdict scopes separate.** A harness-local oracle may pass while cross-system acceptance remains BLOCKED by an unresolved owner contract.
+6. **Do not infer execution.** A completed assertion definition is DESIGN-COMPLETE only; it remains NOT RUN until build/config/run evidence exists.
+7. **Scenario verdict is conjunctive.** Scenario PASS requires every applicable mandatory assertion to PASS; any FAIL fails the scenario, while unresolved mandatory assertions prevent PASS.
+8. **Suite verdict cannot mask detail.** Report per-assertion and per-scenario verdicts before any aggregate result.
+
+This gate is a documentation quality rule proposed for Session 03 review. It does not impose a physical test schema, API, event identifier, clock format, numeric tolerance or project-wide test framework.
+
 ## 7. Result vocabulary
 
 - **NOT RUN:** no execution evidence.
