@@ -1072,8 +1072,8 @@ The following records close the static coverage gaps identified above. They are 
 #### LAW26-27-005 — Accidental double touch at a penalty kick
 - **Fixture:** A penalty taker accidentally touches the ball a second time before it touches another player, with a paired non-accidental/intentional or other-player-touch control case.
 - **Stimulus:** Resolve penalty outcome under the applicable 2026/27 Law 14 text and incorporated circular clarification.
-- **PASS:** The correct accidental-double-touch branch is applied; the system does not reuse an outdated automatic outcome or sanction without checking the current law branch.
-- **FAIL:** Accidental and deliberate cases are collapsed, or a consequence is applied from a stale rule version.
+- **PASS:** Before the ball is in play, if the accidental second touch follows the specified two-feet/non-kicking-foot condition, a goal from the kick results in a retake; if no goal is scored, an indirect free kick is awarded. Deliberate second touch remains a separate branch.
+- **FAIL:** Accidental and deliberate cases are collapsed, a goal is incorrectly allowed to stand, or the wrong restart is awarded for the no-goal branch.
 - **Evidence:** Touch sequence, contact classification/provenance, law version, decision and restart/goal consequence.
 - **BLOCKED:** Contact intent/classification authority or competition ruleset is unresolved.
 - **INCONCLUSIVE:** Evidence cannot distinguish accidental second touch from another contact.
@@ -1081,7 +1081,7 @@ The following records close the static coverage gaps identified above. They are 
 #### LAW26-27-006 — Accidental double touch in penalty shoot-out
 - **Fixture:** Same controlled contact distinction as LAW26-27-005, but during a penalty shoot-out.
 - **Stimulus:** Resolve the shoot-out kick and match-outcome consequence using the Law 10 / Law 14 clarification applicable to shoot-outs.
-- **PASS:** Shoot-out-specific outcome is resolved independently and consistently with the current law; match penalty logic is not copied without checking the shoot-out rule.
+- **PASS:** If the accidental double-touch kick enters the goal, the kick is retaken; if it does not enter the goal, it is recorded as missed. The shoot-out branch is kept distinct from an in-match penalty.
 - **FAIL:** Shoot-out result is changed by an outdated or cross-context penalty branch.
 - **Evidence:** Shoot-out sequence/index, touch sequence, ruleset, kick outcome and score/tie-break state.
 - **BLOCKED:** Shoot-out format or current law source is not configured.
@@ -1090,8 +1090,8 @@ The following records close the static coverage gaps identified above. They are 
 #### LAW26-27-007 — Simultaneous kicker and goalkeeper offences
 - **Fixture:** Penalty kick with simultaneous offences by kicker and goalkeeper; paired cases vary the offence classification while keeping the event timing controlled.
 - **Stimulus:** Referee applies the 2026/27 simultaneous-offence rule.
-- **PASS:** The kicker is not automatically cautioned solely because both committed an offence simultaneously; the actual applicable restart/disciplinary outcome follows the law branch.
-- **FAIL:** An automatic caution is generated from simultaneity alone.
+- **PASS:** The removed automatic-caution/indirect-free-kick rule is not applied. Under the Law 14 simultaneous-offence table, the penalty is retaken unless the kicker commits one of the separately listed overriding offences; no caution is generated solely from simultaneity.
+- **FAIL:** The old automatic caution and indirect-free-kick consequence is applied solely because both offended simultaneously.
 - **Evidence:** Offence classification for each participant, simultaneity evidence, law version, decision and sanction record.
 - **BLOCKED:** Offence classification or temporal authority is unresolved.
 - **INCONCLUSIVE:** Evidence cannot establish simultaneity or which participants offended.
@@ -1099,8 +1099,8 @@ The following records close the static coverage gaps identified above. They are 
 #### LAW26-27-008 — DOGSO advantage followed by goal
 - **Fixture:** A DOGSO offence occurs; referee applies advantage; attacking team scores. Include a control case where no goal follows.
 - **Stimulus:** Resolve disciplinary consequence and goal/restart state.
-- **PASS:** When advantage is played and a goal is scored, no caution is issued for the DOGSO offence under the 2026/27 change; the offence and advantage remain traceable. The no-goal control follows its own applicable branch.
-- **FAIL:** A caution is automatically retained for the scored-advantage case, or the underlying offence is erased.
+- **PASS:** When advantage is played for DOGSO and the non-offending team scores as a result, there is no disciplinary sanction (neither caution nor sending-off) for that DOGSO offence. The no-goal control follows its applicable branch. Include a separate paired case for an unsuccessful attempt to prevent a goal by handball where advantage is played: no caution is issued for that unsuccessful prevention attempt. DOGSO assessment also records the location and number of attackers among the listed considerations.
+- **FAIL:** A disciplinary sanction is retained for the scored-advantage DOGSO case, an automatic caution is issued for the unsuccessful handball-prevention advantage case, or the offence/evidence is erased.
 - **Evidence:** DOGSO factors (including attackers where applicable), advantage decision, goal confirmation, disciplinary decision and ruleset.
 - **BLOCKED:** DOGSO evidence model or rule version is unresolved.
 - **INCONCLUSIVE:** Goal validity or advantage lifecycle cannot be established.
@@ -1163,3 +1163,14 @@ Official source references:
 - IFAB, *Circular No. 32* (28 February 2026 AGM decisions; issued 31 March 2026): https://downloads.theifab.com/downloads/circular-32?l=en
 - IFAB, *Laws of the Game documents*: https://www.theifab.com/laws-of-the-game-documents/
 - IFAB, *Law changes 26/27*: https://www.theifab.com/law-changes/latest/
+
+
+
+#### LAW26-27-014 — Law 12 delay-of-restart disciplinary changes
+- **Fixture:** Controlled cases for (a) player feigns taking a throw-in then leaves it to a teammate, (b) player delays leaving the field for substitution, (c) player excessively delays a restart, and (d) player takes a free kick from the wrong position to force a retake. Include a control case where the delay is not excessive.
+- **Stimulus:** Referee evaluates the applicable Law 12 disciplinary action using the current 2026/27 text and the specific Law 3/15/16 protocols.
+- **PASS:** Removed examples are not treated as automatic caution triggers solely by their former wording; excessive delay and the remaining expressly listed conduct are handled under the current text. The five-second throw-in/goal-kick protocol's restart consequence is not supplemented by an automatic caution unless the conduct is independently excessive or otherwise sanctionable under the current law.
+- **FAIL:** A stale pre-2026/27 automatic-caution rule is applied, or the system ignores conduct that remains cautionable under the current text.
+- **Evidence:** Exact conduct classification, restart/protocol state, current law version, referee rationale and disciplinary decision.
+- **BLOCKED:** The conduct taxonomy or applicable competition protocol is not defined.
+- **INCONCLUSIVE:** Evidence cannot distinguish excessive delay from ordinary setup time.
