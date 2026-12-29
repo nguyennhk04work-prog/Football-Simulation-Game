@@ -7667,3 +7667,39 @@ Session 01 received and reviewed handoff inputs from Sessions 02, 03, 04, 05 and
 6. Continue independent work only where it does not require unresolved owner decisions or restricted Unreal operations. Record exact branch/HEAD, source evidence, tests actually executed and limitations.
 
 Intake status: Sessions 02/03/04/05/07 received for Session 01 coordination. Next milestone is evidence-backed closure of cross-session dependencies and a second consolidation pass; no merge or product acceptance is implied.
+
+
+## 276. SESSION 01 — INTEGRATED CROSS-SESSION DEPENDENCY ROUTING (2026-12-29, UTC+7)
+
+**Operational source:** Coordination Update §12, commit `bffb801e863458d11e7515a69189476d09a472d6`, fetch-back blob `b73cbd3a7cadf118b304b9d066433639c9326269`.
+
+Session 01 has consolidated the cross-session requests into 28 individually routed dependency items (X-01–X-28). This section establishes the Master Handoff pointer and operating authority; the full question-by-question matrix, provider packets, closure criteria and triage order are in Coordination Update §12.
+
+### 276.1 Cross-session ownership map
+
+- **02 ↔ 03:** architecture ownership/interface responses to 19 integration questions; match-domain state/event/result semantics; clock/order, replay, correction and testability.
+- **02 ↔ 04:** UFDIS ingestion/publication boundary, persistence/atomicity, retry/idempotency, correction and recovery guarantees.
+- **02 ↔ 05:** stable entity identity, ownership, references, versions/revisions, save/load and migration constraints.
+- **02/03/05 ↔ 07:** presentation read-model, authoritative event lifecycle, historical snapshots, stable player-to-actor binding, correction/resynchronization and camera package.
+- **03 ↔ 04:** IFAB/Laws source, edition/effective date, competition options/modifications and VAR applicability.
+- **03 ↔ 05:** Player DNA semantics, missingness/provenance and AI-stage consumption.
+- **04 ↔ 05:** source provenance, external identity crosswalk, PSCIS layers, human adjudication and seasonal profile ownership.
+- **04/02/05 → 01/Owner:** candidate-vs-canonical publication, identity adjudication, RB-01..RB-03 execution evidence, coverage denominator and artwork lifecycle decision briefs.
+- **03/04 → 01/Owner:** evidence-backed VAR and abandonment/result-disposition options; Session 01 packages but does not decide.
+- **07 → 01:** camera/presentation design completion and owner-approved platform/performance inputs; Unreal technical HOLD remains unchanged.
+
+### 276.2 Routing protocol
+
+Session 01 is the sole cross-session router. Every item must have a requester, provider, exact question, downstream consumers, priority, evidence required, status and closure acknowledgement. Providers must cite exact repository paths and revisions; absent evidence must be reported as NOT DEFINED / NOT VERIFIED, never inferred from silence or plausible design. Session 01 broadcasts one canonical response to all affected consumers and records unresolved conflicts or owner decisions.
+
+### 276.3 Priority and guardrails
+
+1. P0 foundation: architecture/domain ownership, match-event lifecycle, UFDIS publication boundary, identity/persistence constraints and DEC-02-01..14 review.
+2. P0/P1 domain semantics: ruleset applicability, Player DNA, identity/provenance and correction lineage.
+3. P0/P1 presentation: read-only event/state consumption, finality/correction, stable actor binding and completion of camera design.
+4. P0/P1 assurance: backup/restore, migration/rollback, RBAC, UFDIS coverage evidence, rendition/filesystem audit and artwork linkage decision.
+5. Owner decisions: VAR, abandonment/result disposition, publication policy, artwork approval and performance budgets.
+
+No interface, policy, schema, release blocker, identity merge or artwork approval is approved by this routing action. Specialist branches remain separate; no merge/rebase/cherry-pick/retarget or PR-state change is authorized. main remains protected. Unreal technical testing/operations remain on HOLD. Career remains DEFERRED.
+
+**Acceptance of this coordination update:** routing matrix established and fetch-back verified; provider responses, downstream acknowledgements and owner decisions remain OPEN until evidence is received.
