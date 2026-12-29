@@ -7229,3 +7229,27 @@ Obtain owner decisions D1–D10. Only after the field dictionary/state truth tab
 - Fetch-back and PR diff inspection confirm only `tools/card_seasons/build_artwork_catalog.py` and `tools/card_seasons/tests/test_build_artwork_catalog.py` changed. Compare against main: 3 commits ahead, 0 behind.
 - **Final validation:** Card Seasons Artwork Validation run #52436395022 completed SUCCESS on PR #120 head `31c5bfb5ed5dfe8eb38deea5491abb2387d8acec`. The automated workflow passed. This establishes repository CI success only, not domain approval, real-asset visual/rights review, or Unreal/runtime integration.
 - No PSCIS schema, identity/variant decision, artwork approval, rights, scoring, production runtime or Unreal integration changed. Candidate and human-review gates remain unchanged.
+
+
+## 251. SESSION 05 — ARTWORK RENDITION REVISION ISOLATION (2026-12-29)
+
+- Review of `generate_artwork_renditions.py` after the catalog revision-index repair found that generated files and the rendition manifest were still written under `assetId` only. Two revisions of the same logical artwork therefore targeted identical output paths and could overwrite each other's derivatives/manifest.
+- Isolated repair on branch `session05/artwork-rendition-revision-isolation-20261229`, based on `main` at `4ff35494ca047d6b023bcd8b50dfc407c20e8064`:
+  - Output files and manifest are namespaced by `assetId/revision-N`.
+  - Revision is included in the manifest.
+  - Generation rejects non-positive, non-integer and boolean revision values.
+  - Added tests proving separate revision output paths/manifests and preservation of revision-1 files after generating revision 2.
+- PR #121: https://github.com/nguyennhk04work-prog/Football-Simulation-Game/pull/121; two files changed; head `cb4e99bdceb2c2312de659b02630156497d9027f`; OPEN / DRAFT / NOT MERGED.
+- Card Seasons Artwork Validation run #52436664090 was IN_PROGRESS at handoff update; CI PENDING.
+- Compatibility note: generated rendition paths now include an explicit revision namespace, including revision 1. Existing local references to the old unversioned path must be regenerated or updated. No source masters, schema, identity, rights, artwork approval, runtime or Unreal binding changed.
+
+## 252. SESSION 05 — MALFORMED ARTWORK BATCH ROW HANDLING (2026-12-29)
+
+- Review of `discover_artwork_batch.py` found that a non-object item (for example null, string or number) inside an otherwise valid JSON array raised an uncaught attribute error at `target.get(...)`, aborting the entire batch and preventing later valid targets from being processed.
+- Isolated repair on branch `session05/artwork-batch-malformed-target-guard-20261229`, based on `main` at `4ff35494ca047d6b023bcd8b50dfc407c20e8064`:
+  - Each target is checked to be a JSON object before fields are read.
+  - Malformed rows are recorded as per-item errors and the batch continues.
+  - Added regression coverage for null, string and numeric rows followed by a valid target.
+- PR #122: https://github.com/nguyennhk04work-prog/Football-Simulation-Game/pull/122; two files changed; head `17195d35ccbb7133df70c04ce3f012b19e03a545`; OPEN / DRAFT / NOT MERGED.
+- CI had not yet appeared for PR #122 at handoff update; validation PENDING.
+- No discovery query/ranking, source/license, identity, candidate/approval, schema, runtime or Unreal behavior changed.
