@@ -7353,5 +7353,5 @@ Obtain owner decisions D1–D10. Only after the field dictionary/state truth tab
   - Validate preset mapping and positive integer dimensions before writing.
   - Add tests that reruns preserve existing rendition/manifest bytes and path-traversal IDs are rejected.
 - PR #121 updated head: `74f73515fff52a83adefb875d23229be5cfec631`; OPEN / DRAFT / NOT MERGED.
-- Latest-head Card Seasons Artwork Validation runs #52453270917 and #52453263103 were QUEUED/IN_PROGRESS at handoff update time; verify exact-head conclusions before claiming success.
+- Initial latest-head runs #52453270917 and #52453263103 failed because the pre-existing determinism test reran into the same output directory, now intentionally protected against overwrite. Updated the test to compare identical output across separate output roots. On updated exact head `cdcf8d724b99df13bb113e1a93300881c79bf2a0`, run #52453389636 completed **SUCCESS** and run #52453396217 was still QUEUED at handoff update time; verify before claiming all CI success.
 - No crop algorithm, artwork approval, identity, rights, schema, PSCIS, runtime or Unreal behavior changed.
