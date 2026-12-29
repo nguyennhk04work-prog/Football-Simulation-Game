@@ -88,3 +88,18 @@ Because the project-control branch diverges from `main` (269 commits ahead, 1 be
 - PR remains **DRAFT / OPEN / NOT MERGED**. No merge or production promotion is authorized by this validation action.
 
 The validation PR is isolated from the project-control branch. The canonical project-control branch retains the repaired fixtures, DOC-076 and Master Handoff independently.
+
+### CI result — 2026-12-29
+
+The isolated PR workflow completed successfully:
+- Run: [#52427054761](https://github.com/nguyennhk04work-prog/Football-Simulation-Game/actions/runs/52427054761)
+- Overall conclusion: **SUCCESS**
+- Job: `Python unit tests` — SUCCESS.
+- `Compile validator and tests` — SUCCESS.
+- `Run measurement contract unit tests` — SUCCESS.
+- `Validate 88-attribute registry structure` — SUCCESS.
+- `Run W1 schema and semantic tests` — SUCCESS.
+- `Validate isolated v0.5 typed-draft scenario fixtures` — SUCCESS, including the new DA-01..DA-05 repaired-fixture test.
+- All existing synthetic W1 fixture validation steps in this workflow also completed successfully.
+
+**Scope qualification:** This establishes that the additive repaired fixtures pass the isolated v0.5.0 draft JSON Schema and semantic harness under this workflow, and that the wider existing measurement-contract workflow passed on the PR head. It does not establish domain validity, empirical validity, production v0.4 CLI integration, scoring readiness, or authorization to merge/promote. PR #116 remains DRAFT / OPEN / NOT MERGED.
