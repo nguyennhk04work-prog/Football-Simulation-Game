@@ -87,5 +87,29 @@ class ArtworkCatalogTests(unittest.TestCase):
             self.assertIn("revision must be a positive integer", catalog["errors"][0]["error"])
 
 
+    def test_catalog_rejects_non_string_status_and_subject_fields(self):
+        cases = [
+            ("status", ["approved_for_prototype"], "status must be a string"),
+            ("subjectType", ["player"], "subject.subjectType must be a string"),
+        ]
+        for field, value, expected in cases:
+            with self.subTest(field=field), tempfile.TemporaryDirectory() as tmp:
+                root = Path(tmp)
+                self.write_asset(root, "asset-a", "player-1", status="approved_for_prototype")
+                metadata_path = root / "inbox" / "asset-a" / "metadata.json"
+                data = json.loads(metadata_path.read_text())
+                if field == "subjectType":
+                    data["subject"]["subjectType"] = value
+                else:
+                    data[field] = value
+                metadata_path.write_text(json.dumps(data))
+                catalog = CATALOG.build_catalog(root)
+                self.assertEqual(catalog["assetCount"], 0)
+                self.assertEqual(catalog["errorCount"], 1)
+                self.assertIn(expected, catalog["errors"][0]["error"])
+                result = CATALOG.resolve_artwork(catalog, "player-1", "profile-a", "variant-a")
+                self.assertEqual(result["state"], "unavailable")
+
+
 if __name__ == "__main__":
     unittest.main()
