@@ -38,6 +38,12 @@ These additions remain logical/test-design proposals. They do not close the Sess
 
 The specification deliberately leaves retries, timeouts, event delivery/ordering, persistence mechanism and match pause policy unresolved pending the owning sessions and prototype evidence.
 
+## 1D. Prototype verification planning completed
+
+8. `SESSION_03_PROTOTYPE_VERIFICATION_AND_EVIDENCE_PLAN_2026-12-29.md` — verification levels V0–V5, test-suite mapping, harness fixture requirements, standard evidence bundle, pass/fail/blocked semantics, defect severity proposal and prototype verification exit criteria. Current V1–V5 execution status is explicitly NOT RUN.
+
+This plan separates static specification quality from executable test, integration, replay and runtime acceptance. It does not claim implementation readiness.
+
 ## 2. Consistency checks
 
 | Check | Result | Notes |
