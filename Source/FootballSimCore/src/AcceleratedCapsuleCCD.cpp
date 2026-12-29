@@ -51,15 +51,17 @@ using Poly = std::array<long double, 5>;
 }
 void deduplicateSortedRoots(std::vector<long double>& values,
                            long double multiplier) {
-    std::vector<long double> uniqueValues;
-    uniqueValues.reserve(values.size());
+    // Compact in place: roots are already sorted, so a second vector only
+    // adds a transient heap allocation to every recursive root-solver call.
+    std::size_t uniqueCount = 0U;
     for (const long double value : values) {
-        if (uniqueValues.empty() ||
-            !rootsNearlyEqual(uniqueValues.back(), value, multiplier)) {
-            uniqueValues.push_back(value);
+        if (uniqueCount == 0U ||
+            !rootsNearlyEqual(values[uniqueCount - 1U], value, multiplier)) {
+            values[uniqueCount] = value;
+            ++uniqueCount;
         }
     }
-    values.swap(uniqueValues);
+    values.resize(uniqueCount);
 }
 [[nodiscard]] int degree(const Poly& p) noexcept {
     for (int i=4;i>0;--i) if (p[static_cast<std::size_t>(i)]!=0.0L) return i;
