@@ -35,6 +35,7 @@ Provide one navigation and traceability point for Session 03 deliverables. This 
 | S03-DOC-009 | `SESSION_03_FAILURE_MODE_AND_RECOVERY_SPEC_2026-12-29.md` | 30 failure modes, subsystem recovery policies, 16 recovery acceptance tests and unresolved operational parameters | PROPOSED |
 | S03-DOC-010 | `SESSION_03_PROTOTYPE_VERIFICATION_AND_EVIDENCE_PLAN_2026-12-29.md` | V0–V5 verification levels, test suite mapping, evidence bundle, pass/fail semantics and prototype exit criteria | PROPOSED |
 | S03-DOC-011 | `SESSION_03_DOCUMENTATION_CONSISTENCY_AND_COVERAGE_AUDIT_2026-12-29.md` | Static review of ten deliverables, scenario-ID uniqueness/counts, cross-document invariants and branch hygiene | PROPOSED |
+| S03-DOC-012 | `SESSION_03_CROSS_SYSTEM_INTERACTION_ACCEPTANCE_2026-12-29.md` | 12 integrated AI–Possession–Referee–Match State–Presentation interaction scenarios | PROPOSED |
 
 ## 4. Requirements traceability
 
@@ -62,6 +63,7 @@ Provide one navigation and traceability point for Session 03 deliverables. This 
 | Referee positioning | Laws baseline | Detailed Acceptance §11 | REF-POS-001..006 | Prototype sensing/camera-independent referee evidence model |
 | Presentation boundary | DEC-003 / DOC-003 | Event Semantics §§2, 7, 10 | INT-AI-006; VAR/replay scenarios | Session 07 consumption contract |
 | Adversarial information/authority integrity | DEC-021 / DOC-012 / DOC-003 | Adversarial Acceptance §§3–7; Event Semantics integrity rules | ADV-AI-001..010; ADV-ACT-001..006; ADV-REF-001..010; ADV-PRES-001..003 | Sessions 02/04/05/07 |
+| Integrated cross-system behavior | DEC-021 / DOC-012 / DOC-002 / DOC-003 | Cross-System Interaction Acceptance §§2–4 | XSYS-001..012 | Sessions 02/04/05/07; Session 01 review |
 | Failure containment and recovery | DOC-003 / DOC-012 | Failure Mode & Recovery §§2–9 | FMR-001..030; FMR-T01..T16 | Sessions 01/02/04/05/07 |
 | Verification evidence quality | Project Control status vocabulary; DOC-003 | Prototype Verification Plan §§2–10 | V0–V5 evidence and exit criteria | Session 01 acceptance authority; subsystem owners |
 | Cross-document consistency | Session 03 deliverable set | Documentation Consistency Audit §§2–7 | Unique scenario ID checks; invariant and dependency review | Session 01 and specialist owner review |
