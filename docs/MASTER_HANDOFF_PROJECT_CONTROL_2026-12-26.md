@@ -8198,3 +8198,24 @@ The following PRs were integrated in dependency order into their intended artwor
 - Live GitHub `state=open` listing after these integrations: **42 OPEN PRs**, all Draft; **9** target `main` and **33** target intermediate branches.
 - No force-push, history rewrite, or PR retargeting was performed.
 - Unreal technical HOLD, Career DEFERRED, UFDIS RB-01/02/03 BLOCKED, and all existing identity, rights, publication and owner-approval boundaries remain unchanged.
+
+
+## 293. Artwork discovery V3 selective integration and numerical backlog review (2026-12-29)
+
+### 293.1 DOC-110 artwork discovery quality V3
+- Source PR #55 was not merged wholesale because it was dirty against current main and its historical document identifier DOC-106 collides with the AUD-002 cognition document already registered on main.
+- A clean selective rebuild was created from current main. Artwork discovery V3 was assigned **DOC-110** to preserve unique document identity.
+- **PR #144** was closed unmerged as superseded because its branch was based on an outdated main commit. No content from #144 was merged.
+- **PR #145** was rebuilt from current main and merged after exact-head CI and clean mergeability. Exact head: `8f09315d56bd4d25d756a9080b610ff75a62de73`; Card Seasons Artwork Validation run **52484587704** SUCCESS; merge commit **3eb898d44596c7c08f88a3e9fe112a49b3738f34**.
+- Integrated scope: query expansion, DOC-095-aware candidate ranking, hard-reject signals for explicit portraits/non-photographic/undersized results, additive artwork metadata schema fields, contact-sheet generator, tests, README and catalog registration.
+- Candidate-only invariant remains: ranking/contact sheets do not establish player identity, exact moment, rights clearance, visual approval or production activation. Real-photo benchmark remains PENDING.
+
+### 293.2 Numerical / match-clock follow-up
+- PR #52 remains OPEN and DIRTY against `feature/match-simulation-tick`: its recorded base SHA is `a7cc29c9c31b8f6480c9bdaa3272a116906f8e1f`, while that branch has advanced to `2bd27aead125ec809cb49e1eb7dfa54c71166952`.
+- PR #52 exact head `d085e5e53040e72b45c16d3da47f8bc878618f6f` has historical C++ Simulation Core CI run **51365784553** SUCCESS, but that does not clear the merge conflict or validate the current branch combination. Selective port/rebuild is required; no merge performed.
+- PR #53 numerical API audit and PR #54 exact dyadic/Binary64 foundation remain separate dependency-sensitive proposals. No broad merge or production promotion performed.
+- Unreal technical HOLD remains absolute; no Unreal build, Play, runtime test, source/project/config edit or acceptance activity was performed.
+
+### 293.3 Live backlog snapshot
+- After PR #145 merge, live GitHub open-PR listing remains **42 OPEN**, all Draft; **9** target `main`, **33** target intermediate branches. Snapshot fetched 2026-12-29.
+- PR #144 is closed unmerged; PR #145 is merged. No history rewrite or force-push performed.
