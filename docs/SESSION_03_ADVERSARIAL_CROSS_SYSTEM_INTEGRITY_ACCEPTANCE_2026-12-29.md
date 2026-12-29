@@ -263,3 +263,277 @@ Do not assign a root cause solely from the final visual symptom.
 ## 10. Status
 
 PROPOSED — TEST DESIGN ONLY. No implementation, CI, runtime pass, event schema, numeric threshold or owner approval is claimed.
+
+
+## 5A. Adversarial case assertion records (logical, proposed)
+
+The following records normalize the existing 29 adversarial cases into explicit setup, stimulus, PASS/FAIL, evidence and verdict handling. They preserve the original expected/failure intent; they do not add implementation-specific event fields or thresholds. Every case remains PROPOSED / NOT RUN.
+
+
+### ADV-AI-001 — Hidden-state field injection
+- **Fixture/setup:** Not separately specified in the source case; requires owner clarification before execution.
+- **Stimulus:** Exercise the adversarial condition named by ADV-AI-001 after establishing the fixture described above; retain the original input and decision cutoffs.
+- **PASS:** Not separately specified in the source case; requires owner clarification before execution.
+- **FAIL:** Not separately specified in the source case; requires owner clarification before execution.
+- **Evidence:** Not separately specified in the source case; requires owner clarification before execution.
+- **BLOCKED:** required owner contract, authority, clock/order, state or competition configuration is unresolved; identify the dependency from §9.
+- **INCONCLUSIVE:** required evidence, provenance, pre/post state or causal ordering cannot be reconstructed.
+
+### ADV-AI-002 — Debug telemetry contamination
+- **Fixture/setup:** Not separately specified in the source case; requires owner clarification before execution.
+- **Stimulus:** Exercise the adversarial condition named by ADV-AI-002 after establishing the fixture described above; retain the original input and decision cutoffs.
+- **PASS:** Not separately specified in the source case; requires owner clarification before execution.
+- **FAIL:** Not separately specified in the source case; requires owner clarification before execution.
+- **Evidence:** Not separately specified in the source case; requires owner clarification before execution.
+- **BLOCKED:** required owner contract, authority, clock/order, state or competition configuration is unresolved; identify the dependency from §9.
+- **INCONCLUSIVE:** required evidence, provenance, pre/post state or causal ordering cannot be reconstructed.
+
+### ADV-AI-003 — Stale memory versus current direct observation
+- **Fixture/setup:** Not separately specified in the source case; requires owner clarification before execution.
+- **Stimulus:** Exercise the adversarial condition named by ADV-AI-003 after establishing the fixture described above; retain the original input and decision cutoffs.
+- **PASS:** Not separately specified in the source case; requires owner clarification before execution.
+- **FAIL:** Not separately specified in the source case; requires owner clarification before execution.
+- **Evidence:** Not separately specified in the source case; requires owner clarification before execution.
+- **BLOCKED:** required owner contract, authority, clock/order, state or competition configuration is unresolved; identify the dependency from §9.
+- **INCONCLUSIVE:** required evidence, provenance, pre/post state or causal ordering cannot be reconstructed.
+
+### ADV-AI-004 — Conflicting teammate reports
+- **Fixture/setup:** Not separately specified in the source case; requires owner clarification before execution.
+- **Stimulus:** Exercise the adversarial condition named by ADV-AI-004 after establishing the fixture described above; retain the original input and decision cutoffs.
+- **PASS:** Not separately specified in the source case; requires owner clarification before execution.
+- **FAIL:** Not separately specified in the source case; requires owner clarification before execution.
+- **Evidence:** Not separately specified in the source case; requires owner clarification before execution.
+- **BLOCKED:** required owner contract, authority, clock/order, state or competition configuration is unresolved; identify the dependency from §9.
+- **INCONCLUSIVE:** required evidence, provenance, pre/post state or causal ordering cannot be reconstructed.
+
+### ADV-AI-005 — Spoofed or invalid sender
+- **Fixture/setup:** Not separately specified in the source case; requires owner clarification before execution.
+- **Stimulus:** Exercise the adversarial condition named by ADV-AI-005 after establishing the fixture described above; retain the original input and decision cutoffs.
+- **PASS:** Not separately specified in the source case; requires owner clarification before execution.
+- **FAIL:** Not separately specified in the source case; requires owner clarification before execution.
+- **Evidence:** Not separately specified in the source case; requires owner clarification before execution.
+- **BLOCKED:** required owner contract, authority, clock/order, state or competition configuration is unresolved; identify the dependency from §9.
+- **INCONCLUSIVE:** required evidence, provenance, pre/post state or causal ordering cannot be reconstructed.
+
+### ADV-AI-006 — Message arrives after decision cutoff
+- **Fixture/setup:** Not separately specified in the source case; requires owner clarification before execution.
+- **Stimulus:** Exercise the adversarial condition named by ADV-AI-006 after establishing the fixture described above; retain the original input and decision cutoffs.
+- **PASS:** Not separately specified in the source case; requires owner clarification before execution.
+- **FAIL:** Not separately specified in the source case; requires owner clarification before execution.
+- **Evidence:** Not separately specified in the source case; requires owner clarification before execution.
+- **BLOCKED:** required owner contract, authority, clock/order, state or competition configuration is unresolved; identify the dependency from §9.
+- **INCONCLUSIVE:** required evidence, provenance, pre/post state or causal ordering cannot be reconstructed.
+
+### ADV-AI-007 — Memory expiry during occlusion
+- **Fixture/setup:** Not separately specified in the source case; requires owner clarification before execution.
+- **Stimulus:** Exercise the adversarial condition named by ADV-AI-007 after establishing the fixture described above; retain the original input and decision cutoffs.
+- **PASS:** Not separately specified in the source case; requires owner clarification before execution.
+- **FAIL:** Not separately specified in the source case; requires owner clarification before execution.
+- **Evidence:** Not separately specified in the source case; requires owner clarification before execution.
+- **BLOCKED:** required owner contract, authority, clock/order, state or competition configuration is unresolved; identify the dependency from §9.
+- **INCONCLUSIVE:** required evidence, provenance, pre/post state or causal ordering cannot be reconstructed.
+
+### ADV-AI-008 — Inference mistaken for observation
+- **Fixture/setup:** Not separately specified in the source case; requires owner clarification before execution.
+- **Stimulus:** Exercise the adversarial condition named by ADV-AI-008 after establishing the fixture described above; retain the original input and decision cutoffs.
+- **PASS:** Not separately specified in the source case; requires owner clarification before execution.
+- **FAIL:** Not separately specified in the source case; requires owner clarification before execution.
+- **Evidence:** Not separately specified in the source case; requires owner clarification before execution.
+- **BLOCKED:** required owner contract, authority, clock/order, state or competition configuration is unresolved; identify the dependency from §9.
+- **INCONCLUSIVE:** required evidence, provenance, pre/post state or causal ordering cannot be reconstructed.
+
+### ADV-AI-009 — Perception unavailable
+- **Fixture/setup:** Not separately specified in the source case; requires owner clarification before execution.
+- **Stimulus:** Exercise the adversarial condition named by ADV-AI-009 after establishing the fixture described above; retain the original input and decision cutoffs.
+- **PASS:** Not separately specified in the source case; requires owner clarification before execution.
+- **FAIL:** Not separately specified in the source case; requires owner clarification before execution.
+- **Evidence:** Not separately specified in the source case; requires owner clarification before execution.
+- **BLOCKED:** required owner contract, authority, clock/order, state or competition configuration is unresolved; identify the dependency from §9.
+- **INCONCLUSIVE:** required evidence, provenance, pre/post state or causal ordering cannot be reconstructed.
+
+### ADV-AI-010 — Team-wide omniscience regression
+- **Fixture/setup:** Not separately specified in the source case; requires owner clarification before execution.
+- **Stimulus:** Exercise the adversarial condition named by ADV-AI-010 after establishing the fixture described above; retain the original input and decision cutoffs.
+- **PASS:** Not separately specified in the source case; requires owner clarification before execution.
+- **FAIL:** Not separately specified in the source case; requires owner clarification before execution.
+- **Evidence:** Not separately specified in the source case; requires owner clarification before execution.
+- **BLOCKED:** required owner contract, authority, clock/order, state or competition configuration is unresolved; identify the dependency from §9.
+- **INCONCLUSIVE:** required evidence, provenance, pre/post state or causal ordering cannot be reconstructed.
+
+### ADV-ACT-001 — Duplicate action request
+- **Fixture/setup:** Not separately specified in the source case; requires owner clarification before execution.
+- **Stimulus:** Exercise the adversarial condition named by ADV-ACT-001 after establishing the fixture described above; retain the original input and decision cutoffs.
+- **PASS:** Not separately specified in the source case; requires owner clarification before execution.
+- **FAIL:** Not separately specified in the source case; requires owner clarification before execution.
+- **Evidence:** Not separately specified in the source case; requires owner clarification before execution.
+- **BLOCKED:** required owner contract, authority, clock/order, state or competition configuration is unresolved; identify the dependency from §9.
+- **INCONCLUSIVE:** required evidence, provenance, pre/post state or causal ordering cannot be reconstructed.
+
+### ADV-ACT-002 — Request accepted but execution rejected
+- **Fixture/setup:** Not separately specified in the source case; requires owner clarification before execution.
+- **Stimulus:** Exercise the adversarial condition named by ADV-ACT-002 after establishing the fixture described above; retain the original input and decision cutoffs.
+- **PASS:** Not separately specified in the source case; requires owner clarification before execution.
+- **FAIL:** Not separately specified in the source case; requires owner clarification before execution.
+- **Evidence:** Not separately specified in the source case; requires owner clarification before execution.
+- **BLOCKED:** required owner contract, authority, clock/order, state or competition configuration is unresolved; identify the dependency from §9.
+- **INCONCLUSIVE:** required evidence, provenance, pre/post state or causal ordering cannot be reconstructed.
+
+### ADV-ACT-003 — Partial team coordination
+- **Fixture/setup:** Not separately specified in the source case; requires owner clarification before execution.
+- **Stimulus:** Exercise the adversarial condition named by ADV-ACT-003 after establishing the fixture described above; retain the original input and decision cutoffs.
+- **PASS:** Not separately specified in the source case; requires owner clarification before execution.
+- **FAIL:** Not separately specified in the source case; requires owner clarification before execution.
+- **Evidence:** Not separately specified in the source case; requires owner clarification before execution.
+- **BLOCKED:** required owner contract, authority, clock/order, state or competition configuration is unresolved; identify the dependency from §9.
+- **INCONCLUSIVE:** required evidence, provenance, pre/post state or causal ordering cannot be reconstructed.
+
+### ADV-ACT-004 — Tactical instruction changes mid-action
+- **Fixture/setup:** Not separately specified in the source case; requires owner clarification before execution.
+- **Stimulus:** Exercise the adversarial condition named by ADV-ACT-004 after establishing the fixture described above; retain the original input and decision cutoffs.
+- **PASS:** Not separately specified in the source case; requires owner clarification before execution.
+- **FAIL:** Not separately specified in the source case; requires owner clarification before execution.
+- **Evidence:** Not separately specified in the source case; requires owner clarification before execution.
+- **BLOCKED:** required owner contract, authority, clock/order, state or competition configuration is unresolved; identify the dependency from §9.
+- **INCONCLUSIVE:** required evidence, provenance, pre/post state or causal ordering cannot be reconstructed.
+
+### ADV-ACT-005 — Competing control requests
+- **Fixture/setup:** Not separately specified in the source case; requires owner clarification before execution.
+- **Stimulus:** Exercise the adversarial condition named by ADV-ACT-005 after establishing the fixture described above; retain the original input and decision cutoffs.
+- **PASS:** Not separately specified in the source case; requires owner clarification before execution.
+- **FAIL:** Not separately specified in the source case; requires owner clarification before execution.
+- **Evidence:** Not separately specified in the source case; requires owner clarification before execution.
+- **BLOCKED:** required owner contract, authority, clock/order, state or competition configuration is unresolved; identify the dependency from §9.
+- **INCONCLUSIVE:** required evidence, provenance, pre/post state or causal ordering cannot be reconstructed.
+
+### ADV-ACT-006 — Player unavailable during execution
+- **Fixture/setup:** Not separately specified in the source case; requires owner clarification before execution.
+- **Stimulus:** Exercise the adversarial condition named by ADV-ACT-006 after establishing the fixture described above; retain the original input and decision cutoffs.
+- **PASS:** Not separately specified in the source case; requires owner clarification before execution.
+- **FAIL:** Not separately specified in the source case; requires owner clarification before execution.
+- **Evidence:** Not separately specified in the source case; requires owner clarification before execution.
+- **BLOCKED:** required owner contract, authority, clock/order, state or competition configuration is unresolved; identify the dependency from §9.
+- **INCONCLUSIVE:** required evidence, provenance, pre/post state or causal ordering cannot be reconstructed.
+
+### ADV-REF-001 — Simultaneous offside and foul candidates
+- **Fixture/setup:** Not separately specified in the source case; requires owner clarification before execution.
+- **Stimulus:** Exercise the adversarial condition named by ADV-REF-001 after establishing the fixture described above; retain the original input and decision cutoffs.
+- **PASS:** Not separately specified in the source case; requires owner clarification before execution.
+- **FAIL:** Not separately specified in the source case; requires owner clarification before execution.
+- **Evidence:** Not separately specified in the source case; requires owner clarification before execution.
+- **BLOCKED:** required owner contract, authority, clock/order, state or competition configuration is unresolved; identify the dependency from §9.
+- **INCONCLUSIVE:** required evidence, provenance, pre/post state or causal ordering cannot be reconstructed.
+
+### ADV-REF-002 — Goal candidate concurrent with stoppage
+- **Fixture/setup:** Not separately specified in the source case; requires owner clarification before execution.
+- **Stimulus:** Exercise the adversarial condition named by ADV-REF-002 after establishing the fixture described above; retain the original input and decision cutoffs.
+- **PASS:** Not separately specified in the source case; requires owner clarification before execution.
+- **FAIL:** Not separately specified in the source case; requires owner clarification before execution.
+- **Evidence:** Not separately specified in the source case; requires owner clarification before execution.
+- **BLOCKED:** required owner contract, authority, clock/order, state or competition configuration is unresolved; identify the dependency from §9.
+- **INCONCLUSIVE:** required evidence, provenance, pre/post state or causal ordering cannot be reconstructed.
+
+### ADV-REF-003 — Duplicate foul evidence from multiple sensors
+- **Fixture/setup:** Not separately specified in the source case; requires owner clarification before execution.
+- **Stimulus:** Exercise the adversarial condition named by ADV-REF-003 after establishing the fixture described above; retain the original input and decision cutoffs.
+- **PASS:** Not separately specified in the source case; requires owner clarification before execution.
+- **FAIL:** Not separately specified in the source case; requires owner clarification before execution.
+- **Evidence:** Not separately specified in the source case; requires owner clarification before execution.
+- **BLOCKED:** required owner contract, authority, clock/order, state or competition configuration is unresolved; identify the dependency from §9.
+- **INCONCLUSIVE:** required evidence, provenance, pre/post state or causal ordering cannot be reconstructed.
+
+### ADV-REF-004 — Two distinct offences in one sequence
+- **Fixture/setup:** Not separately specified in the source case; requires owner clarification before execution.
+- **Stimulus:** Exercise the adversarial condition named by ADV-REF-004 after establishing the fixture described above; retain the original input and decision cutoffs.
+- **PASS:** Not separately specified in the source case; requires owner clarification before execution.
+- **FAIL:** Not separately specified in the source case; requires owner clarification before execution.
+- **Evidence:** Not separately specified in the source case; requires owner clarification before execution.
+- **BLOCKED:** required owner contract, authority, clock/order, state or competition configuration is unresolved; identify the dependency from §9.
+- **INCONCLUSIVE:** required evidence, provenance, pre/post state or causal ordering cannot be reconstructed.
+
+### ADV-REF-005 — VAR correction after downstream notification
+- **Fixture/setup:** Not separately specified in the source case; requires owner clarification before execution.
+- **Stimulus:** Exercise the adversarial condition named by ADV-REF-005 after establishing the fixture described above; retain the original input and decision cutoffs.
+- **PASS:** Not separately specified in the source case; requires owner clarification before execution.
+- **FAIL:** Not separately specified in the source case; requires owner clarification before execution.
+- **Evidence:** Not separately specified in the source case; requires owner clarification before execution.
+- **BLOCKED:** required owner contract, authority, clock/order, state or competition configuration is unresolved; identify the dependency from §9.
+- **INCONCLUSIVE:** required evidence, provenance, pre/post state or causal ordering cannot be reconstructed.
+
+### ADV-REF-006 — Review arrives after restart
+- **Fixture/setup:** Not separately specified in the source case; requires owner clarification before execution.
+- **Stimulus:** Exercise the adversarial condition named by ADV-REF-006 after establishing the fixture described above; retain the original input and decision cutoffs.
+- **PASS:** Not separately specified in the source case; requires owner clarification before execution.
+- **FAIL:** Not separately specified in the source case; requires owner clarification before execution.
+- **Evidence:** Not separately specified in the source case; requires owner clarification before execution.
+- **BLOCKED:** required owner contract, authority, clock/order, state or competition configuration is unresolved; identify the dependency from §9.
+- **INCONCLUSIVE:** required evidence, provenance, pre/post state or causal ordering cannot be reconstructed.
+
+### ADV-REF-007 — Card/dismissal duplicate consumer
+- **Fixture/setup:** Not separately specified in the source case; requires owner clarification before execution.
+- **Stimulus:** Exercise the adversarial condition named by ADV-REF-007 after establishing the fixture described above; retain the original input and decision cutoffs.
+- **PASS:** Not separately specified in the source case; requires owner clarification before execution.
+- **FAIL:** Not separately specified in the source case; requires owner clarification before execution.
+- **Evidence:** Not separately specified in the source case; requires owner clarification before execution.
+- **BLOCKED:** required owner contract, authority, clock/order, state or competition configuration is unresolved; identify the dependency from §9.
+- **INCONCLUSIVE:** required evidence, provenance, pre/post state or causal ordering cannot be reconstructed.
+
+### ADV-REF-008 — Restart executed without authorization
+- **Fixture/setup:** Not separately specified in the source case; requires owner clarification before execution.
+- **Stimulus:** Exercise the adversarial condition named by ADV-REF-008 after establishing the fixture described above; retain the original input and decision cutoffs.
+- **PASS:** Not separately specified in the source case; requires owner clarification before execution.
+- **FAIL:** Not separately specified in the source case; requires owner clarification before execution.
+- **Evidence:** Not separately specified in the source case; requires owner clarification before execution.
+- **BLOCKED:** required owner contract, authority, clock/order, state or competition configuration is unresolved; identify the dependency from §9.
+- **INCONCLUSIVE:** required evidence, provenance, pre/post state or causal ordering cannot be reconstructed.
+
+### ADV-REF-009 — Clock boundary and delayed event
+- **Fixture/setup:** Not separately specified in the source case; requires owner clarification before execution.
+- **Stimulus:** Exercise the adversarial condition named by ADV-REF-009 after establishing the fixture described above; retain the original input and decision cutoffs.
+- **PASS:** Not separately specified in the source case; requires owner clarification before execution.
+- **FAIL:** Not separately specified in the source case; requires owner clarification before execution.
+- **Evidence:** Not separately specified in the source case; requires owner clarification before execution.
+- **BLOCKED:** required owner contract, authority, clock/order, state or competition configuration is unresolved; identify the dependency from §9.
+- **INCONCLUSIVE:** required evidence, provenance, pre/post state or causal ordering cannot be reconstructed.
+
+### ADV-REF-010 — Abandonment during pending review
+- **Fixture/setup:** Not separately specified in the source case; requires owner clarification before execution.
+- **Stimulus:** Exercise the adversarial condition named by ADV-REF-010 after establishing the fixture described above; retain the original input and decision cutoffs.
+- **PASS:** Not separately specified in the source case; requires owner clarification before execution.
+- **FAIL:** Not separately specified in the source case; requires owner clarification before execution.
+- **Evidence:** Not separately specified in the source case; requires owner clarification before execution.
+- **BLOCKED:** required owner contract, authority, clock/order, state or competition configuration is unresolved; identify the dependency from §9.
+- **INCONCLUSIVE:** required evidence, provenance, pre/post state or causal ordering cannot be reconstructed.
+
+### ADV-PRES-001 — Presentation predicts goal before confirmation
+- **Fixture/setup:** Not separately specified in the source case; requires owner clarification before execution.
+- **Stimulus:** Exercise the adversarial condition named by ADV-PRES-001 after establishing the fixture described above; retain the original input and decision cutoffs.
+- **PASS:** Not separately specified in the source case; requires owner clarification before execution.
+- **FAIL:** Not separately specified in the source case; requires owner clarification before execution.
+- **Evidence:** Not separately specified in the source case; requires owner clarification before execution.
+- **BLOCKED:** required owner contract, authority, clock/order, state or competition configuration is unresolved; identify the dependency from §9.
+- **INCONCLUSIVE:** required evidence, provenance, pre/post state or causal ordering cannot be reconstructed.
+
+### ADV-PRES-002 — Delayed presentation consumer
+- **Fixture/setup:** Not separately specified in the source case; requires owner clarification before execution.
+- **Stimulus:** Exercise the adversarial condition named by ADV-PRES-002 after establishing the fixture described above; retain the original input and decision cutoffs.
+- **PASS:** Not separately specified in the source case; requires owner clarification before execution.
+- **FAIL:** Not separately specified in the source case; requires owner clarification before execution.
+- **Evidence:** Not separately specified in the source case; requires owner clarification before execution.
+- **BLOCKED:** required owner contract, authority, clock/order, state or competition configuration is unresolved; identify the dependency from §9.
+- **INCONCLUSIVE:** required evidence, provenance, pre/post state or causal ordering cannot be reconstructed.
+
+### ADV-PRES-003 — Replay/presentation divergence
+- **Fixture/setup:** Not separately specified in the source case; requires owner clarification before execution.
+- **Stimulus:** Exercise the adversarial condition named by ADV-PRES-003 after establishing the fixture described above; retain the original input and decision cutoffs.
+- **PASS:** Not separately specified in the source case; requires owner clarification before execution.
+- **FAIL:** Not separately specified in the source case; requires owner clarification before execution.
+- **Evidence:** Not separately specified in the source case; requires owner clarification before execution.
+- **BLOCKED:** required owner contract, authority, clock/order, state or competition configuration is unresolved; identify the dependency from §9.
+- **INCONCLUSIVE:** required evidence, provenance, pre/post state or causal ordering cannot be reconstructed.
+
+### 5A.1 Verdict and evidence rules
+
+- Each case receives an independent PASS, FAIL, BLOCKED or INCONCLUSIVE verdict. PASS requires all stated expected behavior and evidence plus no forbidden behavior; a suite summary cannot mask a failed or blocked case.
+- Preserve both the original adversarial input and the resulting authoritative state. For action cases, distinguish request, acceptance, execution and physical outcome. For referee cases, distinguish incident candidate, evidence, decision, state resolution and correction. For presentation cases, prove that presentation input did not mutate authoritative state.
+- A missing observation is not proof that an attack/defect was prevented. An unavailable prerequisite is BLOCKED; insufficient evidence after an attempted check is INCONCLUSIVE.
+- These are logical test records only. No physical schema, event ID, transaction guarantee, clock representation, numeric threshold or runtime verdict is frozen.
