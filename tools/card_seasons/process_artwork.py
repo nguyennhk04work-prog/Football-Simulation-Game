@@ -59,11 +59,11 @@ def process_contextual(source, output, crop):
 
 
 def process_cutout(source, mask_path, output):
+    if Path(output).resolve() == Path(mask_path).resolve():
+        raise ValueError("output path must differ from reviewed mask")
     ensure_new_output(source, output)
     if Path(output).suffix.lower() != ".png":
         raise ValueError("isolated cutout output extension must be .png")
-    if Path(output).resolve() == Path(mask_path).resolve():
-        raise ValueError("output path must differ from reviewed mask")
     with Image.open(source) as src:
         src.load()
         rgba = src.convert("RGBA")
