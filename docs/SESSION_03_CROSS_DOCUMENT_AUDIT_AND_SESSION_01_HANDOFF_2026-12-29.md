@@ -200,3 +200,10 @@ S03-DOC-001 now contains proposed logical assertion records for TEAM-001..010 an
 S03-DOC-001 §5B now expands PER-001..012 into individual logical assertion records: fixture/setup, stimulus, PASS/FAIL oracle, observation-evidence categories, dependencies, and BLOCKED/INCONCLUSIVE rules. It also defines per-assertion verdict handling and prevents missing evidence or harness-only truth from being treated as PASS or Agent Knowledge.
 
 This closes the prior documentation-only gap identified in S03-DOC-011 §8H for separate PER verdict handling and scenario-local observation references. It does **not** establish physical schema/event paths, owner approval, numeric perception parameters, runtime implementation or execution acceptance. All cases remain PROPOSED / NOT RUN. Verification is recorded in S03-DOC-011 §8J.
+
+
+## 1R. Match Rules 75-case audit and assertion overlay
+
+S03-DOC-002 §20 records a static audit of all 75 expanded Match Rules scenarios. Each contains Setup, World State, Evidence, Events, Expected, Forbidden, Telemetry and PASS labels. The new overlay defines per-scenario PASS/FAIL/BLOCKED/INCONCLUSIVE semantics, state-transition checkpoints and competition ruleset applicability gating.
+
+This closes the structural audit and logical verdict/state-transition design work that can be completed independently. It does not constitute legal approval, implementation, CI/runtime execution or acceptance. All 75 scenarios remain PROPOSED / NOT RUN; Session 02/04 and Session 01 ownership boundaries remain intact. Verification is recorded in S03-DOC-011 §8K.
