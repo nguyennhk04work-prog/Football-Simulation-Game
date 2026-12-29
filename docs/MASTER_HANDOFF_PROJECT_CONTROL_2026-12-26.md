@@ -8384,3 +8384,13 @@ The following PRs were merged only into their declared intermediate feature bran
 - PR #52 was closed **unmerged** on 2026-12-29, with the supersession rationale recorded in the PR body. No force-push or history rewrite was performed. This is a cleanup of a fully superseded integration path, not a claim that the entire original 66-commit branch was merged verbatim.
 - PR #173 appended §304 to this Master Handoff and was squash-merged to `main` as **7347ac5166fc43bd105d199ca3e2c2e7bac8f4b5**; GitHub confirmed merged=true and the main ref was fetched at that commit.
 - PR #54 remains open pending separate residual documentation/catalog review; it is not being closed by this #52 cleanup. Unreal HOLD remains absolute; Career remains DEFERRED.
+
+
+## 306. PR #54 superseded and closed after technical documentation rebuild (2026-12-29)
+
+- PR #54 was re-fetched before closeout: OPEN/DRAFT, stale base `486cd653bda1b26882476c0ffcd8d3262ff071da`, head `a278b5e55e624587629ea9a80aea3428c2e7ef36`, 18 changed files and 98 commits. Its original source/CMake/CI content overlaps with the already-integrated isolated numerical and runtime slices.
+- Binary64 decoder, bounded ExactDyadic arithmetic, Binary64 encoder, BallPossession and MatchRuntime foundations were selectively rebuilt and merged through PRs #153, #155/#156, #160, #163 and #165. Resting-ball support and clock precision were integrated through #167 and #170.
+- The remaining useful documentation was rebuilt by PR #175 under non-conflicting DOC-111 (MatchRuntime), DOC-112 (BallPossession) and DOC-113 (Exact Numerical Kernel). DOC-009 catalog was updated to v1.5.50 and the three entries were registered. The stale PR #54 DOC-102/DOC-103 names were not reused because those IDs already belong to approved artwork policy/intelligence documents on current main.
+- PR #175 exact head `6544ec9ba55c89f8c9a5326dc8cec7badf643c4f` was verified mergeable/clean and squash-merged to `main` as **c62decc0c3826080a280ae3193f37c2857b316c1**.
+- PR #54 was closed **unmerged** on 2026-12-29 after all useful implementation slices and documentation had been accounted for. Its original history was preserved; no force-push or history rewrite occurred.
+- This closeout does not imply full numerical-kernel migration, complete match simulation, gameplay calibration, Unreal build/runtime or product acceptance. Unreal technical HOLD remains absolute; Career remains DEFERRED.
