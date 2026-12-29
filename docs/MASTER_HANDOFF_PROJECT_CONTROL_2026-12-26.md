@@ -7422,3 +7422,18 @@ Obtain owner decisions D1–D10. Only after the field dictionary/state truth tab
 - PR #120 latest head `9853a4fe16de073cdfc7f7230840c4cb89d0bdb8`: CI #52459731251 and #52459726082 **SUCCESS**.
 - PR #130 latest head `daf19d32986aefcc93f32bc26b300d8a1459d5cd`: CI #52459795026 and #52459789364 **SUCCESS**.
 - `main` remains `4ff35494ca047d6b023bcd8b50dfc407c20e8064`. All three PRs remain open drafts; no merge or production activation.
+
+
+## 264. SESSION 05 — ARTWORK CATALOG CLI SAFETY AND INVALID-ENTRY ISOLATION (2026-12-29)
+
+- Re-audited PR #120 source after the revision-index and atomic-output changes.
+- Found a concrete integration gap: `write_catalog()` implemented protected-path checks, symlink refusal, temporary-file cleanup and atomic replacement, but the CLI `main()` still wrote directly with `Path.write_text()`. Therefore normal CLI use bypassed the safety implementation and could overwrite a source/metadata file if `--output` targeted it.
+- Fixed the CLI to call `write_catalog(catalog, args.asset_root, args.output)`; the CLI no longer maintains a separate unsafe publication path.
+- Added CLI-level regression tests: refuse metadata overwrite while preserving original bytes; successfully publish a catalog through the atomic writer and leave no temporary file.
+- Found a second deterministic indexing issue: `seen[(assetId, revision)]` was reserved before the sidecar had passed subject/file validation. An invalid earlier sidecar could therefore suppress a later valid sidecar with the same identity/revision. Moved reservation until after a complete catalog record is appended.
+- Added regression test: malformed first sidecar does not reserve the revision key; later valid sidecar is indexed while the malformed entry remains reported as an error.
+- PR #120 branch: `session05/artwork-catalog-revision-index-20261229`.
+- Latest branch/PR head: `29ae48fc48cb934cdd7df6473c61c002f36f454c`.
+- CI: workflow run `52460518721` — Card Seasons Artwork Validation — completed SUCCESS on that exact head (pull_request event).
+- PR #120 remains OPEN / DRAFT / NOT MERGED. No changes to `main`; no production schema/runtime binding or approval status changed.
+- Validation boundary: automated repository tests only. This does not establish artwork identity, authenticity, rights, human approval, production readiness, Unreal integration or product acceptance.
