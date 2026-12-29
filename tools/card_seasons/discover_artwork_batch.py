@@ -18,6 +18,9 @@ def run_batch(targets, asset_root, limit=20, providers=("commons", "openverse"))
         raise ValueError("batch input must be a JSON array")
     results = []
     for index, target in enumerate(targets):
+        if not isinstance(target, dict):
+            results.append({"index": index, "error": "target must be a JSON object"})
+            continue
         required = ("subjectName", "subjectId", "moment")
         missing = [key for key in required if not isinstance(target.get(key), str) or not target[key].strip()]
         if missing:
