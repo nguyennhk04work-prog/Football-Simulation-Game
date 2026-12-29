@@ -6861,3 +6861,57 @@ No workbook cells, canonical domain docs, registry rows, validator code, DDL, ga
 Prepare a GitHub-first DOC-057 remediation review. Compare each remaining W1 candidate against the GitHub-tracked source definitions, DOC-057, DOC-058 and approved decision records. The uploaded V2.2 workbook may be used as a secondary discrepancy check only. Do not modify the canonical workbook, registry, source definitions, validator implementation, schema or runtime bindings in this review.
 
 No canonical domain document, registry, workbook binary, validator, schema, source code, PR state or runtime state was modified by this governance clarification.
+
+
+---
+
+## 236. Session 05 — GitHub-first DOC-057 remediation review (2026-12-29, UTC+7)
+
+**Status: DOCUMENTARY REVIEW COMPLETE / CANDIDATE ONLY / NO DOMAIN APPROVAL OR IMPLEMENTATION.**
+
+### Canonical inputs reviewed
+All inputs below were read from the official GitHub branch `docs/project-control-master-handoff-20261226` before considering any external workbook:
+- `docs/DOC-057_AUD002_W1_MEASUREMENT_GAP_RESOLUTION.md` — blob `0598f7dfdb853a1188c7e7b6f5e42c09456eae35`.
+- `docs/DOC-058_AUD002_W1_CROSS_CONTRACT_CONSISTENCY_REVIEW.md` — blob `4b690a4502a72878d44bcfd14551538142bde57b`.
+- `docs/DOC-059_AUD002_TECH02_BALL01_OWNER_DECISION_PACK.md` — blob `0f231eca429fa9b9064495f7b5cfb489979ef033`.
+- GitHub tree inspection confirms the V2.2 workbook binary is not tracked in this branch. Accordingly, this review does not treat the uploaded binary as an official source or use it to overwrite repository content.
+
+### Reconciled W1 work queue
+DOC-057 already scopes the remaining 14 IDs after the two V2.2 source-matrix corrections recorded in DOC-056. The 14 IDs form 13 remediation units because TECH_02 and BALL_01 are one joint ownership blocker.
+
+| Work unit | Attribute IDs | Canonical status | Required next action |
+|---|---|---|---|
+| U1 | TECH_02 + BALL_01 | BLOCKED — DEC-059 Option C | Preserve both source rows/IDs. No distinct measure, independent score or validator. Reopen only with controlled evidence and explicit owner approval. |
+| U2 | TECH_08 | PROPOSED — material gap | Separate passer-controlled release speed/vector/trajectory from receiver arrival-window compatibility; condition the latter on receiver run and defender state. |
+| U3 | TECH_09 | PROPOSED — material gap | Add spin/curve and delivery strata; separate delivery geometry from receiver/defender/keeper contest outcome. |
+| U4 | TECH_11 | PROPOSED — material gap | Separate controlled predeclared-target tests from match telemetry; do not infer hidden target intent from goal/save. |
+| U5 | ATTACK_02 | PROPOSED — material gap | Establish individual attribution via versioned annotation or matched counterfactual; include support, decoy/pinning and structure preservation. |
+| U6 | ATTACK_05 | PROPOSED — material gap | Separate detection/selection from post-commitment path, corridor entry and occupation before closure. |
+| U7 | GK_03 | PROPOSED — material gap | Define catchability independently of keeper ability/outcome; record uncertainty and separate catch, punch-appropriate, non-catchable and ambiguous cases. |
+| U8 | TECH_03 | PROPOSED — protocol clarification | Specify controllability envelope, touch sequence/cadence, deliberate release, opponent challenge, route/speed and sampling unit. |
+| U9 | PHY_03 | PROPOSED — protocol clarification | Define stabilization as an observable threshold/tolerance sustained for a fixed duration; keep reactive cue latency separate. |
+| U10 | DEF_01 | PROPOSED — protocol clarification | Define actor-visible cue taxonomy, visibility/occlusion, cue onset, reproducible threat labels and false-alarm denominator. |
+| U11 | TECH_04 | CANDIDATE — no blocking documentary contradiction in DOC-058 | Clarify defender-active/reachability, bypass and retained-control horizon, plus outcome taxonomy. Not accepted or empirically validated. |
+| U12 | ATTACK_01 | CANDIDATE — no blocking documentary contradiction in DOC-058 | Define role-aware annotation rubric, feasible-position set and sampling snapshots. Not accepted or empirically validated. |
+| U13 | BALL_03 | CANDIDATE — no blocking documentary contradiction in DOC-058 | Define pressure onset/sector/intensity and opponent controls; separate shielding from close control, strength, balance and take-on. Not accepted or empirically validated. |
+
+### Cross-cutting acceptance conditions
+Every proposed W1 contract must:
+1. Define eligible opportunities independently of success and expose numerator, denominator, exclusions and censoring.
+2. Return NOT_ASSESSED when no valid opportunity exists; never convert missing opportunity or invalid tracking to zero/failure.
+3. Separate controlled-test ground truth from ordinary match telemetry and actor-visible information from hindsight.
+4. Separate raw observations, intent/inference, execution and team outcome.
+5. Declare task-specific controls, role/instruction, protocol/version, tracking validity, uncertainty and missingness.
+6. Pass positive, negative, boundary and confound fixtures before validator design; empirical reliability/validity remains a separate evidence gate.
+
+### Explicit correction and scope boundaries
+- PHY_02 and ATTACK_04 are not part of DOC-057's remaining 14-ID queue. Their source-matrix mismatches were addressed by DOC-056 as V2.2 corrections. Do not re-add them as unresolved W1 source-mismatch rows based on the older DOC-054 audit.
+- DOC-056's recorded corrections do not establish empirical validation or authorize scoring/runtime binding.
+- DOC-059 Option C is the controlling owner decision for TECH_02/BALL_01. DOC-057's proposed cleanliness-vs-useful-outcome split must not be used as an approved construct boundary.
+- The three candidates with no blocking documentary contradiction (TECH_04, ATTACK_01, BALL_03) are not approved measures.
+- No formal measure IDs, validators, 0–99 anchors, OVR/G10 formulas, schema DDL, player-data import or runtime bindings are authorized by this review.
+
+### Disposition
+DOC-057 remains CANDIDATE GAP-RESOLUTION — DOMAIN/MEASUREMENT REVIEW REQUIRED. This section is a GitHub-derived review index and remediation queue, not a replacement DOC-057, not a source-definition change and not a domain approval. The next safe deliverable is a separately marked DOC-057 revision proposal that resolves the 12 non-blocked candidate IDs while preserving the TECH_02/BALL_01 hold. The canonical DOC-057, DOC-058, DOC-059, workbook registry and source definitions remain unchanged.
+
+No workbook binary, canonical domain document, attribute registry, validator, schema, source code, PR state or runtime state was modified in this review.
