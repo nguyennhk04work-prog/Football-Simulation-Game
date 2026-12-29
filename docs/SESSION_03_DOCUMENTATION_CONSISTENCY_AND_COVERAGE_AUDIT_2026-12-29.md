@@ -415,3 +415,10 @@ This closes the documentation gap for logical verdict records across the 36 inte
 - **Session 02 response readiness:** S03-DOC-016 §9 defines the per-question sourced response record, status gates, partial-support handling, change-impact rules and dependency-to-test mapping for S02-S03-01..19. The 19 owner responses remain UNRESOLVED; no answer or approval has been inferred.
 - **Index synchronization:** S03-DOC-006 now reflects the new per-case assertion records for FMR/EDI/EVT/XSYS and the Session 02 response/closure protocol, and adds a traceability row for FMR-001..030.
 - **Audit boundary:** these are documentation and traceability updates only. They do not establish recovery implementation, owner contracts, runtime results or accepted status. All 30 FMR cases remain PROPOSED / NOT RUN; all 19 Session 02 questions remain UNRESOLVED.
+
+
+## 8O. Recovery acceptance scenario assertion expansion
+
+S03-DOC-009 §13 now contains 16 individual FMR-T01..T16 assertion records with fixture/setup, stimulus, PASS/FAIL oracle, evidence focus, and explicit BLOCKED/INCONCLUSIVE verdict rules. Each case is mapped to related FMR-001..030 catalogue entries where applicable. The mapping is a traceability aid, not a claim that a scenario exhaustively verifies every linked failure mode.
+
+S03-DOC-006 was synchronized to describe both the 30 catalogue assertion records and 16 recovery scenario assertion records. All 16 recovery scenarios and 30 failure-mode assertions remain PROPOSED / NOT RUN; no recovery implementation or runtime result is implied.
