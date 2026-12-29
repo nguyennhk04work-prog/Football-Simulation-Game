@@ -294,6 +294,56 @@
             "string",
             "null"
           ]
+        },
+        "hardReject": {
+          "type": "boolean"
+        },
+        "hardRejectReasons": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "rankingSignals": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "subjectTextMatch": {
+              "type": "number",
+              "minimum": 0,
+              "maximum": 1
+            },
+            "momentTextMatch": {
+              "type": "number",
+              "minimum": 0,
+              "maximum": 1
+            },
+            "resolution": {
+              "type": "number",
+              "minimum": 0,
+              "maximum": 1
+            },
+            "aspectRatio": {
+              "type": [
+                "number",
+                "null"
+              ],
+              "minimum": 0
+            },
+            "portraitLike": {
+              "type": "boolean"
+            },
+            "poseKeywordSignal": {
+              "type": "boolean"
+            },
+            "lightingKeywordSignal": {
+              "type": "boolean"
+            },
+            "frameKeywordBonus": {
+              "type": "number",
+              "minimum": 0
+            }
+          }
         }
       }
     },
