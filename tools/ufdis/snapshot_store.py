@@ -16,9 +16,10 @@ class ImmutableSnapshotStore:
     path traversal. Existing objects are re-hashed before being reused.
     """
 
-    def __init__(self, root: str | Path) -> None:
+    def __init__(self, root: str | Path, descriptor_catalog=None) -> None:
         self.root = Path(root).resolve()
         self.root.mkdir(parents=True, exist_ok=True)
+        self.descriptor_catalog = descriptor_catalog
 
     def inspect_publication(self, storage_path: str, snapshot_id: str) -> str:
         """Return valid, absent, or corrupt for a recorded immutable object."""
@@ -94,7 +95,7 @@ class ImmutableSnapshotStore:
             finally:
                 temporary.unlink(missing_ok=True)
 
-        return SnapshotDescriptor(
+        descriptor = SnapshotDescriptor(
             snapshot_id=f"sha256:{digest}",
             source_id=source_id,
             run_id=run_id,
@@ -104,3 +105,8 @@ class ImmutableSnapshotStore:
             locator=locator,
             storage_path=str(target),
         )
+        # Register metadata only after the immutable bytes have been published.
+        # A catalog failure leaves the content-addressed object intact for retry.
+        if self.descriptor_catalog is not None:
+            self.descriptor_catalog.register(descriptor)
+        return descriptor

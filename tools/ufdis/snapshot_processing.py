@@ -64,6 +64,7 @@ class SnapshotProcessingRunner:
         self,
         artifact_store: SQLiteParseArtifactStore,
         parser_bindings: dict[str, SourceParserBinding],
+        snapshot_catalog=None,
     ) -> None:
         if not parser_bindings:
             raise ValueError("source_parser_bindings_required")
@@ -72,6 +73,38 @@ class SnapshotProcessingRunner:
                 raise ValueError("source_parser_binding_key_mismatch")
         self.artifact_store = artifact_store
         self.parser_bindings = dict(parser_bindings)
+        self.snapshot_catalog = snapshot_catalog
+
+    def process_persisted_snapshot(
+        self,
+        *,
+        snapshot_id: str,
+        run_id: str,
+        source_id: str,
+    ) -> dict[str, Any]:
+        """Reprocess a previously catalogued snapshot after process restart."""
+        if self.snapshot_catalog is None:
+            raise SnapshotProcessingError("snapshot_descriptor_catalog_required")
+        descriptor = self.snapshot_catalog.get(
+            snapshot_id=snapshot_id, run_id=run_id, source_id=source_id)
+        if descriptor is None:
+            raise SnapshotProcessingError("persisted_snapshot_descriptor_not_found")
+        return self.process_snapshot(descriptor, expected_run_id=run_id)
+
+    def process_persisted_run(
+        self,
+        *,
+        run_id: str,
+        source_id: str | None = None,
+    ) -> list[dict[str, Any]]:
+        """Replay catalogued snapshots for a run without repeating acquisition."""
+        if self.snapshot_catalog is None:
+            raise SnapshotProcessingError("snapshot_descriptor_catalog_required")
+        descriptors = self.snapshot_catalog.list_for_run(run_id, source_id=source_id)
+        return [
+            self.process_snapshot(descriptor, expected_run_id=run_id)
+            for descriptor in descriptors
+        ]
 
     def process_snapshot(
         self,
