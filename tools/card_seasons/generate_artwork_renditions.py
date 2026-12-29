@@ -78,7 +78,14 @@ def generate(metadata_path, asset_root, output_root=None, presets=None, quality=
     try:
         with Image.open(source) as opened:
             opened.load()
-            master = ImageOps.exif_transpose(opened).convert("RGB")
+            oriented = ImageOps.exif_transpose(opened)
+            composition_mode = metadata.get("composition", {}).get("mode", "isolated_cutout")
+            has_alpha = "A" in oriented.getbands() or "transparency" in oriented.info
+            if composition_mode == "isolated_cutout" and not has_alpha:
+                raise ValueError("isolated_cutout source must contain an alpha channel; use a reviewed transparent derivative")
+            if composition_mode not in {"isolated_cutout", "contextual_group"}:
+                raise ValueError("unsupported composition mode")
+            master = oriented.convert("RGBA" if has_alpha else "RGB")
     except (OSError, ValueError, UnidentifiedImageError) as exc:
         raise ValueError(f"master image cannot be decoded: {exc}") from exc
     rect, focal = normalized_crop(metadata)
@@ -95,15 +102,21 @@ def generate(metadata_path, asset_root, output_root=None, presets=None, quality=
         scale = min(1.0, target_width / cropped.width, target_height / cropped.height)
         size = (max(1, round(cropped.width * scale)), max(1, round(cropped.height * scale)))
         rendered = cropped.resize(size, Image.Resampling.LANCZOS)
-        destination = output_root / asset_id / f"{name}.jpg"
+        output_format = "PNG" if composition_mode == "isolated_cutout" else "JPEG"
+        extension = "png" if output_format == "PNG" else "jpg"
+        destination = output_root / asset_id / f"{name}.{extension}"
         destination.parent.mkdir(parents=True, exist_ok=True)
-        rendered.save(destination, format="JPEG", quality=quality, optimize=False, progressive=False, subsampling=0)
+        if output_format == "JPEG":
+            rendered = rendered.convert("RGB")
+            rendered.save(destination, format="JPEG", quality=quality, optimize=False, progressive=False, subsampling=0)
+        else:
+            rendered.save(destination, format="PNG", optimize=False)
         outputs.append({
             "name": name,
             "path": destination.relative_to(output_root).as_posix(),
             "width": rendered.width,
             "height": rendered.height,
-            "format": "jpg",
+            "format": extension,
             "checksumSha256": sha256_file(destination),
         })
     manifest = {
@@ -114,6 +127,8 @@ def generate(metadata_path, asset_root, output_root=None, presets=None, quality=
         "cropRect": metadata.get("composition", {}).get("cropRect"),
         "focalPoint": metadata.get("composition", {}).get("focalPoint"),
         "quality": quality,
+        "compositionMode": composition_mode,
+        "alphaPreserved": composition_mode == "isolated_cutout",
         "renditions": outputs,
     }
     manifest_path = output_root / asset_id / "rendition_manifest.json"
