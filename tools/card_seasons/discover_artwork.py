@@ -14,6 +14,7 @@ import hashlib
 import json
 import os
 import re
+import tempfile
 import sys
 import time
 import urllib.error
@@ -161,22 +162,54 @@ def download_image(url, destination, opener=urllib.request.urlopen):
     if len(data) > MAX_IMAGE_BYTES:
         raise ValueError("image exceeds 20 MiB download limit")
     destination.parent.mkdir(parents=True, exist_ok=True)
-    destination.write_bytes(data)
+    created = False
     try:
+        # Exclusive creation closes the check-then-write race between concurrent discovery runs.
+        with destination.open("xb") as stream:
+            created = True
+            stream.write(data)
+            stream.flush()
+            os.fsync(stream.fileno())
         with Image.open(destination) as image:
             image_format = image.format
             width, height = image.size
             image.verify()
         with Image.open(destination) as image:
             image.load()
+        if image_format not in EXTENSIONS:
+            raise ValueError(f"unsupported decoded image format: {image_format}")
+    except FileExistsError:
+        # Another run (or a human) owns this path; never remove or replace it.
+        raise
     except (OSError, ValueError, UnidentifiedImageError) as exc:
-        destination.unlink(missing_ok=True)
+        if created:
+            destination.unlink(missing_ok=True)
         raise ValueError(f"downloaded image failed full decode: {exc}") from exc
-    if image_format not in EXTENSIONS:
-        destination.unlink(missing_ok=True)
-        raise ValueError(f"unsupported decoded image format: {image_format}")
     return {"format": ("jpg" if image_format == "JPEG" else image_format.lower()), "extension": EXTENSIONS[image_format], "width": width, "height": height,
             "sha256": hashlib.sha256(data).hexdigest(), "bytes": len(data)}
+
+
+
+
+def write_json_exclusive(destination, payload):
+    """Atomically publish JSON without replacing a concurrent or pre-existing sidecar."""
+    destination = Path(destination)
+    destination.parent.mkdir(parents=True, exist_ok=True)
+    temporary = None
+    try:
+        with tempfile.NamedTemporaryFile(
+            mode="w", encoding="utf-8", dir=destination.parent,
+            prefix=f".{destination.name}.", suffix=".tmp", delete=False,
+        ) as stream:
+            temporary = Path(stream.name)
+            stream.write(json.dumps(payload, indent=2, ensure_ascii=False) + "\n")
+            stream.flush()
+            os.fsync(stream.fileno())
+        # Hard-link creation is atomic and fails if destination already exists.
+        os.link(temporary, destination)
+    finally:
+        if temporary is not None:
+            temporary.unlink(missing_ok=True)
 
 
 def discover(subject_name, subject_id, moment, season_label, asset_root, limit=20,
@@ -221,12 +254,17 @@ def discover(subject_name, subject_id, moment, season_label, asset_root, limit=2
                 "reason": "candidate metadata or source image already exists; manual review/provenance preserved",
             })
             continue
+        owned_image_path = None
         try:
             facts = download_image(item["imageUrl"], image_path)
+            owned_image_path = image_path
             if image_path.suffix == ".img":
                 renamed = image_path.with_suffix(facts["extension"])
-                image_path.rename(renamed)
+                # Do not let a concurrent run replace a file at the decoded extension.
+                os.link(image_path, renamed)
+                image_path.unlink()
                 image_path = renamed
+                owned_image_path = image_path
             relative_path = image_path.relative_to(asset_root).as_posix()
             metadata = {
                 "schemaVersion": "1.0.0",
@@ -254,12 +292,13 @@ def discover(subject_name, subject_id, moment, season_label, asset_root, limit=2
                               "description": item.get("description"), "licenseLabel": item.get("license")}
             }
             candidate_dir.mkdir(parents=True, exist_ok=True)
-            metadata_path.write_text(json.dumps(metadata, indent=2, ensure_ascii=False) + "\n", encoding="utf-8")
+            write_json_exclusive(metadata_path, metadata)
             staged.append({"assetId": candidate_id, "path": relative_path, "metadata": str(metadata_path),
                            "score": item["score"], "title": item.get("title"), "provider": item.get("provider")})
         except Exception as exc:
             download_errors.append({"title": item.get("title"), "url": item.get("imageUrl"), "error": str(exc)})
-            image_path.unlink(missing_ok=True)
+            if owned_image_path is not None:
+                owned_image_path.unlink(missing_ok=True)
     report = {"query": query, "subject": subject_name, "moment": moment, "found": len(unique),
               "staged": staged, "skippedExisting": skipped_existing,
               "providerErrors": provider_errors, "downloadErrors": download_errors,
