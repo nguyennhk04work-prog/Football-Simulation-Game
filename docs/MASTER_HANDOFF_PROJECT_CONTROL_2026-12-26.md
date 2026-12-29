@@ -7968,3 +7968,38 @@ Preserve #112; continue Session 01 cross-domain integration; reconcile Session 0
 
 ### 284.4 Change boundary
 A new inventory report was committed to the Project Control branch. No PR was merged, closed, retargeted, approved, assigned or converted from Draft. No source, schema, workflow, tests, `main`, Unreal files or runtime state were changed; no tests/CI were run. This is metadata/dependency triage, not implementation or acceptance.
+
+
+## 285. SESSION 01 — ARTWORK PR EXECUTION AND BACKLOG RESOLUTION (2026-12-29, UTC+7)
+
+**Scope:** Direct execution against the Session 05 artwork PR family after explicit Project Owner authorization. This entry records only verified GitHub mutations and exact-head CI evidence; it does not certify artwork identity, rights, human approval, production activation or Unreal acceptance.
+
+### 285.1 PRs merged to main
+- **PR #125** — malformed artwork metadata type-safety. Exact head `ea254ae29bc536aae3295344891300787a05a88d`; Card Seasons Artwork Validation run `52466658920` SUCCESS. Squash merge `acfa6e780d45b4253e754e3b6fcf313157803abd`.
+- **PR #119** — explicit season-profile/card-variant mapping, positive asset revision and sidecar no-overwrite behavior. Exact head `d0653e6601c1f07a971b331d6290fdbcd112a235`; run `52432638265` SUCCESS. Squash merge `4506e6b696fdc7e3bd0d313e67176c8dfee589d7`.
+- **PR #130** — reject duplicate-artwork scans whose image paths resolve outside the asset root. Exact head `daf19d32986aefcc93f32bc26b300d8a1459d5cd`; run `52459795026` SUCCESS. Squash merge `3a76c659df4a476b169abbd31db3d8ac8212b298`.
+- **PR #121** — revision-isolated rendition generation, finite crop validation, staging before publication, and explicit catalog-linkage limitation. Exact head `cb07ca9dfa7212d50080e08b5645d823dac5373a`; run `52465985107` SUCCESS. Squash merge `f01e45ce1db9e64f48df6d254433f97bdcab35bb`.
+- **PR #120** — revision-aware catalog indexing, duplicate (assetId, revision) detection, metadata/source path containment, protected atomic catalog output, and both legacy `metadata.json` plus writer `*.metadata.json` discovery. Session 01 integrated the sidecar-discovery change and regression test from #118 into this branch. Exact final head `52a448a7d9b5850e0c6216c6a1d02ed540e6b9a4`; run `52474663465` SUCCESS. Squash merge `b7e3eb19a459fb6b825467d8660904a6546f49fe`.
+- **PR #118** — closed as superseded after its sidecar-discovery implementation and regression test were incorporated into merged PR #120. Closing comment `8178368478`.
+
+### 285.2 Follow-up branch work
+- **PR #132** created by Session 01 from current `main` to integrate the #126 sidecar hardening with already-merged #119 behavior: decode/checksum one immutable source-byte snapshot, reject output equal to source, preserve explicit mapping/revision arguments, and refuse sidecar overwrite. Head after two commits: `9630da79ca9a1ae0957f3283f51db5d526f5f7a6`. Card Seasons Artwork Validation push run `52474947658` was QUEUED at last check; do not merge until exact-head CI completes successfully and mergeability is refreshed.
+- Original **PR #126** remains a stale/conflicting predecessor branch; do not merge it independently. If #132 succeeds, close #126 as superseded with a traceable comment.
+- **PR #120** supersedes #118; no duplicate catalog patch remains intended.
+
+### 285.3 Explicitly not merged / remaining blockers
+- **PR #122, #123 and #124** use hard-link publication (`os.link`) in batch-report, sidecar and image-output paths. Their exact-head CI runs were successful, but cross-platform/filesystem support for hard links is not established in the approved project contract. Hold merge pending explicit filesystem capability policy or a portable no-overwrite publication design with corresponding tests.
+- **PR #116** contains synthetic DEF_01 v0.5 draft fixtures only and its exact-head CI run `52427054761` SUCCESS, but branch `session05/def01-fixture-validation-20261229` is DIVERGED from current `main` (6 ahead / 6 behind). Its own body requires separate owner approval; owner authorization now exists, but ancestry must be reconciled before merge. No domain approval or empirical validation is implied.
+- **PR #94** remains candidate-only identity-crosswalk validation; no automatic canonical identity adjudication or merge authorization.
+- Artwork catalog ↔ rendition-manifest linkage remains explicitly unimplemented by DOC-100 v1.1 proposal; it requires owner-reviewed contract/resolver work. Rights, source authority, player identity, historical-moment adjudication and human visual approval remain separate gates.
+
+### 285.4 Issues and governance
+- **Issue #114** received Session 01 follow-up comment `8178232111`; still OPEN pending Session 02 architecture-owner and Session 03 domain-owner answers.
+- **Issue #115** received Session 01 follow-up comment `8178232912`; still OPEN pending Session 05 player-data and Session 03 AI-stage-owner answers.
+- The comments and merges above do not replace owner decisions. No issue was falsely closed.
+- No Unreal build, Play, runtime, source project or configuration work was performed. Unreal technical HOLD remains active; Career remains deferred.
+
+### 285.5 Verification boundary
+- All five merge commits above were returned by GitHub as `merged=true`; exact-head workflow runs are recorded individually in §285.1.
+- PR #132 CI was still queued at last check; PR #116 ancestry is diverged; PR #122–#124 are held for filesystem portability. These are not PASS states.
+- No blanket artwork acceptance, catalog-to-rendition integration, rights clearance, identity adjudication, production readiness or Unreal acceptance is claimed.
