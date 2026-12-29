@@ -81,6 +81,48 @@ class SidecarTests(unittest.TestCase):
             with patch.object(sys,"argv",args):
                 with self.assertRaises(SystemExit): TOOL.main()
 
+    def test_metadata_output_equal_to_source_is_rejected_without_modifying_image(self):
+        with tempfile.TemporaryDirectory() as td:
+            root=Path(td)
+            image_path=root/"player.png"
+            Image.new("RGB",(12,16),(10,20,30)).save(image_path)
+            original=image_path.read_bytes()
+            import sys
+            from unittest.mock import patch
+            args=["tool","--asset-root",str(root),"--image","player.png","--asset-id","player-season-a",
+                  "--subject-type","player","--subject-id","player-001","--output","player.png"]
+            with patch.object(sys,"argv",args):
+                with self.assertRaises(SystemExit): TOOL.main()
+            self.assertEqual(image_path.read_bytes(),original)
+
+    def test_checksum_matches_decoded_snapshot_if_source_changes_during_decode(self):
+        import hashlib
+        import sys
+        from unittest.mock import patch
+        with tempfile.TemporaryDirectory() as td:
+            root=Path(td)
+            image_path=root/"player.png"
+            Image.new("RGB",(32,48),(10,20,30)).save(image_path)
+            original_bytes=image_path.read_bytes()
+            original_checksum=hashlib.sha256(original_bytes).hexdigest()
+            real_open=Image.open
+            changed={"done":False}
+            def open_then_mutate(file,*args,**kwargs):
+                result=real_open(file,*args,**kwargs)
+                if not changed["done"]:
+                    changed["done"]=True
+                    Image.new("RGB",(64,96),(200,30,40)).save(image_path)
+                return result
+            args=["tool","--asset-root",str(root),"--image","player.png","--asset-id","player-season-snapshot",
+                  "--subject-type","player","--subject-id","player-001"]
+            with patch.object(TOOL.Image,"open",side_effect=open_then_mutate):
+                with patch.object(sys,"argv",args):
+                    self.assertEqual(TOOL.main(),0)
+            metadata=json.loads((root/"player.png.metadata.json").read_text())
+            self.assertEqual((metadata["file"]["width"],metadata["file"]["height"]),(32,48))
+            self.assertEqual(metadata["file"]["checksumSha256"],original_checksum)
+            self.assertNotEqual(hashlib.sha256(image_path.read_bytes()).hexdigest(),original_checksum)
+
     def test_rejects_path_escape(self):
         with tempfile.TemporaryDirectory() as td:
             root=Path(td);outside=root.parent/"outside.png";Image.new("RGB",(2,2)).save(outside)
