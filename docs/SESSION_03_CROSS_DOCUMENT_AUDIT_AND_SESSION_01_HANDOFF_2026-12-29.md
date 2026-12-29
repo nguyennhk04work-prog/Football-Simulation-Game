@@ -144,3 +144,9 @@ The Deliverable Index registers S03-DOC-015. The checklist is a routing aid for 
 18. `SESSION_03_STATE_TRANSITION_ASSERTION_ORACLE_MATRIX_2026-12-29.md` — explicit logical preconditions, allowed state deltas, protected dimensions, causal evidence and before/after oracles across match phase, ball status, possession/control, score, incidents, discipline, restart, substitutions, match lifecycle, VAR correction, consumers and replay. It adds NEG-01..12 for candidate leakage, authority spoofing, intent-as-outcome, duplicate/over-deduplication, temporal rewrite, unknown coercion, unjustified side effects, correction erasure/double correction, presentation feedback and Agent Knowledge contamination.
 
 The matrix is a test-design aid, not an implementation contract. Where Session 02 state ownership/clock/event semantics or Session 04/05/07 domain contracts are unresolved, cross-system acceptance remains BLOCKED. All oracles remain PROPOSED / NOT RUN. The Deliverable Index and static audit now register S03-DOC-018.
+
+## 1J. Defect triage and closure evidence refinement
+
+S03-DOC-010 now supplements its S0–S3/Unknown severity proposal with a defect-class taxonomy covering Knowledge leakage, Perception, Assessment/Prediction, Decision, Execution, State Authority, Rule Evaluation, Event Integrity, Correction Reconciliation, Recovery, Replay, Presentation Isolation, Observability and Configuration Compatibility. It adds a required defect record and closure gates distinguishing FIXED from REGRESSION_VERIFIED and CLOSED.
+
+These are proposed Session 03 verification conventions. Project-wide triage priority, issue workflow and risk acceptance remain subject to Session 01 authority. No project defect has been triaged, fixed or closed by this documentation update.
