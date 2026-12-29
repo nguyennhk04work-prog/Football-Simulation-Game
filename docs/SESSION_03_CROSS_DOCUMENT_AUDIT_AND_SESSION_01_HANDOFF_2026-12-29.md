@@ -108,7 +108,7 @@ Session 04, Session 07 and Session 01 dependencies remain open as listed in the 
 
 Compared with `docs/project-control-master-handoff-20261226`, this draft branch is **DIVERGED** at the latest comparison. Exact ahead/behind counts are deliberately not frozen here because the canonical branch may advance; re-run comparison immediately before any PR/merge. The four checked baseline files DOC-012, DOC-002, DOC-003 and QLDA-002 have identical blob SHAs between the draft branch and canonical Project Control branch. This does not establish that every inherited file is current.
 
-**Merge instruction:** do not merge this branch directly. Before any PR/merge, refresh/rebase or cherry-pick the eleven Session 03 Markdown documents onto the current canonical branch, then re-run conflict and source-baseline checks. This handoff makes no rebase or canonical mutation.
+**Merge instruction:** do not merge this branch directly. Before any PR/merge, refresh/rebase or cherry-pick the twelve Session 03 Markdown documents onto the current canonical branch, then re-run conflict and source-baseline checks. This handoff makes no rebase or canonical mutation.
 
 ## 6. Known limits and risks
 
