@@ -38,13 +38,13 @@ jobs:
         run: sudo apt-get update && sudo apt-get install -y libboost-dev
       - name: Install Boost headers (Windows)
         if: runner.os == 'Windows'
-        run: '& "$env:VCPKG_ROOT\vcpkg.exe" install --classic boost-multiprecision:x64-windows'
+        run: '& "C:\vcpkg\vcpkg.exe" install boost-multiprecision:x64-windows'
       - name: Configure (GCC/Clang)
         if: matrix.compiler != 'cl'
         run: cmake -S . -B build -DCMAKE_BUILD_TYPE=Release -DCMAKE_CXX_COMPILER=${{ matrix.compiler }}
       - name: Configure (MSVC)
         if: matrix.compiler == 'cl'
-        run: cmake -S . -B build -G Ninja -DCMAKE_BUILD_TYPE=Release -DCMAKE_CXX_COMPILER=cl -DCMAKE_TOOLCHAIN_FILE="$env:VCPKG_INSTALLATION_ROOT/scripts/buildsystems/vcpkg.cmake"
+        run: cmake -S . -B build -G Ninja -DCMAKE_BUILD_TYPE=Release -DCMAKE_CXX_COMPILER=cl -DCMAKE_TOOLCHAIN_FILE="C:/vcpkg/scripts/buildsystems/vcpkg.cmake"
       - name: Build
         run: cmake --build build --parallel 2
       - name: Test
