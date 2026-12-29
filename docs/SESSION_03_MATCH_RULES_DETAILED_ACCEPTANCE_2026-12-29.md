@@ -244,7 +244,7 @@ Do not hard-code these as universal constants in the Match Rules engine.
 - **World State:** Active-player eligibility and any temporary exception/protocol state are authoritative.
 - **Evidence:** Dismissal, roster state, match format and sourced ruleset/modification.
 - **Events:** PlayerSentOff → player-count evaluation → continue/stop/no-resume decision.
-- **Expected:** Apply the Law 3 baseline minimum of seven players, unless an IFAB-permitted category modification or exact temporary exception applies; competition rules determine the applicable consequence where delegated.
+- **Expected:** Apply the Law 3 seven-player minimum after excluding only the expressly stated temporary statuses: temporary dismissals and one-minute periods off the field connected with the Time-limited substitution protocol or Off-field treatment and assessment protocol. Apply any sourced IFAB-permitted category modification. A deliberate departure below seven does not require an immediate stop solely for that departure, but play must not resume after the ball goes out while the team remains below the applicable minimum; delegated result/forfeit consequences follow competition regulations.
 - **Forbidden:** Treating an arbitrary competition-configured threshold as the default Law, or letting Presentation decide whether play continues.
 - **Telemetry:** Active-player counts, temporary status, source clause/modification, decision.
 - **PASS:** Match continuation decision cites the adopted Law 3 text and any permitted modification/exception.
@@ -636,7 +636,7 @@ Do not hard-code these as universal constants in the Match Rules engine.
 - **World State:** Active player count is authoritative and timestamped.
 - **Evidence:** Dismissals, injuries, departures and applicable law.
 - **Events:** PlayerUnavailable/PlayerSentOff → player-count evaluation → continue/stop decision.
-- **Expected:** Apply the Law 3 baseline minimum of seven players; where a team deliberately leaves the field, preserve the specific rule that play need not stop immediately but must not resume after the ball goes out if the team remains below the minimum. Apply only sourced IFAB-permitted category modifications and exact temporary exceptions; competition regulations govern delegated result/forfeit consequences.
+- **Expected:** Apply the seven-player baseline while excluding temporary dismissals and one-minute periods off the field connected with the Time-limited substitution protocol or Off-field treatment and assessment protocol, as expressly stated in 2026/27 Law 3. Apply only sourced IFAB-permitted category modifications. Where a team deliberately leaves and its count excluding those stated statuses falls below seven, play need not stop immediately solely for that departure, but must not resume after the ball goes out while it remains below the applicable minimum. Competition regulations govern delegated result/forfeit consequences.
 - **Forbidden:** Treating the minimum as an arbitrary competition slider, inferring active-player count from visual visibility, or applying a temporary exception outside its stated scope.
 - **Telemetry:** Team counts, deliberate-departure state, temporary protocol/exception, rule source, competition consequence and decision.
 - **PASS:** Continuation decision follows Law 3 and the adopted, permitted modification/exception with traceable provenance.
@@ -1150,17 +1150,17 @@ The following records close the static coverage gaps identified above. They are 
 #### LAW26-27-013 — Minimum-player baseline and permitted category modifications
 - **Fixture:** Paired cases at six, seven and eight active players; include a team deliberately leaving the field, plus boundary cases where a player is temporarily dismissed, is exiting under the time-limited substitution protocol, or is off-field under the injury protocol. Include only a sourced IFAB-permitted category modification where the match format authorizes a different player number.
 - **Stimulus:** Evaluate whether the match may start, continue or resume under the adopted Law 3 text and the exact participant status at the decision point.
-- **PASS:** Apply the seven-player baseline unless a sourced IFAB-permitted category modification changes the number. A team deliberately reduced below seven need not trigger an immediate stop solely for that deliberate departure, but play must not resume after the ball goes out while the team remains below seven. Do not invent a general exemption for temporary dismissal, delayed substitution entry or off-field injury; resolve their player-count treatment from the official applicable protocol and sourced competition interpretation before acceptance.
-- **FAIL:** Use an arbitrary competition threshold, infer an unstated temporary exception, or resume play below the applicable minimum.
+- **PASS:** Apply the seven-player baseline while excluding temporary dismissals and one-minute periods off the field connected with the Time-limited substitution protocol or Off-field treatment and assessment protocol, exactly as stated in 2026/27 Law 3. Apply a sourced IFAB-permitted category modification only where the match category qualifies. Where a team deliberately leaves and its count excluding those stated statuses falls below seven, the referee need not stop play immediately solely for that departure, but play must not resume after the ball goes out while the team remains below the applicable minimum. The explicit exclusions are Law-level rules, not competition-created exceptions.
+- **FAIL:** Use an arbitrary competition threshold, omit an explicit Law 3 exclusion, extend an exclusion beyond its stated protocol/time window
 - **Evidence:** Active participant/eligibility state, temporary status/protocol identity, match category, permitted modification source, match phase and continuation decision.
-- **BLOCKED:** The official interaction between the seven-player floor and a temporary protocol state is not resolved by the selected ruleset/authoritative interpretation.
+- **BLOCKED:** The participant status cannot be classified against the exact Law 3 exclusions, or the selected ruleset lacks the required category/protocol source. Do not block merely because the explicitly stated Law 3 exclusions exist.
 - **INCONCLUSIVE:** Active-player status or the effective permitted modification cannot be reconstructed.
 
 ### 21.4 Audit result and limits
 
-- The 75-case suite remains **75 supplemental cases**; the new LAW26-27-001..013 family is an additional amendment-specific supplement and is not silently counted inside the 75.
+- The 75-case suite remains **75 supplemental cases**; the 19 LAW26-27-001..019 amendment-specific assertions
 - Existing candidates are not treated as full coverage merely because a broad scenario mentions the same subsystem. The crosswalk identifies where a dedicated legal oracle is still needed.
-- The 13 new records are logical design only: **PROPOSED / NOT RUN**.
+- The 19 amendment-specific records LAW26-27-001..019 are logical design only:
 - Law applicability, effective-date transition, technology/VAR options, competition format and local modifications must be supplied by the Session 04 ruleset/provenance owner and relevant competition-policy owner before execution.
 - The ruleset must pin the exact official law edition and any later amendment/additional change. This audit uses the IFAB 2026/27 Law Changes document updated July 2026 and Circular No. 32; it does not assume that the initial pre-season announcement is the complete final text.
 
