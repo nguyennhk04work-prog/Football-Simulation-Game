@@ -137,3 +137,11 @@ Current Session 03 scenario packages are **DEFINED / REVIEW_PENDING**. This inde
 ## 9. Status
 
 PROPOSED — WORKSTREAM INDEX. It is a navigation/traceability aid, not an approval record or replacement for source decisions.
+
+### Additional traceability supplement — IFAB 2026/27 amendments
+
+| Requirement/source family | Scenario/assertion coverage | Status | Owner dependency |
+|---|---|---|---|
+| IFAB 2026/27 Law Changes (July 2026) and Circular No. 32 | LAW26-27-001..013 in Match Rules Detailed Acceptance §21 | PROPOSED / NOT RUN | Session 04 ruleset provenance; Session 01 competition policy; Session 02 state/clock ownership |
+
+The 13 amendment-specific assertions are supplemental to the 75-case Match Rules suite and are not included in its 75 count. Classification distinguishes baseline law, conditional format, competition option, future effective date and trial-only matters. No approval or execution is implied.
