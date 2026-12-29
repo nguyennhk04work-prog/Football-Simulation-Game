@@ -488,6 +488,31 @@ void testAcceleratedCapsuleCcdFindsTinyNormalizedTimeOnDoubleRange() {
     }
 }
 
+void testReusableResultRetainsCapacityAndClearsEvents() {
+    WorldStepInput input{1.0, {{-5.0, 0.0, 0.0}, 0.25}, {{10.0, 0.0, 0.0}, 1.0},
+                         {}, {player(1, 0.0, 0.0)}, 0.0, 0.0, 4, 42};
+    WorldStepResult reused{};
+    stepWorld(input, reused);
+    expect(reused.status == WorldStepStatus::Completed && !reused.events.empty(),
+           "reusable result receives first step contacts");
+    const auto playerCapacity = reused.players.capacity();
+    const auto eventCapacity = reused.events.capacity();
+
+    input.ball = {{100.0, 0.0, 0.0}, 0.25};
+    input.ballBody = {{}, 1.0};
+    stepWorld(input, reused);
+    expect(reused.status == WorldStepStatus::Completed && reused.events.empty(),
+           "reusable result clears previous contact events");
+    expect(reused.players.capacity() >= playerCapacity &&
+           reused.events.capacity() >= eventCapacity,
+           "reusable result retains player and event vector capacity");
+    const auto fresh = stepWorld(input);
+    near(reused.ball.center.x, fresh.ball.center.x,
+         "reused result matches value-returning world step");
+    expect(reused.players.size() == fresh.players.size(),
+           "reused result matches value-returning player output");
+}
+
 void testDuplicateIdsRejected() {
     WorldStepInput input{0.1, {{}, 0.25}, {{}, 1.0}, {},
                          {player(4, 1.0, 0.0), player(4, 2.0, 0.0)}, 0.0, 0.0, 2};
@@ -523,6 +548,7 @@ int main() {
     testAcceleratedCcdDoesNotRejectRepresentablePostContactMotion();
     testAcceleratedCapsuleCcdDetectsTangencyAndEndpointRoots();
     testAcceleratedCapsuleCcdFindsTinyNormalizedTimeOnDoubleRange();
+    testReusableResultRetainsCapacityAndClearsEvents();
     testDuplicateIdsRejected();
     if (failures != 0) { std::cerr << failures << " test assertion(s) failed\n"; return 1; }
     std::cout << "World step: all tests passed\n";

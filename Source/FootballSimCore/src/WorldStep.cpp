@@ -52,7 +52,14 @@ void validateBody(const CollisionBodyState& body) {
 
 }  // namespace
 
-WorldStepResult stepWorld(const WorldStepInput& input) {
+void stepWorld(const WorldStepInput& input, WorldStepResult& result) {
+    result.status = WorldStepStatus::Completed;
+    result.elapsedSeconds = 0.0;
+    result.remainingSeconds = input.durationSeconds;
+    result.ball = input.ball;
+    result.ballBody = input.ballBody;
+    result.players.assign(input.players.begin(), input.players.end());
+    result.events.clear();
     if (!std::isfinite(input.durationSeconds) || input.durationSeconds <= 0.0 ||
         !std::isfinite(input.restitution) || input.restitution < 0.0 || input.restitution > 1.0 ||
         !std::isfinite(input.frictionCoefficient) || input.frictionCoefficient < 0.0 ||
@@ -109,11 +116,6 @@ WorldStepResult stepWorld(const WorldStepInput& input) {
         validateBody(player.body);
     }
 
-    WorldStepResult result{};
-    result.ball = input.ball;
-    result.ballBody = input.ballBody;
-    result.players = input.players;
-    result.remainingSeconds = input.durationSeconds;
     std::set<std::uint64_t> ignoredAtCurrentTime;
     bool ignoredPlaneAtCurrentTime = false;
     std::size_t processedContacts = 0U;
@@ -184,7 +186,7 @@ WorldStepResult stepWorld(const WorldStepInput& input) {
                     if ((exceedsPenetrationRoundoff(planeHit->contact.penetration, planeScale) &&
                          separatingSpeed <= 0.0) || inwardAcceleration < 0.0) {
                         result.status = WorldStepStatus::UncertainCCD;
-                        return result;
+                        return;
                     }
                 }
             }
@@ -284,7 +286,7 @@ WorldStepResult stepWorld(const WorldStepInput& input) {
                 if (exceedsPenetrationRoundoff(candidate.hit->contact.penetration, contactScale) &&
                     relativeNormalSpeed <= 0.0) {
                     result.status = WorldStepStatus::UncertainCCD;
-                    return result;
+                    return;
                 }
             }
             const double time = candidate.hit->timeFraction;
@@ -370,6 +372,11 @@ WorldStepResult stepWorld(const WorldStepInput& input) {
         }
     }
 
+}
+
+WorldStepResult stepWorld(const WorldStepInput& input) {
+    WorldStepResult result{};
+    stepWorld(input, result);
     return result;
 }
 

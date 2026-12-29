@@ -68,5 +68,7 @@ struct WorldStepResult {
 // player capsules translate linearly without rotation. No angular response, positional
 // correction, finite pitch bounds, or 2D-player-to-3D-rig mapping is implied.
 [[nodiscard]] WorldStepResult stepWorld(const WorldStepInput& input);
+// Reuses caller-owned result vector capacity across repeated steps.
+void stepWorld(const WorldStepInput& input, WorldStepResult& result);
 
 }  // namespace footballsim

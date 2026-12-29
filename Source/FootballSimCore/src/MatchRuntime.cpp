@@ -157,6 +157,12 @@ MatchAdvanceResult advanceMatch(
     worldPlayers.reserve(result.state.players.size());
     controlPlayers.reserve(result.state.players.size());
 
+    // Reuse WorldStep input/output vector capacity across fixed substeps.
+    WorldStepInput worldInput{};
+    worldInput.players.reserve(result.state.players.size());
+    WorldStepResult world{};
+    world.players.reserve(result.state.players.size());
+
     bool ballActionConsumed = false;
     while (result.state.accumulatedSeconds >= config.fixedStepSeconds &&
            result.substepsExecuted < config.maxSubstepsPerAdvance) {
@@ -208,11 +214,10 @@ MatchAdvanceResult advanceMatch(
             }
         }
 
-        WorldStepInput worldInput{};
         worldInput.durationSeconds = config.fixedStepSeconds;
         worldInput.ball = result.state.ball.sphere;
         worldInput.ballBody = {result.state.ball.velocity, result.state.ball.inverseMass};
-        worldInput.players = worldPlayers;
+        worldInput.players.assign(worldPlayers.begin(), worldPlayers.end());
         worldInput.restitution = config.restitution;
         worldInput.frictionCoefficient = config.frictionCoefficient;
         worldInput.maxContactIterations = config.maxContactIterations;
@@ -226,7 +231,7 @@ MatchAdvanceResult advanceMatch(
             ? Vec3{}
             : Vec3{0.0, 0.0, -config.gravityAcceleration};
 
-        const WorldStepResult world = stepWorld(worldInput);
+        stepWorld(worldInput, world);
         if (world.status != WorldStepStatus::Completed ||
             world.remainingSeconds != 0.0) {
             throw std::runtime_error("match fixed step exceeded its world contact budget");
