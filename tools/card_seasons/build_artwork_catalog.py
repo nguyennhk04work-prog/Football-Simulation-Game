@@ -15,17 +15,21 @@ def build_catalog(asset_root):
         try:
             data = json.loads(metadata_path.read_text(encoding="utf-8"))
             asset_id = data["assetId"]
-            if asset_id in seen:
-                errors.append({"path": str(metadata_path), "error": f"duplicate assetId {asset_id}; first seen at {seen[asset_id]}"})
+            revision = data.get("revision", 1)
+            if isinstance(revision, bool) or not isinstance(revision, int) or revision < 1:
+                raise ValueError("revision must be a positive integer")
+            asset_key = (asset_id, revision)
+            if asset_key in seen:
+                errors.append({"path": str(metadata_path), "error": f"duplicate assetId/revision {asset_id}@{revision}; first seen at {seen[asset_key]}"})
                 continue
-            seen[asset_id] = str(metadata_path)
+            seen[asset_key] = str(metadata_path)
             file_path = (root / data["file"]["path"]).resolve()
             if file_path != root and root not in file_path.parents:
                 raise ValueError("asset file path escapes asset root")
             subject = data["subject"]
             records.append({
                 "assetId": asset_id,
-                "revision": data.get("revision", 1),
+                "revision": revision,
                 "assetKind": data.get("assetKind"),
                 "subjectType": subject.get("subjectType"),
                 "subjectId": subject.get("subjectId"),
