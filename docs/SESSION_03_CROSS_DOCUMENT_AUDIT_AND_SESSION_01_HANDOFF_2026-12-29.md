@@ -228,3 +228,10 @@ This closes the logical documentation-record gap only. Session 02/04/05/07 contr
 S03-DOC-009 §12 now expands FMR-001..030 into individual logical assertion records for detection, containment, recovery/degraded behavior, integrity evidence, FAIL, BLOCKED and INCONCLUSIVE. S03-DOC-016 §9 now defines a sourced owner-response and closure protocol for all 19 Session 02 integration questions, including status gates, partial support, source versioning and downstream test impact. S03-DOC-006 has been synchronized with both changes and now traces the FMR assertion family.
 
 No Session 02 contract response has been received or inferred: S02-S03-01..19 remain UNRESOLVED. FMR assertions remain PROPOSED / NOT RUN. These are documentation-level completions only; implementation, runtime and owner acceptance remain outstanding. Verification is recorded in S03-DOC-011 §8N.
+
+
+## 1V. Recovery acceptance scenarios expanded to per-case assertions
+
+S03-DOC-009 §13 expands all 16 FMR-T01..T16 recovery acceptance scenarios into independent assertion records with fixture, stimulus, PASS/FAIL, evidence and BLOCKED/INCONCLUSIVE handling, with traceability to related FMR catalogue entries. S03-DOC-006 has been synchronized accordingly.
+
+This is test-design completion only. The 16 scenarios and 30 failure-mode assertions remain PROPOSED / NOT RUN; recovery policy implementation, owner contracts and runtime evidence remain outstanding. Verification is recorded in S03-DOC-011 §8O.
