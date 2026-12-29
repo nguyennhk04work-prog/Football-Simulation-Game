@@ -9,7 +9,7 @@
 
 ## 1. Executive summary
 
-Session 03 has completed the independent specification, scenario, traceability and static documentation work that can be responsibly completed without owner decisions from Sessions 01, 02, 04, 05 and 07. The current draft index registers 19 Session 03 documents (S03-DOC-001..019).
+Session 03 has completed the independent specification, scenario, traceability and static documentation work that can be responsibly completed without owner decisions from Sessions 01, 02, 04, 05 and 07. The current draft index registers 19 specialist deliverables (S03-DOC-001..019) plus this Project Control handoff report (S03-DOC-020), for 20 registered Session 03 artifacts total. S03-DOC-020 is a handoff/control artifact, not an additional specialist specification.
 
 The package covers limited-information AI perception and team coordination, referee decision boundaries, Match Rules, IFAB 2026/27 source applicability, event semantics, state-transition assertions, adversarial integrity, failure/recovery, integrated scenarios and prototype evidence planning.
 
@@ -59,7 +59,7 @@ These are static documentation checks, not semantic proof or executed test resul
 
 ## 3. Current deliverable inventory
 
-The 19 registered documents are:
+The 19 specialist deliverables are listed below. S03-DOC-020 is this final handoff report and is registered separately in the index, bringing the total registered artifact count to 20.
 1. S03-DOC-001 — Referee Decision & Acceptance Specification.
 2. S03-DOC-002 — AI Perception & Match AI Scenario Acceptance.
 3. S03-DOC-003 — Gameplay Event Semantics & Traceability.
