@@ -103,3 +103,6 @@ Mỗi phase cần test, báo cáo và CI riêng; không đánh dấu gameplay va
 
 
 - **Phase D3 — IN PROGRESS (CCD query-window partition robustness):** added a deterministic accelerated sphere/accelerated capsule case with an analytic TOI at sqrt(0.5) seconds. The test queries the full interval and a split interval, reconstructs absolute TOI and absolute certified brackets, and checks both agree with the same analytic reference. This is a CCD query-window partition check only; it is not a full World-Step timestep-convergence claim and does not close the known initial-separation/later-reimpact uncertainty case. GCC, Clang and MSVC CI must pass before marking this increment complete.
+
+
+- **Phase D4 — IN PROGRESS (normal impulse invariants):** added an unequal-mass, oblique-velocity collision-response test for the frictionless normal impulse. It independently checks all three momentum components, the Newton restitution relation for relative normal speed, unchanged tangential velocity components, and the exact kinetic-energy loss implied by restitution. This is an isolated two-body impulse invariant test; it does not establish conservation for systems with external forces, static/kinematic bodies, friction, positional correction, or multi-contact solver iteration. GCC, Clang and MSVC CI must pass before this increment is marked complete.
