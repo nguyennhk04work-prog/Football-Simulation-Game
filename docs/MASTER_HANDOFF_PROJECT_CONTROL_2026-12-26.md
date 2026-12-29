@@ -8179,3 +8179,22 @@ The following PRs were integrated in dependency order into their intended artwor
 - The matrix validates the standalone C++ Simulation Core build/test suite only. It does not build Unreal Engine, run Play/runtime tests in Unreal, or establish game acceptance. Unreal technical HOLD remains active.
 - **PR #19** closed as superseded after its rounded separating-contact correction was recreated and merged through #138 and its independently reusable CI/ignore changes were ported through #141. Its older audit snapshot and unrelated historical decision text were not merged.
 - Live GitHub `state=open` listing at this checkpoint: **59 OPEN PRs** (all on page 1).
+
+
+
+## 292. SESSION 01 — MATCH CORE / PLAYER DECISION FEATURE-CHAIN INTEGRATION (2026-12-29, UTC+7)
+
+**Authority and scope:** Project Owner delegated backlog execution to Session 01. The following PRs were integrated only after rechecking their exact head SHA, clean GitHub mergeability, and a successful C++ Simulation Core workflow associated with that exact head. Drafts were marked ready solely to permit the authorized merges. No Unreal Engine build, Play, runtime test, Unreal source/project/config modification, or acceptance activity was performed.
+
+### 292.1 Match lifecycle and player-action chain
+- **PR #34** merged to `main` as `aebfc018af325198531367796fad00b773d9bbb2` (exact head `e58df3b13ee096c446c39e626d9fd8fadd93b88c`; C++ Simulation Core run `51278975412` SUCCESS). Scope: deterministic match lifecycle core.
+- **PR #35** merged into `feature/match-core-lifecycle` as `a15b08e8e6ba75060494fdd34cc0b03a9e48d9f0` (exact head `a7cc29c9c31b8f6480c9bdaa3272a116906f8e1f`; run `51280031450` SUCCESS).
+- **PR #37–#51** merged sequentially into their intended player-motion, perception, decision, possession, pass, shooting, trapping and first-touch feature branches. Merge commits: #37 `2bd27aead125ec809cb49e1eb7dfa54c71166952`; #38 `22055c699220775b95c4758cbbd98be4088892e5`; #39 `6ced8c4a89f2edabc80c430ddf23151903409b97`; #40 `de1fde2a7fd680023ebec5279c4501af0753e793`; #41 `411662911c45ba7e2355b81b5d75f82855e53c0f`; #42 `41abf176c181a2e51f73f8e3c12418a36d46f0f6`; #43 `2fa619d5166a041b5bb8537a6dd007565e85ce8f`; #44 `56c4963ea7de63e16b5b19e02bdf4d2ade31b361`; #45 `9501f345ffcd8edf2347e71bef1b19e8a29b4030`; #46 `e73aa8b13a02ad0c7b33104ab61204f8b8a65eff`; #47 `c04c762e6b77182c0948b9892ffb2fea2834eb95`; #48 `12f75280274427b06a4fd8082604954560bc2d49`; #49 `3f1a92209bd003ea6381eddf0f086db29c570890`; #50 `d905619be63c39ba701d3efa305c920ccd52bb83`; #51 `e5dcc99d1fe9b5252a02efcda6489eaaa43cc3cf`.
+- These are C++ Simulation Core feature-branch integrations. They do not constitute a full product/gameplay acceptance, nor authorize promotion of the entire feature chain to `main`. PR #36 comprehensive historical handoff remains OPEN and was not merged.
+- The exact-head workflow runs were historical successful CI evidence; they were not rerun by Session 01 during this closeout. C++ CI is not Unreal build/runtime evidence.
+
+### 292.2 Remaining gates and current backlog snapshot
+- PRs #34, #35 and #37–#51 are now merged; #36 remains open for separate review.
+- Live GitHub `state=open` listing after these integrations: **42 OPEN PRs**, all Draft; **9** target `main` and **33** target intermediate branches.
+- No force-push, history rewrite, or PR retargeting was performed.
+- Unreal technical HOLD, Career DEFERRED, UFDIS RB-01/02/03 BLOCKED, and all existing identity, rights, publication and owner-approval boundaries remain unchanged.
