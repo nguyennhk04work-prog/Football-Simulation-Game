@@ -38,7 +38,7 @@ jobs:
         run: sudo apt-get update && sudo apt-get install -y libboost-dev
       - name: Install Boost headers (Windows)
         if: runner.os == 'Windows'
-        run: '& "$env:VCPKG_ROOT\vcpkg.exe" install boost-multiprecision:x64-windows'
+        run: '& "$env:VCPKG_ROOT\vcpkg.exe" install --classic boost-multiprecision:x64-windows'
       - name: Configure (GCC/Clang)
         if: matrix.compiler != 'cl'
         run: cmake -S . -B build -DCMAKE_BUILD_TYPE=Release -DCMAKE_CXX_COMPILER=${{ matrix.compiler }}
