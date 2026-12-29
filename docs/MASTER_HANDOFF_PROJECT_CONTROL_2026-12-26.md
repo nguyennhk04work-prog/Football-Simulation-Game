@@ -7291,3 +7291,15 @@ Obtain owner decisions D1–D10. Only after the field dictionary/state truth tab
 - PR #125: https://github.com/nguyennhk04work-prog/Football-Simulation-Game/pull/125; two files changed; head `b61ddbf0ed34c9584aaf4c52a3a25dee2acca61a`; OPEN / DRAFT / NOT MERGED.
 - Initial push CI run #52446110073 exposed one additional unguarded approval-status membership check. The failure log was inspected and the missing guard was added. Latest head `b61ddbf0ed34c9584aaf4c52a3a25dee2acca61a` passed Card Seasons Artwork Validation run #52446208671 (SUCCESS).
 - No schema, approval policy, PSCIS data, identity/rights decision, runtime or Unreal integration changed.
+
+
+## 256. SESSION 05 — SIDECAR NO-OVERWRITE SAFETY (2026-12-29)
+
+- Independent source review found `write_artwork_sidecar.py` unconditionally wrote its output path. Re-running it could replace an existing sidecar containing human review/approval metadata. A caller-supplied output path equal to the source image could also overwrite the image with JSON.
+- Isolated repair on branch `session05/sidecar-no-overwrite-20261229`, based on `main` at `4ff35494ca047d6b023bcd8b50dfc407c20e8064`:
+  - Reject output path resolving to the source image.
+  - Use exclusive file creation (`open("x")`) so existing sidecars are never overwritten, including concurrent creation races.
+  - Add tests proving pre-existing reviewed sidecar bytes and source image bytes remain unchanged.
+- PR #126: https://github.com/nguyennhk04work-prog/Football-Simulation-Game/pull/126; two files changed; head `d1a9e9f9313c87d9764c355fce5c7a49723afa6d`; OPEN / DRAFT / NOT MERGED.
+- Card Seasons Artwork Validation push run #52452074262 was QUEUED at handoff update time. Verify latest-head CI before claiming validation success.
+- No schema, approval policy, identity/rights decision, PSCIS data, runtime or Unreal integration changed.
