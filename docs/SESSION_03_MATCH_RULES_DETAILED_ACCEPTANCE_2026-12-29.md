@@ -363,15 +363,15 @@ Do not hard-code these as universal constants in the Match Rules engine.
 - **Telemetry:** Restart state, release timestamp, InPlay transition.
 - **PASS:** No live-ball interaction is accepted before valid execution.
 
-### TI-005 — Five-second countdown option
-- **Setup:** Competition/ruleset enables the 2026/27 throw-in countdown protocol and referee judges deliberate delay.
-- **World State:** Throw-in is pending and delayed.
-- **Evidence:** Delay judgment, countdown state and expiry.
-- **Events:** CountdownStarted → countdown progression → valid execution or expiry resolution.
-- **Expected:** Apply the enabled protocol and its law-defined consequence; do not apply it where not enabled or not yet effective.
-- **Forbidden:** Universal countdown behavior without ruleset gating.
-- **Telemetry:** Ruleset flag, countdown start/end, expiry result.
-- **PASS:** Same configuration and evidence reproduce the same consequence.
+### TI-005 — Five-second countdown for unfair/deliberate delay
+- **Setup:** Under the adopted 2026/27 Law 15, a team/player unfairly or deliberately delays its throw-in; include slow ball retrieval and incorrect throw-in position as delay patterns, plus a control case without unfair delay.
+- **World State:** Throw-in is awarded and not yet taken.
+- **Evidence:** Referee's delay assessment, whistle/hand-arm signal, visual countdown, ball-in-play moment and whether the player is already in the act of throwing.
+- **Events:** Referee initiates countdown with prescribed whistle and signal → visual five-second countdown → valid throw-in or expiry resolution.
+- **Expected:** The countdown is not a universal timer for every throw-in. If the ball is not in play at expiry, award the opposing team a throw-in from the same position. Do not penalise a player who is in the process of taking the throw as the countdown expires. A caution is not automatic at expiry; it applies only if the player/team then excessively delays the opponent's restart.
+- **Forbidden:** Treating the protocol as a competition opt-in, starting it without the referee's prescribed signal, awarding a different restart, or automatically cautioning solely for countdown expiry.
+- **Telemetry:** Adopted Law version, delay reason, signal/start/end, action-in-progress state, expiry result and any later caution basis.
+- **PASS:** Every branch follows the 2026/27 protocol and is traceable to the referee's trigger and resulting restart.
 
 ### TI-006 — Duplicate or interrupted throw-in
 - **Setup:** Duplicate execution event or stoppage interrupts setup.
@@ -425,15 +425,15 @@ Do not hard-code these as universal constants in the Match Rules engine.
 - **Telemetry:** Restart location, execution evidence.
 - **PASS:** Restart location and execution meet configured rule.
 
-### CG-005 — Five-second goal-kick countdown option
-- **Setup:** Applicable 2026/27 countdown protocol is enabled and delay is judged.
-- **World State:** Goal kick remains pending.
-- **Evidence:** Referee delay judgment, countdown and expiry.
-- **Events:** CountdownStarted → expiry → law-defined corner outcome, or valid execution before expiry.
-- **Expected:** Apply only when ruleset/effective date enables the protocol.
-- **Forbidden:** Applying countdown to older or opted-out competition configuration.
-- **Telemetry:** Rule source/version, option, countdown and resulting restart.
-- **PASS:** Correct gated behavior and single restart resolution.
+### CG-005 — Five-second countdown for unfair/deliberate goal-kick delay
+- **Setup:** Under the adopted 2026/27 Law 16, a team/player unfairly or deliberately delays its goal kick; include slow retrieval and incorrect ball placement as delay patterns, plus a control case without unfair delay.
+- **World State:** Goal kick is awarded and not yet taken.
+- **Evidence:** Referee's delay assessment, whistle/hand-arm signal, visual countdown, original goal-kick location and whether the player is already in the act of kicking.
+- **Events:** Referee initiates countdown with prescribed whistle and signal → visual five-second countdown → valid goal kick or expiry resolution.
+- **Expected:** The countdown is not a universal timer for every goal kick. If the ball is not in play at expiry, award a corner kick to the opposing team on the side closest to where the goal kick was to be taken. Do not penalise a player who is in the process of taking the kick as the countdown expires. A caution is not automatic at expiry; it applies only if the player/team then excessively delays the opponent's restart.
+- **Forbidden:** Treating the protocol as a competition opt-in, starting it without the referee's prescribed signal, awarding a corner on the wrong side, or automatically cautioning solely for countdown expiry.
+- **Telemetry:** Adopted Law version, delay reason, signal/start/end, action-in-progress state, original restart position, expiry result and any later caution basis.
+- **PASS:** Every branch follows the 2026/27 protocol and is traceable to the referee's trigger and resulting restart.
 
 ### CG-006 — Restart interrupted or repeated
 - **Setup:** Corner/goal-kick setup is interrupted or event is delivered twice.
