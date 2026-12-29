@@ -46,5 +46,9 @@ jobs:
         run: cmake -S . -B build -DCMAKE_BUILD_TYPE=Release -DCMAKE_TOOLCHAIN_FILE="$env:VCPKG_ROOT/scripts/buildsystems/vcpkg.cmake"
       - name: Build
         run: cmake --build build --parallel 2
-      - name: Test
+      - name: Test (GCC/Clang)
+        if: matrix.compiler != 'cl'
         run: ctest --test-dir build --output-on-failure
+      - name: Test (MSVC)
+        if: matrix.compiler == 'cl'
+        run: ctest --test-dir build -C Release --output-on-failure
