@@ -2,7 +2,6 @@
 
 #include <algorithm>
 #include <cmath>
-#include <set>
 #include <stdexcept>
 
 namespace footballsim {
@@ -34,11 +33,16 @@ BallPossessionResult updateBallPossession(const BallPossessionInput& input) {
         throw std::invalid_argument("ball possession input or configuration is invalid");
     }
 
-    std::set<std::uint64_t> ids;
-    for (const auto& player : input.players) {
+    for (std::size_t i = 0; i < input.players.size(); ++i) {
+        const auto& player = input.players[i];
         if (player.id == 0U || !player.position.isFinite() ||
-            !player.velocity.isFinite() || !ids.insert(player.id).second) {
+            !player.velocity.isFinite()) {
             throw std::invalid_argument("ball control player data is invalid");
+        }
+        for (std::size_t previous = 0; previous < i; ++previous) {
+            if (input.players[previous].id == player.id) {
+                throw std::invalid_argument("ball control player data is invalid");
+            }
         }
     }
 
