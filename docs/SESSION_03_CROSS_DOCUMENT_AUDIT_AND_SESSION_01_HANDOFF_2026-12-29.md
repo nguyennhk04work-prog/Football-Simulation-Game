@@ -283,10 +283,9 @@ A wording correction was also made to CARD-007 and ABN-003: Law 3's baseline is 
 This closes a documentation-level source-traceability task only. It does not approve the selected competition ruleset, legal interpretation, VAR deployment, implementation or runtime tests. All 75 cases and S03-DOC-019 remain PROPOSED / NOT RUN. Session 04 must confirm source/version/effective date and permitted options; Session 01 retains Project Control acceptance. No canonical branch change or Unreal test was performed.
 
 
-## 1AD. Law 3 temporary protocol interaction kept unresolved
+## 1AD. Law 3 explicit temporary-status exclusions corrected
 
-The source crosswalk review confirmed the seven-player baseline and the specific deliberate-departure no-resume rule in IFAB 2026/27 Law 3. It did not find a blanket Law 3 exemption for temporary dismissal, delayed substitute entry or off-field injury. Session 03 therefore revised LAW26-27-013 to test the seven-player baseline and permitted category modifications while explicitly BLOCKING acceptance of any temporary-state exception until Session 04 supplies an authoritative interpretation/ruleset basis. No exception has been invented.
-
+A further line-level check of the official IFAB 2026/27 Law changes source corrected the previous interpretation: Law 3 expressly excludes temporary dismissals and one-minute periods off the field connected with the Time-limited substitution protocol or Off-field treatment and assessment protocol from the seven-player count. This is not a competition-inferred exemption. Session 03 corrected CARD-007, ABN-003, LAW26-27-013 and S03-DOC-019 §5.3 to implement only those named exclusions, preserve the deliberate-departure no-resume rule, and prohibit extending the exclusions to unrelated temporary absences. Remaining owner dependencies concern status/evidence classification and competition-specific consequences. All assertions remain PROPOSED / NOT RUN; no legal approval or execution is claimed.
 
 ## 1AE. Current package inventory verified
 
