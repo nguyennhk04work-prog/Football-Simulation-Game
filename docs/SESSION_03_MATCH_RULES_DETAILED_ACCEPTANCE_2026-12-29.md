@@ -979,7 +979,7 @@ These are logical checkpoints, not a mandated physical event order, API, schema,
 
 ### 20.4 Competition and law applicability gate
 
-Before executing a scenario, capture the competition ruleset identity/version, effective date, competition option flags and any approved local competition modifications. In particular, VAR-011 is conditional on the optional corner-review protocol; VAR-012 and VAR-013 require the relevant 2026/27 protocol scope and clear review eligibility. SUB-006, SUB-009, TI-005 and CG-005 must use the applicable effective/adopted protocol rather than assuming universal activation.
+Before executing a scenario, capture the competition ruleset identity/version, effective date, competition option flags and any approved local competition modifications. In particular, VAR-011 is conditional on the optional corner-review protocol; VAR-012 and VAR-013 require the relevant 2026/27 protocol scope and clear review eligibility. SUB-006 and SUB-009 must use the applicable effective/adopted protocols. TI-005 and CG-005 apply under the adopted 2026/27 Laws when unfair/deliberate delay is identified; they are not competition opt-ins and must not run as unconditional timers.
 
 If applicability cannot be established, verdict is BLOCKED, not PASS. If configuration is known but source evidence or resulting state cannot be inspected, verdict is INCONCLUSIVE. A test fixture must not silently substitute a default competition policy.
 
