@@ -6943,3 +6943,33 @@ No source definition, registry, workbook, schema, validator, formal measure ID, 
 
 ### Verification
 DOC-060 was fetched back from the official branch. Verified 12 target IDs are present and status remains PROPOSED / NOT APPROVED. This handoff section records the proposal; it does not approve it.
+
+
+---
+
+## 238. Session 05 — DOC-061 domain review: TECH_08 / TECH_09 / TECH_11 (2026-12-29, UTC+7)
+
+**Status: PROPOSED REVIEW FINDINGS — DOMAIN OWNER REVIEW REQUIRED — NOT APPROVED.**
+
+### GitHub review baseline
+- Read from official branch: DOC-057, DOC-058, DOC-059, DOC-060, AUD-002 source document, measurement registry and decision register.
+- DOC-058 classifies TECH_08, TECH_09 and TECH_11 as material operational gaps.
+- DOC-060 remains PROPOSED and subordinate to source definitions and DEC-027.
+- No source-definition or registry change was made.
+
+### New review artifact
+- Path: `docs/DOC-061_AUD002_TECH08_TECH09_TECH11_DOMAIN_REVIEW.md`
+- Version: 0.1.0
+- Final blob SHA after correction: `caa51a64e33f2467b0779ff494295966ee223b9b`
+- Creation commit: `507c3cb613746d84f729705c62185d2daa3db672`
+- Follow-up correction commit: `2ef73ec9c8dc5bdd867775eca075744c5c127a70`
+
+### Review disposition
+- **TECH_08:** preserve separate passer release execution and receiver-window compatibility; resolve corridor annotation provenance, receiver reachability and outcome taxonomy.
+- **TECH_09:** preserve delivery-versus-contest boundary; resolve delivery taxonomy, target provenance, spin/curve source and uncertainty.
+- **TECH_11:** preserve strike-versus-selection/keeper/outcome boundary; resolve shot segmentation, multi-contact attribution, measurement-plane convention and contact observables.
+- All three remain PROPOSED / DOMAIN REVIEW REQUIRED. No formal measure IDs, validators, scoring, OVR/G10 or runtime binding authorized.
+- DOC-057, DOC-058, DOC-059, DOC-060 and canonical source definitions remain unchanged.
+
+### Verification required
+This section is a handoff record only. Fetch-back verification of DOC-061 and the updated Master Handoff is required before reporting synchronization complete.
