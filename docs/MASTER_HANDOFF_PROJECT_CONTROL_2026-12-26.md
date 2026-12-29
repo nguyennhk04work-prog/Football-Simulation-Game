@@ -7449,3 +7449,17 @@ Obtain owner decisions D1–D10. Only after the field dictionary/state truth tab
 - CI: workflow run `52460611807` — Card Seasons Artwork Validation — completed SUCCESS on the exact head (push event). Compile, schema validation and artwork validator unit tests completed successfully.
 - PR #120 remains OPEN / DRAFT / NOT MERGED. No changes to `main`, no production schema/runtime binding, and no approval-state changes.
 - Validation boundary remains repository automation only; it does not establish artwork identity, authenticity, rights, human approval, production readiness, Unreal integration or product acceptance.
+
+
+## 266. SESSION 05 — BATCH DISCOVERY TARGET ISOLATION AND ATOMIC METADATA UPDATE (2026-12-29)
+
+- Re-audited PR #122 batch discovery implementation.
+- Found that an exception from discovery, filesystem/report writing, or the post-discovery subject-type metadata rewrite escaped the target loop and aborted all remaining targets.
+- Added per-target exception isolation: failed target is represented with its index, subject ID/type and error; subsequent targets continue. Batch totals reflect failed and completed targets.
+- Added input validation for optional `seasonLabel`, `seasonProfileId`, and `cardVariantId` fields to reject malformed non-string values before discovery.
+- The batch subject-type adjustment previously rewrote generated JSON sidecars directly with `Path.write_text()`, risking truncated JSON if interrupted. Changed the update to write a temporary file in the same directory, flush/fsync it, and atomically replace the generated sidecar; temporary files are cleaned on failure.
+- Added regression tests for provider/discovery exception isolation, optional-field type rejection, manager subject metadata publication, and temporary-file cleanup.
+- PR #122 branch/head: `session05/artwork-batch-malformed-target-guard-20261229` / `a0d555c085c15e39d36fda4f8cf512744e3e4c18`.
+- CI: workflow run `52460933051` — Card Seasons Artwork Validation — completed SUCCESS on exact head (push event); compile, schema validation and artwork validator unit tests passed.
+- PR #122 remains OPEN / DRAFT / NOT MERGED. No changes to `main`, production schema, registry, runtime binding, or human approval state.
+- Residual limitation: a target can have already staged candidate files before a later per-target step fails. The report marks that target as failed, but does not claim rollback of all previously staged files. Candidate identity, exact moment, rights and approval remain human-gated.
