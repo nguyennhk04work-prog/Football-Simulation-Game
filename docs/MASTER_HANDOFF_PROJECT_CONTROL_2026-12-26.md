@@ -7489,3 +7489,13 @@ Obtain owner decisions D1–D10. Only after the field dictionary/state truth tab
 - Latest PR #122 branch/head: `session05/artwork-batch-malformed-target-guard-20261229` / `4e81c63d03132f7588d05ac96ca54a7519207f99`.
 - CI: workflow run `52461272096` — Card Seasons Artwork Validation — completed SUCCESS on exact head (push event).
 - PR #122 remains OPEN / DRAFT / NOT MERGED. No changes to `main` or production contracts.
+
+
+## 269. SESSION 05 — RENDITION CONTRACT / REVISION OUTPUT ALIGNMENT (2026-12-29)
+
+- Re-audited the live main contract and PR #121 rendition implementation. DOC-100 still described the legacy output path <output-root>/<assetId>/{thumbnail,card,hero}.jpg, while PR #121 isolates outputs under <output-root>/<assetId>/revision-<revision>/ and refuses to overwrite an existing revision directory.
+- Updated DOC-100 to proposed version 1.1.0 on the existing PR #121 branch (no new PR): commit 01a56329037d4b393db0c53e316fdba5ecac7530. The document now records revision defaults/validation, immutable output, staging/atomic publication, and the exact revision-scoped output layout.
+- Explicitly documented an integration boundary: rendition generation writes a standalone manifest and does not rewrite source metadata; the catalog reads presentation.renditions and does not currently discover/validate rendition manifests from an output root. A canonical catalog/rendition-root linkage remains an owner-reviewed contract decision; no implicit path convention or runtime behavior was introduced.
+- DOC-100 was fetched back from the PR #121 branch and its content SHA verified as 1b936f63138f51f4b728007932d22f61ba7465df.
+- CI run 52465065070 (Card Seasons Artwork Validation, pull_request event) was QUEUED at handoff time on the documentation commit. Do not claim it passed until completed. No push-event run was returned for that documentation-only commit.
+- PR #121 remains OPEN / DRAFT / NOT MERGED. main remains 4ff35494ca047d6b023bcd8b50dfc407c20e8064. No merge, production activation, schema/runtime binding, artwork approval, identity/rights decision, or Unreal test was performed.
