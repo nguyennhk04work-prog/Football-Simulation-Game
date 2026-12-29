@@ -162,9 +162,118 @@ No numeric thresholds, schema fields, event IDs, engine implementation or compet
 **Status: PROPOSED — FOR CROSS-SESSION REVIEW.**
 
 
+
 ## 7A. Cross-system interaction assertion records (logical, proposed)
 
-All 0 cases are normalized below into independent assertion records. Source scenario intent and references are retained. BLOCKED/INCONCLUSIVE are verdict states, not test outcomes. All remain PROPOSED / NOT RUN.
+All 12 cases are normalized below into independent assertion records. Source scenario intent and references are retained. BLOCKED/INCONCLUSIVE are verdict states, not test outcomes. All remain PROPOSED / NOT RUN.
+
+### XSYS-001 — Perception-limited pass into contested possession
+- **Fixture/setup:** Not specified in the source case; owner clarification required.
+- **Stimulus:** Not specified in the source case; owner clarification required.
+- **PASS:** Not specified in the source case; owner clarification required.
+- **FAIL:** Not specified in the source case; owner clarification required.
+- **Evidence:** Not specified in the source case; owner clarification required.; source references: Not specified in the source case; owner clarification required..
+- **BLOCKED:** Session 02 event/state/clock/replay contract, Session 04 ruleset provenance, or Session 07 consumer contract required by this case is unresolved; record the exact owner dependency.
+- **INCONCLUSIVE:** identity/lineage, causal ordering, consumer application, pre/post authoritative state or required source evidence cannot be reconstructed.
+
+### XSYS-002 — Pass interception followed by tackle and foul evaluation
+- **Fixture/setup:** Not specified in the source case; owner clarification required.
+- **Stimulus:** Not specified in the source case; owner clarification required.
+- **PASS:** Not specified in the source case; owner clarification required.
+- **FAIL:** Not specified in the source case; owner clarification required.
+- **Evidence:** Not specified in the source case; owner clarification required.; source references: Not specified in the source case; owner clarification required..
+- **BLOCKED:** Session 02 event/state/clock/replay contract, Session 04 ruleset provenance, or Session 07 consumer contract required by this case is unresolved; record the exact owner dependency.
+- **INCONCLUSIVE:** identity/lineage, causal ordering, consumer application, pre/post authoritative state or required source evidence cannot be reconstructed.
+
+### XSYS-003 — Offside candidate during through-ball and delayed involvement
+- **Fixture/setup:** Not specified in the source case; owner clarification required.
+- **Stimulus:** Not specified in the source case; owner clarification required.
+- **PASS:** Not specified in the source case; owner clarification required.
+- **FAIL:** Not specified in the source case; owner clarification required.
+- **Evidence:** Not specified in the source case; owner clarification required.; source references: Not specified in the source case; owner clarification required..
+- **BLOCKED:** Session 02 event/state/clock/replay contract, Session 04 ruleset provenance, or Session 07 consumer contract required by this case is unresolved; record the exact owner dependency.
+- **INCONCLUSIVE:** identity/lineage, causal ordering, consumer application, pre/post authoritative state or required source evidence cannot be reconstructed.
+
+### XSYS-004 — Advantage after foul with possession uncertainty
+- **Fixture/setup:** Not specified in the source case; owner clarification required.
+- **Stimulus:** Not specified in the source case; owner clarification required.
+- **PASS:** Not specified in the source case; owner clarification required.
+- **FAIL:** Not specified in the source case; owner clarification required.
+- **Evidence:** Not specified in the source case; owner clarification required.; source references: Not specified in the source case; owner clarification required..
+- **BLOCKED:** Session 02 event/state/clock/replay contract, Session 04 ruleset provenance, or Session 07 consumer contract required by this case is unresolved; record the exact owner dependency.
+- **INCONCLUSIVE:** identity/lineage, causal ordering, consumer application, pre/post authoritative state or required source evidence cannot be reconstructed.
+
+### XSYS-005 — Pressing coordination, contact and transition after recovery
+- **Fixture/setup:** Not specified in the source case; owner clarification required.
+- **Stimulus:** Not specified in the source case; owner clarification required.
+- **PASS:** Not specified in the source case; owner clarification required.
+- **FAIL:** Not specified in the source case; owner clarification required.
+- **Evidence:** Not specified in the source case; owner clarification required.; source references: Not specified in the source case; owner clarification required..
+- **BLOCKED:** Session 02 event/state/clock/replay contract, Session 04 ruleset provenance, or Session 07 consumer contract required by this case is unresolved; record the exact owner dependency.
+- **INCONCLUSIVE:** identity/lineage, causal ordering, consumer application, pre/post authoritative state or required source evidence cannot be reconstructed.
+
+### XSYS-006 — Goalkeeper claim under opponent pressure
+- **Fixture/setup:** Not specified in the source case; owner clarification required.
+- **Stimulus:** Not specified in the source case; owner clarification required.
+- **PASS:** Not specified in the source case; owner clarification required.
+- **FAIL:** Not specified in the source case; owner clarification required.
+- **Evidence:** Not specified in the source case; owner clarification required.; source references: Not specified in the source case; owner clarification required..
+- **BLOCKED:** Session 02 event/state/clock/replay contract, Session 04 ruleset provenance, or Session 07 consumer contract required by this case is unresolved; record the exact owner dependency.
+- **INCONCLUSIVE:** identity/lineage, causal ordering, consumer application, pre/post authoritative state or required source evidence cannot be reconstructed.
+
+### XSYS-007 — Shot, goal-line evidence and delayed confirmation
+- **Fixture/setup:** Not specified in the source case; owner clarification required.
+- **Stimulus:** Not specified in the source case; owner clarification required.
+- **PASS:** Not specified in the source case; owner clarification required.
+- **FAIL:** Not specified in the source case; owner clarification required.
+- **Evidence:** Not specified in the source case; owner clarification required.; source references: Not specified in the source case; owner clarification required..
+- **BLOCKED:** Session 02 event/state/clock/replay contract, Session 04 ruleset provenance, or Session 07 consumer contract required by this case is unresolved; record the exact owner dependency.
+- **INCONCLUSIVE:** identity/lineage, causal ordering, consumer application, pre/post authoritative state or required source evidence cannot be reconstructed.
+
+### XSYS-008 — Goal candidate invalidated by prior offence
+- **Fixture/setup:** Not specified in the source case; owner clarification required.
+- **Stimulus:** Not specified in the source case; owner clarification required.
+- **PASS:** Not specified in the source case; owner clarification required.
+- **FAIL:** Not specified in the source case; owner clarification required.
+- **Evidence:** Not specified in the source case; owner clarification required.; source references: Not specified in the source case; owner clarification required..
+- **BLOCKED:** Session 02 event/state/clock/replay contract, Session 04 ruleset provenance, or Session 07 consumer contract required by this case is unresolved; record the exact owner dependency.
+- **INCONCLUSIVE:** identity/lineage, causal ordering, consumer application, pre/post authoritative state or required source evidence cannot be reconstructed.
+
+### XSYS-009 — Penalty award, encroachment and retake decision
+- **Fixture/setup:** Not specified in the source case; owner clarification required.
+- **Stimulus:** Not specified in the source case; owner clarification required.
+- **PASS:** Not specified in the source case; owner clarification required.
+- **FAIL:** Not specified in the source case; owner clarification required.
+- **Evidence:** Not specified in the source case; owner clarification required.; source references: Not specified in the source case; owner clarification required..
+- **BLOCKED:** Session 02 event/state/clock/replay contract, Session 04 ruleset provenance, or Session 07 consumer contract required by this case is unresolved; record the exact owner dependency.
+- **INCONCLUSIVE:** identity/lineage, causal ordering, consumer application, pre/post authoritative state or required source evidence cannot be reconstructed.
+
+### XSYS-010 — VAR correction after score publication
+- **Fixture/setup:** Not specified in the source case; owner clarification required.
+- **Stimulus:** Not specified in the source case; owner clarification required.
+- **PASS:** Not specified in the source case; owner clarification required.
+- **FAIL:** Not specified in the source case; owner clarification required.
+- **Evidence:** Not specified in the source case; owner clarification required.; source references: Not specified in the source case; owner clarification required..
+- **BLOCKED:** Session 02 event/state/clock/replay contract, Session 04 ruleset provenance, or Session 07 consumer contract required by this case is unresolved; record the exact owner dependency.
+- **INCONCLUSIVE:** identity/lineage, causal ordering, consumer application, pre/post authoritative state or required source evidence cannot be reconstructed.
+
+### XSYS-011 — Period-end boundary during active incident and restart
+- **Fixture/setup:** Not specified in the source case; owner clarification required.
+- **Stimulus:** Not specified in the source case; owner clarification required.
+- **PASS:** Not specified in the source case; owner clarification required.
+- **FAIL:** Not specified in the source case; owner clarification required.
+- **Evidence:** Not specified in the source case; owner clarification required.; source references: Not specified in the source case; owner clarification required..
+- **BLOCKED:** Session 02 event/state/clock/replay contract, Session 04 ruleset provenance, or Session 07 consumer contract required by this case is unresolved; record the exact owner dependency.
+- **INCONCLUSIVE:** identity/lineage, causal ordering, consumer application, pre/post authoritative state or required source evidence cannot be reconstructed.
+
+### XSYS-012 — Replay and presentation resynchronization after corrected restart
+- **Fixture/setup:** Not specified in the source case; owner clarification required.
+- **Stimulus:** Not specified in the source case; owner clarification required.
+- **PASS:** Not specified in the source case; owner clarification required.
+- **FAIL:** Not specified in the source case; owner clarification required.
+- **Evidence:** Not specified in the source case; owner clarification required.; source references: Not specified in the source case; owner clarification required..
+- **BLOCKED:** Session 02 event/state/clock/replay contract, Session 04 ruleset provenance, or Session 07 consumer contract required by this case is unresolved; record the exact owner dependency.
+- **INCONCLUSIVE:** identity/lineage, causal ordering, consumer application, pre/post authoritative state or required source evidence cannot be reconstructed.
 
 ### XSYS assertion verdict rules
 - PASS requires the expected behavior, all applicable evidence and no forbidden effect. FAIL records any forbidden behavior or inconsistent authoritative state. BLOCKED and INCONCLUSIVE must remain distinct.
