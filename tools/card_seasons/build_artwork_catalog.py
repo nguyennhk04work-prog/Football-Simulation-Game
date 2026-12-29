@@ -134,8 +134,7 @@ def main():
         print(json.dumps(search_catalog(catalog, args.subject_id, args.profile_id,
                                         args.variant_id, args.status), indent=2, ensure_ascii=False))
     else:
-        args.output.parent.mkdir(parents=True, exist_ok=True)
-        args.output.write_text(json.dumps(catalog, indent=2, ensure_ascii=False) + "\n", encoding="utf-8")
+        write_catalog(catalog, args.asset_root, args.output)
         print(json.dumps({"output": str(args.output), "assetCount": catalog["assetCount"],
                           "errorCount": catalog["errorCount"]}, indent=2))
     return 1 if catalog["errorCount"] else 0
