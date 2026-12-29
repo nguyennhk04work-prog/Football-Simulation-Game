@@ -61,7 +61,7 @@ Provide one navigation and traceability point for Session 03 deliverables. This 
 | Offside | Laws baseline; Referee Spec | Referee Spec Offside section | OFF family | Session 02 timestamp/spatial evidence; Session 04 ruleset |
 | Goal validation | Laws baseline; Referee Spec | Referee Spec Goal section | GOAL family | Session 02 ball/goal-line event; Session 04 ruleset |
 | Penalty and restart | Laws baseline; Referee Spec | Referee Spec Penalty section; Event Semantics §5.6 | PEN family; restart acceptance | Session 02 Match State; Session 04 ruleset |
-| VAR/correction | Laws baseline; Referee Spec | Referee Spec VAR section; Event Semantics §8 | VAR family; VAR-011..013 | Session 01 scope, Session 04 competition option, Session 07 presentation |
+| VAR/correction | Laws baseline; Referee Spec | Referee Spec VAR section; Event Semantics §8 | VAR-001..013 (011..013 supplemental) | Session 01 scope, Session 04 competition option, Session 07 presentation |
 | Cards/discipline | Laws baseline | Detailed Acceptance §4 | CARD-001..008 | Session 04 competition policy; Session 02 state |
 | Clock/ball/restarts | Laws baseline | Detailed Acceptance §§2–3, 6–8 | CLK/BAL/FK/TI/CG/KO | Session 02 clock and state ownership |
 | Substitutions/injury | Laws baseline | Detailed Acceptance §9 | SUB-001..009 | Session 04 competition configuration; Session 05 player availability |
