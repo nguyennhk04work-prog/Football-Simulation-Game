@@ -7840,3 +7840,23 @@ Reconciled all 29 items against exact source/test evidence. Key distinctions:
 No tests or CI were executed by Session 01 in this audit. No source, test, schema, specialist branch, PR state or main was changed. No merge/rebase/cherry-pick/retarget or Unreal operation was performed. Unreal technical HOLD remains active; Career remains deferred.
 
 **Result:** Session 01 has completed the bounded T001–T029 evidence reconciliation and exact-head CI-log verification. RB-01..03 are not closable from the current evidence; they require explicit operational implementation and acceptance evidence.
+
+
+## 281. SESSION 01 — UFDIS P0 OPERATIONAL ACCEPTANCE TEST DESIGN v0.1 (2026-12-29, UTC+7)
+
+**Deliverable:** `docs/SESSION_01_UFDIS_P0_OPERATIONAL_ACCEPTANCE_TEST_DESIGN_v0.1_2026-12-29.md`  
+**Commit:** `577810f561bda18f78f8373ce4cb3ab00d2e9c8b`  
+**Fetch-back blob:** `17348c8e19083d31cc9cf70a63b3bd7140af4a3f`  
+**Status:** PROPOSED TEST DESIGN ONLY; all scenarios NOT RUN.
+
+### 281.1 Test design produced
+- RB-01 coordinated SQLite + snapshot-store backup/restore: UOPS-BR-001..012.
+- RB-02 schema migration/rollback/recovery: UOPS-MG-001..012.
+- RB-03 authenticated role-based authorization: UOPS-AZ-001..015.
+- Each suite defines required capability boundaries, acceptance oracles, closeout evidence and stop conditions.
+- Includes common evidence contract and dependency order: RB-02 restore-based rollback depends on RB-01; RB-03 execution depends on approved principal/role/action/scope policy.
+
+### 281.2 Governance
+No role permissions, RPO/RTO, schema migration policy, backup retention, platform support or emergency override policy is approved by this document. Candidate role names remain proposals. RB-01..03 remain BLOCKED until implementation and representative operational evidence are reviewed. No tests or CI were executed by Session 01; no source code, tests, schema, PR state or main was changed. Unreal technical HOLD remains active; Career remains deferred.
+
+**Result:** the three P0 blockers now have concrete acceptance test designs and explicit evidence requirements, ready for implementation planning once the relevant contracts/policies are approved.
