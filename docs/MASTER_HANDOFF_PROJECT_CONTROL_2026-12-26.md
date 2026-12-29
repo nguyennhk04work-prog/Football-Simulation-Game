@@ -6824,3 +6824,40 @@ Sheet 36 has 88 mapped IDs. Direct source-to-mapping set comparison: 88 source I
 The full workbook's contents are now part of this session's working context and this section is the durable repository index. For future detailed attribute work, retrieve the exact source row(s) from the workbook before drafting a candidate protocol. Do not treat this ingestion as approval, implementation, or proof that the binary is committed to GitHub.
 
 No workbook cells, canonical domain docs, registry rows, validator code, DDL, gameplay/OVR bindings, PR state or runtime state were modified by this ingestion.
+
+
+---
+
+## 235. Session 05 — source-of-truth hierarchy and V2.2 workbook governance (2026-12-29, UTC+7)
+
+**Status: GOVERNANCE CLARIFICATION / GITHUB CANONICAL / WORKBOOK BINARY NOT YET PRESENT IN THIS BRANCH.**
+
+### Controlling source rule
+- GitHub repository content on the designated project branch is the official, controlling project record.
+- The current branch for this handoff is `docs/project-control-master-handoff-20261226`.
+- Project-uploaded files, local copies, chat summaries and uncommitted drafts are reference inputs only. They do not supersede GitHub.
+- If an uploaded workbook conflicts with a GitHub-tracked document, registry, decision record or approved status, do not silently prefer the workbook. Record the discrepancy and resolve it through the project approval/change process.
+- A workbook version label (including V2.2) does not by itself make it canonical. The exact binary must be committed to GitHub, with a recorded path, commit, SHA-256 and approval/provenance status, before it can be treated as an official repository artifact.
+- Until that happens, the uploaded V2.2 workbook may be used as a comparison/reference input only. No canonical definitions, registry rows, decision states, measurement contracts or implementation artifacts may be changed solely because of its contents.
+
+### Repository inspection
+- Inspected the recursive Git tree at the current branch head.
+- Confirmed the current tree contains DOC-056, DOC-057, DOC-058, DOC-059 and the Master Handoff.
+- No `.xlsx`, `.xls` or `.ods` workbook binary is tracked in the inspected branch tree.
+- DOC-057 remains status CANDIDATE GAP-RESOLUTION — DOMAIN/MEASUREMENT REVIEW REQUIRED.
+- DOC-058 remains the active cross-contract review record.
+- DOC-059 Option C remains controlling for TECH_02/BALL_01.
+- The existing handoff's Section 234 records an uploaded workbook identity/hash, but that record does not mean the workbook binary is committed or canonical in GitHub.
+
+### Session 05 execution rule
+1. Read GitHub canonical files first for every task.
+2. Use uploaded workbook content only to identify candidate discrepancies or prepare a proposed crosswalk.
+3. Preserve existing GitHub decisions and source IDs unless an authorized decision changes them.
+4. Make proposed changes in a clearly marked proposal/draft; do not promote candidate measurement protocols to APPROVED.
+5. After an authorized repository update, fetch back the exact path and verify the resulting commit/blob SHA.
+6. If the canonical GitHub record cannot be read or synchronized, report OUT OF SYNC and stop before claiming completion.
+
+### Immediate next task
+Prepare a GitHub-first DOC-057 remediation review. Compare each remaining W1 candidate against the GitHub-tracked source definitions, DOC-057, DOC-058 and approved decision records. The uploaded V2.2 workbook may be used as a secondary discrepancy check only. Do not modify the canonical workbook, registry, source definitions, validator implementation, schema or runtime bindings in this review.
+
+No canonical domain document, registry, workbook binary, validator, schema, source code, PR state or runtime state was modified by this governance clarification.
