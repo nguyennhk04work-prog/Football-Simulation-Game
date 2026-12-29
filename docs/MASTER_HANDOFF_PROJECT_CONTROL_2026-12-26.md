@@ -8229,3 +8229,34 @@ The following PRs were integrated in dependency order into their intended artwor
 - This is an intermediate feature-branch integration only. It does not promote the branch to `main`, does not close PR #52, and does not validate the remaining CCD/Collision/WorldStep changes from #52.
 - PR #36 remains OPEN for a separate documentation review; its exact-head workflow evidence is still absent. No merge performed.
 - Unreal technical HOLD remains unchanged; no Unreal build, Play, runtime test, or Unreal source/project/config modification was performed.
+
+
+## 295. CCD / World-Step validation chain and overflow hardening (2026-12-29)
+
+### 295.1 Dependency-ordered intermediate integrations
+The following PRs were merged only into their declared intermediate feature branches after checking exact head SHA, clean mergeability and a successful workflow run for that head:
+- #3 DOC-094 resting-contact manifold foundation — `fd555026c2fc6805da709f74e11124406fd45c08` → `0281361686cb21236bfc652af03e74f35779fd63`; CI 51102252923 SUCCESS.
+- #4 DOC-098 coupled dynamic persistent support — `89c42c173bbf25cad8b5b7522f2566792d939cc1` → `9befb2c6a161cbbf5b885affe7c035d031dbde5d`; CI 51104513099 SUCCESS.
+- #5 DOC-099 accelerated CCD/shared manifold/contact transitions — `44f9857d2cd8f33fb85867abd7bb84d83759466a` → `24368dd05b477618d01c653d3a12d9f71a3db9db`; CI 51115498500 SUCCESS.
+- #6 DOC-100 scenario fixture contract/independent validation — `61625b100b72c74c83cedafc772667d068d3fd8f` → `070d43e83815faeeb68fbcaad98e266892641296`; CI 51121911375 SUCCESS.
+- #8 DOC-100 metamorphic fixture robustness — `360121287bbf8f80d5b2066ecd18ccd17ecc2517` → `4b533e65699204eb3f7fa449864176a773179a66`; CI 51209326516 SUCCESS.
+- #10–#18 DOC-100 phases D3–D11: interval query-window partitioning, impulse invariants, multi-body manifold invariants, oblique/stress/shared-target network phases and restitution. Exact-head CI SUCCESS before each merge:
+  - #10 `a05b7ef492e2992b796249c2380d43d9c57437d7` → `87d0e209cade5e91363922aab04d9c39b7db868d`; CI 51210264383.
+  - #11 `f32619a4512632c8bd928be359aa8d4e44c15f9c` → `a452dc8fa41cafcb8f13d93f710322322c4ed5a0`; CI 51210986853.
+  - #12 `9198324398eb4d34871fd450859c6a604d1c2412` → `99a88daa69f50aff8e231aa827ad52f28662b36a`; CI 51211319594.
+  - #13 `eab191417f60264474df060b0ad88dbc3fc5e95f` → `353a9491f3fb5b61ac3ba2efdfd853508fe6e566`; CI 51211873354.
+  - #14 `95f47e90b29957f64517488e93132d1b589af926` → `7487307182826ed3f786086ef8062ad153920a02`; CI 51217178603.
+  - #15 `a0b23068d6ea6c0613f59451127ea90a44a12279` → `bde01c59b563c389eb35dbc7876e4b8179f7ac21`; CI 51218006622.
+  - #16 `d4f90b17dac45b571902a796228358ea8a3a97c4` → `fd0e01018bf39dd4e22a8afe3b0a1c884f11042c`; CI 51218451182.
+  - #17 `6916e3f9088a00c94e21da979fb9b7ffddaf54a1` → `6de09f4e2df4497815c28a7f4a4a590721f8a844`; CI 51218793725.
+  - #18 `aaf93b5a5391dd939e7e96ebfb774212fe09ef60` → `809bbbe0ff49e6e68934006330a9301cadc7b573`; CI 51226198449.
+- #20 fail-closed unresolved initial capsule overlap — `4d9dac797668c67f0fff272d11bc6dae4528ff20` → `707e1c9dcc00d0dea72c3f4c5f8d1fc2a16d509a`; CI 51273653876 SUCCESS.
+- #149 selective current-base rebuild of PR #9, World-Step synthetic scenario execution — `2ddaaa766f81af7362b7c61127875f3ca8e64fac` → `9550440c3c9c418a8cc3c8cfae4b71bfaec3b2f5`; CI 52485675890 SUCCESS on GCC, Clang and MSVC. The earlier PR #9 remained dirty after sibling #8; #149 rebuilt the incremental Phase D2 content on the updated scenario-validation branch.
+- #150 selective WorldStep translation-overflow hardening from PR #52 — `50b78bbcec4d275ab2333938e1ef2524e02c2e60` → `5fa71a73e838236735650fab9900c64f108e90c6`; CI 52485849258 SUCCESS. Adds checked displacement/translation and regression tests; does not include the wider CCD/Collision patch from #52.
+
+### 295.2 Scope and validation limits
+- These are intermediate-branch integrations. They do not promote the DOC-093/DOC-100 chain to `main` and do not establish gameplay calibration, full physics acceptance, Unreal build/runtime or product acceptance.
+- Synthetic football fixtures remain synthetic and uncalibrated. World-Step scenario tests cover only the asserted cases; the documented later-reimpact gap remains open.
+- PR #52 remains OPEN; its remaining AcceleratedCapsuleCCD, Collision and other WorldStep numerical changes were not merged wholesale. PR #150 only ports the independent fail-closed translation-overflow slice.
+- Numerical PRs #53/#54 and the divergent main-target CCD PRs #2/#7 remain under separate review; no broad promotion.
+- Unreal technical HOLD remains absolute; no Unreal build, Play, runtime test, source/project/config edit or acceptance activity was performed.
