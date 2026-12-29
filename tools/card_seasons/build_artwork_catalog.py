@@ -15,6 +15,8 @@ def build_catalog(asset_root):
         try:
             data = json.loads(metadata_path.read_text(encoding="utf-8"))
             asset_id = data["assetId"]
+            if not isinstance(asset_id, str) or not asset_id:
+                raise ValueError("assetId must be a non-empty string")
             revision = data.get("revision", 1)
             if isinstance(revision, bool) or not isinstance(revision, int) or revision < 1:
                 raise ValueError("revision must be a positive integer")
@@ -23,10 +25,22 @@ def build_catalog(asset_root):
                 errors.append({"path": str(metadata_path), "error": f"duplicate assetId/revision {asset_id}@{revision}; first seen at {seen[asset_key]}"})
                 continue
             seen[asset_key] = str(metadata_path)
-            file_path = (root / data["file"]["path"]).resolve()
+            status = data.get("status", "draft")
+            if not isinstance(status, str):
+                raise ValueError("status must be a string")
+            subject = data["subject"]
+            if not isinstance(subject, dict):
+                raise ValueError("subject must be an object")
+            for field in ("subjectType", "subjectId", "seasonProfileId", "cardVariantId"):
+                value = subject.get(field)
+                if value is not None and not isinstance(value, str):
+                    raise ValueError(f"subject.{field} must be a string")
+            file_data = data["file"]
+            if not isinstance(file_data, dict) or not isinstance(file_data.get("path"), str):
+                raise ValueError("file.path must be a string")
+            file_path = (root / file_data["path"]).resolve()
             if file_path != root and root not in file_path.parents:
                 raise ValueError("asset file path escapes asset root")
-            subject = data["subject"]
             records.append({
                 "assetId": asset_id,
                 "revision": revision,
@@ -35,7 +49,7 @@ def build_catalog(asset_root):
                 "subjectId": subject.get("subjectId"),
                 "seasonProfileId": subject.get("seasonProfileId"),
                 "cardVariantId": subject.get("cardVariantId"),
-                "status": data.get("status", "draft"),
+                "status": status,
                 "metadataPath": metadata_path.relative_to(root).as_posix(),
                 "filePath": data["file"]["path"],
                 "fileAvailable": file_path.is_file(),
