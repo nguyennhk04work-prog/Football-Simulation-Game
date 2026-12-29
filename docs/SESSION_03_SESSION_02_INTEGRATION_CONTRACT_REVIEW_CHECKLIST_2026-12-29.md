@@ -73,3 +73,56 @@ Session 02 response should provide:
 All checklist rows are currently **UNRESOLVED** in this Session 03 document pending Session 02's authoritative response. This is not a claim that Session 02 lacks work elsewhere; it means this handoff has not yet recorded a verified mapping.
 
 **Status: PROPOSED — FOR SESSION 02 OWNER REVIEW.**
+
+
+## 9. Owner response capture and closure protocol (proposed)
+
+This section makes the existing 19 questions straightforward to close when Session 02 supplies authoritative answers. It does not answer any question on Session 02's behalf and does not change the current UNRESOLVED status of any row.
+
+### 9.1 Required response record per question
+
+For each S02-S03-01..19, record:
+
+| Field | Required content |
+|---|---|
+| Checklist ID | Exact stable ID (S02-S03-01..19) |
+| Owner response | CONFIRMED / PROPOSED / UNRESOLVED / NOT APPLICABLE |
+| Authoritative source | Repository path or decision ID, exact version/revision and section |
+| Responsible owner | Owning subsystem/session and accountable role |
+| Contract statement | Concise statement of the supported behavior and boundary |
+| Supported scope | Builds/configurations/platforms/competition contexts covered |
+| Explicit exclusions | Unsupported cases and guarantees that must not be inferred |
+| Session 03 mapping | Logical concept(s), scenario(s) and assertion(s) affected |
+| Test access | Supported harness/diagnostic method and Agent Knowledge isolation boundary |
+| Evidence | Source reference and, when implemented, test/build/run evidence |
+| Follow-up | Gap, action owner and next review condition |
+
+### 9.2 Status gates
+
+- **CONFIRMED:** source and version are cited; the source is authoritative for the stated scope; owner and boundary are explicit; exclusions are recorded. A verbal answer or undocumented implementation observation is insufficient.
+- **PROPOSED:** owner has supplied a candidate contract but approval/effective status is pending. Session 03 may map it provisionally but must retain dependent scenarios as REVIEW_PENDING/BLOCKED for cross-system acceptance.
+- **UNRESOLVED:** no sufficiently sourced answer exists, or the source conflicts with another owner contract. Keep dependent acceptance blocked.
+- **NOT APPLICABLE:** the owner explains why the question does not apply, cites the scope that excludes it, and identifies any replacement contract. Silence or omission is not N/A.
+
+### 9.3 Change-impact and closure rules
+
+1. Update only the row(s) supported by the response; do not bulk-close neighboring questions by implication.
+2. Record the exact source version/revision and the date of review. If the source later changes, re-open affected mappings.
+3. For renamed concepts, map old logical term → new owner term explicitly; do not silently drop a requirement.
+4. For partially supported behavior, split the supported and unsupported scope in the response record; do not mark the entire question CONFIRMED.
+5. Re-run affected traceability checks for PER, TEAM, INT-AI, XSYS, EDI, EVT, Referee, Match Rules, replay and state-transition assertions.
+6. Preserve a history of prior responses and supersession; never overwrite a previously confirmed source without recording what changed.
+7. Session 03 records the mapping and impact. Session 02 remains the authority for its owned architecture/interface contracts.
+
+### 9.4 Dependency-to-test impact map
+
+| Contract IDs | Primary affected assertions | Minimum re-review |
+|---|---|---|
+| 01–05 | PER, TEAM, INT-AI, XSYS-001..009, referee/state transition | Authority, Agent Knowledge isolation, action lifecycle, candidate/commit boundary |
+| 06–12 | EDI-001..010, EVT-001..012, XSYS-002..012 | Identity, causality, ordering, duplicate, late evidence, correction, clock |
+| 13–15 | PER-012, EDI-011/012, XSYS-010/012, FMR-024/028 | Replay scope, checkpoint, consumer reconciliation |
+| 16–19 | AI telemetry, fixture/evidence standard, assertion oracle matrix, verification plan | Trace correlation, harness isolation, state inspection and determinism scope |
+
+### 9.5 Current status preservation
+
+All 19 rows remain **UNRESOLVED** until Session 02 supplies the required sourced responses. This protocol improves response capture and closure discipline; it is not evidence that any contract has been received, confirmed or implemented.
