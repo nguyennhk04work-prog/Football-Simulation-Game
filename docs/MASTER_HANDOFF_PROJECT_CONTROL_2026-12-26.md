@@ -7463,3 +7463,18 @@ Obtain owner decisions D1–D10. Only after the field dictionary/state truth tab
 - CI: workflow run `52460933051` — Card Seasons Artwork Validation — completed SUCCESS on exact head (push event); compile, schema validation and artwork validator unit tests passed.
 - PR #122 remains OPEN / DRAFT / NOT MERGED. No changes to `main`, production schema, registry, runtime binding, or human approval state.
 - Residual limitation: a target can have already staged candidate files before a later per-target step fails. The report marks that target as failed, but does not claim rollback of all previously staged files. Candidate identity, exact moment, rights and approval remain human-gated.
+
+
+## 267. SESSION 05 — RACE-SAFE ARTWORK CANDIDATE PUBLICATION (2026-12-29)
+
+- Continued independent review of PR #123 discovery rerun preservation.
+- Found a check-then-write race: two concurrent discovery runs could both observe missing candidate paths, then `Path.write_bytes()` / `Path.write_text()` could overwrite the first run's source image or sidecar. A losing run's exception handler also unconditionally unlinked the deterministic image path, potentially deleting the winning run's file.
+- Changed image publication to exclusive file creation (`open("xb")`), flush/fsync, and ownership-aware cleanup. A pre-existing/concurrently created file is never removed by a run that did not create it.
+- For extensionless provider URLs, final-extension publication now uses exclusive hard-link creation instead of overwrite-capable rename.
+- Added `write_json_exclusive()`: serialize to a same-directory temporary file, flush/fsync, then atomically publish with an exclusive hard link. Existing metadata cannot be replaced by a concurrent run or human reviewer.
+- Candidate error cleanup now removes only an image created by the current run. It no longer blindly unlinks the deterministic candidate path.
+- Added regression tests for existing image preservation, existing sidecar preservation, temp-file cleanup, and simulated concurrent metadata collision proving the losing run does not delete the other run's image/metadata.
+- PR #123 branch/head: `session05/artwork-discovery-no-overwrite-20261229` / `3ebb755f305008622249d5b863b147c62098858c`.
+- CI: workflow run `52461134802` — Card Seasons Artwork Validation — completed SUCCESS on exact head (push event); compile, schema validation and artwork validator unit tests passed.
+- PR #123 remains OPEN / DRAFT / NOT MERGED. No changes to `main`, no human approval/identity/rights automation.
+- Validation boundary: race regression tests and repository automation only; no live provider concurrency or production-scale load test was performed.
