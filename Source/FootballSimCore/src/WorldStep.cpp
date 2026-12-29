@@ -186,7 +186,7 @@ void stepWorld(const WorldStepInput& input, WorldStepResult& result) {
                     if ((exceedsPenetrationRoundoff(planeHit->contact.penetration, planeScale) &&
                          separatingSpeed <= 0.0) || inwardAcceleration < 0.0) {
                         result.status = WorldStepStatus::UncertainCCD;
-                        return result;
+                        return;
                     }
                 }
             }
@@ -286,7 +286,7 @@ void stepWorld(const WorldStepInput& input, WorldStepResult& result) {
                 if (exceedsPenetrationRoundoff(candidate.hit->contact.penetration, contactScale) &&
                     relativeNormalSpeed <= 0.0) {
                     result.status = WorldStepStatus::UncertainCCD;
-                    return result;
+                    return;
                 }
             }
             const double time = candidate.hit->timeFraction;
