@@ -4,7 +4,7 @@
 - Status: PROPOSED — STATIC DOCUMENT REVIEW
 - Compared branch: `docs/session-03-referee-specification-draft-20261229`
 - Canonical comparison base: `docs/project-control-master-handoff-20261226`
-- Scope: 18 Session 03 Markdown deliverables registered in the current draft-branch index.
+- Scope: 19 Session 03 Markdown deliverables registered in the current draft-branch index. Historical scans that covered 18 documents are explicitly identified as dated snapshots below.
 - Method: fetch current GitHub files; inspect scenario headings, declared counts, cross-references, status language and branch comparison. No source code, build, CI or runtime execution.
 
 ## 1. Executive result
@@ -105,11 +105,11 @@ All 19 rows remain UNRESOLVED in the Session 03 handoff until Session 02 provide
 A fresh comparison against `docs/project-control-master-handoff-20261226` reports:
 - Status: DIVERGED.
 - Ahead/behind counts are not frozen in this document; refresh immediately before any PR/merge.
-- 18 Session 03 files appear in the current comparison.
+- Historical branch-comparison checkpoint: 18 Session 03 files appeared in that comparison before S03-DOC-019 was registered. Refresh the comparison before any PR/merge; this is not the current inventory.
 
 The comparison does not authorize merge. Before any PR/merge:
 1. Refresh the latest canonical branch.
-2. Rebase or cherry-pick all 18 Session 03 documents onto that base in a controlled review branch.
+2. Rebase or cherry-pick all currently registered 19 Session 03 documents onto the refreshed base in a controlled review branch, after Session 01 authorizes that integration step.
 3. Re-fetch inherited source baselines and resolve conflicts.
 4. Re-run static ID, cross-reference, inventory and status checks.
 5. Obtain Session 01 review and required specialist-owner approvals.
@@ -141,11 +141,11 @@ Static consistency review: the matrix reuses the existing RULE/STATE/XSYS/EDI/EV
 
 ## 8B. Cross-document heading identity and index integrity
 
-A fresh static scan fetched all 18 registered Markdown deliverables from the draft branch and inspected second- through sixth-level Markdown headings for the recognized Session 03 scenario/document ID families.
+Historical snapshot: a static scan fetched the then-registered 18 Markdown deliverables (S03-DOC-001..018) and inspected second- through sixth-level headings for recognized Session 03 scenario/document ID families. S03-DOC-019 was added later and is covered by the current 19/19 inventory checks below.
 
 Observed results:
 - Deliverable register: S03-DOC-001..018 are each present once as document rows in the index.
-- Heading identity scan: 175 recognized ID-bearing headings across the 18 files.
+- Historical heading identity result: 175 recognized ID-bearing headings across the 18 files present at that checkpoint; this is not a current 19-file total.
 - Duplicate heading definitions across the scanned package: 0.
 - Scenario-family spot checks: PER/TEAM, RULE, CLK/BAL/CARD/FK/TI/CG/KO/SUB/ABN/REF-POS/ADV/VAR, ADV-AI/ACT/REF/PRES, XSYS, EDI, EVT and FMR families appear in their expected source documents.
 - The earlier raw token-frequency scan produced repeated IDs because references, tables and crosswalks repeat IDs by design; repeated mentions are not duplicate definitions.
@@ -171,10 +171,10 @@ This is internally consistent with the Session 03 verdict vocabulary: NOT RUN/BL
 
 ## 8D. Structured ID-marker and range-expansion scan
 
-A structured static scan was run against all 18 registered Session 03 Markdown deliverables. It recognizes ID markers in headings, table first cells and bold-prefixed list items, while excluding ordinary inline cross-reference prose from the marker count.
+Historical snapshot: a structured scan was run against the then-registered 18 Session 03 Markdown deliverables. It recognizes ID markers in headings, table first cells and bold-prefixed list items, while excluding ordinary inline cross-reference prose from the marker count; its counts are not current package totals.
 
 Observed results:
-- Files fetched from the Session 03 draft branch: 18/18.
+- Historical snapshot files fetched from the Session 03 draft branch: 18/18 (S03-DOC-001..018); current inventory is 19/19.
 - Recognized ID-marker occurrences: 356.
 - Distinct ID strings among those markers: 293.
 - Marker breakdown: 153 headings, 189 table first cells, 14 structured list items.
@@ -368,7 +368,7 @@ Recommended independent next step: expand TEAM-001..010 and INT-AI-001..008 into
 
 S03-DOC-001 has been expanded with TEAM-001..010 logical assertion records and INT-AI-001..008 assertion records. The supplement adds controlled setup/stimulus, proposed PASS/FAIL oracles, evidence requirements and BLOCKED/INCONCLUSIVE handling. It explicitly keeps hidden World State harness-only and does not add numeric thresholds, physical schemas or Player DNA child-field mappings.
 
-Verification performed after the write: fetched the updated AI scenario document from the draft branch and confirmed both supplement sections and all 18 scenario IDs are present. This verifies documentation content only; it does not execute any scenario or establish a runtime PASS.
+Verification performed after that write: fetched the updated AI scenario document from the draft branch and confirmed both supplement sections and the 18 TEAM/INT-AI assertion IDs covered by that supplement. This verifies documentation content only; it does not execute any scenario or establish a runtime PASS.
 
 The original §8H audit classification is refined as follows:
 - TEAM-001..010: upgraded from qualitative-only descriptions to **logical assertion records authored / PROPOSED / NOT RUN**.
@@ -388,7 +388,7 @@ S03-DOC-001 §5B now gives each of PER-001..012 a logical fixture/setup, stimulu
 
 ## 8K. Match Rules 75-case structural and state-transition audit
 
-A static source-text audit of S03-DOC-002 identified 75 scenario headings across CLK, BAL, CARD, FK, TI, CG, KO, SUB, ABN, REF-POS, ADV and VAR ranges. All 75/75 contain the eight expected structural labels: Setup, World State, Evidence, Events, Expected, Forbidden, Telemetry and PASS.
+A static source-text audit of S03-DOC-004 (Match Rules Detailed Acceptance) identified 75 scenario headings across CLK, BAL, CARD, FK, TI, CG, KO, SUB, ABN, REF-POS, ADV and VAR ranges. All 75/75 contain the eight expected structural labels: Setup, World State, Evidence, Events, Expected, Forbidden, Telemetry and PASS.
 
 S03-DOC-002 §20 adds a per-scenario verdict mapping (PASS/FAIL/BLOCKED/INCONCLUSIVE), a logical precondition/evidence/decision/request/commit/postcondition/negative-assertion/replay overlay, and a competition ruleset applicability gate. This is a structural/documentation finding, not legal sign-off or runtime evidence. The audit does not assert that every existing prose oracle is fully observable in an implementation.
 
@@ -530,3 +530,10 @@ A static review found that a subset of the 75 scenario PASS statements described
 A fresh static comparison of S03-DOC-004, S03-DOC-008 §7.2 and S03-DOC-019 was performed to detect apparent coverage holes caused by different suite boundaries. Results: **75/75** unique scenario headings in the expanded Match Rules supplement; **75/75** corresponding unique crosswalk rows; every row has one primary RULE mapping; no missing or orphan IDs; and the state-transition matrix lists **RULE-001..016 (16/16)**. The 75-case supplement comprises CLK, BAL, CARD, FK, TI, CG, KO, SUB, ABN, REF-POS, ADV and VAR-011..013. The core Referee Decision Specification separately covers GOAL, OFF, FOU, PEN and VAR-001..010. LAW26-27-001..019 remain a separate amendment-assertion layer, not silently added to the 75 count.
 
 Finding: no ID-level coverage hole was found in the declared scope. The separation is intentional and must remain visible in reporting: do not describe the 75-case crosswalk as the complete count of every Session 03 referee scenario. RULE-015's VAR coverage is split across the core and supplemental suites; RULE-009..012 retain separate restart subtype oracles over a shared lifecycle. No family is promoted to runtime PASS. This audit is static documentation reconciliation only; legal review, competition applicability, implementation, CI, runtime and owner acceptance remain open.
+
+
+## 8AD. Current inventory and PASS-oracle follow-up
+
+The current deliverable index registers S03-DOC-001..019 (19/19 documents). Earlier 18-document heading/marker scans and their counts remain historical checkpoints only; they must not be quoted as current package totals. A stale document reference in the earlier Match Rules audit paragraph was corrected from S03-DOC-002 to S03-DOC-004.
+
+A further review of concise PASS clauses in S03-DOC-004 strengthened nine additional scenarios: BAL-002, CARD-004, CARD-005, CARD-008, FK-003, TI-006, CG-001, CG-004 and KO-002. The clauses now specify observable geometry, incident/player identity, disciplinary ledger, rule/configuration basis, restart entitlement and authorization evidence. This supplements the prior 70/75 pass and targeted protocol corrections; it is not a claim that the remaining five were all weak or that any case ran.
