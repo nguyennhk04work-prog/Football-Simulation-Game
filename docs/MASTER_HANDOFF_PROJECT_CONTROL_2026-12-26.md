@@ -7510,3 +7510,14 @@ Obtain owner decisions D1–D10. Only after the field dictionary/state truth tab
 - PR #124 branch: session05/artwork-processing-no-overwrite-20261229. Source commit 3ce54c35d17a1a60c9e434437a0a2f0e16b8f3ed; test commit  c494d7c70817e93082893253db4b28e6caece540. Both files fetched back; content blobs: process_artwork.py 9dfd0eded98748c3f908048b6a3f4370b192ca63; tests/test_process_artwork.py 7cf41ca482fdc9b3d530fe832c218e1e39387896.
 - CI run 52465570334 (Card Seasons Artwork Validation, push event) completed SUCCESS on exact test commit c494d7c70817e93082893253db4b28e6caece540.
 - PR #124 remains OPEN / DRAFT / NOT MERGED. No merge, main modification, approval-state change, identity/rights automation, production activation or Unreal test.
+
+
+## 271. SESSION 05 — RENDITION SOURCE SNAPSHOT / API VALIDATION (2026-12-29)
+
+- Independent review of PR #121 found a source-integrity race: the generator decoded the master image first but calculated sourceChecksumSha256 from the path later. If the master changed during generation, outputs could be based on one byte sequence while the manifest recorded another.
+- Updated generate_artwork_renditions.py to read the master once into an immutable in-memory byte snapshot, decode that snapshot, and compute sourceChecksumSha256 from those exact bytes. The rendition pixels and source checksum now share the same input snapshot.
+- Added a regression test that mutates the on-disk master after decoding starts and verifies the manifest checksum remains the checksum of the decoded original snapshot.
+- Also moved rendition quality validation into generate() itself (strict integer, 70–100), not only the CLI entry point. This protects direct Python/API callers and rejects bool/float/out-of-range values. Added regression coverage for 69, 101, True and 92.5.
+- PR #121 latest head: cb07ca9dfa7212d50080e08b5645d823dac5373a. Generator commit a2252cf529fd251789681dcac415a0b380c41992; test commit cb07ca9dfa7212d50080e08b5645d823dac5373a. Fetch-back verified generator blob c3f793451685a0efb06fca078a3e71016e4660b2 and test blob c23779ae484a6b66c06d07397e118c4959abe6f8.
+- CI status for this exact latest head was not yet returned by workflow-run lookup at handoff time; earlier source-snapshot head runs #52465931437 (pull_request) and #52465924250 (push) were IN_PROGRESS on prior commits, not the latest head. Do not claim validation success until latest-head CI completes.
+- PR #121 remains OPEN / DRAFT / NOT MERGED. No main modification, merge, catalog integration convention, approval/identity/rights change, production activation or Unreal test.
