@@ -6718,3 +6718,109 @@ No workbook content, canonical domain document, registry, validator, code, PR or
 5. Do not implement validators, DDL, runtime consumers or score/OVR changes as part of this ingestion step.
 
 No workbook cell, canonical domain document, registry, validator implementation, source code, PR state or runtime state was modified by this ingestion. Only this Master Handoff inventory was updated.
+
+
+---
+
+## 234. Session 05 — full AUD-002 V2.2 workbook ingestion and 39-sheet index (2026-12-29, UTC+7)
+
+**Status: FULL WORKBOOK INGESTED INTO SESSION 05 WORKING CONTEXT / ALL 39 SHEETS ENUMERATED AND READ / STRUCTURAL INVENTORY RECORDED / NO DOMAIN APPROVAL OR IMPLEMENTATION IMPLIED.**
+
+### Source identity and integrity
+- Authoritative project-source file: `Bo_danh_muc_nen_tang_game_bong_da_v2_2_AUD002_sua_PHY02_ATTACK04.xlsx`.
+- SHA-256: `1019c106911a4da24a16c8d3c5c2b6855e6d99d40995168d198d1d278e88b224`.
+- Size: 200,216 bytes.
+- Opened successfully with spreadsheet parser; 39/39 worksheets read.
+- This is the source workbook supplied by the project owner. It is not yet stored as a binary in this documentation branch; the hash is the identity anchor for future re-checks.
+
+### Complete worksheet inventory
+| Sheet | Rows × columns | Scope / role |
+|---|---:|---|
+| 00_HUONG_DAN | 18 × 3 | Purpose, scope, language, opaque-ID/data provenance rules, version history V1.1/V1.8/V1.9/V2.0/V2.2 and limitations. |
+| 01_HE_THONG | 16 × 6 | System catalogue and subsystem dependencies: identity, season, card, attributes, DNA, skills, traits, AI, tactics, physics, animation, match, economy, events, verification. |
+| 02_DINH_DANH | 23 × 5 | Entity identity model: Player, Manager, Club, NationalTeam, Competition, Season, tenures, registrations, call-ups, competition season/entries, Stadium, SaveProfile, CardType, CardVariant, CardInventory, Match, MatchParticipant. |
+| 03_MUA_THE | 19 × 5 | Player/manager card series and season/event taxonomy. |
+| 04_TU_DIEN_THUOC_TINH | 89 × 8 | Canonical 88-attribute dictionary and group IDs. |
+| 05_BAN_SAC_CAU_THU | 23 × 6 | Player DNA groups and identity/trait structure. |
+| 06_THU_VIEN_KY_NANG | 49 × 8 | Skill/action catalogue with execution prerequisites and animation linkage. |
+| 07_THU_VIEN_DAC_TINH | 16 × 8 | 15 traits/specialties; Bronze/Silver/Gold contextual activation, not unconditional buffs. |
+| 08_BO_MAY_AI | 9 × 7 | AI layers: perception, anticipation, evaluation, decision, execution, memory, team coordination, explainable error. |
+| 09_HANH_VI_AI | 15 × 7 | Context-triggered on-ball, off-ball and defensive behaviors, with influences and failure modes. |
+| 10_HLV_CHIEN_THUAT | 15 × 6 | Manager DNA, formations, build-up, pressing, defense, transitions, attack, set pieces, substitutions and development. |
+| 11_VAT_LY_BONG | 11 × 6 | Body, locomotion, collision, ball and environment physics principles. |
+| 12_HOAT_ANH_HINH_ANH | 14 × 6 | Animation and visual asset categories linked to DNA, action, identity and rights constraints. |
+| 13_THI_DAU_KIEM_THU | 9 × 5 | Match rules, AI, physics, DNA, balance, goalkeeper, replay and network test categories. |
+| 14_KINH_TE_SU_KIEN | 13 × 5 | Free-to-play currencies, event rewards, box draw, pity, duplicates and balance constraints. |
+| 15_XAC_MINH_NGUON | 12 × 3 | Evidence/provenance fields, verification statuses, source confidence and audit history. |
+| 16_TRANG_THAI_DUYET | 26 × 4 | Approved decisions Q-001..Q-007 and DEC-013..DEC-026, plus unresolved technical/design decisions. |
+| 17_AUD002_RA_SOAT | 48 × 9 | AUD-002 version/review history and nine-group audit framing. |
+| 18_AUD002_KY_THUAT | 20 × 9 | 19 TECH attribute operational definitions, boundaries, classes, directions and scenarios. |
+| 19_AUD002_THE_CHAT | 12 × 9 | 11 PHY attribute definitions and test distinctions. |
+| 20_AUD002_TU_DUY_TAM_LY | 12 × 9 | 11 MENTAL attribute definitions and test distinctions. |
+| 21_AUD002_TAN_CONG | 9 × 9 | 8 ATTACK attribute definitions and test distinctions. |
+| 22_AUD002_PHONG_NGU | 10 × 9 | 9 DEF attribute definitions and test distinctions. |
+| 23_AUD002_THU_MON | 11 × 9 | 10 GK attribute definitions and test distinctions. |
+| 24_AUD002_TUONG_TAC_BONG | 8 × 9 | 7 BALL attribute definitions and test distinctions. |
+| 25_AUD002_CHUYEN_DONG | 9 × 9 | 8 MOVE attribute definitions and test distinctions. |
+| 26_AUD002_PHONG_DO | 6 × 9 | 5 COND/form-state attributes and test distinctions. |
+| 27_AUD002_DO_LUONG | 91 × 15 | 88-row measurement/telemetry proposal matrix, controls, scenarios, sources, confidence, sample proposals and acceptance gates. |
+| 28_AUD002_HIEU_CHUAN | 12 × 7 | Calibration stages; prohibits subjective 0–99 anchors before cohort/reliability/bias evidence. |
+| 29_AUD002_NGHIEM_THU | 13 × 7 | Acceptance gates, evidence requirements, current statuses and owners. |
+| 30_AUD002_SCHEMA | 14 × 10 | Logical entities, ownership/FKs, granularity, persistence, versioning and default OVR/gameplay policy. |
+| 31_AUD002_VONG_DOI | 10 × 8 | Entity creation/update/retention, timestamps, revision, snapshot/fallback and error controls. |
+| 32_AUD002_TU_DIEN_TRUONG | 22 × 6 | Shared field dictionary: entity IDs, schema/revision/definition versions, value/provenance/state fields. |
+| 33_AUD002_RANG_BUOC | 29 × 8 | 28 proposed schema constraints (SC-001 onward). |
+| 34_AUD002_TEST_SCHEMA | 23 × 8 | 22 synthetic reference test scenarios for constraints and expected outcomes. |
+| 35_AUD002_KET_QUA | 8 × 4 | Test summary and explicit limits: 22/22 reference fixture logic PASS, no DB integration/concurrency test. |
+| 36_AUD002_ANH_XA_88 | 91 × 23 | 88-attribute logical storage mapping, provenance, fallback, overrides, OVR/gameplay policy, subsystem and acceptance gate. |
+| 37_AUD002_TRACE_SUBSYSTEM | 91 × 12 | 88-attribute subsystem traceability, bounded access and proposed binding status. |
+| 38_AUD002_DOI_CHIEU | 27 × 5 | Workbook integrity checks and implementation/empirical status summary. |
+
+### Canonical attribute distribution
+The 88 IDs in sheet 04 are grouped as follows:
+- TECH: 19
+- PHY: 11
+- MENTAL: 11
+- GK: 10
+- DEF: 9
+- ATTACK: 8
+- MOVE: 8
+- BALL: 7
+- COND: 5
+
+Sheet 36 has 88 mapped IDs. Direct source-to-mapping set comparison: 88 source IDs, 88 unique mapping IDs, zero missing, zero extra. Sheet 37 also contains 88 attribute trace rows. These checks establish workbook structure and coverage, not empirical validity.
+
+### Full-workbook domain rules now loaded into Session 05 context
+1. **Identity and provenance:** internal PKs are opaque and immutable; display aliases and external/source IDs remain separate. No player facts may be inferred. Real-world values require source, checked date, verification state and audit history.
+2. **Season/card data:** season profile is the baseline; competition profile is sparse and created only for meaningful deltas. SaveProfile slots are offline-independent; each CardInventory instance belongs to exactly one SaveProfile. CardVariant is shared by Player/Manager with an XOR source-profile relationship.
+3. **Player DNA:** nine attribute groups and separate skill/trait libraries. Traits are contextual specialties, not unconditional stat buffs or replacements for base attributes.
+4. **AI:** perception is limited and time/visibility/occlusion constrained. The pipeline separates perception, prediction, evaluation, decision and execution; errors should be explainable rather than arbitrary.
+5. **Physics/presentation:** acceleration, braking, turning, collisions, ball contact and environmental effects must remain continuous/physically bounded; animation and visual assets are downstream representations with identity/rights constraints.
+6. **Economy:** free-to-play progression, transparent box-draw/pity/duplicate handling; no paid power, no Team Color, Mini Color maximum +3. OVR 40–99 remains a product rule, not an approved formula.
+7. **Measurement:** sheet 27 is a test/telemetry proposal. Every measure needs opportunity definition, controls, units, denominator, uncertainty, missingness and source quality. Sheet 28 prohibits intuitive 0–99 anchoring. Sheet 29 acceptance is evidence-gated.
+8. **Storage:** sheets 30–32 are logical design, not physical DDL. Missing values are not zero; raw measurement, normalized value and game score are separate; revisions and definition versions preserve history.
+9. **Constraints/tests:** 28 constraints are proposed; 22/22 PASS applies only to synthetic reference fixtures, not DB implementation, concurrency, migration or runtime.
+10. **Mapping/consumers:** sheets 36–37 are logical mapping and proposed subsystem traceability only. OVR is excluded by default; gameplay bindings remain locked until measurement, calibration, ablation and subsystem acceptance.
+
+### V2.2 source corrections
+- `ATTR_PHY_02`: peak running velocity in m/s is the primary measure; 0–10 m acceleration remains separate under PHY_01. Invalid runway/tracking conditions must not be scored as low ability.
+- `ATTR_ATTACK_04`: primary measure is absolute timing offset from a pre-registered advantageous run-start window; signed early/late timing and outcome categories remain available. The protocol separates timing from pass delivery/lane availability and does not score only by goal outcome.
+- As stated in sheet 00, V2.2 changes only measured quantity, calculation and control variables for these two rows; IDs, definitions, data class, value direction, OVR/G10 and runtime gates remain unchanged.
+- A workbook metadata conflict remains: the sheet 00 version history and sheet 17 review label still show V1.8 in places while sheet 00 also records V2.2 and sheets 27–38 include later material. Do not silently normalize these labels.
+
+### Current status boundaries
+- Structural source/mapping coverage: 88/88.
+- Empirical validation: 0/88 (no empirical cohort/independent validation established by this workbook).
+- Physical schema/DDL: not implemented.
+- Runtime bindings enabled: 0.
+- Measurement protocols: proposals, not tested/accepted.
+- Calibration anchors 0–99: not established.
+- 28 schema constraints: proposed only.
+- 22/22 tests: synthetic reference fixture logic only.
+- DOC-059 Option C remains controlling for TECH_02/BALL_01: preserve both source rows and IDs, defer distinction and disable independent scoring pending evidence.
+- DOC-058 remediation findings remain active for the other W1 candidates. The two V2.2 source-mismatch corrections PHY_02 and ATTACK_04 are no longer unresolved source-mismatch items, but this does not mean their empirical measures are accepted.
+
+### Session 05 operating note
+The full workbook's contents are now part of this session's working context and this section is the durable repository index. For future detailed attribute work, retrieve the exact source row(s) from the workbook before drafting a candidate protocol. Do not treat this ingestion as approval, implementation, or proof that the binary is committed to GitHub.
+
+No workbook cells, canonical domain docs, registry rows, validator code, DDL, gameplay/OVR bindings, PR state or runtime state were modified by this ingestion.
