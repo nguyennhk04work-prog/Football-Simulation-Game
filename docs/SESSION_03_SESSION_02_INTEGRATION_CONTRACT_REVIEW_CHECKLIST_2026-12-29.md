@@ -65,7 +65,7 @@ Session 02 response should provide:
 - Perception/Agent Knowledge: PER-001..012; XSYS-001/005; KNOW-01/02.
 - Action and possession: XSYS-001/002/005/006; AI-01; STATE-03.
 - Referee and state resolution: XSYS-002..011; REF-01/02; STATE-04/05/06/07.
-- Duplicate/delay/reorder/correction: EDI-001..010; EVT-01/02.
+- Duplicate/delay/reorder/correction: EDI-001..010; EINT-01/02.
 - Replay and consumers: XSYS-010/012; EDI-011/012; REP-01; PRES-01.
 
 ## 8. Status
