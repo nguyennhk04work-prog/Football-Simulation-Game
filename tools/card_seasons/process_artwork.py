@@ -40,6 +40,9 @@ def ensure_new_output(source, output):
 
 def process_contextual(source, output, crop):
     ensure_new_output(source, output)
+    output_format = {".png": "PNG", ".webp": "WEBP"}.get(Path(output).suffix.lower())
+    if output_format is None:
+        raise ValueError("contextual output extension must be .png or .webp")
     with Image.open(source) as image:
         image.load()
         width, height = image.size
@@ -51,12 +54,14 @@ def process_contextual(source, output, crop):
             raise ValueError("crop rectangle is empty")
         result = image.crop(box)
         Path(output).parent.mkdir(parents=True, exist_ok=True)
-        result.save(output, format="PNG" if Path(output).suffix.lower()==".png" else "WEBP")
+        result.save(output, format=output_format)
         return result.size
 
 
 def process_cutout(source, mask_path, output):
     ensure_new_output(source, output)
+    if Path(output).suffix.lower() != ".png":
+        raise ValueError("isolated cutout output extension must be .png")
     if Path(output).resolve() == Path(mask_path).resolve():
         raise ValueError("output path must differ from reviewed mask")
     with Image.open(source) as src:
