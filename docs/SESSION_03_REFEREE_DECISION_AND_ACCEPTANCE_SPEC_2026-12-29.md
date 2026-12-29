@@ -311,10 +311,12 @@ Proposed scenario coverage; scenario IDs are planning references, not implemente
 | RULE-010 | Throw-in | TI-001–006 | Team, position, execution |
 | RULE-011 | Corner/Goal Kick | CG-001–008 | Last touch and entitlement |
 | RULE-012 | Kick-off | KO-001–005 | Match/period start and restart |
-| RULE-013 | Substitution | SUB-001–008 | Eligibility, procedure, limits |
+| RULE-013 | Substitution | SUB-001–009 | Eligibility, procedure, limits, off-field treatment protocol |
 | RULE-014 | Abandonment | ABN-001–006 | Suspension, abandonment, result |
-| RULE-015 | VAR | VAR-001–010 | Eligibility, correction, replay |
+| RULE-015 | VAR | VAR-001–013 | Eligibility, correction, replay; 011–013 are supplemental competition-option / IFAB-change cases |
 | RULE-016 | Referee Positioning | REF-POS-001–006 | Observation and evidence access |
+
+Range reconciliation: SUB-009 is defined in the Detailed Match Rules Acceptance substitution section. VAR-001..010 are the base VAR family; VAR-011..013 are supplemental cases defined in its VAR-specific acceptance supplement. The coverage ranges above include both base and supplemental cases and must not be interpreted as all cases applying to every competition.
 
 Coverage levels:
 - L1 Basic Rule Coverage: at least one scenario per rule group.
