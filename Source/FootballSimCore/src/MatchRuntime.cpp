@@ -2,7 +2,7 @@
 
 #include <algorithm>
 #include <cmath>
-#include <map>
+#include <cstdint>
 #include <limits>
 #include <set>
 #include <stdexcept>
@@ -97,7 +97,10 @@ MatchAdvanceResult advanceMatch(
         throw std::invalid_argument("elapsedSeconds must be finite and non-negative");
     }
 
-    std::map<std::uint64_t, MovementInput> commandByPlayer;
+    // Keep command lookup in a compact, sorted buffer. A tree-based map allocates
+    // one node per command and is unnecessary for the fixed 22-player roster.
+    std::vector<std::pair<std::uint64_t, MovementInput>> commandByPlayer;
+    commandByPlayer.reserve(commands.size());
     for (const auto& command : commands) {
         const auto& movement = command.movement;
         if (!movement.requestedAcceleration.isFinite() ||
@@ -107,7 +110,12 @@ MatchAdvanceResult advanceMatch(
             movement.brakingIntensity < 0.0 || movement.brakingIntensity > 1.0) {
             throw std::invalid_argument("player command contains invalid movement input");
         }
-        if (!commandByPlayer.emplace(command.playerId, movement).second) {
+        commandByPlayer.emplace_back(command.playerId, movement);
+    }
+    std::sort(commandByPlayer.begin(), commandByPlayer.end(),
+        [](const auto& lhs, const auto& rhs) { return lhs.first < rhs.first; });
+    for (std::size_t i = 1; i < commandByPlayer.size(); ++i) {
+        if (commandByPlayer[i - 1U].first == commandByPlayer[i].first) {
             throw std::invalid_argument("duplicate player command");
         }
     }
@@ -127,16 +135,25 @@ MatchAdvanceResult advanceMatch(
         throw std::overflow_error("match time accumulator overflowed");
     }
 
+    // Allocate the per-player scratch storage once per advanceMatch call, not
+    // once per 60 Hz substep. Capacity is retained while the buffers are reused.
+    std::vector<PlayerMotionState> proposedMotion;
+    std::vector<WorldPlayerBody> worldPlayers;
+    std::vector<BallControlPlayer> controlPlayers;
+    proposedMotion.reserve(result.state.players.size());
+    worldPlayers.reserve(result.state.players.size());
+    controlPlayers.reserve(result.state.players.size());
+
     while (result.state.accumulatedSeconds >= config.fixedStepSeconds &&
            result.substepsExecuted < config.maxSubstepsPerAdvance) {
-        std::vector<PlayerMotionState> proposedMotion;
-        proposedMotion.reserve(result.state.players.size());
-        std::vector<WorldPlayerBody> worldPlayers;
-        worldPlayers.reserve(result.state.players.size());
+        proposedMotion.clear();
+        worldPlayers.clear();
+        controlPlayers.clear();
 
         for (const auto& player : result.state.players) {
-            const auto command = commandByPlayer.find(player.id);
-            const MovementInput movement = command == commandByPlayer.end()
+            const auto command = std::lower_bound(commandByPlayer.begin(), commandByPlayer.end(), player.id,
+                [](const auto& entry, std::uint64_t id) { return entry.first < id; });
+            const MovementInput movement = command == commandByPlayer.end() || command->first != player.id
                 ? MovementInput{} : command->second;
             const PlayerMotionSimulator simulator(player.movement);
             const PlayerMotionState proposed = simulator.step(
@@ -158,7 +175,7 @@ MatchAdvanceResult advanceMatch(
         worldInput.durationSeconds = config.fixedStepSeconds;
         worldInput.ball = result.state.ball.sphere;
         worldInput.ballBody = {result.state.ball.velocity, result.state.ball.inverseMass};
-        worldInput.players = std::move(worldPlayers);
+        worldInput.players = worldPlayers;
         worldInput.restitution = config.restitution;
         worldInput.frictionCoefficient = config.frictionCoefficient;
         worldInput.maxContactIterations = config.maxContactIterations;
@@ -198,8 +215,6 @@ MatchAdvanceResult advanceMatch(
             result.contactEvents.push_back(event);
         }
 
-        std::vector<BallControlPlayer> controlPlayers;
-        controlPlayers.reserve(result.state.players.size());
         for (const auto& player : result.state.players) {
             controlPlayers.push_back({
                 player.id,
