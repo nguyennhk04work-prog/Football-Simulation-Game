@@ -1,13 +1,18 @@
 #include "FootballSimCore/MatchCore.h"
 
 #include <cmath>
+#include <limits>
 #include <stdexcept>
 
 namespace footballsim {
 
 MatchCore::MatchCore(MatchCoreConfig config) : config_(config) {
-    if (!std::isfinite(config_.halfDurationSeconds) || config_.halfDurationSeconds <= 0.0)
-        throw std::invalid_argument("match half duration must be finite and positive");
+    if (!std::isfinite(config_.halfDurationSeconds) || config_.halfDurationSeconds <= 0.0 ||
+        config_.halfDurationSeconds > std::numeric_limits<double>::max() / 2.0) {
+        throw std::invalid_argument(
+            "match half duration must be positive, finite, and safe for a two-period clock"
+        );
+    }
 }
 
 void MatchCore::kickOff() {
@@ -32,11 +37,19 @@ MatchAdvanceResult MatchCore::advance(double deltaSeconds) {
     const MatchPhase before = state_.phase;
     const double remaining = config_.halfDurationSeconds - state_.periodClockSeconds;
     const double advanced = deltaSeconds < remaining ? deltaSeconds : remaining;
-    state_.periodClockSeconds += advanced;
-    state_.matchClockSeconds += advanced;
-    if (state_.periodClockSeconds >= config_.halfDurationSeconds) {
-        state_.periodClockSeconds = config_.halfDurationSeconds;
-        state_.phase = before == MatchPhase::FirstHalf ? MatchPhase::HalfTime : MatchPhase::FullTime;
+    const double nextPeriodClock = state_.periodClockSeconds + advanced;
+    const double nextMatchClock = state_.matchClockSeconds + advanced;
+    if (!std::isfinite(nextPeriodClock) || !std::isfinite(nextMatchClock)) {
+        throw std::overflow_error("match clock advancement overflowed");
+    }
+
+    const bool periodComplete = nextPeriodClock >= config_.halfDurationSeconds;
+    state_.periodClockSeconds =
+        periodComplete ? config_.halfDurationSeconds : nextPeriodClock;
+    state_.matchClockSeconds = nextMatchClock;
+    if (periodComplete) {
+        state_.phase =
+            before == MatchPhase::FirstHalf ? MatchPhase::HalfTime : MatchPhase::FullTime;
     }
     return {before, state_.phase, advanced, deltaSeconds - advanced};
 }
