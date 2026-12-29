@@ -114,3 +114,20 @@ Must not be finalized independently:
 ## 8. Status
 
 PROPOSED — STATIC DOCUMENTATION AUDIT ONLY. It is not specialist approval, code review, CI, build, runtime, rules certification or production acceptance.
+
+
+## 8. Incremental audit — S03-DOC-013/014
+
+The package now includes:
+- S03-DOC-013: Integrated Test Fixture & Evidence Bundle Standard.
+- S03-DOC-014: Event Delivery, Ordering & Correction Integrity Acceptance (EDI-001..012).
+
+Static checks applied to the new material:
+- Fixture groups explicitly separate harness-only World State from runtime Agent Knowledge.
+- Decision, action request, execution and outcome remain separate.
+- Evidence, candidate incident, rule evaluation, decision and state resolution remain separate.
+- Duplicate, delayed, reordered, missing-predecessor, stale-consumer and corrected-event cases are represented.
+- No physical event schema, transport guarantee, total ordering, retry policy, clock representation, numeric threshold or engine implementation is frozen.
+- All new tests are PROPOSED / NOT RUN; no implementation, CI, runtime or owner acceptance is claimed.
+
+The index now registers fourteen deliverables. This is a static documentation update only; scenario execution and specialist contract reconciliation remain outstanding.
