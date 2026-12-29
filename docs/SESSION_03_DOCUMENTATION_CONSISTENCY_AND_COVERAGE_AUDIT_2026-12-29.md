@@ -362,3 +362,16 @@ A static review applied the §6A completeness gate to PER-001..012, TEAM-001..01
 
 Recommended independent next step: expand TEAM-001..010 and INT-AI-001..008 into complete logical fixture/assertion records, then instantiate the §6A PASS/FAIL/BLOCKED/INCONCLUSIVE gate for PER cases. Session 02/05 and prototype-dependent semantics remain explicitly unresolved.
 
+
+
+## 8I. TEAM and INT-AI logical assertion expansion verification
+
+S03-DOC-001 has been expanded with TEAM-001..010 logical assertion records and INT-AI-001..008 assertion records. The supplement adds controlled setup/stimulus, proposed PASS/FAIL oracles, evidence requirements and BLOCKED/INCONCLUSIVE handling. It explicitly keeps hidden World State harness-only and does not add numeric thresholds, physical schemas or Player DNA child-field mappings.
+
+Verification performed after the write: fetched the updated AI scenario document from the draft branch and confirmed both supplement sections and all 18 scenario IDs are present. This verifies documentation content only; it does not execute any scenario or establish a runtime PASS.
+
+The original §8H audit classification is refined as follows:
+- TEAM-001..010: upgraded from qualitative-only descriptions to **logical assertion records authored / PROPOSED / NOT RUN**.
+- INT-AI-001..008: upgraded from one-line integrity intents to **logical assertion records authored / PROPOSED / NOT RUN**.
+- PER-001..012 remain **PARTIAL** pending separate PASS/BLOCKED/INCONCLUSIVE records, concrete observation pointers and owner-specific semantics.
+
