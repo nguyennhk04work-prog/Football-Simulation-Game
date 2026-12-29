@@ -45,10 +45,12 @@ WorldStepResult stepWorld(const WorldStepInput& input) {
     if (input.staticPlane) {
         (void)sweepSphereAgainstPlane(input.ball.center, input.ball.center,
                                       input.ball.radius, *input.staticPlane);
-        const double clearance = input.staticPlane->normal.x * input.ball.center.x +
-                                 input.staticPlane->normal.y * input.ball.center.y +
-                                 input.staticPlane->normal.z * input.ball.center.z -
-                                 input.staticPlane->offset - input.ball.radius;
+        const double normalLength = input.staticPlane->normal.length();
+        const double clearance =
+            (input.staticPlane->normal.x * input.ball.center.x +
+             input.staticPlane->normal.y * input.ball.center.y +
+             input.staticPlane->normal.z * input.ball.center.z -
+             input.staticPlane->offset) / normalLength - input.ball.radius;
         const double normalVelocity =
             input.staticPlane->normal.x * input.ballBody.velocity.x +
             input.staticPlane->normal.y * input.ballBody.velocity.y +
@@ -276,6 +278,24 @@ WorldStepResult stepWorld(const WorldStepInput& input) {
                 if (candidate.hit) {
                     candidateLower = candidate.hit->timeFraction;
                     candidateUpper = candidate.hit->timeFraction;
+                    if (candidate.hit->timeFraction == 0.0 &&
+                        !candidate.normalResponse.applied &&
+                        !candidate.frictionResponse.applied) {
+                        const double relativeNormalSpeed =
+                            (result.ballBody.velocity.x - player.body.velocity.x) *
+                                candidate.hit->contact.normal.x +
+                            (result.ballBody.velocity.y - player.body.velocity.y) *
+                                candidate.hit->contact.normal.y +
+                            (result.ballBody.velocity.z - player.body.velocity.z) *
+                                candidate.hit->contact.normal.z;
+                        if (relativeNormalSpeed <= 0.0) {
+                            // Constant relative velocity cannot prove separation
+                            // from a tangential or stationary initial overlap.
+                            // Do not ignore it and advance through the contact.
+                            result.status = WorldStepStatus::UncertainCCD;
+                            return result;
+                        }
+                    }
                 }
             }
             if (!candidate.hit) {
@@ -336,6 +356,17 @@ WorldStepResult stepWorld(const WorldStepInput& input) {
                 ignoredAtCurrentTime.insert(result.players[selectedIndex].id);
             }
             continue;
+        }
+
+        if (earliest == 0.0 &&
+            (selected.normalResponse.applied || selected.frictionResponse.applied) &&
+            (ignoredPlaneAtCurrentTime || !ignoredAtCurrentTime.empty())) {
+            // A response at the same simulation time can change the relative
+            // velocity of a contact that was previously ignored as separating.
+            // Its earlier separation proof is no longer valid; do not advance
+            // while skipping that contact.
+            result.status = WorldStepStatus::UncertainCCD;
+            return result;
         }
         if (processedContacts >= input.maxContactIterations) {
             result.status = WorldStepStatus::ContactIterationLimitReached;

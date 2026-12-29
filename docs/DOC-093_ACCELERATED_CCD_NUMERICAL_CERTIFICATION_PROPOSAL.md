@@ -1,9 +1,9 @@
 # DOC-093 — Đề xuất kiểm chứng số học cho accelerated CCD
 
 - **Mã tài liệu:** DOC-093
-- **Phiên bản:** 0.1.0
-- **Ngày:** 2026-12-22
-- **Trạng thái:** APPROVED FOR IMPLEMENTATION — PHASE 1 IN REVIEW; RUNTIME CCD CHƯA THAY ĐỔI
+- **Phiên bản:** 0.1.4
+- **Ngày:** 2026-12-23
+- **Trạng thái:** APPROVED FOR IMPLEMENTATION — PHASE 1 UNDER REVIEW; CCD RUNTIME CANDIDATE IN PR #7/#20; NOT PRODUCTION CERTIFIED
 - **Tài liệu liên quan:** DOC-089, DOC-092, DEC-028
 
 ## 1. Mục tiêu
@@ -16,7 +16,7 @@ Nâng accelerated sphere-plane và sphere-translating-capsule CCD từ bộ gi�
 
 Đây là mục tiêu thiết kế/kiểm chứng, không phải tuyên bố rằng có thể chứng minh mọi phần cứng/compiler nếu chưa khóa môi trường số học.
 
-## 2. Phát hiện từ implementation hiện tại
+## 2. Baseline implementation tại thời điểm đề xuất (2026-12-22)
 
 Review mã `AcceleratedCapsuleCCD.cpp` xác nhận:
 - Đa thức được lưu bằng `long double`; nghiệm được phân đoạn qua nghiệm đạo hàm, kiểm tra critical point và bisection.
@@ -26,6 +26,14 @@ Review mã `AcceleratedCapsuleCCD.cpp` xác nhận:
 - Kiểm thử hiện có bao phủ một số trường hợp tiếp tuyến, tiny acceleration và tọa độ dịch lớn; chưa có ma trận adversarial scale, projection transition, near-degenerate capsule và cross-platform numeric contract.
 
 Không kết luận implementation hiện tại chắc chắn sai ở mọi trường hợp; kết luận là nó chưa có bảo đảm số học tương ứng với yêu cầu production.
+
+### Trạng thái triển khai hiện tại — 2026-12-23
+
+- PR #7 là nhánh implementation DOC-093 nền; PR #20 là stacked fix dựa trên head của PR #7. Cả hai vẫn Draft/chưa merge; `main` không bị thay đổi.
+- Runtime candidate hiện có interval arithmetic, root isolation primitives, typed accelerated plane/capsule CCD và World-Step xử lý TOI bracket. Đây là implementation candidate, không còn đúng khi nói runtime CCD "chưa thay đổi".
+- CI #477 đã xác minh GCC/Clang/MSVC với 12/12 CTest suites mỗi môi trường; CI #482 xác minh World-Step linear zero-time overlap guard; CI #484 xác minh regression definite initial capsule overlap; CI #485 xác minh fixture accelerated-plane tangential overlap; CI #491 xác minh outward conversion TOI long double → double; CI #495 xác minh closest-point residual trong supporting-plane separation proof của capsule. Cả ba toolchain đều pass 12/12 CTest suites trong các run tương ứng.
+- Các cổng chưa đóng: region-wise capsule proof chưa tích hợp đầy đủ; contact geometry/normal của capsule chưa có interval enclosure; tangency/near-degenerate có thể trả Uncertain; resting-contact/manifold chưa hoàn thành; differential oracle độ chính xác cao và empirical gameplay validation còn mở.
+- CI pass không thay thế chứng minh số học, đánh giá độc lập hoặc nghiệm thu gameplay. Không coi DOC-093/PR #7/#20 là production-ready.
 
 ## 3. Đề xuất hợp đồng kết quả
 
@@ -281,3 +289,118 @@ Acceptance tests before replacing the current solver:
 - Differential/property tests compare against a high-precision reference; disagreement is never silently converted to `NoHit`.
 
 This is a design/audit update, not an implementation claim. The existing solver remains active; no root-isolation integration or certification gate is claimed complete.
+
+
+## CHG-107 — Prevent unresolved initial capsule overlap from becoming NoHit
+
+- Source audit found that the initial-touch branch could return NoHit when the initial clearance interval contained zero, without first proving its lower bound was non-negative. A slightly penetrating initial configuration could therefore be confused with a rounded touching state when outward acceleration pointed away from the capsule.
+- Tightened the supporting-plane shortcut: it is now eligible only when initial.lower >= 0, in addition to exact zero relative velocity and a strictly positive lower bound for radial acceleration. An interval that may include penetration remains Uncertain unless the existing strict-overlap test proves Hit.
+- Added a regression using a point capsule whose radius is 2^-65; the represented geometry is initially penetrating, while the clearance enclosure can straddle zero on common IEEE-754 implementations. The test forbids NoHit and requires Hit at time zero or fail-closed Uncertain.
+- Validation: GitHub Actions run #477 (run ID `51231387930`) completed SUCCESS on GCC, Clang and Windows/MSVC; Build and all 12/12 CTest suites passed on each toolchain for code/test head `2504d23a9748fb7b86b2ca59d5aee76ed264d0cb`. Later documentation-only updates do not change the tested source or tests. This is CI evidence, not a proof of full numerical certification.
+
+
+## CHG-110 — Cross-platform precision-aware near-tangent outcomes
+
+- Cross-platform CI exposed that MSVC implements `long double` with the same precision as `double`, while the tested GCC/Clang runners provide wider `long double`. The interval root brackets for selected shallow near-tangent secants can therefore be certified as narrow `Hit` on wider-precision targets but remain unresolved on MSVC.
+- Preserve the safety contract rather than weakening interval bounds: the double-width platform must return `Uncertain`, never `NoHit`, for these cases. Regression tests now assert `Hit` only when `long double` has more precision than `double`, and assert fail-closed `Uncertain` otherwise. Scale-invariance tests retain the same platform-specific status contract.
+- The MSVC behavior is a supported conservative limitation, not equivalent feature coverage. Improving narrow near-tangent certification on double-width `long double` remains an optimization/research gate; do not silently promote `Uncertain` to `Hit` or `NoHit`.
+- GitHub Actions run #477 passed GCC, Clang and MSVC Build plus 12/12 CTest suites per toolchain on code/test head `2504d23a9748fb7b86b2ca59d5aee76ed264d0cb`.
+
+
+## CHG-111 — World-Step fails closed on linear zero-time tangential capsule overlap
+
+- Source audit of the linear (zero-acceleration) World-Step path found that an initial capsule overlap with no normal/friction impulse was added to the ignore set without proving separation. A tangential or stationary pair could therefore be ignored and the simulation advanced through an unresolved persistent overlap.
+- Added a zero-time linear capsule guard: when no impulse is applied, relative normal speed must be strictly positive before the contact can be ignored. Otherwise World-Step returns `UncertainCCD` without consuming time. The accelerated capsule path retains its stricter velocity/acceleration guard; the static-plane path already had the corresponding zero-time guard.
+- Added explicit World-Step regressions for linear capsule and linear plane tangential overlap, alongside accelerated capsule/plane cases. Updated unrelated impact/remainder/iteration fixtures to use elastic separation so those tests do not depend on unsupported resting-contact behavior.
+- GitHub Actions run #482 (run ID `51232136218`) completed SUCCESS on GCC, Clang and Windows/MSVC; Build and all 12/12 CTest suites passed per toolchain for source/test head `f4d5fcf260849d448c337db07821d31adf843ed2`.
+- This closes the identified zero-time linear capsule ignore path, not general resting-contact support. Persistent resting contact/manifold solving remains a separate open DOC-094 gate.
+
+
+## CHG-112 — Xác nhận definite initial capsule penetration và accelerated plane test path
+
+- Added a direct capsule CCD regression proving that definite initial penetration returns `Hit` at time zero with positive penetration, even when velocity and acceleration point outward. This complements the unresolved sub-ULP penetration regression, which must never become `NoHit`.
+- Corrected the accelerated plane tangential-overlap test fixture to use non-zero tangential acceleration; the linear plane test remains separate. This ensures both paths are actually exercised rather than relying on a test name.
+- GitHub Actions run #485 (run ID `51232473264`) completed SUCCESS on GCC, Clang and Windows/MSVC; all 12/12 CTest suites passed on each toolchain for source/test head `da14fd05ae7e918ac029e8ddf90833a011e56e5d`.
+
+
+## CHG-113 — Bảo toàn TOI enclosure khi chuyển từ long double sang double
+
+- Root isolation returns TOI endpoints in `long double`, while the public CCD result stores `double`. A plain `static_cast<double>` uses round-to-nearest and can move a lower endpoint upward or an upper endpoint downward, shrinking the certified bracket.
+- Added `roundDownToDouble` / `roundUpToDouble` to the interval arithmetic primitives. The helpers adjust only when the nearest double lies inward and fail closed when a finite outward representation is unavailable.
+- Applied directed endpoint conversion in both `CertifiedPlaneCCD.cpp` and `CertifiedCapsuleCCD.cpp`; added unit tests for positive/negative values between double representables, exact double-width `long double`, NaN/infinity and range limits.
+- GitHub Actions run #491 (run ID `51233043365`) completed SUCCESS on GCC, Clang and Windows/MSVC; all 12/12 CTest suites passed per toolchain for source/test head `04aaf67935266c989147d7f5e9514f288cc27eee`.
+
+
+## CHG-114 — Dùng closest-point residual trong supporting-plane proof của capsule
+
+- The initial separating-acceleration shortcut previously dotted acceleration with `relativeStart` measured from capsule segment start. For a sphere whose closest point lies inside the cylinder body, that vector includes an axial component and is not the capsule radial normal; axial acceleration could incorrectly dominate an inward radial component.
+- Factored the interval projection clamp and closest-point residual calculation into shared helpers used by both clearance evaluation and the initial supporting-plane proof. The proof now uses the residual from the closest point on the segment, with outward interval bounds.
+- Added a regression with initial cylinder-body touch, positive axial acceleration and inward radial acceleration; it must remain `Uncertain`, never `NoHit`.
+- GitHub Actions run #495 (run ID `51233665861`) completed SUCCESS on GCC, Clang and Windows/MSVC; all 12/12 CTest suites passed per toolchain for source/test head `b9bb1e1b499cf442de0e7e84202c1c59a6c3559e`.
+
+
+## CHG-115 — Correct near-unit plane-normal geometry (2026-12-23)
+
+- Audit found that the typed accelerated plane query accepted normals within a `1e-6` length tolerance but computed sphere clearance as `n·x - d - r`, omitting the actual `|n|` factor. For accepted non-unit normals this could misclassify a shallow initial penetration as `NoHit` and return a non-unit contact normal.
+- Updated the certified plane query to enclose `|n|` with interval arithmetic and evaluate clearance as `n·x - d - r|n|`. Initial penetration is converted back to physical distance conservatively; contact normals are normalized and contact points are projected using the original plane equation.
+- Updated World-Step's accelerated resting-contact precheck to use physical signed distance rather than the unnormalized plane equation, preventing a near-unit normal from inventing an initial resting contact.
+- Added regressions for a near-unit normal hiding a real initial penetration and for World-Step falsely rejecting a separated ball.
+- Validation is pending for the new source/test head. This change does not close plane-normal contract, contact-geometry enclosure, capsule region-proof, or resting-contact certification gates.
+
+
+## 2026-12-23 Audit Addendum — Physical TOI and response-error propagation
+
+### Status
+
+This addendum records a required certification gate. The normalized TOI bracket-width limit is not a physical position- or velocity-error guarantee. World-Step currently consumes the bracket midpoint for impact-state integration and response evaluation. A certified root bracket alone does not certify those downstream quantities.
+
+### Physical-time and trajectory enclosure
+
+For a normalized TOI bracket `[u_-,u_+]` over a remaining physical duration `T > 0`, define
+
+- `t_- = T u_-`, `t_+ = T u_+`;
+- `t_m = (t_- + t_+)/2`;
+- `h = (t_+ - t_-)/2 = T (u_+ - u_-)/2`.
+
+For constant acceleration, with velocity `v_m` at `t_m`, every point on the trajectory within the bracket differs from the midpoint trajectory position by at most
+
+```
+B_position = ||v_m|| h + 0.5 ||a|| h^2
+B_velocity = ||a|| h
+```
+
+These are mathematical bounds on the variation caused by TOI uncertainty only. A certifying implementation must enclose the norms and products with outward-rounded arithmetic, reject overflow/non-finite results, and separately account for input representation and trajectory-evaluation rounding. For a translating capsule, use relative velocity `v_ball(t_m) - v_capsule` and relative acceleration `a_ball`; for a static plane, use the ball trajectory.
+
+The bound must be evaluated in physical units. It must not be replaced by a fixed normalized-width threshold. Extreme velocity, acceleration, duration, or coordinate scale can make a narrow normalized bracket physically inadequate.
+
+### Downstream contact and response obligations
+
+1. **Impact state:** enclose position and velocity over the entire physical TOI bracket, not only at its midpoint.
+2. **Plane contact:** enclose the contact point from the impact-position enclosure and the plane support geometry. The plane normal may be fixed, but this does not remove position uncertainty.
+3. **Capsule contact:** enclose closest-point projection and radial residual. Prove the active endpoint-A, cylinder-body, or endpoint-B region throughout the bracket; if the region can switch, return `UncertainCCD` until a sound piecewise enclosure is available. A midpoint normal is not a certified normal.
+4. **Impulse:** propagate interval enclosures for impact velocities, contact normal, inverse masses, restitution, and friction through the normal and friction response formulas. If a denominator, clamp branch, or friction regime cannot be proven, return `UncertainCCD`.
+5. **Post-impact integration:** propagate the post-impact velocity enclosure through the unconsumed physical time. Do not claim a certified post-impact state from a point-valued impulse.
+6. **Collision ordering:** retain the existing disjoint-bracket ordering rule. Overlapping non-identical brackets remain unordered and must fail closed; midpoint sorting is prohibited.
+
+### Acceptance policy still required
+
+A physical tolerance policy must be specified before a finite physical bound can be accepted by World-Step. The policy must state, with units and scope, allowable position, velocity, contact-geometry, and response uncertainty, including whether limits are absolute, relative to body scale, or both. No arbitrary tolerance is introduced by this audit addendum. Until such a policy and the corresponding interval propagation are implemented and tested, a narrow normalized TOI bracket must not be described as full impact-state or response certification.
+
+### Required adversarial verification
+
+- Hold geometry and normalized bracket width fixed while scaling velocity and duration so physical position uncertainty changes by many orders of magnitude.
+- Vary acceleration independently to exercise the quadratic term in `B_position` and the velocity term in `B_velocity`.
+- Compare interval enclosures against an independent high-precision trajectory/contact oracle.
+- Verify that every oracle impact state lies inside the reported position/velocity enclosure.
+- Verify that unresolved physical tolerances, overflow, region switching, and response-branch ambiguity produce `UncertainCCD`, never `NoHit` or an unqualified point response.
+- Preserve deterministic results and the existing fail-closed collision-ordering contract across GCC, Clang, and MSVC.
+
+**Classification:** open certification gap, not a reproduced regression defect. This addendum is documentation of proof obligations only; it does not claim that physical TOI bounds, interval contact geometry, interval impulse response, or post-impact error propagation have been implemented.
+
+### Phase 6 — physical TOI uncertainty-bound primitive (2026-12-23; CI #565 PASS)
+
+- Added `PhysicalToiErrorBounds` and interval norm helpers in `IntervalKinematics.h`. The position-magnitude enclosure follows `||v_m|| h + 0.5 ||a|| h²`; the velocity-magnitude enclosure follows `||a|| h`, where `h` is the non-negative half-width of the TOI bracket.
+- All intermediate magnitude and bound calculations use interval operations with outward bounds. Invalid/non-finite time widths, unsupported floating-point environments and arithmetic failures fail closed (no bound is reported).
+- Added analytic and interval-sign regression tests, including rejection of negative and non-finite half-widths.
+- GitHub Actions run #565 SUCCESS on exact HEAD `3eba560e0acbdc35a8eafaebf82a6b6df5c0710e`: GCC, Clang and Windows/MSVC all passed Configure, Build and Test.
+- **Critical limitation:** this is a tested enclosure primitive only. It is not yet wired into WorldStep event scheduling, impact-state integration, contact geometry or CollisionResponse. Existing midpoint-based runtime evaluation therefore remains an open correctness gap. Do not claim physical TOI uncertainty propagation is complete or production-certified.

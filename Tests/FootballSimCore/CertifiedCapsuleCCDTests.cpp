@@ -2,6 +2,7 @@
 
 #include <cmath>
 #include <iostream>
+#include <limits>
 #include <string_view>
 
 using namespace footballsim;
@@ -36,15 +37,21 @@ void testCylinderBodyImpactReturnsBracket() {
 
 void testEndCapImpactReturnsBracket() {
     const CapsuleCollider capsule{{0.0, 0.0, 0.0}, {0.0, 0.0, 1.0}, 0.25};
+    // The center is beyond endpoint B, so the entire impact bracket is inside
+    // the cap region rather than exactly on the cap/body feature boundary.
     const auto result = queryCertifiedAcceleratedSphereAgainstTranslatingCapsule(
-        {2.0, 0.0, 1.0}, {-3.7, 0.0, 0.0}, {}, 1.0, 0.25,
+        {2.0, 0.0, 1.3}, {-3.7, 0.0, 0.0}, {}, 1.0, 0.25,
         capsule, {});
+    constexpr double expected = 1.6 / 3.7;
     expect(result.status == CCDQueryStatus::Hit && result.hit.has_value(),
-        "end-cap impact returns typed Hit");
+        "interior end-cap impact returns typed Hit");
     if (result.hit) {
-        expect(result.hit->timeLowerFraction <= (1.5 / 3.7) &&
-               result.hit->timeUpperFraction >= (1.5 / 3.7),
+        expect(result.hit->timeLowerFraction <= expected &&
+               result.hit->timeUpperFraction >= expected,
             "end-cap impact bracket encloses analytic time");
+        expect(std::abs(result.hit->contact.point.x - 0.2) < 1e-8 &&
+               std::abs(result.hit->contact.point.z - 1.15) < 1e-8,
+            "end-cap contact geometry lies on the spherical cap");
     }
 }
 
@@ -86,6 +93,53 @@ void testTangencyAndInitialTouchFailClosed() {
         "initial touch without contact-state proof is Uncertain");
 }
 
+void testInitialTouchWithAxialAccelerationCannotProveRadialSeparation() {
+    const CapsuleCollider capsule{{0.0, -1.0, 0.0}, {0.0, 1.0, 0.0}, 0.25};
+    const auto result = queryCertifiedAcceleratedSphereAgainstTranslatingCapsule(
+        {0.5, 0.0, 0.0}, {}, {-0.1, 1.0, 0.0},
+        1.0, 0.25, capsule, {});
+    expect(result.status == CCDQueryStatus::Uncertain && !result.hit,
+        "axial acceleration cannot hide inward radial acceleration at initial capsule touch");
+}
+
+void testDefiniteInitialOverlapReturnsTimeZeroHit() {
+    const CapsuleCollider capsule{{0.0, 0.0, -1.0}, {0.0, 0.0, 1.0}, 0.25};
+    const auto result = queryCertifiedAcceleratedSphereAgainstTranslatingCapsule(
+        {0.4, 0.0, 0.0}, {1.0, 0.0, 0.0}, {1.0, 0.0, 0.0},
+        1.0, 0.25, capsule, {});
+    expect(result.status == CCDQueryStatus::Hit && result.hit.has_value(),
+        "definite initial capsule penetration is a certified Hit even while separating");
+    if (result.hit) {
+        expect(result.hit->timeLowerFraction == 0.0 &&
+               result.hit->timeUpperFraction == 0.0,
+            "definite initial capsule penetration is reported at time zero");
+        expect(result.hit->contact.penetration > 0.0,
+            "definite initial capsule Hit carries positive penetration");
+    }
+}
+
+void testUnresolvedInitialOverlapCannotBecomeNoHit() {
+    // The exact represented geometry is initially penetrating by 2^-65:
+    // 0.5 < 0.5 + capsule.radius. That increment is below half an ULP at
+    // 0.5 for common long-double/double implementations, so outward interval
+    // arithmetic can legitimately produce a clearance enclosure containing 0.
+    // Outward acceleration must not convert that unresolved overlap into NoHit.
+    const CapsuleCollider pointCapsule{
+        {0.0, 0.0, 0.0}, {0.0, 0.0, 0.0}, std::ldexp(1.0, -65)};
+    const auto result = queryCertifiedAcceleratedSphereAgainstTranslatingCapsule(
+        {0.5, 0.0, 0.0}, {}, {1.0, 0.0, 0.0}, 1.0, 0.5,
+        pointCapsule, {});
+    expect(result.status == CCDQueryStatus::Hit ||
+           result.status == CCDQueryStatus::Uncertain,
+        "unresolved initial penetration is never certified NoHit");
+    if (result.status == CCDQueryStatus::Hit) {
+        expect(result.hit.has_value() &&
+               result.hit->timeLowerFraction == 0.0 &&
+               result.hit->timeUpperFraction == 0.0,
+            "proven initial penetration is reported at time zero");
+    }
+}
+
 void testStartCapProjectionBoundary() {
     const CapsuleCollider capsule{{0.0, 0.0, 0.0}, {0.0, 0.0, 1.0}, 0.25};
     const auto result = queryCertifiedAcceleratedSphereAgainstTranslatingCapsule(
@@ -99,6 +153,25 @@ void testStartCapProjectionBoundary() {
                result.hit->timeUpperFraction >= (1.5 / 3.7),
             "start-cap boundary hit bracket encloses analytic time");
     }
+}
+
+void testProjectionRegionSwitchAtImpactFailsClosed() {
+    const CapsuleCollider capsule{{0.0, 0.0, 0.0}, {0.0, 0.0, 1.0}, 0.25};
+    constexpr double impactTime = 1.5 / 3.7;
+
+    const auto capATransition = queryCertifiedAcceleratedSphereAgainstTranslatingCapsule(
+        {2.0, 0.0, -impactTime}, {-3.7, 0.0, 1.0}, {}, 1.0, 0.25,
+        capsule, {});
+    expect(capATransition.status == CCDQueryStatus::Uncertain &&
+           !capATransition.hit,
+        "impact bracket crossing cap-A/body projection boundary fails closed");
+
+    const auto capBTransition = queryCertifiedAcceleratedSphereAgainstTranslatingCapsule(
+        {2.0, 0.0, 1.0 - impactTime}, {-3.7, 0.0, 1.0}, {}, 1.0, 0.25,
+        capsule, {});
+    expect(capBTransition.status == CCDQueryStatus::Uncertain &&
+           !capBTransition.hit,
+        "impact bracket crossing body/cap-B projection boundary fails closed");
 }
 
 void testNearDegenerateSegmentFailsClosed() {
@@ -151,12 +224,18 @@ void testNearTangentSecantReturnsEarliestBracket() {
                   << static_cast<int>(result.status)
                   << ", hasHit=" << (result.hit.has_value() ? "true" : "false") << '\n';
     }
-    expect(result.status == CCDQueryStatus::Hit && result.hit.has_value(),
-        "near-tangent capsule secant returns a certified Hit");
-    if (result.hit) {
-        expect(result.hit->timeLowerFraction <= expected &&
-               result.hit->timeUpperFraction >= expected,
-            "near-tangent capsule bracket encloses the earlier analytic root");
+    if constexpr (std::numeric_limits<long double>::digits >
+                  std::numeric_limits<double>::digits) {
+        expect(result.status == CCDQueryStatus::Hit && result.hit.has_value(),
+            "extended precision certifies the near-tangent capsule secant as Hit");
+        if (result.hit) {
+            expect(result.hit->timeLowerFraction <= expected &&
+                   result.hit->timeUpperFraction >= expected,
+                "near-tangent capsule bracket encloses the earlier analytic root");
+        }
+    } else {
+        expect(result.status == CCDQueryStatus::Uncertain && !result.hit,
+            "double-width long double fails closed for an unresolved near-tangent capsule secant");
     }
 }
 
@@ -168,14 +247,20 @@ void testNearTangentSecantScaleInvariance() {
         const auto result = queryCertifiedAcceleratedSphereAgainstTranslatingCapsule(
             {1.499999 * scale, 0.0, 0.0}, {-4.0 * scale, 0.0, 0.0},
             {8.0 * scale, 0.0, 0.0}, 1.0, 0.25 * scale, capsule, {});
-        expect(result.status == CCDQueryStatus::Hit && result.hit.has_value(),
-            "near-tangent secant remains a certified Hit across scales");
-        if (result.hit) {
-            expect(result.hit->timeLowerFraction <= expected &&
-                   result.hit->timeUpperFraction >= expected,
-                "scaled near-tangent secant bracket encloses the earliest analytic root");
-            expect(result.hit->timeUpperFraction - result.hit->timeLowerFraction <= 1.0e-12,
-                "scaled near-tangent secant bracket respects the width bound");
+        if constexpr (std::numeric_limits<long double>::digits >
+                      std::numeric_limits<double>::digits) {
+            expect(result.status == CCDQueryStatus::Hit && result.hit.has_value(),
+                "extended precision certifies near-tangent secants across scales");
+            if (result.hit) {
+                expect(result.hit->timeLowerFraction <= expected &&
+                       result.hit->timeUpperFraction >= expected,
+                    "scaled near-tangent secant bracket encloses the earliest analytic root");
+                expect(result.hit->timeUpperFraction - result.hit->timeLowerFraction <= 1.0e-12,
+                    "scaled near-tangent secant bracket respects the width bound");
+            }
+        } else {
+            expect(result.status == CCDQueryStatus::Uncertain && !result.hit,
+                "double-width long double fails closed for unresolved near-tangent secants across scales");
         }
     }
 }
@@ -279,7 +364,11 @@ int main() {
     testCapsuleTranslationIsIncluded();
     testSeparatedTrajectoryReturnsNoHit();
     testTangencyAndInitialTouchFailClosed();
+    testInitialTouchWithAxialAccelerationCannotProveRadialSeparation();
+    testDefiniteInitialOverlapReturnsTimeZeroHit();
+    testUnresolvedInitialOverlapCannotBecomeNoHit();
     testStartCapProjectionBoundary();
+    testProjectionRegionSwitchAtImpactFailsClosed();
     testNearDegenerateSegmentFailsClosed();
     testTranslatedSceneKeepsClassification();
     testNearTangentMissReturnsCertifiedNoHit();
