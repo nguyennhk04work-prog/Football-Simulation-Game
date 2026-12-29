@@ -8069,4 +8069,4 @@ A new inventory report was committed to the Project Control branch. No PR was me
 - **PR #134** merged to `main` with Session 02 and Session 04 handoff documents; **PR #127/#131** closed as superseded after preserving their exact documents.
 - **PR #135** merged into the Project Control branch with Session 07 handoff; **PR #129** closed as superseded after preserving its exact document.
 - **PR #32** closed unmerged as superseded; comment `8178583759`. Its eight-file 2026-12-23 snapshot was reviewed; stale counts/SHAs and obsolete approval workflow make wholesale merge unsafe. Original branch/history is retained.
-- Current Project Control branch HEAD after these updates: `5b036abceb60dbd91c1f7f1e2fcb50c6497f1911`; Master Handoff blob fetch-back verified as `c6faf76b976b9f74c1ebf34959c16c61a2cd6fec`.
+- Project Control branch HEAD at the PR #112 integration snapshot: `40a6fde0f895da4eaa6901a08211d53cfc9e5994`; Master Handoff blob fetch-back verified as `7a4352454e6ae2a044a02ee3835d9462aad16290`. PR #112 then squash-merged this snapshot into `main` as `7c8ba7d9fd5b856bf49e8dac222ad2bb411c24ae`.
