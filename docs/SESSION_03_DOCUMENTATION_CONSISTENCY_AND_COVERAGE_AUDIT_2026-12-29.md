@@ -201,3 +201,24 @@ A cross-check between the Referee Decision & Acceptance Specification, the Detai
 The Referee coverage table has been corrected to SUB-001..009 and VAR-001..013. The VAR row now explicitly distinguishes base VAR cases 001..010 from supplemental cases 011..013, whose applicability depends on competition options and effective rules. This is a traceability range correction only; it does not assert that all VAR options are enabled in every competition or that any scenario has passed.
 
 The Detailed Match Rules Acceptance total remains 75 scenarios. A heading-level recount across its 12 scenario groups confirms 75 unique scenario headings; the earlier 75 total was not changed. The correction therefore concerns the two stale cross-document range references, not the scenario count.
+
+
+## 8F. Assertion observability and verdict-completeness review
+
+A focused static review compared the fixture/evidence standard (S03-DOC-013) with representative acceptance suites EDI-001..012, EVT-001..012, XSYS-001..012 and the state-transition oracle matrix (S03-DOC-018).
+
+Findings:
+- The package already defines the major evidence families, before/after state checks, authority/causality/provenance requirements, negative outcomes and suite-level verdict vocabulary.
+- EDI/EVT/XSYS cases commonly state Stimulus/Setup, Expected, Forbidden and/or Evidence/Telemetry. This is a useful design basis but does not consistently spell out a separately evaluable PASS condition, FAIL condition, BLOCKED condition and INCONCLUSIVE condition for each individual assertion.
+- The state-transition oracle matrix defines allowed deltas, protected dimensions and evidence intent, but its rows are logical oracles rather than executable assertion records tied to concrete observation paths.
+- The existing fixture checklist is strongest at evidence-family coverage; it does not by itself guarantee that every mandatory assertion has an observable oracle and explicit verdict rule.
+
+S03-DOC-013 §6A now adds a proposed assertion-completeness gate: one record per assertion, explicit applicability/preconditions/stimulus/authority/oracle/observation/evidence pointer, PASS/FAIL/BLOCKED/INCONCLUSIVE conditions, dependency scope, and conjunctive scenario verdict rules.
+
+Scope and limitations:
+1. This is a static design review and a proposed documentation gate, not a completed row-by-row certification of all 36 EDI/EVT/XSYS cases or every RULE/FMR/AI scenario.
+2. Existing cases must be audited against §6A before they are labelled assertion-complete; no test has been executed or passed by this change.
+3. Concrete observation paths and authoritative state fields remain dependent on Session 02 contracts; ruleset applicability remains dependent on Session 04; Player DNA and identity semantics on Session 05; consumer reconciliation on Session 07.
+4. Where those dependencies are unresolved, the assertion may be design-specified but must remain BLOCKED for cross-system acceptance.
+
+Result: **independent documentation improvement completed; full assertion-by-assertion conformance audit remains open.** No physical schema, implementation, CI, Unreal build, runtime or acceptance claim is made.
