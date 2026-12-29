@@ -8326,3 +8326,14 @@ The following PRs were merged only into their declared intermediate feature bran
 - Test coverage includes roster/team validation, deterministic backlog draining, player command motion, gravity/clock advancement, possession acquisition/first-touch event, subnormal positive inverse mass, invalid possession owner, duplicate/unknown player commands and invalid elapsed/input values.
 - This remains a foundational runtime slice, not a complete football simulation: player-player collision, tactical AI, football rules, goals and finite pitch boundaries are explicitly outside scope. Clock/backlog extreme-boundary behavior, multi-substep event sequencing and later-reimpact/collision coverage remain candidates for further hardening. Prototype possession thresholds/mass are not approved gameplay calibration.
 - Standalone C++ CI does not establish gameplay calibration, full simulation acceptance, Unreal build/runtime or product acceptance. Unreal technical HOLD remains absolute; no Unreal build, Play, runtime test, or Unreal source/project/config modification was performed. Career remains DEFERRED.
+
+
+## 302. MatchRuntime resting-ball support fix integrated (2026-12-29)
+
+- PR #167 selectively ported the resting-ground-support correction onto current `main`, without importing unrelated CCD/numerical changes from the older combined proposal.
+- Exact PR head: `3a5f5ed3fe7e83a3921cf40ba5d4c1c89c7379d4`. Exact-head C++ Simulation Core workflow run **52502396930 SUCCESS**: Ubuntu/GCC Configure, Build and Test PASS; Ubuntu/Clang Configure, Build and Test PASS; Windows/MSVC Configure, Build and Test PASS.
+- PR #167 was squash-merged to `main` as `58c49ebc1f6a74951c83c5f49ec8224d536c987b`; GitHub confirmed merged=true. The live `main` ref was fetched and confirmed at this merge commit.
+- The implementation detects a ball at ground support with near-zero vertical velocity and suppresses inward gravity only while that support condition holds. Gravity resumes when the ball leaves support. A regression test advances consecutive fixed steps and verifies the match clock continues.
+- The change does not add a persistent-contact solver; it is a narrow MatchRuntime guard for the currently supported static ground plane. Further physical-contact modeling and calibration remain separate work.
+- PR #54 remains open/unmerged as a whole. Its remaining CCD/Collision/WorldStep changes must be reviewed and selectively rebuilt; no wholesale merge is authorized by this closeout.
+- Unreal technical HOLD remains absolute; no Unreal build, Play, runtime test, or Unreal source/project/config modification was performed. Career remains DEFERRED.
