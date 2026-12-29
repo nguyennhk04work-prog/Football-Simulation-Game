@@ -11,12 +11,12 @@ SPEC.loader.exec_module(CATALOG)
 
 
 class ArtworkCatalogTests(unittest.TestCase):
-    def write_asset(self, root, asset_id, subject_id, status="candidate", variant="variant-a", file_exists=True):
-        folder = root / "inbox" / asset_id
+    def write_asset(self, root, asset_id, subject_id, status="candidate", variant="variant-a", file_exists=True, revision=1, folder_name=None):
+        folder = root / "inbox" / (folder_name or asset_id)
         folder.mkdir(parents=True)
         if file_exists:
             (folder / "master.jpg").write_bytes(b"image")
-        metadata = {"assetId": asset_id, "revision": 1, "assetKind": "player_photo",
+        metadata = {"assetId": asset_id, "revision": revision, "assetKind": "player_photo",
                     "subject": {"subjectType": "player", "subjectId": subject_id,
                                 "seasonProfileId": "profile-a", "cardVariantId": variant},
                     "status": status, "file": {"path": (folder / "master.jpg").relative_to(root).as_posix()},
@@ -53,6 +53,38 @@ class ArtworkCatalogTests(unittest.TestCase):
             self.write_asset(root, "asset-a", "player-1", status="imported", file_exists=False)
             result = CATALOG.resolve_artwork(CATALOG.build_catalog(root), "player-1", "profile-a", "variant-a")
             self.assertEqual(result["state"], "unavailable")
+
+    def test_catalog_indexes_multiple_revisions_and_resolver_chooses_latest(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            self.write_asset(root, "asset-a", "player-1", status="approved_for_prototype",
+                             revision=1, folder_name="asset-a-r1")
+            self.write_asset(root, "asset-a", "player-1", status="approved_for_prototype",
+                             revision=2, folder_name="asset-a-r2")
+            catalog = CATALOG.build_catalog(root)
+            self.assertEqual(catalog["assetCount"], 2)
+            result = CATALOG.resolve_artwork(catalog, "player-1", "profile-a", "variant-a")
+            self.assertEqual(result["state"], "available")
+            self.assertEqual(result["asset"]["revision"], 2)
+
+    def test_catalog_rejects_duplicate_asset_revision_pair(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            self.write_asset(root, "asset-a", "player-1", revision=1, folder_name="copy-a")
+            self.write_asset(root, "asset-a", "player-1", revision=1, folder_name="copy-b")
+            catalog = CATALOG.build_catalog(root)
+            self.assertEqual(catalog["assetCount"], 1)
+            self.assertEqual(catalog["errorCount"], 1)
+            self.assertIn("duplicate assetId/revision", catalog["errors"][0]["error"])
+
+    def test_catalog_rejects_invalid_revision(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            self.write_asset(root, "asset-a", "player-1", revision=0)
+            catalog = CATALOG.build_catalog(root)
+            self.assertEqual(catalog["assetCount"], 0)
+            self.assertEqual(catalog["errorCount"], 1)
+            self.assertIn("revision must be a positive integer", catalog["errors"][0]["error"])
 
 
 if __name__ == "__main__":
