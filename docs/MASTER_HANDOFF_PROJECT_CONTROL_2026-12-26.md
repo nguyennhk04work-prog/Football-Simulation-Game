@@ -8414,3 +8414,12 @@ The following PRs were merged only into their declared intermediate feature bran
 - PR #97 (DOC-118 MyClub Offline currency) and #98 (DOC-119 Reward Framework) remain DRAFT proposals. DEC-029's approved game-mode scope does not approve economy rules, reward amounts, currencies, pacing or sinks/sources.
 - PR #36 is a stale docs-only handoff stack on `feature/match-simulation-tick`, without exact-head CI. It is not merged into main; unique historical material should only be migrated if a concrete gap in the current Master Handoff is demonstrated.
 - These are deliberate holds, not completed work. Re-evaluate only against the current main decision register, current branch heads, dependency graph and exact-head validation. Career remains DEFERRED; Unreal HOLD remains absolute.
+
+
+## 309. PR #36 historical handoff snapshot superseded and closed (2026-12-29)
+
+- PR #36 was a docs-only stack: 7 files, 108 commits, based on the old `feature/match-simulation-tick` branch at `a7cc29c9c31b8f6480c9bdaa3272a116906f8e1f`; head `4d61857890f002e901caa001462e4a73ee17a6b5`. It had no exact-head PR workflow run.
+- The PR contains dated 2026-12-23 addenda and a large project handoff snapshot. Its historic PR #34/#35/#37–#51 status statements are stale and must not be used as current GitHub state.
+- Current GitHub re-fetch confirms PR #34 merged to main; PR #35 and PR #37–#51 are merged into their declared feature branches, not thereby proven to be fully integrated into current main. PR #50 and #51 are closed/merged on their feature stack; the branch-specific feature chain remains distinct from the current-main MatchRuntime foundation.
+- The canonical active project-control record remains this Master Handoff on `main`. PR #36 was closed unmerged on 2026-12-29 to prevent a stale snapshot from being merged into the old feature branch. The historical branch/commit/PR record is preserved; no source implementation was discarded and no history rewrite occurred.
+- The separate PR #61 attempt to restore the broader runtime on current main remains under Unreal HOLD; this closeout does not authorize any Unreal source/project/config or runtime work.
