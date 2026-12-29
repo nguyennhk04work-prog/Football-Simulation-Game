@@ -7132,3 +7132,32 @@ Review DOC-107 field names, requiredness, evidence-channel semantics and applica
 
 ### Operational note
 For future GitHub writes on this repository, verify the target branch head immediately after every create/update operation. If the contents API wrapper does not honor its branch parameter, use an explicit tree → commit → update-ref sequence with expected-head protection. Never infer successful branch placement from a returned commit SHA alone.
+
+
+---
+
+## 246. Session 05 — DOC-107 consistency and migration readiness audit (2026-12-29, UTC+7)
+
+**Status: PROPOSED ENGINEERING AUDIT — CONTRACT OWNER REVIEW REQUIRED — NOT APPROVED.**
+
+- Re-fetched the current project-control branch and re-read DOC-107, DOC-106, DOC-073 v0.1.9, v0.5.0 draft schema, v0.5.0 semantic validator and current DEF_01/ATTACK_05 draft test structure.
+- Created `docs/DOC-108_AUD002_DEF01_V051_CONTRACT_CONSISTENCY_MIGRATION_AUDIT.md`.
+- Recorded ten consistency/migration findings:
+  1. actor-view interval ↔ cue relationship/cardinality unspecified;
+  2. actor-available onset must be distinguished from world existence, source recording and actual player detection;
+  3. evidence channel needs typed reference namespace and authoritative timestamp/provenance;
+  4. cue response-window start relation to actor-available onset unspecified;
+  5. detection/cutoff/state truth table incomplete;
+  6. CLOSED window alone does not establish domain-valid NOT_DETECTED;
+  7. cue/non-cue identity collision must respect typed identifier namespaces;
+  8. non-cue exposure ↔ actor-view interval relation unspecified;
+  9. shared actor-cognition extension applicability to ATTACK_05 unresolved;
+  10. v0.5.0 migration cannot infer actor availability, closure, interval boundaries or evidence roles.
+- Added a field-by-field compatibility matrix and a safe non-lossy migration policy. Default is no automatic migration; original v0.5.0 artifacts remain immutable.
+- Separated structural checks that can be implemented after field-contract freeze from domain judgments that must remain disabled/deferred.
+- No schema, validator, fixture, production CLI, registry, denominator, scoring, OVR/G10 or runtime file changed.
+- DOC-108 blob SHA: `4d35d5077bbe6cc4a27e7ed7537642568ed54201`.
+- DOC-108 commit: `d6a773bb15fffff1f6ead25529eab13d03bdadde`.
+
+### Next step
+Wait for contract-owner resolution of DOC-107/DOC-108 C1–C9 and explicit acceptance of the no-automatic-migration default. After the field dictionary is frozen, implement only structural v0.5.1 draft schema/validator/tests in isolated paths. DEF_01 remains BLOCKED; v0.5.0 and production v0.4.0 remain unchanged.
