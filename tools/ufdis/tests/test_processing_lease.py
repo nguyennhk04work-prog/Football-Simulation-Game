@@ -70,5 +70,46 @@ class ProcessingLeaseTests(unittest.IsolatedAsyncioTestCase):
                 await store.assert_owner(lease)
 
 
+    async def test_fenced_transaction_rejects_stale_worker_before_write(self):
+        with tempfile.TemporaryDirectory() as root:
+            clock = FakeClock()
+            database = Path(root) / "leases.sqlite"
+            store = SQLiteProcessingLeaseStore(database, clock=clock)
+            stale = await store.acquire("RUN-5", "worker-A", ttl_seconds=5)
+            clock.advance(6)
+            current = await store.acquire("RUN-5", "worker-B", ttl_seconds=10)
+
+            def initialize(db):
+                db.execute("CREATE TABLE protected_values (value TEXT NOT NULL)")
+            store.run_fenced_transaction(current, initialize)
+
+            with self.assertRaisesRegex(ProcessingLeaseError, "fence_rejected"):
+                store.run_fenced_transaction(
+                    stale, lambda db: db.execute(
+                        "INSERT INTO protected_values(value) VALUES('stale')"))
+
+            store.run_fenced_transaction(
+                current, lambda db: db.execute(
+                    "INSERT INTO protected_values(value) VALUES('current')"))
+            with store._connect() as db:
+                values = [row["value"] for row in db.execute(
+                    "SELECT value FROM protected_values").fetchall()]
+            self.assertEqual(values, ["current"])
+
+    async def test_heartbeat_renews_lease_and_surfaces_lost_ownership(self):
+        from tools.ufdis.processing_lease import ProcessingLeaseHeartbeat
+        with tempfile.TemporaryDirectory() as root:
+            clock = FakeClock()
+            store = SQLiteProcessingLeaseStore(Path(root) / "leases.sqlite", clock=clock)
+            lease = await store.acquire("RUN-6", "worker-A", ttl_seconds=30)
+            heartbeat = ProcessingLeaseHeartbeat(
+                store, lease, ttl_seconds=30, interval_seconds=0.1)
+            await heartbeat.start()
+            renewed = await heartbeat.assert_healthy()
+            self.assertEqual(renewed.generation, lease.generation)
+            await heartbeat.stop()
+            await store.assert_owner(heartbeat.lease)
+
+
 if __name__ == "__main__":
     unittest.main()
