@@ -146,9 +146,118 @@ EDI-001..012 are **PROPOSED / NOT RUN**. They do not define transport-level exac
 **Status: PROPOSED — FOR CROSS-SESSION REVIEW.**
 
 
+
 ## 8A. Event delivery, ordering and correction assertion records (logical, proposed)
 
-All 0 cases are normalized below into independent assertion records. Source scenario intent and references are retained. BLOCKED/INCONCLUSIVE are verdict states, not test outcomes. All remain PROPOSED / NOT RUN.
+All 12 cases are normalized below into independent assertion records. Source scenario intent and references are retained. BLOCKED/INCONCLUSIVE are verdict states, not test outcomes. All remain PROPOSED / NOT RUN.
+
+### EDI-001 — Duplicate observation
+- **Fixture/setup:** Controlled consumer/evidence fixture for EDI-001; establish the duplicate, delay, reorder, gap, stale-state, correction, concurrency or replay condition described by the source stimulus.
+- **Stimulus:** Not specified in the source case; owner clarification required.
+- **PASS:** Not specified in the source case; owner clarification required.
+- **FAIL:** Not specified in the source case; owner clarification required.
+- **Evidence:** Original assertion references: Not specified in the source case; owner clarification required.; capture logical event identity/lineage, consumer observation/application, and authoritative before/after state as applicable.
+- **BLOCKED:** Session 02 event/state/clock/replay contract, Session 04 ruleset provenance, or Session 07 consumer contract required by this case is unresolved; record the exact owner dependency.
+- **INCONCLUSIVE:** identity/lineage, causal ordering, consumer application, pre/post authoritative state or required source evidence cannot be reconstructed.
+
+### EDI-002 — Duplicate authoritative notification
+- **Fixture/setup:** Controlled consumer/evidence fixture for EDI-002; establish the duplicate, delay, reorder, gap, stale-state, correction, concurrency or replay condition described by the source stimulus.
+- **Stimulus:** Not specified in the source case; owner clarification required.
+- **PASS:** Not specified in the source case; owner clarification required.
+- **FAIL:** Not specified in the source case; owner clarification required.
+- **Evidence:** Original assertion references: Not specified in the source case; owner clarification required.; capture logical event identity/lineage, consumer observation/application, and authoritative before/after state as applicable.
+- **BLOCKED:** Session 02 event/state/clock/replay contract, Session 04 ruleset provenance, or Session 07 consumer contract required by this case is unresolved; record the exact owner dependency.
+- **INCONCLUSIVE:** identity/lineage, causal ordering, consumer application, pre/post authoritative state or required source evidence cannot be reconstructed.
+
+### EDI-003 — Delayed evidence with historical reference moment
+- **Fixture/setup:** Controlled consumer/evidence fixture for EDI-003; establish the duplicate, delay, reorder, gap, stale-state, correction, concurrency or replay condition described by the source stimulus.
+- **Stimulus:** Not specified in the source case; owner clarification required.
+- **PASS:** Not specified in the source case; owner clarification required.
+- **FAIL:** Not specified in the source case; owner clarification required.
+- **Evidence:** Original assertion references: Not specified in the source case; owner clarification required.; capture logical event identity/lineage, consumer observation/application, and authoritative before/after state as applicable.
+- **BLOCKED:** Session 02 event/state/clock/replay contract, Session 04 ruleset provenance, or Session 07 consumer contract required by this case is unresolved; record the exact owner dependency.
+- **INCONCLUSIVE:** identity/lineage, causal ordering, consumer application, pre/post authoritative state or required source evidence cannot be reconstructed.
+
+### EDI-004 — Reordered consumer notifications
+- **Fixture/setup:** Controlled consumer/evidence fixture for EDI-004; establish the duplicate, delay, reorder, gap, stale-state, correction, concurrency or replay condition described by the source stimulus.
+- **Stimulus:** Not specified in the source case; owner clarification required.
+- **PASS:** Not specified in the source case; owner clarification required.
+- **FAIL:** Not specified in the source case; owner clarification required.
+- **Evidence:** Original assertion references: Not specified in the source case; owner clarification required.; capture logical event identity/lineage, consumer observation/application, and authoritative before/after state as applicable.
+- **BLOCKED:** Session 02 event/state/clock/replay contract, Session 04 ruleset provenance, or Session 07 consumer contract required by this case is unresolved; record the exact owner dependency.
+- **INCONCLUSIVE:** identity/lineage, causal ordering, consumer application, pre/post authoritative state or required source evidence cannot be reconstructed.
+
+### EDI-005 — Missing predecessor / event gap
+- **Fixture/setup:** Controlled consumer/evidence fixture for EDI-005; establish the duplicate, delay, reorder, gap, stale-state, correction, concurrency or replay condition described by the source stimulus.
+- **Stimulus:** Not specified in the source case; owner clarification required.
+- **PASS:** Not specified in the source case; owner clarification required.
+- **FAIL:** Not specified in the source case; owner clarification required.
+- **Evidence:** Original assertion references: Not specified in the source case; owner clarification required.; capture logical event identity/lineage, consumer observation/application, and authoritative before/after state as applicable.
+- **BLOCKED:** Session 02 event/state/clock/replay contract, Session 04 ruleset provenance, or Session 07 consumer contract required by this case is unresolved; record the exact owner dependency.
+- **INCONCLUSIVE:** identity/lineage, causal ordering, consumer application, pre/post authoritative state or required source evidence cannot be reconstructed.
+
+### EDI-006 — Stale consumer snapshot
+- **Fixture/setup:** Controlled consumer/evidence fixture for EDI-006; establish the duplicate, delay, reorder, gap, stale-state, correction, concurrency or replay condition described by the source stimulus.
+- **Stimulus:** Not specified in the source case; owner clarification required.
+- **PASS:** Not specified in the source case; owner clarification required.
+- **FAIL:** Not specified in the source case; owner clarification required.
+- **Evidence:** Original assertion references: Not specified in the source case; owner clarification required.; capture logical event identity/lineage, consumer observation/application, and authoritative before/after state as applicable.
+- **BLOCKED:** Session 02 event/state/clock/replay contract, Session 04 ruleset provenance, or Session 07 consumer contract required by this case is unresolved; record the exact owner dependency.
+- **INCONCLUSIVE:** identity/lineage, causal ordering, consumer application, pre/post authoritative state or required source evidence cannot be reconstructed.
+
+### EDI-007 — Correction after downstream application
+- **Fixture/setup:** Controlled consumer/evidence fixture for EDI-007; establish the duplicate, delay, reorder, gap, stale-state, correction, concurrency or replay condition described by the source stimulus.
+- **Stimulus:** Not specified in the source case; owner clarification required.
+- **PASS:** Not specified in the source case; owner clarification required.
+- **FAIL:** Not specified in the source case; owner clarification required.
+- **Evidence:** Original assertion references: Not specified in the source case; owner clarification required.; capture logical event identity/lineage, consumer observation/application, and authoritative before/after state as applicable.
+- **BLOCKED:** Session 02 event/state/clock/replay contract, Session 04 ruleset provenance, or Session 07 consumer contract required by this case is unresolved; record the exact owner dependency.
+- **INCONCLUSIVE:** identity/lineage, causal ordering, consumer application, pre/post authoritative state or required source evidence cannot be reconstructed.
+
+### EDI-008 — Correction arrives before original notification
+- **Fixture/setup:** Controlled consumer/evidence fixture for EDI-008; establish the duplicate, delay, reorder, gap, stale-state, correction, concurrency or replay condition described by the source stimulus.
+- **Stimulus:** Not specified in the source case; owner clarification required.
+- **PASS:** Not specified in the source case; owner clarification required.
+- **FAIL:** Not specified in the source case; owner clarification required.
+- **Evidence:** Original assertion references: Not specified in the source case; owner clarification required.; capture logical event identity/lineage, consumer observation/application, and authoritative before/after state as applicable.
+- **BLOCKED:** Session 02 event/state/clock/replay contract, Session 04 ruleset provenance, or Session 07 consumer contract required by this case is unresolved; record the exact owner dependency.
+- **INCONCLUSIVE:** identity/lineage, causal ordering, consumer application, pre/post authoritative state or required source evidence cannot be reconstructed.
+
+### EDI-009 — Concurrent incidents at a period boundary
+- **Fixture/setup:** Controlled consumer/evidence fixture for EDI-009; establish the duplicate, delay, reorder, gap, stale-state, correction, concurrency or replay condition described by the source stimulus.
+- **Stimulus:** Not specified in the source case; owner clarification required.
+- **PASS:** Not specified in the source case; owner clarification required.
+- **FAIL:** Not specified in the source case; owner clarification required.
+- **Evidence:** Original assertion references: Not specified in the source case; owner clarification required.; capture logical event identity/lineage, consumer observation/application, and authoritative before/after state as applicable.
+- **BLOCKED:** Session 02 event/state/clock/replay contract, Session 04 ruleset provenance, or Session 07 consumer contract required by this case is unresolved; record the exact owner dependency.
+- **INCONCLUSIVE:** identity/lineage, causal ordering, consumer application, pre/post authoritative state or required source evidence cannot be reconstructed.
+
+### EDI-010 — Concurrent incidents involving same actors/ball
+- **Fixture/setup:** Controlled consumer/evidence fixture for EDI-010; establish the duplicate, delay, reorder, gap, stale-state, correction, concurrency or replay condition described by the source stimulus.
+- **Stimulus:** Not specified in the source case; owner clarification required.
+- **PASS:** Not specified in the source case; owner clarification required.
+- **FAIL:** Not specified in the source case; owner clarification required.
+- **Evidence:** Original assertion references: Not specified in the source case; owner clarification required.; capture logical event identity/lineage, consumer observation/application, and authoritative before/after state as applicable.
+- **BLOCKED:** Session 02 event/state/clock/replay contract, Session 04 ruleset provenance, or Session 07 consumer contract required by this case is unresolved; record the exact owner dependency.
+- **INCONCLUSIVE:** identity/lineage, causal ordering, consumer application, pre/post authoritative state or required source evidence cannot be reconstructed.
+
+### EDI-011 — Replay after duplicate/delay/reorder
+- **Fixture/setup:** Controlled consumer/evidence fixture for EDI-011; establish the duplicate, delay, reorder, gap, stale-state, correction, concurrency or replay condition described by the source stimulus.
+- **Stimulus:** Not specified in the source case; owner clarification required.
+- **PASS:** Not specified in the source case; owner clarification required.
+- **FAIL:** Not specified in the source case; owner clarification required.
+- **Evidence:** Original assertion references: Not specified in the source case; owner clarification required.; capture logical event identity/lineage, consumer observation/application, and authoritative before/after state as applicable.
+- **BLOCKED:** Session 02 event/state/clock/replay contract, Session 04 ruleset provenance, or Session 07 consumer contract required by this case is unresolved; record the exact owner dependency.
+- **INCONCLUSIVE:** identity/lineage, causal ordering, consumer application, pre/post authoritative state or required source evidence cannot be reconstructed.
+
+### EDI-012 — Replay after correction and resynchronization
+- **Fixture/setup:** Controlled consumer/evidence fixture for EDI-012; establish the duplicate, delay, reorder, gap, stale-state, correction, concurrency or replay condition described by the source stimulus.
+- **Stimulus:** Not specified in the source case; owner clarification required.
+- **PASS:** Not specified in the source case; owner clarification required.
+- **FAIL:** Not specified in the source case; owner clarification required.
+- **Evidence:** Original assertion references: Not specified in the source case; owner clarification required.; capture logical event identity/lineage, consumer observation/application, and authoritative before/after state as applicable.
+- **BLOCKED:** Session 02 event/state/clock/replay contract, Session 04 ruleset provenance, or Session 07 consumer contract required by this case is unresolved; record the exact owner dependency.
+- **INCONCLUSIVE:** identity/lineage, causal ordering, consumer application, pre/post authoritative state or required source evidence cannot be reconstructed.
 
 ### EDI assertion verdict rules
 - PASS requires the expected behavior, all applicable evidence and no forbidden effect. FAIL records any forbidden behavior or inconsistent authoritative state. BLOCKED and INCONCLUSIVE must remain distinct.
