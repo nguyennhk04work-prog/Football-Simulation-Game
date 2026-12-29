@@ -1,0 +1,92 @@
+# Session 03 — Cross-document Consistency Audit & Session 01 Handoff
+
+- Date: 2026-12-29
+- Status: PROPOSED — FOR SESSION 01 REVIEW
+- Branch: `docs/session-03-referee-specification-draft-20261229`
+- Scope: Session 03 specialist documentation only
+- Canonical Project Control: unchanged
+
+## 1. Executive result
+
+The referee/match-rules acceptance package has been expanded and corrected against the IFAB 2026/27 material. This audit is a documentation consistency review, not implementation verification or owner approval.
+
+Current deliverables on this branch:
+1. `SESSION_03_REFEREE_DECISION_AND_ACCEPTANCE_SPEC_2026-12-29.md` — Referee Decision Specification v0.1.
+2. `SESSION_03_MATCH_RULES_DETAILED_ACCEPTANCE_2026-12-29.md` — Detailed Acceptance v0.2, 75 proposed scenario definitions.
+
+The two documents retain PROPOSED / NOT APPROVED status. No Unreal, runtime, CI, code or canonical Project Control changes are included.
+
+## 2. Consistency checks
+
+| Check | Result | Notes |
+|---|---|---|
+| Simulation authority | CONSISTENT | Match Rules/Referee decisions resolve through authoritative simulation; Presentation is a consumer only. |
+| Candidate vs confirmed | CONSISTENT | Candidate evidence is not itself a confirmed infringement, goal or state mutation. |
+| Evidence provenance | CONSISTENT | Decision trace retains evidence source, timing and rule/ruleset provenance. |
+| Match State ownership | DEPENDENCY OPEN | Physical ownership/event contracts require Session 02 review. |
+| Rule version/provenance | DEPENDENCY OPEN | Competition identity, effective date and overrides require Session 04. |
+| Player identity/availability | DEPENDENCY OPEN | Roster/player-data semantics require Session 05. |
+| Presentation consumption/correction | DEPENDENCY OPEN | Presentation-facing event and correction behavior requires Session 07. |
+| Competition-specific options | PROVISIONAL | VAR corner review and competition adjustments remain configuration-gated. |
+| Test status | NOT EXECUTED | All scenarios are test definitions only; no PASS claim. |
+
+## 3. IFAB 2026/27 corrections incorporated
+
+The acceptance draft was amended to include:
+- More complete 10-second substitution-exit consequences: outgoing player must still leave; substitute entry is delayed until the first stoppage after one minute of running time following restart; substitution cannot be cancelled or substitute changed; injury/safety exceptions and near-boundary treatment are represented.
+- Off-field injury assessment: player leaves and remains off for one minute of running time after play restarts; this is distinct from a substitution and must not corrupt substitution counts.
+- VAR option for a clearly incorrect corner award, only where the competition has opted in and review can be completed immediately without delaying the restart.
+- VAR review coverage for clearly incorrect second-yellow dismissals and mistaken identity.
+
+These are tied to IFAB 2026/27 effective-date rules. Competitions starting before 1 July 2026 may implement changes earlier; the actual competition ruleset remains the source of effective applicability.
+
+## 4. Scenario coverage
+
+The detailed acceptance document now contains 75 proposed scenarios across:
+- Match Clock: 6
+- Ball In/Out: 6
+- Cards: 8
+- Free Kicks: 6
+- Throw-ins: 6
+- Corner/Goal Kick: 8
+- Kick-off: 5
+- Substitution and injury exit/return: 9
+- Abandonment: 6
+- Referee Positioning: 6
+- Advantage: 6
+- VAR additions: 3
+
+Earlier OFF/FOU/GOAL/PEN/VAR scenario sets and interaction tests remain included as separate coverage families. The count of 75 refers to the detailed acceptance expansion table, not every scenario across every earlier document combined.
+
+## 5. Cross-session review status
+
+| Issue | Owner requested | Current GitHub state | Required next action |
+|---|---|---|---|
+| #114 Architecture contracts for Perception, Match AI and Referee | Session 02 | OPEN; no response/comments observed | Obtain authoritative ownership, event/clock/replay contracts and mark each answer by status/source. |
+| #115 Player DNA consumption boundaries across AI stages | Session 05 | OPEN; no response/comments observed | Obtain approved/proposed/unresolved DNA-to-stage mapping; preserve DEC-027 boundary. |
+
+Session 04, Session 07 and Session 01 dependencies remain open as listed in the detailed acceptance document.
+
+## 6. Known limits and risks
+
+1. The exact physical event names, payloads, ordering guarantees and state owners are not approved here.
+2. The referee evidence model does not set numeric spatial/temporal tolerances or perception coefficients.
+3. Ruleset-specific choices (VAR scope, competition format, substitution rules, abandonment/result policy) must not be treated as universal defaults.
+4. Some 2026/27 protocols need target-competition applicability review; this document is not a substitute for selecting the actual competition ruleset.
+5. No scenario has been run in an automated harness, CI, Unreal or runtime.
+6. A full event-catalog reconciliation is pending confirmation of the canonical/branch path for the Session 03 event specification. Do not invent a filename or treat an absent path as proof that the artifact does not exist elsewhere in the repository.
+
+## 7. Recommended Session 01 decision
+
+Request Session 01 to:
+- Review this package as specialist Draft material.
+- Confirm whether the 2026/27 rule baseline matches the project's intended competition model.
+- Assign/confirm the competition ruleset authority and effective-date policy.
+- Route Issues #114 and #115 to Sessions 02 and 05 for response.
+- Decide whether a formal review PR should be opened after the dependent workstreams respond.
+
+No merge to the canonical branch is requested by this document. No approval is implied.
+
+## 8. Status
+
+**PROPOSED — FOR SESSION 01 REVIEW.** The specialist package is documented on this draft branch. Canonical Project Control remains unchanged. Implementation and acceptance evidence are still outstanding.
