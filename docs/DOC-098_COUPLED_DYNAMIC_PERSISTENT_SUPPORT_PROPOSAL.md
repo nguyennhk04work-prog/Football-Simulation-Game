@@ -3,7 +3,7 @@
 - **Mã tài liệu:** DOC-098
 - **Phiên bản:** 0.1.0
 - **Ngày:** 2026-12-22
-- **Trạng thái:** ENGINEERING PROPOSAL — CHỜ PROJECT OWNER DUYỆT
+- **Trạng thái:** ĐÃ DUYỆT PHẠM VI — CHỜ IMPLEMENTATION VÀ VERIFICATION
 - **Phụ thuộc:** DOC-093, DOC-095, DOC-097, DEC-030
 
 ## 1. Mục tiêu
@@ -48,13 +48,9 @@ Với contact i có normal n_i từ capsule tới bóng và support multiplier �
 
 ## 5. Certified geometry cần mở rộng
 
-DOC-095 hiện chỉ mô hình capsule tịnh tiến đều. DOC-098 cần mở rộng enclosure để chấp nhận:
-- sphere initial velocity + external/support acceleration;
-- capsule initial velocity + external/support acceleration;
-- relative initial velocity và relative acceleration;
-- normalized interval [0,1] và caller-supplied point/normal/separation tolerances.
+DOC-095 primitive hiện mô hình sphere gia tốc không đổi so với capsule tịnh tiến đều. Phase đầu không cần thay đổi primitive: chuyển sang hệ quy chiếu tịnh tiến của từng capsule, dùng relative initial velocity và relative acceleration (ball acceleration trừ player acceleration), capsule velocity bằng zero và giữ nguyên hình học capsule tại đầu interval.
 
-Enclosure phải kiểm tra contact normal/point deviation và signed separation trên toàn proposed interval. Không dùng normal đầu interval như hằng số nếu deviation chưa được chứng nhận. Nếu một contact geometry không đạt, toàn manifold không commit.
+Enclosure phải kiểm tra contact normal/point deviation và signed separation trên toàn proposed interval. Không dùng normal đầu interval như hằng số nếu deviation chưa được chứng nhận. Nếu một contact geometry không đạt, toàn manifold không commit. Cách dùng relative frame này không mô hình capsule rotation hoặc angular response.
 
 ## 6. API/config candidate
 
@@ -90,7 +86,7 @@ Enclosure phải kiểm tra contact normal/point deviation và signed separation
 - **Gameplay semantics:** capsule translational acceleration chưa tương đương articulated body/foot contact; không được tuyên bố mô phỏng lực chân hoặc animation thực.
 - Không bao gồm friction, rolling, spin, Magnus, angular response, capsule rotation, positional correction, foot/leg rig mapping hoặc gameplay calibration.
 
-## 9. Nội dung cần Project Owner duyệt
+## 9. Quyết định Project Owner — 2026-12-22
 
 1. Chấp thuận mô hình coupled support acceleration với unilateral normal constraints và support multipliers không âm, cập nhật đồng thời ball + dynamic player.
 2. Chấp thuận bổ sung external acceleration do caller cung cấp cho player bodies; support acceleration không ghi đè external acceleration.
@@ -99,4 +95,29 @@ Enclosure phải kiểm tra contact normal/point deviation và signed separation
 5. Chấp thuận fail-closed cho effective inverse mass bằng 0, mixed plane/player support, geometry/solver uncertainty; không partial body/time commit.
 6. Chấp thuận dùng caller-supplied support interval, normal-speed threshold, geometry tolerances, residual tolerance và solver budget; không tự đặt defaults.
 
-**Lưu ý:** Duyệt DOC-098 chỉ cho phép triển khai proposal phase đầu; không đồng nghĩa dynamic player support đã được triển khai, kiểm thử hoặc nghiệm thu.
+**Quyết định:** Project Owner đã duyệt cả 6 nguyên tắc của DOC-098 ngày 2026-12-22. Cho phép triển khai phase đầu theo đúng giới hạn trên.
+
+**Ranh giới nghiệm thu:** Việc duyệt phạm vi không đồng nghĩa dynamic player support đã được triển khai, kiểm thử hoặc nghiệm thu. Runtime chỉ được bật sau khi coupled solver, relative-frame geometry certification, atomic World-Step commit, regression và CI GCC/Clang/MSVC đều đạt.
+
+## 10. Implementation phase 1 — standalone coupled support solver (2026-12-22)
+
+- Added `CoupledSupportConstraint`, `CoupledSupportAccelerationResult` and `solveCoupledSupportAcceleration()` to the C++ contact-manifold layer.
+- Implemented deterministic projected Gauss-Seidel over unilateral relative-normal-acceleration constraints. Each support multiplier is non-negative; the ball and target receive equal/opposite internal support-force contributions scaled by their inverse masses.
+- Contact features sharing `(targetKind, targetId)` share one target acceleration state. Conflicting inverse-mass or external-acceleration snapshots are rejected.
+- Caller-supplied external acceleration is retained for both ball and target; the solver does not mutate input bodies and does not integrate positions or velocities.
+- Added regression coverage for coupled dynamic response, preservation of external target acceleration, multiple features sharing one target, input permutation, zero effective inverse mass and inconsistent target snapshots.
+- **Not yet integrated into World-Step.** No runtime behavior changes; DOC-097 kinematic support remains the only enabled persistent player-support path.
+- Three-toolchain CI and World-Step integration/certified relative-frame interval gates remain pending. This phase is not yet accepted as runtime functionality.
+
+## 11. Implementation phase 2 — World-Step candidate integration (2026-12-22)
+
+- Added caller-supplied `WorldPlayerBody::externalAcceleration`; existing aggregate initializers remain source-compatible because the field is appended.
+- Replaced the player persistent-support adapter with the coupled support solver for initial touching contacts. The solver now updates ball and dynamic player acceleration together, including prescribed/kinematic targets as inverse-mass-zero cases.
+- Uses DOC-095 enclosure in each capsule's translating reference frame: relative velocity and relative acceleration are certified over the complete caller-bounded support interval with no capsule rotation.
+- Precomputes ball position/velocity, all player capsule translations and velocities before the atomic World-Step commit. Persistent support emits no impact event.
+- Added World-Step regressions for one dynamic player, caller-supplied player external acceleration, two dynamic players pressing the ball from opposite sides, and unsupported accelerated-player motion.
+- Accelerated player motion outside an initial certified support set returns `NumericalUncertainty`; it is not silently integrated or ignored because accelerated-target CCD is not part of this phase.
+- Mixed static-plane/player support remains fail-closed. Friction, angular response, capsule rotation, positional correction and articulated reaction remain out of scope.
+- The earlier CI run on commit `8391fd08c3f4b50d4e0e9dd226895d53a6d3f434` failed because the pre-update regression still expected dynamic-player support to be rejected. The test was replaced with the new approved behavior in a later commit; this historical failure is not evidence about the latest branch head.
+- GitHub Actions run [51104098923](https://github.com/nguyennhk04work-prog/Football-Simulation-Game/actions/runs/51104098923) SUCCESS on commit `b309246c9d7d4434ce742b584ac35901a8af1b69`: GCC, Clang and MSVC Build PASS; all 11/11 CTest suites PASS.
+- **Status:** implementation candidate; GCC/Clang/MSVC and 11/11 CTest PASS on run 51104098923. Not merged; gameplay calibration and the explicitly excluded physics features remain open.

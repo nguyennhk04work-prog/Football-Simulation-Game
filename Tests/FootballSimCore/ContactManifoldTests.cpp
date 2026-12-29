@@ -426,6 +426,97 @@ void testInvalidAndZeroBudgetInputsFailClosed() {
     expect(noBudget.status == ManifoldSolveStatus::InvalidInput,
            "zero solver budget is rejected");
 }
+
+void testCoupledSupportAppliesEqualAndOppositeAcceleration() {
+    CoupledSupportConstraint contact{
+        ManifoldTargetKind::PlayerCapsule, 31U, 0U,
+        ContactGeometry{{1.0, 0.0, 0.0}, {}, 0.0},
+        CollisionBodyState{{}, 1.0}, {}};
+    const auto result = solveCoupledSupportAcceleration(
+        CollisionBodyState{{}, 1.0}, {-10.0, 0.0, 0.0},
+        {contact}, 16U, 1e-10);
+    expect(result.status == ManifoldSolveStatus::Converged,
+           "single dynamic support constraint converges");
+    expect(result.targetAccelerations.size() == 1U &&
+               close(result.ballAcceleration.x, -5.0) &&
+               close(result.targetAccelerations[0].x, -5.0),
+           "support acceleration is coupled across ball and dynamic player");
+    expect(result.accumulatedSupportMultipliers.size() == 1U &&
+               close(result.accumulatedSupportMultipliers[0], 5.0),
+           "coupled support reports its non-negative multiplier");
+    const double ballMomentumRate = result.ballAcceleration.x / 1.0;
+    const double playerMomentumRate = result.targetAccelerations[0].x / 1.0;
+    expect(close(ballMomentumRate + playerMomentumRate, -10.0),
+           "internal support contributions cancel while external ball acceleration remains");
+    expect(close(result.ballAcceleration.x - result.targetAccelerations[0].x, 0.0),
+           "coupled support satisfies unilateral relative-normal acceleration");
+}
+
+void testCoupledSupportPreservesExternalTargetAcceleration() {
+    CoupledSupportConstraint contact{
+        ManifoldTargetKind::PlayerCapsule, 32U, 0U,
+        ContactGeometry{{1.0, 0.0, 0.0}, {}, 0.0},
+        CollisionBodyState{{}, 2.0}, {0.0, 0.0, 3.0}};
+    const auto result = solveCoupledSupportAcceleration(
+        CollisionBodyState{{}, 1.0}, {-9.0, 0.0, 0.0},
+        {contact}, 16U, 1e-10);
+    expect(result.status == ManifoldSolveStatus::Converged,
+           "coupled support with external target acceleration converges");
+    expect(result.targetAccelerations.size() == 1U &&
+               close(result.targetAccelerations[0].z, 3.0),
+           "support solve preserves caller-supplied tangential/external target acceleration");
+    expect(close(result.ballAcceleration.x - result.targetAccelerations[0].x, 0.0),
+           "coupled support cancels inward relative normal acceleration");
+}
+
+void testCoupledSupportIsPermutationInvariantAndSharesTargetState() {
+    CoupledSupportConstraint x{
+        ManifoldTargetKind::PlayerCapsule, 44U, 1U,
+        ContactGeometry{{1.0, 0.0, 0.0}, {}, 0.0},
+        CollisionBodyState{{}, 1.0}, {}};
+    CoupledSupportConstraint y{
+        ManifoldTargetKind::PlayerCapsule, 44U, 2U,
+        ContactGeometry{{0.0, 1.0, 0.0}, {}, 0.0},
+        CollisionBodyState{{}, 1.0}, {}};
+    const CollisionBodyState ball{{}, 1.0};
+    const Vec3 external{-4.0, -6.0, 0.0};
+    const auto forward = solveCoupledSupportAcceleration(ball, external, {x, y}, 32U, 1e-10);
+    const auto reverse = solveCoupledSupportAcceleration(ball, external, {y, x}, 32U, 1e-10);
+    expect(forward.status == ManifoldSolveStatus::Converged &&
+               reverse.status == ManifoldSolveStatus::Converged,
+           "multi-feature coupled support converges under either input order");
+    expect(forward.targetAccelerations.size() == 2U &&
+               reverse.targetAccelerations.size() == 2U &&
+               close(forward.ballAcceleration.x, reverse.ballAcceleration.x) &&
+               close(forward.ballAcceleration.y, reverse.ballAcceleration.y) &&
+               close(forward.targetAccelerations[0].x, reverse.targetAccelerations[1].x) &&
+               close(forward.targetAccelerations[0].y, reverse.targetAccelerations[1].y),
+           "shared target acceleration is deterministic and aligned with input features");
+}
+
+void testCoupledSupportRejectsNoEffectiveMassAndConflictingTargetState() {
+    CoupledSupportConstraint immovable{
+        ManifoldTargetKind::PlayerCapsule, 51U, 0U,
+        ContactGeometry{{1.0, 0.0, 0.0}, {}, 0.0},
+        CollisionBodyState{{}, 0.0}, {}};
+    const auto noMass = solveCoupledSupportAcceleration(
+        CollisionBodyState{{}, 0.0}, {-1.0, 0.0, 0.0},
+        {immovable}, 8U, 1e-10);
+    expect(noMass.status == ManifoldSolveStatus::NoEffectiveMass,
+           "coupled support rejects constraints with zero effective inverse mass");
+
+    auto first = immovable;
+    auto second = immovable;
+    first.featureId = 1U;
+    second.featureId = 2U;
+    second.targetExternalAcceleration = {0.0, 1.0, 0.0};
+    const auto inconsistent = solveCoupledSupportAcceleration(
+        CollisionBodyState{{}, 1.0}, {-1.0, 0.0, 0.0},
+        {first, second}, 8U, 1e-10);
+    expect(inconsistent.status == ManifoldSolveStatus::InvalidInput,
+           "features sharing a target must agree on external acceleration snapshot");
+}
+
 }  // namespace
 
 int main() {
@@ -455,6 +546,10 @@ int main() {
     testTOIHullWidthLimitFailsClosed();
     testSeparatedLaterTOIIsNotAddedToEarliestCluster();
     testDuplicateStableContactIdentityIsRejected();
+    testCoupledSupportAppliesEqualAndOppositeAcceleration();
+    testCoupledSupportPreservesExternalTargetAcceleration();
+    testCoupledSupportIsPermutationInvariantAndSharesTargetState();
+    testCoupledSupportRejectsNoEffectiveMassAndConflictingTargetState();
     if (failures != 0) return 1;
     std::cout << "Contact manifold: all tests passed\n";
     return 0;

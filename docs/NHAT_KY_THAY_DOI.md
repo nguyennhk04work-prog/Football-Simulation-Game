@@ -647,3 +647,16 @@
 - Đề xuất mở rộng certified geometry sang capsule translational acceleration và relative acceleration frame; atomic commit toàn bộ body state/time.
 - Friction, positional correction, angular response và articulated/animation reaction tiếp tục ngoài phạm vi.
 - DOC-098 đang chờ Project Owner duyệt; chưa có runtime implementation hoặc behavior change cho dynamic player support.
+
+
+## CHG-180 — DOC-098 approval and coupled dynamic support implementation candidate (2026-12-22)
+
+- Project Owner approved all six DOC-098 principles. Recorded approval in DOC-098; no change to main or merge of dependent PRs.
+- Created branch `feat/doc098-coupled-dynamic-support` and Draft PR #4 targeting `feat/doc094-resting-contact-manifold`.
+- Added deterministic coupled unilateral support-acceleration PGS. Ball and target receive equal/opposite internal support-force contributions scaled by inverse mass; contact features sharing a target identity share one acceleration state.
+- Added caller-supplied player external acceleration and integrated coupled persistent support into World-Step for initial certified contacts. Proposed intervals are certified in each capsule's translating frame; all body/time state is precomputed before atomic commit.
+- Added tests for dynamic-player reaction, player external acceleration, two players pressing the ball from opposite sides, target state consistency, input permutation, zero effective mass and unsupported accelerated-player motion.
+- Accelerated player motion outside an initial certified support set and mixed plane/player support remain fail-closed. No friction, capsule rotation, angular response, positional correction or articulated reaction.
+- CI run 51103493732 SUCCESS on solver-only commit `e1364e865f29741cf4f8655c7ba724db6d91fa3c` (GCC/Clang/MSVC). CI run for intermediate World-Step commit `5eaadb1b1f5de07304d24465c010beb99de822b7`: GCC and MSVC Build/Test SUCCESS; Clang was still running at last inspection. Latest multi-player test commit `b309246c9d7d4434ce742b584ac35901a8af1b69` GitHub Actions run 51104098923 SUCCESS on commit `b309246c9d7d4434ce742b584ac35901a8af1b69`: GCC, Clang and MSVC Build PASS; 11/11 CTest suites PASS.
+- An earlier run failed because an obsolete test still expected dynamic-player support to be rejected; the test was updated to assert the approved coupled behavior. That stale failure is superseded by later commits and is not the latest branch result.
+- PR #4 remains Draft and unmerged. Runtime acceptance awaits latest GCC/Clang/MSVC CI and review.

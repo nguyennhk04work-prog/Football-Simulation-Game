@@ -163,4 +163,37 @@ struct SupportAccelerationResult {
     double residualTolerance
 );
 
+
+struct CoupledSupportConstraint {
+    ManifoldTargetKind targetKind{ManifoldTargetKind::PlayerCapsule};
+    std::uint64_t targetId{};
+    std::uint32_t featureId{};
+    ContactGeometry contact{};
+    CollisionBodyState targetBody{};
+    Vec3 targetExternalAcceleration{};
+};
+
+struct CoupledSupportAccelerationResult {
+    ManifoldSolveStatus status{ManifoldSolveStatus::NumericalFailure};
+    Vec3 ballAcceleration{};
+    // One acceleration per input constraint, aligned with the input order.
+    std::vector<Vec3> targetAccelerations{};
+    // One non-negative support multiplier per input constraint.
+    std::vector<double> accumulatedSupportMultipliers{};
+    double maxConstraintResidual{};
+    std::size_t iterations{};
+};
+
+// Solves unilateral persistent support accelerations for one ball and N targets.
+// Internal support forces are applied to both sides using inverse mass. Contacts
+// sharing a target identity share one target acceleration state. No impulses,
+// friction, positional correction, or state mutation are performed.
+[[nodiscard]] CoupledSupportAccelerationResult solveCoupledSupportAcceleration(
+    const CollisionBodyState& ball,
+    const Vec3& ballExternalAcceleration,
+    const std::vector<CoupledSupportConstraint>& constraints,
+    std::size_t maxIterations,
+    double residualTolerance
+);
+
 }  // namespace footballsim

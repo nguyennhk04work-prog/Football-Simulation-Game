@@ -165,4 +165,4 @@ Các tài liệu DOC-017 đến DOC-043 là hồ sơ phân tích/kiểm thử b�
 
 | DOC-097 | DOC-097_CERTIFIED_PERSISTENT_CAPSULE_SUPPORT_PROPOSAL.md | Persistent support có chứng nhận cho bóng gia tốc với player capsules tịnh tiến prescribed; phase đầu chỉ inverseMass=0, không friction/dynamic support | 0.4.0 | PHASE 1 IMPLEMENTED CANDIDATE — CI GCC/CLANG/MSVC PASS (RUN 51101664533) |
 
-| DOC-098 | DOC-098_COUPLED_DYNAMIC_PERSISTENT_SUPPORT_PROPOSAL.md | Đề xuất coupled support acceleration cho bóng và cầu thủ động, có external acceleration, phản lực hai chiều và certified relative-acceleration geometry | 0.1.0 | ENGINEERING PROPOSAL — CHỜ PROJECT OWNER DUYỆT |
+| DOC-098 | DOC-098_COUPLED_DYNAMIC_PERSISTENT_SUPPORT_PROPOSAL.md | Coupled support acceleration cho bóng và cầu thủ động, external acceleration, phản lực hai chiều và certified relative-frame geometry | 0.1.0 | OWNER APPROVED — WORLD-STEP IMPLEMENTED CANDIDATE; CI RUN 51104098923 GCC/CLANG/MSVC + 11/11 CTEST PASS; PR #4 DRAFT |
