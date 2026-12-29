@@ -606,6 +606,68 @@ void testMatchSimulationBuildsPerceptionFromCommittedWorldAndTeamState() {
            "integrated perception rejects unknown observer IDs");
 }
 
+ 
+void testMatchSimulationAcquiresAndRetainsPossessionFromCommittedContact() {
+    MatchSimulationConfig config{};
+    config.match.halfDurationSeconds = 2.0;
+    config.restitution = 0.0;
+    config.frictionCoefficient = 0.0;
+    config.maxContactIterations = 8U;
+    config.ballPossession = BallPossessionConfig{0.2, 1.0, 0.5, 2.0, 0.0};
+
+    MatchSimulationInitialState initial{};
+    initial.ball = {{-1.0, 0.0, 0.0}, 0.25};
+    initial.ballBody = {{2.0, 0.0, 0.0}, 1.0};
+    initial.players = {
+        {10U, {{0.0, -0.5, 0.0}, {0.0, 0.5, 0.0}, 0.25},
+         {{}, 0.0}, {}, 7U}
+    };
+
+    MatchSimulation simulation(config, initial);
+    simulation.kickOff();
+    const auto acquisitionTick = simulation.tick(0.5);
+    expect(simulation.ballPossessionState().ownerPlayerId &&
+           *simulation.ballPossessionState().ownerPlayerId == 10U,
+           "committed ball-player contact acquires authoritative possession");
+    expect(simulation.ballPossessionState().ownerTeamId &&
+           *simulation.ballPossessionState().ownerTeamId == 7U,
+           "possession records authoritative player team ID");
+    expect(!acquisitionTick.possessionEvents.empty() &&
+           acquisitionTick.possessionEvents.back().transition == BallPossessionTransition::Acquired,
+           "tick exposes possession acquisition event");
+
+    const auto retentionTick = simulation.tick(0.1);
+    expect(simulation.ballPossessionState().ownerPlayerId &&
+           *simulation.ballPossessionState().ownerPlayerId == 10U,
+           "possession is retained while owner remains within control thresholds");
+    expect(!retentionTick.possessionEvents.empty() &&
+           retentionTick.possessionEvents.back().transition == BallPossessionTransition::Retained,
+           "tick exposes possession retention event");
+}
+
+void testMatchSimulationDoesNotAcquireFromProximityWithoutContact() {
+    MatchSimulationConfig config{};
+    config.match.halfDurationSeconds = 2.0;
+    config.restitution = 0.0;
+    config.frictionCoefficient = 0.0;
+    config.maxContactIterations = 8U;
+    config.ballPossession = BallPossessionConfig{0.5, 2.0, 0.8, 3.0, 0.0};
+
+    MatchSimulationInitialState initial{};
+    initial.ball = {{-0.7, 0.0, 0.0}, 0.2};
+    initial.ballBody = {{}, 1.0};
+    initial.players = {
+        {10U, {{0.0, -0.5, 0.0}, {0.0, 0.5, 0.0}, 0.2},
+         {{}, 0.0}, {}, 7U}
+    };
+
+    MatchSimulation simulation(config, initial);
+    simulation.kickOff();
+    (void)simulation.tick(0.1);
+    expect(!simulation.ballPossessionState().ownerPlayerId,
+           "nearby player without committed physical contact does not acquire possession");
+}
+
 int main() {
     testTickIntegratesWorldAndMatchClockTogether();
     testSecondHalfContinuesWorldAndMatchClock();
@@ -624,6 +686,8 @@ int main() {
     testControlledTickRejectsZeroWorkBudget();
     testControlledTickStopsWhenRemainingTimeCannotRepresentSubstepProgress();
     testMatchSimulationBuildsPerceptionFromCommittedWorldAndTeamState();
+    testMatchSimulationAcquiresAndRetainsPossessionFromCommittedContact();
+    testMatchSimulationDoesNotAcquireFromProximityWithoutContact();
     if (failures != 0) {
         std::cerr << failures << " test assertion(s) failed\n";
         return 1;
