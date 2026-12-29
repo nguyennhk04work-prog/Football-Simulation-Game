@@ -13,8 +13,16 @@ stage. It:
 6. releases the lease after durable transition to `review_pending`.
 
 On parse failure, it records `failed` only if the heartbeat still reports a healthy
-lease. A stale or expired worker cannot use the fenced repository or
-`LeaseFencedParseArtifactStore` to publish state.
+lease. If a worker is cancelled while synchronous parsing runs in a thread, the
+manager waits for that thread to exit before releasing its lease. This prevents an
+in-flight thread from continuing after a replacement worker acquires ownership.
+
+A replacement lease generation may take over a durable `parsing_running` state.
+The takeover is performed in the same `BEGIN IMMEDIATE` transaction that validates
+the new lease generation. A stale worker cannot transition lifecycle state or publish
+artifacts after takeover. If a crash happens after `review_pending` is committed but
+before lease release, a subsequent call returns the durable completed processing
+state rather than replaying parsing.
 
 ## Database requirement
 
@@ -38,5 +46,7 @@ This remains a single-host SQLite coordination design.
 ## Tests
 
 Synthetic tests cover heartbeat renewal during a slow parse, lease release after
-successful completion, and failure-state recording followed by a higher-generation
-replacement lease.
+successful completion, failure-state recording followed by a higher-generation
+replacement lease, cancellation while a worker thread is blocked, and a new lease
+generation taking over an interrupted `parsing_running` stage while rejecting the
+old worker.

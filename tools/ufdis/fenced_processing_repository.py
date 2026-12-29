@@ -42,11 +42,14 @@ class FencedProcessingRepository:
                     VALUES(?,'parsing_running','[]','{}',?,?)""",
                     (lease.run_id, now, now))
                 before = None
-            elif row["state"] == "failed":
+            elif row["state"] in {"failed", "parsing_running"}:
+                # A new lease generation may take over a worker that crashed
+                # while the durable lifecycle state was parsing_running. The
+                # fenced transaction proves this caller owns the current lease.
+                before = row["state"]
                 db.execute("""UPDATE ufdis_processing_lifecycle
-                    SET state='parsing_running',updated_at=? WHERE run_id=? AND state='failed'""",
-                    (now, lease.run_id))
-                before = "failed"
+                    SET state='parsing_running',updated_at=? WHERE run_id=? AND state=?""",
+                    (now, lease.run_id, before))
             else:
                 raise RuntimeError("processing_stage_already_in_progress")
             db.execute("""INSERT INTO ufdis_processing_lifecycle_events
