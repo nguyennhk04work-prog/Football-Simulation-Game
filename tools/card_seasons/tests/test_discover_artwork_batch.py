@@ -104,6 +104,17 @@ class ArtworkBatchTests(unittest.TestCase):
             import json
             self.assertEqual(json.loads(first.read_text())["run"], 1)
             self.assertEqual(json.loads(second.read_text())["run"], 2)
+            self.assertEqual(list(first.parent.glob(".*.tmp")), [])
+
+    def test_batch_report_publication_failure_leaves_no_partial_report(self):
+        from unittest.mock import patch
+        with tempfile.TemporaryDirectory() as tmp:
+            with patch.object(BATCH.os, "link", side_effect=OSError("simulated publish failure")):
+                with self.assertRaisesRegex(OSError, "simulated publish failure"):
+                    BATCH.write_batch_report(Path(tmp), {"run": "incomplete"})
+            report_dir = Path(tmp) / "reports"
+            self.assertEqual(list(report_dir.glob("batch_discovery_report_*.json")), [])
+            self.assertEqual(list(report_dir.glob(".*.tmp")), [])
 
 
 if __name__ == "__main__":
