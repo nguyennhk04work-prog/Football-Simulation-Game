@@ -268,11 +268,19 @@ void testAcceleratedWorldStepRespectsPlayerFiltersAndStableIds() {
            "accelerated curved-path collision respects mutual collision filters");
 
     WorldStepInput tied{1.0,{{-2.0,0.0,0.0},0.25},{{},1.0},{},
-                        {player(9,0.0,0.0),player(3,0.0,0.0)},0.0,0.0,1,42};
+                        {player(9,0.0,0.0),player(3,0.0,0.0)},1.0,0.0,1,42};
     tied.ballAcceleration={8.0,0.0,0.0};
     const auto tiedResult=stepWorld(tied);
     expect(tiedResult.events.size()==1U&&tiedResult.events.front().playerId==3U,
            "accelerated equal-time player contacts use stable ascending IDs");
+}
+
+void testAcceleratedInelasticImpactFailsFastOnUnsupportedRestingContact() {
+    WorldStepInput input{1.0,{{-2.0,0.0,0.0},0.25},{{},1.0},{},
+                         {player(1,0.0,0.0)},0.0,0.0,3,42};
+    input.ballAcceleration={8.0,0.0,0.0};
+    throws([&]{(void)stepWorld(input);},
+           "inelastic impact followed by inward acceleration fails explicitly until resting-contact solving is supported");
 }
 
 void testAcceleratedBallRejectsUnsupportedRestingContact() {
@@ -398,6 +406,7 @@ int main() {
     testAcceleratedWorldStepRespectsPlayerFiltersAndStableIds();
     testAcceleratedRestingPlayerContactFailsFastUnderInwardAcceleration();
     testAcceleratedTouchingBallCanAccelerateAwayFromPlayer();
+    testAcceleratedInelasticImpactFailsFastOnUnsupportedRestingContact();
     testAcceleratedBallRejectsUnsupportedRestingContact();
     testLinearOverlappingPlaneWithTangentialMotionFailsClosed();
     testTinyScaleLinearPlaneOverlapFailsClosed();
