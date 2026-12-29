@@ -8,7 +8,7 @@
 
 ## 1. Executive result and current deliverable inventory
 
-The Session 03 draft package now contains **18 registered Markdown deliverables**. It covers AI Perception/Team AI, gameplay event semantics, Referee and Match Rules, adversarial integrity, state traceability, failure/recovery, prototype verification, integrated XSYS scenarios, fixture/evidence standards, EDI/EVT event-integrity suites, Session 02 contract questions and cross-suite consolidation.
+The Session 03 draft package now contains **19 registered Markdown deliverables**. It covers AI Perception/Team AI, gameplay event semantics, Referee and Match Rules, adversarial integrity, state traceability, failure/recovery, prototype verification, integrated XSYS scenarios, fixture/evidence standards, EDI/EVT event-integrity suites, Session 02 contract questions and cross-suite consolidation.
 
 The current inventory is maintained in the Deliverable Index (S03-DOC-006). The additional crosswalk (S03-DOC-017) proposes:
 - S03-DOC-013 as the reusable fixture/evidence standard;
@@ -154,7 +154,7 @@ These are proposed Session 03 verification conventions. Project-wide triage prio
 
 ## 1K. Structured ID-marker and range scan
 
-The static documentation audit was extended beyond heading-only checks. A syntax-based scan of all 18 registered deliverables recognized 356 ID-marker occurrences across headings, table first cells and structured list items, representing 293 distinct ID strings. It expanded 111 range expressions while preserving each source family's digit width; every expanded member had a matching marker somewhere in the package.
+The static documentation audit was extended beyond heading-only checks. A syntax-based scan of the 18 registered deliverables at that historical checkpoint recognized 356 ID-marker occurrences across headings, table first cells and structured list items, representing 293 distinct ID strings. It expanded 111 range expressions while preserving each source family's digit width; every expanded member had a matching marker somewhere in the package.
 
 This does not establish 293 authoritative definitions or prove unique ownership: repeated markers include index, traceability and crosswalk references. The audit explicitly records this limitation and recommends a family-aware registry separating canonical definition locations from references and aliases. No ID was renamed, retired or reassigned. The updated static audit remains PROPOSED and does not claim semantic, CI, runtime or specialist acceptance.
 
@@ -278,7 +278,7 @@ A second pass against the current IFAB Law changes page incorporated the additio
 
 Session 03 added S03-DOC-019, mapping all 75 Match Rules scenario IDs in S03-DOC-004 to the official IFAB Laws of the Game 2026/27 Law/protocol family and applicability class. The source edition is effective 1 July 2026. The crosswalk separates baseline law, referee discretion, competition configuration, conditional format/modification, official positioning guidance, approved technology/VAR options and software integrity.
 
-A wording correction was also made to CARD-007 and ABN-003: Law 3's baseline is seven players; only IFAB-permitted category modifications and exact temporary exceptions may alter the operative treatment. Competition rules govern delegated match-result/forfeit consequences, not an arbitrary minimum-player slider. TI-005/CG-005 are gated on unfair/deliberate delay, and their exact countdown consequences are recorded.
+A wording correction was also made to CARD-007 and ABN-003: Law 3's baseline is seven players; only sourced IFAB-permitted category modifications may alter the player-number baseline. The Law 3 text does not state a blanket exception for temporary dismissal, delayed substitute entry or off-field injury; that interaction is explicitly unresolved pending authoritative interpretation. Competition rules govern delegated match-result/forfeit consequences, not an arbitrary minimum-player slider. TI-005/CG-005 are gated on unfair/deliberate delay, and their exact countdown consequences are recorded.
 
 This closes a documentation-level source-traceability task only. It does not approve the selected competition ruleset, legal interpretation, VAR deployment, implementation or runtime tests. All 75 cases and S03-DOC-019 remain PROPOSED / NOT RUN. Session 04 must confirm source/version/effective date and permitted options; Session 01 retains Project Control acceptance. No canonical branch change or Unreal test was performed.
 
@@ -286,3 +286,8 @@ This closes a documentation-level source-traceability task only. It does not app
 ## 1AD. Law 3 temporary protocol interaction kept unresolved
 
 The source crosswalk review confirmed the seven-player baseline and the specific deliberate-departure no-resume rule in IFAB 2026/27 Law 3. It did not find a blanket Law 3 exemption for temporary dismissal, delayed substitute entry or off-field injury. Session 03 therefore revised LAW26-27-013 to test the seven-player baseline and permitted category modifications while explicitly BLOCKING acceptance of any temporary-state exception until Session 04 supplies an authoritative interpretation/ruleset basis. No exception has been invented.
+
+
+## 1AE. Current package inventory verified
+
+A fresh fetch verified all 19/19 registered Session 03 deliverables exist on the draft branch. S03-DOC-019 contains 75/75 unique Match Rules scenario rows and its RULE mapping agrees with S03-DOC-018 §7.2. The historical 18-document/356-marker/293-ID scan remains a dated checkpoint and is not represented as a current 19-document count. Current verification is documentation-only; no implementation or test execution is claimed.
