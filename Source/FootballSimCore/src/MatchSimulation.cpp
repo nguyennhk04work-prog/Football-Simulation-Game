@@ -686,6 +686,65 @@ MatchPassExecutionResult MatchSimulation::executePass(
 }
 
 
+MatchShotExecutionResult MatchSimulation::executeShot(
+    std::uint64_t playerId,
+    const ShotExecutionConfig& executionConfig
+) {
+    if (!config_.ballPossession) {
+        throw std::logic_error("shooting requires configured possession tracking");
+    }
+    if (!ballPossession_.ownerPlayerId || *ballPossession_.ownerPlayerId != playerId) {
+        throw std::logic_error("shooting requires authoritative player possession");
+    }
+    if (!std::isfinite(executionConfig.impulseMagnitude) ||
+        executionConfig.impulseMagnitude < 0.0 ||
+        !std::isfinite(executionConfig.loftImpulse) ||
+        !std::isfinite(executionConfig.ballMass) ||
+        executionConfig.ballMass <= 0.0) {
+        throw std::invalid_argument("shot impulse calibration is invalid");
+    }
+
+    const auto shooter = std::find_if(
+        players_.begin(), players_.end(),
+        [&](const WorldPlayerBody& value) { return value.id == playerId; }
+    );
+    if (shooter == players_.end()) {
+        throw std::logic_error("possession owner is absent from the world");
+    }
+
+    // Team identity, shooter position and perception all come from the
+    // authoritative match state; callers provide calibration only.
+    const PlayerPerceptionSnapshot perception =
+        perceptionForPlayer(playerId, executionConfig.perception);
+    const auto target = selectShootingTarget(
+        executionConfig.selection, shooter->teamId,
+        planarPosition(shooter->capsule), perception);
+    if (!target) {
+        return {};
+    }
+
+    const double directionX = target->targetPosition.x - ball_.center.x;
+    const double directionY = target->targetPosition.y - ball_.center.y;
+    const double directionLength = std::hypot(directionX, directionY);
+    if (!std::isfinite(directionLength) || directionLength <= 0.0) {
+        throw std::invalid_argument("shot direction from ball to target is invalid");
+    }
+    const Vec3 strikeImpulse{
+        directionX / directionLength * executionConfig.impulseMagnitude,
+        directionY / directionLength * executionConfig.impulseMagnitude,
+        executionConfig.loftImpulse
+    };
+    if (!strikeImpulse.isFinite()) {
+        throw std::overflow_error("shot impulse is not representable");
+    }
+
+    // Kick is the existing physical strike primitive; shot targeting remains
+    // a distinct match-level operation without inventing another action type.
+    const BallActionExecutionResult action = executeBallAction(
+        playerId, BallActionType::Kick, strikeImpulse, executionConfig.ballMass, 0.0);
+    return {target, action};
+}
+
 BallActionExecutionResult MatchSimulation::executeBallAction(
     std::uint64_t playerId,
     BallActionType actionType,
