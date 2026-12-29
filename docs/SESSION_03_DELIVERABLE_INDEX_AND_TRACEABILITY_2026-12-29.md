@@ -32,14 +32,14 @@ Provide one navigation and traceability point for Session 03 deliverables. This 
 | S03-DOC-006 | `SESSION_03_DELIVERABLE_INDEX_AND_TRACEABILITY_2026-12-29.md` | This index | PROPOSED |
 | S03-DOC-007 | `SESSION_03_ADVERSARIAL_CROSS_SYSTEM_INTEGRITY_ACCEPTANCE_2026-12-29.md` | 10 AI adversarial + 6 action/team + 10 referee/match + 3 presentation isolation tests; 12 cross-system gates | PROPOSED |
 | S03-DOC-008 | `SESSION_03_MATCH_RULES_EVENT_STATE_TRACEABILITY_2026-12-29.md` | RULE-001..016 evidence/decision/event/state traceability and transition guards | PROPOSED |
-| S03-DOC-009 | `SESSION_03_FAILURE_MODE_AND_RECOVERY_SPEC_2026-12-29.md` | 30 failure modes, subsystem recovery policies, 16 recovery acceptance tests and unresolved operational parameters | PROPOSED |
+| S03-DOC-009 | `SESSION_03_FAILURE_MODE_AND_RECOVERY_SPEC_2026-12-29.md` | 30 failure modes with logical assertion records, subsystem recovery policies, 16 recovery acceptance tests and unresolved operational parameters | PROPOSED |
 | S03-DOC-010 | `SESSION_03_PROTOTYPE_VERIFICATION_AND_EVIDENCE_PLAN_2026-12-29.md` | V0–V5 verification levels, test suite mapping, evidence bundle, pass/fail semantics and prototype exit criteria | PROPOSED |
 | S03-DOC-011 | `SESSION_03_DOCUMENTATION_CONSISTENCY_AND_COVERAGE_AUDIT_2026-12-29.md` | Static review of deliverable inventory, scenario-ID uniqueness/counts, cross-document invariants and branch hygiene | PROPOSED |
-| S03-DOC-012 | `SESSION_03_CROSS_SYSTEM_INTERACTION_ACCEPTANCE_2026-12-29.md` | 12 integrated AI–Possession–Referee–Match State–Presentation interaction scenarios | PROPOSED |
+| S03-DOC-012 | `SESSION_03_CROSS_SYSTEM_INTERACTION_ACCEPTANCE_2026-12-29.md` | 12 integrated AI–Possession–Referee–Match State–Presentation scenarios with per-case assertion records | PROPOSED |
 | S03-DOC-013 | `SESSION_03_INTEGRATED_TEST_FIXTURE_AND_EVIDENCE_BUNDLE_STANDARD_2026-12-29.md` | Logical fixture manifest, execution phases, assertion catalogue and evidence bundle template | PROPOSED |
-| S03-DOC-014 | `SESSION_03_EVENT_DELIVERY_ORDERING_CORRECTION_ACCEPTANCE_2026-12-29.md` | 12 logical tests for duplicate, delayed, reordered, stale, concurrent and corrected event delivery/replay | PROPOSED |
-| S03-DOC-015 | `SESSION_03_INTEGRATED_TEST_FIXTURE_AND_EVENT_INTEGRITY_ACCEPTANCE_2026-12-29.md` | Supplemental before/after state assertions and integrated fixture/event integrity acceptance cases EVT-001..012 | PROPOSED |
-| S03-DOC-016 | `SESSION_03_SESSION_02_INTEGRATION_CONTRACT_REVIEW_CHECKLIST_2026-12-29.md` | 19 owner-review questions mapping Session 03 acceptance needs to Session 02 state, event, clock, replay and testability contracts | PROPOSED |
+| S03-DOC-014 | `SESSION_03_EVENT_DELIVERY_ORDERING_CORRECTION_ACCEPTANCE_2026-12-29.md` | 12 logical tests plus per-case assertion records for duplicate, delayed, reordered, stale, concurrent and corrected event delivery/replay | PROPOSED |
+| S03-DOC-015 | `SESSION_03_INTEGRATED_TEST_FIXTURE_AND_EVENT_INTEGRITY_ACCEPTANCE_2026-12-29.md` | Supplemental before/after state assertions and EVT-001..012 per-case integrated fixture/event integrity assertion records | PROPOSED |
+| S03-DOC-016 | `SESSION_03_SESSION_02_INTEGRATION_CONTRACT_REVIEW_CHECKLIST_2026-12-29.md` | 19 owner-review questions plus sourced response/closure protocol for Session 02 state, event, clock, replay and testability contracts | PROPOSED |
 | S03-DOC-017 | `SESSION_03_INTEGRATED_SCENARIO_CROSSWALK_AND_SUITE_CONSOLIDATION_2026-12-29.md` | XSYS-to-assertion-to-contract crosswalk; EDI/EVT overlap analysis and proposed suite hierarchy | PROPOSED |
 | S03-DOC-018 | `SESSION_03_STATE_TRANSITION_ASSERTION_ORACLE_MATRIX_2026-12-29.md` | Before/after state-transition oracles, allowed/protected deltas, negative mutation catalogue and evidence requirements | PROPOSED |
 
@@ -79,6 +79,8 @@ Provide one navigation and traceability point for Session 03 deliverables. This 
 | Cross-document consistency | Session 03 deliverable set | Documentation Consistency Audit §§2–8 | Unique scenario ID checks; invariant and dependency review | Session 01 and specialist owner review |
 | State transition assertion oracles | DOC-003 / DOC-002; S03-DOC-008/013/015 | State Transition Assertion Oracle Matrix §§2–10 | Domain transition matrix; NEG-01..12; allowed/protected state delta and evidence record | Session 02 state ownership/clock/event contracts; Sessions 04/05/07 rule, player and consumer semantics |
 | Integrated fixture and event integrity | DEC-003 / DOC-003; logical event lifecycle proposal | Integrated Test Fixture & Event Integrity Acceptance §§2–9 | XSYS fixture record; EVT-001..012; state-before/after and correction lineage assertions | Sessions 02/04/05/07; Session 01 review; executable harness evidence |
+
+| Failure containment/recovery assertion completeness | DOC-003 / Failure Mode & Recovery §3–8 | Failure Mode & Recovery §12; recovery policy and observability requirements | FMR-001..030 individual detection/containment/recovery/integrity oracles; FMR-T01..T16 recovery scenarios | Session 02 state/event/replay; Sessions 04/05/07 competition, player and consumer semantics; implementation evidence |
 
 ## 5. Event semantic lifecycle
 
