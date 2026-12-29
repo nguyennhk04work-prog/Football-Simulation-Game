@@ -7776,3 +7776,32 @@ This was a report-level reconciliation, not a synchronized full-source checkout.
 - No specialist branch merge/rebase/cherry-pick/retarget, PR state change, main write or Unreal operation was performed.
 
 **Result:** v0.2 is the current integrated logical working contract and test-design reference for the next Session 01 evidence audits. It does not constitute implementation, approval, runtime verification or product acceptance.
+
+
+## 279. SESSION 01 — SESSION 05 ARTWORK STAGING / FILESYSTEM BOUNDARY AUDIT (2026-12-29, UTC+7)
+
+**Deliverable:** `docs/SESSION_01_SESSION05_ARTWORK_BOUNDARY_AUDIT_2026-12-29.md`  
+**Commit:** `94f74ab22d7d575479da9b5619a8f6649ca9c721`  
+**Fetch-back blob:** `2d2fa17935b3588757beb58f424d4785c5fa41df`  
+**Status:** READ-ONLY SOURCE AUDIT; no source changes.
+
+### 279.1 Live PR refresh and inspected scope
+- PR #120 OPEN / DRAFT / NOT MERGED, head `762cc3f3e6c67445599d27b08f3dadca0908e6ce`.
+- PR #121 OPEN / DRAFT / NOT MERGED, head `cb07ca9dfa7212d50080e8b5645d823dac5373a`.
+- PR #122 OPEN / DRAFT / NOT MERGED, head `4e81c63d03132f7588d05ac96ca54a7519207f99`.
+- PR #124 OPEN / DRAFT / NOT MERGED, head `c494d7c70817e93082893253db4b28e6caece540`.
+- PR #130 OPEN / DRAFT / NOT MERGED, head `daf19d32986aefcc93f32bc26b300d8a1459d5cd`.
+- GitHub reported mergeable=true for these snapshots; this is not approval or merge authorization.
+- Exact-head source/test files were fetched for catalog generation, rendition generation, batch discovery, artwork processing and duplicate scanning.
+
+### 279.2 Findings
+- Confirmed source-level controls include static symlink containment, source/output separation, staged/atomic publication, exclusive no-overwrite writes, batch failure isolation and immutable source-byte checksum/decode binding.
+- DOC-100 v1.1 explicitly leaves rendition manifests disconnected from catalog discovery; no path convention or runtime linkage is implied.
+- Residual audit items: path-check/open TOCTOU under an adversarial concurrent-writer threat model; whether rendition metadata input may live outside asset root; hard-link provenance assumptions; platform/filesystem support for hard-link and rename semantics; process-crash staging cleanup/recovery; and exact-head CI freshness.
+- Added ART-FS-01..08 test designs. All remain NOT_RUN. No tests or CI were executed by Session 01 in this audit.
+- No artwork identity, depicted-moment, rights, human approval or production activation was assessed or granted.
+
+### 279.3 Disposition
+The audit confirms meaningful static/source-level safeguards but does not establish adversarial race resistance, power-loss recovery, cross-filesystem behavior, current-head CI success or production readiness. Owner review is required for metadata-root policy, filesystem threat model, catalog/rendition linkage and staging recovery requirements. All five PRs remain open draft; no branch/PR state, source code or main was changed. Unreal technical HOLD remains active.
+
+**Result:** bounded Session 05 source audit completed and fetch-back verified. Remaining items are explicitly separated into test design, contract decision and owner review rather than being mislabeled as defects or PASS.
