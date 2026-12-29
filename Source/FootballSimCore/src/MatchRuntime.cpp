@@ -29,6 +29,15 @@ void validateConfig(const MatchRuntimeConfig& config) {
     }
 }
 
+[[nodiscard]] bool ballIsRestingOnGround(const MatchBallState& ball, double groundHeight) {
+    const double clearance = ball.sphere.center.z - ball.sphere.radius - groundHeight;
+    const double scale = std::max({
+        std::abs(ball.sphere.center.z), std::abs(groundHeight), ball.sphere.radius
+    });
+    const double tolerance = 64.0 * std::numeric_limits<double>::epsilon() * scale;
+    return clearance >= -tolerance && clearance <= tolerance && ball.velocity.z <= 0.0;
+}
+
 void validateState(const MatchState& state) {
     if (!std::isfinite(state.timeSeconds) || state.timeSeconds < 0.0 ||
         !std::isfinite(state.accumulatedSeconds) || state.accumulatedSeconds < 0.0) {
@@ -150,7 +159,13 @@ MatchAdvanceResult advanceMatch(
         worldInput.maxContactIterations = config.maxContactIterations;
         worldInput.ballId = result.state.ball.id;
         worldInput.staticPlane = PlaneCollider{{0.0, 0.0, 1.0}, config.groundHeight};
-        worldInput.ballAcceleration = {0.0, 0.0, -config.gravityAcceleration};
+        // A ball resting on the pitch is supported by the ground plane. Do not
+        // feed inward gravity into WorldStep's currently unsupported persistent
+        // resting-contact case; gravity resumes as soon as the ball leaves contact.
+        worldInput.ballAcceleration = ballIsRestingOnGround(
+            result.state.ball, config.groundHeight)
+            ? Vec3{}
+            : Vec3{0.0, 0.0, -config.gravityAcceleration};
 
         const WorldStepResult world = stepWorld(worldInput);
         if (world.status != WorldStepStatus::Completed ||
