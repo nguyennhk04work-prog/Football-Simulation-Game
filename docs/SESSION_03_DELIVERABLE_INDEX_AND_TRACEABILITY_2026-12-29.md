@@ -40,7 +40,8 @@ Provide one navigation and traceability point for Session 03 deliverables. This 
 | S03-DOC-014 | `SESSION_03_EVENT_DELIVERY_ORDERING_CORRECTION_ACCEPTANCE_2026-12-29.md` | 12 logical tests for duplicate, delayed, reordered, stale, concurrent and corrected event delivery/replay | PROPOSED |
 | S03-DOC-015 | `SESSION_03_INTEGRATED_TEST_FIXTURE_AND_EVENT_INTEGRITY_ACCEPTANCE_2026-12-29.md` | Supplemental before/after state assertions and integrated fixture/event integrity acceptance cases EVT-001..012 | PROPOSED |
 | S03-DOC-016 | `SESSION_03_SESSION_02_INTEGRATION_CONTRACT_REVIEW_CHECKLIST_2026-12-29.md` | 19 owner-review questions mapping Session 03 acceptance needs to Session 02 state, event, clock, replay and testability contracts | PROPOSED |
-| S03-DOC-017 | `SESSION_03_INTEGRATED_SCENARIO_CROSSWALK_AND_SUITE_CONSOLIDATION_2026-12-29.md` | XSYS-to-assertion-to-contract crosswalk; EDI/EVT overlap analysis and proposed suite hierarchy | PROPOSED |\n| S03-DOC-018 | `SESSION_03_STATE_TRANSITION_ASSERTION_ORACLE_MATRIX_2026-12-29.md` | Before/after state-transition oracles, allowed/protected deltas, negative mutation catalogue and evidence requirements | PROPOSED |
+| S03-DOC-017 | `SESSION_03_INTEGRATED_SCENARIO_CROSSWALK_AND_SUITE_CONSOLIDATION_2026-12-29.md` | XSYS-to-assertion-to-contract crosswalk; EDI/EVT overlap analysis and proposed suite hierarchy | PROPOSED |
+| S03-DOC-018 | `SESSION_03_STATE_TRANSITION_ASSERTION_ORACLE_MATRIX_2026-12-29.md` | Before/after state-transition oracles, allowed/protected deltas, negative mutation catalogue and evidence requirements | PROPOSED |
 
 ## 4. Requirements traceability
 
@@ -68,12 +69,16 @@ Provide one navigation and traceability point for Session 03 deliverables. This 
 | Referee positioning | Laws baseline | Detailed Acceptance §11 | REF-POS-001..006 | Prototype sensing/camera-independent referee evidence model |
 | Presentation boundary | DEC-003 / DOC-003 | Event Semantics §§2, 7, 10 | INT-AI-006; VAR/replay scenarios | Session 07 consumption contract |
 | Adversarial information/authority integrity | DEC-021 / DOC-012 / DOC-003 | Adversarial Acceptance §§3–7; Event Semantics integrity rules | ADV-AI-001..010; ADV-ACT-001..006; ADV-REF-001..010; ADV-PRES-001..003 | Sessions 02/04/05/07 |
-| Integrated cross-system behavior | DEC-021 / DOC-012 / DOC-002 / DOC-003 | Cross-System Interaction Acceptance §§2–4 | XSYS-001..012 | Sessions 02/04/05/07; Session 01 review |\n| Integrated fixture and evidence quality | DOC-003 / Session 03 acceptance suites | Integrated Test Fixture & Evidence Bundle Standard §§2–7 | STATE/KNOW/AI/REF/EVT/PRES/REP assertions | Session 02 contract mapping; Session 01 adoption |\n| Event delivery/order/correction integrity | DOC-003 / Event Semantics / XSYS | Event Delivery, Ordering & Correction Acceptance §§1–7 | EDI-001..012 | Sessions 02/04/07; Session 01 review |
+| Integrated cross-system behavior | DEC-021 / DOC-012 / DOC-002 / DOC-003 | Cross-System Interaction Acceptance §§2–4 | XSYS-001..012 | Sessions 02/04/05/07; Session 01 review |
+| Integrated fixture and evidence quality | DOC-003 / Session 03 acceptance suites | Integrated Test Fixture & Evidence Bundle Standard §§2–7 | STATE/KNOW/AI/REF/EVT/PRES/REP assertions | Session 02 contract mapping; Session 01 adoption |
+| Event delivery/order/correction integrity | DOC-003 / Event Semantics / XSYS | Event Delivery, Ordering & Correction Acceptance §§1–7 | EDI-001..012 | Sessions 02/04/07; Session 01 review |
 | Failure containment and recovery | DOC-003 / DOC-012 | Failure Mode & Recovery §§2–9 | FMR-001..030; FMR-T01..T16 | Sessions 01/02/04/05/07 |
 | Verification evidence quality | Project Control status vocabulary; DOC-003 | Prototype Verification Plan §§2–10 | V0–V5 evidence and exit criteria | Session 01 acceptance authority; subsystem owners |
 | Session 02 integration contract review | DEC-003 / DOC-003; Issues #114; Session 03 acceptance dependencies | Session 02 Integration Contract Review Checklist §§2–7 | S02-S03-01..19 | Session 02 owner response with source/decision references |
 | Integrated scenario crosswalk and suite consolidation | DEC-021 / DOC-003; XSYS, EDI and fixture suites | Integrated Scenario Crosswalk §§2–7 | XSYS-001..012 → assertion families → S02-S03-01..19; EDI/EVT overlap map | Session 01 hierarchy review; Sessions 02/04/05/07 owner confirmation |
-| Cross-document consistency | Session 03 deliverable set | Documentation Consistency Audit §§2–8 | Unique scenario ID checks; invariant and dependency review | Session 01 and specialist owner review |\n| State transition assertion oracles | DOC-003 / DOC-002; S03-DOC-008/013/015 | State Transition Assertion Oracle Matrix §§2–10 | Domain transition matrix; NEG-01..12; allowed/protected state delta and evidence record | Session 02 state ownership/clock/event contracts; Sessions 04/05/07 rule, player and consumer semantics |\n| Integrated fixture and event integrity | DEC-003 / DOC-003; logical event lifecycle proposal | Integrated Test Fixture & Event Integrity Acceptance §§2–9 | XSYS fixture record; EVT-001..012; state-before/after and correction lineage assertions | Sessions 02/04/05/07; Session 01 review; executable harness evidence |
+| Cross-document consistency | Session 03 deliverable set | Documentation Consistency Audit §§2–8 | Unique scenario ID checks; invariant and dependency review | Session 01 and specialist owner review |
+| State transition assertion oracles | DOC-003 / DOC-002; S03-DOC-008/013/015 | State Transition Assertion Oracle Matrix §§2–10 | Domain transition matrix; NEG-01..12; allowed/protected state delta and evidence record | Session 02 state ownership/clock/event contracts; Sessions 04/05/07 rule, player and consumer semantics |
+| Integrated fixture and event integrity | DEC-003 / DOC-003; logical event lifecycle proposal | Integrated Test Fixture & Event Integrity Acceptance §§2–9 | XSYS fixture record; EVT-001..012; state-before/after and correction lineage assertions | Sessions 02/04/05/07; Session 01 review; executable harness evidence |
 
 ## 5. Event semantic lifecycle
 
@@ -101,7 +106,8 @@ Current Session 03 scenario packages are **DEFINED / REVIEW_PENDING**. This inde
 - Clarify rule decision rationale and evidence categories without choosing physical schema.
 - Prepare competition configuration checklist without selecting the actual competition.
 - Prepare telemetry semantics without freezing field types/IDs.
-- Refine recovery/failure acceptance and prototype evidence templates.\n- Expand logical duplicate/delay/reorder/correction tests without defining transport guarantees.
+- Refine recovery/failure acceptance and prototype evidence templates.
+- Expand logical duplicate/delay/reorder/correction tests without defining transport guarantees.
 - Run static cross-document ID, status and reference consistency checks.
 
 ### Must remain open pending other owners
