@@ -74,6 +74,32 @@ class V050ScenarioFixtureTests(unittest.TestCase):
                     refs = ext["detection_responses"][0]["evidence_refs"]
                     self.assertNotIn("DA-05-EV-OUTCOME", refs)
 
+    def test_defensive_awareness_traceability_repaired_rows(self):
+        for n in range(1, 6):
+            with self.subTest(fixture=f"DA-{n:02d}-repaired"):
+                item = self.validate_fixture(f"def_01/repaired/DA-{n:02d}_traceability_repaired.json")
+                ext = item["extensions"]["ATTR_DEF_01"]
+                self.assertEqual(["ATTR_DEF_01"], item["attribute_ids"])
+                self.assertEqual("DEF01-COGNITION-SYNTHETIC", item["scenario"]["task_id"])
+                self.assertEqual("UNKNOWN", item["opportunities"][0]["eligibility_state"])
+                self.assertEqual("UNRESOLVED", item["opportunities"][0]["observation_state"])
+                self.assertEqual([], item["opportunities"][0]["denominator_memberships"])
+                self.assertEqual(item["actor"]["actor_id"], ext["actor_view"][0]["actor_id"])
+                self.assertNotIn("PHY03", json.dumps(item))
+                if n == 3:
+                    self.assertEqual(1, len(ext["non_cue_opportunities"]))
+                    self.assertIn(
+                        ext["non_cue_opportunities"][0]["event_id"],
+                        {event["event_id"] for event in item["events"]},
+                    )
+                    self.assertFalse(
+                        any(event["event_type"] == "DEFENSIVE_RUNNER_CUE" for event in item["events"])
+                    )
+                if n == 5:
+                    refs = ext["detection_responses"][0]["evidence_refs"]
+                    self.assertNotIn("DA-05-EV-OUTCOME", refs)
+                    self.assertEqual("UNRESOLVED", ext["detection_responses"][0]["response_state"])
+
 
     def test_defensive_awareness_traceability_repaired_rows(self):
         for n in range(1, 6):
