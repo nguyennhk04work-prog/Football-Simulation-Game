@@ -116,7 +116,8 @@ def generate(metadata_path, asset_root, output_root=None, presets=None, quality=
         size = (max(1, round(cropped.width * scale)), max(1, round(cropped.height * scale)))
         rendered = cropped.resize(size, Image.Resampling.LANCZOS)
         destination.parent.mkdir(parents=True, exist_ok=True)
-        rendered.save(destination, format="JPEG", quality=quality, optimize=False, progressive=False, subsampling=0)
+        with destination.open("xb") as stream:
+            rendered.save(stream, format="JPEG", quality=quality, optimize=False, progressive=False, subsampling=0)
         outputs.append({
             "name": name,
             "path": destination.relative_to(output_root).as_posix(),
