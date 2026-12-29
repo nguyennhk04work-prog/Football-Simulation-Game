@@ -8260,3 +8260,15 @@ The following PRs were merged only into their declared intermediate feature bran
 - PR #52 remains OPEN; its remaining AcceleratedCapsuleCCD, Collision and other WorldStep numerical changes were not merged wholesale. PR #150 only ports the independent fail-closed translation-overflow slice.
 - Numerical PRs #53/#54 and the divergent main-target CCD PRs #2/#7 remain under separate review; no broad promotion.
 - Unreal technical HOLD remains absolute; no Unreal build, Play, runtime test, source/project/config edit or acceptance activity was performed.
+
+
+## 296. Live backlog after CCD / World-Step integration batch (2026-12-29)
+
+- PR #9 is CLOSED unmerged as superseded by PR #149, which rebuilt the World-Step Phase D2 increment on the updated proposal branch and passed exact-head GCC/Clang/MSVC CI. No history was rewritten.
+- PR #150 is merged to `feature/match-simulation-tick` as `5fa71a73e838236735650fab9900c64f108e90c6`; its checked displacement/translation change is separate from the unmerged remainder of PR #52.
+- Latest GitHub open-PR snapshot: **25 OPEN**, all **25 Draft**; **8** target `main`, **17** target intermediate branches. This is a live repository count, not a claim that all open PRs are actionable.
+- Main HEAD at this snapshot: `fa9953ff204d25f55a5224237d8411807b4c91fe` (contains §295 and §296 when this update merges).
+- PRs #2/#7 remain divergent main-target CCD proposals; their heads now include branch-local dependent merges (#3/#20 respectively) but are still not promoted to main.
+- PR #52 remains open; its remaining AcceleratedCapsuleCCD/Collision/WorldStep changes are not cleared by the isolated PR #150 port.
+- PR #53/#54 numerical kernel work remains unpromoted; PR #56 artwork benchmark still contains candidate binary assets and needs selective review; PR #61 contains Unreal project/config/source paths and remains completely held under the Unreal HOLD.
+- No new project policy, gameplay calibration, artwork identity/rights approval, or Unreal acceptance is inferred by this integration batch.
