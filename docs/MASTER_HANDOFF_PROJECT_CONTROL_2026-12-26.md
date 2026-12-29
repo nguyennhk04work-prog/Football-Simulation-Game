@@ -8375,3 +8375,12 @@ The following PRs were merged only into their declared intermediate feature bran
 - PR #172 was verified open, non-draft, mergeable, with unchanged exact head and successful exact-head CI before squash merge. GitHub confirmed merged=true; merge commit: **dc298060318127376241180a459517fb6c41a395**. The live `main` ref was fetched and confirmed at this commit.
 - This selective integration does not merge PR #52 wholesale and does not include unrelated MatchCore/WorldStep or other older implementations. PR #52 remains open for residual audit; its closure must wait until all remaining unique useful changes are accounted for.
 - C++ CI success is not gameplay calibration, full simulation acceptance, Unreal build/runtime or product acceptance. No Unreal files, project/config, build, Play or runtime tests were touched. Unreal technical HOLD remains absolute; Career remains DEFERRED.
+
+
+## 305. PR #52 superseded and closed after selective integrations (2026-12-29)
+
+- PR #52 was re-fetched before closeout: OPEN/DRAFT, base `feature/match-simulation-tick` at stale base `a7cc29c9c31b8f6480c9bdaa3272a116906f8e1f`, head `d085e5e53040e72b45c16d3da47f8bc878618f6f`, 9 changed files, 66 commits, and dirty merge state.
+- All useful implementation slices in its changed files have been selectively rebuilt on current `main`: MatchCore clock overflow guard (#147); WorldStep displacement/translation overflow guard (#150); and Collision/accelerated capsule CCD plus current Collision/WorldStep regressions (#172). The remaining MatchCore/WorldStep/test versions in #52 are stale relative to current main, and its old workflow file is superseded by the current C++ CI workflow.
+- PR #52 was closed **unmerged** on 2026-12-29, with the supersession rationale recorded in the PR body. No force-push or history rewrite was performed. This is a cleanup of a fully superseded integration path, not a claim that the entire original 66-commit branch was merged verbatim.
+- PR #173 appended §304 to this Master Handoff and was squash-merged to `main` as **7347ac5166fc43bd105d199ca3e2c2e7bac8f4b5**; GitHub confirmed merged=true and the main ref was fetched at that commit.
+- PR #54 remains open pending separate residual documentation/catalog review; it is not being closed by this #52 cleanup. Unreal HOLD remains absolute; Career remains DEFERRED.
