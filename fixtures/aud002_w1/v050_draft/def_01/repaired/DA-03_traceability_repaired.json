@@ -1,0 +1,214 @@
+{
+  "schema_id": "AUD002_W1_FIXTURE",
+  "schema_version": "0.5.0",
+  "fixture_id": "DA-03",
+  "fixture_version": "0.1.1-draft-traceability-repaired",
+  "attribute_ids": [
+    "ATTR_DEF_01"
+  ],
+  "protocol_refs": [
+    {
+      "document_id": "DOC-061",
+      "version": "0.2.0"
+    }
+  ],
+  "source_refs": [
+    {
+      "registry_id": "AUD-002",
+      "source_version": "UNAVAILABLE",
+      "definition_version": "UNAVAILABLE",
+      "availability_state": "UNAVAILABLE",
+      "reason": "V2.2 workbook binary was not available for independent inspection; this structural fixture uses no source-derived threshold or definition change."
+    }
+  ],
+  "scenario": {
+    "task_id": "DEF01-COGNITION-SYNTHETIC",
+    "episode_id": "DA-03-EP-001",
+    "scenario_family": "DEFENSIVE_AWARENESS_NON_CUE_CANDIDATE",
+    "description": "Synthetic independent non-cue exposure window; false-alarm denominator is not approved.",
+    "conditions": {
+      "case_type": "NON_CUE_EXPOSURE_UNRESOLVED",
+      "domain_status": "SYNTHETIC_ONLY_UNRESOLVED"
+    }
+  },
+  "environment": {
+    "simulation_build": "SYNTHETIC_FIXTURE_ONLY",
+    "physics_build": "SYNTHETIC_FIXTURE_ONLY",
+    "tracking_pipeline_version": "SYNTHETIC_FIXTURE_ONLY",
+    "coordinate_frame": "WORLD",
+    "timestamp_clock": "SIMULATION",
+    "timestamp_precision": "1ms",
+    "random_seed": 101
+  },
+  "actor": {
+    "actor_id": "SYNTH-DEFENDER-03",
+    "role": "DEFENDING_TEST_ACTOR",
+    "team_id": "SYNTH-TEAM-A"
+  },
+  "opportunities": [
+    {
+      "opportunity_id": "DA-03-OP-001",
+      "episode_id": "DA-03-EP-001",
+      "attribute_id": "ATTR_DEF_01",
+      "eligibility_state": "UNKNOWN",
+      "eligibility_rule_id": "DEF01_DRAFT_VISIBILITY_UNRESOLVED",
+      "rule_version": "0.1.1-draft",
+      "eligibility_reason": "Non-cue exposure window is independently represented but its exposure validity and adjudication remain unresolved.",
+      "observation_state": "UNRESOLVED",
+      "denominator_memberships": [],
+      "endpoint_assessments": []
+    }
+  ],
+  "events": [
+    {
+      "event_id": "DA-03-EV-NONCUE",
+      "event_type": "NON_CUE_EXPOSURE_CANDIDATE",
+      "timestamp": "2026-12-22T00:00:00.000Z",
+      "actor_id": "SYNTH-DEFENDER-03",
+      "provenance": "SYNTHETIC_FIXTURE",
+      "event_type_vocabulary_ref": "SYNTHETIC_DEF01_EVENT_TYPES@0.1.0"
+    },
+    {
+      "event_id": "DA-03-EV-RESPONSE",
+      "event_type": "ACTOR_RESPONSE_CANDIDATE",
+      "timestamp": "2026-12-22T00:00:00.300Z",
+      "actor_id": "SYNTH-DEFENDER-03",
+      "provenance": "SYNTHETIC_FIXTURE",
+      "event_type_vocabulary_ref": "SYNTHETIC_DEF01_EVENT_TYPES@0.1.0",
+      "parent_event_refs": [
+        "DA-03-EV-NONCUE"
+      ]
+    }
+  ],
+  "observations": [],
+  "annotations": [
+    {
+      "annotation_id": "DA-03-ANN-VIS",
+      "target_id": "DA-03-OP-001",
+      "annotation_type": "ACTOR_VISIBLE_CUE",
+      "label": "NON_CUE_EXPOSURE_UNRESOLVED_SYNTHETIC_UNRESOLVED",
+      "label_vocabulary_version": "SYNTHETIC_DEF01_DRAFT_0.1.1",
+      "annotator_tool_class": "SYNTHETIC_FIXTURE_AUTHORING",
+      "evidence_window": {
+        "start_event_id": "DA-03-EV-NONCUE",
+        "end_event_id": "DA-03-EV-NONCUE"
+      },
+      "confidence": "NOT_CALIBRATED",
+      "adjudication_state": "UNRESOLVED"
+    }
+  ],
+  "extensions": {
+    "ATTR_DEF_01": {
+      "extension_id": "AUD002_W1_ACTOR_COGNITION",
+      "extension_version": "0.1.1-draft",
+      "protocol_ref": {
+        "document_id": "DOC-061",
+        "version": "0.2.0"
+      },
+      "actor_view": [
+        {
+          "actor_view_id": "DA-03-VIEW-01",
+          "actor_id": "SYNTH-DEFENDER-03",
+          "event_id": "DA-03-EV-NONCUE",
+          "view_basis": "SYNTHETIC_ONLY",
+          "visibility_state": "UNRESOLVED",
+          "visibility_rule_ref": "SYNTHETIC_VISIBILITY_RULE_UNAPPROVED_0.1",
+          "evidence_refs": [
+            "DA-03-EV-NONCUE"
+          ],
+          "adjudication_state": "UNRESOLVED"
+        }
+      ],
+      "cue_windows": [],
+      "detection_responses": [
+        {
+          "response_id": "DA-03-RESP-01",
+          "actor_id": "SYNTH-DEFENDER-03",
+          "response_state": "UNRESOLVED",
+          "evidence_refs": [
+            "DA-03-EV-RESPONSE"
+          ],
+          "adjudication_state": "UNRESOLVED",
+          "non_cue_opportunity_id": "DA-03-NONCUE-01"
+        }
+      ],
+      "non_cue_opportunities": [
+        {
+          "non_cue_opportunity_id": "DA-03-NONCUE-01",
+          "actor_id": "SYNTH-DEFENDER-03",
+          "event_id": "DA-03-EV-NONCUE",
+          "evidence_refs": [
+            "DA-03-EV-NONCUE"
+          ],
+          "adjudication_state": "UNRESOLVED"
+        }
+      ]
+    }
+  },
+  "expected_execution": {
+    "status": "VALID",
+    "assertions": [
+      {
+        "assertion_id": "DA-03-EXEC-01",
+        "target": "scenario.task_id",
+        "expected": "DEF01-COGNITION-SYNTHETIC",
+        "comparison_mode": "EXACT",
+        "rationale": "Traceability-repaired v0.5 draft fixture; schema structure only, not domain truth.",
+        "assertion_rule_version": "0.1.1"
+      }
+    ]
+  },
+  "expected_assessment": {
+    "opportunity_expectations": [
+      {
+        "opportunity_id": "DA-03-OP-001",
+        "eligibility_state": "UNKNOWN",
+        "assessment_state": "UNRESOLVED",
+        "reason_code": "NON_CUE_EXPOSURE_UNRESOLVED",
+        "denominator_memberships": [],
+        "endpoint_assessments": []
+      }
+    ],
+    "assertions": [
+      {
+        "assertion_id": "DA-03-A-01",
+        "target": "opportunities[0].denominator_memberships",
+        "expected": [],
+        "comparison_mode": "EXACT",
+        "rationale": "No cue/non-cue denominator is asserted before visibility/exposure adjudication.",
+        "assertion_rule_version": "0.1.1"
+      },
+      {
+        "assertion_id": "DA-03-A-02",
+        "target": "attribute_ids",
+        "expected": [
+          "ATTR_DEF_01"
+        ],
+        "comparison_mode": "EXACT",
+        "rationale": "Fixture contains only DEF_01 and no PHY_03 task or endpoint contract.",
+        "assertion_rule_version": "0.1.1"
+      }
+    ]
+  },
+  "uncertainty": [],
+  "notes": [
+    "ALL VALUES ARE SYNTHETIC TEST DATA; NOT PLAYER DATA, NOT CALIBRATION, NOT PERFORMANCE NORMS, AND NOT DOMAIN-APPROVED THRESHOLDS.",
+    "V0.5.0 DRAFT ONLY; NOT PRODUCTION V0.4 CLI, DOMAIN APPROVAL, EMPIRICAL VALIDATION OR SCORE EVIDENCE.",
+    "Traceability repair: all PHY_03 task, episode, rule, denominator, endpoint and assertion references removed.",
+    "Visibility and cue/non-cue adjudication remain UNRESOLVED; no eligible detection or missed-threat outcome is inferred."
+  ],
+  "controlled_vocabulary_refs": [
+    {
+      "vocabulary_id": "SYNTHETIC_DEF01_EVENT_TYPES",
+      "version": "0.1.0",
+      "status": "SYNTHETIC_FIXTURE_ONLY"
+    }
+  ],
+  "measurement_dictionary_refs": [
+    {
+      "dictionary_id": "SYNTHETIC_DEF01_COGNITION",
+      "version": "0.1.0",
+      "status": "SYNTHETIC_FIXTURE_ONLY"
+    }
+  ]
+}
