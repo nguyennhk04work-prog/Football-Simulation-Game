@@ -4,7 +4,7 @@
 - Status: PROPOSED — STATIC DOCUMENT REVIEW
 - Compared branch: `docs/session-03-referee-specification-draft-20261229`
 - Canonical comparison base: `docs/project-control-master-handoff-20261226`
-- Scope: 17 Session 03 Markdown deliverables registered in the current draft-branch index.
+- Scope: 18 Session 03 Markdown deliverables registered in the current draft-branch index.
 - Method: fetch current GitHub files; inspect scenario headings, declared counts, cross-references, status language and branch comparison. No source code, build, CI or runtime execution.
 
 ## 1. Executive result
@@ -30,7 +30,7 @@ The latest additions create deliberate overlap between the fixture/evidence stan
 | S03-DOC-003 | Referee Decision & Acceptance | Five-layer referee decision model and rule-family acceptance |
 | S03-DOC-004 | Match Rules Detailed Acceptance | 75 scenario headings; unique within document |
 | S03-DOC-005 | Cross-document Audit & Session 01 Handoff | Owner dependencies and handoff |
-| S03-DOC-006 | Deliverable Index & Requirements Traceability | S03-DOC-001..017 registered |
+| S03-DOC-006 | Deliverable Index & Requirements Traceability | S03-DOC-001..018 registered |
 | S03-DOC-007 | Adversarial Cross-System Integrity | 29 scenario headings; unique within document |
 | S03-DOC-008 | Match Rules Event-State Traceability | RULE-001..016 mapping and transition guards |
 | S03-DOC-009 | Failure Mode & Recovery | 30 failure modes and 16 recovery tests declared |
@@ -41,7 +41,7 @@ The latest additions create deliberate overlap between the fixture/evidence stan
 | S03-DOC-014 | Event Delivery, Ordering & Correction Integrity | EDI-001..012; 12 scenario headings |
 | S03-DOC-015 | Integrated Test Fixture & Event Integrity Acceptance | EVT-001..012; 12 scenario headings and state-before/after assertions |
 | S03-DOC-016 | Session 02 Integration Contract Review Checklist | 19 owner questions; currently UNRESOLVED in this handoff |
-| S03-DOC-017 | Integrated Scenario Crosswalk & Suite Consolidation | XSYS-to-assertion-to-contract map and EDI/EVT overlap analysis |
+| S03-DOC-017 | Integrated Scenario Crosswalk & Suite Consolidation | XSYS-to-assertion-to-contract map and EDI/EVT overlap analysis |\n| S03-DOC-018 | State Transition Assertion Oracle Matrix | Domain transition oracles, allowed/protected deltas, negative mutation catalogue and evidence record |
 
 Counts are local to their declared scope and must not be summed as if every suite were independent. Several suites intentionally test the same requirement at different levels.
 
@@ -132,6 +132,6 @@ Cannot be finalized independently:
 - Presentation consumer/resynchronization contract;
 - product-level VAR and match-abandonment policy.
 
-## 9. Status
+## 8A. State-transition oracle review\n\nS03-DOC-018 adds explicit logical before/after oracles for match phase, ball status, possession/control, score, incidents, sanctions, restarts, substitutions, suspension/abandonment, VAR correction, consumers and replay. It defines NEG-01..12 for candidate leakage, authority spoofing, intent-as-outcome, duplicate effects, over-deduplication, temporal rewrite, unknown coercion, unjustified side effects, correction erasure/double correction, presentation feedback and Agent Knowledge contamination.\n\nStatic consistency review: the matrix reuses the existing RULE/STATE/XSYS/EDI/EVT/FMR families and does not introduce physical event IDs, clock formats, numeric thresholds or new state ownership. Every cross-system oracle remains BLOCKED for acceptance where its Session 02/04/05/07 contract is unresolved. The matrix is PROPOSED / NOT RUN; no executable validation is claimed.\n\n## 9. Status
 
 **PROPOSED — STATIC DOCUMENTATION AUDIT ONLY.** No specialist approval, code review, CI, build, runtime, rules certification or production acceptance is claimed.
