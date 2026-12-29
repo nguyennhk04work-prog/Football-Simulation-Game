@@ -1,0 +1,25 @@
+{
+  "$schemaFile": "card_family.schema.json",
+  "schemaVersion": "1.0.0",
+  "familyId": "family-ss-example",
+  "canonicalCode": "SS",
+  "displayName": "Season Series example",
+  "registryStatus": "example_only",
+  "identityLayer": "card_variant",
+  "entityScope": "player",
+  "purposeStatement": "Illustrative registry example only; not approved for production release.",
+  "eligibleScopes": [
+    "season"
+  ],
+  "eligibilityRules": [],
+  "exclusions": [],
+  "evidenceRequirements": [
+    "Season identity evidence"
+  ],
+  "gameplayEffectPolicy": "profile_identity_only_no_family_bonus",
+  "approval": {
+    "decisionReference": null,
+    "ownerApproved": false
+  },
+  "version": 1
+}

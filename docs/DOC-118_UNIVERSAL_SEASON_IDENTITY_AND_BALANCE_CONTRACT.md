@@ -1,6 +1,6 @@
-# DOC-116 — Universal Season Identity, Gameplay Differentiation and Balance Contract
+# DOC-118 — Universal Season Identity, Gameplay Differentiation and Balance Contract
 
-- **Document ID:** DOC-116
+- **Document ID:** DOC-118
 - **Version:** 1.0.0
 - **Date:** 2026-12-24
 - **Status:** DESIGN SPECIFICATION — USER-DIRECTED PRINCIPLES; SERIES TAXONOMY AND NUMERICAL BALANCE REMAIN SUBJECT TO EXISTING APPROVAL GATES
