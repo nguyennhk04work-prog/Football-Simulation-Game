@@ -209,3 +209,344 @@ These require cross-session contracts, prototype evidence or product decisions. 
 ## 11. Status
 
 PROPOSED — LOGICAL FAILURE/RECOVERY SPECIFICATION AND TEST DESIGN. No implementation, numeric operational target, CI result, runtime acceptance or production resilience claim is made.
+
+
+## 12. Failure mode assertion records (logical, proposed)
+
+This section turns each catalogue row FMR-001..030 into an independent logical assertion record. The PASS/FAIL oracles derive from the catalogue's containment, recovery and integrity columns. These are not execution results. All cases remain PROPOSED / NOT RUN.
+
+### FMR-001 — Observation unavailable
+- **Subsystem:** Perception
+- **Detection/setup:** Missing/invalid observation status
+- **Stimulus:** Exercise the failure condition described by the catalogue entry while preserving the last known valid state and the permitted evidence boundary.
+- **Containment / PASS:** Do not interpret as empty space Integrity oracle: No decision input depends on invalid sample
+- **Recovery / degraded behavior:** Use remaining valid knowledge; mark uncertainty
+- **FAIL:** No decision input depends on invalid sample is violated; unsafe state mutation occurs; missing/invalid information is fabricated; or the recovery path hides the failure or its provenance.
+- **Evidence:** Detection source/time; affected scope; last valid state; source/evidence provenance; containment action/authority; recovery policy; resulting status; before/after lineage; integrity result.
+- **BLOCKED:** the relevant owner contract, safe fallback policy, clock/state authority or recovery mechanism is not defined; identify the dependency in §9.
+- **INCONCLUSIVE:** the failure was exercised but detection, containment, recovery outcome or integrity evidence cannot be reconstructed.
+
+### FMR-002 — Observation stale
+- **Subsystem:** Perception
+- **Detection/setup:** Source age/freshness policy violated
+- **Stimulus:** Exercise the failure condition described by the catalogue entry while preserving the last known valid state and the permitted evidence boundary.
+- **Containment / PASS:** Exclude from current-fact set Integrity oracle: Provenance and freshness visible
+- **Recovery / degraded behavior:** Retain as historical memory only if policy permits
+- **FAIL:** Provenance and freshness visible is violated; unsafe state mutation occurs; missing/invalid information is fabricated; or the recovery path hides the failure or its provenance.
+- **Evidence:** Detection source/time; affected scope; last valid state; source/evidence provenance; containment action/authority; recovery policy; resulting status; before/after lineage; integrity result.
+- **BLOCKED:** the relevant owner contract, safe fallback policy, clock/state authority or recovery mechanism is not defined; identify the dependency in §9.
+- **INCONCLUSIVE:** the failure was exercised but detection, containment, recovery outcome or integrity evidence cannot be reconstructed.
+
+### FMR-003 — Conflicting observations
+- **Subsystem:** Perception
+- **Detection/setup:** Incompatible sources for same subject/time
+- **Stimulus:** Exercise the failure condition described by the catalogue entry while preserving the last known valid state and the permitted evidence boundary.
+- **Containment / PASS:** Preserve both source records; avoid false certainty Integrity oracle: No silent overwrite
+- **Recovery / degraded behavior:** Resolve by approved source/freshness policy or remain uncertain
+- **FAIL:** No silent overwrite is violated; unsafe state mutation occurs; missing/invalid information is fabricated; or the recovery path hides the failure or its provenance.
+- **Evidence:** Detection source/time; affected scope; last valid state; source/evidence provenance; containment action/authority; recovery policy; resulting status; before/after lineage; integrity result.
+- **BLOCKED:** the relevant owner contract, safe fallback policy, clock/state authority or recovery mechanism is not defined; identify the dependency in §9.
+- **INCONCLUSIVE:** the failure was exercised but detection, containment, recovery outcome or integrity evidence cannot be reconstructed.
+
+### FMR-004 — Memory expiry/update failure
+- **Subsystem:** Memory
+- **Detection/setup:** Expiry/update lifecycle inconsistent
+- **Stimulus:** Exercise the failure condition described by the catalogue entry while preserving the last known valid state and the permitted evidence boundary.
+- **Containment / PASS:** Mark affected belief unusable/currentness unknown Integrity oracle: No expired belief treated as current
+- **Recovery / degraded behavior:** Rebuild only from permitted new observations/messages
+- **FAIL:** No expired belief treated as current is violated; unsafe state mutation occurs; missing/invalid information is fabricated; or the recovery path hides the failure or its provenance.
+- **Evidence:** Detection source/time; affected scope; last valid state; source/evidence provenance; containment action/authority; recovery policy; resulting status; before/after lineage; integrity result.
+- **BLOCKED:** the relevant owner contract, safe fallback policy, clock/state authority or recovery mechanism is not defined; identify the dependency in §9.
+- **INCONCLUSIVE:** the failure was exercised but detection, containment, recovery outcome or integrity evidence cannot be reconstructed.
+
+### FMR-005 — Message lost/delayed/duplicated
+- **Subsystem:** Communication
+- **Detection/setup:** Missing acknowledgement, lateness or duplicate identity
+- **Stimulus:** Exercise the failure condition described by the catalogue entry while preserving the last known valid state and the permitted evidence boundary.
+- **Containment / PASS:** Do not infer delivery or receipt Integrity oracle: Sender/receiver/time lineage retained
+- **Recovery / degraded behavior:** Continue with local knowledge; deduplicate repeated receipt
+- **FAIL:** Sender/receiver/time lineage retained is violated; unsafe state mutation occurs; missing/invalid information is fabricated; or the recovery path hides the failure or its provenance.
+- **Evidence:** Detection source/time; affected scope; last valid state; source/evidence provenance; containment action/authority; recovery policy; resulting status; before/after lineage; integrity result.
+- **BLOCKED:** the relevant owner contract, safe fallback policy, clock/state authority or recovery mechanism is not defined; identify the dependency in §9.
+- **INCONCLUSIVE:** the failure was exercised but detection, containment, recovery outcome or integrity evidence cannot be reconstructed.
+
+### FMR-006 — Invalid sender or payload
+- **Subsystem:** Communication
+- **Detection/setup:** Authentication/validation failure
+- **Stimulus:** Exercise the failure condition described by the catalogue entry while preserving the last known valid state and the permitted evidence boundary.
+- **Containment / PASS:** Reject/quarantine message Integrity oracle: Rejected data cannot update trusted knowledge
+- **Recovery / degraded behavior:** Continue without that information
+- **FAIL:** Rejected data cannot update trusted knowledge is violated; unsafe state mutation occurs; missing/invalid information is fabricated; or the recovery path hides the failure or its provenance.
+- **Evidence:** Detection source/time; affected scope; last valid state; source/evidence provenance; containment action/authority; recovery policy; resulting status; before/after lineage; integrity result.
+- **BLOCKED:** the relevant owner contract, safe fallback policy, clock/state authority or recovery mechanism is not defined; identify the dependency in §9.
+- **INCONCLUSIVE:** the failure was exercised but detection, containment, recovery outcome or integrity evidence cannot be reconstructed.
+
+### FMR-007 — Prediction divergence
+- **Subsystem:** Assessment
+- **Detection/setup:** Predicted outcome differs from later evidence
+- **Stimulus:** Exercise the failure condition described by the catalogue entry while preserving the last known valid state and the permitted evidence boundary.
+- **Containment / PASS:** Do not rewrite prediction as observation Integrity oracle: Prediction error attributed separately
+- **Recovery / degraded behavior:** Reassess using new valid evidence
+- **FAIL:** Prediction error attributed separately is violated; unsafe state mutation occurs; missing/invalid information is fabricated; or the recovery path hides the failure or its provenance.
+- **Evidence:** Detection source/time; affected scope; last valid state; source/evidence provenance; containment action/authority; recovery policy; resulting status; before/after lineage; integrity result.
+- **BLOCKED:** the relevant owner contract, safe fallback policy, clock/state authority or recovery mechanism is not defined; identify the dependency in §9.
+- **INCONCLUSIVE:** the failure was exercised but detection, containment, recovery outcome or integrity evidence cannot be reconstructed.
+
+### FMR-008 — No valid action candidate
+- **Subsystem:** Decision
+- **Detection/setup:** Candidate set empty or invalid
+- **Stimulus:** Exercise the failure condition described by the catalogue entry while preserving the last known valid state and the permitted evidence boundary.
+- **Containment / PASS:** Do not issue fabricated action Integrity oracle: Fallback reason is recorded
+- **Recovery / degraded behavior:** Use explicitly approved safe fallback or remain inactive
+- **FAIL:** Fallback reason is recorded is violated; unsafe state mutation occurs; missing/invalid information is fabricated; or the recovery path hides the failure or its provenance.
+- **Evidence:** Detection source/time; affected scope; last valid state; source/evidence provenance; containment action/authority; recovery policy; resulting status; before/after lineage; integrity result.
+- **BLOCKED:** the relevant owner contract, safe fallback policy, clock/state authority or recovery mechanism is not defined; identify the dependency in §9.
+- **INCONCLUSIVE:** the failure was exercised but detection, containment, recovery outcome or integrity evidence cannot be reconstructed.
+
+### FMR-009 — Decision deadline missed
+- **Subsystem:** Decision
+- **Detection/setup:** Decision completes beyond applicable execution window
+- **Stimulus:** Exercise the failure condition described by the catalogue entry while preserving the last known valid state and the permitted evidence boundary.
+- **Containment / PASS:** Prevent stale action from being issued as current Integrity oracle: No retroactive decision timestamp
+- **Recovery / degraded behavior:** Reassess at next valid decision point
+- **FAIL:** No retroactive decision timestamp is violated; unsafe state mutation occurs; missing/invalid information is fabricated; or the recovery path hides the failure or its provenance.
+- **Evidence:** Detection source/time; affected scope; last valid state; source/evidence provenance; containment action/authority; recovery policy; resulting status; before/after lineage; integrity result.
+- **BLOCKED:** the relevant owner contract, safe fallback policy, clock/state authority or recovery mechanism is not defined; identify the dependency in §9.
+- **INCONCLUSIVE:** the failure was exercised but detection, containment, recovery outcome or integrity evidence cannot be reconstructed.
+
+### FMR-010 — Action rejected
+- **Subsystem:** Execution
+- **Detection/setup:** Executor reports rejection
+- **Stimulus:** Exercise the failure condition described by the catalogue entry while preserving the last known valid state and the permitted evidence boundary.
+- **Containment / PASS:** Do not emit successful execution Integrity oracle: Request and failure linked
+- **Recovery / degraded behavior:** Replan if still valid; otherwise remain without action
+- **FAIL:** Request and failure linked is violated; unsafe state mutation occurs; missing/invalid information is fabricated; or the recovery path hides the failure or its provenance.
+- **Evidence:** Detection source/time; affected scope; last valid state; source/evidence provenance; containment action/authority; recovery policy; resulting status; before/after lineage; integrity result.
+- **BLOCKED:** the relevant owner contract, safe fallback policy, clock/state authority or recovery mechanism is not defined; identify the dependency in §9.
+- **INCONCLUSIVE:** the failure was exercised but detection, containment, recovery outcome or integrity evidence cannot be reconstructed.
+
+### FMR-011 — Partial/uncertain execution
+- **Subsystem:** Execution
+- **Detection/setup:** Outcome cannot be conclusively observed
+- **Stimulus:** Exercise the failure condition described by the catalogue entry while preserving the last known valid state and the permitted evidence boundary.
+- **Containment / PASS:** Avoid claiming full completion Integrity oracle: No assumed success
+- **Recovery / degraded behavior:** Reconcile from authoritative physical state
+- **FAIL:** No assumed success is violated; unsafe state mutation occurs; missing/invalid information is fabricated; or the recovery path hides the failure or its provenance.
+- **Evidence:** Detection source/time; affected scope; last valid state; source/evidence provenance; containment action/authority; recovery policy; resulting status; before/after lineage; integrity result.
+- **BLOCKED:** the relevant owner contract, safe fallback policy, clock/state authority or recovery mechanism is not defined; identify the dependency in §9.
+- **INCONCLUSIVE:** the failure was exercised but detection, containment, recovery outcome or integrity evidence cannot be reconstructed.
+
+### FMR-012 — Instruction not received/applied
+- **Subsystem:** Team AI
+- **Detection/setup:** Sent/received/applied lifecycle mismatch
+- **Stimulus:** Exercise the failure condition described by the catalogue entry while preserving the last known valid state and the permitted evidence boundary.
+- **Containment / PASS:** Do not assume team compliance Integrity oracle: Per-agent status visible
+- **Recovery / degraded behavior:** Continue with actual agent states; retry only under approved policy
+- **FAIL:** Per-agent status visible is violated; unsafe state mutation occurs; missing/invalid information is fabricated; or the recovery path hides the failure or its provenance.
+- **Evidence:** Detection source/time; affected scope; last valid state; source/evidence provenance; containment action/authority; recovery policy; resulting status; before/after lineage; integrity result.
+- **BLOCKED:** the relevant owner contract, safe fallback policy, clock/state authority or recovery mechanism is not defined; identify the dependency in §9.
+- **INCONCLUSIVE:** the failure was exercised but detection, containment, recovery outcome or integrity evidence cannot be reconstructed.
+
+### FMR-013 — Conflicting state writers
+- **Subsystem:** Simulation
+- **Detection/setup:** More than one producer claims authoritative mutation
+- **Stimulus:** Exercise the failure condition described by the catalogue entry while preserving the last known valid state and the permitted evidence boundary.
+- **Containment / PASS:** Reject non-owner mutation Integrity oracle: One committed owner and transition
+- **Recovery / degraded behavior:** Route to declared state owner
+- **FAIL:** One committed owner and transition is violated; unsafe state mutation occurs; missing/invalid information is fabricated; or the recovery path hides the failure or its provenance.
+- **Evidence:** Detection source/time; affected scope; last valid state; source/evidence provenance; containment action/authority; recovery policy; resulting status; before/after lineage; integrity result.
+- **BLOCKED:** the relevant owner contract, safe fallback policy, clock/state authority or recovery mechanism is not defined; identify the dependency in §9.
+- **INCONCLUSIVE:** the failure was exercised but detection, containment, recovery outcome or integrity evidence cannot be reconstructed.
+
+### FMR-014 — Invalid state transition
+- **Subsystem:** Simulation
+- **Detection/setup:** Transition guard fails
+- **Stimulus:** Exercise the failure condition described by the catalogue entry while preserving the last known valid state and the permitted evidence boundary.
+- **Containment / PASS:** Keep last valid committed state Integrity oracle: State history remains continuous
+- **Recovery / degraded behavior:** Re-evaluate only with valid evidence/command
+- **FAIL:** State history remains continuous is violated; unsafe state mutation occurs; missing/invalid information is fabricated; or the recovery path hides the failure or its provenance.
+- **Evidence:** Detection source/time; affected scope; last valid state; source/evidence provenance; containment action/authority; recovery policy; resulting status; before/after lineage; integrity result.
+- **BLOCKED:** the relevant owner contract, safe fallback policy, clock/state authority or recovery mechanism is not defined; identify the dependency in §9.
+- **INCONCLUSIVE:** the failure was exercised but detection, containment, recovery outcome or integrity evidence cannot be reconstructed.
+
+### FMR-015 — Conflicting control claims
+- **Subsystem:** Possession
+- **Detection/setup:** Multiple candidates claim control
+- **Stimulus:** Exercise the failure condition described by the catalogue entry while preserving the last known valid state and the permitted evidence boundary.
+- **Containment / PASS:** Keep possession unresolved/candidate Integrity oracle: Exactly one committed controller or loose-ball state
+- **Recovery / degraded behavior:** Resolve from authoritative physical/control rules
+- **FAIL:** Exactly one committed controller or loose-ball state is violated; unsafe state mutation occurs; missing/invalid information is fabricated; or the recovery path hides the failure or its provenance.
+- **Evidence:** Detection source/time; affected scope; last valid state; source/evidence provenance; containment action/authority; recovery policy; resulting status; before/after lineage; integrity result.
+- **BLOCKED:** the relevant owner contract, safe fallback policy, clock/state authority or recovery mechanism is not defined; identify the dependency in §9.
+- **INCONCLUSIVE:** the failure was exercised but detection, containment, recovery outcome or integrity evidence cannot be reconstructed.
+
+### FMR-016 — Evidence incomplete
+- **Subsystem:** Referee
+- **Detection/setup:** Required evidence dimension missing
+- **Stimulus:** Exercise the failure condition described by the catalogue entry while preserving the last known valid state and the permitted evidence boundary.
+- **Containment / PASS:** Do not infer missing fact Integrity oracle: Decision records missing/unresolved evidence
+- **Recovery / degraded behavior:** Defer, reject candidate or apply explicit uncertainty policy
+- **FAIL:** Decision records missing/unresolved evidence is violated; unsafe state mutation occurs; missing/invalid information is fabricated; or the recovery path hides the failure or its provenance.
+- **Evidence:** Detection source/time; affected scope; last valid state; source/evidence provenance; containment action/authority; recovery policy; resulting status; before/after lineage; integrity result.
+- **BLOCKED:** the relevant owner contract, safe fallback policy, clock/state authority or recovery mechanism is not defined; identify the dependency in §9.
+- **INCONCLUSIVE:** the failure was exercised but detection, containment, recovery outcome or integrity evidence cannot be reconstructed.
+
+### FMR-017 — Conflicting rule context
+- **Subsystem:** Referee
+- **Detection/setup:** Ruleset source/version/effective date ambiguous
+- **Stimulus:** Exercise the failure condition described by the catalogue entry while preserving the last known valid state and the permitted evidence boundary.
+- **Containment / PASS:** Prevent final law decision where context is material Integrity oracle: Ruleset provenance explicit
+- **Recovery / degraded behavior:** Escalate to competition configuration/authority
+- **FAIL:** Ruleset provenance explicit is violated; unsafe state mutation occurs; missing/invalid information is fabricated; or the recovery path hides the failure or its provenance.
+- **Evidence:** Detection source/time; affected scope; last valid state; source/evidence provenance; containment action/authority; recovery policy; resulting status; before/after lineage; integrity result.
+- **BLOCKED:** the relevant owner contract, safe fallback policy, clock/state authority or recovery mechanism is not defined; identify the dependency in §9.
+- **INCONCLUSIVE:** the failure was exercised but detection, containment, recovery outcome or integrity evidence cannot be reconstructed.
+
+### FMR-018 — Duplicate incident notification
+- **Subsystem:** Referee
+- **Detection/setup:** Same incident delivered more than once
+- **Stimulus:** Exercise the failure condition described by the catalogue entry while preserving the last known valid state and the permitted evidence boundary.
+- **Containment / PASS:** Deduplicate notification, not distinct offences Integrity oracle: One sanction per same offence
+- **Recovery / degraded behavior:** Continue original decision lifecycle
+- **FAIL:** One sanction per same offence is violated; unsafe state mutation occurs; missing/invalid information is fabricated; or the recovery path hides the failure or its provenance.
+- **Evidence:** Detection source/time; affected scope; last valid state; source/evidence provenance; containment action/authority; recovery policy; resulting status; before/after lineage; integrity result.
+- **BLOCKED:** the relevant owner contract, safe fallback policy, clock/state authority or recovery mechanism is not defined; identify the dependency in §9.
+- **INCONCLUSIVE:** the failure was exercised but detection, containment, recovery outcome or integrity evidence cannot be reconstructed.
+
+### FMR-019 — Review/correction unavailable
+- **Subsystem:** Referee
+- **Detection/setup:** Required VAR/review path unavailable or ineligible
+- **Stimulus:** Exercise the failure condition described by the catalogue entry while preserving the last known valid state and the permitted evidence boundary.
+- **Containment / PASS:** Do not fabricate overturn Integrity oracle: Eligibility and authority recorded
+- **Recovery / degraded behavior:** Apply governing competition protocol; preserve original decision
+- **FAIL:** Eligibility and authority recorded is violated; unsafe state mutation occurs; missing/invalid information is fabricated; or the recovery path hides the failure or its provenance.
+- **Evidence:** Detection source/time; affected scope; last valid state; source/evidence provenance; containment action/authority; recovery policy; resulting status; before/after lineage; integrity result.
+- **BLOCKED:** the relevant owner contract, safe fallback policy, clock/state authority or recovery mechanism is not defined; identify the dependency in §9.
+- **INCONCLUSIVE:** the failure was exercised but detection, containment, recovery outcome or integrity evidence cannot be reconstructed.
+
+### FMR-020 — Restart setup incomplete
+- **Subsystem:** Match State
+- **Detection/setup:** Setup/authorization guard not met
+- **Stimulus:** Exercise the failure condition described by the catalogue entry while preserving the last known valid state and the permitted evidence boundary.
+- **Containment / PASS:** Keep match in RestartPending/Stoppage Integrity oracle: No premature InPlay transition
+- **Recovery / degraded behavior:** Resume only after valid completion
+- **FAIL:** No premature InPlay transition is violated; unsafe state mutation occurs; missing/invalid information is fabricated; or the recovery path hides the failure or its provenance.
+- **Evidence:** Detection source/time; affected scope; last valid state; source/evidence provenance; containment action/authority; recovery policy; resulting status; before/after lineage; integrity result.
+- **BLOCKED:** the relevant owner contract, safe fallback policy, clock/state authority or recovery mechanism is not defined; identify the dependency in §9.
+- **INCONCLUSIVE:** the failure was exercised but detection, containment, recovery outcome or integrity evidence cannot be reconstructed.
+
+### FMR-021 — Duplicate/out-of-order event
+- **Subsystem:** Event consumers
+- **Detection/setup:** Repeated identity or stale lineage
+- **Stimulus:** Exercise the failure condition described by the catalogue entry while preserving the last known valid state and the permitted evidence boundary.
+- **Containment / PASS:** Prevent duplicate state mutation Integrity oracle: Idempotent consumer result
+- **Recovery / degraded behavior:** Reconcile against authoritative version/lineage
+- **FAIL:** Idempotent consumer result is violated; unsafe state mutation occurs; missing/invalid information is fabricated; or the recovery path hides the failure or its provenance.
+- **Evidence:** Detection source/time; affected scope; last valid state; source/evidence provenance; containment action/authority; recovery policy; resulting status; before/after lineage; integrity result.
+- **BLOCKED:** the relevant owner contract, safe fallback policy, clock/state authority or recovery mechanism is not defined; identify the dependency in §9.
+- **INCONCLUSIVE:** the failure was exercised but detection, containment, recovery outcome or integrity evidence cannot be reconstructed.
+
+### FMR-022 — Event gap
+- **Subsystem:** Event consumers
+- **Detection/setup:** Consumer detects missing causal predecessor/sequence
+- **Stimulus:** Exercise the failure condition described by the catalogue entry while preserving the last known valid state and the permitted evidence boundary.
+- **Containment / PASS:** Do not infer missing state-changing event Integrity oracle: Gap closed by verified source
+- **Recovery / degraded behavior:** Request replay/snapshot through approved contract
+- **FAIL:** Gap closed by verified source is violated; unsafe state mutation occurs; missing/invalid information is fabricated; or the recovery path hides the failure or its provenance.
+- **Evidence:** Detection source/time; affected scope; last valid state; source/evidence provenance; containment action/authority; recovery policy; resulting status; before/after lineage; integrity result.
+- **BLOCKED:** the relevant owner contract, safe fallback policy, clock/state authority or recovery mechanism is not defined; identify the dependency in §9.
+- **INCONCLUSIVE:** the failure was exercised but detection, containment, recovery outcome or integrity evidence cannot be reconstructed.
+
+### FMR-023 — Correction cannot reconcile
+- **Subsystem:** Correction
+- **Detection/setup:** Original decision and current state disagree
+- **Stimulus:** Exercise the failure condition described by the catalogue entry while preserving the last known valid state and the permitted evidence boundary.
+- **Containment / PASS:** Freeze affected derived view; authoritative owner retains control Integrity oracle: Reconciliation is single and auditable
+- **Recovery / degraded behavior:** Rebuild derived state from authoritative history
+- **FAIL:** Reconciliation is single and auditable is violated; unsafe state mutation occurs; missing/invalid information is fabricated; or the recovery path hides the failure or its provenance.
+- **Evidence:** Detection source/time; affected scope; last valid state; source/evidence provenance; containment action/authority; recovery policy; resulting status; before/after lineage; integrity result.
+- **BLOCKED:** the relevant owner contract, safe fallback policy, clock/state authority or recovery mechanism is not defined; identify the dependency in §9.
+- **INCONCLUSIVE:** the failure was exercised but detection, containment, recovery outcome or integrity evidence cannot be reconstructed.
+
+### FMR-024 — Replay divergence
+- **Subsystem:** Replay
+- **Detection/setup:** Same authorized replay inputs yield different result under claimed replay mode
+- **Stimulus:** Exercise the failure condition described by the catalogue entry while preserving the last known valid state and the permitted evidence boundary.
+- **Containment / PASS:** Mark replay invalid for verification Integrity oracle: Determinism claim matches supported scope
+- **Recovery / degraded behavior:** Capture divergence point and environment; do not patch outcome
+- **FAIL:** Determinism claim matches supported scope is violated; unsafe state mutation occurs; missing/invalid information is fabricated; or the recovery path hides the failure or its provenance.
+- **Evidence:** Detection source/time; affected scope; last valid state; source/evidence provenance; containment action/authority; recovery policy; resulting status; before/after lineage; integrity result.
+- **BLOCKED:** the relevant owner contract, safe fallback policy, clock/state authority or recovery mechanism is not defined; identify the dependency in §9.
+- **INCONCLUSIVE:** the failure was exercised but detection, containment, recovery outcome or integrity evidence cannot be reconstructed.
+
+### FMR-025 — Consumer disconnected/stale
+- **Subsystem:** Presentation
+- **Detection/setup:** Presentation cursor behind authoritative state
+- **Stimulus:** Exercise the failure condition described by the catalogue entry while preserving the last known valid state and the permitted evidence boundary.
+- **Containment / PASS:** Mark display stale; no gameplay mutation Integrity oracle: Display converges without changing match state
+- **Recovery / degraded behavior:** Reconnect and resync from authoritative snapshot/history
+- **FAIL:** Display converges without changing match state is violated; unsafe state mutation occurs; missing/invalid information is fabricated; or the recovery path hides the failure or its provenance.
+- **Evidence:** Detection source/time; affected scope; last valid state; source/evidence provenance; containment action/authority; recovery policy; resulting status; before/after lineage; integrity result.
+- **BLOCKED:** the relevant owner contract, safe fallback policy, clock/state authority or recovery mechanism is not defined; identify the dependency in §9.
+- **INCONCLUSIVE:** the failure was exercised but detection, containment, recovery outcome or integrity evidence cannot be reconstructed.
+
+### FMR-026 — Animation conflicts with state
+- **Subsystem:** Presentation
+- **Detection/setup:** Visual cue differs from authoritative event/state
+- **Stimulus:** Exercise the failure condition described by the catalogue entry while preserving the last known valid state and the permitted evidence boundary.
+- **Containment / PASS:** Prefer authoritative state; cancel/adjust presentation Integrity oracle: Score and match state remain authoritative
+- **Recovery / degraded behavior:** Re-render from committed state
+- **FAIL:** Score and match state remain authoritative is violated; unsafe state mutation occurs; missing/invalid information is fabricated; or the recovery path hides the failure or its provenance.
+- **Evidence:** Detection source/time; affected scope; last valid state; source/evidence provenance; containment action/authority; recovery policy; resulting status; before/after lineage; integrity result.
+- **BLOCKED:** the relevant owner contract, safe fallback policy, clock/state authority or recovery mechanism is not defined; identify the dependency in §9.
+- **INCONCLUSIVE:** the failure was exercised but detection, containment, recovery outcome or integrity evidence cannot be reconstructed.
+
+### FMR-027 — Telemetry pipeline failure
+- **Subsystem:** Telemetry
+- **Detection/setup:** Missing telemetry/trace spans
+- **Stimulus:** Exercise the failure condition described by the catalogue entry while preserving the last known valid state and the permitted evidence boundary.
+- **Containment / PASS:** Do not feed telemetry absence into gameplay as evidence Integrity oracle: Gameplay unaffected; audit gap visible
+- **Recovery / degraded behavior:** Buffer/recover diagnostics if supported; mark observability gap
+- **FAIL:** Gameplay unaffected; audit gap visible is violated; unsafe state mutation occurs; missing/invalid information is fabricated; or the recovery path hides the failure or its provenance.
+- **Evidence:** Detection source/time; affected scope; last valid state; source/evidence provenance; containment action/authority; recovery policy; resulting status; before/after lineage; integrity result.
+- **BLOCKED:** the relevant owner contract, safe fallback policy, clock/state authority or recovery mechanism is not defined; identify the dependency in §9.
+- **INCONCLUSIVE:** the failure was exercised but detection, containment, recovery outcome or integrity evidence cannot be reconstructed.
+
+### FMR-028 — Recovery snapshot inconsistent
+- **Subsystem:** Persistence/recovery
+- **Detection/setup:** Snapshot conflicts with committed event/state history
+- **Stimulus:** Exercise the failure condition described by the catalogue entry while preserving the last known valid state and the permitted evidence boundary.
+- **Containment / PASS:** Do not resume from unverified snapshot Integrity oracle: State hash/lineage validation
+- **Recovery / degraded behavior:** Rebuild/restore only under approved persistence contract
+- **FAIL:** State hash/lineage validation is violated; unsafe state mutation occurs; missing/invalid information is fabricated; or the recovery path hides the failure or its provenance.
+- **Evidence:** Detection source/time; affected scope; last valid state; source/evidence provenance; containment action/authority; recovery policy; resulting status; before/after lineage; integrity result.
+- **BLOCKED:** the relevant owner contract, safe fallback policy, clock/state authority or recovery mechanism is not defined; identify the dependency in §9.
+- **INCONCLUSIVE:** the failure was exercised but detection, containment, recovery outcome or integrity evidence cannot be reconstructed.
+
+### FMR-029 — Suspension/abandonment during pending action/review
+- **Subsystem:** Match lifecycle
+- **Detection/setup:** Match phase changes with pending work
+- **Stimulus:** Exercise the failure condition described by the catalogue entry while preserving the last known valid state and the permitted evidence boundary.
+- **Containment / PASS:** Block new gameplay execution; preserve pending history Integrity oracle: No action/review silently finalized
+- **Recovery / degraded behavior:** Resolve pending work under match/competition policy
+- **FAIL:** No action/review silently finalized is violated; unsafe state mutation occurs; missing/invalid information is fabricated; or the recovery path hides the failure or its provenance.
+- **Evidence:** Detection source/time; affected scope; last valid state; source/evidence provenance; containment action/authority; recovery policy; resulting status; before/after lineage; integrity result.
+- **BLOCKED:** the relevant owner contract, safe fallback policy, clock/state authority or recovery mechanism is not defined; identify the dependency in §9.
+- **INCONCLUSIVE:** the failure was exercised but detection, containment, recovery outcome or integrity evidence cannot be reconstructed.
+
+### FMR-030 — Build/config mismatch
+- **Subsystem:** Cross-system
+- **Detection/setup:** Components report incompatible contract/config versions
+- **Stimulus:** Exercise the failure condition described by the catalogue entry while preserving the last known valid state and the permitted evidence boundary.
+- **Containment / PASS:** Prevent unsafe interaction where compatibility is required Integrity oracle: Version/provenance recorded
+- **Recovery / degraded behavior:** Load compatible versions or fail closed
+- **FAIL:** Version/provenance recorded is violated; unsafe state mutation occurs; missing/invalid information is fabricated; or the recovery path hides the failure or its provenance.
+- **Evidence:** Detection source/time; affected scope; last valid state; source/evidence provenance; containment action/authority; recovery policy; resulting status; before/after lineage; integrity result.
+- **BLOCKED:** the relevant owner contract, safe fallback policy, clock/state authority or recovery mechanism is not defined; identify the dependency in §9.
+- **INCONCLUSIVE:** the failure was exercised but detection, containment, recovery outcome or integrity evidence cannot be reconstructed.
+
+### 12.1 Failure-mode verdict rules
+- A failure-mode case passes only when detection, containment, recovery/degraded outcome and integrity checks applicable to that mode are all evidenced. A detection alert alone is not recovery acceptance.
+- Distinguish service recovery from data/state integrity recovery. A subsystem returning to service does not pass if it has duplicated, lost, fabricated or silently rewritten authoritative history.
+- Do not assign numeric timeouts, retries, backoff, expiry or recovery objectives. These remain implementation/owner decisions.
+- A case may be BLOCKED even if the logical safe behavior is clear, when the actual state authority or allowed fallback is not yet approved.
