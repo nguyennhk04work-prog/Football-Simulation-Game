@@ -6471,3 +6471,33 @@ Both changes were applied only to the approved PR #95 branch and each file was f
 - User must fetch/pull the latest branch and perform exactly one Unreal Development_Editor x64 build only after the next instruction.
 - If build succeeds, a separate controlled Play retest may be authorized; if it fails, stop and capture the exact compiler/build message.
 - No source/project/map/asset/Engine/plugin changes beyond the two listed edits; no PR status/base/merge changes; no push or merge beyond the direct commits already made to the approved branch.
+
+
+---
+
+## 230. Session 05 role correction and PSCIS continuation checkpoint (2026-12-29, UTC+7)
+
+**Status: SESSION 05 ROLE RECONFIRMED / SESSION 07 PRESENTATION MATERIAL OUT OF SCOPE / PSCIS BASELINE RE-VERIFIED.**
+
+The owner corrected the assistant's mistaken assumption that this conversation was Session 07. This conversation is **Session 05 — Player Data & Season Card (PSCIS)**. The Match Presentation Design Review draft produced immediately before the correction is not a Session 05 deliverable, is not accepted as Session 05 work, and must not be used to update Session 07 status or imply Session 07 acknowledgement.
+
+### Current canonical sources re-fetched
+- DOC-011 `docs/PSCIS_PLAYER_DNA.md`, v1.0.1, blob `90b0d142f8dec5a93a8244061218857e90166a06`.
+- DOC-004 `docs/DATA_MODEL.md`, v1.0.5, blob `5d9b13cfa73e5176ef0e62405908513271858346`.
+- QLDA-002 `docs/SO_DANG_KY_QUYET_DINH.md`, v1.0.3, blob `7418565d331bb6226cddbfb761a2ab543e295b10`.
+- Continuity rules blob `caa9dbcbecd40e6c4157661de5a565aeffdc57f5`.
+- Latest Master Handoff was fetched immediately before this update; prior tail is through Section 229.
+
+### Session 05 baseline retained
+- DEC-018: four-layer PSCIS (Player → Player Season Profile → Card Variant → Card Inventory).
+- DEC-019: nine Player DNA groups.
+- DEC-020: Bronze/Silver/Gold specialties are mastery/specialization tiers, not automatic OVR bonuses.
+- DEC-027: keep `ATTR_TECH_02` and `ATTR_BALL_01` separate in source taxonomy but do not score/bind them independently until discriminant validity and ablation/incremental validity are evidenced.
+- Logical schema and invariant proposal from prior Session 05 work remains proposal, not production schema or acceptance.
+- The authoritative AUD-002 V2.2 workbook is still not verified as available in the designated documentation branch; do not fabricate its 88 attribute rows or claim empirical validation.
+
+### Next Session 05 action
+Continue the PSCIS / Player DNA work at the logical-specification level using the verified baseline. Prioritize a controlled attribute-dictionary governance template and an open-definition/measurement-gap register that can later be reconciled against the authoritative 88-row workbook. Preserve all approved decisions and explicitly mark unresolved definitions, units/scales, directionality, evidence/provenance, missingness, confidence and consumer-binding status. No canonical domain document or workbook is changed by this checkpoint.
+
+### Boundaries
+No Session 07 work is assigned or acknowledged here. No code, Unreal, runtime, workbook, production data or schema implementation work is authorized by this entry. Specialist acknowledgements and deliverables remain subject to actual evidence; no cross-session status is inferred.
