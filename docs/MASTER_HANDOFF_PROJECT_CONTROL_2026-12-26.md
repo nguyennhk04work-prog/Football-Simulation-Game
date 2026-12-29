@@ -7303,3 +7303,17 @@ Obtain owner decisions D1–D10. Only after the field dictionary/state truth tab
 - PR #126: https://github.com/nguyennhk04work-prog/Football-Simulation-Game/pull/126; two files changed; head `d1a9e9f9313c87d9764c355fce5c7a49723afa6d`; OPEN / DRAFT / NOT MERGED.
 - Card Seasons Artwork Validation push run #52452074262 completed **SUCCESS** on exact head `d1a9e9f9313c87d9764c355fce5c7a49723afa6d`.
 - No schema, approval policy, identity/rights decision, PSCIS data, runtime or Unreal integration changed.
+
+
+## 257. SESSION 01 — OWNER PAUSE OF UNREAL ENGINE TESTING (2026-12-29, UTC+7)
+
+**Status: OWNER-DIRECTED PAUSE — EFFECTIVE IMMEDIATELY.**
+
+- Project owner requested that Unreal Engine testing be temporarily stopped.
+- No further local Unreal actions are authorized under the current scope: do not request or perform Pull, Build, Play, runtime smoke tests, crash reproduction, or additional Unreal validation.
+- Do not make further source, project, asset, Engine, plugin, or Unreal configuration changes as part of the paused test effort.
+- Preserve PR #95 and its existing branch/PR metadata; do not merge, close, retarget, or change draft status.
+- The two latest approved source changes on PR #95 (WorldStep failure diagnostic and kickoff taker clearance) remain implemented on the branch but **UNVERIFIED BY BUILD AND RUNTIME**. The earlier user-reported Development_Editor build success predates these two changes and does not validate them.
+- The last observed Editor launch was user-reported successful; the subsequent Play attempt showed pitch, ball and goal frames before a crash. Crash stack implicated the WorldStep path, but exact WorldStep status/root cause was not captured.
+- Resume Unreal testing only after a new explicit owner instruction. This pause does not cancel prior approved changes or establish a fix/acceptance.
+
