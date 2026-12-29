@@ -7253,3 +7253,16 @@ Obtain owner decisions D1–D10. Only after the field dictionary/state truth tab
 - PR #122: https://github.com/nguyennhk04work-prog/Football-Simulation-Game/pull/122; two files changed; head `17195d35ccbb7133df70c04ce3f012b19e03a545`; OPEN / DRAFT / NOT MERGED.
 - **Final validation:** Card Seasons Artwork Validation run #52436705629 completed SUCCESS on PR #122 head `17195d35ccbb7133df70c04ce3f012b19e03a545`. Automated CI passed; this is input-handling regression evidence, not image-source or rights approval.
 - No discovery query/ranking, source/license, identity, candidate/approval, schema, runtime or Unreal behavior changed.
+
+
+## 253. SESSION 05 — ARTWORK DISCOVERY RERUN PRESERVATION (2026-12-29)
+
+- Review of `discover_artwork.py` found that deterministic candidate IDs caused reruns of the same search result to target the same image and `metadata.json` paths. The previous implementation wrote both files again, potentially replacing human review notes, review flags/status, or provenance edits.
+- Isolated repair on branch `session05/artwork-discovery-no-overwrite-20261229`, based on `main` at `4ff35494ca047d6b023bcd8b50dfc407c20e8064`:
+  - Before download, detect an existing candidate metadata sidecar or source image.
+  - Skip that candidate rather than overwrite existing bytes or review metadata.
+  - Report skipped records under `skippedExisting`.
+  - Added regression test: rerunning the same candidate preserves reviewed metadata and source-image bytes.
+- PR #123: https://github.com/nguyennhk04work-prog/Football-Simulation-Game/pull/123; two files changed; head `85345538620de1ce491758841b97ba43ad28b4bd`; OPEN / DRAFT / NOT MERGED.
+- No matching workflow run was visible immediately after PR creation; CI validation remains PENDING and must be checked again.
+- No discovery ranking, source/license evaluation, identity decision, metadata schema, candidate approval policy, runtime or Unreal behavior changed.
