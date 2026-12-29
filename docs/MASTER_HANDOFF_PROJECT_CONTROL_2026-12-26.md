@@ -7074,3 +7074,26 @@ Poll workflow run #52427054761. If it fails, inspect job logs and repair only th
 
 ### Next step
 Keep DEF_01 domain status BLOCKED. Continue DOC-069 contract gap review (actor-view evidence, cue taxonomy/onset, non-cue exposure, false-alarm/missed-cue adjudication, anti-hindsight). Do not merge PR #116 or promote draft fixtures without explicit owner approval.
+
+
+---
+
+## 243. Session 05 — DEF_01 cognition contract engineering gap review (2026-12-29, UTC+7)
+
+**Status: PROPOSED ENGINEERING REVIEW — NOT APPROVED — DEF_01 REMAINS BLOCKED.**
+
+- After PR #116 CI PASS, re-read DOC-063, DOC-069, DOC-073, DOC-074, DOC-075, DOC-076, current v0.5.0 draft schema and draft semantic validator.
+- Created `docs/DOC-106_AUD002_DEF01_COGNITION_CONTRACT_ENGINEERING_GAP_REVIEW.md`.
+- Identified five remaining engineering gaps:
+  1. Actor-view evidence has only coarse structural typing; observation-window/provenance detail is insufficient to prove actor-visible ground truth.
+  2. Cue taxonomy and first actor-available onset are not operationally defined.
+  3. NOT_DETECTED has no explicit response-window closure/timeout anchor.
+  4. Non-cue opportunity is a single event, not a bounded exposure interval.
+  5. Anti-hindsight evidence checking lacks a time anchor for response states without a detection event and does not separate ground-truth evidence from later adjudication metadata.
+- Proposed future additive draft requirements and positive/negative test cases only. No schema, validator, fixture, registry, source definition, scoring, OVR/G10, production CLI or runtime file changed.
+- DOC-106 creation commit: `8ab4b433960f5d7b0c8be53a14353df50613036d`.
+- CI evidence remains scoped to PR #116 / run #52427054761 SUCCESS. PR remains DRAFT / OPEN / NOT MERGED.
+- **Disposition:** DEF_01 remains BLOCKED pending contract revision and football-domain adjudication; the CI PASS is structural evidence only.
+
+### Next step
+Prepare a separate v0.5.1 additive schema/semantic-validator proposal only after DOC-063/DOC-069 contract ownership review. Keep v0.4.0 production path unchanged and do not infer domain thresholds or eligibility rules from synthetic fixtures.
