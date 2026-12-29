@@ -36,6 +36,8 @@ Engine được đề xuất cho prototype; quyết định khóa engine cuối 
 - [Bộ máy AI nhận thức cầu thủ](docs/AI_NHAN_THUC_CAU_THU.md)
 - [Kinh tế cày chay và Box Draw](docs/KINH_TE_BOX_DRAW.md)
 
+- [Unified Numerical API Compatibility Audit — DOC-129](docs/DOC-129_UNIFIED_NUMERICAL_API_COMPATIBILITY_AUDIT.md)
+
 ## Prototype kỹ thuật
 
 - C++ simulation core độc lập engine: `Source/FootballSimCore/`.
