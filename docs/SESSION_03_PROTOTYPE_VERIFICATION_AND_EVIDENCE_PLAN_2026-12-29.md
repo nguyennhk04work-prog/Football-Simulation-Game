@@ -204,3 +204,49 @@ A subsystem may begin isolated tests earlier if its dependencies are not exercis
 ## 11. Status
 
 PROPOSED — VERIFICATION PLAN ONLY. It does not certify implementation readiness, test completion, runtime correctness or production readiness.
+
+
+## 10A. Suite-level verification readiness and evidence gates
+
+This matrix makes the existing V0–V5 plan actionable at suite level. Counts are source-suite inventories, not additive unique coverage: crosswalks intentionally reuse scenarios/assertions and one fixture may support multiple independent verdicts.
+
+| Suite / source | Inventory | Earliest useful level | Higher-level gate / evidence still required |
+|---|---:|---|---|
+| AI Perception | PER-001..012 (12) | V0 static review; V1 isolated harness when contracts permit | V2/V3 per-agent Knowledge and causal trace; Session 02/05 semantics; no harness truth leakage |
+| Team AI | TEAM-001..010 (10) | V0/V1 | V2/V3 sender/receiver/applied/executed evidence and Session 02 communication/state contract |
+| AI integrity | INT-AI-001..008 (8) | V0/V1 | V2/V4 controlled negative tests, provenance and replay/environment scope |
+| Match Rules | 75 detailed scenarios across RULE-001..016 | V0 legal/source/config review | V1/V3 applicable ruleset, clock/state and competition-option fixtures; per-case evidence |
+| Referee observation capability | REF-POS-001..006 (6) under RULE-016 | V0/V1 | Authorized observer/technology enablement, source provenance, occlusion/conflict evidence; no omniscience |
+| Adversarial cross-system | ADV-AI 10; ADV-ACT 6; ADV-REF 10; ADV-PRES 3 (29) | V0/V1 logical oracle review | V2/V4 adversarial fixtures, authoritative before/after state, causal and isolation evidence |
+| Cross-system interaction | XSYS-001..012 (12) | V0 fixture review | V2/V3 integrated owner contracts, end-to-end trace and independent assertion verdicts |
+| Event delivery/order/correction | EDI-001..012 (12) | V0/V1 contract review | V2/V4 approved identity/causality/consumer/replay scope; no assumed exactly-once/global ordering |
+| Supplemental event integrity | EVT-001..012 (12) | V0/V1 | V2 state-before/after assertions and non-duplicated mapping against EDI |
+| Failure catalogue and recovery | FMR-001..030 (30); FMR-T01..T25 (25) | V0 recovery policy review | V2/V3 failure injection, containment and state integrity; V5 only with approved runtime target |
+| Negative state mutation | NEG-01..12 (12) | V0/V1 logical oracle review | V2/V3 proof of protected dimensions and authoritative state; runtime evidence per target |
+
+### 10A.1 V0 static-review exit checklist
+
+V0 may be marked **DOCUMENTATION CHECKED** for a named revision only when all applicable checks below are recorded with reviewer and source revision:
+
+1. Every in-scope requirement/scenario/assertion has a stable ID and a source/owner reference.
+2. Every referenced ID resolves to a defined ID or is explicitly declared as a logical invariant family; namespace collisions are resolved.
+3. Each assertion has a setup/precondition, stimulus, expected behavior, forbidden behavior, observable evidence requirement and verdict semantics appropriate to its scope.
+4. Each cross-system assertion identifies unresolved owner dependencies and is not marked accepted merely because its logical oracle is clear.
+5. Every state-changing oracle names allowed delta, protected dimensions, authority status and causal lineage requirement.
+6. Negative cases distinguish candidate vs committed effect, duplicate cause vs distinct cause, unknown vs false, and request vs execution.
+7. Suite crosswalks state whether coverage is primary, supplemental, overlapping or reused; no scenario count is summed as unique coverage without deduplication.
+8. Status language distinguishes PROPOSED, owner-confirmed contract, NOT RUN, BLOCKED, INCONCLUSIVE and runtime verdict.
+9. No unapproved numeric threshold, physical event schema, API, clock model, delivery guarantee or platform determinism claim has entered the spec.
+10. Index, audit and Session 01 handoff agree on document versions, suite inventories and unresolved dependencies.
+
+V0 completion is a documentation-review result only. It does not imply V1–V5 execution or product acceptance.
+
+### 10A.2 Execution promotion gates
+
+- **V1:** requires a named executable fixture, isolated unit/contract boundary, observable oracle, test output and build/config identity. A harness-only result is scoped as harness-local.
+- **V2:** requires the relevant owner contracts, integrated fixture, causal trace and authoritative before/after state evidence.
+- **V3:** requires multi-agent/match scenario evidence, ruleset applicability, restart/incident state assertions and scenario-level verdicts.
+- **V4:** requires an explicit replay guarantee and matched input/build/config/environment identity. Report only the supported comparison scope.
+- **V5:** requires supported target/build/runtime evidence plus authorized acceptance decision and scope.
+
+No lower-level PASS promotes a higher level. If a prerequisite contract or capability is absent, record BLOCKED rather than weakening the oracle. If execution occurs but evidence cannot decide, record INCONCLUSIVE. All V1–V5 remain NOT RUN until evidence is attached.
