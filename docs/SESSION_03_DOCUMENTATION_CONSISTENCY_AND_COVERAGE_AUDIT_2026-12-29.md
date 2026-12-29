@@ -4,7 +4,7 @@
 - Status: PROPOSED — STATIC DOCUMENT REVIEW
 - Compared branch: `docs/session-03-referee-specification-draft-20261229`
 - Canonical comparison base: `docs/project-control-master-handoff-20261226`
-- Scope: eleven Session 03 Markdown deliverables present on the draft branch.
+- Scope: twelve Session 03 Markdown deliverables present on the draft branch.
 - Method: fetch current branch files, inspect headings/tables/status language, compare scenario IDs and cross-references. No source code, build or runtime execution.
 
 ## 1. Executive result
@@ -65,6 +65,7 @@ Counts are local to each artifact's declared scope. They must not be summed as i
 - The adversarial document contains exactly 29 scenario headings with unique IDs in that document.
 - The AI Perception/Team AI package declares 12 Perception and 10 Team AI primary scenarios; its eight integrity tests are a separate family and must be included when reporting its full coverage.
 - The recovery package declares 30 failure modes and 16 recovery tests.
+- The integrated cross-system package declares 12 scenarios (XSYS-001..012), spanning AI-to-possession, possession-to-referee, referee-to-restart/state, VAR correction and replay/consumer resynchronization.
 - The prototype verification plan distinguishes DEFINED/REVIEW_PENDING from IMPLEMENTED, CI_PASS, RUNTIME_PASS and ACCEPTED.
 - No scenario has been marked PASS based solely on authoring.
 
@@ -75,11 +76,11 @@ Static ID checks do not prove that scenario setup, expected outcomes or assertio
 A fresh comparison against `docs/project-control-master-handoff-20261226` reports:
 - Status: DIVERGED.
 - Ahead/behind counts are intentionally not frozen in this document; re-run the comparison immediately before any PR/merge.
-- Session 03 files in the comparison: 11.
+- Session 03 files in the comparison: 12.
 
 The comparison does not authorize merge. Before any PR/merge:
 1. Refresh the latest canonical branch.
-2. Rebase or cherry-pick the eleven Session 03 documents onto that base in a controlled review branch.
+2. Rebase or cherry-pick the twelve Session 03 documents onto that base in a controlled review branch.
 3. Re-fetch and compare all inherited source baselines.
 4. Re-run static ID, reference, section and cross-document checks.
 5. Obtain Session 01 review and required specialist-owner approvals.
