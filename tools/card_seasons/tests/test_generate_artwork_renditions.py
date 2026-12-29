@@ -71,6 +71,40 @@ class ArtworkRenditionTests(unittest.TestCase):
             with self.assertRaisesRegex(ValueError, "cropRect"):
                 RENDITIONS.generate(metadata, root)
 
+    def test_revisions_write_to_isolated_output_directories(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            _, metadata = self.make_asset(root)
+            data = json.loads(metadata.read_text())
+            data["revision"] = 1
+            metadata.write_text(json.dumps(data))
+            first = RENDITIONS.generate(metadata, root)
+            first_paths = [root / "renditions" / item["path"] for item in first["renditions"]]
+            first_hashes = [hashlib.sha256(path.read_bytes()).hexdigest() for path in first_paths]
+
+            data["revision"] = 2
+            metadata.write_text(json.dumps(data))
+            second = RENDITIONS.generate(metadata, root)
+            second_paths = [root / "renditions" / item["path"] for item in second["renditions"]]
+            self.assertEqual(first["revision"], 1)
+            self.assertEqual(second["revision"], 2)
+            self.assertTrue(all("revision-1" in path.parts for path in first_paths))
+            self.assertTrue(all("revision-2" in path.parts for path in second_paths))
+            self.assertTrue(set(first_paths).isdisjoint(second_paths))
+            self.assertEqual(first_hashes, [hashlib.sha256(path.read_bytes()).hexdigest() for path in first_paths])
+            self.assertTrue((root / "renditions" / "player-test-001" / "revision-1" / "rendition_manifest.json").is_file())
+            self.assertTrue((root / "renditions" / "player-test-001" / "revision-2" / "rendition_manifest.json").is_file())
+
+    def test_rejects_invalid_revision(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            _, metadata = self.make_asset(root)
+            data = json.loads(metadata.read_text())
+            data["revision"] = True
+            metadata.write_text(json.dumps(data))
+            with self.assertRaisesRegex(ValueError, "revision"):
+                RENDITIONS.generate(metadata, root)
+
 
 if __name__ == "__main__":
     unittest.main()
