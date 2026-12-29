@@ -193,3 +193,10 @@ The audit does not alter DEC-021, define numeric perception/AI parameters or app
 
 S03-DOC-001 now contains proposed logical assertion records for TEAM-001..010 and INT-AI-001..008, including setup/stimulus, PASS/FAIL oracles, evidence and BLOCKED/INCONCLUSIVE handling. This closes the prior documentation gap in those 18 concise scenario statements at the logical test-design level. All remain PROPOSED / NOT RUN; physical owner contracts and runtime evidence are still pending. Verification is recorded in S03-DOC-011 §8I.
 
+
+
+## 1Q. PER scenario assertion records completed at logical design level
+
+S03-DOC-001 §5B now expands PER-001..012 into individual logical assertion records: fixture/setup, stimulus, PASS/FAIL oracle, observation-evidence categories, dependencies, and BLOCKED/INCONCLUSIVE rules. It also defines per-assertion verdict handling and prevents missing evidence or harness-only truth from being treated as PASS or Agent Knowledge.
+
+This closes the prior documentation-only gap identified in S03-DOC-011 §8H for separate PER verdict handling and scenario-local observation references. It does **not** establish physical schema/event paths, owner approval, numeric perception parameters, runtime implementation or execution acceptance. All cases remain PROPOSED / NOT RUN. Verification is recorded in S03-DOC-011 §8J.
