@@ -190,6 +190,26 @@ class ArtworkValidatorTests(unittest.TestCase):
         self.assertEqual(errors, [])
         self.assertTrue(any("transparency" in x for x in warnings))
 
+    def test_malformed_enum_and_checksum_types_return_validation_errors(self):
+        from copy import deepcopy
+        cases = [
+            ("assetKind", ["player_photo"], "unsupported assetKind"),
+            ("status", ["candidate"], "unsupported status"),
+            ("composition.mode", ["isolated_cutout"], "composition.mode"),
+            ("file.checksumSha256", 123, "checksumSha256 must be a 64-character hexadecimal string"),
+        ]
+        for field, value, expected in cases:
+            with self.subTest(field=field):
+                data = deepcopy(self.data)
+                if field == "composition.mode":
+                    data["composition"]["mode"] = value
+                elif field == "file.checksumSha256":
+                    data["file"]["checksumSha256"] = value
+                else:
+                    data[field] = value
+                errors, _ = VALIDATOR.validate(data, self.root)
+                self.assertTrue(any(expected in error for error in errors), errors)
+
 
 if __name__ == "__main__":
     unittest.main()
