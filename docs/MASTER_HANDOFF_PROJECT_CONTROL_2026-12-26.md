@@ -8120,4 +8120,4 @@ The following 27 PRs were squash-merged in dependency order, each after confirmi
 ### 288.5 Verified backlog snapshot
 - After the above mutations, GitHub returned **66 OPEN PRs** (page 1 of the live `state=open` listing contained all 66). This is a live repository count at the time of this entry, not a claim that all 66 are independent work items.
 - Issues #114 and #115 remain closed under §286.1–286.2; no new issue closure was made in this execution.
-- No force push, history rewrite, branch retargeting or direct `main` write was performed. Mainline changes were made only through the listed PR merges.
+- No force push, history rewrite or branch retargeting was performed. **Process deviation:** Session 01 appended §288 through the GitHub contents API directly on `main` (commit `c762d1e4fbac9c053facc547900755362a3a3ae1`) instead of the preferred branch-plus-PR handoff path. The change is append-only; future Master Handoff edits will return to branch-plus-PR.
