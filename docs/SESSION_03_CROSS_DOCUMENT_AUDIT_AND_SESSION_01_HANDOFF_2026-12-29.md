@@ -18,31 +18,35 @@ The two documents retain PROPOSED / NOT APPROVED status. No Unreal, runtime, CI,
 
 ## 1A. Additional independent deliverables completed
 
-The following two Session 03 documents were added after the initial referee-focused audit:
+The following Session 03 documents were added after the initial referee-focused audit:
 3. `SESSION_03_GAMEPLAY_EVENT_SEMANTICS_AND_TRACEABILITY_2026-12-29.md` — logical semantic classes, lifecycle vocabulary, authority boundaries, Agent Knowledge safety and event integrity rules. No physical schema/API is frozen.
 4. `SESSION_03_AI_PERCEPTION_AND_MATCH_AI_SCENARIO_ACCEPTANCE_2026-12-29.md` — 12 Perception scenarios, 10 Team AI scenarios, 8 cross-scenario integrity tests, conceptual telemetry and acceptance gates. No tuning parameters are set.
-5. `SESSION_03_DELIVERABLE_INDEX_AND_TRACEABILITY_2026-12-29.md` — consolidated source baseline, deliverable register, requirements traceability, status vocabulary and dependency boundary.
+6. `SESSION_03_DELIVERABLE_INDEX_AND_TRACEABILITY_2026-12-29.md` — consolidated source baseline, deliverable register, requirements traceability, status vocabulary and dependency boundary.
 
 These close the documentation gap between the approved DOC-012 principles and the referee/match-rules acceptance package without waiting for Sessions 02/05. Shared state ownership, replay/clock contracts and approved Player DNA stage mapping remain explicitly open.
 
 ## 1B. Further independent work completed
 
-5. `SESSION_03_ADVERSARIAL_CROSS_SYSTEM_INTEGRITY_ACCEPTANCE_2026-12-29.md` — adversarial negative and cross-system tests covering Agent Knowledge leakage, message trust/freshness, action lifecycle, concurrent referee incidents, idempotency, VAR correction and Presentation isolation.
-6. `SESSION_03_MATCH_RULES_EVENT_STATE_TRACEABILITY_2026-12-29.md` — RULE-001..016 mapped to evidence, decision boundary, logical events, state effects and scenario families; includes transition guards and evidence completeness checklist.
+7. `SESSION_03_ADVERSARIAL_CROSS_SYSTEM_INTEGRITY_ACCEPTANCE_2026-12-29.md` — adversarial negative and cross-system tests covering Agent Knowledge leakage, message trust/freshness, action lifecycle, concurrent referee incidents, idempotency, VAR correction and Presentation isolation.
+8. `SESSION_03_MATCH_RULES_EVENT_STATE_TRACEABILITY_2026-12-29.md` — RULE-001..016 mapped to evidence, decision boundary, logical events, state effects and scenario families; includes transition guards and evidence completeness checklist.
 
 These additions remain logical/test-design proposals. They do not close the Session 02/04/05/07/01 ownership dependencies.
 
 ## 1C. Failure and recovery work completed
 
-7. `SESSION_03_FAILURE_MODE_AND_RECOVERY_SPEC_2026-12-29.md` — 30 logical failure modes across Perception, Memory, Communication, Decision, Execution, Team AI, Simulation, Referee, Match State, event consumers, replay, persistence and Presentation; includes containment/recovery policy and 16 recovery acceptance scenarios.
+9. `SESSION_03_FAILURE_MODE_AND_RECOVERY_SPEC_2026-12-29.md` — 30 logical failure modes across Perception, Memory, Communication, Decision, Execution, Team AI, Simulation, Referee, Match State, event consumers, replay, persistence and Presentation; includes containment/recovery policy and 16 recovery acceptance scenarios.
 
 The specification deliberately leaves retries, timeouts, event delivery/ordering, persistence mechanism and match pause policy unresolved pending the owning sessions and prototype evidence.
 
 ## 1D. Prototype verification planning completed
 
-8. `SESSION_03_PROTOTYPE_VERIFICATION_AND_EVIDENCE_PLAN_2026-12-29.md` — verification levels V0–V5, test-suite mapping, harness fixture requirements, standard evidence bundle, pass/fail/blocked semantics, defect severity proposal and prototype verification exit criteria. Current V1–V5 execution status is explicitly NOT RUN.
+10. `SESSION_03_PROTOTYPE_VERIFICATION_AND_EVIDENCE_PLAN_2026-12-29.md` — verification levels V0–V5, test-suite mapping, harness fixture requirements, standard evidence bundle, pass/fail/blocked semantics, defect severity proposal and prototype verification exit criteria. Current V1–V5 execution status is explicitly NOT RUN.
 
 This plan separates static specification quality from executable test, integration, replay and runtime acceptance. It does not claim implementation readiness.
+
+## 1E. Static consistency and coverage audit completed
+
+11. `SESSION_03_DOCUMENTATION_CONSISTENCY_AND_COVERAGE_AUDIT_2026-12-29.md` — fetched and inspected all ten branch deliverables; checked scenario heading counts/uniqueness for the 75 Match Rules scenarios and 29 adversarial scenarios; reviewed cross-document invariants and recorded maintenance corrections. Static review only, not runtime verification.
 
 ## 2. Consistency checks
 
@@ -97,9 +101,9 @@ Session 04, Session 07 and Session 01 dependencies remain open as listed in the 
 
 ## 5A. Branch hygiene verification
 
-Compared with `docs/project-control-master-handoff-20261226`, this draft branch is **diverged: 12 commits ahead and 25 behind** at the time of audit. The four checked baseline files DOC-012, DOC-002, DOC-003 and QLDA-002 have identical blob SHAs between the draft branch and canonical Project Control branch. This does not establish that every inherited file is current.
+Compared with `docs/project-control-master-handoff-20261226`, this draft branch is **diverged: 23 commits ahead and 30 behind** at the time of the latest comparison (2026-12-29). The four checked baseline files DOC-012, DOC-002, DOC-003 and QLDA-002 have identical blob SHAs between the draft branch and canonical Project Control branch. This does not establish that every inherited file is current.
 
-**Merge instruction:** do not merge this branch directly. Before any PR/merge, refresh/rebase or cherry-pick the six Session 03 deliverable files onto the current canonical branch, then re-run conflict and source-baseline checks. This handoff makes no rebase or canonical mutation.
+**Merge instruction:** do not merge this branch directly. Before any PR/merge, refresh/rebase or cherry-pick the ten Session 03 Markdown documents onto the current canonical branch, then re-run conflict and source-baseline checks. This handoff makes no rebase or canonical mutation.
 
 ## 6. Known limits and risks
 
