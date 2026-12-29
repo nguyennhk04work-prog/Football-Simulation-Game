@@ -24,6 +24,17 @@ struct PlayerMotionControllerConfig {
     MovementInput input{};
 };
 
+// Explicit calibration for a first touch after committed ball/player contact.
+// This is distinct from executeTrap, which is an action by the current owner.
+struct BallReceptionConfig {
+    // Positive mass in the caller's consistent world-unit system. The shared
+    // BallAction API validates it; the current Trap damping formula does not
+    // use mass to calculate the resulting velocity.
+    double ballMass{};
+    // Dimensionless relative-velocity retention in [0, 1].
+    double velocityRetention{};
+};
+
 struct MatchSimulationConfig {
     MatchCoreConfig match{};
     double restitution{};
@@ -43,6 +54,8 @@ struct MatchSimulationConfig {
     std::size_t maximumPlayerMotionWorkUnitsPerTick{4096U};
     // Optional possession tracking; thresholds are explicit caller calibration.
     std::optional<BallPossessionConfig> ballPossession{};
+    // Optional controlled first touch; requires possession tracking.
+    std::optional<BallReceptionConfig> ballReception{};
 };
 
 struct MatchSimulationInitialState {
