@@ -1,11 +1,13 @@
 #pragma once
 
 #include "FootballSimCore/WorldStep.h"
+#include "FootballSimCore/BallFootAction.h"
 #include "FootballSimCore/PlayerMotion.h"
 #include "FootballSimCore/BallPossession.h"
 
 #include <cstddef>
 #include <cstdint>
+#include <optional>
 #include <vector>
 
 namespace footballsim {
@@ -38,6 +40,7 @@ struct MatchState {
 struct MatchPlayerCommand {
     std::uint64_t playerId{};
     MovementInput movement{};
+    std::optional<BallFootActionInput> ballAction{};
 };
 
 struct MatchRuntimeConfig {
@@ -56,6 +59,7 @@ struct MatchAdvanceResult {
     std::size_t substepsExecuted{};
     std::vector<WorldContactEvent> contactEvents{};
     std::vector<BallPossessionResult> possessionEvents{};
+    std::vector<BallFootActionResult> ballActionEvents{};
 };
 
 // Advances a validated 11-v-11 roster with deterministic fixed-step player
