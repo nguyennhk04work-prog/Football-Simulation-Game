@@ -1,6 +1,7 @@
 import importlib.util
 import tempfile
 import unittest
+from unittest import mock
 from pathlib import Path
 from PIL import Image
 
@@ -47,6 +48,21 @@ class ArtworkProcessorTests(unittest.TestCase):
         with self.assertRaises(ValueError):
             PROCESSOR.process_contextual(self.root / "source.png", self.root / "bad.png", (0.8, 0.8, 0.5, 0.5))
 
+    def test_contextual_publish_does_not_overwrite_concurrent_winner(self):
+        output = self.root / "raced.png"
+        winner = b"concurrent-winner"
+        real_link = PROCESSOR.os.link
+
+        def publish_winner_then_link(source, destination):
+            Path(destination).write_bytes(winner)
+            return real_link(source, destination)
+
+        with mock.patch.object(PROCESSOR.os, "link", side_effect=publish_winner_then_link):
+            with self.assertRaises(FileExistsError):
+                PROCESSOR.process_contextual(self.root / "source.png", output, (0.1, 0.1, 0.5, 0.5))
+        self.assertEqual(output.read_bytes(), winner)
+        self.assertEqual(list(self.root.glob(".raced.png.*.tmp")), [])
+
     def test_contextual_crop_refuses_existing_output(self):
         output = self.root / "existing.png"
         original = b"keep-existing-output"
@@ -60,6 +76,21 @@ class ArtworkProcessorTests(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, "differ from source"):
             PROCESSOR.process_contextual(self.root / "source.png", self.root / "source.png", (0.1, 0.1, 0.5, 0.5))
         self.assertEqual((self.root / "source.png").read_bytes(), original)
+
+    def test_cutout_publish_does_not_overwrite_concurrent_winner(self):
+        output = self.root / "raced-cutout.png"
+        winner = b"concurrent-winner"
+        real_link = PROCESSOR.os.link
+
+        def publish_winner_then_link(source, destination):
+            Path(destination).write_bytes(winner)
+            return real_link(source, destination)
+
+        with mock.patch.object(PROCESSOR.os, "link", side_effect=publish_winner_then_link):
+            with self.assertRaises(FileExistsError):
+                PROCESSOR.process_cutout(self.root / "source.png", self.root / "mask.png", output)
+        self.assertEqual(output.read_bytes(), winner)
+        self.assertEqual(list(self.root.glob(".raced-cutout.png.*.tmp")), [])
 
     def test_cutout_refuses_existing_output(self):
         output = self.root / "existing-cutout.png"
