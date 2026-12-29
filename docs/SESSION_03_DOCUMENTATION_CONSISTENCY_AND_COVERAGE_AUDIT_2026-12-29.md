@@ -422,3 +422,10 @@ This closes the documentation gap for logical verdict records across the 36 inte
 S03-DOC-009 §13 now contains 16 individual FMR-T01..T16 assertion records with fixture/setup, stimulus, PASS/FAIL oracle, evidence focus, and explicit BLOCKED/INCONCLUSIVE verdict rules. Each case is mapped to related FMR-001..030 catalogue entries where applicable. The mapping is a traceability aid, not a claim that a scenario exhaustively verifies every linked failure mode.
 
 S03-DOC-006 was synchronized to describe both the 30 catalogue assertion records and 16 recovery scenario assertion records. All 16 recovery scenarios and 30 failure-mode assertions remain PROPOSED / NOT RUN; no recovery implementation or runtime result is implied.
+
+
+## 8P. FMR catalogue-to-recovery-scenario coverage closure
+
+A static crosswalk found that the original 16 recovery scenarios referenced 21 of 30 failure-mode catalogue IDs; nine modes had no linked recovery scenario: FMR-006, 007, 008, 009, 012, 013, 014, 020 and 030. S03-DOC-009 §13 now adds FMR-T17..T25 for those exact gaps. The expanded suite therefore has 25 recovery scenarios and covers all 30 catalogue IDs at least once by explicit reference.
+
+S03-DOC-006 now reports 25 recovery acceptance scenarios. This is traceability coverage only, not exhaustive test coverage or execution. All FMR-T01..T25 and FMR-001..030 assertions remain PROPOSED / NOT RUN.
