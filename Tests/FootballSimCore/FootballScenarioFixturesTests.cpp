@@ -1,9 +1,12 @@
 #include "FootballSimCore/FootballScenarioFixtures.h"
 #include "FootballSimCore/AnalyticContactOracle.h"
 
+#include <algorithm>
+#include <cmath>
 #include <iostream>
 #include <set>
 #include <string>
+#include <vector>
 
 using namespace footballsim::validation;
 
@@ -14,6 +17,50 @@ void expect(bool value, const char* message) {
         ++failures;
         std::cerr << "FAIL: " << message << '\n';
     }
+}
+
+void scaleVector(footballsim::Vec3& value, double scale) {
+    value.x *= scale;
+    value.y *= scale;
+    value.z *= scale;
+}
+
+ScenarioFixture uniformlyScaled(ScenarioFixture fixture, double scale) {
+    scaleVector(fixture.ball.center, scale);
+    fixture.ball.radius *= scale;
+    scaleVector(fixture.ballVelocity, scale);
+    scaleVector(fixture.ballAcceleration, scale);
+    for (auto& player : fixture.players) {
+        scaleVector(player.capsule.segmentStart, scale);
+        scaleVector(player.capsule.segmentEnd, scale);
+        player.capsule.radius *= scale;
+        scaleVector(player.velocity, scale);
+        scaleVector(player.acceleration, scale);
+    }
+    return fixture;
+}
+
+ScenarioFixture translated(ScenarioFixture fixture, const footballsim::Vec3& offset) {
+    fixture.ball.center.x += offset.x;
+    fixture.ball.center.y += offset.y;
+    fixture.ball.center.z += offset.z;
+    for (auto& player : fixture.players) {
+        player.capsule.segmentStart.x += offset.x;
+        player.capsule.segmentStart.y += offset.y;
+        player.capsule.segmentStart.z += offset.z;
+        player.capsule.segmentEnd.x += offset.x;
+        player.capsule.segmentEnd.y += offset.y;
+        player.capsule.segmentEnd.z += offset.z;
+    }
+    return fixture;
+}
+
+std::vector<std::uint64_t> sortedPlayerIds(const ScenarioFixture& fixture) {
+    std::vector<std::uint64_t> ids;
+    ids.reserve(fixture.players.size());
+    for (const auto& player : fixture.players) ids.push_back(player.stableId);
+    std::sort(ids.begin(), ids.end());
+    return ids;
 }
 
 void testCatalogHasDeterministicValidScenarioCoverage() {
@@ -56,9 +103,6 @@ void testScenarioCoverageIncludesSingleAndMultiPlayerCases() {
 }
 
 void testOneDimensionalScenarioReferenceExpectations() {
-    // The first fixture's capsule is at x=0.8 with combined radius 0.3.
-    // Ball is stationary at x=0; the initial clearance is 0.5.
-    // Relative motion: v=-0.5 m/s, a=-0.25 m/s^2.
     const auto approach = solveAnalyticOneDimensionalToi(0.5, -0.5, -0.25, 1.0);
     expect(approach.status == AnalyticToiStatus::Hit,
            "accelerating player approach has an analytic reference impact");
@@ -67,10 +111,42 @@ void testOneDimensionalScenarioReferenceExpectations() {
                "approach reference TOI lies inside the fixture duration");
     }
 
-    // The moving ball and accelerating player close the 1.3 m clearance.
     const auto moving = solveAnalyticOneDimensionalToi(1.3, -0.8, -0.2, 1.5);
     expect(moving.status == AnalyticToiStatus::Hit,
            "moving-ball/accelerated-target scenario has an analytic 1D reference");
+}
+
+void testFixtureMetamorphicTranslationAndScaleRobustness() {
+    const auto fixtures = makeCoreFootballScenarioFixtures();
+    for (const auto& fixture : fixtures) {
+        const auto shifted = translated(fixture, {1.0e6, -2.0e6, 3.0e6});
+        expect(validateScenarioFixture(shifted) == FixtureValidationError::None,
+               "uniform scene translation preserves fixture validity");
+
+        for (const double scale : {1.0e-150, 1.0, 1.0e150}) {
+            const auto scaled = uniformlyScaled(fixture, scale);
+            expect(validateScenarioFixture(scaled) == FixtureValidationError::None,
+                   "uniform SI geometry/motion scaling preserves fixture validity");
+            expect(scaled.fixtureId == fixture.fixtureId &&
+                       scaled.deterministicSeed == fixture.deterministicSeed &&
+                       scaled.players.size() == fixture.players.size(),
+                   "metamorphic transforms preserve fixture identity and coverage");
+        }
+    }
+}
+
+void testFixturePlayerPermutationPreservesStableIdentitySet() {
+    for (const auto& fixture : makeCoreFootballScenarioFixtures()) {
+        auto permuted = fixture;
+        std::reverse(permuted.players.begin(), permuted.players.end());
+        expect(validateScenarioFixture(permuted) == FixtureValidationError::None,
+               "permuting player storage order preserves fixture validity");
+        expect(sortedPlayerIds(permuted) == sortedPlayerIds(fixture),
+               "player permutation preserves the stable identity set");
+        expect(permuted.fixtureId == fixture.fixtureId &&
+                   permuted.deterministicSeed == fixture.deterministicSeed,
+               "player permutation preserves deterministic replay metadata");
+    }
 }
 
 }  // namespace
@@ -79,6 +155,8 @@ int main() {
     testCatalogHasDeterministicValidScenarioCoverage();
     testScenarioCoverageIncludesSingleAndMultiPlayerCases();
     testOneDimensionalScenarioReferenceExpectations();
+    testFixtureMetamorphicTranslationAndScaleRobustness();
+    testFixturePlayerPermutationPreservesStableIdentitySet();
     if (failures != 0) {
         std::cerr << failures << " football scenario assertion(s) failed\n";
         return 1;
