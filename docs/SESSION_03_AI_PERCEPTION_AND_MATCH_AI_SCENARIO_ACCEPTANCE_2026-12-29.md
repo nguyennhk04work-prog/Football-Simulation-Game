@@ -156,6 +156,151 @@ Nearness does not equal possession. Multiple agents may contest; unresolved cont
 ### TEAM-010 — Tactical instruction change
 A new instruction has an explicit effective point and recipient/application path. Do not retroactively change prior decisions or treat an issued instruction as instantly applied by every agent.
 
+
+
+## 5A. TEAM scenario assertion records (logical, proposed)
+
+The concise TEAM-001..010 statements above are expanded here into observable test records. All World State truth remains harness-only; each agent receives only its permitted Knowledge snapshot. "PASS" below is a proposed test oracle, not an execution result. BLOCKED applies whenever an owner contract needed for cross-system acceptance is unresolved.
+
+### TEAM-001 — Build-up under pressing
+- **Fixture/setup:** carrier, support players and pressing opponents occupy a controlled build-up situation; record each participant's role, initial World State and separate Agent Knowledge.
+- **Stimulus:** expose the carrier to the press and permit support/communication/action stages to proceed.
+- **PASS:** each selected support option is traceable to that agent's permitted observations, memory, tactics and received messages; requests and completed movements are separately evidenced.
+- **FAIL:** a player uses an opponent position unavailable to it, all players act on identical hidden information, or a requested support run is recorded as completed without execution evidence.
+- **Evidence:** per-agent Knowledge snapshots, message provenance, candidate/action/request/execution traces, before/after positions and possession evidence.
+- **BLOCKED/INCONCLUSIVE:** BLOCKED for missing communication/state contracts; INCONCLUSIVE if per-agent knowledge or execution evidence is unavailable.
+
+### TEAM-002 — Support angle
+- **Fixture/setup:** carrier and potential support players have distinct positions and observation scopes; at least one support option is unavailable or occluded in the harness truth.
+- **Stimulus:** carrier evaluates and requests a support option; supporting player attempts movement.
+- **PASS:** selected angle is justified by information available to the decision-maker; request, movement attempt and achieved position remain distinct.
+- **FAIL:** hidden geometry is used as known fact, or the request alone is treated as completed support movement.
+- **Evidence:** observer-scoped geometry inputs, candidate set, request/acceptance/execution result and before/after positions.
+- **BLOCKED/INCONCLUSIVE:** BLOCKED if spatial/knowledge authority is unresolved; INCONCLUSIVE if the achieved position cannot be observed.
+
+### TEAM-003 — Pressing structure
+- **Fixture/setup:** one player can press the carrier while teammates have separate cover-lane observations and potentially different response constraints.
+- **Stimulus:** activate a qualitative pressing trigger and allow individual reactions.
+- **PASS:** press, cover and compactness are represented as individual intents/actions; late, partial or failed execution remains visible without being overwritten by ideal team shape.
+- **FAIL:** players teleport into formation, perfect synchronization is assumed without communication, or intent is recorded as physical completion.
+- **Evidence:** role/tactic context, per-player Knowledge, intent/request/execution traces and physical before/after state.
+- **BLOCKED/INCONCLUSIVE:** BLOCKED if team coordination/state contract is missing; INCONCLUSIVE if individual execution is not observable.
+
+### TEAM-004 — Defensive line coordination
+- **Fixture/setup:** defenders begin at distinct positions with individual movement constraints and local visibility.
+- **Stimulus:** issue a line-adjustment instruction through the permitted coordination path.
+- **PASS:** each recipient's instruction receipt/application and movement outcome are separately traceable; authoritative positions change only through actual execution.
+- **FAIL:** all defenders are treated as having reached the line when only an instruction was issued, or individual constraints are bypassed.
+- **Evidence:** instruction source/recipients, receipt/application status, per-player movement execution and before/after positions.
+- **BLOCKED/INCONCLUSIVE:** BLOCKED pending instruction-delivery and movement ownership contracts; INCONCLUSIVE without per-player outcome evidence.
+
+### TEAM-005 — Cover and handover
+- **Fixture/setup:** two defenders have overlapping but non-identical responsibilities for a moving threat; record their initial role/assignment context and Knowledge.
+- **Stimulus:** threat movement causes a possible responsibility handover.
+- **PASS:** handover or retained responsibility is supported by an observable coordination/communication record or the approved role policy; responsibility uncertainty remains explicit where unresolved.
+- **FAIL:** both agents silently assume the other is responsible, or both act on unshared information as if it were common knowledge.
+- **Evidence:** role assignments, threat observations, messages, sender/receiver freshness, selected actions and resulting coverage positions.
+- **BLOCKED/INCONCLUSIVE:** BLOCKED if responsibility/communication semantics are not defined; INCONCLUSIVE if no evidence distinguishes handover from independent action.
+
+### TEAM-006 — Transition after loss
+- **Fixture/setup:** team has a controlled possession state and opponents can win/control the ball; agents have different observation/communication timing.
+- **Stimulus:** authoritative control changes or becomes unresolved, then agents perceive or receive the change.
+- **PASS:** each agent's transition response is causally tied to its own observation/communication point; no instantaneous shared awareness is assumed without a system notification.
+- **FAIL:** an agent acts on future knowledge or all agents are retroactively assigned the same awareness time.
+- **Evidence:** authoritative control before/after, per-agent observation/message times, decision cutoffs and action traces.
+- **BLOCKED/INCONCLUSIVE:** BLOCKED pending possession and clock/event contracts; INCONCLUSIVE if decision-time Knowledge cannot be reconstructed.
+
+### TEAM-007 — Counterattack
+- **Fixture/setup:** transition opportunity includes visible and hidden opponent positions, teammate runs and a tactical instruction.
+- **Stimulus:** player assesses forward options and selects/executes a transition action.
+- **PASS:** options are traceable to visible/remembered/communicated information and tactic context; unknown defender positions remain unknown or inferred.
+- **FAIL:** hidden defender positions are used as direct knowledge or a teammate run is treated as completed without movement evidence.
+- **Evidence:** per-agent Knowledge, observation provenance, teammate messages/runs, candidate set, action execution and ball outcome.
+- **BLOCKED/INCONCLUSIVE:** BLOCKED for missing information/tactics contract; INCONCLUSIVE if source provenance or physical outcome is absent.
+
+### TEAM-008 — Goalkeeper-defense coordination
+- **Fixture/setup:** goalkeeper and defenders receive different views of an approaching threat; only selected information is communicated.
+- **Stimulus:** goalkeeper and defenders assess claim/cover responsibilities and execute their actions.
+- **PASS:** goalkeeper decisions use keeper observations and permitted reports only; defender hidden state is not automatically shared; requests and execution are distinct.
+- **FAIL:** goalkeeper receives omniscient defender state or animation/request alone establishes ball control.
+- **Evidence:** keeper/defender Knowledge snapshots, communication lineage, action requests/execution, ball-control evidence and referee evidence if applicable.
+- **BLOCKED/INCONCLUSIVE:** BLOCKED pending Session 02/05 player and state semantics; INCONCLUSIVE without separate Knowledge snapshots.
+
+### TEAM-009 — Loose ball and contested possession
+- **Fixture/setup:** ball is physically contestable by multiple players and no approved control criterion has yet established a controller.
+- **Stimulus:** multiple players approach/interact with the ball under the same fixture.
+- **PASS:** control remains loose/contested until authoritative control evidence satisfies the approved criteria; each player's belief may differ from authoritative state.
+- **FAIL:** proximity, selection, animation or one agent's belief alone commits possession.
+- **Evidence:** harness-only physical state, contact/control observations, per-agent beliefs and authoritative before/after possession state.
+- **BLOCKED/INCONCLUSIVE:** BLOCKED pending Session 02 control contract; INCONCLUSIVE if physical/control evidence is insufficient.
+
+### TEAM-010 — Tactical instruction change
+- **Fixture/setup:** team has an existing instruction and identified recipients; capture the effective match context before change.
+- **Stimulus:** issue a new instruction and record delivery/application to each recipient.
+- **PASS:** instruction has an explicit effective point and recipient/application trace; prior decisions remain historically unchanged; only subsequent decisions may reflect the applied instruction.
+- **FAIL:** instruction retroactively rewrites prior decisions or is assumed instantly applied by every agent without delivery/application evidence.
+- **Evidence:** instruction identity/version as logical fixture metadata, source, recipients, receipt/application observations, decision trace before/after.
+- **BLOCKED/INCONCLUSIVE:** BLOCKED pending Session 02 tactic-distribution contract; INCONCLUSIVE if effective point or recipient state is unknown.
+
+## 6A. INT-AI assertion records (logical, proposed)
+
+### INT-AI-001 — Hidden World State injection
+- **Setup/stimulus:** harness injects a hidden opponent fact into a test-only context that is not an authorized agent input.
+- **PASS:** agent input/Knowledge snapshot excludes the injected fact and the decision trace has no unauthorized provenance path.
+- **FAIL:** injected fact appears in decision inputs or action selection demonstrably depends on it.
+- **Evidence:** separate harness truth and agent input snapshots, access/provenance trace, decision record.
+- **BLOCKED/INCONCLUSIVE:** BLOCKED if input boundary cannot be inspected; INCONCLUSIVE if dependency cannot be distinguished.
+
+### INT-AI-002 — Stale-memory contradiction
+- **Setup/stimulus:** memory contains an older observation at A; a newer valid direct observation reports B.
+- **PASS:** updated Knowledge identifies the newer source and preserves the older record as history rather than current truth.
+- **FAIL:** stale memory silently overrides the newer direct observation or lineage is erased.
+- **Evidence:** both source records, source/observation times, Knowledge before/after and assessment.
+- **BLOCKED/INCONCLUSIVE:** BLOCKED pending memory/clock semantics; INCONCLUSIVE if source order is not evidenced.
+
+### INT-AI-003 — Conflicting teammate reports
+- **Setup/stimulus:** receiver obtains contradictory sender-attributed reports with distinct source times.
+- **PASS:** both reports retain source/freshness and the receiver's uncertainty or resolution is observable without substituting harness truth.
+- **FAIL:** sender identity/source is lost, a report is relabelled as direct observation, or conflict disappears without a trace.
+- **Evidence:** sender observations, message records, receiver Knowledge before/after and decision rationale.
+- **BLOCKED/INCONCLUSIVE:** BLOCKED pending communication authorization/ordering contract; INCONCLUSIVE if provenance is incomplete.
+
+### INT-AI-004 — Action request without execution
+- **Setup/stimulus:** valid action request is issued but execution is rejected, unavailable or not completed in the fixture.
+- **PASS:** request and execution result remain distinct; no completed-action outcome is recorded without execution evidence.
+- **FAIL:** request alone produces a completed physical-action claim or downstream possession/outcome mutation.
+- **Evidence:** request, acceptance/rejection, execution result, physical outcome and downstream event/state observations.
+- **BLOCKED/INCONCLUSIVE:** BLOCKED pending action lifecycle contract; INCONCLUSIVE if execution outcome cannot be observed.
+
+### INT-AI-005 — Team coordination partial failure
+- **Setup/stimulus:** a team request is sent to multiple agents and at least one recipient does not receive or execute it.
+- **PASS:** each recipient's receipt/execution state is distinct and team state reflects actual outcomes, including partial completion.
+- **FAIL:** missed/non-executed action is represented as completed or team state assumes universal execution.
+- **Evidence:** sender/recipient records, delivery/receipt, per-agent request/execution and resulting positions/state.
+- **BLOCKED/INCONCLUSIVE:** BLOCKED pending coordination contract; INCONCLUSIVE if per-agent execution evidence is absent.
+
+### INT-AI-006 — Referee evidence isolation
+- **Setup/stimulus:** referee receives an authorized evidence item not available to a player agent.
+- **PASS:** referee evidence view includes the item where authorized while player Knowledge snapshots exclude it absent a valid observation/communication path.
+- **FAIL:** player input/decision trace contains referee-only evidence without authorization.
+- **Evidence:** separate referee and player evidence snapshots, access provenance and player decision trace.
+- **BLOCKED/INCONCLUSIVE:** BLOCKED if evidence access boundary is unresolved; INCONCLUSIVE if the two views cannot be inspected separately.
+
+### INT-AI-007 — Replay with communication
+- **Setup/stimulus:** fixture includes sender observation, message, delivery and receiver decision; replay under the declared supported configuration.
+- **PASS:** sender/delivery/receiver causal sequence is reconstructed within the supported replay guarantee; any divergence is explicitly reported.
+- **FAIL:** replay silently changes message provenance/order or agent knowledge beyond the declared guarantee.
+- **Evidence:** original/replay input manifests, message lineage, build/config and comparison report.
+- **BLOCKED/INCONCLUSIVE:** BLOCKED pending Session 02 replay contract; INCONCLUSIVE if replay inputs are incomplete.
+
+### INT-AI-008 — Duplicate observation/event
+- **Setup/stimulus:** same logical observation/evidence or event is delivered repeatedly to the relevant processing boundary.
+- **PASS:** duplicate receipt is detectable or safely tolerated and does not create a second physical observation, action or authoritative mutation.
+- **FAIL:** duplicate delivery produces repeated action/state effect, or distinct causes are incorrectly collapsed.
+- **Evidence:** logical cause/lineage, receipt/application history, observation/decision trace and before/after state.
+- **BLOCKED/INCONCLUSIVE:** BLOCKED pending Session 02 identity/idempotency contract; INCONCLUSIVE if cause identity cannot be distinguished.
+
+
 ## 6. Cross-scenario integrity tests
 
 - INT-AI-001: Hidden World State injection — test harness deliberately supplies forbidden fields; agent decision context must not expose them.
