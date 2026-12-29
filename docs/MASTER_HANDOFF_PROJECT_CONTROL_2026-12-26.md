@@ -8356,3 +8356,12 @@ The following PRs were merged only into their declared intermediate feature bran
 - Residual PR #54 content is documentation/catalog metadata and old workflow/CMake integration: `Docs/NumericalKernel.md`, `docs/DOC-102_UNIFIED_MATCH_RUNTIME_M0.md`, `docs/DOC-103_BALL_POSSESSION_FIRST_TOUCH.md`, and a stale catalog version edit, plus branch-specific CI/CMake changes. The three documentation files are not present on current `main` at the audited paths. They require content review and current-catalog reconciliation before any selective documentation PR.
 - Decision: keep PR #54 open and unmerged for now; do not merge wholesale and do not close until residual documentation is either selectively rebuilt or explicitly superseded. No code changes from PR #54 are currently needed to obtain the already-integrated numerical/runtime foundations listed above.
 - This audit does not approve new API contracts, gameplay calibration, full simulation acceptance or Unreal work. Unreal HOLD remains absolute; Career remains DEFERRED.
+
+
+## 303. MatchRuntime non-advancing fixed-step clock guard (2026-12-29)
+
+- PR #170 adds a fail-closed guard: calculate the next match timestamp before committing it, and reject the step if the result is non-finite or not strictly greater than the current timestamp. This prevents a substep being counted when Binary64 precision rounds the fixed-step increment away.
+- Added regression coverage using a large finite match timestamp (`1e16`) and a `1/60` fixed step.
+- Exact PR head: `0321da799330f97ebc94b4bc3d9e01a29c159b2a`. Exact-head C++ Simulation Core run **52503062163 SUCCESS**; GCC, Clang and MSVC jobs all completed successfully.
+- PR #170 merged by squash into `main` as **e9081873f58eca0fb02035811e24dddfbaaf277e**; GitHub confirmed merged/closed and main ref at the merge commit.
+- This is numerical clock safety only; it does not establish broader MatchRuntime gameplay acceptance, event sequencing, full simulation acceptance or Unreal build/runtime. Unreal HOLD remains absolute; Career remains DEFERRED.
