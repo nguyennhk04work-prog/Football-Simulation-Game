@@ -235,3 +235,10 @@ No Session 02 contract response has been received or inferred: S02-S03-01..19 re
 S03-DOC-009 §13 expands all 16 FMR-T01..T16 recovery acceptance scenarios into independent assertion records with fixture, stimulus, PASS/FAIL, evidence and BLOCKED/INCONCLUSIVE handling, with traceability to related FMR catalogue entries. S03-DOC-006 has been synchronized accordingly.
 
 This is test-design completion only. The 16 scenarios and 30 failure-mode assertions remain PROPOSED / NOT RUN; recovery policy implementation, owner contracts and runtime evidence remain outstanding. Verification is recorded in S03-DOC-011 §8O.
+
+
+## 1W. FMR catalogue-to-recovery-scenario traceability completed
+
+The initial FMR-T01..T16 scenarios referenced only 21/30 catalogue modes. S03-DOC-009 §13 now adds FMR-T17..T25 to cover the nine previously unreferenced modes (FMR-006/007/008/009/012/013/014/020/030). All FMR-001..030 catalogue entries now have at least one explicit recovery-scenario reference. S03-DOC-006 and the audit have been synchronized to 25 recovery scenarios.
+
+This closes a traceability gap only; all scenarios remain PROPOSED / NOT RUN. It does not imply exhaustive verification, implementation or recovery acceptance. Verification is recorded in S03-DOC-011 §8P.
