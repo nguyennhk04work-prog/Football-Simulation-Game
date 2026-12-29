@@ -207,6 +207,7 @@ class EndToEndRecoveryValidationTests(unittest.TestCase):
                 RUN_ID, queue_item_id=item["queue_item_id"],
                 reviewer_id="reviewer-synthetic",
                 disposition="needs_more_evidence",
+                idempotency_key=f"e2e:{item['queue_item_id']}",
                 note="synthetic end-to-end recovery validation"))
 
         # Terminate a separate process after the review-completion transaction

@@ -94,14 +94,27 @@ class FencedProcessingRepository:
 
     def record_human_review_event(self, lease: ProcessingLease, *,
                                   queue_item_id: str, reviewer_id: str,
-                                  disposition: str, note: str, now: str) -> int:
-        """Append a human disposition only while this run remains review_pending."""
+                                  disposition: str, note: str,
+                                  idempotency_key: str, now: str) -> int:
+        """Append or replay one disposition inside the fenced transaction."""
+        if not isinstance(idempotency_key, str) or not idempotency_key.strip():
+            raise ValueError("review_idempotency_key_required")
         if not reviewer_id.strip():
             raise ValueError("reviewer_identity_required")
         if disposition not in {"needs_more_evidence", "conflict_escalated", "not_actionable"}:
             raise ValueError("review_disposition_invalid")
 
         def write(db):
+            # Ensure older databases are upgraded in the same fenced write
+            # transaction, regardless of which component initialized first.
+            columns = {row["name"] for row in db.execute(
+                "PRAGMA table_info(ufdis_review_events)").fetchall()}
+            if "idempotency_key" not in columns:
+                db.execute("ALTER TABLE ufdis_review_events ADD COLUMN idempotency_key TEXT")
+            db.execute("""CREATE UNIQUE INDEX IF NOT EXISTS
+                idx_ufdis_review_events_idempotency
+                ON ufdis_review_events(queue_item_id,reviewer_id,idempotency_key)
+                WHERE idempotency_key IS NOT NULL""")
             stage = db.execute(
                 "SELECT state,artifact_ids_json FROM ufdis_processing_lifecycle WHERE run_id=?",
                 (lease.run_id,),
@@ -119,10 +132,18 @@ class FencedProcessingRepository:
                 [queue_item_id, *artifact_ids]).fetchone()
             if queue is None:
                 raise RuntimeError("review_queue_item_not_in_run_or_unpublished")
+            existing = db.execute("""SELECT event_id,disposition,note
+                FROM ufdis_review_events
+                WHERE queue_item_id=? AND reviewer_id=? AND idempotency_key=?""",
+                (queue_item_id, reviewer_id, idempotency_key)).fetchone()
+            if existing is not None:
+                if (existing["disposition"], existing["note"]) != (disposition, note):
+                    raise RuntimeError("review_idempotency_key_payload_conflict")
+                return int(existing["event_id"])
             cursor = db.execute("""INSERT INTO ufdis_review_events
-                (queue_item_id,reviewer_id,disposition,note,recorded_at)
-                VALUES(?,?,?,?,?)""",
-                (queue_item_id, reviewer_id, disposition, note, now))
+                (queue_item_id,reviewer_id,disposition,note,recorded_at,idempotency_key)
+                VALUES(?,?,?,?,?,?)""",
+                (queue_item_id, reviewer_id, disposition, note, now, idempotency_key))
             return int(cursor.lastrowid)
         return self.leases.run_fenced_transaction(lease, write)
 
