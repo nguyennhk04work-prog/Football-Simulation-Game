@@ -272,3 +272,12 @@ A line-level review of the July 2026 IFAB Law Changes source refined the 2026/27
 ## 1AB. Full IFAB 2026/27 amendment delta and additional edge-case coverage
 
 A second pass against the current IFAB Law changes page incorporated the additional changes approved 28 April 2026. S03-DOC-002 §21 now also covers optional Law 12 sending-off offences for protest walk-offs/encouragement and provocative mouth-covering (LAW26-27-015/016), Law 7 replay-default/responsible-team forfeiture handling (LAW26-27-017), multiple-substitution timing from the last substitution indicated (LAW26-27-018), and Law 5 injury exceptions to the one-minute off-field protocol (LAW26-27-019). The suite now contains LAW26-27-001..019, additional to the 75-case supplement. Competition options, exception conditions and local regulations remain unresolved until the relevant owners confirm them. All records remain PROPOSED / NOT RUN.
+
+
+## 1AC. IFAB 2026/27 row-level source crosswalk completed
+
+Session 03 added S03-DOC-019, mapping all 75 Match Rules scenario IDs in S03-DOC-004 to the official IFAB Laws of the Game 2026/27 Law/protocol family and applicability class. The source edition is effective 1 July 2026. The crosswalk separates baseline law, referee discretion, competition configuration, conditional format/modification, official positioning guidance, approved technology/VAR options and software integrity.
+
+A wording correction was also made to CARD-007 and ABN-003: Law 3's baseline is seven players; only IFAB-permitted category modifications and exact temporary exceptions may alter the operative treatment. Competition rules govern delegated match-result/forfeit consequences, not an arbitrary minimum-player slider. TI-005/CG-005 are gated on unfair/deliberate delay, and their exact countdown consequences are recorded.
+
+This closes a documentation-level source-traceability task only. It does not approve the selected competition ruleset, legal interpretation, VAR deployment, implementation or runtime tests. All 75 cases and S03-DOC-019 remain PROPOSED / NOT RUN. Session 04 must confirm source/version/effective date and permitted options; Session 01 retains Project Control acceptance. No canonical branch change or Unreal test was performed.
