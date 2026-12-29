@@ -7329,5 +7329,5 @@ Obtain owner decisions D1–D10. Only after the field dictionary/state truth tab
   - Write reports under unique UTC timestamped filenames using exclusive creation, preserving previous reports and preventing collision overwrite.
   - Add regression tests for malformed subject type and two independently retained batch reports.
 - PR #122 updated head: `b60a2204f3b277618829b04e214d0c8d4634f847`; OPEN / DRAFT / NOT MERGED.
-- Latest-head Card Seasons Artwork Validation runs #52452399604 and #52452395685 were IN_PROGRESS/QUEUED at handoff update time; verify final conclusion before claiming validation success.
+- Latest-head Card Seasons Artwork Validation runs #52452399604 and #52452395685 completed **SUCCESS** on exact head `b60a2204f3b277618829b04e214d0c8d4634f847`.
 - Scope remains batch input/report handling only; no ranking, identity, rights, approval, schema, PSCIS, runtime or Unreal changes.
