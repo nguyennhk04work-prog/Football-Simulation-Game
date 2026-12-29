@@ -1,7 +1,7 @@
 # QLDA-005 — Nhật ký thay đổi dự án
 
 - **Mã tài liệu:** QLDA-005
-- **Phiên bản:** 1.8.40
+- **Phiên bản:** 1.8.41
 - **Trạng thái:** ĐANG THEO DÕI
 - **Ngày cập nhật:** 2026-12-22
 
@@ -660,3 +660,73 @@
 - CI run 51103493732 SUCCESS on solver-only commit `e1364e865f29741cf4f8655c7ba724db6d91fa3c` (GCC/Clang/MSVC). CI run for intermediate World-Step commit `5eaadb1b1f5de07304d24465c010beb99de822b7`: GCC and MSVC Build/Test SUCCESS; Clang was still running at last inspection. Latest multi-player test commit `b309246c9d7d4434ce742b584ac35901a8af1b69` GitHub Actions run 51104098923 SUCCESS on commit `b309246c9d7d4434ce742b584ac35901a8af1b69`: GCC, Clang and MSVC Build PASS; 11/11 CTest suites PASS.
 - An earlier run failed because an obsolete test still expected dynamic-player support to be rejected; the test was updated to assert the approved coupled behavior. That stale failure is superseded by later commits and is not the latest branch result.
 - PR #4 remains Draft and unmerged. Runtime acceptance awaits latest GCC/Clang/MSVC CI and review.
+
+
+## CHG-181 — DOC-099: đề xuất CCD với player tăng tốc và chuyển trạng thái support/impact (2026-12-22)
+
+- Tạo DOC-099 v0.1.0 trên nhánh `proposal/doc099-accelerated-target-ccd` từ nhánh DOC-098.
+- Ghi nhận giới hạn hiện tại: World-Step fail-closed khi player có external acceleration nằm ngoài support set hoặc khi cần xử lý tiếp va chạm với target tăng tốc.
+- Đề xuất relative-frame CCD bằng vận tốc/gia tốc tương đối; tích phân target tới TOI, giải impulse bằng vận tốc tức thời và giữ external acceleration sau impact.
+- Đề xuất mở rộng multi-contact shared-time geometry và state transition support → separation → impact, kèm atomic commit và fail-closed invariants.
+- Chỉ là hồ sơ chờ duyệt; không thay đổi mã runtime, không bật tính năng, không sửa/merge PR #4.
+- DOC-099 commit: `22c37ad8b74734a04080d08b41a2f768d54170ff`.
+
+
+## CHG-182 — Owner duyệt DOC-099 và triển khai Phase A CCD mục tiêu tăng tốc (2026-12-22)
+
+- Project Owner duyệt toàn bộ 6 nguyên tắc DOC-099; phạm vi triển khai được giới hạn theo phase.
+- Thêm API `sweepAcceleratedSphereAgainstAcceleratedCapsuleCertified` cho sphere và capsule cùng có constant translational acceleration.
+- CCD sử dụng relative velocity/acceleration, interval polynomial enclosure và certified first-root isolation; contact geometry được dựng tại capsule pose tương ứng representative TOI.
+- Bổ sung test cho target acceleration gây impact, triệt tiêu gia tốc chung và tương đương chuyển động tương đối tuyến tính. Sửa expected analytic TOI theo phương trình tương đối: capsule acceleration -4 m/s² cho TOI sqrt(0.5) s trong fixture.
+- Chưa tích hợp World-Step, chưa tuyên bố phase A hoàn tất trước khi CI GCC/Clang/MSVC chạy xong. Phase B–E chưa bắt đầu.
+- PR #5 cập nhật từ hồ sơ proposal-only thành implementation candidate; PR #4 và `main` không bị sửa/merge.
+
+
+## CHG-183 — DOC-099 Phase A CI PASS và tích hợp Phase B candidate (2026-12-22)
+
+- GitHub Actions [run 51109270614](https://github.com/nguyennhk04work-prog/Football-Simulation-Game/actions/runs/51109270614) SUCCESS trên commit `caf19be92f5ec734bcb48e00b7695e9bdd12c920`: GCC, Clang và MSVC; xác nhận Phase A accelerated sphere/capsule CCD độc lập.
+- Bắt đầu nối Phase B vào World-Step: cho phép một player có prescribed translational acceleration; dùng accelerated-target CCD trong hệ quy chiếu tương đối; tích phân capsule và vận tốc target tới TOI; giải impulse bằng target velocity tại TOI.
+- Free-flight player được tích phân constant acceleration chính xác; external acceleration vẫn được giữ trong state để tiếp tục tác động sau impulse.
+- Bổ sung test cho accelerated player free-flight và target acceleration tự gây impact. Run 51110920980 phát hiện regression do gate Phase B chặn nhầm DOC-098 dynamic persistent support; đã điều chỉnh gate để nhánh support cũ tiếp tục hoạt động. Đồng thời loại bỏ một nhánh so sánh TOI dư thừa.
+- GitHub Actions [run 51111260492](https://github.com/nguyennhk04work-prog/Football-Simulation-Game/actions/runs/51111260492) SUCCESS trên commit `6851dd86bbb260232610d60a0225823c026f7c16`: GCC, Clang, MSVC và 11/11 CTest suites trên mỗi compiler. Phase B được đánh dấu hoàn tất ở mức implementation candidate.
+- Multi-player accelerated manifold, mixed-target acceleration cluster và support/separation transition sau impact vẫn fail-closed/ngoài phase này. Không thêm friction/angular/rotation hoặc tuning.
+- PR #5 vẫn Draft; PR #4 và `main` không bị merge hoặc sửa.
+
+- Phase A–B đã đạt CI; bắt đầu chuẩn bị Phase C (shared-time manifold với nhiều capsule tăng tốc). Chưa bật Phase C runtime cho đến khi geometry/TOI/solver contract được mở rộng và kiểm thử độc lập.
+
+
+## CHG-184 — DOC-099 Phase C shared-time manifold cho nhiều target tăng tốc (2026-12-22)
+
+- Mở rộng `CertifiedContactGeometry` để dựng capsule target pose bằng constant translational acceleration trong cùng event-time interval.
+- Bổ sung `capsuleAcceleration` vào `SharedGeometryCandidate`; shared geometry coordinator kiểm tra finite-state và chứng nhận từng contact tại một shared TOI thuộc common intersection.
+- World-Step Phase C gather accelerated sphere/capsule TOI cho nhiều player; normal manifold dùng vận tốc từng target tại shared TOI; capsule/body states của toàn bộ player được precompute và kiểm tra finite trước atomic commit.
+- External acceleration tiếp tục được giữ nguyên sau impact; các target cùng ID giữ một body state; mixed static-plane/player manifold và uncertain temporal cluster tiếp tục fail-closed.
+- Bổ sung regression hai player cùng tăng tốc trong một manifold: stable ID ordering, shared event time/brackets, impulse, external acceleration preservation và time conservation.
+- GitHub Actions [run 51112201798](https://github.com/nguyennhk04work-prog/Football-Simulation-Game/actions/runs/51112201798) SUCCESS trên commit `5600dff59f2fb016bf0baa4c0c478106f1a506fd`: GCC, Clang, MSVC; 11/11 CTest suites trên mỗi compiler.
+- Phase D (support → separation → impact transitions) và Phase E (full regression/review) chưa triển khai. PR #5 Draft; PR #4 và `main` không bị merge hoặc sửa.
+
+
+## CHG-185 — DOC-099 Phase D support/impact/separation transitions (2026-12-22)
+
+- Accelerated-target CCD phân loại initial touching bằng certified relative normal speed/acceleration: inward motion tạo zero-time impact; outward/non-inward motion với outward/non-inward acceleration trả NoHit theo supporting-plane proof; trường hợp có khả năng reimpact nhưng chưa chứng nhận được trả Uncertain.
+- Persistent-support adapter không giữ một contact đang lao vào như support; chuyển trường hợp đó sang accelerated impact CCD. Khi contact đang tách và chứng minh được không tái va chạm trong interval, World-Step tiếp tục free-flight; không tạo event lặp.
+- Bổ sung tests cho initial-touch impact, certified separation, possible reimpact fail-closed, persistent-support → impact → separation, accelerated-manifold permutation và deterministic replay 4 lần.
+- GitHub Actions [run 51113478346](https://github.com/nguyennhk04work-prog/Football-Simulation-Game/actions/runs/51113478346) SUCCESS trên commit `1d8a28c78be636720c96ad051a4f3e0e6e341215`: GCC, Clang, MSVC; 11/11 CTest suites trên mỗi compiler.
+- Phase A–D hiện có implementation candidate và CI PASS. Phase E vẫn cần tổng regression/scope audit/documentation consistency/review. PR #5 Draft; PR #4 và `main` không bị merge hoặc sửa.
+
+
+## CHG-186 — DOC-099 Phase E audit hardening (2026-12-22)
+
+- Loại bỏ suppression của positive zero-time manifold impact: sau impact, accelerated CCD phải phân loại lại từng target; certified separation tiếp tục free-flight, possible reimpact trả Uncertain thay vì bị bỏ qua trong toàn bộ remaining interval.
+- World-Step free-flight và single-contact commit precompute/validate finite ball/player poses và velocities trước khi mutate state; reserve event storage trước commit để tránh partial state update.
+- Thêm regression cho zero-time manifold impact có acceleration hướng reimpact: hai impact event được commit, nhưng phần thời gian còn lại được giữ nguyên khi reimpact chưa chứng nhận.
+- Phase D baseline [run 51113478346](https://github.com/nguyennhk04work-prog/Football-Simulation-Game/actions/runs/51113478346) SUCCESS; audit hardening [run 51114683562](https://github.com/nguyennhk04work-prog/Football-Simulation-Game/actions/runs/51114683562) SUCCESS trên GCC, Clang, MSVC; 11/11 CTest suites mỗi compiler.
+- Đã rà soát 12 file thay đổi trong PR #5; phạm vi không mở rộng sang friction/angular/rotation/mixed plane-player manifold/gameplay tuning. DOC-099 owner approval đã ghi nhận; PR #5 vẫn Draft do phụ thuộc PR #4. Không merge PR #4/#5 và không sửa `main`.
+
+
+## CHG-187 — DOC-099 Phase E final validation and review candidate (2026-12-22)
+
+- Hoàn tất scope audit cho 12 tệp PR #5; xác nhận Phase A–D implementation candidate, Phase E atomic/zero-time/replay checks, docs catalogue/change log và PR body nhất quán.
+- Latest full CI [run 51115100747](https://github.com/nguyennhk04work-prog/Football-Simulation-Game/actions/runs/51115100747) SUCCESS trên GCC, Clang, MSVC; 11/11 CTest suites mỗi compiler.
+- DOC-099 được đánh dấu Phase A–E CI PASS và PR #5 Draft review candidate. PR #5 vẫn phụ thuộc PR #4; cả hai PR vẫn open Draft, không merge. `main` không bị sửa.
+- Out-of-scope được giữ nguyên: mixed static-plane/player manifold, capsule rotation, angular response, friction nâng cao, positional correction, gameplay tuning.

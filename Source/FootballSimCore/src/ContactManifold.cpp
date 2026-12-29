@@ -254,7 +254,8 @@ SharedGeometryManifoldResult certifySharedContactGeometryManifold(
             !candidate.capsuleAtStart.segmentEnd.isFinite() ||
             !std::isfinite(candidate.capsuleAtStart.radius) ||
             candidate.capsuleAtStart.radius <= 0.0 ||
-            !candidate.capsuleVelocity.isFinite()) {
+            !candidate.capsuleVelocity.isFinite() ||
+            !candidate.capsuleAcceleration.isFinite()) {
             result.status = SharedGeometryManifoldStatus::InvalidInput;
             return result;
         }
@@ -299,7 +300,8 @@ SharedGeometryManifoldResult certifySharedContactGeometryManifold(
         const auto geometry = encloseSphereCapsuleContactGeometry(
             sphereStartCenter, sphereInitialVelocity, sphereAcceleration,
             durationSeconds, sphereRadius, candidate.capsuleAtStart,
-            candidate.capsuleVelocity, sharedTime, tolerances);
+            candidate.capsuleVelocity, sharedTime, tolerances,
+            candidate.capsuleAcceleration);
         if (geometry.status != CertifiedGeometryStatus::Certified) {
             result.contacts.clear();
             result.status = geometry.status == CertifiedGeometryStatus::InvalidInput

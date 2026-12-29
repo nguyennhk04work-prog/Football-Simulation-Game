@@ -451,6 +451,31 @@ void testDynamicSupportPreservesPlayerExternalAcceleration() {
          "player external acceleration is retained alongside support reaction");
 }
 
+void testPersistentSupportTransitionsToImpactThenSeparation() {
+    WorldStepInput input{0.25, {{-0.5, 0.0, 0.0}, 0.25},
+                         {{1.0, 0.0, 0.0}, 1.0}, {},
+                         {player(5U, 0.0, 0.0, 1.0)}, 1.0, 0.0, 8U, 42U};
+    input.ballAcceleration = {-0.1, 0.0, 0.0};
+    input.persistentPlayerSupport = testPersistentSupportConfig();
+    const auto result = stepWorld(input);
+    expect(result.status == WorldStepStatus::Completed,
+           "inward touching state routes from support classification to impact then separation");
+    expect(result.events.size() == 1U,
+           "support-to-impact transition emits exactly one contact event");
+    if (!result.events.empty()) {
+        expect(result.events.front().timeSeconds == 0.0 &&
+                   result.events.front().normalImpulse > 0.0,
+               "initial inward contact is resolved as a zero-time impact");
+        expect(result.events.front().timeSecondsBracket.has_value() &&
+                   result.events.front().timeSecondsBracket->contains(0.0),
+               "zero-time impact retains a certified event bracket");
+    }
+    near(result.elapsedSeconds, input.durationSeconds,
+         "certified post-impact separation advances the remaining interval");
+    expect(result.events.size() == 1U,
+           "separation does not emit a duplicate impact event");
+}
+
 void testAcceleratedPersistentSupportRejectsMixedPlanePlayerSet() {
     WorldStepInput input{0.1, {{-0.5, 0.0, 0.0}, 0.25}, {{}, 1.0},
                          {}, {player(1U, 0.0, 0.0, 0.0)}, 0.5, 0.0, 8U, 42U};
@@ -569,6 +594,106 @@ void testAcceleratedTwoPlayerManifoldCommitsAtomically() {
     }
     expect(result.elapsedSeconds + result.remainingSeconds == input.durationSeconds,
            "multi-contact commit conserves requested simulation time");
+}
+
+void testAcceleratedTargetsShareOneCertifiedManifoldTime() {
+    auto input = simultaneousAcceleratedPlayersInput();
+    input.ballAcceleration = {};
+    for (auto& target : input.players) {
+        target.externalAcceleration = {0.2, 0.0, 0.0};
+        target.body.inverseMass = 1.0;
+    }
+    const auto result = stepWorld(input);
+    expect(result.status == WorldStepStatus::Completed &&
+               result.remainingSeconds == 0.0,
+           "certified post-impact separation completes the remaining interval");
+    expect(result.events.size() == 2U,
+           "two accelerated targets are committed in one shared-time manifold");
+    if (result.events.size() == 2U) {
+        expect(result.events[0].playerId == 10U && result.events[1].playerId == 20U,
+               "accelerated target manifold preserves stable ID ordering");
+        near(result.events[0].timeSeconds, result.events[1].timeSeconds,
+             "accelerated targets share one representative event time");
+        expect(result.events[0].timeSecondsBracket.has_value() &&
+                   result.events[1].timeSecondsBracket.has_value() &&
+                   result.events[0].timeSecondsBracket->contains(result.events[0].timeSeconds) &&
+                   result.events[1].timeSecondsBracket->contains(result.events[1].timeSeconds),
+               "accelerated target manifold retains certified absolute time brackets");
+        expect(result.events[0].normalImpulse + result.events[1].normalImpulse > 0.0,
+               "accelerated target manifold solves a nonzero coupled impact");
+    }
+    for (const auto& target : result.players) {
+        expect(target.externalAcceleration.x == 0.2,
+               "manifold commit preserves each target's external acceleration");
+        expect(target.body.velocity.isFinite(),
+               "manifold commit leaves finite target velocity");
+    }
+    near(result.elapsedSeconds + result.remainingSeconds, input.durationSeconds,
+         "accelerated target manifold preserves unprocessed remainder");
+}
+
+void testZeroTimeManifoldImpactDoesNotHidePossibleReimpact() {
+    WorldStepInput input{0.25, {{-0.5, 0.0, 0.0}, 0.25},
+                         {{1.0, 0.0, 0.0}, 1.0}, {},
+                         {player(20U, 0.0, 0.0, 1.0), player(10U, 0.0, 0.0, 1.0)},
+                         1.0, 0.0, 8U, 42U};
+    input.players[0].externalAcceleration = {-0.2, 0.0, 0.0};
+    input.players[1].externalAcceleration = {-0.2, 0.0, 0.0};
+    input.multiContactManifold = testManifoldConfig();
+    const auto result = stepWorld(input);
+    expect(result.status == WorldStepStatus::NumericalUncertainty,
+           "possible post-impact recontact remains fail-closed at zero time");
+    expect(result.events.size() == 2U,
+           "zero-time manifold impact is committed before reimpact classification");
+    expect(result.elapsedSeconds == 0.0 &&
+               result.remainingSeconds == input.durationSeconds,
+           "uncertain zero-time reimpact preserves the unadvanced interval");
+}
+
+void testAcceleratedTargetManifoldIsPermutationInvariantAndRepeatable() {
+    auto firstInput = simultaneousAcceleratedPlayersInput();
+    firstInput.ballAcceleration = {};
+    for (auto& target : firstInput.players) {
+        target.externalAcceleration = {0.2, 0.0, 0.0};
+        target.body.inverseMass = 1.0;
+    }
+    auto permutedInput = firstInput;
+    std::swap(permutedInput.players[0], permutedInput.players[1]);
+
+    const auto first = stepWorld(firstInput);
+    const auto permuted = stepWorld(permutedInput);
+    expect(first.status == WorldStepStatus::Completed &&
+               permuted.status == WorldStepStatus::Completed,
+           "accelerated target manifold completes under input permutation");
+    expect(first.events.size() == 2U && permuted.events.size() == 2U,
+           "permuted accelerated target manifold emits the same event count");
+    if (first.events.size() == 2U && permuted.events.size() == 2U) {
+        for (std::size_t i = 0; i < 2U; ++i) {
+            expect(first.events[i].playerId == permuted.events[i].playerId,
+                   "accelerated manifold event ordering is independent of input order");
+            near(first.events[i].timeSeconds, permuted.events[i].timeSeconds,
+                 "accelerated manifold TOI is permutation invariant");
+            near(first.events[i].normalImpulse, permuted.events[i].normalImpulse,
+                 "accelerated manifold impulse is permutation invariant");
+        }
+    }
+    near(first.ball.center.x, permuted.ball.center.x,
+         "accelerated manifold ball position is permutation invariant");
+    near(first.ballBody.velocity.x, permuted.ballBody.velocity.x,
+         "accelerated manifold ball velocity is permutation invariant");
+
+    for (int replay = 0; replay < 4; ++replay) {
+        const auto repeated = stepWorld(firstInput);
+        expect(repeated.status == first.status &&
+                   repeated.events.size() == first.events.size(),
+               "repeated accelerated manifold replay preserves status and event count");
+        if (!repeated.events.empty() && !first.events.empty()) {
+            expect(repeated.events[0].timeSeconds == first.events[0].timeSeconds &&
+                       repeated.events[0].normalImpulse == first.events[0].normalImpulse &&
+                       repeated.events[1].normalImpulse == first.events[1].normalImpulse,
+                   "repeated accelerated manifold replay is deterministic");
+        }
+    }
 }
 
 void testAcceleratedTwoPlayerManifoldIsPermutationInvariant() {
@@ -796,15 +921,42 @@ void testCoupledSupportHandlesTwoDynamicPlayersPressingTheBall() {
          "multi-player dynamic support consumes the certified interval");
 }
 
-void testAcceleratedPlayerMotionWithoutSupportConfigFailsClosed() {
-    WorldStepInput input{0.1, {{10.0, 0.0, 0.0}, 0.25}, {{}, 1.0}, {},
-                         {player(3U, 0.0, 0.0, 1.0)}, 0.5, 0.0, 8U, 42U};
-    input.players.front().externalAcceleration = {0.0, 1.0, 0.0};
+void testAcceleratedPlayerFreeFlightUsesExactKinematics() {
+    WorldStepInput input{0.5, {{100.0, 0.0, 0.0}, 0.25}, {{}, 1.0}, {},
+                         {player(3U, 0.0, 2.0, 1.0)}, 0.5, 0.0, 8U, 42U};
+    input.players.front().externalAcceleration = {2.0, 0.0, 0.0};
     const auto result = stepWorld(input);
-    expect(result.status == WorldStepStatus::NumericalUncertainty &&
-               result.elapsedSeconds == 0.0 &&
-               result.remainingSeconds == input.durationSeconds,
-           "unsupported accelerated target motion is never silently ignored");
+    expect(result.status == WorldStepStatus::Completed,
+           "single accelerated player free flight completes");
+    near(result.players.front().capsule.segmentStart.x, 1.25,
+         "accelerated player capsule advances with exact constant-acceleration position");
+    near(result.players.front().body.velocity.x, 3.0,
+         "accelerated player velocity advances over the free-flight interval");
+    near(result.elapsedSeconds, input.durationSeconds,
+         "accelerated player free flight consumes the requested interval");
+}
+
+void testAcceleratedTargetImpactUsesVelocityAtToi() {
+    WorldStepInput input{1.0, {{-2.0, 0.0, 0.0}, 0.25}, {{}, 1.0}, {},
+                         {player(3U, 0.0, 0.0, 1.0)}, 1.0, 0.0, 8U, 42U};
+    input.players.front().externalAcceleration = {-8.0, 0.0, 0.0};
+    const auto result = stepWorld(input);
+    expect(result.status == WorldStepStatus::NumericalUncertainty,
+           "post-impact touching transition remains fail-closed until Phase D");
+    expect(result.events.size() == 1U,
+           "accelerated target CCD schedules and commits the first player impact");
+    if (!result.events.empty()) {
+        near(result.events.front().timeSeconds, std::sqrt(0.375),
+             "accelerated target impact uses relative-acceleration TOI");
+        expect(result.events.front().timeSecondsBracket.has_value() &&
+                   result.events.front().timeSecondsBracket->contains(
+                       result.events.front().timeSeconds),
+               "accelerated target event exposes a certified absolute time bracket");
+        expect(result.events.front().normalImpulse > 0.0,
+               "impact impulse uses target's instantaneous incoming velocity");
+    }
+    near(result.elapsedSeconds + result.remainingSeconds, input.durationSeconds,
+         "uncertain post-impact remainder is preserved");
 }
 
 void testDuplicateIdsRejected() {
@@ -838,7 +990,9 @@ int main() {
     testAcceleratedDynamicPlayerPersistentSupportIsCoupled();
     testDynamicSupportPreservesPlayerExternalAcceleration();
     testCoupledSupportHandlesTwoDynamicPlayersPressingTheBall();
-    testAcceleratedPlayerMotionWithoutSupportConfigFailsClosed();
+    testAcceleratedPlayerFreeFlightUsesExactKinematics();
+    testAcceleratedTargetImpactUsesVelocityAtToi();
+    testPersistentSupportTransitionsToImpactThenSeparation();
     testAcceleratedPersistentSupportRejectsMixedPlanePlayerSet();
     testAcceleratedPersistentSupportGeometryFailureDoesNotAdvance();
     testAcceleratedPersistentSupportSolverFailureDoesNotCommit();
@@ -847,6 +1001,9 @@ int main() {
     testAcceleratedBallRejectsUnsupportedRestingContact();
     testAcceleratedStaticPlaneRestingSupportCancelsGravity();
     testAcceleratedTwoPlayerManifoldCommitsAtomically();
+    testAcceleratedTargetsShareOneCertifiedManifoldTime();
+    testAcceleratedTargetManifoldIsPermutationInvariantAndRepeatable();
+    testZeroTimeManifoldImpactDoesNotHidePossibleReimpact();
     testAcceleratedTwoPlayerManifoldIsPermutationInvariant();
     testAcceleratedObliqueDynamicPlayerManifold();
     testAcceleratedThreePlayerManifold();

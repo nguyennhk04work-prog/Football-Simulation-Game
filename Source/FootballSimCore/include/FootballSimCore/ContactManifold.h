@@ -85,6 +85,7 @@ struct SharedGeometryCandidate {
     CapsuleCollider capsuleAtStart{};
     Vec3 capsuleVelocity{};
     numeric::Interval timeFraction{};
+    Vec3 capsuleAcceleration{};
 };
 
 struct SharedGeometryContact {
