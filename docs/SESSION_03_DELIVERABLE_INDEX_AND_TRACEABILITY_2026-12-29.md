@@ -38,7 +38,7 @@ Provide one navigation and traceability point for Session 03 deliverables. This 
 | S03-DOC-012 | `SESSION_03_CROSS_SYSTEM_INTERACTION_ACCEPTANCE_2026-12-29.md` | 12 integrated AI–Possession–Referee–Match State–Presentation scenarios with per-case assertion records | PROPOSED |
 | S03-DOC-013 | `SESSION_03_INTEGRATED_TEST_FIXTURE_AND_EVIDENCE_BUNDLE_STANDARD_2026-12-29.md` | Logical fixture manifest, execution phases, assertion catalogue and evidence bundle template | PROPOSED |
 | S03-DOC-014 | `SESSION_03_EVENT_DELIVERY_ORDERING_CORRECTION_ACCEPTANCE_2026-12-29.md` | 12 logical tests plus per-case assertion records for duplicate, delayed, reordered, stale, concurrent and corrected event delivery/replay | PROPOSED |
-| S03-DOC-015 | `SESSION_03_INTEGRATED_TEST_FIXTURE_AND_EVENT_INTEGRITY_ACCEPTANCE_2026-12-29.md` | Supplemental before/after state assertions and EVT-001..012 per-case integrated fixture/event integrity assertion records | PROPOSED |
+| S03-DOC-015 | `SESSION_03_INTEGRATED_TEST_FIXTURE_AND_EVENT_INTEGRITY_ACCEPTANCE_2026-12-29.md` | Supplemental before/after state assertions and EVT-001..012; EINT-01/02 (cross-suite logical invariants) per-case integrated fixture/event integrity assertion records | PROPOSED |
 | S03-DOC-016 | `SESSION_03_SESSION_02_INTEGRATION_CONTRACT_REVIEW_CHECKLIST_2026-12-29.md` | 19 owner-review questions plus sourced response/closure protocol for Session 02 state, event, clock, replay and testability contracts | PROPOSED |
 | S03-DOC-017 | `SESSION_03_INTEGRATED_SCENARIO_CROSSWALK_AND_SUITE_CONSOLIDATION_2026-12-29.md` | XSYS-to-assertion-to-contract crosswalk; EDI/EVT overlap analysis and proposed suite hierarchy | PROPOSED |
 | S03-DOC-018 | `SESSION_03_STATE_TRANSITION_ASSERTION_ORACLE_MATRIX_2026-12-29.md` | Before/after state-transition oracles, allowed/protected deltas, negative mutation catalogue and evidence requirements | PROPOSED |
@@ -81,6 +81,8 @@ Provide one navigation and traceability point for Session 03 deliverables. This 
 | Integrated fixture and event integrity | DEC-003 / DOC-003; logical event lifecycle proposal | Integrated Test Fixture & Event Integrity Acceptance §§2–9 | XSYS fixture record; EVT-001..012; state-before/after and correction lineage assertions | Sessions 02/04/05/07; Session 01 review; executable harness evidence |
 
 | Failure containment/recovery assertion completeness | DOC-003 / Failure Mode & Recovery §3–8 | Failure Mode & Recovery §12; recovery policy and observability requirements | FMR-001..030 individual detection/containment/recovery/integrity oracles; FMR-T01..T16 recovery scenarios | Session 02 state/event/replay; Sessions 04/05/07 competition, player and consumer semantics; implementation evidence |
+
+| State Transition Oracle Matrix — RULE-016 referee evidence | RULE-016; REF-POS-001..006 | State Transition Oracle Matrix §4, §7.1 | Authorized observer/technology channels, occlusion, evidence provenance and conflict handling | Session 02 evidence/observation contract; Session 04 competition enablement; perception validation |
 
 ## 5. Event semantic lifecycle
 
