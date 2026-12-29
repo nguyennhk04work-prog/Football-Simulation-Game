@@ -551,3 +551,8 @@ This is a current static documentation check only. No test execution, implementa
 ## 8AF. Final handoff publication
 
 S03-DOC-020 publishes the consolidated Session 03 progress report and explicit Session 01 action list. It records the current 19 specialist deliverables, latest static-quality results, unresolved owner dependencies, branch divergence and the boundaries of work not performed. This report is a handoff artifact, not approval or closure of any owner decision. The report is stored on the Session 03 draft branch only.
+
+
+## 8AG. Handoff artifact count distinction
+
+The index now registers 20 artifacts: 19 specialist deliverables (S03-DOC-001..019) plus S03-DOC-020, the final Project Control handoff report. References in earlier audit sections to a 19-document specialist inventory refer to the 19 substantive workstream deliverables; the handoff report is a separate control artifact and is not counted as a twentieth specialist specification. Inventory checks should report both figures to avoid ambiguity.
