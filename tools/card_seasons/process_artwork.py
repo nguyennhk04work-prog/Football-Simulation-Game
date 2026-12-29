@@ -8,6 +8,8 @@ processing preserves the original people and context and only creates a crop.
 import argparse
 import hashlib
 import json
+import os
+import tempfile
 from pathlib import Path
 from PIL import Image
 
@@ -29,7 +31,39 @@ def inside(root, path):
     return resolved
 
 
+def ensure_new_output(source, output):
+    source_path = Path(source).resolve()
+    output_path = Path(output).resolve()
+    if output_path == source_path:
+        raise ValueError("output path must differ from source image")
+    if output_path.exists():
+        raise FileExistsError(f"output already exists; refusing to overwrite: {output_path}")
+
+
+def save_image_exclusive(image, output, image_format):
+    """Publish a complete image without replacing a concurrent or existing file."""
+    output = Path(output)
+    output.parent.mkdir(parents=True, exist_ok=True)
+    descriptor, temporary_name = tempfile.mkstemp(
+        prefix=f".{output.name}.", suffix=".tmp", dir=output.parent
+    )
+    temporary = Path(temporary_name)
+    try:
+        os.close(descriptor)
+        image.save(temporary, format=image_format)
+        with temporary.open("rb") as stream:
+            os.fsync(stream.fileno())
+        # Same-directory hard-link publication is atomic and fails if output exists.
+        os.link(temporary, output)
+    finally:
+        temporary.unlink(missing_ok=True)
+
+
 def process_contextual(source, output, crop):
+    ensure_new_output(source, output)
+    output_format = {".png": "PNG", ".webp": "WEBP"}.get(Path(output).suffix.lower())
+    if output_format is None:
+        raise ValueError("contextual output extension must be .png or .webp")
     with Image.open(source) as image:
         image.load()
         width, height = image.size
@@ -40,12 +74,16 @@ def process_contextual(source, output, crop):
         if box[2] <= box[0] or box[3] <= box[1]:
             raise ValueError("crop rectangle is empty")
         result = image.crop(box)
-        Path(output).parent.mkdir(parents=True, exist_ok=True)
-        result.save(output, format="PNG" if Path(output).suffix.lower()==".png" else "WEBP")
+        save_image_exclusive(result, output, output_format)
         return result.size
 
 
 def process_cutout(source, mask_path, output):
+    if Path(output).resolve() == Path(mask_path).resolve():
+        raise ValueError("output path must differ from reviewed mask")
+    ensure_new_output(source, output)
+    if Path(output).suffix.lower() != ".png":
+        raise ValueError("isolated cutout output extension must be .png")
     with Image.open(source) as src:
         src.load()
         rgba = src.convert("RGBA")
@@ -56,8 +94,7 @@ def process_cutout(source, mask_path, output):
         mask = mask_image.convert("L")
     # The mask is an explicit human-reviewed matte. No generative fill or inpainting.
     rgba.putalpha(mask)
-    Path(output).parent.mkdir(parents=True, exist_ok=True)
-    rgba.save(output, format="PNG")
+    save_image_exclusive(rgba, output, "PNG")
     return rgba.size
 
 
