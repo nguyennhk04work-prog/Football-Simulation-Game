@@ -149,3 +149,7 @@ The 13 amendment-specific assertions are supplemental to the 75-case Match Rules
 
 
 | Law 12 disciplinary amendments and exact penalty outcomes | LAW26-27-005..008, LAW26-27-014 in Match Rules Detailed Acceptance §21 | PROPOSED / NOT RUN | Session 04 law provenance; Session 02 event/state authority |
+
+
+
+| Full 2026/27 amendments, including 28 April 2026 additional changes | LAW26-27-001..019 in Match Rules Detailed Acceptance §21 | PROPOSED / NOT RUN | Session 04 law provenance; Session 01 competition policy; Session 02 state/clock authority |
