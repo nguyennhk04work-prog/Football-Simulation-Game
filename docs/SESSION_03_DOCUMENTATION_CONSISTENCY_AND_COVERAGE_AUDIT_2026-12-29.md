@@ -74,8 +74,7 @@ Static ID checks do not prove that scenario setup, expected outcomes or assertio
 
 A fresh comparison against `docs/project-control-master-handoff-20261226` reports:
 - Status: DIVERGED.
-- Ahead: 26 commits.
-- Behind: 32 commits.
+- Ahead/behind counts are intentionally not frozen in this document; re-run the comparison immediately before any PR/merge.
 - Session 03 files in the comparison: 11.
 
 The comparison does not authorize merge. Before any PR/merge:
