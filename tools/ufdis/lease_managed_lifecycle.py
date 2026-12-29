@@ -229,14 +229,32 @@ class LeaseManagedRunLifecycleProcessingManager(RunLifecycleProcessingManager):
                 run_outcome=run_outcome,
                 now=_now(),
             )
-            await self.lifecycle.run_ledger.finish_run(
-                run_id,
-                result["run_outcome"],
-                manifest_updates={
-                    "lifecycleState": "finalized",
-                    "runOutcome": result["run_outcome"],
-                },
+            ledger = self.lifecycle.run_ledger
+            expected_manifest = {
+                "status": result["run_outcome"],
+                "lifecycleState": "finalized",
+                "runOutcome": result["run_outcome"],
+            }
+            projection = await ledger.get_run(run_id) if hasattr(ledger, "get_run") else None
+            projection_complete = (
+                projection is not None
+                and projection.get("finished_at") is not None
+                and projection.get("status") == result["run_outcome"]
+                and all(
+                    projection.get("manifest", {}).get(key) == value
+                    for key, value in expected_manifest.items()
+                )
+                and projection.get("manifest", {}).get("finishedAt") == projection.get("finished_at")
             )
+            if not projection_complete:
+                await ledger.finish_run(
+                    run_id,
+                    result["run_outcome"],
+                    manifest_updates={
+                        "lifecycleState": "finalized",
+                        "runOutcome": result["run_outcome"],
+                    },
+                )
             return result
         finally:
             with suppress(ProcessingLeaseError):
