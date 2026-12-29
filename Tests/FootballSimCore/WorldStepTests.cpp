@@ -306,6 +306,73 @@ void testAcceleratedTouchingBallCanAccelerateAwayFromPlayer() {
            "ball advances away from the touching player");
 }
 
+void testLinearOverlappingPlaneWithTangentialMotionFailsClosed() {
+    WorldStepInput input{1.0, {{0.0, 0.0, 0.49}, 0.5}, {{1.0, 0.0, 0.0}, 1.0},
+                         {}, {}, 1.0, 0.0, 4, 42};
+    input.staticPlane = PlaneCollider{{0.0, 0.0, 1.0}, 0.0};
+    const auto result = stepWorld(input);
+    expect(result.status == WorldStepStatus::UncertainCCD,
+           "linear persistent plane overlap with tangential motion fails closed");
+    near(result.elapsedSeconds, 0.0,
+         "linear tangential plane overlap does not advance simulated time");
+    near(result.remainingSeconds, input.durationSeconds,
+         "linear tangential plane overlap preserves the full interval");
+    expect(result.events.empty(),
+           "unresolved tangential plane overlap does not fabricate an impact event");
+}
+
+void testTinyScaleLinearPlaneOverlapFailsClosed() {
+    WorldStepInput input{1.0, {{0.0, 0.0, 0.49e-16}, 1.0e-16},
+                         {{1.0e-16, 0.0, 0.0}, 1.0},
+                         {}, {}, 1.0, 0.0, 4, 42};
+    input.staticPlane = PlaneCollider{{0.0, 0.0, 1.0}, 0.0};
+    const auto result = stepWorld(input);
+    expect(result.status == WorldStepStatus::UncertainCCD,
+           "scale-relative roundoff guard detects real overlap in a tiny world");
+    near(result.elapsedSeconds, 0.0,
+         "tiny-scale unresolved overlap does not advance simulated time");
+}
+
+void testPlaneOverlapIgnoresLargeCoordinatesTangentToPlane() {
+    WorldStepInput input{1.0, {{1.0e16, 0.0, 0.49}, 0.5},
+                         {{0.0, 1.0, 0.0}, 1.0},
+                         {}, {}, 1.0, 0.0, 4, 42};
+    input.staticPlane = PlaneCollider{{0.0, 0.0, 1.0}, 0.0};
+    const auto result = stepWorld(input);
+    expect(result.status == WorldStepStatus::UncertainCCD,
+           "large tangential coordinate does not hide real plane penetration");
+    near(result.elapsedSeconds, 0.0,
+         "translated tangential plane overlap does not advance simulated time");
+    near(result.remainingSeconds, input.durationSeconds,
+         "translated tangential plane overlap preserves the full interval");
+}
+
+void testLinearOverlappingCapsuleWithTangentialMotionFailsClosed() {
+    WorldStepInput input{1.0, {{-0.49, 0.0, 0.0}, 0.25}, {{0.0, 1.0, 0.0}, 1.0},
+                         {}, {player(1, 0.0, 0.0)}, 1.0, 0.0, 4, 42};
+    const auto result = stepWorld(input);
+    expect(result.status == WorldStepStatus::UncertainCCD,
+           "linear persistent capsule overlap with tangential motion fails closed");
+    near(result.elapsedSeconds, 0.0,
+         "linear tangential capsule overlap does not advance simulated time");
+    near(result.remainingSeconds, input.durationSeconds,
+         "linear tangential capsule overlap preserves the full interval");
+    near(result.ball.center.x, input.ball.center.x,
+         "unresolved tangential capsule overlap preserves initial position");
+}
+
+void testOverlappingCapsuleWithInwardMotionAndZeroInverseMassFailsClosed() {
+    WorldStepInput input{1.0, {{-0.49, 0.0, 0.0}, 0.25}, {{1.0, 0.0, 0.0}, 0.0},
+                         {}, {player(1, 0.0, 0.0, 0.0)}, 1.0, 0.0, 4, 42};
+    const auto result = stepWorld(input);
+    expect(result.status == WorldStepStatus::UncertainCCD,
+           "overlapping capsule with inward motion and zero inverse mass fails closed");
+    near(result.elapsedSeconds, 0.0,
+         "unresolvable inward capsule overlap does not advance simulated time");
+    near(result.remainingSeconds, input.durationSeconds,
+         "unresolvable inward capsule overlap preserves the full interval");
+}
+
 void testDuplicateIdsRejected() {
     WorldStepInput input{0.1, {{}, 0.25}, {{}, 1.0}, {},
                          {player(4, 1.0, 0.0), player(4, 2.0, 0.0)}, 0.0, 0.0, 2};
@@ -332,6 +399,11 @@ int main() {
     testAcceleratedRestingPlayerContactFailsFastUnderInwardAcceleration();
     testAcceleratedTouchingBallCanAccelerateAwayFromPlayer();
     testAcceleratedBallRejectsUnsupportedRestingContact();
+    testLinearOverlappingPlaneWithTangentialMotionFailsClosed();
+    testTinyScaleLinearPlaneOverlapFailsClosed();
+    testPlaneOverlapIgnoresLargeCoordinatesTangentToPlane();
+    testLinearOverlappingCapsuleWithTangentialMotionFailsClosed();
+    testOverlappingCapsuleWithInwardMotionAndZeroInverseMassFailsClosed();
     testDuplicateIdsRejected();
     if (failures != 0) { std::cerr << failures << " test assertion(s) failed\n"; return 1; }
     std::cout << "World step: all tests passed\n";
