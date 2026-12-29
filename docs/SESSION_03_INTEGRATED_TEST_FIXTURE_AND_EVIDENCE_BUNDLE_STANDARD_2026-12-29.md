@@ -79,8 +79,8 @@ Evidence must be immutable or content-addressed where tooling permits. Redaction
 - **AI-01 — Stage separation:** perception, assessment, decision, request, execution and outcome are distinguishable.
 - **REF-01 — Evidence before decision:** referee resolution references the evidence and ruleset that support it.
 - **REF-02 — Candidate separation:** candidate incidents do not mutate authoritative state before confirmation.
-- **EVT-01 — Idempotency:** repeated delivery does not repeat a committed mutation.
-- **EVT-02 — Lineage:** delayed or corrected information preserves causal relation to the original event/decision.
+- **EINT-01 — Idempotency:** repeated delivery does not repeat a committed mutation.
+- **EINT-02 — Lineage:** delayed or corrected information preserves causal relation to the original event/decision.
 - **PRES-01 — Non-authority:** presentation/replay consumers cannot mutate match outcomes.
 - **REP-01 — Declared scope:** replay comparison is evaluated only against the determinism/reproducibility guarantees explicitly supported by the implementation.
 
