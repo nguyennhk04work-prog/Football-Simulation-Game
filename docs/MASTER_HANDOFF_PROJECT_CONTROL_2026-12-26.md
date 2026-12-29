@@ -8047,3 +8047,12 @@ A new inventory report was committed to the Project Control branch. No PR was me
 - **PR #133** exact head `89104d5cf24aeb494ca9bfc7b26b15b1f16e56a0`; AUD-002 Measurement Contract Tests run `52475688631` SUCCESS; squash merge `c3313212731ee8ab53989db64833b73d4600fa1b`.
 - **PR #116** closed as superseded; comment `8178525738`. The six-file synthetic fixture/test change was rebased onto current main and merged via #133.
 - This is additive synthetic DEF_01 v0.5 draft-fixture validation only. It is not empirical/domain approval, production v0.4 fixture replacement, schema/registry/scoring/OVR/runtime/gameplay approval.
+
+
+### 286.6 Specialist handoff PR consolidation
+- **PR #134** merged to `main`: `d610faad059d8f1317aae42ccaec48f59fb86b1a`. It preserves the exact Session 02 architecture progress/handoff and Session 04 UFDIS progress/handoff documents on current main after the original PR bases became stale. Documentation-only; specialist proposals and RB-01..03 remain in their recorded statuses.
+- **PR #127** closed as superseded; comment `8178552653`. Its exact handoff document is preserved through #134.
+- **PR #131** closed as superseded; comment `8178554120`. Its exact handoff document is preserved through #134.
+- **PR #135** merged into the current Project Control branch (not main): `d2d8b76e14b6f7bc0c50df33f0fbc44b824cf399`. It preserves the exact Session 07 design-review handoff on the up-to-date Project Control branch.
+- **PR #129** closed as superseded; comment `8178564949`. Its exact handoff document is preserved through #135. Design proposals remain proposals; Unreal HOLD remains active.
+- **PR #32** remains under separate content-level review. Its 2026-12-23 source-of-truth/continuity snapshot is stale and not merged; do not merge it wholesale or silently treat its proposed DOC-095..098 as approved. The current Master Handoff and current GitHub evidence remain controlling.
