@@ -7196,3 +7196,19 @@ Obtain owner decisions D1–D10. Only after the field dictionary/state truth tab
 - **Validation correction:** The first CI attempt (#52428748892) failed at `compileall` because the initial patch accidentally contained literal escaped newline sequences in the Python source; no unit tests ran. This was identified from the job steps, corrected in follow-up commit `8c6511016c7628aa9980af67c1d699a1e21f41ed`, and fetch-back verified. A subsequent workflow run was observed in progress for the immediately preceding branch commit; the corrected-head CI result remains pending and must be checked before treating the repair as validated.
 
 - **Final validation:** Corrected PR #118 head `8c6511016c7628aa9980af67c1d699a1e21f41ed` passed Card Seasons Artwork Validation CI. Runs #52428872422 and #52428877301 both completed SUCCESS; compileall, JSON Schema validation and the artwork unit-test suite all passed. This confirms the repository's automated checks for the isolated catalog repair only; it does not prove real asset catalog content, visual approval, rights, or Unreal/runtime integration. PR #118 remains OPEN / DRAFT / NOT MERGED pending owner review.
+
+
+## 249. SESSION 05 — ARTWORK SIDECAR MAPPING & REVISION SAFETY (2026-12-29)
+
+- Independent review of DOC-099/DOC-101 against `write_artwork_sidecar.py` found two implementation gaps:
+  1. The sidecar CLI could not explicitly record optional `seasonProfileId` and `cardVariantId`, so its generated metadata could not express variant-specific artwork mapping even though the schema and catalog support those fields.
+  2. The CLI always wrote revision 1 and silently replaced an existing sidecar at the default output path, risking loss of metadata review/provenance history.
+- Draft repair submitted on isolated branch `session05/sidecar-mapping-revision-safety-20261229`, based directly on the current `main` head:
+  - Added optional `--season-profile-id` and `--card-variant-id`; values are recorded only when explicitly provided. No mapping is inferred.
+  - Added positive integer `--revision` (default 1).
+  - Added fail-closed protection against overwriting an existing sidecar; a new revision must use a distinct `--output` path.
+  - Added regression tests for optional mapping/revision, overwrite protection, and invalid revision.
+- Commit: `d0653e6601c1f07a971b331d6290fdbcd112a235`.
+- Draft PR #119: https://github.com/nguyennhk04work-prog/Football-Simulation-Game/pull/119; base `main` at `4ff35494ca047d6b023bcd8b50dfc407c20e8064`; exactly 2 files changed. Status OPEN / DRAFT / NOT MERGED.
+- Fetch-back verified source blob `7b2f108aa34aaf758aafa7d7723f5a233428507a` and test blob `9ff84c973377a886b6da89170f06081aba85625d`.
+- CI run #52432630905 was QUEUED at the time of this handoff update; validation remains PENDING. No approval state, PSCIS schema, artwork rights policy, runtime integration or Unreal asset binding changed.
