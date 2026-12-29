@@ -7264,5 +7264,18 @@ Obtain owner decisions D1–D10. Only after the field dictionary/state truth tab
   - Report skipped records under `skippedExisting`.
   - Added regression test: rerunning the same candidate preserves reviewed metadata and source-image bytes.
 - PR #123: https://github.com/nguyennhk04work-prog/Football-Simulation-Game/pull/123; two files changed; head `85345538620de1ce491758841b97ba43ad28b4bd`; OPEN / DRAFT / NOT MERGED.
-- Initial Card Seasons Artwork Validation run #52436936168 completed SUCCESS on earlier head `85345538620de1ce491758841b97ba43ad28b4bd`. The PR was subsequently extended with unique per-run report persistence; latest head is `5627fe95c52658e03f23506449aa4cd8ded9eb91`, and rerun #52441083112 was QUEUED at this update. **Latest-head CI is PENDING**.
+- **Final latest-head validation:** Card Seasons Artwork Validation run #52441083112 completed SUCCESS on PR #123 head `5627fe95c52658e03f23506449aa4cd8ded9eb91`. This covers both no-overwrite candidate staging and unique per-run discovery report persistence; it does not constitute visual/rights approval.
 - No discovery ranking, source/license evaluation, identity decision, metadata schema, candidate approval policy, runtime or Unreal behavior changed.
+
+
+## 254. SESSION 05 — ARTWORK PROCESSING INPUT/OUTPUT OVERWRITE PROTECTION (2026-12-29)
+
+- Review of `process_artwork.py` found both contextual crop and isolated cutout wrote directly to the requested output path without checking whether it already existed. If the output resolved to the source image, the tool could overwrite the original. Isolated cutout could similarly overwrite the reviewed mask.
+- Isolated repair on branch `session05/artwork-processing-no-overwrite-20261229`, based on `main` at `4ff35494ca047d6b023bcd8b50dfc407c20e8064`:
+  - Refuse existing output paths for both processing modes.
+  - Refuse output path equal to source image.
+  - Refuse isolated-cutout output path equal to reviewed mask.
+  - Add regression tests verifying existing output/source/mask bytes remain unchanged.
+- PR #124: https://github.com/nguyennhk04work-prog/Football-Simulation-Game/pull/124; two files changed; head `2b9b46c00040bdbba1e1db1d56f2b07fa54966ac`; OPEN / DRAFT / NOT MERGED.
+- CI had not yet appeared at handoff update; validation PENDING.
+- No image crop/mask algorithm, review policy, metadata schema, identity, rights, runtime or Unreal behavior changed.
