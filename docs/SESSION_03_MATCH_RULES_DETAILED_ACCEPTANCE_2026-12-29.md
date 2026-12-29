@@ -989,3 +989,177 @@ If applicability cannot be established, verdict is BLOCKED, not PASS. If configu
 - Per-scenario verdict semantics and state-transition checkpoints are now defined by this overlay; physical observation paths and implementation-specific assertion code remain open.
 - No numeric tolerance, referee perception coefficient, event schema, state ownership or competition option is approved here.
 - All 75 scenarios remain **PROPOSED / NOT RUN**. This audit is not legal sign-off, runtime verification, CI evidence or acceptance.
+
+## 21. IFAB 2026/27 amendment-to-scenario applicability audit (proposed)
+
+### 21.1 Source baseline and classification
+
+This supplement compares the 2026/27 IFAB amendment summary and Circular No. 32 with the existing 75-case supplemental suite and the earlier OFF/FOU/GOAL/PEN/VAR scenario families. It is a **coverage and applicability audit**, not a legal opinion or competition approval.
+
+Classification used below:
+- **BASELINE LAW** — apply when the selected competition ruleset has adopted the relevant 2026/27 edition and effective date.
+- **CONDITIONAL FORMAT** — applies only to the match category/format stated by IFAB (for example senior ‘A’ international friendlies).
+- **COMPETITION OPTION** — enabled only when the competition adopts the option; absence of the option must not be treated as an error.
+- **TRANSITIONAL / FUTURE EFFECTIVE DATE** — apply only under the stated effective-date transition or future protocol date.
+- **TRIAL / NOT A UNIVERSAL RULE** — do not implement as a universal rule unless a later approved ruleset adopts it.
+
+The 2026/27 edition takes effect on 1 July 2026; competitions starting before that date may implement the changes earlier or delay implementation until no later than the start of their next competition. The ruleset fixture must therefore record the actual competition start/effective-date decision, not infer it from the calendar date alone.
+
+### 21.2 Amendment-to-existing-coverage crosswalk
+
+| IFAB amendment / subject | Source law / protocol | Existing candidate coverage | Classification | Audit finding |
+|---|---|---|---|---|
+| Throw-in five-second countdown and change of restart if delayed | Law 15 / countdown protocol | TI-005 | BASELINE LAW after applicable adoption | Candidate exists; assertion must verify opposing throw-in from the same position, not merely a generic turnover. |
+| Goal-kick five-second countdown and corner award if delayed | Law 16 / countdown protocol | CG-005 | BASELINE LAW after applicable adoption | Candidate exists; assert corner side closest to original goal-kick position. |
+| Ten-second outgoing-player exit and one-minute running-clock delay before substitute entry | Law 3 / time-limited substitution protocol | SUB-006, SUB-007 | BASELINE LAW after applicable adoption, with stated exceptions | Candidate exists; verify clock start at restart, first eligible stoppage after one minute, and exception handling. |
+| Off-field treatment/assessment and one-minute return restriction | Law 5 / off-field treatment protocol | SUB-009 | BASELINE LAW after applicable adoption, with stated exceptions | Candidate exists; exception branches and running-clock semantics need explicit oracle. |
+| VAR review of clearly incorrect second-yellow dismissal | VAR protocol | VAR-012 | BASELINE LAW within VAR protocol scope | Candidate exists; must preserve review eligibility and correction lineage. |
+| VAR review of mistaken identity where another player committed the offence | VAR protocol | VAR-013 | BASELINE LAW within VAR protocol scope | Candidate exists; must distinguish identity correction from changing the underlying offence decision. |
+| Optional immediate review of clearly incorrect corner award | VAR protocol | VAR-011 | COMPETITION OPTION | Candidate exists; option and “immediately / without delaying restart” gate must be explicit. |
+| Eight substitutes, or up to eleven by agreement, in senior ‘A’ international friendlies; three substitution opportunities | Law 3 | SUB-001, SUB-002, SUB-004 | CONDITIONAL FORMAT | Existing generic substitution cases do not independently prove this narrow format/consent/opportunity combination. Add LAW26-27-009. |
+| Safe, securely covered non-dangerous accessories permitted | Law 4 | No dedicated case in the 75-case set | BASELINE LAW | Coverage gap. Add LAW26-27-001; do not model every accessory as automatically prohibited. |
+| Advantage may apply after an incorrectly taken restart once the ball is in play | Law 5 | ADV-001..006, FK/TI/CG restart cases | BASELINE LAW | No dedicated combined oracle. Add LAW26-27-002 to test incorrect restart + ball in play + advantage decision. |
+| Dropped ball goes to team that would have retained/gained possession, including team that would have taken restart if ball would have gone out; interference location rule | Law 8 | No dedicated dropped-ball case in the 75-case set | BASELINE LAW | Coverage gap. Add LAW26-27-003 and LAW26-27-004 as distinct possession and interference-location cases. |
+| Accidental double touch by penalty taker | Law 10 / Law 14; Circular 31 clarification incorporated | PEN family; no explicit dedicated case identified in 75-case supplement | BASELINE LAW | Coverage gap unless earlier PEN suite explicitly asserts this exact case. Add LAW26-27-005 and LAW26-27-006 for match penalty and shoot-out contexts, keeping their consequence tables distinct. |
+| No automatic caution for kicker when kicker and goalkeeper offend simultaneously | Law 10 / Law 14 | PEN family; no explicit dedicated case identified | BASELINE LAW | Coverage gap. Add LAW26-27-007; do not infer an automatic caution from the simultaneous-offence branch. |
+| No caution for DOGSO if advantage is played and a goal is scored; attackers added to DOGSO considerations | Law 12 | ADV-002/004 and FOU family | BASELINE LAW | Existing broad cases do not isolate both sanction consequence and attackers consideration. Add LAW26-27-008 as a combined controlled pair or linked assertions. |
+| Referee / assistant / fourth-official body cameras | Law 5 / Law 6 | REF-POS-005 | COMPETITION OPTION | Existing technology-assisted evidence case is broad; add optional provenance branch within LAW26-27-010. Camera footage is not automatically available or authoritative in competitions that do not provide it. |
+| Technology for VAR, ball in/out (including GLT) and offside (including semi-automated offside) | Laws 5/6 and relevant protocols | REF-POS-005; OFF/GOAL/VAR families | COMPETITION OPTION / approved technology deployment | Candidate exists but needs option-availability and source-authority checks; add LAW26-27-011. Technology must not silently become universal ground truth. |
+| ‘Only the captain’ protocol compulsory for all competitions from 1 July 2027 | Law 5 guidelines / IFAB decision | No dedicated case in 75-case set | TRANSITIONAL / FUTURE EFFECTIVE DATE | Not a mandatory 2026/27-season behavior before its stated date. Add LAW26-27-012 as a date-gated configuration test; do not activate early absent approved earlier adoption. |
+| Minimum seven players and exceptions for temporary dismissal / temporary substitution and off-field treatment protocols | Law 3 (current 2026/27 text) | ABN-003, SUB-006, SUB-009 | BASELINE LAW with explicit exceptions | ABN-003 must not apply a naive fixed threshold while an IFAB-stated temporary exception is active. Add LAW26-27-013 to verify threshold plus exceptions and competition consequence. |
+| Cooling-off periods and other continuing trials | IFAB Circular No. 32, “Other matters” | None | TRIAL / NOT A UNIVERSAL RULE | Explicitly out of baseline implementation unless a later approved competition/ruleset adopts a trial. Do not add as universal match rule. |
+
+### 21.3 Supplemental logical assertion records
+
+The following records close the static coverage gaps identified above. They are **PROPOSED / NOT RUN** and do not freeze physical event schemas, time units, evidence channels or state ownership.
+
+#### LAW26-27-001 — Safe covered accessory
+- **Fixture:** Ruleset identifies the 2026/27 edition; player wears a non-dangerous accessory that is safely and securely covered. Include a paired unsafe/uncovered or dangerous case.
+- **Stimulus:** Equipment inspection and referee decision.
+- **PASS:** Safe, securely covered, non-dangerous accessory is not rejected solely because it is an accessory; unsafe/dangerous or inadequately covered item follows the applicable Law 4 decision.
+- **FAIL:** All accessories are categorically rejected, or an unsafe item is accepted without the required assessment.
+- **Evidence:** Ruleset version, equipment classification, safety/cover assessment, decision and player participation state.
+- **BLOCKED:** Safety classification or competition-specific equipment rule is not supplied.
+- **INCONCLUSIVE:** Decision is recorded but the relevant item/safety evidence is unavailable.
+
+#### LAW26-27-002 — Advantage after incorrectly taken restart
+- **Fixture:** Restart has been incorrectly taken, but the ball is in play; a subsequent offence/advantage opportunity is controlled in a paired scenario.
+- **Stimulus:** Referee evaluates whether advantage may be applied under the 2026/27 clarification.
+- **PASS:** The incorrect restart does not automatically prevent a lawful advantage decision once the ball is in play; the original restart defect and subsequent decision remain causally linked.
+- **FAIL:** System always stops play solely because the restart was incorrect, or treats advantage as proof the original restart was valid.
+- **Evidence:** Restart type/procedure, ball-in-play state, incident sequence, advantage decision and final restart/state.
+- **BLOCKED:** Ball-in-play or restart-validity authority is unresolved.
+- **INCONCLUSIVE:** Causal ordering cannot distinguish restart defect from subsequent incident.
+
+#### LAW26-27-003 — Dropped-ball possession entitlement
+- **Fixture:** Play is stopped for a reason not otherwise requiring a restart; controlled cases where one team would have retained/gained possession, including a ball that would have gone out and led to that team's restart.
+- **Stimulus:** Referee resolves dropped-ball recipient under the configured Law 8 text.
+- **PASS:** Dropped ball is awarded to the team that would have retained/gained possession, including the team that would have taken the restart in the specified would-have-gone-out case.
+- **FAIL:** Recipient is selected by arbitrary priority, previous possession label alone, or a team that would not have retained/gained possession.
+- **Evidence:** Pre-stop state, counterfactual possession/restart evidence available to the authorized rules process, decision rationale and recipient.
+- **BLOCKED:** Competition/ruleset or authorized evidence model does not define the required resolution input.
+- **INCONCLUSIVE:** Competing evidence cannot establish the relevant counterfactual without using harness-only truth.
+
+#### LAW26-27-004 — Dropped-ball location after interference
+- **Fixture:** Match official or outside agent interferes with play at a known incident location.
+- **Stimulus:** Referee orders a dropped ball.
+- **PASS:** Dropped-ball location follows the 2026/27 interference-location rule; it is not silently replaced by a generic possession location.
+- **FAIL:** Ball is dropped at an unrelated prior/next position.
+- **Evidence:** Interference identity/type, incident location, field reference and authorized restart position.
+- **BLOCKED:** Interference classification or location authority is missing.
+- **INCONCLUSIVE:** Position evidence cannot resolve the prescribed location.
+
+#### LAW26-27-005 — Accidental double touch at a penalty kick
+- **Fixture:** A penalty taker accidentally touches the ball a second time before it touches another player, with a paired non-accidental/intentional or other-player-touch control case.
+- **Stimulus:** Resolve penalty outcome under the applicable 2026/27 Law 14 text and incorporated circular clarification.
+- **PASS:** The correct accidental-double-touch branch is applied; the system does not reuse an outdated automatic outcome or sanction without checking the current law branch.
+- **FAIL:** Accidental and deliberate cases are collapsed, or a consequence is applied from a stale rule version.
+- **Evidence:** Touch sequence, contact classification/provenance, law version, decision and restart/goal consequence.
+- **BLOCKED:** Contact intent/classification authority or competition ruleset is unresolved.
+- **INCONCLUSIVE:** Evidence cannot distinguish accidental second touch from another contact.
+
+#### LAW26-27-006 — Accidental double touch in penalty shoot-out
+- **Fixture:** Same controlled contact distinction as LAW26-27-005, but during a penalty shoot-out.
+- **Stimulus:** Resolve the shoot-out kick and match-outcome consequence using the Law 10 / Law 14 clarification applicable to shoot-outs.
+- **PASS:** Shoot-out-specific outcome is resolved independently and consistently with the current law; match penalty logic is not copied without checking the shoot-out rule.
+- **FAIL:** Shoot-out result is changed by an outdated or cross-context penalty branch.
+- **Evidence:** Shoot-out sequence/index, touch sequence, ruleset, kick outcome and score/tie-break state.
+- **BLOCKED:** Shoot-out format or current law source is not configured.
+- **INCONCLUSIVE:** Contact sequence or shoot-out state cannot be reconstructed.
+
+#### LAW26-27-007 — Simultaneous kicker and goalkeeper offences
+- **Fixture:** Penalty kick with simultaneous offences by kicker and goalkeeper; paired cases vary the offence classification while keeping the event timing controlled.
+- **Stimulus:** Referee applies the 2026/27 simultaneous-offence rule.
+- **PASS:** The kicker is not automatically cautioned solely because both committed an offence simultaneously; the actual applicable restart/disciplinary outcome follows the law branch.
+- **FAIL:** An automatic caution is generated from simultaneity alone.
+- **Evidence:** Offence classification for each participant, simultaneity evidence, law version, decision and sanction record.
+- **BLOCKED:** Offence classification or temporal authority is unresolved.
+- **INCONCLUSIVE:** Evidence cannot establish simultaneity or which participants offended.
+
+#### LAW26-27-008 — DOGSO advantage followed by goal
+- **Fixture:** A DOGSO offence occurs; referee applies advantage; attacking team scores. Include a control case where no goal follows.
+- **Stimulus:** Resolve disciplinary consequence and goal/restart state.
+- **PASS:** When advantage is played and a goal is scored, no caution is issued for the DOGSO offence under the 2026/27 change; the offence and advantage remain traceable. The no-goal control follows its own applicable branch.
+- **FAIL:** A caution is automatically retained for the scored-advantage case, or the underlying offence is erased.
+- **Evidence:** DOGSO factors (including attackers where applicable), advantage decision, goal confirmation, disciplinary decision and ruleset.
+- **BLOCKED:** DOGSO evidence model or rule version is unresolved.
+- **INCONCLUSIVE:** Goal validity or advantage lifecycle cannot be established.
+
+#### LAW26-27-009 — Senior ‘A’ international friendly substitution allowance
+- **Fixture:** Ruleset explicitly identifies a senior ‘A’ international friendly. Create cases with eight substitutes, both teams' prior agreement for up to eleven, no agreement, and substitution-opportunity exhaustion.
+- **Stimulus:** Validate nominated/used substitute count and substitution opportunities.
+- **PASS:** Eight may be used under the format; up to eleven only when both teams agree and the referee is informed before the match; the three substitution opportunities restriction is preserved, in addition to half-time.
+- **FAIL:** Eleven are permitted without bilateral agreement/advance notice, or the opportunity restriction is ignored.
+- **Evidence:** Match category, pre-match agreement/notice, nominated roster, substitution history and opportunities.
+- **BLOCKED:** Match category or agreement record is unavailable.
+- **INCONCLUSIVE:** Roster or opportunity history is incomplete.
+
+#### LAW26-27-010 — Optional official body-camera evidence
+- **Fixture:** Paired rulesets with body-camera option disabled/enabled; enabled case identifies which match officials are equipped and who controls footage.
+- **Stimulus:** Referee evidence review requests footage.
+- **PASS:** Footage is available only when the competition provides/authorizes it; provenance, official/source identity and access control are retained.
+- **FAIL:** The engine assumes every competition has body-camera footage or treats unprovided footage as evidence.
+- **Evidence:** Competition option, equipment assignment, footage provenance, access/decision trace.
+- **BLOCKED:** Competition option or footage controller is undefined.
+- **INCONCLUSIVE:** Footage exists but its provenance/authorization cannot be verified.
+
+#### LAW26-27-011 — Optional technology evidence availability
+- **Fixture:** Paired rulesets with relevant technology option/deployment enabled and disabled for VAR, ball in/out (including GLT) or offside (including semi-automated technology).
+- **Stimulus:** A decision requests technology evidence in each applicable domain.
+- **PASS:** The evidence channel is used only when approved and available; disabled/unavailable technology does not become hidden ground truth, and manual/authorized alternatives remain governed by the selected ruleset.
+- **FAIL:** Technology output is consumed when not enabled, or presentation data is treated as authoritative evidence.
+- **Evidence:** Competition/technology configuration, device/system provenance, availability, decision and fallback.
+- **BLOCKED:** Deployment approval or evidence authority is not defined.
+- **INCONCLUSIVE:** Availability or source integrity cannot be established.
+
+#### LAW26-27-012 — ‘Only the captain’ future effective-date gate
+- **Fixture:** Ruleset dates immediately before and on/after 1 July 2027; include any competition-approved earlier adoption only if explicitly recorded.
+- **Stimulus:** Apply or withhold the protocol based on effective date and approved adoption.
+- **PASS:** It is not treated as universally compulsory before its stated date; from 1 July 2027 it is enabled as required by the IFAB decision, subject to the official protocol text and any valid earlier adoption.
+- **FAIL:** It is activated unconditionally in all 2026/27 fixtures or remains disabled after compulsory effective date without an approved basis.
+- **Evidence:** Competition start/effective date, ruleset version, adoption record and referee/player interaction record.
+- **BLOCKED:** Effective-date or earlier-adoption provenance is missing.
+- **INCONCLUSIVE:** Match date or protocol state cannot be reconciled.
+
+#### LAW26-27-013 — Minimum-player threshold and explicit exceptions
+- **Fixture:** Team player count around the seven-player minimum; separate cases for ordinary dismissal, temporary dismissal, time-limited substitution protocol and off-field treatment/assessment protocol.
+- **Stimulus:** Evaluate whether match may start/continue and the relevant temporary exception.
+- **PASS:** The seven-player rule is applied with the exact exceptions in the current Law 3 text; temporary/protocol states are not incorrectly treated as permanent player-count loss. Any forfeit/abandonment consequence follows the applicable competition rules.
+- **FAIL:** A simplistic count forces abandonment despite a stated exception, or an exception is used outside its scope.
+- **Evidence:** Active participant eligibility, temporary status/protocol identity, match phase, ruleset and continuation decision.
+- **BLOCKED:** Temporary dismissal/protocol state ownership or competition consequence is undefined.
+- **INCONCLUSIVE:** Active-player status cannot be reconstructed at the decision point.
+
+### 21.4 Audit result and limits
+
+- The 75-case suite remains **75 supplemental cases**; the new LAW26-27-001..013 family is an additional amendment-specific supplement and is not silently counted inside the 75.
+- Existing candidates are not treated as full coverage merely because a broad scenario mentions the same subsystem. The crosswalk identifies where a dedicated legal oracle is still needed.
+- The 13 new records are logical design only: **PROPOSED / NOT RUN**.
+- Law applicability, effective-date transition, technology/VAR options, competition format and local modifications must be supplied by the Session 04 ruleset/provenance owner and relevant competition-policy owner before execution.
+- The ruleset must pin the exact official law edition and any later amendment/additional change. This audit uses the IFAB 2026/27 Law Changes document updated July 2026 and Circular No. 32; it does not assume that the initial pre-season announcement is the complete final text.
+
+Official source references:
+- IFAB, *Law changes 2026/27* (updated July 2026): https://downloads.theifab.com/downloads/changes-to-the-laws-of-the-game-202627?l=en
+- IFAB, *Circular No. 32* (28 February 2026 AGM decisions; issued 31 March 2026): https://downloads.theifab.com/downloads/circular-32?l=en
+- IFAB, *Laws of the Game documents*: https://www.theifab.com/laws-of-the-game-documents/
+- IFAB, *Law changes 26/27*: https://www.theifab.com/law-changes/latest/
