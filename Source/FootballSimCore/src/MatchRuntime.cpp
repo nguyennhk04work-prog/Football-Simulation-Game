@@ -35,7 +35,10 @@ void validateConfig(const MatchRuntimeConfig& config) {
         std::abs(ball.sphere.center.z), std::abs(groundHeight), ball.sphere.radius
     });
     const double tolerance = 64.0 * std::numeric_limits<double>::epsilon() * scale;
-    return clearance >= -tolerance && clearance <= tolerance && ball.velocity.z <= 0.0;
+    const double velocityTolerance = 64.0 * std::numeric_limits<double>::epsilon() *
+        std::max(1.0, std::abs(ball.velocity.z));
+    return clearance >= -tolerance && clearance <= tolerance &&
+        std::abs(ball.velocity.z) <= velocityTolerance;
 }
 
 void validateState(const MatchState& state) {
