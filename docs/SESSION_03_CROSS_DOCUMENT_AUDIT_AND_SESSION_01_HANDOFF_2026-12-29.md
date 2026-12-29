@@ -214,3 +214,10 @@ This closes the structural audit and logical verdict/state-transition design wor
 S03-DOC-005 §5A now contains logical assertion records for all 29 adversarial cases across AI knowledge isolation, action/team coordination, referee/rule integrity and presentation isolation. Each record has source-derived fixture, stimulus, PASS/FAIL oracle and evidence, plus explicit BLOCKED/INCONCLUSIVE handling. Any source case lacking a distinct setup/oracle/evidence statement is left as an explicit owner clarification gap rather than filled with invented semantics.
 
 All 29 remain PROPOSED / NOT RUN. This is documentation/test-design completion only; implementation hooks, owner contracts and runtime evidence remain pending. Verification is recorded in S03-DOC-011 §8L.
+
+
+## 1T. Integrated EDI / EVT / XSYS logical assertion records expanded
+
+S03-DOC-014 §8A, S03-DOC-015 §11A and S03-DOC-012 §7A now normalize all 36 integrated cases (12 EDI, 12 EVT, 12 XSYS) into independent logical assertion records with setup, stimulus, PASS/FAIL, evidence, BLOCKED and INCONCLUSIVE handling. Source references and causal intent are retained; no physical schema, transport guarantee, event ID, clock model or numeric threshold is introduced.
+
+This closes the logical documentation-record gap only. Session 02/04/05/07 contracts, stable implementation observation pointers, executable fixtures and runtime evidence remain outstanding. All 36 remain PROPOSED / NOT RUN. Verification is recorded in S03-DOC-011 §8M.
