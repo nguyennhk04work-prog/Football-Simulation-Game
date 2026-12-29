@@ -37,6 +37,21 @@ class ArtworkCatalogTests(unittest.TestCase):
                         CATALOG.write_catalog(catalog, root, protected)
                     self.assertEqual(protected.read_bytes(), before)
 
+    def test_catalog_output_protects_malformed_unindexed_metadata(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            folder = root / "inbox" / "broken"
+            folder.mkdir(parents=True)
+            metadata = folder / "metadata.json"
+            original = b'{"assetId":'
+            metadata.write_bytes(original)
+            catalog = CATALOG.build_catalog(root)
+            self.assertEqual(catalog["assetCount"], 0)
+            self.assertEqual(catalog["errorCount"], 1)
+            with self.assertRaisesRegex(ValueError, "must not overwrite"):
+                CATALOG.write_catalog(catalog, root, metadata)
+            self.assertEqual(metadata.read_bytes(), original)
+
     def test_catalog_output_rejects_symlink_destination(self):
         with tempfile.TemporaryDirectory() as tmp:
             root = Path(tmp)
