@@ -67,9 +67,23 @@ void deduplicateSortedRoots(std::vector<long double>& values,
     for (int i=4;i>0;--i) if (p[static_cast<std::size_t>(i)]!=0.0L) return i;
     return 0;
 }
-[[nodiscard]] std::vector<long double> rootsIn(const Poly& p, long double lo, long double hi) {
+struct RootSolverWorkspace {
+    // A quartic has at most four recursive derivative levels. Each depth owns
+    // its output and partition buffers so recursive calls never invalidate
+    // their caller's working data.
+    std::array<std::vector<long double>, 5> roots;
+    std::array<std::vector<long double>, 5> cuts;
+};
+
+[[nodiscard]] const std::vector<long double>& rootsIn(
+    const Poly& p, long double lo, long double hi,
+    RootSolverWorkspace& workspace, std::size_t depth = 0U) {
+    if (depth >= workspace.roots.size()) {
+        throw std::logic_error("quartic root solver recursion depth exceeded");
+    }
+    auto& roots = workspace.roots[depth];
+    roots.clear();
     const int n=degree(p);
-    std::vector<long double> roots;
     if (n==0) return roots;
     if (n==1) {
         const long double x=-p[0]/p[1];
@@ -79,8 +93,10 @@ void deduplicateSortedRoots(std::vector<long double>& values,
     Poly derivative{};
     for (int i=1;i<=n;++i) derivative[static_cast<std::size_t>(i-1)]=
         static_cast<long double>(i)*p[static_cast<std::size_t>(i)];
-    auto critical=rootsIn(derivative,lo,hi);
-    std::vector<long double> cuts{lo};
+    const auto& critical=rootsIn(derivative,lo,hi,workspace,depth+1U);
+    auto& cuts=workspace.cuts[depth];
+    cuts.clear();
+    cuts.push_back(lo);
     cuts.insert(cuts.end(),critical.begin(),critical.end());
     cuts.push_back(hi);
     std::sort(cuts.begin(),cuts.end());
@@ -205,15 +221,17 @@ std::optional<SweptSphereHit> sweepAcceleratedSphereAgainstTranslatingCapsule(
         if (approach<=0.0L) return SweptSphereHit{0.0,*initial};
     }
 
+    RootSolverWorkspace rootWorkspace;
     std::vector<long double> cuts{0.0L,1.0L};
     Poly projection{};
     if (segmentLength>0.0L) {
         projection=scalePoly(addPoly(addPoly(scalePoly(qx,ux),scalePoly(qy,uy)),
                                      scalePoly(qz,uz)),1.0L/segmentLength);
-        auto a=rootsIn(projection,0.0L,1.0L);
+        const auto& a=rootsIn(projection,0.0L,1.0L,rootWorkspace);
+        cuts.insert(cuts.end(),a.begin(),a.end());
         Poly endBoundary=projection; endBoundary[0]-=1.0L;
-        auto b=rootsIn(endBoundary,0.0L,1.0L);
-        cuts.insert(cuts.end(),a.begin(),a.end()); cuts.insert(cuts.end(),b.begin(),b.end());
+        const auto& b=rootsIn(endBoundary,0.0L,1.0L,rootWorkspace);
+        cuts.insert(cuts.end(),b.begin(),b.end());
     }
     std::sort(cuts.begin(),cuts.end());
     deduplicateSortedRoots(cuts, 128.0L);
@@ -237,7 +255,7 @@ std::optional<SweptSphereHit> sweepAcceleratedSphereAgainstTranslatingCapsule(
             }
         }
         const Poly distance=squaredLengthMinusRadius(x,y,z,R);
-        const auto candidates=rootsIn(distance,lo,hi);
+        const auto& candidates=rootsIn(distance,lo,hi,rootWorkspace);
         for (long double u:candidates) {
             if (u<0.0L || u>1.0L || u>=earliest) continue;
             const long double axial=segmentLength>0.0L
