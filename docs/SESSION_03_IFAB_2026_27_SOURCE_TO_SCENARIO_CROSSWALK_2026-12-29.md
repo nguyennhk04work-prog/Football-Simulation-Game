@@ -131,12 +131,12 @@ The source scenario IDs and titles below are extracted from S03-DOC-004. Every r
 - Restart entitlement then depends on the relevant restart Law and evidence of the last touch.
 - Candidate/confirmed event stages, uncertainty handling and duplicate suppression are system design, not additional legal criteria.
 
-### 5.3 Seven-player minimum and exceptions
-- The 2026/27 baseline Law 3 says a match may not start or continue if either team has fewer than seven players.
-- Law 3 contains special handling where players deliberately leave; the match need not be stopped immediately, but must not resume after the ball goes out if a team remains below the minimum.
-- IFAB-permitted modifications for youth, veterans, disability and grassroots football can alter the number of players.
-- The 2026/27 Law 3 minimum-player clause does not itself state a blanket exemption for temporary dismissal, delayed substitute entry or off-field injury. Those protocols have their own scope and exceptions, but this crosswalk must not silently convert them into exceptions to the seven-player floor. Their interaction requires an explicit authoritative interpretation/ruleset decision before acceptance.
-- Therefore ABN-003 and CARD-007 must not use an arbitrary competition-defined threshold. Baseline is seven, subject only to a sourced IFAB-permitted category modification; temporary protocol states remain a separate legal clarification rather than an assumed exemption. Result/forfeit consequences remain competition-regulation-dependent.
+### 5.3 Seven-player minimum and explicit temporary-status exclusions
+- The 2026/27 Law 3 baseline is seven players, but the text expressly excludes temporary dismissals and one-minute periods off the field connected with the Time-limited substitution protocol or Off-field treatment and assessment protocol from the player count for this minimum.
+- A team deliberately reduced below seven need not trigger an immediate stop solely because of that deliberate departure; play must not resume after the ball goes out while the team remains below the applicable minimum.
+- IFAB-permitted modifications for youth, veterans, disability and grassroots football can alter the number of players where the relevant category/competition qualifies.
+- The temporary-status exclusions are explicit Law 3 text, not inferred competition exceptions. Apply only to the exact statuses and periods named; ordinary injury absence, substitution delay or other temporary unavailability must not be silently added.
+- Therefore ABN-003, CARD-007 and LAW26-27-013 must calculate the threshold using the explicit exclusions, sourced category modifications and deliberate-departure rule. Result/forfeit consequences remain subject to competition regulations.
 
 ### 5.4 Five-second throw-in and goal-kick countdown
 - In 2026/27, the five-second protocol is for unfair/deliberate delay, not every throw-in or goal kick.
@@ -171,7 +171,7 @@ The source scenario IDs and titles below are extracted from S03-DOC-004. Every r
 
 | Finding | Affected cases | Required treatment | Owner |
 |---|---|---|---|
-| The phrase “configured minimum threshold” risks implying an arbitrary threshold; temporary protocol interactions are not a stated blanket exception in Law 3 | CARD-007, ABN-003, LAW26-27-013 | Set baseline to seven players; allow only sourced IFAB-authorised category modification; do not infer an exception for temporary dismissal, delayed substitute entry or injury absence without authoritative clarification | Session 03 proposal; Session 04 ruleset/legal interpretation |
+| The phrase “configured minimum threshold” risks implying an arbitrary threshold; Law 3 expressly excludes defined temporary statuses | CARD-007, ABN-003, LAW26-27-013 | Apply seven-player baseline after excluding temporary dismissals and one-minute periods under the two named protocols; preserve deliberate-departure no-resume rule; do not extend exclusions beyond stated scope | Session 03 proposal; Session 04 ruleset/competition applicability |
 | Five-second countdown can be mistaken for a universal timer | TI-005, CG-005 | Gate on unfair/deliberate delay; include prescribed signal, expiry restart, caution limitation and in-progress action exception | Session 03 |
 | Substitution count/opportunities are not universal | SUB-001, SUB-002, SUB-004, SUB-005 | Require sourced competition values and format; retain IFAB permitted modification boundaries | Session 04 |
 | Referee positioning may be mistaken for hard legal geometry | REF-POS-001..006 | Mark practical guidance vs appointed official vs approved technology vs evidence-integrity | Session 03 / Session 04 |
