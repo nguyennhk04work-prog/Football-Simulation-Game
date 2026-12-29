@@ -4,6 +4,8 @@ import argparse
 import hashlib
 import json
 import math
+import shutil
+import tempfile
 from pathlib import Path
 
 from PIL import Image, ImageOps, UnidentifiedImageError
