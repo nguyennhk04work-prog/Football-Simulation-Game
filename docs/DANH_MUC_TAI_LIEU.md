@@ -30,3 +30,5 @@ Tài liệu điều phối:
 | DOC-126 | DOC-126_ARSENAL_PLAYER_IDENTITY_CROSSWALK_CANDIDATE_REVIEW.md | Đối chiếu 22 tên Arsenal với squad page, squad-number article và player profile IDs của Premier League; giữ provider IDs ở trạng thái candidate, chưa canonical | PROVIDER-NATIVE CROSSWALK CANDIDATES — INDEPENDENT CLUB REVIEW OPEN |
 
 | DOC-127 | DOC-127_PARALLEL_BULK_INGESTION_AND_EXCEPTION_REVIEW_PIPELINE_V1.md | Kiến trúc thu thập song song 5 giải, snapshot bất biến, chuẩn hóa/dò trùng theo lô, phân luồng ngoại lệ, checkpoint và báo cáo độ phủ; không tự động canonicalize | PIPELINE DESIGN + DETERMINISTIC CANDIDATE TRIAGE — LIVE SOURCE ADAPTERS NOT YET IMPLEMENTED |
+
+| DOC-128 | DOC-128_PLAYER_IDENTITY_CROSSWALK_CANDIDATE_VALIDATION_V1.md | Validator + CI guard cho 22 candidate crosswalk Arsenal/PL: provider ID, URL, scope, trùng lặp và cấm tự gán canonical ID | IMPLEMENTATION CANDIDATE — CI VALIDATION REQUIRED; NOT CANONICAL APPROVAL |
