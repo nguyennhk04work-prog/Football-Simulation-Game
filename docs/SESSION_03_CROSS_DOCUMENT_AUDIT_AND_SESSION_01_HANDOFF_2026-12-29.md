@@ -65,6 +65,8 @@ The branch also contains three related specialist deliverables: S03-DOC-013 (Int
 
 The branch also includes S03-DOC-016, `SESSION_03_SESSION_02_INTEGRATION_CONTRACT_REVIEW_CHECKLIST_2026-12-29.md`, a 19-question owner checklist for state authority, event causality/delivery, clock, replay, telemetry and harness testability. All items remain UNRESOLVED pending Session 02's sourced response; this checklist records questions, not answers or approvals.
 
+The branch now includes S03-DOC-017, `SESSION_03_INTEGRATED_SCENARIO_CROSSWALK_AND_SUITE_CONSOLIDATION_2026-12-29.md`. It maps XSYS-001..012 to assertion families and Session 02 contract questions, analyzes EDI/EVT overlap, and proposes a source-of-truth hierarchy. It does not delete or supersede existing documents; consolidation remains subject to Session 01 and specialist owner review.
+
 ## 2. Consistency checks
 
 | Check | Result | Notes |
@@ -120,7 +122,7 @@ Session 04, Session 07 and Session 01 dependencies remain open as listed in the 
 
 Compared with `docs/project-control-master-handoff-20261226`, this draft branch is **DIVERGED** at the latest comparison. Exact ahead/behind counts are deliberately not frozen here because the canonical branch may advance; re-run comparison immediately before any PR/merge. The four checked baseline files DOC-012, DOC-002, DOC-003 and QLDA-002 have identical blob SHAs between the draft branch and canonical Project Control branch. This does not establish that every inherited file is current.
 
-**Merge instruction:** do not merge this branch directly. Before any PR/merge, refresh/rebase or cherry-pick the sixteen Session 03 Markdown documents onto the current canonical branch, then re-run conflict and source-baseline checks. This handoff makes no rebase or canonical mutation.
+**Merge instruction:** do not merge this branch directly. Before any PR/merge, refresh/rebase or cherry-pick the seventeen Session 03 Markdown documents onto the current canonical branch, then re-run conflict and source-baseline checks. This handoff makes no rebase or canonical mutation.
 
 ## 6. Known limits and risks
 
