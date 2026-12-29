@@ -1,6 +1,7 @@
 #!/usr/bin/env python3
 """Run online artwork discovery for a JSON batch of player/manager card targets."""
 import argparse
+import datetime
 import json
 import sys
 from pathlib import Path
@@ -27,7 +28,7 @@ def run_batch(targets, asset_root, limit=20, providers=("commons", "openverse"))
             results.append({"index": index, "error": "missing required fields: " + ", ".join(missing)})
             continue
         subject_type = target.get("subjectType", "player")
-        if subject_type not in {"player", "manager"}:
+        if not isinstance(subject_type, str) or subject_type not in {"player", "manager"}:
             results.append({"index": index, "subjectId": target["subjectId"], "error": "subjectType must be player or manager"})
             continue
         result = discover(
@@ -48,6 +49,17 @@ def run_batch(targets, asset_root, limit=20, providers=("commons", "openverse"))
             "failedCount": sum("error" in item for item in results), "results": results}
 
 
+
+def write_batch_report(asset_root, report):
+    """Persist each batch run independently; never replace a previous report."""
+    report_dir = Path(asset_root) / "reports"
+    report_dir.mkdir(parents=True, exist_ok=True)
+    run_id = datetime.datetime.now(datetime.timezone.utc).strftime("%Y%m%dT%H%M%S%fZ")
+    report_path = report_dir / f"batch_discovery_report_{run_id}.json"
+    with report_path.open("x", encoding="utf-8") as stream:
+        stream.write(json.dumps(report, indent=2, ensure_ascii=False) + "\n")
+    return report_path
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--targets", required=True, type=Path, help="JSON array with subjectName/subjectId/moment")
@@ -59,9 +71,7 @@ def main():
         parser.error("--limit must be between 1 and 50")
     targets = json.loads(args.targets.read_text(encoding="utf-8"))
     report = run_batch(targets, args.asset_root, args.limit, tuple(args.providers))
-    report_path = Path(args.asset_root) / "batch_discovery_report.json"
-    report_path.parent.mkdir(parents=True, exist_ok=True)
-    report_path.write_text(json.dumps(report, indent=2, ensure_ascii=False) + "\n", encoding="utf-8")
+    report_path = write_batch_report(args.asset_root, report)
     print(json.dumps({"report": str(report_path), "targetCount": report["targetCount"],
                       "completedCount": report["completedCount"], "failedCount": report["failedCount"]}, indent=2))
     return 1 if report["failedCount"] else 0
