@@ -375,3 +375,12 @@ The original §8H audit classification is refined as follows:
 - INT-AI-001..008: upgraded from one-line integrity intents to **logical assertion records authored / PROPOSED / NOT RUN**.
 - PER-001..012 remain **PARTIAL** pending separate PASS/BLOCKED/INCONCLUSIVE records, concrete observation pointers and owner-specific semantics.
 
+
+
+## 8J. PER-001..012 assertion-completeness expansion
+
+S03-DOC-001 §5B now gives each of PER-001..012 a logical fixture/setup, stimulus, proposed PASS and FAIL oracle, named observation-evidence categories, owner dependencies, and explicit BLOCKED/INCONCLUSIVE treatment. It also adds per-assertion verdict rules and a scenario-level conjunctive PASS rule.
+
+**Documentation audit result:** 12/12 PER scenarios now have explicit logical assertion records at the same design level as TEAM and INT-AI. This closes the prior gap for separated verdict handling and scenario-local observation references at the logical design level. It does not close physical evidence integration, owner semantics, implementation, or execution.
+
+**Limits preserved:** observation references are logical labels, not physical event/schema paths; World State remains harness-only; no scan/range/freshness/latency numeric values, Player DNA child fields, or replay guarantees were invented. All 12 remain PROPOSED / NOT RUN. A fetch verification is required after this edit; it establishes document presence only.
