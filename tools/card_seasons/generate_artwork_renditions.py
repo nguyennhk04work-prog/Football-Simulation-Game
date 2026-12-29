@@ -99,12 +99,19 @@ def generate(metadata_path, asset_root, output_root=None, presets=None, quality=
     selected = presets or PRESETS
     if not isinstance(selected, dict) or not selected:
         raise ValueError("presets must be a non-empty mapping")
+    asset_output_root = output_root / asset_id
+    if asset_output_root.is_symlink():
+        raise ValueError("asset rendition output directory must not be a symbolic link")
+    asset_output_root.mkdir(parents=True, exist_ok=True)
+    final_revision_dir = asset_output_root / f"revision-{revision}"
+    if final_revision_dir.exists() or final_revision_dir.is_symlink():
+        raise FileExistsError("rendition revision directory already exists; refusing to overwrite")
     destinations = []
-    manifest_destination = (output_root / asset_id / f"revision-{revision}" / "rendition_manifest.json").resolve()
+    manifest_destination = (final_revision_dir / "rendition_manifest.json").resolve()
     for name, bounds in selected.items():
         if name not in PRESETS:
             raise ValueError(f"unsupported rendition preset: {name}")
-        destination = (output_root / asset_id / f"revision-{revision}" / f"{name}.jpg").resolve()
+        destination = (final_revision_dir / f"{name}.jpg").resolve()
         if output_root != destination and output_root not in destination.parents:
             raise ValueError("rendition output path escapes output root")
         if destination == source or manifest_destination == source:
@@ -117,25 +124,27 @@ def generate(metadata_path, asset_root, output_root=None, presets=None, quality=
         if type(target_width) is not int or type(target_height) is not int or target_width <= 0 or target_height <= 0:
             raise ValueError("rendition dimensions must be positive integers")
         destinations.append((name, target_width, target_height, destination))
-    outputs = []
-    for name, target_width, target_height, destination in destinations:
-        cropped = crop_to_aspect(master, rect, focal, target_width / target_height)
-        # Never upscale beyond the available cropped source pixels.
-        scale = min(1.0, target_width / cropped.width, target_height / cropped.height)
-        size = (max(1, round(cropped.width * scale)), max(1, round(cropped.height * scale)))
-        rendered = cropped.resize(size, Image.Resampling.LANCZOS)
-        destination.parent.mkdir(parents=True, exist_ok=True)
-        with destination.open("xb") as stream:
-            rendered.save(stream, format="JPEG", quality=quality, optimize=False, progressive=False, subsampling=0)
-        outputs.append({
-            "name": name,
-            "path": destination.relative_to(output_root).as_posix(),
-            "width": rendered.width,
-            "height": rendered.height,
-            "format": "jpg",
-            "checksumSha256": sha256_file(destination),
-        })
-    manifest = {
+    staging_dir = Path(tempfile.mkdtemp(prefix=f".revision-{revision}.", dir=asset_output_root))
+    try:
+        outputs = []
+        for name, target_width, target_height, destination in destinations:
+            cropped = crop_to_aspect(master, rect, focal, target_width / target_height)
+            # Never upscale beyond the available cropped source pixels.
+            scale = min(1.0, target_width / cropped.width, target_height / cropped.height)
+            size = (max(1, round(cropped.width * scale)), max(1, round(cropped.height * scale)))
+            rendered = cropped.resize(size, Image.Resampling.LANCZOS)
+            staged_file = staging_dir / destination.name
+            with staged_file.open("xb") as stream:
+                rendered.save(stream, format="JPEG", quality=quality, optimize=False, progressive=False, subsampling=0)
+            outputs.append({
+                "name": name,
+                "path": destination.relative_to(output_root).as_posix(),
+                "width": rendered.width,
+                "height": rendered.height,
+                "format": "jpg",
+                "checksumSha256": sha256_file(staged_file),
+            })
+        manifest = {
         "assetId": asset_id,
         "revision": revision,
         "sourcePath": source.relative_to(asset_root).as_posix(),
@@ -146,10 +155,16 @@ def generate(metadata_path, asset_root, output_root=None, presets=None, quality=
         "quality": quality,
         "renditions": outputs,
     }
-    manifest_path = output_root / asset_id / f"revision-{revision}" / "rendition_manifest.json"
-    with manifest_path.open("x", encoding="utf-8") as stream:
-        stream.write(json.dumps(manifest, indent=2, ensure_ascii=False) + "\n")
-    return manifest
+        staged_manifest = staging_dir / "rendition_manifest.json"
+        with staged_manifest.open("x", encoding="utf-8") as stream:
+            stream.write(json.dumps(manifest, indent=2, ensure_ascii=False) + "\n")
+        if final_revision_dir.exists() or final_revision_dir.is_symlink():
+            raise FileExistsError("rendition revision directory appeared during generation; refusing to overwrite")
+        staging_dir.rename(final_revision_dir)
+        return manifest
+    finally:
+        if staging_dir.exists():
+            shutil.rmtree(staging_dir)
 
 
 def main():

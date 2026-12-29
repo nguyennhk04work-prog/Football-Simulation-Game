@@ -3,6 +3,7 @@ import importlib.util
 import json
 import tempfile
 import unittest
+from unittest.mock import patch
 from pathlib import Path
 from PIL import Image
 
@@ -94,6 +95,26 @@ class ArtworkRenditionTests(unittest.TestCase):
             self.assertEqual(first_hashes, [hashlib.sha256(path.read_bytes()).hexdigest() for path in first_paths])
             self.assertTrue((root / "renditions" / "player-test-001" / "revision-1" / "rendition_manifest.json").is_file())
             self.assertTrue((root / "renditions" / "player-test-001" / "revision-2" / "rendition_manifest.json").is_file())
+
+    def test_failed_generation_does_not_publish_partial_revision(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            _, metadata = self.make_asset(root)
+            original = RENDITIONS.crop_to_aspect
+            calls = {"count": 0}
+
+            def fail_after_first(*args, **kwargs):
+                calls["count"] += 1
+                if calls["count"] == 2:
+                    raise RuntimeError("simulated rendition failure")
+                return original(*args, **kwargs)
+
+            with patch.object(RENDITIONS, "crop_to_aspect", side_effect=fail_after_first):
+                with self.assertRaisesRegex(RuntimeError, "simulated rendition failure"):
+                    RENDITIONS.generate(metadata, root)
+            asset_output = root / "renditions" / "player-test-001"
+            self.assertFalse((asset_output / "revision-1").exists())
+            self.assertEqual(list(asset_output.glob(".revision-1.*.tmp")), [])
 
     def test_rejects_invalid_revision(self):
         with tempfile.TemporaryDirectory() as tmp:
