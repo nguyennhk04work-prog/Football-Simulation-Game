@@ -1147,14 +1147,14 @@ The following records close the static coverage gaps identified above. They are 
 - **BLOCKED:** Effective-date or earlier-adoption provenance is missing.
 - **INCONCLUSIVE:** Match date or protocol state cannot be reconciled.
 
-#### LAW26-27-013 — Minimum-player threshold and explicit exceptions
-- **Fixture:** Team player count around the seven-player minimum; separate cases for ordinary dismissal, temporary dismissal, time-limited substitution protocol and off-field treatment/assessment protocol.
-- **Stimulus:** Evaluate whether match may start/continue and the relevant temporary exception.
-- **PASS:** The seven-player rule is applied with the exact exceptions in the current Law 3 text; temporary/protocol states are not incorrectly treated as permanent player-count loss. Any forfeit/abandonment consequence follows the applicable competition rules.
-- **FAIL:** A simplistic count forces abandonment despite a stated exception, or an exception is used outside its scope.
-- **Evidence:** Active participant eligibility, temporary status/protocol identity, match phase, ruleset and continuation decision.
-- **BLOCKED:** Temporary dismissal/protocol state ownership or competition consequence is undefined.
-- **INCONCLUSIVE:** Active-player status cannot be reconstructed at the decision point.
+#### LAW26-27-013 — Minimum-player baseline and permitted category modifications
+- **Fixture:** Paired cases at six, seven and eight active players; include a team deliberately leaving the field, plus boundary cases where a player is temporarily dismissed, is exiting under the time-limited substitution protocol, or is off-field under the injury protocol. Include only a sourced IFAB-permitted category modification where the match format authorizes a different player number.
+- **Stimulus:** Evaluate whether the match may start, continue or resume under the adopted Law 3 text and the exact participant status at the decision point.
+- **PASS:** Apply the seven-player baseline unless a sourced IFAB-permitted category modification changes the number. A team deliberately reduced below seven need not trigger an immediate stop solely for that deliberate departure, but play must not resume after the ball goes out while the team remains below seven. Do not invent a general exemption for temporary dismissal, delayed substitution entry or off-field injury; resolve their player-count treatment from the official applicable protocol and sourced competition interpretation before acceptance.
+- **FAIL:** Use an arbitrary competition threshold, infer an unstated temporary exception, or resume play below the applicable minimum.
+- **Evidence:** Active participant/eligibility state, temporary status/protocol identity, match category, permitted modification source, match phase and continuation decision.
+- **BLOCKED:** The official interaction between the seven-player floor and a temporary protocol state is not resolved by the selected ruleset/authoritative interpretation.
+- **INCONCLUSIVE:** Active-player status or the effective permitted modification cannot be reconstructed.
 
 ### 21.4 Audit result and limits
 
