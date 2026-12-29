@@ -84,4 +84,35 @@ class SidecarTests(unittest.TestCase):
                 with self.assertRaises(SystemExit): TOOL.main()
             outside.unlink(missing_ok=True)
 
+
+    def test_checksum_matches_decoded_image_snapshot_if_file_changes_during_decode(self):
+        import hashlib
+        import sys
+        from unittest.mock import patch
+        with tempfile.TemporaryDirectory() as td:
+            root=Path(td)
+            image_path=root/"player.png"
+            Image.new("RGB",(32,48),(10,20,30)).save(image_path)
+            original_bytes=image_path.read_bytes()
+            original_checksum=hashlib.sha256(original_bytes).hexdigest()
+            real_open=Image.open
+            changed={"done":False}
+
+            def open_then_mutate(file, *args, **kwargs):
+                result=real_open(file, *args, **kwargs)
+                if not changed["done"]:
+                    changed["done"]=True
+                    Image.new("RGB",(64,96),(200,30,40)).save(image_path)
+                return result
+
+            args=["tool","--asset-root",str(root),"--image","player.png","--asset-id","player-season-snapshot",
+                  "--subject-type","player","--subject-id","player-001"]
+            with patch.object(TOOL.Image,"open",side_effect=open_then_mutate):
+                with patch.object(sys,"argv",args):
+                    self.assertEqual(TOOL.main(),0)
+            metadata=json.loads((root/"player.png.metadata.json").read_text())
+            self.assertEqual((metadata["file"]["width"],metadata["file"]["height"]),(32,48))
+            self.assertEqual(metadata["file"]["checksumSha256"],original_checksum)
+            self.assertNotEqual(hashlib.sha256(image_path.read_bytes()).hexdigest(),original_checksum)
+
 if __name__=="__main__": unittest.main()
