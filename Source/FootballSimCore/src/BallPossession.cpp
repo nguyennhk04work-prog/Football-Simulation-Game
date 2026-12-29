@@ -42,11 +42,12 @@ BallPossessionResult updateBallPossession(const BallPossessionInput& input) {
         }
     }
 
-    if (input.state.lastReleaseTimeSeconds &&
-        (!std::isfinite(*input.state.lastReleaseTimeSeconds) ||
-         *input.state.lastReleaseTimeSeconds < 0.0 ||
-         *input.state.lastReleaseTimeSeconds > input.simulationTimeSeconds ||
-         !input.state.recentlyReleasedPlayerId)) {
+    if (input.state.lastReleaseTimeSeconds.has_value() !=
+            input.state.recentlyReleasedPlayerId.has_value() ||
+        (input.state.lastReleaseTimeSeconds &&
+         (!std::isfinite(*input.state.lastReleaseTimeSeconds) ||
+          *input.state.lastReleaseTimeSeconds < 0.0 ||
+          *input.state.lastReleaseTimeSeconds > input.simulationTimeSeconds))) {
         throw std::invalid_argument("possession release history is invalid");
     }
 
