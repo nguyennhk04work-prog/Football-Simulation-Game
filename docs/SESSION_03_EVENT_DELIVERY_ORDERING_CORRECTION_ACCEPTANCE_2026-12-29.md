@@ -40,31 +40,31 @@ Receipt is not authority. Arrival order is not automatically legal or causal ord
 - **Stimulus:** the same observation/evidence is supplied more than once to an AI or referee evidence collector.
 - **Expected:** repeated evidence is recognized or safely tolerated; it does not create multiple physical occurrences or duplicate incident commits.
 - **Forbidden:** repeated observation increments score, repeats a foul, or creates a second player action.
-- **Assertions:** KNOW-01, REF-02, EVT-01.
+- **Assertions:** KNOW-01, REF-02, EINT-01.
 
 ### EDI-002 — Duplicate authoritative notification
 - **Stimulus:** a consumer receives the same committed logical event more than once.
 - **Expected:** one effective state application; duplicate receipt is observable for diagnostics.
 - **Forbidden:** duplicate goal, card, substitution, restart or possession mutation.
-- **Assertions:** STATE-04/05/06, EVT-01.
+- **Assertions:** STATE-04/05/06, EINT-01.
 
 ### EDI-003 — Delayed evidence with historical reference moment
 - **Stimulus:** relevant evidence arrives after subsequent play has occurred.
 - **Expected:** rule evaluation uses the correct historical reference moment and applicable review policy; later arrival does not rewrite the original occurrence time.
 - **Forbidden:** evaluate offside using the later player position or use receipt time as the legal reference moment without an approved rule basis.
-- **Assertions:** REF-01, EVT-02, STATE-07.
+- **Assertions:** REF-01, EINT-02, STATE-07.
 
 ### EDI-004 — Reordered consumer notifications
 - **Stimulus:** consumer receives logically related notifications in a different order from their causal dependency.
 - **Expected:** consumer buffers, rejects, reconciles or requests authoritative resynchronization according to its approved contract; it does not apply an invalid transition.
 - **Forbidden:** stale state overwrites newer authoritative state or triggers a second restart.
-- **Assertions:** STATE-01/05, EVT-02, PRES-01.
+- **Assertions:** STATE-01/05, EINT-02, PRES-01.
 
 ### EDI-005 — Missing predecessor / event gap
 - **Stimulus:** a consumer observes a later item but cannot establish required predecessor/context.
 - **Expected:** gap is explicit; consumer avoids asserting a complete state and follows the approved recovery/resync policy.
 - **Forbidden:** fabricate missing events or infer a gameplay outcome from presentation state.
-- **Assertions:** STATE-01, EVT-02, PRES-01.
+- **Assertions:** STATE-01, EINT-02, PRES-01.
 
 ### EDI-006 — Stale consumer snapshot
 - **Stimulus:** a consumer attempts to apply an update against an outdated state snapshot.
@@ -76,19 +76,19 @@ Receipt is not authority. Arrival order is not automatically legal or causal ord
 - **Stimulus:** a decision is corrected after one or more consumers applied the original notification.
 - **Expected:** original lineage remains inspectable; effective state is reconciled once; consumers identify superseded content.
 - **Forbidden:** destructive history deletion, duplicate inverse/forward mutations, or presentation-only correction without authoritative state reconciliation.
-- **Assertions:** EVT-01/02, STATE-01/04/05, PRES-01.
+- **Assertions:** EINT-01/02, STATE-01/04/05, PRES-01.
 
 ### EDI-008 — Correction arrives before original notification
 - **Stimulus:** due to delivery variation, a consumer sees a correction before it sees the original notification.
 - **Expected:** consumer recognizes missing lineage/context and follows contract-defined defer/reconcile behavior; it must not invent an original state.
 - **Forbidden:** apply correction as an unrelated new goal/restart or silently discard its provenance.
-- **Assertions:** EVT-02, STATE-01, PRES-01.
+- **Assertions:** EINT-02, STATE-01, PRES-01.
 
 ### EDI-009 — Concurrent incidents at a period boundary
 - **Stimulus:** period-end boundary coincides with candidate foul, goal-line event or restart-related occurrence.
 - **Expected:** authoritative clock/reference moment and law-specific policy determine resolution; all candidate evidence is retained.
 - **Forbidden:** whichever subsystem publishes first wins by accident; UI clock determines the ruling.
-- **Assertions:** STATE-07, REF-01/02, EVT-02.
+- **Assertions:** STATE-07, REF-01/02, EINT-02.
 
 ### EDI-010 — Concurrent incidents involving same actors/ball
 - **Stimulus:** overlapping contact, control change and potential foul/offside/goal evidence concern the same actors or ball.
@@ -100,13 +100,13 @@ Receipt is not authority. Arrival order is not automatically legal or causal ord
 - **Stimulus:** replay/reconstruction consumes a trace containing duplicate, delayed or reordered delivery attempts.
 - **Expected:** authoritative occurrence/decision lineage is reconstructed according to the declared replay guarantee; delivery noise does not become extra gameplay.
 - **Forbidden:** replay creates additional actions, incidents, goals or restarts from duplicate messages.
-- **Assertions:** EVT-01/02, REP-01, PRES-01.
+- **Assertions:** EINT-01/02, REP-01, PRES-01.
 
 ### EDI-012 — Replay after correction and resynchronization
 - **Stimulus:** replay starts before and after a corrected decision while consumers hold different historical snapshots.
 - **Expected:** replay and consumers converge on the effective authoritative state while preserving original/corrected lineage.
 - **Forbidden:** silent history rewrite, stale scoreboard, duplicate restart or consumer mutation of Match State.
-- **Assertions:** STATE-01/04/05, EVT-02, REP-01, PRES-01.
+- **Assertions:** STATE-01/04/05, EINT-02, REP-01, PRES-01.
 
 ## 4. Cross-reference to XSYS suite
 
