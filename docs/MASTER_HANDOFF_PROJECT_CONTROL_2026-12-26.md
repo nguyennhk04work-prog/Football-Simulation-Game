@@ -8062,3 +8062,11 @@ A new inventory report was committed to the Project Control branch. No PR was me
 - PR #32 closed unmerged as superseded after reviewing all eight changed files; closing comment `8178583759`.
 - The PR was a 2026-12-23 snapshot with stale repository counts/SHAs and a proposed DOC-095..098 continuity process that predates the Project Owner's current delegation. Wholesale merge would reintroduce stale state and conflicting approval workflow.
 - Original PR branch/history is retained; DOC-095..098 are not promoted to approved status. Current QLDA, approved decision register, Project Control Master Handoff and current GitHub state remain authoritative.
+
+
+### 286.8 Season identity/catalog branch progression and final legacy disposition
+- **PR #66** merged into its intended parent branch `design/season-registry-purpose-matrix-v1-20261224` (not main): `18dfc62ff92aab364415ace08b929e3cbb666118`; exact-head Card Seasons Artwork Validation run `52475764871` SUCCESS. This integrates the source-backed season data completion gates and the already-merged candidate-only crosswalk validator into the season-registry stack. PR #65 is the next parent and has been refreshed to this new head; its exact-head Card Seasons CI run `52476340180` was IN_PROGRESS at last check.
+- **PR #134** merged to `main` with Session 02 and Session 04 handoff documents; **PR #127/#131** closed as superseded after preserving their exact documents.
+- **PR #135** merged into the Project Control branch with Session 07 handoff; **PR #129** closed as superseded after preserving its exact document.
+- **PR #32** closed unmerged as superseded; comment `8178583759`. Its eight-file 2026-12-23 snapshot was reviewed; stale counts/SHAs and obsolete approval workflow make wholesale merge unsafe. Original branch/history is retained.
+- Current Project Control branch HEAD after these updates: `5b036abceb60dbd91c1f7f1e2fcb50c6497f1911`; Master Handoff blob fetch-back verified as `c6faf76b976b9f74c1ebf34959c16c61a2cd6fec`.
