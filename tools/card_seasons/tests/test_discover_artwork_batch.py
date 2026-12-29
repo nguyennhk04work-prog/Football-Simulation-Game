@@ -47,6 +47,53 @@ class ArtworkBatchTests(unittest.TestCase):
             self.assertEqual(result["completedCount"], 1)
             self.assertIn("subjectType", result["results"][0]["error"])
 
+    def test_target_exception_does_not_abort_later_targets(self):
+        from unittest.mock import patch
+        with tempfile.TemporaryDirectory() as tmp:
+            good_result = {"staged": [], "found": 0}
+            with patch.object(BATCH, "discover", side_effect=[RuntimeError("provider failed"), good_result]):
+                result = BATCH.run_batch([
+                    {"subjectName": "A", "subjectId": "a", "moment": "final"},
+                    {"subjectName": "B", "subjectId": "b", "moment": "final"}
+                ], Path(tmp), providers=("commons",))
+            self.assertEqual(result["targetCount"], 2)
+            self.assertEqual(result["failedCount"], 1)
+            self.assertEqual(result["completedCount"], 1)
+            self.assertIn("provider failed", result["results"][0]["error"])
+            self.assertEqual(result["results"][1]["subjectType"], "player")
+
+    def test_optional_mapping_fields_must_be_strings(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            result = BATCH.run_batch([
+                {"subjectName": "A", "subjectId": "a", "moment": "final", "seasonProfileId": ["bad"]},
+                {"subjectName": "B", "subjectId": "b", "moment": "final"}
+            ], Path(tmp), providers=())
+            self.assertEqual(result["failedCount"], 1)
+            self.assertEqual(result["completedCount"], 1)
+            self.assertIn("seasonProfileId", result["results"][0]["error"])
+
+    def test_subject_metadata_rewrite_is_atomic_and_preserves_manager_type(self):
+        import json
+        from unittest.mock import patch
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            metadata_path = root / "candidate" / "metadata.json"
+            metadata_path.parent.mkdir()
+            metadata_path.write_text(json.dumps({
+                "assetKind": "player_photo",
+                "subject": {"subjectType": "player"}
+            }))
+            mocked_result = {"staged": [{"metadata": str(metadata_path)}], "found": 1}
+            target = {"subjectName": "Manager", "subjectId": "manager-1",
+                      "moment": "touchline", "subjectType": "manager"}
+            with patch.object(BATCH, "discover", return_value=mocked_result):
+                result = BATCH.run_batch([target], root, providers=("commons",))
+            updated = json.loads(metadata_path.read_text())
+            self.assertEqual(updated["assetKind"], "manager_photo")
+            self.assertEqual(updated["subject"]["subjectType"], "manager")
+            self.assertEqual(result["completedCount"], 1)
+            self.assertEqual(list(metadata_path.parent.glob(".metadata.json.*.tmp")), [])
+
     def test_each_batch_report_is_written_to_a_unique_file(self):
         with tempfile.TemporaryDirectory() as tmp:
             first = BATCH.write_batch_report(Path(tmp), {"run": 1})
