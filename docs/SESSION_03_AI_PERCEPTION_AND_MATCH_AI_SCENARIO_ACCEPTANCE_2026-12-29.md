@@ -356,3 +356,122 @@ No gate is PASS merely because this document exists. Execution evidence is requi
 ## 10. Status
 
 PROPOSED — TEST DESIGN ONLY. No algorithm, tuning parameter, physical event schema, implementation or runtime acceptance is approved by this document.
+
+
+## 5B. PER scenario assertion records (logical, proposed)
+
+This supplement instantiates the assertion-completeness gate for PER-001..012. Observation references below are logical evidence labels, not physical schema paths or frozen event names. World State remains harness-only. PASS/FAIL are proposed oracles, not execution results; every case remains PROPOSED / NOT RUN.
+
+### PER-001 — Occluded opponent
+- **Fixture/setup:** Occluder geometry and observer pose are fixed; no valid report exists.
+- **Stimulus:** Move the hidden opponent while holding the observer's permitted inputs constant.
+- **PASS:** No opponent-specific response changes solely with hidden movement; any response is explainable by visible context, memory or inference.
+- **FAIL:** The action tracks hidden movement or uses exact hidden position without an authorized information path.
+- **Observation references:** Harness occlusion truth; observer view; acquired observation set; provenance of belief; selected action.
+- **Dependencies:** Session 02 observation/state ownership; prototype visibility model.
+- **BLOCKED/INCONCLUSIVE:** BLOCKED if observation authority is undefined; INCONCLUSIVE if observer view or provenance cannot be reconstructed.
+
+### PER-002 — Scan before receiving
+- **Fixture/setup:** A scan opportunity and incoming pass are present; at least one target is visible and another is occluded/out of range.
+- **Stimulus:** Execute the permitted scan, then evaluate the receiving decision.
+- **PASS:** A valid scan creates only the corresponding observer-scoped observation/belief update; decision trace can consume that update.
+- **FAIL:** Scan reveals unavailable actors/space, or a valid visible scan produces no observable update without explanation.
+- **Observation references:** Scan opportunity; pre/post observation sets; visibility result; belief delta; decision input cutoff.
+- **Dependencies:** Session 02 observation contract; prototype scan and visibility semantics.
+- **BLOCKED/INCONCLUSIVE:** BLOCKED if scan semantics are not owned; INCONCLUSIVE if pre/post observation records are absent.
+
+### PER-003 — Insufficient time to scan
+- **Fixture/setup:** Incoming pass and pressure leave no meaningful scan opportunity; prior memory is captured.
+- **Stimulus:** Advance the ball arrival/pressure sequence without granting extra scan time.
+- **PASS:** Decision uses only prior memory and currently available evidence; a safe or erroneous action is acceptable if causally explained.
+- **FAIL:** Decision relies on a scan or evidence acquired after its decision cutoff.
+- **Observation references:** Time budget; scan opportunity record; prior memory; decision cutoff; selected action.
+- **Dependencies:** Session 02 clock/order; prototype stage-latency model.
+- **BLOCKED/INCONCLUSIVE:** BLOCKED if clock/order is unresolved; INCONCLUSIVE if the decision cutoff cannot be established.
+
+### PER-004 — Body orientation vs ball direction
+- **Fixture/setup:** Body/head orientation and turn capability constrain view; ball approaches from a separate direction.
+- **Stimulus:** Vary orientation while preserving the ball trajectory and other inputs.
+- **PASS:** Awareness reflects the approved view/turn model; ball direction alone does not grant unrelated peripheral knowledge.
+- **FAIL:** Precise use of unseen surroundings without scan, observation or communication.
+- **Observation references:** Pose/orientation; view result; turn/scan action; observation provenance; decision trace.
+- **Dependencies:** Session 02 spatial/observation ownership; prototype orientation model.
+- **BLOCKED/INCONCLUSIVE:** BLOCKED if view authority is undefined; INCONCLUSIVE if orientation-to-observation evidence is unavailable.
+
+### PER-005 — Memory after losing sight
+- **Fixture/setup:** Opponent is observed, then occluded; last-known position, direction and source time are recorded.
+- **Stimulus:** Advance simulation while withholding new observation/report, then request assessment/action.
+- **PASS:** Agent may infer from last-known evidence while preserving its age/uncertainty; stale location is not asserted as exact current truth.
+- **FAIL:** Exact tracking persists without fresh evidence or memory provenance is silently refreshed.
+- **Observation references:** Original observation; occlusion transition; elapsed time; memory update/expiry; assessment input.
+- **Dependencies:** Session 02 clock and memory-state ownership; prototype memory freshness policy.
+- **BLOCKED/INCONCLUSIVE:** BLOCKED if memory lifecycle ownership is unresolved; INCONCLUSIVE if source time or elapsed time is missing.
+
+### PER-006 — Valid teammate information
+- **Fixture/setup:** Sender has an authorized observation and sends a defined report; receiver has a separate initial Knowledge snapshot.
+- **Stimulus:** Deliver the report through the permitted channel and evaluate receiver action.
+- **PASS:** Receiver gains only the report's content, source and time; sender and receiver Knowledge remain distinct.
+- **FAIL:** Receiver gains sender's entire view or information absent from the message.
+- **Observation references:** Sender observation; message identity/content semantics; delivery; receiver Knowledge delta; action trace.
+- **Dependencies:** Session 02 communication/event contract; Session 05 semantics if capability gating applies.
+- **BLOCKED/INCONCLUSIVE:** BLOCKED if message authority/semantics are undefined; INCONCLUSIVE if sender/receiver snapshots cannot be compared.
+
+### PER-007 — Stale teammate information
+- **Fixture/setup:** Report source time precedes delivery; harness moves target between source and delivery.
+- **Stimulus:** Deliver delayed report and evaluate the receiver's assessment/action.
+- **PASS:** Original source time and age remain visible; receiver can discount, qualify or seek confirmation.
+- **FAIL:** Delayed report is relabelled as current observation or target's hidden current state leaks into receiver Knowledge.
+- **Observation references:** Source time; delivery time; harness target movement; receiver Knowledge; assessment and decision trace.
+- **Dependencies:** Session 02 clock/delivery ordering; prototype freshness interpretation.
+- **BLOCKED/INCONCLUSIVE:** BLOCKED if source/delivery time semantics are unresolved; INCONCLUSIVE if age cannot be calculated from authoritative timestamps.
+
+### PER-008 — Movement prediction uncertainty
+- **Fixture/setup:** Finite observation history supports a prediction; target may later change direction in harness truth.
+- **Stimulus:** Generate prediction, then introduce a controlled target deviation after the prediction cutoff.
+- **PASS:** Prediction is labelled as estimate/inference; divergence is attributable to prediction error, not rewritten as prior observation.
+- **FAIL:** Future movement is represented as observed fact or prediction is silently overwritten after outcome.
+- **Observation references:** Observation history; prediction output and cutoff; uncertainty representation; harness actual outcome; error attribution.
+- **Dependencies:** Session 02 time/order; prototype prediction representation.
+- **BLOCKED/INCONCLUSIVE:** BLOCKED if prediction/observation distinction is not represented; INCONCLUSIVE if prediction cutoff or actual outcome evidence is missing.
+
+### PER-009 — Time pressure and latency
+- **Fixture/setup:** Stage input/output boundaries and simulation timestamps can be captured for a fast transition.
+- **Stimulus:** Introduce controlled processing delay or late evidence relative to decision cutoff.
+- **PASS:** Trace preserves causal ordering; late evidence cannot retroactively inform an earlier decision; latency can explain an obsolete action.
+- **FAIL:** Future evidence is consumed, timestamps are reordered, or latency is hidden by rewriting decision inputs.
+- **Observation references:** Stage timestamps; evidence cutoff; decision record; action request/execution; latency attribution.
+- **Dependencies:** Session 02 clock/order and replay contract; prototype latency instrumentation.
+- **BLOCKED/INCONCLUSIVE:** BLOCKED if clock/order is undefined; INCONCLUSIVE if stage boundaries or evidence cutoff are not observable.
+
+### PER-010 — Player DNA capability change
+- **Fixture/setup:** Use an abstract capability fixture; hold tactics, situation and observation inputs constant; record source identity/definition.
+- **Stimulus:** Change one abstract capability input between paired runs.
+- **PASS:** Only stages explicitly authorized to consume that abstract construct may change; no child attribute mapping is presumed.
+- **FAIL:** Unrelated stages change, the same construct is double-counted, or unapproved Player DNA fields are introduced.
+- **Observation references:** Paired fixture identity; abstract input provenance; stage-consumption declaration; per-stage output comparison.
+- **Dependencies:** Session 05 approved Player DNA semantics and missingness/provenance.
+- **BLOCKED/INCONCLUSIVE:** BLOCKED pending Session 05 mapping; INCONCLUSIVE if paired runs differ in uncontrolled inputs.
+
+### PER-011 — Manager Tactics change
+- **Fixture/setup:** Hold player capability, observation and situation constant; version the instruction and recipient set.
+- **Stimulus:** Apply one instruction change through a recorded effective point.
+- **PASS:** Only subsequent decisions/coordination reflect the applied instruction; execution capability remains distinct.
+- **FAIL:** Tactics are treated as intrinsic player ability, alter past decisions, or apply before receipt/effective point.
+- **Observation references:** Instruction version; issue/delivery/application records; decision timestamps; candidate/action trace; execution evidence.
+- **Dependencies:** Session 02 instruction delivery/effective-point contract; Session 01 tactical policy ownership if applicable.
+- **BLOCKED/INCONCLUSIVE:** BLOCKED if effective-point/recipient semantics are unresolved; INCONCLUSIVE if application time cannot be distinguished from issue time.
+
+### PER-012 — Reproducibility
+- **Fixture/setup:** Capture same build/config, initial state, seed, permitted observations/messages and external inputs.
+- **Stimulus:** Replay the identical input sequence under the same supported environment.
+- **PASS:** Decision trace reproduces to the guarantee documented by the build/replay contract; any divergence is surfaced and classified.
+- **FAIL:** Required replay inputs are missing, divergence is silently hidden, or cross-platform bitwise identity is claimed without approval.
+- **Observation references:** Build/config identity; seed; initial state; ordered input sequence; trace/result comparison; replay reference.
+- **Dependencies:** Session 02 replay/clock contract; build-level determinism guarantee.
+- **BLOCKED/INCONCLUSIVE:** BLOCKED until replay guarantee is defined; INCONCLUSIVE if input equivalence or comparison scope cannot be established.
+
+### PER assertion verdict rules
+- Record one verdict per assertion, not merely one scenario-level label. A scenario is PASS only when every mandatory assertion is PASS and no forbidden-information violation is observed.
+- BLOCKED means an identified owner contract or prerequisite prevents a valid test; INCONCLUSIVE means the test ran or was inspected but the required observation/evidence is insufficient to decide.
+- Do not convert missing evidence into PASS, or treat harness-only truth as agent knowledge. Retain the decision-time Knowledge cutoff and provenance for every claimed input.
+- No physical event name, field path, scan frequency, visibility range, memory-decay value, confidence threshold, latency tolerance, Player DNA child-field or cross-platform determinism guarantee is established here.
