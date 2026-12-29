@@ -34,6 +34,7 @@ Provide one navigation and traceability point for Session 03 deliverables. This 
 | S03-DOC-008 | `SESSION_03_MATCH_RULES_EVENT_STATE_TRACEABILITY_2026-12-29.md` | RULE-001..016 evidence/decision/event/state traceability and transition guards | PROPOSED |
 | S03-DOC-009 | `SESSION_03_FAILURE_MODE_AND_RECOVERY_SPEC_2026-12-29.md` | 30 failure modes, subsystem recovery policies, 16 recovery acceptance tests and unresolved operational parameters | PROPOSED |
 | S03-DOC-010 | `SESSION_03_PROTOTYPE_VERIFICATION_AND_EVIDENCE_PLAN_2026-12-29.md` | V0–V5 verification levels, test suite mapping, evidence bundle, pass/fail semantics and prototype exit criteria | PROPOSED |
+| S03-DOC-011 | `SESSION_03_DOCUMENTATION_CONSISTENCY_AND_COVERAGE_AUDIT_2026-12-29.md` | Static review of ten deliverables, scenario-ID uniqueness/counts, cross-document invariants and branch hygiene | PROPOSED |
 
 ## 4. Requirements traceability
 
@@ -60,6 +61,10 @@ Provide one navigation and traceability point for Session 03 deliverables. This 
 | Abandonment/result | Laws baseline | Detailed Acceptance §10 | ABN-001..006 | Session 01 product policy; Session 04 competition rules |
 | Referee positioning | Laws baseline | Detailed Acceptance §11 | REF-POS-001..006 | Prototype sensing/camera-independent referee evidence model |
 | Presentation boundary | DEC-003 / DOC-003 | Event Semantics §§2, 7, 10 | INT-AI-006; VAR/replay scenarios | Session 07 consumption contract |
+| Adversarial information/authority integrity | DEC-021 / DOC-012 / DOC-003 | Adversarial Acceptance §§3–7; Event Semantics integrity rules | ADV-AI-001..010; ADV-ACT-001..006; ADV-REF-001..010; ADV-PRES-001..003 | Sessions 02/04/05/07 |
+| Failure containment and recovery | DOC-003 / DOC-012 | Failure Mode & Recovery §§2–9 | FMR-001..030; FMR-T01..T16 | Sessions 01/02/04/05/07 |
+| Verification evidence quality | Project Control status vocabulary; DOC-003 | Prototype Verification Plan §§2–10 | V0–V5 evidence and exit criteria | Session 01 acceptance authority; subsystem owners |
+| Cross-document consistency | Session 03 deliverable set | Documentation Consistency Audit §§2–7 | Unique scenario ID checks; invariant and dependency review | Session 01 and specialist owner review |
 
 ## 5. Event semantic lifecycle
 
@@ -87,6 +92,8 @@ Current Session 03 scenario packages are **DEFINED / REVIEW_PENDING**. This inde
 - Clarify rule decision rationale and evidence categories without choosing physical schema.
 - Prepare competition configuration checklist without selecting the actual competition.
 - Prepare telemetry semantics without freezing field types/IDs.
+- Refine recovery/failure acceptance and prototype evidence templates.
+- Run static cross-document ID, status and reference consistency checks.
 
 ### Must remain open pending other owners
 - Shared WorldState/MatchState/AgentKnowledge ownership and physical event contract — Session 02.
