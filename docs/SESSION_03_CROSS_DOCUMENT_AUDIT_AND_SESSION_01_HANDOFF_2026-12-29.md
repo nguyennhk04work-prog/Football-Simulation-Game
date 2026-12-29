@@ -21,6 +21,7 @@ The two documents retain PROPOSED / NOT APPROVED status. No Unreal, runtime, CI,
 The following two Session 03 documents were added after the initial referee-focused audit:
 3. `SESSION_03_GAMEPLAY_EVENT_SEMANTICS_AND_TRACEABILITY_2026-12-29.md` — logical semantic classes, lifecycle vocabulary, authority boundaries, Agent Knowledge safety and event integrity rules. No physical schema/API is frozen.
 4. `SESSION_03_AI_PERCEPTION_AND_MATCH_AI_SCENARIO_ACCEPTANCE_2026-12-29.md` — 12 Perception scenarios, 10 Team AI scenarios, 8 cross-scenario integrity tests, conceptual telemetry and acceptance gates. No tuning parameters are set.
+5. `SESSION_03_DELIVERABLE_INDEX_AND_TRACEABILITY_2026-12-29.md` — consolidated source baseline, deliverable register, requirements traceability, status vocabulary and dependency boundary.
 
 These close the documentation gap between the approved DOC-012 principles and the referee/match-rules acceptance package without waiting for Sessions 02/05. Shared state ownership, replay/clock contracts and approved Player DNA stage mapping remain explicitly open.
 
