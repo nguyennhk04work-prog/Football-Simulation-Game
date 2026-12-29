@@ -224,10 +224,11 @@ MatchAdvanceResult advanceMatch(
             result.possessionEvents.push_back(possession);
         }
 
-        result.state.timeSeconds += config.fixedStepSeconds;
-        if (!std::isfinite(result.state.timeSeconds)) {
-            throw std::overflow_error("match clock overflowed");
+        const double nextTimeSeconds = result.state.timeSeconds + config.fixedStepSeconds;
+        if (!std::isfinite(nextTimeSeconds) || nextTimeSeconds <= result.state.timeSeconds) {
+            throw std::overflow_error("match clock cannot advance by one fixed step");
         }
+        result.state.timeSeconds = nextTimeSeconds;
         result.state.accumulatedSeconds -= config.fixedStepSeconds;
         ++result.substepsExecuted;
     }

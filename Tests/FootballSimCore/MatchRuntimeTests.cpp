@@ -115,6 +115,13 @@ void testRuntimeAcquiresPossessionAndEmitsFirstTouchEvent() {
          "first touch adjusts ball velocity to the receiving player");
 }
 
+void testClockRejectsFixedStepThatCannotAdvanceRepresentableTime() {
+    MatchState state = makeState();
+    state.timeSeconds = 1.0e16;
+    throws([&] { (void)advanceMatch(state, 1.0 / 60.0, {}); },
+           "runtime rejects a fixed step that rounds away and cannot advance the match clock");
+}
+
 void testTinyPositiveBallInverseMassDoesNotOverflowPossessionSetup() {
     MatchState state = makeState();
     state.ball.inverseMass = std::numeric_limits<double>::denorm_min();
@@ -159,6 +166,7 @@ int main() {
     testRestingBallRemainsSupportedAcrossConsecutiveFixedSteps();
     testRuntimeAcquiresPossessionAndEmitsFirstTouchEvent();
     testRuntimeRejectsPossessionOwnerOutsideRoster();
+    testClockRejectsFixedStepThatCannotAdvanceRepresentableTime();
     testTinyPositiveBallInverseMassDoesNotOverflowPossessionSetup();
     testCommandValidation();
     if (failures != 0) { std::cerr << failures << " test assertion(s) failed\n"; return 1; }
