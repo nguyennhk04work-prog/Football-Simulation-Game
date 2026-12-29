@@ -199,9 +199,118 @@ Before this suite can be used as an integration gate:
 **PROPOSED / NOT RUN.** This is a Session 03 test-design deliverable only. It does not alter canonical Project Control, approved decisions, runtime implementation or Session 07 HOLD.
 
 
+
 ## 11A. Integrated event integrity assertion records (logical, proposed)
 
-All 0 cases are normalized below into independent assertion records. Source scenario intent and references are retained. BLOCKED/INCONCLUSIVE are verdict states, not test outcomes. All remain PROPOSED / NOT RUN.
+All 12 cases are normalized below into independent assertion records. Source scenario intent and references are retained. BLOCKED/INCONCLUSIVE are verdict states, not test outcomes. All remain PROPOSED / NOT RUN.
+
+### EVT-001 — Duplicate authoritative event delivery
+- **Fixture/setup:** a valid state-changing logical event is delivered more than once to the same consumer or processing boundary.
+- **Stimulus:** Apply the event delivery, delay, correction or replay condition described in EVT-001.
+- **PASS:** one committed state effect; duplicate observation is detectable or safely idempotent.
+- **FAIL:** score, sanction, possession, restart or period state is mutated twice.
+- **Evidence:** event identity/lineage, application history, before/after state.
+- **BLOCKED:** Session 02 event/state/clock/replay contract, Session 04 ruleset provenance, or Session 07 consumer contract required by this case is unresolved; record the exact owner dependency.
+- **INCONCLUSIVE:** identity/lineage, causal ordering, consumer application, pre/post authoritative state or required source evidence cannot be reconstructed.
+
+### EVT-002 — Delayed evidence after provisional incident
+- **Fixture/setup:** an incident candidate is raised; relevant evidence becomes available later but remains valid for the applicable decision window.
+- **Stimulus:** Apply the event delivery, delay, correction or replay condition described in EVT-002.
+- **PASS:** decision uses evidence admissible under the active ruleset and preserves the distinction between event time and decision time.
+- **FAIL:** silently treating late-arriving evidence as if it had been observed earlier by an agent; retroactively rewriting unrelated state.
+- **Evidence:** evidence provenance, temporal context, candidate/decision history.
+- **BLOCKED:** Session 02 event/state/clock/replay contract, Session 04 ruleset provenance, or Session 07 consumer contract required by this case is unresolved; record the exact owner dependency.
+- **INCONCLUSIVE:** identity/lineage, causal ordering, consumer application, pre/post authoritative state or required source evidence cannot be reconstructed.
+
+### EVT-003 — Reordered notifications
+- **Fixture/setup:** two causally related notifications are observed by a non-authoritative consumer in a different order from their authoritative causal relationship.
+- **Stimulus:** Apply the event delivery, delay, correction or replay condition described in EVT-003.
+- **PASS:** consumer does not apply an impossible state regression; it waits, reconciles or requests authoritative state according to the future approved contract.
+- **FAIL:** consumer independently invents a missing transition or overwrites newer authoritative state with stale data.
+- **Evidence:** causal links, consumer snapshots, reconciliation result.
+- **BLOCKED:** Session 02 event/state/clock/replay contract, Session 04 ruleset provenance, or Session 07 consumer contract required by this case is unresolved; record the exact owner dependency.
+- **INCONCLUSIVE:** identity/lineage, causal ordering, consumer application, pre/post authoritative state or required source evidence cannot be reconstructed.
+
+### EVT-004 — Stale consumer state
+- **Fixture/setup:** Presentation or another consumer has not yet applied the latest authoritative state.
+- **Stimulus:** Apply the event delivery, delay, correction or replay condition described in EVT-004.
+- **PASS:** consumer remains visibly/semantically a stale projection until reconciled; simulation outcome remains unchanged.
+- **FAIL:** stale UI state feeds back into match decisions, referee rulings or score authority.
+- **Evidence:** authoritative state reference, consumer applied-state reference, resynchronization trace.
+- **BLOCKED:** Session 02 event/state/clock/replay contract, Session 04 ruleset provenance, or Session 07 consumer contract required by this case is unresolved; record the exact owner dependency.
+- **INCONCLUSIVE:** identity/lineage, causal ordering, consumer application, pre/post authoritative state or required source evidence cannot be reconstructed.
+
+### EVT-005 — Corrected decision with preserved lineage
+- **Fixture/setup:** an authorized review/correction supersedes a previously published decision or state projection.
+- **Stimulus:** Apply the event delivery, delay, correction or replay condition described in EVT-005.
+- **PASS:** correction references the superseded decision, records authority/reason, and produces one coherent current state.
+- **FAIL:** deleting the original decision, creating duplicate sanctions/score effects, or allowing Presentation to originate the correction.
+- **Evidence:** original and corrected decision, lineage, state delta, consumer correction.
+- **BLOCKED:** Session 02 event/state/clock/replay contract, Session 04 ruleset provenance, or Session 07 consumer contract required by this case is unresolved; record the exact owner dependency.
+- **INCONCLUSIVE:** identity/lineage, causal ordering, consumer application, pre/post authoritative state or required source evidence cannot be reconstructed.
+
+### EVT-006 — Replay of corrected incident
+- **Fixture/setup:** a fixture contains an original decision and a later authorized correction.
+- **Stimulus:** Apply the event delivery, delay, correction or replay condition described in EVT-006.
+- **PASS:** replay reproduces the supported authoritative history and correction relationship within the declared replay contract.
+- **FAIL:** claiming cross-platform bitwise identity or deterministic lockstep without an approved guarantee.
+- **Evidence:** replay manifest, input/build/ruleset identity, event lineage comparison.
+- **BLOCKED:** Session 02 event/state/clock/replay contract, Session 04 ruleset provenance, or Session 07 consumer contract required by this case is unresolved; record the exact owner dependency.
+- **INCONCLUSIVE:** identity/lineage, causal ordering, consumer application, pre/post authoritative state or required source evidence cannot be reconstructed.
+
+### EVT-007 — Duplicate correction request
+- **Fixture/setup:** the same authorized correction request is submitted or delivered more than once.
+- **Stimulus:** Apply the event delivery, delay, correction or replay condition described in EVT-007.
+- **PASS:** one effective correction; subsequent duplicates do not create additional state changes.
+- **FAIL:** repeated score reversal, repeated card removal, duplicate restart or duplicate consumer animation interpreted as gameplay.
+- **Evidence:** request identity, correction lineage, state assertions.
+- **BLOCKED:** Session 02 event/state/clock/replay contract, Session 04 ruleset provenance, or Session 07 consumer contract required by this case is unresolved; record the exact owner dependency.
+- **INCONCLUSIVE:** identity/lineage, causal ordering, consumer application, pre/post authoritative state or required source evidence cannot be reconstructed.
+
+### EVT-008 — Late correction after consumer publication
+- **Fixture/setup:** a consumer has already displayed a decision before an authorized correction arrives.
+- **Stimulus:** Apply the event delivery, delay, correction or replay condition described in EVT-008.
+- **PASS:** consumer reconciles to the new authoritative state while retaining an auditable correction relationship.
+- **FAIL:** consumer hides the correction, presents both outcomes as simultaneously authoritative, or changes simulation state.
+- **Evidence:** consumer before/after projection, authoritative correction, resync trace.
+- **BLOCKED:** Session 02 event/state/clock/replay contract, Session 04 ruleset provenance, or Session 07 consumer contract required by this case is unresolved; record the exact owner dependency.
+- **INCONCLUSIVE:** identity/lineage, causal ordering, consumer application, pre/post authoritative state or required source evidence cannot be reconstructed.
+
+### EVT-009 — Concurrent independent incidents
+- **Fixture/setup:** two incidents occur within an overlapping logical interval but affect different players or rule domains.
+- **Stimulus:** Apply the event delivery, delay, correction or replay condition described in EVT-009.
+- **PASS:** both are evaluated against valid evidence and authoritative state; resolution order follows the owning contract and does not erase either incident.
+- **FAIL:** arbitrary ordering changes a rule outcome, one incident consumes the other's evidence, or a global lock is assumed without authority.
+- **Evidence:** incident identities, causal relations, state deltas and decision rationale.
+- **BLOCKED:** Session 02 event/state/clock/replay contract, Session 04 ruleset provenance, or Session 07 consumer contract required by this case is unresolved; record the exact owner dependency.
+- **INCONCLUSIVE:** identity/lineage, causal ordering, consumer application, pre/post authoritative state or required source evidence cannot be reconstructed.
+
+### EVT-010 — Competing incidents over shared state
+- **Fixture/setup:** two candidate decisions may affect the same ball, player, restart or match phase.
+- **Stimulus:** Apply the event delivery, delay, correction or replay condition described in EVT-010.
+- **PASS:** one authoritative resolution path prevents incompatible committed states; the losing/superseded candidate remains traceable.
+- **FAIL:** simultaneous incompatible restarts, double possession, contradictory match phases or duplicate sanctions.
+- **Evidence:** shared-state ownership, preconditions, resolution lineage.
+- **BLOCKED:** Session 02 event/state/clock/replay contract, Session 04 ruleset provenance, or Session 07 consumer contract required by this case is unresolved; record the exact owner dependency.
+- **INCONCLUSIVE:** identity/lineage, causal ordering, consumer application, pre/post authoritative state or required source evidence cannot be reconstructed.
+
+### EVT-011 — Period-end boundary with active incident
+- **Fixture/setup:** period-end boundary coincides with a shot, penalty, goal-line incident, review or restart.
+- **Stimulus:** Apply the event delivery, delay, correction or replay condition described in EVT-011.
+- **PASS:** the applicable ruleset and authoritative clock/incident contract determine continuation or period transition; no generic ordering assumption is embedded in Session 03.
+- **FAIL:** dropping a valid incident because a consumer reached zero, or allowing Presentation timing to decide the period.
+- **Evidence:** clock authority reference, incident evidence, ruleset, period-state transition.
+- **BLOCKED:** Session 02 event/state/clock/replay contract, Session 04 ruleset provenance, or Session 07 consumer contract required by this case is unresolved; record the exact owner dependency.
+- **INCONCLUSIVE:** identity/lineage, causal ordering, consumer application, pre/post authoritative state or required source evidence cannot be reconstructed.
+
+### EVT-012 — Replay and consumer resynchronization after boundary correction
+- **Fixture/setup:** a period-boundary or restart decision is corrected after one or more consumers have advanced.
+- **Stimulus:** Apply the event delivery, delay, correction or replay condition described in EVT-012.
+- **PASS:** authoritative state and consumers converge to one current projection with correction lineage.
+- **FAIL:** replay timeline, scoreboard or UI animation becomes the authority for match phase or restart.
+- **Evidence:** original/corrected state, consumer checkpoints, replay comparison.
+- **BLOCKED:** Session 02 event/state/clock/replay contract, Session 04 ruleset provenance, or Session 07 consumer contract required by this case is unresolved; record the exact owner dependency.
+- **INCONCLUSIVE:** identity/lineage, causal ordering, consumer application, pre/post authoritative state or required source evidence cannot be reconstructed.
 
 ### EVT assertion verdict rules
 - PASS requires the expected behavior, all applicable evidence and no forbidden effect. FAIL records any forbidden behavior or inconsistent authoritative state. BLOCKED and INCONCLUSIVE must remain distinct.
