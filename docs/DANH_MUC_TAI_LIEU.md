@@ -1,9 +1,9 @@
 # DOC-009 — Danh mục tài liệu chuẩn của dự án
 
 - **Mã tài liệu:** DOC-009
-- **Phiên bản:** 1.5.49
+- **Phiên bản:** 1.5.50
 - **Trạng thái:** ĐÃ XÁC MINH
-- **Ngày cập nhật:** 2026-12-24
+- **Ngày cập nhật:** 2026-12-29
 - **Định nghĩa:** Danh mục tra cứu tài liệu chính thức trong kho dự án.
 - **Phạm vi:** Tài liệu quản lý, thiết kế, kỹ thuật và quyết định.
 
@@ -223,6 +223,10 @@ Các tài liệu DOC-017 đến DOC-043 là hồ sơ phân tích/kiểm thử b�
 
 | DOC-105 | DOC-105_INTERACTIVE_SUBJECT_MASK_REVIEW.md | Công cụ review mask tương tác offline: target box, brush foreground/background, undo, export mask gốc và audit; sidecar metadata candidate không tự duyệt | 1.1.0 | IMPLEMENTED CANDIDATE — CI #60 PASS (47/47 TESTS); REAL-PHOTO QA PENDING |
 | DOC-110 | DOC-110_ARTWORK_DISCOVERY_QUALITY_AND_HUMAN_REVIEW_V3.md | Discovery query expansion, DOC-095-aware candidate ranking, portrait/non-photo hard rejection, contact sheet và human review workflow; contextual group vẫn được phép | 1.0.0 | IMPLEMENTED CANDIDATE — CI SOURCE #51540413795 PASS (52/52); REBUILT ON CURRENT MAIN — CI PENDING; REAL-PHOTO BENCHMARK PENDING |
+
+| DOC-111 | DOC-111_MATCH_RUNTIME_FOUNDATION.md | Nền tảng MatchRuntime engine-independent: roster 11v11, fixed-step accumulator, WorldStep coordination, event timeline, resting-ball support và clock precision guard | 1.0.0 | IMPLEMENTED FOUNDATION — C++ CI GCC/CLANG/MSVC PASS; GAMEPLAY/PRODUCT ACCEPTANCE OPEN |
+| DOC-112 | DOC-112_BALL_POSSESSION_FIRST_TOUCH_FOUNDATION.md | Hợp đồng BallPossession: ownership, acquisition/retention/release, stable-ID tie-break, relative-speed gate và first-touch response | 1.0.0 | IMPLEMENTED PROTOTYPE — C++ CI GCC/CLANG/MSVC PASS; CALIBRATION/GAMEPLAY VALIDATION OPEN |
+| DOC-113 | DOC-113_EXACT_NUMERICAL_KERNEL_FOUNDATION.md | Binary64 decoder, bounded ExactDyadic arithmetic và integer-only Binary64 encoder; giới hạn tài nguyên và ranh giới IEEE-754 | 1.0.0 | IMPLEMENTED NUMERICAL FOUNDATION — GCC/CLANG/MSVC CI PASS; BROAD SIMULATION INTEGRATION OPEN |
 
 - Artwork Automation V2 slice: thêm `subject_mask_review.html` cho chọn/chỉnh mask thủ công offline và `write_artwork_sidecar.py` để tạo metadata sidecar candidate kèm checksum/dimensions. Tool không nhận diện cầu thủ, không tái tạo anatomy và không tự phê duyệt; CI/real-photo QA vẫn là gate riêng.
 
