@@ -330,3 +330,8 @@ Fresh GitHub fetches verified all 19 registered Session 03 documents. The index 
 ## 1AM. Final progress report published for Project Control
 
 Created S03-DOC-020, `SESSION_03_FINAL_PROGRESS_AND_SESSION_01_HANDOFF_2026-12-29.md`. It consolidates the specialist scope, 19 deliverables, latest Match Rules oracle and cross-reference lint, all unresolved cross-session dependencies, exact Session 01 actions, current branch divergence and no-go boundaries. Session 01 is asked to own canonical history reconciliation, specialist review/approval routing, product-level VAR/abandonment decisions and the next authorized milestone. The report is PROPOSED / HANDOFF and does not authorize merge or imply runtime acceptance.
+
+
+## 1AN. Distinguish specialist inventory from handoff artifact
+
+S03-DOC-020 is registered as the final progress/handoff report. The package therefore contains 19 specialist deliverables (S03-DOC-001..019) plus one control/handoff artifact (S03-DOC-020), 20 registered artifacts in total. Do not count the report as an additional specialist specification when describing workstream scope.
