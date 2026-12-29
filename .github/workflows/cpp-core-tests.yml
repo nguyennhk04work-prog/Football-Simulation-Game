@@ -7,6 +7,7 @@ on:
       - "CMakeLists.txt"
       - "Source/FootballSimCore/**"
       - "Tests/FootballSimCore/**"
+      - "Benchmarks/FootballSimCore/**"
       - ".github/workflows/cpp-core-tests.yml"
       - "vcpkg.json"
   pull_request:
@@ -40,10 +41,10 @@ jobs:
         run: sudo apt-get update && sudo apt-get install -y libboost-dev
       - name: Configure (GCC/Clang)
         if: matrix.compiler != 'cl'
-        run: cmake -S . -B build -DCMAKE_BUILD_TYPE=Release -DCMAKE_CXX_COMPILER=${{ matrix.compiler }}
+        run: cmake -S . -B build -DCMAKE_BUILD_TYPE=Release -DFOOTBALLSIM_BUILD_BENCHMARKS=ON -DCMAKE_CXX_COMPILER=${{ matrix.compiler }}
       - name: Configure (MSVC)
         if: matrix.compiler == 'cl'
-        run: cmake -S . -B build -DCMAKE_BUILD_TYPE=Release -DCMAKE_TOOLCHAIN_FILE="$env:VCPKG_ROOT/scripts/buildsystems/vcpkg.cmake"
+        run: cmake -S . -B build -DCMAKE_BUILD_TYPE=Release -DFOOTBALLSIM_BUILD_BENCHMARKS=ON -DCMAKE_TOOLCHAIN_FILE="$env:VCPKG_ROOT/scripts/buildsystems/vcpkg.cmake"
       - name: Build (GCC/Clang)
         if: matrix.compiler != 'cl'
         run: cmake --build build --parallel 2
