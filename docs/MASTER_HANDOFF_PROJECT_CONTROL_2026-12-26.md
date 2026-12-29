@@ -7161,3 +7161,21 @@ For future GitHub writes on this repository, verify the target branch head immed
 
 ### Next step
 Wait for contract-owner resolution of DOC-107/DOC-108 C1–C9 and explicit acceptance of the no-automatic-migration default. After the field dictionary is frozen, implement only structural v0.5.1 draft schema/validator/tests in isolated paths. DEF_01 remains BLOCKED; v0.5.0 and production v0.4.0 remain unchanged.
+
+
+---
+
+## 247. Session 05 — DEF_01 v0.5.1 owner decision packet (2026-12-29, UTC+7)
+
+**Status: PROPOSED REVIEW AID — OWNER DECISIONS PENDING — NOT APPROVED.**
+
+- Created `docs/DOC-109_AUD002_DEF01_V051_OWNER_DECISION_PACKET.md` from the current canonical DOC-106/107/108 and v0.5.0 draft context.
+- Converted DOC-108 C1–C10 into ten owner decision entries, with safe engineering recommendations, owner category and explicit behavior if deferred.
+- Separated structural engineering work from football-domain protocol decisions; specified implementation exit criteria.
+- Recommended no automatic semantic migration as the safe default, with v0.5.0 originals preserved.
+- Explicitly keeps DOC-107/DOC-108 proposed, DEF_01 blocked, v0.5.0 and production v0.4.0 unchanged, and PR #116 unmerged absent explicit approval.
+- No schema, validator, fixture, registry, scoring, OVR/G10, production CLI or runtime binding changed.
+- DOC-109 is a review aid only; it does not approve any of its recommendations.
+
+### Next step
+Obtain owner decisions D1–D10. Only after the field dictionary/state truth table and applicable domain protocols are frozen may a separate v0.5.1 draft schema/validator/test implementation begin.
