@@ -7264,5 +7264,5 @@ Obtain owner decisions D1–D10. Only after the field dictionary/state truth tab
   - Report skipped records under `skippedExisting`.
   - Added regression test: rerunning the same candidate preserves reviewed metadata and source-image bytes.
 - PR #123: https://github.com/nguyennhk04work-prog/Football-Simulation-Game/pull/123; two files changed; head `85345538620de1ce491758841b97ba43ad28b4bd`; OPEN / DRAFT / NOT MERGED.
-- **Final validation:** Card Seasons Artwork Validation run #52436936168 completed SUCCESS on PR #123 head `85345538620de1ce491758841b97ba43ad28b4bd`. Automated CI passed; this does not constitute visual/rights approval.
+- Initial Card Seasons Artwork Validation run #52436936168 completed SUCCESS on earlier head `85345538620de1ce491758841b97ba43ad28b4bd`. The PR was subsequently extended with unique per-run report persistence; latest head is `5627fe95c52658e03f23506449aa4cd8ded9eb91`, and rerun #52441083112 was QUEUED at this update. **Latest-head CI is PENDING**.
 - No discovery ranking, source/license evaluation, identity decision, metadata schema, candidate approval policy, runtime or Unreal behavior changed.
