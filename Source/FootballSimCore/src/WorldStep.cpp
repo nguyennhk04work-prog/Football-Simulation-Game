@@ -4,6 +4,7 @@
 #include <cmath>
 #include <stdexcept>
 #include <limits>
+#include <set>
 
 namespace footballsim {
 namespace {
