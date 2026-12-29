@@ -197,3 +197,14 @@ Before this suite can be used as an integration gate:
 ## 10. Status
 
 **PROPOSED / NOT RUN.** This is a Session 03 test-design deliverable only. It does not alter canonical Project Control, approved decisions, runtime implementation or Session 07 HOLD.
+
+
+## 11A. Integrated event integrity assertion records (logical, proposed)
+
+All 0 cases are normalized below into independent assertion records. Source scenario intent and references are retained. BLOCKED/INCONCLUSIVE are verdict states, not test outcomes. All remain PROPOSED / NOT RUN.
+
+### EVT assertion verdict rules
+- PASS requires the expected behavior, all applicable evidence and no forbidden effect. FAIL records any forbidden behavior or inconsistent authoritative state. BLOCKED and INCONCLUSIVE must remain distinct.
+- One logical occurrence may be observed more than once; one logical committed effect must not be duplicated. Conversely, distinct incidents must not be collapsed merely because they share an actor, ball or time window.
+- Corrections preserve original decisions and causal lineage. Replay/consumer convergence is judged only within the guarantee approved by Session 02; do not assume transport-level exactly-once delivery or global total ordering.
+- No physical event schema, ID format, transport protocol, clock representation or runtime result is approved by these records.
