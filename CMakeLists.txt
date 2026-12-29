@@ -20,6 +20,7 @@ add_library(football_sim_core
     Source/FootballSimCore/src/PlayerPerception.cpp
     Source/FootballSimCore/src/PlayerDecision.cpp
     Source/FootballSimCore/src/BallPossession.cpp
+    Source/FootballSimCore/src/PassSelection.cpp
 )
 target_include_directories(football_sim_core PUBLIC
     Source/FootballSimCore/include
@@ -148,3 +149,13 @@ target_compile_options(ball_possession_tests PRIVATE
     $<$<CXX_COMPILER_ID:MSVC>:/W4;/WX>
 )
 add_test(NAME ball_possession_tests COMMAND ball_possession_tests)
+
+add_executable(pass_selection_tests
+    Tests/FootballSimCore/PassSelectionTests.cpp
+)
+target_link_libraries(pass_selection_tests PRIVATE football_sim_core)
+target_compile_options(pass_selection_tests PRIVATE
+    $<$<CXX_COMPILER_ID:GNU,Clang>:-Wall;-Wextra;-Wpedantic;-Werror>
+    $<$<CXX_COMPILER_ID:MSVC>:/W4;/WX>
+)
+add_test(NAME pass_selection_tests COMMAND pass_selection_tests)
