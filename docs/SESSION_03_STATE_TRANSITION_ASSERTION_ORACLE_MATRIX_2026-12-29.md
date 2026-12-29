@@ -158,3 +158,29 @@ Until answered with source/version references, these questions remain open.
 ### 7.1 RULE-016 coverage closure
 
 RULE-016 (referee positioning and observation capability) is represented by a dedicated transition/evidence oracle and maps to REF-POS-001..006. The oracle is limited to authorized, competition-enabled observers and technology. It explicitly rejects omniscient harness truth, unapproved visibility thresholds, arbitrary source priority and silent conflict overwrite. This closes the prior omission of RULE-016 from the state-transition oracle matrix; it does not validate the perception model or approve numeric parameters.
+
+
+### 7.2 Explicit RULE-001..016 mapping
+
+This table expands shorthand ranges into explicit IDs so the coverage can be checked without interpreting range notation.
+
+| Rule ID | State/evidence oracle row | Detailed acceptance source |
+|---|---|---|
+| RULE-001 | Match phase: scheduled/ready → live; live → stoppage; live → suspended/resumed | Match phase and clock lifecycle scenarios |
+| RULE-002 | Live → stoppage; ball in play → out of play | Boundary and stoppage evidence scenarios |
+| RULE-003 | Goal candidate → confirmed goal; goal candidate → disallowed/no goal | Goal validity and single-score-effect scenarios |
+| RULE-004 | Incident candidate → foul/offside confirmed | Foul/incident evidence scenarios |
+| RULE-005 | Incident candidate → foul/offside confirmed | Offside reference moment and involvement/evidence scenarios |
+| RULE-006 | Foul → advantage played/ended | Advantage lifecycle scenarios |
+| RULE-007 | Discipline: no sanction → caution/send-off | Identity, sanction and disciplinary state scenarios |
+| RULE-008 | Restart awarded → pending/setup → authorized/executed | Restart lifecycle and authorization scenarios |
+| RULE-009 | Restart awarded → pending/setup → authorized/executed | Free-kick/corner/goal-kick restart setup scenarios, as applicable |
+| RULE-010 | Ball in play → out of play; restart lifecycle | Boundary evidence and restart transition scenarios |
+| RULE-011 | Ball in play → out of play; restart lifecycle | Ball-out/restart-type and execution scenarios |
+| RULE-012 | Match phase and restart lifecycle | Kick-off/period-start and restart authorization scenarios |
+| RULE-013 | Substitution requested → completed | Substitution eligibility, exit/entry and completion scenarios |
+| RULE-014 | Match live → suspended/resumed; suspended → abandoned/result finalized | Suspension, resumption, abandonment and result-finalization scenarios |
+| RULE-015 | Original referee decision → corrected effective decision | VAR/review eligibility, correction and reconciliation scenarios |
+| RULE-016 | Referee evidence acquisition and reconciliation | REF-POS-001..006 |
+
+RULE-009..012 are mapped at the shared restart lifecycle level here because the state-transition oracle intentionally avoids encoding competition-specific restart subtypes as separate authoritative state machines. Their detailed subtype conditions remain in the Match Rules acceptance source and require Session 04 applicability review.
