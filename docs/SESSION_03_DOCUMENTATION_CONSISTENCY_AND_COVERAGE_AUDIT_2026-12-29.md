@@ -169,22 +169,24 @@ This is internally consistent with the Session 03 verdict vocabulary: NOT RUN/BL
 **PROPOSED — STATIC DOCUMENTATION AUDIT ONLY.** No specialist approval, code review, CI, build, runtime, rules certification or production acceptance is claimed.
 
 
-## 8D. Structured primary-ID definition scan
+## 8D. Structured ID-marker and range-expansion scan
 
-A second static scan was run against all 18 registered Session 03 Markdown deliverables. Unlike the heading-only scan in §8B, this pass also recognized structured definition markers in table first cells and list items. It deliberately excluded ordinary cross-reference prose and range mentions from the definition count.
+A structured static scan was run against all 18 registered Session 03 Markdown deliverables. It recognizes ID markers in headings, table first cells and bold-prefixed list items, while excluding ordinary inline cross-reference prose from the marker count.
 
 Observed results:
 - Files fetched from the Session 03 draft branch: 18/18.
-- Recognized primary-definition markers: 171.
-- Distinct IDs among those markers: 171.
-- Duplicate primary-definition candidates under the recognized patterns: 0.
-- Marker breakdown: 153 headings, 16 table-row first cells, 2 structured list items.
+- Recognized ID-marker occurrences: 356.
+- Distinct ID strings among those markers: 293.
+- Marker breakdown: 153 headings, 189 table first cells, 14 structured list items.
+- Range expressions recognized and expanded using the source token's digit width: 111.
+- Expanded range members with no matching ID marker anywhere in the scanned package: 0.
 
 Interpretation and limitations:
-1. This is a conservative syntax-based scan, not a complete Markdown AST or semantic registry. It only counts IDs when they occur in a recognized primary-definition position.
-2. It does not infer definitions from arbitrary prose, nested tables, code blocks, or unrecognized list/table formats. A zero-duplicate result therefore means no duplicate was found among recognized markers; it is not proof of global uniqueness across every possible textual form.
-3. Range expressions and slash-compressed references are not expanded into individual IDs by this count. Completeness of each family (including gaps, out-of-range references and references to undefined IDs) remains a separate validation task.
-4. Some IDs are intentionally repeated as references in crosswalks, acceptance criteria and traceability tables. Such references are not duplicate definitions.
-5. The scan validates neither scenario semantics nor test execution. All deliverables retain their existing PROPOSED / REVIEW_PENDING status; no PASS, implementation, CI, runtime or acceptance status is inferred.
+1. These counts are marker occurrences, not a count of authoritative definitions. A table first cell may be a definition, an index entry, a traceability row or a cross-reference. The scan does not infer authority from syntax alone.
+2. The 63 repeated marker occurrences (356 occurrences minus 293 distinct strings) include expected reuse across index, crosswalk, traceability and acceptance documents. They are not automatically duplicate definitions.
+3. Range expansion preserves each family's written digit width (for example, NEG-01..12 remains two-digit; FMR-001..030 remains three-digit). This avoids false missing-ID reports caused by zero-padding assumptions.
+4. The zero unresolved-range result means every expanded member was found as a recognized marker somewhere in the package. It does not prove that each member has exactly one authoritative definition, that references point to the correct owning document, or that a family has no duplicate semantic definitions.
+5. The scan does not resolve slash-compressed references, arbitrary prose/code-block mentions, semantic ownership, ruleset correctness or runtime behavior. It is a static syntax check, not a complete Markdown AST or approved registry.
+6. All deliverables retain their existing PROPOSED / REVIEW_PENDING status. No PASS, implementation, CI, runtime or acceptance status is inferred.
 
-Recommended follow-up: maintain a family-aware registry with explicit definition source, normalized range expansion, reference resolution and an exception list for intentionally external or provisional families. Session 01 and specialist owners must review any proposed ID retirement or renumbering before it is applied.
+Recommended follow-up: maintain a family-aware registry with separate fields for canonical definition location, aliases, references, range membership and owner approval. Session 01 and specialist owners must review any proposed ID retirement, reassignment or renumbering before it is applied.
