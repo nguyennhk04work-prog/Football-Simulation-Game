@@ -157,3 +157,10 @@ These are proposed Session 03 verification conventions. Project-wide triage prio
 The static documentation audit was extended beyond heading-only checks. A syntax-based scan of all 18 registered deliverables recognized 356 ID-marker occurrences across headings, table first cells and structured list items, representing 293 distinct ID strings. It expanded 111 range expressions while preserving each source family's digit width; every expanded member had a matching marker somewhere in the package.
 
 This does not establish 293 authoritative definitions or prove unique ownership: repeated markers include index, traceability and crosswalk references. The audit explicitly records this limitation and recommends a family-aware registry separating canonical definition locations from references and aliases. No ID was renamed, retired or reassigned. The updated static audit remains PROPOSED and does not claim semantic, CI, runtime or specialist acceptance.
+
+
+## 1L. Referee scenario range reconciliation
+
+Cross-document review found and corrected two stale ranges in the Referee Decision & Acceptance rule-coverage table: RULE-013 now includes SUB-009, and RULE-015 now includes VAR-011..013. The supplemental VAR cases are explicitly distinguished from the base VAR family and remain subject to competition-option/effective-date applicability. The Detailed Match Rules Acceptance total was independently recounted as 75 unique scenario headings and remains unchanged.
+
+This is a documentation/traceability correction only. It does not approve competition policy, activate optional laws, or claim scenario execution or acceptance. The detailed audit is recorded in S03-DOC-011 §8E.
