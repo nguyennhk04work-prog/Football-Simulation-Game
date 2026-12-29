@@ -164,3 +164,10 @@ This does not establish 293 authoritative definitions or prove unique ownership:
 Cross-document review found and corrected two stale ranges in the Referee Decision & Acceptance rule-coverage table: RULE-013 now includes SUB-009, and RULE-015 now includes VAR-011..013. The supplemental VAR cases are explicitly distinguished from the base VAR family and remain subject to competition-option/effective-date applicability. The Detailed Match Rules Acceptance total was independently recounted as 75 unique scenario headings and remains unchanged.
 
 This is a documentation/traceability correction only. It does not approve competition policy, activate optional laws, or claim scenario execution or acceptance. The detailed audit is recorded in S03-DOC-011 §8E.
+
+
+## 1M. Assertion observability and verdict-completeness gate
+
+A static review of the fixture standard and representative EDI/EVT/XSYS/state-transition suites found that expected/forbidden outcomes and evidence categories are generally present, but individual assertions do not consistently state separately evaluable PASS, FAIL, BLOCKED and INCONCLUSIVE conditions or a concrete observation path. S03-DOC-013 §6A now proposes a per-assertion completeness gate and conjunctive scenario verdict rules.
+
+This closes an independent documentation gap at the standard level only. A full row-by-row audit of all scenario assertions remains open; no case is thereby certified complete or executed. Concrete observation paths remain subject to Session 02/04/05/07 owner contracts. The detailed static finding and limitations are recorded in S03-DOC-011 §8F.
