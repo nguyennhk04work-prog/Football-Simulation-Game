@@ -570,14 +570,14 @@ Do not hard-code these as universal constants in the Match Rules engine.
 - **PASS:** Next period begins with the correct roster.
 
 ### SUB-006 — Time-limited exit protocol
-- **Setup:** Ruleset enables the 2026/27 ten-second player-exit protocol.
-- **World State:** Substitution signal is issued; outgoing player exit is tracked.
-- **Evidence:** Signal time, exit time and restart/clock state.
-- **Events:** Substitution signal → exit timer → exit or timeout → substitute-entry eligibility evaluation.
-- **Expected:** Apply the protocol and its delayed-entry consequence only when effective and enabled.
-- **Forbidden:** Universal timer without ruleset/version gating.
-- **Telemetry:** Rule version, timer, exit, entry eligibility.
-- **PASS:** Correct result for enabled and disabled configurations.
+- **Setup:** The 2026/27 Law 3 protocol is effective for this competition; a substitution signal is issued.
+- **World State:** Outgoing player exit, incoming substitute and running match clock are tracked.
+- **Evidence:** Signal/board time, exit time, boundary location, safety/injury exception and restart time.
+- **Events:** Substitution signal → ten-second exit window → exit or timeout → restart → one-minute running-clock interval → first eligible stoppage/entry authorization.
+- **Expected:** Outgoing player must leave as quickly as possible even after timeout; substitute cannot enter until the first stoppage after one minute of running time has elapsed following the restart and the referee signals. The substitution cannot be cancelled or the substitute changed. Apply the stated injury/safety exceptions and allow entry if the player is already very close to/crossing the boundary as countdown ends.
+- **Forbidden:** Allowing substitute entry immediately after timeout; cancelling/changing the substitution; applying timeout despite a recognized exception; using wall-clock time.
+- **Telemetry:** Ruleset/effective date, signal, countdown, exit location/time, exception, running-clock interval, restart and entry signal.
+- **PASS:** All protocol consequences and exceptions are reproduced exactly; no unauthorized roster mutation.
 
 ### SUB-007 — Substitute enters before outgoing player leaves
 - **Setup:** Incoming player attempts entry before required exit/authorization.
@@ -598,6 +598,16 @@ Do not hard-code these as universal constants in the Match Rules engine.
 - **Forbidden:** Double-counting a substitution or losing the outgoing player's status.
 - **Telemetry:** Lifecycle state, request ID, final roster.
 - **PASS:** One consistent terminal outcome and replayable history.
+
+### SUB-009 — Off-field treatment and assessment protocol
+- **Setup:** Under the 2026/27 protocol, a player receives an on-field injury assessment, or an injury causes play to be stopped.
+- **World State:** Injured player, team roster, stoppage and restart are authoritative.
+- **Evidence:** Assessment/stop reason, player identity, restart time and running match clock.
+- **Events:** InjuryAssessment/PlayStoppedForInjury → player required to leave field → restart → one-minute running-clock restriction → re-entry eligibility evaluation.
+- **Expected:** Player leaves the field and remains off for one minute of running time after play restarts, subject to the exact protocol and applicable exceptions. Track this separately from a substitution; do not silently remove the player from roster or count a substitution.
+- **Forbidden:** Using wall-clock time; allowing early return; treating temporary off-field status as a completed substitution or permanent unavailability.
+- **Telemetry:** Injury incident, assessment flag, exit, restart, running-clock interval, re-entry authorization.
+- **PASS:** Player availability and re-entry state follow the protocol without corrupting substitution counts or active roster history.
 
 ## 10. Match suspension and abandonment — RULE-014
 
@@ -834,7 +844,7 @@ Do not claim a scenario PASS from a manually observed animation or a screenshot 
 | Abandonment | ABN-001–006 | 6 |
 | Referee Positioning | REF-POS-001–006 | 6 |
 | Advantage | ADV-001–006 | 6 |
-| **Total expanded in this draft** |  | **71** |
+| **Total expanded in this draft** |  | **73** |
 
 This supplements the earlier OFF/FOU/GOAL/PEN/VAR scenario sets. It does not mean all 16 rule groups are fully accepted; implementation, boundary coverage, interaction execution and replay evidence remain pending.
 
@@ -846,7 +856,7 @@ Relevant source notes:
 - Law 7: periods, half-time and allowance for time lost.
 - Law 3: player eligibility, minimum players and competition-defined substitution limits/opportunities.
 - Law 8: kick-off and restarts.
-- 2026/27 change notes include competition-dependent options/protocols affecting substitutions, throw-in/goal-kick delays, advantage and VAR scope.
+- 2026/27 changes effective from 1 July 2026 (or earlier where competitions choose to implement) include the five-second throw-in/goal-kick countdown, time-limited substitution exit, off-field injury assessment, and VAR scope changes. The incorrectly awarded corner review is explicitly a competition option and must be completed immediately without delaying the restart. The substitution exit protocol includes stated injury/safety exceptions and a one-minute running-clock delay before substitute entry after timeout.
 
 Official references:
 - IFAB Laws of the Game documents: https://theifab.com/laws-of-the-game-documents/
@@ -854,6 +864,9 @@ Official references:
 - IFAB 2026/27 Law 7 text: https://downloads.theifab.com/downloads/laws-of-the-game-202627-single-pages?l=en#page=93
 - IFAB 2026/27 Law 3 text: https://downloads.theifab.com/downloads/laws-of-the-game-202627-single-pages?l=en#page=59
 - IFAB 2026/27 Law 8 text: https://downloads.theifab.com/downloads/laws-of-the-game-202627-single-pages?l=en#page=97
+- IFAB time-limited substitution protocol: https://theifab.com/laws/latest/time-limited-substitution-protocol/
+- IFAB off-field treatment and assessment protocol: https://theifab.com/laws/latest/off-field-treatment-and-assessment-protocol/
+- IFAB throw-in and goal-kick countdown protocol: https://theifab.com/laws/latest/throw-in-and-goal-kick-countdown-protocol/
 
 The 2026/27 protocols must be gated by effective date, competition adoption and ruleset configuration. Do not assume every competition enables every optional protocol.
 
@@ -878,4 +891,4 @@ Explicit non-goals:
 
 ## 18. Status
 
-All 71 scenarios in this document are **PROPOSED test definitions**. They have not been implemented or executed. Rule interpretation must be reviewed against the target competition ruleset and Session 04's provenance model. Cross-session contracts remain subject to Session 02/04/05/07 review and Session 01 approval.
+All 73 scenarios in this document are **PROPOSED test definitions**. They have not been implemented or executed. Rule interpretation must be reviewed against the target competition ruleset and Session 04's provenance model. Cross-session contracts remain subject to Session 02/04/05/07 review and Session 01 approval.
