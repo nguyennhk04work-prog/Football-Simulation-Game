@@ -26,7 +26,9 @@ void validateConfig(const MatchRuntimeConfig& config) {
         !std::isfinite(config.possession.firstTouchVelocityRetention) ||
         config.possession.firstTouchVelocityRetention < 0.0 ||
         config.possession.firstTouchVelocityRetention > 1.0 ||
-        !std::isfinite(config.possession.ballMass) || config.possession.ballMass <= 0.0) {
+        !std::isfinite(config.possession.ballMass) || config.possession.ballMass <= 0.0 ||
+        !std::isfinite(config.possession.reacquisitionCooldownSeconds) ||
+        config.possession.reacquisitionCooldownSeconds < 0.0) {
         throw std::invalid_argument("match runtime configuration is invalid");
     }
 }
@@ -232,7 +234,9 @@ MatchAdvanceResult advanceMatch(
             result.state.ball.sphere.center,
             result.state.ball.velocity,
             controlPlayers,
-            possessionConfig
+            possessionConfig,
+            result.state.timeSeconds + config.fixedStepSeconds,
+            false
         });
         result.state.possession = possession.state;
         result.state.ball.velocity = possession.ballVelocity;

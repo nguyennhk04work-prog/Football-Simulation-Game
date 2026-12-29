@@ -27,7 +27,10 @@ BallPossessionResult updateBallPossession(const BallPossessionInput& input) {
         !std::isfinite(config.firstTouchVelocityRetention) ||
         config.firstTouchVelocityRetention < 0.0 ||
         config.firstTouchVelocityRetention > 1.0 ||
-        !std::isfinite(config.ballMass) || config.ballMass <= 0.0) {
+        !std::isfinite(config.ballMass) || config.ballMass <= 0.0 ||
+        !std::isfinite(config.reacquisitionCooldownSeconds) ||
+        config.reacquisitionCooldownSeconds < 0.0 ||
+        !std::isfinite(input.simulationTimeSeconds) || input.simulationTimeSeconds < 0.0) {
         throw std::invalid_argument("ball possession input or configuration is invalid");
     }
 
@@ -37,6 +40,15 @@ BallPossessionResult updateBallPossession(const BallPossessionInput& input) {
             !player.velocity.isFinite() || !ids.insert(player.id).second) {
             throw std::invalid_argument("ball control player data is invalid");
         }
+    }
+
+    if (input.state.lastReleaseTimeSeconds.has_value() !=
+            input.state.recentlyReleasedPlayerId.has_value() ||
+        (input.state.lastReleaseTimeSeconds &&
+         (!std::isfinite(*input.state.lastReleaseTimeSeconds) ||
+          *input.state.lastReleaseTimeSeconds < 0.0 ||
+          *input.state.lastReleaseTimeSeconds > input.simulationTimeSeconds))) {
+        throw std::invalid_argument("possession release history is invalid");
     }
 
     BallPossessionResult result{};
@@ -53,18 +65,27 @@ BallPossessionResult updateBallPossession(const BallPossessionInput& input) {
         if (owner == input.players.end()) {
             throw std::invalid_argument("possession owner is not present in the player set");
         }
-        if (distanceSquared(owner->position, input.ballPosition) <=
+        if (!input.releaseRequested && distanceSquared(owner->position, input.ballPosition) <=
             config.retentionRadius * config.retentionRadius) {
             return result;
         }
         result.state.playerId.reset();
         result.currentPlayerId.reset();
+        result.state.recentlyReleasedPlayerId = *input.state.playerId;
+        result.state.lastReleaseTimeSeconds = input.simulationTimeSeconds;
         result.event = PossessionEventType::Released;
     }
 
     const BallControlPlayer* nearest = nullptr;
     double nearestDistanceSquared = config.acquisitionRadius * config.acquisitionRadius;
     for (const auto& player : input.players) {
+        const bool cooldownActive = result.state.recentlyReleasedPlayerId == player.id &&
+            result.state.lastReleaseTimeSeconds &&
+            input.simulationTimeSeconds - *result.state.lastReleaseTimeSeconds <
+                config.reacquisitionCooldownSeconds;
+        if (cooldownActive) {
+            continue;
+        }
         const double distance = distanceSquared(player.position, input.ballPosition);
         if (distance > nearestDistanceSquared) {
             continue;
