@@ -8056,3 +8056,9 @@ A new inventory report was committed to the Project Control branch. No PR was me
 - **PR #135** merged into the current Project Control branch (not main): `d2d8b76e14b6f7bc0c50df33f0fbc44b824cf399`. It preserves the exact Session 07 design-review handoff on the up-to-date Project Control branch.
 - **PR #129** closed as superseded; comment `8178564949`. Its exact handoff document is preserved through #135. Design proposals remain proposals; Unreal HOLD remains active.
 - **PR #32** remains under separate content-level review. Its 2026-12-23 source-of-truth/continuity snapshot is stale and not merged; do not merge it wholesale or silently treat its proposed DOC-095..098 as approved. The current Master Handoff and current GitHub evidence remain controlling.
+
+
+### 286.7 Legacy PR #32 disposition
+- PR #32 closed unmerged as superseded after reviewing all eight changed files; closing comment `8178583759`.
+- The PR was a 2026-12-23 snapshot with stale repository counts/SHAs and a proposed DOC-095..098 continuity process that predates the Project Owner's current delegation. Wholesale merge would reintroduce stale state and conflicting approval workflow.
+- Original PR branch/history is retained; DOC-095..098 are not promoted to approved status. Current QLDA, approved decision register, Project Control Master Handoff and current GitHub state remain authoritative.
