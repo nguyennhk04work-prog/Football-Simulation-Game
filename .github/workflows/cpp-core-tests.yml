@@ -51,6 +51,9 @@ jobs:
       - name: Build (MSVC)
         if: matrix.compiler == 'cl'
         run: cmake --build build --config Release --parallel 2
+      - name: Run diagnostic MatchRuntime benchmark
+        if: matrix.compiler == 'g++'
+        run: ./build/match_runtime_benchmark
       - name: Test (GCC/Clang)
         if: matrix.compiler != 'cl'
         run: ctest --test-dir build --output-on-failure
