@@ -87,6 +87,23 @@ class ArtworkCatalogTests(unittest.TestCase):
             self.assertIn("revision must be a positive integer", catalog["errors"][0]["error"])
 
 
+    def test_catalog_rejects_metadata_symlink_outside_asset_root(self):
+        with tempfile.TemporaryDirectory() as outside_tmp, tempfile.TemporaryDirectory() as root_tmp:
+            root = Path(root_tmp)
+            outside = Path(outside_tmp) / "metadata.json"
+            self.write_asset(Path(outside_tmp), "external-asset", "player-outside")
+            outside = Path(outside_tmp) / "inbox" / "external-asset" / "metadata.json"
+            link_dir = root / "inbox" / "linked"
+            link_dir.mkdir(parents=True)
+            try:
+                (link_dir / "metadata.json").symlink_to(outside)
+            except (OSError, NotImplementedError):
+                self.skipTest("symlinks are not available on this platform")
+            catalog = CATALOG.build_catalog(root)
+            self.assertEqual(catalog["assetCount"], 0)
+            self.assertEqual(catalog["errorCount"], 1)
+            self.assertIn("metadata path escapes asset root", catalog["errors"][0]["error"])
+
     def test_catalog_rejects_non_string_status_and_subject_fields(self):
         cases = [
             ("status", ["approved_for_prototype"], "status must be a string"),

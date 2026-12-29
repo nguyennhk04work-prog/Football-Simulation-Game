@@ -13,7 +13,10 @@ def build_catalog(asset_root):
     records, errors, seen = [], [], {}
     for metadata_path in sorted(root.rglob("metadata.json")):
         try:
-            data = json.loads(metadata_path.read_text(encoding="utf-8"))
+            resolved_metadata = metadata_path.resolve()
+            if resolved_metadata != root and root not in resolved_metadata.parents:
+                raise ValueError("metadata path escapes asset root")
+            data = json.loads(resolved_metadata.read_text(encoding="utf-8"))
             asset_id = data["assetId"]
             if not isinstance(asset_id, str) or not asset_id:
                 raise ValueError("assetId must be a non-empty string")
