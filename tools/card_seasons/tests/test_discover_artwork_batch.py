@@ -37,5 +37,27 @@ class ArtworkBatchTests(unittest.TestCase):
             self.assertEqual(result["results"][2]["error"], "target must be a JSON object")
 
 
+    def test_invalid_subject_type_is_reported_and_batch_continues(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            result = BATCH.run_batch([
+                {"subjectName": "A", "subjectId": "a", "moment": "final", "subjectType": ["player"]},
+                {"subjectName": "B", "subjectId": "b", "moment": "final"}
+            ], Path(tmp), providers=())
+            self.assertEqual(result["failedCount"], 1)
+            self.assertEqual(result["completedCount"], 1)
+            self.assertIn("subjectType", result["results"][0]["error"])
+
+    def test_each_batch_report_is_written_to_a_unique_file(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            first = BATCH.write_batch_report(Path(tmp), {"run": 1})
+            second = BATCH.write_batch_report(Path(tmp), {"run": 2})
+            self.assertNotEqual(first, second)
+            self.assertTrue(first.is_file())
+            self.assertTrue(second.is_file())
+            import json
+            self.assertEqual(json.loads(first.read_text())["run"], 1)
+            self.assertEqual(json.loads(second.read_text())["run"], 2)
+
+
 if __name__ == "__main__":
     unittest.main()
