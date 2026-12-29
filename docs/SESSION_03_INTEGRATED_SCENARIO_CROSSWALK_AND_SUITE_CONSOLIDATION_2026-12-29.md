@@ -29,16 +29,16 @@ No existing deliverable is deleted or silently superseded. The consolidation rec
 |---|---|---|---|---|
 | XSYS-001 | Perception-limited pass; action intent vs executed action vs control | KNOW-01/02, AI-01, STATE-02/03 | EDI-001/002 | S02-S03-01/02/03/05/16/17 |
 | XSYS-002 | Interception, tackle/contact and foul are distinct | STATE-02/03, REF-01/02 | EDI-001/003/010 | S02-S03-03/04/09/12/18 |
-| XSYS-003 | Offside reference moment vs delayed involvement | STATE-07, REF-01/02, EVT-02 | EDI-003/009 | S02-S03-06/09/12/16 |
-| XSYS-004 | Advantage and uncertain possession; preserve foul lineage | STATE-03/05, REF-01/02, EVT-02 | EDI-003/007 | S02-S03-03/04/06/11/12 |
+| XSYS-003 | Offside reference moment vs delayed involvement | STATE-07, REF-01/02, EINT-02 | EDI-003/009 | S02-S03-06/09/12/16 |
+| XSYS-004 | Advantage and uncertain possession; preserve foul lineage | STATE-03/05, REF-01/02, EINT-02 | EDI-003/007 | S02-S03-03/04/06/11/12 |
 | XSYS-005 | Pressing communication, action execution and transition after recovery | KNOW-01/02, AI-01, STATE-03 | EDI-001/004 | S02-S03-02/03/05/07/16 |
 | XSYS-006 | Goalkeeper claim, contact evidence and control determination | STATE-02/03, REF-01/02 | EDI-001/003 | S02-S03-03/04/09/16/18 |
-| XSYS-007 | Goal candidate vs confirmation and single score mutation | STATE-01/04, REF-01/02, EVT-01 | EDI-001/002/003 | S02-S03-03/04/06/08/12/18 |
-| XSYS-008 | Prior offence invalidates goal candidate; correct restart/score | STATE-01/04/05/07, REF-01/02, EVT-02 | EDI-003/007/009 | S02-S03-03/04/06/09/11/12 |
+| XSYS-007 | Goal candidate vs confirmation and single score mutation | STATE-01/04, REF-01/02, EINT-01 | EDI-001/002/003 | S02-S03-03/04/06/08/12/18 |
+| XSYS-008 | Prior offence invalidates goal candidate; correct restart/score | STATE-01/04/05/07, REF-01/02, EINT-02 | EDI-003/007/009 | S02-S03-03/04/06/09/11/12 |
 | XSYS-009 | Penalty, encroachment, outcome and retake | STATE-01/05/06/07, REF-01/02 | EDI-001/002/009/010 | S02-S03-03/04/07/08/12/18 |
-| XSYS-010 | Authorized VAR correction after consumer publication | STATE-01/04/05, EVT-01/02, PRES-01, REP-01 | EDI-007/008/012 | S02-S03-06/08/10/11/13/14/15 |
+| XSYS-010 | Authorized VAR correction after consumer publication | STATE-01/04/05, EINT-01/02, PRES-01, REP-01 | EDI-007/008/012 | S02-S03-06/08/10/11/13/14/15 |
 | XSYS-011 | Period boundary and active incident/restart | STATE-01/05/07, REF-01/02 | EDI-009/010 | S02-S03-07/09/12/14 |
-| XSYS-012 | Replay and presentation resync after corrected restart | STATE-01/05/07, EVT-02, PRES-01, REP-01 | EDI-004/005/006/007/008/011/012 | S02-S03-06/07/10/11/13/14/15/18 |
+| XSYS-012 | Replay and presentation resync after corrected restart | STATE-01/05/07, EINT-02, PRES-01, REP-01 | EDI-004/005/006/007/008/011/012 | S02-S03-06/07/10/11/13/14/15/18 |
 
 Assertion IDs are drawn from the fixture standard and existing state traceability. This table is a proposed mapping, not proof that the implementation exposes these assertions.
 
