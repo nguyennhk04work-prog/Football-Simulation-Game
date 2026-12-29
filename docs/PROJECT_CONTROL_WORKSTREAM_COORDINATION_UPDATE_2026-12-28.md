@@ -367,3 +367,119 @@ These are time-stamped snapshots, not merge authorization. No specialist branch 
 ### 11.7 Verification boundary
 
 This addendum updates coordination records only. It does not approve specialist specifications, release blockers, schemas or interface contracts. Static test inventory is not execution; CI is not full-repository regression; source inspection is not production acceptance; design is not implementation. Unreal remains on HOLD and Career remains deferred.
+
+
+---
+
+## 12. Session 01 — cross-session dependency routing and integrated work plan (2026-12-29, UTC+7)
+
+**Purpose:** Replace weak inter-session communication with a single routed dependency ledger maintained by Session 01. Every request below is addressed to a provider session, states the exact response expected, names its consumers and defines closure evidence. This is coordination, not approval of any proposed domain contract.
+
+### 12.1 Operating rule
+
+1. Session 01 is the sole cross-session router. A session does not need to contact another session directly; it sends its request/evidence to Session 01, which records and forwards the relevant item in the provider's work package.
+2. Providers answer only within their domain authority. If a request needs another domain's decision, the provider must identify the decision owner and return the evidence/options rather than silently decide.
+3. Every answer must cite a repository path plus commit/PR/head or exact source revision. If no evidence exists, answer **NOT DEFINED / NOT VERIFIED** and identify the next evidence needed. Silence, plausible naming and static inventory are not confirmation.
+4. Session 01 records one canonical answer and broadcasts it to requester and affected consumers. Requesters acknowledge whether it unblocks their work; disagreement returns to Session 01 as a conflict item.
+5. No branch merge/rebase/cherry-pick/retarget, PR state change, main write, Unreal operation, physical schema freeze or owner-reserved policy decision is implied.
+
+### 12.2 Complete routed dependency matrix
+
+| ID | Requester → Provider | Exact question / required provider output | Downstream consumers | Priority / current state |
+|---|---|---|---|---|
+| X-01 | 03 → 02 | Answer all 19 S03 integration questions individually: authoritative state/event ownership; event taxonomy; lifecycle/finality; clock and ordering; replay; correction; failure semantics; idempotency; testability. For each: owner, producer/consumer, invariant, evidence, unresolved fields. | 03, 07, 04, 01 | P0 / OPEN |
+| X-02 | 02 → 03 | Supply authoritative match-domain vocabulary and lifecycle: MatchState, SimulationEvent, MatchDomainEvent, MatchResult, provisional/final/corrected/voided semantics; identify which are domain-owned vs architecture-owned. | 02, 07, 04, 01 | P0 / OPEN |
+| X-03 | 03 → 04 | Confirm governing IFAB Laws edition, publication/source, effective date, competition rules/options, permitted modifications and VAR applicability by competition. Distinguish source-backed rules from game/product policy. | 03, 01, 07 | P0 / OPEN |
+| X-04 | 04 → 03 | Return the source/effective-date/competition configuration evidence needed to make the Match Rules matrix applicable; list any rule whose applicability cannot be confirmed. | 03, 01 | P0 / OPEN |
+| X-05 | 03 → 05 | Define Player DNA field semantics, missingness states, provenance, temporal scope and the stage(s) of AI consumption; cite canonical taxonomy and explicitly leave undefined child fields open. | 03, 02, 04, 07 | P1 / OPEN |
+| X-06 | 05 → 03 | Confirm what Player DNA/profile data can be consumed by perception, tactical decision and match simulation; separate descriptive profile from authoritative in-match attributes and prohibit invented values. | 03, 02 | P1 / OPEN |
+| X-07 | 04 → 05 | Provide source provenance/claim model, source-quality and correction lineage requirements; identify what evidence is required to bind external player/manager identifiers to a PSCIS identity. | 05, 02 | P0 / OPEN |
+| X-08 | 05 → 04 | Provide canonical identity layers, crosswalk/adjudication states, seasonal profile ownership and unresolved merge policy; specify which identity facts can be published and which require human review. | 04, 02, 03, 07 | P0 / OPEN |
+| X-09 | 04 → 02 | Define UFDIS-to-domain publication boundary: candidate/reviewed/finalized run, provenance, revision, correction/invalidation, snapshot and publication events; identify architecture-owned persistence/transaction guarantees. | 04, 05, 01 | P0 / OPEN |
+| X-10 | 02 → 04 | Return architecture constraints for ingestion/publication, atomicity, retries, idempotency, event delivery and failure recovery; do not select UFDIS policy or assert unverified capabilities. | 04, 05 | P0 / OPEN |
+| X-11 | 05 → 02 | Confirm entity ownership, stable identifiers, reference semantics, version/revision boundaries, save/load ownership and migration constraints for player/manager/season-profile data. | 05, 04, 03, 07 | P0 / OPEN |
+| X-12 | 02 → 05 | Return architecture boundary and persistence constraints that the PSCIS logical model must respect; mark unresolved Save ownership and migration decisions explicitly. | 05, 04 | P0 / OPEN |
+| X-13 | 07 → 03 | Define authoritative match/referee event meaning, provisional/final/corrected lifecycle, cancellation/retraction and resynchronization behavior. Include which events may trigger irreversible presentation vs reversible cues. | 07, 02, 01 | P0 / OPEN |
+| X-14 | 07 → 02 | Define presentation-facing read models: event/state ownership, historical MatchState/revision retrieval, snapshot integrity, ordering/replay access and animation-context references. Separate confirmed contract from TBD. | 07, 03 | P0 / OPEN |
+| X-15 | 07 → 05 | Define stable Player Identity and profile-to-actor binding; cover substitutions, duplicate display names, missing identities and identity changes without using display name as key. | 07, 03, 04 | P1 / OPEN |
+| X-16 | 03 → 07 | State presentation requirements for referee/match events, event priority, stoppage/VAR/goal/correction scenarios and which semantics remain provisional until owner policy. | 07, 02 | P1 / OPEN |
+| X-17 | 05 → 07 | Provide the player/manager identity and profile reference required by presentation, including safe fallback when identity/profile is missing or ambiguous. | 07, 03 | P1 / OPEN |
+| X-18 | 01 → 07 | Supply owner-approved performance targets, target platforms and build assumptions only when available; until then no numeric acceptance thresholds may be invented. | 07, 02, 03 | P1 / OWNER INPUT REQUIRED |
+| X-19 | 01 → 02/03/04/05/07 | For each owner-reserved decision, return recommendation, options, consequences, domain evidence and exact decision authority. Session 01 packages options for owner; specialists do not self-approve. | All | P0/P1 / OPEN |
+| X-20 | 04 + 02 + 05 → 01 | Jointly prepare PSCIS publication/identity adjudication decision brief: candidate vs canonical, human review, conflict resolution, correction invalidation and audit trail. | All data consumers | P0 / OWNER REVIEW |
+| X-21 | 04 + 02 → 01 | Evidence plan and test-environment prerequisites for RB-01 backup/restore, RB-02 migration/rollback and RB-03 RBAC. Separate test design, execution evidence and release decision. | 04, 02, owner | P0 / BLOCKED |
+| X-22 | 04 → 01/02/05 | Evidence-backed UFDIS coverage matrix: denominator definition, attribute/source completeness, temporal precision, pagination completeness and correction dependency invalidation. Reconcile 88 attributes / 74 uncovered / 0 of 88 empirical validation against exact baseline/revision. | 02, 05, 01 | P1 / OPEN |
+| X-23 | 05 → 01 | Read-only audit report for rendition staging/recovery and filesystem/path/symlink safety: source/test references, concrete failure cases, CI evidence at exact head, gaps and bounded proposed changes. | 02, 07, owner | P1 / OPEN |
+| X-24 | 05 + 01 → owner | Artwork catalog-to-rendition-manifest linkage and approval semantics: identity, rights, revision, source, approval, production activation and rollback. Keep unresolved until owner decision. | 05, 07 | P1 / OWNER REVIEW |
+| X-25 | 02 → 01 + domain owners | DEC-02-01..14 decision register: exact statement, domain owner, affected sessions, dependencies, options, evidence and approval authority; explicitly flag DEC-02-01 Save ownership, DEC-02-02 WorldStep/MatchState atomicity and DEC-02-03 MatchResult correction as blocked. | 02, 03, 04, 05, 07 | P0 / PROPOSED |
+| X-26 | 07 → 01 | Complete camera/presentation design against Master Handoff §214: modes/use cases, follow/target selection and target loss, framing, transitions/interruption/blending/ownership, event response, spectator/broadcast, replay/live arbitration, degraded/fallback, diagnostics, acceptance scenarios and evidence. | 02, 03, owner | P1 / INCOMPLETE |
+| X-27 | 03 + 04 → 01/owner | VAR and abandonment/result-disposition decision brief: ruleset applicability evidence from 04; referee/game-state consequences from 03; game-level product options and competition-specific differences. | 02, 07, all | P0 / OWNER DECISION |
+| X-28 | 02 + 03 + 07 → 01 | Reconcile authoritative simulation, Match Domain Event and Presentation projection boundaries; specify correction/finality propagation and failure isolation. | 04, 05, all | P0 / OPEN |
+
+### 12.3 Session-by-session execution packets
+
+**Session 02 — architecture integrator**
+- First return X-01/X-10/X-11/X-14/X-25/X-28 as one evidence-backed architecture response matrix.
+- For every interface state producer, consumer, ownership, version/revision, invariants, ordering/finality, failure behavior and unresolved fields.
+- Must not settle Save ownership, WorldStep/MatchState atomicity or MatchResult correction without the proper owner/domain evidence.
+- Deliverable closes only when each question has a cited answer or explicit NOT DEFINED plus named decision owner.
+
+**Session 03 — match-domain authority**
+- First return X-02/X-03/X-05/X-13/X-27 and answer X-01 where it owns domain semantics.
+- Separate football-law facts, competition-specific configuration and game-level product policy.
+- Specify what presentation may safely consume before finality and how correction/retraction is represented.
+- Deliverable closes only when ruleset applicability and domain semantics are traceable; static scenario counts remain inventory, not execution.
+
+**Session 04 — data intelligence authority**
+- First return X-03/X-07/X-09/X-21/X-22 and participate in X-20/X-27.
+- Provide exact source/effective-date evidence, data lineage and publication-state semantics; identify unknowns rather than filling gaps.
+- RB-01..RB-03 remain blocked until approved environment and actual representative execution evidence exist. RB-04..RB-10 remain proposals until reviewed.
+- Deliverable closes only when coverage denominator and evidence status are reproducible from a named baseline.
+
+**Session 05 — player identity/profile authority**
+- First return X-05/X-08/X-11/X-15/X-17/X-23/X-24 and participate in X-20.
+- Keep external IDs, canonical identity, seasonal profile, Player DNA and presentation actor binding distinct.
+- Continue only bounded read-only rendition/filesystem audits while catalog-manifest and artwork approval semantics remain owner-reserved.
+- Deliverable closes only when identity/profile semantics and audit evidence are cited; no invented ratings or automatic identity merges.
+
+**Session 07 — presentation specialist**
+- First return X-13/X-14/X-15/X-16/X-17/X-18/X-26/X-28.
+- Complete design-only camera package and define reversible vs irreversible presentation reactions to provisional/final/corrected events.
+- Technical HOLD remains absolute: no Pull, Build, Play, runtime, local source/project/Engine/config, plugin, VSS or staging operations until explicit owner resume.
+- Deliverable closes at design/review level only; no Unreal build/runtime/acceptance claim.
+
+**Session 01 — router and integrator**
+- Maintain this matrix and the five canonical registers; send only relevant request packets to each session.
+- Consolidate provider responses into one canonical answer per dependency, broadcast to all affected consumers and record acknowledgement/blocker.
+- Prepare owner decision briefs for X-19/X-20/X-24/X-27 and unresolved architecture decisions; do not decide them.
+- Continue independent documentation/evidence audits without crossing specialist ownership or the technical HOLD.
+
+### 12.4 Integrated order and dependency gates
+
+1. **Foundation (P0):** X-01/X-02/X-09/X-10/X-11/X-12/X-25/X-28 — establish architecture, domain ownership, persistence/publication and match-event boundaries.
+2. **Football and identity semantics (P0/P1):** X-03/X-04/X-05/X-06/X-07/X-08 — ruleset applicability, Player DNA and identity/provenance semantics.
+3. **Presentation consumer contract (P0/P1):** X-13/X-14/X-15/X-16/X-17/X-26 — presentation reads authoritative data without changing match outcomes.
+4. **Data quality and operational assurance (P0/P1):** X-20/X-21/X-22/X-23/X-24 — publication, identity adjudication, recovery/security evidence and artwork lifecycle decisions.
+5. **Owner policy decisions:** X-18/X-19/X-27 — performance budgets, VAR, abandonment/result disposition and other reserved policy decisions.
+
+A later stage may proceed conceptually where safe, but no downstream contract is frozen while its upstream authority is unresolved. The order is a triage sequence, not a blanket stop-work instruction.
+
+### 12.5 Closure format and status
+
+Every routed item must close with:
+- provider response and exact source revision;
+- status: VERIFIED / PROVISIONAL / BLOCKED / PROPOSED / APPROVED;
+- consumer impact and any changed assumptions;
+- requester acknowledgement or a named unresolved conflict;
+- next action and decision owner where applicable.
+
+**No response is not a pass.** If a provider cannot answer, Session 01 records NOT DEFINED, preserves a safe provisional boundary and routes the decision to the correct authority. Session 01 does not fabricate an answer to compensate for communication gaps.
+
+### 12.6 Current global guardrails
+
+- Specialist PRs and stacked branches remain separate; no merge/rebase/cherry-pick/retarget or PR state change without explicit owner approval.
+- main remains protected.
+- Unreal technical HOLD remains in force; no technical test or source/project/Engine change.
+- Career remains DEFERRED.
+- No proposed interface, release blocker, rules policy, identity merge, artwork approval or performance threshold becomes APPROVED through this routing document.
+- Master Handoff remains the canonical project continuity record; this document is the operational dependency router.
