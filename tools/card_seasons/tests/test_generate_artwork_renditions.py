@@ -106,5 +106,30 @@ class ArtworkRenditionTests(unittest.TestCase):
                 RENDITIONS.generate(metadata, root)
 
 
+    def test_rerun_refuses_to_overwrite_existing_renditions_and_manifest(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            _, metadata = self.make_asset(root)
+            first = RENDITIONS.generate(metadata, root)
+            existing = [root / "renditions" / item["path"] for item in first["renditions"]]
+            manifest_path = root / "renditions" / "player-test-001" / "revision-1" / "rendition_manifest.json"
+            before = [path.read_bytes() for path in existing]
+            manifest_before = manifest_path.read_bytes()
+            with self.assertRaisesRegex(FileExistsError, "refusing to overwrite"):
+                RENDITIONS.generate(metadata, root)
+            self.assertEqual([path.read_bytes() for path in existing], before)
+            self.assertEqual(manifest_path.read_bytes(), manifest_before)
+
+    def test_rejects_asset_id_path_traversal(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            _, metadata = self.make_asset(root)
+            data = json.loads(metadata.read_text())
+            data["assetId"] = "../outside"
+            metadata.write_text(json.dumps(data))
+            with self.assertRaisesRegex(ValueError, "safe path component"):
+                RENDITIONS.generate(metadata, root)
+
+
 if __name__ == "__main__":
     unittest.main()
