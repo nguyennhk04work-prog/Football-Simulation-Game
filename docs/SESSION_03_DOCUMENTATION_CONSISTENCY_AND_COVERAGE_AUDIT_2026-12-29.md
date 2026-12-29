@@ -4,7 +4,7 @@
 - Status: PROPOSED — STATIC DOCUMENT REVIEW
 - Compared branch: `docs/session-03-referee-specification-draft-20261229`
 - Canonical comparison base: `docs/project-control-master-handoff-20261226`
-- Scope: sixteen Session 03 Markdown deliverables present on the draft branch at the latest incremental audit.
+- Scope: seventeen Session 03 Markdown deliverables present on the draft branch at the latest incremental audit.
 - Method: fetch current branch files, inspect headings/tables/status language, compare scenario IDs and cross-references. No source code, build or runtime execution.
 
 ## 1. Executive result
@@ -76,11 +76,11 @@ Static ID checks do not prove that scenario setup, expected outcomes or assertio
 A fresh comparison against `docs/project-control-master-handoff-20261226` reports:
 - Status: DIVERGED.
 - Ahead/behind counts are intentionally not frozen in this document; re-run the comparison immediately before any PR/merge.
-- Session 03 files in the comparison: sixteen at the latest audit; refresh this value after subsequent commits.
+- Session 03 files in the comparison: seventeen at the latest audit; refresh this value after subsequent commits.
 
 The comparison does not authorize merge. Before any PR/merge:
 1. Refresh the latest canonical branch.
-2. Rebase or cherry-pick the sixteen Session 03 documents onto that base in a controlled review branch.
+2. Rebase or cherry-pick the seventeen Session 03 documents onto that base in a controlled review branch.
 3. Re-fetch and compare all inherited source baselines.
 4. Re-run static ID, reference, section and cross-document checks.
 5. Obtain Session 01 review and required specialist-owner approvals.
@@ -116,7 +116,7 @@ Must not be finalized independently:
 PROPOSED — STATIC DOCUMENTATION AUDIT ONLY. It is not specialist approval, code review, CI, build, runtime, rules certification or production acceptance.
 
 
-## 8. Incremental audit — S03-DOC-013..015
+## 8. Incremental audit — S03-DOC-013..017
 
 The branch now includes three related but distinct deliverables: S03-DOC-013 defines fixture/evidence structure and a reusable assertion catalogue; S03-DOC-014 defines EDI-001..012 for duplicate, delayed, reordered, stale, concurrent and corrected delivery/replay; S03-DOC-015 adds before/after state assertions and EVT-001..012 as integrated acceptance scenarios. Their overlapping coverage is intentional at this draft stage and should be consolidated after Session 02/07 contract review.
 
@@ -128,4 +128,4 @@ Static checks applied to these materials:
 - No physical event schema, transport guarantee, total ordering, retry policy, clock representation, numeric threshold or engine implementation is frozen.
 - All new tests are PROPOSED / NOT RUN; no implementation, CI, runtime or owner acceptance is claimed.
 
-S03-DOC-016 adds a Session 02 Integration Contract Review Checklist with 19 sourced-response questions; all remain UNRESOLVED. The index now registers sixteen deliverables. This is a static documentation update only; scenario execution and specialist contract reconciliation remain outstanding.
+S03-DOC-016 adds a Session 02 Integration Contract Review Checklist with 19 sourced-response questions; all remain UNRESOLVED. S03-DOC-017 adds the XSYS-to-assertion-to-contract crosswalk and documents EDI/EVT overlap. It recommends S03-DOC-013 as the fixture standard and S03-DOC-014 as the primary event-delivery suite, while retaining unique EVT overlays pending owner review. The index now registers seventeen deliverables. This is a static documentation update only; scenario execution and specialist contract reconciliation remain outstanding.
