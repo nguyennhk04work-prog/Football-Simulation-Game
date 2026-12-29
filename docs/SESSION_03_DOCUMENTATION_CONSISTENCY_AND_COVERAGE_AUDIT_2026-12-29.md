@@ -4,7 +4,7 @@
 - Status: PROPOSED — STATIC DOCUMENT REVIEW
 - Compared branch: `docs/session-03-referee-specification-draft-20261229`
 - Canonical comparison base: `docs/project-control-master-handoff-20261226`
-- Scope: fifteen Session 03 Markdown deliverables present on the draft branch at the latest incremental audit.
+- Scope: sixteen Session 03 Markdown deliverables present on the draft branch at the latest incremental audit.
 - Method: fetch current branch files, inspect headings/tables/status language, compare scenario IDs and cross-references. No source code, build or runtime execution.
 
 ## 1. Executive result
@@ -76,11 +76,11 @@ Static ID checks do not prove that scenario setup, expected outcomes or assertio
 A fresh comparison against `docs/project-control-master-handoff-20261226` reports:
 - Status: DIVERGED.
 - Ahead/behind counts are intentionally not frozen in this document; re-run the comparison immediately before any PR/merge.
-- Session 03 files in the comparison: fifteen at the latest audit; refresh this value after subsequent commits.
+- Session 03 files in the comparison: sixteen at the latest audit; refresh this value after subsequent commits.
 
 The comparison does not authorize merge. Before any PR/merge:
 1. Refresh the latest canonical branch.
-2. Rebase or cherry-pick the fifteen Session 03 documents onto that base in a controlled review branch.
+2. Rebase or cherry-pick the sixteen Session 03 documents onto that base in a controlled review branch.
 3. Re-fetch and compare all inherited source baselines.
 4. Re-run static ID, reference, section and cross-document checks.
 5. Obtain Session 01 review and required specialist-owner approvals.
@@ -128,4 +128,4 @@ Static checks applied to these materials:
 - No physical event schema, transport guarantee, total ordering, retry policy, clock representation, numeric threshold or engine implementation is frozen.
 - All new tests are PROPOSED / NOT RUN; no implementation, CI, runtime or owner acceptance is claimed.
 
-The index now registers fifteen deliverables. This is a static documentation update only; scenario execution and specialist contract reconciliation remain outstanding.
+S03-DOC-016 adds a Session 02 Integration Contract Review Checklist with 19 sourced-response questions; all remain UNRESOLVED. The index now registers sixteen deliverables. This is a static documentation update only; scenario execution and specialist contract reconciliation remain outstanding.
