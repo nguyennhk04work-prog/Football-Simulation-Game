@@ -42,6 +42,7 @@ Provide one navigation and traceability point for Session 03 deliverables. This 
 | S03-DOC-016 | `SESSION_03_SESSION_02_INTEGRATION_CONTRACT_REVIEW_CHECKLIST_2026-12-29.md` | 19 owner-review questions plus sourced response/closure protocol for Session 02 state, event, clock, replay and testability contracts | PROPOSED |
 | S03-DOC-017 | `SESSION_03_INTEGRATED_SCENARIO_CROSSWALK_AND_SUITE_CONSOLIDATION_2026-12-29.md` | XSYS-to-assertion-to-contract crosswalk; EDI/EVT overlap analysis and proposed suite hierarchy | PROPOSED |
 | S03-DOC-018 | `SESSION_03_STATE_TRANSITION_ASSERTION_ORACLE_MATRIX_2026-12-29.md` | Before/after state-transition oracles, allowed/protected deltas, negative mutation catalogue and evidence requirements | PROPOSED |
+| S03-DOC-019 | `SESSION_03_IFAB_2026_27_SOURCE_TO_SCENARIO_CROSSWALK_2026-12-29.md` | Row-level IFAB 2026/27 Law/protocol mapping and applicability classification for all 75 Match Rules scenarios | PROPOSED |
 
 ## 4. Requirements traceability
 
@@ -153,3 +154,8 @@ The 13 amendment-specific assertions are supplemental to the 75-case Match Rules
 
 
 | Full 2026/27 amendments, including 28 April 2026 additional changes | LAW26-27-001..019 in Match Rules Detailed Acceptance §21 | PROPOSED / NOT RUN | Session 04 law provenance; Session 01 competition policy; Session 02 state/clock authority |
+
+
+## 10. IFAB 2026/27 source-to-scenario crosswalk
+
+S03-DOC-019 maps 75/75 Match Rules scenario IDs to their primary IFAB Law/protocol family and separates baseline law, referee discretion, competition configuration, official guidance, technology/VAR options and system-integrity checks. It corrects the default minimum-player framing to Law 3's seven-player baseline plus only permitted modifications/exceptions, and records the 2026/27 countdown, substitution, injury, referee-positioning and VAR applicability boundaries. The mapping is PROPOSED / NOT LEGAL APPROVAL / NOT RUN; Session 04 must confirm the selected competition ruleset and effective date.
