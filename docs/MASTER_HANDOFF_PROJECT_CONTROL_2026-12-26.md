@@ -7805,3 +7805,38 @@ This was a report-level reconciliation, not a synchronized full-source checkout.
 The audit confirms meaningful static/source-level safeguards but does not establish adversarial race resistance, power-loss recovery, cross-filesystem behavior, current-head CI success or production readiness. Owner review is required for metadata-root policy, filesystem threat model, catalog/rendition linkage and staging recovery requirements. All five PRs remain open draft; no branch/PR state, source code or main was changed. Unreal technical HOLD remains active.
 
 **Result:** bounded Session 05 source audit completed and fetch-back verified. Remaining items are explicitly separated into test design, contract decision and owner review rather than being mislabeled as defects or PASS.
+
+
+## 280. SESSION 01 — UFDIS T001–T029 EVIDENCE RECONCILIATION & RB-01..03 AUDIT (2026-12-29, UTC+7)
+
+**Deliverable:** `docs/SESSION_01_UFDIS_T001_T029_EVIDENCE_RECONCILIATION_2026-12-29.md`  
+**Commit:** `bca3f2a44dcc55132d49e519a83eafd54f576911`  
+**Fetch-back blob:** `6c27922d73718a3ef98ca811bf4bf0e82cdae05a`  
+**Status:** READ-ONLY evidence reconciliation; no UFDIS source changes.
+
+### 280.1 Exact-head CI evidence refreshed
+- PR #93 remains OPEN / DRAFT / NOT MERGED at refresh; head `c7aa72fbe5d3893296afd628ef154a4207f89d89`.
+- Workflow run `51747495987`, job `159972494867`, UFDIS Contract Validation, completed SUCCESS on that exact HEAD.
+- Job log confirms JSON Schema contract/fixture validation and UFDIS unit tests; terminal output: **Ran 216 tests in 7.480s — OK**.
+- This is actual scoped CI execution evidence, dated 2026-12-25, and supersedes a mere static test-method inventory for this exact head. It is not a fresh 2026-12-29 run, full-repository regression or operational acceptance.
+
+### 280.2 P0 blockers independently confirmed
+- **RB-01 backup/restore — BLOCKED:** SQLite persistence and immutable snapshot publication/reconciliation exist, and process-crash/restart tests exist. No coordinated SQLite + snapshot-store backup set, restore procedure, point-in-time consistency protocol or representative restore rehearsal is established. End-to-end recovery documentation explicitly limits scope to synthetic local fixtures, selected process crashes and single-host SQLite; not power-loss or device-failure validation.
+- **RB-02 migration/rollback — BLOCKED:** inspected SQLite initialization uses WAL plus CREATE TABLE/INDEX IF NOT EXISTS; no schema migration registry/runner/history, rollback path or representative persisted-data migration test is established.
+- **RB-03 RBAC — BLOCKED:** source-policy gates, non-empty actor/reviewer identity, disposition validation and lease fencing exist. They do not authenticate principal roles or enforce operator/reviewer/steward/admin permissions. No role/action positive-negative matrix is established.
+- Exact source/test blob SHAs and the T001–T029 reconciliation are recorded in the deliverable.
+
+### 280.3 T001–T029 disposition
+Reconciled all 29 items against exact source/test evidence. Key distinctions:
+- candidate intake is not canonical identity adjudication/publication;
+- conflicting claims are preserved but not automatically adjudicated;
+- provider cursor pagination is tested but source-population completeness is not proven;
+- append-only provenance/snapshot recovery is not downstream correction dependency invalidation;
+- governed source policy is not in-flight revocation or RBAC;
+- T010/T011/T015 remain BLOCKED; T007 remains MISSING; T014 and T022–T029 remain proposed/not run except the narrow unsupported-claim-type guard at T026.
+- RB-01..RB-10 remain proposed blockers, not approved release policy.
+
+### 280.4 Guardrails
+No tests or CI were executed by Session 01 in this audit. No source, test, schema, specialist branch, PR state or main was changed. No merge/rebase/cherry-pick/retarget or Unreal operation was performed. Unreal technical HOLD remains active; Career remains deferred.
+
+**Result:** Session 01 has completed the bounded T001–T029 evidence reconciliation and exact-head CI-log verification. RB-01..03 are not closable from the current evidence; they require explicit operational implementation and acceptance evidence.
