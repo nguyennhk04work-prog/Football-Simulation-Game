@@ -171,3 +171,11 @@ This is a documentation/traceability correction only. It does not approve compet
 A static review of the fixture standard and representative EDI/EVT/XSYS/state-transition suites found that expected/forbidden outcomes and evidence categories are generally present, but individual assertions do not consistently state separately evaluable PASS, FAIL, BLOCKED and INCONCLUSIVE conditions or a concrete observation path. S03-DOC-013 §6A now proposes a per-assertion completeness gate and conjunctive scenario verdict rules.
 
 This closes an independent documentation gap at the standard level only. A full row-by-row audit of all scenario assertions remains open; no case is thereby certified complete or executed. Concrete observation paths remain subject to Session 02/04/05/07 owner contracts. The detailed static finding and limitations are recorded in S03-DOC-011 §8F.
+
+
+## 1N. Row-by-row EDI / EVT / XSYS assertion audit
+
+A static review has now covered all 36 integrated cases individually: EDI-001..012, EVT-001..012 and XSYS-001..012. All 36 contain useful scenario setup/stimulus and expected/forbidden behavior plus at least one evidence/telemetry category. None can yet be labelled fully §6A-complete: each still needs explicit per-assertion PASS/FAIL/BLOCKED/INCONCLUSIVE conditions and a concrete observation reference. The detailed case-by-case gap register and owner dependencies are in S03-DOC-011 §8G.
+
+This is a documentation completeness finding, not a finding that the scenarios are invalid and not a test execution result. Cross-system acceptance remains BLOCKED where Session 02/04/05/07 contracts are required; XSYS-010 also depends on Session 01 review scope. No physical schema, runtime field path or numerical threshold was invented.
+
