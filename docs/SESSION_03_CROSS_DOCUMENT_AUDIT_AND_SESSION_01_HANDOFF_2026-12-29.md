@@ -76,6 +76,12 @@ Earlier OFF/FOU/GOAL/PEN/VAR scenario sets and interaction tests remain included
 
 Session 04, Session 07 and Session 01 dependencies remain open as listed in the detailed acceptance document.
 
+## 5A. Branch hygiene verification
+
+Compared with `docs/project-control-master-handoff-20261226`, this draft branch is **diverged: 12 commits ahead and 25 behind** at the time of audit. The four checked baseline files DOC-012, DOC-002, DOC-003 and QLDA-002 have identical blob SHAs between the draft branch and canonical Project Control branch. This does not establish that every inherited file is current.
+
+**Merge instruction:** do not merge this branch directly. Before any PR/merge, refresh/rebase or cherry-pick the six Session 03 deliverable files onto the current canonical branch, then re-run conflict and source-baseline checks. This handoff makes no rebase or canonical mutation.
+
 ## 6. Known limits and risks
 
 1. The exact physical event names, payloads, ordering guarantees and state owners are not approved here.
