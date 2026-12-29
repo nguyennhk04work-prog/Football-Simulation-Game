@@ -618,6 +618,56 @@ PlayerDecisionExecutionResult MatchSimulation::executePlayerDecision(
     return {decision, movementInput};
 }
 
+
+BallActionExecutionResult MatchSimulation::executeBallAction(
+    std::uint64_t playerId,
+    BallActionType actionType,
+    Vec3 strikeImpulse,
+    double ballMass,
+    double trapVelocityRetention
+) {
+    if (!config_.ballPossession) {
+        throw std::logic_error("ball actions require configured possession tracking");
+    }
+    if (!ballPossession_.ownerPlayerId ||
+        *ballPossession_.ownerPlayerId != playerId) {
+        throw std::logic_error("ball action requires authoritative player possession");
+    }
+
+    const auto player = std::find_if(
+        players_.begin(), players_.end(),
+        [&](const WorldPlayerBody& value) { return value.id == playerId; }
+    );
+    if (player == players_.end()) {
+        throw std::logic_error("possession owner is absent from the world");
+    }
+
+    const BallActionInput input{
+        actionType,
+        {ball_.center, ballBody_.velocity},
+        player->body.velocity,
+        strikeImpulse,
+        ballMass,
+        trapVelocityRetention
+    };
+    const BallActionResult action = applyBallAction(input);
+    BallActionExecutionResult result{};
+    result.action = action;
+    if (!action.applied) {
+        return result;
+    }
+
+    // The action primitive changes velocity only. Preserve the authoritative
+    // collision shape and position; WorldStep remains responsible for motion.
+    ballBody_.velocity = action.ball.velocity;
+    if (actionType == BallActionType::Kick || actionType == BallActionType::Pass) {
+        result.possessionTransition = BallPossessionTransition::Lost;
+        result.previousOwnerPlayerId = ballPossession_.ownerPlayerId;
+        ballPossession_ = {};
+    }
+    return result;
+}
+
 const MatchState& MatchSimulation::matchState() const noexcept {
     return match_.state();
 }

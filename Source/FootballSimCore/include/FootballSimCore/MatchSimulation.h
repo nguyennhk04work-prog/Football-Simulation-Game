@@ -2,6 +2,7 @@
 
 #include "FootballSimCore/MatchCore.h"
 #include "FootballSimCore/BallPossession.h"
+#include "FootballSimCore/BallInteraction.h"
 #include "FootballSimCore/PlayerMotion.h"
 #include "FootballSimCore/PlayerDecision.h"
 #include "FootballSimCore/PlayerPerception.h"
@@ -66,6 +67,12 @@ struct PlayerDecisionExecutionResult {
     MovementInput movementInput{};
 };
 
+struct BallActionExecutionResult {
+    BallActionResult action{};
+    BallPossessionTransition possessionTransition{BallPossessionTransition::None};
+    std::optional<std::uint64_t> previousOwnerPlayerId{};
+};
+
 struct BallPossessionEvent {
     // Commit-boundary time from the beginning of the current tick; not exact impact time.
     double timeSeconds{};
@@ -116,6 +123,13 @@ public:
         const PlayerPerceptionConfig& perceptionConfig,
         Vec2 supportPosition,
         const PlayerDecisionExecutionConfig& executionConfig
+    );
+    [[nodiscard]] BallActionExecutionResult executeBallAction(
+        std::uint64_t playerId,
+        BallActionType actionType,
+        Vec3 strikeImpulse,
+        double ballMass,
+        double trapVelocityRetention
     );
 
 private:

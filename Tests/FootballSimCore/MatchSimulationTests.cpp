@@ -818,6 +818,112 @@ void testExecutePlayerDecisionRejectsMissingControllerAndInvalidDistances() {
     }, "decision execution rejects braking distance below arrival radius");
 }
 
+
+MatchSimulation makePossessingSimulation() {
+    MatchSimulationConfig config{};
+    config.match.halfDurationSeconds = 3.0;
+    config.restitution = 0.0;
+    config.frictionCoefficient = 0.0;
+    config.maxContactIterations = 8U;
+    config.ballPossession = BallPossessionConfig{0.2, 1.0, 0.5, 2.0, 0.0};
+    MatchSimulationInitialState initial{};
+    initial.ball = {{-1.0, 0.0, 0.0}, 0.25};
+    initial.ballBody = {{2.0, 0.0, 0.0}, 1.0};
+    initial.players = {
+        {10U, {{0.0, -0.5, 0.0}, {0.0, 0.5, 0.0}, 0.25},
+         {{}, 0.0}, {}, 7U}
+    };
+    MatchSimulation simulation(config, initial);
+    simulation.kickOff();
+    (void)simulation.tick(0.5);
+    return simulation;
+}
+
+void testMatchBallKickRequiresOwnerAndClearsPossession() {
+    auto simulation = makePossessingSimulation();
+    expect(simulation.ballPossessionState().ownerPlayerId == 10U,
+           "fixture establishes authoritative possession before kick");
+    const Vec3 positionBefore = simulation.ball().center;
+    const Vec3 velocityBefore = simulation.ballBody().velocity;
+    const auto result = simulation.executeBallAction(
+        10U, BallActionType::Kick, {4.0, 0.0, 2.0}, 2.0, 0.0);
+    expect(result.action.applied, "authorized kick applies physical impulse");
+    near(result.action.ball.velocity.x,
+         simulation.ballBody().velocity.x,
+         "kick result and authoritative world ball velocity agree");
+    near(simulation.ballBody().velocity.x,
+         velocityBefore.x + result.action.velocityChange.x,
+         "kick updates authoritative world velocity by computed delta");
+    near(simulation.ball().center.x, positionBefore.x,
+         "kick does not teleport ball position");
+    expect(result.possessionTransition == BallPossessionTransition::Lost,
+           "kick returns explicit possession-lost transition");
+    expect(result.previousOwnerPlayerId && *result.previousOwnerPlayerId == 10U,
+           "kick identifies previous possession owner");
+    expect(!simulation.ballPossessionState().ownerPlayerId,
+           "kick clears stale possession immediately");
+    throws([&] {
+        (void)simulation.executeBallAction(
+            10U, BallActionType::Pass, {1.0, 0.0, 0.0}, 1.0, 0.0);
+    }, "player cannot issue another ball action after losing possession");
+}
+
+void testMatchBallTrapPreservesPossessionAndUsesPlayerVelocity() {
+    auto simulation = makePossessingSimulation();
+    const auto owner = simulation.ballPossessionState().ownerPlayerId;
+    expect(owner && *owner == 10U, "trap fixture has a possession owner");
+    const Vec3 playerVelocity = simulation.players().front().body.velocity;
+    const auto result = simulation.executeBallAction(
+        10U, BallActionType::Trap, {}, 0.43, 0.0);
+    expect(result.action.applied, "trap applies configured relative-velocity damping");
+    near(simulation.ballBody().velocity.x, playerVelocity.x,
+         "zero-retention trap synchronizes ball X velocity to player");
+    near(simulation.ballBody().velocity.y, playerVelocity.y,
+         "zero-retention trap synchronizes ball Y velocity to player");
+    expect(simulation.ballPossessionState().ownerPlayerId == owner,
+           "trap retains authoritative possession");
+    expect(result.possessionTransition == BallPossessionTransition::None,
+           "trap does not emit possession loss");
+}
+
+void testMatchBallActionRejectsMissingPossessionAndUnconfiguredTracking() {
+    MatchSimulationConfig config{};
+    config.match.halfDurationSeconds = 2.0;
+    config.restitution = 0.0;
+    config.frictionCoefficient = 0.0;
+    config.maxContactIterations = 8U;
+    MatchSimulationInitialState initial{};
+    initial.ball = {{}, 0.2};
+    initial.ballBody = {{}, 1.0};
+    initial.players = {
+        {10U, {{0.0, -0.5, 0.0}, {0.0, 0.5, 0.0}, 0.2}, {{}, 0.0}, {}, 7U}
+    };
+    MatchSimulation noTracking(config, initial);
+    throws([&] {
+        (void)noTracking.executeBallAction(
+            10U, BallActionType::Kick, {1.0, 0.0, 0.0}, 1.0, 0.0);
+    }, "ball actions require possession tracking to be configured");
+
+    config.ballPossession = BallPossessionConfig{0.2, 1.0, 0.5, 2.0, 0.0};
+    MatchSimulation unowned(config, initial);
+    throws([&] {
+        (void)unowned.executeBallAction(
+            10U, BallActionType::Kick, {1.0, 0.0, 0.0}, 1.0, 0.0);
+    }, "ball actions reject players without authoritative possession");
+}
+
+void testZeroImpulseDoesNotClearPossession() {
+    auto simulation = makePossessingSimulation();
+    const auto owner = simulation.ballPossessionState().ownerPlayerId;
+    const auto result = simulation.executeBallAction(
+        10U, BallActionType::Pass, {}, 1.0, 0.0);
+    expect(!result.action.applied, "zero impulse is a no-op");
+    expect(simulation.ballPossessionState().ownerPlayerId == owner,
+           "no-op action does not clear possession");
+    expect(result.possessionTransition == BallPossessionTransition::None,
+           "no-op action reports no possession transition");
+}
+
 int main() {
     testTickIntegratesWorldAndMatchClockTogether();
     testSecondHalfContinuesWorldAndMatchClock();
@@ -843,6 +949,10 @@ int main() {
     testExecutePlayerDecisionConvertsFarTargetToBoundedAcceleration();
     testExecutePlayerDecisionAppliesCalibratedBrakingNearTarget();
     testExecutePlayerDecisionRejectsMissingControllerAndInvalidDistances();
+    testMatchBallKickRequiresOwnerAndClearsPossession();
+    testMatchBallTrapPreservesPossessionAndUsesPlayerVelocity();
+    testMatchBallActionRejectsMissingPossessionAndUnconfiguredTracking();
+    testZeroImpulseDoesNotClearPossession();
     if (failures != 0) {
         std::cerr << failures << " test assertion(s) failed\n";
         return 1;
