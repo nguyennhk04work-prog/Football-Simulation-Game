@@ -7860,3 +7860,37 @@ No tests or CI were executed by Session 01 in this audit. No source, test, schem
 No role permissions, RPO/RTO, schema migration policy, backup retention, platform support or emergency override policy is approved by this document. Candidate role names remain proposals. RB-01..03 remain BLOCKED until implementation and representative operational evidence are reviewed. No tests or CI were executed by Session 01; no source code, tests, schema, PR state or main was changed. Unreal technical HOLD remains active; Career remains deferred.
 
 **Result:** the three P0 blockers now have concrete acceptance test designs and explicit evidence requirements, ready for implementation planning once the relevant contracts/policies are approved.
+
+
+## 282. SESSION 01 — UFDIS → PSCIS / PLAYER PROFILE → MATCH DATA CORRECTION DEPENDENCY AUDIT (2026-12-29, UTC+7)
+
+**Deliverable:** `docs/SESSION_01_CORRECTION_DEPENDENCY_UFDIS_PSCIS_MATCHDATA_AUDIT_2026-12-29.md`  
+**Commit creating deliverable:** `c615a8e9232f5d15519f6a22d08c743a46fd109b`  
+**Fetch-back blob:** `31c6bcd1e88586a4b845effb3b1044ea4026c995`  
+**Status:** PROPOSED INTEGRATION CONTRACT + EVIDENCE GAP AUDIT; NOT IMPLEMENTED / NOT RUN.
+
+### 282.1 Workbook AUD-002 loaded and reconciled
+- 88/88 attribute IDs structurally mapped with zero source/mapping symmetric difference.
+- 22/22 reference scenarios PASS only on synthetic fixtures via Python validator.
+- 28 conceptual constraints are specified but not implemented as DB constraints; DB-specific tests = 0.
+- Two migration/restore scenarios are described but not executed on a real save format or engine.
+- 0/88 attributes empirically validated; physical DDL and runtime bindings are absent; OVR/gameplay gate remains locked.
+- The 88-attribute subsystem mapping is proposed/read-only and does not activate runtime binding.
+- AUD-002 is a logical proposal and does not close UFDIS operational blockers.
+
+### 282.2 Correction dependency finding
+Append-only provenance and snapshot recovery do not by themselves implement downstream dependency invalidation/reassessment. Session 04 T014 remains unresolved. The new audit defines a proposed lineage:
+source claim/evidence revision → UFDIS assessment → identity-crosswalk revision → PSCIS candidate profile revision → approved canonical publication revision → match-pinned input snapshot.
+
+Correction protocol preserves old evidence and published revisions, discovers affected dependencies, marks derived candidates stale, reassesses with versioned transformations, gates canonical republication, and keeps historical/active match inputs immutable unless an explicit domain/product correction policy says otherwise.
+
+### 282.3 Cross-domain guardrails and test design
+- 16 proposed CORR-01..16 acceptance scenarios; all NOT_RUN.
+- No silent identity merge, source winner, numeric-zero substitution, or in-place overwrite.
+- MatchResult is not changed merely because player source/profile data was corrected; DEC-02-03 and product policy remain unresolved.
+- Replay must use original match-pinned inputs and recorded state/events, not today's corrected profile.
+- Session 07 remains read-only; it cannot mutate authoritative match state.
+- DEC-02-01/02/03 and publication/adjudication authority remain unresolved.
+- RB-01..03 remain BLOCKED; no source, schema, tests, PR state, main or Unreal files were changed. No tests were run.
+
+**Result:** correction dependency is now explicitly modeled at the logical-contract and acceptance-design level. It is not an implemented invalidation pipeline, approved publication policy, or runtime acceptance. Unreal technical HOLD and Career DEFERRED remain active.
