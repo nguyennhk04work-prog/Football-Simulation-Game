@@ -8394,3 +8394,13 @@ The following PRs were merged only into their declared intermediate feature bran
 - PR #175 exact head `6544ec9ba55c89f8c9a5326dc8cec7badf643c4f` was verified mergeable/clean and squash-merged to `main` as **c62decc0c3826080a280ae3193f37c2857b316c1**.
 - PR #54 was closed **unmerged** on 2026-12-29 after all useful implementation slices and documentation had been accounted for. Its original history was preserved; no force-push or history rewrite occurred.
 - This closeout does not imply full numerical-kernel migration, complete match simulation, gameplay calibration, Unreal build/runtime or product acceptance. Unreal technical HOLD remains absolute; Career remains DEFERRED.
+
+
+## 307. PR #53 superseded; DOC-129 compatibility audit integrated (2026-12-29)
+
+- PR #53 was re-fetched before closeout: OPEN/DRAFT, stale base `486cd653bda1b26882476c0ffcd8d3262ff071da`, head `4a0683fa44c6c292e6c432440f9b334271536864`, 9 changed files and 16 commits.
+- Its decoder and exact-arithmetic implementation/test slices were superseded by current isolated integrations #153, #155/#156 and #160. The original test harness included a failure counter that did not reliably return a failing process exit code; stale tests were not merged over corrected current tests.
+- The useful API/IEEE-754 compatibility audit was selectively rebuilt as **DOC-129**, explicitly distinguishing implemented finite decode/arithmetic/encode from unimplemented full IEEE arithmetic, NaN propagation, division, host-fenv integration and broad simulation migration.
+- PR #177 registered DOC-129, updated DOC-009 catalog to v1.5.51 and linked the audit from README. Exact PR head `cf2179eb666d2dcaafe730aa9261a68dba65d076` was verified clean and squash-merged to `main` as **a918a9c1997633831a87ad3ab4fa986cb19b671f**.
+- PR #53 was closed **unmerged** on 2026-12-29. Its original DOC-095 identifier was not reused because DOC-095 already belongs to the artwork policy document on current main. No history rewrite was performed.
+- Numerical foundation remains a limited exact representation/arithmetic/encoding subset, not full IEEE-754 certification or broad runtime adoption. Unreal HOLD remains absolute; Career remains DEFERRED.
