@@ -484,3 +484,10 @@ Verification scope: source-text extraction and documentation comparison only. It
 
 
 Static registration update: S03-DOC-019 is now registered as the IFAB 2026/27 source-to-scenario crosswalk. The registered Session 03 package count is 19 documents; the crosswalk extraction itself is 75/75 unique scenario IDs. The row-level RULE mapping was checked against S03-DOC-018 §7.2 and aligned: CG-001..008 → RULE-011; KO-001..005 → RULE-012.
+
+
+## 8W. Law 3 minimum-player interaction — ambiguity isolated, not assumed
+
+A line-level check of the official 2026/27 Law 3 text confirms the baseline: a match may not start or continue with fewer than seven players; where players deliberately leave, the referee need not stop play immediately, but play must not resume after the ball goes out while the team remains below seven. The same Law permits defined category modifications for youth, veterans, disability and grassroots football.
+
+The Law 3 minimum-player clause does **not** state a blanket exemption for temporary dismissal, delayed substitute entry or off-field injury. Those protocols contain their own conditions/exceptions, but this audit will not infer that they override the seven-player floor. S03-DOC-004 §21.3 LAW26-27-013 and S03-DOC-019 §5.3 now mark the interaction as requiring authoritative interpretation/ruleset confirmation. This is an explicit BLOCKED legal-applicability question, not a failed scenario and not an invented rule.
