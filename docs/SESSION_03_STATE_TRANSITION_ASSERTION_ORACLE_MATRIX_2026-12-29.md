@@ -56,10 +56,10 @@ Every state-changing test applies the following gates where relevant:
 | Possession/control A → B or loose | Authoritative physical/control criteria; distinguish contact, proximity, intent and control | Controller/team or unresolved/loose state | Pass intent, animation, proximity, AI belief or stale event cannot alone change authoritative control | Before/after control evidence and causal interaction; mutually exclusive committed control outcome per approved model | STATE-02/03; XSYS-001/002/005/006; EVT |
 | Goal candidate → confirmed goal | Full goal-line crossing and all required validity checks, including prior offence/restart context | Score and goal record once; match/restart lifecycle as authorized | Candidate, duplicate delivery, invalid restart or presentation cue cannot increment score | Goal decision references evidence/ruleset; score delta exactly corresponds to one effective goal | RULE-003; GOAL; XSYS-007/008/010; EDI-001/007 |
 | Goal candidate → disallowed/no goal | Evidence or prior offence invalidates goal under applicable law | Decision status and required restart resolution | No score increment; no deletion of original evidence/candidate history | Explicit rationale and restart lineage; no contradictory current effective goal | RULE-003; GOAL; XSYS-008; EDI-005 |
-| Incident candidate → foul/offside confirmed | Required incident evidence, timing, actor and ruleset evaluation; involvement criteria for offside | Confirmed incident, sanction/restart path as applicable | Collision, position alone, or AI suspicion cannot commit offence | Candidate and final decision distinct; unknown evidence stays unknown | RULE-004/005; OFF/FOU; XSYS-002/003 |
+| Offside candidate → confirmed/not offside | Reference moment, player position, active involvement and applicable law evidence | Offside decision and resulting stoppage/restart only when confirmed | Static position alone or later involvement cannot rewrite the reference moment; AI suspicion cannot commit offence | Preserve reference moment, involvement evidence, source timing and decision rationale; unknown stays unknown | RULE-004; OFF-001..009; XSYS-003 |\n| Foul candidate → confirmed/not foul | Contact/behavior evidence, actor identity, context and applicable law | Foul decision, sanction and restart path as applicable | Collision alone, player appeal or AI suspicion cannot commit offence | Candidate and final decision distinct; evidence and classification rationale retained | RULE-005; FOU-001..012; XSYS-002/004 |
 | Foul → advantage played/ended | Confirmed offence and applicable advantage evaluation | Advantage lifecycle and later sanction/restart resolution where required | Do not erase offence history or apply duplicate sanctions | Trace links offence, advantage, subsequent play and final resolution | RULE-006; ADV; XSYS-004 |
 | Discipline: no sanction → caution/send-off | Confirmed offence, correct identity, disciplinary context and applicable competition rules | Relevant disciplinary record and player availability/status | Duplicate notification cannot duplicate sanction; wrong identity cannot be silently substituted | One effective sanction per offence/decision; identity and ruleset provenance retained | RULE-007; CARD; XSYS-002/010; EDI-001 |
-| Restart awarded → pending/setup → authorized/executed | Confirmed incident, correct restart type/team/location, required setup and authorization | Restart lifecycle; live state only after valid execution | Award/request/animation alone cannot resume play; no second effective restart from duplicate | One coherent restart lineage; before/after state proves gate progression | RULE-008..012; FK/TI/CG/KO/PEN; XSYS-009/011 |
+| Penalty incident → awarded/not awarded → execution/outcome | Offence location, penalty-area boundary, eligible offence and applicable restart/disciplinary context | Penalty decision and resulting restart/shot outcome only through authorized lifecycle | Incident candidate or proximity alone cannot award penalty; encroachment/keeper conditions cannot be silently ignored | Evidence, offence identity/location, decision, retake/restart and outcome lineage remain linked | RULE-008; PEN-001..012; XSYS-009 |\n| Restart awarded → pending/setup → authorized/executed | Confirmed incident, correct restart type/team/location, required setup and authorization | Restart lifecycle; live state only after valid execution | Award/request/animation alone cannot resume play; no second effective restart from duplicate | One coherent restart lineage; before/after state proves gate progression | RULE-008..012; FK/TI/CG/KO/PEN; XSYS-009/011 |
 | Substitution requested → completed | Eligible request, player exit/entry and timing/competition conditions | Roster/availability/substitution record only on completion | Request or UI change cannot alter active roster; substitution count not double incremented | Request, approval, exit, entry and completion are distinct evidenced stages | RULE-013; SUB; FMR-020 |
 | Match live → suspended/resumed | Authorized match/official/competition condition and pending-work policy | Match phase and permitted lifecycle state | Presentation, player input or stale consumer cannot suspend/resume authoritative match | Authority and pending action/review handling explicit; no silent finalization | RULE-001/014; ABN; FMR-029 |
 | Suspended → abandoned/result finalized | Authorized abandonment and applicable competition result policy | Abandonment record, then result only when separately authorized | No inferred default score/result; abandonment does not itself imply result | Separate decision and result-finalization lineage | RULE-014; ABN |
@@ -162,25 +162,25 @@ RULE-016 (referee positioning and observation capability) is represented by a de
 
 ### 7.2 Explicit RULE-001..016 mapping
 
-This table expands shorthand ranges into explicit IDs so the coverage can be checked without interpreting range notation.
+This table expands shorthand ranges into explicit IDs and uses the authoritative rule-group mapping in the Referee Decision Specification.
 
-| Rule ID | State/evidence oracle row | Detailed acceptance source |
-|---|---|---|
-| RULE-001 | Match phase: scheduled/ready → live; live → stoppage; live → suspended/resumed | Match phase and clock lifecycle scenarios |
-| RULE-002 | Live → stoppage; ball in play → out of play | Boundary and stoppage evidence scenarios |
-| RULE-003 | Goal candidate → confirmed goal; goal candidate → disallowed/no goal | Goal validity and single-score-effect scenarios |
-| RULE-004 | Incident candidate → foul/offside confirmed | Foul/incident evidence scenarios |
-| RULE-005 | Incident candidate → foul/offside confirmed | Offside reference moment and involvement/evidence scenarios |
-| RULE-006 | Foul → advantage played/ended | Advantage lifecycle scenarios |
-| RULE-007 | Discipline: no sanction → caution/send-off | Identity, sanction and disciplinary state scenarios |
-| RULE-008 | Restart awarded → pending/setup → authorized/executed | Restart lifecycle and authorization scenarios |
-| RULE-009 | Restart awarded → pending/setup → authorized/executed | Free-kick/corner/goal-kick restart setup scenarios, as applicable |
-| RULE-010 | Ball in play → out of play; restart lifecycle | Boundary evidence and restart transition scenarios |
-| RULE-011 | Ball in play → out of play; restart lifecycle | Ball-out/restart-type and execution scenarios |
-| RULE-012 | Match phase and restart lifecycle | Kick-off/period-start and restart authorization scenarios |
-| RULE-013 | Substitution requested → completed | Substitution eligibility, exit/entry and completion scenarios |
-| RULE-014 | Match live → suspended/resumed; suspended → abandoned/result finalized | Suspension, resumption, abandonment and result-finalization scenarios |
-| RULE-015 | Original referee decision → corrected effective decision | VAR/review eligibility, correction and reconciliation scenarios |
-| RULE-016 | Referee evidence acquisition and reconciliation | REF-POS-001..006 |
+| Rule ID | Rule group | State/evidence oracle row | Detailed acceptance source |
+|---|---|---|---|
+| RULE-001 | Match Clock | Match phase, period/clock lifecycle, live/stoppage/suspension boundaries | CLK-001..006; phase and clock transition evidence |
+| RULE-002 | Ball In/Out | Ball in play → out of play; restart eligibility | BAL-001..006; whole-ball boundary evidence |
+| RULE-003 | Goal | Goal candidate → confirmed/disallowed; single score effect | GOAL-001..010; validity and score integrity |
+| RULE-004 | Offside | Offside candidate → confirmed/not offside | OFF-001..009; reference moment and involvement |
+| RULE-005 | Fouls | Foul candidate → confirmed/not foul | FOU-001..012; evidence and classification |
+| RULE-006 | Advantage | Foul → advantage played/ended and offence materialization | ADV-001..006; advantage lifecycle |
+| RULE-007 | Cards | Discipline: no sanction → caution/send-off | CARD-001..008; identity and disciplinary state |
+| RULE-008 | Penalty | Penalty incident → awarded/not awarded → execution/outcome | PEN-001..012; location, infringement and outcome |
+| RULE-009 | Free Kick | Restart awarded → pending/setup → authorized/executed (free kick subtype) | FK-001..006; type, location and execution |
+| RULE-010 | Throw-in | Restart awarded → pending/setup → authorized/executed (throw-in subtype) | TI-001..006; team, position and execution |
+| RULE-011 | Corner/Goal Kick | Restart awarded → pending/setup → authorized/executed (corner/goal-kick subtype) | CG-001..008; last touch and entitlement |
+| RULE-012 | Kick-off | Match/period start and restart authorization | KO-001..005; kick-off lifecycle |
+| RULE-013 | Substitution | Substitution requested → approved/exit/entry/completed | SUB-001..009; eligibility, procedure and limits |
+| RULE-014 | Abandonment | Live → suspended/resumed; suspended → abandoned/result finalized | ABN-001..006; suspension, abandonment and result |
+| RULE-015 | VAR | Original referee decision → corrected effective decision | VAR-001..013; eligibility, correction and replay |
+| RULE-016 | Referee Positioning | Referee evidence acquisition and reconciliation | REF-POS-001..006; observation and evidence access |
 
-RULE-009..012 are mapped at the shared restart lifecycle level here because the state-transition oracle intentionally avoids encoding competition-specific restart subtypes as separate authoritative state machines. Their detailed subtype conditions remain in the Match Rules acceptance source and require Session 04 applicability review.
+RULE-009..012 share the generic restart state lifecycle in §4, but their subtype-specific eligibility and execution oracles remain separate as mapped above. This preserves a single lifecycle model without collapsing distinct legal restart conditions.
