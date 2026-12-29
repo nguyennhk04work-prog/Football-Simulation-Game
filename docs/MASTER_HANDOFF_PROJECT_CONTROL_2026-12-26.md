@@ -8347,3 +8347,12 @@ The following PRs were merged only into their declared intermediate feature bran
 - PR #167 was verified open, exact head unchanged and mergeable before squash merge to `main` as **58c49ebc1f6a74951c83c5f49ec8224d536c987b**; GitHub subsequently confirmed CLOSED/MERGED and `main` at that merge commit.
 - The older proposal's inverse-mass reciprocal assignment was deliberately excluded; explicit possession mass remains in use, preserving the subnormal inverse-mass protection integrated with PR #165.
 - This does not establish general CCD/resting-contact acceptance, gameplay calibration, complete match simulation, Unreal build/runtime or product acceptance. Unreal technical HOLD remains absolute; no Unreal build, Play, runtime test or Unreal source/project/config modification was performed. Career remains DEFERRED.
+
+
+## 303. PR #54 residual audit after isolated numerical/runtime integrations (2026-12-29)
+
+- Re-fetched PR #54: OPEN, DRAFT, not merged, base `main` at stale SHA `486cd653bda1b26882476c0ffcd8d3262ff071da`, head `a278b5e55e624587629ea9a80aea3428c2e7ef36`, `mergeable=false`, 18 changed files.
+- Its implementation files overlap with independently rebuilt and already merged slices: Binary64 decoder (#153), ExactDyadic bounded arithmetic (#155), Binary64 encoder (#160), BallPossession (#163), MatchRuntime (#165) and resting-ball support (#167). The old PR #54 versions must not be merged over these newer isolated implementations.
+- Residual PR #54 content is documentation/catalog metadata and old workflow/CMake integration: `Docs/NumericalKernel.md`, `docs/DOC-102_UNIFIED_MATCH_RUNTIME_M0.md`, `docs/DOC-103_BALL_POSSESSION_FIRST_TOUCH.md`, and a stale catalog version edit, plus branch-specific CI/CMake changes. The three documentation files are not present on current `main` at the audited paths. They require content review and current-catalog reconciliation before any selective documentation PR.
+- Decision: keep PR #54 open and unmerged for now; do not merge wholesale and do not close until residual documentation is either selectively rebuilt or explicitly superseded. No code changes from PR #54 are currently needed to obtain the already-integrated numerical/runtime foundations listed above.
+- This audit does not approve new API contracts, gameplay calibration, full simulation acceptance or Unreal work. Unreal HOLD remains absolute; Career remains DEFERRED.
