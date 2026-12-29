@@ -3,6 +3,7 @@
 import argparse
 import hashlib
 import json
+import math
 import re
 import sys
 from pathlib import Path
@@ -96,13 +97,23 @@ def validate(data, root):
          "composition.mode must be isolated_cutout or contextual_group")
     fp = comp.get("focalPoint") if isinstance(comp.get("focalPoint"), dict) else {}
     rect = comp.get("cropRect") if isinstance(comp.get("cropRect"), dict) else {}
+    def is_finite_number(value):
+        return type(value) in (int, float) and math.isfinite(value)
+
     for axis in ("x", "y"):
-        need(isinstance(fp.get(axis), (int, float)) and 0 <= fp[axis] <= 1, f"focalPoint.{axis} must be in [0,1]")
-        need(isinstance(rect.get(axis), (int, float)) and 0 <= rect[axis] <= 1, f"cropRect.{axis} must be in [0,1]")
+        value = fp.get(axis)
+        need(is_finite_number(value) and 0 <= value <= 1,
+             f"focalPoint.{axis} must be a finite number in [0,1]")
+        value = rect.get(axis)
+        need(is_finite_number(value) and 0 <= value <= 1,
+             f"cropRect.{axis} must be a finite number in [0,1]")
     for axis in ("width", "height"):
-        need(isinstance(rect.get(axis), (int, float)) and 0 < rect[axis] <= 1, f"cropRect.{axis} must be in (0,1]")
-    if all(isinstance(rect.get(k), (int, float)) for k in ("x", "y", "width", "height")):
-        need(rect["x"] + rect["width"] <= 1 and rect["y"] + rect["height"] <= 1, "cropRect exceeds image bounds")
+        value = rect.get(axis)
+        need(is_finite_number(value) and 0 < value <= 1,
+             f"cropRect.{axis} must be a finite number in (0,1]")
+    if all(is_finite_number(rect.get(k)) for k in ("x", "y", "width", "height")):
+        need(rect["x"] + rect["width"] <= 1 and rect["y"] + rect["height"] <= 1,
+             "cropRect exceeds image bounds")
     need(isinstance(data.get("status"), str) and data.get("status") in ALLOWED_STATUS, "unsupported status")
     val = data.get("validation") if isinstance(data.get("validation"), dict) else {}
     if isinstance(data.get("status"), str) and data.get("status") in {"approved_for_prototype", "imported"}:
