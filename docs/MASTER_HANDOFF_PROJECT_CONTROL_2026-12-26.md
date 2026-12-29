@@ -7240,7 +7240,7 @@ Obtain owner decisions D1–D10. Only after the field dictionary/state truth tab
   - Generation rejects non-positive, non-integer and boolean revision values.
   - Added tests proving separate revision output paths/manifests and preservation of revision-1 files after generating revision 2.
 - PR #121: https://github.com/nguyennhk04work-prog/Football-Simulation-Game/pull/121; two files changed; head `cb4e99bdceb2c2312de659b02630156497d9027f`; OPEN / DRAFT / NOT MERGED.
-- Card Seasons Artwork Validation run #52436664090 was IN_PROGRESS at handoff update; CI PENDING.
+- **Final validation:** Card Seasons Artwork Validation run #52436664090 completed SUCCESS on PR #121 head `cb4e99bdceb2c2312de659b02630156497d9027f`. Automated CI passed; this does not establish visual/rights approval or runtime integration.
 - Compatibility note: generated rendition paths now include an explicit revision namespace, including revision 1. Existing local references to the old unversioned path must be regenerated or updated. No source masters, schema, identity, rights, artwork approval, runtime or Unreal binding changed.
 
 ## 252. SESSION 05 — MALFORMED ARTWORK BATCH ROW HANDLING (2026-12-29)
