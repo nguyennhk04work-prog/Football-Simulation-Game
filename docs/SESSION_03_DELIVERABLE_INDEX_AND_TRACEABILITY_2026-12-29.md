@@ -161,7 +161,10 @@ The 19 amendment-specific assertions are supplemental to the 75-case Match Rules
 S03-DOC-019 maps 75/75 Match Rules scenario IDs to their primary IFAB Law/protocol family and separates baseline law, referee discretion, competition configuration, official guidance, technology/VAR options and system-integrity checks. It corrects the default minimum-player framing to Law 3's seven-player baseline plus sourced IFAB-permitted category modifications; the explicit Law 3 exclusions for temporary dismissals and one-minute periods under the two named protocols are applied narrowly, and records the 2026/27 countdown, substitution, injury, referee-positioning and VAR applicability boundaries. The mapping is PROPOSED / NOT LEGAL APPROVAL / NOT RUN; Session 04 must confirm the selected competition ruleset and effective date.
 
 
-| Match Rules PASS-oracle strengthening | 70 of 75 scenario PASS statements | S03-DOC-004 scenario records | PASS criteria now bind to observable evidence, authoritative state transitions, negative behavior and replay/idempotency where relevant | PROPOSED / NOT RUN |
+| Match Rules PASS-oracle strengthening | 70 of 75 initial scenario PASS statements strengthened; 9 additional concise oracles clarified in the latest pass | S03-DOC-004 scenario records | PASS criteria bind to observable evidence, authoritative state transitions, negative behavior and replay/idempotency where relevant | PROPOSED / NOT RUN |
 
 
 | Detailed-suite scope reconciliation | 75/75 unique detailed scenario IDs; 75/75 crosswalk rows; 16/16 RULE groups mapped | S03-DOC-008 §7.2; S03-DOC-019 §7; S03-DOC-011 §8AC | Explicitly distinguishes the 75-case expanded supplement from core GOAL/OFF/FOU/PEN/VAR scenarios and the 19 amendment assertions | PROPOSED / STATIC CHECK ONLY; NOT RUN |
+
+
+| PASS-oracle follow-up | 9 additional concise scenario oracles strengthened: BAL-002, CARD-004/005/008, FK-003, TI-006, CG-001/004, KO-002 | S03-DOC-004 | Evidence and state-effect specificity improved without introducing numeric tolerances or physical contracts | PROPOSED / NOT RUN |
