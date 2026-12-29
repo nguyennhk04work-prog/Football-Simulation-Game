@@ -8,6 +8,7 @@ on:
       - "Source/FootballSimCore/**"
       - "Tests/FootballSimCore/**"
       - ".github/workflows/cpp-core-tests.yml"
+      - "vcpkg.json"
   pull_request:
     paths:
       - "CMakeLists.txt"
