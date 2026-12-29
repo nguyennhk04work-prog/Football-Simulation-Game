@@ -45,47 +45,57 @@ class SidecarTests(unittest.TestCase):
                 self.assertFalse(metadata["validation"]["visualQaPassed"])
 
 
-    def test_refuses_to_overwrite_existing_review_sidecar(self):
+    def test_preserves_optional_season_and_variant_mapping_and_revision(self):
         with tempfile.TemporaryDirectory() as td:
-            root=Path(td)
-            Image.new("RGBA",(32,48),(10,20,30,255)).save(root/"player.png")
-            sidecar=root/"player.png.metadata.json"
-            original=b'{"status":"approved_for_prototype","reviewNotes":"human review preserved"}\\n'
-            sidecar.write_bytes(original)
+            root=Path(td);Image.new("RGB",(32,48),(10,20,30)).save(root/"player.png")
+            import sys
+            from unittest.mock import patch
+            args=["tool","--asset-root",str(root),"--image","player.png","--asset-id","player-season-a",
+                  "--revision","3","--season-profile-id","profile-2026","--card-variant-id","variant-2026",
+                  "--subject-type","player","--subject-id","player-001"]
+            with patch.object(sys,"argv",args): self.assertEqual(TOOL.main(),0)
+            data=json.loads((root/"player.png.metadata.json").read_text())
+            self.assertEqual(data["revision"],3)
+            self.assertEqual(data["subject"]["seasonProfileId"],"profile-2026")
+            self.assertEqual(data["subject"]["cardVariantId"],"variant-2026")
+
+    def test_refuses_to_overwrite_existing_sidecar(self):
+        with tempfile.TemporaryDirectory() as td:
+            root=Path(td);Image.new("RGB",(32,48),(10,20,30)).save(root/"player.png")
+            sidecar=root/"player.png.metadata.json";sidecar.write_text('{"preserve":"me"}')
             import sys
             from unittest.mock import patch
             args=["tool","--asset-root",str(root),"--image","player.png","--asset-id","player-season-a",
                   "--subject-type","player","--subject-id","player-001"]
             with patch.object(sys,"argv",args):
                 with self.assertRaises(SystemExit): TOOL.main()
-            self.assertEqual(sidecar.read_bytes(),original)
+            self.assertEqual(json.loads(sidecar.read_text()),{"preserve":"me"})
 
-    def test_refuses_metadata_output_equal_to_source_image(self):
+    def test_rejects_non_positive_revision(self):
+        with tempfile.TemporaryDirectory() as td:
+            root=Path(td);Image.new("RGB",(32,48),(10,20,30)).save(root/"player.png")
+            import sys
+            from unittest.mock import patch
+            args=["tool","--asset-root",str(root),"--image","player.png","--asset-id","player-season-a",
+                  "--revision","0","--subject-type","player","--subject-id","player-001"]
+            with patch.object(sys,"argv",args):
+                with self.assertRaises(SystemExit): TOOL.main()
+
+    def test_metadata_output_equal_to_source_is_rejected_without_modifying_image(self):
         with tempfile.TemporaryDirectory() as td:
             root=Path(td)
-            Image.new("RGB",(12,16),(10,20,30)).save(root/"player.png")
-            original=(root/"player.png").read_bytes()
+            image_path=root/"player.png"
+            Image.new("RGB",(12,16),(10,20,30)).save(image_path)
+            original=image_path.read_bytes()
             import sys
             from unittest.mock import patch
             args=["tool","--asset-root",str(root),"--image","player.png","--asset-id","player-season-a",
                   "--subject-type","player","--subject-id","player-001","--output","player.png"]
             with patch.object(sys,"argv",args):
                 with self.assertRaises(SystemExit): TOOL.main()
-            self.assertEqual((root/"player.png").read_bytes(),original)
+            self.assertEqual(image_path.read_bytes(),original)
 
-    def test_rejects_path_escape(self):
-        with tempfile.TemporaryDirectory() as td:
-            root=Path(td);outside=root.parent/"outside.png";Image.new("RGB",(2,2)).save(outside)
-            import sys
-            from unittest.mock import patch
-            args=["tool","--asset-root",str(root),"--image",str(outside),"--asset-id","x",
-                  "--subject-type","player","--subject-id","p"]
-            with patch.object(sys,"argv",args):
-                with self.assertRaises(SystemExit): TOOL.main()
-            outside.unlink(missing_ok=True)
-
-
-    def test_checksum_matches_decoded_image_snapshot_if_file_changes_during_decode(self):
+    def test_checksum_matches_decoded_snapshot_if_source_changes_during_decode(self):
         import hashlib
         import sys
         from unittest.mock import patch
@@ -97,14 +107,12 @@ class SidecarTests(unittest.TestCase):
             original_checksum=hashlib.sha256(original_bytes).hexdigest()
             real_open=Image.open
             changed={"done":False}
-
-            def open_then_mutate(file, *args, **kwargs):
-                result=real_open(file, *args, **kwargs)
+            def open_then_mutate(file,*args,**kwargs):
+                result=real_open(file,*args,**kwargs)
                 if not changed["done"]:
                     changed["done"]=True
                     Image.new("RGB",(64,96),(200,30,40)).save(image_path)
                 return result
-
             args=["tool","--asset-root",str(root),"--image","player.png","--asset-id","player-season-snapshot",
                   "--subject-type","player","--subject-id","player-001"]
             with patch.object(TOOL.Image,"open",side_effect=open_then_mutate):
@@ -114,5 +122,16 @@ class SidecarTests(unittest.TestCase):
             self.assertEqual((metadata["file"]["width"],metadata["file"]["height"]),(32,48))
             self.assertEqual(metadata["file"]["checksumSha256"],original_checksum)
             self.assertNotEqual(hashlib.sha256(image_path.read_bytes()).hexdigest(),original_checksum)
+
+    def test_rejects_path_escape(self):
+        with tempfile.TemporaryDirectory() as td:
+            root=Path(td);outside=root.parent/"outside.png";Image.new("RGB",(2,2)).save(outside)
+            import sys
+            from unittest.mock import patch
+            args=["tool","--asset-root",str(root),"--image",str(outside),"--asset-id","x",
+                  "--subject-type","player","--subject-id","p"]
+            with patch.object(sys,"argv",args):
+                with self.assertRaises(SystemExit): TOOL.main()
+            outside.unlink(missing_ok=True)
 
 if __name__=="__main__": unittest.main()
