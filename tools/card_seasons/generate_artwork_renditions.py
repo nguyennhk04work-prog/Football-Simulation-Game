@@ -74,6 +74,8 @@ def sha256_file(path):
 
 
 def generate(metadata_path, asset_root, output_root=None, presets=None, quality=92):
+    if type(quality) is not int or not 70 <= quality <= 100:
+        raise ValueError("quality must be an integer between 70 and 100")
     metadata_path = Path(metadata_path)
     asset_root = Path(asset_root).resolve()
     output_root = Path(output_root).resolve() if output_root else asset_root / "renditions"
