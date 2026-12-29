@@ -242,3 +242,10 @@ This is test-design completion only. The 16 scenarios and 30 failure-mode assert
 The initial FMR-T01..T16 scenarios referenced only 21/30 catalogue modes. S03-DOC-009 §13 now adds FMR-T17..T25 to cover the nine previously unreferenced modes (FMR-006/007/008/009/012/013/014/020/030). All FMR-001..030 catalogue entries now have at least one explicit recovery-scenario reference. S03-DOC-006 and the audit have been synchronized to 25 recovery scenarios.
 
 This closes a traceability gap only; all scenarios remain PROPOSED / NOT RUN. It does not imply exhaustive verification, implementation or recovery acceptance. Verification is recorded in S03-DOC-011 §8P.
+
+
+## 1X. Global traceability and verification-readiness updates
+
+The Session 03 static cross-document scan found and resolved an identifier namespace ambiguity: generic event-integrity invariants EVT-01/02 are now EINT-01/02, distinct from EVT-001..012 scenario IDs. The State Transition Oracle Matrix now includes the previously omitted RULE-016 referee evidence acquisition oracle, mapped to REF-POS-001..006. The Prototype Verification Plan now has suite-level inventories, a V0 documentation-review exit checklist and explicit V1–V5 promotion gates. The Deliverable Index is synchronized.
+
+These are documentation/traceability completions only. V1–V5 remain NOT RUN; owner dependencies and all existing PROPOSED/UNRESOLVED statuses remain unchanged. Details and limits are recorded in S03-DOC-011 §8Q.
