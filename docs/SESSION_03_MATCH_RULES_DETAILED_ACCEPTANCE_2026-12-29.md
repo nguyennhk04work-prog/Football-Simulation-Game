@@ -371,7 +371,7 @@ Do not hard-code these as universal constants in the Match Rules engine.
 - **Expected:** The countdown is not a universal timer for every throw-in. If the ball is not in play at expiry, award the opposing team a throw-in from the same position. Do not penalise a player who is in the process of taking the throw as the countdown expires. A caution is not automatic at expiry; it applies only if the player/team then excessively delays the opponent's restart.
 - **Forbidden:** Treating the protocol as a competition opt-in, starting it without the referee's prescribed signal, awarding a different restart, or automatically cautioning solely for countdown expiry.
 - **Telemetry:** Adopted Law version, delay reason, signal/start/end, action-in-progress state, expiry result and any later caution basis.
-- **PASS:** Every branch follows the 2026/27 protocol and is traceable to the referee's trigger and resulting restart.
+- **PASS:** The trigger record proves unfair/deliberate delay, captures the prescribed referee signal and visible five-second countdown, and records expiry consequence for the correct opposing restart; an action already in progress is exempt, and expiry alone creates no automatic caution.
 
 ### TI-006 — Duplicate or interrupted throw-in
 - **Setup:** Duplicate execution event or stoppage interrupts setup.
@@ -433,7 +433,7 @@ Do not hard-code these as universal constants in the Match Rules engine.
 - **Expected:** The countdown is not a universal timer for every goal kick. If the ball is not in play at expiry, award a corner kick to the opposing team on the side closest to where the goal kick was to be taken. Do not penalise a player who is in the process of taking the kick as the countdown expires. A caution is not automatic at expiry; it applies only if the player/team then excessively delays the opponent's restart.
 - **Forbidden:** Treating the protocol as a competition opt-in, starting it without the referee's prescribed signal, awarding a corner on the wrong side, or automatically cautioning solely for countdown expiry.
 - **Telemetry:** Adopted Law version, delay reason, signal/start/end, action-in-progress state, original restart position, expiry result and any later caution basis.
-- **PASS:** Every branch follows the 2026/27 protocol and is traceable to the referee's trigger and resulting restart.
+- **PASS:** The trigger record proves unfair/deliberate goal-kick delay, captures the prescribed signal and visible five-second countdown, and records the opposing corner on the side closest to the original goal-kick location at expiry; an action already in progress is exempt and expiry alone creates no automatic caution.
 
 ### CG-006 — Restart interrupted or repeated
 - **Setup:** Corner/goal-kick setup is interrupted or event is delivered twice.
@@ -443,7 +443,7 @@ Do not hard-code these as universal constants in the Match Rules engine.
 - **Expected:** Preserve one authoritative restart lifecycle.
 - **Forbidden:** Duplicate restart execution or conflicting restart teams.
 - **Telemetry:** Restart lifecycle and deduplication.
-- **PASS:** One terminal resolution per restart identity.
+- **PASS:** Each interruption/retry references the same restart identity and a reasoned terminal status; duplicate or stale execution cannot create a second restart, and replay preserves the single authorized outcome.
 
 ### CG-007 — Goal-line crossing with unclear last touch
 - **Setup:** Multiple contacts precede goal-line crossing.
@@ -453,7 +453,7 @@ Do not hard-code these as universal constants in the Match Rules engine.
 - **Expected:** Do not fabricate last-touch certainty; apply approved uncertainty policy.
 - **Forbidden:** Defaulting to corner or goal kick based on arbitrary team priority.
 - **Telemetry:** Candidate contacts, confidence/provenance, resolved outcome.
-- **PASS:** Outcome is traceable and reproducible.
+- **PASS:** The ball-crossing geometry, last-touch candidates, source confidence and referee decision are retained; the awarded goal-line restart follows the resolved evidence, or remains uncertain/BLOCKED where evidence is insufficient.
 
 ### CG-008 — Goal or offence before restart resolution
 - **Setup:** A goal candidate or offence is reported while a corner/goal kick is still pending.
@@ -463,7 +463,7 @@ Do not hard-code these as universal constants in the Match Rules engine.
 - **Expected:** No goal or ordinary live-play offence is accepted before a valid restart puts ball in play.
 - **Forbidden:** Presentation-triggered goal while Match State is RestartPending.
 - **Telemetry:** Restart authorization/execution and incident ordering.
-- **PASS:** Invalid pre-restart gameplay cannot mutate score or live-play state.
+- **PASS:** The restart-resolution state and incident ordering prove that no goal, possession, score or InPlay mutation is accepted before a valid restart outcome; the pre-restart attempt is rejected and remains auditable.
 
 ## 8. Kick-off — RULE-012
 
@@ -597,7 +597,7 @@ Do not hard-code these as universal constants in the Match Rules engine.
 - **Expected:** Preserve an explicit state; do not count incomplete operation as completed unless rules require it.
 - **Forbidden:** Double-counting a substitution or losing the outgoing player's status.
 - **Telemetry:** Lifecycle state, request ID, final roster.
-- **PASS:** Cancellation/interruption/duplicate inputs resolve to one terminal substitution status; roster/opportunity count match and replay preserves event lineage.
+- **PASS:** Cancellation/interruption/duplicate inputs resolve to one terminal substitution status per identity; roster and opportunity count reconcile to that status, and replay preserves original-to-terminal lineage.
 
 ### SUB-009 — Off-field treatment and assessment protocol
 - **Setup:** Under the 2026/27 protocol, a player receives an on-field injury assessment, or an injury causes play to be stopped.
@@ -659,7 +659,7 @@ Do not hard-code these as universal constants in the Match Rules engine.
 - **Expected:** Do not reopen or rewrite terminal state without an explicit authorized procedure.
 - **Forbidden:** Silent score/result mutation.
 - **Telemetry:** Terminal-state guard, late event, correction reference.
-- **PASS:** After terminal completion, later stale events cause no mutation; only authorized correction with reason, authority and lineage can alter terminal record.
+- **PASS:** After terminal completion, stale suspension/abandonment inputs cause no mutation; an authorized correction must identify authority, reason, target state and link to the immutable original terminal record.
 
 ### ABN-006 — Duplicate abandonment and replay
 - **Setup:** Same abandonment decision is delivered more than once or replayed.
@@ -669,7 +669,7 @@ Do not hard-code these as universal constants in the Match Rules engine.
 - **Expected:** One terminal transition and consistent result disposition.
 - **Forbidden:** Duplicate abandonment records with conflicting outcomes.
 - **Telemetry:** Deduplication, terminal-state snapshot, replay hash/reference.
-- **PASS:** Repeated abandonment with same identity/replay leaves exactly one terminal result/transition; conflicting identities are surfaced, not silently merged.
+- **PASS:** Repeated abandonment with the same identity/checkpoint leaves exactly one terminal result and one terminal transition; conflicting identities are surfaced for resolution rather than merged or counted twice.
 
 ## 11. Referee positioning and observation capability — RULE-016
 
@@ -703,7 +703,7 @@ Do not hard-code these as universal constants in the Match Rules engine.
 - **Expected:** Observation quality may vary according to validated perception model.
 - **Forbidden:** Inventing numeric visibility thresholds without prototype evidence.
 - **Telemetry:** Pose and qualitative/approved quality measure.
-- **PASS:** Behavior follows the approved model; parameters remain unapproved until validated.
+- **PASS:** The fixture records referee location, viewing angle, obstruction and relevant incident evidence; the model's output is compared with the approved qualitative positioning policy, while any unapproved numeric parameter is explicitly excluded from PASS claims.
 
 ### REF-POS-004 — Assistant referee or additional official evidence
 - **Setup:** An authorized additional official has a different viewpoint.
@@ -765,7 +765,7 @@ Do not hard-code these as universal constants in the Match Rules engine.
 - **Expected:** Resolve incidents in legally correct order and determine the appropriate sanction/restart.
 - **Forbidden:** Overwriting the first offence with the second without causal record.
 - **Telemetry:** Incident chain, ordering, final decision.
-- **PASS:** Original and subsequent offences retain distinct identities/timestamps; correct priority/consequence applies and only the authorized final restart commits.
+- **PASS:** Original and subsequent offences retain distinct identities and ordered timestamps; the decision cites the applicable priority/consequence for both, and only the final authorized restart commits.
 
 ### ADV-004 — Advantage with disciplinary sanction
 - **Setup:** Offence warrants disciplinary action but advantage is applied.
@@ -795,7 +795,7 @@ Do not hard-code these as universal constants in the Match Rules engine.
 - **Expected:** One advantage state transition per logical transition.
 - **Forbidden:** Reopening a resolved advantage or awarding multiple restarts.
 - **Telemetry:** Event identity, prior/current state, dedupe result.
-- **PASS:** Duplicate lifecycle messages retain one incident/decision identity and produce one terminal outcome; event order, restart and deferred sanction remain auditable.
+- **PASS:** Duplicate lifecycle messages retain one incident/decision identity and produce one terminal advantage outcome; event order, restart and deferred sanction remain auditable after replay.
 
 ## 13. VAR-specific acceptance supplement — RULE-015
 
@@ -807,7 +807,7 @@ Do not hard-code these as universal constants in the Match Rules engine.
 - **Expected:** Correct only within the enabled competition option and only where clear evidence permits immediate review without delaying the restart; preserve original decision and correction lineage.
 - **Forbidden:** Treating corner review as universally available; reviewing after restart execution under this option; overturning on inconclusive evidence.
 - **Telemetry:** Competition option, review timing, restart execution state, evidence source, final restart and correction link.
-- **PASS:** Eligible clear error is corrected immediately; otherwise original restart stands; history remains auditable.
+- **PASS:** The record proves VAR deployment/competition option is enabled, the corner decision is within authorized review scope and the error is clearly incorrect; correction occurs immediately before restart without delaying it, otherwise original award stands with full audit history.
 
 ### VAR-012 — Clearly incorrect second-yellow-card dismissal
 - **Setup:** VAR protocol is enabled; a player is dismissed after a second yellow card and clear evidence establishes that the second caution was clearly incorrect.
@@ -817,7 +817,7 @@ Do not hard-code these as universal constants in the Match Rules engine.
 - **Expected:** Review is available for a clearly incorrect second-yellow-card dismissal under the 2026/27 protocol; correction preserves both original decision and final disciplinary state.
 - **Forbidden:** Treating every second-yellow decision as automatically reviewable without clear error; erasing the original card event; restoring player eligibility twice.
 - **Telemetry:** Both card identities, dismissal, review evidence, final status and state reconciliation.
-- **PASS:** Corrected dismissal/card state is applied once and fully traceable.
+- **PASS:** The evidence proves the second caution and dismissal are clearly incorrect within authorized VAR review scope; corrected disciplinary/roster state is committed once and original decision plus correction lineage remain auditable.
 
 ### VAR-013 — Mistaken identity involving either team
 - **Setup:** A player is cautioned/sent off for an offence committed by another player of either team; VAR protocol is enabled and evidence is clear.
@@ -827,7 +827,7 @@ Do not hard-code these as universal constants in the Match Rules engine.
 - **Expected:** Correct mistaken identity within the 2026/27 VAR scope, including the applicable wrong-team case; retain original decision and correction link.
 - **Forbidden:** Restricting review only to a same-team identity error where the protocol permits either team; silently moving the sanction.
 - **Telemetry:** Actual offender, originally sanctioned player, teams, review evidence and final attribution.
-- **PASS:** Correct identity and sanction state are restored exactly once with full audit lineage.
+- **PASS:** The review record identifies the mistaken player and evidence supporting correct identity; only the authorized sanction attribution is corrected, roster/disciplinary state reconciles once, and original/correction lineage remains intact.
 
 ## 14. Cross-rule interaction test requirements
 
