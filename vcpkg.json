@@ -1,0 +1,8 @@
+{
+  "name": "football-simulation-game",
+  "version": "1.0.0",
+  "dependencies": [
+    "boost-multiprecision"
+  ],
+  "builtin-baseline": "2d936b0c73f29bed136514e801335c74c2779203"
+}

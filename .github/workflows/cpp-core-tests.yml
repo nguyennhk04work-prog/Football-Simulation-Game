@@ -8,8 +8,10 @@ on:
       - "Source/FootballSimCore/**"
       - "Tests/FootballSimCore/**"
       - ".github/workflows/cpp-core-tests.yml"
+      - "vcpkg.json"
   pull_request:
     paths:
+      - "vcpkg.json"
       - "CMakeLists.txt"
       - "Source/FootballSimCore/**"
       - "Tests/FootballSimCore/**"
@@ -36,16 +38,21 @@ jobs:
       - name: Install Boost headers (Linux)
         if: runner.os == 'Linux'
         run: sudo apt-get update && sudo apt-get install -y libboost-dev
-      - name: Install Boost headers (Windows)
-        if: runner.os == 'Windows'
-        run: '& "C:\vcpkg\vcpkg.exe" install boost-multiprecision:x64-windows'
       - name: Configure (GCC/Clang)
         if: matrix.compiler != 'cl'
         run: cmake -S . -B build -DCMAKE_BUILD_TYPE=Release -DCMAKE_CXX_COMPILER=${{ matrix.compiler }}
       - name: Configure (MSVC)
         if: matrix.compiler == 'cl'
-        run: cmake -S . -B build -G Ninja -DCMAKE_BUILD_TYPE=Release -DCMAKE_CXX_COMPILER=cl -DCMAKE_TOOLCHAIN_FILE="C:/vcpkg/scripts/buildsystems/vcpkg.cmake" -DBoost_INCLUDE_DIR:PATH="C:/vcpkg/installed/x64-windows/include"
-      - name: Build
+        run: cmake -S . -B build -DCMAKE_BUILD_TYPE=Release -DCMAKE_TOOLCHAIN_FILE="$env:VCPKG_ROOT/scripts/buildsystems/vcpkg.cmake"
+      - name: Build (GCC/Clang)
+        if: matrix.compiler != 'cl'
         run: cmake --build build --parallel 2
-      - name: Test
+      - name: Build (MSVC)
+        if: matrix.compiler == 'cl'
+        run: cmake --build build --config Release --parallel 2
+      - name: Test (GCC/Clang)
+        if: matrix.compiler != 'cl'
         run: ctest --test-dir build --output-on-failure
+      - name: Test (MSVC)
+        if: matrix.compiler == 'cl'
+        run: ctest --test-dir build -C Release --output-on-failure
