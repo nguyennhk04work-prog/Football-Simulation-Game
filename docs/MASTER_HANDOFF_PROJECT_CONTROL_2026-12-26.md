@@ -8272,3 +8272,14 @@ The following PRs were merged only into their declared intermediate feature bran
 - PR #52 remains open; its remaining AcceleratedCapsuleCCD/Collision/WorldStep changes are not cleared by the isolated PR #150 port.
 - PR #53/#54 numerical kernel work remains unpromoted; PR #56 artwork benchmark still contains candidate binary assets and needs selective review; PR #61 contains Unreal project/config/source paths and remains completely held under the Unreal HOLD.
 - No new project policy, gameplay calibration, artwork identity/rights approval, or Unreal acceptance is inferred by this integration batch.
+
+
+## 297. Binary64 representation decoder isolated and merged (2026-12-29)
+
+- PR #153 selectively rebuilt the representation-only IEEE-754 Binary64 decoder from the older numerical audit proposals onto current `main`; exact head `150223ff6b0a91118337e125e4ba7485cb24877b`.
+- The test executable was corrected to return a nonzero exit status when assertions fail. The source proposal's test executable returned zero unconditionally, which could mask assertion failures.
+- Exact-head C++ Simulation Core workflow run **52487091182 SUCCESS** across GCC, Clang and MSVC; PR #153 was merged to main as `f03954f9cb8bbf8712a78fe9389285c677a0f84c`.
+- This is a narrow representation/decoder integration only. It does not integrate the ExactDyadic arithmetic API, Binary64 encoder, MatchRuntime or BallPossession changes from PRs #53/#54.
+- PR #53 remains open with the broader DOC-095 audit and ExactDyadic content not yet integrated; its historical exact-head CI run 51512622217 failed.
+- PR #54 remains open and unpromoted; it combines ExactDyadic, encoder, MatchRuntime, BallPossession and workflow changes. No exact-head successful CI was found for its head `a278b5e55e624587629ea9a80aea3428c2e7ef36`.
+- No numerical gameplay calibration, simulation acceptance or Unreal build/runtime acceptance is implied.
