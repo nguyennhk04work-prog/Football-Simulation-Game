@@ -121,6 +121,15 @@ void testCollisionResponseRejectsDerivedOverflow() {
     }, "friction rejects overflow while deriving relative tangential velocity");
 
     expectThrows([&] {
+        (void)resolveFrictionImpulse(
+            {{maximum, maximum, 0.0}, 1.0},
+            {{0.0, 0.0, 0.0}, 1.0},
+            {{0.0, 0.0, 1.0}, {}, 0.0},
+            1.0, 1.0
+        );
+    }, "friction rejects overflow when finite tangent components have an unrepresentable norm");
+
+    expectThrows([&] {
         (void)resolveNormalImpulse(
             {{1.0, 0.0, 0.0}, maximum},
             {{0.0, 0.0, 0.0}, maximum},

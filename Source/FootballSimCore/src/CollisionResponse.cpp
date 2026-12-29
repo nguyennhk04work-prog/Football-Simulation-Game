@@ -140,7 +140,10 @@ CollisionImpulseResult resolveFrictionImpulse(
     const double tangentSpeed = std::hypot(
         tangentVelocity.x, tangentVelocity.y, tangentVelocity.z
     );
-    if (!std::isfinite(tangentSpeed) || tangentSpeed == 0.0) {
+    if (!std::isfinite(tangentSpeed)) {
+        throw std::overflow_error("friction tangent speed overflowed");
+    }
+    if (tangentSpeed == 0.0) {
         return result;
     }
 
