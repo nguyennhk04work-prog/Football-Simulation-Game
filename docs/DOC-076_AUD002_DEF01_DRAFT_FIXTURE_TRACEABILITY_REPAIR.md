@@ -73,3 +73,18 @@ The isolated draft test file `tools/measurement_contract/w1/tests/test_v050_scen
 ## 6. Disposition
 
 The traceability repair is an additive draft engineering candidate. It does not close the DEF_01 domain blocker, establish false-alarm/missed-threat measurement validity, authorize scoring, or change any production contract. Next step is to run the isolated v0.5 test suite in CI after an authorized PR or approved workflow route, then review the remaining DOC-069 contract gaps.
+
+
+## 7. Isolated CI validation PR
+
+Because the project-control branch diverges from `main` (269 commits ahead, 1 behind at time of comparison), the full working branch was not used as a PR head. A clean validation branch was created from `main` and populated only with the five additive repaired fixtures plus the focused test update.
+
+- Validation branch: `session05/def01-fixture-validation-20261229`
+- Draft PR: [#116 — Validate repaired DEF_01 v0.5 draft fixtures](https://github.com/nguyennhk04work-prog/Football-Simulation-Game/pull/116)
+- PR head commit: `f1e470be1ad26e188b586cd8b9bb8298ae90f515`
+- Changed files: 6 (five fixtures + one test file); no schema or validator changes.
+- GitHub Actions run: [AUD-002 Measurement Contract Tests #52427054761](https://github.com/nguyennhk04work-prog/Football-Simulation-Game/actions/runs/52427054761)
+- Latest observed state: **QUEUED / PENDING**. No test conclusion is available yet.
+- PR remains **DRAFT / OPEN / NOT MERGED**. No merge or production promotion is authorized by this validation action.
+
+The validation PR is isolated from the project-control branch. The canonical project-control branch retains the repaired fixtures, DOC-076 and Master Handoff independently.
