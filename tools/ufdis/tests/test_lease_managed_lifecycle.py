@@ -217,6 +217,128 @@ class LeaseManagedLifecycleTests(unittest.IsolatedAsyncioTestCase):
                 await manager.complete_human_review(
                     "RUN-REVIEW-INVALID", reviewer_id="reviewer-A", reason="check publication")
 
+    def _seed_base_finalization(self, path, *, review_state="review_completed"):
+        now = "2026-12-25T00:00:00Z"
+        with sqlite3.connect(path) as db:
+            db.executescript("""
+                CREATE TABLE ufdis_run_lifecycle (
+                    run_id TEXT PRIMARY KEY, state TEXT NOT NULL, resume_state TEXT,
+                    configuration_snapshot_id TEXT, metadata_json TEXT NOT NULL,
+                    created_at TEXT NOT NULL, updated_at TEXT NOT NULL
+                );
+                CREATE TABLE ufdis_run_lifecycle_events (
+                    event_id INTEGER PRIMARY KEY AUTOINCREMENT, run_id TEXT NOT NULL,
+                    from_state TEXT, to_state TEXT NOT NULL, actor TEXT NOT NULL,
+                    reason TEXT NOT NULL, metadata_json TEXT NOT NULL,
+                    occurred_at TEXT NOT NULL
+                );
+            """)
+            db.execute("""INSERT INTO ufdis_run_lifecycle
+                VALUES(?, 'acquisition_completed', NULL, NULL, ?, ?, ?)""",
+                ("RUN-FINALIZE", '{"partialResults":false}', now, now))
+            db.execute("""INSERT INTO ufdis_run_lifecycle_events
+                (run_id,from_state,to_state,actor,reason,metadata_json,occurred_at)
+                VALUES(?, 'acquisition_running', 'acquisition_completed',
+                       'operator', 'acquisition_done', '{}', ?)""",
+                ("RUN-FINALIZE", now))
+            db.execute("""INSERT INTO ufdis_processing_lifecycle
+                (run_id,state,artifact_ids_json,metadata_json,created_at,updated_at)
+                VALUES(?,?, '[]', '{}', ?, ?)""",
+                ("RUN-FINALIZE", review_state, now, now))
+
+    async def test_finalize_requires_review_and_commits_state_with_event(self):
+        with tempfile.TemporaryDirectory() as root:
+            path = Path(root) / "shared.sqlite"
+            manager, store, leases = await self._manager(root, SlowProcessing())
+            self._seed_base_finalization(path, review_state="review_pending")
+
+            class Ledger:
+                calls = []
+                async def finish_run(self, run_id, status, *, manifest_updates=None):
+                    self.calls.append((run_id, status, manifest_updates))
+
+            manager.lifecycle.run_ledger = Ledger()
+            with self.assertRaisesRegex(RuntimeError, "parse_and_human_review_required_before_finalize"):
+                await manager.finalize_run(
+                    "RUN-FINALIZE", actor="operator", reason="owner requested close")
+            with sqlite3.connect(path) as db:
+                state = db.execute(
+                    "SELECT state FROM ufdis_run_lifecycle WHERE run_id='RUN-FINALIZE'").fetchone()[0]
+            self.assertEqual(state, "acquisition_completed")
+            self.assertEqual(manager.lifecycle.run_ledger.calls, [])
+
+            with sqlite3.connect(path) as db:
+                db.execute("""UPDATE ufdis_processing_lifecycle
+                    SET state='review_completed' WHERE run_id='RUN-FINALIZE'""")
+            result = await manager.finalize_run(
+                "RUN-FINALIZE", actor="operator", reason="review complete")
+            self.assertEqual(result["state"], "finalized")
+            self.assertEqual(result["run_outcome"], "completed")
+            with sqlite3.connect(path) as db:
+                state = db.execute(
+                    "SELECT state FROM ufdis_run_lifecycle WHERE run_id='RUN-FINALIZE'").fetchone()[0]
+                events = db.execute("""SELECT from_state,to_state FROM ufdis_run_lifecycle_events
+                    WHERE run_id='RUN-FINALIZE' AND to_state='finalized'""").fetchall()
+            self.assertEqual(state, "finalized")
+            self.assertEqual(len(events), 1)
+            self.assertEqual(tuple(events[0]), ("acquisition_completed", "finalized"))
+            self.assertEqual(len(manager.lifecycle.run_ledger.calls), 1)
+
+    async def test_finalize_retry_recovers_ledger_after_crash_and_serializes_workers(self):
+        with tempfile.TemporaryDirectory() as root:
+            path = Path(root) / "shared.sqlite"
+            manager, store, leases = await self._manager(root, SlowProcessing())
+            self._seed_base_finalization(path)
+
+            class CrashOnceLedger:
+                def __init__(self):
+                    self.calls = 0
+                async def finish_run(self, run_id, status, *, manifest_updates=None):
+                    self.calls += 1
+                    if self.calls == 1:
+                        raise RuntimeError("simulated_crash_after_lifecycle_commit")
+
+            ledger = CrashOnceLedger()
+            manager.lifecycle.run_ledger = ledger
+            with self.assertRaisesRegex(RuntimeError, "simulated_crash_after_lifecycle_commit"):
+                await manager.finalize_run(
+                    "RUN-FINALIZE", actor="operator", reason="finalize")
+
+            # The durable lifecycle state/event committed; a new invocation
+            # reconciles the separate run-ledger projection without adding an event.
+            recovered = await manager.finalize_run(
+                "RUN-FINALIZE", actor="recovery-worker", reason="reconcile finalized run")
+            self.assertTrue(recovered["already_finalized"])
+            self.assertEqual(ledger.calls, 2)
+            with sqlite3.connect(path) as db:
+                count = db.execute("""SELECT COUNT(*) FROM ufdis_run_lifecycle_events
+                    WHERE run_id='RUN-FINALIZE' AND to_state='finalized'""").fetchone()[0]
+            self.assertEqual(count, 1)
+
+    async def test_only_one_worker_can_hold_finalization_lease(self):
+        with tempfile.TemporaryDirectory() as root:
+            path = Path(root) / "shared.sqlite"
+            manager, store, leases = await self._manager(root, SlowProcessing())
+            self._seed_base_finalization(path)
+            entered = asyncio.Event()
+            release = asyncio.Event()
+
+            class BlockingLedger:
+                async def finish_run(self, run_id, status, *, manifest_updates=None):
+                    entered.set()
+                    await release.wait()
+
+            manager.lifecycle.run_ledger = BlockingLedger()
+            first = asyncio.create_task(manager.finalize_run(
+                "RUN-FINALIZE", actor="worker-A", reason="finalize"))
+            await asyncio.wait_for(entered.wait(), timeout=2)
+            with self.assertRaises(ProcessingLeaseError):
+                await manager.finalize_run(
+                    "RUN-FINALIZE", actor="worker-B", reason="race")
+            release.set()
+            result = await first
+            self.assertEqual(result["state"], "finalized")
+
 
 if __name__ == "__main__":
     unittest.main()
