@@ -6501,3 +6501,48 @@ Continue the PSCIS / Player DNA work at the logical-specification level using th
 
 ### Boundaries
 No Session 07 work is assigned or acknowledged here. No code, Unreal, runtime, workbook, production data or schema implementation work is authorized by this entry. Specialist acknowledgements and deliverables remain subject to actual evidence; no cross-session status is inferred.
+
+
+
+---
+
+## 231. Session 05 — AUD-002 document-state reconciliation and next work queue (2026-12-29, UTC+7)
+
+**Status: READ-ONLY REPOSITORY AUDIT COMPLETE / EXISTING DELIVERABLES CONFIRMED / DOCUMENT-STATE INCONSISTENCIES IDENTIFIED / NO SOURCE WORKBOOK OR DOMAIN DOCUMENT MODIFIED.**
+
+Audited branch `docs/project-control-master-handoff-20261226` and fetched back the following artifacts:
+- DOC-017 coverage audit (blob `0c4162794ffe3bb15cab3888cc45211e350e1e0f`).
+- DOC-018 registry staging (blob `c4f25eeb8db769168441b88a3dc91ca35bc1d5a5`).
+- DOC-034 88-attribute brief coverage matrix (blob `5277e826fbbe53955d132c1211d361c450d28751`).
+- DOC-049 cross-cluster audit (blob `24b37ba612d08588d2da6a5416a9909480d4af15`).
+- DOC-050 domain acceptance decision pack (blob `13b6b87022da28f919b092a9373a1de0f6983ad1`).
+- DOC-051 validator coverage/prioritization plan (blob `61305a35f56ed46c65142822251287f01bb5c646`).
+- DOC-054 W1 consistency audit (blob `2e2f6a37127bb95e27a7a4cd86004e85d6860a0d`).
+- DOC-056 source correction record (blob `410e183c0d3b591032ce905773f25b699eaf46ee`).
+- DOC-057 candidate W1 gap resolution (blob `0598f7dfdb853a1188c7e7b6f5e42c09456eae35`).
+- DOC-058 cross-contract consistency review (blob `4b690a4502a72878d44bcfd14551538142bde57b`).
+- DOC-059 TECH_02/BALL_01 owner decision pack (blob `0f231eca429fa9b9064495f7b5cfb489979ef033`).
+- `data/measurement_contract/attribute_registry.csv` (blob `6c5bf6aefcabf7cde3de1c18f47b6cdc8c40b31f`).
+
+### Verified existing coverage
+1. DOC-020..033 contain candidate decomposition briefs covering 53 generic-template rows and 35 specialized rows; DOC-034 reports 88/88 documentary brief coverage. These are proposals, not approved or empirically validated measures.
+2. DOC-035..049 contain the 14-cluster/cross-cluster boundary review set. DOC-049 reports structural ID/mapping/trace alignment, while empirical validation remains 0/88 and pilot validators remain 6/88.
+3. DOC-051 already defines W0=6, W1=21, W2=55, W3=6 and records the six existing pilot validator IDs. It says D-01..D-06 were accepted by the owner on 2026-12-22.
+4. DOC-054 identified 16/21 W1 rows as generic/underspecified, including two source-matrix mismatches. DOC-056 records the owner-approved V2.2 corrections for PHY_02 and ATTACK_04. DOC-057 proposes candidate operational protocols for the remaining 14 rows.
+5. DOC-058 subsequently found that DOC-057 is not ready to be treated as a complete W1 contract set: one critical construct-ownership blocker (TECH_02 vs BALL_01), six material operational gaps (TECH_08, TECH_09, TECH_11, ATTACK_02, ATTACK_05, GK_03), and three protocol clarifications (TECH_03, PHY_03, DEF_01). Three candidates had no blocking documentary contradiction at that review stage (TECH_04, ATTACK_01, BALL_03); this is not empirical acceptance.
+6. DOC-059 records the owner-approved Option C: preserve TECH_02 and BALL_01 source rows/IDs unchanged; defer their distinction and disable independent scoring pending evidence.
+
+### Reconciliation issues to resolve (do not silently rewrite)
+- DOC-050 header still says “AWAITING PROJECT OWNER REVIEW”, while DOC-051 states D-01..D-06 were accepted on 2026-12-22. Treat DOC-050's status label as stale pending a controlled status reconciliation against the actual decision log; do not infer that the full pack is approved solely from DOC-051's statement.
+- DOC-018 and the current 88-row `attribute_registry.csv` still mark every row `PENDING_DECOMPOSITION`, `data_shape=TBD`, `unit_code=TBD`. This is a staging identity index, not an integrated W1 measurement registry. DOC-057 candidate protocols have not been promoted into approved measure contracts.
+- DOC-056 names a V2.2 workbook output, but no .xlsx/.xls/.ods workbook binary was present in the audited documentation branch tree. DOC-058 also states the V2.2 binary was not available for independent re-open/recalculation. Therefore V2.2 corrections are verified only as documented in DOC-056, not independently verified against the workbook binary.
+- DOC-017/DOC-049 are earlier baseline audits; later W1 work in DOC-054..058 changes the documentary specificity picture. Preserve historical counts with their dates/scopes; do not mix the old 53/88 generic count with the later W1-specific 16→14 progression as if they were the same audit snapshot.
+
+### Next Session 05 work queue
+1. Reconcile DOC-050 D-01..D-06 approval status against QLDA-002/decision log and the actual owner approval evidence; propose a narrow metadata correction only after confirming the exact decision references.
+2. Prepare a DOC-058 remediation matrix for the 1 critical blocker, 6 material gaps and 3 clarifications, linking each to the source attribute, DOC-057 candidate, required evidence, owner, and exit condition. Keep all as PROPOSED/BLOCKED as appropriate.
+3. Keep the 88-row staging registry unchanged until reviewed contracts are ready; do not mark candidate DOC-057 prose as approved measure IDs or validator coverage.
+4. Obtain/locate the authoritative V2.2 workbook binary before claiming source workbook verification or reconciling individual rows.
+5. Preserve DOC-059 Option C and all OVR/G10/runtime-binding locks. No DDL, production DB, scoring, gameplay binding, code or Unreal work is authorized by this audit.
+
+No canonical domain document, workbook, validator implementation, branch history, PR state, or runtime state was changed by this audit.
