@@ -249,3 +249,8 @@ This closes a traceability gap only; all scenarios remain PROPOSED / NOT RUN. It
 The Session 03 static cross-document scan found and resolved an identifier namespace ambiguity: generic event-integrity invariants EVT-01/02 are now EINT-01/02, distinct from EVT-001..012 scenario IDs. The State Transition Oracle Matrix now includes the previously omitted RULE-016 referee evidence acquisition oracle, mapped to REF-POS-001..006. The Prototype Verification Plan now has suite-level inventories, a V0 documentation-review exit checklist and explicit V1–V5 promotion gates. The Deliverable Index is synchronized.
 
 These are documentation/traceability completions only. V1–V5 remain NOT RUN; owner dependencies and all existing PROPOSED/UNRESOLVED statuses remain unchanged. Details and limits are recorded in S03-DOC-011 §8Q.
+
+
+## 1Y. Explicit RULE-001..016 state-oracle mapping completed
+
+S03-DOC-018 §4 and §7.2 now map all 16 Match Rules groups individually to their state/evidence oracle and detailed scenario family. Separate offside (RULE-004), foul (RULE-005) and penalty (RULE-008) oracles were added; restart subtypes RULE-009..012 remain legally distinct while sharing the generic lifecycle. S03-DOC-006 indexes the crosswalk. The mapping is documentation-level only and does not approve legal/competition applicability or runtime behavior. Verification is recorded in S03-DOC-011 §8R.
