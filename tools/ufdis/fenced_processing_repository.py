@@ -91,6 +91,91 @@ class FencedProcessingRepository:
                     "artifact_ids": artifact_ids}
         return self.leases.run_fenced_transaction(lease, write)
 
+
+    def record_human_review_event(self, lease: ProcessingLease, *,
+                                  queue_item_id: str, reviewer_id: str,
+                                  disposition: str, note: str, now: str) -> int:
+        """Append a human disposition only while this run remains review_pending."""
+        if not reviewer_id.strip():
+            raise ValueError("reviewer_identity_required")
+        if disposition not in {"needs_more_evidence", "conflict_escalated", "not_actionable"}:
+            raise ValueError("review_disposition_invalid")
+
+        def write(db):
+            stage = db.execute(
+                "SELECT state,artifact_ids_json FROM ufdis_processing_lifecycle WHERE run_id=?",
+                (lease.run_id,),
+            ).fetchone()
+            if stage is None or stage["state"] != "review_pending":
+                raise RuntimeError("run_not_waiting_for_review")
+            artifact_ids = json.loads(stage["artifact_ids_json"])
+            if not artifact_ids:
+                raise RuntimeError("review_queue_item_not_in_run")
+            placeholders = ",".join("?" for _ in artifact_ids)
+            queue = db.execute(f"""SELECT q.queue_item_id FROM ufdis_review_queue q
+                JOIN ufdis_parse_artifacts a ON a.artifact_id=q.artifact_id
+                WHERE q.queue_item_id=? AND q.artifact_id IN ({placeholders})
+                  AND a.state='published'""",
+                [queue_item_id, *artifact_ids]).fetchone()
+            if queue is None:
+                raise RuntimeError("review_queue_item_not_in_run_or_unpublished")
+            cursor = db.execute("""INSERT INTO ufdis_review_events
+                (queue_item_id,reviewer_id,disposition,note,recorded_at)
+                VALUES(?,?,?,?,?)""",
+                (queue_item_id, reviewer_id, disposition, note, now))
+            return int(cursor.lastrowid)
+        return self.leases.run_fenced_transaction(lease, write)
+
+    def complete_human_review(self, lease: ProcessingLease, *,
+                              reviewer_id: str, reason: str, now: str) -> dict[str, Any]:
+        """Atomically verify every inbox item and close the review stage."""
+        if not reviewer_id.strip() or not reason.strip():
+            raise ValueError("processing_lifecycle_metadata_required")
+
+        def write(db):
+            stage = db.execute(
+                "SELECT * FROM ufdis_processing_lifecycle WHERE run_id=?",
+                (lease.run_id,),
+            ).fetchone()
+            if stage is None or stage["state"] != "review_pending":
+                raise RuntimeError("run_not_waiting_for_review")
+            artifact_ids = json.loads(stage["artifact_ids_json"])
+            count = 0
+            if artifact_ids:
+                placeholders = ",".join("?" for _ in artifact_ids)
+                artifacts = db.execute(f"""SELECT artifact_id,state
+                    FROM ufdis_parse_artifacts WHERE artifact_id IN ({placeholders})""",
+                    artifact_ids).fetchall()
+                published_ids = {row["artifact_id"] for row in artifacts
+                                 if row["state"] == "published"}
+                if published_ids != set(artifact_ids):
+                    raise RuntimeError("parse_artifacts_not_published")
+                queue_rows = db.execute(f"""SELECT q.queue_item_id,
+                    EXISTS(SELECT 1 FROM ufdis_review_events e
+                           WHERE e.queue_item_id=q.queue_item_id
+                             AND e.disposition IN
+                               ('needs_more_evidence','conflict_escalated','not_actionable')
+                    ) AS reviewed
+                    FROM ufdis_review_queue q
+                    WHERE q.artifact_id IN ({placeholders})""", artifact_ids).fetchall()
+                if any(not row["reviewed"] for row in queue_rows):
+                    raise RuntimeError("review_queue_items_remain_unreviewed")
+                count = len(queue_rows)
+            metadata = {"reviewedQueueItemCount": count}
+            db.execute("""UPDATE ufdis_processing_lifecycle
+                SET state='review_completed',metadata_json=?,updated_at=?
+                WHERE run_id=? AND state='review_pending'""",
+                (json.dumps({**json.loads(stage["metadata_json"]), **metadata},
+                            sort_keys=True), now, lease.run_id))
+            db.execute("""INSERT INTO ufdis_processing_lifecycle_events
+                (run_id,from_state,to_state,actor,reason,metadata_json,occurred_at)
+                VALUES(?,'review_pending','review_completed',?,?,?,?)""",
+                (lease.run_id, reviewer_id, reason,
+                 json.dumps(metadata, sort_keys=True), now))
+            return {"run_id": lease.run_id, "state": "review_completed",
+                    "artifact_ids": artifact_ids, "reviewed_queue_item_count": count}
+        return self.leases.run_fenced_transaction(lease, write)
+
     def publish_artifact_state(self, lease: ProcessingLease, *,
                                artifact_id: str, content_sha256: str,
                                storage_path: str, now: str) -> None:
