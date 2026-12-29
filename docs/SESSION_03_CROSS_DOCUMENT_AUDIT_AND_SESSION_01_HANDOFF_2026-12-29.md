@@ -291,3 +291,8 @@ The source crosswalk review confirmed the seven-player baseline and the specific
 ## 1AE. Current package inventory verified
 
 A fresh fetch verified all 19/19 registered Session 03 deliverables exist on the draft branch. S03-DOC-019 contains 75/75 unique Match Rules scenario rows and its RULE mapping agrees with S03-DOC-018 §7.2. The historical 18-document/356-marker/293-ID scan remains a dated checkpoint and is not represented as a current 19-document count. Current verification is documentation-only; no implementation or test execution is claimed.
+
+
+## 1AF. Post-correction static acceptance-shape check
+
+After the source crosswalk and Law 3/countdown corrections, the 75 Match Rules scenario blocks were re-scanned: 75/75 unique IDs and 75/75 retained all eight required structural fields (Setup, World State, Evidence, Events, Expected, Forbidden, Telemetry, PASS). The 19 LAW26-27-001..019 amendment assertions were also re-scanned: 19/19 unique records retained Fixture, Stimulus, PASS, FAIL, Evidence, BLOCKED and INCONCLUSIVE. This confirms documentation structure only, not legal correctness, implementation or execution. Verification details are in S03-DOC-011 §8Y.
