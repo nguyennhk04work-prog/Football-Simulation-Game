@@ -13,7 +13,9 @@ APPROVED_STATES = {"approved_for_prototype", "imported"}
 def build_catalog(asset_root):
     root = Path(asset_root).resolve()
     records, errors, seen = [], [], {}
-    for metadata_path in sorted(root.rglob("metadata.json")):
+    # Support both legacy directory metadata and sidecars emitted by the writer.
+    metadata_paths = set(root.rglob("metadata.json")) | set(root.rglob("*.metadata.json"))
+    for metadata_path in sorted(metadata_paths):
         try:
             resolved_metadata = metadata_path.resolve()
             if resolved_metadata != root and root not in resolved_metadata.parents:
