@@ -7407,3 +7407,18 @@ Obtain owner decisions D1–D10. Only after the field dictionary/state truth tab
 - PR #121 remains OPEN / DRAFT / NOT MERGED.
 
 - `main` remains `4ff35494ca047d6b023bcd8b50dfc407c20e8064`. No merges, production activation, artwork identity/rights approvals, PSCIS schema changes, runtime bindings, or Unreal tests were performed.
+
+
+## 263. SESSION 05 — RENDITION REVISION ATOMIC PUBLICATION (2026-12-29)
+
+- Finalized PR #121 revision transaction safety after CI feedback:
+  - All rendition files and the manifest are generated in a unique staging directory under the asset output directory.
+  - The complete revision directory is published by same-filesystem directory rename only after all outputs and manifest are complete.
+  - On a generation exception, the staging directory is removed and no partial revision directory is exposed.
+  - Existing revision directories remain protected from overwrite.
+  - Added a fault-injection regression test that fails on the second rendition and asserts no partial revision or staging directory remains.
+- CI initially exposed a missing `tempfile` import; this was corrected. Latest PR #121 head: `3c5488cc62d8dd3ea92c16820f31bbfe94b60c1e`; CI #52460014977 (pull_request) and #52460010606 (push) both **SUCCESS** on exact SHA.
+- PR #121 remains OPEN / DRAFT / NOT MERGED.
+- PR #120 latest head `9853a4fe16de073cdfc7f7230840c4cb89d0bdb8`: CI #52459731251 and #52459726082 **SUCCESS**.
+- PR #130 latest head `daf19d32986aefcc93f32bc26b300d8a1459d5cd`: CI #52459795026 and #52459789364 **SUCCESS**.
+- `main` remains `4ff35494ca047d6b023bcd8b50dfc407c20e8064`. All three PRs remain open drafts; no merge or production activation.
