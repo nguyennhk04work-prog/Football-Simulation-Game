@@ -486,12 +486,13 @@ Verification scope: source-text extraction and documentation comparison only. It
 Static registration update: S03-DOC-019 is now registered as the IFAB 2026/27 source-to-scenario crosswalk. The registered Session 03 package count is 19 documents; the crosswalk extraction itself is 75/75 unique scenario IDs. The row-level RULE mapping was checked against S03-DOC-018 §7.2 and aligned: CG-001..008 → RULE-011; KO-001..005 → RULE-012.
 
 
-## 8W. Law 3 minimum-player interaction — ambiguity isolated, not assumed
+## 8W. Law 3 minimum-player exclusions — explicit text verified and corrected
 
-A line-level check of the official 2026/27 Law 3 text confirms the baseline: a match may not start or continue with fewer than seven players; where players deliberately leave, the referee need not stop play immediately, but play must not resume after the ball goes out while the team remains below seven. The same Law permits defined category modifications for youth, veterans, disability and grassroots football.
+A fresh source check against the official IFAB 2026/27 Law changes page and detailed Law 3 text found that the previous Session 03 interpretation was too restrictive. Law 3 expressly states that the seven-player minimum does not include temporary dismissals or one-minute periods off the field connected with the Time-limited substitution protocol or Off-field treatment and assessment protocol. This is an explicit Law-level exclusion, not an exception inferred from a competition rule.
 
-The Law 3 minimum-player clause does **not** state a blanket exemption for temporary dismissal, delayed substitute entry or off-field injury. Those protocols contain their own conditions/exceptions, but this audit will not infer that they override the seven-player floor. S03-DOC-004 §21.3 LAW26-27-013 and S03-DOC-019 §5.3 now mark the interaction as requiring authoritative interpretation/ruleset confirmation. This is an explicit BLOCKED legal-applicability question, not a failed scenario and not an invented rule.
+S03-DOC-004 CARD-007, ABN-003 and LAW26-27-013 and S03-DOC-019 §5.3 have been corrected to apply those exact exclusions, retain the deliberate-departure no-immediate-stop / no-resume-after-ball-out rule, and prevent extending the exclusions to ordinary injury absence, unrelated substitution delay or other temporary unavailability. Competition regulations still govern delegated result/forfeit consequences and any permitted category modifications must be sourced.
 
+The prior wording that blocked the temporary-state interaction pending a generic authoritative interpretation is superseded. Remaining BLOCKED conditions are limited to missing participant-status classification, protocol timing/evidence, category applicability or competition-specific consequence. This is a source-text correction and documentation verification, not legal sign-off or runtime acceptance.
 
 ## 8X. Current 19-document inventory and final crosswalk verification
 
@@ -499,7 +500,7 @@ A fresh GitHub fetch verified all **19/19** registered Session 03 Markdown deliv
 
 The IFAB source-to-scenario crosswalk was fetched again after its last edit. It contains **75 row records and 75 unique scenario IDs**. Its restart mapping matches S03-DOC-018 §7.2: CG-001..008 → RULE-011 and KO-001..005 → RULE-012. The Match Rules source was also fetched after the wording changes: TI-005/CG-005 are framed as five-second countdowns for unfair/deliberate delay, not competition opt-ins; CARD-007/ABN-003 use the Law 3 seven-player baseline; LAW26-27-013 no longer invents a general temporary-state exemption.
 
-This check confirms document existence and source-text alignment only. It does not establish legal approval, owner acceptance, implementation, CI, runtime or Unreal evidence. All 75 scenarios, 19 amendment assertions and S03-DOC-019 remain PROPOSED / NOT RUN; the temporary-state interaction under the Law 3 minimum remains BLOCKED pending authoritative interpretation.
+This check confirms document existence and source-text alignment only. It does not establish legal approval, owner acceptance, implementation, CI, runtime or Unreal evidence. All 75 scenarios, 19 amendment assertions and S03-DOC-019 remain PROPOSED / NOT RUN; the exact Law 3 temporary-status exclusions are now represented; evidence/status classification and competition-specific consequences remain owner-dependent.
 
 
 ## 8Y. Post-correction Match Rules and amendment assertion structural gate
