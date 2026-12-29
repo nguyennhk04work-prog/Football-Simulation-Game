@@ -281,3 +281,8 @@ Session 03 added S03-DOC-019, mapping all 75 Match Rules scenario IDs in S03-DOC
 A wording correction was also made to CARD-007 and ABN-003: Law 3's baseline is seven players; only IFAB-permitted category modifications and exact temporary exceptions may alter the operative treatment. Competition rules govern delegated match-result/forfeit consequences, not an arbitrary minimum-player slider. TI-005/CG-005 are gated on unfair/deliberate delay, and their exact countdown consequences are recorded.
 
 This closes a documentation-level source-traceability task only. It does not approve the selected competition ruleset, legal interpretation, VAR deployment, implementation or runtime tests. All 75 cases and S03-DOC-019 remain PROPOSED / NOT RUN. Session 04 must confirm source/version/effective date and permitted options; Session 01 retains Project Control acceptance. No canonical branch change or Unreal test was performed.
+
+
+## 1AD. Law 3 temporary protocol interaction kept unresolved
+
+The source crosswalk review confirmed the seven-player baseline and the specific deliberate-departure no-resume rule in IFAB 2026/27 Law 3. It did not find a blanket Law 3 exemption for temporary dismissal, delayed substitute entry or off-field injury. Session 03 therefore revised LAW26-27-013 to test the seven-player baseline and permitted category modifications while explicitly BLOCKING acceptance of any temporary-state exception until Session 04 supplies an authoritative interpretation/ruleset basis. No exception has been invented.
