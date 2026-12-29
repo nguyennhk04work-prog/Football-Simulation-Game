@@ -861,7 +861,7 @@ Each test run must retain:
 
 Do not claim a scenario PASS from a manually observed animation or a screenshot alone.
 
-## 15. Coverage and traceability
+## 16. Coverage and traceability
 
 | Rule group | Scenario range | Planned count |
 |---|---|---:|
@@ -881,7 +881,7 @@ Do not claim a scenario PASS from a manually observed animation or a screenshot 
 
 This supplements the earlier OFF/FOU/GOAL/PEN/VAR scenario sets. It does not mean all 16 rule groups are fully accepted; implementation, boundary coverage, interaction execution and replay evidence remain pending.
 
-## 16. Law source and version control
+## 17. Law source and version control
 
 Baseline law reference for this draft: **IFAB Laws of the Game 2026/27**, subject to the competition's effective date and approved ruleset.
 
@@ -903,7 +903,7 @@ Official references:
 
 The 2026/27 protocols must be gated by effective date, competition adoption and ruleset configuration. Do not assume every competition enables every optional protocol.
 
-## 17. Open dependencies and non-goals
+## 18. Open dependencies and non-goals
 
 | Dependency | Required clarification | Owner |
 |---|---|---|
@@ -922,6 +922,6 @@ Explicit non-goals:
 - No CI/runtime acceptance claim.
 - No canonical Project Control modification.
 
-## 18. Status
+## 19. Status
 
 All 75 scenarios in this document are **PROPOSED test definitions**. They have not been implemented or executed. Rule interpretation must be reviewed against the target competition ruleset and Session 04's provenance model. Cross-session contracts remain subject to Session 02/04/05/07 review and Session 01 approval.
