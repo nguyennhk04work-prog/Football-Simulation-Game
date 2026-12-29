@@ -7115,3 +7115,20 @@ Prepare a separate v0.5.1 additive schema/semantic-validator proposal only after
 
 ### Next step
 Review DOC-107 field names, requiredness, evidence-channel semantics and applicability with the contract owner. Only after review, create separate v0.5.1 draft schema/validator/test files and run isolated CI. Keep DEF_01 BLOCKED until domain visibility, cue availability, timeout/censoring and non-cue exposure protocols are approved and validated.
+
+
+---
+
+## 245. GitHub write-target correction — DOC-107 placement (2026-12-29, UTC+7)
+
+**Status: CORRECTED — PROJECT-CONTROL BRANCH FETCH-BACK VERIFIED.**
+
+- The initial DOC-107 create-file operation unexpectedly landed on the repository default branch despite the supplied branch argument.
+- Corrective deletion commit on `main`: `4ff35494ca047d6b023bcd8b50dfc407c20e8064`. Fetch-back confirmed the DOC-107 path is absent from `main`; the accidental content change is not present in the current main tree. This correction adds commits to main history but does not change any approved project content.
+- Reused the exact DOC-107 blob `bbe7d652fe8373d752f51d00c91654d1aea544ad` and added it to the intended project-control branch using a tree/commit/ref update with an expected-head check.
+- Project-control branch commit: `d34d8bfd2856c0b1c3a25a661a69d687950aa318`.
+- Fetch-back verified DOC-107 at the project-control branch and verified Master Handoff Section 244. PR #116 remains DRAFT / OPEN / NOT MERGED; CI run #52427054761 remains SUCCESS.
+- No production file, schema, validator, registry, scoring or runtime binding changed.
+
+### Operational note
+For future GitHub writes on this repository, verify the target branch head immediately after every create/update operation. If the contents API wrapper does not honor its branch parameter, use an explicit tree → commit → update-ref sequence with expected-head protection. Never infer successful branch placement from a returned commit SHA alone.
