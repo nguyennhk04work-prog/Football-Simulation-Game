@@ -400,3 +400,10 @@ All 75 remain PROPOSED / NOT RUN. Physical event paths, state ownership, clock/o
 The adversarial suite contains 29 cases: ADV-AI-001..010 (10), ADV-ACT-001..006 (6), ADV-REF-001..010 (10) and ADV-PRES-001..003 (3). S03-DOC-005 §5A now normalizes each case into fixture/setup, stimulus, PASS/FAIL oracle, evidence, BLOCKED and INCONCLUSIVE handling using the source case's original intent. This completes logical assertion-record coverage for all 29 cases.
 
 The expansion does not prove that every evidence item is currently observable. Cases with missing source setup/oracle/evidence text are explicitly marked for owner clarification rather than invented. All cases remain PROPOSED / NOT RUN; no implementation, CI or runtime result is claimed.
+
+
+## 8M. Integrated EDI / EVT / XSYS assertion-record expansion
+
+The three integrated suites now contain independent logical assertion records for all 36 cases: EDI-001..012 in S03-DOC-014 §8A, EVT-001..012 in S03-DOC-015 §11A, and XSYS-001..012 in S03-DOC-012 §7A. Each record carries fixture/setup, stimulus, PASS/FAIL oracle, evidence and explicit BLOCKED/INCONCLUSIVE treatment. The XSYS records preserve the scenario sequence, telemetry and source references; EDI preserves its original assertion references; EVT preserves its original evidence categories.
+
+This closes the documentation gap for logical verdict records across the 36 integrated cases. It does not make them §6A-complete at implementation level: stable observation pointers, owner-approved event/state/clock contracts, executable fixtures and concrete run evidence remain pending. All 36 remain PROPOSED / NOT RUN.
