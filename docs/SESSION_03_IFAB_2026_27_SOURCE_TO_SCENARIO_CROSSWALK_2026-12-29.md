@@ -134,8 +134,9 @@ The source scenario IDs and titles below are extracted from S03-DOC-004. Every r
 ### 5.3 Seven-player minimum and exceptions
 - The 2026/27 baseline Law 3 says a match may not start or continue if either team has fewer than seven players.
 - Law 3 contains special handling where players deliberately leave; the match need not be stopped immediately, but must not resume after the ball goes out if a team remains below the minimum.
-- IFAB-permitted modifications for youth, veterans, disability and grassroots football can alter the number of players. Temporary-dismissal and the specific substitution/off-field treatment protocols also require their stated exceptions to be represented.
-- Therefore ABN-003 and CARD-007 must not use an arbitrary competition-defined threshold. Baseline is seven, subject only to a sourced permitted modification or exact temporary exception. Result/forfeit consequences remain competition-regulation-dependent.
+- IFAB-permitted modifications for youth, veterans, disability and grassroots football can alter the number of players.
+- The 2026/27 Law 3 minimum-player clause does not itself state a blanket exemption for temporary dismissal, delayed substitute entry or off-field injury. Those protocols have their own scope and exceptions, but this crosswalk must not silently convert them into exceptions to the seven-player floor. Their interaction requires an explicit authoritative interpretation/ruleset decision before acceptance.
+- Therefore ABN-003 and CARD-007 must not use an arbitrary competition-defined threshold. Baseline is seven, subject only to a sourced IFAB-permitted category modification; temporary protocol states remain a separate legal clarification rather than an assumed exemption. Result/forfeit consequences remain competition-regulation-dependent.
 
 ### 5.4 Five-second throw-in and goal-kick countdown
 - In 2026/27, the five-second protocol is for unfair/deliberate delay, not every throw-in or goal kick.
@@ -170,7 +171,7 @@ The source scenario IDs and titles below are extracted from S03-DOC-004. Every r
 
 | Finding | Affected cases | Required treatment | Owner |
 |---|---|---|---|
-| The phrase “configured minimum threshold” risks implying an arbitrary threshold | CARD-007, ABN-003 | Set baseline to seven players; permit only sourced IFAB-authorised category modification or exact temporary exception; competition rules govern consequence, not arbitrary threshold | Session 03 proposal; Session 04 ruleset confirmation |
+| The phrase “configured minimum threshold” risks implying an arbitrary threshold; temporary protocol interactions are not a stated blanket exception in Law 3 | CARD-007, ABN-003, LAW26-27-013 | Set baseline to seven players; allow only sourced IFAB-authorised category modification; do not infer an exception for temporary dismissal, delayed substitute entry or injury absence without authoritative clarification | Session 03 proposal; Session 04 ruleset/legal interpretation |
 | Five-second countdown can be mistaken for a universal timer | TI-005, CG-005 | Gate on unfair/deliberate delay; include prescribed signal, expiry restart, caution limitation and in-progress action exception | Session 03 |
 | Substitution count/opportunities are not universal | SUB-001, SUB-002, SUB-004, SUB-005 | Require sourced competition values and format; retain IFAB permitted modification boundaries | Session 04 |
 | Referee positioning may be mistaken for hard legal geometry | REF-POS-001..006 | Mark practical guidance vs appointed official vs approved technology vs evidence-integrity | Session 03 / Session 04 |
