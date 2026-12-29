@@ -133,3 +133,12 @@ No merge to the canonical branch is requested by this document. No approval is i
 ## 8. Status
 
 **PROPOSED — FOR SESSION 01 REVIEW.** The specialist package, including the integrated XSYS acceptance suite, is documented on this draft branch. Canonical Project Control remains unchanged. Implementation and acceptance evidence are still outstanding.
+
+
+## 1G. Fixture/evidence and event-integrity suites completed
+
+13. `SESSION_03_INTEGRATED_TEST_FIXTURE_AND_EVIDENCE_BUNDLE_STANDARD_2026-12-29.md` — logical fixture manifest, execution phases, evidence bundle, assertion catalogue and result vocabulary. It separates harness-only World State from per-agent Agent Knowledge and explicitly avoids physical schema/API commitments.
+14. `SESSION_03_EVENT_DELIVERY_ORDERING_CORRECTION_ACCEPTANCE_2026-12-29.md` — EDI-001..012 covering duplicate observation/notification, delayed historical evidence, reordered notifications, missing predecessors, stale consumer snapshots, corrections arriving before/after originals, concurrent incidents and replay integrity.
+
+The Deliverable Index and traceability matrix now register S03-DOC-013 and S03-DOC-014. All new suites remain PROPOSED / NOT RUN. They do not promise exactly-once transport, global total ordering, retry policy, transaction semantics or cross-platform deterministic lockstep. Session 02 must map the logical assertions to approved contracts before executable acceptance; Session 04 supplies ruleset fixtures; Session 07 supplies consumer reconciliation behavior.
+
