@@ -8314,3 +8314,15 @@ The following PRs were merged only into their declared intermediate feature bran
 - Integrated tests cover nearest eligible player acquisition, stable-ID tie break, owner retention, release/reacquisition, relative-speed rejection, first-touch velocity behavior and invalid owner/configuration rejection.
 - Acquisition/retention radii, relative-speed threshold, first-touch velocity retention and ball mass remain prototype configuration values, not approved gameplay calibration. This is not full dribbling, action selection, animation, tactical AI, full match simulation or product acceptance.
 - MatchRuntime remains excluded and requires a separate selective integration and exact-head CI. PR #54 remains unmerged/unpromoted as a whole. Unreal technical HOLD remains absolute; Career remains DEFERRED.
+
+
+
+## 301. Deterministic MatchRuntime foundation integrated (2026-12-29)
+
+- PR #165 selectively rebuilt the MatchRuntime foundation from the broader numerical proposal onto current `main`, after the isolated BallPossession integration. It adds `MatchRuntime.h/.cpp`, dedicated tests and CMake source/test registration; it does not merge PR #54 wholesale.
+- Exact PR head: `409e3a2172dd9eb978f4bb11b5cfb1e0800521cd`. Exact-head C++ Simulation Core workflow run **52501749953 SUCCESS**: Ubuntu/GCC, Ubuntu/Clang and Windows/MSVC all completed successfully on that exact SHA. GitHub reported `mergeable=true`, `mergeable_state=clean` before merge.
+- PR #165 was squash-merged to `main` as **14abda74bcfe3e45447ea56d14bbb3f76a0fcc95**; GitHub verified PR CLOSED/MERGED and `main` at that merge commit.
+- Integrated scope: validated 11-v-11 roster, deterministic fixed-step advancement, retained backlog when the per-call substep budget is reached, player movement commands, WorldStep ball/player/ground scheduling, possession update/events and regression tests. A numerical guard avoids deriving possession mass by reciprocating a tiny positive ball inverse mass; the explicit possession configuration mass is retained.
+- Test coverage includes roster/team validation, deterministic backlog draining, player command motion, gravity/clock advancement, possession acquisition/first-touch event, subnormal positive inverse mass, invalid possession owner, duplicate/unknown player commands and invalid elapsed/input values.
+- This remains a foundational runtime slice, not a complete football simulation: player-player collision, tactical AI, football rules, goals and finite pitch boundaries are explicitly outside scope. Clock/backlog extreme-boundary behavior, multi-substep event sequencing and later-reimpact/collision coverage remain candidates for further hardening. Prototype possession thresholds/mass are not approved gameplay calibration.
+- Standalone C++ CI does not establish gameplay calibration, full simulation acceptance, Unreal build/runtime or product acceptance. Unreal technical HOLD remains absolute; no Unreal build, Play, runtime test, or Unreal source/project/config modification was performed. Career remains DEFERRED.
