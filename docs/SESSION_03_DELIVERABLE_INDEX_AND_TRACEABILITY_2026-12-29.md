@@ -30,6 +30,8 @@ Provide one navigation and traceability point for Session 03 deliverables. This 
 | S03-DOC-004 | `SESSION_03_MATCH_RULES_DETAILED_ACCEPTANCE_2026-12-29.md` | Detailed match-rule scenario acceptance; 75 expanded scenarios | PROPOSED |
 | S03-DOC-005 | `SESSION_03_CROSS_DOCUMENT_AUDIT_AND_SESSION_01_HANDOFF_2026-12-29.md` | Consistency audit and owner handoff | PROPOSED |
 | S03-DOC-006 | `SESSION_03_DELIVERABLE_INDEX_AND_TRACEABILITY_2026-12-29.md` | This index | PROPOSED |
+| S03-DOC-007 | `SESSION_03_ADVERSARIAL_CROSS_SYSTEM_INTEGRITY_ACCEPTANCE_2026-12-29.md` | 10 AI adversarial + 6 action/team + 10 referee/match + 3 presentation isolation tests; 12 cross-system gates | PROPOSED |
+| S03-DOC-008 | `SESSION_03_MATCH_RULES_EVENT_STATE_TRACEABILITY_2026-12-29.md` | RULE-001..016 evidence/decision/event/state traceability and transition guards | PROPOSED |
 
 ## 4. Requirements traceability
 
