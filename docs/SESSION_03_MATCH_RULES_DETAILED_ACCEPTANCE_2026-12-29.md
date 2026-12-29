@@ -846,7 +846,7 @@ All interaction tests must carry both rule references and one causal incident gr
 | INT-009 | Period end during penalty | Clock and penalty laws resolve in correct order |
 | INT-010 | Multiple decisions from one incident | Each decision has identity, authority and causal link |
 
-## 14. Acceptance execution evidence
+## 15. Acceptance execution evidence
 
 Each test run must retain:
 - Test harness scenario input and version.
@@ -872,7 +872,8 @@ Do not claim a scenario PASS from a manually observed animation or a screenshot 
 | Throw-ins | TI-001–006 | 6 |
 | Corner/Goal Kick | CG-001–008 | 8 |
 | Kick-off | KO-001–005 | 5 |
-| Substitutions | SUB-001–008 | 8 |
+| Substitutions and injury exit/return | SUB-001–009 | 9 |
+| VAR protocol additions | VAR-011–013 | 3 |
 | Abandonment | ABN-001–006 | 6 |
 | Referee Positioning | REF-POS-001–006 | 6 |
 | Advantage | ADV-001–006 | 6 |
