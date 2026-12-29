@@ -320,3 +320,8 @@ S03-DOC-004, S03-DOC-008 §7.2 and S03-DOC-019 were reconciled to prevent a fals
 The current index contains S03-DOC-001..019 (19/19). Historical 18-document scans in S03-DOC-011 §§8B/8D and earlier branch-comparison counts are explicitly treated as dated checkpoints, not current inventory. The current audit header, scope, integration checklist and source-document references were corrected accordingly; an incorrect attribution of the 75 Match Rules scan to S03-DOC-002 was corrected to S03-DOC-004.
 
 A further review strengthened nine concise PASS clauses in BAL-002, CARD-004, CARD-005, CARD-008, FK-003, TI-006, CG-001, CG-004 and KO-002. Each now names the relevant evidence and authoritative state effect/guard. This remains static specification refinement; all scenarios are PROPOSED / NOT RUN and no execution or acceptance is claimed.
+
+
+## 1AL. Current 19-document and Match Rules structural lint
+
+Fresh GitHub fetches verified all 19 registered Session 03 documents. The index has 19 unique document rows, every registered filename exists, and filename-style Session 03 cross-references found in the package resolve to registered files. S03-DOC-004 has 75/75 unique scenario headings; each has Setup, World State, Evidence, Events, Expected, Forbidden, Telemetry and PASS, with no blank Expected/Forbidden/PASS field. This is structural lint only, not proof of semantic completeness, legal correctness, implementation or execution. The 9 additional concise PASS oracle improvements are in S03-DOC-004 and S03-DOC-011 §8AD. All remain PROPOSED / NOT RUN.
