@@ -7288,6 +7288,6 @@ Obtain owner decisions D1–D10. Only after the field dictionary/state truth tab
   - Type-check `assetKind`, `status`, and `composition.mode` before enum membership checks.
   - Require `checksumSha256` to be a 64-character hexadecimal string before normalization/comparison.
   - Add regression tests for array-valued enum fields and numeric checksum.
-- PR #125: https://github.com/nguyennhk04work-prog/Football-Simulation-Game/pull/125; two files changed; head `447301c402d5e1c76f8c93caf992a7ed695d6638`; OPEN / DRAFT / NOT MERGED.
-- Card Seasons Artwork Validation run #52446126993 was QUEUED at handoff update time; latest-head CI remains PENDING. A separate push-triggered run #52446110073 was IN_PROGRESS on the same head. Verify final result before claiming validation success.
+- PR #125: https://github.com/nguyennhk04work-prog/Football-Simulation-Game/pull/125; two files changed; head `b61ddbf0ed34c9584aaf4c52a3a25dee2acca61a`; OPEN / DRAFT / NOT MERGED.
+- Initial push CI run #52446110073 failed in the new test: the approval-status gate performed a second set-membership check without a type guard. The log was inspected, the missing guard was added, and latest head is now `b61ddbf0ed34c9584aaf4c52a3a25dee2acca61a`. Latest-head CI rerun is PENDING; verify before claiming validation success.
 - No schema, approval policy, PSCIS data, identity/rights decision, runtime or Unreal integration changed.
