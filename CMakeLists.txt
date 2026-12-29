@@ -105,3 +105,14 @@ target_compile_options(match_core_tests PRIVATE
     $<$<CXX_COMPILER_ID:MSVC>:/W4;/WX>
 )
 add_test(NAME match_core_tests COMMAND match_core_tests)
+
+
+add_executable(binary64_decode_tests
+    Tests/FootballSimCore/Binary64Tests.cpp
+)
+target_link_libraries(binary64_decode_tests PRIVATE football_sim_core)
+target_compile_options(binary64_decode_tests PRIVATE
+    $<$<CXX_COMPILER_ID:GNU,Clang>:-Wall;-Wextra;-Wpedantic;-Werror>
+    $<$<CXX_COMPILER_ID:MSVC>:/W4;/WX>
+)
+add_test(NAME binary64_decode_tests COMMAND binary64_decode_tests)
