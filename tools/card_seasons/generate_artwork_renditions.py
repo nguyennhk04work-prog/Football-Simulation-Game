@@ -3,6 +3,7 @@
 import argparse
 import hashlib
 import json
+import math
 from pathlib import Path
 
 from PIL import Image, ImageOps, UnidentifiedImageError
@@ -16,15 +17,23 @@ PRESETS = {
 
 def normalized_crop(metadata):
     composition = metadata.get("composition", {})
+    if not isinstance(composition, dict):
+        raise ValueError("composition must be an object")
     rect = composition.get("cropRect", {"x": 0, "y": 0, "width": 1, "height": 1})
     focal = composition.get("focalPoint", {"x": 0.5, "y": 0.5})
+    if not isinstance(rect, dict):
+        raise ValueError("cropRect must be an object")
+    if not isinstance(focal, dict):
+        raise ValueError("focalPoint must be an object")
     values = [rect.get(k) for k in ("x", "y", "width", "height")]
-    if any(not isinstance(v, (int, float)) for v in values):
-        raise ValueError("cropRect must contain numeric x, y, width and height")
+    if any(type(v) not in (int, float) or not math.isfinite(v) for v in values):
+        raise ValueError("cropRect must contain finite numeric x, y, width and height")
     x, y, width, height = values
     if x < 0 or y < 0 or width <= 0 or height <= 0 or x + width > 1 or y + height > 1:
         raise ValueError("cropRect must be a positive normalized rectangle inside the image")
     fx, fy = focal.get("x", 0.5), focal.get("y", 0.5)
+    if type(fx) not in (int, float) or type(fy) not in (int, float) or not math.isfinite(fx) or not math.isfinite(fy):
+        raise ValueError("focalPoint must contain finite numeric x and y")
     if not (0 <= fx <= 1 and 0 <= fy <= 1):
         raise ValueError("focalPoint must be normalized to [0, 1]")
     return (x, y, width, height), (fx, fy)
