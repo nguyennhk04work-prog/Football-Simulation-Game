@@ -152,3 +152,9 @@ No merge to the canonical branch is requested by this document. No approval is i
 
 The Deliverable Index and traceability matrix now register S03-DOC-013 and S03-DOC-014. All new suites remain PROPOSED / NOT RUN. They do not promise exactly-once transport, global total ordering, retry policy, transaction semantics or cross-platform deterministic lockstep. Session 02 must map the logical assertions to approved contracts before executable acceptance; Session 04 supplies ruleset fixtures; Session 07 supplies consumer reconciliation behavior.
 
+
+## 1H. Session 02 integration checklist completed
+
+15. `SESSION_03_SESSION_02_INTEGRATION_CONTRACT_REVIEW_CHECKLIST_2026-12-29.md` — nineteen focused questions covering state authority, Agent Knowledge isolation, action lifecycle, event causality/delivery, clock/reference moments, correction lineage, replay guarantees and testability. Every item remains UNRESOLVED in this handoff until Session 02 supplies a source-backed response; this does not assert that no contract exists elsewhere.
+
+The Deliverable Index registers S03-DOC-015. The checklist is a routing aid for Session 02, not a competing architecture decision or physical schema proposal.
