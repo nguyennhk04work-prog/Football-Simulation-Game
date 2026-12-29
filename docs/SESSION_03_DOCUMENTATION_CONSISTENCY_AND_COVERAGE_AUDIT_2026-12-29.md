@@ -34,7 +34,7 @@ The latest additions create deliberate overlap between the fixture/evidence stan
 | S03-DOC-007 | Adversarial Cross-System Integrity | 29 scenario headings; unique within document |
 | S03-DOC-008 | Match Rules Event-State Traceability | RULE-001..016 mapping and transition guards |
 | S03-DOC-009 | Failure Mode & Recovery | 30 failure modes and 16 recovery tests declared |
-| S03-DOC-010 | Prototype Verification & Evidence Plan | V0–V5 verification levels; separates implementation/CI/runtime/acceptance |
+| S03-DOC-010 | Prototype Verification & Evidence Plan | V0–V5 verification levels; defect classes, severity, evidence record and closure gates |
 | S03-DOC-011 | Documentation Consistency & Coverage Audit | This static audit |
 | S03-DOC-012 | Cross-System Interaction Acceptance | XSYS-001..012; 12 scenario headings |
 | S03-DOC-013 | Integrated Test Fixture & Evidence Bundle Standard | Reusable logical fixture, execution phases, assertion/evidence catalogue |
@@ -158,6 +158,12 @@ Limitations:
 
 Follow-up remains: a structured parser should separately extract heading, table and list definitions, normalize range expressions, and compare references against a family-aware registry. Until that is implemented and reviewed, report only the heading-level uniqueness result above, not global ID integrity.
 
+## 8C. Defect classification and closure consistency
+
+S03-DOC-010 now separates **severity** (impact) from **defect class** (failed boundary), adds a primary/contributing class taxonomy, a minimum defect evidence record and explicit closure gates. In particular, FIXED is not equivalent to REGRESSION_VERIFIED or CLOSED; DEFERRED and ACCEPTED_RISK require explicit authority and residual-risk scope.
+
+This is internally consistent with the Session 03 verdict vocabulary: NOT RUN/BLOCKED/INCONCLUSIVE/FAIL/PASS describe test execution; OPEN/TRIAGED/CONTAINED/FIXED/REGRESSION_VERIFIED/CLOSED describe defect workflow. They must not be interchanged. No actual defect status is asserted by this documentation change.
+ 
 ## 9. Status
 
 **PROPOSED — STATIC DOCUMENTATION AUDIT ONLY.** No specialist approval, code review, CI, build, runtime, rules certification or production acceptance is claimed.
