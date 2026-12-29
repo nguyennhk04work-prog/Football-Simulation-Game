@@ -809,6 +809,89 @@ void testSharedTargetFeatureStressMatrixPreservesInvariantsAndPermutation() {
     }
 }
 
+
+void testMixedSharedAndDistinctTargetNetworkPreservesInvariantsAndPermutation() {
+    const CollisionBodyState ball{{-3.0, -4.0, -2.0}, 1.0};
+    auto sharedX = constraint(700U, {1.0, 0.0, 0.0}, {}, 0.5);
+    auto sharedY = constraint(700U, {0.0, 1.0, 0.0}, {}, 0.5);
+    auto distinctZ = constraint(701U, {0.0, 0.0, 1.0}, {}, 0.25);
+    sharedX.featureId = 1U;
+    sharedY.featureId = 2U;
+    distinctZ.featureId = 1U;
+    const std::vector<NormalManifoldConstraint> contacts{
+        sharedX, sharedY, distinctZ};
+
+    const auto forward = solveNormalImpactManifold(
+        ball, contacts, 0.0, 256U, 1e-9);
+    const std::vector<NormalManifoldConstraint> reversedContacts{
+        distinctZ, sharedY, sharedX};
+    const auto reversed = solveNormalImpactManifold(
+        ball, reversedContacts, 0.0, 256U, 1e-9);
+
+    expect(forward.status == ManifoldSolveStatus::Converged &&
+               reversed.status == ManifoldSolveStatus::Converged,
+           "mixed shared/distinct target network converges in both input orders");
+    if (forward.status != ManifoldSolveStatus::Converged ||
+        reversed.status != ManifoldSolveStatus::Converged ||
+        forward.targetVelocities.size() != 3U ||
+        reversed.targetVelocities.size() != 3U ||
+        forward.accumulatedNormalImpulses.size() != 3U ||
+        reversed.accumulatedNormalImpulses.size() != 3U) {
+        return;
+    }
+
+    expect(close(forward.ballVelocity.x, reversed.ballVelocity.x) &&
+               close(forward.ballVelocity.y, reversed.ballVelocity.y) &&
+               close(forward.ballVelocity.z, reversed.ballVelocity.z),
+           "mixed target network ball response is permutation invariant");
+
+    const Vec3& sharedTarget = forward.targetVelocities[0];
+    const Vec3& distinctTarget = forward.targetVelocities[2];
+    expect(close(sharedTarget.x, forward.targetVelocities[1].x) &&
+               close(sharedTarget.y, forward.targetVelocities[1].y) &&
+               close(sharedTarget.z, forward.targetVelocities[1].z),
+           "multiple features of target 700 share one accumulated body velocity");
+    for (std::size_t i = 0; i < contacts.size(); ++i) {
+        const std::size_t reverseIndex = contacts.size() - 1U - i;
+        const Vec3& target = forward.targetVelocities[i];
+        const Vec3& permutedTarget = reversed.targetVelocities[reverseIndex];
+        expect(close(target.x, permutedTarget.x) &&
+                   close(target.y, permutedTarget.y) &&
+                   close(target.z, permutedTarget.z) &&
+                   close(forward.accumulatedNormalImpulses[i],
+                         reversed.accumulatedNormalImpulses[reverseIndex]) &&
+                   forward.accumulatedNormalImpulses[i] >= 0.0,
+               "mixed network target velocities and impulses remain identity-stable");
+    }
+
+    const double momentumX = forward.ballVelocity.x + 2.0 * sharedTarget.x +
+        4.0 * distinctTarget.x;
+    const double momentumY = forward.ballVelocity.y + 2.0 * sharedTarget.y +
+        4.0 * distinctTarget.y;
+    const double momentumZ = forward.ballVelocity.z + 2.0 * sharedTarget.z +
+        4.0 * distinctTarget.z;
+    expect(close(momentumX, ball.velocity.x) &&
+               close(momentumY, ball.velocity.y) &&
+               close(momentumZ, ball.velocity.z),
+           "mixed shared/distinct target network conserves closed-system momentum");
+
+    const double initialEnergy = 0.5 *
+        (ball.velocity.x * ball.velocity.x +
+         ball.velocity.y * ball.velocity.y +
+         ball.velocity.z * ball.velocity.z);
+    const double finalEnergy = 0.5 *
+        (forward.ballVelocity.x * forward.ballVelocity.x +
+         forward.ballVelocity.y * forward.ballVelocity.y +
+         forward.ballVelocity.z * forward.ballVelocity.z) +
+        (sharedTarget.x * sharedTarget.x + sharedTarget.y * sharedTarget.y +
+         sharedTarget.z * sharedTarget.z) +
+        2.0 * (distinctTarget.x * distinctTarget.x +
+               distinctTarget.y * distinctTarget.y +
+               distinctTarget.z * distinctTarget.z);
+    expect(finalEnergy <= initialEnergy + 1e-8,
+           "mixed target network does not create kinetic energy at zero restitution");
+}
+
 }  // namespace
 
 int main() {
@@ -817,6 +900,7 @@ int main() {
     testObliqueDynamicMultiTargetManifoldConservesMomentumAndIsPermutationInvariant();
     testObliqueManifoldStressMatrixPreservesInvariantsAndPermutation();
     testSharedTargetFeatureStressMatrixPreservesInvariantsAndPermutation();
+    testMixedSharedAndDistinctTargetNetworkPreservesInvariantsAndPermutation();
     testImpactRestitutionIsAppliedOnce();
     testDynamicTargetReceivesOppositeImpulse();
     testInputPermutationDoesNotChangeSolution();
