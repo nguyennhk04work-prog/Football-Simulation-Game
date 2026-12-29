@@ -393,3 +393,10 @@ A static source-text audit of S03-DOC-002 identified 75 scenario headings across
 S03-DOC-002 §20 adds a per-scenario verdict mapping (PASS/FAIL/BLOCKED/INCONCLUSIVE), a logical precondition/evidence/decision/request/commit/postcondition/negative-assertion/replay overlay, and a competition ruleset applicability gate. This is a structural/documentation finding, not legal sign-off or runtime evidence. The audit does not assert that every existing prose oracle is fully observable in an implementation.
 
 All 75 remain PROPOSED / NOT RUN. Physical event paths, state ownership, clock/order and competition policy remain with their named owners. No numeric tolerances or implementation contracts were invented.
+
+
+## 8L. Adversarial cross-system assertion expansion
+
+The adversarial suite contains 29 cases: ADV-AI-001..010 (10), ADV-ACT-001..006 (6), ADV-REF-001..010 (10) and ADV-PRES-001..003 (3). S03-DOC-005 §5A now normalizes each case into fixture/setup, stimulus, PASS/FAIL oracle, evidence, BLOCKED and INCONCLUSIVE handling using the source case's original intent. This completes logical assertion-record coverage for all 29 cases.
+
+The expansion does not prove that every evidence item is currently observable. Cases with missing source setup/oracle/evidence text are explicitly marked for owner clarification rather than invented. All cases remain PROPOSED / NOT RUN; no implementation, CI or runtime result is claimed.
