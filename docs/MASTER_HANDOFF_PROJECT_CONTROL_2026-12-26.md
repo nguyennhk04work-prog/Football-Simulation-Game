@@ -8146,3 +8146,25 @@ The following 27 PRs were squash-merged in dependency order, each after confirmi
 - Unreal technical HOLD remains unchanged. No Unreal build, Play, runtime test, source/project/config change or acceptance activity was performed.
 - PR #34–#61 and #95–#113, the remaining CCD/WorldStep and match-runtime chains, and #97–#98 remain under separate scope/dependency/approval review. C++ CI does not establish Unreal build/runtime acceptance.
 - UFDIS PRs #67–#93 are integrated only in their intended feature/data branch chain, not promoted to `main`; RB-01 backup/restore, RB-02 migration/rollback and RB-03 RBAC remain BLOCKED as recorded in §288.1.
+
+
+
+## 290. SESSION 01 — ARTWORK CANDIDATE PIPELINE STACK CONSOLIDATION (2026-12-29, UTC+7)
+
+### 290.1 Additional artwork feature-branch integrations
+The following PRs were integrated in dependency order into their intended artwork feature branches, not into `main`:
+- **PR #59** merged into its parent branch as `0dadcda51e26ff77c378152aa51d657f39c3358c`. The updated head included the previously integrated #62 binary-ingestion bridge and #63 batch-renderer chain. Artwork Validator on exact head `71acc4ef97f948b62e62b19d405c12c14b3c37a6` SUCCESS; preview/layout/binary-probe jobs were explicitly skipped.
+- **PR #60** merged as documentation-only candidate context into the artwork library branch: `039cf7df112e5bdca97ef3ba952aa1cef8849036`. The MSN 2015 group photograph remains a candidate, not an identity/right/approval adjudication.
+- **PR #58** merged into its intended parent branch as `db467765b94a33124c6059ab76f8c105e5cd0ee8`. Exact-head Artwork Validator run `52480186224` SUCCESS; other preview/layout/probe jobs were skipped.
+- **PR #57** merged into its intended parent branch as `314f2fa30029f2089b82cbdbda1fa1ad63f6516b`. Exact-head Artwork Validator run `52480310764` SUCCESS; other preview/layout/probe jobs were skipped.
+- These integrations consolidate candidate discovery, mask benchmark, automated candidate library, quality diagnostics, alpha-safe renditions and resumable ingestion in the artwork branch chain. They do not publish production artwork or approve source identity, rights, human matte, visual QA or final player-card content.
+
+### 290.2 Remaining artwork parent conflict
+- **PR #56** remains OPEN/DRAFT and cannot merge to `main`: after #57 was integrated into its head branch, GitHub compare reports 26 commits ahead / 37 behind and mergeability `dirty`. It contains the PR #55 discovery-quality predecessor plus DOC-107 mask benchmark and related tooling; no force update or wholesale merge was attempted.
+- **PR #55** remains part of that conflicted predecessor chain. Preserve its original branch and review context until a clean current-main replacement can be scoped without overwriting the newer artwork pipeline.
+- The ten-distinct-player-card user visual-review milestone remains unfulfilled; large-scale throughput optimization and production activation stay gated.
+
+### 290.3 Current backlog snapshot
+- Live GitHub `state=open` listing at this checkpoint: **60 OPEN PRs** (all on page 1).
+- PR #139 merged the §289 handoff update into `main` as `9c09db8c6f76e40079b12960b455f22caba4aa6f`.
+- Unreal technical HOLD and UFDIS operational blockers RB-01/02/03 remain unchanged.
