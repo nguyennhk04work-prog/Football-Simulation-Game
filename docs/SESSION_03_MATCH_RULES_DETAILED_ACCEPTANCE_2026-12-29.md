@@ -1,0 +1,881 @@
+# Session 03 — Match Rules Detailed Acceptance v0.2
+
+- Date: 2026-12-29
+- Workstream: AI Perception & Match Rules Specification
+- Status: PROPOSED — NOT APPROVED
+- Version: Draft v0.2
+- Parent draft: `SESSION_03_REFEREE_DECISION_AND_ACCEPTANCE_SPEC_2026-12-29.md`
+- Branch: `docs/session-03-referee-specification-draft-20261229`
+
+> This is a specialist acceptance-design artifact. Scenario definitions are not implemented tests, and this document does not approve architecture, event schemas, numeric tolerances, competition settings, or runtime behavior.
+
+## 1. Purpose and test contract
+
+This document expands the remaining Match Rules coverage into testable scenario definitions. Every scenario must be executed against an authoritative simulation harness, with World State available to the harness for assertion only. The referee/rules decision path must consume only the evidence and state legitimately available to it.
+
+### 1.1 Required scenario record
+
+Each executable test must provide:
+
+1. Scenario ID and requirement reference.
+2. Initial Match State and competition ruleset identity/version.
+3. World State setup (test harness only; never injected as omniscient referee knowledge).
+4. Evidence inputs, timestamps and provenance.
+5. Logical event sequence.
+6. Expected referee decision and sanction/restart.
+7. Expected authoritative Match State transition.
+8. Forbidden behavior.
+9. Telemetry/assertions.
+10. Acceptance evidence and deterministic replay reference.
+
+### 1.2 Global PASS/FAIL rules
+
+A scenario is PASS only if:
+- The decision follows the configured Laws/ruleset version.
+- The evidence used is valid, time-aligned and traceable.
+- The correct authoritative state owner applies the state change once.
+- Duplicate delivery cannot duplicate a sanction, score or restart.
+- Replay can reproduce the same decision under the same supported deterministic conditions.
+- No hidden World State is read by a decision component unless explicitly exposed through an authorized evidence channel.
+
+A plausible result based on prohibited information is FAIL. Documentation completion is not test execution.
+
+### 1.3 Competition ruleset configuration
+
+Before running a scenario, the harness must identify at least:
+- Competition and ruleset identity/version/effective date.
+- Match format and period structure.
+- Substitution allowance and opportunities.
+- Extra time and penalty shootout configuration.
+- VAR and other technology options.
+- Any permitted competition-specific adjustments.
+- Abandonment/result handling policy.
+
+Do not hard-code these as universal constants in the Match Rules engine.
+
+## 2. Match clock — RULE-001
+
+### CLK-001 — Normal period progression
+- **Setup:** Match in InPlay during a configured period.
+- **World State:** Simulation clock advances monotonically.
+- **Evidence:** Authoritative simulation-time ticks and current period identity.
+- **Events:** PeriodStarted → clock progression → PeriodEnded when the authorized end condition is reached.
+- **Expected:** Clock advances only under the configured clock policy; period transition is applied once.
+- **Forbidden:** Wall-clock time controls match duration; client frame rate changes elapsed match time.
+- **Telemetry:** Simulation tick/time, period ID, clock state, transition reason.
+- **PASS:** Same inputs and supported replay configuration reproduce the same period/clock transitions.
+
+### CLK-002 — Stoppage-time accounting
+- **Setup:** A period includes one or more time-loss incidents.
+- **World State:** Substitution, injury assessment, disciplinary action, goal celebration, VAR delay or restart delay occurs.
+- **Evidence:** Each approved time-loss category and interval, with provenance.
+- **Events:** TimeLossStarted/Recorded (logical only) → period-end evaluation.
+- **Expected:** Time allowance follows the active law and competition policy; no time-loss interval is silently lost or counted twice.
+- **Forbidden:** Treating the displayed allowance as an unconditional exact extension regardless of referee/competition rules.
+- **Telemetry:** Loss category, start/end, overlap handling, allowance decision.
+- **PASS:** Overlapping or repeated reports do not double-count the same elapsed interval.
+
+### CLK-003 — Stoppage and restart
+- **Setup:** Match enters Stoppage then RestartPending.
+- **World State:** Ball is out or an offence stops play.
+- **Evidence:** Authoritative stoppage and restart authorization.
+- **Events:** MatchSuspended/Stoppage → RestartAwarded → RestartAuthorized → RestartExecuted.
+- **Expected:** Clock behavior follows the configured simulation policy; the ball cannot be treated as in play before a valid restart.
+- **Forbidden:** A restart animation or player movement independently resumes authoritative play.
+- **Telemetry:** Clock state, Match State, restart ID, authorization and execution timestamps.
+- **PASS:** Clock and Match State cannot enter contradictory states.
+
+### CLK-004 — Period end with ball in play
+- **Setup:** Period reaches its nominal end while the ball remains in play.
+- **World State:** No other incident is active.
+- **Evidence:** Period clock and applicable period-end law/policy.
+- **Events:** Period-end evaluation → PeriodEnded when legally due.
+- **Expected:** End-of-period behavior follows the applicable law and any active exception; it is not decided by a presentation timer.
+- **Forbidden:** Unconditional immediate stop at a UI countdown reaching zero.
+- **Telemetry:** Period-end trigger, pending incident, final state.
+- **PASS:** Same legal context produces the same period-end outcome.
+
+### CLK-005 — Period end during penalty sequence
+- **Setup:** A penalty kick is pending or in execution at period end.
+- **World State:** Penalty sequence has not reached a legally complete outcome.
+- **Evidence:** Penalty state, execution event and period clock.
+- **Events:** Period-end evaluation ↔ PenaltyExecuted → PenaltyOutcomeRecorded → PeriodEnded.
+- **Expected:** Apply the specific law governing completion of the penalty; do not truncate or extend by an invented generic rule.
+- **Forbidden:** Treating every pending restart as an automatic period extension.
+- **Telemetry:** Penalty execution identity, period-end decision, outcome.
+- **PASS:** Decision cites the configured law version and resolves the sequence once.
+
+### CLK-006 — Clock pause/resume and replay
+- **Setup:** Match is suspended and later resumed.
+- **World State:** External interruption or authorized stoppage.
+- **Evidence:** Suspend/resume decisions and simulation clock.
+- **Events:** MatchSuspended → MatchResumed → clock progression.
+- **Expected:** No time is added or removed outside the approved clock policy.
+- **Forbidden:** Client pause, application backgrounding or replay playback mutates match time.
+- **Telemetry:** Clock snapshots, suspend/resume reason, replay checkpoint.
+- **PASS:** Replay reproduces the clock timeline.
+
+## 3. Ball in/out — RULE-002
+
+### BAL-001 — Ball wholly crosses touchline
+- **Setup:** Ball approaches and crosses a touchline.
+- **World State:** Ball's full volume crosses the boundary plane.
+- **Evidence:** Authoritative ball position/geometry at crossing, field boundary definition.
+- **Events:** BallOutOfPlayCandidate → BallOutOfPlayConfirmed → RestartAwarded.
+- **Expected:** Ball is out only when the whole ball has crossed the boundary.
+- **Forbidden:** Triggering out based on centre point alone where the ball still overlaps the field.
+- **Telemetry:** Ball geometry, boundary reference, crossing time, last-touch evidence.
+- **PASS:** Boundary result is stable under replay and geometry validation.
+
+### BAL-002 — Ball touches or overlaps line
+- **Setup:** Ball rests on or overlaps the touchline/goal line.
+- **World State:** Part of the ball remains over the field.
+- **Evidence:** Ball extent relative to boundary.
+- **Events:** Candidate may be recorded; no confirmed out event.
+- **Expected:** Ball remains in play.
+- **Forbidden:** Treating line contact as out.
+- **Telemetry:** Minimum signed distance/geometry evidence (units/schema TBD).
+- **PASS:** No out-of-play transition while any part of the ball remains over the field.
+
+### BAL-003 — Ball leaves after deflection
+- **Setup:** Ball is deflected by a player and then crosses a boundary.
+- **World State:** Multiple contacts occur before crossing.
+- **Evidence:** Ordered contact history and boundary crossing.
+- **Events:** BallDeflected → BallOutOfPlayConfirmed → RestartAwarded.
+- **Expected:** Restart entitlement is determined from the legally relevant last-touch evidence.
+- **Forbidden:** Using a stale pre-deflection possession owner as last-touch truth.
+- **Telemetry:** Contact sequence, contact confidence/provenance, last-touch resolution.
+- **PASS:** Restart side follows authoritative contact history.
+
+### BAL-004 — Boundary crossing candidate without confirmation
+- **Setup:** Fast-moving ball near a boundary; evidence is incomplete or asynchronous.
+- **World State:** Harness knows the true path; decision component receives incomplete evidence.
+- **Evidence:** Partial samples or unsynchronized observations.
+- **Events:** BallOutOfPlayCandidate only until confirmation criteria are met.
+- **Expected:** No irreversible restart until authoritative confirmation.
+- **Forbidden:** Converting a candidate into confirmed out based on missing evidence.
+- **Telemetry:** Candidate/confirmed distinction, sample timestamps, evidence quality.
+- **PASS:** Unknown evidence remains unknown; harness detects no premature state mutation.
+
+### BAL-005 — Ball exits after play has already stopped
+- **Setup:** A whistle/authoritative stoppage precedes boundary crossing.
+- **World State:** Ball continues moving physically after play is stopped.
+- **Evidence:** Stoppage timestamp and subsequent ball motion.
+- **Events:** Match Stoppage precedes physical boundary crossing.
+- **Expected:** Later physical crossing does not replace the restart already awarded for the stoppage.
+- **Forbidden:** Awarding a second restart from post-stoppage motion.
+- **Telemetry:** Event ordering, stoppage identity, boundary timestamp.
+- **PASS:** One incident resolves to one restart.
+
+### BAL-006 — Simultaneous or ambiguous last touch
+- **Setup:** Two players contact the ball near a boundary within the evidence resolution window.
+- **World State:** Harness retains exact contact ordering; decision evidence may be ambiguous.
+- **Evidence:** Contact timestamps and source quality.
+- **Events:** Contact candidates → evidence resolution → restart decision.
+- **Expected:** Use the best authoritative evidence and defined tie/uncertainty policy; never fabricate a certain last touch.
+- **Forbidden:** Arbitrary selection based on team priority or player ID.
+- **Telemetry:** Competing evidence, uncertainty status, decision rationale.
+- **PASS:** Ambiguity is explicit and the configured resolution policy is deterministic.
+
+## 4. Cards and disciplinary sanctions — RULE-007
+
+### CARD-001 — Caution decision
+- **Setup:** A cautionable offence or misconduct candidate occurs.
+- **World State:** Player identity and incident context are known to the harness.
+- **Evidence:** Incident evidence, prior disciplinary state, applicable law.
+- **Events:** Incident → RefereeDecisionConfirmed → CardAwarded.
+- **Expected:** Caution is issued only when the configured law conditions are met.
+- **Forbidden:** Automatic yellow card for every foul or collision.
+- **Telemetry:** Player identity, incident reference, rule basis, card state.
+- **PASS:** Card is linked to the correct incident and player.
+
+### CARD-002 — Sending-off offence
+- **Setup:** A sending-off offence is established.
+- **World State:** Player is eligible participant at incident time.
+- **Evidence:** Evidence supporting the relevant sending-off category.
+- **Events:** Incident → decision → CardAwarded/PlayerSentOff → Match State update.
+- **Expected:** Player is sent off once and becomes ineligible for further participation as defined by rules.
+- **Forbidden:** Treating a red-card decision as merely a visual effect.
+- **Telemetry:** Sanction type, player eligibility before/after, decision reference.
+- **PASS:** Authoritative roster/eligibility state updates once.
+
+### CARD-003 — Second caution
+- **Setup:** Player already has one caution in the same match and receives another cautionable offence.
+- **World State:** Disciplinary history includes first caution.
+- **Evidence:** Current incident and verified prior card history.
+- **Events:** New caution decision → second caution → sending-off resolution.
+- **Expected:** Apply the applicable second-caution consequence and record both cautions distinctly.
+- **Forbidden:** Losing the first caution or counting the second caution twice.
+- **Telemetry:** Card history, sequence, dismissal reason.
+- **PASS:** Replay preserves the two-card causal chain.
+
+### CARD-004 — Wrong-player identity correction
+- **Setup:** Initial sanction is attributed to the wrong player; correction process is authorized.
+- **World State:** Harness knows actual participant identity.
+- **Evidence:** Identity evidence and authorized correction.
+- **Events:** Original CardAwarded → correction decision → corrected disciplinary state.
+- **Expected:** Correct identity while preserving original decision and correction history.
+- **Forbidden:** Deleting the original event or silently moving the card without an audit link.
+- **Telemetry:** Original/corrected player IDs, correction reference, state reconciliation.
+- **PASS:** Exactly one active disciplinary attribution remains; audit history is intact.
+
+### CARD-005 — Duplicate card event
+- **Setup:** Same card event is delivered more than once.
+- **World State:** One underlying incident.
+- **Evidence:** Stable incident/decision identity.
+- **Events:** CardAwarded repeated with same identity.
+- **Expected:** One disciplinary state mutation.
+- **Forbidden:** Duplicate caution count or duplicate dismissal.
+- **Telemetry:** Deduplication result and original event reference.
+- **PASS:** State mutation count equals one.
+
+### CARD-006 — Card and advantage
+- **Setup:** A cautionable/sending-off offence occurs but play continues under advantage where permitted.
+- **World State:** Advantage lifecycle remains active.
+- **Evidence:** Original offence evidence and subsequent play.
+- **Events:** FoulCommitted → AdvantagePlayed → later disciplinary decision at lawful opportunity.
+- **Expected:** Sanction timing and continuation follow the applicable law; advantage does not erase misconduct.
+- **Forbidden:** Losing the offence because play continued, or stopping play automatically where advantage is lawfully applied.
+- **Telemetry:** Offence identity, advantage state, sanction timing.
+- **PASS:** One offence, one lawful sanction resolution.
+
+### CARD-007 — Player sent off and team player-count threshold
+- **Setup:** Sending-off reduces a team to the configured minimum threshold or below.
+- **World State:** Active-player count is authoritative.
+- **Evidence:** Dismissal and roster state.
+- **Events:** PlayerSentOff → player-count evaluation → continue/abandonment policy.
+- **Expected:** Apply Laws and competition rules for minimum players and match continuation.
+- **Forbidden:** Presentation deciding whether match continues.
+- **Telemetry:** Active-player counts, threshold source, decision.
+- **PASS:** Match continuation decision cites configured ruleset.
+
+### CARD-008 — Card decision near match completion
+- **Setup:** Misconduct occurs during a stoppage or near period end.
+- **World State:** Incident time and period state are distinct.
+- **Evidence:** Incident timestamp and referee authority.
+- **Events:** Incident → disciplinary decision → period/match completion as applicable.
+- **Expected:** Sanction and match completion follow the applicable law; no timing shortcut suppresses the decision.
+- **Forbidden:** Dropping a valid disciplinary event because the UI already transitioned to full-time.
+- **Telemetry:** Incident time, decision time, period state, sanction.
+- **PASS:** Decision history remains complete and ordered.
+
+## 5. Free kicks — RULE-009
+
+### FK-001 — Direct free kick award
+- **Setup:** A direct-free-kick offence is confirmed.
+- **World State:** Offence location and team identities are available to the rules harness.
+- **Evidence:** Offence type, location, time and player identity.
+- **Events:** FoulCommitted → RestartAwarded(DirectFreeKick) → RestartPositionDetermined.
+- **Expected:** Correct team and restart type are awarded.
+- **Forbidden:** Selecting restart type from animation or generic foul label alone.
+- **Telemetry:** Offence-to-restart mapping and location provenance.
+- **PASS:** Restart type/team/location match the configured law.
+
+### FK-002 — Indirect free kick award
+- **Setup:** An indirect-free-kick offence is confirmed.
+- **World State:** Offence context satisfies the applicable indirect-free-kick law.
+- **Evidence:** Offence category and restart context.
+- **Events:** Decision → RestartAwarded(IndirectFreeKick) → setup.
+- **Expected:** Indirect restart is distinguished from direct restart; required signal/procedure is represented by the referee state.
+- **Forbidden:** Treating all free kicks identically.
+- **Telemetry:** Restart subtype and required referee signal state.
+- **PASS:** Correct subtype and execution preconditions.
+
+### FK-003 — Restart location and boundary
+- **Setup:** Offence occurs at a location requiring a special restart location rule.
+- **World State:** Offence coordinates and field geometry are known to harness.
+- **Evidence:** Offence location and applicable law.
+- **Events:** RestartAwarded → RestartPositionDetermined.
+- **Expected:** Location follows the applicable law, including special location handling where relevant.
+- **Forbidden:** Blindly placing the ball at the detected contact point in every case.
+- **Telemetry:** Original incident location, resolved restart location, rule basis.
+- **PASS:** Resolved position is within the rule-defined valid region; numeric tolerance remains configurable.
+
+### FK-004 — Opponent distance and encroachment
+- **Setup:** Free kick setup includes opponents near the required distance.
+- **World State:** Player positions at the relevant setup/execution moment.
+- **Evidence:** Ball location, opponent positions and restart procedure.
+- **Events:** RestartSetupStarted → distance evaluation → RestartAuthorized.
+- **Expected:** Required distance and any applicable exception are enforced.
+- **Forbidden:** Authorizing an invalid restart based only on visual overlap or player animation.
+- **Telemetry:** Distance evidence, exception, authorization.
+- **PASS:** Authorization matches the configured law and geometry policy.
+
+### FK-005 — Quick free kick
+- **Setup:** Team takes a quick free kick before opponents fully retreat, where law permits.
+- **World State:** Ball and players move during setup.
+- **Evidence:** Restart award, ball stationary/position conditions and relevant opponent conduct.
+- **Events:** RestartAwarded → RestartExecuted or invalidation if conditions fail.
+- **Expected:** Apply the law governing quick restart; do not automatically require a ceremonial setup in every case.
+- **Forbidden:** Referee AI delaying every restart without a legal reason.
+- **Telemetry:** Restart mode, opponent distance, referee intervention reason.
+- **PASS:** Decision is consistent with the configured quick-restart conditions.
+
+### FK-006 — Invalid or premature execution
+- **Setup:** Kick occurs before authorization or with invalid ball placement/conditions.
+- **World State:** Harness knows actual execution state.
+- **Evidence:** Authorization, ball location and kick time.
+- **Events:** RestartExecutedCandidate → validation → accepted or RestartInvalidated.
+- **Expected:** Invalid execution is resolved according to the applicable law; no ordinary InPlay state is assumed prematurely.
+- **Forbidden:** Treating any ball movement as valid restart.
+- **Telemetry:** Invalidity reason, restart identity, resulting restart.
+- **PASS:** Invalid execution cannot bypass restart validation.
+
+## 6. Throw-ins — RULE-010
+
+### TI-001 — Valid throw-in
+- **Setup:** Ball wholly crosses touchline and last-touch evidence establishes entitlement.
+- **World State:** Thrower and ball are at a legal restart location.
+- **Evidence:** Last touch, crossing point, thrower procedure.
+- **Events:** BallOutOfPlayConfirmed → RestartAwarded(ThrowIn) → RestartExecuted.
+- **Expected:** Correct team and valid throw-in execution.
+- **Forbidden:** Awarding based on stale possession owner.
+- **Telemetry:** Last-touch evidence, thrower identity, execution validity.
+- **PASS:** Restart entitlement and procedure are both valid.
+
+### TI-002 — Incorrect thrower or team
+- **Setup:** Wrong team/player attempts the throw-in.
+- **World State:** Restart entitlement is authoritative.
+- **Evidence:** Awarded team and active-player identity.
+- **Events:** RestartSetupStarted → invalid execution → law-defined resolution.
+- **Expected:** Apply the applicable law for incorrect throw-in execution.
+- **Forbidden:** Silently switching the awarded team to match the actor.
+- **Telemetry:** Awarded team, actual thrower, resolution.
+- **PASS:** Restart is resolved according to law without hidden correction.
+
+### TI-003 — Invalid throw-in procedure
+- **Setup:** Thrower violates one or more required procedural conditions.
+- **World State:** Body/ball motion is captured by simulation evidence.
+- **Evidence:** Thrower foot/contact and ball-release evidence, subject to approved evidence capability.
+- **Events:** ThrowInExecutionCandidate → procedure evaluation → accepted/invalid.
+- **Expected:** Apply the law-defined outcome for the identified procedural offence.
+- **Forbidden:** Approximating procedure solely from a third-person animation tag.
+- **Telemetry:** Procedure evidence, rule evaluation, resulting restart.
+- **PASS:** Outcome is tied to observable, validated evidence.
+
+### TI-004 — Ball not in play until valid release
+- **Setup:** Thrower begins motion but has not completed a valid release.
+- **World State:** Ball remains in thrower's hands.
+- **Evidence:** Ball/hand relationship and release event.
+- **Events:** SetupStarted → no RestartExecuted until valid release.
+- **Expected:** Match remains in restart state until ball is legally in play.
+- **Forbidden:** AI opponents reacting as if the ball is live before release.
+- **Telemetry:** Restart state, release timestamp, InPlay transition.
+- **PASS:** No live-ball interaction is accepted before valid execution.
+
+### TI-005 — Five-second countdown option
+- **Setup:** Competition/ruleset enables the 2026/27 throw-in countdown protocol and referee judges deliberate delay.
+- **World State:** Throw-in is pending and delayed.
+- **Evidence:** Delay judgment, countdown state and expiry.
+- **Events:** CountdownStarted → countdown progression → valid execution or expiry resolution.
+- **Expected:** Apply the enabled protocol and its law-defined consequence; do not apply it where not enabled or not yet effective.
+- **Forbidden:** Universal countdown behavior without ruleset gating.
+- **Telemetry:** Ruleset flag, countdown start/end, expiry result.
+- **PASS:** Same configuration and evidence reproduce the same consequence.
+
+### TI-006 — Duplicate or interrupted throw-in
+- **Setup:** Duplicate execution event or stoppage interrupts setup.
+- **World State:** One awarded restart.
+- **Evidence:** Restart identity and interruption ordering.
+- **Events:** RestartSetupStarted → interruption/duplicate → final resolution.
+- **Expected:** One valid execution or one law-defined re-award; no double restart.
+- **Forbidden:** Two separate InPlay transitions for one throw-in.
+- **Telemetry:** Restart ID, execution count, interruption reason.
+- **PASS:** Exactly one authoritative restart outcome.
+
+## 7. Corner kicks and goal kicks — RULE-011
+
+### CG-001 — Corner entitlement
+- **Setup:** Ball wholly crosses goal line, not a goal, and last touch meets corner conditions.
+- **World State:** Goal-line crossing and last-touch order are known to harness.
+- **Evidence:** Crossing, last-touch and goal/no-goal evaluation.
+- **Events:** BallOutOfPlayConfirmed → RestartAwarded(Corner).
+- **Expected:** Corner awarded to the correct team.
+- **Forbidden:** Using the attacking direction or possession estimate as a substitute for last-touch evidence.
+- **Telemetry:** Last touch, boundary, restart side.
+- **PASS:** Restart side and type match the ruleset.
+
+### CG-002 — Goal-kick entitlement
+- **Setup:** Ball wholly crosses goal line, not a goal, and last touch meets goal-kick conditions.
+- **World State:** Goal-line crossing and last-touch order are known to harness.
+- **Evidence:** Crossing and last-touch history.
+- **Events:** BallOutOfPlayConfirmed → RestartAwarded(GoalKick).
+- **Expected:** Goal kick awarded to correct team.
+- **Forbidden:** Confusing goal kick with corner under ambiguous possession.
+- **Telemetry:** Evidence and restart resolution.
+- **PASS:** Correct entitlement under replay.
+
+### CG-003 — Goal-kick execution and ball-in-play
+- **Setup:** Goal kick is awarded and prepared.
+- **World State:** Ball placement and execution are tracked.
+- **Evidence:** Ball placement, kick/contact and movement.
+- **Events:** RestartSetupStarted → RestartAuthorized → RestartExecuted.
+- **Expected:** Apply the configured law's ball-in-play condition; transition to InPlay only when satisfied.
+- **Forbidden:** Treating goalkeeper animation start as execution.
+- **Telemetry:** Ball state, execution timestamp, state transition.
+- **PASS:** No premature InPlay state.
+
+### CG-004 — Corner execution
+- **Setup:** Corner awarded; ball placement and player positions are established.
+- **World State:** Corner arc and field boundaries available to harness.
+- **Evidence:** Ball placement, restart authorization and execution.
+- **Events:** RestartSetupStarted → RestartAuthorized → RestartExecuted.
+- **Expected:** Valid corner procedure and restart.
+- **Forbidden:** Restart from an invalid location without law-defined resolution.
+- **Telemetry:** Restart location, execution evidence.
+- **PASS:** Restart location and execution meet configured rule.
+
+### CG-005 — Five-second goal-kick countdown option
+- **Setup:** Applicable 2026/27 countdown protocol is enabled and delay is judged.
+- **World State:** Goal kick remains pending.
+- **Evidence:** Referee delay judgment, countdown and expiry.
+- **Events:** CountdownStarted → expiry → law-defined corner outcome, or valid execution before expiry.
+- **Expected:** Apply only when ruleset/effective date enables the protocol.
+- **Forbidden:** Applying countdown to older or opted-out competition configuration.
+- **Telemetry:** Rule source/version, option, countdown and resulting restart.
+- **PASS:** Correct gated behavior and single restart resolution.
+
+### CG-006 — Restart interrupted or repeated
+- **Setup:** Corner/goal-kick setup is interrupted or event is delivered twice.
+- **World State:** One pending restart identity.
+- **Evidence:** Interruption and restart execution history.
+- **Events:** Setup → interruption/duplicate → re-setup or final execution.
+- **Expected:** Preserve one authoritative restart lifecycle.
+- **Forbidden:** Duplicate restart execution or conflicting restart teams.
+- **Telemetry:** Restart lifecycle and deduplication.
+- **PASS:** One terminal resolution per restart identity.
+
+### CG-007 — Goal-line crossing with unclear last touch
+- **Setup:** Multiple contacts precede goal-line crossing.
+- **World State:** Harness knows actual contact sequence.
+- **Evidence:** Available contact evidence may be ambiguous.
+- **Events:** Candidate crossing → evidence evaluation → corner/goal kick/goal decision.
+- **Expected:** Do not fabricate last-touch certainty; apply approved uncertainty policy.
+- **Forbidden:** Defaulting to corner or goal kick based on arbitrary team priority.
+- **Telemetry:** Candidate contacts, confidence/provenance, resolved outcome.
+- **PASS:** Outcome is traceable and reproducible.
+
+### CG-008 — Goal or offence before restart resolution
+- **Setup:** A goal candidate or offence is reported while a corner/goal kick is still pending.
+- **World State:** No valid restart execution has occurred.
+- **Evidence:** Restart state and incident timestamp.
+- **Events:** Pending restart → attempted incident → validation.
+- **Expected:** No goal or ordinary live-play offence is accepted before a valid restart puts ball in play.
+- **Forbidden:** Presentation-triggered goal while Match State is RestartPending.
+- **Telemetry:** Restart authorization/execution and incident ordering.
+- **PASS:** Invalid pre-restart gameplay cannot mutate score or live-play state.
+
+## 8. Kick-off — RULE-012
+
+### KO-001 — Match and period start
+- **Setup:** PreMatch/half-time/extra-time break transitions to kick-off pending.
+- **World State:** Teams and kickoff entitlement are set by match setup.
+- **Evidence:** Match initialization, period identity, authorized kickoff team.
+- **Events:** MatchReady → KickOffPending → RestartAuthorized → MatchStarted/PeriodStarted.
+- **Expected:** Correct team and period start; match becomes InPlay only after valid kick-off execution.
+- **Forbidden:** Starting clock or live play solely because players are positioned.
+- **Telemetry:** Period, kickoff team, authorization, execution.
+- **PASS:** Start state is applied once and follows valid execution.
+
+### KO-002 — Post-goal kick-off
+- **Setup:** Goal is confirmed.
+- **World State:** Score and scoring team are authoritative.
+- **Evidence:** GoalConfirmed and restart entitlement.
+- **Events:** GoalConfirmed → RestartAwarded(KickOff) → KickOffExecuted.
+- **Expected:** Opposing team receives the restart according to the Laws.
+- **Forbidden:** Awarding kickoff before goal confirmation.
+- **Telemetry:** Goal decision reference, kickoff team, score snapshot.
+- **PASS:** Kickoff entitlement follows confirmed goal only.
+
+### KO-003 — Incorrect player positions
+- **Setup:** One or more players are not in required positions at kick-off.
+- **World State:** Player positions at authorization/execution.
+- **Evidence:** Position data and applicable procedure.
+- **Events:** Setup → position evaluation → authorization or correction.
+- **Expected:** Enforce the configured kick-off procedure and applicable consequences.
+- **Forbidden:** Starting play while required conditions are unmet.
+- **Telemetry:** Position checks and authorization reason.
+- **PASS:** Invalid setup cannot enter InPlay.
+
+### KO-004 — Ball not correctly put in play
+- **Setup:** Kick-off taker moves/touches ball without satisfying the required execution condition.
+- **World State:** Ball stationary/movement and contact evidence.
+- **Evidence:** Kick contact and ball movement.
+- **Events:** KickOffExecutionCandidate → validation → accepted or invalidated.
+- **Expected:** Apply the correct law-defined restart consequence.
+- **Forbidden:** Treating any animation or input as valid kick-off.
+- **Telemetry:** Execution evidence and resolution.
+- **PASS:** Validity is determined by simulation evidence.
+
+### KO-005 — Wrong team or duplicate kick-off
+- **Setup:** Wrong team attempts kickoff or duplicate kickoff event is delivered.
+- **World State:** One authorized kickoff entitlement.
+- **Evidence:** Team entitlement and stable restart identity.
+- **Events:** Attempt → validation/deduplication → one terminal outcome.
+- **Expected:** Reject/resolve invalid attempt under law; never start two match periods.
+- **Forbidden:** Duplicate MatchStarted/PeriodStarted transitions.
+- **Telemetry:** Authorized team, actor team, restart identity.
+- **PASS:** One period-start transition.
+
+## 9. Substitutions — RULE-013
+
+### SUB-001 — Eligible substitution
+- **Setup:** Team requests a substitution during a permitted opportunity.
+- **World State:** Player is eligible to leave and substitute is eligible to enter.
+- **Evidence:** Request, roster, competition allowance and referee authorization.
+- **Events:** SubstitutionRequested → Validated → Authorized → PlayerExit → SubstituteEntry → SubstitutionCompleted.
+- **Expected:** Roster and active-player state update only through the authorized process.
+- **Forbidden:** Changing active roster on UI button press alone.
+- **Telemetry:** Outgoing/incoming IDs, opportunity count, authorization.
+- **PASS:** Exactly one valid roster transition.
+
+### SUB-002 — Substitution limit exceeded
+- **Setup:** Team has exhausted permitted substitute count or opportunities.
+- **World State:** Ruleset-specific counters are authoritative.
+- **Evidence:** Prior completed substitutions and opportunity history.
+- **Events:** SubstitutionRequested → eligibility check → rejected.
+- **Expected:** Reject request when limits are exceeded, unless a configured exception applies.
+- **Forbidden:** Using a universal fixed limit independent of competition rules.
+- **Telemetry:** Ruleset limit, current count, rejection reason.
+- **PASS:** Decision references the correct competition configuration.
+
+### SUB-003 — Incorrect player enters/leaves
+- **Setup:** A player other than the authorized substitute enters or the outgoing player is misidentified.
+- **World State:** Actual field participants known to harness.
+- **Evidence:** Authorized substitution record and player identity evidence.
+- **Events:** Entry attempt → identity validation → correction or law-defined sanction.
+- **Expected:** Active roster reflects only legally completed substitution.
+- **Forbidden:** Silently reconciling roster to the animation.
+- **Telemetry:** Authorized vs observed player IDs, state before/after.
+- **PASS:** Identity discrepancy is detected and traceable.
+
+### SUB-004 — Simultaneous substitutions
+- **Setup:** Multiple players are substituted in one stoppage.
+- **World State:** Competition rules determine how counts/opportunities are consumed.
+- **Evidence:** All requests and one shared stoppage identity.
+- **Events:** Multiple requests → batch validation → authorized transitions.
+- **Expected:** Count substitution opportunities as required by configured rules; prevent partial duplicate processing.
+- **Forbidden:** Counting each player as a separate opportunity where rules treat the same stoppage as one.
+- **Telemetry:** Batch ID, player pairs, opportunity accounting.
+- **PASS:** Counts match ruleset and all roster changes are atomic or safely recoverable.
+
+### SUB-005 — Half-time substitution
+- **Setup:** Substitution occurs during half-time.
+- **World State:** Match is in HalfTime.
+- **Evidence:** Roster eligibility and competition policy.
+- **Events:** Request → validation → completion before next period.
+- **Expected:** Apply the applicable half-time substitution rules and accounting.
+- **Forbidden:** Treating half-time as an ordinary live-play stoppage without checking policy.
+- **Telemetry:** Match State, opportunity accounting, roster.
+- **PASS:** Next period begins with the correct roster.
+
+### SUB-006 — Time-limited exit protocol
+- **Setup:** Ruleset enables the 2026/27 ten-second player-exit protocol.
+- **World State:** Substitution signal is issued; outgoing player exit is tracked.
+- **Evidence:** Signal time, exit time and restart/clock state.
+- **Events:** Substitution signal → exit timer → exit or timeout → substitute-entry eligibility evaluation.
+- **Expected:** Apply the protocol and its delayed-entry consequence only when effective and enabled.
+- **Forbidden:** Universal timer without ruleset/version gating.
+- **Telemetry:** Rule version, timer, exit, entry eligibility.
+- **PASS:** Correct result for enabled and disabled configurations.
+
+### SUB-007 — Substitute enters before outgoing player leaves
+- **Setup:** Incoming player attempts entry before required exit/authorization.
+- **World State:** Both players' field status is known to harness.
+- **Evidence:** Entry/exit crossing events and referee authorization.
+- **Events:** Entry attempt → validation → law-defined resolution.
+- **Expected:** Apply substitution procedure and any applicable disciplinary/restart consequence.
+- **Forbidden:** Counting both players as a valid completed substitution without authorization.
+- **Telemetry:** Field-entry/exit timestamps, roster transition.
+- **PASS:** No unauthorized active-player count change.
+
+### SUB-008 — Duplicate, cancelled or interrupted substitution
+- **Setup:** Duplicate request, cancellation or injury/interruption occurs mid-process.
+- **World State:** Substitution lifecycle is partially complete.
+- **Evidence:** Request identity, authorization and player entry/exit events.
+- **Events:** Request → cancellation/interruption/duplicate → final lifecycle resolution.
+- **Expected:** Preserve an explicit state; do not count incomplete operation as completed unless rules require it.
+- **Forbidden:** Double-counting a substitution or losing the outgoing player's status.
+- **Telemetry:** Lifecycle state, request ID, final roster.
+- **PASS:** One consistent terminal outcome and replayable history.
+
+## 10. Match suspension and abandonment — RULE-014
+
+### ABN-001 — Temporary suspension
+- **Setup:** Referee suspends play due to an interruption.
+- **World State:** Match is InPlay or Stoppage.
+- **Evidence:** Authorized suspension reason and time.
+- **Events:** MatchSuspended → MatchResumed.
+- **Expected:** Match remains incomplete; clock and restart state follow configured policy.
+- **Forbidden:** Treating every suspension as abandonment or match completion.
+- **Telemetry:** Suspension reason, start/end, state snapshots.
+- **PASS:** Resume continues the same match identity and history.
+
+### ABN-002 — Abandonment decision
+- **Setup:** Circumstances meet the applicable abandonment policy.
+- **World State:** Match cannot continue under the applicable conditions.
+- **Evidence:** Authorized referee/competition decision and ruleset.
+- **Events:** MatchSuspended → MatchAbandoned → result disposition pending/authorized.
+- **Expected:** Abandonment is distinct from normal completion; result handling follows competition policy.
+- **Forbidden:** Automatically awarding a win or final score without authority/ruleset.
+- **Telemetry:** Decision authority, reason, ruleset clause, result status.
+- **PASS:** Match is marked abandoned, not ordinarily completed; result remains correctly unresolved/resolved per policy.
+
+### ABN-003 — Minimum player threshold
+- **Setup:** Team falls below the minimum player requirement.
+- **World State:** Active player count is authoritative and timestamped.
+- **Evidence:** Dismissals, injuries, departures and applicable law.
+- **Events:** PlayerUnavailable/PlayerSentOff → player-count evaluation → continue/stop decision.
+- **Expected:** Apply minimum-player law and competition policy, including timing constraints on when play must stop or may not resume.
+- **Forbidden:** Inferring active-player count from visual visibility.
+- **Telemetry:** Team counts, reason, rule source, decision.
+- **PASS:** Continuation decision follows the authoritative roster and applicable law.
+
+### ABN-004 — External interference or safety incident
+- **Setup:** External agent, environment or safety incident interrupts match.
+- **World State:** Match simulation detects an interruption condition.
+- **Evidence:** Authorized referee/official decision; event classification.
+- **Events:** MatchSuspended → resume or abandonment decision.
+- **Expected:** Choose temporary suspension or abandonment according to authority and competition rules.
+- **Forbidden:** AI inventing a competition result or treating external agent as a player.
+- **Telemetry:** Incident category, authority, decision path.
+- **PASS:** State and result disposition are traceable.
+
+### ABN-005 — Abandonment after match has ended
+- **Setup:** A post-match report or event is received after MatchCompleted/ResultFinalized.
+- **World State:** Match is already terminal.
+- **Evidence:** Event timestamp and authorized correction policy.
+- **Events:** MatchCompleted → late report → correction/review path if permitted.
+- **Expected:** Do not reopen or rewrite terminal state without an explicit authorized procedure.
+- **Forbidden:** Silent score/result mutation.
+- **Telemetry:** Terminal-state guard, late event, correction reference.
+- **PASS:** Terminal state is immutable absent authorized correction.
+
+### ABN-006 — Duplicate abandonment and replay
+- **Setup:** Same abandonment decision is delivered more than once or replayed.
+- **World State:** One abandonment incident.
+- **Evidence:** Stable decision identity and provenance.
+- **Events:** MatchAbandoned repeated/replayed.
+- **Expected:** One terminal transition and consistent result disposition.
+- **Forbidden:** Duplicate abandonment records with conflicting outcomes.
+- **Telemetry:** Deduplication, terminal-state snapshot, replay hash/reference.
+- **PASS:** Repeated delivery/replay does not create a second terminal result.
+
+## 11. Referee positioning and observation capability — RULE-016
+
+> These tests evaluate whether the referee can obtain usable evidence. They do not require the referee to be omniscient or to physically simulate every human officiating convention. Any assistant referee, additional assistant referee, goal-line technology or VAR capability must be explicitly enabled by the competition configuration.
+
+### REF-POS-001 — Referee sightline unobstructed
+- **Setup:** Incident occurs within the referee's configured observation capability.
+- **World State:** Harness knows exact incident.
+- **Evidence:** Referee position/orientation and available observation channels.
+- **Events:** Incident → observation/evidence capture → rule evaluation.
+- **Expected:** Evidence can be acquired through an authorized channel.
+- **Forbidden:** Reading hidden World State directly.
+- **Telemetry:** Observer pose, channel, evidence provenance.
+- **PASS:** Decision inputs are explainable and permitted.
+
+### REF-POS-002 — Referee sightline obstructed
+- **Setup:** Players or other objects occlude the incident.
+- **World State:** Incident is known only to harness unless another authorized observer captures it.
+- **Evidence:** Occlusion and alternate observer evidence if enabled.
+- **Events:** Incident → partial/failed observation → other authorized evidence or uncertainty.
+- **Expected:** Referee decision reflects available evidence; no omniscient certainty.
+- **Forbidden:** Automatically knowing the exact contact/foul because it exists in World State.
+- **Telemetry:** Occlusion, confidence/quality, evidence source.
+- **PASS:** Hidden facts do not leak into decision path.
+
+### REF-POS-003 — Referee distance and viewing angle
+- **Setup:** Incident occurs at varying distance and angle.
+- **World State:** Same incident is replayed under different referee poses.
+- **Evidence:** Pose, line of sight, supported perception capabilities.
+- **Events:** Observation capture → evidence quality assessment.
+- **Expected:** Observation quality may vary according to validated perception model.
+- **Forbidden:** Inventing numeric visibility thresholds without prototype evidence.
+- **Telemetry:** Pose and qualitative/approved quality measure.
+- **PASS:** Behavior follows the approved model; parameters remain unapproved until validated.
+
+### REF-POS-004 — Assistant referee or additional official evidence
+- **Setup:** An authorized additional official has a different viewpoint.
+- **World State:** Multiple observer poses and observation records.
+- **Evidence:** Observer identity, role, observation time and source.
+- **Events:** ObservationCaptured from multiple sources → evidence reconciliation.
+- **Expected:** Use only enabled and authorized officials; retain source identity and conflicting observations.
+- **Forbidden:** Treating all observers as interchangeable or merging contradictory evidence without trace.
+- **Telemetry:** Source, role, timestamp, conflict resolution.
+- **PASS:** Final decision can be traced to each contributing source.
+
+### REF-POS-005 — Technology-assisted evidence
+- **Setup:** Goal-line technology, VAR or other permitted technology is enabled by ruleset.
+- **World State:** Incident is within that technology's authorized scope.
+- **Evidence:** Technology output, system identity/version and integrity status.
+- **Events:** Technology signal → eligible decision/review process.
+- **Expected:** Technology is used only for enabled scope and does not exceed its authority.
+- **Forbidden:** Using a goal-line signal to decide an unrelated foul, or invoking VAR when disabled.
+- **Telemetry:** Technology capability, version, scope, evidence and decision link.
+- **PASS:** Evidence use respects configured scope and authority.
+
+### REF-POS-006 — Conflicting or missing observer evidence
+- **Setup:** Referee and assistant/technology evidence conflict or one source is unavailable.
+- **World State:** Harness knows true event; decision inputs remain conflicting/incomplete.
+- **Evidence:** Source-specific observations, freshness and validity.
+- **Events:** Evidence collection → conflict/quality evaluation → decision or unresolved state.
+- **Expected:** Apply approved evidence hierarchy/process; if none exists, retain uncertainty and flag dependency.
+- **Forbidden:** Arbitrary source priority or silent overwrite.
+- **Telemetry:** Conflict set, source validity, selected evidence, rationale.
+- **PASS:** Resolution is traceable and deterministic under the same evidence.
+
+## 12. Advantage — RULE-006 supplementary acceptance
+
+### ADV-001 — Advantage candidate without material benefit
+- **Setup:** Foul occurs; play continues briefly but no meaningful benefit follows.
+- **World State:** Ball/team context changes after the offence.
+- **Evidence:** Original foul and subsequent play context.
+- **Events:** FoulCommitted → AdvantagePlayed → AdvantageNotMaterialized → restart resolution.
+- **Expected:** Apply the law-defined return-to-offence decision where appropriate.
+- **Forbidden:** Assuming any continuation means advantage succeeded.
+- **Telemetry:** Offence reference, advantage state transitions, restart.
+- **PASS:** Original offence is preserved and resolved once.
+
+### ADV-002 — Advantage materializes
+- **Setup:** Foul occurs and the team obtains a meaningful benefit.
+- **World State:** Subsequent play creates a genuine advantage.
+- **Evidence:** Foul and subsequent play evidence.
+- **Events:** FoulCommitted → AdvantagePlayed → AdvantageMaterialized → AdvantageResolved.
+- **Expected:** Continue under the applicable law; do not return to the original offence without a lawful basis.
+- **Forbidden:** Automatically stopping play after a fixed arbitrary duration.
+- **Telemetry:** Materialization rationale and closure.
+- **PASS:** State reflects the lawful advantage outcome.
+
+### ADV-003 — New offence during advantage
+- **Setup:** A second offence occurs before the first advantage lifecycle resolves.
+- **World State:** Two incident identities and sequence.
+- **Evidence:** Evidence for both offences.
+- **Events:** First Foul → Advantage → Second Incident → rule evaluation.
+- **Expected:** Resolve incidents in legally correct order and determine the appropriate sanction/restart.
+- **Forbidden:** Overwriting the first offence with the second without causal record.
+- **Telemetry:** Incident chain, ordering, final decision.
+- **PASS:** Both incidents remain traceable; one valid restart outcome.
+
+### ADV-004 — Advantage with disciplinary sanction
+- **Setup:** Offence warrants disciplinary action but advantage is applied.
+- **World State:** Match continues under advantage.
+- **Evidence:** Offence category and subsequent stoppage opportunity.
+- **Events:** FoulCommitted → AdvantagePlayed → CardAwarded at lawful time.
+- **Expected:** Apply sanction timing under the relevant law.
+- **Forbidden:** Dropping the card because play continued.
+- **Telemetry:** Offence/card relation, timing and reason.
+- **PASS:** Sanction is neither lost nor duplicated.
+
+### ADV-005 — Advantage near period end
+- **Setup:** Advantage candidate occurs close to period end.
+- **World State:** Clock and incident lifecycle overlap.
+- **Evidence:** Clock, foul and subsequent play evidence.
+- **Events:** Foul → Advantage → period-end evaluation → final resolution.
+- **Expected:** Apply both advantage and period-end law; no generic timer shortcut.
+- **Forbidden:** Ending period in a way that discards a legally required incident resolution.
+- **Telemetry:** Clock/advantage ordering and decision references.
+- **PASS:** Result is consistent with configured law and reproducible.
+
+### ADV-006 — Duplicate advantage lifecycle event
+- **Setup:** AdvantagePlayed or AdvantageEnded is delivered twice.
+- **World State:** One original offence.
+- **Evidence:** Stable incident and lifecycle identity.
+- **Events:** Duplicate lifecycle event → idempotent handling.
+- **Expected:** One advantage state transition per logical transition.
+- **Forbidden:** Reopening a resolved advantage or awarding multiple restarts.
+- **Telemetry:** Event identity, prior/current state, dedupe result.
+- **PASS:** Lifecycle remains valid and terminal once.
+
+## 13. Cross-rule interaction test requirements
+
+All interaction tests must carry both rule references and one causal incident graph.
+
+| ID | Scenario | Required assertions |
+|---|---|---|
+| INT-001 | Offside then goal | Reference moment, involvement, goal candidate/confirmation and restart agree |
+| INT-002 | Foul in penalty area | Offence location and penalty eligibility use same authoritative incident |
+| INT-003 | Advantage then goal | Original foul, advantage lifecycle and goal outcome remain linked |
+| INT-004 | VAR overturns goal | Score correction is idempotent; original decision remains auditable |
+| INT-005 | VAR overturns penalty | Restart and Match State reconcile once |
+| INT-006 | Sending-off and minimum-player threshold | Card, active roster and continuation/abandonment agree |
+| INT-007 | Ball out near foul | Stoppage ordering and restart entitlement are resolved without double award |
+| INT-008 | Goal attempt before valid restart | No goal/live-play mutation before ball is legally in play |
+| INT-009 | Period end during penalty | Clock and penalty laws resolve in correct order |
+| INT-010 | Multiple decisions from one incident | Each decision has identity, authority and causal link |
+
+## 14. Acceptance execution evidence
+
+Each test run must retain:
+- Test harness scenario input and version.
+- Competition ruleset identity/version.
+- Initial and final authoritative Match State snapshots.
+- Evidence records with provenance and timestamps.
+- Logical event/decision trace.
+- Assertions and pass/fail output.
+- Error classification for failures.
+- Replay reference or reproducibility record.
+- Build/runtime identity when implemented.
+
+Do not claim a scenario PASS from a manually observed animation or a screenshot alone.
+
+## 15. Coverage and traceability
+
+| Rule group | Scenario range | Planned count |
+|---|---|---:|
+| Match Clock | CLK-001–006 | 6 |
+| Ball In/Out | BAL-001–006 | 6 |
+| Cards | CARD-001–008 | 8 |
+| Free Kicks | FK-001–006 | 6 |
+| Throw-ins | TI-001–006 | 6 |
+| Corner/Goal Kick | CG-001–008 | 8 |
+| Kick-off | KO-001–005 | 5 |
+| Substitutions | SUB-001–008 | 8 |
+| Abandonment | ABN-001–006 | 6 |
+| Referee Positioning | REF-POS-001–006 | 6 |
+| Advantage | ADV-001–006 | 6 |
+| **Total expanded in this draft** |  | **71** |
+
+This supplements the earlier OFF/FOU/GOAL/PEN/VAR scenario sets. It does not mean all 16 rule groups are fully accepted; implementation, boundary coverage, interaction execution and replay evidence remain pending.
+
+## 16. Law source and version control
+
+Baseline law reference for this draft: **IFAB Laws of the Game 2026/27**, subject to the competition's effective date and approved ruleset.
+
+Relevant source notes:
+- Law 7: periods, half-time and allowance for time lost.
+- Law 3: player eligibility, minimum players and competition-defined substitution limits/opportunities.
+- Law 8: kick-off and restarts.
+- 2026/27 change notes include competition-dependent options/protocols affecting substitutions, throw-in/goal-kick delays, advantage and VAR scope.
+
+Official references:
+- IFAB Laws of the Game documents: https://theifab.com/laws-of-the-game-documents/
+- IFAB 2026/27 law changes announcement (28 February 2026): https://www.theifab.com/news/the-ifab-introduces-further-measures-to-improve-match-flow-and-player-behaviour/
+- IFAB 2026/27 Law 7 text: https://downloads.theifab.com/downloads/laws-of-the-game-202627-single-pages?l=en#page=93
+- IFAB 2026/27 Law 3 text: https://downloads.theifab.com/downloads/laws-of-the-game-202627-single-pages?l=en#page=59
+- IFAB 2026/27 Law 8 text: https://downloads.theifab.com/downloads/laws-of-the-game-202627-single-pages?l=en#page=97
+
+The 2026/27 protocols must be gated by effective date, competition adoption and ruleset configuration. Do not assume every competition enables every optional protocol.
+
+## 17. Open dependencies and non-goals
+
+| Dependency | Required clarification | Owner |
+|---|---|---|
+| Match clock and event order | Authoritative simulation clock, tick/order and replay semantics | Session 02 |
+| State ownership | Match State, roster, score and restart ownership | Session 02 |
+| Rule provenance | Ruleset identity, version, effective date and overrides | Session 04 |
+| Player identity/availability | Player data semantics and missingness | Session 05 |
+| Event consumption | Presentation-facing event and correction handling | Session 07 |
+| Competition policy | VAR options, substitutions, abandonment and format | Session 01 |
+
+Explicit non-goals:
+- No physical event schema/API freeze.
+- No numeric spatial/time tolerances.
+- No AI referee perception coefficients.
+- No implementation or Unreal changes.
+- No CI/runtime acceptance claim.
+- No canonical Project Control modification.
+
+## 18. Status
+
+All 71 scenarios in this document are **PROPOSED test definitions**. They have not been implemented or executed. Rule interpretation must be reviewed against the target competition ruleset and Session 04's provenance model. Cross-session contracts remain subject to Session 02/04/05/07 review and Session 01 approval.
