@@ -105,11 +105,11 @@ All 19 rows remain UNRESOLVED in the Session 03 handoff until Session 02 provide
 A fresh comparison against `docs/project-control-master-handoff-20261226` reports:
 - Status: DIVERGED.
 - Ahead/behind counts are not frozen in this document; refresh immediately before any PR/merge.
-- 17 Session 03 files appear in the current comparison.
+- 18 Session 03 files appear in the current comparison.
 
 The comparison does not authorize merge. Before any PR/merge:
 1. Refresh the latest canonical branch.
-2. Rebase or cherry-pick all 17 Session 03 documents onto that base in a controlled review branch.
+2. Rebase or cherry-pick all 18 Session 03 documents onto that base in a controlled review branch.
 3. Re-fetch inherited source baselines and resolve conflicts.
 4. Re-run static ID, cross-reference, inventory and status checks.
 5. Obtain Session 01 review and required specialist-owner approvals.
@@ -138,6 +138,25 @@ Cannot be finalized independently:
 S03-DOC-018 adds explicit logical before/after oracles for match phase, ball status, possession/control, score, incidents, sanctions, restarts, substitutions, suspension/abandonment, VAR correction, consumers and replay. It defines NEG-01..12 for candidate leakage, authority spoofing, intent-as-outcome, duplicate effects, over-deduplication, temporal rewrite, unknown coercion, unjustified side effects, correction erasure/double correction, presentation feedback and Agent Knowledge contamination.
 
 Static consistency review: the matrix reuses the existing RULE/STATE/XSYS/EDI/EVT/FMR families and does not introduce physical event IDs, clock formats, numeric thresholds or new state ownership. Every cross-system oracle remains BLOCKED for acceptance where its Session 02/04/05/07 contract is unresolved. The matrix is PROPOSED / NOT RUN; no executable validation is claimed.
+
+## 8B. Cross-document heading identity and index integrity
+
+A fresh static scan fetched all 18 registered Markdown deliverables from the draft branch and inspected second- through sixth-level Markdown headings for the recognized Session 03 scenario/document ID families.
+
+Observed results:
+- Deliverable register: S03-DOC-001..018 are each present once as document rows in the index.
+- Heading identity scan: 175 recognized ID-bearing headings across the 18 files.
+- Duplicate heading definitions across the scanned package: 0.
+- Scenario-family spot checks: PER/TEAM, RULE, CLK/BAL/CARD/FK/TI/CG/KO/SUB/ABN/REF-POS/ADV/VAR, ADV-AI/ACT/REF/PRES, XSYS, EDI, EVT and FMR families appear in their expected source documents.
+- The earlier raw token-frequency scan produced repeated IDs because references, tables and crosswalks repeat IDs by design; repeated mentions are not duplicate definitions.
+
+Limitations:
+- This scan detects heading definitions, not every definition embedded in prose, numbered lists or tables. For example, several scenario families in the Referee Decision specification are defined in body tables rather than Markdown headings.
+- It does not establish that every range expression (for example, ID-001..012) expands to a complete uninterrupted set, nor that every body/table reference resolves to the intended definition.
+- It does not validate semantic correctness, ruleset applicability or runtime behavior.
+- The index file and audit file were checked for accidental literal backslash-n sequences introduced during editing; those line-break artifacts were repaired before this scan.
+
+Follow-up remains: a structured parser should separately extract heading, table and list definitions, normalize range expressions, and compare references against a family-aware registry. Until that is implemented and reviewed, report only the heading-level uniqueness result above, not global ID integrity.
 
 ## 9. Status
 
