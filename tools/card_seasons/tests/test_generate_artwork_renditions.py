@@ -41,13 +41,13 @@ class ArtworkRenditionTests(unittest.TestCase):
             for item in manifest["renditions"]:
                 self.assertTrue((root / "renditions" / item["path"]).is_file())
 
-    def test_output_is_deterministic(self):
+    def test_output_is_deterministic_across_independent_output_roots(self):
         with tempfile.TemporaryDirectory() as tmp:
             root = Path(tmp)
             _, metadata = self.make_asset(root)
-            first = RENDITIONS.generate(metadata, root)
+            first = RENDITIONS.generate(metadata, root, output_root=root / "renditions-a")
+            second = RENDITIONS.generate(metadata, root, output_root=root / "renditions-b")
             hashes1 = [x["checksumSha256"] for x in first["renditions"]]
-            second = RENDITIONS.generate(metadata, root)
             hashes2 = [x["checksumSha256"] for x in second["renditions"]]
             self.assertEqual(hashes1, hashes2)
 
