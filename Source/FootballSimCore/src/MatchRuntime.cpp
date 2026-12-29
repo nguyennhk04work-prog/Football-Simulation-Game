@@ -3,6 +3,7 @@
 #include <algorithm>
 #include <cmath>
 #include <map>
+#include <limits>
 #include <set>
 #include <stdexcept>
 
@@ -27,6 +28,19 @@ void validateConfig(const MatchRuntimeConfig& config) {
         !std::isfinite(config.possession.ballMass) || config.possession.ballMass <= 0.0) {
         throw std::invalid_argument("match runtime configuration is invalid");
     }
+}
+
+
+[[nodiscard]] bool ballIsRestingOnGround(const MatchBallState& ball, double groundHeight) {
+    const double clearance = ball.sphere.center.z - ball.sphere.radius - groundHeight;
+    const double scale = std::max({
+        std::abs(ball.sphere.center.z), std::abs(groundHeight), ball.sphere.radius
+    });
+    const double tolerance = 64.0 * std::numeric_limits<double>::epsilon() * scale;
+    const double velocityTolerance = 64.0 * std::numeric_limits<double>::epsilon() *
+        std::max(1.0, std::abs(ball.velocity.z));
+    return clearance >= -tolerance && clearance <= tolerance &&
+        std::abs(ball.velocity.z) <= velocityTolerance;
 }
 
 void validateState(const MatchState& state) {
@@ -150,7 +164,13 @@ MatchAdvanceResult advanceMatch(
         worldInput.maxContactIterations = config.maxContactIterations;
         worldInput.ballId = result.state.ball.id;
         worldInput.staticPlane = PlaneCollider{{0.0, 0.0, 1.0}, config.groundHeight};
-        worldInput.ballAcceleration = {0.0, 0.0, -config.gravityAcceleration};
+        // Preserve static ground support at rest. WorldStep does not yet model a
+        // persistent resting-contact constraint; applying inward gravity on every
+        // step can otherwise make an already-supported ball penetrate the plane.
+        worldInput.ballAcceleration = ballIsRestingOnGround(
+            result.state.ball, config.groundHeight)
+            ? Vec3{}
+            : Vec3{0.0, 0.0, -config.gravityAcceleration};
 
         const WorldStepResult world = stepWorld(worldInput);
         if (world.status != WorldStepStatus::Completed ||
