@@ -7437,3 +7437,15 @@ Obtain owner decisions D1–D10. Only after the field dictionary/state truth tab
 - CI: workflow run `52460518721` — Card Seasons Artwork Validation — completed SUCCESS on that exact head (pull_request event).
 - PR #120 remains OPEN / DRAFT / NOT MERGED. No changes to `main`; no production schema/runtime binding or approval status changed.
 - Validation boundary: automated repository tests only. This does not establish artwork identity, authenticity, rights, human approval, production readiness, Unreal integration or product acceptance.
+
+
+## 265. SESSION 05 — PROTECT UNINDEXED ARTWORK SIDECARS FROM CATALOG OUTPUT (2026-12-29)
+
+- Continued the PR #120 safety audit after §264.
+- Found that the new atomic catalog writer protected metadata/source paths only for records successfully included in the catalog. A malformed/unindexed sidecar was absent from that protection set, so passing its path as `--output` could still replace it.
+- Updated `write_catalog()` to protect every discovered legacy `metadata.json` and generated `*.metadata.json` sidecar before parsing, including malformed/unindexed files. For readable sidecars, it also protects their declared source path; catalog-indexed source/metadata paths remain protected as before.
+- Added regression coverage proving malformed metadata is reported as an indexing error, remains byte-for-byte unchanged, and cannot be selected as catalog output.
+- Latest PR #120 branch/head: `session05/artwork-catalog-revision-index-20261229` / `762cc3f3e6c67445599d27b08f3dadca0908e6ce`.
+- CI: workflow run `52460611807` — Card Seasons Artwork Validation — completed SUCCESS on the exact head (push event). Compile, schema validation and artwork validator unit tests completed successfully.
+- PR #120 remains OPEN / DRAFT / NOT MERGED. No changes to `main`, no production schema/runtime binding, and no approval-state changes.
+- Validation boundary remains repository automation only; it does not establish artwork identity, authenticity, rights, human approval, production readiness, Unreal integration or product acceptance.
