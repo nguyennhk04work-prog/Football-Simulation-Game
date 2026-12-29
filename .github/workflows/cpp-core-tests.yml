@@ -11,6 +11,7 @@ on:
       - "vcpkg.json"
   pull_request:
     paths:
+      - "vcpkg.json"
       - "CMakeLists.txt"
       - "Source/FootballSimCore/**"
       - "Tests/FootballSimCore/**"
