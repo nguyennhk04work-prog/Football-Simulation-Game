@@ -7380,3 +7380,30 @@ Obtain owner decisions D1–D10. Only after the field dictionary/state truth tab
 - Latest-head Card Seasons Artwork Validation runs #52454104677 (pull_request) and #52454099025 (push) were both **IN PROGRESS** at handoff update time. Do not report success until completed on this exact SHA.
 - PR #130 symlink boundary repair CI run #52453893114 completed **SUCCESS** on exact head `40ed1b5470e1b10142a97308bedd2d08f24356eb`; PR remains OPEN / DRAFT / NOT MERGED.
 - `main` remains `4ff35494ca047d6b023bcd8b50dfc407c20e8064`. No artwork approval, identity, rights, schema, PSCIS, runtime or Unreal behavior changed.
+
+
+## 262. SESSION 05 — CATALOG ATOMIC OUTPUT & DUPLICATE SCANNER PERFORMANCE (2026-12-29)
+
+### PR #120 — catalog output integrity
+- Extended the existing catalog revision-index PR to prevent a caller-supplied `--output` from resolving to any indexed artwork metadata file or master source file.
+- Refuses symbolic-link output destinations.
+- Writes JSON to a temporary file in the destination directory, flushes and fsyncs it, then atomically replaces the catalog output. Existing catalog output may be refreshed; source and metadata inputs are protected.
+- Added regression coverage for metadata/source overwrite refusal, symlink destination refusal, and successful atomic catalog refresh with no leftover temp file.
+- Latest PR #120 head: `9853a4fe16de073cdfc7f7230840c4cb89d0bdb8`; CI #52459731251 (pull_request) and #52459726082 (push) **SUCCESS** on exact SHA.
+- PR #120 remains OPEN / DRAFT / NOT MERGED.
+
+### PR #130 — duplicate scanner pair-filter optimization
+- Removed the repeated `any(left in group and right in group for group in exact)` scan from every perceptual pair comparison.
+- Retains each successfully scanned file's SHA-256 digest and skips perceptual comparison when the two digests match. This preserves exact-duplicate behavior while avoiding repeated scans through all exact-duplicate groups for each image pair.
+- Existing tests cover exact duplicate grouping and perceptual candidate reporting.
+- Latest PR #130 head: `daf19d32986aefcc93f32bc26b300d8a1459d5cd`; CI #52459795026 (pull_request) and #52459789364 (push) **SUCCESS** on exact SHA.
+- PR #130 remains OPEN / DRAFT / NOT MERGED.
+
+### PR #121 — rendition revision transaction safety (CI pending)
+- Reworked rendition generation to render all files and the manifest in a unique temporary directory under the asset output directory.
+- Publishes the completed revision directory by same-filesystem directory rename only after every rendition and manifest has been written. On generation failure, temporary output is removed and no partial revision directory is published.
+- Added a regression test that injects a failure during the second rendition and verifies no partial revision directory or temporary staging directory remains.
+- Latest PR #121 head: `2b5b3e7963104ab9c45780fe75354f1ced5795d4`; CI #52459907761 (pull_request) and #52459901226 (push) were **IN PROGRESS** when this section was prepared. Verify exact-head CI before claiming success.
+- PR #121 remains OPEN / DRAFT / NOT MERGED.
+
+- `main` remains `4ff35494ca047d6b023bcd8b50dfc407c20e8064`. No merges, production activation, artwork identity/rights approvals, PSCIS schema changes, runtime bindings, or Unreal tests were performed.
