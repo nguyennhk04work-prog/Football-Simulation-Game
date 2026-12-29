@@ -8219,3 +8219,13 @@ The following PRs were integrated in dependency order into their intended artwor
 ### 293.3 Live backlog snapshot
 - After PR #145 merge, live GitHub open-PR listing remains **42 OPEN**, all Draft; **9** target `main`, **33** target intermediate branches. Snapshot fetched 2026-12-29.
 - PR #144 is closed unmerged; PR #145 is merged. No history rewrite or force-push performed.
+
+
+## 294. MatchCore two-period clock overflow hardening (2026-12-29)
+
+- PR #52 remains OPEN/DIRTY against `feature/match-simulation-tick`; its original head `d085e5e53040e72b45c16d3da47f8bc878618f6f` has historical C++ CI run **51365784553** SUCCESS. The full PR was not merged because it contains overlapping accelerated CCD, collision geometry and WorldStep changes against a branch that has since advanced.
+- The independent MatchCore slice was selectively rebuilt on the current `feature/match-simulation-tick` head as **PR #147**. It adds validation that half-duration cannot overflow a two-period clock, checked cumulative clock advancement, and a maximum-safe boundary regression test.
+- **PR #147** exact head `0f51e6a2209d7239c2b73cbc9437cd525c21dc76`; C++ Simulation Core run **52484898917** SUCCESS; mergeability CLEAN; merged into `feature/match-simulation-tick` as **f0363141a095186026f11c912e3e82e5d6b5ed8b**.
+- This is an intermediate feature-branch integration only. It does not promote the branch to `main`, does not close PR #52, and does not validate the remaining CCD/Collision/WorldStep changes from #52.
+- PR #36 remains OPEN for a separate documentation review; its exact-head workflow evidence is still absent. No merge performed.
+- Unreal technical HOLD remains unchanged; no Unreal build, Play, runtime test, or Unreal source/project/config modification was performed.
