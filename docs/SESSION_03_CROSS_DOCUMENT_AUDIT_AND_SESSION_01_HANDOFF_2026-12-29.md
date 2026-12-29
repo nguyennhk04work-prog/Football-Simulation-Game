@@ -295,3 +295,7 @@ A fresh fetch verified all 19/19 registered Session 03 deliverables exist on the
 ## 1AF. Post-correction static acceptance-shape check
 
 After the source crosswalk and Law 3/countdown corrections, the 75 Match Rules scenario blocks were re-scanned: 75/75 unique IDs and 75/75 retained all eight required structural fields (Setup, World State, Evidence, Events, Expected, Forbidden, Telemetry, PASS). The 19 LAW26-27-001..019 amendment assertions were also re-scanned: 19/19 unique records retained Fixture, Stimulus, PASS, FAIL, Evidence, BLOCKED and INCONCLUSIVE. This confirms documentation structure only, not legal correctness, implementation or execution. Verification details are in S03-DOC-011 §8Y.
+
+## 1AG. Law 12 excessive-delay examples corrected against current text
+
+A source-level check of the official IFAB 2026/27 Law 12 page corrected LAW26-27-014: the current text still includes feigning a throw-in then leaving it to a team-mate, delaying exit for substitution, excessive restart delay and taking a free kick from the wrong position to force a retake among the excessive-delay caution examples. The assertion now preserves those positive cases, distinguishes ordinary/non-excessive setup time, and does not add an automatic caution solely because a five-second countdown expires. Source: https://theifab.com/laws/latest/fouls-and-misconduct/ . This is a documentation/source correction only; the assertion remains PROPOSED / NOT RUN.
