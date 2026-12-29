@@ -105,7 +105,7 @@ def validate(data, root):
         need(rect["x"] + rect["width"] <= 1 and rect["y"] + rect["height"] <= 1, "cropRect exceeds image bounds")
     need(isinstance(data.get("status"), str) and data.get("status") in ALLOWED_STATUS, "unsupported status")
     val = data.get("validation") if isinstance(data.get("validation"), dict) else {}
-    if data.get("status") in {"approved_for_prototype", "imported"}:
+    if isinstance(data.get("status"), str) and data.get("status") in {"approved_for_prototype", "imported"}:
         for field in ("sourceIdentityReviewed", "momentReviewed", "doc095Reviewed", "visualQaPassed"):
             need(val.get(field) is True, f"{data['status']} requires validation.{field}=true")
         if composition_mode == "contextual_group":
