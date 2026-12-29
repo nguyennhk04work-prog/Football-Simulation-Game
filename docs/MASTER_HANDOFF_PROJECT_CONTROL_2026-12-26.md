@@ -7277,5 +7277,5 @@ Obtain owner decisions D1–D10. Only after the field dictionary/state truth tab
   - Require contextual crop output suffix `.png` or `.webp` and encode to the matching binary format; require isolated cutout `.png` to match its PNG encoding. This closes a second defect where any non-PNG contextual suffix was written as WebP bytes and cutout always wrote PNG regardless of suffix.
   - Add regression tests verifying existing output/source/mask bytes remain unchanged and mislabeled output extensions are rejected.
 - PR #124: https://github.com/nguyennhk04work-prog/Football-Simulation-Game/pull/124; two files changed; head `2b9b46c00040bdbba1e1db1d56f2b07fa54966ac`; OPEN / DRAFT / NOT MERGED.
-- Latest head after extension validation fix: `13360312ca27b853c3e385872104de29c52628f7`; latest-head CI had not yet appeared at handoff update; validation PENDING.
+- Initial run #52441271465 failed one new test because the existing-output guard preceded the more specific reviewed-mask collision guard. The guard order was corrected; latest head is `aaef63a96c813c50610609ec0b812baa58d4ca88`, with rerun CI PENDING. Do not treat the repair as CI-passed until latest-head run completes.
 - No image crop/mask algorithm, review policy, metadata schema, identity, rights, runtime or Unreal behavior changed.
