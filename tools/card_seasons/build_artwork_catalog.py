@@ -83,11 +83,11 @@ def write_catalog(catalog, asset_root, output_path):
     if destination in protected:
         raise ValueError("catalog output must not overwrite an artwork metadata or source file")
     destination.parent.mkdir(parents=True, exist_ok=True)
-    payload = json.dumps(catalog, indent=2, ensure_ascii=False) + "\\n"
+    payload = json.dumps(catalog, indent=2, ensure_ascii=False) + "\n"
     temporary = None
     try:
         with tempfile.NamedTemporaryFile(
-            mode="w", encoding="utf-8", newline="\\n",
+            mode="w", encoding="utf-8", newline="\n",
             dir=destination.parent, prefix=f".{destination.name}.", suffix=".tmp",
             delete=False,
         ) as stream:
