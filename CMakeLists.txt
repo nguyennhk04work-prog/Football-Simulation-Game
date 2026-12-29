@@ -18,6 +18,7 @@ add_library(football_sim_core
     Source/FootballSimCore/src/BallFootAction.cpp
     Source/FootballSimCore/src/WorldStep.cpp
     Source/FootballSimCore/src/MatchCore.cpp
+    Source/FootballSimCore/src/Goal.cpp
 )
 target_include_directories(football_sim_core PUBLIC
     Source/FootballSimCore/include
@@ -191,3 +192,13 @@ if(FOOTBALLSIM_BUILD_BENCHMARKS)
         $<$<CXX_COMPILER_ID:MSVC>:/W4;/WX>
     )
 endif()
+
+add_executable(goal_detection_tests
+    Tests/FootballSimCore/GoalTests.cpp
+)
+target_link_libraries(goal_detection_tests PRIVATE football_sim_core)
+target_compile_options(goal_detection_tests PRIVATE
+    $<$<CXX_COMPILER_ID:GNU,Clang>:-Wall;-Wextra;-Wpedantic;-Werror>
+    $<$<CXX_COMPILER_ID:MSVC>:/W4;/WX>
+)
+add_test(NAME goal_detection_tests COMMAND goal_detection_tests)
