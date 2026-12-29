@@ -29,7 +29,17 @@ def inside(root, path):
     return resolved
 
 
+def ensure_new_output(source, output):
+    source_path = Path(source).resolve()
+    output_path = Path(output).resolve()
+    if output_path == source_path:
+        raise ValueError("output path must differ from source image")
+    if output_path.exists():
+        raise FileExistsError(f"output already exists; refusing to overwrite: {output_path}")
+
+
 def process_contextual(source, output, crop):
+    ensure_new_output(source, output)
     with Image.open(source) as image:
         image.load()
         width, height = image.size
@@ -46,6 +56,9 @@ def process_contextual(source, output, crop):
 
 
 def process_cutout(source, mask_path, output):
+    ensure_new_output(source, output)
+    if Path(output).resolve() == Path(mask_path).resolve():
+        raise ValueError("output path must differ from reviewed mask")
     with Image.open(source) as src:
         src.load()
         rgba = src.convert("RGBA")
