@@ -384,3 +384,12 @@ S03-DOC-001 §5B now gives each of PER-001..012 a logical fixture/setup, stimulu
 **Documentation audit result:** 12/12 PER scenarios now have explicit logical assertion records at the same design level as TEAM and INT-AI. This closes the prior gap for separated verdict handling and scenario-local observation references at the logical design level. It does not close physical evidence integration, owner semantics, implementation, or execution.
 
 **Limits preserved:** observation references are logical labels, not physical event/schema paths; World State remains harness-only; no scan/range/freshness/latency numeric values, Player DNA child fields, or replay guarantees were invented. All 12 remain PROPOSED / NOT RUN. A fetch verification is required after this edit; it establishes document presence only.
+
+
+## 8K. Match Rules 75-case structural and state-transition audit
+
+A static source-text audit of S03-DOC-002 identified 75 scenario headings across CLK, BAL, CARD, FK, TI, CG, KO, SUB, ABN, REF-POS, ADV and VAR ranges. All 75/75 contain the eight expected structural labels: Setup, World State, Evidence, Events, Expected, Forbidden, Telemetry and PASS.
+
+S03-DOC-002 §20 adds a per-scenario verdict mapping (PASS/FAIL/BLOCKED/INCONCLUSIVE), a logical precondition/evidence/decision/request/commit/postcondition/negative-assertion/replay overlay, and a competition ruleset applicability gate. This is a structural/documentation finding, not legal sign-off or runtime evidence. The audit does not assert that every existing prose oracle is fully observable in an implementation.
+
+All 75 remain PROPOSED / NOT RUN. Physical event paths, state ownership, clock/order and competition policy remain with their named owners. No numeric tolerances or implementation contracts were invented.
