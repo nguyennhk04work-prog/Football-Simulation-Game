@@ -7339,5 +7339,5 @@ Obtain owner decisions D1–D10. Only after the field dictionary/state truth tab
 - Added per-record validation before indexing: non-empty string `assetId`, string `status`, object `subject`, string-or-null subject mapping fields (`subjectType`, `subjectId`, `seasonProfileId`, `cardVariantId`), and string `file.path`. Malformed records become catalog errors and are excluded; resolver returns unavailable rather than crashing.
 - Added regression tests for list-valued status and subjectType, including safe resolver behavior.
 - PR #120 updated head: `124463d1f5cf6a0fec92f97faee9cbe7f434a71c`; OPEN / DRAFT / NOT MERGED.
-- Latest-head Card Seasons Artwork Validation run #52452604564 was QUEUED at handoff update time; verify before claiming validation success.
+- Latest-head Card Seasons Artwork Validation run #52452604564 completed **SUCCESS** on exact head `124463d1f5cf6a0fec92f97faee9cbe7f434a71c`.
 - Existing revision identity, duplicate-pair, and highest-approved-revision behavior remains in the same PR. No schema, approval policy, identity/rights decision, PSCIS, runtime or Unreal changes.
