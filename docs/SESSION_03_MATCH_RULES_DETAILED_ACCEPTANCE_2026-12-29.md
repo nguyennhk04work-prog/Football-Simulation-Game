@@ -925,3 +925,67 @@ Explicit non-goals:
 ## 19. Status
 
 All 75 scenarios in this document are **PROPOSED test definitions**. They have not been implemented or executed. Rule interpretation must be reviewed against the target competition ruleset and Session 04's provenance model. Cross-session contracts remain subject to Session 02/04/05/07 review and Session 01 approval.
+
+
+## 20. Expanded 75-case assertion and state-transition audit (proposed)
+
+### 20.1 Static completeness result
+
+A structural audit of the 75 expanded scenarios in §10–13 identified exactly 75 scenario headings across the declared ranges. Each of the 75 contains all eight documented elements: Setup, World State, Evidence, Events, Expected, Forbidden, Telemetry and PASS. No scenario was missing one of those eight structural labels in the audited text.
+
+| Scenario family | Count | IDs | Structural result |
+|---|---:|---|---|
+| Match Clock | 6 | CLK-001..006 | 6/6 complete |
+| Ball In/Out | 6 | BAL-001..006 | 6/6 complete |
+| Cards | 8 | CARD-001..008 | 8/8 complete |
+| Free Kicks | 6 | FK-001..006 | 6/6 complete |
+| Throw-ins | 6 | TI-001..006 | 6/6 complete |
+| Corner / Goal Kick | 8 | CG-001..008 | 8/8 complete |
+| Kick-off | 5 | KO-001..005 | 5/5 complete |
+| Substitutions / injury | 9 | SUB-001..009 | 9/9 complete |
+| Abandonment | 6 | ABN-001..006 | 6/6 complete |
+| Referee positioning | 6 | REF-POS-001..006 | 6/6 complete |
+| Advantage | 6 | ADV-001..006 | 6/6 complete |
+| VAR 2026/27 supplement | 3 | VAR-011..013 | 3/3 complete |
+| **Total** | **75** |  | **75/75 structural labels present** |
+
+This is a source-text structure check only. It does not establish that the law interpretation is correct for every competition, that each oracle is sufficiently observable in an implementation, or that any test has been executed.
+
+### 20.2 Per-scenario verdict mapping
+
+For every ID listed in §20.1, apply the following verdict mapping to that scenario's existing Expected, Forbidden, Evidence, Telemetry and PASS statements:
+
+- **PASS:** all mandatory expected conditions are observed; the scenario's PASS statement is satisfied; no forbidden behavior occurs; applicable ruleset/configuration and authoritative state transition are evidenced.
+- **FAIL:** a forbidden behavior occurs, a mandatory expected condition is violated, an unauthorized actor/system changes authoritative state, or the final state contradicts the applicable law/ruleset.
+- **BLOCKED:** a required authority, competition option, ruleset provenance, clock/order, state-owner or event contract is not available. Record the exact dependency and owner from §18; do not treat a skipped prerequisite as a pass.
+- **INCONCLUSIVE:** the scenario was attempted/reviewed but evidence is insufficient to distinguish PASS from FAIL, including missing observer provenance, pre/post state, causal ordering or replay reference.
+
+Each scenario must retain its own verdict. A family-level or suite-level PASS cannot hide an individual FAIL, BLOCKED or INCONCLUSIVE result. No current scenario receives an execution verdict from this documentation audit.
+
+### 20.3 State-transition assertion overlay
+
+For each scenario, the test record must explicitly compare the following logical checkpoints, as applicable:
+
+1. **Precondition snapshot:** authoritative Match State, ball/restart state, roster/disciplinary state, period/clock and active incident references before the stimulus.
+2. **Evidence set:** referee/technology/observer evidence actually available, with source, authority, validity and time; harness-only truth remains separate.
+3. **Decision record:** candidate/decision identity, rule reference, ruleset version/effective date, decision authority and rationale/provenance.
+4. **Transition request:** requested state change and its causal link to the decision; request is not itself proof of commitment.
+5. **Committed transition:** authoritative state owner confirms the resulting state exactly once.
+6. **Postcondition snapshot:** resulting state is consistent with the rule, including score, possession/restart, player eligibility, sanctions, period status and incident lifecycle where relevant.
+7. **Negative assertions:** no duplicate restart/score/card/substitution/terminal transition; no silent rewrite of historical decision; no state mutation from presentation or unauthorized AI.
+8. **Replay/correction:** where replay or correction applies, preserve original decision, correction identity, causal lineage and reconciled final state.
+
+These are logical checkpoints, not a mandated physical event order, API, schema, clock representation or implementation architecture. Session 02 must own the authoritative state/clock/event contracts; Session 04 must own ruleset provenance and competition-law configuration; Session 01 must resolve competition policy where applicable.
+
+### 20.4 Competition and law applicability gate
+
+Before executing a scenario, capture the competition ruleset identity/version, effective date, competition option flags and any approved local competition modifications. In particular, VAR-011 is conditional on the optional corner-review protocol; VAR-012 and VAR-013 require the relevant 2026/27 protocol scope and clear review eligibility. SUB-006, SUB-009, TI-005 and CG-005 must use the applicable effective/adopted protocol rather than assuming universal activation.
+
+If applicability cannot be established, verdict is BLOCKED, not PASS. If configuration is known but source evidence or resulting state cannot be inspected, verdict is INCONCLUSIVE. A test fixture must not silently substitute a default competition policy.
+
+### 20.5 Audit limitations and status
+
+- 75/75 scenarios have the eight structural labels listed in §20.1.
+- Per-scenario verdict semantics and state-transition checkpoints are now defined by this overlay; physical observation paths and implementation-specific assertion code remain open.
+- No numeric tolerance, referee perception coefficient, event schema, state ownership or competition option is approved here.
+- All 75 scenarios remain **PROPOSED / NOT RUN**. This audit is not legal sign-off, runtime verification, CI evidence or acceptance.
