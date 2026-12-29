@@ -168,3 +168,6 @@ S03-DOC-019 maps 75/75 Match Rules scenario IDs to their primary IFAB Law/protoc
 
 
 | PASS-oracle follow-up | 9 additional concise scenario oracles strengthened: BAL-002, CARD-004/005/008, FK-003, TI-006, CG-001/004, KO-002 | S03-DOC-004 | Evidence and state-effect specificity improved without introducing numeric tolerances or physical contracts | PROPOSED / NOT RUN |
+
+
+| Current package cross-reference and scenario lint | 19/19 document rows resolve to existing files; 75/75 Match Rules scenarios retain all eight required fields with no blank Expected/Forbidden/PASS | S03-DOC-011 §8AE | Filename cross-references and structural oracle fields checked; semantic/legal correctness remains owner- and runtime-dependent | PROPOSED / STATIC CHECK ONLY; NOT RUN |
