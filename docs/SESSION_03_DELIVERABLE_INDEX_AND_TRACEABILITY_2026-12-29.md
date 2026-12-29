@@ -84,6 +84,8 @@ Provide one navigation and traceability point for Session 03 deliverables. This 
 
 | State Transition Oracle Matrix — RULE-016 referee evidence | RULE-016; REF-POS-001..006 | State Transition Oracle Matrix §4, §7.1 | Authorized observer/technology channels, occlusion, evidence provenance and conflict handling | Session 02 evidence/observation contract; Session 04 competition enablement; perception validation |
 
+| Explicit Match Rules oracle crosswalk | RULE-001..016 | State Transition Oracle Matrix §7.2 | One explicit mapping per rule group; offside, foul, penalty and restart subtype oracles | Session 04 ruleset applicability; Session 02 state/clock authority |
+
 ## 5. Event semantic lifecycle
 
 `Evidence/Observation → Candidate → Detection → Evaluation → Decision → Authoritative Commit → Consumer Notification → Outcome Verification`
