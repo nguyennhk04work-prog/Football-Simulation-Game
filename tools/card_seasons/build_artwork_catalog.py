@@ -29,7 +29,6 @@ def build_catalog(asset_root):
             if asset_key in seen:
                 errors.append({"path": str(metadata_path), "error": f"duplicate assetId/revision {asset_id}@{revision}; first seen at {seen[asset_key]}"})
                 continue
-            seen[asset_key] = str(metadata_path)
             status = data.get("status", "draft")
             if not isinstance(status, str):
                 raise ValueError("status must be a string")
@@ -61,6 +60,7 @@ def build_catalog(asset_root):
                 "renditions": data.get("presentation", {}).get("renditions", []),
                 "sourceLabel": data.get("source", {}).get("sourceLabel"),
             })
+            seen[asset_key] = str(metadata_path)
         except Exception as exc:
             errors.append({"path": str(metadata_path), "error": str(exc)})
     records.sort(key=lambda item: (item["subjectType"] or "", item["subjectId"] or "",
