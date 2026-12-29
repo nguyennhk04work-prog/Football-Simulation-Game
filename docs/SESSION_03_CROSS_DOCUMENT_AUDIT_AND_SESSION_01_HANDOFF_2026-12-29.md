@@ -221,3 +221,10 @@ All 29 remain PROPOSED / NOT RUN. This is documentation/test-design completion o
 S03-DOC-014 §8A, S03-DOC-015 §11A and S03-DOC-012 §7A now normalize all 36 integrated cases (12 EDI, 12 EVT, 12 XSYS) into independent logical assertion records with setup, stimulus, PASS/FAIL, evidence, BLOCKED and INCONCLUSIVE handling. Source references and causal intent are retained; no physical schema, transport guarantee, event ID, clock model or numeric threshold is introduced.
 
 This closes the logical documentation-record gap only. Session 02/04/05/07 contracts, stable implementation observation pointers, executable fixtures and runtime evidence remain outstanding. All 36 remain PROPOSED / NOT RUN. Verification is recorded in S03-DOC-011 §8M.
+
+
+## 1U. Failure recovery assertion expansion and Session 02 response protocol
+
+S03-DOC-009 §12 now expands FMR-001..030 into individual logical assertion records for detection, containment, recovery/degraded behavior, integrity evidence, FAIL, BLOCKED and INCONCLUSIVE. S03-DOC-016 §9 now defines a sourced owner-response and closure protocol for all 19 Session 02 integration questions, including status gates, partial support, source versioning and downstream test impact. S03-DOC-006 has been synchronized with both changes and now traces the FMR assertion family.
+
+No Session 02 contract response has been received or inferred: S02-S03-01..19 remain UNRESOLVED. FMR assertions remain PROPOSED / NOT RUN. These are documentation-level completions only; implementation, runtime and owner acceptance remain outstanding. Verification is recorded in S03-DOC-011 §8N.
