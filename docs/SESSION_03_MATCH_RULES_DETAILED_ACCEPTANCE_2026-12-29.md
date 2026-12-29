@@ -797,7 +797,39 @@ Do not hard-code these as universal constants in the Match Rules engine.
 - **Telemetry:** Event identity, prior/current state, dedupe result.
 - **PASS:** Lifecycle remains valid and terminal once.
 
-## 13. Cross-rule interaction test requirements
+## 13. VAR-specific acceptance supplement — RULE-015
+
+### VAR-011 — Clearly incorrect corner award (competition option)
+- **Setup:** VAR protocol is enabled and the competition has opted into review of clearly incorrect corner-kick awards; review can be completed immediately without delaying the restart.
+- **World State:** Corner award is incorrect; harness retains exact last-touch/boundary truth.
+- **Evidence:** Authorized review evidence, review eligibility, restart state and timing.
+- **Events:** CornerAwarded → immediate VAR check/review → confirm or correct before restart execution.
+- **Expected:** Correct only within the enabled competition option and only where clear evidence permits immediate review without delaying the restart; preserve original decision and correction lineage.
+- **Forbidden:** Treating corner review as universally available; reviewing after restart execution under this option; overturning on inconclusive evidence.
+- **Telemetry:** Competition option, review timing, restart execution state, evidence source, final restart and correction link.
+- **PASS:** Eligible clear error is corrected immediately; otherwise original restart stands; history remains auditable.
+
+### VAR-012 — Clearly incorrect second-yellow-card dismissal
+- **Setup:** VAR protocol is enabled; a player is dismissed after a second yellow card and clear evidence establishes that the second caution was clearly incorrect.
+- **World State:** Both caution decisions, player identity and dismissal state are authoritative.
+- **Evidence:** Original caution decision, incident evidence and review eligibility.
+- **Events:** Second CardAwarded → PlayerSentOff → VAR review → confirm/overturn → disciplinary and roster reconciliation.
+- **Expected:** Review is available for a clearly incorrect second-yellow-card dismissal under the 2026/27 protocol; correction preserves both original decision and final disciplinary state.
+- **Forbidden:** Treating every second-yellow decision as automatically reviewable without clear error; erasing the original card event; restoring player eligibility twice.
+- **Telemetry:** Both card identities, dismissal, review evidence, final status and state reconciliation.
+- **PASS:** Corrected dismissal/card state is applied once and fully traceable.
+
+### VAR-013 — Mistaken identity involving either team
+- **Setup:** A player is cautioned/sent off for an offence committed by another player of either team; VAR protocol is enabled and evidence is clear.
+- **World State:** Actual offender and sanctioned player are distinct.
+- **Evidence:** Incident evidence, player identities, sanction and review eligibility.
+- **Events:** CardAwarded → VAR review → identity correction → disciplinary/roster reconciliation.
+- **Expected:** Correct mistaken identity within the 2026/27 VAR scope, including the applicable wrong-team case; retain original decision and correction link.
+- **Forbidden:** Restricting review only to a same-team identity error where the protocol permits either team; silently moving the sanction.
+- **Telemetry:** Actual offender, originally sanctioned player, teams, review evidence and final attribution.
+- **PASS:** Correct identity and sanction state are restored exactly once with full audit lineage.
+
+## 14. Cross-rule interaction test requirements
 
 All interaction tests must carry both rule references and one causal incident graph.
 
@@ -844,7 +876,7 @@ Do not claim a scenario PASS from a manually observed animation or a screenshot 
 | Abandonment | ABN-001–006 | 6 |
 | Referee Positioning | REF-POS-001–006 | 6 |
 | Advantage | ADV-001–006 | 6 |
-| **Total expanded in this draft** |  | **73** |
+| **Total expanded in this draft** |  | **75** |
 
 This supplements the earlier OFF/FOU/GOAL/PEN/VAR scenario sets. It does not mean all 16 rule groups are fully accepted; implementation, boundary coverage, interaction execution and replay evidence remain pending.
 
@@ -856,7 +888,7 @@ Relevant source notes:
 - Law 7: periods, half-time and allowance for time lost.
 - Law 3: player eligibility, minimum players and competition-defined substitution limits/opportunities.
 - Law 8: kick-off and restarts.
-- 2026/27 changes effective from 1 July 2026 (or earlier where competitions choose to implement) include the five-second throw-in/goal-kick countdown, time-limited substitution exit, off-field injury assessment, and VAR scope changes. The incorrectly awarded corner review is explicitly a competition option and must be completed immediately without delaying the restart. The substitution exit protocol includes stated injury/safety exceptions and a one-minute running-clock delay before substitute entry after timeout.
+- 2026/27 changes effective from 1 July 2026 (or earlier where competitions choose to implement) include the five-second throw-in/goal-kick countdown, time-limited substitution exit, off-field injury assessment, and VAR scope changes, including optional immediate review of clearly incorrect corner awards, clearly incorrect second-yellow dismissals and mistaken identity. The incorrectly awarded corner review is explicitly a competition option and must be completed immediately without delaying the restart. The substitution exit protocol includes stated injury/safety exceptions and a one-minute running-clock delay before substitute entry after timeout.
 
 Official references:
 - IFAB Laws of the Game documents: https://theifab.com/laws-of-the-game-documents/
@@ -891,4 +923,4 @@ Explicit non-goals:
 
 ## 18. Status
 
-All 73 scenarios in this document are **PROPOSED test definitions**. They have not been implemented or executed. Rule interpretation must be reviewed against the target competition ruleset and Session 04's provenance model. Cross-session contracts remain subject to Session 02/04/05/07 review and Session 01 approval.
+All 75 scenarios in this document are **PROPOSED test definitions**. They have not been implemented or executed. Rule interpretation must be reviewed against the target competition ruleset and Session 04's provenance model. Cross-session contracts remain subject to Session 02/04/05/07 review and Session 01 approval.
