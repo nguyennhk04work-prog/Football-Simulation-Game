@@ -7179,3 +7179,16 @@ Wait for contract-owner resolution of DOC-107/DOC-108 C1–C9 and explicit accep
 
 ### Next step
 Obtain owner decisions D1–D10. Only after the field dictionary/state truth table and applicable domain protocols are frozen may a separate v0.5.1 draft schema/validator/test implementation begin.
+
+
+## 248. SESSION 05 — ARTWORK CATALOG SIDECAR DISCOVERY REPAIR (2026-12-29)
+
+- Review of DOC-099 and the existing Card Seasons artwork tools found an integration defect: `write_artwork_sidecar.py` emits files named `<image>.metadata.json`, while `build_artwork_catalog.py` originally scanned only files named exactly `metadata.json`. Sidecars created by the documented writer were therefore invisible to the catalog.
+- A narrowly scoped repair was committed on isolated branch `session05/artwork-catalog-sidecar-fix-main-20261229`:
+  - `tools/card_seasons/build_artwork_catalog.py` now discovers both legacy `metadata.json` and writer-generated `*.metadata.json` files.
+  - `tools/card_seasons/tests/test_build_artwork_catalog.py` adds regression coverage for the writer sidecar naming convention and retains legacy filename coverage.
+- Commit: `5b0023e01d99434bb79954634948a52ae980d2e2`.
+- Draft PR #118: https://github.com/nguyennhk04work-prog/Football-Simulation-Game/pull/118 (base `main`, exactly 2 files changed, 1 commit). Status at handoff update: OPEN / DRAFT / NOT MERGED; artwork-validator CI run #52428748892 was QUEUED, so test result remains PENDING.
+- An initial PR #117 was closed without merge after its diff exposed unrelated project-control-branch history against `main`; no files were merged from PR #117. PR #118 was recreated from the current `main` head to isolate the two-file fix.
+- Fetch-back verified the two changed files on PR #118 head. The fix does not approve any artwork, alter PSCIS identity/profile/variant/inventory contracts, modify rights policy, or add Unreal/runtime integration. Candidate assets remain candidates; resolver approval and exact-mapping rules remain unchanged.
+- Status: IMPLEMENTED ON ISOLATED DRAFT BRANCH; CI PENDING; REVIEW/MERGE NOT APPROVED.
