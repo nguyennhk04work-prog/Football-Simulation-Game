@@ -8070,3 +8070,18 @@ A new inventory report was committed to the Project Control branch. No PR was me
 - **PR #135** merged into the Project Control branch with Session 07 handoff; **PR #129** closed as superseded after preserving its exact document.
 - **PR #32** closed unmerged as superseded; comment `8178583759`. Its eight-file 2026-12-23 snapshot was reviewed; stale counts/SHAs and obsolete approval workflow make wholesale merge unsafe. Original branch/history is retained.
 - Project Control branch HEAD at the PR #112 integration snapshot: `40a6fde0f895da4eaa6901a08211d53cfc9e5994`; Master Handoff blob fetch-back verified as `7a4352454e6ae2a044a02ee3835d9462aad16290`. PR #112 then squash-merged this snapshot into `main` as `7c8ba7d9fd5b856bf49e8dac222ad2bb411c24ae`.
+
+
+## 287. SESSION 01 — SEASON DATA STACK INTEGRATION AND PROJECT CONTROL MAINLINE CLOSEOUT (2026-12-29, UTC+7)
+
+### 287.1 Season data stack
+- **PR #66** merged into its parent season-registry branch as `18dfc62ff92aab364415ace08b929e3cbb666118`; exact-head Card Seasons run `52475764871` SUCCESS.
+- **PR #65** merged into its parent universal-season-identity branch as `93fcec1308a3c536a6975a32976bcdce68ce5037`; exact-head Card Seasons run `52476340180` SUCCESS.
+- **PR #64** merged into its intended `integration/gameplay-runtime-reconcile-20261224` branch as `7a86e99d54db97b53edf969f0b79e8a08f733b5d`; exact-head Card Seasons run `52476492009` SUCCESS. Its 59 changed files are season identity schemas, examples, candidate intake datasets, validators, tests and docs. No Unreal `Source`, `Content`, `Config` or `.uproject` paths were changed. This advances the non-Unreal data layer only; Unreal HOLD remains.
+- Provider identity and registration/tenure rows remain candidates; CI structural validity is not factual identity adjudication, legal registration approval or production data publication.
+- PR #64/#65/#66 are now closed/merged within their intended stacked branch chain. The chain is not automatically mainline; do not claim it is on `main`.
+
+### 287.2 Project Control mainline
+- **PR #112** merged to `main` as `7c8ba7d9fd5b856bf49e8dac222ad2bb411c24ae` after exact-head AUD-002 Measurement Contract Tests run `52476418832` SUCCESS. It integrated the current Master Handoff, cross-domain contracts, specialist handoffs, evidence reconciliations, and synthetic DEF_01 v0.5 draft fixtures. Draft proposals and blockers remain explicitly labeled.
+- **PR #136** corrected the §286.8 branch snapshot SHA/blob reference and merged to `main` as `22c8ebc627c08a5fe640ce6b8c3ed13485eecd8a`.
+- The Master Handoff now exists on `main`; this is the current project-control continuity source, with subsequent updates still requiring traceable commits/PRs.
