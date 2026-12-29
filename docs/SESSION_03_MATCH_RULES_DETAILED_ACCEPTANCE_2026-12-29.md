@@ -135,7 +135,7 @@ Do not hard-code these as universal constants in the Match Rules engine.
 - **Expected:** Ball remains in play.
 - **Forbidden:** Treating line contact as out.
 - **Telemetry:** Minimum signed distance/geometry evidence (units/schema TBD).
-- **PASS:** No out-of-play transition while any part of the ball remains over the field.
+- **PASS:** The boundary oracle compares the ball's full geometric extent with the field boundary at each evaluated sample; while any part of the ball remains on or over the field, no BallOutOfPlay transition is committed, and the first valid whole-ball crossing is the only eligible boundary transition.
 
 ### BAL-003 — Ball leaves after deflection
 - **Setup:** Ball is deflected by a player and then crosses a boundary.
@@ -217,7 +217,7 @@ Do not hard-code these as universal constants in the Match Rules engine.
 - **Expected:** Correct identity while preserving original decision and correction history.
 - **Forbidden:** Deleting the original event or silently moving the card without an audit link.
 - **Telemetry:** Original/corrected player IDs, correction reference, state reconciliation.
-- **PASS:** Exactly one active disciplinary attribution remains; audit history is intact.
+- **PASS:** For the identified player and incident, the authoritative disciplinary ledger contains exactly one active sanction attribution after resolution; prior attribution records remain immutable and ordered, and replay or duplicate delivery creates no additional active sanction.
 
 ### CARD-005 — Duplicate card event
 - **Setup:** Same card event is delivered more than once.
@@ -227,7 +227,7 @@ Do not hard-code these as universal constants in the Match Rules engine.
 - **Expected:** One disciplinary state mutation.
 - **Forbidden:** Duplicate caution count or duplicate dismissal.
 - **Telemetry:** Deduplication result and original event reference.
-- **PASS:** State mutation count equals one.
+- **PASS:** The identified card decision produces one authoritative disciplinary-state mutation for the referenced player/incident; replay and duplicate delivery leave the mutation count and effective sanction unchanged, while the audit ledger retains the original decision identity.
 
 ### CARD-006 — Card and advantage
 - **Setup:** A cautionable/sending-off offence occurs but play continues under advantage where permitted.
@@ -257,7 +257,7 @@ Do not hard-code these as universal constants in the Match Rules engine.
 - **Expected:** Sanction and match completion follow the applicable law; no timing shortcut suppresses the decision.
 - **Forbidden:** Dropping a valid disciplinary event because the UI already transitioned to full-time.
 - **Telemetry:** Incident time, decision time, period state, sanction.
-- **PASS:** Decision history remains complete and ordered.
+- **PASS:** The decision history contains the incident evidence, referee decision, rule basis, affected player identity, effective disciplinary state and causal order; replay reconstructs the same sequence without deleting or duplicating a decision.
 
 ## 5. Free kicks — RULE-009
 
@@ -289,7 +289,7 @@ Do not hard-code these as universal constants in the Match Rules engine.
 - **Expected:** Location follows the applicable law, including special location handling where relevant.
 - **Forbidden:** Blindly placing the ball at the detected contact point in every case.
 - **Telemetry:** Original incident location, resolved restart location, rule basis.
-- **PASS:** Resolved position is within the rule-defined valid region; numeric tolerance remains configurable.
+- **PASS:** The restart location is derived from the confirmed offence location and applicable free-kick location rule; the recorded coordinates are checked against that rule-defined region, with any numerical tolerance supplied only by an approved implementation policy and not invented by this scenario.
 
 ### FK-004 — Opponent distance and encroachment
 - **Setup:** Free kick setup includes opponents near the required distance.
@@ -381,7 +381,7 @@ Do not hard-code these as universal constants in the Match Rules engine.
 - **Expected:** One valid execution or one law-defined re-award; no double restart.
 - **Forbidden:** Two separate InPlay transitions for one throw-in.
 - **Telemetry:** Restart ID, execution count, interruption reason.
-- **PASS:** Exactly one authoritative restart outcome.
+- **PASS:** The throw-in incident resolves to one terminal restart record identifying the entitled team, restart type, restart location and execution identity; duplicate, stale or conflicting attempts cannot create a second authoritative restart or change the resolved entitlement.
 
 ## 7. Corner kicks and goal kicks — RULE-011
 
@@ -393,7 +393,7 @@ Do not hard-code these as universal constants in the Match Rules engine.
 - **Expected:** Corner awarded to the correct team.
 - **Forbidden:** Using the attacking direction or possession estimate as a substitute for last-touch evidence.
 - **Telemetry:** Last touch, boundary, restart side.
-- **PASS:** Restart side and type match the ruleset.
+- **PASS:** The corner-versus-goal-kick decision identifies the last legally relevant touch, goal-line crossing and applicable ruleset; the awarded team and restart subtype match that evidence, and no restart is committed while entitlement remains unresolved.
 
 ### CG-002 — Goal-kick entitlement
 - **Setup:** Ball wholly crosses goal line, not a goal, and last touch meets goal-kick conditions.
@@ -423,7 +423,7 @@ Do not hard-code these as universal constants in the Match Rules engine.
 - **Expected:** Valid corner procedure and restart.
 - **Forbidden:** Restart from an invalid location without law-defined resolution.
 - **Telemetry:** Restart location, execution evidence.
-- **PASS:** Restart location and execution meet configured rule.
+- **PASS:** The goal-kick location, ball placement and execution satisfy the selected ruleset's Law 16 conditions; the evidence records the applicable configuration and pre-execution checks, and setup/presentation completion alone cannot authorize the restart.
 
 ### CG-005 — Five-second countdown for unfair/deliberate goal-kick delay
 - **Setup:** Under the adopted 2026/27 Law 16, a team/player unfairly or deliberately delays its goal kick; include slow retrieval and incorrect ball placement as delay patterns, plus a control case without unfair delay.
@@ -485,7 +485,7 @@ Do not hard-code these as universal constants in the Match Rules engine.
 - **Expected:** Opposing team receives the restart according to the Laws.
 - **Forbidden:** Awarding kickoff before goal confirmation.
 - **Telemetry:** Goal decision reference, kickoff team, score snapshot.
-- **PASS:** Kickoff entitlement follows confirmed goal only.
+- **PASS:** A kick-off is authorized only after a confirmed goal and identifies the team entitled to restart under the applicable Law 8 sequence; disallowed, pending or duplicate goal candidates cannot create a kick-off authorization or mutate the score.
 
 ### KO-003 — Incorrect player positions
 - **Setup:** One or more players are not in required positions at kick-off.
