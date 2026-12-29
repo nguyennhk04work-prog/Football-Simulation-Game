@@ -8,13 +8,20 @@
 namespace footballsim {
 namespace {
 
-[[nodiscard]] Vec3 addScaled(const Vec3& a, const Vec3& b, double scale) noexcept {
-    return {a.x + b.x * scale, a.y + b.y * scale, a.z + b.z * scale};
+[[nodiscard]] Vec3 checkedDisplacement(const Vec3& velocity, double seconds) {
+    const Vec3 displacement{velocity.x * seconds, velocity.y * seconds, velocity.z * seconds};
+    if (!displacement.isFinite()) throw std::overflow_error("player displacement overflowed world coordinates");
+    return displacement;
 }
 
-[[nodiscard]] CapsuleCollider translated(const CapsuleCollider& capsule, const Vec3& delta) noexcept {
-    return {addScaled(capsule.segmentStart, delta, 1.0),
-            addScaled(capsule.segmentEnd, delta, 1.0), capsule.radius};
+[[nodiscard]] Vec3 checkedTranslatePoint(const Vec3& point, const Vec3& delta) {
+    const Vec3 translatedPoint{point.x + delta.x, point.y + delta.y, point.z + delta.z};
+    if (!translatedPoint.isFinite()) throw std::overflow_error("player capsule translation overflowed world coordinates");
+    return translatedPoint;
+}
+
+[[nodiscard]] CapsuleCollider translated(const CapsuleCollider& capsule, const Vec3& delta) {
+    return {checkedTranslatePoint(capsule.segmentStart, delta), checkedTranslatePoint(capsule.segmentEnd, delta), capsule.radius};
 }
 
 void validateBody(const CollisionBodyState& body) {
@@ -145,11 +152,6 @@ WorldStepResult stepWorld(const WorldStepInput& input) {
                 !shouldCollide(input.ballFilter, player.filter)) {
                 continue;
             }
-            const Vec3 playerDisplacement{
-                player.body.velocity.x * result.remainingSeconds,
-                player.body.velocity.y * result.remainingSeconds,
-                player.body.velocity.z * result.remainingSeconds
-            };
             SweptBallPlayerContactResult candidate{};
             if (acceleratedBall) {
                 candidate.hit = sweepAcceleratedSphereAgainstTranslatingCapsule(
@@ -200,6 +202,7 @@ WorldStepResult stepWorld(const WorldStepInput& input) {
                     }
                 }
             } else {
+                const Vec3 playerDisplacement = checkedDisplacement(player.body.velocity, result.remainingSeconds);
                 candidate = resolveSweptBallPlayerContact(
                     result.ball.center, ballEnd, result.ball.radius, player.capsule,
                     playerDisplacement, result.ballBody, player.body,
@@ -257,9 +260,7 @@ WorldStepResult stepWorld(const WorldStepInput& input) {
         result.ball.center = ballAtContact.position;
         result.ballBody.velocity = ballAtContact.velocity;
         for (auto& player : result.players) {
-            const Vec3 delta{player.body.velocity.x * advance,
-                             player.body.velocity.y * advance,
-                             player.body.velocity.z * advance};
+            const Vec3 delta = checkedDisplacement(player.body.velocity, advance);
             player.capsule = translated(player.capsule, delta);
         }
         result.elapsedSeconds += advance;
