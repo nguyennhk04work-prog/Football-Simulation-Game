@@ -273,3 +273,97 @@ These counts are snapshots, not integration authorization. Do not merge, rebase,
 ### 10.7 Verification and approval boundary
 
 This consolidation is documentation-only. All specialist proposals remain proposed until the proper authority approves them. Static document checks do not equal test execution; repository CI does not equal Unreal build/runtime; design does not equal implementation or acceptance. Session 07's technical HOLD is unchanged.
+
+
+---
+
+## 11. Session 01 consolidation update — Sessions 02/03/04/05/07 (2026-12-29, UTC+7)
+
+Status: FIVE HANDOFFS RECEIVED; LIVE-STATE RECONCILIATION RECORDED. This updates the five Level-1 registers. Coordination intake only; no specialist proposal, release policy or interface contract is approved.
+
+### 11.1 WORKSTREAM_STATUS
+
+| Session | Current status | Evidence / next action |
+|---|---|---|
+| 01 | ACTIVE — five-workstream consolidation | Master Handoff §275; coordinate owner reviews and maintain blocker/dependency registers |
+| 02 | REPORT RECEIVED — architecture proposals pending | PR #127 OPEN/DRAFT; 4 ahead / 331 behind Project Control, diverged; answer S03's 19 integration questions and route DEC-02-01..14 to owners |
+| 03 | REPORT RECEIVED — specialist design/static evidence inventory | 19 specialist docs + S03-DOC-020; branch 203 ahead / 83 behind, diverged; keep legal/runtime claims bounded and close integration questions |
+| 04 | REPORT RECEIVED — UFDIS audit snapshot | S04-DOC-075 / PR #131 OPEN/DRAFT; UFDIS PRs #67–#93 individually confirmed OPEN/DRAFT and sequentially stacked; no merge without approved integration plan |
+| 05 | REPORT RECEIVED — validator/artwork tooling handoff | §274 and §§260–273; PRs #118–#126 and #130 OPEN/DRAFT; bounded independent audit candidates only, preserving identity/rights/approval gates |
+| 07 | REPORT RECEIVED — design-only, camera package incomplete | PR #129 OPEN/DRAFT; 1 ahead / 26 behind Project Control, diverged; finish §214 camera package, no technical operations |
+
+### 11.2 DEPENDENCY_REGISTER — refreshed requests
+
+| Requester | Provider | Exact required input | Status / next action |
+|---|---|---|---|
+| 03 | 02 | Evidence-backed answers to 19 integration questions: event/state ownership, event classes, lifecycle, ordering/clock, replay, correction, failure and testability | OPEN; Session 02 responds per question with source/contract references |
+| 03 | 04 | Ruleset source, IFAB edition/effective date, competition options/modifications, VAR applicability | OPEN; Session 04 supplies provenance and separates product choices |
+| 03 | 05 | Player DNA semantics, missingness/provenance, AI-stage consumption and stable identity/profile binding | OPEN; Session 05 cites canonical taxonomy and unresolved fields |
+| 03 / 07 | 03 | Authoritative match/referee event finality, correction and resynchronization semantics | OPEN; presentation must not promote provisional facts to final |
+| 07 | 02 | Presentation event/state ownership, historical MatchState/revision, snapshot integrity and animation context contracts | OPEN / provisional; cite source or mark TBD |
+| 07 | 05 | Stable Player Identity and profile-to-actor binding | OPEN; Session 05 provides canonical identity contract |
+| 04 | 02 / 05 | Ingestion/publication boundary, identity crosswalk, seasonal profile and provenance contracts | OPEN; reconcile with source evidence before freeze |
+| 01 | Owner / Sessions 02–07 | Decision authority for Save, WorldStep atomicity, MatchResult correction, VAR/abandonment, PSCIS publication, identity/rights and camera/performance policy | OWNER REVIEW REQUIRED; Session 01 coordinates, not unilaterally decides specialist semantics |
+
+### 11.3 DECISION_REGISTER — status preservation
+
+| Item | Status | Authority / handling |
+|---|---|---|
+| Session 02 DEC-02-01..14 | PROPOSED / PENDING | No decision approved by report intake; assign owner review |
+| Session 04 RB-01..RB-10 | PROPOSED release blockers | Candidate blocker inventory, not approved release policy |
+| PSCIS candidate/canonical publication boundary | BLOCKED / unresolved | Session 04 + Session 02 evidence and explicit owner approval |
+| Player identity crosswalk/adjudication/merge | OWNER REVIEW REQUIRED | Session 05 semantics; no automatic canonical ID merge |
+| VAR and abandonment/result disposition | OPEN — OWNER DECISION REQUIRED | Session 03 evidence + Session 04 competition constraints; owner decides game policy |
+| Session 07 camera arbitration/replay/fallback/telemetry policy | PROPOSED / incomplete | Session 07 completes design; relevant owners review |
+| Artwork identity, moment, rights, approval and production activation | OWNER-RESERVED / NOT APPROVED | Tooling CI does not grant approval |
+| Unreal technical HOLD | ACTIVE / UNCHANGED | No Pull/Build/Play, Editor/runtime or source/project/Engine/plugin/config changes until explicit owner resume |
+| Career Mode / Club Management expansion | DEFERRED | Preserve owner priority |
+
+### 11.4 INTERFACE_CONTRACTS — consolidated status
+
+| Contract area | Owner(s) / consumers | Status | Guardrail |
+|---|---|---|---|
+| Simulation Core vs Match Domain vs Telemetry vs Presentation events | 02 architecture + 03 domain; 07 consumer | PROVISIONAL | Event classes are not interchangeable |
+| MatchState, snapshots, MatchResult, provisional/final/corrected lifecycle | 03 semantics + 02 architecture; 07 consumer | UNRESOLVED | No consumer may mutate authoritative state or promote provisional data |
+| Clock, ordering, idempotency, correction and replay | 02 + 03 | UNRESOLVED | No physical schema/order/replay contract frozen |
+| Player Identity, external-ID crosswalk, Player DNA and seasonal profile | 05; 02/03/04/07 consumers | PROVISIONAL | No display-name identity or invented child fields; preserve unknown/missing distinctions |
+| UFDIS provenance, claim authority, snapshots, corrections and PSCIS publication | 04 + 02 boundary; 05 identity consumer | PROVISIONAL / publication BLOCKED | Candidate/review/finalized run is not canonical publication or gameplay authorization |
+| Artwork catalog, sidecar, rendition and approval lifecycle | 05; Project Control/product owner | PARTIAL / owner decisions pending | Preserve revisions and inputs; catalog↔manifest linkage unresolved; tooling success is not rights/identity approval |
+| Simulation-to-presentation, camera and animation context | 02/03/05 producers; 07 consumer | DESIGN-ONLY / incomplete | Presentation read-only; camera package must satisfy §214 |
+| Backup/restore, migration/rollback and RBAC | 04 evidence + 02 architecture + security owner | BLOCKED | Require representative execution evidence, not source inventory alone |
+
+### 11.5 INTEGRATION_QUEUE — refreshed items
+
+| ID | Work item | Owner | Status |
+|---|---|---|---|
+| IQ-01 | Answer Session 03's 19 architecture questions | 02, coordinated by 01 | OPEN |
+| IQ-02 | Confirm competition ruleset / IFAB edition / effective date / options | 04, coordinated by 01 | OPEN |
+| IQ-03 | Confirm Player DNA, identity, missingness, provenance and seasonal profile | 05, coordinated by 01 | OPEN |
+| IQ-04 | Define provisional/final/corrected event lifecycle and presentation resynchronization | 03 + 07, with 02 input | OPEN |
+| IQ-05 | Review DEC-02-01..14 and assign owner authority | 01 + domain owners | OPEN |
+| IQ-06 | Complete Session 07 camera package against §214 | 07 | OPEN |
+| IQ-07 | Prepare owner options for VAR and abandonment/disposition | 01, using 03/04 evidence | OWNER DECISION REQUIRED |
+| IQ-08 | Preserve specialist branch divergence and verify integration strategy | 01 | OPEN — NO MERGE AUTHORIZED |
+| IQ-09 | Correct duplicate §257 numbering without deleting history | 01 | OPEN |
+| IQ-10 | Preserve Unreal technical HOLD | 01 + 07 | ACTIVE HOLD |
+| IQ-11 | Execute UFDIS RB-01..RB-03 evidence plan: backup/restore, migration/rollback, RBAC | 04 + 02/security owner | BLOCKED pending approved test environment and execution evidence |
+| IQ-12 | Establish PSCIS publication boundary and identity adjudication workflow | 04 + 02 + 05 + owner | BLOCKED / OWNER REVIEW |
+| IQ-13 | Verify UFDIS coverage denominator, temporal precision and pagination completeness | 04 | OPEN; proposed scenarios not executed |
+| IQ-14 | Audit Session 05 rendition staging/recovery and filesystem/path/symlink boundaries | 05 | OPEN — read-only/source-test audit only |
+| IQ-15 | Decide artwork catalog-to-rendition-manifest linkage and owner approval semantics | 05 + owner | OWNER REVIEW REQUIRED |
+
+### 11.6 Fresh repository evidence snapshot
+
+- main: 4ff35494ca047d6b023bcd8b50dfc407c20e8064.
+- Project Control branch HEAD: 8abf9c2b3263dd3a2dcfc62a8664ef510985cce4 at the time of comparison.
+- Session 02 PR #127: OPEN/DRAFT/NOT MERGED; 4 ahead / 331 behind; diverged; merge base 365f9b526024a46b726947a7cccbc7b416d5cca9.
+- Session 03 branch: 203 ahead / 83 behind; diverged; merge base 21ea3a6e499a9c1a0fbf07ad090315b1e6a2e4ef.
+- Session 07 PR #129: OPEN/DRAFT/NOT MERGED; 1 ahead / 26 behind; diverged; merge base b1bc98c3613aa12f5e91b80203ad251c3c9d5b58; PR #128 closed/superseded.
+- UFDIS PRs #67–#93: all 27 OPEN/DRAFT/NOT MERGED; each PR base SHA matches the preceding PR head SHA across the observed stack. PR #131 (S04 report) is OPEN/DRAFT/NOT MERGED and currently reports mergeable=true, correcting the older mergeable=false snapshot.
+- Session 05 PRs #118–#126 and #130: OPEN/DRAFT/NOT MERGED at this checkpoint. Exact-head CI claims remain limited to the individual PRs and SHAs recorded in Master Handoff §§273–274.
+
+These are time-stamped snapshots, not merge authorization. No specialist branch is merged, rebased, cherry-picked or retargeted by this update.
+
+### 11.7 Verification boundary
+
+This addendum updates coordination records only. It does not approve specialist specifications, release blockers, schemas or interface contracts. Static test inventory is not execution; CI is not full-repository regression; source inspection is not production acceptance; design is not implementation. Unreal remains on HOLD and Career remains deferred.
