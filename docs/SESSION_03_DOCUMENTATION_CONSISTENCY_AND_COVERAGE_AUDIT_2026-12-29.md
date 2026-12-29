@@ -237,7 +237,7 @@ Status legend:
 
 | Case | Existing observable basis | Main assertion-completeness gap / owner dependency |
 |---|---|---|
-| EDI-001 | Duplicate observation; repeated evidence; KNOW-01/REF-02/EVT-01 | Separate duplicate observation from duplicate authoritative commit; define the collector/application observation and explicit no-extra-effect FAIL oracle. **PARTIAL;** Session 02/04 contracts. |
+| EDI-001 | Duplicate observation; repeated evidence; KNOW-01/REF-02/EINT-01 | Separate duplicate observation from duplicate authoritative commit; define the collector/application observation and explicit no-extra-effect FAIL oracle. **PARTIAL;** Session 02/04 contracts. |
 | EDI-002 | Repeated committed notification; state application; duplicate receipt | Name the authoritative state delta and per-consumer applied-state evidence; distinguish receipt count from mutation count. **PARTIAL;** Session 02 event/state contract. |
 | EDI-003 | Delayed evidence; historical reference moment; provenance | Identify the legal reference-time evidence and distinguish event, observation, receipt and decision contexts; explicit historical-position FAIL oracle. **PARTIAL/BLOCKED;** Sessions 02/04. |
 | EDI-004 | Reordered related notifications; stale overwrite/restart forbidden | Define the observable consumer state/cursor or reconciliation result without prescribing transport; explicit acceptable defer/reconcile outcomes. **PARTIAL/BLOCKED;** Sessions 02/07. |
