@@ -32,6 +32,12 @@ These close the documentation gap between the approved DOC-012 principles and th
 
 These additions remain logical/test-design proposals. They do not close the Session 02/04/05/07/01 ownership dependencies.
 
+## 1C. Failure and recovery work completed
+
+7. `SESSION_03_FAILURE_MODE_AND_RECOVERY_SPEC_2026-12-29.md` — 30 logical failure modes across Perception, Memory, Communication, Decision, Execution, Team AI, Simulation, Referee, Match State, event consumers, replay, persistence and Presentation; includes containment/recovery policy and 16 recovery acceptance scenarios.
+
+The specification deliberately leaves retries, timeouts, event delivery/ordering, persistence mechanism and match pause policy unresolved pending the owning sessions and prototype evidence.
+
 ## 2. Consistency checks
 
 | Check | Result | Notes |
