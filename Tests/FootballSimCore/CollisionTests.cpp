@@ -4,6 +4,7 @@
 #include <cmath>
 #include <exception>
 #include <iostream>
+#include <initializer_list>
 #include <string_view>
 
 using footballsim::CapsuleCollider;
@@ -86,6 +87,25 @@ void testFrictionImpulseUnclampedAndNoOpCases() {
         1.0, 1.0
     );
     expect(!staticPair.applied, "two static bodies receive no friction impulse");
+}
+
+void testFrictionImpulseIsScaleInvariantBelowFormerAbsoluteCutoff() {
+    for (const double speed : {1e-13, 1e-100, 1e-200}) {
+        const auto result = resolveFrictionImpulse(
+            {{speed, 0.0, 0.0}, 1.0},
+            {{0.0, 0.0, 0.0}, 1.0},
+            {{0.0, 1.0, 0.0}, {}, 0.0},
+            1.0, 1.0
+        );
+        expect(result.applied,
+               "non-zero tangential speed receives friction below former absolute cutoff");
+        expect(result.impulseMagnitude > 0.0,
+               "tiny but representable tangential speed produces positive friction impulse");
+        expect(result.firstVelocity.x < speed,
+               "tiny tangential speed is reduced by friction");
+        expect(result.secondVelocity.x > 0.0,
+               "tiny tangential momentum is transferred to the second body");
+    }
 }
 
 void testFrictionImpulseRejectsInvalidCoefficients() {
@@ -716,6 +736,7 @@ int main() {
     testFrictionImpulseClampsToCoulombLimit();
     testFrictionImpulseUnclampedAndNoOpCases();
     testFrictionImpulseRejectsInvalidCoefficients();
+    testFrictionImpulseIsScaleInvariantBelowFormerAbsoluteCutoff();
     testNormalImpulseEqualMassHeadOnAndMomentum();
     testNormalImpulseInelasticAndStaticBody();
     testNormalImpulseSkipsSeparatingAndBothStatic();
