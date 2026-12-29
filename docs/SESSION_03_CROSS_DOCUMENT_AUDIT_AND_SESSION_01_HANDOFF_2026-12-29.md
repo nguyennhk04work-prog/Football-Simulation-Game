@@ -6,66 +6,41 @@
 - Scope: Session 03 specialist documentation only
 - Canonical Project Control: unchanged
 
-## 1. Executive result
+## 1. Executive result and current deliverable inventory
 
-The referee/match-rules acceptance package has been expanded and corrected against the IFAB 2026/27 material. This audit is a documentation consistency review, not implementation verification or owner approval.
+The Session 03 draft package now contains **17 registered Markdown deliverables**. It covers AI Perception/Team AI, gameplay event semantics, Referee and Match Rules, adversarial integrity, state traceability, failure/recovery, prototype verification, integrated XSYS scenarios, fixture/evidence standards, EDI/EVT event-integrity suites, Session 02 contract questions and cross-suite consolidation.
 
-Current deliverables on this branch:
-1. `SESSION_03_REFEREE_DECISION_AND_ACCEPTANCE_SPEC_2026-12-29.md` — Referee Decision Specification v0.1.
-2. `SESSION_03_MATCH_RULES_DETAILED_ACCEPTANCE_2026-12-29.md` — Detailed Acceptance v0.2, 75 proposed scenario definitions.
+The current inventory is maintained in the Deliverable Index (S03-DOC-006). The additional crosswalk (S03-DOC-017) proposes:
+- S03-DOC-013 as the reusable fixture/evidence standard;
+- S03-DOC-014 EDI-001..012 as the primary event delivery/order/correction suite;
+- S03-DOC-015 EVT-001..012 as a supplemental cross-system state-assertion overlay;
+- S03-DOC-012 XSYS-001..012 as end-to-end football interaction scenarios.
 
-The two documents retain PROPOSED / NOT APPROVED status. No Unreal, runtime, CI, code or canonical Project Control changes are included.
+This is a proposed documentation hierarchy only. No existing document has been deleted or silently superseded. Any consolidation/retirement requires Session 01 and relevant specialist-owner review.
 
-## 1A. Additional independent deliverables completed
+All Session 03 deliverables remain PROPOSED unless an individual source decision explicitly states otherwise. Scenario definitions are NOT RUN; no implementation, CI, Unreal, runtime or acceptance result is claimed.
 
-The following Session 03 documents were added after the initial referee-focused audit:
-3. `SESSION_03_GAMEPLAY_EVENT_SEMANTICS_AND_TRACEABILITY_2026-12-29.md` — logical semantic classes, lifecycle vocabulary, authority boundaries, Agent Knowledge safety and event integrity rules. No physical schema/API is frozen.
-4. `SESSION_03_AI_PERCEPTION_AND_MATCH_AI_SCENARIO_ACCEPTANCE_2026-12-29.md` — 12 Perception scenarios, 10 Team AI scenarios, 8 cross-scenario integrity tests, conceptual telemetry and acceptance gates. No tuning parameters are set.
-6. `SESSION_03_DELIVERABLE_INDEX_AND_TRACEABILITY_2026-12-29.md` — consolidated source baseline, deliverable register, requirements traceability, status vocabulary and dependency boundary.
+### 1A. Cross-session ownership and boundaries
 
-These close the documentation gap between the approved DOC-012 principles and the referee/match-rules acceptance package without waiting for Sessions 02/05. Shared state ownership, replay/clock contracts and approved Player DNA stage mapping remain explicitly open.
+- Session 02 owns authoritative state/event/clock/replay contracts. The 19-question checklist S03-DOC-016 remains UNRESOLVED until answers cite an owner document/decision and version.
+- Session 04 owns ruleset identity, effective applicability and competition options.
+- Session 05 owns player identity/availability and Player DNA semantics; DEC-027 remains in force.
+- Session 07 owns Presentation consumer and correction/resynchronization behavior. Presentation does not gain gameplay authority.
+- Session 01 owns Project Control coordination and any required product-level decisions.
 
-## 1B. Further independent work completed
+### 1B. Integrated test and evidence status
 
-7. `SESSION_03_ADVERSARIAL_CROSS_SYSTEM_INTEGRITY_ACCEPTANCE_2026-12-29.md` — adversarial negative and cross-system tests covering Agent Knowledge leakage, message trust/freshness, action lifecycle, concurrent referee incidents, idempotency, VAR correction and Presentation isolation.
-8. `SESSION_03_MATCH_RULES_EVENT_STATE_TRACEABILITY_2026-12-29.md` — RULE-001..016 mapped to evidence, decision boundary, logical events, state effects and scenario families; includes transition guards and evidence completeness checklist.
+- XSYS-001..012 tests integrated AI, possession, referee, match-state, VAR and presentation boundaries.
+- S03-DOC-013 defines a reusable logical fixture and evidence bundle without freezing physical schema.
+- EDI-001..012 covers duplicate, delayed, reordered, gap, stale-consumer, correction and replay conditions.
+- EVT-001..012 supplies supplemental state-before/after and cross-system integrity assertions.
+- S03-DOC-017 maps XSYS to assertion families and Session 02 questions, and documents EDI/EVT overlap.
 
-These additions remain logical/test-design proposals. They do not close the Session 02/04/05/07/01 ownership dependencies.
+The overlapping fixture/event coverage is deliberately retained pending review. Duplicate tests should not be executed as independent coverage unless their assertion oracle or failure mode is distinct.
 
-## 1C. Failure and recovery work completed
+### 1C. Verification boundary
 
-9. `SESSION_03_FAILURE_MODE_AND_RECOVERY_SPEC_2026-12-29.md` — 30 logical failure modes across Perception, Memory, Communication, Decision, Execution, Team AI, Simulation, Referee, Match State, event consumers, replay, persistence and Presentation; includes containment/recovery policy and 16 recovery acceptance scenarios.
-
-The specification deliberately leaves retries, timeouts, event delivery/ordering, persistence mechanism and match pause policy unresolved pending the owning sessions and prototype evidence.
-
-## 1D. Prototype verification planning completed
-
-10. `SESSION_03_PROTOTYPE_VERIFICATION_AND_EVIDENCE_PLAN_2026-12-29.md` — verification levels V0–V5, test-suite mapping, harness fixture requirements, standard evidence bundle, pass/fail/blocked semantics, defect severity proposal and prototype verification exit criteria. Current V1–V5 execution status is explicitly NOT RUN.
-
-This plan separates static specification quality from executable test, integration, replay and runtime acceptance. It does not claim implementation readiness.
-
-## 1E. Static consistency and coverage audit completed
-
-11. `SESSION_03_DOCUMENTATION_CONSISTENCY_AND_COVERAGE_AUDIT_2026-12-29.md` — static review of the Session 03 deliverables, scenario ID counts/uniqueness and cross-document invariants. Static review only, not runtime verification.
-12. `SESSION_03_CROSS_SYSTEM_INTERACTION_ACCEPTANCE_2026-12-29.md` — 12 integrated scenarios joining AI Perception/Decision/Execution, Possession, Referee, Match State, VAR correction, replay and Presentation. All are PROPOSED / NOT RUN.
-
-## 1F. Integrated cross-system acceptance completed
-
-12. `SESSION_03_CROSS_SYSTEM_INTERACTION_ACCEPTANCE_2026-12-29.md` adds XSYS-001..012 for pass/possession contests, tackle/foul evaluation, offside involvement, advantage, team pressing, goalkeeper claims, goal validation, penalty/retake, VAR correction, period-end ordering and replay/consumer resynchronization. The suite is logical test design only and leaves physical contracts with Sessions 02/04/05/07.
-
-## 1G. Integrated fixture and event integrity work completed
-
-13. `SESSION_03_INTEGRATED_TEST_FIXTURE_AND_EVENT_INTEGRITY_ACCEPTANCE_2026-12-29.md` — standard logical fixture/evidence record, before/after state assertions, and EVT-001..012 for duplicate delivery, delayed evidence, reordered notifications, stale consumers, correction lineage, replay, concurrent incidents and period-boundary conflicts. All cases remain PROPOSED / NOT RUN; no physical event, clock, delivery or replay guarantee is defined.
-
-The Deliverable Index and traceability table now register S03-DOC-013 and the integrated fixture/event-integrity requirement family.
-
-## 1H. Fixture, evidence and event integrity suites
-
-The branch also contains three related specialist deliverables: S03-DOC-013 (Integrated Test Fixture & Evidence Bundle Standard), S03-DOC-014 (Event Delivery, Ordering & Correction Integrity Acceptance, EDI-001..012), and S03-DOC-015 (supplemental Integrated Test Fixture & Event Integrity Acceptance, EVT-001..012). They standardize logical fixture/evidence capture and test duplicate, delayed, reordered, stale, concurrent and corrected-event behavior. Their overlap is intentional but must be consolidated during cross-session review; none defines physical transport, event schema, clock, ordering guarantee or replay implementation. All remain PROPOSED / NOT RUN.
-
-The branch also includes S03-DOC-016, `SESSION_03_SESSION_02_INTEGRATION_CONTRACT_REVIEW_CHECKLIST_2026-12-29.md`, a 19-question owner checklist for state authority, event causality/delivery, clock, replay, telemetry and harness testability. All items remain UNRESOLVED pending Session 02's sourced response; this checklist records questions, not answers or approvals.
-
-The branch now includes S03-DOC-017, `SESSION_03_INTEGRATED_SCENARIO_CROSSWALK_AND_SUITE_CONSOLIDATION_2026-12-29.md`. It maps XSYS-001..012 to assertion families and Session 02 contract questions, analyzes EDI/EVT overlap, and proposes a source-of-truth hierarchy. It does not delete or supersede existing documents; consolidation remains subject to Session 01 and specialist owner review.
+Static documentation review and heading-ID scans do not prove runtime correctness. PASS requires executable test evidence under a declared supported configuration. No physical event schema, state ownership, delivery guarantee, total ordering, clock representation, replay guarantee, numeric AI parameter or production threshold is approved by this handoff.
 
 ## 2. Consistency checks
 
