@@ -2,7 +2,6 @@
 
 #include <algorithm>
 #include <cmath>
-#include <set>
 #include <stdexcept>
 #include <limits>
 
@@ -92,10 +91,15 @@ WorldStepResult stepWorld(const WorldStepInput& input) {
         }
     }
 
-    std::set<std::uint64_t> ids;
-    for (const auto& player : input.players) {
-        if (player.id == input.ballId || !ids.insert(player.id).second) {
+    for (std::size_t i = 0; i < input.players.size(); ++i) {
+        const auto& player = input.players[i];
+        if (player.id == input.ballId) {
             throw std::invalid_argument("world player identifiers must be unique");
+        }
+        for (std::size_t previous = 0; previous < i; ++previous) {
+            if (input.players[previous].id == player.id) {
+                throw std::invalid_argument("world player identifiers must be unique");
+            }
         }
         if (!player.capsule.segmentStart.isFinite() || !player.capsule.segmentEnd.isFinite() ||
             !std::isfinite(player.capsule.radius) || player.capsule.radius <= 0.0) {
