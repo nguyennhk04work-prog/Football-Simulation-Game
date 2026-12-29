@@ -4,7 +4,6 @@
 #include <cmath>
 #include <cstdint>
 #include <limits>
-#include <set>
 #include <stdexcept>
 #include <utility>
 
@@ -61,12 +60,16 @@ void validateState(const MatchState& state) {
         throw std::invalid_argument("match ball state is invalid");
     }
 
-    std::set<std::uint64_t> ids;
     std::size_t teamCounts[2]{};
-    for (const auto& player : state.players) {
-        if (player.id == 0U || player.id == state.ball.id || !ids.insert(player.id).second ||
-            player.teamId > 1U) {
+    for (std::size_t i = 0; i < state.players.size(); ++i) {
+        const auto& player = state.players[i];
+        if (player.id == 0U || player.id == state.ball.id || player.teamId > 1U) {
             throw std::invalid_argument("match player identity or team assignment is invalid");
+        }
+        for (std::size_t previous = 0; previous < i; ++previous) {
+            if (state.players[previous].id == player.id) {
+                throw std::invalid_argument("match player identity or team assignment is invalid");
+            }
         }
         ++teamCounts[player.teamId];
         if (!player.motion.position.isFinite() || !player.motion.velocity.isFinite() ||
