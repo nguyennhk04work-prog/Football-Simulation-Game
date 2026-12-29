@@ -299,3 +299,7 @@ After the source crosswalk and Law 3/countdown corrections, the 75 Match Rules s
 ## 1AG. Law 12 excessive-delay examples corrected against current text
 
 A source-level check of the official IFAB 2026/27 Law 12 page corrected LAW26-27-014: the current text still includes feigning a throw-in then leaving it to a team-mate, delaying exit for substitution, excessive restart delay and taking a free kick from the wrong position to force a retake among the excessive-delay caution examples. The assertion now preserves those positive cases, distinguishes ordinary/non-excessive setup time, and does not add an automatic caution solely because a five-second countdown expires. Source: https://theifab.com/laws/latest/fouls-and-misconduct/ . This is a documentation/source correction only; the assertion remains PROPOSED / NOT RUN.
+
+## 1AH. Final post-correction structural check
+
+A fresh fetch after the Law 3 and Law 12 amendments verified 75/75 unique Match Rules scenarios with all eight required structural fields and 19/19 unique amendment assertions with all seven logical assertion fields. LAW26-27-014 now reflects the current Law 12 excessive-delay caution examples; the five-second countdown remains a separate protocol whose expiry alone does not create an automatic caution. Documentation/source verification only; no legal approval, implementation, CI, runtime, Unreal test or acceptance is claimed.
