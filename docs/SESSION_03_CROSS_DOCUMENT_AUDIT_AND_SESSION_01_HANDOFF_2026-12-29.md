@@ -187,3 +187,9 @@ A static §6A review has covered PER-001..012, TEAM-001..010 and INT-AI-001..008
 
 The audit does not alter DEC-021, define numeric perception/AI parameters or approve Player DNA stage mappings. Recommended next independent work is to expand TEAM and INT-AI logical fixtures while leaving Session 02/05 contracts and prototype values open.
 
+
+
+## 1P. TEAM and INT-AI assertion records expanded
+
+S03-DOC-001 now contains proposed logical assertion records for TEAM-001..010 and INT-AI-001..008, including setup/stimulus, PASS/FAIL oracles, evidence and BLOCKED/INCONCLUSIVE handling. This closes the prior documentation gap in those 18 concise scenario statements at the logical test-design level. All remain PROPOSED / NOT RUN; physical owner contracts and runtime evidence are still pending. Verification is recorded in S03-DOC-011 §8I.
+
