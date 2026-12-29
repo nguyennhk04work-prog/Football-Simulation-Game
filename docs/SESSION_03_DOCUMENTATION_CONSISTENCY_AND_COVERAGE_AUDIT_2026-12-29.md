@@ -537,3 +537,12 @@ Finding: no ID-level coverage hole was found in the declared scope. The separati
 The current deliverable index registers S03-DOC-001..019 (19/19 documents). Earlier 18-document heading/marker scans and their counts remain historical checkpoints only; they must not be quoted as current package totals. A stale document reference in the earlier Match Rules audit paragraph was corrected from S03-DOC-002 to S03-DOC-004.
 
 A further review of concise PASS clauses in S03-DOC-004 strengthened nine additional scenarios: BAL-002, CARD-004, CARD-005, CARD-008, FK-003, TI-006, CG-001, CG-004 and KO-002. The clauses now specify observable geometry, incident/player identity, disciplinary ledger, rule/configuration basis, restart entitlement and authorization evidence. This supplements the prior 70/75 pass and targeted protocol corrections; it is not a claim that the remaining five were all weak or that any case ran.
+
+
+## 8AE. Current 19-document cross-reference and scenario-oracle lint
+
+A fresh fetch of all S03-DOC-001..019 files on the current draft branch succeeded (19/19). The deliverable index contains 19 unique document rows; every registered filename exists; filename-style Session 03 cross-references found across the package resolve to one of those 19 files. The current audit no longer labels the historical 18-document scan as current, and the 75-scenario source attribution points to S03-DOC-004.
+
+A scenario-record lint on S03-DOC-004 found 75/75 unique scenario headings, each with Setup, World State, Evidence, Events, Expected, Forbidden, Telemetry and PASS; no required field is absent and no Expected, Forbidden or PASS field is blank. The check does not establish semantic correctness or prove that Expected/Forbidden/PASS are logically exhaustive in every edge case. It identifies no structural contradiction, but nuanced legal branches still require Session 04 source/competition review and runtime evidence. The additional nine concise PASS clauses are recorded in §8AD and the handoff §1AK.
+
+This is a current static documentation check only. No test execution, implementation, CI, Unreal build, runtime acceptance or legal approval is claimed.
