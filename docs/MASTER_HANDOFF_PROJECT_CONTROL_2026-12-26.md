@@ -6618,3 +6618,103 @@ The project owner supplied the authoritative workbook in the current project sou
 Reconcile DOC-057 candidate W1 protocols against the actual V2.2 workbook, explicitly exclude the two corrected rows from the unresolved source-mismatch queue, retain DOC-058 blockers/clarifications and DOC-059 Option C, then prepare a proposed controlled revision for domain review. Do not promote candidates to approved measurement contracts, validators, score anchors, OVR/G10 weights, DDL or runtime bindings without separate evidence and approval.
 
 No workbook content, canonical domain document, registry, validator, code, PR or runtime state was changed by this inspection.
+
+
+---
+
+## 234. Session 05 — full AUD-002 V2.2 workbook ingestion and sheet-level inventory (2026-12-29, UTC+7)
+
+**Status: ALL 39 WORKSHEETS LOADED / SHEET-LEVEL INVENTORY RECORDED / CORE DATA DOMAINS AND CROSS-SHEET CONTRACTS MAPPED / NO APPROVAL OR IMPLEMENTATION STATUS PROMOTED.**
+
+### Source identity
+- File: `Bo_danh_muc_nen_tang_game_bong_da_v2_2_AUD002_sua_PHY02_ATTACK04.xlsx`
+- SHA-256: `1019c106911a4da24a16c8d3c5c2b6855e6d99d40995168d198d1d278e88b224`
+- Size: 200,216 bytes.
+- Workbook opens successfully with 39 worksheets. Every worksheet was loaded and its dimensions/non-empty-cell count and header/data-row structure inventoried. This section records the workbook's information architecture and key cross-sheet contracts; it is not a verbatim export of every cell.
+
+### Complete worksheet inventory
+| Sheet | Data rows (excluding first row) | Domain / role |
+|---|---:|---|
+| 00_HUONG_DAN | 17 | Workbook purpose, usage boundaries, version notes and interpretation warnings |
+| 01_HE_THONG | 15 | System catalogue: scope, inputs, outputs and dependencies |
+| 02_DINH_DANH | 22 | Entity identity fields and identifier rules |
+| 03_MUA_THE | 18 | Card groups, target entities and card data rules |
+| 04_TU_DIEN_THUOC_TINH | 88 | Canonical 88-attribute dictionary: ID, group, Vietnamese name, measurement definition, semantic boundary, scale and notes |
+| 05_BAN_SAC_CAU_THU | 22 | Player identity/persona profile categories and anti-inference rules |
+| 06_THU_VIEN_KY_NANG | 48 | Skill library, activation conditions, simulation effects, animation requirements and balance limits |
+| 07_THU_VIEN_DAC_TINH | 15 | Trait/specialty library, activation, tier, evidence and limits |
+| 08_BO_MAY_AI | 8 | AI capability layers and their inputs/outputs/error sources |
+| 09_HANH_VI_AI | 14 | AI behaviors by match phase, activation conditions, influences and failure modes |
+| 10_HLV_CHIEN_THUAT | 14 | Manager capability groups and typed fields |
+| 11_VAT_LY_BONG | 10 | Ball physics system components and governing principles |
+| 12_HOAT_ANH_HINH_ANH | 13 | Animation/image groups, data links and constraints |
+| 13_THI_DAU_KIEM_THU | 8 | Match/test categories and acceptance criteria |
+| 14_KINH_TE_SU_KIEN | 12 | Economy/event rules and anti-abuse controls |
+| 15_XAC_MINH_NGUON | 11 | Source/provenance field definitions |
+| 16_TRANG_THAI_DUYET | 25 | Approval states, boundaries and outstanding decisions |
+| 17_AUD002_RA_SOAT | 47 | AUD-002 dictionary review and issue register |
+| 18_AUD002_KY_THUAT | 19 | Technical attribute decomposition |
+| 19_AUD002_THE_CHAT | 11 | Physical attribute decomposition |
+| 20_AUD002_TU_DUY_TAM_LY | 11 | Cognitive/mental attribute decomposition |
+| 21_AUD002_TAN_CONG | 8 | Attacking attribute decomposition |
+| 22_AUD002_PHONG_NGU | 9 | Defending attribute decomposition |
+| 23_AUD002_THU_MON | 10 | Goalkeeping attribute decomposition |
+| 24_AUD002_TUONG_TAC_BONG | 7 | Ball-interaction attribute decomposition |
+| 25_AUD002_CHUYEN_DONG | 8 | Movement attribute decomposition |
+| 26_AUD002_PHONG_DO | 5 | Form/condition attribute decomposition |
+| 27_AUD002_DO_LUONG | 90 | 88-attribute measurement matrix plus title/instruction rows |
+| 28_AUD002_HIEU_CHUAN | 11 | Score calibration framework; cohort, reliability, uncertainty and validation cautions |
+| 29_AUD002_NGHIEM_THU | 12 | Acceptance gates, evidence requirements, owners and current status |
+| 30_AUD002_SCHEMA | 13 | Logical entities, ownership, granularity, temporal scope and storage policy |
+| 31_AUD002_VONG_DOI | 9 | Lifecycle, revision, timestamp, snapshot, fallback and retention rules |
+| 32_AUD002_TU_DIEN_TRUONG | 21 | Canonical field/type/status dictionary |
+| 33_AUD002_RANG_BUOC | 28 | 28 proposed logical constraints and failure conditions |
+| 34_AUD002_TEST_SCHEMA | 22 | 22 synthetic reference test cases and expected results |
+| 35_AUD002_KET_QUA | 7 | Test/implementation result summary and explicit limitations |
+| 36_AUD002_ANH_XA_88 | 90 | 88-attribute logical storage mapping plus title/instruction rows |
+| 37_AUD002_TRACE_SUBSYSTEM | 90 | 88-attribute proposed subsystem traceability plus title/instruction rows |
+| 38_AUD002_DOI_CHIEU | 26 | Workbook integrity and crosswalk checks |
+
+### Integrated domain model captured from the workbook
+1. **Game/system catalogue:** system boundaries and dependencies; entity identifiers; card groups; source provenance and approval-state vocabulary.
+2. **Player model:** 88 attributes across the dictionary and nine decomposition domains; player identity/persona; skills and specialties. The workbook separates descriptive identity, baseline ability, state, risk, response and other contextual data rather than treating all fields as a single rating.
+3. **AI and match simulation:** AI capability layers, phase-specific behaviors, manager/strategy inputs, ball physics, match/test requirements, animation and visual presentation dependencies.
+4. **Card and economy model:** card categories and rules, event/economy controls and anti-abuse requirements.
+5. **AUD-002 measurement system:** operational definitions and semantic boundaries, measurement quantity/method/control variables, calibration framework, provenance, approval status and acceptance gates.
+6. **Logical persistence model:** identity and season/competition profiles; attribute definition/version; attribute values and provenance; sparse foot/competition overrides; runtime MatchState; injury-risk and body-profile records; card/save/artwork-related entities and lifecycle rules. Treat these as logical proposals where marked, not as deployed database structures.
+7. **Crosswalk and consumers:** each of 88 source attributes is mapped to a logical storage destination and proposed subsystem consumer with access mode, transform/gating and double-count/conflict guard. The trace sheet explicitly says no runtime binding is enabled by the workbook.
+
+### Core structural checks re-recorded
+- Sheet 04: 88 source attribute IDs.
+- Sheet 36: 88 mapped attribute IDs; 88 unique.
+- Source-to-mapping symmetric difference: 0 missing and 0 extra IDs.
+- Sheet 37: 88 attribute-to-subsystem trace rows.
+- Sheet 33: 28 proposed constraints.
+- Sheet 34: 22 synthetic reference tests; sheet 35 reports 22/22 PASS for the reference validator.
+- These checks establish workbook structure and fixture/reference logic only. They do not establish empirical validity, production database enforcement, concurrency behavior, migration/restore readiness or runtime correctness.
+
+### Measurement and acceptance interpretation
+- The 88 attribute rows have draft operational definitions and are represented in the measurement matrix, but the presence of a row is not proof that its protocol has been run or empirically validated.
+- The workbook's acceptance checklist leaves substantive review, schema verification, telemetry trials, source/provenance, reliability, calibration and ablation gates incomplete or awaiting review.
+- The workbook result summary records 0 DB-specific tests and 0 OVR/gameplay gate approvals. Proposed logical constraints are not deployed DB constraints.
+- Preserve raw observations, normalized values, value status, uncertainty, evidence lineage, protocol/definition versions and missingness distinctions. Missing or not-assessed is not zero.
+- Preserve the separation between season baseline and match state; state/risk/response/descriptive variables must not silently become baseline ability or OVR inputs.
+- No 0–99 anchors, OVR/G10 weights, formal validator implementation, physical DDL, production migration or runtime binding is authorized merely by the workbook's presence.
+
+### Existing Session 05 decisions remain in force
+- DEC-018 four-layer PSCIS: Player → PlayerSeasonProfile → CardVariant → CardInventory, with the approved identity and ownership boundaries.
+- DEC-019 nine Player DNA groups.
+- DEC-020 specialty/hidden-trait tiers do not automatically grant OVR.
+- DEC-021 AI perception is limited, not omniscient.
+- DEC-027 / DEC-059: preserve TECH_02 and BALL_01 source rows and IDs; defer independent scoring/distinction pending evidence.
+- The V2.2 corrections for PHY_02 and ATTACK_04 are confirmed from the actual binary; do not re-open them as the old source-matrix mismatch. This does not certify their empirical reliability or authorize gameplay binding.
+- The V1.8 labels still visible in parts of the workbook remain a metadata reconciliation issue; do not silently rewrite them.
+
+### Next work queue
+1. Use the full workbook as the source crosswalk when revising DOC-057; distinguish already-corrected source rows from genuinely unresolved protocol/construct gaps.
+2. Reconcile the workbook's approval/status sheet and AUD-002 review labels with QLDA-002 and the recorded owner decisions before changing any approval metadata.
+3. Re-review each W1 candidate against sheets 04, 17–27, 28–29 and 36–38, preserving source wording and IDs unless separately approved.
+4. Keep all candidate measurement contracts PROPOSED/BLOCKED until domain review, evidence, protocol reproducibility and owner approval are recorded.
+5. Do not implement validators, DDL, runtime consumers or score/OVR changes as part of this ingestion step.
+
+No workbook cell, canonical domain document, registry, validator implementation, source code, PR state or runtime state was modified by this ingestion. Only this Master Handoff inventory was updated.
