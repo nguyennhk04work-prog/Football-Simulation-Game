@@ -2,6 +2,7 @@
 """Generate deterministic, non-destructive Card Seasons artwork renditions."""
 import argparse
 import hashlib
+import io
 import json
 import math
 import shutil
@@ -92,7 +93,10 @@ def generate(metadata_path, asset_root, output_root=None, presets=None, quality=
     if not source.is_file():
         raise FileNotFoundError(source)
     try:
-        with Image.open(source) as opened:
+        # Decode and checksum the exact same immutable in-memory source snapshot.
+        source_bytes = source.read_bytes()
+        source_checksum = hashlib.sha256(source_bytes).hexdigest()
+        with Image.open(io.BytesIO(source_bytes)) as opened:
             opened.load()
             master = ImageOps.exif_transpose(opened).convert("RGB")
     except (OSError, ValueError, UnidentifiedImageError) as exc:
@@ -150,7 +154,7 @@ def generate(metadata_path, asset_root, output_root=None, presets=None, quality=
         "assetId": asset_id,
         "revision": revision,
         "sourcePath": source.relative_to(asset_root).as_posix(),
-        "sourceChecksumSha256": sha256_file(source),
+        "sourceChecksumSha256": source_checksum,
         "sourcePreserved": True,
         "cropRect": metadata.get("composition", {}).get("cropRect"),
         "focalPoint": metadata.get("composition", {}).get("focalPoint"),
