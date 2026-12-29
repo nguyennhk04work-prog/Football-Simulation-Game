@@ -533,6 +533,29 @@ PlayerPerceptionSnapshot MatchSimulation::perceptionForPlayer(
     return footballsim::perceivePlayer(perceptionConfig, input);
 }
 
+
+PlayerDecision MatchSimulation::decisionForPlayer(
+    std::uint64_t playerId,
+    const PlayerPerceptionConfig& perceptionConfig,
+    Vec2 supportPosition
+) const {
+    const auto observer = std::find_if(
+        players_.begin(), players_.end(),
+        [&](const WorldPlayerBody& player) { return player.id == playerId; }
+    );
+    if (observer == players_.end()) {
+        throw std::out_of_range("decision requested for an unknown player");
+    }
+
+    const PlayerDecisionContext context{
+        observer->teamId,
+        ballPossession_.ownerTeamId,
+        planarPosition(observer->capsule),
+        supportPosition
+    };
+    return decidePlayerAction(context, perceptionForPlayer(playerId, perceptionConfig));
+}
+
 const MatchState& MatchSimulation::matchState() const noexcept {
     return match_.state();
 }

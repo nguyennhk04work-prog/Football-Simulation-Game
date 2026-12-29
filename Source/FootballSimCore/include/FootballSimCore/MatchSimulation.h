@@ -3,6 +3,7 @@
 #include "FootballSimCore/MatchCore.h"
 #include "FootballSimCore/BallPossession.h"
 #include "FootballSimCore/PlayerMotion.h"
+#include "FootballSimCore/PlayerDecision.h"
 #include "FootballSimCore/PlayerPerception.h"
 #include "FootballSimCore/WorldStep.h"
 
@@ -93,6 +94,11 @@ public:
     [[nodiscard]] PlayerPerceptionSnapshot perceptionForPlayer(
         std::uint64_t playerId,
         const PlayerPerceptionConfig& perceptionConfig
+    ) const;
+    [[nodiscard]] PlayerDecision decisionForPlayer(
+        std::uint64_t playerId,
+        const PlayerPerceptionConfig& perceptionConfig,
+        Vec2 supportPosition
     ) const;
 
 private:
