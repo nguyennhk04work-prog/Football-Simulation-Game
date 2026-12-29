@@ -407,3 +407,11 @@ The expansion does not prove that every evidence item is currently observable. C
 The three integrated suites now contain independent logical assertion records for all 36 cases: EDI-001..012 in S03-DOC-014 §8A, EVT-001..012 in S03-DOC-015 §11A, and XSYS-001..012 in S03-DOC-012 §7A. Each record carries fixture/setup, stimulus, PASS/FAIL oracle, evidence and explicit BLOCKED/INCONCLUSIVE treatment. The XSYS records preserve the scenario sequence, telemetry and source references; EDI preserves its original assertion references; EVT preserves its original evidence categories.
 
 This closes the documentation gap for logical verdict records across the 36 integrated cases. It does not make them §6A-complete at implementation level: stable observation pointers, owner-approved event/state/clock contracts, executable fixtures and concrete run evidence remain pending. All 36 remain PROPOSED / NOT RUN.
+
+
+## 8N. Failure recovery assertions, Session 02 response protocol and index traceability
+
+- **FMR catalogue:** S03-DOC-009 §12 expands all 30 catalogue entries FMR-001..030 into individual logical records containing subsystem, detection/setup, stimulus, containment/PASS, recovery/degraded behavior, FAIL, evidence, BLOCKED and INCONCLUSIVE.
+- **Session 02 response readiness:** S03-DOC-016 §9 defines the per-question sourced response record, status gates, partial-support handling, change-impact rules and dependency-to-test mapping for S02-S03-01..19. The 19 owner responses remain UNRESOLVED; no answer or approval has been inferred.
+- **Index synchronization:** S03-DOC-006 now reflects the new per-case assertion records for FMR/EDI/EVT/XSYS and the Session 02 response/closure protocol, and adds a traceability row for FMR-001..030.
+- **Audit boundary:** these are documentation and traceability updates only. They do not establish recovery implementation, owner contracts, runtime results or accepted status. All 30 FMR cases remain PROPOSED / NOT RUN; all 19 Session 02 questions remain UNRESOLVED.
