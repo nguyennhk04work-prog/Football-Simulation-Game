@@ -8003,3 +8003,10 @@ A new inventory report was committed to the Project Control branch. No PR was me
 - All five merge commits above were returned by GitHub as `merged=true`; exact-head workflow runs are recorded individually in §285.1.
 - PR #132 CI was still queued at last check; PR #116 ancestry is diverged; PR #122–#124 are held for filesystem portability. These are not PASS states.
 - No blanket artwork acceptance, catalog-to-rendition integration, rights clearance, identity adjudication, production readiness or Unreal acceptance is claimed.
+
+
+### 285.6 Follow-up completion — sidecar hardening
+- PR #132 exact head `9630da79ca9a1ae0957f3283f51db5d526f5f7a6`; Card Seasons Artwork Validation run `52474947658` SUCCESS; GitHub merge returned `merged=true`, squash commit `3b9a334a5a3663daf79eb54b53c87a953bf3b477`.
+- PR #132 carries forward the already-merged #119 explicit season-profile/card-variant mapping and revision arguments while adding immutable source-byte decode/checksum, source-output collision rejection and exclusive sidecar creation.
+- PR #126 was closed as superseded; closing comment `8178400593`. No duplicate sidecar writer change remains open.
+- PR #132 is no longer pending; §285.2's queued state is superseded by this verified result.
