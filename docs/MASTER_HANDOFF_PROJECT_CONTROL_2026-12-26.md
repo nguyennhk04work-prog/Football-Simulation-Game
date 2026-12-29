@@ -7097,3 +7097,21 @@ Keep DEF_01 domain status BLOCKED. Continue DOC-069 contract gap review (actor-v
 
 ### Next step
 Prepare a separate v0.5.1 additive schema/semantic-validator proposal only after DOC-063/DOC-069 contract ownership review. Keep v0.4.0 production path unchanged and do not infer domain thresholds or eligibility rules from synthetic fixtures.
+
+
+---
+
+## 244. Session 05 — DEF_01 v0.5.1 additive cognition contract proposal (2026-12-29, UTC+7)
+
+**Status: PROPOSED SCHEMA DESIGN — CONTRACT OWNER REVIEW REQUIRED — NOT APPROVED.**
+
+- Re-read current canonical DOC-063, DOC-069, DOC-073, DOC-106, v0.5.0 draft schema and semantic validator on the official project-control branch.
+- Created `docs/DOC-107_AUD002_DEF01_V051_ADDITIVE_COGNITION_CONTRACT_PROPOSAL.md`.
+- Proposal separates five concepts: actor-view observation interval; world cue onset vs actor-available onset; response observation window/cutoff; typed GROUND_TRUTH vs ADJUDICATION_ONLY evidence; bounded non-cue exposure interval.
+- Candidate semantic guards cover event references, actor consistency, window chronology, actor-available cue onset, response cutoff anti-hindsight, detection inside response window, closed-window requirement for future NOT_DETECTED, evidence-channel separation and non-cue/cue identity separation.
+- No numeric timeout, visibility threshold, cue taxonomy value, false-alarm denominator or football-domain truth was invented.
+- **No schema or validator code was changed.** v0.5.0 remains the CI-passing baseline; production v0.4.0 remains untouched.
+- DOC-107 creation commit: `f1a75e6719c401dcc6c9fbd5f4ffb6f91b57119f`.
+
+### Next step
+Review DOC-107 field names, requiredness, evidence-channel semantics and applicability with the contract owner. Only after review, create separate v0.5.1 draft schema/validator/test files and run isolated CI. Keep DEF_01 BLOCKED until domain visibility, cue availability, timeout/censoring and non-cue exposure protocols are approved and validated.
