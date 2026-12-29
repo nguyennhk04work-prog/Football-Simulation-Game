@@ -8304,3 +8304,13 @@ The following PRs were merged only into their declared intermediate feature bran
 - PR #160 merged to `main` by squash as `1f76df6ab006dec1d5095e16044ef145c46237c5`. The current `main` head was verified to equal that merge commit immediately after merge.
 - Integrated scope is limited to the integer-only Binary64 encoder, its encoder-specific API declarations, dedicated tests and CMake registration. The test suite covers rounding modes, signed zero, subnormal/normal boundaries, overflow behavior, status flags, resource limits and deterministic finite raw-bit decode/encode round trips. This validates the standalone C++ contract only; it does not establish numerical gameplay calibration, match-simulation acceptance, Unreal build/runtime or product acceptance.
 - MatchRuntime and BallPossession from PR #54 remain excluded and require separate review/integration. No changes to Unreal source/project/config, no Unreal build/Play/runtime tests and no Career work were performed. Unreal technical HOLD remains absolute; Career remains DEFERRED.
+
+
+## 300. Deterministic BallPossession foundation integrated (2026-12-29)
+
+- PR #163 added the isolated deterministic BallPossession API, implementation, dedicated tests and CTest registration. It was rebuilt on current `main`; it did not import MatchRuntime or numerical-kernel files from the broader PR #54.
+- Final exact PR head: `2149bcc82279d6adf6abaaa68e339bb778a8dd23`. Exact-head C++ Simulation Core workflow run **52500907003 SUCCESS**: Ubuntu/GCC Configure, Build and Test PASS; Ubuntu/Clang Configure, Build and Test PASS; Windows/MSVC Configure, Build and Test PASS.
+- PR #163 was verified open, exact-head unchanged and mergeable before squash merge. Merge commit: `d9f7e5ba2adc90696a7e79452d40b7a5671c555f`. GitHub subsequently confirmed PR #163 CLOSED/MERGED and `main` at that merge commit.
+- Integrated tests cover nearest eligible player acquisition, stable-ID tie break, owner retention, release/reacquisition, relative-speed rejection, first-touch velocity behavior and invalid owner/configuration rejection.
+- Acquisition/retention radii, relative-speed threshold, first-touch velocity retention and ball mass remain prototype configuration values, not approved gameplay calibration. This is not full dribbling, action selection, animation, tactical AI, full match simulation or product acceptance.
+- MatchRuntime remains excluded and requires a separate selective integration and exact-head CI. PR #54 remains unmerged/unpromoted as a whole. Unreal technical HOLD remains absolute; Career remains DEFERRED.
