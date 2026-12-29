@@ -98,6 +98,16 @@ target_compile_options(world_step_tests PRIVATE
 )
 add_test(NAME world_step_tests COMMAND world_step_tests)
 
+add_executable(ball_surface_config_tests
+    Tests/FootballSimCore/BallSurfaceConfigTests.cpp
+)
+target_link_libraries(ball_surface_config_tests PRIVATE football_sim_core)
+target_compile_options(ball_surface_config_tests PRIVATE
+    $<$<CXX_COMPILER_ID:GNU,Clang>:-Wall;-Wextra;-Wpedantic;-Werror>
+    $<$<CXX_COMPILER_ID:MSVC>:/W4;/WX>
+)
+add_test(NAME ball_surface_config_tests COMMAND ball_surface_config_tests)
+
 add_executable(match_core_tests
     Tests/FootballSimCore/MatchCoreTests.cpp
 )
