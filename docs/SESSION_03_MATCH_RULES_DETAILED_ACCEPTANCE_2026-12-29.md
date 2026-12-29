@@ -63,7 +63,7 @@ Do not hard-code these as universal constants in the Match Rules engine.
 - **Expected:** Clock advances only under the configured clock policy; period transition is applied once.
 - **Forbidden:** Wall-clock time controls match duration; client frame rate changes elapsed match time.
 - **Telemetry:** Simulation tick/time, period ID, clock state, transition reason.
-- **PASS:** Same inputs and supported replay configuration reproduce the same period/clock transitions.
+- **PASS:** The recorded simulation-time sequence, period ID, clock-policy version and authorized end-condition evidence produce the same ordered clock-state transitions on supported replay; no wall-clock or presentation-frame input appears in decision provenance.
 
 ### CLK-002 — Stoppage-time accounting
 - **Setup:** A period includes one or more time-loss incidents.
@@ -73,7 +73,7 @@ Do not hard-code these as universal constants in the Match Rules engine.
 - **Expected:** Time allowance follows the active law and competition policy; no time-loss interval is silently lost or counted twice.
 - **Forbidden:** Treating the displayed allowance as an unconditional exact extension regardless of referee/competition rules.
 - **Telemetry:** Loss category, start/end, overlap handling, allowance decision.
-- **PASS:** Overlapping or repeated reports do not double-count the same elapsed interval.
+- **PASS:** Each time-loss interval records category, start/end, overlap identity and inclusion decision; overlapping/repeated reports follow the adopted accounting policy and re-delivery does not change the aggregate allowance.
 
 ### CLK-003 — Stoppage and restart
 - **Setup:** Match enters Stoppage then RestartPending.
@@ -83,7 +83,7 @@ Do not hard-code these as universal constants in the Match Rules engine.
 - **Expected:** Clock behavior follows the configured simulation policy; the ball cannot be treated as in play before a valid restart.
 - **Forbidden:** A restart animation or player movement independently resumes authoritative play.
 - **Telemetry:** Clock state, Match State, restart ID, authorization and execution timestamps.
-- **PASS:** Clock and Match State cannot enter contradictory states.
+- **PASS:** Every committed transition records clock state, Match State, stoppage/restart identity and order; live-ball interaction is impossible in Stoppage/RestartPending and restart execution resumes play only after valid authorization.
 
 ### CLK-004 — Period end with ball in play
 - **Setup:** Period reaches its nominal end while the ball remains in play.
@@ -93,7 +93,7 @@ Do not hard-code these as universal constants in the Match Rules engine.
 - **Expected:** End-of-period behavior follows the applicable law and any active exception; it is not decided by a presentation timer.
 - **Forbidden:** Unconditional immediate stop at a UI countdown reaching zero.
 - **Telemetry:** Period-end trigger, pending incident, final state.
-- **PASS:** Same legal context produces the same period-end outcome.
+- **PASS:** The oracle records Law/ruleset version, period-end trigger, ball/play state and legally relevant pending incident; identical supported inputs resolve identically, while a presentation countdown alone causes no authoritative transition.
 
 ### CLK-005 — Period end during penalty sequence
 - **Setup:** A penalty kick is pending or in execution at period end.
@@ -103,7 +103,7 @@ Do not hard-code these as universal constants in the Match Rules engine.
 - **Expected:** Apply the specific law governing completion of the penalty; do not truncate or extend by an invented generic rule.
 - **Forbidden:** Treating every pending restart as an automatic period extension.
 - **Telemetry:** Penalty execution identity, period-end decision, outcome.
-- **PASS:** Decision cites the configured law version and resolves the sequence once.
+- **PASS:** The evidence identifies the penalty sequence and applicable Law clause; legally required completion is preserved, exactly one outcome and period-end transition are recorded, and replay creates no duplicate.
 
 ### CLK-006 — Clock pause/resume and replay
 - **Setup:** Match is suspended and later resumed.
@@ -113,7 +113,7 @@ Do not hard-code these as universal constants in the Match Rules engine.
 - **Expected:** No time is added or removed outside the approved clock policy.
 - **Forbidden:** Client pause, application backgrounding or replay playback mutates match time.
 - **Telemetry:** Clock snapshots, suspend/resume reason, replay checkpoint.
-- **PASS:** Replay reproduces the clock timeline.
+- **PASS:** Checkpoints before suspension, at suspension, at resumption and after progression reproduce identical simulation-time values; client pause/background/replay playback causes no authoritative clock mutation.
 
 ## 3. Ball in/out — RULE-002
 
@@ -125,7 +125,7 @@ Do not hard-code these as universal constants in the Match Rules engine.
 - **Expected:** Ball is out only when the whole ball has crossed the boundary.
 - **Forbidden:** Triggering out based on centre point alone where the ball still overlaps the field.
 - **Telemetry:** Ball geometry, boundary reference, crossing time, last-touch evidence.
-- **PASS:** Boundary result is stable under replay and geometry validation.
+- **PASS:** The harness records the ball's full geometric extent relative to the boundary; out-of-play is committed only when the whole ball has crossed, and replay yields the same crossing classification.
 
 ### BAL-002 — Ball touches or overlaps line
 - **Setup:** Ball rests on or overlaps the touchline/goal line.
@@ -145,7 +145,7 @@ Do not hard-code these as universal constants in the Match Rules engine.
 - **Expected:** Restart entitlement is determined from the legally relevant last-touch evidence.
 - **Forbidden:** Using a stale pre-deflection possession owner as last-touch truth.
 - **Telemetry:** Contact sequence, contact confidence/provenance, last-touch resolution.
-- **PASS:** Restart side follows authoritative contact history.
+- **PASS:** The ordered contact ledger identifies the final legally relevant touch before crossing with timestamp/provenance; restart entitlement matches that touch and stale possession ownership cannot override it.
 
 ### BAL-004 — Boundary crossing candidate without confirmation
 - **Setup:** Fast-moving ball near a boundary; evidence is incomplete or asynchronous.
@@ -165,7 +165,7 @@ Do not hard-code these as universal constants in the Match Rules engine.
 - **Expected:** Later physical crossing does not replace the restart already awarded for the stoppage.
 - **Forbidden:** Awarding a second restart from post-stoppage motion.
 - **Telemetry:** Event ordering, stoppage identity, boundary timestamp.
-- **PASS:** One incident resolves to one restart.
+- **PASS:** Stoppage and later physical boundary crossing retain distinct timestamps/identities; only the restart authorized from the first stoppage commits, with no second restart from post-stoppage motion.
 
 ### BAL-006 — Simultaneous or ambiguous last touch
 - **Setup:** Two players contact the ball near a boundary within the evidence resolution window.
@@ -175,7 +175,7 @@ Do not hard-code these as universal constants in the Match Rules engine.
 - **Expected:** Use the best authoritative evidence and defined tie/uncertainty policy; never fabricate a certain last touch.
 - **Forbidden:** Arbitrary selection based on team priority or player ID.
 - **Telemetry:** Competing evidence, uncertainty status, decision rationale.
-- **PASS:** Ambiguity is explicit and the configured resolution policy is deterministic.
+- **PASS:** Competing contacts, timestamp precision and source quality are retained; unresolved evidence remains uncertain, the configured tie policy is applied, and no definitive attribution is fabricated.
 
 ## 4. Cards and disciplinary sanctions — RULE-007
 
@@ -187,7 +187,7 @@ Do not hard-code these as universal constants in the Match Rules engine.
 - **Expected:** Caution is issued only when the configured law conditions are met.
 - **Forbidden:** Automatic yellow card for every foul or collision.
 - **Telemetry:** Player identity, incident reference, rule basis, card state.
-- **PASS:** Card is linked to the correct incident and player.
+- **PASS:** The committed card references one incident, one referee decision and the player identity supported at incident time; prior/current disciplinary state and rule basis are inspectable.
 
 ### CARD-002 — Sending-off offence
 - **Setup:** A sending-off offence is established.
@@ -197,7 +197,7 @@ Do not hard-code these as universal constants in the Match Rules engine.
 - **Expected:** Player is sent off once and becomes ineligible for further participation as defined by rules.
 - **Forbidden:** Treating a red-card decision as merely a visual effect.
 - **Telemetry:** Sanction type, player eligibility before/after, decision reference.
-- **PASS:** Authoritative roster/eligibility state updates once.
+- **PASS:** The sending-off references the confirmed offence and participant; authoritative roster eligibility changes once at the effective point, and duplicate delivery causes no second transition.
 
 ### CARD-003 — Second caution
 - **Setup:** Player already has one caution in the same match and receives another cautionable offence.
@@ -207,7 +207,7 @@ Do not hard-code these as universal constants in the Match Rules engine.
 - **Expected:** Apply the applicable second-caution consequence and record both cautions distinctly.
 - **Forbidden:** Losing the first caution or counting the second caution twice.
 - **Telemetry:** Card history, sequence, dismissal reason.
-- **PASS:** Replay preserves the two-card causal chain.
+- **PASS:** Replay reconstructs first caution, second caution and dismissal as causally linked records in order; both cautions remain auditable and dismissal is applied once.
 
 ### CARD-004 — Wrong-player identity correction
 - **Setup:** Initial sanction is attributed to the wrong player; correction process is authorized.
@@ -237,7 +237,7 @@ Do not hard-code these as universal constants in the Match Rules engine.
 - **Expected:** Sanction timing and continuation follow the applicable law; advantage does not erase misconduct.
 - **Forbidden:** Losing the offence because play continued, or stopping play automatically where advantage is lawfully applied.
 - **Telemetry:** Offence identity, advantage state, sanction timing.
-- **PASS:** One offence, one lawful sanction resolution.
+- **PASS:** The offence retains its identity through advantage and later disciplinary resolution; sanction category/timing cite the applicable Law, and continuation neither drops nor duplicates the sanction.
 
 ### CARD-007 — Player sent off and team player-count threshold
 - **Setup:** Sending-off changes a team's active-player count around the applicable minimum-player floor.
@@ -247,7 +247,7 @@ Do not hard-code these as universal constants in the Match Rules engine.
 - **Expected:** Apply the Law 3 seven-player minimum after excluding only the expressly stated temporary statuses: temporary dismissals and one-minute periods off the field connected with the Time-limited substitution protocol or Off-field treatment and assessment protocol. Apply any sourced IFAB-permitted category modification. A deliberate departure below seven does not require an immediate stop solely for that departure, but play must not resume after the ball goes out while the team remains below the applicable minimum; delegated result/forfeit consequences follow competition regulations.
 - **Forbidden:** Treating an arbitrary competition-configured threshold as the default Law, or letting Presentation decide whether play continues.
 - **Telemetry:** Active-player counts, temporary status, source clause/modification, decision.
-- **PASS:** Match continuation decision cites the adopted Law 3 text and any permitted modification/exception.
+- **PASS:** The count evidence enumerates eligible players and narrowly defined excluded temporary statuses, identifies the effective Law 3 text/category modification and deliberate-departure condition, and derives continuation without an arbitrary threshold.
 
 ### CARD-008 — Card decision near match completion
 - **Setup:** Misconduct occurs during a stoppage or near period end.
@@ -269,7 +269,7 @@ Do not hard-code these as universal constants in the Match Rules engine.
 - **Expected:** Correct team and restart type are awarded.
 - **Forbidden:** Selecting restart type from animation or generic foul label alone.
 - **Telemetry:** Offence-to-restart mapping and location provenance.
-- **PASS:** Restart type/team/location match the configured law.
+- **PASS:** The restart record links confirmed offence category and team attribution to direct-free-kick subtype and resolved location; each cites its rule basis and source evidence.
 
 ### FK-002 — Indirect free kick award
 - **Setup:** An indirect-free-kick offence is confirmed.
@@ -279,7 +279,7 @@ Do not hard-code these as universal constants in the Match Rules engine.
 - **Expected:** Indirect restart is distinguished from direct restart; required signal/procedure is represented by the referee state.
 - **Forbidden:** Treating all free kicks identically.
 - **Telemetry:** Restart subtype and required referee signal state.
-- **PASS:** Correct subtype and execution preconditions.
+- **PASS:** The record identifies the indirect-free-kick offence category, required referee signal and execution preconditions; it cannot be committed as direct or enter live play prematurely.
 
 ### FK-003 — Restart location and boundary
 - **Setup:** Offence occurs at a location requiring a special restart location rule.
@@ -299,7 +299,7 @@ Do not hard-code these as universal constants in the Match Rules engine.
 - **Expected:** Required distance and any applicable exception are enforced.
 - **Forbidden:** Authorizing an invalid restart based only on visual overlap or player animation.
 - **Telemetry:** Distance evidence, exception, authorization.
-- **PASS:** Authorization matches the configured law and geometry policy.
+- **PASS:** Authorization records required distance rule, relevant player positions and applicable exception; it is withheld when evidence fails adopted policy and never relies on animation proxy.
 
 ### FK-005 — Quick free kick
 - **Setup:** Team takes a quick free kick before opponents fully retreat, where law permits.
@@ -309,7 +309,7 @@ Do not hard-code these as universal constants in the Match Rules engine.
 - **Expected:** Apply the law governing quick restart; do not automatically require a ceremonial setup in every case.
 - **Forbidden:** Referee AI delaying every restart without a legal reason.
 - **Telemetry:** Restart mode, opponent distance, referee intervention reason.
-- **PASS:** Decision is consistent with the configured quick-restart conditions.
+- **PASS:** Evidence records restart award, ball status/location, taking team/player action and opponent-distance context; decision cites the quick-restart rule without imposing an unsupported wait.
 
 ### FK-006 — Invalid or premature execution
 - **Setup:** Kick occurs before authorization or with invalid ball placement/conditions.
@@ -319,7 +319,7 @@ Do not hard-code these as universal constants in the Match Rules engine.
 - **Expected:** Invalid execution is resolved according to the applicable law; no ordinary InPlay state is assumed prematurely.
 - **Forbidden:** Treating any ball movement as valid restart.
 - **Telemetry:** Invalidity reason, restart identity, resulting restart.
-- **PASS:** Invalid execution cannot bypass restart validation.
+- **PASS:** The attempted execution is linked to its restart ID and fails authorization/procedure checks; no BallInPlay, possession or live interaction transition commits.
 
 ## 6. Throw-ins — RULE-010
 
@@ -331,7 +331,7 @@ Do not hard-code these as universal constants in the Match Rules engine.
 - **Expected:** Correct team and valid throw-in execution.
 - **Forbidden:** Awarding based on stale possession owner.
 - **Telemetry:** Last-touch evidence, thrower identity, execution validity.
-- **PASS:** Restart entitlement and procedure are both valid.
+- **PASS:** Evidence separately proves throw-in entitlement and that thrower, position, handling and release satisfy adopted Law 15; entitlement alone cannot authorize invalid execution.
 
 ### TI-002 — Incorrect thrower or team
 - **Setup:** Wrong team/player attempts the throw-in.
@@ -341,7 +341,7 @@ Do not hard-code these as universal constants in the Match Rules engine.
 - **Expected:** Apply the applicable law for incorrect throw-in execution.
 - **Forbidden:** Silently switching the awarded team to match the actor.
 - **Telemetry:** Awarded team, actual thrower, resolution.
-- **PASS:** Restart is resolved according to law without hidden correction.
+- **PASS:** The decision cites the observed defect and lawful consequence; no undisclosed team/player/location correction changes outcome without an authorized correction record.
 
 ### TI-003 — Invalid throw-in procedure
 - **Setup:** Thrower violates one or more required procedural conditions.
@@ -351,7 +351,7 @@ Do not hard-code these as universal constants in the Match Rules engine.
 - **Expected:** Apply the law-defined outcome for the identified procedural offence.
 - **Forbidden:** Approximating procedure solely from a third-person animation tag.
 - **Telemetry:** Procedure evidence, rule evaluation, resulting restart.
-- **PASS:** Outcome is tied to observable, validated evidence.
+- **PASS:** Each invalid-procedure finding references the observable Law 15 criterion, timestamp and evidence source; absent/ambiguous evidence remains unresolved rather than fabricated.
 
 ### TI-004 — Ball not in play until valid release
 - **Setup:** Thrower begins motion but has not completed a valid release.
@@ -361,7 +361,7 @@ Do not hard-code these as universal constants in the Match Rules engine.
 - **Expected:** Match remains in restart state until ball is legally in play.
 - **Forbidden:** AI opponents reacting as if the ball is live before release.
 - **Telemetry:** Restart state, release timestamp, InPlay transition.
-- **PASS:** No live-ball interaction is accepted before valid execution.
+- **PASS:** The lifecycle records authorization, execution and ball-in-play condition in order; earlier interactions cannot change score, possession or Match State.
 
 ### TI-005 — Five-second countdown for unfair/deliberate delay
 - **Setup:** Under the adopted 2026/27 Law 15, a team/player unfairly or deliberately delays its throw-in; include slow ball retrieval and incorrect throw-in position as delay patterns, plus a control case without unfair delay.
@@ -403,7 +403,7 @@ Do not hard-code these as universal constants in the Match Rules engine.
 - **Expected:** Goal kick awarded to correct team.
 - **Forbidden:** Confusing goal kick with corner under ambiguous possession.
 - **Telemetry:** Evidence and restart resolution.
-- **PASS:** Correct entitlement under replay.
+- **PASS:** Goal-line crossing and last-touch evidence identify entitled restart/team; replay reproduces the same decision and unresolved evidence remains explicitly uncertain.
 
 ### CG-003 — Goal-kick execution and ball-in-play
 - **Setup:** Goal kick is awarded and prepared.
@@ -413,7 +413,7 @@ Do not hard-code these as universal constants in the Match Rules engine.
 - **Expected:** Apply the configured law's ball-in-play condition; transition to InPlay only when satisfied.
 - **Forbidden:** Treating goalkeeper animation start as execution.
 - **Telemetry:** Ball state, execution timestamp, state transition.
-- **PASS:** No premature InPlay state.
+- **PASS:** The execution record satisfies the relevant Law 16/17 ball-in-play condition before InPlay; setup or animation completion alone cannot trigger it.
 
 ### CG-004 — Corner execution
 - **Setup:** Corner awarded; ball placement and player positions are established.
@@ -475,7 +475,7 @@ Do not hard-code these as universal constants in the Match Rules engine.
 - **Expected:** Correct team and period start; match becomes InPlay only after valid kick-off execution.
 - **Forbidden:** Starting clock or live play solely because players are positioned.
 - **Telemetry:** Period, kickoff team, authorization, execution.
-- **PASS:** Start state is applied once and follows valid execution.
+- **PASS:** Match/period start references valid kick-off authorization and execution, commits once and cannot be triggered by whistle/animation or duplicate delivery.
 
 ### KO-002 — Post-goal kick-off
 - **Setup:** Goal is confirmed.
@@ -495,7 +495,7 @@ Do not hard-code these as universal constants in the Match Rules engine.
 - **Expected:** Enforce the configured kick-off procedure and applicable consequences.
 - **Forbidden:** Starting play while required conditions are unmet.
 - **Telemetry:** Position checks and authorization reason.
-- **PASS:** Invalid setup cannot enter InPlay.
+- **PASS:** Setup evidence checks each applicable player-position condition at execution; any failed condition prevents InPlay and identifies the offending condition.
 
 ### KO-004 — Ball not correctly put in play
 - **Setup:** Kick-off taker moves/touches ball without satisfying the required execution condition.
@@ -505,7 +505,7 @@ Do not hard-code these as universal constants in the Match Rules engine.
 - **Expected:** Apply the correct law-defined restart consequence.
 - **Forbidden:** Treating any animation or input as valid kick-off.
 - **Telemetry:** Execution evidence and resolution.
-- **PASS:** Validity is determined by simulation evidence.
+- **PASS:** The kick-off record proves the required ball movement/ball-in-play condition under Law 8; presentation events and inferred intention cannot substitute.
 
 ### KO-005 — Wrong team or duplicate kick-off
 - **Setup:** Wrong team attempts kickoff or duplicate kickoff event is delivered.
@@ -515,7 +515,7 @@ Do not hard-code these as universal constants in the Match Rules engine.
 - **Expected:** Reject/resolve invalid attempt under law; never start two match periods.
 - **Forbidden:** Duplicate MatchStarted/PeriodStarted transitions.
 - **Telemetry:** Authorized team, actor team, restart identity.
-- **PASS:** One period-start transition.
+- **PASS:** The start record references entitled team and unique execution identity; wrong-team/duplicate attempts create no second transition and preserve original lineage.
 
 ## 9. Substitutions — RULE-013
 
@@ -527,7 +527,7 @@ Do not hard-code these as universal constants in the Match Rules engine.
 - **Expected:** Roster and active-player state update only through the authorized process.
 - **Forbidden:** Changing active roster on UI button press alone.
 - **Telemetry:** Outgoing/incoming IDs, opportunity count, authorization.
-- **PASS:** Exactly one valid roster transition.
+- **PASS:** Outgoing/incoming identities, eligibility, allowance/opportunity and referee authorization are evidenced; exactly one roster transition and one ledger increment commit.
 
 ### SUB-002 — Substitution limit exceeded
 - **Setup:** Team has exhausted permitted substitute count or opportunities.
@@ -537,7 +537,7 @@ Do not hard-code these as universal constants in the Match Rules engine.
 - **Expected:** Reject request when limits are exceeded, unless a configured exception applies.
 - **Forbidden:** Using a universal fixed limit independent of competition rules.
 - **Telemetry:** Ruleset limit, current count, rejection reason.
-- **PASS:** Decision references the correct competition configuration.
+- **PASS:** The decision cites competition/ruleset version, allowance and opportunities consumed; acceptance/rejection follows that configuration, not a universal hard-coded limit.
 
 ### SUB-003 — Incorrect player enters/leaves
 - **Setup:** A player other than the authorized substitute enters or the outgoing player is misidentified.
@@ -547,7 +547,7 @@ Do not hard-code these as universal constants in the Match Rules engine.
 - **Expected:** Active roster reflects only legally completed substitution.
 - **Forbidden:** Silently reconciling roster to the animation.
 - **Telemetry:** Authorized vs observed player IDs, state before/after.
-- **PASS:** Identity discrepancy is detected and traceable.
+- **PASS:** Entry/exit evidence identifies actual participants and announced pair; mismatch is surfaced, blocks unauthorized roster mutation and preserves original evidence.
 
 ### SUB-004 — Simultaneous substitutions
 - **Setup:** Multiple players are substituted in one stoppage.
@@ -557,7 +557,7 @@ Do not hard-code these as universal constants in the Match Rules engine.
 - **Expected:** Count substitution opportunities as required by configured rules; prevent partial duplicate processing.
 - **Forbidden:** Counting each player as a separate opportunity where rules treat the same stoppage as one.
 - **Telemetry:** Batch ID, player pairs, opportunity accounting.
-- **PASS:** Counts match ruleset and all roster changes are atomic or safely recoverable.
+- **PASS:** Each simultaneous substitution is counted against adopted rules and recorded as one stoppage batch; all authorized changes commit consistently or a recoverable failure leaves no partial roster.
 
 ### SUB-005 — Half-time substitution
 - **Setup:** Substitution occurs during half-time.
@@ -567,7 +567,7 @@ Do not hard-code these as universal constants in the Match Rules engine.
 - **Expected:** Apply the applicable half-time substitution rules and accounting.
 - **Forbidden:** Treating half-time as an ordinary live-play stoppage without checking policy.
 - **Telemetry:** Match State, opportunity accounting, roster.
-- **PASS:** Next period begins with the correct roster.
+- **PASS:** The half-time roster snapshot reconciles authorized participants and eligibility; next-period start references it with no unapproved roster delta.
 
 ### SUB-006 — Time-limited exit protocol
 - **Setup:** The 2026/27 Law 3 protocol is effective for this competition; a substitution signal is issued.
@@ -577,7 +577,7 @@ Do not hard-code these as universal constants in the Match Rules engine.
 - **Expected:** Outgoing player must leave as quickly as possible even after timeout; substitute cannot enter until the first stoppage after one minute of running time has elapsed following the restart and the referee signals. The substitution cannot be cancelled or the substitute changed. Apply the stated injury/safety exceptions and allow entry if the player is already very close to/crossing the boundary as countdown ends.
 - **Forbidden:** Allowing substitute entry immediately after timeout; cancelling/changing the substitution; applying timeout despite a recognized exception; using wall-clock time.
 - **Telemetry:** Ruleset/effective date, signal, countdown, exit location/time, exception, running-clock interval, restart and entry signal.
-- **PASS:** All protocol consequences and exceptions are reproduced exactly; no unauthorized roster mutation.
+- **PASS:** Timeline records indication, each exit window, exceptions, substitute-entry restriction and first eligible stoppage; protocol consequences match the named rule and no early entry occurs.
 
 ### SUB-007 — Substitute enters before outgoing player leaves
 - **Setup:** Incoming player attempts entry before required exit/authorization.
@@ -587,7 +587,7 @@ Do not hard-code these as universal constants in the Match Rules engine.
 - **Expected:** Apply substitution procedure and any applicable disciplinary/restart consequence.
 - **Forbidden:** Counting both players as a valid completed substitution without authorization.
 - **Telemetry:** Field-entry/exit timestamps, roster transition.
-- **PASS:** No unauthorized active-player count change.
+- **PASS:** Event sequence proves outgoing-player exit before substitute activation unless expressly permitted; active-player count remains unchanged until lawful entry.
 
 ### SUB-008 — Duplicate, cancelled or interrupted substitution
 - **Setup:** Duplicate request, cancellation or injury/interruption occurs mid-process.
@@ -597,7 +597,7 @@ Do not hard-code these as universal constants in the Match Rules engine.
 - **Expected:** Preserve an explicit state; do not count incomplete operation as completed unless rules require it.
 - **Forbidden:** Double-counting a substitution or losing the outgoing player's status.
 - **Telemetry:** Lifecycle state, request ID, final roster.
-- **PASS:** One consistent terminal outcome and replayable history.
+- **PASS:** Cancellation/interruption/duplicate inputs resolve to one terminal substitution status; roster/opportunity count match and replay preserves event lineage.
 
 ### SUB-009 — Off-field treatment and assessment protocol
 - **Setup:** Under the 2026/27 protocol, a player receives an on-field injury assessment, or an injury causes play to be stopped.
@@ -607,7 +607,7 @@ Do not hard-code these as universal constants in the Match Rules engine.
 - **Expected:** Player leaves the field and remains off for one minute of running time after play restarts, subject to the exact protocol and applicable exceptions. Track this separately from a substitution; do not silently remove the player from roster or count a substitution.
 - **Forbidden:** Using wall-clock time; allowing early return; treating temporary off-field status as a completed substitution or permanent unavailability.
 - **Telemetry:** Injury incident, assessment flag, exit, restart, running-clock interval, re-entry authorization.
-- **PASS:** Player availability and re-entry state follow the protocol without corrupting substitution counts or active roster history.
+- **PASS:** Timeline records one-minute interval, Law 5 exceptions, substitution status and re-entry opportunity; availability changes only at authorized transitions and substitution history changes only on completed substitution.
 
 ## 10. Match suspension and abandonment — RULE-014
 
@@ -619,7 +619,7 @@ Do not hard-code these as universal constants in the Match Rules engine.
 - **Expected:** Match remains incomplete; clock and restart state follow configured policy.
 - **Forbidden:** Treating every suspension as abandonment or match completion.
 - **Telemetry:** Suspension reason, start/end, state snapshots.
-- **PASS:** Resume continues the same match identity and history.
+- **PASS:** Suspension/resumption share match identity and ordered history; clock, score, disciplinary state and restart context reconcile to suspension checkpoint without duplicate events.
 
 ### ABN-002 — Abandonment decision
 - **Setup:** Circumstances meet the applicable abandonment policy.
@@ -629,7 +629,7 @@ Do not hard-code these as universal constants in the Match Rules engine.
 - **Expected:** Abandonment is distinct from normal completion; result handling follows competition policy.
 - **Forbidden:** Automatically awarding a win or final score without authority/ruleset.
 - **Telemetry:** Decision authority, reason, ruleset clause, result status.
-- **PASS:** Match is marked abandoned, not ordinarily completed; result remains correctly unresolved/resolved per policy.
+- **PASS:** Abandonment records authorized decision, cause, effective time, terminal status and competition disposition; unresolved result stays explicitly unresolved.
 
 ### ABN-003 — Minimum player threshold
 - **Setup:** Team falls below the minimum player requirement.
@@ -639,7 +639,7 @@ Do not hard-code these as universal constants in the Match Rules engine.
 - **Expected:** Apply the seven-player baseline while excluding temporary dismissals and one-minute periods off the field connected with the Time-limited substitution protocol or Off-field treatment and assessment protocol, as expressly stated in 2026/27 Law 3. Apply only sourced IFAB-permitted category modifications. Where a team deliberately leaves and its count excluding those stated statuses falls below seven, play need not stop immediately solely for that departure, but must not resume after the ball goes out while it remains below the applicable minimum. Competition regulations govern delegated result/forfeit consequences.
 - **Forbidden:** Treating the minimum as an arbitrary competition slider, inferring active-player count from visual visibility, or applying a temporary exception outside its stated scope.
 - **Telemetry:** Team counts, deliberate-departure state, temporary protocol/exception, rule source, competition consequence and decision.
-- **PASS:** Continuation decision follows Law 3 and the adopted, permitted modification/exception with traceable provenance.
+- **PASS:** Player-count evidence applies seven-player baseline after only express Law 3 exclusions, records qualifying category modification and deliberate departure, and separates no-resume from competition result/forfeit disposition.
 
 ### ABN-004 — External interference or safety incident
 - **Setup:** External agent, environment or safety incident interrupts match.
@@ -649,7 +649,7 @@ Do not hard-code these as universal constants in the Match Rules engine.
 - **Expected:** Choose temporary suspension or abandonment according to authority and competition rules.
 - **Forbidden:** AI inventing a competition result or treating external agent as a player.
 - **Telemetry:** Incident category, authority, decision path.
-- **PASS:** State and result disposition are traceable.
+- **PASS:** Interference/safety evidence, decision authority and competition disposition clause link to suspension/abandonment; every state/result change has one cause and auditable effective time.
 
 ### ABN-005 — Abandonment after match has ended
 - **Setup:** A post-match report or event is received after MatchCompleted/ResultFinalized.
@@ -659,7 +659,7 @@ Do not hard-code these as universal constants in the Match Rules engine.
 - **Expected:** Do not reopen or rewrite terminal state without an explicit authorized procedure.
 - **Forbidden:** Silent score/result mutation.
 - **Telemetry:** Terminal-state guard, late event, correction reference.
-- **PASS:** Terminal state is immutable absent authorized correction.
+- **PASS:** After terminal completion, later stale events cause no mutation; only authorized correction with reason, authority and lineage can alter terminal record.
 
 ### ABN-006 — Duplicate abandonment and replay
 - **Setup:** Same abandonment decision is delivered more than once or replayed.
@@ -669,7 +669,7 @@ Do not hard-code these as universal constants in the Match Rules engine.
 - **Expected:** One terminal transition and consistent result disposition.
 - **Forbidden:** Duplicate abandonment records with conflicting outcomes.
 - **Telemetry:** Deduplication, terminal-state snapshot, replay hash/reference.
-- **PASS:** Repeated delivery/replay does not create a second terminal result.
+- **PASS:** Repeated abandonment with same identity/replay leaves exactly one terminal result/transition; conflicting identities are surfaced, not silently merged.
 
 ## 11. Referee positioning and observation capability — RULE-016
 
@@ -683,7 +683,7 @@ Do not hard-code these as universal constants in the Match Rules engine.
 - **Expected:** Evidence can be acquired through an authorized channel.
 - **Forbidden:** Reading hidden World State directly.
 - **Telemetry:** Observer pose, channel, evidence provenance.
-- **PASS:** Decision inputs are explainable and permitted.
+- **PASS:** Evidence identifies referee observation sources, timestamps and authorized channels; no unobserved World State fact appears in decision provenance.
 
 ### REF-POS-002 — Referee sightline obstructed
 - **Setup:** Players or other objects occlude the incident.
@@ -693,7 +693,7 @@ Do not hard-code these as universal constants in the Match Rules engine.
 - **Expected:** Referee decision reflects available evidence; no omniscient certainty.
 - **Forbidden:** Automatically knowing the exact contact/foul because it exists in World State.
 - **Telemetry:** Occlusion, confidence/quality, evidence source.
-- **PASS:** Hidden facts do not leak into decision path.
+- **PASS:** Occluded fact is unavailable to decision path unless an authorized assistant/technology/communication channel supplies it; direct observation is distinguished from inference/unavailability.
 
 ### REF-POS-003 — Referee distance and viewing angle
 - **Setup:** Incident occurs at varying distance and angle.
@@ -713,7 +713,7 @@ Do not hard-code these as universal constants in the Match Rules engine.
 - **Expected:** Use only enabled and authorized officials; retain source identity and conflicting observations.
 - **Forbidden:** Treating all observers as interchangeable or merging contradictory evidence without trace.
 - **Telemetry:** Source, role, timestamp, conflict resolution.
-- **PASS:** Final decision can be traced to each contributing source.
+- **PASS:** Each official contribution records source identity, observation time, communicated content and authority; decision cites only received admissible contributions and preserves conflicts.
 
 ### REF-POS-005 — Technology-assisted evidence
 - **Setup:** Goal-line technology, VAR or other permitted technology is enabled by ruleset.
@@ -723,7 +723,7 @@ Do not hard-code these as universal constants in the Match Rules engine.
 - **Expected:** Technology is used only for enabled scope and does not exceed its authority.
 - **Forbidden:** Using a goal-line signal to decide an unrelated foul, or invoking VAR when disabled.
 - **Telemetry:** Technology capability, version, scope, evidence and decision link.
-- **PASS:** Evidence use respects configured scope and authority.
+- **PASS:** Technology evidence is accepted only when enabled and within authorized review scope; source, timing, availability and decision authority are recorded.
 
 ### REF-POS-006 — Conflicting or missing observer evidence
 - **Setup:** Referee and assistant/technology evidence conflict or one source is unavailable.
@@ -733,7 +733,7 @@ Do not hard-code these as universal constants in the Match Rules engine.
 - **Expected:** Apply approved evidence hierarchy/process; if none exists, retain uncertainty and flag dependency.
 - **Forbidden:** Arbitrary source priority or silent overwrite.
 - **Telemetry:** Conflict set, source validity, selected evidence, rationale.
-- **PASS:** Resolution is traceable and deterministic under the same evidence.
+- **PASS:** Missing/conflicting reports remain separately represented with provenance/uncertainty; resolution is reproducible from received evidence without hidden ground truth.
 
 ## 12. Advantage — RULE-006 supplementary acceptance
 
@@ -745,7 +745,7 @@ Do not hard-code these as universal constants in the Match Rules engine.
 - **Expected:** Apply the law-defined return-to-offence decision where appropriate.
 - **Forbidden:** Assuming any continuation means advantage succeeded.
 - **Telemetry:** Offence reference, advantage state transitions, restart.
-- **PASS:** Original offence is preserved and resolved once.
+- **PASS:** Offence candidate, advantage assessment, continuation and eventual sanction/restart share causal incident reference; no invented material-benefit condition and exactly one resolution.
 
 ### ADV-002 — Advantage materializes
 - **Setup:** Foul occurs and the team obtains a meaningful benefit.
@@ -755,7 +755,7 @@ Do not hard-code these as universal constants in the Match Rules engine.
 - **Expected:** Continue under the applicable law; do not return to the original offence without a lawful basis.
 - **Forbidden:** Automatically stopping play after a fixed arbitrary duration.
 - **Telemetry:** Materialization rationale and closure.
-- **PASS:** State reflects the lawful advantage outcome.
+- **PASS:** Evidence records offence, advantage decision, subsequent material benefit/lack and resulting state; final state follows applicable Law 5/12 branch without invented fixed duration.
 
 ### ADV-003 — New offence during advantage
 - **Setup:** A second offence occurs before the first advantage lifecycle resolves.
@@ -765,7 +765,7 @@ Do not hard-code these as universal constants in the Match Rules engine.
 - **Expected:** Resolve incidents in legally correct order and determine the appropriate sanction/restart.
 - **Forbidden:** Overwriting the first offence with the second without causal record.
 - **Telemetry:** Incident chain, ordering, final decision.
-- **PASS:** Both incidents remain traceable; one valid restart outcome.
+- **PASS:** Original and subsequent offences retain distinct identities/timestamps; correct priority/consequence applies and only the authorized final restart commits.
 
 ### ADV-004 — Advantage with disciplinary sanction
 - **Setup:** Offence warrants disciplinary action but advantage is applied.
@@ -775,7 +775,7 @@ Do not hard-code these as universal constants in the Match Rules engine.
 - **Expected:** Apply sanction timing under the relevant law.
 - **Forbidden:** Dropping the card because play continued.
 - **Telemetry:** Offence/card relation, timing and reason.
-- **PASS:** Sanction is neither lost nor duplicated.
+- **PASS:** Original misconduct and advantage remain linked; deferred sanction is issued at lawful opportunity exactly once and continuation does not erase its basis.
 
 ### ADV-005 — Advantage near period end
 - **Setup:** Advantage candidate occurs close to period end.
@@ -785,7 +785,7 @@ Do not hard-code these as universal constants in the Match Rules engine.
 - **Expected:** Apply both advantage and period-end law; no generic timer shortcut.
 - **Forbidden:** Ending period in a way that discards a legally required incident resolution.
 - **Telemetry:** Clock/advantage ordering and decision references.
-- **PASS:** Result is consistent with configured law and reproducible.
+- **PASS:** Period-end/advantage evidence identifies live advantage and resolving event; final result/period state follows active Law and replays from same evidence.
 
 ### ADV-006 — Duplicate advantage lifecycle event
 - **Setup:** AdvantagePlayed or AdvantageEnded is delivered twice.
@@ -795,7 +795,7 @@ Do not hard-code these as universal constants in the Match Rules engine.
 - **Expected:** One advantage state transition per logical transition.
 - **Forbidden:** Reopening a resolved advantage or awarding multiple restarts.
 - **Telemetry:** Event identity, prior/current state, dedupe result.
-- **PASS:** Lifecycle remains valid and terminal once.
+- **PASS:** Duplicate lifecycle messages retain one incident/decision identity and produce one terminal outcome; event order, restart and deferred sanction remain auditable.
 
 ## 13. VAR-specific acceptance supplement — RULE-015
 
