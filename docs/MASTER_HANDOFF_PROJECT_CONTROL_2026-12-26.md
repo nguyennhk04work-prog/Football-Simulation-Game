@@ -7057,3 +7057,20 @@ Run the isolated v0.5 draft schema + semantic test suite through an authorized P
 
 ### Next step
 Poll workflow run #52427054761. If it fails, inspect job logs and repair only the isolated validation branch/PR; do not merge. If it passes, record the limited v0.5 draft schema/semantic test evidence, while keeping DEF_01 domain status BLOCKED pending DOC-069 contract resolution.
+
+
+---
+
+## 242. Session 05 — DEF_01 isolated draft CI result (2026-12-29, UTC+7)
+
+**Status: CI PASS FOR ISOLATED V0.5 DRAFT FIXTURE/SEMANTIC SCOPE — PR STILL DRAFT/OPEN/NOT MERGED — DOMAIN BLOCKED.**
+
+- Isolated validation PR [#116](https://github.com/nguyennhk04work-prog/Football-Simulation-Game/pull/116), head `f1e470be1ad26e188b586cd8b9bb8298ae90f515`, ran GitHub Actions [#52427054761](https://github.com/nguyennhk04work-prog/Football-Simulation-Game/actions/runs/52427054761).
+- Workflow conclusion: **SUCCESS**.
+- Successful steps include Python compile, measurement-contract unit tests, 88-attribute registry structural validator, W1 schema and semantic tests, isolated v0.5 typed-draft scenario fixture test (including new DA-01..DA-05 repaired test), and all existing synthetic W1 fixture CLI validations included in the workflow.
+- This verifies the repaired fixtures against the isolated v0.5.0 draft schema and semantic harness on the PR head. It does not establish domain/empirical validity, production v0.4 CLI integration, score readiness, or permission to merge/promote.
+- PR #116 remains DRAFT / OPEN / NOT MERGED. No production schema, registry, scoring, OVR/G10 or runtime binding was changed.
+- DOC-076 updated with CI result; update commit `6a2927420d58c3c55e82d5ba208a4dd3a2469989`.
+
+### Next step
+Keep DEF_01 domain status BLOCKED. Continue DOC-069 contract gap review (actor-view evidence, cue taxonomy/onset, non-cue exposure, false-alarm/missed-cue adjudication, anti-hindsight). Do not merge PR #116 or promote draft fixtures without explicit owner approval.
