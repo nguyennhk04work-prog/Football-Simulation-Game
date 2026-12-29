@@ -156,6 +156,45 @@ void testCommandValidation() {
             {{1U, {{std::numeric_limits<double>::quiet_NaN(), 0.0}, {}, 0.0}}});
     }, "runtime validates commands even when no fixed substep is ready");
 }
+void testRuntimeKickAppliesOnceAndReleasesPossession() {
+    MatchState state = makeState();
+    state.ball.sphere.center = {0.5, 0.0, 0.11};
+    state.possession.playerId = state.players.front().id;
+    BallFootActionInput action{};
+    action.action.type = BallActionType::Kick;
+    action.action.strikeImpulse = {2.0, 0.0, 0.0};
+    action.action.ballMass = 1.0;
+    action.foot = {{0.0, 0.0, 0.11}, {0.0, 0.0, 0.11}, 0.5};
+    MatchRuntimeConfig config{};
+    config.possession.reacquisitionCooldownSeconds = 0.5;
+    const auto result = advanceMatch(state, 3.0 / 60.0, {{state.players.front().id, {}, action}}, config);
+    expect(result.ballActionEvents.size() == 1U, "one action is consumed once across multiple fixed substeps");
+    expect(result.ballActionEvents.front().action.applied, "kick applies on foot contact");
+    expect(!result.state.possession.playerId, "successful kick releases possession");
+    expect(result.state.possession.recentlyReleasedPlayerId == state.players.front().id, "kick records releasing player for cooldown");
+    expect(result.state.ball.velocity.x > 0.0, "kick updates authoritative ball velocity");
+}
+
+void testRuntimeMissedPassDoesNotReleasePossession() {
+    MatchState state = makeState();
+    state.ball.sphere.center = {0.5, 0.0, 0.11};
+    state.possession.playerId = state.players.front().id;
+    BallFootActionInput action{};
+    action.action.type = BallActionType::Pass;
+    action.action.strikeImpulse = {3.0, 0.0, 0.0};
+    action.action.ballMass = 1.0;
+    action.foot = {{5.0, 0.0, 0.11}, {5.0, 0.0, 0.11}, 0.1};
+    const auto result = advanceMatch(state, 1.0 / 60.0, {{state.players.front().id, {}, action}});
+    expect(result.ballActionEvents.size() == 1U && !result.ballActionEvents.front().action.applied, "missed pass is retained as rejected attempt");
+    expect(result.state.possession.playerId == state.players.front().id, "missed pass does not release possession");
+}
+
+void testRuntimeRejectsCompetingBallActions() {
+    const MatchState state = makeState();
+    BallFootActionInput action{};
+    throws([&] { (void)advanceMatch(state, 1.0 / 60.0, {{1U, {}, action}, {2U, {}, action}}); },
+           "runtime rejects multiple ball action requests in one advance");
+}
 }
 
 int main() {
@@ -169,6 +208,9 @@ int main() {
     testClockRejectsFixedStepThatCannotAdvanceRepresentableTime();
     testTinyPositiveBallInverseMassDoesNotOverflowPossessionSetup();
     testCommandValidation();
+    testRuntimeKickAppliesOnceAndReleasesPossession();
+    testRuntimeMissedPassDoesNotReleasePossession();
+    testRuntimeRejectsCompetingBallActions();
     if (failures != 0) { std::cerr << failures << " test assertion(s) failed\n"; return 1; }
     std::cout << "Match runtime: all tests passed\n";
     return 0;

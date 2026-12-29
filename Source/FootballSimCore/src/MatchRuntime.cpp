@@ -102,7 +102,7 @@ MatchAdvanceResult advanceMatch(
 
     // Keep command lookup in a compact, sorted buffer. A tree-based map allocates
     // one node per command and is unnecessary for the fixed 22-player roster.
-    std::vector<std::pair<std::uint64_t, MovementInput>> commandByPlayer;
+    std::vector<std::pair<std::uint64_t, MatchPlayerCommand>> commandByPlayer;
     commandByPlayer.reserve(commands.size());
     for (const auto& command : commands) {
         const auto& movement = command.movement;
@@ -113,7 +113,7 @@ MatchAdvanceResult advanceMatch(
             movement.brakingIntensity < 0.0 || movement.brakingIntensity > 1.0) {
             throw std::invalid_argument("player command contains invalid movement input");
         }
-        commandByPlayer.emplace_back(command.playerId, movement);
+        commandByPlayer.emplace_back(command.playerId, command);
     }
     std::sort(commandByPlayer.begin(), commandByPlayer.end(),
         [](const auto& lhs, const auto& rhs) { return lhs.first < rhs.first; });
@@ -122,14 +122,17 @@ MatchAdvanceResult advanceMatch(
             throw std::invalid_argument("duplicate player command");
         }
     }
-    for (const auto& [playerId, movement] : commandByPlayer) {
-        (void)movement;
+    std::size_t ballActionCount = 0U;
+    for (const auto& [playerId, command] : commandByPlayer) {
+        if (command.ballAction) ++ballActionCount;
         const bool exists = std::any_of(initialState.players.begin(), initialState.players.end(),
             [playerId](const MatchPlayerState& player) { return player.id == playerId; });
         if (!exists) {
             throw std::invalid_argument("command references an unknown player");
         }
     }
+
+    if (ballActionCount > 1U) throw std::invalid_argument("only one ball action may be requested per advance");
 
     MatchAdvanceResult result{};
     result.state = initialState;
@@ -147,6 +150,7 @@ MatchAdvanceResult advanceMatch(
     worldPlayers.reserve(result.state.players.size());
     controlPlayers.reserve(result.state.players.size());
 
+    bool ballActionConsumed = false;
     while (result.state.accumulatedSeconds >= config.fixedStepSeconds &&
            result.substepsExecuted < config.maxSubstepsPerAdvance) {
         proposedMotion.clear();
@@ -157,7 +161,7 @@ MatchAdvanceResult advanceMatch(
             const auto command = std::lower_bound(commandByPlayer.begin(), commandByPlayer.end(), player.id,
                 [](const auto& entry, std::uint64_t id) { return entry.first < id; });
             const MovementInput movement = command == commandByPlayer.end() || command->first != player.id
-                ? MovementInput{} : command->second;
+                ? MovementInput{} : command->second.movement;
             const PlayerMotionSimulator simulator(player.movement);
             const PlayerMotionState proposed = simulator.step(
                 player.motion, movement, config.fixedStepSeconds);
@@ -172,6 +176,29 @@ MatchAdvanceResult advanceMatch(
                 {{proposed.velocity.x, proposed.velocity.y, 0.0}, player.inverseMass},
                 {static_cast<std::uint32_t>(1U << player.teamId), 0xFFFFFFFFU}
             });
+        }
+
+        bool releaseRequestedThisStep = false;
+        if (!ballActionConsumed) {
+            const auto actionCommand = std::find_if(commandByPlayer.begin(), commandByPlayer.end(),
+                [](const auto& entry) { return entry.second.ballAction.has_value(); });
+            if (actionCommand != commandByPlayer.end()) {
+                ballActionConsumed = true;
+                const auto playerIt = std::find_if(result.state.players.begin(), result.state.players.end(),
+                    [&](const MatchPlayerState& player) { return player.id == actionCommand->first; });
+                const auto playerIndex = static_cast<std::size_t>(std::distance(result.state.players.begin(), playerIt));
+                BallFootActionInput actionInput = *actionCommand->second.ballAction;
+                actionInput.action.ball = {result.state.ball.sphere.center, result.state.ball.velocity};
+                actionInput.action.playerVelocity = {proposedMotion[playerIndex].velocity.x, proposedMotion[playerIndex].velocity.y, 0.0};
+                actionInput.ballRadius = result.state.ball.sphere.radius;
+                const BallFootActionResult action = applyBallFootAction(actionInput);
+                result.ballActionEvents.push_back(action);
+                if (action.contact && action.action.applied) {
+                    result.state.ball.sphere.center = action.action.ball.position;
+                    result.state.ball.velocity = action.action.ball.velocity;
+                    releaseRequestedThisStep = action.action.type == BallActionType::Kick || action.action.type == BallActionType::Pass;
+                }
+            }
         }
 
         WorldStepInput worldInput{};
@@ -236,7 +263,7 @@ MatchAdvanceResult advanceMatch(
             controlPlayers,
             possessionConfig,
             result.state.timeSeconds + config.fixedStepSeconds,
-            false
+            releaseRequestedThisStep
         });
         result.state.possession = possession.state;
         result.state.ball.velocity = possession.ballVelocity;
