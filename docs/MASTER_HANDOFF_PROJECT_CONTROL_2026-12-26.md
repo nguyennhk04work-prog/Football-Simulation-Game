@@ -8404,3 +8404,13 @@ The following PRs were merged only into their declared intermediate feature bran
 - PR #177 registered DOC-129, updated DOC-009 catalog to v1.5.51 and linked the audit from README. Exact PR head `cf2179eb666d2dcaafe730aa9261a68dba65d076` was verified clean and squash-merged to `main` as **a918a9c1997633831a87ad3ab4fa986cb19b671f**.
 - PR #53 was closed **unmerged** on 2026-12-29. Its original DOC-095 identifier was not reused because DOC-095 already belongs to the artwork policy document on current main. No history rewrite was performed.
 - Numerical foundation remains a limited exact representation/arithmetic/encoding subset, not full IEEE-754 certification or broad runtime adoption. Unreal HOLD remains absolute; Career remains DEFERRED.
+
+
+## 308. Residual PR portfolio: approval and acceptance gates (2026-12-29)
+
+- PR #2 (interval/CCD foundation), PR #7 (DOC-093 certified CCD implementation) and stacked descendants #99–#113 remain DRAFT/unmerged. Current main DOC-093 remains PROPOSAL — awaiting Project Owner approval; QLDA-002 contains no approved DEC-093 entry. Wording on a non-main branch claiming “approved for implementation” is not an authoritative decision. Project-control comments were added to #2 and #7 to preserve this gate. No interval-authoritative WorldStep code is promoted to main by this audit.
+- PR #56 (artwork real-photo mask benchmark V4) remains DRAFT/unmerged. Its exact head has no associated PR-triggered workflow run in the current evidence. It includes candidate photo binaries and automation that can write commits back to its feature branch; identity, rights, candidate status, workflow permissions and real-photo QA must be reviewed before selective integration. Candidate assets do not become approved/production artwork by CI or merge alone.
+- PR #61 and PR #95 contain Unreal project/source/config or Unreal integration files. They remain under the absolute Unreal technical HOLD. No Unreal source/project/config changes, builds, Play sessions or runtime tests are authorized.
+- PR #97 (DOC-118 MyClub Offline currency) and #98 (DOC-119 Reward Framework) remain DRAFT proposals. DEC-029's approved game-mode scope does not approve economy rules, reward amounts, currencies, pacing or sinks/sources.
+- PR #36 is a stale docs-only handoff stack on `feature/match-simulation-tick`, without exact-head CI. It is not merged into main; unique historical material should only be migrated if a concrete gap in the current Master Handoff is demonstrated.
+- These are deliberate holds, not completed work. Re-evaluate only against the current main decision register, current branch heads, dependency graph and exact-head validation. Career remains DEFERRED; Unreal HOLD remains absolute.
