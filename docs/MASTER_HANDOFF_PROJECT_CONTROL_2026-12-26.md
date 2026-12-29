@@ -7936,3 +7936,35 @@ Posted Session 01 semantic integration comment **8178013175**.
 - Unreal technical HOLD remains active; Career remains deferred.
 
 **Result:** Both Issues now have substantive, source-linked Session 01 integration responses in GitHub. Outstanding work is clearly assigned to Session 02/03 for #114 and Session 05/03 for #115; neither issue is falsely represented as closed.
+
+
+## 284. SESSION 01 — COMPLETE GITHUB PR BACKLOG INVENTORY AND TRIAGE (2026-12-29, UTC+7)
+
+**Report:** [SESSION_01_GITHUB_PR_BACKLOG_INVENTORY_AND_TRIAGE_2026-12-29.md](SESSION_01_GITHUB_PR_BACKLOG_INVENTORY_AND_TRIAGE_2026-12-29.md)  
+**Report commit:** `d74078785e660244dc5fca43c862423cfe6a70ae`  
+**Scope:** Direct GitHub REST inventory of all paginated PRs, selected PR metadata/file lists, and dependency branch comparisons.
+
+### 284.1 Verified inventory
+- 128 unique PRs across two API pages; 126 OPEN, 2 CLOSED, 0 MERGED.
+- 125 OPEN Draft and 1 OPEN non-Draft (#32).
+- 31 OPEN PRs target `main`; 95 target non-`main` branches.
+- Closed unmerged predecessors: #117 and #128.
+- Counts are a 2026-12-29 point-in-time snapshot; refresh before future mutations.
+
+### 284.2 Main triage findings
+- #112 is the active Project Control documentation branch (348 ahead / 3 behind current `main`, DIVERGED); preserve it as the current Master Handoff surface.
+- #32 is the only non-Draft OPEN PR but is stale (16 ahead / 131 behind `main`, DIVERGED, GitHub mergeable=false); it is not merge-ready and requires content-level supersession review.
+- #127 (Session 02) and #131 (Session 04) are one-file report handoffs, each 1 ahead / 0 behind `main`.
+- #125 is a narrow Session 05 source+test PR (5 commits / 2 files), 5 ahead / 0 behind `main`; this does not imply full artwork acceptance.
+- #129 (Session 07) is 1 ahead / 43 behind its Project Control base and needs ancestry reconciliation; #128 is its closed predecessor.
+- UFDIS #67–#93 is a sequential 27-PR stack; #93 exact-head scoped CI evidence does not close RB-01 backup/restore, RB-02 migration/rollback or RB-03 RBAC blockers.
+- #94 remains candidate-only identity crosswalk validation.
+- #116–#126/#130 are an artwork/data safety family; ART-FS-01..08 remain NOT_RUN and catalog↔rendition/rights/approval boundaries remain unresolved.
+- #2–#31, #35–#52, #61 and #95–#113 form nested physics, perception/decision/action, runtime and CCD/WorldStep stacks. #61 is 155 ahead / 15 behind `main`; #95 is 69 ahead / 0 behind #61. Unreal HOLD prohibits runtime work or merge progression.
+- #96–#98 remain product/economy/game-mode proposals, not automatically approved policy.
+
+### 284.3 Processing order
+Preserve #112; continue Session 01 cross-domain integration; reconcile Session 05 artwork PR family; keep UFDIS as a sequential stack pending operational blockers; keep #94 candidate-only; freeze runtime/physics/AI stacks under Unreal HOLD; review #96–#98 for decision status; then perform exact successor/overlap review of legacy PRs before recommending any closure.
+
+### 284.4 Change boundary
+A new inventory report was committed to the Project Control branch. No PR was merged, closed, retargeted, approved, assigned or converted from Draft. No source, schema, workflow, tests, `main`, Unreal files or runtime state were changed; no tests/CI were run. This is metadata/dependency triage, not implementation or acceptance.
