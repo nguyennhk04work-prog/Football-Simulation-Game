@@ -1,0 +1,7 @@
+{
+  "name": "football-simulation-game",
+  "version": "1.0.0",
+  "dependencies": [
+    "boost-multiprecision"
+  ]
+}
