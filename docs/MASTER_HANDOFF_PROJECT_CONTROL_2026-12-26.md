@@ -8010,3 +8010,34 @@ A new inventory report was committed to the Project Control branch. No PR was me
 - PR #132 carries forward the already-merged #119 explicit season-profile/card-variant mapping and revision arguments while adding immutable source-byte decode/checksum, source-output collision rejection and exclusive sidecar creation.
 - PR #126 was closed as superseded; closing comment `8178400593`. No duplicate sidecar writer change remains open.
 - PR #132 is no longer pending; §285.2's queued state is superseded by this verified result.
+
+
+## 286. SESSION 01 — OWNER-DELEGATED ISSUE RESOLUTION AND ADDITIONAL PR INTEGRATION (2026-12-29, UTC+7)
+
+**Authority:** Project Owner explicitly delegated cross-session integration and execution to Session 01 and clarified that Session 01 must not wait for specialist sessions to respond. This section records Session 01's binding integration decisions and actual GitHub state changes. It does not claim specialist authorship or silently alter pre-existing approved DEC/DOC.
+
+### 286.1 Issue #114 — closed by integrated architecture contract
+- Posted resolution comment `8178440457` and closed Issue #114 as COMPLETED.
+- Established integration baseline: authoritative MatchState/timeline belongs to match runtime; referee/rules owns adjudication and official disposition; agents own private AgentKnowledge/intent/decision; Presentation is read-only; UFDIS owns external evidence assessment/provenance/publication; PSCIS owns canonical player/card-domain records.
+- Fixed event taxonomy boundaries (SimulationEvent, MatchDomainEvent, TelemetryEvent, PresentationEvent), authoritative per-match sequence/tick vs wall-clock metadata, duplicate/conflicting event identity behavior, replay pinned-input boundary, lifecycle distinctions (MatchCompleted vs MatchResultFinalized vs career application vs save commit), limited-information AI, and read-only presentation failure isolation.
+- Exact serialization, transport, tick rate, retention and performance budgets remain implementation specification; they are not blockers to this logical integration issue. Existing approved DEC/DOC remain controlling if any conflict appears.
+
+### 286.2 Issue #115 — closed by integrated Player DNA consumption contract
+- Posted resolution comment `8178444500` and closed Issue #115 as COMPLETED.
+- Defined stage boundaries: Perception uses only agent-available observations; Situation Assessment interprets agent-known context; Decision combines Manager Tactics, Player DNA/capability and agent-known situation as separate inputs; Action Execution constrains execution quality; authoritative simulation/referee resolves outcomes.
+- Preserved nine approved Player DNA top-level groups without inventing child fields/scales/weights/formulas; preserved Missing/Null/Unknown/Zero distinctions, contextual DEC-020 specialties and DOC-059 §6 Option C for TECH_02/BALL_01; disallowed hidden-state leakage and double-counting.
+- Child attribute registry and numeric runtime values remain governed by their existing standardization/approval process; not required to close the integration boundary.
+
+### 286.3 Additional PR integrations
+- **PR #123** merged to `main`: `ae37d3a54c75b3c2e713af7446f4f6a7b030a182`; exact-head Card Seasons Artwork Validation run `52461141518` SUCCESS. Adds exclusive image/sidecar creation, candidate rerun preservation, per-run reports and batch collision safety.
+- **PR #122** merged to `main`: `6f87fb80d3a837d1e4f28075912ab65dc7661fd3`; exact-head run `52461277577` SUCCESS. Adds malformed batch-target handling, per-target failure isolation, atomic manager metadata update and unique report publication.
+- **PR #124** merged to `main`: `62f49a8fa23362c00af0f904acb10a83bc70fa10`; exact-head run `52465573354` SUCCESS. Adds no-overwrite/source-output separation, staged publication and explicit format validation for contextual crops/cutouts.
+- **PR #94** merged into its intended parent branch `data/season-catalog-completion-v1-20261224` (not main): `4ce45788681548d69f23db825b9d6ea6898cdf94`; exact-head Card Seasons workflow `51750433965` SUCCESS. Adds structural validation of provider-native candidate crosswalk while preserving candidate-only status and blank internal canonical IDs. Parent PR #66 remains a stacked Draft integration to its own parent; no canonical identity adjudication is implied.
+- **PR #116** was found to be mergeable only before subsequent main changes; after artwork merges, its base became stale. Session 01 recreated its exact six-file synthetic DEF_01 v0.5 draft-fixture change on current main as **PR #133**, branch `session01/def01-fixtures-current-main-20261229`, head `89104d5cf24aeb494ca9bfc7b26b15b1f16e56a0`. Workflow `52475688631` (AUD-002 Measurement Contract Tests) was IN_PROGRESS at last check. Do not merge or close #116 until #133 exact-head CI is SUCCESS and #133 is merged; then close #116 as superseded.
+- #122, #123 and #124 were verified closed/merged after execution. #133 remains open pending exact-head CI.
+
+### 286.4 Current boundary
+- Issues #114 and #115 are CLOSED/COMPLETED with explicit Session 01 integration decisions.
+- No specialist-session response is a prerequisite for the decisions above.
+- No Unreal build, Play, runtime, source project or configuration work was performed; Unreal technical HOLD remains active. Career remains deferred.
+- CI success proves only the scoped automated checks on each exact PR head; it does not prove source truth, human artwork approval, rights clearance, canonical identity, operational recovery, legal eligibility or Unreal acceptance.
