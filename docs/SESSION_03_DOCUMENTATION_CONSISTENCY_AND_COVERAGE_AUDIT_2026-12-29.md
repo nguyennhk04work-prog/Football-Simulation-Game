@@ -294,3 +294,71 @@ Status legend:
 
 This does **not** mean 36 scenarios are defective or unusable. It means their current authored form is a scenario-level test design, not yet a fully instantiated assertion record. The next independent improvement is to instantiate §6A assertion records for the highest-value cases using only logical observations already named in the documents, while leaving physical field paths and owner-specific semantics UNRESOLVED. No scenario is promoted to PASS or ACCEPTED.
 
+
+
+## 8H. AI Perception and Team AI assertion observability audit
+
+A static review applied the §6A completeness gate to PER-001..012, TEAM-001..010 and INT-AI-001..008 in S03-DOC-001.
+
+### PER-001..012
+
+| Scenario | Existing strengths | Remaining assertion gap |
+|---|---|---|
+| PER-001 Occluded opponent | Setup, Agent Knowledge, forbidden input, expected behavior, explicit fail and evidence | Define positive PASS observation and exact observer-scoped input snapshot reference; harness ground truth remains separate. |
+| PER-002 Scan before receiving | Scan opportunity, expected belief update, explicit fail and evidence | Distinguish scan-capable visible evidence from no-opportunity case; define PASS/FAIL using before/after observation/belief evidence, not numeric scan tuning. |
+| PER-003 Insufficient time to scan | Time-pressure setup, allowed knowledge, alternatives, explicit fail/evidence | Define PASS alternatives and observable proof that no meaningful scan opportunity existed; do not set time threshold here. |
+| PER-004 Body orientation | Orientation/visibility constraints, expected response, explicit fail/evidence | Define the approved visibility evidence source and positive PASS condition; turn-cost parameters remain prototype-owned. |
+| PER-005 Memory after losing sight | Last-known position, timestamp/uncertainty, explicit fail/evidence | Define freshness/expiry observation and PASS scope without inventing decay duration; Session 02 memory/clock contract remains needed. |
+| PER-006 Valid teammate information | Sender-attributed/time-stamped report, expected bounded use, explicit fail/evidence | Define authorization/delivery observation and PASS boundary; communication contract remains Session 02-owned. |
+| PER-007 Stale teammate information | Source/delivery time, movement truth isolated to harness, explicit fail/evidence | Define stale classification and acceptable response oracle without numeric age cutoff; Session 02 contract/prototype policy. |
+| PER-008 Movement prediction uncertainty | Separates observed history, prediction and actual harness outcome | Define PASS when prediction is explicitly uncertain and not relabelled as observation; no numeric confidence threshold. |
+| PER-009 Time pressure and latency | Stage latency, input cutoff, request/execution trace, explicit fail | Define legal causal ordering evidence and PASS latency attribution; authoritative clock/replay semantics await Session 02. |
+| PER-010 Player DNA capability change | Controlled pair and stage mapping intent; explicit fail/evidence | PASS cannot assert a real attribute-stage mapping until Session 05 approves it; abstract capability fixture only. |
+| PER-011 Manager Tactics change | Controlled pair, tactic version, expected role/priority separation, explicit fail | Define observable unchanged execution-capability dimensions and positive PASS comparison; tactic application contract remains open. |
+| PER-012 Reproducibility | Inputs/build/seed/trace evidence, explicit fail | PASS must name the supported replay guarantee and comparison scope; Session 02 contract required. |
+
+**PER finding:** 12/12 have relatively strong scenario-level structure including explicit failure language and evidence categories. They are **PARTIAL**, not §6A-complete, because most lack separate PASS/BLOCKED/INCONCLUSIVE conditions, stable observation pointers and authority/dependency status per assertion.
+
+### TEAM-001..010
+
+| Scenario | Current authored coverage | Main gap |
+|---|---|---|
+| TEAM-001 Build-up under pressing | Qualitative expected behavior and local-knowledge boundary | No scenario-local setup, explicit FAIL/PASS, telemetry/evidence list or fixture oracle. |
+| TEAM-002 Support angle | Geometry/availability and request-vs-movement distinction | No concrete evidence pointer or explicit FAIL/BLOCKED conditions. |
+| TEAM-003 Pressing structure | Intent vs execution and no forced synchronization | No participant-level setup, execution evidence or positive/negative verdict rule. |
+| TEAM-004 Defensive line coordination | Individual constraints and command-vs-completion distinction | No observable per-player state delta or protected-state oracle. |
+| TEAM-005 Cover and handover | Responsibility gap/double-coverage risk | No explicit communication/ownership trace or PASS/FAIL criteria. |
+| TEAM-006 Transition after loss | Local perception/communication timing | No loss-notification evidence or per-agent decision cutoff oracle. |
+| TEAM-007 Counterattack | Visible space, teammate runs and hidden defender restriction | No scenario-specific observation provenance or outcome/evidence criteria. |
+| TEAM-008 Goalkeeper-defense coordination | Keeper local knowledge and permitted communication | No sender/receiver evidence or goalkeeper decision/execution oracle. |
+| TEAM-009 Loose ball and contested possession | Nearness distinct from possession; unresolved control allowed | No explicit control evidence, before/after state or FAIL criteria. |
+| TEAM-010 Tactical instruction change | Effective point and recipient/application path; no retroactive mutation | No instruction delivery/application trace or PASS/FAIL criteria. |
+
+**TEAM finding:** 10/10 are compact qualitative behavior statements, not fully instantiated scenarios. They require setup/Agent Knowledge, stimulus sequence, expected and forbidden outcomes, evidence/telemetry, and explicit verdict conditions before §6A completion.
+
+### INT-AI-001..008
+
+| Test | Existing intent | Main gap |
+|---|---|---|
+| INT-AI-001 Hidden World State injection | Forbidden-field injection and decision-context isolation | Add exact injected field category, agent input observation and FAIL/PASS oracle; no real field schema assumed. |
+| INT-AI-002 Stale-memory contradiction | New direct observation supersedes old memory with provenance | Add controlled before/after knowledge snapshot and source-time comparison. |
+| INT-AI-003 Conflicting teammate reports | Preserve sender/time/source; no ground-truth shortcut | Add report fixtures, receiver uncertainty observation and resolution oracle. |
+| INT-AI-004 Action request without execution | No completed-action event without execution | Add request/accept/reject/execution evidence and explicit absence/presence oracle for completion. |
+| INT-AI-005 Team coordination partial failure | Missed/non-executed request reflected in team state | Add per-agent receipt/execution trace and protected teammate state. |
+| INT-AI-006 Referee evidence isolation | Referee-only evidence excluded from player Agent Knowledge | Add separate referee/player snapshots and explicit non-interference assertion. |
+| INT-AI-007 Replay with communication | Sender/delivery/receiver sequence replay | Add declared replay scope, message lineage and divergence verdict. |
+| INT-AI-008 Duplicate observation/event | Duplicate does not create repeated observation or mutation | Separate duplicate observation from duplicate committed effect and identify both evidence points. |
+
+**INT-AI finding:** 8/8 have a testable intent but are currently one-line integrity assertions without complete fixture, evidence and verdict records.
+
+### Aggregate result
+
+- PER scenarios reviewed: **12/12 — PARTIAL**.
+- TEAM scenarios reviewed: **10/10 — qualitative only / incomplete record**.
+- INT-AI tests reviewed: **8/8 — intent defined / incomplete record**.
+- Total reviewed: **30/30**.
+- No scenario is promoted to PASS, IMPLEMENTED or ACCEPTED.
+- No scan rate, visibility range, memory decay, confidence cutoff, decision weight, latency threshold or DNA child-field mapping was introduced.
+
+Recommended independent next step: expand TEAM-001..010 and INT-AI-001..008 into complete logical fixture/assertion records, then instantiate the §6A PASS/FAIL/BLOCKED/INCONCLUSIVE gate for PER cases. Session 02/05 and prototype-dependent semantics remain explicitly unresolved.
+
