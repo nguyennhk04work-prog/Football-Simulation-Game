@@ -121,8 +121,6 @@ add_executable(exact_dyadic_tests
     Tests/FootballSimCore/ExactDyadicTests.cpp
 )
 target_link_libraries(exact_dyadic_tests PRIVATE football_sim_core)
-# Boost.Multiprecision is header-only; expose the manifest-installed vcpkg headers
-# directly to this test target on Windows, where no imported Boost target is linked.
 if(DEFINED VCPKG_INSTALLED_DIR AND DEFINED VCPKG_TARGET_TRIPLET)
     target_include_directories(exact_dyadic_tests PRIVATE
         "${VCPKG_INSTALLED_DIR}/${VCPKG_TARGET_TRIPLET}/include"
