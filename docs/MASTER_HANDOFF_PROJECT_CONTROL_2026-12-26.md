@@ -6585,3 +6585,36 @@ This checklist operationalizes DOC-058 findings for a controlled future revision
 The TECH_02/BALL_01 owner decision is already recorded as Option C in DOC-059. The remaining work is to revise DOC-057's candidate operational protocols against this checklist, then re-review against the exact authoritative V2.2 workbook binary. The binary was not present in the audited documentation branch; obtain it before claiming source-level workbook verification.
 
 No canonical domain document, source workbook, registry, validator implementation, code, PR state or runtime state was changed by this checklist.
+
+
+
+---
+
+## 233. Session 05 — authoritative AUD-002 V2.2 workbook received and independently inspected (2026-12-29, UTC+7)
+
+**Status: SOURCE WORKBOOK RECEIVED / FILE OPENED AND STRUCTURALLY INSPECTED / 88-ROW ID CROSSWALK VERIFIED / PHY_02 AND ATTACK_04 V2.2 MEASUREMENT CONTENT CONFIRMED / EMPIRICAL VALIDATION STILL NOT RUN.**
+
+The project owner supplied the authoritative workbook in the current project source:
+- File: `Bo_danh_muc_nen_tang_game_bong_da_v2_2_AUD002_sua_PHY02_ATTACK04.xlsx`
+- SHA-256: `1019c106911a4da24a16c8d3c5c2b6855e6d99d40995168d198d1d278e88b224`
+- Size: 200,216 bytes.
+- Opened successfully; 39 worksheets were detected.
+
+### Direct workbook inspection
+1. Sheet `00_HUONG_DAN` explicitly identifies AUD-002 V2.2 and says the PHY_02 / ATTACK_04 measurement matrix edits are limited to measured quantities, calculation methods and control variables; IDs, definitions, data class, value direction, OVR/G10 and runtime gates remain unchanged.
+2. Sheet `27_AUD002_DO_LUONG` contains the two corrected rows:
+   - `ATTR_PHY_02 — Tốc độ tối đa`: primary measure is peak running velocity (m/s) in a pre-registered stable tracking window. Time/distance to peak are secondary descriptors. The protocol separates the 0–10 m split assigned to acceleration (`ATTR_PHY_01`), controls runway/start velocity/equipment/surface/environment/load/ball/tracking quality, and treats insufficient runway or tracking dropout as INVALID/NOT_ASSESSED rather than low speed.
+   - `ATTR_ATTACK_04 — Canh thời điểm chạy chỗ`: primary measure is absolute timing offset from a pre-registered advantageous start window (direction is LOWER_IS_BETTER for the absolute offset); signed early/late timing and outcome classes are retained. The protocol records passer readiness, receiver run onset, ball release, defensive line/offside state and distinguishes early/offside, late, synchronized, blocked lane, unavailable pass and delivery error despite valid timing. It does not score solely by goal outcome.
+3. The source dictionary (sheet 04) contains 88 attribute IDs; mapping sheet 36 contains 88 unique IDs. Direct set comparison returned zero missing IDs and zero extra IDs.
+4. Sheet 38's own integrity summary reports 88 source attributes, 88 mapping IDs, unique IDs and zero source/mapping symmetric difference. This is a workbook structural check, not an independent empirical validation.
+
+### Important limits and metadata issue
+- Workbook sheet 38 explicitly reports empirical mapping validation 0/88, physical schema/DDL implementation 0, and runtime bindings enabled 0. Runtime binding remains proposed/locked.
+- Sheet 29 keeps measurement/telemetry at “created proposal — not tested”, source/provenance and reliability/calibration/ablation gates uncompleted.
+- A metadata inconsistency remains: sheet 00 row 13 and sheet 17 still display AUD-002 V1.8 review labels, while sheet 00 row 18 explicitly records V2.2 and sheets 27–38 contain later schema/mapping additions. Preserve this as a controlled metadata reconciliation item; do not silently rewrite workbook metadata.
+- The workbook's V2.2 PHY_02 and ATTACK_04 contents are now independently verified from the supplied binary. This does not retroactively make DOC-057 candidate protocols approved or empirically validated.
+
+### Next Session 05 action
+Reconcile DOC-057 candidate W1 protocols against the actual V2.2 workbook, explicitly exclude the two corrected rows from the unresolved source-mismatch queue, retain DOC-058 blockers/clarifications and DOC-059 Option C, then prepare a proposed controlled revision for domain review. Do not promote candidates to approved measurement contracts, validators, score anchors, OVR/G10 weights, DDL or runtime bindings without separate evidence and approval.
+
+No workbook content, canonical domain document, registry, validator, code, PR or runtime state was changed by this inspection.
