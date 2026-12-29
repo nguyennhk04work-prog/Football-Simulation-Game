@@ -87,7 +87,7 @@ def write_catalog(catalog, asset_root, output_path):
     temporary = None
     try:
         with tempfile.NamedTemporaryFile(
-            dir=destination.parent, prefix=f".{destination.name}.", suffix=".tmp",
+            mode="w", encoding="utf-8", dir=destination.parent, prefix=f".{destination.name}.", suffix=".tmp",
             delete=False,
         ) as stream:
             temporary = Path(stream.name)
