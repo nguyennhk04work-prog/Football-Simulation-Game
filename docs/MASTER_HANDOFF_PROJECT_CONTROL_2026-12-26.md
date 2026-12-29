@@ -6546,3 +6546,42 @@ Audited branch `docs/project-control-master-handoff-20261226` and fetched back t
 5. Preserve DOC-059 Option C and all OVR/G10/runtime-binding locks. No DDL, production DB, scoring, gameplay binding, code or Unreal work is authorized by this audit.
 
 No canonical domain document, workbook, validator implementation, branch history, PR state, or runtime state was changed by this audit.
+
+
+
+---
+
+## 232. Session 05 — DOC-058 W1 remediation checklist (2026-12-29, UTC+7)
+
+**Status: REMEDIATION CHECKLIST PREPARED / ALL ITEMS PROPOSED OR BLOCKED / NO SOURCE DEFINITIONS, WORKBOOK, REGISTRY OR VALIDATORS MODIFIED.**
+
+This checklist operationalizes DOC-058 findings for a controlled future revision of DOC-057. It does not approve any measurement or create formal measure IDs.
+
+| Attribute | Status | Required remediation before contract acceptance |
+|---|---|---|
+| ATTR_TECH_02 | BLOCKED — critical ownership overlap with BALL_01 | Preserve source wording/IDs. Obtain explicit construct ownership decision jointly considering BALL_01 and BALL_02. Do not use DOC-057's cleanliness-vs-useful-outcome split as approved. Controlled tests may predeclare target regions; match telemetry must not infer hidden intent. |
+| ATTR_TECH_08 | PROPOSED — material gap | Separate passer-controlled release speed/vector/trajectory from arrival-window compatibility. Condition the latter on receiver run and defender state; do not classify every interception as pass-execution failure. |
+| ATTR_TECH_09 | PROPOSED — material gap | Add ball spin/curve and delivery strata (open play, set piece, cut-back). Separate delivery geometry from receiver/defender/keeper contest outcomes. |
+| ATTR_TECH_11 | PROPOSED — material gap | Separate controlled tests with predeclared target from ordinary match observations. Record contact/release state; do not infer intended target from goal/save outcome. Keep shot choice, block and goalkeeper response separate. |
+| ATTR_ATTACK_02 | PROPOSED — material gap | Define individual contribution via a versioned annotation rubric or matched counterfactual. Include support, decoy/pinning and structure-preservation behaviors; raw distance alone is not utility. |
+| ATTR_ATTACK_05 | PROPOSED — material gap | Separate detection/selection from post-commitment movement quality, path, corridor entry and occupation before closure. Preserve boundaries with ATTACK_01, ATTACK_02 and ATTACK_04. |
+| ATTR_GK_03 | PROPOSED — material gap | Define catchable-ball/task envelope independently of outcome and keeper ability. Record uncertainty and initial keeper state; separate catch, punch-appropriate, non-catchable and ambiguous trials. Evaluate handling only among eligible catch attempts. |
+| ATTR_TECH_03 | PROPOSED — protocol clarification | Define controllability envelope, touch cadence/sequence, deliberate release/pass, opponent challenge, route width/speed and sequence-level sampling unit. |
+| ATTR_PHY_03 | PROPOSED — protocol clarification | Define stabilization as an observable threshold/tolerance sustained for a fixed duration; keep reactive cue latency separate from preplanned change-of-direction execution. |
+| ATTR_DEF_01 | PROPOSED — protocol clarification | Define actor-visible cue taxonomy, visibility/occlusion, cue onset, reproducible threat labels and false-alarm denominator. Never label using unavailable cues or future outcomes. |
+| ATTR_ATTACK_01 | NO BLOCKING CONTRADICTION FOUND IN DOC-058; NOT ACCEPTED | Retain role/instruction-aware annotation rubric, feasible-position set and sampling snapshots; do not judge solely by eventual pass/goal. |
+| ATTR_TECH_04 | NO BLOCKING CONTRADICTION FOUND IN DOC-058; NOT ACCEPTED | Version defender-active/reachability, bypass and retained-control horizon, and outcome taxonomy. Separate attempt selection from execution. |
+| ATTR_BALL_03 | NO BLOCKING CONTRADICTION FOUND IN DOC-058; NOT ACCEPTED | Define pressure onset/sector/intensity and opponent reach/strength controls; separate shielding from close control, strength, balance and take-on. |
+
+### Cross-cutting acceptance requirements
+- Define eligible opportunities independently of player success; report numerator, denominator, exclusions and censoring. No opportunity is NOT_ASSESSED, not zero.
+- Separate controlled-test ground truth from ordinary match telemetry. Do not infer hidden intended targets, optimal options or team-space contribution without explicit intent telemetry, matched counterfactual or reviewed annotation.
+- Preserve raw observations, actor intent/inference, execution and team outcome as distinct data.
+- Specify task-specific controls, actor-visible information, role/instruction, tracking validity, protocol version, uncertainty and missingness.
+- Keep DOC-057 candidate status until a domain review and source crosswalk are complete. No formal measure IDs, validators, 0–99 anchors, OVR/G10 or runtime binding are authorized by this checklist.
+- TECH_02/BALL_01 remain governed by DOC-059 Option C: unchanged source rows/IDs, no independent scoring pending discriminant and incremental-validity/ablation evidence.
+
+### Immediate next dependency
+The TECH_02/BALL_01 owner decision is already recorded as Option C in DOC-059. The remaining work is to revise DOC-057's candidate operational protocols against this checklist, then re-review against the exact authoritative V2.2 workbook binary. The binary was not present in the audited documentation branch; obtain it before claiming source-level workbook verification.
+
+No canonical domain document, source workbook, registry, validator implementation, code, PR state or runtime state was changed by this checklist.
