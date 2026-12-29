@@ -7331,3 +7331,13 @@ Obtain owner decisions D1–D10. Only after the field dictionary/state truth tab
 - PR #122 updated head: `b60a2204f3b277618829b04e214d0c8d4634f847`; OPEN / DRAFT / NOT MERGED.
 - Latest-head Card Seasons Artwork Validation runs #52452399604 and #52452395685 completed **SUCCESS** on exact head `b60a2204f3b277618829b04e214d0c8d4634f847`.
 - Scope remains batch input/report handling only; no ranking, identity, rights, approval, schema, PSCIS, runtime or Unreal changes.
+
+
+## 258. SESSION 05 — CATALOG MALFORMED METADATA FAIL-CLOSED (2026-12-29)
+
+- Extended existing PR #120 after reviewing the catalog resolver's trust boundary. Metadata fields are consumed directly by the catalog; malformed JSON types could otherwise survive indexing and later raise an exception during resolver membership checks or sorting.
+- Added per-record validation before indexing: non-empty string `assetId`, string `status`, object `subject`, string-or-null subject mapping fields (`subjectType`, `subjectId`, `seasonProfileId`, `cardVariantId`), and string `file.path`. Malformed records become catalog errors and are excluded; resolver returns unavailable rather than crashing.
+- Added regression tests for list-valued status and subjectType, including safe resolver behavior.
+- PR #120 updated head: `124463d1f5cf6a0fec92f97faee9cbe7f434a71c`; OPEN / DRAFT / NOT MERGED.
+- Latest-head Card Seasons Artwork Validation run #52452604564 was QUEUED at handoff update time; verify before claiming validation success.
+- Existing revision identity, duplicate-pair, and highest-approved-revision behavior remains in the same PR. No schema, approval policy, identity/rights decision, PSCIS, runtime or Unreal changes.
