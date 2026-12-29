@@ -50,6 +50,9 @@ PlayerMotionSimulator::PlayerMotionSimulator(MovementConfig config)
     if (!finite(config_.maxBrakingDeceleration) || config_.maxBrakingDeceleration < 0.0) {
         throw std::invalid_argument("maxBrakingDeceleration must be finite and non-negative");
     }
+    if (!finite(config_.naturalDeceleration) || config_.naturalDeceleration < 0.0) {
+        throw std::invalid_argument("naturalDeceleration must be finite and non-negative");
+    }
 }
 
 PlayerMotionState PlayerMotionSimulator::step(
@@ -73,10 +76,16 @@ PlayerMotionState PlayerMotionSimulator::step(
         throw std::invalid_argument("brakingIntensity must be finite and within [0, 1]");
     }
 
-    const Vec2 acceleration = clampMagnitude(
-        input.requestedAcceleration,
-        config_.maxAcceleration
-    );
+    Vec2 requestedAcceleration = input.requestedAcceleration;
+    if (config_.accelerationUsesHeading) {
+        const double cosine = std::cos(state.headingRadians);
+        const double sine = std::sin(state.headingRadians);
+        requestedAcceleration = {
+            requestedAcceleration.x * cosine - requestedAcceleration.y * sine,
+            requestedAcceleration.x * sine + requestedAcceleration.y * cosine
+        };
+    }
+    const Vec2 acceleration = clampMagnitude(requestedAcceleration, config_.maxAcceleration);
 
     Vec2 nextVelocity{
         state.velocity.x + acceleration.x * dtSeconds,
@@ -84,17 +93,19 @@ PlayerMotionState PlayerMotionSimulator::step(
     };
     nextVelocity = clampMagnitude(nextVelocity, config_.maxSpeed);
 
-    // Braking opposes the post-acceleration velocity and cannot reverse it.
-    // This keeps the prototype's braking semantics explicit and deterministic.
+    // Active braking takes precedence over passive damping.
+    const double speedBeforeDeceleration = nextVelocity.length();
+    double deceleration = 0.0;
     if (input.brakingIntensity > 0.0) {
-        const double speedBeforeBraking = nextVelocity.length();
-        const double speedReduction =
-            config_.maxBrakingDeceleration * input.brakingIntensity * dtSeconds;
-        const double speedAfterBraking = std::max(0.0, speedBeforeBraking - speedReduction);
-        if (speedBeforeBraking > 0.0) {
-            const double scale = speedAfterBraking / speedBeforeBraking;
-            nextVelocity = {nextVelocity.x * scale, nextVelocity.y * scale};
-        }
+        deceleration = config_.maxBrakingDeceleration * input.brakingIntensity;
+    } else if (acceleration.length() == 0.0) {
+        deceleration = config_.naturalDeceleration;
+    }
+    if (deceleration > 0.0 && speedBeforeDeceleration > 0.0) {
+        const double speedAfterDeceleration = std::max(
+            0.0, speedBeforeDeceleration - deceleration * dtSeconds);
+        const double scale = speedAfterDeceleration / speedBeforeDeceleration;
+        nextVelocity = {nextVelocity.x * scale, nextVelocity.y * scale};
     }
 
     double nextHeading = state.headingRadians;
