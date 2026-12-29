@@ -170,5 +170,33 @@ class ArtworkCatalogTests(unittest.TestCase):
                 self.assertEqual(result["state"], "unavailable")
 
 
+    def test_cli_refuses_to_overwrite_artwork_metadata(self):
+        import sys
+        from unittest.mock import patch
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            self.write_asset(root, "asset-a", "player-1")
+            metadata = root / "inbox" / "asset-a" / "metadata.json"
+            original = metadata.read_bytes()
+            args = ["build_artwork_catalog.py", "--asset-root", str(root), "--output", str(metadata)]
+            with patch.object(sys, "argv", args):
+                with self.assertRaisesRegex(ValueError, "must not overwrite"):
+                    CATALOG.main()
+            self.assertEqual(metadata.read_bytes(), original)
+
+    def test_cli_writes_catalog_through_atomic_writer(self):
+        import sys
+        from unittest.mock import patch
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            self.write_asset(root, "asset-a", "player-1")
+            output = root / "reports" / "catalog.json"
+            args = ["build_artwork_catalog.py", "--asset-root", str(root), "--output", str(output)]
+            with patch.object(sys, "argv", args):
+                self.assertEqual(CATALOG.main(), 0)
+            self.assertEqual(json.loads(output.read_text())["assetCount"], 1)
+            self.assertEqual(list(output.parent.glob(".catalog.json.*.tmp")), [])
+
+
 if __name__ == "__main__":
     unittest.main()
