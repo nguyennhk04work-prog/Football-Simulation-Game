@@ -8365,3 +8365,13 @@ The following PRs were merged only into their declared intermediate feature bran
 - Exact PR head: `0321da799330f97ebc94b4bc3d9e01a29c159b2a`. Exact-head C++ Simulation Core run **52503062163 SUCCESS**; GCC, Clang and MSVC jobs all completed successfully.
 - PR #170 merged by squash into `main` as **e9081873f58eca0fb02035811e24dddfbaaf277e**; GitHub confirmed merged/closed and main ref at the merge commit.
 - This is numerical clock safety only; it does not establish broader MatchRuntime gameplay acceptance, event sequencing, full simulation acceptance or Unreal build/runtime. Unreal HOLD remains absolute; Career remains DEFERRED.
+
+
+## 304. Collision geometry and accelerated capsule CCD hardening integrated (2026-12-29)
+
+- PR #172 selectively rebuilt the numerical Collision and accelerated capsule CCD changes from the stale PR #52 branch on current `main`, retaining the current WorldStep test suite and adding three targeted CCD regressions.
+- Scope includes scale-safe sphere/sphere and sphere/capsule contact geometry, explicit rejection of unrepresentable finite relative geometry, stable projection for very long capsule segments, improved root deduplication/refinement for very small normalized times, and regressions for tangency, endpoint roots, tiny normalized-time roots, later re-contact and representable post-contact motion.
+- Exact PR head: `c4990658f19b3cbf34cdcd50dde5c0bc80b89f87`. Exact-head C++ Simulation Core workflow run **52531602691 SUCCESS**: Ubuntu/GCC, Ubuntu/Clang and Windows/MSVC jobs all completed successfully.
+- PR #172 was verified open, non-draft, mergeable, with unchanged exact head and successful exact-head CI before squash merge. GitHub confirmed merged=true; merge commit: **dc298060318127376241180a459517fb6c41a395**. The live `main` ref was fetched and confirmed at this commit.
+- This selective integration does not merge PR #52 wholesale and does not include unrelated MatchCore/WorldStep or other older implementations. PR #52 remains open for residual audit; its closure must wait until all remaining unique useful changes are accounted for.
+- C++ CI success is not gameplay calibration, full simulation acceptance, Unreal build/runtime or product acceptance. No Unreal files, project/config, build, Play or runtime tests were touched. Unreal technical HOLD remains absolute; Career remains DEFERRED.
