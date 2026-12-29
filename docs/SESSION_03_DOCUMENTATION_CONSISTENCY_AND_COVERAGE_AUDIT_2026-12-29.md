@@ -1,131 +1,137 @@
-# SESSION 03 — Documentation Consistency & Coverage Audit v0.1
+# SESSION 03 — Documentation Consistency & Coverage Audit v0.2
 
 - Date: 2026-12-29
 - Status: PROPOSED — STATIC DOCUMENT REVIEW
 - Compared branch: `docs/session-03-referee-specification-draft-20261229`
 - Canonical comparison base: `docs/project-control-master-handoff-20261226`
-- Scope: seventeen Session 03 Markdown deliverables present on the draft branch at the latest incremental audit.
-- Method: fetch current branch files, inspect headings/tables/status language, compare scenario IDs and cross-references. No source code, build or runtime execution.
+- Scope: 17 Session 03 Markdown deliverables registered in the current draft-branch index.
+- Method: fetch current GitHub files; inspect scenario headings, declared counts, cross-references, status language and branch comparison. No source code, build, CI or runtime execution.
 
 ## 1. Executive result
 
-The ten-file Session 03 package is internally navigable and preserves the main architecture boundaries:
-- Simulation/Referee owns authoritative match outcomes.
+The current Session 03 package is navigable and preserves the core invariants:
+- Simulation remains authoritative for match outcomes and state.
 - Agent Knowledge remains distinct from harness-only World State.
-- Candidate evidence, decision, committed state and consumer notification remain separate.
-- Logical event names are not physical event/API approvals.
-- Presentation is a consumer, not an authority.
-- All scenario/test packages remain proposals; execution evidence is not claimed.
+- Perception, Situation Assessment, Decision, Action Execution and Team Coordination remain distinct.
+- Referee evidence, candidate incident, rule evaluation, decision and state resolution remain distinct.
+- Event receipt/publication/consumer application do not confer authority.
+- Presentation remains a consumer, not a gameplay authority.
+- Corrections preserve original/corrected lineage.
+- Proposed logical event concepts do not freeze physical event/API, clock, delivery or replay contracts.
 
-The static review identified documentation-maintenance corrections, which are recorded in this audit and applied to the index/handoff:
-1. The handoff's branch divergence numbers were stale.
-2. The handoff's merge instruction still referred to six deliverable files although the branch now contains ten Session 03 documents.
-3. The handoff's section 1B numbering repeated item 5.
-4. The requirements traceability matrix did not yet reference the newly added adversarial, recovery and verification documents.
+The latest additions create deliberate overlap between the fixture/evidence standard, EDI suite and supplemental EVT suite. S03-DOC-017 now maps that overlap and proposes a hierarchy. No existing file was deleted or silently superseded.
 
-These are documentation consistency defects, not runtime defects.
+## 2. Current deliverable inventory
 
-## 2. Inventory and structural checks
-
-| Artifact | Structural result | Scope check |
+| ID | Deliverable | Static result |
 |---|---|---|
-| Referee Decision & Acceptance | Fetched; 12 main sections; detailed five-layer decision model and open dependencies | PROPOSED / NOT APPROVED |
-| Match Rules Detailed Acceptance | 75 scenario headings; 75 unique IDs; no duplicate heading IDs found | PROPOSED / NOT APPROVED |
-| AI Perception & Match AI Acceptance | 22 primary scenario headings (12 PER + 10 TEAM); cross-integrity cases are separately indexed in document | PROPOSED |
-| Gameplay Event Semantics | Fetched; logical event taxonomy, lifecycle and integrity requirements | PROPOSED |
-| Adversarial Cross-System Acceptance | 29 scenario headings; 29 unique IDs; no duplicate heading IDs found | PROPOSED |
-| Match Rules Event-State Traceability | RULE-001..016 coverage and state transition guards present | PROPOSED |
-| Failure Mode & Recovery | FMR-001..030 and 16 recovery acceptance tests described | PROPOSED |
-| Prototype Verification & Evidence Plan | V0–V5 verification levels and execution status table present | PROPOSED |
-| Deliverable Index | S03-DOC-001..010 registered | PROPOSED |
-| Cross-document Audit & Handoff | Cross-session owners, issue status, branch hygiene and Session 01 request | PROPOSED |
+| S03-DOC-001 | AI Perception & Match AI Scenario Acceptance | 12 PER + 10 TEAM primary scenarios; 8 integrity tests separately identified |
+| S03-DOC-002 | Gameplay Event Semantics & Traceability | Logical event taxonomy/lifecycle; no physical contract freeze |
+| S03-DOC-003 | Referee Decision & Acceptance | Five-layer referee decision model and rule-family acceptance |
+| S03-DOC-004 | Match Rules Detailed Acceptance | 75 scenario headings; unique within document |
+| S03-DOC-005 | Cross-document Audit & Session 01 Handoff | Owner dependencies and handoff |
+| S03-DOC-006 | Deliverable Index & Requirements Traceability | S03-DOC-001..017 registered |
+| S03-DOC-007 | Adversarial Cross-System Integrity | 29 scenario headings; unique within document |
+| S03-DOC-008 | Match Rules Event-State Traceability | RULE-001..016 mapping and transition guards |
+| S03-DOC-009 | Failure Mode & Recovery | 30 failure modes and 16 recovery tests declared |
+| S03-DOC-010 | Prototype Verification & Evidence Plan | V0–V5 verification levels; separates implementation/CI/runtime/acceptance |
+| S03-DOC-011 | Documentation Consistency & Coverage Audit | This static audit |
+| S03-DOC-012 | Cross-System Interaction Acceptance | XSYS-001..012; 12 scenario headings |
+| S03-DOC-013 | Integrated Test Fixture & Evidence Bundle Standard | Reusable logical fixture, execution phases, assertion/evidence catalogue |
+| S03-DOC-014 | Event Delivery, Ordering & Correction Integrity | EDI-001..012; 12 scenario headings |
+| S03-DOC-015 | Integrated Test Fixture & Event Integrity Acceptance | EVT-001..012; 12 scenario headings and state-before/after assertions |
+| S03-DOC-016 | Session 02 Integration Contract Review Checklist | 19 owner questions; currently UNRESOLVED in this handoff |
+| S03-DOC-017 | Integrated Scenario Crosswalk & Suite Consolidation | XSYS-to-assertion-to-contract map and EDI/EVT overlap analysis |
 
-Counts are local to each artifact's declared scope. They must not be summed as if all scenario families were mutually exclusive: several test families intentionally exercise the same underlying requirement from different angles.
+Counts are local to their declared scope and must not be summed as if every suite were independent. Several suites intentionally test the same requirement at different levels.
 
-## 3. Cross-document invariant review
+## 3. Static scenario-ID checks
 
-| Invariant | Result | Notes |
+The latest GitHub fetch/heading scan found:
+- Match Rules: 75 scenario headings; no duplicate heading IDs within that document.
+- Adversarial integrity: 29 scenario headings; no duplicate heading IDs within that document.
+- AI Perception/Team AI: 22 primary scenario headings (12 PER + 10 TEAM); 8 integrity tests are separately indexed in the source document.
+- Cross-System Interaction: 12 XSYS scenario headings.
+- Event Delivery/Ordering/Correction: 12 EDI scenario headings.
+- Supplemental Event Integrity: 12 EVT scenario headings.
+
+The scan is a documentation-level heading check. It does not prove that IDs referenced only in tables/body text are globally unique, that every cross-reference resolves, or that scenario logic is correct under an adopted competition ruleset. Those require a broader automated validation and owner review.
+
+## 4. Cross-document invariant review
+
+| Invariant | Static result | Notes |
 |---|---|---|
-| Simulation is authoritative | CONSISTENT | No document grants Presentation authority to mutate score or Match State. |
-| Agent Knowledge is observer-scoped | CONSISTENT | Harness World State is reserved for test assertions; hidden-state leakage is explicitly negative-tested. |
-| Candidate vs confirmed | CONSISTENT | Candidate events do not themselves commit score, sanction or restart state. |
-| Request vs execution | CONSISTENT | Action requests/acknowledgements remain distinct from physical execution. |
-| Decision vs state resolution | CONSISTENT | Referee decision and authoritative state mutation are separate stages. |
-| Event vs command/observation/telemetry | CONSISTENT | Semantic classes are distinguished; physical contract remains Session 02-owned. |
-| Duplicate vs distinct incident | CONSISTENT | Same incident can be deduplicated; distinct offences must remain distinct. |
-| Correction lineage | CONSISTENT | Original and corrected decisions remain traceable; no destructive history rewrite. |
-| Ruleset provenance | DEPENDENCY OPEN | Session 04 must provide source/version/effective date and competition options. |
-| Match State, clock, ordering, replay | DEPENDENCY OPEN | Session 02 must define authoritative contracts. |
-| Player DNA consumption | DEPENDENCY OPEN | Session 05 must resolve mapping/missingness/provenance; DEC-027 guard remains. |
-| Presentation resync/correction | DEPENDENCY OPEN | Session 07 contract remains required. |
+| Simulation authority | CONSISTENT | No presentation-owned gameplay mutation found in reviewed deliverables |
+| Agent Knowledge boundary | CONSISTENT | Harness World State is not a runtime AI input |
+| AI stage separation | CONSISTENT | Observation/assessment/decision/request/execution/outcome remain distinguishable |
+| Candidate vs confirmed incident | CONSISTENT | Candidate does not itself commit score/sanction/restart |
+| Decision vs state resolution | CONSISTENT | Referee decision and state mutation remain separate |
+| Duplicate delivery | CONSISTENT AS REQUIREMENT | Implementation idempotency contract remains Session 02-owned |
+| Correction lineage | CONSISTENT AS REQUIREMENT | Original and corrected history remain traceable |
+| Ruleset provenance | DEPENDENCY OPEN | Session 04 must provide identity/version/effective applicability |
+| State/clock/order/replay | DEPENDENCY OPEN | Session 02 must provide authoritative contracts |
+| Player identity/DNA semantics | DEPENDENCY OPEN | Session 05 must provide mapping/missingness/provenance |
+| Presentation resync | DEPENDENCY OPEN | Session 07 consumer contract remains required |
+| Product/VAR policy | DEPENDENCY OPEN | Session 01 decision authority remains required |
 
-## 4. Scenario and acceptance checks
+## 5. Suite overlap and consolidation status
 
-- The detailed Match Rules document contains exactly 75 scenario headings with unique IDs in that document.
-- The adversarial document contains exactly 29 scenario headings with unique IDs in that document.
-- The AI Perception/Team AI package declares 12 Perception and 10 Team AI primary scenarios; its eight integrity tests are a separate family and must be included when reporting its full coverage.
-- The recovery package declares 30 failure modes and 16 recovery tests.
-- The integrated cross-system package declares 12 scenarios (XSYS-001..012), spanning AI-to-possession, possession-to-referee, referee-to-restart/state, VAR correction and replay/consumer resynchronization.
-- The prototype verification plan distinguishes DEFINED/REVIEW_PENDING from IMPLEMENTED, CI_PASS, RUNTIME_PASS and ACCEPTED.
-- No scenario has been marked PASS based solely on authoring.
+S03-DOC-017 proposes:
+1. S03-DOC-013 as the reusable fixture/evidence template.
+2. S03-DOC-014 EDI-001..012 as the primary event delivery/order/correction suite.
+3. S03-DOC-015 EVT-001..012 as a supplemental cross-system state-assertion overlay.
+4. XSYS-001..012 as end-to-end football interaction scenarios, not replaced by EDI/EVT.
+5. No deletion or retirement until Session 01 and relevant owners approve consolidation scope.
 
-Static ID checks do not prove that scenario setup, expected outcomes or assertions are correct under the target competition ruleset. Specialist and owner review remains necessary.
+Unique supplemental coverage such as duplicate correction request and period-boundary correction/resynchronization should be retained even if overlapping fixture prose is later consolidated.
 
-## 5. Current branch hygiene
+## 6. Session 02 contract readiness
+
+S03-DOC-016 lists 19 questions covering:
+- authoritative state and mutation ownership;
+- Agent Knowledge isolation;
+- event identity, causality, ordering, duplicate handling and gaps;
+- historical reference moments and authoritative clock;
+- correction/supersession lineage;
+- replay guarantees/checkpoints;
+- consumer reconciliation;
+- telemetry correlation and test-harness isolation.
+
+All 19 rows remain UNRESOLVED in the Session 03 handoff until Session 02 provides a cited owner document/decision and version. This is not a claim that Session 02 has no corresponding work elsewhere.
+
+## 7. Branch hygiene
 
 A fresh comparison against `docs/project-control-master-handoff-20261226` reports:
 - Status: DIVERGED.
-- Ahead/behind counts are intentionally not frozen in this document; re-run the comparison immediately before any PR/merge.
-- Session 03 files in the comparison: seventeen at the latest audit; refresh this value after subsequent commits.
+- Ahead/behind counts are not frozen in this document; refresh immediately before any PR/merge.
+- 17 Session 03 files appear in the current comparison.
 
 The comparison does not authorize merge. Before any PR/merge:
 1. Refresh the latest canonical branch.
-2. Rebase or cherry-pick the seventeen Session 03 documents onto that base in a controlled review branch.
-3. Re-fetch and compare all inherited source baselines.
-4. Re-run static ID, reference, section and cross-document checks.
+2. Rebase or cherry-pick all 17 Session 03 documents onto that base in a controlled review branch.
+3. Re-fetch inherited source baselines and resolve conflicts.
+4. Re-run static ID, cross-reference, inventory and status checks.
 5. Obtain Session 01 review and required specialist-owner approvals.
 6. Open a review PR only when the handoff criteria are met.
 
 No rebase, cherry-pick, PR or canonical mutation was performed by this audit.
 
-## 6. Cross-session review state
+## 8. Remaining independent work and blockers
 
-Issues #114 (Session 02 architecture contracts) and #115 (Session 05 Player DNA boundaries) were checked during this review and remained OPEN with no comments at that check. This is a point-in-time observation, not a claim that no other communication exists outside those issue threads.
+Can continue independently:
+- improve requirement-to-test mapping and scenario crosswalks;
+- remove documentation duplication after preserving unique coverage;
+- add competition-neutral negative cases;
+- refine assertion oracles and evidence completeness criteria;
+- run static consistency checks against current draft files.
 
-Session 04 ruleset provenance, Session 07 Presentation consumption and Session 01 product/VAR policy remain open dependencies.
+Cannot be finalized independently:
+- physical event schema, state ownership, clock/order/replay guarantees;
+- Player DNA attribute-to-stage mapping;
+- ruleset effective-date/competition adoption policy;
+- Presentation consumer/resynchronization contract;
+- product-level VAR and match-abandonment policy.
 
-## 7. Remaining independent work
+## 9. Status
 
-Can still proceed without resolving cross-session contracts:
-- Refine scenario wording and expected assertions.
-- Maintain requirement-to-test traceability.
-- Add competition-neutral negative tests.
-- Review logical event lifecycle, correction and replay semantics.
-- Prepare a Session 01 decision log proposal and owner response checklist.
-- Prepare test fixture/evidence templates without committing physical schema.
-
-Must not be finalized independently:
-- Physical event schema, Match State ownership, authoritative clock/order/replay.
-- Player DNA attribute-to-stage mapping.
-- Competition ruleset/effective-date policy.
-- Presentation consumer/resynchronization contract.
-- Product-level VAR and match-abandonment policy.
-
-## 8. Status
-
-PROPOSED — STATIC DOCUMENTATION AUDIT ONLY. It is not specialist approval, code review, CI, build, runtime, rules certification or production acceptance.
-
-
-## 8. Incremental audit — S03-DOC-013..017
-
-The branch now includes three related but distinct deliverables: S03-DOC-013 defines fixture/evidence structure and a reusable assertion catalogue; S03-DOC-014 defines EDI-001..012 for duplicate, delayed, reordered, stale, concurrent and corrected delivery/replay; S03-DOC-015 adds before/after state assertions and EVT-001..012 as integrated acceptance scenarios. Their overlapping coverage is intentional at this draft stage and should be consolidated after Session 02/07 contract review.
-
-Static checks applied to these materials:
-- Harness-only World State is separated from per-agent Agent Knowledge.
-- Assessment, candidate actions, selected action, request and execution remain distinct.
-- Referee evidence, candidate, evaluation, decision and state resolution remain distinct.
-- Duplicate, delayed, reordered, stale-consumer and corrected-event cases preserve authority and lineage.
-- No physical event schema, transport guarantee, total ordering, retry policy, clock representation, numeric threshold or engine implementation is frozen.
-- All new tests are PROPOSED / NOT RUN; no implementation, CI, runtime or owner acceptance is claimed.
-
-S03-DOC-016 adds a Session 02 Integration Contract Review Checklist with 19 sourced-response questions; all remain UNRESOLVED. S03-DOC-017 adds the XSYS-to-assertion-to-contract crosswalk and documents EDI/EVT overlap. It recommends S03-DOC-013 as the fixture standard and S03-DOC-014 as the primary event-delivery suite, while retaining unique EVT overlays pending owner review. The index now registers seventeen deliverables. This is a static documentation update only; scenario execution and specialist contract reconciliation remain outstanding.
+**PROPOSED — STATIC DOCUMENTATION AUDIT ONLY.** No specialist approval, code review, CI, build, runtime, rules certification or production acceptance is claimed.
