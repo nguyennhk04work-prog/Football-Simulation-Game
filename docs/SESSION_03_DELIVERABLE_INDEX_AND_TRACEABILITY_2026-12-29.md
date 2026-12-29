@@ -1,0 +1,107 @@
+# SESSION 03 — Deliverable Index & Requirements Traceability v0.1
+
+- Date: 2026-12-29
+- Status: PROPOSED — WORKSTREAM INDEX
+- Branch: `docs/session-03-referee-specification-draft-20261229`
+- Canonical Project Control: unchanged.
+
+## 1. Purpose
+
+Provide one navigation and traceability point for Session 03 deliverables. This index distinguishes approved principles, proposed logical contracts, test definitions, dependencies and evidence that does not yet exist.
+
+## 2. Source baseline
+
+| Source | Current status | Session 03 use |
+|---|---|---|
+| DEC-021 / DOC-012 v1.0.1 | Approved principles; algorithms/parameters pending prototype | Perception-limited AI and explainable error model |
+| DOC-002 v1.0.2 | Baseline proposal with decision-specific status | Match simulation, Team AI, rules and presentation separation |
+| DOC-003 v1.0.3 | Approved architecture principles; prototype validation pending | Simulation-first, engine boundary, testability |
+| DEC-018 / DEC-019 / DEC-020 | Approved decisions | PSCIS layers, nine DNA groups, contextual traits |
+| DEC-027 | Approved unresolved-overlap guard | Do not independently score ATTR_TECH_02 and ATTR_BALL_01 absent discriminant evidence |
+| DEC-028 | Approved physical direction; production robustness pending | Ball collision context; not a referee ruling by itself |
+
+## 3. Session 03 deliverable register
+
+| ID | Document | Purpose | Status |
+|---|---|---|---|
+| S03-DOC-001 | `SESSION_03_AI_PERCEPTION_AND_MATCH_AI_SCENARIO_ACCEPTANCE_2026-12-29.md` | 12 Perception + 10 Team AI + 8 integrity scenarios | PROPOSED |
+| S03-DOC-002 | `SESSION_03_GAMEPLAY_EVENT_SEMANTICS_AND_TRACEABILITY_2026-12-29.md` | Logical event classes, lifecycle, authority and traceability | PROPOSED |
+| S03-DOC-003 | `SESSION_03_REFEREE_DECISION_AND_ACCEPTANCE_SPEC_2026-12-29.md` | Five-layer referee decision model; Offside/Foul/Goal/Penalty/VAR | PROPOSED |
+| S03-DOC-004 | `SESSION_03_MATCH_RULES_DETAILED_ACCEPTANCE_2026-12-29.md` | Detailed match-rule scenario acceptance; 75 expanded scenarios | PROPOSED |
+| S03-DOC-005 | `SESSION_03_CROSS_DOCUMENT_AUDIT_AND_SESSION_01_HANDOFF_2026-12-29.md` | Consistency audit and owner handoff | PROPOSED |
+| S03-DOC-006 | `SESSION_03_DELIVERABLE_INDEX_AND_TRACEABILITY_2026-12-29.md` | This index | PROPOSED |
+
+## 4. Requirements traceability
+
+| Requirement family | Source principle | Design/specification coverage | Scenario/evidence coverage | Remaining dependency |
+|---|---|---|---|---|
+| Agent Knowledge boundary | DEC-021 / DOC-012 | AI Scenario §2; Event Semantics §9 | PER-001, 004–007; INT-AI-001/002/003/006 | Session 02 state/data access boundary |
+| Scan and visibility | DOC-012 | AI Scenario §2–4 | PER-001..004 | Prototype visibility model and tuning |
+| Memory/freshness | DOC-012 | AI Scenario §2, §4 | PER-005, PER-007; INT-AI-002 | Session 02 clock and memory ownership |
+| Teammate communication | DOC-012 | AI Scenario §4, §6; Event Semantics §9 | PER-006/007; INT-AI-003/007 | Session 02 channel/ordering contract |
+| Prediction uncertainty | DOC-012 | AI Scenario §2, §4 | PER-008 | Prototype prediction model |
+| Decision vs execution | DOC-012 / DOC-002 | AI Scenario §2; Event Semantics §4 | PER-009; INT-AI-004 | Session 02 action ownership/events |
+| Player DNA stage boundaries | DEC-019 / DEC-021 / DEC-027 | AI Scenario §4 PER-010; cross-review issue #115 | Controlled abstract test only | Session 05 mapping |
+| Manager Tactics boundary | DOC-002 / DEC-021 | AI Scenario §4 PER-011 | Controlled tactics pair | Tactical domain contract/owner review |
+| Team coordination | DOC-002 / DOC-012 | AI Scenario §5 | TEAM-001..010; INT-AI-005 | Session 02 state/event contract |
+| Match clock and replay | DOC-003 | Event Semantics §6/8; AI Scenario §4 PER-009/012 | PER-009/012; INT-AI-007 | Session 02 authoritative clock/replay |
+| Physical interaction vs foul | DEC-028 / DOC-002 | Event Semantics §5.1; Referee Spec | FOU family; collision/foul distinctions | Physical evidence contract, Session 02 |
+| Offside | Laws baseline; Referee Spec | Referee Spec Offside section | OFF family | Session 02 timestamp/spatial evidence; Session 04 ruleset |
+| Goal validation | Laws baseline; Referee Spec | Referee Spec Goal section | GOAL family | Session 02 ball/goal-line event; Session 04 ruleset |
+| Penalty and restart | Laws baseline; Referee Spec | Referee Spec Penalty section; Event Semantics §5.6 | PEN family; restart acceptance | Session 02 Match State; Session 04 ruleset |
+| VAR/correction | Laws baseline; Referee Spec | Referee Spec VAR section; Event Semantics §8 | VAR family; VAR-011..013 | Session 01 scope, Session 04 competition option, Session 07 presentation |
+| Cards/discipline | Laws baseline | Detailed Acceptance §4 | CARD-001..008 | Session 04 competition policy; Session 02 state |
+| Clock/ball/restarts | Laws baseline | Detailed Acceptance §§2–3, 6–8 | CLK/BAL/FK/TI/CG/KO | Session 02 clock and state ownership |
+| Substitutions/injury | Laws baseline | Detailed Acceptance §9 | SUB-001..009 | Session 04 competition configuration; Session 05 player availability |
+| Abandonment/result | Laws baseline | Detailed Acceptance §10 | ABN-001..006 | Session 01 product policy; Session 04 competition rules |
+| Referee positioning | Laws baseline | Detailed Acceptance §11 | REF-POS-001..006 | Prototype sensing/camera-independent referee evidence model |
+| Presentation boundary | DEC-003 / DOC-003 | Event Semantics §§2, 7, 10 | INT-AI-006; VAR/replay scenarios | Session 07 consumption contract |
+
+## 5. Event semantic lifecycle
+
+`Evidence/Observation → Candidate → Detection → Evaluation → Decision → Authoritative Commit → Consumer Notification → Outcome Verification`
+
+Not every domain uses every stage. A command/request or telemetry record is not a committed fact. Corrections create a new effective decision with lineage.
+
+## 6. Acceptance status vocabulary
+
+- **DEFINED:** requirement/scenario authored.
+- **REVIEW_PENDING:** requires specialist or owner review.
+- **IMPLEMENTED:** code exists; requires exact repository/commit evidence.
+- **CI_PASS:** automated check passed on a named commit/run.
+- **RUNTIME_PASS:** observed runtime behavior passed a defined test.
+- **ACCEPTED:** authorized owner accepted the requirement and evidence.
+
+Current Session 03 scenario packages are **DEFINED / REVIEW_PENDING**. This index does not claim implementation, CI, runtime or acceptance.
+
+## 7. Blocking vs non-blocking work
+
+### Can continue independently
+- Expand qualitative scenario edge cases without tuning values.
+- Improve requirement traceability and test record templates.
+- Add negative tests for information leakage, candidate/confirmed confusion, request/execution confusion, duplicate mutation and correction lineage.
+- Clarify rule decision rationale and evidence categories without choosing physical schema.
+- Prepare competition configuration checklist without selecting the actual competition.
+- Prepare telemetry semantics without freezing field types/IDs.
+
+### Must remain open pending other owners
+- Shared WorldState/MatchState/AgentKnowledge ownership and physical event contract — Session 02.
+- Authoritative simulation clock, event ordering and replay guarantee — Session 02.
+- Player DNA-to-stage mapping and missingness contract — Session 05.
+- Competition rule source/version/effective date and optional rules — Session 04.
+- Presentation event consumption/correction behavior — Session 07.
+- VAR scope and game/competition policy — Session 01.
+
+## 8. No-go constraints
+
+- Do not merge draft into canonical branch without review/approval.
+- Do not set perception scan rates, ranges, memory decay, confidence cutoffs or decision weights.
+- Do not mint Player DNA sub-attributes, units, scales, scores or OVR weights.
+- Do not freeze event IDs, serialized payloads, API, clock or ordering.
+- Do not mark scenarios PASS without execution evidence.
+- Do not use referee/global ground truth as player Agent Knowledge.
+- Do not let Presentation determine match outcomes.
+
+## 9. Status
+
+PROPOSED — WORKSTREAM INDEX. It is a navigation/traceability aid, not an approval record or replacement for source decisions.
