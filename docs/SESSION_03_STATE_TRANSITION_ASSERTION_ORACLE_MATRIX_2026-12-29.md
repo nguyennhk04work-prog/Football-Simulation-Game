@@ -52,6 +52,7 @@ Every state-changing test applies the following gates where relevant:
 | Match phase: scheduled/ready → live | Valid match setup, period context and authorized restart lifecycle | Phase/live status and related clock lifecycle as defined by owner contract | Score, sanctions, roster and unrelated incidents unchanged | One valid phase transition linked to authorization and restart evidence | RULE-001/012; CLK/KO; XSYS-011 |
 | Live → stoppage | Confirmed stoppage trigger under active ruleset | Live/stoppage status and incident context | Candidate alone cannot stop play; no automatic score/card/restart | Evidence identifies confirmed trigger and legal reference moment | RULE-001/002/005; BAL/FOU; XSYS-002/011 |
 | Ball in play → out of play | Complete boundary-crossing evidence under applicable geometry/rules | Ball status and pending restart context | Touching/overlapping boundary or visual cue alone cannot commit out | Boundary evidence and decision provenance; no premature restart | RULE-002/010/011; BAL; XSYS-007 |
+| Referee evidence acquisition and reconciliation | RULE-016; REF-POS-001..006 | Authorized observer/technology capability, competition enablement, observation provenance and conflict handling | Referee may use only enabled, authorized channels; occlusion/missing evidence preserves uncertainty; conflicting sources are not silently merged or overwritten | Observer pose/role, channel enablement, source identity/time, evidence quality/validity, conflict set and decision rationale | Session 04 competition options; Session 02 observation/evidence provenance; prototype perception validation |
 | Possession/control A → B or loose | Authoritative physical/control criteria; distinguish contact, proximity, intent and control | Controller/team or unresolved/loose state | Pass intent, animation, proximity, AI belief or stale event cannot alone change authoritative control | Before/after control evidence and causal interaction; mutually exclusive committed control outcome per approved model | STATE-02/03; XSYS-001/002/005/006; EVT |
 | Goal candidate → confirmed goal | Full goal-line crossing and all required validity checks, including prior offence/restart context | Score and goal record once; match/restart lifecycle as authorized | Candidate, duplicate delivery, invalid restart or presentation cue cannot increment score | Goal decision references evidence/ruleset; score delta exactly corresponds to one effective goal | RULE-003; GOAL; XSYS-007/008/010; EDI-001/007 |
 | Goal candidate → disallowed/no goal | Evidence or prior offence invalidates goal under applicable law | Decision status and required restart resolution | No score increment; no deletion of original evidence/candidate history | Explicit rationale and restart lineage; no contradictory current effective goal | RULE-003; GOAL; XSYS-008; EDI-005 |
@@ -111,6 +112,7 @@ If the authoritative owner or contract is unresolved, the test may validate only
 | Substitution/abandonment | RULE-013/014; SUB/ABN; FMR-020/029 | Request vs completion; abandonment vs result finalization |
 | VAR/correction | RULE-015; VAR; XSYS-007..010/012; EDI-005..012; EVT | One effective state after correction, preserved history, consumer convergence |
 | AI knowledge and action lifecycle | PER/TEAM/INT-AI; ADV-AI/ACT; XSYS-001/005/006 | No global leakage; request vs execution vs physical outcome |
+| Referee observation/evidence capability | RULE-016; REF-POS-001..006 | Referee Decision Spec; Match Rules Detailed Acceptance | Explicit channel enablement, authorized observer identity, occlusion, source conflict and uncertainty retention |
 | Consumer/replay | PRES/REP; XSYS-010/012; EDI; FMR-024..026 | Consumer-only delta; declared replay scope and explicit divergence |
 
 This crosswalk reuses existing scenarios. It does not claim the suites are independently additive or executed.
@@ -151,3 +153,8 @@ Until answered with source/version references, these questions remain open.
 ## 11. Status
 
 **PROPOSED — LOGICAL ASSERTION ORACLES / NOT EXECUTED.** This matrix strengthens testability and negative coverage without changing canonical Project Control or claiming owner approval.
+
+
+### 7.1 RULE-016 coverage closure
+
+RULE-016 (referee positioning and observation capability) is represented by a dedicated transition/evidence oracle and maps to REF-POS-001..006. The oracle is limited to authorized, competition-enabled observers and technology. It explicitly rejects omniscient harness truth, unapproved visibility thresholds, arbitrary source priority and silent conflict overwrite. This closes the prior omission of RULE-016 from the state-transition oracle matrix; it does not validate the perception model or approve numeric parameters.
