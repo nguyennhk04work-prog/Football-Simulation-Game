@@ -50,7 +50,9 @@ def scan(root, threshold=6):
             resolved = path.resolve()
             if resolved != root and root not in resolved.parents:
                 raise ValueError("image path resolves outside artwork root")
-            exact_groups[sha256_file(resolved)].append(rel)
+            digest = sha256_file(resolved)
+            exact_groups[digest].append(rel)
+            exact_digests[rel] = digest
             hashes[rel] = difference_hash(resolved)
         except (OSError, ValueError, UnidentifiedImageError) as exc:
             errors.append({"path": rel, "error": str(exc)})
