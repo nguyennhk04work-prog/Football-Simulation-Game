@@ -8168,3 +8168,14 @@ The following PRs were integrated in dependency order into their intended artwor
 - Live GitHub `state=open` listing at this checkpoint: **60 OPEN PRs** (all on page 1).
 - PR #139 merged the §289 handoff update into `main` as `9c09db8c6f76e40079b12960b455f22caba4aa6f`.
 - Unreal technical HOLD and UFDIS operational blockers RB-01/02/03 remain unchanged.
+
+
+
+## 291. SESSION 01 — CROSS-PLATFORM C++ CI RESTORED ON MAIN (2026-12-29, UTC+7)
+
+- The reusable C++ CI matrix and native CMake ignore rules from superseded audit PR #19 were ported without importing its stale project-status/decision snapshots or duplicating its CCD fix.
+- **PR #141** merged to `main` as `08f03fe5a6c01416eddc78f8c7fb380d1c963a87`.
+- Exact-head commit `f87102c561b8c66aee60173af482372636cd7c89` passed all three C++ Simulation Core matrix jobs: Ubuntu/GCC, Ubuntu/Clang and Windows/MSVC (workflow run `52480808752`); PR mergeability was clean.
+- The matrix validates the standalone C++ Simulation Core build/test suite only. It does not build Unreal Engine, run Play/runtime tests in Unreal, or establish game acceptance. Unreal technical HOLD remains active.
+- **PR #19** closed as superseded after its rounded separating-contact correction was recreated and merged through #138 and its independently reusable CI/ignore changes were ported through #141. Its older audit snapshot and unrelated historical decision text were not merged.
+- Live GitHub `state=open` listing at this checkpoint: **59 OPEN PRs** (all on page 1).
