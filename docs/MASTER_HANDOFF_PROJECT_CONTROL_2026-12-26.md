@@ -7367,3 +7367,16 @@ Obtain owner decisions D1–D10. Only after the field dictionary/state truth tab
 - PR #130: https://github.com/nguyennhk04work-prog/Football-Simulation-Game/pull/130; two files changed; head `40ed1b5470e1b10142a97308bedd2d08f24356eb`; OPEN / DRAFT / NOT MERGED.
 - Card Seasons Artwork Validation run #52453893114 was observed **QUEUED** on the exact PR head at handoff update time. Do not report CI success until a completed run on this exact head is verified.
 - No artwork files are modified by the scanner; no identity, rights, approval, schema, PSCIS, runtime or Unreal behavior changed.
+
+
+## 261. SESSION 05 — CATALOG METADATA SYMLINK ROOT BOUNDARY (2026-12-29)
+
+- Independent review of catalog generation found that `root.rglob("metadata.json")` can yield a metadata symlink located under the asset root but resolving to a file outside it. The catalog previously read that external metadata before applying the separate asset-file path containment check.
+- Extended existing PR #120 (catalog revision index) rather than creating an overlapping PR:
+  - Resolve each discovered metadata path before reading it.
+  - Reject metadata paths whose resolved target is outside the resolved asset root and record a per-item catalog error.
+  - Add a regression test with a metadata symlink targeting an external metadata file; skip only when symlink creation is unavailable.
+- Updated PR #120 head to `0346ed836648ef97123c542a03aeae7bb67e3253`; branch `session05/artwork-catalog-revision-index-20261229`; OPEN / DRAFT / NOT MERGED.
+- Latest-head Card Seasons Artwork Validation runs #52454104677 (pull_request) and #52454099025 (push) were both **IN PROGRESS** at handoff update time. Do not report success until completed on this exact SHA.
+- PR #130 symlink boundary repair CI run #52453893114 completed **SUCCESS** on exact head `40ed1b5470e1b10142a97308bedd2d08f24356eb`; PR remains OPEN / DRAFT / NOT MERGED.
+- `main` remains `4ff35494ca047d6b023bcd8b50dfc407c20e8064`. No artwork approval, identity, rights, schema, PSCIS, runtime or Unreal behavior changed.
