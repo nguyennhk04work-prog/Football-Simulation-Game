@@ -439,3 +439,10 @@ S03-DOC-006 now reports 25 recovery acceptance scenarios. This is traceability c
 - **Index:** S03-DOC-006 now indexes RULE-016 oracle coverage and the EINT-01/02 invariant namespace.
 
 The audit is static and limited to the 18 registered Session 03 deliverables. It does not certify semantic correctness of owner contracts, implementation, CI, Unreal build or runtime acceptance.
+
+
+## 8R. Explicit Match Rules oracle crosswalk completion
+
+A deeper comparison of the State Transition Oracle Matrix against the authoritative RULE-001..016 group table found that shorthand references did not expose a complete rule-by-rule mapping, and the matrix had combined offside/foul without separate oracles and lacked a dedicated penalty oracle. S03-DOC-018 §4 and §7.2 now provide separate offside (RULE-004), foul (RULE-005) and penalty (RULE-008) oracles, plus one explicit row for each RULE-001..016 group mapped to its detailed scenario family (CLK, BAL, GOAL, OFF, FOU, ADV, CARD, PEN, FK, TI, CG, KO, SUB, ABN, VAR, REF-POS).
+
+The generic restart lifecycle remains shared, while free kick, throw-in, corner/goal kick and kick-off retain distinct legal subtype mappings. This closes the static rule-ID mapping gap; it does not certify legal correctness, competition applicability or execution.
