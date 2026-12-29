@@ -7301,5 +7301,5 @@ Obtain owner decisions D1–D10. Only after the field dictionary/state truth tab
   - Use exclusive file creation (`open("x")`) so existing sidecars are never overwritten, including concurrent creation races.
   - Add tests proving pre-existing reviewed sidecar bytes and source image bytes remain unchanged.
 - PR #126: https://github.com/nguyennhk04work-prog/Football-Simulation-Game/pull/126; two files changed; head `d1a9e9f9313c87d9764c355fce5c7a49723afa6d`; OPEN / DRAFT / NOT MERGED.
-- Card Seasons Artwork Validation push run #52452074262 was QUEUED at handoff update time. Verify latest-head CI before claiming validation success.
+- Card Seasons Artwork Validation push run #52452074262 completed **SUCCESS** on exact head `d1a9e9f9313c87d9764c355fce5c7a49723afa6d`.
 - No schema, approval policy, identity/rights decision, PSCIS data, runtime or Unreal integration changed.
