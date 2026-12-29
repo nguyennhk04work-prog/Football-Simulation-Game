@@ -77,6 +77,20 @@ def write_catalog(catalog, asset_root, output_path):
         raise ValueError("catalog output must not be a symbolic link")
     destination = output.resolve()
     protected = set()
+    # Protect every discovered sidecar, including malformed entries omitted from the index.
+    metadata_paths = set(root.rglob("metadata.json")) | set(root.rglob("*.metadata.json"))
+    for metadata_path in metadata_paths:
+        resolved_metadata = metadata_path.resolve()
+        protected.add(resolved_metadata)
+        try:
+            metadata = json.loads(resolved_metadata.read_text(encoding="utf-8"))
+            file_data = metadata.get("file") if isinstance(metadata, dict) else None
+            source_path = file_data.get("path") if isinstance(file_data, dict) else None
+            if isinstance(source_path, str):
+                protected.add((root / source_path).resolve())
+        except (OSError, ValueError, json.JSONDecodeError):
+            # Even unreadable or malformed metadata remains protected above.
+            pass
     for asset in catalog["assets"]:
         protected.add((root / asset["metadataPath"]).resolve())
         protected.add((root / asset["filePath"]).resolve())
