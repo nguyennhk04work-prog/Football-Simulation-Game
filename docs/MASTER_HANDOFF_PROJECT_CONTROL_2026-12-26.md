@@ -7585,3 +7585,13 @@ This is a documentation and coordination review only. No implementation, CI, Unr
 
 **Next milestone:** close the targeted owner-review loop for Session 02/04/05/07, resolve or explicitly retain the Session 03 integration questions, complete Session 07's §214 camera design gap, then return to Session 01 for a second consolidation pass. Unreal remains on HOLD; Career remains deferred.
 
+
+
+## 273. SESSION 05 — SIDECAR IMAGE SNAPSHOT INTEGRITY (2026-12-29)
+
+- Independent review of PR #126 found a checksum/metadata race in `write_artwork_sidecar.py`: dimensions were decoded from the image first, while SHA-256 was calculated from the path later. If the image changed between those operations, the sidecar could describe dimensions from one binary and checksum from another.
+- Updated the writer to read image bytes once, decode dimensions from an in-memory `BytesIO` snapshot, and calculate `checksumSha256` from the same byte sequence. The sidecar now binds decoded dimensions and checksum to one immutable input snapshot.
+- Added a regression test that replaces the on-disk image immediately after the decoder opens the snapshot and verifies that dimensions/checksum still describe the original bytes.
+- PR #126 latest head: `575da0fc461b459acfbe3367e0a64244c309d7ec`. Writer blob `a1c7fb6be1969adbebc92d50f161dee25b9ccc17`; test blob `43d5489e716e06945d8a45ee794b5b068763a1db`. Both files fetched back from the exact commit and verified.
+- Exact-head CI: run #52466808775 (push) SUCCESS. No separate pull-request event result was available at verification time.
+- PR #126 remains OPEN / DRAFT / NOT MERGED. No merge, main modification, approval-state change, identity/rights decision, production activation or Unreal test.
