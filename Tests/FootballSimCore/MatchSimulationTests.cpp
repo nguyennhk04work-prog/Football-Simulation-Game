@@ -1,8 +1,11 @@
 #include "FootballSimCore/MatchSimulation.h"
 
+#include <algorithm>
 #include <cmath>
+#include <cstdint>
 #include <exception>
 #include <iostream>
+#include <limits>
 #include <string_view>
 
 using namespace footballsim;
@@ -145,13 +148,516 @@ void testRejectedWorldStepRollsBackAllPersistentSimulationState() {
     near(simulation.players().front().capsule.radius, 0.0,
          "rejected world step preserves invalid caller-provided player state");
 }
+
+void testIntegratedPlayerMotionAdvancesAndPreservesCapsuleHeight() {
+    MatchSimulationConfig config{};
+    config.match.halfDurationSeconds = 2.0;
+    config.restitution = 0.0;
+    config.frictionCoefficient = 0.0;
+    config.maxContactIterations = 8U;
+    config.maximumPlayerMotionSubstepSeconds = 0.1;
+    config.minimumPlayerMotionSubstepSeconds = 0.0125;
+    config.maximumPlayerMotionRetries = 8U;
+    config.playerMotionControllers = {
+        {42U, {4.0, 3.0, 2.0, 4.0}, 0.0, {{2.0, 0.0}, 1.0, 0.0}}
+    };
+
+    MatchSimulationInitialState initial{};
+    initial.ball = {{10.0, 10.0, 10.0}, 0.1};
+    initial.ballBody = {{}, 1.0};
+    initial.players = {
+        {42U, {{0.0, 0.0, 0.0}, {0.0, 0.0, 1.0}, 0.25}, {{}, 1.0}, {}}
+    };
+
+    MatchSimulation simulation(config, initial);
+    simulation.kickOff();
+    const auto result = simulation.tick(0.1);
+    expect(result.worldStatus == WorldStepStatus::Completed,
+           "integrated player motion completes an unobstructed substep");
+    near(result.simulatedSeconds, 0.1, "integrated motion advances requested duration");
+    near(simulation.players().front().body.velocity.x, 0.2,
+         "player acceleration updates planar world velocity");
+    near((simulation.players().front().capsule.segmentStart.x +
+          simulation.players().front().capsule.segmentEnd.x) * 0.5, 0.02,
+         "capsule translates using semi-implicit planar velocity");
+    near(simulation.players().front().capsule.segmentStart.z, 0.0,
+         "capsule lower endpoint preserves vertical coordinate");
+    near(simulation.players().front().capsule.segmentEnd.z, 1.0,
+         "capsule upper endpoint preserves vertical coordinate");
+    const PlayerMotionState* motion = simulation.playerMotionState(42U);
+    expect(motion != nullptr, "controlled player motion state is observable");
+    if (motion != nullptr) {
+        near(motion->position.x, 0.02, "motion position reconciles from capsule");
+        near(motion->velocity.x, 0.2, "motion velocity reconciles from world body");
+        near(motion->headingRadians, 0.2, "heading respects configured turn-rate limit");
+    }
 }
+
+void testUnknownPlayerMotionInputIsRejected() {
+    auto simulation = makeSimulation();
+    throws([&] {
+        simulation.setPlayerMovementInput(999U, {{1.0, 0.0}, std::nullopt, 0.0});
+    }, "setting input for an uncontrolled player is rejected");
+}
+
+
+void testInvalidInitialPlayerMotionInputIsRejectedByConstructor() {
+    MatchSimulationConfig config{};
+    config.match.halfDurationSeconds = 1.0;
+    config.playerMotionControllers = {
+        {7U, {2.0, 3.0, 1.0, 2.0}, 0.0,
+         {{1.0, 0.0}, std::nullopt, 1.5}}
+    };
+    MatchSimulationInitialState initial{};
+    initial.ball = {{10.0, 10.0, 10.0}, 0.1};
+    initial.ballBody = {{}, 1.0};
+    initial.players = {
+        {7U, {{0.0, 0.0, 0.0}, {0.0, 0.0, 1.0}, 0.2}, {{}, 1.0}, {}}
+    };
+    throws([&] { (void)MatchSimulation(config, initial); },
+           "invalid initial movement intent is rejected during construction");
+}
+
+
+void testCollisionResolvedVelocityFeedsBackIntoPlayerMotion() {
+    MatchSimulationConfig config{};
+    config.match.halfDurationSeconds = 2.0;
+    config.restitution = 1.0;
+    config.frictionCoefficient = 0.0;
+    config.maxContactIterations = 4U;
+    config.maximumPlayerMotionSubstepSeconds = 1.0;
+    config.minimumPlayerMotionSubstepSeconds = 0.0625;
+    config.maximumPlayerMotionRetries = 8U;
+    config.playerMotionControllers = {
+        {9U, {0.0, 5.0, 1.0, 5.0}, 0.0, {{}, std::nullopt, 0.0}}
+    };
+
+    MatchSimulationInitialState initial{};
+    initial.ball = {{-2.0, 0.0, 0.0}, 0.25};
+    initial.ballBody = {{2.0, 0.0, 0.0}, 1.0};
+    initial.players = {
+        {9U, {{0.0, -1.0, 0.0}, {0.0, 1.0, 0.0}, 0.25},
+         {{}, 1.0}, {}}
+    };
+
+    MatchSimulation simulation(config, initial);
+    simulation.kickOff();
+    const auto result = simulation.tick(1.0);
+    expect(result.worldStatus == WorldStepStatus::Completed,
+           "collision feedback scenario completes");
+    expect(!result.events.empty(), "collision feedback scenario records contact");
+    const PlayerMotionState* motion = simulation.playerMotionState(9U);
+    expect(motion != nullptr, "collision feedback motion state exists");
+    if (motion != nullptr) {
+        near(motion->velocity.x, 2.0,
+             "collision-resolved world velocity feeds back into PlayerMotion");
+        near(simulation.players().front().body.velocity.x, 2.0,
+             "world player retains collision impulse velocity");
+        near(motion->position.x, 0.5,
+             "motion position reconciles after post-impact capsule translation");
+    }
+}
+
+void testControlledPlayerReplayIsIndependentOfInputVectorOrder() {
+    MatchSimulationConfig firstConfig{};
+    firstConfig.match.halfDurationSeconds = 2.0;
+    firstConfig.restitution = 0.0;
+    firstConfig.frictionCoefficient = 0.0;
+    firstConfig.maxContactIterations = 8U;
+    firstConfig.maximumPlayerMotionSubstepSeconds = 0.05;
+    firstConfig.minimumPlayerMotionSubstepSeconds = 0.00625;
+    firstConfig.maximumPlayerMotionRetries = 8U;
+    firstConfig.playerMotionControllers = {
+        {11U, {3.0, 4.0, 2.0, 3.0}, 0.0, {{1.0, 0.0}, std::nullopt, 0.0}},
+        {22U, {3.0, 4.0, 2.0, 3.0}, 0.5, {{0.0, 1.0}, 1.0, 0.0}}
+    };
+
+    MatchSimulationInitialState firstInitial{};
+    firstInitial.ball = {{50.0, 50.0, 50.0}, 0.25};
+    firstInitial.ballBody = {{}, 1.0};
+    firstInitial.players = {
+        {11U, {{0.0, -0.5, 0.0}, {0.0, 0.5, 0.0}, 0.2}, {{}, 1.0}, {}},
+        {22U, {{5.0, -0.5, 0.0}, {5.0, 0.5, 0.0}, 0.2}, {{}, 1.0}, {}}
+    };
+
+    MatchSimulationConfig secondConfig = firstConfig;
+    std::reverse(secondConfig.playerMotionControllers.begin(),
+                 secondConfig.playerMotionControllers.end());
+    MatchSimulationInitialState secondInitial = firstInitial;
+    std::reverse(secondInitial.players.begin(), secondInitial.players.end());
+
+    MatchSimulation first(firstConfig, firstInitial);
+    MatchSimulation second(secondConfig, secondInitial);
+    first.kickOff();
+    second.kickOff();
+    const auto firstTick = first.tick(0.2);
+    const auto secondTick = second.tick(0.2);
+
+    near(firstTick.simulatedSeconds, secondTick.simulatedSeconds,
+         "reversed controller/player order preserves simulated time");
+    for (const std::uint64_t id : {11U, 22U}) {
+        const auto firstMotion = first.playerMotionState(id);
+        const auto secondMotion = second.playerMotionState(id);
+        expect(firstMotion != nullptr && secondMotion != nullptr,
+               "both replays expose each controlled player");
+        if (firstMotion != nullptr && secondMotion != nullptr) {
+            near(firstMotion->position.x, secondMotion->position.x,
+                 "reversed input order preserves player X position");
+            near(firstMotion->position.y, secondMotion->position.y,
+                 "reversed input order preserves player Y position");
+            near(firstMotion->velocity.x, secondMotion->velocity.x,
+                 "reversed input order preserves player X velocity");
+            near(firstMotion->velocity.y, secondMotion->velocity.y,
+                 "reversed input order preserves player Y velocity");
+            near(firstMotion->headingRadians, secondMotion->headingRadians,
+                 "reversed input order preserves player heading");
+        }
+    }
+}
+
+
+void testAdaptiveRetryDiscardsPartialAttemptAndConservesTickTime() {
+    MatchSimulationConfig config{};
+    config.match.halfDurationSeconds = 2.0;
+    config.restitution = 1.0;
+    config.frictionCoefficient = 0.0;
+    config.maxContactIterations = 1U;
+    config.staticPlane = PlaneCollider{{1.0, 0.0, 0.0}, -1.0};
+    config.maximumPlayerMotionSubstepSeconds = 1.0;
+    config.minimumPlayerMotionSubstepSeconds = 0.125;
+    config.maximumPlayerMotionRetries = 1U;
+    config.playerMotionControllers = {
+        {5U, {0.0, 0.0, 0.0, 0.0}, 0.0, {{}, std::nullopt, 0.0}}
+    };
+
+    MatchSimulationInitialState initial{};
+    initial.ball = {{0.0, 0.0, 0.0}, 0.25};
+    initial.ballBody = {{4.0, 0.0, 0.0}, 1.0};
+    initial.players = {
+        {5U, {{2.0, -1.0, 0.0}, {2.0, 1.0, 0.0}, 0.25},
+         {{}, 0.0}, {}}
+    };
+
+    MatchSimulation simulation(config, initial);
+    simulation.kickOff();
+    const auto result = simulation.tick(1.0);
+
+    expect(result.worldStatus == WorldStepStatus::Completed,
+           "halved substeps complete after the full-size attempt exhausts contact budget");
+    near(result.simulatedSeconds, 1.0,
+         "adaptive retry eventually simulates the complete requested tick");
+    near(result.unprocessedSeconds, 0.0,
+         "successful adaptive retries leave no unprocessed time");
+    expect(result.events.size() == 2U,
+           "events from discarded partial attempt do not leak or duplicate");
+    if (result.events.size() == 2U) {
+        expect(result.events[0].target == WorldContactTarget::Player,
+               "first committed substep retains the player contact");
+        expect(result.events[1].target == WorldContactTarget::StaticPlane,
+               "second committed substep retains the plane contact");
+        near(result.events[0].timeSeconds, 0.375,
+             "first contact time is relative to the full tick");
+        near(result.events[1].timeSeconds, 0.9375,
+             "retried substep event time is offset by committed time");
+    }
+    near(simulation.matchState().matchClockSeconds, 1.0,
+         "match clock advances only by fully committed adaptive substeps");
+}
+
+
+void testControlledMotionClampsExactlyAtHalfTimeAndResumesSecondHalf() {
+    MatchSimulationConfig config{};
+    config.match.halfDurationSeconds = 1.0;
+    config.restitution = 0.0;
+    config.frictionCoefficient = 0.0;
+    config.maxContactIterations = 8U;
+    config.maximumPlayerMotionSubstepSeconds = 0.4;
+    config.minimumPlayerMotionSubstepSeconds = 0.025;
+    config.maximumPlayerMotionRetries = 8U;
+    config.playerMotionControllers = {
+        {31U, {2.0, 3.0, 1.0, 2.0}, 0.0, {{1.0, 0.0}, std::nullopt, 0.0}}
+    };
+
+    MatchSimulationInitialState initial{};
+    initial.ball = {{20.0, 20.0, 20.0}, 0.1};
+    initial.ballBody = {{}, 1.0};
+    initial.players = {
+        {31U, {{0.0, -0.5, 0.0}, {0.0, 0.5, 1.0}, 0.2}, {{}, 1.0}, {}}
+    };
+
+    MatchSimulation simulation(config, initial);
+    simulation.kickOff();
+    const auto first = simulation.tick(1.5);
+    expect(first.phaseBefore == MatchPhase::FirstHalf &&
+           first.phaseAfter == MatchPhase::HalfTime,
+           "controlled motion reaches half-time and pauses");
+    expect(first.worldStatus == WorldStepStatus::Completed,
+           "controlled substeps complete through first-half boundary");
+    near(first.simulatedSeconds, 1.0,
+         "controlled motion commits exactly the remaining first-half duration");
+    near(first.unprocessedSeconds, 0.5,
+         "controlled motion returns time beyond half-time");
+    near(simulation.matchState().matchClockSeconds, 1.0,
+         "controlled motion match clock clamps at half-time");
+    near(simulation.matchState().periodClockSeconds, 1.0,
+         "controlled motion period clock clamps at half-time");
+    const auto* firstHalfMotion = simulation.playerMotionState(31U);
+    expect(firstHalfMotion != nullptr, "controlled motion state survives half-time");
+    if (firstHalfMotion != nullptr) {
+        near(firstHalfMotion->position.x, 0.68,
+             "controlled player position reflects only committed first-half time");
+    }
+
+    simulation.startSecondHalf();
+    const auto second = simulation.tick(0.3);
+    expect(second.phaseAfter == MatchPhase::SecondHalf,
+           "controlled motion resumes in second half");
+    expect(second.worldStatus == WorldStepStatus::Completed,
+           "controlled second-half substeps complete");
+    near(second.simulatedSeconds, 0.3,
+         "controlled motion advances requested second-half duration");
+    near(simulation.matchState().matchClockSeconds, 1.3,
+         "match clock accumulates controlled motion across both periods");
+    near(simulation.matchState().periodClockSeconds, 0.3,
+         "second-half period clock resets and advances independently");
+    const auto* secondHalfMotion = simulation.playerMotionState(31U);
+    expect(secondHalfMotion != nullptr, "controlled motion state remains available");
+    if (secondHalfMotion != nullptr) {
+        near(secondHalfMotion->position.x, 1.07,
+             "player motion state continues from first-half world position");
+    }
+}
+
+void testControlledMotionMinimumSubstepExhaustionDoesNotCommitFailedAttempt() {
+    MatchSimulationConfig config{};
+    config.match.halfDurationSeconds = 2.0;
+    config.restitution = 1.0;
+    config.frictionCoefficient = 0.0;
+    config.maxContactIterations = 1U;
+    config.maximumPlayerMotionSubstepSeconds = 1.0;
+    // The known two-contact scenario needs a 0.5s retry. Setting the minimum
+    // above that value deterministically rejects the retry before any commit.
+    config.minimumPlayerMotionSubstepSeconds = 0.75;
+    config.maximumPlayerMotionRetries = 8U;
+    config.staticPlane = PlaneCollider{{1.0, 0.0, 0.0}, -1.0};
+    config.playerMotionControllers = {
+        {41U, {0.0, 0.0, 0.0, 0.0}, 0.0, {{}, std::nullopt, 0.0}}
+    };
+
+    MatchSimulationInitialState initial{};
+    initial.ball = {{0.0, 0.0, 0.0}, 0.25};
+    initial.ballBody = {{4.0, 0.0, 0.0}, 1.0};
+    initial.players = {
+        {41U, {{2.0, -1.0, 0.0}, {2.0, 1.0, 0.0}, 0.25},
+         {{}, 0.0}, {}}
+    };
+
+    MatchSimulation simulation(config, initial);
+    simulation.kickOff();
+    const auto result = simulation.tick(1.0);
+    expect(result.worldStatus == WorldStepStatus::ContactIterationLimitReached,
+           "minimum-substep threshold exhaustion reports contact iteration limit");
+    near(result.simulatedSeconds, 0.0,
+         "failed full-size attempt commits no simulated time");
+    near(result.unprocessedSeconds, 1.0,
+         "minimum-substep threshold exhaustion returns full unprocessed duration");
+    near(simulation.matchState().matchClockSeconds, 0.0,
+         "failed adaptive attempt does not advance match clock");
+    near(simulation.ball().center.x, 0.0,
+         "failed adaptive attempt does not commit partial ball position");
+    near(simulation.ballBody().velocity.x, 4.0,
+         "failed adaptive attempt does not commit collision impulses");
+    near(simulation.players().front().capsule.segmentStart.x, 2.0,
+         "failed adaptive attempt does not commit player capsule movement");
+    const auto* motion = simulation.playerMotionState(41U);
+    expect(motion != nullptr, "motion state remains available after failed attempt");
+    if (motion != nullptr) {
+        near(motion->position.x, 2.0,
+             "failed adaptive attempt preserves player motion position");
+        near(motion->velocity.x, 0.0,
+             "failed adaptive attempt preserves player motion velocity");
+    }
+}
+
+}
+
+void testControlledTickStopsAtConfiguredWorkBudgetAndPreservesCommittedProgress() {
+    MatchSimulationConfig config{};
+    config.match.halfDurationSeconds = 2.0;
+    config.restitution = 0.0;
+    config.frictionCoefficient = 0.0;
+    config.maxContactIterations = 8U;
+    config.maximumPlayerMotionSubstepSeconds = 0.1;
+    config.minimumPlayerMotionSubstepSeconds = 0.0125;
+    config.maximumPlayerMotionRetries = 2U;
+    config.maximumPlayerMotionWorkUnitsPerTick = 3U;
+    config.playerMotionControllers = {
+        {51U, {1.0, 2.0, 1.0, 1.0}, 0.0, {{1.0, 0.0}, std::nullopt, 0.0}}
+    };
+    MatchSimulationInitialState initial{};
+    initial.ball = {{20.0, 20.0, 20.0}, 0.1};
+    initial.ballBody = {{}, 1.0};
+    initial.players = {
+        {51U, {{0.0, -0.5, 0.0}, {0.0, 0.5, 1.0}, 0.2}, {{}, 1.0}, {}}
+    };
+    MatchSimulation simulation(config, initial);
+    simulation.kickOff();
+    const auto result = simulation.tick(0.5);
+    expect(result.status == MatchSimulationTickStatus::WorkBudgetExhausted,
+           "controlled tick exposes distinct work-budget exhaustion status");
+    expect(result.worldStatus == WorldStepStatus::Completed,
+           "work-budget exhaustion does not misreport a WorldStep contact failure");
+    near(result.simulatedSeconds, 0.3,
+         "work budget retains exactly the three committed substeps");
+    near(result.unprocessedSeconds, 0.2,
+         "work budget returns the exact unprocessed tick remainder");
+    near(result.simulatedSeconds + result.unprocessedSeconds, result.requestedSeconds,
+         "budget-limited tick conserves requested time");
+    near(simulation.matchState().matchClockSeconds, 0.3,
+         "match clock advances only for work-budget commits");
+    near(simulation.players().front().capsule.segmentStart.x, 0.06,
+         "player world state retains the three committed movements");
+}
+
+void testControlledTickRejectsZeroWorkBudget() {
+    MatchSimulationConfig config{};
+    config.maximumPlayerMotionWorkUnitsPerTick = 0U;
+    config.playerMotionControllers = {
+        {52U, {1.0, 2.0, 1.0, 1.0}, 0.0, {}}
+    };
+    MatchSimulationInitialState initial{};
+    initial.ball = {{10.0, 10.0, 10.0}, 0.1};
+    initial.players = {
+        {52U, {{0.0, -0.5, 0.0}, {0.0, 0.5, 1.0}, 0.2}, {{}, 1.0}, {}}
+    };
+    throws([&] { (void)MatchSimulation(config, initial); },
+           "zero controlled-tick work budget is rejected at construction");
+}
+
+
+void testControlledTickStopsWhenRemainingTimeCannotRepresentSubstepProgress() {
+    MatchSimulationConfig config{};
+    config.match.halfDurationSeconds = 1.0e300;
+    config.restitution = 0.0;
+    config.frictionCoefficient = 0.0;
+    config.maxContactIterations = 8U;
+    config.maximumPlayerMotionSubstepSeconds = 1.0e-300;
+    config.minimumPlayerMotionSubstepSeconds = 1.0e-300;
+    config.maximumPlayerMotionRetries = 1U;
+    config.maximumPlayerMotionWorkUnitsPerTick = 4U;
+    config.playerMotionControllers = {
+        {53U, {0.0, 1.0, 1.0, 1.0}, 0.0, {}}
+    };
+    MatchSimulationInitialState initial{};
+    initial.ball = {{10.0, 10.0, 10.0}, 0.1};
+    initial.players = {
+        {53U, {{0.0, -0.5, 0.0}, {0.0, 0.5, 1.0}, 0.2}, {{}, 1.0}, {}}
+    };
+    MatchSimulation simulation(config, initial);
+    simulation.kickOff();
+    const auto result = simulation.tick(1.0e300);
+    expect(result.status == MatchSimulationTickStatus::ProgressInvariantViolation,
+           "tick reports when a positive substep cannot reduce represented remaining time");
+    near(result.simulatedSeconds, 0.0,
+         "unrepresentable remaining-time progress is rejected before commit");
+    near(result.unprocessedSeconds, 1.0e300,
+         "progress invariant failure returns the entire unprocessed duration");
+    near(simulation.matchState().matchClockSeconds, 0.0,
+         "progress invariant failure does not advance the match clock");
+    near(simulation.players().front().capsule.segmentStart.x, 0.0,
+         "progress invariant failure does not commit candidate player movement");
+}
+
+
+void testControlledMotionMidpointStaysFiniteForLargeCapsuleCoordinates() {
+    const double maximum = std::numeric_limits<double>::max();
+    MatchSimulationConfig config{};
+    config.match.halfDurationSeconds = 1.0;
+    config.maximumPlayerMotionSubstepSeconds = 0.01;
+    config.minimumPlayerMotionSubstepSeconds = 0.001;
+    config.playerMotionControllers = {
+        {91U, {0.0, 1.0, 0.0, 0.0}, 0.0, {}}
+    };
+
+    MatchSimulationInitialState initial{};
+    initial.ball = {{0.0, 0.0, 0.0}, 0.1};
+    initial.ballBody = {{}, 1.0};
+    initial.players = {
+        {91U, {{maximum * 0.75, -0.5, 0.0},
+               {maximum * 0.90, 0.5, 1.0}, 0.2}, {{}, 1.0}, {}}
+    };
+
+    MatchSimulation simulation(config, initial);
+    const PlayerMotionState* initialMotion = simulation.playerMotionState(91U);
+    expect(initialMotion != nullptr && std::isfinite(initialMotion->position.x),
+           "large finite capsule endpoints produce a finite initial motion midpoint");
+    if (initialMotion != nullptr) {
+        expect(initialMotion->position.x > maximum * 0.75 &&
+               initialMotion->position.x < maximum * 0.90,
+               "initial motion midpoint remains between finite capsule endpoints");
+    }
+
+    // This regression isolates midpoint construction. Collision geometry at
+    // extreme world coordinates is outside this test's intended contract.
+}
+
+
+void testAdaptiveRetryPreservesSubNanosecondTimeScale() {
+    MatchSimulationConfig config{};
+    config.match.halfDurationSeconds = 1.0;
+    config.restitution = 1.0;
+    config.frictionCoefficient = 0.0;
+    config.maxContactIterations = 1U;
+    config.staticPlane = PlaneCollider{{1.0, 0.0, 0.0}, -1.0};
+    config.maximumPlayerMotionSubstepSeconds = 1.0e-10;
+    config.minimumPlayerMotionSubstepSeconds = 1.25e-11;
+    config.maximumPlayerMotionRetries = 1U;
+    config.playerMotionControllers = {
+        {92U, {0.0, 0.0, 0.0, 0.0}, 0.0, {{}, std::nullopt, 0.0}}
+    };
+
+    MatchSimulationInitialState initial{};
+    initial.ball = {{0.0, 0.0, 0.0}, 0.25};
+    initial.ballBody = {{4.0e10, 0.0, 0.0}, 1.0};
+    initial.players = {
+        {92U, {{2.0, -1.0, 0.0}, {2.0, 1.0, 0.0}, 0.25},
+         {{}, 0.0}, {}}
+    };
+
+    MatchSimulation simulation(config, initial);
+    simulation.kickOff();
+    const auto result = simulation.tick(1.0e-10);
+    expect(result.status == MatchSimulationTickStatus::Completed,
+           "adaptive retries complete at sub-nanosecond time scales");
+    expect(result.worldStatus == WorldStepStatus::Completed,
+           "sub-nanosecond retry does not retain a discarded contact-limit status");
+    expect(std::abs(result.simulatedSeconds - 1.0e-10) <= 1.0e-20,
+           "sub-nanosecond retry conserves the complete requested duration");
+    expect(std::abs(result.unprocessedSeconds) <= 1.0e-20,
+           "sub-nanosecond retry leaves no meaningful unprocessed time");
+    expect(result.events.size() == 2U,
+           "sub-nanosecond adaptive retry commits both contacts exactly once");
+}
+
 int main() {
     testTickIntegratesWorldAndMatchClockTogether();
     testSecondHalfContinuesWorldAndMatchClock();
     testInvalidTickAndAbandonment();
     testContactIterationLimitPreservesPartialProgressAndClockSync();
     testRejectedWorldStepRollsBackAllPersistentSimulationState();
+    testIntegratedPlayerMotionAdvancesAndPreservesCapsuleHeight();
+    testUnknownPlayerMotionInputIsRejected();
+    testInvalidInitialPlayerMotionInputIsRejectedByConstructor();
+    testCollisionResolvedVelocityFeedsBackIntoPlayerMotion();
+    testControlledPlayerReplayIsIndependentOfInputVectorOrder();
+    testAdaptiveRetryDiscardsPartialAttemptAndConservesTickTime();
+    testControlledMotionClampsExactlyAtHalfTimeAndResumesSecondHalf();
+    testControlledMotionMinimumSubstepExhaustionDoesNotCommitFailedAttempt();
+    testControlledTickStopsAtConfiguredWorkBudgetAndPreservesCommittedProgress();
+    testControlledTickRejectsZeroWorkBudget();
+    testControlledTickStopsWhenRemainingTimeCannotRepresentSubstepProgress();
+    testControlledMotionMidpointStaysFiniteForLargeCapsuleCoordinates();
+    testAdaptiveRetryPreservesSubNanosecondTimeScale();
     if (failures != 0) {
         std::cerr << failures << " test assertion(s) failed\n";
         return 1;
