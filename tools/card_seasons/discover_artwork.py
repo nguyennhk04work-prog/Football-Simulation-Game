@@ -216,28 +216,35 @@ def discover(subject_name, subject_id, moment, season_label, asset_root, limit=2
              providers=("commons", "openverse"), season_profile_id=None, card_variant_id=None,
              commons_fn=commons_search, openverse_fn=openverse_search):
     query = build_query(subject_name, moment, season_label)
+    from rank_artwork_candidates import rank_candidate, build_query_variants
+    query_variants = build_query_variants(subject_name, moment, season_label)
     found, provider_errors = [], []
     for provider in providers:
-        try:
-            if provider == "commons":
-                found.extend(commons_fn(query, limit))
-            elif provider == "openverse":
-                found.extend(openverse_fn(query, limit))
-            else:
-                provider_errors.append(f"unknown provider: {provider}")
-        except Exception as exc:
-            provider_errors.append(f"{provider}: {exc}")
+        for search_query in query_variants:
+            try:
+                if provider == "commons":
+                    found.extend(commons_fn(search_query, limit))
+                elif provider == "openverse":
+                    found.extend(openverse_fn(search_query, limit))
+                else:
+                    provider_errors.append(f"unknown provider: {provider}")
+            except Exception as exc:
+                provider_errors.append(f"{provider} [{search_query}]: {exc}")
     unique, seen = [], set()
     for item in found:
         key = item.get("imageUrl")
         if key and key not in seen:
             seen.add(key)
-            item["score"] = candidate_score(item, subject_name, moment)
+            rank = rank_candidate(item, subject_name, moment)
+            item["score"] = rank["score"]
+            item["hardReject"] = rank["hardReject"]
+            item["hardRejectReasons"] = rank["hardRejectReasons"]
+            item["rankingSignals"] = rank["signals"]
             unique.append(item)
-    unique.sort(key=lambda item: item["score"], reverse=True)
+    unique.sort(key=lambda item: (item.get("hardReject", False), -item["score"]))
     staged, download_errors, skipped_existing = [], [], []
     batch = slug(subject_id)
-    for index, item in enumerate(unique[:limit], 1):
+    for index, item in enumerate([x for x in unique if not x.get('hardReject')][:limit], 1):
         candidate_id = f"{batch}-{index:03d}-{hashlib.sha1(item['imageUrl'].encode()).hexdigest()[:8]}"
         ext = Path(urllib.parse.urlsplit(item["imageUrl"]).path).suffix.lower()
         if ext not in {".jpg", ".jpeg", ".png", ".webp", ".tif", ".tiff"}:
@@ -288,7 +295,9 @@ def discover(subject_name, subject_id, moment, season_label, asset_root, limit=2
                                "doc095Reviewed": False, "visualQaPassed": False, "reviewNotes": None},
                 "status": "candidate",
                 "discovery": {"provider": item.get("provider"), "query": query,
-                              "candidateScore": item["score"], "title": item.get("title"),
+                              "candidateScore": item["score"], "hardReject": item.get("hardReject", False),
+                              "hardRejectReasons": item.get("hardRejectReasons"),
+                              "rankingSignals": item.get("rankingSignals"), "title": item.get("title"),
                               "description": item.get("description"), "licenseLabel": item.get("license")}
             }
             candidate_dir.mkdir(parents=True, exist_ok=True)
@@ -300,6 +309,7 @@ def discover(subject_name, subject_id, moment, season_label, asset_root, limit=2
             if owned_image_path is not None:
                 owned_image_path.unlink(missing_ok=True)
     report = {"query": query, "subject": subject_name, "moment": moment, "found": len(unique),
+              "hardRejected": sum(1 for x in unique if x.get("hardReject")), "queryVariants": query_variants,
               "staged": staged, "skippedExisting": skipped_existing,
               "providerErrors": provider_errors, "downloadErrors": download_errors,
               "note": "Scores are search heuristics only. Candidate status is never auto-approved; verify identity and exact moment."}
