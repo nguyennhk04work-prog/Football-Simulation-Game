@@ -7478,3 +7478,14 @@ Obtain owner decisions D1–D10. Only after the field dictionary/state truth tab
 - CI: workflow run `52461134802` — Card Seasons Artwork Validation — completed SUCCESS on exact head (push event); compile, schema validation and artwork validator unit tests passed.
 - PR #123 remains OPEN / DRAFT / NOT MERGED. No changes to `main`, no human approval/identity/rights automation.
 - Validation boundary: race regression tests and repository automation only; no live provider concurrency or production-scale load test was performed.
+
+
+## 268. SESSION 05 — ATOMIC BATCH REPORT PUBLICATION (2026-12-29)
+
+- Continued PR #122 batch recovery review.
+- Found that unique timestamped batch reports were opened exclusively but written directly to the final path. A process interruption during serialization/write could leave a truncated report that looked like a completed run artifact.
+- Changed report publication to serialize into a same-directory temporary file, flush/fsync, then publish with an exclusive hard link. Existing report names are never replaced; the final report appears only after the complete payload is written.
+- Added regression coverage that each run remains separately readable, no temporary files remain after success, and simulated publication failure leaves neither a partial final report nor a temporary file.
+- Latest PR #122 branch/head: `session05/artwork-batch-malformed-target-guard-20261229` / `4e81c63d03132f7588d05ac96ca54a7519207f99`.
+- CI: workflow run `52461272096` — Card Seasons Artwork Validation — completed SUCCESS on exact head (push event).
+- PR #122 remains OPEN / DRAFT / NOT MERGED. No changes to `main` or production contracts.
