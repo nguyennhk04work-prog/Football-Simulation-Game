@@ -7894,3 +7894,45 @@ Correction protocol preserves old evidence and published revisions, discovers af
 - RB-01..03 remain BLOCKED; no source, schema, tests, PR state, main or Unreal files were changed. No tests were run.
 
 **Result:** correction dependency is now explicitly modeled at the logical-contract and acceptance-design level. It is not an implemented invalidation pipeline, approved publication policy, or runtime acceptance. Unreal technical HOLD and Career DEFERRED remain active.
+
+
+## 283. SESSION 01 — GITHUB ISSUES #114 / #115 CROSS-DOMAIN INTEGRATION REVIEW (2026-12-29, UTC+7)
+
+**Source of truth:** GitHub repository `nguyennhk04work-prog/Football-Simulation-Game`.  
+**Issues:** [#114 Architecture contracts for Perception, Match AI and Referee](https://github.com/nguyennhk04work-prog/Football-Simulation-Game/issues/114); [#115 Player DNA consumption boundaries across AI stages](https://github.com/nguyennhk04work-prog/Football-Simulation-Game/issues/115).  
+**Status:** Session 01 evidence-backed integration comments posted; both Issues intentionally remain OPEN pending domain-owner confirmation.
+
+### 283.1 GitHub baseline verified
+- Fetched both Issue bodies and comment collections directly from GitHub. Both were OPEN, with zero prior comments at inspection.
+- Re-read authoritative DOC-011 v1.0.1 (`PSCIS_PLAYER_DNA.md`), DOC-012 v1.0.1 (`AI_NHAN_THUC_CAU_THU.md`), decision register QLDA-002, Session 02 handoff (blob `aa7278217f64433b63046bc2c2e047edd53d9e27`), Session 03 handoff (blob `7de4a04510884b1cc1acdcc52ef252eee4a8e9f6`), DOC-047, DOC-059 and AUD-002 audit source.
+- DOC-011 / DEC-019: nine top-level Player DNA groups are approved; child fields, definitions, units/scales, sources and formulas remain subject to standardization/testing.
+- DOC-012 / DEC-021: limited-information perception and the Manager Tactics + Player DNA + match-situation decision principle are approved; algorithms and numeric tuning remain pending prototype.
+- DOC-059 §6 records the owner's Option C decision for TECH_02 / BALL_01: preserve both definitions/IDs unchanged, defer construct separation and disable independent scoring pending evidence. This is an existing recorded owner decision, not a new Session 01 decision.
+
+### 283.2 Issue #114 response
+Posted Session 01 cross-domain integration comment **8178012062**.
+- Established that AgentKnowledge vs authoritative WorldState exists as a design principle in DOC-012 / Session 03 handoff, while shared architecture contract details remain proposed.
+- Recorded Session 02 proposed ownership of architecture contracts and Session 03 ownership of authoritative football-domain match semantics, but exact field/subsystem write ownership is not frozen.
+- Marked exact event IDs/payloads, event ordering, simulation clock, replay manifest, multi-agent correlation and telemetry schema UNRESOLVED or PROPOSED as appropriate.
+- Preserved the distinction between SimulationEvent, MatchDomainEvent, TelemetryEvent and PresentationEvent.
+- Requested Session 02/03 owner confirmation with exact document/section/commit evidence.
+- Issue #114 remains OPEN; Session 01's comment is not a substitute for Session 02/03 domain-owner response or architecture approval.
+
+### 283.3 Issue #115 response
+Posted Session 01 semantic integration comment **8178013175**.
+- Mapped only candidate input classes to Perception, Situation Assessment, Decision and Action Execution; no child attribute mapping was promoted to APPROVED.
+- Kept Manager Tactics, Player DNA and agent-available match situation as separate sources.
+- Preserved perception limits; DNA cannot substitute for observations or reveal hidden/global state.
+- Kept contextual specialties under DEC-020 as contextual traits, not flat OVR additions or perception bypasses.
+- Preserved Missing / Null / Unknown / Zero distinctions and stage-specific attribution to prevent double counting.
+- Applied the recorded DOC-059 Option C decision to TECH_02 / BALL_01: no independent scoring, split, merge, reclassification or runtime modifier pending evidence and explicit future approval.
+- Requested Session 05 confirmation of canonical child-field semantics and Session 03 confirmation of stage-specific AI consumption.
+- Issue #115 remains OPEN pending specialist-owner confirmation; no taxonomy/schema/scoring/runtime change is authorized.
+
+### 283.4 Change and verification boundary
+- Only two top-level comments were added to the two Issues. No labels, assignees, milestones, issue states, PR states, branches, source files, tests, schemas or `main` were changed.
+- No issue was closed because owner confirmation and any required approvals remain outstanding.
+- No tests/CI, runtime, Unreal operation or product acceptance is claimed.
+- Unreal technical HOLD remains active; Career remains deferred.
+
+**Result:** Both Issues now have substantive, source-linked Session 01 integration responses in GitHub. Outstanding work is clearly assigned to Session 02/03 for #114 and Session 05/03 for #115; neither issue is falsely represented as closed.
