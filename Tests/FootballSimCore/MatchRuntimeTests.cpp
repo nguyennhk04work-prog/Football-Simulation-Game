@@ -84,6 +84,20 @@ void testBallGravityAndClockAdvanceTogether() {
 }
 
 
+
+void testRestingBallRemainsSupportedAcrossConsecutiveFixedSteps() {
+    MatchState state = makeState();
+    state.ball.sphere.center = {100.0, 100.0, state.ball.sphere.radius};
+    state.ball.velocity = {1.0, 0.0, 0.0};
+    const auto result = advanceMatch(state, 2.0 / 60.0, {});
+    expect(result.substepsExecuted == 2U,
+           "runtime executes consecutive steps while ball rests on the pitch");
+    near(result.state.ball.sphere.center.z, state.ball.sphere.radius,
+         "ground support prevents gravity from pushing a resting ball into the plane");
+    near(result.state.timeSeconds, 2.0 / 60.0,
+         "match clock continues while the ball remains ground-supported");
+}
+
 void testRuntimeAcquiresPossessionAndEmitsFirstTouchEvent() {
     MatchState state = makeState();
     state.ball.sphere.center = {0.5, 0.0, 0.5};
@@ -142,6 +156,7 @@ int main() {
     testFixedStepAndBacklogAreDeterministic();
     testPlayerCommandAdvancesMotion();
     testBallGravityAndClockAdvanceTogether();
+    testRestingBallRemainsSupportedAcrossConsecutiveFixedSteps();
     testRuntimeAcquiresPossessionAndEmitsFirstTouchEvent();
     testRuntimeRejectsPossessionOwnerOutsideRoster();
     testTinyPositiveBallInverseMassDoesNotOverflowPossessionSetup();
