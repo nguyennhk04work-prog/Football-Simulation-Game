@@ -179,3 +179,11 @@ A static review has now covered all 36 integrated cases individually: EDI-001..0
 
 This is a documentation completeness finding, not a finding that the scenarios are invalid and not a test execution result. Cross-system acceptance remains BLOCKED where Session 02/04/05/07 contracts are required; XSYS-010 also depends on Session 01 review scope. No physical schema, runtime field path or numerical threshold was invented.
 
+
+
+## 1O. AI scenario assertion observability audit
+
+A static §6A review has covered PER-001..012, TEAM-001..010 and INT-AI-001..008 (30/30). PER cases have comparatively strong expected/failure/evidence structure but still lack fully separated verdict conditions and stable observation references. TEAM cases are compact qualitative statements without scenario-local evidence/verdict records. INT-AI cases define integrity intent but need controlled fixtures and explicit evidence/oracles. Detailed findings are in S03-DOC-011 §8H.
+
+The audit does not alter DEC-021, define numeric perception/AI parameters or approve Player DNA stage mappings. Recommended next independent work is to expand TEAM and INT-AI logical fixtures while leaving Session 02/05 contracts and prototype values open.
+
