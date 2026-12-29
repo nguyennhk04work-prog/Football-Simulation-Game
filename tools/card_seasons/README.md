@@ -260,3 +260,8 @@ The sidecar records decoded dimensions, file format and SHA-256, but always sets
 ## Artwork Automation V2 verification
 
 GitHub Actions run #60 completed successfully: compileall passed, the Draft 2020-12 schema check passed, and all 47 artwork unit tests passed. The sidecar generator is tested against the project schema for both composition modes. This is software/regression validation only; real-photo segmentation quality and human artwork review remain outstanding.
+
+
+## DOC-110 discovery quality and human review V3
+
+Discovery expands football-photo queries, ranks candidates using DOC-095-aware text/frame signals, and hard-rejects explicit portraits, non-photographic results and undersized images. Contact sheets support manual review only. All discovered assets remain candidate; identity, moment, rights and visual approval are never inferred by ranking.

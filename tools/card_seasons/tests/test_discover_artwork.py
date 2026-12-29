@@ -28,17 +28,17 @@ class ArtworkDiscoveryTests(unittest.TestCase):
             def fake_commons(query, limit):
                 return [
                     {"provider": "wikimedia_commons", "title": "Lionel Messi 2011", "pageUrl": "https://commons.wikimedia.org/wiki/File:X",
-                     "imageUrl": "https://upload.wikimedia.org/x.jpg", "width": 120, "height": 180,
+                     "imageUrl": "https://upload.wikimedia.org/x.jpg", "width": 640, "height": 480,
                      "photographer": None, "license": "CC", "description": "Barcelona"},
                     {"provider": "wikimedia_commons", "title": "Duplicate", "pageUrl": "https://commons.wikimedia.org/wiki/File:Y",
-                     "imageUrl": "https://upload.wikimedia.org/x.jpg", "width": 120, "height": 180,
+                     "imageUrl": "https://upload.wikimedia.org/x.jpg", "width": 640, "height": 480,
                      "photographer": None, "license": "CC", "description": ""},
                 ]
             def fake_openverse(query, limit): return []
             def fake_download(url, path):
                 path.parent.mkdir(parents=True, exist_ok=True)
                 path.write_bytes(b"fake-image")
-                return {"format": "jpeg", "extension": ".jpg", "width": 120, "height": 180,
+                return {"format": "jpeg", "extension": ".jpg", "width": 640, "height": 480,
                         "sha256": "a" * 64, "bytes": 10}
             original = DISCOVERY.download_image
             DISCOVERY.download_image = fake_download
@@ -100,14 +100,14 @@ class ArtworkDiscoveryTests(unittest.TestCase):
                     "provider": "wikimedia_commons", "title": "Lionel Messi 2011",
                     "pageUrl": "https://commons.wikimedia.org/wiki/File:X",
                     "imageUrl": "https://upload.wikimedia.org/collision.jpg",
-                    "width": 120, "height": 180, "photographer": None,
+                    "width": 640, "height": 480, "photographer": None,
                     "license": "CC", "description": "Barcelona"
                 }]
             def fake_download(url, path):
                 path.parent.mkdir(parents=True, exist_ok=True)
                 with path.open("xb") as stream:
                     stream.write(b"this-run-image")
-                return {"format": "jpeg", "extension": ".jpg", "width": 120, "height": 180,
+                return {"format": "jpeg", "extension": ".jpg", "width": 640, "height": 480,
                         "sha256": "a" * 64, "bytes": 14}
             def collide(path, payload):
                 path.write_bytes(b'{"status":"concurrent-human-review"}')
@@ -147,13 +147,13 @@ class ArtworkDiscoveryTests(unittest.TestCase):
                     "title": "Lionel Messi 2011",
                     "pageUrl": "https://commons.wikimedia.org/wiki/File:X",
                     "imageUrl": "https://upload.wikimedia.org/review-preservation.jpg",
-                    "width": 120, "height": 180, "photographer": None,
+                    "width": 640, "height": 480, "photographer": None,
                     "license": "CC", "description": "Barcelona"
                 }]
             def fake_download(url, path):
                 path.parent.mkdir(parents=True, exist_ok=True)
                 path.write_bytes(b"fake-image")
-                return {"format": "jpeg", "extension": ".jpg", "width": 120, "height": 180,
+                return {"format": "jpeg", "extension": ".jpg", "width": 640, "height": 480,
                         "sha256": "a" * 64, "bytes": 10}
             original = DISCOVERY.download_image
             DISCOVERY.download_image = fake_download
