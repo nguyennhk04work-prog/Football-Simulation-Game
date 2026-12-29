@@ -7595,3 +7595,32 @@ This is a documentation and coordination review only. No implementation, CI, Unr
 - PR #126 latest head: `575da0fc461b459acfbe3367e0a64244c309d7ec`. Writer blob `a1c7fb6be1969adbebc92d50f161dee25b9ccc17`; test blob `43d5489e716e06945d8a45ee794b5b068763a1db`. Both files fetched back from the exact commit and verified.
 - Exact-head CI: run #52466808775 (push) SUCCESS. No separate pull-request event result was available at verification time.
 - PR #126 remains OPEN / DRAFT / NOT MERGED. No merge, main modification, approval-state change, identity/rights decision, production activation or Unreal test.
+
+
+## 274. SESSION 05 — VALIDATOR GEOMETRY TYPE-SAFETY / SESSION 01 HANDOFF (2026-12-29)
+
+### Verified current state
+- Re-fetched the live repository before updating this handoff. `main` remains at `4ff35494ca047d6b023bcd8b50dfc407c20e8064`; no changes were made to `main`.
+- Re-fetched PR #125 and its exact head: `ea254ae29bc536aae3295344891300787a05a88d`. PR #125 remains OPEN / DRAFT / NOT MERGED, base `main`.
+- Inspection of `tools/card_seasons/validate_artwork_asset.py` confirmed the current head already includes a strict finite-number predicate: exact Python types `int` or `float`, explicitly excluding `bool`, and `math.isfinite` excludes NaN/Infinity.
+- Inspection of `tools/card_seasons/tests/test_validate_artwork_asset.py` confirmed regression coverage for boolean values across all six geometry fields (focalPoint x/y; cropRect x/y/width/height) and non-finite values across all six fields.
+- This was an audit/verification of existing changes on the live PR head, not a new source-code modification in this handoff operation.
+- PR #125 description was refreshed to remove the stale “awaiting rerun” wording and record the exact-head CI results.
+- Exact-head GitHub Actions: pull_request run #52466658920 SUCCESS; push run #52466653293 SUCCESS.
+- The workflow success establishes automated CI only. It does not establish empirical artwork validity, human identity/moment/rights approval, production acceptance, or Unreal runtime validation.
+
+### Session 05 status snapshot
+- PRs #118, #119, #120, #121, #122, #123, #124, #125, #126 and #130 were re-queried and found OPEN / DRAFT / NOT MERGED at this checkpoint. Their heads must be re-fetched before any subsequent edits; do not assume these snapshots remain current.
+- PR #125 is now documented with its latest geometry type-safety scope and exact-head CI.
+- The previously recorded independent artwork tooling work in §§260–273 remains proposal/draft work pending owner review; do not treat green CI or open PRs as approval or merge authorization.
+- No merge, no `main` write, no production schema/registry/scoring/runtime binding, no artwork identity/rights/approval transition and no Unreal test was performed.
+
+### Remaining work for Session 01 consolidation
+1. Re-fetch all Session 05 PR states, head SHAs, exact-head CI and the latest Project Control Handoff before making decisions.
+2. Consolidate the Session 05 deliverables by capability and risk, separating code/test completion from owner approval and product acceptance. Avoid repeating every low-level fix when a concise index to §§260–274 is sufficient.
+3. Identify the remaining independent audit candidates (especially rendition staging/recovery and filesystem/path/symlink boundaries) and verify each against current branch source before assigning further work.
+4. Keep catalog ↔ rendition-manifest discovery/linkage as an explicit contract decision; do not silently invent a cross-tool manifest convention.
+5. Retain owner-reserved questions: approval semantics, artwork identity/moment/rights, data/schema promotion, production activation and any Unreal/runtime validation.
+6. Keep all PRs unmerged and `main` unchanged absent explicit owner authorization.
+
+**Handoff status:** Session 05 reports the current verified code/CI state and remaining decision boundaries for Session 01. Session 01 must perform its own live-state refresh and consolidation; no cross-session acknowledgement or acceptance is implied.
