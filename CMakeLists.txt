@@ -159,3 +159,13 @@ target_compile_options(pass_selection_tests PRIVATE
     $<$<CXX_COMPILER_ID:MSVC>:/W4;/WX>
 )
 add_test(NAME pass_selection_tests COMMAND pass_selection_tests)
+
+add_executable(match_pass_execution_tests
+    Tests/FootballSimCore/MatchPassExecutionTests.cpp
+)
+target_link_libraries(match_pass_execution_tests PRIVATE football_sim_core)
+target_compile_options(match_pass_execution_tests PRIVATE
+    $<$<CXX_COMPILER_ID:GNU,Clang>:-Wall;-Wextra;-Wpedantic;-Werror>
+    $<$<CXX_COMPILER_ID:MSVC>:/W4;/WX>
+)
+add_test(NAME match_pass_execution_tests COMMAND match_pass_execution_tests)
