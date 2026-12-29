@@ -500,3 +500,10 @@ A fresh GitHub fetch verified all **19/19** registered Session 03 Markdown deliv
 The IFAB source-to-scenario crosswalk was fetched again after its last edit. It contains **75 row records and 75 unique scenario IDs**. Its restart mapping matches S03-DOC-018 §7.2: CG-001..008 → RULE-011 and KO-001..005 → RULE-012. The Match Rules source was also fetched after the wording changes: TI-005/CG-005 are framed as five-second countdowns for unfair/deliberate delay, not competition opt-ins; CARD-007/ABN-003 use the Law 3 seven-player baseline; LAW26-27-013 no longer invents a general temporary-state exemption.
 
 This check confirms document existence and source-text alignment only. It does not establish legal approval, owner acceptance, implementation, CI, runtime or Unreal evidence. All 75 scenarios, 19 amendment assertions and S03-DOC-019 remain PROPOSED / NOT RUN; the temporary-state interaction under the Law 3 minimum remains BLOCKED pending authoritative interpretation.
+
+
+## 8Y. Post-correction Match Rules and amendment assertion structural gate
+
+After the Law 3 and countdown wording corrections, S03-DOC-004 was fetched and re-scanned. The 75 Match Rules scenario headings remain **75/75 unique**. Every one of the 75 scenario blocks still contains all eight required structural labels: Setup, World State, Evidence, Events, Expected, Forbidden, Telemetry and PASS. No scenario block was structurally incomplete.
+
+The 19 amendment-specific logical assertion records LAW26-27-001..019 were also re-scanned. All **19/19 unique** records contain Fixture, Stimulus, PASS, FAIL, Evidence, BLOCKED and INCONCLUSIVE. This is a documentation-shape check only; it does not establish that each legal oracle is correct, evidence is available, or any scenario has run. All remain PROPOSED / NOT RUN.
