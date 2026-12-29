@@ -454,3 +454,11 @@ A source-led review compared S03-DOC-002 §17/§21 and its 75 supplemental Match
 S03-DOC-002 §21 now adds an explicit amendment-to-existing-scenario crosswalk, classifies each item as BASELINE LAW, CONDITIONAL FORMAT, COMPETITION OPTION, TRANSITIONAL/FUTURE EFFECTIVE DATE or TRIAL/NOT A UNIVERSAL RULE, and defines 13 supplemental logical assertion records LAW26-27-001..013. Existing TI-005, CG-005, SUB-006, SUB-009 and VAR-011..013 remain useful candidates, but their presence is not treated as proof of complete legal oracle coverage. The 13 new records are additional to the 75-case supplement, not included in its count.
 
 The source baseline was refreshed against the July 2026 IFAB law-change document and Circular No. 32. This matters because a summary from the initial announcement alone is not a complete change register. The new records remain PROPOSED / NOT RUN; no legal sign-off, competition adoption, implementation, CI or runtime acceptance is claimed. The Session 04 ruleset/provenance owner and Session 01 competition-policy owner must supply effective-date, competition-format and option decisions before affected cases can execute.
+
+
+
+## 8T. Law 12 sanction-oracle precision and amendment delta
+
+A line-level check of the IFAB 2026/27 Law Changes document (updated July 2026) refined the new penalty and disciplinary assertions in S03-DOC-002 §21. LAW26-27-005 now states the in-match penalty accidental-double-touch consequence precisely: goal from the kick → retake; no goal → indirect free kick. LAW26-27-006 separately states the shoot-out consequence: goal → retake; no goal → kick recorded as missed. LAW26-27-007 rejects the former automatic caution/indirect-free-kick branch for simultaneous kicker/goalkeeper offences and follows the current Law 14 table. LAW26-27-008 now specifies no disciplinary sanction for DOGSO when advantage results in a goal, includes the unsuccessful handball attempt to prevent a goal when advantage is played, and records attackers among the DOGSO considerations.
+
+The same source review identified Law 12 changes to delay-of-restart caution examples and added LAW26-27-014. The amendment crosswalk now maps these changes explicitly. LAW26-27-001..014 are logical assertions only, all PROPOSED / NOT RUN. No runtime or legal approval is inferred.
