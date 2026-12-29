@@ -7289,5 +7289,5 @@ Obtain owner decisions D1–D10. Only after the field dictionary/state truth tab
   - Require `checksumSha256` to be a 64-character hexadecimal string before normalization/comparison.
   - Add regression tests for array-valued enum fields and numeric checksum.
 - PR #125: https://github.com/nguyennhk04work-prog/Football-Simulation-Game/pull/125; two files changed; head `b61ddbf0ed34c9584aaf4c52a3a25dee2acca61a`; OPEN / DRAFT / NOT MERGED.
-- Initial push CI run #52446110073 failed in the new test: the approval-status gate performed a second set-membership check without a type guard. The log was inspected, the missing guard was added, and latest head is now `b61ddbf0ed34c9584aaf4c52a3a25dee2acca61a`. Latest-head CI rerun is PENDING; verify before claiming validation success.
+- Initial push CI run #52446110073 exposed one additional unguarded approval-status membership check. The failure log was inspected and the missing guard was added. Latest head `b61ddbf0ed34c9584aaf4c52a3a25dee2acca61a` passed Card Seasons Artwork Validation run #52446208671 (SUCCESS).
 - No schema, approval policy, PSCIS data, identity/rights decision, runtime or Unreal integration changed.
