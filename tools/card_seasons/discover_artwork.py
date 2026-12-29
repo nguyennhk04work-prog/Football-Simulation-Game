@@ -9,6 +9,7 @@ Providers:
 Search results are candidates only. This tool never marks an image approved.
 """
 import argparse
+import datetime
 import hashlib
 import json
 import os
@@ -263,9 +264,11 @@ def discover(subject_name, subject_id, moment, season_label, asset_root, limit=2
               "staged": staged, "skippedExisting": skipped_existing,
               "providerErrors": provider_errors, "downloadErrors": download_errors,
               "note": "Scores are search heuristics only. Candidate status is never auto-approved; verify identity and exact moment."}
-    report_path = asset_root / "inbox" / batch / "discovery_report.json"
+    run_id = datetime.datetime.now(datetime.timezone.utc).strftime("%Y%m%dT%H%M%S%fZ")
+    report_path = asset_root / "inbox" / batch / "reports" / f"discovery_report_{run_id}.json"
     report_path.parent.mkdir(parents=True, exist_ok=True)
     report_path.write_text(json.dumps(report, indent=2, ensure_ascii=False) + "\n", encoding="utf-8")
+    report["reportPath"] = str(report_path)
     return report
 
 
