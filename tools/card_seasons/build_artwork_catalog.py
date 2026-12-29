@@ -2,6 +2,8 @@
 """Build and query a deterministic read-only index of Card Seasons artwork metadata."""
 import argparse
 import json
+import os
+import tempfile
 from pathlib import Path
 
 
@@ -65,6 +67,38 @@ def build_catalog(asset_root):
                                   item["cardVariantId"] or "", item["assetId"], item["revision"]))
     return {"catalogVersion": "1.0.0", "assetRoot": ".", "assetCount": len(records),
             "errorCount": len(errors), "assets": records, "errors": errors}
+
+
+def write_catalog(catalog, asset_root, output_path):
+    """Atomically write a catalog without ever replacing source or metadata files."""
+    root = Path(asset_root).resolve()
+    output = Path(output_path)
+    if output.is_symlink():
+        raise ValueError("catalog output must not be a symbolic link")
+    destination = output.resolve()
+    protected = set()
+    for asset in catalog["assets"]:
+        protected.add((root / asset["metadataPath"]).resolve())
+        protected.add((root / asset["filePath"]).resolve())
+    if destination in protected:
+        raise ValueError("catalog output must not overwrite an artwork metadata or source file")
+    destination.parent.mkdir(parents=True, exist_ok=True)
+    payload = json.dumps(catalog, indent=2, ensure_ascii=False) + "\\n"
+    temporary = None
+    try:
+        with tempfile.NamedTemporaryFile(
+            mode="w", encoding="utf-8", newline="\\n",
+            dir=destination.parent, prefix=f".{destination.name}.", suffix=".tmp",
+            delete=False,
+        ) as stream:
+            temporary = Path(stream.name)
+            stream.write(payload)
+            stream.flush()
+            os.fsync(stream.fileno())
+        os.replace(temporary, destination)
+    finally:
+        if temporary is not None:
+            temporary.unlink(missing_ok=True)
 
 
 def search_catalog(catalog, subject_id=None, profile_id=None, variant_id=None, status=None):

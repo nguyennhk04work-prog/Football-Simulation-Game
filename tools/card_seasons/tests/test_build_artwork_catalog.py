@@ -23,6 +23,48 @@ class ArtworkCatalogTests(unittest.TestCase):
                     "presentation": {"renditions": ["thumbnail"]}}
         (folder / "metadata.json").write_text(json.dumps(metadata))
 
+    def test_catalog_output_refuses_metadata_and_source_overwrite(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            self.write_asset(root, "asset-a", "player-1")
+            catalog = CATALOG.build_catalog(root)
+            metadata = root / "inbox" / "asset-a" / "metadata.json"
+            source = root / "inbox" / "asset-a" / "master.jpg"
+            for protected in (metadata, source):
+                before = protected.read_bytes()
+                with self.subTest(path=protected.name):
+                    with self.assertRaisesRegex(ValueError, "must not overwrite"):
+                        CATALOG.write_catalog(catalog, root, protected)
+                    self.assertEqual(protected.read_bytes(), before)
+
+    def test_catalog_output_rejects_symlink_destination(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            self.write_asset(root, "asset-a", "player-1")
+            catalog = CATALOG.build_catalog(root)
+            target = root / "outside.json"
+            target.write_text("preserve")
+            link = root / "catalog.json"
+            try:
+                link.symlink_to(target)
+            except (OSError, NotImplementedError):
+                self.skipTest("symlinks are not available on this platform")
+            with self.assertRaisesRegex(ValueError, "must not be a symbolic link"):
+                CATALOG.write_catalog(catalog, root, link)
+            self.assertEqual(target.read_text(), "preserve")
+
+    def test_catalog_output_atomically_replaces_existing_catalog(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            self.write_asset(root, "asset-a", "player-1")
+            catalog = CATALOG.build_catalog(root)
+            output = root / "reports" / "catalog.json"
+            output.parent.mkdir()
+            output.write_text("old")
+            CATALOG.write_catalog(catalog, root, output)
+            self.assertEqual(json.loads(output.read_text())["assetCount"], 1)
+            self.assertEqual(list(output.parent.glob(".catalog.json.*.tmp")), [])
+
     def test_catalog_indexes_subject_and_variant(self):
         with tempfile.TemporaryDirectory() as tmp:
             root = Path(tmp)
