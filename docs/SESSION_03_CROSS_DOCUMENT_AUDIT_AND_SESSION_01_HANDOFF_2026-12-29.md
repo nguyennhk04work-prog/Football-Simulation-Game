@@ -8,7 +8,7 @@
 
 ## 1. Executive result and current deliverable inventory
 
-The Session 03 draft package now contains **17 registered Markdown deliverables**. It covers AI Perception/Team AI, gameplay event semantics, Referee and Match Rules, adversarial integrity, state traceability, failure/recovery, prototype verification, integrated XSYS scenarios, fixture/evidence standards, EDI/EVT event-integrity suites, Session 02 contract questions and cross-suite consolidation.
+The Session 03 draft package now contains **18 registered Markdown deliverables**. It covers AI Perception/Team AI, gameplay event semantics, Referee and Match Rules, adversarial integrity, state traceability, failure/recovery, prototype verification, integrated XSYS scenarios, fixture/evidence standards, EDI/EVT event-integrity suites, Session 02 contract questions and cross-suite consolidation.
 
 The current inventory is maintained in the Deliverable Index (S03-DOC-006). The additional crosswalk (S03-DOC-017) proposes:
 - S03-DOC-013 as the reusable fixture/evidence standard;
@@ -36,7 +36,7 @@ All Session 03 deliverables remain PROPOSED unless an individual source decision
 - EVT-001..012 supplies supplemental state-before/after and cross-system integrity assertions.
 - S03-DOC-017 maps XSYS to assertion families and Session 02 questions, and documents EDI/EVT overlap.
 
-The overlapping fixture/event coverage is deliberately retained pending review. Duplicate tests should not be executed as independent coverage unless their assertion oracle or failure mode is distinct.
+The overlapping fixture/event coverage is deliberately retained pending review. Duplicate tests should not be executed as independent coverage unless their assertion oracle or failure mode is distinct. S03-DOC-018 adds state-transition assertion oracles and explicit negative mutation cases without freezing physical contracts.
 
 ### 1C. Verification boundary
 
@@ -137,3 +137,10 @@ The Deliverable Index and traceability matrix now register S03-DOC-013 and S03-D
 15. `SESSION_03_SESSION_02_INTEGRATION_CONTRACT_REVIEW_CHECKLIST_2026-12-29.md` — nineteen focused questions covering state authority, Agent Knowledge isolation, action lifecycle, event causality/delivery, clock/reference moments, correction lineage, replay guarantees and testability. Every item remains UNRESOLVED in this handoff until Session 02 supplies a source-backed response; this does not assert that no contract exists elsewhere.
 
 The Deliverable Index registers S03-DOC-015. The checklist is a routing aid for Session 02, not a competing architecture decision or physical schema proposal.
+
+
+## 1I. State-transition assertion oracles completed
+
+18. `SESSION_03_STATE_TRANSITION_ASSERTION_ORACLE_MATRIX_2026-12-29.md` — explicit logical preconditions, allowed state deltas, protected dimensions, causal evidence and before/after oracles across match phase, ball status, possession/control, score, incidents, discipline, restart, substitutions, match lifecycle, VAR correction, consumers and replay. It adds NEG-01..12 for candidate leakage, authority spoofing, intent-as-outcome, duplicate/over-deduplication, temporal rewrite, unknown coercion, unjustified side effects, correction erasure/double correction, presentation feedback and Agent Knowledge contamination.
+
+The matrix is a test-design aid, not an implementation contract. Where Session 02 state ownership/clock/event semantics or Session 04/05/07 domain contracts are unresolved, cross-system acceptance remains BLOCKED. All oracles remain PROPOSED / NOT RUN. The Deliverable Index and static audit now register S03-DOC-018.
