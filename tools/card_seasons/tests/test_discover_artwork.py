@@ -120,6 +120,23 @@ class ArtworkDiscoveryTests(unittest.TestCase):
             self.assertEqual(preserved["validation"]["reviewNotes"], "Human review record")
             self.assertEqual((Path(tmp) / image_path).read_bytes(), image_before)
 
+    def test_each_discovery_run_keeps_a_separate_report(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            def fake_commons(query, limit):
+                return []
+            first = DISCOVERY.discover("Lionel Messi", "player-messi", "2011", "LEG",
+                                       Path(tmp), providers=("commons",),
+                                       commons_fn=fake_commons, openverse_fn=lambda q, n: [])
+            second = DISCOVERY.discover("Lionel Messi", "player-messi", "2011", "LEG",
+                                        Path(tmp), providers=("commons",),
+                                        commons_fn=fake_commons, openverse_fn=lambda q, n: [])
+            first_path = Path(first["reportPath"])
+            second_path = Path(second["reportPath"])
+            self.assertTrue(first_path.is_file())
+            self.assertTrue(second_path.is_file())
+            self.assertNotEqual(first_path, second_path)
+            self.assertEqual(len(list((Path(tmp) / "inbox" / "player-messi" / "reports").glob("discovery_report_*.json"))), 2)
+
 
 if __name__ == "__main__":
     unittest.main()
