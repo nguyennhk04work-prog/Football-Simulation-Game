@@ -44,8 +44,12 @@ jobs:
       - name: Configure (MSVC)
         if: matrix.compiler == 'cl'
         run: cmake -S . -B build -DCMAKE_BUILD_TYPE=Release -DCMAKE_TOOLCHAIN_FILE="$env:VCPKG_ROOT/scripts/buildsystems/vcpkg.cmake"
-      - name: Build
+      - name: Build (GCC/Clang)
+        if: matrix.compiler != 'cl'
         run: cmake --build build --parallel 2
+      - name: Build (MSVC)
+        if: matrix.compiler == 'cl'
+        run: cmake --build build --config Release --parallel 2
       - name: Test (GCC/Clang)
         if: matrix.compiler != 'cl'
         run: ctest --test-dir build --output-on-failure
