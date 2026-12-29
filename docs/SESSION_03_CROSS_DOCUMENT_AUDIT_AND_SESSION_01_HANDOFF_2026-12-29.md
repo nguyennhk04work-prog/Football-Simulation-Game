@@ -266,3 +266,9 @@ The 13 cases are additional to (not included in) the 75 supplemental Match Rules
 ## 1AA. Law 12 and penalty outcome oracle precision
 
 A line-level review of the July 2026 IFAB Law Changes source refined the 2026/27 amendment assertions: LAW26-27-005 distinguishes in-match penalty outcomes (goal: retake; no goal: indirect free kick); LAW26-27-006 distinguishes shoot-out outcomes (goal: retake; no goal: recorded missed); LAW26-27-007 rejects the removed automatic caution/indirect-free-kick branch for simultaneous kicker/goalkeeper offences; LAW26-27-008 specifies no disciplinary sanction when DOGSO advantage results in a goal, includes the unsuccessful handball-prevention advantage case, and adds attackers to DOGSO considerations. LAW26-27-014 covers Law 12 delay-of-restart disciplinary changes and stale-rule rejection. The amendment-specific suite is now LAW26-27-001..014, additional to the 75-case suite, and remains PROPOSED / NOT RUN.
+
+
+
+## 1AB. Full IFAB 2026/27 amendment delta and additional edge-case coverage
+
+A second pass against the current IFAB Law changes page incorporated the additional changes approved 28 April 2026. S03-DOC-002 §21 now also covers optional Law 12 sending-off offences for protest walk-offs/encouragement and provocative mouth-covering (LAW26-27-015/016), Law 7 replay-default/responsible-team forfeiture handling (LAW26-27-017), multiple-substitution timing from the last substitution indicated (LAW26-27-018), and Law 5 injury exceptions to the one-minute off-field protocol (LAW26-27-019). The suite now contains LAW26-27-001..019, additional to the 75-case supplement. Competition options, exception conditions and local regulations remain unresolved until the relevant owners confirm them. All records remain PROPOSED / NOT RUN.
