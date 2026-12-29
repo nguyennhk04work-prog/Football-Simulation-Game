@@ -44,6 +44,43 @@ class SidecarTests(unittest.TestCase):
                 self.assertEqual(metadata["status"],"candidate")
                 self.assertFalse(metadata["validation"]["visualQaPassed"])
 
+
+    def test_preserves_optional_season_and_variant_mapping_and_revision(self):
+        with tempfile.TemporaryDirectory() as td:
+            root=Path(td);Image.new("RGB",(32,48),(10,20,30)).save(root/"player.png")
+            import sys
+            from unittest.mock import patch
+            args=["tool","--asset-root",str(root),"--image","player.png","--asset-id","player-season-a",
+                  "--revision","3","--season-profile-id","profile-2026","--card-variant-id","variant-2026",
+                  "--subject-type","player","--subject-id","player-001"]
+            with patch.object(sys,"argv",args): self.assertEqual(TOOL.main(),0)
+            data=json.loads((root/"player.png.metadata.json").read_text())
+            self.assertEqual(data["revision"],3)
+            self.assertEqual(data["subject"]["seasonProfileId"],"profile-2026")
+            self.assertEqual(data["subject"]["cardVariantId"],"variant-2026")
+
+    def test_refuses_to_overwrite_existing_sidecar(self):
+        with tempfile.TemporaryDirectory() as td:
+            root=Path(td);Image.new("RGB",(32,48),(10,20,30)).save(root/"player.png")
+            sidecar=root/"player.png.metadata.json";sidecar.write_text('{"preserve":"me"}')
+            import sys
+            from unittest.mock import patch
+            args=["tool","--asset-root",str(root),"--image","player.png","--asset-id","player-season-a",
+                  "--subject-type","player","--subject-id","player-001"]
+            with patch.object(sys,"argv",args):
+                with self.assertRaises(SystemExit): TOOL.main()
+            self.assertEqual(json.loads(sidecar.read_text()),{"preserve":"me"})
+
+    def test_rejects_non_positive_revision(self):
+        with tempfile.TemporaryDirectory() as td:
+            root=Path(td);Image.new("RGB",(32,48),(10,20,30)).save(root/"player.png")
+            import sys
+            from unittest.mock import patch
+            args=["tool","--asset-root",str(root),"--image","player.png","--asset-id","player-season-a",
+                  "--revision","0","--subject-type","player","--subject-id","player-001"]
+            with patch.object(sys,"argv",args):
+                with self.assertRaises(SystemExit): TOOL.main()
+
     def test_rejects_path_escape(self):
         with tempfile.TemporaryDirectory() as td:
             root=Path(td);outside=root.parent/"outside.png";Image.new("RGB",(2,2)).save(outside)

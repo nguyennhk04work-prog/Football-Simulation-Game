@@ -20,6 +20,9 @@ def main():
     p.add_argument("--asset-root",type=Path,default=Path("."))
     p.add_argument("--image",type=Path,required=True,help="processed derivative relative to asset root")
     p.add_argument("--asset-id",required=True)
+    p.add_argument("--revision",type=int,default=1,help="positive asset revision; increment when the derivative or composition changes")
+    p.add_argument("--season-profile-id",help="optional exact PSCIS season-profile mapping")
+    p.add_argument("--card-variant-id",help="optional exact Card Variant mapping")
     p.add_argument("--subject-type",choices=KINDS,required=True)
     p.add_argument("--subject-id",required=True)
     p.add_argument("--mode",choices=("isolated_cutout","contextual_group"),default="isolated_cutout")
@@ -27,6 +30,7 @@ def main():
     p.add_argument("--output",type=Path,help="sidecar path; defaults to IMAGE.metadata.json")
     a=p.parse_args()
     if not re.fullmatch(r"[a-z0-9][a-z0-9._-]*",a.asset_id): p.error("asset-id must be lowercase stable identifier")
+    if a.revision < 1: p.error("revision must be >= 1")
     root=a.asset_root.resolve()
     image=(root/a.image).resolve() if not a.image.is_absolute() else a.image.resolve()
     if not image.is_relative_to(root) or not image.is_file(): p.error("image must exist inside asset root")
@@ -38,7 +42,7 @@ def main():
     except Exception as exc: p.error(f"cannot decode image: {exc}")
     rel=image.relative_to(root).as_posix()
     metadata={
-      "schemaVersion":"1.0.0","assetId":a.asset_id,"revision":1,
+      "schemaVersion":"1.0.0","assetId":a.asset_id,"revision":a.revision,
       "assetKind":KINDS[a.subject_type],
       "subject":{"subjectType":a.subject_type,"subjectId":a.subject_id},
       "file":{"path":rel,"format":ext,"width":width,"height":height,"colorSpace":"unknown","checksumSha256":digest(image)},
@@ -50,6 +54,9 @@ def main():
                     "reviewNotes":"Generated automatically as candidate metadata; all human review gates remain open."},
       "status":"candidate"
     }
+    # Preserve optional PSCIS mapping when explicitly supplied; never infer it.
+    if a.season_profile_id: metadata["subject"]["seasonProfileId"]=a.season_profile_id
+    if a.card_variant_id: metadata["subject"]["cardVariantId"]=a.card_variant_id
     # Omit null-valued fields not permitted/needed by the schema.
     if a.mode=="isolated_cutout":
         metadata["validation"].pop("primarySubjectDominant")
@@ -58,10 +65,11 @@ def main():
     output=a.output or Path(str(a.image)+".metadata.json")
     out=(root/output).resolve() if not output.is_absolute() else output.resolve()
     if not out.is_relative_to(root): p.error("metadata output must stay inside asset root")
+    if out.exists(): p.error(f"refusing to overwrite existing metadata sidecar: {out}; choose a new --output path for the next revision")
     out.parent.mkdir(parents=True,exist_ok=True)
     out.write_text(json.dumps(metadata,indent=2,ensure_ascii=False)+"\n",encoding="utf-8")
     print(json.dumps({"status":"candidate_metadata_created","metadata":out.relative_to(root).as_posix(),
-                      "imageSha256":metadata["file"]["checksumSha256"],"humanReviewRequired":True,
+                      "imageSha256":metadata["file"]["checksumSha256"],"revision":metadata["revision"],"humanReviewRequired":True,
                       "automaticApproval":False},indent=2))
     return 0
 
