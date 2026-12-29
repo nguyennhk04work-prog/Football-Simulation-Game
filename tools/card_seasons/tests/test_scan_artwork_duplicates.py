@@ -51,6 +51,22 @@ class ArtworkDuplicateTests(unittest.TestCase):
         report = DUPLICATES.scan(self.root)
         self.assertEqual(len(report["errors"]), 1)
 
+    def test_symlink_to_image_outside_root_is_rejected(self):
+        with tempfile.TemporaryDirectory() as external_tmp:
+            external = Path(external_tmp) / "outside.png"
+            Image.new("RGB", (16, 16), (10, 20, 30)).save(external)
+            link = self.root / "linked.png"
+            try:
+                link.symlink_to(external)
+            except (OSError, NotImplementedError):
+                self.skipTest("symlinks are not available on this platform")
+            report = DUPLICATES.scan(self.root)
+            self.assertEqual(report["scanned"], 1)
+            self.assertEqual(report["decoded"], 0)
+            self.assertEqual(len(report["errors"]), 1)
+            self.assertEqual(report["errors"][0]["path"], "linked.png")
+            self.assertIn("outside artwork root", report["errors"][0]["error"])
+
 
 if __name__ == "__main__":
     unittest.main()

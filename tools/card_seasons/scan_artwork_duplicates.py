@@ -38,16 +38,22 @@ def hamming_distance(left, right):
 
 
 def scan(root, threshold=6):
-    root = root.resolve()
+    root = Path(root).resolve()
     files = sorted(p for p in root.rglob("*") if p.is_file() and p.suffix.lower() in SUPPORTED)
     exact_groups = defaultdict(list)
     hashes = {}
+    exact_digests = {}
     errors = []
     for path in files:
         rel = path.relative_to(root).as_posix()
         try:
-            exact_groups[sha256_file(path)].append(rel)
-            hashes[rel] = difference_hash(path)
+            resolved = path.resolve()
+            if resolved != root and root not in resolved.parents:
+                raise ValueError("image path resolves outside artwork root")
+            digest = sha256_file(resolved)
+            exact_groups[digest].append(rel)
+            exact_digests[rel] = digest
+            hashes[rel] = difference_hash(resolved)
         except (OSError, ValueError, UnidentifiedImageError) as exc:
             errors.append({"path": rel, "error": str(exc)})
 
@@ -57,7 +63,7 @@ def scan(root, threshold=6):
     for i, left in enumerate(names):
         for right in names[i + 1:]:
             # Exact copies are reported in the exact list, not repeated here.
-            if any(left in group and right in group for group in exact):
+            if exact_digests[left] == exact_digests[right]:
                 continue
             distance = hamming_distance(hashes[left], hashes[right])
             if distance <= threshold:
