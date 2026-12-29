@@ -7277,5 +7277,17 @@ Obtain owner decisions D1–D10. Only after the field dictionary/state truth tab
   - Require contextual crop output suffix `.png` or `.webp` and encode to the matching binary format; require isolated cutout `.png` to match its PNG encoding. This closes a second defect where any non-PNG contextual suffix was written as WebP bytes and cutout always wrote PNG regardless of suffix.
   - Add regression tests verifying existing output/source/mask bytes remain unchanged and mislabeled output extensions are rejected.
 - PR #124: https://github.com/nguyennhk04work-prog/Football-Simulation-Game/pull/124; two files changed; head `2b9b46c00040bdbba1e1db1d56f2b07fa54966ac`; OPEN / DRAFT / NOT MERGED.
-- Initial run #52441271465 failed one new test because the existing-output guard preceded the more specific reviewed-mask collision guard. The guard order was corrected; latest head is `aaef63a96c813c50610609ec0b812baa58d4ca88`, with rerun CI PENDING. Do not treat the repair as CI-passed until latest-head run completes.
+- Initial run #52441271465 failed one new test because the existing-output guard preceded the more specific reviewed-mask collision guard. The guard order was corrected; latest head `aaef63a96c813c50610609ec0b812baa58d4ca88` passed Card Seasons Artwork Validation run #52441353198 (SUCCESS). PR #124 remains OPEN / DRAFT / NOT MERGED.
 - No image crop/mask algorithm, review policy, metadata schema, identity, rights, runtime or Unreal behavior changed.
+
+
+## 255. SESSION 05 — MALFORMED ARTWORK METADATA TYPE SAFETY (2026-12-29)
+
+- Independent review of `validate_artwork_asset.py` found malformed JSON field types could raise uncaught Python exceptions instead of returning structured validation errors: list-valued enum fields could fail set membership, and a non-string `checksumSha256` could fail at `.lower()`.
+- Isolated repair on branch `session05/artwork-validator-malformed-metadata-20261229`, based on `main` at `4ff35494ca047d6b023bcd8b50dfc407c20e8064`:
+  - Type-check `assetKind`, `status`, and `composition.mode` before enum membership checks.
+  - Require `checksumSha256` to be a 64-character hexadecimal string before normalization/comparison.
+  - Add regression tests for array-valued enum fields and numeric checksum.
+- PR #125: https://github.com/nguyennhk04work-prog/Football-Simulation-Game/pull/125; two files changed; head `447301c402d5e1c76f8c93caf992a7ed695d6638`; OPEN / DRAFT / NOT MERGED.
+- Card Seasons Artwork Validation run #52446126993 was QUEUED at handoff update time; latest-head CI remains PENDING. A separate push-triggered run #52446110073 was IN_PROGRESS on the same head. Verify final result before claiming validation success.
+- No schema, approval policy, PSCIS data, identity/rights decision, runtime or Unreal integration changed.
