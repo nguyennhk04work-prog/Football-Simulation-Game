@@ -6973,3 +6973,34 @@ DOC-060 was fetched back from the official branch. Verified 12 target IDs are pr
 
 ### Verification required
 This section is a handoff record only. Fetch-back verification of DOC-061 and the updated Master Handoff is required before reporting synchronization complete.
+
+
+---
+
+## 239. Session 05 — DOC-075 domain review: TECH_03 / PHY_03 / DEF_01 (2026-12-29, UTC+7)
+
+**Status: PROPOSED REVIEW FINDINGS — DOMAIN OWNER REVIEW REQUIRED — NOT APPROVED.**
+
+### GitHub-first baseline reviewed
+- DOC-020, DOC-021, DOC-023 source decomposition briefs.
+- DOC-058 cross-contract findings.
+- DOC-061 v0.2.0 consolidated candidate protocols and DOC-062 scenario fixture specification.
+- DOC-065 bounded PHY_03 manual review, DOC-067 validator/CI follow-up, DOC-069 cognition visibility audit, DOC-073 v0.5 typed extension draft and DOC-074 coverage audit.
+- TECH_03 CC-01..CC-05 and PHY_03 AG-01..AG-05 synthetic fixtures.
+- DEF_01 DA-01..DA-05 draft fixtures.
+
+### New review artifact
+- Path: `docs/DOC-075_AUD002_TECH03_PHY03_DEF01_DOMAIN_REVIEW.md`
+- Version: 0.1.0
+- Status: PROPOSED REVIEW FINDINGS — DOMAIN OWNER REVIEW REQUIRED — NOT APPROVED.
+- Creation commit: `57f50e97153a0febac51c91e5c9af16582326e07`
+- Fetch-back verification pending.
+
+### Review disposition
+- **TECH_03:** CC-01..CC-05 provide synthetic executable coverage for sequence sampling, envelope excursion/loss, intentional release, challenge pre-emption and tracking dropout. Domain approval remains open for playable-envelope geometry, tight-space eligibility, challenge-window onset, corrective-touch/loss attribution and endpoint-specific estimands.
+- **PHY_03:** AG-01..AG-05 provide synthetic fixture/CLI evidence as inventoried by DOC-074. Domain approval remains open for approach-speed protocol, turn geometry, stabilization operational criterion, endpoint estimands and reactive cue visibility/latency. DOC-067 CI is structural/semantic evidence only.
+- **DEF_01:** DA-01..DA-05 are draft-only v0.5 artifacts, not production CLI coverage. All five contain PHY_03/AGILITY_PREPLANNED task metadata and PHY_03 references. DA-01 has unresolved visibility adjudication while marked eligible; DA-02/04/05 carry unrelated PHY_03 stabilization denominator entries; DA-03's non-cue record points to the cue event. These files cannot currently count as valid DEF_01 fixtures. Actor-view, cue taxonomy, false-alarm denominator and anti-hindsight contract gaps remain.
+- No source definition, fixture, schema, validator, registry, scoring formula, OVR/G10, import pipeline or runtime binding was modified.
+
+### Next safe action
+Correct DEF_01 draft fixture traceability and typed cognition evidence before counting DA fixtures as coverage. Keep TECH_03 and PHY_03 candidate-only pending explicit domain decisions. Do not interpret the instruction to continue as domain approval.
