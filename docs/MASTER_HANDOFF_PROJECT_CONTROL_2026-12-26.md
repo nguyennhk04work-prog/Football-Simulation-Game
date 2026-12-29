@@ -7499,3 +7499,14 @@ Obtain owner decisions D1–D10. Only after the field dictionary/state truth tab
 - DOC-100 was fetched back from the PR #121 branch and its content SHA verified as 1b936f63138f51f4b728007932d22f61ba7465df.
 - CI run 52465065070 (Card Seasons Artwork Validation, pull_request event) was QUEUED at handoff time on the documentation commit. Do not claim it passed until completed. No push-event run was returned for that documentation-only commit.
 - PR #121 remains OPEN / DRAFT / NOT MERGED. main remains 4ff35494ca047d6b023bcd8b50dfc407c20e8064. No merge, production activation, schema/runtime binding, artwork approval, identity/rights decision, or Unreal test was performed.
+
+
+## 270. SESSION 05 — PROCESSING OUTPUT RACE-SAFETY (2026-12-29)
+
+- Continued independent review of PR #124 after confirming its earlier no-overwrite checks used check-then-save. Two concurrent processing runs could both pass the existence check and then the later image save could replace the earlier output.
+- Added exclusive image publication to tools/card_seasons/process_artwork.py: render to a unique same-directory temporary file, flush/fsync it, then publish with an exclusive hard link. If another process creates the destination first, publication fails with FileExistsError and does not replace the winner. Temporary files are removed on success/failure.
+- Applied the same helper to contextual-group PNG/WebP derivatives and isolated-cutout PNG derivatives. Source, reviewed-mask, extension, path-boundary and existing-output protections remain in place.
+- Added two race regression tests that simulate a competing writer winning immediately before publication; both assert winner bytes remain unchanged and temporary files are cleaned.
+- PR #124 branch: session05/artwork-processing-no-overwrite-20261229. Source commit 3ce54c35d17a1a60c9e434437a0a2f0e16b8f3ed; test commit  c494d7c70817e93082893253db4b28e6caece540. Both files fetched back; content blobs: process_artwork.py 9dfd0eded98748c3f908048b6a3f4370b192ca63; tests/test_process_artwork.py 7cf41ca482fdc9b3d530fe832c218e1e39387896.
+- CI run 52465570334 (Card Seasons Artwork Validation, push event) was QUEUED at handoff update time on exact test commit. Do not claim pass until completed.
+- PR #124 remains OPEN / DRAFT / NOT MERGED. No merge, main modification, approval-state change, identity/rights automation, production activation or Unreal test.
