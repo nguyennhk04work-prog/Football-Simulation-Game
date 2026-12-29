@@ -429,3 +429,13 @@ S03-DOC-006 was synchronized to describe both the 30 catalogue assertion records
 A static crosswalk found that the original 16 recovery scenarios referenced 21 of 30 failure-mode catalogue IDs; nine modes had no linked recovery scenario: FMR-006, 007, 008, 009, 012, 013, 014, 020 and 030. S03-DOC-009 §13 now adds FMR-T17..T25 for those exact gaps. The expanded suite therefore has 25 recovery scenarios and covers all 30 catalogue IDs at least once by explicit reference.
 
 S03-DOC-006 now reports 25 recovery acceptance scenarios. This is traceability coverage only, not exhaustive test coverage or execution. All FMR-T01..T25 and FMR-001..030 assertions remain PROPOSED / NOT RUN.
+
+
+## 8Q. Global namespace, RULE-016 oracle and verification-readiness audit
+
+- **Identifier namespace:** a cross-document scan found that generic event-integrity invariants `EVT-01/02` were visually confusable with the numbered EVT-001..012 scenario suite. The generic invariants have been renamed `EINT-01/02` in the fixture standard, EDI assertion references, Session 02 checklist, integrated crosswalk and this audit. EVT-001..012 remain unchanged as scenario IDs.
+- **RULE-016 omission:** the State Transition Oracle Matrix previously lacked a dedicated oracle for referee positioning/observation and authorized evidence channels. It now adds a RULE-016 / REF-POS-001..006 evidence-acquisition oracle and coverage crosswalk. This closes documentation mapping, not perception validation or competition approval.
+- **Verification readiness:** S03-DOC-008 §10A adds a suite-level inventory and V0 static-review checklist plus V1–V5 promotion gates. It explicitly marks the inventories as overlapping/non-additive and preserves all execution levels as NOT RUN.
+- **Index:** S03-DOC-006 now indexes RULE-016 oracle coverage and the EINT-01/02 invariant namespace.
+
+The audit is static and limited to the 18 registered Session 03 deliverables. It does not certify semantic correctness of owner contracts, implementation, CI, Unreal build or runtime acceptance.
