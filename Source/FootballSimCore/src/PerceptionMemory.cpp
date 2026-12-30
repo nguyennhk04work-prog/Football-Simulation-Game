@@ -99,6 +99,7 @@ void PerceptionMemory::update(
             next.push_back({
                 previous.entityId,
                 previous.teamId,
+                previous.lastObservedPosition,
                 {previous.lastObservedPosition.x + previous.estimatedVelocity.x * predictionTime,
                  previous.lastObservedPosition.y + previous.estimatedVelocity.y * predictionTime},
                 previous.estimatedVelocity,
@@ -116,6 +117,7 @@ void PerceptionMemory::update(
         next.push_back({
             observation.entityId,
             observation.teamId,
+            observation.position,
             {observation.position.x + observation.velocity.x * predictionTime,
              observation.position.y + observation.velocity.y * predictionTime},
             observation.velocity,
