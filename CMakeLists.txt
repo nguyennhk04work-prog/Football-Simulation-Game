@@ -191,6 +191,15 @@ if(FOOTBALLSIM_BUILD_BENCHMARKS)
         $<$<CXX_COMPILER_ID:GNU,Clang>:-Wall;-Wextra;-Wpedantic;-Werror>
         $<$<CXX_COMPILER_ID:MSVC>:/W4;/WX>
     )
+
+    add_executable(layered_simulation_benchmark
+        Benchmarks/FootballSimCore/LayeredSimulationBenchmark.cpp
+    )
+    target_link_libraries(layered_simulation_benchmark PRIVATE football_sim_core)
+    target_compile_options(layered_simulation_benchmark PRIVATE
+        $<$<CXX_COMPILER_ID:GNU,Clang>:-Wall;-Wextra;-Wpedantic;-Werror>
+        $<$<CXX_COMPILER_ID:MSVC>:/W4;/WX>
+    )
 endif()
 
 add_executable(goal_detection_tests
