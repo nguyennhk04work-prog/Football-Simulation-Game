@@ -74,19 +74,30 @@ This gate does not require eight numeric difficulty presets, all tactical behavi
 
 Do not run UE 5.9 build, UBT/UHT, Editor, Play, packaged runtime or UE-specific tests while HOLD remains active. Do not modify the UE project/config/module as part of this preparation gate.
 
-## 7. Current evidence ledger (2026-12-30)
+## 7. Current evidence ledger (2026-12-30; refreshed after PRs #267–#270)
 
-| Area | Current evidence | Gate status |
+| ID | Current evidence | Gate status |
 |---|---|---|
-| Portable Core compiler matrix | PR #264 post-merge workflow 52715592119: GCC, Clang and MSVC PASS | MET |
-| Value-only snapshot | PresentationSnapshot.h/.cpp merged in #264 | PARTIAL — tests exist; expanded integration evidence pending |
-| 22-player snapshot validation | 22-player, 11v11 validation in implementation | PARTIAL — scenario replay evidence pending |
-| Coordinate mapping | No signed Core-to-UE axis/unit/origin contract recorded in this gate | NOT MET |
-| Command tick/ownership/rejection contract | MatchPlayerCommand exists; UE adapter contract not yet verified | NOT MET |
-| Fixed-step accumulator under render jitter/overload | Core fixed-step exists; UE-facing scheduler test evidence not recorded | NOT MET |
-| Snapshot one-way boundary | Value-only copy and interpolation implemented | PARTIAL — add explicit no-writeback regression |
-| Deterministic long scenario replay | Existing paired AI integration is a small scripted fixture | NOT MET |
-| UE runtime | Deliberately not run | HOLD |
+| IR-01 | PR #268 exact-head C++ workflow 52718658671: GCC, Clang and MSVC PASS. Post-merge C++ workflow 52719429876: all three compiler jobs PASS. | MET |
+| IR-02 | PR #267 adds a deterministic 22-player + ball replay of 600 fixed ticks / 10 simulation seconds, with all 22 player commands and periodic snapshots. The same scenario is replayed twice. | MET |
+| IR-03 | PR #264 snapshot copies/sorts by stable player ID; PR #267 strengthens checks that player order/poses, clock, ball and possession in source MatchState remain unchanged. | MET |
+| IR-04 | Snapshot tests reject duplicate player IDs, ball/player identity collision, non-finite player/ball transforms and a possession owner outside the roster; roster/team-count and ball validation remain enforced. | MET |
+| IR-05 | PR #267 adds explicit identity X/Y/Z axis mapping, caller-supplied units-per-Core-unit and origin, inverse position/velocity conversion, heading convention and round-trip tests. This is a portable mapping profile; the final UE-facing axis/handedness/unit convention still needs a signed adapter review. | PARTIAL |
+| IR-06 | PR #267 adds TickBoundPlayerCommand with command ID, target tick, player ID, Human/AI owner and explicit validation statuses; tests cover accepted owners, mismatched identity and wrong tick. | MET — transport contract only; actual UE queue/acknowledgement remains Gate B |
+| IR-07 | PR #267 adds a pure fixed-step frame planner with variable render delta, bounded catch-up, retained backlog and invalid-input checks. It never advances MatchRuntime or changes fixed dt. | MET |
+| IR-08 | PR #270 adds direct regression coverage that interpolation leaves both source snapshots unchanged and that mutating the returned value cannot write back. Exact-head C++ workflow 52719623331: GCC, Clang and MSVC PASS; artwork validation 52719623474 PASS. | MET |
+| IR-09 | PR #267 replays the 22-player + ball scenario twice and compares an authoritative state checksum; PR #268 adds a deterministic 22-agent pipeline scenario with 462 observer-target belief relationships and one command per actor. | MET — scenario evidence, not a full match or intelligence acceptance |
+| IR-10 | The gate architecture, pure frame planner and command envelope keep FootballSimCore as the only simulation authority; no UE-side simulation code has been introduced. | MET at design/portable-contract level; no-double-simulation must still be verified in Gate B |
+| UE runtime | Deliberately not run. | HOLD |
+
+Additional workstream evidence:
+- PR #267 merged at `eb5143aa1b5a1a6d22ffe613a7664ad11b0e2a3a`. Exact-head C++ matrix passed. The first post-merge MSVC attempt hit a transient vcpkg `z-applocal` file-lock error; rerun completed PASS. Post-merge artwork validation passed.
+- PR #268 merged at `e689bf0281db86e010ee3289e5ebb84bfba3a310`. Exact-head GCC/Clang/MSVC and artwork validation passed; post-merge GCC/Clang/MSVC and artwork validation passed.
+- PR #269 merged at `81e3a0c741aece1fa273abdee166bde80e3c3050`. Adds a 72-slot editable SVG scale-preview board (18 family-edition candidates × four display sizes), with monochrome outer-silhouette-only previews. All slots remain NOT_REVIEWED; the preview is not rasterized device evidence or visual acceptance.
+- PR #270 merged at `36002af4a293cf353163ca064f93f73aa059b47b`. Adds explicit interpolation no-writeback regression; exact-head compiler matrix passed.
+- PR #271 is an open character study PR and is not Gate A evidence. Its CI initially caught a Python import syntax error; the branch was corrected and must pass fresh exact-head CI before merge.
+
+Gate A remains CLOSED because the final UE axis/handedness/unit convention still needs a signed adapter review and a focused Project Control review of the completed contract set. The UE runtime remains HOLD. No UE build, editor, Play or packaged runtime work is authorized by these portable tests alone.
 
 ## 8. Exit decision
 
