@@ -8649,3 +8649,42 @@ After §319 was committed to main at f4d0cd425ed9335fdc3af7157819402b12b8bbfa an
 - Post-merge push workflow lookup for the merge SHA returned no run at the time of this check. Do not claim post-merge CI success for #215 until a run is visible and all jobs pass.
 - PR #216 exact-head workflow 52689844582: Ubuntu/Clang and Ubuntu/GCC completed successfully; Windows/MSVC remained in progress at this check. PR #216 remains open and must not merge until MSVC completes successfully and mergeability is clean.
 - Master Handoff §322 has been fetched back from main and verified in blob `dce2247cc959c5a3957fdbc70435c25324effb4c`. This §323 update requires the same fetch-back verification after commit.
+
+
+## 324. PR #216 merge, design-branch refresh and current gate status (2026-12-30)
+
+### 324.1 Simulation Core & Performance
+
+- PR #216 `perf: benchmark perception memory refresh workload` merged by squash.
+- Merge commit: `cf127a62d162cad87ff03e1aabd8098a90b3c232`.
+- Exact-head pull_request workflow 52689844582 passed all required jobs: Windows/MSVC, Ubuntu/Clang and Ubuntu/GCC.
+- Post-merge push workflow 52690329900: Ubuntu/GCC and Ubuntu/Clang passed; Windows/MSVC was still in progress at this check. Do not claim post-merge CI fully passed until MSVC completes.
+- Benchmark now includes a warmed 22-observation PerceptionMemory update workload. It remains diagnostic, not a performance gate; WorldStep scenario is still free-flight/no-contact and allocation counters exclude aligned allocations.
+
+### 324.2 Character Visual Production
+
+- Created refreshed PR #217 against current main: `docs(character): refresh face production pipeline against current main`.
+- Branch `docs/character-face-pipeline-refresh-20261230`, head `cc8be7a8c7e9b6ce05f53b624ece96beb169e68e`, base SHA `cf127a62d162cad87ff03e1aabd8098a90b3c232`.
+- Preserves the face capture protocol, failure taxonomy, candidate dispositions and provenance record from the prior #212 branch.
+- PR metadata became mergeable=true after refresh. No pull_request workflow run was returned for this documentation-only head at the time of check; do not merge until repository-required validation is available.
+- Original PR #212 remains open/stale; #217 is the current refreshed candidate. Neither constitutes a production model approval.
+
+### 324.3 Season Card Design
+
+- Created refreshed PR #218 against current main: `docs(cards): refresh annual season card register against current main`.
+- Branch `docs/season-card-annual-register-refresh-20261230`, head `263c28a55f318d9fa48c56e6336f9be24e0d7359`, base SHA `cf127a62d162cad87ff03e1aabd8098a90b3c232`.
+- Preserves paired SS 26/27 and SS 27/28 annual geometry/motif briefs and same-scale monochrome, safe-area, thumbnail and cross-family comparison gates.
+- PR metadata became mergeable=true after refresh. No pull_request workflow run was returned for this documentation-only head at the time of check; do not merge until repository-required validation is available.
+- Original PR #213 remains open/stale; #218 is the current refreshed candidate. Design briefs are not approved final card artwork or licensed marks.
+
+### 324.4 AI & Difficulty
+
+- PR #214 and #215 are merged. The current runtime foundation includes immutable DifficultyProfile, perception scan cadence and profile-bounded constant-velocity EntityPredictor over EntityBelief.
+- Candidate generation, pass/run/support/press/cover evaluation, action selection, team coordination and scenario-based football-behavior acceptance remain unimplemented. Do not describe the AI as complete or intelligent based only on these foundations.
+- No numeric difficulty presets/default level, Player DNA boosts, hidden information, rubber-banding or gameplay tuning were introduced.
+
+### 324.5 Project Integration
+
+- Main now contains Master Handoff through §324; fetch-back verification is required after this commit.
+- PR #217/#218 are refreshed, mergeable metadata is true, but no exact-head workflow runs were visible. PR #206/#209/#210/#212/#213 remain historical open branches and must not be bulk-closed or merged without review and validation.
+- Unreal remains HOLD; Career remains DEFERRED.
