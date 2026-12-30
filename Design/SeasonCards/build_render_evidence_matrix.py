@@ -28,7 +28,7 @@ EDITIONS = ("SS2627", "SS2728")
 SIZES = ("portrait", "collection_tile", "small_thumbnail", "monochrome_silhouette")
 STATUSES = {"NOT_REVIEWED", "REVIEWED", "REJECTED", "HOLD_FOR_EVIDENCE"}
 SHA256_PATTERN = re.compile(r"^[0-9a-f]{64}$")
-PNG_SIGNATURE = b"\\x89PNG\\r\\n\\x1a\\n"
+PNG_SIGNATURE = b"\x89PNG\r\n\x1a\n"
 EVIDENCE_REQUIRED_STATUSES = {"REVIEWED", "REJECTED"}
 
 
