@@ -31,4 +31,17 @@ private:
  const DifficultyLevel level_;
  const DifficultyPolicyParameters policy_;
 };
+
+// Deterministic cadence gate. It schedules when perception may run; the sensor
+// still enforces range, field-of-view and occlusion on every scan.
+class PerceptionScanScheduler final {
+public:
+ explicit PerceptionScanScheduler(const DifficultyProfile& profile) noexcept;
+ [[nodiscard]] bool shouldScan(double nowSeconds);
+private:
+ const double intervalSeconds_;
+ double nextScanAtSeconds_{};
+ double lastCallSeconds_{};
+ bool initialized_{};
+};
 } // namespace footballsim
