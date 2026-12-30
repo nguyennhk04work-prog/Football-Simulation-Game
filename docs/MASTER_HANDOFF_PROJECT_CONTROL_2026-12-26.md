@@ -9226,3 +9226,27 @@ After §319 was committed to main at f4d0cd425ed9335fdc3af7157819402b12b8bbfa an
 - Unreal Engine remains absolute HOLD; Career remains DEFERRED.
 - No gameplay defaults, Player DNA, OVR, physics, stamina or competitive balance values were changed.
 - Season-family catalogue slots and artwork/face blockout candidates do not imply real-world content verification, asset rights or production acceptance.
+
+
+## 340. Carry/Shoot command translation — exact-head validation in progress (2026-12-30)
+
+### 340.1 Football AI & Difficulty — PR #249
+
+- PR #249 `feat(ai): translate Carry and Shoot candidates into MatchPlayerCommand` is open at head `79e8ddb8ea6c036df055e7143b8f54bdd9f3782b`.
+- The upstream adapter now distinguishes:
+  - **Carry:** requires caller-confirmed actor possession and emits a movement command only; it does not invent a dribble touch or guarantee retained possession.
+  - **Shoot:** requires caller-confirmed possession and a caller-supplied `BallFootActionInput` of type Kick; the payload is forwarded unchanged and the actor faces the supplied goal target.
+  - **Pass:** now also requires caller-confirmed actor possession, a non-zero target entity and a caller-supplied Pass foot-action payload.
+- No impulse, loft, spin, foot geometry, shot power, pass speed or dribble success is synthesized. This is command translation, not referee/rules legality validation.
+- Exact-head artwork workflow `52708946119`: PASS. Exact-head C++ workflow `52708946075`: GCC and Clang PASS; MSVC was still in progress at this check. Do not merge until MSVC passes and mergeability is clean.
+
+### 340.2 Post-merge CI reconciliation for PRs #247 and #248
+
+- PR #247 post-merge C++ workflow `52708316985`: GCC, Clang and MSVC PASS; post-merge artwork workflow `52708316947`: PASS.
+- PR #248 post-merge C++ workflow `52708333520`: GCC, Clang and MSVC PASS; post-merge artwork workflow `52708333465`: PASS.
+
+### 340.3 Integration state
+
+- PRs #244–#248 are merged. PR #249 is the only known open implementation PR at this check.
+- Master Handoff updated through §340; fetch-back verification required after commit.
+- Unreal Engine remains absolute HOLD; Career remains DEFERRED.
