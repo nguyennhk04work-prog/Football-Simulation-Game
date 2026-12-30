@@ -73,7 +73,7 @@ void deduplicateSortedRoots(std::vector<long double>& values,
     if (depth >= workspace.rootBuffers.size()) {
         throw std::logic_error("quartic root solver recursion depth exceeded");
     }
-    auto& roots = workspace.roots[depth];
+    auto& roots = workspace.rootBuffers[depth];
     roots.clear();
     const int n=degree(p);
     if (n==0) return roots;
@@ -235,7 +235,7 @@ std::optional<SweptSphereHit> sweepAcceleratedSphereAgainstTranslatingCapsule(
         const auto& a=rootsIn(projection,0.0L,1.0L,workspace);
         cuts.insert(cuts.end(),a.begin(),a.end());
         Poly endBoundary=projection; endBoundary[0]-=1.0L;
-        const auto& b=rootsIn(endBoundary,0.0L,1.0L,rootWorkspace);
+        const auto& b=rootsIn(endBoundary,0.0L,1.0L,workspace);
         cuts.insert(cuts.end(),b.begin(),b.end());
     }
     std::sort(cuts.begin(),cuts.end());
@@ -260,7 +260,7 @@ std::optional<SweptSphereHit> sweepAcceleratedSphereAgainstTranslatingCapsule(
             }
         }
         const Poly distance=squaredLengthMinusRadius(x,y,z,R);
-        const auto& candidates=rootsIn(distance,lo,hi,rootWorkspace);
+        const auto& candidates=rootsIn(distance,lo,hi,workspace);
         for (long double u:candidates) {
             if (u<0.0L || u>1.0L || u>=earliest) continue;
             const long double axial=segmentLength>0.0L
