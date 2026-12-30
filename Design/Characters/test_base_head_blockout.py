@@ -1,5 +1,8 @@
 import unittest
-from generate_base_head_blockout import (\n    HEAD_RINGS, RING_SEGMENTS, build_head_mesh,\n    build_integrated_face_surface_mesh,\n)
+from generate_base_head_blockout import (
+    HEAD_RINGS, RING_SEGMENTS, build_head_mesh,
+    build_integrated_face_surface_mesh,
+)
 
 
 class BaseHeadBlockoutMeshTests(unittest.TestCase):
