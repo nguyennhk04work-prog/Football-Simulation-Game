@@ -41,6 +41,7 @@ struct FootballCandidateConfig {
     double supportLateralOffset{};
     double coverThreatDistance{};
     double passLaneHalfWidth{};
+    double estimatedPassSpeed{};
 };
 
 struct FootballActionCandidate {
