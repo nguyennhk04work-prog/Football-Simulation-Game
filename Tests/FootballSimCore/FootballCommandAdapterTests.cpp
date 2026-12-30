@@ -111,9 +111,10 @@ void actionAndMovementIntentsCannotBeMixed() {
             movementCandidate(FootballIntentType::Support, {10.0, 0.0}), c, payload);
     }, "movement intent rejects a ball-action payload");
     payload.action.type = BallActionType::Kick;
+    auto passWithTarget = movementCandidate(FootballIntentType::Pass, {10.0, 0.0});
+    passWithTarget.targetEntityId = 2U;
     throws([&] {
-        (void)translateFootballCandidate(
-            movementCandidate(FootballIntentType::Pass, {10.0, 0.0}), c, payload);
+        (void)translateFootballCandidate(passWithTarget, c, payload);
     }, "pass intent rejects a non-pass action payload");
 }
 
