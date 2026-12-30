@@ -65,10 +65,11 @@ int main() {
     config.maxSubstepsPerAdvance = 1U;
     config.gravityAcceleration = 0.0;
     constexpr std::size_t callsPerSample = 1000U;
-    // Twenty independent batches provide enough observations for a discrete
-    // nearest-rank p95 (the 19th ordered sample), rather than labelling the
-    // maximum of five samples as p95.
-    constexpr std::size_t sampleCount = 20U;
+    // Twenty-one independent batches provide enough observations for a discrete
+    // nearest-rank p95 (the 20th ordered sample) while retaining an exact
+    // middle observation for the median, rather than labelling a small-sample
+    // maximum as p95.
+    constexpr std::size_t sampleCount = 21U;
     constexpr std::size_t p95Index = (sampleCount * 95U + 99U) / 100U - 1U;
     static_assert(p95Index < sampleCount);
     for (int i = 0; i < 100; ++i) (void)advanceMatch(initial, 1.0 / 60.0, commands, config);
