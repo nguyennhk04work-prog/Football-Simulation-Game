@@ -166,9 +166,14 @@ MatchAdvanceResult advanceMatch(
 
     // Allocate the per-player scratch storage once per advanceMatch call, not
     // once per 60 Hz substep. Capacity is retained while the buffers are reused.
+    std::vector<PlayerMotionSimulator> motionSimulators;
     std::vector<PlayerMotionState> proposedMotion;
     std::vector<WorldPlayerBody> worldPlayers;
     std::vector<BallControlPlayer> controlPlayers;
+    motionSimulators.reserve(result.state.players.size());
+    for (const auto& player : result.state.players) {
+        motionSimulators.emplace_back(player.movement);
+    }
     proposedMotion.reserve(result.state.players.size());
     worldPlayers.reserve(result.state.players.size());
     controlPlayers.reserve(result.state.players.size());
@@ -187,13 +192,13 @@ MatchAdvanceResult advanceMatch(
         worldPlayers.clear();
         controlPlayers.clear();
 
-        for (const auto& player : result.state.players) {
+        for (std::size_t playerIndex = 0; playerIndex < result.state.players.size(); ++playerIndex) {
+            const auto& player = result.state.players[playerIndex];
             const auto command = std::lower_bound(commandByPlayer.begin(), commandByPlayer.end(), player.id,
                 [](const auto& entry, std::uint64_t id) { return entry.first < id; });
             const MovementInput movement = command == commandByPlayer.end() || command->first != player.id
                 ? MovementInput{} : command->second.movement;
-            const PlayerMotionSimulator simulator(player.movement);
-            const PlayerMotionState proposed = simulator.step(
+            const PlayerMotionState proposed = motionSimulators[playerIndex].step(
                 player.motion, movement, config.fixedStepSeconds);
             proposedMotion.push_back(proposed);
 
@@ -329,7 +334,9 @@ MatchAdvanceResult advanceMatch(
         ++result.substepsExecuted;
     }
 
-    std::stable_sort(result.goalCrossings.begin(), result.goalCrossings.end(),
+    // Duplicate (goal, time) events are removed above, so this total key order
+    // does not require stable_sort's temporary allocation.
+    std::sort(result.goalCrossings.begin(), result.goalCrossings.end(),
         [](const MatchGoalCrossingEvent& lhs, const MatchGoalCrossingEvent& rhs) {
             if (lhs.timeSeconds != rhs.timeSeconds) return lhs.timeSeconds < rhs.timeSeconds;
             return lhs.crossing.goalId < rhs.crossing.goalId;
