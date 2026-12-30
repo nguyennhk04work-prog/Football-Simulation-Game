@@ -63,7 +63,15 @@ def validate_scenario(data: dict) -> list[str]:
         if event.get("intent") == "PRESS":
             target = event.get("target_entity_id")
             team_id = event.get("team_id")
-            frame_id = event.get("frame_index", 0)
+            raw_frame_id = event.get("frame_index", 0)
+            # Invalid frame values are reported by the frame validator above;
+            # keep them out of the hash key so malformed input cannot crash validation.
+            frame_id = (
+                raw_frame_id
+                if isinstance(raw_frame_id, int) and not isinstance(raw_frame_id, bool)
+                and raw_frame_id >= 0
+                else ("invalid-frame", index)
+            )
             if target is None:
                 errors.append(f"events[{index}] PRESS has no target")
             elif team_id is not None and (
