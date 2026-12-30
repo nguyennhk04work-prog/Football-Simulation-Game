@@ -8577,3 +8577,8 @@ This section records the next substantive increment after §318. The Project Own
 - Character work is a production specification only; no model/face asset has passed production acceptance.
 - Season card visuals are exploratory; no final silhouette/year edition artwork is approved.
 - Unreal HOLD and Career DEFERRED remain unchanged.
+
+
+## 320. Post-sync PR status refresh (2026-12-30)
+
+After §319 was committed to main at f4d0cd425ed9335fdc3af7157819402b12b8bbfa and fetched back successfully (canonical file blob 96186989c343f276a2b83e5ed5dd40aec6fcc933; §§318–320 present), GitHub PR metadata was refreshed. PR #206, #212 and #213 now report mergeable=false against their older base SHAs. This supersedes the earlier mergeable=true snapshots recorded in §319 for #212/#213. No pull_request workflow runs were returned for the exact #212 or #213 heads, and no push workflow run was returned for the Master Handoff commit. Treat all three PRs as requiring base reconciliation and fresh exact-head CI; do not merge. PR #209/#210 also remain mergeable=false. This refresh is status reconciliation only, not a change to the approved scope or technical gates.
