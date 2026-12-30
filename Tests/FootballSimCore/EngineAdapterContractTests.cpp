@@ -84,6 +84,31 @@ void coordinateMappingRejectsInvalidInputs() {
         rejectedPosition = true;
     }
     expect(rejectedPosition, "non-finite engine position is rejected");
+
+    bool rejectedNegativeScale = false;
+    try {
+        (void)toEngineVelocity({1.0, 0.0, 0.0}, {-100.0, {}});
+    } catch (const std::invalid_argument&) {
+        rejectedNegativeScale = true;
+    }
+    expect(rejectedNegativeScale, "negative coordinate scale is rejected");
+
+    bool rejectedMappedOverflow = false;
+    try {
+        (void)toEnginePosition(
+            {std::numeric_limits<double>::max(), 0.0, 0.0}, {2.0, {}});
+    } catch (const std::invalid_argument&) {
+        rejectedMappedOverflow = true;
+    }
+    expect(rejectedMappedOverflow, "finite Core coordinates that overflow after mapping are rejected");
+
+    bool rejectedHeading = false;
+    try {
+        (void)toEngineHeadingRadians(std::numeric_limits<double>::quiet_NaN());
+    } catch (const std::invalid_argument&) {
+        rejectedHeading = true;
+    }
+    expect(rejectedHeading, "non-finite Core heading is rejected");
 }
 
 void commandEnvelopePreservesTickIdentityAndOwnership() {
@@ -190,6 +215,16 @@ void invalidFramePlanInputsAreRejected() {
         rejected = true;
     }
     expect(rejected, "zero fixed timestep is rejected");
+
+    bool rejectedBacklogOverflow = false;
+    try {
+        (void)planFixedStepFrame(
+            std::numeric_limits<double>::max(),
+            std::numeric_limits<double>::max(), 1.0 / 60.0, 4U);
+    } catch (const std::overflow_error&) {
+        rejectedBacklogOverflow = true;
+    }
+    expect(rejectedBacklogOverflow, "accumulated render backlog overflow is rejected");
 }
 }  // namespace
 
