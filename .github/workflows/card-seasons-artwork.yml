@@ -13,6 +13,8 @@ on:
     paths:
       - "tools/card_seasons/**"
       - "Design/SeasonCards/**"
+      - "Design/Characters/**"
+      - "docs/PROCEDURAL_FACE_ARCHETYPE_PARAMETER_CONTRACT_V0_1_2026-12-30.md"
       - "schemas/card_seasons/**"
       - ".github/workflows/card-seasons-artwork.yml"
   workflow_dispatch:
