@@ -210,6 +210,25 @@ void futureOpponentBeliefCanEnterPassLaneDuringBallTravel() {
     }
 }
 
+
+void passCandidatePredictsReceiverPositionAtArrival() {
+    auto c = context();
+    c.decisionTimeSeconds = 1.0;
+    const EntityBelief movingTeammate{
+        2U, 0U, {20.0, 10.0}, {20.0, 10.0}, {0.0, 2.0}, 1.0, 0.9, true
+    };
+    const auto result = generateFootballActionCandidates(
+        profile(), c, {movingTeammate}, config());
+    const FootballActionCandidate* pass = nullptr;
+    for (const auto& candidate : result)
+        if (candidate.intent == FootballIntentType::Pass) pass = &candidate;
+    expect(pass != nullptr, "moving receiver produces a pass candidate");
+    if (pass) {
+        expect(std::abs(pass->targetPosition.y - 10.8) < 1e-9,
+               "pass target follows receiver's bounded predicted arrival position");
+    }
+}
+
 void invalidContextIsRejected() {
     auto c = context();
     c.attackDirection = {2.0, 0.0};
@@ -231,6 +250,7 @@ int main() {
     beliefAgeIsExposedWithoutChangingConfidenceOrScore();
     futureObservationAndInconsistentCurrentFlagAreRejected();
     futureOpponentBeliefCanEnterPassLaneDuringBallTravel();
+    passCandidatePredictsReceiverPositionAtArrival();
     if (failures != 0) return 1;
     std::cout << "FootballSimCore football decision tests passed\\n";
     return 0;
