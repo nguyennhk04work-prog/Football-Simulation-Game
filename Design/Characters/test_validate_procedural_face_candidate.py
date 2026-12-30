@@ -5,7 +5,7 @@ from pathlib import Path
 from validate_procedural_face_candidate import validate
 
 ROOT = Path(__file__).resolve().parents[1]
-SCHEMA = ROOT / "procedural_face_candidate.schema.json"
+SCHEMA = ROOT / "Characters" / "procedural_face_candidate.schema.json"
 
 def valid_candidate():
     names = [
