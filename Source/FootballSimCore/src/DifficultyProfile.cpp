@@ -108,8 +108,8 @@ bool PerceptionScanScheduler::shouldScan(const double nowSeconds) {
         return true;
     }
 
-    lastCallSeconds_ = nowSeconds;
     if (nowSeconds < nextScanAtSeconds_) {
+        lastCallSeconds_ = nowSeconds;
         return false;
     }
 
@@ -117,6 +117,7 @@ bool PerceptionScanScheduler::shouldScan(const double nowSeconds) {
     if (!std::isfinite(nextScanAt)) {
         throw std::invalid_argument("perception scan schedule exceeds finite time range");
     }
+    lastCallSeconds_ = nowSeconds;
     nextScanAtSeconds_ = nextScanAt;
     return true;
 }
