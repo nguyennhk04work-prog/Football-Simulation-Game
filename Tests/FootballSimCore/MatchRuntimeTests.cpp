@@ -97,6 +97,25 @@ void testRuntimeReportsGoalCrossingFromAuthoritativeTrajectory() {
     }
 }
 
+void testGoalCrossingsUseDeterministicTimeAndGoalIdOrder() {
+    MatchState state = makeState();
+    state.ball.sphere.center = {49.0, 0.0, 1.0};
+    state.ball.velocity = {120.0, 0.0, 0.0};
+    MatchRuntimeConfig config{};
+    config.goals.push_back({20U, 1U, 50.0, 1, 3.66, 0.0, 2.44});
+    config.goals.push_back({10U, 1U, 50.0, 1, 3.66, 0.0, 2.44});
+    const auto result = advanceMatch(state, 1.0 / 60.0, {}, config);
+    expect(result.goalCrossings.size() == 2U,
+           "runtime reports both configured goal crossings");
+    if (result.goalCrossings.size() == 2U) {
+        expect(result.goalCrossings[0].crossing.goalId == 10U &&
+               result.goalCrossings[1].crossing.goalId == 20U,
+               "equal-time goal crossings are ordered by goal identifier");
+        near(result.goalCrossings[0].timeSeconds, result.goalCrossings[1].timeSeconds,
+             "same-plane goals cross at the same match time");
+    }
+}
+
 void testSharedBallSurfaceConfigOverridesWorldStepCoefficients() {
     MatchState state = makeState();
     state.ball.sphere.center = {100.0, 100.0, 0.12};
@@ -246,6 +265,7 @@ int main() {
     testRosterValidationRequiresElevenPerTeam();
     testFixedStepAndBacklogAreDeterministic();
     testPlayerCommandAdvancesMotion();
+    testGoalCrossingsUseDeterministicTimeAndGoalIdOrder();
     testSharedBallSurfaceConfigOverridesWorldStepCoefficients();
     testInvalidSharedBallSurfaceConfigIsRejected();
     testBallGravityAndClockAdvanceTogether();
