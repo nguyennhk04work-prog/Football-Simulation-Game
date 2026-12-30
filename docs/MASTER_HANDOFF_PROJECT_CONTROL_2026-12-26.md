@@ -8897,3 +8897,41 @@ After §319 was committed to main at f4d0cd425ed9335fdc3af7157819402b12b8bbfa an
 - PR #222 is merged. PR #223 and #224 remain open pending exact-head CI completion and mergeability/check reconciliation.
 - Main Master Handoff is updated through §331; fetch-back verification is required after this commit.
 - Keep all five workstreams active in parallel. Unreal HOLD and Career DEFERRED remain unchanged.
+
+
+## 332. Character validation and age-aware prediction merged (2026-12-30)
+
+### 332.1 Football AI & Difficulty — PR #224
+
+- PR #224, `feat(ai): expose belief age in entity prediction`, merged at `5d29eaa5e206112dd7a9bfc6b5d5a60c434e62bd`.
+- Exact-head workflow `52698086567` completed successfully on Ubuntu/GCC, Ubuntu/Clang and Windows/MSVC.
+- Adds `beliefAgeSeconds` to EntityPrediction and a time-aware overload accepting `nowSeconds`. It rejects evaluation time before the last observation and rejects a belief marked currently observed when its timestamp is not the supplied current time.
+- The existing overload remains source-compatible and reports age zero by evaluating at the belief's own observation timestamp. Confidence is not inflated or decayed a second time; PerceptionMemory remains the owner of configured confidence decay.
+- Prediction remains profile-bounded constant velocity from estimated belief position. No acceleration/intent inference, hidden truth or gameplay defaults were introduced.
+- This exposes a freshness signal only. Future decision scoring must define and validate age-aware policy before applying penalties to pass/press/cover; full AI intelligence and both scenario-mode acceptance tests remain open.
+
+### 332.2 Simulation Core & Performance — PR #222
+
+- PR #222 remains merged at `4531991d5e87bf22db753053067dbdf4c8c68c20`; exact-head workflow `52697811998` passed GCC, Clang and MSVC.
+- The new workloads provide repeatable diagnostic coverage for sphere-capsule linear sweeps and overlap/contact queries. They are not a full accelerated CCD or whole-match benchmark.
+
+### 332.3 Character Visual Production — PR #223
+
+- PR #223, `feat(character): add procedural face candidate contract and validation`, merged at `f94ac3a04ef314def6b3978693d26a33dcf5f03b`.
+- Exact-head workflow `52698351529` passed. Inspected job steps confirm success for dependency installation, compilation, annual silhouette validation/tests, procedural face candidate tests, artwork schema validation and the artwork validator test suite.
+- The CI failure before the final pass was traced to a wrong test fixture path. It was corrected from `Design/procedural_face_candidate.schema.json` to `Design/Characters/procedural_face_candidate.schema.json`.
+- This is manifest/schema validation only. It does not validate actual face mesh topology, morph deformation, rigging, materials, LOD, visual identity or production approval. Continue scan-independent artist-authored base sculpt and procedural variation design outside Unreal.
+
+### 332.4 Season Card Design
+
+- PR #218 remains merged at `38f20973d7bccf84eae63f77bac42a0b1a344f93`; its exact-head CI passed.
+- The annual contour board contains 18 distinct non-rectangular outer silhouettes across nine families and paired SS 26/27 vs SS 27/28 geometry signatures.
+- Next work remains internal motif differentiation, safe-area overlay, full-card/collection/thumbnail review, localization and rights checks. Generic internal guide strokes are not final family artwork. No Season Card final-art approval is implied.
+
+### 332.5 Project Integration
+
+- PR #217 and #220 were closed as superseded, not merged. Their current-mainline replacements #223 and #222 have been merged.
+- PR #219 post-merge workflow `52697562708` passed GCC, Clang and MSVC. PR #222 exact-head workflow `52697811998`, PR #223 exact-head workflow `52698351529` and PR #224 exact-head workflow `52698086567` all passed their applicable required jobs.
+- Post-merge workflow `52698472773` for PR #223 was still in progress at this check; no post-merge run was yet returned for PR #224. Do not claim either post-merge workflow has passed until confirmed.
+- Main Master Handoff is updated through §332; fetch-back verification is required after this commit.
+- Unreal Engine remains absolute HOLD; Career remains DEFERRED.
