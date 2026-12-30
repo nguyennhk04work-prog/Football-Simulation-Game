@@ -15,6 +15,16 @@ double distance(const Vec2 a, const Vec2 b) noexcept {
     return std::hypot(a.x - b.x, a.y - b.y);
 }
 
+double distanceToSegment(const Vec2 point, const Vec2 start, const Vec2 end) noexcept {
+    const Vec2 segment{end.x - start.x, end.y - start.y};
+    const double lengthSquared = dot(segment, segment);
+    if (lengthSquared <= 1e-18) return distance(point, start);
+    const Vec2 offset{point.x - start.x, point.y - start.y};
+    const double t = std::clamp(dot(offset, segment) / lengthSquared, 0.0, 1.0);
+    const Vec2 closest{start.x + segment.x * t, start.y + segment.y * t};
+    return distance(point, closest);
+}
+
 bool finiteConfig(const FootballCandidateConfig& c) noexcept {
     return std::isfinite(c.minimumBeliefConfidence) &&
         std::isfinite(c.minimumPassDistance) &&
@@ -23,7 +33,8 @@ bool finiteConfig(const FootballCandidateConfig& c) noexcept {
         std::isfinite(c.recoveryDistance) &&
         std::isfinite(c.supportDistance) &&
         std::isfinite(c.supportLateralOffset) &&
-        std::isfinite(c.coverThreatDistance) &&\n        std::isfinite(c.passLaneHalfWidth);
+        std::isfinite(c.coverThreatDistance) &&
+        std::isfinite(c.passLaneHalfWidth);
 }
 
 void validate(const FootballDecisionContext& context,
