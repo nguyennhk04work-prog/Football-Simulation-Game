@@ -123,6 +123,35 @@ void testExplicitKickOrPassReleaseStartsCooldownEvenInsideRetentionRadius() {
     expect(result.state.playerId == 5U, "another eligible player may collect after explicit release");
 }
 
+void testNonOwningPlayerListOverloadMatchesCompatibilityInput() {
+    const BallPossessionState state{};
+    const Vec3 ballPosition{0.0, 0.0, 0.0};
+    const Vec3 ballVelocity{3.0, 0.0, 0.0};
+    const std::vector<BallControlPlayer> players{
+        {20U, {0.4, 0.0, 0.0}, {1.0, 0.0, 0.0}},
+        {10U, {0.2, 0.0, 0.0}, {0.5, 0.0, 0.0}}
+    };
+    BallPossessionConfig config{};
+    config.firstTouchVelocityRetention = 0.25;
+    const auto direct = updateBallPossession(
+        state, ballPosition, ballVelocity, players, config, 4.0, false);
+
+    BallPossessionInput compatibility{};
+    compatibility.state = state;
+    compatibility.ballPosition = ballPosition;
+    compatibility.ballVelocity = ballVelocity;
+    compatibility.players = players;
+    compatibility.config = config;
+    compatibility.simulationTimeSeconds = 4.0;
+    const auto wrapped = updateBallPossession(compatibility);
+
+    expect(direct.event == wrapped.event, "non-owning overload preserves transition type");
+    expect(direct.state.playerId == wrapped.state.playerId,
+           "non-owning overload preserves selected owner");
+    near(direct.ballVelocity.x, wrapped.ballVelocity.x,
+         "non-owning overload preserves first-touch velocity");
+}
+
 void testInvalidCooldownAndNonMonotonicReleaseTimeAreRejected() {
     BallPossessionInput input{};
     input.config.reacquisitionCooldownSeconds = -1.0;
@@ -145,6 +174,7 @@ int main() {
     testInvalidOwnerAndConfigurationAreRejected();
     testReleasedPlayerCannotImmediatelyReacquireDuringCooldown();
     testExplicitKickOrPassReleaseStartsCooldownEvenInsideRetentionRadius();
+    testNonOwningPlayerListOverloadMatchesCompatibilityInput();
     testInvalidCooldownAndNonMonotonicReleaseTimeAreRejected();
     if (failures != 0) { std::cerr << failures << " test assertion(s) failed\n"; return 1; }
     std::cout << "Ball possession: all tests passed\n";
