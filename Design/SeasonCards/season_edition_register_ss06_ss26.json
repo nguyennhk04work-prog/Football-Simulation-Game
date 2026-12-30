@@ -316,6 +316,10 @@
     {
       "familyCode": "CARD_EVT",
       "reason": "Event-linked by default; attach a season only when the event record explicitly references one."
+    },
+    {
+      "familyCode": "MGR_EVT",
+      "reason": "Manager event/competition-linked by default; attach an SS season only when the event record explicitly references one."
     }
   ],
   "tournamentEditionFamilies": [
