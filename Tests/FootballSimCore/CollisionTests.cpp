@@ -1084,9 +1084,9 @@ void testAcceleratedSphereCapsuleWorkspaceMatchesAcrossChangingGeometry() {
             {x, offset + 0.4, 0.1 * static_cast<double>(iteration % 3)},
             0.22 + 0.01 * static_cast<double>(iteration % 4)
         };
-        const Vec3 velocity{3.0 + 0.1 * iteration, 0.0, 0.0};
-        const Vec3 acceleration{0.0, 0.0, (iteration % 2 == 0) ? -0.3 : 0.15};
-        const Vec3 capsuleVelocity{0.05 * (iteration % 4), 0.02 * (iteration % 3), 0.0};
+        const footballsim::Vec3 velocity{3.0 + 0.1 * iteration, 0.0, 0.0};
+        const footballsim::Vec3 acceleration{0.0, 0.0, (iteration % 2 == 0) ? -0.3 : 0.15};
+        const footballsim::Vec3 capsuleVelocity{0.05 * (iteration % 4), 0.02 * (iteration % 3), 0.0};
         const auto reusable = footballsim::sweepAcceleratedSphereAgainstTranslatingCapsule(
             {-1.0, 0.0, 0.5}, velocity, acceleration, 0.75, 0.12,
             capsule, capsuleVelocity, workspace);
