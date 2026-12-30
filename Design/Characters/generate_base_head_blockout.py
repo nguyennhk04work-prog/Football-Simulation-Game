@@ -70,6 +70,74 @@ def build_head_mesh(
     return vertices, faces
 
 
+def _dense_profile(
+    rings: Sequence[tuple[float, float, float, float]],
+    subdivisions: int = 4,
+) -> list[tuple[float, float, float, float]]:
+    if subdivisions < 1:
+        raise ValueError("profile subdivisions must be positive")
+    dense: list[tuple[float, float, float, float]] = []
+    for index in range(len(rings) - 1):
+        start = rings[index]
+        end = rings[index + 1]
+        for step in range(subdivisions):
+            alpha = step / subdivisions
+            dense.append(tuple(
+                start[axis] + (end[axis] - start[axis]) * alpha
+                for axis in range(4)
+            ))
+    dense.append(rings[-1])
+    return dense
+
+
+def _gaussian(
+    x: float, z: float, center_x: float, center_z: float,
+    radius_x: float, radius_z: float,
+) -> float:
+    dx = (x - center_x) / radius_x
+    dz = (z - center_z) / radius_z
+    return math.exp(-0.5 * (dx * dx + dz * dz))
+
+
+def build_integrated_face_surface_mesh(
+    rings: Sequence[tuple[float, float, float, float]] = HEAD_RINGS,
+    segments: int = 64,
+    profile_subdivisions: int = 4,
+) -> tuple[list[tuple[float, float, float]], list[tuple[int, ...]]]:
+    """Return a denser single connected head surface with integrated facial relief.
+
+    The eye sockets, brow, cheek, nose, mouth and chin are formed by deterministic
+    front-surface displacement. No separate facial proxy mesh is joined, and no
+    eyelid/lip edge-loop or deformation approval is implied.
+    """
+    dense = _dense_profile(rings, profile_subdivisions)
+    vertices, faces = build_head_mesh(dense, segments)
+    sculpted: list[tuple[float, float, float]] = []
+    for ring_index, (z, width, _depth, _center_y) in enumerate(dense):
+        for index in range(segments):
+            x, y, vertex_z = vertices[ring_index * segments + index]
+            angle = (2.0 * math.pi * index) / segments
+            front_weight = max(0.0, math.sin(angle)) ** 4
+            left_eye = _gaussian(x, z, -0.30, 0.73, 0.14, 0.085)
+            right_eye = _gaussian(x, z, 0.30, 0.73, 0.14, 0.085)
+            eye_recess = 0.045 * (left_eye + right_eye)
+            brow = 0.040 * (
+                _gaussian(x, z, -0.30, 0.91, 0.19, 0.060) +
+                _gaussian(x, z, 0.30, 0.91, 0.19, 0.060)
+            )
+            cheek = 0.035 * (
+                _gaussian(x, z, -0.43, 0.38, 0.17, 0.17) +
+                _gaussian(x, z, 0.43, 0.38, 0.17, 0.17)
+            )
+            nose_bridge = 0.105 * _gaussian(x, z, 0.0, 0.43, 0.105, 0.30)
+            nose_tip = 0.145 * _gaussian(x, z, 0.0, 0.20, 0.13, 0.12)
+            mouth_recess = 0.026 * _gaussian(x, z, 0.0, 0.035, 0.22, 0.060)
+            chin = 0.025 * _gaussian(x, z, 0.0, -0.12, 0.19, 0.085)
+            relief = brow + cheek + nose_bridge + nose_tip + chin - eye_recess - mouth_recess
+            sculpted.append((x, y - front_weight * relief, vertex_z))
+    return sculpted, faces
+
+
 def _add_ellipsoid(bpy, collection, name, location, scale, segments=24, rings=12):
     bpy.ops.mesh.primitive_uv_sphere_add(
         segments=segments, ring_count=rings, location=location
@@ -106,6 +174,18 @@ def build_scene() -> None:
     for polygon in mesh.polygons:
         polygon.use_smooth = True
 
+    integrated_vertices, integrated_faces = build_integrated_face_surface_mesh()
+    integrated_mesh = bpy.data.meshes.new("PL_IntegratedFaceSurface_Study_Mesh")
+    integrated_mesh.from_pydata(integrated_vertices, [], integrated_faces)
+    integrated_mesh.update()
+    integrated_head = bpy.data.objects.new(
+        "PL_IntegratedFaceSurface_Study_CANDIDATE", integrated_mesh
+    )
+    collection.objects.link(integrated_head)
+    for polygon in integrated_mesh.polygons:
+        polygon.use_smooth = True
+    integrated_head.hide_set(True)
+
     # Front is -Y. These are separate proxy volumes for proportion review only.
     for side, sign in (("L", -1.0), ("R", 1.0)):
         _add_ellipsoid(bpy, collection, f"EyeSocketProxy_{side}",
@@ -127,8 +207,9 @@ def build_scene() -> None:
     for obj in collection.objects:
         obj.select_set(obj == head)
     print(
-        "Created PL base-head blockout candidate. Separate facial proxy volumes "
-        "are not production topology; review frontal, 3/4 and profile silhouettes."
+        "Created PL base-head blockout and hidden integrated facial-surface study. "
+        "Toggle PL_IntegratedFaceSurface_Study_CANDIDATE for continuous facial relief; "
+        "neither mesh is production topology or deformation-approved."
     )
 
 
