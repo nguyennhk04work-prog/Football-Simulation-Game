@@ -190,6 +190,54 @@ A six-family concept board was generated to test whether silhouette differentiat
 
 **Next validation:** redraw the strongest three contours as clean monochrome vector masks, compare at full/collection/thumbnail sizes, measure safe content area and test a common inventory grid. Only then recommend the final silhouette family mapping for owner approval.
 
+## 4E. Annual edition identity within every card family — Project Owner direction (2026-12-30)
+
+**Mandatory direction:** differentiation is required at two independent levels:
+1. **Card family identity** (Season Core, TOTS/Performance, POTM, Continental, Heritage/Icon, Event/Special, etc.).
+2. **Season-year edition identity inside each family.** Every annual edition must have its own recognizable visual treatment. It is not sufficient to reuse an identical family card and only replace the printed season label or swap one accent color.
+
+### Two-axis design grammar
+- Family identity defines the stable visual grammar: silhouette archetype, information hierarchy, portrait window, family mark and structural frame language.
+- Annual identity defines the edition-specific expression: season-specific contour refinements, crown/shoulder/base geometry, engraved or embossed motif, background pattern, material/foil treatment, accent palette, season crest and edition typography details.
+- Annual differences must be perceptible when two adjacent editions of the same family are placed side by side, including in a reduced-size comparison.
+- Annual treatments must remain recognizably inside their family. A Season Core edition must not accidentally read as TOTS, POTM or Icon simply because its ornament changes.
+- Do not use color as the only annual differentiator. Each edition needs at least one structural or graphic motif difference plus supporting material/palette changes.
+- The base card's essential data zones and safe areas remain stable across years; edition-specific ornament must not obscure portrait, player name, OVR/position, club/nation identifiers or season label.
+- No annual visual treatment may imply a gameplay boost, different player ability, hidden OVR adjustment or pay-to-win advantage.
+
+### Annual edition signature
+Each season-year edition must register a compact signature before artwork production:
+- canonical season ID and display label;
+- family ID;
+- edition motif/name and short design rationale;
+- silhouette delta (what changes from the prior annual edition while preserving family recognition);
+- palette and material/finish specification;
+- background/engraving pattern;
+- season emblem or year mark;
+- typography/accent treatment;
+- comparison reference to the previous and next edition where available;
+- asset provenance, approval state and source revision.
+
+### Example direction — illustrative only
+| Family | Annual edition N | Annual edition N+1 | Invariant |
+|---|---|---|---|
+| Season Core | Deep-blue crystalline shield, angular crown and fine radial engraving | Teal/ice shield, offset crown geometry and flowing pitch-line engraving | Sculpted shield identity and fixed content field |
+| Performance / TOTS | Extended wing crest with sharp feather facets | More aerodynamic split-wing contour with layered chevrons | Forward energy and winged silhouette |
+| POTM | Compact medal crest with a star crown | Double-tier medal crown and a different lower-point medallion | Award/medal reading |
+| Continental | Cup-shoulder contour with faceted side walls | Broader cup crown and interlocking geometric side facets | Tournament/cup inspiration |
+| Heritage / Icon | Arched frame with laurel base and engraved metal | Stepped arch, alternate laurel arrangement and antique relief pattern | Historic arch and prestige |
+| Event / Special | Split-wing asymmetry with diagonal shards | Offset twin-crest contour with a different shard rhythm | Bounded asymmetric special identity |
+
+The table is a design exploration model, not a committed real-world season palette or final family-to-competition mapping.
+
+### Annual comparison and approval gate
+- Compare at least two consecutive year editions for every active family; use three years when the catalogue has them.
+- Review same-family cards side by side in monochrome first, then in final candidate materials/palette. The silhouette/motif must still distinguish editions without relying only on color.
+- Validate full card, collection tile and compact thumbnail; include long names, localization and missing-asset fallbacks.
+- Check that family recognition survives annual changes and that annual recognition survives family-specific overlays.
+- Record a visual delta sheet: what changed, what remained invariant, why the change belongs to that season, and how it avoids confusion with other families.
+- An annual edition may be product-scope approved but its artwork is not production-approved until the visual, data, rights and asset gates pass.
+
 ## 5. Shared card anatomy — proposed layout zones
 
 - **A — Portrait / player identity:** portrait window with controlled crop, fallback silhouette and rights state.
@@ -235,6 +283,7 @@ A series may override only explicitly permitted layers. It must not silently cha
 
 1. **Season register freeze:** maintain the extensible approved-season register and decision provenance. SS 26/27 remains the initial baseline; all season editions are approved at catalogue-scope level.
 2. **Visual exploration:** produce multiple static non-rectangular base-card directions using SS 26/27 as the first reference edition with fictional/sample identity data; plain rectangular silhouettes are prohibited.
+3. **Annual identity exploration:** create distinct year-edition treatments within each active card family; do not treat the year as a label-only or color-only change.
 3. **Design review:** evaluate hierarchy, distinctiveness, legibility, roster scalability, localization and production feasibility.
 4. **Component specification:** define reusable card layers, typography, spacing, crop behavior, rarity treatment and responsive sizes.
 5. **Series adaptation:** test one family overlay at a time (for example TOTS or POTM) without conflating series with season.
@@ -277,6 +326,7 @@ A milestone can be marked complete only when:
 - rarity is cosmetic/collection metadata only;
 - rights and provenance are documented for every external visual asset;
 - the base card and one family variation pass review without breaking the shared system;
+- at least two annual editions within each active family demonstrate clear, non-color-only visual differentiation while preserving family recognition;
 - GitHub contains the completed artifact/spec and the progress report records evidence and remaining gates.
 
 ## 11. Explicit non-decisions
