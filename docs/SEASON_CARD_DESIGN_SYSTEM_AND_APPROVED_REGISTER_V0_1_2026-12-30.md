@@ -365,3 +365,11 @@ For each row above, produce the following before a family/year signature can pas
 - No real club, national federation, competition trophy, player likeness or protected visual identity may be copied without rights review.
 - No OVR, Player DNA, rarity strength or gameplay behavior may be encoded by annual ornament.
 - Final selection remains subject to monochrome silhouette, localization, safe-area, asset-rights and production-feasibility review.
+
+
+## 4G. Editable annual silhouette comparison asset
+
+- Added `Design/SeasonCards/annual_silhouette_comparison_ss2627_ss2728.svg` as an editable monochrome SVG comparison board.
+- It contains 18 non-rectangular outer silhouettes across nine families, paired between SS 26/27 and SS 27/28. The board is a geometry exploration artifact, not approved final art.
+- The board is intentionally monochrome to test silhouette recognition independently of palette and rarity treatment. Outer contours are the card shapes; the background panel is not a card frame.
+- Next review must inspect silhouette uniqueness, visual balance, text/data safe zones, and actual vector scaling. The generic internal guide lines are scaffolding and must be replaced with family-specific motif systems before art approval.
