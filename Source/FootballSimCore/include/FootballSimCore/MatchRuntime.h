@@ -58,6 +58,8 @@ struct MatchAdvanceResult {
     MatchState state{};
     std::size_t substepsExecuted{};
     std::vector<WorldContactEvent> contactEvents{};
+    // Authoritative free-flight segments, with times relative to match start.
+    std::vector<BallTrajectorySegment> ballTrajectory{};
     std::vector<BallPossessionResult> possessionEvents{};
     std::vector<BallFootActionResult> ballActionEvents{};
 };
