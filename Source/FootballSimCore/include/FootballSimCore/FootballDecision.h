@@ -28,6 +28,7 @@ struct FootballDecisionContext {
     Vec2 ballPosition{};
     Vec2 ownGoalPosition{};
     Vec2 attackDirection{};
+    double decisionTimeSeconds{};
 };
 
 struct FootballCandidateConfig {
@@ -40,6 +41,7 @@ struct FootballCandidateConfig {
     double supportLateralOffset{};
     double coverThreatDistance{};
     double passLaneHalfWidth{};
+    double estimatedPassSpeed{};
 };
 
 struct FootballActionCandidate {
@@ -49,6 +51,7 @@ struct FootballActionCandidate {
     double sourceConfidence{};
     double score{};
     double interceptionRisk{};
+    double targetBeliefAgeSeconds{};
 };
 
 // Generates bounded, deterministic football intents from the actor's own
