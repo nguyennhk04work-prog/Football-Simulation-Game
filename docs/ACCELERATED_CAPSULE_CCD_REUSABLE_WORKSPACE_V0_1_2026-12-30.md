@@ -23,3 +23,14 @@ The layered benchmark now prints both:
 - `accelerated_capsule_ccd_reused_workspace_22`: one caller-owned workspace reused across the 22-query operation and warmed samples.
 
 The initial GCC CI baseline is a reference point only. Re-measure the new branch on exact-head CI; do not claim zero allocations or a speedup until output confirms it. This is not a performance gate and does not replace numerical CCD regression tests.
+
+## Initial measured baseline
+
+The exact-head C++ workflow `52699612649` (Ubuntu/GCC Release job `163095556375`) reported the convenience workload:
+
+- 244 scalar/array allocations per 22-query operation;
+- 7,440 bytes per 22-query operation;
+- 27,660.1 ns median per 22-query operation;
+- checksum `-339.9`.
+
+This is one GitHub Actions runner measurement, not a universal hardware baseline. It is included to make the optimization hypothesis falsifiable. Compare the reused-workspace result only from the same workflow family and keep the workload/checksum equivalent.
