@@ -1,0 +1,356 @@
+{
+  "schemaVersion": "1.0.0",
+  "title": "Pitch's Legends Season Card Edition Register",
+  "revision": 1,
+  "ownerDecisionDate": "2026-12-30",
+  "status": "CATALOGUE_SCOPE_CONFIRMED; PER-SEASON DATA AND RELEASE CONTENT NOT VERIFIED",
+  "range": {
+    "firstSeasonId": "SS_2006_2007",
+    "firstDisplayCode": "SS06",
+    "lastSeasonId": "SS_2026_2027",
+    "lastDisplayCode": "SS26",
+    "count": 21,
+    "inclusive": true,
+    "interpretation": "SS06 means 2006/07; SS26 means 2026/27. The two-digit display code is a season index, not a single calendar year."
+  },
+  "seasons": [
+    {
+      "seasonSequence": 6,
+      "seasonId": "SS_2006_2007",
+      "displayCode": "SS06",
+      "displayLabel": "SS 06/07",
+      "startYear": 2006,
+      "endYear": 2007,
+      "seasonBoundaryStatus": "NOT_REGISTERED",
+      "catalogueScopeStatus": "OWNER_CONFIRMED_RANGE_2026_12_30",
+      "realWorldCampaignDataStatus": "NOT_ASSERTED_BY_RANGE_APPROVAL"
+    },
+    {
+      "seasonSequence": 7,
+      "seasonId": "SS_2007_2008",
+      "displayCode": "SS07",
+      "displayLabel": "SS 07/08",
+      "startYear": 2007,
+      "endYear": 2008,
+      "seasonBoundaryStatus": "NOT_REGISTERED",
+      "catalogueScopeStatus": "OWNER_CONFIRMED_RANGE_2026_12_30",
+      "realWorldCampaignDataStatus": "NOT_ASSERTED_BY_RANGE_APPROVAL"
+    },
+    {
+      "seasonSequence": 8,
+      "seasonId": "SS_2008_2009",
+      "displayCode": "SS08",
+      "displayLabel": "SS 08/09",
+      "startYear": 2008,
+      "endYear": 2009,
+      "seasonBoundaryStatus": "NOT_REGISTERED",
+      "catalogueScopeStatus": "OWNER_CONFIRMED_RANGE_2026_12_30",
+      "realWorldCampaignDataStatus": "NOT_ASSERTED_BY_RANGE_APPROVAL"
+    },
+    {
+      "seasonSequence": 9,
+      "seasonId": "SS_2009_2010",
+      "displayCode": "SS09",
+      "displayLabel": "SS 09/10",
+      "startYear": 2009,
+      "endYear": 2010,
+      "seasonBoundaryStatus": "NOT_REGISTERED",
+      "catalogueScopeStatus": "OWNER_CONFIRMED_RANGE_2026_12_30",
+      "realWorldCampaignDataStatus": "NOT_ASSERTED_BY_RANGE_APPROVAL"
+    },
+    {
+      "seasonSequence": 10,
+      "seasonId": "SS_2010_2011",
+      "displayCode": "SS10",
+      "displayLabel": "SS 10/11",
+      "startYear": 2010,
+      "endYear": 2011,
+      "seasonBoundaryStatus": "NOT_REGISTERED",
+      "catalogueScopeStatus": "OWNER_CONFIRMED_RANGE_2026_12_30",
+      "realWorldCampaignDataStatus": "NOT_ASSERTED_BY_RANGE_APPROVAL"
+    },
+    {
+      "seasonSequence": 11,
+      "seasonId": "SS_2011_2012",
+      "displayCode": "SS11",
+      "displayLabel": "SS 11/12",
+      "startYear": 2011,
+      "endYear": 2012,
+      "seasonBoundaryStatus": "NOT_REGISTERED",
+      "catalogueScopeStatus": "OWNER_CONFIRMED_RANGE_2026_12_30",
+      "realWorldCampaignDataStatus": "NOT_ASSERTED_BY_RANGE_APPROVAL"
+    },
+    {
+      "seasonSequence": 12,
+      "seasonId": "SS_2012_2013",
+      "displayCode": "SS12",
+      "displayLabel": "SS 12/13",
+      "startYear": 2012,
+      "endYear": 2013,
+      "seasonBoundaryStatus": "NOT_REGISTERED",
+      "catalogueScopeStatus": "OWNER_CONFIRMED_RANGE_2026_12_30",
+      "realWorldCampaignDataStatus": "NOT_ASSERTED_BY_RANGE_APPROVAL"
+    },
+    {
+      "seasonSequence": 13,
+      "seasonId": "SS_2013_2014",
+      "displayCode": "SS13",
+      "displayLabel": "SS 13/14",
+      "startYear": 2013,
+      "endYear": 2014,
+      "seasonBoundaryStatus": "NOT_REGISTERED",
+      "catalogueScopeStatus": "OWNER_CONFIRMED_RANGE_2026_12_30",
+      "realWorldCampaignDataStatus": "NOT_ASSERTED_BY_RANGE_APPROVAL"
+    },
+    {
+      "seasonSequence": 14,
+      "seasonId": "SS_2014_2015",
+      "displayCode": "SS14",
+      "displayLabel": "SS 14/15",
+      "startYear": 2014,
+      "endYear": 2015,
+      "seasonBoundaryStatus": "NOT_REGISTERED",
+      "catalogueScopeStatus": "OWNER_CONFIRMED_RANGE_2026_12_30",
+      "realWorldCampaignDataStatus": "NOT_ASSERTED_BY_RANGE_APPROVAL"
+    },
+    {
+      "seasonSequence": 15,
+      "seasonId": "SS_2015_2016",
+      "displayCode": "SS15",
+      "displayLabel": "SS 15/16",
+      "startYear": 2015,
+      "endYear": 2016,
+      "seasonBoundaryStatus": "NOT_REGISTERED",
+      "catalogueScopeStatus": "OWNER_CONFIRMED_RANGE_2026_12_30",
+      "realWorldCampaignDataStatus": "NOT_ASSERTED_BY_RANGE_APPROVAL"
+    },
+    {
+      "seasonSequence": 16,
+      "seasonId": "SS_2016_2017",
+      "displayCode": "SS16",
+      "displayLabel": "SS 16/17",
+      "startYear": 2016,
+      "endYear": 2017,
+      "seasonBoundaryStatus": "NOT_REGISTERED",
+      "catalogueScopeStatus": "OWNER_CONFIRMED_RANGE_2026_12_30",
+      "realWorldCampaignDataStatus": "NOT_ASSERTED_BY_RANGE_APPROVAL"
+    },
+    {
+      "seasonSequence": 17,
+      "seasonId": "SS_2017_2018",
+      "displayCode": "SS17",
+      "displayLabel": "SS 17/18",
+      "startYear": 2017,
+      "endYear": 2018,
+      "seasonBoundaryStatus": "NOT_REGISTERED",
+      "catalogueScopeStatus": "OWNER_CONFIRMED_RANGE_2026_12_30",
+      "realWorldCampaignDataStatus": "NOT_ASSERTED_BY_RANGE_APPROVAL"
+    },
+    {
+      "seasonSequence": 18,
+      "seasonId": "SS_2018_2019",
+      "displayCode": "SS18",
+      "displayLabel": "SS 18/19",
+      "startYear": 2018,
+      "endYear": 2019,
+      "seasonBoundaryStatus": "NOT_REGISTERED",
+      "catalogueScopeStatus": "OWNER_CONFIRMED_RANGE_2026_12_30",
+      "realWorldCampaignDataStatus": "NOT_ASSERTED_BY_RANGE_APPROVAL"
+    },
+    {
+      "seasonSequence": 19,
+      "seasonId": "SS_2019_2020",
+      "displayCode": "SS19",
+      "displayLabel": "SS 19/20",
+      "startYear": 2019,
+      "endYear": 2020,
+      "seasonBoundaryStatus": "NOT_REGISTERED",
+      "catalogueScopeStatus": "OWNER_CONFIRMED_RANGE_2026_12_30",
+      "realWorldCampaignDataStatus": "NOT_ASSERTED_BY_RANGE_APPROVAL"
+    },
+    {
+      "seasonSequence": 20,
+      "seasonId": "SS_2020_2021",
+      "displayCode": "SS20",
+      "displayLabel": "SS 20/21",
+      "startYear": 2020,
+      "endYear": 2021,
+      "seasonBoundaryStatus": "NOT_REGISTERED",
+      "catalogueScopeStatus": "OWNER_CONFIRMED_RANGE_2026_12_30",
+      "realWorldCampaignDataStatus": "NOT_ASSERTED_BY_RANGE_APPROVAL"
+    },
+    {
+      "seasonSequence": 21,
+      "seasonId": "SS_2021_2022",
+      "displayCode": "SS21",
+      "displayLabel": "SS 21/22",
+      "startYear": 2021,
+      "endYear": 2022,
+      "seasonBoundaryStatus": "NOT_REGISTERED",
+      "catalogueScopeStatus": "OWNER_CONFIRMED_RANGE_2026_12_30",
+      "realWorldCampaignDataStatus": "NOT_ASSERTED_BY_RANGE_APPROVAL"
+    },
+    {
+      "seasonSequence": 22,
+      "seasonId": "SS_2022_2023",
+      "displayCode": "SS22",
+      "displayLabel": "SS 22/23",
+      "startYear": 2022,
+      "endYear": 2023,
+      "seasonBoundaryStatus": "NOT_REGISTERED",
+      "catalogueScopeStatus": "OWNER_CONFIRMED_RANGE_2026_12_30",
+      "realWorldCampaignDataStatus": "NOT_ASSERTED_BY_RANGE_APPROVAL"
+    },
+    {
+      "seasonSequence": 23,
+      "seasonId": "SS_2023_2024",
+      "displayCode": "SS23",
+      "displayLabel": "SS 23/24",
+      "startYear": 2023,
+      "endYear": 2024,
+      "seasonBoundaryStatus": "NOT_REGISTERED",
+      "catalogueScopeStatus": "OWNER_CONFIRMED_RANGE_2026_12_30",
+      "realWorldCampaignDataStatus": "NOT_ASSERTED_BY_RANGE_APPROVAL"
+    },
+    {
+      "seasonSequence": 24,
+      "seasonId": "SS_2024_2025",
+      "displayCode": "SS24",
+      "displayLabel": "SS 24/25",
+      "startYear": 2024,
+      "endYear": 2025,
+      "seasonBoundaryStatus": "NOT_REGISTERED",
+      "catalogueScopeStatus": "OWNER_CONFIRMED_RANGE_2026_12_30",
+      "realWorldCampaignDataStatus": "NOT_ASSERTED_BY_RANGE_APPROVAL"
+    },
+    {
+      "seasonSequence": 25,
+      "seasonId": "SS_2025_2026",
+      "displayCode": "SS25",
+      "displayLabel": "SS 25/26",
+      "startYear": 2025,
+      "endYear": 2026,
+      "seasonBoundaryStatus": "NOT_REGISTERED",
+      "catalogueScopeStatus": "OWNER_CONFIRMED_RANGE_2026_12_30",
+      "realWorldCampaignDataStatus": "NOT_ASSERTED_BY_RANGE_APPROVAL"
+    },
+    {
+      "seasonSequence": 26,
+      "seasonId": "SS_2026_2027",
+      "displayCode": "SS26",
+      "displayLabel": "SS 26/27",
+      "startYear": 2026,
+      "endYear": 2027,
+      "seasonBoundaryStatus": "NOT_REGISTERED",
+      "catalogueScopeStatus": "OWNER_CONFIRMED_RANGE_2026_12_30",
+      "realWorldCampaignDataStatus": "NOT_ASSERTED_BY_RANGE_APPROVAL"
+    }
+  ],
+  "familyScope": [
+    {
+      "familyCode": "CARD_SS",
+      "name": "Season",
+      "seasonScoped": true,
+      "editionRange": "SS06–SS26",
+      "evidenceRule": "One frozen PlayerSeasonProfile per player and season revision."
+    },
+    {
+      "familyCode": "CARD_TOTS",
+      "name": "Team of the Season",
+      "seasonScoped": true,
+      "editionRange": "SS06–SS26",
+      "evidenceRule": "A season edition slot exists in catalogue scope; actual competition/team/nomination and award evidence must be verified separately."
+    },
+    {
+      "familyCode": "CARD_POTM",
+      "name": "Player of the Month",
+      "seasonScoped": true,
+      "editionRange": "SS06–SS26",
+      "evidenceRule": "Each card must identify month, competition and parent season; only issue months with verifiable award evidence."
+    },
+    {
+      "familyCode": "CARD_UCL",
+      "name": "UEFA Champions League",
+      "seasonScoped": true,
+      "editionRange": "SS06–SS26",
+      "evidenceRule": "Use actual campaign-season identity and competition history; no fabricated player or campaign data."
+    },
+    {
+      "familyCode": "CARD_UEL",
+      "name": "UEFA Europa League",
+      "seasonScoped": true,
+      "editionRange": "SS06–SS26 catalogue envelope",
+      "evidenceRule": "Use UEFA Europa League naming only for seasons in which that competition existed under that identity; predecessor UEFA Cup history must not be silently relabelled."
+    },
+    {
+      "familyCode": "CARD_UECL",
+      "name": "UEFA Conference League",
+      "seasonScoped": true,
+      "editionRange": "SS21–SS26 campaign applicability",
+      "evidenceRule": "Competition began in 2021/22; earlier SS06–SS20 slots are not UEFA Conference League campaigns and must not generate cards."
+    },
+    {
+      "familyCode": "CARD_CLUB",
+      "name": "Club",
+      "seasonScoped": "conditional",
+      "editionRange": "SS06–SS26 when a specific club season is represented",
+      "evidenceRule": "Must identify club and historical/season period; club season boundaries may vary by competition/country."
+    },
+    {
+      "familyCode": "MGR_SS",
+      "name": "Manager Season",
+      "seasonScoped": true,
+      "editionRange": "SS06–SS26",
+      "evidenceRule": "Manager tenure/profile must be tied to the registered season; no player attributes."
+    }
+  ],
+  "optionalSeasonLinkFamilies": [
+    {
+      "familyCode": "CARD_TOTY",
+      "reason": "Year-based by default; attach an SS season only when source data explicitly defines that relationship."
+    },
+    {
+      "familyCode": "CARD_NT",
+      "reason": "National-team call-up window/campaign by default; season link is optional and evidence-based."
+    },
+    {
+      "familyCode": "CARD_EVT",
+      "reason": "Event-linked by default; attach a season only when the event record explicitly references one."
+    }
+  ],
+  "tournamentEditionFamilies": [
+    {
+      "familyCode": "CARD_EURO",
+      "reason": "Tournament edition, not a continuous annual SS series."
+    },
+    {
+      "familyCode": "CARD_WC",
+      "reason": "Tournament edition, not a continuous annual SS series."
+    },
+    {
+      "familyCode": "CARD_COPA",
+      "reason": "Tournament edition, not a continuous annual SS series."
+    }
+  ],
+  "historicalPeriodFamilies": [
+    {
+      "familyCode": "CARD_IC",
+      "reason": "Career period must be identified; do not force a season if the represented period is broader."
+    },
+    {
+      "familyCode": "CARD_LEG",
+      "reason": "Historical source period is mandatory; season link only when historically accurate."
+    },
+    {
+      "familyCode": "CARD_ICON",
+      "reason": "Special Icon collection family; season is not implied by family code."
+    }
+  ],
+  "governance": {
+    "approvalMeaning": "The owner-confirmed SS06–SS26 range approves catalogue design scope and edition slots for season-scoped families. It does not assert that every family had a real-world campaign, award, competition, player roster, manager tenure, asset, or release in every season.",
+    "missingDataPolicy": "MISSING, UNKNOWN, NULL and ZERO remain distinct. Do not synthesize player/club/manager data or infer campaign availability.",
+    "boundaryPolicy": "The SS display range does not invent universal start/end dates. Register exact boundaries per season and relevant competition/country timezone policy when authoritative data is available.",
+    "immutableHistory": "Issued historical card variants and frozen season-profile snapshots must not be silently rewritten.",
+    "visualPolicy": "Every family/year edition requires its own structural or graphic motif difference; palette/year text alone is insufficient."
+  }
+}
