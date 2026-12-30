@@ -58,7 +58,7 @@ def validate_register(data: dict[str, Any]) -> list[str]:
     tournaments = {item.get("familyCode") for item in data.get("tournamentEditionFamilies", [])}
     historical = {item.get("familyCode") for item in data.get("historicalPeriodFamilies", [])}
     if optional != OPTIONAL_FAMILIES:
-        errors.append("year/event/national-team families must remain optional season links")
+        errors.append("year/event/national-team/manager-event families must remain optional season links")
     if tournaments != TOURNAMENT_FAMILIES:
         errors.append("tournament families must remain tournament-edition scoped")
     if historical != HISTORICAL_FAMILIES:
