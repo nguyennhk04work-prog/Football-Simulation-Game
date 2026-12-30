@@ -124,7 +124,7 @@ def build_integrated_face_surface_mesh(
             left_eye = _gaussian(x, z, -0.30, 0.73, 0.115, 0.065)
             right_eye = _gaussian(x, z, 0.30, 0.73, 0.115, 0.065)
             orbital_rim = 0.065 * (left_orbit + right_orbit)
-            eye_recess = 0.110 * (left_eye + right_eye)
+            eye_recess = 0.180 * (left_eye + right_eye)
             brow = 0.055 * (
                 _gaussian(x, z, -0.30, 0.91, 0.19, 0.060) +
                 _gaussian(x, z, 0.30, 0.91, 0.19, 0.060)
