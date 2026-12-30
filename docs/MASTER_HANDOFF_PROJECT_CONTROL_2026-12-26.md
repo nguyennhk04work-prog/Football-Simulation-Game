@@ -8970,3 +8970,13 @@ After §319 was committed to main at f4d0cd425ed9335fdc3af7157819402b12b8bbfa an
 - Stale PR #206, #209, #210, #212 and #213 were closed as superseded. Their current decisions/specifications are carried by merged runtime, character and Season Card documents; none of these old PRs was merged.
 - Mainline Master Handoff is updated through §333; fetch-back verification is required after this commit.
 - Keep five workstreams active. Unreal Engine remains absolute HOLD; Career remains DEFERRED.
+
+
+## 334. Season Card motif contract merged; post-merge AI CI confirmed (2026-12-30)
+
+- PR #226, `docs(season-card): define family motifs and safe-area review`, merged at `f497afaf83f76c48f8d83b5185a1c764662a735b`.
+- Exact-head workflow `52698782655` passed the artwork/design validator job. The new spec defines nine family-specific motif grammars, paired annual motif differences, shared semantic information zones, safe-area checks and human review gates. It remains a working design spec; the existing SVG's generic internal motif lines have not yet been replaced by final family-specific artwork.
+- PR #224 post-merge C++ workflow `52698510815` completed successfully on Ubuntu/GCC, Ubuntu/Clang and Windows/MSVC.
+- PR #223 post-merge artwork workflow `52698472773` completed successfully.
+- Mainline Master Handoff is updated through §334; this section must be fetched back and verified after commit.
+- No change to Unreal HOLD or Career DEFERRED.
