@@ -8730,3 +8730,12 @@ After §319 was committed to main at f4d0cd425ed9335fdc3af7157819402b12b8bbfa an
 - PR #206/#209/#210/#212/#213 remain historical/stale branches; #217/#218 are the current refreshed design candidates.
 - Main Master Handoff must be fetched back and verified after this §325 commit.
 - Unreal HOLD and Career DEFERRED remain unchanged.
+
+
+## 326. Exact-head reconciliation after §325 (2026-12-30)
+
+- PR #217 current head is `335ecaff67e8bd99f943994bd84a50c9fadbcbd2` (not the earlier head quoted in §325.3); it contains the procedural archetype contract, candidate JSON Schema and pipeline reference. Latest metadata: mergeable=false.
+- PR #218 current head remains `89f1691a91f133e82d65c23b5ae660a870a3c668`. Latest metadata: mergeable=false.
+- PR #219 current exact head is `e710804576a87706ec5f9265ecee121844ae4b43`; workflow 52691750566 is running GCC, Clang and MSVC. Latest metadata: mergeable=false.
+- These PRs remain open and unmerged. Do not rely on prior mergeability snapshots; refresh base/head and inspect conflicts before any future merge.
+- §325 and §326 are fetched back from main in blob `1f6cddb2e2d599350c326db5e4fca466da3b025e` before this correction; verify this §326 update after commit.
