@@ -1,5 +1,7 @@
 #include "FootballSimCore/MatchSessionPause.h"
+#include "FootballSimCore/MatchRuntime.h"
 
+#include <cmath>
 #include <iostream>
 #include <string_view>
 
@@ -107,6 +109,65 @@ void terminalStateIsIrreversibleAndRejectsRequests() {
            "repeated terminal transition is idempotent");
 }
 
+void pausedSessionDoesNotAdvanceAuthoritativeMatchRuntimeState() {
+    MatchSessionPauseController session(MatchSessionMode::OfflineSinglePlayer);
+    MatchState state{};
+    state.ball = {99U, {{50.0, 34.0, 1.0}, 0.11}, {}, 1.0};
+    state.players.reserve(22U);
+    for (std::uint64_t id = 1U; id <= 22U; ++id) {
+        MatchPlayerState player{};
+        player.id = id;
+        player.teamId = static_cast<std::uint8_t>(id <= 11U ? 0U : 1U);
+        player.movement = {20.0, 8.0, 8.0, 12.0};
+        player.motion.position = {
+            static_cast<double>((id - 1U) % 11U) * 4.0,
+            static_cast<double>((id - 1U) / 11U) * 20.0
+        };
+        state.players.push_back(player);
+    }
+    MatchRuntimeConfig config{};
+    config.gravityAcceleration = 0.0;
+
+    const auto advanceIfPermitted = [&]() {
+        if (!session.beginSimulationTick()) return false;
+        const auto result = advanceMatch(state, 1.0 / 60.0, {}, config);
+        expect(result.substepsExecuted == 1U,
+               "permitted session tick advances exactly one MatchRuntime fixed step");
+        state = result.state;
+        return true;
+    };
+
+    expect(advanceIfPermitted(), "running session permits MatchRuntime progression");
+    expect(std::abs(state.timeSeconds - 1.0 / 60.0) < 1e-12,
+           "first permitted tick advances authoritative match clock");
+    const auto pausedState = state;
+
+    expect(session.requestPause(PauseRequester::OfflinePlayer) ==
+               MatchSessionRequestResult::Accepted,
+           "owner can request pause before next authoritative tick");
+    expect(!advanceIfPermitted(),
+           "pause gate prevents MatchRuntime from being called at the next boundary");
+    expect(state.timeSeconds == pausedState.timeSeconds &&
+           state.accumulatedSeconds == pausedState.accumulatedSeconds &&
+           state.ball.sphere.center.x == pausedState.ball.sphere.center.x &&
+           state.ball.sphere.center.y == pausedState.ball.sphere.center.y,
+           "paused authoritative clock and ball state remain byte-for-byte unchanged");
+    for (std::size_t index = 0U; index < state.players.size(); ++index) {
+        expect(state.players[index].motion.position.x ==
+                   pausedState.players[index].motion.position.x &&
+               state.players[index].motion.position.y ==
+                   pausedState.players[index].motion.position.y,
+               "paused authoritative player positions remain unchanged");
+    }
+
+    expect(session.requestResume(PauseRequester::OfflinePlayer) ==
+               MatchSessionRequestResult::Accepted,
+           "owner can request resume");
+    expect(advanceIfPermitted(), "resumed session permits the next host-started tick");
+    expect(std::abs(state.timeSeconds - 2.0 / 60.0) < 1e-12,
+           "authoritative match clock resumes without skipped or duplicated time");
+}
+
 void unauthorizedAndInvalidRequestsDoNotMutateSession() {
     MatchSessionPauseController session(MatchSessionMode::OfflineSinglePlayer);
     const auto before = session.snapshot();
@@ -131,6 +192,7 @@ int main() {
     onlinePauseRequiresAuthoritativeServerAndCannotBeClientUnilaterallyDriven();
     terminalStateIsIrreversibleAndRejectsRequests();
     unauthorizedAndInvalidRequestsDoNotMutateSession();
+    pausedSessionDoesNotAdvanceAuthoritativeMatchRuntimeState();
     if (failures != 0) {
         std::cerr << failures << " MatchSession pause assertion(s) failed\n";
         return 1;
