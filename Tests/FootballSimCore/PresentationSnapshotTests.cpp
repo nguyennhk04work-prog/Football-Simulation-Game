@@ -1,0 +1,144 @@
+#include "FootballSimCore/PresentationSnapshot.h"
+
+#include <cmath>
+#include <iostream>
+#include <limits>
+#include <stdexcept>
+
+using namespace footballsim;
+
+namespace {
+int failures = 0;
+
+void expect(bool condition, const char* message) {
+    if (!condition) {
+        ++failures;
+        std::cerr << "FAIL: " << message << '\n';
+    }
+}
+
+MatchState makeState() {
+    MatchState state{};
+    state.timeSeconds = 1.0;
+    state.ball = {99U, {{2.0, 3.0, 0.11}, 0.11}, {1.0, 0.0, 0.0}, 1.0};
+    state.possession.playerId = 1U;
+    for (std::uint64_t offset = 0U; offset < 22U; ++offset) {
+        const std::uint64_t id = 22U - offset;
+        MatchPlayerState player{};
+        player.id = id;
+        player.teamId = static_cast<std::uint8_t>(id <= 11U ? 0U : 1U);
+        player.motion.position = {static_cast<double>(id), static_cast<double>(id) * 0.5};
+        player.motion.velocity = {1.0, -1.0};
+        player.motion.headingRadians = id == 1U ? 3.1 : 0.25;
+        state.players.push_back(player);
+    }
+    return state;
+}
+
+void snapshotCopiesAndSortsWithoutMutatingSimulationState() {
+    const auto state = makeState();
+    const auto snapshot = makePresentationSnapshot(state);
+    expect(snapshot.players.size() == 22U, "snapshot contains the full 22-player roster");
+    expect(snapshot.players.front().playerId == 1U &&
+           snapshot.players.back().playerId == 22U,
+           "presentation roster is sorted by stable player ID");
+    expect(state.players.front().id == 22U,
+           "snapshot creation does not reorder authoritative MatchState");
+    expect(snapshot.ball.ballId == state.ball.id &&
+           snapshot.ball.position.x == state.ball.sphere.center.x,
+           "ball presentation state is copied from the authoritative match");
+}
+
+void interpolationUsesShortestHeadingArcAndCurrentDiscretePossession() {
+    const auto previousState = makeState();
+    auto currentState = previousState;
+    currentState.timeSeconds = 1.0 + 1.0 / 60.0;
+    currentState.possession.playerId = 2U;
+    currentState.ball.sphere.center.x += 2.0;
+    currentState.ball.velocity.x = 3.0;
+    for (auto& player : currentState.players) {
+        player.motion.position.x += 4.0;
+        player.motion.velocity.x = 5.0;
+        if (player.id == 1U) player.motion.headingRadians = -3.1;
+    }
+
+    const auto previous = makePresentationSnapshot(previousState);
+    const auto current = makePresentationSnapshot(currentState);
+    const auto middle = interpolatePresentationSnapshots(previous, current, 0.5);
+    expect(std::abs(middle.players.front().position.x - 3.0) < 1e-12,
+           "player position is linearly interpolated");
+    expect(std::abs(middle.ball.position.x - 3.0) < 1e-12,
+           "ball position is linearly interpolated");
+    expect(std::abs(std::abs(middle.players.front().headingRadians) - 3.14159265358979323846) < 0.05,
+           "heading crosses the wrap boundary on the shortest arc");
+    expect(middle.possessionPlayerId == 2U,
+           "discrete possession is taken from the newer snapshot");
+}
+
+void interpolationEndpointsAndInvalidInputsAreExplicit() {
+    const auto first = makePresentationSnapshot(makeState());
+    auto nextState = makeState();
+    nextState.timeSeconds += 1.0 / 60.0;
+    nextState.players.front().motion.position.x += 1.0;
+    const auto second = makePresentationSnapshot(nextState);
+
+    const auto atStart = interpolatePresentationSnapshots(first, second, 0.0);
+    const auto atEnd = interpolatePresentationSnapshots(first, second, 1.0);
+    expect(atStart.players[0].position.x == first.players[0].position.x,
+           "alpha zero returns previous continuous pose");
+    expect(atEnd.players[0].position.x == second.players[0].position.x,
+           "alpha one returns current continuous pose");
+
+    bool rejectedAlpha = false;
+    try {
+        (void)interpolatePresentationSnapshots(first, second, 1.01);
+    } catch (const std::invalid_argument&) {
+        rejectedAlpha = true;
+    }
+    expect(rejectedAlpha, "out-of-range interpolation alpha is rejected");
+
+    auto sameTime = second;
+    sameTime.timeSeconds = first.timeSeconds;
+    bool rejectedTime = false;
+    try {
+        (void)interpolatePresentationSnapshots(first, sameTime, 0.5);
+    } catch (const std::invalid_argument&) {
+        rejectedTime = true;
+    }
+    expect(rejectedTime, "non-advancing presentation timeline is rejected");
+}
+
+void invalidRostersAndNonFiniteStateAreRejected() {
+    auto invalidRoster = makeState();
+    invalidRoster.players[0].id = invalidRoster.players[1].id;
+    bool rejectedRoster = false;
+    try {
+        (void)makePresentationSnapshot(invalidRoster);
+    } catch (const std::invalid_argument&) {
+        rejectedRoster = true;
+    }
+    expect(rejectedRoster, "duplicate player IDs are rejected");
+
+    auto invalidBall = makeState();
+    invalidBall.ball.sphere.center.x = std::numeric_limits<double>::infinity();
+    bool rejectedBall = false;
+    try {
+        (void)makePresentationSnapshot(invalidBall);
+    } catch (const std::invalid_argument&) {
+        rejectedBall = true;
+    }
+    expect(rejectedBall, "non-finite ball presentation state is rejected");
+}
+}  // namespace
+
+int main() {
+    snapshotCopiesAndSortsWithoutMutatingSimulationState();
+    interpolationUsesShortestHeadingArcAndCurrentDiscretePossession();
+    interpolationEndpointsAndInvalidInputsAreExplicit();
+    invalidRostersAndNonFiniteStateAreRejected();
+    if (failures != 0) {
+        std::cerr << failures << " presentation snapshot assertion(s) failed\n";
+        return 1;
+    }
+    std::cout << "Presentation snapshot tests: all tests passed\n";
+}
