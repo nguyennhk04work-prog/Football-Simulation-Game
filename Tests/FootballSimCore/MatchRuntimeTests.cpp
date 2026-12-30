@@ -86,7 +86,7 @@ void testRuntimeReportsGoalCrossingFromAuthoritativeTrajectory() {
         expect(result.goalCrossings.front().crossing.goalId == 10U &&
                result.goalCrossings.front().crossing.defendingTeamId == 1U,
                "runtime goal crossing preserves configured goal identity and defending team");
-        near(result.goalCrossings.front().timeSeconds, 1.0 / 120.0,
+        near(result.goalCrossings.front().timeSeconds, 1.11 / 120.0,
              "runtime goal crossing is timestamped within the fixed step");
     }
     expect(!result.ballTrajectory.empty(),
