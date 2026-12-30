@@ -221,6 +221,42 @@ int main() {
         return checksum;
     }, 100U);
 
+
+    const auto runDenseCcdQueries = [](AcceleratedCapsuleCcdWorkspace* workspace) {
+        double checksum = 0.0;
+        for (std::uint64_t i = 0; i < 22U; ++i) {
+            const double laneOffset = (static_cast<double>(i) - 10.5) * 0.15;
+            const double height = 0.1 * static_cast<double>(i % 3U);
+            const CapsuleCollider capsule{
+                {1.0, laneOffset - 0.5, height},
+                {1.0, laneOffset + 0.5, height},
+                0.22 + 0.01 * static_cast<double>(i % 4U)
+            };
+            const Vec3 capsuleVelocity{
+                0.05 * static_cast<double>(i % 4U),
+                0.02 * static_cast<double>(i % 3U),
+                0.0
+            };
+            const auto hit = workspace
+                ? sweepAcceleratedSphereAgainstTranslatingCapsule(
+                    {0.0, 0.0, 0.6}, {20.0, 0.0, 0.0}, {0.0, 0.0, -0.3},
+                    0.1, 0.11, capsule, capsuleVelocity, *workspace)
+                : sweepAcceleratedSphereAgainstTranslatingCapsule(
+                    {0.0, 0.0, 0.6}, {20.0, 0.0, 0.0}, {0.0, 0.0, -0.3},
+                    0.1, 0.11, capsule, capsuleVelocity);
+            if (hit) checksum += hit->timeFraction + hit->contact.penetration +
+                hit->contact.normal.x + hit->contact.normal.y + hit->contact.normal.z;
+        }
+        return checksum;
+    };
+    const auto acceleratedCapsuleCcdDenseConvenienceMeasurement = measure([&]() {
+        return runDenseCcdQueries(nullptr);
+    }, 100U);
+    AcceleratedCapsuleCcdWorkspace denseCcdWorkspace{};
+    const auto acceleratedCapsuleCcdDenseReusedWorkspaceMeasurement = measure([&]() {
+        return runDenseCcdQueries(&denseCcdWorkspace);
+    }, 100U);
+
     std::cout << "FootballSimCore layered diagnostic benchmark (not a performance gate)\\n"
               << "players=22 samples=5 world_calls_per_sample=500 possession_calls_per_sample=1000 perception_calls_per_sample=1000\\n"
               << "scenario=WorldStep free-flight against 22 translating capsules; no contacts expected\\n"
@@ -228,7 +264,8 @@ int main() {
               << "scenario=22 sphere-vs-capsule linear sweeps per call; deterministic contact geometry\\n"
               << "scenario=22 sphere-capsule overlap queries per call; deterministic contact geometry\\n"
               << "scenario=22 accelerated sphere-vs-translating-capsule CCD queries per call; one near-lane impact and 21 separated lanes\\n"
-              << "scenario=22 accelerated capsule CCD queries reusing caller-owned workspace per call\\n";
+              << "scenario=22 accelerated capsule CCD queries reusing caller-owned workspace per call\\n"
+              << "scenario=22 accelerated capsule CCD queries across dense, moving, mixed-height lanes; convenience vs reused workspace\\n";
     printMeasurement("world_step", worldMeasurement);
     printMeasurement("ball_possession", possessionMeasurement);
     printMeasurement("perception_memory", perceptionMeasurement);
@@ -236,6 +273,8 @@ int main() {
     printMeasurement("capsule_contact_query_22", contactQueryMeasurement);
     printMeasurement("accelerated_capsule_ccd_22", acceleratedCapsuleCcdMeasurement);
     printMeasurement("accelerated_capsule_ccd_reused_workspace_22", acceleratedCapsuleCcdReusedWorkspaceMeasurement);
+    printMeasurement("accelerated_capsule_ccd_dense_22", acceleratedCapsuleCcdDenseConvenienceMeasurement);
+    printMeasurement("accelerated_capsule_ccd_dense_reused_workspace_22", acceleratedCapsuleCcdDenseReusedWorkspaceMeasurement);
     std::cout << "note=counts scalar/array new; aligned allocations excluded; warmed reusable buffers\\n";
     return 0;
 }
