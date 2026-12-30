@@ -74,6 +74,9 @@ MatchPlayerCommand translateFootballCandidate(
     }
 
     if (candidate.intent == FootballIntentType::Pass) {
+        if (candidate.targetEntityId == 0U) {
+            throw std::invalid_argument("pass candidate requires a target entity");
+        }
         if (!passAction || passAction->action.type != BallActionType::Pass) {
             throw std::invalid_argument("pass candidate requires a caller-supplied Pass foot-action payload");
         }
