@@ -244,7 +244,7 @@ def discover(subject_name, subject_id, moment, season_label, asset_root, limit=2
             item["hardRejectReasons"] = rank["hardRejectReasons"]
             item["rankingSignals"] = rank["signals"]
             unique.append(item)
-    unique.sort(key=lambda item: (item.get("hardReject", False), -item["score"]))
+    unique.sort(key=lambda item: (\n        item.get("hardReject", False),\n        -item.get("rankingSignals", {}).get("semanticPriority", 0.0),\n        -item.get("rankingSignals", {}).get("subjectTextMatch", 0.0),\n        -item.get("rankingSignals", {}).get("momentTextMatch", 0.0),\n        -item["score"],\n        str(item.get("title", "")),\n    ))
     staged, download_errors, skipped_existing = [], [], []
     batch = slug(subject_id)
     for index, item in enumerate([x for x in unique if not x.get('hardReject')][:limit], 1):
