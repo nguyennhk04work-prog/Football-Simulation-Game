@@ -8688,3 +8688,45 @@ After §319 was committed to main at f4d0cd425ed9335fdc3af7157819402b12b8bbfa an
 - Main now contains Master Handoff through §324; fetch-back verification is required after this commit.
 - PR #217/#218 are refreshed, mergeable metadata is true, but no exact-head workflow runs were visible. PR #206/#209/#210/#212/#213 remain historical open branches and must not be bulk-closed or merged without review and validation.
 - Unreal remains HOLD; Career remains DEFERRED.
+
+
+## 325. Five-workstream continuation — decision candidate slice and production artifacts (2026-12-30)
+
+### 325.1 Football AI & Difficulty — PR #219
+
+- Created PR #219, `feat(ai): generate bounded football action candidates`, branch `feat/football-action-candidate-generation-20261230`.
+- Current exact head after CI-driven corrections: `e710804576a87706ec5f9265ecee121844ae4b43`.
+- Added `FootballDecision.h/.cpp` and `FootballDecisionTests.cpp`; registered implementation and test target in CMake.
+- Candidate intents: Support, Pass, Press, Cover and Recover. Candidates derive from actor context plus supplied EntityBelief records, use normalized scores, deterministic tie-breaking and the profile's `maxDecisionCandidates` budget. Low-confidence beliefs are filtered for pass/press options; malformed belief records are rejected.
+- No MatchRuntime changes, no MatchPlayerCommand emission, no hidden world/referee state, no Player DNA changes and no numerical difficulty presets.
+- Initial workflow 52691258090 exposed a malformed line break in the support-side vector initializer. This was corrected. Further defensive validation and pass-progress normalization were added afterward; exact-head workflow for `e710804576a87706ec5f9265ecee121844ae4b43` was not yet visible at the time of this update. Do not merge until exact-head GCC/Clang/MSVC pass and mergeability is clean.
+- Remaining AI work: evaluate pass lanes/interception and pressure, add carry/shoot options where legal, produce executable command intents, coordinate teammates and build reproducible AI-vs-AI / user-controlled-player scenario tests. This candidate slice is not a complete intelligent football AI.
+
+### 325.2 Simulation Core & Performance
+
+- PR #216 post-merge workflow 52690329900 completed successfully on all three jobs: Ubuntu/GCC, Ubuntu/Clang and Windows/MSVC.
+- The PerceptionMemory diagnostic benchmark is now on main. It measures warmed 22-observation refreshes; it does not prove collision/CCD or whole-match performance gains. Contact-heavy and CCD-heavy profiling remain open.
+
+### 325.3 Character Visual Production
+
+- Refreshed PR #217 now contains:
+  - `docs/PROCEDURAL_FACE_ARCHETYPE_PARAMETER_CONTRACT_V0_1_2026-12-30.md`;
+  - `Design/Characters/procedural_face_candidate.schema.json`;
+  - updated face production pipeline references.
+- The contract defines normalized morph-target parameter groups, six non-demographic archetype seeds, deterministic candidate provenance and deformation/capture gates. The schema rejects unknown fields and constrains normalized morph offsets to [-1, +1].
+- PR #217 head: `e87f6da7ca3ab142da774ca6417aaa56d99303e3` at last check; subsequent branch commits added the schema and pipeline reference. Refresh exact head before any merge.
+- No DCC validator, morph-target rig, generated mesh or production face is claimed. Unreal remains HOLD.
+
+### 325.4 Season Card Design
+
+- Refreshed PR #218 now contains editable SVG `Design/SeasonCards/annual_silhouette_comparison_ss2627_ss2728.svg`.
+- The board contains 18 monochrome, non-rectangular outer silhouettes: nine families, each with paired SS 26/27 and SS 27/28 geometry signatures.
+- The SVG is a silhouette exploration artifact, not final artwork. Family-specific internal motifs, data-safe areas, small-size legibility and final art review remain outstanding.
+- PR #218 head: `89f1691a91f133e82d65c23b5ae660a870a3c668` at last check; refresh exact head before any merge.
+
+### 325.5 Project Integration
+
+- PR #217/#218 are refreshed against main and metadata mergeability was true at the previous check; documentation-only exact-head workflows were not returned. Do not treat absence of a workflow as a passing CI result.
+- PR #206/#209/#210/#212/#213 remain historical/stale branches; #217/#218 are the current refreshed design candidates.
+- Main Master Handoff must be fetched back and verified after this §325 commit.
+- Unreal HOLD and Career DEFERRED remain unchanged.
