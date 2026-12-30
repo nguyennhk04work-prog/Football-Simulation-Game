@@ -75,6 +75,7 @@ void localAccelerationIsConvertedFromWorldTargetDirection() {
 void passRequiresCallerSuppliedFootActionPayload() {
     auto c = context();
     auto candidate = movementCandidate(FootballIntentType::Pass, {10.0, 0.0});
+    candidate.targetEntityId = 2U;
     throws([&] { (void)translateFootballCandidate(candidate, c); },
            "pass candidate without foot action is rejected");
 
@@ -102,6 +103,9 @@ void actionAndMovementIntentsCannotBeMixed() {
     auto c = context();
     BallFootActionInput payload{};
     payload.action.type = BallActionType::Pass;
+    auto missingTarget = movementCandidate(FootballIntentType::Pass, {10.0, 0.0});
+    throws([&] { (void)translateFootballCandidate(missingTarget, c, payload); },
+           "pass intent without a target entity is rejected");
     throws([&] {
         (void)translateFootballCandidate(
             movementCandidate(FootballIntentType::Support, {10.0, 0.0}), c, payload);
