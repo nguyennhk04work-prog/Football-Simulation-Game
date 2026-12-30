@@ -1073,6 +1073,39 @@ void testAcceleratedSphereCapsuleReusableWorkspaceMatchesConvenienceOverload() {
     expect(hitAgain.has_value(), "reusable CCD workspace remains valid after a miss");
 }
 
+
+void testAcceleratedSphereCapsuleWorkspaceMatchesAcrossChangingGeometry() {
+    footballsim::AcceleratedCapsuleCcdWorkspace workspace;
+    for (int iteration = 0; iteration < 32; ++iteration) {
+        const double offset = static_cast<double>((iteration % 9) - 4) * 0.12;
+        const double x = static_cast<double>(iteration % 5) * 0.15;
+        const CapsuleCollider capsule{
+            {x, offset - 0.4, 0.1 * static_cast<double>(iteration % 3)},
+            {x, offset + 0.4, 0.1 * static_cast<double>(iteration % 3)},
+            0.22 + 0.01 * static_cast<double>(iteration % 4)
+        };
+        const Vec3 velocity{3.0 + 0.1 * iteration, 0.0, 0.0};
+        const Vec3 acceleration{0.0, 0.0, (iteration % 2 == 0) ? -0.3 : 0.15};
+        const Vec3 capsuleVelocity{0.05 * (iteration % 4), 0.02 * (iteration % 3), 0.0};
+        const auto reusable = footballsim::sweepAcceleratedSphereAgainstTranslatingCapsule(
+            {-1.0, 0.0, 0.5}, velocity, acceleration, 0.75, 0.12,
+            capsule, capsuleVelocity, workspace);
+        const auto convenience = footballsim::sweepAcceleratedSphereAgainstTranslatingCapsule(
+            {-1.0, 0.0, 0.5}, velocity, acceleration, 0.75, 0.12,
+            capsule, capsuleVelocity);
+        expect(reusable.has_value() == convenience.has_value(),
+               "changing geometry preserves workspace hit/miss equivalence");
+        if (reusable && convenience) {
+            expectNear(reusable->timeFraction, convenience->timeFraction,
+                       "changing geometry preserves workspace time of impact");
+            expectNear(reusable->contact.penetration, convenience->contact.penetration,
+                       "changing geometry preserves workspace penetration");
+            expectNear(reusable->contact.normal.z, convenience->contact.normal.z,
+                       "changing geometry preserves workspace contact normal");
+        }
+    }
+}
+
 void testAcceleratedSphereCapsuleRejectsNonFiniteAndOverflowInputs() {
     const CapsuleCollider capsule{{0.0,-2.0,0.0},{0.0,2.0,0.0},0.5};
     // MSVC's long double has the same exponent range as double. Verify that
@@ -1157,6 +1190,7 @@ int main() {
     testAcceleratedSphereCapsuleProjectsVeryLongSegmentsWithoutSquaredOverflow();
     testAcceleratedSphereCapsuleRejectsNonFiniteAndOverflowInputs();
     testAcceleratedSphereCapsuleReusableWorkspaceMatchesConvenienceOverload();
+    testAcceleratedSphereCapsuleWorkspaceMatchesAcrossChangingGeometry();
     testMutualCollisionFiltering();
     testSphereSphereExtremeGeometryAndOverflow();
     testSphereSphereOverlapGeometry();
