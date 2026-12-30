@@ -97,6 +97,27 @@ void testRuntimeReportsGoalCrossingFromAuthoritativeTrajectory() {
     }
 }
 
+void testSharedBallSurfaceConfigOverridesWorldStepCoefficients() {
+    MatchState state = makeState();
+    state.ball.sphere.center = {100.0, 100.0, 0.12};
+    state.ball.velocity = {1.0, 0.0, -1.0};
+    MatchRuntimeConfig config{};
+    config.gravityAcceleration = 0.0;
+    config.ballSurface = BallSurfaceConfig{0.0, 1.0, 0.0, 1.0};
+    const auto result = advanceMatch(state, 1.0 / 60.0, {}, config);
+    near(result.state.ball.velocity.z, 0.0,
+         "shared surface restitution is applied by authoritative WorldStep");
+    near(result.state.ball.velocity.x, 0.0,
+         "shared surface dynamic friction is applied by authoritative WorldStep");
+}
+
+void testInvalidSharedBallSurfaceConfigIsRejected() {
+    MatchRuntimeConfig config{};
+    config.ballSurface = BallSurfaceConfig{1.1, 1.0, 0.0, 0.0};
+    throws([&] { (void)advanceMatch(makeState(), 1.0 / 60.0, {}, config); },
+           "shared surface restitution outside [0, 1] is rejected");
+}
+
 void testBallGravityAndClockAdvanceTogether() {
     MatchState state = makeState();
     const auto result = advanceMatch(state, 1.0 / 60.0, {});
@@ -225,6 +246,8 @@ int main() {
     testRosterValidationRequiresElevenPerTeam();
     testFixedStepAndBacklogAreDeterministic();
     testPlayerCommandAdvancesMotion();
+    testSharedBallSurfaceConfigOverridesWorldStepCoefficients();
+    testInvalidSharedBallSurfaceConfigIsRejected();
     testBallGravityAndClockAdvanceTogether();
     testRuntimeReportsGoalCrossingFromAuthoritativeTrajectory();
     testRestingBallRemainsSupportedAcrossConsecutiveFixedSteps();

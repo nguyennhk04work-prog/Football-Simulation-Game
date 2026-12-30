@@ -5,6 +5,7 @@
 #include "FootballSimCore/BallFootAction.h"
 #include "FootballSimCore/PlayerMotion.h"
 #include "FootballSimCore/BallPossession.h"
+#include "FootballSimCore/BallSurfaceConfig.h"
 
 #include <cstddef>
 #include <cstdint>
@@ -55,6 +56,9 @@ struct MatchRuntimeConfig {
     BallPossessionConfig possession{};
     // Optional caller-defined goal geometry. Empty preserves geometry-only runtime behavior.
     std::vector<GoalDefinition> goals{};
+    // Optional shared surface authoring; when set, its restitution and dynamic
+    // friction override the legacy WorldStep fields above. No new defaults.
+    std::optional<BallSurfaceConfig> ballSurface{};
 };
 
 struct MatchGoalCrossingEvent {
