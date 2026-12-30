@@ -28,6 +28,7 @@ add_library(football_sim_core
     Source/FootballSimCore/src/MatchCore.cpp
     Source/FootballSimCore/src/Goal.cpp
     Source/FootballSimCore/src/PresentationSnapshot.cpp
+    Source/FootballSimCore/src/EngineAdapterContract.cpp
 )
 target_include_directories(football_sim_core PUBLIC
     Source/FootballSimCore/include
@@ -323,3 +324,13 @@ target_compile_options(goal_detection_tests PRIVATE
     $<$<CXX_COMPILER_ID:MSVC>:/W4;/WX>
 )
 add_test(NAME goal_detection_tests COMMAND goal_detection_tests)
+
+add_executable(engine_adapter_contract_tests
+    Tests/FootballSimCore/EngineAdapterContractTests.cpp
+)
+target_link_libraries(engine_adapter_contract_tests PRIVATE football_sim_core)
+target_compile_options(engine_adapter_contract_tests PRIVATE
+    $<$<CXX_COMPILER_ID:GNU,Clang>:-Wall;-Wextra;-Wpedantic;-Werror>
+    $<$<CXX_COMPILER_ID:MSVC>:/W4;/WX>
+)
+add_test(NAME engine_adapter_contract_tests COMMAND engine_adapter_contract_tests)
