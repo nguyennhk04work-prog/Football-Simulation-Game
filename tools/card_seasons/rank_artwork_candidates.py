@@ -24,7 +24,8 @@ def rank_candidate(item,subject_name,moment):
  pose=0.08 if any(term in text for term in POSE_TERMS) else 0.0
  lighting=0.04 if any(term in text for term in LIGHT_TERMS) else 0.0
  frame=0.08 if aspect>=0.95 else (0.04 if aspect>=0.78 else (-0.18 if portrait_like else 0.0))
- semantic_priority=min(subject_ratio,moment_ratio)\n score=0.42*subject_ratio+0.30*moment_ratio+0.12*resolution+positive_frame+pose+lighting+frame-(0.25 if negative else 0.0)
+ semantic_priority=min(subject_ratio,moment_ratio)
+ score=0.42*subject_ratio+0.30*moment_ratio+0.12*resolution+positive_frame+pose+lighting+frame-(0.25 if negative else 0.0)
  reasons=[]
  if explicit_portrait: reasons.append("explicit_portrait_or_headshot")
  if negative: reasons.append("non_photographic_or_avatar_term")
