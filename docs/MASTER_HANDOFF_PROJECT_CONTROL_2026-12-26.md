@@ -9628,3 +9628,36 @@ After §319 was committed to main at f4d0cd425ed9335fdc3af7157819402b12b8bbfa an
 5. **Project Integration:** implement and test portable coordinate contract work under the approved convention; keep Gate A closed until all evidence is reviewed, and keep UE 5.9 on HOLD until separately resumed by the owner.
 
 - No gameplay defaults, numeric DifficultyProfile presets, Player DNA, OVR, stamina, physics defaults or competitive-balance values changed. Career remains DEFERRED.
+
+
+## 354. Quality-first continuation checkpoint — five core workstreams (2026-12-30)
+
+### 354.1 Verified integration changes
+- PR #293 merged at `86a6e3be2b1830f7ee1485b98246b2e855b94d11`. It resolves conflicting team-role signals so one source agent receives at most one selected coordination assignment per team/decision frame, with deterministic priority/tie-break ordering. Exact-head GCC, Clang, MSVC and artwork checks passed before merge. Post-merge GCC/Clang/MSVC checks were still running at checkpoint time; artwork post-merge passed. Do not mark post-merge compiler matrix PASS until all finish.
+- PR #294 merged at `2e38fdd20107b9e3a1ad69276407a7701d98e654`. It encodes the approved 100 cm/Core metre scale in the portable presentation adapter while leaving origin caller-supplied. Exact-head GCC, Clang, MSVC and artwork checks passed before merge. Post-merge Clang and artwork passed; GCC and MSVC were still running at checkpoint time.
+- These are narrow correctness/contract changes; neither establishes full football intelligence, UE Gate B, or full-match performance.
+
+### 354.2 Five core workstreams — evidence-based focus
+1. **Football AI & Difficulty**
+   - New coordination arbitration is merged; next work should validate multi-phase decisions rather than add more signal labels.
+   - Prior evidence includes 22-agent scenarios, perception/memory, occlusion and 60-tick scan cadence. It remains scenario/trace evidence, not proof of natural football intelligence.
+   - Prioritize longer scenarios that combine off-ball support, pass option selection, pressing/cover, recovery shape, stamina/context and human-owned actor arbitration. Evaluate with behavior-specific outcome metrics and human football review. Eight levels remain framework-only; no numeric presets/default/DDA.
+2. **Simulation Core & Performance**
+   - Keep the match-like workload plan as the measurement contract. Expand only when the workload can demonstrate nonzero contacts, possession changes, kick/pass/trap, trajectory and CCD activity, with paired authoritative checksums.
+   - Require repeated samples, warm-up, median/p95, allocations/bytes, compiler/runner/CPU, commit/workflow IDs and identical workload parameters. Do not extrapolate microbenchmarks to whole-match FPS.
+3. **Character Visual Production**
+   - Current 2,370-vertex/2,432-face connected watertight blockout remains a surface-relief study, not a production head.
+   - Next quality gate is authored continuous eyelid, lip perimeter/mouth opening, nostril and transition topology, then expression/deformation review (blink, squint, brow, smile, jaw, lip seal, cheek and nostril). A still neutral mesh or manifold pass alone is insufficient. No facial scan dependency.
+4. **Season Card Design**
+   - Preserve SS06–SS26 catalogue semantics and the distinction between catalogue slots and verified historical issuance. UEFA Cup/UEL lineage and UECL SS21 boundary remain explicit.
+   - 18 family-edition candidates × four sizes (72 slots) remain NOT_REVIEWED until actual raster evidence, monochrome/small-size legibility, safe-area stress and human review are recorded. Artwork discovery remains candidate-only; player identity/moment and rights require human/source review.
+5. **Project Integration**
+   - #293/#294 are merged portable changes. The approved coordinate convention is still only design/portable-contract evidence; Gate A remains CLOSED pending full evidence review, Gate B NOT_RUN.
+   - UE 5.9 remains HOLD. No build, UBT/UHT, Editor, Play, UE-specific tests or UE project/source/config edits are authorized.
+
+### 354.3 Execution discipline
+- Continue all five core workstreams alongside the two newly approved design workstreams; do not create PRs merely to show activity.
+- Prefer one bounded change with a clear invariant, regression test and exact-head CI over broad unvalidated refactors.
+- No gameplay defaults, numeric difficulty values, Player DNA, OVR, stamina, physics or competitive-balance values are changed by this checkpoint.
+- Career mode remains DEFERRED.
+- PR #295 (new tactical/player-experience architecture baselines and code-gap audit) remains a separate Draft documentation PR; its head is based on the pre-#293/#294 main SHA and must be refreshed/reconciled before merge. Its checks passed, but stale base/mergeability must be resolved first.
