@@ -53,6 +53,18 @@ jobs:
         run: python -m unittest discover -s Design/Characters -p "test_validate_base_face_morph_set.py" -v
       - name: Run base-head blockout mesh tests
         run: python -m unittest discover -s Design/Characters -p "test_base_head_blockout.py" -v
+      - name: Export and test integrated facial surface study
+        run: |
+          python Design/Characters/export_integrated_face_surface_obj.py "$RUNNER_TEMP/integrated-face-surface-study.obj"
+          python -m unittest discover -s Design/Characters -p "test_export_integrated_face_surface_obj.py" -v
+      - name: Upload integrated facial surface study
+        uses: actions/upload-artifact@v4
+        with:
+          name: integrated-face-surface-study
+          path: |
+            ${{ runner.temp }}/integrated-face-surface-study.obj
+            ${{ runner.temp }}/integrated-face-surface-study.json
+          retention-days: 7
       - name: Validate artwork JSON Schema
         run: python tools/card_seasons/validate_artwork_schema.py schemas/card_seasons/artwork_asset.schema.json
       - name: Run artwork validator unit tests
