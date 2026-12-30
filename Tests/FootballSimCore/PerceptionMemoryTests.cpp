@@ -107,8 +107,8 @@ void testRepeatedUpdatesPreserveAndReplaceBeliefs() {
            "previously observed entity becomes a remembered belief");
     expect(memory.find(7U) != nullptr && memory.find(7U)->currentlyObserved,
            "freshly observed entity replaces its prior belief");
-    near(memory.find(2U)->estimatedPosition.x, 2.5,
-         "unobserved entity prediction remains bounded and based on last observation");
+    near(memory.find(2U)->estimatedPosition.x, 2.25,
+         "unobserved entity prediction remains based on last observation");
     near(memory.find(7U)->estimatedPosition.x, 6.75,
          "fresh observation resets the estimate origin");
 
@@ -117,6 +117,8 @@ void testRepeatedUpdatesPreserveAndReplaceBeliefs() {
            "empty update reuses state without dropping unexpired beliefs");
     expect(memory.find(2U) != nullptr && memory.find(7U) != nullptr,
            "both beliefs remain queryable after repeated empty update");
+    near(memory.find(2U)->estimatedPosition.x, 2.5,
+         "prediction reaches but does not exceed configured horizon");
 }
 
 void testInvalidConfigurationIsRejected() {
