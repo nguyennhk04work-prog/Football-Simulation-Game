@@ -9670,3 +9670,13 @@ After §319 was committed to main at f4d0cd425ed9335fdc3af7157819402b12b8bbfa an
 - No numeric tactical presets, difficulty values, match-speed defaults, settings defaults, physics or gameplay balance values are approved by these documents.
 - No full football intelligence, UI usability, platform support, runtime or acceptance claim is made until the corresponding evidence exists.
 - Status: documentation baseline created on branch `docs/tactical-player-experience-v0-1`; PR and exact-head validation status to be recorded after creation/checks.
+
+
+### 353.5 Existing-code gap audit (source inspected 2026-12-30)
+- Added `docs/TACTICAL_PLAYER_EXPERIENCE_EXISTING_CODE_GAP_AUDIT_V0_1_2026-12-30.md` to this PR.
+- Inspected `MatchRuntime.h/.cpp`: current runtime is a value-in/value-out fixed-step function; `MatchState` has clock/ball/players/possession but no pause, restart/rules, score, roster availability or tactical profile; exactly 22 players/11 per side are currently required; player-player collision, tactical AI and rules are explicitly outside this runtime slice.
+- Inspected `TeamCoordination.h/.cpp`: only PressTarget, CoverThreat, OfferSupport and RecoverShape signals exist; coordination consumes local candidates and does not inspect MatchState or issue MatchPlayerCommand. This is not a full Player Role or Individual Instruction system.
+- No dedicated Pause, Settings, Input, Application/MatchSession, roster/substitution, rules/referee, formation/role/instruction, assignment, free-kick, corner or set-piece module appears in the inspected portable C++ source tree.
+- Workbook v2.2 already anchors SYS_AI/SYS_TACTIC/SYS_MATCH, AI pipeline layers and MGR_* tactic fields. New contracts must reconcile with those anchors rather than duplicate them.
+- Recommended first code slices: (a) engine-independent MatchSession pause/resume lifecycle above the stateless advanceMatch stepper; (b) assignment eligibility/fallback contract only after a roster/availability lifecycle is defined. Do not insert pause into physics stepping, do not fabricate substitutions/injury state inside current fixed 22-player MatchRuntime, and do not equate existing coordination signals with a role catalogue.
+- This audit changed no C++ source, CMake, tests or gameplay defaults; no build/test/runtime acceptance is claimed.
