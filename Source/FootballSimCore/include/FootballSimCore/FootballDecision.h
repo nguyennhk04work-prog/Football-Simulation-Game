@@ -39,6 +39,7 @@ struct FootballCandidateConfig {
     double supportDistance{};
     double supportLateralOffset{};
     double coverThreatDistance{};
+    double passLaneHalfWidth{};
 };
 
 struct FootballActionCandidate {
@@ -47,6 +48,7 @@ struct FootballActionCandidate {
     Vec2 targetPosition{};
     double sourceConfidence{};
     double score{};
+    double interceptionRisk{};
 };
 
 // Generates bounded, deterministic football intents from the actor's own
