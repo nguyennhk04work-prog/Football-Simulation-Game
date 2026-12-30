@@ -253,3 +253,13 @@ Reviewers should compare measurable geometric variation and visual similarity, n
 - Added `Design/Characters/procedural_face_candidate.schema.json` as a strict JSON Schema for the candidate identity, generator/base-mesh revisions, archetype, seed, normalized parameter vector, morph/material revisions, provenance and disposition.
 - Unknown fields are rejected; parameter offsets are constrained to [-1, +1]. The schema deliberately contains no demographic, nationality, real-person identity, Player DNA or ability fields.
 - Schema validity does not prove mesh validity. A DCC validator and deformation/capture evidence are still required.
+
+
+## 17. Candidate manifest validation tooling
+
+- `Design/Characters/validate_procedural_face_candidate.py` validates a candidate JSON manifest against `procedural_face_candidate.schema.json` using JSON Schema Draft 2020-12, including date-time format checking.
+- Install the optional validator dependency with `python -m pip install jsonschema`, then run from the repository root:
+  - `python Design/Characters/validate_procedural_face_candidate.py path/to/candidate.json`
+  - `python -m unittest discover -s Design/Characters -p 'test_validate_procedural_face_candidate.py'`
+- The unit cases cover a valid manifest, out-of-range morph offset, unknown demographic field and unknown parameter key.
+- This validates data shape and declared bounds only. It does not validate morph-target existence, anatomical plausibility, mesh intersections, topology, rig deformation, rights or visual acceptance. Those remain separate gates.
