@@ -77,6 +77,7 @@ void testInvalidObservationsAreRejected() {
            "confidence above one is rejected");
     throws([&] { memory.update(1.0, {{1U, 0U, {}, {}, 2.0, 0.5}}); },
            "future observation timestamp is rejected");
+    memory.update(1.0, {});
     throws([&] { memory.update(0.5, {}); }, "non-monotonic update time is rejected");
 }
 
