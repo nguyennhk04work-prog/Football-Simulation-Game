@@ -16,10 +16,15 @@ Convert locally generated tactical candidates into a bounded set of teammate coo
 
 - Duplicate PressTarget signals for the same team/opponent are reduced to one assignment.
 - Duplicate CoverThreat signals for the same team/opponent are reduced to one assignment.
-- The highest-scoring candidate wins a duplicate role; deterministic tie-breaking uses team, role, target and source entity IDs.
-- Different roles against the same opponent may coexist, allowing one player to press while another covers.
+- A source player may receive at most one team-role signal per decision frame across Press, Cover, Support and Recover. This prevents impossible simultaneous assignments such as pressing one opponent while covering another.
+- The highest-scoring candidate wins a duplicate role; after per-target deduplication, source conflicts are resolved by descending priority with deterministic team/role/target/source tie-breaks.
+- Different roles against the same opponent may coexist only when assigned to different players, allowing one player to press while another covers.
 - The output count is capped by DifficultyProfile.coordinationSignalBudget. A zero budget disables signals.
 - Candidate confidence, score, risk and belief age are validated; no hidden world state is consulted.
+
+## Conflict arbitration regression coverage
+
+Tests cover duplicate pressers for one opponent, one player proposing multiple press targets, one player proposing conflicting Press/Cover/Support roles, distinct teammates pressing and covering the same threat, deterministic priority resolution and the profile signal budget.
 
 ## Limitations
 

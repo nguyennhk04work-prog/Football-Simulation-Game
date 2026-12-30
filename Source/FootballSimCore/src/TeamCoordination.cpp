@@ -3,6 +3,7 @@
 #include <algorithm>
 #include <cmath>
 #include <map>
+#include <set>
 #include <stdexcept>
 #include <tuple>
 
@@ -103,8 +104,21 @@ std::vector<TeamCoordinationSignal> planTeamCoordinationSignals(
             return lhs.targetEntityId < rhs.targetEntityId;
         return lhs.sourceEntityId < rhs.sourceEntityId;
     });
-    if (signals.size() > budget) signals.resize(budget);
-    return signals;
+
+    // A player cannot execute two distinct team-role assignments in the same
+    // decision frame (for example, press one opponent and cover another).
+    // Resolve source conflicts by globally sorted priority with stable tie-breaks.
+    std::set<std::pair<std::uint8_t, std::uint64_t>> assignedSources;
+    std::vector<TeamCoordinationSignal> selected;
+    selected.reserve(std::min<std::size_t>(budget, signals.size()));
+    for (const auto& signal : signals) {
+        if (!assignedSources.emplace(signal.teamId, signal.sourceEntityId).second) {
+            continue;
+        }
+        selected.push_back(signal);
+        if (selected.size() == budget) break;
+    }
+    return selected;
 }
 
 }  // namespace footballsim

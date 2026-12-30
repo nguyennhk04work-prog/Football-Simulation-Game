@@ -52,6 +52,33 @@ void pressAndCoverCanCoordinateAgainstSameThreat() {
     expect(result[1].role == TeamCoordinationRole::CoverThreat,
            "cover signal remains available");
 }
+void oneAgentCannotReceiveConflictingRoleAssignments() {
+    const auto result = planTeamCoordinationSignals(profile(), {
+        input(0U, 7U, FootballIntentType::Press, 99U, 0.75),
+        input(0U, 7U, FootballIntentType::Cover, 99U, 0.90),
+        input(0U, 7U, FootballIntentType::Support, 0U, 0.80)
+    });
+    expect(result.size() == 1U,
+           "one agent receives at most one team-role assignment per decision frame");
+    if (!result.empty()) {
+        expect(result[0].sourceEntityId == 7U &&
+               result[0].role == TeamCoordinationRole::CoverThreat &&
+               result[0].priority == 0.90,
+               "the highest-priority role wins with deterministic conflict resolution");
+    }
+}
+void onePresserCannotBeAssignedToMultipleOpponents() {
+    const auto result = planTeamCoordinationSignals(profile(), {
+        input(0U, 5U, FootballIntentType::Press, 98U, 0.80),
+        input(0U, 5U, FootballIntentType::Press, 99U, 0.70)
+    });
+    expect(result.size() == 1U,
+           "one defender cannot press multiple opponents in the same decision frame");
+    if (!result.empty()) {
+        expect(result[0].targetEntityId == 98U,
+               "the higher-priority target assignment is retained");
+    }
+}
 void budgetAndDisabledPolicyAreRespected() {
     const std::vector<TeamCandidateInput> inputs{
         input(0U, 1U, FootballIntentType::Support, 0U, 0.7),
@@ -101,6 +128,8 @@ void orderingIsDeterministic() {
 int main() {
     duplicatePressAssignmentKeepsHighestPriority();
     pressAndCoverCanCoordinateAgainstSameThreat();
+    oneAgentCannotReceiveConflictingRoleAssignments();
+    onePresserCannotBeAssignedToMultipleOpponents();
     budgetAndDisabledPolicyAreRespected();
     actionCandidatesAreNotConvertedToTeamRoleSignals();
     invalidInputsAreRejected();
