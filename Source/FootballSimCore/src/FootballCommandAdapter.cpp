@@ -48,7 +48,6 @@ void validateContext(const FootballCommandAdapterContext& context) {
     case FootballIntentType::Recover:
         return true;
     case FootballIntentType::Pass:
-    case FootballIntentType::Carry:
     case FootballIntentType::Shoot:
         return false;
     }
