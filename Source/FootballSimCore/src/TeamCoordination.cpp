@@ -1,0 +1,99 @@
+#include "FootballSimCore/TeamCoordination.h"
+
+#include <algorithm>
+#include <cmath>
+#include <set>
+#include <stdexcept>
+#include <tuple>
+
+namespace footballsim {
+namespace {
+
+bool supportedRole(FootballIntentType intent, TeamCoordinationRole& role) noexcept {
+    switch (intent) {
+    case FootballIntentType::Press:
+        role = TeamCoordinationRole::PressTarget;
+        return true;
+    case FootballIntentType::Cover:
+        role = TeamCoordinationRole::CoverThreat;
+        return true;
+    case FootballIntentType::Support:
+        role = TeamCoordinationRole::OfferSupport;
+        return true;
+    case FootballIntentType::Recover:
+        role = TeamCoordinationRole::RecoverShape;
+        return true;
+    case FootballIntentType::Pass:
+    case FootballIntentType::Carry:
+    case FootballIntentType::Shoot:
+        return false;
+    }
+    return false;
+}
+
+bool valid(const TeamCandidateInput& input) noexcept {
+    const auto& candidate = input.candidate;
+    return input.sourceEntityId != 0U &&
+        candidate.targetPosition.isFinite() &&
+        std::isfinite(candidate.sourceConfidence) &&
+        candidate.sourceConfidence >= 0.0 && candidate.sourceConfidence <= 1.0 &&
+        std::isfinite(candidate.score) && candidate.score >= 0.0 && candidate.score <= 1.0 &&
+        std::isfinite(candidate.interceptionRisk) &&
+        candidate.interceptionRisk >= 0.0 && candidate.interceptionRisk <= 1.0 &&
+        std::isfinite(candidate.targetBeliefAgeSeconds) &&
+        candidate.targetBeliefAgeSeconds >= 0.0;
+}
+
+}  // namespace
+
+std::vector<TeamCoordinationSignal> planTeamCoordinationSignals(
+    const DifficultyProfile& profile,
+    const std::vector<TeamCandidateInput>& inputs
+) {
+    const auto budget = profile.policy().coordinationSignalBudget;
+    std::vector<TeamCoordinationSignal> signals;
+    if (budget == 0U || inputs.empty()) return signals;
+    signals.reserve(std::min<std::size_t>(budget, inputs.size()));
+
+    using Key = std::tuple<std::uint8_t, TeamCoordinationRole, std::uint64_t>;
+    std::set<Key> assigned;
+    for (const auto& input : inputs) {
+        if (!valid(input)) {
+            throw std::invalid_argument("invalid team candidate input");
+        }
+        TeamCoordinationRole role{};
+        if (!supportedRole(input.candidate.intent, role)) continue;
+
+        const bool threatRole = role == TeamCoordinationRole::PressTarget ||
+            role == TeamCoordinationRole::CoverThreat;
+        const std::uint64_t keyEntity = threatRole
+            ? input.candidate.targetEntityId : input.sourceEntityId;
+        if (threatRole && keyEntity == 0U) {
+            throw std::invalid_argument("press/cover coordination requires a target entity");
+        }
+        const Key key{input.teamId, role, keyEntity};
+        if (!assigned.insert(key).second) continue;
+
+        signals.push_back({
+            input.teamId,
+            input.sourceEntityId,
+            input.candidate.targetEntityId,
+            role,
+            input.candidate.targetPosition,
+            input.candidate.score
+        });
+    }
+
+    std::sort(signals.begin(), signals.end(), [](const auto& lhs, const auto& rhs) {
+        if (lhs.priority != rhs.priority) return lhs.priority > rhs.priority;
+        if (lhs.teamId != rhs.teamId) return lhs.teamId < rhs.teamId;
+        if (lhs.role != rhs.role) return lhs.role < rhs.role;
+        if (lhs.targetEntityId != rhs.targetEntityId)
+            return lhs.targetEntityId < rhs.targetEntityId;
+        return lhs.sourceEntityId < rhs.sourceEntityId;
+    });
+    if (signals.size() > budget) signals.resize(budget);
+    return signals;
+}
+
+}  // namespace footballsim
