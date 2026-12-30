@@ -246,3 +246,10 @@ Reviewers should compare measurable geometric variation and visual similarity, n
 - Added `docs/PROCEDURAL_FACE_ARCHETYPE_PARAMETER_CONTRACT_V0_1_2026-12-30.md`.
 - Establishes normalized morph-target parameter groups, six non-demographic shape archetype seeds, deterministic generation provenance, mesh/deformation acceptance gates and candidate record requirements.
 - This remains a data/production contract. No morph-target rig, DCC validator, generated face mesh or Unreal asset is claimed. Unreal HOLD remains active.
+
+
+## 16. Candidate manifest schema
+
+- Added `Design/Characters/procedural_face_candidate.schema.json` as a strict JSON Schema for the candidate identity, generator/base-mesh revisions, archetype, seed, normalized parameter vector, morph/material revisions, provenance and disposition.
+- Unknown fields are rejected; parameter offsets are constrained to [-1, +1]. The schema deliberately contains no demographic, nationality, real-person identity, Player DNA or ability fields.
+- Schema validity does not prove mesh validity. A DCC validator and deformation/capture evidence are still required.
