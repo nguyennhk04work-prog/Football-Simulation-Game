@@ -424,3 +424,66 @@ The semantic-first ranker correction in PR #221 orders textual player/moment rel
 
 - `.github/workflows/card-seasons-artwork.yml` now also compiles and runs `Design/SeasonCards/validate_annual_silhouette_svg.py` and its structural tests.
 - This checks SVG structure and 18 distinct outer contours; it does not approve artwork, card aesthetics, player identity, moment accuracy or final season content.
+
+
+## 4I. Owner-confirmed seasonal edition range — SS06 through SS26
+
+**Project Owner clarification (2026-12-30):** all card families that are explicitly season-scoped must cover the catalogue season range from **SS06 through SS26 inclusive**. For this register, SS06 means the 2006/07 season and SS26 means the 2026/27 season: 21 consecutive season slots. This is a catalogue-scope decision, not proof that every real-world competition, award, club campaign, manager tenure, player roster or card release existed in every slot.
+
+### Canonical season sequence
+
+The machine-readable register is `Design/SeasonCards/season_edition_register_ss06_ss26.json`. It defines immutable season IDs and display labels for all 21 slots:
+
+- SS06 = SS 06/07 (`SS_2006_2007`)
+- SS07 = SS 07/08 (`SS_2007_2008`)
+- SS08 = SS 08/09 (`SS_2008_2009`)
+- SS09 = SS 09/10 (`SS_2009_2010`)
+- SS10 = SS 10/11 (`SS_2010_2011`)
+- SS11 = SS 11/12 (`SS_2011_2012`)
+- SS12 = SS 12/13 (`SS_2012_2013`)
+- SS13 = SS 13/14 (`SS_2013_2014`)
+- SS14 = SS 14/15 (`SS_2014_2015`)
+- SS15 = SS 15/16 (`SS_2015_2016`)
+- SS16 = SS 16/17 (`SS_2016_2017`)
+- SS17 = SS 17/18 (`SS_2017_2018`)
+- SS18 = SS 18/19 (`SS_2018_2019`)
+- SS19 = SS 19/20 (`SS_2019_2020`)
+- SS20 = SS 20/21 (`SS_2020_2021`)
+- SS21 = SS 21/22 (`SS_2021_2022`)
+- SS22 = SS 22/23 (`SS_2022_2023`)
+- SS23 = SS 23/24 (`SS_2023_2024`)
+- SS24 = SS 24/25 (`SS_2024_2025`)
+- SS25 = SS 25/26 (`SS_2025_2026`)
+- SS26 = SS 26/27 (`SS_2026_2027`)
+
+### Family-by-family season applicability
+
+| Family code | Family | SS06–SS26 treatment |
+|---|---|---|
+| `CARD_SS` | Season | Season-scoped across all 21 slots |
+| `CARD_TOTS` | Team of the Season | Season-scoped across all 21 catalogue slots; real award/competition evidence remains mandatory |
+| `CARD_POTM` | Player of the Month | Season-scoped across all 21 slots; each issued card must identify month and competition and have evidence |
+| `CARD_UCL` | UEFA Champions League | Campaign-season scoped across SS06–SS26; verify the real campaign and data |
+| `CARD_UEL` | UEFA Europa League | Catalogue envelope SS06–SS26; use the UEL name only from its actual existence, and do not silently rename earlier UEFA Cup history |
+| `CARD_UECL` | UEFA Conference League | Competition applicability starts SS21 (2021/22); SS06–SS20 are not UECL campaigns |
+| `CARD_CLUB` | Club | Season-scoped when the card represents a specific club season; register the club/country/competition-specific season boundaries |
+| `MGR_SS` | Manager Season | Season/tenure scoped across all 21 slots when a manager's tenure/profile is evidenced |
+
+### Families that must not be forced into the SS range
+
+- `CARD_TOTY` is year-based by default; attach a season only when the authoritative source defines the relationship.
+- `CARD_NT` is call-up-window or national-team-campaign based by default; an SS link is optional and evidence-based.
+- `CARD_EVT` is event-based by default; an SS link is optional and must come from the event record.
+- `CARD_EURO`, `CARD_WC` and `CARD_COPA` use tournament editions, not a continuous annual SS sequence.
+- `CARD_IC`, `CARD_LEG` and `CARD_ICON` represent career/historical/special periods; do not force an SS identity where the represented period is not a season.
+
+### Data and history safeguards
+
+1. The 21 season IDs and display labels are catalogue slots; they do not fabricate universal dates. Exact season boundaries must be registered per relevant competition/country and timezone policy.
+2. A family slot does not prove that the underlying real-world competition, award or campaign existed in that season. Competition-history and source evidence are required before generating a real card.
+3. UECL must not be backfilled into SS06–SS20; UEL must not be used as a retroactive name for UEFA Cup campaigns without an explicit historical alias policy.
+4. PlayerSeasonProfile and ManagerSeasonProfile remain distinct. Freeze each profile with its own source-data revision and provenance.
+5. Missing, Unknown, Null and Zero remain distinct. No inferred players, clubs, managers, results, awards, OVR or assets.
+6. The owner-approved range does not override the annual design gate: each active family/year pair needs a structural or motif delta that survives monochrome and thumbnail review.
+
+**Status:** SS06–SS26 catalogue range is now explicit and machine-readable. Actual per-season campaign coverage, source snapshots, rosters, boundaries, images, rights and release readiness remain separately unverified.
