@@ -56,6 +56,8 @@ public:
 private:
     PerceptionMemoryConfig config_;
     std::vector<EntityBelief> beliefs_;
+    std::vector<EntityObservation> orderedObservations_;
+    std::vector<EntityBelief> nextBeliefs_;
     double lastUpdateSeconds_{};
     bool hasUpdated_{};
 };

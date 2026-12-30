@@ -38,7 +38,8 @@ void PerceptionMemory::update(
         throw std::invalid_argument("perception update time must be finite and monotonic");
     }
 
-    std::vector<EntityObservation> ordered = observations;
+    orderedObservations_.assign(observations.begin(), observations.end());
+    auto& ordered = orderedObservations_;
     for (const auto& observation : ordered) {
         if (!finite(observation) ||
             observation.confidence < 0.0 || observation.confidence > 1.0 ||
@@ -68,8 +69,8 @@ void PerceptionMemory::update(
         }
     }
 
-    std::vector<EntityBelief> next;
-    next.reserve(beliefs_.size() + ordered.size());
+    nextBeliefs_.clear();
+    nextBeliefs_.reserve(beliefs_.size() + ordered.size());
     std::size_t oldIndex = 0U;
     std::size_t observationIndex = 0U;
 
@@ -80,7 +81,7 @@ void PerceptionMemory::update(
             const auto& observation = ordered[observationIndex++];
             const double age = nowSeconds - observation.observedAtSeconds;
             const double predictionTime = std::min(age, config_.maxPredictionHorizonSeconds);
-            next.push_back({
+            nextBeliefs_.push_back({
                 observation.entityId,
                 observation.teamId,
                 observation.position,
@@ -108,7 +109,7 @@ void PerceptionMemory::update(
                 0.0, previous.confidence - config_.confidenceDecayPerSecond *
                     (nowSeconds - lastUpdateSeconds_)
             );
-            next.push_back({
+            nextBeliefs_.push_back({
                 previous.entityId,
                 previous.teamId,
                 previous.lastObservedPosition,
@@ -126,7 +127,7 @@ void PerceptionMemory::update(
         ++oldIndex;
         const double age = nowSeconds - observation.observedAtSeconds;
         const double predictionTime = std::min(age, config_.maxPredictionHorizonSeconds);
-        next.push_back({
+        nextBeliefs_.push_back({
             observation.entityId,
             observation.teamId,
             observation.position,
@@ -140,7 +141,7 @@ void PerceptionMemory::update(
         });
     }
 
-    beliefs_.swap(next);
+    beliefs_.swap(nextBeliefs_);
     lastUpdateSeconds_ = nowSeconds;
     hasUpdated_ = true;
 }
