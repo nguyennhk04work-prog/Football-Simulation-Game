@@ -27,7 +27,18 @@ void validateConfig(const MatchRuntimeConfig& config) {
         config.possession.firstTouchVelocityRetention > 1.0 ||
         !std::isfinite(config.possession.ballMass) || config.possession.ballMass <= 0.0 ||
         !std::isfinite(config.possession.reacquisitionCooldownSeconds) ||
-        config.possession.reacquisitionCooldownSeconds < 0.0) {
+        config.possession.reacquisitionCooldownSeconds < 0.0 ||
+        (config.ballSurface &&
+         (!std::isfinite(config.ballSurface->restitution) ||
+          config.ballSurface->restitution < 0.0 ||
+          config.ballSurface->restitution > 1.0 ||
+          !std::isfinite(config.ballSurface->impactTangentialRetention) ||
+          config.ballSurface->impactTangentialRetention < 0.0 ||
+          config.ballSurface->impactTangentialRetention > 1.0 ||
+          !std::isfinite(config.ballSurface->rollingDeceleration) ||
+          config.ballSurface->rollingDeceleration < 0.0 ||
+          !std::isfinite(config.ballSurface->dynamicFrictionCoefficient) ||
+          config.ballSurface->dynamicFrictionCoefficient < 0.0))) {
         throw std::invalid_argument("match runtime configuration is invalid");
     }
 }
@@ -106,6 +117,11 @@ MatchAdvanceResult advanceMatch(
     if (!std::isfinite(elapsedSeconds) || elapsedSeconds < 0.0) {
         throw std::invalid_argument("elapsedSeconds must be finite and non-negative");
     }
+
+    const double worldRestitution = config.ballSurface
+        ? config.ballSurface->restitution : config.restitution;
+    const double worldFrictionCoefficient = config.ballSurface
+        ? config.ballSurface->dynamicFrictionCoefficient : config.frictionCoefficient;
 
     // Keep command lookup in a compact, sorted buffer. A tree-based map allocates
     // one node per command and is unnecessary for the fixed 22-player roster.
@@ -219,8 +235,8 @@ MatchAdvanceResult advanceMatch(
         worldInput.ball = result.state.ball.sphere;
         worldInput.ballBody = {result.state.ball.velocity, result.state.ball.inverseMass};
         worldInput.players.assign(worldPlayers.begin(), worldPlayers.end());
-        worldInput.restitution = config.restitution;
-        worldInput.frictionCoefficient = config.frictionCoefficient;
+        worldInput.restitution = worldRestitution;
+        worldInput.frictionCoefficient = worldFrictionCoefficient;
         worldInput.maxContactIterations = config.maxContactIterations;
         worldInput.ballId = result.state.ball.id;
         worldInput.staticPlane = PlaneCollider{{0.0, 0.0, 1.0}, config.groundHeight};
