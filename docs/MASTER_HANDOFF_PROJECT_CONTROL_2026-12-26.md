@@ -9595,10 +9595,11 @@ After §319 was committed to main at f4d0cd425ed9335fdc3af7157819402b12b8bbfa an
 - Strict limitation: this remains a parametric surface-relief/blockout study. It has no true eyelid rim loops, lip-border loops, nostril openings, oral cavity, deformation/corrective-shape evidence, UVs, skin materials, rig, LOD or production acceptance. It is not a final human face. All candidate status remains NOT_REVIEWED.
 
 ### 351.3 Integration and remaining owner decision
-- The only open PR at this handoff point is #289, the Core-to-Unreal coordinate convention proposal. PR #287 was closed as superseded and did not approve the proposal. Earlier PR #276 was closed as superseded; its closure did not approve the proposal.
-- It proposes Core X/Y/Z → Unreal X/Y/Z identity mapping, a provisional metre-to-centimetre scale, caller-supplied origin and heading-to-yaw conversion.
-- The document explicitly distinguishes code evidence from assumptions and requires owner sign-off for Core units, axis meaning, identity basis, pitch-centred origin and a provisional same-sign yaw rule. After approval, Gate A authorizes only narrow UE coordinate verification; Gate B validates actual Unreal basis/yaw behavior before gameplay integration.
-- Gate A IR-05 remains PARTIAL until this proposal is approved. UE 5.9 remains HOLD; no UE build, editor, Play or runtime work is authorized.
+- PR #289 was approved by the Project Owner and merged at `c2d2c56d865ae0bd88e2c7011eecfaaffc09debb`; the approved convention is recorded in `docs/CORE_TO_UNREAL_COORDINATE_CONVENTION_PROPOSAL_V0_1_2026-12-30.md` (Approved v1.0).
+- PR #292 merged at `1c280540861e7e2be66d6e48f425c93d3e64b7f2`; it records the owner decision in the Integration Readiness Gate and `docs/PROJECT_CONTROL_COORDINATE_APPROVAL_ADDENDUM_2026-12-30.md`.
+- Approved: Core metres; +X pitch length, +Y pitch width, +Z up; identity mapping to Unreal X/Y/Z without reflection; 100 Unreal cm per Core metre; pitch-centred recommended origin with caller-supplied adapter offset; same-sign yaw as a provisional rule.
+- Gate A IR-05 is MET at owner-decision/design-contract level. Gate A overall remains CLOSED pending Project Control review of the full evidence set. Gate B is NOT_RUN; actual Unreal basis/origin/scale/cardinal-yaw behavior remains unverified.
+- UE 5.9 remains HOLD. Owner approval does not authorize build, UBT/UHT, Editor, Play, packaged runtime, UE-specific tests or Unreal project/source/config changes. A separate explicit owner instruction is required to resume UE work.
 
 ### 351.4 Five-workstream next steps
 1. **Football AI & Difficulty:** continue from 22-agent autonomous, scan/occlusion and human-owned actor scenarios toward longer multi-phase tactical sequences, spacing/shape, pass choice, press/cover, role behavior and human-command arbitration. Then build paired eight-level behavioral comparison without inventing numeric defaults.
@@ -9606,5 +9607,24 @@ After §319 was committed to main at f4d0cd425ed9335fdc3af7157819402b12b8bbfa an
 3. **Character Visual Production:** move from analytic relief to actual connected eye/lid/lip/nostril topology, then test deformation and corrective shapes. Retain artist-authored facial refinement; no facial scan assumed.
 4. **Season Card Design:** continue human review and actual raster evidence at target sizes, safe-area checks and silhouette recognition. All 72 preview slots remain NOT_REVIEWED.
 5. **Project Integration:** obtain owner sign-off for coordinate convention; then Project Control re-evaluates Gate A. Do not enter UE while HOLD remains.
+
+- No gameplay defaults, numeric DifficultyProfile presets, Player DNA, OVR, stamina, physics defaults or competitive-balance values changed. Career remains DEFERRED.
+
+
+## 352. Owner-approved Core-to-Unreal coordinate convention (2026-12-30)
+
+### 352.1 Project Integration — PRs #289 and #292 merged
+- The Project Owner explicitly approved the Core-to-Unreal coordinate convention. PR #289 merged at `c2d2c56d865ae0bd88e2c7011eecfaaffc09debb`; PR #292 merged at `1c280540861e7e2be66d6e48f425c93d3e64b7f2`.
+- Approved contract: Core linear unit metre; Unreal linear unit centimetre; 100 cm per Core metre; Core +X pitch length, +Y pitch width, +Z up; identity X/Y/Z mapping with no reflection; pitch-centred recommended Unreal origin with caller-supplied adapter offset; same-sign yaw accepted provisionally, with radians-to-degrees conversion at the Unreal boundary.
+- Gate A IR-05 is MET at owner-decision/design-contract level. The Integration Readiness Gate document and owner-approval addendum record this disposition.
+- Gate A overall remains CLOSED pending Project Control review of all mandatory evidence. Gate B is NOT_RUN; no Unreal-side cardinal-yaw, basis-vector, origin, scale or round-trip verification has been performed.
+- UE 5.9 remains HOLD. This approval does not authorize UE builds, UBT/UHT, Editor, Play, packaged runtime, UE-specific tests or modifications to Unreal project/source/config. A separate explicit owner instruction is required to resume UE work.
+
+### 352.2 Five-workstream continuation
+1. **Football AI & Difficulty:** continue longer multi-phase tactical scenarios and behavioral metrics; do not equate deterministic traces with football intelligence or claim numeric eight-level calibration.
+2. **Simulation Core & Performance:** extend declared mixed workloads with possession changes, foot actions, contact/trajectory/CCD stress, allocation and latency evidence; do not extrapolate microbenchmarks to full-match performance.
+3. **Character Visual Production:** progress from analytic surface relief to connected eyelid/lip/nostril topology and deformation evidence; current study remains non-production and NOT_REVIEWED.
+4. **Season Card Design:** continue human review, raster evidence at target sizes, safe-area checks and silhouette recognition; preview slots remain NOT_REVIEWED until reviewed.
+5. **Project Integration:** implement and test portable coordinate contract work under the approved convention; keep Gate A closed until all evidence is reviewed, and keep UE 5.9 on HOLD until separately resumed by the owner.
 
 - No gameplay defaults, numeric DifficultyProfile presets, Player DNA, OVR, stamina, physics defaults or competitive-balance values changed. Career remains DEFERRED.
