@@ -66,20 +66,20 @@ void PerceptionMemory::update(
             (oldIndex == beliefs_.size() ||
              ordered[observationIndex].entityId < beliefs_[oldIndex].entityId)) {
             const auto& observation = ordered[observationIndex++];
-        const double age = nowSeconds - observation.observedAtSeconds;
-        const double predictionTime = std::min(age, config_.maxPredictionHorizonSeconds);
-        next.push_back({
-            observation.entityId,
-            observation.teamId,
-            observation.position,
-            {observation.position.x + observation.velocity.x * predictionTime,
-             observation.position.y + observation.velocity.y * predictionTime},
-            observation.velocity,
-            observation.observedAtSeconds,
-            std::max(0.0, observation.confidence -
-                config_.confidenceDecayPerSecond * age),
-            age == 0.0
-        });
+            const double age = nowSeconds - observation.observedAtSeconds;
+            const double predictionTime = std::min(age, config_.maxPredictionHorizonSeconds);
+            next.push_back({
+                observation.entityId,
+                observation.teamId,
+                observation.position,
+                {observation.position.x + observation.velocity.x * predictionTime,
+                 observation.position.y + observation.velocity.y * predictionTime},
+                observation.velocity,
+                observation.observedAtSeconds,
+                std::max(0.0, observation.confidence -
+                    config_.confidenceDecayPerSecond * age),
+                age == 0.0
+            });
             continue;
         }
 
