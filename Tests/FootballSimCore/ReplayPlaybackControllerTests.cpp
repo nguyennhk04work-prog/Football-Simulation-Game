@@ -18,12 +18,6 @@ void expect(bool condition, const char* message) {
 void near(double actual, double expected, const char* message) {
     expect(std::abs(actual - expected) <= 1e-12, message);
 }
-void rejects(void (*operation)(), const char* message) {
-    bool threw = false;
-    try { operation(); } catch (const std::invalid_argument&) { threw = true; }
-    expect(threw, message);
-}
-
 void replayTransportIsIndependentAndStartsPaused() {
     ReplayPlaybackController replay(120.0);
     expect(!replay.snapshot().playing, "replay starts paused");
