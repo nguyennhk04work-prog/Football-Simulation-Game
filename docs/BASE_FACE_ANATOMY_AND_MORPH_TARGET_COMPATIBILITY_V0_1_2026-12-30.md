@@ -171,3 +171,10 @@ No candidate advances by hiding a geometry defect with texture, hair, facial hai
 ## 10. Next production artifact
 
 The next evidence-bearing deliverable is an artist-authored neutral base-head blockout with frontal/three-quarter/profile views, a topology-flow overlay and landmark annotation. It remains a candidate until the gates above pass.
+
+
+## 11. Machine-readable candidate manifest
+
+The companion schema `Design/Characters/base_face_morph_set.schema.json` and validator `Design/Characters/validate_base_face_morph_set.py` define a strict metadata contract for candidate base meshes, neutral references, normalized landmarks, identity morphs, expression/rig controls, compatibility references, capture sets and provenance.
+
+The schema/validator can verify manifest consistency, but cannot inspect mesh topology, surface continuity, actual vertex deformation, corrective shapes, skinning or visual quality. Passing the manifest tests is not a base-head acceptance decision. All geometry and deformation gates in this specification remain mandatory.
