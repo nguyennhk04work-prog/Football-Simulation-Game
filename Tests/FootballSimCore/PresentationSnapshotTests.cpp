@@ -79,7 +79,9 @@ void interpolationEndpointsAndInvalidInputsAreExplicit() {
     const auto first = makePresentationSnapshot(makeState());
     auto nextState = makeState();
     nextState.timeSeconds += 1.0 / 60.0;
-    nextState.players.front().motion.position.x += 1.0;
+    for (auto& player : nextState.players) {
+        if (player.id == 1U) player.motion.position.x += 1.0;
+    }
     const auto second = makePresentationSnapshot(nextState);
 
     const auto atStart = interpolatePresentationSnapshots(first, second, 0.0);
