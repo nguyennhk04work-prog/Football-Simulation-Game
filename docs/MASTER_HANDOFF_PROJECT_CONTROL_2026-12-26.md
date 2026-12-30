@@ -8639,3 +8639,13 @@ After §319 was committed to main at f4d0cd425ed9335fdc3af7157819402b12b8bbfa an
 - Benchmark extension adds measurement coverage only; it does not prove faster simulation or contact-path performance.
 - Character and card increments are stronger production/design gates, not production-approved assets.
 - Unreal technical HOLD and Career DEFERRED remain unchanged.
+
+
+## 323. PR #215 merge and exact-head validation (2026-12-30)
+
+- PR #215 was merged by squash after refreshing PR metadata to mergeable=true and verifying exact-head workflow 52689627592. All three required jobs passed: Windows/MSVC, Ubuntu/Clang and Ubuntu/GCC.
+- Merge commit on main: `603dfaf8b4617f98c5e45d3a4b7af99174cd8852`.
+- This supersedes §322.1's statement that #215 was awaiting CI/merge. The implementation remains deliberately narrow: deterministic constant-velocity extrapolation from EntityBelief, clamped by DifficultyProfile; no tactical intent, candidate generation, decision/action selection or coordination is included.
+- Post-merge push workflow lookup for the merge SHA returned no run at the time of this check. Do not claim post-merge CI success for #215 until a run is visible and all jobs pass.
+- PR #216 exact-head workflow 52689844582: Ubuntu/Clang and Ubuntu/GCC completed successfully; Windows/MSVC remained in progress at this check. PR #216 remains open and must not merge until MSVC completes successfully and mergeability is clean.
+- Master Handoff §322 has been fetched back from main and verified in blob `dce2247cc959c5a3957fdbc70435c25324effb4c`. This §323 update requires the same fetch-back verification after commit.
