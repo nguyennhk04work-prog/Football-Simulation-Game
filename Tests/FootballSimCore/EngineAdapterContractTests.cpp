@@ -1,0 +1,130 @@
+#include "FootballSimCore/EngineAdapterContract.h"
+
+#include <cmath>
+#include <iostream>
+#include <limits>
+#include <stdexcept>
+
+using namespace footballsim;
+
+namespace {
+int failures = 0;
+
+void expect(bool condition, const char* message) {
+    if (!condition) {
+        ++failures;
+        std::cerr << "FAIL: " << message << '\n';
+    }
+}
+
+void near(double actual, double expected, double tolerance, const char* message) {
+    expect(std::abs(actual - expected) <= tolerance, message);
+}
+
+void coordinateMappingRoundTripsPositionAndVelocity() {
+    const PresentationCoordinateConfig config{100.0, {1000.0, -250.0, 30.0}};
+    const Vec3 position{12.5, -7.25, 1.2};
+    const Vec3 enginePosition = toEnginePosition(position, config);
+    const Vec3 roundTripPosition = fromEnginePosition(enginePosition, config);
+    near(roundTripPosition.x, position.x, 1e-12, "position X round-trips");
+    near(roundTripPosition.y, position.y, 1e-12, "position Y round-trips");
+    near(roundTripPosition.z, position.z, 1e-12, "position Z round-trips");
+
+    const Vec3 velocity{4.0, -3.0, 0.5};
+    const Vec3 roundTripVelocity = fromEngineVelocity(toEngineVelocity(velocity, config), config);
+    near(roundTripVelocity.x, velocity.x, 1e-12, "velocity X round-trips");
+    near(roundTripVelocity.y, velocity.y, 1e-12, "velocity Y round-trips");
+    near(roundTripVelocity.z, velocity.z, 1e-12, "velocity Z round-trips");
+    near(fromEngineHeadingRadians(toEngineHeadingRadians(-2.4)), -2.4, 1e-12,
+         "identity-axis heading convention round-trips");
+}
+
+void coordinateMappingRejectsInvalidInputs() {
+    bool rejectedScale = false;
+    try {
+        (void)toEnginePosition({1.0, 2.0, 3.0}, {0.0, {}});
+    } catch (const std::invalid_argument&) {
+        rejectedScale = true;
+    }
+    expect(rejectedScale, "zero coordinate scale is rejected");
+
+    bool rejectedPosition = false;
+    try {
+        (void)fromEnginePosition(
+            {std::numeric_limits<double>::infinity(), 0.0, 0.0}, {100.0, {}});
+    } catch (const std::invalid_argument&) {
+        rejectedPosition = true;
+    }
+    expect(rejectedPosition, "non-finite engine position is rejected");
+}
+
+void commandEnvelopePreservesTickIdentityAndOwnership() {
+    TickBoundPlayerCommand envelope{};
+    envelope.commandId = 7U;
+    envelope.targetTick = 12U;
+    envelope.playerId = 42U;
+    envelope.owner = CommandOwner::Human;
+    envelope.command.playerId = 42U;
+    expect(validateCommandEnvelope(envelope, 12U) == CommandEnvelopeStatus::Accepted,
+           "well-formed human command is accepted for its target tick");
+
+    envelope.owner = CommandOwner::ArtificialIntelligence;
+    expect(validateCommandEnvelope(envelope, 12U) == CommandEnvelopeStatus::Accepted,
+           "well-formed AI command is accepted for its target tick");
+
+    envelope.targetTick = 13U;
+    expect(validateCommandEnvelope(envelope, 12U) == CommandEnvelopeStatus::WrongTargetTick,
+           "command for another tick is explicitly rejected");
+
+    envelope.targetTick = 12U;
+    envelope.command.playerId = 99U;
+    expect(validateCommandEnvelope(envelope, 12U) == CommandEnvelopeStatus::PlayerIdentityMismatch,
+           "payload and envelope player identities must agree");
+
+    envelope.command.playerId = 42U;
+    envelope.commandId = 0U;
+    expect(validateCommandEnvelope(envelope, 12U) == CommandEnvelopeStatus::InvalidIdentity,
+           "zero command identity is rejected");
+}
+
+void fixedStepPlanningRetainsOverloadBacklogWithoutChangingStep() {
+    const auto first = planFixedStepFrame(0.0, 0.050, 1.0 / 60.0, 2U);
+    expect(first.substepsToExecute == 2U, "catch-up is bounded by the configured substep count");
+    near(first.retainedBacklogSeconds, 0.050 - 2.0 / 60.0, 1e-12,
+         "unprocessed frame time is retained rather than discarded");
+
+    const auto second = planFixedStepFrame(first.retainedBacklogSeconds, 0.0, 1.0 / 60.0, 2U);
+    expect(second.substepsToExecute == 1U, "subsequent frame drains retained backlog");
+    near(second.retainedBacklogSeconds, 0.0, 1e-12,
+         "retained backlog is consumed on a later frame");
+
+    const auto jittered = planFixedStepFrame(0.0, 1.0 / 120.0, 1.0 / 60.0, 4U);
+    expect(jittered.substepsToExecute == 0U, "sub-step render delta does not advance Core");
+    near(jittered.retainedBacklogSeconds, 1.0 / 120.0, 1e-12,
+         "sub-step render delta accumulates without altering fixed dt");
+}
+
+void invalidFramePlanInputsAreRejected() {
+    bool rejected = false;
+    try {
+        (void)planFixedStepFrame(0.0, 0.016, 0.0, 4U);
+    } catch (const std::invalid_argument&) {
+        rejected = true;
+    }
+    expect(rejected, "zero fixed timestep is rejected");
+}
+}  // namespace
+
+int main() {
+    coordinateMappingRoundTripsPositionAndVelocity();
+    coordinateMappingRejectsInvalidInputs();
+    commandEnvelopePreservesTickIdentityAndOwnership();
+    fixedStepPlanningRetainsOverloadBacklogWithoutChangingStep();
+    invalidFramePlanInputsAreRejected();
+    if (failures != 0) {
+        std::cerr << failures << " engine adapter contract assertion(s) failed\n";
+        return 1;
+    }
+    std::cout << "Engine adapter contract tests: all tests passed\n";
+    return 0;
+}

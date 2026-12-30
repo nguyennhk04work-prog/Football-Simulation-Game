@@ -29,7 +29,8 @@ void validateSnapshot(const MatchPresentationSnapshot& snapshot) {
     bool ownerFound = !snapshot.possessionPlayerId.has_value();
     for (const auto& player : snapshot.players) {
         if (player.playerId == 0U || player.playerId <= previousId ||
-            player.teamId > 1U || !player.position.isFinite() ||
+            player.playerId == snapshot.ball.ballId || player.teamId > 1U ||
+            !player.position.isFinite() ||
             !player.velocity.isFinite() || !std::isfinite(player.headingRadians)) {
             throw std::invalid_argument(
                 "presentation players must be finite, unique and sorted by ID");
