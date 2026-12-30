@@ -3,6 +3,7 @@
 #include <algorithm>
 #include <cmath>
 #include <stdexcept>
+#include <utility>
 
 namespace footballsim {
 namespace {
@@ -26,12 +27,12 @@ void validateContext(const FootballCommandAdapterContext& context) {
         !std::isfinite(context.adapter.brakingRadius) ||
         context.adapter.arrivalRadius <= 0.0 ||
         context.adapter.brakingRadius <= context.adapter.arrivalRadius ||
-        !std::isfinite(movement.maxAcceleration) || movement.maxAcceleration <= 0.0 ||
-        !std::isfinite(movement.maxSpeed) || movement.maxSpeed <= 0.0 ||
+        !std::isfinite(movement.maxAcceleration) || movement.maxAcceleration < 0.0 ||
+        !std::isfinite(movement.maxSpeed) || movement.maxSpeed < 0.0 ||
         !std::isfinite(movement.maxTurnRateRadiansPerSecond) ||
         movement.maxTurnRateRadiansPerSecond < 0.0 ||
         !std::isfinite(movement.maxBrakingDeceleration) ||
-        movement.maxBrakingDeceleration <= 0.0 ||
+        movement.maxBrakingDeceleration < 0.0 ||
         !std::isfinite(movement.naturalDeceleration) ||
         movement.naturalDeceleration < 0.0) {
         throw std::invalid_argument("football command adapter context is invalid");
@@ -85,6 +86,10 @@ MatchPlayerCommand translateFootballCandidate(
 
     if (!isMovementIntent(candidate.intent) || passAction) {
         throw std::invalid_argument("movement candidate cannot carry a ball-action payload");
+    }
+    if (context.movement.maxAcceleration <= 0.0 || context.movement.maxSpeed <= 0.0 ||
+        context.movement.maxBrakingDeceleration <= 0.0) {
+        throw std::invalid_argument("movement intent requires positive acceleration, speed and braking limits");
     }
 
     if (distance > 0.0 && context.movement.maxTurnRateRadiansPerSecond > 0.0) {
