@@ -1,0 +1,138 @@
+#include "FootballSimCore/EngineAdapterContract.h"
+
+#include <cmath>
+#include <stdexcept>
+
+namespace footballsim {
+namespace {
+
+void validateCoordinateConfig(const PresentationCoordinateConfig& config) {
+    if (!std::isfinite(config.engineUnitsPerCoreUnit) ||
+        config.engineUnitsPerCoreUnit <= 0.0 ||
+        !config.engineOrigin.isFinite()) {
+        throw std::invalid_argument("presentation coordinate mapping is invalid");
+    }
+}
+
+void validateFinite(const Vec3& value, const char* message) {
+    if (!value.isFinite()) throw std::invalid_argument(message);
+}
+
+}  // namespace
+
+Vec3 toEnginePosition(
+    const Vec3& corePosition,
+    const PresentationCoordinateConfig& config) {
+    validateCoordinateConfig(config);
+    validateFinite(corePosition, "Core position must be finite");
+    const Vec3 result{
+        config.engineOrigin.x + corePosition.x * config.engineUnitsPerCoreUnit,
+        config.engineOrigin.y + corePosition.y * config.engineUnitsPerCoreUnit,
+        config.engineOrigin.z + corePosition.z * config.engineUnitsPerCoreUnit
+    };
+    validateFinite(result, "mapped engine position overflowed");
+    return result;
+}
+
+Vec3 fromEnginePosition(
+    const Vec3& enginePosition,
+    const PresentationCoordinateConfig& config) {
+    validateCoordinateConfig(config);
+    validateFinite(enginePosition, "engine position must be finite");
+    const Vec3 result{
+        (enginePosition.x - config.engineOrigin.x) / config.engineUnitsPerCoreUnit,
+        (enginePosition.y - config.engineOrigin.y) / config.engineUnitsPerCoreUnit,
+        (enginePosition.z - config.engineOrigin.z) / config.engineUnitsPerCoreUnit
+    };
+    validateFinite(result, "inverse-mapped Core position overflowed");
+    return result;
+}
+
+Vec3 toEngineVelocity(
+    const Vec3& coreVelocity,
+    const PresentationCoordinateConfig& config) {
+    validateCoordinateConfig(config);
+    validateFinite(coreVelocity, "Core velocity must be finite");
+    const Vec3 result{
+        coreVelocity.x * config.engineUnitsPerCoreUnit,
+        coreVelocity.y * config.engineUnitsPerCoreUnit,
+        coreVelocity.z * config.engineUnitsPerCoreUnit
+    };
+    validateFinite(result, "mapped engine velocity overflowed");
+    return result;
+}
+
+Vec3 fromEngineVelocity(
+    const Vec3& engineVelocity,
+    const PresentationCoordinateConfig& config) {
+    validateCoordinateConfig(config);
+    validateFinite(engineVelocity, "engine velocity must be finite");
+    const Vec3 result{
+        engineVelocity.x / config.engineUnitsPerCoreUnit,
+        engineVelocity.y / config.engineUnitsPerCoreUnit,
+        engineVelocity.z / config.engineUnitsPerCoreUnit
+    };
+    validateFinite(result, "inverse-mapped Core velocity overflowed");
+    return result;
+}
+
+double toEngineHeadingRadians(const double coreHeadingRadians) {
+    if (!std::isfinite(coreHeadingRadians)) {
+        throw std::invalid_argument("Core heading must be finite");
+    }
+    return coreHeadingRadians;
+}
+
+double fromEngineHeadingRadians(const double engineHeadingRadians) {
+    if (!std::isfinite(engineHeadingRadians)) {
+        throw std::invalid_argument("engine heading must be finite");
+    }
+    return engineHeadingRadians;
+}
+
+CommandEnvelopeStatus validateCommandEnvelope(
+    const TickBoundPlayerCommand& envelope,
+    const std::uint64_t expectedTick) {
+    if (envelope.commandId == 0U || envelope.playerId == 0U ||
+        envelope.targetTick == 0U || envelope.command.playerId == 0U) {
+        return CommandEnvelopeStatus::InvalidIdentity;
+    }
+    if (envelope.command.playerId != envelope.playerId) {
+        return CommandEnvelopeStatus::PlayerIdentityMismatch;
+    }
+    if (envelope.targetTick != expectedTick) {
+        return CommandEnvelopeStatus::WrongTargetTick;
+    }
+    if (envelope.owner != CommandOwner::Human &&
+        envelope.owner != CommandOwner::ArtificialIntelligence) {
+        return CommandEnvelopeStatus::InvalidOwner;
+    }
+    return CommandEnvelopeStatus::Accepted;
+}
+
+FixedStepFramePlan planFixedStepFrame(
+    const double accumulatedSeconds,
+    const double renderDeltaSeconds,
+    const double fixedStepSeconds,
+    const std::size_t maxSubsteps) {
+    if (!std::isfinite(accumulatedSeconds) || accumulatedSeconds < 0.0 ||
+        !std::isfinite(renderDeltaSeconds) || renderDeltaSeconds < 0.0 ||
+        !std::isfinite(fixedStepSeconds) || fixedStepSeconds <= 0.0 ||
+        maxSubsteps == 0U) {
+        throw std::invalid_argument("fixed-step frame planning input is invalid");
+    }
+    double backlog = accumulatedSeconds + renderDeltaSeconds;
+    if (!std::isfinite(backlog)) {
+        throw std::overflow_error("fixed-step frame backlog overflowed");
+    }
+
+    FixedStepFramePlan plan{};
+    while (backlog >= fixedStepSeconds && plan.substepsToExecute < maxSubsteps) {
+        backlog -= fixedStepSeconds;
+        ++plan.substepsToExecute;
+    }
+    plan.retainedBacklogSeconds = backlog;
+    return plan;
+}
+
+}  // namespace footballsim
