@@ -8501,3 +8501,35 @@ The following PRs were merged only into their declared intermediate feature bran
 - PR #209 records the approved Hybrid Character Visual Direction; PR #210 provides Character Visual Bible v0.1; PR #212 adds a scan-independent face production pipeline specification using artist-authored base sculpts, correlated procedural parameters, compact morph sets, diversity QA and provenance. These are design/production specifications, not approved production assets. PRs #209, #210 and #212 remain open; documentation-only changes are not merged without the required exact-head CI/merge conditions.
 - PR #211 and PR #212 do not change gameplay defaults, Player DNA, simulation authority or Unreal files. Unreal technical HOLD remains absolute; no Unreal source/project/config, build, Play or runtime test is permitted. Career remains DEFERRED.
 - The next AI implementation gates are scan scheduling/orientation and richer prediction, followed by situation assessment and action/coordination; they must preserve the legal observation boundary and be scenario-tested. Difficulty profiles must wait for Session 02/03 contract review. Character production may continue independently outside Unreal.
+
+
+## 318. Five-workstream quality gate and verified state reconciliation (2026-12-30)
+
+The Project Owner explicitly directed that all five workstreams continue in parallel, but none may be developed superficially merely to show activity across all five. Workstream count is not a progress metric. Each stream must produce substantive domain work, evidence, validation and a GitHub record before it is reported complete. Parallelism is a coordination method, not a reason to lower the depth or acceptance bar.
+
+### Five active workstreams and quality expectations
+
+1. **Football AI & Difficulty** — continue from bounded perception memory (#207) and geometric range/FOV/occlusion sensor (#208), with scratch reuse (#211). These are foundations, not football intelligence. Next work must specify legal scan scheduling/orientation, prediction beyond constant velocity, situation assessment, decision/action selection, team coordination and teammate behavior when the user controls one player. Scenario evidence must separately measure individual decision quality (support options, shape error, press/cover timing, passing opportunity quality, reaction latency and rule compliance) rather than relying on match win rate. Shared intelligence pipeline and fairness constraints remain mandatory. Eight difficulty levels remain a working framework only; no final labels, numeric tuning, default, runtime profile contract, persistence or in-match DDA is approved.
+2. **Simulation Core & Performance** — preserve simulation authority and deterministic behavior. Do not make another optimization based only on code inspection or noisy wall-clock timings. Profile allocations and CPU cost by subsystem/call stack under repeatable representative scenarios, including collision/CCD branches, possession, player motion and full MatchRuntime. Report warm-up, sample count, median and spread, compiler/build configuration, scenario definition and correctness equivalence. Optimize only a measured bottleneck and retain before/after evidence.
+3. **Character Visual Production** — continue the approved Hybrid direction: realistic anatomy, artist-authored faces without facial-scan dependency, bounded procedural diversity/morph targets and optimized materials/LODs. Work should deepen anatomy/proportion specifications, face parameter correlation, modular asset boundaries, topology/UV/texture/LOD budgets and rigging readiness. Every asset needs provenance and approval; no production model or real-player likeness is approved by the direction alone. Unreal HOLD prohibits engine integration/build/runtime testing.
+4. **Season Card Design** — preserve mandatory non-rectangular visible contours and two-axis differentiation: card-family identity plus unique annual identity inside every family. Annual differentiation cannot be label-only or color-only. Continue vector silhouette/mask tests, same-family year-over-year comparisons, portrait/content safe-area measurements, thumbnail legibility, grid alignment, localization and missing-data fallbacks. Season catalogue approval is product scope only; individual data/assets/rights/artwork still require gates.
+5. **Project Integration** — maintain this Master Handoff as cross-session source of truth; reconcile PR base/head/CI/review state against exact SHAs; keep workbook AUD-002 decisions and unresolved gates explicit; integrate material work through controlled PRs and fetch-back verification. Do not treat docs-only PR mergeability as CI acceptance or merge without required exact-head checks.
+
+### Verified GitHub state at this update
+
+- PR #211 is **merged** at 1839362c5c2c9bd68f8fbd143ba8b36affe0d0ce; post-merge workflow 52681958985 completed successfully. This corrects the stale statement in §317 that #211 was still open/pending.
+- PR #206 remains open. The requested Session 02/03/05 review submissions are still absent in the retrieved discussion/review state. Its current head is b70e266b3d6de58b024fafa36ff6dcb597c13064; base SHA is stale (580acc6a83b320df50c2c2f1cb4e396940d719a7). Do not merge or implement DifficultyProfile runtime until base reconciliation and required domain review/contract gates are satisfied.
+- PR #209, #210 and #212 remain open and currently report mergeable=false against old base SHAs. They need careful base reconciliation and exact-head validation; do not force-push, bulk-close or merge on stale status.
+- PR #213 remains open and currently reports mergeable=true at head a16c2751f06b73bd9c7225765c6ac3783e19c4d9. No pull_request workflow run was returned for that exact head at this check; therefore it is not CI-accepted and must not be merged under the current gate.
+- The latest verified main SHA at the time this section was prepared is the base from which this section is being committed; re-fetch main after merge before treating this record as canonical.
+
+### Non-negotiable constraints
+
+- Unreal Engine technical HOLD remains absolute. Do not pull/build/run Unreal, inspect runtime crashes, modify Unreal source/project/config, or perform engine integration/tests until the Project Owner explicitly resumes it.
+- Career remains DEFERRED.
+- C++ CI does not establish Unreal build/runtime, gameplay calibration, visual production readiness or product acceptance.
+- No gameplay defaults, Player DNA values, season production data, rights/identity claims or difficulty tuning may be changed without their respective evidence and approval.
+
+### Reporting standard
+
+For every workstream update, report: (a) concrete artifact/code changed, (b) exact branch/commit/PR, (c) tests and exact-head CI evidence, (d) what the evidence does not prove, (e) remaining dependencies/decisions. If a stream has no safe, evidence-backed implementation to make, deepen its test plan or contract and explicitly report the blocker rather than manufacturing superficial code or documentation.
