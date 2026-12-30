@@ -1,3 +1,4 @@
+import copy
 import tempfile
 import unittest
 import xml.etree.ElementTree as ET
@@ -50,7 +51,7 @@ class CardFaceCandidateBoardTests(unittest.TestCase):
     def test_rejects_duplicate_family_edition(self):
         root = build_board(SOURCE)
         first = root.findall(".//" + NS + "g")[-1]
-        root.append(first)
+        root.append(copy.deepcopy(first))
         self.assertTrue(any("expected 18" in error or "duplicate" in error
                             for error in validate_board(root)))
 
