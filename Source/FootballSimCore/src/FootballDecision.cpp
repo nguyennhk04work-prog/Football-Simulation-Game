@@ -65,7 +65,8 @@ std::vector<FootballActionCandidate> generateFootballActionCandidates(
 
     // A support point is a reachable tactical target, not a movement command.
     const double lateralSign =
-        dot({context.actor.position.x - context.ballPosition.x,\n         context.actor.position.y - context.ballPosition.y}, perpendicular) < 0.0 ? -1.0 : 1.0;
+        dot({context.actor.position.x - context.ballPosition.x,
+         context.actor.position.y - context.ballPosition.y}, perpendicular) < 0.0 ? -1.0 : 1.0;
     const Vec2 supportPoint{
         context.ballPosition.x + context.attackDirection.x * config.supportDistance +
             perpendicular.x * config.supportLateralOffset * lateralSign,
