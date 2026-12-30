@@ -2,21 +2,7 @@ name: Card Seasons Artwork Validation
 
 on:
   push:
-    paths:
-      - "tools/card_seasons/**"
-      - "Design/SeasonCards/**"
-      - "Design/Characters/**"
-      - "docs/PROCEDURAL_FACE_ARCHETYPE_PARAMETER_CONTRACT_V0_1_2026-12-30.md"
-      - "schemas/card_seasons/**"
-      - ".github/workflows/card-seasons-artwork.yml"
   pull_request:
-    paths:
-      - "tools/card_seasons/**"
-      - "Design/SeasonCards/**"
-      - "Design/Characters/**"
-      - "docs/PROCEDURAL_FACE_ARCHETYPE_PARAMETER_CONTRACT_V0_1_2026-12-30.md"
-      - "schemas/card_seasons/**"
-      - ".github/workflows/card-seasons-artwork.yml"
   workflow_dispatch:
 
 jobs:
@@ -27,20 +13,16 @@ jobs:
       - uses: actions/setup-python@v5
         with:
           python-version: "3.12"
-      - name: Install schema validation dependency
-        run: python -m pip install -r tools/card_seasons/requirements-ci.txt
-      - name: Compile artwork and card-design validators
-        run: python -m compileall -q tools/card_seasons Design/SeasonCards
+      - name: Install schema validation dependencies
+        run: |
+          python -m pip install -r tools/card_seasons/requirements-ci.txt
+          python -m pip install -r Design/Characters/requirements.txt
+      - name: Compile artwork, silhouette and face validators
+        run: python -m compileall -q tools/card_seasons Design/SeasonCards Design/Characters
       - name: Validate annual Season Card silhouettes
         run: python Design/SeasonCards/validate_annual_silhouette_svg.py
       - name: Run annual silhouette structural tests
         run: python -m unittest discover -s Design/SeasonCards -p "test_validate_annual_silhouette_svg.py" -v
-      - name: Install procedural face schema dependency
-        run: python -m pip install -r Design/Characters/requirements.txt
-      - name: Compile procedural face validator and tests
-        run: python -m compileall -q Design/Characters
-      - name: Validate procedural face candidate schema
-        run: python -c "import json; from jsonschema import Draft202012Validator; s=json.load(open('Design/Characters/procedural_face_candidate.schema.json', encoding='utf-8')); Draft202012Validator.check_schema(s); print('Procedural face schema: PASS')"
       - name: Run procedural face candidate tests
         run: python -m unittest discover -s Design/Characters -p "test_validate_procedural_face_candidate.py" -v
       - name: Validate artwork JSON Schema
