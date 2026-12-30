@@ -95,7 +95,7 @@ Additional workstream evidence:
 - PR #268 merged at `e689bf0281db86e010ee3289e5ebb84bfba3a310`. Exact-head GCC/Clang/MSVC and artwork validation passed; post-merge GCC/Clang/MSVC and artwork validation passed.
 - PR #269 merged at `81e3a0c741aece1fa273abdee166bde80e3c3050`. Adds a 72-slot editable SVG scale-preview board (18 family-edition candidates × four display sizes), with monochrome outer-silhouette-only previews. All slots remain NOT_REVIEWED; the preview is not rasterized device evidence or visual acceptance.
 - PR #270 merged at `36002af4a293cf353163ca064f93f73aa059b47b`. Adds explicit interpolation no-writeback regression; exact-head compiler matrix passed.
-- PR #271 is an open character study PR and is not Gate A evidence. Its first CI run caught a Python import syntax error; the next run exposed two mesh-test issues (missing loft pole vertices in the sculpted mesh and an incorrect expected face count). Both were corrected; current head is `7e49fb7f4720a3ddba48ea7a7b0a9f421bdeee65`, with fresh artwork CI run `52720648183` queued.
+- PR #271 merged at `7c0bb22699c86e571d44294da18812bdc550072f`; corrected exact head `7e49fb7f4720a3ddba48ea7a7b0a9f421bdeee65`; artwork CI run `52720648183` PASS. It adds a connected facial surface-relief study, not production topology and not Gate A evidence.
 
 Gate A remains CLOSED because the final UE axis/handedness/unit convention still needs a signed adapter review and a focused Project Control review of the completed contract set. The UE runtime remains HOLD. No UE build, editor, Play or packaged runtime work is authorized by these portable tests alone.
 
