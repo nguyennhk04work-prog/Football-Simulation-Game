@@ -60,6 +60,35 @@ void testRequiresInsideToOutsidePlaneCrossing() {
            "outside-to-inside crossing does not score");
 }
 
+void testTrajectoryQueryUsesCurvedPathAndFindsOutwardCrossing() {
+    BallTrajectorySegment segment{};
+    segment.durationSeconds = 1.0;
+    segment.start = {{49.0, 0.0, 1.0}, {6.0, 0.0, 0.0}};
+    segment.end = {{49.0, 0.0, 1.0}, {-6.0, 0.0, 0.0}};
+    segment.acceleration = {-12.0, 0.0, 0.0};
+    const auto event = detectGoalCrossing(segment, 0.11, positiveGoal());
+    expect(event.has_value(),
+           "curved trajectory detects an outward crossing even when it returns before segment end");
+    if (event) {
+        near(event->timeFraction, 1.0 / 6.0,
+             "curved trajectory selects the first outward plane root");
+        near(event->ballCenterAtPlane.x, 50.0,
+             "curved trajectory crossing lies on the goal plane");
+    }
+}
+
+void testTrajectoryQueryUsesVerticalAccelerationAtPlane() {
+    BallTrajectorySegment segment{};
+    segment.durationSeconds = 1.0;
+    segment.start = {{49.0, 0.0, 1.0}, {2.0, 0.0, 0.0}};
+    segment.end = {{50.0, 0.0, 0.5}, {2.0, 0.0, -1.0}};
+    segment.acceleration = {0.0, 0.0, -1.0};
+    const auto event = detectGoalCrossing(segment, 0.11, positiveGoal());
+    expect(event.has_value(), "trajectory crossing evaluates the exact accelerated height");
+    if (event) near(event->ballCenterAtPlane.z, 0.5,
+                    "goal-mouth height is evaluated at exact plane-crossing time");
+}
+
 void testRejectsInvalidGoalGeometry() {
     auto goal = positiveGoal();
     goal.outwardDirection = 0;
@@ -78,6 +107,8 @@ int main() {
     testNegativeXGoalUsesOppositeDirection();
     testBallMustClearPostsAndCrossbar();
     testRequiresInsideToOutsidePlaneCrossing();
+    testTrajectoryQueryUsesCurvedPathAndFindsOutwardCrossing();
+    testTrajectoryQueryUsesVerticalAccelerationAtPlane();
     testRejectsInvalidGoalGeometry();
     if (failures != 0) { std::cerr << failures << " test assertion(s) failed\n"; return 1; }
     std::cout << "Goal detection: all tests passed\n";
