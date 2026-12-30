@@ -11,7 +11,7 @@ EDITIONS=("SS2627","SS2728")
 SIZES=("portrait","collection_tile","small_thumbnail","monochrome_silhouette")
 def build():
  return {"schema_version":1,"catalogue_scope":{"first_season":"SS06","last_season":"SS26","season_slots":21},
-  "families":[{"family":f,"editions":[{"edition":e,"evidence":[{"size":s,"status":"NOT_REVIEWED","render_path":None,"sha256":None,"reviewer_disposition":None} for s in SIZES]} for e in EDITIONS]} for f in FAMILIES]}
+  "families":[{"family":family,"edition":edition,"evidence":[{"size":size,"status":"NOT_REVIEWED","render_path":None,"sha256":None,"reviewer_disposition":None} for size in SIZES]} for family in FAMILIES for edition in EDITIONS]}
 def validate(data):
  errors=[]
  rows=data.get("families",[])
@@ -28,6 +28,7 @@ def validate(data):
     errors.append(f"{key}/{item.get('size')}: reviewed evidence missing render/hash/disposition")
    if item.get("status") not in {"NOT_REVIEWED","REVIEWED","REJECTED","HOLD_FOR_EVIDENCE"}:errors.append(f"{key}: invalid status")
  if len(seen)!=18:errors.append("family/edition coverage incomplete")
+ if seen!={(f,e) for f in FAMILIES for e in EDITIONS}:errors.append("expected all nine families in both editions")
  return errors
 def main():
  p=argparse.ArgumentParser();p.add_argument("output",type=Path);a=p.parse_args()
