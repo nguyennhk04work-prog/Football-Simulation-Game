@@ -263,9 +263,12 @@ MatchAdvanceResult advanceMatch(
                 if (!crossing) continue;
                 const double eventTime = stepStartTime + segment.startTimeSeconds +
                     crossing->timeFraction * segment.durationSeconds;
-                const bool duplicateBoundaryEvent = !result.goalCrossings.empty() &&
-                    result.goalCrossings.back().crossing.goalId == crossing->goalId &&
-                    result.goalCrossings.back().timeSeconds == eventTime;
+                const bool duplicateBoundaryEvent = std::any_of(
+                    result.goalCrossings.begin(), result.goalCrossings.end(),
+                    [&](const MatchGoalCrossingEvent& existing) {
+                        return existing.crossing.goalId == crossing->goalId &&
+                               existing.timeSeconds == eventTime;
+                    });
                 if (!duplicateBoundaryEvent) {
                     result.goalCrossings.push_back({eventTime, *crossing});
                 }
@@ -310,6 +313,11 @@ MatchAdvanceResult advanceMatch(
         ++result.substepsExecuted;
     }
 
+    std::stable_sort(result.goalCrossings.begin(), result.goalCrossings.end(),
+        [](const MatchGoalCrossingEvent& lhs, const MatchGoalCrossingEvent& rhs) {
+            if (lhs.timeSeconds != rhs.timeSeconds) return lhs.timeSeconds < rhs.timeSeconds;
+            return lhs.crossing.goalId < rhs.crossing.goalId;
+        });
     return result;
 }
 
