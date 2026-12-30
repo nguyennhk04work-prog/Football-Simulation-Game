@@ -50,6 +50,18 @@ void PerceptionMemory::update(
     std::sort(ordered.begin(), ordered.end(), [](const auto& lhs, const auto& rhs) {
         return lhs.entityId < rhs.entityId;
     });
+    for (const auto& observation : ordered) {
+        const auto previous = std::lower_bound(
+            beliefs_.begin(), beliefs_.end(), observation.entityId,
+            [](const EntityBelief& belief, const std::uint64_t id) {
+                return belief.entityId < id;
+            }
+        );
+        if (previous != beliefs_.end() && previous->entityId == observation.entityId &&
+            observation.observedAtSeconds < previous->lastObservedAtSeconds) {
+            throw std::invalid_argument("entity observation timestamp must not regress");
+        }
+    }
     for (std::size_t i = 1; i < ordered.size(); ++i) {
         if (ordered[i - 1U].entityId == ordered[i].entityId) {
             throw std::invalid_argument("duplicate entity observation");
