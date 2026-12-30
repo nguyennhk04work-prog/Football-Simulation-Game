@@ -2,20 +2,21 @@
 
 - Project: Pitch's Legends
 - Date: 2026-12-30 (UTC+7)
-- Status: WORKING DESIGN SPECIFICATION; season register reconciled against the approved workbook decisions
+- Status: WORKING DESIGN SPECIFICATION; all current and future season editions approved by explicit Project Owner decision on 2026-12-30; catalogue remains extensible
 - Owner: Project Control / Season Card Design workstream
 - Scope: card visual identity, season/series taxonomy, reusable layout system and approval register
 - Exclusions: no final production card art, player likeness, real-world data publication, OVR formula, rarity balance, pack odds or engine implementation is approved here.
 
 ## 1. Decision summary
 
-The approved season register currently contains exactly one approved launch card season:
+Project Owner decision (2026-12-30): **all season editions in the Pitch's Legends season-card catalogue are approved as a product scope**, not only SS 26/27. This is a blanket approval to create and maintain season-card editions across the catalogue; it is not a claim that every season's real-world data, player roster, assets, release date or campaign content has already been verified.
 
-| Season ID (display key) | Display name | Approval source | Status | Notes |
-|---|---|---|---|---|
-| SS_2026_27 | SS 26/27 | Workbook V2.2, sheet 16_TRANG_THAI_DUYET, DEC-025 | APPROVED — INITIAL CARD SEASON | Launch season baseline; release calendar and detailed series taxonomy still require separate planning |
+| Season ID / display key | Approval source | Status | Notes |
+|---|---|---|---|
+| SS_2026_27 | Workbook V2.2, sheet 16_TRANG_THAI_DUYET, DEC-025 | APPROVED — INITIAL SEASON | Initial baseline season |
+| All other season editions (past, current and future) | Explicit Project Owner decision in Project Control conversation, 2026-12-30 | APPROVED — CATALOGUE SCOPE | Each edition still requires its own canonical ID, season boundaries, data snapshot, provenance, rights checks and release readiness validation |
 
-No other numbered season (including SS 25/26, SS 27/28 or calendar-year variants) is marked approved by the workbook decision register inspected for this specification. Do not infer approval from real-world football season calendars or create additional season IDs without a recorded decision.
+The blanket approval is extensible: additional seasons may be added in the future without reopening the product-scope decision. A new season record must still be registered with an unambiguous ID, display label, date range/timezone policy, source-data revision and status. Do not fabricate real-world player/club data or mark unverified assets as production-ready.
 
 ## 2. Keep season, card family and card variant separate
 
@@ -62,7 +63,7 @@ The following are approved as catalogue families/types in sheet 03_MUA_THE. Thei
 
 1. **One recognizable franchise system:** the base season card must be identifiable at a glance across the full roster.
 2. **Player identity first:** portrait/silhouette, name and core identity must remain legible; decoration must not overwhelm the player.
-3. **Season identity is explicit:** show the season label (SS 26/27) and a controlled season motif; never let a campaign badge masquerade as a different season.
+3. **Season identity is explicit:** show the relevant season label and a controlled season motif; never let a campaign badge masquerade as a different season.
 4. **Series identity is modular:** TOTS, POTM, UCL and other families use a bounded visual module layered over the shared card grammar, not a wholly unrelated UI each time.
 5. **Information hierarchy is stable:** player name, role/position, club/nationality identifiers, OVR when approved for the specific data, and series/season metadata have predictable placement.
 6. **No visual pay-to-win:** rarity and ornamentation communicate collection status, not hidden gameplay advantage.
@@ -87,7 +88,7 @@ The exact placement, typography, aspect ratio, dimensions, palette and frame mat
 
 Build the card from reusable layers:
 - Base card silhouette and background.
-- Season skin (SS 26/27).
+- Season skin (parameterized by the registered season ID and season-specific motif).
 - Family/series overlay.
 - Portrait mask and image treatment.
 - Identity data block.
@@ -114,8 +115,8 @@ A series may override only explicitly permitted layers. It must not silently cha
 
 ## 8. Workstream stages and deliverables
 
-1. **Season register freeze:** maintain the approved-season register and decision provenance. Current approved launch season: SS 26/27 only.
-2. **Visual exploration:** produce multiple static SS 26/27 base-card directions with fictional/sample identity data.
+1. **Season register freeze:** maintain the extensible approved-season register and decision provenance. SS 26/27 remains the initial baseline; all season editions are approved at catalogue-scope level.
+2. **Visual exploration:** produce multiple static base-card directions using SS 26/27 as the first reference edition with fictional/sample identity data.
 3. **Design review:** evaluate hierarchy, distinctiveness, legibility, roster scalability, localization and production feasibility.
 4. **Component specification:** define reusable card layers, typography, spacing, crop behavior, rarity treatment and responsive sizes.
 5. **Series adaptation:** test one family overlay at a time (for example TOTS or POTM) without conflating series with season.
@@ -128,7 +129,8 @@ Every completed stage must be committed to GitHub, linked to a PR or an approved
 ## 9. Approval register and open decisions
 
 ### Approved
-- SS 26/27 is the initial card season (DEC-025).
+- SS 26/27 is the initial reference season (DEC-025).
+- Project Owner decision 2026-12-30: all season editions, including additional past/current/future editions in the catalogue, are approved at product-scope level; future additions are allowed.
 - Season profile is the base; competition profile is created only when necessary and stores differences (Q-001).
 - Shared CardVariant with XOR player/manager profile ownership (Q-006).
 - OVR 40–99 range; rarity does not mean strength (DEC-016).
@@ -136,8 +138,9 @@ Every completed stage must be committed to GitHub, linked to a PR or an approved
 - Player DNA has nine groups (DEC-019); approved catalogue structure does not imply all values are empirically calibrated.
 - Product pillars PES + FC 25 + FO3 without copying protected content (DEC-014).
 
-### Not approved / still pending
-- Any additional numbered season beyond SS 26/27.
+### Still pending (not blocked by season-scope approval)
+- Per-season data verification, roster completeness, historical accuracy, season boundaries and source revisions.
+- Per-season release dates, campaign cadence and final content publication approval.
 - Season launch calendar, content cadence and end-of-season transition.
 - Final card aspect ratio, pixel dimensions, typography, palette and materials.
 - Final rarity names, rarity distribution, frame effects and animation behavior.
@@ -160,4 +163,4 @@ A milestone can be marked complete only when:
 
 ## 11. Explicit non-decisions
 
-This document does not approve any new season, card artwork, player likeness, final art direction, OVR calculation, rarity economy, pack probabilities, production asset, or runtime integration. It does not authorize Unreal work while the Unreal technical HOLD remains active.
+This document records blanket approval of season editions as a catalogue/product scope; it does not certify individual season data, rosters, release dates, card artwork, player likeness, final art direction, OVR calculation, rarity economy, pack probabilities, production assets, or runtime integration. It does not authorize Unreal work while the Unreal technical HOLD remains active.
