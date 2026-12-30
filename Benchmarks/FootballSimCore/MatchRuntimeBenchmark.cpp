@@ -1,4 +1,6 @@
 #include "FootballSimCore/MatchRuntime.h"
+#include <algorithm>
+#include <array>
 #include <atomic>
 #include <chrono>
 #include <cstdlib>
@@ -52,25 +54,46 @@ int main() {
     const auto initial = makeState();
     MatchRuntimeConfig config{};
     config.maxSubstepsPerAdvance = 120U;
-    constexpr std::size_t calls = 30U;
+    constexpr std::size_t callsPerSample = 30U;
+    constexpr std::size_t sampleCount = 5U;
     for (int i = 0; i < 5; ++i) (void)advanceMatch(initial, 2.0, {}, config);
-    allocations.store(0U, std::memory_order_relaxed);
-    bytes.store(0U, std::memory_order_relaxed);
-    std::size_t steps = 0U;
+
+    std::array<double, sampleCount> allocationSamples{};
+    std::array<double, sampleCount> byteSamples{};
+    std::array<double, sampleCount> timeSamples{};
     double checksum = 0.0;
-    const auto start = clock::now();
-    for (std::size_t i = 0; i < calls; ++i) {
-        const auto result = advanceMatch(initial, 2.0, {}, config);
-        steps += result.substepsExecuted;
-        checksum += result.state.timeSeconds;
+    for (std::size_t sample = 0; sample < sampleCount; ++sample) {
+        allocations.store(0U, std::memory_order_relaxed);
+        bytes.store(0U, std::memory_order_relaxed);
+        std::size_t steps = 0U;
+        const auto start = clock::now();
+        for (std::size_t i = 0; i < callsPerSample; ++i) {
+            const auto result = advanceMatch(initial, 2.0, {}, config);
+            steps += result.substepsExecuted;
+            checksum += result.state.timeSeconds;
+        }
+        const auto ns = std::chrono::duration_cast<std::chrono::nanoseconds>(
+            clock::now() - start).count();
+        allocationSamples[sample] =
+            static_cast<double>(allocations.load(std::memory_order_relaxed)) / callsPerSample;
+        byteSamples[sample] =
+            static_cast<double>(bytes.load(std::memory_order_relaxed)) / callsPerSample;
+        timeSamples[sample] = static_cast<double>(ns) / steps;
     }
-    const auto ns = std::chrono::duration_cast<std::chrono::nanoseconds>(clock::now() - start).count();
-    std::cout << "MatchRuntime diagnostic benchmark (not a performance gate)\n"
-              << "players=22 fixed_hz=60 substeps_per_call=120 calls=" << calls << '\n'
-              << "allocations_per_call=" << static_cast<double>(allocations.load()) / calls << '\n'
-              << "bytes_per_call=" << static_cast<double>(bytes.load()) / calls << '\n'
-              << "ns_per_substep=" << std::fixed << std::setprecision(1)
-              << static_cast<double>(ns) / steps << '\n'
-              << "checksum=" << checksum << '\n'
-              << "note=counts scalar/array new; aligned allocations excluded\n";
+
+    std::sort(allocationSamples.begin(), allocationSamples.end());
+    std::sort(byteSamples.begin(), byteSamples.end());
+    std::sort(timeSamples.begin(), timeSamples.end());
+    const auto median = sampleCount / 2U;
+    std::cout << "MatchRuntime diagnostic benchmark (not a performance gate)\\n"
+              << "players=22 fixed_hz=60 substeps_per_call=120 calls_per_sample="
+              << callsPerSample << " samples=" << sampleCount << '\\n'
+              << "allocations_per_call_median=" << allocationSamples[median] << '\\n'
+              << "bytes_per_call_median=" << byteSamples[median] << '\\n'
+              << "ns_per_substep_median=" << std::fixed << std::setprecision(1)
+              << timeSamples[median] << '\\n'
+              << "ns_per_substep_min=" << timeSamples.front() << '\\n'
+              << "ns_per_substep_max=" << timeSamples.back() << '\\n'
+              << "checksum=" << checksum << '\\n'
+              << "note=median of repeated batches; counts scalar/array new; aligned allocations excluded\\n";
 }
