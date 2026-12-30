@@ -9766,6 +9766,34 @@ After §319 was committed to main at f4d0cd425ed9335fdc3af7157819402b12b8bbfa an
 - Career DEFERRED. UE 5.9 HOLD. Missing ≠ Null ≠ Unknown ≠ Zero.
 
 
+## 359. Tactical quick-command arbitration merged; seven-stream continuation (2026-12-30)
+
+### 359.1 PR #304 — merged
+- Merge commit: `ffde276e7757af6ccad32f815fad03b99c80f0d4`.
+- Added pure portable temporary tactical command arbitration with five semantic channels and seven typed intents. Compatible channels coexist; same-channel conflict resolves HumanManager over ManagerAutomation, then sequence, then stable request ID.
+- Explicit issued/exclusive-expiry tick windows; duplicate identities, invalid team/command/issuer and malformed/future/expired windows are rejected with per-request status.
+- Exact-head GCC, Clang, MSVC and Artwork PASS. Post-merge C++ and Artwork PASS; the Windows job passed on rerun after a transient vcpkg applocal file-lock failure.
+- This is a tactical intent arbitration foundation only. It does not yet apply tactical effects to AI, assign players, alter formations or execute set pieces.
+
+### 359.2 Seven workstreams — current execution focus
+1. **Football AI & Difficulty:** PR #302 possession-gates Pass candidates and adds phase-specific observation tests. Next: sequential multi-phase scenario with persistent belief state, team arbitration and human football review. No full-match intelligence claim; eight difficulty levels remain framework-only.
+2. **Simulation Core & Performance:** PR #296 fixes median/nearest-rank p95 reporting. Diagnostic baseline is 14 allocations/22,504 bytes per call on one GCC runner. Next: attribute allocations before optimization; keep workload/checksum identical.
+3. **Character Visual Production:** no new topology PR until continuous eyelid/lip/mouth/nasal loops and deformation evidence can be produced. Current connected surface-relief blockout remains non-production.
+4. **Season Card Design:** PR #299 hardens actual raster evidence path/hash/reviewer validation. 72 slots remain NOT_REVIEWED; generate real per-size raster evidence and require human review.
+5. **Project Integration:** portable coordinate/scale contracts preserved; Gate A CLOSED, Gate B NOT_RUN, UE 5.9 HOLD.
+6. **Tactical System Design:** PR #304 provides command transport/arbitration only. Next: connect resolved intent to AI at decision boundaries; assignments remain blocked on roster availability; set pieces remain blocked on restart/referee lifecycle.
+7. **Game Experience & Player Control:** PR #298 pause lifecycle plus PR #303 MatchRuntime tick-gate integration proof. Next: replay playback controls and settings registry/persistence are separate work; no default values approved.
+
+### 359.3 Validation and controls
+- PR #296 exact-head and post-merge C++/Artwork PASS.
+- PR #298 exact-head and post-merge C++/Artwork PASS.
+- PR #299 exact-head/post-merge Artwork PASS; Workstream Acceptance Utilities PASS.
+- PR #300 and #301 exact-head/post-merge Artwork PASS.
+- PR #302 exact-head and post-merge GCC, Clang, MSVC and Artwork PASS.
+- PR #303 exact-head and post-merge GCC, Clang, MSVC and Artwork PASS.
+- PR #304 exact-head GCC, Clang, MSVC and Artwork PASS; post-merge pending verification.
+- Quality over PR count. No uncalibrated difficulty/tactical settings, DDA, physics or gameplay defaults. Career DEFERRED. UE 5.9 HOLD.
+
 ## 360. Character surface-relief artifact audit (2026-12-30)
 
 - Inspected the integrated face surface OBJ + JSON artifact from artwork workflow run `52739119283`.
