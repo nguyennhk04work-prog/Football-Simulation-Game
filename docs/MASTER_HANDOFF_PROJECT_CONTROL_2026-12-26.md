@@ -9628,3 +9628,45 @@ After §319 was committed to main at f4d0cd425ed9335fdc3af7157819402b12b8bbfa an
 5. **Project Integration:** implement and test portable coordinate contract work under the approved convention; keep Gate A closed until all evidence is reviewed, and keep UE 5.9 on HOLD until separately resumed by the owner.
 
 - No gameplay defaults, numeric DifficultyProfile presets, Player DNA, OVR, stamina, physics defaults or competitive-balance values changed. Career remains DEFERRED.
+
+
+
+## 353. Owner-approved Tactical System Design and Game Experience scope (2026-12-30)
+
+### 353.1 Approval and workstream governance
+- The Project Owner approved implementation planning for two additional workstreams, to run in parallel with the five existing workstreams:
+  6. **Tactical System Design**.
+  7. **Game Experience & Player Control Systems**.
+- This approval authorizes architecture/design and staged implementation planning; it does not claim runtime implementation or acceptance. Preserve all five existing workstreams and their priorities.
+- Architecture baselines added in this change:
+  - `docs/TACTICAL_SYSTEM_DESIGN_ARCHITECTURE_V0_1_2026-12-30.md`
+  - `docs/GAME_EXPERIENCE_PLAYER_CONTROL_ARCHITECTURE_V0_1_2026-12-30.md`
+- These are DESIGN BASELINE v0.1, not production schemas or gameplay acceptance.
+- Unreal Engine 5.9 remains HOLD. No UE build, UBT/UHT, editor, Play, runtime or UE project/source/config work is authorized.
+
+### 353.2 Tactical System Design
+- Formal scope: Team Tactical System; Formation & Team Shape; Position vs Player Role vs Individual Instructions; Matchday Assignments; Assignment & Responsibility Manager; in-match tactical controls/presets/temporary commands; attacking and defensive free-kick plans; attacking and defensive corner plans; tactical adaptation.
+- Matchday assignments include captain/vice-captains, penalty takers and ordered backups, direct/indirect free-kick takers, left/right corner takers, throw-in responsibility, set-piece participant jobs, defensive marking/zone/post assignments and shootout order where competition rules allow.
+- Explicitly approved requirement: allow manual and automatic live reassignment. Validate eligibility (active and on-field, not dismissed/unavailable, correct context); preserve ordered backups; record effective event/tick; never rewrite completed events. Manual choices remain authoritative while eligible; mandatory invalidation triggers safe fallback with audit reason.
+- Set-piece controls cover both attacking and defending phases for free kicks and corners. The active execution plan is snapshotted at restart execution; late changes apply only to a later eligible restart.
+- Temporary tactical commands need activation/expiry/cancel and conflict arbitration; tactical presets remain editable bundles. Formation changes must occur progressively through AI movement and coordination, never teleportation.
+- AI consumes bounded tactical intent through Perception/Prediction/Evaluation/Decision/Execution and TeamCoordination; legal commands still pass through MatchPlayerCommand and MatchRuntime. Human-controlled actors must not be overwritten.
+- Existing workbook v2.2 anchors: SYS_AI/SYS_TACTIC; AI_PER/AI_ANT/AI_EVAL/AI_DEC/AI_EXEC/AI_MEM/AI_TEAM; MGR_* tactic fields and 09_HANH_VI_AI. Reconcile before adding duplicate dictionaries or runtime schemas.
+
+### 353.3 Game Experience & Player Control Systems
+- Formal scope: Pause/Resume and match-flow lifecycle; match overview/team/tactical/assignment menus; Global/Profile Settings; Match-scoped Settings; Controls/Input remapping; Camera; Graphics/Display; Audio; Accessibility; Language/Region; Interface/HUD; Gameplay Assistance and existing DifficultyProfile integration; settings persistence, migration, apply/cancel/revert and safe recovery.
+- Offline pause must stop authoritative simulation, AI progression and match clock at a safe boundary; preserve exact continuation state and avoid queued-input replay. Replay controls are separate from live match pause.
+- Local multiplayer needs explicit shared pause authority. Future online play must not let one client unilaterally freeze authoritative shared simulation.
+- Settings require explicit key/type/legal values/scope/default provenance/apply policy/platform capability/persistence/migration. Global preferences and match overrides are distinct; no uncalibrated gameplay defaults are introduced.
+- Display-mode changes require confirmation and automatic rollback. Input remapping must retain a navigation/recovery path. Settings reset must not delete save/profile data.
+- Presentation sends typed requests and displays confirmed state; it cannot directly mutate Simulation.
+
+### 353.4 Next actions and acceptance limits
+1. Reconcile both design baselines against current C++ architecture, workbook v2.2 and existing MatchRuntime/AI/input/persistence code before implementation.
+2. Produce detailed data dictionaries, state machines, eligibility/priority matrices and command/request-response contracts.
+3. Implement the smallest engine-independent contracts and tests in isolated PRs, preserving existing APIs and ownership boundaries.
+4. Add scenario tests for AI-vs-AI and Human-vs-AI tactical behavior, assignment fallback, free-kick/corner execution, pause determinism and settings recovery.
+5. Continue the original five workstreams in parallel.
+- No numeric tactical presets, difficulty values, match-speed defaults, settings defaults, physics or gameplay balance values are approved by these documents.
+- No full football intelligence, UI usability, platform support, runtime or acceptance claim is made until the corresponding evidence exists.
+- Status: documentation baseline created on branch `docs/tactical-player-experience-v0-1`; PR and exact-head validation status to be recorded after creation/checks.
