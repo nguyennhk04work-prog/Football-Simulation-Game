@@ -183,6 +183,26 @@ int main() {
         return checksum;
     }, 500U);
 
+
+    AcceleratedCapsuleCcdWorkspace acceleratedCcdWorkspace{};
+    const auto acceleratedCapsuleCcdReusedWorkspaceMeasurement = measure([&]() {
+        double checksum = 0.0;
+        for (std::uint64_t i = 0; i < 22U; ++i) {
+            const double laneOffset = static_cast<double>(i) * 2.0;
+            const CapsuleCollider capsule{
+                {1.0, laneOffset - 0.5, 0.6},
+                {1.0, laneOffset + 0.5, 0.6},
+                0.25
+            };
+            const auto hit = sweepAcceleratedSphereAgainstTranslatingCapsule(
+                {0.0, 0.0, 0.6}, {20.0, 0.0, 0.0}, {0.0, 0.0, -1.0},
+                0.1, 0.11, capsule, {0.1, 0.0, 0.0}, acceleratedCcdWorkspace);
+            if (hit) checksum += hit->timeFraction + hit->contact.penetration +
+                hit->contact.normal.x + hit->contact.normal.y + hit->contact.normal.z;
+        }
+        return checksum;
+    }, 100U);
+
     std::cout << "FootballSimCore layered diagnostic benchmark (not a performance gate)\\n"
               << "players=22 samples=5 world_calls_per_sample=500 possession_calls_per_sample=1000 perception_calls_per_sample=1000\\n"
               << "scenario=WorldStep free-flight against 22 translating capsules; no contacts expected\\n"
