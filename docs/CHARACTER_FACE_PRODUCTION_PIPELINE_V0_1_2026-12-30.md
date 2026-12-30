@@ -195,3 +195,47 @@ Each batch report must retain:
 
 Do not set pass-rate, near-duplicate or visual-diversity numeric thresholds until a representative artist-reviewed baseline exists. Establish the baseline first, then propose thresholds for owner approval.
 
+
+## 14. Review execution protocol and failure taxonomy
+
+A batch review must use the same capture protocol for every candidate so that apparent diversity is not caused by camera, pose, lighting or expression changes.
+
+### 14.1 Canonical capture set
+
+For each candidate, capture:
+- frontal, three-quarter-left, three-quarter-right and profile views;
+- neutral expression plus blink, gaze-left/right, jaw-open and brow movement;
+- neutral clay/material view and final skin/material view;
+- neutral review lighting, daylight and stadium lighting;
+- bald/neutral hair presentation and at least one compatible hairstyle; facial hair is a separate overlay review;
+- the same framing, focal length, head scale and background across candidates.
+
+The capture set is a review standard, not a final in-game camera or engine mandate.
+
+### 14.2 Failure taxonomy
+
+Record each failed candidate against one primary category and any secondary categories:
+
+| Category | Examples | Required disposition |
+|---|---|---|
+| Structural anatomy | broken cranial envelope, jaw discontinuity, detached chin | reject parameter combination or return to sculpt author |
+| Feature placement | orbital drift, nose/mouth misalignment, cheek-eye intersection | reject with parameter dependency trace |
+| Deformation | blink clipping, lip separation, jaw collapse, gaze intersection | reject morph combination; revise compatibility constraints |
+| Surface/material | waxy skin, excessive specular, pore noise, tone inconsistency | material iteration; do not hide structural defects |
+| Modular compatibility | hairline gap, facial-hair clipping, scalp intersection | reject affected module/archetype pairing |
+| Identity/variation | near-duplicate outputs, accidental extreme asymmetry | flag for artist review; do not auto-approve by seed count |
+| LOD/presentation | silhouette pop, loss of eye/nose/jaw cues | record distance/LOD and defer numeric budget until target profile |
+
+### 14.3 Candidate disposition record
+
+Every reviewed candidate receives exactly one disposition:
+- `ACCEPT_FOR_NEXT_REVIEW`: passes the current gate but is not a production asset.
+- `REVISE`: potentially valid after a named sculpt, parameter, morph or material correction.
+- `REJECT`: violates a structural, rights, provenance or compatibility rule.
+- `HOLD_FOR_EVIDENCE`: cannot be judged because required views, provenance or target-platform evidence is missing.
+
+The record must include candidate ID, generator/archetype revision, seed, resolved parameters, morph set, reviewer, failed categories, correction owner and next review revision. No candidate advances by default when evidence is missing.
+
+### 14.4 Diversity review without demographic inference
+
+Reviewers should compare measurable geometric variation and visual similarity, not assign ethnicity, nationality or demographic labels from generated geometry. Archetype names are production geometry groupings only. The system must not encode Player DNA, ability, nationality or real-person identity into face-generation parameters.
