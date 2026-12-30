@@ -8935,3 +8935,38 @@ After §319 was committed to main at f4d0cd425ed9335fdc3af7157819402b12b8bbfa an
 - Post-merge workflow `52698472773` for PR #223 was still in progress at this check; no post-merge run was yet returned for PR #224. Do not claim either post-merge workflow has passed until confirmed.
 - Main Master Handoff is updated through §332; fetch-back verification is required after this commit.
 - Unreal Engine remains absolute HOLD; Career remains DEFERRED.
+
+
+## 333. Character visual bible carried forward; Season Card motif phase opened (2026-12-30)
+
+### 333.1 Character Visual Production — PR #225
+
+- PR #225, `docs(character): add approved hybrid visual direction and bible`, merged at `a7929ddacce5c76472ba9c0374c664cbc919639c`.
+- Exact-head workflow `52698673160` completed successfully on the artwork/design validator job.
+- Main now includes the approved Hybrid Character Visual Direction and Character Visual Bible v0.1. The direction is scan-independent: artist-authored base sculpts, bounded procedural face variation, scalable quality tiers, modular hair/kit/body and explicit rights/provenance.
+- No specific production model, numerical triangle/texture/frame-time budget, final rig, facial asset or Unreal integration is approved by these documents.
+
+### 333.2 Season Card Design — PR #226
+
+- Opened PR #226, `docs(season-card): define family motifs and safe-area review`, branch `docs/season-card-family-motifs-safe-area-20261230`, exact head `2926d224c4dac3ebcb2eb178e251ad5b4a7d8079`.
+- The new v0.1 contract defines nine family-specific internal motif grammars, paired SS 26/27 and SS 27/28 signature deltas, shared semantic information zones, non-rectangular contour rules, safe-area review and full-card/tile/thumbnail/localization gates.
+- This is a working design spec only. It does not replace the generic motif strokes in the SVG yet and does not constitute final visual acceptance. Workflow `52698782655` was in progress at this check.
+
+### 333.3 AI & Difficulty / Simulation Core
+
+- PR #224 remains merged at `5d29eaa5e206112dd7a9bfc6b5d5a60c434e62bd`; its exact-head workflow `52698086567` passed GCC, Clang and MSVC.
+- PR #224 post-merge C++ workflow `52698510815`: GCC and Clang PASS; Windows/MSVC was still in progress at this check.
+- PR #222 remains merged at `4531991d5e87bf22db753053067dbdf4c8c68c20`; exact-head GCC/Clang/MSVC CI passed.
+- The next AI implementation must consume belief age in a defined, testable policy, then extend candidate generation toward Carry/Shoot, legal command translation, coordination and scenario harnesses. Do not insert AI directly into MatchRuntime, which currently consumes MatchPlayerCommand.
+
+### 333.4 Character/Artwork CI reconciliation
+
+- PR #223 remains merged at `f94ac3a04ef314def6b3978693d26a33dcf5f03b`. Exact-head face/silhouette/artwork workflow `52698351529` passed all steps; post-merge artwork workflow `52698472773` also passed.
+- PR #225's exact-head design validator workflow `52698673160` passed.
+- The previous face test path failure and no-job workflow attempts are superseded by the passing exact-head workflow; retain the failure history as diagnostic evidence, not as current status.
+
+### 333.5 Project Integration
+
+- Stale PR #206, #209, #210, #212 and #213 were closed as superseded. Their current decisions/specifications are carried by merged runtime, character and Season Card documents; none of these old PRs was merged.
+- Mainline Master Handoff is updated through §333; fetch-back verification is required after this commit.
+- Keep five workstreams active. Unreal Engine remains absolute HOLD; Career remains DEFERRED.
