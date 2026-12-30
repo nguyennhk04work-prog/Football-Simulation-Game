@@ -41,6 +41,9 @@ def validate_scenario(data: dict) -> list[str]:
         if forbidden:
             errors.append(f"actor_inputs[{index}] leaks hidden state: {sorted(forbidden)}")
 
+    # Exclusive press ownership is a per-frame, per-team invariant. A target
+    # may legitimately be pressed again in a later frame after the previous
+    # assignment has been reevaluated or released.
     seen_press_targets = set()
     last_frame = -1
     # Per (actor, entity) memory continuity. Older traces without these optional
@@ -59,12 +62,25 @@ def validate_scenario(data: dict) -> list[str]:
                 errors.append(f"events[{index}] confidence must be finite in [0,1]")
         if event.get("intent") == "PRESS":
             target = event.get("target_entity_id")
+            team_id = event.get("team_id")
+            frame_id = event.get("frame_index", 0)
             if target is None:
                 errors.append(f"events[{index}] PRESS has no target")
-            elif target in seen_press_targets:
-                errors.append(f"events[{index}] duplicates exclusive PRESS target {target}")
+            elif team_id is not None and (
+                not isinstance(team_id, int) or isinstance(team_id, bool) or team_id not in (0, 1)
+            ):
+                errors.append(f"events[{index}] PRESS has invalid team_id")
             else:
-                seen_press_targets.add(target)
+                # Older traces omit frame_index/team_id; they retain the
+                # original single-frame, single-team duplicate check.
+                assignment_key = (frame_id, team_id, target)
+                if assignment_key in seen_press_targets:
+                    errors.append(
+                        f"events[{index}] duplicates exclusive PRESS target {target} "
+                        f"for team {team_id} at frame {frame_id}"
+                    )
+                else:
+                    seen_press_targets.add(assignment_key)
         if data["mode"] == "human_controlled_actor" and event.get("actor_control") == "human" and event.get("command_source") == "ai":
             errors.append(f"events[{index}] AI overrides human-owned actor")
 
