@@ -8808,3 +8808,14 @@ After §319 was committed to main at f4d0cd425ed9335fdc3af7157819402b12b8bbfa an
 - PR #217/#218/#219/#220 remain open. No stale CI or stale mergeability snapshot is sufficient for merge. Keep all exact-head and branch-base evidence separate.
 - Unreal remains HOLD; Career remains DEFERRED.
 - Fetch this §328 update back from main after commit and record the resulting blob.
+
+
+## 329. Latest branch heads and live CI state (2026-12-30)
+
+- PR #219 latest exact head `c3d2786c59a6628e4ef1c6c83a423bc7488ac815`; workflow `52693030828`: Ubuntu/Clang PASS, Ubuntu/GCC PASS, Windows/MSVC still in progress at this check. Prior head `e710804576a87706ec5f9265ecee121844ae4b43` had 3/3 PASS, but does not validate the new tests.
+- PR #220 latest exact head `a7a22c63f586a66c7da7e4cb6546ea5618620d4f`; workflow `52693239385`: Ubuntu/Clang PASS, Ubuntu/GCC PASS, Windows/MSVC still in progress at this check. Do not merge until MSVC completes and mergeability is refreshed.
+- PR #217 latest known branch commit `f1944ee09ca87a2830ed5f66f7b343668b602634` documents the new manifest validator/test invocation. No applicable workflow run was returned for this docs/design head. The validator and unit tests are not yet CI-integrated.
+- PR #218 latest known branch commit `d266b8bc6eff7c786c9aa8d1055af0026628efe8` fixes outer-contour selection in SVG QA; no applicable workflow run was returned for this design-only head.
+- PR #217/#218/#219/#220 remain open and unmerged. No mergeability recheck has been performed in this section; previous mergeability=false snapshots remain a reason not to merge.
+- Mainline Master Handoff is through §329 after fetch-back verification; record the resulting blob below.
+- Unreal HOLD and Career DEFERRED remain unchanged.
