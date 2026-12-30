@@ -77,7 +77,7 @@ void testTrajectoryQueryUsesCurvedPathAndFindsOutwardCrossing() {
     if (event) {
         near(event->timeFraction, 1.0 / 6.0,
              "curved trajectory selects the first outward full-clearance root");
-        near(event->ballCenterAtPlane.x, 50.0,
+        near(event->ballCenterAtFullCrossing.x, 50.11,
              "curved trajectory crossing lies on the goal plane");
     }
 }
@@ -90,7 +90,7 @@ void testTrajectoryQueryUsesVerticalAccelerationAtPlane() {
     segment.acceleration = {};
     const auto event = detectGoalCrossing(segment, 0.11, positiveGoal());
     expect(event.has_value(), "trajectory crossing evaluates the exact accelerated height");
-    if (event) near(event->ballCenterAtPlane.z, 0.5,
+    if (event) near(event->ballCenterAtFullCrossing.z, 0.445,
                     "goal-mouth height is evaluated at exact full-clearance time");
 }
 
