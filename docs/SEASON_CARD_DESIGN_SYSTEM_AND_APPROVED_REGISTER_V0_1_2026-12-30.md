@@ -171,6 +171,25 @@ These are exploration territories. Do not interpret this table as final assignme
 ### Review gate
 Before any silhouette family is frozen, compare at least three materially different non-rectangular contours in monochrome, then test the strongest two with the same fictional player data and the same base palette. Record thumbnail recognition, portrait area, name/OVR legibility, edge robustness and grid alignment. Final selection requires Project Owner approval.
 
+## 4D. First non-rectangular silhouette concept review — 2026-12-30
+
+A six-family concept board was generated to test whether silhouette differentiation reads independently of the card's surface treatment. The board uses one fictional sample player and repeated identity fields to isolate shape differences.
+
+| Concept | Shape read | Initial assessment |
+|---|---|---|
+| Season Core | Crowned shield with clipped shoulders and a tapered lower point | Strong default identity; balanced portrait field and compact footprint |
+| Performance / TOTS | Extended winged crest with sharp upper and lower fins | Highest energy and immediate distinction; outer tips need thumbnail robustness testing |
+| POTM | Medal/award crest with crown and laurel-like side framing | Clear award language; ensure ornament does not crowd portrait/name |
+| Continental | Broad cup-inspired shoulders and inward-curving sides | Distinct tournament cue; side curvature must not reduce text-safe width |
+| Heritage / Icon | Arched frame with stepped shoulders and laurel base | Strong prestige/historical signal; simplify detail for collection-size use |
+| Event / Special | Asymmetric split-wing contour with diagonal extensions | Highly distinctive; most fragile silhouette and highest grid-alignment risk |
+
+**Review result:** all six concepts are visibly non-rectangular; the board demonstrates a useful range of contour families rather than six color-only variants. Season Core is the current strongest base candidate. Performance/TOTS and POTM are promising family treatments. Continental and Heritage need small-size ornament reduction. Event/Special should remain a limited-use option until edge robustness and collection-grid alignment are demonstrated.
+
+**Important caveat:** this is a concept exploration, not production artwork or final shape approval. The repeated portrait, 92 OVR, CM label and symbols are fictional placeholders. No real player identity, club/nation, rating, card rarity or gameplay value is being approved. The generated board is a visual discussion artifact; the canonical design rules remain this document.
+
+**Next validation:** redraw the strongest three contours as clean monochrome vector masks, compare at full/collection/thumbnail sizes, measure safe content area and test a common inventory grid. Only then recommend the final silhouette family mapping for owner approval.
+
 ## 5. Shared card anatomy — proposed layout zones
 
 - **A — Portrait / player identity:** portrait window with controlled crop, fallback silhouette and rights state.
