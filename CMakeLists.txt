@@ -334,3 +334,13 @@ target_compile_options(engine_adapter_contract_tests PRIVATE
     $<$<CXX_COMPILER_ID:MSVC>:/W4;/WX>
 )
 add_test(NAME engine_adapter_contract_tests COMMAND engine_adapter_contract_tests)
+
+add_executable(match_replay_integration_tests
+    Tests/FootballSimCore/MatchReplayIntegrationTests.cpp
+)
+target_link_libraries(match_replay_integration_tests PRIVATE football_sim_core)
+target_compile_options(match_replay_integration_tests PRIVATE
+    $<$<CXX_COMPILER_ID:GNU,Clang>:-Wall;-Wextra;-Wpedantic;-Werror>
+    $<$<CXX_COMPILER_ID:MSVC>:/W4;/WX>
+)
+add_test(NAME match_replay_integration_tests COMMAND match_replay_integration_tests)
