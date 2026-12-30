@@ -326,6 +326,16 @@ target_compile_options(goal_detection_tests PRIVATE
 )
 add_test(NAME goal_detection_tests COMMAND goal_detection_tests)
 
+add_executable(tactical_command_tests
+    Tests/FootballSimCore/TacticalCommandTests.cpp
+)
+target_link_libraries(tactical_command_tests PRIVATE football_sim_core)
+target_compile_options(tactical_command_tests PRIVATE
+    $<$<CXX_COMPILER_ID:GNU,Clang>:-Wall;-Wextra;-Wpedantic;-Werror>
+    $<$<CXX_COMPILER_ID:MSVC>:/W4;/WX>
+)
+add_test(NAME tactical_command_tests COMMAND tactical_command_tests)
+
 add_executable(match_session_pause_tests
     Tests/FootballSimCore/MatchSessionPauseTests.cpp
 )
