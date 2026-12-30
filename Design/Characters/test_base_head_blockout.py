@@ -95,6 +95,33 @@ class BaseHeadBlockoutMeshTests(unittest.TestCase):
                 self.assertAlmostEqual(left[1], right[1], places=10)
                 self.assertAlmostEqual(left[2], right[2], places=10)
 
+
+    @staticmethod
+    def signed_volume(vertices, faces):
+        volume = 0.0
+        for face in faces:
+            origin = vertices[face[0]]
+            for index in range(1, len(face) - 1):
+                b = vertices[face[index]]
+                c = vertices[face[index + 1]]
+                cross = (
+                    b[1] * c[2] - b[2] * c[1],
+                    b[2] * c[0] - b[0] * c[2],
+                    b[0] * c[1] - b[1] * c[0],
+                )
+                volume += (
+                    origin[0] * cross[0] +
+                    origin[1] * cross[1] +
+                    origin[2] * cross[2]
+                ) / 6.0
+        return volume
+
+    def test_base_and_integrated_head_meshes_have_outward_winding(self):
+        base_vertices, base_faces = build_head_mesh()
+        face_vertices, face_faces = build_integrated_face_surface_mesh()
+        self.assertGreater(self.signed_volume(base_vertices, base_faces), 0.0)
+        self.assertGreater(self.signed_volume(face_vertices, face_faces), 0.0)
+
     def test_rejects_non_monotonic_or_degenerate_profile(self):
         with self.assertRaises(ValueError):
             build_head_mesh(((0.0, 1.0, 1.0, 0.0), (0.0, 1.0, 1.0, 0.0),
