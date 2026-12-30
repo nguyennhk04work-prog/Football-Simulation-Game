@@ -16,6 +16,8 @@ class SeasonEditionRegisterTests(unittest.TestCase):
         self.assertEqual(validate_register(self.data), [])
         self.assertEqual(self.data["seasons"][0]["displayCode"], "SS06")
         self.assertEqual(self.data["seasons"][-1]["displayCode"], "SS26")
+        optional = {item["familyCode"] for item in self.data["optionalSeasonLinkFamilies"]}
+        self.assertIn("MGR_EVT", optional)
 
     def test_rejects_missing_middle_season(self):
         self.data["seasons"].pop(10)
