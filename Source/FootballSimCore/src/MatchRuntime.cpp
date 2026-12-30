@@ -162,6 +162,7 @@ MatchAdvanceResult advanceMatch(
     worldInput.players.reserve(result.state.players.size());
     WorldStepResult world{};
     world.players.reserve(result.state.players.size());
+    world.ballTrajectory.reserve(config.maxContactIterations + 1U);
 
     bool ballActionConsumed = false;
     while (result.state.accumulatedSeconds >= config.fixedStepSeconds &&
@@ -255,6 +256,10 @@ MatchAdvanceResult advanceMatch(
         for (auto event : world.events) {
             event.timeSeconds += stepStartTime;
             result.contactEvents.push_back(event);
+        }
+        for (auto segment : world.ballTrajectory) {
+            segment.startTimeSeconds += stepStartTime;
+            result.ballTrajectory.push_back(segment);
         }
 
         for (const auto& player : result.state.players) {
