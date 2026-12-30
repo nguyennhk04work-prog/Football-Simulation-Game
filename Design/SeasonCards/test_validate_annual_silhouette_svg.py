@@ -13,7 +13,7 @@ class AnnualSilhouetteValidationTests(unittest.TestCase):
     def test_missing_outer_contour_is_rejected(self):
         source = SVG.read_text(encoding="utf-8")
         import re
-        matches = list(re.finditer(r'<path\\b[^>]*fill="#17191c"[^>]*/>', source))
+        matches = list(re.finditer(r'<path\b[^>]*fill="#17191c"[^>]*/>', source))
         self.assertEqual(len(matches), 18)
         modified = source[:matches[-1].start()] + source[matches[-1].end():]
         with tempfile.TemporaryDirectory() as directory:
