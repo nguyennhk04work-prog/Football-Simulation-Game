@@ -1,7 +1,7 @@
 # DOC-110 — Artwork Discovery Quality and Human Review V3
 
-- **Version:** 1.0.0
-- **Status:** IMPLEMENTED CANDIDATE — CI RUN #51540413795 SUCCESS, 52/52 TESTS PASS; REAL-PHOTO BENCHMARK PENDING
+- **Version:** 1.1.0
+- **Status:** IMPLEMENTED CANDIDATE — semantic-first ranking correction added; exact-head CI pending; REAL-PHOTO BENCHMARK PENDING
 - **Depends on:** DOC-095, DOC-101, DOC-102, DOC-103, DOC-105.
 
 ## Purpose
@@ -34,3 +34,12 @@ The contact-sheet utility creates a local visual contact sheet and JSON manifest
 ## Benchmark boundary
 
 Unit tests validate deterministic scoring and contact-sheet behavior only. They do not establish image quality, player identity, moment correctness, or segmentation quality on real photographs. A real-photo benchmark must use a human-labelled sample set and measure false accepts, false rejects, mask edge defects, and review time before any quality claim.
+
+
+## Semantic-first ranking correction (2026-12-30)
+
+The ranker now exposes `signals.semanticPriority = min(subjectTextMatch, momentTextMatch)`. Both the reusable `rank_candidates` helper and the discovery staging path sort non-rejected candidates by semantic priority, then subject text match, moment text match, and only then the composite visual/technical score. This prevents resolution, aspect ratio, pose or lighting keyword bonuses from promoting a visually attractive photograph whose title/description poorly matches the requested player moment.
+
+This is still text-based triage. It does not authenticate the person, identify aliases, verify a match/event, or establish that the photograph depicts the correct historical moment. It may demote legitimate photographs whose provider metadata is sparse or uses alternate naming; human review remains mandatory. All results remain `candidate`.
+
+Regression coverage includes a high-resolution wrong-moment image versus a lower-resolution exact player/moment match, plus an end-to-end discovery staging test proving the semantic match is staged first.
