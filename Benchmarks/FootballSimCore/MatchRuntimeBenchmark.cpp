@@ -13,7 +13,7 @@ std::atomic<std::size_t> allocations{0U};
 std::atomic<std::size_t> bytes{0U};
 footballsim::MatchState makeState() {
     footballsim::MatchState state{};
-    state.ball = {99U, {{2.0, 0.0, 0.5}, 0.11}, {-8.0, 0.0, 0.0}, 1.0};
+    state.ball = {99U, {{0.5, 0.0, 0.5}, 0.11}, {-6.0, 0.0, 0.0}, 1.0};
     state.players.reserve(22U);
     for (std::uint64_t i = 0; i < 22U; ++i) {
         footballsim::MatchPlayerState player{};
@@ -57,15 +57,16 @@ int main() {
     for (std::uint64_t i = 0; i < 22U; ++i) {
         MatchPlayerCommand command{};
         command.playerId = i + 1U;
-        const double direction = i < 11U ? 1.0 : -1.0;
+        const double direction = i == 0U ? -1.0 : (i < 11U ? 1.0 : -1.0);
         command.movement.requestedAcceleration = {direction * 1.5, (i % 2U == 0U) ? 0.2 : -0.2};
         commands.push_back(command);
     }
     MatchRuntimeConfig config{};
-    config.maxSubstepsPerAdvance = 120U;
-    constexpr std::size_t callsPerSample = 30U;
+    config.maxSubstepsPerAdvance = 1U;
+    config.gravityAcceleration = 0.0;
+    constexpr std::size_t callsPerSample = 1000U;
     constexpr std::size_t sampleCount = 5U;
-    for (int i = 0; i < 5; ++i) (void)advanceMatch(initial, 2.0, commands, config);
+    for (int i = 0; i < 100; ++i) (void)advanceMatch(initial, 1.0 / 60.0, commands, config);
 
     std::array<double, sampleCount> allocationSamples{};
     std::array<double, sampleCount> byteSamples{};
@@ -79,7 +80,7 @@ int main() {
         std::size_t steps = 0U;
         const auto start = clock::now();
         for (std::size_t i = 0; i < callsPerSample; ++i) {
-            const auto result = advanceMatch(initial, 2.0, commands, config);
+            const auto result = advanceMatch(initial, 1.0 / 60.0, commands, config);
             steps += result.substepsExecuted;
             contactEventsTotal += result.contactEvents.size();
             trajectorySegmentsTotal += result.ballTrajectory.size();
@@ -99,7 +100,7 @@ int main() {
     std::sort(timeSamples.begin(), timeSamples.end());
     const auto median = sampleCount / 2U;
     std::cout << "MatchRuntime diagnostic benchmark (not a performance gate)\n"
-              << "players=22 fixed_hz=60 substeps_per_call=120 calls_per_sample="
+              << "players=22 commands=22 fixed_hz=60 substeps_per_call=1 calls_per_sample="
               << callsPerSample << " samples=" << sampleCount << '\n'
               << "allocations_per_call_median=" << allocationSamples[median] << '\n'
               << "bytes_per_call_median=" << byteSamples[median] << '\n'
