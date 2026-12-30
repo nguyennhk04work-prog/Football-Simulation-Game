@@ -9279,3 +9279,37 @@ After §319 was committed to main at f4d0cd425ed9335fdc3af7157819402b12b8bbfa an
 5. **Project Integration:** this handoff records §341; fetch-back verification must follow the update. PR #249 is merged; #250–#253 are the known open follow-up PRs at this point.
 
 - Unreal Engine remains absolute HOLD. Career remains DEFERRED. No gameplay defaults, Player DNA, OVR, physics, stamina or competitive-balance values changed.
+
+
+## 342. Match-like benchmark and facial topology contracts integrated (2026-12-30)
+
+### 342.1 PR #251 — benchmark matrix merged
+
+- PR #251 merged at `bd5b760a5007c545d5ca5b8d2fc99192a7c976e5`.
+- Exact-head artwork/contract workflow `52710112478` completed PASS. This is validation of the benchmark-plan document in the repository's contract validator, not execution of the future match-like benchmark workloads.
+- Contract defines sparse/dense 22-actor movement, contact, ball interaction, CCD and mixed match-slice workloads; paired correctness checks; allocations/bytes/median/p95; reproducibility and reporting. No new performance measurement or whole-match claim.
+
+### 342.2 PR #252 — facial topology contract merged
+
+- PR #252 merged at `d1a603387f663afa2589aecbbd65ab47b3f56f28`.
+- Exact-head artwork/contract workflow `52710118822` completed PASS. It validates repository contracts and current face/base-head metadata tests; it does not prove a production facial topology mesh or deformation candidate exists.
+- Contract covers eye/lid, brow, cheek/nasolabial, lips/mouth, nostrils, jaw/chin, ears and neck transitions; identity-vs-expression control separation; morph topology compatibility; automated mesh checks; and expression review.
+
+### 342.3 PR #250 and #253 status
+
+- PR #250 AI Scenario Harness Contract remains OPEN at head `f85a6a997cdc28c99144e8733b5cec8e39a048bc`. Its artwork validator run `52710110094` completed PASS. GitHub merge endpoint returned HTTP 409 (head branch modified); despite a transient merge-commit field in connector metadata, authoritative PR state remains open. Do not claim merged. Refresh head/base and retry only after confirming actual PR state.
+- PR #253 Season Card Thumbnail Acceptance remains OPEN at head `f507c936b9278911bac407298c6c22194315d711`, mergeable=true at latest metadata refresh. Exact-head artwork workflow `52710123709` completed PASS. A merge attempt was deliberately not made after main advanced; refresh exact head and base before any merge.
+
+### 342.4 Post-merge C++ validation for #249
+
+- Post-merge C++ workflow `52709912208` completed success on all three jobs: GCC, Clang and MSVC.
+
+### 342.5 Five-workstream status
+
+1. **Football AI & Difficulty:** #249 Carry/Shoot/Pass command adapter merged. #250 specifies paired AI-vs-AI and human-controlled-player scenario acceptance; actual scenario harness implementation, formation solver and calibrated behavioral thresholds remain outstanding.
+2. **Simulation Core & Performance:** #251 benchmark matrix merged. Existing sparse/dense CCD microbenchmarks remain the only measured results; match-like workload implementation and measurements remain outstanding.
+3. **Character Visual Production:** #252 facial topology contract merged. Existing deterministic base-head blockout and morph manifest foundations remain; actual deformation-ready facial loops/mesh and deformation evidence remain outstanding.
+4. **Season Card Design:** #253 thumbnail acceptance contract passes validation but remains open. SS06–SS26, 18 family catalogue scope is unchanged; actual multi-size render evidence and human visual acceptance remain outstanding.
+5. **Project Integration:** Master Handoff updated through §342; fetch-back verification required. Known open follow-up PRs are #250 and #253. #251/#252 are merged.
+
+- Unreal Engine remains absolute HOLD. Career remains DEFERRED. No gameplay defaults, Player DNA, OVR, physics, stamina or competitive-balance values changed.
