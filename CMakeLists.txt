@@ -377,3 +377,14 @@ target_compile_options(match_runtime_sustained_contact_replay_tests PRIVATE
 )
 add_test(NAME match_runtime_sustained_contact_replay_tests
     COMMAND match_runtime_sustained_contact_replay_tests)
+
+add_executable(football_ai_22_agent_human_control_integration_tests
+    Tests/FootballSimCore/FootballAi22AgentHumanControlIntegrationTests.cpp
+)
+target_link_libraries(football_ai_22_agent_human_control_integration_tests PRIVATE football_sim_core)
+target_compile_options(football_ai_22_agent_human_control_integration_tests PRIVATE
+    $<$<CXX_COMPILER_ID:GNU,Clang>:-Wall;-Wextra;-Wpedantic;-Werror>
+    $<$<CXX_COMPILER_ID:MSVC>:/W4;/WX>
+)
+add_test(NAME football_ai_22_agent_human_control_integration_tests
+    COMMAND football_ai_22_agent_human_control_integration_tests)
