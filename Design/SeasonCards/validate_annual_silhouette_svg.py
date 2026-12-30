@@ -26,6 +26,35 @@ def validate(path: Path) -> list[str]:
         errors.append("Every outer-contour path must have non-empty path geometry.")
     if len(set(contours)) != len(contours):
         errors.append("Every annual outer contour must have distinct path geometry.")
+
+    groups = [node for node in root.findall(".//" + SVG_NS + "g")
+              if "data-family" in node.attrib]
+    if len(groups) != 18:
+        errors.append(f"Expected 18 family/edition groups; found {len(groups)}.")
+    by_family = {}
+    for group in groups:
+        family = group.attrib.get("data-family", "")
+        edition = group.attrib.get("data-edition", "")
+        by_family.setdefault(family, {})[edition] = group
+        outer = [node for node in group.findall(SVG_NS + "path")
+                 if node.attrib.get("fill", "").lower() == OUTER_FILL]
+        motifs = [node for node in group.findall(SVG_NS + "path")
+                  if "family-motif" in node.attrib.get("class", "").split()]
+        if len(outer) != 1:
+            errors.append(f"{family}/{edition}: expected exactly one outer contour.")
+        if len(motifs) < 2:
+            errors.append(f"{family}/{edition}: expected at least two family-specific motif paths.")
+    if len(by_family) != 9:
+        errors.append(f"Expected nine distinct family motif systems; found {len(by_family)}.")
+    for family, editions in by_family.items():
+        if set(editions) != {"ss2627", "ss2728"}:
+            errors.append(f"{family}: must contain both SS 26/27 and SS 27/28 editions.")
+            continue
+        def motif_signature(group):
+            return tuple(node.attrib.get("d", "") for node in group.findall(SVG_NS + "path")
+                         if "family-motif" in node.attrib.get("class", "").split())
+        if motif_signature(editions["ss2627"]) == motif_signature(editions["ss2728"]):
+            errors.append(f"{family}: annual motif geometry must differ between editions.")
     labels = [node.text or "" for node in root.findall(".//" + SVG_NS + "text")]
     for family in ("SEASON CORE","TOTS / PERFORMANCE","POTM","CONTINENTAL CUP",
                    "HERITAGE / ICON","EVENT / SPECIAL","NATIONAL TEAM",
@@ -43,7 +72,7 @@ def main() -> int:
     if errors:
         print("\n".join(errors), file=sys.stderr)
         return 1
-    print("Annual Season Card SVG structural QA: PASS (18 distinct editable outer contours)")
+    print("Annual Season Card SVG structural QA: PASS (18 distinct contours, nine paired family-specific motif systems)")
     return 0
 
 if __name__ == "__main__":
