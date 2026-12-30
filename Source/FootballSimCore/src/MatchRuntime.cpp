@@ -257,9 +257,22 @@ MatchAdvanceResult advanceMatch(
             event.timeSeconds += stepStartTime;
             result.contactEvents.push_back(event);
         }
-        for (auto segment : world.ballTrajectory) {
-            segment.startTimeSeconds += stepStartTime;
-            result.ballTrajectory.push_back(segment);
+        for (const auto& segment : world.ballTrajectory) {
+            for (const auto& goal : config.goals) {
+                const auto crossing = detectGoalCrossing(segment, result.state.ball.sphere.radius, goal);
+                if (!crossing) continue;
+                const double eventTime = stepStartTime + segment.startTimeSeconds +
+                    crossing->timeFraction * segment.durationSeconds;
+                const bool duplicateBoundaryEvent = !result.goalCrossings.empty() &&
+                    result.goalCrossings.back().crossing.goalId == crossing->goalId &&
+                    result.goalCrossings.back().timeSeconds == eventTime;
+                if (!duplicateBoundaryEvent) {
+                    result.goalCrossings.push_back({eventTime, *crossing});
+                }
+            }
+            auto matchSegment = segment;
+            matchSegment.startTimeSeconds += stepStartTime;
+            result.ballTrajectory.push_back(matchSegment);
         }
 
         for (const auto& player : result.state.players) {
