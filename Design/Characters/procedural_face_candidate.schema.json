@@ -1,0 +1,105 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://pitch-legends.invalid/schemas/procedural-face-candidate-v0.1.json",
+  "title": "Procedural Face Candidate v0.1",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "candidateId",
+    "generatorVersion",
+    "baseMeshRevision",
+    "topologyRevision",
+    "archetypeId",
+    "seed",
+    "constraintModelRevision",
+    "morphTargetSetRevision",
+    "materialSetRevision",
+    "parameterVector",
+    "disposition"
+  ],
+  "properties": {
+    "candidateId": { "type": "string", "minLength": 1 },
+    "generatorVersion": { "type": "string", "minLength": 1 },
+    "baseMeshRevision": { "type": "string", "minLength": 1 },
+    "topologyRevision": { "type": "string", "minLength": 1 },
+    "archetypeId": {
+      "type": "string",
+      "enum": ["balanced", "broad-lower-face", "long-midface", "compact-midface", "prominent-cheek-structure", "soft-contour"]
+    },
+    "seed": { "type": "integer", "minimum": 0 },
+    "constraintModelRevision": { "type": "string", "minLength": 1 },
+    "morphTargetSetRevision": { "type": "string", "minLength": 1 },
+    "materialSetRevision": { "type": "string", "minLength": 1 },
+    "hairModuleRevision": { "type": "string" },
+    "facialHairModuleRevision": { "type": "string" },
+    "parameterVector": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "cranialWidth", "cranialHeight", "foreheadSlope", "occipitalDepth",
+        "cheekProjection", "cheekWidth", "midfaceHeight", "zygomaticDefinition",
+        "jawWidth", "jawAngle", "chinWidth", "chinProjection", "chinHeight",
+        "browDepth", "browHeight", "eyeSpacing", "eyeSocketDepth", "upperLidVolume",
+        "lowerLidVolume", "bridgeWidth", "bridgeDepth", "noseLength", "tipProjection",
+        "alarWidth", "mouthWidth", "upperLipVolume", "lowerLipVolume", "philtrumLength",
+        "mouthProjection", "earSize", "earProtrusion", "earRotation", "poreScale",
+        "wrinkleIntensity", "roughnessVariation"
+      ],
+      "patternProperties": {},
+      "properties": {
+        "cranialWidth": { "$ref": "#/$defs/morphOffset" },
+        "cranialHeight": { "$ref": "#/$defs/morphOffset" },
+        "foreheadSlope": { "$ref": "#/$defs/morphOffset" },
+        "occipitalDepth": { "$ref": "#/$defs/morphOffset" },
+        "cheekProjection": { "$ref": "#/$defs/morphOffset" },
+        "cheekWidth": { "$ref": "#/$defs/morphOffset" },
+        "midfaceHeight": { "$ref": "#/$defs/morphOffset" },
+        "zygomaticDefinition": { "$ref": "#/$defs/morphOffset" },
+        "jawWidth": { "$ref": "#/$defs/morphOffset" },
+        "jawAngle": { "$ref": "#/$defs/morphOffset" },
+        "chinWidth": { "$ref": "#/$defs/morphOffset" },
+        "chinProjection": { "$ref": "#/$defs/morphOffset" },
+        "chinHeight": { "$ref": "#/$defs/morphOffset" },
+        "browDepth": { "$ref": "#/$defs/morphOffset" },
+        "browHeight": { "$ref": "#/$defs/morphOffset" },
+        "eyeSpacing": { "$ref": "#/$defs/morphOffset" },
+        "eyeSocketDepth": { "$ref": "#/$defs/morphOffset" },
+        "upperLidVolume": { "$ref": "#/$defs/morphOffset" },
+        "lowerLidVolume": { "$ref": "#/$defs/morphOffset" },
+        "bridgeWidth": { "$ref": "#/$defs/morphOffset" },
+        "bridgeDepth": { "$ref": "#/$defs/morphOffset" },
+        "noseLength": { "$ref": "#/$defs/morphOffset" },
+        "tipProjection": { "$ref": "#/$defs/morphOffset" },
+        "alarWidth": { "$ref": "#/$defs/morphOffset" },
+        "mouthWidth": { "$ref": "#/$defs/morphOffset" },
+        "upperLipVolume": { "$ref": "#/$defs/morphOffset" },
+        "lowerLipVolume": { "$ref": "#/$defs/morphOffset" },
+        "philtrumLength": { "$ref": "#/$defs/morphOffset" },
+        "mouthProjection": { "$ref": "#/$defs/morphOffset" },
+        "earSize": { "$ref": "#/$defs/morphOffset" },
+        "earProtrusion": { "$ref": "#/$defs/morphOffset" },
+        "earRotation": { "$ref": "#/$defs/morphOffset" },
+        "poreScale": { "$ref": "#/$defs/morphOffset" },
+        "wrinkleIntensity": { "$ref": "#/$defs/morphOffset" },
+        "roughnessVariation": { "$ref": "#/$defs/morphOffset" }
+      }
+    },
+    "disposition": {
+      "type": "string",
+      "enum": ["ACCEPT_FOR_NEXT_REVIEW", "REVISE", "REJECT", "HOLD_FOR_EVIDENCE"]
+    },
+    "provenance": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "referenceAssetIds": { "type": "array", "items": { "type": "string" } },
+        "rightsReviewId": { "type": "string" },
+        "reviewerId": { "type": "string" },
+        "reviewTimestamp": { "type": "string", "format": "date-time" }
+      }
+    }
+  },
+  "$defs": {
+    "morphOffset": { "type": "number", "minimum": -1.0, "maximum": 1.0 }
+  }
+}
