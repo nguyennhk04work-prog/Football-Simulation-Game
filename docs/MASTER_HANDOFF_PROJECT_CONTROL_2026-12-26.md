@@ -9313,3 +9313,23 @@ After §319 was committed to main at f4d0cd425ed9335fdc3af7157819402b12b8bbfa an
 5. **Project Integration:** Master Handoff updated through §342; fetch-back verification required. Known open follow-up PRs are #250 and #253. #251/#252 are merged.
 
 - Unreal Engine remains absolute HOLD. Career remains DEFERRED. No gameplay defaults, Player DNA, OVR, physics, stamina or competitive-balance values changed.
+
+
+## 343. Season Card thumbnail acceptance merged (2026-12-30)
+
+- PR #253 `docs(cards): define season card thumbnail acceptance matrix` merged successfully at `c52e80c8fe3c6033b7ddedcd44f60facf04fe521`, exact head `f507c936b9278911bac407298c6c22194315d711`.
+- Exact-head artwork validator workflow `52710123709` completed PASS, including annual silhouette structure, SS06–SS26 register, all 18 family checks, procedural face tests, base-face morph manifest tests, base-head blockout tests and artwork validator unit tests.
+- The merged contract requires portrait, collection tile, small thumbnail and monochrome evidence for the paired annual silhouettes. It does not claim visual review has occurred; all render/evidence cells remain NOT_REVIEWED until actual rendered outputs and human disposition are attached.
+- PR #250 remains OPEN. Latest refreshed PR metadata reports mergeable=false. A prior merge attempt returned HTTP 409; a merge_commit_sha surfaced transiently in connector metadata but PR state/merged_at still show open/null. Treat PR #250 as unmerged; refresh branch and base before retry. Its exact-head artwork validator workflow `52710110094` completed PASS.
+- PR #251 and #252 remain merged at `bd5b760a5007c545d5ca5b8d2fc99192a7c976e5` and `d1a603387f663afa2589aecbbd65ab47b3f56f28` respectively.
+- Post-merge PR #249 C++ workflow `52709912208` completed PASS on GCC, Clang and MSVC.
+
+### Five-workstream status after §343
+
+1. **Football AI & Difficulty:** #249 command translation merged. #250 scenario acceptance contract is validated but not merged; actual deterministic scenario runner and scenario behavior implementation remain outstanding.
+2. **Simulation Core & Performance:** #251 benchmark matrix merged. Implementation of match-like workloads and collection of measured p95/throughput/checksum evidence remain outstanding.
+3. **Character Visual Production:** #252 topology contract merged; existing base-head generator remains a blockout. Actual eyelid/lip loop topology and expression deformation candidates remain outstanding.
+4. **Season Card Design:** #253 thumbnail acceptance contract merged. SS06–SS26, 18-family catalogue scope remains unchanged. Actual rendered assets at four sizes, safe-area overlays and human readability review remain outstanding.
+5. **Project Integration:** Master Handoff updated through §343; fetch-back verification required. PR #250 is the known open follow-up from this batch.
+
+- Unreal Engine remains absolute HOLD. Career remains DEFERRED. No gameplay defaults, Player DNA, OVR, physics, stamina or competitive-balance values changed.
