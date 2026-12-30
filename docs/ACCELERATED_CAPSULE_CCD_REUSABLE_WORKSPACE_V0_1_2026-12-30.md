@@ -34,3 +34,20 @@ The exact-head C++ workflow `52699612649` (Ubuntu/GCC Release job `163095556375`
 - checksum `-339.9`.
 
 This is one GitHub Actions runner measurement, not a universal hardware baseline. It is included to make the optimization hypothesis falsifiable. Compare the reused-workspace result only from the same workflow family and keep the workload/checksum equivalent.
+
+
+## Exact-head paired measurement
+
+The exact-head C++ workflow `52700963300`, Ubuntu/GCC Release job `163099995582`, measured both variants in the same process, with the same deterministic 22-query geometry, five-sample median harness and warm-up:
+
+| Variant | Allocations / 22 queries | Bytes / 22 queries | Median ns / 22 queries | Checksum |
+|---|---:|---:|---:|---:|
+| Convenience overload (fresh local workspace per query) | 266 | 7,792 | 29,291.5 | -339.9 |
+| Caller-owned reusable workspace | 0 | 0 | 25,742.9 | -339.9 |
+
+Observed in this single CI run:
+- scalar/array allocations fell to zero after warm-up for the reusable-workspace workload;
+- measured median time was approximately 12.1% lower than the convenience workload;
+- matching checksums confirm both workloads produced the same aggregate hit/contact result for this fixture.
+
+This is a narrow microbenchmark result on one Ubuntu/GCC Release runner. It does not establish a whole-match improvement, does not count aligned allocations, and does not guarantee zero allocations for different geometry distributions or insufficiently warmed workspaces. Keep one workspace per worker/thread and continue profiling representative collision workloads.
