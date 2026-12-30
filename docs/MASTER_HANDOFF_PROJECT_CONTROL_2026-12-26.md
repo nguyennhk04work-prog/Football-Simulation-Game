@@ -9081,3 +9081,43 @@ After §319 was committed to main at f4d0cd425ed9335fdc3af7157819402b12b8bbfa an
 - No open pull requests were returned at the pre-#242-merge open-PR reconciliation; PR #242 has since merged. Recheck the open list on the next integration pass.
 - Master Handoff is updated through §336; fetch-back verification is required after this commit.
 - Unreal Engine remains absolute HOLD; Career remains DEFERRED.
+
+
+## 337. Football command adapter merged; five-stream reconciliation (2026-12-30)
+
+### 337.1 Football AI & Difficulty — upstream command execution boundary
+
+- PR #243, `feat(ai): translate football candidates into MatchPlayerCommand`, merged at `58f3680f424ce76d566155ac7c8cefec7c94264e`.
+- Adds `FootballCommandAdapter` upstream of MatchRuntime:
+  - Support, Press, Cover and Recover map to caller-configured movement acceleration, desired heading and arrival/braking behavior.
+  - Heading-relative movement converts world target direction into local acceleration when the player's `MovementConfig` requires it.
+  - Pass requires a non-zero target entity and caller-supplied `BallFootActionInput` of type Pass. The adapter does not invent foot geometry, ball radius, strike impulse, pass speed or contact success.
+  - Movement intents reject ball-action payloads; Pass rejects Kick/Trap payloads.
+- Exact-head C++ workflow `52703832490` passed GCC, Clang and MSVC. Exact-head artwork/contract workflow `52703832541` passed.
+- The adapter's MatchRuntime integration test confirms a translated Support command is consumed by `advanceMatch` and moves the actor. This validates command translation, not good football decisions or full AI match acceptance.
+- The same upstream adapter can serve autonomous teams and AI teammates/opponents around a user-controlled player; user-input arbitration remains a higher-level responsibility.
+- Post-merge C++ workflow `52704215764` and artwork workflow `52704215737` were queued at this check.
+- Remaining AI gaps: Carry/Shoot candidates, coordination, calibrated difficulty behavior, referee/rules-aware legal action policy and scenario harnesses for AI-vs-AI plus user-controlled-player modes.
+
+### 337.2 Reconciled five-workstream status
+
+1. **Football AI & Difficulty:** shared DifficultyProfile and observer-limited pipeline; belief-age propagation and future receiver/opponent prediction in pass corridors; upstream command adapter merged. No calibrated interception probability or full-match acceptance yet.
+2. **Simulation Core & Performance:** reusable accelerated capsule CCD workspace merged and exact/post-merge GCC/Clang/MSVC passed. Paired warmed microbenchmark measured 266 allocations/7,792 bytes/29,291.5 ns versus 0/0/25,742.9 ns for 22 queries in one Ubuntu/GCC Release run (~12.1% lower median). No whole-match performance claim.
+3. **Character Visual Production:** Hybrid Visual Direction, face pipeline, anatomy/topology contract and strict base-face morph manifest validator merged. No production base-head mesh or face has passed visual/deformation review.
+4. **Season Card Design:** SS06–SS26 inclusive catalogue range and all 18 families registered; nine family-specific annual motif systems paired across SS26/27 and SS27/28; historical GitHub evidence trace recorded. Campaign data, exact boundaries, real rosters, rights and final artwork remain evidence/review gated.
+5. **Project Integration:** Master Handoff updated through §337; all previously opened implementation PRs are merged or superseded, and the open-PR search returned no open PRs before this Handoff commit. Fetch-back verification required after commit.
+
+### 337.3 Season family register — final classification
+
+- Eight season-scoped families: `CARD_SS`, `CARD_TOTS`, `CARD_POTM`, `CARD_UCL`, `CARD_UEL`, `CARD_UECL`, conditional `CARD_CLUB`, `MGR_SS`.
+- Four optional season-link families: `CARD_TOTY`, `CARD_NT`, `CARD_EVT`, `MGR_EVT`.
+- Three tournament-edition families: `CARD_EURO`, `CARD_WC`, `CARD_COPA`.
+- Three historical/career families: `CARD_IC`, `CARD_LEG`, `CARD_ICON`.
+- UECL campaign availability starts SS21 (2021/22); UEL/UEFA Cup naming continuity requires explicit historical alias policy. Catalogue range approval is not proof of campaign/content existence.
+
+### 337.4 Governance
+
+- Unreal Engine remains absolute HOLD: no engine builds, Play sessions, runtime tests, or UE project/source/config edits.
+- Career remains DEFERRED.
+- No gameplay defaults, Player DNA, OVR, physics, stamina or competitive balance values were changed by these workstreams.
+- Candidate art/manifest data remains non-canonical until source provenance, identity, rights, visual QA and release gates pass.
