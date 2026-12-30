@@ -9728,3 +9728,39 @@ After §319 was committed to main at f4d0cd425ed9335fdc3af7157819402b12b8bbfa an
 - Quality over PR count. Exact-head CI and post-merge CI are separate evidence.
 - No uncalibrated difficulty, DDA, gameplay defaults, physics or competitive-balance changes.
 - Career remains DEFERRED. Missing, Null, Unknown and Zero remain distinct.
+
+
+## 358. AI possession gating and MatchSession runtime proof; Tactical command foundation (2026-12-30)
+
+### 358.1 PR #302 — AI decision-domain correction
+- Merged at `b50cec9cf31c8c1eb9ee0d1ce4bbfbcec7944931`.
+- `FootballDecisionContext` now carries confirmed `hasPossession`; Pass candidates are emitted only for the confirmed possessor. Non-possessors retain Support and defensive options.
+- The first turnover scenario exposed a real failure mode: non-possessing agents could generate teammate Pass candidates, consume the bounded candidate budget and crowd out Press. This is now covered by explicit possession gating.
+- Added phase-specific observation-frame tests for build-up (Pass/Support and legal command translation), final-third Carry/Shoot gating, turnover Press/Cover and defensive Recover.
+- Exact-head GCC, Clang, MSVC and Artwork PASS. Post-merge C++ and Artwork PASS. This is decision-frame evidence, not full-match AI intelligence; human football review and sequential scenario harness remain required.
+
+### 358.2 PR #303 — MatchSession pause runtime integration proof
+- Merged at `2a82c62d9f43a0449c2b6d9d27cc6f629b61894b`.
+- Added a 22-player MatchRuntime integration test: one permitted tick advances; a pause request blocks the next MatchRuntime call; authoritative time, accumulator, ball position and all player positions remain unchanged while paused; resume permits exactly the next host-started tick.
+- Exact-head GCC, Clang, MSVC and Artwork PASS. Post-merge C++ and Artwork PASS.
+- This proves the host-side tick-gate usage pattern. The controller remains single-authority-thread; platform/network requests must be marshalled to the authority. Replay pause and settings remain separate systems.
+
+### 358.3 PR #304 — Tactical Quick Command arbitration (open)
+- Added typed temporary intents and semantic channels: DefensivePressure, TeamShape, AttackingWidth, PossessionTempo and GameManagement.
+- Different channels may coexist. Same-channel conflicts resolve HumanManager over ManagerAutomation, then monotonic sequence, then stable request-ID tie-break.
+- Requests have explicit issued and exclusive expiry ticks; future/expired windows, duplicate identities, invalid teams/enums and malformed windows are rejected with per-request status.
+- Resolver is pure and does not mutate MatchRuntime, formation, roster assignments or player commands. It is not yet connected to AI execution, free-kick/corner logic or player-role assignment.
+- Exact-head GCC and Clang PASS; Artwork PASS. MSVC is being rerun after a transient Windows vcpkg applocal file-lock failure in the first attempt; do not merge until the rerun and all exact-head checks conclude PASS.
+
+### 358.4 Other active workstreams
+- Simulation: PR #296 corrected 21-sample median/nearest-rank p95 reporting; diagnostic baseline remains 14 allocations and 22,504 bytes per MatchRuntime call on one GCC runner. Next: profile allocation sources before optimization.
+- Character: current 2,370-vertex connected surface-relief blockout is still not eyelid/lip/nasal production topology. No superficial topology PR; require continuous authored loops and deformation evidence.
+- Season Card: PR #299 validator verifies actual raster file existence, SHA-256 and safe evidence paths for reviewed/rejected slots. 72 slots remain NOT_REVIEWED; raster production and human review remain open.
+- Project Integration: portable scale/coordinate contracts remain; Gate A CLOSED, Gate B NOT_RUN, Unreal Engine 5.9 HOLD.
+- Tactical assignments/set pieces remain dependent on authoritative roster availability and referee/restart lifecycle; quick-command arbitration does not satisfy those systems.
+- Game Experience settings, persistence/migration and replay controls remain separate follow-up work; pause is not a complete menu/settings system.
+
+### 358.5 Global constraints
+- No full-match AI, FPS, production character or card-art quality claims from partial tests.
+- No numeric difficulty presets, DDA, gameplay defaults, uncalibrated tactical weights or balance changes.
+- Career DEFERRED. UE 5.9 HOLD. Missing ≠ Null ≠ Unknown ≠ Zero.
