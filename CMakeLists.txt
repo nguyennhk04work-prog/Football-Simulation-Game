@@ -30,6 +30,7 @@ add_library(football_sim_core
     Source/FootballSimCore/src/PresentationSnapshot.cpp
     Source/FootballSimCore/src/EngineAdapterContract.cpp
     Source/FootballSimCore/src/MatchSessionPause.cpp
+    Source/FootballSimCore/src/TacticalCommand.cpp
 )
 target_include_directories(football_sim_core PUBLIC
     Source/FootballSimCore/include
