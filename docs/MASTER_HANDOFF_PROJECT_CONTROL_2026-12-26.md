@@ -9402,7 +9402,7 @@ After §319 was committed to main at f4d0cd425ed9335fdc3af7157819402b12b8bbfa an
 - Exact-head artwork validation checks `52712937125` and `52712956452` completed PASS. No gameplay/runtime data changed.
 
 ### 346.3 PR #259 — Paired live AI pipeline integration tests merged
-- PR #259 merged at `3bb71c1d2f7bcfec8e56db80acf64a3ff8bc0c5f`; exact head `4fa0077d5f0bb4fdca3a7786acfd5bf63f8cc8cc).
+- PR #259 merged at `3bb71c1d2f7bcfec8e56db80acf64a3ff8bc0c5f`; exact head `4fa0077d5f0bb4fdca3a7786acfd5bf63f8cc8cc`.
 - Exact-head C++ workflow `52713245018`: GCC, Clang and MSVC jobs PASS; GCC/Clang CTest and MSVC tests PASS. Exact-head artwork validation `52713245009` PASS.
 - Adds `Tests/FootballSimCore/FootballAiPipelineIntegrationTests.cpp`, registered in CMake. It executes the real PerceptionSensor -> PerceptionMemory -> EntityPredictor -> FootballDecision -> TeamCoordination -> FootballCommandAdapter -> MatchRuntime path in paired autonomous and human-controlled-actor scenarios, checks deterministic results, confidence preservation, coordination output and AI teammate activity.
 - Scope limitation: this is a deterministic scripted integration scenario with two actively controlled actors and a 22-player MatchRuntime roster, not a complete 22-agent tactical match generator, not full scenario coverage, and not evidence of human-like intelligence. Further scenario generation, occlusion/scan cadence variation, formation behavior and behavioral metrics remain outstanding.
