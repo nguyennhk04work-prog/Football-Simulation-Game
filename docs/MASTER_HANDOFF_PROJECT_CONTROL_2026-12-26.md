@@ -9388,3 +9388,31 @@ After §319 was committed to main at f4d0cd425ed9335fdc3af7157819402b12b8bbfa an
 - PR #257 merge `b65eda4af19079d2a66d8def4b9e365d3583a4c5`: post-merge utility workflow `52711911835` all four jobs PASS; artwork validator `52711911837` PASS, including SS06–SS26 register, annual silhouettes, face manifest and base-head tests.
 - PR #250 remains OPEN and mergeable=false on stale base SHA `583920dc010100493a1a3c3fd2b2adfc00b2bb22`; do not infer merge from its transient merge_commit_sha metadata. It is superseded in implementation coverage by #254's trace runner but its contract may still be useful; refresh/sync before any decision to merge or close.
 - Main handoff is now through §345. No claim that AI behavior is human-like, match-like benchmark measurements exist, facial topology is production-ready, or Season Card renders have been visually accepted.
+
+
+## 346. AI paired live pipeline integration and repository design-tree consolidation (2026-12-30)
+
+### 346.1 PR #250 — AI Scenario Harness Contract merged
+- PR #250 merged at `cecfda210e9f99dabe827b7cc7329f5fa7d15cb9`; expected head `f85a6a997cdc28c99144c8733b5cec8e39a048bc`.
+- The contract remains an acceptance specification for observer-limited paired AI-vs-AI and human-controlled-actor modes. It does not itself prove football intelligence or calibrated difficulty behavior.
+
+### 346.2 PR #258 — Design directory case consolidation merged
+- PR #258 merged at `e483a84362124147264310ba30888a5b7ce1ba2c`.
+- Recursive tree audit found exactly one file in lowercase `design/`: `design/card_seasons/card_design_tokens.v1.json`. It was moved byte-for-byte to `Design/SeasonCards/card_design_tokens.v1.json`; the lowercase tree is removed.
+- Exact-head artwork validation checks `52712937125` and `52712956452` completed PASS. No gameplay/runtime data changed.
+
+### 346.3 PR #259 — Paired live AI pipeline integration tests merged
+- PR #259 merged at `3bb71c1d2f7bcfec8e56db80acf64a3ff8bc0c5f`; exact head `4fa0077d5f0bb4fdca3a7786acfd5bf63f8cc8cc`.
+- Exact-head C++ workflow `52713245018`: GCC, Clang and MSVC jobs PASS; GCC/Clang CTest and MSVC tests PASS. Exact-head artwork validation `52713245009` PASS.
+- Adds `Tests/FootballSimCore/FootballAiPipelineIntegrationTests.cpp`, registered in CMake. It executes the real PerceptionSensor -> PerceptionMemory -> EntityPredictor -> FootballDecision -> TeamCoordination -> FootballCommandAdapter -> MatchRuntime path in paired autonomous and human-controlled-actor scenarios, checks deterministic results, confidence preservation, coordination output and AI teammate activity.
+- Scope limitation: this is a deterministic scripted integration scenario with two actively controlled actors and a 22-player MatchRuntime roster, not a complete 22-agent tactical match generator, not full scenario coverage, and not evidence of human-like intelligence. Further scenario generation, occlusion/scan cadence variation, formation behavior and behavioral metrics remain outstanding.
+- Post-merge workflows on main: C++ run `52713690850` and artwork validation run `52713690990` were in progress at the time of this handoff update; reconcile their final outcomes before declaring post-merge CI complete.
+
+### 346.4 Five-workstream status and immediate follow-up
+1. **Football AI & Difficulty:** live paired pipeline now has one integration test through MatchRuntime. Next: generate multi-actor deterministic scenario sets, include scan/occlusion and stale-belief variation, record behavioral metrics (support spacing, pass quality, press/cover assignment, idle duration), then compare the same scenarios across all eight profiles without inventing numeric thresholds.
+2. **Simulation Core & Performance:** existing 22-player MatchRuntime benchmark advances 120 fixed steps but starts the ball far from players and sends no commands. This is not a mixed contact workload. Upgrade the benchmark to use 22 explicit movement commands, controlled ball/player proximity, contacts, trajectory and possession outputs, paired checksums and median/p95/allocation reporting before making full-match performance claims.
+3. **Character Visual Production:** base head remains a loft blockout with separate proxy volumes; facial loop patches remain disconnected and held. Next: produce a connected head topology candidate with eye/lid and mouth loops, verify manifold edge flow and deformation behavior outside Unreal; do not claim production acceptance yet.
+4. **Season Card Design:** lowercase token file is now consolidated under `Design/SeasonCards/`. Existing 18 family-edition rows × four evidence sizes remain NOT_REVIEWED. Next: actual rendered family-edition card-face candidates, safe-area checks and small-size/monochrome review; keep non-rectangular silhouettes and annual signatures distinct.
+5. **Project Integration:** #250, #258 and #259 merged. Continue design-tree path/reference audit and prepare the engine-agnostic adapter boundary; Unreal Engine 5.9 remains HOLD and no UE build/project/runtime work is authorized.
+
+- No gameplay defaults, DifficultyProfile numeric presets, Player DNA, OVR, physics, stamina or competitive-balance values were changed. Career remains DEFERRED.
