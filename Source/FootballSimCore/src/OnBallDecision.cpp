@@ -60,7 +60,7 @@ std::vector<FootballActionCandidate> generateOnBallCandidates(
 
     const auto& policy = profile.policy();
     const EntityPredictor predictor(profile);
-    const double goalDistance = distance(context.actor.position, context.opponentGoalPosition);
+    const double goalDistance = distance(context.ballPosition, context.opponentGoalPosition);
     const Vec2 perpendicular{-context.attackDirection.y, context.attackDirection.x};
 
     const EntityBelief* nearestPressure = nullptr;
@@ -112,7 +112,7 @@ std::vector<FootballActionCandidate> generateOnBallCandidates(
         0.50 + 0.20 * policy.tacticalQuality + 0.15 * policy.decisionQuality -
             0.20 * pressureFactor, 0.0, 1.0);
     candidates.push_back({FootballIntentType::Carry, 0U, carryTarget, 1.0,
-                          carryScore, pressureFactor, 0.0});
+                          carryScore, 0.0, 0.0});
 
     if (goalDistance > 1e-9 && goalDistance <= config.maximumShotDistance) {
         const double shotTravelTime = goalDistance / config.estimatedShotSpeed;
