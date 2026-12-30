@@ -8857,3 +8857,43 @@ After §319 was committed to main at f4d0cd425ed9335fdc3af7157819402b12b8bbfa an
 - Mainline Master Handoff is updated through §330. Fetch this section back from main and record the resulting blob after commit.
 - Keep all five streams active in parallel. Distinguish design, implementation, test/CI, runtime and acceptance evidence; never transfer CI success from an earlier head to a later commit.
 - Unreal Engine remains absolute HOLD; Career remains DEFERRED.
+
+
+## 331. Follow-on implementation and exact CI reconciliation (2026-12-30)
+
+### 331.1 Football AI & Difficulty — PR #224
+
+- Created PR #224, `feat(ai): expose belief age in entity prediction`, branch `feat/ai-belief-age-aware-prediction-20261230`, exact head `49848ceed98cd828f613af6a2cc05b81946debc8`.
+- Adds a time-aware EntityPredictor overload that reports `beliefAgeSeconds`, rejects evaluation time earlier than the last observation and prevents a stale belief from being labelled currently observed. The existing two-argument overload remains source-compatible.
+- Confidence is carried through unchanged because PerceptionMemory already applies configured confidence decay. The predictor does not double-decay confidence, consult hidden state or change the profile-bounded constant-velocity model.
+- Workflow `52698086567`: GCC and Clang PASS; Windows/MSVC was still in progress at this check. No merge until exact-head MSVC passes and mergeability/checks are refreshed.
+- This creates an age signal for future decision scoring; it does not yet make pass/press/cover scoring age-aware and does not constitute AI-vs-AI or user-controlled-player acceptance.
+
+### 331.2 Simulation Core & Performance — PR #222
+
+- PR #222, `perf: add capsule sweep and contact query diagnostics`, merged at `4531991d5e87bf22db753053067dbdf4c8c68c20`.
+- Exact-head workflow `52697811998` completed successfully on Ubuntu/GCC, Ubuntu/Clang and Windows/MSVC.
+- The benchmark adds warmed deterministic 22-player sphere-vs-capsule linear-sweep and sphere-capsule overlap/contact workloads with checksums and the existing allocation/bytes/time reporting.
+- These are diagnostic microbenchmarks only. They do not measure the full accelerated constant-acceleration CCD path, collision-heavy whole-match behavior or establish a performance improvement. Next work must isolate the accelerated CCD path and record repeatable baseline distributions before optimization.
+
+### 331.3 Character Visual Production — PR #223
+
+- Replaced stale PR #217 with PR #223 on the current mainline. PR #223 adds the procedural face candidate JSON Schema, CLI validator, four manifest tests, face parameter contract and production-pipeline documentation; the existing artwork workflow is extended to run face validation alongside Season Card silhouette and artwork checks.
+- Exact head after correcting a failing test fixture path: `24feb48f53d3988182c7dacecbeb3f5bd2ebe00c`.
+- Earlier workflow `52698211537` did execute jobs and confirmed Season Card SVG QA passed plus three face tests passed, but `test_valid_manifest` failed because the test pointed to `Design/procedural_face_candidate.schema.json` instead of `Design/Characters/procedural_face_candidate.schema.json`.
+- Corrected the schema fixture path. New workflow `52698351529` was in progress at this check. Do not call the validator CI passed until this exact-head run finishes successfully.
+- Schema validation covers candidate manifest fields and normalized morph offsets only. It does not create or approve base sculpts, mesh topology, morph deformation, rigging, materials, LOD or production faces. Unreal remains HOLD.
+
+### 331.4 Season Card Design
+
+- PR #218 remains merged at `38f20973d7bccf84eae63f77bac42a0b1a344f93`; its structural CI `52694952257` passed.
+- The 18 outer silhouettes across nine families are non-rectangular and the paired annual contour geometries are distinct. Internal motif strokes on the exploration board are still generic scaffolding, not final family-specific design.
+- Next design increment: replace generic guide strokes with family-specific motif systems; overlay portrait/data safe zones; review full-card, collection-tile and thumbnail sizes; document localization, grid and rights checks. No final card art is accepted yet.
+
+### 331.5 Project Integration
+
+- PR #219 post-merge workflow `52697562708` completed successfully on GCC, Clang and MSVC.
+- PR #220 and PR #217 were closed as superseded by current-mainline replacements #222 and #223 respectively; neither was merged.
+- PR #222 is merged. PR #223 and #224 remain open pending exact-head CI completion and mergeability/check reconciliation.
+- Main Master Handoff is updated through §331; fetch-back verification is required after this commit.
+- Keep all five workstreams active in parallel. Unreal HOLD and Career DEFERRED remain unchanged.
