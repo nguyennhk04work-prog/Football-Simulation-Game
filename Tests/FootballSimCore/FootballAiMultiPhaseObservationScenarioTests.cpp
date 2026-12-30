@@ -98,7 +98,7 @@ void buildUpFrameFindsAReachablePassOptionAndSupportIntent() {
     const auto beliefs = observeActor(positions, 1U, 0.1, memory);
     const FootballDecisionContext context{
         {1U, 0U, positions[0]}, {42.0, 34.0}, {0.0, 34.0},
-        {1.0, 0.0}, 0.1
+        {1.0, 0.0}, 0.1, true
     };
     const FootballCandidateConfig config{
         0.2, 2.0, 45.0, 18.0, 8.0, 7.0, 4.0, 28.0, 1.5, 20.0
@@ -169,12 +169,10 @@ void turnoverFrameProducesPressureAndCoverCandidatesFromCurrentBeliefs() {
     const auto beliefs = observeActor(positions, 12U, 0.3, memory);
     const FootballDecisionContext context{
         {12U, 1U, positions[11]}, {80.0, 34.0}, {105.0, 34.0},
-        {-1.0, 0.0}, 0.3
+        {-1.0, 0.0}, 0.3, false
     };
-    // Keep teammate passing options outside this defensive fixture's range so
-    // the profile's bounded candidate budget cannot hide the pressing option.
     const FootballCandidateConfig config{
-        0.2, 2.0, 10.0, 18.0, 8.0, 7.0, 4.0, 28.0, 1.5, 20.0
+        0.2, 2.0, 45.0, 18.0, 8.0, 7.0, 4.0, 28.0, 1.5, 20.0
     };
     const auto candidates = generateFootballActionCandidates(
         profile, context, beliefs, config);
@@ -195,7 +193,7 @@ void defensiveRecoveryFrameProducesARecoveryIntent() {
     const auto beliefs = observeActor(positions, 14U, 0.4, memory);
     const FootballDecisionContext context{
         {14U, 1U, positions[13]}, {85.0, 34.0}, {105.0, 34.0},
-        {-1.0, 0.0}, 0.4
+        {-1.0, 0.0}, 0.4, false
     };
     const FootballCandidateConfig config{
         0.2, 2.0, 45.0, 18.0, 8.0, 7.0, 4.0, 28.0, 1.5, 20.0
