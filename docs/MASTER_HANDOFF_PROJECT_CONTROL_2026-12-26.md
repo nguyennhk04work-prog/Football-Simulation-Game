@@ -8593,3 +8593,49 @@ After §319 was committed to main at f4d0cd425ed9335fdc3af7157819402b12b8bbfa an
 - No eight-level numeric presets or default difficulty were introduced because calibration evidence and owner approval are not available. No Player DNA/stat boosts, stamina/physics/rules changes, omniscient perception, rubber-banding or Unreal integration were added. MatchRuntime remains authoritative and consumes MatchPlayerCommand; tactical AI remains upstream.
 - Prediction, decision, tactical, coordination and adaptation dimensions are presently validated configuration fields, not fully integrated football behavior. The next AI increments must consume legal EntityBelief data to implement bounded prediction, candidate generation (support/run/pass/press/cover), decision/action selection and team coordination. Test both AI-vs-AI and user-controls-one-player modes with deterministic scenario logs; do not claim complete intelligence from the profile/scheduler foundation.
 - Unreal technical HOLD remains absolute; Career remains DEFERRED. Merge does not establish Unreal integration, gameplay calibration, full AI quality or product acceptance.
+
+
+## 322. Five-workstream execution update — bounded prediction, benchmark coverage and design gates (2026-12-30)
+
+### 322.1 Football AI & Difficulty — bounded prediction implemented on PR #215
+
+- PR #214 is merged; its post-merge push workflow 52689150678 subsequently completed successfully on all three jobs: Windows/MSVC, Ubuntu/Clang and Ubuntu/GCC.
+- Created PR #215, `feat(ai): add profile-bounded entity prediction`, branch `feat/difficulty-bounded-prediction-20261230`, exact head `8e9fdf768d0f9b2c220a21846d37935afcb6a0d6`.
+- Added `EntityPredictor` consuming only `EntityBelief`; it clamps caller-requested horizon to the immutable DifficultyProfile budget, supports zero-horizon disablement, preserves entity/team identity, source confidence and current-observation status, and rejects invalid/non-finite inputs and numeric overflow.
+- Added dedicated tests and CMake target. Tests cover horizon capping, shorter/zero horizons, confidence/identity preservation, invalid values and overflow. The overflow test was strengthened to make the position-plus-velocity sum genuinely exceed finite double range.
+- Exact-head PR workflow 52689627592 was still in progress at this update. PR #215 was mergeable at metadata check; no merge until exact-head GCC/Clang/MSVC all pass.
+- Limitation: deterministic constant-velocity extrapolation only. It does not infer acceleration, intent, tactical options or commands; it does not query hidden world/referee truth. AI behavior is not yet complete.
+
+### 322.2 Simulation Core & Performance — perception workload added to diagnostic benchmark
+
+- Created PR #216, `perf: benchmark perception memory refresh workload`, branch `perf/perception-memory-benchmark-20261230`, exact head `d3c731f0746a1340c037b0d96a1ea1f2ea6eb16a`.
+- Extended `Benchmarks/FootballSimCore/LayeredSimulationBenchmark.cpp` with a warmed 22-observation PerceptionMemory refresh scenario. It reports median allocations/call, bytes/call and nanoseconds/call using the existing five-sample diagnostic harness.
+- Exact-head workflow 52689844582 was still in progress at this update. No benchmark result or performance improvement is claimed until it runs and is inspected.
+- Coverage remains incomplete: WorldStep is still free-flight/no-contact, global new counters exclude aligned allocations and there is no call-stack attribution. Collision/CCD-heavy and full MatchRuntime profiling remain follow-up work; no speculative optimization was made.
+
+### 322.3 Character Visual Production — face batch review protocol
+
+- Updated PR #212 branch `docs/character-face-production-pipeline-20261230`, commit `cccf198ae4c7d1f011153836eca81bda64027a5b`.
+- Added a canonical capture protocol (four views, neutral/expression states, controlled lighting and modular hair review), a failure taxonomy, explicit candidate dispositions (`ACCEPT_FOR_NEXT_REVIEW`, `REVISE`, `REJECT`, `HOLD_FOR_EVIDENCE`) and a provenance-linked review record.
+- This strengthens review execution but remains a production specification. No face model, real-player likeness, archetype library or production asset is approved. No numeric thresholds are invented. Unreal HOLD remains absolute.
+
+### 322.4 Season Card Design — paired annual edition design register
+
+- Updated PR #213 branch `docs/season-card-design-workstream-20261230`, commit `dc4129727c171e6649428923a87dffdb9a715f6d`.
+- Added §4F paired SS 26/27 and SS 27/28 design signatures for Season Core, TOTS/Performance, POTM, Continental Cup, Heritage/Icon, Event/Special, National Team, Manager Season and Manager Event.
+- Each pair changes geometry and motif while preserving a named family invariant; a monochrome, same-scale, data-safe-area, thumbnail and cross-family comparison sheet is required.
+- These are design briefs for exploration, not approved final artwork, palette locks, competition assignments or licensed marks. No production artwork is accepted.
+
+### 322.5 Project Integration — live CI and branch governance
+
+- PR #215 and #216 each have a live exact-head pull_request workflow; both were in progress at the time of this section.
+- PR #206/#209/#210/#212/#213 remain separate open documentation/decision branches. Metadata mergeability alone does not prove the branches are up to date or CI-compliant. Refresh base SHAs and exact-head CI before any merge.
+- This Master Handoff update must be fetched back from main after commit; the commit and resulting file blob are recorded in the next reconciliation section.
+- No force push, history rewrite, bulk close or merge without the required gates.
+
+### Explicit boundaries
+
+- DifficultyProfile and EntityPredictor do not equal a complete football AI. Candidate generation, decision/action selection, coordination and scenario evaluation remain to be implemented.
+- Benchmark extension adds measurement coverage only; it does not prove faster simulation or contact-path performance.
+- Character and card increments are stronger production/design gates, not production-approved assets.
+- Unreal technical HOLD and Career DEFERRED remain unchanged.
