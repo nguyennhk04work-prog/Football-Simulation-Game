@@ -44,6 +44,13 @@ void snapshotCopiesAndSortsWithoutMutatingSimulationState() {
            "presentation roster is sorted by stable player ID");
     expect(state.players.front().id == 22U,
            "snapshot creation does not reorder authoritative MatchState");
+    expect(state.players.front().motion.position.x == 22.0 &&
+           state.players.back().id == 1U &&
+           state.players.back().motion.position.x == 1.0,
+           "snapshot creation leaves authoritative player identities and poses unchanged");
+    expect(state.timeSeconds == 1.0 && state.ball.velocity.x == 1.0 &&
+           state.possession.playerId == 1U,
+           "snapshot creation leaves authoritative clock, ball and possession unchanged");
     expect(snapshot.ball.ballId == state.ball.id &&
            snapshot.ball.position.x == state.ball.sphere.center.x,
            "ball presentation state is copied from the authoritative match");
@@ -130,6 +137,37 @@ void invalidRostersAndNonFiniteStateAreRejected() {
         rejectedBall = true;
     }
     expect(rejectedBall, "non-finite ball presentation state is rejected");
+
+    auto invalidPlayer = makeState();
+    invalidPlayer.players.front().motion.position.y =
+        std::numeric_limits<double>::quiet_NaN();
+    bool rejectedPlayer = false;
+    try {
+        (void)makePresentationSnapshot(invalidPlayer);
+    } catch (const std::invalid_argument&) {
+        rejectedPlayer = true;
+    }
+    expect(rejectedPlayer, "non-finite player presentation transform is rejected");
+
+    auto duplicateBallIdentity = makeState();
+    duplicateBallIdentity.ball.id = 1U;
+    bool rejectedBallIdentity = false;
+    try {
+        (void)makePresentationSnapshot(duplicateBallIdentity);
+    } catch (const std::invalid_argument&) {
+        rejectedBallIdentity = true;
+    }
+    expect(rejectedBallIdentity, "ball identity cannot collide with a player identity");
+
+    auto invalidOwner = makeState();
+    invalidOwner.possession.playerId = 999U;
+    bool rejectedOwner = false;
+    try {
+        (void)makePresentationSnapshot(invalidOwner);
+    } catch (const std::invalid_argument&) {
+        rejectedOwner = true;
+    }
+    expect(rejectedOwner, "possession owner outside the roster is rejected");
 }
 }  // namespace
 
