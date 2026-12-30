@@ -9464,3 +9464,58 @@ After §319 was committed to main at f4d0cd425ed9335fdc3af7157819402b12b8bbfa an
 - The only lowercase `design/` file was moved byte-for-byte into `Design/SeasonCards/` under PR #258; the lowercase tree is gone.
 - All five workstreams advanced in this cycle. No gameplay defaults, numeric DifficultyProfile presets, Player DNA, OVR, stamina, physics defaults or competitive-balance values were changed. Career remains DEFERRED.
 - Unreal Engine 5.9 remains HOLD. No UE project/config edits, builds, editor sessions, Play sessions or runtime tests were performed.
+
+
+## 348. Gate A preparation, 22-agent AI integration and five-workstream continuation (2026-12-30)
+
+### 348.1 Project integration — PRs #267 and #270 merged
+- PR #267 merged at `eb5143aa1b5a1a6d22ffe613a7664ad11b0e2a3a`; exact reviewed head `5db9cc74544d8d56780c74df0efb215dfe75efe8`.
+- Adds engine-agnostic `EngineAdapterContract`: explicit identity X/Y/Z mapping, caller-supplied scale and origin, inverse position/velocity conversion, heading convention, tick-bound Human/AI command envelope, validation statuses and pure fixed-step frame planning with bounded catch-up and retained backlog.
+- Adds portable round-trip, command identity/tick/ownership and frame-planner tests. Also extends 22-player replay to 600 fixed ticks / 10 seconds with periodic 22-player snapshots, all 22 player commands and repeated authoritative checksum comparison.
+- Exact-head GCC, Clang and MSVC all PASS. First post-merge MSVC attempt failed in vcpkg `z-applocal` because a file was temporarily in use by another process; rerunning failed jobs completed PASS. Post-merge artwork validation PASS.
+- PR #270 merged at `36002af4a293cf353163ca064f93f73aa059b47b`; exact head `7c361ba05ae093faadcecfda2ac03c6c8a3c4024`. Adds regression proof that interpolation does not mutate previous/current snapshots and that mutating the returned value cannot write back. Exact-head GCC, Clang and MSVC PASS; artwork validation PASS.
+- Remaining integration boundary: the current coordinate profile explicitly uses identity X/Y/Z axes, scale and origin, but the final UE-facing axis/handedness/unit convention still requires a signed adapter review. Actual UE command queue/acknowledgement and no-double-simulation runtime evidence belong to Gate B.
+
+### 348.2 Football AI & Difficulty — PR #268 merged
+- PR #268 merged at `e689bf0281db86e010ee3289e5ebb84bfba3a310`; exact head `8fc597ced5bba7dcc6f8e9b2e0115a6e77ebb877`.
+- Adds a deterministic 22-agent scenario through the existing shared pipeline: PerceptionSensor → PerceptionMemory → FootballDecision → TeamCoordination → FootballCommandAdapter → MatchRuntime.
+- Each agent receives an observer-limited set of 21 other entities, exercising 462 observer-target belief relationships. Every actor generates candidates and a command; team coordination checks unique press assignments; MatchRuntime executes the 22 commands. Repeated runs compare workload counts and authoritative state checksum.
+- Exact-head GCC, Clang, MSVC and artwork validation PASS. Post-merge C++ workflow `52719429876` all three compiler jobs PASS; post-merge artwork validation `52719429879` PASS.
+- Scope: one fixed tick, not a complete 90-minute match, not broad scenario coverage and not evidence of human-like intelligence. Scan cadence variation, occlusion stress, formation/role behavior, long-horizon tactical evaluation and eight-level behavioral comparison remain outstanding.
+
+### 348.3 Season Card Design — PR #269 merged
+- PR #269 merged at `81e3a0c741aece1fa273abdee166bde80e3c3050`; exact head `5f950e29419c2296025816175ec5e3c3c6f080a9`.
+- Adds an editable SVG four-size scale-preview board for 18 family-edition candidates × four sizes (72 slots): portrait, collection tile, small thumbnail and monochrome outer silhouette.
+- Monochrome previews contain only the non-rectangular outer contour, without identity/portrait/rating decoration. Artwork CI builds, validates and uploads the preview.
+- Exact-head and post-merge artwork validation PASS. All 72 slots remain NOT_REVIEWED. This is a vector scale-preview board, not rasterized device-size evidence, final artwork or human visual acceptance. The existing evidence matrix still requires real render paths, SHA-256 and reviewer dispositions.
+
+### 348.4 Character Visual Production — PR #271 in progress
+- PR #271 adds `build_integrated_face_surface_mesh()`: a deterministic 37-ring × 64-segment continuous closed head surface with analytic relief for orbital recesses, brows, cheeks, nose bridge/tip, mouth and chin.
+- Adds Blender-independent checks for deterministic geometry, one connected closed manifold, bilateral symmetry and directional relief. The candidate is a separately toggleable Blender object; original base-head blockout and proxy volumes remain intact.
+- Initial artwork CI detected a literal escaped-newline syntax error in the new test import. The next run then exposed two additional issues: the sculpted vertex array omitted the two loft pole vertices, and the test expected an incorrect face count. Both were corrected; exact head `7e49fb7f4720a3ddba48ea7a7b0a9f421bdeee65` passed artwork CI run `52720648183`. PR #271 merged at `7c0bb22699c86e571d44294da18812bdc550072f`.
+- Scope: connected surface-relief study only, not production facial topology. True eyelid/lip/nostril loops, deformation tests, UVs, materials, rig, corrective shapes, LOD and visual acceptance remain outstanding. No facial scan is required or assumed.
+
+### 348.5 Unreal Vertical Slice — Gate A evidence and current decision
+- Gate A evidence ledger refreshed in `docs/UNREAL_VERTICAL_SLICE_INTEGRATION_READINESS_GATE_V0_1_2026-12-30.md`.
+- IR-01, IR-02, IR-03, IR-04, IR-06, IR-07, IR-08 and IR-09 have portable implementation/test evidence. IR-10 is met at the design/portable-contract level; Gate B must still verify no double simulation in UE runtime.
+- IR-05 remains PARTIAL: portable identity-axis/scale/origin round-trip exists, but the final UE-facing axis, handedness, units and rotation convention require signed adapter review.
+- Gate A remains CLOSED pending that coordinate-convention review and Project Control review of the full evidence set. UE 5.9 remains HOLD. No UBT/UHT, UE build, Editor, Play, packaged runtime or UE-specific tests were run.
+- Passing Gate A will authorize only a controlled UE vertical slice experiment, not full gameplay/product acceptance.
+
+### 348.6 Five-workstream status and next work
+1. **Football AI & Difficulty:** 22-agent shared pipeline executes deterministically for one tick; PR #273 now adds a one-second/60-tick scan-cadence, FOV/occlusion and stale-belief scenario (open, CI pending at this handoff). Next: off-ball spacing, pass lane/receiver choices, pressing/cover and human-owned actor arbitration; then paired eight-level behavioral comparison without changing numeric defaults prematurely.
+2. **Simulation Core & Performance:** 10-second deterministic 22-player replay and one-tick mixed contact benchmark are separate evidence. Next: sustained 22-player workload with moving ball/contact/trajectory/possession, reproducible state checksums and median/p95/allocation reporting; do not equate current replay with full-match performance.
+3. **Character Visual Production:** connected surface relief study is pending CI; next: refine facial topology into actual eye/lid and lip loops, then deformation tests on a connected head. Do not promote analytic surface relief to production topology.
+4. **Season Card Design:** 72-slot vector preview now exists; next: inspect generated artifact, create actual render evidence at target sizes, validate safe areas and monochrome recognition, attach hashes and human review dispositions. All current candidates remain NOT_REVIEWED.
+5. **Project Integration:** snapshot, adapter contracts and deterministic replay are in main. Next: finalize signed Core-to-UE coordinate convention and adapter mapping contract, then re-evaluate Gate A. Do not touch UE while HOLD remains.
+
+- No gameplay defaults, numeric DifficultyProfile presets, Player DNA, OVR, stamina, physics defaults or competitive-balance values changed. Career remains DEFERRED.
+
+
+## 349. Multi-tick 22-agent perception-limited AI scenario (2026-12-30)
+
+- PR #273 is OPEN at exact head `ea466c14bc299b289d4b16474dba4c9799acdfe6`; exact-head C++ workflow `52721072135` and artwork validation `52721072171` were queued at the time of this update.
+- Adds a deterministic 1-second / 60-fixed-tick scenario with 22 agents, per-agent 0.25-second PerceptionScanScheduler cadence, 270-degree field of view, range filtering, circle occlusion, PerceptionMemory updates on scan and non-scan ticks, stale-belief retention/decay, FootballDecision, TeamCoordination, command translation and MatchRuntime.
+- Checks four scans per agent during the one-second window, observer-target filtering, stale beliefs between scans, continuous decision generation between scans, movement by at least 16 actors, and identical repeated authoritative checksums/workload counts.
+- Uses one Level4 fixture profile only to exercise scan scheduling; no eight-level numeric presets or difficulty calibration are asserted.
+- Scope: one-second deterministic integration scenario, not a full match or human-like football intelligence acceptance. No gameplay defaults, physics tuning or UE work changed.
