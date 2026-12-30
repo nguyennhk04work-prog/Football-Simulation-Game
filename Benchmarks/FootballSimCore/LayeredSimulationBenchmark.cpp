@@ -1,4 +1,5 @@
 #include "FootballSimCore/BallPossession.h"
+#include "FootballSimCore/PerceptionMemory.h"
 #include "FootballSimCore/WorldStep.h"
 
 #include <algorithm>
@@ -134,11 +135,33 @@ int main() {
         return result.ballVelocity.x + static_cast<double>(result.event == PossessionEventType::None);
     });
 
-    std::cout << "FootballSimCore layered diagnostic benchmark (not a performance gate)\n"
-              << "players=22 samples=5 world_calls_per_sample=500 possession_calls_per_sample=1000\n"
-              << "scenario=WorldStep free-flight against 22 translating capsules; no contacts expected\n";
+    PerceptionMemory perceptionMemory{};
+    std::vector<EntityObservation> observations;
+    observations.reserve(22U);
+    for (std::uint64_t i = 0; i < 22U; ++i) {
+        const double x = static_cast<double>(i % 11U) * 4.0;
+        const double y = static_cast<double>(i / 11U) * 20.0;
+        observations.push_back({i + 1U, static_cast<std::uint8_t>(i < 11U ? 0U : 1U),
+                                {x, y}, {0.1, 0.0}, 1.0, 1.0});
+    }
+    double perceptionTime = 1.0;
+    const auto perceptionMeasurement = measure([&]() {
+        perceptionTime += 1.0 / 60.0;
+        for (auto& observation : observations) {
+            observation.observedAtSeconds = perceptionTime;
+        }
+        perceptionMemory.update(perceptionTime, observations);
+        return static_cast<double>(perceptionMemory.beliefs().size()) +
+            perceptionMemory.beliefs().front().estimatedPosition.x;
+    });
+
+    std::cout << "FootballSimCore layered diagnostic benchmark (not a performance gate)\\n"
+              << "players=22 samples=5 world_calls_per_sample=500 possession_calls_per_sample=1000 perception_calls_per_sample=1000\\n"
+              << "scenario=WorldStep free-flight against 22 translating capsules; no contacts expected\\n"
+              << "scenario=PerceptionMemory refresh 22 observations per call; warmed reusable memory buffers\\n";
     printMeasurement("world_step", worldMeasurement);
     printMeasurement("ball_possession", possessionMeasurement);
-    std::cout << "note=counts scalar/array new; aligned allocations excluded; warmed reusable WorldStepResult\n";
+    printMeasurement("perception_memory", perceptionMeasurement);
+    std::cout << "note=counts scalar/array new; aligned allocations excluded; warmed reusable buffers\\n";
     return 0;
 }
