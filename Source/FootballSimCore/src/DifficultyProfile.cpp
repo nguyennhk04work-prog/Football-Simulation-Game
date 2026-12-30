@@ -44,4 +44,24 @@ std::uint32_t DifficultyProfile::schemaVersion() const noexcept{return schemaVer
 std::uint32_t DifficultyProfile::revision() const noexcept{return revision_;}
 DifficultyLevel DifficultyProfile::level() const noexcept{return level_;}
 const DifficultyPolicyParameters& DifficultyProfile::policy() const noexcept{return policy_;}
+PerceptionScanScheduler::PerceptionScanScheduler(const DifficultyProfile& profile) noexcept
+ : intervalSeconds_(profile.policy().scanIntervalSeconds) {}
+
+bool PerceptionScanScheduler::shouldScan(const double nowSeconds) {
+ if (!std::isfinite(nowSeconds) || nowSeconds < 0.0 ||
+     (initialized_ && nowSeconds < lastCallSeconds_)) {
+  throw std::invalid_argument("perception scan time must be finite, non-negative and monotonic");
+ }
+ if (!initialized_) {
+  initialized_ = true;
+  lastCallSeconds_ = nowSeconds;
+  nextScanAtSeconds_ = nowSeconds + intervalSeconds_;
+  return true;
+ }
+ lastCallSeconds_ = nowSeconds;
+ if (nowSeconds < nextScanAtSeconds_) return false;
+ nextScanAtSeconds_ = nowSeconds + intervalSeconds_;
+ return true;
+}
+
 } // namespace footballsim
