@@ -1,4 +1,5 @@
 #include "FootballSimCore/FootballDecision.h"
+#include "FootballSimCore/EntityPredictor.h"
 
 #include <algorithm>
 #include <cmath>
@@ -34,19 +35,22 @@ bool finiteConfig(const FootballCandidateConfig& c) noexcept {
         std::isfinite(c.supportDistance) &&
         std::isfinite(c.supportLateralOffset) &&
         std::isfinite(c.coverThreatDistance) &&
-        std::isfinite(c.passLaneHalfWidth);
+        std::isfinite(c.passLaneHalfWidth) &&
+        std::isfinite(c.estimatedPassSpeed);
 }
 
 void validate(const FootballDecisionContext& context,
               const FootballCandidateConfig& config) {
     if (!context.actor.position.isFinite() || !context.ballPosition.isFinite() ||
         !context.ownGoalPosition.isFinite() || !context.attackDirection.isFinite() ||
+        !std::isfinite(context.decisionTimeSeconds) || context.decisionTimeSeconds < 0.0 ||
         !finiteConfig(config) || config.minimumBeliefConfidence < 0.0 ||
         config.minimumBeliefConfidence > 1.0 || config.minimumPassDistance < 0.0 ||
         config.maximumPassDistance <= config.minimumPassDistance ||
         config.pressTriggerDistance <= 0.0 || config.recoveryDistance < 0.0 ||
         config.supportDistance <= 0.0 || config.supportLateralOffset < 0.0 ||
-        config.coverThreatDistance <= 0.0 || config.passLaneHalfWidth <= 0.0) {
+        config.coverThreatDistance <= 0.0 || config.passLaneHalfWidth <= 0.0 ||
+        config.estimatedPassSpeed <= 0.0) {
         throw std::invalid_argument("invalid football candidate context or configuration");
     }
     const double directionLength = context.attackDirection.length();
@@ -64,6 +68,7 @@ std::vector<FootballActionCandidate> generateFootballActionCandidates(
     const FootballCandidateConfig& config
 ) {
     validate(context, config);
+    const EntityPredictor predictor(profile);
     const auto& policy = profile.policy();
     const double decisionQuality = policy.decisionQuality;
     const double tacticalQuality = policy.tacticalQuality;
@@ -75,6 +80,9 @@ std::vector<FootballActionCandidate> generateFootballActionCandidates(
         if (!belief.lastObservedPosition.isFinite() ||
             !belief.estimatedPosition.isFinite() || !belief.estimatedVelocity.isFinite() ||
             !std::isfinite(belief.lastObservedAtSeconds) ||
+            belief.lastObservedAtSeconds > context.decisionTimeSeconds ||
+            (belief.currentlyObserved &&
+             belief.lastObservedAtSeconds != context.decisionTimeSeconds) ||
             !std::isfinite(belief.confidence) || belief.confidence < 0.0 ||
             belief.confidence > 1.0) {
             throw std::invalid_argument("invalid entity belief in football decision context");
@@ -132,8 +140,12 @@ std::vector<FootballActionCandidate> generateFootballActionCandidates(
                     opponent.confidence < config.minimumBeliefConfidence) {
                     continue;
                 }
+                const double passTravelTimeSeconds =
+                    ballToTargetDistance / config.estimatedPassSpeed;
+                const auto futureOpponent = predictor.predict(
+                    opponent, context.decisionTimeSeconds, passTravelTimeSeconds);
                 const double laneDistance = distanceToSegment(
-                    opponent.estimatedPosition, context.ballPosition,
+                    futureOpponent.position, context.ballPosition,
                     belief.estimatedPosition);
                 const double proximity = std::clamp(
                     (config.passLaneHalfWidth - laneDistance) /
@@ -149,7 +161,8 @@ std::vector<FootballActionCandidate> generateFootballActionCandidates(
                 0.10 * tacticalQuality - riskPenalty, 0.0, 1.0);
             candidates.push_back({FootballIntentType::Pass, belief.entityId,
                                   belief.estimatedPosition, belief.confidence,
-                                  score, interceptionRisk});
+                                  score, interceptionRisk,
+                                  context.decisionTimeSeconds - belief.lastObservedAtSeconds});
             continue;
         }
 
@@ -169,7 +182,8 @@ std::vector<FootballActionCandidate> generateFootballActionCandidates(
             actorToThreat / (config.pressTriggerDistance * 8.0), 0.0, 1.0);
         candidates.push_back({FootballIntentType::Press, nearestThreat->entityId,
                               nearestThreat->estimatedPosition,
-                              nearestThreat->confidence, pressScore});
+                              nearestThreat->confidence, pressScore, 0.0,
+                              context.decisionTimeSeconds - nearestThreat->lastObservedAtSeconds});
 
         const double threatToGoal = distance(
             nearestThreat->estimatedPosition, context.ownGoalPosition);
@@ -182,7 +196,8 @@ std::vector<FootballActionCandidate> generateFootballActionCandidates(
                 0.45 + 0.25 * tacticalQuality + 0.15 * decisionQuality +
                 0.15 * nearestThreat->confidence, 0.0, 1.0);
             candidates.push_back({FootballIntentType::Cover, nearestThreat->entityId,
-                                  coverPoint, nearestThreat->confidence, coverScore});
+                                  coverPoint, nearestThreat->confidence, coverScore, 0.0,
+                                  context.decisionTimeSeconds - nearestThreat->lastObservedAtSeconds});
         }
     }
 
