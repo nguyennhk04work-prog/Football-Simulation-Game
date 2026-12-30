@@ -9693,3 +9693,38 @@ After §319 was committed to main at f4d0cd425ed9335fdc3af7157819402b12b8bbfa an
 - Next AI milestone: deterministic observation-frame harness across build-up, on-ball choice, turnover, defensive recovery and human-owned actor modes; report phase-specific outcomes and negative cases, then require human football review.
 - Set-piece/restart scenarios remain blocked on referee/restart and roster-availability lifecycle. Do not fabricate these in MatchRuntime.
 - No difficulty values, DDA, gameplay defaults or hidden-information access are authorized. UE 5.9 remains HOLD.
+
+
+## 357. Quality-first implementation checkpoint — pause, artwork evidence and AI acceptance (2026-12-30)
+
+### 357.1 Verified merged changes
+- PR #296 merged at `9333f5c80cc17b6727dc0abd8df66d3318297a21`: MatchRuntime benchmark now uses 21 independent batches, exact middle median and nearest-rank p95 (20th ordered sample), reported separately from maximum. Exact-head GCC, Clang, MSVC and artwork passed. GCC benchmark evidence: 22 players/22 commands, 1,000 calls × 21 batches, median 67,295.9 ns/substep, p95 68,326.6 ns, max 71,608.7 ns, 14 allocations and 22,504 bytes per call, 1 contact event and 2 trajectory segments per call, checksum 63,350. This is a diagnostic on one GCC runner, not a full-match FPS claim or proof of an optimization.
+- PR #298 merged at `6d42ec84895255c509d88e88919c73185c9f42ff`: engine-independent MatchSession pause lifecycle above MatchRuntime. Pause/resume transitions commit at an authoritative tick boundary; paused/terminal state blocks new ticks; offline single-player, local shared multiplayer and server-authoritative modes have distinct pause authority. Controller does not own/mutate MatchRuntime state, clock, AI memory, RNG or commands. Exact-head GCC, Clang, MSVC and artwork passed; post-merge matrix was still running at checkpoint time.
+- PR #299 merged at `03ca859061746cfc4734c4c51341b847a2e59712`: Season Card evidence validator requires actual path, SHA-256 and reviewer disposition for REVIEWED/REJECTED evidence, verifies files and hashes under an evidence root, and rejects traversal/symlink escape. All 72 slots remain NOT_REVIEWED by default. Exact-head artwork validation passed; post-merge artwork validation passed.
+- PR #300 merged at `6d8580451b6d5459c472e1075e128ee2a752e05d`: AI multi-phase behavior acceptance matrix mapped to workbook V2.2 AI layers and behavior IDs. Exact-head artwork validation passed; post-merge artwork validation was queued at checkpoint time.
+
+### 357.2 Current AI evidence boundary
+- `FootballDecision` currently emits Support, Pass, Press, Cover and Recover candidates; `OnBallDecision` emits Carry/Shoot only when possession is confirmed; `TeamCoordination` emits bounded coordination signals.
+- Existing 22-agent tests establish selected pipeline/ownership/replay invariants, not coherent multi-phase football intelligence.
+- Canonical next AI gate: `docs/AI_MULTI_PHASE_SCENARIO_ACCEPTANCE_MATRIX_V0_1_2026-12-30.md`; implement deterministic observation-frame scenarios for build-up, final-third choice, turnover, defensive recovery and human-owned actor. Measure phase-specific outcomes and negative cases, then require human football review.
+- Set-piece/restart behavior remains blocked on a real referee/restart and roster-availability lifecycle; do not fabricate these in MatchRuntime.
+
+### 357.3 Game Experience, Tactical and Integration boundaries
+- MatchSession pause lifecycle is now a portable runtime foundation, not a complete pause menu, replay controller, settings service, network consensus system or UE integration.
+- Settings taxonomy, persistence/migration, input remapping and profile precedence remain design work; no setting defaults are approved by this implementation.
+- Tactical roles, formation, individual instructions, matchday assignments, quick commands and set-piece plans remain design baselines until their dependent roster/rules/restart contracts exist.
+- UE 5.9 remains HOLD. Gate A CLOSED; Gate B NOT_RUN. No UE build/editor/Play/source/config work is authorized.
+
+### 357.4 Next priorities
+1. Inspect post-merge CI for #298 and #300; record final results only after all jobs finish.
+2. Build the first multi-phase AI observation-frame harness and behavior-specific assertions; no PR until meaningful scenario evidence exists.
+3. Use benchmark allocation evidence to profile the 14 allocations/call before proposing optimization; preserve identical workload and checksum.
+4. Continue continuous facial topology/deformation candidate work only when connected eyelid/lip/nasal transitions can be tested; no production approval from manifold checks alone.
+5. Produce real raster candidate evidence for Season Cards while preserving NOT_REVIEWED until human review.
+6. Extend MatchSession only after pause invariants are proven; then define settings registry/persistence separately.
+7. Keep Tactical command lifecycle and assignment work aligned with workbook V2.2; do not invent roster availability or referee state.
+
+### 357.5 Global controls
+- Quality over PR count. Exact-head CI and post-merge CI are separate evidence.
+- No uncalibrated difficulty, DDA, gameplay defaults, physics or competitive-balance changes.
+- Career remains DEFERRED. Missing, Null, Unknown and Zero remain distinct.
