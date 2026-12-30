@@ -9514,8 +9514,55 @@ After §319 was committed to main at f4d0cd425ed9335fdc3af7157819402b12b8bbfa an
 
 ## 349. Multi-tick 22-agent perception-limited AI scenario (2026-12-30)
 
-- PR #273 is OPEN at exact head `ea466c14bc299b289d4b16474dba4c9799acdfe6`; exact-head C++ workflow `52721072135` and artwork validation `52721072171` were queued at the time of this update.
+- PR #273 merged at `2ad2375d46d1dbbaf3dc7cefcca69f1aa13dc0cf`; exact-head C++ workflow `52721072135` and post-merge C++ workflow `52721594477` all three compiler jobs PASS. Exact-head artwork validation `52721072171` and post-merge artwork validation `52721594731` PASS.
 - Adds a deterministic 1-second / 60-fixed-tick scenario with 22 agents, per-agent 0.25-second PerceptionScanScheduler cadence, 270-degree field of view, range filtering, circle occlusion, PerceptionMemory updates on scan and non-scan ticks, stale-belief retention/decay, FootballDecision, TeamCoordination, command translation and MatchRuntime.
 - Checks four scans per agent during the one-second window, observer-target filtering, stale beliefs between scans, continuous decision generation between scans, movement by at least 16 actors, and identical repeated authoritative checksums/workload counts.
 - Uses one Level4 fixture profile only to exercise scan scheduling; no eight-level numeric presets or difficulty calibration are asserted.
 - Scope: one-second deterministic integration scenario, not a full match or human-like football intelligence acceptance. No gameplay defaults, physics tuning or UE work changed.
+
+
+## 350. Sustained 22-player contact replay, AI scan cadence and artwork contrast review (2026-12-30)
+
+### 350.1 Simulation Core — PR #278 merged
+- PR #278 merged at `3dae03ae1e8a04b4f04e38841a643365d7a2587f`; exact head `bb6431ab75355917f6e19fd5342d8f0acabcf2b8`.
+- Adds a deterministic 10-second / 600-fixed-tick MatchRuntime scenario with 22 players, 22 movement commands per tick and a moving ball starting on a controlled player-contact path.
+- Captures authoritative contact events, ball trajectory segments, ten periodic 22-player presentation snapshots and final state checksum; replays twice and compares final checksum and workload counts.
+- Exact-head C++ workflow `52722589784`: GCC, Clang and MSVC PASS. Exact-head artwork validation `52722589825` PASS.
+- Post-merge C++ workflow `52723154559`: GCC and Clang PASS; MSVC was still in progress at this update. Post-merge artwork validation `52723154566` PASS.
+- Gravity is disabled to isolate a deterministic moving-ball contact path. This is a 10-second integration replay, not a full 90-minute match, not calibrated full-match physics and not a performance benchmark.
+- Earlier duplicate PRs #274 and #277 were closed as superseded by #278; no implementation was discarded.
+
+### 350.2 Football AI & Difficulty — PR #273 merged
+- PR #273 merged at `2ad2375d46d1dbbaf3dc7cefcca69f1aa13dc0cf`; exact head `ea466c14bc299b289d4b16474dba4c9799acdfe6`.
+- Adds a deterministic one-second / 60-fixed-tick 22-agent scenario with per-agent 0.25-second perception scan cadence, 270-degree FOV, range filtering, circle occlusion, memory updates between scans, stale-belief retention/decay, candidate generation, team coordination and MatchRuntime command execution.
+- Checks four scans per agent, observer-target filtering, stale beliefs between scans, decisions between scans, movement by at least 16 actors and identical replay checksums/workload counts.
+- Exact-head and post-merge C++ workflows `52721072135` and `52721594477`: GCC, Clang and MSVC PASS. Exact-head and post-merge artwork validations `52721072171` and `52721594731` PASS.
+- Uses one Level4 fixture profile only; no eight-level numeric preset or difficulty calibration is asserted. One-second scenario, not a full match or human-like intelligence acceptance.
+
+### 350.3 Project Integration — PR #275 merged
+- PR #275 merged at `357dde95645190606c849dc486b7e0f2ca7cd70c`; exact head `d43dff492b3e2477cc4ca75bddef1f67c6bb7122`.
+- Adds invalid command-owner, zero target-tick and zero player-identity rejection tests.
+- Adds a 5-second jittered render-delta sequence and verifies 40 fixed simulation ticks execute while elapsed render time equals executed fixed time plus retained backlog.
+- Exact-head C++ workflow `52721935557` and post-merge C++ workflow `52722478891`: GCC, Clang and MSVC PASS. Exact-head and post-merge artwork validations `52721935624` and `52722551260` PASS.
+- This strengthens the portable contract; no UE host queue/acknowledgement or runtime adapter has been implemented.
+
+### 350.4 Season Card Design — PR #279 merged after artifact inspection
+- PR #279 merged at `76c4768ae79fc188ddd2f25cf2ca8902ef64aa2c`; exact head `3e13084a028b939491398a17afdb8ffce613bd37`.
+- Inspection of the generated four-size SVG preview revealed low contrast in the monochrome column. The silhouette preview is now a solid dark outer contour against the light board background; tests enforce fill/stroke contrast and ensure no identity decoration appears in silhouette cells.
+- Exact-head artwork validation `52723101861` PASS; post-merge artwork validation `52723263511` PASS.
+- CI artifact `season-card-four-size-visual-review-board` was regenerated. The 72 slots remain NOT_REVIEWED. This remains vector scale-preview only, not raster device evidence or human visual acceptance.
+
+### 350.5 Core-to-Unreal coordinate convention proposal — PR #276 open
+- PR #276 records proposed Core X/Y/Z ↔ UE X/Y/Z identity mapping, metre-to-centimetre scale, caller-supplied origin and heading-to-yaw conversion.
+- Proposal document: `docs/CORE_TO_UNREAL_COORDINATE_CONVENTION_PROPOSAL_V0_1_2026-12-30.md`.
+- The proposal distinguishes code evidence from inferred conventions and explicitly requires owner sign-off for linear units, axes, identity mapping, pitch-centred origin and yaw sign after UE verification.
+- No owner approval is assumed. Gate A IR-05 remains PARTIAL; UE 5.9 remains HOLD. The proposal does not authorize UE builds/editor/Play/runtime work.
+
+### 350.6 Five-workstream status
+1. **Football AI & Difficulty:** 22-agent one-tick and one-second scan/occlusion scenarios now exist. Next: longer tactical sequences, role/shape/support/press-cover behavior metrics, human-owned actor arbitration and paired eight-level behavioral comparison without inventing final difficulty values.
+2. **Simulation Core & Performance:** deterministic 10-second 22-player replay now includes a moving ball and contact/trajectory evidence. Next: longer mixed workload, possession/foot-action scenarios, allocations and latency under a declared multi-minute workload; current replay is not full-match performance.
+3. **Character Visual Production:** PR #271 integrated continuous surface relief into a closed connected head study. Next: true eyelid/lip/nostril topology loops and deformation tests on connected topology; production quality remains unaccepted.
+4. **Season Card Design:** 72-slot four-size preview now has high-contrast monochrome silhouettes. Next: human review, actual target-size raster renders, safe-area checks and evidence hashes; all candidate slots remain NOT_REVIEWED.
+5. **Project Integration:** snapshot/interpolation, command/tick/owner and fixed-step jitter contracts are tested. Next: owner sign-off of coordinate convention, then Project Control re-evaluation of Gate A. Do not touch UE until Gate A is explicitly opened.
+
+- No gameplay defaults, numeric DifficultyProfile presets, Player DNA, OVR, stamina, physics defaults or competitive-balance values changed. Career remains DEFERRED.
