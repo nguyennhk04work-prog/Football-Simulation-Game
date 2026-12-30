@@ -1,13 +1,57 @@
+import copy
 import unittest
-from facial_loop_topology_candidate import build_candidate,validate
+
+from facial_loop_topology_candidate import build_candidate, validate
+
+
 class FacialLoopCandidateTests(unittest.TestCase):
- def test_candidate_is_deterministic_and_held(self):
-  a,b=build_candidate(),build_candidate();self.assertEqual(a,b);self.assertEqual(a["disposition"],"HOLD_FOR_EVIDENCE");self.assertEqual(validate(a),[])
- def test_eye_and_mouth_patches_are_quad_dominant(self):
-  d=build_candidate()
-  for patch in d["regions"].values():
-   self.assertTrue(patch["quads"]);self.assertTrue(all(len(face)==4 for face in patch["quads"]))
- def test_rejects_missing_region(self):
-  d=build_candidate();del d["regions"]["left_eye"]
-  self.assertTrue(any("coverage incomplete" in e or "required eye" in e for e in validate(d)))
-if __name__=="__main__":unittest.main()
+    def test_candidate_is_deterministic_and_held(self):
+        first, second = build_candidate(), build_candidate()
+        self.assertEqual(first, second)
+        self.assertEqual(first["disposition"], "HOLD_FOR_EVIDENCE")
+        self.assertEqual(validate(first), [])
+
+    def test_eye_and_mouth_patches_are_quad_annuli(self):
+        data = build_candidate()
+        for patch in data["regions"].values():
+            self.assertTrue(patch["quads"])
+            self.assertTrue(all(len(face) == 4 for face in patch["quads"]))
+            edge_use = {}
+            for face in patch["quads"]:
+                for index, vertex in enumerate(face):
+                    edge = tuple(sorted((vertex, face[(index + 1) % 4])))
+                    edge_use[edge] = edge_use.get(edge, 0) + 1
+            self.assertEqual(sum(count == 1 for count in edge_use.values()),
+                             2 * patch["segments"])
+            self.assertTrue(all(count in (1, 2) for count in edge_use.values()))
+
+    def test_rejects_missing_region(self):
+        data = build_candidate()
+        del data["regions"]["left_eye"]
+        self.assertTrue(any("required eye and mouth" in error for error in validate(data)))
+
+    def test_rejects_non_finite_vertex(self):
+        data = build_candidate()
+        data["regions"]["left_eye"]["vertices"][0][0] = float("nan")
+        self.assertTrue(any("finite coordinates" in error for error in validate(data)))
+
+    def test_rejects_degenerate_quad(self):
+        data = build_candidate()
+        data["regions"]["mouth"]["quads"][0][3] = data["regions"]["mouth"]["quads"][0][0]
+        self.assertTrue(any("valid four-vertex quad" in error for error in validate(data)))
+
+    def test_rejects_non_manifold_edge(self):
+        data = build_candidate()
+        patch = data["regions"]["left_eye"]
+        patch["quads"].append(copy.deepcopy(patch["quads"][0]))
+        self.assertTrue(any("non-manifold edges" in error for error in validate(data)))
+
+    def test_rejects_inconsistent_face_winding(self):
+        data = build_candidate()
+        patch = data["regions"]["right_eye"]
+        patch["quads"][0] = list(reversed(patch["quads"][0]))
+        self.assertTrue(any("inconsistent quad winding" in error for error in validate(data)))
+
+
+if __name__ == "__main__":
+    unittest.main()
