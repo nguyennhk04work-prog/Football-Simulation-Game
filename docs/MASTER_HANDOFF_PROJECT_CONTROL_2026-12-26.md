@@ -9772,7 +9772,7 @@ After §319 was committed to main at f4d0cd425ed9335fdc3af7157819402b12b8bbfa an
 - Merge commit: `ffde276e7757af6ccad32f815fad03b99c80f0d4`.
 - Added pure portable temporary tactical command arbitration with five semantic channels and seven typed intents. Compatible channels coexist; same-channel conflict resolves HumanManager over ManagerAutomation, then sequence, then stable request ID.
 - Explicit issued/exclusive-expiry tick windows; duplicate identities, invalid team/command/issuer and malformed/future/expired windows are rejected with per-request status.
-- Exact-head GCC, Clang, MSVC and Artwork PASS. Post-merge CI must be checked separately; do not mark post-merge PASS until workflows finish.
+- Exact-head GCC, Clang, MSVC and Artwork PASS. Post-merge C++ and Artwork PASS; the Windows job passed on rerun after a transient vcpkg applocal file-lock failure.
 - This is a tactical intent arbitration foundation only. It does not yet apply tactical effects to AI, assign players, alter formations or execute set pieces.
 
 ### 359.2 Seven workstreams — current execution focus
