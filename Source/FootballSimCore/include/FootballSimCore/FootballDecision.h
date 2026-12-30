@@ -1,0 +1,64 @@
+#pragma once
+
+#include "FootballSimCore/DifficultyProfile.h"
+#include "FootballSimCore/PerceptionMemory.h"
+
+#include <cstddef>
+#include <cstdint>
+#include <vector>
+
+namespace footballsim {
+
+enum class FootballIntentType : std::uint8_t {
+    Support = 0,
+    Pass,
+    Press,
+    Cover,
+    Recover
+};
+
+struct FootballDecisionActor {
+    std::uint64_t entityId{};
+    std::uint8_t teamId{};
+    Vec2 position{};
+};
+
+struct FootballDecisionContext {
+    FootballDecisionActor actor{};
+    Vec2 ballPosition{};
+    Vec2 ownGoalPosition{};
+    Vec2 attackDirection{};
+};
+
+struct FootballCandidateConfig {
+    double minimumBeliefConfidence{};
+    double minimumPassDistance{};
+    double maximumPassDistance{};
+    double pressTriggerDistance{};
+    double recoveryDistance{};
+    double supportDistance{};
+    double supportLateralOffset{};
+    double coverThreatDistance{};
+    double passLaneHalfWidth{};
+};
+
+struct FootballActionCandidate {
+    FootballIntentType intent{FootballIntentType::Support};
+    std::uint64_t targetEntityId{};
+    Vec2 targetPosition{};
+    double sourceConfidence{};
+    double score{};
+    double interceptionRisk{};
+};
+
+// Generates bounded, deterministic football intents from the actor's own
+// context and observer-limited beliefs. It does not read MatchState, hidden
+// entities, user input buffers, or referee truth and does not emit commands.
+[[nodiscard]] std::vector<FootballActionCandidate> generateFootballActionCandidates(
+    const DifficultyProfile& profile,
+    const FootballDecisionContext& context,
+    const std::vector<EntityBelief>& beliefs,
+    const FootballCandidateConfig& config
+);
+
+}  // namespace footballsim
