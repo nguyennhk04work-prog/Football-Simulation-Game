@@ -139,7 +139,7 @@ def build_integrated_face_surface_mesh(
                 _gaussian(x, z, -0.12, 0.15, 0.06, 0.055) +
                 _gaussian(x, z, 0.12, 0.15, 0.06, 0.055)
             )
-            nostril_recess = 0.180 * (
+            nostril_recess = 0.220 * (
                 _gaussian(x, z, -0.085, 0.115, 0.032, 0.022) +
                 _gaussian(x, z, 0.085, 0.115, 0.032, 0.022)
             )
