@@ -9528,7 +9528,7 @@ After §319 was committed to main at f4d0cd425ed9335fdc3af7157819402b12b8bbfa an
 - Adds a deterministic 10-second / 600-fixed-tick MatchRuntime scenario with 22 players, 22 movement commands per tick and a moving ball starting on a controlled player-contact path.
 - Captures authoritative contact events, ball trajectory segments, ten periodic 22-player presentation snapshots and final state checksum; replays twice and compares final checksum and workload counts.
 - Exact-head C++ workflow `52722589784`: GCC, Clang and MSVC PASS. Exact-head artwork validation `52722589825` PASS.
-- Post-merge C++ workflow `52723154559`: GCC and Clang PASS; MSVC was still in progress at this update. Post-merge artwork validation `52723154566` PASS.
+- Post-merge C++ workflow `52723154559`: GCC, Clang and MSVC all PASS. Post-merge artwork validation `52723154566` PASS.
 - Gravity is disabled to isolate a deterministic moving-ball contact path. This is a 10-second integration replay, not a full 90-minute match, not calibrated full-match physics and not a performance benchmark.
 - Earlier duplicate PRs #274 and #277 were closed as superseded by #278; no implementation was discarded.
 
