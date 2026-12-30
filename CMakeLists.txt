@@ -424,6 +424,7 @@ add_test(NAME football_ai_22_agent_human_control_integration_tests
     COMMAND football_ai_22_agent_human_control_integration_tests)
 
 
+# Replay playback transport remains independent of live-match pause.
 add_executable(replay_playback_controller_tests
     Tests/FootballSimCore/ReplayPlaybackControllerTests.cpp
 )
