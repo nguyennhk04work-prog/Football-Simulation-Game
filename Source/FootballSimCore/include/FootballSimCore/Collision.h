@@ -2,7 +2,9 @@
 
 #include "FootballSimCore/BallMotion.h"
 
+#include <array>
 #include <cstdint>
+#include <vector>
 #include <optional>
 
 namespace footballsim {
@@ -49,6 +51,14 @@ struct ContactGeometry {
 struct SweptSphereHit {
     double timeFraction{};
     ContactGeometry contact{};
+};
+
+// Caller-owned scratch buffers for repeated accelerated capsule CCD queries.
+// Reuse one workspace per simulation worker/thread; do not share concurrently.
+struct AcceleratedCapsuleCcdWorkspace {
+    std::array<std::vector<long double>, 5> rootBuffers;
+    std::array<std::vector<long double>, 5> partitionBuffers;
+    std::vector<long double> intervalCuts;
 };
 
 // Sweeps a sphere against a static plane over normalized time [0, 1].
@@ -106,6 +116,19 @@ struct SweptSphereHit {
     double movingRadius,
     const CapsuleCollider& startCapsule,
     const Vec3& capsuleVelocity
+);
+
+// Reusable-workspace overload. Results must match the convenience overload;
+// workspace ownership is explicit and per-thread.
+[[nodiscard]] std::optional<SweptSphereHit> sweepAcceleratedSphereAgainstTranslatingCapsule(
+    const Vec3& startCenter,
+    const Vec3& initialVelocity,
+    const Vec3& acceleration,
+    double durationSeconds,
+    double movingRadius,
+    const CapsuleCollider& startCapsule,
+    const Vec3& capsuleVelocity,
+    AcceleratedCapsuleCcdWorkspace& workspace
 );
 
 // Returns contact geometry for overlapping/touching spheres; otherwise nullopt.
