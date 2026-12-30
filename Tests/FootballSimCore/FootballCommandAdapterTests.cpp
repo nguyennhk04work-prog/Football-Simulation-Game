@@ -113,6 +113,31 @@ void actionAndMovementIntentsCannotBeMixed() {
     }, "pass intent rejects a non-pass action payload");
 }
 
+
+void translatedMovementCommandIsConsumedByMatchRuntime() {
+    MatchState state{};
+    state.ball = {99U, {{100.0, 100.0, 5.0}, 0.11}, {}, 1.0};
+    for (std::uint64_t i = 0; i < 22U; ++i) {
+        MatchPlayerState player{};
+        player.id = i + 1U;
+        player.teamId = static_cast<std::uint8_t>(i / 11U);
+        player.motion.position = {static_cast<double>(i % 11U) * 4.0,
+                                  static_cast<double>(i / 11U) * 20.0};
+        player.movement = {20.0, 8.0, 8.0, 12.0};
+        state.players.push_back(player);
+    }
+    const auto& player = state.players.front();
+    FootballCommandAdapterContext c{
+        player.id, player.motion.position, player.motion.headingRadians,
+        player.movement, {0.5, 2.0}
+    };
+    const auto command = translateFootballCandidate(
+        movementCandidate(FootballIntentType::Support, {10.0, 0.0}), c);
+    const auto result = advanceMatch(state, 1.0 / 60.0, {command});
+    expect(result.state.players.front().motion.position.x > state.players.front().motion.position.x,
+           "MatchRuntime consumes the upstream adapter's movement command");
+}
+
 void invalidCandidateAndContextAreRejected() {
     auto c = context();
     auto candidate = movementCandidate(FootballIntentType::Support, {10.0, 0.0});
@@ -134,6 +159,7 @@ int main() {
     passRequiresCallerSuppliedFootActionPayload();
     actionAndMovementIntentsCannotBeMixed();
     invalidCandidateAndContextAreRejected();
+    translatedMovementCommandIsConsumedByMatchRuntime();
     if (failures != 0) {
         std::cerr << failures << " test assertion(s) failed\n";
         return 1;
