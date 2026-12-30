@@ -110,8 +110,10 @@ std::vector<FootballActionCandidate> generateFootballActionCandidates(
                 belief.estimatedPosition.x - context.ballPosition.x,
                 belief.estimatedPosition.y - context.ballPosition.y
             };
+            const double ballToTargetDistance = distance(
+                context.ballPosition, belief.estimatedPosition);
             const double progress = std::clamp(dot(passVector, context.attackDirection) /
-                std::max(passDistance, 1e-9), -1.0, 1.0);
+                std::max(ballToTargetDistance, 1e-9), -1.0, 1.0);
             const double score = std::clamp(
                 0.35 + 0.25 * (progress + 1.0) * 0.5 +
                 0.20 * belief.confidence + 0.10 * decisionQuality +
