@@ -18,6 +18,16 @@ void identity(){auto d=valid();d.profileId.clear();throws([&]{(void)DifficultyPr
  d=valid();d.schemaVersion=2;throws([&]{(void)DifficultyProfile::create(d);},"unsupported schema");
  d=valid();d.revision=0;throws([&]{(void)DifficultyProfile::create(d);},"zero revision");
  d=valid();d.level=static_cast<DifficultyLevel>(9);throws([&]{(void)DifficultyProfile::create(d);},"invalid level");}
+void scanScheduler(){
+ auto d=valid();d.policy.scanIntervalSeconds=.25;const auto p=DifficultyProfile::create(d);
+ PerceptionScanScheduler scheduler(p);
+ expect(scheduler.shouldScan(1.0),"first perception scan is immediately available");
+ expect(!scheduler.shouldScan(1.1),"scan is suppressed before profile cadence expires");
+ expect(scheduler.shouldScan(1.25),"scan becomes available at configured cadence");
+ expect(!scheduler.shouldScan(1.3),"scan cadence is restarted after a scan");
+ throws([&]{(void)scheduler.shouldScan(1.2);},"non-monotonic scan time is rejected");
+ throws([&]{(void)scheduler.shouldScan(NAN);},"non-finite scan time is rejected");
+}
 void policy(){auto d=valid();d.policy.perceptionQuality=-.01;throws([&]{(void)DifficultyProfile::create(d);},"negative quality");
  d=valid();d.policy.predictionQuality=1.01;throws([&]{(void)DifficultyProfile::create(d);},"quality above one");
  d=valid();d.policy.tacticalQuality=NAN;throws([&]{(void)DifficultyProfile::create(d);},"nonfinite quality");
@@ -28,4 +38,4 @@ void policy(){auto d=valid();d.policy.perceptionQuality=-.01;throws([&]{(void)Di
  const auto p=DifficultyProfile::create(d);expect(p.policy().coordinationSignalBudget==0,"zero coordination budget allowed");
  expect(p.policy().adaptationEvidenceWindow==0,"zero adaptation window allowed");}
 }
-int main(){snapshot();identity();policy();if(failures){std::cerr<<failures<<" failure(s)\n";return 1;}std::cout<<"Difficulty profile tests passed\n";return 0;}
+int main(){snapshot();identity();scanScheduler();policy();if(failures){std::cerr<<failures<<" failure(s)\n";return 1;}std::cout<<"Difficulty profile tests passed\n";return 0;}
