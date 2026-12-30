@@ -96,8 +96,8 @@ def build_review_board(source_board: ET.Element | None = None) -> ET.Element:
             if size_name == "monochrome_silhouette":
                 for child in list(clone):
                     if child.tag == NS + "path" and child.attrib.get("class") == "card-outer-contour":
-                        child.attrib["fill"] = "#f5f5f5"
-                        child.attrib["stroke"] = "#111111"
+                        child.attrib["fill"] = "#17191c"
+                        child.attrib["stroke"] = "#17191c"
                         child.attrib["stroke-width"] = "1.5"
                     else:
                         clone.remove(child)
