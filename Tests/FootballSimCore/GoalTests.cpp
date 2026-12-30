@@ -68,9 +68,9 @@ void testRequiresInsideToOutsidePlaneCrossing() {
 void testTrajectoryQueryUsesCurvedPathAndFindsOutwardCrossing() {
     BallTrajectorySegment segment{};
     segment.durationSeconds = 1.0;
-    segment.start = {{49.0, 0.0, 1.0}, {7.77, 0.0, 0.0}};
-    segment.end = {{50.11, 0.0, 1.0}, {-5.55, 0.0, 0.0}};
-    segment.acceleration = {-13.32, 0.0, 0.0};
+    segment.start = {{49.0, 0.0, 1.0}, {7.992, 0.0, 0.0}};
+    segment.end = {{49.0, 0.0, 1.0}, {-7.992, 0.0, 0.0}};
+    segment.acceleration = {-15.984, 0.0, 0.0};
     const auto event = detectGoalCrossing(segment, 0.11, positiveGoal());
     expect(event.has_value(),
            "curved trajectory detects an outward crossing even when it returns before segment end");
