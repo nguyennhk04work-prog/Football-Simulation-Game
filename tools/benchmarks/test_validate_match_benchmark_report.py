@@ -1,8 +1,9 @@
+import copy
 import unittest
 from validate_match_benchmark_report import validate
 def report():
  run={"compiler":"clang","runner":"ubuntu","allocations_per_call":0,"bytes_per_call":0,"median_ns_per_step":100,"p95_ns_per_step":120,"steps_per_second":10000,"checksum":"abc","workload_parameters":{"actors":22,"dt":1/60}}
- return {"schema_version":1,"workload_id":"mixed_22_actor","commit_sha":"abc123","workflow_id":"42","entity_count":22,"fixed_dt_seconds":1/60,"runs":{"baseline":dict(run),"candidate":dict(run)}}
+ return {"schema_version":1,"workload_id":"mixed_22_actor","commit_sha":"abc123","workflow_id":"42","entity_count":22,"fixed_dt_seconds":1/60,"runs":{"baseline":copy.deepcopy(run),"candidate":copy.deepcopy(run)}}
 class BenchmarkEvidenceTests(unittest.TestCase):
  def test_valid_paired_report(self):self.assertEqual(validate(report()),[])
  def test_rejects_checksum_mismatch(self):
