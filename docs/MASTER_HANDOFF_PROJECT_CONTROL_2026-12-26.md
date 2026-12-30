@@ -9661,3 +9661,26 @@ After §319 was committed to main at f4d0cd425ed9335fdc3af7157819402b12b8bbfa an
 - No gameplay defaults, numeric difficulty values, Player DNA, OVR, stamina, physics or competitive-balance values are changed by this checkpoint.
 - Career mode remains DEFERRED.
 - PR #295 (new tactical/player-experience architecture baselines and code-gap audit) remains a separate Draft documentation PR; its head is based on the pre-#293/#294 main SHA and must be refreshed/reconciled before merge. Its checks passed, but stale base/mergeability must be resolved first.
+
+
+## 355. Tactical System Design and Game Experience architecture reconciliation (2026-12-30)
+
+### 355.1 Reconciled design baselines
+- Reconciles the owner-approved Tactical System Design and Game Experience & Player Control scopes with main after PR #293 and #294; this supersedes the stale-base delivery attempt in PR #295 without discarding its design work.
+- Canonical design documents:
+  - `docs/TACTICAL_SYSTEM_DESIGN_ARCHITECTURE_V0_1_2026-12-30.md`
+  - `docs/GAME_EXPERIENCE_PLAYER_CONTROL_ARCHITECTURE_V0_1_2026-12-30.md`
+  - `docs/TACTICAL_PLAYER_EXPERIENCE_EXISTING_CODE_GAP_AUDIT_V0_1_2026-12-30.md`
+- These remain design baselines and code-gap evidence, not production runtime schemas or acceptance.
+
+### 355.2 Existing-code boundaries
+- `MatchRuntime` remains a stateless fixed-step 11-v-11 (22-player) value-in/value-out simulation slice. It does not own pause, match rules/restarts, roster availability, substitutions, tactical profiles, formations or assignments.
+- `TeamCoordination` currently emits bounded PressTarget, CoverThreat, OfferSupport and RecoverShape suggestions; it is not a complete player-role, individual-instruction or set-piece system.
+- New pause/session behavior must be implemented above MatchRuntime and prove no authoritative tick/clock/AI progression while paused; it must not mutate Simulation directly from Presentation.
+- Assignment eligibility/fallback must wait for a real roster/availability lifecycle. Do not invent substitutions, injuries or dismissals inside the current MatchRuntime model.
+- Workbook V2.2 anchors (SYS_AI, SYS_TACTIC, SYS_MATCH, AI pipeline layers, manager tactical fields and behavior catalogue) must be reconciled before creating duplicate dictionaries or runtime contracts.
+
+### 355.3 Delivery and acceptance
+- PR #295 was based on a pre-#293/#294 main commit and remains stale; its work is being carried forward on a branch created from the current main. The replacement PR must pass exact-head validation before merge; close #295 as superseded only after the replacement is verified.
+- Next design-to-code gates: pause state machine and mode authority matrix; settings schema/scope/apply/migration contracts; tactical command lifecycle and set-piece snapshot; assignment eligibility/fallback after roster lifecycle; multi-phase AI scenarios with behavior-specific metrics.
+- No numeric tactical presets, settings defaults, difficulty values, physics or competitive-balance changes are authorized. Career remains DEFERRED. Unreal Engine 5.9 remains HOLD.
