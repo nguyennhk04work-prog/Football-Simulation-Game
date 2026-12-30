@@ -72,6 +72,22 @@ The following are approved as catalogue families/types in sheet 03_MUA_THE. Thei
 9. **Motion is progressive enhancement:** the static card remains complete and readable; animation cannot carry essential information.
 10. **Data drives the card:** the rendered card must derive from a versioned CardVariant and its source profile, not manually typed duplicate player stats.
 
+## 4A. First visual exploration — SS 26/27 (2026-12-30)
+
+Three visual territories were explored with fictional sample identity data only:
+
+| Direction | Visual language | Strength | Risk / intended use |
+|---|---|---|---|
+| A — Modern | Deep navy, restrained silver geometry, clean portrait and typography | Strongest everyday readability and roster scalability | Must avoid feeling too generic; recommended foundation for the base Season card |
+| B — Stadium | Electric blue light, high-energy facets, gold accents | Strong event energy and immediate shelf impact | High visual noise at small sizes; better as a bounded premium/event overlay, not the default base |
+| C — Heritage | Charcoal, ivory, antique gold, laurel and engraved detailing | Strong historic prestige and distinct identity | Can imply status/strength through ornament; reserve for Icon/Legend-style historical families and keep rarity cosmetic |
+
+**Working recommendation (not final art approval):** use A — Modern as the SS base-card foundation; borrow B's controlled lighting/accent language for selected event-series overlays; reserve C's heritage language for historical/Icon/Legend families. Keep portrait scale, rating/position, nameplate, affiliation and season marker in the same fixed information hierarchy across all three. Reduce ornament and protect legibility at inventory thumbnail size.
+
+**Sample-data warning:** “Alex Rivera”, 92 OVR, CM, flag, crests and portrait are fictional placeholders used only to test hierarchy. They do not represent a real player, canonical player record, approved OVR, club, nationality, rights-cleared likeness or production asset.
+
+**Status:** visual exploration completed; direction A is the recommended baseline for the next design iteration, not yet a final production approval. Next review should compare thumbnail readability, silhouette/crop behavior, typography/localization and one series overlay against the same base card.
+
 ## 5. Shared card anatomy — proposed layout zones
 
 - **A — Portrait / player identity:** portrait window with controlled crop, fallback silhouette and rights state.
