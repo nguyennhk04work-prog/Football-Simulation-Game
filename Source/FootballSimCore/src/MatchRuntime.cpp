@@ -56,7 +56,9 @@ void validateConfig(const MatchRuntimeConfig& config) {
         std::abs(ball.velocity.z) <= velocityTolerance;
 }
 
-void validateState(const MatchState& state) {
+void validateState(
+    const MatchState& state,
+    std::array<std::optional<PlayerMotionSimulator>, 22U>& motionSimulators) {
     if (!std::isfinite(state.timeSeconds) || state.timeSeconds < 0.0 ||
         !std::isfinite(state.accumulatedSeconds) || state.accumulatedSeconds < 0.0) {
         throw std::invalid_argument("match clock state is invalid");
@@ -91,7 +93,7 @@ void validateState(const MatchState& state) {
             !std::isfinite(player.inverseMass) || player.inverseMass < 0.0) {
             throw std::invalid_argument("match player physical state is invalid");
         }
-        (void)PlayerMotionSimulator(player.movement);
+        motionSimulators[i].emplace(player.movement);
     }
     if (state.possession.playerId) {
         const auto ownerId = *state.possession.playerId;
@@ -114,7 +116,8 @@ MatchAdvanceResult advanceMatch(
     const std::vector<MatchPlayerCommand>& commands,
     const MatchRuntimeConfig& config) {
     validateConfig(config);
-    validateState(initialState);
+    std::array<std::optional<PlayerMotionSimulator>, 22U> motionSimulators{};
+    validateState(initialState, motionSimulators);
     if (!std::isfinite(elapsedSeconds) || elapsedSeconds < 0.0) {
         throw std::invalid_argument("elapsedSeconds must be finite and non-negative");
     }
@@ -167,13 +170,9 @@ MatchAdvanceResult advanceMatch(
 
     // Allocate the per-player scratch storage once per advanceMatch call, not
     // once per 60 Hz substep. Capacity is retained while the buffers are reused.
-    std::array<std::optional<PlayerMotionSimulator>, 22U> motionSimulators{};
     std::vector<PlayerMotionState> proposedMotion;
     std::vector<WorldPlayerBody> worldPlayers;
     std::vector<BallControlPlayer> controlPlayers;
-    for (std::size_t playerIndex = 0; playerIndex < result.state.players.size(); ++playerIndex) {
-        motionSimulators[playerIndex].emplace(result.state.players[playerIndex].movement);
-    }
     proposedMotion.reserve(result.state.players.size());
     worldPlayers.reserve(result.state.players.size());
     controlPlayers.reserve(result.state.players.size());
