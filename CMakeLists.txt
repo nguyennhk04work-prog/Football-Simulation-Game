@@ -10,6 +10,7 @@ add_library(football_sim_core
     Source/FootballSimCore/src/PerceptionMemory.cpp
     Source/FootballSimCore/src/PerceptionSensor.cpp
     Source/FootballSimCore/src/DifficultyProfile.cpp
+    Source/FootballSimCore/src/EntityPredictor.cpp
     Source/FootballSimCore/src/BallMotion.cpp
     Source/FootballSimCore/src/Collision.cpp
     Source/FootballSimCore/src/AcceleratedCapsuleCCD.cpp
@@ -61,6 +62,16 @@ target_compile_options(difficulty_profile_tests PRIVATE
     $<$<CXX_COMPILER_ID:MSVC>:/W4;/WX>
 )
 add_test(NAME difficulty_profile_tests COMMAND difficulty_profile_tests)
+
+add_executable(entity_predictor_tests
+    Tests/FootballSimCore/EntityPredictorTests.cpp
+)
+target_link_libraries(entity_predictor_tests PRIVATE football_sim_core)
+target_compile_options(entity_predictor_tests PRIVATE
+    $<$<CXX_COMPILER_ID:GNU,Clang>:-Wall;-Wextra;-Wpedantic;-Werror>
+    $<$<CXX_COMPILER_ID:MSVC>:/W4;/WX>
+)
+add_test(NAME entity_predictor_tests COMMAND entity_predictor_tests)
 
 add_executable(football_sim_core_tests
     Tests/FootballSimCore/PlayerMotionTests.cpp
