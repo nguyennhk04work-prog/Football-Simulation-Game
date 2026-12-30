@@ -29,8 +29,8 @@ void testPositiveXGoalScoresWhenWholeBallCrosses() {
     if (event) {
         expect(event->goalId == 10U && event->defendingTeamId == 1U,
                "goal event identifies goal and defending team");
-        near(event->timeFraction, 0.5, "goal crossing fraction is interpolated");
-        near(event->ballCenterAtPlane.x, 50.0, "crossing position lies on goal plane");
+        near(event->timeFraction, 0.555, "goal crossing fraction waits for the entire ball to clear the plane");
+        near(event->ballCenterAtFullCrossing.x, 50.11, "crossing position places the entire ball beyond the goal plane");
     }
 }
 
@@ -51,6 +51,11 @@ void testBallMustClearPostsAndCrossbar() {
     expect(clear.has_value(), "ball tangent to inner mouth boundary is accepted");
 }
 
+void testRequiresEntireBallToClearGoalPlane() {
+    const auto partial = detectGoalCrossing({49.0, 0.0, 1.0}, {50.05, 0.0, 1.0}, 0.11, positiveGoal());
+    expect(!partial, "ball center crossing the line is insufficient while part of the sphere remains on the pitch");
+}
+
 void testRequiresInsideToOutsidePlaneCrossing() {
     expect(!detectGoalCrossing({49.0, 0.0, 1.0}, {49.5, 0.0, 1.0}, 0.11, positiveGoal()),
            "remaining inside pitch does not score");
@@ -63,15 +68,15 @@ void testRequiresInsideToOutsidePlaneCrossing() {
 void testTrajectoryQueryUsesCurvedPathAndFindsOutwardCrossing() {
     BallTrajectorySegment segment{};
     segment.durationSeconds = 1.0;
-    segment.start = {{49.0, 0.0, 1.0}, {7.0, 0.0, 0.0}};
-    segment.end = {{50.0, 0.0, 1.0}, {-5.0, 0.0, 0.0}};
-    segment.acceleration = {-12.0, 0.0, 0.0};
+    segment.start = {{49.0, 0.0, 1.0}, {7.77, 0.0, 0.0}};
+    segment.end = {{50.11, 0.0, 1.0}, {-5.55, 0.0, 0.0}};
+    segment.acceleration = {-13.32, 0.0, 0.0};
     const auto event = detectGoalCrossing(segment, 0.11, positiveGoal());
     expect(event.has_value(),
            "curved trajectory detects an outward crossing even when it returns before segment end");
     if (event) {
         near(event->timeFraction, 1.0 / 6.0,
-             "curved trajectory selects the first outward plane root");
+             "curved trajectory selects the first outward full-clearance root");
         near(event->ballCenterAtPlane.x, 50.0,
              "curved trajectory crossing lies on the goal plane");
     }
@@ -86,7 +91,7 @@ void testTrajectoryQueryUsesVerticalAccelerationAtPlane() {
     const auto event = detectGoalCrossing(segment, 0.11, positiveGoal());
     expect(event.has_value(), "trajectory crossing evaluates the exact accelerated height");
     if (event) near(event->ballCenterAtPlane.z, 0.5,
-                    "goal-mouth height is evaluated at exact plane-crossing time");
+                    "goal-mouth height is evaluated at exact full-clearance time");
 }
 
 void testRejectsInvalidGoalGeometry() {
@@ -107,6 +112,7 @@ int main() {
     testNegativeXGoalUsesOppositeDirection();
     testBallMustClearPostsAndCrossbar();
     testRequiresInsideToOutsidePlaneCrossing();
+    testRequiresEntireBallToClearGoalPlane();
     testTrajectoryQueryUsesCurvedPathAndFindsOutwardCrossing();
     testTrajectoryQueryUsesVerticalAccelerationAtPlane();
     testRejectsInvalidGoalGeometry();
