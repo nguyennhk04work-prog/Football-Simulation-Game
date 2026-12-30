@@ -31,6 +31,16 @@ jobs:
           name: season-card-face-candidate-board
           path: ${{ runner.temp }}/season-card-face-candidate-board.svg
           retention-days: 7
+      - name: Build and test four-size Season Card visual review board
+        run: |
+          python Design/SeasonCards/build_four_size_visual_review_board.py "$RUNNER_TEMP/season-card-four-size-review-board.svg"
+          python -m unittest discover -s Design/SeasonCards -p "test_build_four_size_visual_review_board.py" -v
+      - name: Upload four-size Season Card visual review board
+        uses: actions/upload-artifact@v4
+        with:
+          name: season-card-four-size-visual-review-board
+          path: ${{ runner.temp }}/season-card-four-size-review-board.svg
+          retention-days: 7
       - name: Validate SS06 to SS26 season edition register
         run: python Design/SeasonCards/validate_season_edition_register.py Design/SeasonCards/season_edition_register_ss06_ss26.json
       - name: Run season edition register tests
