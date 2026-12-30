@@ -2,7 +2,7 @@
 
 #include <algorithm>
 #include <cmath>
-#include <set>
+#include <map>
 #include <stdexcept>
 #include <tuple>
 
@@ -56,7 +56,7 @@ std::vector<TeamCoordinationSignal> planTeamCoordinationSignals(
     signals.reserve(std::min<std::size_t>(budget, inputs.size()));
 
     using Key = std::tuple<std::uint8_t, TeamCoordinationRole, std::uint64_t>;
-    std::set<Key> assigned;
+    std::map<Key, TeamCoordinationSignal> assignments;
     for (const auto& input : inputs) {
         if (!valid(input)) {
             throw std::invalid_argument("invalid team candidate input");
@@ -72,18 +72,29 @@ std::vector<TeamCoordinationSignal> planTeamCoordinationSignals(
             throw std::invalid_argument("press/cover coordination requires a target entity");
         }
         const Key key{input.teamId, role, keyEntity};
-        if (!assigned.insert(key).second) continue;
-
-        signals.push_back({
+        const TeamCoordinationSignal proposed{
             input.teamId,
             input.sourceEntityId,
             input.candidate.targetEntityId,
             role,
             input.candidate.targetPosition,
             input.candidate.score
-        });
+        };
+        const auto found = assignments.find(key);
+        if (found == assignments.end()) {
+            assignments.emplace(key, proposed);
+        } else if (proposed.priority > found->second.priority ||
+                   (proposed.priority == found->second.priority &&
+                    proposed.sourceEntityId < found->second.sourceEntityId)) {
+            found->second = proposed;
+        }
     }
 
+    signals.reserve(assignments.size());
+    for (const auto& [key, signal] : assignments) {
+        (void)key;
+        signals.push_back(signal);
+    }
     std::sort(signals.begin(), signals.end(), [](const auto& lhs, const auto& rhs) {
         if (lhs.priority != rhs.priority) return lhs.priority > rhs.priority;
         if (lhs.teamId != rhs.teamId) return lhs.teamId < rhs.teamId;
