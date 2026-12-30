@@ -53,6 +53,17 @@ enum class WorldStepStatus {
     UncertainCCD
 };
 
+// One uninterrupted free-flight interval between collision responses. Times are
+// relative to the enclosing WorldStepInput interval. Acceleration is constant
+// over this segment; instantaneous collision impulses split adjacent segments.
+struct BallTrajectorySegment {
+    double startTimeSeconds{};
+    double durationSeconds{};
+    BallMotionState start{};
+    BallMotionState end{};
+    Vec3 acceleration{};
+};
+
 struct WorldStepResult {
     WorldStepStatus status{WorldStepStatus::Completed};
     double elapsedSeconds{};
@@ -61,6 +72,7 @@ struct WorldStepResult {
     CollisionBodyState ballBody{};
     std::vector<WorldPlayerBody> players{};
     std::vector<WorldContactEvent> events{};
+    std::vector<BallTrajectorySegment> ballTrajectory{};
 };
 
 // Deterministic coordinator for one ball sphere, translating player capsules,

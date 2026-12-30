@@ -162,6 +162,7 @@ MatchAdvanceResult advanceMatch(
     worldInput.players.reserve(result.state.players.size());
     WorldStepResult world{};
     world.players.reserve(result.state.players.size());
+    world.ballTrajectory.reserve(config.maxContactIterations + 1U);
 
     bool ballActionConsumed = false;
     while (result.state.accumulatedSeconds >= config.fixedStepSeconds &&
@@ -256,6 +257,26 @@ MatchAdvanceResult advanceMatch(
             event.timeSeconds += stepStartTime;
             result.contactEvents.push_back(event);
         }
+        for (const auto& segment : world.ballTrajectory) {
+            for (const auto& goal : config.goals) {
+                const auto crossing = detectGoalCrossing(segment, result.state.ball.sphere.radius, goal);
+                if (!crossing) continue;
+                const double eventTime = stepStartTime + segment.startTimeSeconds +
+                    crossing->timeFraction * segment.durationSeconds;
+                const bool duplicateBoundaryEvent = std::any_of(
+                    result.goalCrossings.begin(), result.goalCrossings.end(),
+                    [&](const MatchGoalCrossingEvent& existing) {
+                        return existing.crossing.goalId == crossing->goalId &&
+                               existing.timeSeconds == eventTime;
+                    });
+                if (!duplicateBoundaryEvent) {
+                    result.goalCrossings.push_back({eventTime, *crossing});
+                }
+            }
+            auto matchSegment = segment;
+            matchSegment.startTimeSeconds += stepStartTime;
+            result.ballTrajectory.push_back(matchSegment);
+        }
 
         for (const auto& player : result.state.players) {
             controlPlayers.push_back({
@@ -292,6 +313,11 @@ MatchAdvanceResult advanceMatch(
         ++result.substepsExecuted;
     }
 
+    std::stable_sort(result.goalCrossings.begin(), result.goalCrossings.end(),
+        [](const MatchGoalCrossingEvent& lhs, const MatchGoalCrossingEvent& rhs) {
+            if (lhs.timeSeconds != rhs.timeSeconds) return lhs.timeSeconds < rhs.timeSeconds;
+            return lhs.crossing.goalId < rhs.crossing.goalId;
+        });
     return result;
 }
 

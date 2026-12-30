@@ -60,6 +60,7 @@ void stepWorld(const WorldStepInput& input, WorldStepResult& result) {
     result.ballBody = input.ballBody;
     result.players.assign(input.players.begin(), input.players.end());
     result.events.clear();
+    result.ballTrajectory.clear();
     if (!std::isfinite(input.durationSeconds) || input.durationSeconds <= 0.0 ||
         !std::isfinite(input.restitution) || input.restitution < 0.0 || input.restitution > 1.0 ||
         !std::isfinite(input.frictionCoefficient) || input.frictionCoefficient < 0.0 ||
@@ -302,6 +303,11 @@ void stepWorld(const WorldStepInput& input, WorldStepResult& result) {
         }
 
         if (!found) {
+            result.ballTrajectory.push_back({
+                result.elapsedSeconds, result.remainingSeconds,
+                {result.ball.center, result.ballBody.velocity},
+                {ballEnd, integratedBall.velocity}, input.ballAcceleration
+            });
             result.ball.center = ballEnd;
             result.ballBody.velocity = integratedBall.velocity;
             for (auto& player : result.players) {
@@ -334,6 +340,13 @@ void stepWorld(const WorldStepInput& input, WorldStepResult& result) {
             {result.ball.center, result.ballBody.velocity},
             input.ballAcceleration, advance
         );
+        if (advance > 0.0) {
+            result.ballTrajectory.push_back({
+                result.elapsedSeconds, advance,
+                {result.ball.center, result.ballBody.velocity},
+                ballAtContact, input.ballAcceleration
+            });
+        }
         result.ball.center = ballAtContact.position;
         result.ballBody.velocity = ballAtContact.velocity;
         for (auto& player : result.players) {

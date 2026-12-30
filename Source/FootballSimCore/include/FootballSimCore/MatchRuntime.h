@@ -1,6 +1,7 @@
 #pragma once
 
 #include "FootballSimCore/WorldStep.h"
+#include "FootballSimCore/Goal.h"
 #include "FootballSimCore/BallFootAction.h"
 #include "FootballSimCore/PlayerMotion.h"
 #include "FootballSimCore/BallPossession.h"
@@ -52,14 +53,24 @@ struct MatchRuntimeConfig {
     double frictionCoefficient{0.2};
     std::size_t maxContactIterations{32U};
     BallPossessionConfig possession{};
+    // Optional caller-defined goal geometry. Empty preserves geometry-only runtime behavior.
+    std::vector<GoalDefinition> goals{};
+};
+
+struct MatchGoalCrossingEvent {
+    double timeSeconds{};
+    GoalCrossingEvent crossing{};
 };
 
 struct MatchAdvanceResult {
     MatchState state{};
     std::size_t substepsExecuted{};
     std::vector<WorldContactEvent> contactEvents{};
+    // Authoritative free-flight segments, with times relative to match start.
+    std::vector<BallTrajectorySegment> ballTrajectory{};
     std::vector<BallPossessionResult> possessionEvents{};
     std::vector<BallFootActionResult> ballActionEvents{};
+    std::vector<MatchGoalCrossingEvent> goalCrossings{};
 };
 
 // Advances a validated 11-v-11 roster with deterministic fixed-step player

@@ -31,6 +31,21 @@ void testEarliestContactAndRemainderAdvance() {
     expect(result.status == WorldStepStatus::Completed, "world step completes");
     expect(!result.events.empty(), "world step emits contact event");
     expect(result.events.front().ballId == 42, "contact event preserves caller-supplied ball ID");
+    expect(result.ballTrajectory.size() >= 2U,
+           "trajectory is split at the collision and records both free-flight intervals");
+    if (result.ballTrajectory.size() >= 2U) {
+        near(result.ballTrajectory.front().startTimeSeconds, 0.0,
+             "first trajectory segment begins at world-step time zero");
+        near(result.ballTrajectory.front().durationSeconds,
+             result.events.front().timeSeconds,
+             "first trajectory segment ends at the first contact");
+        near(result.ballTrajectory.back().startTimeSeconds,
+             result.events.front().timeSeconds,
+             "post-contact trajectory begins at the collision time");
+        near(result.ballTrajectory.back().start.position.x,
+             result.ballTrajectory.front().end.position.x,
+             "adjacent trajectory segments share the collision position");
+    }
     expect(result.events.front().playerId == 10, "earliest player contact is selected");
     near(result.elapsedSeconds, 1.0, "remaining interval is advanced after response");
     near(result.ball.center.x, -0.5, "ball advances with post-impact velocity for remainder");
@@ -497,14 +512,18 @@ void testReusableResultRetainsCapacityAndClearsEvents() {
            "reusable result receives first step contacts");
     const auto playerCapacity = reused.players.capacity();
     const auto eventCapacity = reused.events.capacity();
+    const auto trajectoryCapacity = reused.ballTrajectory.capacity();
 
     input.ball = {{100.0, 0.0, 0.0}, 0.25};
     input.ballBody = {{}, 1.0};
     stepWorld(input, reused);
     expect(reused.status == WorldStepStatus::Completed && reused.events.empty(),
            "reusable result clears previous contact events");
+    expect(reused.ballTrajectory.size() == 1U,
+           "reusable result replaces old trajectory with current free-flight segment");
     expect(reused.players.capacity() >= playerCapacity &&
-           reused.events.capacity() >= eventCapacity,
+           reused.events.capacity() >= eventCapacity &&
+           reused.ballTrajectory.capacity() >= trajectoryCapacity,
            "reusable result retains player and event vector capacity");
     const auto fresh = stepWorld(input);
     near(reused.ball.center.x, fresh.ball.center.x,

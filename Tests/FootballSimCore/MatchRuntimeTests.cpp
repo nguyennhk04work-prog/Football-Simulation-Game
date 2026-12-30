@@ -73,6 +73,30 @@ void testPlayerCommandAdvancesMotion() {
            "advanceMatch does not mutate caller-owned state");
 }
 
+void testRuntimeReportsGoalCrossingFromAuthoritativeTrajectory() {
+    MatchState state = makeState();
+    state.ball.sphere.center = {49.0, 0.0, 1.0};
+    state.ball.velocity = {120.0, 0.0, 0.0};
+    MatchRuntimeConfig config{};
+    config.goals.push_back({10U, 1U, 50.0, 1, 3.66, 0.0, 2.44});
+    const auto result = advanceMatch(state, 1.0 / 60.0, {}, config);
+    expect(result.goalCrossings.size() == 1U,
+           "runtime reports one goal crossing from its authoritative WorldStep trajectory");
+    if (!result.goalCrossings.empty()) {
+        expect(result.goalCrossings.front().crossing.goalId == 10U &&
+               result.goalCrossings.front().crossing.defendingTeamId == 1U,
+               "runtime goal crossing preserves configured goal identity and defending team");
+        near(result.goalCrossings.front().timeSeconds, 1.11 / 120.0,
+             "runtime goal crossing is timestamped within the fixed step");
+    }
+    expect(!result.ballTrajectory.empty(),
+           "match advance exposes the trajectory used for goal detection");
+    if (!result.ballTrajectory.empty()) {
+        near(result.ballTrajectory.front().startTimeSeconds, 0.0,
+             "first match trajectory segment uses match-relative time");
+    }
+}
+
 void testBallGravityAndClockAdvanceTogether() {
     MatchState state = makeState();
     const auto result = advanceMatch(state, 1.0 / 60.0, {});
@@ -202,6 +226,7 @@ int main() {
     testFixedStepAndBacklogAreDeterministic();
     testPlayerCommandAdvancesMotion();
     testBallGravityAndClockAdvanceTogether();
+    testRuntimeReportsGoalCrossingFromAuthoritativeTrajectory();
     testRestingBallRemainsSupportedAcrossConsecutiveFixedSteps();
     testRuntimeAcquiresPossessionAndEmitsFirstTouchEvent();
     testRuntimeRejectsPossessionOwnerOutsideRoster();
