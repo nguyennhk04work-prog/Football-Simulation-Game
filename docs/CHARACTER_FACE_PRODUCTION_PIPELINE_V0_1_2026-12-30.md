@@ -263,3 +263,10 @@ Reviewers should compare measurable geometric variation and visual similarity, n
   - `python -m unittest discover -s Design/Characters -p 'test_validate_procedural_face_candidate.py'`
 - The unit cases cover a valid manifest, out-of-range morph offset, unknown demographic field and unknown parameter key.
 - This validates data shape and declared bounds only. It does not validate morph-target existence, anatomical plausibility, mesh intersections, topology, rig deformation, rights or visual acceptance. Those remain separate gates.
+
+
+## 18. Automated contract CI
+
+- Added `.github/workflows/character-face-contract.yml` to compile the character-design tooling, validate the Draft 2020-12 schema itself, and run the candidate-manifest unit tests on Python 3.12.
+- Pinned the validator dependency in `Design/Characters/requirements.txt` (`jsonschema==4.23.0`).
+- CI verifies manifest structure and declared parameter bounds only. It does not establish mesh topology, deformation quality, facial likeness, rig compatibility, or production acceptance.
