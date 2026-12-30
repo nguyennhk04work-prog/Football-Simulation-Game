@@ -88,6 +88,51 @@ Three visual territories were explored with fictional sample identity data only:
 
 **Status:** visual exploration completed; direction A is the recommended baseline for the next design iteration, not yet a final production approval. Next review should compare thumbnail readability, silhouette/crop behavior, typography/localization and one series overlay against the same base card.
 
+## 4B. SS base-card layout refinement — proposal for prototype validation
+
+This is a design-system proposal, not a frozen pixel specification. Use normalized proportions so the system can be tested at multiple aspect ratios and localized safely.
+
+### Information hierarchy
+1. **Primary identity:** player portrait/silhouette and display name.
+2. **Football identity:** position and approved OVR, visually grouped but semantically distinct.
+3. **Affiliation:** club and nationality/competition identifiers, only when sourced and rights-cleared.
+4. **Season identity:** season label, always explicit and not hidden inside a campaign badge.
+5. **Collection layer:** family, rarity and cosmetic finish; never presented as a gameplay bonus.
+
+### Normalized layout zones (initial test ranges)
+| Zone | Approximate card height share | Rules |
+|---|---:|---|
+| Rating / position header | 16–20% | Keep OVR and position together; reserve space for long position labels |
+| Portrait / identity field | 48–55% | Face remains focal; avoid clipping hair/chin; silhouette fallback uses same mask |
+| Nameplate | 12–16% | One or two lines; long-name behavior must be deterministic |
+| Affiliation / season footer | 12–16% | Club/nation and season remain distinguishable |
+
+Ranges are intentionally overlapping tolerance bands and must be normalized during prototype layout; they are not additive pixel measurements. The portrait region may visually overlap adjacent decorative layers, but text must never overlap the face or one another.
+
+### Responsive and readability rules
+- Test at large card view, standard collection tile and compact thumbnail; essential identity must remain readable at all three.
+- At compact size, prioritize portrait, short name, position and season marker; secondary affiliation may collapse to a controlled icon/tooltip in an interactive UI, but must remain available in accessible metadata.
+- Use a consistent safe inset around all text and insignia; decorative borders may bleed, content may not.
+- Define explicit fallback behavior for missing portrait, missing club/nation asset, unknown position, missing OVR and unknown season metadata. Never substitute zero or fabricate an affiliation.
+- Typography must support Vietnamese diacritics and long international names. Truncation must not change canonical identity; provide full name in accessible/inspectable metadata.
+- Contrast must be checked against every background treatment, including metallic/animated variants. Do not rely on color alone to communicate family or rarity.
+- Motion and glow must be disabled/reduced without losing information; static art is the canonical fallback.
+
+### Variant containment
+- Base SS card owns the stable information hierarchy, portrait mask, nameplate and season marker.
+- TOTS/POTM/UCL and other series may change a bounded accent, badge, background texture or frame treatment only.
+- No series overlay may move or obscure OVR, position, player name, portrait identity or season label.
+- Icon/Legend heritage treatment may be more ornamental but must preserve the same data semantics and remain readable at compact size.
+- Rarity may affect finish/material/ornament only. It cannot alter displayed attributes, source profile or gameplay effect.
+
+### Prototype review checklist
+- Compare the same fictional sample identity across A/B/C to isolate visual language from data differences.
+- Inspect 1x full view, collection tile and thumbnail; record legibility failures rather than relying on subjective impression.
+- Test long and diacritic-rich names, absent portrait, absent insignia, unknown OVR and multiple positions.
+- Verify that season and series labels cannot be confused.
+- Verify that a cosmetic rarity treatment does not imply a higher OVR or stronger player.
+- Record image rights/provenance separately from layout approval.
+
 ## 5. Shared card anatomy — proposed layout zones
 
 - **A — Portrait / player identity:** portrait window with controlled crop, fallback silhouette and rights state.
