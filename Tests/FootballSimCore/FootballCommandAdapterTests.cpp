@@ -79,6 +79,7 @@ void passRequiresCallerSuppliedFootActionPayload() {
     throws([&] { (void)translateFootballCandidate(candidate, c); },
            "pass candidate without foot action is rejected");
 
+    c.hasPossession = true;
     BallFootActionInput payload{};
     payload.action.type = BallActionType::Pass;
     payload.foot = {{0.0, -0.1, 0.0}, {0.0, 0.1, 0.0}, 0.1};
@@ -144,16 +145,57 @@ void translatedMovementCommandIsConsumedByMatchRuntime() {
 }
 
 
-void onBallIntentsAreNotSilentlyTranslatedAsMovementOrPass() {
+
+void carryRequiresPossessionAndUsesMovementChannel() {
     auto c = context();
     throws([&] {
         (void)translateFootballCandidate(
             movementCandidate(FootballIntentType::Carry, {10.0, 0.0}), c);
-    }, "Carry remains unsupported until dribble execution contract exists");
+    }, "Carry without confirmed possession is rejected");
+    c.hasPossession = true;
+    const auto command = translateFootballCandidate(
+        movementCandidate(FootballIntentType::Carry, {10.0, 0.0}), c);
+    expect(!command.ballAction, "Carry does not invent a ball strike action");
+    near(command.movement.requestedAcceleration.x, 20.0,
+         "Carry uses the normal movement command channel");
+}
+
+void shootRequiresCallerSuppliedKickPayload() {
+    auto c = context();
+    auto candidate = movementCandidate(FootballIntentType::Shoot, {20.0, 0.0});
+    throws([&] { (void)translateFootballCandidate(candidate, c); },
+           "Shoot without possession/payload is rejected");
+    c.hasPossession = true;
+    throws([&] {
+        BallFootActionInput wrong{};
+        wrong.action.type = BallActionType::Pass;
+        (void)translateFootballCandidate(candidate, c, wrong);
+    }, "Shoot rejects a Pass payload");
+
+    BallFootActionInput kick{};
+    kick.action.type = BallActionType::Kick;
+    kick.foot = {{0.0, -0.1, 0.0}, {0.0, 0.1, 0.0}, 0.1};
+    kick.ballRadius = 0.11;
+    const auto command = translateFootballCandidate(candidate, c, kick);
+    expect(command.ballAction.has_value(), "Shoot attaches caller-supplied Kick payload");
+    expect(command.ballAction->action.type == BallActionType::Kick,
+           "Shoot maps to the existing Kick execution contract");
+    near(*command.movement.desiredHeadingRadians, 0.0,
+         "Shoot faces the supplied goal target");
+}
+
+void onBallIntentsAreNotSilentlyTranslatedAsMovementOrPass() {
+    auto c = context();
+    auto noPossession = c;
+    noPossession.hasPossession = false;
     throws([&] {
         (void)translateFootballCandidate(
-            movementCandidate(FootballIntentType::Shoot, {10.0, 0.0}), c);
-    }, "Shoot remains unsupported until shot foot-action contract exists");
+            movementCandidate(FootballIntentType::Carry, {10.0, 0.0}), noPossession);
+    }, "Carry without possession is rejected");
+    throws([&] {
+        (void)translateFootballCandidate(
+            movementCandidate(FootballIntentType::Shoot, {10.0, 0.0}), noPossession);
+    }, "Shoot without possession is rejected");
 }
 
 void invalidCandidateAndContextAreRejected() {
@@ -178,6 +220,8 @@ int main() {
     actionAndMovementIntentsCannotBeMixed();
     invalidCandidateAndContextAreRejected();
     onBallIntentsAreNotSilentlyTranslatedAsMovementOrPass();
+    carryRequiresPossessionAndUsesMovementChannel();
+    shootRequiresCallerSuppliedKickPayload();
     translatedMovementCommandIsConsumedByMatchRuntime();
     if (failures != 0) {
         std::cerr << failures << " test assertion(s) failed\n";
