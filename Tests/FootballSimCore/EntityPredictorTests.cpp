@@ -95,6 +95,7 @@ void invalidInputsAreRejected() {
     throws([&] { (void)predictor.predict(belief, 0.1); },
            "non-finite belief velocity is rejected");
     belief = makeBelief();
+    belief.estimatedPosition.x = std::numeric_limits<double>::max();
     belief.estimatedVelocity.x = std::numeric_limits<double>::max();
     throws([&] { (void)predictor.predict(belief, 0.5); },
            "non-finite predicted position is rejected");
