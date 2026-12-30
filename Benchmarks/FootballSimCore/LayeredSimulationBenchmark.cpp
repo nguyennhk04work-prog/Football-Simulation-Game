@@ -226,7 +226,7 @@ int main() {
         double checksum = 0.0;
         for (std::uint64_t i = 0; i < 22U; ++i) {
             const double laneOffset = (static_cast<double>(i) - 10.5) * 0.15;
-            const double height = 0.1 * static_cast<double>(i % 3U);
+            const double height = 0.6 + 0.02 * static_cast<double>(i % 3U);
             const CapsuleCollider capsule{
                 {1.0, laneOffset - 0.5, height},
                 {1.0, laneOffset + 0.5, height},
