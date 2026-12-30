@@ -9492,7 +9492,7 @@ After §319 was committed to main at f4d0cd425ed9335fdc3af7157819402b12b8bbfa an
 ### 348.4 Character Visual Production — PR #271 in progress
 - PR #271 adds `build_integrated_face_surface_mesh()`: a deterministic 37-ring × 64-segment continuous closed head surface with analytic relief for orbital recesses, brows, cheeks, nose bridge/tip, mouth and chin.
 - Adds Blender-independent checks for deterministic geometry, one connected closed manifold, bilateral symmetry and directional relief. The candidate is a separately toggleable Blender object; original base-head blockout and proxy volumes remain intact.
-- Initial artwork CI detected a literal escaped-newline syntax error in the new test import. The next run then exposed two additional issues: the sculpted vertex array omitted the two loft pole vertices, and the test expected an incorrect face count. Both were corrected; current branch head is `7e49fb7f4720a3ddba48ea7a7b0a9f421bdeee65`, with fresh artwork CI run `52720648183` queued. Do not merge until this exact head passes.
+- Initial artwork CI detected a literal escaped-newline syntax error in the new test import. The next run then exposed two additional issues: the sculpted vertex array omitted the two loft pole vertices, and the test expected an incorrect face count. Both were corrected; exact head `7e49fb7f4720a3ddba48ea7a7b0a9f421bdeee65` passed artwork CI run `52720648183`. PR #271 merged at `7c0bb22699c86e571d44294da18812bdc550072f`.
 - Scope: connected surface-relief study only, not production facial topology. True eyelid/lip/nostril loops, deformation tests, UVs, materials, rig, corrective shapes, LOD and visual acceptance remain outstanding. No facial scan is required or assumed.
 
 ### 348.5 Unreal Vertical Slice — Gate A evidence and current decision
@@ -9503,10 +9503,19 @@ After §319 was committed to main at f4d0cd425ed9335fdc3af7157819402b12b8bbfa an
 - Passing Gate A will authorize only a controlled UE vertical slice experiment, not full gameplay/product acceptance.
 
 ### 348.6 Five-workstream status and next work
-1. **Football AI & Difficulty:** 22-agent shared pipeline now executes deterministically for one tick. Next: multi-tick scenario harness with scan cadence, occlusion, stale beliefs, off-ball spacing, pass lane/receiver choices, pressing/cover and human-owned actor arbitration; then paired eight-level behavioral comparison without changing numeric defaults prematurely.
+1. **Football AI & Difficulty:** 22-agent shared pipeline executes deterministically for one tick; PR #273 now adds a one-second/60-tick scan-cadence, FOV/occlusion and stale-belief scenario (open, CI pending at this handoff). Next: off-ball spacing, pass lane/receiver choices, pressing/cover and human-owned actor arbitration; then paired eight-level behavioral comparison without changing numeric defaults prematurely.
 2. **Simulation Core & Performance:** 10-second deterministic 22-player replay and one-tick mixed contact benchmark are separate evidence. Next: sustained 22-player workload with moving ball/contact/trajectory/possession, reproducible state checksums and median/p95/allocation reporting; do not equate current replay with full-match performance.
 3. **Character Visual Production:** connected surface relief study is pending CI; next: refine facial topology into actual eye/lid and lip loops, then deformation tests on a connected head. Do not promote analytic surface relief to production topology.
 4. **Season Card Design:** 72-slot vector preview now exists; next: inspect generated artifact, create actual render evidence at target sizes, validate safe areas and monochrome recognition, attach hashes and human review dispositions. All current candidates remain NOT_REVIEWED.
 5. **Project Integration:** snapshot, adapter contracts and deterministic replay are in main. Next: finalize signed Core-to-UE coordinate convention and adapter mapping contract, then re-evaluate Gate A. Do not touch UE while HOLD remains.
 
 - No gameplay defaults, numeric DifficultyProfile presets, Player DNA, OVR, stamina, physics defaults or competitive-balance values changed. Career remains DEFERRED.
+
+
+## 349. Multi-tick 22-agent perception-limited AI scenario (2026-12-30)
+
+- PR #273 is OPEN at exact head `ea466c14bc299b289d4b16474dba4c9799acdfe6`; exact-head C++ workflow `52721072135` and artwork validation `52721072171` were queued at the time of this update.
+- Adds a deterministic 1-second / 60-fixed-tick scenario with 22 agents, per-agent 0.25-second PerceptionScanScheduler cadence, 270-degree field of view, range filtering, circle occlusion, PerceptionMemory updates on scan and non-scan ticks, stale-belief retention/decay, FootballDecision, TeamCoordination, command translation and MatchRuntime.
+- Checks four scans per agent during the one-second window, observer-target filtering, stale beliefs between scans, continuous decision generation between scans, movement by at least 16 actors, and identical repeated authoritative checksums/workload counts.
+- Uses one Level4 fixture profile only to exercise scan scheduling; no eight-level numeric presets or difficulty calibration are asserted.
+- Scope: one-second deterministic integration scenario, not a full match or human-like football intelligence acceptance. No gameplay defaults, physics tuning or UE work changed.
