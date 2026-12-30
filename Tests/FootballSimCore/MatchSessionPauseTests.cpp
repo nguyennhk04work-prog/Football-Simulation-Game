@@ -1,6 +1,7 @@
 #include "FootballSimCore/MatchSessionPause.h"
 #include "FootballSimCore/MatchRuntime.h"
 
+#include <cmath>
 #include <iostream>
 #include <string_view>
 
