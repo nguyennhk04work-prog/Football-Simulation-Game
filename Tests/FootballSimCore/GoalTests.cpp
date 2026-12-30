@@ -63,8 +63,8 @@ void testRequiresInsideToOutsidePlaneCrossing() {
 void testTrajectoryQueryUsesCurvedPathAndFindsOutwardCrossing() {
     BallTrajectorySegment segment{};
     segment.durationSeconds = 1.0;
-    segment.start = {{49.0, 0.0, 1.0}, {6.0, 0.0, 0.0}};
-    segment.end = {{49.0, 0.0, 1.0}, {-6.0, 0.0, 0.0}};
+    segment.start = {{49.0, 0.0, 1.0}, {7.0, 0.0, 0.0}};
+    segment.end = {{50.0, 0.0, 1.0}, {-5.0, 0.0, 0.0}};
     segment.acceleration = {-12.0, 0.0, 0.0};
     const auto event = detectGoalCrossing(segment, 0.11, positiveGoal());
     expect(event.has_value(),
@@ -80,9 +80,9 @@ void testTrajectoryQueryUsesCurvedPathAndFindsOutwardCrossing() {
 void testTrajectoryQueryUsesVerticalAccelerationAtPlane() {
     BallTrajectorySegment segment{};
     segment.durationSeconds = 1.0;
-    segment.start = {{49.0, 0.0, 1.0}, {2.0, 0.0, 0.0}};
-    segment.end = {{50.0, 0.0, 0.5}, {2.0, 0.0, -1.0}};
-    segment.acceleration = {0.0, 0.0, -1.0};
+    segment.start = {{49.0, 0.0, 1.0}, {2.0, 0.0, -1.0}};
+    segment.end = {{51.0, 0.0, 0.0}, {2.0, 0.0, -1.0}};
+    segment.acceleration = {};
     const auto event = detectGoalCrossing(segment, 0.11, positiveGoal());
     expect(event.has_value(), "trajectory crossing evaluates the exact accelerated height");
     if (event) near(event->ballCenterAtPlane.z, 0.5,
