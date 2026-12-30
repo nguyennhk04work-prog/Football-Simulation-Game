@@ -12,7 +12,8 @@ add_library(football_sim_core
     Source/FootballSimCore/src/DifficultyProfile.cpp
     Source/FootballSimCore/src/EntityPredictor.cpp
     Source/FootballSimCore/src/FootballDecision.cpp
-    Source/FootballSimCore/src/FootballCommandAdapter.cpp\n    Source/FootballSimCore/src/OnBallDecision.cpp
+    Source/FootballSimCore/src/FootballCommandAdapter.cpp
+    Source/FootballSimCore/src/OnBallDecision.cpp
     Source/FootballSimCore/src/BallMotion.cpp
     Source/FootballSimCore/src/Collision.cpp
     Source/FootballSimCore/src/AcceleratedCapsuleCCD.cpp
