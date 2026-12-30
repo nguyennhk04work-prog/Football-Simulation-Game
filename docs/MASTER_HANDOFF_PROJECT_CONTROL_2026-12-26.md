@@ -9492,7 +9492,7 @@ After §319 was committed to main at f4d0cd425ed9335fdc3af7157819402b12b8bbfa an
 ### 348.4 Character Visual Production — PR #271 in progress
 - PR #271 adds `build_integrated_face_surface_mesh()`: a deterministic 37-ring × 64-segment continuous closed head surface with analytic relief for orbital recesses, brows, cheeks, nose bridge/tip, mouth and chin.
 - Adds Blender-independent checks for deterministic geometry, one connected closed manifold, bilateral symmetry and directional relief. The candidate is a separately toggleable Blender object; original base-head blockout and proxy volumes remain intact.
-- Initial artwork CI detected a literal escaped-newline syntax error in the new test import. The branch was corrected at head `17d98892ccff3a0ee2f8491b54bbd7a01f86c44c`; fresh artwork CI run `52720137081` was queued at this handoff update. Do not merge until the corrected exact head passes.
+- Initial artwork CI detected a literal escaped-newline syntax error in the new test import. The next run then exposed two additional issues: the sculpted vertex array omitted the two loft pole vertices, and the test expected an incorrect face count. Both were corrected; current branch head is `7e49fb7f4720a3ddba48ea7a7b0a9f421bdeee65`, with fresh artwork CI run `52720648183` queued. Do not merge until this exact head passes.
 - Scope: connected surface-relief study only, not production facial topology. True eyelid/lip/nostril loops, deformation tests, UVs, materials, rig, corrective shapes, LOD and visual acceptance remain outstanding. No facial scan is required or assumed.
 
 ### 348.5 Unreal Vertical Slice — Gate A evidence and current decision
