@@ -239,3 +239,10 @@ The record must include candidate ID, generator/archetype revision, seed, resolv
 ### 14.4 Diversity review without demographic inference
 
 Reviewers should compare measurable geometric variation and visual similarity, not assign ethnicity, nationality or demographic labels from generated geometry. Archetype names are production geometry groupings only. The system must not encode Player DNA, ability, nationality or real-person identity into face-generation parameters.
+
+
+## 15. Procedural archetype parameter contract
+
+- Added `docs/PROCEDURAL_FACE_ARCHETYPE_PARAMETER_CONTRACT_V0_1_2026-12-30.md`.
+- Establishes normalized morph-target parameter groups, six non-demographic shape archetype seeds, deterministic generation provenance, mesh/deformation acceptance gates and candidate record requirements.
+- This remains a data/production contract. No morph-target rig, DCC validator, generated face mesh or Unreal asset is claimed. Unreal HOLD remains active.
