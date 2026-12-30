@@ -9416,3 +9416,51 @@ After §319 was committed to main at f4d0cd425ed9335fdc3af7157819402b12b8bbfa an
 5. **Project Integration:** #250, #258 and #259 merged. Continue design-tree path/reference audit and prepare the engine-agnostic adapter boundary; Unreal Engine 5.9 remains HOLD and no UE build/project/runtime work is authorized.
 
 - No gameplay defaults, DifficultyProfile numeric presets, Player DNA, OVR, physics, stamina or competitive-balance values were changed. Career remains DEFERRED.
+
+
+## 347. Five-workstream implementation progress and integration-ready presentation boundary (2026-12-30)
+
+### 347.1 Football AI & Difficulty — PR #259 merged
+- Merge commit: `3bb71c1d2f7bcfec8e56db80acf64a3ff8bc0c5f`; exact head: `4fa0077d5f0bb4fdca3a7786acfd5bf63f8cc8cc`.
+- Exact-head C++ workflow `52713245018`: GCC, Clang and MSVC PASS; GCC/Clang CTest and MSVC tests PASS. Artwork validator `52713245009` PASS.
+- Adds a C++ paired integration scenario connecting PerceptionSensor -> PerceptionMemory -> EntityPredictor -> FootballDecision -> TeamCoordination -> FootballCommandAdapter -> MatchRuntime, for autonomous AI and human-controlled actor modes. It checks deterministic replay, confidence preservation, coordination output and AI teammate command activity.
+- Post-merge C++ workflow `52713690850` and artwork validation `52713690990` completed PASS on main.
+- Limit: two actively controlled fixture actors in a 22-player MatchRuntime roster; not a complete 22-agent tactical match, not full scan/occlusion coverage, and not proof of human-like football intelligence. Eight-level comparative behavioral evaluation remains outstanding.
+
+### 347.2 Simulation Core & Performance — PR #261 merged
+- Merge commit: `e6810bb3b60583d0eedcdf2da48235c2ada01483`; final exact head: `b9e1ae0614ab95794ebb61d8094d92045ab05b63`.
+- Final exact-head C++ workflow `52714824978`: GCC, Clang and MSVC PASS. Exact-head artwork validators also PASS.
+- Benchmark now executes a deterministic one-fixed-tick MatchRuntime workload with 22 roster players, 22 explicit movement commands and one controlled moving ball/player contact. Gravity is disabled for this isolated repeatable contact tick; the benchmark is not a two-second or full-match workload.
+- GCC 15.2 / Ubuntu 26.04 measurement from the successful benchmark run:
+  - Median: `54,287.6 ns/substep`; min: `54,088.2 ns`; nearest-rank p95 from five samples: `54,313.0 ns`.
+  - `14` scalar/array allocations and `22,504` bytes per call.
+  - `1.0` contact event and `2.0` trajectory segments per call; checksum `15083.3`.
+- These numbers describe this one-tick diagnostic workload only. They must not be represented as full-match throughput or a performance gate.
+- Post-merge C++ workflow `52715262113`: GCC and Clang PASS; MSVC was still in progress at this handoff update. Reconcile the final MSVC result before declaring post-merge CI complete.
+
+### 347.3 Character Visual Production — PR #262 merged
+- Merge commit: `0897a52b6f684e8d2aafeaaa1c6a7a02618b9838`; exact head: `195dbfa256b2cff075f0cb25a15379e8600807b5`.
+- Strengthens the Blender-independent facial loop study validator with finite-coordinate, quad integrity, winding consistency, connected-patch, manifold-edge and two-boundary-loop checks; adds regression tests for invalid geometry.
+- Exact-head Workstream Acceptance Utilities workflow `52714238608`: all four jobs PASS. Exact-head artwork validation `52714238623` PASS. Post-merge runs `52714379006`, `52714379036` and `52714494971` PASS.
+- Eye and mouth patches remain disconnected topology studies with `HOLD_FOR_EVIDENCE`. This is stronger validation, not a connected production head, not eyelid/lip deformation evidence, and not production asset acceptance.
+
+### 347.4 Season Card Design — PR #263 merged
+- Merge commit: `697be82ac5eac8dbdc1bf77bc24e59eaa34ce4ee`; exact head: `93fe7aeb4c266bfe13f62b2e45bd32f53f545fe2`.
+- Adds an editable SVG board generator for 18 annual card-face layout candidates: nine families × SS 26/27 and SS 27/28. Uses the existing non-rectangular contours and family motifs, adds neutral portrait/name/rating placeholders, and introduces no rectangular card frames or fabricated player values.
+- All candidates remain `NOT_REVIEWED`; the board is uploaded as a short-lived CI artifact for visual review. Exact-head artwork validations `52714647408` and `52714680417` PASS; the latter confirms candidate board generation, tests and artifact upload. Post-merge artwork runs `52714897720` and `52714986829` PASS.
+- The 72 slots in the four-size evidence matrix remain `NOT_REVIEWED`; this candidate board does not constitute final artwork, real player portrait integration or human visual acceptance.
+
+### 347.5 Project Integration — PR #264 merged
+- Merge commit: `33348efbe2a7cc59e5f89ad2e39fa610100aa38b`; exact head: `4fa4826d5fb6ed8df6f210bfa3d4e894bd3e1344`.
+- Adds `PresentationSnapshot.h/.cpp`: a value-only, engine-agnostic boundary copied from authoritative MatchState, sorted by player ID and containing no mutable simulation handles.
+- Adds interpolation for player/ball pose and velocity, shortest-arc heading interpolation, and discrete possession sampling from the newer snapshot. Validates 22-player roster identity/team counts, finite state, ball identity, monotonic time and interpolation alpha.
+- Exact-head C++ workflow `52715177255`: GCC, Clang and MSVC PASS; exact-head artwork validation `52715177211` PASS.
+- Post-merge C++ workflow `52715592119` and artwork validation `52715592165` were queued at this handoff update; reconcile their final outcomes.
+- This prepares a future engine adapter without introducing Unreal headers or touching the UE project. Simulation remains authoritative and Presentation remains read-only.
+
+### 347.6 Repository and project control
+- PR #250 (AI scenario acceptance contract), #258 (Design/design case consolidation), #259, #260 (Master Handoff §346), #261, #262 and #263 are merged; #264 is now merged.
+- GitHub open-PR search returned zero open PRs immediately after #264 merge. Recheck before any subsequent integration work.
+- The only lowercase `design/` file was moved byte-for-byte into `Design/SeasonCards/` under PR #258; the lowercase tree is gone.
+- All five workstreams advanced in this cycle. No gameplay defaults, numeric DifficultyProfile presets, Player DNA, OVR, stamina, physics defaults or competitive-balance values were changed. Career remains DEFERRED.
+- Unreal Engine 5.9 remains HOLD. No UE project/config edits, builds, editor sessions, Play sessions or runtime tests were performed.
