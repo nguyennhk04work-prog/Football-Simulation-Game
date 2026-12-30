@@ -76,7 +76,6 @@ std::vector<FootballActionCandidate> generateFootballActionCandidates(
         if (!belief.lastObservedPosition.isFinite() ||
             !belief.estimatedPosition.isFinite() || !belief.estimatedVelocity.isFinite() ||
             !std::isfinite(belief.lastObservedAtSeconds) ||
-            !std::isfinite(belief.lastObservedAtSeconds) ||
             belief.lastObservedAtSeconds > context.decisionTimeSeconds ||
             (belief.currentlyObserved &&
              belief.lastObservedAtSeconds != context.decisionTimeSeconds) ||
