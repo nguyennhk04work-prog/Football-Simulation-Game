@@ -8533,3 +8533,47 @@ The Project Owner explicitly directed that all five workstreams continue in para
 ### Reporting standard
 
 For every workstream update, report: (a) concrete artifact/code changed, (b) exact branch/commit/PR, (c) tests and exact-head CI evidence, (d) what the evidence does not prove, (e) remaining dependencies/decisions. If a stream has no safe, evidence-backed implementation to make, deepen its test plan or contract and explicitly report the blocker rather than manufacturing superficial code or documentation.
+
+
+## 319. Five-stream deep-work increment and evidence boundaries (2026-12-30)
+
+This section records the next substantive increment after §318. The Project Owner's depth requirement is binding: do not manufacture one shallow commit per stream. Work is accepted only at the evidence level appropriate to that stream.
+
+### 1. Football AI & Difficulty — scenario gate refined
+
+- Added a detailed review comment to PR #206 (comment 8210548514) defining eight minimum scenario families across both AI-vs-AI and user-controls-one-player modes: support angle under pressure; timed off-ball run; defensive-line recovery/compactness; pressing trigger with cover-shadow; press/cover/mark handover; teammate support for a user-controlled carrier; teammate reaction to user loss of possession; and occlusion test proving unseen runners cannot influence decisions.
+- Required per-scenario logs include seed, legal observations, belief age/confidence, candidate options, selected intent/action, execution result, rule violations, reaction latency, shape/support error and missed viable-option count. Paired difficulty comparisons must hold player attributes, tactical instructions, seed and physics constant.
+- This is a test/review gate, not implemented AI behavior or a numeric difficulty calibration. Session 02/03/05 reviews remain outstanding; no DifficultyProfile runtime work is authorized by this increment.
+
+### 2. Simulation Core & Performance — optimization deliberately held
+
+- Inspected the current layered benchmark implementation. It measures warmed WorldStep free-flight against 22 translating capsules and BallPossession with 22 control players, with five samples and global allocation/byte counters.
+- The benchmark does not yet attribute allocations or CPU cost to call stacks/subsystems, and the WorldStep scenario explicitly excludes contacts in its stated baseline. It therefore cannot identify the next safe allocation optimization or establish behavior under collision/CCD-heavy paths.
+- Decision: do not make another speculative micro-optimization. The next valid performance increment must add or use subsystem/call-stack profiling and representative collision/CCD, possession-transition and full MatchRuntime scenarios, then compare correctness and distributional measurements before changing code. No performance gain is claimed in this section.
+
+### 3. Character Visual Production — face pipeline deepened
+
+- Updated PR #212 file docs/CHARACTER_FACE_PRODUCTION_PIPELINE_V0_1_2026-12-30.md on branch docs/character-face-production-pipeline-20261230; commit a40e9e9c569281dd5f882b0d051cb4da2ccf4ee6.
+- Added a dependency-ordered correlated generation model; compatibility checks across cranial/orbit, forehead/brow, nose/midface, cheek/orbit, jaw/chin, mouth/lips, eyelid/gaze and asymmetry; reproducibility and invalid-boundary rejection; pairwise/multi-morph stress tests; view, lighting and LOD coverage; and required batch evidence records.
+- No numeric thresholds, archetype count, production face, real-player likeness, rig, shader or engine implementation is approved. PR #212 currently reports mergeable=true but is still based on old SHA 57dbd845f93bf66836628f6c01d8648a57c5224c; exact-head CI and base reconciliation remain required.
+
+### 4. Season Card Design — annual differentiation made testable
+
+- PR #213 now includes §4E's two-axis system: family identity plus an independently recognizable annual edition identity inside each family. Annual identity cannot be label-only or color-only; it must preserve family invariants and change at least one structural/graphic motif.
+- Added a same-family year-over-year comparison gate, edition signature fields, thumbnail/monochrome checks and example annual motif directions. A concept exploration board compares Season Core and TOTS across SS 26/27, SS 27/28 and SS 28/29 using one fictional sample player. It is not canonical artwork and has not been committed as a production asset.
+- PR #213 head remains a16c2751f06b73bd9c7225765c6ac3783e19c4d9 and reports mergeable=true, but no exact-head pull_request CI run was returned at the last check. No merge or production-art approval is implied.
+
+### 5. Project Integration — verified synchronization
+
+- Updated this Master Handoff with §318 and §319. The update is committed directly to main; re-fetch after commit is required to verify canonical contents.
+- PR #211 is merged at 1839362c5c2c9bd68f8fbd143ba8b36affe0d0ce and its post-merge workflow 52681958985 completed successfully.
+- PR #206 remains open with requested Session 02/03/05 review submissions absent; stale base reconciliation remains a gate.
+- PR #209 and #210 remain open and report mergeable=false; do not force-push or merge. PR #212 and #213 report mergeable=true but have stale base SHA and no verified exact-head CI in this check. All remain unmerged.
+
+### Explicit no-claims
+
+- No new AI behavior, difficulty tuning or runtime profile is implemented by the scenario-gate comment.
+- No new Simulation Core optimization or performance improvement is claimed; profiling evidence is the blocker.
+- Character work is a production specification only; no model/face asset has passed production acceptance.
+- Season card visuals are exploratory; no final silhouette/year edition artwork is approved.
+- Unreal HOLD and Career DEFERRED remain unchanged.
