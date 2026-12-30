@@ -285,19 +285,19 @@ MatchAdvanceResult advanceMatch(
                 {player.motion.velocity.x, player.motion.velocity.y, 0.0}
             });
         }
-        BallPossessionConfig possessionConfig = config.possession;
+        // Reuse controlPlayers directly: the non-owning overload avoids copying
+        // its 22 entries into a temporary BallPossessionInput every fixed substep.
         // Trap uses velocity retention; keep the explicit possession config mass.
         // Do not derive mass by reciprocating inverseMass: tiny valid inverse masses
         // can overflow even though the Trap response does not use mass.
-        const auto possession = updateBallPossession({
+        const auto possession = updateBallPossession(
             result.state.possession,
             result.state.ball.sphere.center,
             result.state.ball.velocity,
             controlPlayers,
-            possessionConfig,
+            config.possession,
             result.state.timeSeconds + config.fixedStepSeconds,
-            releaseRequestedThisStep
-        });
+            releaseRequestedThisStep);
         result.state.possession = possession.state;
         result.state.ball.velocity = possession.ballVelocity;
         if (possession.event != PossessionEventType::None) {
