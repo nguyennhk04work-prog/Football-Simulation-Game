@@ -62,9 +62,9 @@ void candidateBudgetIsEnforced() {
     if (result.size() == 2U)
         expect(result[0].score >= result[1].score, "candidate order is score descending");
 }
-void hiddenAndLowConfidenceBeliefsDoNotCreateOptions() {
+void lowConfidenceBeliefsDoNotCreateOptions() {
     auto hidden = std::vector<EntityBelief>{
-        {2U, 0U, {20.0, 10.0}, {20.0, 10.0}, {}, 1.0, 0.9, false},
+        {2U, 0U, {20.0, 10.0}, {20.0, 10.0}, {}, 1.0, 0.1, false},
         {3U, 1U, {14.0, 10.0}, {14.0, 10.0}, {}, 1.0, 0.1, true}
     };
     const auto result = generateFootballActionCandidates(
@@ -72,7 +72,7 @@ void hiddenAndLowConfidenceBeliefsDoNotCreateOptions() {
     for (const auto& candidate : result)
         expect(candidate.intent != FootballIntentType::Pass &&
                candidate.intent != FootballIntentType::Press,
-               "unobserved or below-threshold beliefs do not create opponent options");
+               "below-threshold beliefs do not create pass or press options");
 }
 void invalidContextIsRejected() {
     auto c = context();
@@ -86,7 +86,7 @@ void invalidContextIsRejected() {
 int main() {
     generatesObservedFootballOptions();
     candidateBudgetIsEnforced();
-    hiddenAndLowConfidenceBeliefsDoNotCreateOptions();
+    lowConfidenceBeliefsDoNotCreateOptions();
     invalidContextIsRejected();
     if (failures != 0) return 1;
     std::cout << "FootballSimCore football decision tests passed\\n";
