@@ -1,4 +1,5 @@
 #include "FootballSimCore/BallPossession.h"
+#include "FootballSimCore/Collision.h"
 #include "FootballSimCore/PerceptionMemory.h"
 #include "FootballSimCore/WorldStep.h"
 
@@ -155,13 +156,44 @@ int main() {
             perceptionMemory.beliefs().front().estimatedPosition.x;
     });
 
+    const auto capsuleSweepMeasurement = measure([&]() {
+        double checksum = 0.0;
+        for (std::uint64_t i = 0; i < 22U; ++i) {
+            const double x = static_cast<double>(i % 11U) * 4.0;
+            const double y = static_cast<double>(i / 11U) * 20.0;
+            const auto hit = sweepSphereAgainstCapsule(
+                {x - 2.0, y, 0.0}, {x + 2.0, y, 0.0}, 0.25,
+                {{x, y - 0.5, 0.0}, {x, y + 0.5, 0.0}, 0.25});
+            if (hit) checksum += hit->timeFraction + hit->contact.penetration;
+        }
+        return checksum;
+    }, 500U);
+
+    const auto contactQueryMeasurement = measure([&]() {
+        double checksum = 0.0;
+        for (std::uint64_t i = 0; i < 22U; ++i) {
+            const double x = static_cast<double>(i % 11U) * 4.0;
+            const double y = static_cast<double>(i / 11U) * 20.0;
+            const auto contact = querySphereCapsuleContact(
+                {{x, y, 0.0}, 0.35},
+                {{x, y - 0.5, 0.0}, {x, y + 0.5, 0.0}, 0.25});
+            if (contact) checksum += contact->penetration + contact->normal.x +
+                contact->normal.y + contact->normal.z;
+        }
+        return checksum;
+    }, 500U);
+
     std::cout << "FootballSimCore layered diagnostic benchmark (not a performance gate)\\n"
               << "players=22 samples=5 world_calls_per_sample=500 possession_calls_per_sample=1000 perception_calls_per_sample=1000\\n"
               << "scenario=WorldStep free-flight against 22 translating capsules; no contacts expected\\n"
-              << "scenario=PerceptionMemory refresh 22 observations per call; warmed reusable memory buffers\\n";
+              << "scenario=PerceptionMemory refresh 22 observations per call; warmed reusable memory buffers\\n"
+              << "scenario=22 sphere-vs-capsule linear sweeps per call; deterministic contact geometry\\n"
+              << "scenario=22 sphere-capsule overlap queries per call; deterministic contact geometry\\n";
     printMeasurement("world_step", worldMeasurement);
     printMeasurement("ball_possession", possessionMeasurement);
     printMeasurement("perception_memory", perceptionMeasurement);
+    printMeasurement("capsule_sweep_22", capsuleSweepMeasurement);
+    printMeasurement("capsule_contact_query_22", contactQueryMeasurement);
     std::cout << "note=counts scalar/array new; aligned allocations excluded; warmed reusable buffers\\n";
     return 0;
 }
