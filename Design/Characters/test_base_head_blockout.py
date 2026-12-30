@@ -81,9 +81,13 @@ class BaseHeadBlockoutMeshTests(unittest.TestCase):
         nose = nearest_front(0.0, 0.20)
         eye = nearest_front(0.30, 0.73)
         mouth = nearest_front(0.0, 0.035)
-        self.assertLess(sculpted[nose][1], base[nose][1] - 0.04)
-        self.assertGreater(sculpted[eye][1], base[eye][1] + 0.01)
-        self.assertGreater(sculpted[mouth][1], base[mouth][1] + 0.005)
+        self.assertLess(sculpted[nose][1], base[nose][1] - 0.07)
+        self.assertGreater(sculpted[eye][1], base[eye][1] + 0.025)
+        self.assertGreater(sculpted[mouth][1], base[mouth][1] + 0.02)
+        nostril = nearest_front(0.085, 0.115)
+        self.assertGreater(sculpted[nostril][1], base[nostril][1] + 0.005)
+        upper_lip = nearest_front(0.0, 0.095)
+        self.assertLess(sculpted[upper_lip][1], base[upper_lip][1] - 0.005)
 
         segments = 64
         for ring_index in range(37):
