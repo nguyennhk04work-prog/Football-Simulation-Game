@@ -65,7 +65,13 @@ int main() {
     config.maxSubstepsPerAdvance = 1U;
     config.gravityAcceleration = 0.0;
     constexpr std::size_t callsPerSample = 1000U;
-    constexpr std::size_t sampleCount = 5U;
+    // Twenty-one independent batches provide enough observations for a discrete
+    // nearest-rank p95 (the 20th ordered sample) while retaining an exact
+    // middle observation for the median, rather than labelling a small-sample
+    // maximum as p95.
+    constexpr std::size_t sampleCount = 21U;
+    constexpr std::size_t p95Index = (sampleCount * 95U + 99U) / 100U - 1U;
+    static_assert(p95Index < sampleCount);
     for (int i = 0; i < 100; ++i) (void)advanceMatch(initial, 1.0 / 60.0, commands, config);
 
     std::array<double, sampleCount> allocationSamples{};
@@ -106,10 +112,10 @@ int main() {
               << "bytes_per_call_median=" << byteSamples[median] << '\n'
               << "ns_per_substep_median=" << std::fixed << std::setprecision(1)
               << timeSamples[median] << '\n'
-              << "ns_per_substep_min=" << timeSamples.front() << '\n'
-              << "ns_per_substep_p95=" << timeSamples.back() << '\n'
+              << "ns_per_substep_p95_nearest_rank=" << timeSamples[p95Index] << '\n'
+              << "ns_per_substep_max=" << timeSamples.back() << '\n'
               << "contact_events_per_call=" << static_cast<double>(contactEventsTotal) / (callsPerSample * sampleCount) << '\n'
               << "trajectory_segments_per_call=" << static_cast<double>(trajectorySegmentsTotal) / (callsPerSample * sampleCount) << '\n'
               << "checksum=" << checksum << '\n'
-              << "note=median of repeated batches; counts scalar/array new; aligned allocations excluded\n";
+              << "note=median and nearest-rank p95 across independent batches; counts scalar/array new; aligned allocations excluded\n";
 }
