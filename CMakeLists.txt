@@ -8,6 +8,7 @@ set(CMAKE_CXX_EXTENSIONS OFF)
 add_library(football_sim_core
     Source/FootballSimCore/src/PlayerMotion.cpp
     Source/FootballSimCore/src/PerceptionMemory.cpp
+    Source/FootballSimCore/src/PerceptionSensor.cpp
     Source/FootballSimCore/src/BallMotion.cpp
     Source/FootballSimCore/src/Collision.cpp
     Source/FootballSimCore/src/AcceleratedCapsuleCCD.cpp
@@ -30,6 +31,16 @@ target_compile_options(football_sim_core PRIVATE
 )
 
 enable_testing()
+add_executable(perception_sensor_tests
+    Tests/FootballSimCore/PerceptionSensorTests.cpp
+)
+target_link_libraries(perception_sensor_tests PRIVATE football_sim_core)
+target_compile_options(perception_sensor_tests PRIVATE
+    $<$<CXX_COMPILER_ID:GNU,Clang>:-Wall;-Wextra;-Wpedantic;-Werror>
+    $<$<CXX_COMPILER_ID:MSVC>:/W4;/WX>
+)
+add_test(NAME perception_sensor_tests COMMAND perception_sensor_tests)
+
 add_executable(perception_memory_tests
     Tests/FootballSimCore/PerceptionMemoryTests.cpp
 )
