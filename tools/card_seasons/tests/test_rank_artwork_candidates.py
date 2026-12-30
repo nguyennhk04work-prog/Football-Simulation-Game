@@ -31,4 +31,36 @@ class CandidateRankingTests(unittest.TestCase):
         self.assertFalse(result["hardReject"])
         self.assertTrue(result["reviewRequired"])
 
+    def test_semantic_player_and_moment_match_outranks_visual_quality(self):
+        exact = {
+            "title": "Lionel Messi 2015 Champions League final match action",
+            "width": 1600, "height": 1000,
+        }
+        visually_strong_wrong_moment = {
+            "title": "Lionel Messi 2010 World Cup final full body celebration stadium lights",
+            "width": 6000, "height": 4000,
+        }
+        ranked = module.rank_candidates(
+            [visually_strong_wrong_moment, exact],
+            "Lionel Messi", "2015 Champions League final"
+        )
+        self.assertEqual(ranked[0]["title"], exact["title"])
+        self.assertGreater(
+            ranked[0]["signals"]["semanticPriority"],
+            ranked[1]["signals"]["semanticPriority"]
+        )
+
+    def test_missing_semantic_match_is_not_hidden_by_resolution(self):
+        unrelated = {
+            "title": "Football final full body celebration",
+            "width": 6000, "height": 4000,
+        }
+        matching = {
+            "title": "Lionel Messi 2015 Champions League final",
+            "width": 640, "height": 480,
+        }
+        ranked = module.rank_candidates([unrelated, matching], "Lionel Messi",
+                                        "2015 Champions League final")
+        self.assertEqual(ranked[0]["title"], matching["title"])
+
 if __name__=="__main__": unittest.main()
