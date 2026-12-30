@@ -119,22 +119,39 @@ def build_integrated_face_surface_mesh(
             x, y, vertex_z = vertices[ring_index * segments + index]
             angle = (2.0 * math.pi * index) / segments
             front_weight = max(0.0, math.sin(angle)) ** 4
-            left_eye = _gaussian(x, z, -0.30, 0.73, 0.14, 0.085)
-            right_eye = _gaussian(x, z, 0.30, 0.73, 0.14, 0.085)
-            eye_recess = 0.045 * (left_eye + right_eye)
-            brow = 0.040 * (
+            left_orbit = _gaussian(x, z, -0.30, 0.73, 0.20, 0.13)
+            right_orbit = _gaussian(x, z, 0.30, 0.73, 0.20, 0.13)
+            left_eye = _gaussian(x, z, -0.30, 0.73, 0.115, 0.065)
+            right_eye = _gaussian(x, z, 0.30, 0.73, 0.115, 0.065)
+            orbital_rim = 0.065 * (left_orbit + right_orbit)
+            eye_recess = 0.110 * (left_eye + right_eye)
+            brow = 0.055 * (
                 _gaussian(x, z, -0.30, 0.91, 0.19, 0.060) +
                 _gaussian(x, z, 0.30, 0.91, 0.19, 0.060)
             )
-            cheek = 0.035 * (
+            cheek = 0.050 * (
                 _gaussian(x, z, -0.43, 0.38, 0.17, 0.17) +
                 _gaussian(x, z, 0.43, 0.38, 0.17, 0.17)
             )
-            nose_bridge = 0.105 * _gaussian(x, z, 0.0, 0.43, 0.105, 0.30)
-            nose_tip = 0.145 * _gaussian(x, z, 0.0, 0.24, 0.13, 0.09)
-            mouth_recess = 0.075 * _gaussian(x, z, 0.0, 0.035, 0.22, 0.055)
-            chin = 0.025 * _gaussian(x, z, 0.0, -0.12, 0.19, 0.085)
-            relief = brow + cheek + nose_bridge + nose_tip + chin - eye_recess - mouth_recess
+            nose_bridge = 0.170 * _gaussian(x, z, 0.0, 0.43, 0.105, 0.30)
+            nose_tip = 0.220 * _gaussian(x, z, 0.0, 0.24, 0.13, 0.10)
+            nasal_ala = 0.045 * (
+                _gaussian(x, z, -0.12, 0.15, 0.06, 0.055) +
+                _gaussian(x, z, 0.12, 0.15, 0.06, 0.055)
+            )
+            nostril_recess = 0.028 * (
+                _gaussian(x, z, -0.085, 0.115, 0.032, 0.022) +
+                _gaussian(x, z, 0.085, 0.115, 0.032, 0.022)
+            )
+            upper_lip = 0.035 * _gaussian(x, z, 0.0, 0.095, 0.18, 0.030)
+            lower_lip = 0.030 * _gaussian(x, z, 0.0, -0.020, 0.18, 0.032)
+            mouth_recess = 0.090 * _gaussian(x, z, 0.0, 0.035, 0.22, 0.045)
+            chin = 0.040 * _gaussian(x, z, 0.0, -0.12, 0.19, 0.085)
+            relief = (
+                orbital_rim + brow + cheek + nose_bridge + nose_tip +
+                nasal_ala + upper_lip + lower_lip + chin -
+                eye_recess - nostril_recess - mouth_recess
+            )
             sculpted.append((x, y - front_weight * relief, vertex_z))
     # Preserve the original loft's two pole vertices; the face relief is applied
     # only to ring vertices and must not drop the closed-mesh caps.
