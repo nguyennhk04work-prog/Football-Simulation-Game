@@ -13,7 +13,7 @@ std::atomic<std::size_t> allocations{0U};
 std::atomic<std::size_t> bytes{0U};
 footballsim::MatchState makeState() {
     footballsim::MatchState state{};
-    state.ball = {99U, {{100.0, 100.0, 5.0}, 0.11}, {}, 1.0};
+    state.ball = {99U, {{0.6, 0.0, 0.5}, 0.11}, {-8.0, 0.0, 0.0}, 1.0};
     state.players.reserve(22U);
     for (std::uint64_t i = 0; i < 22U; ++i) {
         footballsim::MatchPlayerState player{};
@@ -70,7 +70,7 @@ int main() {
         for (std::size_t i = 0; i < callsPerSample; ++i) {
             const auto result = advanceMatch(initial, 2.0, {}, config);
             steps += result.substepsExecuted;
-            checksum += result.state.timeSeconds;
+            checksum += result.state.timeSeconds + static_cast<double>(result.contactEvents.size()) + static_cast<double>(result.ballTrajectory.size());
         }
         const auto ns = std::chrono::duration_cast<std::chrono::nanoseconds>(
             clock::now() - start).count();
