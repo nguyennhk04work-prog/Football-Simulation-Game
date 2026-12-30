@@ -171,8 +171,10 @@ void turnoverFrameProducesPressureAndCoverCandidatesFromCurrentBeliefs() {
         {12U, 1U, positions[11]}, {80.0, 34.0}, {105.0, 34.0},
         {-1.0, 0.0}, 0.3
     };
+    // Keep teammate passing options outside this defensive fixture's range so
+    // the profile's bounded candidate budget cannot hide the pressing option.
     const FootballCandidateConfig config{
-        0.2, 2.0, 45.0, 18.0, 8.0, 7.0, 4.0, 28.0, 1.5, 20.0
+        0.2, 2.0, 10.0, 18.0, 8.0, 7.0, 4.0, 28.0, 1.5, 20.0
     };
     const auto candidates = generateFootballActionCandidates(
         profile, context, beliefs, config);
