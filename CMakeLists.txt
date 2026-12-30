@@ -75,6 +75,16 @@ target_compile_options(football_decision_tests PRIVATE
     $<$<CXX_COMPILER_ID:GNU,Clang>:-Wall;-Wextra;-Wpedantic;-Werror>
     $<$<CXX_COMPILER_ID:MSVC>:/W4;/WX>
 )
+
+add_executable(football_ai_pipeline_integration_tests
+    Tests/FootballSimCore/FootballAiPipelineIntegrationTests.cpp
+)
+target_link_libraries(football_ai_pipeline_integration_tests PRIVATE football_sim_core)
+target_compile_options(football_ai_pipeline_integration_tests PRIVATE
+    $<$<CXX_COMPILER_ID:GNU,Clang>:-Wall;-Wextra;-Wpedantic;-Werror>
+    $<$<CXX_COMPILER_ID:MSVC>:/W4;/WX>
+)
+add_test(NAME football_ai_pipeline_integration_tests COMMAND football_ai_pipeline_integration_tests)
 add_test(NAME football_decision_tests COMMAND football_decision_tests)
 
 
