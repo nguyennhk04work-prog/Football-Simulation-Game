@@ -183,17 +183,38 @@ int main() {
         return checksum;
     }, 500U);
 
+
+    const auto acceleratedCapsuleCcdMeasurement = measure([&]() {
+        double checksum = 0.0;
+        for (std::uint64_t i = 0; i < 22U; ++i) {
+            const double laneOffset = static_cast<double>(i) * 2.0;
+            const CapsuleCollider capsule{
+                {1.0, laneOffset - 0.5, 0.6},
+                {1.0, laneOffset + 0.5, 0.6},
+                0.25
+            };
+            const auto hit = sweepAcceleratedSphereAgainstTranslatingCapsule(
+                {0.0, 0.0, 0.6}, {20.0, 0.0, 0.0}, {0.0, 0.0, -1.0},
+                0.1, 0.11, capsule, {0.1, 0.0, 0.0});
+            if (hit) checksum += hit->timeFraction + hit->contact.penetration +
+                hit->contact.normal.x + hit->contact.normal.y + hit->contact.normal.z;
+        }
+        return checksum;
+    }, 100U);
+
     std::cout << "FootballSimCore layered diagnostic benchmark (not a performance gate)\\n"
               << "players=22 samples=5 world_calls_per_sample=500 possession_calls_per_sample=1000 perception_calls_per_sample=1000\\n"
               << "scenario=WorldStep free-flight against 22 translating capsules; no contacts expected\\n"
               << "scenario=PerceptionMemory refresh 22 observations per call; warmed reusable memory buffers\\n"
               << "scenario=22 sphere-vs-capsule linear sweeps per call; deterministic contact geometry\\n"
-              << "scenario=22 sphere-capsule overlap queries per call; deterministic contact geometry\\n";
+              << "scenario=22 sphere-capsule overlap queries per call; deterministic contact geometry\\n"
+              << "scenario=22 accelerated sphere-vs-translating-capsule CCD queries per call; one near-lane impact and 21 separated lanes\\n";
     printMeasurement("world_step", worldMeasurement);
     printMeasurement("ball_possession", possessionMeasurement);
     printMeasurement("perception_memory", perceptionMeasurement);
     printMeasurement("capsule_sweep_22", capsuleSweepMeasurement);
     printMeasurement("capsule_contact_query_22", contactQueryMeasurement);
+    printMeasurement("accelerated_capsule_ccd_22", acceleratedCapsuleCcdMeasurement);
     std::cout << "note=counts scalar/array new; aligned allocations excluded; warmed reusable buffers\\n";
     return 0;
 }
