@@ -133,6 +133,44 @@ Ranges are intentionally overlapping tolerance bands and must be normalized duri
 - Verify that a cosmetic rarity treatment does not imply a higher OVR or stronger player.
 - Record image rights/provenance separately from layout approval.
 
+## 4C. Non-rectangular card silhouette system — Project Owner decision (2026-12-30)
+
+**Mandatory direction:** the basic rectangle card silhouette is removed from the Season Card design system. Do not use a plain rectangular card with only a decorative border, clipped corners or a surface texture as the primary solution. The outer contour itself must carry a controlled visual identity.
+
+### Shape principles
+- Use a shared design grammar with distinct silhouette families; variations should be noticeable side-by-side but remain recognizably part of one product.
+- Shape changes are structural: contour, shoulder profile, crown, side cut-ins, lower crest/base and controlled asymmetry. Do not rely solely on color, foil, glow or printed ornament.
+- Keep a protected inner content field for portrait, OVR/position, player name and season identifier. The silhouette must not force essential content into narrow tips or fragile corners.
+- Use vector/mask-driven contours with scalable geometry, consistent stroke/bleed rules and safe-area constraints. Avoid tiny spikes, hairline bridges and fragile cut-outs that disappear at thumbnail size.
+- Preserve visual distinction without implying gameplay strength, rarity advantage or player status.
+- Each silhouette must support portrait and no-portrait fallback, localization, accessibility metadata and collection-grid alignment.
+- A common outer bounding box may be used for inventory layout, but the visible card contour inside it must remain non-rectangular.
+
+### Proposed silhouette families for exploration (not final approvals)
+| Family / visual role | Candidate outer contour | Intended use |
+|---|---|---|
+| Season Core | Sculpted shield with clipped shoulders and a shallow crown | Default SS base card; strong stable identity |
+| Performance / TOTS | Forward-leaning winged crest with controlled lateral extensions | High-energy performance series |
+| Monthly / POTM | Compact medal-like crest with a notched crown and tapered lower point | Monthly award identity |
+| Continental / Tournament | Faceted cup-inspired contour with broad upper shoulders | UCL / UEL / national tournament series |
+| Heritage / Icon | Engraved arch with stepped shoulders and a restrained lower medallion | Icon / Legend / historical families |
+| Event / Special | Bounded asymmetric crest or split-wing silhouette | Limited events; must remain within shared safe-area system |
+
+These are exploration territories. Do not interpret this table as final assignment of every card family, rarity tier or campaign. Final family mapping follows visual comparison and owner review.
+
+### Geometry and production constraints
+- Avoid the plain rectangle, rounded rectangle and generic trading-card slab as the visible outer contour.
+- Avoid excessive spikes, thin protrusions, deep notches or narrow bridges; silhouette must survive downscaling and compression.
+- Keep a consistent portrait window and text-safe region across families wherever practical; shape-specific framing may vary around that protected field.
+- Distinctive contours must not reduce the effective portrait area so much that faces become unreadable at collection size.
+- Test contour recognition in monochrome before applying materials or color.
+- Test at full view, collection tile and compact thumbnail; inspect both light and dark backgrounds.
+- Ensure adjacent cards can align in a grid despite different visible contours; use a shared layout cell and optical alignment rules rather than forcing every contour into a rectangle.
+- Motion/lighting effects are optional layers and cannot be required to understand the card family.
+
+### Review gate
+Before any silhouette family is frozen, compare at least three materially different non-rectangular contours in monochrome, then test the strongest two with the same fictional player data and the same base palette. Record thumbnail recognition, portrait area, name/OVR legibility, edge robustness and grid alignment. Final selection requires Project Owner approval.
+
 ## 5. Shared card anatomy — proposed layout zones
 
 - **A — Portrait / player identity:** portrait window with controlled crop, fallback silhouette and rights state.
@@ -177,7 +215,7 @@ A series may override only explicitly permitted layers. It must not silently cha
 ## 8. Workstream stages and deliverables
 
 1. **Season register freeze:** maintain the extensible approved-season register and decision provenance. SS 26/27 remains the initial baseline; all season editions are approved at catalogue-scope level.
-2. **Visual exploration:** produce multiple static base-card directions using SS 26/27 as the first reference edition with fictional/sample identity data.
+2. **Visual exploration:** produce multiple static non-rectangular base-card directions using SS 26/27 as the first reference edition with fictional/sample identity data; plain rectangular silhouettes are prohibited.
 3. **Design review:** evaluate hierarchy, distinctiveness, legibility, roster scalability, localization and production feasibility.
 4. **Component specification:** define reusable card layers, typography, spacing, crop behavior, rarity treatment and responsive sizes.
 5. **Series adaptation:** test one family overlay at a time (for example TOTS or POTM) without conflating series with season.
@@ -203,7 +241,7 @@ Every completed stage must be committed to GitHub, linked to a PR or an approved
 - Per-season data verification, roster completeness, historical accuracy, season boundaries and source revisions.
 - Per-season release dates, campaign cadence and final content publication approval.
 - Season launch calendar, content cadence and end-of-season transition.
-- Final card aspect ratio, pixel dimensions, typography, palette and materials.
+- Final card aspect ratio, pixel dimensions, typography, palette, materials and selected non-rectangular silhouette families.
 - Final rarity names, rarity distribution, frame effects and animation behavior.
 - OVR formula, weights, distribution and any automatic card-rating calculation.
 - Exact player selection, player images, club/competition marks and real-person likeness approvals.
@@ -224,4 +262,4 @@ A milestone can be marked complete only when:
 
 ## 11. Explicit non-decisions
 
-This document records blanket approval of season editions as a catalogue/product scope; it does not certify individual season data, rosters, release dates, card artwork, player likeness, final art direction, OVR calculation, rarity economy, pack probabilities, production assets, or runtime integration. It does not authorize Unreal work while the Unreal technical HOLD remains active.
+This document records blanket approval of season editions as a catalogue/product scope and the mandatory non-rectangular silhouette direction; it does not certify individual season data, rosters, release dates, card artwork, player likeness, final art direction, OVR calculation, rarity economy, pack probabilities, production assets, or runtime integration. It does not authorize Unreal work while the Unreal technical HOLD remains active.
