@@ -487,3 +487,25 @@ The machine-readable register is `Design/SeasonCards/season_edition_register_ss0
 6. The owner-approved range does not override the annual design gate: each active family/year pair needs a structural or motif delta that survives monochrome and thumbnail review.
 
 **Status:** SS06–SS26 catalogue range is now explicit and machine-readable. Actual per-season campaign coverage, source snapshots, rosters, boundaries, images, rights and release readiness remain separately unverified.
+
+
+## 4J. GitHub historical confirmation and SS06–SS26 provenance trace
+
+This section separates decisions already present in GitHub before the SS06–SS26 clarification from the new range decision.
+
+### Previously confirmed in GitHub
+
+- **PR #213 discussion / commit `69a00234ac968f36383ba5eb6af8d436c417050`:** Project Owner approved all past, current and future season editions as catalogue product scope. SS 26/27 was explicitly retained as the initial reference season under workbook V2.2 DEC-025. This was a scope approval, not per-season data or release validation.
+- **PR #213 annual-identity updates / commit `a16c2751f06b73bd9c7225765c6ac3783e19c4d9`:** every active card family must distinguish adjacent annual editions with structural or motif differences, not just a changed year label or palette. Exploratory concepts included SS 26/27, SS 27/28 and SS 28/29 for Season Core/TOTS; these were design explorations, not a complete season register.
+- **PR #218 / merge `38f20973d7bccf84eae63f77bac42a0b1a344f93`:** 18 non-rectangular outer contours were registered across nine visual families, paired for SS 26/27 and SS 27/28. This established a two-edition design comparison, not historical catalogue coverage back to SS06.
+- **PR #226 / merge `f497afaf83f76c48f8d83b5185a1c764662a735b`:** nine family-specific motif grammars and safe-area review requirements were documented. It did not establish older season slots.
+
+### New SS06–SS26 clarification
+
+The explicit inclusive range SS06 through SS26 was supplied by the Project Owner on 2026-12-30 and is now represented in `Design/SeasonCards/season_edition_register_ss06_ss26.json`. It contains 21 season labels from SS 06/07 (2006/07) to SS 26/27 (2026/27). This range is not retroactively attributed to PR #213 or any earlier GitHub record.
+
+### Family-level interpretation
+
+The workbook V2.2 family taxonomy remains the source for family existence. The SS06–SS26 register determines catalogue season scope only for families with explicit season semantics. It does not imply that every real-world award, competition, club, manager tenure or player profile existed or is evidenced in every slot. UECL campaign availability starts at SS21; UEFA Cup history must not be silently relabelled UEL; optional season links and tournament/historical edition families retain their distinct semantics.
+
+**Audit rule:** if a future source contradicts an individual family/season slot, preserve the catalogue slot but mark that campaign/content as unavailable or unsupported with provenance; do not fabricate a card to fill a visual grid.
