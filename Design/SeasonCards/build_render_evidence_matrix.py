@@ -9,6 +9,7 @@ import argparse
 import hashlib
 import json
 import re
+import struct
 from pathlib import Path
 from typing import Any
 
@@ -27,6 +28,7 @@ EDITIONS = ("SS2627", "SS2728")
 SIZES = ("portrait", "collection_tile", "small_thumbnail", "monochrome_silhouette")
 STATUSES = {"NOT_REVIEWED", "REVIEWED", "REJECTED", "HOLD_FOR_EVIDENCE"}
 SHA256_PATTERN = re.compile(r"^[0-9a-f]{64}$")
+PNG_SIGNATURE = b"\\x89PNG\\r\\n\\x1a\\n"
 EVIDENCE_REQUIRED_STATUSES = {"REVIEWED", "REJECTED"}
 
 
@@ -101,8 +103,23 @@ def _validate_render_evidence(
     if not candidate.is_file():
         errors.append(f"{key}/{size}: referenced raster evidence does not exist")
         return errors
+
+    raster_bytes = candidate.read_bytes()
+    # Evidence slots are specifically PNG review renders. A file extension or
+    # matching hash alone must not allow arbitrary text/SVG data to pass as raster.
+    if (
+        len(raster_bytes) < 24
+        or raster_bytes[:8] != PNG_SIGNATURE
+        or raster_bytes[12:16] != b"IHDR"
+    ):
+        errors.append(f"{key}/{size}: raster evidence must have a valid PNG signature and IHDR header")
+    else:
+        width, height = struct.unpack(">II", raster_bytes[16:24])
+        if width == 0 or height == 0:
+            errors.append(f"{key}/{size}: PNG width and height must be positive")
+
     if isinstance(digest, str) and SHA256_PATTERN.fullmatch(digest):
-        actual = hashlib.sha256(candidate.read_bytes()).hexdigest()
+        actual = hashlib.sha256(raster_bytes).hexdigest()
         if actual != digest:
             errors.append(f"{key}/{size}: raster SHA-256 does not match manifest")
     return errors
