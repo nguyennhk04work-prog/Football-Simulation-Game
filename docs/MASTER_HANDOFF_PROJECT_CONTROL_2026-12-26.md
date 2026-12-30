@@ -9121,3 +9121,72 @@ After §319 was committed to main at f4d0cd425ed9335fdc3af7157819402b12b8bbfa an
 - Career remains DEFERRED.
 - No gameplay defaults, Player DNA, OVR, physics, stamina or competitive balance values were changed by these workstreams.
 - Candidate art/manifest data remains non-canonical until source provenance, identity, rights, visual QA and release gates pass.
+
+
+## 338. On-ball AI, team coordination, base-head blockout, season applicability and mixed-density CCD (2026-12-30)
+
+### 338.1 Football AI & Difficulty — Carry/Shoot candidates
+
+- PR #244 merged at `dd5b4390c42aeeee3a880714ab9e7ec1aceb3975`.
+- Adds `OnBallDecision` as a separate on-ball candidate generator:
+  - Carry and Shoot are generated only when the caller explicitly confirms possession.
+  - Carry advances along the attack direction and chooses a lateral escape side away from a sufficiently confident nearby opponent belief.
+  - Shoot is considered inside a caller-configured range and uses profile-bounded prediction to estimate opponent occupancy of the shot corridor.
+  - Both candidates respect the DifficultyProfile candidate budget and deterministic ordering.
+- Exact-head C++ workflow `52706921008`: GCC, Clang and MSVC PASS. Exact-head artwork/contract workflow `52706920998`: PASS. Post-merge C++ workflow `52707371137`: GCC, Clang and MSVC PASS. Post-merge artwork workflow `52707371170`: PASS.
+- Shot-lane exposure is a geometric heuristic, not a calibrated save/interception probability. Keeper reach, shot height/curve, body radius, deflection, goal-mouth geometry and foot contact are not modeled.
+- Carry/Shoot are deliberately rejected by `FootballCommandAdapter` until dedicated dribble/shot execution payload contracts exist. No shot impulse, pass speed, foot geometry or dribble success is fabricated.
+
+### 338.2 Football AI & Difficulty — team coordination signals
+
+- PR #248 is open at head `8265442636c645ea65dc77262852ec979e786864`.
+- Adds a deterministic, bounded `TeamCoordination` planner:
+  - Maps Press/Cover/Support/Recover candidates to PressTarget/CoverThreat/OfferSupport/RecoverShape suggestions.
+  - Resolves duplicate Press/Cover assignments by highest candidate score, with deterministic tie-breaking.
+  - Allows separate press and cover roles against the same opponent.
+  - Enforces `DifficultyProfile.coordinationSignalBudget`; zero disables output.
+  - Pass/Carry/Shoot remain action choices, not team-role signals.
+- Exact-head artwork workflow `52707778523`: PASS. Exact-head C++ workflow `52707778532`: GCC and Clang PASS; MSVC was still running at this check. PR #248 must not merge until all three compiler jobs pass and mergeability is clean.
+- This is a bounded role-signal allocator, not a formation solver. Travel-time feasibility, formation slots, goalkeeper roles, offside, referee state, communication latency, role hysteresis and downstream legal command acceptance remain open.
+
+### 338.3 Character Visual Production — base-head blockout generator
+
+- PR #245 merged at `a387e4047c17a71dab9fbcdba16f6b2ff5b89e75`.
+- Adds `Design/Characters/generate_base_head_blockout.py`:
+  - Deterministic, closed, quad-dominant head/neck loft from authored cranial, jaw, midface and neck profile rings.
+  - Separate proxy volumes for eye sockets, brows, nose, mouth and ears for proportion review.
+  - Dedicated Blender collection; no automatic save/export and no engine dependency.
+- Adds pure-Python mesh tests for deterministic vertices/faces, closed edge incidence, quad side loops and malformed-profile rejection.
+- Exact-head artwork workflow `52706196455` and post-merge workflow `52707433189`: PASS.
+- This is a silhouette/proportion blockout candidate only. Facial proxy volumes are separate objects, not integrated topology. No eyelid/lip/nostril loops, UVs, textures, rig, deformation, LOD or production acceptance is claimed. Blender `bpy` scene assembly has not been executed in CI; Unreal remains HOLD.
+
+### 338.4 Season Card Design — 21 × 8 applicability matrix
+
+- PR #246 merged at `a543d8a6d4585849f0b015e29628631021c901b9`.
+- `season_edition_register_ss06_ss26.json` now contains an explicit 21-season × eight season-scoped family applicability matrix (168 cells).
+- Every cell distinguishes catalogue applicability from actual issuance: `realWorldIssuanceStatus=NOT_VERIFIED`.
+- Historical safeguards:
+  - CARD_UECL is not applicable before SS21 (2021/22).
+  - SS06–SS08 CARD_UEL cells are marked as UEFA Cup predecessor/history review, not silently relabelled UEFA Europa League.
+  - CARD_CLUB remains conditional on a sourced club and accurate club-season period.
+- Validator now checks canonical year metadata, all 21 season rows, eight unique family slots per row, the 18-family partition and no false issuance claims.
+- Exact-head workflow `52706388141` and post-merge workflow `52707495364`: PASS.
+
+### 338.5 Simulation Core & Performance — mixed-density CCD benchmark
+
+- PR #247 remains open at head `b8790b42f0c8908f1d4d6c30fab67155dc5303a6`.
+- Extends the diagnostic benchmark with a 22-capsule dense, moving, mixed-height workload, paired convenience-overload and caller-owned workspace runs. Collision tests compare workspace/convenience equivalence across 32 changing geometry/motion combinations.
+- A first dense-workload measurement produced a zero checksum because the capsules were vertically separated from the swept sphere. The workload was corrected to align capsule heights with the swept path; the corrected paired checksums match at `-3307.3`.
+- GCC Release workflow `52707912696`, job `163122724858`, measured:
+  - Sparse: convenience 266 allocations / 7,792 bytes / 26,807.3 ns; reusable workspace 0 / 0 / 23,333.0 ns; checksum `-339.9` for both.
+  - Dense: convenience 288 allocations / 8,320 bytes / 40,506.6 ns; reusable workspace 0 / 0 / 36,252.4 ns; checksum `-3307.3` for both.
+  - Dense workload median time was about 10.5% lower with workspace reuse; sparse workload about 13.0% lower.
+- These are warmed synthetic microbenchmarks, not whole-match performance claims. The scalar/array `new` counter excludes aligned allocations.
+- Corrected exact-head CI: GCC and Clang PASS; MSVC was still running at this check. Exact-head artwork workflow `52707912694`: PASS. Do not merge until MSVC passes and mergeability is clean.
+
+### 338.6 Integration and governance
+
+- PRs #244, #245 and #246 are merged. PRs #247 and #248 remain open pending exact-head CI/mergeability.
+- Master Handoff is updated through §338; fetch-back verification is required after commit.
+- Unreal Engine remains absolute HOLD; Career remains DEFERRED.
+- No gameplay defaults, Player DNA, OVR, stamina, physics or competitive-balance values were changed.
