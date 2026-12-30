@@ -332,3 +332,36 @@ A milestone can be marked complete only when:
 ## 11. Explicit non-decisions
 
 This document records blanket approval of season editions as a catalogue/product scope and the mandatory non-rectangular silhouette direction; it does not certify individual season data, rosters, release dates, card artwork, player likeness, final art direction, OVR calculation, rarity economy, pack probabilities, production assets, or runtime integration. It does not authorize Unreal work while the Unreal technical HOLD remains active.
+
+## 4F. Annual edition design register — paired edition prototypes (design-only)
+
+The following paired signatures turn the annual-identity rule into a concrete design brief for the first two adjacent editions. They are original fictional art directions, not final approved artwork, season facts, licensed marks or production palette locks. Each pair deliberately changes geometry and motif, not merely hue.
+
+| Family | SS 26/27 signature | SS 27/28 signature | Family invariant and required side-by-side proof |
+|---|---|---|---|
+| Season Core | **Apex Facet** — sculpted shield with a shallow three-plane crown, stepped shoulder cuts and radial pitch-grid engraving | **Flowline Crest** — same shield family, but offset crown ridge, asymmetric shoulder bevels and continuous curved touchline engraving | Shield silhouette and calm premium hierarchy remain; crown/shoulder geometry and engraving must distinguish in monochrome |
+| TOTS / Performance | **Vector Wing** — forward-swept paired wings with short angular feather facets and a central velocity spine | **Splitstream Wing** — longer split wings with staggered feather channels and a broken double-spine motif | Forward thrust and winged outline remain; wing segmentation and spine rhythm change visibly |
+| POTM | **Single Laurel Medal** — compact medal crest, one raised crown point and a tapered lower boss | **Orbit Medal** — double-tier crown, offset side notches and a ringed lower boss | Award/medal reading remains; crown count, side profile and lower boss differ |
+| Continental Cup | **Prism Cup** — cup shoulders, narrow faceted side walls and a centered vertical trophy groove | **Interlock Cup** — broader crown, interlocking side facets and a split central trophy groove | Cup-inspired contour remains; crown width and side-wall facet topology differ |
+| Heritage / Icon | **Archive Arch** — engraved arch, stepped shoulders and a restrained laurel base | **Dynasty Arch** — deeper stepped arch, interrupted keystone and paired relief bands at the base | Historic arch/medallion prestige remains; arch profile and relief structure differ |
+| Event / Special | **Shard Rift** — asymmetric split crest with three short diagonal shards | **Twin Orbit** — offset twin-crest contour with two nested arcs and a separated lower shard | Controlled asymmetry remains; shard count, arc topology and negative-space pattern differ |
+| National Team | **Pennant Frame** — shield/pennant hybrid with a vertical central seam and restrained woven-line field | **Banner Fold** — folded-banner shoulders, offset central seam and a crossed-weave field | National-team ceremonial identity remains; contour fold and field pattern differ; no unlicensed flag/crest |
+| Manager Season | **Tactical Compass** — angular command shield with four shallow directional notches and a pitch-grid center | **Touchline Ledger** — elongated command crest with paired sideline rails and a segmented tactical board center | Manager/organization identity remains distinct from player awards; notch system and central motif differ |
+| Manager Event | **Maestro Seal** — asymmetrical seal with a single diagonal command stroke | **Architect Seal** — offset double-ridge seal with a split formation diagram motif | Manager-event seal language remains; central motif and ridge geometry differ |
+
+### 4F.1 Mandatory comparison sheet
+
+For each row above, produce the following before a family/year signature can pass design review:
+1. Two same-family editions at identical scale, first as pure monochrome masks.
+2. The same pair with portrait/data zones overlaid to confirm that ornament does not steal safe area.
+3. Full-card, collection-tile and thumbnail crops.
+4. A family cross-check against at least two other families to detect visual category confusion.
+5. A short delta record naming changed geometry, changed motif, preserved family invariant and any legibility regression.
+
+### 4F.2 Design status
+
+- These paired signatures are **design briefs for exploration**, not final art or a commitment that every family launches in every season.
+- Family availability, season eligibility and actual roster/data remain separate catalog decisions.
+- No real club, national federation, competition trophy, player likeness or protected visual identity may be copied without rights review.
+- No OVR, Player DNA, rarity strength or gameplay behavior may be encoded by annual ornament.
+- Final selection remains subject to monochrome silhouette, localization, safe-area, asset-rights and production-feasibility review.
