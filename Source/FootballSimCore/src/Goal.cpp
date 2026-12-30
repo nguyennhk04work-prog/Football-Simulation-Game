@@ -35,14 +35,14 @@ std::optional<GoalCrossingEvent> detectGoalCrossing(
 
     // Only an inside-to-outside crossing scores. A ball already beyond the
     // plane, moving inward, or remaining on the pitch cannot score here.
-    if (startDistance > 0.0 || endDistance <= 0.0) {
+    if (startDistance >= ballRadius || endDistance < ballRadius) {
         return std::nullopt;
     }
     const double distanceDelta = endDistance - startDistance;
     if (!std::isfinite(distanceDelta) || distanceDelta <= 0.0) {
         throw std::overflow_error("goal crossing interval is invalid");
     }
-    const double fraction = -startDistance / distanceDelta;
+    const double fraction = (ballRadius - startDistance) / distanceDelta;
     if (!std::isfinite(fraction) || fraction < 0.0 || fraction > 1.0) {
         throw std::overflow_error("goal crossing fraction is invalid");
     }
@@ -102,16 +102,18 @@ std::optional<GoalCrossingEvent> detectGoalCrossing(
     if (!std::isfinite(d0) || !std::isfinite(velocity) || !std::isfinite(acceleration)) {
         throw std::overflow_error("goal trajectory plane coefficients overflowed");
     }
-    if (d0 > 0.0L) return std::nullopt;
+    const long double fullClearanceDistance = d0 - static_cast<long double>(ballRadius);
+    if (fullClearanceDistance >= 0.0L) return std::nullopt;
 
     const long double duration = segment.durationSeconds;
     const long double quadratic = 0.5L * acceleration;
+    const long double planeConstant = fullClearanceDistance;
     long double roots[2]{};
     std::size_t rootCount = 0U;
     if (quadratic == 0.0L) {
         if (velocity > 0.0L) roots[rootCount++] = -d0 / velocity;
     } else {
-        const long double discriminant = velocity * velocity - 4.0L * quadratic * d0;
+        const long double discriminant = velocity * velocity - 4.0L * quadratic * planeConstant;
         if (!std::isfinite(discriminant)) {
             throw std::overflow_error("goal trajectory discriminant overflowed");
         }
@@ -123,7 +125,7 @@ std::optional<GoalCrossingEvent> detectGoalCrossing(
                 roots[rootCount++] = -velocity / (2.0L * quadratic);
             } else {
                 roots[rootCount++] = q / quadratic;
-                roots[rootCount++] = d0 / q;
+                roots[rootCount++] = planeConstant / q;
             }
         }
     }
