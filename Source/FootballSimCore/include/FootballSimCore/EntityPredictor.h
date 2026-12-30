@@ -12,6 +12,7 @@ struct EntityPrediction {
     std::uint8_t teamId{};
     Vec2 position{};
     double horizonSeconds{};
+    double beliefAgeSeconds{};
     double sourceConfidence{};
     bool sourceCurrentlyObserved{};
 };
@@ -24,6 +25,14 @@ public:
     // the profile caps it. No hidden state or unseen observation is consulted.
     [[nodiscard]] EntityPrediction predict(
         const EntityBelief& belief,
+        double requestedHorizonSeconds
+    ) const;
+
+    // Time-aware overload exposes belief age to downstream decision scoring.
+    // It never upgrades confidence or treats stale beliefs as currently observed.
+    [[nodiscard]] EntityPrediction predict(
+        const EntityBelief& belief,
+        double nowSeconds,
         double requestedHorizonSeconds
     ) const;
 
