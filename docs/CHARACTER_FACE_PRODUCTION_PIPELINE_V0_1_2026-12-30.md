@@ -270,3 +270,16 @@ Reviewers should compare measurable geometric variation and visual similarity, n
 - Added `.github/workflows/character-face-contract.yml` to compile the character-design tooling, validate the Draft 2020-12 schema itself, and run the candidate-manifest unit tests on Python 3.12.
 - Pinned the validator dependency in `Design/Characters/requirements.txt` (`jsonschema==4.23.0`).
 - CI verifies manifest structure and declared parameter bounds only. It does not establish mesh topology, deformation quality, facial likeness, rig compatibility, or production acceptance.
+
+
+## 19. Base anatomy and morph-target compatibility contract
+
+The companion specification `docs/BASE_FACE_ANATOMY_AND_MORPH_TARGET_COMPATIBILITY_V0_1_2026-12-30.md` defines the base-head neutral reference, anatomical edge-flow zones, landmark semantics, identity-vs-expression control separation, morph compatibility matrix and rejection conditions.
+
+Apply the documents together:
+- This pipeline owns the generation, reproducibility, material, modular compatibility and roster-diversity workflow.
+- The companion contract owns base mesh/topology readiness, landmark conventions and deformation compatibility evidence.
+- A candidate cannot pass the pipeline's acceptance gate until its neutral anatomy, topology, identity morphs, expression controls and combined deformation states pass the companion contract.
+- Do not infer demographic labels from the archetype or morph vector; the six existing archetype IDs remain structural art-direction seeds only.
+- No numerical mesh, texture, shader or runtime budget is introduced by the companion contract.
+- Unreal technical HOLD remains absolute.
