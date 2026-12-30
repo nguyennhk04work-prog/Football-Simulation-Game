@@ -12,6 +12,8 @@ namespace footballsim {
 enum class FootballIntentType : std::uint8_t {
     Support = 0,
     Pass,
+    Carry,
+    Shoot,
     Press,
     Cover,
     Recover

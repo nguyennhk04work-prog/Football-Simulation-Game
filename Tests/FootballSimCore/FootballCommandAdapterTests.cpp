@@ -143,6 +143,19 @@ void translatedMovementCommandIsConsumedByMatchRuntime() {
            "MatchRuntime consumes the upstream adapter's movement command");
 }
 
+
+void onBallIntentsAreNotSilentlyTranslatedAsMovementOrPass() {
+    auto c = context();
+    throws([&] {
+        (void)translateFootballCandidate(
+            movementCandidate(FootballIntentType::Carry, {10.0, 0.0}), c);
+    }, "Carry remains unsupported until dribble execution contract exists");
+    throws([&] {
+        (void)translateFootballCandidate(
+            movementCandidate(FootballIntentType::Shoot, {10.0, 0.0}), c);
+    }, "Shoot remains unsupported until shot foot-action contract exists");
+}
+
 void invalidCandidateAndContextAreRejected() {
     auto c = context();
     auto candidate = movementCandidate(FootballIntentType::Support, {10.0, 0.0});
@@ -164,6 +177,7 @@ int main() {
     passRequiresCallerSuppliedFootActionPayload();
     actionAndMovementIntentsCannotBeMixed();
     invalidCandidateAndContextAreRejected();
+    onBallIntentsAreNotSilentlyTranslatedAsMovementOrPass();
     translatedMovementCommandIsConsumedByMatchRuntime();
     if (failures != 0) {
         std::cerr << failures << " test assertion(s) failed\n";
