@@ -55,6 +55,14 @@ class ScenarioRunnerTests(unittest.TestCase):
         ]
         self.assertTrue(any("duplicates exclusive PRESS" in error for error in validate_scenario(data)))
 
+    def test_invalid_frame_on_press_reports_error_without_crashing(self):
+        data = fixture()
+        data["events"] = [
+            {"frame_index": [], "team_id": 0, "intent": "PRESS", "target_entity_id": 9},
+        ]
+        errors = validate_scenario(data)
+        self.assertTrue(any("frame_index must be a non-negative integer" in error for error in errors))
+
     def test_press_assignment_rejects_invalid_team_id(self):
         data = fixture()
         data["events"] = [
