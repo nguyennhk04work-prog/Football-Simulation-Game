@@ -1,6 +1,6 @@
 #pragma once
 
-#include "FootballSimCore/Collision.h"
+#include "FootballSimCore/WorldStep.h"
 
 #include <cstdint>
 #include <optional>
@@ -32,6 +32,15 @@ struct GoalCrossingEvent {
 [[nodiscard]] std::optional<GoalCrossingEvent> detectGoalCrossing(
     const Vec3& startCenter,
     const Vec3& endCenter,
+    double ballRadius,
+    const GoalDefinition& goal
+);
+
+// Exact constant-acceleration crossing query for an authoritative WorldStep
+// trajectory segment. Unlike the endpoint overload, this detects plane
+// crossings even when the segment curves back before its endpoint.
+[[nodiscard]] std::optional<GoalCrossingEvent> detectGoalCrossing(
+    const BallTrajectorySegment& segment,
     double ballRadius,
     const GoalDefinition& goal
 );
