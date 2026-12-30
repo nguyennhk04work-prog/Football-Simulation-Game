@@ -9333,3 +9333,48 @@ After §319 was committed to main at f4d0cd425ed9335fdc3af7157819402b12b8bbfa an
 5. **Project Integration:** Master Handoff updated through §343; fetch-back verification required. PR #250 is the known open follow-up from this batch.
 
 - Unreal Engine remains absolute HOLD. Career remains DEFERRED. No gameplay defaults, Player DNA, OVR, physics, stamina or competitive-balance values changed.
+
+
+## 344. Four executable workstream utilities merged with per-stream CI (2026-12-30)
+
+### 344.1 CI workflow and test correction history
+
+- Added `.github/workflows/workstream-acceptance.yml` on main at commit `52a45a073aa491ac1ee07cef6555cae38427297b`, then included the workflow in each feature branch so pull-request runs exercised the new utilities.
+- Initial CI caught two real test harness defects: benchmark test fixture used a shallow copy so nested workload mutation affected both sides; fixed with deep copies. Season Card matrix initially nested editions while validator expected flat family-edition rows; fixed generator to emit exactly 18 rows (9 families × 2 editions).
+- Workflow was corrected to isolate each test suite and skip only when its corresponding source directory/file is absent from a given PR merge checkout. Do not conceal actual failures; each relevant job ran on the PR that introduced its utility.
+
+### 344.2 PR #254 — deterministic AI scenario trace runner merged
+
+- Merge commit `ae9a19f2d358affcd1551c142f394d2f26c31fb0`.
+- Exact-head `Workstream Acceptance Utilities` run `52711610376`: AI scenario, benchmark evidence, facial topology and Season Card matrix jobs all PASS. Artwork validator `52711610325`: PASS.
+- Adds a deterministic SHA-256 trace digest and validator for paired autonomous AI-vs-AI / human-controlled-actor traces, hidden-state leak detection, confidence range, rejected-command application, duplicate exclusive PRESS target, human actor ownership and AI teammate activity.
+- Important limitation: validates recorded traces and authored invariants; it is not a football simulation, AI behavior generator, or proof of match intelligence. Scenario fixtures and behavioral thresholds still require real integration and calibration.
+
+### 344.3 PR #255 — paired benchmark evidence validator merged
+
+- Merge commit `d205730ed0fc64438ebb9b5b029d5c6ee9d606f1`.
+- Exact-head utility CI run `52711692722`: all four workstream utility jobs PASS. Artwork validator `52711692769`: PASS.
+- Validates benchmark report schema, compiler/runner/commit/workflow provenance, finite nonnegative metrics, paired workload parameter equality and exact checksum equality. Regression tests caught and corrected a shallow-copy fixture defect.
+- No new match-like benchmark measurement is claimed; workload execution and measurements remain follow-up.
+
+### 344.4 PR #256 — facial loop topology study generator merged
+
+- Merge commit `f3c0342a1bbe7467b7661dbb0b44cef17ec2300e`.
+- Exact-head utility CI run `52711622059`: all four jobs PASS. Artwork validator `52711622062`: PASS.
+- Adds deterministic disconnected quad-loop patches for left eye, right eye and mouth. Candidate is explicitly `HOLD_FOR_EVIDENCE`; these patches are not connected to the head, not production topology, not deformation-tested, and not accepted for production.
+
+### 344.5 PR #257 — four-size Season Card evidence matrix merged
+
+- Merge commit `b65eda4af19079d2a66d8def4b9e365d3583a4c5`.
+- Exact-head utility CI run `52711763320`: all four jobs PASS. Artwork validator `52711763249`: PASS.
+- Generates exactly 18 family-edition rows (9 families × SS26/27 and SS27/28), each with portrait, collection tile, small thumbnail and monochrome silhouette evidence slots. All remain `NOT_REVIEWED` until actual render path, SHA-256 and reviewer disposition are recorded. This does not itself render or approve card art.
+
+### 344.6 Five-workstream status and remaining work
+
+1. **Football AI & Difficulty:** #249 command adapter and #254 trace validator merged. Actual scenario production/fixture capture from live FootballSimCore, AI-vs-AI and human-controlled gameplay runs, formation solver and calibrated difficulty comparisons remain outstanding. #250 documentation contract remains open and currently has stale base/mergeability issue; do not treat as merged.
+2. **Simulation Core & Performance:** #251 benchmark matrix and #255 evidence validator merged. Actual mixed 22-player/contact/ball/CCD workload and new paired performance data remain outstanding. Prior sparse/dense CCD workspace measurements remain scoped to their measured microbenchmarks.
+3. **Character Visual Production:** #252 topology contract and #256 disconnected eye/mouth loop study generator merged. Next is integration into a connected head topology, deformation tests and artist review. No production facial mesh accepted.
+4. **Season Card Design:** #253 thumbnail contract and #257 four-size evidence matrix merged. Catalogue remains SS06–SS26 with 18 families; all render evidence is NOT_REVIEWED. Need actual family/edition renders and human readability review; no inference of historical issuance or rights.
+5. **Project Integration:** this handoff is updated through §344; verify exact blob on main after write. Four implementation/utility PRs #254–#257 are merged with their exact-head CI recorded above. #250 remains open; refresh base/mergeability before retry.
+
+- Unreal Engine remains absolute HOLD. Career remains DEFERRED. No gameplay defaults, Player DNA, OVR, physics, stamina or competitive-balance values changed.
