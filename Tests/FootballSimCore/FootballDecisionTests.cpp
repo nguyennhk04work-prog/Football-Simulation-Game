@@ -74,6 +74,47 @@ void lowConfidenceBeliefsDoNotCreateOptions() {
                candidate.intent != FootballIntentType::Press,
                "below-threshold beliefs do not create pass or press options");
 }
+void malformedBeliefIsRejected() {
+    auto beliefs = std::vector<EntityBelief>{
+        {2U, 1U, {14.0, 10.0}, {14.0, 10.0}, {}, 1.0, 1.2, true}
+    };
+    bool threw = false;
+    try {
+        (void)generateFootballActionCandidates(profile(), context(), beliefs, config());
+    } catch (const std::exception&) {
+        threw = true;
+    }
+    expect(threw, "out-of-range belief confidence is rejected before scoring");
+}
+void invalidCandidateConfigIsRejected() {
+    auto c = config();
+    c.maximumPassDistance = c.minimumPassDistance;
+    bool threw = false;
+    try {
+        (void)generateFootballActionCandidates(profile(), context(), {}, c);
+    } catch (const std::exception&) {
+        threw = true;
+    }
+    expect(threw, "degenerate pass distance interval is rejected");
+}
+void candidateOrderingIsDeterministic() {
+    const std::vector<EntityBelief> beliefs{
+        {7U, 0U, {20.0, 10.0}, {20.0, 10.0}, {}, 1.0, 0.9, true},
+        {6U, 0U, {20.0, 12.0}, {20.0, 12.0}, {}, 1.0, 0.9, true},
+        {3U, 1U, {14.0, 10.0}, {14.0, 10.0}, {}, 1.0, 0.8, true}
+    };
+    const auto first = generateFootballActionCandidates(profile(), context(), beliefs, config());
+    const auto second = generateFootballActionCandidates(profile(), context(), beliefs, config());
+    expect(first.size() == second.size(), "repeated decision calls preserve candidate count");
+    for (std::size_t i = 0; i < first.size() && i < second.size(); ++i) {
+        expect(first[i].intent == second[i].intent &&
+               first[i].targetEntityId == second[i].targetEntityId &&
+               first[i].targetPosition.x == second[i].targetPosition.x &&
+               first[i].targetPosition.y == second[i].targetPosition.y &&
+               first[i].score == second[i].score,
+               "candidate ordering and values are deterministic");
+    }
+}
 void invalidContextIsRejected() {
     auto c = context();
     c.attackDirection = {2.0, 0.0};
@@ -88,6 +129,9 @@ int main() {
     candidateBudgetIsEnforced();
     lowConfidenceBeliefsDoNotCreateOptions();
     invalidContextIsRejected();
+    malformedBeliefIsRejected();
+    invalidCandidateConfigIsRejected();
+    candidateOrderingIsDeterministic();
     if (failures != 0) return 1;
     std::cout << "FootballSimCore football decision tests passed\\n";
     return 0;
