@@ -75,10 +75,11 @@ class RenderEvidenceMatrixTests(unittest.TestCase):
         with tempfile.TemporaryDirectory() as temporary:
             root = Path(temporary)
             raster = root / "zero.png"
-            raster.write_bytes(
-                b"\\x89PNG\\r\\n\\x1a\\n" + b"\\x00\\x00\\x00\\x0d" +
-                b"IHDR" + b"\\x00\\x00\\x00\\x00" + b"\\x00\\x00\\x00\\x01"
-            )
+            png = bytearray(base64.b64decode(
+                "iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mP8/x8AAwMCAO+a6ioAAAAASUVORK5CYII="
+            ))
+            png[16:20] = bytes(4)
+            raster.write_bytes(png)
             item = data["families"][0]["evidence"][0]
             item.update({
                 "status": "REVIEWED",
