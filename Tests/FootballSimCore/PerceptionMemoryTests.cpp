@@ -91,6 +91,34 @@ void testEntityObservationTimeCannotRegress() {
          "rejected stale observation leaves prior belief unchanged");
 }
 
+
+void testRepeatedUpdatesPreserveAndReplaceBeliefs() {
+    PerceptionMemory memory({2.0, 0.5, 0.1});
+    memory.update(1.0, {
+        {2U, 0U, {2.0, 0.0}, {1.0, 0.0}, 1.0, 1.0},
+        {7U, 1U, {7.0, 0.0}, {-1.0, 0.0}, 1.0, 1.0}
+    });
+    memory.update(1.25, {
+        {7U, 1U, {6.75, 0.0}, {-1.0, 0.0}, 1.25, 1.0}
+    });
+    expect(memory.beliefs().size() == 2U,
+           "unobserved entities remain in memory after a mixed update");
+    expect(memory.find(2U) != nullptr && !memory.find(2U)->currentlyObserved,
+           "previously observed entity becomes a remembered belief");
+    expect(memory.find(7U) != nullptr && memory.find(7U)->currentlyObserved,
+           "freshly observed entity replaces its prior belief");
+    near(memory.find(2U)->estimatedPosition.x, 2.5,
+         "unobserved entity prediction remains bounded and based on last observation");
+    near(memory.find(7U)->estimatedPosition.x, 6.75,
+         "fresh observation resets the estimate origin");
+
+    memory.update(1.5, {});
+    expect(memory.beliefs().size() == 2U,
+           "empty update reuses state without dropping unexpired beliefs");
+    expect(memory.find(2U) != nullptr && memory.find(7U) != nullptr,
+           "both beliefs remain queryable after repeated empty update");
+}
+
 void testInvalidConfigurationIsRejected() {
     throws([] { PerceptionMemory memory({0.0, 0.0, 0.0}); },
            "zero memory window is rejected");
@@ -108,6 +136,7 @@ int main() {
     testInputOrderDoesNotAffectBeliefOrder();
     testInvalidObservationsAreRejected();
     testEntityObservationTimeCannotRegress();
+    testRepeatedUpdatesPreserveAndReplaceBeliefs();
     testInvalidConfigurationIsRejected();
     if (failures != 0) {
         std::cerr << failures << " test assertion(s) failed\n";
