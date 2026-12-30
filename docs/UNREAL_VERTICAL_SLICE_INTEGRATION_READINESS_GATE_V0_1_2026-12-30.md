@@ -101,7 +101,7 @@ Additional workstream evidence:
 - PR #289 remains open as a proposal for Core-to-UE axes, metre/centimetre scale, origin and yaw sign. It does not constitute owner approval; IR-05 remains PARTIAL until signed.
 - PR #271 merged at `7c0bb22699c86e571d44294da18812bdc550072f`; corrected exact head `7e49fb7f4720a3ddba48ea7a7b0a9f421bdeee65`; artwork CI run `52720648183` PASS. It adds a connected facial surface-relief study, not production topology and not Gate A evidence.
 
-Gate A remains CLOSED because the final UE axis/handedness/unit convention still needs a signed adapter review and a focused Project Control review of the completed contract set. The UE runtime remains HOLD. No UE build, editor, Play or packaged runtime work is authorized by these portable tests alone.
+Gate A remains CLOSED until the project owner approves the provisional coordinate convention in PR #289 and Project Control reviews the completed evidence set. After approval, Gate A may authorize only a narrow UE coordinate-verification experiment; Gate B must validate actual Unreal basis/yaw behavior before gameplay integration. The UE runtime remains HOLD.
 
 ## 8. Exit decision
 
