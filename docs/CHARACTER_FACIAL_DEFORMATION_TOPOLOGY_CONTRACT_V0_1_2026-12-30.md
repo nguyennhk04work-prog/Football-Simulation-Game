@@ -33,3 +33,21 @@ Use ACCEPT_FOR_NEXT_REVIEW, REVISE, REJECT or HOLD_FOR_EVIDENCE. No candidate is
 ## Constraints
 
 No facial scan dependency; no Unreal Engine build or runtime test while engine work is on HOLD.
+
+## Latest integrated surface artifact audit (2026-12-30)
+
+Source: GitHub Actions artwork workflow run `52739119283`, artifact `integrated-face-surface-study`, OBJ + JSON manifest.
+
+Measured from the exported OBJ:
+- Vertices: 2,370.
+- Faces: 2,432 (2,304 quads, 128 triangles).
+- Unique edges: 4,800.
+- Boundary edges: 0.
+- Edges with incidence greater than two: 0.
+- Connected components: 1.
+- Euler characteristic: 2 (closed genus-0 surface).
+- Signed volume: positive (manifest: 2.350338824447922).
+
+Manifest disposition remains `NOT_REVIEWED`; `production_accepted=false`. The manifest explicitly records that true eyelid, lip-border and nostril edge loops are absent, no deformation/corrective-shape evidence exists, and UVs/materials/skin shading/rig/LOD are absent.
+
+Interpretation: this confirms a connected, closed, manifold surface-relief study. It does not demonstrate production facial topology, expression deformation, skin quality or character acceptance. The next gate remains continuous authored eyelid/lip/mouth/nasal transitions followed by deformation review.

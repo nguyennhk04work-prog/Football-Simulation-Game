@@ -9764,3 +9764,11 @@ After §319 was committed to main at f4d0cd425ed9335fdc3af7157819402b12b8bbfa an
 - No full-match AI, FPS, production character or card-art quality claims from partial tests.
 - No numeric difficulty presets, DDA, gameplay defaults, uncalibrated tactical weights or balance changes.
 - Career DEFERRED. UE 5.9 HOLD. Missing ≠ Null ≠ Unknown ≠ Zero.
+
+
+## 360. Character surface-relief artifact audit (2026-12-30)
+
+- Inspected the integrated face surface OBJ + JSON artifact from artwork workflow run `52739119283`.
+- Measured 2,370 vertices, 2,432 faces (2,304 quads / 128 triangles), 4,800 unique edges, zero boundary edges, zero edges with incidence >2, one connected component, Euler characteristic 2 and positive signed volume.
+- This confirms a closed connected manifold genus-0 surface-relief study only. Manifest remains NOT_REVIEWED and production_accepted=false; true eyelid/lip-border/nostril loops and deformation/corrective-shape evidence are explicitly absent.
+- No production approval. Next character gate remains authored continuous facial loops plus blink/squint/brow/smile/jaw/lip/cheek/nostril deformation review.
