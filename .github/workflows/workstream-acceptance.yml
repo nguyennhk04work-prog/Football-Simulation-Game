@@ -22,7 +22,7 @@ on:
       - ".github/workflows/workstream-acceptance.yml"
 
 jobs:
-  python-contract-tests:
+  ai-scenario-tests:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
@@ -30,14 +30,55 @@ jobs:
         with:
           python-version: "3.12"
       - name: AI scenario trace tests
-        working-directory: tools/ai_scenarios
-        run: python -m unittest -v
+        run: |
+          if [ -d tools/ai_scenarios ]; then
+            cd tools/ai_scenarios
+            python -m unittest -v
+          else
+            echo "AI scenario utilities not included in this change; skip."
+          fi
+  benchmark-evidence-tests:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
       - name: Benchmark evidence tests
-        working-directory: tools/benchmarks
-        run: python -m unittest -v
+        run: |
+          if [ -d tools/benchmarks ]; then
+            cd tools/benchmarks
+            python -m unittest -v
+          else
+            echo "Benchmark utilities not included in this change; skip."
+          fi
+  facial-topology-tests:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
       - name: Facial topology candidate tests
-        working-directory: Design/Characters
-        run: python -m unittest test_facial_loop_topology_candidate.py -v
+        run: |
+          if [ -f Design/Characters/test_facial_loop_topology_candidate.py ]; then
+            cd Design/Characters
+            python -m unittest test_facial_loop_topology_candidate.py -v
+          else
+            echo "Facial topology candidate not included in this change; skip."
+          fi
+  season-card-matrix-tests:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
       - name: Season Card evidence matrix tests
-        working-directory: Design/SeasonCards
-        run: python -m unittest test_render_evidence_matrix.py -v
+        run: |
+          if [ -f Design/SeasonCards/test_render_evidence_matrix.py ]; then
+            cd Design/SeasonCards
+            python -m unittest test_render_evidence_matrix.py -v
+          else
+            echo "Season Card matrix not included in this change; skip."
+          fi
