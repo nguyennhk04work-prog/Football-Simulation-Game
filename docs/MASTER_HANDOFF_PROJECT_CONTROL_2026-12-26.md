@@ -8776,3 +8776,35 @@ After §319 was committed to main at f4d0cd425ed9335fdc3af7157819402b12b8bbfa an
 - PR #217/#218 received new executable design-validation tooling on their existing branches. Their documentation/design-only changes do not constitute CI pass unless an applicable workflow is observed.
 - This handoff section must be fetched back from main after commit. Do not merge any open PR based only on an old CI or stale mergeability snapshot.
 - Unreal HOLD and Career DEFERRED remain unchanged.
+
+
+## 328. Contact-path diagnostics and current five-workstream heads (2026-12-30)
+
+### 328.1 Football AI & Difficulty
+
+- PR #219 current head `c3d2786c59a6628e4ef1c6c83a423bc7488ac815` adds malformed-belief/config rejection and deterministic candidate-order tests. The immediately-following exact-head workflow lookup returned no run; do not reuse workflow 52691750566, which passed only the prior head `e710804576a87706ec5f9265ecee121844ae4b43`.
+- AI candidate generation still lacks lane/interception/pressure models, command translation, teammate coordination and scenario acceptance. No gameplay-intelligence acceptance is claimed.
+
+### 328.2 Simulation Core & Performance — PR #220
+
+- Opened PR #220, `perf: add capsule sweep and contact query diagnostics`, branch `perf/contact-ccd-diagnostic-benchmark-20261230`.
+- Exact head `a7a22c63f586a66c7da7e4cb6546ea5618620d4f` adds two warmed 22-player workloads to LayeredSimulationBenchmark: linear sphere-vs-capsule sweeps and sphere-capsule overlap/contact queries.
+- Both workloads use the existing median allocation/byte/time harness and checksums. They provide explicit contact-path coverage absent from the prior free-flight WorldStep scenario.
+- This is diagnostic only: it does not benchmark accelerated constant-acceleration capsule CCD, does not establish whole-match performance and is not a performance gate. Exact-head CI was not visible immediately after PR creation; PR metadata reported mergeable=false. Do not merge until CI and mergeability are refreshed.
+
+### 328.3 Character Visual Production
+
+- PR #217 branch `docs/character-face-pipeline-refresh-20261230` now has executable JSON Schema validation and unit cases. Current known commits: validator `bfc5e175f9f25d0bcfe3ee6d33f14c155fcd4d7f`, unit tests `e36dedb3fcb4a3158af3e27b269f063813dd7b99`.
+- The validator checks manifest structure and morph offsets only; it is not a DCC, mesh, rig or visual validator. It requires the optional `jsonschema` Python package.
+
+### 328.4 Season Card Design
+
+- PR #218 branch `docs/season-card-annual-register-refresh-20261230` now has SVG structural QA. Validator commit `d266b8bc6eff7c786c9aa8d1055af0026628efe8` selects dark outer contours rather than counting every internal motif path.
+- The source board was inspected: 90 total SVG paths, of which exactly 18 are dark outer contours; all 18 outer-contour path geometries are distinct. This is structural evidence only, not thumbnail/visual acceptance.
+
+### 328.5 Project Integration
+
+- Main Master Handoff §327 was fetched back and verified at blob `f12071dec1ec4991e65653194854fb81aa4206bf`.
+- PR #217/#218/#219/#220 remain open. No stale CI or stale mergeability snapshot is sufficient for merge. Keep all exact-head and branch-base evidence separate.
+- Unreal remains HOLD; Career remains DEFERRED.
+- Fetch this §328 update back from main after commit and record the resulting blob.
