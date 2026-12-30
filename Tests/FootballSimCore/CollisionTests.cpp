@@ -1043,6 +1043,36 @@ void testAcceleratedSphereCapsuleProjectsVeryLongSegmentsWithoutSquaredOverflow(
     }
 }
 
+
+void testAcceleratedSphereCapsuleReusableWorkspaceMatchesConvenienceOverload() {
+    footballsim::AcceleratedCapsuleCcdWorkspace workspace;
+    const CapsuleCollider capsule{{0.0,-2.0,0.0},{0.0,2.0,0.0},0.5};
+    for (int iteration = 0; iteration < 12; ++iteration) {
+        const auto reusable = footballsim::sweepAcceleratedSphereAgainstTranslatingCapsule(
+            {-2.0,0.0,0.0},{4.0,0.0,0.0},{0.25,0.0,0.0},
+            1.0,0.5,capsule,{0.1,0.0,0.0},workspace);
+        const auto convenience = footballsim::sweepAcceleratedSphereAgainstTranslatingCapsule(
+            {-2.0,0.0,0.0},{4.0,0.0,0.0},{0.25,0.0,0.0},
+            1.0,0.5,capsule,{0.1,0.0,0.0});
+        expect(reusable.has_value() == convenience.has_value(),
+               "reusable CCD workspace preserves hit/miss result");
+        if (reusable && convenience) {
+            expectNear(reusable->timeFraction, convenience->timeFraction,
+                       "reusable CCD workspace preserves time of impact");
+            expectNear(reusable->contact.normal.x, convenience->contact.normal.x,
+                       "reusable CCD workspace preserves contact normal");
+            expectNear(reusable->contact.point.x, convenience->contact.point.x,
+                       "reusable CCD workspace preserves contact point");
+        }
+    }
+    const auto miss = footballsim::sweepAcceleratedSphereAgainstTranslatingCapsule(
+        {-3.0,3.0,0.0},{},{},1.0,0.5,capsule,{},workspace);
+    expect(!miss.has_value(), "reusable CCD workspace clears prior roots between miss queries");
+    const auto hitAgain = footballsim::sweepAcceleratedSphereAgainstTranslatingCapsule(
+        {-2.0,0.0,0.0},{4.0,0.0,0.0},{},1.0,0.5,capsule,{},workspace);
+    expect(hitAgain.has_value(), "reusable CCD workspace remains valid after a miss");
+}
+
 void testAcceleratedSphereCapsuleRejectsNonFiniteAndOverflowInputs() {
     const CapsuleCollider capsule{{0.0,-2.0,0.0},{0.0,2.0,0.0},0.5};
     // MSVC's long double has the same exponent range as double. Verify that
@@ -1126,6 +1156,7 @@ int main() {
     testAcceleratedSphereCapsuleSmallAccelerationAndLargeCoordinates();
     testAcceleratedSphereCapsuleProjectsVeryLongSegmentsWithoutSquaredOverflow();
     testAcceleratedSphereCapsuleRejectsNonFiniteAndOverflowInputs();
+    testAcceleratedSphereCapsuleReusableWorkspaceMatchesConvenienceOverload();
     testMutualCollisionFiltering();
     testSphereSphereExtremeGeometryAndOverflow();
     testSphereSphereOverlapGeometry();
