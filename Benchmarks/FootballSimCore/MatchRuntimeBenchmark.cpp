@@ -87,13 +87,13 @@ int main() {
     const auto median = sampleCount / 2U;
     std::cout << "MatchRuntime diagnostic benchmark (not a performance gate)\\n"
               << "players=22 fixed_hz=60 substeps_per_call=120 calls_per_sample="
-              << callsPerSample << " samples=" << sampleCount << '\\n'
-              << "allocations_per_call_median=" << allocationSamples[median] << '\\n'
-              << "bytes_per_call_median=" << byteSamples[median] << '\\n'
+              << callsPerSample << " samples=" << sampleCount << '\n'
+              << "allocations_per_call_median=" << allocationSamples[median] << '\n'
+              << "bytes_per_call_median=" << byteSamples[median] << '\n'
               << "ns_per_substep_median=" << std::fixed << std::setprecision(1)
-              << timeSamples[median] << '\\n'
-              << "ns_per_substep_min=" << timeSamples.front() << '\\n'
-              << "ns_per_substep_max=" << timeSamples.back() << '\\n'
-              << "checksum=" << checksum << '\\n'
+              << timeSamples[median] << '\n'
+              << "ns_per_substep_min=" << timeSamples.front() << '\n'
+              << "ns_per_substep_max=" << timeSamples.back() << '\n'
+              << "checksum=" << checksum << '\n'
               << "note=median of repeated batches; counts scalar/array new; aligned allocations excluded\\n";
 }
