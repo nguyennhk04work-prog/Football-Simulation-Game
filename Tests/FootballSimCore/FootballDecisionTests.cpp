@@ -26,7 +26,7 @@ FootballCandidateConfig config() {
     return {0.2, 2.0, 30.0, 12.0, 8.0, 5.0, 3.0, 22.0, 1.5, 20.0};
 }
 FootballDecisionContext context() {
-    return {{1U, 0U, {10.0, 10.0}}, {12.0, 10.0}, {0.0, 10.0}, {1.0, 0.0}, 1.0};
+    return {{1U, 0U, {10.0, 10.0}}, {12.0, 10.0}, {0.0, 10.0}, {1.0, 0.0}, 1.0, true};
 }
 void generatesObservedFootballOptions() {
     const std::vector<EntityBelief> beliefs{
@@ -61,6 +61,27 @@ void candidateBudgetIsEnforced() {
     expect(result.size() == 2U, "difficulty candidate budget caps output");
     if (result.size() == 2U)
         expect(result[0].score >= result[1].score, "candidate order is score descending");
+}
+void nonPossessorDoesNotReceivePassOption() {
+    auto decisionContext = context();
+    decisionContext.hasPossession = false;
+    const std::vector<EntityBelief> beliefs{
+        {2U, 0U, {20.0, 10.0}, {20.0, 10.0}, {}, 1.0, 0.9, true},
+        {3U, 1U, {14.0, 10.0}, {14.0, 10.0}, {}, 1.0, 0.8, true}
+    };
+    const auto result = generateFootballActionCandidates(
+        profile(), decisionContext, beliefs, config());
+    bool pass = false;
+    bool press = false;
+    bool support = false;
+    for (const auto& candidate : result) {
+        pass = pass || candidate.intent == FootballIntentType::Pass;
+        press = press || candidate.intent == FootballIntentType::Press;
+        support = support || candidate.intent == FootballIntentType::Support;
+    }
+    expect(!pass, "non-possessor cannot receive a pass action candidate");
+    expect(press, "non-possessor retains defensive pressure candidate");
+    expect(support, "non-possessor retains off-ball support candidate");
 }
 void lowConfidenceBeliefsDoNotCreateOptions() {
     auto hidden = std::vector<EntityBelief>{
@@ -240,6 +261,7 @@ void invalidContextIsRejected() {
 }
 int main() {
     generatesObservedFootballOptions();
+    nonPossessorDoesNotReceivePassOption();
     candidateBudgetIsEnforced();
     lowConfidenceBeliefsDoNotCreateOptions();
     invalidContextIsRejected();

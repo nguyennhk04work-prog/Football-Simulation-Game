@@ -120,6 +120,7 @@ std::vector<FootballActionCandidate> generateFootballActionCandidates(
             continue;
         }
         if (belief.teamId == context.actor.teamId) {
+            if (!context.hasPossession) continue;
             const double passDistance = distance(context.actor.position, belief.estimatedPosition);
             if (passDistance < config.minimumPassDistance ||
                 passDistance > config.maximumPassDistance) {

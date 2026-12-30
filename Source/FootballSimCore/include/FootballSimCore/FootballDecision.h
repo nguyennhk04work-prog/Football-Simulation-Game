@@ -31,6 +31,9 @@ struct FootballDecisionContext {
     Vec2 ownGoalPosition{};
     Vec2 attackDirection{};
     double decisionTimeSeconds{};
+    // True only when this actor is the confirmed ball possessor. Passing is
+    // unavailable to non-possessors; off-ball support/defensive intents remain.
+    bool hasPossession{};
 };
 
 struct FootballCandidateConfig {
