@@ -16,7 +16,7 @@ The adapter uses the supplied player's `MovementConfig` and does not alter Playe
 
 ## Pass intent
 
-Pass candidates require a caller-supplied `BallFootActionInput` whose action type is Pass. The adapter never invents:
+Pass candidates require a non-zero target entity ID and a caller-supplied `BallFootActionInput` whose action type is Pass. The adapter never invents:
 - strike impulse or pass speed;
 - foot/ankle geometry;
 - ball radius;
