@@ -9566,3 +9566,45 @@ After §319 was committed to main at f4d0cd425ed9335fdc3af7157819402b12b8bbfa an
 5. **Project Integration:** snapshot/interpolation, command/tick/owner and fixed-step jitter contracts are tested. Next: owner sign-off of coordinate convention, then Project Control re-evaluation of Gate A. Do not touch UE until Gate A is explicitly opened.
 
 - No gameplay defaults, numeric DifficultyProfile presets, Player DNA, OVR, stamina, physics defaults or competitive-balance values changed. Career remains DEFERRED.
+
+
+## 351. 22-agent human-control integration and inspectable character surface study (2026-12-30)
+
+### 351.1 Football AI & Difficulty — PR #282 merged
+- PR #282 merged at `a12eedbbbc75ad04334c8ec8fa1ee49f66bc8e61`; exact head `99b3a29a1101e1b11baf619a7deff563666ed24d`.
+- Adds a deterministic 1-second / 60-fixed-tick 22-player scenario with one Human-owned actor and 21 AI-owned teammates/opponents.
+- The human actor bypasses autonomous FootballDecision; all other agents use PerceptionSensor/Memory, candidate generation, TeamCoordination and command translation. All 21 AI agents retain a belief about the human-controlled actor.
+- Every tick carries 22 unique commands through the same tick-bound envelope, with one Human owner and 21 AI owners. The human actor is not overwritten by AI.
+- Exact-head C++ workflow `52724236582`: GCC, Clang and MSVC PASS. The first post-merge C++ run `52724826130` encountered a transient Boost/vcpkg HTTP 503 on MSVC; rerunning the failed job completed PASS. Post-merge artwork validation `52725275280` PASS.
+- Scope: one-second scenario, not a full match or human-like intelligence acceptance. Uses one Level4 fixture profile only; no difficulty presets are calibrated.
+
+### 351.2 Character Visual Production — PRs #283–#285 merged
+- PR #283 merged at `c8dfd1ba931afee91b6bfc7fd7031fc2dc5516ff`; exact head `ce246c51b18a2b88e1c0199845241151fcb5f04c`.
+  - Adds a Blender-independent OBJ + JSON exporter for `PL_IntegratedFaceSurface_Study_CANDIDATE`.
+  - The artifact contains one review candidate with topology counts/types, bounds and explicit NOT_REVIEWED / not-production-accepted metadata.
+  - Exact-head artwork validation `52724608809` PASS; post-merge artwork validation `52724732014` PASS.
+- PR #284 merged at `88fbf550b7591e40633efe3c56dc9a47f779fb7a`; exact head `7cc602d1540e84fbdf5fb59411a5579d4942bcee`.
+  - Corrects base/integrated head face winding to outward normals and positive signed volume.
+  - Adds signed-volume tests and records orientation in the OBJ manifest.
+  - Exact-head artwork validation `52725445178` PASS; post-merge artwork validation `52725595884` PASS.
+- PR #285 merged at `e08a6abfc4310bb418148035d70652666ec5753b`; exact head `27d56549bf1287f82745d4ee78c70f8283becd41`.
+  - Refines orbital rim/recess, brow, cheek, nose bridge/tip, nasal ala/nostril recess, upper/lower lip and mouth-groove relief.
+  - Adds directional landmark tests while retaining bilateral symmetry, one connected closed mesh and outward winding.
+  - Exact-head artwork validation `52726882006` PASS; post-merge artwork validation `52727000754` PASS.
+- The latest OBJ artifact was downloaded and inspected: 2,370 vertices, 2,432 source faces (triangulated by the inspection loader), one connected component, watertight, consistent winding and positive signed volume. A front/three-quarter/profile shaded review shows early orbital, nose and mouth relief.
+- Strict limitation: this remains a parametric surface-relief/blockout study. It has no true eyelid rim loops, lip-border loops, nostril openings, oral cavity, deformation/corrective-shape evidence, UVs, skin materials, rig, LOD or production acceptance. It is not a final human face. All candidate status remains NOT_REVIEWED.
+
+### 351.3 Integration and remaining owner decision
+- The only open PR at this handoff point is #276, the Core-to-Unreal coordinate convention proposal.
+- It proposes Core X/Y/Z → Unreal X/Y/Z identity mapping, a provisional metre-to-centimetre scale, caller-supplied origin and heading-to-yaw conversion.
+- The document explicitly distinguishes code evidence from assumptions and requires owner sign-off for Core units, axis meaning, identity basis, pitch-centred origin and yaw sign after UE verification.
+- Gate A IR-05 remains PARTIAL until this proposal is approved. UE 5.9 remains HOLD; no UE build, editor, Play or runtime work is authorized.
+
+### 351.4 Five-workstream next steps
+1. **Football AI & Difficulty:** continue from 22-agent autonomous, scan/occlusion and human-owned actor scenarios toward longer multi-phase tactical sequences, spacing/shape, pass choice, press/cover, role behavior and human-command arbitration. Then build paired eight-level behavioral comparison without inventing numeric defaults.
+2. **Simulation Core & Performance:** continue from deterministic 10-second moving-ball/contact replay toward longer declared workloads with possession changes, multiple contacts, kick/pass/trap actions, trajectory and CCD stress, allocation and latency reporting. Current replay is not full-match performance.
+3. **Character Visual Production:** move from analytic relief to actual connected eye/lid/lip/nostril topology, then test deformation and corrective shapes. Retain artist-authored facial refinement; no facial scan assumed.
+4. **Season Card Design:** continue human review and actual raster evidence at target sizes, safe-area checks and silhouette recognition. All 72 preview slots remain NOT_REVIEWED.
+5. **Project Integration:** obtain owner sign-off for coordinate convention; then Project Control re-evaluates Gate A. Do not enter UE while HOLD remains.
+
+- No gameplay defaults, numeric DifficultyProfile presets, Player DNA, OVR, stamina, physics defaults or competitive-balance values changed. Career remains DEFERRED.
