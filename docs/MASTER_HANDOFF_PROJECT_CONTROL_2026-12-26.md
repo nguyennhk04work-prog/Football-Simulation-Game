@@ -9378,3 +9378,13 @@ After §319 was committed to main at f4d0cd425ed9335fdc3af7157819402b12b8bbfa an
 5. **Project Integration:** this handoff is updated through §344; verify exact blob on main after write. Four implementation/utility PRs #254–#257 are merged with their exact-head CI recorded above. #250 remains open; refresh base/mergeability before retry.
 
 - Unreal Engine remains absolute HOLD. Career remains DEFERRED. No gameplay defaults, Player DNA, OVR, physics, stamina or competitive-balance values changed.
+
+
+## 345. Post-merge CI reconciliation for workstream utilities (2026-12-30)
+
+- PR #254 merge `ae9a19f2d358affcd1551c142f394d2f26c31fb0`: post-merge utility workflow `52711809752` all four jobs PASS; artwork validator `52711809106` PASS.
+- PR #255 merge `d205730ed0fc64438ebb9b5b029d5c6ee9d606f1`: post-merge utility workflow `52711863680` all four jobs PASS; artwork validator `52711863645` PASS.
+- PR #256 merge `f3c0342a1bbe7467b7661dbb0b44cef17ec2300e`: post-merge utility workflow `52711891127` all four jobs PASS; artwork validator `52711891140` PASS.
+- PR #257 merge `b65eda4af19079d2a66d8def4b9e365d3583a4c5`: post-merge utility workflow `52711911835` all four jobs PASS; artwork validator `52711911837` PASS, including SS06–SS26 register, annual silhouettes, face manifest and base-head tests.
+- PR #250 remains OPEN and mergeable=false on stale base SHA `583920dc010100493a1a3c3fd2b2adfc00b2bb22`; do not infer merge from its transient merge_commit_sha metadata. It is superseded in implementation coverage by #254's trace runner but its contract may still be useful; refresh/sync before any decision to merge or close.
+- Main handoff is now through §345. No claim that AI behavior is human-like, match-like benchmark measurements exist, facial topology is production-ready, or Season Card renders have been visually accepted.
