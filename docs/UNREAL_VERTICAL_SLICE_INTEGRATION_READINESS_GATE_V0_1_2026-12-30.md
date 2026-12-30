@@ -98,7 +98,7 @@ Additional workstream evidence:
 - PR #275 merged at `357dde95645190606c849dc486b7e0f2ca7cd70c`; strengthens invalid command-envelope rejection and verifies 5 seconds of jittered render deltas conserve 40 fixed ticks plus backlog. Exact-head and post-merge GCC/Clang/MSVC passed.
 - PR #278 merged at `3dae03ae1e8a04b4f04e38841a643365d7a2587f`; adds 10-second moving-ball contact replay. Exact-head GCC/Clang/MSVC passed; post-merge C++ workflow `52723154559` GCC, Clang and MSVC all PASS. Post-merge artwork validation `52723154566` PASS.
 - PR #279 merged at `76c4768ae79fc188ddd2f25cf2ca8902ef64aa2c`; corrects the monochrome preview to a high-contrast solid silhouette and adds regression assertions. Exact-head and post-merge artwork validation passed.
-- PR #287 remains open as a proposal for Core-to-UE axes, metre/centimetre scale, origin and yaw sign. It does not constitute owner approval; IR-05 remains PARTIAL until signed.
+- PR #289 remains open as a proposal for Core-to-UE axes, metre/centimetre scale, origin and yaw sign. It does not constitute owner approval; IR-05 remains PARTIAL until signed.
 - PR #271 merged at `7c0bb22699c86e571d44294da18812bdc550072f`; corrected exact head `7e49fb7f4720a3ddba48ea7a7b0a9f421bdeee65`; artwork CI run `52720648183` PASS. It adds a connected facial surface-relief study, not production topology and not Gate A evidence.
 
 Gate A remains CLOSED because the final UE axis/handedness/unit convention still needs a signed adapter review and a focused Project Control review of the completed contract set. The UE runtime remains HOLD. No UE build, editor, Play or packaged runtime work is authorized by these portable tests alone.
