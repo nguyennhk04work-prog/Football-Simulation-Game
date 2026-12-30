@@ -87,6 +87,56 @@ void commandEnvelopePreservesTickIdentityAndOwnership() {
            "zero command identity is rejected");
 }
 
+void commandEnvelopeRejectsInvalidOwnerAndMissingTickIdentity() {
+    TickBoundPlayerCommand envelope{};
+    envelope.commandId = 1U;
+    envelope.targetTick = 4U;
+    envelope.playerId = 7U;
+    envelope.command.playerId = 7U;
+    envelope.owner = static_cast<CommandOwner>(255U);
+    expect(validateCommandEnvelope(envelope, 4U) == CommandEnvelopeStatus::InvalidOwner,
+           "unknown command owner enum values are rejected");
+
+    envelope.owner = CommandOwner::Human;
+    envelope.targetTick = 0U;
+    expect(validateCommandEnvelope(envelope, 0U) == CommandEnvelopeStatus::InvalidIdentity,
+           "zero target tick is rejected even when it matches expected tick");
+
+    envelope.targetTick = 4U;
+    envelope.playerId = 0U;
+    expect(validateCommandEnvelope(envelope, 4U) == CommandEnvelopeStatus::InvalidIdentity,
+           "zero envelope player identity is rejected");
+}
+
+void fixedStepPlanningPreservesTotalTimeAcrossJitteredRenderDeltas() {
+    constexpr double fixedStep = 0.125;
+    constexpr std::size_t maxSubsteps = 4U;
+    constexpr double deltas[] = {0.0625, 0.1875, 0.25, 0.125};
+    double backlog = 0.0;
+    double totalElapsed = 0.0;
+    std::size_t executedTicks = 0U;
+
+    for (std::size_t cycle = 0U; cycle < 8U; ++cycle) {
+        for (const double delta : deltas) {
+            const auto plan = planFixedStepFrame(
+                backlog, delta, fixedStep, maxSubsteps);
+            backlog = plan.retainedBacklogSeconds;
+            totalElapsed += delta;
+            executedTicks += plan.substepsToExecute;
+        }
+    }
+
+    expect(executedTicks == 40U,
+           "jittered render deltas preserve exactly 40 fixed simulation ticks");
+    near(totalElapsed, 5.0, 1e-12,
+         "jitter sequence represents exactly five seconds of render time");
+    near(static_cast<double>(executedTicks) * fixedStep + backlog,
+         totalElapsed, 1e-12,
+         "executed fixed time plus retained backlog equals elapsed render time");
+    near(backlog, 0.0, 1e-12,
+         "jittered sequence drains without silently dropping accumulated time");
+}
+
 void fixedStepPlanningRetainsOverloadBacklogWithoutChangingStep() {
     const auto first = planFixedStepFrame(0.0, 0.050, 1.0 / 60.0, 2U);
     expect(first.substepsToExecute == 2U, "catch-up is bounded by the configured substep count");
@@ -119,6 +169,8 @@ int main() {
     coordinateMappingRoundTripsPositionAndVelocity();
     coordinateMappingRejectsInvalidInputs();
     commandEnvelopePreservesTickIdentityAndOwnership();
+    commandEnvelopeRejectsInvalidOwnerAndMissingTickIdentity();
+    fixedStepPlanningPreservesTotalTimeAcrossJitteredRenderDeltas();
     fixedStepPlanningRetainsOverloadBacklogWithoutChangingStep();
     invalidFramePlanInputsAreRejected();
     if (failures != 0) {
