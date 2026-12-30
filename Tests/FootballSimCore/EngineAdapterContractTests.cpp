@@ -39,6 +39,34 @@ void coordinateMappingRoundTripsPositionAndVelocity() {
          "identity-axis heading convention round-trips");
 }
 
+void approvedUnrealConventionUsesExactlyOneHundredCentimetersPerCoreMeter() {
+    const Vec3 origin{-5250.0, -3400.0, 0.0};
+    const auto config = makeUnrealPresentationCoordinateConfig(origin);
+    near(config.engineUnitsPerCoreUnit, 100.0, 0.0,
+         "approved Unreal adapter scale is exactly 100 centimetres per Core metre");
+
+    const Vec3 mappedOrigin = toEnginePosition({0.0, 0.0, 0.0}, config);
+    near(mappedOrigin.x, origin.x, 0.0, "Core origin maps to caller-supplied Unreal origin X");
+    near(mappedOrigin.y, origin.y, 0.0, "Core origin maps to caller-supplied Unreal origin Y");
+    near(mappedOrigin.z, origin.z, 0.0, "Core origin maps to caller-supplied Unreal origin Z");
+
+    const Vec3 oneMetreX = toEnginePosition({1.0, 0.0, 0.0}, config);
+    near(oneMetreX.x - origin.x, 100.0, 0.0,
+         "one Core metre along +X maps to exactly 100 Unreal centimetres");
+    const Vec3 oneMetreYVelocity = toEngineVelocity({0.0, 1.0, 0.0}, config);
+    near(oneMetreYVelocity.y, 100.0, 0.0,
+         "one Core metre per second along +Y maps to 100 Unreal centimetres per second");
+
+    bool rejectedOrigin = false;
+    try {
+        (void)makeUnrealPresentationCoordinateConfig(
+            {std::numeric_limits<double>::infinity(), 0.0, 0.0});
+    } catch (const std::invalid_argument&) {
+        rejectedOrigin = true;
+    }
+    expect(rejectedOrigin, "non-finite Unreal world origin is rejected by the convention factory");
+}
+
 void coordinateMappingRejectsInvalidInputs() {
     bool rejectedScale = false;
     try {
@@ -167,6 +195,7 @@ void invalidFramePlanInputsAreRejected() {
 
 int main() {
     coordinateMappingRoundTripsPositionAndVelocity();
+    approvedUnrealConventionUsesExactlyOneHundredCentimetersPerCoreMeter();
     coordinateMappingRejectsInvalidInputs();
     commandEnvelopePreservesTickIdentityAndOwnership();
     commandEnvelopeRejectsInvalidOwnerAndMissingTickIdentity();

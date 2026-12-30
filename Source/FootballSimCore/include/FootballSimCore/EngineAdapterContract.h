@@ -10,10 +10,18 @@ namespace footballsim {
 // Explicit identity-axis mapping: Core X/Y are the pitch plane, Core +Z is up.
 // The caller must provide the engine's units-per-Core-unit and world origin.
 // No engine headers or engine-owned state cross this boundary.
+inline constexpr double kUnrealCentimetersPerCoreMeter = 100.0;
+
 struct PresentationCoordinateConfig {
     double engineUnitsPerCoreUnit{};
     Vec3 engineOrigin{};
 };
+
+// Creates the approved Pitch's Legends Core-metre to Unreal-centimetre mapping.
+// The world origin remains caller-supplied; no pitch dimensions are hardcoded.
+[[nodiscard]] PresentationCoordinateConfig makeUnrealPresentationCoordinateConfig(
+    const Vec3& engineOrigin
+);
 
 [[nodiscard]] Vec3 toEnginePosition(
     const Vec3& corePosition,

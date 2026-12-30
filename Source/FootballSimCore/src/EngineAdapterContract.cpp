@@ -20,6 +20,14 @@ void validateFinite(const Vec3& value, const char* message) {
 
 }  // namespace
 
+PresentationCoordinateConfig makeUnrealPresentationCoordinateConfig(
+    const Vec3& engineOrigin) {
+    if (!engineOrigin.isFinite()) {
+        throw std::invalid_argument("Unreal world origin must be finite");
+    }
+    return {kUnrealCentimetersPerCoreMeter, engineOrigin};
+}
+
 Vec3 toEnginePosition(
     const Vec3& corePosition,
     const PresentationCoordinateConfig& config) {
