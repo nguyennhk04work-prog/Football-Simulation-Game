@@ -54,6 +54,7 @@ void profileCapsRequestedHorizon() {
     const EntityPredictor predictor(profile);
     const auto result = predictor.predict(makeBelief(), 2.0);
     near(result.horizonSeconds, 0.5, "profile caps requested prediction horizon");
+    near(result.beliefAgeSeconds, 0.0, "legacy prediction overload reports observation-time age");
     near(result.position.x, 12.0, "prediction uses belief position and velocity");
     near(result.position.y, 20.5, "prediction preserves both velocity axes");
     near(result.sourceConfidence, 0.8, "source confidence is not inflated");
@@ -78,6 +79,16 @@ void zeroHorizonDoesNotMoveEntity() {
     near(result.position.y, 21.0, "zero horizon retains current belief position on y");
 }
 
+void timeAwarePredictionExposesBeliefAgeWithoutInflatingConfidence() {
+    const auto profile = makeProfile(0.5);
+    const EntityPredictor predictor(profile);
+    const auto result = predictor.predict(makeBelief(), 3.25, 0.5);
+    near(result.beliefAgeSeconds, 0.25, "time-aware prediction reports belief age");
+    near(result.sourceConfidence, 0.8, "time-aware prediction preserves source confidence");
+    near(result.position.x, 12.0, "future estimate remains bounded by profile horizon");
+    expect(!result.sourceCurrentlyObserved, "stale belief is not relabelled as currently observed");
+}
+
 void invalidInputsAreRejected() {
     const auto profile = makeProfile(0.5);
     const EntityPredictor predictor(profile);
@@ -87,6 +98,10 @@ void invalidInputsAreRejected() {
         (void)predictor.predict(makeBelief(), std::numeric_limits<double>::infinity());
     }, "infinite requested horizon is rejected");
     auto belief = makeBelief();
+    throws([&] { (void)predictor.predict(belief, 2.99, 0.1); },
+           "prediction time before last observation is rejected");
+    throws([&] { (void)predictor.predict(belief, std::numeric_limits<double>::infinity(), 0.1); },
+           "non-finite current time is rejected");
     belief.confidence = 1.1;
     throws([&] { (void)predictor.predict(belief, 0.1); },
            "out-of-range belief confidence is rejected");
@@ -106,6 +121,7 @@ int main() {
     static_assert(!std::is_default_constructible_v<EntityPredictor>);
     profileCapsRequestedHorizon();
     callerMayRequestShorterHorizon();
+    timeAwarePredictionExposesBeliefAgeWithoutInflatingConfidence();
     zeroHorizonDoesNotMoveEntity();
     invalidInputsAreRejected();
     if (failures != 0) {
