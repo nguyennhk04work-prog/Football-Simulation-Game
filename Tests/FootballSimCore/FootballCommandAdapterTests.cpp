@@ -88,6 +88,14 @@ void passRequiresCallerSuppliedFootActionPayload() {
            "pass adapter cannot silently change action type");
     near(command.movement.requestedAcceleration.length(), 0.0,
          "pass candidate does not invent a movement acceleration");
+
+    auto stationary = c;
+    stationary.movement.maxAcceleration = 0.0;
+    stationary.movement.maxSpeed = 0.0;
+    stationary.movement.maxBrakingDeceleration = 0.0;
+    const auto stationaryPass = translateFootballCandidate(candidate, stationary, payload);
+    expect(stationaryPass.ballAction.has_value(),
+           "stationary player can still translate a supplied pass action");
 }
 
 void actionAndMovementIntentsCannotBeMixed() {
