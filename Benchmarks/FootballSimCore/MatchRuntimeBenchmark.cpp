@@ -52,11 +52,20 @@ int main() {
     using namespace footballsim;
     using clock = std::chrono::steady_clock;
     const auto initial = makeState();
+    std::vector<MatchPlayerCommand> commands;
+    commands.reserve(22U);
+    for (std::uint64_t i = 0; i < 22U; ++i) {
+        MatchPlayerCommand command{};
+        command.playerId = i + 1U;
+        const double direction = i < 11U ? 1.0 : -1.0;
+        command.movement.requestedAcceleration = {direction * 1.5, (i % 2U == 0U) ? 0.2 : -0.2};
+        commands.push_back(command);
+    }
     MatchRuntimeConfig config{};
     config.maxSubstepsPerAdvance = 120U;
     constexpr std::size_t callsPerSample = 30U;
     constexpr std::size_t sampleCount = 5U;
-    for (int i = 0; i < 5; ++i) (void)advanceMatch(initial, 2.0, {}, config);
+    for (int i = 0; i < 5; ++i) (void)advanceMatch(initial, 2.0, commands, config);
 
     std::array<double, sampleCount> allocationSamples{};
     std::array<double, sampleCount> byteSamples{};
@@ -68,7 +77,7 @@ int main() {
         std::size_t steps = 0U;
         const auto start = clock::now();
         for (std::size_t i = 0; i < callsPerSample; ++i) {
-            const auto result = advanceMatch(initial, 2.0, {}, config);
+            const auto result = advanceMatch(initial, 2.0, commands, config);
             steps += result.substepsExecuted;
             checksum += result.state.timeSeconds + static_cast<double>(result.contactEvents.size()) + static_cast<double>(result.ballTrajectory.size());
         }
