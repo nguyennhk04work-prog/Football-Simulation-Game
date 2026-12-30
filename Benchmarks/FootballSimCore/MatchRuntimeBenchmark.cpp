@@ -71,6 +71,8 @@ int main() {
     std::array<double, sampleCount> byteSamples{};
     std::array<double, sampleCount> timeSamples{};
     double checksum = 0.0;
+    std::size_t contactEventsTotal = 0U;
+    std::size_t trajectorySegmentsTotal = 0U;
     for (std::size_t sample = 0; sample < sampleCount; ++sample) {
         allocations.store(0U, std::memory_order_relaxed);
         bytes.store(0U, std::memory_order_relaxed);
@@ -79,6 +81,8 @@ int main() {
         for (std::size_t i = 0; i < callsPerSample; ++i) {
             const auto result = advanceMatch(initial, 2.0, commands, config);
             steps += result.substepsExecuted;
+            contactEventsTotal += result.contactEvents.size();
+            trajectorySegmentsTotal += result.ballTrajectory.size();
             checksum += result.state.timeSeconds + static_cast<double>(result.contactEvents.size()) + static_cast<double>(result.ballTrajectory.size());
         }
         const auto ns = std::chrono::duration_cast<std::chrono::nanoseconds>(
@@ -102,7 +106,9 @@ int main() {
               << "ns_per_substep_median=" << std::fixed << std::setprecision(1)
               << timeSamples[median] << '\n'
               << "ns_per_substep_min=" << timeSamples.front() << '\n'
-              << "ns_per_substep_max=" << timeSamples.back() << '\n'
+              << "ns_per_substep_p95=" << timeSamples.back() << '\n'
+              << "contact_events_per_call=" << static_cast<double>(contactEventsTotal) / (callsPerSample * sampleCount) << '\n'
+              << "trajectory_segments_per_call=" << static_cast<double>(trajectorySegmentsTotal) / (callsPerSample * sampleCount) << '\n'
               << "checksum=" << checksum << '\n'
               << "note=median of repeated batches; counts scalar/array new; aligned allocations excluded\n";
 }
