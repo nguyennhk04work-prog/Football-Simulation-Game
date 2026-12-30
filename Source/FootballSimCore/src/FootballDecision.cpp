@@ -60,7 +60,17 @@ std::vector<FootballActionCandidate> generateFootballActionCandidates(
     candidates.reserve(std::min<std::size_t>(
         static_cast<std::size_t>(policy.maxDecisionCandidates), beliefs.size() + 3U));
 
-    for (const auto& belief : beliefs) {\n        if (!belief.lastObservedPosition.isFinite() ||\n            !belief.estimatedPosition.isFinite() || !belief.estimatedVelocity.isFinite() ||\n            !std::isfinite(belief.lastObservedAtSeconds) ||\n            !std::isfinite(belief.confidence) || belief.confidence < 0.0 ||\n            belief.confidence > 1.0) {\n            throw std::invalid_argument("invalid entity belief in football decision context");\n        }\n    }\n\n    const double actorBallDistance = distance(context.actor.position, context.ballPosition);
+    for (const auto& belief : beliefs) {
+        if (!belief.lastObservedPosition.isFinite() ||
+            !belief.estimatedPosition.isFinite() || !belief.estimatedVelocity.isFinite() ||
+            !std::isfinite(belief.lastObservedAtSeconds) ||
+            !std::isfinite(belief.confidence) || belief.confidence < 0.0 ||
+            belief.confidence > 1.0) {
+            throw std::invalid_argument("invalid entity belief in football decision context");
+        }
+    }
+
+    const double actorBallDistance = distance(context.actor.position, context.ballPosition);
     const Vec2 perpendicular{-context.attackDirection.y, context.attackDirection.x};
 
     // A support point is a reachable tactical target, not a movement command.
