@@ -9552,8 +9552,8 @@ After §319 was committed to main at f4d0cd425ed9335fdc3af7157819402b12b8bbfa an
 - Exact-head artwork validation `52723101861` PASS; post-merge artwork validation `52723263511` PASS.
 - CI artifact `season-card-four-size-visual-review-board` was regenerated. The 72 slots remain NOT_REVIEWED. This remains vector scale-preview only, not raster device evidence or human visual acceptance.
 
-### 350.5 Core-to-Unreal coordinate convention proposal — PR #276 open
-- PR #276 records proposed Core X/Y/Z ↔ UE X/Y/Z identity mapping, metre-to-centimetre scale, caller-supplied origin and heading-to-yaw conversion.
+### 350.5 Core-to-Unreal coordinate convention proposal — PR #287 open
+- PR #287 records proposed Core X/Y/Z ↔ UE X/Y/Z identity mapping, metre-to-centimetre scale, caller-supplied origin and heading-to-yaw conversion.
 - Proposal document: `docs/CORE_TO_UNREAL_COORDINATE_CONVENTION_PROPOSAL_V0_1_2026-12-30.md`.
 - The proposal distinguishes code evidence from inferred conventions and explicitly requires owner sign-off for linear units, axes, identity mapping, pitch-centred origin and yaw sign after UE verification.
 - No owner approval is assumed. Gate A IR-05 remains PARTIAL; UE 5.9 remains HOLD. The proposal does not authorize UE builds/editor/Play/runtime work.
@@ -9595,7 +9595,7 @@ After §319 was committed to main at f4d0cd425ed9335fdc3af7157819402b12b8bbfa an
 - Strict limitation: this remains a parametric surface-relief/blockout study. It has no true eyelid rim loops, lip-border loops, nostril openings, oral cavity, deformation/corrective-shape evidence, UVs, skin materials, rig, LOD or production acceptance. It is not a final human face. All candidate status remains NOT_REVIEWED.
 
 ### 351.3 Integration and remaining owner decision
-- The only open PR at this handoff point is #276, the Core-to-Unreal coordinate convention proposal.
+- The only open PR at this handoff point is #287, the Core-to-Unreal coordinate convention proposal. Earlier PR #276 was closed as superseded; its closure did not approve the proposal.
 - It proposes Core X/Y/Z → Unreal X/Y/Z identity mapping, a provisional metre-to-centimetre scale, caller-supplied origin and heading-to-yaw conversion.
 - The document explicitly distinguishes code evidence from assumptions and requires owner sign-off for Core units, axis meaning, identity basis, pitch-centred origin and yaw sign after UE verification.
 - Gate A IR-05 remains PARTIAL until this proposal is approved. UE 5.9 remains HOLD; no UE build, editor, Play or runtime work is authorized.
