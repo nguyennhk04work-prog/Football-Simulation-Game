@@ -133,8 +133,8 @@ def build_integrated_face_surface_mesh(
                 _gaussian(x, z, -0.43, 0.38, 0.17, 0.17) +
                 _gaussian(x, z, 0.43, 0.38, 0.17, 0.17)
             )
-            nose_bridge = 0.170 * _gaussian(x, z, 0.0, 0.43, 0.105, 0.30)
-            nose_tip = 0.220 * _gaussian(x, z, 0.0, 0.24, 0.13, 0.10)
+            nose_bridge = 0.170 * _gaussian(x, z, 0.0, 0.43, 0.105, 0.20)
+            nose_tip = 0.220 * _gaussian(x, z, 0.0, 0.24, 0.13, 0.07)
             nasal_ala = 0.045 * (
                 _gaussian(x, z, -0.12, 0.15, 0.06, 0.055) +
                 _gaussian(x, z, 0.12, 0.15, 0.06, 0.055)
