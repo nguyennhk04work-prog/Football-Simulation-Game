@@ -53,6 +53,9 @@ std::uint64_t stateChecksum(const MatchState& state) {
     std::uint64_t hash = 14695981039346656037ULL;
     hashWord(hash, state.players.size());
     hashWord(hash, state.ball.id);
+    hashWord(hash, state.possession.playerId.has_value() ? 1U : 0U);
+    if (state.possession.playerId) hashWord(hash, *state.possession.playerId);
+    hashDouble(hash, state.ball.sphere.radius);
     hashDouble(hash, state.timeSeconds);
     hashDouble(hash, state.accumulatedSeconds);
     hashDouble(hash, state.ball.sphere.center.x);
@@ -117,6 +120,16 @@ std::uint64_t runTenSecondReplay() {
            "600 fixed ticks advance exactly ten seconds of simulation time");
     expect(state.players.size() == 22U,
            "authoritative replay retains the complete 22-player roster");
+    const auto initial = makeInitialState();
+    std::size_t movedPlayers = 0U;
+    for (std::size_t index = 0U; index < state.players.size(); ++index) {
+        if (state.players[index].motion.position.x != initial.players[index].motion.position.x ||
+            state.players[index].motion.position.y != initial.players[index].motion.position.y) {
+            ++movedPlayers;
+        }
+    }
+    expect(movedPlayers == 22U,
+           "all 22 roster actors receive commands and move during the replay");
     return stateChecksum(state);
 }
 
