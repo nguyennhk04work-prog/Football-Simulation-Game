@@ -18,6 +18,7 @@ struct FootballCommandAdapterContext {
     double actorHeadingRadians{};
     MovementConfig movement{};
     FootballCommandAdapterConfig adapter{};
+    bool hasPossession{};
 };
 
 // Converts a tactical candidate into the existing upstream MatchPlayerCommand

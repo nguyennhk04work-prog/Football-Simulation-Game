@@ -42,12 +42,12 @@ void validateContext(const FootballCommandAdapterContext& context) {
 [[nodiscard]] bool isMovementIntent(FootballIntentType intent) noexcept {
     switch (intent) {
     case FootballIntentType::Support:
+    case FootballIntentType::Carry:
     case FootballIntentType::Press:
     case FootballIntentType::Cover:
     case FootballIntentType::Recover:
         return true;
     case FootballIntentType::Pass:
-    case FootballIntentType::Carry:
     case FootballIntentType::Shoot:
         return false;
     }
@@ -76,6 +76,9 @@ MatchPlayerCommand translateFootballCandidate(
     }
 
     if (candidate.intent == FootballIntentType::Pass) {
+        if (!context.hasPossession) {
+            throw std::invalid_argument("pass command requires confirmed actor possession");
+        }
         if (candidate.targetEntityId == 0U) {
             throw std::invalid_argument("pass candidate requires a target entity");
         }
@@ -89,8 +92,25 @@ MatchPlayerCommand translateFootballCandidate(
         return command;
     }
 
+    if (candidate.intent == FootballIntentType::Shoot) {
+        if (!context.hasPossession) {
+            throw std::invalid_argument("shoot command requires confirmed actor possession");
+        }
+        if (!passAction || passAction->action.type != BallActionType::Kick) {
+            throw std::invalid_argument("shoot candidate requires a caller-supplied Kick foot-action payload");
+        }
+        if (distance > 0.0 && context.movement.maxTurnRateRadiansPerSecond > 0.0) {
+            command.movement.desiredHeadingRadians = std::atan2(dy, dx);
+        }
+        command.ballAction = std::move(passAction);
+        return command;
+    }
+
     if (!isMovementIntent(candidate.intent) || passAction) {
         throw std::invalid_argument("movement candidate cannot carry a ball-action payload");
+    }
+    if (candidate.intent == FootballIntentType::Carry && !context.hasPossession) {
+        throw std::invalid_argument("carry command requires confirmed actor possession");
     }
     if (context.movement.maxAcceleration <= 0.0 || context.movement.maxSpeed <= 0.0 ||
         context.movement.maxBrakingDeceleration <= 0.0) {
