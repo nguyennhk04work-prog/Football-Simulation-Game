@@ -23,7 +23,7 @@ bool finiteConfig(const FootballCandidateConfig& c) noexcept {
         std::isfinite(c.recoveryDistance) &&
         std::isfinite(c.supportDistance) &&
         std::isfinite(c.supportLateralOffset) &&
-        std::isfinite(c.coverThreatDistance);
+        std::isfinite(c.coverThreatDistance) &&\n        std::isfinite(c.passLaneHalfWidth);
 }
 
 void validate(const FootballDecisionContext& context,
@@ -35,7 +35,7 @@ void validate(const FootballDecisionContext& context,
         config.maximumPassDistance <= config.minimumPassDistance ||
         config.pressTriggerDistance <= 0.0 || config.recoveryDistance < 0.0 ||
         config.supportDistance <= 0.0 || config.supportLateralOffset < 0.0 ||
-        config.coverThreatDistance <= 0.0) {
+        config.coverThreatDistance <= 0.0 || config.passLaneHalfWidth <= 0.0) {
         throw std::invalid_argument("invalid football candidate context or configuration");
     }
     const double directionLength = context.attackDirection.length();
@@ -114,12 +114,31 @@ std::vector<FootballActionCandidate> generateFootballActionCandidates(
                 context.ballPosition, belief.estimatedPosition);
             const double progress = std::clamp(dot(passVector, context.attackDirection) /
                 std::max(ballToTargetDistance, 1e-9), -1.0, 1.0);
+            double interceptionRisk = 0.0;
+            for (const auto& opponent : beliefs) {
+                if (opponent.teamId == context.actor.teamId ||
+                    opponent.entityId == context.actor.entityId ||
+                    opponent.confidence < config.minimumBeliefConfidence) {
+                    continue;
+                }
+                const double laneDistance = distanceToSegment(
+                    opponent.estimatedPosition, context.ballPosition,
+                    belief.estimatedPosition);
+                const double proximity = std::clamp(
+                    (config.passLaneHalfWidth - laneDistance) /
+                        config.passLaneHalfWidth, 0.0, 1.0);
+                interceptionRisk = std::max(
+                    interceptionRisk, proximity * opponent.confidence);
+            }
+            const double riskPenalty = interceptionRisk *
+                (0.15 + 0.25 * decisionQuality);
             const double score = std::clamp(
                 0.35 + 0.25 * (progress + 1.0) * 0.5 +
                 0.20 * belief.confidence + 0.10 * decisionQuality +
-                0.10 * tacticalQuality, 0.0, 1.0);
+                0.10 * tacticalQuality - riskPenalty, 0.0, 1.0);
             candidates.push_back({FootballIntentType::Pass, belief.entityId,
-                                  belief.estimatedPosition, belief.confidence, score});
+                                  belief.estimatedPosition, belief.confidence,
+                                  score, interceptionRisk});
             continue;
         }
 
