@@ -30,7 +30,7 @@ void testOcclusionAndDeterministicOrdering() {
     const PerceptionObserver observer{1, {0.0, 0.0}, 0.0};
     const std::vector<PerceptionTarget> targets{
         {9, 1, {8.0, 0.0}, {1.0, 0.0}, 0.3},
-        {4, 0, {4.0, 0.0}, {0.0, 0.0}, 0.3},
+        {4, 0, {4.0, 2.0}, {0.0, 0.0}, 0.3},
         {7, 1, {0.0, 5.0}, {0.0, 0.0}, 0.3}
     };
     const std::vector<PerceptionOccluder> occluders{{{2.0, 0.0}, 0.5}};
