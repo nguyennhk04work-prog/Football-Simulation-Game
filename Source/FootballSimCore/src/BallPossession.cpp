@@ -136,6 +136,8 @@ BallPossessionResult updateBallPossessionView(const BallPossessionView& input) {
     return result;
 }
 
+}  // namespace
+
 BallPossessionResult updateBallPossession(const BallPossessionInput& input) {
     return updateBallPossession(
         input.state, input.ballPosition, input.ballVelocity, input.players,
