@@ -67,18 +67,10 @@ void deduplicateSortedRoots(std::vector<long double>& values,
     for (int i=4;i>0;--i) if (p[static_cast<std::size_t>(i)]!=0.0L) return i;
     return 0;
 }
-struct RootSolverWorkspace {
-    // A quartic has at most four recursive derivative levels. Each depth owns
-    // its output and partition buffers so recursive calls never invalidate
-    // their caller's working data.
-    std::array<std::vector<long double>, 5> roots;
-    std::array<std::vector<long double>, 5> cuts;
-};
-
 [[nodiscard]] const std::vector<long double>& rootsIn(
     const Poly& p, long double lo, long double hi,
-    RootSolverWorkspace& workspace, std::size_t depth = 0U) {
-    if (depth >= workspace.roots.size()) {
+    AcceleratedCapsuleCcdWorkspace& workspace, std::size_t depth = 0U) {
+    if (depth >= workspace.rootBuffers.size()) {
         throw std::logic_error("quartic root solver recursion depth exceeded");
     }
     auto& roots = workspace.roots[depth];
@@ -94,7 +86,7 @@ struct RootSolverWorkspace {
     for (int i=1;i<=n;++i) derivative[static_cast<std::size_t>(i-1)]=
         static_cast<long double>(i)*p[static_cast<std::size_t>(i)];
     const auto& critical=rootsIn(derivative,lo,hi,workspace,depth+1U);
-    auto& cuts=workspace.cuts[depth];
+    auto& cuts=workspace.partitionBuffers[depth];
     cuts.clear();
     cuts.push_back(lo);
     cuts.insert(cuts.end(),critical.begin(),critical.end());
@@ -135,6 +127,17 @@ std::optional<SweptSphereHit> sweepAcceleratedSphereAgainstTranslatingCapsule(
     const Vec3& startCenter, const Vec3& initialVelocity, const Vec3& acceleration,
     double durationSeconds, double movingRadius, const CapsuleCollider& startCapsule,
     const Vec3& capsuleVelocity
+) {
+    AcceleratedCapsuleCcdWorkspace workspace;
+    return sweepAcceleratedSphereAgainstTranslatingCapsule(
+        startCenter, initialVelocity, acceleration, durationSeconds, movingRadius,
+        startCapsule, capsuleVelocity, workspace);
+}
+
+std::optional<SweptSphereHit> sweepAcceleratedSphereAgainstTranslatingCapsule(
+    const Vec3& startCenter, const Vec3& initialVelocity, const Vec3& acceleration,
+    double durationSeconds, double movingRadius, const CapsuleCollider& startCapsule,
+    const Vec3& capsuleVelocity, AcceleratedCapsuleCcdWorkspace& workspace
 ) {
     if (!startCenter.isFinite() || !initialVelocity.isFinite() || !acceleration.isFinite() ||
         !capsuleVelocity.isFinite() || !std::isfinite(durationSeconds) || durationSeconds<0.0 ||
@@ -221,13 +224,15 @@ std::optional<SweptSphereHit> sweepAcceleratedSphereAgainstTranslatingCapsule(
         if (approach<=0.0L) return SweptSphereHit{0.0,*initial};
     }
 
-    RootSolverWorkspace rootWorkspace;
-    std::vector<long double> cuts{0.0L,1.0L};
+    workspace.intervalCuts.clear();
+    auto& cuts = workspace.intervalCuts;
+    cuts.push_back(0.0L);
+    cuts.push_back(1.0L);
     Poly projection{};
     if (segmentLength>0.0L) {
         projection=scalePoly(addPoly(addPoly(scalePoly(qx,ux),scalePoly(qy,uy)),
                                      scalePoly(qz,uz)),1.0L/segmentLength);
-        const auto& a=rootsIn(projection,0.0L,1.0L,rootWorkspace);
+        const auto& a=rootsIn(projection,0.0L,1.0L,workspace);
         cuts.insert(cuts.end(),a.begin(),a.end());
         Poly endBoundary=projection; endBoundary[0]-=1.0L;
         const auto& b=rootsIn(endBoundary,0.0L,1.0L,rootWorkspace);
