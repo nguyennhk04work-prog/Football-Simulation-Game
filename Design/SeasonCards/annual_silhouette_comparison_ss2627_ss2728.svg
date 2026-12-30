@@ -1,150 +1,114 @@
 <svg xmlns="http://www.w3.org/2000/svg" width="1000" height="1710" viewBox="0 0 1000 1710">
 <title>Season Card annual silhouette comparison board SS 26/27 and SS 27/28</title>
-<desc>Eighteen non-rectangular editable vector silhouettes across nine card families. Black outer masks and white motif lines, no rectangular card frames.</desc>
+<desc>Eighteen non-rectangular editable vector silhouettes across nine card families. Each family has a distinct, year-specific internal motif; no rectangular card frames.</desc>
 <rect width="1000" height="1710" fill="#f3f1eb"/>
 <text x="40" y="42" font-family="Arial,sans-serif" font-size="22" font-weight="700" fill="#171717">SEASON CARD — ANNUAL SILHOUETTE SYSTEM</text>
-<text x="40" y="68" font-family="Arial,sans-serif" font-size="12" fill="#555">Monochrome outer-contour study · same family, distinct annual geometry · editable SVG</text><text x="40" y="108" font-family="Arial,sans-serif" font-size="12" font-weight="700" letter-spacing="1" fill="#222">SEASON CORE</text><g transform="translate(170 118)">
+<text x="40" y="68" font-family="Arial,sans-serif" font-size="12" fill="#555">Monochrome outer contours and family-specific motifs · SS 26/27 vs SS 27/28 · editable SVG</text><text x="40" y="108" font-family="Arial,sans-serif" font-size="12" font-weight="700" letter-spacing="1" fill="#222">SEASON CORE</text><g transform="translate(170 118)" data-family="season-core" data-edition="ss2627">
 <path d="M60 4 L105 28 L112 102 L60 138 L8 102 L15 28 Z" fill="#17191c" stroke="#17191c" stroke-width="2" stroke-linejoin="round"/>
-<path d="M60 18 L60 126" stroke="#d9d3c5" stroke-opacity=".8" stroke-width="1.6" fill="none"/>
-<path d="M25 48 Q60 35 95 48" stroke="#d9d3c5" stroke-opacity=".8" stroke-width="1.5" fill="none"/>
-<path d="M28 100 Q60 116 92 100" stroke="#d9d3c5" stroke-opacity=".8" stroke-width="1.5" fill="none"/>
-<path d="M40 70 L80 70" stroke="#d9d3c5" stroke-opacity=".65" stroke-width="1.2"/>
+<path class="family-motif" d="M25 48 L60 20 L95 48 M36 58 L60 38 L84 58 M60 38 L60 112 M34 92 L60 108 L86 92" stroke="#d9d3c5" stroke-opacity=".88" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
+<path class="family-motif" d="M30 48 L60 20 L90 48 M60 20 L76 56 L60 70 L44 56 Z M30 82 C48 70 72 70 90 82 M38 104 C52 96 68 96 82 104" stroke="#d9d3c5" stroke-opacity=".88" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
 </g>
 <text x="230" y="276" text-anchor="middle" font-family="Arial,sans-serif" font-size="11" font-weight="700" fill="#222">SS 26/27</text>
-<text x="230" y="290" text-anchor="middle" font-family="Arial,sans-serif" font-size="9" fill="#555">Apex Facet</text><g transform="translate(610 118)">
+<text x="230" y="290" text-anchor="middle" font-family="Arial,sans-serif" font-size="9" fill="#555">Apex Facet</text><g transform="translate(610 118)" data-family="season-core" data-edition="ss2728">
 <path d="M60 4 C82 14 108 24 112 53 L105 105 Q60 145 15 105 L8 53 C12 24 38 14 60 4 Z" fill="#17191c" stroke="#17191c" stroke-width="2" stroke-linejoin="round"/>
-<path d="M60 18 L60 126" stroke="#d9d3c5" stroke-opacity=".8" stroke-width="1.6" fill="none"/>
-<path d="M25 48 Q60 35 95 48" stroke="#d9d3c5" stroke-opacity=".8" stroke-width="1.5" fill="none"/>
-<path d="M28 100 Q60 116 92 100" stroke="#d9d3c5" stroke-opacity=".8" stroke-width="1.5" fill="none"/>
-<path d="M40 70 L80 70" stroke="#d9d3c5" stroke-opacity=".65" stroke-width="1.2"/>
+<path class="family-motif" d="M24 42 C42 28 70 30 96 48 M30 62 C50 48 74 52 92 70 M34 84 C54 70 74 76 88 94 M42 108 C56 98 70 100 80 114" stroke="#d9d3c5" stroke-opacity=".88" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
+<path class="family-motif" d="M30 28 C42 44 42 62 30 78 M60 18 C72 38 72 60 60 80 M90 28 C78 44 78 62 90 78 M28 100 C48 88 72 88 92 100" stroke="#d9d3c5" stroke-opacity=".88" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
 </g>
 <text x="670" y="276" text-anchor="middle" font-family="Arial,sans-serif" font-size="11" font-weight="700" fill="#222">SS 27/28</text>
-<text x="670" y="290" text-anchor="middle" font-family="Arial,sans-serif" font-size="9" fill="#555">Flowline Crest</text><text x="40" y="286" font-family="Arial,sans-serif" font-size="12" font-weight="700" letter-spacing="1" fill="#222">TOTS / PERFORMANCE</text><g transform="translate(170 296)">
+<text x="670" y="290" text-anchor="middle" font-family="Arial,sans-serif" font-size="9" fill="#555">Flowline Crest</text><text x="40" y="286" font-family="Arial,sans-serif" font-size="12" font-weight="700" letter-spacing="1" fill="#222">TOTS / PERFORMANCE</text><g transform="translate(170 296)" data-family="tots-performance" data-edition="ss2627">
 <path d="M60 8 L88 25 L119 18 L105 55 L113 112 L60 138 L7 112 L15 55 L1 18 L32 25 Z" fill="#17191c" stroke="#17191c" stroke-width="2" stroke-linejoin="round"/>
-<path d="M60 18 L60 126" stroke="#d9d3c5" stroke-opacity=".8" stroke-width="1.6" fill="none"/>
-<path d="M25 48 Q60 35 95 48" stroke="#d9d3c5" stroke-opacity=".8" stroke-width="1.5" fill="none"/>
-<path d="M28 100 Q60 116 92 100" stroke="#d9d3c5" stroke-opacity=".8" stroke-width="1.5" fill="none"/>
-<path d="M40 70 L80 70" stroke="#d9d3c5" stroke-opacity=".65" stroke-width="1.2"/>
+<path class="family-motif" d="M16 44 L44 56 L72 28 M18 68 L48 78 L82 48 M24 94 L54 104 L88 74 M40 116 L64 126 L94 96" stroke="#d9d3c5" stroke-opacity=".88" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
+<path class="family-motif" d="M14 40 L48 54 L76 24 M22 62 L52 72 L88 42 M28 86 L58 96 L96 62 M38 110 L68 118 L100 82" stroke="#d9d3c5" stroke-opacity=".88" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
 </g>
 <text x="230" y="454" text-anchor="middle" font-family="Arial,sans-serif" font-size="11" font-weight="700" fill="#222">SS 26/27</text>
-<text x="230" y="468" text-anchor="middle" font-family="Arial,sans-serif" font-size="9" fill="#555">Vector Wing</text><g transform="translate(610 296)">
+<text x="230" y="468" text-anchor="middle" font-family="Arial,sans-serif" font-size="9" fill="#555">Vector Wing</text><g transform="translate(610 296)" data-family="tots-performance" data-edition="ss2728">
 <path d="M60 6 L82 28 L120 8 L103 59 L118 108 L60 140 L2 108 L17 59 L0 8 L38 28 Z" fill="#17191c" stroke="#17191c" stroke-width="2" stroke-linejoin="round"/>
-<path d="M60 18 L60 126" stroke="#d9d3c5" stroke-opacity=".8" stroke-width="1.6" fill="none"/>
-<path d="M25 48 Q60 35 95 48" stroke="#d9d3c5" stroke-opacity=".8" stroke-width="1.5" fill="none"/>
-<path d="M28 100 Q60 116 92 100" stroke="#d9d3c5" stroke-opacity=".8" stroke-width="1.5" fill="none"/>
-<path d="M40 70 L80 70" stroke="#d9d3c5" stroke-opacity=".65" stroke-width="1.2"/>
+<path class="family-motif" d="M18 36 L52 54 L86 24 M26 58 L60 76 L94 46 M34 82 L68 100 L102 70 M44 106 L76 122 L108 94" stroke="#d9d3c5" stroke-opacity=".88" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
+<path class="family-motif" d="M28 28 L52 48 M38 50 L64 70 M48 72 L76 92 M58 94 L88 114 M78 22 L92 38 M88 44 L102 60" stroke="#d9d3c5" stroke-opacity=".88" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
 </g>
 <text x="670" y="454" text-anchor="middle" font-family="Arial,sans-serif" font-size="11" font-weight="700" fill="#222">SS 27/28</text>
-<text x="670" y="468" text-anchor="middle" font-family="Arial,sans-serif" font-size="9" fill="#555">Splitstream Wing</text><text x="40" y="464" font-family="Arial,sans-serif" font-size="12" font-weight="700" letter-spacing="1" fill="#222">POTM</text><g transform="translate(170 474)">
+<text x="670" y="468" text-anchor="middle" font-family="Arial,sans-serif" font-size="9" fill="#555">Splitstream Wing</text><text x="40" y="464" font-family="Arial,sans-serif" font-size="12" font-weight="700" letter-spacing="1" fill="#222">POTM</text><g transform="translate(170 474)" data-family="potm" data-edition="ss2627">
 <path d="M60 5 Q92 10 106 40 L100 105 L60 138 L20 105 L14 40 Q28 10 60 5 Z" fill="#17191c" stroke="#17191c" stroke-width="2" stroke-linejoin="round"/>
-<path d="M60 18 L60 126" stroke="#d9d3c5" stroke-opacity=".8" stroke-width="1.6" fill="none"/>
-<path d="M25 48 Q60 35 95 48" stroke="#d9d3c5" stroke-opacity=".8" stroke-width="1.5" fill="none"/>
-<path d="M28 100 Q60 116 92 100" stroke="#d9d3c5" stroke-opacity=".8" stroke-width="1.5" fill="none"/>
-<path d="M40 70 L80 70" stroke="#d9d3c5" stroke-opacity=".65" stroke-width="1.2"/>
+<path class="family-motif" d="M28 56 C34 32 48 22 60 22 C72 22 86 32 92 56 M24 68 C34 48 44 42 52 42 M96 68 C86 48 76 42 68 42 M60 52 L60 94 M44 108 Q60 120 76 108" stroke="#d9d3c5" stroke-opacity=".88" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
+<path class="family-motif" d="M26 58 C34 34 46 24 60 24 C74 24 86 34 94 58 M22 72 C34 50 46 48 52 56 M98 72 C86 50 74 48 68 56 M60 62 C44 72 44 92 60 104 C76 92 76 72 60 62" stroke="#d9d3c5" stroke-opacity=".88" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
 </g>
 <text x="230" y="632" text-anchor="middle" font-family="Arial,sans-serif" font-size="11" font-weight="700" fill="#222">SS 26/27</text>
-<text x="230" y="646" text-anchor="middle" font-family="Arial,sans-serif" font-size="9" fill="#555">Single Laurel</text><g transform="translate(610 474)">
+<text x="230" y="646" text-anchor="middle" font-family="Arial,sans-serif" font-size="9" fill="#555">Single Laurel</text><g transform="translate(610 474)" data-family="potm" data-edition="ss2728">
 <path d="M60 4 C93 4 112 31 108 65 L101 108 L60 140 L19 108 L12 65 C8 31 27 4 60 4 Z" fill="#17191c" stroke="#17191c" stroke-width="2" stroke-linejoin="round"/>
-<path d="M60 18 L60 126" stroke="#d9d3c5" stroke-opacity=".8" stroke-width="1.6" fill="none"/>
-<path d="M25 48 Q60 35 95 48" stroke="#d9d3c5" stroke-opacity=".8" stroke-width="1.5" fill="none"/>
-<path d="M28 100 Q60 116 92 100" stroke="#d9d3c5" stroke-opacity=".8" stroke-width="1.5" fill="none"/>
-<path d="M40 70 L80 70" stroke="#d9d3c5" stroke-opacity=".65" stroke-width="1.2"/>
+<path class="family-motif" d="M26 62 C34 42 46 32 60 32 C74 32 86 42 94 62 M30 76 C42 56 50 54 60 64 C70 54 78 56 90 76 M42 104 C50 90 70 90 78 104 M60 68 L60 112" stroke="#d9d3c5" stroke-opacity=".88" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
+<path class="family-motif" d="M22 62 C32 38 48 28 60 28 C72 28 88 38 98 62 M32 80 C42 62 52 60 60 72 C68 60 78 62 88 80 M42 110 C48 96 72 96 78 110 M60 72 C46 84 46 98 60 112 C74 98 74 84 60 72" stroke="#d9d3c5" stroke-opacity=".88" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
 </g>
 <text x="670" y="632" text-anchor="middle" font-family="Arial,sans-serif" font-size="11" font-weight="700" fill="#222">SS 27/28</text>
-<text x="670" y="646" text-anchor="middle" font-family="Arial,sans-serif" font-size="9" fill="#555">Orbit Medal</text><text x="40" y="642" font-family="Arial,sans-serif" font-size="12" font-weight="700" letter-spacing="1" fill="#222">CONTINENTAL CUP</text><g transform="translate(170 652)">
+<text x="670" y="646" text-anchor="middle" font-family="Arial,sans-serif" font-size="9" fill="#555">Orbit Medal</text><text x="40" y="642" font-family="Arial,sans-serif" font-size="12" font-weight="700" letter-spacing="1" fill="#222">CONTINENTAL CUP</text><g transform="translate(170 652)" data-family="continental-cup" data-edition="ss2627">
 <path d="M20 8 L100 8 L108 38 L94 58 L102 108 L60 140 L18 108 L26 58 L12 38 Z" fill="#17191c" stroke="#17191c" stroke-width="2" stroke-linejoin="round"/>
-<path d="M60 18 L60 126" stroke="#d9d3c5" stroke-opacity=".8" stroke-width="1.6" fill="none"/>
-<path d="M25 48 Q60 35 95 48" stroke="#d9d3c5" stroke-opacity=".8" stroke-width="1.5" fill="none"/>
-<path d="M28 100 Q60 116 92 100" stroke="#d9d3c5" stroke-opacity=".8" stroke-width="1.5" fill="none"/>
-<path d="M40 70 L80 70" stroke="#d9d3c5" stroke-opacity=".65" stroke-width="1.2"/>
+<path class="family-motif" d="M24 36 L96 36 M34 36 L34 58 L60 78 L86 58 L86 36 M60 78 L60 112 M42 112 L78 112" stroke="#d9d3c5" stroke-opacity=".88" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
+<path class="family-motif" d="M18 38 L102 38 M26 38 L26 58 L60 84 L94 58 L94 38 M60 84 L60 116 M38 116 L82 116" stroke="#d9d3c5" stroke-opacity=".88" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
 </g>
 <text x="230" y="810" text-anchor="middle" font-family="Arial,sans-serif" font-size="11" font-weight="700" fill="#222">SS 26/27</text>
-<text x="230" y="824" text-anchor="middle" font-family="Arial,sans-serif" font-size="9" fill="#555">Prism Cup</text><g transform="translate(610 652)">
+<text x="230" y="824" text-anchor="middle" font-family="Arial,sans-serif" font-size="9" fill="#555">Prism Cup</text><g transform="translate(610 652)" data-family="continental-cup" data-edition="ss2728">
 <path d="M18 8 L102 8 L112 34 L92 62 L106 110 L60 140 L14 110 L28 62 L8 34 Z" fill="#17191c" stroke="#17191c" stroke-width="2" stroke-linejoin="round"/>
-<path d="M60 18 L60 126" stroke="#d9d3c5" stroke-opacity=".8" stroke-width="1.6" fill="none"/>
-<path d="M25 48 Q60 35 95 48" stroke="#d9d3c5" stroke-opacity=".8" stroke-width="1.5" fill="none"/>
-<path d="M28 100 Q60 116 92 100" stroke="#d9d3c5" stroke-opacity=".8" stroke-width="1.5" fill="none"/>
-<path d="M40 70 L80 70" stroke="#d9d3c5" stroke-opacity=".65" stroke-width="1.2"/>
+<path class="family-motif" d="M18 34 L102 34 M28 34 L28 56 L60 82 L92 56 L92 34 M60 82 L60 112 M30 102 L48 116 L72 116 L90 102" stroke="#d9d3c5" stroke-opacity=".88" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
+<path class="family-motif" d="M18 42 L102 42 M26 42 L42 60 L60 46 L78 60 L94 42 M42 60 L42 86 L60 102 L78 86 L78 60 M60 102 L60 122" stroke="#d9d3c5" stroke-opacity=".88" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
 </g>
 <text x="670" y="810" text-anchor="middle" font-family="Arial,sans-serif" font-size="11" font-weight="700" fill="#222">SS 27/28</text>
-<text x="670" y="824" text-anchor="middle" font-family="Arial,sans-serif" font-size="9" fill="#555">Interlock Cup</text><text x="40" y="820" font-family="Arial,sans-serif" font-size="12" font-weight="700" letter-spacing="1" fill="#222">HERITAGE / ICON</text><g transform="translate(170 830)">
+<text x="670" y="824" text-anchor="middle" font-family="Arial,sans-serif" font-size="9" fill="#555">Interlock Cup</text><text x="40" y="820" font-family="Arial,sans-serif" font-size="12" font-weight="700" letter-spacing="1" fill="#222">HERITAGE / ICON</text><g transform="translate(170 830)" data-family="heritage-icon" data-edition="ss2627">
 <path d="M12 138 L12 54 Q12 8 60 4 Q108 8 108 54 L108 138 L88 138 L88 58 Q88 28 60 25 Q32 28 32 58 L32 138 Z" fill="#17191c" stroke="#17191c" stroke-width="2" stroke-linejoin="round"/>
-<path d="M60 18 L60 126" stroke="#d9d3c5" stroke-opacity=".8" stroke-width="1.6" fill="none"/>
-<path d="M25 48 Q60 35 95 48" stroke="#d9d3c5" stroke-opacity=".8" stroke-width="1.5" fill="none"/>
-<path d="M28 100 Q60 116 92 100" stroke="#d9d3c5" stroke-opacity=".8" stroke-width="1.5" fill="none"/>
-<path d="M40 70 L80 70" stroke="#d9d3c5" stroke-opacity=".65" stroke-width="1.2"/>
+<path class="family-motif" d="M22 120 L22 64 Q22 22 60 18 Q98 22 98 64 L98 120 M34 120 L34 66 Q34 34 60 32 Q86 34 86 66 L86 120 M36 104 L84 104" stroke="#d9d3c5" stroke-opacity=".88" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
+<path class="family-motif" d="M18 122 L18 66 Q18 18 60 14 Q102 18 102 66 L102 122 M30 122 L30 66 Q30 30 60 28 Q90 30 90 66 L90 122 M30 108 L90 108" stroke="#d9d3c5" stroke-opacity=".88" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
 </g>
 <text x="230" y="988" text-anchor="middle" font-family="Arial,sans-serif" font-size="11" font-weight="700" fill="#222">SS 26/27</text>
-<text x="230" y="1002" text-anchor="middle" font-family="Arial,sans-serif" font-size="9" fill="#555">Archive Arch</text><g transform="translate(610 830)">
+<text x="230" y="1002" text-anchor="middle" font-family="Arial,sans-serif" font-size="9" fill="#555">Archive Arch</text><g transform="translate(610 830)" data-family="heritage-icon" data-edition="ss2728">
 <path d="M8 138 L8 62 Q8 8 60 4 Q112 8 112 62 L112 138 L94 138 L94 64 Q94 26 60 22 Q26 26 26 64 L26 138 Z" fill="#17191c" stroke="#17191c" stroke-width="2" stroke-linejoin="round"/>
-<path d="M60 18 L60 126" stroke="#d9d3c5" stroke-opacity=".8" stroke-width="1.6" fill="none"/>
-<path d="M25 48 Q60 35 95 48" stroke="#d9d3c5" stroke-opacity=".8" stroke-width="1.5" fill="none"/>
-<path d="M28 100 Q60 116 92 100" stroke="#d9d3c5" stroke-opacity=".8" stroke-width="1.5" fill="none"/>
-<path d="M40 70 L80 70" stroke="#d9d3c5" stroke-opacity=".65" stroke-width="1.2"/>
+<path class="family-motif" d="M16 122 L16 68 Q16 18 60 14 Q104 18 104 68 L104 122 M28 122 L28 68 Q28 30 60 26 Q92 30 92 68 L92 122 M30 98 L90 98 M36 112 L84 112" stroke="#d9d3c5" stroke-opacity=".88" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
+<path class="family-motif" d="M18 122 L18 66 Q18 22 60 18 Q102 22 102 66 L102 122 M28 122 L28 66 Q28 32 60 28 Q92 32 92 66 L92 122 M34 94 L86 94 M34 108 L86 108" stroke="#d9d3c5" stroke-opacity=".88" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
 </g>
 <text x="670" y="988" text-anchor="middle" font-family="Arial,sans-serif" font-size="11" font-weight="700" fill="#222">SS 27/28</text>
-<text x="670" y="1002" text-anchor="middle" font-family="Arial,sans-serif" font-size="9" fill="#555">Dynasty Arch</text><text x="40" y="998" font-family="Arial,sans-serif" font-size="12" font-weight="700" letter-spacing="1" fill="#222">EVENT / SPECIAL</text><g transform="translate(170 1008)">
+<text x="670" y="1002" text-anchor="middle" font-family="Arial,sans-serif" font-size="9" fill="#555">Dynasty Arch</text><text x="40" y="998" font-family="Arial,sans-serif" font-size="12" font-weight="700" letter-spacing="1" fill="#222">EVENT / SPECIAL</text><g transform="translate(170 1008)" data-family="event-special" data-edition="ss2627">
 <path d="M60 4 L112 28 L98 65 L115 105 L60 140 L5 105 L22 65 L8 28 Z" fill="#17191c" stroke="#17191c" stroke-width="2" stroke-linejoin="round"/>
-<path d="M60 18 L60 126" stroke="#d9d3c5" stroke-opacity=".8" stroke-width="1.6" fill="none"/>
-<path d="M25 48 Q60 35 95 48" stroke="#d9d3c5" stroke-opacity=".8" stroke-width="1.5" fill="none"/>
-<path d="M28 100 Q60 116 92 100" stroke="#d9d3c5" stroke-opacity=".8" stroke-width="1.5" fill="none"/>
-<path d="M40 70 L80 70" stroke="#d9d3c5" stroke-opacity=".65" stroke-width="1.2"/>
+<path class="family-motif" d="M28 42 L48 58 L34 84 L58 100 L44 122 M60 20 L60 46 L82 62 L68 86 L94 104 M86 28 L74 48 L96 64" stroke="#d9d3c5" stroke-opacity=".88" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
+<path class="family-motif" d="M22 36 L42 52 L30 78 L54 96 L40 120 M60 18 C86 36 88 64 60 82 C32 64 34 36 60 18 M78 94 L98 112" stroke="#d9d3c5" stroke-opacity=".88" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
 </g>
 <text x="230" y="1166" text-anchor="middle" font-family="Arial,sans-serif" font-size="11" font-weight="700" fill="#222">SS 26/27</text>
-<text x="230" y="1180" text-anchor="middle" font-family="Arial,sans-serif" font-size="9" fill="#555">Shard Rift</text><g transform="translate(610 1008)">
+<text x="230" y="1180" text-anchor="middle" font-family="Arial,sans-serif" font-size="9" fill="#555">Shard Rift</text><g transform="translate(610 1008)" data-family="event-special" data-edition="ss2728">
 <path d="M60 4 L98 18 L116 56 L96 80 L112 118 L60 140 L8 118 L24 80 L4 56 L22 18 Z" fill="#17191c" stroke="#17191c" stroke-width="2" stroke-linejoin="round"/>
-<path d="M60 18 L60 126" stroke="#d9d3c5" stroke-opacity=".8" stroke-width="1.6" fill="none"/>
-<path d="M25 48 Q60 35 95 48" stroke="#d9d3c5" stroke-opacity=".8" stroke-width="1.5" fill="none"/>
-<path d="M28 100 Q60 116 92 100" stroke="#d9d3c5" stroke-opacity=".8" stroke-width="1.5" fill="none"/>
-<path d="M40 70 L80 70" stroke="#d9d3c5" stroke-opacity=".65" stroke-width="1.2"/>
+<path class="family-motif" d="M24 36 C48 18 76 24 92 48 C108 72 94 98 70 110 M34 54 C52 42 70 48 80 66 M48 78 C60 70 72 78 78 90 M38 112 L58 92 L74 112" stroke="#d9d3c5" stroke-opacity=".88" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
+<path class="family-motif" d="M22 40 C44 18 76 20 96 44 C112 64 98 96 72 112 M30 66 C48 48 72 52 86 72 M42 88 C56 78 74 84 84 100 M60 20 C48 38 48 52 60 66" stroke="#d9d3c5" stroke-opacity=".88" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
 </g>
 <text x="670" y="1166" text-anchor="middle" font-family="Arial,sans-serif" font-size="11" font-weight="700" fill="#222">SS 27/28</text>
-<text x="670" y="1180" text-anchor="middle" font-family="Arial,sans-serif" font-size="9" fill="#555">Twin Orbit</text><text x="40" y="1176" font-family="Arial,sans-serif" font-size="12" font-weight="700" letter-spacing="1" fill="#222">NATIONAL TEAM</text><g transform="translate(170 1186)">
+<text x="670" y="1180" text-anchor="middle" font-family="Arial,sans-serif" font-size="9" fill="#555">Twin Orbit</text><text x="40" y="1176" font-family="Arial,sans-serif" font-size="12" font-weight="700" letter-spacing="1" fill="#222">NATIONAL TEAM</text><g transform="translate(170 1186)" data-family="national-team" data-edition="ss2627">
 <path d="M10 8 L110 8 L102 42 L112 72 L94 138 L60 122 L26 138 L8 72 L18 42 Z" fill="#17191c" stroke="#17191c" stroke-width="2" stroke-linejoin="round"/>
-<path d="M60 18 L60 126" stroke="#d9d3c5" stroke-opacity=".8" stroke-width="1.6" fill="none"/>
-<path d="M25 48 Q60 35 95 48" stroke="#d9d3c5" stroke-opacity=".8" stroke-width="1.5" fill="none"/>
-<path d="M28 100 Q60 116 92 100" stroke="#d9d3c5" stroke-opacity=".8" stroke-width="1.5" fill="none"/>
-<path d="M40 70 L80 70" stroke="#d9d3c5" stroke-opacity=".65" stroke-width="1.2"/>
+<path class="family-motif" d="M60 18 L60 118 M26 48 L94 48 M30 76 L90 76 M36 100 L84 100 M42 36 L78 36" stroke="#d9d3c5" stroke-opacity=".88" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
+<path class="family-motif" d="M60 16 L60 118 M24 44 L96 44 M34 66 L86 66 M28 90 L92 90 M40 112 L80 112" stroke="#d9d3c5" stroke-opacity=".88" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
 </g>
 <text x="230" y="1344" text-anchor="middle" font-family="Arial,sans-serif" font-size="11" font-weight="700" fill="#222">SS 26/27</text>
-<text x="230" y="1358" text-anchor="middle" font-family="Arial,sans-serif" font-size="9" fill="#555">Pennant Frame</text><g transform="translate(610 1186)">
+<text x="230" y="1358" text-anchor="middle" font-family="Arial,sans-serif" font-size="9" fill="#555">Pennant Frame</text><g transform="translate(610 1186)" data-family="national-team" data-edition="ss2728">
 <path d="M8 8 L112 8 L104 48 L116 82 L92 138 L60 120 L28 138 L4 82 L16 48 Z" fill="#17191c" stroke="#17191c" stroke-width="2" stroke-linejoin="round"/>
-<path d="M60 18 L60 126" stroke="#d9d3c5" stroke-opacity=".8" stroke-width="1.6" fill="none"/>
-<path d="M25 48 Q60 35 95 48" stroke="#d9d3c5" stroke-opacity=".8" stroke-width="1.5" fill="none"/>
-<path d="M28 100 Q60 116 92 100" stroke="#d9d3c5" stroke-opacity=".8" stroke-width="1.5" fill="none"/>
-<path d="M40 70 L80 70" stroke="#d9d3c5" stroke-opacity=".65" stroke-width="1.2"/>
+<path class="family-motif" d="M30 36 L90 36 M26 54 L94 54 M22 72 L98 72 M28 90 L92 90 M36 108 L84 108 M60 18 L60 118" stroke="#d9d3c5" stroke-opacity=".88" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
+<path class="family-motif" d="M24 38 L96 38 M32 54 L88 54 M24 72 L96 72 M32 90 L88 90 M40 108 L80 108 M36 30 L84 116 M84 30 L36 116" stroke="#d9d3c5" stroke-opacity=".88" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
 </g>
 <text x="670" y="1344" text-anchor="middle" font-family="Arial,sans-serif" font-size="11" font-weight="700" fill="#222">SS 27/28</text>
-<text x="670" y="1358" text-anchor="middle" font-family="Arial,sans-serif" font-size="9" fill="#555">Banner Fold</text><text x="40" y="1354" font-family="Arial,sans-serif" font-size="12" font-weight="700" letter-spacing="1" fill="#222">MANAGER SEASON</text><g transform="translate(170 1364)">
+<text x="670" y="1358" text-anchor="middle" font-family="Arial,sans-serif" font-size="9" fill="#555">Banner Fold</text><text x="40" y="1354" font-family="Arial,sans-serif" font-size="12" font-weight="700" letter-spacing="1" fill="#222">MANAGER SEASON</text><g transform="translate(170 1364)" data-family="manager-season" data-edition="ss2627">
 <path d="M60 4 L108 32 L108 92 L60 140 L12 92 L12 32 Z" fill="#17191c" stroke="#17191c" stroke-width="2" stroke-linejoin="round"/>
-<path d="M60 18 L60 126" stroke="#d9d3c5" stroke-opacity=".8" stroke-width="1.6" fill="none"/>
-<path d="M25 48 Q60 35 95 48" stroke="#d9d3c5" stroke-opacity=".8" stroke-width="1.5" fill="none"/>
-<path d="M28 100 Q60 116 92 100" stroke="#d9d3c5" stroke-opacity=".8" stroke-width="1.5" fill="none"/>
-<path d="M40 70 L80 70" stroke="#d9d3c5" stroke-opacity=".65" stroke-width="1.2"/>
+<path class="family-motif" d="M60 18 L60 112 M34 44 L86 44 M34 96 L86 96 M60 18 L42 40 L60 62 L78 40 Z M60 62 L40 86 L60 108 L80 86 Z" stroke="#d9d3c5" stroke-opacity=".88" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
+<path class="family-motif" d="M60 18 L60 112 M30 42 L90 42 M30 98 L90 98 M60 18 L42 40 L60 62 L78 40 Z M60 62 L42 84 L60 106 L78 84 Z" stroke="#d9d3c5" stroke-opacity=".88" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
 </g>
 <text x="230" y="1522" text-anchor="middle" font-family="Arial,sans-serif" font-size="11" font-weight="700" fill="#222">SS 26/27</text>
-<text x="230" y="1536" text-anchor="middle" font-family="Arial,sans-serif" font-size="9" fill="#555">Tactical Compass</text><g transform="translate(610 1364)">
+<text x="230" y="1536" text-anchor="middle" font-family="Arial,sans-serif" font-size="9" fill="#555">Tactical Compass</text><g transform="translate(610 1364)" data-family="manager-season" data-edition="ss2728">
 <path d="M60 4 L102 22 L114 58 L100 112 L60 140 L20 112 L6 58 L18 22 Z" fill="#17191c" stroke="#17191c" stroke-width="2" stroke-linejoin="round"/>
-<path d="M60 18 L60 126" stroke="#d9d3c5" stroke-opacity=".8" stroke-width="1.6" fill="none"/>
-<path d="M25 48 Q60 35 95 48" stroke="#d9d3c5" stroke-opacity=".8" stroke-width="1.5" fill="none"/>
-<path d="M28 100 Q60 116 92 100" stroke="#d9d3c5" stroke-opacity=".8" stroke-width="1.5" fill="none"/>
-<path d="M40 70 L80 70" stroke="#d9d3c5" stroke-opacity=".65" stroke-width="1.2"/>
+<path class="family-motif" d="M28 32 L92 32 M28 108 L92 108 M36 32 L36 108 M84 32 L84 108 M44 44 L76 44 L76 96 L44 96 Z M52 56 L68 56 M52 68 L68 68 M52 80 L68 80" stroke="#d9d3c5" stroke-opacity=".88" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
+<path class="family-motif" d="M22 30 L98 30 M22 112 L98 112 M30 30 L30 112 M90 30 L90 112 M40 42 L80 42 L80 100 L40 100 Z M48 54 L72 54 M48 70 L72 70 M48 86 L72 86" stroke="#d9d3c5" stroke-opacity=".88" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
 </g>
 <text x="670" y="1522" text-anchor="middle" font-family="Arial,sans-serif" font-size="11" font-weight="700" fill="#222">SS 27/28</text>
-<text x="670" y="1536" text-anchor="middle" font-family="Arial,sans-serif" font-size="9" fill="#555">Touchline Ledger</text><text x="40" y="1532" font-family="Arial,sans-serif" font-size="12" font-weight="700" letter-spacing="1" fill="#222">MANAGER EVENT</text><g transform="translate(170 1542)">
+<text x="670" y="1536" text-anchor="middle" font-family="Arial,sans-serif" font-size="9" fill="#555">Touchline Ledger</text><text x="40" y="1532" font-family="Arial,sans-serif" font-size="12" font-weight="700" letter-spacing="1" fill="#222">MANAGER EVENT</text><g transform="translate(170 1542)" data-family="manager-event" data-edition="ss2627">
 <path d="M60 4 L92 16 L112 48 L104 100 L60 140 L16 100 L8 48 L28 16 Z" fill="#17191c" stroke="#17191c" stroke-width="2" stroke-linejoin="round"/>
-<path d="M60 18 L60 126" stroke="#d9d3c5" stroke-opacity=".8" stroke-width="1.6" fill="none"/>
-<path d="M25 48 Q60 35 95 48" stroke="#d9d3c5" stroke-opacity=".8" stroke-width="1.5" fill="none"/>
-<path d="M28 100 Q60 116 92 100" stroke="#d9d3c5" stroke-opacity=".8" stroke-width="1.5" fill="none"/>
-<path d="M40 70 L80 70" stroke="#d9d3c5" stroke-opacity=".65" stroke-width="1.2"/>
+<path class="family-motif" d="M26 46 L60 24 L94 46 M34 60 L86 60 M42 76 L78 76 M50 92 L70 92 M60 24 L60 116" stroke="#d9d3c5" stroke-opacity=".88" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
+<path class="family-motif" d="M22 40 L60 18 L98 40 M30 58 L90 58 M38 76 L82 76 M46 94 L74 94 M60 18 L60 120" stroke="#d9d3c5" stroke-opacity=".88" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
 </g>
 <text x="230" y="1700" text-anchor="middle" font-family="Arial,sans-serif" font-size="11" font-weight="700" fill="#222">SS 26/27</text>
-<text x="230" y="1714" text-anchor="middle" font-family="Arial,sans-serif" font-size="9" fill="#555">Maestro Seal</text><g transform="translate(610 1542)">
+<text x="230" y="1714" text-anchor="middle" font-family="Arial,sans-serif" font-size="9" fill="#555">Maestro Seal</text><g transform="translate(610 1542)" data-family="manager-event" data-edition="ss2728">
 <path d="M60 4 L100 18 L116 54 L104 108 L60 140 L16 108 L4 54 L20 18 Z" fill="#17191c" stroke="#17191c" stroke-width="2" stroke-linejoin="round"/>
-<path d="M60 18 L60 126" stroke="#d9d3c5" stroke-opacity=".8" stroke-width="1.6" fill="none"/>
-<path d="M25 48 Q60 35 95 48" stroke="#d9d3c5" stroke-opacity=".8" stroke-width="1.5" fill="none"/>
-<path d="M28 100 Q60 116 92 100" stroke="#d9d3c5" stroke-opacity=".8" stroke-width="1.5" fill="none"/>
-<path d="M40 70 L80 70" stroke="#d9d3c5" stroke-opacity=".65" stroke-width="1.2"/>
+<path class="family-motif" d="M28 30 C48 42 72 42 92 30 M28 52 C48 64 72 64 92 52 M28 74 C48 86 72 86 92 74 M28 96 C48 108 72 108 92 96" stroke="#d9d3c5" stroke-opacity=".88" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
+<path class="family-motif" d="M22 28 C44 42 76 42 98 28 M22 52 C44 66 76 66 98 52 M22 76 C44 90 76 90 98 76 M22 100 C44 114 76 114 98 100" stroke="#d9d3c5" stroke-opacity=".88" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
 </g>
 <text x="670" y="1700" text-anchor="middle" font-family="Arial,sans-serif" font-size="11" font-weight="700" fill="#222">SS 27/28</text>
 <text x="670" y="1714" text-anchor="middle" font-family="Arial,sans-serif" font-size="9" fill="#555">Architect Seal</text></svg>

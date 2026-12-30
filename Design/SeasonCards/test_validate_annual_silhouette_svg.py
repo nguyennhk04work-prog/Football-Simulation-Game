@@ -10,6 +10,14 @@ class AnnualSilhouetteValidationTests(unittest.TestCase):
     def test_current_board_has_18_distinct_outer_contours(self):
         self.assertEqual(validate(SVG), [])
 
+    def test_every_family_has_distinct_annual_motifs(self):
+        self.assertEqual(validate(SVG), [])
+        root = __import__("xml.etree.ElementTree", fromlist=["ElementTree"]).parse(SVG).getroot()
+        groups = [node for node in root.iter()
+                  if node.tag.endswith("}g") and "data-family" in node.attrib]
+        self.assertEqual(len(groups), 18)
+        self.assertEqual(len({node.attrib["data-family"] for node in groups}), 9)
+
     def test_missing_outer_contour_is_rejected(self):
         source = SVG.read_text(encoding="utf-8")
         import re
