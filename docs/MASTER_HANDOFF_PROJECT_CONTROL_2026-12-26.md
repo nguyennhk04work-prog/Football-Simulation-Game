@@ -9029,3 +9029,55 @@ After §319 was committed to main at f4d0cd425ed9335fdc3af7157819402b12b8bbfa an
 - Current active implementation PRs at this check: #236 (reusable accelerated CCD workspace) and #237 (AI belief freshness). Other exact-head CI results are tracked above.
 - Main Master Handoff is updated through §335; fetch-back verification is required after this commit.
 - Unreal Engine remains absolute HOLD; Career remains DEFERRED.
+
+
+## 336. Reusable CCD workspace, future pass prediction and complete season-family register (2026-12-30)
+
+### 336.1 Simulation Core & Performance — reusable accelerated capsule CCD workspace
+
+- PR #236 merged at `fb6a6abdf0e4514c53f298b18217e4e8a37d9104`.
+- The API now exposes caller-owned `AcceleratedCapsuleCcdWorkspace` buffers for quartic root results, recursive partitions and top-level interval cuts. The original convenience overload remains source-compatible and creates a local workspace.
+- Workspace ownership is one per simulation worker/thread; concurrent sharing is unsupported. No global mutable scratch state was introduced.
+- Exact-head C++ workflow `52700963300` passed GCC, Clang and MSVC. Post-merge C++ workflow `52701416519` also passed all three jobs.
+- Paired Ubuntu/GCC Release measurement in run `52700963300`, job `163099995582`, with the same 22-query workload and checksum:
+  - Convenience: 266 allocations, 7,792 bytes, 29,291.5 ns median.
+  - Reused workspace: 0 allocations, 0 bytes, 25,742.9 ns median.
+  - Same checksum `-339.9`; approximately 12.1% lower median time for this one warmed microbenchmark.
+- This is not a whole-match performance claim, does not count aligned allocations, and does not guarantee zero allocations for different geometry distributions or insufficient warm-up.
+
+### 336.2 Football AI & Difficulty — future pass corridor prediction
+
+- PR #241 merged at `3c179ec7f6684eed1e2ad0d3d240748b3355b643`.
+- Extends the belief-freshness signal into pass candidates:
+  - Uses explicit caller-supplied `estimatedPassSpeed` to estimate pass travel time.
+  - Predicts both receiver arrival position and opponent positions along the corridor using the shared EntityPredictor constant-velocity model.
+  - Prediction horizon remains capped by DifficultyProfile.
+  - Exposes target belief age; preserves PerceptionMemory confidence without double decay.
+  - Rejects future observation timestamps and stale beliefs marked currently observed.
+- Exact-head C++ workflow `52701971283` passed GCC, Clang and MSVC. Post-merge workflow `52702370650` had GCC and MSVC PASS; Clang was still in progress at this check.
+- This is a bounded future-position corridor heuristic, not a calibrated interception probability. It does not yet include ball trajectory, acceleration, uncertainty envelopes, body radius, keeper behavior or offside. `estimatedPassSpeed` must be calibrated before production use.
+- Still open: Carry/Shoot intents, team coordination, legal MatchPlayerCommand translation upstream of MatchRuntime and AI-vs-AI/user-controlled-player scenario harnesses.
+
+### 336.3 Character Visual Production — base-face morph manifest
+
+- PR #240 merged at `13bde2109f9ef5005381d75f757fbebe3ee3d43e`.
+- Adds `Design/Characters/base_face_morph_set.schema.json`, a custom validator and tests for base-mesh metadata, neutral reference, normalized anatomical landmarks, identity-shape morphs, expression/rig controls, compatibility references, capture sets and provenance.
+- Enforces identity-vs-expression separation, unique IDs, required landmark groups, normalized morph ranges and closed metadata fields. Demographic/identity inference fields are rejected.
+- Exact-head workflow `52701738398` passed all steps, including base-face morph manifest tests; post-merge artwork workflow `52702063387` passed.
+- This validates a candidate manifest only. It cannot inspect mesh topology, actual vertex deformation, corrective shapes, skinning or visual quality. No production base head or face asset is accepted.
+
+### 336.4 Season Card — complete family register and provenance
+
+- PR #238 historical traceability document merged at `2de723d98f81cfb3ec06d450444d51e1327d450d`. It records that older GitHub approvals covered all past/current/future catalogue scope and SS 26/27 as the initial reference, but did not explicitly enumerate SS06–SS26. The 21-season range is attributed to the Project Owner's 2026-12-30 clarification.
+- PR #239 merged at `4f99144397e48b5fab141ab74874f91a37e58f02`, recording the paired accelerated CCD benchmark measurements in the companion performance document (see §336.1).
+- PR #242 merged at `03a79d2dcd4d246fa424022415962e6a413d9523`. It completes the 18-family classification by adding `MGR_EVT` to optional event-linked season association. Exact-head Card Seasons workflow `52702638310` passed all steps.
+- Final family classification: eight season-scoped families (`CARD_SS`, `CARD_TOTS`, `CARD_POTM`, `CARD_UCL`, `CARD_UEL`, `CARD_UECL`, conditional `CARD_CLUB`, `MGR_SS`); four optional season links (`CARD_TOTY`, `CARD_NT`, `CARD_EVT`, `MGR_EVT`); three tournament-edition families (`CARD_EURO`, `CARD_WC`, `CARD_COPA`); three historical/career families (`CARD_IC`, `CARD_LEG`, `CARD_ICON`).
+- UECL campaign applicability starts SS21 (2021/22). UEFA Europa League naming is not retroactively applied to UEFA Cup seasons. Catalogue slots do not fabricate real campaign/award/roster/manager data or universal season boundaries.
+- PR #242 post-merge artwork workflow `52702751150` was still in progress at this check.
+
+### 336.5 Integration state
+
+- PRs #229, #230, #232, #233, #236, #238, #239, #240, #241 and #242 are merged.
+- No open pull requests were returned at the pre-#242-merge open-PR reconciliation; PR #242 has since merged. Recheck the open list on the next integration pass.
+- Master Handoff is updated through §336; fetch-back verification is required after this commit.
+- Unreal Engine remains absolute HOLD; Career remains DEFERRED.
