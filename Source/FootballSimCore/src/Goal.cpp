@@ -111,7 +111,7 @@ std::optional<GoalCrossingEvent> detectGoalCrossing(
     long double roots[2]{};
     std::size_t rootCount = 0U;
     if (quadratic == 0.0L) {
-        if (velocity > 0.0L) roots[rootCount++] = -d0 / velocity;
+        if (velocity > 0.0L) roots[rootCount++] = -planeConstant / velocity;
     } else {
         const long double discriminant = velocity * velocity - 4.0L * quadratic * planeConstant;
         if (!std::isfinite(discriminant)) {
