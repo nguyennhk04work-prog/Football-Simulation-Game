@@ -1,4 +1,5 @@
 #include "FootballSimCore/FootballDecision.h"
+#include "FootballSimCore/EntityPredictor.h"
 
 #include <algorithm>
 #include <cmath>
@@ -34,7 +35,8 @@ bool finiteConfig(const FootballCandidateConfig& c) noexcept {
         std::isfinite(c.supportDistance) &&
         std::isfinite(c.supportLateralOffset) &&
         std::isfinite(c.coverThreatDistance) &&
-        std::isfinite(c.passLaneHalfWidth);
+        std::isfinite(c.passLaneHalfWidth) &&
+        std::isfinite(c.estimatedPassSpeed);
 }
 
 void validate(const FootballDecisionContext& context,
@@ -47,7 +49,8 @@ void validate(const FootballDecisionContext& context,
         config.maximumPassDistance <= config.minimumPassDistance ||
         config.pressTriggerDistance <= 0.0 || config.recoveryDistance < 0.0 ||
         config.supportDistance <= 0.0 || config.supportLateralOffset < 0.0 ||
-        config.coverThreatDistance <= 0.0 || config.passLaneHalfWidth <= 0.0) {
+        config.coverThreatDistance <= 0.0 || config.passLaneHalfWidth <= 0.0 ||
+        config.estimatedPassSpeed <= 0.0) {
         throw std::invalid_argument("invalid football candidate context or configuration");
     }
     const double directionLength = context.attackDirection.length();
@@ -65,6 +68,7 @@ std::vector<FootballActionCandidate> generateFootballActionCandidates(
     const FootballCandidateConfig& config
 ) {
     validate(context, config);
+    const EntityPredictor predictor(profile);
     const auto& policy = profile.policy();
     const double decisionQuality = policy.decisionQuality;
     const double tacticalQuality = policy.tacticalQuality;
@@ -136,8 +140,12 @@ std::vector<FootballActionCandidate> generateFootballActionCandidates(
                     opponent.confidence < config.minimumBeliefConfidence) {
                     continue;
                 }
+                const double passTravelTimeSeconds =
+                    ballToTargetDistance / config.estimatedPassSpeed;
+                const auto futureOpponent = predictor.predict(
+                    opponent, context.decisionTimeSeconds, passTravelTimeSeconds);
                 const double laneDistance = distanceToSegment(
-                    opponent.estimatedPosition, context.ballPosition,
+                    futureOpponent.position, context.ballPosition,
                     belief.estimatedPosition);
                 const double proximity = std::clamp(
                     (config.passLaneHalfWidth - laneDistance) /
