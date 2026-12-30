@@ -21,6 +21,10 @@ jobs:
         run: python -m compileall -q tools/card_seasons Design/SeasonCards Design/Characters
       - name: Validate annual Season Card silhouettes
         run: python Design/SeasonCards/validate_annual_silhouette_svg.py
+      - name: Validate SS06 to SS26 season edition register
+        run: python Design/SeasonCards/validate_season_edition_register.py Design/SeasonCards/season_edition_register_ss06_ss26.json
+      - name: Run season edition register tests
+        run: python -m unittest discover -s Design/SeasonCards -p "test_season_edition_register.py" -v
       - name: Run annual silhouette structural tests
         run: python -m unittest discover -s Design/SeasonCards -p "test_validate_annual_silhouette_svg.py" -v
       - name: Run procedural face candidate tests
