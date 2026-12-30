@@ -125,14 +125,20 @@ std::vector<FootballActionCandidate> generateFootballActionCandidates(
                 passDistance > config.maximumPassDistance) {
                 continue;
             }
-            const Vec2 passVector{
-                belief.estimatedPosition.x - context.ballPosition.x,
-                belief.estimatedPosition.y - context.ballPosition.y
-            };
             const double ballToTargetDistance = distance(
                 context.ballPosition, belief.estimatedPosition);
+            const double passTravelTimeSeconds =
+                ballToTargetDistance / config.estimatedPassSpeed;
+            const auto futureTarget = predictor.predict(
+                belief, context.decisionTimeSeconds, passTravelTimeSeconds);
+            const Vec2 passVector{
+                futureTarget.position.x - context.ballPosition.x,
+                futureTarget.position.y - context.ballPosition.y
+            };
+            const double futureTargetDistance = distance(
+                context.ballPosition, futureTarget.position);
             const double progress = std::clamp(dot(passVector, context.attackDirection) /
-                std::max(ballToTargetDistance, 1e-9), -1.0, 1.0);
+                std::max(futureTargetDistance, 1e-9), -1.0, 1.0);
             double interceptionRisk = 0.0;
             for (const auto& opponent : beliefs) {
                 if (opponent.teamId == context.actor.teamId ||
@@ -140,13 +146,11 @@ std::vector<FootballActionCandidate> generateFootballActionCandidates(
                     opponent.confidence < config.minimumBeliefConfidence) {
                     continue;
                 }
-                const double passTravelTimeSeconds =
-                    ballToTargetDistance / config.estimatedPassSpeed;
                 const auto futureOpponent = predictor.predict(
                     opponent, context.decisionTimeSeconds, passTravelTimeSeconds);
                 const double laneDistance = distanceToSegment(
                     futureOpponent.position, context.ballPosition,
-                    belief.estimatedPosition);
+                    futureTarget.position);
                 const double proximity = std::clamp(
                     (config.passLaneHalfWidth - laneDistance) /
                         config.passLaneHalfWidth, 0.0, 1.0);
@@ -160,7 +164,7 @@ std::vector<FootballActionCandidate> generateFootballActionCandidates(
                 0.20 * belief.confidence + 0.10 * decisionQuality +
                 0.10 * tacticalQuality - riskPenalty, 0.0, 1.0);
             candidates.push_back({FootballIntentType::Pass, belief.entityId,
-                                  belief.estimatedPosition, belief.confidence,
+                                  futureTarget.position, belief.confidence,
                                   score, interceptionRisk,
                                   context.decisionTimeSeconds - belief.lastObservedAtSeconds});
             continue;
