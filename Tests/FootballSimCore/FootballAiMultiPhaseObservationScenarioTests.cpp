@@ -1,3 +1,4 @@
+#include "FootballSimCore/EngineAdapterContract.h"
 #include "FootballSimCore/FootballCommandAdapter.h"
 #include "FootballSimCore/FootballDecision.h"
 #include "FootballSimCore/OnBallDecision.h"
