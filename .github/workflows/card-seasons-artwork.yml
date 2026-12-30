@@ -21,6 +21,16 @@ jobs:
         run: python -m compileall -q tools/card_seasons Design/SeasonCards Design/Characters
       - name: Validate annual Season Card silhouettes
         run: python Design/SeasonCards/validate_annual_silhouette_svg.py
+      - name: Build and test annual card-face candidate board
+        run: |
+          python Design/SeasonCards/build_card_face_candidate_board.py "$RUNNER_TEMP/season-card-face-candidate-board.svg"
+          python -m unittest discover -s Design/SeasonCards -p "test_build_card_face_candidate_board.py" -v
+      - name: Upload editable Season Card face candidate board
+        uses: actions/upload-artifact@v4
+        with:
+          name: season-card-face-candidate-board
+          path: ${{ runner.temp }}/season-card-face-candidate-board.svg
+          retention-days: 7
       - name: Validate SS06 to SS26 season edition register
         run: python Design/SeasonCards/validate_season_edition_register.py Design/SeasonCards/season_edition_register_ss06_ss26.json
       - name: Run season edition register tests
