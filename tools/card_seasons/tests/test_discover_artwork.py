@@ -202,5 +202,40 @@ class ArtworkDiscoveryTests(unittest.TestCase):
             self.assertEqual(len(list((Path(tmp) / "inbox" / "player-messi" / "reports").glob("discovery_report_*.json"))), 2)
 
 
+    def test_discovery_stages_semantically_matching_moment_before_higher_resolution_wrong_moment(self):
+        import json
+        with tempfile.TemporaryDirectory() as tmp:
+            def fake_commons(query, limit):
+                return [
+                    {"provider": "wikimedia_commons", "title": "Lionel Messi 2010 World Cup final full body celebration",
+                     "pageUrl": "https://commons.wikimedia.org/wiki/File:WrongMoment",
+                     "imageUrl": "https://upload.wikimedia.org/wrong-moment.jpg",
+                     "width": 6000, "height": 4000, "photographer": None,
+                     "license": "CC", "description": "stadium lights"},
+                    {"provider": "wikimedia_commons", "title": "Lionel Messi 2015 Champions League final match action",
+                     "pageUrl": "https://commons.wikimedia.org/wiki/File:CorrectMoment",
+                     "imageUrl": "https://upload.wikimedia.org/correct-moment.jpg",
+                     "width": 1600, "height": 1000, "photographer": None,
+                     "license": "CC", "description": "match action"},
+                ]
+            def fake_download(url, path):
+                path.parent.mkdir(parents=True, exist_ok=True)
+                path.write_bytes(b"fixture-image")
+                return {"format": "jpeg", "extension": ".jpg", "width": 1600, "height": 1000,
+                        "sha256": "b" * 64, "bytes": 13}
+            original = DISCOVERY.download_image
+            DISCOVERY.download_image = fake_download
+            try:
+                report = DISCOVERY.discover(
+                    "Lionel Messi", "player-messi", "2015 Champions League final", "LEG",
+                    Path(tmp), limit=1, providers=("commons",),
+                    commons_fn=fake_commons, openverse_fn=lambda q, n: []
+                )
+            finally:
+                DISCOVERY.download_image = original
+            self.assertEqual(len(report["staged"]), 1)
+            metadata = json.loads(Path(report["staged"][0]["metadata"]).read_text())
+            self.assertIn("2015 Champions League final", metadata["discovery"]["title"])
+
 if __name__ == "__main__":
     unittest.main()
