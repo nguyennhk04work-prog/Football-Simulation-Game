@@ -53,3 +53,7 @@ nasolabial topology, oral cavity, deformation loops, UVs, materials, skin
 shading, rigging or corrective shapes. The analytic relief is a blockout
 sculpting aid; visual proportion review and deformation tests remain pending.
 No facial scan is required or assumed. UE remains HOLD.
+
+### Surface-normal orientation correction — v0.3 candidate
+
+Both the base head and integrated facial surface now use consistent outward face winding. Blender-independent tests compute signed volume and require a positive value; the OBJ manifest records `outward_positive_signed_volume`. This corrects DCC/renderer normal orientation for shading and downstream inspection. It does not change the mesh from a blockout/surface-relief study into production facial topology.
