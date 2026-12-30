@@ -9250,3 +9250,32 @@ After §319 was committed to main at f4d0cd425ed9335fdc3af7157819402b12b8bbfa an
 - PRs #244–#248 are merged. PR #249 is the only known open implementation PR at this check.
 - Master Handoff updated through §340; fetch-back verification required after commit.
 - Unreal Engine remains absolute HOLD; Career remains DEFERRED.
+
+
+## 341. Carry/Shoot adapter merged; next acceptance contracts opened (2026-12-30)
+
+### 341.1 Football AI & Difficulty — PR #249 merged
+
+- PR #249 merged at `583920dc010100493a1a3c3fd2b2adfc00b2bb22` (squash), exact expected head `79e8ddb8ea6c036df055e7143b8f54bdd9f3782b`; GitHub reported mergeable=true before merge.
+- Exact-head C++ workflow `52708946075`: GCC, Clang and MSVC all PASS. Exact-head artwork workflow `52708946119`: PASS.
+- Adapter now maps Carry to movement only when caller confirms possession; Shoot requires caller-confirmed possession and a caller-supplied Kick BallFootActionInput; Pass also requires caller-confirmed possession and a caller-supplied Pass payload. No strike physics, dribble touch, shot power, loft or spin is synthesized.
+- Post-merge artwork workflows `52709912237`, `52709943482`, `52709948408`, `52709953838` and `52709962005`: PASS. Post-merge C++ workflow `52709912208` was still in progress at this update; do not record post-merge C++ success until completed.
+
+### 341.2 Four follow-up workstream contracts opened
+
+- PR #250: `docs(ai): define paired AI scenario harness acceptance contract`, head `f85a6a997cdc28c99144c8733b5cec8e39a048bc`. Specifies shared deterministic fixtures for autonomous AI-vs-AI and human-controlled-player modes, common AI pipeline, hidden-state and command invariants, replay trace and eight-level comparison. Implementation and calibrated behavioral thresholds remain outstanding.
+- PR #251: `docs(perf): define match-like simulation benchmark matrix`, head `e3e4bc633ba92eec5b4cec1e45d7cea61e823f80`. Defines movement/contact/ball/CCD/mixed 22-player workloads and paired correctness/reporting protocol; no new measurement claimed.
+- PR #252: `docs(character): define facial deformation topology acceptance`, head `b3e7efaf642396c6af70dc2e626aa39f46b19455`. Defines facial topology regions, morph compatibility, mesh checks and expression review set; no mesh/deformation acceptance claimed.
+- PR #253: `docs(cards): define season card thumbnail acceptance matrix`, head `f507c936b9278911bac407298c6c22194315d711`. Defines four-size/monochrome review across 18 families, annual contour identity, safe areas and diacritic stress tests; no final artwork approval implied.
+- Exact-head artwork validation runs: #251 `52710112478`, #252 `52710118822`, #253 `52710123709` were running at this update; #250 run `52710110094` was running. #250 run lookup was performed against the exact head SHA.
+- These four are documentation/acceptance contracts, not substitutes for implementation. Do not merge until all required checks complete and mergeability is clean.
+
+### 341.3 Five-workstream status and governance
+
+1. **Football AI & Difficulty:** Carry/Shoot/Pass command translation now merged. Next implementation is the paired AI scenario harness, then formation/role feasibility and behavior calibration. Both AI-vs-AI and human-controlled-player modes must use the same pipeline.
+2. **Simulation Core & Performance:** sparse/dense accelerated CCD workspace has measured paired wins with zero counted allocations in warmed workloads. Next is match-like workload coverage; no whole-match performance claim.
+3. **Character Visual Production:** deterministic base-head blockout and morph manifest foundations exist. Next is actual facial loop topology and deformation candidates, with engine-independent validation only.
+4. **Season Card Design:** SS06–SS26 scope and 21×8 matrix remain intact. Next is rendered evidence at portrait, collection, thumbnail and monochrome sizes; no issuance or asset-rights assumptions.
+5. **Project Integration:** this handoff records §341; fetch-back verification must follow the update. PR #249 is merged; #250–#253 are the known open follow-up PRs at this point.
+
+- Unreal Engine remains absolute HOLD. Career remains DEFERRED. No gameplay defaults, Player DNA, OVR, physics, stamina or competitive-balance values changed.
