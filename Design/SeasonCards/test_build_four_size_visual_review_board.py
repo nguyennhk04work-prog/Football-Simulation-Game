@@ -40,6 +40,8 @@ class FourSizeVisualReviewBoardTests(unittest.TestCase):
             paths = card.findall(NS + "path")
             self.assertEqual(len(paths), 1)
             self.assertEqual(paths[0].attrib["class"], "card-outer-contour")
+            self.assertEqual(paths[0].attrib["fill"], "#17191c")
+            self.assertEqual(paths[0].attrib["stroke"], "#17191c")
             self.assertEqual(card.findall(NS + "text"), [])
             self.assertEqual(card.findall(NS + "circle"), [])
 
