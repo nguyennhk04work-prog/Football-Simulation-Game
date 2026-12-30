@@ -5,6 +5,8 @@ on:
     paths:
       - "tools/card_seasons/**"
       - "Design/SeasonCards/**"
+      - "Design/Characters/**"
+      - "docs/PROCEDURAL_FACE_ARCHETYPE_PARAMETER_CONTRACT_V0_1_2026-12-30.md"
       - "schemas/card_seasons/**"
       - ".github/workflows/card-seasons-artwork.yml"
   pull_request:
@@ -31,6 +33,14 @@ jobs:
         run: python Design/SeasonCards/validate_annual_silhouette_svg.py
       - name: Run annual silhouette structural tests
         run: python -m unittest discover -s Design/SeasonCards -p "test_validate_annual_silhouette_svg.py" -v
+      - name: Install procedural face schema dependency
+        run: python -m pip install -r Design/Characters/requirements.txt
+      - name: Compile procedural face validator and tests
+        run: python -m compileall -q Design/Characters
+      - name: Validate procedural face candidate schema
+        run: python -c "import json; from jsonschema import Draft202012Validator; s=json.load(open('Design/Characters/procedural_face_candidate.schema.json', encoding='utf-8')); Draft202012Validator.check_schema(s); print('Procedural face schema: PASS')"
+      - name: Run procedural face candidate tests
+        run: python -m unittest discover -s Design/Characters -p "test_validate_procedural_face_candidate.py" -v
       - name: Validate artwork JSON Schema
         run: python tools/card_seasons/validate_artwork_schema.py schemas/card_seasons/artwork_asset.schema.json
       - name: Run artwork validator unit tests
