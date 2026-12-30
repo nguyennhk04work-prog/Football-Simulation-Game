@@ -13,7 +13,7 @@ std::atomic<std::size_t> allocations{0U};
 std::atomic<std::size_t> bytes{0U};
 footballsim::MatchState makeState() {
     footballsim::MatchState state{};
-    state.ball = {99U, {{0.6, 0.0, 0.5}, 0.11}, {-8.0, 0.0, 0.0}, 1.0};
+    state.ball = {99U, {{2.0, 0.0, 0.5}, 0.11}, {-8.0, 0.0, 0.0}, 1.0};
     state.players.reserve(22U);
     for (std::uint64_t i = 0; i < 22U; ++i) {
         footballsim::MatchPlayerState player{};
