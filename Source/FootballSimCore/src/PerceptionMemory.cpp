@@ -1,0 +1,139 @@
+#include "FootballSimCore/PerceptionMemory.h"
+
+#include <algorithm>
+#include <cmath>
+#include <stdexcept>
+
+namespace footballsim {
+namespace {
+
+bool finite(const EntityObservation& observation) noexcept {
+    return observation.position.isFinite() &&
+        observation.velocity.isFinite() &&
+        std::isfinite(observation.observedAtSeconds) &&
+        std::isfinite(observation.confidence);
+}
+
+}  // namespace
+
+PerceptionMemory::PerceptionMemory(const PerceptionMemoryConfig config)
+    : config_(config) {
+    if (!std::isfinite(config_.maxMemorySeconds) ||
+        config_.maxMemorySeconds <= 0.0 ||
+        !std::isfinite(config_.maxPredictionHorizonSeconds) ||
+        config_.maxPredictionHorizonSeconds < 0.0 ||
+        config_.maxPredictionHorizonSeconds > config_.maxMemorySeconds ||
+        !std::isfinite(config_.confidenceDecayPerSecond) ||
+        config_.confidenceDecayPerSecond < 0.0) {
+        throw std::invalid_argument("invalid perception memory configuration");
+    }
+}
+
+void PerceptionMemory::update(
+    const double nowSeconds,
+    const std::vector<EntityObservation>& observations
+) {
+    if (!std::isfinite(nowSeconds) ||
+        (hasUpdated_ && nowSeconds < lastUpdateSeconds_)) {
+        throw std::invalid_argument("perception update time must be finite and monotonic");
+    }
+
+    std::vector<EntityObservation> ordered = observations;
+    for (const auto& observation : ordered) {
+        if (!finite(observation) ||
+            observation.confidence < 0.0 || observation.confidence > 1.0 ||
+            observation.observedAtSeconds > nowSeconds ||
+            nowSeconds - observation.observedAtSeconds > config_.maxMemorySeconds) {
+            throw std::invalid_argument("invalid or stale entity observation");
+        }
+    }
+    std::sort(ordered.begin(), ordered.end(), [](const auto& lhs, const auto& rhs) {
+        return lhs.entityId < rhs.entityId;
+    });
+    for (std::size_t i = 1; i < ordered.size(); ++i) {
+        if (ordered[i - 1U].entityId == ordered[i].entityId) {
+            throw std::invalid_argument("duplicate entity observation");
+        }
+    }
+
+    std::vector<EntityBelief> next;
+    next.reserve(beliefs_.size() + ordered.size());
+    std::size_t oldIndex = 0U;
+    std::size_t observationIndex = 0U;
+
+    while (oldIndex < beliefs_.size() || observationIndex < ordered.size()) {
+        if (observationIndex < ordered.size() &&
+            (oldIndex == beliefs_.size() ||
+             ordered[observationIndex].entityId < beliefs_[oldIndex].entityId)) {
+            const auto& observation = ordered[observationIndex++];
+            next.push_back({
+                observation.entityId,
+                observation.teamId,
+                observation.position,
+                observation.velocity,
+                observation.observedAtSeconds,
+                observation.confidence,
+                observation.observedAtSeconds == nowSeconds
+            });
+            continue;
+        }
+
+        if (oldIndex < beliefs_.size() &&
+            (observationIndex == ordered.size() ||
+             beliefs_[oldIndex].entityId < ordered[observationIndex].entityId)) {
+            const auto& previous = beliefs_[oldIndex++];
+            const double age = nowSeconds - previous.lastObservedAtSeconds;
+            if (age > config_.maxMemorySeconds) {
+                continue;
+            }
+            const double predictionTime = std::min(age, config_.maxPredictionHorizonSeconds);
+            const double confidence = std::max(
+                0.0, previous.confidence - config_.confidenceDecayPerSecond *
+                    (nowSeconds - lastUpdateSeconds_)
+            );
+            next.push_back({
+                previous.entityId,
+                previous.teamId,
+                {previous.estimatedPosition.x + previous.estimatedVelocity.x * predictionTime,
+                 previous.estimatedPosition.y + previous.estimatedVelocity.y * predictionTime},
+                previous.estimatedVelocity,
+                previous.lastObservedAtSeconds,
+                confidence,
+                false
+            });
+            continue;
+        }
+
+        const auto& observation = ordered[observationIndex++];
+        ++oldIndex;
+        next.push_back({
+            observation.entityId,
+            observation.teamId,
+            observation.position,
+            observation.velocity,
+            observation.observedAtSeconds,
+            observation.confidence,
+            observation.observedAtSeconds == nowSeconds
+        });
+    }
+
+    beliefs_.swap(next);
+    lastUpdateSeconds_ = nowSeconds;
+    hasUpdated_ = true;
+}
+
+const std::vector<EntityBelief>& PerceptionMemory::beliefs() const noexcept {
+    return beliefs_;
+}
+
+const EntityBelief* PerceptionMemory::find(const std::uint64_t entityId) const noexcept {
+    const auto it = std::lower_bound(
+        beliefs_.begin(), beliefs_.end(), entityId,
+        [](const EntityBelief& belief, const std::uint64_t id) {
+            return belief.entityId < id;
+        }
+    );
+    return it != beliefs_.end() && it->entityId == entityId ? &*it : nullptr;
+}
+
+}  // namespace footballsim
