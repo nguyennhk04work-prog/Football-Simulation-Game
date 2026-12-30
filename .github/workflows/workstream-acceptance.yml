@@ -1,0 +1,43 @@
+name: Workstream Acceptance Utilities
+
+on:
+  pull_request:
+    paths:
+      - "tools/ai_scenarios/**"
+      - "tools/benchmarks/**"
+      - "Design/Characters/facial_loop_topology_candidate.py"
+      - "Design/Characters/test_facial_loop_topology_candidate.py"
+      - "Design/SeasonCards/build_render_evidence_matrix.py"
+      - "Design/SeasonCards/test_render_evidence_matrix.py"
+      - ".github/workflows/workstream-acceptance.yml"
+  push:
+    branches: [main]
+    paths:
+      - "tools/ai_scenarios/**"
+      - "tools/benchmarks/**"
+      - "Design/Characters/facial_loop_topology_candidate.py"
+      - "Design/Characters/test_facial_loop_topology_candidate.py"
+      - "Design/SeasonCards/build_render_evidence_matrix.py"
+      - "Design/SeasonCards/test_render_evidence_matrix.py"
+      - ".github/workflows/workstream-acceptance.yml"
+
+jobs:
+  python-contract-tests:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: AI scenario trace tests
+        working-directory: tools/ai_scenarios
+        run: python -m unittest -v
+      - name: Benchmark evidence tests
+        working-directory: tools/benchmarks
+        run: python -m unittest -v
+      - name: Facial topology candidate tests
+        working-directory: Design/Characters
+        run: python -m unittest test_facial_loop_topology_candidate.py -v
+      - name: Season Card evidence matrix tests
+        working-directory: Design/SeasonCards
+        run: python -m unittest test_render_evidence_matrix.py -v
