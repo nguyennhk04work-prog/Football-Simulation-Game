@@ -39,7 +39,7 @@ void PerceptionMemory::update(
     }
 
     orderedObservations_.assign(observations.begin(), observations.end());
-    const auto& ordered = orderedObservations_;
+    auto& ordered = orderedObservations_;
     for (const auto& observation : ordered) {
         if (!finite(observation) ||
             observation.confidence < 0.0 || observation.confidence > 1.0 ||
