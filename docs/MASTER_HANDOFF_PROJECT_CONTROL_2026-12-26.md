@@ -8819,3 +8819,41 @@ After §319 was committed to main at f4d0cd425ed9335fdc3af7157819402b12b8bbfa an
 - PR #217/#218/#219/#220 remain open and unmerged. No mergeability recheck has been performed in this section; previous mergeability=false snapshots remain a reason not to merge.
 - Mainline Master Handoff is through §329 after fetch-back verification; record the resulting blob below.
 - Unreal HOLD and Career DEFERRED remain unchanged.
+
+
+## 330. Five-workstream reconciliation — merged decision foundation and validator integration attempt (2026-12-30)
+
+### 330.1 Football AI & Difficulty
+
+- PR #219, `feat(ai): generate bounded football action candidates`, is merged. Merge commit: `1e06c3763dd5e83d39e0397aaec296a3ccf1aaa9`.
+- Exact synced head before merge: `507d6a3c67b376d890306e0802e3ce54f6ddf8c7`; workflow `52695265511` completed with GCC, Clang and MSVC all PASS.
+- Candidate generation currently emits bounded Support, Pass, Press, Cover and Recover intents from actor context and observer-limited EntityBelief records. Pass-lane risk is a geometric corridor heuristic, not calibrated interception probability.
+- Remaining work: age/confidence/uncertainty-aware belief prediction; pressure and ball-travel-aware pass evaluation; Carry/Shoot options; legal MatchPlayerCommand translation upstream of MatchRuntime; bounded team coordination; reproducible AI-vs-AI and user-controlled-player scenarios. Do not call this full football intelligence or gameplay acceptance.
+
+### 330.2 Simulation Core & Performance
+
+- PR #220 exact head `b181a1f5fcde3b66c81bef7b42440348987ac35f` adds warmed sphere-capsule linear-sweep and overlap/contact diagnostic workloads.
+- Exact-head workflow `52695350783` completed successfully: Ubuntu/GCC, Ubuntu/Clang and Windows/MSVC all PASS.
+- After PR #219 merged, PR #220 metadata reported mergeable=false against a stale base snapshot. It remains open and unmerged; do not bypass the base/mergeability gate.
+- These microbenchmarks do not measure the full accelerated constant-acceleration CCD path or establish whole-match performance. Continue profiling the accelerated CCD/contact path separately before proposing hot-path changes.
+
+### 330.3 Character Visual Production
+
+- PR #217 remains open. Branch `docs/character-face-pipeline-refresh-20261230` includes a strict procedural face candidate schema, validator and unit tests. The contract is manifest-level only; no mesh, morph deformation, rig or visual asset is accepted by it.
+- The standalone character-face workflow run `52694990477` failed without creating any jobs. The other run `52694992369` was the unrelated Card Seasons artwork validator and cannot be treated as face-contract CI.
+- To address this, the existing `.github/workflows/card-seasons-artwork.yml` was expanded on the PR #217 branch to include Design/Characters schema validation, validator compilation and unit tests, alongside Season Card silhouette checks. Commit: `50ac4b86e164110c8ec5ad65e9e883317e4ed90e`.
+- Push workflow `52697689188` also failed without creating jobs. No face validator CI pass is established. Diagnose workflow registration/dispatch and branch-base behavior before merging; keep the contract tooling unaccepted until a real job executes and passes.
+- No facial scan is assumed. Artist-authored base sculpts, bounded procedural diversity, material/LOD profiling and non-engine capture review remain the intended production path. Unreal stays HOLD.
+
+### 330.4 Season Card Design
+
+- PR #218 is merged at `38f20973d7bccf84eae63f77bac42a0b1a344f93`; its exact pre-merge CI `52694952257` passed.
+- Main contains the editable annual silhouette comparison board with 18 non-rectangular outer contours across nine families and distinct paired SS 26/27 vs SS 27/28 geometry signatures.
+- The board remains an exploration asset. Next gates are family-specific internal motif construction, safe-area overlays, full-card/collection-tile/thumbnail review, grid and localization checks, rights review and explicit final-art acceptance. Do not mistake SVG structural tests for visual approval.
+- Player artwork discovery remains integrated with the existing Wikimedia Commons/Openverse staging, semantic-first DOC-095 triage, immutable master/rendition lineage and mandatory human identity/moment review. No automatic artwork approval.
+
+### 330.5 Project Integration
+
+- Mainline Master Handoff is updated through §330. Fetch this section back from main and record the resulting blob after commit.
+- Keep all five streams active in parallel. Distinguish design, implementation, test/CI, runtime and acceptance evidence; never transfer CI success from an earlier head to a later commit.
+- Unreal Engine remains absolute HOLD; Career remains DEFERRED.
