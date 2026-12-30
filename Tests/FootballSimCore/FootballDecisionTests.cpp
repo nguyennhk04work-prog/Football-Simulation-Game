@@ -23,7 +23,7 @@ DifficultyProfile profile(std::uint32_t budget = 8U) {
     return DifficultyProfile::create(d);
 }
 FootballCandidateConfig config() {
-    return {0.2, 2.0, 30.0, 12.0, 8.0, 5.0, 3.0, 22.0, 1.5};
+    return {0.2, 2.0, 30.0, 12.0, 8.0, 5.0, 3.0, 22.0, 1.5, 20.0};
 }
 FootballDecisionContext context() {
     return {{1U, 0U, {10.0, 10.0}}, {12.0, 10.0}, {0.0, 10.0}, {1.0, 0.0}, 1.0};
@@ -186,6 +186,30 @@ void futureObservationAndInconsistentCurrentFlagAreRejected() {
     expect(staleCurrentRejected, "stale belief cannot be marked currently observed");
 }
 
+
+void futureOpponentBeliefCanEnterPassLaneDuringBallTravel() {
+    auto c = context();
+    c.decisionTimeSeconds = 1.0;
+    const EntityBelief teammate{
+        2U, 0U, {20.0, 10.0}, {20.0, 10.0}, {}, 1.0, 0.9, true
+    };
+    const EntityBelief movingOpponent{
+        3U, 1U, {16.0, 12.2}, {16.0, 12.2}, {0.0, -5.0}, 1.0, 0.9, true
+    };
+    auto cfg = config();
+    cfg.estimatedPassSpeed = 20.0;
+    const auto result = generateFootballActionCandidates(
+        profile(), c, {teammate, movingOpponent}, cfg);
+    const FootballActionCandidate* pass = nullptr;
+    for (const auto& candidate : result)
+        if (candidate.intent == FootballIntentType::Pass) pass = &candidate;
+    expect(pass != nullptr, "pass candidate exists for future-lane test");
+    if (pass) {
+        expect(pass->interceptionRisk > 0.0,
+               "opponent predicted to move into corridor contributes future lane risk");
+    }
+}
+
 void invalidContextIsRejected() {
     auto c = context();
     c.attackDirection = {2.0, 0.0};
@@ -206,6 +230,7 @@ int main() {
     passLaneRiskReducesExposedPassScore();
     beliefAgeIsExposedWithoutChangingConfidenceOrScore();
     futureObservationAndInconsistentCurrentFlagAreRejected();
+    futureOpponentBeliefCanEnterPassLaneDuringBallTravel();
     if (failures != 0) return 1;
     std::cout << "FootballSimCore football decision tests passed\\n";
     return 0;
