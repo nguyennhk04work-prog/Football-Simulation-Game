@@ -11,7 +11,7 @@ EXPECTED_FAMILIES = {
     "CARD_SS", "CARD_TOTS", "CARD_POTM", "CARD_UCL",
     "CARD_UEL", "CARD_UECL", "CARD_CLUB", "MGR_SS",
 }
-OPTIONAL_FAMILIES = {"CARD_TOTY", "CARD_NT", "CARD_EVT"}
+OPTIONAL_FAMILIES = {"CARD_TOTY", "CARD_NT", "CARD_EVT", "MGR_EVT"}
 TOURNAMENT_FAMILIES = {"CARD_EURO", "CARD_WC", "CARD_COPA"}
 HISTORICAL_FAMILIES = {"CARD_IC", "CARD_LEG", "CARD_ICON"}
 
@@ -58,7 +58,7 @@ def validate_register(data: dict[str, Any]) -> list[str]:
     tournaments = {item.get("familyCode") for item in data.get("tournamentEditionFamilies", [])}
     historical = {item.get("familyCode") for item in data.get("historicalPeriodFamilies", [])}
     if optional != OPTIONAL_FAMILIES:
-        errors.append("year/event/national-team families must remain optional season links")
+        errors.append("year/event/national-team/manager-event families must remain optional season links")
     if tournaments != TOURNAMENT_FAMILIES:
         errors.append("tournament families must remain tournament-edition scoped")
     if historical != HISTORICAL_FAMILIES:
