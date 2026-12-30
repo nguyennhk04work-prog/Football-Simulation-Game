@@ -130,11 +130,14 @@ def build_integrated_face_surface_mesh(
                 _gaussian(x, z, 0.43, 0.38, 0.17, 0.17)
             )
             nose_bridge = 0.105 * _gaussian(x, z, 0.0, 0.43, 0.105, 0.30)
-            nose_tip = 0.145 * _gaussian(x, z, 0.0, 0.20, 0.13, 0.12)
-            mouth_recess = 0.026 * _gaussian(x, z, 0.0, 0.035, 0.22, 0.060)
+            nose_tip = 0.145 * _gaussian(x, z, 0.0, 0.24, 0.13, 0.09)
+            mouth_recess = 0.075 * _gaussian(x, z, 0.0, 0.035, 0.22, 0.055)
             chin = 0.025 * _gaussian(x, z, 0.0, -0.12, 0.19, 0.085)
             relief = brow + cheek + nose_bridge + nose_tip + chin - eye_recess - mouth_recess
             sculpted.append((x, y - front_weight * relief, vertex_z))
+    # Preserve the original loft's two pole vertices; the face relief is applied
+    # only to ring vertices and must not drop the closed-mesh caps.
+    sculpted.extend(vertices[-2:])
     return sculpted, faces
 
 
