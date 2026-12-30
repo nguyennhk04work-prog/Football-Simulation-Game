@@ -15,7 +15,7 @@ int failures = 0;
 void expect(bool condition, std::string_view message) {
     if (!condition) {
         ++failures;
-        std::cerr << "FAIL: " << message << '\\n';
+        std::cerr << "FAIL: " << message << '\n';
     }
 }
 
@@ -108,9 +108,9 @@ int main() {
     zeroHorizonDoesNotMoveEntity();
     invalidInputsAreRejected();
     if (failures != 0) {
-        std::cerr << failures << " test assertion(s) failed\\n";
+        std::cerr << failures << " test assertion(s) failed\n";
         return 1;
     }
-    std::cout << "FootballSimCore entity predictor tests passed\\n";
+    std::cout << "FootballSimCore entity predictor tests passed\n";
     return 0;
 }
