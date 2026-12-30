@@ -82,7 +82,7 @@ Do not run UE 5.9 build, UBT/UHT, Editor, Play, packaged runtime or UE-specific 
 | IR-02 | PR #267 adds a deterministic 22-player + ball replay of 600 fixed ticks / 10 simulation seconds, with all 22 player commands and periodic snapshots. PR #278 strengthens this with a moving-ball/player-contact path, authoritative contact and trajectory counts, ten periodic snapshots and repeated final-state checksum. Both scenarios are replayed twice. | MET |
 | IR-03 | PR #264 snapshot copies/sorts by stable player ID; PR #267 strengthens checks that player order/poses, clock, ball and possession in source MatchState remain unchanged. | MET |
 | IR-04 | Snapshot tests reject duplicate player IDs, ball/player identity collision, non-finite player/ball transforms and a possession owner outside the roster; roster/team-count and ball validation remain enforced. | MET |
-| IR-05 | PR #267 adds explicit identity X/Y/Z axis mapping, caller-supplied units-per-Core-unit and origin, inverse position/velocity conversion, heading convention and round-trip tests. This is a portable mapping profile; the final UE-facing axis/handedness/unit convention still needs a signed adapter review. | PARTIAL |
+| IR-05 | Project Owner approved the coordinate convention on 2026-12-30: Core metres; +X pitch length, +Y pitch width, +Z up; identity mapping to Unreal X/Y/Z; 100 cm per Core metre; pitch-centred recommended origin with caller-supplied offset; provisional same-sign yaw. Portable round-trip tests exist. | MET — owner decision/design-contract level; UE-side behavior remains unverified in Gate B |
 | IR-06 | PR #267 adds TickBoundPlayerCommand with command ID, target tick, player ID, Human/AI owner and explicit validation statuses; tests cover accepted owners, mismatched identity and wrong tick. | MET — transport contract only; actual UE queue/acknowledgement remains Gate B |
 | IR-07 | PR #267 adds a pure fixed-step frame planner with variable render delta, bounded catch-up, retained backlog and invalid-input checks. It never advances MatchRuntime or changes fixed dt. | MET |
 | IR-08 | PR #270 adds direct regression coverage that interpolation leaves both source snapshots unchanged and that mutating the returned value cannot write back. Exact-head C++ workflow 52719623331: GCC, Clang and MSVC PASS; artwork validation 52719623474 PASS. | MET |
@@ -101,10 +101,15 @@ Additional workstream evidence:
 - PR #289 remains open as a proposal for Core-to-UE axes, metre/centimetre scale, origin and yaw sign. It does not constitute owner approval; IR-05 remains PARTIAL until signed.
 - PR #271 merged at `7c0bb22699c86e571d44294da18812bdc550072f`; corrected exact head `7e49fb7f4720a3ddba48ea7a7b0a9f421bdeee65`; artwork CI run `52720648183` PASS. It adds a connected facial surface-relief study, not production topology and not Gate A evidence.
 
-Gate A remains CLOSED until the project owner approves the provisional coordinate convention in PR #289 and Project Control reviews the completed evidence set. After approval, Gate A may authorize only a narrow UE coordinate-verification experiment; Gate B must validate actual Unreal basis/yaw behavior before gameplay integration. The UE runtime remains HOLD.
+The project owner approved the provisional coordinate convention in PR #289 on 2026-12-30. Gate A IR-05 is therefore MET at the owner-decision/design-contract level. Gate A overall remains CLOSED until Project Control reviews the complete evidence set; this approval alone does not authorize UE execution. UE 5.9 remains HOLD. If the owner separately resumes UE work, Gate B begins with the narrow coordinate-verification experiment and must validate actual Unreal basis/yaw behavior before gameplay integration.
 
 ## 8. Exit decision
 
 Gate A opens only when every mandatory row has evidence and Project Control explicitly records the decision. The intended sequence is to close portable Core/adapter contracts first, then conduct a minimal UE vertical slice. The target is the next few implementation cycles, not a calendar promise and not an automatic authorization.
 
 No gameplay defaults, DifficultyProfile numeric values, Player DNA, OVR, physics or competitive-balance values are changed by this gate.
+
+
+## 9. Owner approval addendum (2026-12-30)
+
+The project owner explicitly approved the Core-to-Unreal coordinate convention recorded in PR #289. IR-05 is MET at the owner-decision/design-contract level. The same-sign yaw mapping remains provisional until observed in Unreal. Gate B is NOT_RUN. UE 5.9 remains HOLD; this approval does not authorize build, UBT/UHT, Editor, Play, packaged runtime, UE-specific tests, or modifications to Unreal project/source/config files. A separate explicit owner instruction is required to resume UE work.
