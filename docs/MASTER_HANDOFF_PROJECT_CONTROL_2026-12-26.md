@@ -8739,3 +8739,40 @@ After §319 was committed to main at f4d0cd425ed9335fdc3af7157819402b12b8bbfa an
 - PR #219 current exact head is `e710804576a87706ec5f9265ecee121844ae4b43`; workflow 52691750566 is running GCC, Clang and MSVC. Latest metadata: mergeable=false.
 - These PRs remain open and unmerged. Do not rely on prior mergeability snapshots; refresh base/head and inspect conflicts before any future merge.
 - §325 and §326 are fetched back from main in blob `1f6cddb2e2d599350c326db5e4fca466da3b025e` before this correction; verify this §326 update after commit.
+
+
+## 327. Five-workstream execution update — validators, decision-test hardening and CI reconciliation (2026-12-30)
+
+### 327.1 Football AI & Difficulty
+
+- PR #219 exact head c3d2786c59a6628e4ef1c6c83a423bc7488ac815 adds three regression cases to FootballDecisionTests.cpp: malformed confidence rejection, degenerate pass-distance configuration rejection, and deterministic candidate ordering/value equality.
+- Previous exact head e710804576a87706ec5f9265ecee121844ae4b43 completed workflow 52691750566 with all three required jobs PASS: Ubuntu/GCC, Ubuntu/Clang and Windows/MSVC.
+- The new test-only head has been pushed, but no workflow run was returned by the immediate lookup. It is NOT CI-validated yet. Keep PR #219 open until the new exact-head workflow passes and mergeability/base state is refreshed.
+- This is still candidate generation, not a complete football decision/action pipeline. Pass-lane/interception risk, pressure-aware scoring, legal command translation, coordination and both requested scenario modes remain open.
+
+### 327.2 Simulation Core & Performance
+
+- The mainline diagnostic benchmark currently measures WorldStep free-flight against 22 translating capsules, BallPossession refresh and 22-observation PerceptionMemory refresh. The WorldStep setup explicitly expects no contacts; therefore it does not profile contact response or accelerated capsule CCD.
+- No new performance optimization or contact-path benchmark is claimed in this increment. The next measurement must isolate collision/contact and CCD workloads before any hot-path change is accepted; keep benchmark results diagnostic and avoid extrapolating to whole-match performance.
+
+### 327.3 Character Visual Production
+
+- PR #217 branch docs/character-face-pipeline-refresh-20261230 now includes:
+  - Design/Characters/validate_procedural_face_candidate.py, a CLI validator using JSON Schema Draft 2020-12 and format checking;
+  - Design/Characters/test_validate_procedural_face_candidate.py, covering a valid candidate, out-of-range morph value, prohibited demographic field and unknown parameter.
+- Validator requires the optional jsonschema package (python -m pip install jsonschema). It validates the manifest contract only; it does not create or validate mesh topology, morph deformation, rigging or visual quality.
+- The schema/validator/test are production tooling foundations. No DCC integration, generated mesh, production face or Unreal validation is claimed. PR #217 remains open pending branch/CI review.
+
+### 327.4 Season Card Design
+
+- PR #218 branch docs/season-card-annual-register-refresh-20261230 now includes Design/SeasonCards/validate_annual_silhouette_svg.py.
+- Structural QA parses the SVG, selects the 18 dark outer-contour paths separately from internal motif paths, checks non-empty and distinct annual path geometry, and requires all nine family labels. This distinction matters because the full SVG also contains internal decorative paths.
+- The checker is a structural guardrail only. It does not prove visual legibility, safe areas, grid fit, year-to-year distinction at thumbnail scale, licensing or final-art acceptance. The board remains an exploration artifact.
+
+### 327.5 Project Integration
+
+- Workflow 52691750566 is confirmed completed successfully on the prior PR #219 exact head e710804576a87706ec5f9265ecee121844ae4b43; this result must not be transferred to the newer test commit.
+- PR #219 latest head is c3d2786c59a6628e4ef1c6c83a423bc7488ac815; exact-head CI is pending/unknown at this section's creation.
+- PR #217/#218 received new executable design-validation tooling on their existing branches. Their documentation/design-only changes do not constitute CI pass unless an applicable workflow is observed.
+- This handoff section must be fetched back from main after commit. Do not merge any open PR based only on an old CI or stale mergeability snapshot.
+- Unreal HOLD and Career DEFERRED remain unchanged.
