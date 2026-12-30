@@ -21,6 +21,7 @@ struct EntityObservation {
 struct EntityBelief {
     std::uint64_t entityId{};
     std::uint8_t teamId{};
+    Vec2 lastObservedPosition{};
     Vec2 estimatedPosition{};
     Vec2 estimatedVelocity{};
     double lastObservedAtSeconds{};
