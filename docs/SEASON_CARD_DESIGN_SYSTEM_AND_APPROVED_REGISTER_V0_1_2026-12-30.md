@@ -373,3 +373,54 @@ For each row above, produce the following before a family/year signature can pas
 - It contains 18 non-rectangular outer silhouettes across nine families, paired between SS 26/27 and SS 27/28. The board is a geometry exploration artifact, not approved final art.
 - The board is intentionally monochrome to test silhouette recognition independently of palette and rarity treatment. Outer contours are the card shapes; the background panel is not a card frame.
 - Next review must inspect silhouette uniqueness, visual balance, text/data safe zones, and actual vector scaling. The generic internal guide lines are scaffolding and must be replaced with family-specific motif systems before art approval.
+
+## 4H. Player artwork discovery and selection pipeline integration
+
+Season Card artwork must use the existing Card Seasons discovery pipeline; do not create a parallel image-search implementation inside card rendering.
+
+### Discovery entry points
+
+- `tools/card_seasons/discover_artwork.py` searches real photographs from Wikimedia Commons and Openverse, expands four queries per target (match action/full body, celebration/stadium, iconic photograph, team moment), downloads only supported HTTPS image hosts and stages each result as `candidate`.
+- `tools/card_seasons/discover_artwork_batch.py` runs the same process for multiple Player/Manager targets without allowing one malformed target to abort the batch.
+- `tools/card_seasons/rank_artwork_candidates.py` provides DOC-095-aware text/frame triage. Scores are not identity or historical-event verification.
+- `build_artwork_contact_sheet.py` supports side-by-side human review; `build_artwork_catalog.py` and its exact-match resolver prevent a different player's or unrelated variant's artwork from silently substituting.
+- `generate_artwork_renditions.py` creates thumbnail/card/hero derivatives from an immutable master and recorded crop/focal metadata.
+
+Example single-target discovery:
+
+```bash
+python tools/card_seasons/discover_artwork.py \
+  --subject "Lionel Messi" \
+  --subject-id "PSCIS_PLAYER_ID" \
+  --moment "2015 UEFA Champions League final" \
+  --season-label "Season Card SS 26/27" \
+  --season-profile-id "SEASON_PROFILE_ID" \
+  --card-variant-id "CARD_VARIANT_ID" \
+  --asset-root artwork_assets
+```
+
+Use canonical PSCIS/profile/variant IDs; placeholders above are not valid production identifiers. Batch mode consumes a JSON array of targets with the same identity and moment fields.
+
+### Mandatory selection order
+
+DOC-095 remains authoritative and applies in this order:
+1. Correct player and correct season-specific moment.
+2. Most iconic authentic photograph of that moment.
+3. Strongest natural, expressive and readable pose.
+4. Overall image quality, lighting, angle, resolution and crop suitability.
+
+The semantic-first ranker correction in PR #221 orders textual player/moment relevance before visual/technical bonuses. It is triage only: a provider title can be wrong or incomplete, aliases may be missing, and neither ranking nor image search authenticates a player or verifies a match. Human review must confirm identity and moment before any candidate can be approved.
+
+### Composition and approval
+
+- Default to `isolated_cutout`: one target subject, manually reviewed segmentation mask, transparent alpha and clean edges.
+- Use `contextual_group` only for a genuinely iconic group moment where the target player is visually dominant and supporting people reinforce the same story.
+- No generated/replaced face, body, pose, person or occluded anatomy; no generative fill.
+- Keep the downloaded master immutable. Store derivative, source reference, checksums, crop/focal metadata and review lineage separately.
+- Discovery, ranking, contact sheets and rendition generation never auto-approve. Exact identity, moment, DOC-095, composition and visual QA gates remain human decisions.
+- Catalog resolution must match the exact subject/profile/variant and an approved/imported status. Missing artwork must produce neutral unavailable presentation, never another player's photo.
+
+### Automated validation
+
+- `.github/workflows/card-seasons-artwork.yml` now also compiles and runs `Design/SeasonCards/validate_annual_silhouette_svg.py` and its structural tests.
+- This checks SVG structure and 18 distinct outer contours; it does not approve artwork, card aesthetics, player identity, moment accuracy or final season content.
