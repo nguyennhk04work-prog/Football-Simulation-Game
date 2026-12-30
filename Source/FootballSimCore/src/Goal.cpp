@@ -132,7 +132,8 @@ std::optional<GoalCrossingEvent> detectGoalCrossing(
     for (std::size_t i = 0; i < rootCount; ++i) {
         const long double t = roots[i];
         const long double outwardSpeed = velocity + 2.0L * quadratic * t;
-        if (t >= 0.0L && t <= duration && outwardSpeed > 0.0L &&
+        if (t >= 0.0L && t <= duration &&
+            (outwardSpeed > 0.0L || (t == 0.0L && outwardSpeed == 0.0L && quadratic > 0.0L)) &&
             t < crossingTime) {
             crossingTime = t;
         }
