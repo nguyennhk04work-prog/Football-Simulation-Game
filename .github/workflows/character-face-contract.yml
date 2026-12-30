@@ -1,0 +1,31 @@
+name: Procedural Character Face Contract Validation
+
+on:
+  push:
+    paths:
+      - "Design/Characters/**"
+      - "docs/PROCEDURAL_FACE_ARCHETYPE_PARAMETER_CONTRACT_V0_1_2026-12-30.md"
+      - ".github/workflows/character-face-contract.yml"
+  pull_request:
+    paths:
+      - "Design/Characters/**"
+      - "docs/PROCEDURAL_FACE_ARCHETYPE_PARAMETER_CONTRACT_V0_1_2026-12-30.md"
+      - ".github/workflows/character-face-contract.yml"
+  workflow_dispatch:
+
+jobs:
+  face-contract:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Install schema validator
+        run: python -m pip install -r Design/Characters/requirements.txt
+      - name: Compile validator and tests
+        run: python -m compileall -q Design/Characters
+      - name: Validate candidate schema
+        run: python -c "import json; from jsonschema import Draft202012Validator; s=json.load(open('Design/Characters/procedural_face_candidate.schema.json', encoding='utf-8')); Draft202012Validator.check_schema(s); print('Procedural face schema: PASS')"
+      - name: Run candidate manifest tests
+        run: python -m unittest discover -s Design/Characters -p "test_validate_procedural_face_candidate.py" -v
