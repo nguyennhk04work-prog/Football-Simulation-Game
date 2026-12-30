@@ -80,6 +80,16 @@ void testInvalidObservationsAreRejected() {
     throws([&] { memory.update(0.5, {}); }, "non-monotonic update time is rejected");
 }
 
+void testEntityObservationTimeCannotRegress() {
+    PerceptionMemory memory;
+    memory.update(2.0, {{5U, 0U, {2.0, 0.0}, {}, 2.0, 1.0}});
+    throws([&] {
+        memory.update(3.0, {{5U, 0U, {1.0, 0.0}, {}, 1.5, 1.0}});
+    }, "older observation cannot overwrite a newer belief");
+    near(memory.find(5U)->estimatedPosition.x, 2.0,
+         "rejected stale observation leaves prior belief unchanged");
+}
+
 void testInvalidConfigurationIsRejected() {
     throws([] { PerceptionMemory memory({0.0, 0.0, 0.0}); },
            "zero memory window is rejected");
@@ -96,6 +106,7 @@ int main() {
     testExpiredBeliefIsRemoved();
     testInputOrderDoesNotAffectBeliefOrder();
     testInvalidObservationsAreRejected();
+    testEntityObservationTimeCannotRegress();
     testInvalidConfigurationIsRejected();
     if (failures != 0) {
         std::cerr << failures << " test assertion(s) failed\n";
