@@ -1,4 +1,5 @@
 #include "FootballSimCore/BallMotion.h"
+#include "FootballSimCore/BallSurfaceConfig.h"
 
 #include <cmath>
 #include <exception>
@@ -33,6 +34,33 @@ void expectThrows(Callable&& callable, std::string_view message) {
     } catch (const std::exception&) {
         // Expected invalid-input rejection.
     }
+}
+
+void testSharedBallSurfaceAdaptersKeepModelSpecificSemantics() {
+    const footballsim::BallSurfaceConfig surface{0.42, 0.83, 1.7, 0.26};
+    const auto motion = footballsim::makeBallMotionConfig(surface, 9.81, -0.25);
+    expectNear(motion.gravityAcceleration, 9.81,
+               "shared surface BallMotion adapter preserves gravity");
+    expectNear(motion.groundHeight, -0.25,
+               "shared surface BallMotion adapter preserves ground height");
+    expectNear(motion.restitution, 0.42,
+               "shared surface BallMotion adapter maps normal restitution");
+    expectNear(motion.groundTangentialRetention, 0.83,
+               "shared surface BallMotion adapter maps impact tangential retention");
+    expectNear(motion.rollingDeceleration, 1.7,
+               "shared surface BallMotion adapter maps rolling deceleration");
+
+    footballsim::WorldStepInput world{};
+    world.durationSeconds = 0.02;
+    world.restitution = 0.1;
+    world.frictionCoefficient = 0.9;
+    const auto adapted = footballsim::applyBallSurfaceConfig(world, surface);
+    expectNear(adapted.restitution, 0.42,
+               "shared surface WorldStep adapter maps normal restitution");
+    expectNear(adapted.frictionCoefficient, 0.26,
+               "shared surface WorldStep adapter maps dynamic friction coefficient");
+    expectNear(adapted.durationSeconds, world.durationSeconds,
+               "shared surface WorldStep adapter preserves unrelated step inputs");
 }
 
 void testFreeFlightUsesSemiImplicitEuler() {
@@ -288,6 +316,7 @@ void testInvalidInputsAreRejected() {
 }  // namespace
 
 int main() {
+    testSharedBallSurfaceAdaptersKeepModelSpecificSemantics();
     testFreeFlightUsesSemiImplicitEuler();
     testConstantAccelerationUsesKinematicEquation();
     testConstantAccelerationIsPartitionInvariant();
