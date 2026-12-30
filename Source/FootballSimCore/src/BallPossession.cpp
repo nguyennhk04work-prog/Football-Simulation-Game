@@ -16,7 +16,19 @@ namespace {
 
 }  // namespace
 
-BallPossessionResult updateBallPossession(const BallPossessionInput& input) {
+namespace {
+
+struct BallPossessionView {
+    const BallPossessionState& state;
+    const Vec3& ballPosition;
+    const Vec3& ballVelocity;
+    const std::vector<BallControlPlayer>& players;
+    const BallPossessionConfig& config;
+    double simulationTimeSeconds;
+    bool releaseRequested;
+};
+
+BallPossessionResult updateBallPossessionView(const BallPossessionView& input) {
     const auto& config = input.config;
     if (!input.ballPosition.isFinite() || !input.ballVelocity.isFinite() ||
         !std::isfinite(config.acquisitionRadius) || config.acquisitionRadius <= 0.0 ||
@@ -122,6 +134,25 @@ BallPossessionResult updateBallPossession(const BallPossessionInput& input) {
     }
 
     return result;
+}
+
+BallPossessionResult updateBallPossession(const BallPossessionInput& input) {
+    return updateBallPossession(
+        input.state, input.ballPosition, input.ballVelocity, input.players,
+        input.config, input.simulationTimeSeconds, input.releaseRequested);
+}
+
+BallPossessionResult updateBallPossession(
+    const BallPossessionState& state,
+    const Vec3& ballPosition,
+    const Vec3& ballVelocity,
+    const std::vector<BallControlPlayer>& players,
+    const BallPossessionConfig& config,
+    double simulationTimeSeconds,
+    bool releaseRequested) {
+    return updateBallPossessionView({
+        state, ballPosition, ballVelocity, players, config,
+        simulationTimeSeconds, releaseRequested});
 }
 
 }  // namespace footballsim
