@@ -9597,7 +9597,7 @@ After §319 was committed to main at f4d0cd425ed9335fdc3af7157819402b12b8bbfa an
 ### 351.3 Integration and remaining owner decision
 - The only open PR at this handoff point is #289, the Core-to-Unreal coordinate convention proposal. PR #287 was closed as superseded and did not approve the proposal. Earlier PR #276 was closed as superseded; its closure did not approve the proposal.
 - It proposes Core X/Y/Z → Unreal X/Y/Z identity mapping, a provisional metre-to-centimetre scale, caller-supplied origin and heading-to-yaw conversion.
-- The document explicitly distinguishes code evidence from assumptions and requires owner sign-off for Core units, axis meaning, identity basis, pitch-centred origin and yaw sign after UE verification.
+- The document explicitly distinguishes code evidence from assumptions and requires owner sign-off for Core units, axis meaning, identity basis, pitch-centred origin and a provisional same-sign yaw rule. After approval, Gate A authorizes only narrow UE coordinate verification; Gate B validates actual Unreal basis/yaw behavior before gameplay integration.
 - Gate A IR-05 remains PARTIAL until this proposal is approved. UE 5.9 remains HOLD; no UE build, editor, Play or runtime work is authorized.
 
 ### 351.4 Five-workstream next steps
