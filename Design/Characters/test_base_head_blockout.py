@@ -30,7 +30,7 @@ class BaseHeadBlockoutMeshTests(unittest.TestCase):
         repeated_vertices, repeated_faces = build_integrated_face_surface_mesh()
         self.assertEqual(vertices, repeated_vertices)
         self.assertEqual(faces, repeated_faces)
-        self.assertEqual(len(faces), (37 - 1) * 64 + 2 * 64)
+        self.assertEqual(len(faces), ((37 - 1) + 2) * 64)
         self.assertTrue(all(
             all(__import__("math").isfinite(value) for value in vertex)
             for vertex in vertices
