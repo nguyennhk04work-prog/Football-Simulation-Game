@@ -14,6 +14,7 @@ add_library(football_sim_core
     Source/FootballSimCore/src/FootballDecision.cpp
     Source/FootballSimCore/src/FootballCommandAdapter.cpp
     Source/FootballSimCore/src/OnBallDecision.cpp
+    Source/FootballSimCore/src/TeamCoordination.cpp
     Source/FootballSimCore/src/BallMotion.cpp
     Source/FootballSimCore/src/Collision.cpp
     Source/FootballSimCore/src/AcceleratedCapsuleCCD.cpp
@@ -77,6 +78,17 @@ target_compile_options(football_decision_tests PRIVATE
 add_test(NAME football_decision_tests COMMAND football_decision_tests)
 
 
+
+
+add_executable(team_coordination_tests
+    Tests/FootballSimCore/TeamCoordinationTests.cpp
+)
+target_link_libraries(team_coordination_tests PRIVATE football_sim_core)
+target_compile_options(team_coordination_tests PRIVATE
+    $<$<CXX_COMPILER_ID:GNU,Clang>:-Wall;-Wextra;-Wpedantic;-Werror>
+    $<$<CXX_COMPILER_ID:MSVC>:/W4;/WX>
+)
+add_test(NAME team_coordination_tests COMMAND team_coordination_tests)
 
 add_executable(on_ball_decision_tests
     Tests/FootballSimCore/OnBallDecisionTests.cpp
