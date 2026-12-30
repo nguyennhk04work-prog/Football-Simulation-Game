@@ -9684,3 +9684,12 @@ After §319 was committed to main at f4d0cd425ed9335fdc3af7157819402b12b8bbfa an
 - PR #295 was based on a pre-#293/#294 main commit and remains stale; its work is being carried forward on a branch created from the current main. The replacement PR must pass exact-head validation before merge; close #295 as superseded only after the replacement is verified.
 - Next design-to-code gates: pause state machine and mode authority matrix; settings schema/scope/apply/migration contracts; tactical command lifecycle and set-piece snapshot; assignment eligibility/fallback after roster lifecycle; multi-phase AI scenarios with behavior-specific metrics.
 - No numeric tactical presets, settings defaults, difficulty values, physics or competitive-balance changes are authorized. Career remains DEFERRED. Unreal Engine 5.9 remains HOLD.
+
+
+## 356. AI multi-phase scenario acceptance baseline (2026-12-30)
+
+- Added `docs/AI_MULTI_PHASE_SCENARIO_ACCEPTANCE_MATRIX_V0_1_2026-12-30.md` to map workbook V2.2 behavior anchors to measurable multi-phase AI outcomes and current implementation gaps.
+- Current AI code emits Support/Pass/Press/Cover/Recover candidates, OnBallDecision emits Carry/Shoot only for confirmed possession, and TeamCoordination emits bounded coordination signals. Existing 22-agent tests do not yet prove coherent multi-phase football behavior.
+- Next AI milestone: deterministic observation-frame harness across build-up, on-ball choice, turnover, defensive recovery and human-owned actor modes; report phase-specific outcomes and negative cases, then require human football review.
+- Set-piece/restart scenarios remain blocked on referee/restart and roster-availability lifecycle. Do not fabricate these in MatchRuntime.
+- No difficulty values, DDA, gameplay defaults or hidden-information access are authorized. UE 5.9 remains HOLD.
