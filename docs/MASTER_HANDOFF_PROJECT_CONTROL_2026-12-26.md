@@ -8980,3 +8980,52 @@ After §319 was committed to main at f4d0cd425ed9335fdc3af7157819402b12b8bbfa an
 - PR #223 post-merge artwork workflow `52698472773` completed successfully.
 - Mainline Master Handoff is updated through §334; this section must be fetched back and verified after commit.
 - No change to Unreal HOLD or Career DEFERRED.
+
+
+## 335. SS06–SS26 season scope, family motif vectors and next implementation wave (2026-12-30)
+
+### 335.1 Season Card historical evidence reconciliation
+
+- Reviewed the original Season Card PR #213 discussion and the merged register. The earlier GitHub record explicitly approved all past/current/future catalogue editions as product scope, with SS 26/27 as the initial reference season. It also recorded paired annual design exploration for SS 26/27 vs SS 27/28, plus a limited SS 28/29 concept exploration for Season Core/TOTS.
+- The earlier PR #213 comments/register did **not** explicitly enumerate an SS06–SS26 season range. The 21-slot range below is therefore recorded as the Project Owner's new clarification on 2026-12-30, not retroactively attributed to the earlier PR.
+- PR #230, `feat(season-card): register season-scoped families SS06 to SS26`, merged at `5ade57ed106ad63ff99f6e3fd3ce8e8e8fb2404a`. Exact-head Card Seasons workflow `52699813800` passed, including the SS06–SS26 register validator and tests. Post-merge artwork workflow `52700071440` passed.
+- Machine-readable register: `Design/SeasonCards/season_edition_register_ss06_ss26.json`. It records 21 canonical slots, SS06 = 2006/07 through SS26 = 2026/27. Exact date boundaries are deliberately NOT_REGISTERED; do not invent universal season dates.
+- Season-scoped families: `CARD_SS`, `CARD_TOTS`, `CARD_POTM`, `CARD_UCL`, `CARD_UEL`, `CARD_UECL`, `CARD_CLUB` when a specific club season is represented, and `MGR_SS`.
+- Safeguards: UECL campaign applicability starts SS21 (2021/22), not SS06; UEFA Europa League naming must not be retroactively applied to earlier UEFA Cup campaigns; TOTS/POTM and club/manager season slots require campaign/award/tenure evidence before real cards are issued.
+- Year-based `CARD_TOTY`, campaign/window-based `CARD_NT` and event-based `CARD_EVT` have optional season links only when source records explicitly define them. `CARD_EURO`, `CARD_WC`, `CARD_COPA` remain tournament-edition families. `CARD_IC`, `CARD_LEG`, `CARD_ICON` remain career/historical-period families.
+
+### 335.2 Season Card design — family-specific annual motif vectors
+
+- PR #232 merged at `8f1fd590fc899ce9b435c867e25b715be13c3f9d`.
+- Replaced the repeated generic internal guide lines in `Design/SeasonCards/annual_silhouette_comparison_ss2627_ss2728.svg` with nine family-specific motif systems, paired across SS 26/27 and SS 27/28. The outer card contours remain non-rectangular.
+- Exact-head workflow `52700172408` passed. Inspected steps confirm silhouette validation, SS06–SS26 register validation/tests, procedural face validation and artwork validator tests all passed.
+- Structural validator now checks 18 family/edition groups, nine distinct family tags, two annual editions per family and differing internal motif geometry. This is still an editable design candidate board; safe-area overlays, full/tile/thumbnail visual review, localization and final art approval remain open.
+
+### 335.3 Character Visual Production — base anatomy contract
+
+- Added `docs/BASE_FACE_ANATOMY_AND_MORPH_TARGET_COMPATIBILITY_V0_1_2026-12-30.md` in commit `9b946a03635caec9bfb81f89b0c650fe8baa7426`.
+- Defines artist-authored neutral base-head requirements, orbital/mouth/nose/jaw/ear/neck edge-flow zones, landmark semantics, identity-shape vs expression-control separation, compatibility combinations and rejection criteria.
+- PR #233 integrated this contract into the existing face production pipeline and merged at `4fc32c3019dd27a0ea60a87866c042c8125d7d49`; exact-head artwork validator workflow `52700334520` passed.
+- No actual base sculpt, mesh, morph target set or production face is approved. Next evidence artifact is an artist-authored neutral base-head blockout with frontal/three-quarter/profile views, topology-flow overlay and landmark annotation. Unreal remains HOLD.
+
+### 335.4 Football AI & Difficulty — belief freshness in decision candidates
+
+- PR #231 stale-base branch was superseded after its exact-head C++ workflow `52700247910` passed GCC, Clang and MSVC.
+- Current-mainline replacement PR #237 head `ebbb365a172e5adcba50a530e709fae371efae5e` propagates `targetBeliefAgeSeconds` into pass/press/cover candidates and validates decision time against observation timestamps. Confidence remains unchanged; no uncalibrated age penalty is applied.
+- Exact-head C++ workflow `52701028818` was queued/in progress at this check. Do not merge until GCC/Clang/MSVC all pass and mergeability is clean.
+- AI candidate generation remains incomplete. Next steps: calibrated freshness-aware risk/decision policy, Carry/Shoot candidates, legal MatchPlayerCommand translation upstream of MatchRuntime, bounded coordination and AI-vs-AI/user-controlled-player scenario harnesses.
+
+### 335.5 Simulation Core & Performance — accelerated capsule CCD
+
+- PR #229 diagnostic benchmark merged at `cdcd5083741a1c1d6c742a40cfd1345f0d4018fd`; exact-head C++ workflow `52699612649` passed GCC, Clang and MSVC.
+- GCC Release job `163095556375` measured the 22-query accelerated capsule CCD workload at 244 scalar/array allocations, 7,440 bytes and 27,660.1 ns median per operation. This is a single GitHub Actions runner diagnostic, not a universal hardware benchmark or a whole-match performance claim.
+- Post-merge C++ workflow `52700783016`: GCC and Clang passed; MSVC was still in progress at this check.
+- PR #234's first workspace attempt exposed incomplete identifier replacements in GCC/Clang compilation and was closed as superseded. Current-mainline PR #236 head `effa3250c5c67b2100a94ffd7cfdcc6d4aff59e6` adds caller-owned reusable root/partition buffers, a source-compatible convenience overload, repeated-use correctness tests and a benchmark comparison.
+- Exact-head C++ workflow `52700963300` was in progress at this check. No allocation reduction or speedup is claimed until the measured reused-workspace output is available and all three compilers pass.
+
+### 335.6 Integration state
+
+- PR #227 and #228 were closed as stale-base replacements; PR #230 and #231 were likewise superseded by current-mainline branches. PR #229, #230, #232 and #233 are merged.
+- Current active implementation PRs at this check: #236 (reusable accelerated CCD workspace) and #237 (AI belief freshness). Other exact-head CI results are tracked above.
+- Main Master Handoff is updated through §335; fetch-back verification is required after this commit.
+- Unreal Engine remains absolute HOLD; Career remains DEFERRED.
