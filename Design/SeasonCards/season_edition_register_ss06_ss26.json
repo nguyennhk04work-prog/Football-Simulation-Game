@@ -356,5 +356,1141 @@
     "boundaryPolicy": "The SS display range does not invent universal start/end dates. Register exact boundaries per season and relevant competition/country timezone policy when authoritative data is available.",
     "immutableHistory": "Issued historical card variants and frozen season-profile snapshots must not be silently rewritten.",
     "visualPolicy": "Every family/year edition requires its own structural or graphic motif difference; palette/year text alone is insufficient."
-  }
+  },
+  "seasonFamilyApplicability": [
+    {
+      "seasonId": "SS_2006_2007",
+      "displayCode": "SS06",
+      "familySlots": [
+        {
+          "familyCode": "CARD_SS",
+          "catalogueApplicability": "CATALOGUE_SLOT_REQUIRES_SOURCE_EVIDENCE",
+          "realWorldIssuanceStatus": "NOT_VERIFIED",
+          "note": "A catalogue slot exists; real campaign, award, profile and release evidence remain unverified."
+        },
+        {
+          "familyCode": "CARD_TOTS",
+          "catalogueApplicability": "CATALOGUE_SLOT_REQUIRES_SOURCE_EVIDENCE",
+          "realWorldIssuanceStatus": "NOT_VERIFIED",
+          "note": "A catalogue slot exists; real campaign, award, profile and release evidence remain unverified."
+        },
+        {
+          "familyCode": "CARD_POTM",
+          "catalogueApplicability": "CATALOGUE_SLOT_REQUIRES_SOURCE_EVIDENCE",
+          "realWorldIssuanceStatus": "NOT_VERIFIED",
+          "note": "A catalogue slot exists; real campaign, award, profile and release evidence remain unverified."
+        },
+        {
+          "familyCode": "CARD_UCL",
+          "catalogueApplicability": "CATALOGUE_SLOT_REQUIRES_SOURCE_EVIDENCE",
+          "realWorldIssuanceStatus": "NOT_VERIFIED",
+          "note": "A catalogue slot exists; real campaign, award, profile and release evidence remain unverified."
+        },
+        {
+          "familyCode": "CARD_UEL",
+          "catalogueApplicability": "PREDECESSOR_UEFA_CUP_REQUIRES_HISTORICAL_ALIAS",
+          "realWorldIssuanceStatus": "NOT_VERIFIED",
+          "note": "This predates the UEFA Europa League identity; UEFA Cup lineage requires explicit historical alias and evidence."
+        },
+        {
+          "familyCode": "CARD_UECL",
+          "catalogueApplicability": "NOT_APPLICABLE_COMPETITION_NOT_EXISTED",
+          "realWorldIssuanceStatus": "NOT_VERIFIED",
+          "note": "UEFA Conference League did not exist in this season; do not issue a UECL campaign card."
+        },
+        {
+          "familyCode": "CARD_CLUB",
+          "catalogueApplicability": "CONDITIONAL_CLUB_PERIOD_SLOT_REQUIRES_EVIDENCE",
+          "realWorldIssuanceStatus": "NOT_VERIFIED",
+          "note": "Only create a card when a specific club and historically accurate club-season period are sourced."
+        },
+        {
+          "familyCode": "MGR_SS",
+          "catalogueApplicability": "CATALOGUE_SLOT_REQUIRES_SOURCE_EVIDENCE",
+          "realWorldIssuanceStatus": "NOT_VERIFIED",
+          "note": "A catalogue slot exists; real campaign, award, profile and release evidence remain unverified."
+        }
+      ]
+    },
+    {
+      "seasonId": "SS_2007_2008",
+      "displayCode": "SS07",
+      "familySlots": [
+        {
+          "familyCode": "CARD_SS",
+          "catalogueApplicability": "CATALOGUE_SLOT_REQUIRES_SOURCE_EVIDENCE",
+          "realWorldIssuanceStatus": "NOT_VERIFIED",
+          "note": "A catalogue slot exists; real campaign, award, profile and release evidence remain unverified."
+        },
+        {
+          "familyCode": "CARD_TOTS",
+          "catalogueApplicability": "CATALOGUE_SLOT_REQUIRES_SOURCE_EVIDENCE",
+          "realWorldIssuanceStatus": "NOT_VERIFIED",
+          "note": "A catalogue slot exists; real campaign, award, profile and release evidence remain unverified."
+        },
+        {
+          "familyCode": "CARD_POTM",
+          "catalogueApplicability": "CATALOGUE_SLOT_REQUIRES_SOURCE_EVIDENCE",
+          "realWorldIssuanceStatus": "NOT_VERIFIED",
+          "note": "A catalogue slot exists; real campaign, award, profile and release evidence remain unverified."
+        },
+        {
+          "familyCode": "CARD_UCL",
+          "catalogueApplicability": "CATALOGUE_SLOT_REQUIRES_SOURCE_EVIDENCE",
+          "realWorldIssuanceStatus": "NOT_VERIFIED",
+          "note": "A catalogue slot exists; real campaign, award, profile and release evidence remain unverified."
+        },
+        {
+          "familyCode": "CARD_UEL",
+          "catalogueApplicability": "PREDECESSOR_UEFA_CUP_REQUIRES_HISTORICAL_ALIAS",
+          "realWorldIssuanceStatus": "NOT_VERIFIED",
+          "note": "This predates the UEFA Europa League identity; UEFA Cup lineage requires explicit historical alias and evidence."
+        },
+        {
+          "familyCode": "CARD_UECL",
+          "catalogueApplicability": "NOT_APPLICABLE_COMPETITION_NOT_EXISTED",
+          "realWorldIssuanceStatus": "NOT_VERIFIED",
+          "note": "UEFA Conference League did not exist in this season; do not issue a UECL campaign card."
+        },
+        {
+          "familyCode": "CARD_CLUB",
+          "catalogueApplicability": "CONDITIONAL_CLUB_PERIOD_SLOT_REQUIRES_EVIDENCE",
+          "realWorldIssuanceStatus": "NOT_VERIFIED",
+          "note": "Only create a card when a specific club and historically accurate club-season period are sourced."
+        },
+        {
+          "familyCode": "MGR_SS",
+          "catalogueApplicability": "CATALOGUE_SLOT_REQUIRES_SOURCE_EVIDENCE",
+          "realWorldIssuanceStatus": "NOT_VERIFIED",
+          "note": "A catalogue slot exists; real campaign, award, profile and release evidence remain unverified."
+        }
+      ]
+    },
+    {
+      "seasonId": "SS_2008_2009",
+      "displayCode": "SS08",
+      "familySlots": [
+        {
+          "familyCode": "CARD_SS",
+          "catalogueApplicability": "CATALOGUE_SLOT_REQUIRES_SOURCE_EVIDENCE",
+          "realWorldIssuanceStatus": "NOT_VERIFIED",
+          "note": "A catalogue slot exists; real campaign, award, profile and release evidence remain unverified."
+        },
+        {
+          "familyCode": "CARD_TOTS",
+          "catalogueApplicability": "CATALOGUE_SLOT_REQUIRES_SOURCE_EVIDENCE",
+          "realWorldIssuanceStatus": "NOT_VERIFIED",
+          "note": "A catalogue slot exists; real campaign, award, profile and release evidence remain unverified."
+        },
+        {
+          "familyCode": "CARD_POTM",
+          "catalogueApplicability": "CATALOGUE_SLOT_REQUIRES_SOURCE_EVIDENCE",
+          "realWorldIssuanceStatus": "NOT_VERIFIED",
+          "note": "A catalogue slot exists; real campaign, award, profile and release evidence remain unverified."
+        },
+        {
+          "familyCode": "CARD_UCL",
+          "catalogueApplicability": "CATALOGUE_SLOT_REQUIRES_SOURCE_EVIDENCE",
+          "realWorldIssuanceStatus": "NOT_VERIFIED",
+          "note": "A catalogue slot exists; real campaign, award, profile and release evidence remain unverified."
+        },
+        {
+          "familyCode": "CARD_UEL",
+          "catalogueApplicability": "PREDECESSOR_UEFA_CUP_REQUIRES_HISTORICAL_ALIAS",
+          "realWorldIssuanceStatus": "NOT_VERIFIED",
+          "note": "This predates the UEFA Europa League identity; UEFA Cup lineage requires explicit historical alias and evidence."
+        },
+        {
+          "familyCode": "CARD_UECL",
+          "catalogueApplicability": "NOT_APPLICABLE_COMPETITION_NOT_EXISTED",
+          "realWorldIssuanceStatus": "NOT_VERIFIED",
+          "note": "UEFA Conference League did not exist in this season; do not issue a UECL campaign card."
+        },
+        {
+          "familyCode": "CARD_CLUB",
+          "catalogueApplicability": "CONDITIONAL_CLUB_PERIOD_SLOT_REQUIRES_EVIDENCE",
+          "realWorldIssuanceStatus": "NOT_VERIFIED",
+          "note": "Only create a card when a specific club and historically accurate club-season period are sourced."
+        },
+        {
+          "familyCode": "MGR_SS",
+          "catalogueApplicability": "CATALOGUE_SLOT_REQUIRES_SOURCE_EVIDENCE",
+          "realWorldIssuanceStatus": "NOT_VERIFIED",
+          "note": "A catalogue slot exists; real campaign, award, profile and release evidence remain unverified."
+        }
+      ]
+    },
+    {
+      "seasonId": "SS_2009_2010",
+      "displayCode": "SS09",
+      "familySlots": [
+        {
+          "familyCode": "CARD_SS",
+          "catalogueApplicability": "CATALOGUE_SLOT_REQUIRES_SOURCE_EVIDENCE",
+          "realWorldIssuanceStatus": "NOT_VERIFIED",
+          "note": "A catalogue slot exists; real campaign, award, profile and release evidence remain unverified."
+        },
+        {
+          "familyCode": "CARD_TOTS",
+          "catalogueApplicability": "CATALOGUE_SLOT_REQUIRES_SOURCE_EVIDENCE",
+          "realWorldIssuanceStatus": "NOT_VERIFIED",
+          "note": "A catalogue slot exists; real campaign, award, profile and release evidence remain unverified."
+        },
+        {
+          "familyCode": "CARD_POTM",
+          "catalogueApplicability": "CATALOGUE_SLOT_REQUIRES_SOURCE_EVIDENCE",
+          "realWorldIssuanceStatus": "NOT_VERIFIED",
+          "note": "A catalogue slot exists; real campaign, award, profile and release evidence remain unverified."
+        },
+        {
+          "familyCode": "CARD_UCL",
+          "catalogueApplicability": "CATALOGUE_SLOT_REQUIRES_SOURCE_EVIDENCE",
+          "realWorldIssuanceStatus": "NOT_VERIFIED",
+          "note": "A catalogue slot exists; real campaign, award, profile and release evidence remain unverified."
+        },
+        {
+          "familyCode": "CARD_UEL",
+          "catalogueApplicability": "CATALOGUE_SLOT_REQUIRES_SOURCE_EVIDENCE",
+          "realWorldIssuanceStatus": "NOT_VERIFIED",
+          "note": "A catalogue slot exists; real campaign, award, profile and release evidence remain unverified."
+        },
+        {
+          "familyCode": "CARD_UECL",
+          "catalogueApplicability": "NOT_APPLICABLE_COMPETITION_NOT_EXISTED",
+          "realWorldIssuanceStatus": "NOT_VERIFIED",
+          "note": "UEFA Conference League did not exist in this season; do not issue a UECL campaign card."
+        },
+        {
+          "familyCode": "CARD_CLUB",
+          "catalogueApplicability": "CONDITIONAL_CLUB_PERIOD_SLOT_REQUIRES_EVIDENCE",
+          "realWorldIssuanceStatus": "NOT_VERIFIED",
+          "note": "Only create a card when a specific club and historically accurate club-season period are sourced."
+        },
+        {
+          "familyCode": "MGR_SS",
+          "catalogueApplicability": "CATALOGUE_SLOT_REQUIRES_SOURCE_EVIDENCE",
+          "realWorldIssuanceStatus": "NOT_VERIFIED",
+          "note": "A catalogue slot exists; real campaign, award, profile and release evidence remain unverified."
+        }
+      ]
+    },
+    {
+      "seasonId": "SS_2010_2011",
+      "displayCode": "SS10",
+      "familySlots": [
+        {
+          "familyCode": "CARD_SS",
+          "catalogueApplicability": "CATALOGUE_SLOT_REQUIRES_SOURCE_EVIDENCE",
+          "realWorldIssuanceStatus": "NOT_VERIFIED",
+          "note": "A catalogue slot exists; real campaign, award, profile and release evidence remain unverified."
+        },
+        {
+          "familyCode": "CARD_TOTS",
+          "catalogueApplicability": "CATALOGUE_SLOT_REQUIRES_SOURCE_EVIDENCE",
+          "realWorldIssuanceStatus": "NOT_VERIFIED",
+          "note": "A catalogue slot exists; real campaign, award, profile and release evidence remain unverified."
+        },
+        {
+          "familyCode": "CARD_POTM",
+          "catalogueApplicability": "CATALOGUE_SLOT_REQUIRES_SOURCE_EVIDENCE",
+          "realWorldIssuanceStatus": "NOT_VERIFIED",
+          "note": "A catalogue slot exists; real campaign, award, profile and release evidence remain unverified."
+        },
+        {
+          "familyCode": "CARD_UCL",
+          "catalogueApplicability": "CATALOGUE_SLOT_REQUIRES_SOURCE_EVIDENCE",
+          "realWorldIssuanceStatus": "NOT_VERIFIED",
+          "note": "A catalogue slot exists; real campaign, award, profile and release evidence remain unverified."
+        },
+        {
+          "familyCode": "CARD_UEL",
+          "catalogueApplicability": "CATALOGUE_SLOT_REQUIRES_SOURCE_EVIDENCE",
+          "realWorldIssuanceStatus": "NOT_VERIFIED",
+          "note": "A catalogue slot exists; real campaign, award, profile and release evidence remain unverified."
+        },
+        {
+          "familyCode": "CARD_UECL",
+          "catalogueApplicability": "NOT_APPLICABLE_COMPETITION_NOT_EXISTED",
+          "realWorldIssuanceStatus": "NOT_VERIFIED",
+          "note": "UEFA Conference League did not exist in this season; do not issue a UECL campaign card."
+        },
+        {
+          "familyCode": "CARD_CLUB",
+          "catalogueApplicability": "CONDITIONAL_CLUB_PERIOD_SLOT_REQUIRES_EVIDENCE",
+          "realWorldIssuanceStatus": "NOT_VERIFIED",
+          "note": "Only create a card when a specific club and historically accurate club-season period are sourced."
+        },
+        {
+          "familyCode": "MGR_SS",
+          "catalogueApplicability": "CATALOGUE_SLOT_REQUIRES_SOURCE_EVIDENCE",
+          "realWorldIssuanceStatus": "NOT_VERIFIED",
+          "note": "A catalogue slot exists; real campaign, award, profile and release evidence remain unverified."
+        }
+      ]
+    },
+    {
+      "seasonId": "SS_2011_2012",
+      "displayCode": "SS11",
+      "familySlots": [
+        {
+          "familyCode": "CARD_SS",
+          "catalogueApplicability": "CATALOGUE_SLOT_REQUIRES_SOURCE_EVIDENCE",
+          "realWorldIssuanceStatus": "NOT_VERIFIED",
+          "note": "A catalogue slot exists; real campaign, award, profile and release evidence remain unverified."
+        },
+        {
+          "familyCode": "CARD_TOTS",
+          "catalogueApplicability": "CATALOGUE_SLOT_REQUIRES_SOURCE_EVIDENCE",
+          "realWorldIssuanceStatus": "NOT_VERIFIED",
+          "note": "A catalogue slot exists; real campaign, award, profile and release evidence remain unverified."
+        },
+        {
+          "familyCode": "CARD_POTM",
+          "catalogueApplicability": "CATALOGUE_SLOT_REQUIRES_SOURCE_EVIDENCE",
+          "realWorldIssuanceStatus": "NOT_VERIFIED",
+          "note": "A catalogue slot exists; real campaign, award, profile and release evidence remain unverified."
+        },
+        {
+          "familyCode": "CARD_UCL",
+          "catalogueApplicability": "CATALOGUE_SLOT_REQUIRES_SOURCE_EVIDENCE",
+          "realWorldIssuanceStatus": "NOT_VERIFIED",
+          "note": "A catalogue slot exists; real campaign, award, profile and release evidence remain unverified."
+        },
+        {
+          "familyCode": "CARD_UEL",
+          "catalogueApplicability": "CATALOGUE_SLOT_REQUIRES_SOURCE_EVIDENCE",
+          "realWorldIssuanceStatus": "NOT_VERIFIED",
+          "note": "A catalogue slot exists; real campaign, award, profile and release evidence remain unverified."
+        },
+        {
+          "familyCode": "CARD_UECL",
+          "catalogueApplicability": "NOT_APPLICABLE_COMPETITION_NOT_EXISTED",
+          "realWorldIssuanceStatus": "NOT_VERIFIED",
+          "note": "UEFA Conference League did not exist in this season; do not issue a UECL campaign card."
+        },
+        {
+          "familyCode": "CARD_CLUB",
+          "catalogueApplicability": "CONDITIONAL_CLUB_PERIOD_SLOT_REQUIRES_EVIDENCE",
+          "realWorldIssuanceStatus": "NOT_VERIFIED",
+          "note": "Only create a card when a specific club and historically accurate club-season period are sourced."
+        },
+        {
+          "familyCode": "MGR_SS",
+          "catalogueApplicability": "CATALOGUE_SLOT_REQUIRES_SOURCE_EVIDENCE",
+          "realWorldIssuanceStatus": "NOT_VERIFIED",
+          "note": "A catalogue slot exists; real campaign, award, profile and release evidence remain unverified."
+        }
+      ]
+    },
+    {
+      "seasonId": "SS_2012_2013",
+      "displayCode": "SS12",
+      "familySlots": [
+        {
+          "familyCode": "CARD_SS",
+          "catalogueApplicability": "CATALOGUE_SLOT_REQUIRES_SOURCE_EVIDENCE",
+          "realWorldIssuanceStatus": "NOT_VERIFIED",
+          "note": "A catalogue slot exists; real campaign, award, profile and release evidence remain unverified."
+        },
+        {
+          "familyCode": "CARD_TOTS",
+          "catalogueApplicability": "CATALOGUE_SLOT_REQUIRES_SOURCE_EVIDENCE",
+          "realWorldIssuanceStatus": "NOT_VERIFIED",
+          "note": "A catalogue slot exists; real campaign, award, profile and release evidence remain unverified."
+        },
+        {
+          "familyCode": "CARD_POTM",
+          "catalogueApplicability": "CATALOGUE_SLOT_REQUIRES_SOURCE_EVIDENCE",
+          "realWorldIssuanceStatus": "NOT_VERIFIED",
+          "note": "A catalogue slot exists; real campaign, award, profile and release evidence remain unverified."
+        },
+        {
+          "familyCode": "CARD_UCL",
+          "catalogueApplicability": "CATALOGUE_SLOT_REQUIRES_SOURCE_EVIDENCE",
+          "realWorldIssuanceStatus": "NOT_VERIFIED",
+          "note": "A catalogue slot exists; real campaign, award, profile and release evidence remain unverified."
+        },
+        {
+          "familyCode": "CARD_UEL",
+          "catalogueApplicability": "CATALOGUE_SLOT_REQUIRES_SOURCE_EVIDENCE",
+          "realWorldIssuanceStatus": "NOT_VERIFIED",
+          "note": "A catalogue slot exists; real campaign, award, profile and release evidence remain unverified."
+        },
+        {
+          "familyCode": "CARD_UECL",
+          "catalogueApplicability": "NOT_APPLICABLE_COMPETITION_NOT_EXISTED",
+          "realWorldIssuanceStatus": "NOT_VERIFIED",
+          "note": "UEFA Conference League did not exist in this season; do not issue a UECL campaign card."
+        },
+        {
+          "familyCode": "CARD_CLUB",
+          "catalogueApplicability": "CONDITIONAL_CLUB_PERIOD_SLOT_REQUIRES_EVIDENCE",
+          "realWorldIssuanceStatus": "NOT_VERIFIED",
+          "note": "Only create a card when a specific club and historically accurate club-season period are sourced."
+        },
+        {
+          "familyCode": "MGR_SS",
+          "catalogueApplicability": "CATALOGUE_SLOT_REQUIRES_SOURCE_EVIDENCE",
+          "realWorldIssuanceStatus": "NOT_VERIFIED",
+          "note": "A catalogue slot exists; real campaign, award, profile and release evidence remain unverified."
+        }
+      ]
+    },
+    {
+      "seasonId": "SS_2013_2014",
+      "displayCode": "SS13",
+      "familySlots": [
+        {
+          "familyCode": "CARD_SS",
+          "catalogueApplicability": "CATALOGUE_SLOT_REQUIRES_SOURCE_EVIDENCE",
+          "realWorldIssuanceStatus": "NOT_VERIFIED",
+          "note": "A catalogue slot exists; real campaign, award, profile and release evidence remain unverified."
+        },
+        {
+          "familyCode": "CARD_TOTS",
+          "catalogueApplicability": "CATALOGUE_SLOT_REQUIRES_SOURCE_EVIDENCE",
+          "realWorldIssuanceStatus": "NOT_VERIFIED",
+          "note": "A catalogue slot exists; real campaign, award, profile and release evidence remain unverified."
+        },
+        {
+          "familyCode": "CARD_POTM",
+          "catalogueApplicability": "CATALOGUE_SLOT_REQUIRES_SOURCE_EVIDENCE",
+          "realWorldIssuanceStatus": "NOT_VERIFIED",
+          "note": "A catalogue slot exists; real campaign, award, profile and release evidence remain unverified."
+        },
+        {
+          "familyCode": "CARD_UCL",
+          "catalogueApplicability": "CATALOGUE_SLOT_REQUIRES_SOURCE_EVIDENCE",
+          "realWorldIssuanceStatus": "NOT_VERIFIED",
+          "note": "A catalogue slot exists; real campaign, award, profile and release evidence remain unverified."
+        },
+        {
+          "familyCode": "CARD_UEL",
+          "catalogueApplicability": "CATALOGUE_SLOT_REQUIRES_SOURCE_EVIDENCE",
+          "realWorldIssuanceStatus": "NOT_VERIFIED",
+          "note": "A catalogue slot exists; real campaign, award, profile and release evidence remain unverified."
+        },
+        {
+          "familyCode": "CARD_UECL",
+          "catalogueApplicability": "NOT_APPLICABLE_COMPETITION_NOT_EXISTED",
+          "realWorldIssuanceStatus": "NOT_VERIFIED",
+          "note": "UEFA Conference League did not exist in this season; do not issue a UECL campaign card."
+        },
+        {
+          "familyCode": "CARD_CLUB",
+          "catalogueApplicability": "CONDITIONAL_CLUB_PERIOD_SLOT_REQUIRES_EVIDENCE",
+          "realWorldIssuanceStatus": "NOT_VERIFIED",
+          "note": "Only create a card when a specific club and historically accurate club-season period are sourced."
+        },
+        {
+          "familyCode": "MGR_SS",
+          "catalogueApplicability": "CATALOGUE_SLOT_REQUIRES_SOURCE_EVIDENCE",
+          "realWorldIssuanceStatus": "NOT_VERIFIED",
+          "note": "A catalogue slot exists; real campaign, award, profile and release evidence remain unverified."
+        }
+      ]
+    },
+    {
+      "seasonId": "SS_2014_2015",
+      "displayCode": "SS14",
+      "familySlots": [
+        {
+          "familyCode": "CARD_SS",
+          "catalogueApplicability": "CATALOGUE_SLOT_REQUIRES_SOURCE_EVIDENCE",
+          "realWorldIssuanceStatus": "NOT_VERIFIED",
+          "note": "A catalogue slot exists; real campaign, award, profile and release evidence remain unverified."
+        },
+        {
+          "familyCode": "CARD_TOTS",
+          "catalogueApplicability": "CATALOGUE_SLOT_REQUIRES_SOURCE_EVIDENCE",
+          "realWorldIssuanceStatus": "NOT_VERIFIED",
+          "note": "A catalogue slot exists; real campaign, award, profile and release evidence remain unverified."
+        },
+        {
+          "familyCode": "CARD_POTM",
+          "catalogueApplicability": "CATALOGUE_SLOT_REQUIRES_SOURCE_EVIDENCE",
+          "realWorldIssuanceStatus": "NOT_VERIFIED",
+          "note": "A catalogue slot exists; real campaign, award, profile and release evidence remain unverified."
+        },
+        {
+          "familyCode": "CARD_UCL",
+          "catalogueApplicability": "CATALOGUE_SLOT_REQUIRES_SOURCE_EVIDENCE",
+          "realWorldIssuanceStatus": "NOT_VERIFIED",
+          "note": "A catalogue slot exists; real campaign, award, profile and release evidence remain unverified."
+        },
+        {
+          "familyCode": "CARD_UEL",
+          "catalogueApplicability": "CATALOGUE_SLOT_REQUIRES_SOURCE_EVIDENCE",
+          "realWorldIssuanceStatus": "NOT_VERIFIED",
+          "note": "A catalogue slot exists; real campaign, award, profile and release evidence remain unverified."
+        },
+        {
+          "familyCode": "CARD_UECL",
+          "catalogueApplicability": "NOT_APPLICABLE_COMPETITION_NOT_EXISTED",
+          "realWorldIssuanceStatus": "NOT_VERIFIED",
+          "note": "UEFA Conference League did not exist in this season; do not issue a UECL campaign card."
+        },
+        {
+          "familyCode": "CARD_CLUB",
+          "catalogueApplicability": "CONDITIONAL_CLUB_PERIOD_SLOT_REQUIRES_EVIDENCE",
+          "realWorldIssuanceStatus": "NOT_VERIFIED",
+          "note": "Only create a card when a specific club and historically accurate club-season period are sourced."
+        },
+        {
+          "familyCode": "MGR_SS",
+          "catalogueApplicability": "CATALOGUE_SLOT_REQUIRES_SOURCE_EVIDENCE",
+          "realWorldIssuanceStatus": "NOT_VERIFIED",
+          "note": "A catalogue slot exists; real campaign, award, profile and release evidence remain unverified."
+        }
+      ]
+    },
+    {
+      "seasonId": "SS_2015_2016",
+      "displayCode": "SS15",
+      "familySlots": [
+        {
+          "familyCode": "CARD_SS",
+          "catalogueApplicability": "CATALOGUE_SLOT_REQUIRES_SOURCE_EVIDENCE",
+          "realWorldIssuanceStatus": "NOT_VERIFIED",
+          "note": "A catalogue slot exists; real campaign, award, profile and release evidence remain unverified."
+        },
+        {
+          "familyCode": "CARD_TOTS",
+          "catalogueApplicability": "CATALOGUE_SLOT_REQUIRES_SOURCE_EVIDENCE",
+          "realWorldIssuanceStatus": "NOT_VERIFIED",
+          "note": "A catalogue slot exists; real campaign, award, profile and release evidence remain unverified."
+        },
+        {
+          "familyCode": "CARD_POTM",
+          "catalogueApplicability": "CATALOGUE_SLOT_REQUIRES_SOURCE_EVIDENCE",
+          "realWorldIssuanceStatus": "NOT_VERIFIED",
+          "note": "A catalogue slot exists; real campaign, award, profile and release evidence remain unverified."
+        },
+        {
+          "familyCode": "CARD_UCL",
+          "catalogueApplicability": "CATALOGUE_SLOT_REQUIRES_SOURCE_EVIDENCE",
+          "realWorldIssuanceStatus": "NOT_VERIFIED",
+          "note": "A catalogue slot exists; real campaign, award, profile and release evidence remain unverified."
+        },
+        {
+          "familyCode": "CARD_UEL",
+          "catalogueApplicability": "CATALOGUE_SLOT_REQUIRES_SOURCE_EVIDENCE",
+          "realWorldIssuanceStatus": "NOT_VERIFIED",
+          "note": "A catalogue slot exists; real campaign, award, profile and release evidence remain unverified."
+        },
+        {
+          "familyCode": "CARD_UECL",
+          "catalogueApplicability": "NOT_APPLICABLE_COMPETITION_NOT_EXISTED",
+          "realWorldIssuanceStatus": "NOT_VERIFIED",
+          "note": "UEFA Conference League did not exist in this season; do not issue a UECL campaign card."
+        },
+        {
+          "familyCode": "CARD_CLUB",
+          "catalogueApplicability": "CONDITIONAL_CLUB_PERIOD_SLOT_REQUIRES_EVIDENCE",
+          "realWorldIssuanceStatus": "NOT_VERIFIED",
+          "note": "Only create a card when a specific club and historically accurate club-season period are sourced."
+        },
+        {
+          "familyCode": "MGR_SS",
+          "catalogueApplicability": "CATALOGUE_SLOT_REQUIRES_SOURCE_EVIDENCE",
+          "realWorldIssuanceStatus": "NOT_VERIFIED",
+          "note": "A catalogue slot exists; real campaign, award, profile and release evidence remain unverified."
+        }
+      ]
+    },
+    {
+      "seasonId": "SS_2016_2017",
+      "displayCode": "SS16",
+      "familySlots": [
+        {
+          "familyCode": "CARD_SS",
+          "catalogueApplicability": "CATALOGUE_SLOT_REQUIRES_SOURCE_EVIDENCE",
+          "realWorldIssuanceStatus": "NOT_VERIFIED",
+          "note": "A catalogue slot exists; real campaign, award, profile and release evidence remain unverified."
+        },
+        {
+          "familyCode": "CARD_TOTS",
+          "catalogueApplicability": "CATALOGUE_SLOT_REQUIRES_SOURCE_EVIDENCE",
+          "realWorldIssuanceStatus": "NOT_VERIFIED",
+          "note": "A catalogue slot exists; real campaign, award, profile and release evidence remain unverified."
+        },
+        {
+          "familyCode": "CARD_POTM",
+          "catalogueApplicability": "CATALOGUE_SLOT_REQUIRES_SOURCE_EVIDENCE",
+          "realWorldIssuanceStatus": "NOT_VERIFIED",
+          "note": "A catalogue slot exists; real campaign, award, profile and release evidence remain unverified."
+        },
+        {
+          "familyCode": "CARD_UCL",
+          "catalogueApplicability": "CATALOGUE_SLOT_REQUIRES_SOURCE_EVIDENCE",
+          "realWorldIssuanceStatus": "NOT_VERIFIED",
+          "note": "A catalogue slot exists; real campaign, award, profile and release evidence remain unverified."
+        },
+        {
+          "familyCode": "CARD_UEL",
+          "catalogueApplicability": "CATALOGUE_SLOT_REQUIRES_SOURCE_EVIDENCE",
+          "realWorldIssuanceStatus": "NOT_VERIFIED",
+          "note": "A catalogue slot exists; real campaign, award, profile and release evidence remain unverified."
+        },
+        {
+          "familyCode": "CARD_UECL",
+          "catalogueApplicability": "NOT_APPLICABLE_COMPETITION_NOT_EXISTED",
+          "realWorldIssuanceStatus": "NOT_VERIFIED",
+          "note": "UEFA Conference League did not exist in this season; do not issue a UECL campaign card."
+        },
+        {
+          "familyCode": "CARD_CLUB",
+          "catalogueApplicability": "CONDITIONAL_CLUB_PERIOD_SLOT_REQUIRES_EVIDENCE",
+          "realWorldIssuanceStatus": "NOT_VERIFIED",
+          "note": "Only create a card when a specific club and historically accurate club-season period are sourced."
+        },
+        {
+          "familyCode": "MGR_SS",
+          "catalogueApplicability": "CATALOGUE_SLOT_REQUIRES_SOURCE_EVIDENCE",
+          "realWorldIssuanceStatus": "NOT_VERIFIED",
+          "note": "A catalogue slot exists; real campaign, award, profile and release evidence remain unverified."
+        }
+      ]
+    },
+    {
+      "seasonId": "SS_2017_2018",
+      "displayCode": "SS17",
+      "familySlots": [
+        {
+          "familyCode": "CARD_SS",
+          "catalogueApplicability": "CATALOGUE_SLOT_REQUIRES_SOURCE_EVIDENCE",
+          "realWorldIssuanceStatus": "NOT_VERIFIED",
+          "note": "A catalogue slot exists; real campaign, award, profile and release evidence remain unverified."
+        },
+        {
+          "familyCode": "CARD_TOTS",
+          "catalogueApplicability": "CATALOGUE_SLOT_REQUIRES_SOURCE_EVIDENCE",
+          "realWorldIssuanceStatus": "NOT_VERIFIED",
+          "note": "A catalogue slot exists; real campaign, award, profile and release evidence remain unverified."
+        },
+        {
+          "familyCode": "CARD_POTM",
+          "catalogueApplicability": "CATALOGUE_SLOT_REQUIRES_SOURCE_EVIDENCE",
+          "realWorldIssuanceStatus": "NOT_VERIFIED",
+          "note": "A catalogue slot exists; real campaign, award, profile and release evidence remain unverified."
+        },
+        {
+          "familyCode": "CARD_UCL",
+          "catalogueApplicability": "CATALOGUE_SLOT_REQUIRES_SOURCE_EVIDENCE",
+          "realWorldIssuanceStatus": "NOT_VERIFIED",
+          "note": "A catalogue slot exists; real campaign, award, profile and release evidence remain unverified."
+        },
+        {
+          "familyCode": "CARD_UEL",
+          "catalogueApplicability": "CATALOGUE_SLOT_REQUIRES_SOURCE_EVIDENCE",
+          "realWorldIssuanceStatus": "NOT_VERIFIED",
+          "note": "A catalogue slot exists; real campaign, award, profile and release evidence remain unverified."
+        },
+        {
+          "familyCode": "CARD_UECL",
+          "catalogueApplicability": "NOT_APPLICABLE_COMPETITION_NOT_EXISTED",
+          "realWorldIssuanceStatus": "NOT_VERIFIED",
+          "note": "UEFA Conference League did not exist in this season; do not issue a UECL campaign card."
+        },
+        {
+          "familyCode": "CARD_CLUB",
+          "catalogueApplicability": "CONDITIONAL_CLUB_PERIOD_SLOT_REQUIRES_EVIDENCE",
+          "realWorldIssuanceStatus": "NOT_VERIFIED",
+          "note": "Only create a card when a specific club and historically accurate club-season period are sourced."
+        },
+        {
+          "familyCode": "MGR_SS",
+          "catalogueApplicability": "CATALOGUE_SLOT_REQUIRES_SOURCE_EVIDENCE",
+          "realWorldIssuanceStatus": "NOT_VERIFIED",
+          "note": "A catalogue slot exists; real campaign, award, profile and release evidence remain unverified."
+        }
+      ]
+    },
+    {
+      "seasonId": "SS_2018_2019",
+      "displayCode": "SS18",
+      "familySlots": [
+        {
+          "familyCode": "CARD_SS",
+          "catalogueApplicability": "CATALOGUE_SLOT_REQUIRES_SOURCE_EVIDENCE",
+          "realWorldIssuanceStatus": "NOT_VERIFIED",
+          "note": "A catalogue slot exists; real campaign, award, profile and release evidence remain unverified."
+        },
+        {
+          "familyCode": "CARD_TOTS",
+          "catalogueApplicability": "CATALOGUE_SLOT_REQUIRES_SOURCE_EVIDENCE",
+          "realWorldIssuanceStatus": "NOT_VERIFIED",
+          "note": "A catalogue slot exists; real campaign, award, profile and release evidence remain unverified."
+        },
+        {
+          "familyCode": "CARD_POTM",
+          "catalogueApplicability": "CATALOGUE_SLOT_REQUIRES_SOURCE_EVIDENCE",
+          "realWorldIssuanceStatus": "NOT_VERIFIED",
+          "note": "A catalogue slot exists; real campaign, award, profile and release evidence remain unverified."
+        },
+        {
+          "familyCode": "CARD_UCL",
+          "catalogueApplicability": "CATALOGUE_SLOT_REQUIRES_SOURCE_EVIDENCE",
+          "realWorldIssuanceStatus": "NOT_VERIFIED",
+          "note": "A catalogue slot exists; real campaign, award, profile and release evidence remain unverified."
+        },
+        {
+          "familyCode": "CARD_UEL",
+          "catalogueApplicability": "CATALOGUE_SLOT_REQUIRES_SOURCE_EVIDENCE",
+          "realWorldIssuanceStatus": "NOT_VERIFIED",
+          "note": "A catalogue slot exists; real campaign, award, profile and release evidence remain unverified."
+        },
+        {
+          "familyCode": "CARD_UECL",
+          "catalogueApplicability": "NOT_APPLICABLE_COMPETITION_NOT_EXISTED",
+          "realWorldIssuanceStatus": "NOT_VERIFIED",
+          "note": "UEFA Conference League did not exist in this season; do not issue a UECL campaign card."
+        },
+        {
+          "familyCode": "CARD_CLUB",
+          "catalogueApplicability": "CONDITIONAL_CLUB_PERIOD_SLOT_REQUIRES_EVIDENCE",
+          "realWorldIssuanceStatus": "NOT_VERIFIED",
+          "note": "Only create a card when a specific club and historically accurate club-season period are sourced."
+        },
+        {
+          "familyCode": "MGR_SS",
+          "catalogueApplicability": "CATALOGUE_SLOT_REQUIRES_SOURCE_EVIDENCE",
+          "realWorldIssuanceStatus": "NOT_VERIFIED",
+          "note": "A catalogue slot exists; real campaign, award, profile and release evidence remain unverified."
+        }
+      ]
+    },
+    {
+      "seasonId": "SS_2019_2020",
+      "displayCode": "SS19",
+      "familySlots": [
+        {
+          "familyCode": "CARD_SS",
+          "catalogueApplicability": "CATALOGUE_SLOT_REQUIRES_SOURCE_EVIDENCE",
+          "realWorldIssuanceStatus": "NOT_VERIFIED",
+          "note": "A catalogue slot exists; real campaign, award, profile and release evidence remain unverified."
+        },
+        {
+          "familyCode": "CARD_TOTS",
+          "catalogueApplicability": "CATALOGUE_SLOT_REQUIRES_SOURCE_EVIDENCE",
+          "realWorldIssuanceStatus": "NOT_VERIFIED",
+          "note": "A catalogue slot exists; real campaign, award, profile and release evidence remain unverified."
+        },
+        {
+          "familyCode": "CARD_POTM",
+          "catalogueApplicability": "CATALOGUE_SLOT_REQUIRES_SOURCE_EVIDENCE",
+          "realWorldIssuanceStatus": "NOT_VERIFIED",
+          "note": "A catalogue slot exists; real campaign, award, profile and release evidence remain unverified."
+        },
+        {
+          "familyCode": "CARD_UCL",
+          "catalogueApplicability": "CATALOGUE_SLOT_REQUIRES_SOURCE_EVIDENCE",
+          "realWorldIssuanceStatus": "NOT_VERIFIED",
+          "note": "A catalogue slot exists; real campaign, award, profile and release evidence remain unverified."
+        },
+        {
+          "familyCode": "CARD_UEL",
+          "catalogueApplicability": "CATALOGUE_SLOT_REQUIRES_SOURCE_EVIDENCE",
+          "realWorldIssuanceStatus": "NOT_VERIFIED",
+          "note": "A catalogue slot exists; real campaign, award, profile and release evidence remain unverified."
+        },
+        {
+          "familyCode": "CARD_UECL",
+          "catalogueApplicability": "NOT_APPLICABLE_COMPETITION_NOT_EXISTED",
+          "realWorldIssuanceStatus": "NOT_VERIFIED",
+          "note": "UEFA Conference League did not exist in this season; do not issue a UECL campaign card."
+        },
+        {
+          "familyCode": "CARD_CLUB",
+          "catalogueApplicability": "CONDITIONAL_CLUB_PERIOD_SLOT_REQUIRES_EVIDENCE",
+          "realWorldIssuanceStatus": "NOT_VERIFIED",
+          "note": "Only create a card when a specific club and historically accurate club-season period are sourced."
+        },
+        {
+          "familyCode": "MGR_SS",
+          "catalogueApplicability": "CATALOGUE_SLOT_REQUIRES_SOURCE_EVIDENCE",
+          "realWorldIssuanceStatus": "NOT_VERIFIED",
+          "note": "A catalogue slot exists; real campaign, award, profile and release evidence remain unverified."
+        }
+      ]
+    },
+    {
+      "seasonId": "SS_2020_2021",
+      "displayCode": "SS20",
+      "familySlots": [
+        {
+          "familyCode": "CARD_SS",
+          "catalogueApplicability": "CATALOGUE_SLOT_REQUIRES_SOURCE_EVIDENCE",
+          "realWorldIssuanceStatus": "NOT_VERIFIED",
+          "note": "A catalogue slot exists; real campaign, award, profile and release evidence remain unverified."
+        },
+        {
+          "familyCode": "CARD_TOTS",
+          "catalogueApplicability": "CATALOGUE_SLOT_REQUIRES_SOURCE_EVIDENCE",
+          "realWorldIssuanceStatus": "NOT_VERIFIED",
+          "note": "A catalogue slot exists; real campaign, award, profile and release evidence remain unverified."
+        },
+        {
+          "familyCode": "CARD_POTM",
+          "catalogueApplicability": "CATALOGUE_SLOT_REQUIRES_SOURCE_EVIDENCE",
+          "realWorldIssuanceStatus": "NOT_VERIFIED",
+          "note": "A catalogue slot exists; real campaign, award, profile and release evidence remain unverified."
+        },
+        {
+          "familyCode": "CARD_UCL",
+          "catalogueApplicability": "CATALOGUE_SLOT_REQUIRES_SOURCE_EVIDENCE",
+          "realWorldIssuanceStatus": "NOT_VERIFIED",
+          "note": "A catalogue slot exists; real campaign, award, profile and release evidence remain unverified."
+        },
+        {
+          "familyCode": "CARD_UEL",
+          "catalogueApplicability": "CATALOGUE_SLOT_REQUIRES_SOURCE_EVIDENCE",
+          "realWorldIssuanceStatus": "NOT_VERIFIED",
+          "note": "A catalogue slot exists; real campaign, award, profile and release evidence remain unverified."
+        },
+        {
+          "familyCode": "CARD_UECL",
+          "catalogueApplicability": "NOT_APPLICABLE_COMPETITION_NOT_EXISTED",
+          "realWorldIssuanceStatus": "NOT_VERIFIED",
+          "note": "UEFA Conference League did not exist in this season; do not issue a UECL campaign card."
+        },
+        {
+          "familyCode": "CARD_CLUB",
+          "catalogueApplicability": "CONDITIONAL_CLUB_PERIOD_SLOT_REQUIRES_EVIDENCE",
+          "realWorldIssuanceStatus": "NOT_VERIFIED",
+          "note": "Only create a card when a specific club and historically accurate club-season period are sourced."
+        },
+        {
+          "familyCode": "MGR_SS",
+          "catalogueApplicability": "CATALOGUE_SLOT_REQUIRES_SOURCE_EVIDENCE",
+          "realWorldIssuanceStatus": "NOT_VERIFIED",
+          "note": "A catalogue slot exists; real campaign, award, profile and release evidence remain unverified."
+        }
+      ]
+    },
+    {
+      "seasonId": "SS_2021_2022",
+      "displayCode": "SS21",
+      "familySlots": [
+        {
+          "familyCode": "CARD_SS",
+          "catalogueApplicability": "CATALOGUE_SLOT_REQUIRES_SOURCE_EVIDENCE",
+          "realWorldIssuanceStatus": "NOT_VERIFIED",
+          "note": "A catalogue slot exists; real campaign, award, profile and release evidence remain unverified."
+        },
+        {
+          "familyCode": "CARD_TOTS",
+          "catalogueApplicability": "CATALOGUE_SLOT_REQUIRES_SOURCE_EVIDENCE",
+          "realWorldIssuanceStatus": "NOT_VERIFIED",
+          "note": "A catalogue slot exists; real campaign, award, profile and release evidence remain unverified."
+        },
+        {
+          "familyCode": "CARD_POTM",
+          "catalogueApplicability": "CATALOGUE_SLOT_REQUIRES_SOURCE_EVIDENCE",
+          "realWorldIssuanceStatus": "NOT_VERIFIED",
+          "note": "A catalogue slot exists; real campaign, award, profile and release evidence remain unverified."
+        },
+        {
+          "familyCode": "CARD_UCL",
+          "catalogueApplicability": "CATALOGUE_SLOT_REQUIRES_SOURCE_EVIDENCE",
+          "realWorldIssuanceStatus": "NOT_VERIFIED",
+          "note": "A catalogue slot exists; real campaign, award, profile and release evidence remain unverified."
+        },
+        {
+          "familyCode": "CARD_UEL",
+          "catalogueApplicability": "CATALOGUE_SLOT_REQUIRES_SOURCE_EVIDENCE",
+          "realWorldIssuanceStatus": "NOT_VERIFIED",
+          "note": "A catalogue slot exists; real campaign, award, profile and release evidence remain unverified."
+        },
+        {
+          "familyCode": "CARD_UECL",
+          "catalogueApplicability": "CATALOGUE_SLOT_REQUIRES_SOURCE_EVIDENCE",
+          "realWorldIssuanceStatus": "NOT_VERIFIED",
+          "note": "A catalogue slot exists; real campaign, award, profile and release evidence remain unverified."
+        },
+        {
+          "familyCode": "CARD_CLUB",
+          "catalogueApplicability": "CONDITIONAL_CLUB_PERIOD_SLOT_REQUIRES_EVIDENCE",
+          "realWorldIssuanceStatus": "NOT_VERIFIED",
+          "note": "Only create a card when a specific club and historically accurate club-season period are sourced."
+        },
+        {
+          "familyCode": "MGR_SS",
+          "catalogueApplicability": "CATALOGUE_SLOT_REQUIRES_SOURCE_EVIDENCE",
+          "realWorldIssuanceStatus": "NOT_VERIFIED",
+          "note": "A catalogue slot exists; real campaign, award, profile and release evidence remain unverified."
+        }
+      ]
+    },
+    {
+      "seasonId": "SS_2022_2023",
+      "displayCode": "SS22",
+      "familySlots": [
+        {
+          "familyCode": "CARD_SS",
+          "catalogueApplicability": "CATALOGUE_SLOT_REQUIRES_SOURCE_EVIDENCE",
+          "realWorldIssuanceStatus": "NOT_VERIFIED",
+          "note": "A catalogue slot exists; real campaign, award, profile and release evidence remain unverified."
+        },
+        {
+          "familyCode": "CARD_TOTS",
+          "catalogueApplicability": "CATALOGUE_SLOT_REQUIRES_SOURCE_EVIDENCE",
+          "realWorldIssuanceStatus": "NOT_VERIFIED",
+          "note": "A catalogue slot exists; real campaign, award, profile and release evidence remain unverified."
+        },
+        {
+          "familyCode": "CARD_POTM",
+          "catalogueApplicability": "CATALOGUE_SLOT_REQUIRES_SOURCE_EVIDENCE",
+          "realWorldIssuanceStatus": "NOT_VERIFIED",
+          "note": "A catalogue slot exists; real campaign, award, profile and release evidence remain unverified."
+        },
+        {
+          "familyCode": "CARD_UCL",
+          "catalogueApplicability": "CATALOGUE_SLOT_REQUIRES_SOURCE_EVIDENCE",
+          "realWorldIssuanceStatus": "NOT_VERIFIED",
+          "note": "A catalogue slot exists; real campaign, award, profile and release evidence remain unverified."
+        },
+        {
+          "familyCode": "CARD_UEL",
+          "catalogueApplicability": "CATALOGUE_SLOT_REQUIRES_SOURCE_EVIDENCE",
+          "realWorldIssuanceStatus": "NOT_VERIFIED",
+          "note": "A catalogue slot exists; real campaign, award, profile and release evidence remain unverified."
+        },
+        {
+          "familyCode": "CARD_UECL",
+          "catalogueApplicability": "CATALOGUE_SLOT_REQUIRES_SOURCE_EVIDENCE",
+          "realWorldIssuanceStatus": "NOT_VERIFIED",
+          "note": "A catalogue slot exists; real campaign, award, profile and release evidence remain unverified."
+        },
+        {
+          "familyCode": "CARD_CLUB",
+          "catalogueApplicability": "CONDITIONAL_CLUB_PERIOD_SLOT_REQUIRES_EVIDENCE",
+          "realWorldIssuanceStatus": "NOT_VERIFIED",
+          "note": "Only create a card when a specific club and historically accurate club-season period are sourced."
+        },
+        {
+          "familyCode": "MGR_SS",
+          "catalogueApplicability": "CATALOGUE_SLOT_REQUIRES_SOURCE_EVIDENCE",
+          "realWorldIssuanceStatus": "NOT_VERIFIED",
+          "note": "A catalogue slot exists; real campaign, award, profile and release evidence remain unverified."
+        }
+      ]
+    },
+    {
+      "seasonId": "SS_2023_2024",
+      "displayCode": "SS23",
+      "familySlots": [
+        {
+          "familyCode": "CARD_SS",
+          "catalogueApplicability": "CATALOGUE_SLOT_REQUIRES_SOURCE_EVIDENCE",
+          "realWorldIssuanceStatus": "NOT_VERIFIED",
+          "note": "A catalogue slot exists; real campaign, award, profile and release evidence remain unverified."
+        },
+        {
+          "familyCode": "CARD_TOTS",
+          "catalogueApplicability": "CATALOGUE_SLOT_REQUIRES_SOURCE_EVIDENCE",
+          "realWorldIssuanceStatus": "NOT_VERIFIED",
+          "note": "A catalogue slot exists; real campaign, award, profile and release evidence remain unverified."
+        },
+        {
+          "familyCode": "CARD_POTM",
+          "catalogueApplicability": "CATALOGUE_SLOT_REQUIRES_SOURCE_EVIDENCE",
+          "realWorldIssuanceStatus": "NOT_VERIFIED",
+          "note": "A catalogue slot exists; real campaign, award, profile and release evidence remain unverified."
+        },
+        {
+          "familyCode": "CARD_UCL",
+          "catalogueApplicability": "CATALOGUE_SLOT_REQUIRES_SOURCE_EVIDENCE",
+          "realWorldIssuanceStatus": "NOT_VERIFIED",
+          "note": "A catalogue slot exists; real campaign, award, profile and release evidence remain unverified."
+        },
+        {
+          "familyCode": "CARD_UEL",
+          "catalogueApplicability": "CATALOGUE_SLOT_REQUIRES_SOURCE_EVIDENCE",
+          "realWorldIssuanceStatus": "NOT_VERIFIED",
+          "note": "A catalogue slot exists; real campaign, award, profile and release evidence remain unverified."
+        },
+        {
+          "familyCode": "CARD_UECL",
+          "catalogueApplicability": "CATALOGUE_SLOT_REQUIRES_SOURCE_EVIDENCE",
+          "realWorldIssuanceStatus": "NOT_VERIFIED",
+          "note": "A catalogue slot exists; real campaign, award, profile and release evidence remain unverified."
+        },
+        {
+          "familyCode": "CARD_CLUB",
+          "catalogueApplicability": "CONDITIONAL_CLUB_PERIOD_SLOT_REQUIRES_EVIDENCE",
+          "realWorldIssuanceStatus": "NOT_VERIFIED",
+          "note": "Only create a card when a specific club and historically accurate club-season period are sourced."
+        },
+        {
+          "familyCode": "MGR_SS",
+          "catalogueApplicability": "CATALOGUE_SLOT_REQUIRES_SOURCE_EVIDENCE",
+          "realWorldIssuanceStatus": "NOT_VERIFIED",
+          "note": "A catalogue slot exists; real campaign, award, profile and release evidence remain unverified."
+        }
+      ]
+    },
+    {
+      "seasonId": "SS_2024_2025",
+      "displayCode": "SS24",
+      "familySlots": [
+        {
+          "familyCode": "CARD_SS",
+          "catalogueApplicability": "CATALOGUE_SLOT_REQUIRES_SOURCE_EVIDENCE",
+          "realWorldIssuanceStatus": "NOT_VERIFIED",
+          "note": "A catalogue slot exists; real campaign, award, profile and release evidence remain unverified."
+        },
+        {
+          "familyCode": "CARD_TOTS",
+          "catalogueApplicability": "CATALOGUE_SLOT_REQUIRES_SOURCE_EVIDENCE",
+          "realWorldIssuanceStatus": "NOT_VERIFIED",
+          "note": "A catalogue slot exists; real campaign, award, profile and release evidence remain unverified."
+        },
+        {
+          "familyCode": "CARD_POTM",
+          "catalogueApplicability": "CATALOGUE_SLOT_REQUIRES_SOURCE_EVIDENCE",
+          "realWorldIssuanceStatus": "NOT_VERIFIED",
+          "note": "A catalogue slot exists; real campaign, award, profile and release evidence remain unverified."
+        },
+        {
+          "familyCode": "CARD_UCL",
+          "catalogueApplicability": "CATALOGUE_SLOT_REQUIRES_SOURCE_EVIDENCE",
+          "realWorldIssuanceStatus": "NOT_VERIFIED",
+          "note": "A catalogue slot exists; real campaign, award, profile and release evidence remain unverified."
+        },
+        {
+          "familyCode": "CARD_UEL",
+          "catalogueApplicability": "CATALOGUE_SLOT_REQUIRES_SOURCE_EVIDENCE",
+          "realWorldIssuanceStatus": "NOT_VERIFIED",
+          "note": "A catalogue slot exists; real campaign, award, profile and release evidence remain unverified."
+        },
+        {
+          "familyCode": "CARD_UECL",
+          "catalogueApplicability": "CATALOGUE_SLOT_REQUIRES_SOURCE_EVIDENCE",
+          "realWorldIssuanceStatus": "NOT_VERIFIED",
+          "note": "A catalogue slot exists; real campaign, award, profile and release evidence remain unverified."
+        },
+        {
+          "familyCode": "CARD_CLUB",
+          "catalogueApplicability": "CONDITIONAL_CLUB_PERIOD_SLOT_REQUIRES_EVIDENCE",
+          "realWorldIssuanceStatus": "NOT_VERIFIED",
+          "note": "Only create a card when a specific club and historically accurate club-season period are sourced."
+        },
+        {
+          "familyCode": "MGR_SS",
+          "catalogueApplicability": "CATALOGUE_SLOT_REQUIRES_SOURCE_EVIDENCE",
+          "realWorldIssuanceStatus": "NOT_VERIFIED",
+          "note": "A catalogue slot exists; real campaign, award, profile and release evidence remain unverified."
+        }
+      ]
+    },
+    {
+      "seasonId": "SS_2025_2026",
+      "displayCode": "SS25",
+      "familySlots": [
+        {
+          "familyCode": "CARD_SS",
+          "catalogueApplicability": "CATALOGUE_SLOT_REQUIRES_SOURCE_EVIDENCE",
+          "realWorldIssuanceStatus": "NOT_VERIFIED",
+          "note": "A catalogue slot exists; real campaign, award, profile and release evidence remain unverified."
+        },
+        {
+          "familyCode": "CARD_TOTS",
+          "catalogueApplicability": "CATALOGUE_SLOT_REQUIRES_SOURCE_EVIDENCE",
+          "realWorldIssuanceStatus": "NOT_VERIFIED",
+          "note": "A catalogue slot exists; real campaign, award, profile and release evidence remain unverified."
+        },
+        {
+          "familyCode": "CARD_POTM",
+          "catalogueApplicability": "CATALOGUE_SLOT_REQUIRES_SOURCE_EVIDENCE",
+          "realWorldIssuanceStatus": "NOT_VERIFIED",
+          "note": "A catalogue slot exists; real campaign, award, profile and release evidence remain unverified."
+        },
+        {
+          "familyCode": "CARD_UCL",
+          "catalogueApplicability": "CATALOGUE_SLOT_REQUIRES_SOURCE_EVIDENCE",
+          "realWorldIssuanceStatus": "NOT_VERIFIED",
+          "note": "A catalogue slot exists; real campaign, award, profile and release evidence remain unverified."
+        },
+        {
+          "familyCode": "CARD_UEL",
+          "catalogueApplicability": "CATALOGUE_SLOT_REQUIRES_SOURCE_EVIDENCE",
+          "realWorldIssuanceStatus": "NOT_VERIFIED",
+          "note": "A catalogue slot exists; real campaign, award, profile and release evidence remain unverified."
+        },
+        {
+          "familyCode": "CARD_UECL",
+          "catalogueApplicability": "CATALOGUE_SLOT_REQUIRES_SOURCE_EVIDENCE",
+          "realWorldIssuanceStatus": "NOT_VERIFIED",
+          "note": "A catalogue slot exists; real campaign, award, profile and release evidence remain unverified."
+        },
+        {
+          "familyCode": "CARD_CLUB",
+          "catalogueApplicability": "CONDITIONAL_CLUB_PERIOD_SLOT_REQUIRES_EVIDENCE",
+          "realWorldIssuanceStatus": "NOT_VERIFIED",
+          "note": "Only create a card when a specific club and historically accurate club-season period are sourced."
+        },
+        {
+          "familyCode": "MGR_SS",
+          "catalogueApplicability": "CATALOGUE_SLOT_REQUIRES_SOURCE_EVIDENCE",
+          "realWorldIssuanceStatus": "NOT_VERIFIED",
+          "note": "A catalogue slot exists; real campaign, award, profile and release evidence remain unverified."
+        }
+      ]
+    },
+    {
+      "seasonId": "SS_2026_2027",
+      "displayCode": "SS26",
+      "familySlots": [
+        {
+          "familyCode": "CARD_SS",
+          "catalogueApplicability": "CATALOGUE_SLOT_REQUIRES_SOURCE_EVIDENCE",
+          "realWorldIssuanceStatus": "NOT_VERIFIED",
+          "note": "A catalogue slot exists; real campaign, award, profile and release evidence remain unverified."
+        },
+        {
+          "familyCode": "CARD_TOTS",
+          "catalogueApplicability": "CATALOGUE_SLOT_REQUIRES_SOURCE_EVIDENCE",
+          "realWorldIssuanceStatus": "NOT_VERIFIED",
+          "note": "A catalogue slot exists; real campaign, award, profile and release evidence remain unverified."
+        },
+        {
+          "familyCode": "CARD_POTM",
+          "catalogueApplicability": "CATALOGUE_SLOT_REQUIRES_SOURCE_EVIDENCE",
+          "realWorldIssuanceStatus": "NOT_VERIFIED",
+          "note": "A catalogue slot exists; real campaign, award, profile and release evidence remain unverified."
+        },
+        {
+          "familyCode": "CARD_UCL",
+          "catalogueApplicability": "CATALOGUE_SLOT_REQUIRES_SOURCE_EVIDENCE",
+          "realWorldIssuanceStatus": "NOT_VERIFIED",
+          "note": "A catalogue slot exists; real campaign, award, profile and release evidence remain unverified."
+        },
+        {
+          "familyCode": "CARD_UEL",
+          "catalogueApplicability": "CATALOGUE_SLOT_REQUIRES_SOURCE_EVIDENCE",
+          "realWorldIssuanceStatus": "NOT_VERIFIED",
+          "note": "A catalogue slot exists; real campaign, award, profile and release evidence remain unverified."
+        },
+        {
+          "familyCode": "CARD_UECL",
+          "catalogueApplicability": "CATALOGUE_SLOT_REQUIRES_SOURCE_EVIDENCE",
+          "realWorldIssuanceStatus": "NOT_VERIFIED",
+          "note": "A catalogue slot exists; real campaign, award, profile and release evidence remain unverified."
+        },
+        {
+          "familyCode": "CARD_CLUB",
+          "catalogueApplicability": "CONDITIONAL_CLUB_PERIOD_SLOT_REQUIRES_EVIDENCE",
+          "realWorldIssuanceStatus": "NOT_VERIFIED",
+          "note": "Only create a card when a specific club and historically accurate club-season period are sourced."
+        },
+        {
+          "familyCode": "MGR_SS",
+          "catalogueApplicability": "CATALOGUE_SLOT_REQUIRES_SOURCE_EVIDENCE",
+          "realWorldIssuanceStatus": "NOT_VERIFIED",
+          "note": "A catalogue slot exists; real campaign, award, profile and release evidence remain unverified."
+        }
+      ]
+    }
+  ]
 }

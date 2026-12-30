@@ -509,3 +509,16 @@ The explicit inclusive range SS06 through SS26 was supplied by the Project Owner
 The workbook V2.2 family taxonomy remains the source for family existence. The SS06–SS26 register determines catalogue season scope only for families with explicit season semantics. It does not imply that every real-world award, competition, club, manager tenure or player profile existed or is evidenced in every slot. UECL campaign availability starts at SS21; UEFA Cup history must not be silently relabelled UEL; optional season links and tournament/historical edition families retain their distinct semantics.
 
 **Audit rule:** if a future source contradicts an individual family/season slot, preserve the catalogue slot but mark that campaign/content as unavailable or unsupported with provenance; do not fabricate a card to fill a visual grid.
+
+
+## 7. SS06–SS26 family applicability matrix
+
+The machine-readable register now includes `seasonFamilyApplicability`: 21 season rows × eight season-scoped families. This is a catalogue/applicability matrix, not a list of real issued cards.
+
+- `CARD_SS`, `CARD_TOTS`, `CARD_POTM`, `CARD_UCL` and `MGR_SS` have a catalogue slot in each season from SS06 through SS26, but each actual issue still requires season-specific source evidence.
+- `CARD_UEL` preserves predecessor identity: SS06–SS08 are marked as UEFA Cup historical-predecessor review, not silently relabelled UEFA Europa League. SS09 onward is an eligible UEL catalogue slot subject to campaign evidence.
+- `CARD_UECL` is explicitly not applicable before SS21 because the competition did not yet exist; SS21–SS26 slots still require campaign evidence.
+- `CARD_CLUB` is conditional on a named club and historically accurate club-season period.
+- Every matrix row records `realWorldIssuanceStatus=NOT_VERIFIED`. The 21×8 grid must never be interpreted as proof that a real award, campaign, club edition, manager profile or card was issued in each cell.
+
+The validator now checks the full 18-family partition, unique family codes, canonical season year fields, all 21 matrix rows, all eight family slots per season, the UEFA Cup/UEL predecessor distinction and the UECL start boundary. This closes a catalogue integrity gap without fabricating historical content.
