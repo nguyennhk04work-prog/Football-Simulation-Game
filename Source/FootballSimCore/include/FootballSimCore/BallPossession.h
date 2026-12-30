@@ -63,4 +63,16 @@ struct BallPossessionResult {
     const BallPossessionInput& input
 );
 
+// Non-owning player-list overload for fixed-step callers that already maintain
+// reusable storage. The player vector is read synchronously and is not retained.
+[[nodiscard]] BallPossessionResult updateBallPossession(
+    const BallPossessionState& state,
+    const Vec3& ballPosition,
+    const Vec3& ballVelocity,
+    const std::vector<BallControlPlayer>& players,
+    const BallPossessionConfig& config,
+    double simulationTimeSeconds,
+    bool releaseRequested = false
+);
+
 }  // namespace footballsim
