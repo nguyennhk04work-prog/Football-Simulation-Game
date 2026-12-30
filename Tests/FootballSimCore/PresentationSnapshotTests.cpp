@@ -35,6 +35,34 @@ MatchState makeState() {
     return state;
 }
 
+bool sameSnapshot(const MatchPresentationSnapshot& lhs,
+                   const MatchPresentationSnapshot& rhs) {
+    if (lhs.timeSeconds != rhs.timeSeconds ||
+        lhs.ball.ballId != rhs.ball.ballId ||
+        lhs.ball.position.x != rhs.ball.position.x ||
+        lhs.ball.position.y != rhs.ball.position.y ||
+        lhs.ball.position.z != rhs.ball.position.z ||
+        lhs.ball.velocity.x != rhs.ball.velocity.x ||
+        lhs.ball.velocity.y != rhs.ball.velocity.y ||
+        lhs.ball.velocity.z != rhs.ball.velocity.z ||
+        lhs.ball.radius != rhs.ball.radius ||
+        lhs.possessionPlayerId != rhs.possessionPlayerId ||
+        lhs.players.size() != rhs.players.size()) {
+        return false;
+    }
+    for (std::size_t index = 0U; index < lhs.players.size(); ++index) {
+        const auto& a = lhs.players[index];
+        const auto& b = rhs.players[index];
+        if (a.playerId != b.playerId || a.teamId != b.teamId ||
+            a.position.x != b.position.x || a.position.y != b.position.y ||
+            a.velocity.x != b.velocity.x || a.velocity.y != b.velocity.y ||
+            a.headingRadians != b.headingRadians) {
+            return false;
+        }
+    }
+    return true;
+}
+
 void snapshotCopiesAndSortsWithoutMutatingSimulationState() {
     const auto state = makeState();
     const auto snapshot = makePresentationSnapshot(state);
@@ -69,9 +97,13 @@ void interpolationUsesShortestHeadingArcAndCurrentDiscretePossession() {
         if (player.id == 1U) player.motion.headingRadians = -3.1;
     }
 
-    const auto previous = makePresentationSnapshot(previousState);
-    const auto current = makePresentationSnapshot(currentState);
-    const auto middle = interpolatePresentationSnapshots(previous, current, 0.5);
+    auto previous = makePresentationSnapshot(previousState);
+    auto current = makePresentationSnapshot(currentState);
+    const auto previousBefore = previous;
+    const auto currentBefore = current;
+    auto middle = interpolatePresentationSnapshots(previous, current, 0.5);
+    expect(sameSnapshot(previous, previousBefore) && sameSnapshot(current, currentBefore),
+           "interpolation does not mutate either source presentation snapshot");
     expect(std::abs(middle.players.front().position.x - 3.0) < 1e-12,
            "player position is linearly interpolated");
     expect(std::abs(middle.ball.position.x - 3.0) < 1e-12,
@@ -80,6 +112,11 @@ void interpolationUsesShortestHeadingArcAndCurrentDiscretePossession() {
            "heading crosses the wrap boundary on the shortest arc");
     expect(middle.possessionPlayerId == 2U,
            "discrete possession is taken from the newer snapshot");
+
+    middle.players.front().position.x += 500.0;
+    middle.ball.position.y += 500.0;
+    expect(sameSnapshot(previous, previousBefore) && sameSnapshot(current, currentBefore),
+           "mutating the returned presentation value cannot write back to source snapshots");
 }
 
 void interpolationEndpointsAndInvalidInputsAreExplicit() {
