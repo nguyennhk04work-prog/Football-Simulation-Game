@@ -67,7 +67,8 @@ def build_head_mesh(
         nxt = (index + 1) % segments
         faces.append((bottom_center, nxt, index))
         faces.append((top_center, top_ring + index, top_ring + nxt))
-    return vertices, faces
+    # Consistent outward winding is required for correct DCC/engine normal handling.
+    return vertices, [tuple(reversed(face)) for face in faces]
 
 
 def _dense_profile(
