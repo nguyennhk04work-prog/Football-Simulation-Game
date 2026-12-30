@@ -68,6 +68,14 @@ No Chaos body or UE movement component may become an independent simulation auth
 - [ ] Approve Core +X pitch length, +Y pitch width, +Z up.
 - [ ] Approve identity axis mapping to UE X/Y/Z, with no reflection.
 - [ ] Approve pitch-centred UE world origin with caller-supplied offset.
-- [ ] Approve same-sign yaw mapping after the UE transform convention is experimentally verified.
+- [ ] Approve the same-sign yaw mapping as a provisional adapter rule; Gate B must verify cardinal headings in UE before any gameplay vertical slice.
 
-Until these decisions are signed, Gate A IR-05 remains PARTIAL and UE 5.9 remains HOLD.
+## 7. Gate sequencing
+
+To avoid a circular dependency, owner approval of this proposal is a design-level approval of the provisional mapping, not proof that Unreal implements the expected yaw behavior.
+
+1. Once the owner approves units, axes, origin and the provisional heading rule, Gate A IR-05 may be marked MET at the portable-contract/design level and Project Control may open a narrowly scoped UE coordinate-verification experiment.
+2. That first UE experiment is limited to basis vectors, origin, scale and cardinal yaw directions. It does not authorize gameplay, animation, physics or full vertical-slice testing.
+3. Gate B records the observed UE yaw sign and transform behavior. If it differs from the proposal, update the adapter explicitly and repeat the coordinate checks before gameplay integration.
+
+Until the owner signs the provisional convention, Gate A IR-05 remains PARTIAL and UE 5.9 remains HOLD.
