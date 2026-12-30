@@ -23,7 +23,7 @@ DifficultyProfile profile(std::uint32_t budget = 8U) {
     return DifficultyProfile::create(d);
 }
 FootballCandidateConfig config() {
-    return {0.2, 2.0, 30.0, 12.0, 8.0, 5.0, 3.0, 22.0};
+    return {0.2, 2.0, 30.0, 12.0, 8.0, 5.0, 3.0, 22.0, 1.5};
 }
 FootballDecisionContext context() {
     return {{1U, 0U, {10.0, 10.0}}, {12.0, 10.0}, {0.0, 10.0}, {1.0, 0.0}};
@@ -115,6 +115,35 @@ void candidateOrderingIsDeterministic() {
                "candidate ordering and values are deterministic");
     }
 }
+void passLaneRiskReducesExposedPassScore() {
+    const EntityBelief teammate{
+        2U, 0U, {20.0, 10.0}, {20.0, 10.0}, {}, 1.0, 0.9, true
+    };
+    const auto clear = generateFootballActionCandidates(
+        profile(), context(), {teammate}, config());
+    const EntityBelief laneOpponent{
+        3U, 1U, {16.0, 10.2}, {16.0, 10.2}, {}, 1.0, 0.9, true
+    };
+    const auto blocked = generateFootballActionCandidates(
+        profile(), context(), {teammate, laneOpponent}, config());
+    const auto findPass = [](const auto& candidates) -> const FootballActionCandidate* {
+        for (const auto& candidate : candidates)
+            if (candidate.intent == FootballIntentType::Pass) return &candidate;
+        return nullptr;
+    };
+    const auto* clearPass = findPass(clear);
+    const auto* blockedPass = findPass(blocked);
+    expect(clearPass != nullptr && blockedPass != nullptr,
+           "pass option exists with and without a lane opponent");
+    if (clearPass && blockedPass) {
+        expect(clearPass->interceptionRisk == 0.0,
+               "clear lane has zero interception risk");
+        expect(blockedPass->interceptionRisk > 0.0,
+               "opponent in the pass corridor contributes interception risk");
+        expect(blockedPass->score < clearPass->score,
+               "exposed pass receives a lower decision score");
+    }
+}
 void invalidContextIsRejected() {
     auto c = context();
     c.attackDirection = {2.0, 0.0};
@@ -132,6 +161,7 @@ int main() {
     malformedBeliefIsRejected();
     invalidCandidateConfigIsRejected();
     candidateOrderingIsDeterministic();
+    passLaneRiskReducesExposedPassScore();
     if (failures != 0) return 1;
     std::cout << "FootballSimCore football decision tests passed\\n";
     return 0;
