@@ -16,6 +16,7 @@ on:
       - "CMakeLists.txt"
       - "Source/FootballSimCore/**"
       - "Tests/FootballSimCore/**"
+      - "Benchmarks/FootballSimCore/**"
       - ".github/workflows/cpp-core-tests.yml"
   workflow_dispatch:
 
