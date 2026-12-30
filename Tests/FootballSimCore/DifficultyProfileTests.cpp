@@ -27,6 +27,8 @@ void scanScheduler(){
  expect(!scheduler.shouldScan(1.3),"scan cadence is restarted after a scan");
  throws([&]{(void)scheduler.shouldScan(1.2);},"non-monotonic scan time is rejected");
  throws([&]{(void)scheduler.shouldScan(NAN);},"non-finite scan time is rejected");
+ PerceptionScanScheduler overflowScheduler(p);
+ throws([&]{(void)overflowScheduler.shouldScan(1.0e308);},"scan schedule overflow is rejected");
 }
 void policy(){auto d=valid();d.policy.perceptionQuality=-.01;throws([&]{(void)DifficultyProfile::create(d);},"negative quality");
  d=valid();d.policy.predictionQuality=1.01;throws([&]{(void)DifficultyProfile::create(d);},"quality above one");
