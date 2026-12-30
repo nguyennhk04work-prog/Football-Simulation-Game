@@ -9190,3 +9190,39 @@ After §319 was committed to main at f4d0cd425ed9335fdc3af7157819402b12b8bbfa an
 - Master Handoff is updated through §338; fetch-back verification is required after commit.
 - Unreal Engine remains absolute HOLD; Career remains DEFERRED.
 - No gameplay defaults, Player DNA, OVR, stamina, physics or competitive-balance values were changed.
+
+
+## 339. Mixed-density CCD and team coordination merged; exact-head CI reconciliation (2026-12-30)
+
+### 339.1 Simulation Core & Performance — PR #247 merged
+
+- PR #247 merged at `ac9b194e2fe0f178e69951cc304186900a72671d`.
+- Corrected dense 22-capsule benchmark exact-head C++ workflow `52707912696`: GCC, Clang and MSVC all PASS. Exact-head artwork workflow `52707912694`: PASS.
+- Corrected paired GCC Release benchmark, run `52707912696`, job `163122724858`:
+  - Sparse convenience: 266 allocations, 7,792 bytes, 26,807.3 ns median; workspace: 0 allocations, 0 bytes, 23,333.0 ns; checksum `-339.9` both.
+  - Dense convenience: 288 allocations, 8,320 bytes, 40,506.6 ns median; workspace: 0 allocations, 0 bytes, 36,252.4 ns; checksum `-3307.3` both.
+- Dense workload geometry was corrected after the first attempt had no actual vertical overlap and returned zero checksum. The corrected measurement has matching non-zero paired checksums.
+- Both workloads are synthetic, warmed microbenchmarks; aligned allocations are excluded. No whole-match performance claim.
+
+### 339.2 Football AI & Difficulty — PR #248 merged
+
+- PR #248 merged at `1e387225adf867a42a794d124965df41cfd81f9f`.
+- Adds bounded deterministic PressTarget/CoverThreat/OfferSupport/RecoverShape signals from local candidate inputs.
+- Duplicate press/cover assignments select the highest-scoring source; tie-breaking is deterministic. Press and cover may coexist against the same threat. Signal count is capped by `DifficultyProfile.coordinationSignalBudget`; zero disables output.
+- Exact-head C++ workflow `52707778532`: GCC, Clang and MSVC all PASS. Exact-head artwork/contract workflow `52707778523`: PASS.
+- This remains a signal allocator, not a complete formation solver or legal-command layer. Formation slots, teammate travel feasibility, goalkeeper/offside/referee policy, communication latency, role hysteresis and scenario harnesses remain open.
+- Post-merge workflows `52708333520` (C++) and `52708333465` (artwork) were queued at this check.
+
+### 339.3 Five-workstream integration
+
+1. **Football AI & Difficulty:** perception/belief memory, profile-bounded prediction, pass corridor, upstream MatchPlayerCommand adapter, Carry/Shoot candidates and bounded team-role coordination. Carry/Shoot execution, formation solver and AI scenario acceptance remain incomplete.
+2. **Simulation Core & Performance:** sparse and dense accelerated capsule CCD workspace benchmarks now paired and reproducible; geometry-changing equivalence tests added. Performance conclusions remain microbenchmark-scoped.
+3. **Character Visual Production:** deterministic Blender base-head blockout generator and mesh sanity tests merged. The generator is not yet executed in Blender CI; no production facial topology/deformation/LOD approval.
+4. **Season Card Design:** SS06–SS26 21×8 season-family applicability matrix, all 18 family classifications, historical UEL/UEFA Cup identity and UECL start boundary validated. Annual silhouettes remain concept candidates pending rendered grid/thumbnail/portrait review.
+5. **Project Integration:** Master Handoff updated through §339 and fetch-back verification required. Open-PR search returned no open PRs after #247/#248 merge.
+
+### 339.4 Governance
+
+- Unreal Engine remains absolute HOLD; Career remains DEFERRED.
+- No gameplay defaults, Player DNA, OVR, physics, stamina or competitive balance values were changed.
+- Season-family catalogue slots and artwork/face blockout candidates do not imply real-world content verification, asset rights or production acceptance.
