@@ -72,7 +72,14 @@ When UE work is explicitly resumed, the first UE experiment is narrowly limited 
 
 No Chaos body or UE movement component may become an independent simulation authority during these checks. If observed yaw behavior differs from the provisional same-sign rule, update the adapter through an explicit documented sign/basis conversion and repeat the checks; never patch the visual actor ad hoc.
 
-## 6. Governance
+## 6. Portable implementation binding
+
+- `kUnrealCentimetersPerCoreMeter` is the named 100.0 scale constant in the portable adapter contract.
+- `makeUnrealPresentationCoordinateConfig(engineOrigin)` creates the approved mapping while keeping the world origin caller-supplied.
+- Regression tests assert exact 100 cm position and velocity scaling and reject a non-finite origin.
+- The lower-level configurable mapping remains available for non-Unreal adapters; Unreal-facing code should use the named factory rather than re-entering the scale manually.
+
+## 7. Governance
 
 - This document supersedes Proposal v0.1 and records the project owner's approval.
 - Portable contract/code/test work may proceed under this convention without opening UE.
