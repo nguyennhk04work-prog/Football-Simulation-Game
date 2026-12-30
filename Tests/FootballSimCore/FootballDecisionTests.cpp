@@ -10,7 +10,7 @@ using namespace footballsim;
 namespace {
 int failures = 0;
 void expect(bool value, std::string_view message) {
-    if (!value) { ++failures; std::cerr << "FAIL: " << message << '\\n'; }
+    if (!value) { ++failures; std::cerr << "FAIL: " << message << '\n'; }
 }
 DifficultyProfile profile(std::uint32_t budget = 8U) {
     DifficultyProfileDefinition d{};
