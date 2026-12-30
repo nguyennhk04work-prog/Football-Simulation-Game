@@ -28,6 +28,25 @@ def export_obj(output: Path) -> dict[str, object]:
         for face in faces:
             stream.write("f " + " ".join(str(index + 1) for index in face) + "\n")
 
+    signed_volume = 0.0
+    for face in faces:
+        origin = vertices[face[0]]
+        for index in range(1, len(face) - 1):
+            b = vertices[face[index]]
+            c = vertices[face[index + 1]]
+            cross = (
+                b[1] * c[2] - b[2] * c[1],
+                b[2] * c[0] - b[0] * c[2],
+                b[0] * c[1] - b[1] * c[0],
+            )
+            signed_volume += (
+                origin[0] * cross[0] +
+                origin[1] * cross[1] +
+                origin[2] * cross[2]
+            ) / 6.0
+    if signed_volume <= 0.0:
+        raise ValueError("integrated face surface must have outward positive winding")
+
     minimum = [min(vertex[axis] for vertex in vertices) for axis in range(3)]
     maximum = [max(vertex[axis] for vertex in vertices) for axis in range(3)]
     manifest: dict[str, object] = {
@@ -37,6 +56,8 @@ def export_obj(output: Path) -> dict[str, object]:
         "topology_scope": "single_connected_closed_surface_relief_study",
         "vertices": len(vertices),
         "faces": len(faces),
+        "orientation": "outward_positive_signed_volume",
+        "signed_volume": signed_volume,
         "face_types": {
             "quads": sum(1 for face in faces if len(face) == 4),
             "triangles": sum(1 for face in faces if len(face) == 3),

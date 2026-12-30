@@ -26,6 +26,8 @@ class IntegratedFaceSurfaceObjExportTests(unittest.TestCase):
             self.assertFalse(manifest["production_accepted"])
             self.assertEqual(manifest["vertices"], len(expected_vertices))
             self.assertEqual(manifest["faces"], len(expected_faces))
+            self.assertEqual(manifest["orientation"], "outward_positive_signed_volume")
+            self.assertGreater(manifest["signed_volume"], 0.0)
 
             parsed_manifest = json.loads(output.with_suffix(".json").read_text(encoding="utf-8"))
             self.assertEqual(parsed_manifest, manifest)
