@@ -10245,3 +10245,32 @@ Percentages are conservative engineering-completion estimates, not weighted aver
 - The latest CI milestones do not independently close a full workstream. Do not raise percentages solely because validators or diagnostic fixtures pass.
 - The current average is 40%; it is a tracking summary only and must not be interpreted as a product-completion score.
 - UE 5.9 remains HOLD; Career Mode remains DEFERRED. No uncalibrated gameplay defaults, difficulty values, OVR bindings, physics or tactical weights are changed.
+
+
+## 375. PR #349 — exact-head workload executable verification (2026-12-31)
+
+### 375.1 CI execution evidence
+- PR #349 head: `20f93416a9b8ecb032601d1b2c3484d9a092c634`.
+- C++ Simulation Core workflow run `52923481820` completed successfully:
+  - GCC job `163848926570`: corpus executable invoked and output captured.
+  - Clang job `163848926888`: corpus executable invoked and output captured.
+  - MSVC job `163848926826`: corpus executable invoked and output captured.
+- All three compiler jobs ran `match_runtime_workload_corpus` after building it. Each emitted all three scenarios: `neutral_no_player_commands`, `one_player_commanded`, and `all_22_players_commanded`.
+- Every scenario executed 10,500 calls and 10,500 fixed substeps. Each compiler reported checksum `10675.0` for all three scenarios.
+- CTest passed 39/39 on GCC, Clang and MSVC.
+- This supersedes §374.2's statement that the PR #349 corpus was only compiled / had not yet been executed. The earlier run `52917222498` remains a separate historical run and is not the evidence for executable invocation.
+
+### 375.2 Diagnostic timing observations
+Median ns/substep, in the order neutral / one-player / all-22:
+- GCC runner: 46,858.8 / 47,037.9 / 49,439.3.
+- Clang runner: 55,042.0 / 55,291.9 / 57,586.9.
+- MSVC runner: 15,988.0 / 16,126.8 / 17,336.8.
+- These are runner- and build-configuration-specific observations. Do not compare timing across different hosted runners or toolchains, extrapolate to full-match FPS, or treat the all-22 command fixture as dense collision / complete football simulation.
+- The corpus reports event cardinalities and deterministic checksums, but does not provide per-scenario allocation attribution. No representative full-match workload, performance gate, or production performance claim is established.
+
+### 375.3 PR and workstream disposition
+- PR #349 description synchronized with the verified invocation, exact run/job IDs, checksums, CTest results and limitations.
+- PR #349 remains OPEN, mergeable and NOT MERGED; no independent review or approval is claimed.
+- Simulation Core & Performance progress remains 55%. This is an evidence milestone for the workload harness, not completion of runtime profiling or allocation attribution.
+- Overall nine-workstream progress remains 40%; no percentage is raised solely for a CI/benchmark harness milestone.
+- Continue with scoped allocation attribution and more representative runtime workloads. Preserve the current no-overclaim boundary.
