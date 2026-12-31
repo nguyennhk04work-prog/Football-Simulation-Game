@@ -107,10 +107,6 @@ def build_candidate() -> dict[str, Any]:
             "connected_production_mesh": False,
         },
         "regions": regions,
-            "left_eye": ring_patch(-0.34, 0.24, 0.13, 0.075),
-            "right_eye": ring_patch(0.34, 0.24, 0.13, 0.075),
-            "mouth": ring_patch(0.0, -0.22, 0.23, 0.085, levels=5, segments=32),
-        },
     }
 
 
