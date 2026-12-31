@@ -267,6 +267,14 @@ class RenderEvidenceMatrixTests(unittest.TestCase):
         self.assertTrue(any("requires 72 reviewed/rejected slots, got 0" in error
                             for error in errors))
 
+    def test_complete_gate_handles_unhashable_malformed_status(self):
+        data = build()
+        data["families"][0]["evidence"][0]["status"] = ["REVIEWED"]
+        errors = validate(data, require_complete=True)
+        self.assertTrue(any("invalid status" in error for error in errors))
+        self.assertTrue(any("complete render evidence is required" in error
+                            for error in errors))
+
     def test_complete_gate_rejects_reused_render_artifacts(self):
         data = build()
         for row in data["families"]:
