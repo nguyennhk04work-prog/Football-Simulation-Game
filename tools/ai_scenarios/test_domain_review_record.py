@@ -2,7 +2,9 @@ import unittest
 
 try:
     from domain_review_record import DIMENSIONS, build_report, validate_review
-except ModuleNotFoundError:
+except ModuleNotFoundError as exc:
+    if exc.name != "domain_review_record":
+        raise
     raise unittest.SkipTest("domain review validator is introduced by its own pending PR")
 
 
