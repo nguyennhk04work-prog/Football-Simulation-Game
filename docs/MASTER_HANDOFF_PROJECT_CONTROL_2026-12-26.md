@@ -10175,3 +10175,28 @@ After §319 was committed to main at f4d0cd425ed9335fdc3af7157819402b12b8bbfa an
 - PR #339 remains OPEN and NOT MERGED. No review submissions or inline review threads were present at the latest check.
 - The CI evidence validates build, benchmark execution and the current test suite; it does not provide scoped allocation attribution by runtime subsystem or cover aligned allocations.
 - Continue with a separate, scoped attribution design before claiming that allocation hotspots have been identified. Do not change simulation behavior or optimize based solely on these aggregate microbenchmarks.
+
+## 373. PR #339 and handoff verification PR #340 — merge disposition (2026-12-31)
+
+### 373.1 PR #340 documentation handoff
+
+- PR #340 (docs(handoff): verify settings post-merge CI and benchmark evidence) merged successfully.
+- Merge commit: f39f1b1c8c32b814e2e356909f65760be5d4987.
+- Exact-head Artwork Validation run 52897181807, job 163763022174: completed successfully. The workflow completed its validators, candidate-board checks, schema validation and artwork unit tests.
+- Post-merge Artwork Validation run 52897256374: completed successfully.
+- PR #340 is documentation-only. It records PR #337 post-merge CI and PR #339 exact-head benchmark evidence; it does not establish production readiness for artwork or characters.
+
+### 373.2 PR #339 benchmark instrumentation
+
+- PR #339 merged successfully using expected head 542b0b6b77d5c7efaee1eb7fba49e04db0f3b369.
+- Merge commit: f0100cde2070efce7abb0809967908ad1d6b6c2d.
+- This supersedes §372.3's earlier OPEN / NOT MERGED disposition. Exact-head validation remains as recorded in §372.1: GCC, Clang and MSVC C++ jobs PASS, both benchmarks executed, 39/39 CTest per compiler, Artwork Validation PASS, and checksum parity 63700.0.
+- A post-merge workflow run or combined status for merge commit f0100cde2070efce7abb0809967908ad1d6b6c2d was not returned by the repository workflow lookup at this check. Therefore post-merge CI is NOT_VERIFIED, not PASS.
+- The merged change improves benchmark measurement hygiene only. Aligned allocations remain excluded, and no per-subsystem allocation attribution has been produced. Do not claim that allocation hotspots have been identified or that MatchRuntime performance has improved.
+
+### 373.3 Next gates
+
+- Recheck post-merge CI for PR #339 independently; do not infer it from exact-head CI.
+- Continue with scoped allocation attribution before proposing runtime allocation optimization.
+- PR #337 post-merge CI remains verified as recorded in §371.
+- Unreal Engine 5.9 remains HOLD; Career mode remains DEFERRED; all eight workstreams remain active.
