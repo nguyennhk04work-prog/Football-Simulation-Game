@@ -66,6 +66,19 @@ void samePhysicalGestureConflictsOnlyWhenContextsOverlap() {
         "same physical gesture cannot map to different actions in overlapping contexts");
 }
 
+void samePrimaryControlWithDifferentGestureIsRejectedAsPrefixConflict() {
+    const auto attack = static_cast<std::uint16_t>(InputContext::OpenPlayAttack);
+    const std::vector<InputBinding> bindings{
+        binding(InputDeviceClass::Keyboard, InputAction::ShortPass, 32U, 0U,
+            InputGesture::Press, attack),
+        binding(InputDeviceClass::Keyboard, InputAction::ThroughPass, 32U, 16U,
+            InputGesture::Chord, attack)
+    };
+    const auto result = validateInputBindings(bindings);
+    expect(result[1].status == InputBindingStatus::AmbiguousPrefix,
+        "single-key action cannot shadow a longer chord with the same primary key");
+}
+
 void chordsRequireDistinctModifierAndPrimaryControls() {
     const auto attack = static_cast<std::uint16_t>(InputContext::OpenPlayAttack);
     const std::vector<InputBinding> valid{
@@ -122,6 +135,7 @@ int main() {
     keyboardAndControllerCanMapTheSameSemanticAction();
     samePhysicalGestureConflictsOnlyWhenContextsOverlap();
     chordsRequireDistinctModifierAndPrimaryControls();
+    samePrimaryControlWithDifferentGestureIsRejectedAsPrefixConflict();
     invalidControlsAndContextQueriesAreRejected();
     contextLookupDoesNotLeakAcrossModes();
     if (failures != 0) return 1;
