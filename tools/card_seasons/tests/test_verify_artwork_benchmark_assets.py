@@ -184,6 +184,15 @@ class ArtworkBenchmarkAssetTests(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, "reviewerIds must match"):
             VERIFIER.verify_dataset_assets(data, self.root)
 
+    def test_rejects_noncanonical_sha256_values(self):
+        invalid_hashes = ["A" * 64, "g" * 64, "0" * 63, True]
+        for value in invalid_hashes:
+            with self.subTest(value=repr(value)):
+                with self.assertRaisesRegex(ValueError, "64 lowercase hexadecimal"):
+                    VERIFIER.verify_sample_asset(
+                        self.root, self.sample(sourceImageSha256=value)
+                    )
+
 
 if __name__ == "__main__":
     unittest.main()
