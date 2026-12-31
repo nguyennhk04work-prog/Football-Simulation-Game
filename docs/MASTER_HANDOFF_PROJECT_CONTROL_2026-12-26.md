@@ -9869,3 +9869,37 @@ After §319 was committed to main at f4d0cd425ed9335fdc3af7157819402b12b8bbfa an
 - No production character/card claims from validators, topology studies or candidate boards.
 - Career mode remains DEFERRED. Unreal Engine 5.9 remains HOLD.
 - Missing ≠ Null ≠ Unknown ≠ Zero; corrections preserve lineage and historical snapshots.
+
+
+## 363. Seven-stream continuation — hidden-state boundary and tactical runtime execution (2026-12-31)
+
+### 363.1 Merged implementation and validation
+
+- **PR #325** — merged at `a10f21ae42815a2711526bc0ec5425205bc28298`. Scenario trace validation now recursively inspects actor-input dictionaries and lists for forbidden ground-truth keys (`world_truth`, `hidden_entities`, `referee_truth`, `full_match_state`) and reports the exact nested path. Added nested-object and nested-list regression tests. Exact-head Workstream Acceptance passed all four jobs; AI scenario suite ran 24 tests and passed. Exact-head Artwork Validation passed. Post-merge Workstream Acceptance and Artwork Validation both passed. This hardens serialized scenario validation only; it does not prove runtime code cannot access hidden state.
+- **PR #326** — merged at `41bd15f374ab148a00f0bd904f0d6f2fe413a30d`. Adds `TacticalCommandRuntimeIntegrationTests.cpp` and CMake registration. The test exercises resolved PressNow -> existing Press candidate -> FootballCommandAdapter -> MatchRuntime fixed step; verifies selected actor movement, unchanged uncommanded teammate, no fabricated ball action, remote ball unchanged, and expired command rejection before translation. Exact-head GCC, Clang and MSVC all passed 39/39 CTest tests; Artwork Validation passed. No post-merge push workflow run was found at checkpoint. Scope is one authored Press movement fixture; this is not full AI candidate-generation or match-level tactical-effectiveness proof.
+
+### 363.2 AUD-002 workbook gates and attribute-measurement controls
+
+- Reviewed the uploaded AUD-002 workbook's acceptance sheet: G01 structural inventory of 88 attributes is marked passed; G02 definitions/boundaries await expert approval; G03 schema classification awaits review; G04 telemetry measurement proposals exist but have not been trialed; G05 provenance, G06 reliability, G07 0–99 calibration, G08 fairness/drift and G09 ablation remain unexecuted; G10 OVR/gameplay integration remains locked until G01–G09 and expert approval.
+- Therefore, no attribute-to-OVR/gameplay mapping, 0–99 calibration, difficulty influence or hidden stat weighting may be inferred from the workbook alone.
+- `ATTR_ATTACK_04` (Run Timing) is explicitly distinct from physical running speed, static attacking position and space recognition. Its proposed scenario controls pass timing, defender speed and offside line, varies runner start timing, and measures timing/space error, onside status and arrival at the receiving point. It must not be scored by goals alone. Do not implement an offside-dependent runtime metric until an authoritative offside/rules contract and controlled scenario are available.
+
+### 363.3 Seven workstreams — next implementation gates
+
+1. **Football AI & Difficulty:** PR #323/#324 trace diagnostics and PR #325 recursive observation-boundary validation are now integrated. Next: create paired traces from actual simulator-produced AI-vs-AI and human-controlled scenarios; extend scenario fixtures toward the workbook's distinct behavioral attributes (starting with observable, non-offside-dependent behaviors) and require football-domain review. Eight difficulty levels remain framework-only.
+2. **Simulation Core & Performance:** keep the current benchmark diagnostic-only. Next: collect allocation evidence from representative 22-player calls, distinguish aligned allocation coverage and attribute high-cost paths before changing storage/capacity behavior. Do not extrapolate to full-match performance.
+3. **Character Visual Production:** no scan available. Continue authored continuous head-surface topology work, but do not promote disconnected loops or surface-relief manifold studies. Production gate remains connected anatomical eyelid/lip/nasal loops plus deformation review and independent visual approval.
+4. **Season Card Design:** actual 72 per-size PNG renders remain required. Preserve 18 family/edition combinations × four output sizes, with source identity/event/right provenance and independent review; validators only establish structural evidence.
+5. **Project Integration:** continue engine-independent adapter round-trip, tick-bound command and invalid-input coverage. Gate B remains NOT_RUN; Unreal Engine 5.9 remains HOLD.
+6. **Tactical System Design:** PR #326 proves one Press movement path reaches MatchRuntime. Next: add controlled execution coverage for shape/cover/recover and possession-retention paths, preserving legal candidate provenance and caller-supplied ball-contact payloads. Assignments and set pieces remain gated by roster and restart/referee contracts.
+7. **Game Experience & Player Control:** replay transport and settings snapshot codec are present, but durable persistence/profile identity/migration/recovery remain outstanding. Implement atomic storage only with explicit cross-platform replacement semantics and failure-recovery tests; preserve per-scope apply/cancel and snapshot lineage.
+
+### 363.4 Global controls
+
+- PR #325 exact-head and post-merge Workstream Acceptance/Artwork checks passed.
+- PR #326 exact-head GCC, Clang, MSVC (39/39 each) and Artwork Validation passed; post-merge CI not found at checkpoint.
+- Do not treat validator/trace success as AI quality, visual approval or gameplay acceptance.
+- No attribute calibration, OVR integration, difficulty values, gameplay defaults, physics or tactical weights without controlled evidence and required expert approval.
+- No hidden AI omniscience, arbitrary stat boosts, rubber-banding or fabricated state.
+- Career mode remains DEFERRED. Unreal Engine 5.9 remains HOLD.
+- Missing ≠ Null ≠ Unknown ≠ Zero; corrections preserve lineage and historical snapshots.
