@@ -204,7 +204,8 @@ def _validate_patch(name: str, patch: dict[str, Any]) -> list[str]:
 
 def validate(data: dict[str, Any]) -> list[str]:
     errors: list[str] = []
-    if data.get("schema_version") != 1:
+    schema_version = data.get("schema_version")
+    if not isinstance(schema_version, int) or isinstance(schema_version, bool) or schema_version != 1:
         errors.append("unsupported schema")
     if data.get("disposition") != "HOLD_FOR_EVIDENCE":
         errors.append("candidate must remain held")
@@ -226,7 +227,10 @@ def validate(data: dict[str, Any]) -> list[str]:
         if not isinstance(metrics, dict):
             errors.append("whole-candidate topology metrics are required")
         else:
-            if metrics.get("connected_components") != actual_components:
+            reported_components = metrics.get("connected_components")
+            if (not isinstance(reported_components, int) or
+                    isinstance(reported_components, bool) or
+                    reported_components != actual_components):
                 errors.append(
                     "whole-candidate connected component count does not match mesh data"
                 )
