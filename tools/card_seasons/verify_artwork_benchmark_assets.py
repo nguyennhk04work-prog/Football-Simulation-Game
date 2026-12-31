@@ -12,6 +12,7 @@ import errno
 import hashlib
 import json
 import os
+import re
 import stat
 from pathlib import Path, PurePosixPath
 from typing import Any
@@ -143,8 +144,10 @@ def verify_sample_asset(root: Path, sample: dict[str, Any]) -> dict[str, Any]:
     candidate_id = sample.get("candidateId", "<unknown>")
     relative_name = sample.get("sourceImagePath")
     expected_hash = sample.get("sourceImageSha256")
-    if not isinstance(expected_hash, str) or len(expected_hash) != 64:
-        raise ValueError(f"{candidate_id}: sourceImageSha256 must be a 64-character SHA-256")
+    if not isinstance(expected_hash, str) or re.fullmatch(r"[0-9a-f]{64}", expected_hash) is None:
+        raise ValueError(
+            f"{candidate_id}: sourceImageSha256 must be 64 lowercase hexadecimal characters"
+        )
 
     with _open_regular_file(root, relative_name) as stream:
         digest = hashlib.sha256()
