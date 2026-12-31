@@ -210,9 +210,9 @@ class RenderEvidenceMatrixTests(unittest.TestCase):
     def test_rejects_png_chunk_with_reserved_bit_set(self):
         data = build()
         header = struct.pack(">IIBBBBB", 1, 1, 8, 6, 0, 0, 0)
-        pixels = b"\\x00" + bytes((10, 20, 30, 255))
+        pixels = b"\x00" + bytes((10, 20, 30, 255))
         png = (
-            b"\\x89PNG\\r\\n\\x1a\\n"
+            b"\x89PNG\r\n\x1a\n"
             + png_chunk(b"IHDR", header)
             + png_chunk(b"texT", b"reserved-bit-invalid")
             + png_chunk(b"IDAT", zlib.compress(pixels))
