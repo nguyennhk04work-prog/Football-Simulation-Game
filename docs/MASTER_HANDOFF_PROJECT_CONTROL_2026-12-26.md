@@ -10181,7 +10181,7 @@ After §319 was committed to main at f4d0cd425ed9335fdc3af7157819402b12b8bbfa an
 ### 373.1 PR #340 documentation handoff
 
 - PR #340 (docs(handoff): verify settings post-merge CI and benchmark evidence) merged successfully.
-- Merge commit: f39f1b1c8c32b814e2e356909f65760be5d4987.
+- Merge commit: bf39f1b1c8c32b814e2e356909f65760be5d4987.
 - Exact-head Artwork Validation run 52897181807, job 163763022174: completed successfully. The workflow completed its validators, candidate-board checks, schema validation and artwork unit tests.
 - Post-merge Artwork Validation run 52897256374: completed successfully.
 - PR #340 is documentation-only. It records PR #337 post-merge CI and PR #339 exact-head benchmark evidence; it does not establish production readiness for artwork or characters.
