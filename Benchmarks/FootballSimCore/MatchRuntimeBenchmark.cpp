@@ -74,6 +74,7 @@ int main() {
     static_assert(p95Index < sampleCount);
     for (int i = 0; i < 100; ++i) (void)advanceMatch(initial, 1.0 / 60.0, commands, config);
 
+    double checksum = 0.0;
     // Measure the call/setup allocation floor with no fixed substep. Comparing
     // it with the existing one-substep sample estimates allocations introduced
     // by fixed-step execution without claiming per-function attribution.
@@ -95,7 +96,6 @@ int main() {
     std::array<double, sampleCount> allocationSamples{};
     std::array<double, sampleCount> byteSamples{};
     std::array<double, sampleCount> timeSamples{};
-    double checksum = 0.0;
     std::size_t contactEventsTotal = 0U;
     std::size_t trajectorySegmentsTotal = 0U;
     for (std::size_t sample = 0; sample < sampleCount; ++sample) {
