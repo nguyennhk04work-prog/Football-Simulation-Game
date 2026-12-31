@@ -264,9 +264,13 @@ void twoSelectedActorsExecuteWithoutMovingUnselectedTeammates() {
     expect(advanced.substepsExecuted == 1U,
            "multi-actor command batch executes in one authoritative fixed step");
     for (std::size_t index = 0U; index < 2U; ++index) {
-        expect(advanced.state.players[index].motion.position.x >
-               initial.players[index].motion.position.x,
-               "each selected actor executes its own candidate movement");
+        const double targetX = 4.0 + static_cast<double>(index);
+        const double beforeDistance = std::abs(
+            initial.players[index].motion.position.x - targetX);
+        const double afterDistance = std::abs(
+            advanced.state.players[index].motion.position.x - targetX);
+        expect(afterDistance < beforeDistance,
+               "each selected actor moves closer to its own candidate target");
     }
     for (std::size_t index = 2U; index < initial.players.size(); ++index) {
         expect(advanced.state.players[index].motion.position.x ==
