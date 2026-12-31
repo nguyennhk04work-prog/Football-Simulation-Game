@@ -145,6 +145,30 @@ void invalidResolutionOrCandidateIsRejected() {
         resolution(TacticalCommandType::PressNow), context(), 5U, {invalidCandidate});
     expect(invalid.status == TacticalDecisionStatus::InvalidCommandResolution,
            "invalid candidate cannot enter tactical selection");
+
+    auto expired = resolution(TacticalCommandType::PressNow);
+    expired.expiresAtTick = 5U;
+    const auto expiredResult = selectTacticalDecisionCandidate(
+        expired, context(), 5U,
+        {candidate(FootballIntentType::Press, 9U, {1.0, 0.0}, 0.5)});
+    expect(expiredResult.status == TacticalDecisionStatus::InvalidCommandResolution,
+           "expired resolution cannot influence a later decision tick");
+
+    auto future = resolution(TacticalCommandType::PressNow);
+    future.issuedAtTick = 6U;
+    const auto futureResult = selectTacticalDecisionCandidate(
+        future, context(), 5U,
+        {candidate(FootballIntentType::Press, 9U, {1.0, 0.0}, 0.5)});
+    expect(futureResult.status == TacticalDecisionStatus::InvalidCommandResolution,
+           "future resolution cannot influence an earlier decision tick");
+
+    auto invalidIssuer = resolution(TacticalCommandType::PressNow);
+    invalidIssuer.issuer = static_cast<TacticalCommandIssuer>(255U);
+    const auto issuerResult = selectTacticalDecisionCandidate(
+        invalidIssuer, context(), 5U,
+        {candidate(FootballIntentType::Press, 9U, {1.0, 0.0}, 0.5)});
+    expect(issuerResult.status == TacticalDecisionStatus::InvalidCommandResolution,
+           "invalid command issuer is rejected at the decision boundary");
 }
 
 }  // namespace
