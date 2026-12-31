@@ -93,6 +93,36 @@ class DomainReviewRecordTests(unittest.TestCase):
         self.assertTrue(any("unknown dimensions" in error for error in errors))
         self.assertTrue(any("disposition must be one of" in error for error in errors))
 
+    def test_rejects_overlapping_or_out_of_order_phase_ranges(self):
+        record = valid_record()
+        record["phase_ranges"] = [
+            {"phase_id": "build_up", "start_frame": 0, "end_frame": 60},
+            {"phase_id": "transition", "start_frame": 55, "end_frame": 90},
+        ]
+        self.assertTrue(any("overlaps or is out of chronological order" in error
+                            for error in validate_review(record)))
+
+    def test_rejects_duplicate_phase_ids(self):
+        record = valid_record()
+        record["phase_ranges"] = [
+            {"phase_id": "build_up", "start_frame": 0, "end_frame": 20},
+            {"phase_id": "build_up", "start_frame": 21, "end_frame": 40},
+        ]
+        self.assertTrue(any("phase_id must be unique" in error
+                            for error in validate_review(record)))
+
+    def test_rejects_invalid_calendar_date(self):
+        record = valid_record()
+        record["reviewer"]["review_date"] = "2026-02-30"
+        self.assertTrue(any("ISO-8601 calendar date" in error
+                            for error in validate_review(record)))
+
+    def test_evidence_references_cannot_be_boolean_placeholders(self):
+        record = valid_record()
+        record["evidence_packet"]["replay_digest"] = True
+        self.assertTrue(any("replay_digest must identify available evidence" in error
+                            for error in validate_review(record)))
+
 
 if __name__ == "__main__":
     unittest.main()
