@@ -142,9 +142,9 @@ void lookupRejectsAmbiguousProfilesInsteadOfTakingFirstMatch() {
         InputAction::ShortPass, InputContext::OpenPlayAttack).has_value(),
         "lookup rejects multiple matches rather than depending on vector order");
     const auto validation = validateInputBindings(ambiguous);
-    expect(validation[0].status == InputBindingStatus::DuplicateBinding &&
-        validation[1].status == InputBindingStatus::DuplicateBinding,
-        "both sides of a duplicate binding are marked consistently");
+    expect(validation[0].status == InputBindingStatus::AmbiguousBinding &&
+        validation[1].status == InputBindingStatus::AmbiguousBinding,
+        "both bindings for one action in the same context are marked ambiguous");
 
     const std::vector<InputBinding> tripleDuplicate{
         ambiguous[0], ambiguous[1],
@@ -153,9 +153,9 @@ void lookupRejectsAmbiguousProfilesInsteadOfTakingFirstMatch() {
     };
     const auto tripleValidation = validateInputBindings(tripleDuplicate);
     expect(tripleValidation.size() == 3U &&
-        tripleValidation[0].status == InputBindingStatus::DuplicateBinding &&
-        tripleValidation[1].status == InputBindingStatus::DuplicateBinding &&
-        tripleValidation[2].status == InputBindingStatus::DuplicateBinding,
+        tripleValidation[0].status == InputBindingStatus::AmbiguousBinding &&
+        tripleValidation[1].status == InputBindingStatus::AmbiguousBinding &&
+        tripleValidation[2].status == InputBindingStatus::AmbiguousBinding,
         "all members of a three-way ambiguous action mapping are marked");
 }
 
