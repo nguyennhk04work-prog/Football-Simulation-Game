@@ -140,7 +140,9 @@ def _open_regular_file(root: Path, relative_name: str):
         raise
     return stream
 
-def verify_sample_asset(root: Path, sample: dict[str, Any]) -> dict[str, Any]:
+def verify_sample_asset(root: Path, sample: Any) -> dict[str, Any]:
+    if not isinstance(sample, dict):
+        raise ValueError("sample must be an object")
     candidate_id = sample.get("candidateId", "<unknown>")
     relative_name = sample.get("sourceImagePath")
     expected_hash = sample.get("sourceImageSha256")
