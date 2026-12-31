@@ -32,7 +32,7 @@ DESCRIPTOR_RELATIVE_OPEN = (
 def _open_regular_file(root: Path, relative_name: str):
     if not isinstance(relative_name, str) or not relative_name.strip():
         raise ValueError("sourceImagePath must be a non-empty relative POSIX path")
-    if "\\\\" in relative_name:
+    if "\\" in relative_name:
         raise ValueError("sourceImagePath must use portable POSIX separators")
     relative = PurePosixPath(relative_name)
     if relative.is_absolute() or any(part in {"", ".", ".."} for part in relative.parts):
