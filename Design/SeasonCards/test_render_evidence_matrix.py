@@ -207,6 +207,57 @@ class RenderEvidenceMatrixTests(unittest.TestCase):
             errors = validate(data, root)
             self.assertTrue(any("scanline size does not match" in error for error in errors))
 
+    def test_rejects_trailing_bytes_after_png_idat_zlib_stream(self):
+        data = build()
+        header = struct.pack(">IIBBBBB", 1, 1, 8, 6, 0, 0, 0)
+        pixels = b"\\x00" + bytes((10, 20, 30, 255))
+        png = (
+            b"\\x89PNG\\r\\n\\x1a\\n"
+            + png_chunk(b"IHDR", header)
+            + png_chunk(b"IDAT", zlib.compress(pixels) + b"trailing")
+            + png_chunk(b"IEND", b"")
+        )
+        with tempfile.TemporaryDirectory() as temporary:
+            root = Path(temporary)
+            raster = root / "trailing.png"
+            raster.write_bytes(png)
+            item = data["families"][0]["evidence"][0]
+            item.update({
+                "status": "REVIEWED",
+                "render_path": raster.name,
+                "sha256": hashlib.sha256(png).hexdigest(),
+                "reviewer_disposition": "PASS",
+            })
+            errors = validate(data, root)
+        self.assertTrue(any("trailing or incomplete compressed data" in error
+                            for error in errors))
+
+    def test_indexed_png_palette_cannot_exceed_bit_depth_capacity(self):
+        data = build()
+        header = struct.pack(">IIBBBBB", 1, 1, 1, 3, 0, 0, 0)
+        palette = bytes((255, 0, 0, 0, 255, 0, 0, 0, 255))
+        png = (
+            b"\\x89PNG\\r\\n\\x1a\\n"
+            + png_chunk(b"IHDR", header)
+            + png_chunk(b"PLTE", palette)
+            + png_chunk(b"IDAT", zlib.compress(b"\\x00\\x00"))
+            + png_chunk(b"IEND", b"")
+        )
+        with tempfile.TemporaryDirectory() as temporary:
+            root = Path(temporary)
+            raster = root / "palette-overflow.png"
+            raster.write_bytes(png)
+            item = data["families"][0]["evidence"][0]
+            item.update({
+                "status": "REVIEWED",
+                "render_path": raster.name,
+                "sha256": hashlib.sha256(png).hexdigest(),
+                "reviewer_disposition": "PASS",
+            })
+            errors = validate(data, root)
+        self.assertTrue(any("palette has more entries than bit depth permits" in error
+                            for error in errors))
+
     def test_reviewed_rejects_invalid_compressed_image_stream(self):
         data = build()
         with tempfile.TemporaryDirectory() as temporary:
