@@ -10172,7 +10172,7 @@ After §319 was committed to main at f4d0cd425ed9335fdc3af7157819402b12b8bbfa an
 
 ### 372.3 Disposition
 
-- PR #339 remains OPEN and NOT MERGED. No review submissions or inline review threads were present at the latest check.
+- Historical status at the time §372 was written; superseded by §373.2, where PR #339 is recorded as MERGED.
 - The CI evidence validates build, benchmark execution and the current test suite; it does not provide scoped allocation attribution by runtime subsystem or cover aligned allocations.
 - Continue with a separate, scoped attribution design before claiming that allocation hotspots have been identified. Do not change simulation behavior or optimize based solely on these aggregate microbenchmarks.
 
@@ -10200,3 +10200,41 @@ After §319 was committed to main at f4d0cd425ed9335fdc3af7157819402b12b8bbfa an
 - Continue with scoped allocation attribution before proposing runtime allocation optimization.
 - PR #337 post-merge CI remains verified as recorded in §371.
 - Unreal Engine 5.9 remains HOLD; Career mode remains DEFERRED; all eight workstreams remain active.
+
+## 374. Ninth workstream — Player Input Control & Accessibility (2026-12-31)
+
+### 374.1 Owner assignment and reference audit
+
+- Project owner assigned an additional workstream covering both gamepad/controller and keyboard input.
+- Reference products: EA SPORTS FC 27 for controller configuration and accessibility/control options; eFootball 2027 for command configuration and detailed football command vocabulary; FC Online for keyboard layouts, WASD, technique combinations/shortcuts and tactical hotkeys.
+- Primary sources reviewed:
+  - EA FC 27 Accessibility Resources: https://www.ea.com/games/ea-sports-fc/fc-27/accessibility
+  - EA FC 27 keyboard/mouse controls: https://help.ea.com/en/articles/ea-sports-fc/mouse-keyboard/
+  - KONAMI eFootball v6.2.0 update: https://www.konami.com/efootball/en-us/topic/news/6189
+  - KONAMI eFootball Controls Manual: https://www.konami.com/efootball/en/page/mobile_controller
+  - Garena FC Online Gameplay 12th: https://fconline.garena.vn/gameplay-moi-12th/
+  - Garena FC Online WASD setup: https://fconline.garena.vn/big-update-thang-9-da-cung-dong-doi-niem-vui-nhan-doi/
+- Research distinguishes platform-specific feature availability; no unsupported platform claims or direct copying of proprietary UI/control layouts.
+
+### 374.2 Initial design baseline
+
+- Added `docs/PLAYER_INPUT_CONTROL_ACCESSIBILITY_ARCHITECTURE_V0_1_2026-12-31.md`.
+- Defines semantic action IDs independent of physical controls; controller Classic/Alternate/custom profiles; keyboard Classic/WASD/custom profiles; contextual input resolution; tap/hold/double-tap/chord/sequence recognition; remap conflict safety; controller switching/analog/haptic options; keyboard technique shortcut fairness; device switching and local/online policy.
+- Input requests must flow through typed request adapters and existing validation. No direct MatchRuntime mutation.
+- This is Gate A design baseline only. No gameplay input defaults, competitive restrictions, assists or numeric sensitivity defaults are approved by this document.
+- UE 5.9 remains HOLD; the workstream is engine-independent until portable gates pass.
+
+### 374.3 Acceptance gates
+
+- Gate A: source audit and semantic action catalogue — design baseline created.
+- Gate B: portable binding/gesture model — NOT_STARTED.
+- Gate C: controller and keyboard profiles — NOT_STARTED.
+- Gate D: typed session integration — NOT_STARTED.
+- Gate E: usability/fairness playtests — NOT_STARTED.
+- Gate F: engine/presentation adapter — HOLD pending explicit UE resumption.
+
+### 374.4 Project workstream count
+
+- Eight original workstreams remain active under their existing evidence gates.
+- Ninth workstream added: Player Input Control & Accessibility.
+- The ninth workstream is additive; it does not replace or reduce the scope of any existing workstream.
