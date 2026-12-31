@@ -249,7 +249,9 @@ def _validate_render_evidence(
 
 def validate(data: dict[str, Any], evidence_root: Path | None = None, require_complete: bool = False) -> list[str]:
     errors: list[str] = []
-    if data.get("schema_version") != 1:
+    schema_version = data.get("schema_version")
+    if (not isinstance(schema_version, int) or isinstance(schema_version, bool)
+            or schema_version != 1):
         errors.append("unsupported schema version")
 
     rows = data.get("families", [])
