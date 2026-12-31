@@ -1,8 +1,10 @@
 import hashlib
 import importlib.util
+import os
 import tempfile
 import unittest
 from pathlib import Path
+from unittest import mock
 
 from PIL import Image
 
@@ -100,6 +102,44 @@ class ArtworkBenchmarkAssetTests(unittest.TestCase):
             VERIFIER.verify_sample_asset(
                 self.root, self.sample(sourceImagePath="linked/player.png")
             )
+
+    def test_parent_directory_swap_cannot_redirect_opened_asset(self):
+        if not (
+            os.open in os.supports_dir_fd
+            and hasattr(os, "O_NOFOLLOW")
+            and hasattr(os, "O_DIRECTORY")
+        ):
+            self.skipTest("descriptor-relative no-follow opens are unavailable")
+
+        original_directory = self.root / "photos"
+        moved_directory = self.root / "photos-original"
+        attacker_directory = self.root / "attacker"
+        attacker_directory.mkdir()
+        Image.new("RGB", (19, 13), (200, 10, 10)).save(
+            attacker_directory / "player.png", format="PNG"
+        )
+        real_open = os.open
+        swapped = False
+
+        def swap_after_directory_open(path, flags, *args, **kwargs):
+            nonlocal swapped
+            descriptor = real_open(path, flags, *args, **kwargs)
+            if path == "photos" and kwargs.get("dir_fd") is not None and not swapped:
+                original_directory.rename(moved_directory)
+                original_directory.symlink_to(
+                    attacker_directory, target_is_directory=True
+                )
+                swapped = True
+            return descriptor
+
+        with mock.patch.object(
+            VERIFIER.os, "open", side_effect=swap_after_directory_open
+        ):
+            result = VERIFIER.verify_sample_asset(self.root, self.sample())
+
+        self.assertTrue(swapped)
+        self.assertEqual(result["sourceImageSha256"], self.digest)
+        self.assertEqual(result["byteCount"], len(self.image_bytes))
 
     def test_rejects_corrupt_image_even_when_hash_matches(self):
         corrupt = self.root / "corrupt.png"
