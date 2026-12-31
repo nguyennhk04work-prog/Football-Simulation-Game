@@ -99,6 +99,25 @@ class FacialLoopCandidateTests(unittest.TestCase):
             data["regions"]["left_eye"]["quads"] = malformed
             self.assertTrue(validate(data))
 
+    def test_malformed_vertex_records_return_errors_without_crashing(self):
+        for malformed in (None, 7, "vertex", {"x": 0.0, "y": 0.0, "z": 0.0}):
+            data = build_candidate()
+            data["regions"]["left_eye"]["vertices"][0] = malformed
+            errors = validate(data)
+            self.assertTrue(any(
+                "vertex 0 must contain three finite coordinates" in error
+                for error in errors
+            ))
+
+    def test_boolean_vertex_coordinate_is_rejected_without_crashing(self):
+        data = build_candidate()
+        data["regions"]["left_eye"]["vertices"][0][0] = True
+        errors = validate(data)
+        self.assertTrue(any(
+            "vertex 0 must contain three finite coordinates" in error
+            for error in errors
+        ))
+
 
 if __name__ == "__main__":
     unittest.main()
