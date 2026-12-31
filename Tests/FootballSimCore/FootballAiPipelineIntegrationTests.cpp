@@ -210,6 +210,83 @@ ScenarioResult runPairedScenario(const bool humanControlsActorOne) {
     return {};
 }
 
+void sequentialDecisionsRetainObserverLimitedBeliefsAcrossFrames() {
+    const auto profile = makeProfile();
+    const PerceptionSensor sensor({60.0, 6.2831853071795864769});
+    PerceptionMemory memory({2.0, 0.5, 0.2});
+    const FootballCandidateConfig candidateConfig{
+        0.2, 2.0, 30.0, 12.0, 8.0, 5.0, 3.0, 22.0, 1.5, 20.0
+    };
+    const FootballDecisionActor actor{1U, 0U, {10.0, 10.0}};
+    const FootballDecisionContext context{
+        actor, {12.0, 10.0}, {0.0, 10.0}, {1.0, 0.0}, 1.0, true
+    };
+    const std::vector<PerceptionTarget> visibleAtFirstFrame{
+        {2U, 0U, {20.0, 10.0}, {-0.5, 0.0}, 0.3},
+        {3U, 1U, {14.0, 10.0}, {-0.5, 0.0}, 0.3}
+    };
+
+    memory.update(1.0, sensor.observe(
+        {actor.entityId, actor.position, 0.0}, visibleAtFirstFrame, {}, 1.0));
+    auto firstContext = context;
+    auto firstCandidates = generateFootballActionCandidates(
+        profile, firstContext, memory.beliefs(), candidateConfig);
+    const auto firstPass = std::find_if(firstCandidates.begin(), firstCandidates.end(),
+        [](const auto& candidate) {
+            return candidate.intent == FootballIntentType::Pass &&
+                candidate.targetEntityId == 2U;
+        });
+    expect(firstPass != firstCandidates.end(),
+           "freshly observed teammate creates a legal pass candidate");
+    expect(memory.find(3U) != nullptr && memory.find(3U)->currentlyObserved,
+           "first frame stores only legitimately observed opponent belief");
+
+    // The actor receives no fresh observations in this frame. Persistent memory
+    // may support a bounded estimate, but it must become explicitly stale.
+    memory.update(1.25, {});
+    auto secondContext = context;
+    secondContext.decisionTimeSeconds = 1.25;
+    auto secondCandidates = generateFootballActionCandidates(
+        profile, secondContext, memory.beliefs(), candidateConfig);
+    const auto secondPass = std::find_if(secondCandidates.begin(), secondCandidates.end(),
+        [](const auto& candidate) {
+            return candidate.intent == FootballIntentType::Pass &&
+                candidate.targetEntityId == 2U;
+        });
+    expect(secondPass != secondCandidates.end(),
+           "remembered teammate can remain a candidate within configured memory horizon");
+    expect(secondPass != secondCandidates.end() &&
+           secondPass->targetBeliefAgeSeconds > 0.24 &&
+           secondPass->targetBeliefAgeSeconds < 0.26,
+           "candidate exposes belief age rather than treating stale memory as fresh");
+    expect(memory.find(3U) != nullptr && !memory.find(3U)->currentlyObserved,
+           "unobserved opponent is explicitly marked as remembered, not current");
+
+    // The teammate is seen again; memory refreshes the belief origin and the
+    // next decision reports zero belief age for that entity.
+    const std::vector<PerceptionTarget> visibleAtThirdFrame{
+        {2U, 0U, {19.5, 10.0}, {-0.5, 0.0}, 0.3}
+    };
+    memory.update(1.5, sensor.observe(
+        {actor.entityId, actor.position, 0.0}, visibleAtThirdFrame, {}, 1.5));
+    auto thirdContext = context;
+    thirdContext.decisionTimeSeconds = 1.5;
+    auto thirdCandidates = generateFootballActionCandidates(
+        profile, thirdContext, memory.beliefs(), candidateConfig);
+    const auto thirdPass = std::find_if(thirdCandidates.begin(), thirdCandidates.end(),
+        [](const auto& candidate) {
+            return candidate.intent == FootballIntentType::Pass &&
+                candidate.targetEntityId == 2U;
+        });
+    expect(thirdPass != thirdCandidates.end(),
+           "fresh observation restores teammate pass candidate");
+    expect(thirdPass != thirdCandidates.end() &&
+           std::abs(thirdPass->targetBeliefAgeSeconds) <= 1e-12,
+           "fresh observation resets the candidate belief age");
+    expect(memory.find(3U) != nullptr && !memory.find(3U)->currentlyObserved,
+           "opponent hidden in third frame remains a stale belief, not omniscient truth");
+}
+
 void pairedModesExecuteTheSharedPipelineDeterministically() {
     const auto autonomousFirst = runPairedScenario(false);
     const auto autonomousSecond = runPairedScenario(false);
@@ -235,6 +312,7 @@ void pairedModesExecuteTheSharedPipelineDeterministically() {
 
 int main() {
     pairedModesExecuteTheSharedPipelineDeterministically();
+    sequentialDecisionsRetainObserverLimitedBeliefsAcrossFrames();
     if (failures != 0) {
         std::cerr << failures << " AI pipeline integration assertion(s) failed\n";
         return 1;
