@@ -217,11 +217,67 @@ Binding profiles should be versioned and migratable. Missing, null, unknown and 
 17. Set-piece and penalty contexts do not accidentally trigger open-play actions.
 18. Player-switch requests are validated against current team/ownership/state and return confirmed selection.
 
-### Fairness and usability
-19. No shortcut automates multi-step decision-making or bypasses action legality.
-20. Competitive input policy is deterministic and device-neutral.
-21. Accessibility options document their assistance and mode restrictions.
-22. Playtest tasks measure missed inputs, accidental activation, completion time, remap success and comfort across controller and keyboard cohorts.
+### Feature normalization, fairness and usability
+19. Every adopted reference feature is mapped to one canonical Pitch's Legends action or explicitly classified as distinct/excluded.
+20. Gameplay rules and balance parameters are shared across input devices; device-specific action implementations are prohibited.
+21. No shortcut automates multi-step decision-making or bypasses action legality.
+22. Competitive input policy is deterministic and device-neutral.
+23. Accessibility options document their assistance and mode restrictions.
+24. Paired tests prove controller and keyboard reach the same canonical action resolver with equivalent legal timing and gameplay parameters.
+25. Playtest tasks measure missed inputs, accidental activation, completion time, remap success and comfort across controller and keyboard cohorts.
+
+
+## 13. Cross-game feature normalization — one Pitch's Legends gameplay model
+
+The references (FC 27, eFootball 2027 and FC Online) are research inputs, not three feature sets to stack together. Their different names, button layouts and special mechanics must be normalized into one coherent Pitch's Legends action model before implementation. Do not let a reference game's unique mechanic become an unreviewed advantage.
+
+### 13.1 Separate gameplay feature from its input gesture
+
+Every candidate must be described in two independent layers:
+
+1. **Gameplay capability** — what the footballer/team is allowed to do, its preconditions, state transitions, execution cost, counterplay and outcomes.
+2. **Input invocation** — how the player requests that capability using a controller or keyboard binding, gesture, chord or sequence.
+
+Changing a key/button must never change the capability, action strength, timing window, resource/cooldown, success probability or counterplay. A remap changes only how a legal request is invoked.
+
+### 13.2 Canonical feature catalogue and normalization rules
+
+Maintain one canonical catalogue for Pitch's Legends. For every feature found in any reference game, classify it as:
+- **Equivalent capability**: same underlying football/gameplay intent; map to one canonical action and one shared ruleset.
+- **Variant of a canonical capability**: different input gesture or presentation for the same underlying intent; preserve one gameplay outcome model and expose only approved invocation variants.
+- **Distinct capability**: genuinely different gameplay behavior; do not merge merely because names or buttons look similar. It requires a separate design decision, balance rationale and equivalent access on both devices.
+- **Reference-only / excluded**: not adopted into Pitch's Legends; document why, rather than importing it by imitation.
+
+For each canonical action, record: stable Action ID; player/team state preconditions; context; activation and release semantics; wind-up/commit/cancel windows; movement/aim constraints; stamina or other costs if justified; execution and error model; defensive counterplay; cooldown/queue rules; animation/audio/HUD feedback; controller invocation; keyboard invocation; competitive eligibility; automated tests.
+
+### 13.3 Illustrative normalization decisions (proposals, not approved gameplay defaults)
+
+- **Player Lock (FC reference)**: treat as a candidate *off-ball player focus/lock* capability, not as a controller-only convenience. Define one canonical lock state machine: acquire target, enter locked state, issue legal off-ball movement/support intent, release/cancel, and recover to normal control. If included, both controller and keyboard must have the same target-selection precision, lock duration, movement authority, cancellation and information. It must not grant extra control of a second player or bypass team AI/positional constraints.
+- **Power Shot (FC reference)**: treat as a candidate *committed/charged shot* action, not merely a special button chord. Define a single shared wind-up, commitment, aim influence, execution risk, telegraph, block/interception opportunity and cancellation rule. Both devices must invoke the same action with equivalent timing windows and feedback. Do not make the shot stronger, faster or more accurate on one input class.
+- **FC Online Z-key skill/ball-control action (including the referenced “giật Z” behavior)**: first identify the exact in-game action, context and resulting animation/ball interaction from authoritative controls and controlled observation. Do not assume it is semantically identical to Player Lock, Power Shot or a generic skill. If its football intent matches an existing canonical action, map it to that action; otherwise evaluate it as a distinct capability under the same admission and parity rules. A Z shortcut cannot create a move, cancel window, command cadence or success advantage unavailable through controller input.
+- **eFootball command variants**: map passes, shots, feints, defensive and set-piece commands by actual gameplay intent and state effects, not by button names. Multiple gestures that produce the same intent must converge on the same canonical action path.
+
+These examples identify how to reason about references; they do not approve Player Lock, Power Shot or the FC Online Z action for the game.
+
+### 13.4 One shared gameplay ruleset
+
+- Input devices may differ physically, but both must call the same canonical action resolver and authoritative gameplay execution path.
+- Balance parameters (wind-up, recovery, stamina cost, accuracy modifiers, legal contexts, cooldowns, cancellation, defensive response) are defined once per canonical action, never duplicated per device.
+- Do not create controller-only and keyboard-only versions of the same move.
+- Where a hardware-specific feature cannot be reproduced, either provide a semantics-equivalent invocation on the other device or exclude that feature from all competitive play. Do not silently accept asymmetry.
+- Any assist or shortcut that changes execution complexity is treated as a gameplay modifier and governed by the same mode eligibility rules, not hidden in input settings.
+
+### 13.5 Required cross-game normalization deliverables
+
+Before Gate C is accepted:
+1. Build a source-backed feature inventory for FC 27, eFootball 2027 and FC Online, separating confirmed behavior from unverified observations.
+2. Produce a mapping table: Reference Game + Feature → Observed Intent/Effect → Pitch's Legends Canonical Action ID → Adopt / Normalize / Distinct / Exclude → Rationale → Controller Invocation → Keyboard Invocation → Competitive Rule.
+3. Review collisions and gaps; no feature is adopted solely because one reference game has it.
+4. Define one canonical action specification and balance rules for every adopted capability.
+5. Generate paired input tests proving both devices submit the same semantic request and reach the same resolver, with the same legal timing and gameplay parameters.
+6. Have football design and competitive fairness review the inventory before implementation defaults or ranked eligibility are approved.
+
+Gate C and Gate E remain blocked until these artifacts and paired tests exist. A matching control map alone does not satisfy cross-game feature normalization.
 
 ## 10. Delivery gates
 
