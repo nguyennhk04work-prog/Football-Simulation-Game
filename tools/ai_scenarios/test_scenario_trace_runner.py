@@ -42,8 +42,8 @@ class ScenarioRunnerTests(unittest.TestCase):
         data = fixture()
         data["events"] = [
             {"frame_index": 1, "team_id": 0, "intent": "PRESS", "target_entity_id": 9},
-            {"frame_index": 2, "team_id": 0, "intent": "PRESS", "target_entity_id": 9},
             {"frame_index": 1, "team_id": 1, "intent": "PRESS", "target_entity_id": 9},
+            {"frame_index": 2, "team_id": 0, "intent": "PRESS", "target_entity_id": 9},
         ]
         self.assertEqual(validate_scenario(data), [])
 
