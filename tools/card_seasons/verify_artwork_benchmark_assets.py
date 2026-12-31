@@ -25,7 +25,7 @@ ALLOWED_FORMATS = {"JPEG", "PNG", "WEBP"}
 def _open_regular_file(root: Path, relative_name: str):
     if not isinstance(relative_name, str) or not relative_name.strip():
         raise ValueError("sourceImagePath must be a non-empty relative POSIX path")
-    if "\\" in relative_name:
+    if "\\\\" in relative_name:
         raise ValueError("sourceImagePath must use portable POSIX separators")
     relative = PurePosixPath(relative_name)
     if relative.is_absolute() or any(part in {"", ".", ".."} for part in relative.parts):
@@ -33,6 +33,54 @@ def _open_regular_file(root: Path, relative_name: str):
     if not relative.parts:
         raise ValueError("sourceImagePath must identify a file")
 
+    # On platforms with dir_fd + O_NOFOLLOW + O_DIRECTORY, walk from an
+    # already-open root descriptor. This prevents a parent directory being
+    # swapped for a symlink between path validation and the final open.
+    supports_descriptor_walk = (
+        os.open in os.supports_dir_fd
+        and hasattr(os, "O_NOFOLLOW")
+        and hasattr(os, "O_DIRECTORY")
+    )
+    if supports_descriptor_walk:
+        directory_flags = os.O_RDONLY | os.O_DIRECTORY | os.O_NOFOLLOW
+        root_descriptor = os.open(root, os.O_RDONLY | os.O_DIRECTORY)
+        current_descriptor = root_descriptor
+        try:
+            for part in relative.parts[:-1]:
+                next_descriptor = os.open(
+                    part, directory_flags, dir_fd=current_descriptor
+                )
+                if current_descriptor != root_descriptor:
+                    os.close(current_descriptor)
+                current_descriptor = next_descriptor
+
+            file_flags = (
+                os.O_RDONLY
+                | os.O_NOFOLLOW
+                | getattr(os, "O_NONBLOCK", 0)
+                | getattr(os, "O_BINARY", 0)
+            )
+            descriptor = os.open(
+                relative.parts[-1], file_flags, dir_fd=current_descriptor
+            )
+            opened = os.fstat(descriptor)
+            if not stat.S_ISREG(opened.st_mode):
+                os.close(descriptor)
+                raise ValueError(
+                    f"source image must be a regular file: {relative_name}"
+                )
+            return os.fdopen(descriptor, "rb")
+        except OSError as exc:
+            raise ValueError(
+                f"cannot safely open source image {relative_name}: {exc}"
+            ) from exc
+        finally:
+            if current_descriptor != root_descriptor:
+                os.close(current_descriptor)
+            os.close(root_descriptor)
+
+    # Best-effort fallback for platforms without descriptor-relative opens.
+    # O_NOFOLLOW still protects the final component where the platform offers it.
     current = root
     for part in relative.parts:
         current = current / part
@@ -41,21 +89,29 @@ def _open_regular_file(root: Path, relative_name: str):
         except FileNotFoundError as exc:
             raise ValueError(f"source image does not exist: {relative_name}") from exc
         if stat.S_ISLNK(metadata.st_mode):
-            raise ValueError(f"sourceImagePath must not traverse symbolic links: {relative_name}")
+            raise ValueError(
+                f"sourceImagePath must not traverse symbolic links: {relative_name}"
+            )
     if not stat.S_ISREG(metadata.st_mode):
         raise ValueError(f"source image must be a regular file: {relative_name}")
 
-    flags = os.O_RDONLY | getattr(os, "O_BINARY", 0) | getattr(os, "O_NOFOLLOW", 0)
+    flags = (
+        os.O_RDONLY
+        | getattr(os, "O_BINARY", 0)
+        | getattr(os, "O_NOFOLLOW", 0)
+        | getattr(os, "O_NONBLOCK", 0)
+    )
     try:
         descriptor = os.open(current, flags)
     except OSError as exc:
-        raise ValueError(f"cannot safely open source image {relative_name}: {exc}") from exc
+        raise ValueError(
+            f"cannot safely open source image {relative_name}: {exc}"
+        ) from exc
     opened = os.fstat(descriptor)
     if not stat.S_ISREG(opened.st_mode):
         os.close(descriptor)
         raise ValueError(f"source image must be a regular file: {relative_name}")
     return os.fdopen(descriptor, "rb")
-
 
 def verify_sample_asset(root: Path, sample: dict[str, Any]) -> dict[str, Any]:
     candidate_id = sample.get("candidateId", "<unknown>")
