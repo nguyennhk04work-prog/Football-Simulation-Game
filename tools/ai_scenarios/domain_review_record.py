@@ -127,11 +127,15 @@ def validate_review(record: Any) -> list[str]:
         errors.append("dimensions must be an object")
     else:
         missing_dimensions = sorted(DIMENSIONS - dimensions.keys())
-        extra_dimensions = sorted(dimensions.keys() - DIMENSIONS)
+        extra_dimensions = dimensions.keys() - DIMENSIONS
         if missing_dimensions:
             errors.append(f"missing dimensions: {missing_dimensions}")
         if extra_dimensions:
-            errors.append(f"unknown dimensions: {extra_dimensions}")
+            stable_extras = sorted(
+                extra_dimensions,
+                key=lambda value: (type(value).__name__, repr(value)),
+            )
+            errors.append(f"unknown dimensions: {stable_extras}")
         for name in sorted(DIMENSIONS & dimensions.keys()):
             item = dimensions[name]
             prefix = f"dimensions.{name}"
