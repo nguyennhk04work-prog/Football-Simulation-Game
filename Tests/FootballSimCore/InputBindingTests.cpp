@@ -114,6 +114,21 @@ void invalidControlsAndContextQueriesAreRejected() {
     expect(!invalidContext.has_value(), "zero context lookup is rejected");
 }
 
+void directionSequencesAreRejectedUntilTheyCanBeRepresented() {
+    const auto attack = static_cast<std::uint16_t>(InputContext::OpenPlayAttack);
+    const std::vector<InputBinding> bindings{
+        binding(InputDeviceClass::Keyboard, InputAction::SkillMove, 83U, 0U,
+            InputGesture::DirectionSequence, attack)
+    };
+    const auto result = validateInputBindings(bindings);
+    expect(result.size() == 1U &&
+        result[0].status == InputBindingStatus::UnsupportedGesture,
+        "direction sequences are rejected instead of accepting an incomplete one-control representation");
+    expect(!findInputBinding(bindings, InputDeviceClass::Keyboard,
+        InputAction::SkillMove, InputContext::OpenPlayAttack).has_value(),
+        "unsupported direction sequence cannot resolve into a gameplay binding");
+}
+
 void contextLookupDoesNotLeakAcrossModes() {
     const auto attack = static_cast<std::uint16_t>(InputContext::OpenPlayAttack);
     const auto defence = static_cast<std::uint16_t>(InputContext::OpenPlayDefence);
@@ -138,6 +153,7 @@ int main() {
     samePrimaryControlWithDifferentGestureIsRejectedAsPrefixConflict();
     invalidControlsAndContextQueriesAreRejected();
     contextLookupDoesNotLeakAcrossModes();
+    directionSequencesAreRejectedUntilTheyCanBeRepresented();
     if (failures != 0) return 1;
     std::cout << "All input binding tests passed\n";
     return 0;
