@@ -32,6 +32,7 @@ add_library(football_sim_core
     Source/FootballSimCore/src/MatchSessionPause.cpp
     Source/FootballSimCore/src/TacticalCommand.cpp
     Source/FootballSimCore/src/ReplayPlaybackController.cpp
+    Source/FootballSimCore/src/SettingsRegistry.cpp
 )
 target_include_directories(football_sim_core PUBLIC
     Source/FootballSimCore/include
@@ -434,3 +435,14 @@ target_compile_options(replay_playback_controller_tests PRIVATE
     $<$<CXX_COMPILER_ID:MSVC>:/W4;/WX>
 )
 add_test(NAME replay_playback_controller_tests COMMAND replay_playback_controller_tests)
+
+# Settings are staged and applied per scope; persistence remains a separate layer.
+add_executable(settings_registry_tests
+    Tests/FootballSimCore/SettingsRegistryTests.cpp
+)
+target_link_libraries(settings_registry_tests PRIVATE football_sim_core)
+target_compile_options(settings_registry_tests PRIVATE
+    $<$<CXX_COMPILER_ID:GNU,Clang>:-Wall;-Wextra;-Wpedantic;-Werror>
+    $<$<CXX_COMPILER_ID:MSVC>:/W4;/WX>
+)
+add_test(NAME settings_registry_tests COMMAND settings_registry_tests)
