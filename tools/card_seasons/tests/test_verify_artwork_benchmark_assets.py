@@ -1,6 +1,5 @@
 import hashlib
 import importlib.util
-import json
 import tempfile
 import unittest
 from pathlib import Path
@@ -28,11 +27,45 @@ class ArtworkBenchmarkAssetTests(unittest.TestCase):
     def sample(self, **overrides):
         result = {
             "candidateId": "candidate-001",
+            "queryId": "query-001",
             "sourceImagePath": "photos/player.png",
             "sourceImageSha256": self.digest,
+            "sourcePageUrl": "https://example.org/photo",
+            "sourceLicense": "Review required; source label only",
+            "subjectMatch": True,
+            "momentMatch": True,
+            "rankerHardReject": False,
+            "rankerScore": 0.8,
+            "rankerRank": 1,
+            "independentReviewerCount": 2,
+            "reviewerIds": ["reviewer-a", "reviewer-b"],
+            "adjudicatorId": "adjudicator-c",
+            "reviews": [
+                {"reviewerId": "reviewer-a", "subjectMatch": True, "momentMatch": True,
+                 "maskEdgeDefectSeverity": "not_applicable", "reviewSeconds": 10.0},
+                {"reviewerId": "reviewer-b", "subjectMatch": True, "momentMatch": True,
+                 "maskEdgeDefectSeverity": "not_applicable", "reviewSeconds": 12.0},
+            ],
+            "adjudication": {
+                "adjudicatorId": "adjudicator-c", "subjectMatch": True,
+                "momentMatch": True, "maskEdgeDefectSeverity": "not_applicable",
+                "rationale": "Independent reviewers agree on the subject and match moment."
+            },
+            "adjudicated": True,
+            "reviewSeconds": 11.0,
+            "compositionMode": "contextual_group",
+            "maskEdgeDefectSeverity": "not_applicable",
         }
         result.update(overrides)
         return result
+
+    def dataset(self, samples=None):
+        return {
+            "schemaVersion": 1,
+            "datasetId": "pilot",
+            "annotationPolicyVersion": "1.0.0",
+            "samples": [self.sample()] if samples is None else samples,
+        }
 
     def test_verifies_hash_and_fully_decodes_image(self):
         result = VERIFIER.verify_sample_asset(self.root, self.sample())
@@ -89,16 +122,31 @@ class ArtworkBenchmarkAssetTests(unittest.TestCase):
             VERIFIER.verify_sample_asset(self.root, sample)
 
     def test_dataset_report_fails_closed_if_any_asset_is_invalid(self):
-        data = {"datasetId": "pilot", "samples": [self.sample(), self.sample(candidateId="bad", sourceImagePath="absent.png")]}
+        data = self.dataset([
+            self.sample(),
+            self.sample(candidateId="bad", queryId="query-002", rankerRank=1,
+                        sourceImagePath="absent.png"),
+        ])
         with self.assertRaisesRegex(ValueError, "asset verification failed"):
             VERIFIER.verify_dataset_assets(data, self.root)
 
     def test_dataset_report_counts_verified_assets(self):
-        data = {"datasetId": "pilot", "samples": [self.sample()]}
-        report = VERIFIER.verify_dataset_assets(data, self.root)
+        report = VERIFIER.verify_dataset_assets(self.dataset(), self.root)
         self.assertEqual(report["verifiedAssetCount"], 1)
         self.assertEqual(report["totalBytes"], len(self.image_bytes))
         self.assertIn("not human adjudication", report["limitations"][2])
+
+    def test_dataset_asset_gate_requires_complete_adjudicated_review_metadata(self):
+        data = self.dataset()
+        data["samples"][0]["adjudicated"] = False
+        with self.assertRaisesRegex(ValueError, "metadata/review validation failed"):
+            VERIFIER.verify_dataset_assets(data, self.root)
+
+    def test_dataset_asset_gate_rejects_reviewer_register_mismatch(self):
+        data = self.dataset()
+        data["samples"][0]["reviewerIds"] = ["reviewer-a", "reviewer-c"]
+        with self.assertRaisesRegex(ValueError, "reviewerIds must match"):
+            VERIFIER.verify_dataset_assets(data, self.root)
 
 
 if __name__ == "__main__":

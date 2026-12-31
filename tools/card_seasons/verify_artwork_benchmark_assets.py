@@ -17,6 +17,8 @@ from typing import Any
 
 from PIL import Image, UnidentifiedImageError
 
+from evaluate_artwork_benchmark import validate_dataset
+
 ALLOWED_FORMATS = {"JPEG", "PNG", "WEBP"}
 
 
@@ -104,8 +106,11 @@ def verify_sample_asset(root: Path, sample: dict[str, Any]) -> dict[str, Any]:
 
 
 def verify_dataset_assets(data: Any, asset_root: Path) -> dict[str, Any]:
-    if not isinstance(data, dict) or not isinstance(data.get("samples"), list) or not data["samples"]:
-        raise ValueError("dataset must contain a non-empty samples array")
+    dataset_errors = validate_dataset(data)
+    if dataset_errors:
+        raise ValueError(
+            "benchmark metadata/review validation failed: " + "; ".join(dataset_errors)
+        )
     root = asset_root.resolve(strict=True)
     if not root.is_dir():
         raise ValueError("asset root must be a directory")
