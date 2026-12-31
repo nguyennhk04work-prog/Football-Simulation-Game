@@ -11,6 +11,28 @@ class FacialLoopCandidateTests(unittest.TestCase):
         self.assertEqual(first["disposition"], "HOLD_FOR_EVIDENCE")
         self.assertEqual(validate(first), [])
 
+    def test_whole_candidate_reports_three_disconnected_regions(self):
+        data = build_candidate()
+        self.assertEqual(data["topology_metrics"]["connected_components"], 3)
+        self.assertFalse(data["topology_metrics"]["connected_production_mesh"])
+        self.assertEqual(validate(data), [])
+
+    def test_rejects_stale_whole_candidate_connectivity_metadata(self):
+        data = build_candidate()
+        data["topology_metrics"]["connected_components"] = 1
+        self.assertTrue(any(
+            "whole-candidate connected component count" in error
+            for error in validate(data)
+        ))
+
+    def test_rejects_false_connected_mesh_claim(self):
+        data = build_candidate()
+        data["topology_metrics"]["connected_production_mesh"] = True
+        self.assertTrue(any(
+            "connected-production-mesh flag" in error
+            for error in validate(data)
+        ))
+
     def test_eye_and_mouth_patches_are_quad_annuli(self):
         data = build_candidate()
         for patch in data["regions"].values():
@@ -51,6 +73,19 @@ class FacialLoopCandidateTests(unittest.TestCase):
         patch = data["regions"]["right_eye"]
         patch["quads"][0] = list(reversed(patch["quads"][0]))
         self.assertTrue(any("inconsistent quad winding" in error for error in validate(data)))
+
+    def test_rejects_boolean_component_count(self):
+        data = build_candidate()
+        data["topology_metrics"]["connected_components"] = True
+        self.assertTrue(any(
+            "whole-candidate connected component count" in error
+            for error in validate(data)
+        ))
+
+    def test_rejects_boolean_schema_version(self):
+        data = build_candidate()
+        data["schema_version"] = True
+        self.assertTrue(any("unsupported schema" in error for error in validate(data)))
 
 
 if __name__ == "__main__":
