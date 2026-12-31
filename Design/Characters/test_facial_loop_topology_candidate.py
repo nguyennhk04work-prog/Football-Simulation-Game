@@ -126,6 +126,17 @@ class FacialLoopCandidateTests(unittest.TestCase):
             for error in errors
         ))
 
+    def test_rejects_finite_coordinates_that_overflow_projected_quad_area(self):
+        data = build_candidate()
+        vertices = data["regions"]["left_eye"]["vertices"]
+        vertices[0] = [1e308, 1e308, 0.0]
+        vertices[1] = [1e308, -1e308, 0.0]
+        errors = validate(data)
+        self.assertTrue(any(
+            "non-finite projected area" in error
+            for error in errors
+        ))
+
 
 if __name__ == "__main__":
     unittest.main()
