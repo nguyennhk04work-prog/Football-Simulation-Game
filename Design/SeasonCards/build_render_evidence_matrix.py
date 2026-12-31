@@ -152,14 +152,31 @@ def _validate_png_structure(data: bytes) -> list[str]:
     if not decompressed:
         return ["PNG IDAT stream is empty"]
 
+    channels = {0: 1, 2: 3, 3: 1, 4: 2, 6: 4}[color_type]
     if interlace == 0:
-        channels = {0: 1, 2: 3, 3: 1, 4: 2, 6: 4}[color_type]
-        row_bytes = (width * channels * bit_depth + 7) // 8
-        expected_size = height * (row_bytes + 1)
-        if len(decompressed) != expected_size:
-            return ["PNG decompressed scanline size does not match IHDR dimensions"]
-        if any(decompressed[row * (row_bytes + 1)] > 4 for row in range(height)):
-            return ["PNG scanline uses an invalid filter method"]
+        passes = [(width, height)]
+    else:
+        # Adam7 pass geometry. Empty passes contribute no scanlines.
+        starts = ((0, 0), (4, 0), (0, 4), (2, 0), (0, 2), (1, 0), (0, 1))
+        steps = ((8, 8), (8, 8), (4, 8), (4, 4), (2, 4), (2, 2), (1, 2))
+        passes = []
+        for (start_x, start_y), (step_x, step_y) in zip(starts, steps):
+            pass_width = 0 if width <= start_x else (width - start_x + step_x - 1) // step_x
+            pass_height = 0 if height <= start_y else (height - start_y + step_y - 1) // step_y
+            if pass_width and pass_height:
+                passes.append((pass_width, pass_height))
+
+    expected_size = 0
+    filter_offsets = []
+    for pass_width, pass_height in passes:
+        row_bytes = (pass_width * channels * bit_depth + 7) // 8
+        stride = row_bytes + 1
+        filter_offsets.extend(expected_size + row * stride for row in range(pass_height))
+        expected_size += pass_height * stride
+    if len(decompressed) != expected_size:
+        return ["PNG decompressed scanline size does not match IHDR dimensions"]
+    if any(decompressed[offset] > 4 for offset in filter_offsets):
+        return ["PNG scanline uses an invalid filter method"]
     return []
 
 def build() -> dict[str, Any]:
