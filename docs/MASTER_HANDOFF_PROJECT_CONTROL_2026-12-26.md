@@ -10295,3 +10295,15 @@ Median ns/substep, in the order neutral / one-player / all-22:
 - Workload corpus remains diagnostic. It does not add player-player collision response, tactical AI, football rules, finite pitch boundaries or full-match orchestration.
 - No allocation attribution, representative full-match profile, performance gate or production performance claim is established.
 - Simulation Core & Performance remains 55%; overall nine-workstream tracking average remains 40%. CI completion alone does not justify a workstream percentage increase.
+
+
+## 377. PR #350 — scoped MatchRuntime allocation attribution plan (2026-12-31)
+
+- PR #350: https://github.com/nguyennhk04work-prog/Football-Simulation-Game/pull/350
+- Head: `a0fb4fcd16d733894ff9f824f3ccbaf7ee3248dc`.
+- Adds `docs/DOC-132_MATCHRUNTIME_SCOPED_ALLOCATION_ATTRIBUTION_PLAN.md` as a documentation-only proposal.
+- The document inventories explicit dynamic-container boundaries visible in `advanceMatch`, distinguishes source inspection from measured allocation counts, and specifies per-call metrics, result-lifetime boundaries, setup/output exclusions, separate timing and allocation passes, instrumentation options, validation gates and non-goals.
+- Platform-native heap profilers are proposed for initial call-site discovery. A portable benchmark-only global allocation counter is gated on demonstrated coverage of scalar/array, aligned, sized-delete and nothrow forms across GCC, Clang and MSVC; a partial scalar-only override is explicitly insufficient.
+- No runtime code/API changed. Allocation attribution remains NOT_IMPLEMENTED / NOT_MEASURED; no hotspot or optimization claim is made.
+- Exact-head workflow lookup returned no runs at this check. PR #350 remains OPEN and unreviewed; do not treat this proposal as accepted or implemented until review.
+- Simulation Core & Performance remains 55%; this design artifact does not satisfy the profiling/measurement acceptance gate.
