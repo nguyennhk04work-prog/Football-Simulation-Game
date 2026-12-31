@@ -9800,3 +9800,42 @@ After §319 was committed to main at f4d0cd425ed9335fdc3af7157819402b12b8bbfa an
 - Measured 2,370 vertices, 2,432 faces (2,304 quads / 128 triangles), 4,800 unique edges, zero boundary edges, zero edges with incidence >2, one connected component, Euler characteristic 2 and positive signed volume.
 - This confirms a closed connected manifold genus-0 surface-relief study only. Manifest remains NOT_REVIEWED and production_accepted=false; true eyelid/lip-border/nostril loops and deformation/corrective-shape evidence are explicitly absent.
 - No production approval. Next character gate remains authored continuous facial loops plus blink/squint/brow/smile/jaw/lip/cheek/nostril deformation review.
+
+
+## 361. Seven-stream continuation: replay, settings, AI phases, tactical decision boundary (2026-12-31)
+
+### 361.1 Merged implementation and validation
+
+- **PR #311** — merged at \`5a3120df8dd730878e7b3eafb931d9772733ee60\`. PRESS arbitration uniqueness is scoped by frame and team; repeated targets in later frames and independent team assignments are allowed, while same-frame/team duplicates remain invalid. Validator-only; not sequential AI execution.
+- **PR #312** — merged at \`467d88b77d365b618320709b320a9c3e1ad15d0c\`. Added replay playback transport (play/pause/seek/speed/end clamp) independent of live MatchSession pause. No replay file loading, reconstruction, reverse playback or UI.
+- **PR #313** — merged at \`f9952799a36c1dc653cc18a550550d1e77266b86\`. Initial raster evidence validator checks PNG signature/IHDR/dimensions in addition to path/hash/reviewer metadata.
+- **PR #314** — merged at \`f6dd1ec32cb898cee524c4516142d5027a2d7e2d\`. Added numeric boundary tests for negative scale, mapped overflow, non-finite heading and render backlog overflow.
+- **PR #315** — merged at \`02824243b8f6da873817386623c99ec2e6b5f64e\`. Added sequential persistent-belief decision test over three frames; this is not a full-match harness.
+- **PR #316** — merged at \`dd13267ab8cff510d94884afde5db9b97f69dc30\`. Added typed in-memory SettingsRegistry with Global/Profile/Match scope, stage/apply/cancel isolation and invalid input rejection.
+- **PR #317** — merged at \`e7cd8af551469a40b4978c7f7d21aa83818562f9\`. Diagnostic benchmark now reports zero-substep setup allocation and one-substep total allocation separately, plus an estimated incremental fixed-step difference. This is not per-function attribution or a performance gate. Exact-head GCC/Clang/MSVC and Artwork PASS; post-merge C++ and Artwork PASS.
+- **PR #318** — merged at \`4f321653c4fb395a143f2316a5a967b53e06dd3d\`. PNG validator checks chunk framing/order, CRCs, IHDR combinations, IDAT decompression and non-interlaced scanline structure. Exact-head Artwork and Workstream Acceptance jobs PASS; post-merge Artwork and Workstream Acceptance PASS. Structural validity is not visual/art approval.
+- **PR #319** — merged at \`b6306683e18b30c3b3fa11cb0ac4a5ddb6f57d06\`. Added deterministic versioned scoped snapshot export/import for SettingsRegistry. Import validates the entire payload before commit and rejects malformed, duplicate, unknown, wrong-scope, wrong-type and unsupported-version records. Omitted keys retain current values. Exact-head GCC/Clang/MSVC and Artwork PASS. Storage transport, profile identity/authentication, encryption and migration mapping remain outside this codec.
+
+### 361.2 Open implementation PRs
+
+- **PR #320** — sequential 22-agent four-phase scenario. Keeps per-agent PerceptionMemory across phase transitions, exercises possession changes, team coordination and one deliberately occluded/reacquired opponent. Exact-head GCC and Clang PASS; Artwork PASS; MSVC still running at checkpoint. Not a 90-minute match or human football quality review.
+- **PR #321** — TacticalDecisionAdapter maps resolved commands to existing legal candidates at the upstream decision boundary. It does not inflate scores or fabricate hidden-state targets; RetainPossession requires confirmed possession and chooses the lowest-risk available pass. Side overload only works if the candidate set already contains a support target on that side. CI had not started at checkpoint; do not merge until exact-head GCC/Clang/MSVC and Artwork/acceptance jobs pass.
+
+### 361.3 Seven workstreams — current gates
+
+1. **Football AI & Difficulty:** preserve PR #315 belief-age semantics; PR #320 expands sequential coverage to all 22 agents over four phases. Next gate is behaviorally meaningful multi-phase match execution, phase transitions, first-divergence diagnostics and human football review. Eight difficulty levels remain framework-only; no numeric presets or DDA.
+2. **Simulation Core & Performance:** PR #317 separates setup and fixed-step allocation estimates. Next: identify allocation sites by call path with profiling evidence before optimization. Do not call the delta per-function attribution or extrapolate to full-match FPS.
+3. **Character Visual Production:** existing closed surface-relief and disconnected loop studies remain non-production. Next gate remains continuous authored eyelid/lip/nasal topology with blink/squint/brow/smile/jaw/lip/cheek/nostril deformation and review. No facial scan is assumed; procedural studies must not be represented as production anatomy.
+4. **Season Card Design:** PR #318 validates PNG structural integrity only. The 72 evidence slots remain NOT_REVIEWED until actual per-size renders and independent identity/event/rights/art-direction review are supplied. No automatic acceptance.
+5. **Project Integration:** portable coordinate/scale and numeric boundary tests continue in the engine-independent core. Gate B remains NOT_RUN; Unreal Engine 5.9 remains HOLD. No UE build/editor/runtime work.
+6. **Tactical System Design:** PR #321 is the first candidate-selection bridge after PR #304 arbitration. Next: connect selected candidates to command execution with paired behavioral tests; implement assignment and set-piece behavior only after authoritative roster/restart/referee contracts exist.
+7. **Game Experience & Player Control:** PR #312 supplies replay transport; PR #316/#319 supply scoped settings transactions and a deterministic snapshot codec. Next: storage adapter, profile identity, migration/recovery and UI apply/cancel/revert flows. Replay and live-match pause remain separate.
+
+### 361.4 Global controls
+
+- Exact-head CI and post-merge CI are separate evidence and must be tracked separately.
+- No gameplay defaults, physics, difficulty values or tactical weights change without calibration evidence.
+- No hidden AI omniscience, arbitrary stat boosts, rubber-banding or fabricated state.
+- No production character/card claims from validator or blockout evidence.
+- Career mode remains DEFERRED. Unreal Engine 5.9 remains HOLD.
+- Missing ≠ Null ≠ Unknown ≠ Zero; historical snapshots and corrections preserve lineage.
