@@ -1,10 +1,31 @@
-import base64
 import hashlib
 import tempfile
+import struct
+import zlib
 import unittest
 from pathlib import Path
 
 from build_render_evidence_matrix import build, validate
+
+
+def png_chunk(kind: bytes, payload: bytes) -> bytes:
+    return (
+        struct.pack(">I", len(payload))
+        + kind
+        + payload
+        + struct.pack(">I", zlib.crc32(kind + payload) & 0xFFFFFFFF)
+    )
+
+
+def make_png(width: int = 1, height: int = 1) -> bytes:
+    header = struct.pack(">IIBBBBB", width, height, 8, 6, 0, 0, 0)
+    pixels = b"".join(b"\x00" + b"\x00" * (width * 4) for _ in range(height))
+    return (
+        b"\x89PNG\r\n\x1a\n"
+        + png_chunk(b"IHDR", header)
+        + png_chunk(b"IDAT", zlib.compress(pixels))
+        + png_chunk(b"IEND", b"")
+    )
 
 
 class RenderEvidenceMatrixTests(unittest.TestCase):
@@ -39,7 +60,7 @@ class RenderEvidenceMatrixTests(unittest.TestCase):
         with tempfile.TemporaryDirectory() as temporary:
             root = Path(temporary)
             raster = root / "render.png"
-            raster.write_bytes(base64.b64decode("iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mP8/x8AAwMCAO+a6ioAAAAASUVORK5CYII="))
+            raster.write_bytes(make_png())
             item = data["families"][0]["evidence"][0]
             item.update({
                 "status": "REVIEWED",
@@ -68,18 +89,14 @@ class RenderEvidenceMatrixTests(unittest.TestCase):
                 "reviewer_disposition": "PASS",
             })
             errors = validate(data, root)
-        self.assertTrue(any("valid PNG signature and IHDR header" in error for error in errors))
+        self.assertTrue(any("invalid PNG signature" in error for error in errors))
 
     def test_reviewed_rejects_zero_dimension_png_header(self):
         data = build()
         with tempfile.TemporaryDirectory() as temporary:
             root = Path(temporary)
             raster = root / "zero.png"
-            png = bytearray(base64.b64decode(
-                "iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mP8/x8AAwMCAO+a6ioAAAAASUVORK5CYII="
-            ))
-            png[16:20] = bytes(4)
-            raster.write_bytes(png)
+            raster.write_bytes(make_png(width=0, height=1))
             item = data["families"][0]["evidence"][0]
             item.update({
                 "status": "REVIEWED",
@@ -89,6 +106,63 @@ class RenderEvidenceMatrixTests(unittest.TestCase):
             })
             errors = validate(data, root)
         self.assertTrue(any("width and height must be positive" in error for error in errors))
+
+
+    def test_reviewed_rejects_png_chunk_crc_corruption(self):
+        data = build()
+        with tempfile.TemporaryDirectory() as temporary:
+            root = Path(temporary)
+            png = bytearray(make_png())
+            png[29] ^= 0x01
+            raster = root / "corrupt.png"
+            raster.write_bytes(png)
+            item = data["families"][0]["evidence"][0]
+            item.update({
+                "status": "REVIEWED",
+                "render_path": "corrupt.png",
+                "sha256": hashlib.sha256(raster.read_bytes()).hexdigest(),
+                "reviewer_disposition": "PASS",
+            })
+            errors = validate(data, root)
+        self.assertTrue(any("chunk CRC mismatch" in error for error in errors))
+
+    def test_reviewed_rejects_truncated_png_chunk(self):
+        data = build()
+        with tempfile.TemporaryDirectory() as temporary:
+            root = Path(temporary)
+            raster = root / "truncated.png"
+            raster.write_bytes(make_png()[:-7])
+            item = data["families"][0]["evidence"][0]
+            item.update({
+                "status": "REVIEWED",
+                "render_path": "truncated.png",
+                "sha256": hashlib.sha256(raster.read_bytes()).hexdigest(),
+                "reviewer_disposition": "PASS",
+            })
+            errors = validate(data, root)
+        self.assertTrue(any("truncated PNG chunk" in error for error in errors))
+
+    def test_reviewed_rejects_invalid_compressed_image_stream(self):
+        data = build()
+        with tempfile.TemporaryDirectory() as temporary:
+            root = Path(temporary)
+            header = struct.pack(">IIBBBBB", 1, 1, 8, 6, 0, 0, 0)
+            raster = root / "bad-stream.png"
+            raster.write_bytes(
+                b"\x89PNG\r\n\x1a\n"
+                + png_chunk(b"IHDR", header)
+                + png_chunk(b"IDAT", b"not-zlib")
+                + png_chunk(b"IEND", b"")
+            )
+            item = data["families"][0]["evidence"][0]
+            item.update({
+                "status": "REVIEWED",
+                "render_path": "bad-stream.png",
+                "sha256": hashlib.sha256(raster.read_bytes()).hexdigest(),
+                "reviewer_disposition": "PASS",
+            })
+            errors = validate(data, root)
+        self.assertTrue(any("not valid zlib-compressed data" in error for error in errors))
 
     def test_rejects_path_traversal_and_missing_render(self):
         data = build()
