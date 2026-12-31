@@ -8,6 +8,7 @@ bytes match sourceImageSha256. It does not verify identity, rights or approval.
 from __future__ import annotations
 
 import argparse
+import errno
 import hashlib
 import json
 import os
@@ -20,12 +21,17 @@ from PIL import Image, UnidentifiedImageError
 from evaluate_artwork_benchmark import validate_dataset
 
 ALLOWED_FORMATS = {"JPEG", "PNG", "WEBP"}
+DESCRIPTOR_RELATIVE_OPEN = (
+    os.open in os.supports_dir_fd
+    and hasattr(os, "O_NOFOLLOW")
+    and hasattr(os, "O_DIRECTORY")
+)
 
 
 def _open_regular_file(root: Path, relative_name: str):
     if not isinstance(relative_name, str) or not relative_name.strip():
         raise ValueError("sourceImagePath must be a non-empty relative POSIX path")
-    if "\\" in relative_name:
+    if "\\\\" in relative_name:
         raise ValueError("sourceImagePath must use portable POSIX separators")
     relative = PurePosixPath(relative_name)
     if relative.is_absolute() or any(part in {"", ".", ".."} for part in relative.parts):
@@ -33,6 +39,65 @@ def _open_regular_file(root: Path, relative_name: str):
     if not relative.parts:
         raise ValueError("sourceImagePath must identify a file")
 
+    # On platforms with dir_fd + O_NOFOLLOW + O_DIRECTORY, walk from an
+    # already-open root descriptor. This prevents a parent directory being
+    # swapped for a symlink between path validation and the final open.
+    if DESCRIPTOR_RELATIVE_OPEN:
+        directory_flags = os.O_RDONLY | os.O_DIRECTORY | os.O_NOFOLLOW
+        root_descriptor = os.open(root, os.O_RDONLY | os.O_DIRECTORY)
+        current_descriptor = root_descriptor
+        try:
+            for part in relative.parts[:-1]:
+                next_descriptor = os.open(
+                    part, directory_flags, dir_fd=current_descriptor
+                )
+                if current_descriptor != root_descriptor:
+                    os.close(current_descriptor)
+                current_descriptor = next_descriptor
+
+            file_flags = (
+                os.O_RDONLY
+                | os.O_NOFOLLOW
+                | getattr(os, "O_NONBLOCK", 0)
+                | getattr(os, "O_BINARY", 0)
+            )
+            descriptor = os.open(
+                relative.parts[-1], file_flags, dir_fd=current_descriptor
+            )
+            try:
+                opened = os.fstat(descriptor)
+                if not stat.S_ISREG(opened.st_mode):
+                    raise ValueError(
+                        f"source image must be a regular file: {relative_name}"
+                    )
+                stream = os.fdopen(descriptor, "rb")
+            except Exception:
+                try:
+                    os.close(descriptor)
+                except OSError:
+                    pass
+                raise
+            return stream
+        except OSError as exc:
+            if isinstance(exc, FileNotFoundError):
+                raise ValueError(
+                    f"source image does not exist: {relative_name}"
+                ) from exc
+            if isinstance(exc, NotADirectoryError) or exc.errno == errno.ELOOP:
+                raise ValueError(
+                    "sourceImagePath must not traverse symbolic links or "
+                    f"non-directory components: {relative_name}"
+                ) from exc
+            raise ValueError(
+                f"cannot safely open source image {relative_name}: {exc}"
+            ) from exc
+        finally:
+            if current_descriptor != root_descriptor:
+                os.close(current_descriptor)
+            os.close(root_descriptor)
+
+    # Best-effort fallback for platforms without descriptor-relative opens.
+    # O_NOFOLLOW still protects the final component where the platform offers it.
     current = root
     for part in relative.parts:
         current = current / part
@@ -41,21 +106,38 @@ def _open_regular_file(root: Path, relative_name: str):
         except FileNotFoundError as exc:
             raise ValueError(f"source image does not exist: {relative_name}") from exc
         if stat.S_ISLNK(metadata.st_mode):
-            raise ValueError(f"sourceImagePath must not traverse symbolic links: {relative_name}")
+            raise ValueError(
+                f"sourceImagePath must not traverse symbolic links: {relative_name}"
+            )
     if not stat.S_ISREG(metadata.st_mode):
         raise ValueError(f"source image must be a regular file: {relative_name}")
 
-    flags = os.O_RDONLY | getattr(os, "O_BINARY", 0) | getattr(os, "O_NOFOLLOW", 0)
+    flags = (
+        os.O_RDONLY
+        | getattr(os, "O_BINARY", 0)
+        | getattr(os, "O_NOFOLLOW", 0)
+        | getattr(os, "O_NONBLOCK", 0)
+    )
     try:
         descriptor = os.open(current, flags)
     except OSError as exc:
-        raise ValueError(f"cannot safely open source image {relative_name}: {exc}") from exc
-    opened = os.fstat(descriptor)
-    if not stat.S_ISREG(opened.st_mode):
-        os.close(descriptor)
-        raise ValueError(f"source image must be a regular file: {relative_name}")
-    return os.fdopen(descriptor, "rb")
-
+        if isinstance(exc, FileNotFoundError):
+            raise ValueError(f"source image does not exist: {relative_name}") from exc
+        raise ValueError(
+            f"cannot safely open source image {relative_name}: {exc}"
+        ) from exc
+    try:
+        opened = os.fstat(descriptor)
+        if not stat.S_ISREG(opened.st_mode):
+            raise ValueError(f"source image must be a regular file: {relative_name}")
+        stream = os.fdopen(descriptor, "rb")
+    except Exception:
+        try:
+            os.close(descriptor)
+        except OSError:
+            pass
+        raise
+    return stream
 
 def verify_sample_asset(root: Path, sample: dict[str, Any]) -> dict[str, Any]:
     candidate_id = sample.get("candidateId", "<unknown>")
