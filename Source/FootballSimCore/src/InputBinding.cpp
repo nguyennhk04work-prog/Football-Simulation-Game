@@ -123,14 +123,19 @@ std::optional<InputBinding> findInputBinding(
         return std::nullopt;
     }
 
+    std::optional<InputBinding> match;
     for (const auto& binding : bindings) {
         if (!validBinding(binding)) continue;
-        if (binding.device == device && binding.action == action &&
-            (binding.contextMask & contextBit) != 0U) {
-            return binding;
+        if (binding.device != device || binding.action != action ||
+            (binding.contextMask & contextBit) == 0U) {
+            continue;
         }
+        // Never make binding order an implicit conflict-resolution policy.
+        // A profile with multiple matches is ambiguous until validation/fixup.
+        if (match.has_value()) return std::nullopt;
+        match = binding;
     }
-    return std::nullopt;
+    return match;
 }
 
 }  // namespace footballsim
