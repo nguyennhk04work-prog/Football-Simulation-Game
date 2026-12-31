@@ -170,8 +170,8 @@ void snapshotImportIsAtomicAndRejectsMalformedRecords() {
 void snapshotImportRejectsWhenScopeHasPendingChanges() {
     auto registry = makeRegistry();
     const std::string snapshot =
-        "PLSETTINGS\\t1\\t0\\n"
-        "b\\t646973706c61792e66756c6c73637265656e\\t0\\n";
+        "PLSETTINGS\t1\t0\n"
+        "b\t646973706c61792e66756c6c73637265656e\t0\n";
 
     (void)registry.stage(SettingsScope::Global, "display.fullscreen", true);
     expect(registry.importSnapshot(SettingsScope::Global, snapshot) ==
