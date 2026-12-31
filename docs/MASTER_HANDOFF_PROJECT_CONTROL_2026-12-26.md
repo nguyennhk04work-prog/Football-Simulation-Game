@@ -10200,3 +10200,48 @@ After §319 was committed to main at f4d0cd425ed9335fdc3af7157819402b12b8bbfa an
 - Continue with scoped allocation attribution before proposing runtime allocation optimization.
 - PR #337 post-merge CI remains verified as recorded in §371.
 - Unreal Engine 5.9 remains HOLD; Career mode remains DEFERRED; all eight workstreams remain active.
+
+## 374. Nine-workstream continuation — exact-head CI and open review gates (2026-12-31)
+
+### 374.1 PR #342 — Input Control & Accessibility
+- Exact head: `d2935ed476267d2134b8384a7530176e38c2969b`.
+- C++ Simulation Core run `52921747082`: completed successfully; GCC job `163843270525`, Clang job `163843270924`, and MSVC job `163843270978` all PASS.
+- Artwork Validation run `52921747078`: PASS.
+- The preceding head `37f8a8cfbd32c18c9417400790502769b2b89adb` exposed two failing assertions in `input_binding_tests`; the implementation semantics and test expectations were corrected. The failures were not suppressed.
+- PR body was refreshed to record confirmed CI and remaining scope. PR remains OPEN, mergeable, unmerged, with no review submissions or inline review threads at the latest check.
+- Ordered gesture recognition, hold/double-tap timing, device profiles, session adapter, paired semantic tests and usability/fairness playtests remain incomplete.
+
+### 374.2 PR #347 and #349 — MatchRuntime command-density workload corpus
+- PR #347 exact head: `d951b6f22396d15ec9d3b982dc2945165eee8120`; C++ Simulation Core run `52905518925` and Artwork Validation run `52905518953` both PASS.
+- PR #349 exact head: `ea658b4c47cb0e84f7ab11351bb0938140419beb`; C++ Simulation Core run `52917222498` and Artwork Validation run `52917222469` both PASS. GCC, Clang and MSVC C++ jobs passed.
+- The corpus separates neutral/no-command, one-player-commanded and all-22-player-commanded fixtures using the same initial 22-player state and measurement protocol.
+- PR #349 is intentionally stacked on PR #347 and changes only the workload corpus file relative to that base; this avoids duplicating the base PR diff.
+- These fixtures remain diagnostic only. They do not add player-player collision response, tactical AI, rules, finite pitch boundaries or full-match orchestration. No performance improvement, representative match-wide workload, allocation attribution or performance gate is claimed.
+- Both PRs remain OPEN and unmerged; review/merge gates remain outstanding.
+
+### 374.3 PR #348 — whole-candidate facial topology validation
+- Exact head: `aa4483c1bba07ced79a60fe94a0416bbe6b1c066`.
+- Card Seasons Artwork Validation run `52905715758` and Workstream Acceptance Utilities run `52905715729` both PASS.
+- Validator now counts connected components across the complete candidate and rejects stale/contradictory connectivity metadata; regression coverage confirms the current three disconnected regions are not mislabeled as one connected mesh.
+- This is validator integrity only. The facial candidate remains `HOLD_FOR_EVIDENCE`; eye, lip and nasal loops have not been connected, and no production topology/deformation acceptance is claimed.
+- PR remains OPEN and unmerged.
+
+### 374.4 PR description synchronization
+- Updated PR #342 and PR #349 descriptions to replace stale pending-CI statements with the confirmed exact-head CI evidence and explicitly retained open review gates.
+- This is documentation synchronization, not a change in implementation acceptance.
+
+### 374.5 Workstream progress snapshot
+Percentages are conservative engineering-completion estimates, not weighted averages of PR count or test count:
+1. AI & Difficulty — 45%.
+2. Simulation Core & Performance — 55%.
+3. Character Visual Production — 28%.
+4. Season Card Design — 32%.
+5. Project Integration — 20%.
+6. Tactical System Design — 55%.
+7. Game Experience & Player Controls — 48%.
+8. Artwork Discovery & Player Card Automation — 43%.
+9. Input Control & Accessibility — 32%.
+
+- The latest CI milestones do not independently close a full workstream. Do not raise percentages solely because validators or diagnostic fixtures pass.
+- The current average is 40%; it is a tracking summary only and must not be interpreted as a product-completion score.
+- UE 5.9 remains HOLD; Career Mode remains DEFERRED. No uncalibrated gameplay defaults, difficulty values, OVR bindings, physics or tactical weights are changed.
