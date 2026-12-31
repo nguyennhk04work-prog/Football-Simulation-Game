@@ -2,7 +2,7 @@
 
 ## CURRENT AUTHORITATIVE PROJECT STATE — 2026-12-31 — CYCLE 12 LIVE REFRESH
 
-> Protocol reread in full: `docs/PROJECT_WORKING_PROTOCOL_9_WORKSTREAMS.md`, blob `d853a6bf027024258ccb613637c8abec121809f3`. Previous handoff blob: `db6dd47ccb7d374c7a34752d64b9b52d100063d1`. Live refresh completed 2026-12-31: 16 OPEN/UNMERGED PRs; all 16 current head/base refs and SHAs inspected; all 16 review submissions and inline review-thread lists queried (0 reviews, 0 threads each); all 4 open acceptance issues confirmed; exact-head `pull_request` workflow runs queried. GitHub is authoritative. No PR merged. All progress percentages unchanged because no product acceptance milestone was achieved.
+> Protocol reread in full: `docs/PROJECT_WORKING_PROTOCOL_9_WORKSTREAMS.md`, blob `d853a6bf027024258ccb613637c8abec121809f3`. Previous handoff blob: `db6dd47ccb7d374c7a34752d64b9b52d100063d1`. Live refresh completed 2026-12-31: 17 OPEN/UNMERGED PRs; all 17 current head/base refs and SHAs inspected; all 17 review submissions and inline review-thread lists queried (0 reviews, 0 threads each); all 4 open acceptance issues confirmed; exact-head `pull_request` workflow runs queried. GitHub is authoritative. No PR merged. All progress percentages unchanged because no product acceptance milestone was achieved.
 
 ### A. Governance and invariants
 - Repository: https://github.com/nguyennhk04work-prog/Football-Simulation-Game
@@ -27,12 +27,13 @@
 | 07 Experience settings scope isolation | #359 | `settings/global-snapshot-scope-isolation-2026-12-31` | `6bbbf68abe0abeb2bac276219de52a578f881c55` | main (`4055c9532ad7da84fa6c77ae142f09b604973700`) | Yes | false | C++ `52935401576` SUCCESS; Artwork `52935401561` SUCCESS |
 | 08 Artwork source hash/path verifier | #357 | `fix/artwork-benchmark-canonical-sha256-2026-12-31` | `124e562d2d595171148c9b68c8724db8e922e749` | main (`738082d5103e4ef0d777311893963031fc27c371`) | Yes | false | Artwork `52956880820` SUCCESS |
 | 09 Input semantic binding validation | #342 | `design/input-control-accessibility-workstream-2026-12-31` | `13ac0965ad48c257ed1a676c4f89ee77f14b8725` | main (`480743c43746d67eb764c2fd192c3560493e3a3c`) | No | false | Exact-head C++/Input Acceptance NOT RUN |
+| 09 Input distinct-chord conflict correction | #362 | `fix/input-binding-distinct-chords-2026-12-31` | `38e56cae60fe6f8f8bf53daad6092bc9b104bcd9` | #342 branch (`13ac0965ad48c257ed1a676c4f89ee77f14b8725`) | Yes | true | C++ Simulation Core `52975777185` IN PROGRESS (GCC/Clang/MSVC); Artwork Validation `52975778329` IN PROGRESS |
 | Supporting settings persistence contract | #343 | `design/settings-durable-persistence-recovery-2026-12-31` | `735bdee8a388266ebee9f85b42d61cf02b53d91c` | main (`480743c43746d67eb764c2fd192c3560493e3a3c`) | No | true | Artwork `52902238675` SUCCESS |
 | Supporting MatchRuntime workload plan | #344 | `perf/matchruntime-workload-attribution-plan-2026-12-31` | `d99e836fe4809fba0cfb6be251d9f982f2ad6b3e` | main (`480743c43746d67eb764c2fd192c3560493e3a3c`) | No | true | Artwork `52903602657` SUCCESS |
 | Supporting AI trace review protocol | #345 | `docs/ai-football-domain-review-protocol-2026-12-31` | `46aefe5cd63e0d0376ff2d0adcbaa6db8e885df5` | main (`480743c43746d67eb764c2fd192c3560493e3a3c`) | No | true | Artwork `52902530326` SUCCESS |
 | Supporting allocation attribution plan | #350 | `perf/scoped-allocation-attribution-plan` | `a0fb4fcd16d733894ff9f824f3ccbaf7ee3248dc` | main (`3a1ec43a5713a0aeb89dc88f080b89b1239ef7cf`) | No | false | Artwork `52929088331` SUCCESS |
 
-- All 16 PRs have 0 review submissions and 0 inline review threads. No independent review. Mergeable=true is not approval.
+- All 17 PRs have 0 review submissions and 0 inline review threads. No independent review. Mergeable=true is not approval.
 - Open acceptance issues: #351 (72 actual Season Card PNGs/provenance/rights/blind review), #352 (Gate B portable parity), #353 (tactical coordination/opponent response), #354 (rights-cleared real-player benchmark/dual review). All four remain OPEN.
 - #349 is stacked on #347. #361 is stacked on #356. Both dependency chains must be reviewed and integrated in order; neither is merged.
 
@@ -45,16 +46,16 @@
 6. **Tactical System Design — 55% (unchanged).** Rechecked #355 implementation and tests. Pass/Press/Cover require nonzero entity targets and reject self-targets; two selected actors execute legal commands while unselected teammates remain stationary. C++ exact-head CI passes. This does not establish coordinated team policy, role/spacing invariants, adversarial opponent response or explainable simulator-originated traces; #353 OPEN. No policy/tuning invented.
 7. **Game Experience & Player Controls — 48% (unchanged).** Rechecked #359 and #343. Scope isolation is tested, but SettingsRegistry remains in-memory; durable profile persistence, atomic save/recovery and P0 policy decisions are unresolved. Snapshot import retains unspecified keys under existing contract; no change made because no contract defect was evidenced.
 8. **Artwork Discovery & Player Card Automation — 43% (unchanged).** Rechecked #357 verifier. Canonical POSIX paths, symlink-safe opens where supported, regular-file checks, lowercase SHA-256 and image decode are validated. This proves byte integrity/decode only—not player identity, source rights, historical context or visual quality. No rights-cleared real-player benchmark/dual review; #354 OPEN.
-9. **Input Control & Accessibility — 32% (unchanged).** Rechecked #342. Semantic device-neutral binding lookup and conflict checks exist, but ordered directional-sequence recognition, hold/double-tap timing, platform device/session adapter, profile UI, paired semantic parity and usability/fairness playtests remain incomplete. Exact-head Input Acceptance CI NOT RUN. Gesture/chord timing and competitive policy remain owner/evidence decisions.
+9. **Input Control & Accessibility — 32% (unchanged).** Rechecked #342 and added #362. Found a false-positive conflict: two different chords with the same primary control and distinct modifiers were both marked AmbiguousPrefix, although the modifier distinguishes them. #362 permits distinct-modifier chords for different actions while preserving same-action ambiguity and real press/chord prefix rejection; adds lookup/validator regression coverage. Exact-head C++ (GCC/Clang/MSVC) and Artwork Validation runs `52975777185` / `52975778329` are IN PROGRESS at handoff refresh. Still incomplete: ordered directional-sequence recognition, hold/double-tap timing, platform device/session adapter, profile UI, paired semantic parity and usability/fairness playtests. Gesture/chord timing and competitive policy remain owner/evidence decisions.
 
 ### D. Cycle 12 implementation and verification
-- One product-supporting validator hardening delivered in PR #361; two changed files: `Design/SeasonCards/build_render_evidence_matrix.py` and `Design/SeasonCards/test_render_evidence_matrix.py`.
+- Two independent code hardenings delivered this cycle: PR #361 (Season Card PNG decompression) and PR #362 (Input chord conflict classification). PR #361 changes two files: `Design/SeasonCards/build_render_evidence_matrix.py` and `Design/SeasonCards/test_render_evidence_matrix.py`.
 - Commits on #361 branch: source hardening `fb4980772ad797398b2287d5c2f4dc686a42b81a`; adversarial test `3b1744c63147387d6b01a8ac84e6f87a03e3d796`; corrected test fixture/current PR head `30ee41724cdc3a214f16eb1149dd0ef61ddb5fbb`.
 - First test attempt failed because the newly added fixture had incorrectly escaped Python byte literals. The CI failure was inspected from job logs, the fixture was corrected, and both required workflows passed on the current exact head.
 - Workstream Acceptance Utilities run `52975223557`: PASS — season-card-matrix-tests, benchmark-evidence-tests, ai-scenario-tests, facial-topology-tests (4/4).
 - Card Seasons Artwork Validation run `52975223598`: PASS — artwork-validator.
 - PR #361 description updated with exact-head CI evidence. Issue #351 received comment ID `8255639620` describing the fix and explicitly retaining the 72-render acceptance gap.
-- No other source-code change was made. No PR merged; no review arrived; no progress percentage changed.
+- PR #362 changes two files: `Source/FootballSimCore/src/InputBinding.cpp` and `Tests/FootballSimCore/InputBindingTests.cpp`; commits `28b674f7587f9e694ed4ec014d68f6d0f49149e9` and current head `38e56cae60fe6f8f8bf53daad6092bc9b104bcd9`. Exact-head C++/Artwork CI was IN PROGRESS at refresh; do not claim PASS until completed. No PR merged; no independent review arrived; no progress percentage changed.
 
 ### E. Reviewed but not changed / blockers / next tasks
 - #346: exact-head Acceptance CI not run; obtain workflow run before treating the review-record validator as verified.
@@ -65,7 +66,7 @@
 - #355/#353: add deterministic multi-player team-policy scenarios only after policy semantics and trace evidence are specified; cover opponent response without hidden-state leakage.
 - #359/#343: owner P0 decision required for durable settings, backup retention, platform durability and recovery UX; then implement failure-injection-backed persistence.
 - #357/#354: source and rights-clear real-player benchmark samples, provenance, identity/crop ground truth and two independent reviewers.
-- #342: owner decisions and platform research required for ordered gesture/chord semantics, Classic/Alternate maps, device/session integration and paired usability/fairness tests.
+- #342/#362: #362 corrects distinct-chord false positives but is still unverified until exact-head CI completes and independent review arrives. Owner decisions and platform research remain required for ordered gesture/chord timing, Classic/Alternate maps, device/session integration and paired usability/fairness tests.
 - #361: request independent review; retain stack on #356 and do not merge before #356 is reviewed/accepted. CI success does not replace review or 72-render product evidence.
 - Portfolio risk: most PRs are self-authored and unreviewed; several acceptance workflows are NOT RUN; core product systems/assets/evidence are absent. Percentages remain AI 45%, Simulation 55%, Character 28%, Season Card 32%, Integration 20%, Tactical 55%, Experience 48%, Artwork 43%, Input 32% (mean 40%).
 
