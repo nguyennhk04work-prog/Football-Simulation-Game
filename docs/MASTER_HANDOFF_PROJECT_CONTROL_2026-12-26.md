@@ -9903,3 +9903,40 @@ After §319 was committed to main at f4d0cd425ed9335fdc3af7157819402b12b8bbfa an
 - No hidden AI omniscience, arbitrary stat boosts, rubber-banding or fabricated state.
 - Career mode remains DEFERRED. Unreal Engine 5.9 remains HOLD.
 - Missing ≠ Null ≠ Unknown ≠ Zero; corrections preserve lineage and historical snapshots.
+
+
+## 364. Artwork discovery — non-destructive segmentation and auditable human benchmark (2026-12-31)
+
+### 364.1 Merged implementation and CI evidence
+
+- **PR #329** — merged at `9f5f0f9a6eba92c627a95583fd404f4ca29ce87d`. Local mask proposals now reject source aliases, symbolic-link output destinations and pre-existing masks; mask PNG publication uses a same-directory temporary file and exclusive atomic hard-link creation. Proposal evidence records the rembg package version and source/mask SHA-256. Regression tests cover source preservation, reviewed-mask preservation, symlink refusal, decoded grayscale output and temporary-file cleanup. Exact-head Artwork Validation passed; post-merge Artwork Validation run `52883206212` passed.
+- **PR #330** — merged at `78b7fa6f90f87a55207cbcc417d0210be7e511dd`. Benchmark samples now require at least two distinct pseudonymous reviewer IDs, a matching reviewer count and an adjudicator identity independent from the reviewers. Exact-head Artwork Validation passed; post-merge Artwork Validation run `52883599630` passed.
+- **PR #331** — merged at `d4d8e4970d72872ffaa89aebe65cd76dd9874d5b`. Benchmark samples now preserve individual reviewer records and final adjudication evidence. The evaluator checks reviewer-register consistency, unique identities, independent adjudicator, individual subject/moment/mask labels, review-time mean, final-label/adjudication consistency, written rationale and a longer rationale when reviewers disagree. Malformed and empty review records fail closed. Exact-head Artwork Validation passed; post-merge Artwork Validation run `52883902612` passed.
+
+### 364.2 What these changes prove — and what they do not
+
+- Mask proposal output cannot silently replace an existing source or reviewed mask under the tested filesystem behavior. Segmentation remains local candidate generation, not subject selection, identity verification, anatomy approval or production asset acceptance.
+- The benchmark evaluator now requires auditable human-review provenance instead of trusting a numeric reviewer count alone. Pseudonymous reviewer IDs are study identifiers and must not contain personal data.
+- The evaluator's reported metrics remain diagnostic. No production acceptance threshold has been set.
+- **No real-photo benchmark dataset has yet been assembled or adjudicated.** Synthetic fixtures are unit-test evidence only. Therefore no claim is made about discovery precision/recall on real player photographs, real mask-edge quality, or reviewer throughput.
+- A source-license label and source URL are provenance fields, not legal verification or proof of permission. Rights review remains independent and mandatory.
+
+### 364.3 Eight workstreams — current gates
+
+1. **Football AI & Difficulty:** observation-limited AI architecture, sequential belief and trace diagnostics remain implemented. Next: generate genuine paired simulator-produced AI-vs-AI and human-controlled traces, then assess football decision quality. Eight difficulty levels remain framework-only; no numeric presets or DDA.
+2. **Simulation Core & Performance:** fixed-step core and diagnostic microbenchmarks remain. Next: attribute allocations and high-cost operations under representative 22-player workloads. No full-match FPS extrapolation.
+3. **Character Visual Production:** connected surface studies exist, but production facial topology and deformation acceptance remain open. No facial scan is available.
+4. **Season Card Design:** validators, candidate boards and SS06–SS26 register checks exist. Actual 72 per-size final PNG renders and independent identity/event/rights/visual review remain open.
+5. **Project Integration:** portable adapters and scale/origin contracts continue. Gate B remains NOT_RUN. Unreal Engine 5.9 remains HOLD; do not build, launch, test or modify UE project/config/source/assets.
+6. **Tactical System Design:** legal candidate-to-command adapter and Press/shape/cover/recovery/possession-retention paths continue under controlled fixtures. No unsupported tactical weight changes.
+7. **Game Experience & Player Controls:** MatchSession pause/resume, replay transport and settings snapshot codec exist. Durable persistence, profile identity, migration and recovery remain open.
+8. **Artwork Discovery & Player Card Automation:** non-destructive local mask proposal and reviewer-provenance evaluator are merged. Next: assemble a real-photo benchmark with traceable source records, individual independent annotations and adjudication; then measure ranking, mask defects and review time. After that, validate the full candidate-to-approved-asset-to-rendition-to-card-render path.
+
+### 364.4 Global controls
+
+- Exact-head CI and post-merge CI are separate evidence. PRs #329, #330 and #331 passed both Artwork Validation gates.
+- No validator, fixture, candidate board or benchmark evaluator pass is equivalent to real-photo quality approval.
+- Human identity, historical moment, source rights, composition and visual suitability decisions remain mandatory.
+- No hidden AI omniscience, arbitrary stat boosts, rubber-banding, uncalibrated gameplay defaults, OVR binding or difficulty values.
+- Career mode remains DEFERRED. Unreal Engine 5.9 remains HOLD.
+- Missing ≠ Null ≠ Unknown ≠ Zero; corrections preserve lineage and historical snapshots.
