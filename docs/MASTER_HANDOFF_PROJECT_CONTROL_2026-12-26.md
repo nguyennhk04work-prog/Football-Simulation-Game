@@ -10052,3 +10052,27 @@ After §319 was committed to main at f4d0cd425ed9335fdc3af7157819402b12b8bbfa an
 - Career mode remains DEFERRED. Unreal Engine 5.9 remains HOLD.
 - No gameplay defaults, AI difficulty values, OVR binding, physics or tactical weights change without controlled calibration evidence and required approval.
 - Missing ≠ Null ≠ Unknown ≠ Zero; corrections preserve lineage and historical snapshots.
+
+
+## 368. AUD-002 V2.2 — cross-sheet measurement wording drift identified (2026-12-31)
+
+### 368.1 Artifact identity and audit evidence
+
+- Re-opened the user-supplied workbook `Bo_danh_muc_nen_tang_game_bong_da_v2_2_AUD002_sua_PHY02_ATTACK04.xlsx`. Its exact size (200,216 bytes) and SHA-256 (`1019c106911a4da24a16c8d3c5c2b6855e6d99d40995168d198d1d278e88b224`) match DOC-130; it contains 39 worksheets.
+- Directly compared sheets 27 (measurement matrix), 36 (logical mapping) and 37 (subsystem traceability) for `ATTR_PHY_02` and `ATTR_ATTACK_04`.
+- DOC-131 records a cross-sheet semantic consistency finding. Main commit: `b5b5650573b7a3f53ffbd588ab259bb77d29f51e`.
+- CI for the documentation commit: Artwork Validation run `52890719285` (#1484) PASS; log confirms 147 tests passed. This CI validates repository checks, not workbook scientific validity.
+
+### 368.2 Findings
+
+- **ATTR_PHY_02 — Tốc độ tối đa:** sheet 27 correctly specifies peak running velocity (m/s) as the primary raw measure, with time/distance to peak and repeat variability as secondary descriptors. Sheet 36 still retains fatigue-decline wording and a maintenance/movement-cost method.
+- **ATTR_ATTACK_04 — Canh thời điểm chạy chỗ:** sheet 27 correctly specifies signed run-initiation offset against a preregistered useful timing window (ms), with arrival-time error, spatial arrival error and onside margin as secondary measures. Sheet 36 still contains physical speed/fatigue and maintenance/cost wording.
+- Sheet 37 does not duplicate those raw-measure/method fields; its read-only/proposed binding and measurement/calibration/ablation gates remain intact.
+- Existing DOC-130 structural checks confirm matching attribute IDs across sheets 04/27/36/37, but ID-set equality does not establish semantic consistency of duplicated fields.
+
+### 368.3 Governance and next decision
+
+- DOC-055/DOC-056 owner-approved correction scope remains limited to the measurement matrix wording; this audit does not silently expand that scope.
+- DOC-131 presents two controlled options requiring owner decision before any workbook revision: (1) propagate the approved sheet-27 measures/methods into sheet 36 for the two rows; or (2) declare sheet 27 the sole authoritative measurement source and make sheet 36 refer to it instead of duplicating those fields.
+- No V2.3 workbook has been created or modified. No formal measure IDs, score formula, 0–99 anchors, OVR/G10 contribution, empirical validation or runtime binding are authorized by this finding.
+- Keep AUD-002 G01–G09 evidence and expert approval gates in force; G10 remains locked. Do not infer empirical validity from structural checks or CI.
