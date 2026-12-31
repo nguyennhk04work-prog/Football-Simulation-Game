@@ -9,8 +9,11 @@
 #include <new>
 
 namespace {
-std::atomic<std::size_t> allocations{0U};
-std::atomic<std::size_t> bytes{0U};
+// The benchmark is single-threaded. Keep allocation counters thread-local and
+// disable the instrumentation entirely during timing samples.
+thread_local bool trackAllocations = false;
+std::size_t allocations = 0U;
+std::size_t bytes = 0U;
 footballsim::MatchState makeState() {
     footballsim::MatchState state{};
     state.ball = {99U, {{0.5, 0.0, 0.5}, 0.11}, {-6.0, 0.0, 0.0}, 1.0};
@@ -29,8 +32,10 @@ footballsim::MatchState makeState() {
 }
 void* operator new(std::size_t size) {
     if (void* p = std::malloc(size == 0U ? 1U : size)) {
-        allocations.fetch_add(1U, std::memory_order_relaxed);
-        bytes.fetch_add(size, std::memory_order_relaxed);
+        if (trackAllocations) {
+            ++allocations;
+            bytes += size;
+        }
         return p;
     }
     throw std::bad_alloc();
@@ -81,16 +86,18 @@ int main() {
     std::array<double, sampleCount> setupAllocationSamples{};
     std::array<double, sampleCount> setupByteSamples{};
     for (std::size_t sample = 0; sample < sampleCount; ++sample) {
-        allocations.store(0U, std::memory_order_relaxed);
-        bytes.store(0U, std::memory_order_relaxed);
+        allocations = 0U;
+        bytes = 0U;
+        trackAllocations = true;
         for (std::size_t i = 0; i < callsPerSample; ++i) {
             const auto result = advanceMatch(initial, 0.0, commands, config);
             checksum += result.state.timeSeconds;
         }
+        trackAllocations = false;
         setupAllocationSamples[sample] =
-            static_cast<double>(allocations.load(std::memory_order_relaxed)) / callsPerSample;
+            static_cast<double>(allocations) / callsPerSample;
         setupByteSamples[sample] =
-            static_cast<double>(bytes.load(std::memory_order_relaxed)) / callsPerSample;
+            static_cast<double>(bytes) / callsPerSample;
     }
 
     std::array<double, sampleCount> allocationSamples{};
@@ -99,8 +106,22 @@ int main() {
     std::size_t contactEventsTotal = 0U;
     std::size_t trajectorySegmentsTotal = 0U;
     for (std::size_t sample = 0; sample < sampleCount; ++sample) {
-        allocations.store(0U, std::memory_order_relaxed);
-        bytes.store(0U, std::memory_order_relaxed);
+        // Allocation attribution and wall-clock timing are separate passes.
+        // The timed pass therefore does not execute counter increments or
+        // atomic operations from the allocation instrumentation.
+        allocations = 0U;
+        bytes = 0U;
+        trackAllocations = true;
+        for (std::size_t i = 0; i < callsPerSample; ++i) {
+            const auto result = advanceMatch(initial, 1.0 / 60.0, commands, config);
+            checksum += result.state.timeSeconds;
+        }
+        trackAllocations = false;
+        allocationSamples[sample] =
+            static_cast<double>(allocations) / callsPerSample;
+        byteSamples[sample] =
+            static_cast<double>(bytes) / callsPerSample;
+
         std::size_t steps = 0U;
         const auto start = clock::now();
         for (std::size_t i = 0; i < callsPerSample; ++i) {
@@ -112,10 +133,6 @@ int main() {
         }
         const auto ns = std::chrono::duration_cast<std::chrono::nanoseconds>(
             clock::now() - start).count();
-        allocationSamples[sample] =
-            static_cast<double>(allocations.load(std::memory_order_relaxed)) / callsPerSample;
-        byteSamples[sample] =
-            static_cast<double>(bytes.load(std::memory_order_relaxed)) / callsPerSample;
         timeSamples[sample] = static_cast<double>(ns) / steps;
     }
 
@@ -147,5 +164,5 @@ int main() {
               << "contact_events_per_call=" << static_cast<double>(contactEventsTotal) / (callsPerSample * sampleCount) << '\n'
               << "trajectory_segments_per_call=" << static_cast<double>(trajectorySegmentsTotal) / (callsPerSample * sampleCount) << '\n'
               << "checksum=" << checksum << '\n'
-              << "note=median and nearest-rank p95 across independent batches; counts scalar/array new; aligned allocations excluded\n";
+              << "note=timing measured in a separate pass with allocation tracking disabled; allocation counts cover scalar/array new on benchmark thread; aligned allocations excluded\n";
 }
