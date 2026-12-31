@@ -145,6 +145,18 @@ void lookupRejectsAmbiguousProfilesInsteadOfTakingFirstMatch() {
     expect(validation[0].status == InputBindingStatus::DuplicateBinding &&
         validation[1].status == InputBindingStatus::DuplicateBinding,
         "both sides of a duplicate binding are marked consistently");
+
+    const std::vector<InputBinding> tripleDuplicate{
+        ambiguous[0], ambiguous[1],
+        binding(InputDeviceClass::Keyboard, InputAction::ShortPass, 34U, 0U,
+            InputGesture::Press, attack)
+    };
+    const auto tripleValidation = validateInputBindings(tripleDuplicate);
+    expect(tripleValidation.size() == 3U &&
+        tripleValidation[0].status == InputBindingStatus::DuplicateBinding &&
+        tripleValidation[1].status == InputBindingStatus::DuplicateBinding &&
+        tripleValidation[2].status == InputBindingStatus::DuplicateBinding,
+        "all members of a three-way ambiguous action mapping are marked");
 }
 
 void lookupRejectsCrossActionAndGestureConflicts() {
