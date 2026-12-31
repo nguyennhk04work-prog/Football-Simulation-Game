@@ -176,6 +176,11 @@ void printMeasurement(
               << measurement.nsPerSubstep[kSamples / 2U]
               << " ns_per_substep_p95_nearest_rank="
               << measurement.nsPerSubstep[kP95Index]
+              << " contact_events=" << measurement.contactEvents
+              << " trajectory_segments=" << measurement.trajectorySegments
+              << " possession_events=" << measurement.possessionEvents
+              << " ball_action_events=" << measurement.ballActionEvents
+              << " goal_crossings=" << measurement.goalCrossings
               << " checksum=" << measurement.checksum << '\n';
 }
 }  // namespace
