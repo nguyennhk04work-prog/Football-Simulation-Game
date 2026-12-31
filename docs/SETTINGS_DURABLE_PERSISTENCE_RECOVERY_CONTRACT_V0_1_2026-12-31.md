@@ -34,21 +34,23 @@ Core APIs should receive an explicit repository/store abstraction. Do not let Se
 
 The storage adapter must expose a result that distinguishes Saved, Unchanged, InvalidSnapshot, Conflict, WriteFailed, FlushFailed, ReplaceFailed and UnsupportedDurability. Do not report success merely because serialization or a buffered write succeeded.
 
-For a filesystem implementation, the required sequence is:
+Use immutable generation records plus one atomic commit pointer/manifest; do not implement backup rotation by repeatedly overwriting the only previous file. For a filesystem implementation, the required sequence is:
 
-1. Serialize and validate the complete snapshot in memory before touching the destination.
-2. Create a uniquely named temporary file in the **same directory** as the destination, using exclusive creation and restrictive permissions.
-3. Write all bytes; handle short writes and interruption; then flush file contents and metadata using the platform's strongest supported durability primitive.
-4. Preserve the previous known-good generation as a backup using a documented replace/rotation protocol that never first destroys the only known-good copy.
-5. Atomically replace the destination with the completed temporary file; flush the containing directory where supported.
-6. Re-open and validate the committed generation (or verify an equivalent durable commit record) before returning Saved.
-7. Clean up abandoned temporary files only after candidate discovery has established that they are not the only recoverable generation.
+1. Serialize and validate the complete snapshot in memory before touching storage.
+2. Resolve and open the namespace directory through a platform-safe directory handle; reject symlink/path traversal and use exclusive creation.
+3. Write a uniquely named immutable generation record in that directory. The record includes the complete envelope and generation; write all bytes, handle short writes/interruption, then flush file contents and required metadata.
+4. Re-open and validate the generation record, including framing, namespace, payload length and digest.
+5. Atomically replace the small commit manifest/pointer so it references the new immutable generation and records the prior committed generation as the recovery predecessor. The manifest replacement itself must use a same-directory temporary file, flush, atomic replace and directory flush where supported.
+6. Re-open and validate the committed manifest and referenced generation before returning Saved.
+7. Retain the configured bounded set of immutable generations. Garbage collection is a separate post-commit operation and may delete only generations that are not referenced by the current manifest, its recovery predecessors, or an in-progress recovery. A failed cleanup never rolls back a successful commit.
+
+This ordering ensures a crash before manifest replacement leaves the old commit selected and the new record as an uncommitted orphan; a crash after replacement leaves a pointer to a fully written generation. The implementation must still verify the actual platform's atomic-replace and flush guarantees rather than assume them.
 
 Platform implementations must document where atomic rename/replace, file flush and directory flush semantics differ. If a platform cannot meet the durability contract, return UnsupportedDurability or a weaker explicitly named result; do not silently label it atomic.
 
 ## 5. Generation and concurrent-writer contract
 
-Each committed envelope carries:
+Each immutable committed envelope carries:
 - format/schema version;
 - scope and profile namespace (for Profile only);
 - monotonically increasing generation within that namespace;
@@ -56,24 +58,26 @@ Each committed envelope carries:
 - cryptographic digest of the exact payload bytes;
 - payload bytes (the existing PLSETTINGS snapshot is initially retained as the payload).
 
-A save request includes the generation last observed by the caller. The store performs compare-and-swap semantics: commit only if the currently selected generation still equals the expected generation. A mismatch returns Conflict and preserves both the existing committed generation and the caller's unsaved in-memory state. No implicit last-writer-wins behavior.
+A save request includes the generation last observed by the caller. Compare-and-swap must be serialized across all writers for a namespace by a platform-appropriate inter-process lock or transactional primitive covering: read current manifest, compare expected generation, allocate next generation, publish the new immutable record, and atomically replace the manifest. An in-process mutex alone is insufficient when multiple processes or instances can write the same profile.
+
+A mismatch returns Conflict and preserves both the existing committed generation and the caller's unsaved in-memory state. The lock must be released on every error path and after process termination; lock recovery/stale-owner handling must be specified per platform. No implicit last-writer-wins behavior.
 
 Generation overflow is a hard error; never wrap. Digest algorithm and envelope canonicalization must be specified in an implementation RFC before coding. A digest detects accidental corruption; it is not authentication or tamper-proofing.
 
 ## 6. Recovery policy
 
-Recovery enumerates the primary committed envelope and the bounded backup generations. Each candidate is independently checked for:
+Recovery enumerates the current commit manifest, its explicitly recorded predecessor generations, and any other retained immutable generation records. Orphan temporary files and unreferenced generation records are never promoted merely because they have a larger number or newer timestamp. Each candidate is independently checked for:
 - complete envelope framing and supported version;
 - namespace and scope match;
 - payload length and digest;
 - successful migration (if needed);
 - successful full SettingsRegistry import validation.
 
-Selection is deterministic: choose the valid candidate with the highest committed generation. If two candidates claim the same generation but differ in digest or bytes, return RecoveryAmbiguous and require an explicit recovery decision; do not pick by filename or timestamp.
+Selection is deterministic: follow the manifest's committed generation first when valid; if it is invalid, select the highest valid generation in the manifest's recorded recovery chain. If two retained candidates claim the same generation but differ in digest or bytes, return RecoveryAmbiguous and require an explicit recovery decision; do not pick by filename or timestamp. A candidate outside the committed recovery chain may be surfaced for diagnostics, but must not be silently promoted.
 
-If the primary is corrupt but a backup is valid, restore the complete backup as a new committed generation and emit a recovery event. Never merge records from different generations. If no candidate validates, preserve all source bytes for diagnostics/export and return NoRecoverableSnapshot; do not silently reset to defaults. The caller may separately offer an explicit user-authorized reset.
+If the selected committed generation is corrupt but a predecessor is valid, restore by publishing a new generation containing that complete predecessor payload, then atomically commit a new manifest and emit a recovery event. Never merge records from different generations. If no candidate validates, preserve all source bytes for diagnostics/export and return NoRecoverableSnapshot; do not silently reset to defaults. The caller may separately offer an explicit user-authorized reset.
 
-Recovery result must include the selected generation, source (primary/backup), migration steps applied, and any rejected-candidate reason codes. Do not log settings values or raw profile identifiers.
+Recovery result must include the selected generation, source (current/predecessor), migration steps applied, and any rejected-candidate reason codes. Do not log settings values or raw profile identifiers.
 
 ## 7. Migration contract
 
