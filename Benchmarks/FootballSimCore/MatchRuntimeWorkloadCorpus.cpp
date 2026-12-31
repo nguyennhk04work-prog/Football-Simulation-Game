@@ -6,6 +6,7 @@
 #include <cstdint>
 #include <iomanip>
 #include <iostream>
+#include <stdexcept>
 #include <string_view>
 #include <vector>
 
@@ -61,12 +62,77 @@ struct Measurement {
     std::array<double, kSamples> nsPerSubstep{};
     double checksum{};
     std::size_t executedSubsteps{};
+    std::size_t contactEvents{};
+    std::size_t trajectorySegments{};
+    std::size_t possessionEvents{};
+    std::size_t ballActionEvents{};
+    std::size_t goalCrossings{};
 };
+
+bool validFixture(
+    const MatchState& initial,
+    const std::vector<MatchPlayerCommand>& commands) {
+    if (initial.players.size() != 22U) return false;
+    std::size_t teamCounts[2]{};
+    for (const auto& player : initial.players) {
+        if (player.id == 0U || player.teamId > 1U) return false;
+        ++teamCounts[player.teamId];
+    }
+    if (teamCounts[0] != 11U || teamCounts[1] != 11U) return false;
+
+    std::vector<std::uint64_t> seen;
+    seen.reserve(commands.size());
+    for (const auto& command : commands) {
+        const auto player = std::find_if(
+            initial.players.begin(), initial.players.end(),
+            [&command](const MatchPlayerState& candidate) {
+                return candidate.id == command.playerId;
+            });
+        if (command.playerId == 0U || player == initial.players.end() ||
+            std::find(seen.begin(), seen.end(), command.playerId) != seen.end()) {
+            return false;
+        }
+        seen.push_back(command.playerId);
+    }
+    return true;
+}
+
+double resultChecksum(const MatchAdvanceResult& result) {
+    double checksum = result.state.timeSeconds;
+    checksum += static_cast<double>(result.substepsExecuted);
+    for (const auto& player : result.state.players) {
+        checksum += static_cast<double>(player.id) * 1.0e-12;
+        checksum += player.motion.position.x * 1.0e-9;
+        checksum += player.motion.position.y * 1.0e-9;
+        checksum += player.motion.velocity.x * 1.0e-10;
+        checksum += player.motion.velocity.y * 1.0e-10;
+    }
+    checksum += result.state.ball.sphere.center.x * 1.0e-9;
+    checksum += result.state.ball.sphere.center.y * 1.0e-9;
+    checksum += result.state.ball.sphere.center.z * 1.0e-9;
+    checksum += static_cast<double>(result.contactEvents.size()) * 1.0e-6;
+    checksum += static_cast<double>(result.ballTrajectory.size()) * 1.0e-7;
+    checksum += static_cast<double>(result.possessionEvents.size()) * 1.0e-8;
+    checksum += static_cast<double>(result.ballActionEvents.size()) * 1.0e-9;
+    checksum += static_cast<double>(result.goalCrossings.size()) * 1.0e-10;
+    return checksum;
+}
 
 Measurement measure(
     const MatchState& initial,
     const std::vector<MatchPlayerCommand>& commands,
     const MatchRuntimeConfig& config) {
+    if (!validFixture(initial, commands)) {
+        throw std::runtime_error("invalid workload fixture: roster or command ownership");
+    }
+    const auto preflightA = advanceMatch(
+        initial, config.fixedStepSeconds, commands, config);
+    const auto preflightB = advanceMatch(
+        initial, config.fixedStepSeconds, commands, config);
+    if (resultChecksum(preflightA) != resultChecksum(preflightB)) {
+        throw std::runtime_error("workload fixture failed deterministic preflight");
+    }
+
     Measurement measurement{};
     for (int warmup = 0; warmup < 100; ++warmup) {
         (void)advanceMatch(initial, config.fixedStepSeconds, commands, config);
@@ -79,17 +145,22 @@ Measurement measure(
             const auto result = advanceMatch(
                 initial, config.fixedStepSeconds, commands, config);
             steps += result.substepsExecuted;
-            measurement.checksum += result.state.timeSeconds;
-            for (const auto& player : result.state.players) {
-                measurement.checksum += player.motion.position.x * 1.0e-9;
-                measurement.checksum += player.motion.position.y * 1.0e-9;
-            }
+            measurement.checksum += resultChecksum(result);
+            measurement.contactEvents += result.contactEvents.size();
+            measurement.trajectorySegments += result.ballTrajectory.size();
+            measurement.possessionEvents += result.possessionEvents.size();
+            measurement.ballActionEvents += result.ballActionEvents.size();
+            measurement.goalCrossings += result.goalCrossings.size();
         }
         const auto elapsed = std::chrono::duration_cast<std::chrono::nanoseconds>(
             Clock::now() - start).count();
         measurement.executedSubsteps += steps;
         measurement.nsPerSubstep[sample] =
             steps == 0U ? 0.0 : static_cast<double>(elapsed) / steps;
+    }
+    const auto expectedSubsteps = kSamples * kCallsPerSample;
+    if (measurement.executedSubsteps != expectedSubsteps) {
+        throw std::runtime_error("workload fixture executed an unexpected substep count");
     }
     std::sort(measurement.nsPerSubstep.begin(), measurement.nsPerSubstep.end());
     return measurement;
@@ -117,6 +188,12 @@ int main() {
     const std::vector<MatchPlayerCommand> noCommands;
     const auto sparseCommand = makeSparseCommand();
     const auto fullRosterCommands = makeFullRosterCommands();
+
+    if (!validFixture(initial, noCommands) ||
+        !validFixture(initial, sparseCommand) ||
+        !validFixture(initial, fullRosterCommands)) {
+        throw std::runtime_error("workload corpus contains an invalid fixture");
+    }
 
     MatchRuntimeConfig config{};
     config.maxSubstepsPerAdvance = 1U;
