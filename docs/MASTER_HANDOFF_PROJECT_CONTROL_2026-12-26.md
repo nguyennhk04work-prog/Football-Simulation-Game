@@ -10227,7 +10227,7 @@ After §319 was committed to main at f4d0cd425ed9335fdc3af7157819402b12b8bbfa an
 ### 374.3 Acceptance gates
 
 - Gate A: source audit and semantic action catalogue — design baseline created.
-- Gate B: portable binding/gesture model — NOT_STARTED.
+- Gate B: portable binding/gesture model — initial binding/conflict-validation slice implemented on PR #342; exact-head CI status is tracked separately. Gesture recognizer/timing engine and session integration are not yet implemented.
 - Gate C: controller and keyboard profiles — NOT_STARTED.
 - Gate D: typed session integration — NOT_STARTED.
 - Gate E: usability/fairness playtests — NOT_STARTED.
@@ -10238,3 +10238,17 @@ After §319 was committed to main at f4d0cd425ed9335fdc3af7157819402b12b8bbfa an
 - Eight original workstreams remain active under their existing evidence gates.
 - Ninth workstream added: Player Input Control & Accessibility.
 - The ninth workstream is additive; it does not replace or reduce the scope of any existing workstream.
+
+
+## 375. Competitive parity invariant for controller and keyboard (2026-12-31)
+
+- Project owner explicitly requires that choosing controller or keyboard must not create a gameplay-control advantage because a capability exists on one input class but is absent on the other.
+- Added a mandatory competitive parity contract to `docs/PLAYER_INPUT_CONTROL_ACCESSIBILITY_ARCHITECTURE_V0_1_2026-12-31.md`:
+  - Every competitive semantic action must have an equivalent, discoverable and remappable invocation path on both input classes.
+  - Analog granularity must not create exclusive precision or gameplay tiers. If material, provide equivalent keyboard levels or a shared competitive quantization policy.
+  - One-key shortcuts, chords, sequences, macros, turbo and accessibility assists cannot create asymmetric command cadence, timing windows, reliability or decision automation.
+  - Ranked/competitive modes require a versioned Input Fairness Policy and paired action-by-action parity matrix.
+  - Differences in hardware affordance are allowed only when they do not change competitive capability or are explicitly excluded from competitive modes.
+- Matching semantic action names alone is insufficient. Gate C/E require paired controller/keyboard tests of legal intent, timing, priority, queue/cooldown behavior, error rate and latency distributions.
+- This clarification is a design invariant; it does not claim that the complete parity matrix, profiles, gesture recognizer, runtime integration or playtests are complete.
+- The latest architecture-document commit is `f606077055259370fa0ef7729b76476c5bca5f19`; PR #342 exact-head CI must be rerun for the updated head before merge.
