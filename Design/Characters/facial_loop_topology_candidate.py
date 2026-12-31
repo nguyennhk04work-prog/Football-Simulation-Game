@@ -176,7 +176,9 @@ def _validate_patch(name: str, patch: dict[str, Any]) -> list[str]:
             vertex_adjacency[vertex_index].add(next_index)
             vertex_adjacency[next_index].add(vertex_index)
 
-        if abs(area_twice) <= 1e-12:
+        if not math.isfinite(area_twice):
+            errors.append(f"{name}: face {face_index} has non-finite projected area")
+        elif abs(area_twice) <= 1e-12:
             errors.append(f"{name}: face {face_index} has zero projected area")
         else:
             sign = 1 if area_twice > 0.0 else -1
