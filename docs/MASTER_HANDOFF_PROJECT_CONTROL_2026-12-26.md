@@ -36,7 +36,7 @@
 - Live mergeability hints: true for #343, #344, #345, #347, #349, #350, #355, #356, #357, #359, #360, #361, #362; false for #342, #346, #348, #358. Mergeability is not approval.
 - All 17 PRs have 0 review submissions and 0 inline review threads. No independent review. No PR merged.
 - Open acceptance issues: #351 (72 actual Season Card PNGs/provenance/rights/blind review), #352 (Gate B portable parity), #353 (tactical coordination/opponent response), #354 (rights-cleared real-player benchmark/dual review). All four remain OPEN.
-- Dependency stacks: #349 → #347; #361 → #356; #362 → #342. #346/#348 share `tools/ai_scenarios/test_domain_review_record.py`; #348/#356 share that test and `.github/workflows/workstream-acceptance.yml`. Their shared-test import guard was aligned in Cycle 16. Do not merge a child ahead of its parent; reconcile shared files before integration.
+- Dependency stacks: #349 → #347; #361 → #356; #362 → #342. **#361 is stale against its parent:** it still targets #356 SHA `5493dc8c9c0e133d3bada2d8bc6422edaf891322`, while #356 current head is `26bdaf38d0f14561c8034d1281a3889b9e581730`; update/rebase #361 onto current #356 before integration. #362 remains based on current #342 head. #346/#348 share `tools/ai_scenarios/test_domain_review_record.py`; #348/#356 share that test and `.github/workflows/workstream-acceptance.yml`. Their shared-test import guard was aligned in Cycle 16. Do not merge a child ahead of its parent; reconcile shared files before integration.
 - Missing exact-head pull_request workflows: #342, #346, #348, #358. For #348, push Artwork Validation 52979746732 is PASS but Acceptance is NOT RUN. For #346, push Artwork Validation 52978924255 is PASS but Acceptance is NOT RUN. Do not substitute Artwork Validation for Acceptance.
 - Exact-head Workstream Acceptance on #356: run 52979759309, all four jobs SUCCESS: ai-scenario-tests, benchmark-evidence-tests, facial-topology-tests, season-card-matrix-tests. Exact-head Artwork Validation run 52979759330 SUCCESS.
 - Other exact-head CI remains as listed above. All reported run SHAs correspond to the current head SHA in the table.
@@ -66,7 +66,7 @@
 ### E. Cycle 16 next actions
 1. Obtain exact-head Acceptance run for #348 and #346; diagnose missing pull_request events without weakening workflow/path filters.
 2. Run exact-head Input/C++ acceptance for #342 and C++/Gate B for #358; do not report pass until run/job evidence is attached.
-3. Reconcile #346/#348/#356 shared AI test and workflow files before integration; verify combined test discovery.
+3. Reconcile #346/#348/#356 shared AI test and workflow files before integration; verify combined test discovery. Update/rebase #361 from its stale #356 parent SHA onto #356 current head `26bdaf38d0f14561c8034d1281a3889b9e581730`.
 4. Get independent review submissions for all 17 PRs; no reviewer identities were supplied and none were invented/requested.
 5. Continue real product evidence: simulator traces, representative performance/allocation measurements, connected character reference, 72 real renders, second adapter, tactical coordination, P0 settings decision, rights-cleared artwork benchmark, gesture/device integration.
 6. Keep all HOLD gates and unresolved owner decisions intact.
