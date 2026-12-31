@@ -180,7 +180,7 @@ class RenderEvidenceMatrixTests(unittest.TestCase):
             root = Path(temporary)
             invalid_filter = root / "invalid-filter.png"
             invalid_filter.write_bytes(
-                b"\x89PNG\\r\\n\x1a\\n"
+                b"\x89PNG\r\n\x1a\n"
                 + png_chunk(b"IHDR", header)
                 + png_chunk(b"IDAT", zlib.compress(b"\x05" + pixel))
                 + png_chunk(b"IEND", b"")
@@ -197,7 +197,7 @@ class RenderEvidenceMatrixTests(unittest.TestCase):
 
             truncated = root / "truncated-pass.png"
             truncated.write_bytes(
-                b"\x89PNG\\r\\n\x1a\\n"
+                b"\x89PNG\r\n\x1a\n"
                 + png_chunk(b"IHDR", header)
                 + png_chunk(b"IDAT", zlib.compress(b"\x00"))
                 + png_chunk(b"IEND", b"")
