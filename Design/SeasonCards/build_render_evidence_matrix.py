@@ -109,6 +109,9 @@ def _validate_png_structure(data: bytes) -> list[str]:
             if color_type in (0, 4):
                 errors.append("PNG grayscale image must not contain PLTE")
                 break
+            if color_type == 3 and length // 3 > (1 << bit_depth):
+                errors.append("PNG indexed palette has more entries than bit depth permits")
+                break
             seen_plte = True
         elif chunk_type == b"IDAT":
             if idat_ended:
@@ -145,10 +148,14 @@ def _validate_png_structure(data: bytes) -> list[str]:
     if errors:
         return errors
 
+    decompressor = zlib.decompressobj()
     try:
-        decompressed = zlib.decompress(b"".join(idat_parts))
+        decompressed = decompressor.decompress(b"".join(idat_parts))
+        decompressed += decompressor.flush()
     except zlib.error:
         return ["PNG IDAT stream is not valid zlib-compressed data"]
+    if not decompressor.eof or decompressor.unused_data or decompressor.unconsumed_tail:
+        return ["PNG IDAT stream has trailing or incomplete compressed data"]
     if not decompressed:
         return ["PNG IDAT stream is empty"]
 
