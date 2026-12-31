@@ -34,17 +34,25 @@ MatchState makeInitialState() {
     return state;
 }
 
+MatchPlayerCommand makeCommand(const std::uint64_t playerId) {
+    MatchPlayerCommand command{};
+    command.playerId = playerId;
+    const double direction = (playerId % 2U == 1U) ? 1.0 : -1.0;
+    command.movement.requestedAcceleration = {
+        direction * 1.5, (playerId <= 11U) ? 0.2 : -0.2
+    };
+    return command;
+}
+
+std::vector<MatchPlayerCommand> makeSparseCommand() {
+    return {makeCommand(1U)};
+}
+
 std::vector<MatchPlayerCommand> makeFullRosterCommands() {
     std::vector<MatchPlayerCommand> commands;
     commands.reserve(22U);
-    for (std::uint64_t i = 0; i < 22U; ++i) {
-        MatchPlayerCommand command{};
-        command.playerId = i + 1U;
-        const double direction = (i % 2U == 0U) ? 1.0 : -1.0;
-        command.movement.requestedAcceleration = {
-            direction * 1.5, (i < 11U) ? 0.2 : -0.2
-        };
-        commands.push_back(command);
+    for (std::uint64_t i = 1U; i <= 22U; ++i) {
+        commands.push_back(makeCommand(i));
     }
     return commands;
 }
@@ -107,6 +115,7 @@ int main() {
 
     const MatchState initial = makeInitialState();
     const std::vector<MatchPlayerCommand> noCommands;
+    const auto sparseCommand = makeSparseCommand();
     const auto fullRosterCommands = makeFullRosterCommands();
 
     MatchRuntimeConfig config{};
@@ -114,6 +123,7 @@ int main() {
     config.gravityAcceleration = 0.0;
 
     const auto neutral = measure(initial, noCommands, config);
+    const auto sparse = measure(initial, sparseCommand, config);
     const auto commanded = measure(initial, fullRosterCommands, config);
 
     std::cout << "MatchRuntime workload comparison (diagnostic; not a performance gate)\n"
@@ -121,7 +131,8 @@ int main() {
               << "players=22 fixed_hz=60 samples=" << kSamples
               << " calls_per_sample=" << kCallsPerSample << '\n';
     printMeasurement("neutral_no_player_commands", neutral);
+    printMeasurement("one_player_commanded", sparse);
     printMeasurement("all_22_players_commanded", commanded);
-    std::cout << "note=separate scenarios from identical initial state; wall-clock only; no allocation attribution; compare on the same machine/build configuration\n";
+    std::cout << "note=three separate scenarios from identical initial state; sparse workload commands player 1 only; wall-clock only; no allocation attribution; compare on the same machine/build configuration\n";
     return 0;
 }
