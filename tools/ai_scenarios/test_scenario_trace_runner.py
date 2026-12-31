@@ -38,6 +38,38 @@ class ScenarioRunnerTests(unittest.TestCase):
         self.assertTrue(any("duplicates exclusive PRESS" in error for error in errors))
         self.assertTrue(any("rejected command" in error for error in errors))
 
+    def test_press_assignment_is_unique_per_team_and_frame_not_for_entire_match(self):
+        data = fixture()
+        data["events"] = [
+            {"frame_index": 1, "team_id": 0, "intent": "PRESS", "target_entity_id": 9},
+            {"frame_index": 1, "team_id": 1, "intent": "PRESS", "target_entity_id": 9},
+            {"frame_index": 2, "team_id": 0, "intent": "PRESS", "target_entity_id": 9},
+        ]
+        self.assertEqual(validate_scenario(data), [])
+
+    def test_press_assignment_rejects_duplicate_within_same_team_and_frame(self):
+        data = fixture()
+        data["events"] = [
+            {"frame_index": 3, "team_id": 0, "intent": "PRESS", "target_entity_id": 9},
+            {"frame_index": 3, "team_id": 0, "intent": "PRESS", "target_entity_id": 9},
+        ]
+        self.assertTrue(any("duplicates exclusive PRESS" in error for error in validate_scenario(data)))
+
+    def test_invalid_frame_on_press_reports_error_without_crashing(self):
+        data = fixture()
+        data["events"] = [
+            {"frame_index": [], "team_id": 0, "intent": "PRESS", "target_entity_id": 9},
+        ]
+        errors = validate_scenario(data)
+        self.assertTrue(any("frame_index must be a non-negative integer" in error for error in errors))
+
+    def test_press_assignment_rejects_invalid_team_id(self):
+        data = fixture()
+        data["events"] = [
+            {"frame_index": 3, "team_id": 2, "intent": "PRESS", "target_entity_id": 9},
+        ]
+        self.assertTrue(any("invalid team_id" in error for error in validate_scenario(data)))
+
     def test_human_actor_ownership_and_active_teammates(self):
         data = fixture("human_controlled_actor")
         data["events"][0].update(actor_control="human", command_source="ai")
