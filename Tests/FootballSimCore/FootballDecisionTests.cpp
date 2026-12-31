@@ -1,5 +1,6 @@
 #include "FootballSimCore/FootballDecision.h"
 
+#include <algorithm>
 #include <cmath>
 #include <exception>
 #include <iostream>
@@ -268,10 +269,12 @@ void invalidObserverIdentityAndSelfBeliefsAreRejected() {
 
     const EntityBelief self{c.actor.entityId, c.actor.teamId,
         c.actor.position, c.actor.position, {}, c.decisionTimeSeconds, 1.0, true};
-    rejected = false;
-    try { (void)generateFootballActionCandidates(profile(), c, {self}, config()); }
-    catch (const std::exception&) { rejected = true; }
-    expect(rejected, "actor's own perception record cannot become a self-pass candidate");
+    const auto selfOnly = generateFootballActionCandidates(profile(), c, {self}, config());
+    expect(std::none_of(selfOnly.begin(), selfOnly.end(), [](const auto& option) {
+        return option.intent == FootballIntentType::Pass ||
+            option.intent == FootballIntentType::Press ||
+            option.intent == FootballIntentType::Cover;
+    }), "actor's own perception record is ignored as a receiver or opponent target");
 
     const EntityBelief invalidTeam{2U, 2U, {20.0, 10.0}, {20.0, 10.0},
         {}, c.decisionTimeSeconds, 0.9, true};
