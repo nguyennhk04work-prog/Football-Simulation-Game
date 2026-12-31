@@ -54,6 +54,23 @@ class RenderEvidenceMatrixTests(unittest.TestCase):
             "unsupported schema version" in error for error in validate(data)
         ))
 
+    def test_rejects_malformed_json_shapes_without_raising(self):
+        self.assertEqual(validate([]), ["manifest root must be an object"])
+
+        data = build()
+        data["families"][0]["evidence"][0]["status"] = ["REVIEWED"]
+        self.assertTrue(any("invalid status" in error for error in validate(data)))
+
+        data = build()
+        data["families"][0]["family"] = ["SEASON_CORE"]
+        self.assertTrue(any("family and edition must be strings" in error
+                            for error in validate(data)))
+
+        data = build()
+        data["families"][0]["evidence"][0]["size"] = ["portrait"]
+        self.assertTrue(any("incomplete or duplicate size set" in error
+                            for error in validate(data)))
+
     def test_reviewed_requires_artifact_hash_and_disposition(self):
         data = build()
         item = data["families"][0]["evidence"][0]
