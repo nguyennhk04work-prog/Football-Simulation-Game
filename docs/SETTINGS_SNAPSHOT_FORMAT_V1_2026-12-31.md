@@ -32,7 +32,10 @@ Type tags:
 ## Import contract
 
 Import is transactional: parse and validate every record before changing any
-registry value. A malformed, duplicate, unknown, wrong-scope, wrong-type or
+registry value. Import is rejected with `SnapshotPendingChanges` if the target
+scope has staged edits; callers must explicitly apply or cancel those edits
+before restoring a snapshot. This prevents a later `apply()` from silently
+overwriting values that were just imported. A malformed, duplicate, unknown, wrong-scope, wrong-type or
 non-finite value rejects the entire snapshot. Existing values remain unchanged
 on failure. Keys omitted from a valid snapshot retain their current values;
 this supports partial scoped snapshots without silently resetting unrelated

@@ -294,7 +294,13 @@ SettingsStatus SettingsRegistry::importSnapshot(
         parsedValues.emplace(std::move(key), std::move(value));
     }
 
-    // All records have passed validation. Commit only after complete parsing.
+    // Do not mix a snapshot restore with staged edits in the same scope.
+    // The caller must explicitly apply or cancel those edits before importing,
+    // otherwise a later apply could silently overwrite the restored values.
+    if (hasPendingChanges(scope)) return SettingsStatus::SnapshotPendingChanges;
+
+    // All records have passed validation and the scope has no staged edits.
+    // Commit only after complete parsing.
     for (auto& [key, value] : parsedValues) {
         entries_.find(key)->second.currentValue = std::move(value);
     }

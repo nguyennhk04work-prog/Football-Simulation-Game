@@ -167,6 +167,32 @@ void snapshotImportIsAtomicAndRejectsMalformedRecords() {
            "snapshot scope mismatch is rejected");
 }
 
+void snapshotImportRejectsWhenScopeHasPendingChanges() {
+    auto registry = makeRegistry();
+    const std::string snapshot =
+        "PLSETTINGS\t1\t0\n"
+        "b\t646973706c61792e66756c6c73637265656e\t0\n";
+
+    (void)registry.stage(SettingsScope::Global, "display.fullscreen", true);
+    expect(registry.importSnapshot(SettingsScope::Global, snapshot) ==
+           SettingsStatus::SnapshotPendingChanges,
+           "snapshot import is rejected while its scope has staged edits");
+    const auto current = registry.read(SettingsScope::Global, "display.fullscreen");
+    expect(current.has_value() && std::get<bool>(*current),
+           "rejected import leaves the applied value unchanged");
+    expect(registry.hasPendingChanges(SettingsScope::Global),
+           "rejected import preserves staged edits");
+
+    expect(registry.cancel(SettingsScope::Global) == SettingsStatus::Cancelled,
+           "caller can explicitly cancel staged edits");
+    expect(registry.importSnapshot(SettingsScope::Global, snapshot) ==
+           SettingsStatus::Applied,
+           "snapshot imports after pending edits are explicitly resolved");
+    const auto restored = registry.read(SettingsScope::Global, "display.fullscreen");
+    expect(restored.has_value() && !std::get<bool>(*restored),
+           "resolved import publishes the snapshot value");
+}
+
 void snapshotImportRejectsDuplicateAndUnknownKeys() {
     auto registry = makeRegistry();
     const std::string key = "646973706c61792e66756c6c73637265656e";
@@ -192,6 +218,7 @@ int main() {
     invalidDefinitionsAreRejected();
     snapshotsRoundTripDeterministicallyByScope();
     snapshotImportIsAtomicAndRejectsMalformedRecords();
+    snapshotImportRejectsWhenScopeHasPendingChanges();
     snapshotImportRejectsDuplicateAndUnknownKeys();
     if (failures != 0) {
         std::cerr << failures << " settings registry assertion(s) failed\n";
