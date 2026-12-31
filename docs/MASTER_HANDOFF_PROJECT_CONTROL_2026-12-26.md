@@ -10260,3 +10260,16 @@ After §319 was committed to main at f4d0cd425ed9335fdc3af7157819402b12b8bbfa an
 - C++ Simulation Core run `52897304165`: GCC, Clang and MSVC all completed successfully.
 - Card Seasons Artwork Validation run `52897384330`: artwork-validator completed successfully.
 - This closes the PR #339 post-merge CI evidence gap previously marked NOT_VERIFIED in §373.2. It does not change the limits of the benchmark evidence: no scoped allocation attribution or production performance claim is established.
+
+
+## 377. Cross-game feature normalization — single Pitch's Legends action model (2026-12-31)
+
+- Project owner clarified that parity is not limited to mapping the same existing actions to controller and keyboard. FC 27, eFootball 2027 and FC Online expose different control features/mechanics (examples raised: Player Lock, Power Shot and FC Online's Z-key “giật Z” behavior); importing these as separate, device-specific capabilities would fragment the game and risk imbalance.
+- Architecture now explicitly separates **gameplay capability** from **input invocation**. A key/button/gesture selects a canonical action; it must not alter the action's gameplay rules or balance.
+- Added cross-game normalization classifications: equivalent capability, variant of canonical capability, distinct capability, and reference-only/excluded.
+- Added illustrative treatment for Player Lock, Power Shot, FC Online Z-key action and eFootball command variants. These are proposals for investigation, not approvals to implement those features. The exact Z-key behavior must be source-backed/observed before assigning its semantic action.
+- Required Gate C/E deliverables now include a source-backed feature inventory and mapping table from reference feature to one canonical Pitch's Legends Action ID, adoption disposition, rationale, both device invocation paths and competitive rule.
+- All adopted features must use one shared gameplay resolver and shared balance parameters (preconditions, wind-up, recovery, costs, accuracy, cooldown, cancellation and counterplay). No separate controller/keyboard gameplay implementations.
+- A feature that cannot be invoked equivalently on both devices must either receive a semantics-equivalent invocation or be excluded from all competitive play. Device-specific shortcuts cannot change action strength, timing, cadence or success probability.
+- Gate C and Gate E remain BLOCKED pending the normalization inventory, canonical action specifications, parity matrix and paired tests. This is a design clarification; it does not claim these artifacts or gameplay features are implemented.
+- Architecture update commit: `c317eeb643acfc53ebe571273e7dcdd61b695083`; PR #342 requires latest-head validation before merge.
