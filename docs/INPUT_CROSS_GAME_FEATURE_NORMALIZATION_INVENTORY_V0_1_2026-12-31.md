@@ -82,10 +82,14 @@ Acceptance requires deterministic paired-test coverage plus independent football
 - No numeric wind-up, recovery, stamina, accuracy, cooldown or gesture thresholds are approved here.
 - No ranked/competitive eligibility is approved.
 
+### Gate B implementation boundary (2026-12-31)
+
+The portable binding record currently stores one primary control and one optional modifier. It is therefore sufficient for basic press/hold/double-tap metadata and two-control chords, but it cannot encode an ordered multi-control/directional sequence. The C++ validator now returns `UnsupportedGesture` for `DirectionSequence`, and lookup ignores such bindings. Do not serialize or ship a direction-sequence profile as valid until a versioned sequence representation (ordered controls, device semantics, timing/timeout policy, cancellation and prefix arbitration) plus deterministic recognizer tests exist. This is an explicit safe limitation, not a completed sequence feature. The current code is a binding metadata/resolution slice; it is not yet a full input event recognizer.
+
 ## 7. Gate impact
 
 - Gate A evidence inventory: **partial** — several official sources captured, FC Online Z remains secondary/unverified.
-- Gate B binding/conflict model: **initial implementation exists**, but gesture recognition/timing and paired semantic action tests remain absent.
+- Gate B binding/conflict model: **partial implementation only**. Device-neutral action binding and contextual collision checks exist. `DirectionSequence` is explicitly rejected until the model can store an ordered sequence; this prevents a one-control placeholder from being treated as executable. Hold/double-tap timing recognition, sequence recognition, input buffering/cancellation and paired semantic action tests remain absent.
 - Gate C controller/keyboard profiles: **blocked** pending verified feature mapping and invocation parity.
 - Gate D session integration: **blocked** pending canonical action contracts and command adapter review.
 - Gate E usability/fairness: **blocked** pending matched tasks, paired tests and independent review.
