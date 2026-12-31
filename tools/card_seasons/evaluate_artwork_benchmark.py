@@ -52,9 +52,11 @@ def validate_dataset(data: Any) -> list[str]:
         digest = sample.get("sourceImageSha256")
         if not isinstance(digest, str) or not SHA256_RE.fullmatch(digest):
             errors.append(f"{prefix}.sourceImageSha256 must be 64 lowercase hexadecimal characters")
-        for field in ("sourcePageUrl", "sourceLicense"):
-            if not isinstance(sample.get(field), str) or not sample[field].strip():
-                errors.append(f"{prefix}.{field} must be a non-empty string")
+        source_page_url = sample.get("sourcePageUrl")
+        if not isinstance(source_page_url, str) or not source_page_url.startswith("https://"):
+            errors.append(f"{prefix}.sourcePageUrl must be an HTTPS URL")
+        if not isinstance(sample.get("sourceLicense"), str) or not sample["sourceLicense"].strip():
+            errors.append(f"{prefix}.sourceLicense must be a non-empty string")
 
         for field in ("subjectMatch", "momentMatch", "rankerHardReject", "adjudicated"):
             if type(sample.get(field)) is not bool:
@@ -81,10 +83,10 @@ def validate_dataset(data: Any) -> list[str]:
             errors.append(f"{prefix}.reviewSeconds must be finite and >= 0")
 
         mode = sample.get("compositionMode")
-        if mode not in COMPOSITION_MODES:
+        if not isinstance(mode, str) or mode not in COMPOSITION_MODES:
             errors.append(f"{prefix}.compositionMode must be isolated_cutout or contextual_group")
         severity = sample.get("maskEdgeDefectSeverity")
-        if severity not in EDGE_SEVERITIES:
+        if not isinstance(severity, str) or severity not in EDGE_SEVERITIES:
             errors.append(f"{prefix}.maskEdgeDefectSeverity is invalid")
         elif mode == "isolated_cutout" and severity == "not_applicable":
             errors.append(f"{prefix}.maskEdgeDefectSeverity is required for isolated_cutout")
