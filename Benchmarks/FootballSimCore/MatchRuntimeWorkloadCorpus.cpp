@@ -7,6 +7,7 @@
 #include <iomanip>
 #include <iostream>
 #include <stdexcept>
+#include <utility>
 #include <string_view>
 #include <vector>
 
@@ -164,6 +165,14 @@ Measurement measure(
         initial, config.fixedStepSeconds, commands, config);
     if (resultChecksum(preflightA) != resultChecksum(preflightB)) {
         throw std::runtime_error("workload fixture failed deterministic preflight");
+    }
+    auto reversedCommands = commands;
+    std::reverse(reversedCommands.begin(), reversedCommands.end());
+    const auto reorderedPreflight = advanceMatch(
+        initial, config.fixedStepSeconds, reversedCommands, config);
+    if (resultChecksum(preflightA) != resultChecksum(reorderedPreflight)) {
+        throw std::runtime_error(
+            "workload fixture output depends on caller command ordering");
     }
 
     Measurement measurement{};
