@@ -10359,3 +10359,70 @@ This checkpoint records work initiated across all nine workstreams in the same e
 - Percentages remain unchanged pending acceptance evidence: 01 AI 45%; 02 Simulation 55%; 03 Character 28%; 04 Season Card 32%; 05 Integration 20%; 06 Tactical 55%; 07 Experience 48%; 08 Artwork 43%; 09 Input 32%; arithmetic mean 40%.
 - This cycle's accepted implementation delta is confined to AI review-record validation hardening and regression coverage. The other eight streams were audited for current PR/CI/review state; that audit is not counted as implementation progress.
 - UE 5.9 remains HOLD; Career Mode remains DEFERRED.
+
+
+## 380. Synchronized nine-stream implementation cycle — 2026-12-31 afternoon
+
+This section records code/test deltas made in one cycle across the workstreams. All new PRs are drafts/open pending independent review. A CI result is attributed only to the exact head SHA reported below; queued/in-progress/no-run states are not treated as passes.
+
+### 380.1 Concrete changes and references
+1. **AI & Difficulty — PR #346**
+   - Added regression coverage for duplicate phase IDs, overlapping/out-of-order inclusive frame ranges, invalid ISO calendar dates and boolean evidence-reference placeholders.
+   - Hardened the review validator to enforce these constraints; adjusted its own test discovery/import setup.
+   - Exact head `e1a8e8120d7158947ab14447ca8c2424de729bc7`; Workstream Acceptance Utilities and Card Seasons Artwork Validation both PASS (runs `52934902244`, `52934902247`).
+   - Remains review-record validation only; no live simulator-generated traces or football-domain adjudication have been delivered.
+
+2. **Simulation Core & Performance — PR #349**
+   - Added a benchmark preflight that reverses the supplied player-command vector and rejects fixtures whose authoritative output checksum changes with caller command ordering.
+   - Exact head `f706b0d724930c76d33bdd382d26db521f5d7fcf`; C++ Simulation Core run `52935431782` was QUEUED at checkpoint; Artwork Validation run `52935431790` was IN_PROGRESS. No new CI pass is claimed for this delta.
+   - Allocation attribution and representative full-match workload remain unimplemented.
+
+3. **Character Visual Production — PR #348**
+   - Hardened whole-candidate topology validation against boolean values masquerading as schema version or connected-component integer metrics; added regression tests.
+   - CI exposed that the shared acceptance workflow attempted to import the review-record test module on branches that do not yet contain its source module. Added a conditional test-module skip for those branches; the review-record suite remains active on PR #346 where its module is present.
+   - Latest head `9e8b0e38bdbbfb3964340ffd5ff164bcac5976e9`; latest CI result was not yet available at checkpoint.
+   - Candidate remains three disconnected patches; no connected anatomical topology or production mesh is claimed.
+
+4. **Season Card Design — PR #356**
+   - Added an opt-in `--require-complete` evidence gate requiring all 72 family/edition/size slots to be REVIEWED or REJECTED, with 72 distinct render paths and 72 distinct raster digests.
+   - Default matrix generation remains NOT_REVIEWED and unchanged in intent; gate does not create renders or replace visual review.
+   - Added tests for incomplete slots and reused render artifacts. Latest head `9b4432efce2dd1859ad65c2a3f206710c730ca6f`; Workstream Acceptance Utilities was QUEUED and Artwork Validation IN_PROGRESS at checkpoint.
+   - The 72 actual PNGs have not been produced; stream percentage remains unchanged.
+
+5. **Project Integration — PR #358**
+   - Added portable coordinate adapter round-trip tests across signed/large coordinates, multiple origins and positive scales.
+   - Exact head `1ec13c3d3783aefd1cf87123868a38a887d47b08`; no exact-head CI run available at checkpoint.
+   - This is numerical coverage of the existing portable adapter, not cross-adapter parity. Gate B remains NOT_RUN/OPEN; no Unreal adapter is enabled while UE 5.9 is HOLD.
+
+6. **Tactical System Design — PR #355**
+   - Added a deterministic two-actor integration scenario: each explicitly selected actor receives an existing legal Press candidate and executes through MatchRuntime; the other 20 players receive no synthesized movement; no ball action is invented.
+   - Corrected the test to assert movement toward each actor's target independent of whether the target lies to the left or right.
+   - Exact head `006b8ae58534afb375b00f645f5110822a014c45`; C++ Simulation Core and Artwork Validation both PASS (runs `52934926563`, `52934926493`).
+   - This proves multi-actor command execution only, not coordinated press/cover, opponent response or team-level tactical quality.
+
+7. **Game Experience & Player Controls — PR #359**
+   - Added a SettingsRegistry regression test proving a Global snapshot import does not publish a pending Profile edit or alter an already-applied Match setting.
+   - Exact head `6bbbf68abe0abeb2bac276219de52a578f881c55`; C++ Simulation Core was IN_PROGRESS at checkpoint; Artwork Validation PASS (run `52935401561`).
+   - This strengthens in-memory scope isolation only; durable storage, identity, atomic replacement and crash recovery remain unimplemented and P0 policy remains unapproved.
+
+8. **Artwork Discovery & Player Card Automation — PR #357**
+   - Source image SHA-256 metadata now requires exactly 64 lowercase hexadecimal characters; regression tests reject uppercase, non-hex, truncated and boolean placeholder values.
+   - Exact head `7e90abd16ec8b24f909cabf5e0514e6448c1967c`; Artwork Validation run `52935126772` PASS.
+   - This proves canonical digest syntax only, not identity, image rights, discovery precision or visual quality.
+
+9. **Input Control & Accessibility — PR #342**
+   - Added regression tests rejecting invalid device/action enum values, unknown context bits and exact duplicate physical-to-semantic mappings; duplicate entries must not resolve by vector order.
+   - Exact head `13ac0965ad48c257ed1a676c4f89ee77f14b8725`; no exact-head C++ workflow run was returned at checkpoint. Do not claim CI acceptance yet.
+   - Hold/double-tap recognition, ordered sequences, device profiles, session adapter and usability/fairness validation remain incomplete.
+
+### 380.2 Merge/review/acceptance controls
+- New draft PRs: #355 Tactical, #356 Season Card, #357 Artwork Discovery, #358 Integration, #359 Experience/Settings. All remain open and unmerged.
+- Existing PRs #342, #346, #348, #349 remain open and unmerged. PR #346 exact-head CI passed; PR #355 exact-head CI passed; PR #357 Artwork Validation passed. PR #349, #356, #358, #359 were pending/no-run at this checkpoint; PR #348 required rerun after workflow/test-scope correction.
+- No independent review is claimed for any of these changes.
+- PR #342 and #346 mergeability/conflict state still requires refresh; do not merge solely on self-authored CI.
+- No local C++/Python test execution is claimed; evidence here is from GitHub Actions only.
+
+### 380.3 Progress percentages — unchanged
+01 AI 45%; 02 Simulation 55%; 03 Character 28%; 04 Season Card 32%; 05 Integration 20%; 06 Tactical 55%; 07 Experience 48%; 08 Artwork 43%; 09 Input 32%. Arithmetic mean remains 40%.
+- New tests and validators improve quality gates but do not satisfy their respective product-level acceptance milestones. Therefore no percentage is increased.
+- UE 5.9 remains HOLD; Career Mode remains DEFERRED.
