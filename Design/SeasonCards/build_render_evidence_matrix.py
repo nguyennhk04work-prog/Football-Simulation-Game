@@ -10,6 +10,7 @@ import hashlib
 import json
 import re
 import struct
+import zlib
 from pathlib import Path
 from typing import Any
 
@@ -31,6 +32,135 @@ SHA256_PATTERN = re.compile(r"^[0-9a-f]{64}$")
 PNG_SIGNATURE = b"\x89PNG\r\n\x1a\n"
 EVIDENCE_REQUIRED_STATUSES = {"REVIEWED", "REJECTED"}
 
+
+
+def _validate_png_structure(data: bytes) -> list[str]:
+    """Validate PNG chunk framing, CRCs and the compressed image stream."""
+    errors: list[str] = []
+    if len(data) < 8 or data[:8] != PNG_SIGNATURE:
+        return ["invalid PNG signature"]
+
+    offset = 8
+    chunk_index = 0
+    seen_ihdr = False
+    seen_plte = False
+    seen_idat = False
+    idat_ended = False
+    seen_iend = False
+    idat_parts: list[bytes] = []
+    width = height = bit_depth = color_type = interlace = 0
+
+    while offset < len(data):
+        if offset + 12 > len(data):
+            errors.append("truncated PNG chunk header or CRC")
+            break
+        length = struct.unpack(">I", data[offset:offset + 4])[0]
+        chunk_type = data[offset + 4:offset + 8]
+        chunk_end = offset + 12 + length
+        if chunk_end > len(data):
+            errors.append("truncated PNG chunk payload")
+            break
+        payload = data[offset + 8:offset + 8 + length]
+        stored_crc = struct.unpack(">I", data[offset + 8 + length:chunk_end])[0]
+        actual_crc = zlib.crc32(chunk_type + payload) & 0xFFFFFFFF
+        if stored_crc != actual_crc:
+            errors.append(f"PNG {chunk_type.decode('ascii', errors='replace')} chunk CRC mismatch")
+            break
+        if any(value < 65 or value > 122 or 90 < value < 97 for value in chunk_type):
+            errors.append("PNG chunk type contains invalid characters")
+            break
+        if chunk_index == 0 and chunk_type != b"IHDR":
+            errors.append("PNG IHDR must be the first chunk")
+            break
+        if chunk_type == b"IHDR":
+            if seen_ihdr or chunk_index != 0 or length != 13:
+                errors.append("PNG must contain one 13-byte leading IHDR")
+                break
+            width, height, bit_depth, color_type, compression, filtering, interlace = struct.unpack(
+                ">IIBBBBB", payload
+            )
+            if width == 0 or height == 0:
+                errors.append("PNG width and height must be positive")
+                break
+            if width > 0x7FFFFFFF or height > 0x7FFFFFFF:
+                errors.append("PNG dimensions exceed the specification limit")
+                break
+            valid_depths = {
+                0: {1, 2, 4, 8, 16},
+                2: {8, 16},
+                3: {1, 2, 4, 8},
+                4: {8, 16},
+                6: {8, 16},
+            }
+            if color_type not in valid_depths or bit_depth not in valid_depths[color_type]:
+                errors.append("PNG IHDR has an invalid color type or bit depth")
+                break
+            if compression != 0 or filtering != 0 or interlace not in (0, 1):
+                errors.append("PNG IHDR uses an unsupported compression, filter or interlace method")
+                break
+            seen_ihdr = True
+        elif not seen_ihdr:
+            errors.append("PNG data appears before IHDR")
+            break
+        elif chunk_type == b"PLTE":
+            if seen_plte or seen_idat or length == 0 or length > 768 or length % 3 != 0:
+                errors.append("PNG PLTE chunk is duplicated, misplaced or malformed")
+                break
+            if color_type in (0, 4):
+                errors.append("PNG grayscale image must not contain PLTE")
+                break
+            seen_plte = True
+        elif chunk_type == b"IDAT":
+            if idat_ended:
+                errors.append("PNG IDAT chunks must be consecutive")
+                break
+            if color_type == 3 and not seen_plte:
+                errors.append("indexed PNG must contain PLTE before IDAT")
+                break
+            seen_idat = True
+            idat_parts.append(payload)
+        elif chunk_type == b"IEND":
+            if length != 0 or not seen_idat:
+                errors.append("PNG IEND is malformed or precedes IDAT")
+                break
+            seen_iend = True
+            offset = chunk_end
+            if offset != len(data):
+                errors.append("PNG contains trailing data after IEND")
+            break
+        else:
+            if seen_idat:
+                idat_ended = True
+            # Unknown critical chunks (uppercase first byte) cannot be decoded safely.
+            if 65 <= chunk_type[0] <= 90:
+                errors.append(f"PNG contains unknown critical chunk {chunk_type.decode('ascii', errors='replace')}")
+                break
+        if chunk_type != b"IDAT" and seen_idat:
+            idat_ended = True
+        offset = chunk_end
+        chunk_index += 1
+
+    if not errors and (not seen_ihdr or not seen_idat or not seen_iend):
+        errors.append("PNG is missing IHDR, IDAT or IEND")
+    if errors:
+        return errors
+
+    try:
+        decompressed = zlib.decompress(b"".join(idat_parts))
+    except zlib.error:
+        return ["PNG IDAT stream is not valid zlib-compressed data"]
+    if not decompressed:
+        return ["PNG IDAT stream is empty"]
+
+    if interlace == 0:
+        channels = {0: 1, 2: 3, 3: 1, 4: 2, 6: 4}[color_type]
+        row_bytes = (width * channels * bit_depth + 7) // 8
+        expected_size = height * (row_bytes + 1)
+        if len(decompressed) != expected_size:
+            return ["PNG decompressed scanline size does not match IHDR dimensions"]
+        if any(decompressed[row * (row_bytes + 1)] > 4 for row in range(height)):
+            return ["PNG scanline uses an invalid filter method"]
+    return []
 
 def build() -> dict[str, Any]:
     return {
@@ -107,16 +237,8 @@ def _validate_render_evidence(
     raster_bytes = candidate.read_bytes()
     # Evidence slots are specifically PNG review renders. A file extension or
     # matching hash alone must not allow arbitrary text/SVG data to pass as raster.
-    if (
-        len(raster_bytes) < 24
-        or raster_bytes[:8] != PNG_SIGNATURE
-        or raster_bytes[12:16] != b"IHDR"
-    ):
-        errors.append(f"{key}/{size}: raster evidence must have a valid PNG signature and IHDR header")
-    else:
-        width, height = struct.unpack(">II", raster_bytes[16:24])
-        if width == 0 or height == 0:
-            errors.append(f"{key}/{size}: PNG width and height must be positive")
+    for png_error in _validate_png_structure(raster_bytes):
+        errors.append(f"{key}/{size}: {png_error}")
 
     if isinstance(digest, str) and SHA256_PATTERN.fullmatch(digest):
         actual = hashlib.sha256(raster_bytes).hexdigest()
