@@ -25,6 +25,7 @@ struct TacticalDecisionSelection {
 [[nodiscard]] TacticalDecisionSelection selectTacticalDecisionCandidate(
     const TacticalCommandResolution& resolution,
     const FootballDecisionContext& context,
+    std::uint64_t currentTick,
     const std::vector<FootballActionCandidate>& candidates
 );
 
