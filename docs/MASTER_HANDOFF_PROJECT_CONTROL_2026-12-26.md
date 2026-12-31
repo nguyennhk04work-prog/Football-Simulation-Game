@@ -9940,3 +9940,39 @@ After §319 was committed to main at f4d0cd425ed9335fdc3af7157819402b12b8bbfa an
 - No hidden AI omniscience, arbitrary stat boosts, rubber-banding, uncalibrated gameplay defaults, OVR binding or difficulty values.
 - Career mode remains DEFERRED. Unreal Engine 5.9 remains HOLD.
 - Missing ≠ Null ≠ Unknown ≠ Zero; corrections preserve lineage and historical snapshots.
+
+
+## 365. Artwork benchmark — source-photo byte integrity and decoding gate (2026-12-31)
+
+### 365.1 Merged implementation and validation
+
+- **PR #333** — merged at `b31fbbe1764cc9f774c62b37c857575f440eb269`. Adds `tools/card_seasons/verify_artwork_benchmark_assets.py` and focused tests. Each benchmark sample must resolve a relative POSIX `sourceImagePath` inside an explicit, separately managed asset root. The verifier rejects absolute/parent-traversal paths, symbolic-link components, missing/non-regular files, SHA-256 mismatches, unsupported formats and images that cannot be fully decoded. Accepted static formats are JPEG, PNG and WebP.
+- Exact-head Card Seasons Artwork Validation run `52888233690` passed. The artwork test suite ran 144 tests, including all 9 new source-asset integrity tests.
+- Post-merge Card Seasons Artwork Validation run `52888340873` was in progress at the time this section was written; do not infer its result from exact-head CI.
+
+### 365.2 Scope and limitations
+
+- The verifier binds the declared source-image hash to the actual bytes in the local asset bundle and confirms full image decoding. It does not authenticate player identity, match/moment, source-page authenticity, license rights, or human approval.
+- Source photographs and reviewer personal data must remain outside the repository in a controlled/private asset bundle. Do not commit copyrighted or restricted photographs or reviewer identity data to Git.
+- The metadata/review evaluator and asset verifier are separate gates. A successful asset-integrity report is not an adjudicated benchmark result, ranking-quality measurement, rights clearance or production approval.
+- No real-photo benchmark dataset has yet been assembled and adjudicated. Synthetic fixtures remain unit-test evidence only; no discovery precision/recall, real mask-edge quality or reviewer-throughput claim is made.
+
+### 365.3 Eight workstreams — continuation gates
+
+1. **Football AI & Difficulty:** produce genuine paired traces from simulator-controlled AI-vs-AI and human-controlled scenarios, then obtain football-domain decision-quality review. Eight difficulty levels remain framework-only.
+2. **Simulation Core & Performance:** attribute allocations and expensive operations in representative 22-player workloads; keep microbenchmarks diagnostic and avoid full-match FPS extrapolation.
+3. **Character Visual Production:** continue connected anatomical topology and deformation review; no facial scan exists and no production topology acceptance is claimed.
+4. **Season Card Design:** produce the 72 actual per-size PNG renders across the approved season/edition matrix and obtain independent identity, event, rights and visual review.
+5. **Project Integration:** continue portable adapter and Gate B preparation without touching Unreal Engine 5.9; Gate B remains NOT_RUN and UE remains HOLD.
+6. **Tactical System Design:** broaden controlled legal-command execution coverage and validate multi-phase behavior without uncalibrated tactical-weight changes.
+7. **Game Experience & Player Controls:** implement durable persistence, profile identity, migration and recovery with atomic-write and failure-recovery evidence.
+8. **Artwork Discovery & Player Card Automation:** after source-byte integrity, assemble the private real-photo dataset with provenance, independent per-sample reviews and adjudication; measure ranking and review quality; then validate the full approved-source-to-crop-to-mask-to-composition-to-rendition-to-card-render pipeline.
+
+### 365.4 Global controls
+
+- Exact-head and post-merge CI remain separate evidence; record each independently.
+- No source hash, URL, license label, validator pass or candidate status alone proves identity, historical moment, legal permission or production suitability.
+- No automatic artwork approval or production thresholds are introduced.
+- Career mode remains DEFERRED. Unreal Engine 5.9 remains HOLD.
+- No gameplay defaults, AI difficulty values, OVR binding, physics or tactical weights change without controlled calibration evidence and required approval.
+- Missing ≠ Null ≠ Unknown ≠ Zero; corrections preserve lineage and historical snapshots.
