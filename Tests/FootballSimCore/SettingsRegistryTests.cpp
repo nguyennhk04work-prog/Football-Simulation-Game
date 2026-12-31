@@ -218,7 +218,8 @@ int main() {
     invalidDefinitionsAreRejected();
     snapshotsRoundTripDeterministicallyByScope();
     snapshotImportIsAtomicAndRejectsMalformedRecords();
-    snapshotImportRejectsWhenScopeHasPendingChanges();\n    snapshotImportRejectsDuplicateAndUnknownKeys();
+    snapshotImportRejectsWhenScopeHasPendingChanges();
+    snapshotImportRejectsDuplicateAndUnknownKeys();
     if (failures != 0) {
         std::cerr << failures << " settings registry assertion(s) failed\n";
         return 1;
