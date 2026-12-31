@@ -5,6 +5,14 @@ from facial_loop_topology_candidate import build_candidate, validate
 
 
 class FacialLoopCandidateTests(unittest.TestCase):
+    def test_malformed_candidate_roots_return_errors_without_crashing(self):
+        for malformed in (None, [], "candidate"):
+            with self.subTest(malformed=malformed):
+                self.assertEqual(
+                    validate(malformed),
+                    ["candidate root must be an object"],
+                )
+
     def test_candidate_is_deterministic_and_held(self):
         first, second = build_candidate(), build_candidate()
         self.assertEqual(first, second)
