@@ -333,21 +333,34 @@ def main() -> None:
     )
     args = parser.parse_args()
 
+    if args.require_complete:
+        if not args.output.is_file():
+            parser.error(
+                "complete render gate requires an existing review matrix; "
+                "generate it first, then populate the 72 evidence records"
+            )
+        try:
+            candidate = json.loads(args.output.read_text(encoding="utf-8"))
+        except (OSError, json.JSONDecodeError) as exc:
+            parser.error(f"cannot read existing review matrix: {exc}")
+        errors = validate(candidate, args.output.parent, require_complete=True)
+        if errors:
+            raise SystemExit("\n".join(errors))
+        print("Season Card complete evidence gate passed: 72 distinct reviewed/rejected PNGs")
+        return
+
     candidate = build()
-    errors = validate(candidate, args.output.parent, require_complete=args.require_complete)
+    errors = validate(candidate, args.output.parent)
     if errors:
         raise SystemExit("\n".join(errors))
     args.output.write_text(
         json.dumps(candidate, indent=2) + "\n",
         encoding="utf-8",
     )
-    if args.require_complete:
-        print("Season Card complete evidence gate passed: 72 distinct reviewed/rejected PNGs")
-    else:
-        print(
-            "Season Card review matrix generated: 18 family-editions × "
-            "4 evidence sizes; all NOT_REVIEWED"
-        )
+    print(
+        "Season Card review matrix generated: 18 family-editions × "
+        "4 evidence sizes; all NOT_REVIEWED"
+    )
 
 
 if __name__ == "__main__":
