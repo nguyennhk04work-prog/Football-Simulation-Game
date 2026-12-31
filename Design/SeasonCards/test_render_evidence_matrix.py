@@ -198,6 +198,25 @@ class RenderEvidenceMatrixTests(unittest.TestCase):
         data["families"][0]["evidence"][-1]["size"] = "portrait"
         self.assertTrue(any("incomplete or duplicate size set" in error for error in validate(data)))
 
+    def test_complete_gate_rejects_unreviewed_matrix(self):
+        errors = validate(build(), require_complete=True)
+        self.assertTrue(any("requires 72 reviewed/rejected slots, got 0" in error
+                            for error in errors))
+
+    def test_complete_gate_rejects_reused_render_artifacts(self):
+        data = build()
+        for row in data["families"]:
+            for item in row["evidence"]:
+                item.update({
+                    "status": "REVIEWED",
+                    "render_path": "same.png",
+                    "sha256": "a" * 64,
+                    "reviewer_disposition": "PASS",
+                })
+        errors = validate(data, require_complete=True)
+        self.assertTrue(any("render path is reused" in error for error in errors))
+        self.assertTrue(any("raster digest is reused" in error for error in errors))
+
 
 if __name__ == "__main__":
     unittest.main()
