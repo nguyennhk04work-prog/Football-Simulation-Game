@@ -226,10 +226,36 @@ void invalidFramePlanInputsAreRejected() {
     }
     expect(rejectedBacklogOverflow, "accumulated render backlog overflow is rejected");
 }
+
+void coordinateRoundTripPreservesSignedAxesAcrossScalesAndOrigins() {
+    const Vec3 positions[] = {
+        {-120.5, 0.0, 3.25}, {0.0, -47.125, -1.0},
+        {250000.0, -175000.0, 0.0}
+    };
+    const Vec3 origins[] = {
+        {0.0, 0.0, 0.0}, {-5250.0, 3400.0, 125.0},
+        {1.0e6, -1.0e6, 500.0}
+    };
+    const double scales[] = {100.0, 1.0, 0.01};
+    for (const double scale : scales) {
+        for (const auto& origin : origins) {
+            const PresentationCoordinateConfig config{scale, origin};
+            for (const auto& position : positions) {
+                const auto restored = fromEnginePosition(
+                    toEnginePosition(position, config), config);
+                near(restored.x, position.x, 1e-8, "signed X round-trips");
+                near(restored.y, position.y, 1e-8, "signed Y round-trips");
+                near(restored.z, position.z, 1e-8, "signed Z round-trips");
+            }
+        }
+    }
+}
+
 }  // namespace
 
 int main() {
     coordinateMappingRoundTripsPositionAndVelocity();
+    coordinateRoundTripPreservesSignedAxesAcrossScalesAndOrigins();
     approvedUnrealConventionUsesExactlyOneHundredCentimetersPerCoreMeter();
     coordinateMappingRejectsInvalidInputs();
     commandEnvelopePreservesTickIdentityAndOwnership();
