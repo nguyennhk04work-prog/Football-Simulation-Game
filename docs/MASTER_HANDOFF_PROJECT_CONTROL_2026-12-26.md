@@ -10136,3 +10136,42 @@ After §319 was committed to main at f4d0cd425ed9335fdc3af7157819402b12b8bbfa an
 - Keep exact-head CI and post-merge CI as separate gates. Recheck repository workflow history/merge-commit checks before treating this integration as fully verified.
 - All eight workstreams remain active; this PR closes only the staged-edit overwrite hazard in workstream 7. Durable persistence, profile identity, migration and failure recovery remain open.
 - Unreal Engine 5.9 remains HOLD; Career mode remains DEFERRED. No uncalibrated gameplay defaults, AI difficulty values, OVR bindings, physics or tactical weights are changed.
+
+
+## 371. Settings Snapshot staged-edit conflict guard — post-merge CI verified (2026-12-31)
+
+- Merge commit: `fb233ee812a6b59ce73d4a5ab97246d3299a9c23` (PR #337).
+- Post-merge C++ Simulation Core run `52894046238`: GCC, Clang and MSVC jobs all completed successfully.
+- Post-merge Card Seasons Artwork Validation run `52894046305`: artwork-validator completed successfully. A subsequent validation run `52894106269` also completed successfully.
+- This closes the previously recorded post-merge CI verification gap for PR #337. It does not extend the implementation scope: settings persistence, profile identity, migration, atomic save and recovery remain open.
+
+## 372. PR #339 — cross-compiler benchmark verification (2026-12-31)
+
+### 372.1 Exact-head validation
+
+- PR: https://github.com/nguyennhk04work-prog/Football-Simulation-Game/pull/339
+- Exact head: `542b0b6b77d5c7efaee1eb7fba49e04db0f3b369`.
+- C++ Simulation Core run `52895432581`: GCC job `163757338686`, Clang job `163757339046`, and MSVC job `163757339019` all completed successfully. All three executed MatchRuntime and layered diagnostic benchmarks; CTest passed 39/39 on each compiler.
+- Artwork Validation run `52895432579`, job `163757338422`: completed successfully.
+- The MatchRuntime benchmark checksum was `63700.0` on GCC, Clang and MSVC, establishing deterministic output parity for this fixture.
+
+### 372.2 Observed allocation results
+
+| Metric | GCC | Clang | MSVC |
+|---|---:|---:|---:|
+| Zero-substep setup allocations/call | 8 | 8 | 8 |
+| One-substep total allocations/call | 14 | 14 | 15 |
+| Estimated incremental allocations/call | 6 | 6 | 7 |
+| Setup bytes/call | 21,736 | 21,736 | 21,814 |
+| Total bytes/call | 22,504 | 22,504 | 22,622 |
+| Estimated incremental bytes/call | 768 | 768 | 808 |
+
+- The one-allocation difference and byte differences are recorded as toolchain/runtime observations, not assumed correctness defects. Cross-compiler allocation counts are not required to be identical; the benchmark's global scalar/array new shim does not cover aligned allocation.
+- Layered benchmark outputs also show toolchain-specific allocation byte sizes and one MSVC-only allocation in the WorldStep fixture. Reused-workspace CCD cases report zero allocations on all three toolchains, while convenience CCD cases allocate. These are diagnostic observations, not full-match performance conclusions.
+- Timing values are runner-specific and must not be ranked across these CI environments. No full-match FPS or production performance claim is made.
+
+### 372.3 Disposition
+
+- PR #339 remains OPEN and NOT MERGED. No review submissions or inline review threads were present at the latest check.
+- The CI evidence validates build, benchmark execution and the current test suite; it does not provide scoped allocation attribution by runtime subsystem or cover aligned allocations.
+- Continue with a separate, scoped attribution design before claiming that allocation hotspots have been identified. Do not change simulation behavior or optimize based solely on these aggregate microbenchmarks.
