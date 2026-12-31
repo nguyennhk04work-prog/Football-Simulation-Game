@@ -82,6 +82,37 @@ class ScenarioRunnerTests(unittest.TestCase):
         first, second = fixture(), fixture("human_controlled_actor")
         self.assertEqual(validate_pair(first, second), [])
 
+    def test_first_divergence_reports_earliest_event_and_changed_fields(self):
+        from scenario_trace_runner import first_divergence
+        first, second = fixture(), fixture("human_controlled_actor")
+        first["events"] = [
+            {"frame_index": 2, "actor_id": 4, "intent": "SUPPORT", "score": 0.6},
+            {"frame_index": 3, "actor_id": 4, "intent": "PASS"},
+        ]
+        second["events"] = [
+            {"frame_index": 2, "actor_id": 4, "intent": "COVER", "score": 0.6},
+            {"frame_index": 3, "actor_id": 4, "intent": "PASS"},
+        ]
+        divergence = first_divergence(first, second)
+        self.assertEqual(divergence["event_index"], 0)
+        self.assertEqual(divergence["frame_index_first"], 2)
+        self.assertEqual(divergence["actor_id_first"], 4)
+        self.assertEqual(divergence["differing_fields"], ["intent"])
+
+    def test_first_divergence_reports_event_count_difference(self):
+        from scenario_trace_runner import first_divergence
+        first, second = fixture(), fixture("human_controlled_actor")
+        first["events"] = [{"frame_index": 1, "intent": "SUPPORT"}]
+        second["events"] = []
+        divergence = first_divergence(first, second)
+        self.assertEqual(divergence["event_index"], 0)
+        self.assertEqual(divergence["reason"], "event_count_differs")
+
+    def test_first_divergence_is_none_for_identical_events(self):
+        from scenario_trace_runner import first_divergence
+        first, second = fixture(), fixture("human_controlled_actor")
+        self.assertIsNone(first_divergence(first, second))
+
     def test_frame_indices_must_not_regress(self):
         data = fixture()
         data["events"] = [
