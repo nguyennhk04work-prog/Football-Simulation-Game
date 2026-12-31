@@ -10274,3 +10274,24 @@ Median ns/substep, in the order neutral / one-player / all-22:
 - Simulation Core & Performance progress remains 55%. This is an evidence milestone for the workload harness, not completion of runtime profiling or allocation attribution.
 - Overall nine-workstream progress remains 40%; no percentage is raised solely for a CI/benchmark harness milestone.
 - Continue with scoped allocation attribution and more representative runtime workloads. Preserve the current no-overclaim boundary.
+
+
+## 376. PR #349 — workload fixture validation hardening and complete exact-head CI (2026-12-31)
+
+### 376.1 Fixture integrity hardening
+- PR #349 head: `1344bf6982ff462445a1c5b6113e24dd64fd3c23` on `workload/match-runtime-sparse-commanded-fixture`.
+- The workload fixture validator now requires the exact roster IDs 1..22, unique IDs, and the expected 11-player team split.
+- Every player command must reference an in-range roster player and each commanded player may appear only once.
+- Added validator self-checks proving rejection of duplicate roster IDs, out-of-range roster IDs, incorrect team assignment, duplicate commands and unknown-player commands, while accepting the valid baseline fixture.
+
+### 376.2 Exact-head CI
+- C++ Simulation Core run `52928380584`: GCC job `163864908723`, Clang job `163864908809`, and MSVC job `163864908463` all completed successfully.
+- Each compiler job completed its relevant configure/build, workload benchmark and test steps successfully.
+- Artwork Validation run `52928380617`, job `163864908392`: PASS; all listed artwork validation, season-card board, face candidate, schema and unit-test steps completed successfully.
+- This closes the previously pending MSVC and Artwork checks for this exact PR head. It does not replace independent code review or merge approval.
+
+### 376.3 Disposition and limitations
+- PR #349 remains OPEN and unmerged; no independent review/approval is claimed.
+- Workload corpus remains diagnostic. It does not add player-player collision response, tactical AI, football rules, finite pitch boundaries or full-match orchestration.
+- No allocation attribution, representative full-match profile, performance gate or production performance claim is established.
+- Simulation Core & Performance remains 55%; overall nine-workstream tracking average remains 40%. CI completion alone does not justify a workstream percentage increase.
