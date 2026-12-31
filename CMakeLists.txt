@@ -485,3 +485,14 @@ target_compile_options(tactical_command_runtime_integration_tests PRIVATE
 add_test(NAME tactical_command_runtime_integration_tests
     COMMAND tactical_command_runtime_integration_tests)
 
+
+# Device-neutral semantic input bindings and contextual conflict validation.
+add_executable(input_binding_tests
+    Tests/FootballSimCore/InputBindingTests.cpp
+)
+target_link_libraries(input_binding_tests PRIVATE football_sim_core)
+target_compile_options(input_binding_tests PRIVATE
+    $<$<CXX_COMPILER_ID:GNU,Clang>:-Wall;-Wextra;-Wpedantic;-Werror>
+    $<$<CXX_COMPILER_ID:MSVC>:/W4;/WX>
+)
+add_test(NAME input_binding_tests COMMAND input_binding_tests)
