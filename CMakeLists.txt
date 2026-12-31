@@ -33,6 +33,7 @@ add_library(football_sim_core
     Source/FootballSimCore/src/TacticalCommand.cpp
     Source/FootballSimCore/src/ReplayPlaybackController.cpp
     Source/FootballSimCore/src/SettingsRegistry.cpp
+    Source/FootballSimCore/src/InputBinding.cpp
     Source/FootballSimCore/src/TacticalDecisionAdapter.cpp
 )
 target_include_directories(football_sim_core PUBLIC
