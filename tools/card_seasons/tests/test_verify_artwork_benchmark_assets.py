@@ -190,6 +190,10 @@ class ArtworkBenchmarkAssetTests(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, "reviewerIds must match"):
             VERIFIER.verify_dataset_assets(data, self.root)
 
+    def test_rejects_non_object_sample_without_attribute_error(self):
+        with self.assertRaisesRegex(ValueError, "sample must be an object"):
+            VERIFIER.verify_sample_asset(self.root, ["not", "a", "sample"])
+
     def test_rejects_noncanonical_sha256_values(self):
         invalid_hashes = ["A" * 64, "g" * 64, "0" * 63, True]
         for value in invalid_hashes:
