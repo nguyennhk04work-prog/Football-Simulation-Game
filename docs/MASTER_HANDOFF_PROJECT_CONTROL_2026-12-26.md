@@ -34,6 +34,7 @@
 | Supporting allocation attribution plan | #350 | perf/scoped-allocation-attribution-plan | a0fb4fcd16d733894ff9f824f3ccbaf7ee3248dc | main (3a1ec43a5713a0aeb89dc88f080b89b1239ef7cf) | No | true | Artwork 52929088331 PASS |
 
 - Live mergeability hints: true for #343, #344, #345, #347, #349, #350, #355, #356, #357, #359, #360, #361, #362; false for #342, #346, #348, #358. Mergeability is not approval.
+- **Branch divergence vs main (live compare):** #342/#343/#344/#345/#346/#347/#348/#349/#362 are behind by 51 commits; #350 by 48; #355/#356/#357/#358/#361 by 44; #359 by 43; #360 by 29. All are reported `diverged` by compare (branch has its own commits and main has advanced). This is not itself proof of a merge conflict; use live PR mergeability and inspect overlapping files. Do not bulk-rebase stacked/shared-file branches.
 - All 17 PRs have 0 review submissions and 0 inline review threads. No independent review. No PR merged.
 - Open acceptance issues: #351 (72 actual Season Card PNGs/provenance/rights/blind review), #352 (Gate B portable parity), #353 (tactical coordination/opponent response), #354 (rights-cleared real-player benchmark/dual review). All four remain OPEN.
 - Dependency stacks: #349 → #347; #361 → #356; #362 → #342. **#361 is stale against its parent:** it still targets #356 SHA `5493dc8c9c0e133d3bada2d8bc6422edaf891322`, while #356 current head is `26bdaf38d0f14561c8034d1281a3889b9e581730`; update/rebase #361 onto current #356 before integration. #362 remains based on current #342 head. #346/#348 share `tools/ai_scenarios/test_domain_review_record.py`; #348/#356 share that test and `.github/workflows/workstream-acceptance.yml`. Their shared-test import guard was aligned in Cycle 16. Do not merge a child ahead of its parent; reconcile shared files before integration.
@@ -69,7 +70,7 @@
 3. Reconcile #346/#348/#356 shared AI test and workflow files before integration; verify combined test discovery. Update/rebase #361 from its stale #356 parent SHA onto #356 current head `26bdaf38d0f14561c8034d1281a3889b9e581730`.
 4. Get independent review submissions for all 17 PRs; no reviewer identities were supplied and none were invented/requested.
 5. Continue real product evidence: simulator traces, representative performance/allocation measurements, connected character reference, 72 real renders, second adapter, tactical coordination, P0 settings decision, rights-cleared artwork benchmark, gesture/device integration.
-6. Keep all HOLD gates and unresolved owner decisions intact.
+6. Keep all HOLD gates and unresolved owner decisions intact. Plan controlled branch synchronization against main: first resolve #346/#348/#356 shared-file integration, then update stacked #361/#349/#362 only after parent heads are stable; do not bulk-rebase.
 
 
 ### C. Cycle 13 nine-stream inventory and findings
