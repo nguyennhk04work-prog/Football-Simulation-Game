@@ -81,7 +81,6 @@ std::vector<FootballActionCandidate> generateFootballActionCandidates(
     std::set<std::uint64_t> observedEntityIds;
     for (const auto& belief : beliefs) {
         if (belief.entityId == 0U || belief.teamId > 1U ||
-            belief.entityId == context.actor.entityId ||
             !observedEntityIds.insert(belief.entityId).second ||
             !belief.lastObservedPosition.isFinite() ||
             !belief.estimatedPosition.isFinite() || !belief.estimatedVelocity.isFinite() ||
