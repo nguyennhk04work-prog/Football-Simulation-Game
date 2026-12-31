@@ -210,9 +210,9 @@ class RenderEvidenceMatrixTests(unittest.TestCase):
     def test_rejects_trailing_bytes_after_png_idat_zlib_stream(self):
         data = build()
         header = struct.pack(">IIBBBBB", 1, 1, 8, 6, 0, 0, 0)
-        pixels = b"\\x00" + bytes((10, 20, 30, 255))
+        pixels = b"\x00" + bytes((10, 20, 30, 255))
         png = (
-            b"\\x89PNG\\r\\n\\x1a\\n"
+            b"\x89PNG\r\n\x1a\n"
             + png_chunk(b"IHDR", header)
             + png_chunk(b"IDAT", zlib.compress(pixels) + b"trailing")
             + png_chunk(b"IEND", b"")
@@ -237,10 +237,10 @@ class RenderEvidenceMatrixTests(unittest.TestCase):
         header = struct.pack(">IIBBBBB", 1, 1, 1, 3, 0, 0, 0)
         palette = bytes((255, 0, 0, 0, 255, 0, 0, 0, 255))
         png = (
-            b"\\x89PNG\\r\\n\\x1a\\n"
+            b"\x89PNG\r\n\x1a\n"
             + png_chunk(b"IHDR", header)
             + png_chunk(b"PLTE", palette)
-            + png_chunk(b"IDAT", zlib.compress(b"\\x00\\x00"))
+            + png_chunk(b"IDAT", zlib.compress(b"\x00\x00"))
             + png_chunk(b"IEND", b"")
         )
         with tempfile.TemporaryDirectory() as temporary:
