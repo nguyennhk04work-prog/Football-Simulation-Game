@@ -1,0 +1,136 @@
+# Project Working Protocol — Nine Workstreams
+
+Status: ACTIVE
+Scope: Pitch's Legends / Football Simulation Game
+Owner: Project Control & Game Director
+Last updated: 2026-12-31
+
+## 1. Mandatory read-before-work rule
+
+At the start of EVERY work session, before proposing or making changes:
+
+1. Read this protocol in full.
+2. Read the latest `docs/MASTER_HANDOFF_PROJECT_CONTROL_2026-12-26.md` from the default branch.
+3. Inspect the current state of all nine workstream PRs, their head commits, review submissions/threads, changed files, CI runs and linked issues.
+4. Inspect relevant source, tests, acceptance criteria and dependencies for every workstream being touched.
+5. Reconcile the handoff against live GitHub state. GitHub is authoritative for current branch/PR/CI state; the handoff is the continuity record, not a substitute for live verification.
+
+Do not rely solely on conversational memory, an earlier report, stale SHAs or assumed workflow results. If a source cannot be accessed, state that limitation and do not imply it was checked.
+
+## 2. Nine workstreams — all remain in scope
+
+1. AI & Difficulty
+2. Simulation Core & Performance
+3. Character Visual Production
+4. Season Card Design
+5. Project Integration
+6. Tactical System Design
+7. Game Experience & Player Controls
+8. Artwork Discovery & Player Card Automation
+9. Input Control & Accessibility
+
+A workstream is not considered reviewed merely because its PR title or progress percentage was read. Review its implementation, open issues/backlog, acceptance gates, tests, dependencies, unresolved decisions and product-level gaps.
+
+## 3. Portfolio-wide review before selecting work
+
+For EACH of the nine streams, inspect all applicable layers:
+
+- Product requirements and football-domain correctness.
+- Architecture, module boundaries and ownership.
+- Functional completeness and edge cases.
+- Data contracts, provenance, identity, null/unknown semantics and migration implications.
+- Cross-workstream integration and dependency risks.
+- Tests: meaningful assertions, negative cases, regression coverage and test quality.
+- CI: correct workflow, exact head SHA, job conclusion and relevant logs.
+- UX, accessibility, fairness and player-facing consequences.
+- Performance, determinism, reproducibility and observability where applicable.
+- Acceptance evidence, production readiness and outstanding blockers.
+
+Look for multiple independent issues and opportunities. Do not stop after finding the first defect. Do not manufacture findings to meet a quota: record "no substantiated issue found" when appropriate and explain what was actually inspected.
+
+## 4. Work inventory and parallel execution
+
+Maintain a per-stream work inventory with:
+- Finding / deliverable.
+- Evidence and affected files.
+- Severity and player/project impact.
+- Dependencies and whether it can proceed independently.
+- Proposed implementation and acceptance test.
+- Status: READY, IN_PROGRESS, BLOCKED, NEEDS_OWNER_DECISION, or ACCEPTED.
+- PR/issue/commit and exact verification evidence.
+
+Group work by dependency. Execute independent changes across multiple streams in the same cycle where safe. A blocker in one stream is not a reason to leave its other independent tasks untouched. Do not serialize the whole portfolio around whichever issue was noticed first.
+
+Parallelism must not create conflicting writes to the same branch/file, weaken review, or sacrifice correctness. Use isolated branches/PRs for independent changes and coordinate shared-file changes deliberately.
+
+## 5. Definition of done and evidence discipline
+
+Distinguish explicitly between:
+1. Proposed / designed.
+2. Implemented in code or content.
+3. Locally or remotely tested.
+4. Relevant CI passed on the exact current head SHA.
+5. Integrated / merged.
+6. Independently reviewed.
+7. Product acceptance demonstrated with representative evidence.
+
+A test addition is not automatically a product milestone. A validator pass is not visual/artistic acceptance. A schema or adapter unit test is not end-to-end integration. A microbenchmark is not full-match performance. A serialized trace validator is not live simulator AI validation.
+
+Never claim tests were run unless a tool result confirms them. Never apply an old CI result to a newer commit. Record workflow name, run ID, job result and exact SHA. If a relevant workflow did not run or its status is unavailable, say NOT RUN / UNKNOWN.
+
+Do not merge self-authored PRs solely because CI passes. Verify review policy, independent review, unresolved threads, branch protection and mergeability before proposing or performing a merge. Never claim a PR is merged unless GitHub confirms it.
+
+## 6. Scope, decisions and project invariants
+
+- Do not invent product requirements, player facts, calibration data, performance claims or acceptance evidence.
+- Preserve Missing, Null, Unknown and Zero as distinct states.
+- Corrections must preserve source lineage and history.
+- Candidate content is not canonical until accepted through the project process.
+- Simulation attributes and skills influence outcomes; they do not guarantee success.
+- Do not invent OVR/G10 weights, runtime bindings, DDA or numeric difficulty presets without approved evidence.
+- Tactical AI emits legal commands; MatchRuntime validates and executes them. Presentation/Input must not mutate Simulation directly.
+- MatchRuntime remains stateless fixed-step with exactly 22 players (11 per side); do not fabricate substitutions or injuries.
+- UE 5.9 remains HOLD until explicitly resumed by the owner. Career Mode remains DEFERRED.
+- Do not claim production-ready character art, topology or animation from blockouts or validator-only evidence.
+- Respect all previously approved decisions and explicit owner gates. When a decision is required, isolate the exact decision and its consequences; do not silently choose.
+
+## 7. Progress percentages
+
+Keep the baseline unchanged unless a meaningful acceptance milestone is achieved. Percentages measure workstream/product completion, not activity, number of commits, tests, issues or PRs.
+
+For every percentage change, record:
+- Previous and new percentage.
+- Specific acceptance milestone achieved.
+- Evidence (merged commit, exact-head CI, independent review, product test/demo or accepted artifact as applicable).
+- Remaining work and why the change is proportionate.
+
+If code or tests improve confidence but do not satisfy a product milestone, report the improvement without raising the percentage. Do not average away a blocked critical path.
+
+## 8. Required cycle output
+
+At the end of each work cycle, update the Master Handoff with:
+- Timestamp and cycle identifier.
+- All nine streams: what was inspected, changed, verified and not verified.
+- Findings by stream, including independent work items not selected and why.
+- PR/issue/branch/head SHA and current review/merge status.
+- Exact-head CI evidence and any missing relevant workflows.
+- Blockers, owner decisions and cross-stream dependencies.
+- Progress percentages, with evidence for every change or an explicit "unchanged".
+- Next actionable tasks for each stream.
+
+The user-facing report must separate:
+A. Work actually completed this cycle.
+B. Work reviewed but not changed, with reasons.
+C. Work blocked / awaiting owner decision.
+D. Verification and evidence limitations.
+E. Current progress.
+
+Never present a plan, promise, checklist, or newly added test as completed implementation.
+
+## 9. Accountability rule
+
+The user should not need to repeatedly remind Project Control to continue the other workstreams. At each new session, resume from the live GitHub state and the Master Handoff, then proactively advance all independent READY tasks across the portfolio.
+
+If the cycle only produces changes in one stream, explicitly explain why no safe, evidence-backed change was made in each other stream. Do not disguise a single-stream code change as nine-stream progress.
+
+The governing principle is: demonstrate that the project is materially closer to an accepted product after each cycle. Activity and apologies are not deliverables.
