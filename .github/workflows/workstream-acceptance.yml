@@ -33,7 +33,7 @@ jobs:
         run: |
           if [ -d tools/ai_scenarios ]; then
             cd tools/ai_scenarios
-            PYTHONPATH=. python -m unittest -v
+            PYTHONPATH=. python -m unittest discover -s . -t . -p 'test_*.py' -v
           else
             echo "AI scenario utilities not included in this change; skip."
           fi
