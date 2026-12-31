@@ -36,25 +36,25 @@ MatchState makeInitialState() {
     return state;
 }
 
-MatchPlayerCommand makeCommand(const std::uint64_t playerId) {
+MatchPlayerCommand makeCommand(const MatchPlayerState& player) {
     MatchPlayerCommand command{};
-    command.playerId = playerId;
-    const double direction = (playerId % 2U == 1U) ? 1.0 : -1.0;
+    command.playerId = player.id;
+    const double direction = (player.id % 2U == 1U) ? 1.0 : -1.0;
     command.movement.requestedAcceleration = {
-        direction * 1.5, (playerId <= 11U) ? 0.2 : -0.2
+        direction * 1.5, (player.teamId == 0U) ? 0.2 : -0.2
     };
     return command;
 }
 
-std::vector<MatchPlayerCommand> makeSparseCommand() {
-    return {makeCommand(1U)};
+std::vector<MatchPlayerCommand> makeSparseCommand(const MatchState& state) {
+    return {makeCommand(state.players.front())};
 }
 
-std::vector<MatchPlayerCommand> makeFullRosterCommands() {
+std::vector<MatchPlayerCommand> makeFullRosterCommands(const MatchState& state) {
     std::vector<MatchPlayerCommand> commands;
-    commands.reserve(22U);
-    for (std::uint64_t i = 1U; i <= 22U; ++i) {
-        commands.push_back(makeCommand(i));
+    commands.reserve(state.players.size());
+    for (const auto& player : state.players) {
+        commands.push_back(makeCommand(player));
     }
     return commands;
 }
@@ -74,29 +74,29 @@ bool validFixture(
     const MatchState& initial,
     const std::vector<MatchPlayerCommand>& commands) {
     if (initial.players.size() != 22U) return false;
-    std::array<bool, 23U> rosterIdsSeen{};
+    std::vector<std::uint64_t> rosterIds;
+    rosterIds.reserve(initial.players.size());
     std::size_t teamCounts[2]{};
     for (const auto& player : initial.players) {
-        if (player.id == 0U || player.id > 22U ||
-            player.teamId > 1U || rosterIdsSeen[player.id]) {
+        if (player.id == 0U || player.id == initial.ball.id ||
+            player.teamId > 1U ||
+            std::find(rosterIds.begin(), rosterIds.end(), player.id) != rosterIds.end()) {
             return false;
         }
-        const auto expectedTeam = static_cast<std::uint8_t>(
-            (player.id - 1U) / 11U);
-        if (player.teamId != expectedTeam) return false;
-        rosterIdsSeen[player.id] = true;
+        rosterIds.push_back(player.id);
         ++teamCounts[player.teamId];
     }
     if (teamCounts[0] != 11U || teamCounts[1] != 11U) return false;
 
-    std::array<bool, 23U> commandIdsSeen{};
+    std::vector<std::uint64_t> commandIds;
+    commandIds.reserve(commands.size());
     for (const auto& command : commands) {
-        if (command.playerId == 0U || command.playerId > 22U ||
-            commandIdsSeen[command.playerId] ||
-            !rosterIdsSeen[command.playerId]) {
+        if (command.playerId == 0U || command.playerId == initial.ball.id ||
+            std::find(commandIds.begin(), commandIds.end(), command.playerId) != commandIds.end() ||
+            std::find(rosterIds.begin(), rosterIds.end(), command.playerId) == rosterIds.end()) {
             return false;
         }
-        commandIdsSeen[command.playerId] = true;
+        commandIds.push_back(command.playerId);
     }
     return true;
 }
@@ -110,21 +110,28 @@ void validateFixtureGuards() {
 
     auto duplicateRosterId = valid;
     duplicateRosterId.players[1U].id = duplicateRosterId.players[0U].id;
-    auto outOfRangeRosterId = valid;
-    outOfRangeRosterId.players[0U].id = 23U;
     auto wrongTeamAssignment = valid;
     wrongTeamAssignment.players[0U].teamId = 1U;
 
+    auto arbitraryStableIds = valid;
+    for (std::size_t index = 0U; index < arbitraryStableIds.players.size(); ++index) {
+        arbitraryStableIds.players[index].id = 1000U + (index * 17U);
+        arbitraryStableIds.players[index].teamId = static_cast<std::uint8_t>(
+            1U - (index / 11U));
+    }
+
     if (validFixture(duplicateRosterId, noCommands) ||
-        validFixture(outOfRangeRosterId, noCommands) ||
-        validFixture(wrongTeamAssignment, noCommands)) {
-        throw std::runtime_error("invalid roster fixture passed validation");
+        validFixture(wrongTeamAssignment, noCommands) ||
+        !validFixture(arbitraryStableIds, {})) {
+        throw std::runtime_error("invalid roster fixture passed validation or arbitrary stable IDs were rejected");
     }
 
     const std::vector<MatchPlayerCommand> duplicateCommands{
-        makeCommand(1U), makeCommand(1U)};
+        makeCommand(valid.players[0U]), makeCommand(valid.players[0U])};
+    MatchPlayerState unknownPlayer = valid.players[0U];
+    unknownPlayer.id = 5000U;
     const std::vector<MatchPlayerCommand> unknownPlayerCommand{
-        makeCommand(23U)};
+        makeCommand(unknownPlayer)};
     if (validFixture(valid, duplicateCommands) ||
         validFixture(valid, unknownPlayerCommand)) {
         throw std::runtime_error("invalid command fixture passed validation");
@@ -234,8 +241,8 @@ int main() {
     validateFixtureGuards();
     const MatchState initial = makeInitialState();
     const std::vector<MatchPlayerCommand> noCommands;
-    const auto sparseCommand = makeSparseCommand();
-    const auto fullRosterCommands = makeFullRosterCommands();
+    const auto sparseCommand = makeSparseCommand(initial);
+    const auto fullRosterCommands = makeFullRosterCommands(initial);
 
     if (!validFixture(initial, noCommands) ||
         !validFixture(initial, sparseCommand) ||
