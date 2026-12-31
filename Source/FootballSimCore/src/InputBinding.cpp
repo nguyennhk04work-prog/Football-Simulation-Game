@@ -170,10 +170,12 @@ std::optional<InputBinding> findInputBinding(
             !contextsOverlap(other.contextMask, contextBit)) {
             continue;
         }
-        const bool distinctChord = other.gesture == InputGesture::Chord &&
+        const bool distinctChordForDifferentActions =
+            other.action != match->action &&
+            other.gesture == InputGesture::Chord &&
             match->gesture == InputGesture::Chord &&
             other.modifierControl != match->modifierControl;
-        if (distinctChord) continue;
+        if (distinctChordForDifferentActions) continue;
         if (other.action != match->action ||
             other.modifierControl != match->modifierControl ||
             other.gesture != match->gesture) {
