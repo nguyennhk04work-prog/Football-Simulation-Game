@@ -73,28 +73,61 @@ bool validFixture(
     const MatchState& initial,
     const std::vector<MatchPlayerCommand>& commands) {
     if (initial.players.size() != 22U) return false;
+    std::array<bool, 23U> rosterIdsSeen{};
     std::size_t teamCounts[2]{};
     for (const auto& player : initial.players) {
-        if (player.id == 0U || player.teamId > 1U) return false;
+        if (player.id == 0U || player.id > 22U ||
+            player.teamId > 1U || rosterIdsSeen[player.id]) {
+            return false;
+        }
+        const auto expectedTeam = static_cast<std::uint8_t>(
+            (player.id - 1U) / 11U);
+        if (player.teamId != expectedTeam) return false;
+        rosterIdsSeen[player.id] = true;
         ++teamCounts[player.teamId];
     }
     if (teamCounts[0] != 11U || teamCounts[1] != 11U) return false;
 
-    std::vector<std::uint64_t> seen;
-    seen.reserve(commands.size());
+    std::array<bool, 23U> commandIdsSeen{};
     for (const auto& command : commands) {
-        const auto player = std::find_if(
-            initial.players.begin(), initial.players.end(),
-            [&command](const MatchPlayerState& candidate) {
-                return candidate.id == command.playerId;
-            });
-        if (command.playerId == 0U || player == initial.players.end() ||
-            std::find(seen.begin(), seen.end(), command.playerId) != seen.end()) {
+        if (command.playerId == 0U || command.playerId > 22U ||
+            commandIdsSeen[command.playerId] ||
+            !rosterIdsSeen[command.playerId]) {
             return false;
         }
-        seen.push_back(command.playerId);
+        commandIdsSeen[command.playerId] = true;
     }
     return true;
+}
+
+void validateFixtureGuards() {
+    const auto valid = makeInitialState();
+    const std::vector<MatchPlayerCommand> noCommands;
+    if (!validFixture(valid, noCommands)) {
+        throw std::runtime_error("valid baseline fixture was rejected");
+    }
+
+    auto duplicateRosterId = valid;
+    duplicateRosterId.players[1U].id = duplicateRosterId.players[0U].id;
+    auto outOfRangeRosterId = valid;
+    outOfRangeRosterId.players[0U].id = 23U;
+    auto wrongTeamAssignment = valid;
+    wrongTeamAssignment.players[0U].teamId = 1U;
+
+    if (validFixture(duplicateRosterId, noCommands) ||
+        validFixture(outOfRangeRosterId, noCommands) ||
+        validFixture(wrongTeamAssignment, noCommands)) {
+        throw std::runtime_error("invalid roster fixture passed validation");
+    }
+
+    const std::vector<MatchPlayerCommand> duplicateCommands{
+        makeCommand(1U), makeCommand(1U)};
+    const std::vector<MatchPlayerCommand> unknownPlayerCommand{
+        makeCommand(23U)};
+    if (validFixture(valid, duplicateCommands) ||
+        validFixture(valid, unknownPlayerCommand)) {
+        throw std::runtime_error("invalid command fixture passed validation");
+    }
 }
 
 double resultChecksum(const MatchAdvanceResult& result) {
@@ -189,6 +222,7 @@ int main() {
     using namespace footballsim;
     static_assert(kP95Index < kSamples);
 
+    validateFixtureGuards();
     const MatchState initial = makeInitialState();
     const std::vector<MatchPlayerCommand> noCommands;
     const auto sparseCommand = makeSparseCommand();
