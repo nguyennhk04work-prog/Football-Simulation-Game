@@ -89,7 +89,7 @@ class RenderEvidenceMatrixTests(unittest.TestCase):
                 "reviewer_disposition": "PASS",
             })
             errors = validate(data, root)
-        self.assertTrue(any("valid PNG signature and IHDR header" in error for error in errors))
+        self.assertTrue(any("invalid PNG signature" in error for error in errors))
 
     def test_reviewed_rejects_zero_dimension_png_header(self):
         data = build()
