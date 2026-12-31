@@ -65,10 +65,20 @@ def _count_connected_components(regions: dict[str, Any]) -> int:
     """Count connected components across the complete multi-region candidate."""
     adjacency: dict[tuple[str, int], set[tuple[str, int]]] = {}
     for name, patch in regions.items():
+        # Malformed geometry is reported by _validate_patch. The topology
+        # summary must remain total over untrusted candidate data and must not
+        # turn a useful validation error into a TypeError.
+        if not isinstance(patch, dict):
+            continue
         vertices = patch.get("vertices", [])
+        if not isinstance(vertices, list):
+            continue
+        quads = patch.get("quads", [])
         for index in range(len(vertices)):
             adjacency[(name, index)] = set()
-        for face in patch.get("quads", []):
+        if not isinstance(quads, list):
+            continue
+        for face in quads:
             if not isinstance(face, list) or len(face) != 4:
                 continue
             if any(not isinstance(index, int) or isinstance(index, bool)
