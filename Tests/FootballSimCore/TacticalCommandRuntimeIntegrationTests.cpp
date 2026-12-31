@@ -15,7 +15,7 @@ int failures = 0;
 void expect(bool condition, const char* message) {
     if (!condition) {
         ++failures;
-        std::cerr << "FAIL: " << message << '\\n';
+        std::cerr << "FAIL: " << message << '\n';
     }
 }
 
@@ -135,9 +135,9 @@ int main() {
     resolvedPressCandidateExecutesThroughMatchRuntime();
     expiredResolutionCannotReachRuntimeAsACommand();
     if (failures != 0) {
-        std::cerr << failures << " tactical runtime integration assertion(s) failed\\n";
+        std::cerr << failures << " tactical runtime integration assertion(s) failed\n";
         return 1;
     }
-    std::cout << "Tactical runtime integration tests: all tests passed\\n";
+    std::cout << "Tactical runtime integration tests: all tests passed\n";
     return 0;
 }
