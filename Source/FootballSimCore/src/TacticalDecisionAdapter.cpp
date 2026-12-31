@@ -69,6 +69,7 @@ bool preferredIntent(
 TacticalDecisionSelection selectTacticalDecisionCandidate(
     const TacticalCommandResolution& resolution,
     const FootballDecisionContext& context,
+    const std::uint64_t currentTick,
     const std::vector<FootballActionCandidate>& candidates) {
     if (resolution.teamId != context.actor.teamId ||
         resolution.teamId > 1U || context.actor.entityId == 0U ||
@@ -78,6 +79,8 @@ TacticalDecisionSelection selectTacticalDecisionCandidate(
         resolution.requestId == 0U ||
         resolution.sequence == 0U ||
         resolution.expiresAtTick <= resolution.issuedAtTick ||
+        resolution.issuedAtTick > currentTick ||
+        resolution.expiresAtTick <= currentTick ||
         !context.actor.position.isFinite() ||
         !context.attackDirection.isFinite() ||
         context.attackDirection.length() <= 1e-12) {
