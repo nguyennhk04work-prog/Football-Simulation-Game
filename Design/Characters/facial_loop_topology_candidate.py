@@ -211,7 +211,9 @@ def _validate_patch(name: str, patch: dict[str, Any]) -> list[str]:
     return errors
 
 
-def validate(data: dict[str, Any]) -> list[str]:
+def validate(data: Any) -> list[str]:
+    if not isinstance(data, dict):
+        return ["candidate root must be an object"]
     errors: list[str] = []
     schema_version = data.get("schema_version")
     if not isinstance(schema_version, int) or isinstance(schema_version, bool) or schema_version != 1:
