@@ -26,10 +26,19 @@ bool validIntent(const FootballIntentType intent) noexcept {
 
 bool validCandidate(const FootballActionCandidate& candidate) noexcept {
     return validIntent(candidate.intent) && candidate.targetPosition.isFinite() &&
+        std::isfinite(candidate.sourceConfidence) &&
+        candidate.sourceConfidence >= 0.0 && candidate.sourceConfidence <= 1.0 &&
         std::isfinite(candidate.score) && candidate.score >= 0.0 &&
         candidate.score <= 1.0 &&
         std::isfinite(candidate.interceptionRisk) &&
-        candidate.interceptionRisk >= 0.0 && candidate.interceptionRisk <= 1.0;
+        candidate.interceptionRisk >= 0.0 && candidate.interceptionRisk <= 1.0 &&
+        std::isfinite(candidate.targetBeliefAgeSeconds) &&
+        candidate.targetBeliefAgeSeconds >= 0.0;
+}
+
+bool validIssuer(const TacticalCommandIssuer issuer) noexcept {
+    return issuer == TacticalCommandIssuer::ManagerAutomation ||
+        issuer == TacticalCommandIssuer::HumanManager;
 }
 
 bool preferredIntent(
@@ -62,7 +71,8 @@ TacticalDecisionSelection selectTacticalDecisionCandidate(
     const FootballDecisionContext& context,
     const std::vector<FootballActionCandidate>& candidates) {
     if (resolution.teamId != context.actor.teamId ||
-        resolution.teamId > 1U ||
+        resolution.teamId > 1U || context.actor.entityId == 0U ||
+        !validIssuer(resolution.issuer) ||
         tacticalCommandChannel(resolution.command) != resolution.channel ||
         resolution.channel == TacticalCommandChannel::Count ||
         resolution.requestId == 0U ||
