@@ -9976,3 +9976,41 @@ After §319 was committed to main at f4d0cd425ed9335fdc3af7157819402b12b8bbfa an
 - Career mode remains DEFERRED. Unreal Engine 5.9 remains HOLD.
 - No gameplay defaults, AI difficulty values, OVR binding, physics or tactical weights change without controlled calibration evidence and required approval.
 - Missing ≠ Null ≠ Unknown ≠ Zero; corrections preserve lineage and historical snapshots.
+
+
+## 366. Artwork benchmark — mandatory adjudication gate integrated with source-byte verification (2026-12-31)
+
+### 366.1 Merged implementation and CI evidence
+
+- **PR #334** — merged at `96a7c7a032f257453e412bf92fb8a5ca8afe8755`. The source-photo asset verifier now calls the complete benchmark dataset validator before opening any image bytes. It fails closed when dataset schema, source provenance fields, independent reviewer register, individual review records, adjudicator independence, adjudication labels/rationale, ranker metadata or related review constraints are invalid.
+- Regression fixtures now represent a complete valid adjudicated sample. New tests prove that the asset gate rejects a sample marked non-adjudicated and rejects reviewer-register mismatch.
+- Exact-head Artwork Validation run `52888679754` (#1470) passed. The job ran **146 unit tests**, including both new integrated-gate tests.
+- Post-merge Artwork Validation run `52889558607` (#1471) passed on main commit `96a7c7a032f257453e412bf92fb8a5ca8afe8755`. The post-merge job also ran all 146 unit tests and both new integrated-gate tests. Exact-head and post-merge gates are independently PASS.
+- Main was independently verified at merge commit `96a7c7a032f257453e412bf92fb8a5ca8afe8755`.
+
+### 366.2 What this closes — and remaining limitations
+
+- The benchmark asset report can no longer be generated from a minimal candidate/path/hash record while bypassing metadata, reviewer and adjudication validation. The gate order is now: complete dataset/review/adjudication validation first, then contained-path/hash/format/full-decode asset verification.
+- This is a fail-closed structural and byte-integrity control. It does not establish player identity, historical match moment, legal permission, source-page authenticity, artwork suitability or production approval.
+- No real-photo benchmark dataset has yet been assembled and adjudicated. Synthetic test fixtures prove validator behavior only; they do not establish discovery precision/recall, ranking quality, mask quality or reviewer throughput.
+- No source photographs or reviewer personal data were committed. Keep the real-photo bundle private and reviewer identifiers pseudonymous.
+
+### 366.3 Eight workstreams — continuation gates
+
+1. **Football AI & Difficulty:** produce genuine paired traces from simulator-controlled AI-vs-AI and human-controlled scenarios, then obtain football-domain decision-quality review. Eight difficulty levels remain framework-only.
+2. **Simulation Core & Performance:** attribute allocations and expensive operations in representative 22-player workloads; retain diagnostic-only benchmark interpretation.
+3. **Character Visual Production:** continue connected anatomical topology and deformation review; no facial scan exists and no production topology acceptance is claimed.
+4. **Season Card Design:** produce the 72 actual per-size PNG renders across the approved season/edition matrix and obtain independent identity, event, rights and visual review.
+5. **Project Integration:** continue portable adapter and Gate B preparation without touching Unreal Engine 5.9; Gate B remains NOT_RUN and UE remains HOLD.
+6. **Tactical System Design:** broaden controlled legal-command execution coverage and validate multi-phase behavior without uncalibrated tactical-weight changes.
+7. **Game Experience & Player Controls:** implement durable persistence, profile identity, migration and recovery with atomic-write and failure-recovery evidence.
+8. **Artwork Discovery & Player Card Automation:** metadata/review/adjudication and source-byte integrity gates are now integrated. Next: assemble the private real-photo dataset with traceable provenance, independent per-sample reviews and adjudication; measure ranking and review quality; then validate the full approved-source-to-crop-to-mask-to-composition-to-rendition-to-card-render pipeline.
+
+### 366.4 Global controls
+
+- PR #334 exact-head and post-merge Artwork Validation both passed; run IDs are recorded separately above.
+- No validator, synthetic fixture, source hash, URL or license label alone proves identity, historical moment, legal permission or production suitability.
+- No automatic artwork approval or production thresholds are introduced.
+- Career mode remains DEFERRED. Unreal Engine 5.9 remains HOLD.
+- No gameplay defaults, AI difficulty values, OVR binding, physics or tactical weights change without controlled calibration evidence and required approval.
+- Missing ≠ Null ≠ Unknown ≠ Zero; corrections preserve lineage and historical snapshots.
