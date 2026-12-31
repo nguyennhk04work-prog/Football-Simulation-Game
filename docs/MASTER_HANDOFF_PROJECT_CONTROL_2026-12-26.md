@@ -9840,3 +9840,32 @@ After §319 was committed to main at f4d0cd425ed9335fdc3af7157819402b12b8bbfa an
 - No production character/card claims from validator or blockout evidence.
 - Career mode remains DEFERRED. Unreal Engine 5.9 remains HOLD.
 - Missing ≠ Null ≠ Unknown ≠ Zero; historical snapshots and corrections preserve lineage.
+
+
+## 362. Seven-stream continuation — tactical adapter and paired-trace matrix (2026-12-31)
+
+### 362.1 Merged implementation
+
+- **PR #322** — merged at `dcd47657e7777979417c2449ad32e6f3d82e400a`. Adds upstream TacticalDecisionAdapter to select from already-generated observer-limited candidates for PressNow, HoldShape, PushForward, OverloadLeft/Right, RetainPossession and TimeManagement. It validates command/team/channel/issuer/identity/window and candidate metadata. RetainPossession requires confirmed possession and chooses the lowest-interception-risk available pass. Overload selection only works when a legal support candidate already exists on the requested attack-relative side. No target synthesis, score inflation, hidden-state access or MatchRuntime mutation. Exact-head GCC, Clang, MSVC and Artwork checks passed. Post-merge checks were not confirmed at this checkpoint.
+- **PR #323** — merged at `58a65e0f30a5a38b5e52aaf864868f17c6571e15`. Adds first-divergence diagnostics for paired scenario traces: event index, frame/actor context, differing fields and event-count mismatch. Exact-head AI, facial topology, benchmark evidence, Season Card matrix and artwork jobs passed. No post-merge push run was found at checkpoint. Diagnostic only; does not score decision quality.
+- **PR #324** — merged at `85a6e2df3a0103e6511fa1355d7557aa2c9cab4d`. Adds `tools/ai_scenarios/paired_trace_matrix.py` and focused tests. It compares matching directories of paired JSON traces, requires exact filename pairing, validates both traces and shared scenario inputs, and aggregates identical/divergent pair counts plus first-divergence frame/actor/reason/fields. It emits deterministic JSON. Exact-head Workstream Acceptance jobs passed: 22 AI scenario tests (including 4 new matrix tests), benchmark evidence tests, facial topology tests and Season Card matrix tests; Artwork Validation passed. No post-merge push workflow run was found at checkpoint. This tool analyzes supplied traces only; it does not execute the simulator, rank decisions or establish football quality.
+
+### 362.2 Seven workstreams — current status and next evidence gates
+
+1. **Football AI & Difficulty:** sequential 22-agent four-phase scenario remains the current integration test foundation. PR #323 adds first-divergence diagnostics; PR #324 adds batch aggregation across matched seeds. Next: generate genuine paired AI-vs-AI and human-controlled traces from the same scenario inputs, then review the resulting decisions with football-domain criteria. Divergence frequency is not a quality score. Eight difficulty levels remain framework-only; no numeric presets, DDA or gameplay balance changes.
+2. **Simulation Core & Performance:** current benchmark distinguishes zero-substep setup allocation from one-substep total and estimates incremental fixed-step cost. Next: attribute allocations to concrete call paths/operations using scoped instrumentation or a profiler, preserving identical workload and checksums. Do not infer full-match FPS from the existing microbenchmark.
+3. **Character Visual Production:** current surface-relief study is a connected closed manifold but lacks production facial anatomy/deformation proof; earlier eye/mouth ring studies are disconnected patches. Next: author one continuous head surface with anatomical eyelid, lip-border and nostril loops, then prove blink/squint/brow/smile/jaw/lip/cheek/nostril deformations. No facial scan is available; no production acceptance.
+4. **Season Card Design:** validators and evidence matrices are not card artwork. All 72 required raster slots still require actual per-size renders and independent identity, event, rights and visual-quality review. Do not fabricate identity/event facts or auto-promote candidates.
+5. **Project Integration:** continue engine-independent Simulation–Presentation coordinate/scale/origin/yaw and invalid-input tests. Gate B remains NOT_RUN. Unreal Engine 5.9 remains HOLD; no build, editor, runtime, project/config/source or asset work.
+6. **Tactical System Design:** PR #322 now selects resolved tactical commands from legal observer-limited candidates. Next: paired multi-phase behavioral tests proving how command selection changes the selected candidate over time. Player assignment still depends on authoritative roster/availability contracts; set pieces depend on restart/referee lifecycle. Do not fabricate support lanes or modify tactical weights.
+7. **Game Experience & Player Control:** replay transport and scoped settings transactions/snapshot codec exist. Next: durable local storage adapter with atomic writes, profile identity boundaries, schema migration and recovery; then UI-level apply/cancel/revert integration. Keep replay playback separate from live MatchSession pause.
+
+### 362.3 Global controls
+
+- Exact-head CI and post-merge CI are separate evidence; do not infer one from the other.
+- PR #322/#323/#324 exact-head validation passed as recorded above; post-merge CI for their merge commits was not found/confirmed at this checkpoint.
+- No gameplay defaults, physics, AI difficulty values or tactical weights change without calibration evidence and owner approval.
+- No hidden AI omniscience, arbitrary stat boosts, rubber-banding or fabricated state.
+- No production character/card claims from validators, topology studies or candidate boards.
+- Career mode remains DEFERRED. Unreal Engine 5.9 remains HOLD.
+- Missing ≠ Null ≠ Unknown ≠ Zero; corrections preserve lineage and historical snapshots.
