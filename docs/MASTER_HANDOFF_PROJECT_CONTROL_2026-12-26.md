@@ -10530,3 +10530,12 @@ No other stream receives a percentage increase from this change. Maintain the la
 - Verify exact-head CI for #348 and completion of both #356 runs; inspect job logs, not just aggregate conclusion.
 - Resolve why #342 and #358 have no relevant exact-head C++ workflow result; do not treat Artwork Validation as a substitute.
 - Continue independent, evidence-backed work in all nine streams, prioritizing product-level acceptance blockers and not adding unsupported gameplay or content assumptions.
+
+
+### 383.7 Final verification refresh
+- Season Card PR #356 exact head `bb143a79af050a63148b5d580256918f2351939a`:
+  - Workstream Acceptance Utilities run `52941242892`: all four jobs PASS, including season-card-matrix-tests.
+  - Card Seasons Artwork Validation run `52941242980`: artwork-validator PASS.
+  - This verifies the boolean schema-version regression test on the exact PR #356 head. It does not create or review the 72 production renders.
+- Character PR #348 remains at `92db8e8b7b275ae1397bfa9736ad8d211985d028`; no exact-head push or pull_request workflow run was returned by the final refresh. The new malformed-vertex regression remains IMPLEMENTED but CI NOT VERIFIED.
+- The prior section 383.3 CI snapshot should be read together with this update; #356 is now PASS rather than IN_PROGRESS.
