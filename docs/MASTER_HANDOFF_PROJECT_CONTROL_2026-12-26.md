@@ -6,9 +6,9 @@
 
 ### A. Synchronization metadata
 - Repository default branch: `main`.
-- Working protocol: `docs/PROJECT_WORKING_PROTOCOL_9_WORKSTREAMS.md`, blob `b507a0dfdaf95ab27a21b9a9f9f02acc4d5359b7`.
+- Working protocol: `docs/PROJECT_WORKING_PROTOCOL_9_WORKSTREAMS.md`, blob `d853a6bf027024258ccb613637c8abec121809f3`.
 - This handoff's previously fetched blob before this update: `d7b25975a3778e8fc3456edb4fd49a377d894475`.
-- Last repository commits returned by GitHub search: `7933eac1fdb8bc3a40b18a326605733fecf3ee87` (latest, previous handoff update), `66c888bf06d4bef6a2d4dbbc2014524929347e03`, `7ce334cfbf3b0fb8e4a22273ff78c4e0b7da7f7d`.
+- Last repository commits returned by GitHub search: `efb3634566e7cc5676983a4d410c402cf2919d79` (latest, protocol sync rule), `2fe96d99f82b6e95b783f8fd10f79877e15e474e` (authoritative handoff block), `7933eac1fdb8bc3a40b18a326605733fecf3ee87`.
 - Snapshot refreshed directly from all nine PRs, exact head SHAs, pull_request workflow runs, review submissions, review threads, and open issue search on 2026-12-31 UTC+7.
 - **Important:** this is a point-in-time snapshot. Any new push, review, merge, issue change or CI run supersedes the corresponding row.
 
