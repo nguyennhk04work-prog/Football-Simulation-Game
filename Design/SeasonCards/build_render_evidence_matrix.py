@@ -300,7 +300,9 @@ def validate(data: Any, evidence_root: Path | None = None, require_complete: boo
                 continue
             errors.extend(_validate_render_evidence(item, key, evidence_root))
             if require_complete:
-                if item.get("status") not in EVIDENCE_REQUIRED_STATUSES:
+                item_status = item.get("status")
+                if (not isinstance(item_status, str)
+                        or item_status not in EVIDENCE_REQUIRED_STATUSES):
                     errors.append(f"{key}/{item.get('size')}: complete render evidence is required")
                     continue
                 complete_slot_count += 1
