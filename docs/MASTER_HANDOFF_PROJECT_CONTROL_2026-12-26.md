@@ -10307,3 +10307,32 @@ Median ns/substep, in the order neutral / one-player / all-22:
 - No runtime code/API changed. Allocation attribution remains NOT_IMPLEMENTED / NOT_MEASURED; no hotspot or optimization claim is made.
 - Exact-head workflow lookup returned no runs at this check. PR #350 remains OPEN and unreviewed; do not treat this proposal as accepted or implemented until review.
 - Simulation Core & Performance remains 55%; this design artifact does not satisfy the profiling/measurement acceptance gate.
+
+
+## 378. All-nine-workstream execution checkpoint (2026-12-31)
+
+This checkpoint records work initiated across all nine workstreams in the same execution cycle. It deliberately distinguishes active implementation PRs from newly opened scoped work items; opening an issue is coordination, not implementation completion.
+
+### 378.1 Active implementation / evidence tracks
+1. **AI & Difficulty:** PR #345 (football-domain trace review protocol) and PR #346 (review-record validator) remain open. Next acceptance is actual simulator-generated paired traces and domain review; serialized trace validation alone is not runtime AI validation.
+2. **Simulation Core & Performance:** PR #347 (neutral/full-command workload), PR #349 (sparse workload and fixture guards), and PR #350 (allocation attribution design) remain tracked as separate proposals/implementation evidence. #349 exact-head CI is recorded in §376. Allocation counts/call-site evidence and representative full-match profiling remain unimplemented.
+3. **Character Visual Production:** PR #348 validates whole-candidate connected-component claims; candidate remains disconnected and held. It does not create connected facial topology or production geometry.
+4. **Season Card Design:** issue #351 opened: 72 actual PNG renders, provenance manifest, integrity validation and independent visual review. No claim that the 72 renders have been produced.
+5. **Project Integration:** issue #352 opened: executable Gate B adapter parity contract, negative fixtures and machine-readable results. UE 5.9 remains HOLD.
+6. **Tactical System Design:** issue #353 opened: deterministic multi-player coordination and opponent-response scenarios, specifically extending rather than duplicating existing Press/HoldShape/TimeManagement/RetainPossession coverage.
+7. **Game Experience & Player Controls:** PR #343 remains open for durable persistence/recovery design. P0 policy decisions and executable storage/recovery behavior remain outstanding.
+8. **Artwork Discovery & Player Card Automation:** issue #354 opened: source-backed real-player image benchmark, provenance, dual-review adjudication and measured evaluator/crop outcomes. No real-photo accuracy claim is made.
+9. **Input Control & Accessibility:** PR #342 remains open with safe binding lookup/conflict validation. Hold/double-tap timing, ordered sequence representation/recognition, device profiles, session adapter and usability/fairness tests remain outstanding.
+
+### 378.2 Work-item references
+- #351 Season Card 72-render evidence set: https://github.com/nguyennhk04work-prog/Football-Simulation-Game/issues/351
+- #352 Integration Gate B parity tests: https://github.com/nguyennhk04work-prog/Football-Simulation-Game/issues/352
+- #353 Tactical multi-player scenario suite: https://github.com/nguyennhk04work-prog/Football-Simulation-Game/issues/353
+- #354 Artwork real-player benchmark: https://github.com/nguyennhk04work-prog/Football-Simulation-Game/issues/354
+
+### 378.3 Control rules
+- This is a synchronized nine-stream checkpoint, not evidence that nine code implementations were completed in one pass.
+- Issues #351–#354 define bounded implementation deliverables and acceptance criteria; they do not count as completed work.
+- Existing open PRs #342, #343, #345, #346, #347, #348, #349 and #350 require exact-head CI/review/merge tracking as applicable. Do not infer independent review from self-authored changes.
+- Percentages remain unchanged: 01 AI 45%; 02 Simulation 55%; 03 Character 28%; 04 Season Card 32%; 05 Integration 20%; 06 Tactical 55%; 07 Experience 48%; 08 Artwork 43%; 09 Input 32%; arithmetic mean 40%.
+- UE 5.9 remains HOLD; Career Mode remains DEFERRED. No uncalibrated gameplay, difficulty, OVR/G10 or physics values are introduced.
