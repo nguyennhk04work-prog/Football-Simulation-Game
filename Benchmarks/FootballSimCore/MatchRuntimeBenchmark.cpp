@@ -108,8 +108,8 @@ int main() {
     std::size_t trajectorySegmentsTotal = 0U;
     for (std::size_t sample = 0; sample < sampleCount; ++sample) {
         // Allocation attribution and wall-clock timing are separate passes.
-        // The timed pass therefore does not execute counter increments or
-        // atomic operations from the allocation instrumentation.
+        // The timed pass therefore skips counter updates; the operator-new shim
+        // still performs one thread-local enable check for each allocation.
         allocations = 0U;
         bytes = 0U;
         trackAllocations = true;
@@ -165,5 +165,5 @@ int main() {
               << "contact_events_per_call=" << static_cast<double>(contactEventsTotal) / (callsPerSample * sampleCount) << '\n'
               << "trajectory_segments_per_call=" << static_cast<double>(trajectorySegmentsTotal) / (callsPerSample * sampleCount) << '\n'
               << "checksum=" << checksum << '\n'
-              << "note=timing measured in a separate pass with allocation tracking disabled; allocation counts cover scalar/array new on benchmark thread; aligned allocations excluded\n";
+              << "note=timing uses a separate pass with counter updates disabled (operator-new shim retains a thread-local flag check); allocation counts cover scalar/array new on benchmark thread; aligned allocations excluded\n";
 }
