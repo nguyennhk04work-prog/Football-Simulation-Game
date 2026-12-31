@@ -172,6 +172,41 @@ class RenderEvidenceMatrixTests(unittest.TestCase):
             errors = validate(data, root)
         self.assertTrue(any("truncated PNG chunk" in error for error in errors))
 
+    def test_interlaced_png_scanlines_validate_adam7_filter_and_size(self):
+        data = build()
+        header = struct.pack(">IIBBBBB", 1, 1, 8, 6, 0, 0, 1)
+        pixel = bytes((10, 20, 30, 255))
+        with tempfile.TemporaryDirectory() as temporary:
+            root = Path(temporary)
+            invalid_filter = root / "invalid-filter.png"
+            invalid_filter.write_bytes(
+                b"\\x89PNG\\r\\n\\x1a\\n"
+                + png_chunk(b"IHDR", header)
+                + png_chunk(b"IDAT", zlib.compress(b"\\x05" + pixel))
+                + png_chunk(b"IEND", b"")
+            )
+            item = data["families"][0]["evidence"][0]
+            item.update({
+                "status": "REVIEWED",
+                "render_path": invalid_filter.name,
+                "sha256": hashlib.sha256(invalid_filter.read_bytes()).hexdigest(),
+                "reviewer_disposition": "PASS",
+            })
+            errors = validate(data, root)
+            self.assertTrue(any("invalid filter method" in error for error in errors))
+
+            truncated = root / "truncated-pass.png"
+            truncated.write_bytes(
+                b"\\x89PNG\\r\\n\\x1a\\n"
+                + png_chunk(b"IHDR", header)
+                + png_chunk(b"IDAT", zlib.compress(b"\\x00"))
+                + png_chunk(b"IEND", b"")
+            )
+            item["render_path"] = truncated.name
+            item["sha256"] = hashlib.sha256(truncated.read_bytes()).hexdigest()
+            errors = validate(data, root)
+            self.assertTrue(any("scanline size does not match" in error for error in errors))
+
     def test_reviewed_rejects_invalid_compressed_image_stream(self):
         data = build()
         with tempfile.TemporaryDirectory() as temporary:
