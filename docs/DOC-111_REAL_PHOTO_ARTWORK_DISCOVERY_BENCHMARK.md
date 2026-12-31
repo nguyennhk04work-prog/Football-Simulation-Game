@@ -1,6 +1,6 @@
 # DOC-111 — Real-Photo Artwork Discovery Benchmark
 
-- Version: 0.1.0
+- Version: 0.2.0
 - Status: IMPLEMENTED CANDIDATE — evaluator and fixture tests added; real-photo dataset and human review pending.
 - Depends on: DOC-095, DOC-101, DOC-103, DOC-110.
 
@@ -11,20 +11,21 @@ Provide a reproducible way to measure artwork candidate triage and human review 
 ## Dataset contract
 
 Each sample records:
-- stable candidate ID, source page URL, source-license label and SHA-256 of the source image;
+- stable candidate ID and query ID, source page URL, source-license label and SHA-256 of the source image;
 - independent human labels for subject match and historical-moment match;
 - at least two independent reviewers and an explicit adjudication flag;
-- the ranker's hard-reject decision, score and rank;
+- the ranker's hard-reject decision, score and rank within its query;
 - review time in seconds;
 - composition mode and mask-edge defect severity (for isolated cutouts only).
 
-The evaluator rejects missing provenance, duplicate candidate IDs, malformed hashes, non-adjudicated samples, fewer than two independent reviewers, invalid rank/score/time, and inconsistent mask-edge labels.
+The evaluator rejects missing provenance, duplicate candidate IDs, duplicate ranks within a query, malformed hashes, non-adjudicated samples, fewer than two independent reviewers, invalid rank/score/time, and inconsistent mask-edge labels.
 
 ## Reported metrics
 
 - Hard-reject false-reject count/rate among fully relevant samples.
 - Count/rate of candidates left triage-eligible despite a subject or moment mismatch. This is not an approval false-positive; all candidates still require human review.
-- Recall@K and mean reciprocal rank among samples labelled as both correct subject and correct moment.
+- Macro Recall@K over queries containing at least one fully relevant candidate.
+- Mean Reciprocal Rank aggregated per query; queries without any relevant candidate contribute zero.
 - Mean human review time.
 - Isolated-cutout mask-edge defect count/rate and major-defect count.
 
