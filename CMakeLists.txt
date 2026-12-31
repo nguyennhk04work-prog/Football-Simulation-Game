@@ -318,6 +318,15 @@ if(FOOTBALLSIM_BUILD_BENCHMARKS)
         $<$<CXX_COMPILER_ID:GNU,Clang>:-Wall;-Wextra;-Wpedantic;-Werror>
         $<$<CXX_COMPILER_ID:MSVC>:/W4;/WX>
     )
+
+    add_executable(match_runtime_workload_corpus
+        Benchmarks/FootballSimCore/MatchRuntimeWorkloadCorpus.cpp
+    )
+    target_link_libraries(match_runtime_workload_corpus PRIVATE football_sim_core)
+    target_compile_options(match_runtime_workload_corpus PRIVATE
+        $<$<CXX_COMPILER_ID:GNU,Clang>:-Wall;-Wextra;-Wpedantic;-Werror>
+        $<$<CXX_COMPILER_ID:MSVC>:/W4;/WX>
+    )
 endif()
 
 add_executable(goal_detection_tests
