@@ -324,20 +324,28 @@ def validate(data: dict[str, Any], evidence_root: Path | None = None, require_co
 def main() -> None:
     parser = argparse.ArgumentParser()
     parser.add_argument("output", type=Path)
+    parser.add_argument(
+        "--require-complete",
+        action="store_true",
+        help="require all 72 distinct PNG evidence slots to be reviewed or rejected",
+    )
     args = parser.parse_args()
 
     candidate = build()
-    errors = validate(candidate, args.output.parent)
+    errors = validate(candidate, args.output.parent, require_complete=args.require_complete)
     if errors:
         raise SystemExit("\n".join(errors))
     args.output.write_text(
         json.dumps(candidate, indent=2) + "\n",
         encoding="utf-8",
     )
-    print(
-        "Season Card review matrix generated: 18 family-editions × "
-        "4 evidence sizes; all NOT_REVIEWED"
-    )
+    if args.require_complete:
+        print("Season Card complete evidence gate passed: 72 distinct reviewed/rejected PNGs")
+    else:
+        print(
+            "Season Card review matrix generated: 18 family-editions × "
+            "4 evidence sizes; all NOT_REVIEWED"
+        )
 
 
 if __name__ == "__main__":
