@@ -1,11 +1,16 @@
 import hashlib
+import io
+import json
 import tempfile
 import struct
+import sys
 import zlib
 import unittest
+from contextlib import redirect_stdout
+from unittest.mock import patch
 from pathlib import Path
 
-from build_render_evidence_matrix import build, validate
+from build_render_evidence_matrix import build, main, validate
 
 
 def png_chunk(kind: bytes, payload: bytes) -> bytes:
@@ -17,9 +22,10 @@ def png_chunk(kind: bytes, payload: bytes) -> bytes:
     )
 
 
-def make_png(width: int = 1, height: int = 1) -> bytes:
+def make_png(width: int = 1, height: int = 1, pixel: int = 0) -> bytes:
     header = struct.pack(">IIBBBBB", width, height, 8, 6, 0, 0, 0)
-    pixels = b"".join(b"\x00" + b"\x00" * (width * 4) for _ in range(height))
+    rgba = bytes((pixel & 0xFF, (pixel >> 8) & 0xFF, (pixel * 3) & 0xFF, 255))
+    pixels = b"".join(b"\x00" + rgba * width for _ in range(height))
     return (
         b"\x89PNG\r\n\x1a\n"
         + png_chunk(b"IHDR", header)
@@ -204,6 +210,40 @@ class RenderEvidenceMatrixTests(unittest.TestCase):
         data = build()
         data["families"][0]["evidence"][-1]["size"] = "portrait"
         self.assertTrue(any("incomplete or duplicate size set" in error for error in validate(data)))
+
+
+    def test_cli_complete_gate_reads_existing_review_matrix_without_overwriting(self):
+        with tempfile.TemporaryDirectory() as temporary:
+            root = Path(temporary)
+            data = build()
+            index = 0
+            for row in data["families"]:
+                for item in row["evidence"]:
+                    raster = root / f"render-{index}.png"
+                    raster.write_bytes(make_png(pixel=index))
+                    item.update({
+                        "status": "REVIEWED",
+                        "render_path": raster.name,
+                        "sha256": hashlib.sha256(raster.read_bytes()).hexdigest(),
+                        "reviewer_disposition": "PASS",
+                    })
+                    index += 1
+            self.assertEqual(index, 72)
+            manifest = root / "matrix.json"
+            manifest.write_text(json.dumps(data), encoding="utf-8")
+
+            output = io.StringIO()
+            with patch("sys.argv", ["build_render_evidence_matrix.py",
+                                    str(manifest), "--require-complete"]), redirect_stdout(output):
+                main()
+
+            self.assertIn("complete evidence gate passed", output.getvalue())
+            persisted = json.loads(manifest.read_text(encoding="utf-8"))
+            self.assertTrue(all(
+                item["status"] == "REVIEWED"
+                for row in persisted["families"]
+                for item in row["evidence"]
+            ))
 
     def test_complete_gate_rejects_unreviewed_matrix(self):
         errors = validate(build(), require_complete=True)
