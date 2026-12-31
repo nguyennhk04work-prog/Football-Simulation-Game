@@ -135,6 +135,21 @@ std::optional<InputBinding> findInputBinding(
         if (match.has_value()) return std::nullopt;
         match = binding;
     }
+    if (!match.has_value()) return std::nullopt;
+
+    // Lookup must not bypass profile validation: a different action or gesture
+    // sharing this physical primary control is also ambiguous in this context.
+    for (const auto& other : bindings) {
+        if (!validBinding(other)) continue;
+        if (other.device == match->device &&
+            other.primaryControl == match->primaryControl &&
+            contextsOverlap(other.contextMask, contextBit) &&
+            (other.action != match->action ||
+             other.modifierControl != match->modifierControl ||
+             other.gesture != match->gesture)) {
+            return std::nullopt;
+        }
+    }
     return match;
 }
 
