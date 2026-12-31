@@ -1,4 +1,5 @@
 #include "FootballSimCore/TacticalDecisionAdapter.h"
+#include "FootballSimCore/FootballCommandAdapter.h"
 
 #include <iostream>
 #include <string_view>
@@ -125,6 +126,30 @@ void timeManagementAndMissingCandidatesAreExplicit() {
            "unavailable tactical intent is reported rather than fabricated");
 }
 
+
+void selectedPressCandidateTranslatesThroughExistingCommandAdapter() {
+    const auto selected = selectTacticalDecisionCandidate(
+        resolution(TacticalCommandType::PressNow), context(), 5U,
+        {candidate(FootballIntentType::Press, 9U, {4.0, 0.0}, 0.55)});
+    expect(selected.status == TacticalDecisionStatus::Applied &&
+           selected.candidate.has_value(),
+           "PressNow resolves to an existing press candidate before command translation");
+    if (!selected.candidate.has_value()) return;
+
+    const MovementConfig movement{20.0, 8.0, 8.0, 12.0, false, 0.0};
+    const FootballCommandAdapterContext adapterContext{
+        1U, {0.0, 0.0}, 0.0, movement, {0.5, 2.0}, false
+    };
+    const auto command = translateFootballCandidate(
+        *selected.candidate, adapterContext);
+    expect(command.playerId == 1U,
+           "selected tactical candidate preserves actor identity in MatchPlayerCommand");
+    expect(command.movement.requestedAcceleration.x > 0.0,
+           "selected press intent translates into a legal forward movement request");
+    expect(!command.ballAction.has_value(),
+           "movement tactical intent does not invent a ball-contact action");
+}
+
 void invalidResolutionOrCandidateIsRejected() {
     auto wrongTeam = resolution(TacticalCommandType::PressNow, 1U);
     const auto mismatch = selectTacticalDecisionCandidate(
@@ -179,6 +204,7 @@ int main() {
     overloadCommandsRespectTheRequestedLateralSide();
     retainPossessionChoosesLowestRiskPassAndRequiresPossession();
     timeManagementAndMissingCandidatesAreExplicit();
+    selectedPressCandidateTranslatesThroughExistingCommandAdapter();
     invalidResolutionOrCandidateIsRejected();
     if (failures != 0) {
         std::cerr << failures << " tactical decision adapter assertion(s) failed\n";
