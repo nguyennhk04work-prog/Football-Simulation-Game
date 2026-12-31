@@ -72,7 +72,8 @@ enum class InputBindingStatus : std::uint8_t {
     InvalidContext,
     InvalidModifier,
     DuplicateBinding,
-    AmbiguousBinding
+    AmbiguousBinding,
+    AmbiguousPrefix
 };
 
 struct InputBindingValidation {
