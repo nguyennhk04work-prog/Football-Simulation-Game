@@ -87,6 +87,18 @@ class FacialLoopCandidateTests(unittest.TestCase):
         data["schema_version"] = True
         self.assertTrue(any("unsupported schema" in error for error in validate(data)))
 
+    def test_malformed_vertex_container_returns_validation_error(self):
+        for malformed in (None, 7, "vertices"):
+            data = build_candidate()
+            data["regions"]["left_eye"]["vertices"] = malformed
+            self.assertTrue(validate(data))
+
+    def test_malformed_quad_container_returns_validation_error(self):
+        for malformed in (None, 7, "quads"):
+            data = build_candidate()
+            data["regions"]["left_eye"]["quads"] = malformed
+            self.assertTrue(validate(data))
+
 
 if __name__ == "__main__":
     unittest.main()
