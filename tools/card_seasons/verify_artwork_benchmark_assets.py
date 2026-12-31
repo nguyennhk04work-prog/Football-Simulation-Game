@@ -1,0 +1,163 @@
+#!/usr/bin/env python3
+"""Verify local source-photo bytes referenced by an adjudicated benchmark.
+
+This complements the metadata/review evaluator. It verifies that each sample
+points to a real, decodable image inside an explicit asset root and that the
+bytes match sourceImageSha256. It does not verify identity, rights or approval.
+"""
+from __future__ import annotations
+
+import argparse
+import hashlib
+import json
+import os
+import stat
+from pathlib import Path, PurePosixPath
+from typing import Any
+
+from PIL import Image, UnidentifiedImageError
+
+ALLOWED_FORMATS = {"JPEG", "PNG", "WEBP"}
+
+
+def _open_regular_file(root: Path, relative_name: str):
+    if not isinstance(relative_name, str) or not relative_name.strip():
+        raise ValueError("sourceImagePath must be a non-empty relative POSIX path")
+    if "\\" in relative_name:
+        raise ValueError("sourceImagePath must use portable POSIX separators")
+    relative = PurePosixPath(relative_name)
+    if relative.is_absolute() or any(part in {"", ".", ".."} for part in relative.parts):
+        raise ValueError("sourceImagePath must not be absolute or traverse parent directories")
+    if not relative.parts:
+        raise ValueError("sourceImagePath must identify a file")
+
+    current = root
+    for part in relative.parts:
+        current = current / part
+        try:
+            metadata = current.lstat()
+        except FileNotFoundError as exc:
+            raise ValueError(f"source image does not exist: {relative_name}") from exc
+        if stat.S_ISLNK(metadata.st_mode):
+            raise ValueError(f"sourceImagePath must not traverse symbolic links: {relative_name}")
+    if not stat.S_ISREG(metadata.st_mode):
+        raise ValueError(f"source image must be a regular file: {relative_name}")
+
+    flags = os.O_RDONLY | getattr(os, "O_BINARY", 0) | getattr(os, "O_NOFOLLOW", 0)
+    try:
+        descriptor = os.open(current, flags)
+    except OSError as exc:
+        raise ValueError(f"cannot safely open source image {relative_name}: {exc}") from exc
+    opened = os.fstat(descriptor)
+    if not stat.S_ISREG(opened.st_mode):
+        os.close(descriptor)
+        raise ValueError(f"source image must be a regular file: {relative_name}")
+    return os.fdopen(descriptor, "rb")
+
+
+def verify_sample_asset(root: Path, sample: dict[str, Any]) -> dict[str, Any]:
+    candidate_id = sample.get("candidateId", "<unknown>")
+    relative_name = sample.get("sourceImagePath")
+    expected_hash = sample.get("sourceImageSha256")
+    if not isinstance(expected_hash, str) or len(expected_hash) != 64:
+        raise ValueError(f"{candidate_id}: sourceImageSha256 must be a 64-character SHA-256")
+
+    with _open_regular_file(root, relative_name) as stream:
+        digest = hashlib.sha256()
+        size = 0
+        for chunk in iter(lambda: stream.read(1024 * 1024), b""):
+            digest.update(chunk)
+            size += len(chunk)
+        actual_hash = digest.hexdigest()
+        if actual_hash != expected_hash:
+            raise ValueError(
+                f"{candidate_id}: source image SHA-256 mismatch "
+                f"(expected {expected_hash}, got {actual_hash})"
+            )
+        if size == 0:
+            raise ValueError(f"{candidate_id}: source image is empty")
+        stream.seek(0)
+        try:
+            with Image.open(stream) as image:
+                image_format = image.format
+                if image_format not in ALLOWED_FORMATS:
+                    raise ValueError(
+                        f"{candidate_id}: unsupported source image format {image_format!r}; "
+                        f"expected JPEG, PNG or WEBP"
+                    )
+                width, height = image.size
+                if width < 1 or height < 1:
+                    raise ValueError(f"{candidate_id}: source image dimensions are invalid")
+                image.load()
+        except (UnidentifiedImageError, OSError, SyntaxError) as exc:
+            raise ValueError(f"{candidate_id}: source image cannot be fully decoded") from exc
+
+    return {
+        "candidateId": candidate_id,
+        "sourceImagePath": relative_name,
+        "sourceImageSha256": actual_hash,
+        "byteCount": size,
+        "format": image_format,
+        "width": width,
+        "height": height,
+    }
+
+
+def verify_dataset_assets(data: Any, asset_root: Path) -> dict[str, Any]:
+    if not isinstance(data, dict) or not isinstance(data.get("samples"), list) or not data["samples"]:
+        raise ValueError("dataset must contain a non-empty samples array")
+    root = asset_root.resolve(strict=True)
+    if not root.is_dir():
+        raise ValueError("asset root must be a directory")
+
+    verified = []
+    errors = []
+    for index, sample in enumerate(data["samples"]):
+        if not isinstance(sample, dict):
+            errors.append(f"samples[{index}] must be an object")
+            continue
+        try:
+            verified.append(verify_sample_asset(root, sample))
+        except (OSError, ValueError) as exc:
+            errors.append(f"samples[{index}]: {exc}")
+    if errors:
+        raise ValueError("asset verification failed: " + "; ".join(errors))
+
+    formats = sorted({item["format"] for item in verified})
+    return {
+        "schemaVersion": 1,
+        "datasetId": data.get("datasetId"),
+        "verifiedAssetCount": len(verified),
+        "totalBytes": sum(item["byteCount"] for item in verified),
+        "formats": formats,
+        "assets": verified,
+        "limitations": [
+            "Byte integrity and image decoding do not establish player identity or historical moment.",
+            "Source URLs and license labels are provenance metadata, not proof of legal permission.",
+            "Successful asset verification is not human adjudication or artwork approval.",
+        ],
+    }
+
+
+def main() -> int:
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("dataset", type=Path)
+    parser.add_argument("--asset-root", type=Path, required=True)
+    parser.add_argument("--output", type=Path)
+    args = parser.parse_args()
+    try:
+        data = json.loads(args.dataset.read_text(encoding="utf-8"))
+        report = verify_dataset_assets(data, args.asset_root)
+    except (OSError, json.JSONDecodeError, ValueError) as exc:
+        parser.error(str(exc))
+    rendered = json.dumps(report, indent=2, ensure_ascii=False) + "\n"
+    if args.output:
+        args.output.parent.mkdir(parents=True, exist_ok=True)
+        args.output.write_text(rendered, encoding="utf-8")
+    else:
+        print(rendered, end="")
+    return 0
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())
