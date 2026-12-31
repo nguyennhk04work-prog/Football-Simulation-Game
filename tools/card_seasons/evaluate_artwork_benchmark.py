@@ -145,7 +145,7 @@ def validate_dataset(data: Any) -> list[str]:
                 errors.append(f"{prefix}.adjudication.rationale must be a non-empty string")
             if isinstance(reviews, list) and all(isinstance(review, dict) for review in reviews):
                 disagreements = any(
-                    len({review.get(field) for review in reviews}) > 1
+                    any(review.get(field) != reviews[0].get(field) for review in reviews[1:])
                     for field in ("subjectMatch", "momentMatch", "maskEdgeDefectSeverity")
                 )
                 if disagreements and isinstance(rationale, str) and len(rationale.strip()) < 20:
