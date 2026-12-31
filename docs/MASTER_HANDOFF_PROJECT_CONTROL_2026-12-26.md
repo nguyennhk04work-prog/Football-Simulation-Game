@@ -1,101 +1,84 @@
 # MASTER HANDOFF — PROJECT CONTROL & GAME DIRECTOR
 
-## CURRENT AUTHORITATIVE PROJECT STATE — 2026-12-31 (UTC+7)
+## CURRENT AUTHORITATIVE PROJECT STATE — 2026-12-31 17:25 UTC+7 — CYCLE 03 LIVE REFRESH
 
-> **Live GitHub reconciliation completed for Cycle 02.** This block is the current source of truth for PR/branch/head/CI/review/issue/progress status. Historical sections below remain chronology only. Refresh GitHub before the next action.
+> GitHub state refreshed in Cycle 03. This block supersedes earlier snapshots below. Historical cycle records are chronology only. All statuses are point-in-time; refresh before the next action.
 
-### A. Synchronization metadata
+### A. Repository and governance
 - Repository: https://github.com/nguyennhk04work-prog/Football-Simulation-Game
-- Default branch: `main`.
-- Working protocol: `docs/PROJECT_WORKING_PROTOCOL_9_WORKSTREAMS.md`, blob SHA `d853a6bf027024258ccb613637c8abec121809f3`.
-- Handoff blob read before this cycle: `0c4e5f79e5fcf87024379090375dbee6f70d4d2b`.
-- Main commit before this handoff update: `b565c44f5badf7c803dc2ac43877dd1c1963e9fc`.
-- This cycle refreshed all nine workstream PRs, current heads, reviews, inline threads, changed-file inventories, exact-head workflow runs, dependencies and all open repository issues.
-- All timestamps and statuses are point-in-time. A newer push, review, workflow, issue event or merge supersedes this snapshot.
+- Default branch: main.
+- Protocol: docs/PROJECT_WORKING_PROTOCOL_9_WORKSTREAMS.md; read in full this session. Its live blob SHA was fetched before this refresh.
+- Workbook baseline: Bo_danh_muc_nen_tang_game_bong_da_v2_2_AUD002_sua_PHY02_ATTACK04.xlsx is the current owner-supplied V2.2 AUD-002 context; proposed mappings are not runtime bindings or empirical acceptance.
+- UE 5.9: HOLD. Career Mode: DEFERRED.
+- MatchRuntime: stateless fixed-step, exactly 22 players (11/team). Tactical AI emits legal commands; MatchRuntime validates/executes. Presentation/Input cannot mutate Simulation.
+- Preserve Missing != Null != Unknown != Zero; corrections preserve lineage; candidates are not canonical until accepted. No invented OVR/G10 weights, runtime bindings, DDA, difficulty presets, tactical weights, persistence policy or gesture timing thresholds.
 
-### B. Current workstream PR register
+### B. Live implementation PR register
+All 11 implementation PRs are OPEN and UNMERGED. Each was fetched live this session. Review submissions and inline review threads are both zero for every PR below. No independent approval exists.
 
-All nine streams remain active. The project currently has ten relevant open PRs because Stream 01 has both the review-record validator and a separate runtime identity-boundary fix. No PR is merged. PRs #346, #349, #348, #356, #358, #355, #359, #357, #342 and #360 each have zero submitted review records and zero inline review threads at this refresh. No independent approval is recorded.
-
-| Stream | PR | Branch | Current head SHA | Draft | Mergeable snapshot | Exact-head CI |
+| Stream | PR | Branch | Head SHA | Draft | Mergeable snapshot | Exact-head pull_request CI |
 |---|---:|---|---|---|---|---|
-| 01 AI & Difficulty | [#346](https://github.com/nguyennhk04work-prog/Football-Simulation-Game/pull/346) | `feat/ai-domain-review-record-validator-2026-12-31` | `e1a8e8120d7158947ab14447ca8c2424de729bc7` | No | false | Workstream Acceptance Utilities PASS `52934902244` (4 jobs); Artwork Validation PASS `52934902247` |
-| 01 AI & Difficulty | [#360](https://github.com/nguyennhk04work-prog/Football-Simulation-Game/pull/360) | `ai/reject-invalid-observer-identity-candidates-2026-12-31` | `e9e901da9939c1859c22857e01d233d045f8b8bc` | Yes | false | C++ Simulation Core PASS `52945870026` (GCC/Clang/MSVC, CTest 39/39 each); Artwork Validation PASS `52945870044` |
-| 02 Simulation Core & Performance | [#349](https://github.com/nguyennhk04work-prog/Football-Simulation-Game/pull/349) | `workload/match-runtime-sparse-commanded-fixture` | `3f90515d29334db679efcaeb958035a0571d02b2` | No | true | C++ Simulation Core PASS `52942415628` (GCC/Clang/MSVC, CTest 39/39; three workloads executed); Artwork Validation PASS `52942415626`. Base is stacked on PR #347. |
-| 03 Character Visual Production | [#348](https://github.com/nguyennhk04work-prog/Football-Simulation-Game/pull/348) | `characters/verify-whole-face-topology-connectivity` | `56de707ecc1dabcfd24e0426d47a6dd92089348f` | Yes | false | No pull_request Acceptance Utilities/topology run returned for this exact head; push Artwork Validation PASS `52942625406` only |
-| 04 Season Card Design | [#356](https://github.com/nguyennhk04work-prog/Football-Simulation-Game/pull/356) | `cards/72-render-evidence-completeness-gate-2026-12-31` | `478fff4b4fd66970b4a1fea44826b4fee8bf3d5e` | Yes | false | Workstream Acceptance Utilities PASS `52942549276` (4/4 jobs); Artwork Validation PASS `52942549354` |
-| 05 Project Integration | [#358](https://github.com/nguyennhk04work-prog/Football-Simulation-Game/pull/358) | `integration/portable-adapter-roundtrip-parity-2026-12-31` | `1ec13c3d3783aefd1cf87123868a38a887d47b08` | Yes | false | No pull_request C++ Simulation Core run returned for this exact head; no Gate B acceptance |
-| 06 Tactical System Design | [#355](https://github.com/nguyennhk04work-prog/Football-Simulation-Game/pull/355) | `tactical/multi-actor-command-runtime-scenario-2026-12-31` | `0cde448f40e3ca6c34304b6e8482e3a18f8d5a51` | Yes | false | C++ Simulation Core PASS `52945610515` (GCC/Clang/MSVC, CTest 39/39 each); Artwork Validation PASS `52945610389` |
-| 07 Game Experience & Player Controls | [#359](https://github.com/nguyennhk04work-prog/Football-Simulation-Game/pull/359) | `settings/global-snapshot-scope-isolation-2026-12-31` | `6bbbf68abe0abeb2bac276219de52a578f881c55` | Yes | false | C++ Simulation Core PASS `52935401576` (GCC/Clang/MSVC); Artwork Validation PASS `52935401561` |
-| 08 Artwork Discovery & Player Card Automation | [#357](https://github.com/nguyennhk04work-prog/Football-Simulation-Game/pull/357) | `fix/artwork-benchmark-canonical-sha256-2026-12-31` | `e6cbee8e687fad4f2b724582e2a62f0fb40baff4` | Yes | false | Artwork Validation PASS `52942663729`; real-player benchmark/rights review not run |
-| 09 Input Control & Accessibility | [#342](https://github.com/nguyennhk04work-prog/Football-Simulation-Game/pull/342) | `design/input-control-accessibility-workstream-2026-12-31` | `13ac0965ad48c257ed1a676c4f89ee77f14b8725` | No | false | No pull_request C++ Simulation Core run returned for this exact head; push Artwork Validation PASS `52934160955` is not C++ verification |
+| 01 AI | #346 | feat/ai-domain-review-record-validator-2026-12-31 | e1a8e8120d7158947ab14447ca8c2424de729bc7 | No | true | Acceptance Utilities 52934902244 success; Artwork Validation 52934902247 success |
+| 01 AI | #360 | ai/reject-invalid-observer-identity-candidates-2026-12-31 | e9e901da9939c1859c22857e01d233d045f8b8bc | Yes | true | C++ Simulation Core 52945870026 success (GCC/Clang/MSVC, 39/39 each); Artwork Validation 52945870044 success |
+| 02 Simulation | #347 | workload/match-runtime-neutral-vs-full-commanded | d951b6f22396d15ec9d3b982dc2945165eee8120 | Yes | true | C++ Simulation Core 52905518925 success; Artwork Validation 52905518953 success |
+| 02 Simulation | #349 | workload/match-runtime-sparse-commanded-fixture | 3f90515d29334db679efcaeb958035a0571d02b2 | No | true | C++ Simulation Core 52942415628 success (GCC/Clang/MSVC, 39/39 each); Artwork Validation 52942415626 success; base is #347 |
+| 03 Character | #348 | characters/verify-whole-face-topology-connectivity | 56de707ecc1dabcfd24e0426d47a6dd92089348f | Yes | false | No pull_request C++/Acceptance Utilities run returned; push Artwork Validation 52942625406 success only |
+| 04 Season Card | #356 | cards/72-render-evidence-completeness-gate-2026-12-31 | 478fff4b4fd66970b4a1fea44826b4fee8bf3d5e | Yes | true | Acceptance Utilities 52942549276 success (4/4 jobs); Artwork Validation 52942549354 success |
+| 05 Integration | #358 | integration/portable-adapter-roundtrip-parity-2026-12-31 | 1ec13c3d3783aefd1cf87123868a38a887d47b08 | Yes | false | No pull_request C++ run returned; push Artwork Validation 52935348082 success only |
+| 06 Tactical | #355 | tactical/multi-actor-command-runtime-scenario-2026-12-31 | 0cde448f40e3ca6c34304b6e8482e3a18f8d5a51 | Yes | true | C++ Simulation Core 52945610515 success (GCC/Clang/MSVC, 39/39 each); Artwork Validation 52945610389 success |
+| 07 Experience | #359 | settings/global-snapshot-scope-isolation-2026-12-31 | 6bbbf68abe0abeb2bac276219de52a578f881c55 | Yes | true | C++ Simulation Core 52935401576 success; Artwork Validation 52935401561 success |
+| 08 Artwork | #357 | fix/artwork-benchmark-canonical-sha256-2026-12-31 | e6cbee8e687fad4f2b724582e2a62f0fb40baff4 | Yes | true | Artwork Validation 52942663729 success; real-player acceptance not run |
+| 09 Input | #342 | design/input-control-accessibility-workstream-2026-12-31 | 13ac0965ad48c257ed1a676c4f89ee77f14b8725 | No | false | No pull_request C++ run returned; push Artwork Validation 52934160955 success only |
 
-Additional dependency and branch facts:
-- PR #347 (base of #349) is OPEN/DRAFT, head `workload/match-runtime-neutral-vs-full-commanded`, mergeable=false. PR #349 must not be treated as independently merge-ready while its base dependency is unresolved.
-- PRs #346 and #348 are each 23 commits behind `main`; #342 is 23 behind; #356, #358, #355 and #357 are 16 behind; #359 is 15 behind; #360 is 1 behind. These branches diverge from `main` at earlier merge bases. #342 is 33 commits ahead, #348 14, #346 7, #356 10, #358 1, #355 4, #357 7, #359 1, #360 4. Mergeability=false is not itself a conflict diagnosis, but branch reconciliation is required before merge.
-- All main-based workstream PRs currently report mergeable=false after the main-branch handoff update; PR #349 reports true against its stacked base #347, whose own branch is 23 commits behind main and mergeable=false. Metadata is transient.
-- PRs #345 (AI review protocol), #344 (performance workload plan) and #343 (settings persistence contract) remain OPEN, non-draft, mergeable=false at this refresh; they are supporting design dependencies, not accepted product features.
-- No PR was merged or self-approved.
+Supporting design PRs remain OPEN/unmerged and are not product implementations:
+- #343 settings durable persistence/recovery contract, head 735bdee8a388266ebee9f85b42d61cf02b53d91c.
+- #344 MatchRuntime workload attribution plan, head d99e836fe4809fba0cfb6be251d9f982f2ad6b3e.
+- #345 football-domain AI trace review protocol, head 46aefe5cd63e0d0376ff2d0adcbaa6db8e885df5.
 
-### C. Open acceptance issues
-- [#351 — Build and quality-gate the 72-render Season Card evidence set](https://github.com/nguyennhk04work-prog/Football-Simulation-Game/issues/351) — OPEN.
-- [#352 — Close Integration Gate B with executable parity tests](https://github.com/nguyennhk04work-prog/Football-Simulation-Game/issues/352) — OPEN.
-- [#353 — Multi-player tactical coordination and opponent-response scenario suite](https://github.com/nguyennhk04work-prog/Football-Simulation-Game/issues/353) — OPEN. Comment `8251019357` records the narrow candidate identity guard now included in #355; it does not close the broader issue.
-- [#354 — Real-player artwork benchmark and dual-review adjudication](https://github.com/nguyennhk04work-prog/Football-Simulation-Game/issues/354) — OPEN.
-- Repository-wide search returned these four open issues. This is a search snapshot, not a permanent backlog ceiling.
+Mergeability is GitHub's transient metadata, not approval. #349 remains stacked on #347. No branch-behind counts were recomputed in this cycle; do not reuse older counts as live. PRs #342, #348 and #358 have only push Artwork Validation evidence on their current heads; that does not substitute for their relevant C++/Acceptance workflows.
 
-### D. Findings and work inventory by stream
+### C. Open repository acceptance issues
+Repository-wide open issue search returned:
+- #351: 72 real Season Card PNGs, provenance and independent visual review — OPEN.
+- #352: Integration Gate B portable parity/negative fixtures — OPEN.
+- #353: multi-player tactical coordination/opponent response — OPEN.
+- #354: real-player artwork benchmark, rights and dual review — OPEN.
+This is a search snapshot, not a permanent backlog ceiling.
 
-1. **AI & Difficulty**
-   - Inspected #346/#360, FootballDecision candidate generation, PerceptionMemory identity contract, paired-trace review protocol and acceptance gaps.
-   - Implemented in #360: validate actor identity/team (nonzero ID, team 0/1); validate belief IDs/team IDs and reject duplicate belief IDs; self-observation remains valid input but is not eligible as a receiver/opponent target. This prevents invalid ownership input from being interpreted as football options.
-   - Exact-head GCC/Clang tests pass 39/39; MSVC still running. No AI-quality or difficulty-progression acceptance is claimed.
-   - Still missing: simulator-produced paired AI-vs-AI/Human-vs-AI traces, authoritative observation/decision/command/runtime evidence, qualified football review and calibrated difficulty progression. #346 remains record-completeness tooling only.
+### D. Nine-stream work inventory and current blockers
+1. **AI & Difficulty — 45% (unchanged).** Inspected #346/#360, candidate generation and trace review gates. #360 rejects zero/invalid/duplicate observer identities while retaining valid self-observation and excluding self as a pass/press/cover target. Exact-head CI above passed. Remaining: simulator-generated paired AI-vs-AI and Human-vs-AI traces, authoritative observation→candidate→decision→command→runtime linkage, expert football adjudication and calibrated progression. #346 is review-record completeness only; no AI quality claim.
+2. **Simulation Core & Performance — 55% (unchanged).** Inspected #347/#349 workload implementation and logs. Roster fixture no longer assumes ID ordering; neutral/full-roster/sparse workloads exist. Exact-head C++ CI above passed. Still no representative full-match orchestration, player-player collision, rules/tactical workload or allocation attribution. Current MatchRuntime capability limits remain authoritative; benchmark timings are diagnostic only.
+3. **Character Visual Production — 28% (unchanged).** Inspected #348 whole-candidate component counter and malformed geometry validation. Candidate still has three disconnected facial patches, not a connected production head mesh, rig or deformation-ready asset. No production geometry work without approved art direction/topology. Relevant exact-head topology Acceptance workflow not verified.
+4. **Season Card Design — 32% (unchanged).** Inspected #356 CLI complete gate and 72-slot evidence validator. CLI now reads persisted reviewed manifest; exact-head Acceptance Utilities 4/4 and Artwork Validation pass. No 72 real production PNGs, source provenance, identity/rights verification or independent visual review; #351 remains open.
+5. **Project Integration — 20% (unchanged).** Inspected #358 coordinate round-trip, fixed-step planner and tick-bound command envelope. Current new test expands signed-axis/origin/scale round trips. No second adapter or Gate B cross-adapter parity; #352 open. UE 5.9 HOLD. Exact-head C++ workflow not returned.
+6. **Tactical System Design — 55% (unchanged).** Inspected #355 candidate validation and multi-actor runtime fixture. Missing/self entity targets for Pass/Press/Cover are rejected; only explicitly selected actors move and no ball action is fabricated. Exact-head C++ CI passed on GCC/Clang/MSVC. This is not coordinated team pressing/cover or opponent-response acceptance; #353 open.
+7. **Game Experience & Player Controls — 48% (unchanged).** Inspected #359 snapshot import scope isolation and #343 persistence contract. In-memory target-scope isolation is tested; durable persistence, stable profile identity, atomic replacement, crash recovery, backup retention and concurrent writer semantics remain unimplemented/awaiting P0 owner decisions.
+8. **Artwork Discovery & Player Card Automation — 43% (unchanged).** Inspected #357 path containment, portable separators, canonical SHA-256 and malformed sample handling. Exact-head Artwork Validation passed. No rights-verifiable real-player dataset, identity precision/recall, dual-review adjudication or production promotion; #354 open.
+9. **Input Control & Accessibility — 32% (unchanged).** Inspected #342 binding schema, lookup and conflict rules. Unsupported DirectionSequence is safely rejected; no hold/double-tap/sequence recognizers, device/session adapter, approved timing policy or usability/fairness acceptance. No exact-head C++ pull_request run returned. Do not invent thresholds.
 
-2. **Simulation Core & Performance**
-   - Inspected MatchRuntime workload corpus, fixture ownership validation, exact-head benchmark logs and the supporting workload-plan PRs.
-   - #349 removed an unsupported player-ID-to-team-index assumption and added sparse one-player command workload plus fixture guards. Exact-head C++ CI passed on GCC/Clang/MSVC; 3 workloads ran with 10,500 calls/substeps per scenario. Runner timing remains diagnostic only.
-   - Still missing: representative full-match orchestration, player-player collision, rules/tactical AI workload, allocation attribution and an accepted performance gate. PR #347 base dependency remains open.
+### E. Cycle 03 execution record
+- Mandatory protocol and this handoff were read before work.
+- Refreshed 11 implementation PRs, 3 supporting design PRs, current heads, base branches, mergeability, review submissions, inline review threads, exact-head pull_request runs and all open repository issues.
+- Corrected historical CI interpretation: #355 exact-head run 52945610515 is complete and successful for GCC, Clang and MSVC (39/39 each); do not carry forward any stale "MSVC still running" wording as current.
+- Push-event checks for #342/#348/#358 returned Artwork Validation only; relevant C++/Acceptance workflows remain NOT VERIFIED.
+- No new source-code commit was created in Cycle 03. The live audit exposed no safe, evidence-backed product implementation that could be completed without either inventing a missing contract, duplicating an existing guard, or crossing an owner HOLD. This is an audit/synchronization cycle, not a product-progress cycle.
+- No PR merged; no independent review exists. No tests are claimed beyond named GitHub workflow results above.
+- Progress remains 45/55/28/32/20/55/48/43/32; portfolio mean 40%.
 
-3. **Character Visual Production**
-   - Inspected whole-candidate topology validator, candidate generation and malformed-root handling in #348.
-   - The candidate still comprises three disconnected facial patches. Validator correctness is not a connected head mesh, production topology, rig, deformation test or approved character art.
-   - No safe production geometry change was made without approved art direction/topology constraints. Exact-head topology acceptance workflow remains NOT VERIFIED; PR branch is diverged from main.
+### F. Next executable tasks by stream
+- **01:** implement simulator-originated trace capture only against authoritative runtime events; pair modes and retain replay digests; no difficulty tuning before review/calibration.
+- **02:** add supported MatchRuntime output-derived workload cases and separate allocation attribution; don't label unsupported collision/rules/tactical mechanics as measured.
+- **03:** obtain approved connected head topology/art direction, then produce connected geometry and deformation evidence.
+- **04:** generate actual 72 approved renders with per-artifact provenance and blind independent review.
+- **05:** extend portable negative fixtures and Gate B result reporting; cross-adapter parity waits for a genuinely distinct supported adapter; no UE work.
+- **06:** implement coordination only when team-policy command generation is explicit; test adversarial opponent response and spacing invariants.
+- **07:** obtain explicit P0 persistence/recovery policy and platform durability contract before durable writes.
+- **08:** establish rights-verifiable player image dataset and dual-review adjudication.
+- **09:** define device-neutral gesture event representation and caller-supplied timing policy before recognizer implementation.
+- **Portfolio:** request independent reviews, reconcile branches only after diff/base inspection, rerun exact-head CI after any rebase, and never self-merge.
 
-4. **Season Card Design**
-   - Inspected the 18-family/edition matrix, 72 evidence slots, complete-gate CLI and PR #356.
-   - #356 fixes the complete-gate CLI so it reads and validates the persisted review manifest instead of regenerating a fresh unreviewed matrix. Exact-head Acceptance Utilities 4/4 and Artwork Validation passed.
-   - Actual 72 production PNGs, source provenance, player identity/rights checks and independent visual review remain absent under #351. Synthetic fixture images are tests only.
-
-5. **Project Integration**
-   - Inspected coordinate adapter implementation, tick-bound command envelope, fixed-step frame planner and round-trip tests in #358.
-   - Signed axes, large values, multiple origins/scales and invalid input handling are covered in portable tests. Only one portable mapping exists; cross-adapter parity and Gate B are NOT RUN.
-   - No Unreal implementation or UE test was attempted. UE 5.9 remains HOLD. PR #358 is 15 commits behind main and has no exact-head C++ run.
-
-6. **Tactical System Design**
-   - Inspected tactical decision selector, command adapter, candidate generator and runtime integration.
-   - #355 now rejects Pass/Press/Cover candidates with missing target identity or target identity equal to the acting player; multi-actor runtime fixture still proves only selected actors move and no ball action is fabricated.
-   - Exact-head GCC/Clang C++ tests pass 39/39; MSVC still running; Artwork Validation passed.
-   - This is an identity/legal-candidate guard, not proof of coordinated pressing, cover, support geometry, opponent response or team-level tactical quality. #353 remains OPEN.
-
-7. **Game Experience & Player Controls**
-   - Inspected SettingsRegistry transaction semantics, snapshot import/export, scope isolation and supporting durable persistence contract.
-   - #359 adds a test proving Global snapshot import does not publish or clear staged Profile changes or mutate an already applied Match scope. Exact-head C++ and Artwork Validation passed.
-   - Registry remains in-memory only. Durable storage, stable profile identity, atomic replace, crash recovery, concurrent-writer semantics and P0 recovery policy remain unimplemented/awaiting owner decisions. #343 is design-only.
-
-8. **Artwork Discovery & Player Card Automation**
-   - Inspected benchmark asset verifier, path containment, canonical SHA-256 handling and malformed sample handling in #357.
-   - Exact-head Artwork Validation passed; the change hardens asset verification only.
-   - No real-player dataset, identity precision/recall, rights/license proof, dual-review adjudication or production asset promotion exists. #354 remains OPEN; branch is 15 commits behind main.
-
-9. **Input Control & Accessibility**
-   - Inspected binding schema, lookup, conflict validation and tests in #342.
-   - Current implementation safely rejects unsupported DirectionSequence representation, conflicting mappings and ambiguous lookups. It is not a hold/double-tap/sequence recognizer and has no session/device adapter or usability/fairness acceptance.
-   - No approved gesture event contract or numeric timing thresholds exist. Do not invent timing defaults. PR #342 is 22 commits behind main and lacks exact-head C++ verification.
-
-### E. Progress baseline — unchanged this cycle
-
-| Workstream | Product completion |
+### G. Progress baseline
+| Workstream | Completion |
 |---|---:|
 | 01 AI & Difficulty | 45% |
 | 02 Simulation Core & Performance | 55% |
@@ -108,30 +91,10 @@ Additional dependency and branch facts:
 | 09 Input Control & Accessibility | 32% |
 | **Portfolio mean** | **40%** |
 
-No percentage changed. #360/#355 are narrow boundary hardening with exact-head C++ CI partly pending; they do not satisfy product acceptance milestones. Commits, tests and validators are not completion percentages.
+No percentage changed; Cycle 03 did not achieve a product acceptance milestone.
 
-### F. Cross-workstream blockers and next executable tasks
-- **Stream 01:** capture real paired simulation traces and bind review evidence to authoritative runtime events; no difficulty weights/presets until calibration and approval.
-- **Stream 02:** implement representative full-match workload only after current MatchRuntime capability boundaries are mapped; add allocation attribution separately from timing.
-- **Stream 03:** obtain approved head topology/art direction, then create connected head geometry and deformation-ready evidence; do not promote disconnected patches.
-- **Stream 04:** produce actual 72 PNGs from approved source definitions/assets with provenance and blind independent review; no mock substitutions.
-- **Stream 05:** reconcile stale branch and add supported portable negative fixtures/cross-adapter parity; keep UE 5.9 HOLD and Gate B open.
-- **Stream 06:** extend multi-player tactical scenarios only where candidate/command policy is explicit; include opponent response and spacing invariants without invented weights.
-- **Stream 07:** resolve P0 persistence/recovery policy and platform durability guarantees before implementing durable writes.
-- **Stream 08:** source a rights-verifiable real-player benchmark and dual reviewers; do not promote assets on hash/path validation alone.
-- **Stream 09:** define gesture event representation and caller-supplied timing policy before implementing hold/double-tap/ordered sequence recognition; keep controller/keyboard on one canonical action resolver.
-- Portfolio-wide: obtain independent PR reviews, reconcile branches behind main, complete exact-head CI, and do not self-merge.
-
-### G. Decision gates remain unchanged
-- UE 5.9: **HOLD**.
-- Career Mode: **DEFERRED**.
-- MatchRuntime: stateless fixed-step, exactly 22 players (11 per side).
-- Tactical AI emits legal commands; MatchRuntime validates/executes. Presentation/Input never mutates Simulation directly.
-- Preserve Missing ≠ Null ≠ Unknown ≠ Zero; corrections preserve lineage; candidates are not canonical until accepted.
-- No arbitrary OVR/G10 weights, runtime difficulty presets, DDA/rubber-banding, tactical weights, persistence policy or gesture timing defaults.
-
-### H. Refresh protocol
-At the next session, re-read this block and the protocol, then refresh all PR heads, reviews, threads, workflow runs/jobs, open issues and dependencies. GitHub remains authoritative. This snapshot must not be reused as live state without revalidation.
+### H. Refresh rule
+At the next session, reread the protocol and this authoritative block, then refresh all PR heads, reviews, threads, workflow runs/jobs, open issues and dependencies. GitHub is authoritative. Historical sections below are not current state.
 
 ## CYCLE RECORD — 2026-12-31 — CYCLE 02 — IDENTITY AND TACTICAL BOUNDARY HARDENING
 
