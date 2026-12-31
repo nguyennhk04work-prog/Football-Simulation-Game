@@ -10457,3 +10457,17 @@ All nine currently tracked PR heads have a successful exact-head **Card Seasons 
 - Keep the last accepted progress baseline unchanged: 01 AI 45%; 02 Simulation 55%; 03 Character 28%; 04 Season Card 32%; 05 Integration 20%; 06 Tactical 55%; 07 Experience 48%; 08 Artwork 43%; 09 Input 32%; arithmetic mean 40%.
 - The new Character validator hardening and nine passing artwork workflow runs strengthen test/evidence hygiene, but do not complete production acceptance milestones. No percentage is increased.
 - UE 5.9 remains HOLD; Career Mode remains DEFERRED. No local test execution, independent review, or PR merge is claimed.
+
+
+## 382. Artwork benchmark path portability hardening — 2026-12-31
+
+- **Workstream 08 / PR #357** found a real validation defect: the source-image path guard previously searched for a doubled backslash sequence, so a single Windows-style backslash could pass the POSIX-path precheck and be interpreted differently across platforms.
+- Corrected `_open_regular_file` to reject any backslash character in `sourceImagePath`, preserving the manifest's portable relative-POSIX-path contract.
+- Added regression test `test_rejects_single_backslash_path_separator` using exactly one runtime backslash.
+- PR #357 latest head: `b0304850060b3c3623cc56c4a257a0d668bb207e`.
+- Exact-head Artwork Validation run `52938685706` completed SUCCESS. This run includes the artwork validator/test workflow; it is not an independent visual review, rights verification or player-identity adjudication.
+- PR #357 remains OPEN, UNMERGED and draft. No independent review is claimed.
+- This is a meaningful hardening of the artwork source-asset gate, but it does not satisfy the real-photo benchmark dataset, provenance or dual-review acceptance milestone. Workstream 08 remains 43%.
+
+### 382.1 Nine-stream progress control
+No other stream receives a percentage increase from this change. Maintain the last accepted baseline: 01 AI 45%; 02 Simulation 55%; 03 Character 28%; 04 Season Card 32%; 05 Integration 20%; 06 Tactical 55%; 07 Experience 48%; 08 Artwork 43%; 09 Input 32%; mean 40%.
