@@ -10426,3 +10426,34 @@ This section records code/test deltas made in one cycle across the workstreams. 
 01 AI 45%; 02 Simulation 55%; 03 Character 28%; 04 Season Card 32%; 05 Integration 20%; 06 Tactical 55%; 07 Experience 48%; 08 Artwork 43%; 09 Input 32%. Arithmetic mean remains 40%.
 - New tests and validators improve quality gates but do not satisfy their respective product-level acceptance milestones. Therefore no percentage is increased.
 - UE 5.9 remains HOLD; Career Mode remains DEFERRED.
+
+
+## 381. Nine-stream lock-in checkpoint — 2026-12-31
+
+### 381.1 New implementation delta
+- **Character Visual Production / PR #348**: hardened `_count_connected_components` so malformed region containers, non-list vertex arrays and non-list quad arrays do not crash topology summarization. Structural defects remain the responsibility of `_validate_patch`; summary generation now safely skips malformed containers. Added regression cases for `None`, integer and string containers.
+- Latest PR #348 head: `797b7a8aafe7cbb059ff6ef33f06e64eda854ffc`.
+- Exact-head GitHub Actions push run `52938023193` (Card Seasons Artwork Validation) completed SUCCESS. This validates the configured artwork workflow on that commit; it is not evidence of connected character topology or a production mesh.
+
+### 381.2 Exact-head workflow refresh
+All nine currently tracked PR heads have a successful exact-head **Card Seasons Artwork Validation** push run:
+- #342 `13ac0965ad48c257ed1a676c4f89ee77f14b8725` — run `52934160955`.
+- #346 `e1a8e8120d7158947ab14447ca8c2424de729bc7` — run `52934895309`.
+- #348 `797b7a8aafe7cbb059ff6ef33f06e64eda854ffc` — run `52938023193`.
+- #349 `f706b0d724930c76d33bdd382d26db521f5d7fcf` — run `52935424633`.
+- #355 `006b8ae58534afb375b00f645f5110822a014c45` — run `52934920504`.
+- #356 `9b4432efce2dd1859ad65c2a3f206710c730ca6f` — run `52935625217`.
+- #357 `7e90abd16ec8b24f909cabf5e0514e6448c1967c` — run `52935119015`.
+- #358 `1ec13c3d3783aefd1cf87123868a38a887d47b08` — run `52935348082`.
+- #359 `6bbbf68abe0abeb2bac276219de52a578f881c55` — run `52935395389`.
+- These are artwork-workflow results only. They do not substitute for the relevant C++/domain workflow or product acceptance evidence. In particular, no exact-head C++ workflow result was returned in this refresh for #342 or #358.
+
+### 381.3 Review and merge control
+- PRs #342, #346, #348, #349, #355, #356, #357, #358 and #359 remain OPEN and UNMERGED at this checkpoint.
+- Review submissions: zero on each of the nine PRs; inline review threads: zero on the sampled review refresh. No independent review or approval is claimed.
+- Mergeability snapshot: #349 and #355–#357 reported mergeable=true; #342, #346, #348, #358 and #359 reported mergeable=false in the latest metadata refresh. Recheck mergeability before any merge; do not merge solely on self-authored CI.
+
+### 381.4 Progress accounting
+- Keep the last accepted progress baseline unchanged: 01 AI 45%; 02 Simulation 55%; 03 Character 28%; 04 Season Card 32%; 05 Integration 20%; 06 Tactical 55%; 07 Experience 48%; 08 Artwork 43%; 09 Input 32%; arithmetic mean 40%.
+- The new Character validator hardening and nine passing artwork workflow runs strengthen test/evidence hygiene, but do not complete production acceptance milestones. No percentage is increased.
+- UE 5.9 remains HOLD; Career Mode remains DEFERRED. No local test execution, independent review, or PR merge is claimed.
