@@ -9,7 +9,7 @@
 
 namespace {
 // The benchmark is single-threaded. Keep allocation counters thread-local and
-// disable the instrumentation entirely during timing samples.
+// disable counter updates during wall-clock timing samples.
 thread_local bool trackAllocations = false;
 std::size_t allocations = 0U;
 std::size_t bytes = 0U;
