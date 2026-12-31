@@ -207,6 +207,31 @@ class RenderEvidenceMatrixTests(unittest.TestCase):
             errors = validate(data, root)
             self.assertTrue(any("scanline size does not match" in error for error in errors))
 
+    def test_rejects_png_chunk_with_reserved_bit_set(self):
+        data = build()
+        header = struct.pack(">IIBBBBB", 1, 1, 8, 6, 0, 0, 0)
+        pixels = b"\\x00" + bytes((10, 20, 30, 255))
+        png = (
+            b"\\x89PNG\\r\\n\\x1a\\n"
+            + png_chunk(b"IHDR", header)
+            + png_chunk(b"texT", b"reserved-bit-invalid")
+            + png_chunk(b"IDAT", zlib.compress(pixels))
+            + png_chunk(b"IEND", b"")
+        )
+        with tempfile.TemporaryDirectory() as temporary:
+            root = Path(temporary)
+            raster = root / "reserved-bit.png"
+            raster.write_bytes(png)
+            item = data["families"][0]["evidence"][0]
+            item.update({
+                "status": "REVIEWED",
+                "render_path": raster.name,
+                "sha256": hashlib.sha256(png).hexdigest(),
+                "reviewer_disposition": "PASS",
+            })
+            errors = validate(data, root)
+        self.assertTrue(any("reserved bit must be zero" in error for error in errors))
+
     def test_rejects_trailing_bytes_after_png_idat_zlib_stream(self):
         data = build()
         header = struct.pack(">IIBBBBB", 1, 1, 8, 6, 0, 0, 0)
