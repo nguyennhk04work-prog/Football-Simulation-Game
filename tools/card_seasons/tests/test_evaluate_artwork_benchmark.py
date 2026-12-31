@@ -202,6 +202,19 @@ class ArtworkBenchmarkTests(unittest.TestCase):
         self.assertTrue(any("reviews[0].subjectMatch must be boolean" in e for e in errors))
         self.assertTrue(any("reviews[0].maskEdgeDefectSeverity is invalid" in e for e in errors))
 
+
+    def test_empty_reviews_fail_validation_without_crashing(self):
+        row = sample("empty-reviews", 1)
+        row["reviews"] = []
+        errors = validate_dataset(dataset([row]))
+        self.assertTrue(any("reviews must contain at least two" in e for e in errors))
+
+    def test_non_object_review_records_fail_validation_without_crashing(self):
+        row = sample("non-object-review", 1)
+        row["reviews"] = [None, None]
+        errors = validate_dataset(dataset([row]))
+        self.assertTrue(any("reviews[0] must be an object" in e for e in errors))
+
     def test_invalid_top_k_rejected(self):
         with self.assertRaisesRegex(ValueError, "top_k"):
             evaluate_dataset(dataset([sample("ok", 1)]), top_k=0)
