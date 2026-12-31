@@ -9,7 +9,7 @@
 - Default branch: `main`.
 - Working protocol: `docs/PROJECT_WORKING_PROTOCOL_9_WORKSTREAMS.md`, blob SHA `d853a6bf027024258ccb613637c8abec121809f3`.
 - Handoff blob read before this cycle: `0c4e5f79e5fcf87024379090375dbee6f70d4d2b`.
-- Main commit before this handoff update: `4cdcaa8e9d6c37e734c0e78bbcf04a78bc20cc98`.
+- Main commit before this handoff update: `b565c44f5badf7c803dc2ac43877dd1c1963e9fc`.
 - This cycle refreshed all nine workstream PRs, current heads, reviews, inline threads, changed-file inventories, exact-head workflow runs, dependencies and all open repository issues.
 - All timestamps and statuses are point-in-time. A newer push, review, workflow, issue event or merge supersedes this snapshot.
 
@@ -19,21 +19,21 @@ All nine streams remain active. The project currently has ten relevant open PRs 
 
 | Stream | PR | Branch | Current head SHA | Draft | Mergeable snapshot | Exact-head CI |
 |---|---:|---|---|---|---|---|
-| 01 AI & Difficulty | [#346](https://github.com/nguyennhk04work-prog/Football-Simulation-Game/pull/346) | `feat/ai-domain-review-record-validator-2026-12-31` | `e1a8e8120d7158947ab14447ca8c2424de729bc7` | No | true | Workstream Acceptance Utilities PASS `52934902244` (4 jobs); Artwork Validation PASS `52934902247` |
-| 01 AI & Difficulty | [#360](https://github.com/nguyennhk04work-prog/Football-Simulation-Game/pull/360) | `ai/reject-invalid-observer-identity-candidates-2026-12-31` | `e9e901da9939c1859c22857e01d233d045f8b8bc` | Yes | true | C++ Simulation Core `52945870026`: GCC/Clang PASS (39/39 each), MSVC IN_PROGRESS; Artwork Validation PASS `52945870044` |
+| 01 AI & Difficulty | [#346](https://github.com/nguyennhk04work-prog/Football-Simulation-Game/pull/346) | `feat/ai-domain-review-record-validator-2026-12-31` | `e1a8e8120d7158947ab14447ca8c2424de729bc7` | No | false | Workstream Acceptance Utilities PASS `52934902244` (4 jobs); Artwork Validation PASS `52934902247` |
+| 01 AI & Difficulty | [#360](https://github.com/nguyennhk04work-prog/Football-Simulation-Game/pull/360) | `ai/reject-invalid-observer-identity-candidates-2026-12-31` | `e9e901da9939c1859c22857e01d233d045f8b8bc` | Yes | false | C++ Simulation Core PASS `52945870026` (GCC/Clang/MSVC, CTest 39/39 each); Artwork Validation PASS `52945870044` |
 | 02 Simulation Core & Performance | [#349](https://github.com/nguyennhk04work-prog/Football-Simulation-Game/pull/349) | `workload/match-runtime-sparse-commanded-fixture` | `3f90515d29334db679efcaeb958035a0571d02b2` | No | true | C++ Simulation Core PASS `52942415628` (GCC/Clang/MSVC, CTest 39/39; three workloads executed); Artwork Validation PASS `52942415626`. Base is stacked on PR #347. |
 | 03 Character Visual Production | [#348](https://github.com/nguyennhk04work-prog/Football-Simulation-Game/pull/348) | `characters/verify-whole-face-topology-connectivity` | `56de707ecc1dabcfd24e0426d47a6dd92089348f` | Yes | false | No pull_request Acceptance Utilities/topology run returned for this exact head; push Artwork Validation PASS `52942625406` only |
-| 04 Season Card Design | [#356](https://github.com/nguyennhk04work-prog/Football-Simulation-Game/pull/356) | `cards/72-render-evidence-completeness-gate-2026-12-31` | `478fff4b4fd66970b4a1fea44826b4fee8bf3d5e` | Yes | true | Workstream Acceptance Utilities PASS `52942549276` (4/4 jobs); Artwork Validation PASS `52942549354` |
+| 04 Season Card Design | [#356](https://github.com/nguyennhk04work-prog/Football-Simulation-Game/pull/356) | `cards/72-render-evidence-completeness-gate-2026-12-31` | `478fff4b4fd66970b4a1fea44826b4fee8bf3d5e` | Yes | false | Workstream Acceptance Utilities PASS `52942549276` (4/4 jobs); Artwork Validation PASS `52942549354` |
 | 05 Project Integration | [#358](https://github.com/nguyennhk04work-prog/Football-Simulation-Game/pull/358) | `integration/portable-adapter-roundtrip-parity-2026-12-31` | `1ec13c3d3783aefd1cf87123868a38a887d47b08` | Yes | false | No pull_request C++ Simulation Core run returned for this exact head; no Gate B acceptance |
-| 06 Tactical System Design | [#355](https://github.com/nguyennhk04work-prog/Football-Simulation-Game/pull/355) | `tactical/multi-actor-command-runtime-scenario-2026-12-31` | `0cde448f40e3ca6c34304b6e8482e3a18f8d5a51` | Yes | true | C++ Simulation Core `52945610515`: GCC/Clang PASS (39/39 each), MSVC IN_PROGRESS; Artwork Validation PASS `52945610389` |
-| 07 Game Experience & Player Controls | [#359](https://github.com/nguyennhk04work-prog/Football-Simulation-Game/pull/359) | `settings/global-snapshot-scope-isolation-2026-12-31` | `6bbbf68abe0abeb2bac276219de52a578f881c55` | Yes | true | C++ Simulation Core PASS `52935401576` (GCC/Clang/MSVC); Artwork Validation PASS `52935401561` |
+| 06 Tactical System Design | [#355](https://github.com/nguyennhk04work-prog/Football-Simulation-Game/pull/355) | `tactical/multi-actor-command-runtime-scenario-2026-12-31` | `0cde448f40e3ca6c34304b6e8482e3a18f8d5a51` | Yes | false | C++ Simulation Core PASS `52945610515` (GCC/Clang/MSVC, CTest 39/39 each); Artwork Validation PASS `52945610389` |
+| 07 Game Experience & Player Controls | [#359](https://github.com/nguyennhk04work-prog/Football-Simulation-Game/pull/359) | `settings/global-snapshot-scope-isolation-2026-12-31` | `6bbbf68abe0abeb2bac276219de52a578f881c55` | Yes | false | C++ Simulation Core PASS `52935401576` (GCC/Clang/MSVC); Artwork Validation PASS `52935401561` |
 | 08 Artwork Discovery & Player Card Automation | [#357](https://github.com/nguyennhk04work-prog/Football-Simulation-Game/pull/357) | `fix/artwork-benchmark-canonical-sha256-2026-12-31` | `e6cbee8e687fad4f2b724582e2a62f0fb40baff4` | Yes | false | Artwork Validation PASS `52942663729`; real-player benchmark/rights review not run |
 | 09 Input Control & Accessibility | [#342](https://github.com/nguyennhk04work-prog/Football-Simulation-Game/pull/342) | `design/input-control-accessibility-workstream-2026-12-31` | `13ac0965ad48c257ed1a676c4f89ee77f14b8725` | No | false | No pull_request C++ Simulation Core run returned for this exact head; push Artwork Validation PASS `52934160955` is not C++ verification |
 
 Additional dependency and branch facts:
 - PR #347 (base of #349) is OPEN/DRAFT, head `workload/match-runtime-neutral-vs-full-commanded`, mergeable=false. PR #349 must not be treated as independently merge-ready while its base dependency is unresolved.
-- PRs #342 and #348 are each 22 commits behind `main` and diverged from it; #358 and #357 are each 15 commits behind and diverged. #342 is 33 commits ahead, #348 14, #358 1, #357 7. Mergeability=false is not a verified merge conflict diagnosis, but branch reconciliation is required before merge.
-- PR #355 and #360 currently report mergeable=true; metadata is transient.
+- PRs #346 and #348 are each 23 commits behind `main`; #342 is 23 behind; #356, #358, #355 and #357 are 16 behind; #359 is 15 behind; #360 is 1 behind. These branches diverge from `main` at earlier merge bases. #342 is 33 commits ahead, #348 14, #346 7, #356 10, #358 1, #355 4, #357 7, #359 1, #360 4. Mergeability=false is not itself a conflict diagnosis, but branch reconciliation is required before merge.
+- All main-based workstream PRs currently report mergeable=false after the main-branch handoff update; PR #349 reports true against its stacked base #347, whose own branch is 23 commits behind main and mergeable=false. Metadata is transient.
 - PRs #345 (AI review protocol), #344 (performance workload plan) and #343 (settings persistence contract) remain OPEN, non-draft, mergeable=false at this refresh; they are supporting design dependencies, not accepted product features.
 - No PR was merged or self-approved.
 
@@ -148,8 +148,8 @@ At the next session, re-read this block and the protocol, then refresh all PR he
 - Existing work from the prior cycle remains as described in the current PR register: #349, #348, #356 and #357.
   
 ### Exact-head verification at cycle close
-- PR #360 head `e9e901da9939c1859c22857e01d233d045f8b8bc`: Artwork Validation PASS `52945870044`; C++ Simulation Core run `52945870026` has GCC and Clang jobs PASS (39/39 tests each); MSVC job was IN_PROGRESS at last check.
-- PR #355 head `0cde448f40e3ca6c34304b6e8482e3a18f8d5a51`: Artwork Validation PASS `52945610389`; C++ Simulation Core run `52945610515` has GCC and Clang jobs PASS (39/39 tests each); MSVC job was IN_PROGRESS at last check.
+- PR #360 head `e9e901da9939c1859c22857e01d233d045f8b8bc`: Artwork Validation PASS `52945870044`; C++ Simulation Core run `52945870026` has GCC, Clang and MSVC jobs PASS (39/39 tests each).
+- PR #355 head `0cde448f40e3ca6c34304b6e8482e3a18f8d5a51`: Artwork Validation PASS `52945610389`; C++ Simulation Core run `52945610515` has GCC, Clang and MSVC jobs PASS (39/39 tests each).
 - No local compiler/test run is claimed. No PR was merged. No independent review is recorded.
 - Workstreams 02–05 and 07–09 were audited and their outstanding tasks/blockers were carried forward; they did not receive new code changes in this cycle.
 
