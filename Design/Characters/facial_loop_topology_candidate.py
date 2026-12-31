@@ -136,6 +136,7 @@ def _validate_patch(name: str, patch: dict[str, Any]) -> list[str]:
     if not isinstance(quads, list) or not quads:
         return [f"{name}: quad faces are required"]
 
+    vertices_are_valid = True
     for index, vertex in enumerate(vertices):
         if (
             not isinstance(vertex, list)
@@ -144,6 +145,7 @@ def _validate_patch(name: str, patch: dict[str, Any]) -> list[str]:
                    or not math.isfinite(value) for value in vertex)
         ):
             errors.append(f"{name}: vertex {index} must contain three finite coordinates")
+            vertices_are_valid = False
 
     edge_use: dict[tuple[int, int], int] = {}
     vertex_adjacency = [set() for _ in vertices]
@@ -160,10 +162,7 @@ def _validate_patch(name: str, patch: dict[str, Any]) -> list[str]:
             errors.append(f"{name}: face {face_index} is not a valid four-vertex quad")
             continue
 
-        if any(len(vertex) != 3 or not all(
-            isinstance(value, (int, float)) and math.isfinite(value)
-            for value in vertex
-        ) for vertex in vertices):
+        if not vertices_are_valid:
             continue
 
         area_twice = 0.0
