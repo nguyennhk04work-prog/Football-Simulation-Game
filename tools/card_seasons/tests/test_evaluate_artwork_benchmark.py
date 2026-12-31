@@ -18,6 +18,8 @@ def sample(candidate_id, rank, subject=True, moment=True, rejected=False,
         "rankerScore": 0.7,
         "rankerRank": rank,
         "independentReviewerCount": 2,
+        "reviewerIds": ["reviewer-a", "reviewer-b"],
+        "adjudicatorId": "adjudicator-c",
         "adjudicated": True,
         "reviewSeconds": seconds,
         "compositionMode": mode,
@@ -116,6 +118,33 @@ class ArtworkBenchmarkTests(unittest.TestCase):
         row["sourcePageUrl"] = "http://example.org/photo"
         errors = validate_dataset(dataset([row]))
         self.assertTrue(any("sourcePageUrl must be an HTTPS URL" in e for e in errors))
+
+
+    def test_requires_distinct_pseudonymous_reviewer_ids_and_independent_adjudicator(self):
+        row = sample("reviewer-provenance", 1)
+        row["reviewerIds"] = ["reviewer-a", "reviewer-a"]
+        row["adjudicatorId"] = "reviewer-a"
+        errors = validate_dataset(dataset([row]))
+        self.assertTrue(any("reviewerIds must be unique" in e for e in errors))
+        self.assertTrue(any("adjudicatorId must be independent" in e for e in errors))
+
+    def test_reviewer_count_must_match_reviewer_id_list(self):
+        row = sample("reviewer-count", 1)
+        row["independentReviewerCount"] = 3
+        errors = validate_dataset(dataset([row]))
+        self.assertTrue(any("must equal len(reviewerIds)" in e for e in errors))
+
+    def test_reviewer_ids_must_be_non_empty_strings(self):
+        row = sample("reviewer-invalid", 1)
+        row["reviewerIds"] = ["reviewer-a", {"id": "reviewer-b"}]
+        errors = validate_dataset(dataset([row]))
+        self.assertTrue(any("reviewerIds must be an array" in e for e in errors))
+
+    def test_rejects_missing_adjudicator_identity(self):
+        row = sample("missing-adjudicator", 1)
+        row["adjudicatorId"] = ""
+        errors = validate_dataset(dataset([row]))
+        self.assertTrue(any("adjudicatorId must be a non-empty" in e for e in errors))
 
     def test_invalid_top_k_rejected(self):
         with self.assertRaisesRegex(ValueError, "top_k"):
