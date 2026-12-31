@@ -114,6 +114,74 @@ void invalidDefinitionsAreRejected() {
     expect(invalidScopeRejected, "unknown scope enum is rejected");
 }
 
+
+void snapshotsRoundTripDeterministicallyByScope() {
+    auto source = makeRegistry();
+    (void)source.stage(SettingsScope::Global, "audio.master_volume", 0.375);
+    (void)source.stage(SettingsScope::Global, "display.fullscreen", false);
+    (void)source.apply(SettingsScope::Global);
+    (void)source.stage(SettingsScope::Profile, "control.layout", std::string("wide\tcustom\n"));
+    (void)source.apply(SettingsScope::Profile);
+
+    const auto globalSnapshot = source.exportSnapshot(SettingsScope::Global);
+    expect(!globalSnapshot.empty(), "global snapshot is exported");
+    expect(globalSnapshot == source.exportSnapshot(SettingsScope::Global),
+           "snapshot serialization is deterministic");
+
+    auto restored = makeRegistry();
+    expect(restored.importSnapshot(SettingsScope::Global, globalSnapshot) ==
+           SettingsStatus::Applied, "global snapshot imports");
+    const auto volume = restored.read(SettingsScope::Global, "audio.master_volume");
+    const auto fullscreen = restored.read(SettingsScope::Global, "display.fullscreen");
+    expect(volume.has_value() && std::get<double>(*volume) == 0.375,
+           "double value round-trips without precision loss");
+    expect(fullscreen.has_value() && !std::get<bool>(*fullscreen),
+           "boolean value round-trips");
+
+    const auto profileSnapshot = source.exportSnapshot(SettingsScope::Profile);
+    expect(restored.importSnapshot(SettingsScope::Profile, profileSnapshot) ==
+           SettingsStatus::Applied, "profile snapshot imports independently");
+    const auto layout = restored.read(SettingsScope::Profile, "control.layout");
+    expect(layout.has_value() && std::get<std::string>(*layout) == "wide\tcustom\n",
+           "string delimiters round-trip through hex encoding");
+}
+
+void snapshotImportIsAtomicAndRejectsMalformedRecords() {
+    auto registry = makeRegistry();
+    const std::string validHeader = "PLSETTINGS\t1\t0\n";
+    const auto before = registry.read(SettingsScope::Global, "display.fullscreen");
+    const std::string partialThenInvalid =
+        validHeader + "b\t" + "646973706c61792e66756c6c73637265656e" + "\t0\n"
+        + "d\t" + "617564696f2e6d61737465725f766f6c756d65" + "\tnot-a-number\n";
+    expect(registry.importSnapshot(SettingsScope::Global, partialThenInvalid) ==
+           SettingsStatus::SnapshotMalformed,
+           "malformed snapshot value is rejected");
+    const auto after = registry.read(SettingsScope::Global, "display.fullscreen");
+    expect(before == after, "failed import leaves every setting unchanged");
+
+    expect(registry.importSnapshot(SettingsScope::Global, "PLSETTINGS\t2\t0\n") ==
+           SettingsStatus::SnapshotVersionMismatch,
+           "unsupported snapshot version is rejected");
+    expect(registry.importSnapshot(SettingsScope::Profile, validHeader) ==
+           SettingsStatus::ScopeMismatch,
+           "snapshot scope mismatch is rejected");
+}
+
+void snapshotImportRejectsDuplicateAndUnknownKeys() {
+    auto registry = makeRegistry();
+    const std::string key = "646973706c61792e66756c6c73637265656e";
+    const std::string duplicate =
+        "PLSETTINGS\t1\t0\nb\t" + key + "\t0\nb\t" + key + "\t1\n";
+    expect(registry.importSnapshot(SettingsScope::Global, duplicate) ==
+           SettingsStatus::SnapshotDuplicateKey,
+           "duplicate snapshot keys are rejected");
+
+    const std::string unknown =
+        "PLSETTINGS\t1\t0\nb\t6d697373696e67\t1\n";
+    expect(registry.importSnapshot(SettingsScope::Global, unknown) ==
+           SettingsStatus::UnknownKey, "unknown snapshot key is rejected");
+}
+
 }  // namespace
 
 int main() {
@@ -122,6 +190,9 @@ int main() {
     unknownKeysScopesAndTypesAreRejected();
     applyDoesNotCommitOtherScopes();
     invalidDefinitionsAreRejected();
+    snapshotsRoundTripDeterministicallyByScope();
+    snapshotImportIsAtomicAndRejectsMalformedRecords();
+    snapshotImportRejectsDuplicateAndUnknownKeys();
     if (failures != 0) {
         std::cerr << failures << " settings registry assertion(s) failed\n";
         return 1;
