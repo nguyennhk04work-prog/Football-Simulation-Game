@@ -8,6 +8,7 @@ from __future__ import annotations
 
 import argparse
 import json
+from datetime import date
 from pathlib import Path
 from typing import Any
 
@@ -65,19 +66,33 @@ def validate_review(record: Any) -> list[str]:
     if not isinstance(record["phase_ranges"], list) or not record["phase_ranges"]:
         errors.append("phase_ranges must be a non-empty array")
     else:
+        seen_phase_ids: set[str] = set()
+        previous_end: int | None = None
         for index, item in enumerate(record["phase_ranges"]):
             if not isinstance(item, dict):
                 errors.append(f"phase_ranges[{index}] must be an object")
                 continue
-            if not _nonempty_string(item.get("phase_id")):
+            phase_id = item.get("phase_id")
+            if not _nonempty_string(phase_id):
                 errors.append(f"phase_ranges[{index}].phase_id is required")
+            elif phase_id in seen_phase_ids:
+                errors.append(f"phase_ranges[{index}].phase_id must be unique")
+            else:
+                seen_phase_ids.add(phase_id)
+            valid_bounds = True
             for key in ("start_frame", "end_frame"):
                 value = item.get(key)
                 if not isinstance(value, int) or isinstance(value, bool) or value < 0:
                     errors.append(f"phase_ranges[{index}].{key} must be a non-negative integer")
-            if all(isinstance(item.get(k), int) and not isinstance(item.get(k), bool)
-                   for k in ("start_frame", "end_frame")) and item["end_frame"] < item["start_frame"]:
-                errors.append(f"phase_ranges[{index}] end_frame precedes start_frame")
+                    valid_bounds = False
+            if valid_bounds:
+                start, end = item["start_frame"], item["end_frame"]
+                if end < start:
+                    errors.append(f"phase_ranges[{index}] end_frame precedes start_frame")
+                else:
+                    if previous_end is not None and start <= previous_end:
+                        errors.append(f"phase_ranges[{index}] overlaps or is out of chronological order")
+                    previous_end = end
 
     evidence = record["evidence_packet"]
     if not isinstance(evidence, dict):
@@ -86,9 +101,9 @@ def validate_review(record: Any) -> list[str]:
         for key in sorted(REQUIRED_EVIDENCE):
             if key not in evidence:
                 errors.append(f"evidence_packet.{key} is missing")
-            elif isinstance(evidence[key], bool):
+            elif key == "initial_fixture_separate":
                 if evidence[key] is not True:
-                    errors.append(f"evidence_packet.{key} must be true")
+                    errors.append("evidence_packet.initial_fixture_separate must be true")
             elif not _nonempty_string(evidence[key]):
                 errors.append(f"evidence_packet.{key} must identify available evidence")
 
@@ -99,6 +114,13 @@ def validate_review(record: Any) -> list[str]:
         for key in ("role_or_qualification", "review_date"):
             if not _nonempty_string(reviewer.get(key)):
                 errors.append(f"reviewer.{key} is required")
+        review_date = reviewer.get("review_date")
+        if _nonempty_string(review_date):
+            try:
+                if date.fromisoformat(review_date).isoformat() != review_date:
+                    raise ValueError
+            except ValueError:
+                errors.append("reviewer.review_date must be a valid ISO-8601 calendar date (YYYY-MM-DD)")
 
     dimensions = record["dimensions"]
     if not isinstance(dimensions, dict):
