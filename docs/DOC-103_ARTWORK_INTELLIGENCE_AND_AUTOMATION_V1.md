@@ -23,7 +23,7 @@ Both modes preserve the master, constrain paths to the asset root, compute SHA-2
 
 ## 3. Why the mask is explicit
 
-A generic person segmentation model can segment people but cannot reliably establish which player is the intended PSCIS subject, whether teammates should remain, or whether a partly occluded body may be safely extracted. Therefore automated model masks, if introduced later, are proposals only. They must not bypass human subject selection and QA. The current processor intentionally avoids facial recognition, identity inference, cloud uploads, and generative reconstruction.
+A generic person segmentation model can segment people but cannot reliably establish which player is the intended PSCIS subject, whether teammates should remain, or whether a partly occluded body may be safely extracted. Therefore automated model masks, if introduced later, are proposals only. They must not bypass human subject selection and QA. The current processor intentionally avoids facial recognition, identity inference, cloud uploads, and generative reconstruction. Mask proposals now refuse source aliases, symbolic-link destinations and pre-existing output files; they are published atomically so a prior human-reviewed mask cannot be silently replaced. Proposal reports record the rembg package version alongside source and mask checksums.
 
 ## 4. Approval gates
 
@@ -40,7 +40,7 @@ Contextual groups continue to require primarySubjectDominant=true and supporting
 
 ## 5. Limitations and next engineering step
 
-This milestone is not an automatic background-removal engine and does not claim automated player identity verification. Human-reviewed masks are required for isolated cutouts. Next, evaluate optional local segmentation models as mask-proposal tools, compare edge quality and CPU/GPU requirements, and retain the same approval gates. No model dependency is mandatory in CI.
+This milestone is not an automatic background-removal engine and does not claim automated player identity verification. Human-reviewed masks are required for isolated cutouts. Optional local segmentation models are available only as mask-proposal tools. Their output remains untrusted until manually selected and reviewed; benchmark edge quality and CPU/GPU requirements before choosing a default, and retain the same approval gates. No model dependency is mandatory in CI.
 
 ## 6. Verification boundary
 
