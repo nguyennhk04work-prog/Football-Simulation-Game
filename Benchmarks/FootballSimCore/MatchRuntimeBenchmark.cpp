@@ -1,7 +1,6 @@
 #include "FootballSimCore/MatchRuntime.h"
 #include <algorithm>
 #include <array>
-#include <atomic>
 #include <chrono>
 #include <cstdlib>
 #include <iomanip>
@@ -42,8 +41,10 @@ void* operator new(std::size_t size) {
 }
 void* operator new[](std::size_t size) {
     if (void* p = std::malloc(size == 0U ? 1U : size)) {
-        allocations.fetch_add(1U, std::memory_order_relaxed);
-        bytes.fetch_add(size, std::memory_order_relaxed);
+        if (trackAllocations) {
+            ++allocations;
+            bytes += size;
+        }
         return p;
     }
     throw std::bad_alloc();
