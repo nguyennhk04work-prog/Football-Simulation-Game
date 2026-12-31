@@ -65,10 +65,12 @@ def validate_dataset(data: Any) -> list[str]:
             errors.append(f"{prefix}.adjudicated must be true")
         reviewer_count = sample.get("independentReviewerCount")
         reviewer_ids = sample.get("reviewerIds")
-        if not isinstance(reviewer_ids, list) or any(
-            not isinstance(reviewer_id, str) or not reviewer_id.strip()
-            for reviewer_id in reviewer_ids
-        ):
+        reviews = sample.get("reviews")
+        valid_reviewer_ids = (
+            isinstance(reviewer_ids, list)
+            and all(isinstance(reviewer_id, str) and reviewer_id.strip() for reviewer_id in reviewer_ids)
+        )
+        if not valid_reviewer_ids:
             errors.append(f"{prefix}.reviewerIds must be an array of non-empty pseudonymous IDs")
         else:
             if len(reviewer_ids) < 2:
@@ -77,13 +79,77 @@ def validate_dataset(data: Any) -> list[str]:
                 errors.append(f"{prefix}.reviewerIds must be unique")
         if type(reviewer_count) is not int or reviewer_count < 2:
             errors.append(f"{prefix}.independentReviewerCount must be an integer >= 2")
-        elif isinstance(reviewer_ids, list) and reviewer_count != len(reviewer_ids):
+        elif valid_reviewer_ids and reviewer_count != len(reviewer_ids):
             errors.append(f"{prefix}.independentReviewerCount must equal len(reviewerIds)")
+
         adjudicator_id = sample.get("adjudicatorId")
         if not isinstance(adjudicator_id, str) or not adjudicator_id.strip():
             errors.append(f"{prefix}.adjudicatorId must be a non-empty pseudonymous ID")
-        elif isinstance(reviewer_ids, list) and adjudicator_id in reviewer_ids:
+        elif valid_reviewer_ids and adjudicator_id in reviewer_ids:
             errors.append(f"{prefix}.adjudicatorId must be independent from reviewerIds")
+
+        if not isinstance(reviews, list) or len(reviews) < 2:
+            errors.append(f"{prefix}.reviews must contain at least two independent review records")
+        else:
+            review_ids = []
+            review_times = []
+            for review_index, review in enumerate(reviews):
+                review_prefix = f"{prefix}.reviews[{review_index}]"
+                if not isinstance(review, dict):
+                    errors.append(f"{review_prefix} must be an object")
+                    continue
+                reviewer_id = review.get("reviewerId")
+                if not isinstance(reviewer_id, str) or not reviewer_id.strip():
+                    errors.append(f"{review_prefix}.reviewerId must be a non-empty pseudonymous ID")
+                else:
+                    review_ids.append(reviewer_id)
+                for field in ("subjectMatch", "momentMatch"):
+                    if type(review.get(field)) is not bool:
+                        errors.append(f"{review_prefix}.{field} must be boolean")
+                review_time = review.get("reviewSeconds")
+                if type(review_time) not in (int, float) or not math.isfinite(review_time) or review_time < 0:
+                    errors.append(f"{review_prefix}.reviewSeconds must be finite and >= 0")
+                else:
+                    review_times.append(float(review_time))
+                review_edge = review.get("maskEdgeDefectSeverity")
+                if not isinstance(review_edge, str) or review_edge not in EDGE_SEVERITIES:
+                    errors.append(f"{review_prefix}.maskEdgeDefectSeverity is invalid")
+                elif mode == "isolated_cutout" and review_edge == "not_applicable":
+                    errors.append(f"{review_prefix}.maskEdgeDefectSeverity is required for isolated_cutout")
+                elif mode == "contextual_group" and review_edge != "not_applicable":
+                    errors.append(f"{review_prefix}.maskEdgeDefectSeverity must be not_applicable for contextual_group")
+            if len(review_ids) != len(set(review_ids)):
+                errors.append(f"{prefix}.reviews must have unique reviewerId values")
+            if valid_reviewer_ids and set(review_ids) != set(reviewer_ids):
+                errors.append(f"{prefix}.reviewerIds must match the reviewerId values in reviews")
+            if review_times and len(review_times) == len(reviews):
+                mean_review_time = sum(review_times) / len(review_times)
+                reported_review_time = sample.get("reviewSeconds")
+                if (type(reported_review_time) not in (int, float)
+                        or not math.isfinite(reported_review_time)
+                        or not math.isclose(float(reported_review_time), mean_review_time, rel_tol=1e-6, abs_tol=1e-6)):
+                    errors.append(f"{prefix}.reviewSeconds must equal the mean of reviews[].reviewSeconds")
+
+        adjudication = sample.get("adjudication")
+        if not isinstance(adjudication, dict):
+            errors.append(f"{prefix}.adjudication must be an object")
+        else:
+            if adjudication.get("adjudicatorId") != adjudicator_id:
+                errors.append(f"{prefix}.adjudication.adjudicatorId must match adjudicatorId")
+            for field in ("subjectMatch", "momentMatch", "maskEdgeDefectSeverity"):
+                if adjudication.get(field) != sample.get(field):
+                    errors.append(f"{prefix}.adjudication.{field} must match the adjudicated sample field")
+            rationale = adjudication.get("rationale")
+            if not isinstance(rationale, str) or not rationale.strip():
+                errors.append(f"{prefix}.adjudication.rationale must be a non-empty string")
+            if isinstance(reviews, list) and all(isinstance(review, dict) for review in reviews):
+                disagreements = any(
+                    len({review.get(field) for review in reviews}) > 1
+                    for field in ("subjectMatch", "momentMatch", "maskEdgeDefectSeverity")
+                )
+                if disagreements and isinstance(rationale, str) and len(rationale.strip()) < 20:
+                    errors.append(f"{prefix}.adjudication.rationale must explain reviewer disagreement (>= 20 characters)")
+
 
         score = sample.get("rankerScore")
         if type(score) not in (int, float) or not math.isfinite(score) or not 0 <= score <= 1:
