@@ -32,6 +32,7 @@ def validate_dataset(data: Any) -> list[str]:
         return errors + ["samples must be a non-empty array"]
 
     seen: set[str] = set()
+    ranks_by_query: dict[str, set[int]] = {}
     for index, sample in enumerate(samples):
         prefix = f"samples[{index}]"
         if not isinstance(sample, dict):
@@ -45,6 +46,9 @@ def validate_dataset(data: Any) -> list[str]:
         else:
             seen.add(candidate_id)
 
+        query_id = sample.get("queryId")
+        if not isinstance(query_id, str) or not query_id.strip():
+            errors.append(f"{prefix}.queryId must be a non-empty string")
         digest = sample.get("sourceImageSha256")
         if not isinstance(digest, str) or not SHA256_RE.fullmatch(digest):
             errors.append(f"{prefix}.sourceImageSha256 must be 64 lowercase hexadecimal characters")
@@ -67,6 +71,11 @@ def validate_dataset(data: Any) -> list[str]:
         rank = sample.get("rankerRank")
         if type(rank) is not int or rank < 1:
             errors.append(f"{prefix}.rankerRank must be an integer >= 1")
+        elif isinstance(query_id, str) and query_id.strip():
+            ranks = ranks_by_query.setdefault(query_id, set())
+            if rank in ranks:
+                errors.append(f"{prefix}.rankerRank is duplicated within queryId {query_id}")
+            ranks.add(rank)
         review_seconds = sample.get("reviewSeconds")
         if type(review_seconds) not in (int, float) or not math.isfinite(review_seconds) or review_seconds < 0:
             errors.append(f"{prefix}.reviewSeconds must be finite and >= 0")
@@ -99,7 +108,26 @@ def evaluate_dataset(data: dict[str, Any], top_k: int = 5) -> dict[str, Any]:
         s for s in samples
         if not s["rankerHardReject"] and not (s["subjectMatch"] and s["momentMatch"])
     ]
-    ordered_relevant = sorted(relevant, key=lambda s: s["rankerRank"])
+    queries: dict[str, list[dict[str, Any]]] = {}
+    for sample in samples:
+        queries.setdefault(sample["queryId"], []).append(sample)
+    query_recall = []
+    reciprocal_ranks = []
+    for query_samples in queries.values():
+        query_relevant = [
+            s for s in query_samples if s["subjectMatch"] and s["momentMatch"]
+        ]
+        if query_relevant:
+            query_recall.append(
+                sum(1 for s in query_relevant if s["rankerRank"] <= top_k)
+                / len(query_relevant)
+            )
+            first_relevant_rank = min(s["rankerRank"] for s in query_relevant)
+            reciprocal_ranks.append(1 / first_relevant_rank)
+        else:
+            # A query with no relevant candidate contributes zero to MRR.
+            reciprocal_ranks.append(0.0)
+
     isolated = [s for s in samples if s["compositionMode"] == "isolated_cutout"]
     defects = [s for s in isolated if s["maskEdgeDefectSeverity"] in {"minor", "major"}]
 
@@ -107,6 +135,7 @@ def evaluate_dataset(data: dict[str, Any], top_k: int = 5) -> dict[str, Any]:
         "schemaVersion": 1,
         "datasetId": data["datasetId"],
         "sampleCount": len(samples),
+        "queryCount": len(queries),
         "fullyRelevantCount": len(relevant),
         "rankerTriage": {
             "hardRejectFalseRejectCount": len(hard_rejected_relevant),
@@ -123,15 +152,12 @@ def evaluate_dataset(data: dict[str, Any], top_k: int = 5) -> dict[str, Any]:
             ),
         },
         "ranking": {
-            "recallAtK": (
-                sum(1 for s in relevant if s["rankerRank"] <= top_k) / len(relevant)
-                if relevant else None
-            ),
-            "meanReciprocalRank": (
-                sum(1 / s["rankerRank"] for s in relevant) / len(relevant)
-                if relevant else None
-            ),
+            "macroRecallAtK": sum(query_recall) / len(query_recall) if query_recall else None,
+            "meanReciprocalRank": sum(reciprocal_ranks) / len(reciprocal_ranks),
+            "queriesWithRelevantCandidates": len(query_recall),
+            "queriesWithoutRelevantCandidates": len(queries) - len(query_recall),
             "topK": top_k,
+            "aggregation": "per-query; MRR assigns zero to queries without a relevant candidate",
         },
         "humanReview": {
             "meanReviewSeconds": sum(s["reviewSeconds"] for s in samples) / len(samples),
