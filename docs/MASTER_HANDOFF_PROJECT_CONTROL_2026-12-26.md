@@ -9820,7 +9820,7 @@ After §319 was committed to main at f4d0cd425ed9335fdc3af7157819402b12b8bbfa an
 
 - **PR #320** — merged at `0732b08cac57a54ce8898104bf09deb369c477df`. Four-phase sequential scenario covers all 22 agents per phase, persistent per-agent PerceptionMemory, possession changes, team coordination and one deliberately occluded/reacquired opponent. Exact-head GCC/Clang/MSVC and Artwork PASS. This is not a 90-minute match or human football quality review; post-merge C++ was still running at checkpoint.
 - **PR #321** — closed as superseded because PR #320 changed the shared CMake file and the old branch became dirty against main.
-- **PR #322** — replacement TacticalDecisionAdapter on latest main. Maps resolved commands to existing legal candidates at the upstream decision boundary; does not inflate scores or fabricate hidden-state targets. RetainPossession requires confirmed possession and chooses the lowest-risk available pass. Side overload only works if the candidate set already contains a support target on that side. Exact-head GCC/Clang/MSVC and Artwork are in progress at checkpoint; do not merge until all exact-head checks pass.
+- **PR #322** — replacement TacticalDecisionAdapter on latest main. Maps resolved commands to existing legal candidates at the upstream decision boundary; does not inflate scores or fabricate hidden-state targets. RetainPossession requires confirmed possession and chooses the lowest-risk available pass. Side overload only works if the candidate set already contains a support target on that side. Exact-head GCC and Clang PASS; MSVC is still running; Artwork PASS. Do not merge until MSVC and all exact-head checks pass.
 
 ### 361.3 Seven workstreams — current gates
 
