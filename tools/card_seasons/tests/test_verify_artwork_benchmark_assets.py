@@ -95,6 +95,16 @@ class ArtworkBenchmarkAssetTests(unittest.TestCase):
                 self.root, self.sample(sourceImagePath="folder\\player.png")
             )
 
+    def test_rejects_noncanonical_posix_path_components(self):
+        for path in ("photos//player.png", "photos/./player.png",
+                     "./photos/player.png", "photos/player.png/"):
+            with self.subTest(path=path), self.assertRaisesRegex(
+                ValueError, "canonical POSIX path components"
+            ):
+                VERIFIER.verify_sample_asset(
+                    self.root, self.sample(sourceImagePath=path)
+                )
+
     def test_rejects_symlink_in_any_path_component(self):
         target = self.root / "real"
         target.mkdir()
