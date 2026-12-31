@@ -198,17 +198,26 @@ def _validate_patch(name: str, patch: dict[str, Any]) -> list[str]:
                 f"found {boundary_edges}"
             )
 
-    if vertex_adjacency and all(vertex_adjacency):
-        visited = set()
-        stack = [0]
-        while stack:
-            current = stack.pop()
-            if current in visited:
-                continue
-            visited.add(current)
-            stack.extend(vertex_adjacency[current] - visited)
-        if len(visited) != len(vertices):
-            errors.append(f"{name}: quad patch is disconnected")
+    if vertex_adjacency:
+        isolated_vertices = [
+            index for index, neighbours in enumerate(vertex_adjacency)
+            if not neighbours
+        ]
+        if isolated_vertices:
+            errors.append(
+                f"{name}: unused vertices found ({len(isolated_vertices)})"
+            )
+        else:
+            visited = set()
+            stack = [0]
+            while stack:
+                current = stack.pop()
+                if current in visited:
+                    continue
+                visited.add(current)
+                stack.extend(vertex_adjacency[current] - visited)
+            if len(visited) != len(vertices):
+                errors.append(f"{name}: quad patch is disconnected")
 
     return errors
 
