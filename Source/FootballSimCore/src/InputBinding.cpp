@@ -100,15 +100,21 @@ std::vector<InputBindingValidation> validateInputBindings(
             const auto& a = bindings[left];
             const auto& b = bindings[right];
             if (!contextsOverlap(a.contextMask, b.contextMask) ||
-                a.device != b.device || a.primaryControl != b.primaryControl) {
+                a.device != b.device) {
                 continue;
             }
 
-            const auto conflictStatus = samePhysicalGesture(a, b)
-                ? (a.action == b.action
-                    ? InputBindingStatus::DuplicateBinding
-                    : InputBindingStatus::AmbiguousBinding)
-                : InputBindingStatus::AmbiguousPrefix;
+            const bool samePrimary = a.primaryControl == b.primaryControl;
+            const bool sameAction = a.action == b.action;
+            if (!samePrimary && !sameAction) continue;
+
+            const auto conflictStatus = samePrimary
+                ? (samePhysicalGesture(a, b)
+                    ? (sameAction
+                        ? InputBindingStatus::DuplicateBinding
+                        : InputBindingStatus::AmbiguousBinding)
+                    : InputBindingStatus::AmbiguousPrefix)
+                : InputBindingStatus::AmbiguousBinding;
             result[left].status = conflictStatus;
             result[right].status = conflictStatus;
         }
