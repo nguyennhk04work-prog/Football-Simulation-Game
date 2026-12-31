@@ -31,6 +31,7 @@ add_library(football_sim_core
     Source/FootballSimCore/src/EngineAdapterContract.cpp
     Source/FootballSimCore/src/MatchSessionPause.cpp
     Source/FootballSimCore/src/TacticalCommand.cpp
+    Source/FootballSimCore/src/ReplayPlaybackController.cpp
 )
 target_include_directories(football_sim_core PUBLIC
     Source/FootballSimCore/include
@@ -421,3 +422,15 @@ target_compile_options(football_ai_22_agent_human_control_integration_tests PRIV
 )
 add_test(NAME football_ai_22_agent_human_control_integration_tests
     COMMAND football_ai_22_agent_human_control_integration_tests)
+
+
+# Replay playback transport remains independent of live-match pause.
+add_executable(replay_playback_controller_tests
+    Tests/FootballSimCore/ReplayPlaybackControllerTests.cpp
+)
+target_link_libraries(replay_playback_controller_tests PRIVATE football_sim_core)
+target_compile_options(replay_playback_controller_tests PRIVATE
+    $<$<CXX_COMPILER_ID:GNU,Clang>:-Wall;-Wextra;-Wpedantic;-Werror>
+    $<$<CXX_COMPILER_ID:MSVC>:/W4;/WX>
+)
+add_test(NAME replay_playback_controller_tests COMMAND replay_playback_controller_tests)
