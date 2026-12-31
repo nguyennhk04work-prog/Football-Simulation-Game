@@ -10273,3 +10273,18 @@ After §319 was committed to main at f4d0cd425ed9335fdc3af7157819402b12b8bbfa an
 - A feature that cannot be invoked equivalently on both devices must either receive a semantics-equivalent invocation or be excluded from all competitive play. Device-specific shortcuts cannot change action strength, timing, cadence or success probability.
 - Gate C and Gate E remain BLOCKED pending the normalization inventory, canonical action specifications, parity matrix and paired tests. This is a design clarification; it does not claim these artifacts or gameplay features are implemented.
 - Architecture update commit: `c317eeb643acfc53ebe571273e7dcdd61b695083`; PR #342 requires latest-head validation before merge.
+
+
+## 378. Source-backed cross-game input feature inventory v0.1 (2026-12-31)
+
+- Added `docs/INPUT_CROSS_GAME_FEATURE_NORMALIZATION_INVENTORY_V0_1_2026-12-31.md` (commit `f3309ed84b6102815b9dd4bb9e3a8d022b3702dc`) to PR #342 branch.
+- Inventory records sourced behavior and evidence limits for:
+  - FC 27 Player Lock, Power Shot, Dinked Pass and Low Driven shot modifier.
+  - eFootball Stunning Shot/Pass/Cross, Match-up, Pressure, defensive actions, manual cursor change, feints and platform-scoped controller command configuration.
+  - FC Online “giật Z”/drag-back as a ball-control candidate, while explicitly separating Z+S strong ground pass.
+- Important semantic distinction: Player Lock controls an off-ball teammate; “giật Z” manipulates the ball at the ball carrier; Power Shot is a committed shot. They are not interchangeable capabilities.
+- Current FC Online “giật Z” evidence remains secondary and partly historical; current-client observation and controller equivalence are required before marking it verified.
+- Proposed canonical Action IDs are design candidates only, not runtime enum values or gameplay approvals.
+- Inventory defines paired controller/keyboard acceptance tests for legal activation, timing, ball/player movement, execution error, costs, recovery, defensive counterplay, command cadence and device switching.
+- Gate A evidence inventory is PARTIAL; Gates C/D/E remain BLOCKED. Gate F remains HOLD.
+- PR #342 latest head is now `f3309ed84b6102815b9dd4bb9e3a8d022b3702dc`; all required checks must pass again for this new head. No merge is authorized by this update.
