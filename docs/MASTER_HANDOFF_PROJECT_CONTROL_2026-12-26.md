@@ -10471,3 +10471,62 @@ All nine currently tracked PR heads have a successful exact-head **Card Seasons 
 
 ### 382.1 Nine-stream progress control
 No other stream receives a percentage increase from this change. Maintain the last accepted baseline: 01 AI 45%; 02 Simulation 55%; 03 Character 28%; 04 Season Card 32%; 05 Integration 20%; 06 Tactical 55%; 07 Experience 48%; 08 Artwork 43%; 09 Input 32%; mean 40%.
+
+
+## 383. LOCK-IN portfolio execution cycle — 2026-12-31
+
+### 383.1 Mandatory protocol and live-state refresh
+- Read the full `docs/PROJECT_WORKING_PROTOCOL_9_WORKSTREAMS.md` (blob `b507a0dfdaf95ab27a21b9a9f9f02acc4d5359b7`) before work.
+- Read the Master Handoff authority section and reconciled current PR, issue, branch, head SHA, review and workflow state directly from GitHub.
+- Nine PRs remain OPEN and UNMERGED: #342, #346, #348, #349, #355, #356, #357, #358, #359.
+- Review submissions and inline review threads: zero on all nine PRs at this cycle's refresh.
+- Mergeability snapshot: #349 reported mergeable=true; the other eight reported mergeable=false. Recheck before any future merge.
+- Open dedicated acceptance issues remain #351 (72 Season Card renders), #352 (Gate B adapter parity), #353 (multi-player tactical coordination/opponent response), #354 (real-player artwork benchmark and dual review).
+
+### 383.2 New implementation findings and changes
+**Workstream 03 — Character Visual Production / PR #348**
+- Found a concrete crash path in `_validate_patch`: malformed vertex records (e.g. `None`, integer or string) were first recorded as validation errors, but a later face-validation expression called `len(vertex)` and iterated its contents without checking its type. This converted a useful validation result into an uncaught TypeError.
+- Changed the validator to track whether all vertex records are structurally valid and skip geometry calculations for malformed vertex data.
+- Added regression cases for malformed vertex records and boolean coordinate values.
+- Source commit: `feecd9da37358ead255d7a06507b81d5835748f0`; test/head commit: `92db8e8b7b275ae1397bfa9736ad8d211985d028`.
+- At checkpoint, no workflow run was returned for the new exact head. Status: IMPLEMENTED, CI NOT YET VERIFIED. Do not claim PASS.
+
+**Workstream 04 — Season Card Design / PR #356**
+- Found Python's bool/int subtype edge case: `True == 1`, so the existing `schema_version != 1` check accepted boolean `True` as schema version 1.
+- Hardened schema validation to require an integer and explicitly reject booleans.
+- Added regression test `test_rejects_boolean_schema_version`.
+- Source commit: `fdbc3b47bd04351eacac217590f5a3341a249e7d`; test/head commit: `bb143a79af050a63148b5d580256918f2351939a`.
+- Exact-head Workstream Acceptance Utilities run `52941242892` and Card Seasons Artwork Validation run `52941242980` were IN_PROGRESS at checkpoint. No PASS claimed.
+
+### 383.3 Live exact-head workflow snapshot
+- #342 `13ac0965ad48c257ed1a676c4f89ee77f14b8725`: no pull_request run returned; push run `52934160955` is Artwork Validation only. Relevant C++ workflow remains unverified at exact head.
+- #346 `e1a8e8120d7158947ab14447ca8c2424de729bc7`: Workstream Acceptance Utilities `52934902244` PASS; Artwork Validation `52934902247` PASS.
+- #348 `92db8e8b7b275ae1397bfa9736ad8d211985d028`: no exact-head workflow run returned after the new validator fix.
+- #349 `f706b0d724930c76d33bdd382d26db521f5d7fcf`: C++ Simulation Core `52935431782` PASS; Artwork Validation `52935431790` PASS.
+- #355 `006b8ae58534afb375b00f645f5110822a014c45`: C++ Simulation Core `52934926563` PASS; Artwork Validation `52934926493` PASS.
+- #356 `bb143a79af050a63148b5d580256918f2351939a`: Workstream Acceptance Utilities `52941242892` IN_PROGRESS; Artwork Validation `52941242980` IN_PROGRESS.
+- #357 `b0304850060b3c3623cc56c4a257a0d668bb207e`: Artwork Validation `52938692273` PASS.
+- #358 `1ec13c3d3783aefd1cf87123868a38a887d47b08`: no pull_request run returned; push run `52935348082` is Artwork Validation only. Relevant C++ workflow remains unverified at exact head.
+- #359 `6bbbf68abe0abeb2bac276219de52a578f881c55`: C++ Simulation Core `52935401576` PASS; Artwork Validation `52935401561` PASS.
+- Workflow PASS refers only to the named workflow, not product acceptance. No local test execution is claimed.
+
+### 383.4 Portfolio findings and remaining work by stream
+1. **AI & Difficulty / #346** — validator and record-completeness tooling only; no simulator-generated paired AI-vs-AI/Human-vs-AI traces or football-domain adjudication. Continue with real trace production and review; do not infer AI quality from schema tests.
+2. **Simulation Core & Performance / #349** — sparse/neutral/full-command workload corpus runs in CI, but runner-local microbenchmarks are diagnostic only. Allocation attribution and representative full-match workload remain absent; no full-match performance claim.
+3. **Character Visual / #348** — validator crash path fixed but exact-head CI pending; facial candidate remains three disconnected patches, not a connected production mesh or approved rig/deformation asset.
+4. **Season Card / #356** — boolean schema defect fixed; actual 72 PNG outputs, provenance, independent visual review and exact-head workflow completion remain outstanding.
+5. **Project Integration / #358** — portable coordinate round-trip tests only; no second adapter enabled and Gate B cross-adapter parity remains NOT_RUN. UE 5.9 remains HOLD.
+6. **Tactical System / #355** — deterministic multi-actor command execution coverage exists; coordinated press/cover, opponent response and team-level tactical quality remain unproven; issue #353 tracks the next acceptance suite.
+7. **Game Experience / #359** — in-memory settings scope isolation test passes; durable storage, identity, atomic replacement, crash recovery and P0 policy remain unresolved.
+8. **Artwork Discovery / #357** — path portability and canonical SHA-256 validation are hardened; real-player benchmark, image rights/provenance, identity adjudication, dual review and metrics remain outstanding under issue #354.
+9. **Input & Accessibility / #342** — binding validation rejects ambiguity and unsupported sequence representation; hold/double-tap/ordered sequence recognizers, device profiles, session adapter and usability/fairness tests remain incomplete. Exact-head C++ CI not verified in this refresh.
+
+### 383.5 Progress accounting
+- Keep baseline unchanged: 01 AI 45%; 02 Simulation 55%; 03 Character 28%; 04 Season Card 32%; 05 Integration 20%; 06 Tactical 55%; 07 Experience 48%; 08 Artwork 43%; 09 Input 32%; arithmetic mean 40%.
+- The two fixes above improve validator robustness, but do not meet product-level acceptance milestones. No percentage increase.
+- UE 5.9 remains HOLD; Career Mode remains DEFERRED. No PR merge or independent review is claimed.
+
+### 383.6 Next actions
+- Verify exact-head CI for #348 and completion of both #356 runs; inspect job logs, not just aggregate conclusion.
+- Resolve why #342 and #358 have no relevant exact-head C++ workflow result; do not treat Artwork Validation as a substitute.
+- Continue independent, evidence-backed work in all nine streams, prioritizing product-level acceptance blockers and not adding unsupported gameplay or content assumptions.
