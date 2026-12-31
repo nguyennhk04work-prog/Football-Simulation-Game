@@ -34,12 +34,12 @@ def _open_regular_file(root: Path, relative_name: str):
         raise ValueError("sourceImagePath must be a non-empty relative POSIX path")
     if "\\" in relative_name:
         raise ValueError("sourceImagePath must use portable POSIX separators")
+    relative = PurePosixPath(relative_name)
+    if relative.is_absolute() or ".." in relative.parts:
+        raise ValueError("sourceImagePath must not be absolute or traverse parent directories")
     raw_parts = relative_name.split("/")
     if any(part in {"", "."} for part in raw_parts):
         raise ValueError("sourceImagePath must use canonical POSIX path components")
-    relative = PurePosixPath(relative_name)
-    if relative.is_absolute() or any(part in {"", ".", ".."} for part in relative.parts):
-        raise ValueError("sourceImagePath must not be absolute or traverse parent directories")
     if not relative.parts:
         raise ValueError("sourceImagePath must identify a file")
 
