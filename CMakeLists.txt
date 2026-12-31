@@ -446,3 +446,16 @@ target_compile_options(settings_registry_tests PRIVATE
     $<$<CXX_COMPILER_ID:MSVC>:/W4;/WX>
 )
 add_test(NAME settings_registry_tests COMMAND settings_registry_tests)
+
+# Sequential multi-phase perception/decision coverage for all 22 agents.
+
+add_executable(football_ai_22_agent_sequential_phase_tests
+    Tests/FootballSimCore/FootballAi22AgentSequentialPhaseTests.cpp
+)
+target_link_libraries(football_ai_22_agent_sequential_phase_tests PRIVATE football_sim_core)
+target_compile_options(football_ai_22_agent_sequential_phase_tests PRIVATE
+    $<$<CXX_COMPILER_ID:GNU,Clang>:-Wall;-Wextra;-Wpedantic;-Werror>
+    $<$<CXX_COMPILER_ID:MSVC>:/W4;/WX>
+)
+add_test(NAME football_ai_22_agent_sequential_phase_tests
+    COMMAND football_ai_22_agent_sequential_phase_tests)
