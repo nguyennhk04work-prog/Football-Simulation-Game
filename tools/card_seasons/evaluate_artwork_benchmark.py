@@ -64,8 +64,26 @@ def validate_dataset(data: Any) -> list[str]:
         if sample.get("adjudicated") is not True:
             errors.append(f"{prefix}.adjudicated must be true")
         reviewer_count = sample.get("independentReviewerCount")
+        reviewer_ids = sample.get("reviewerIds")
+        if not isinstance(reviewer_ids, list) or any(
+            not isinstance(reviewer_id, str) or not reviewer_id.strip()
+            for reviewer_id in reviewer_ids
+        ):
+            errors.append(f"{prefix}.reviewerIds must be an array of non-empty pseudonymous IDs")
+        else:
+            if len(reviewer_ids) < 2:
+                errors.append(f"{prefix}.reviewerIds must contain at least two independent reviewers")
+            if len(set(reviewer_ids)) != len(reviewer_ids):
+                errors.append(f"{prefix}.reviewerIds must be unique")
         if type(reviewer_count) is not int or reviewer_count < 2:
             errors.append(f"{prefix}.independentReviewerCount must be an integer >= 2")
+        elif isinstance(reviewer_ids, list) and reviewer_count != len(reviewer_ids):
+            errors.append(f"{prefix}.independentReviewerCount must equal len(reviewerIds)")
+        adjudicator_id = sample.get("adjudicatorId")
+        if not isinstance(adjudicator_id, str) or not adjudicator_id.strip():
+            errors.append(f"{prefix}.adjudicatorId must be a non-empty pseudonymous ID")
+        elif isinstance(reviewer_ids, list) and adjudicator_id in reviewer_ids:
+            errors.append(f"{prefix}.adjudicatorId must be independent from reviewerIds")
 
         score = sample.get("rankerScore")
         if type(score) not in (int, float) or not math.isfinite(score) or not 0 <= score <= 1:
