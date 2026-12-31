@@ -30,6 +30,29 @@ Initial fixture candidates (only implement scenarios supported by current MatchR
 
 Do not label a fixture “press”, “counterattack”, “corner”, “penalty” or “full match” unless the underlying simulation contract actually represents that mechanic. Tactical intent labels belong in a higher-level integration benchmark, not in a fabricated MatchRuntime fixture.
 
+## 2A. API feasibility review against current MatchRuntime (2026-12-31)
+
+Reviewed the current `MatchRuntime.h`, `MatchRuntime.cpp`, `MatchRuntimeTests.cpp` and existing benchmark on `main`. The fixture names below are constrained by the actual public inputs and outputs:
+
+| Candidate | API evidence | Decision |
+|---|---|---|
+| MRW-01-neutral | 22-player roster, 22 optional commands, fixed-step advance | Supported baseline |
+| MRW-02-dense-movement | Per-player `MovementInput` commands for all 22 players | Supported; vary legal command vectors while retaining deterministic roster |
+| MRW-03-close-proximity | Runtime builds player bodies for WorldStep, but current WorldStep contract does not implement player-player collision response | Defer as a collision workload; close spacing alone may be used only as a geometry-neutral roster-layout fixture and must not claim contact work |
+| MRW-04-ball-interaction | Ball flight, ball-player contacts, possession updates and one optional `BallFootActionInput` per advance are represented | Supported as separate subfixtures; do not conflate a possession acquisition with a successful foot action |
+| MRW-05-high-event | Result exposes contact, trajectory, possession, ball-action and goal-crossing outputs; caller-defined goals are supported | Supported only when fixture construction demonstrates the intended output cardinality; never assume high event density from its label |
+| MRW-06-zero-substep | `elapsedSeconds=0` returns without fixed-step execution after validation/setup | Supported setup-floor diagnostic |
+| MRW-07-substep-sweep | Accumulator, fixed-step duration and maximum substep cap are explicit API inputs | Supported; record requested elapsed time, executed substeps and retained accumulator |
+
+Important constraints observed in source:
+- Exactly 22 players and exactly 11 players per team are mandatory.
+- Commands are optional per player, must reference known unique player IDs, and at most one ball action may be supplied per advance call.
+- Commands remain constant for every fixed substep in one call; a ball action is consumed at most once during that call.
+- Player-player collision, tactical AI, rules, and finite pitch boundaries are explicitly outside the current MatchRuntime slice.
+- Goal crossings depend on configured goal geometry; they are events, not evidence of player-player or tactical mechanics.
+
+This review is an API feasibility check, not a performance result. The next implementation must keep unsupported workload candidates deferred and add fixture-level correctness assertions before timing.
+
 ## 3. Measurement protocol
 
 For each fixture:
