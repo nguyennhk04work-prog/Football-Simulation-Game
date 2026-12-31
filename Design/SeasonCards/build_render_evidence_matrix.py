@@ -69,6 +69,9 @@ def _validate_png_structure(data: bytes) -> list[str]:
         if any(value < 65 or value > 122 or 90 < value < 97 for value in chunk_type):
             errors.append("PNG chunk type contains invalid characters")
             break
+        if 97 <= chunk_type[2] <= 122:
+            errors.append("PNG chunk type reserved bit must be zero")
+            break
         if chunk_index == 0 and chunk_type != b"IHDR":
             errors.append("PNG IHDR must be the first chunk")
             break
