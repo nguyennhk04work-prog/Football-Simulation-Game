@@ -41,6 +41,13 @@ class RenderEvidenceMatrixTests(unittest.TestCase):
             )
         )
 
+    def test_rejects_boolean_schema_version(self):
+        data = build()
+        data["schema_version"] = True
+        self.assertTrue(any(
+            "unsupported schema version" in error for error in validate(data)
+        ))
+
     def test_reviewed_requires_artifact_hash_and_disposition(self):
         data = build()
         item = data["families"][0]["evidence"][0]
