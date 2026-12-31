@@ -24,8 +24,16 @@ bool validIntent(const FootballIntentType intent) noexcept {
     return false;
 }
 
+bool requiresEntityTarget(const FootballIntentType intent) noexcept {
+    return intent == FootballIntentType::Pass ||
+        intent == FootballIntentType::Press ||
+        intent == FootballIntentType::Cover;
+}
+
 bool validCandidate(const FootballActionCandidate& candidate) noexcept {
-    return validIntent(candidate.intent) && candidate.targetPosition.isFinite() &&
+    return validIntent(candidate.intent) &&
+        (!requiresEntityTarget(candidate.intent) || candidate.targetEntityId != 0U) &&
+        candidate.targetPosition.isFinite() &&
         std::isfinite(candidate.sourceConfidence) &&
         candidate.sourceConfidence >= 0.0 && candidate.sourceConfidence <= 1.0 &&
         std::isfinite(candidate.score) && candidate.score >= 0.0 &&
@@ -88,7 +96,9 @@ TacticalDecisionSelection selectTacticalDecisionCandidate(
     }
 
     for (const auto& candidate : candidates) {
-        if (!validCandidate(candidate)) {
+        if (!validCandidate(candidate) ||
+            (requiresEntityTarget(candidate.intent) &&
+             candidate.targetEntityId == context.actor.entityId)) {
             return {TacticalDecisionStatus::InvalidCommandResolution, std::nullopt};
         }
     }
