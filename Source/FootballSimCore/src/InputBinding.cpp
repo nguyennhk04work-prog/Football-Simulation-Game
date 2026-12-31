@@ -86,14 +86,19 @@ std::vector<InputBindingValidation> validateInputBindings(
         } else {
             for (std::size_t previous = 0U; previous < index; ++previous) {
                 const auto& other = bindings[previous];
-                if (!validBinding(other) || !contextsOverlap(
-                        binding.contextMask, other.contextMask) ||
-                    !samePhysicalGesture(binding, other)) {
+                if (!validBinding(other) ||
+                    !contextsOverlap(binding.contextMask, other.contextMask) ||
+                    binding.device != other.device ||
+                    binding.primaryControl != other.primaryControl) {
                     continue;
                 }
-                status = binding.action == other.action
-                    ? InputBindingStatus::DuplicateBinding
-                    : InputBindingStatus::AmbiguousBinding;
+                if (samePhysicalGesture(binding, other)) {
+                    status = binding.action == other.action
+                        ? InputBindingStatus::DuplicateBinding
+                        : InputBindingStatus::AmbiguousBinding;
+                } else {
+                    status = InputBindingStatus::AmbiguousPrefix;
+                }
                 break;
             }
         }
