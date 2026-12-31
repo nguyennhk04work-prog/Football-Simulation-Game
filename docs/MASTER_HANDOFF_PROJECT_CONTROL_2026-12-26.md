@@ -10014,3 +10014,41 @@ After §319 was committed to main at f4d0cd425ed9335fdc3af7157819402b12b8bbfa an
 - Career mode remains DEFERRED. Unreal Engine 5.9 remains HOLD.
 - No gameplay defaults, AI difficulty values, OVR binding, physics or tactical weights change without controlled calibration evidence and required approval.
 - Missing ≠ Null ≠ Unknown ≠ Zero; corrections preserve lineage and historical snapshots.
+
+
+## 367. Artwork benchmark — race-resistant source asset path traversal (2026-12-31)
+
+### 367.1 Merged implementation and validation
+
+- **PR #335** — merged at `40d20727324c42de017db79b6b4554cbc83dd859`. On platforms supporting descriptor-relative opens, the verifier now walks every parent directory from an already-open asset-root descriptor, requiring `O_DIRECTORY | O_NOFOLLOW` for each component. The final file is opened relative to the verified parent descriptor with `O_NOFOLLOW` and non-blocking flags, then checked via `fstat` to be a regular file before decoding.
+- A deterministic adversarial test opens the trusted parent directory, swaps its pathname for a symlink to an attacker-controlled directory, then verifies the already-open descriptor still reads the original in-root file.
+- The first exact-head run exposed three regressions: the test's mock changed the runtime capability probe, and missing-file/static-symlink error messages no longer matched their established contracts. These were corrected before merge; the initial failing run was not treated as acceptance evidence.
+- Corrected exact-head Artwork Validation run `52890123276` (#1480) passed. The artwork suite ran **147 tests**, including the parent-directory swap test and the missing-file/static-symlink regressions.
+- Post-merge Artwork Validation run `52890198303` (#1481) passed on main commit `40d20727324c42de017db79b6b4554cbc83dd859`; its log also confirms all 147 tests passed. Exact-head and post-merge gates are independently PASS.
+
+### 367.2 Security scope and platform limits
+
+- Descriptor-relative no-follow traversal closes the parent-directory symlink-swap race on platforms exposing the required primitives. Non-blocking open also prevents a raced FIFO from hanging the verifier; the final descriptor must identify a regular file.
+- Platforms without descriptor-relative no-follow support retain a documented best-effort lstat/path-open fallback; do not describe that fallback as race-proof.
+- This is filesystem path-resolution hardening only. It does not establish player identity, historical moment, source rights, source-page authenticity, artwork suitability or production approval.
+- No source photographs or reviewer personal data were committed.
+
+### 367.3 Eight workstreams — continuation gates
+
+1. **Football AI & Difficulty:** produce genuine paired simulator-controlled AI-vs-AI and human-controlled traces, then obtain football-domain decision-quality review. Eight difficulty levels remain framework-only.
+2. **Simulation Core & Performance:** attribute allocations and expensive operations in representative 22-player workloads; keep microbenchmarks diagnostic.
+3. **Character Visual Production:** continue connected anatomical topology and deformation review; no facial scan exists and no production topology acceptance is claimed.
+4. **Season Card Design:** produce the 72 actual per-size PNG renders across the approved season/edition matrix and obtain independent identity, event, rights and visual review.
+5. **Project Integration:** continue portable adapter and Gate B preparation without touching Unreal Engine 5.9; Gate B remains NOT_RUN and UE remains HOLD.
+6. **Tactical System Design:** broaden controlled legal-command execution coverage and validate multi-phase behavior without uncalibrated tactical-weight changes.
+7. **Game Experience & Player Controls:** implement durable persistence, profile identity, migration and recovery with atomic-write and failure-recovery evidence.
+8. **Artwork Discovery & Player Card Automation:** adjudication-before-bytes and race-resistant in-root asset reads are integrated. Next: assemble the private real-photo dataset with traceable provenance and independent adjudication, measure ranking/review quality, then validate the approved-source-to-crop-to-mask-to-composition-to-rendition-to-card-render pipeline.
+
+### 367.4 Global controls
+
+- PR #335 exact-head and post-merge Artwork Validation both passed; run IDs are recorded separately above.
+- No validator, synthetic fixture, source hash, URL or license label alone proves identity, historical moment, legal permission or production suitability.
+- No automatic artwork approval or production thresholds are introduced.
+- Career mode remains DEFERRED. Unreal Engine 5.9 remains HOLD.
+- No gameplay defaults, AI difficulty values, OVR binding, physics or tactical weights change without controlled calibration evidence and required approval.
+- Missing ≠ Null ≠ Unknown ≠ Zero; corrections preserve lineage and historical snapshots.
