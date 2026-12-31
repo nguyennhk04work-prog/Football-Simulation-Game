@@ -1,5 +1,83 @@
 # MASTER HANDOFF — PROJECT CONTROL & GAME DIRECTOR
 
+## CURRENT AUTHORITATIVE PROJECT STATE — 2026-12-31 (UTC+7)
+
+> **This block is the current source of truth for repository execution state.** It supersedes older PR/branch/CI/mergeability snapshots and historical progress summaries in sections below. The sections below are retained as chronological evidence, not as live status. At the start of each work cycle, refresh this block from GitHub before acting.
+
+### A. Synchronization metadata
+- Repository default branch: `main`.
+- Working protocol: `docs/PROJECT_WORKING_PROTOCOL_9_WORKSTREAMS.md`, blob `b507a0dfdaf95ab27a21b9a9f9f02acc4d5359b7`.
+- This handoff's previously fetched blob before this update: `d7b25975a3778e8fc3456edb4fd49a377d894475`.
+- Last repository commits returned by GitHub search: `7933eac1fdb8bc3a40b18a326605733fecf3ee87` (latest, previous handoff update), `66c888bf06d4bef6a2d4dbbc2014524929347e03`, `7ce334cfbf3b0fb8e4a22273ff78c4e0b7da7f7d`.
+- Snapshot refreshed directly from all nine PRs, exact head SHAs, pull_request workflow runs, review submissions, review threads, and open issue search on 2026-12-31 UTC+7.
+- **Important:** this is a point-in-time snapshot. Any new push, review, merge, issue change or CI run supersedes the corresponding row.
+
+### B. Nine-workstream PR register — live state at snapshot
+
+All nine PRs are OPEN and UNMERGED. All have zero submitted reviews and zero inline review threads in the latest refresh. No independent approval is recorded. Do not merge based solely on CI.
+
+| Stream | PR | Head SHA | Draft | Mergeable snapshot | Exact-head pull_request workflows |
+|---|---:|---|---|---|---|
+| 01 AI & Difficulty | [#346](https://github.com/nguyennhk04work-prog/Football-Simulation-Game/pull/346) | `e1a8e8120d7158947ab14447ca8c2424de729bc7` | No | false | Acceptance Utilities PASS `52934902244`; Artwork Validation PASS `52934902247` |
+| 02 Simulation Core | [#349](https://github.com/nguyennhk04work-prog/Football-Simulation-Game/pull/349) | `f706b0d724930c76d33bdd382d26db521f5d7fcf` | No | true | C++ Simulation Core PASS `52935431782`; Artwork Validation PASS `52935431790` |
+| 03 Character Visual | [#348](https://github.com/nguyennhk04work-prog/Football-Simulation-Game/pull/348) | `92db8e8b7b275ae1397bfa9736ad8d211985d028` | Yes | false | No pull_request workflow run returned for this exact head |
+| 04 Season Card | [#356](https://github.com/nguyennhk04work-prog/Football-Simulation-Game/pull/356) | `bb143a79af050a63148b5d580256918f2351939a` | Yes | false | Acceptance Utilities PASS `52941242892`; Artwork Validation PASS `52941242980` |
+| 05 Project Integration | [#358](https://github.com/nguyennhk04work-prog/Football-Simulation-Game/pull/358) | `1ec13c3d3783aefd1cf87123868a38a887d47b08` | Yes | false | No pull_request workflow run returned for this exact head |
+| 06 Tactical System | [#355](https://github.com/nguyennhk04work-prog/Football-Simulation-Game/pull/355) | `006b8ae58534afb375b00f645f5110822a014c45` | Yes | false | C++ Simulation Core PASS `52934926563`; Artwork Validation PASS `52934926493` |
+| 07 Game Experience | [#359](https://github.com/nguyennhk04work-prog/Football-Simulation-Game/pull/359) | `6bbbf68abe0abeb2bac276219de52a578f881c55` | Yes | false | C++ Simulation Core PASS `52935401576`; Artwork Validation PASS `52935401561` |
+| 08 Artwork Automation | [#357](https://github.com/nguyennhk04work-prog/Football-Simulation-Game/pull/357) | `b0304850060b3c3623cc56c4a257a0d668bb207e` | Yes | false | Artwork Validation PASS `52938692273` |
+| 09 Input & Accessibility | [#342](https://github.com/nguyennhk04work-prog/Football-Simulation-Game/pull/342) | `13ac0965ad48c257ed1a676c4f89ee77f14b8725` | No | false | No pull_request workflow run returned for this exact head |
+
+Interpretation:
+- “No pull_request workflow run returned” means the queried event/SHA pair had no run in the connector response. It does not prove that no workflow of any event ever ran; older push-triggered Artwork Validation runs must not be substituted for relevant C++ or acceptance tests.
+- “PASS” is scoped to the named workflow and exact head only. It is not product acceptance, independent review, Unreal integration, or full-match performance proof.
+- Mergeability is transient GitHub metadata; refresh immediately before merge.
+
+### C. Open acceptance issues — live search snapshot
+- [#351 — Build and quality-gate the 72-render Season Card evidence set](https://github.com/nguyennhk04work-prog/Football-Simulation-Game/issues/351) — OPEN.
+- [#352 — Close Integration Gate B with executable parity tests](https://github.com/nguyennhk04work-prog/Football-Simulation-Game/issues/352) — OPEN.
+- [#353 — Multi-player tactical coordination and opponent-response scenario suite](https://github.com/nguyennhk04work-prog/Football-Simulation-Game/issues/353) — OPEN.
+- [#354 — Real-player artwork benchmark and dual-review adjudication](https://github.com/nguyennhk04work-prog/Football-Simulation-Game/issues/354) — OPEN.
+- Latest open-issue search returned these four dedicated acceptance issues. Re-run issue search next cycle; do not assume this is the complete backlog forever.
+
+### D. Current implementation boundaries and blockers by stream
+1. **AI & Difficulty / #346:** review-record schema/validation and tests exist; no simulator-generated paired AI-vs-AI/Human-vs-AI traces or football-domain adjudication. No AI quality score or difficulty presets are approved.
+2. **Simulation Core / #349:** diagnostic neutral/one-player/all-22-command workloads exist. Allocation attribution and representative full-match workload remain outstanding. Runner-local microbenchmarks are not full-match performance evidence.
+3. **Character Visual / #348:** malformed vertex-record validation hardening is implemented at the listed head, but exact-head CI has no run returned. Facial candidate is still disconnected patches, not a production connected head mesh or approved rig/deformation asset.
+4. **Season Card / #356:** boolean schema-version validation fix is tested on exact head. The 72 actual render files, provenance, identity/rights checks and independent visual review remain outstanding.
+5. **Project Integration / #358:** portable adapter round-trip tests exist; second adapter/cross-adapter parity is not enabled. Gate B remains NOT RUN. UE 5.9 remains HOLD.
+6. **Tactical System / #355:** two-actor legal command execution scenario exists; coordinated press/cover, opponent response and team-level tactical quality remain unproven.
+7. **Game Experience / #359:** in-memory settings scope isolation is tested; durable storage, profile identity, atomic replacement, crash recovery and P0 policy remain unresolved.
+8. **Artwork Automation / #357:** source-image SHA-256 and path portability checks are hardened; real-player benchmark, rights/provenance, identity adjudication, dual review and metrics remain outstanding.
+9. **Input & Accessibility / #342:** safe binding validation exists; hold/double-tap/ordered-sequence recognizers, device profiles, session adapter and usability/fairness validation remain incomplete.
+
+### E. Approved progress baseline — unchanged
+| Stream | Progress |
+|---|---:|
+| 01 AI & Difficulty | 45% |
+| 02 Simulation Core & Performance | 55% |
+| 03 Character Visual Production | 28% |
+| 04 Season Card Design | 32% |
+| 05 Project Integration | 20% |
+| 06 Tactical System Design | 55% |
+| 07 Game Experience & Player Controls | 48% |
+| 08 Artwork Discovery & Player Card Automation | 43% |
+| 09 Input Control & Accessibility | 32% |
+| **Portfolio arithmetic mean** | **40%** |
+
+No progress percentage is raised by validator-only fixes, CI runs, document updates or test-count increases. Raise only after a product-level acceptance milestone is evidenced. UE 5.9 remains HOLD; Career Mode remains DEFERRED.
+
+### F. Required refresh protocol from now on
+Before every execution cycle:
+1. Read this CURRENT AUTHORITATIVE PROJECT STATE block and the full working protocol.
+2. Query all nine PRs for current state, branch, head SHA, draft, mergeability, changed files and linked issue state.
+3. Query workflow runs by each exact current head SHA and inspect job-level outcomes; query review submissions and inline threads.
+4. Search all open repository issues and refresh the active acceptance backlog.
+5. Compare live GitHub against this block. If any value differs, update this block first (with a timestamp/commit) before reporting or acting on stale assumptions.
+6. Treat sections below this block as historical chronology unless a later dated authoritative snapshot explicitly supersedes this one.
+
+---
+
 - Project: Football Simulation Game / Pitch's Legends
 - Version: 1.0.0
 - Status: HANDOFF BASELINE — compiled from repository and session evidence
