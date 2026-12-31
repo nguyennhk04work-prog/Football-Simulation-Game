@@ -208,6 +208,34 @@ void snapshotImportRejectsDuplicateAndUnknownKeys() {
            SettingsStatus::UnknownKey, "unknown snapshot key is rejected");
 }
 
+
+void snapshotImportChangesOnlyItsTargetScope() {
+    auto registry = makeRegistry();
+    (void)registry.stage(SettingsScope::Profile, "control.layout", std::string("wide"));
+    (void)registry.stage(SettingsScope::Match, "match.camera_shake", true);
+    expect(registry.apply(SettingsScope::Match) == SettingsStatus::Applied,
+           "match scope can be committed independently before global import");
+
+    const std::string globalSnapshot =
+        "PLSETTINGS\t1\t0\n"
+        "b\t646973706c61792e66756c6c73637265656e\t0\n";
+    expect(registry.importSnapshot(SettingsScope::Global, globalSnapshot) ==
+           SettingsStatus::Applied,
+           "global snapshot imports while another scope has pending edits");
+
+    const auto fullscreen = registry.read(SettingsScope::Global, "display.fullscreen");
+    const auto match = registry.read(SettingsScope::Match, "match.camera_shake");
+    const auto profile = registry.read(SettingsScope::Profile, "control.layout");
+    expect(fullscreen.has_value() && !std::get<bool>(*fullscreen),
+           "target global scope receives imported value");
+    expect(match.has_value() && std::get<bool>(*match),
+           "non-target match scope remains unchanged");
+    expect(profile.has_value() && std::get<std::string>(*profile) == "classic",
+           "pending profile edit is not published by global import");
+    expect(registry.hasPendingChanges(SettingsScope::Profile),
+           "pending profile edit remains staged after unrelated global import");
+}
+
 }  // namespace
 
 int main() {
@@ -220,6 +248,7 @@ int main() {
     snapshotImportIsAtomicAndRejectsMalformedRecords();
     snapshotImportRejectsWhenScopeHasPendingChanges();
     snapshotImportRejectsDuplicateAndUnknownKeys();
+    snapshotImportChangesOnlyItsTargetScope();
     if (failures != 0) {
         std::cerr << failures << " settings registry assertion(s) failed\n";
         return 1;
