@@ -197,6 +197,47 @@ void contextLookupDoesNotLeakAcrossModes() {
         "action does not leak into an undeclared context");
     (void)defence;
 }
+
+void invalidEnumValuesAndUnknownContextBitsAreRejected() {
+    const auto attack = static_cast<std::uint16_t>(InputContext::OpenPlayAttack);
+    const std::vector<InputBinding> invalidDevice{
+        binding(static_cast<InputDeviceClass>(255U), InputAction::Move, 1U, 0U,
+            InputGesture::Press, attack)
+    };
+    const std::vector<InputBinding> invalidAction{
+        binding(InputDeviceClass::Keyboard, static_cast<InputAction>(65535U), 1U, 0U,
+            InputGesture::Press, attack)
+    };
+    const std::vector<InputBinding> unknownContext{
+        binding(InputDeviceClass::Keyboard, InputAction::Move, 1U, 0U,
+            InputGesture::Press, static_cast<std::uint16_t>(attack | 0x8000U))
+    };
+    expect(validateInputBindings(invalidDevice)[0].status == InputBindingStatus::InvalidDevice,
+        "unknown device enum values are rejected");
+    expect(validateInputBindings(invalidAction)[0].status == InputBindingStatus::InvalidAction,
+        "unknown action enum values are rejected");
+    expect(validateInputBindings(unknownContext)[0].status == InputBindingStatus::InvalidContext,
+        "unknown context bits are rejected rather than silently masked");
+}
+
+void exactDuplicateBindingsAreDistinguishedFromAmbiguousMappings() {
+    const auto attack = static_cast<std::uint16_t>(InputContext::OpenPlayAttack);
+    const std::vector<InputBinding> duplicates{
+        binding(InputDeviceClass::Controller, InputAction::ShortPass, 1U, 0U,
+            InputGesture::Press, attack),
+        binding(InputDeviceClass::Controller, InputAction::ShortPass, 1U, 0U,
+            InputGesture::Press, attack)
+    };
+    const auto validation = validateInputBindings(duplicates);
+    expect(validation.size() == 2U &&
+        validation[0].status == InputBindingStatus::DuplicateBinding &&
+        validation[1].status == InputBindingStatus::DuplicateBinding,
+        "identical physical-to-semantic mappings are classified as duplicate bindings");
+    expect(!findInputBinding(duplicates, InputDeviceClass::Controller,
+        InputAction::ShortPass, InputContext::OpenPlayAttack).has_value(),
+        "lookup rejects duplicate entries rather than selecting one by order");
+}
+
 }
 
 int main() {
@@ -209,6 +250,8 @@ int main() {
     lookupRejectsAmbiguousProfilesInsteadOfTakingFirstMatch();
     lookupRejectsCrossActionAndGestureConflicts();
     directionSequencesAreRejectedUntilTheyCanBeRepresented();
+    invalidEnumValuesAndUnknownContextBitsAreRejected();
+    exactDuplicateBindingsAreDistinguishedFromAmbiguousMappings();
     if (failures != 0) return 1;
     std::cout << "All input binding tests passed\n";
     return 0;
