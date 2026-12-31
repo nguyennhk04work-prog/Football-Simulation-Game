@@ -34,7 +34,8 @@ enum class SettingsStatus : std::uint8_t {
     InvalidValue,
     SnapshotVersionMismatch,
     SnapshotMalformed,
-    SnapshotDuplicateKey
+    SnapshotDuplicateKey,
+    SnapshotPendingChanges
 };
 
 // A deterministic, in-memory settings transaction boundary. Definitions own
