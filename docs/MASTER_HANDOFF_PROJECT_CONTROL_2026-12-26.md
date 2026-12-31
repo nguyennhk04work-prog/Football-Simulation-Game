@@ -10191,12 +10191,12 @@ After §319 was committed to main at f4d0cd425ed9335fdc3af7157819402b12b8bbfa an
 - PR #339 merged successfully using expected head 542b0b6b77d5c7efaee1eb7fba49e04db0f3b369.
 - Merge commit: f0100cde2070efce7abb0809967908ad1d6b6c2d.
 - This supersedes §372.3's earlier OPEN / NOT MERGED disposition. Exact-head validation remains as recorded in §372.1: GCC, Clang and MSVC C++ jobs PASS, both benchmarks executed, 39/39 CTest per compiler, Artwork Validation PASS, and checksum parity 63700.0.
-- A post-merge workflow run or combined status for merge commit f0100cde2070efce7abb0809967908ad1d6b6c2d was not returned by the repository workflow lookup at this check. Therefore post-merge CI is NOT_VERIFIED, not PASS.
+- Post-merge C++ Simulation Core run `52897304165`: GCC job `163763421450`, MSVC job `163763421663`, and Clang job `163763421710` all completed successfully. Post-merge Card Seasons Artwork Validation run `52897384330`, job `163763673683`, completed successfully. PR #339 post-merge CI is therefore VERIFIED PASS.
 - The merged change improves benchmark measurement hygiene only. Aligned allocations remain excluded, and no per-subsystem allocation attribution has been produced. Do not claim that allocation hotspots have been identified or that MatchRuntime performance has improved.
 
 ### 373.3 Next gates
 
-- Recheck post-merge CI for PR #339 independently; do not infer it from exact-head CI.
+- PR #339 post-merge CI has now been independently verified PASS as recorded in §373.2.
 - Continue with scoped allocation attribution before proposing runtime allocation optimization.
 - PR #337 post-merge CI remains verified as recorded in §371.
 - Unreal Engine 5.9 remains HOLD; Career mode remains DEFERRED; all eight workstreams remain active.
@@ -10252,3 +10252,11 @@ After §319 was committed to main at f4d0cd425ed9335fdc3af7157819402b12b8bbfa an
 - Matching semantic action names alone is insufficient. Gate C/E require paired controller/keyboard tests of legal intent, timing, priority, queue/cooldown behavior, error rate and latency distributions.
 - This clarification is a design invariant; it does not claim that the complete parity matrix, profiles, gesture recognizer, runtime integration or playtests are complete.
 - The latest architecture-document commit is `f606077055259370fa0ef7729b76476c5bca5f19`; PR #342 exact-head CI must be rerun for the updated head before merge.
+
+
+## 376. PR #339 post-merge CI closure (2026-12-31)
+
+- Verified the merge-commit workflows for `f0100cde2070efce7abb0809967908ad1d6b6c2d`.
+- C++ Simulation Core run `52897304165`: GCC, Clang and MSVC all completed successfully.
+- Card Seasons Artwork Validation run `52897384330`: artwork-validator completed successfully.
+- This closes the PR #339 post-merge CI evidence gap previously marked NOT_VERIFIED in §373.2. It does not change the limits of the benchmark evidence: no scoped allocation attribution or production performance claim is established.
