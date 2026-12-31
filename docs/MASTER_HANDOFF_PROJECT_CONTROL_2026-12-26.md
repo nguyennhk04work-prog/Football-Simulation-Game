@@ -152,6 +152,11 @@ At every later session:
 
 These streams were still audited and their next independent work remains visible in section D; a blocker in one does not suspend the others.
 
+### Acceptance-issue continuity updates
+- Issue #351 received progress comment 8250665129 linking PR #356 and explicitly stating that the CLI gate repair does not replace the 72 production PNGs, provenance, identity/rights checks or independent review.
+- Issue #354 received progress comment 8250666130 linking PR #357 and explicitly stating that asset hash/path hardening does not replace the real-player benchmark, rights/provenance, identity adjudication, dual review or metrics.
+- Both issues remain OPEN; no acceptance issue was closed by this cycle.
+
 ### Verification and acceptance limits
 - No PR was merged. All nine remain OPEN/UNMERGED with zero independent review submissions and zero inline review threads.
 - No progress percentage changed.
