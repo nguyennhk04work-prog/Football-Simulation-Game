@@ -50,7 +50,7 @@ class ArtworkBenchmarkTests(unittest.TestCase):
         self.assertEqual(report["rankerTriage"]["hardRejectFalseRejectRate"], 0.5)
         self.assertEqual(report["rankerTriage"]["eligibleWrongSubjectOrMomentCount"], 2)
         self.assertEqual(report["ranking"]["macroRecallAtK"], 0.5)
-        self.assertAlmostEqual(report["ranking"]["meanReciprocalRank"], (1 + 1 / 8) / 1)
+        self.assertEqual(report["ranking"]["meanReciprocalRank"], 1.0)
         self.assertEqual(report["humanReview"]["maskEdgeDefectCount"], 1)
         self.assertEqual(report["humanReview"]["majorMaskEdgeDefectCount"], 1)
         self.assertIn("not approved", report["rankerTriage"]["interpretation"])
