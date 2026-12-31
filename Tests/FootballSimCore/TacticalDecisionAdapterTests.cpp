@@ -40,7 +40,7 @@ FootballDecisionContext context(bool possession = false) {
 
 void pressNowSelectsAnExistingPressCandidate() {
     const auto selected = selectTacticalDecisionCandidate(
-        resolution(TacticalCommandType::PressNow), context(),
+        resolution(TacticalCommandType::PressNow), context(), 5U,
         {candidate(FootballIntentType::Support, 0U, {5.0, 1.0}, 0.95),
          candidate(FootballIntentType::Press, 9U, {4.0, 0.0}, 0.55)});
     expect(selected.status == TacticalDecisionStatus::Applied &&
@@ -51,7 +51,7 @@ void pressNowSelectsAnExistingPressCandidate() {
 
 void shapeAndForwardCommandsSelectTheirLegalMovementIntent() {
     const auto hold = selectTacticalDecisionCandidate(
-        resolution(TacticalCommandType::HoldShape), context(),
+        resolution(TacticalCommandType::HoldShape), context(), 5U,
         {candidate(FootballIntentType::Support, 0U, {5.0, 1.0}, 0.6),
          candidate(FootballIntentType::Cover, 8U, {3.0, 0.0}, 0.9),
          candidate(FootballIntentType::Pass, 7U, {8.0, 0.0}, 1.0)});
@@ -61,7 +61,7 @@ void shapeAndForwardCommandsSelectTheirLegalMovementIntent() {
            "HoldShape chooses the highest-scoring shape-preserving candidate");
 
     const auto push = selectTacticalDecisionCandidate(
-        resolution(TacticalCommandType::PushForward), context(true),
+        resolution(TacticalCommandType::PushForward), context(true), 5U,
         {candidate(FootballIntentType::Support, 0U, {5.0, 1.0}, 0.7),
          candidate(FootballIntentType::Carry, 0U, {8.0, 0.0}, 0.8)});
     expect(push.status == TacticalDecisionStatus::Applied &&
@@ -76,9 +76,9 @@ void overloadCommandsRespectTheRequestedLateralSide() {
         candidate(FootballIntentType::Support, 0U, {5.0, -4.0}, 0.7)
     };
     const auto left = selectTacticalDecisionCandidate(
-        resolution(TacticalCommandType::OverloadLeft), context(), options);
+        resolution(TacticalCommandType::OverloadLeft), context(), 5U, options);
     const auto right = selectTacticalDecisionCandidate(
-        resolution(TacticalCommandType::OverloadRight), context(), options);
+        resolution(TacticalCommandType::OverloadRight), context(), 5U, options);
     expect(left.status == TacticalDecisionStatus::Applied &&
            left.candidate.has_value() && left.candidate->targetPosition.y > 0.0,
            "OverloadLeft selects a support target on the attack-relative left");
@@ -94,14 +94,14 @@ void retainPossessionChoosesLowestRiskPassAndRequiresPossession() {
         candidate(FootballIntentType::Support, 0U, {5.0, 2.0}, 0.9)
     };
     const auto selected = selectTacticalDecisionCandidate(
-        resolution(TacticalCommandType::RetainPossession), context(true), options);
+        resolution(TacticalCommandType::RetainPossession), context(true), 5U, options);
     expect(selected.status == TacticalDecisionStatus::Applied &&
            selected.candidate.has_value() &&
            selected.candidate->targetEntityId == 8U,
            "RetainPossession chooses the lowest-interception-risk legal pass");
 
     const auto withoutPossession = selectTacticalDecisionCandidate(
-        resolution(TacticalCommandType::RetainPossession), context(false), options);
+        resolution(TacticalCommandType::RetainPossession), context(false), 5U, options);
     expect(withoutPossession.status == TacticalDecisionStatus::NoLegalCandidate &&
            !withoutPossession.candidate.has_value(),
            "RetainPossession cannot force a non-possessor to pass");
@@ -109,7 +109,7 @@ void retainPossessionChoosesLowestRiskPassAndRequiresPossession() {
 
 void timeManagementAndMissingCandidatesAreExplicit() {
     const auto selected = selectTacticalDecisionCandidate(
-        resolution(TacticalCommandType::TimeManagement), context(),
+        resolution(TacticalCommandType::TimeManagement), context(), 5U,
         {candidate(FootballIntentType::Shoot, 0U, {20.0, 0.0}, 1.0),
          candidate(FootballIntentType::Support, 0U, {5.0, 0.0}, 0.5)});
     expect(selected.status == TacticalDecisionStatus::Applied &&
@@ -118,7 +118,7 @@ void timeManagementAndMissingCandidatesAreExplicit() {
            "TimeManagement prefers a shape-preserving option over a shot");
 
     const auto missing = selectTacticalDecisionCandidate(
-        resolution(TacticalCommandType::PressNow), context(),
+        resolution(TacticalCommandType::PressNow), context(), 5U,
         {candidate(FootballIntentType::Support, 0U, {5.0, 0.0}, 0.5)});
     expect(missing.status == TacticalDecisionStatus::NoLegalCandidate &&
            !missing.candidate.has_value(),
@@ -128,21 +128,21 @@ void timeManagementAndMissingCandidatesAreExplicit() {
 void invalidResolutionOrCandidateIsRejected() {
     auto wrongTeam = resolution(TacticalCommandType::PressNow, 1U);
     const auto mismatch = selectTacticalDecisionCandidate(
-        wrongTeam, context(), {candidate(FootballIntentType::Press, 9U, {1.0, 0.0}, 0.5)});
+        wrongTeam, context(), 5U, {candidate(FootballIntentType::Press, 9U, {1.0, 0.0}, 0.5)});
     expect(mismatch.status == TacticalDecisionStatus::InvalidCommandResolution,
            "command for another team cannot affect this actor");
 
     auto badCommand = resolution(TacticalCommandType::PressNow);
     badCommand.channel = TacticalCommandChannel::TeamShape;
     const auto badChannel = selectTacticalDecisionCandidate(
-        badCommand, context(), {candidate(FootballIntentType::Press, 9U, {1.0, 0.0}, 0.5)});
+        badCommand, context(), 5U, {candidate(FootballIntentType::Press, 9U, {1.0, 0.0}, 0.5)});
     expect(badChannel.status == TacticalDecisionStatus::InvalidCommandResolution,
            "command/channel mismatch is rejected");
 
     auto invalidCandidate = candidate(FootballIntentType::Press, 9U, {1.0, 0.0}, 0.5);
     invalidCandidate.score = 1.5;
     const auto invalid = selectTacticalDecisionCandidate(
-        resolution(TacticalCommandType::PressNow), context(), {invalidCandidate});
+        resolution(TacticalCommandType::PressNow), context(), 5U, {invalidCandidate});
     expect(invalid.status == TacticalDecisionStatus::InvalidCommandResolution,
            "invalid candidate cannot enter tactical selection");
 }
