@@ -63,6 +63,7 @@ def validate_dataset(data: Any) -> list[str]:
                 errors.append(f"{prefix}.{field} must be boolean")
         if sample.get("adjudicated") is not True:
             errors.append(f"{prefix}.adjudicated must be true")
+        mode = sample.get("compositionMode")
         reviewer_count = sample.get("independentReviewerCount")
         reviewer_ids = sample.get("reviewerIds")
         reviews = sample.get("reviews")
