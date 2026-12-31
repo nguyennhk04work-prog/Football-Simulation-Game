@@ -74,6 +74,19 @@ class FacialLoopCandidateTests(unittest.TestCase):
         patch["quads"][0] = list(reversed(patch["quads"][0]))
         self.assertTrue(any("inconsistent quad winding" in error for error in validate(data)))
 
+    def test_rejects_boolean_component_count(self):
+        data = build_candidate()
+        data["topology_metrics"]["connected_components"] = True
+        self.assertTrue(any(
+            "whole-candidate connected component count" in error
+            for error in validate(data)
+        ))
+
+    def test_rejects_boolean_schema_version(self):
+        data = build_candidate()
+        data["schema_version"] = True
+        self.assertTrue(any("unsupported schema" in error for error in validate(data)))
+
 
 if __name__ == "__main__":
     unittest.main()
