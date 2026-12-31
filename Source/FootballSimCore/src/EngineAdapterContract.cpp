@@ -1,6 +1,7 @@
 #include "FootballSimCore/EngineAdapterContract.h"
 
 #include <cmath>
+#include <limits>
 #include <stdexcept>
 
 namespace footballsim {
@@ -135,11 +136,28 @@ FixedStepFramePlan planFixedStepFrame(
     }
 
     FixedStepFramePlan plan{};
-    while (backlog >= fixedStepSeconds && plan.substepsToExecute < maxSubsteps) {
-        backlog -= fixedStepSeconds;
+    // Repeated binary floating-point subtraction can leave a remainder a few
+    // ULPs below the next fixed step (for example 0.3 / 0.1), delaying a tick.
+    // Use extended intermediate precision where available and a tolerance
+    // bounded to a few ULPs of the fixed step, never of the accumulated backlog.
+    long double remaining = static_cast<long double>(backlog);
+    const long double fixedStep = static_cast<long double>(fixedStepSeconds);
+    const long double stepTolerance =
+        4.0L * static_cast<long double>(std::numeric_limits<double>::epsilon()) *
+        fixedStep;
+    while (remaining + stepTolerance >= fixedStep &&
+           plan.substepsToExecute < maxSubsteps) {
+        remaining -= fixedStep;
+        if (remaining < 0.0L) {
+            if (remaining >= -stepTolerance) {
+                remaining = 0.0L;
+            } else {
+                throw std::overflow_error("fixed-step frame remainder became negative");
+            }
+        }
         ++plan.substepsToExecute;
     }
-    plan.retainedBacklogSeconds = backlog;
+    plan.retainedBacklogSeconds = static_cast<double>(remaining);
     return plan;
 }
 
