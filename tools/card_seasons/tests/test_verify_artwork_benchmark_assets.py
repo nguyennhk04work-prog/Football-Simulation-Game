@@ -89,6 +89,12 @@ class ArtworkBenchmarkAssetTests(unittest.TestCase):
             with self.subTest(path=path), self.assertRaisesRegex(ValueError, "must not be absolute"):
                 VERIFIER.verify_sample_asset(self.root, self.sample(sourceImagePath=path))
 
+    def test_rejects_single_backslash_path_separator(self):
+        with self.assertRaisesRegex(ValueError, "portable POSIX separators"):
+            VERIFIER.verify_sample_asset(
+                self.root, self.sample(sourceImagePath="folder\\\\player.png")
+            )
+
     def test_rejects_symlink_in_any_path_component(self):
         target = self.root / "real"
         target.mkdir()
