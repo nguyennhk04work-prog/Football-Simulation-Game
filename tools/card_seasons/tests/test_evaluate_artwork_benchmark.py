@@ -4,9 +4,11 @@ from evaluate_artwork_benchmark import evaluate_dataset, validate_dataset
 
 
 def sample(candidate_id, rank, subject=True, moment=True, rejected=False,
-           mode="contextual_group", edge="not_applicable", seconds=12.0):
+           mode="contextual_group", edge="not_applicable", seconds=12.0,
+           query_id="query-1"):
     return {
         "candidateId": candidate_id,
+        "queryId": query_id,
         "sourceImageSha256": "a" * 64,
         "sourcePageUrl": "https://example.org/photo",
         "sourceLicense": "CC BY 4.0",
@@ -47,11 +49,28 @@ class ArtworkBenchmarkTests(unittest.TestCase):
         self.assertEqual(report["rankerTriage"]["hardRejectFalseRejectCount"], 1)
         self.assertEqual(report["rankerTriage"]["hardRejectFalseRejectRate"], 0.5)
         self.assertEqual(report["rankerTriage"]["eligibleWrongSubjectOrMomentCount"], 2)
-        self.assertEqual(report["ranking"]["recallAtK"], 0.5)
-        self.assertAlmostEqual(report["ranking"]["meanReciprocalRank"], (1 + 1 / 8) / 2)
+        self.assertEqual(report["ranking"]["macroRecallAtK"], 0.5)
+        self.assertAlmostEqual(report["ranking"]["meanReciprocalRank"], (1 + 1 / 8) / 1)
         self.assertEqual(report["humanReview"]["maskEdgeDefectCount"], 1)
         self.assertEqual(report["humanReview"]["majorMaskEdgeDefectCount"], 1)
         self.assertIn("not approved", report["rankerTriage"]["interpretation"])
+
+    def test_mrr_is_aggregated_per_query_and_empty_queries_contribute_zero(self):
+        data = dataset([
+            sample("q1-wrong", 1, subject=False, query_id="q1"),
+            sample("q1-relevant", 2, query_id="q1"),
+            sample("q2-wrong", 1, moment=False, query_id="q2"),
+        ])
+        report = evaluate_dataset(data, top_k=1)
+        self.assertEqual(report["queryCount"], 2)
+        self.assertEqual(report["ranking"]["queriesWithRelevantCandidates"], 1)
+        self.assertEqual(report["ranking"]["queriesWithoutRelevantCandidates"], 1)
+        self.assertEqual(report["ranking"]["macroRecallAtK"], 0.0)
+        self.assertEqual(report["ranking"]["meanReciprocalRank"], 0.25)
+
+    def test_rejects_duplicate_rank_within_query(self):
+        data = dataset([sample("a", 1), sample("b", 1)])
+        self.assertTrue(any("rankerRank is duplicated" in e for e in validate_dataset(data)))
 
     def test_requires_two_independent_reviewers_and_adjudication(self):
         row = sample("one-reviewer", 1)
@@ -81,7 +100,7 @@ class ArtworkBenchmarkTests(unittest.TestCase):
 
     def test_no_relevant_samples_yields_null_recall_not_division_error(self):
         report = evaluate_dataset(dataset([sample("wrong", 1, subject=False)]))
-        self.assertIsNone(report["ranking"]["recallAtK"])
+        self.assertIsNone(report["ranking"]["macroRecallAtK"])
         self.assertIsNone(report["rankerTriage"]["hardRejectFalseRejectRate"])
 
     def test_invalid_top_k_rejected(self):
