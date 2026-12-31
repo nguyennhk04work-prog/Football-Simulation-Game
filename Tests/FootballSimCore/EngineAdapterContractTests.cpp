@@ -190,6 +190,28 @@ void fixedStepPlanningPreservesTotalTimeAcrossJitteredRenderDeltas() {
          "jittered sequence drains without silently dropping accumulated time");
 }
 
+void fixedStepPlanningHandlesNonBinaryDecimalStepRatios() {
+    const auto exactDecimal = planFixedStepFrame(0.0, 0.3, 0.1, 3U);
+    expect(exactDecimal.substepsToExecute == 3U,
+           "decimal 0.3 seconds executes three 0.1-second fixed steps");
+    near(exactDecimal.retainedBacklogSeconds, 0.0, 1e-15,
+         "decimal fixed-step remainder is normalized to zero within floating tolerance");
+
+    const auto justBelow = planFixedStepFrame(0.0, 0.299999999, 0.1, 3U);
+    expect(justBelow.substepsToExecute == 2U,
+           "a meaningful interval below three steps is not rounded up");
+    near(justBelow.retainedBacklogSeconds, 0.099999999, 1e-12,
+         "sub-step remainder remains available for the next frame");
+
+    const auto bounded = planFixedStepFrame(0.0, 0.3, 0.1, 2U);
+    expect(bounded.substepsToExecute == 2U,
+           "maximum substep bound remains authoritative for decimal ratios");
+    const auto drained = planFixedStepFrame(
+        bounded.retainedBacklogSeconds, 0.0, 0.1, 2U);
+    expect(drained.substepsToExecute == 1U,
+           "retained decimal backlog drains on a later frame");
+}
+
 void fixedStepPlanningRetainsOverloadBacklogWithoutChangingStep() {
     const auto first = planFixedStepFrame(0.0, 0.050, 1.0 / 60.0, 2U);
     expect(first.substepsToExecute == 2U, "catch-up is bounded by the configured substep count");
@@ -261,6 +283,7 @@ int main() {
     commandEnvelopePreservesTickIdentityAndOwnership();
     commandEnvelopeRejectsInvalidOwnerAndMissingTickIdentity();
     fixedStepPlanningPreservesTotalTimeAcrossJitteredRenderDeltas();
+    fixedStepPlanningHandlesNonBinaryDecimalStepRatios();
     fixedStepPlanningRetainsOverloadBacklogWithoutChangingStep();
     invalidFramePlanInputsAreRejected();
     if (failures != 0) {
