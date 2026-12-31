@@ -10374,19 +10374,19 @@ This section records code/test deltas made in one cycle across the workstreams. 
 
 2. **Simulation Core & Performance — PR #349**
    - Added a benchmark preflight that reverses the supplied player-command vector and rejects fixtures whose authoritative output checksum changes with caller command ordering.
-   - Exact head `f706b0d724930c76d33bdd382d26db521f5d7fcf`; C++ Simulation Core run `52935431782` was QUEUED at checkpoint; Artwork Validation run `52935431790` was IN_PROGRESS. No new CI pass is claimed for this delta.
+   - Exact head `f706b0d724930c76d33bdd382d26db521f5d7fcf`; C++ Simulation Core run `52935431782` and Artwork Validation run `52935431790` both completed SUCCESS. The preflight checks command-order invariance for the fixture outputs; this remains a benchmark diagnostic, not a performance result.
    - Allocation attribution and representative full-match workload remain unimplemented.
 
 3. **Character Visual Production — PR #348**
    - Hardened whole-candidate topology validation against boolean values masquerading as schema version or connected-component integer metrics; added regression tests.
    - CI exposed that the shared acceptance workflow attempted to import the review-record test module on branches that do not yet contain its source module. Added a conditional test-module skip for those branches; the review-record suite remains active on PR #346 where its module is present.
-   - Latest head `9e8b0e38bdbbfb3964340ffd5ff164bcac5976e9`; latest CI result was not yet available at checkpoint.
+   - Latest head `9e8b0e38bdbbfb3964340ffd5ff164bcac5976e9`; no workflow run was returned for this exact head after the shared-test-scope correction. Previous head had a failing AI utility job because its base did not contain the pending review-record module; do not mark this PR CI-green until a fresh run is recorded.
    - Candidate remains three disconnected patches; no connected anatomical topology or production mesh is claimed.
 
 4. **Season Card Design — PR #356**
    - Added an opt-in `--require-complete` evidence gate requiring all 72 family/edition/size slots to be REVIEWED or REJECTED, with 72 distinct render paths and 72 distinct raster digests.
    - Default matrix generation remains NOT_REVIEWED and unchanged in intent; gate does not create renders or replace visual review.
-   - Added tests for incomplete slots and reused render artifacts. Latest head `9b4432efce2dd1859ad65c2a3f206710c730ca6f`; Workstream Acceptance Utilities was QUEUED and Artwork Validation IN_PROGRESS at checkpoint.
+   - Added tests for incomplete slots and reused render artifacts. Latest head `9b4432efce2dd1859ad65c2a3f206710c730ca6f`; Workstream Acceptance Utilities run `52935629892` and Artwork Validation run `52935629890` both completed SUCCESS.
    - The 72 actual PNGs have not been produced; stream percentage remains unchanged.
 
 5. **Project Integration — PR #358**
@@ -10402,7 +10402,7 @@ This section records code/test deltas made in one cycle across the workstreams. 
 
 7. **Game Experience & Player Controls — PR #359**
    - Added a SettingsRegistry regression test proving a Global snapshot import does not publish a pending Profile edit or alter an already-applied Match setting.
-   - Exact head `6bbbf68abe0abeb2bac276219de52a578f881c55`; C++ Simulation Core was IN_PROGRESS at checkpoint; Artwork Validation PASS (run `52935401561`).
+   - Exact head `6bbbf68abe0abeb2bac276219de52a578f881c55`; C++ Simulation Core run `52935401576` and Artwork Validation run `52935401561` both completed SUCCESS.
    - This strengthens in-memory scope isolation only; durable storage, identity, atomic replacement and crash recovery remain unimplemented and P0 policy remains unapproved.
 
 8. **Artwork Discovery & Player Card Automation — PR #357**
@@ -10417,9 +10417,9 @@ This section records code/test deltas made in one cycle across the workstreams. 
 
 ### 380.2 Merge/review/acceptance controls
 - New draft PRs: #355 Tactical, #356 Season Card, #357 Artwork Discovery, #358 Integration, #359 Experience/Settings. All remain open and unmerged.
-- Existing PRs #342, #346, #348, #349 remain open and unmerged. PR #346 exact-head CI passed; PR #355 exact-head CI passed; PR #357 Artwork Validation passed. PR #349, #356, #358, #359 were pending/no-run at this checkpoint; PR #348 required rerun after workflow/test-scope correction.
+- Existing PRs #342, #346, #348, #349 remain open and unmerged. PR #346 exact-head CI passed; PR #355 exact-head CI passed; PR #357 Artwork Validation passed. PR #349, #355, #356, #357 and #359 have exact-head successful CI; PR #346 has exact-head successful acceptance CI. PR #342 and #358 have no exact-head CI run returned, and PR #348 has no exact-head run returned after its latest correction.
 - No independent review is claimed for any of these changes.
-- PR #342 and #346 mergeability/conflict state still requires refresh; do not merge solely on self-authored CI.
+- PR #342, #346, #348, #355, #356, #357, #358 and #359 currently report mergeable=false on refresh; PR #349 reports mergeable=true. Do not merge solely on self-authored CI; independent review is still absent.
 - No local C++/Python test execution is claimed; evidence here is from GitHub Actions only.
 
 ### 380.3 Progress percentages — unchanged
