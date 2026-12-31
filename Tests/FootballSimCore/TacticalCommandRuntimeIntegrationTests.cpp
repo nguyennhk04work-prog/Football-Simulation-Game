@@ -119,6 +119,105 @@ void resolvedPressCandidateExecutesThroughMatchRuntime() {
            "movement-only tactical execution emits no ball-action event");
 }
 
+FootballActionCandidate defensiveCandidate(
+    const FootballIntentType intent, const std::uint64_t targetId,
+    const Vec2 target, const double score) {
+    return {intent, targetId, target, 1.0, score, 0.1, 0.0};
+}
+
+TacticalCommandResolution resolutionFor(
+    const TacticalCommandType command, const std::uint64_t expiresAtTick) {
+    return {
+        0U,
+        tacticalCommandChannel(command),
+        command,
+        TacticalCommandIssuer::HumanManager,
+        10U,
+        5U,
+        4U,
+        expiresAtTick
+    };
+}
+
+void defensiveShapeCommandsExecuteOnlyTheirSelectedLegalCandidate(
+    const TacticalCommandType command,
+    const FootballIntentType expectedIntent,
+    const Vec2 expectedTarget) {
+    MatchState initial = makeMatch();
+    const auto selected = selectTacticalDecisionCandidate(
+        resolutionFor(command, 20U), decisionContext(initial.players.front()), 5U,
+        {
+            defensiveCandidate(FootballIntentType::Support, 30U, {3.0, 0.0}, 0.4),
+            defensiveCandidate(expectedIntent, 31U, expectedTarget, 0.8)
+        });
+    expect(selected.status == TacticalDecisionStatus::Applied &&
+           selected.candidate.has_value() &&
+           selected.candidate->intent == expectedIntent,
+           "defensive tactical command selects its matching existing candidate");
+    if (!selected.candidate) return;
+
+    const MovementConfig movement{20.0, 8.0, 8.0, 12.0, false, 0.0};
+    const FootballCommandAdapterContext adapterContext{
+        initial.players.front().id,
+        initial.players.front().motion.position,
+        initial.players.front().motion.headingRadians,
+        movement,
+        {0.5, 2.0},
+        false
+    };
+    const auto commandPayload = translateFootballCandidate(*selected.candidate, adapterContext);
+    expect(commandPayload.playerId == initial.players.front().id &&
+           !commandPayload.ballAction.has_value(),
+           "defensive candidate translates to movement for the same actor only");
+
+    MatchRuntimeConfig runtimeConfig{};
+    runtimeConfig.gravityAcceleration = 0.0;
+    const auto advanced = advanceMatch(initial, 1.0 / 60.0, {commandPayload}, runtimeConfig);
+    expect(advanced.substepsExecuted == 1U,
+           "defensive tactical movement executes through one authoritative fixed step");
+    expect(advanced.state.players.front().motion.position.x > initial.players.front().motion.position.x,
+           "selected defensive actor moves toward the existing candidate target");
+    expect(advanced.state.players[1].motion.position.x == initial.players[1].motion.position.x &&
+           advanced.state.players[1].motion.position.y == initial.players[1].motion.position.y,
+           "defensive command does not synthesize movement for another teammate");
+    expect(advanced.ballActionEvents.empty(),
+           "defensive movement does not synthesize a ball action");
+}
+
+void holdShapeExecutesExistingCoverCandidate() {
+    defensiveShapeCommandsExecuteOnlyTheirSelectedLegalCandidate(
+        TacticalCommandType::HoldShape, FootballIntentType::Cover, {4.0, 1.0});
+}
+
+void timeManagementExecutesExistingRecoverCandidate() {
+    defensiveShapeCommandsExecuteOnlyTheirSelectedLegalCandidate(
+        TacticalCommandType::TimeManagement, FootballIntentType::Recover, {4.0, -1.0});
+}
+
+void retainPossessionRequiresConfirmedPossessionAndLegalPassCandidate() {
+    MatchState initial = makeMatch();
+    const auto resolution = resolutionFor(TacticalCommandType::RetainPossession, 20U);
+    const auto noPossession = selectTacticalDecisionCandidate(
+        resolution, decisionContext(initial.players.front()), 5U,
+        {defensiveCandidate(FootballIntentType::Pass, 32U, {8.0, 0.0}, 0.9)});
+    expect(noPossession.status == TacticalDecisionStatus::NoLegalCandidate &&
+           !noPossession.candidate.has_value(),
+           "retain-possession cannot select a pass without confirmed possession");
+
+    auto possessingContext = decisionContext(initial.players.front());
+    possessingContext.hasPossession = true;
+    const auto withPossession = selectTacticalDecisionCandidate(
+        resolution, possessingContext, 5U,
+        {
+            defensiveCandidate(FootballIntentType::Pass, 33U, {8.0, 0.0}, 0.9),
+            defensiveCandidate(FootballIntentType::Pass, 34U, {7.0, 1.0}, 0.7)
+        });
+    expect(withPossession.status == TacticalDecisionStatus::Applied &&
+           withPossession.candidate.has_value() &&
+           withPossession.candidate->targetEntityId == 33U,
+           "retain-possession selects the lowest-risk legal pass candidate");
+}
+
 void expiredResolutionCannotReachRuntimeAsACommand() {
     MatchState initial = makeMatch();
     const auto selected = selectTacticalDecisionCandidate(
@@ -133,6 +232,9 @@ void expiredResolutionCannotReachRuntimeAsACommand() {
 
 int main() {
     resolvedPressCandidateExecutesThroughMatchRuntime();
+    holdShapeExecutesExistingCoverCandidate();
+    timeManagementExecutesExistingRecoverCandidate();
+    retainPossessionRequiresConfirmedPossessionAndLegalPassCandidate();
     expiredResolutionCannotReachRuntimeAsACommand();
     if (failures != 0) {
         std::cerr << failures << " tactical runtime integration assertion(s) failed\n";
