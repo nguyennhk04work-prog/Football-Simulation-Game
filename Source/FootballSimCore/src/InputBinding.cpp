@@ -43,7 +43,9 @@ bool samePhysicalGesture(const InputBinding& left, const InputBinding& right) no
 
 bool validBinding(const InputBinding& binding) noexcept {
     if (!validDevice(binding.device) || !validAction(binding.action) ||
-        !validGesture(binding.gesture) || binding.primaryControl == 0U ||
+        !validGesture(binding.gesture) ||
+        binding.gesture == InputGesture::DirectionSequence ||
+        binding.primaryControl == 0U ||
         binding.contextMask == 0U ||
         (binding.contextMask & static_cast<std::uint16_t>(~validContextMask)) != 0U) {
         return false;
@@ -72,6 +74,8 @@ std::vector<InputBindingValidation> validateInputBindings(
             status = InputBindingStatus::InvalidAction;
         } else if (!validGesture(binding.gesture)) {
             status = InputBindingStatus::InvalidGesture;
+        } else if (binding.gesture == InputGesture::DirectionSequence) {
+            status = InputBindingStatus::UnsupportedGesture;
         } else if (binding.primaryControl == 0U) {
             status = InputBindingStatus::InvalidControl;
         } else if (binding.contextMask == 0U ||
