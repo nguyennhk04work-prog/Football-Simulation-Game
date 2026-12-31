@@ -142,6 +142,29 @@ void lookupRejectsAmbiguousProfilesInsteadOfTakingFirstMatch() {
         "lookup rejects multiple matches rather than depending on vector order");
 }
 
+void lookupRejectsCrossActionAndGestureConflicts() {
+    const auto attack = static_cast<std::uint16_t>(InputContext::OpenPlayAttack);
+    const std::vector<InputBinding> crossAction{
+        binding(InputDeviceClass::Keyboard, InputAction::ShortPass, 32U, 0U,
+            InputGesture::Press, attack),
+        binding(InputDeviceClass::Keyboard, InputAction::Tackle, 32U, 0U,
+            InputGesture::Press, attack)
+    };
+    expect(!findInputBinding(crossAction, InputDeviceClass::Keyboard,
+        InputAction::ShortPass, InputContext::OpenPlayAttack).has_value(),
+        "lookup rejects a physical gesture assigned to another action");
+
+    const std::vector<InputBinding> prefixConflict{
+        binding(InputDeviceClass::Keyboard, InputAction::ShortPass, 32U, 0U,
+            InputGesture::Press, attack),
+        binding(InputDeviceClass::Keyboard, InputAction::ThroughPass, 32U, 16U,
+            InputGesture::Chord, attack)
+    };
+    expect(!findInputBinding(prefixConflict, InputDeviceClass::Keyboard,
+        InputAction::ShortPass, InputContext::OpenPlayAttack).has_value(),
+        "lookup rejects a single-key binding shadowed by a chord");
+}
+
 void contextLookupDoesNotLeakAcrossModes() {
     const auto attack = static_cast<std::uint16_t>(InputContext::OpenPlayAttack);
     const auto defence = static_cast<std::uint16_t>(InputContext::OpenPlayDefence);
@@ -167,6 +190,7 @@ int main() {
     invalidControlsAndContextQueriesAreRejected();
     contextLookupDoesNotLeakAcrossModes();
     lookupRejectsAmbiguousProfilesInsteadOfTakingFirstMatch();
+    lookupRejectsCrossActionAndGestureConflicts();
     directionSequencesAreRejectedUntilTheyCanBeRepresented();
     if (failures != 0) return 1;
     std::cout << "All input binding tests passed\n";
