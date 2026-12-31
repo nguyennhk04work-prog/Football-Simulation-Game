@@ -119,10 +119,10 @@ void validateFixtureGuards() {
         arbitraryStableIds.players[index].teamId = static_cast<std::uint8_t>(
             1U - (index / 11U));
     }
-
+    const auto arbitraryIdCommands = makeFullRosterCommands(arbitraryStableIds);
     if (validFixture(duplicateRosterId, noCommands) ||
         validFixture(wrongTeamAssignment, noCommands) ||
-        !validFixture(arbitraryStableIds, {})) {
+        !validFixture(arbitraryStableIds, arbitraryIdCommands)) {
         throw std::runtime_error("invalid roster fixture passed validation or arbitrary stable IDs were rejected");
     }
 
@@ -132,8 +132,13 @@ void validateFixtureGuards() {
     unknownPlayer.id = 5000U;
     const std::vector<MatchPlayerCommand> unknownPlayerCommand{
         makeCommand(unknownPlayer)};
+    MatchPlayerState ballIdentity = valid.players[0U];
+    ballIdentity.id = valid.ball.id;
+    const std::vector<MatchPlayerCommand> ballIdentityCommand{
+        makeCommand(ballIdentity)};
     if (validFixture(valid, duplicateCommands) ||
-        validFixture(valid, unknownPlayerCommand)) {
+        validFixture(valid, unknownPlayerCommand) ||
+        validFixture(valid, ballIdentityCommand)) {
         throw std::runtime_error("invalid command fixture passed validation");
     }
 }
