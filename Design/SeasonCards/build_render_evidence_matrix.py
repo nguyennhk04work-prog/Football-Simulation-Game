@@ -198,7 +198,7 @@ def _validate_render_evidence(
 ) -> list[str]:
     errors: list[str] = []
     status = item.get("status")
-    if status not in STATUSES:
+    if not isinstance(status, str) or status not in STATUSES:
         return [f"{key}: invalid status"]
 
     if status not in EVIDENCE_REQUIRED_STATUSES:
@@ -247,7 +247,10 @@ def _validate_render_evidence(
     return errors
 
 
-def validate(data: dict[str, Any], evidence_root: Path | None = None, require_complete: bool = False) -> list[str]:
+def validate(data: Any, evidence_root: Path | None = None, require_complete: bool = False) -> list[str]:
+    if not isinstance(data, dict):
+        return ["manifest root must be an object"]
+
     errors: list[str] = []
     schema_version = data.get("schema_version")
     if (not isinstance(schema_version, int) or isinstance(schema_version, bool)
@@ -268,7 +271,14 @@ def validate(data: dict[str, Any], evidence_root: Path | None = None, require_co
         if not isinstance(row, dict):
             errors.append("family-edition row must be an object")
             continue
-        key = (row.get("family"), row.get("edition"))
+        family = row.get("family")
+        edition = row.get("edition")
+        if not isinstance(family, str) or not isinstance(edition, str):
+            errors.append("family and edition must be strings")
+        key = (
+            family if isinstance(family, str) else "<invalid-family>",
+            edition if isinstance(edition, str) else "<invalid-edition>",
+        )
         if key in seen:
             errors.append(f"duplicate family edition {key}")
         seen.add(key)
@@ -278,7 +288,8 @@ def validate(data: dict[str, Any], evidence_root: Path | None = None, require_co
             errors.append(f"{key}: evidence must be a list")
             continue
         sizes = [
-            item.get("size") for item in evidence if isinstance(item, dict)
+            item.get("size") for item in evidence
+            if isinstance(item, dict) and isinstance(item.get("size"), str)
         ]
         if len(sizes) != len(SIZES) or set(sizes) != set(SIZES):
             errors.append(f"{key}: incomplete or duplicate size set")
