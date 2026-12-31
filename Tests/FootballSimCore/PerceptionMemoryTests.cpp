@@ -73,6 +73,8 @@ void testInvalidObservationsAreRejected() {
     throws([&] { memory.update(1.0, {
         {1U, 0U, {}, {}, 1.0, 0.5}, {1U, 0U, {}, {}, 1.0, 0.5}
     }); }, "duplicate entity IDs are rejected");
+    throws([&] { memory.update(1.0, {{0U, 0U, {}, {}, 1.0, 0.5}}); },
+           "zero entity identity is rejected");
     throws([&] { memory.update(1.0, {{1U, 0U, {}, {}, 1.0, 1.1}}); },
            "confidence above one is rejected");
     throws([&] { memory.update(1.0, {{1U, 0U, {}, {}, 2.0, 0.5}}); },
