@@ -15,6 +15,21 @@ REQUIRED = {"scenario_id", "seed", "mode", "difficulty_level", "actor_inputs", "
 FORBIDDEN_INPUT_KEYS = {"world_truth", "hidden_entities", "referee_truth", "full_match_state"}
 
 
+def find_forbidden_input_keys(value: object, path: str = "actor_inputs") -> list[str]:
+    """Find forbidden ground-truth fields at any nesting depth in actor inputs."""
+    found: list[str] = []
+    if isinstance(value, dict):
+        for key, child in value.items():
+            child_path = f"{path}.{key}"
+            if key in FORBIDDEN_INPUT_KEYS:
+                found.append(child_path)
+            found.extend(find_forbidden_input_keys(child, child_path))
+    elif isinstance(value, list):
+        for index, child in enumerate(value):
+            found.extend(find_forbidden_input_keys(child, f"{path}[{index}]"))
+    return found
+
+
 def canonical_hash(value: object) -> str:
     payload = json.dumps(value, sort_keys=True, separators=(",", ":"), allow_nan=False)
     return hashlib.sha256(payload.encode("utf-8")).hexdigest()
@@ -37,9 +52,9 @@ def validate_scenario(data: dict) -> list[str]:
         if not isinstance(actor, dict):
             errors.append(f"actor_inputs[{index}] must be an object")
             continue
-        forbidden = FORBIDDEN_INPUT_KEYS & actor.keys()
-        if forbidden:
-            errors.append(f"actor_inputs[{index}] leaks hidden state: {sorted(forbidden)}")
+        forbidden_paths = find_forbidden_input_keys(actor, f"actor_inputs[{index}]")
+        for forbidden_path in forbidden_paths:
+            errors.append(f"{forbidden_path} leaks hidden state")
 
     # Exclusive press ownership is a per-frame, per-team invariant. A target
     # may legitimately be pressed again in a later frame after the previous

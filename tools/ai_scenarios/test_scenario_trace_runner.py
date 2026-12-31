@@ -28,6 +28,29 @@ class ScenarioRunnerTests(unittest.TestCase):
         data["actor_inputs"][0]["world_truth"] = {}
         self.assertTrue(any("leaks hidden state" in error for error in validate_scenario(data)))
 
+    def test_rejects_nested_hidden_state_leaks(self):
+        data = fixture()
+        data["actor_inputs"][0]["observation"] = {
+            "visible_entities": [{"entity_id": 2, "confidence": 0.8}],
+            "debug": {"full_match_state": {"ball": [0.0, 0.0]}},
+        }
+        errors = validate_scenario(data)
+        self.assertTrue(any(
+            "actor_inputs[0].observation.debug.full_match_state leaks hidden state" in error
+            for error in errors
+        ))
+
+    def test_rejects_hidden_state_leaks_inside_nested_lists(self):
+        data = fixture()
+        data["actor_inputs"][0]["memory"] = [
+            {"recent_observation": {"hidden_entities": [9, 10]}}
+        ]
+        errors = validate_scenario(data)
+        self.assertTrue(any(
+            "actor_inputs[0].memory[0].recent_observation.hidden_entities" in error
+            for error in errors
+        ))
+
     def test_rejects_duplicate_press_and_rejected_command_application(self):
         data = fixture()
         data["events"] += [
