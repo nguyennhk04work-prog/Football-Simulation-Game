@@ -10172,7 +10172,7 @@ After §319 was committed to main at f4d0cd425ed9335fdc3af7157819402b12b8bbfa an
 
 ### 372.3 Disposition
 
-- PR #339 remains OPEN and NOT MERGED. No review submissions or inline review threads were present at the latest check.
+- Historical status at the time §372 was written; superseded by §373.2, where PR #339 is recorded as MERGED.
 - The CI evidence validates build, benchmark execution and the current test suite; it does not provide scoped allocation attribution by runtime subsystem or cover aligned allocations.
 - Continue with a separate, scoped attribution design before claiming that allocation hotspots have been identified. Do not change simulation behavior or optimize based solely on these aggregate microbenchmarks.
 
@@ -10191,12 +10191,100 @@ After §319 was committed to main at f4d0cd425ed9335fdc3af7157819402b12b8bbfa an
 - PR #339 merged successfully using expected head 542b0b6b77d5c7efaee1eb7fba49e04db0f3b369.
 - Merge commit: f0100cde2070efce7abb0809967908ad1d6b6c2d.
 - This supersedes §372.3's earlier OPEN / NOT MERGED disposition. Exact-head validation remains as recorded in §372.1: GCC, Clang and MSVC C++ jobs PASS, both benchmarks executed, 39/39 CTest per compiler, Artwork Validation PASS, and checksum parity 63700.0.
-- A post-merge workflow run or combined status for merge commit f0100cde2070efce7abb0809967908ad1d6b6c2d was not returned by the repository workflow lookup at this check. Therefore post-merge CI is NOT_VERIFIED, not PASS.
+- Post-merge C++ Simulation Core run `52897304165`: GCC job `163763421450`, MSVC job `163763421663`, and Clang job `163763421710` all completed successfully. Post-merge Card Seasons Artwork Validation run `52897384330`, job `163763673683`, completed successfully. PR #339 post-merge CI is therefore VERIFIED PASS.
 - The merged change improves benchmark measurement hygiene only. Aligned allocations remain excluded, and no per-subsystem allocation attribution has been produced. Do not claim that allocation hotspots have been identified or that MatchRuntime performance has improved.
 
 ### 373.3 Next gates
 
-- Recheck post-merge CI for PR #339 independently; do not infer it from exact-head CI.
+- PR #339 post-merge CI has now been independently verified PASS as recorded in §373.2.
 - Continue with scoped allocation attribution before proposing runtime allocation optimization.
 - PR #337 post-merge CI remains verified as recorded in §371.
 - Unreal Engine 5.9 remains HOLD; Career mode remains DEFERRED; all eight workstreams remain active.
+
+## 374. Ninth workstream — Player Input Control & Accessibility (2026-12-31)
+
+### 374.1 Owner assignment and reference audit
+
+- Project owner assigned an additional workstream covering both gamepad/controller and keyboard input.
+- Reference products: EA SPORTS FC 27 for controller configuration and accessibility/control options; eFootball 2027 for command configuration and detailed football command vocabulary; FC Online for keyboard layouts, WASD, technique combinations/shortcuts and tactical hotkeys.
+- Primary sources reviewed:
+  - EA FC 27 Accessibility Resources: https://www.ea.com/games/ea-sports-fc/fc-27/accessibility
+  - EA FC 27 keyboard/mouse controls: https://help.ea.com/en/articles/ea-sports-fc/mouse-keyboard/
+  - KONAMI eFootball v6.2.0 update: https://www.konami.com/efootball/en-us/topic/news/6189
+  - KONAMI eFootball Controls Manual: https://www.konami.com/efootball/en/page/mobile_controller
+  - Garena FC Online Gameplay 12th: https://fconline.garena.vn/gameplay-moi-12th/
+  - Garena FC Online WASD setup: https://fconline.garena.vn/big-update-thang-9-da-cung-dong-doi-niem-vui-nhan-doi/
+- Research distinguishes platform-specific feature availability; no unsupported platform claims or direct copying of proprietary UI/control layouts.
+
+### 374.2 Initial design baseline
+
+- Added `docs/PLAYER_INPUT_CONTROL_ACCESSIBILITY_ARCHITECTURE_V0_1_2026-12-31.md`.
+- Defines semantic action IDs independent of physical controls; controller Classic/Alternate/custom profiles; keyboard Classic/WASD/custom profiles; contextual input resolution; tap/hold/double-tap/chord/sequence recognition; remap conflict safety; controller switching/analog/haptic options; keyboard technique shortcut fairness; device switching and local/online policy.
+- Input requests must flow through typed request adapters and existing validation. No direct MatchRuntime mutation.
+- This is Gate A design baseline only. No gameplay input defaults, competitive restrictions, assists or numeric sensitivity defaults are approved by this document.
+- UE 5.9 remains HOLD; the workstream is engine-independent until portable gates pass.
+
+### 374.3 Acceptance gates
+
+- Gate A: source audit and semantic action catalogue — design baseline created.
+- Gate B: portable binding/gesture model — initial binding/conflict-validation slice implemented on PR #342; exact-head CI status is tracked separately. Gesture recognizer/timing engine and session integration are not yet implemented.
+- Gate C: controller and keyboard profiles — NOT_STARTED.
+- Gate D: typed session integration — NOT_STARTED.
+- Gate E: usability/fairness playtests — NOT_STARTED.
+- Gate F: engine/presentation adapter — HOLD pending explicit UE resumption.
+
+### 374.4 Project workstream count
+
+- Eight original workstreams remain active under their existing evidence gates.
+- Ninth workstream added: Player Input Control & Accessibility.
+- The ninth workstream is additive; it does not replace or reduce the scope of any existing workstream.
+
+
+## 375. Competitive parity invariant for controller and keyboard (2026-12-31)
+
+- Project owner explicitly requires that choosing controller or keyboard must not create a gameplay-control advantage because a capability exists on one input class but is absent on the other.
+- Added a mandatory competitive parity contract to `docs/PLAYER_INPUT_CONTROL_ACCESSIBILITY_ARCHITECTURE_V0_1_2026-12-31.md`:
+  - Every competitive semantic action must have an equivalent, discoverable and remappable invocation path on both input classes.
+  - Analog granularity must not create exclusive precision or gameplay tiers. If material, provide equivalent keyboard levels or a shared competitive quantization policy.
+  - One-key shortcuts, chords, sequences, macros, turbo and accessibility assists cannot create asymmetric command cadence, timing windows, reliability or decision automation.
+  - Ranked/competitive modes require a versioned Input Fairness Policy and paired action-by-action parity matrix.
+  - Differences in hardware affordance are allowed only when they do not change competitive capability or are explicitly excluded from competitive modes.
+- Matching semantic action names alone is insufficient. Gate C/E require paired controller/keyboard tests of legal intent, timing, priority, queue/cooldown behavior, error rate and latency distributions.
+- This clarification is a design invariant; it does not claim that the complete parity matrix, profiles, gesture recognizer, runtime integration or playtests are complete.
+- The latest architecture-document commit is `f606077055259370fa0ef7729b76476c5bca5f19`; PR #342 exact-head CI must be rerun for the updated head before merge.
+
+
+## 376. PR #339 post-merge CI closure (2026-12-31)
+
+- Verified the merge-commit workflows for `f0100cde2070efce7abb0809967908ad1d6b6c2d`.
+- C++ Simulation Core run `52897304165`: GCC, Clang and MSVC all completed successfully.
+- Card Seasons Artwork Validation run `52897384330`: artwork-validator completed successfully.
+- This closes the PR #339 post-merge CI evidence gap previously marked NOT_VERIFIED in §373.2. It does not change the limits of the benchmark evidence: no scoped allocation attribution or production performance claim is established.
+
+
+## 377. Cross-game feature normalization — single Pitch's Legends action model (2026-12-31)
+
+- Project owner clarified that parity is not limited to mapping the same existing actions to controller and keyboard. FC 27, eFootball 2027 and FC Online expose different control features/mechanics (examples raised: Player Lock, Power Shot and FC Online's Z-key “giật Z” behavior); importing these as separate, device-specific capabilities would fragment the game and risk imbalance.
+- Architecture now explicitly separates **gameplay capability** from **input invocation**. A key/button/gesture selects a canonical action; it must not alter the action's gameplay rules or balance.
+- Added cross-game normalization classifications: equivalent capability, variant of canonical capability, distinct capability, and reference-only/excluded.
+- Added illustrative treatment for Player Lock, Power Shot, FC Online Z-key action and eFootball command variants. These are proposals for investigation, not approvals to implement those features. The exact Z-key behavior must be source-backed/observed before assigning its semantic action.
+- Required Gate C/E deliverables now include a source-backed feature inventory and mapping table from reference feature to one canonical Pitch's Legends Action ID, adoption disposition, rationale, both device invocation paths and competitive rule.
+- All adopted features must use one shared gameplay resolver and shared balance parameters (preconditions, wind-up, recovery, costs, accuracy, cooldown, cancellation and counterplay). No separate controller/keyboard gameplay implementations.
+- A feature that cannot be invoked equivalently on both devices must either receive a semantics-equivalent invocation or be excluded from all competitive play. Device-specific shortcuts cannot change action strength, timing, cadence or success probability.
+- Gate C and Gate E remain BLOCKED pending the normalization inventory, canonical action specifications, parity matrix and paired tests. This is a design clarification; it does not claim these artifacts or gameplay features are implemented.
+- Architecture update commit: `c317eeb643acfc53ebe571273e7dcdd61b695083`; PR #342 requires latest-head validation before merge.
+
+
+## 378. Source-backed cross-game input feature inventory v0.1 (2026-12-31)
+
+- Added `docs/INPUT_CROSS_GAME_FEATURE_NORMALIZATION_INVENTORY_V0_1_2026-12-31.md` (commit `f3309ed84b6102815b9dd4bb9e3a8d022b3702dc`) to PR #342 branch.
+- Inventory records sourced behavior and evidence limits for:
+  - FC 27 Player Lock, Power Shot, Dinked Pass and Low Driven shot modifier.
+  - eFootball Stunning Shot/Pass/Cross, Match-up, Pressure, defensive actions, manual cursor change, feints and platform-scoped controller command configuration.
+  - FC Online “giật Z”/drag-back as a ball-control candidate, while explicitly separating Z+S strong ground pass.
+- Important semantic distinction: Player Lock controls an off-ball teammate; “giật Z” manipulates the ball at the ball carrier; Power Shot is a committed shot. They are not interchangeable capabilities.
+- Current FC Online “giật Z” evidence remains secondary and partly historical; current-client observation and controller equivalence are required before marking it verified.
+- Proposed canonical Action IDs are design candidates only, not runtime enum values or gameplay approvals.
+- Inventory defines paired controller/keyboard acceptance tests for legal activation, timing, ball/player movement, execution error, costs, recovery, defensive counterplay, command cadence and device switching.
+- Gate A evidence inventory is PARTIAL; Gates C/D/E remain BLOCKED. Gate F remains HOLD.
+- PR #342 latest head is now `f3309ed84b6102815b9dd4bb9e3a8d022b3702dc`; all required checks must pass again for this new head. No merge is authorized by this update.
