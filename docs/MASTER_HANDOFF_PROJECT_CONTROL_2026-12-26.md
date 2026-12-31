@@ -10076,3 +10076,38 @@ After §319 was committed to main at f4d0cd425ed9335fdc3af7157819402b12b8bbfa an
 - DOC-131 presents two controlled options requiring owner decision before any workbook revision: (1) propagate the approved sheet-27 measures/methods into sheet 36 for the two rows; or (2) declare sheet 27 the sole authoritative measurement source and make sheet 36 refer to it instead of duplicating those fields.
 - No V2.3 workbook has been created or modified. No formal measure IDs, score formula, 0–99 anchors, OVR/G10 contribution, empirical validation or runtime binding are authorized by this finding.
 - Keep AUD-002 G01–G09 evidence and expert approval gates in force; G10 remains locked. Do not infer empirical validity from structural checks or CI.
+
+
+## 369. Artwork validation CI #1485 — post-audit verification (2026-12-31)
+
+### 369.1 Exact commit and workflow result
+
+- Commit under validation: `2783f364650047d11da94f112d4c19eb2cf3c245` (Master Handoff §368 / AUD-002 V2.2 cross-sheet audit).
+- Card Seasons Artwork Validation run: `52890869000` (#1485), job `artwork-validator` ID `163742265168`: **completed / success**.
+- The job log confirms **147 unit tests ran and passed** (`Ran 147 tests ... OK`).
+- The job also completed the season register validation and tests, annual silhouette structural tests, procedural face candidate tests, base face morph manifest tests, base-head blockout mesh tests, integrated facial surface study export/tests, artwork JSON Schema validation, and candidate/review-board build and upload steps.
+
+### 369.2 Interpretation and limits
+
+- This is CI evidence for repository validators and candidate-generation steps on the recorded commit. It does not validate the scientific correctness of the user workbook, resolve the DOC-131 owner decision, or establish empirical validity of either attribute measurement.
+- Candidate board generation, silhouette/morph/blockout tests and facial surface study tests do not constitute final artwork approval, production character topology acceptance, or a completed 72-render season-card set.
+- The DOC-131 choice remains unresolved. Do not edit the uploaded workbook or create V2.3 until the owner explicitly selects one of its two controlled resolution options.
+
+### 369.3 Eight workstreams — unchanged quality gates
+
+1. **Football AI & Difficulty:** genuine paired simulator-controlled traces and football-domain decision-quality review remain required; eight levels remain framework-only.
+2. **Simulation Core & Performance:** representative 22-player allocation/expensive-operation attribution remains required; microbenchmarks remain diagnostic.
+3. **Character Visual Production:** connected anatomical topology and deformation review remain required; no facial scan or production topology acceptance is claimed.
+4. **Season Card Design:** 72 actual per-size final PNG renders and independent identity, event, rights and visual review remain open.
+5. **Project Integration:** portable integration work may continue; Gate B remains NOT_RUN and Unreal Engine 5.9 remains HOLD.
+6. **Tactical System Design:** broaden controlled legal-command execution and multi-phase behavior coverage without uncalibrated tactical-weight changes.
+7. **Game Experience & Player Controls:** durable persistence, profile identity, migration and failure recovery remain open.
+8. **Artwork Discovery & Player Card Automation:** real-photo benchmark assembly, independent review/adjudication and full approved-source-to-card pipeline remain open.
+
+### 369.4 Global controls
+
+- Exact-head and post-merge CI are distinct evidence and must be recorded independently.
+- No validator pass or synthetic fixture proves real-photo discovery quality, player identity, source rights, visual suitability or production readiness.
+- Career mode remains DEFERRED. Unreal Engine 5.9 remains HOLD.
+- No gameplay defaults, difficulty values, OVR binding, physics or tactical weights change without controlled calibration and required approval.
+- Missing ≠ Null ≠ Unknown ≠ Zero; corrections preserve lineage and historical snapshots.
