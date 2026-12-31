@@ -472,3 +472,16 @@ target_compile_options(tactical_decision_adapter_tests PRIVATE
     $<$<CXX_COMPILER_ID:MSVC>:/W4;/WX>
 )
 add_test(NAME tactical_decision_adapter_tests COMMAND tactical_decision_adapter_tests)
+
+# Resolved tactical candidate -> command adapter -> authoritative fixed-step runtime.
+add_executable(tactical_command_runtime_integration_tests
+    Tests/FootballSimCore/TacticalCommandRuntimeIntegrationTests.cpp
+)
+target_link_libraries(tactical_command_runtime_integration_tests PRIVATE football_sim_core)
+target_compile_options(tactical_command_runtime_integration_tests PRIVATE
+    $<$<CXX_COMPILER_ID:GNU,Clang>:-Wall;-Wextra;-Wpedantic;-Werror>
+    $<$<CXX_COMPILER_ID:MSVC>:/W4;/WX>
+)
+add_test(NAME tactical_command_runtime_integration_tests
+    COMMAND tactical_command_runtime_integration_tests)
+
