@@ -104,11 +104,7 @@ class ArtworkBenchmarkAssetTests(unittest.TestCase):
             )
 
     def test_parent_directory_swap_cannot_redirect_opened_asset(self):
-        if not (
-            os.open in os.supports_dir_fd
-            and hasattr(os, "O_NOFOLLOW")
-            and hasattr(os, "O_DIRECTORY")
-        ):
+        if not VERIFIER.DESCRIPTOR_RELATIVE_OPEN:
             self.skipTest("descriptor-relative no-follow opens are unavailable")
 
         original_directory = self.root / "photos"
