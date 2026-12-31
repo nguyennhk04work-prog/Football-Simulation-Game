@@ -31,7 +31,10 @@ enum class SettingsStatus : std::uint8_t {
     UnknownKey,
     ScopeMismatch,
     TypeMismatch,
-    InvalidValue
+    InvalidValue,
+    SnapshotVersionMismatch,
+    SnapshotMalformed,
+    SnapshotDuplicateKey
 };
 
 // A deterministic, in-memory settings transaction boundary. Definitions own
@@ -49,6 +52,12 @@ public:
     [[nodiscard]] std::optional<SettingsValue> read(
         SettingsScope scope, const std::string& key) const;
     [[nodiscard]] bool hasPendingChanges(SettingsScope scope) const noexcept;
+
+    // Stable, deterministic text snapshot. Import validates the entire payload
+    // before changing any current values; unspecified keys retain their values.
+    [[nodiscard]] std::string exportSnapshot(SettingsScope scope) const;
+    [[nodiscard]] SettingsStatus importSnapshot(
+        SettingsScope scope, const std::string& snapshot);
 
 private:
     struct Entry {
