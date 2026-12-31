@@ -247,7 +247,7 @@ def _validate_render_evidence(
     return errors
 
 
-def validate(data: dict[str, Any], evidence_root: Path | None = None) -> list[str]:
+def validate(data: dict[str, Any], evidence_root: Path | None = None, require_complete: bool = False) -> list[str]:
     errors: list[str] = []
     if data.get("schema_version") != 1:
         errors.append("unsupported schema version")
@@ -259,6 +259,9 @@ def validate(data: dict[str, Any], evidence_root: Path | None = None) -> list[st
         errors.append(f"expected 18 family-edition rows, got {len(rows)}")
 
     seen: set[tuple[Any, Any]] = set()
+    complete_render_paths: set[str] = set()
+    complete_render_hashes: set[str] = set()
+    complete_slot_count = 0
     for row in rows:
         if not isinstance(row, dict):
             errors.append("family-edition row must be an object")
@@ -283,6 +286,32 @@ def validate(data: dict[str, Any], evidence_root: Path | None = None) -> list[st
                 errors.append(f"{key}: evidence item must be an object")
                 continue
             errors.extend(_validate_render_evidence(item, key, evidence_root))
+            if require_complete:
+                if item.get("status") not in EVIDENCE_REQUIRED_STATUSES:
+                    errors.append(f"{key}/{item.get('size')}: complete render evidence is required")
+                    continue
+                complete_slot_count += 1
+                render_path = item.get("render_path")
+                digest = item.get("sha256")
+                if isinstance(render_path, str) and render_path.strip():
+                    normalized_path = Path(render_path).as_posix()
+                    if normalized_path in complete_render_paths:
+                        errors.append(f"{key}/{item.get('size')}: render path is reused by another evidence slot")
+                    complete_render_paths.add(normalized_path)
+                if isinstance(digest, str) and SHA256_PATTERN.fullmatch(digest):
+                    if digest in complete_render_hashes:
+                        errors.append(f"{key}/{item.get('size')}: raster digest is reused by another evidence slot")
+                    complete_render_hashes.add(digest)
+
+    if require_complete:
+        if evidence_root is None:
+            errors.append("complete render gate requires an evidence root")
+        if complete_slot_count != 72:
+            errors.append(f"complete render gate requires 72 reviewed/rejected slots, got {complete_slot_count}")
+        if len(complete_render_paths) != 72:
+            errors.append(f"complete render gate requires 72 distinct render paths, got {len(complete_render_paths)}")
+        if len(complete_render_hashes) != 72:
+            errors.append(f"complete render gate requires 72 distinct raster digests, got {len(complete_render_hashes)}")
 
     expected = {(family, edition) for family in FAMILIES for edition in EDITIONS}
     if len(seen) != 18:
