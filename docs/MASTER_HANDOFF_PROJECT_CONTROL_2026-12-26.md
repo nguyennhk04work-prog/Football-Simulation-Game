@@ -10,7 +10,7 @@
 - Working protocol: docs/PROJECT_WORKING_PROTOCOL_9_WORKSTREAMS.md, blob SHA d853a6bf027024258ccb613637c8abec121809f3.
 - Master Handoff blob before this update: 62477b818b3c06ef3023698066f1b51c9aa5bea7.
 - Handoff synchronization commits in this cycle: dfd514d98ab9706cd1d306b32d7d9c95a505820a (authoritative state and cycle record), 9edb798d8364007c2544d4b65eb555b3c38a8a66 (acceptance issue continuity updates).
-- Latest main-branch documentation commit before this handoff update: 2ed961cd614da4f8d62d8ad1486a83ab480ce4fa.
+- Main-branch documentation baseline before this cycle's handoff synchronization began: 2ed961cd614da4f8d62d8ad1486a83ab480ce4fa.
 - Snapshot refreshed from all nine PRs, current head SHAs, exact-head pull_request/push workflow runs, job results, all review submissions, inline review threads, changed-file inventories and open issue search.
 - Point-in-time state only. New pushes, reviews, merges, issue changes or workflow runs supersede this snapshot.
 
