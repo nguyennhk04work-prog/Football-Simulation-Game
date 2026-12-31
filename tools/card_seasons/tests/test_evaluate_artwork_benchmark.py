@@ -20,6 +20,17 @@ def sample(candidate_id, rank, subject=True, moment=True, rejected=False,
         "independentReviewerCount": 2,
         "reviewerIds": ["reviewer-a", "reviewer-b"],
         "adjudicatorId": "adjudicator-c",
+        "reviews": [
+            {"reviewerId": "reviewer-a", "subjectMatch": subject, "momentMatch": moment,
+             "maskEdgeDefectSeverity": edge, "reviewSeconds": seconds},
+            {"reviewerId": "reviewer-b", "subjectMatch": subject, "momentMatch": moment,
+             "maskEdgeDefectSeverity": edge, "reviewSeconds": seconds},
+        ],
+        "adjudication": {
+            "adjudicatorId": "adjudicator-c", "subjectMatch": subject,
+            "momentMatch": moment, "maskEdgeDefectSeverity": edge,
+            "rationale": "Independent reviews agree on subject, moment and visual edge quality."
+        },
         "adjudicated": True,
         "reviewSeconds": seconds,
         "compositionMode": mode,
@@ -145,6 +156,64 @@ class ArtworkBenchmarkTests(unittest.TestCase):
         row["adjudicatorId"] = ""
         errors = validate_dataset(dataset([row]))
         self.assertTrue(any("adjudicatorId must be a non-empty" in e for e in errors))
+
+
+    def test_reviewer_records_must_match_reviewer_identity_register(self):
+        row = sample("review-list-mismatch", 1)
+        row["reviews"][1]["reviewerId"] = "reviewer-c"
+        errors = validate_dataset(dataset([row]))
+        self.assertTrue(any("reviewerIds must match" in e for e in errors))
+
+    def test_reviewer_seconds_must_match_reported_mean(self):
+        row = sample("review-time-mismatch", 1)
+        row["reviews"][1]["reviewSeconds"] = 30
+        errors = validate_dataset(dataset([row]))
+        self.assertTrue(any("must equal the mean" in e for e in errors))
+
+    def test_adjudication_must_match_final_labels_and_have_rationale(self):
+        row = sample("adjudication-mismatch", 1)
+        row["adjudication"]["momentMatch"] = False
+        row["adjudication"]["rationale"] = ""
+        errors = validate_dataset(dataset([row]))
+        self.assertTrue(any("adjudication.momentMatch must match" in e for e in errors))
+        self.assertTrue(any("rationale must be a non-empty" in e for e in errors))
+
+    def test_disagreement_requires_explanatory_adjudication_rationale(self):
+        row = sample("disagreement", 1)
+        row["reviews"][1]["momentMatch"] = False
+        row["adjudication"]["rationale"] = "Agreed."
+        errors = validate_dataset(dataset([row]))
+        self.assertTrue(any("explain reviewer disagreement" in e for e in errors))
+
+    def test_adjudication_rationale_documents_disagreement(self):
+        row = sample("resolved-disagreement", 1)
+        row["reviews"][1]["momentMatch"] = False
+        row["adjudication"]["rationale"] = (
+            "Reviewer B interpreted the sequence as a different match phase; "
+            "source caption and image context support the final moment label."
+        )
+        self.assertEqual(validate_dataset(dataset([row])), [])
+
+    def test_review_records_require_boolean_labels_and_valid_edge_severity(self):
+        row = sample("bad-review-record", 1)
+        row["reviews"][0]["subjectMatch"] = "yes"
+        row["reviews"][0]["maskEdgeDefectSeverity"] = "unknown"
+        errors = validate_dataset(dataset([row]))
+        self.assertTrue(any("reviews[0].subjectMatch must be boolean" in e for e in errors))
+        self.assertTrue(any("reviews[0].maskEdgeDefectSeverity is invalid" in e for e in errors))
+
+
+    def test_empty_reviews_fail_validation_without_crashing(self):
+        row = sample("empty-reviews", 1)
+        row["reviews"] = []
+        errors = validate_dataset(dataset([row]))
+        self.assertTrue(any("reviews must contain at least two" in e for e in errors))
+
+    def test_non_object_review_records_fail_validation_without_crashing(self):
+        row = sample("non-object-review", 1)
+        row["reviews"] = [None, None]
+        errors = validate_dataset(dataset([row]))
+        self.assertTrue(any("reviews[0] must be an object" in e for e in errors))
 
     def test_invalid_top_k_rejected(self):
         with self.assertRaisesRegex(ValueError, "top_k"):

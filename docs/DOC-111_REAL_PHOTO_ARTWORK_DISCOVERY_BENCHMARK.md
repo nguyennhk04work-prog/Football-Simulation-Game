@@ -12,13 +12,14 @@ Provide a reproducible way to measure artwork candidate triage and human review 
 
 Each sample records:
 - stable candidate ID and query ID, source page URL, source-license label and SHA-256 of the source image;
-- independent human labels for subject match and historical-moment match;
-- at least two distinct pseudonymous `reviewerIds`, a matching `independentReviewerCount`, a separate `adjudicatorId` not present in the reviewer list, and an explicit adjudication flag;
+- at least two individual `reviews[]` records, each with a distinct pseudonymous reviewer ID, independent subject/moment labels, mask-edge label and review duration;
+- a `reviewerIds` register matching those records, a matching `independentReviewerCount`, and a separate `adjudicatorId` not present in the reviewer list;
+- a final `adjudication` record whose labels must match the evaluated sample. If reviewers disagree, the adjudicator must provide a rationale of at least 20 characters;
 - the ranker's hard-reject decision, score and rank within its query;
 - review time in seconds;
 - composition mode and mask-edge defect severity (for isolated cutouts only).
 
-The evaluator rejects missing source provenance, duplicate candidate IDs, duplicate ranks within a query, malformed hashes, non-adjudicated samples, duplicate reviewer identities, an adjudicator who is also one of the reviewers, mismatched reviewer counts, fewer than two independent reviewers, invalid rank/score/time, and inconsistent mask-edge labels. Reviewer IDs should be pseudonymous study identifiers, not names, email addresses or other personal data.
+The evaluator rejects missing source provenance, duplicate candidate IDs, duplicate ranks within a query, malformed hashes, non-adjudicated samples, duplicate reviewer identities, reviewer-register mismatches, an adjudicator who is also one of the reviewers, mismatched reviewer counts, fewer than two individual review records, review-duration aggregates that do not match the individual records, adjudication labels that do not match the final labels, missing disagreement rationale, invalid rank/score/time, and inconsistent mask-edge labels. Reviewer IDs should be pseudonymous study identifiers, not names, email addresses or other personal data.
 
 ## Reported metrics
 
