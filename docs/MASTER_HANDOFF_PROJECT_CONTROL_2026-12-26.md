@@ -10336,3 +10336,26 @@ This checkpoint records work initiated across all nine workstreams in the same e
 - Existing open PRs #342, #343, #345, #346, #347, #348, #349 and #350 require exact-head CI/review/merge tracking as applicable. Do not infer independent review from self-authored changes.
 - Percentages remain unchanged: 01 AI 45%; 02 Simulation 55%; 03 Character 28%; 04 Season Card 32%; 05 Integration 20%; 06 Tactical 55%; 07 Experience 48%; 08 Artwork 43%; 09 Input 32%; arithmetic mean 40%.
 - UE 5.9 remains HOLD; Career Mode remains DEFERRED. No uncalibrated gameplay, difficulty, OVR/G10 or physics values are introduced.
+
+
+## 379. AI review-record validator hardening and nine-stream execution audit (2026-12-31)
+
+### 379.1 AI & Difficulty — concrete code/test delta
+- Extended PR #346 on branch `feat/ai-domain-review-record-validator-2026-12-31`.
+- New validator checks reject duplicate phase IDs, overlapping or out-of-order inclusive frame ranges, invalid ISO-8601 calendar dates, and boolean placeholders for evidence references. The only boolean evidence field accepted is the explicit `initial_fixture_separate=true` assertion.
+- Added four regression tests covering phase overlap/order, duplicate phase IDs, invalid calendar dates and boolean evidence placeholders.
+- Source commit: `bddd681c385753ec7d64cfca7b192a8827587db7`; test commit / current PR head: `c4ab37249ef0707eb62fe08c7f207959e5dbd6a6`.
+- Exact-head workflow runs: Workstream Acceptance Utilities run `52931023917` and Card Seasons Artwork Validation run `52931023875`; jobs reported success, including AI scenario tests. This is validator/test evidence only; it does not establish football-domain review quality or runtime AI behavior.
+- PR #346 remains OPEN, has no independent review, and must not be merged solely on self-authored CI.
+
+### 379.2 Cross-workstream verification snapshot
+- Rechecked open PRs #342–#350: all nine PRs in that range remain open; review submissions are empty for #342–#350.
+- Exact-head CI lookups show successful completed runs for #342, #343, #344, #345, #346, #347, #348, #349 and #350 as currently recorded. PR #349 remains the only one of these with mergeable=true at the check; others report mergeable=false and need mergeability/conflict diagnosis before merge.
+- PR #349's three-compiler C++ core workflow run `52928380584` reports GCC, Clang and MSVC jobs successful. Its benchmark evidence remains limited to the three current MatchRuntime input-density fixtures and must not be extrapolated to full-match performance.
+- PR #348's workflow run `52905715729` reports topology and supporting acceptance jobs successful; its candidate is still three disconnected facial patches, not a connected production mesh.
+- No new implementation evidence was produced in this cycle for 04 Season Card, 05 Integration, 06 Tactical multi-player coordination, 07 durable storage/recovery, or 08 real-player artwork benchmark. Issues #351–#354 remain scoped work, not completed implementation.
+
+### 379.3 Progress control
+- Percentages remain unchanged pending acceptance evidence: 01 AI 45%; 02 Simulation 55%; 03 Character 28%; 04 Season Card 32%; 05 Integration 20%; 06 Tactical 55%; 07 Experience 48%; 08 Artwork 43%; 09 Input 32%; arithmetic mean 40%.
+- This cycle's accepted implementation delta is confined to AI review-record validation hardening and regression coverage. The other eight streams were audited for current PR/CI/review state; that audit is not counted as implementation progress.
+- UE 5.9 remains HOLD; Career Mode remains DEFERRED.
