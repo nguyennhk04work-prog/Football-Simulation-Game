@@ -70,6 +70,17 @@ class FacialLoopCandidateTests(unittest.TestCase):
         data["regions"]["mouth"]["quads"][0][3] = data["regions"]["mouth"]["quads"][0][0]
         self.assertTrue(any("valid four-vertex quad" in error for error in validate(data)))
 
+    def test_rejects_unused_isolated_vertices(self):
+        data = build_candidate()
+        patch = data["regions"]["left_eye"]
+        patch["vertices"].extend(copy.deepcopy(patch["vertices"][-patch["segments"]:]))
+        patch["levels"] += 1
+        errors = validate(data)
+        self.assertTrue(any(
+            "unused vertices found" in error
+            for error in errors
+        ))
+
     def test_rejects_non_manifold_edge(self):
         data = build_candidate()
         patch = data["regions"]["left_eye"]
