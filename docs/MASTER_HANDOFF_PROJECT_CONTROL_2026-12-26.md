@@ -1,8 +1,8 @@
 # MASTER HANDOFF — PROJECT CONTROL & GAME DIRECTOR
 
-## CURRENT AUTHORITATIVE PROJECT STATE — 2026-12-31 — CYCLE 08 LIVE REFRESH
+## CURRENT AUTHORITATIVE PROJECT STATE — 2026-12-31 — CYCLE 09 LIVE REFRESH
 
-> Protocol read in full this session: blob `d853a6bf027024258ccb613637c8abec121809f3`. Previous authoritative handoff blob: `bb1c68541399416b65cfc8726e8b4dd0ccfe697d`. All 15 open PRs, four open acceptance issues, exact heads, changed files, reviews, threads and relevant workflow runs were refreshed from GitHub. GitHub is authoritative. Historical cycle records have been preserved in the two archive files linked at the end of this document.
+> Protocol read in full this session: blob `d853a6bf027024258ccb613637c8abec121809f3`. Previous authoritative handoff blob: `1aa0635d65e0c9217dea54ddaa26babe4dd650f9`. All 15 open PRs, four open acceptance issues, exact heads, changed files, reviews, threads and relevant workflow runs were refreshed from GitHub. GitHub is authoritative. Historical cycle records have been preserved in the two archive files linked at the end of this document.
 
 ### A. Governance and invariants
 - Repository: https://github.com/nguyennhk04work-prog/Football-Simulation-Game
@@ -26,8 +26,8 @@
 | 01 AI | #360 | ai/reject-invalid-observer-identity-candidates-2026-12-31 | `346c331a2786da4f42146a61cf636d2efa0bfa67` | main (`4cdcaa8e9d6c37e734c0e78bbcf04a78bc20cc98`) | Yes | false | C++ Simulation Core `52950572432` SUCCESS (GCC/Clang/MSVC); Artwork Validation `52950572412` SUCCESS |
 | 02 Simulation | #347 | workload/match-runtime-neutral-vs-full-commanded | `d951b6f22396d15ec9d3b982dc2945165eee8120` | main (`480743c43746d67eb764c2fd192c3560493e3a3c`) | Yes | false | C++ Simulation Core `52905518925` SUCCESS; Artwork Validation `52905518953` SUCCESS |
 | 02 Simulation | #349 | workload/match-runtime-sparse-commanded-fixture | `3f90515d29334db679efcaeb958035a0571d02b2` | #347 branch (`d951b6f22396d15ec9d3b982dc2945165eee8120`) | No | true | C++ Simulation Core `52942415628` SUCCESS (GCC/Clang/MSVC); Artwork Validation `52942415626` SUCCESS |
-| 03 Character | #348 | characters/verify-whole-face-topology-connectivity | `dcad30e3eb7e0379a2d1d1d4e158957ef17fcb5a` | main (`480743c43746d67eb764c2fd192c3560493e3a3c`) | Yes | false | Push Artwork Validation `52969636298` SUCCESS; exact-head Workstream Acceptance/topology workflow NOT RUN |
-| 04 Season Card | #356 | cards/72-render-evidence-completeness-gate-2026-12-31 | `ea0800d27d44859b78073e8f6bdfdea04ca16bbb` | main (`738082d5103e4ef0d777311893963031fc27c371`) | Yes | false | Exact-head Workstream Acceptance Utilities `52969784378` SUCCESS (4/4 jobs); exact-head Artwork Validation `52969784410` SUCCESS. Earlier fixture-only failure on prior head was corrected |
+| 03 Character | #348 | characters/verify-whole-face-topology-connectivity | `dcad30e3eb7e0379a2d1d1d4e158957ef17fcb5a` | main (`480743c43746d67eb764c2fd192c3560493e3a3c`) | Yes | false | Exact-head push Artwork Validation `52969636298` SUCCESS; Workstream Acceptance/topology workflow NOT RUN |
+| 04 Season Card | #356 | cards/72-render-evidence-completeness-gate-2026-12-31 | `5493dc8c9c0e133d3bada2d8bc6422edaf891322` | main (`738082d5103e4ef0d777311893963031fc27c371`) | Yes | false | Exact-head Artwork Validation `52970988519` SUCCESS; Workstream Acceptance Utilities last passed on previous head `ea0800d27d44859b78073e8f6bdfdea04ca16bbb` in `52969784378` (4/4); NOT RUN on current head |
 | 05 Integration | #358 | integration/portable-adapter-roundtrip-parity-2026-12-31 | `23b4653f6da13cb0d5005d1db4229d5437bc5815` | main (`4055c9532ad7da84fa6c77ae142f09b604973700`) | Yes | false | PR C++ workflow NOT RUN; push Artwork Validation `52957181105` SUCCESS; not C++/Gate B verification |
 | 06 Tactical | #355 | tactical/multi-actor-command-runtime-scenario-2026-12-31 | `0cde448f40e3ca6c34304b6e8482e3a18f8d5a51` | main (`738082d5103e4ef0d777311893963031fc27c371`) | Yes | false | C++ Simulation Core `52945610515` SUCCESS (GCC/Clang/MSVC); Artwork Validation `52945610389` SUCCESS |
 | 07 Experience | #359 | settings/global-snapshot-scope-isolation-2026-12-31 | `6bbbf68abe0abeb2bac276219de52a578f881c55` | main (`4055c9532ad7da84fa6c77ae142f09b604973700`) | Yes | false | C++ Simulation Core `52935401576` SUCCESS (GCC/Clang/MSVC); Artwork Validation `52935401561` SUCCESS |
@@ -59,6 +59,13 @@
 - Updated PR #348 and #356 descriptions with findings, latest SHAs and verification limits. Updated issue #351 with Season Card implementation/CI status and issue #352 with the outstanding #358 C++/Gate B verification gap.
 - No percentage increased: these changes improve validator correctness, not product acceptance.
 - No PR merged; no independent review; no local test execution claimed.
+
+### F2. Cycle 09 — additional implementation and verification record
+- Refreshed all 15 OPEN PRs (#342–#360), exact heads/base refs, changed-file lists, reviews, inline threads and PR/push workflow runs; fetched all four OPEN acceptance issues (#351–#354). All 15 PRs still have 0 submitted reviews and 0 inline threads. No PR merged. Current mergeability is false for #342, #346, #347, #348, #350, #355, #356, #357, #358, #359 and #360; true for #343, #344, #345 and #349. #349 remains stacked on #347.
+- **Stream 03 / PR #348:** commit `87a1395a6f2dd0a9086796503ff5116b75ce0ccd` rejects isolated vertices unused by any quad; `dcad30e3eb7e0379a2d1d1d4e158957ef17fcb5a` adds a negative regression fixture. Exact-head Artwork Validation run `52969636298` SUCCESS (job `artwork-validator`). Exact-head Workstream Acceptance/topology suite NOT RUN. Candidate remains held and disconnected.
+- **Stream 04 / PR #356:** commit `0b665878bc3a1fa94c87472b0377a68f3d295378` enforces the PNG chunk-type reserved-bit rule; commit `b5787ba834049c54085f3efb6dd278bca8564c4d` adds the malformed chunk fixture; commit `5493dc8c9c0e133d3bada2d8bc6422edaf891322` corrects that fixture's byte escapes. Exact-head Artwork Validation run `52970988519` SUCCESS (job `artwork-validator`). Workstream Acceptance Utilities passed 4/4 on the prior head `ea0800d27d44859b78073e8f6bdfdea04ca16bbb` in run `52969784378`; it has NOT RUN on current head `5493dc8c9c0e133d3bada2d8bc6422edaf891322`. Do not transfer the prior Acceptance result to the current head.
+- Updated PR #348/#356 descriptions and issue #351 with the new findings, exact SHAs and verification limits. No local tests were run or claimed.
+- These are validator correctness improvements, not production artwork delivery. No progress percentage changed; no PR merged or independently reviewed.
 
 ### G. Reviewed but not changed — rationale
 - **01 AI:** inspected #346/#360 validators and FootballDecision/PerceptionMemory boundaries. No simulator-originated paired traces or expert adjudication exist; do not fabricate them or infer AI quality from record completeness. Obtain exact-head Acceptance CI for #346.
