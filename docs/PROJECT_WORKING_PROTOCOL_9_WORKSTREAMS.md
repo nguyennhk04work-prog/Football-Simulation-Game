@@ -134,3 +134,18 @@ The user should not need to repeatedly remind Project Control to continue the ot
 If the cycle only produces changes in one stream, explicitly explain why no safe, evidence-backed change was made in each other stream. Do not disguise a single-stream code change as nine-stream progress.
 
 The governing principle is: demonstrate that the project is materially closer to an accepted product after each cycle. Activity and apologies are not deliverables.
+
+
+## 10. Master Handoff live-state synchronization (mandatory)
+
+The Master Handoff is a continuity document, not a substitute for live GitHub state. Its first section, **CURRENT AUTHORITATIVE PROJECT STATE**, is the only current snapshot for PR state, branch/head SHA, CI, reviews, mergeability, open issues, blockers and progress.
+
+At every session start:
+1. Read the current authoritative block first, then read the historical sections needed for project decisions and implementation context.
+2. Refresh all nine PRs, exact head SHAs, workflow runs, job results, review submissions, inline review threads and all open repository issues from GitHub.
+3. Compare the live results with the authoritative block. Never repeat an older snapshot as current.
+4. If any state differs, update the authoritative block at the top of the Master Handoff before reporting progress or making dependent decisions. Preserve prior sections as history; do not append a newer contradictory status below without updating the authoritative block.
+5. Add a dated historical cycle record only when it contributes implementation/decision evidence. Historical cycle records must not be treated as current state.
+6. Record the handoff update commit SHA in the user-facing report and verify the updated block by fetching it again.
+
+A handoff that has not been reconciled with live GitHub in the current cycle must be labelled **NOT REFRESHED — DO NOT RELY ON ITS STATUS SNAPSHOT**. Never use “Master Handoff is old” as a recurring excuse: refresh it and publish a current authoritative block as part of the work cycle.
