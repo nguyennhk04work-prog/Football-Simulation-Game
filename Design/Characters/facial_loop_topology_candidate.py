@@ -61,12 +61,52 @@ def ring_patch(
     }
 
 
+def _count_connected_components(regions: dict[str, Any]) -> int:
+    """Count connected components across the complete multi-region candidate."""
+    adjacency: dict[tuple[str, int], set[tuple[str, int]]] = {}
+    for name, patch in regions.items():
+        vertices = patch.get("vertices", [])
+        for index in range(len(vertices)):
+            adjacency[(name, index)] = set()
+        for face in patch.get("quads", []):
+            if not isinstance(face, list) or len(face) != 4:
+                continue
+            if any(not isinstance(index, int) or isinstance(index, bool)
+                   or index < 0 or index >= len(vertices) for index in face):
+                continue
+            for corner, index in enumerate(face):
+                following = face[(corner + 1) % 4]
+                adjacency[(name, index)].add((name, following))
+                adjacency[(name, following)].add((name, index))
+
+    components = 0
+    unseen = set(adjacency)
+    while unseen:
+        components += 1
+        stack = [unseen.pop()]
+        while stack:
+            current = stack.pop()
+            neighbours = adjacency[current] & unseen
+            unseen.difference_update(neighbours)
+            stack.extend(neighbours)
+    return components
+
+
 def build_candidate() -> dict[str, Any]:
+    regions = {
+        "left_eye": ring_patch(-0.34, 0.24, 0.13, 0.075),
+        "right_eye": ring_patch(0.34, 0.24, 0.13, 0.075),
+        "mouth": ring_patch(0.0, -0.22, 0.23, 0.085, levels=5, segments=32),
+    }
     return {
         "schema_version": 1,
         "candidate_type": "disconnected_facial_loop_topology_study",
         "disposition": "HOLD_FOR_EVIDENCE",
-        "regions": {
+        "topology_metrics": {
+            "connected_components": _count_connected_components(regions),
+            "connected_production_mesh": False,
+        },
+        "regions": regions,
             "left_eye": ring_patch(-0.34, 0.24, 0.13, 0.075),
             "right_eye": ring_patch(0.34, 0.24, 0.13, 0.075),
             "mouth": ring_patch(0.0, -0.22, 0.23, 0.085, levels=5, segments=32),
@@ -183,6 +223,23 @@ def validate(data: dict[str, Any]) -> list[str]:
             errors.append(f"{name}: patch must be an object")
             continue
         errors.extend(_validate_patch(name, patch))
+
+    metrics = data.get("topology_metrics")
+    if isinstance(regions, dict) and all(isinstance(patch, dict) for patch in regions.values()):
+        actual_components = _count_connected_components(regions)
+        if not isinstance(metrics, dict):
+            errors.append("whole-candidate topology metrics are required")
+        else:
+            if metrics.get("connected_components") != actual_components:
+                errors.append(
+                    "whole-candidate connected component count does not match mesh data"
+                )
+            if metrics.get("connected_production_mesh") is not (actual_components == 1):
+                errors.append(
+                    "whole-candidate connected-production-mesh flag does not match mesh data"
+                )
+        if data.get("candidate_type") == "disconnected_facial_loop_topology_study" and actual_components < 2:
+            errors.append("candidate is labelled disconnected but mesh data is connected")
     return errors
 
 
