@@ -94,9 +94,9 @@ std::vector<InputBindingValidation> validateInputBindings(
     // Conflicts are profile-level facts: mark both sides rather than making
     // the later vector entry appear uniquely invalid.
     for (std::size_t left = 0U; left < bindings.size(); ++left) {
-        if (result[left].status != InputBindingStatus::Valid) continue;
+        if (!validBinding(bindings[left])) continue;
         for (std::size_t right = left + 1U; right < bindings.size(); ++right) {
-            if (result[right].status != InputBindingStatus::Valid) continue;
+            if (!validBinding(bindings[right])) continue;
             const auto& a = bindings[left];
             const auto& b = bindings[right];
             if (!contextsOverlap(a.contextMask, b.contextMask) ||
