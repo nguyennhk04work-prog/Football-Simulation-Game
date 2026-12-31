@@ -74,10 +74,28 @@ int main() {
     static_assert(p95Index < sampleCount);
     for (int i = 0; i < 100; ++i) (void)advanceMatch(initial, 1.0 / 60.0, commands, config);
 
+    double checksum = 0.0;
+    // Measure the call/setup allocation floor with no fixed substep. Comparing
+    // it with the existing one-substep sample estimates allocations introduced
+    // by fixed-step execution without claiming per-function attribution.
+    std::array<double, sampleCount> setupAllocationSamples{};
+    std::array<double, sampleCount> setupByteSamples{};
+    for (std::size_t sample = 0; sample < sampleCount; ++sample) {
+        allocations.store(0U, std::memory_order_relaxed);
+        bytes.store(0U, std::memory_order_relaxed);
+        for (std::size_t i = 0; i < callsPerSample; ++i) {
+            const auto result = advanceMatch(initial, 0.0, commands, config);
+            checksum += result.state.timeSeconds;
+        }
+        setupAllocationSamples[sample] =
+            static_cast<double>(allocations.load(std::memory_order_relaxed)) / callsPerSample;
+        setupByteSamples[sample] =
+            static_cast<double>(bytes.load(std::memory_order_relaxed)) / callsPerSample;
+    }
+
     std::array<double, sampleCount> allocationSamples{};
     std::array<double, sampleCount> byteSamples{};
     std::array<double, sampleCount> timeSamples{};
-    double checksum = 0.0;
     std::size_t contactEventsTotal = 0U;
     std::size_t trajectorySegmentsTotal = 0U;
     for (std::size_t sample = 0; sample < sampleCount; ++sample) {
@@ -101,13 +119,25 @@ int main() {
         timeSamples[sample] = static_cast<double>(ns) / steps;
     }
 
+    std::sort(setupAllocationSamples.begin(), setupAllocationSamples.end());
+    std::sort(setupByteSamples.begin(), setupByteSamples.end());
     std::sort(allocationSamples.begin(), allocationSamples.end());
     std::sort(byteSamples.begin(), byteSamples.end());
     std::sort(timeSamples.begin(), timeSamples.end());
     const auto median = sampleCount / 2U;
+    const double incrementalAllocations = std::max(
+        0.0, allocationSamples[median] - setupAllocationSamples[median]);
+    const double incrementalBytes = std::max(
+        0.0, byteSamples[median] - setupByteSamples[median]);
     std::cout << "MatchRuntime diagnostic benchmark (not a performance gate)\n"
               << "players=22 commands=22 fixed_hz=60 substeps_per_call=1 calls_per_sample="
               << callsPerSample << " samples=" << sampleCount << '\n'
+              << "zero_substep_setup_allocations_per_call_median=" << setupAllocationSamples[median] << '\n'
+              << "zero_substep_setup_bytes_per_call_median=" << setupByteSamples[median] << '\n'
+              << "one_substep_total_allocations_per_call_median=" << allocationSamples[median] << '\n'
+              << "one_substep_total_bytes_per_call_median=" << byteSamples[median] << '\n'
+              << "estimated_incremental_step_allocations_per_call=" << incrementalAllocations << '\n'
+              << "estimated_incremental_step_bytes_per_call=" << incrementalBytes << '\n'
               << "allocations_per_call_median=" << allocationSamples[median] << '\n'
               << "bytes_per_call_median=" << byteSamples[median] << '\n'
               << "ns_per_substep_median=" << std::fixed << std::setprecision(1)
