@@ -8,6 +8,7 @@ bytes match sourceImageSha256. It does not verify identity, rights or approval.
 from __future__ import annotations
 
 import argparse
+import errno
 import hashlib
 import json
 import os
@@ -20,6 +21,11 @@ from PIL import Image, UnidentifiedImageError
 from evaluate_artwork_benchmark import validate_dataset
 
 ALLOWED_FORMATS = {"JPEG", "PNG", "WEBP"}
+DESCRIPTOR_RELATIVE_OPEN = (
+    os.open in os.supports_dir_fd
+    and hasattr(os, "O_NOFOLLOW")
+    and hasattr(os, "O_DIRECTORY")
+)
 
 
 def _open_regular_file(root: Path, relative_name: str):
@@ -36,12 +42,7 @@ def _open_regular_file(root: Path, relative_name: str):
     # On platforms with dir_fd + O_NOFOLLOW + O_DIRECTORY, walk from an
     # already-open root descriptor. This prevents a parent directory being
     # swapped for a symlink between path validation and the final open.
-    supports_descriptor_walk = (
-        os.open in os.supports_dir_fd
-        and hasattr(os, "O_NOFOLLOW")
-        and hasattr(os, "O_DIRECTORY")
-    )
-    if supports_descriptor_walk:
+    if DESCRIPTOR_RELATIVE_OPEN:
         directory_flags = os.O_RDONLY | os.O_DIRECTORY | os.O_NOFOLLOW
         root_descriptor = os.open(root, os.O_RDONLY | os.O_DIRECTORY)
         current_descriptor = root_descriptor
@@ -63,14 +64,30 @@ def _open_regular_file(root: Path, relative_name: str):
             descriptor = os.open(
                 relative.parts[-1], file_flags, dir_fd=current_descriptor
             )
-            opened = os.fstat(descriptor)
-            if not stat.S_ISREG(opened.st_mode):
-                os.close(descriptor)
-                raise ValueError(
-                    f"source image must be a regular file: {relative_name}"
-                )
-            return os.fdopen(descriptor, "rb")
+            try:
+                opened = os.fstat(descriptor)
+                if not stat.S_ISREG(opened.st_mode):
+                    raise ValueError(
+                        f"source image must be a regular file: {relative_name}"
+                    )
+                stream = os.fdopen(descriptor, "rb")
+            except Exception:
+                try:
+                    os.close(descriptor)
+                except OSError:
+                    pass
+                raise
+            return stream
         except OSError as exc:
+            if isinstance(exc, FileNotFoundError):
+                raise ValueError(
+                    f"source image does not exist: {relative_name}"
+                ) from exc
+            if isinstance(exc, NotADirectoryError) or exc.errno == errno.ELOOP:
+                raise ValueError(
+                    "sourceImagePath must not traverse symbolic links or "
+                    f"non-directory components: {relative_name}"
+                ) from exc
             raise ValueError(
                 f"cannot safely open source image {relative_name}: {exc}"
             ) from exc
@@ -104,14 +121,23 @@ def _open_regular_file(root: Path, relative_name: str):
     try:
         descriptor = os.open(current, flags)
     except OSError as exc:
+        if isinstance(exc, FileNotFoundError):
+            raise ValueError(f"source image does not exist: {relative_name}") from exc
         raise ValueError(
             f"cannot safely open source image {relative_name}: {exc}"
         ) from exc
-    opened = os.fstat(descriptor)
-    if not stat.S_ISREG(opened.st_mode):
-        os.close(descriptor)
-        raise ValueError(f"source image must be a regular file: {relative_name}")
-    return os.fdopen(descriptor, "rb")
+    try:
+        opened = os.fstat(descriptor)
+        if not stat.S_ISREG(opened.st_mode):
+            raise ValueError(f"source image must be a regular file: {relative_name}")
+        stream = os.fdopen(descriptor, "rb")
+    except Exception:
+        try:
+            os.close(descriptor)
+        except OSError:
+            pass
+        raise
+    return stream
 
 def verify_sample_asset(root: Path, sample: dict[str, Any]) -> dict[str, Any]:
     candidate_id = sample.get("candidateId", "<unknown>")
