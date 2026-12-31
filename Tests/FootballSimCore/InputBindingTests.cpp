@@ -1,0 +1,130 @@
+#include "FootballSimCore/InputBinding.h"
+
+#include <iostream>
+#include <vector>
+
+using namespace footballsim;
+
+namespace {
+int failures = 0;
+void expect(bool condition, const char* message) {
+    if (!condition) {
+        ++failures;
+        std::cerr << "FAIL: " << message << '\n';
+    }
+}
+
+InputBinding binding(InputDeviceClass device, InputAction action,
+    std::uint16_t primary, std::uint16_t modifier, InputGesture gesture,
+    std::uint16_t contexts) {
+    return {device, action, primary, modifier, gesture, contexts};
+}
+
+void keyboardAndControllerCanMapTheSameSemanticAction() {
+    const std::vector<InputBinding> bindings{
+        binding(InputDeviceClass::Keyboard, InputAction::ShortPass, 32U, 0U,
+            InputGesture::Press, static_cast<std::uint16_t>(InputContext::OpenPlayAttack)),
+        binding(InputDeviceClass::Controller, InputAction::ShortPass, 1U, 0U,
+            InputGesture::Press, static_cast<std::uint16_t>(InputContext::OpenPlayAttack))
+    };
+    const auto keyboard = findInputBinding(bindings, InputDeviceClass::Keyboard,
+        InputAction::ShortPass, InputContext::OpenPlayAttack);
+    const auto controller = findInputBinding(bindings, InputDeviceClass::Controller,
+        InputAction::ShortPass, InputContext::OpenPlayAttack);
+    expect(keyboard.has_value() && keyboard->primaryControl == 32U,
+        "keyboard binding resolves to semantic short pass");
+    expect(controller.has_value() && controller->primaryControl == 1U,
+        "controller binding resolves to same semantic short pass");
+    const auto validation = validateInputBindings(bindings);
+    expect(validation.size() == 2U &&
+        validation[0].status == InputBindingStatus::Valid &&
+        validation[1].status == InputBindingStatus::Valid,
+        "different devices can map the same semantic action without conflict");
+}
+
+void samePhysicalGestureConflictsOnlyWhenContextsOverlap() {
+    const auto attack = static_cast<std::uint16_t>(InputContext::OpenPlayAttack);
+    const auto defence = static_cast<std::uint16_t>(InputContext::OpenPlayDefence);
+    const std::vector<InputBinding> disjoint{
+        binding(InputDeviceClass::Keyboard, InputAction::ShortPass, 32U, 0U,
+            InputGesture::Press, attack),
+        binding(InputDeviceClass::Keyboard, InputAction::Tackle, 32U, 0U,
+            InputGesture::Press, defence)
+    };
+    auto result = validateInputBindings(disjoint);
+    expect(result[0].status == InputBindingStatus::Valid &&
+        result[1].status == InputBindingStatus::Valid,
+        "same key may serve different actions in disjoint contexts");
+
+    const std::vector<InputBinding> overlapping{
+        disjoint[0],
+        binding(InputDeviceClass::Keyboard, InputAction::Tackle, 32U, 0U,
+            InputGesture::Press, attack)
+    };
+    result = validateInputBindings(overlapping);
+    expect(result[1].status == InputBindingStatus::AmbiguousBinding,
+        "same physical gesture cannot map to different actions in overlapping contexts");
+}
+
+void chordsRequireDistinctModifierAndPrimaryControls() {
+    const auto attack = static_cast<std::uint16_t>(InputContext::OpenPlayAttack);
+    const std::vector<InputBinding> valid{
+        binding(InputDeviceClass::Keyboard, InputAction::SkillMove, 83U, 16U,
+            InputGesture::Chord, attack)
+    };
+    expect(validateInputBindings(valid)[0].status == InputBindingStatus::Valid,
+        "valid chord has a primary and distinct modifier");
+
+    const std::vector<InputBinding> invalid{
+        binding(InputDeviceClass::Keyboard, InputAction::SkillMove, 83U, 83U,
+            InputGesture::Chord, attack)
+    };
+    expect(validateInputBindings(invalid)[0].status == InputBindingStatus::InvalidModifier,
+        "chord rejects identical primary and modifier controls");
+}
+
+void invalidControlsAndContextQueriesAreRejected() {
+    const std::vector<InputBinding> invalid{
+        binding(InputDeviceClass::Keyboard, InputAction::Move, 0U, 0U,
+            InputGesture::Press, static_cast<std::uint16_t>(InputContext::Menu)),
+        binding(InputDeviceClass::Keyboard, InputAction::Move, 17U, 0U,
+            InputGesture::Press, 0U)
+    };
+    const auto result = validateInputBindings(invalid);
+    expect(result[0].status == InputBindingStatus::InvalidControl,
+        "zero physical control is rejected");
+    expect(result[1].status == InputBindingStatus::InvalidContext,
+        "empty context mask is rejected");
+
+    const auto invalidContext = findInputBinding({}, InputDeviceClass::Keyboard,
+        InputAction::Move, static_cast<InputContext>(0U));
+    expect(!invalidContext.has_value(), "zero context lookup is rejected");
+}
+
+void contextLookupDoesNotLeakAcrossModes() {
+    const auto attack = static_cast<std::uint16_t>(InputContext::OpenPlayAttack);
+    const auto defence = static_cast<std::uint16_t>(InputContext::OpenPlayDefence);
+    const std::vector<InputBinding> bindings{
+        binding(InputDeviceClass::Keyboard, InputAction::ShortPass, 32U, 0U,
+            InputGesture::Press, attack)
+    };
+    expect(findInputBinding(bindings, InputDeviceClass::Keyboard,
+        InputAction::ShortPass, InputContext::OpenPlayAttack).has_value(),
+        "action resolves in its declared context");
+    expect(!findInputBinding(bindings, InputDeviceClass::Keyboard,
+        InputAction::ShortPass, InputContext::OpenPlayDefence).has_value(),
+        "action does not leak into an undeclared context");
+    (void)defence;
+}
+}
+
+int main() {
+    keyboardAndControllerCanMapTheSameSemanticAction();
+    samePhysicalGestureConflictsOnlyWhenContextsOverlap();
+    chordsRequireDistinctModifierAndPrimaryControls();
+    invalidControlsAndContextQueriesAreRejected();
+    contextLookupDoesNotLeakAcrossModes();
+    if (failures != 0) return 1;
+    std::cout << "All input binding tests passed\n";
+    return 0;
+}
