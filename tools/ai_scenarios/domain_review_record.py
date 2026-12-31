@@ -8,7 +8,6 @@ from __future__ import annotations
 
 import argparse
 import json
-import re
 from pathlib import Path
 from typing import Any
 
@@ -60,7 +59,7 @@ def validate_review(record: Any) -> list[str]:
     level = record["difficulty_level"]
     if not isinstance(level, int) or isinstance(level, bool) or level not in range(1, 9):
         errors.append("difficulty_level must be an integer in 1..8")
-    if record["control_mode"] not in {"autonomous_ai_vs_ai", "human_controlled_actor"}:
+    if not isinstance(record["control_mode"], str) or record["control_mode"] not in {"autonomous_ai_vs_ai", "human_controlled_actor"}:
         errors.append("unsupported control_mode")
 
     if not isinstance(record["phase_ranges"], list) or not record["phase_ranges"]:
@@ -118,7 +117,7 @@ def validate_review(record: Any) -> list[str]:
                 errors.append(f"{prefix} must be an object")
                 continue
             disposition = item.get("disposition")
-            if disposition not in DISPOSITIONS:
+            if not isinstance(disposition, str) or disposition not in DISPOSITIONS:
                 errors.append(f"{prefix}.disposition must be one of {sorted(DISPOSITIONS)}")
                 continue
             refs = item.get("evidence_refs")
