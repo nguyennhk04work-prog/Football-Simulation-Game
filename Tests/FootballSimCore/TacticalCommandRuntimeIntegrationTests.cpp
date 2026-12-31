@@ -133,8 +133,8 @@ TacticalCommandResolution resolutionFor(
         command,
         TacticalCommandIssuer::HumanManager,
         10U,
+        5U,
         4U,
-        6U,
         expiresAtTick
     };
 }
