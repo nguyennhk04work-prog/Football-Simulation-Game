@@ -77,6 +77,14 @@ class DomainReviewRecordTests(unittest.TestCase):
         self.assertTrue(any("difficulty_level" in error for error in errors))
         self.assertTrue(any("end_frame" in error for error in errors))
 
+    def test_unhashable_enum_values_are_reported_not_raised(self):
+        record = valid_record()
+        record["control_mode"] = []
+        record["dimensions"]["pressing"]["disposition"] = []
+        errors = validate_review(record)
+        self.assertTrue(any("unsupported control_mode" in error for error in errors))
+        self.assertTrue(any("disposition must be one of" in error for error in errors))
+
     def test_rejects_unknown_dimensions_and_dispositions(self):
         record = valid_record()
         record["dimensions"]["pressing"]["disposition"] = "Excellent"
