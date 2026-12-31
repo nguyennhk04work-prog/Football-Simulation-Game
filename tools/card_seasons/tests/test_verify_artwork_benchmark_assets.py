@@ -92,7 +92,7 @@ class ArtworkBenchmarkAssetTests(unittest.TestCase):
     def test_rejects_single_backslash_path_separator(self):
         with self.assertRaisesRegex(ValueError, "portable POSIX separators"):
             VERIFIER.verify_sample_asset(
-                self.root, self.sample(sourceImagePath="folder\\\\player.png")
+                self.root, self.sample(sourceImagePath="folder\\player.png")
             )
 
     def test_rejects_symlink_in_any_path_component(self):
