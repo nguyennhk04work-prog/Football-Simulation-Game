@@ -10111,3 +10111,28 @@ After §319 was committed to main at f4d0cd425ed9335fdc3af7157819402b12b8bbfa an
 - Career mode remains DEFERRED. Unreal Engine 5.9 remains HOLD.
 - No gameplay defaults, difficulty values, OVR binding, physics or tactical weights change without controlled calibration and required approval.
 - Missing ≠ Null ≠ Unknown ≠ Zero; corrections preserve lineage and historical snapshots.
+
+
+## 370. Settings Snapshot staged-edit conflict guard — PR #337 (2026-12-31)
+
+### 370.1 Merge and exact-head validation
+
+- PR: https://github.com/nguyennhk04work-prog/Football-Simulation-Game/pull/337 — `fix(settings): reject snapshot import with pending edits`.
+- Exact PR head: `6fe09d2236fb498cb3b763c37a5bc5c8ca90bf45`.
+- C++ Simulation Core run `52892310244`: GCC, Clang and MSVC jobs all completed successfully.
+- Card Seasons Artwork Validation run `52892310307`: completed successfully.
+- No review submissions or inline review threads were present when checked; GitHub reported the PR mergeable. PR was squash-merged with expected-head SHA guard.
+- Merge commit: `fb233ee812a6b59ce73d4a5ab97246d3299a9c23`.
+
+### 370.2 Behavior and scope
+
+- Settings import now returns explicit `SnapshotPendingChanges` when the target scope has staged edits, after complete snapshot parsing/validation and before committing imported values.
+- Rejection preserves both applied values and staged edits. The caller must explicitly apply or cancel staged edits before retrying; regression coverage exercises rejection, preservation, cancel and subsequent successful import.
+- Scope remains the in-memory snapshot codec boundary. No filesystem durability, atomic file replacement, profile identity/authentication, cloud sync, migration or gameplay-default changes are claimed.
+
+### 370.3 Post-merge verification and global gates
+
+- The merge operation succeeded. A post-merge workflow run for the merge commit was not returned by the commit-run lookup at the time of this entry; therefore post-merge CI is **NOT_VERIFIED**, not PASS.
+- Keep exact-head CI and post-merge CI as separate gates. Recheck repository workflow history/merge-commit checks before treating this integration as fully verified.
+- All eight workstreams remain active; this PR closes only the staged-edit overwrite hazard in workstream 7. Durable persistence, profile identity, migration and failure recovery remain open.
+- Unreal Engine 5.9 remains HOLD; Career mode remains DEFERRED. No uncalibrated gameplay defaults, AI difficulty values, OVR bindings, physics or tactical weights are changed.
