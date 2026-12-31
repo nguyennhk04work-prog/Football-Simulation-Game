@@ -62,8 +62,9 @@ void samePhysicalGestureConflictsOnlyWhenContextsOverlap() {
             InputGesture::Press, attack)
     };
     result = validateInputBindings(overlapping);
-    expect(result[1].status == InputBindingStatus::AmbiguousBinding,
-        "same physical gesture cannot map to different actions in overlapping contexts");
+    expect(result[0].status == InputBindingStatus::AmbiguousBinding &&
+        result[1].status == InputBindingStatus::AmbiguousBinding,
+        "both sides of a cross-action physical gesture conflict are marked ambiguous");
 }
 
 void samePrimaryControlWithDifferentGestureIsRejectedAsPrefixConflict() {
@@ -140,6 +141,10 @@ void lookupRejectsAmbiguousProfilesInsteadOfTakingFirstMatch() {
     expect(!findInputBinding(ambiguous, InputDeviceClass::Keyboard,
         InputAction::ShortPass, InputContext::OpenPlayAttack).has_value(),
         "lookup rejects multiple matches rather than depending on vector order");
+    const auto validation = validateInputBindings(ambiguous);
+    expect(validation[0].status == InputBindingStatus::DuplicateBinding &&
+        validation[1].status == InputBindingStatus::DuplicateBinding,
+        "both sides of a duplicate binding are marked consistently");
 }
 
 void lookupRejectsCrossActionAndGestureConflicts() {
