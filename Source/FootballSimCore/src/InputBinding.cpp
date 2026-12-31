@@ -87,26 +87,31 @@ std::vector<InputBindingValidation> validateInputBindings(
                    (binding.gesture != InputGesture::Chord &&
                     binding.modifierControl != 0U)) {
             status = InputBindingStatus::InvalidModifier;
-        } else {
-            for (std::size_t previous = 0U; previous < index; ++previous) {
-                const auto& other = bindings[previous];
-                if (!validBinding(other) ||
-                    !contextsOverlap(binding.contextMask, other.contextMask) ||
-                    binding.device != other.device ||
-                    binding.primaryControl != other.primaryControl) {
-                    continue;
-                }
-                if (samePhysicalGesture(binding, other)) {
-                    status = binding.action == other.action
-                        ? InputBindingStatus::DuplicateBinding
-                        : InputBindingStatus::AmbiguousBinding;
-                } else {
-                    status = InputBindingStatus::AmbiguousPrefix;
-                }
-                break;
-            }
         }
         result.push_back({index, status});
+    }
+
+    // Conflicts are profile-level facts: mark both sides rather than making
+    // the later vector entry appear uniquely invalid.
+    for (std::size_t left = 0U; left < bindings.size(); ++left) {
+        if (result[left].status != InputBindingStatus::Valid) continue;
+        for (std::size_t right = left + 1U; right < bindings.size(); ++right) {
+            if (result[right].status != InputBindingStatus::Valid) continue;
+            const auto& a = bindings[left];
+            const auto& b = bindings[right];
+            if (!contextsOverlap(a.contextMask, b.contextMask) ||
+                a.device != b.device || a.primaryControl != b.primaryControl) {
+                continue;
+            }
+
+            const auto conflictStatus = samePhysicalGesture(a, b)
+                ? (a.action == b.action
+                    ? InputBindingStatus::DuplicateBinding
+                    : InputBindingStatus::AmbiguousBinding)
+                : InputBindingStatus::AmbiguousPrefix;
+            result[left].status = conflictStatus;
+            result[right].status = conflictStatus;
+        }
     }
     return result;
 }
