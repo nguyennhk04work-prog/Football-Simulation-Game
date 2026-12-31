@@ -136,6 +136,54 @@ def validate_scenario(data: dict) -> list[str]:
     return errors
 
 
+
+def first_divergence(first: dict, second: dict) -> dict | None:
+    """Return the earliest event-level difference between paired scenario traces.
+
+    Event order is authoritative: this reports the first index at which the
+    recorded decisions differ. It diagnoses traces; it does not score which
+    decision is better or infer football quality.
+    """
+    first_events = first.get("events", [])
+    second_events = second.get("events", [])
+    common_length = min(len(first_events), len(second_events))
+    for index in range(common_length):
+        left = first_events[index]
+        right = second_events[index]
+        if left == right:
+            continue
+        left_keys = set(left) if isinstance(left, dict) else set()
+        right_keys = set(right) if isinstance(right, dict) else set()
+        differing_fields = sorted(
+            key for key in left_keys | right_keys
+            if key not in left_keys or key not in right_keys or left[key] != right[key]
+        )
+        return {
+            "event_index": index,
+            "frame_index_first": left.get("frame_index") if isinstance(left, dict) else None,
+            "frame_index_second": right.get("frame_index") if isinstance(right, dict) else None,
+            "actor_id_first": left.get("actor_id") if isinstance(left, dict) else None,
+            "actor_id_second": right.get("actor_id") if isinstance(right, dict) else None,
+            "differing_fields": differing_fields,
+            "first_event": left,
+            "second_event": right,
+            "reason": "event_payload_differs",
+        }
+    if len(first_events) != len(second_events):
+        return {
+            "event_index": common_length,
+            "frame_index_first": None,
+            "frame_index_second": None,
+            "actor_id_first": None,
+            "actor_id_second": None,
+            "differing_fields": [],
+            "first_event": first_events[common_length] if common_length < len(first_events) else None,
+            "second_event": second_events[common_length] if common_length < len(second_events) else None,
+            "reason": "event_count_differs",
+        }
+    return None
+
+
 def replay_digest(data: dict) -> str:
     # Only deterministic authored inputs and event trace participate.
     return canonical_hash({k: data[k] for k in ("scenario_id", "seed", "mode", "difficulty_level", "actor_inputs", "events")})
@@ -162,6 +210,7 @@ def main() -> int:
         print(exc, file=sys.stderr)
         return 2
     errors = validate_scenario(data)
+    paired = None
     if args.paired:
         try:
             paired = json.loads(args.paired.read_text(encoding="utf-8"))
@@ -174,6 +223,14 @@ def main() -> int:
         print("\\n".join(errors), file=sys.stderr)
         return 1
     print(f"scenario trace PASS sha256={replay_digest(data)}")
+    if paired is not None:
+        divergence = first_divergence(data, paired)
+        if divergence is None:
+            print("paired trace: no event-level divergence")
+        else:
+            print("paired trace first divergence: " + json.dumps(
+                divergence, sort_keys=True, separators=(",", ":"), allow_nan=False
+            ))
     return 0
 
 
