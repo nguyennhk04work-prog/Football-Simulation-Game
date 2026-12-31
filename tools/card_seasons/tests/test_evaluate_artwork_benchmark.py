@@ -103,6 +103,20 @@ class ArtworkBenchmarkTests(unittest.TestCase):
         self.assertIsNone(report["ranking"]["macroRecallAtK"])
         self.assertIsNone(report["rankerTriage"]["hardRejectFalseRejectRate"])
 
+    def test_malformed_mode_and_severity_types_fail_closed(self):
+        row = sample("malformed", 1)
+        row["compositionMode"] = []
+        row["maskEdgeDefectSeverity"] = {}
+        errors = validate_dataset(dataset([row]))
+        self.assertTrue(any("compositionMode" in e for e in errors))
+        self.assertTrue(any("maskEdgeDefectSeverity" in e for e in errors))
+
+    def test_source_page_requires_https(self):
+        row = sample("insecure-source", 1)
+        row["sourcePageUrl"] = "http://example.org/photo"
+        errors = validate_dataset(dataset([row]))
+        self.assertTrue(any("sourcePageUrl must be an HTTPS URL" in e for e in errors))
+
     def test_invalid_top_k_rejected(self):
         with self.assertRaisesRegex(ValueError, "top_k"):
             evaluate_dataset(dataset([sample("ok", 1)]), top_k=0)
