@@ -9948,7 +9948,7 @@ After §319 was committed to main at f4d0cd425ed9335fdc3af7157819402b12b8bbfa an
 
 - **PR #333** — merged at `b31fbbe1764cc9f774c62b37c857575f440eb269`. Adds `tools/card_seasons/verify_artwork_benchmark_assets.py` and focused tests. Each benchmark sample must resolve a relative POSIX `sourceImagePath` inside an explicit, separately managed asset root. The verifier rejects absolute/parent-traversal paths, symbolic-link components, missing/non-regular files, SHA-256 mismatches, unsupported formats and images that cannot be fully decoded. Accepted static formats are JPEG, PNG and WebP.
 - Exact-head Card Seasons Artwork Validation run `52888233690` passed. The artwork test suite ran 144 tests, including all 9 new source-asset integrity tests.
-- Post-merge Card Seasons Artwork Validation run `52888340873` was in progress at the time this section was written; do not infer its result from exact-head CI.
+- Post-merge Card Seasons Artwork Validation run `52888340873` (#1463) completed successfully. The post-merge artwork validator job passed, and its log includes all 9 source-asset integrity regression tests. Exact-head and post-merge gates are therefore both PASS.
 
 ### 365.2 Scope and limitations
 
