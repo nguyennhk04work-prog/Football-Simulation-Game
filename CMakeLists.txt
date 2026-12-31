@@ -33,6 +33,7 @@ add_library(football_sim_core
     Source/FootballSimCore/src/TacticalCommand.cpp
     Source/FootballSimCore/src/ReplayPlaybackController.cpp
     Source/FootballSimCore/src/SettingsRegistry.cpp
+    Source/FootballSimCore/src/TacticalDecisionAdapter.cpp
 )
 target_include_directories(football_sim_core PUBLIC
     Source/FootballSimCore/include
@@ -459,3 +460,15 @@ target_compile_options(football_ai_22_agent_sequential_phase_tests PRIVATE
 )
 add_test(NAME football_ai_22_agent_sequential_phase_tests
     COMMAND football_ai_22_agent_sequential_phase_tests)
+
+
+# Resolved tactical intents select only existing legal AI candidates.
+add_executable(tactical_decision_adapter_tests
+    Tests/FootballSimCore/TacticalDecisionAdapterTests.cpp
+)
+target_link_libraries(tactical_decision_adapter_tests PRIVATE football_sim_core)
+target_compile_options(tactical_decision_adapter_tests PRIVATE
+    $<$<CXX_COMPILER_ID:GNU,Clang>:-Wall;-Wextra;-Wpedantic;-Werror>
+    $<$<CXX_COMPILER_ID:MSVC>:/W4;/WX>
+)
+add_test(NAME tactical_decision_adapter_tests COMMAND tactical_decision_adapter_tests)
