@@ -38,7 +38,8 @@ class ArtworkBenchmarkTests(unittest.TestCase):
             sample("relevant-top", 1),
             sample("relevant-rejected", 8, rejected=True),
             sample("wrong-moment", 2, moment=False),
-            sample("cutout-defect", 3, mode="isolated_cutout", edge="major", seconds=30),
+            sample("cutout-defect", 3, subject=False, mode="isolated_cutout",
+                   edge="major", seconds=30),
         ])
         report = evaluate_dataset(data, top_k=3)
         self.assertEqual(report["sampleCount"], 4)
