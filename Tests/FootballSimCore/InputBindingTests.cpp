@@ -80,6 +80,47 @@ void samePrimaryControlWithDifferentGestureIsRejectedAsPrefixConflict() {
         "single-key action cannot shadow a longer chord with the same primary key");
 }
 
+void distinctChordsMaySharePrimaryControlWithoutFalseConflict() {
+    const auto attack = static_cast<std::uint16_t>(InputContext::OpenPlayAttack);
+    const std::vector<InputBinding> bindings{
+        binding(InputDeviceClass::Keyboard, InputAction::ShortPass, 32U, 16U,
+            InputGesture::Chord, attack),
+        binding(InputDeviceClass::Keyboard, InputAction::ThroughPass, 32U, 17U,
+            InputGesture::Chord, attack)
+    };
+    const auto validation = validateInputBindings(bindings);
+    expect(validation.size() == 2U &&
+        validation[0].status == InputBindingStatus::Valid &&
+        validation[1].status == InputBindingStatus::Valid,
+        "different modifiers distinguish chords that share a primary control");
+    const auto shortPass = findInputBinding(bindings, InputDeviceClass::Keyboard,
+        InputAction::ShortPass, InputContext::OpenPlayAttack);
+    const auto throughPass = findInputBinding(bindings, InputDeviceClass::Keyboard,
+        InputAction::ThroughPass, InputContext::OpenPlayAttack);
+    expect(shortPass.has_value() && shortPass->modifierControl == 16U,
+        "first distinct chord resolves to its own semantic action");
+    expect(throughPass.has_value() && throughPass->modifierControl == 17U,
+        "second distinct chord resolves to its own semantic action");
+}
+
+void lookupRejectsMultipleDistinctChordsForOneSemanticAction() {
+    const auto attack = static_cast<std::uint16_t>(InputContext::OpenPlayAttack);
+    const std::vector<InputBinding> bindings{
+        binding(InputDeviceClass::Keyboard, InputAction::ShortPass, 32U, 16U,
+            InputGesture::Chord, attack),
+        binding(InputDeviceClass::Keyboard, InputAction::ShortPass, 32U, 17U,
+            InputGesture::Chord, attack)
+    };
+    const auto validation = validateInputBindings(bindings);
+    expect(validation[0].status == InputBindingStatus::AmbiguousBinding &&
+        validation[1].status == InputBindingStatus::AmbiguousBinding,
+        "one semantic action cannot have multiple unresolved chord routes");
+    const auto lookup = findInputBinding(bindings, InputDeviceClass::Keyboard,
+        InputAction::ShortPass, InputContext::OpenPlayAttack);
+    expect(!lookup.has_value(),
+        "lookup must reject the same ambiguous same-action chord set as validation");
+}
+
 void chordsRequireDistinctModifierAndPrimaryControls() {
     const auto attack = static_cast<std::uint16_t>(InputContext::OpenPlayAttack);
     const std::vector<InputBinding> valid{
@@ -244,6 +285,8 @@ int main() {
     keyboardAndControllerCanMapTheSameSemanticAction();
     samePhysicalGestureConflictsOnlyWhenContextsOverlap();
     chordsRequireDistinctModifierAndPrimaryControls();
+    distinctChordsMaySharePrimaryControlWithoutFalseConflict();
+    lookupRejectsMultipleDistinctChordsForOneSemanticAction();
     samePrimaryControlWithDifferentGestureIsRejectedAsPrefixConflict();
     invalidControlsAndContextQueriesAreRejected();
     contextLookupDoesNotLeakAcrossModes();

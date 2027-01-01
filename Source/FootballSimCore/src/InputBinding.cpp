@@ -108,13 +108,26 @@ std::vector<InputBindingValidation> validateInputBindings(
             const bool sameAction = a.action == b.action;
             if (!samePrimary && !sameAction) continue;
 
-            const auto conflictStatus = samePrimary
-                ? (samePhysicalGesture(a, b)
-                    ? (sameAction
-                        ? InputBindingStatus::DuplicateBinding
-                        : InputBindingStatus::AmbiguousBinding)
-                    : InputBindingStatus::AmbiguousPrefix)
-                : InputBindingStatus::AmbiguousBinding;
+            InputBindingStatus conflictStatus = InputBindingStatus::AmbiguousBinding;
+            if (samePrimary && samePhysicalGesture(a, b)) {
+                conflictStatus = sameAction
+                    ? InputBindingStatus::DuplicateBinding
+                    : InputBindingStatus::AmbiguousBinding;
+            } else if (samePrimary && sameAction) {
+                // One semantic action cannot resolve to multiple gestures in
+                // the same context without an explicit profile-level policy.
+                conflictStatus = InputBindingStatus::AmbiguousBinding;
+            } else if (samePrimary &&
+                       a.gesture == InputGesture::Chord &&
+                       b.gesture == InputGesture::Chord) {
+                // Two chords sharing a primary key but using distinct
+                // modifiers are distinguishable; neither is a prefix of the other.
+                continue;
+            } else if (samePrimary) {
+                // A single-key/hold/double-tap gesture may shadow a chord
+                // or another gesture that begins with the same primary key.
+                conflictStatus = InputBindingStatus::AmbiguousPrefix;
+            }
             result[left].status = conflictStatus;
             result[right].status = conflictStatus;
         }
@@ -152,12 +165,20 @@ std::optional<InputBinding> findInputBinding(
     // sharing this physical primary control is also ambiguous in this context.
     for (const auto& other : bindings) {
         if (!validBinding(other)) continue;
-        if (other.device == match->device &&
-            other.primaryControl == match->primaryControl &&
-            contextsOverlap(other.contextMask, contextBit) &&
-            (other.action != match->action ||
-             other.modifierControl != match->modifierControl ||
-             other.gesture != match->gesture)) {
+        if (other.device != match->device ||
+            other.primaryControl != match->primaryControl ||
+            !contextsOverlap(other.contextMask, contextBit)) {
+            continue;
+        }
+        const bool distinctChordForDifferentActions =
+            other.action != match->action &&
+            other.gesture == InputGesture::Chord &&
+            match->gesture == InputGesture::Chord &&
+            other.modifierControl != match->modifierControl;
+        if (distinctChordForDifferentActions) continue;
+        if (other.action != match->action ||
+            other.modifierControl != match->modifierControl ||
+            other.gesture != match->gesture) {
             return std::nullopt;
         }
     }
