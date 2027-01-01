@@ -1,5 +1,148 @@
 # MASTER HANDOFF — PROJECT CONTROL & GAME DIRECTOR
 
+## CURRENT AUTHORITATIVE PROJECT STATE — 2027-01-01 — CYCLE 28
+
+Protocol fully reread: docs/PROJECT_WORKING_PROTOCOL_9_WORKSTREAMS.md, blob d853a6bf027024258ccb613637c8abec121809f3. Previous authoritative Handoff Cycle 27 was read before work (blob 1785655ccf0d8d7d02eaf6f881fef6b7e851104d). Live GitHub state was refreshed again during Cycle 28. Repository nguyennhk04work-prog/Football-Simulation-Game; default branch main; main head at cycle start 5c387882b84b5c57866149235fc8de76251c556c.
+
+### A. Governance / invariants
+- UE 5.9 remains HOLD. Career Mode remains DEFERRED.
+- MatchRuntime remains stateless fixed-step with exactly 22 players (11 per side); no fabricated substitutions/injuries.
+- Tactical AI emits legal commands; MatchRuntime validates/executes; Presentation/Input do not mutate Simulation directly.
+- Preserve Missing != Null != Unknown != Zero, source lineage/history, and candidate-vs-canonical separation.
+- No invented OVR/G10 weights, DDA, difficulty presets, tactical weights, player facts, image rights, PNG decoded-output caps, persistence policy, gesture semantics or engine direction.
+- No self-merge. No PR was merged in Cycle 28. All 20 open PRs remain unmerged.
+- Repo metadata: auto-merge disabled. Branch API object for main reports protected=false; direct branch-protection endpoint returned 403 Resource not accessible by integration, so required checks/ruleset detail cannot be independently inspected in this session. Treat absence of protection as a governance risk; do not infer that mergeability means approval.
+- Percentages measure accepted product completeness, not activity.
+
+### B. Live PR register — Cycle 28 refresh
+All 20 currently open PRs were refreshed from GitHub for current branch/head/base SHAs, state, draft and mergeability. All 20 review submissions and inline review threads were refreshed: 0 reviews, 0 inline threads, 0 requested reviewers.
+
+| Stream | PR | Branch | Head SHA | Base | Base SHA | Draft | Mergeable |
+|---|---:|---|---|---|---|---|---|
+| 01 AI | #346 | feat/ai-domain-review-record-validator-2026-12-31 | 57ac267ca0605cc16b1bf3e34193cec980d94e91 | main | 480743c43746d67eb764c2fd192c3560493e3a3c | No | No |
+| 01 AI | #360 | ai/reject-invalid-observer-identity-candidates-2026-12-31 | 907c225ca7607eeb982bedc95595ec5af0d49317 | main | 4cdcaa8e9d6c37e734c0e78bbcf04a78bc20cc98 | Yes | Yes |
+| 02 Simulation | #347 | workload/match-runtime-neutral-vs-full-commanded | d951b6f22396d15ec9d3b982dc2945165eee8120 | main | 480743c43746d67eb764c2fd192c3560493e3a3c | Yes | Yes |
+| 02 Simulation | #349 | workload/match-runtime-sparse-commanded-fixture | 3f90515d29334db679efcaeb958035a0571d02b2 | #347 branch | d951b6f22396d15ec9d3b982dc2945165eee8120 | No | Yes |
+| 02 Simulation | #363 | fix/match-runtime-decimal-fixed-step-roundoff-2027-01-01 | 629f2b2e4e07bad8179d119d4a4560b937d1b415 | main | a9105ac56e7bd34ec31ed2ae6d885995f8ae402a | Yes | Yes |
+| 03 Character | #348 | characters/verify-whole-face-topology-connectivity | 12c137e992b3d191328877f864263e95e4354b43 | main | 480743c43746d67eb764c2fd192c3560493e3a3c | Yes | No |
+| 03 Character | #365 | fix/character-topology-candidate-type-cycle22 | 7a743d3d10cab56a611fd946b7ac75b5838b0468 | #348 branch | 12c137e992b3d191328877f864263e95e4354b43 | Yes | Yes |
+| 04 Season Card | #356 | cards/72-render-evidence-completeness-gate-2026-12-31 | 0e514d9c943741a50c6d27574bd6b3ae080077e8 | main | 738082d5103e4ef0d777311893963031fc27c371 | Yes | Yes |
+| 04 Season Card | #361 | fix/season-card-png-bounded-decompression-2026-12-31 | 7825a6cab9b9eac830ecd441fdafe39ef12596d5 | #356 branch | 0e514d9c943741a50c6d27574bd6b3ae080077e8 | Yes | Yes |
+| 05 Integration | #358 | integration/portable-adapter-roundtrip-parity-2026-12-31 | 23b4653f6da13cb0d5005d1db4229d5437bc5815 | main | 4055c9532ad7da84fa6c77ae142f09b604973700 | Yes | No |
+| 06 Tactical | #355 | tactical/multi-actor-command-runtime-scenario-2026-12-31 | ece71a29fe760472a1020d27beb6b359d7e4829b | main | 738082d5103e4ef0d777311893963031fc27c371 | Yes | Yes |
+| 07 Experience | #359 | settings/global-snapshot-scope-isolation-2026-12-31 | 6bbbf68abe0abeb2bac276219de52a578f881c55 | main | 4055c9532ad7da84fa6c77ae142f09b604973700 | Yes | Yes |
+| 08 Artwork | #357 | fix/artwork-benchmark-canonical-sha256-2026-12-31 | 38b0d6d92d55bd3c22372ca6d118eee7a032f958 | main | 738082d5103e4ef0d777311893963031fc27c371 | Yes | Yes |
+| 08 Artwork | #364 | test/artwork-windows-junction-runtime-cycle22 | 331a4e90246c6d1df98043b29b800277b49122ed | #357 branch | 38b0d6d92d55bd3c22372ca6d118eee7a032f958 | Yes | Yes |
+| 09 Input | #342 | design/input-control-accessibility-workstream-2026-12-31 | 13ac0965ad48c257ed1a676c4f89ee77f14b8725 | main | 480743c43746d67eb764c2fd192c3560493e3a3c | No | No |
+| 09 Input | #362 | fix/input-binding-distinct-chords-2026-12-31 | 2248af0bd9e21f4ff81bcb73f8bc6bde23229a5d | #342 branch | 13ac0965ad48c257ed1a676c4f89ee77f14b8725 | Yes | Yes |
+| Supporting | #343 | design/settings-durable-persistence-recovery-2026-12-31 | 735bdee8a388266ebee9f85b42d61cf02b53d91c | main | 480743c43746d67eb764c2fd192c3560493e3a3c | No | Yes |
+| Supporting | #344 | perf/matchruntime-workload-attribution-plan-2026-12-31 | d99e836fe4809fba0cfb6be251d9f982f2ad6b3e | main | 480743c43746d67eb764c2fd192c3560493e3a3c | No | Yes |
+| Supporting | #345 | docs/ai-football-domain-review-protocol-2026-12-31 | 46aefe5cd63e0d0376ff2d0adcbaa6db8e885df5 | main | 480743c43746d67eb764c2fd192c3560493e3a3c | No | Yes |
+| Supporting | #350 | perf/scoped-allocation-attribution-plan | a0fb4fcd16d733894ff9f824f3ccbaf7ee3248dc | main | 3a1ec43a5713a0aeb89dc88d080b89b1239ef7cf | No | Yes |
+
+Mergeability: 16 true / 4 false (#342, #346, #348, #358). All PRs are OPEN and merged=false; non-null merge_commit_sha metadata on some open PRs is not treated as a merge. Dependencies: #349 → #347; #361 → #356; #362 → #342; #364 → #357; #365 → #348.
+
+### C. Exact-head pull_request CI — current PR heads
+All run lookups below used the exact head SHA in section B. Missing workflow runs are NOT RUN, not PASS.
+
+| PR | Exact-head pull_request result |
+|---|---|
+| #342 | No C++/Acceptance run returned — NOT RUN |
+| #343 | Artwork Validation run 52902238675 SUCCESS (design-only) |
+| #344 | Artwork Validation run 52903602657 SUCCESS (design-only) |
+| #345 | Artwork Validation run 52902530326 SUCCESS (design-only) |
+| #346 | No Acceptance run returned — NOT RUN; Artwork run 53089335022 SUCCESS is historical/current exact-head per PR body |
+| #347 | C++ Simulation Core 52905518925 SUCCESS; Artwork 52905518953 SUCCESS |
+| #348 | No Acceptance run returned — NOT RUN; Artwork 53089358352 SUCCESS |
+| #349 | C++ Simulation Core 52942415628 SUCCESS; Artwork 52942415626 SUCCESS |
+| #350 | Artwork Validation 52929088331 SUCCESS (design-only) |
+| #355 | C++ Simulation Core 53097537017 SUCCESS; Artwork 53097537045 SUCCESS |
+| #356 | Workstream Acceptance Utilities 53089367336 SUCCESS (4/4 jobs); Artwork 53089367341 SUCCESS |
+| #357 | Artwork Validation 53097471117 SUCCESS |
+| #358 | C++ Simulation Core pull_request / Gate B NOT RUN; Artwork push 52957181105 SUCCESS is not C++ or Gate B evidence |
+| #359 | C++ Simulation Core 52935401576 SUCCESS; Artwork 52935401561 SUCCESS |
+| #360 | C++ Simulation Core 53134685805 SUCCESS (GCC/Clang/MSVC each 39/39 CTest); Artwork 53134685538 SUCCESS |
+| #361 | Workstream Acceptance Utilities 53112413352 SUCCESS (4/4 jobs); Artwork 53112413346 SUCCESS |
+| #362 | C++ Simulation Core 52976625909 SUCCESS; Artwork 52976625887 SUCCESS |
+| #363 | C++ Simulation Core 53134638613 SUCCESS (GCC/Clang/MSVC each 39/39 CTest); Artwork 53134638593 SUCCESS |
+| #364 | Artwork Validation 53099779000 SUCCESS; Windows path-safety 19 passed / 1 platform-inapplicable skip; Linux validator passed |
+| #365 | Workstream Acceptance Utilities 53100079373 SUCCESS (all 4 jobs); Artwork Validation 53100079301 SUCCESS |
+
+Cycle 28 correction: PR #365's prior body incorrectly said no pull_request Acceptance run was returned. Its current exact head 7a743d3d10cab56a611fd946b7ac75b5838b0468 has Acceptance run 53100079373 with all four jobs SUCCESS and Artwork run 53100079301 SUCCESS. PR #365 body and conversation were updated. This is validator/test verification only; the candidate remains disconnected and HOLD_FOR_EVIDENCE.
+
+No local builds/tests were run or claimed in Cycle 28.
+
+### D. Acceptance issues / owner gates — live refresh
+Issues #351, #352, #353 and #354 all remain OPEN. Full bodies and comment histories were refreshed; no new owner decision or acceptance evidence was found.
+- #351 Season Card: 72 genuine production PNGs, per-asset rights/provenance, blind independent review; decoded-byte/dimension ceiling remains an Owner decision.
+- #352 Integration: executable Gate B parity/negative fixtures; no second supported adapter; #358 exact-head C++ workflow NOT RUN; UE 5.9 HOLD.
+- #353 Tactical: coordinated team policy, role/spacing/recovery, transition and adversarial opponent-response evidence absent.
+- #354 Artwork: rights-cleared real-player benchmark, identity ground truth, two independent adjudicators and metrics absent; static junction test does not prove TOCTOU race freedom.
+- No acceptance issue closed.
+
+### E. Nine-workstream inventory and Cycle 28 disposition
+| Stream | Progress | Findings / inventory | Cycle 28 result |
+|---|---:|---|---|
+| 01 AI & Difficulty | 45% | AI input/identity boundaries are hardened on #360. Still no paired simulator-originated AI-AI/Human-AI traces, qualified football adjudication or approved reviewer identity/independence policy. AUD-002 cross-workbook measurement mapping is a related upstream data-contract dependency: DOC-131 records stale sheet-36 measurement/method fields for PHY_02 and ATTACK_04. | No AI behavior/calibration change. DOC-131 explicitly says source Owner decision required and no workbook edit authorized. |
+| 02 Simulation Core & Performance | 55% | #347/#349 provide diagnostic workloads only, not player-player collision, rules orchestration or full-match performance. Allocation attribution remains NOT_IMPLEMENTED/NOT_MEASURED. #363 fixes fixed-step decimal undercount and reserve-size overflow. | No new runtime defect independently substantiated beyond Cycle 27. No unsupported performance or gameplay claim. |
+| 03 Character Visual Production | 28% | Candidate remains disconnected (three components) and HOLD_FOR_EVIDENCE; no approved anatomy/head/rig reference or deformation criteria. | Corrected stale CI statement on #365: current exact head has Acceptance 4/4 and Artwork PASS. Validator pass does not create production geometry or acceptance. PR #365 body/comment updated; no production mesh change. |
+| 04 Season Card Design | 32% | #356 completeness gate and #361 bounded/incremental PNG decompression are implemented and exact-head CI passes. Total decoded-output cap still derives from untrusted IHDR dimensions. No 72 real renders, rights/provenance or independent blind visual review. | No arbitrary decoded-output ceiling or fabricated production assets. Owner decision and real evidence remain blockers. |
+| 05 Project Integration | 20% | #358 changes EngineAdapterContract.cpp and EngineAdapterContractTests.cpp. At its base and head, workflow cpp-core-tests.yml is active and has matching pull_request.paths for both Source/FootballSimCore/** and Tests/FootballSimCore/**; workflow file is byte-identical at base and head. Yet exact-head pull_request lookup returns no run. | Root cause remains UNKNOWN; do not claim path filters explain it or create a workaround. No second adapter/cross-adapter parity. UE 5.9 HOLD. |
+| 06 Tactical System Design | 55% | #355 validates command identity, legal intent enum/team IDs and explicit actor execution. It does not implement coordinated press/cover/support/recovery, spacing, transitions or adversarial opponent response. AUD-002 ATTACK_04 mapping is relevant upstream, but DOC-131 gate remains Owner-controlled. | No tactical weights/policy or workbook edit invented. Issue #353 remains OPEN. |
+| 07 Game Experience & Player Controls | 48% | SettingsRegistry remains in-memory. Durable persistence, atomic save, migration, backup retention and recovery UX still await P0 decisions. #359 scope-isolation tests pass. | No guessed persistence semantics or filesystem implementation. |
+| 08 Artwork Discovery & Card Automation | 43% | #357 canonical path/hash/decode safety; #364 real NTFS junction rejection on Windows. Non-dir_fd fallback still has a check/open TOCTOU race; no rights-cleared identity benchmark, dual adjudication or real-player ground truth. | No pathname-only fix claimed race-free; native handle-relative design and concurrency evidence remain needed. |
+| 09 Input Control & Accessibility | 32% | #342/#362 validate semantic bindings, distinct chords and conflicts. No runtime gesture recognizer, timing/device/session integration, profile UX or usability/fairness playtests. DirectionSequence remains unsupported. | No gesture semantics/defaults invented. |
+
+Progress unchanged: 01 45%, 02 55%, 03 28%, 04 32%, 05 20%, 06 55%, 07 48%, 08 43%, 09 32%; mean 40%. No product acceptance milestone or merge in Cycle 28.
+
+### F. AUD-002 V2.2 attachment re-audit — related data-contract dependency
+- The uploaded workbook was verified to be exactly the DOC-130 artifact: 200,216 bytes; SHA-256 1019c106911a4da24a16c8d3c5c2b6855e6d99d40995168d198d1d278e88b224; 39 worksheets.
+- Independently compared sheets 27, 36 and 37. Confirmed the two known discrepancies already documented in DOC-131:
+  - ATTR_PHY_02: sheet 27 now measures peak running velocity (m/s) with time/distance-to-peak as secondary descriptors and excludes running economy/fatigue decline from the primary measure; sheet 36 still says m/s, m, s; độ dốc suy giảm (%/khối lượng tải) and Hiệu suất duy trì/chi phí vận động sau hiệu chỉnh.
+  - ATTR_ATTACK_04: sheet 27 measures signed run-initiation timing offset, arrival-time/spatial error and onside margin with NOT_ASSESSED opportunity semantics; sheet 36 still contains the same stale speed/fatigue/movement-cost wording.
+- All 88 IDs match across sheets 04, 27, 36 and 37. The defect is semantic parity in two duplicated measurement/method fields, not missing IDs.
+- DOC-131 blob 80fc6f14bb39e21a54b63953ebec8e7abc799684 explicitly records SOURCE OWNER DECISION REQUIRED; NO WORKBOOK EDIT AUTHORIZED. It offers two controlled options: (1) propagate approved sheet-27 wording to sheet 36, or (2) make sheet 27 the sole authoritative measurement source and mark sheet-36 duplicate columns as non-authoritative with machine-checkable pointers.
+- No workbook edit, V2.3 artifact, formal measure IDs, calibration, OVR/G10 or runtime binding was made in Cycle 28. Do not modify until Owner chooses an option. No empirical validity is claimed.
+
+### G. Cycle 28 implementation / updates / verification
+- Re-read full protocol and current Handoff; refreshed all 20 PR metadata records, exact current heads, all review submissions/threads, all exact-head pull_request workflow runs, open issue #351–#354 and comment histories.
+- Inspected #358 changed files and the C++ workflow at both #358 base and head. Workflow is active; paths match; workflow file blob is identical at base/head. Exact-head run still NOT RUN. Root cause remains UNKNOWN.
+- Corrected PR #365's stale CI statement. PR body and conversation comment now record Acceptance run 53100079373 (4/4 jobs SUCCESS) and Artwork run 53100079301 SUCCESS on exact head 7a743d3d10cab56a611fd946b7ac75b5838b0468. This is test/validator verification, not production character acceptance.
+- No new product runtime code was committed in Cycle 28. The two Cycle 27 code changes on #360/#363 remain exact-head CI PASS; no PR was merged. The absence of further code changes is deliberate: other potential changes are blocked by explicit Owner decisions, missing production inputs, missing independent review or unresolved root cause. Do not manufacture a change to inflate progress.
+- Uploaded AUD-002 V2.2 file was re-audited; the known cross-sheet inconsistency was confirmed. No workbook edit was made because DOC-131 expressly prohibits one without Owner selection.
+
+### H. Next actionable tasks
+- 01 AI: obtain paired simulator-originated AI-AI and Human-AI traces; resolve reviewer identity/independence policy; qualified football adjudication; do not bind AUD-002 attributes until their measurement gates pass.
+- 02 Simulation: implement output-derived representative workloads for supported runtime outputs; measure allocation attribution; define collision/rules ownership before new runtime behavior.
+- 03 Character: obtain approved anatomy/head/rig references and deformation acceptance criteria; then create connected production geometry and deformation evidence.
+- 04 Season Card: obtain Owner-approved independent decoded-byte/dimension ceiling; produce 72 genuine rights-cleared PNG renders, provenance/hash manifest and blind review.
+- 05 Integration: investigate GitHub Actions event delivery for #358 using repository/PR event evidence; current workflow is active and paths match, but no run exists. Do not dispatch/alter workflow as a substitute for diagnosing the missing pull_request event. Produce executable Gate B parity only when a second adapter is authorized.
+- 06 Tactical: define coordinated command ownership, role/spacing/recovery invariants and adversarial response scenarios; preserve #353 acceptance.
+- 07 Experience: obtain P0 decisions on persistence, atomicity, migration, backup retention, profile identity and recovery UX; then implement.
+- 08 Artwork: design native Windows handle-relative traversal with threat model and concurrent replacement tests; obtain rights-cleared identity benchmark and dual reviewers.
+- 09 Input: obtain explicit decisions on chord order/simultaneity, hold/double-tap/sequence timing and device/session ownership; then implement recognizer/profile UX.
+- AUD-002 Owner decision: choose DOC-131 option 1 (propagate sheet-27 measurements into sheet 36) or option 2 (sheet 27 sole authority, sheet-36 duplicate fields non-authoritative + source pointer). No workbook change until decided.
+- Portfolio: establish independent reviewer requests under an approved policy; keep PRs unmerged until review/acceptance gates pass.
+
+### I. Progress baseline — unchanged
+| Workstream | Completion |
+|---|---:|
+| 01 AI & Difficulty | 45% |
+| 02 Simulation Core & Performance | 55% |
+| 03 Character Visual Production | 28% |
+| 04 Season Card Design | 32% |
+| 05 Project Integration | 20% |
+| 06 Tactical System Design | 55% |
+| 07 Game Experience & Player Controls | 48% |
+| 08 Artwork Discovery & Player Card Automation | 43% |
+| 09 Input Control & Accessibility | 32% |
+| **Portfolio mean** | **40%** |
+
+
+## HISTORICAL SNAPSHOT — CYCLE 27 — SUPERSEDED
+
+# MASTER HANDOFF — PROJECT CONTROL & GAME DIRECTOR
+
 ## CURRENT AUTHORITATIVE PROJECT STATE — 2027-01-01 — CYCLE 27
 
 Protocol reread in full before work: docs/PROJECT_WORKING_PROTOCOL_9_WORKSTREAMS.md, blob d853a6bf027024258ccb613637c8abec121809f3. Latest Handoff read at session start: Cycle 26 block, blob 1785655ccf0d8d7d02eaf6f881fef6b7e851104d. Repository: nguyennhk04work-prog/Football-Simulation-Game; default branch main. Main's latest commit at cycle start: fd1b4cb02acc3efd092be1916e192c3591cf7420 (Cycle 26 Handoff update).
