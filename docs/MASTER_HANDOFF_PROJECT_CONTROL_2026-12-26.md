@@ -26,7 +26,7 @@ All 20 OPEN PRs were refreshed for head SHA, base branch, draft/mergeable state,
 | 02 Simulation | #349 | workload/match-runtime-sparse-commanded-fixture | 3f90515d29334db679efcaeb958035a0571d02b2 | #347 | 10 / 81 | No | Yes |
 | 02 Simulation | #363 | fix/match-runtime-decimal-fixed-step-roundoff-2027-01-01 | 629f2b2e4e07bad8179d119d4a4560b937d1b415 | main | 5 / 24 | Yes | Yes |
 | 03 Character | #348 | characters/verify-whole-face-topology-connectivity | 12c137e992b3d191328877f864263e95e4354b43 | main | 21 / 81 | Yes | No |
-| 03 Character | #365 | fix/character-topology-candidate-type-cycle22 | dfb21c6969e01529d28f43ea91292abdb5eaf925 | #348 | 27 / 82 | Yes | Yes |
+| 03 Character | #365 | fix/character-topology-candidate-type-cycle22 | dfb21c6969e01529d28f43ea91292abdb5eaf925 | #348 | 27 / 81 | Yes | Yes |
 | 04 Season Card | #356 | cards/72-render-evidence-completeness-gate-2026-12-31 | 1c04b99a7f6bfc0a6b933d5f0e4dc9e434678dcd | main | 30 / 74 | Yes | Yes |
 | 04 Season Card | #361 | fix/season-card-png-bounded-decompression-2026-12-31 | 7825a6cab9b9eac830ecd441fdafe39ef12596d5 | #356 | 32 / 74 | Yes | No |
 | 05 Integration | #358 | integration/portable-adapter-roundtrip-parity-2026-12-31 | 23b4653f6da13cb0d5005d1db4229d5437bc5815 | main | 3 / 74 | Yes | No |
