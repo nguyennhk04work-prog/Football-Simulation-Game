@@ -14,6 +14,7 @@ import json
 import os
 import re
 import stat
+import warnings
 from pathlib import Path, PurePosixPath
 from typing import Any
 
@@ -170,19 +171,31 @@ def verify_sample_asset(root: Path, sample: Any) -> dict[str, Any]:
             raise ValueError(f"{candidate_id}: source image is empty")
         stream.seek(0)
         try:
-            with Image.open(stream) as image:
-                image_format = image.format
-                if image_format not in ALLOWED_FORMATS:
-                    raise ValueError(
-                        f"{candidate_id}: unsupported source image format {image_format!r}; "
-                        f"expected JPEG, PNG or WEBP"
-                    )
-                width, height = image.size
-                if width < 1 or height < 1:
-                    raise ValueError(f"{candidate_id}: source image dimensions are invalid")
-                image.load()
-        except (UnidentifiedImageError, OSError, SyntaxError) as exc:
-            raise ValueError(f"{candidate_id}: source image cannot be fully decoded") from exc
+            # Treat Pillow's decompression-bomb warning as a rejected asset, not
+            # as a warning that can be ignored before image.load() allocates it.
+            with warnings.catch_warnings():
+                warnings.simplefilter("error", Image.DecompressionBombWarning)
+                with Image.open(stream) as image:
+                    image_format = image.format
+                    if image_format not in ALLOWED_FORMATS:
+                        raise ValueError(
+                            f"{candidate_id}: unsupported source image format {image_format!r}; "
+                            f"expected JPEG, PNG or WEBP"
+                        )
+                    width, height = image.size
+                    if width < 1 or height < 1:
+                        raise ValueError(f"{candidate_id}: source image dimensions are invalid")
+                    image.load()
+        except (
+            Image.DecompressionBombError,
+            Image.DecompressionBombWarning,
+            UnidentifiedImageError,
+            OSError,
+            SyntaxError,
+        ) as exc:
+            raise ValueError(
+                f"{candidate_id}: source image cannot be fully decoded safely"
+            ) from exc
 
     return {
         "candidateId": candidate_id,
