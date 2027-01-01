@@ -42,7 +42,7 @@ class RenderEvidenceMatrixTests(unittest.TestCase):
         height = 256
         pixels = random.Random(7).randbytes(width * height * 4)
         scanlines = b"".join(
-            b"\\x00" + pixels[row * width * 4:(row + 1) * width * 4]
+            b"\x00" + pixels[row * width * 4:(row + 1) * width * 4]
             for row in range(height)
         )
         compressed = zlib.compress(scanlines, level=1)
@@ -53,7 +53,7 @@ class RenderEvidenceMatrixTests(unittest.TestCase):
             for offset in range(0, len(compressed), 32 * 1024)
         )
         png = (
-            b"\\x89PNG\\r\\n\\x1a\\n"
+            b"\x89PNG\\r\\n\x1a\\n"
             + png_chunk(b"IHDR", header)
             + idat_chunks
             + png_chunk(b"IEND", b"")
