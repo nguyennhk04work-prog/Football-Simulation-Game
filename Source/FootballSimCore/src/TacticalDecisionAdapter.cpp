@@ -90,8 +90,16 @@ TacticalDecisionSelection selectTacticalDecisionCandidate(
         resolution.issuedAtTick > currentTick ||
         resolution.expiresAtTick <= currentTick ||
         !context.actor.position.isFinite() ||
+        !context.ballPosition.isFinite() ||
+        !context.ownGoalPosition.isFinite() ||
         !context.attackDirection.isFinite() ||
-        context.attackDirection.length() <= 1e-12) {
+        !std::isfinite(context.decisionTimeSeconds) ||
+        context.decisionTimeSeconds < 0.0) {
+        return {TacticalDecisionStatus::InvalidCommandResolution, std::nullopt};
+    }
+    const double attackDirectionLength = context.attackDirection.length();
+    if (!std::isfinite(attackDirectionLength) ||
+        std::abs(attackDirectionLength - 1.0) > 1e-6) {
         return {TacticalDecisionStatus::InvalidCommandResolution, std::nullopt};
     }
 
