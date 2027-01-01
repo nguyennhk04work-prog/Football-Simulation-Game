@@ -41,7 +41,7 @@ void PerceptionMemory::update(
     orderedObservations_.assign(observations.begin(), observations.end());
     auto& ordered = orderedObservations_;
     for (const auto& observation : ordered) {
-        if (observation.entityId == 0U || !finite(observation) ||
+        if (observation.entityId == 0U || observation.teamId > 1U || !finite(observation) ||
             observation.confidence < 0.0 || observation.confidence > 1.0 ||
             observation.observedAtSeconds > nowSeconds ||
             nowSeconds - observation.observedAtSeconds > config_.maxMemorySeconds) {
