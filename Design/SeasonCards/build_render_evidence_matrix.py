@@ -35,6 +35,24 @@ PNG_SIGNATURE = b"\x89PNG\r\n\x1a\n"
 EVIDENCE_REQUIRED_STATUSES = {"REVIEWED", "REJECTED"}
 
 
+def _iter_png_idat_ranges(data):
+    """Yield IDAT payload offsets without retaining per-chunk metadata."""
+    offset = 8
+    while offset + 12 <= len(data):
+        length = struct.unpack(">I", data[offset:offset + 4])[0]
+        chunk_type = data[offset + 4:offset + 8]
+        payload_start = offset + 8
+        payload_end = payload_start + length
+        chunk_end = payload_end + 4
+        if chunk_end > len(data):
+            return
+        if chunk_type == b"IDAT":
+            yield payload_start, payload_end
+        offset = chunk_end
+        if chunk_type == b"IEND":
+            return
+
+
 
 def _validate_png_structure(data: bytes) -> list[str]:
     """Validate PNG framing and scanlines without unbounded decompression."""
@@ -49,8 +67,7 @@ def _validate_png_structure(data: bytes) -> list[str]:
     seen_idat = False
     idat_ended = False
     seen_iend = False
-    idat_ranges: list[tuple[int, int]] = []
-    width = height = bit_depth = color_type = interlace = 0
+        width = height = bit_depth = color_type = interlace = 0
 
     while offset < len(data):
         if offset + 12 > len(data):
@@ -129,7 +146,6 @@ def _validate_png_structure(data: bytes) -> list[str]:
                 errors.append("indexed PNG must contain PLTE before IDAT")
                 break
             seen_idat = True
-            idat_ranges.append((payload_start, payload_end))
         elif chunk_type == b"IEND":
             if length != 0 or not seen_idat:
                 errors.append("PNG IEND is malformed or precedes IDAT")
@@ -202,7 +218,7 @@ def _validate_png_structure(data: bytes) -> list[str]:
         return True
 
     try:
-        for payload_start, payload_end in idat_ranges:
+        for payload_start, payload_end in _iter_png_idat_ranges(data):
             # Bound both compressed input views and decompressed output. The
             # source buffer remains memory-mapped, avoiding a full-file bytes copy.
             for input_start in range(payload_start, payload_end, chunk_limit):
