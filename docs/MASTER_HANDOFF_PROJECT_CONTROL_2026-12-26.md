@@ -42,7 +42,7 @@ All 20 open PRs were refreshed for head SHA, base branch, base SHA, state, draft
 | #364 | 08 Artwork child | test/artwork-windows-junction-runtime-cycle22 | 331a4e90246c6d1df98043b29b800277b49122ed | #357 branch | 19 / 77 | Yes | Yes |
 | #365 | 03 Character child | fix/character-topology-candidate-type-cycle22 | a666d30e1308c302267672d6608bdb1eb97b9c6c | #348 branch | 29 / 84 | Yes | Yes |
 
-All 20 PRs remain diverged from main at comparison head 7ea49763ea5b62a8334fe86b402d60dfe356546e. GitHub mergeability flags were refreshed after the Handoff update commit ddfc359b3d7724f5add703c7776611ad786fa2ec: #349/#355/#356/#362/#363/#364/#365 currently report mergeable=true; the other 13 report false. Mergeable=true is not acceptance. Current base stacks remain #349 → #347; #361 → #356; #362 → #342; #364 → #357; #365 → #348.
+All 20 PRs remain diverged from main at comparison head 7ea49763ea5b62a8334fe86b402d60dfe356546e. At the post-ddfc359b3d7724f5add703c7776611ad786fa2ec refresh, #349/#355/#356/#362/#363/#364/#365 reported mergeable=true and the other 13 reported false. GitHub recomputes this flag as main advances; refresh it again before any merge decision. Mergeable=true is not acceptance. Current base stacks remain #349 → #347; #361 → #356; #362 → #342; #364 → #357; #365 → #348.
 - Current #356 vs #361 compare: diverged, #361 5 ahead / 7 behind, merge base 0e514d9c943741a50c6d27574bd6b3ae080077e8. Same two Season Card validator/test files remain the overlap.
 - Main compare counts reflect commits ahead/behind relative to the comparison head only; no rebase or merge is implied.
 
