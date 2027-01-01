@@ -204,6 +204,13 @@ void testRuntimeAcquiresPossessionAndEmitsFirstTouchEvent() {
          "first touch adjusts ball velocity to the receiving player");
 }
 
+void testMaxContactIterationCountCannotOverflowTrajectoryReserve() {
+    MatchRuntimeConfig config{};
+    config.maxContactIterations = std::numeric_limits<std::size_t>::max();
+    throws([&] { (void)advanceMatch(makeState(), 0.0, {}, config); },
+           "runtime rejects a contact iteration count that would overflow trajectory reserve sizing");
+}
+
 void testClockRejectsFixedStepThatCannotAdvanceRepresentableTime() {
     MatchState state = makeState();
     state.timeSeconds = 1.0e16;
