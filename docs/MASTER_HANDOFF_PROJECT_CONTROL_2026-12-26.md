@@ -1,6 +1,6 @@
 ## CURRENT AUTHORITATIVE PROJECT STATE — 2027-01-01 — CYCLE 39
 
-Repository: nguyennhk04work-prog/Football-Simulation-Game. Default branch main at `95ae3722199a1341750a6977603d77a2642532af` (Cycle 39 handoff commit). Protocol reread in full (default-branch blob d853a6bf027024258ccb613637c8abec121809f3). Owner Authorization A–I remains active; no numeric values, technical selections, rights, production references or acceptance outcomes are inferred.
+Repository: nguyennhk04work-prog/Football-Simulation-Game. Cycle 39 audit baseline main SHA: `43215b554f6be187ecf52cbc2aadd26b343e4a74`; the authoritative handoff refresh is committed on main. Protocol reread in full (default-branch blob d853a6bf027024258ccb613637c8abec121809f3). Owner Authorization A–I remains active; no numeric values, technical selections, rights, production references or acceptance outcomes are inferred.
 
 ### Live portfolio refresh — Cycle 39
 
@@ -13,7 +13,7 @@ All 20 active PRs refreshed from GitHub for state, head/base SHA, draft and merg
 | #344 | 02 support | d99e836fe4809fba0cfb6be251d9f982f2ad6b3e | main | 480743c43746d67eb764c2fd192c3560493e3a3c | No | No |
 | #345 | 01 support | 46aefe5cd63e0d0376ff2d0adcbaa6db8e885df5 | main | 480743c43746d67eb764c2fd192c3560493e3a3c | No | No |
 | #346 | 01 | 0b717dd93bb999e5c9f67ba022457b8ab1cf5ff4 | main | 480743c43746d67eb764c2fd192c3560493e3a3c | No | No |
-| #347 | 02 | d951b6f22396d15ec9d3b982dc2945165eee8120 | main | 480743c43746d67eb764c2fd192c3560493e3a3c | No | Yes |
+| #347 | 02 | d951b6f22396d15ec9d3b982dc2945165eee8120 | main | 480743c43746d67eb764c2fd192c3560493e3a3c | Yes | No |
 | #348 | 03 | b672f3c089790aa1cc2a33173ff80106b82388f9 | main | 480743c43746d67eb764c2fd192c3560493e3a3c | Yes | No |
 | #349 | 02 | 3f90515d29334db679efcaeb958035a0571d02b2 | workload/match-runtime-neutral-vs-full-commanded | d951b6f22396d15ec9d3b982dc2945165eee8120 | No | Yes |
 | #350 | 02 support | a0fb4fcd16d733894ff9f824f3ccbaf7ee3248dc | main | 3a1ec43a5713a0aeb89dc88f080b89b1239ef7cf | No | No |
