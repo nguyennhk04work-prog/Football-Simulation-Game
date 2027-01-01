@@ -7,6 +7,20 @@
 namespace footballsim {
 namespace {
 
+Vec2 predictPosition(
+    const Vec2& position,
+    const Vec2& velocity,
+    const double elapsedSeconds) {
+    const Vec2 predicted{
+        position.x + velocity.x * elapsedSeconds,
+        position.y + velocity.y * elapsedSeconds
+    };
+    if (!predicted.isFinite()) {
+        throw std::invalid_argument("entity position prediction overflowed");
+    }
+    return predicted;
+}
+
 bool finite(const EntityObservation& observation) noexcept {
     return observation.position.isFinite() &&
         observation.velocity.isFinite() &&
@@ -89,8 +103,7 @@ void PerceptionMemory::update(
                 observation.entityId,
                 observation.teamId,
                 observation.position,
-                {observation.position.x + observation.velocity.x * predictionTime,
-                 observation.position.y + observation.velocity.y * predictionTime},
+                predictPosition(observation.position, observation.velocity, predictionTime),
                 observation.velocity,
                 observation.observedAtSeconds,
                 std::max(0.0, observation.confidence -
@@ -117,8 +130,7 @@ void PerceptionMemory::update(
                 previous.entityId,
                 previous.teamId,
                 previous.lastObservedPosition,
-                {previous.lastObservedPosition.x + previous.estimatedVelocity.x * predictionTime,
-                 previous.lastObservedPosition.y + previous.estimatedVelocity.y * predictionTime},
+                predictPosition(previous.lastObservedPosition, previous.estimatedVelocity, predictionTime),
                 previous.estimatedVelocity,
                 previous.lastObservedAtSeconds,
                 confidence,
@@ -135,8 +147,7 @@ void PerceptionMemory::update(
             observation.entityId,
             observation.teamId,
             observation.position,
-            {observation.position.x + observation.velocity.x * predictionTime,
-             observation.position.y + observation.velocity.y * predictionTime},
+            predictPosition(observation.position, observation.velocity, predictionTime),
             observation.velocity,
             observation.observedAtSeconds,
             std::max(0.0, observation.confidence -
