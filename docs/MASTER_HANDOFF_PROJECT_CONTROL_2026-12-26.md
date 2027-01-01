@@ -42,7 +42,7 @@ All 20 active PRs were refreshed from GitHub for state, branch, head SHA, base b
 | #364 | 08 Artwork child | test/artwork-windows-junction-runtime-cycle22 | 331a4e90246c6d1df98043b29b800277b49122ed | #357 branch | Yes | Yes |
 | #365 | 03 Character child | fix/character-topology-candidate-type-cycle22 | a666d30e1308c302267672d6608bdb1eb97b9c6c | #348 branch | Yes | Yes |
 
-Mergeability flags were refreshed from GitHub after main advanced to Handoff commit bf27e6585f7d509562ba09a4dd761a35c3cbbfbf: only #349, #356, #362, #364 and #365 reported mergeable=true; the other 15 reported false. This is a time-sensitive technical flag and must be re-read before any merge decision.
+Mergeability flags were re-read after main advanced to Handoff commit 6b625cc328d9649c75027d82d307329a644b9d6d: #349, #356, #362, #364 and #365 reported mergeable=true; the other 15 reported false at that query. GitHub may recompute this technical flag asynchronously; re-read immediately before any merge decision. It is not approval or product acceptance.
 
 Base SHAs refreshed:
 - #342–#348 base main 480743c43746d67eb764c2fd192c3560493e3a3c; #349 base #347 d951b6f22396d15ec9d3b982dc2945165eee8120.
