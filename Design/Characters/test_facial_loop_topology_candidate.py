@@ -19,6 +19,18 @@ class FacialLoopCandidateTests(unittest.TestCase):
         self.assertEqual(first["disposition"], "HOLD_FOR_EVIDENCE")
         self.assertEqual(validate(first), [])
 
+    def test_rejects_missing_or_unknown_candidate_type(self):
+        for candidate_type in (None, "production_head", "other_topology_study"):
+            data = build_candidate()
+            if candidate_type is None:
+                data.pop("candidate_type")
+            else:
+                data["candidate_type"] = candidate_type
+            self.assertTrue(any(
+                "unsupported candidate type" in error
+                for error in validate(data)
+            ))
+
     def test_whole_candidate_reports_three_disconnected_regions(self):
         data = build_candidate()
         self.assertEqual(data["topology_metrics"]["connected_components"], 3)
