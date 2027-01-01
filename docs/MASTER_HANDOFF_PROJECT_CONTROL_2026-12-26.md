@@ -20,7 +20,7 @@ All 20 PR metadata records were fetched from GitHub in this cycle. Exact head/ba
 | Stream | PR | Branch | Head SHA | Base | Base SHA | Draft | Mergeable |
 |---|---:|---|---|---|---|---|---|
 | 01 AI | #346 | feat/ai-domain-review-record-validator-2026-12-31 | 57ac267ca0605cc16b1bf3e34193cec980d94e91 | main | 480743c43746d67eb764c2fd192c3560493e3a3c | No | No |
-| 01 AI | #360 | ai/reject-invalid-observer-identity-candidates-2026-12-31 | 719da8557713da7d506695826c67105eccf99cd4 | main | 4cdcaa8e9d6c37e734c0e78bbcf04a78bc20cc98 | Yes | Yes |
+| 01 AI | #360 | ai/reject-invalid-observer-identity-candidates-2026-12-31 | 719da8557713da7d506695826c67105eccf99cd4 | main | 4cdcaa8e9d6c37e734c0e78bbcf04a78bc20cc98 | Yes | No |
 | 02 Simulation | #347 | workload/match-runtime-neutral-vs-full-commanded | d951b6f22396d15ec9d3b982dc2945165eee8120 | main | 480743c43746d67eb764c2fd192c3560493e3a3c | Yes | Yes |
 | 02 Simulation | #349 | workload/match-runtime-sparse-commanded-fixture | 3f90515d29334db679efcaeb958035a0571d02b2 | #347 branch | d951b6f22396d15ec9d3b982dc2945165eee8120 | No | Yes |
 | 02 Simulation | #363 | fix/match-runtime-decimal-fixed-step-roundoff-2027-01-01 | 83c9e3929d2e77b1553f59f446584f50be8cf977 | main | a9105ac56e7bd34ec31ed2ae6d885995f8ae402a | Yes | Yes |
@@ -40,7 +40,7 @@ All 20 PR metadata records were fetched from GitHub in this cycle. Exact head/ba
 | Supporting | #345 | docs/ai-football-domain-review-protocol-2026-12-31 | 46aefe5cd63e0d0376ff2d0adcbaa6db8e885df5 | main | 480743c43746d67eb764c2fd192c3560493e3a3c | No | Yes |
 | Supporting | #350 | perf/scoped-allocation-attribution-plan | a0fb4fcd16d733894ff9f824f3ccbaf7ee3248dc | main | 3a1ec43a5713a0aeb89dc88f080b89b1239ef7cf | No | Yes |
 
-Mergeability: 16 true / 4 false. Dependencies unchanged: #349 → #347; #361 → #356; #362 → #342; #364 → #357; #365 → #348. All 20 PRs were individually queried for review submissions, inline threads and requested reviewers: 0 / 0 / 0.
+Mergeability: 15 true / 5 false (refreshed after #360's new head; GitHub currently reports #360 mergeable=false). Dependencies unchanged: #349 → #347; #361 → #356; #362 → #342; #364 → #357; #365 → #348. All 20 PRs were individually queried for review submissions, inline threads and requested reviewers: 0 / 0 / 0.
 
 ### C. Exact-head pull_request CI — refreshed
 Results below are keyed to the exact head SHA in section B. Missing workflow is NOT RUN, not PASS.
