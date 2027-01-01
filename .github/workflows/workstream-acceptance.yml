@@ -11,7 +11,7 @@ on:
       - "Design/SeasonCards/test_render_evidence_matrix.py"
       - ".github/workflows/workstream-acceptance.yml"
   push:
-    branches: [main]
+    branches: [main, feat/ai-domain-review-record-validator-2026-12-31, characters/verify-whole-face-topology-connectivity, cards/72-render-evidence-completeness-gate-2026-12-31]
     paths:
       - "tools/ai_scenarios/**"
       - "tools/benchmarks/**"
