@@ -29,7 +29,7 @@ void throws(F&& function, std::string_view message) {
 
 void testObservationAndLookup() {
     PerceptionMemory memory;
-    memory.update(1.0, {{7U, 2U, {3.0, 4.0}, {1.0, 0.0}, 1.0, 0.9}});
+    memory.update(1.0, {{7U, 0U, {3.0, 4.0}, {1.0, 0.0}, 1.0, 0.9}});
     const auto* belief = memory.find(7U);
     expect(belief != nullptr, "observed entity is remembered");
     expect(belief->currentlyObserved, "fresh observation is marked current");
@@ -75,6 +75,11 @@ void testInvalidObservationsAreRejected() {
     }); }, "duplicate entity IDs are rejected");
     throws([&] { memory.update(1.0, {{0U, 0U, {}, {}, 1.0, 0.5}}); },
            "zero entity identity is rejected");
+    PerceptionMemory invalidTeamMemory;
+    throws([&] { invalidTeamMemory.update(1.0, {{1U, 2U, {}, {}, 1.0, 0.5}}); },
+           "team IDs outside the two-team match contract are rejected at ingestion");
+    expect(invalidTeamMemory.beliefs().empty(),
+           "invalid team observations are not published as beliefs");
     throws([&] { memory.update(1.0, {{1U, 0U, {}, {}, 1.0, 1.1}}); },
            "confidence above one is rejected");
     throws([&] { memory.update(1.0, {{1U, 0U, {}, {}, 2.0, 0.5}}); },
