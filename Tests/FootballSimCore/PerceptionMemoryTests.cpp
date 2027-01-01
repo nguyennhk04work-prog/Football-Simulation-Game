@@ -3,6 +3,7 @@
 #include <cmath>
 #include <exception>
 #include <iostream>
+#include <limits>
 #include <string_view>
 #include <vector>
 
@@ -98,6 +99,21 @@ void testEntityTeamIdentityCannotChangeWithinMatch() {
            "rejected team reassignment preserves the original belief ownership");
     near(memory.find(5U)->estimatedPosition.x, 2.0,
          "rejected team reassignment preserves the prior observation");
+}
+
+void testPredictionOverflowIsRejectedWithoutReplacingBeliefs() {
+    PerceptionMemory memory({3.0, 2.0, 0.0});
+    const double largest = std::numeric_limits<double>::max();
+    memory.update(0.0, {{5U, 0U, {largest, 0.0}, {largest, 0.0}, 0.0, 1.0}});
+    throws([&] { memory.update(1.0, {}); },
+           "non-finite predicted positions are rejected instead of published");
+    expect(memory.find(5U) != nullptr &&
+           memory.find(5U)->estimatedPosition.x == largest &&
+           memory.find(5U)->currentlyObserved,
+           "failed prediction preserves the previous published belief");
+    memory.update(0.0, {});
+    expect(memory.find(5U) != nullptr && !memory.find(5U)->currentlyObserved,
+           "failed prediction does not advance the perception update clock");
 }
 
 void testEntityObservationTimeCannotRegress() {
