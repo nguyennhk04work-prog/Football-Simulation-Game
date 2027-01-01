@@ -173,6 +173,7 @@ int main() {
     testInputOrderDoesNotAffectBeliefOrder();
     testInvalidObservationsAreRejected();
     testEntityTeamIdentityCannotChangeWithinMatch();
+    testPredictionOverflowIsRejectedWithoutReplacingBeliefs();
     testEntityObservationTimeCannotRegress();
     testRepeatedUpdatesPreserveAndReplaceBeliefs();
     testInvalidConfigurationIsRejected();
