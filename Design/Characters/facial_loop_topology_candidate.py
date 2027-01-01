@@ -34,7 +34,11 @@ def ring_patch(
         not all(_is_finite_number(v) for v in (cx, cy, rx, ry))
         or rx <= 0.0
         or ry <= 0.0
+        or not isinstance(levels, int)
+        or isinstance(levels, bool)
         or levels < 2
+        or not isinstance(segments, int)
+        or isinstance(segments, bool)
         or segments < 8
     ):
         raise ValueError("invalid loop patch parameters")
