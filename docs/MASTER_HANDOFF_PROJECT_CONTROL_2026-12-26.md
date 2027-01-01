@@ -2,7 +2,19 @@
 
 ## CURRENT AUTHORITATIVE PROJECT STATE — 2027-01-01 — CYCLE 37 (POST-AUTHORIZATION IMPLEMENTATION)
 
-Repository: nguyennhk04work-prog/Football-Simulation-Game. Protocol ACTIVE; reread in full this cycle (blob d853a6bf027024258ccb613637c8abec121809f3). Cycle 36 Owner Authorization A–I remains in force. Approval authorizes execution of recommended directions but does not fill unprovided numeric values, award licenses, provide production references, or pass product gates.
+Repository: nguyennhk04work-prog/Football-Simulation-Game. Protocol ACTIVE; reread in full this cycle (blob d853a6bf027024258ccb613637c8abec121809f3).
+
+### Owner authorization — Cycle 36, still authoritative
+
+The Owner explicitly approved recommended directions and work packages A–I, covering the nine workstreams, cross-project data architecture and AUD-002 / Player DNA. This authorizes policy/specification work, evidence gathering, implementation and validation within the active protocol. Do not return already-approved directions to the Owner-waiting queue.
+
+Authorization is not blanket acceptance of unprovided numeric values, final technology choices, benchmark results, asset licenses, production references, specialist reviews or product acceptance. O-01–O-48 is a tracking index, not 48 fully specified final technical decisions. Scan frequencies, perception ranges, numeric difficulty presets, physics-model winner, database engine/identifier choice, persistence retention durations, decoded-byte ceilings, tactical weights, input timing constants, calibration anchors and OVR weights remain unset unless authoritative evidence or a separate decision record supplies them.
+
+AUD-002 Option 2 remains in force: Sheet 27 is the sole authoritative measurement-definition source; Sheet 36 is a non-authoritative duplicate. The controlled V2.3 workbook is unchanged. Sheet 29 records G02 as CHỜ DUYỆT, G03 as CHỜ KIỂM TRA SCHEMA, G04 as ĐÃ TẠO ĐỀ XUẤT — CHƯA THỬ, G05–G09 not completed, and G10 KHÓA. Owner authorization does not auto-pass gates. G02 still requires business/gameplay reviewer acceptance; G10/OVR remains locked until G01–G09 and specialist acceptance are satisfied.
+
+Physics-driven vs Hybrid benchmarking is authorized but no winner is selected. Engine direction evaluation is authorized; UE 5.9 remains HOLD and Career Mode remains DEFERRED. Persistence atomicity, revision/CAS, explicit migration and deterministic recovery are authorized for detailed design/implementation where independent, but retention, platform guarantees and user-facing recovery decisions still need evidence-based explicit values. Character/artwork authorization does not grant image rights or supply approved anatomy/rig references. Season Card decoded-output limits must be evidence-based, not invented. Input and tactical semantics work may proceed without unsupported timing constants or tactical weights.
+
+Authorization comments were posted to #351, #352, #353, #354, #343 and #342 (IDs 8283634769, 8283635699, 8283636300, 8283637310, 8283637964, 8283638674).
 
 ### Cycle 37 actual implementation — Stream 04 / PR #356
 
@@ -83,6 +95,7 @@ The four exact-head PR-event gaps #342/#346/#348/#358 remain NOT RUN. Push-event
 - All 20 PRs: 0 review submissions, 0 inline threads, 0 unresolved threads.
 - #351–#354 remain OPEN. #351 received Cycle 37 implementation/CI evidence comment 8283880069.
 - #356 received implementation/CI evidence comment 8283879351.
+- #352 received Cycle 37 live-head correction comment 8283936691 (PR #358 current head is 037eda1..., not the stale 23b4653... in the older issue note).
 - No merge; no progress change.
 
 ### Cycle 37 nine-workstream disposition
