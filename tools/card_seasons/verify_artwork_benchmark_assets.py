@@ -30,6 +30,19 @@ DESCRIPTOR_RELATIVE_OPEN = (
 )
 
 
+def _is_reparse_point(path: Path, metadata: os.stat_result) -> bool:
+    """Reject symlinks and Windows junction/reparse-point path components."""
+    if stat.S_ISLNK(metadata.st_mode):
+        return True
+    reparse_flag = getattr(stat, "FILE_ATTRIBUTE_REPARSE_POINT", 0)
+    if reparse_flag and getattr(metadata, "st_file_attributes", 0) & reparse_flag:
+        return True
+    # pathlib exposes this on supported Python versions on Windows. Keep the
+    # metadata check above as the primary test so lstat results are sufficient.
+    is_junction = getattr(path, "is_junction", None)
+    return bool(is_junction is not None and is_junction())
+
+
 def _open_regular_file(root: Path, relative_name: str):
     if not isinstance(relative_name, str) or not relative_name.strip():
         raise ValueError("sourceImagePath must be a non-empty relative POSIX path")
@@ -110,9 +123,10 @@ def _open_regular_file(root: Path, relative_name: str):
             metadata = current.lstat()
         except FileNotFoundError as exc:
             raise ValueError(f"source image does not exist: {relative_name}") from exc
-        if stat.S_ISLNK(metadata.st_mode):
+        if _is_reparse_point(current, metadata):
             raise ValueError(
-                f"sourceImagePath must not traverse symbolic links: {relative_name}"
+                "sourceImagePath must not traverse symbolic links or junctions: "
+                f"{relative_name}"
             )
     if not stat.S_ISREG(metadata.st_mode):
         raise ValueError(f"source image must be a regular file: {relative_name}")

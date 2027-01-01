@@ -2,6 +2,7 @@ import hashlib
 import importlib.util
 import os
 import tempfile
+from types import SimpleNamespace
 import unittest
 from pathlib import Path
 from unittest import mock
@@ -104,6 +105,20 @@ class ArtworkBenchmarkAssetTests(unittest.TestCase):
                 VERIFIER.verify_sample_asset(
                     self.root, self.sample(sourceImagePath=path)
                 )
+
+    def test_rejects_windows_junction_metadata_in_fallback_path(self):
+        class JunctionPath:
+            def is_junction(self):
+                return True
+
+        metadata = SimpleNamespace(st_mode=0)
+        self.assertTrue(VERIFIER._is_reparse_point(JunctionPath(), metadata))
+
+        metadata = SimpleNamespace(st_mode=0, st_file_attributes=0x400)
+        with mock.patch.object(
+            VERIFIER.stat, "FILE_ATTRIBUTE_REPARSE_POINT", 0x400, create=True
+        ):
+            self.assertTrue(VERIFIER._is_reparse_point(Path("junction"), metadata))
 
     def test_rejects_symlink_in_any_path_component(self):
         target = self.root / "real"
