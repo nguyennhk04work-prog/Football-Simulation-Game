@@ -12,6 +12,16 @@ from pathlib import Path
 from typing import Any
 
 
+def _is_finite_number(value: Any) -> bool:
+    """Return False for booleans and integers too large for finite float math."""
+    if isinstance(value, bool) or not isinstance(value, (int, float)):
+        return False
+    try:
+        return math.isfinite(value)
+    except (OverflowError, TypeError, ValueError):
+        return False
+
+
 def ring_patch(
     cx: float,
     cy: float,
@@ -21,10 +31,14 @@ def ring_patch(
     segments: int = 24,
 ) -> dict[str, Any]:
     if (
-        not all(math.isfinite(v) for v in (cx, cy, rx, ry))
+        not all(_is_finite_number(v) for v in (cx, cy, rx, ry))
         or rx <= 0.0
         or ry <= 0.0
+        or not isinstance(levels, int)
+        or isinstance(levels, bool)
         or levels < 2
+        or not isinstance(segments, int)
+        or isinstance(segments, bool)
         or segments < 8
     ):
         raise ValueError("invalid loop patch parameters")
@@ -34,11 +48,11 @@ def ring_patch(
         scale = 1.0 + 0.22 * level
         for index in range(segments):
             angle = 2.0 * math.pi * index / segments
-            vertices.append([
-                cx + rx * scale * math.cos(angle),
-                cy + ry * scale * math.sin(angle),
-                0.0,
-            ])
+            x = cx + rx * scale * math.cos(angle)
+            y = cy + ry * scale * math.sin(angle)
+            if not math.isfinite(x) or not math.isfinite(y):
+                raise ValueError("loop patch coordinates overflowed finite geometry")
+            vertices.append([x, y, 0.0])
 
     quads: list[list[int]] = []
     for level in range(levels - 1):
@@ -141,8 +155,7 @@ def _validate_patch(name: str, patch: dict[str, Any]) -> list[str]:
         if (
             not isinstance(vertex, list)
             or len(vertex) != 3
-            or any(not isinstance(value, (int, float)) or isinstance(value, bool)
-                   or not math.isfinite(value) for value in vertex)
+            or any(not _is_finite_number(value) for value in vertex)
         ):
             errors.append(f"{name}: vertex {index} must contain three finite coordinates")
             vertices_are_valid = False
@@ -231,6 +244,8 @@ def validate(data: Any) -> list[str]:
         errors.append("unsupported schema")
     if data.get("disposition") != "HOLD_FOR_EVIDENCE":
         errors.append("candidate must remain held")
+    if data.get("candidate_type") != "disconnected_facial_loop_topology_study":
+        errors.append("unsupported candidate type")
 
     regions = data.get("regions")
     required = {"left_eye", "right_eye", "mouth"}

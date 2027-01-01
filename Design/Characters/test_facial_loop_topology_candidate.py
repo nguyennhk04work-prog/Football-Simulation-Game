@@ -1,7 +1,7 @@
 import copy
 import unittest
 
-from facial_loop_topology_candidate import build_candidate, validate
+from facial_loop_topology_candidate import build_candidate, ring_patch, validate
 
 
 class FacialLoopCandidateTests(unittest.TestCase):
@@ -18,6 +18,18 @@ class FacialLoopCandidateTests(unittest.TestCase):
         self.assertEqual(first, second)
         self.assertEqual(first["disposition"], "HOLD_FOR_EVIDENCE")
         self.assertEqual(validate(first), [])
+
+    def test_rejects_missing_or_unknown_candidate_type(self):
+        for candidate_type in (None, "production_head", "other_topology_study"):
+            data = build_candidate()
+            if candidate_type is None:
+                data.pop("candidate_type")
+            else:
+                data["candidate_type"] = candidate_type
+            self.assertTrue(any(
+                "unsupported candidate type" in error
+                for error in validate(data)
+            ))
 
     def test_whole_candidate_reports_three_disconnected_regions(self):
         data = build_candidate()
@@ -147,6 +159,30 @@ class FacialLoopCandidateTests(unittest.TestCase):
             "non-finite projected area" in error
             for error in errors
         ))
+
+    def test_unrepresentably_large_integer_coordinates_return_errors(self):
+        data = build_candidate()
+        data["regions"]["left_eye"]["vertices"][0][0] = 10 ** 10000
+        errors = validate(data)
+        self.assertTrue(any(
+            "vertex 0 must contain three finite coordinates" in error
+            for error in errors
+        ))
+
+    def test_ring_patch_rejects_unrepresentably_large_integer_parameters(self):
+        with self.assertRaisesRegex(ValueError, "invalid loop patch parameters"):
+            ring_patch(10 ** 10000, 0.0, 0.1, 0.1)
+
+    def test_ring_patch_rejects_finite_parameters_that_overflow_output_coordinates(self):
+        with self.assertRaisesRegex(ValueError, "coordinates overflowed finite geometry"):
+            ring_patch(1e308, 0.0, 1e308, 0.1)
+
+    def test_ring_patch_rejects_non_integer_topology_counts(self):
+        for levels, segments in ((2.5, 24), (4, 8.5), (True, 24), (4, True)):
+            with self.subTest(levels=levels, segments=segments):
+                with self.assertRaisesRegex(ValueError, "invalid loop patch parameters"):
+                    ring_patch(0.0, 0.0, 0.1, 0.1,
+                               levels=levels, segments=segments)
 
 
 if __name__ == "__main__":
