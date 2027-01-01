@@ -48,11 +48,11 @@ def ring_patch(
         scale = 1.0 + 0.22 * level
         for index in range(segments):
             angle = 2.0 * math.pi * index / segments
-            vertices.append([
-                cx + rx * scale * math.cos(angle),
-                cy + ry * scale * math.sin(angle),
-                0.0,
-            ])
+            x = cx + rx * scale * math.cos(angle)
+            y = cy + ry * scale * math.sin(angle)
+            if not math.isfinite(x) or not math.isfinite(y):
+                raise ValueError("loop patch coordinates overflowed finite geometry")
+            vertices.append([x, y, 0.0])
 
     quads: list[list[int]] = []
     for level in range(levels - 1):
