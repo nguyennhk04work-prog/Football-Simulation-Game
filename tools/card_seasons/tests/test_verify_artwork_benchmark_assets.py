@@ -1,6 +1,7 @@
 import hashlib
 import importlib.util
 import os
+import subprocess
 import tempfile
 from types import SimpleNamespace
 import unittest
@@ -134,6 +135,38 @@ class ArtworkBenchmarkAssetTests(unittest.TestCase):
             with self.assertRaisesRegex(ValueError, "symbolic links or junctions"):
                 VERIFIER.verify_sample_asset(
                     self.root, self.sample(sourceImagePath="linked/player.png")
+                )
+
+    def test_rejects_real_windows_junction_component(self):
+        if os.name != "nt":
+            self.skipTest("real junction integration requires Windows")
+        if not hasattr(Path, "is_junction"):
+            self.skipTest("Path.is_junction requires Python 3.12+")
+
+        target = self.root / "real-target"
+        target.mkdir()
+        (target / "player.png").write_bytes(self.image_bytes)
+        junction = self.root / "linked-junction"
+        command = f'mklink /J "{junction}" "{target}"'
+        completed = subprocess.run(
+            ["cmd.exe", "/c", command],
+            check=False,
+            capture_output=True,
+            text=True,
+        )
+        if completed.returncode != 0:
+            self.fail(
+                "could not create a real Windows junction for the security test: "
+                f"{completed.stdout} {completed.stderr}"
+            )
+        self.assertTrue(junction.is_junction())
+
+        # Exercise the fallback traversal path used when descriptor-relative
+        # no-follow opens are unavailable on Windows.
+        with mock.patch.object(VERIFIER, "DESCRIPTOR_RELATIVE_OPEN", False):
+            with self.assertRaisesRegex(ValueError, "symbolic links or junctions"):
+                VERIFIER.verify_sample_asset(
+                    self.root, self.sample(sourceImagePath="linked-junction/player.png")
                 )
 
     def test_rejects_symlink_in_any_path_component(self):
