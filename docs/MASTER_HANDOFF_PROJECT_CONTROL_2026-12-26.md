@@ -1,98 +1,119 @@
-## CURRENT AUTHORITATIVE PROJECT STATE — 2027-01-01 — CYCLE 39
+## CURRENT AUTHORITATIVE PROJECT STATE — 2027-01-01 — CYCLE 40
 
-Repository: nguyennhk04work-prog/Football-Simulation-Game. Cycle 39 audit baseline main SHA: `43215b554f6be187ecf52cbc2aadd26b343e4a74`; the authoritative handoff refresh is committed on main. Protocol reread in full (default-branch blob d853a6bf027024258ccb613637c8abec121809f3). Owner Authorization A–I remains active; no numeric values, technical selections, rights, production references or acceptance outcomes are inferred.
+Repository: nguyennhk04work-prog/Football-Simulation-Game. Cycle 40 baseline main SHA: `57d7e21b10bfd4383e36281dbf657985474b1346`; Cycle 39 reconciliation and prior audit are retained in history. Protocol reread in full (blob `d853a6bf027024258ccb613637c8abec121809f3`). Latest Master Handoff read before work. Owner Authorization A–I remains active; no numeric values, technical selections, rights, production references or acceptance outcomes are inferred.
 
-### Live portfolio refresh — Cycle 39
+### Live portfolio state — Cycle 40
 
-All 20 active PRs refreshed from GitHub for state, head/base SHA, draft and mergeability. All remain OPEN and UNMERGED. All 20 have zero review submissions and zero inline review threads (zero unresolved). Issues #351–#354 remain OPEN.
+All 20 active PRs refreshed from GitHub for state, head/base branch and SHA, draft and mergeability. All remain OPEN and UNMERGED. Review submissions: 0/20; inline review threads: 0/20; unresolved threads: 0. Issues #351–#354 remain OPEN.
 
-| PR | Stream | Head SHA | Base branch | Base SHA | Draft | Mergeable |
-|---|---|---|---|---|---|---|
-| #342 | 09 | eacdaba7fe0e075b6974e242f9e3b0fa36cd2463 | main | 480743c43746d67eb764c2fd192c3560493e3a3c | No | No |
-| #343 | 07 support | 735bdee8a388266ebee9f85b42d61cf02b53d91c | main | 480743c43746d67eb764c2fd192c3560493e3a3c | No | No |
-| #344 | 02 support | d99e836fe4809fba0cfb6be251d9f982f2ad6b3e | main | 480743c43746d67eb764c2fd192c3560493e3a3c | No | No |
-| #345 | 01 support | 46aefe5cd63e0d0376ff2d0adcbaa6db8e885df5 | main | 480743c43746d67eb764c2fd192c3560493e3a3c | No | No |
-| #346 | 01 | 0b717dd93bb999e5c9f67ba022457b8ab1cf5ff4 | main | 480743c43746d67eb764c2fd192c3560493e3a3c | No | No |
-| #347 | 02 | d951b6f22396d15ec9d3b982dc2945165eee8120 | main | 480743c43746d67eb764c2fd192c3560493e3a3c | Yes | No |
-| #348 | 03 | b672f3c089790aa1cc2a33173ff80106b82388f9 | main | 480743c43746d67eb764c2fd192c3560493e3a3c | Yes | No |
-| #349 | 02 | 3f90515d29334db679efcaeb958035a0571d02b2 | workload/match-runtime-neutral-vs-full-commanded | d951b6f22396d15ec9d3b982dc2945165eee8120 | No | Yes |
-| #350 | 02 support | a0fb4fcd16d733894ff9f824f3ccbaf7ee3248dc | main | 3a1ec43a5713a0aeb89dc88f080b89b1239ef7cf | No | No |
-| #355 | 06 | b2ddbaca51a0afc52646af0e9ac6ee176da55a04 | main | 738082d5103e4ef0d777311893963031fc27c371 | Yes | No |
-| #356 | 04 | 531f40f10dc960ec1717a2922b49af0f264d7d76 | main | 738082d5103e4ef0d777311893963031fc27c371 | Yes | No |
-| #357 | 08 | 38b0d6d92d55bd3c22372ca6d118eee7a032f958 | main | 738082d5103e4ef0d777311893963031fc27c371 | Yes | No |
-| #358 | 05 | 037eda1c6fe9e83dad2ddaca6a2a99cab287df0e | main | 4055c9532ad7da84fa6c77ae142f09b604973700 | Yes | No |
-| #359 | 07 | 6bbbf68abe0abeb2bac276219de52a578f881c55 | main | 4055c9532ad7da84fa6c77ae142f09b604973700 | Yes | No |
-| #360 | 01 | 907c225ca7607eeb982bedc95595ec5af0d49317 | main | 4cdcaa8e9d6c37e734c0e78bbcf04a78bc20cc98 | Yes | No |
-| #361 | 04 child | 7825a6cab9b9eac830ecd441fdafe39ef12596d5 | cards/72-render-evidence-completeness-gate-2026-12-31 | 0e514d9c943741a50c6d27574bd6b3ae080077e8 | Yes | No |
-| #362 | 09 child | 2248af0bd9e21f4ff81bcb73f8bc6bde23229a5d | design/input-control-accessibility-workstream-2026-12-31 | 13ac0965ad48c257ed1a676c4f89ee77f14b8725 | Yes | Yes |
-| #363 | 02 | 260e28817105fb4917728f9ed284555c8a5ccd8d | main | a9105ac56e7bd34ec31ed2ae6d885995f8ae402a | Yes | No |
-| #364 | 08 child | 331a4e90246c6d1df98043b29b800277b49122ed | fix/artwork-benchmark-canonical-sha256-2026-12-31 | 38b0d6d92d55bd3c22372ca6d118eee7a032f958 | Yes | Yes |
-| #365 | 03 child | a666d30e1308c302267672d6608bdb1eb97b9c6c | characters/verify-whole-face-topology-connectivity | 12c137e992b3d191328877f864263e95e4354b43 | Yes | No |
+| PR | Stream | Head branch | Exact head SHA | Base branch | Base SHA | Draft | Mergeable |
+|---|---|---|---|---|---|---|---|
+| #342 | 09 | design/input-control-accessibility-workstream-2026-12-31 | eacdaba7fe0e075b6974e242f9e3b0fa36cd2463 | main | 480743c43746d67eb764c2fd192c3560493e3a3c | No | No |
+| #343 | 07 support | design/settings-durable-persistence-recovery-2026-12-31 | 735bdee8a388266ebee9f85b42d61cf02b53d91c | main | 480743c43746d67eb764c2fd192c3560493e3a3c | No | Yes |
+| #344 | 02 support | perf/matchruntime-workload-attribution-plan | d99e836fe4809fba0cfb6be251d9f982f2ad6b3e | main | 480743c43746d67eb764c2fd192c3560493e3a3c | No | Yes |
+| #345 | 01 support | docs/ai-football-domain-review-protocol-2026-12-31 | 46aefe5cd63e0d0376ff2d0adcbaa6db8e885df5 | main | 480743c43746d67eb764c2fd192c3560493e3a3c | No | Yes |
+| #346 | 01 | feat/ai-domain-review-record-validator-2026-12-31 | 0b717dd93bb999e5c9f67ba022457b8ab1cf5ff4 | main | 480743c43746d67eb764c2fd192c3560493e3a3c | No | No |
+| #347 | 02 | workload/match-runtime-neutral-vs-full-commanded | d951b6f22396d15ec9d3b982dc2945165eee8120 | main | 480743c43746d67eb764c2fd192c3560493e3a3c | Yes | Yes |
+| #348 | 03 | characters/verify-whole-face-topology-connectivity | b672f3c089790aa1cc2a33173ff80106b82388f9 | main | 480743c43746d67eb764c2fd192c3560493e3a3c | Yes | No |
+| #349 | 02 | workload/match-runtime-sparse-commanded-fixture | 3f90515d29334db679efcaeb958035a0571d02b2 | workload/match-runtime-neutral-vs-full-commanded | d951b6f22396d15ec9d3b982dc2945165eee8120 | No | Yes |
+| #350 | 02 support | perf/scoped-allocation-attribution-plan | a0fb4fcd16d733894ff9f824f3ccbaf7ee3248dc | main | 3a1ec43a5713a0aeb89dc88f080b89b1239ef7cf | No | No |
+| #355 | 06 | tactical/multi-actor-command-runtime-scenario-2026-12-31 | b2ddbaca51a0afc52646af0e9ac6ee176da55a04 | main | 738082d5103e4ef0d777311893963031fc27c371 | Yes | No |
+| #356 | 04 | cards/72-render-evidence-completeness-gate-2026-12-31 | 531f40f10dc960ec1717a2922b49af0f264d7d76 | main | 738082d5103e4ef0d777311893963031fc27c371 | Yes | No |
+| #357 | 08 | fix/artwork-benchmark-canonical-sha256-2026-12-31 | 38b0d6d92d55bd3c22372ca6d118eee7a032f958 | main | 738082d5103e4ef0d777311893963031fc27c371 | Yes | No |
+| #358 | 05 | integration/portable-adapter-roundtrip-parity-2026-12-31 | 037eda1c6fe9e83dad2ddaca6a2a99cab287df0e | main | 4055c9532ad7da84fa6c77ae142f09b604973700 | Yes | No |
+| #359 | 07 | settings/global-snapshot-scope-isolation-2026-12-31 | 6bbbf68abe0abeb2bac276219de52a578f881c55 | main | 4055c9532ad7da84fa6c77ae142f09b604973700 | Yes | No |
+| #360 | 01 | ai/reject-invalid-observer-identity-candidates-2026-12-31 | 907c225ca7607eeb982bedc95595ec5af0d49317 | main | 4cdcaa8e9d6c37e734c0e78bbcf04a78bc20cc98 | Yes | No |
+| #361 | 04 child | fix/season-card-png-bounded-decompression-2026-12-31 | 7825a6cab9b9eac830ecd441fdafe39ef12596d5 | cards/72-render-evidence-completeness-gate-2026-12-31 | 0e514d9c943741a50c6d27574bd6b3ae080077e8 | Yes | No |
+| #362 | 09 child | fix/input-binding-distinct-chords-2026-12-31 | 2248af0bd9e21f4ff81bcb73f8bc6bde23229a5d | design/input-control-accessibility-workstream-2026-12-31 | 13ac0965ad48c257ed1a676c4f89ee77f14b8725 | Yes | Yes |
+| #363 | 02 | fix/match-runtime-decimal-fixed-step-roundoff-2027-01-01 | 260e28817105fb4917728f9ed284555c8a5ccd8d | main | a9105ac56e7bd34ec31ed2ae6d885995f8ae402a | Yes | No |
+| #364 | 08 child | test/artwork-windows-junction-runtime-cycle22 | 07c4d7e59db2fa9dc3ad7ce2398727421a7246fe | fix/artwork-benchmark-canonical-sha256-2026-12-31 | 38b0d6d92d55bd3c22372ca6d118eee7a032f958 | Yes | Yes |
+| #365 | 03 child | fix/character-topology-candidate-type-cycle22 | a666d30e1308c302267672d6608bdb1eb97b9c6c | characters/verify-whole-face-topology-connectivity | 12c137e992b3d191328877f864263e95e4354b43 | Yes | No |
 
-Exact-head `pull_request` workflow evidence:
+Dependency/base drift:
+- #349 → #347: child base SHA matches parent head.
+- #361 → #356: child base SHA 0e514d9c... remains stale against parent head 531f40f...
+- #362 → #342: child base SHA 13ac0965... remains stale against parent head eacdaba...
+- #365 → #348: child base SHA 12c137e... remains stale against parent head b672f3c...
+- #364 → #357: child base SHA 38b0d6d... matches parent #357 head.
+Do not blindly rebase, force-push or retarget. Current mergeable metadata: #343, #344, #345, #347, #349, #362 and #364.
+
+### Exact-head pull_request CI — Cycle 40
+
 - #342: C++ Simulation Core NOT RUN.
-- #343: Card Seasons Artwork Validation SUCCESS, run 52902238675.
-- #344: Card Seasons Artwork Validation SUCCESS, run 52903602657.
-- #345: Card Seasons Artwork Validation SUCCESS, run 52902530326.
-- #346: Acceptance Utilities and Artwork Validation NOT RUN.
-- #347: C++ Simulation Core SUCCESS 52905518925; Artwork Validation SUCCESS 52905518953.
-- #348: Acceptance Utilities and Artwork Validation NOT RUN.
-- #349: C++ Simulation Core SUCCESS 52942415628; Artwork Validation SUCCESS 52942415626.
-- #350: Card Seasons Artwork Validation SUCCESS 52929088331.
-- #355: C++ Simulation Core SUCCESS 53141607523; Artwork Validation SUCCESS 53141607463.
-- #356: Acceptance Utilities SUCCESS 53156006891 (4/4 jobs); Artwork Validation SUCCESS 53156006723.
-- #357: Card Seasons Artwork Validation SUCCESS 53097471117.
+- #343: Card Seasons Artwork Validation SUCCESS — 52902238675.
+- #344: Card Seasons Artwork Validation SUCCESS — 52903602657.
+- #345: Card Seasons Artwork Validation SUCCESS — 52902530326.
+- #346: Acceptance Utilities / Artwork Validation NOT RUN.
+- #347: C++ Simulation Core SUCCESS — 52905518925; Artwork Validation SUCCESS — 52905518953.
+- #348: Acceptance Utilities / Artwork Validation NOT RUN.
+- #349: C++ Simulation Core SUCCESS — 52942415628; Artwork Validation SUCCESS — 52942415626.
+- #350: Card Seasons Artwork Validation SUCCESS — 52929088331.
+- #355: C++ Simulation Core SUCCESS — 53141607523; Artwork Validation SUCCESS — 53141607463.
+- #356: Acceptance Utilities SUCCESS — 53156006891 (4/4); Artwork Validation SUCCESS — 53156006723.
+- #357: Card Seasons Artwork Validation SUCCESS — 53097471117.
 - #358: C++ Simulation Core NOT RUN.
-- #359: C++ Simulation Core SUCCESS 52935401576; Artwork Validation SUCCESS 52935401561.
-- #360: C++ Simulation Core SUCCESS 53134685805; Artwork Validation SUCCESS 53134685538.
-- #361: Acceptance Utilities SUCCESS 53112413352; Artwork Validation SUCCESS 53112413346.
-- #362: C++ Simulation Core SUCCESS 52976625909; Artwork Validation SUCCESS 52976625887.
-- #363: C++ Simulation Core SUCCESS 53141775948; Artwork Validation SUCCESS 53141775954.
-- #364: Card Seasons Artwork Validation SUCCESS 53099779000 (Windows path-safety and Linux validator jobs).
-- #365: Acceptance Utilities SUCCESS 53141921070; Artwork Validation SUCCESS 53141920852.
+- #359: C++ Simulation Core SUCCESS — 52935401576; Artwork Validation SUCCESS — 52935401561.
+- #360: C++ Simulation Core SUCCESS — 53134685805; Artwork Validation SUCCESS — 53134685538.
+- #361: Acceptance Utilities SUCCESS — 53112413352; Artwork Validation SUCCESS — 53112413346.
+- #362: C++ Simulation Core SUCCESS — 52976625909; Artwork Validation SUCCESS — 52976625887.
+- #363: C++ Simulation Core SUCCESS — 53141775948; Artwork Validation SUCCESS — 53141775954.
+- #364: Card Seasons Artwork Validation SUCCESS — 53164296593, exact head `07c4d7e59db2fa9dc3ad7ce2398727421a7246fe`; Windows job 164631700243 SUCCESS and Linux job 164631700029 SUCCESS.
+- #365: Acceptance Utilities SUCCESS — 53141921070; Artwork Validation SUCCESS — 53141920852.
 
-The missing #342/#346/#348/#358 PR-event workflows remain NOT RUN; push runs are not substituted. For #358, the base and PR branch workflow files both declare pull_request with paths covering its changed C++ source/test files; root cause remains UNKNOWN and requires Actions event/delivery diagnostics not exposed by the current connector. Do not weaken path filters or claim a fix.
+The four exact-head PR-event gaps #342/#346/#348/#358 remain NOT RUN. Do not substitute push-event evidence. For #358, root cause of missing PR-event remains UNKNOWN despite workflow path filters covering the changed files.
 
-Dependency drift: #361 base SHA 0e514d9c... is behind parent #356 head 531f40f...; #362 base SHA 13ac0965... is behind parent #342 head eacdaba...; #365 base SHA 12c137e... is behind parent #348 head b672f3c.... Do not blindly rebase, force-push or retarget. #349 and #364 base SHAs match their parent PR heads. Current mergeable metadata: #343, #344, #345, #347, #349, #362, #364 only.
+### Cycle 40 implementation — Stream 08 / PR #364
 
-### Cycle 39 source review and work disposition
+Finding: the artwork benchmark verifier's non-dir_fd Windows fallback checked path components with lstat/is_junction and then opened the final path by name. An attacker able to replace a checked parent directory between those operations could redirect the final open. Static junction rejection alone did not close that race.
 
-Protocol and current handoff were reread. Refreshed all 20 PRs, exact heads/base SHAs, reviews, inline threads, exact-head PR-event CI, and open issues/comments. Reviewed relevant code/diffs in the AI/perception, simulation benchmark, character topology, Season Card PNG parser, integration adapter, tactical candidate validation, settings snapshot, artwork asset verifier and input binding paths.
+Implementation on branch `test/artwork-windows-junction-runtime-cycle22`:
+- Added native Windows handle-relative component opening via `NtCreateFile` with `OBJECT_ATTRIBUTES.RootDirectory` set to the already-open parent directory handle.
+- Opens components with `FILE_OPEN_REPARSE_POINT`; queries `FileAttributeTagInfo` and rejects reparse points before descending. Enforces directory-vs-regular-file expectations at each component.
+- Opens the final file relative to the last verified directory handle, then transfers the native handle to a binary CRT descriptor for streaming SHA-256 and image decode.
+- Added Windows regression test that opens the trusted parent directory handle, renames the directory, installs a junction at the original pathname pointing to attacker-controlled content, and verifies the opened handle still resolves the original image.
+- Kept real NTFS junction integration coverage. Windows-only fallback fixture is skipped on Windows because native handle-relative traversal replaces that fallback; it remains exercised on fallback platforms.
 
-- Stream 01 — #360's observer/entity identity, team invariants, prediction overflow and self-target protections reviewed. No additional defect substantiated without simulator-originated traces or domain-grounded behavior. #346's duplicate-key review-record validator remains exact-head CI NOT RUN.
-- Stream 02 — #347/#349 benchmark fixture and output checks reviewed; current corpus is neutral, one-player and all-22-commanded diagnostic workloads, not full-match collision/tactical/rules coverage. #363 fixed-step guards reviewed; no new numerical change made without a defined scheduling contract. #344/#350 are methodology/API support, not measured allocation attribution.
-- Stream 03 — #348/#365 topology checks and candidate-type/numeric guards reviewed. No approved anatomy/head/rig references exist; no production topology or likeness claim.
-- Stream 04 — #356/#361 parser uses mmap and bounded IDAT/decompression chunks, with exact-head CI success. Total decoded output still derives from untrusted IHDR dimensions; no independent byte/pixel cap may be invented. Owner decision for render-class/shared cap remains required. No 72 production renders, provenance/rights or blind visual acceptance.
-- Stream 05 — #358 adapter precision and coordinate round-trip tests reviewed. PR-event C++ workflow remains NOT RUN despite paths covered; root cause unknown. No second supported engine adapter or Gate B parity acceptance. UE 5.9 HOLD.
-- Stream 06 — #355 validates context and explicit actor command boundaries; no grounded team policy, role-spacing or adversarial opponent traces. No tactical weights invented.
-- Stream 07 — #359 confirms in-memory scope isolation and snapshot overlay semantics. #343 contract still marks P0 namespace/generation/retention/platform durability/recovery decisions as preconditions to P1 interface implementation; no backend or identity choice invented.
-- Stream 08 — #357/#364 static path, hash, decode and real Windows junction protections reviewed. The non-dir_fd Windows fallback still has a check/open TOCTOU race; pathname-only changes cannot establish race freedom. Native handle-relative traversal and platform test design remain required. No rights-cleared real-player benchmark or independent adjudication.
-- Stream 09 — #342/#362 contextual binding/chord validation reviewed; #362 exact-head C++/Artwork CI succeeds. No new defect substantiated; gesture timing, device/session lifecycle and runtime integration remain outside the proven contract.
+Exact head: `07c4d7e59db2fa9dc3ad7ce2398727421a7246fe`.
+Exact-head pull_request run `53164296593`: SUCCESS. Windows Server 2025 / Python 3.12 path-safety job `164631700243`: SUCCESS, 21 tests run, 19 passed and 2 platform-inapplicable skipped; real junction rejection and parent-directory replacement race test both PASSED. Linux artwork-validator job `164631700029`: SUCCESS.
+An intermediate head failed because a fallback-only test was still invoked on Windows after native traversal became active; the test was correctly scoped to fallback platforms and the final exact-head run is green. Failed run `53164162958` is not counted as pass.
+PR #364 remains OPEN, DRAFT, unreviewed, unmerged. It is mergeable against parent #357's exact head, but must not merge without independent review and parent/integration policy. This validates the tested Windows path only; it does not establish artwork rights, player identity, visual quality, human adjudication or product acceptance. Evidence comments posted to PR #364 and issue #354 (IDs 8285278947, 8285279709).
 
-**No source code changed in Cycle 39.** This cycle reconciled live state and verified current blockers; it is not implementation progress. No tests were run locally; CI statements above are GitHub exact-head workflow results only. No PR was reviewed independently, merged or product-accepted.
+### Cycle 40 review by all nine workstreams
+
+- 01 AI & Difficulty: refreshed #345/#346/#360 and exact-head CI. #360 identity/team/self-belief and prediction-overflow guards remain as previously reviewed. No new simulator-grounded football defect established; #346 PR-event CI NOT RUN. No numeric AI scan/perception or difficulty constants invented.
+- 02 Simulation & Performance: refreshed #344/#347/#349/#350/#363 and exact-head CI. Benchmark evidence still does not represent a fully instrumented full-match collision/tactical/rules workload. Fixed-step roundoff guards on #363 pass CI; no additional tolerance or performance claims made.
+- 03 Character: refreshed #348/#365 and exact-head CI. Candidate topology checks remain candidate-level only; approved anatomy/head/rig references remain absent. No production topology/likeness claim.
+- 04 Season Card: refreshed #356/#361 and exact-head CI. PNG parser resource hardening remains green; shared decoded-output limit and real 72-image rights-cleared evidence remain unresolved. No guessed cap.
+- 05 Integration: refreshed #358 and exact-head CI. PR-event C++ run remains NOT RUN even though workflow path filters cover changed files; root cause UNKNOWN. No fabricated second-engine parity or Gate B acceptance; UE 5.9 HOLD.
+- 06 Tactical: refreshed #355 and exact-head CI. Entity-target, command-boundary and multi-actor tests are green, but no team policy, role-spacing ground truth or adversarial opponent traces. No tactical weights invented.
+- 07 Experience/Persistence: refreshed #343/#359 and exact-head CI. Snapshot overlay and scope-isolation semantics reviewed; durable storage P0 namespace/generation/retention/platform/recovery choices remain preconditions. No database/backend/identity selection.
+- 08 Artwork: #357/#364 reviewed. Implemented Windows handle-relative traversal and parent-replacement race regression as above. No real-player benchmark with rights or dual independent adjudication.
+- 09 Input: refreshed #342/#362 and exact-head CI. Distinct-chord validator remains green; device/session lifecycle, gesture timing and runtime integration semantics remain unresolved.
+
+No source changes outside Stream 08 this cycle: other reviewed paths had no new evidence-backed defect or depended on unprovided domain/policy/production evidence. This is not a claim that all nine workstreams are complete.
 
 ### Owner decisions and invariant gates
 
-Owner Authorization A–I remains active. Do not re-queue approved directions. Still unresolved without further evidence/explicit value selection: AI scan/perception constants and difficulty presets; OVR weights and AUD-002 G02/G10 gates; physics-model winner; representative full-match and allocation evidence; decoded-output render limits; P0 persistence namespace/generation/retention/platform guarantees/recovery decisions; tactical weights and policy ground truth; input timing/device/session semantics; image rights and production references. UE 5.9 remains HOLD; Career Mode remains DEFERRED. AUD-002 Option 2 remains: Sheet 27 sole authoritative measurement-definition source; Sheet 36 non-authoritative duplicate; controlled V2.3 workbook unchanged; G10/OVR locked.
+Owner Authorization A–I remains active. Still unresolved without evidence/explicit value selection: AI scan/perception constants and difficulty presets; OVR weights and AUD-002 G02/G10 gates; physics-model winner; representative full-match/allocation evidence; decoded-output render limits; P0 persistence namespace/generation/retention/platform guarantees/recovery decisions; tactical weights and policy ground truth; input timing/device/session semantics; image rights and production references. UE 5.9 remains HOLD; Career Mode remains DEFERRED. AUD-002 Option 2 remains: Sheet 27 sole authoritative measurement-definition source; Sheet 36 non-authoritative duplicate; controlled V2.3 workbook unchanged; G10/OVR locked.
 
 ### Nine-workstream progress — unchanged
 
-01 AI 45%; 02 Simulation 55%; 03 Character 28%; 04 Season Card 32%; 05 Integration 20%; 06 Tactical 55%; 07 Experience 48%; 08 Artwork 43%; 09 Input 32%. Portfolio mean 40%. No product acceptance milestone occurred; no percentage increased.
+01 AI 45%; 02 Simulation 55%; 03 Character 28%; 04 Season Card 32%; 05 Integration 20%; 06 Tactical 55%; 07 Experience 48%; 08 Artwork 43%; 09 Input 32%. Portfolio mean 40%. Stream 08 code/CI improvement is not a product acceptance milestone; no percentage increased.
 
-### Cycle 40 next actions
+### Cycle 41 next actions
 
-1. 01: obtain simulator-originated paired AI-AI/Human-AI traces and independent football-domain adjudication; keep #346's missing PR-event CI separate from push evidence.
-2. 02: implement output-derived representative workloads and scoped allocation instrumentation only after fixture/measurement contracts are evidenced; do not claim full-match performance.
-3. 03: keep candidate HOLD; obtain approved anatomy/head/rig references before production topology.
-4. 04: request explicit render-class/shared decoded-byte limit decision; continue only parser improvements independent of that limit; secure 72 genuine PNGs with provenance/rights and blind visual review.
-5. 05: obtain Actions event/delivery diagnostics for #358/#342; close Gate B with executable cross-adapter parity and negative fixtures; UE 5.9 HOLD.
-6. 06: obtain role/spacing policy and adversarial opponent traces; add deterministic explainable scenario coverage without guessed weights.
-7. 07: obtain P0 decisions in #343 before P1 portable repository/store/migration interfaces; keep storage backend and identity unresolved.
-8. 08: design and validate Windows handle-relative traversal against concurrent replacement; do not overclaim static junction tests; obtain rights-cleared benchmark and two independent adjudicators.
-9. 09: define device/session/gesture semantics and then implement integration; preserve the current device-neutral binding validator.
+1. 01: obtain simulator-originated paired AI-AI/Human-AI traces and independent football-domain adjudication; separately restore exact-head PR-event CI for #346.
+2. 02: add output-derived representative workload generation and scoped allocation instrumentation only when fixture/measurement contracts are grounded; keep full-match performance claims blocked.
+3. 03: obtain approved anatomy/head/rig references before production topology work; keep candidate validator scope explicit.
+4. 04: secure explicit render-class/shared decoded-byte limit decision and 72 genuine PNGs with provenance/rights and blind visual review; continue only limit-independent parser hardening.
+5. 05: obtain Actions event/delivery diagnostics for #342/#358; close Gate B with executable cross-adapter parity and negative fixtures; UE 5.9 HOLD.
+6. 06: obtain role/spacing policy and adversarial opponent traces; expand deterministic scenario coverage without guessed weights.
+7. 07: resolve P0 decisions in #343 before P1 portable persistence interfaces; do not select backend or identity format.
+8. 08: obtain rights-cleared benchmark assets and independent adjudication; request independent code review of #364 and reconcile parent #357 before integration.
+9. 09: define device/session/gesture semantics before runtime integration; preserve device-neutral chord validation.
 10. Reconcile stale child bases #361/#362/#365 only after exact shared-file diff review; no force-push.
-11. Request independent reviews once reviewable heads and reviewer availability are established; no self-merge.
-12. Refresh all nine workstreams and exact-head CI again before the next implementation decision.
+11. Request independent reviews when reviewer availability is established; no self-merge.
+12. Refresh all nine workstreams, all PRs/issues and exact-head CI again before the next implementation decision.
 
 ## HISTORICAL SNAPSHOT — CYCLE 37
 
