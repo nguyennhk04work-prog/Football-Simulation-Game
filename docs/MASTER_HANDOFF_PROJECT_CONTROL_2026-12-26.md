@@ -20,7 +20,7 @@ All 20 PR metadata records were refreshed. All 20 review submissions and inline 
 | Stream | PR | Branch | Current head SHA | Base | Mergeable |
 |---|---:|---|---|---|---|
 | 01 AI | #346 | feat/ai-domain-review-record-validator-2026-12-31 | 57ac267ca0605cc16b1bf3e34193cec980d94e91 | main | No |
-| 01 AI | #360 | ai/reject-invalid-observer-identities-and-self-target-beliefs | 907c225ca7607eeb982bedc95595ec5af0d49317 | main | No |
+| 01 AI | #360 | ai/reject-invalid-observer-identity-candidates-2026-12-31 | 907c225ca7607eeb982bedc95595ec5af0d49317 | main | No |
 | 02 Simulation | #347 | workload/match-runtime-neutral-vs-full-commanded | d951b6f22396d15ec9d3b982dc2945165eee8120 | main | No |
 | 02 Simulation | #349 | workload/match-runtime-sparse-commanded-fixture | 3f90515d29334db679efcaeb958035a0571d02b2 | #347 | Yes |
 | 02 Simulation | #363 | fix/match-runtime-decimal-fixed-step-roundoff-2027-01-01 | 629f2b2e4e07bad8179d119d4a4560b937d1b415 | main | No |
