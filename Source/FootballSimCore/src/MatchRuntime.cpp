@@ -164,9 +164,17 @@ MatchAdvanceResult advanceMatch(
 
     MatchAdvanceResult result{};
     result.state = initialState;
-    result.state.accumulatedSeconds += elapsedSeconds;
+    const long double requestedAccumulator =
+        static_cast<long double>(initialState.accumulatedSeconds) +
+        static_cast<long double>(elapsedSeconds);
+    result.state.accumulatedSeconds = static_cast<double>(requestedAccumulator);
     if (!std::isfinite(result.state.accumulatedSeconds)) {
         throw std::overflow_error("match time accumulator overflowed");
+    }
+    if (elapsedSeconds > 0.0 &&
+        result.state.accumulatedSeconds == initialState.accumulatedSeconds &&
+        requestedAccumulator > static_cast<long double>(initialState.accumulatedSeconds)) {
+        throw std::overflow_error("elapsed time is below the accumulator's representable precision");
     }
 
     // Allocate the per-player scratch storage once per advanceMatch call, not
@@ -199,6 +207,11 @@ MatchAdvanceResult advanceMatch(
         fixedStep;
     while (remainingSeconds + stepTolerance >= fixedStep &&
            result.substepsExecuted < config.maxSubstepsPerAdvance) {
+        const long double nextRemainder = remainingSeconds - fixedStep;
+        if (remainingSeconds >= fixedStep &&
+            static_cast<double>(nextRemainder) == static_cast<double>(remainingSeconds)) {
+            throw std::overflow_error("match accumulator cannot represent a fixed-step subtraction");
+        }
         proposedMotion.clear();
         worldPlayers.clear();
         controlPlayers.clear();
