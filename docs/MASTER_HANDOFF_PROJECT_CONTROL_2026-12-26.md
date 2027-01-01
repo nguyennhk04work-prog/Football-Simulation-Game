@@ -47,13 +47,13 @@ All run lookups below used the exact head SHA in section B. Missing workflow run
 
 | PR | Exact-head pull_request result |
 |---|---|
-| #342 | No C++/Acceptance run returned — NOT RUN |
+| #342 | No C++/Acceptance pull_request run — NOT RUN; Artwork push runs 52934160955 and 52975689021 SUCCESS (not C++/Acceptance) |
 | #343 | Artwork Validation run 52902238675 SUCCESS (design-only) |
 | #344 | Artwork Validation run 52903602657 SUCCESS (design-only) |
 | #345 | Artwork Validation run 52902530326 SUCCESS (design-only) |
-| #346 | No Acceptance run returned — NOT RUN; Artwork run 53089335022 SUCCESS is historical/current exact-head per PR body |
+| #346 | No Acceptance pull_request run — NOT RUN; Artwork push 53089335022 SUCCESS (not Acceptance) |
 | #347 | C++ Simulation Core 52905518925 SUCCESS; Artwork 52905518953 SUCCESS |
-| #348 | No Acceptance run returned — NOT RUN; Artwork 53089358352 SUCCESS |
+| #348 | No Acceptance pull_request run — NOT RUN; Artwork push 53089358352 SUCCESS (not Acceptance) |
 | #349 | C++ Simulation Core 52942415628 SUCCESS; Artwork 52942415626 SUCCESS |
 | #350 | Artwork Validation 52929088331 SUCCESS (design-only) |
 | #355 | C++ Simulation Core 53097537017 SUCCESS; Artwork 53097537045 SUCCESS |
