@@ -172,8 +172,9 @@ MatchAdvanceResult advanceMatch(
         throw std::overflow_error("match time accumulator overflowed");
     }
     if (elapsedSeconds > 0.0 &&
-        result.state.accumulatedSeconds == initialState.accumulatedSeconds &&
-        requestedAccumulator > static_cast<long double>(initialState.accumulatedSeconds)) {
+        result.state.accumulatedSeconds == initialState.accumulatedSeconds) {
+        // MSVC treats long double as double, so detect the lost addition from
+        // the stored value rather than relying on wider intermediate precision.
         throw std::overflow_error("elapsed time is below the accumulator's representable precision");
     }
 
