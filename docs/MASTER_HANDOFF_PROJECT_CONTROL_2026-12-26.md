@@ -2,7 +2,7 @@
 
 ## CURRENT AUTHORITATIVE PROJECT STATE — 2027-01-01 — CYCLE 22
 
-Protocol reread in full at session start: `docs/PROJECT_WORKING_PROTOCOL_9_WORKSTREAMS.md`, blob `d853a6bf027024258ccb613637c8abec121809f3`. Previous authoritative Handoff blob: `cb7b0afbd5788e7d18c77234f3cf0314046e5a8a`. Main head before this Cycle 22 Handoff update: `f2c1fc923510358fd6c403bde0479adc4de7f30f`. Refreshed live metadata, changed files, review submissions, inline review threads and pull_request/push workflow runs for all 18 pre-existing PRs. Refreshed PR #364, acceptance issue search and issue #354 comments. GitHub is authoritative.
+Protocol reread in full at session start: `docs/PROJECT_WORKING_PROTOCOL_9_WORKSTREAMS.md`, blob `d853a6bf027024258ccb613637c8abec121809f3`. Previous authoritative Handoff blob: `cb7b0afbd5788e7d18c77234f3cf0314046e5a8a`. Main head before the Cycle 22 Handoff updates: `f2c1fc923510358fd6c403bde0479adc4de7f30f`. Refreshed live metadata, changed files, review submissions, inline review threads and pull_request/push workflow runs for all 18 pre-existing PRs. Added and refreshed stacked PRs #364 and #365, acceptance issue search and issue #354/#348 comments. GitHub is authoritative.
 
 ### A. Governance and invariants
 - UE 5.9 remains HOLD; Career Mode remains DEFERRED.
@@ -14,7 +14,7 @@ Protocol reread in full at session start: `docs/PROJECT_WORKING_PROTOCOL_9_WORKS
 - Portfolio percentages measure product acceptance, not activity, PR count, tests or code volume.
 
 ### B. Live PR register
-All 19 PRs are OPEN and UNMERGED. Mergeability is current GitHub metadata, not approval.
+All 20 PRs are OPEN and UNMERGED. Mergeability is current GitHub metadata, not approval.
 
 | Stream | PR | Branch | Head SHA | Base branch | Base SHA | Draft | Mergeable | Exact-head pull_request CI |
 |---|---:|---|---|---|---|---|---|---|
@@ -24,6 +24,7 @@ All 19 PRs are OPEN and UNMERGED. Mergeability is current GitHub metadata, not a
 | 02 Simulation | #349 | workload/match-runtime-sparse-commanded-fixture | `3f90515d29334db679efcaeb958035a0571d02b2` | #347 branch | `d951b6f22396d15ec9d3b982dc2945165eee8120` | No | Yes | C++ 52942415628 PASS; Artwork 52942415626 PASS |
 | 02 Simulation | #363 | fix/match-runtime-decimal-fixed-step-roundoff-2027-01-01 | `83c9e3929d2e77b1553f59f446584f50be8cf977` | main | `a9105ac56e7bd34ec31ed2ae6d885995f8ae402a` | Yes | Yes | C++ 53097909410 PASS (GCC/Clang/MSVC, 39/39 each); Artwork 53097909436 PASS |
 | 03 Character | #348 | characters/verify-whole-face-topology-connectivity | `12c137e992b3d191328877f864263e95e4354b43` | main | `480743c43746d67eb764c2fd192c3560493e3a3c` | Yes | No | Acceptance/topology CI NOT RUN |
+| 03 Character | #365 | fix/character-topology-candidate-type-cycle22 | `7a743d3d10cab56a611fd946b7ac75b5838b0468` | #348 branch | `12c137e992b3d191328877f864263e95e4354b43` | Yes | Yes | Artwork push 53100065609 PASS; Acceptance/topology NOT RUN |
 | 04 Season Card | #356 | cards/72-render-evidence-completeness-gate-2026-12-31 | `0e514d9c943741a50c6d27574bd6b3ae080077e8` | main | `738082d5103e4ef0d777311893963031fc27c371` | Yes | Yes | Acceptance 53089367336 PASS (4/4); Artwork 53089367341 PASS |
 | 04 Season Card | #361 | fix/season-card-png-bounded-decompression-2026-12-31 | `5854b5263356d779235b1b5c59e36773af439244` | #356 branch | `0e514d9c943741a50c6d27574bd6b3ae080077e8` | Yes | Yes | Acceptance 53089453620 PASS (4/4); Artwork 53089453576 PASS |
 | 05 Integration | #358 | integration/portable-adapter-roundtrip-parity-2026-12-31 | `23b4653f6da13cb0d5005d1db4229d5437bc5815` | main | `4055c9532ad7da84fa6c77ae142f09b604973700` | Yes | No | C++/Gate B NOT RUN |
@@ -40,13 +41,14 @@ All 19 PRs are OPEN and UNMERGED. Mergeability is current GitHub metadata, not a
 
 Exact-head push workflow refresh for the 18 existing PRs: Artwork push runs PASS on the listed heads, except #343 where no push run was returned; #342 had runs 52975689021 and 52934160955 PASS; #357 had runs 53099481085 and 53097464800 PASS. Other recorded push PASS runs: #344 52903595455, #345 52902524035, #346 53089335022, #347 52917171049, #348 53089358352, #349 52942409199, #350 52929080239, #355 53097531728, #356 53089363084, #358 52957181105, #359 52935395389, #360 52950563806, #361 53089448496, #362 52976621365, #363 53097904381. These Artwork checks do not substitute for C++ or Acceptance workflows.
 
-Dependencies: #349 → #347; #361 → #356; #362 → #342; #364 → #357. All 19 PRs have zero review submissions and zero inline review threads; no reviewers requested. No merge and no product acceptance milestone.
+Dependencies: #349 → #347; #361 → #356; #362 → #342; #364 → #357; #365 → #348. All 20 PRs have zero review submissions and zero inline review threads; no reviewers requested. No merge and no product acceptance milestone.
 
 ### C. Open acceptance issues
 - #351 — 72 real Season Card PNGs, provenance/rights, blind visual review; approved width/height or decoded-byte ceiling remains an owner decision. Do not derive an arbitrary ceiling from DOC-100 proposed dimensions.
 - #352 — Gate B portable adapter parity/negative fixtures; second supported adapter absent; #358 C++ PR workflow NOT RUN. Cycle 21 comment 8274623486.
 - #353 — multi-player tactical coordination, spacing/recovery invariants and opponent response; #355 exact-head C++/Artwork PASS but product behavior remains unaccepted. Cycle 21 comment 8274623979.
 - #354 — rights-cleared real-player benchmark and dual-review adjudication. #357 exact-head Artwork CI PASS; #364 now adds actual Windows junction integration evidence. Cycle 22 comments 8274762009 and 8274774784 record the Windows results and correction that 19 tests passed / one skipped. Issue remains OPEN.
+- Character validator follow-up is tracked in PR #365; PR conversation comment 8274804680 records the missing/unknown candidate-type finding and exact-head CI. No separate character acceptance issue was found in the open-issue search.
 All four issues remain OPEN.
 
 ### D. Nine-workstream findings and progress
@@ -54,7 +56,7 @@ All four issues remain OPEN.
 |---|---:|---|
 | 01 AI & Difficulty | 45% | #346 review record checks role/qualification/date but has no stable reviewer identity/independence proof; this requires owner/privacy decision. #360 rejects invalid actor/belief identity, invalid teams and duplicate entity IDs. No simulator-originated paired AI-AI/Human-AI traces or qualified football adjudication. |
 | 02 Simulation Core & Performance | 55% | #363 fixes decimal fixed-step accumulator drift. #347/#349 remain diagnostic single-step workloads, not full-match benchmarks. Player-player collision, rules orchestration, tactical integration and representative allocation evidence remain absent. |
-| 03 Character Visual Production | 28% | #348 validates disconnected multi-region topology and malformed geometry; candidate remains HOLD_FOR_EVIDENCE. No approved connected-head/anatomy/rig reference or deformation evidence. Acceptance/topology workflow NOT RUN on current head. |
+| 03 Character Visual Production | 28% | #348 validates disconnected multi-region topology and malformed geometry; #365 now rejects missing/unknown candidate_type values. Candidate remains HOLD_FOR_EVIDENCE. No approved connected-head/anatomy/rig reference or deformation evidence. Acceptance/topology workflow NOT RUN on current head. |
 | 04 Season Card Design | 32% | #356/#361 acceptance validators PASS, but no 72 production renders/provenance/rights/blind review. #361 streaming decompression rejects output beyond IHDR-declared dimensions but total allowed output still depends on untrusted IHDR; independent render-profile cap awaits owner decision. |
 | 05 Project Integration | 20% | #358 coordinate/velocity/heading round-trip and decimal fixed-step precision coverage. No second supported adapter; C++ PR CI and Gate B parity NOT RUN. UE 5.9 HOLD. |
 | 06 Tactical System Design | 55% | #355 checks team ID, intent enum, entity targets and explicitly selected actor execution. Exact-head C++ + Artwork PASS. Does not establish coordinated team policy, spacing/recovery or adversarial opponent response. |
@@ -66,17 +68,18 @@ Portfolio mean: 40%. All nine workstream percentages unchanged because no produc
 
 ### E. Cycle 22 actual implementation and verification
 - Created stacked PR #364, branch `test/artwork-windows-junction-runtime-cycle22`, based on #357 branch. Current head `331a4e90246c6d1df98043b29b800277b49122ed`. Two files changed: `.github/workflows/card-seasons-artwork.yml` and `tools/card_seasons/tests/test_verify_artwork_benchmark_assets.py`.
+- Created stacked PR #365, branch `fix/character-topology-candidate-type-cycle22`, based on #348 branch. Current head `7a743d3d10cab56a611fd946b7ac75b5838b0468`. Two files changed: `Design/Characters/facial_loop_topology_candidate.py` and `Design/Characters/test_facial_loop_topology_candidate.py`. Validator now requires explicit `disconnected_facial_loop_topology_study` candidate_type and rejects missing/unknown values. Exact-head Artwork push run 53100065609 SUCCESS; `artwork-validator` job SUCCESS including procedural face candidate tests. No exact-head pull_request Acceptance/topology run returned; NOT RUN. Candidate remains disconnected/HOLD_FOR_EVIDENCE.
 - Added Windows-only integration test creating an actual NTFS junction via `mklink /J`, asserts `Path.is_junction()`, and verifies fallback asset traversal rejects the junction.
 - Added Windows Server 2025 / Python 3.12 job. Exact-head PR run 53099779000 SUCCESS; both `artwork-windows-path-safety` and `artwork-validator` jobs SUCCESS. Exact-head push run 53099773918 SUCCESS; both jobs SUCCESS. Windows log: 20 tests, 19 PASS, one skip for descriptor-relative test not applicable on Windows; real junction test PASS.
 - Earlier PR #364 iterations failed due to missing module search path and cmd.exe argument quoting. Both issues were fixed; only current exact-head PASS is acceptance evidence.
 - PR #364 remains draft/open/unmerged, mergeable true; no review submission or inline review thread. This is security/CI verification progress, not full artwork product acceptance.
-- No new implementation commit in other streams: review found no safe independent product change without inventing owner-controlled policies, real production references/assets, supported adapter or subsystem APIs.
+- No new implementation commit in streams 01, 02, 04, 05, 06, 07 or 09: review found no safe independent product change without inventing owner-controlled policies, real production references/assets, supported adapter or subsystem APIs.
 - No local repository build/test was run. All verification evidence is GitHub Actions exact-head.
 
 ### F. Reviewed but not changed — rationale per stream
 - **01 AI:** stable reviewer identity/independence scheme needs owner/privacy decision; no genuine simulator traces or qualified adjudication. Do not fabricate reviewers.
 - **02 Simulation:** no production player collision/rules/tactical orchestration API and no representative allocation profiles. Do not call diagnostic microbenchmarks full-match performance.
-- **03 Character:** no approved connected anatomy/rig reference or deformation criteria. Validator hardening cannot create accepted production mesh.
+- **03 Character:** candidate-type schema gap is fixed in #365 and exact-head Artwork validator CI passed. No approved connected anatomy/rig reference or deformation criteria; validator hardening cannot create accepted production mesh.
 - **04 Season Card:** no approved render-class width/height or decoded-byte ceiling; no 72 real assets/provenance/rights/blind review. Do not silently promote proposed DOC-100 dimensions to security limits.
 - **05 Integration:** no second supported adapter; UE 5.9 remains HOLD. No Gate B parity run.
 - **06 Tactical:** boundary validation verified; coordinated team policy, spacing/recovery and opponent-response semantics need approved behavior contract.
