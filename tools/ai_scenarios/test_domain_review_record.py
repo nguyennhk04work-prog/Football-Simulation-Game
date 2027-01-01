@@ -13,7 +13,7 @@ def valid_record():
         "scenario_id": "build_up_001",
         "fixture_revision": "sha256:fixture",
         "seed": 7,
-        "code_commit": "abc123",
+        "code_commit": "a" * 40,
         "profile_revision": "level4-fixture-v1",
         "difficulty_level": 4,
         "control_mode": "autonomous_ai_vs_ai",
@@ -45,6 +45,16 @@ class DomainReviewRecordTests(unittest.TestCase):
         self.assertEqual(report["dimension_count"], 9)
         self.assertIsNone(report["quality_score"])
         self.assertEqual(report["disposition_counts"]["Good"], 9)
+
+    def test_requires_full_canonical_git_commit_sha(self):
+        for invalid in ("abc123", "g" * 40, "A" * 40, "a" * 64):
+            with self.subTest(code_commit=invalid):
+                record = valid_record()
+                record["code_commit"] = invalid
+                self.assertTrue(any(
+                    "code_commit must be a full 40-character lowercase Git commit SHA" in error
+                    for error in validate_review(record)
+                ))
 
     def test_requires_all_nine_dimensions(self):
         record = valid_record()
