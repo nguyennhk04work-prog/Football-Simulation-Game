@@ -20,7 +20,7 @@ All 18 PRs are OPEN and UNMERGED. Mergeability is the latest GitHub metadata sna
 | 01 AI | #360 | ai/reject-invalid-observer-identity-candidates-2026-12-31 | `346c331a2786da4f42146a61cf636d2efa0bfa67` | main / `4cdcaa8e9d6c37e734c0e78bbcf04a78bc20cc98` | 6 / 35 | Yes | Yes | C++ 52950572432 PASS (GCC/Clang/MSVC); Artwork 52950572412 PASS |
 | 02 Simulation | #347 | workload/match-runtime-neutral-vs-full-commanded | `d951b6f22396d15ec9d3b982dc2945165eee8120` | main / `480743c43746d67eb764c2fd192c3560493e3a3c` | 2 / 57 | Yes | Yes | C++ 52905518925 PASS; Artwork 52905518953 PASS |
 | 02 Simulation | #349 | workload/match-runtime-sparse-commanded-fixture | `3f90515d29334db679efcaeb958035a0571d02b2` | #347 / `d951b6f22396d15ec9d3b982dc2945165eee8120` | 10 / 57 | Yes | No | C++ 52942415628 PASS; Artwork 52942415626 PASS |
-| 02 Simulation | #363 | fix/match-runtime-decimal-fixed-step-roundoff-2027-01-01 | `83c9e3929d2e77b1553f59f446584f50be8cf977` | main / `a9105ac56e7bd34ec31ed2ae6d885995f8ae402a` | 2 / 0 | Yes | Yes | C++ 53097909410: GCC/Clang PASS, MSVC IN PROGRESS; Artwork pull_request 53097909436 PASS; Artwork push 53097904381 PASS |
+| 02 Simulation | #363 | fix/match-runtime-decimal-fixed-step-roundoff-2027-01-01 | `83c9e3929d2e77b1553f59f446584f50be8cf977` | main / `a9105ac56e7bd34ec31ed2ae6d885995f8ae402a` | 2 / 0 | Yes | Yes | C++ 53097909410 PASS (GCC/Clang/MSVC, 39/39 CTest each); Artwork pull_request 53097909436 PASS; Artwork push 53097904381 PASS |
 | 03 Character | #348 | characters/verify-whole-face-topology-connectivity | `12c137e992b3d191328877f864263e95e4354b43` | main / `480743c43746d67eb764c2fd192c3560493e3a3c` | 21 / 57 | No | Yes | Artwork push 53089358352 PASS; Acceptance NOT RUN |
 | 04 Season Card | #356 | cards/72-render-evidence-completeness-gate-2026-12-31 | `0e514d9c943741a50c6d27574bd6b3ae080077e8` | main / `738082d5103e4ef0d777311893963031fc27c371` | 27 / 50 | Yes | Yes | Acceptance 53089367336 PASS (4/4); Artwork PR 53089367341 PASS; push 53089363084 PASS |
 | 04 Season Card | #361 | fix/season-card-png-bounded-decompression-2026-12-31 | `5854b5263356d779235b1b5c59e36773af439244` | #356 / `0e514d9c943741a50c6d27574bd6b3ae080077e8` | 28 / 50 | Yes | Yes | Acceptance 53089453620 PASS (4/4); Artwork PR 53089453576 PASS; push 53089448496 PASS |
@@ -60,7 +60,7 @@ All 18 PRs are OPEN and UNMERGED. Mergeability is the latest GitHub metadata sna
    - Implementation commit `a57f87b9566c239ce5b38315fc93ecb5a34f3711`; current head `83c9e3929d2e77b1553f59f446584f50be8cf977`.
    - Uses extended intermediate precision and a tolerance of four double ULPs of the fixed step; clamps only roundoff-sized negative remainder and preserves max-substep backlog.
    - Tests cover 0.3 seconds / 0.1-second step and capped two-step backlog followed by later drain.
-   - Exact-head C++ run `53097909410`: GCC and Clang SUCCESS; MSVC still IN PROGRESS at this Handoff snapshot. Exact-head Artwork pull_request `53097909436` PASS; Artwork push `53097904381` PASS.
+   - Exact-head C++ run `53097909410`: SUCCESS on GCC, Clang and MSVC; each compiler job passed 39/39 CTest cases. Exact-head Artwork pull_request `53097909436` PASS; Artwork push `53097904381` PASS.
 2. **Workstream 06 — tactical coordination input validation**
    - PR #355 current head `ece71a29fe760472a1020d27beb6b359d7e4829b`.
    - Rejects team IDs outside 0/1, unknown FootballIntentType enum values, missing Press/Cover target IDs and self-target Press/Cover assignments.
@@ -123,7 +123,7 @@ Percentages remain unchanged because Cycle 20 improved runtime correctness, tact
 ### Cycle 20 — live reconciliation record
 - Protocol blob `d853a6bf027024258ccb613637c8abec121809f3`; source Handoff blob `ca0b7ba73cf148874b2ab2751cbf2c119a0506ea`; main comparison base `a9105ac56e7bd34ec31ed2ae6d885995f8ae402a`.
 - 18 PRs OPEN/UNMERGED; 0 review submissions and 0 inline review threads; no requested reviewers.
-- #355 exact-head C++ and Artwork PASS; #357 exact-head Artwork PASS with 154 tests; #363 exact-head GCC/Clang PASS, MSVC pending at snapshot, Artwork PR/push PASS.
+- #355 exact-head C++ and Artwork PASS; #357 exact-head Artwork PASS with 154 tests; #363 exact-head C++ PASS on GCC/Clang/MSVC (39/39 CTest each), Artwork PR/push PASS.
 - Issues #351–#354 remain OPEN. New Cycle 20 issue comments: #351 `8274384671`; #354 `8274397048`; #353 `8274411498` and `8274456179`.
 - No self-merge. UE 5.9 HOLD and Career Mode DEFERRED.
 
