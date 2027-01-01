@@ -369,6 +369,29 @@ class RenderEvidenceMatrixTests(unittest.TestCase):
         self.assertTrue(requested_limits)
         self.assertTrue(all(0 < limit <= 64 * 1024 for limit in requested_limits))
 
+    def test_mmap_value_error_is_reported_as_unreadable_evidence(self):
+        data = build()
+        with tempfile.TemporaryDirectory() as temporary:
+            root = Path(temporary)
+            raster = root / "render.png"
+            raster.write_bytes(make_png())
+            item = data["families"][0]["evidence"][0]
+            item.update({
+                "status": "REVIEWED",
+                "render_path": raster.name,
+                "sha256": hashlib.sha256(raster.read_bytes()).hexdigest(),
+                "reviewer_disposition": "PASS",
+            })
+            with patch(
+                "build_render_evidence_matrix.mmap.mmap",
+                side_effect=ValueError("cannot mmap an empty or concurrently truncated file"),
+            ):
+                errors = validate(data, root)
+
+        self.assertTrue(any(
+            "referenced raster evidence cannot be read" in error for error in errors
+        ))
+
     def test_reviewed_rejects_invalid_compressed_image_stream(self):
         data = build()
         with tempfile.TemporaryDirectory() as temporary:
