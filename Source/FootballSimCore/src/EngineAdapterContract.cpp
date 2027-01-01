@@ -134,6 +134,11 @@ FixedStepFramePlan planFixedStepFrame(
     if (!std::isfinite(backlog)) {
         throw std::overflow_error("fixed-step frame backlog overflowed");
     }
+    if (renderDeltaSeconds > 0.0 && backlog == accumulatedSeconds) {
+        // A positive render delta can disappear when the retained backlog is
+        // too large for double to represent that increment.
+        throw std::overflow_error("render delta is below the backlog's representable precision");
+    }
 
     FixedStepFramePlan plan{};
     // Repeated binary floating-point subtraction can leave a remainder a few
@@ -147,7 +152,15 @@ FixedStepFramePlan planFixedStepFrame(
         fixedStep;
     while (remaining + stepTolerance >= fixedStep &&
            plan.substepsToExecute < maxSubsteps) {
-        remaining -= fixedStep;
+        const long double nextRemaining = remaining - fixedStep;
+        if (remaining >= fixedStep &&
+            static_cast<double>(nextRemaining) == static_cast<double>(remaining)) {
+            // The presentation contract retains backlog as double. If a
+            // fixed-step subtraction cannot change that stored value, claiming
+            // a substep would replay the same backlog on the next frame.
+            throw std::overflow_error("fixed-step frame backlog cannot represent a fixed-step subtraction");
+        }
+        remaining = nextRemaining;
         if (remaining < 0.0L) {
             if (remaining >= -stepTolerance) {
                 remaining = 0.0L;
