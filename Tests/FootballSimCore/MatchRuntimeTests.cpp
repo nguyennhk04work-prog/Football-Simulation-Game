@@ -204,6 +204,20 @@ void testRuntimeAcquiresPossessionAndEmitsFirstTouchEvent() {
          "first touch adjusts ball velocity to the receiving player");
 }
 
+void testAccumulatorRejectsUnrepresentableElapsedTimeAndStepDrain() {
+    MatchRuntimeConfig config{};
+    config.fixedStepSeconds = 0.1;
+    config.maxSubstepsPerAdvance = 1U;
+    config.gravityAcceleration = 0.0;
+
+    MatchState state = makeState();
+    state.accumulatedSeconds = 1.0e16;
+    throws([&] { (void)advanceMatch(state, 0.1, {}, config); },
+           "runtime rejects elapsed time that would be rounded away by the accumulator");
+    throws([&] { (void)advanceMatch(state, 0.0, {}, config); },
+           "runtime rejects a fixed-step drain that cannot change the stored accumulator");
+}
+
 void testMaxContactIterationCountCannotOverflowTrajectoryReserve() {
     MatchRuntimeConfig config{};
     config.maxContactIterations = std::numeric_limits<std::size_t>::max();
@@ -306,6 +320,7 @@ int main() {
     testRestingBallRemainsSupportedAcrossConsecutiveFixedSteps();
     testRuntimeAcquiresPossessionAndEmitsFirstTouchEvent();
     testRuntimeRejectsPossessionOwnerOutsideRoster();
+    testAccumulatorRejectsUnrepresentableElapsedTimeAndStepDrain();
     testMaxContactIterationCountCannotOverflowTrajectoryReserve();
     testClockRejectsFixedStepThatCannotAdvanceRepresentableTime();
     testTinyPositiveBallInverseMassDoesNotOverflowPossessionSetup();
