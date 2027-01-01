@@ -1418,6 +1418,7 @@ Protocol reread in full: \`docs/PROJECT_WORKING_PROTOCOL_9_WORKSTREAMS.md\`, blo
 | #365 | 03 Character | \`fix/character-topology-candidate-type-cycle22\` | \`7a743d3d10cab56a611fd946b7ac75b5838b0468\` | #348 branch |
 
 Dependencies: #349 → #347; #361 → #356; #362 → #342; #364 → #357; #365 → #348. All PRs remain open/unmerged; no independent review has been submitted.
+- **Cycle 29 stacked-branch reconciliation:** after #356 moved to head `8807988e5bedcae391b9d045b301ec9eaa238d91`, compare against #361 head `7825a6cab9b9eac830ecd441fdafe39ef12596d5` returned `diverged` (head is 5 commits ahead and 2 behind; merge base is old #356 head `0e514d9c943741a50c6d27574bd6b3ae080077e8`). #361 must be refreshed/rebased onto the new #356 base before integration; do not transfer CI or assume mergeability.
 
 ### Exact-head CI inventory
 All PR workflow lookups used each exact head SHA. A missing workflow is NOT RUN, never PASS.
