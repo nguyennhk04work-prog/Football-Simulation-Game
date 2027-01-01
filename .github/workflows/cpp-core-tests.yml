@@ -2,7 +2,7 @@ name: C++ Simulation Core
 
 on:
   push:
-    branches: [main]
+    branches: [main, design/input-control-accessibility-workstream-2026-12-31, integration/portable-adapter-roundtrip-parity-2026-12-31]
     paths:
       - "CMakeLists.txt"
       - "Source/FootballSimCore/**"
