@@ -283,6 +283,32 @@ class RenderEvidenceMatrixTests(unittest.TestCase):
         self.assertTrue(any("palette has more entries than bit depth permits" in error
                             for error in errors))
 
+    def test_rejects_idat_decompression_beyond_declared_dimensions(self):
+        data = build()
+        with tempfile.TemporaryDirectory() as temporary:
+            root = Path(temporary)
+            header = struct.pack(">IIBBBBB", 1, 1, 8, 6, 0, 0, 0)
+            # A 1x1 RGBA image needs exactly five decompressed scanline bytes.
+            # This payload expands far beyond that size while remaining tiny on disk.
+            oversized = zlib.compress(b"\x00" + b"\x00" * (1024 * 1024))
+            png = (
+                b"\x89PNG\r\n\x1a\n"
+                + png_chunk(b"IHDR", header)
+                + png_chunk(b"IDAT", oversized)
+                + png_chunk(b"IEND", b"")
+            )
+            raster = root / "oversized-idat.png"
+            raster.write_bytes(png)
+            item = data["families"][0]["evidence"][0]
+            item.update({
+                "status": "REVIEWED",
+                "render_path": raster.name,
+                "sha256": hashlib.sha256(png).hexdigest(),
+                "reviewer_disposition": "PASS",
+            })
+            errors = validate(data, root)
+        self.assertTrue(any("exceeds IHDR dimensions" in error for error in errors))
+
     def test_reviewed_rejects_invalid_compressed_image_stream(self):
         data = build()
         with tempfile.TemporaryDirectory() as temporary:

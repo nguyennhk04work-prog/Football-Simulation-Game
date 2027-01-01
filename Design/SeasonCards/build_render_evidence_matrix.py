@@ -151,17 +151,6 @@ def _validate_png_structure(data: bytes) -> list[str]:
     if errors:
         return errors
 
-    decompressor = zlib.decompressobj()
-    try:
-        decompressed = decompressor.decompress(b"".join(idat_parts))
-        decompressed += decompressor.flush()
-    except zlib.error:
-        return ["PNG IDAT stream is not valid zlib-compressed data"]
-    if not decompressor.eof or decompressor.unused_data or decompressor.unconsumed_tail:
-        return ["PNG IDAT stream has trailing or incomplete compressed data"]
-    if not decompressed:
-        return ["PNG IDAT stream is empty"]
-
     channels = {0: 1, 2: 3, 3: 1, 4: 2, 6: 4}[color_type]
     if interlace == 0:
         passes = [(width, height)]
@@ -176,17 +165,52 @@ def _validate_png_structure(data: bytes) -> list[str]:
             if pass_width and pass_height:
                 passes.append((pass_width, pass_height))
 
+    # Calculate the exact legal output size before inflating untrusted IDAT data.
+    # Stream in bounded chunks so a tiny PNG with a highly-compressible oversized
+    # payload cannot force the validator to allocate the entire decompressed image.
     expected_size = 0
-    filter_offsets = []
+    filter_ranges: list[tuple[int, int, int]] = []
     for pass_width, pass_height in passes:
         row_bytes = (pass_width * channels * bit_depth + 7) // 8
         stride = row_bytes + 1
-        filter_offsets.extend(expected_size + row * stride for row in range(pass_height))
+        filter_ranges.append((expected_size, stride, pass_height))
         expected_size += pass_height * stride
-    if len(decompressed) != expected_size:
+
+    filter_positions = [start for start, _, _ in filter_ranges]
+    filter_strides = [stride for _, stride, _ in filter_ranges]
+    filter_counts = [count for _, _, count in filter_ranges]
+    total_output = 0
+    decompressor = zlib.decompressobj()
+    pending = b"".join(idat_parts)
+    try:
+        while pending:
+            chunk = decompressor.decompress(pending, 64 * 1024)
+            pending = decompressor.unconsumed_tail
+            chunk_start = total_output
+            total_output += len(chunk)
+            if total_output > expected_size:
+                return ["PNG IDAT decompressed data exceeds IHDR dimensions"]
+
+            chunk_end = total_output
+            for index, position in enumerate(filter_positions):
+                stride = filter_strides[index]
+                while filter_counts[index] > 0 and position < chunk_end:
+                    if position >= chunk_start and chunk[position - chunk_start] > 4:
+                        return ["PNG scanline uses an invalid filter method"]
+                    position += stride
+                    filter_counts[index] -= 1
+                filter_positions[index] = position
+            if not pending:
+                break
+    except zlib.error:
+        return ["PNG IDAT stream is not valid zlib-compressed data"]
+
+    if not decompressor.eof or decompressor.unused_data or decompressor.unconsumed_tail:
+        return ["PNG IDAT stream has trailing or incomplete compressed data"]
+    if total_output == 0:
+        return ["PNG IDAT stream is empty"]
+    if total_output != expected_size:
         return ["PNG decompressed scanline size does not match IHDR dimensions"]
-    if any(decompressed[offset] > 4 for offset in filter_offsets):
-        return ["PNG scanline uses an invalid filter method"]
     return []
 
 def build() -> dict[str, Any]:
