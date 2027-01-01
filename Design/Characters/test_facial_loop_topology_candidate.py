@@ -1,7 +1,11 @@
 import copy
 import unittest
 
-from facial_loop_topology_candidate import build_candidate, validate
+from facial_loop_topology_candidate import (
+    _boundary_loop_sizes,
+    build_candidate,
+    validate,
+)
 
 
 class FacialLoopCandidateTests(unittest.TestCase):
@@ -54,6 +58,18 @@ class FacialLoopCandidateTests(unittest.TestCase):
             self.assertEqual(sum(count == 1 for count in edge_use.values()),
                              2 * patch["segments"])
             self.assertTrue(all(count in (1, 2) for count in edge_use.values()))
+
+    def test_boundary_edges_must_form_two_closed_loops(self):
+        valid = [(0, 1), (1, 2), (2, 0), (3, 4), (4, 5), (5, 3)]
+        self.assertEqual(_boundary_loop_sizes(valid), [3, 3])
+
+        # The edge count is unchanged, but the graph contains three loops.
+        three_loops = valid + [(6, 7), (7, 8), (8, 6)]
+        self.assertEqual(_boundary_loop_sizes(three_loops), [3, 3, 3])
+
+        # A branched boundary is not a union of closed manifold loops.
+        branched = [(0, 1), (1, 2), (2, 0), (0, 3), (3, 4), (4, 0)]
+        self.assertIsNone(_boundary_loop_sizes(branched))
 
     def test_rejects_missing_region(self):
         data = build_candidate()

@@ -120,6 +120,32 @@ def build_candidate() -> dict[str, Any]:
     }
 
 
+def _boundary_loop_sizes(edges: list[tuple[int, int]]) -> list[int] | None:
+    """Return boundary component sizes only when every boundary vertex has degree two."""
+    adjacency: dict[int, set[int]] = {}
+    for first, second in edges:
+        if first == second:
+            return None
+        adjacency.setdefault(first, set()).add(second)
+        adjacency.setdefault(second, set()).add(first)
+    if not adjacency or any(len(neighbours) != 2 for neighbours in adjacency.values()):
+        return None
+
+    unseen = set(adjacency)
+    sizes: list[int] = []
+    while unseen:
+        stack = [unseen.pop()]
+        size = 0
+        while stack:
+            current = stack.pop()
+            size += 1
+            neighbours = adjacency[current] & unseen
+            unseen.difference_update(neighbours)
+            stack.extend(neighbours)
+        sizes.append(size)
+    return sorted(sizes)
+
+
 def _validate_patch(name: str, patch: dict[str, Any]) -> list[str]:
     errors: list[str] = []
     vertices = patch.get("vertices")
@@ -191,12 +217,19 @@ def _validate_patch(name: str, patch: dict[str, Any]) -> list[str]:
         non_manifold = [edge for edge, count in edge_use.items() if count > 2]
         if non_manifold:
             errors.append(f"{name}: non-manifold edges found ({len(non_manifold)})")
-        boundary_edges = sum(count == 1 for count in edge_use.values())
-        if boundary_edges != 2 * segments:
+        boundary = [edge for edge, count in edge_use.items() if count == 1]
+        if len(boundary) != 2 * segments:
             errors.append(
                 f"{name}: expected two open boundary loops ({2 * segments} edges), "
-                f"found {boundary_edges}"
+                f"found {len(boundary)}"
             )
+        else:
+            loop_sizes = _boundary_loop_sizes(boundary)
+            if loop_sizes != [segments, segments]:
+                errors.append(
+                    f"{name}: boundary edges must form exactly two closed loops "
+                    f"of {segments} edges each"
+                )
 
     if vertex_adjacency:
         isolated_vertices = [
