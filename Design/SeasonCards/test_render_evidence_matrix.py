@@ -53,7 +53,7 @@ class RenderEvidenceMatrixTests(unittest.TestCase):
             for offset in range(0, len(compressed), 32 * 1024)
         )
         png = (
-            b"\x89PNG\\r\\n\x1a\\n"
+            b"\x89PNG\r\n\x1a\n"
             + png_chunk(b"IHDR", header)
             + idat_chunks
             + png_chunk(b"IEND", b"")
