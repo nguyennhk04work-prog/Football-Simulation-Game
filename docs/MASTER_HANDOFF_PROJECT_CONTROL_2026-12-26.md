@@ -13,6 +13,14 @@ Implementation constraints:
 - DOC-131 is superseded as to the owner-decision status: decision is no longer pending. Implementation and validation remain outstanding until the revised workbook is produced and verified.
 - This decision resolves the AUD-002 owner gate only. It does not itself complete Stream 01 or Stream 06, and does not change progress percentages.
 
+### AUD-002 implementation artifact — verified 2027-01-01
+- Owner decision: Option 2 (Sheet 27 is sole canonical measurement-definition source).
+- Produced workbook revision V2.3 from the supplied V2.2 workbook. Sheet 36 columns K:L are explicitly labelled legacy/non-authoritative snapshots; added column X with machine-readable pointers for all 88 attribute IDs to canonical Sheet 27 rows and columns E:F:G. Existing legacy content and unrelated workbook content were preserved.
+- Validation after reopening the saved workbook: 39 worksheets; 88/88 IDs matched between Sheet 27 and Sheet 36; 88/88 pointers resolve to the correct canonical row; no missing IDs; no #REF! strings detected. This is structural/reference validation, not empirical measurement validation.
+- ATTR_PHY_02 points to Sheet 27 row 24; ATTR_ATTACK_04 points to Sheet 27 row 48. Their old Sheet 36 K:L wording remains only as non-authoritative historical snapshot and must not be consumed as a definition.
+- Artifact SHA-256: 19d7851074c1cb87e903f0b7bffec265059e8b2d7a7a4c68e635c16a530ef473.
+- No measurement calibration, empirical validity, player ratings, OVR/G10 weights or runtime bindings were introduced. Workstream 01/06 progress remains unchanged.
+
 ## CURRENT AUTHORITATIVE PROJECT STATE — 2027-01-01 — CYCLE 28
 
 Protocol fully reread: docs/PROJECT_WORKING_PROTOCOL_9_WORKSTREAMS.md, blob d853a6bf027024258ccb613637c8abec121809f3. Previous authoritative Handoff Cycle 27 was read before work (blob 1785655ccf0d8d7d02eaf6f881fef6b7e851104d). Live GitHub state was refreshed again during Cycle 28. Repository nguyennhk04work-prog/Football-Simulation-Game; default branch main; main head at cycle start 5c387882b84b5c57866149235fc8de76251c556c.
