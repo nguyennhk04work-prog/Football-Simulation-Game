@@ -1,8 +1,69 @@
-# MASTER HANDOFF — PROJECT CONTROL & GAME DIRECTOR
+## CURRENT AUTHORITATIVE PROJECT STATE — 2027-01-01 — CYCLE 38
 
-## CURRENT AUTHORITATIVE PROJECT STATE — 2027-01-01 — CYCLE 37 (POST-AUTHORIZATION IMPLEMENTATION)
+Repository: nguyennhk04work-prog/Football-Simulation-Game. Protocol reread in full (blob d853a6bf027024258ccb613637c8abec121809f3). Owner Authorization A–I remains active. Approved directions are not re-queued for approval; unprovided numeric values, benchmarks, rights, production references and product acceptance still require evidence.
 
-Repository: nguyennhk04work-prog/Football-Simulation-Game. Protocol ACTIVE; reread in full this cycle (blob d853a6bf027024258ccb613637c8abec121809f3).
+### Live portfolio refresh
+
+All 20 active PRs were refreshed for state, branch/head SHA, base/base SHA, draft and mergeability. All 20 remain OPEN and UNMERGED. Current mergeable PRs: #349, #362, #364 only; the other 17 are not mergeable at this snapshot. Reviews: 0/20; inline threads: 0/20; unresolved threads: 0/20. Issues #351–#354 remain OPEN.
+
+| PR | Stream | Head SHA | Base branch | Draft | Mergeable |
+|---|---|---|---|---|---|
+| #342 | 09 | eacdaba7fe0e075b6974e242f9e3b0fa36cd2463 | main | No | No |
+| #343 | 07 support | 735bdee8a388266ebee9f85b42d61cf02b53d91c | main | No | No |
+| #344 | 02 support | d99e836fe4809fba0cfb6be251d9f982f2ad6b3e | main | No | No |
+| #345 | 01 support | 46aefe5cd63e0d0376ff2d0adcbaa6db8e885df5 | main | No | No |
+| #346 | 01 | 0b717dd93bb999e5c9f67ba022457b8ab1cf5ff4 | main | No | No |
+| #347 | 02 | d951b6f22396d15ec9d3b982dc2945165eee8120 | main | Yes | No |
+| #348 | 03 | b672f3c089790aa1cc2a33173ff80106b82388f9 | main | Yes | No |
+| #349 | 02 | 3f90515d29334db679efcaeb958035a0571d02b2 | #347 | No | Yes |
+| #350 | 02 support | a0fb4fcd16d733894ff9f824f3ccbaf7ee3248dc | main | No | No |
+| #355 | 06 | b2ddbaca51a0afc52646af0e9ac6ee176da55a04 | main | Yes | No |
+| #356 | 04 | 531f40f10dc960ec1717a2922b49af0f264d7d76 | main | Yes | No |
+| #357 | 08 | 38b0d6d92d55bd3c22372ca6d118eee7a032f958 | main | Yes | No |
+| #358 | 05 | 037eda1c6fe9e83dad2ddaca6a2a99cab287df0e | main | Yes | No |
+| #359 | 07 | 6bbbf68abe0abeb2bac276219de52a578f881c55 | main | Yes | No |
+| #360 | 01 | 907c225ca7607eeb982bedc95595ec5af0d49317 | main | Yes | No |
+| #361 | 04 child | 7825a6cab9b9eac830ecd441fdafe39ef12596d5 | #356 | Yes | No |
+| #362 | 09 child | 2248af0bd9e21f4ff81bcb73f8bc6bde23229a5d | #342 | Yes | Yes |
+| #363 | 02 | 260e28817105fb4917728f9ed284555c8a5ccd8d | main | Yes | No |
+| #364 | 08 child | 331a4e90246c6d1df98043b29b800277b49122ed | #357 | Yes | Yes |
+| #365 | 03 child | a666d30e1308c302267672d6608bdb1eb97b9c6c | #348 | Yes | No |
+
+Exact-head pull_request CI remains: #342 NOT RUN; #343/#344/#345 SUCCESS; #346 NOT RUN; #347 SUCCESS (C++ and Artwork); #348 NOT RUN; #349 SUCCESS (C++ and Artwork); #350 SUCCESS (Artwork); #355 SUCCESS (C++ and Artwork); #356 SUCCESS (Acceptance Utilities 4/4 and Artwork); #357 SUCCESS (Artwork); #358 NOT RUN; #359 SUCCESS (C++ and Artwork); #360 SUCCESS (C++ and Artwork); #361 SUCCESS (Acceptance and Artwork); #362 SUCCESS (C++ and Artwork); #363 SUCCESS (C++ and Artwork); #364 SUCCESS (Artwork); #365 SUCCESS (Acceptance and Artwork). Missing exact-head PR-event workflows #342/#346/#348/#358 remain NOT RUN. Push evidence is not substituted.
+
+Dependency drift remains: #361 base is stale against #356; #362 base stale against #342; #365 base stale against #348. #349 and #364 bases match their parent heads. No blind rebase or force-push.
+
+### Cycle 38 source review and actual work
+
+Inspected diffs/source for #343, #355, #358, #359, #362 and #363, plus #359 SettingsRegistry source, #362 InputBinding source and the main/#358 C++ workflow.
+
+- Stream 05 / #358: main workflow already declares pull_request and path filters for Source/FootballSimCore/** and Tests/FootballSimCore/**. #358 changes EngineAdapterContract.cpp and EngineAdapterContractTests.cpp, so paths are covered. Branch copy has the same PR trigger. Missing PR-event CI is not explained by an absent trigger or obvious path-filter mismatch. Root cause remains UNKNOWN because event-delivery/Actions diagnostics are not available. Diagnostic correction posted to #352, comment 8284032150. No speculative workflow change.
+- Stream 09 / #362: distinct-modifier chord handling and same-action ambiguity guards inspected. No substantiated additional defect found; device/session and gesture timing/order semantics remain unresolved.
+- Stream 07 / #359: public header explicitly states unspecified snapshot keys retain current values. This is a partial overlay contract, not a full-snapshot restore; no false completeness defect was filed. #343 remains a design proposal; durable storage, atomic replacement, recovery and migration are not implemented.
+- Stream 02 / #363: fixed-step tolerance and representability guards inspected. No change made because changing tolerance semantics may alter authoritative tick scheduling and requires a targeted numerical contract. Exact-head CI remains SUCCESS.
+- Stream 06 / #355: adapter validation and explicit multi-actor command execution inspected. These do not establish team policy, role-spacing ground truth or adversarial opponent traces; no tactical weights invented.
+- No new source code was changed in Cycle 38. This is a deliberate evidence-based no-change cycle for inspected code, not implementation progress.
+
+### Nine-workstream progress — unchanged
+
+01 AI 45%; 02 Simulation 55%; 03 Character 28%; 04 Season Card 32%; 05 Integration 20%; 06 Tactical 55%; 07 Experience 48%; 08 Artwork 43%; 09 Input 32%. Portfolio mean 40%. No product acceptance milestone occurred.
+
+### Cycle 38 next actions
+
+1. Continue event-delivery diagnosis for #342/#346/#348/#358 without weakening CI filters or substituting push CI.
+2. Reconcile stale child bases #361/#362/#365 after exact shared-file diff review.
+3. 01: simulator-originated paired AI-AI/Human-AI traces and independent football-domain adjudication.
+4. 02: output-derived representative workloads and scoped allocation raw samples.
+5. 03: approved anatomy/head/rig references; candidate remains HOLD until then.
+6. 04: 72 real PNGs with rights/provenance and blind visual review.
+7. 05: Gate B negative fixtures and machine-readable per-check NOT_RUN; UE 5.9 HOLD.
+8. 06: coordinated team policy with role/spacing invariants and adversarial opponent cases.
+9. 07: portable repository/store interfaces and failure-result contracts independent of unresolved retention/platform values.
+10. 08: rights-verifiable real-player benchmark and dual adjudication.
+11. 09: device/session integration only against documented semantics.
+12. Request independent reviews; no self-merge.
+
+## HISTORICAL SNAPSHOT — CYCLE 37
 
 ### Owner authorization — Cycle 36, still authoritative
 
