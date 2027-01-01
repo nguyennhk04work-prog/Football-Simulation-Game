@@ -193,7 +193,7 @@ class RenderEvidenceMatrixTests(unittest.TestCase):
                 "reviewer_disposition": "PASS",
             })
             errors = validate(data, root)
-            self.assertTrue(any("invalid filter method" in error for error in errors))
+            self.assertTrue(any("filter method is invalid" in error for error in errors))
 
             truncated = root / "truncated-pass.png"
             truncated.write_bytes(
