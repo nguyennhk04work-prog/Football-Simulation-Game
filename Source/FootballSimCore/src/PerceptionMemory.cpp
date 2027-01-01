@@ -59,6 +59,10 @@ void PerceptionMemory::update(
             }
         );
         if (previous != beliefs_.end() && previous->entityId == observation.entityId &&
+            observation.teamId != previous->teamId) {
+            throw std::invalid_argument("entity team identity must remain stable within a match");
+        }
+        if (previous != beliefs_.end() && previous->entityId == observation.entityId &&
             observation.observedAtSeconds < previous->lastObservedAtSeconds) {
             throw std::invalid_argument("entity observation timestamp must not regress");
         }
