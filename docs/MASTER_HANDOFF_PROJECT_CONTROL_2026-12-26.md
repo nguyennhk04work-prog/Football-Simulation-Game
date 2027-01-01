@@ -1,8 +1,119 @@
 # MASTER HANDOFF — PROJECT CONTROL & GAME DIRECTOR
 
-## CURRENT AUTHORITATIVE PROJECT STATE — 2027-01-01 — CYCLE 35
+## CURRENT AUTHORITATIVE PROJECT STATE — 2027-01-01 — CYCLE 36 (OWNER AUTHORIZATION)
 
-Repository: `nguyennhk04work-prog/Football-Simulation-Game`. Protocol ACTIVE, read in full this cycle (blob `d853a6bf027024258ccb613637c8abec121809f3`). Master Handoff prior state read from main (blob `302ca2c5a791291350b16a677a8bbb4dea2a10e8`). Main head at audit start: `dda1e4a44e9be3d3a1fa6d3f41a4541c10697fc0`.
+Repository: `nguyennhk04work-prog/Football-Simulation-Game`. Protocol ACTIVE and reread in full this cycle (blob `d853a6bf027024258ccb613637c8abec121809f3`). The prior Master Handoff was read from the default branch (blob `f09e42680692b41656c19992503758c01432204c`).
+
+### Owner authorization — recorded 2027-01-01
+
+The Owner explicitly approved the recommended directions and work packages A–I presented by Project Control, covering the nine workstreams, cross-project data architecture and AUD-002 / Player DNA. This authorizes teams to proceed with the recommended policy/specification work, evidence gathering, implementation and validation within the active protocol. It removes the approved direction itself from the Owner-waiting queue.
+
+**Scope interpretation and limits**
+- This is approval of the recommended direction and authorization to proceed; it is not a blanket acceptance of unprovided numeric values, final technology choices, benchmark results, asset licenses, production references, specialist reviews, or product acceptance.
+- Where a recommendation explicitly calls for benchmarking, preparing options, securing licensed inputs, expert adjudication, or proposing a value from evidence, the team must perform that work and document the result. No value may be fabricated to exploit this authorization.
+- The previous conversational inventory O-01–O-48 is a tracking index, not 48 individually specified final technical decisions. In particular, scan frequencies, perception ranges, numeric difficulty presets, physics-model winner, database engine/identifier choice, persistence retention durations, decoded-byte ceilings, tactical weights, input timing constants, calibration anchors and OVR weights remain unset unless an authoritative decision record supplies them.
+- AUD-002 Option 2 remains in force: Sheet 27 is the sole authoritative measurement-definition source; Sheet 36 is a non-authoritative duplicate. The controlled V2.3 workbook was inspected. Sheet 29 still records G02 as CHỜ DUYỆT, G03 as CHỜ KIỂM TRA SCHEMA, G04 as ĐÃ TẠO ĐỀ XUẤT — CHƯA THỬ, G05–G09 as not completed, and G10 as KHÓA. Owner authorization does not auto-pass these gates. G02 still requires business/gameplay reviewer acceptance; G10/OVR remains locked until G01–G09 and specialist acceptance are satisfied.
+- The prior recommendation to benchmark Physics-driven vs Hybrid is authorized; it does not choose the winner. Engine direction evaluation is authorized; UE 5.9 remains HOLD. Career Mode remains DEFERRED.
+- The persistence direction (atomicity, revision/CAS, explicit migration, deterministic recovery) is authorized for detailed implementation planning, but backup retention, platform guarantees and user-facing recovery decisions must be grounded in a proposal and explicit values where needed.
+- The character/artwork direction is authorized, but it does not grant image rights or supply approved anatomy/rig references. No unlicensed assets or invented player identity may be used.
+- The season-card decoded-output policy is authorized for evidence-based limit design; no arbitrary numeric ceiling is approved by this note.
+- Input and tactical semantics work may proceed as policy/specification and prototype work; no unsupported timing constants or tactical weights are introduced.
+
+Authorization comments were posted to GitHub PR/issues #351, #352, #353, #354, #343 and #342 (comment IDs 8283634769, 8283635699, 8283636300, 8283637310, 8283637964, 8283638674 respectively). These comments explicitly preserve acceptance criteria and existing gates.
+
+### A. Governance and immutable decisions
+
+- Nine workstreams remain active scope. GitHub is authoritative for live branch/PR/CI/review state.
+- UE 5.9 remains HOLD. Career Mode remains DEFERRED.
+- MatchRuntime remains stateless fixed-step with exactly 22 players (11 per side); no fabricated substitutions or injuries.
+- Tactical AI emits legal commands; MatchRuntime validates and executes; Presentation/Input must not mutate Simulation directly.
+- Preserve Missing != Null != Unknown != Zero, source lineage/history and candidate-vs-canonical separation.
+- Do not invent OVR/G10 weights, runtime bindings, DDA, numeric difficulty presets, tactical weights, player facts, image rights, decoded-output limits, persistence policy, gesture semantics or engine direction.
+- AUD-002 Option 2 remains approved: Sheet 27 is the sole authoritative measurement-definition source; Sheet 36 is a non-authoritative duplicate. Controlled V2.3 workbook unchanged.
+- No self-merge. All 20 PRs remain OPEN and UNMERGED at this audit. Current review submissions: 0/20; inline review threads: 0/20; unresolved threads: 0/20.
+- Mergeable=true is technical GitHub state only, not approval or product acceptance.
+- Progress % measures accepted product completion, not commits, tests, validator coverage or workflow activity.
+
+### B. Live PR inventory — Cycle 36
+
+All 20 active PRs were refreshed from GitHub for state, branch, head SHA, base branch/base SHA, draft and mergeability. All 20 are OPEN and UNMERGED.
+
+| PR | Stream | Exact head SHA | Base branch | Base SHA | Draft | Mergeable |
+|---|---|---|---|---|---|---|
+| #342 | 09 Input | eacdaba7fe0e075b6974e242f9e3b0fa36cd2463 | main | 480743c43746d67eb764c2fd192c3560493e3a3c | No | No |
+| #343 | 07 Experience support | 735bdee8a388266ebee9f85b42d61cf02b53d91c | main | 480743c43746d67eb764c2fd192c3560493e3a3c | No | Yes |
+| #344 | 02 Simulation support | d99e836fe4809fba0cfb6be251d9f982f2ad6b3e | main | 480743c43746d67eb764c2fd192c3560493e3a3c | No | Yes |
+| #345 | 01 AI support | 46aefe5cd63e0d0376ff2d0adcbaa6db8e885df5 | main | 480743c43746d67eb764c2fd192c3560493e3a3c | No | Yes |
+| #346 | 01 AI | 0b717dd93bb999e5c9f67ba022457b8ab1cf5ff4 | main | 480743c43746d67eb764c2fd192c3560493e3a3c | No | No |
+| #347 | 02 Simulation | d951b6f22396d15ec9d3b982dc2945165eee8120 | main | 480743c43746d67eb764c2fd192c3560493e3a3c | Yes | Yes |
+| #348 | 03 Character | b672f3c089790aa1cc2a33173ff80106b82388f9 | main | 480743c43746d67eb764c2fd192c3560493e3a3c | Yes | No |
+| #349 | 02 Simulation | 3f90515d29334db679efcaeb958035a0571d02b2 | #347 branch | d951b6f22396d15ec9d3b982dc2945165eee8120 | No | Yes |
+| #350 | 02 Simulation support | a0fb4fcd16d733894ff9f824f3ccbaf7ee3248dc | main | 3a1ec43a5713a0aeb89dc88f080b89b1239ef7cf | No | Yes |
+| #355 | 06 Tactical | b2ddbaca51a0afc52646af0e9ac6ee176da55a04 | main | 738082d5103e4ef0d777311893963031fc27c371 | Yes | Yes |
+| #356 | 04 Season Card | 3a0c4b5861b404ed4c471d609b9a3f7f9d624fe0 | main | 738082d5103e4ef0d777311893963031fc27c371 | Yes | Yes |
+| #357 | 08 Artwork | 38b0d6d92d55bd3c22372ca6d118eee7a032f958 | main | 738082d5103e4ef0d777311893963031fc27c371 | Yes | Yes |
+| #358 | 05 Integration | 037eda1c6fe9e83dad2ddaca6a2a99cab287df0e | main | 4055c9532ad7da84fa6c77ae142f09b604973700 | Yes | No |
+| #359 | 07 Experience | 6bbbf68abe0abeb2bac276219de52a578f881c55 | main | 4055c9532ad7da84fa6c77ae142f09b604973700 | Yes | Yes |
+| #360 | 01 AI | 907c225ca7607eeb982bedc95595ec5af0d49317 | main | 4cdcaa8e9d6c37e734c0e78bbcf04a78bc20cc98 | Yes | Yes |
+| #361 | 04 Season Card child | 7825a6cab9b9eac830ecd441fdafe39ef12596d5 | #356 branch | 0e514d9c943741a50c6d27574bd6b3ae080077e8 | Yes | No |
+| #362 | 09 Input child | 2248af0bd9e21f4ff81bcb73f8bc6bde23229a5d | #342 branch | 13ac0965ad48c257ed1a676c4f89ee77f14b8725 | Yes | Yes |
+| #363 | 02 Simulation | 260e28817105fb4917728f9ed284555c8a5ccd8d | main | a9105ac56e7bd34ec31ed2ae6d885995f8ae402a | Yes | Yes |
+| #364 | 08 Artwork child | 331a4e90246c6d1df98043b29b800277b49122ed | #357 branch | 38b0d6d92d55bd3c22372ca6d118eee7a032f958 | Yes | Yes |
+| #365 | 03 Character child | a666d30e1308c302267672d6608bdb1eb97b9c6c | #348 branch | 12c137e992b3d191328877f864263e95e4354b43 | Yes | No |
+
+Dependency stacks remain #349 → #347, #361 → #356, #362 → #342, #364 → #357, #365 → #348. Do not rebase/force-push blindly. Several main-based PRs have different base SHAs, so inspect base drift before integration.
+
+### C. Review and issue state — Cycle 36
+
+- All 20 PRs were queried for review submissions and inline review threads: 0 review submissions, 0 threads, 0 unresolved threads.
+- Open acceptance issues #351–#354 were fetched; all four remain OPEN. Owner authorization comments were added, but acceptance criteria remain in force.
+- All 20 PRs remain OPEN and UNMERGED. No merge was performed.
+
+### D. Exact-head pull_request CI — Cycle 36
+
+The following is the exact-head event lookup. A missing run is NOT RUN, not PASS. These results do not include unqueried push-event evidence.
+
+| PR | Exact head (short) | pull_request workflow result |
+|---|---|---|
+| #342 | eacdaba7 | C++ Simulation Core: NOT RUN |
+| #343 | 735bdee8 | Card Seasons Artwork Validation: SUCCESS — 52902238675 |
+| #344 | d99e836f | Card Seasons Artwork Validation: SUCCESS — 52903602657 |
+| #345 | 46aefe5c | Card Seasons Artwork Validation: SUCCESS — 52902530326 |
+| #346 | 0b717dd9 | Workstream Acceptance Utilities / Artwork Validation: NOT RUN |
+| #347 | d951b6f2 | C++ Simulation Core: SUCCESS — 52905518925; Artwork Validation: SUCCESS — 52905518953 |
+| #348 | b672f3c0 | Workstream Acceptance Utilities / Artwork Validation: NOT RUN |
+| #349 | 3f90515d | C++ Simulation Core: SUCCESS — 52942415628; Artwork Validation: SUCCESS — 52942415626 |
+| #350 | a0fb4fcd | Card Seasons Artwork Validation: SUCCESS — 52929088331 |
+| #355 | b2ddbaca | C++ Simulation Core: SUCCESS — 53141607523; Artwork Validation: SUCCESS — 53141607463 |
+| #356 | 3a0c4b58 | Workstream Acceptance Utilities: SUCCESS — 53144132695; Artwork Validation: SUCCESS — 53144132652 |
+| #357 | 38b0d6d9 | Card Seasons Artwork Validation: SUCCESS — 53097471117 |
+| #358 | 037eda1c | C++ Simulation Core: NOT RUN |
+| #359 | 6bbbf68a | C++ Simulation Core: SUCCESS — 52935401576; Artwork Validation: SUCCESS — 52935401561 |
+| #360 | 907c225c | C++ Simulation Core: SUCCESS — 53134685805; Artwork Validation: SUCCESS — 53134685538 |
+| #361 | 7825a6ca | Workstream Acceptance Utilities: SUCCESS — 53112413352; Artwork Validation: SUCCESS — 53112413346 |
+| #362 | 2248af0b | C++ Simulation Core: SUCCESS — 52976625909; Artwork Validation: SUCCESS — 52976625887 |
+| #363 | 260e2881 | C++ Simulation Core: SUCCESS — 53141775948; Artwork Validation: SUCCESS — 53141775954 |
+| #364 | 331a4e90 | Card Seasons Artwork Validation: SUCCESS — 53099779000 |
+| #365 | a666d30e | Workstream Acceptance Utilities: SUCCESS — 53141921070; Artwork Validation: SUCCESS — 53141920852 |
+
+The four exact-head PR-event gaps #342/#346/#348/#358 remain unresolved. Push-event success, where separately recorded, is not substituted for PR-event evidence.
+
+### E. Progress baseline — unchanged
+
+| Workstream | Completion |
+|---|---:|
+| 01 AI & Difficulty | 45% |
+| 02 Simulation Core & Performance | 55% |
+| 03 Character Visual Production | 28% |
+| 04 Season Card Design | 32% |
+| 05 Project Integration | 20% |
+| 06 Tactical System Design | 55% |
+| 07 Game Experience & Player Controls | 48% |
+| 08 Artwork Discovery & Player Card Automation | 43% |
+| 09 Input Control & Accessibility | 32% |
+| **Portfolio mean** | **40%** |
+
+Owner authorization removes policy-direction waiting where covered; it does not itself complete implementation, tests, CI, independent review, integration or product acceptance. No percentage increase is justified by approval alone.
 
 ### A. Governance and immutable decisions
 
