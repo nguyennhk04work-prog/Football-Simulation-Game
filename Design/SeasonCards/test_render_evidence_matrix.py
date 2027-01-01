@@ -75,7 +75,7 @@ class RenderEvidenceMatrixTests(unittest.TestCase):
     def test_many_small_idat_chunks_stream_without_retained_range_list(self):
         data = build()
         width = 2048
-        scanlines = b"\\x00" + random.Random(19).randbytes(width * 4)
+        scanlines = b"\x00" + random.Random(19).randbytes(width * 4)
         compressed = zlib.compress(scanlines, level=1)
         self.assertGreater(len(compressed), 4096)
         header = struct.pack(">IIBBBBB", width, 1, 8, 6, 0, 0, 0)
@@ -83,7 +83,7 @@ class RenderEvidenceMatrixTests(unittest.TestCase):
             png_chunk(b"IDAT", bytes((value,))) for value in compressed
         )
         png = (
-            b"\\x89PNG\\r\\n\\x1a\\n"
+            b"\x89PNG\r\n\x1a\n"
             + png_chunk(b"IHDR", header)
             + idat_chunks
             + png_chunk(b"IEND", b"")
