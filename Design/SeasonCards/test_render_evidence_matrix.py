@@ -283,6 +283,56 @@ class RenderEvidenceMatrixTests(unittest.TestCase):
         self.assertTrue(any("palette has more entries than bit depth permits" in error
                             for error in errors))
 
+    def test_png_decompression_uses_bounded_output_chunks(self):
+        data = build()
+        with tempfile.TemporaryDirectory() as temporary:
+            root = Path(temporary)
+            header = struct.pack(">IIBBBBB", 1, 1, 8, 6, 0, 0, 0)
+            oversized_scanlines = zlib.compress(b"\x00" + (b"\x00" * (8 * 1024 * 1024)))
+            raster = root / "oversized-scanlines.png"
+            raster.write_bytes(
+                b"\x89PNG\r\n\x1a\n"
+                + png_chunk(b"IHDR", header)
+                + png_chunk(b"IDAT", oversized_scanlines)
+                + png_chunk(b"IEND", b"")
+            )
+            item = data["families"][0]["evidence"][0]
+            item.update({
+                "status": "REVIEWED",
+                "render_path": raster.name,
+                "sha256": hashlib.sha256(raster.read_bytes()).hexdigest(),
+                "reviewer_disposition": "PASS",
+            })
+
+            real_factory = zlib.decompressobj
+            requested_limits = []
+
+            class TrackingDecompressor:
+                def __init__(self):
+                    self.inner = real_factory()
+
+                def decompress(self, payload, max_length=0):
+                    requested_limits.append(max_length)
+                    return self.inner.decompress(payload, max_length)
+
+                def flush(self):
+                    return self.inner.flush()
+
+                def __getattr__(self, name):
+                    return getattr(self.inner, name)
+
+            with patch(
+                "build_render_evidence_matrix.zlib.decompressobj",
+                side_effect=TrackingDecompressor,
+            ):
+                errors = validate(data, root)
+
+        self.assertTrue(any(
+            "scanline size or filter method is invalid" in error for error in errors
+        ))
+        self.assertTrue(requested_limits)
+        self.assertTrue(all(0 < limit <= 64 * 1024 for limit in requested_limits))
+
     def test_reviewed_rejects_invalid_compressed_image_stream(self):
         data = build()
         with tempfile.TemporaryDirectory() as temporary:
