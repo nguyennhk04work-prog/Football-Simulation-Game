@@ -229,6 +229,26 @@ void fixedStepPlanningRetainsOverloadBacklogWithoutChangingStep() {
          "sub-step render delta accumulates without altering fixed dt");
 }
 
+void fixedStepPlanningRejectsUnrepresentableBacklogUpdates() {
+    bool rejectedLostRenderDelta = false;
+    try {
+        (void)planFixedStepFrame(1.0e16, 0.1, 0.1, 4U);
+    } catch (const std::overflow_error&) {
+        rejectedLostRenderDelta = true;
+    }
+    expect(rejectedLostRenderDelta,
+           "positive render delta is not silently rounded away by a large backlog");
+
+    bool rejectedUnrepresentableDrain = false;
+    try {
+        (void)planFixedStepFrame(1.0e16, 0.0, 0.1, 4U);
+    } catch (const std::overflow_error&) {
+        rejectedUnrepresentableDrain = true;
+    }
+    expect(rejectedUnrepresentableDrain,
+           "fixed-step planning rejects a subtraction that cannot change retained double backlog");
+}
+
 void invalidFramePlanInputsAreRejected() {
     bool rejected = false;
     try {
@@ -284,6 +304,7 @@ int main() {
     commandEnvelopeRejectsInvalidOwnerAndMissingTickIdentity();
     fixedStepPlanningPreservesTotalTimeAcrossJitteredRenderDeltas();
     fixedStepPlanningHandlesNonBinaryDecimalStepRatios();
+    fixedStepPlanningRejectsUnrepresentableBacklogUpdates();
     fixedStepPlanningRetainsOverloadBacklogWithoutChangingStep();
     invalidFramePlanInputsAreRejected();
     if (failures != 0) {
