@@ -26,7 +26,7 @@ All 20 OPEN PRs were refreshed for head SHA, base branch, draft/mergeable state,
 | 02 Simulation | #349 | workload/match-runtime-sparse-commanded-fixture | 3f90515d29334db679efcaeb958035a0571d02b2 | #347 | 10 / 81 | No | Yes |
 | 02 Simulation | #363 | fix/match-runtime-decimal-fixed-step-roundoff-2027-01-01 | 629f2b2e4e07bad8179d119d4a4560b937d1b415 | main | 5 / 24 | Yes | Yes |
 | 03 Character | #348 | characters/verify-whole-face-topology-connectivity | 12c137e992b3d191328877f864263e95e4354b43 | main | 21 / 81 | Yes | No |
-| 03 Character | #365 | fix/character-topology-candidate-type-cycle22 | 215408e6954982fa32c0bb309752fb45127dee6c | #348 | 25 / 81 | Yes | Yes |
+| 03 Character | #365 | fix/character-topology-candidate-type-cycle22 | dfb21c6969e01529d28f43ea91292abdb5eaf925 | #348 | 27 / 82 | Yes | Yes |
 | 04 Season Card | #356 | cards/72-render-evidence-completeness-gate-2026-12-31 | 1c04b99a7f6bfc0a6b933d5f0e4dc9e434678dcd | main | 30 / 74 | Yes | Yes |
 | 04 Season Card | #361 | fix/season-card-png-bounded-decompression-2026-12-31 | 7825a6cab9b9eac830ecd441fdafe39ef12596d5 | #356 | 32 / 74 | Yes | No |
 | 05 Integration | #358 | integration/portable-adapter-roundtrip-parity-2026-12-31 | 23b4653f6da13cb0d5005d1db4229d5437bc5815 | main | 3 / 74 | Yes | No |
@@ -74,7 +74,7 @@ All run IDs below are looked up against the exact PR head in section B. Workflow
 | #362 | C++ Simulation Core 52976625909 SUCCESS; Artwork Validation 52976625887 SUCCESS. |
 | #363 | C++ Simulation Core 53134638613 SUCCESS; Artwork Validation 53134638593 SUCCESS. |
 | #364 | Card Seasons Artwork Validation 53099779000 SUCCESS. Prior Windows path-safety 19 passed / 1 platform-inapplicable skip and Linux validator PASS on unchanged head. |
-| #365 | **Current head** `215408e6954982fa32c0bb309752fb45127dee6c`: Workstream Acceptance Utilities run 53140476203 SUCCESS, all 4 jobs SUCCESS (`season-card-matrix-tests`, `facial-topology-tests`, `benchmark-evidence-tests`, `ai-scenario-tests`); Card Seasons Artwork Validation run 53140476202 SUCCESS (`artwork-validator`). Artwork push run 53140471381 SUCCESS. |
+| #365 | **Current head** `dfb21c6969e01529d28f43ea91292abdb5eaf925`: Workstream Acceptance Utilities run 53140766031 SUCCESS, all 4 jobs SUCCESS (`season-card-matrix-tests`, `facial-topology-tests`, `benchmark-evidence-tests`, `ai-scenario-tests`); Card Seasons Artwork Validation run 53140766145 SUCCESS (`artwork-validator`). Earlier head `215408e6954982fa32c0bb309752fb45127dee6c` also passed Acceptance 53140476203 and Artwork 53140476202. |
 
 Workflow gaps were investigated beyond the absence of runs:
 - #342: C++ workflow exists at its merge base and path filters include the PR's Source/Tests files; missing event/run cause remains UNKNOWN.
@@ -88,8 +88,10 @@ Finding: Python's `math.isfinite(huge_int)` can raise `OverflowError` when an un
 
 Implemented:
 - Commit `235fc888a08067a61d35dea23735c86805919230`: added `_is_finite_number`, rejecting booleans/non-numeric values and catching `OverflowError`, `TypeError`, and `ValueError`; used for generator parameters and candidate vertex coordinates.
-- Commit `215408e6954982fa32c0bb309752fb45127dee6c`: added regression coverage using `10 ** 10000` for untrusted vertex coordinates and `ring_patch` parameters. This is the current PR #365 head.
-- Exact-head Acceptance run 53140476203: all 4 jobs SUCCESS. Exact-head Artwork Validation run 53140476202: SUCCESS.
+- Commit `215408e6954982fa32c0bb309752fb45127dee6c`: added regression coverage using `10 ** 10000` for untrusted vertex coordinates and `ring_patch` parameters.
+- Commit `ca0a54100b15d0a3abfcd9a3b33b1478b8e8bcbb`: validates non-boolean integer `levels`/`segments` parameters before `range()` is called.
+- Commit `dfb21c6969e01529d28f43ea91292abdb5eaf925`: adds regressions for float and boolean topology counts; this is the current PR #365 head.
+- Exact-head Acceptance run 53140766031: all 4 jobs SUCCESS. Exact-head Artwork Validation run 53140766145: SUCCESS (`artwork-validator`). Earlier head 215408e6954982fa32c0bb309752fb45127dee6c also passed Acceptance/Artwork in runs 53140476203/53140476202.
 - PR #365 remains OPEN, draft, unmerged, with no independent review. Candidate remains `HOLD_FOR_EVIDENCE`; no topology, geometry, rig or production disposition changed. This is malformed-input hardening, not character-production acceptance.
 - PR #365 received a comment describing the defect, changes, exact commits and CI evidence.
 
@@ -106,7 +108,7 @@ Issues #351–#354 remain OPEN; no acceptance issue was closed.
 |---|---:|---|---|
 | 01 AI & Difficulty | 45% | #360 validates observer/entity/team identity, duplicate beliefs and self-target exclusion. #346 adds domain-review record validation but Acceptance pull_request is NOT RUN. Still no simulator-originated paired AI-AI/Human-AI traces, qualified football adjudication or approved reviewer identity/independence policy. | Reviewed #346/#360 implementation and workflow filters. No fabricated traces, calibration or reviewer identities. Exact workflow gap narrowed; no behavior tuning. |
 | 02 Simulation Core & Performance | 55% | #347/#349 workload corpus and #363 fixed-step/overflow hardening. Workloads remain current MatchRuntime slices, not player collision, rules orchestration or full-match. No measured allocation attribution. | Reviewed MatchRuntime and benchmark scope. No full-match claims or invented performance thresholds. Next independent work: output-derived workload coverage and measured allocation attribution. |
-| 03 Character Visual Production | 28% | #348 whole-candidate connectivity validator; #365 candidate-type guard and numeric-input hardening. Candidate still has three disconnected regions, no connected production mesh, no approved anatomy/head/rig reference or deformation criteria. | Implemented the huge-integer finite-check fix on #365 and exact-head Acceptance 4/4 + Artwork PASS. Candidate remains HOLD; no percentage increase. |
+| 03 Character Visual Production | 28% | #348 whole-candidate connectivity validator; #365 candidate-type guard, unrepresentably-large-integer handling and topology-count type validation. Candidate still has three disconnected regions, no connected production mesh, no approved anatomy/head/rig reference or deformation criteria. | Implemented numeric robustness and integer-count validation on #365; exact current-head Acceptance 4/4 + Artwork PASS. Candidate remains HOLD; no percentage increase. |
 | 04 Season Card Design | 32% | #356 bounded 64 KiB PNG decompression and 72-slot completeness gate; #361 has additional parser work but diverges from #356. Actual 72 production PNGs, rights/provenance, blind review and Owner-approved decoded-output ceiling absent. | Rechecked #356 exact-head Acceptance 4/4 and Artwork PASS. Confirmed #361 divergence 5 ahead / 3 behind and same-file overlap. No unsafe rebase. |
 | 05 Project Integration | 20% | #358 portable coordinate mapping, command envelope and decimal fixed-step planning. C++ workflow file and matching paths exist at merge base, yet exact-head pull_request run NOT RUN. Only one supported adapter; no cross-adapter parity. | Narrowed but did not guess the missing CI cause; comment added. No UE5.9 implementation, dispatch workaround or fabricated second adapter. |
 | 06 Tactical System Design | 55% | #355 validates entity-targeted intents, team identity and multi-actor selected command execution. No complete coordinated press/cover/support/recovery policy, role movement, transitions or adversarial opponent-response ground truth. | Reviewed code and integration scenarios. Existing multi-actor test proves only explicitly commanded actors move; it is not a team policy. No invented weights. |
