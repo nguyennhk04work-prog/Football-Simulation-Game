@@ -163,6 +163,13 @@ class ArtworkBenchmarkAssetTests(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, "cannot be fully decoded"):
             VERIFIER.verify_sample_asset(self.root, sample)
 
+    def test_rejects_pillow_decompression_bomb_warning(self):
+        # Use Pillow's own configured safety threshold; no project-specific
+        # image-dimension limit is invented by the benchmark verifier.
+        with mock.patch.object(Image, "MAX_IMAGE_PIXELS", 100):
+            with self.assertRaisesRegex(ValueError, "cannot be fully decoded safely"):
+                VERIFIER.verify_sample_asset(self.root, self.sample())
+
     def test_rejects_unsupported_image_format(self):
         gif = self.root / "animated.gif"
         Image.new("RGB", (2, 2)).save(gif, format="GIF")
