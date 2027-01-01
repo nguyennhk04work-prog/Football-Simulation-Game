@@ -2,6 +2,7 @@
 #include "FootballSimCore/FootballCommandAdapter.h"
 
 #include <iostream>
+#include <limits>
 #include <string_view>
 #include <vector>
 
@@ -178,6 +179,35 @@ void entityTargetedIntentsRejectMissingAndSelfTargets() {
            "cover candidate without a threat identity is rejected");
 }
 
+void invalidDecisionContextIsRejectedBeforeSelection() {
+    auto nonUnitDirection = context();
+    nonUnitDirection.attackDirection = {2.0, 0.0};
+    const auto directionResult = selectTacticalDecisionCandidate(
+        resolution(TacticalCommandType::OverloadLeft), nonUnitDirection, 5U,
+        {candidate(FootballIntentType::Support, 0U, {5.0, 4.0}, 0.8)});
+    expect(directionResult.status == TacticalDecisionStatus::InvalidCommandResolution &&
+           !directionResult.candidate.has_value(),
+           "overload selection rejects a non-unit attack direction");
+
+    auto invalidTime = context();
+    invalidTime.decisionTimeSeconds = std::numeric_limits<double>::quiet_NaN();
+    const auto timeResult = selectTacticalDecisionCandidate(
+        resolution(TacticalCommandType::PressNow), invalidTime, 5U,
+        {candidate(FootballIntentType::Press, 9U, {4.0, 0.0}, 0.8)});
+    expect(timeResult.status == TacticalDecisionStatus::InvalidCommandResolution &&
+           !timeResult.candidate.has_value(),
+           "candidate selection rejects a non-finite decision timestamp");
+
+    auto invalidBall = context();
+    invalidBall.ballPosition.x = std::numeric_limits<double>::infinity();
+    const auto ballResult = selectTacticalDecisionCandidate(
+        resolution(TacticalCommandType::PressNow), invalidBall, 5U,
+        {candidate(FootballIntentType::Press, 9U, {4.0, 0.0}, 0.8)});
+    expect(ballResult.status == TacticalDecisionStatus::InvalidCommandResolution &&
+           !ballResult.candidate.has_value(),
+           "candidate selection rejects a non-finite ball position");
+}
+
 void invalidResolutionOrCandidateIsRejected() {
     auto wrongTeam = resolution(TacticalCommandType::PressNow, 1U);
     const auto mismatch = selectTacticalDecisionCandidate(
@@ -233,6 +263,7 @@ int main() {
     retainPossessionChoosesLowestRiskPassAndRequiresPossession();
     timeManagementAndMissingCandidatesAreExplicit();
     selectedPressCandidateTranslatesThroughExistingCommandAdapter();
+    invalidDecisionContextIsRejectedBeforeSelection();
     invalidResolutionOrCandidateIsRejected();
     entityTargetedIntentsRejectMissingAndSelfTargets();
     if (failures != 0) {
