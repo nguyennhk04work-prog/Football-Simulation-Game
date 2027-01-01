@@ -61,6 +61,19 @@ void testFixedStepAndBacklogAreDeterministic() {
     near(second.state.accumulatedSeconds, 0.0, "backlog is fully consumed");
 }
 
+void testDecimalFixedStepRatiosDoNotDeferACompletedTick() {
+    MatchRuntimeConfig config{};
+    config.fixedStepSeconds = 0.1;
+    config.maxSubstepsPerAdvance = 3U;
+    config.gravityAcceleration = 0.0;
+    const auto result = advanceMatch(makeState(), 0.3, {}, config);
+    expect(result.substepsExecuted == 3U,
+           "0.3 seconds at a 0.1-second fixed step executes all three ticks");
+    near(result.state.timeSeconds, 0.3,
+         "decimal fixed-step match clock advances by the requested three ticks");
+    near(result.state.accumulatedSeconds, 0.0,
+         "roundoff-sized negative remainder is normalized to zero");
+}
 void testPlayerCommandAdvancesMotion() {
     MatchState state = makeState();
     const auto originalX = state.players.front().motion.position.x;
@@ -264,6 +277,7 @@ void testRuntimeRejectsCompetingBallActions() {
 int main() {
     testRosterValidationRequiresElevenPerTeam();
     testFixedStepAndBacklogAreDeterministic();
+    testDecimalFixedStepRatiosDoNotDeferACompletedTick();
     testPlayerCommandAdvancesMotion();
     testGoalCrossingsUseDeterministicTimeAndGoalIdOrder();
     testSharedBallSurfaceConfigOverridesWorldStepCoefficients();

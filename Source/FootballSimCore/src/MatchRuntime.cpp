@@ -185,7 +185,18 @@ MatchAdvanceResult advanceMatch(
     world.ballTrajectory.reserve(config.maxContactIterations + 1U);
 
     bool ballActionConsumed = false;
-    while (result.state.accumulatedSeconds >= config.fixedStepSeconds &&
+    // Compare the accumulator in extended precision with a tolerance bounded
+    // to a few ULPs of the fixed step. Repeated double subtraction can leave
+    // a decimal ratio such as 0.3 / 0.1 just below the next step and defer a
+    // tick even though the caller supplied the intended elapsed duration.
+    long double remainingSeconds =
+        static_cast<long double>(result.state.accumulatedSeconds);
+    const long double fixedStep =
+        static_cast<long double>(config.fixedStepSeconds);
+    const long double stepTolerance =
+        4.0L * static_cast<long double>(std::numeric_limits<double>::epsilon()) *
+        fixedStep;
+    while (remainingSeconds + stepTolerance >= fixedStep &&
            result.substepsExecuted < config.maxSubstepsPerAdvance) {
         proposedMotion.clear();
         worldPlayers.clear();
@@ -329,9 +340,17 @@ MatchAdvanceResult advanceMatch(
             throw std::overflow_error("match clock cannot advance by one fixed step");
         }
         result.state.timeSeconds = nextTimeSeconds;
-        result.state.accumulatedSeconds -= config.fixedStepSeconds;
+        remainingSeconds -= fixedStep;
+        if (remainingSeconds < 0.0L) {
+            if (remainingSeconds >= -stepTolerance) {
+                remainingSeconds = 0.0L;
+            } else {
+                throw std::overflow_error("match accumulator remainder became negative");
+            }
+        }
         ++result.substepsExecuted;
     }
+    result.state.accumulatedSeconds = static_cast<double>(remainingSeconds);
 
     // Duplicate (goal, time) events are removed above, so this total key order
     // does not require stable_sort's temporary allocation.
