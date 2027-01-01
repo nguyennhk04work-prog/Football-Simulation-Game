@@ -74,7 +74,7 @@ For #360 current head `838272baa8030f144581f6019ba188ff7d014833`, Artwork push r
 - #352 OPEN — Gate B executable portable adapter parity; no second supported adapter and #358 exact-head C++/Gate B workflow NOT RUN; UE 5.9 HOLD.
 - #353 OPEN — coordinated tactical policy, spacing/recovery, transitions and adversarial opponent-response evidence remain absent. #355 exact-head CI passes but proves command boundaries only.
 - #354 OPEN — rights-cleared real-player benchmark, identity ground truth and two independent adjudicators remain absent. #364 verifies static Windows junction rejection, not TOCTOU race freedom.
-- Cycle 25 live-verification comments were added to #352, #353 and #354. #351 retains the Cycle 24 PNG resource-limit update.
+- Cycle 25 live-verification comments were added to #351–#354, covering exact-head CI and remaining product acceptance limits.
 
 ### E. Nine-workstream findings, work inventory and progress
 | Stream | Progress | Findings / risks | Cycle 25 disposition |
