@@ -67,7 +67,7 @@ def _validate_png_structure(data: bytes) -> list[str]:
     seen_idat = False
     idat_ended = False
     seen_iend = False
-        width = height = bit_depth = color_type = interlace = 0
+    width = height = bit_depth = color_type = interlace = 0
 
     while offset < len(data):
         if offset + 12 > len(data):
