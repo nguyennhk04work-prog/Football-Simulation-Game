@@ -326,7 +326,10 @@ def _validate_render_evidence(
                     actual = hashlib.sha256(raster_bytes).hexdigest()
                     if actual != digest:
                         errors.append(f"{key}/{size}: raster SHA-256 does not match manifest")
-    except OSError:
+    except (OSError, ValueError):
+        # mmap can raise ValueError if a file is truncated to zero bytes after
+        # the preceding fstat check. Treat concurrent replacement as invalid
+        # evidence rather than allowing the validator process to crash.
         errors.append(f"{key}/{size}: referenced raster evidence cannot be read")
     return errors
 
