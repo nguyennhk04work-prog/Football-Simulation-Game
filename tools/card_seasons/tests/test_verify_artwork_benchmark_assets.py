@@ -195,7 +195,6 @@ class ArtworkBenchmarkAssetTests(unittest.TestCase):
                     check=False, capture_output=True, text=True,
                 )
                 if completed.returncode != 0:
-                    VERIFIER.ctypes = None
                     raise AssertionError(
                         "could not install replacement junction during race test: "
                         f"{completed.stdout} {completed.stderr}"
