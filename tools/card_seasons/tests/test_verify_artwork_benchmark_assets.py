@@ -122,6 +122,8 @@ class ArtworkBenchmarkAssetTests(unittest.TestCase):
             self.assertTrue(VERIFIER._is_reparse_point(Path("junction"), metadata))
 
     def test_fallback_path_rejects_junction_components(self):
+        if os.name == "nt":
+            self.skipTest("Windows uses native handle-relative traversal")
         linked = self.root / "linked"
         linked.mkdir()
         (linked / "player.png").write_bytes(self.image_bytes)
