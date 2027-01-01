@@ -1,7 +1,7 @@
 import copy
 import unittest
 
-from facial_loop_topology_candidate import build_candidate, validate
+from facial_loop_topology_candidate import build_candidate, ring_patch, validate
 
 
 class FacialLoopCandidateTests(unittest.TestCase):
@@ -159,6 +159,19 @@ class FacialLoopCandidateTests(unittest.TestCase):
             "non-finite projected area" in error
             for error in errors
         ))
+
+    def test_unrepresentably_large_integer_coordinates_return_errors(self):
+        data = build_candidate()
+        data["regions"]["left_eye"]["vertices"][0][0] = 10 ** 10000
+        errors = validate(data)
+        self.assertTrue(any(
+            "vertex 0 must contain three finite coordinates" in error
+            for error in errors
+        ))
+
+    def test_ring_patch_rejects_unrepresentably_large_integer_parameters(self):
+        with self.assertRaisesRegex(ValueError, "invalid loop patch parameters"):
+            ring_patch(10 ** 10000, 0.0, 0.1, 0.1)
 
 
 if __name__ == "__main__":
