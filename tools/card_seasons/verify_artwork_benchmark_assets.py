@@ -199,7 +199,7 @@ def _open_windows_relative_file(root: Path, parts, relative_name: str):
         file_handle = _windows_open_relative_component(handles[-1], parts[-1], False)
         try:
             descriptor = msvcrt.open_osfhandle(
-                int(file_handle), os.O_RDONLY | getattr(os, "O_BINARY", 0)
+                int(file_handle.value), os.O_RDONLY | getattr(os, "O_BINARY", 0)
             )
         except Exception:
             kernel32.CloseHandle(file_handle)
