@@ -11,7 +11,7 @@ from contextlib import redirect_stdout
 from unittest.mock import patch
 from pathlib import Path
 
-from build_render_evidence_matrix import build, main, validate
+from build_render_evidence_matrix import build, main, validate, _iter_png_idat_ranges
 
 
 def png_chunk(kind: bytes, payload: bytes) -> bytes:
@@ -61,6 +61,39 @@ class RenderEvidenceMatrixTests(unittest.TestCase):
         with tempfile.TemporaryDirectory() as temporary:
             root = Path(temporary)
             raster = root / "multi-idat-large.png"
+            raster.write_bytes(png)
+            item = data["families"][0]["evidence"][0]
+            item.update({
+                "status": "REVIEWED",
+                "render_path": raster.name,
+                "sha256": hashlib.sha256(png).hexdigest(),
+                "reviewer_disposition": "PASS",
+            })
+            self.assertEqual(validate(data, root), [])
+
+
+    def test_many_small_idat_chunks_stream_without_retained_range_list(self):
+        data = build()
+        width = 2048
+        scanlines = b"\\x00" + random.Random(19).randbytes(width * 4)
+        compressed = zlib.compress(scanlines, level=1)
+        self.assertGreater(len(compressed), 4096)
+        header = struct.pack(">IIBBBBB", width, 1, 8, 6, 0, 0, 0)
+        idat_chunks = b"".join(
+            png_chunk(b"IDAT", bytes((value,))) for value in compressed
+        )
+        png = (
+            b"\\x89PNG\\r\\n\\x1a\\n"
+            + png_chunk(b"IHDR", header)
+            + idat_chunks
+            + png_chunk(b"IEND", b"")
+        )
+        self.assertEqual(
+            sum(1 for _ in _iter_png_idat_ranges(png)), len(compressed)
+        )
+        with tempfile.TemporaryDirectory() as temporary:
+            root = Path(temporary)
+            raster = root / "many-small-idat.png"
             raster.write_bytes(png)
             item = data["families"][0]["evidence"][0]
             item.update({
