@@ -73,6 +73,18 @@ void testDecimalFixedStepRatiosDoNotDeferACompletedTick() {
          "decimal fixed-step match clock advances by the requested three ticks");
     near(result.state.accumulatedSeconds, 0.0,
          "roundoff-sized negative remainder is normalized to zero");
+
+    config.maxSubstepsPerAdvance = 2U;
+    const auto capped = advanceMatch(makeState(), 0.3, {}, config);
+    expect(capped.substepsExecuted == 2U,
+           "decimal fixed-step workload still respects the per-call substep cap");
+    near(capped.state.accumulatedSeconds, 0.1,
+         "unexecuted decimal backlog is retained after reaching the substep cap");
+    const auto drained = advanceMatch(capped.state, 0.0, {}, config);
+    expect(drained.substepsExecuted == 1U,
+           "retained decimal backlog drains as one later fixed step");
+    near(drained.state.accumulatedSeconds, 0.0,
+         "decimal backlog drains without leaving a roundoff-sized residual");
 }
 void testPlayerCommandAdvancesMotion() {
     MatchState state = makeState();
