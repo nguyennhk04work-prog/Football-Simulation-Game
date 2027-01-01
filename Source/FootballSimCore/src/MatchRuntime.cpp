@@ -19,6 +19,7 @@ void validateConfig(const MatchRuntimeConfig& config) {
         !std::isfinite(config.restitution) || config.restitution < 0.0 || config.restitution > 1.0 ||
         !std::isfinite(config.frictionCoefficient) || config.frictionCoefficient < 0.0 ||
         config.maxContactIterations == 0U ||
+        config.maxContactIterations == std::numeric_limits<std::size_t>::max() ||
         !std::isfinite(config.possession.acquisitionRadius) || config.possession.acquisitionRadius <= 0.0 ||
         !std::isfinite(config.possession.retentionRadius) ||
         config.possession.retentionRadius < config.possession.acquisitionRadius ||
