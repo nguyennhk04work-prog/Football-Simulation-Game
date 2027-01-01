@@ -60,7 +60,7 @@ A missing run is NOT RUN. Results below are tied to the exact head SHA in sectio
 | #357 | Artwork Validation 53097471117 SUCCESS |
 | #358 | No pull_request run returned (NOT RUN) |
 | #359 | C++ Simulation Core 52935401576 SUCCESS; Artwork Validation 52935401561 SUCCESS |
-| #360 | C++ Simulation Core 53113953014 IN_PROGRESS at last poll (GCC and Clang jobs SUCCESS; Windows/MSVC configure still running); Artwork Validation 53113952928 SUCCESS |
+| #360 | C++ Simulation Core 53113953014 SUCCESS (GCC/Clang/MSVC, 39/39 CTest each); Artwork Validation 53113952928 SUCCESS |
 | #361 | Workstream Acceptance Utilities 53112413352 SUCCESS (4/4 jobs); Artwork Validation 53112413346 SUCCESS |
 | #362 | C++ Simulation Core 52976625909 SUCCESS; Artwork Validation 52976625887 SUCCESS |
 | #363 | C++ Simulation Core 53097909410 SUCCESS (GCC/Clang/MSVC, 39/39 CTest each); Artwork Validation 53097909436 SUCCESS |
@@ -99,7 +99,7 @@ All nine percentages remain UNCHANGED: 01 45%, 02 55%, 03 28%, 04 32%, 05 20%, 0
 - Fetched all four open acceptance issues #351–#354 and their comments.
 - Reviewed relevant source/diffs across all nine streams, including MatchRuntime fixed-step, portable adapter planning, AI perception and candidate validation, topology validation, PNG parser, tactical command/coordination, settings snapshot import, artwork path safety and input-binding conflict semantics.
 - **Workstream 01 / PR #360 implementation:** commit `103e3458705410407509588966d1963491f758e2` adds `observation.teamId > 1U` rejection in `PerceptionMemory::update`; commit `838272baa8030f144581f6019ba188ff7d014833` updates the valid fixture and adds invalid-team rejection/no-published-belief assertions. PR description and comment updated.
-- Exact-head #360 CI: Artwork Validation PR `53113952928` SUCCESS and push `53113950901` SUCCESS. C++ Simulation Core `53113953014` was still IN_PROGRESS at last poll; GCC/Clang jobs SUCCESS, Windows/MSVC configure in progress. No overall C++ PASS claimed.
+- Exact-head #360 CI: C++ Simulation Core `53113953014` SUCCESS with GCC, Clang and MSVC each 39/39 CTest cases passed; Artwork Validation PR `53113952928` SUCCESS and push `53113950901` SUCCESS.
 - Added Cycle 25 verification comments to issues #352–#354.
 - No local build/test execution claimed; no PR merged; no independent review requested because no approved reviewer identity was available.
 
