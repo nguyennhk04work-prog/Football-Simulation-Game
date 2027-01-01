@@ -17,6 +17,8 @@ jobs:
       - name: Install artwork validator dependencies
         run: python -m pip install -r tools/card_seasons/requirements-ci.txt
       - name: Test artwork benchmark path validation on Windows
+        env:
+          PYTHONPATH: tools/card_seasons
         run: python -m unittest discover -s tools/card_seasons/tests -p "test_verify_artwork_benchmark_assets.py" -v
   artwork-validator:
     runs-on: ubuntu-latest
