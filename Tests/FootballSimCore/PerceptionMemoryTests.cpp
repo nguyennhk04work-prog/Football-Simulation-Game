@@ -88,6 +88,18 @@ void testInvalidObservationsAreRejected() {
     throws([&] { memory.update(0.5, {}); }, "non-monotonic update time is rejected");
 }
 
+void testEntityTeamIdentityCannotChangeWithinMatch() {
+    PerceptionMemory memory;
+    memory.update(2.0, {{5U, 0U, {2.0, 0.0}, {}, 2.0, 1.0}});
+    throws([&] {
+        memory.update(3.0, {{5U, 1U, {3.0, 0.0}, {}, 3.0, 1.0}});
+    }, "an existing entity cannot change team ownership within a match");
+    expect(memory.find(5U) != nullptr && memory.find(5U)->teamId == 0U,
+           "rejected team reassignment preserves the original belief ownership");
+    near(memory.find(5U)->estimatedPosition.x, 2.0,
+         "rejected team reassignment preserves the prior observation");
+}
+
 void testEntityObservationTimeCannotRegress() {
     PerceptionMemory memory;
     memory.update(2.0, {{5U, 0U, {2.0, 0.0}, {}, 2.0, 1.0}});
@@ -144,6 +156,7 @@ int main() {
     testExpiredBeliefIsRemoved();
     testInputOrderDoesNotAffectBeliefOrder();
     testInvalidObservationsAreRejected();
+    testEntityTeamIdentityCannotChangeWithinMatch();
     testEntityObservationTimeCannotRegress();
     testRepeatedUpdatesPreserveAndReplaceBeliefs();
     testInvalidConfigurationIsRejected();
