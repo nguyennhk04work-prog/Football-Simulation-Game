@@ -1,6 +1,7 @@
 import hashlib
 import io
 import json
+import random
 import tempfile
 import struct
 import sys
@@ -35,6 +36,41 @@ def make_png(width: int = 1, height: int = 1, pixel: int = 0) -> bytes:
 
 
 class RenderEvidenceMatrixTests(unittest.TestCase):
+    def test_mmap_validator_streams_large_compressed_image_across_idat_chunks(self):
+        data = build()
+        width = 256
+        height = 256
+        pixels = random.Random(7).randbytes(width * height * 4)
+        scanlines = b"".join(
+            b"\x00" + pixels[row * width * 4:(row + 1) * width * 4]
+            for row in range(height)
+        )
+        compressed = zlib.compress(scanlines, level=1)
+        self.assertGreater(len(compressed), 64 * 1024)
+        header = struct.pack(">IIBBBBB", width, height, 8, 6, 0, 0, 0)
+        idat_chunks = b"".join(
+            png_chunk(b"IDAT", compressed[offset:offset + 32 * 1024])
+            for offset in range(0, len(compressed), 32 * 1024)
+        )
+        png = (
+            b"\x89PNG\r\n\x1a\n"
+            + png_chunk(b"IHDR", header)
+            + idat_chunks
+            + png_chunk(b"IEND", b"")
+        )
+        with tempfile.TemporaryDirectory() as temporary:
+            root = Path(temporary)
+            raster = root / "multi-idat-large.png"
+            raster.write_bytes(png)
+            item = data["families"][0]["evidence"][0]
+            item.update({
+                "status": "REVIEWED",
+                "render_path": raster.name,
+                "sha256": hashlib.sha256(png).hexdigest(),
+                "reviewer_disposition": "PASS",
+            })
+            self.assertEqual(validate(data, root), [])
+
     def test_full_family_edition_size_matrix_is_unreviewed(self):
         data = build()
         self.assertEqual(validate(data), [])
@@ -282,6 +318,32 @@ class RenderEvidenceMatrixTests(unittest.TestCase):
             errors = validate(data, root)
         self.assertTrue(any("palette has more entries than bit depth permits" in error
                             for error in errors))
+
+    def test_rejects_idat_decompression_beyond_declared_dimensions(self):
+        data = build()
+        with tempfile.TemporaryDirectory() as temporary:
+            root = Path(temporary)
+            header = struct.pack(">IIBBBBB", 1, 1, 8, 6, 0, 0, 0)
+            # A 1x1 RGBA image needs exactly five decompressed scanline bytes.
+            # This payload expands far beyond that size while remaining tiny on disk.
+            oversized = zlib.compress(b"\x00" + b"\x00" * (1024 * 1024))
+            png = (
+                b"\x89PNG\r\n\x1a\n"
+                + png_chunk(b"IHDR", header)
+                + png_chunk(b"IDAT", oversized)
+                + png_chunk(b"IEND", b"")
+            )
+            raster = root / "oversized-idat.png"
+            raster.write_bytes(png)
+            item = data["families"][0]["evidence"][0]
+            item.update({
+                "status": "REVIEWED",
+                "render_path": raster.name,
+                "sha256": hashlib.sha256(png).hexdigest(),
+                "reviewer_disposition": "PASS",
+            })
+            errors = validate(data, root)
+        self.assertTrue(any("exceeds IHDR dimensions" in error for error in errors))
 
     def test_reviewed_rejects_invalid_compressed_image_stream(self):
         data = build()
