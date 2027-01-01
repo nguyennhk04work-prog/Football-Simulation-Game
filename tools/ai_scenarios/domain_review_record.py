@@ -198,13 +198,26 @@ def build_report(record: dict[str, Any]) -> dict[str, Any]:
     }
 
 
+def _reject_duplicate_json_keys(pairs: list[tuple[str, Any]]) -> dict[str, Any]:
+    """Reject duplicate object keys instead of silently accepting the last value."""
+    result: dict[str, Any] = {}
+    for key, value in pairs:
+        if key in result:
+            raise ValueError(f"duplicate JSON object key: {key}")
+        result[key] = value
+    return result
+
+
 def main() -> int:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("review", type=Path)
     parser.add_argument("--output", type=Path)
     args = parser.parse_args()
     try:
-        record = json.loads(args.review.read_text(encoding="utf-8"))
+        record = json.loads(
+            args.review.read_text(encoding="utf-8"),
+            object_pairs_hook=_reject_duplicate_json_keys,
+        )
         errors = validate_review(record)
         if errors:
             raise ValueError("; ".join(errors))

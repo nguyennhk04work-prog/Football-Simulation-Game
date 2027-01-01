@@ -1,7 +1,13 @@
+import json
 import unittest
 
 try:
-    from domain_review_record import DIMENSIONS, build_report, validate_review
+    from domain_review_record import (
+        DIMENSIONS,
+        _reject_duplicate_json_keys,
+        build_report,
+        validate_review,
+    )
 except ModuleNotFoundError as exc:
     if exc.name != "domain_review_record":
         raise
@@ -45,6 +51,15 @@ class DomainReviewRecordTests(unittest.TestCase):
         self.assertEqual(report["dimension_count"], 9)
         self.assertIsNone(report["quality_score"])
         self.assertEqual(report["disposition_counts"]["Good"], 9)
+
+    def test_json_parser_rejects_duplicate_object_keys_at_any_depth(self):
+        for payload in (
+            '{"code_commit":"trusted","code_commit":"overridden"}',
+            '{"reviewer":{"role":"analyst","role":"unknown"}}',
+        ):
+            with self.subTest(payload=payload):
+                with self.assertRaisesRegex(ValueError, "duplicate JSON object key"):
+                    json.loads(payload, object_pairs_hook=_reject_duplicate_json_keys)
 
     def test_requires_full_canonical_git_commit_sha(self):
         for invalid in ("abc123", "g" * 40, "A" * 40, "a" * 64):
