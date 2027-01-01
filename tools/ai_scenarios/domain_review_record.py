@@ -8,6 +8,7 @@ from __future__ import annotations
 
 import argparse
 import json
+import re
 from datetime import date
 from pathlib import Path
 from typing import Any
@@ -41,6 +42,11 @@ def _nonempty_string(value: Any) -> bool:
     return isinstance(value, str) and bool(value.strip())
 
 
+def _is_git_commit_sha(value: Any) -> bool:
+    # GitHub commit object IDs in this repository use the full SHA-1 form.
+    return isinstance(value, str) and re.fullmatch(r"[0-9a-f]{40}", value) is not None
+
+
 def validate_review(record: Any) -> list[str]:
     errors: list[str] = []
     if not isinstance(record, dict):
@@ -50,9 +56,11 @@ def validate_review(record: Any) -> list[str]:
     if missing:
         return [f"missing required fields: {missing}"]
 
-    for key in ("scenario_id", "fixture_revision", "code_commit", "profile_revision"):
+    for key in ("scenario_id", "fixture_revision", "profile_revision"):
         if not _nonempty_string(record[key]):
             errors.append(f"{key} must be a non-empty string")
+    if not _is_git_commit_sha(record["code_commit"]):
+        errors.append("code_commit must be a full 40-character lowercase Git commit SHA")
 
     seed = record["seed"]
     if not isinstance(seed, int) or isinstance(seed, bool) or seed < 0:
