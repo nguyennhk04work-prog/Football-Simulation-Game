@@ -120,6 +120,22 @@ class ArtworkBenchmarkAssetTests(unittest.TestCase):
         ):
             self.assertTrue(VERIFIER._is_reparse_point(Path("junction"), metadata))
 
+    def test_fallback_path_rejects_junction_components(self):
+        linked = self.root / "linked"
+        linked.mkdir()
+        (linked / "player.png").write_bytes(self.image_bytes)
+
+        with mock.patch.object(VERIFIER, "DESCRIPTOR_RELATIVE_OPEN", False), \
+             mock.patch.object(
+                 Path, "is_junction",
+                 new=lambda path: path.name == "linked",
+                 create=True,
+             ):
+            with self.assertRaisesRegex(ValueError, "symbolic links or junctions"):
+                VERIFIER.verify_sample_asset(
+                    self.root, self.sample(sourceImagePath="linked/player.png")
+                )
+
     def test_rejects_symlink_in_any_path_component(self):
         target = self.root / "real"
         target.mkdir()
