@@ -231,6 +231,8 @@ def validate(data: Any) -> list[str]:
         errors.append("unsupported schema")
     if data.get("disposition") != "HOLD_FOR_EVIDENCE":
         errors.append("candidate must remain held")
+    if data.get("candidate_type") != "disconnected_facial_loop_topology_study":
+        errors.append("unsupported candidate type")
 
     regions = data.get("regions")
     required = {"left_eye", "right_eye", "mouth"}
