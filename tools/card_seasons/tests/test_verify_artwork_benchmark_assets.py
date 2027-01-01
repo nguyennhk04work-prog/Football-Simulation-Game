@@ -147,9 +147,8 @@ class ArtworkBenchmarkAssetTests(unittest.TestCase):
         target.mkdir()
         (target / "player.png").write_bytes(self.image_bytes)
         junction = self.root / "linked-junction"
-        command = f'mklink /J "{junction}" "{target}"'
         completed = subprocess.run(
-            ["cmd.exe", "/c", command],
+            ["cmd.exe", "/c", "mklink", "/J", str(junction), str(target)],
             check=False,
             capture_output=True,
             text=True,
