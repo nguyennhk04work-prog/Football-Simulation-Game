@@ -160,13 +160,60 @@ class ArtworkBenchmarkAssetTests(unittest.TestCase):
             )
         self.assertTrue(junction.is_junction())
 
-        # Exercise the fallback traversal path used when descriptor-relative
-        # no-follow opens are unavailable on Windows.
+        # Exercise the native Windows handle-relative traversal path.
         with mock.patch.object(VERIFIER, "DESCRIPTOR_RELATIVE_OPEN", False):
             with self.assertRaisesRegex(ValueError, "symbolic links or junctions"):
                 VERIFIER.verify_sample_asset(
                     self.root, self.sample(sourceImagePath="linked-junction/player.png")
                 )
+
+    def test_windows_parent_swap_cannot_redirect_handle_relative_open(self):
+        if os.name != "nt":
+            self.skipTest("native Windows handle-relative traversal requires Windows")
+        if not hasattr(Path, "is_junction"):
+            self.skipTest("Path.is_junction requires Python 3.12+")
+
+        original_directory = self.root / "photos"
+        moved_directory = self.root / "photos-original"
+        attacker_directory = self.root / "attacker"
+        attacker_directory.mkdir()
+        Image.new("RGB", (19, 13), (200, 10, 10)).save(
+            attacker_directory / "player.png", format="PNG"
+        )
+
+        real_open_component = VERIFIER._windows_open_relative_component
+        swapped = False
+
+        def swap_after_open(parent_handle, name, directory):
+            nonlocal swapped
+            handle = real_open_component(parent_handle, name, directory)
+            if name == "photos" and directory and not swapped:
+                original_directory.rename(moved_directory)
+                completed = subprocess.run(
+                    ["cmd.exe", "/c", "mklink", "/J",
+                     str(original_directory), str(attacker_directory)],
+                    check=False, capture_output=True, text=True,
+                )
+                if completed.returncode != 0:
+                    VERIFIER.ctypes = None
+                    raise AssertionError(
+                        "could not install replacement junction during race test: "
+                        f"{completed.stdout} {completed.stderr}"
+                    )
+                swapped = True
+            return handle
+
+        with mock.patch.object(
+            VERIFIER, "_windows_open_relative_component",
+            side_effect=swap_after_open,
+        ):
+            result = VERIFIER.verify_sample_asset(self.root, self.sample())
+
+        self.assertTrue(swapped)
+        self.assertEqual(
+            result["sourceImageSha256"], self.digest,
+            "the opened directory handle must not be redirected by a path replacement",
+        )
 
     def test_rejects_symlink_in_any_path_component(self):
         target = self.root / "real"
