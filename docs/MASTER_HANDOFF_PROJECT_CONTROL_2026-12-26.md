@@ -22,27 +22,27 @@ All 20 open PRs were refreshed for head SHA, base branch, base SHA, state, draft
 | PR | Stream | Branch | Current head SHA | Base branch | Ahead / behind main | Draft | Mergeable |
 |---|---|---|---|---|---:|---|---|
 | #342 | 09 Input | design/input-control-accessibility-workstream-2026-12-31 | eacdaba7fe0e075b6974e242f9e3b0fa36cd2463 | main | 34 / 84 | No | No |
-| #343 | 07 Experience support | design/settings-durable-persistence-recovery-2026-12-31 | 735bdee8a388266ebee9f85b42d61cf02b53d91c | main | 2 / 84 | No | Yes |
-| #344 | 02 Simulation support | perf/matchruntime-workload-attribution-plan | d99e836fe4809fba0cfb6be251d9f982f2ad6b3e | main | 2 / 84 | No | Yes |
-| #345 | 01 AI support | docs/ai-football-domain-review-protocol-2026-12-31 | 46aefe5cd63e0d0376ff2d0adcbaa6db8e885df5 | main | 1 / 84 | No | Yes |
+| #343 | 07 Experience support | design/settings-durable-persistence-recovery-2026-12-31 | 735bdee8a388266ebee9f85b42d61cf02b53d91c | main | 2 / 84 | No | No |
+| #344 | 02 Simulation support | perf/matchruntime-workload-attribution-plan | d99e836fe4809fba0cfb6be251d9f982f2ad6b3e | main | 2 / 84 | No | No |
+| #345 | 01 AI support | docs/ai-football-domain-review-protocol-2026-12-31 | 46aefe5cd63e0d0376ff2d0adcbaa6db8e885df5 | main | 1 / 84 | No | No |
 | #346 | 01 AI | feat/ai-domain-review-record-validator-2026-12-31 | 8217ceca21fc96f556d3f4332e5a98806bfc958b | main | 16 / 84 | No | No |
-| #347 | 02 Simulation | workload/match-runtime-neutral-vs-full-commanded | d951b6f22396d15ec9d3b982dc2945165eee8120 | main | 2 / 84 | Yes | Yes |
+| #347 | 02 Simulation | workload/match-runtime-neutral-vs-full-commanded | d951b6f22396d15ec9d3b982dc2945165eee8120 | main | 2 / 84 | Yes | No |
 | #348 | 03 Character | characters/verify-whole-face-topology-connectivity | 73b58838473f85126efeff1fd524db9ad8ca7e2a | main | 23 / 84 | Yes | No |
 | #349 | 02 Simulation | workload/match-runtime-sparse-commanded-fixture | 3f90515d29334db679efcaeb958035a0571d02b2 | #347 branch | 10 / 84 | No | Yes |
-| #350 | 02 Simulation support | perf/scoped-allocation-attribution-plan | a0fb4fcd16d733894ff9f824f3ccbaf7ee3248dc | main | 1 / 81 | No | Yes |
+| #350 | 02 Simulation support | perf/scoped-allocation-attribution-plan | a0fb4fcd16d733894ff9f824f3ccbaf7ee3248dc | main | 1 / 81 | No | No |
 | #355 | 06 Tactical | tactical/multi-actor-command-runtime-scenario-2026-12-31 | b2ddbaca51a0afc52646af0e9ac6ee176da55a04 | main | 7 / 77 | Yes | Yes |
 | #356 | 04 Season Card | cards/72-render-evidence-completeness-gate-2026-12-31 | a4d7c6c184b8d8d6a896da655aeac5ccd1eda11e | main | 34 / 77 | Yes | Yes |
-| #357 | 08 Artwork | fix/artwork-benchmark-canonical-sha256-2026-12-31 | 38b0d6d92d55bd3c22372ca6d118eee7a032f958 | main | 15 / 77 | Yes | Yes |
+| #357 | 08 Artwork | fix/artwork-benchmark-canonical-sha256-2026-12-31 | 38b0d6d92d55bd3c22372ca6d118eee7a032f958 | main | 15 / 77 | Yes | No |
 | #358 | 05 Integration | integration/portable-adapter-roundtrip-parity-2026-12-31 | d807419aa89fd046a045150f64c9d8aa5dafc060 | main | 4 / 77 | Yes | No |
-| #359 | 07 Experience | settings/global-snapshot-scope-isolation-2026-12-31 | 6bbbf68abe0abeb2bac276219de52a578f881c55 | main | 1 / 76 | Yes | Yes |
-| #360 | 01 AI | ai/reject-invalid-observer-identity-candidates-2026-12-31 | 907c225ca7607eeb982bedc95595ec5af0d49317 | main | 13 / 62 | Yes | Yes |
+| #359 | 07 Experience | settings/global-snapshot-scope-isolation-2026-12-31 | 6bbbf68abe0abeb2bac276219de52a578f881c55 | main | 1 / 76 | Yes | No |
+| #360 | 01 AI | ai/reject-invalid-observer-identity-candidates-2026-12-31 | 907c225ca7607eeb982bedc95595ec5af0d49317 | main | 13 / 62 | Yes | No |
 | #361 | 04 Season Card child | fix/season-card-png-bounded-decompression-2026-12-31 | 7825a6cab9b9eac830ecd441fdafe39ef12596d5 | #356 branch | 32 / 77 | Yes | No |
-| #362 | 09 Input child | fix/input-binding-distinct-chords-2026-12-31 | 2248af0bd9e21f4ff81bcb73f8bc6bde23229a5d | #342 branch | 37 / 84 | Yes | No |
+| #362 | 09 Input child | fix/input-binding-distinct-chords-2026-12-31 | 2248af0bd9e21f4ff81bcb73f8bc6bde23229a5d | #342 branch | 37 / 84 | Yes | Yes |
 | #363 | 02 Simulation | fix/match-runtime-decimal-fixed-step-roundoff-2027-01-01 | 260e28817105fb4917728f9ed284555c8a5ccd8d | main | 8 / 27 | Yes | Yes |
 | #364 | 08 Artwork child | test/artwork-windows-junction-runtime-cycle22 | 331a4e90246c6d1df98043b29b800277b49122ed | #357 branch | 19 / 77 | Yes | Yes |
-| #365 | 03 Character child | fix/character-topology-candidate-type-cycle22 | a666d30e1308c302267672d6608bdb1eb97b9c6c | #348 branch | 29 / 84 | Yes | No |
+| #365 | 03 Character child | fix/character-topology-candidate-type-cycle22 | a666d30e1308c302267672d6608bdb1eb97b9c6c | #348 branch | 29 / 84 | Yes | Yes |
 
-All 20 PRs remain diverged from main at comparison head 7ea49763ea5b62a8334fe86b402d60dfe356546e. Mergeable=true is not acceptance. Current base stacks remain #349 → #347; #361 → #356; #362 → #342; #364 → #357; #365 → #348.
+All 20 PRs remain diverged from main at comparison head 7ea49763ea5b62a8334fe86b402d60dfe356546e. GitHub mergeability flags were refreshed after the Handoff update commit ddfc359b3d7724f5add703c7776611ad786fa2ec: #349/#355/#356/#362/#363/#364/#365 currently report mergeable=true; the other 13 report false. Mergeable=true is not acceptance. Current base stacks remain #349 → #347; #361 → #356; #362 → #342; #364 → #357; #365 → #348.
 - Current #356 vs #361 compare: diverged, #361 5 ahead / 7 behind, merge base 0e514d9c943741a50c6d27574bd6b3ae080077e8. Same two Season Card validator/test files remain the overlap.
 - Main compare counts reflect commits ahead/behind relative to the comparison head only; no rebase or merge is implied.
 
