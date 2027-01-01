@@ -43,6 +43,180 @@ def _is_reparse_point(path: Path, metadata: os.stat_result) -> bool:
     return bool(is_junction is not None and is_junction())
 
 
+def _windows_open_relative_component(parent_handle, name: str, directory: bool):
+    """Open one child relative to an already-open Windows directory handle.
+
+    NtCreateFile's RootDirectory anchors resolution to the parent handle. The
+    OPEN_REPARSE_POINT option makes the returned handle refer to a reparse
+    point itself so it can be rejected before any child is traversed.
+    """
+    import ctypes
+    from ctypes import wintypes
+
+    class UnicodeString(ctypes.Structure):
+        _fields_ = [
+            ("Length", wintypes.USHORT),
+            ("MaximumLength", wintypes.USHORT),
+            ("Buffer", wintypes.LPWSTR),
+        ]
+
+    class ObjectAttributes(ctypes.Structure):
+        _fields_ = [
+            ("Length", wintypes.ULONG),
+            ("RootDirectory", wintypes.HANDLE),
+            ("ObjectName", ctypes.POINTER(UnicodeString)),
+            ("Attributes", wintypes.ULONG),
+            ("SecurityDescriptor", wintypes.LPVOID),
+            ("SecurityQualityOfService", wintypes.LPVOID),
+        ]
+
+    class IoStatusBlock(ctypes.Structure):
+        _fields_ = [
+            ("Status", wintypes.LONG),
+            ("Information", ctypes.c_size_t),
+        ]
+
+    class FileAttributeTagInfo(ctypes.Structure):
+        _fields_ = [
+            ("FileAttributes", wintypes.DWORD),
+            ("ReparseTag", wintypes.DWORD),
+        ]
+
+    kernel32 = ctypes.WinDLL("kernel32", use_last_error=True)
+    ntdll = ctypes.WinDLL("ntdll")
+    get_info = kernel32.GetFileInformationByHandleEx
+    get_info.argtypes = [
+        wintypes.HANDLE, ctypes.c_int, wintypes.LPVOID, wintypes.DWORD
+    ]
+    get_info.restype = wintypes.BOOL
+
+    component_buffer = ctypes.create_unicode_buffer(name)
+    component = UnicodeString(
+        len(name.encode("utf-16-le")),
+        len(name.encode("utf-16-le")),
+        ctypes.cast(component_buffer, wintypes.LPWSTR),
+    )
+    attributes = ObjectAttributes(
+        ctypes.sizeof(ObjectAttributes),
+        parent_handle,
+        ctypes.pointer(component),
+        0x40,  # OBJ_CASE_INSENSITIVE
+        None,
+        None,
+    )
+    io_status = IoStatusBlock()
+    child_handle = wintypes.HANDLE()
+    desired_access = 0x00000001 | 0x00000080 | 0x00100000
+    create_options = 0x00000001 | 0x00200000 | 0x00000020
+    if not directory:
+        desired_access = 0x80000000 | 0x00000080 | 0x00100000
+        create_options = 0x00000040 | 0x00200000 | 0x00000020
+
+    nt_create_file = ntdll.NtCreateFile
+    nt_create_file.argtypes = [
+        ctypes.POINTER(wintypes.HANDLE), wintypes.ULONG,
+        ctypes.POINTER(ObjectAttributes), ctypes.POINTER(IoStatusBlock),
+        ctypes.c_void_p, wintypes.ULONG, wintypes.ULONG, wintypes.ULONG,
+        wintypes.ULONG, ctypes.c_void_p, wintypes.ULONG,
+    ]
+    nt_create_file.restype = wintypes.LONG
+    status = nt_create_file(
+        ctypes.byref(child_handle),
+        desired_access,
+        ctypes.byref(attributes),
+        ctypes.byref(io_status),
+        None,
+        0,
+        0x00000001 | 0x00000002 | 0x00000004,  # share read/write/delete
+        1,  # FILE_OPEN
+        create_options,
+        None,
+        0,
+    )
+    if status < 0:
+        to_dos_error = ntdll.RtlNtStatusToDosError
+        to_dos_error.argtypes = [wintypes.ULONG]
+        to_dos_error.restype = wintypes.ULONG
+        error_code = int(to_dos_error(status))
+        raise OSError(error_code, ctypes.FormatError(error_code), name)
+
+    info = FileAttributeTagInfo()
+    if not get_info(child_handle, 9, ctypes.byref(info), ctypes.sizeof(info)):
+        error_code = ctypes.get_last_error()
+        kernel32.CloseHandle(child_handle)
+        raise OSError(error_code, ctypes.FormatError(error_code), name)
+
+    is_reparse = bool(info.FileAttributes & 0x00000400)
+    is_directory = bool(info.FileAttributes & 0x00000010)
+    if is_reparse or is_directory != directory:
+        kernel32.CloseHandle(child_handle)
+        if is_reparse:
+            raise ValueError(
+                "sourceImagePath must not traverse symbolic links or junctions"
+            )
+        raise ValueError(
+            "sourceImagePath contains a non-directory component"
+            if directory else "source image must be a regular file"
+        )
+    return child_handle
+
+
+def _open_windows_relative_file(root: Path, parts, relative_name: str):
+    """Open a file by walking native Windows handles, never re-resolving paths."""
+    import ctypes
+    import msvcrt
+    from ctypes import wintypes
+
+    kernel32 = ctypes.WinDLL("kernel32", use_last_error=True)
+    kernel32.CreateFileW.argtypes = [
+        wintypes.LPCWSTR, wintypes.DWORD, wintypes.DWORD,
+        wintypes.LPVOID, wintypes.DWORD, wintypes.DWORD, wintypes.HANDLE
+    ]
+    kernel32.CreateFileW.restype = wintypes.HANDLE
+    kernel32.CloseHandle.argtypes = [wintypes.HANDLE]
+    kernel32.CloseHandle.restype = wintypes.BOOL
+
+    root_handle = kernel32.CreateFileW(
+        str(root),
+        0x00000001 | 0x00000080 | 0x00100000,
+        0x00000001 | 0x00000002 | 0x00000004,
+        None,
+        3,  # OPEN_EXISTING
+        0x02000000 | 0x00200000,  # BACKUP_SEMANTICS | OPEN_REPARSE_POINT
+        None,
+    )
+    invalid_handle = ctypes.c_void_p(-1).value
+    if root_handle == invalid_handle:
+        error_code = ctypes.get_last_error()
+        raise OSError(error_code, ctypes.FormatError(error_code), str(root))
+
+    handles = [root_handle]
+    try:
+        for component in parts[:-1]:
+            child = _windows_open_relative_component(handles[-1], component, True)
+            handles.append(child)
+
+        file_handle = _windows_open_relative_component(handles[-1], parts[-1], False)
+        try:
+            descriptor = msvcrt.open_osfhandle(
+                int(file_handle), os.O_RDONLY | getattr(os, "O_BINARY", 0)
+            )
+        except Exception:
+            kernel32.CloseHandle(file_handle)
+            raise
+        file_handle = None  # ownership transferred to the CRT descriptor
+        return os.fdopen(descriptor, "rb")
+    except OSError as exc:
+        if isinstance(exc, FileNotFoundError):
+            raise ValueError(f"source image does not exist: {relative_name}") from exc
+        raise ValueError(
+            f"cannot safely open source image {relative_name}: {exc}"
+        ) from exc
+    finally:
+        for handle in reversed(handles):
+            kernel32.CloseHandle(handle)
+
+
 def _open_regular_file(root: Path, relative_name: str):
     if not isinstance(relative_name, str) or not relative_name.strip():
         raise ValueError("sourceImagePath must be a non-empty relative POSIX path")
@@ -113,6 +287,9 @@ def _open_regular_file(root: Path, relative_name: str):
             if current_descriptor != root_descriptor:
                 os.close(current_descriptor)
             os.close(root_descriptor)
+
+    if os.name == "nt":
+        return _open_windows_relative_file(root, relative.parts, relative_name)
 
     # Best-effort fallback for platforms without descriptor-relative opens.
     # O_NOFOLLOW still protects the final component where the platform offers it.
