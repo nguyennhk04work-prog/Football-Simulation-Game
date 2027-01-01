@@ -42,7 +42,7 @@ All 20 active PRs refreshed from GitHub for state, branch, head SHA, base branch
 | #362 | 09 Input child | fix/input-binding-distinct-chords-2026-12-31 | 2248af0bd9e21f4ff81bcb73f8bc6bde23229a5d | #342 branch | Yes | clean |
 | #363 | 02 Simulation | fix/match-runtime-decimal-fixed-step-roundoff-2027-01-01 | 260e28817105fb4917728f9ed284555c8a5ccd8d | main | Yes | clean |
 | #364 | 08 Artwork child | test/artwork-windows-junction-runtime-cycle22 | 331a4e90246c6d1df98043b29b800277b49122ed | #357 branch | Yes | clean |
-| #365 | 03 Character child | fix/character-topology-candidate-type-cycle22 | a666d30e1308c302267672d6608bdb1eb97b9c6c | #348 branch | Yes | clean |
+| #365 | 03 Character child | fix/character-topology-candidate-type-cycle22 | a666d30e1308c302267672d6608bdb1eb97b9c6c | #348 branch | Yes | dirty |
 
 Dependency stacks: #349 → #347; #361 → #356; #362 → #342; #364 → #357; #365 → #348. #361 remains dirty against #356; #342, #346, #348 and #358 are dirty against main at this snapshot. Do not rebase/force-push blindly. Re-read mergeability immediately before any integration decision.
 
