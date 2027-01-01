@@ -306,6 +306,7 @@ int main() {
     testRestingBallRemainsSupportedAcrossConsecutiveFixedSteps();
     testRuntimeAcquiresPossessionAndEmitsFirstTouchEvent();
     testRuntimeRejectsPossessionOwnerOutsideRoster();
+    testMaxContactIterationCountCannotOverflowTrajectoryReserve();
     testClockRejectsFixedStepThatCannotAdvanceRepresentableTime();
     testTinyPositiveBallInverseMassDoesNotOverflowPossessionSetup();
     testCommandValidation();
