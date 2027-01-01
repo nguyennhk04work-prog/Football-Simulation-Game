@@ -173,6 +173,13 @@ class FacialLoopCandidateTests(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, "invalid loop patch parameters"):
             ring_patch(10 ** 10000, 0.0, 0.1, 0.1)
 
+    def test_ring_patch_rejects_non_integer_topology_counts(self):
+        for levels, segments in ((2.5, 24), (4, 8.5), (True, 24), (4, True)):
+            with self.subTest(levels=levels, segments=segments):
+                with self.assertRaisesRegex(ValueError, "invalid loop patch parameters"):
+                    ring_patch(0.0, 0.0, 0.1, 0.1,
+                               levels=levels, segments=segments)
+
 
 if __name__ == "__main__":
     unittest.main()
