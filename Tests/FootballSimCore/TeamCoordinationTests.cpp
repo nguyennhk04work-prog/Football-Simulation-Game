@@ -106,6 +106,32 @@ void invalidInputsAreRejected() {
     catch (const std::exception&) { threw = true; }
     expect(threw, "non-normalized candidate score is rejected");
 }
+void invalidTeamAndEntityTargetIdentitiesAreRejected() {
+    auto invalidTeam = input(2U, 7U, FootballIntentType::Support, 0U, 0.8);
+    bool threw = false;
+    try { (void)planTeamCoordinationSignals(profile(), {invalidTeam}); }
+    catch (const std::exception&) { threw = true; }
+    expect(threw, "team IDs outside the two-team match contract are rejected");
+
+    auto selfPress = input(0U, 7U, FootballIntentType::Press, 7U, 0.8);
+    threw = false;
+    try { (void)planTeamCoordinationSignals(profile(), {selfPress}); }
+    catch (const std::exception&) { threw = true; }
+    expect(threw, "a player cannot be assigned to press itself");
+
+    auto selfCover = input(0U, 7U, FootballIntentType::Cover, 7U, 0.8);
+    threw = false;
+    try { (void)planTeamCoordinationSignals(profile(), {selfCover}); }
+    catch (const std::exception&) { threw = true; }
+    expect(threw, "a player cannot be assigned to cover itself");
+
+    auto unknownIntent = input(0U, 7U,
+        static_cast<FootballIntentType>(255U), 0U, 0.8);
+    threw = false;
+    try { (void)planTeamCoordinationSignals(profile(), {unknownIntent}); }
+    catch (const std::exception&) { threw = true; }
+    expect(threw, "unknown football intent values are rejected instead of silently ignored");
+}
 void orderingIsDeterministic() {
     const std::vector<TeamCandidateInput> inputs{
         input(1U, 5U, FootballIntentType::Support, 0U, 0.6),
@@ -133,6 +159,7 @@ int main() {
     budgetAndDisabledPolicyAreRespected();
     actionCandidatesAreNotConvertedToTeamRoleSignals();
     invalidInputsAreRejected();
+    invalidTeamAndEntityTargetIdentitiesAreRejected();
     orderingIsDeterministic();
     if (failures != 0) return 1;
     std::cout << "FootballSimCore team coordination tests passed\n";

@@ -32,9 +32,33 @@ bool supportedRole(FootballIntentType intent, TeamCoordinationRole& role) noexce
     return false;
 }
 
+bool validIntent(FootballIntentType intent) noexcept {
+    switch (intent) {
+    case FootballIntentType::Support:
+    case FootballIntentType::Pass:
+    case FootballIntentType::Carry:
+    case FootballIntentType::Shoot:
+    case FootballIntentType::Press:
+    case FootballIntentType::Cover:
+    case FootballIntentType::Recover:
+        return true;
+    }
+    return false;
+}
+
+bool requiresEntityTarget(FootballIntentType intent) noexcept {
+    return intent == FootballIntentType::Press ||
+        intent == FootballIntentType::Cover;
+}
+
 bool valid(const TeamCandidateInput& input) noexcept {
     const auto& candidate = input.candidate;
-    return input.sourceEntityId != 0U &&
+    return input.teamId <= 1U &&
+        input.sourceEntityId != 0U &&
+        validIntent(candidate.intent) &&
+        (!requiresEntityTarget(candidate.intent) ||
+         (candidate.targetEntityId != 0U &&
+          candidate.targetEntityId != input.sourceEntityId)) &&
         candidate.targetPosition.isFinite() &&
         std::isfinite(candidate.sourceConfidence) &&
         candidate.sourceConfidence >= 0.0 && candidate.sourceConfidence <= 1.0 &&
