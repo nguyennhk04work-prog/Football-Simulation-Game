@@ -8,6 +8,8 @@ from __future__ import annotations
 import argparse
 import hashlib
 import json
+import mmap
+import os
 import re
 import struct
 import zlib
@@ -47,7 +49,7 @@ def _validate_png_structure(data: bytes) -> list[str]:
     seen_idat = False
     idat_ended = False
     seen_iend = False
-    idat_parts: list[bytes] = []
+    idat_ranges: list[tuple[int, int]] = []
     width = height = bit_depth = color_type = interlace = 0
 
     while offset < len(data):
@@ -60,9 +62,10 @@ def _validate_png_structure(data: bytes) -> list[str]:
         if chunk_end > len(data):
             errors.append("truncated PNG chunk payload")
             break
-        payload = data[offset + 8:offset + 8 + length]
+        payload = memoryview(data)[offset + 8:offset + 8 + length]
         stored_crc = struct.unpack(">I", data[offset + 8 + length:chunk_end])[0]
-        actual_crc = zlib.crc32(chunk_type + payload) & 0xFFFFFFFF
+        actual_crc = zlib.crc32(chunk_type)
+        actual_crc = zlib.crc32(payload, actual_crc) & 0xFFFFFFFF
         if stored_crc != actual_crc:
             errors.append(f"PNG {chunk_type.decode('ascii', errors='replace')} chunk CRC mismatch")
             break
@@ -124,7 +127,7 @@ def _validate_png_structure(data: bytes) -> list[str]:
                 errors.append("indexed PNG must contain PLTE before IDAT")
                 break
             seen_idat = True
-            idat_parts.append(payload)
+            idat_ranges.append((offset + 8, offset + 8 + length))
         elif chunk_type == b"IEND":
             if length != 0 or not seen_idat:
                 errors.append("PNG IEND is malformed or precedes IDAT")
@@ -181,26 +184,50 @@ def _validate_png_structure(data: bytes) -> list[str]:
     filter_counts = [count for _, _, count in filter_ranges]
     total_output = 0
     decompressor = zlib.decompressobj()
-    pending = b"".join(idat_parts)
-    try:
-        while pending:
-            chunk = decompressor.decompress(pending, 64 * 1024)
-            pending = decompressor.unconsumed_tail
-            chunk_start = total_output
-            total_output += len(chunk)
-            if total_output > expected_size:
-                return ["PNG IDAT decompressed data exceeds IHDR dimensions"]
 
-            chunk_end = total_output
-            for index, position in enumerate(filter_positions):
-                stride = filter_strides[index]
-                while filter_counts[index] > 0 and position < chunk_end:
-                    if position >= chunk_start and chunk[position - chunk_start] > 4:
-                        return ["PNG scanline uses an invalid filter method"]
-                    position += stride
-                    filter_counts[index] -= 1
-                filter_positions[index] = position
-            if not pending:
+    def inspect_output(chunk: bytes) -> list[str]:
+        nonlocal total_output
+        chunk_start = total_output
+        total_output += len(chunk)
+        if total_output > expected_size:
+            return ["PNG IDAT decompressed data exceeds IHDR dimensions"]
+
+        chunk_end = total_output
+        for index, position in enumerate(filter_positions):
+            stride = filter_strides[index]
+            while filter_counts[index] > 0 and position < chunk_end:
+                if position >= chunk_start and chunk[position - chunk_start] > 4:
+                    return ["PNG scanline uses an invalid filter method"]
+                position += stride
+                filter_counts[index] -= 1
+            filter_positions[index] = position
+        return []
+
+    try:
+        for range_index, (range_start, range_end) in enumerate(idat_ranges):
+            # Feed bounded views of the original PNG buffer directly to zlib.
+            # This avoids retaining every IDAT payload and allocating a second
+            # joined compressed stream alongside the source image.
+            for input_start in range(range_start, range_end, 64 * 1024):
+                input_end = min(input_start + 64 * 1024, range_end)
+                pending = memoryview(data)[input_start:input_end]
+                while pending:
+                    chunk = decompressor.decompress(pending, 64 * 1024)
+                    pending = decompressor.unconsumed_tail
+                    errors = inspect_output(chunk)
+                    if errors:
+                        return errors
+                    if decompressor.eof:
+                        has_more_input = bool(pending) or input_end < range_end or any(
+                            later_end > later_start
+                            for later_start, later_end in idat_ranges[range_index + 1:]
+                        )
+                        if decompressor.unused_data or has_more_input:
+                            return ["PNG IDAT stream has trailing or incomplete compressed data"]
+                        break
+                if decompressor.eof:
+                    break
+            if decompressor.eof:
                 break
     except zlib.error:
         return ["PNG IDAT stream is not valid zlib-compressed data"]
@@ -285,16 +312,26 @@ def _validate_render_evidence(
         errors.append(f"{key}/{size}: referenced raster evidence does not exist")
         return errors
 
-    raster_bytes = candidate.read_bytes()
-    # Evidence slots are specifically PNG review renders. A file extension or
-    # matching hash alone must not allow arbitrary text/SVG data to pass as raster.
-    for png_error in _validate_png_structure(raster_bytes):
-        errors.append(f"{key}/{size}: {png_error}")
+    # Memory-map the raster instead of materializing the complete compressed
+    # file as a Python bytes object. PNG chunk payloads and IDAT input are then
+    # processed as bounded views; only decompressed output chunks are allocated.
+    try:
+        with candidate.open("rb") as raster_file:
+            if os.fstat(raster_file.fileno()).st_size == 0:
+                errors.append(f"{key}/{size}: invalid PNG signature")
+                return errors
+            with mmap.mmap(raster_file.fileno(), 0, access=mmap.ACCESS_READ) as raster_bytes:
+                # Evidence slots are specifically PNG review renders. A file
+                # extension or matching hash alone cannot pass as raster.
+                for png_error in _validate_png_structure(raster_bytes):
+                    errors.append(f"{key}/{size}: {png_error}")
 
-    if isinstance(digest, str) and SHA256_PATTERN.fullmatch(digest):
-        actual = hashlib.sha256(raster_bytes).hexdigest()
-        if actual != digest:
-            errors.append(f"{key}/{size}: raster SHA-256 does not match manifest")
+                if isinstance(digest, str) and SHA256_PATTERN.fullmatch(digest):
+                    actual = hashlib.sha256(raster_bytes).hexdigest()
+                    if actual != digest:
+                        errors.append(f"{key}/{size}: raster SHA-256 does not match manifest")
+    except OSError:
+        errors.append(f"{key}/{size}: referenced raster evidence cannot be read")
     return errors
 
 
