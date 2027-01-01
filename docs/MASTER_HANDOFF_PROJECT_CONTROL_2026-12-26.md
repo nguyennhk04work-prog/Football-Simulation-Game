@@ -1,5 +1,18 @@
 # MASTER HANDOFF — PROJECT CONTROL & GAME DIRECTOR
 
+## OWNER DECISION REGISTER — 2027-01-01
+
+### AUD-002 — DECIDED: OPTION 2
+Owner explicitly selected Option 2: **Sheet 27 is the sole authoritative source for measurement definitions.** Duplicate measurement/method fields in Sheet 36 are non-authoritative references only and must point machine-readably to the corresponding canonical definition in Sheet 27. They must not retain competing measurement semantics or be used as independent definitions.
+
+Implementation constraints:
+- Preserve all 88 attribute IDs and existing source lineage; do not create new measurement IDs, calibrations, OVR/G10 weights, runtime bindings or empirical claims.
+- For ATTR_PHY_02 and ATTR_ATTACK_04, retain Sheet 27 wording as canonical. Mark the corresponding Sheet 36 duplicate fields as non-authoritative and add explicit pointers to the matching Sheet 27 row/definition.
+- Do not change unrelated workbook content or infer new measurement semantics.
+- Treat the workbook update as a controlled artifact revision; verify formulas, references, sheet structure, IDs and semantic parity before publishing a new version.
+- DOC-131 is superseded as to the owner-decision status: decision is no longer pending. Implementation and validation remain outstanding until the revised workbook is produced and verified.
+- This decision resolves the AUD-002 owner gate only. It does not itself complete Stream 01 or Stream 06, and does not change progress percentages.
+
 ## CURRENT AUTHORITATIVE PROJECT STATE — 2027-01-01 — CYCLE 28
 
 Protocol fully reread: docs/PROJECT_WORKING_PROTOCOL_9_WORKSTREAMS.md, blob d853a6bf027024258ccb613637c8abec121809f3. Previous authoritative Handoff Cycle 27 was read before work (blob 1785655ccf0d8d7d02eaf6f881fef6b7e851104d). Live GitHub state was refreshed again during Cycle 28. Repository nguyennhk04work-prog/Football-Simulation-Game; default branch main; main head at cycle start 5c387882b84b5c57866149235fc8de76251c556c.
