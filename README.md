@@ -52,7 +52,8 @@ Engine được đề xuất cho prototype; quyết định khóa engine cuối 
 - Mở tools/match_viewer/index.html bằng trình duyệt và nạp JSON snapshot/replay theo hợp đồng trong tools/match_viewer/README.md.
 - Tạo controlled 1v1 MatchRuntime debug replay bằng target match_viewer_demo; xem hướng dẫn trong tools/match_viewer/README.md.
 - Tạo observer-limited AI 1v1 replay bằng target match_ai_viewer_demo: `cmake --build build --target match_ai_viewer_demo`, sau đó chạy `./build/match_ai_viewer_demo match_ai_viewer_demo.json` và nạp JSON vào viewer.
-- AI demo nối perception/memory -> candidate -> command adapter -> MatchRuntime; fixture synthetic, Carry chưa có dribble anchor, không đại diện kick/pass, contact calibration hoặc product acceptance.
+- AI demo nối perception/memory -> candidate -> command adapter -> MatchRuntime; bật kinematic carry anchor bằng offset fixture do caller cấp để bóng theo vị trí/hướng cầu thủ khi có quyền kiểm soát. Đây chưa phải dribble vật lý/foot animation, không đại diện kick/pass, contact calibration hoặc product acceptance.
+- [DOC-113 — MatchRuntime Player-Local Ball Carry Anchor](docs/DOC-113_MATCHRUNTIME_PLAYER_LOCAL_BALL_CARRY_ANCHOR.md) ghi rõ hợp đồng và giới hạn của cơ chế follow bóng thử nghiệm.
 - Cả hai replay demo dùng điều kiện khởi tạo tổng hợp; không phải một trận bóng đá hoàn chỉnh hoặc bằng chứng browser validation.
 
 ## Tài liệu
