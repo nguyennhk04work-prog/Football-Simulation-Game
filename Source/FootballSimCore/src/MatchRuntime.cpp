@@ -541,6 +541,25 @@ MatchAdvanceResult advanceMatch(
                             ? segment.durationSeconds : 0.0;
                         auto candidate = applySweptBallFootAction(sweptInput);
                         if (!candidate.hit) continue;
+                        if (candidate.hit->timeFraction == 0.0) {
+                            const BallMotionState impactBallState =
+                                integrateConstantAcceleration(
+                                    segment.start, segment.acceleration, 0.0);
+                            const Vec3 relativeVelocity{
+                                impactBallState.velocity.x - proxyVelocity.x,
+                                impactBallState.velocity.y - proxyVelocity.y,
+                                impactBallState.velocity.z - proxyVelocity.z
+                            };
+                            const Vec3& normal = candidate.hit->contact.normal;
+                            const double normalSpeed =
+                                relativeVelocity.x * normal.x +
+                                relativeVelocity.y * normal.y +
+                                relativeVelocity.z * normal.z;
+                            // A zero-time overlap is actionable only while closing.
+                            // In particular, a WorldStep-first tie may leave the ball
+                            // touching the proxy but already separating after response.
+                            if (normalSpeed >= 0.0) continue;
+                        }
                         const double impactTime = segment.startTimeSeconds +
                             candidate.hit->timeFraction * segment.durationSeconds;
                         if (!earliestFootTime || impactTime < *earliestFootTime) {
