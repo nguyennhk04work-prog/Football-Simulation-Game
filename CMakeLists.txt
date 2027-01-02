@@ -30,6 +30,7 @@ add_library(football_sim_core
     Source/FootballSimCore/src/Goal.cpp
     Source/FootballSimCore/src/PresentationSnapshot.cpp
     Source/FootballSimCore/src/EngineAdapterContract.cpp
+    Source/FootballSimCore/src/EnginePresentationAdapter.cpp
     Source/FootballSimCore/src/MatchSessionPause.cpp
     Source/FootballSimCore/src/TacticalCommand.cpp
     Source/FootballSimCore/src/ReplayPlaybackController.cpp
@@ -370,6 +371,16 @@ target_compile_options(match_runtime_tick_driver_tests PRIVATE
     $<$<CXX_COMPILER_ID:MSVC>:/W4;/WX>
 )
 add_test(NAME match_runtime_tick_driver_tests COMMAND match_runtime_tick_driver_tests)
+
+add_executable(engine_presentation_adapter_tests
+    Tests/FootballSimCore/EnginePresentationAdapterTests.cpp
+)
+target_link_libraries(engine_presentation_adapter_tests PRIVATE football_sim_core)
+target_compile_options(engine_presentation_adapter_tests PRIVATE
+    $<$<CXX_COMPILER_ID:GNU,Clang>:-Wall;-Wextra;-Wpedantic;-Werror>
+    $<$<CXX_COMPILER_ID:MSVC>:/W4;/WX>
+)
+add_test(NAME engine_presentation_adapter_tests COMMAND engine_presentation_adapter_tests)
 
 add_executable(match_replay_integration_tests
     Tests/FootballSimCore/MatchReplayIntegrationTests.cpp
