@@ -583,9 +583,13 @@ class RenderEvidenceMatrixTests(unittest.TestCase):
                 return descriptor
 
             with patch("build_render_evidence_matrix.os.open",
-                       side_effect=replace_parent_after_handle_open):
-                with _open_evidence_raster(root, "photos/player.png") as stream:
-                    observed = stream.read()
+                       side_effect=replace_parent_after_handle_open) as patched_open:
+                # Keep the mocked function advertised as dir_fd-capable so the
+                # test exercises the native descriptor-relative branch.
+                with patch("build_render_evidence_matrix.os.supports_dir_fd",
+                           set(os.supports_dir_fd) | {patched_open}):
+                    with _open_evidence_raster(root, "photos/player.png") as stream:
+                        observed = stream.read()
 
             self.assertTrue(swapped)
             self.assertEqual(observed, original,
