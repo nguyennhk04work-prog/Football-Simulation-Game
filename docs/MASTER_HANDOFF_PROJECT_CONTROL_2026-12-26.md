@@ -1,3 +1,14 @@
+## CYCLE 57 UPDATE — 2027-01-02 — #385 ARCHITECTURE RECONCILIATION
+
+This update supersedes earlier descriptions of the immediate #385 blocker where they conflict. Historical notes remain below.
+
+- Audited #382 head `65dd3cd31c623d41cc4f4d8f5d4a41bb3b6e3be3`: MatchRuntime already has moving local foot proxy, piecewise ballTrajectory TOI scan, prefix replay, action-at-prefix, suffix replay, event/trajectory timestamp reassembly, and conservative owner-path-change deferral. Existing MatchRuntime tests cover non-zero-TOI yaw-driven kick, miss, and post-opponent-collision foot contact.
+- Therefore the older #385 wording "MatchRuntime currently applies non-swept foot action before WorldStep" is stale relative to #382. The real remaining gap is architectural: full WorldStep is calculated first, then foot TOI is discovered and a prefix/action/suffix reconstruction is run. It is not one unified event loop; the owner collision guard defers rather than re-evaluates the foot candidate on a changed owner path.
+- #382 exact head check-runs independently queried: six completed checks on head 65dd3cd: GCC, Clang, MSVC C++ build/test plus artwork validation runs; all SUCCESS. PR #382 has zero submitted reviews and zero inline review comments at audit time. CI is not independent code review.
+- Added technical reconciliation comment to #385 (comment ID 8301053156): https://github.com/nguyennhk04work-prog/Football-Simulation-Game/issues/385#issuecomment-8301053156. It corrects stale context, defines single-clock event-loop contract, deterministic world-vs-foot tie policy (world collision first within tolerance, then recompute), and adds regressions for changed owner path, foot-before-later-collision, near-equal TOIs, repeated world collisions, miss/rejected-action semantics, monotonic timestamps, replay/partition determinism and contact-budget exhaustion.
+- No implementation code or local build was produced in this cycle. Do not mark #385 complete or change progress percentages. Next engineering action: implement a shared event-advance primitive in WorldStep/MatchRuntime that exposes the next world event and permits foot TOI to compete before advancing; preserve current public WorldStep no-action API and keep no-action behavior regression-green. Implement on a child branch based on the #382 head, not on main, until its predecessor chain is integrated.
+- #382 remains open/unmerged and requires independent review. No merge recommended on CI alone. #383 scripted kick remains fixture-only, not AI-selected shooting or product acceptance.
+
 ## CURRENT AUTHORITATIVE PROJECT STATE — 2027-01-02 13:44 UTC+7 — CYCLE 52
 
 Repository: nguyennhk04work-prog/Football-Simulation-Game. Canonical handoff branch: docs/project-control-master-handoff-20261226. Live GitHub state refreshed. Prior history follows unchanged.
