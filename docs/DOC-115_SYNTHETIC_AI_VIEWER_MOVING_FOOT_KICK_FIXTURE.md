@@ -1,7 +1,7 @@
 # DOC-115 — Synthetic AI Viewer Moving-Foot Kick Fixture
 
 - **Version:** 0.1.0
-- **Status:** IMPLEMENTED FIXTURE — EXACT-HEAD CI PENDING; NOT GAMEPLAY ACCEPTANCE
+- **Status:** IMPLEMENTED FIXTURE — EXACT-HEAD CI VERIFIED; NOT GAMEPLAY ACCEPTANCE
 - **Scope:** Extend the observer-limited synthetic 1v1 MatchRuntime replay with one scripted kick that exercises DOC-114 moving-foot swept contact.
 
 ## Fixture sequence
@@ -12,6 +12,14 @@
 4. A deterministic heading command moves the proxy toward the ball. The demo submits the same synthetic Kick request on subsequent fixed steps until a verified swept contact is reported.
 5. The existing MatchRuntime prefix/action/suffix path applies the kick at the earliest contact time. The exported PresentationSnapshot sequence records the resulting authoritative ball motion.
 6. The smoke target fails unless the fixture records at least one Carry command, one Press command, a possession transition, at least one kick attempt and at least one verified kick contact.
+
+## Verification
+
+- C++ Simulation Core run 53258593340 succeeded on GCC, Clang and MSVC.
+- All three compilers passed 41/41 CTest tests, including match_ai_viewer_demo_smoke.
+- The smoke test requires a positive "verified contacts" count through CMake PASS_REGULAR_EXPRESSION, so a fixture that never reaches swept contact fails CI.
+- Artwork Validation run 53258593352 succeeded.
+- This verifies the executable replay fixture only; no browser run is included.
 
 ## Explicit fixture-only values
 
