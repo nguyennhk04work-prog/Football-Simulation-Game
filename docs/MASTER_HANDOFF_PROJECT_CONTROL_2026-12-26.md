@@ -13,6 +13,80 @@ Owner explicitly approved the strategic pivot to Gameplay-First Playable Footbal
 - Exact-head pull_request CI queries returned no runs for #342, #346, #348 and #358. Existing historical CI evidence only applies when the head SHA matches.
 - UE 5.9 remains HOLD. Career Mode remains DEFERRED. Product/workstream percentages unchanged.
 
+
+## CURRENT AUTHORITATIVE PROJECT STATE — CYCLE 54 UPDATE — 2027-01-02
+
+This block supersedes earlier portfolio/status snapshots below. GitHub is authoritative for live PR/CI state. The active protocol and standing delegation were reread this cycle.
+
+### Strategic objective and hard gates
+- Gameplay-First Playable Football Vertical Slice remains the active owner-approved direction under #374.
+- Priority: Simulation Core → Integration → AI & Difficulty → Tactical System → minimum Experience/Input. Other streams remain maintenance-only unless they directly unblock the slice or address critical security, rights, data-loss or provenance risk.
+- UE 5.9 remains HOLD. Career Mode remains DEFERRED.
+- No workstream percentage changes without reproducible product acceptance evidence.
+
+### Live portfolio — refreshed from GitHub this cycle
+- 34 OPEN, UNMERGED PRs; 6 Draft (#348, #358, #361, #365, #375, #381); 28 non-draft.
+- Review submissions: 0/34. Inline review threads: 0/34. This cycle queried reviews and inline threads for every open PR; no independent review has been recorded.
+- Open non-PR issues: #351, #352, #353, #354 and #374. All five were refreshed.
+- No PR merged or closed. No merge is authorized by CI alone.
+- #375 remains Draft because viewer/browser validation is absent. #358 remains Draft and Gate B NOT_ACCEPTED.
+- Existing progress baseline remains unchanged: 01 AI 45%, 02 Simulation 55%, 03 Character 28%, 04 Season Card 32%, 05 Integration 20%, 06 Tactical 55%, 07 Experience 48%, 08 Artwork 43%, 09 Input 32%.
+
+### Cycle 54 — Simulation Core ball-follow implementation
+- **#381 — opt-in player-local ball carry anchor** (Draft): branch feat/matchruntime-ball-carry-anchor-cycle54; latest head `4e772dcb121641b6d4bd1be49b9ad9a760fa6d44`; base #380 branch at `cf69fc095a7633dea8faf731a532ceada787bfa8`. Four source/doc commits plus AI demo/README follow-up; changed files: MatchRuntime public config, MatchRuntime fixed-step integration, MatchRuntime tests, DOC-113, MatchAiViewerDemo and README.
+- Adds optional `BallCarryAnchorConfig` to MatchRuntime. When configured and a possession owner exists, the ball is placed at a caller-supplied player-local XY offset rotated by player heading. The runtime derives anchor start/end from current/proposed motion and passes the corresponding velocity through the normal WorldStep. The option is absent by default, preserving prior behavior.
+- A successful existing contact-gated Kick/Pass overrides anchor velocity and releases possession. A missed action does not release possession. Existing possession retention remains authoritative after WorldStep; collisions can displace the ball and end ownership.
+- Anchor geometry is validated against a conservative owner capsule clearance and configured possession retention. Offset remains caller-supplied; no production or calibrated default was introduced.
+- MatchRuntime regression tests cover translation-follow, heading rotation, successful kick override/release, and invalid overlap/retention geometry.
+- The observer-limited AI 1v1 viewer fixture now opts into a synthetic local offset so Carry commands can visibly move the ball with the owner. This is synthetic fixture configuration only.
+- **Critical limitation:** this is a kinematic carry-follow anchor, NOT a physical dribble solver, repeated foot taps, limb animation, foot contact timing, or calibrated football behavior. BallFootAction foot geometry remains caller-supplied in world space; moving-foot swept time-of-impact integration is still outstanding. No gameplay/product acceptance is claimed.
+- DOC-113: `docs/DOC-113_MATCHRUNTIME_PLAYER_LOCAL_BALL_CARRY_ANCHOR.md`.
+
+### Exact-head CI and correction history
+- Initial #381 code head `7d1f68e422043ddf30f6e46af915db4b5b70eed2` failed GCC/Clang compilation because Vec3 has no subtraction operator. This was fixed by explicit component-wise displacement; no failure is hidden.
+- Corrected source head `24247727885d1fbc6e965b3de865341cbd6b2b2c`: GCC and Clang Build/Test succeeded, each with 41/41 CTest; MSVC was still running when the branch was advanced with the AI-demo integration.
+- Latest head `4e772dcb121641b6d4bd1be49b9ad9a760fa6d44`: C++ Simulation Core run 53253255458 is IN_PROGRESS at last poll (GCC/Clang build in progress; MSVC configure in progress). Exact-head Artwork Validation run 53253255440 SUCCESS. Do not claim all-compiler CI until run 53253255458 completes.
+- No local build or browser execution was performed through the GitHub connector.
+
+### Current vertical-slice chain
+- #375 viewer shell — Draft; no browser-specific validation.
+- #376 PresentationSnapshot JSON exporter — Ready for review; prior exact-head C++/Artwork evidence remains recorded in historical section.
+- #377 MatchCore public type collision fix — Ready for review; prior exact-head C++/Artwork evidence remains recorded in historical section.
+- #378 flexible roster profiles — Ready for review; prior exact-head C++/Artwork evidence remains recorded in historical section.
+- #379 controlled MatchRuntime debug replay — Ready for review; prior exact-head C++/Artwork evidence remains recorded in historical section.
+- #380 observer-limited AI 1v1 viewer fixture — Ready for review; head `cf69fc095a7633dea8faf731a532ceada787bfa8`; C++ Simulation Core run 53252067684 SUCCESS on GCC/Clang/MSVC and Artwork Validation run 53252061377 SUCCESS on that exact head.
+- #381 carry anchor — Draft pending latest exact-head C++ CI. No PR in this chain has independent review yet. Do not merge out of order.
+
+### Nine-workstream cycle reconciliation
+1. **AI & Difficulty:** inspected #380 and AI fixture source; the perception → candidate → command → MatchRuntime path remains synthetic 1v1. #381 makes the Carry state visible through a synthetic anchor. No production difficulty calibration, domain ground-truth or real-player behavior acceptance.
+2. **Simulation Core & Performance:** implemented #381 opt-in kinematic carry anchor and four MatchRuntime regression scenarios. Latest exact-head C++ CI pending. No representative full-match performance claim.
+3. **Character Visual Production:** refreshed PR metadata/review state (#348, #365 remain Draft); no new implementation. Candidate topology remains evidence-gated; no rig/anatomy/deformation acceptance.
+4. **Season Card Design:** refreshed #351 and related PR metadata; 72 real rights-cleared PNG renders, provenance manifest and blind independent visual review remain absent. No feature expansion.
+5. **Project Integration:** refreshed #352; Gate B remains NOT_ACCEPTED because second adapter and parity evidence are absent. #375 viewer browser validation still absent; UE 5.9 HOLD. No new integration feature this cycle beyond the AI fixture using MatchRuntime.
+6. **Tactical System Design:** refreshed #353 and #355/#373 metadata; coordinated team-policy ground truth and adversarial opponent-response traces remain absent. No new tactical tuning.
+7. **Game Experience & Player Controls:** reviewed current portfolio classification; no new live input/control layer was added. Keep only minimum viewer/control needs active.
+8. **Artwork Discovery & Player Card Automation:** refreshed #354; rights-cleared real-player benchmark, identity ground truth and dual independent review remain absent. No asset rights inferred.
+9. **Input Control & Accessibility:** refreshed #342/#362 metadata; advanced chord/accessibility expansion remains deferred until directly needed by the playable slice. No new input feature.
+
+### Acceptance issues and blockers
+- #351: 72/72 real PNG artifacts, per-render provenance/hash manifest and blind independent visual review not delivered.
+- #352: portable adapter Gate B NOT_ACCEPTED; second adapter and cross-adapter parity evidence absent; UE 5.9 remains HOLD.
+- #353: coordinated team-policy and adversarial opponent-response evidence absent.
+- #354: real-player benchmark, rights/provenance and dual-review adjudication absent.
+- #374: strategic pivot remains active; viewer/browser and gameplay acceptance still outstanding.
+
+### Next actionable work
+1. Finish exact-head C++ run 53253255458; fix any compiler/test failure before changing #381 status.
+2. If all compilers pass, update PR #381 verification evidence and mark Ready for review; keep unmerged pending independent review.
+3. Next Simulation Core slice: connect a moving foot proxy to the existing swept BallFootAction API and integrate its time of impact with WorldStep's piecewise trajectory. Do not apply a strike before verified contact; preserve deterministic fixed-step behavior.
+4. Add a reproducible AI carry replay using the new anchor and inspect the generated JSON in an actual browser. Connector CI alone does not prove viewer rendering.
+5. Keep #375 Draft until viewer/browser validation; keep #358 Gate B blocked; do not weaken UE/legal/review/acceptance gates.
+6. Continue maintenance-only checks on deferred streams; do not inflate percentages from code/test activity.
+
+### Owner delegation and decisions
+- Routine project decisions within delegated authority are OWNER-APPROVED BY STANDING DELEGATION when supported by evidence. #381 uses a reversible, opt-in kinematic anchor with no default offset; rationale and limitations are recorded in DOC-113.
+- Independent review, exact-head CI, rights/privacy/security, branch protection and product acceptance remain non-waivable.
+
 ### Cycle 52–53 implementation PRs
 - **#375 — 2D viewer shell** (Draft): branch feat/gameplay-first-2d-snapshot-viewer-cycle52; head 44293f527f623a538db0205a3d1bb06c5b357ed1; base main 0f748fc5ac49c3d6cab75cdd464b17e012d8429a. Adds static HTML Canvas viewer and JSON import contract. It is not a live game. Latest head has no viewer/browser CI; preceding head 82e56103b2b08a54e5754071365da2bc2fe9cf00 had generic Artwork Validation run 53248231469 SUCCESS, which does not test viewer behavior.
 - **#376 — PresentationSnapshot JSON exporter** (Ready for review): branch feat/presentation-snapshot-json-export-cycle52; head 412d6fe1a10c85ccc714e19a4adf4565f42d2b4c; base #375 head 44293f527f623a538db0205a3d1bb06c5b357ed1. C++ Simulation Core run 53248456140 SUCCESS on GCC/Clang/MSVC; Artwork Validation 53248456137 SUCCESS. Exports actual presentation snapshot values; no runtime driver/demo by itself.
