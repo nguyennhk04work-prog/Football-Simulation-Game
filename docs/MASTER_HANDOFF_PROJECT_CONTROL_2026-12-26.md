@@ -9,7 +9,9 @@ Strategy: Gameplay-first Playable Football Vertical Slice; see docs/GAMEPLAY_FIR
 - Live GitHub query: 28 open PRs, all OPEN/UNMERGED; 5 open non-PR issues (#351–#354 and #374).
 - Draft PRs: #348, #358, #361, #365 and #375. Remaining 23 are non-draft; Ready for review does not mean merge-approved.
 - Exact head/base SHAs refreshed for all 28 open PRs this cycle. Reviews and inline threads refreshed for all 28: 0/28 submissions and 0/28 threads.
-- PR #375: branch feat/gameplay-first-2d-snapshot-viewer-cycle52; head 4de0422d2857f41d2706a427d8a0cd8f4660a7ce; base main at 0f748fc5ac49c3d6cab75cdd464b17e012d8429a; OPEN/DRAFT. Exact-head pull_request Artwork Validation run 53248069777 SUCCESS. No viewer-specific/browser test workflow exists; C++ and Workstream Acceptance workflows are not applicable to its HTML/Markdown-only paths.\n- Exact-head pull_request runs refreshed for all 28 PRs. #342, #346, #348 and #358 have no runs returned. #375 has only Artwork Validation run 53248069777 SUCCESS. Other PR runs are recorded by exact SHA in the cycle audit; historical run IDs below remain evidence where their head SHA still matches.\n- No PR was merged or closed as part of this pivot.
+- PR #375: branch feat/gameplay-first-2d-snapshot-viewer-cycle52; head 4de0422d2857f41d2706a427d8a0cd8f4660a7ce; base main at 0f748fc5ac49c3d6cab75cdd464b17e012d8429a; OPEN/DRAFT. Exact-head pull_request Artwork Validation run 53248168987 was IN_PROGRESS at last poll. Earlier head 2e87fdd23cd47eff1e7aab25b0e5c4d7c43c1b2e had run 53248069777 SUCCESS; that result does not transfer to current head. No viewer-specific/browser test workflow exists; C++ and Workstream Acceptance workflows are not applicable to its HTML/Markdown-only paths.
+- Exact-head pull_request runs refreshed for all 28 PRs. #342, #346, #348 and #358 have no runs returned. Other PR runs are recorded by exact SHA in this cycle audit; historical run IDs below remain evidence only where head SHA matches.
+- No PR was merged or closed as part of this pivot.
 
 ### Strategic direction
 1. Simulation Core → Integration → AI & Difficulty → Tactical System → minimum Game Experience/Input.
