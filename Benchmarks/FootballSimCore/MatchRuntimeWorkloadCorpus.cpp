@@ -285,10 +285,10 @@ int main() {
     printMeasurement("neutral_no_player_commands", neutral);
     printMeasurement("one_player_commanded", sparse);
     printMeasurement("all_22_players_commanded", commanded);
-    std::cout << "stateful_sequence=each call consumes the previous call's returned MatchState\\n";
+    std::cout << "stateful_sequence=each call consumes the previous call's returned MatchState\n";
     printMeasurement("neutral_stateful_sequence", neutralSequence);
     printMeasurement("one_player_stateful_sequence", sparseSequence);
     printMeasurement("all_22_players_stateful_sequence", commandedSequence);
-    std::cout << "note=reset scenarios restart from identical initial state per call; stateful scenarios advance one evolving match state across calls; sparse workload commands player 1 only; no pitch boundaries, rules, tactical AI, or full-match orchestration; wall-clock only; no allocation attribution; compare on the same machine/build configuration\\n";
+    std::cout << "note=reset scenarios restart from identical initial state per call; stateful scenarios advance one evolving match state across calls; sparse workload commands player 1 only; no pitch boundaries, rules, tactical AI, or full-match orchestration; wall-clock only; no allocation attribution; compare on the same machine/build configuration\n";
     return 0;
 }
