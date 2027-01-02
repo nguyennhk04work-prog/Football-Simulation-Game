@@ -1,6 +1,7 @@
 import hashlib
 import io
 import json
+import os
 import random
 import tempfile
 import struct
@@ -11,7 +12,7 @@ from contextlib import redirect_stdout
 from unittest.mock import patch
 from pathlib import Path
 
-from build_render_evidence_matrix import build, main, validate, _iter_png_idat_ranges
+from build_render_evidence_matrix import build, main, validate, _iter_png_idat_ranges, _open_evidence_raster
 
 
 def png_chunk(kind: bytes, payload: bytes) -> bytes:
@@ -541,6 +542,58 @@ class RenderEvidenceMatrixTests(unittest.TestCase):
         errors = validate(data, require_complete=True)
         self.assertTrue(any("render path is reused" in error for error in errors))
         self.assertTrue(any("raster digest is reused" in error for error in errors))
+
+
+    @unittest.skipUnless(os.name == "posix" and hasattr(os, "O_NOFOLLOW"),
+                         "descriptor-relative no-follow opens require POSIX")
+    def test_evidence_open_rejects_symlinked_parent_component(self):
+        with tempfile.TemporaryDirectory() as temporary:
+            root = Path(temporary)
+            outside = root / "outside"
+            outside.mkdir()
+            (outside / "player.png").write_bytes(make_png())
+            (root / "linked").symlink_to(outside, target_is_directory=True)
+            with self.assertRaises(OSError):
+                with _open_evidence_raster(root, "linked/player.png"):
+                    self.fail("symlinked evidence path must not be opened")
+
+    @unittest.skipUnless(os.name == "posix" and hasattr(os, "O_NOFOLLOW"),
+                         "descriptor-relative no-follow opens require POSIX")
+    def test_parent_replacement_after_open_cannot_redirect_evidence_file(self):
+        with tempfile.TemporaryDirectory() as temporary:
+            root = Path(temporary)
+            photos = root / "photos"
+            photos.mkdir()
+            original = make_png(pixel=11)
+            (photos / "player.png").write_bytes(original)
+            attacker = root / "attacker"
+            attacker.mkdir()
+            (attacker / "player.png").write_bytes(make_png(pixel=99))
+
+            real_open = os.open
+            swapped = False
+
+            def replace_parent_after_handle_open(path, flags, mode=0o777, *, dir_fd=None):
+                nonlocal swapped
+                descriptor = real_open(path, flags, mode, dir_fd=dir_fd)
+                if path == "photos" and dir_fd is not None and not swapped:
+                    photos.rename(root / "photos-original")
+                    photos.symlink_to(attacker, target_is_directory=True)
+                    swapped = True
+                return descriptor
+
+            with patch("build_render_evidence_matrix.os.open",
+                       side_effect=replace_parent_after_handle_open) as patched_open:
+                # Keep the mocked function advertised as dir_fd-capable so the
+                # test exercises the native descriptor-relative branch.
+                with patch("build_render_evidence_matrix.os.supports_dir_fd",
+                           set(os.supports_dir_fd) | {patched_open}):
+                    with _open_evidence_raster(root, "photos/player.png") as stream:
+                        observed = stream.read()
+
+            self.assertTrue(swapped)
+            self.assertEqual(observed, original,
+                             "the opened parent directory handle must anchor final file lookup")
 
 
 if __name__ == "__main__":
