@@ -5,10 +5,10 @@ The active protocol was reread in full. The Cycle 50 handoff was read before wor
 
 ### Portfolio summary
 - 27 PRs OPEN/UNMERGED: original 25 PRs (#342–#370 excluding unused numbers and issue-only #351–#354) plus new #372 and #373.
-- 22 Ready for review (draft=false); 5 Draft: #348, #358, #361, #365 and #373. #372 was marked Ready after both relevant exact-head workflows passed.
+- 23 Ready for review (draft=false); 4 Draft: #348, #358, #361 and #365. #372 and #373 were marked Ready after their relevant exact-head workflows passed.
 - Reviews: 0/27. Inline review threads: 0/27. No PR merged.
 - Four acceptance issues #351–#354 remain OPEN.
-- PR #372 is mergeable=true in the latest mutation response, but still requires independent review and parent/dependency acceptance. PR #373 remains draft and mergeability=false while C++ CI is in progress.
+- PR #372 is mergeable=true in the latest mutation response, but still requires independent review and parent/dependency acceptance. PR #373 is now Ready for review and mergeable=true after all exact-head C++ jobs completed successfully.
 - No merge is authorized by CI alone. Keep UE 5.9 HOLD and Career Mode DEFERRED.
 
 ### Cycle 51 exact implementation and verification
@@ -26,9 +26,9 @@ The active protocol was reread in full. The Cycle 50 handoff was read before wor
 - Head SHA: `af1f1e0bd8a64eedd8050b0cbcd6989b61a4a3c3`.
 - Finding: `planTeamCoordinationSignals` returned before validating inputs when `coordinationSignalBudget == 0`. Invalid scores and unknown intents could be silently accepted only when the emission budget was disabled.
 - Moved input validation before the zero-budget return; valid inputs still emit no signals at budget zero. Added regression coverage for invalid scores and unknown intents under zero budget.
-- Exact-head C++ Simulation Core pull_request run `53245932355`: GCC and Clang jobs SUCCESS; MSVC job was still IN_PROGRESS at last poll. Do not claim overall C++ PASS until all three jobs complete.
+- Exact-head C++ Simulation Core pull_request run `53245932355`: SUCCESS on GCC, Clang and MSVC; Build and CTest steps succeeded for all three compiler jobs.
 - Exact-head Card Seasons Artwork Validation pull_request run `53245932332`: artwork-validator SUCCESS.
-- PR #373 remains Draft pending full exact-head C++ result and review. This does not prove coordinated team policy or opponent-response acceptance. Issue #353 received implementation/evidence comment `8298469688`.
+- PR #373 marked Ready for review after full exact-head C++ and Artwork Validation passed; independent review still required. This does not prove coordinated team policy or opponent-response acceptance. Issue #353 received implementation/evidence comment `8298469688`.
 
 ### Current CI and exact-head limitations
 - #342: PR body reports latest regression/head `d2935ed476267d2134b8384a7530176e38c2969b`; exact-head C++ run `52921747082` SUCCESS and Artwork run `52921747078` SUCCESS. (The connector's PR issue snapshot does not expose the actual head field; this SHA is body-reported, not independently read from PR metadata.)
@@ -41,7 +41,7 @@ The active protocol was reread in full. The Cycle 50 handoff was read before wor
 
 ### Live review and acceptance status
 - Refreshed every PR #342–#370 (excluding unused numbers) plus #372/#373: all 27 OPEN, reviews 0, inline threads 0.
-- Draft inventory: #348, #358, #361, #365, #373.
+- Draft inventory: #348, #358, #361 and #365.
 - Open acceptance issues:
   - #351 Season Card: 72 real rights-cleared PNG renders, per-output provenance/hash manifest and blind independent review still missing.
   - #352 Integration: Gate B NOT_ACCEPTED; second supported adapter, canonical serialized fixtures, missing/null/unknown/zero parity, negative matrix and exact-head C++ CI still missing.
@@ -66,7 +66,7 @@ The active protocol was reread in full. The Cycle 50 handoff was read before wor
 No percentage increased: the two Cycle 51 changes improve validator/input-boundary robustness, not product acceptance milestones.
 
 ### Next executable actions
-1. Poll #373 C++ run `53245932355` until GCC, Clang and MSVC all conclude; update PR body and issue #353 with exact results.
+1. Obtain independent review for #372 and #373; both exact-head relevant CI suites are green.
 2. Investigate why #346/#348 Workstream Acceptance pull_request runs are absent despite matching main-branch path filters; preserve NOT RUN until verified.
 3. Obtain exact-head C++ pull_request CI for #358; keep Gate B NOT_ACCEPTED and UE 5.9 HOLD.
 4. Continue independent work on P0 Simulation, Integration and AI; do not let the new character/tactical fixes serialize the remaining workstreams.
@@ -76,7 +76,7 @@ No percentage increased: the two Cycle 51 changes improve validator/input-bounda
 ### Cycle 51 record
 - Two isolated child PRs created: #372 Character validator overflow hardening; #373 Tactical disabled-budget input validation.
 - #372 exact-head Acceptance 4/4 and Artwork Validation passed; marked Ready for review.
-- #373 Artwork Validation passed; C++ matrix partially passed with MSVC still running at last poll; remains Draft.
+- #373 exact-head C++ run `53245932355` passed on GCC/Clang/MSVC and Artwork Validation run `53245932332` passed; marked Ready for review.
 - All 27 PRs reviewed for review submissions and inline threads: 0/27 and 0/27. No merge.
 - All four acceptance issues remain open. All nine progress percentages unchanged.
 - No local test execution, Unreal build, Unreal Automation, PIE, packaged build or product acceptance is claimed.
