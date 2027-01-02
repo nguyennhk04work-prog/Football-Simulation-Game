@@ -366,8 +366,12 @@ def _validate_render_evidence(
 
     if root is None or not isinstance(render_path, str) or not render_path.strip():
         return errors
-    if Path(render_path).is_absolute():
+    relative_path = Path(render_path)
+    if relative_path.is_absolute():
         errors.append(f"{key}/{size}: render path must be relative to evidence root")
+        return errors
+    if ".." in relative_path.parts:
+        errors.append(f"{key}/{size}: render path escapes evidence root")
         return errors
 
     evidence_root = root.resolve()
@@ -389,6 +393,8 @@ def _validate_render_evidence(
                     actual = hashlib.sha256(raster_bytes).hexdigest()
                     if actual != digest:
                         errors.append(f"{key}/{size}: raster SHA-256 does not match manifest")
+    except FileNotFoundError:
+        errors.append(f"{key}/{size}: referenced raster evidence does not exist")
     except (OSError, ValueError):
         # mmap can raise ValueError if a file is truncated to zero bytes after
         # the preceding fstat check. Treat concurrent replacement as invalid
