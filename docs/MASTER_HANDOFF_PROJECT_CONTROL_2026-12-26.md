@@ -1,3 +1,63 @@
+## CURRENT AUTHORITATIVE STATE — CYCLE 52 UPDATE — 2027-01-02
+
+This block supersedes all earlier Cycle 52 portfolio/status statements below. The historical handoff remains preserved after this block.
+
+### Owner decision
+Owner explicitly approved the strategic pivot to Gameplay-First Playable Football Vertical Slice. Active protocol: docs/PROJECT_WORKING_PROTOCOL_9_WORKSTREAMS.md. Decision record: docs/GAMEPLAY_FIRST_VERTICAL_SLICE_DECISION_2027-01-02.md. Parent issue: #374.
+
+### Live portfolio
+- 32 OPEN, UNMERGED PRs; 7 Draft (#348, #358, #361, #365, #375, #378, #379); 25 non-draft.
+- Reviews: 0/32. Inline review threads: 0/32.
+- Open non-PR issues: #351–#354 and #374.
+- No PR merged or closed during this pivot.
+- Exact-head pull_request CI queries returned no runs for #342, #346, #348 and #358. Existing historical CI evidence only applies when the head SHA matches.
+- UE 5.9 remains HOLD. Career Mode remains DEFERRED. Product/workstream percentages unchanged.
+
+### Cycle 52 implementation PRs
+- **#375 — 2D viewer shell** (Draft): branch feat/gameplay-first-2d-snapshot-viewer-cycle52; head 44293f527f623a538db0205a3d1bb06c5b357ed1; base main 0f748fc5ac49c3d6cab75cdd464b17e012d8429a. Adds static HTML Canvas viewer and JSON import contract. It is not a live game. Latest head has no viewer/browser CI; preceding head 82e56103b2b08a54e5754071365da2bc2fe9cf00 had generic Artwork Validation run 53248231469 SUCCESS, which does not test viewer behavior.
+- **#376 — PresentationSnapshot JSON exporter** (Ready for review): branch feat/presentation-snapshot-json-export-cycle52; head 412d6fe1a10c85ccc714e19a4adf4565f42d2b4c; base #375 head 44293f527f623a538db0205a3d1bb06c5b357ed1. C++ Simulation Core run 53248456140 SUCCESS on GCC/Clang/MSVC; Artwork Validation 53248456137 SUCCESS. Exports actual presentation snapshot values; no runtime driver/demo by itself.
+- **#377 — MatchCore public type collision** (Ready for review): branch fix/match-core-public-type-collision-cycle52; head ebb5467a3f6082597d0691d466f55caf851a90f3; base main 0f748fc5ac49c3d6cab75cdd464b17e012d8429a. Renames lifecycle types and includes both public headers in a regression test. C++ run 53248538769 SUCCESS on GCC/Clang/MSVC; Artwork Validation 53248538868 SUCCESS.
+- **#378 — flexible roster profiles** (Draft): branch feat/flexible-match-roster-profiles-cycle52; code head f3600be09d2d94a7d083165930b89e1f12f20076; base #376 head 412d6fe1a10c85ccc714e19a4adf4565f42d2b4c. C++ run 53249402532: GCC and Clang Build/Test SUCCESS; MSVC Build IN_PROGRESS at last poll. Artwork Validation 53249402545 SUCCESS. Adds expected team counts (default 11+11), small-sided 1v1/2v2/5v5 and uneven 10v11 profiles. Uses fixed-capacity 22-slot scratch storage; no new per-advance heap allocation. PresentationSnapshot/export accepts at least one player per team.
+- **#379 — controlled MatchRuntime debug replay** (Draft): branch feat/matchruntime-debug-replay-export-cycle52; code head e7489a013520b610a37c96e92ee809b07da7f19; base #378 branch. C++ run 53249322510: GCC and Clang Build/Test SUCCESS; MSVC Build IN_PROGRESS at last poll. Artwork Validation 53249322459 SUCCESS. Adds ordered snapshot sequence export, explicit controlled_debug_fixture metadata and match_viewer_demo. The demo starts from synthetic 1v1 positions/commands, advances the actual MatchRuntime for 180 fixed steps and exports 31 PresentationSnapshot frames. This is a movement/physics smoke fixture, not AI gameplay, real-player data, full football or product acceptance.
+- The current branch receives documentation-only handoff updates after the code heads above; those documentation commits do not change the C++ source. No local build or browser execution was performed through the connector.
+
+### Source findings and changes
+- Duplicate footballsim::MatchState and footballsim::MatchAdvanceResult public declarations were verified. #377 fixes the collision by naming lifecycle-only types MatchLifecycleState and MatchLifecycleAdvanceResult and compiles both public headers together.
+- MatchRuntime previously required exactly 22 players and used 22 slots. #378 changes this to an explicit two-team roster profile, defaulting to 11+11 and permitting smaller or uneven profiles up to 22 total. Full 11v11 remains the default acceptance profile.
+- PresentationSnapshot and JSON export no longer require exactly 22; they require at least one player on each team, sorted unique player IDs, finite values and valid possession ownership.
+- MatchRuntime remains exception-based internally/publicly at this point. Do not mechanically remove throw; classify engine-facing boundaries before Unreal integration.
+- Hot-path allocation concern was addressed in the roster change by retaining fixed-capacity 22-slot motion scratch storage rather than adding per-advance vector allocation. Other event/result allocations still need representative profiling.
+- Boost multiprecision removal is not approved; measure before deciding.
+- No LICENSE added pending ownership and third-party rights verification.
+- README session entry point now links to the active protocol and Master Handoff; viewer run instructions are added.
+- tools/card_seasons/README.md misplacement remains a low-risk maintenance correction, not a gameplay blocker.
+
+### Viewer state and limitations
+- Viewer: tools/match_viewer/index.html. It imports JSON, renders players/teams/IDs, velocity direction, ball position/speed, possession and frame stepping/playback.
+- Producer: PresentationSnapshotJson serializer maps actual MatchPresentationSnapshot values into the viewer schema.
+- Demo: build target match_viewer_demo produces a controlled 1v1 debug replay file. Build with cmake -S . -B build then cmake --build build --target match_viewer_demo; run ./build/match_viewer_demo match_viewer_demo.json; open tools/match_viewer/index.html and load the file.
+- Scenario is explicitly marked controlled_debug_fixture; initial conditions/commands are synthetic, while each frame is advanced/captured by real MatchRuntime. No AI loop, goalkeeper, player-player collision, referee/rules, goals, official pitch dimensions or production host capture are represented.
+- No browser test has been run. Generic Artwork Validation is not viewer validation. The demo must not be presented as a complete/playable football match.
+
+### PR portfolio classification
+- Direct vertical-slice dependencies: #355, #358 (Gate B still NOT_ACCEPTED), #360, #363, #368–#370, #373, #375, #376, #378, #379.
+- Performance/verification support: #344, #347, #349, #350.
+- Critical maintenance/security/provenance: #357, #361, #364, #366, #372.
+- Deferred expansion/docs/minimum input only: #342, #343, #345, #346, #348, #359, #362, #365, #367; #356 remains Season Card expansion deferred. #377 is a cross-cutting API correctness fix.
+- No mass close or merge. Independent review, exact-head CI, branch protection and product acceptance remain mandatory.
+
+### Immediate next actions
+1. Finish MSVC Build/Test for #378 and #379; update PR bodies and status only from exact run evidence.
+2. Confirm the #379 merge ref includes the latest #378 fixed-capacity roster commit; resolve any base drift if necessary.
+3. Obtain independent review for #375–#379. Do not merge the stack out of order.
+4. Run match_viewer_demo in an actual build/browser environment and capture evidence; connector-only work cannot claim this.
+5. Next gameplay work: ball-player contact/possession and kick/pass in the controlled 1v1; then 2v2/5v5 team behaviors and goalkeeper. Keep AI overlays deferred until real snapshot state exposes them.
+6. Preserve UE 5.9 HOLD and all legal, security, CI, review and acceptance gates.
+
+---
+
+## PREVIOUS CYCLE 52 HANDOFF SNAPSHOT — HISTORICAL, SUPERSEDED BY THE BLOCK ABOVE
+
 ## CURRENT AUTHORITATIVE PROJECT STATE — 2027-01-02 — CYCLE 52 — STRATEGIC PIVOT
 
 Repository: nguyennhk04work-prog/Football-Simulation-Game  
