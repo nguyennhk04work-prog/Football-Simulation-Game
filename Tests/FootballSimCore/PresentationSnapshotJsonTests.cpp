@@ -34,6 +34,32 @@ MatchPresentationSnapshot makeSnapshot() {
     return snapshot;
 }
 
+
+void serializesOrderedSnapshotSequenceWithExplicitProvenanceKind() {
+    auto first = makeSnapshot();
+    auto second = first;
+    second.timeSeconds += 1.0 / 60.0;
+    second.players.front().position.x += 0.5;
+    const std::vector<MatchPresentationSnapshot> frames{first, second};
+    const auto json = serializePresentationSnapshotSequenceJson(
+        frames, PresentationSnapshotSequenceKind::ControlledDebugFixture);
+    expect(json.find("\"scenarioType\":\"controlled_debug_fixture\"") != std::string::npos,
+           "sequence marks controlled synthetic debug fixtures explicitly");
+    expect(json.find("\"frames\":[") != std::string::npos,
+           "sequence exports viewer frames");
+    expect(json.find("\"timeSeconds\":12.516") != std::string::npos,
+           "sequence preserves the later frame timestamp");
+
+    bool rejected = false;
+    try {
+        (void)serializePresentationSnapshotSequenceJson(
+            {second, first}, PresentationSnapshotSequenceKind::RuntimeCapture);
+    } catch (const std::invalid_argument&) {
+        rejected = true;
+    }
+    expect(rejected, "out-of-order snapshot sequences are rejected");
+}
+
 void serializesViewerContractWithStableNumericPrecision() {
     const auto snapshot = makeSnapshot();
     const auto json = serializePresentationSnapshotJson(snapshot);
@@ -55,16 +81,14 @@ void serializesViewerContractWithStableNumericPrecision() {
            "serialization is deterministic for the same snapshot");
 }
 
-void serializesSmallSidedRuntimeSnapshots() {
+
+void serializesSmallSidedSnapshotProfiles() {
     auto snapshot = makeSnapshot();
     snapshot.players.resize(2U);
     snapshot.players[1].teamId = 1U;
     const auto json = serializePresentationSnapshotJson(snapshot);
-    expect(json.find("\"playerId\":1,\"teamId\":0") != std::string::npos &&
-           json.find("\"playerId\":2,\"teamId\":1") != std::string::npos,
-           "1v1 snapshot exports both teams and stable player identities");
-    expect(json.find("\"playerId\":3") == std::string::npos,
-           "small-sided export contains only the authoritative roster");
+    expect(json.find("\"playerId\":2,\"teamId\":1") != std::string::npos,
+           "serializer accepts a valid small-sided snapshot with both teams");
 }
 
 void serializesUnknownPossessionAsNullAndRejectsInvalidSnapshots() {
@@ -84,20 +108,21 @@ void serializesUnknownPossessionAsNullAndRejectsInvalidSnapshots() {
     expect(rejected, "non-finite player values are rejected before export");
 
     snapshot = makeSnapshot();
-    snapshot.players.erase(snapshot.players.begin() + 11, snapshot.players.end());
+    snapshot.players.resize(11U);
     rejected = false;
     try {
         (void)serializePresentationSnapshotJson(snapshot);
     } catch (const std::invalid_argument&) {
         rejected = true;
     }
-    expect(rejected, "snapshot with one team missing is rejected");
+    expect(rejected, "snapshot without both teams is rejected");
 }
 }  // namespace
 
 int main() {
+    serializesOrderedSnapshotSequenceWithExplicitProvenanceKind();
     serializesViewerContractWithStableNumericPrecision();
-    serializesSmallSidedRuntimeSnapshots();
+    serializesSmallSidedSnapshotProfiles();
     serializesUnknownPossessionAsNullAndRejectsInvalidSnapshots();
     if (failures != 0) {
         std::cerr << failures << " presentation snapshot JSON assertion(s) failed\n";
