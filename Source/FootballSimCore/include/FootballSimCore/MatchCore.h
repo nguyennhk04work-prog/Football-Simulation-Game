@@ -9,13 +9,13 @@ struct MatchCoreConfig {
     double halfDurationSeconds{};
 };
 
-struct MatchState {
+struct MatchLifecycleState {
     MatchPhase phase{MatchPhase::Scheduled};
     double matchClockSeconds{};
     double periodClockSeconds{};
 };
 
-struct MatchAdvanceResult {
+struct MatchLifecycleAdvanceResult {
     MatchPhase phaseBefore{MatchPhase::Scheduled};
     MatchPhase phaseAfter{MatchPhase::Scheduled};
     double advancedSeconds{};
@@ -29,13 +29,13 @@ public:
     explicit MatchCore(MatchCoreConfig config);
     void kickOff();
     void startSecondHalf();
-    [[nodiscard]] MatchAdvanceResult advance(double deltaSeconds);
+    [[nodiscard]] MatchLifecycleAdvanceResult advance(double deltaSeconds);
     void abandon();
-    [[nodiscard]] const MatchState& state() const noexcept;
+    [[nodiscard]] const MatchLifecycleState& state() const noexcept;
     [[nodiscard]] const MatchCoreConfig& config() const noexcept;
 private:
     MatchCoreConfig config_;
-    MatchState state_{};
+    MatchLifecycleState state_{};
 };
 
 }  // namespace footballsim
