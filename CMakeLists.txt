@@ -23,6 +23,7 @@ add_library(football_sim_core
     Source/FootballSimCore/src/BallInteraction.cpp
     Source/FootballSimCore/src/BallPossession.cpp
     Source/FootballSimCore/src/MatchRuntime.cpp
+    Source/FootballSimCore/src/MatchRuntimeTickDriver.cpp
     Source/FootballSimCore/src/BallFootAction.cpp
     Source/FootballSimCore/src/WorldStep.cpp
     Source/FootballSimCore/src/MatchCore.cpp
@@ -359,6 +360,16 @@ target_compile_options(engine_adapter_contract_tests PRIVATE
     $<$<CXX_COMPILER_ID:MSVC>:/W4;/WX>
 )
 add_test(NAME engine_adapter_contract_tests COMMAND engine_adapter_contract_tests)
+
+add_executable(match_runtime_tick_driver_tests
+    Tests/FootballSimCore/MatchRuntimeTickDriverTests.cpp
+)
+target_link_libraries(match_runtime_tick_driver_tests PRIVATE football_sim_core)
+target_compile_options(match_runtime_tick_driver_tests PRIVATE
+    $<$<CXX_COMPILER_ID:GNU,Clang>:-Wall;-Wextra;-Wpedantic;-Werror>
+    $<$<CXX_COMPILER_ID:MSVC>:/W4;/WX>
+)
+add_test(NAME match_runtime_tick_driver_tests COMMAND match_runtime_tick_driver_tests)
 
 add_executable(match_replay_integration_tests
     Tests/FootballSimCore/MatchReplayIntegrationTests.cpp
