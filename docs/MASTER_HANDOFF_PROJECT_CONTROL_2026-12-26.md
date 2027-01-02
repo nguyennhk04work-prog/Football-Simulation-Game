@@ -74,6 +74,15 @@ Active protocol reread in full. Latest Handoff read before work. Live GitHub sta
 - #349→#347, #364→#357, #366→#356 remain correctly stacked.
 - No independent reviews/threads on any of the 25 open PRs. Mergeability=true is metadata, not approval.
 
+### Cross-PR changed-file overlap — Cycle 50
+- #342 and #358 both modify `.github/workflows/cpp-core-tests.yml`; #342 also carries an older copy of `docs/MASTER_HANDOFF_PROJECT_CONTROL_2026-12-26.md`. Reconcile the workflow trigger edits deliberately and never let the stale branch copy replace the current Handoff.
+- #342 and #362 both modify `Source/FootballSimCore/src/InputBinding.cpp` and `Tests/FootballSimCore/InputBindingTests.cpp`; #362 is stacked on an older #342 base (1 commit behind).
+- #346 and #348 both modify `.github/workflows/workstream-acceptance.yml` and `tools/ai_scenarios/test_domain_review_record.py`. Merge/rebase requires deliberate shared-workflow and test-import reconciliation.
+- #356, #361 and #366 overlap on `Design/SeasonCards/build_render_evidence_matrix.py` and `Design/SeasonCards/test_render_evidence_matrix.py`; #361 is 13 commits behind #356, while #366 is based on current #356 head.
+- #357 and #364 overlap on `tools/card_seasons/verify_artwork_benchmark_assets.py` and its test file; #364 is correctly stacked on #357 current head.
+- #348 and #365 overlap on facial topology source/tests; #365 is 3 commits behind #348.
+- Do not resolve any overlap by copying a stale full file over a newer parent. Reconcile semantic diffs, then rerun exact-head CI.
+
 ### Open acceptance issues
 - #351 Season Card: validators #356/#361/#366 green; still missing 72 real rights-cleared PNG renders, per-output provenance/hash manifest and blind independent review of all 72.
 - #352 Integration: PR #358 now contains `docs/gates/GATE_B_PORTABLE_ADAPTER_REPORT.json` (Gate B explicitly NOT_ACCEPTED, second adapter unavailable, missing serialized fixtures/parity/CI NOT_RUN); #368–#370 portable host/tick/presentation work is green; Gate B still blocked on second adapter, canonical fixtures, full negative matrix, cross-adapter parity and exact-head C++ CI.
