@@ -3,6 +3,7 @@
 #include <cmath>
 #include <exception>
 #include <iostream>
+#include <limits>
 #include <string_view>
 #include <vector>
 
@@ -29,7 +30,7 @@ void throws(F&& function, std::string_view message) {
 
 void testObservationAndLookup() {
     PerceptionMemory memory;
-    memory.update(1.0, {{7U, 2U, {3.0, 4.0}, {1.0, 0.0}, 1.0, 0.9}});
+    memory.update(1.0, {{7U, 0U, {3.0, 4.0}, {1.0, 0.0}, 1.0, 0.9}});
     const auto* belief = memory.find(7U);
     expect(belief != nullptr, "observed entity is remembered");
     expect(belief->currentlyObserved, "fresh observation is marked current");
@@ -73,12 +74,46 @@ void testInvalidObservationsAreRejected() {
     throws([&] { memory.update(1.0, {
         {1U, 0U, {}, {}, 1.0, 0.5}, {1U, 0U, {}, {}, 1.0, 0.5}
     }); }, "duplicate entity IDs are rejected");
+    throws([&] { memory.update(1.0, {{0U, 0U, {}, {}, 1.0, 0.5}}); },
+           "zero entity identity is rejected");
+    PerceptionMemory invalidTeamMemory;
+    throws([&] { invalidTeamMemory.update(1.0, {{1U, 2U, {}, {}, 1.0, 0.5}}); },
+           "team IDs outside the two-team match contract are rejected at ingestion");
+    expect(invalidTeamMemory.beliefs().empty(),
+           "invalid team observations are not published as beliefs");
     throws([&] { memory.update(1.0, {{1U, 0U, {}, {}, 1.0, 1.1}}); },
            "confidence above one is rejected");
     throws([&] { memory.update(1.0, {{1U, 0U, {}, {}, 2.0, 0.5}}); },
            "future observation timestamp is rejected");
     memory.update(1.0, {});
     throws([&] { memory.update(0.5, {}); }, "non-monotonic update time is rejected");
+}
+
+void testEntityTeamIdentityCannotChangeWithinMatch() {
+    PerceptionMemory memory;
+    memory.update(2.0, {{5U, 0U, {2.0, 0.0}, {}, 2.0, 1.0}});
+    throws([&] {
+        memory.update(3.0, {{5U, 1U, {3.0, 0.0}, {}, 3.0, 1.0}});
+    }, "an existing entity cannot change team ownership within a match");
+    expect(memory.find(5U) != nullptr && memory.find(5U)->teamId == 0U,
+           "rejected team reassignment preserves the original belief ownership");
+    near(memory.find(5U)->estimatedPosition.x, 2.0,
+         "rejected team reassignment preserves the prior observation");
+}
+
+void testPredictionOverflowIsRejectedWithoutReplacingBeliefs() {
+    PerceptionMemory memory({3.0, 2.0, 0.0});
+    const double largest = std::numeric_limits<double>::max();
+    memory.update(0.0, {{5U, 0U, {largest, 0.0}, {largest, 0.0}, 0.0, 1.0}});
+    throws([&] { memory.update(1.0, {}); },
+           "non-finite predicted positions are rejected instead of published");
+    expect(memory.find(5U) != nullptr &&
+           memory.find(5U)->estimatedPosition.x == largest &&
+           memory.find(5U)->currentlyObserved,
+           "failed prediction preserves the previous published belief");
+    memory.update(0.0, {});
+    expect(memory.find(5U) != nullptr && !memory.find(5U)->currentlyObserved,
+           "failed prediction does not advance the perception update clock");
 }
 
 void testEntityObservationTimeCannotRegress() {
@@ -137,6 +172,8 @@ int main() {
     testExpiredBeliefIsRemoved();
     testInputOrderDoesNotAffectBeliefOrder();
     testInvalidObservationsAreRejected();
+    testEntityTeamIdentityCannotChangeWithinMatch();
+    testPredictionOverflowIsRejectedWithoutReplacingBeliefs();
     testEntityObservationTimeCannotRegress();
     testRepeatedUpdatesPreserveAndReplaceBeliefs();
     testInvalidConfigurationIsRejected();
