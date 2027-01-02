@@ -14,6 +14,7 @@
 #include <cstdint>
 #include <fstream>
 #include <iostream>
+#include <memory>
 #include <string>
 #include <vector>
 
@@ -92,12 +93,7 @@ int main(int argc, char** argv) {
     // Synthetic fixture offset only; this exercises the opt-in kinematic carry anchor.
     runtimeConfig.ballCarryAnchor = BallCarryAnchorConfig{{0.6, 0.0}};
     runtimeConfig.possession.reacquisitionCooldownSeconds = 0.5;
-    constexpr double footLeadAngle = 0.4;
-    runtimeConfig.ballFootProxy = BallFootProxyConfig{
-        {0.6 * std::cos(footLeadAngle), 0.6 * std::sin(footLeadAngle)},
-        0.11, 0.0, 0.1
-    };
-    MatchRuntimeFrameDriver runtimeDriver(state, runtimeConfig);
+    auto runtimeDriver = std::make_unique<MatchRuntimeFrameDriver>(state, runtimeConfig);
     std::uint64_t nextCommandId = 1U;
 
     std::vector<MatchPresentationSnapshot> snapshots;
@@ -214,9 +210,18 @@ int main(int argc, char** argv) {
             if (!syntheticKickCompleted && player.id == home.id &&
                 hasPossession && tick >= 30U) {
                 if (!syntheticKickFixtureEnabled) {
-                    // The proxy is configured from the start but only receives an
-                    // action at this tick; the frame driver keeps one immutable
-                    // runtime configuration throughout the controlled fixture.
+                    // Switch immutable runtime configuration at a tick boundary.
+                    // Preserve the authoritative state, tick index and backlog.
+                    runtimeConfig.ballCarryAnchor.reset();
+                    constexpr double footLeadAngle = 0.4;
+                    runtimeConfig.ballFootProxy = BallFootProxyConfig{
+                        {0.6 * std::cos(footLeadAngle),
+                         0.6 * std::sin(footLeadAngle)},
+                        0.11, 0.0, 0.1
+                    };
+                    runtimeDriver = std::make_unique<MatchRuntimeFrameDriver>(
+                        state, runtimeConfig, runtimeDriver->currentTick(),
+                        runtimeDriver->accumulatedSeconds());
                     syntheticKickFixtureEnabled = true;
                 }
                 command.movement.desiredHeadingRadians = -0.4;
@@ -228,14 +233,14 @@ int main(int argc, char** argv) {
 
         std::vector<TickBoundPlayerCommand> tickCommands;
         tickCommands.reserve(commands.size());
-        const std::uint64_t targetTick = runtimeDriver.currentTick() + 1U;
+        const std::uint64_t targetTick = runtimeDriver->currentTick() + 1U;
         for (const auto& command : commands) {
             tickCommands.push_back({
                 nextCommandId++, targetTick, command.playerId,
                 CommandOwner::ArtificialIntelligence, command
             });
         }
-        const auto frame = runtimeDriver.advanceFrame(
+        const auto frame = runtimeDriver->advanceFrame(
             runtimeConfig.fixedStepSeconds, {tickCommands});
         if (frame.plannedSubsteps != 1U || frame.ticks.size() != 1U) {
             std::cerr << "Host frame driver did not complete exactly one fixture tick\n";
