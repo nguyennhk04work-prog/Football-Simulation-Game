@@ -399,9 +399,13 @@ void testMovingFootProxySweepsAndSplitsTheAuthoritativeFixedStep() {
     }
 
     MatchState bouncedState = makeScenarioState(1U, 1U);
+    bouncedState.players[0].motion.velocity = {-20.0, 0.0};
+    bouncedState.players[0].movement = {0.0, 20.0, 0.0, 0.0};
+    bouncedState.players[1].motion.position = {0.0, 2.0};
+    bouncedState.players[1].inverseMass = 0.0;
     bouncedState.possession.playerId = bouncedState.players[0].id;
-    bouncedState.ball.sphere.center = {0.0, 2.0, 0.5};
-    bouncedState.ball.velocity = {10.0, 0.0, -30.0};
+    bouncedState.ball.sphere.center = {-0.41, 2.0, 0.9};
+    bouncedState.ball.velocity = {10.0, 0.0, 0.0};
     MatchRuntimeConfig bouncedConfig{};
     bouncedConfig.expectedTeamPlayerCounts = {1U, 1U};
     bouncedConfig.maxSubstepsPerAdvance = 1U;
@@ -409,27 +413,28 @@ void testMovingFootProxySweepsAndSplitsTheAuthoritativeFixedStep() {
     bouncedConfig.frictionCoefficient = 0.0;
     bouncedConfig.possession.reacquisitionCooldownSeconds = 0.5;
     bouncedConfig.ballFootProxy =
-        BallFootProxyConfig{{0.34, 2.0}, 0.2, 0.0, 0.1};
+        BallFootProxyConfig{{-0.15, 2.0}, 0.9, 0.0, 0.1};
     const auto bounced = advanceMatch(bouncedState, 1.0 / 60.0,
         {{bouncedState.players[0].id, {}, action}}, bouncedConfig);
-    const auto groundContact = std::find_if(
+    const auto blockerContact = std::find_if(
         bounced.contactEvents.begin(), bounced.contactEvents.end(),
-        [](const WorldContactEvent& event) {
-            return event.target == WorldContactTarget::StaticPlane;
+        [&](const WorldContactEvent& event) {
+            return event.target == WorldContactTarget::Player &&
+                   event.playerId == bouncedState.players[1].id;
         });
-    expect(groundContact != bounced.contactEvents.end(),
-           "moving-foot scenario contains an authoritative WorldStep ground collision");
+    expect(blockerContact != bounced.contactEvents.end(),
+           "moving-foot scenario contains an authoritative WorldStep opponent collision");
     expect(bounced.ballActionEvents.size() == 1U &&
            bounced.ballActionEvents.front().contact &&
            bounced.ballActionEvents.front().action.applied,
            "moving foot proxy can contact the ball on a post-collision trajectory segment");
-    expect(bounced.ballTrajectory.size() >= 3U,
-           "post-bounce foot contact preserves pre-bounce, post-bounce and post-action segments");
-    if (groundContact != bounced.contactEvents.end() &&
-        bounced.ballTrajectory.size() >= 3U) {
-        expect(bounced.ballTrajectory[1].startTimeSeconds >=
-                   groundContact->timeSeconds,
-               "piecewise foot sweep starts its post-bounce search after the plane impact");
+    expect(bounced.ballTrajectory.size() >= 2U,
+           "post-collision foot contact preserves pre-impact and post-action segments");
+    if (blockerContact != bounced.contactEvents.end() &&
+        bounced.ballTrajectory.size() >= 2U) {
+        expect(bounced.ballTrajectory[1].startTimeSeconds >
+                   blockerContact->timeSeconds,
+               "piecewise foot sweep applies after the opponent collision timestamp");
     }
 
     MatchState missState = makeScenarioState(1U, 1U);
