@@ -9,7 +9,7 @@ This block supersedes earlier portfolio/status snapshots below. GitHub is author
 - No workstream percentage changes without reproducible product acceptance evidence.
 
 ### Live portfolio — refreshed from GitHub this cycle
-- 34 OPEN, UNMERGED PRs; 6 Draft (#348, #358, #361, #365, #375, #381); 28 non-draft.
+- 34 OPEN, UNMERGED PRs; 5 Draft (#348, #358, #361, #365, #375); 29 non-draft.
 - Review submissions: 0/34. Inline review threads: 0/34. This cycle queried reviews and inline threads for every open PR; no independent review has been recorded.
 - Open non-PR issues: #351, #352, #353, #354 and #374. All five were refreshed.
 - No PR merged or closed. No merge is authorized by CI alone.
@@ -17,7 +17,7 @@ This block supersedes earlier portfolio/status snapshots below. GitHub is author
 - Existing progress baseline remains unchanged: 01 AI 45%, 02 Simulation 55%, 03 Character 28%, 04 Season Card 32%, 05 Integration 20%, 06 Tactical 55%, 07 Experience 48%, 08 Artwork 43%, 09 Input 32%.
 
 ### Cycle 54 — Simulation Core ball-follow implementation
-- **#381 — opt-in player-local ball carry anchor** (Draft): branch feat/matchruntime-ball-carry-anchor-cycle54; latest head `4e772dcb121641b6d4bd1be49b9ad9a760fa6d44`; base #380 branch at `cf69fc095a7633dea8faf731a532ceada787bfa8`. Four source/doc commits plus AI demo/README follow-up; changed files: MatchRuntime public config, MatchRuntime fixed-step integration, MatchRuntime tests, DOC-113, MatchAiViewerDemo and README.
+- **#381 — opt-in player-local ball carry anchor** (Ready for review): branch feat/matchruntime-ball-carry-anchor-cycle54; latest head `4e772dcb121641b6d4bd1be49b9ad9a760fa6d44`; base #380 branch at `cf69fc095a7633dea8faf731a532ceada787bfa8`. Four source/doc commits plus AI demo/README follow-up; changed files: MatchRuntime public config, MatchRuntime fixed-step integration, MatchRuntime tests, DOC-113, MatchAiViewerDemo and README.
 - Adds optional `BallCarryAnchorConfig` to MatchRuntime. When configured and a possession owner exists, the ball is placed at a caller-supplied player-local XY offset rotated by player heading. The runtime derives anchor start/end from current/proposed motion and passes the corresponding velocity through the normal WorldStep. The option is absent by default, preserving prior behavior.
 - A successful existing contact-gated Kick/Pass overrides anchor velocity and releases possession. A missed action does not release possession. Existing possession retention remains authoritative after WorldStep; collisions can displace the ball and end ownership.
 - Anchor geometry is validated against a conservative owner capsule clearance and configured possession retention. Offset remains caller-supplied; no production or calibrated default was introduced.
@@ -29,7 +29,9 @@ This block supersedes earlier portfolio/status snapshots below. GitHub is author
 ### Exact-head CI and correction history
 - Initial #381 code head `7d1f68e422043ddf30f6e46af915db4b5b70eed2` failed GCC/Clang compilation because Vec3 has no subtraction operator. This was fixed by explicit component-wise displacement; no failure is hidden.
 - Corrected source head `24247727885d1fbc6e965b3de865341cbd6b2b2c`: GCC and Clang Build/Test succeeded, each with 41/41 CTest; MSVC was still running when the branch was advanced with the AI-demo integration.
-- Latest head `4e772dcb121641b6d4bd1be49b9ad9a760fa6d44`: C++ Simulation Core run 53253255458 is IN_PROGRESS at last poll (GCC/Clang build in progress; MSVC configure in progress). Exact-head Artwork Validation run 53253255440 SUCCESS. Do not claim all-compiler CI until run 53253255458 completes.
+- Corrected source head `4e772dcb121641b6d4bd1be49b9ad9a760fa6d44`: C++ Simulation Core run 53253255458 SUCCESS on GCC, Clang and MSVC; all three report 41/41 CTest passing, including MatchRuntime carry-anchor regressions and AI viewer smoke. MSVC diagnostic benchmarks also completed successfully.
+- Exact-source-head Artwork Validation run 53253255440 SUCCESS.
+- Documentation-only Handoff head `e52d69570c416aa32bfadb2ca5ed74eb3b010d46` C++ run 53253358453 SUCCESS on all three compilers; its Artwork Validation run 53253358474 SUCCESS. Latest branch head `f711db674361ae0179b4fbb3b3f0328ce0e682e4` is a further Handoff-only correction; no C++ source changed after the tested head.
 - No local build or browser execution was performed through the GitHub connector.
 
 ### Current vertical-slice chain
@@ -39,7 +41,7 @@ This block supersedes earlier portfolio/status snapshots below. GitHub is author
 - #378 flexible roster profiles — Ready for review; prior exact-head C++/Artwork evidence remains recorded in historical section.
 - #379 controlled MatchRuntime debug replay — Ready for review; prior exact-head C++/Artwork evidence remains recorded in historical section.
 - #380 observer-limited AI 1v1 viewer fixture — Ready for review; head `cf69fc095a7633dea8faf731a532ceada787bfa8`; C++ Simulation Core run 53252067684 SUCCESS on GCC/Clang/MSVC and Artwork Validation run 53252061377 SUCCESS on that exact head.
-- #381 carry anchor — Draft pending latest exact-head C++ CI. No PR in this chain has independent review yet. Do not merge out of order.
+- #381 carry anchor — Ready for review after exact-source-head GCC/Clang/MSVC C++ CI and Artwork Validation passed. No PR in this chain has independent review yet. Do not merge out of order.
 
 ### Nine-workstream cycle reconciliation
 1. **AI & Difficulty:** inspected #380 and AI fixture source; the perception → candidate → command → MatchRuntime path remains synthetic 1v1. #381 makes the Carry state visible through a synthetic anchor. No production difficulty calibration, domain ground-truth or real-player behavior acceptance.
@@ -60,8 +62,8 @@ This block supersedes earlier portfolio/status snapshots below. GitHub is author
 - #374: strategic pivot remains active; viewer/browser and gameplay acceptance still outstanding.
 
 ### Next actionable work
-1. Finish exact-head C++ run 53253255458; fix any compiler/test failure before changing #381 status.
-2. If all compilers pass, update PR #381 verification evidence and mark Ready for review; keep unmerged pending independent review.
+1. #381 exact-source-head C++ run 53253255458 and Artwork Validation 53253255440 both PASS; docs-only head run 53253358453 and Artwork Validation 53253358474 also PASS. PR marked Ready for review; keep unmerged pending independent review.
+2. Continue with moving-foot swept time-of-impact integration; keep the kinematic anchor clearly distinguished from physical dribbling.
 3. Next Simulation Core slice: connect a moving foot proxy to the existing swept BallFootAction API and integrate its time of impact with WorldStep's piecewise trajectory. Do not apply a strike before verified contact; preserve deterministic fixed-step behavior.
 4. Add a reproducible AI carry replay using the new anchor and inspect the generated JSON in an actual browser. Connector CI alone does not prove viewer rendering.
 5. Keep #375 Draft until viewer/browser validation; keep #358 Gate B blocked; do not weaken UE/legal/review/acceptance gates.
