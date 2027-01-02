@@ -286,7 +286,7 @@ def build() -> dict[str, Any]:
 
 def _open_evidence_raster(evidence_root: Path, render_path: str):
     """Open a raster without following replaceable path components on POSIX."""
-    if "\\\\" in render_path:
+    if "\\" in render_path:
         raise ValueError("render path must use portable POSIX separators")
     relative = Path(render_path)
     parts = relative.parts
